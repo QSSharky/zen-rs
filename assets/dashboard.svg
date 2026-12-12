@@ -1,180 +1,291 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="ui-monospace,Menlo,Consolas,monospace">
-<rect width="1200" height="760" fill="#0d1117"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="766" viewBox="0 0 1200 766" font-family="ui-monospace,Menlo,Consolas,monospace">
+<rect width="1200" height="766" fill="#0d1117"/>
 <defs><pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#21262d"/><line x1="0" y1="0" x2="0" y2="6" stroke="#30363d" stroke-width="2"/></pattern></defs>
 <text x="10" y="30" fill="#ffffff" font-size="20" font-weight="bold">Function queue: 25.37% (815/3213)</text>
-<text x="10" y="50" fill="#8b949e" font-size="12">green = DONE · hatched = NOT_STARTED · cell area = functions per module</text>
-<g><title>zen/spaces: 66/419 done</title>
-<rect x="10.0" y="70.0" width="617.3" height="165.1" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="70.0" width="97.5" height="165.1" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="70.0" width="617.3" height="165.1" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="10" y="50" fill="#8b949e" font-size="12">green = DONE · hatched = NOT_STARTED · cell area = functions per module · small modules in the grid below</text>
+<g>
+<title>zen/spaces: 66/419 done (15.8%)</title>
+<rect x="10.0" y="70.0" width="617.3" height="137.8" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="70.0" width="97.5" height="137.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="70.0" width="617.3" height="137.8" fill="none" stroke="#3d444d" stroke-width="1"/>
 <text x="15.0" y="85.0" fill="#ffffff" font-size="11">zen/spaces</text>
 <text x="15.0" y="98.0" fill="#ffffff" font-size="10" opacity="0.85">16% · 66/419</text>
 </g>
-<g><title>zen/@types: 16/380 done</title>
-<rect x="628.8" y="70.0" width="559.7" height="165.1" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="628.8" y="70.0" width="23.6" height="165.1" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="628.8" y="70.0" width="559.7" height="165.1" fill="none" stroke="#3d444d" stroke-width="1"/>
+<g>
+<title>zen/@types: 16/380 done (4.2%)</title>
+<rect x="628.8" y="70.0" width="559.7" height="137.8" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="628.8" y="70.0" width="23.6" height="137.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="628.8" y="70.0" width="559.7" height="137.8" fill="none" stroke="#3d444d" stroke-width="1"/>
 <text x="633.8" y="85.0" fill="#ffffff" font-size="11">zen/@types</text>
 <text x="633.8" y="98.0" fill="#ffffff" font-size="10" opacity="0.85">4% · 16/380</text>
 </g>
-<g><title>zen/library/sections: 96/262 done</title>
-<rect x="10.0" y="236.6" width="608.3" height="104.2" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="236.6" width="223.4" height="104.2" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="236.6" width="608.3" height="104.2" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="251.6" fill="#ffffff" font-size="11">library/sections</text>
-<text x="15.0" y="264.6" fill="#ffffff" font-size="10" opacity="0.85">37% · 96/262</text>
+<g>
+<title>zen/library/sections: 96/262 done (36.6%)</title>
+<rect x="10.0" y="209.3" width="608.3" height="86.9" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="209.3" width="223.4" height="86.9" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="209.3" width="608.3" height="86.9" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="224.3" fill="#ffffff" font-size="11">library/sections</text>
+<text x="15.0" y="237.3" fill="#ffffff" font-size="10" opacity="0.85">37% · 96/262</text>
 </g>
-<g><title>zen/boosts: 59/245 done</title>
-<rect x="619.8" y="236.6" width="568.7" height="104.2" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="619.8" y="236.6" width="137.3" height="104.2" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="619.8" y="236.6" width="568.7" height="104.2" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="624.8" y="251.6" fill="#ffffff" font-size="11">zen/boosts</text>
-<text x="624.8" y="264.6" fill="#ffffff" font-size="10" opacity="0.85">24% · 59/245</text>
+<g>
+<title>zen/boosts: 59/245 done (24.1%)</title>
+<rect x="619.8" y="209.3" width="568.7" height="86.9" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="619.8" y="209.3" width="137.3" height="86.9" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="619.8" y="209.3" width="568.7" height="86.9" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="624.8" y="224.3" fill="#ffffff" font-size="11">zen/boosts</text>
+<text x="624.8" y="237.3" fill="#ffffff" font-size="10" opacity="0.85">24% · 59/245</text>
 </g>
-<g><title>other: 65/195 done</title>
-<rect x="10.0" y="342.3" width="613.7" height="76.5" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="342.3" width="205.1" height="76.5" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="342.3" width="613.7" height="76.5" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="357.3" fill="#ffffff" font-size="11">other · 12 mods</text>
-<text x="15.0" y="370.3" fill="#ffffff" font-size="10" opacity="0.85">33% · 65/195</text>
+<g>
+<title>zen/library: 68/179 done (38.0%)</title>
+<rect x="10.0" y="297.6" width="684.3" height="52.2" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="297.6" width="260.5" height="52.2" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="297.6" width="684.3" height="52.2" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="312.6" fill="#ffffff" font-size="11">zen/library</text>
+<text x="15.0" y="325.6" fill="#ffffff" font-size="10" opacity="0.85">38% · 68/179</text>
 </g>
-<g><title>zen/library: 68/179 done</title>
-<rect x="625.2" y="342.3" width="563.3" height="76.5" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="625.2" y="342.3" width="214.5" height="76.5" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="625.2" y="342.3" width="563.3" height="76.5" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="630.2" y="357.3" fill="#ffffff" font-size="11">zen/library</text>
-<text x="630.2" y="370.3" fill="#ffffff" font-size="10" opacity="0.85">38% · 68/179</text>
+<g>
+<title>zen/common/modules: 44/129 done (34.1%)</title>
+<rect x="695.8" y="297.6" width="492.7" height="52.2" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="695.8" y="297.6" width="168.6" height="52.2" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="695.8" y="297.6" width="492.7" height="52.2" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="700.8" y="312.6" fill="#ffffff" font-size="11">common/modules</text>
+<text x="700.8" y="325.6" fill="#ffffff" font-size="10" opacity="0.85">34% · 44/129</text>
 </g>
-<g><title>zen/common/modules: 44/129 done</title>
-<rect x="10.0" y="420.3" width="617.3" height="49.8" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="420.3" width="211.1" height="49.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="420.3" width="617.3" height="49.8" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="435.3" fill="#ffffff" font-size="11">common/modules</text>
-<text x="15.0" y="448.3" fill="#ffffff" font-size="10" opacity="0.85">34% · 44/129</text>
+<g>
+<title>zen/folders: 39/117 done (33.3%)</title>
+<rect x="10.0" y="351.3" width="606.7" height="38.1" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="351.3" width="202.7" height="38.1" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="351.3" width="606.7" height="38.1" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="366.3" fill="#ffffff" font-size="11">zen/folders</text>
+<text x="15.0" y="379.3" fill="#ffffff" font-size="10" opacity="0.85">33% · 39/117</text>
 </g>
-<g><title>zen/folders: 39/117 done</title>
-<rect x="628.8" y="420.3" width="559.7" height="49.8" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="628.8" y="420.3" width="187.1" height="49.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="628.8" y="420.3" width="559.7" height="49.8" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="633.8" y="435.3" fill="#ffffff" font-size="11">zen/folders</text>
-<text x="633.8" y="448.3" fill="#ffffff" font-size="10" opacity="0.85">33% · 39/117</text>
+<g>
+<title>zen/sessionstore: 27/110 done (24.5%)</title>
+<rect x="618.2" y="351.3" width="570.3" height="38.1" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="618.2" y="351.3" width="140.4" height="38.1" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="618.2" y="351.3" width="570.3" height="38.1" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="623.2" y="366.3" fill="#ffffff" font-size="11">zen/sessionstore</text>
+<text x="623.2" y="379.3" fill="#ffffff" font-size="10" opacity="0.85">25% · 27/110</text>
 </g>
-<g><title>zen/sessionstore: 27/110 done</title>
-<rect x="10.0" y="471.6" width="622.5" height="41.9" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="471.6" width="153.2" height="41.9" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="471.6" width="622.5" height="41.9" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="486.6" fill="#ffffff" font-size="11">zen/sessionstore</text>
-<text x="15.0" y="499.6" fill="#ffffff" font-size="10" opacity="0.85">25% · 27/110</text>
+<g>
+<title>zen/glance: 22/98 done (22.4%)</title>
+<rect x="10.0" y="390.9" width="603.9" height="31.8" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="390.9" width="135.9" height="31.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="390.9" width="603.9" height="31.8" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="405.9" fill="#ffffff" font-size="11">zen/glance</text>
+<text x="15.0" y="418.9" fill="#ffffff" font-size="10" opacity="0.85">22% · 22/98</text>
 </g>
-<g><title>zen/glance: 22/98 done</title>
-<rect x="634.0" y="471.6" width="554.5" height="41.9" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="634.0" y="471.6" width="124.8" height="41.9" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="634.0" y="471.6" width="554.5" height="41.9" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="639.0" y="486.6" fill="#ffffff" font-size="11">zen/glance</text>
-<text x="639.0" y="499.6" fill="#ffffff" font-size="10" opacity="0.85">22% · 22/98</text>
+<g>
+<title>zen/settings/sections: 15/93 done (16.1%)</title>
+<rect x="615.4" y="390.9" width="573.1" height="31.8" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="615.4" y="390.9" width="92.7" height="31.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="615.4" y="390.9" width="573.1" height="31.8" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="620.4" y="405.9" fill="#ffffff" font-size="11">settings/sections</text>
+<text x="620.4" y="418.9" fill="#ffffff" font-size="10" opacity="0.85">16% · 15/93</text>
 </g>
-<g><title>zen/settings/sections: 15/93 done</title>
-<rect x="10.0" y="515.0" width="594.9" height="36.9" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="515.0" width="96.2" height="36.9" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="515.0" width="594.9" height="36.9" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="530.0" fill="#ffffff" font-size="11">settings/sections</text>
-<text x="15.0" y="543.0" fill="#ffffff" font-size="10" opacity="0.85">16% · 15/93</text>
+<g>
+<title>zen/urlbar: 20/91 done (22.0%)</title>
+<rect x="10.0" y="424.2" width="601.8" height="29.5" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="424.2" width="132.6" height="29.5" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="424.2" width="601.8" height="29.5" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="439.2" fill="#ffffff" font-size="11">zen/urlbar</text>
+<text x="15.0" y="452.2" fill="#ffffff" font-size="10" opacity="0.85">22% · 20/91</text>
 </g>
-<g><title>zen/urlbar: 20/91 done</title>
-<rect x="606.4" y="515.0" width="582.1" height="36.9" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="606.4" y="515.0" width="128.3" height="36.9" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="606.4" y="515.0" width="582.1" height="36.9" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="611.4" y="530.0" fill="#ffffff" font-size="11">zen/urlbar</text>
-<text x="611.4" y="543.0" fill="#ffffff" font-size="10" opacity="0.85">22% · 20/91</text>
+<g>
+<title>zen/split-view: 21/87 done (24.1%)</title>
+<rect x="613.3" y="424.2" width="575.2" height="29.5" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="613.3" y="424.2" width="139.2" height="29.5" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="613.3" y="424.2" width="575.2" height="29.5" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="618.3" y="439.2" fill="#ffffff" font-size="11">zen/split-view</text>
+<text x="618.3" y="452.2" fill="#ffffff" font-size="10" opacity="0.85">24% · 21/87</text>
 </g>
-<g><title>zen/split-view: 21/87 done</title>
-<rect x="10.0" y="553.4" width="1178.5" height="16.6" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="553.4" width="284.8" height="16.6" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="553.4" width="1178.5" height="16.6" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="569.5" fill="#ffffff" font-size="9" opacity="0.9">zen/split-view · 21/87</text>
+<g>
+<title>zen/sync: 48/87 done (55.2%)</title>
+<rect x="10.0" y="455.2" width="1178.5" height="13.7" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="455.2" width="651.0" height="13.7" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="455.2" width="1178.5" height="13.7" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="468.8" fill="#ffffff" font-size="8" opacity="0.9">zen/sync · 48/87</text>
 </g>
-<g><title>zen/sync: 48/87 done</title>
-<rect x="10.0" y="571.5" width="1178.5" height="16.6" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="571.5" width="651.0" height="16.6" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="571.5" width="1178.5" height="16.6" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="587.7" fill="#ffffff" font-size="9" opacity="0.9">zen/sync · 48/87</text>
+<g>
+<title>zen/common/sys: 11/74 done (14.9%)</title>
+<rect x="10.0" y="470.3" width="1178.5" height="11.4" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="470.3" width="175.4" height="11.4" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="470.3" width="1178.5" height="11.4" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="481.7" fill="#ffffff" font-size="8" opacity="0.9">common/sys · 11/74</text>
 </g>
-<g><title>zen/common/sys: 11/74 done</title>
-<rect x="10.0" y="589.7" width="1178.5" height="13.9" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="589.7" width="175.4" height="13.9" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="589.7" width="1178.5" height="13.9" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="603.1" fill="#ffffff" font-size="9" opacity="0.9">common/sys · 11/74</text>
+<g>
+<title>zen/drag-and-drop: 17/65 done (26.2%)</title>
+<rect x="10.0" y="483.2" width="1178.5" height="9.8" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="483.2" width="308.6" height="9.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="483.2" width="1178.5" height="9.8" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="493.1" fill="#ffffff" font-size="8" opacity="0.9">zen/drag-and-drop · 17/65</text>
 </g>
-<g><title>zen/drag-and-drop: 17/65 done</title>
-<rect x="10.0" y="605.1" width="1178.5" height="12.1" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="605.1" width="308.6" height="12.1" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="605.1" width="1178.5" height="12.1" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="616.6" fill="#ffffff" font-size="9" opacity="0.9">zen/drag-and-drop · 17/65</text>
+<g>
+<title>zen/welcome: 23/65 done (35.4%)</title>
+<rect x="10.0" y="494.6" width="1178.5" height="9.8" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="494.6" width="417.5" height="9.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="494.6" width="1178.5" height="9.8" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="504.4" fill="#ffffff" font-size="8" opacity="0.9">zen/welcome · 23/65</text>
 </g>
-<g><title>zen/welcome: 23/65 done</title>
-<rect x="10.0" y="618.6" width="1178.5" height="12.1" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="618.6" width="417.5" height="12.1" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="618.6" width="1178.5" height="12.1" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="630.2" fill="#ffffff" font-size="9" opacity="0.9">zen/welcome · 23/65</text>
+<g>
+<title>zen/media: 14/59 done (23.7%)</title>
+<rect x="10.0" y="505.9" width="1178.5" height="8.8" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="505.9" width="280.0" height="8.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="505.9" width="1178.5" height="8.8" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="514.7" fill="#ffffff" font-size="8" opacity="0.9">zen/media · 14/59</text>
 </g>
-<g><title>zen/media: 14/59 done</title>
-<rect x="10.0" y="632.2" width="1178.5" height="10.8" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="632.2" width="280.0" height="10.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="632.2" width="1178.5" height="10.8" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="642.5" fill="#ffffff" font-size="9" opacity="0.9">zen/media · 14/59</text>
+<g>
+<title>zen/tabs: 19/57 done (33.3%)</title>
+<rect x="10.0" y="516.2" width="1178.5" height="8.4" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="516.2" width="393.3" height="8.4" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="516.2" width="1178.5" height="8.4" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="524.6" fill="#ffffff" font-size="8" opacity="0.9">zen/tabs · 19/57</text>
 </g>
-<g><title>zen/tabs: 19/57 done</title>
-<rect x="10.0" y="644.5" width="1178.5" height="10.4" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="644.5" width="393.3" height="10.4" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="644.5" width="1178.5" height="10.4" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="654.4" fill="#ffffff" font-size="9" opacity="0.9">zen/tabs · 19/57</text>
+<g>
+<title>zen/little-window: 17/55 done (30.9%)</title>
+<rect x="10.0" y="526.1" width="1178.5" height="8.1" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="526.1" width="364.7" height="8.1" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="526.1" width="1178.5" height="8.1" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="534.2" fill="#ffffff" font-size="8" opacity="0.9">zen/little-window · 17/55</text>
 </g>
-<g><title>zen/little-window: 17/55 done</title>
-<rect x="10.0" y="656.4" width="1178.5" height="10.0" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="656.4" width="364.7" height="10.0" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="656.4" width="1178.5" height="10.0" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="665.8" fill="#ffffff" font-size="9" opacity="0.9">zen/little-window · 17/55</text>
+<g>
+<title>zen/share: 6/55 done (10.9%)</title>
+<rect x="10.0" y="535.7" width="1178.5" height="8.1" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="535.7" width="128.7" height="8.1" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="535.7" width="1178.5" height="8.1" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="543.8" fill="#ffffff" font-size="8" opacity="0.9">zen/share · 6/55</text>
 </g>
-<g><title>zen/share: 6/55 done</title>
-<rect x="10.0" y="667.8" width="1178.5" height="10.0" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="667.8" width="128.7" height="10.0" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="667.8" width="1178.5" height="10.0" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="677.3" fill="#ffffff" font-size="9" opacity="0.9">zen/share · 6/55</text>
+<g>
+<title>zen/live-folders: 19/51 done (37.3%)</title>
+<rect x="10.0" y="545.3" width="1178.5" height="7.4" fill="url(#hatch)" stroke="#30363d"/>
+<rect x="10.0" y="545.3" width="439.6" height="7.4" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
+<rect x="10.0" y="545.3" width="1178.5" height="7.4" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="15.0" y="552.7" fill="#ffffff" font-size="8" opacity="0.9">zen/live-folders · 19/51</text>
 </g>
-<g><title>zen/live-folders: 19/51 done</title>
-<rect x="10.0" y="679.3" width="1178.5" height="9.1" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="679.3" width="439.6" height="9.1" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="679.3" width="1178.5" height="9.1" fill="none" stroke="#3d444d" stroke-width="1"/>
-<text x="15.0" y="688.0" fill="#ffffff" font-size="9" opacity="0.9">zen/live-folders · 19/51</text>
+<text x="10" y="652" fill="#8b949e" font-size="12">small modules (&lt; 50 functions) — labeled grid</text>
+<g>
+<title>zen/compact-mode: 21/46 done (45.7%)</title>
+<rect x="10.0" y="664.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="10.0" y="664.0" width="87.5" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="10.0" y="664.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="15.0" y="682.0" fill="#ffffff" font-size="9">zen/compact-mode · 21/46</text>
 </g>
-<g><title>zen/compact-mode: 21/46 done</title>
-<rect x="10.0" y="690.0" width="1178.5" height="8.1" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="690.0" width="538.7" height="8.1" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="690.0" width="1178.5" height="8.1" fill="none" stroke="#3d444d" stroke-width="1"/>
+<g>
+<title>zen/space-routing: 11/45 done (24.4%)</title>
+<rect x="207.7" y="664.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="207.7" y="664.0" width="46.9" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="207.7" y="664.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="212.7" y="682.0" fill="#ffffff" font-size="9">zen/space-routing · 11/45</text>
 </g>
-<g><title>zen/space-routing: 11/45 done</title>
-<rect x="10.0" y="699.5" width="1178.5" height="7.9" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="699.5" width="288.4" height="7.9" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="699.5" width="1178.5" height="7.9" fill="none" stroke="#3d444d" stroke-width="1"/>
+<g>
+<title>zen/migration: 14/43 done (32.6%)</title>
+<rect x="405.3" y="664.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="405.3" y="664.0" width="62.4" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="405.3" y="664.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="410.3" y="682.0" fill="#ffffff" font-size="9">zen/migration · 14/43</text>
 </g>
-<g><title>zen/migration: 14/43 done</title>
-<rect x="10.0" y="708.9" width="1178.5" height="7.5" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="708.9" width="384.2" height="7.5" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="708.9" width="1178.5" height="7.5" fill="none" stroke="#3d444d" stroke-width="1"/>
+<g>
+<title>zen/mods: 15/40 done (37.5%)</title>
+<rect x="603.0" y="664.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="603.0" y="664.0" width="71.9" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="603.0" y="664.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="608.0" y="682.0" fill="#ffffff" font-size="9">zen/mods · 15/40</text>
 </g>
-<g><title>zen/mods: 15/40 done</title>
-<rect x="10.0" y="717.9" width="1178.5" height="6.8" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="717.9" width="442.5" height="6.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="717.9" width="1178.5" height="6.8" fill="none" stroke="#3d444d" stroke-width="1"/>
+<g>
+<title>zen/boosts/actors: 14/35 done (40.0%)</title>
+<rect x="800.7" y="664.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="800.7" y="664.0" width="76.7" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="800.7" y="664.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="805.7" y="682.0" fill="#ffffff" font-size="9">boosts/actors · 14/35</text>
 </g>
-<g><title>zen/boosts/actors: 14/35 done</title>
-<rect x="10.0" y="726.2" width="1178.5" height="5.8" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="726.2" width="472.0" height="5.8" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="726.2" width="1178.5" height="5.8" fill="none" stroke="#3d444d" stroke-width="1"/>
+<g>
+<title>zen/settings: 8/31 done (25.8%)</title>
+<rect x="998.3" y="664.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="998.3" y="664.0" width="49.5" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="998.3" y="664.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="1003.3" y="682.0" fill="#ffffff" font-size="9">zen/settings · 8/31</text>
 </g>
-<g><title>zen/settings: 8/31 done</title>
-<rect x="10.0" y="733.5" width="1178.5" height="5.0" fill="url(#hatch)" stroke="#30363d"/>
-<rect x="10.0" y="733.5" width="304.5" height="5.0" fill="#2ea043" stroke="#3fb950" stroke-width="0.6"/>
-<rect x="10.0" y="733.5" width="1178.5" height="5.0" fill="none" stroke="#3d444d" stroke-width="1"/>
+<g>
+<title>zen/kbs: 4/27 done (14.8%)</title>
+<rect x="10.0" y="696.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="10.0" y="696.0" width="28.4" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="10.0" y="696.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="15.0" y="714.0" fill="#ffffff" font-size="9">zen/kbs · 4/27</text>
+</g>
+<g>
+<title>zen/live-folders/providers: 7/23 done (30.4%)</title>
+<rect x="207.7" y="696.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="207.7" y="696.0" width="58.3" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="207.7" y="696.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="212.7" y="714.0" fill="#ffffff" font-size="9">live-folders/providers · 7/23</text>
+</g>
+<g>
+<title>zen/about: 7/21 done (33.3%)</title>
+<rect x="405.3" y="696.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="405.3" y="696.0" width="63.9" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="405.3" y="696.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="410.3" y="714.0" fill="#ffffff" font-size="9">zen/about · 7/21</text>
+</g>
+<g>
+<title>zen/downloads: 7/21 done (33.3%)</title>
+<rect x="603.0" y="696.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="603.0" y="696.0" width="63.9" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="603.0" y="696.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="608.0" y="714.0" fill="#ffffff" font-size="9">zen/downloads · 7/21</text>
+</g>
+<g>
+<title>zen/common/emojis: 6/17 done (35.3%)</title>
+<rect x="800.7" y="696.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="800.7" y="696.0" width="67.6" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="800.7" y="696.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="805.7" y="714.0" fill="#ffffff" font-size="9">common/emojis · 6/17</text>
+</g>
+<g>
+<title>zen/common/sys/ui: 7/16 done (43.8%)</title>
+<rect x="998.3" y="696.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="998.3" y="696.0" width="83.9" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="998.3" y="696.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="1003.3" y="714.0" fill="#ffffff" font-size="9">sys/ui · 7/16</text>
+</g>
+<g>
+<title>browser/components/preferences: 7/15 done (46.7%)</title>
+<rect x="10.0" y="728.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="10.0" y="728.0" width="89.4" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="10.0" y="728.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="15.0" y="746.0" fill="#ffffff" font-size="9">components/preferences · 7/15</text>
+</g>
+<g>
+<title>zen/mods/actors: 6/14 done (42.9%)</title>
+<rect x="207.7" y="728.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="207.7" y="728.0" width="82.1" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="207.7" y="728.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="212.7" y="746.0" fill="#ffffff" font-size="9">mods/actors · 6/14</text>
+</g>
+<g>
+<title>zen/window-drag/actors: 8/14 done (57.1%)</title>
+<rect x="405.3" y="728.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="405.3" y="728.0" width="109.5" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="405.3" y="728.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="410.3" y="746.0" fill="#ffffff" font-size="9">window-drag/actors · 8/14</text>
+</g>
+<g>
+<title>zen/common/actors: 3/12 done (25.0%)</title>
+<rect x="603.0" y="728.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="603.0" y="728.0" width="47.9" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="603.0" y="728.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="608.0" y="746.0" fill="#ffffff" font-size="9">common/actors · 3/12</text>
+</g>
+<g>
+<title>zen/common: 3/10 done (30.0%)</title>
+<rect x="800.7" y="728.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="800.7" y="728.0" width="57.5" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="800.7" y="728.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="805.7" y="746.0" fill="#ffffff" font-size="9">zen/common · 3/10</text>
+</g>
+<g>
+<title>zen/tokens: 0/5 done (0.0%)</title>
+<rect x="998.3" y="728.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
+<rect x="998.3" y="728.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
+<text x="1003.3" y="746.0" fill="#ffffff" font-size="9">zen/tokens · 0/5</text>
 </g>
 </svg>

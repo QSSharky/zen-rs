@@ -6,15 +6,16 @@ the AnyPS5 history dashboard (boykopovar/AnyPS5). Reads the function queue
 (agent-docs/FUNCTION_QUEUE.md) and the goal doc (agent-docs/GOAL.md), then
 writes, at the repo root:
 
-  index.html          — dashboard (treemap image, bars, module table, history)
-  functions.html      — full registry of every queued function
-  history.html        — progress chart + snapshot table
-  assets/dashboard.svg— standalone treemap image (regenerated on every push)
-  history.json        — snapshot log (appended per new batch)
+  index.html           — dashboard (inline interactive treemap, bars, tables)
+  functions.html       — full registry of every queued function
+  history.html         — AnyPS5-style hover charts + snapshot table
+  assets/dashboard.svg — standalone treemap image (regenerated on every push)
+  history.json         — snapshot log (one snapshot per push)
 
 Run from the repo root:  python3 scripts/generate_site.py
 """
 import json
+import math
 import os
 import re
 import sys
@@ -34,9 +35,13 @@ FG_DIM = "#8b949e"
 GREEN = "#2ea043"
 GREEN_BR = "#3fb950"
 ORANGE = "#d29922"
+BLUE = "#388bfd"
 GRAY = "#21262d"
 
-SMALL_MOD_THRESHOLD = 30  # modules with fewer functions are aggregated in the treemap
+BOX_THRESHOLD = 50   # modules with >= this many functions get a treemap box
+CHIP_COLS = 6        # smaller modules are rendered as a labeled chip grid
+CHIP_H = 26
+CHIP_GAP = 6
 
 
 # ---------------------------------------------------------------- parsing
@@ -115,8 +120,7 @@ def squarify(items, x, y, w, h):
             row.append(items[i])
             i += 1
         s = sum(v for _, v in row)
-        # lay the row along the LONGER side (horizontal band for wide rects),
-        # which yields box-like cells instead of full-height slivers
+        # lay the row along the LONGER side: box-like cells, not slivers
         if w >= h:
             strip = s / w if w else 0
             cx = x
@@ -137,14 +141,36 @@ def squarify(items, x, y, w, h):
     return out
 
 
-def dashboard_svg(mods, total_done, total_all, width=1200, height=760):
-    """mods: list of dicts {label, mod, done, total} (small ones pre-aggregated)."""
+def esc(t):
+    return (str(t).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def attr(t):
+    """Escape for a data-tip attribute; <b>/<br> markup stays intact."""
+    return str(t).replace("&", "&amp;").replace('"', "&quot;")
+
+
+def dashboard_svg(boxes, chips, total_done, total_all, interactive=False):
+    """Treemap of big modules + labeled chip grid for the small ones.
+
+    interactive=True emits <rect class=hit data-tip=...> hover targets (used
+    inline in index.html); the standalone SVG gets <title> elements instead.
+    """
+    width = 1200
     pad = 10
-    area = (width - 2 * pad) * (height - 70 - 2 * pad)
-    total = sum(m["total"] for m in mods) or 1
-    items = [[m, m["total"] / total * area] for m in mods]
-    rects = squarify(items, pad, 70, width - 2 * pad, height - 70 - pad)
-    pct = 100.0 * total_done / total if total else 0.0
+    chart_top, chart_h = 70, 560
+    rows = math.ceil(len(chips) / CHIP_COLS) if chips else 0
+    chip_block = rows * (CHIP_H + CHIP_GAP) - CHIP_GAP if rows else 0
+    chip_top = chart_top + chart_h + 34 if rows else 0
+    height = (chip_top + chip_block + 12) if rows else (chart_top + chart_h + 12)
+
+    total = sum(m["total"] for m in boxes + chips) or 1
+    area = (width - 2 * pad) * chart_h
+    items = [[m, m["total"] / total * area] for m in boxes]
+    rects = squarify(items, pad, chart_top, width - 2 * pad, chart_h)
+    pct_all = 100.0 * total_done / total if total else 0.0
+
     s = []
     s.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
              f'viewBox="0 0 {width} {height}" font-family="ui-monospace,Menlo,Consolas,monospace">')
@@ -153,38 +179,79 @@ def dashboard_svg(mods, total_done, total_all, width=1200, height=760):
              f'patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="{GRAY}"/>'
              f'<line x1="0" y1="0" x2="0" y2="6" stroke="{BORDER}" stroke-width="2"/></pattern></defs>')
     s.append(f'<text x="{pad}" y="30" fill="#ffffff" font-size="20" font-weight="bold">'
-             f'Function queue: {pct:.2f}% ({total_done}/{total})</text>')
+             f'Function queue: {pct_all:.2f}% ({total_done}/{total})</text>')
     s.append(f'<text x="{pad}" y="50" fill="{FG_DIM}" font-size="12">'
-             f'green = DONE · hatched = NOT_STARTED · cell area = functions per module</text>')
+             f'green = DONE · hatched = NOT_STARTED · cell area = functions per module'
+             f' · small modules in the grid below</text>')
+
+    def hover(x, y, w, h, tip):
+        if interactive:
+            return (f'<rect class="hit" x="{x:.1f}" y="{y:.1f}" width="{max(w,0):.1f}" '
+                    f'height="{max(h,0):.1f}" fill="transparent" data-tip="{attr(tip)}"/>')
+        return f'<title>{esc(tip)}</title>'
+
     for payload, x, y, w, h in rects:
         if w < 2 or h < 2:
             continue
         frac = payload["done"] / payload["total"] if payload["total"] else 0
         gw = max(0.0, min(1.0, frac)) * w
-        s.append(f'<g><title>{payload["mod"]}: {payload["done"]}/{payload["total"]} done</title>')
-        s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{max(w-1.5,0):.1f}" height="{max(h-1.5,0):.1f}" '
-                 f'fill="url(#hatch)" stroke="{BORDER}"/>')
+        mp = 100.0 * payload["done"] / payload["total"] if payload["total"] else 0
+        tip = f'{payload["mod"]}: {payload["done"]}/{payload["total"]} done ({mp:.1f}%)'
+        s.append('<g>')
+        if not interactive:
+            s.append(hover(x, y, w, h, tip))
+        s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{max(w-1.5,0):.1f}" '
+                 f'height="{max(h-1.5,0):.1f}" fill="url(#hatch)" stroke="{BORDER}"/>')
         if gw > 1:
-            s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{gw:.1f}" height="{max(h-1.5,0):.1f}" '
-                     f'fill="{GREEN}" stroke="{GREEN_BR}" stroke-width="0.6"/>')
-        # cell outline so each module reads as its own box
+            s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{gw:.1f}" '
+                     f'height="{max(h-1.5,0):.1f}" fill="{GREEN}" stroke="{GREEN_BR}" '
+                     f'stroke-width="0.6"/>')
         s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{max(w-1.5,0):.1f}" '
                  f'height="{max(h-1.5,0):.1f}" fill="none" stroke="#3d444d" stroke-width="1"/>')
         if w > 64 and h > 30:
-            mp = 100.0 * payload["done"] / payload["total"] if payload["total"] else 0
             s.append(f'<text x="{x+5:.1f}" y="{y+15:.1f}" fill="#ffffff" font-size="11">'
-                     f'{payload["label"]}</text>')
+                     f'{esc(payload["label"])}</text>')
             s.append(f'<text x="{x+5:.1f}" y="{y+28:.1f}" fill="#ffffff" font-size="10" '
                      f'opacity="0.85">{mp:.0f}% · {payload["done"]}/{payload["total"]}</text>')
-        elif w > 64 and h >= 10:
-            s.append(f'<text x="{x+5:.1f}" y="{y+h-2:.1f}" fill="#ffffff" font-size="9" '
-                     f'opacity="0.9">{payload["label"]} · {payload["done"]}/{payload["total"]}</text>')
+        elif w > 64 and h >= 8:
+            s.append(f'<text x="{x+5:.1f}" y="{y+h-1.5:.1f}" fill="#ffffff" font-size="8" '
+                     f'opacity="0.9">{esc(payload["label"])} · '
+                     f'{payload["done"]}/{payload["total"]}</text>')
+        if interactive:
+            s.append(hover(x, y, w, h, tip))
         s.append('</g>')
+
+    if rows:
+        s.append(f'<text x="{pad}" y="{chip_top-12}" fill="{FG_DIM}" font-size="12">'
+                 f'small modules (&lt; {BOX_THRESHOLD} functions) — labeled grid</text>')
+        chip_w = (width - 2 * pad - (CHIP_COLS - 1) * CHIP_GAP) / CHIP_COLS
+        for i, m in enumerate(sorted(chips, key=lambda x: -x["total"])):
+            r, c = divmod(i, CHIP_COLS)
+            x = pad + c * (chip_w + CHIP_GAP)
+            y = chip_top + r * (CHIP_H + CHIP_GAP)
+            frac = m["done"] / m["total"] if m["total"] else 0
+            mp = 100.0 * frac
+            tip = f'{m["mod"]}: {m["done"]}/{m["total"]} done ({mp:.1f}%)'
+            s.append('<g>')
+            if not interactive:
+                s.append(hover(x, y, chip_w, CHIP_H, tip))
+            s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{chip_w:.1f}" height="{CHIP_H}" '
+                     f'fill="{GRAY}" stroke="{BORDER}"/>')
+            if frac > 0:
+                s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{frac*chip_w:.1f}" '
+                         f'height="{CHIP_H}" fill="{GREEN}" opacity="0.55"/>')
+            s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{chip_w:.1f}" height="{CHIP_H}" '
+                     f'fill="none" stroke="#3d444d"/>')
+            s.append(f'<text x="{x+5:.1f}" y="{y+CHIP_H-8:.1f}" fill="#ffffff" '
+                     f'font-size="9">{esc(m["label"])} · {m["done"]}/{m["total"]}</text>')
+            if interactive:
+                s.append(hover(x, y, chip_w, CHIP_H, tip))
+            s.append('</g>')
     s.append('</svg>')
     return "\n".join(s)
 
 
-# ---------------------------------------------------------------- html
+# ---------------------------------------------------------------- html css
 CSS = f"""
 body {{ background:{BG}; color:{FG}; font-family:ui-monospace,Menlo,Consolas,monospace;
        margin:0; padding:20px; }}
@@ -210,19 +277,31 @@ th {{ background:{PANEL}; color:#fff; }}
 .badge {{ padding:1px 7px; border-radius:8px; font-size:11px; }}
 .badge.done {{ background:#1a4a2a; color:{GREEN_BR}; }}
 .badge.pending {{ background:#3a2c14; color:{ORANGE}; }}
-img.full {{ width:100%; display:block; border:1px solid {BORDER}; }}
 input,select {{ background:{PANEL}; color:{FG}; border:1px solid {BORDER};
                padding:4px 8px; font-family:inherit; }}
 #count {{ color:{FG_DIM}; font-size:12px; margin-left:10px; }}
 .dim {{ color:{FG_DIM}; font-size:12px; }}
 .up {{ color:{GREEN_BR}; }}
+#tip {{ display:none; position:absolute; z-index:10; max-width:320px; pointer-events:none;
+       background:#1c2128; border:1px solid {BORDER}; border-radius:6px; padding:6px 10px;
+       font-size:11.5px; color:#fff; box-shadow:0 4px 14px rgba(0,0,0,.5); }}
+.hit {{ cursor:crosshair; }}
+svg {{ max-width:100%; height:auto; }}
 """
 
+TIP_JS = """<div id="tip"></div>
+<script>
+const tip=document.getElementById('tip');
+document.querySelectorAll('[data-tip]').forEach(el=>{
+el.addEventListener('mousemove',e=>{tip.style.display='block';
+tip.innerHTML=el.getAttribute('data-tip');
+const maxX=(window.pageXOffset||0)+document.documentElement.clientWidth-340;
+tip.style.left=Math.min(e.pageX+14,maxX)+'px';tip.style.top=(e.pageY+14)+'px';});
+el.addEventListener('mouseleave',()=>{tip.style.display='none';});});
+</script>"""
 
-def esc(t):
-    return (t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
 
-
+# ---------------------------------------------------------------- widgets
 def bar_rows(mods, key, n=12):
     rows = []
     for m in sorted(mods, key=lambda x: -x[key])[:n]:
@@ -249,6 +328,10 @@ def module_table(mod_list):
     return "\n".join(h)
 
 
+def snap_total(s):
+    return s.get("total") or (s["done"] + s["not_started"])
+
+
 def hist_table(snaps, limit=None):
     """Snapshot table, newest first, with per-push delta."""
     desc = list(reversed(snaps))
@@ -263,66 +346,158 @@ def hist_table(snaps, limit=None):
         cls = ' class="up"' if d > 0 else ''
         h.append(f'<tr><td>{esc(s["date"])}</td><td>{esc(s["batch"])}</td>'
                  f'<td>{s["done"]}</td><td{cls}>{dtxt}</td>'
-                 f'<td>{s["not_started"]}</td><td>{esc(str(s.get("tests", "")))}</td></tr>')
+                 f'<td>{s["not_started"]}</td><td>{esc(s.get("tests", ""))}</td></tr>')
     h.append('</tbody></table>')
     return "\n".join(h)
 
 
-def history_chart(snaps, width=1060, height=300):
-    """AnyPS5-style line chart: area fill, gridlines, date x-axis, right-side label."""
-    if len(snaps) < 2:
-        return None
+def nice_step(dmax):
+    for st in (10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000):
+        if dmax / st <= 6:
+            return st
+    return 20000
+
+
+# ---------------------------------------------------------------- charts
+def hover_charts(snaps, width=1060):
+    """AnyPS5-style hover charts: implemented-over-time line + per-day bars.
+
+    Every point/bar carries data-tip; a tiny inline script (TIP_JS) shows them.
+    Returns (line_svg, bars_svg_or_None).
+    """
+    if not snaps:
+        return None, None
     n = len(snaps)
-    pl, pr, pt, pb = 56, 120, 18, 36
-    dmax = max(s["done"] for s in snaps) or 1
-    x = lambda i: pl + i * (width - pl - pr) / (n - 1)
-    y = lambda v: height - pb - (v / dmax) * (height - pt - pb)
-    s = [f'<svg width="{width}" height="{height}" font-family="ui-monospace,Menlo,Consolas,monospace">',
+    pl, pr, pt, pb = 64, 200, 20, 34
+    height = 300
+    declared = max(snap_total(s) for s in snaps)
+    dmax = declared or 1
+    plot_w = width - pl - pr
+
+    def x(i):
+        return pl + (i * plot_w / (n - 1) if n > 1 else plot_w / 2)
+
+    def y(v):
+        return height - pb - (v / dmax) * (height - pt - pb)
+
+    s = [f'<svg width="{width}" height="{height}" '
+         f'font-family="ui-monospace,Menlo,Consolas,monospace">',
          f'<rect width="{width}" height="{height}" fill="{PANEL}" stroke="{BORDER}"/>']
-    step = max(dmax // 5, 1)
+    step = nice_step(dmax)
     gv = 0
     while gv <= dmax:
         yy = y(gv)
-        s.append(f'<line x1="{pl}" y1="{yy:.1f}" x2="{width-pr}" y2="{yy:.1f}" stroke="{BORDER}"/>'
-                 f'<text x="8" y="{yy+4:.1f}" fill="{FG_DIM}" font-size="11">{gv:,}</text>')
+        s.append(f'<line x1="{pl}" y1="{yy:.1f}" x2="{width-pr}" y2="{yy:.1f}" '
+                 f'stroke="{BORDER}"/>')
+        s.append(f'<text x="8" y="{yy+4:.1f}" fill="{FG_DIM}" font-size="11">{gv:,}</text>')
         gv += step
-    idxs = sorted({round(i * (n - 1) / 7) for i in range(8)})
+    ty = y(declared)
+    s.append(f'<line x1="{pl}" y1="{ty:.1f}" x2="{width-pr}" y2="{ty:.1f}" stroke="{FG_DIM}" '
+             f'stroke-width="1.5" stroke-dasharray="6 5"/>')
+    if n > 1:
+        pts = " ".join(f"{x(i):.1f},{y(sn['done']):.1f}" for i, sn in enumerate(snaps))
+        s.append(f'<polygon points="{pts} {x(n-1):.1f},{height-pb} {x(0):.1f},{height-pb}" '
+                 f'fill="{GREEN}" opacity="0.22"/>')
+        s.append(f'<polyline points="{pts}" fill="none" stroke="{GREEN_BR}" stroke-width="2"/>')
+    for i, sn in enumerate(snaps):
+        s.append(f'<circle cx="{x(i):.1f}" cy="{y(sn["done"]):.1f}" r="3" fill="{GREEN_BR}"/>')
+    idxs = sorted({round(i * (n - 1) / 7) for i in range(8)}) if n > 1 else [0]
     for i in idxs:
         s.append(f'<text x="{x(i):.1f}" y="{height-12}" fill="{FG_DIM}" font-size="10" '
                  f'text-anchor="middle">{esc(snaps[i]["date"][5:])}</text>')
-    pts = " ".join(f"{x(i):.1f},{y(sn['done']):.1f}" for i, sn in enumerate(snaps))
-    s.append(f'<polygon points="{pts} {x(n-1):.1f},{height-pb} {x(0):.1f},{height-pb}" '
-             f'fill="{GREEN}" opacity="0.22"/>')
-    s.append(f'<polyline points="{pts}" fill="none" stroke="{GREEN_BR}" stroke-width="2"/>')
-    for i, sn in enumerate(snaps):
-        s.append(f'<circle cx="{x(i):.1f}" cy="{y(sn["done"]):.1f}" r="2.5" fill="{GREEN_BR}"/>')
     last = snaps[-1]
-    s.append(f'<text x="{width-pr+10}" y="{y(last["done"])+4:.1f}" fill="{GREEN_BR}" '
-             f'font-size="12" font-weight="bold">DONE {last["done"]:,}</text>')
+    lpct = 100.0 * last["done"] / snap_total(last)
+    s.append(f'<text x="{width-pr+10}" y="{ty+4:.1f}" fill="{FG_DIM}" font-size="11">'
+             f'Declared {declared:,}</text>')
+    s.append(f'<text x="{width-pr+10}" y="{y(last["done"])+16:.1f}" fill="{GREEN_BR}" '
+             f'font-size="12" font-weight="bold">Implemented {last["done"]:,} ({lpct:.2f}%)</text>')
+    colw = plot_w / (n - 1) if n > 1 else plot_w
+    for i, sn in enumerate(snaps):
+        hx = pl if n == 1 else min(max(x(i) - colw / 2, pl), width - pr - colw)
+        tip = (f'<b>{esc(sn["date"])}</b> — {esc(sn["batch"])} · Function queue<br>'
+               f'Implemented {sn["done"]:,} of {snap_total(sn):,} declared '
+               f'({100.0*sn["done"]/snap_total(sn):.2f}%)')
+        s.append(f'<rect class="hit" x="{hx:.1f}" y="{pt}" width="{colw:.1f}" '
+                 f'height="{height-pt-pb}" fill="transparent" data-tip="{attr(tip)}"/>')
     s.append('</svg>')
-    return "\n".join(s)
+    line_svg = "\n".join(s)
+
+    # ---- per-day bars: delta of DONE between consecutive active dates
+    by_date = {}
+    for sn in snaps:
+        by_date[sn["date"]] = sn
+    dates = list(by_date)
+    if len(dates) < 2:
+        return line_svg, None
+    deltas, base = [], 0
+    for d in dates:
+        deltas.append(by_date[d]["done"] - base)
+        base = by_date[d]["done"]
+    bheight = 210
+    bpl, bpr, bpt, bpb = 64, 200, 16, 30
+    bmax = max(deltas) or 1
+    s = [f'<svg width="{width}" height="{bheight}" '
+         f'font-family="ui-monospace,Menlo,Consolas,monospace">',
+         f'<rect width="{width}" height="{bheight}" fill="{PANEL}" stroke="{BORDER}"/>']
+    bstep = nice_step(bmax)
+    t = 0
+    while t <= bmax:
+        yy = bheight - bpb - (t / bmax) * (bheight - bpt - bpb)
+        s.append(f'<line x1="{bpl}" y1="{yy:.1f}" x2="{width-bpr}" y2="{yy:.1f}" '
+                 f'stroke="{BORDER}"/>')
+        s.append(f'<text x="8" y="{yy+4:.1f}" fill="{FG_DIM}" font-size="10">{t:,}</text>')
+        t += bstep
+    bw = (width - bpl - bpr) / len(dates)
+    for i, dv in enumerate(deltas):
+        bh = (dv / bmax) * (bheight - bpt - bpb)
+        s.append(f'<rect x="{bpl+i*bw+bw*0.15:.1f}" y="{bheight-bpb-max(bh,0):.1f}" '
+                 f'width="{bw*0.7:.1f}" height="{max(bh,0):.1f}" fill="{BLUE}"/>')
+    for i in sorted({round(j * (len(dates) - 1) / 7) for j in range(8)}):
+        s.append(f'<text x="{bpl+i*bw+bw/2:.1f}" y="{bheight-10}" fill="{FG_DIM}" '
+                 f'font-size="10" text-anchor="middle">{esc(dates[i][5:])}</text>')
+    last7 = sum(deltas[-7:])
+    s.append(f'<text x="{width-bpr+10}" y="{bheight/2-8}" fill="#ffffff" font-size="12" '
+             f'font-weight="bold">Last 7 days +{last7:,}</text>')
+    s.append(f'<text x="{width-bpr+10}" y="{bheight/2+10}" fill="{FG_DIM}" font-size="11">'
+             f'Last day +{deltas[-1]:,} · {len(dates)} active days</text>')
+    for i, d in enumerate(dates):
+        sn = by_date[d]
+        tip = (f'<b>{esc(d)}</b><br>+{deltas[i]:,} implemented<br>'
+               f'{sn["done"]:,} of {snap_total(sn):,} '
+               f'({100.0*sn["done"]/snap_total(sn):.2f}%)')
+        s.append(f'<rect class="hit" x="{bpl+i*bw:.1f}" y="{bpt}" width="{bw:.1f}" '
+                 f'height="{bheight-bpt-bpb}" fill="transparent" data-tip="{attr(tip)}"/>')
+    s.append('</svg>')
+    return line_svg, "\n".join(s)
 
 
-def build_index(mod_list, g, queue_stats, svg_name, snaps):
+# ---------------------------------------------------------------- pages
+def page_head(title):
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            f'<title>{esc(title)}</title><style>{CSS}</style></head>'
+            f'<body><div class="wrap">')
+
+
+def build_index(mod_list, g, queue_stats, inline_svg, snaps):
     tot, done, pend = queue_stats
     cp = g.get("cp", [0, 0, 0, 0, 0])
     pct = 100.0 * done / tot if tot else 0
-    h = [f'<!doctype html><html lang="en"><head><meta charset="utf-8">',
-         f'<title>zen-rs status board</title><style>{CSS}</style></head><body><div class="wrap">']
+    h = [page_head("zen-rs status board")]
     h.append('<h1>zen-rs — clean-room Rust port of Zen Browser</h1>')
     h.append('<div class="nav"><a href="functions.html">Functions registry</a>'
              '<a href="history.html">History</a>'
              '<a href="https://github.com/QSSharky/zen-rs">Repository</a>'
              '<a href="assets/dashboard.svg">Dashboard image (SVG)</a></div>')
     h.append(f'<h2>Function queue: {pct:.2f}% ({done}/{tot})</h2>')
-    h.append(f'<img class="full" src="{svg_name}" alt="function queue treemap">')
+    h.append(inline_svg)
+    h.append('<p class="dim">Hover a cell or chip for module stats.</p>')
     h.append('<div class="grid">')
     h.append(f'<div><h2>Remaining by module (top 12)</h2>{bar_rows(mod_list, "total")}</div>')
-    h.append(f'<div><h2>Done share (top 12 by done)</h2>'
+    h.append('<div><h2>Done share (top 12 by done)</h2>'
              f'{bar_rows([m for m in mod_list if m["done"]], "done")}</div>')
     h.append('</div>')
     h.append(f'<h2>All modules ({len(mod_list)})</h2>{module_table(mod_list)}')
-    h.append('<h2>Totals</h2><table><tr><th>Metric</th><th>Value</th></tr>')
+    h.append('<h2>Totals</h2><table><thead><tr><th>Metric</th><th>Value</th></tr></thead>')
     rows = [
         ("Queue items (original src occurrences)", tot),
         ("DONE", done),
@@ -339,28 +514,32 @@ def build_index(mod_list, g, queue_stats, svg_name, snaps):
         h.append(f"<tr><td>{esc(str(k))}</td><td>{esc(str(v))}</td></tr>")
     h.append('</table>')
     h.append(f'<h2>History (recent)</h2>{hist_table(snaps, limit=12)}'
-             f'<p class="dim">Full history: <a href="history.html">history.html</a></p>')
+             '<p class="dim">Full history with charts: '
+             '<a href="history.html">history.html</a></p>')
     h.append('<p class="dim">Generated by scripts/generate_site.py — regenerate before '
-             'every push.</p></div></body></html>')
+             'every push.</p>')
+    h.append(TIP_JS)
+    h.append('</div></body></html>')
     return "\n".join(h)
 
 
 def build_functions(rows, queue_stats):
     tot, done, pend = queue_stats
-    h = [f'<!doctype html><html lang="en"><head><meta charset="utf-8">',
-         f'<title>zen-rs functions registry</title><style>{CSS}</style></head><body><div class="wrap">']
+    h = [page_head("zen-rs functions registry")]
     h.append('<h1>Functions registry</h1>')
     h.append('<div class="nav"><a href="index.html">Dashboard</a>'
              '<a href="history.html">History</a></div>')
-    h.append(f'<p>Every function discovered in the original sources: <b>{tot}</b> queue items — '
-             f'<span class="badge done">DONE {done}</span> '
+    h.append(f'<p>Every function discovered in the original sources: <b>{tot}</b> queue '
+             f'items — <span class="badge done">DONE {done}</span> '
              f'<span class="badge pending">NOT_STARTED {pend}</span></p>')
     h.append('<input id="q" placeholder="filter by name or module..." style="width:320px">'
              '<select id="st"><option value="">all statuses</option>'
-             '<option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option>'
-             '</select><span id="count"></span>')
-    h.append('<h2>Table</h2><table id="t"><thead><tr><th>id</th><th>name</th><th>status</th>'
-             '<th>module</th><th>line</th><th>complexity</th><th>batch</th></tr></thead><tbody>')
+             '<option value="DONE">DONE</option>'
+             '<option value="NOT_STARTED">NOT_STARTED</option></select>'
+             '<span id="count"></span>')
+    h.append('<h2>Table</h2><table id="t"><thead><tr><th>id</th><th>name</th>'
+             '<th>status</th><th>module</th><th>line</th><th>complexity</th>'
+             '<th>batch (planned)</th></tr></thead><tbody>')
     for r in rows:
         badge = "done" if r["status"] == "DONE" else "pending"
         h.append(f'<tr><td>{esc(r["id"])}</td><td>{esc(r["name"])}</td>'
@@ -377,28 +556,35 @@ for(const r of rows){const t=r.textContent.toLowerCase();
 const ok=(f===''||t.includes(f))&&(s===''||r.children[2].textContent===s);
 r.style.display=ok?'':'none';if(ok)n++;}cnt.textContent=n+' / '+rows.length;}
 q.oninput=apply;st.onchange=apply;apply();
-</script></div></body></html>""")
+</script>""")
+    h.append('</div></body></html>')
     return "\n".join(h)
 
 
 def build_history(snaps):
-    h = [f'<!doctype html><html lang="en"><head><meta charset="utf-8">',
-         f'<title>zen-rs history</title><style>{CSS}</style></head><body><div class="wrap">']
+    h = [page_head("zen-rs history")]
     h.append('<h1>Progress history</h1>')
     h.append('<div class="nav"><a href="index.html">Dashboard</a>'
              '<a href="functions.html">Functions registry</a></div>')
-    chart = history_chart(snaps)
-    if chart:
-        total_delta = snaps[-1]["done"] - snaps[0]["done"]
-        h.append(f'<p class="dim">{len(snaps)} snapshots · {esc(snaps[0]["date"])} → '
-                 f'{esc(snaps[-1]["date"])} · <span class="up">+{total_delta} DONE</span> over '
-                 f'the period</p>')
-        h.append(chart)
+    line_svg, bars_svg = hover_charts(snaps)
+    h.append('<h2>Function queue implemented</h2>')
+    if line_svg:
+        h.append(line_svg)
+        h.append('<p class="dim">Hover the chart: date, implemented vs declared, '
+                 'percent. The curve grows with every batch push.</p>')
     else:
-        h.append(f'<p class="dim">Chart appears once a second snapshot exists '
-                 f'(first point: {snaps[0]["done"]} done at {esc(snaps[0]["batch"])}).</p>')
+        h.append('<p class="dim">No snapshots yet.</p>')
+    h.append('<h2>Implemented per day</h2>')
+    if bars_svg:
+        h.append(bars_svg)
+        h.append('<p class="dim">Hover a bar: functions implemented that day.</p>')
+    else:
+        h.append(f'<p class="dim">Appears once a second active day exists '
+                 f'(first point: {snaps[-1]["done"]} done at {esc(snaps[-1]["batch"])}).</p>')
     h.append(f'<h2>Snapshots</h2>{hist_table(snaps)}')
-    h.append('<p class="dim">One snapshot per push; the log grows with every batch commit.</p>')
+    h.append('<p class="dim">One snapshot per push; the log grows with every batch '
+             'commit.</p>')
+    h.append(TIP_JS)
     h.append('</div></body></html>')
     return "\n".join(h)
 
@@ -409,8 +595,8 @@ def main():
     g = parse_goal()
     mods = {}
     for r in rows:
-        m = mods.setdefault(module_of(r["path"]), {"mod": module_of(r["path"]),
-                                                   "done": 0, "total": 0})
+        mod = module_of(r["path"])
+        m = mods.setdefault(mod, {"mod": mod, "done": 0, "total": 0})
         m["total"] += 1
         if r["status"] == "DONE":
             m["done"] += 1
@@ -422,16 +608,10 @@ def main():
     pend = total - done
     queue_stats = (total, done, pend)
 
-    # treemap: aggregate tiny modules into one "other" box (the full module
-    # table on index.html lists every module individually)
-    big = [m for m in mod_list if m["total"] >= SMALL_MOD_THRESHOLD]
-    small = [m for m in mod_list if m["total"] < SMALL_MOD_THRESHOLD]
-    if small:
-        big.append({"mod": "other", "label": f"other · {len(small)} mods",
-                    "done": sum(m["done"] for m in small),
-                    "total": sum(m["total"] for m in small)})
+    boxes = [m for m in mod_list if m["total"] >= BOX_THRESHOLD]
+    chips = [m for m in mod_list if m["total"] < BOX_THRESHOLD]
 
-    # history snapshot: append only when the batch advanced
+    # history snapshot: one per push; re-running in the same batch refreshes it
     snaps = []
     if os.path.exists(HIST):
         try:
@@ -439,24 +619,29 @@ def main():
         except Exception:
             snaps = []
     cur = {"date": date.today().isoformat(), "batch": f"B{g.get('batch', 0):03d}",
-           "done": done, "not_started": pend, "tests": g.get("tests", "")}
-    if not snaps or snaps[-1]["batch"] != cur["batch"] or snaps[-1]["done"] != done:
+           "done": done, "not_started": pend, "tests": g.get("tests", ""),
+           "total": total}
+    if snaps and snaps[-1].get("batch") == cur["batch"]:
+        snaps[-1] = cur
+    else:
         snaps.append(cur)
     json.dump(snaps, open(HIST, "w", encoding="utf-8"), indent=1)
 
     os.makedirs(ASSETS, exist_ok=True)
-    svg = dashboard_svg(big, done, total)
-    open(os.path.join(ASSETS, "dashboard.svg"), "w", encoding="utf-8").write(svg)
+    static_svg = dashboard_svg(boxes, chips, done, total, interactive=False)
+    open(os.path.join(ASSETS, "dashboard.svg"), "w", encoding="utf-8").write(static_svg)
+    inline_svg = dashboard_svg(boxes, chips, done, total, interactive=True)
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(
-        build_index(mod_list, g, queue_stats, "assets/dashboard.svg", snaps))
+        build_index(mod_list, g, queue_stats, inline_svg, snaps))
     open(os.path.join(ROOT, "functions.html"), "w", encoding="utf-8").write(
         build_functions(rows, queue_stats))
     open(os.path.join(ROOT, "history.html"), "w", encoding="utf-8").write(
         build_history(snaps))
     print(f"queue: total={total} done={done} pending={pend} modules={len(mod_list)} "
-          f"(treemap boxes={len(big)}, aggregated={len(small)})")
+          f"(boxes={len(boxes)}, chips={len(chips)})")
     print(f"snapshots: {len(snaps)} (last={snaps[-1]['batch']} done={snaps[-1]['done']})")
     print("wrote: index.html functions.html history.html assets/dashboard.svg history.json")
+    return 0
 
 
 if __name__ == "__main__":

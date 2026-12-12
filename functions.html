@@ -1,5 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>zen-rs functions registry</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>zen-rs functions registry</title><style>
 body { background:#0d1117; color:#c9d1d9; font-family:ui-monospace,Menlo,Consolas,monospace;
        margin:0; padding:20px; }
 .wrap { max-width:1100px; margin:0 auto; }
@@ -24,18 +23,22 @@ th { background:#161b22; color:#fff; }
 .badge { padding:1px 7px; border-radius:8px; font-size:11px; }
 .badge.done { background:#1a4a2a; color:#3fb950; }
 .badge.pending { background:#3a2c14; color:#d29922; }
-img.full { width:100%; display:block; border:1px solid #30363d; }
 input,select { background:#161b22; color:#c9d1d9; border:1px solid #30363d;
                padding:4px 8px; font-family:inherit; }
 #count { color:#8b949e; font-size:12px; margin-left:10px; }
 .dim { color:#8b949e; font-size:12px; }
 .up { color:#3fb950; }
+#tip { display:none; position:absolute; z-index:10; max-width:320px; pointer-events:none;
+       background:#1c2128; border:1px solid #30363d; border-radius:6px; padding:6px 10px;
+       font-size:11.5px; color:#fff; box-shadow:0 4px 14px rgba(0,0,0,.5); }
+.hit { cursor:crosshair; }
+svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
 <p>Every function discovered in the original sources: <b>3213</b> queue items — <span class="badge done">DONE 815</span> <span class="badge pending">NOT_STARTED 2398</span></p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
-<h2>Table</h2><table id="t"><thead><tr><th>id</th><th>name</th><th>status</th><th>module</th><th>line</th><th>complexity</th><th>batch</th></tr></thead><tbody>
+<h2>Table</h2><table id="t"><thead><tr><th>id</th><th>name</th><th>status</th><th>module</th><th>line</th><th>complexity</th><th>batch (planned)</th></tr></thead><tbody>
 <tr><td>Q0001</td><td>init</td><td><span class="badge done">DONE</span></td><td>browser/components/preferences:12</td><td>12</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0002</td><td>checkForUpdateClick</td><td><span class="badge pending">NOT_STARTED</span></td><td>browser/components/preferences:47</td><td>47</td><td>easy</td><td>B058</td></tr>
 <tr><td>Q0003</td><td>_initImportExport</td><td><span class="badge pending">NOT_STARTED</span></td><td>browser/components/preferences:96</td><td>96</td><td>medium</td><td>-</td></tr>
@@ -3258,4 +3261,5 @@ for(const r of rows){const t=r.textContent.toLowerCase();
 const ok=(f===''||t.includes(f))&&(s===''||r.children[2].textContent===s);
 r.style.display=ok?'':'none';if(ok)n++;}cnt.textContent=n+' / '+rows.length;}
 q.oninput=apply;st.onchange=apply;apply();
-</script></div></body></html>
+</script>
+</div></body></html>
