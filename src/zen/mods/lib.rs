@@ -187,3 +187,59 @@ pub fn get_stylesheet_path_for_mod(
 ) -> String {
     join(mod_folder, "chrome.css")
 }
+
+/// Clean-room port of the `modsRootPath` getter
+/// (`nsZenMods`, `ZenMods.mjs:416-418`, Q2021).
+///
+/// Original observation: `return PathUtils.join(PathUtils.profileDir,
+/// "chrome", "zen-themes");` — the root directory that holds every
+/// installed mod's folder. `PathUtils` is host state (XPCOM module):
+/// the profile directory and the three-component join itself are
+/// injected — the same seam shape as `style_sheet_path` above, whose
+/// sibling getter (`:52-54`) joins `"chrome"`, `"zen-themes.css"`;
+/// the third component here is `"zen-themes"` without the `.css`
+/// suffix (10 characters, pinned — observable through the seam's
+/// received triple). The unit pins the component order (profile
+/// directory first, then the literal `"chrome"` subdirectory, then
+/// `"zen-themes"`) and passes the join result through. The getter
+/// body touches no `this` member, so there is no receiver. Measured
+/// consumers: `:65` (the private stylesheet reader's existence
+/// check), `:425` (`getModFolder` — already ported as
+/// `get_mod_folder`, which joins the host-supplied `mods_root_path`
+/// struct field; the getter's computed value is what the host
+/// injects there), `:459` (`getModPreferences` three-component join
+/// with `"preferences.json"`) and `:638` (`installMod` mod-folder
+/// join). Coexistence note: the carrier struct field
+/// `mods_root_path: PathBuf` (`lib.rs:12`) and this free function
+/// live in different namespaces (field access vs module-level fn),
+/// no collision — the same pattern B053 verified for `update_pref`.
+#[must_use]
+pub fn mods_root_path(profile_dir: &str, join: impl FnOnce(&str, &str, &str) -> String) -> String {
+    join(profile_dir, "chrome", "zen-themes")
+}
+
+/// Clean-room port of the `modsDataFile` getter
+/// (`nsZenMods`, `ZenMods.mjs:420-422`, Q2022).
+///
+/// Original observation: `return PathUtils.join(PathUtils.profileDir,
+/// "zen-themes.json");` — the JSON data file that indexes all
+/// installed mods. `PathUtils` is host state (XPCOM module): the
+/// profile directory and the two-component join are injected (the
+/// two-component join shape — precedents: `get_stylesheet_path_for_mod`
+/// above, `legacy_file_path` Q1018 at `zen/kbs/shortcuts.rs:79` and
+/// `store_path` at `zen/live_folders/lib.rs:160`). The unit pins the
+/// second component verbatim (`"zen-themes.json"`, 15 characters —
+/// observable through the seam's received pair) and passes the join
+/// result through. The getter body touches no `this` member, so
+/// there is no receiver. Measured consumers: `:429`/`:430`
+/// (`getMods` existence check and initial `{}` write), `:438`
+/// (`readJSON`), `:445` (fallback `{}` write) and `:591`/`:606`/
+/// `:617`/`:625` (`writeJSON` of the updated mod map — all host
+/// side at the seam). Coexistence note: the carrier struct field
+/// `mods_data_file: PathBuf` (`lib.rs:11`) and this free function
+/// live in different namespaces, no collision — the same pattern
+/// B053 verified for `update_pref`.
+#[must_use]
+pub fn mods_data_file(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String {
+    join(profile_dir, "zen-themes.json")
+}

@@ -496,3 +496,6 @@
 - [DONE] Реализовать `handle_disable_mods`
 - [DONE] Реализовать `get_stylesheet_path_for_mod`
 - [DONE] Реализовать `update_pref`
+- [DONE] Реализовать `mods_root_path`
+- [DONE] Реализовать `mods_data_file`
+- [DONE] Реализовать `mods_manager`

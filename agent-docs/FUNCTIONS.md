@@ -21,17 +21,9 @@
 - Модули батча B049 (исходные строки 24–32, 3 секции, ротация при появлении B051): `archive/FUNCTIONS_modules_B049.md`
 - Модули батча B050 (исходные строки 25–33, 3 секции, ротация при появлении B052): `archive/FUNCTIONS_modules_B050.md`
 - Модули батча B051 (исходные строки 26–34, 3 секции, ротация при появлении B053): `archive/FUNCTIONS_modules_B051.md`
+- Модули батча B052 (исходные строки 27–35, 3 секции, ротация при появлении B054): `archive/FUNCTIONS_modules_B052.md`
 - Архивы постоянно лежат в `ctx_index`; поиск модулей — через `ctx_search`, архив не читается целиком.
 - Правило (GOAL.md §8): здесь остаются последние 2 батча; новые секции дописываются в конец с тегом `(BXXX)`; при появлении третьего батча самый старый переносится в `archive/`.
-
-## Модуль: DiaProfileMigrator / displayNameL10nID (B052)
-Clean-room `static get displayNameL10nID()` (`src/zen/migration/ZenProfileMigrators.sys.mjs:199-201`, класс `DiaProfileMigrator`, Q1999): `#[must_use] pub fn display_name_l10n_id() -> &'static str { "migration-wizard-migrator-display-name-dia" }` (`src/zen/migration/profile_migrators.rs:49`) — тот же носитель, что и `key` (B051); единственный `static get displayNameL10nID` в файле; базовый класс бросает "FileMigrator.displayNameL10nID must be overridden." (`engine/browser/components/migration/FileMigrators.sys.mjs:45-47`); потребители: `ZenWelcome.mjs:569-573` — `l10n.formatValue(migrator.constructor.displayNameL10nID) || nameId` (raw-id fallback).
-
-## Модуль: DiaProfileMigrator / brandImage (B052)
-Clean-room `static get brandImage()` (`src/zen/migration/ZenProfileMigrators.sys.mjs:203-205`, класс `DiaProfileMigrator`, Q2000): `#[must_use] pub fn brand_image() -> &'static str { "chrome://browser/content/zen-images/migration/dia.png" }` (`src/zen/migration/profile_migrators.rs:73`); базовый класс НЕ бросает, а возвращает дефолт "chrome://global/skin/icons/defaultFavicon.svg" (`engine/browser/components/migration/FileMigrators.sys.mjs:56-58`); потребители: `ZenWelcome.mjs:578` (`brandImage || kDefaultBrandImage`, константа `:532` равна базовому дефолту) и `migration-wizard.mjs:544-547` (CSS `content: url(...)`).
-
-## Модуль: nsZenMods / styleSheetPath (B052)
-Clean-room `get #styleSheetPath()` (`src/zen/mods/ZenMods.mjs:52-54`, класс `nsZenMods`, Q2002; приватный getter — ATTR_STRIP-hazard): `PathUtils.join(PathUtils.profileDir, "chrome", "zen-themes.css")` → `#[must_use] pub fn style_sheet_path(profile_dir: &str, join: impl FnOnce(&str, &str, &str) -> String) -> String` (`src/zen/mods/lib.rs:108`); шов 3-аргументный — трёхкомпонентный `PathUtils.join` (precedent 2-arg: `legacy_file_path`, `kbs/shortcuts.rs:79`); литералы инлайн (в оригинале инлайновые); потребители: `ZenMods.mjs:69` (`IOUtils.readUTF8`) и `:289` (`IOUtils.write`); sibling-join'ы `:417` ("chrome", "zen-themes" без `.css`), `:421` ("zen-themes.json") и `:61` (`chrome.css` в папке мода) — не путать.
 
 ## Модуль: nsZenMods / handleDisableMods (B053)
 Clean-room `async #handleDisableMods()` (`src/zen/mods/ZenMods.mjs:56-58`, приватный async-метод класса `nsZenMods`, Q2003; ATTR_STRIP-hazard): `pub fn handle_disable_mods(rebuild_mods_stylesheet: impl FnOnce())` (`src/zen/mods/lib.rs:157`) — одиночная делегация `await this.#rebuildModsStylesheet();` без payload и без return; шов zero-argument (тело не читает членов receiver'а помимо делегации); цель делегации — `#rebuildModsStylesheet` (Q2007, `:81`, не начата; читает host state → host side); wiring: `:517` bind + `:519` addObserver(`"zen.themes.disable-all"`), flipping — `zen-settings.js:130`; async-завершение host-side (precedent `collapse_all_folders` Q0967); тесты 7/7 (`tests/zen_mods_handle_disable_mods_tests.rs`).
@@ -41,3 +33,12 @@ Clean-room `#getStylesheetPathForMod(mod)` (`src/zen/mods/ZenMods.mjs:60-62`, п
 
 ## Модуль: nsZenMods / updatePref (B053)
 Clean-room `get updatePref()` (`src/zen/mods/ZenMods.mjs:412-414`, публичный getter класса `nsZenMods`, Q2020): `#[must_use] pub fn update_pref() -> &'static str { "zen.mods.updated-value-observer" }` (`src/zen/mods/lib.rs:136`) — константная identity-функция (31 символ дословно): без receiver'а и шва (не читает ни `this`, ни host state); потребители: `zen-settings.js:36`/`:40` (add/removeObserver), `ZenMods.mjs:518`/`:523` (rebuild-обсервер), `:629-633` (`triggerModsUpdate`); сосуществует с полем структуры `update_pref: String` (`lib.rs:13`) — разные namespaces; тесты 7/7 (`tests/zen_mods_update_pref_tests.rs`).
+## Модуль: nsZenMods / modsRootPath (B054)
+Clean-room `get modsRootPath()` (`src/zen/mods/ZenMods.mjs:416-418`, публичный getter класса `nsZenMods`, Q2021): `#[must_use] pub fn mods_root_path(profile_dir: &str, join: impl FnOnce(&str, &str, &str) -> String) -> String` (`src/zen/mods/lib.rs:217`) — 3-компонентный join-шов `join(profile_dir, "chrome", "zen-themes")`; литералы pinned через шов (`"zen-themes"` = 10 симв., без `.css`); re-export в `src/zen/mods/mod.rs`; тесты 7/7 (`tests/zen_mods_mods_root_path_tests.rs`).
+
+## Модуль: nsZenMods / modsDataFile (B054)
+Clean-room `get modsDataFile()` (`src/zen/mods/ZenMods.mjs:420-422`, публичный getter класса `nsZenMods`, Q2022): `#[must_use] pub fn mods_data_file(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String` (`src/zen/mods/lib.rs:243`) — 2-компонентный join-шов `join(profile_dir, "zen-themes.json")` (15 симв.); re-export в `src/zen/mods/mod.rs`; тесты 7/7 (`tests/zen_mods_mods_data_file_tests.rs`).
+
+## Модуль: ZenModsMarketplaceParent / modsManager (B054)
+Clean-room `get modsManager()` (`src/zen/mods/actors/ZenModsMarketplaceParent.sys.mjs:10-12`, публичный getter actor-класса `ZenModsMarketplaceParent extends JSWindowActorParent`, Q2052): `#[must_use] pub fn mods_manager(resolve_gzen_mods: impl FnOnce() -> ZenMods) -> ZenMods` (`src/zen/mods/marketplace_parent.rs:30`) — resolver-seam `impl FnOnce() -> ZenMods`; цепочка `browsingContext.topChromeWindow.gZenMods` полностью host-side (DOM-типы не фабриковались); re-export в `src/zen/mods/mod.rs`; тесты 7/7 (`tests/zen_mods_mods_manager_tests.rs`).
+

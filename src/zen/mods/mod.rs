@@ -6,10 +6,12 @@
 pub mod lib;
 pub mod marketplace;
 pub mod marketplace_child;
+pub mod marketplace_parent;
 pub mod tests;
 
 pub use lib::{
-    get_stylesheet_path_for_mod, handle_disable_mods, style_sheet_path, update_pref, ZenMods,
+    get_stylesheet_path_for_mod, handle_disable_mods, mods_data_file, mods_root_path,
+    style_sheet_path, update_pref, ZenMods,
 };
 pub use marketplace::{
     observe, promise, FileImportEvent, FileImportOutcome, FileImportResolution, IMPORT_TIMEOUT_MS,
@@ -18,3 +20,4 @@ pub use marketplace_child::{
     action_button, action_button_uninstall, add_buttons, ActionButton, AddButtonsOutcome,
     ACTION_BUTTON_ID, ACTION_BUTTON_UNINSTALL_ID,
 };
+pub use marketplace_parent::mods_manager;

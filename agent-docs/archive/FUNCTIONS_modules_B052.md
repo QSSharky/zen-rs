@@ -1,0 +1,11 @@
+# Архив FUNCTIONS — модули батча B052 (3 секции)
+# Перенесено из FUNCTIONS.md (исходные строки 27–35, ротация при появлении B054). История сохраняется полностью.
+
+## Модуль: DiaProfileMigrator / displayNameL10nID (B052)
+Clean-room `static get displayNameL10nID()` (`src/zen/migration/ZenProfileMigrators.sys.mjs:199-201`, класс `DiaProfileMigrator`, Q1999): `#[must_use] pub fn display_name_l10n_id() -> &'static str { "migration-wizard-migrator-display-name-dia" }` (`src/zen/migration/profile_migrators.rs:49`) — тот же носитель, что и `key` (B051); единственный `static get displayNameL10nID` в файле; базовый класс бросает "FileMigrator.displayNameL10nID must be overridden." (`engine/browser/components/migration/FileMigrators.sys.mjs:45-47`); потребители: `ZenWelcome.mjs:569-573` — `l10n.formatValue(migrator.constructor.displayNameL10nID) || nameId` (raw-id fallback).
+
+## Модуль: DiaProfileMigrator / brandImage (B052)
+Clean-room `static get brandImage()` (`src/zen/migration/ZenProfileMigrators.sys.mjs:203-205`, класс `DiaProfileMigrator`, Q2000): `#[must_use] pub fn brand_image() -> &'static str { "chrome://browser/content/zen-images/migration/dia.png" }` (`src/zen/migration/profile_migrators.rs:73`); базовый класс НЕ бросает, а возвращает дефолт "chrome://global/skin/icons/defaultFavicon.svg" (`engine/browser/components/migration/FileMigrators.sys.mjs:56-58`); потребители: `ZenWelcome.mjs:578` (`brandImage || kDefaultBrandImage`, константа `:532` равна базовому дефолту) и `migration-wizard.mjs:544-547` (CSS `content: url(...)`).
+
+## Модуль: nsZenMods / styleSheetPath (B052)
+Clean-room `get #styleSheetPath()` (`src/zen/mods/ZenMods.mjs:52-54`, класс `nsZenMods`, Q2002; приватный getter — ATTR_STRIP-hazard): `PathUtils.join(PathUtils.profileDir, "chrome", "zen-themes.css")` → `#[must_use] pub fn style_sheet_path(profile_dir: &str, join: impl FnOnce(&str, &str, &str) -> String) -> String` (`src/zen/mods/lib.rs:108`); шов 3-аргументный — трёхкомпонентный `PathUtils.join` (precedent 2-arg: `legacy_file_path`, `kbs/shortcuts.rs:79`); литералы инлайн (в оригинале инлайновые); потребители: `ZenMods.mjs:69` (`IOUtils.readUTF8`) и `:289` (`IOUtils.write`); sibling-join'ы `:417` ("chrome", "zen-themes" без `.css`), `:421` ("zen-themes.json") и `:61` (`chrome.css` в папке мода) — не путать.
