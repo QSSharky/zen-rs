@@ -238,3 +238,103 @@ pub fn words(input_value: &str, lower: impl FnOnce(&str) -> String) -> Vec<Strin
         .map(str::to_string)
         .collect()
 }
+
+/// Clean-room port of the module-level `matches(text, words)`
+/// function (`ZenSettingsFilter.mjs:154-156`, Q2219).
+///
+/// Original observation:
+/// ```js
+/// function matches(text, words) {
+///   return words.every(word => text.includes(word));
+/// }
+/// ```
+/// No JSDoc. Module-level helper of the filter section (class
+/// `ZenSettingsFilter` at `:15`, not a class member). Semantics:
+/// every token of `words` must occur in `text` as a plain
+/// substring (`String.prototype.includes` — case-sensitive, no
+/// regex, no normalization); an empty `words` is vacuously true
+/// (`Array.prototype.every` on an empty array returns true — the
+/// observed no-query state shows everything). Rust reproduces
+/// both exactly: iterator `all` (true on empty) plus
+/// `str::contains` (byte-exact substring search over valid UTF-8;
+/// JS searches UTF-16 code units — a word that is a lone
+/// surrogate is unrepresentable in Rust `&str`, host-side
+/// concern, recorded). Measured consumers (4 call sites):
+/// `:105` (`#filter`: `matches(label.toLowerCase(), words)`),
+/// `:142` (heading), `:143` (group), `:146` (row) — the last
+/// three inside `#filterGroup`, all fed by the `words` getter
+/// (Q2212) via `textOf`. Sibling module helpers (observed only,
+/// not ported): `textOf` (`:158-163`), `isHiddenWithin`
+/// (`:165-172`). Name collision observed (not a family): a
+/// local `const matches` boolean inside `#filterShortcuts`
+/// (`ZenSettingsShortcuts.mjs:373-376`) — different meaning,
+/// local scope. No DOM, no FFI, no unsafe, no panic. Queue
+/// note: canonical name `matches` covers 1 original position
+/// (Q2219).
+#[must_use]
+pub fn matches(text: &str, words: &[&str]) -> bool {
+    words.iter().all(|word| text.contains(*word))
+}
+
+/// Clean-room port of the local closure `setDisabled`
+/// (`ZenSettingsGeneral.mjs:346-348`, Q2238).
+///
+/// Original observation:
+/// ```js
+/// const setDisabled = disabled => {
+///   list.disabled = disabled;
+/// };
+/// ```
+/// No JSDoc. Local arrow closure inside `#initUpdates()`
+/// (`:324`, the Updates block of class `ZenSettingsGeneral` at
+/// `:32`); it captures `list` — the DOM element
+/// `document.getElementById("zen-settings-update-install")`
+/// (`:339`, host-side, not fabricated). The body is a single
+/// DOM property write `list.disabled = disabled` (IDL boolean
+/// coercion at assignment); every observed call site passes a
+/// boolean expression — `isLocked` (`:343-345`) is `bool ||
+/// bool` — so the `bool` boundary is exact and the coercion is
+/// unobservable (recorded). Measured consumers (3 call sites):
+/// `:349` `setDisabled(true)` (initial lock), `:357`
+/// `setDisabled(isLocked)` (inside `render`), `:361`
+/// `setDisabled(true)` (inside the `command` listener, before
+/// the async write). The write effect is injected as an FnOnce
+/// handle (closure-injection precedent: B009/B026;
+/// `mods_update.rs` `trigger_build_update_without_rebuild`).
+/// No siblings — single-use local closure. No DOM, no FFI, no
+/// unsafe, no panic. Queue note: canonical name `setDisabled`
+/// covers 1 original position (Q2238).
+pub fn set_disabled(disabled: bool, set_list_disabled: impl FnOnce(bool)) {
+    set_list_disabled(disabled);
+}
+
+/// Clean-room port of the private `shortcutsWindow` getter
+/// (`ZenSettingsShortcuts.mjs:179-181`, Q2264).
+///
+/// Original observation:
+/// ```js
+/// get #shortcutsWindow() {
+///     return lazy.BrowserWindowTracker.getTopWindow();
+/// }
+/// ```
+/// No JSDoc. Private getter of class `ZenSettingsShortcuts`
+/// (`:29`); the body delegates to the `BrowserWindowTracker`
+/// XPCOM service — an unported dependency, so the service call
+/// is injected as a closure and the window type stays generic
+/// (`W`, not fabricated). Nullability: `getTopWindow()` can
+/// return null — witnessed by consumer null-guards (`:130`
+/// `!win` inside `#updateConflict`, `:455` `!!` on the getter)
+/// and by external usage with a fallback (`|| window` in the
+/// utilityOverlay patch) — mapped to `Option`. Measured
+/// consumers (7 call sites): `:127` (`#updateConflict`),
+/// `:251`, `:355`, `:455`, `:539`, `:619`, `:649`. Sibling
+/// getters of the class (observed only, not ported):
+/// `#shortcutsList` (`:165-167`), `#shortcutRows`
+/// (`:169-171`), `#selectedShortcutRow` (`:173-177`) — the same
+/// DOM/window access family. No DOM, no FFI, no unsafe, no
+/// panic. Queue note: canonical name `shortcutsWindow` covers
+/// 1 original position (Q2264).
+#[must_use]
+pub fn shortcuts_window<W>(get_top_window: impl FnOnce() -> Option<W>) -> Option<W> {
+    get_top_window()
+}

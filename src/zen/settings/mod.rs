@@ -8,6 +8,9 @@ pub mod mods_update;
 pub mod tests;
 
 pub use lib::is_toggle;
+pub use lib::matches;
+pub use lib::set_disabled;
+pub use lib::shortcuts_window;
 pub use lib::window_type;
 pub use lib::window_url;
 pub use lib::words;

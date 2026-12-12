@@ -511,3 +511,6 @@
 - [DONE] Реализовать `window_type`
 - [DONE] Реализовать `is_toggle`
 - [DONE] Реализовать `words`
+- [DONE] Реализовать `matches`
+- [DONE] Реализовать `set_disabled`
+- [DONE] Реализовать `shortcuts_window`
