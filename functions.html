@@ -1,28 +1,36 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>zen-rs functions registry</title><style>
 body { background:#0d1117; color:#c9d1d9; font-family:ui-monospace,Menlo,Consolas,monospace;
-       margin:0; padding:24px; }
-h1 { color:#fff; font-size:22px; }
-h2 { color:#fff; font-size:17px; margin:28px 0 10px; }
+       margin:0; padding:20px; }
+.wrap { max-width:1100px; margin:0 auto; }
+h1 { color:#fff; font-size:20px; }
+h2 { color:#fff; font-size:15px; margin:20px 0 8px; }
 a { color:#58a6ff; }
-.nav a { margin-right:14px; }
-table { border-collapse:collapse; font-size:12px; }
-th,td { border:1px solid #30363d; padding:3px 8px; text-align:left; }
+.nav a { margin-right:12px; font-size:13px; }
+table { border-collapse:collapse; font-size:11.5px; }
+th,td { border:1px solid #30363d; padding:2px 7px; text-align:left; }
 th { background:#161b22; color:#fff; }
-.bar-row { display:flex; align-items:center; margin:3px 0; font-size:12px; }
-.bar-label { width:230px; text-align:right; padding-right:10px; color:#c9d1d9; }
-.bar-track { flex:1; background:#21262d; height:14px; position:relative; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media (max-width:820px) { .grid { grid-template-columns:1fr; } }
+.bar-row { display:flex; align-items:center; margin:2px 0; }
+.bar-label { width:140px; text-align:right; padding-right:8px; color:#c9d1d9; font-size:11px;
+             overflow:hidden; white-space:nowrap; }
+.bar-track { flex:1; background:#21262d; height:11px; position:relative; }
 .bar-done { position:absolute; left:0; top:0; bottom:0; background:#2ea043; }
 .bar-rest { position:absolute; top:0; bottom:0; background:#d29922; }
-.bar-num { width:110px; padding-left:10px; color:#8b949e; }
+.bar-num { width:84px; padding-left:8px; color:#8b949e; font-size:10.5px; }
+.mini { width:150px; height:10px; background:#21262d; }
+.mini > div { background:#2ea043; height:100%; }
 .badge { padding:1px 7px; border-radius:8px; font-size:11px; }
 .badge.done { background:#1a4a2a; color:#3fb950; }
 .badge.pending { background:#3a2c14; color:#d29922; }
-img.full { width:100%; max-width:1760px; border:1px solid #30363d; }
+img.full { width:100%; display:block; border:1px solid #30363d; }
 input,select { background:#161b22; color:#c9d1d9; border:1px solid #30363d;
                padding:4px 8px; font-family:inherit; }
 #count { color:#8b949e; font-size:12px; margin-left:10px; }
-</style></head><body>
+.dim { color:#8b949e; font-size:12px; }
+.up { color:#3fb950; }
+</style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
 <p>Every function discovered in the original sources: <b>3213</b> queue items — <span class="badge done">DONE 815</span> <span class="badge pending">NOT_STARTED 2398</span></p>
@@ -3250,4 +3258,4 @@ for(const r of rows){const t=r.textContent.toLowerCase();
 const ok=(f===''||t.includes(f))&&(s===''||r.children[2].textContent===s);
 r.style.display=ok?'':'none';if(ok)n++;}cnt.textContent=n+' / '+rows.length;}
 q.oninput=apply;st.onchange=apply;apply();
-</script></body></html>
+</script></div></body></html>

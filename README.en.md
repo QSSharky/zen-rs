@@ -2,6 +2,8 @@
 
 🌐 Читать на русском: [Русский](README.md)
 
+[![Status board](assets/dashboard.svg)](https://qssharky.github.io/zen-rs/)
+
 **zen-rs** is a clean-room rewrite of the Zen Browser frontend logic in Rust.
 The original is written in JavaScript (XPCOM/chrome code, Firefox/Gecko); the
 goal of the project is provable behavior equivalence, function by function.
