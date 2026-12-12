@@ -5,10 +5,12 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod arc_readers;
 pub mod lib;
+pub mod profile_migrators;
 pub mod tests;
 
 pub use arc_readers::{
-    arc_color, arc_profile_id, arc_space_icon, arc_space_title, ArcColor, ArcCustomInfo,
-    ArcCustomProfile, ArcIconType, ArcProfileMarker, ArcSpace, ArcSpaceIconSource,
+    arc_color, arc_profile_id, arc_space_icon, arc_space_title, color_brightness, ArcColor,
+    ArcCustomInfo, ArcCustomProfile, ArcIconType, ArcProfileMarker, ArcSpace, ArcSpaceIconSource,
 };
 pub use lib::ZenMigrationUtils;
+pub use profile_migrators::key;

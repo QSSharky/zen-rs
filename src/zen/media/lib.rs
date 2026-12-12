@@ -197,3 +197,25 @@ pub fn front_card(front_to_back: &[u64], is_hidden: impl Fn(u64) -> bool) -> Opt
         .copied()
         .find(|&element| !is_hidden(element))
 }
+
+/// Clean-room port of the private has-visible-cards getter
+/// (`#hasVisibleCards`, `ZenMediaController.sys.mjs:557-559`, Q1938).
+///
+/// Original observation: `Array.from(this.#cards.values()).some(card =>
+/// !card.element.hidden);` — true when at least one card is not hidden.
+/// Unlike the ordered-cards getter (Q1937, `:552`), there is no
+/// `.reverse()`: the scan runs in map insertion order, but `some`
+/// short-circuits on the first non-hidden card, so the order cannot
+/// change the boolean result. Consumers (measured): `:748` inside
+/// `#refreshToolbarVisibility` (visible → showMediaControls, else
+/// hideMediaControls) and `:772` inside the hide-animation completion
+/// (a re-appeared card reveals the bar again instead of hiding it for
+/// good).
+///
+/// Seam: `is_hidden` stands in for `card.element.hidden`, called per
+/// card — an `impl Fn`, not `FnOnce`, because the original `some` may
+/// call the predicate once per card until the first true.
+#[must_use]
+pub fn has_visible_cards(cards: &[u64], is_hidden: impl Fn(u64) -> bool) -> bool {
+    cards.iter().any(|&element| !is_hidden(element))
+}

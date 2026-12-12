@@ -4,14 +4,17 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 
-//! Clean-room readers for Arc browser migration data — the four small
+//! Clean-room readers for Arc browser migration data — the five small
 //! module-private free functions of `src/zen/migration/ZenMigrationUtils.sys.mjs`
-//! that read Arc's profile marker, space title, space icon and color shapes.
-//! All four are free functions of the original module (the file's only export
-//! is the `ZenMigrationUtils` singleton, `:729`); observed in-file call
-//! sites: `:202` (arcColor), `:369`/`:385` (arcProfileId), `:386`
-//! (arcSpaceTitle), `:387` (arcSpaceIcon). No DOM, no FFI, no host state —
-//! every input is plain data carried by an injected carrier struct.
+//! that read Arc's profile marker, space title, space icon, color shapes
+//! and the brightest channel of a color triple. All five are free
+//! functions of the original module (the file's only export is the
+//! `ZenMigrationUtils` singleton, `:729`); observed in-file call sites:
+//! `:202` (arcColor), `:369`/`:385` (arcProfileId), `:386`
+//! (arcSpaceTitle), `:387` (arcSpaceIcon), `:232` (colorBrightness,
+//! inside spaceThemeFromArc — Q1967, pending). No DOM, no FFI, no host
+//! state — every input is plain data carried by an injected carrier
+//! struct.
 
 /// Observed default profile directory name (`kArcDefaultProfile`,
 /// `ZenMigrationUtils.sys.mjs:54`: `const kArcDefaultProfile = "Default";`).
@@ -258,4 +261,27 @@ pub fn arc_color(color: Option<&ArcColor>) -> Option<[f64; 3]> {
         (green.clamp(0.0, 1.0) * 255.0).round(),
         (blue.clamp(0.0, 1.0) * 255.0).round(),
     ])
+}
+
+/// Clean-room port of `colorBrightness`
+/// (`ZenMigrationUtils.sys.mjs:221-223`, Q1966).
+///
+/// Original observation: `Math.round((Math.max(r, g, b) / 255) * 100);`
+/// — the brightest channel of an RGB triple scaled to 0..=100. The sole
+/// measured consumer is `spaceThemeFromArc` (`:230`, Q1967, pending):
+/// `const lightness = colorBrightness(colors[0]);`, shared across every
+/// gradient color (`type: "explicit-lightness"`).
+///
+/// Round: ECMA-262 `Math.round(x)` is `floor(x + 0.5)` for finite x (the
+/// convention recorded at `glance/manager_easing.rs:29-30`), so the body
+/// divides, multiplies, then floors after `+ 0.5`. On the observed domain
+/// (`arc_color` clamps channels to 0.0..=1.0 before `* 255.0`, so
+/// integers 0..=255) there are no exact `.5` ties: `40v + 51` is odd and
+/// `102k` even, so the rational `(40v + 51) / 102` never lands on a
+/// half. Divergence note: JS `Math.max` propagates NaN while `f64::max`
+/// ignores it — off the observed domain, where channels are never NaN.
+#[must_use]
+pub fn color_brightness(rgb: [f64; 3]) -> u8 {
+    let brightest = rgb[0].max(rgb[1]).max(rgb[2]);
+    ((brightest / 255.0) * 100.0 + 0.5).floor() as u8
 }

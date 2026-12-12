@@ -487,3 +487,6 @@
 - [DONE] Реализовать `refresh_visibility`
 - [DONE] Реализовать `update_mute_state`
 - [DONE] Реализовать `front_card`
+- [DONE] Реализовать `has_visible_cards`
+- [DONE] Реализовать `color_brightness`
+- [DONE] Реализовать `key`

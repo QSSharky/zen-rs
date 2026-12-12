@@ -1,36 +1,44 @@
-# /goal — Clean-room Rust equivalence: ZenBrowserOnRust → rewritten-rust (этап: B051+)
+# /goal — Clean-room Rust equivalence: ZenBrowserOnRust → rewritten-rust (этап: B052+)
 
 ## 1. Миссия и следующие этапы
-Порт JS-функций `src/` в `rewritten-rust` с доказуемым соответствием. Батч = 2–3 головы pending-очереди (ранги 1–3 `sort`; правило B034). B001–B050 завершены; очередь — 2398 позиции.
-Этапы: (a) B051+ — головы очереди; B051 = Q1938 `hasVisibleCards`, Q1966 `colorBrightness`, Q1998 `key`; (b) батч stale-Q-ID (×162).
+
+Порт JS-функций `src/` в `rewritten-rust` с доказуемым соответствием. Батч = 2–3 головы pending-очереди (ранги 1–3 `sort`; правило B034). B001–B051 завершены; очередь — 2395 позиции. Этапы: (a) B052+ — головы очереди; B052 = Q1999 `displayNameL10nID`, Q2000 `brandImage`, Q2002 `styleSheetPath`; (b) батч stale-Q-ID (×162).
 
 ## 2. Жёсткие правила
-- `src/`/`engine/` (оригиналы) не трогать; код не копировать; не коммитить (всё uncommitted); проектные python-скрипты не запускать (inline `python3 -c` разрешён).
+
+- `src/`/`engine/` (оригиналы) не трогать; код не копировать; проектные python-скрипты не запускать (inline `python3 -c` разрешён).
 - CLI/вывод/exit-коды/regex'ы — дословно; фиксы багов только с регрессионными тестами; quirks порта — записывать в FINDINGS, не чинить (кроме §5).
 - MPL-2.0 + `Changed: clean-room` заголовки на новом коде.
 - Среда: dash (без PIPESTATUS); compare-progress только из корня проекта; все cargo с `--offline`, кроме `cargo fmt`; инструмент `./target/debug/rewritten-rust` (exit 0=ok).
 
 ## 3. Процедура батча
+
 1. Наблюдение оригиналов: тело, JSDoc, потребители, семьи одноимённых sibling'ов. Divergent-семья: каноническое имя — на голове очереди, сёстры — module-prefixed; аудит flip'ит все строки по canonical-имени (DONE = имя, эквивалентность НЕ проверена).
 2. Дизайн: один носитель на набор членов (существующие — AS-IS); швы — `impl Fn`-handles; семантику непортированных зависимостей и nullish-строки не фабриковать.
 3. Код + тесты: 7 на функцию (unit + исчерпывающий домен/независимый эталон + чистота + security + family/edge-пины).
-4. Документы: TODO.md (удалить строки) → TODO_DONE.md (дописать в конец, порядок очереди) → FINDINGS.md (секция ~10–15 строк) → FUNCTIONS.md (3 секции) → ротация последних 2 батчей в архив + индексы → ре-индексация в ctx_index → грамматическая вычитка appended-русского + токен-проверка на диске.
+4. Документы: TODO.md (удалить строки) → TODO\_DONE.md (дописать в конец, порядок очереди) → FINDINGS.md (секция \~10–15 строк) → FUNCTIONS.md (3 секции) → ротация последних 2 батчей в архив + индексы → ре-индексация в ctx\_index → грамматическая вычитка appended-русского + токен-проверка на диске.
 5. Отчёт по-русски, заканчивается ровно `**BATCH BXXX - ЗАВЕРШЁН!**`.
 
 ## 4. Врата (после каждого батча; при провале — чинить и повторить)
+
 Порядок: `compare-progress` → `cargo fmt`+`fmt --check` → `check --offline` (lib=baseline) → `test --offline` (новые тесты по имени) → `clippy --offline` (=baseline; не `--all-targets`) → `audit-functions --root` ×2 байт-идентично (stdout/queue A==B; Q-ID diff=0; sort 1..N) → `cargo audit --no-fetch` + `cargo deny check` → `check-duplicates` ПОСЛЕДНИМ (после всех правок доков): default root, `--self-test`, `--check-function` на каждое новое имя (duplicates: 0) → чистота оригинала (porcelain+diff пусты).
 
 ## 5. Функция не в TODO — баг .rs-скрипта (правило пользователя)
+
 Найдена функция, которой нет в TODO/очереди, — выяснить, почему её не нашёл .rs-скрипт поиска: найти и исправить баг, улучшить скрипт, перезапустить и убедиться, что новая версия находит новую функцию и её зависимости (с большой вероятностью зависимости будут и в других функциях). Обновить TODO и общее количество функций, отсортировать по сложности; на основе новых данных составлять батчи или, если функции слишком большие, работать по одной. Принцип: исправлять баги, улучшать скрипты.
 
-## 6. Baselines (после B050; дельту фиксировать каждый батч)
-Тесты 1724/0; clippy 191; check 118; compare-progress: 2655/702/54/447/2196; очередь: DONE=815/NOT_STARTED=2398.
+## 6. Baselines (после B051; дельту фиксировать каждый батч)
+
+Тесты 1745/0; clippy 191; check 118; compare-progress: 2655/705/55/450/2193; очередь: DONE=818/NOT\_STARTED=2395.
 
 ## 7. Политика доков
-Главные доки не читать целиком — grep-якоря и offset-хвосты. Секции батчей FINDINGS/FUNCTIONS — по одной огромной строке. Архивы — в `ctx_index`. `FUNCTION_QUEUE.md` — tool-managed, только grep. Строка перед `#[attr]`/сигнатурой — без mid-line `#` (ATTR_STRIP-hazard).
+
+Главные доки не читать целиком — grep-якоря и offset-хвосты. Секции батчей FINDINGS/FUNCTIONS — по одной огромной строке. Архивы — в `ctx_index`. `FUNCTION_QUEUE.md` — tool-managed, только grep. Строка перед `#[attr]`/сигнатурой — без mid-line `#` (ATTR\_STRIP-hazard).
 
 ## 8. Quirks и отложенные дизайны (не чинить / не блокируют)
-1 скрытое имя (ATTR_STRIP); 1-байтовый `agent-docs/compact_mode.md` (ждёт решения); stale-Q-ID×162. Отложены: FILE_GROUPS, Q1598, Q1436, Q1391, Q1387, Q1482/Q1434, Q1414, filterTitle/tabMenu/searchPlaceholder siblings, Q0752, Q0814, Q1176.
+
+1 скрытое имя (ATTR\_STRIP); 1-байтовый `agent-docs/compact_mode.md` (ждёт решения); stale-Q-ID×162. Отложены: FILE\_GROUPS, Q1598, Q1436, Q1391, Q1387, Q1482/Q1434, Q1414, filterTitle/tabMenu/searchPlaceholder siblings, Q0752, Q0814, Q1176.
 
 ## 9. Чекпоинт-дисциплина
+
 В конце батча обновлять §6. Открытые вопросы (не блокируют): ambient `.d.ts` (366); GLSL f64; вложенные generics в `<>`.

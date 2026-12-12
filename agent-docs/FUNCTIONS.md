@@ -18,17 +18,9 @@
 - Модули батча B046 (исходные строки 21–28, 3 секции, ротация при появлении B048): `archive/FUNCTIONS_modules_B046.md`
 - Модули батча B047 (исходные строки 22–29, 3 секции, ротация при появлении B049): `archive/FUNCTIONS_modules_B047.md`
 - Модули батча B048 (исходные строки 23–31, 3 секции, ротация при появлении B050): `archive/FUNCTIONS_modules_B048.md`
+- Модули батча B049 (исходные строки 24–32, 3 секции, ротация при появлении B051): `archive/FUNCTIONS_modules_B049.md`
 - Архивы постоянно лежат в `ctx_index`; поиск модулей — через `ctx_search`, архив не читается целиком.
 - Правило (GOAL.md §8): здесь остаются последние 2 батча; новые секции дописываются в конец с тегом `(BXXX)`; при появлении третьего батча самый старый переносится в `archive/`.
-
-## Модуль: ZenMediaCard / onPositionstateChange (B049)
-Clean-room `#onPositionstateChange(event)` (`src/zen/media/ZenMediaController.sys.mjs:134-136`, Q1902): `pub fn on_positionstate_change(event: u64, update_position_state: impl FnOnce(u64))` (`src/zen/media/lib.rs`) — одиночная делегация `this.updatePositionState(event);`; DOM-event — непортированный host-object, входит как непрозрачный handle `u64` (прецедент `is_sharing`), шов непрозрачен (Q1915 pending, `:246`); ровно один вызов на вызов, handle без изменений; регистрация `#controllerListeners` `:50`, луп `:57-60`; семья ×1; тесты — `tests/zen_media_on_positionstate_change_tests.rs` (7).
-
-## Модуль: ZenMediaCard / onSupportedKeysChange (B049)
-Clean-room `#onSupportedKeysChange()` (`src/zen/media/ZenMediaController.sys.mjs:143-145`, Q1904): `pub fn on_supported_keys_change(update_supported_keys: impl FnOnce())` (`src/zen/media/lib.rs`) — одиночная делегация `this.updateSupportedKeys();`, шов безаргументный непрозрачный (Q1914 pending, `:239`; прецедент адаптера Q1769 `on_view_close`, `little_window/chrome.rs:45`); регистрация `:52`; семья ×1; тесты — `tests/zen_media_on_supported_keys_change_tests.rs` (7).
-
-## Модуль: ZenMediaCard / onDeactivated (B049)
-Clean-room `#onDeactivated()` (`src/zen/media/ZenMediaController.sys.mjs:152-154`, Q1906): `pub fn on_deactivated(destroy: impl FnOnce())` (`src/zen/media/lib.rs`) — одиночная делегация `this.destroy();`; шов непрозрачен по правилу носителей (Q1932 DONE, но порт живёт в `settings/lib.rs:48`, другой носитель, эквивалентность НЕ проверена); семья ×2 divergent — каноническое имя Q1906 (rank 3), сестра Q1803 (`ZenLittleWindowChrome.mjs:451`, consumer `:74`) получает module-prefixed имя при порте; аудит перевёл Q1803 в DONE по canonical-имени; регистрация `:54`; тесты — `tests/zen_media_on_deactivated_tests.rs` (7).
 
 ## Модуль: ZenMediaCard / refreshVisibility (B050)
 Clean-room `refreshVisibility()` (`src/zen/media/ZenMediaController.sys.mjs:164-166`, класс `ZenMediaCard`, Q1908): `pub fn refresh_visibility(should_be_visible: bool, set_hidden: impl FnOnce(bool))` (`src/zen/media/lib.rs`) — одиночная делегация `this.setHidden(!this.shouldBeVisible);` с отрицанием видимости; булев домен исчерпывающий (true→set_hidden(false), false→set_hidden(true)); шов `impl FnOnce(bool)` непрозрачен по правилу носителей; потребители `:161`/`:211`/`:530`/`:693`; тесты 7/7 (`tests/zen_media_refresh_visibility_tests.rs`).
@@ -38,3 +30,12 @@ Clean-room `updateMuteState()` (`src/zen/media/ZenMediaController.sys.mjs:307-30
 
 ## Модуль: ZenMediaController / frontCard (B050)
 Clean-room `get frontCard()` (`src/zen/media/ZenMediaController.sys.mjs:548-550`, класс `ZenMediaController`, Q1936): `#[must_use] pub fn front_card(front_to_back: &[u64], is_hidden: impl Fn(u64) -> bool) -> Option<u64>` (`src/zen/media/lib.rs`) — тело `front_to_back.iter().copied().find(|&element| !is_hidden(element))`, точно повторяющее оригинал `this.#orderedCards.find(card => !card.element.hidden) ?? null` (`#orderedCards` `:552-555` — стек, newest впереди); null↔None: пустой стек → None, все скрыты → None, первый нескрытый в порядке front-to-back → Some; потребитель `:792`; тесты 7/7 (`tests/zen_media_front_card_tests.rs`).
+
+## Модуль: ZenMediaController / hasVisibleCards (B051)
+Clean-room `get #hasVisibleCards()` (`src/zen/media/ZenMediaController.sys.mjs:557-559`, приватный getter класса `ZenMediaController`, Q1938): `#[must_use] pub fn has_visible_cards(cards: &[u64], is_hidden: impl Fn(u64) -> bool) -> bool` (`src/zen/media/lib.rs:219`); тело `cards.iter().any(|&element| !is_hidden(element))` — `some` short-circuits; шов `is_hidden` — `element.hidden` (DOM, не портирован); без `.reverse()` (в отличие от `#orderedCards` Q1937 — порядок вставки не влияет на результат); потребители `:748` (`#refreshToolbarVisibility`) и `:772` (hide-анимация).
+
+## Модуль: ZenMigrationUtils / colorBrightness (B051)
+Clean-room `colorBrightness([r, g, b])` (`src/zen/migration/ZenMigrationUtils.sys.mjs:221-223`, свободная функция модуля, Q1966): `#[must_use] pub fn color_brightness(rgb: [f64; 3]) -> u8` (`src/zen/migration/arc_readers.rs:284`); `floor(brightest / 255 * 100 + 0.5)` — ECMA-262 round (`glance/manager_easing.rs:29-30`); домен 0..=255 (`arc_color` клампит каналы); quirk: при NaN JS `Math.max` возвращает NaN, а `f64::max` игнорирует NaN (дивергенция вне наблюдаемого домена); единственный потребитель `spaceThemeFromArc` `:230` (Q1967 pending) — lightness шарится по всем gradient colors.
+
+## Модуль: DiaProfileMigrator / key (B051)
+Clean-room `static get key()` (`src/zen/migration/ZenProfileMigrators.sys.mjs:195-197`, класс `DiaProfileMigrator`, Q1998): `#[must_use] pub fn key() -> '&static str { "dia" }` — НОВЫЙ модуль `src/zen/migration/profile_migrators.rs:27`; константная свободная функция (precedent `library_progress`, `zen_library.rs:132`); единственный `static get key` в файле (`ArcProfileMigrator` `:96` собственного `key` не определяет); потребители engine `MigrationUtils.sys.mjs:399-406`/`:420-427` (registry + duplicate-key guard).
