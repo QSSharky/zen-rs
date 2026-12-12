@@ -490,3 +490,6 @@
 - [DONE] Реализовать `has_visible_cards`
 - [DONE] Реализовать `color_brightness`
 - [DONE] Реализовать `key`
+- [DONE] Реализовать `display_name_l10n_id`
+- [DONE] Реализовать `brand_image`
+- [DONE] Реализовать `style_sheet_path`

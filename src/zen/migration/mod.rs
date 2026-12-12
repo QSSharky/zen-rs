@@ -13,4 +13,4 @@ pub use arc_readers::{
     ArcCustomInfo, ArcCustomProfile, ArcIconType, ArcProfileMarker, ArcSpace, ArcSpaceIconSource,
 };
 pub use lib::ZenMigrationUtils;
-pub use profile_migrators::key;
+pub use profile_migrators::{brand_image, display_name_l10n_id, key};

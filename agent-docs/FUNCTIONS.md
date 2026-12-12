@@ -19,17 +19,9 @@
 - Модули батча B047 (исходные строки 22–29, 3 секции, ротация при появлении B049): `archive/FUNCTIONS_modules_B047.md`
 - Модули батча B048 (исходные строки 23–31, 3 секции, ротация при появлении B050): `archive/FUNCTIONS_modules_B048.md`
 - Модули батча B049 (исходные строки 24–32, 3 секции, ротация при появлении B051): `archive/FUNCTIONS_modules_B049.md`
+- Модули батча B050 (исходные строки 25–33, 3 секции, ротация при появлении B052): `archive/FUNCTIONS_modules_B050.md`
 - Архивы постоянно лежат в `ctx_index`; поиск модулей — через `ctx_search`, архив не читается целиком.
 - Правило (GOAL.md §8): здесь остаются последние 2 батча; новые секции дописываются в конец с тегом `(BXXX)`; при появлении третьего батча самый старый переносится в `archive/`.
-
-## Модуль: ZenMediaCard / refreshVisibility (B050)
-Clean-room `refreshVisibility()` (`src/zen/media/ZenMediaController.sys.mjs:164-166`, класс `ZenMediaCard`, Q1908): `pub fn refresh_visibility(should_be_visible: bool, set_hidden: impl FnOnce(bool))` (`src/zen/media/lib.rs`) — одиночная делегация `this.setHidden(!this.shouldBeVisible);` с отрицанием видимости; булев домен исчерпывающий (true→set_hidden(false), false→set_hidden(true)); шов `impl FnOnce(bool)` непрозрачен по правилу носителей; потребители `:161`/`:211`/`:530`/`:693`; тесты 7/7 (`tests/zen_media_refresh_visibility_tests.rs`).
-
-## Модуль: ZenMediaCard / updateMuteState (B050)
-Clean-room `updateMuteState()` (`src/zen/media/ZenMediaController.sys.mjs:307-309`, класс `ZenMediaCard`, Q1918): `pub fn update_mute_state(element: u64, audio_muted: bool, toggle_attribute: impl FnOnce(u64, &str, bool))` (`src/zen/media/lib.rs`) — одиночная делегация `this.element.toggleAttribute("muted", this.browser.audioMuted);`, имя атрибута `"muted"` перенесено дословно; домен element × audio_muted исчерпывающий на шве (4 комбинации вызова); потребители `:77`/`:341`/`:544`; тесты 7/7 (`tests/zen_media_update_mute_state_tests.rs`).
-
-## Модуль: ZenMediaController / frontCard (B050)
-Clean-room `get frontCard()` (`src/zen/media/ZenMediaController.sys.mjs:548-550`, класс `ZenMediaController`, Q1936): `#[must_use] pub fn front_card(front_to_back: &[u64], is_hidden: impl Fn(u64) -> bool) -> Option<u64>` (`src/zen/media/lib.rs`) — тело `front_to_back.iter().copied().find(|&element| !is_hidden(element))`, точно повторяющее оригинал `this.#orderedCards.find(card => !card.element.hidden) ?? null` (`#orderedCards` `:552-555` — стек, newest впереди); null↔None: пустой стек → None, все скрыты → None, первый нескрытый в порядке front-to-back → Some; потребитель `:792`; тесты 7/7 (`tests/zen_media_front_card_tests.rs`).
 
 ## Модуль: ZenMediaController / hasVisibleCards (B051)
 Clean-room `get #hasVisibleCards()` (`src/zen/media/ZenMediaController.sys.mjs:557-559`, приватный getter класса `ZenMediaController`, Q1938): `#[must_use] pub fn has_visible_cards(cards: &[u64], is_hidden: impl Fn(u64) -> bool) -> bool` (`src/zen/media/lib.rs:219`); тело `cards.iter().any(|&element| !is_hidden(element))` — `some` short-circuits; шов `is_hidden` — `element.hidden` (DOM, не портирован); без `.reverse()` (в отличие от `#orderedCards` Q1937 — порядок вставки не влияет на результат); потребители `:748` (`#refreshToolbarVisibility`) и `:772` (hide-анимация).
@@ -39,3 +31,12 @@ Clean-room `colorBrightness([r, g, b])` (`src/zen/migration/ZenMigrationUtils.sy
 
 ## Модуль: DiaProfileMigrator / key (B051)
 Clean-room `static get key()` (`src/zen/migration/ZenProfileMigrators.sys.mjs:195-197`, класс `DiaProfileMigrator`, Q1998): `#[must_use] pub fn key() -> '&static str { "dia" }` — НОВЫЙ модуль `src/zen/migration/profile_migrators.rs:27`; константная свободная функция (precedent `library_progress`, `zen_library.rs:132`); единственный `static get key` в файле (`ArcProfileMigrator` `:96` собственного `key` не определяет); потребители engine `MigrationUtils.sys.mjs:399-406`/`:420-427` (registry + duplicate-key guard).
+
+## Модуль: DiaProfileMigrator / displayNameL10nID (B052)
+Clean-room `static get displayNameL10nID()` (`src/zen/migration/ZenProfileMigrators.sys.mjs:199-201`, класс `DiaProfileMigrator`, Q1999): `#[must_use] pub fn display_name_l10n_id() -> &'static str { "migration-wizard-migrator-display-name-dia" }` (`src/zen/migration/profile_migrators.rs:49`) — тот же носитель, что и `key` (B051); единственный `static get displayNameL10nID` в файле; базовый класс бросает "FileMigrator.displayNameL10nID must be overridden." (`engine/browser/components/migration/FileMigrators.sys.mjs:45-47`); потребители: `ZenWelcome.mjs:569-573` — `l10n.formatValue(migrator.constructor.displayNameL10nID) || nameId` (raw-id fallback).
+
+## Модуль: DiaProfileMigrator / brandImage (B052)
+Clean-room `static get brandImage()` (`src/zen/migration/ZenProfileMigrators.sys.mjs:203-205`, класс `DiaProfileMigrator`, Q2000): `#[must_use] pub fn brand_image() -> &'static str { "chrome://browser/content/zen-images/migration/dia.png" }` (`src/zen/migration/profile_migrators.rs:73`); базовый класс НЕ бросает, а возвращает дефолт "chrome://global/skin/icons/defaultFavicon.svg" (`engine/browser/components/migration/FileMigrators.sys.mjs:56-58`); потребители: `ZenWelcome.mjs:578` (`brandImage || kDefaultBrandImage`, константа `:532` равна базовому дефолту) и `migration-wizard.mjs:544-547` (CSS `content: url(...)`).
+
+## Модуль: nsZenMods / styleSheetPath (B052)
+Clean-room `get #styleSheetPath()` (`src/zen/mods/ZenMods.mjs:52-54`, класс `nsZenMods`, Q2002; приватный getter — ATTR_STRIP-hazard): `PathUtils.join(PathUtils.profileDir, "chrome", "zen-themes.css")` → `#[must_use] pub fn style_sheet_path(profile_dir: &str, join: impl FnOnce(&str, &str, &str) -> String) -> String` (`src/zen/mods/lib.rs:108`); шов 3-аргументный — трёхкомпонентный `PathUtils.join` (precedent 2-arg: `legacy_file_path`, `kbs/shortcuts.rs:79`); литералы инлайн (в оригинале инлайновые); потребители: `ZenMods.mjs:69` (`IOUtils.readUTF8`) и `:289` (`IOUtils.write`); sibling-join'ы `:417` ("chrome", "zen-themes" без `.css`), `:421` ("zen-themes.json") и `:61` (`chrome.css` в папке мода) — не путать.

@@ -84,3 +84,30 @@ impl ZenMods {
         self.mods_root_path.join(mod_id)
     }
 }
+
+/// Clean-room port of the private `styleSheetPath` getter
+/// (`nsZenMods`, `ZenMods.mjs:52-54`, Q2002).
+///
+/// Original observation: `return PathUtils.join(PathUtils.profileDir,
+/// "chrome", "zen-themes.css");` — the generated stylesheet that
+/// aggregates all enabled mods. `PathUtils` is host state (XPCOM
+/// module): the profile directory and the three-component join itself
+/// are injected. The unit pins the component order (profile directory
+/// first, then the literal `"chrome"` subdirectory, then
+/// `"zen-themes.css"` — observable through the seam's received triple)
+/// and passes the join result through. The getter body touches no
+/// `this` member, so there is no receiver. Consumers (measured, same
+/// file): `:69` reads the stylesheet via `IOUtils.readUTF8` and `:289`
+/// writes it via `IOUtils.write` — host side at the seam.
+///
+/// Precedent: `legacy_file_path` (`zen/kbs/shortcuts.rs:79`) and
+/// `store_path` (`zen/live_folders/lib.rs:160`) inject the same seam;
+/// the arity here is three components because the original join takes
+/// three arguments.
+#[must_use]
+pub fn style_sheet_path(
+    profile_dir: &str,
+    join: impl FnOnce(&str, &str, &str) -> String,
+) -> String {
+    join(profile_dir, "chrome", "zen-themes.css")
+}
