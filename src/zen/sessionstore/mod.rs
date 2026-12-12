@@ -7,8 +7,9 @@ pub mod zen_session_manager;
 pub mod zen_window_sync;
 
 pub use zen_session_manager::{
-    data, data_without_cloning, set_data, sidebar_without_cloning, SidebarDataTypeError,
-    SidebarDataValue, ZenSessionManager, ZenSidebarObject, ZenSidebarState,
+    backup_folder_path, data, data_without_cloning, set_data, sidebar_without_cloning,
+    store_file_path, SidebarDataTypeError, SidebarDataValue, ZenSessionManager, ZenSidebarObject,
+    ZenSidebarState,
 };
 pub use zen_window_sync::ZenWindowSync;
 

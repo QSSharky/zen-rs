@@ -206,3 +206,58 @@ pub fn set_data(
         SidebarDataValue::NotObject => Err(SidebarDataTypeError),
     }
 }
+
+/// Fixed session-store file name (observed constant,
+/// `ZenSessionManager.sys.mjs:49`).
+const FILE_NAME: &str = "zen-sessions.jsonlz4";
+
+/// Clean-room port of the private `storeFilePath` getter
+/// (`ZenSessionManager.sys.mjs:130-132`, Q2060).
+///
+/// Original observation:
+/// ```js
+/// get #storeFilePath() {
+///     return PathUtils.join(PathUtils.profileDir, FILE_NAME);
+/// }
+/// ```
+/// The getter joins the profile directory with the observed constant
+/// `FILE_NAME` (`:49`: `"zen-sessions.jsonlz4"`, 20 chars) — the
+/// session-store file of the manager. The JS class-private marker is a
+/// visibility detail of the original class (host-side); the carrier
+/// exposes the module-level function. `PathUtils.join` is injected as a
+/// two-argument seam (same shape as the `mods_data_file` seam, B054).
+/// Measured consumer: `:109` (the `path` field of the backup payload
+/// object). No DOM, no FFI, no unsafe, no panic. Queue note: canonical
+/// name `storeFilePath` covers 1 original position (Q2060).
+#[must_use]
+pub fn store_file_path(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String {
+    join(profile_dir, FILE_NAME)
+}
+
+/// Clean-room port of the private `backupFolderPath` getter
+/// (`ZenSessionManager.sys.mjs:134-136`, Q2061).
+///
+/// Original observation:
+/// ```js
+/// get #backupFolderPath() {
+///     return PathUtils.join(PathUtils.profileDir, "zen-sessions-backup");
+/// }
+/// ```
+/// The getter joins the profile directory with the inline literal
+/// `"zen-sessions-backup"` (19 chars) — the backup-folder path. Unlike
+/// the sibling `storeFilePath` getter (Q2060), the original uses an
+/// inline literal here instead of the named `FILE_NAME` constant
+/// (recorded distinction, not normalized). The JS class-private marker
+/// is a visibility detail of the original class (host-side); the
+/// carrier exposes the module-level function. `PathUtils.join` is
+/// injected as a two-argument seam. Measured consumers (8 occurrence
+/// lines including the definition): `:106` (`backupTo` join), `:140`
+/// and `:141` (the backup file list in `getBackupRecoveryOrder`),
+/// `:143` (the `zen-sessions-` prefix join), `:145` (the
+/// `IOUtils.getChildren` argument) and `:612` (the `cleanPath` join).
+/// No DOM, no FFI, no unsafe, no panic. Queue note: canonical name
+/// `backupFolderPath` covers 1 original position (Q2061).
+#[must_use]
+pub fn backup_folder_path(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String {
+    join(profile_dir, "zen-sessions-backup")
+}

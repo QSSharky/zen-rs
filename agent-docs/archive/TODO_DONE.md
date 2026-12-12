@@ -499,3 +499,6 @@
 - [DONE] Реализовать `mods_root_path`
 - [DONE] Реализовать `mods_data_file`
 - [DONE] Реализовать `mods_manager`
+- [DONE] Реализовать `update_child_processes`
+- [DONE] Реализовать `store_file_path`
+- [DONE] Реализовать `backup_folder_path`

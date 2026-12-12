@@ -20,4 +20,4 @@ pub use marketplace_child::{
     action_button, action_button_uninstall, add_buttons, ActionButton, AddButtonsOutcome,
     ACTION_BUTTON_ID, ACTION_BUTTON_UNINSTALL_ID,
 };
-pub use marketplace_parent::mods_manager;
+pub use marketplace_parent::{mods_manager, update_child_processes, ModChangedPayload};

@@ -30,3 +30,45 @@ use super::lib::ZenMods;
 pub fn mods_manager(resolve_gzen_mods: impl FnOnce() -> ZenMods) -> ZenMods {
     resolve_gzen_mods()
 }
+
+/// Fixed actor-message name used by `updateChildProcesses` (observed
+/// constant, `ZenModsMarketplaceParent.sys.mjs:66`).
+const MOD_CHANGED_MESSAGE: &str = "ZenModsMarketplace:ModChanged";
+
+/// Observed payload object `{ modId }` built by `updateChildProcesses`
+/// (`ZenModsMarketplaceParent.sys.mjs:66`). Only the one observed field
+/// is carried; no other members are fabricated.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ModChangedPayload<'a> {
+    /// Observed field `modId` (the mod identifier string).
+    pub mod_id: &'a str,
+}
+
+/// Clean-room `async updateChildProcesses(modId)`.
+///
+/// Original observation (`ZenModsMarketplaceParent.sys.mjs:65-67`):
+/// ```js
+/// async updateChildProcesses(modId) {
+///     this.sendAsyncMessage("ZenModsMarketplace:ModChanged", { modId });
+/// }
+/// ```
+/// The actor method performs exactly one actor-message dispatch on the
+/// fixed channel `"ZenModsMarketplace:ModChanged"` (29 chars) carrying
+/// the single observed payload field `modId`. Port quirk (recorded, not
+/// fixed): the JS method is declared `async`, but its body contains no
+/// `await` — the returned promise resolves immediately, so the Rust
+/// port is a synchronous seam (promise resolution is host-side). The
+/// `sendAsyncMessage` call is a JSWindowActorParent method
+/// (window-actor plumbing, host-side), injected as a single seam; the
+/// channel is pinned as an observed constant. Measured consumers (same
+/// file, `receiveMessage` dispatch): `:28` (InstallMod branch, awaited
+/// after `updateMods`) and `:43` (UninstallMod branch, awaited after
+/// `removeMod`/`updateMods`). No DOM, no FFI, no unsafe, no panic.
+/// Queue note: canonical name `updateChildProcesses` covers 1 original
+/// position (Q2054).
+pub fn update_child_processes(
+    mod_id: &str,
+    send_async_message: impl FnOnce(&str, ModChangedPayload),
+) {
+    send_async_message(MOD_CHANGED_MESSAGE, ModChangedPayload { mod_id });
+}
