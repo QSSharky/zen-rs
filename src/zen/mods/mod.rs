@@ -8,7 +8,9 @@ pub mod marketplace;
 pub mod marketplace_child;
 pub mod tests;
 
-pub use lib::{style_sheet_path, ZenMods};
+pub use lib::{
+    get_stylesheet_path_for_mod, handle_disable_mods, style_sheet_path, update_pref, ZenMods,
+};
 pub use marketplace::{
     observe, promise, FileImportEvent, FileImportOutcome, FileImportResolution, IMPORT_TIMEOUT_MS,
 };

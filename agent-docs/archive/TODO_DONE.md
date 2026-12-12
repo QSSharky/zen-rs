@@ -493,3 +493,6 @@
 - [DONE] Реализовать `display_name_l10n_id`
 - [DONE] Реализовать `brand_image`
 - [DONE] Реализовать `style_sheet_path`
+- [DONE] Реализовать `handle_disable_mods`
+- [DONE] Реализовать `get_stylesheet_path_for_mod`
+- [DONE] Реализовать `update_pref`
