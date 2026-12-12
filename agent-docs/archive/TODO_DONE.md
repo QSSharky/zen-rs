@@ -502,3 +502,6 @@
 - [DONE] Реализовать `update_child_processes`
 - [DONE] Реализовать `store_file_path`
 - [DONE] Реализовать `backup_folder_path`
+- [DONE] Реализовать `debounce_regeneration`
+- [DONE] Реализовать `browser_windows_list`
+- [DONE] Реализовать `remove_sync_handler`

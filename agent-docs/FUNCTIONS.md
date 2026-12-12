@@ -23,17 +23,9 @@
 - Модули батча B051 (исходные строки 26–34, 3 секции, ротация при появлении B053): `archive/FUNCTIONS_modules_B051.md`
 - Модули батча B052 (исходные строки 27–35, 3 секции, ротация при появлении B054): `archive/FUNCTIONS_modules_B052.md`
 - Модули батча B053 (исходные строки 28–35, 3 секции, ротация при появлении B055): `archive/FUNCTIONS_modules_B053.md`
+- Модули батча B054 (исходные строки 29–37, 3 секции, ротация при появлении B056): `archive/FUNCTIONS_modules_B054.md`
 - Архивы постоянно лежат в `ctx_index`; поиск модулей — через `ctx_search`, архив не читается целиком.
 - Правило (GOAL.md §8): здесь остаются последние 2 батча; новые секции дописываются в конец с тегом `(BXXX)`; при появлении третьего батча самый старый переносится в `archive/`.
-
-## Модуль: nsZenMods / modsRootPath (B054)
-Clean-room `get modsRootPath()` (`src/zen/mods/ZenMods.mjs:416-418`, публичный getter класса `nsZenMods`, Q2021): `#[must_use] pub fn mods_root_path(profile_dir: &str, join: impl FnOnce(&str, &str, &str) -> String) -> String` (`src/zen/mods/lib.rs:217`) — 3-компонентный join-шов `join(profile_dir, "chrome", "zen-themes")`; литералы pinned через шов (`"zen-themes"` = 10 симв., без `.css`); re-export в `src/zen/mods/mod.rs`; тесты 7/7 (`tests/zen_mods_mods_root_path_tests.rs`).
-
-## Модуль: nsZenMods / modsDataFile (B054)
-Clean-room `get modsDataFile()` (`src/zen/mods/ZenMods.mjs:420-422`, публичный getter класса `nsZenMods`, Q2022): `#[must_use] pub fn mods_data_file(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String` (`src/zen/mods/lib.rs:243`) — 2-компонентный join-шов `join(profile_dir, "zen-themes.json")` (15 симв.); re-export в `src/zen/mods/mod.rs`; тесты 7/7 (`tests/zen_mods_mods_data_file_tests.rs`).
-
-## Модуль: ZenModsMarketplaceParent / modsManager (B054)
-Clean-room `get modsManager()` (`src/zen/mods/actors/ZenModsMarketplaceParent.sys.mjs:10-12`, публичный getter actor-класса `ZenModsMarketplaceParent extends JSWindowActorParent`, Q2052): `#[must_use] pub fn mods_manager(resolve_gzen_mods: impl FnOnce() -> ZenMods) -> ZenMods` (`src/zen/mods/marketplace_parent.rs:30`) — resolver-seam `impl FnOnce() -> ZenMods`; цепочка `browsingContext.topChromeWindow.gZenMods` полностью host-side (DOM-типы не фабриковались); re-export в `src/zen/mods/mod.rs`; тесты 7/7 (`tests/zen_mods_mods_manager_tests.rs`).
 
 ## Модуль: ZenModsMarketplaceParent / updateChildProcesses (B055)
 Clean-room `async updateChildProcesses(modId)` (`src/zen/mods/actors/ZenModsMarketplaceParent.sys.mjs:65-67`, метод actor-класса `ZenModsMarketplaceParent extends JSWindowActorParent`, Q2054): `pub fn update_child_processes(mod_id: &str, send_async_message: impl FnOnce(&str, ModChangedPayload))` (`src/zen/mods/marketplace_parent.rs:69`) — send-шов с фиксированным каналом-константой `MOD_CHANGED_MESSAGE` = "ZenModsMarketplace:ModChanged" (29 симв.) и payload `ModChangedPayload { mod_id }`; async→sync-шов (quirk записан); re-export в `src/zen/mods/mod.rs`; тесты 7/7 (`tests/zen_mods_update_child_processes_tests.rs`).
@@ -43,4 +35,13 @@ Clean-room приватный геттер `#storeFilePath` (`src/zen/sessionsto
 
 ## Модуль: ZenSessionManager / backupFolderPath (B055)
 Clean-room приватный геттер `#backupFolderPath` (`src/zen/sessionstore/ZenSessionManager.sys.mjs:134-136`, Q2061): `#[must_use] pub fn backup_folder_path(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String` (`src/zen/sessionstore/zen_session_manager.rs:261`) — 2-компонентный join-шов с инлайновым литералом "zen-sessions-backup" (19 симв.; в отличие от именованной константы `FILE_NAME` у sibling — записано); re-export в `src/zen/sessionstore/mod.rs`; тесты 7/7 (`tests/sessionstore_backup_folder_path_tests.rs`).
+
+## Модуль: ZenSessionManager / debounceRegeneration (B056)
+Clean-room `#debounceRegeneration()` (`src/zen/sessionstore/ZenSessionManager.sys.mjs:651-653`, приватный метод класса `ZenSessionManager`, Q2080; ATTR_STRIP-hazard): `pub fn debounce_regeneration(arm: impl FnOnce())` (`src/zen/sessionstore/zen_session_manager.rs:288`) — одиночная делегация `this.#deferredBackupTask.arm();`, шов zero-argument, без `#[must_use]` (unit-команда); `lazy.DeferredTask`/`.arm()` не портированы (поле `#deferredBackupTask` `:100` = null, конструируется `:118`; проверено: единственное совпадение по `arm` — `arm_drop_landing` в drag_and_drop — не Related); consumer `:633` (save flow, после `lazy.ZenLiveFoldersManager.saveState(soon)`); JSDoc `:646-650` — debounce кластеров пересоздания бэкапа; тесты 7/7 (`tests/sessionstore_debounce_regeneration_tests.rs`).
+
+## Модуль: ZenWindowSync / browserWindowsList (B056)
+Clean-room `get #browserWindowsList()` (`src/zen/sessionstore/ZenWindowSync.sys.mjs:165-167`, приватный геттер, Q2095; ATTR_STRIP-hazard): `Array.from(this.#browserWindows)` → `#[must_use] pub fn browser_windows_list<T>(source: impl IntoIterator<Item = T>) -> Vec<T>` (`src/zen/sessionstore/zen_window_sync.rs:78`, существующий carrier AS-IS, module-level функция для class-члена — precedent B055); источник `#browserWindows` (`:148-160`) — генератор-объект по `lazy.BrowserWindowTracker.orderedWindows`, фильтр `getWindowId && !closed && !gZenWorkspaces?.privateWindowOrDisabled` host-side (не фабрикуется; iterable инжектится швом); consumers `:245` (`.length`) и `:1147` (`.find(win => win !== aWindow)`); family-пин: sibling `firstSyncedWindow` (`:170-176`, observation-only — голова списка == его возврат); тесты 7/7 (`tests/sessionstore_browser_windows_list_tests.rs`).
+
+## Модуль: ZenWindowSync / removeSyncHandler (B056)
+Clean-room `removeSyncHandler(aHandler)` (`src/zen/sessionstore/ZenWindowSync.sys.mjs:464-466`, Q2109): `pub fn remove_sync_handler<T: ?Sized>(a_handler: &T, delete: impl FnOnce(&T))` (`src/zen/sessionstore/zen_window_sync.rs:108`, тот же carrier AS-IS); `#syncHandlers = new Set()` (`:114`, host-side) — операция `delete` инжектится одноаргументным швом; оригинал отбрасывает boolean-возврат `Set.delete` → unit-тип шва (запись, не fabrication); guard отсутствует — sibling `addSyncHandler` (`:452-457`) защищён `!aHandler || this.#syncHandlers.has(aHandler)`, remove-сторона оригинала без guard (faithful, записано как quirk); handler по ссылке (caller сохраняет владение, зеркалит JS reference-семантику); consumers `ZenLiveFoldersManager.sys.mjs:77` и `src/zen/tests/window_sync/head.js:34`; тесты 7/7 (`tests/sessionstore_remove_sync_handler_tests.rs`).
 

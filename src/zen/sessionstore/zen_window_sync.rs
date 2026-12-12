@@ -46,3 +46,65 @@ impl ZenWindowSync {
         // Mocked
     }
 }
+
+/// Clean-room port of the private `browserWindowsList` getter
+/// (`ZenWindowSync.sys.mjs:165-167`, Q2095).
+///
+/// Original observation:
+/// ```js
+/// get #browserWindowsList() {
+///     return Array.from(this.#browserWindows);
+/// }
+/// ```
+/// JSDoc (`:162-164`): "@returns {Array<Window>} A list of all
+/// currently opened browser windows." The source field
+/// `#browserWindows` (`:148-160`) is an object with a custom
+/// `[Symbol.iterator]` generator over
+/// `lazy.BrowserWindowTracker.orderedWindows`, yielding only windows
+/// with `lazy.SessionStore.getWindowId(window)`, `!window.closed` and
+/// `!window.gZenWorkspaces?.privateWindowOrDisabled` — those
+/// dependencies are not ported, so the host supplies the iterable;
+/// the `Array.from` materialization ports as the generic copy into a
+/// `Vec`. Measured consumers (3 occurrence lines including the
+/// definition): `:245` (`!!this.#browserWindowsList.length` in the
+/// new-window sync guard) and `:1147`
+/// (`.find(win => win !== aWindow)` in
+/// `#moveAllActiveTabsToOtherWindowsForClose`). The JS class-private
+/// marker is a visibility detail of the original class (host-side);
+/// the carrier exposes the module-level function. No DOM, no FFI, no
+/// unsafe, no panic. Queue note: canonical name `browserWindowsList`
+/// covers 1 original position (Q2095).
+#[must_use]
+pub fn browser_windows_list<T>(source: impl IntoIterator<Item = T>) -> Vec<T> {
+    source.into_iter().collect()
+}
+
+/// Clean-room port of the `removeSyncHandler` method
+/// (`ZenWindowSync.sys.mjs:464-466`, Q2109).
+///
+/// Original observation:
+/// ```js
+/// removeSyncHandler(aHandler) {
+///     this.#syncHandlers.delete(aHandler);
+/// }
+/// ```
+/// JSDoc (`:459-463`): "Removes a sync handler for a specific event
+/// type. @param {Function} aHandler - The sync handler function to
+/// remove." The `#syncHandlers` field is a `new Set()` (`:114`,
+/// host-side, not ported); its `delete` operation is injected as a
+/// one-argument seam. The original discards `Set.delete`'s boolean
+/// return value, so the seam and the unit are unit-typed (recorded,
+/// not fabricated). The sibling `addSyncHandler` (`:452-457`) guards
+/// with `!aHandler || this.#syncHandlers.has(aHandler)` — not ported,
+/// and this method carries no guard of its own (recorded). Measured
+/// consumers (3 occurrence lines including the definition):
+/// `ZenLiveFoldersManager.sys.mjs:77`
+/// (`removeSyncHandler(this.#boundHandleEvent)`) and
+/// `src/zen/tests/window_sync/head.js:34`. The handler is taken by
+/// reference — the caller keeps ownership, mirroring the JS reference
+/// semantics. No DOM, no FFI, no unsafe, no panic. Queue note:
+/// canonical name `removeSyncHandler` covers 1 original position
+/// (Q2109).
+pub fn remove_sync_handler<T: ?Sized>(a_handler: &T, delete: impl FnOnce(&T)) {
+    delete(a_handler)
+}

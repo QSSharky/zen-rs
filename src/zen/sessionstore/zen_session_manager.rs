@@ -261,3 +261,30 @@ pub fn store_file_path(profile_dir: &str, join: impl FnOnce(&str, &str) -> Strin
 pub fn backup_folder_path(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String {
     join(profile_dir, "zen-sessions-backup")
 }
+
+/// Clean-room port of the private `debounceRegeneration` method
+/// (`ZenSessionManager.sys.mjs:651-653`, Q2080).
+///
+/// Original observation:
+/// ```js
+/// #debounceRegeneration() {
+///     this.#deferredBackupTask.arm();
+/// }
+/// ```
+/// JSDoc (`:646-650`): "Called when the last known backup should be
+/// deleted and a new one created. This uses the #deferredBackupTask to
+/// debounce clusters of events that might cause such a regeneration to
+/// occur." The method arms the `#deferredBackupTask` field (declared
+/// `= null` at `:100`, constructed at `:118` as
+/// `new lazy.DeferredTask(async () => {...})` — the lazily loaded
+/// `DeferredTask` is not ported). The `arm()` call is injected as a
+/// zero-argument seam; the deferral/debounce mechanics stay host-side.
+/// Measured consumer (2 occurrence lines including the definition):
+/// `:633` — the save flow, after
+/// `lazy.ZenLiveFoldersManager.saveState(soon)` and before the
+/// `this.log(...)` call. No DOM, no FFI, no unsafe, no panic. Queue
+/// note: canonical name `debounceRegeneration` covers 1 original
+/// position (Q2080).
+pub fn debounce_regeneration(arm: impl FnOnce()) {
+    arm()
+}
