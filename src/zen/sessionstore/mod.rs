@@ -1,0 +1,31 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room Rust rewrite; no original code copied.
+pub mod zen_session_manager;
+pub mod zen_window_sync;
+
+pub use zen_session_manager::{
+    data, data_without_cloning, set_data, sidebar_without_cloning, SidebarDataTypeError,
+    SidebarDataValue, ZenSessionManager, ZenSidebarObject, ZenSidebarState,
+};
+pub use zen_window_sync::ZenWindowSync;
+
+/// `SessionStore.promiseAllWindowsRestored` clean-room no-op core (no Firefox SessionStore).
+pub struct SessionStore;
+impl SessionStore {
+    pub async fn promise_all_windows_restored() {}
+}
+
+/// `SessionSaver.runDelayed()` clean-room no-op core.
+pub struct SessionSaver;
+impl SessionSaver {
+    pub fn run_delayed() {}
+}
+
+impl SessionStore {
+    pub fn promise_all_windows_restored_note() -> &'static str {
+        "SessionStore.promiseAllWindowsRestored no-op; not full Firefox SessionStore"
+    }
+}

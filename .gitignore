@@ -1,0 +1,16 @@
+# Build artifacts
+/target/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Logs and transient check/test output
+*.log
+check_*.txt
+test_output*.txt
+test_errors*.txt
+build_output.txt
+full_check.txt
+full_source.txt
+temp.txt

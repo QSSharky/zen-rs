@@ -1,0 +1,34 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+#
+# Changed: clean-room rewrite project config; MPL-2.0 project — dependency
+# licenses must stay compatible; permissive-only allowlist (no copyleft).
+
+[advisories]
+# Known-vulnerability policy: no ignored advisories; any RustSec hit fails.
+ignore = []
+
+[licenses]
+# MPL-2.0 project: permissive licenses only. Copyleft (GPL/AGPL/LGPL) denied
+# by omission. Expressions like "(MIT OR Apache-2.0) AND Unicode-3.0"
+# (unicode-ident via proc-macro2/syn) resolve per-AND to allowed arms.
+# Fail-closed: only licenses actually encountered in the current graph are
+# allowed; new license IDs must be added consciously, not preemptively.
+allow = [
+    "Apache-2.0",
+    "MIT",
+    "MPL-2.0",
+    "Unicode-3.0",
+]
+
+[bans]
+# Duplicate crate versions in the graph: warn (reported, not fatal yet).
+multiple-versions = "warn"
+# Wildcard version requirements are a supply-chain risk: deny.
+wildcards = "deny"
+
+[sources]
+# crates.io registry only; unknown registries and git sources denied.
+unknown-registry = "deny"
+unknown-git = "deny"

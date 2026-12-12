@@ -1,0 +1,12 @@
+# Архив FUNCTIONS — модули батча B043 (3 секции)
+# Перенесено из FUNCTIONS.md (исходные строки 18–26, ротация при появлении B045). История сохраняется.
+
+## Модуль: ZenLibrarySpaceRoutingSection / load (B043)
+Clean-room `#load()` (`src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:91-93`, Q1659): `load(routes: &mut Vec<Route>, manager: &ZenSpaceRoutingManager)` (`src/zen/library/sections/space_routing.rs`) — wholesale replacement of the reactive routes state with the manager snapshot; the dependency is ported AS-IS (`ZenSpaceRoutingManager::get_all_routes` clones `Vec<Route>` — a real carrier, not a fabricated seam); assignment semantics pinned (replacement, never merge/append; stale local edits discarded by re-snapshot; stale-reference semantics pinned); the manager id-collision quirk recorded and pinned, not repaired; consumers `:62`/`:83`/`:88`/`:313`/`:325`; family ×1; tests `zen_library_load_tests.rs` (7).
+
+## Модуль: ZenLibrarySpaceRoutingSection / space (B043)
+Clean-room `#space(openIn)` (`src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:105-107`, Q1661): `space(open_in: &str, spaces: &[RoutingSpaceParts]) -> Option<&RoutingSpaceParts>` (`src/zen/library/sections/space_routing.rs`) — first strict-uuid match, else `None` (the `?? null` collapses: consumers test truthiness only, `:128`/`:455`); the `#spaces` source (`window.gZenWorkspaces`, `:97`) is unported (Q1660 pending) — the seam is the carrier slice; strict equality, no trimming/case folding, duplicates first-wins; carrier `RoutingSpaceParts { uuid: String, name: Option<String> }` minimal-per-position (observed members `:106`/`:115`/`:199`/`:461`; `Option` models the nullish-chain input); consumers `:128`/`:455`; family ×1; tests `zen_library_space_tests.rs` (7).
+
+## Модуль: ZenLibrarySpaceRoutingSection / spaceName (B043)
+Clean-room `#spaceName(openIn)` (`src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:114-116`, Q1662): `space_name(open_in: &str, spaces: &[RoutingSpaceParts]) -> String` (`src/zen/library/sections/space_routing.rs`) — delegates to the space lookup; both nullish layers (missing space; nullish name) collapse into the verbatim empty string (JSDoc contract — never null, never a placeholder); the empty fallback is load-bearing for the `:495` search filter (a non-space destination matches on its reference alone) and `:522` (row label); delegation pin — same strict-equality first-wins order as `space`; family ×1; tests `zen_library_space_name_tests.rs` (7).
+

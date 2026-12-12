@@ -1,0 +1,57 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room Rust rewrite; no original code copied.
+pub mod actions;
+pub mod actual_window_buttons;
+pub mod content_handler;
+pub mod dom_features;
+pub mod emoji_ops;
+pub mod event_listeners;
+pub mod initialized_promise;
+pub mod multi_window;
+pub mod pgo_training;
+pub mod popup_tracking;
+pub mod progress_bar;
+pub mod spring_ops;
+pub mod startup_delegates;
+pub mod tests;
+pub mod theme_modifier;
+pub mod toast_delegates;
+pub mod toast_manager;
+pub mod ui_migration;
+pub mod urlbar_delegates;
+pub mod vertical_tabs_manager;
+
+pub use actions::{UrlInfo, ZenCommonActions};
+pub use actual_window_buttons::{
+    actual_window_buttons, WindowButtons, ACTUAL_WINDOW_BUTTONS_OVERFLOWS,
+    NAV_BAR_TITLEBAR_BUTTONBOX_CONTAINER_SELECTOR, TITLEBAR_BUTTONBOX_CONTAINER_SELECTOR,
+};
+pub use content_handler::{link_data, ContentHandlerLink};
+pub use dom_features::{ZenDOMOperatedFeature, ZenPreloadedFeature};
+pub use emoji_ops::{clear_emojis, filter, get_svgurl, EmojiPickerState};
+pub use event_listeners::{add_event_listener, add_listener, EventListener, EventListenerOptions};
+pub use initialized_promise::{
+    promise_initialized, InitializedPromise, InitializedResolve, InitializedResolvers,
+};
+pub use multi_window::ZenMultiWindowFeature;
+pub use pgo_training::{accent, log, page, BOOST_ACCENTS, PGO_LOG_PREFIX};
+pub use popup_tracking::{
+    add_popup_tracking_attribute, remove_popup_tracking_attribute, PopupElement,
+};
+pub use progress_bar::{on_location_change, on_state_change, WebProgress};
+pub use spring_ops::{spring_visual_duration, SpringProgressSample};
+pub use startup_delegates::{play_window_sweep_animation, SweepAnimationPromise};
+pub use theme_modifier::{element_separation, ZEN_MAX_ELEMENT_SEPARATION};
+pub use toast_delegates::{hide_toast, show_toast, ToastShowOptions, ToastShowPromise};
+pub use toast_manager::{schedule_hide, TimerHandle, ToastHideCallback, ToastTimeoutStore};
+pub use ui_migration::{clear_variables, MIGRATION_VERSION};
+pub use urlbar_delegates::{
+    enable_commands_mode, get_open_uilink_where, matches_close_token, on_urlbar_close,
+    on_urlbar_open, revert_urlbar, CloseToken, CommandsModeEvent, MozBrowser, UrlbarClosedEvent,
+};
+pub use vertical_tabs_manager::{
+    navigator_toolbox, rebuild_urlbar_menus, toggle_expand, NavToolbox, URLBar,
+};

@@ -1,0 +1,36 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room Rust rewrite; no original code copied.
+pub mod zen_library;
+pub use zen_library::ZenLibrarySection;
+pub use zen_library::{
+    active_section, active_tab, animate, create_render_root, has_adopted_buttons, library_on_right,
+    library_progress, open_progress, AdoptedButtons, SpringConfig, SpringControls, ZenLibrary,
+};
+
+pub mod zen_library_utils;
+pub use zen_library_utils::{
+    download_string, is_blocked, is_library_copy, BlockedDownload, BlockedDownloadError,
+    DownloadStringArgs, LibraryCopyTarget, ZenLibraryUtils, LIBRARY_COPY_ATTRIBUTE,
+};
+
+pub mod sections;
+pub use sections::*;
+
+pub mod drag_and_drop;
+pub use drag_and_drop::*;
+
+pub mod media_preview;
+pub use media_preview::{
+    fade_out, is_open, item, Keyframe, MediaPreviewItem, MediaPreviewRoot, CHROME_OUT,
+};
+
+pub mod widget;
+pub use widget::{
+    attach_library, detach_library, foot_buttons, join_status, on_created,
+    on_download_batch_starting, on_download_changed, opens_when_done, window, DownloadBatchState,
+    DownloadOpenState, DownloadStack, FootButtons, LazyLibraryUtils, LibraryButton, LibraryElement,
+    LibraryList, LibraryWidgetNode, LibraryWindow,
+};

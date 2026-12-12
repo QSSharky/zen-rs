@@ -1,0 +1,12 @@
+# Архив FUNCTIONS — модули батча B042 (3 секции)
+# Перенесено из FUNCTIONS.md (исходные строки 17–25, ротация при появлении B044). История сохраняется.
+
+## Модуль: ZenLibrarySearchSection / isFilterActive (B042)
+Clean-room `isFilterActive(groupId, optionId)` (`src/zen/library/sections/ZenLibrarySearchSection.mjs:81-83`, Q1635): `is_filter_active(active_filters: &std::collections::HashSet<String>, group_id: &str, option_id: &str) -> bool` (`src/zen/library/sections/search.rs`) — base membership check over the filter state; carrier = the Set itself (JS `new Set()` `:44` modeled directly as `HashSet<String>`); composite key `"{groupId}:{optionId}"` built via `format!`, membership via `contains`; key NOT escaped — colon-collision quirk recorded and pinned, not fixed; closes the seam loop with `active_when_days` (`search.rs:33`, `impl Fn(&str) -> bool`) whose predicate this is; consumers Search `:91`/`:182`, Downloads `:251`, History `:277`/`:325`/`:333`/`:337`/`:344`, Media `:426`; family ×1; tests `zen_library_is_filter_active_tests.rs` (7).
+
+## Модуль: ZenLibrarySearchSection / renderPanel (B042)
+Clean-room `renderPanel()` (`src/zen/library/sections/ZenLibrarySearchSection.mjs:217-219`, Q1644): `render_panel(render_filter_panel: impl Fn() -> String) -> String` (`src/zen/library/sections/search.rs`) — pure delegation to the private panel renderer; seam = opaque `String` stand-in for `#renderFilterPanel` (Q1646 pending, DOM/lit-heavy: `?inert=`, `data-l10n-id`, done button); output verbatim — no wrapping/escaping/trimming (pinned); consumer `:306` (`when(!!topButton, ...)`); divergent family — sister SpaceRouting `:352` (Q1678) builds its own draft-based template at its own position (mechanical audit flip); tests `zen_library_render_panel_tests.rs` (7).
+
+## Модуль: ZenLibrarySearchSection / renderFooter (B042)
+Clean-room `renderFooter()` (`src/zen/library/sections/ZenLibrarySearchSection.mjs:221-223`, Q1645): `render_footer() -> Option<String>` = `None` (`src/zen/library/sections/search.rs`) — base contract renders nothing; JS `null` ⇔ Rust `None` direct value modeling (same convention as `render_items` B041, distinct from `SectionHookDisposition`); consumer `:312` (`this.renderFooter()` — lit renders `null` as nothing); the base never yields `Some`; divergent family — sister SpaceRouting `:580` (Q1684) returns an html template at its own position (mechanical audit flip); tests `zen_library_render_footer_tests.rs` (7).
+

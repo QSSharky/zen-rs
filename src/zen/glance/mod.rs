@@ -1,0 +1,19 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room Rust rewrite; no original code copied.
+pub mod lib;
+pub mod manager_accessors;
+pub mod manager_easing;
+pub mod tests;
+
+pub use lib::ZenGlanceManager;
+pub use manager_accessors::{
+    current_browser, current_parent_tab, current_tab, detached_browser, get_focused_tab,
+    get_tab_or_glance_child, handle_main_command_set, last_link_click_data,
+    set_last_link_click_data, store_original_position, DetachedGlanceHost, GlanceCloseOptions,
+    GlanceEntry, GlanceNode, GlanceOriginalPosition, GlancePositionRecord, LastLinkClickDataStore,
+    LinkClickDataInitial, LinkClickDataPayload, StoreOriginalPositionError,
+};
+pub use manager_easing::{ease_out_cubic, spring_ease};

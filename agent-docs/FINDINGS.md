@@ -1,0 +1,170 @@
+# Архитектурные выводы (FINDINGS)
+
+## Обзор структуры проекта
+Проект ZenBrowserOnRust основан на структуре, аналогичной Firefox, с разделением на основные компоненты: `src` и `engine`.
+
+### Основные директории:
+- `src/`: Содержит основной код интерфейса, инструментов и компонентов.
+- `engine/`: Содержит движок браузера, включая графику, сетевой стек и другие низкоуровневые компоненты.
+- `zen/`: Специализированные компоненты ZenBrowser в обеих директориях (`src/zen` и `engine/zen`).
+
+### Ключевые компоненты:
+- **Toolkit**: Базовые элементы интерфейса и механизмы отрисовки.
+- **Browser**: Основная логика работы браузера, управление вкладками и окнами.
+- **Widget**: Базовые виджеты пользовательского интерфейса.
+- **XPFE**: Среда выполнения для расширений.
+- **DOM**: Модель объекта документа.
+- **GFX**: Графический движок.
+
+## Архитектурные особенности Zen
+- **Zen-specific features**: Большинство уникальных функций Zen реализованы в директории `zen/`.
+- **Integration**: Zen интегрируется с основным движком через общие интерфейсы в `toolkit` и `browser`.
+- **Toolkit-Browser Interaction**: 
+    - Компоненты `browser` (например, `tabbrowser`) активно используют сервисы из `toolkit` (например, `ContextualIdentityService`).
+    - Компоненты `toolkit` (например, `pictureinpicture`) могут зависеть от глобальных состояний `browser` (например, `browser.audioMuted` или `browser.documentGlobal.gZenWorkspaces`).
+    - Это указывает на необходимость четкого разделения ответственности и обеспечения доступа к состоянию браузера для компонентов `toolkit` в Rust-реализации.
+
+## Технический стек (текущий)
+- Основные компоненты написаны на C++ / Rust (в зависимости от части) и JavaScript.
+- Использование Gradle для сборки некоторых компонентов.
+- Наличие системы патчей (`.patch` файлы).
+
+## План переписывания на Rust
+- Перенос логики из `zen/` в первую очередь.
+- Постепенная замена компонентов `toolkit` и `browser` на Rust-реализации.
+- Обеспечение совместимости с существующими интерфейсами через FFI или общие абстракции.
+
+### ZenSpacesSync
+- Отвечает за синхронизацию "Spaces" (пространств).
+- Использует `Store`, `SyncEngine`, `Tracker`, `CryptoWrapper`.
+- Реализует логику создания записей, применения входящих пакетов и отслеживания изменений.
+
+### ZenPinnedTabManager
+- Управляет закрепленными вкладками.
+- Включает слушатели событий (`TabPinned`, `TabUnpinned`) и логику восстановления закрепленных вкладок по URL.
+- Реализует методы:
+    - `reset_pinned_tab()`: Сбрасывает закрепленную вкладку до состояния, сохраненного в `SessionStore`.
+    - `replace_pinned_url_with_current()`: Заменяет URL закрепленной вкладки текущим URL.
+    - `edit_pinned_url()`: Редактирует URL закрепленной вкладки.
+    - `on_pinned_tab_event()`: Обрабатывает события закрепления/разкрепления вкладок.
+    - `set_essential_tab_icon()`: Устанавливает иконку для "важных" (essential) вкладок.
+- Использует `ZenPinnedTabsObserver` для управления слушателями событий.
+- Интегрируется с `gZenWorkspaces` для получения состояния рабочего пространства и `gBrowser` для обновления UI.
+
+### ZenWelcome
+- Управляет экраном приветствия.
+- `start_zen_welcome()`: Инициализирует и запускает экран приветствия.
+- `fetch_ad_blocker()`: Получает данные о блокировщике рекламы.
+- `clear_browser_elements()`: Очищает элементы браузера.
+- `animate_initial_stage()`: Запускает начальную анимацию.
+- `center_window_on_screen()`: Центрирует окно на экране.
+- `lock_window_size(width, height)`: Блокирует размер окна.
+- `unlock_window_size()`: Разблокирует размер окна.
+- `initialize_zen_welcome()`: Инициализирует ресурсы приветствия.
+
+### nsZenTabRenamer
+- Позволяет переименовывать метки вкладок или папок через двойной клик.
+- Создает динамические поля ввода поверх существующей метки.
+
+### nsZenAboutDialog
+- Отображает диалоговое окно "О программе".
+- Содержит логику определения версии (Rolling/Twilight) и архитектуры системы.
+
+### nsZenDownloadAnimation
+- Реализует анимацию загрузки в интерфейсе.
+- Использует Shadow DOM для изоляции стилей и анимации дуги.
+
+### nsZenFolder & nsZenFolders
+- Реализует визуальные компоненты папок и логику управления ими.
+- Поддерживает складные папки и иконки папок.
+
+### ZenMediaCard & ZenMediaController
+- Управляет карточками медиа-файлов в боковой панели.
+- Поддерживает воспроизведение, отображение метаданных и кнопку "Картинка в картинке".
+
+### nsZenWorkspaces & nsZenWorkspace
+- Управляет рабочими местами (Workspaces).
+- Реализует логику переключения между пространствами, анимации и индикаторы текущего рабочего места.
+
+### ZenViewSplitter
+- Управляет разделением экрана (Split View).
+- Обеспечивает логику разделения и визуальные разделители.
+
+## Реализованные структуры данных (Rust)
+- `ZenSpacesSyncModel`: Основная модель данных для синхронизации пространств.
+- `ZenSpacesSyncStore`: Хранилище для записей синхронизации.
+- `ZenMediaCard`: Структура для отображения медиа-карточек.
+- `ZenSpaceManager`: Менеджер рабочих мест.
+- `ZenDownloadAnimation`: Конфигурация анимации загрузки.
+- `ZenAboutDialog`: Модель данных для диалогового окна "О программе".
+- `ZenFolderComponent`: Визуальный компонент папки.
+- `ZenFoldersManager`: Менеджер логики папок.
+- `ZenUrlbarController`: Контроллер URL-бара.
+- `ZenWelcome`: Модель данных и логики экрана приветствия.
+
+## Текущие проблемы (Current Issues)
+- `zen::drag_and_drop::tests::test_add_drag_image`: Ошибка утверждения (assertion failed).
+- `zen::drag_and_drop::tests::test_on_drag_start`: Ошибка утверждения (assertion failed).
+- `zen::migration::tests::test_flatten_tabs`: Ошибка утверждения (assertion failed).
+- `zen::urlbar::tests::test_handle_new_tab`: Ошибка утверждения (assertion failed).
+
+
+## Индекс архива батчей (token-оптимизация, с B035)
+- Ранние по-функциевые заметки (B001–B005; исходные строки 111–938): `archive/FINDINGS_early_per_function.md`
+- Заметки батчей B006–B015 (исходные строки 939–1349): `archive/FINDINGS_batches_B006-B015.md`
+- Заметки батчей B016–B027, включая B025 toolfix и B026-T (портирование тулчейна на Rust; исходные строки 1350–1781): `archive/FINDINGS_batches_B016-B027.md`
+- Заметки батча B033 (исходные строки 119–127, ротация при появлении B035): `archive/FINDINGS_batches_B033.md`
+- Заметки батча B034 (исходные строки 120–128, ротация при появлении B036): `archive/FINDINGS_batches_B034.md`
+- Заметки батча B035 (исходные строки 121–129, ротация при появлении B037): `archive/FINDINGS_batches_B035.md`
+- Заметки батча B036 (исходные строки 122–131, ротация при появлении B038): `archive/FINDINGS_batches_B036.md`
+- Заметки батча B037 (исходные строки 123–131, ротация при появлении B039): `archive/FINDINGS_batches_B037.md`
+- Заметки батча B038 (исходные строки 124–135, ротация при появлении B040): `archive/FINDINGS_batches_B038.md`
+- Заметки батча B039 (исходные строки 125–139, ротация при появлении B041): `archive/FINDINGS_batches_B039.md`
+- Заметки батча B040 (исходные строки 126–140, ротация при появлении B042): `archive/FINDINGS_batches_B040.md`
+- Заметки батча B041 (исходные строки 127–141, ротация при появлении B043): `archive/FINDINGS_batches_B041.md`
+- Заметки батча B042 (исходные строки 128–142, ротация при появлении B044): `archive/FINDINGS_batches_B042.md`
+- Заметки батча B043 (исходные строки 129–144, ротация при появлении B045): `archive/FINDINGS_batches_B043.md`
+- Заметки батча B044 (исходные строки 130–143, ротация при появлении B046): `archive/FINDINGS_batches_B044.md`
+- Заметки батча B045 (исходные строки 131–144, ротация при появлении B047): `archive/FINDINGS_batches_B045.md`
+- Заметки батча B046 (исходные строки 132–145, ротация при появлении B048): `archive/FINDINGS_batches_B046.md`
+- Заметки батча B047 (исходные строки 133–147, ротация при появлении B049): `archive/FINDINGS_batches_B047.md`
+- Заметки батча B048 (исходные строки 143–157, ротация при появлении B050): `archive/FINDINGS_batches_B048.md`
+- Все архивы постоянно лежат в `ctx_index` (source `agent-docs/archive`): прошлые решения ищутся через `ctx_search`, архивы не читаются целиком.
+- Правило (GOAL.md §8): здесь остаются шапка + индекс + последние 2 батча; секции батчей пишутся компактно (~10–15 строк); при появлении третьего батча самый старый переносится в `archive/` и индекс обновляется.
+
+## §5 FIX (после B047): extractor `JS_FUNC_RE` alt4 — захват HOF-коллбэков
+- Корень (доказано, observation): старый regex имел лишь 3 альтернативы — (1) именованная `function name(`, (2) `const/let/var name = (...) =>`, (3) `name(...) {` — коллбэки со скобочным телом внутри HOF-вызовов не захватывались отдельными строками (`.filter(function (x) {`, `.map((x) => {`, `.forEach(x => {`); тела коллбэков местами «съедались» artifact-строками alt3 (addEventListener и др.) с неверным size=3. Доказательства: `src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:501` (filter — новая строка, старой не было вовсе), `src/zen/live-folders/providers/RssLiveFolder.sys.mjs:68` (filter, старый size=3 → реальный 19).
+- Фикс (lockstep, оба языка): в `JS_FUNC_RE` добавлена альтернатива 4 — `\.\s*(filter|map|forEach|some|every|find|findIndex|findLast|findLastIndex|reduce|reduceRight|flatMap|sort)\s*\(\s*(?:(?:async\s+)?function\s*[a-zA-Z0-9_]*\s*\([^()]*\)|(?:async\s+)?\([^()]*\)\s*=>|(?:async\s+)?[a-zA-Z0-9_$]+\s*=>)\s*\{`, группа 4 = имя HOF-метода; в Rust (`compare_progress.rs`, `audit_functions.rs`) диапазон групп `(1..=3)`→`(1..=4)`; python-потребители (`get_functions`, `audit_functions.py`) подхватывают группу 4 автоматически без изменений кода. Файлы: `compare_progress.py:12`, `rewritten-rust/src/tools/compare_progress.rs`, `rewritten-rust/src/tools/audit_functions.rs`.
+- Результат (детерминированная симуляция + реальные прогоны ×2): очередь 3136→3213 строк (+77/−0): +39 DONE (`forEach` → canonical `for_each` в `rewritten-rust/src/zen/boosts/zap_overlay_ops.rs`; эквивалентность НЕ проверена), +38 NOT_STARTED (map×25, filter×6, flatMap×3, sort×2, reduce×1, find×1). Новые уникальные canonical-имена в TODO: `flat_map`, `map`, `reduce`, `sort` (+4; записи 2196→2200). У 8 общих строк исправлены size/complexity и они пересортированы (главное: `filter Rss:68` 3→19 easy→complex, старый head sort=2 → sort=1386).
+- Проверка сортировки (запрос пользователя, всё зелёное): колонка `sort` = 1..2422 (полная, без пропусков/дублей; DONE=`-`), монотонность ключа ambient→size→complexity→risk→dom→ffi→path→line→name — 0 нарушений; ambient `.d.ts` (364 строки) — единый хвостовой блок; easy-batches B001..B149 последовательны, по 5 строк (последний B149=1 строка); cx монотонна внутри групп равного size. Ручная пересортировка не потребовалась — инструмент пересортировал при регенерации; код сортировки Python и Rust идентичен (`SIZE_UNKNOWN_KEY=10**6` в обоих).
+- Дизайн v1→v2: lookbehind-дизайн отклонён (в regex crate нет lookaround; он потерял бы 39 artifact-строк); альтернативы 1–3 НЕ тронуты — artifact'ы alt3 (addEventListener ×44 и др.) перехватывают реальные тела обработчиков и сохраняются by design; alt4 — дополнительная альтернатива (additive-only). Отклонение Rust alt2 по bare-identifier-стрелкам сохранено (задокументировано); Python сохраняет старую форму alt2; alt4 идентичен в обоих языках.
+- Регрессионные тесты: `unit_js_func_regex_alt4_captures_hof_callbacks` + `unit_get_functions_captures_hof_callback_names` (`rewritten-rust/tests/tools_compare_progress_tests.rs`); тесты 1659→1661/0. Врата: fmt✓, check lib=118✓, clippy=191✓, compare-progress 2655/693/53/438/2205✓, audit-functions ×2 stdout+queue байт-идентичны✓, cargo audit+deny✓.
+- Головы очереди изменились (inference для следующего батча): старые sort1-3 = Q1828 `storePath` / Q1851 `filter Rss:68` / Q1861 `isSharing`; новые sort1-3 = Q0720 `filter ZenEmojiPicker:155` (новая строка) / Q1861 `storePath` / Q1899 `isSharing` (ренумерованы). Q-ID всей очереди перенумерованы — старые ссылки в доках устарели (отмечено в TODO).
+
+## B049: easy batch (3 units) — onPositionstateChange, onSupportedKeysChange, onDeactivated
+
+- Batch heads (queue audit ranks 1–3): Q1902 `onPositionstateChange`, Q1904 `onSupportedKeysChange`, Q1906 `onDeactivated` — all `src/zen/media/ZenMediaController.sys.mjs` (class `ZenMediaCard` :23), all pure single delegations, no JSDoc at the positions; registered only in the `#controllerListeners` map (`:50`/`:52`/`:54`), attached through the `controller.addEventListener` loop (`:57-60`); the registration site is the sole consumer (families ×1/×1/×2).
+- Q1902 observed (`:134-136`): `this.updatePositionState(event);` — design `pub fn on_positionstate_change(event: u64, update_position_state: impl FnOnce(u64))` (`src/zen/media/lib.rs`): the DOM event is an unported host object, enters as an opaque handle `u64` (the `is_sharing` controller-handle precedent), no event type fabricated; seam opaque — Q1915 `updatePositionState` pending (`:246`); the contract pins exactly one seam call per invocation and the same handle unchanged.
+- Q1904 observed (`:143-145`): `this.updateSupportedKeys();` — design `pub fn on_supported_keys_change(update_supported_keys: impl FnOnce())`: zero-argument opaque seam (Q1914 pending, `:239`), no arguments fabricated; the Q1769 `on_view_close` adapter precedent (`little_window/chrome.rs:45`).
+- Q1906 observed (`:152-154`): `this.destroy();` — design `pub fn on_deactivated(destroy: impl FnOnce())`: the seam stays opaque per the carrier rule — Q1932 `destroy` is queue-DONE, but its port lives in `settings/lib.rs:48` (a different carrier, canonical-name mapping, equivalence NOT verified); no cross-carrier wiring.
+- Family ×2 divergent (`onDeactivated`): the canonical name belongs to the queue head Q1906 (rank 3 vs 593); the sister Q1803 (`ZenLittleWindowChrome.mjs:451`, consumer `:74` `setTimeout(() => this.#onDeactivated(), 0)`) has a completely different body (an `#isActive` guard + focus work, never a destroy delegation) and takes a module-prefixed name when ported.
+- Mechanical audit flips: porting Q1906 flipped the sister row Q1803 to DONE by canonical name — «DONE = имя, эквивалентность НЕ проверена» (the rule of the 17 positions in B048); DONE 808→812 (+3 new +1 flip), NOT_STARTED 2405→2401 (sum 3213 unchanged).
+- Tests: 21 new (7 per function — unit, exhaustive domain / independent oracle, edge, purity, family pin, security incl. `catch_unwind` seam-panic propagation): `tests/zen_media_on_positionstate_change_tests.rs`, `tests/zen_media_on_supported_keys_change_tests.rs`, `tests/zen_media_on_deactivated_tests.rs`.
+- §5 fix (immediate, per the user rule): the first test run flagged `unused_mut` at `zen_media_on_deactivated_tests.rs:96` (`let mut live` — `Cell::set` needs no `mut`); fixed in-batch, the target re-run 7/7, zero target warnings.
+- Baselines: compare-progress (repo root) **2655/699/54/444/2199 (26.33%)** (+3 rust / +0 direct / +3 norm); tests **1703/0/0**; clippy 191; check 118; audit-functions --root .. ×2 stdout byte-identical, queue md5 idempotent (`cefecbbf1e457b51d88982f1a8ada8d2`); cargo audit + cargo deny exit 0; the `noop-flag:` audit lines are pre-existing informational (e.g. `destroy` → `settings/lib.rs:48` `noop:empty-body`).
+- B050 heads (inference from the regenerated queue, audit ranks 1–3, all sort=3): Q1908 `refreshVisibility` (`:164`), Q1918 `updateMuteState` (`:307`), Q1936 `frontCard` — all `ZenMediaController.sys.mjs`, the media module continues.
+- Wiring: three free fns appended after `is_sharing` in `src/zen/media/lib.rs`; `zen/media/mod.rs` glob re-export (`pub use lib::*;`) covers them — no manual edit; no `#[must_use]` (return `()`); preflight collision greps empty; edition 2021; ATTR_STRIP rule honored (no mid-line `#` in the last `///` line before each signature).
+
+## B050: easy batch (3 units) — refreshVisibility, updateMuteState, frontCard
+
+- Batch heads (queue audit ranks 1–3): Q1908 `refreshVisibility`, Q1918 `updateMuteState`, Q1936 `frontCard` (все `src/zen/media/ZenMediaController.sys.mjs`, все sort=3, все easy).
+- Q1908 observed (`:164-166`, класс `ZenMediaCard`): `this.setHidden(!this.shouldBeVisible);` — дизайн `pub fn refresh_visibility(should_be_visible: bool, set_hidden: impl FnOnce(bool))` (`src/zen/media/lib.rs:146`); потребители: `:161`/`:211` (внутренние вызовы после смены состояния), `:530`/`:693` (`card.refreshVisibility()` из контроллера).
+- Q1918 observed (`:307-309`, класс `ZenMediaCard`): `this.element.toggleAttribute("muted", this.browser.audioMuted);` — дизайн `pub fn update_mute_state(element: u64, audio_muted: bool, toggle_attribute: impl FnOnce(u64, &str, bool))` (`src/zen/media/lib.rs:166`); имя атрибута `"muted"` перенесено дословно; потребители: `:77` (конструктор), `:341` (путь onMute), `:544` (`card.updateMuteState()`).
+- Q1936 observed (`:548-550`, класс `ZenMediaController`): getter `this.#orderedCards.find(card => !card.element.hidden) ?? null`, где `#orderedCards` (`:552-555`) — стек, newest впереди (`Array.from(this.#cards.values()).reverse()`); дизайн `#[must_use] pub fn front_card(front_to_back: &[u64], is_hidden: impl Fn(u64) -> bool) -> Option<u64>` (`src/zen/media/lib.rs:194`), тело `front_to_back.iter().copied().find(|&element| !is_hidden(element))`, null↔None; потребитель `:792` (`const front = this.frontCard;` — семейство showMediaControls).
+- Без семейных flip'ов: все три имени уникальны в `src/` — строки очереди Q1908/Q1918/Q1936 flip'нуты в DONE по canonical-name match (`FUNCTION_QUEUE.md:1944/:1954/:1972`).
+- Тесты: 21 новых (7 на функцию — unit, исчерпывающий домен / независимый оракул, edge, чистота, семейный пин, security, шов): `tests/zen_media_refresh_visibility_tests.rs`, `tests/zen_media_update_mute_state_tests.rs`, `tests/zen_media_front_card_tests.rs`; таргет 21/21, полный прогон exit 0 — 1724/0/0, 284 binaries.
+- Clippy-фиксы (немедленно, принцип §5): после кода B050 clippy дал 193 (≠baseline 191) — два новых warning'а в новом коде: `manual_find` (front_card) и `new_without_default` (носитель). Фикс 1: тело front_card → `.find()` — семантически ближе к оригинальному JS `.find()`, тесты 7/7 не затронуты; фикс 2: `#[derive(Default)]` на `pub struct ZenMediaCard;` (нейтрален для unit struct). Итог: ровно 191 (190 individual + 1 summary line), lib.rs — 0 warnings; полный ре-прогон тестов: exit 0, 1724/0/0, 284 binaries.
+- Baselines: compare-progress (repo root) **2655/702/54/447/2196 (26.44%)** (+3 rust / +0 direct / +3 normalized / -3 remaining); тесты 1703→1724 (+21); clippy 191 без изменений; check lib=118 без изменений; очередь: DONE=812→815, NOT_STARTED=2401→2398, сумма 3213 ✓; queue md5 `bbf6e6876b9c0e562111892773819480`, sort continuity 1..2398 OK.
+- B051 heads (inference from the regenerated queue, audit ranks 1–3, все sort=3): Q1938 `hasVisibleCards` (`ZenMediaController.sys.mjs:557`, приватный getter `#hasVisibleCards` — ATTR_STRIP-hazard), Q1966 `colorBrightness` (`ZenMigrationUtils.sys.mjs:221`), Q1998 `key` (`ZenProfileMigrators.sys.mjs:195`).
+- Wiring: три свободные функции добавлены в `src/zen/media/lib.rs` после функций B049; `zen/media/mod.rs` не менялся — `pub use lib::*;` glob-ре-экспорт покрывает новые имена.
+- cargo audit --no-fetch + cargo deny check — оба exit 0 (advisories/bans/licenses/sources ok).

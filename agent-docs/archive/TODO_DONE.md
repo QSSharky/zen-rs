@@ -1,0 +1,489 @@
+# Архив TODO_DONE — выполненные пункты
+# Перенесено из TODO.md при реструктуризации (token-оптимизация, с B035). Новые выполнения дописываются в конец файла; порядок сохраняется.
+
+- [DONE] Общий обзор структуры проекта `src` и `engine`
+- [DONE] Детальный анализ компонентов `zen/`
+- [DONE] Анализ взаимодействия `toolkit` и `browser`
+- [DONE] Анализ взаимодействия `toolkit` и `browser` (продолжение)
+- [DONE] Документирование функций `zen/sync`
+- [DONE] Документирование функций `zen/tabs`
+- [DONE] Документирование функций `zen/about`
+- [DONE] Документирование функций `zen/downloads`
+- [DONE] Документирование функций `zen/folders`
+- [DONE] Документирование функций `zen/media`
+- [DONE] Документирование функций `zen/spaces`
+- [DONE] Документирование функций `zen/split-view`
+- [DONE] Инициализация модулей в `rewritten-rust/src`
+- [DONE] Реализация базовых структур данных
+- [DONE] Реализация методов ZenSpaceManager
+- [DONE] Реализация методов nsZenWorkspace
+- [DONE] Исправление ошибок компиляции и тестов в модуле `media`
+- [DONE] Реализация методов ZenPinnedTabManager
+- [DONE] Интеграционное тестирование
+- [DONE] boosts
+- [DONE] common
+- [DONE] drag-and-drop
+- [DONE] fonts
+- [DONE] glance
+- [DONE] images
+- [DONE] kbs
+- [DONE] little-window
+- [DONE] live-folders
+- [DONE] migration
+- [DONE] mods
+- [DONE] sessionstore
+- [DONE] settings
+- [DONE] share
+- [DONE] space-routing
+- [DONE] tokens
+- [DONE] urlbar
+- [DONE] welcome
+- [DONE] compact_mode
+- [DONE] tabs
+- [DONE] window-drag
+- [DONE] library
+- [DONE] ZenSpacesSyncModel
+- [DONE] ZenSpacesSyncStore
+- [DONE] ZenMediaCard
+- [DONE] ZenSpaceManager
+- [DONE] ZenDownloadAnimation
+- [DONE] ZenAboutDialog
+- [DONE] ZenFolderComponent
+- [DONE] ZenFoldersManager
+- [DONE] Реализовать `accent`
+- [DONE] Реализовать `action_button`
+- [DONE] Реализовать `action_button_uninstall`
+- [DONE] Реализовать `actions`
+- [DONE] Реализовать `activate_media_controls`
+- [DONE] Реализовать `activate_media_device_controls`
+- [DONE] Реализовать `activate_split_view`
+- [DONE] Реализовать `active_days_old`
+- [DONE] Реализовать `active_groups`
+- [DONE] Реализовать `active_index`
+- [DONE] Реализовать `active_scrollbox`
+- [DONE] Реализовать `active_section`
+- [DONE] Реализовать `active_sort`
+- [DONE] Реализовать `active_space_folders`
+- [DONE] Реализовать `active_tab`
+- [DONE] Реализовать `active_tabs`
+- [DONE] Реализовать `active_when_days`
+- [DONE] Реализовать `active_workspace`
+- [DONE] Реализовать `active_workspace_element`
+- [DONE] Реализовать `active_workspace_indicator`
+- [DONE] Реализовать `active_workspace_strip`
+- [DONE] Реализовать `actual_window_buttons`
+- [DONE] Реализовать `add_buttons`
+- [DONE] Реализовать `add_change_listeners`
+- [DONE] Реализовать `add_child`
+- [DONE] Реализовать `add_color_to_custom_list`
+- [DONE] Реализовать `add_context_menu`
+- [DONE] Реализовать `add_custom_color`
+- [DONE] Реализовать `add_event_listener`
+- [DONE] Реализовать `add_has_polyfill_observer`
+- [DONE] Реализовать `add_keys`
+- [DONE] Реализовать `add_listener`
+- [DONE] Реализовать `add_mouse_actions`
+- [DONE] Реализовать `add_pinned_tab_listener`
+- [DONE] Реализовать `add_popup_listeners`
+- [DONE] Реализовать `add_popup_tracking_attribute`
+- [DONE] Реализовать `add_route_for_selected`
+- [DONE] Реализовать `add_zap_selector`
+- [DONE] Реализовать `animate`
+- [DONE] Реализовать `animate_download`
+- [DONE] Реализовать `animate_initial_stage`
+- [DONE] Реализовать `applied_stamp_now`
+- [DONE] Реализовать `apply_arc_sidebar`
+- [DONE] Реализовать `apply_batch`
+- [DONE] Реализовать `apply_incoming_batch`
+- [DONE] Реализовать `apply_items`
+- [DONE] Реализовать `arc_color`
+- [DONE] Реализовать `arc_profile_id`
+- [DONE] Реализовать `arc_space_icon`
+- [DONE] Реализовать `arc_space_title`
+- [DONE] Реализовать `attach_library`
+- [DONE] Реализовать `binding_from_attributes`
+- [DONE] Реализовать `boost_data`
+- [DONE] Реализовать `build` (canonical-name match — tool's own `CheckIndex::build`; equivalence unverified, see FINDINGS B026-T)
+- [DONE] Реализовать `build_date`
+- [DONE] Реализовать `build_smooth_path`
+- [DONE] Реализовать `builtin_id_for_guid`
+- [DONE] Реализовать `calculate_distance`
+- [DONE] Реализовать `calculate_optimal_arc`
+- [DONE] Реализовать `can_essential_be_added`
+- [DONE] Реализовать `cancel`
+- [DONE] Реализовать `cancel_select`
+- [DONE] Реализовать `cancel_zap`
+- [DONE] Реализовать `canonical_json`
+- [DONE] Реализовать `center_window_on_screen`
+- [DONE] Реализовать `change_item_id`
+- [DONE] Реализовать `check_for_mod_changes`
+- [DONE] Реализовать `check_for_updates`
+- [DONE] Реализовать `child_active_groups`
+- [DONE] Реализовать `child_sequence`
+- [DONE] Реализовать `clamp`
+- [DONE] Реализовать `clean_arc_animation`
+- [DONE] Реализовать `clear`
+- [DONE] Реализовать `clear_all_hover_states`
+- [DONE] Реализовать `clear_browser_elements`
+- [DONE] Реализовать `clear_drag_over_visuals`
+- [DONE] Реализовать `clear_emojis`
+- [DONE] Реализовать `clear_flash_timeout`
+- [DONE] Реализовать `clear_variables`
+- [DONE] Реализовать `close`
+- [DONE] Реализовать `collapse_all_folders`
+- [DONE] Реализовать `collapse_tracked_element`
+- [DONE] Реализовать `collapsed`
+- [DONE] Реализовать `collapsed_margin_offset`
+- [DONE] Реализовать `collect_held_ids`
+- [DONE] Реализовать `compute_changed_ids`
+- [DONE] Реализовать `connected_callback`
+- [DONE] Реализовать `connected_move_callback`
+- [DONE] Реализовать `container_id_for_arc_profile`
+- [DONE] Реализовать `context_id_for_guid`
+- [DONE] Реализовать `create`
+- [DONE] Реализовать `create_lazy_tab`
+- [DONE] Реализовать `create_new_route`
+- [DONE] Реализовать `create_record`
+- [DONE] Реализовать `create_render_root`
+- [DONE] Реализовать `current_browser`
+- [DONE] Реализовать `current_parent_tab`
+- [DONE] Реализовать `current_tab`
+- [DONE] Реализовать `data`
+- [DONE] Реализовать `data_without_cloning`
+- [DONE] Реализовать `destroy`
+- [DONE] Реализовать `detach_library`
+- [DONE] Реализовать `detached_browser`
+- [DONE] Реализовать `digest_all`
+- [DONE] Реализовать `disable_mod`
+- [DONE] Реализовать `distance`
+- [DONE] Реализовать `download_string`
+- [DONE] Реализовать `drag_image_clones`
+- [DONE] Реализовать `drag_region_height`
+- [DONE] Реализовать `dragged_item`
+- [DONE] Реализовать `ease_in_out_quad`
+- [DONE] Реализовать `ease_out_cubic`
+- [DONE] Реализовать `edit_pinned_url`
+- [DONE] Реализовать `element_separation`
+- [DONE] Реализовать `enable_commands_mode`
+- [DONE] Реализовать `enable_mod`
+- [DONE] Реализовать `end_zap_preview`
+- [DONE] Реализовать `ensure_builtin_container`
+- [DONE] Реализовать `essential_tile_rect`
+- [DONE] Реализовать `expand_all_folders`
+- [DONE] Реализовать `expanded_sidebar_mode`
+- [DONE] Реализовать `export_boost`
+- [DONE] Реализовать `fetch_ad_blocker`
+- [DONE] Реализовать `filter_arc_plan`
+- [DONE] Реализовать `fix_tab_insert_location`
+- [DONE] Реализовать `flatten_tabs`
+- [DONE] Реализовать `focus`
+- [DONE] Реализовать `folder_animation_duration`
+- [DONE] Реализовать `folder_reveal_duration`
+- [DONE] Реализовать `foot_buttons`
+- [DONE] Реализовать `for_each`
+- [DONE] Реализовать `forget_container_guid`
+- [DONE] Реализовать `format_relative_time`
+- [DONE] Реализовать `format_seconds_to_time`
+- [DONE] Реализовать `get_accent_color_for_ui`
+- [DONE] Реализовать `get_active_boost_id`
+- [DONE] Реализовать `get_active_workspace_from_cache`
+- [DONE] Реализовать `get_all_ids`
+- [DONE] Реализовать `get_all_record_ids`
+- [DONE] Реализовать `get_all_routes`
+- [DONE] Реализовать `get_cloned_spaces`
+- [DONE] Реализовать `get_current_urls`
+- [DONE] Реализовать `get_default_conflict`
+- [DONE] Реализовать `get_default_container`
+- [DONE] Реализовать `get_default_external_route`
+- [DONE] Реализовать `get_essentials_section`
+- [DONE] Реализовать `get_focused_tab`
+- [DONE] Реализовать `get_folder_for_live_folder`
+- [DONE] Реализовать `get_mod_folder`
+- [DONE] Реализовать `get_mods`
+- [DONE] Реализовать `get_open_uilink_where`
+- [DONE] Реализовать `get_sidebar_data`
+- [DONE] Реализовать `get_spaces`
+- [DONE] Реализовать `get_svgurl`
+- [DONE] Реализовать `get_tab_or_glance_child`
+- [DONE] Реализовать `group`
+- [DONE] Реализовать `group_container`
+- [DONE] Реализовать `group_is_collapsible_pins`
+- [DONE] Реализовать `group_start_element`
+- [DONE] Реализовать `guid_for_context_id`
+- [DONE] Реализовать `halt`
+- [DONE] Реализовать `handle_dragleave`
+- [DONE] Реализовать `handle_dragover`
+- [DONE] Реализовать `handle_drop`
+- [DONE] Реализовать `handle_drop_create_split`
+- [DONE] Реализовать `handle_event`
+- [DONE] Реализовать `handle_main_command_set`
+- [DONE] Реализовать `handle_new_download`
+- [DONE] Реализовать `handle_new_tab`
+- [DONE] Реализовать `handle_select_component_select`
+- [DONE] Реализовать `handle_tab_close_window`
+- [DONE] Реализовать `handle_tab_drag_over_to_split`
+- [DONE] Реализовать `handle_urlbar_close`
+- [DONE] Реализовать `has_adopted_buttons`
+- [DONE] Реализовать `has_pending_changes`
+- [DONE] Реализовать `hash1`
+- [DONE] Реализовать `hash2`
+- [DONE] Реализовать `hash3`
+- [DONE] Реализовать `height_in_parent`
+- [DONE] Реализовать `hide_toast`
+- [DONE] Реализовать `host_without_port`
+- [DONE] Реализовать `icon`
+- [DONE] Реализовать `import_boost`
+- [DONE] Реализовать `import_document`
+- [DONE] Реализовать `import_folder`
+- [DONE] Реализовать `import_items`
+- [DONE] Реализовать `import_split_view`
+- [DONE] Реализовать `import_tab`
+- [DONE] Реализовать `init`
+- [DONE] Реализовать `init_context_menu`
+- [DONE] Реализовать `init_event_listeners`
+- [DONE] Реализовать `init_tabs_popup`
+- [DONE] Реализовать `initialize_zen_welcome`
+- [DONE] Реализовать `install_mod`
+- [DONE] Реализовать `invalidate`
+- [DONE] Реализовать `is_active_window`
+- [DONE] Реализовать `is_blocked`
+- [DONE] Реализовать `is_dark_mode`
+- [DONE] Реализовать `is_library_copy`
+- [DONE] Реализовать `is_little_window`
+- [DONE] Реализовать `is_mod_installed`
+- [DONE] Реализовать `is_open`
+- [DONE] Реализовать `is_owner`
+- [DONE] Реализовать `is_rolling_version`
+- [DONE] Реализовать `is_safe_shared_selector`
+- [DONE] Реализовать `is_sidebar_potentially_open`
+- [DONE] Реализовать `is_snapped`
+- [DONE] Реализовать `is_split_view_label`
+- [DONE] Реализовать `is_syncable_tab`
+- [DONE] Реализовать `is_tab_record_material`
+- [DONE] Реализовать `is_zen_folder`
+- [DONE] Реализовать `item`
+- [DONE] Реализовать `item_exists`
+- [DONE] Реализовать `label`
+- [DONE] Реализовать `land`
+- [DONE] Реализовать `landing_supported`
+- [DONE] Реализовать `last_link_click_data`
+- [DONE] Реализовать `legacy_file_path`
+- [DONE] Реализовать `library_on_right`
+- [DONE] Реализовать `library_progress`
+- [DONE] Реализовать `link_data`
+- [DONE] Реализовать `lock_window_size`
+- [DONE] Реализовать `log`
+- [DONE] Реализовать `main`
+- [DONE] Реализовать `make_boost_active_for_domain`
+- [DONE] Реализовать `make_drag_image_non_essential`
+- [DONE] Реализовать `mark_uploaded`
+- [DONE] Реализовать `matches_close_token`
+- [DONE] Реализовать `mix1`
+- [DONE] Реализовать `mode`
+- [DONE] Реализовать `move_to`
+- [DONE] Реализовать `move_together_selected_tabs`
+- [DONE] Реализовать `moving_elements`
+- [DONE] Реализовать `navigator_toolbox`
+- [DONE] Реализовать `note_applied`
+- [DONE] Реализовать `observe`
+- [DONE] Реализовать `on_close_pressed`
+- [DONE] Реализовать `on_created`
+- [DONE] Реализовать `on_download_batch_starting`
+- [DONE] Реализовать `on_download_changed`
+- [DONE] Реализовать `on_drag_start`
+- [DONE] Реализовать `on_filters_changed`
+- [DONE] Реализовать `on_font_button_click`
+- [DONE] Реализовать `on_inspector_button_pressed`
+- [DONE] Реализовать `on_key_down`
+- [DONE] Реализовать `on_list_scrolled_to_end`
+- [DONE] Реализовать `on_location_change`
+- [DONE] Реализовать `on_mouse_down`
+- [DONE] Реализовать `on_mouse_move`
+- [DONE] Реализовать `on_mouse_up`
+- [DONE] Реализовать `on_new_empty_session`
+- [DONE] Реализовать `on_outside_mouse_tracker_exit`
+- [DONE] Реализовать `on_pane_shown`
+- [DONE] Реализовать `on_picker_button_pressed`
+- [DONE] Реализовать `on_picker_selection`
+- [DONE] Реализовать `on_pinned_tab_event`
+- [DONE] Реализовать `on_search_changed`
+- [DONE] Реализовать `on_search_select_command`
+- [DONE] Реализовать `on_state_change`
+- [DONE] Реализовать `on_tab_group_moved`
+- [DONE] Реализовать `on_tab_group_removed`
+- [DONE] Реализовать `on_tab_group_update`
+- [DONE] Реализовать `on_tab_open`
+- [DONE] Реализовать `on_tab_ungrouped`
+- [DONE] Реализовать `on_unhover`
+- [DONE] Реализовать `on_urlbar_close`
+- [DONE] Реализовать `on_urlbar_open`
+- [DONE] Реализовать `on_window_close_and_browser_flushed`
+- [DONE] Реализовать `on_window_resize`
+- [DONE] Реализовать `on_zap_update`
+- [DONE] Реализовать `on_zen_split_view_tabs_split`
+- [DONE] Реализовать `on_zen_tab_removed_from_split`
+- [DONE] Реализовать `open`
+- [DONE] Реализовать `open_glance`
+- [DONE] Реализовать `open_in_regular_window`
+- [DONE] Реализовать `open_in_space`
+- [DONE] Реализовать `open_progress`
+- [DONE] Реализовать `open_spaces_window`
+- [DONE] Реализовать `page`
+- [DONE] Реализовать `parent`
+- [DONE] Реализовать `parse_arc_sidebar`
+- [DONE] Реализовать `pin_tab_into`
+- [DONE] Реализовать `pinned`
+- [DONE] Реализовать `pinned_at`
+- [DONE] Реализовать `pinned_tabs_container`
+- [DONE] Реализовать `place_drop_indicator`
+- [DONE] Реализовать `place_of`
+- [DONE] Реализовать `play_window_sweep_animation`
+- [DONE] Реализовать `position_in_bounds`
+- [DONE] Реализовать `project_containers`
+- [DONE] Реализовать `project_folders`
+- [DONE] Реализовать `project_layout`
+- [DONE] Реализовать `project_record`
+- [DONE] Реализовать `project_spaces`
+- [DONE] Реализовать `project_splits`
+- [DONE] Реализовать `project_tabs`
+- [DONE] Реализовать `projection_context`
+- [DONE] Реализовать `projections`
+- [DONE] Реализовать `promise`
+- [DONE] Реализовать `promise_initialized`
+- [DONE] Реализовать `promise_regular_window`
+- [DONE] Реализовать `rebuild_urlbar_menus`
+- [DONE] Реализовать `receive_message`
+- [DONE] Реализовать `record_digest`
+- [DONE] Реализовать `refresh_restored_tabs_state`
+- [DONE] Реализовать `register_container_guid`
+- [DONE] Реализовать `remember_window_size`
+- [DONE] Реализовать `remove`
+- [DONE] Реализовать `remove_mod`
+- [DONE] Реализовать `remove_popup_tracking_attribute`
+- [DONE] Реализовать `remove_route`
+- [DONE] Реализовать `render`
+- [DONE] Реализовать `replace_pinned_url_with_current`
+- [DONE] Реализовать `request_mod`
+- [DONE] Реализовать `reset`
+- [DONE] Реализовать `reset_pinned_tab`
+- [DONE] Реализовать `resize_to`
+- [DONE] Реализовать `resolve_container_id`
+- [DONE] Реализовать `resolve_font_slot`
+- [DONE] Реализовать `restore_state`
+- [DONE] Реализовать `revert`
+- [DONE] Реализовать `revert_urlbar`
+- [DONE] Реализовать `save_routes`
+- [DONE] Реализовать `save_state`
+- [DONE] Реализовать `schedule_hide`
+- [DONE] Реализовать `scope_child_folder`
+- [DONE] Реализовать `search_firefox_settings`
+- [DONE] Реализовать `send_notify`
+- [DONE] Реализовать `send_zap_bar_update`
+- [DONE] Реализовать `set_default_external_route`
+- [DONE] Реализовать `set_element_expand_attribute`
+- [DONE] Реализовать `set_essential_tab_icon`
+- [DONE] Реализовать `set_uniform1f`
+- [DONE] Реализовать `should_be_compact`
+- [DONE] Реализовать `should_close_tab_on_back`
+- [DONE] Реализовать `should_show_deck_selected`
+- [DONE] Реализовать `show_pane`
+- [DONE] Реализовать `show_toast`
+- [DONE] Реализовать `sidebar`
+- [DONE] Реализовать `sidebar_is_on_right`
+- [DONE] Реализовать `sidebar_ready`
+- [DONE] Реализовать `sidebar_without_cloning`
+- [DONE] Реализовать `signature_mouse_up`
+- [DONE] Реализовать `skip`
+- [DONE] Реализовать `split_drop_ready`
+- [DONE] Реализовать `split_tabs`
+- [DONE] Реализовать `spring_ease`
+- [DONE] Реализовать `spring_visual_duration`
+- [DONE] Реализовать `start`
+- [DONE] Реализовать `start_download`
+- [DONE] Реализовать `start_tab_drag`
+- [DONE] Реализовать `start_zen_welcome`
+- [DONE] Реализовать `stop_tracking_mouse_outside_window`
+- [DONE] Реализовать `style_drag_image`
+- [DONE] Реализовать `switch_tab_if_needed`
+- [DONE] Реализовать `syncable_icon_url`
+- [DONE] Реализовать `tab_identity`
+- [DONE] Реализовать `tab_label`
+- [DONE] Реализовать `target_for_drop`
+- [DONE] Реализовать `tell_section`
+- [DONE] Реализовать `to_css_value`
+- [DONE] Реализовать `to_xy`
+- [DONE] Реализовать `toggle`
+- [DONE] Реализовать `toggle_expand`
+- [DONE] Реализовать `toggle_sidebar`
+- [DONE] Реализовать `toggle_tab_hidden`
+- [DONE] Реализовать `track_mouse_outside_window`
+- [DONE] Реализовать `track_remaining_changes`
+- [DONE] Реализовать `trigger_build_update_without_rebuild`
+- [DONE] Реализовать `trigger_mods_update`
+- [DONE] Реализовать `trim_url`
+- [DONE] Реализовать `unload_all_tabs`
+- [DONE] Реализовать `unlock_window_size`
+- [DONE] Реализовать `update`
+- [DONE] Реализовать `update_drag_image_space`
+- [DONE] Реализовать `update_drop_target`
+- [DONE] Реализовать `update_mods`
+- [DONE] Реализовать `update_overflowing_tabs`
+- [DONE] Реализовать `update_route`
+- [DONE] Реализовать `update_sidebar_is_on_right`
+- [DONE] Реализовать `update_tabs_toolbar`
+- [DONE] Реализовать `url`
+- [DONE] Реализовать `width_in_parent`
+- [DONE] Реализовать `window`
+- [DONE] Реализовать `window_is_active`
+- [DONE] Реализовать `wipe`
+- [DONE] Реализовать `is_moving_tab`
+- [DONE] Реализовать `store_original_position`
+- [DONE] Реализовать `opens_when_done`
+- [DONE] Реализовать `join_status`
+- [DONE] Реализовать `search_placeholder_l10n_id`
+- [DONE] Реализовать `tab_menu`
+- [DONE] Реализовать `filter_title_l10n_id`
+- [DONE] Реализовать `has_file`
+- [DONE] Реализовать `file_type`
+- [DONE] Реализовать `active_types`
+- [DONE] Реализовать `is_missing`
+- [DONE] Реализовать `is_pending`
+- [DONE] Реализовать `foreach_window_as_active`
+- [DONE] Реализовать `throttle`
+- [DONE] Реализовать `get_tab_or_glance_parent`
+- [DONE] Реализовать `format_url`
+- [DONE] Реализовать `hide_download`
+- [DONE] Реализовать `showing_closed`
+- [DONE] Реализовать `fade_out`
+- [DONE] Реализовать `boost_key`
+- [DONE] Реализовать `visit_key`
+- [DONE] Реализовать `render_visits`
+- [DONE] Реализовать `filter_groups`
+- [DONE] Реализовать `render_items`
+- [DONE] Реализовать `is_filter_active`
+- [DONE] Реализовать `render_panel`
+- [DONE] Реализовать `render_footer`
+- [DONE] Реализовать `load`
+- [DONE] Реализовать `space`
+- [DONE] Реализовать `space_name`
+- [DONE] Реализовать `on_shown`
+- [DONE] Реализовать `real_element_for`
+- [DONE] Реализовать `refresh_strips_now`
+- [DONE] Реализовать `on_plus_button_click`
+- [DONE] Реализовать `is_urlbar_only`
+- [DONE] Реализовать `on_view_close`
+- [DONE] Реализовать `fetch_items`
+- [DONE] Реализовать `get_metadata`
+- [DONE] Реализовать `options`
+- [DONE] Реализовать `request_save`
+- [DONE] Реализовать `get_folder`
+- [DONE] Реализовать `make_composite_id`
+- [DONE] Реализовать `filter`
+- [DONE] Реализовать `store_path`
+- [DONE] Реализовать `is_sharing`
+- [DONE] Реализовать `on_positionstate_change`
+- [DONE] Реализовать `on_supported_keys_change`
+- [DONE] Реализовать `on_deactivated`
+- [DONE] Реализовать `refresh_visibility`
+- [DONE] Реализовать `update_mute_state`
+- [DONE] Реализовать `front_card`

@@ -1,0 +1,12 @@
+# Архив FUNCTIONS — модули батча B044 (3 секции)
+# Перенесено из FUNCTIONS.md (исходные строки 19–27, ротация при появлении B046). История сохраняется.
+
+## Модуль: ZenLibrarySpacesSection / onShown (B044)
+Clean-room `onShown()` (`src/zen/library/sections/ZenLibrarySpacesSection.mjs:216-218`, Q1691): `on_shown(update_library_width: impl Fn())` (`src/zen/library/sections/spaces.rs`) — single delegation to the private width update; no super call (unlike the three sisters — recorded, not fixed); seam = opaque stand-in for the private width update (Q1698 pending, DOM-heavy: side/list queries, `window.windowUtils.getBoundsWithoutFlushing`, the `--zen-library-content-width` write); exactly one seam call per invocation pinned; divergent family — four canonical-name rows flipped on this port (Q1691 + sisters Q1516/Q1657/Q1647, pre-flip ranks 289/294/877; mechanical audit, equivalence unverified); tests `zen_library_on_shown_tests.rs` (7).
+
+## Модуль: ZenLibrarySpacesSection / realElementFor (B044)
+Clean-room `realElementFor(copy)` (`src/zen/library/sections/ZenLibrarySpacesSection.mjs:705-707`, Q1714): `real_element_for(real_elements: &HashMap<u64, u64>, copy: u64) -> Option<u64>` (`src/zen/library/sections/spaces.rs`) — the WeakMap get over copy→real element identities; carrier = the section `realElements` WeakMap (`:135`; writers `:561`/`:575`, readers `:601`/`:631`/`:647`/`:682`/`:685`/`:731`) modeled as a `HashMap` over opaque `u64` identities (widget.rs convention), weakness/GC outside the pure logic, no DOM/FFI; exact key match, `undefined` ⇔ `None`; the consumer `ZenLibraryDragAndDrop.mjs:20` keeps its own `?? element` fallback consumer-side; family ×1; tests `zen_library_real_element_for_tests.rs` (7).
+
+## Модуль: ZenLibrarySpacesSection / refreshStripsNow (B044)
+Clean-room `refreshStripsNow()` (`src/zen/library/sections/ZenLibrarySpacesSection.mjs:713-715`, Q1715): `refresh_strips_now(fill_strips: impl Fn(bool))` (`src/zen/library/sections/spaces.rs`) — the immediate strip rebuild; seam = opaque stand-in for the private strip rebuild (Q1707 pending, DOM-heavy: per-card rebuild, `gZenWorkspaces.workspaceElement`, row positions, in-view gating); the literal argument `true` = immediate-rebuild flag pinned (debounced `false` and uuid-filtered `true` paths belong to other positions `:203`/`:241`/`:275`/`:402`); callee defaults (`uuids = null`, `cards = this.#cards`) not fabricated; consumer `:719` (`beginTabLanding` — rebuild before the rect read); family ×1; tests `zen_library_refresh_strips_now_tests.rs` (7).
+

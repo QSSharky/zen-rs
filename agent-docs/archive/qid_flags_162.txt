@@ -1,0 +1,373 @@
+
+##### src/zen/boosts/child_ops.rs
+64: /// covers 1 original position (Q0664).
+    [sendNotify] claim=Q0664 current=Q0674
+169: /// ?.location.host` → `host?.split(":")[0]`) IS a queue position (Q0656,
+    [mode] claim=Q0656 current=Q0636
+
+##### src/zen/boosts/editor_ops.rs
+16: /// naming convention plus the sibling canonical position Q1637
+    [isDarkMode] claim=Q1637 current=Q0447,Q2309
+33: /// 2 original positions — Q0441 here (size 3) and Q1637
+    [isDarkMode] claim=Q0441 current=Q0447,Q2309
+    [isDarkMode] claim=Q1637 current=Q0447,Q2309
+36: /// marks both DONE, only this mirror contract is modeled — Q1637 is a rework
+    [isDarkMode] claim=Q1637 current=Q0447,Q2309
+    [isPrivateWindow] claim=Q1637 current=Q2308,Q2565
+143: /// Queue position Q0486 is the local arrow itself; the enclosing
+    [updateArcFill] claim=Q0486 current=Q0493
+
+##### src/zen/boosts/selector_ops.rs
+76: /// original positions — Q0558 here (ZenSelectorComponent.sys.mjs:566, the
+    [clamp] claim=Q0558 current=Q0593,Q1701,Q1743,Q1890
+77: /// modeled body) and Q1245 `ZenLittleWindow.sys.mjs:27`, Q1268
+    [clamp] claim=Q1245 current=Q0593,Q1701,Q1743,Q1890
+    [clamp] claim=Q1268 current=Q0593,Q1701,Q1743,Q1890
+78: /// `ZenLittleWindowChrome.mjs:597`, Q1374 `ZenMigrationUtils.sys.mjs:231`
+    [clamp] claim=Q1374 current=Q0593,Q1701,Q1743,Q1890
+
+##### src/zen/boosts/tests.rs
+45: // B026 units: Q0577 `cancelSelect`, Q0643 `cancelZap`, Q0642 `forEach`
+    [cancelZap] claim=Q0577 current=Q0643
+    [forEach] claim=Q0577 current=Q0642,Q2409,Q2924,Q2957
+    [cancelSelect] claim=Q0643 current=Q0577
+    [forEach] claim=Q0643 current=Q0642,Q2409,Q2924,Q2957
+    [cancelSelect] claim=Q0642 current=Q0577
+    [cancelZap] claim=Q0642 current=Q0643
+
+##### src/zen/boosts/zap_dissolve.rs
+112: /// position (Q0627); its canonical form is `set_uniform1f` (the digit `1`
+    [mix1] claim=Q0627 current=Q0613
+
+##### src/zen/boosts/zap_overlay_ops.rs
+47: /// method IS a queue position (Q0641, corrected B033 — the B006-era note
+    [mode] claim=Q0641 current=Q0636
+50: /// captured: #cancelZap Q0643, #handleZap Q0641, #hostWithoutPort Q0656);
+    [mode] claim=Q0643 current=Q0636
+    [mode] claim=Q0641 current=Q0636
+    [mode] claim=Q0656 current=Q0636
+80: /// equivalent up to the receiver — the two queue positions (Q0577, Q0643)
+    [setState] claim=Q0577 current=Q0571
+    [setState] claim=Q0643 current=Q0571
+176: /// position Q0580 (`ZenSelectorComponent.sys.mjs:296`, NOT_STARTED) reached
+    [tempHideZappedElement] claim=Q0580 current=Q0669
+179: /// `previewZap(selector)` (`:190`, Q0645) starts the preview this unit ends
+    [removeHighlight] claim=Q0645 current=Q0580
+    [tempHideZappedElement] claim=Q0645 current=Q0669
+
+##### src/zen/common/initialized_promise.rs
+75: /// original positions (Q0650 `ZenSessionStore.mjs:17`, Q0657
+    [promiseInitialized] claim=Q0650 current=Q0733,Q0742
+    [promiseInitialized] claim=Q0657 current=Q0733,Q0742
+
+##### src/zen/common/pgo_training.rs
+28: /// Log a message to the `dump` global (`log`, `ZenPGOTraining.sys.mjs:10-12`, Q0741).
+    [dump] claim=Q0741 current=Q0321
+    [log] claim=Q0741 current=Q0255,Q0850,Q0929,Q1973,Q2012,Q2527,Q2863
+37: /// Queue note: the canonical name `log` has three positions — Q0741 (this
+    [log] claim=Q0741 current=Q0255,Q0850,Q0929,Q1973,Q2012,Q2527,Q2863
+38: /// unit), Q0809 (`ZenCompactMode.mjs:151`, a distinct body — `console.debug`
+    [dump] claim=Q0809 current=Q0321
+    [log] claim=Q0809 current=Q0255,Q0850,Q0929,Q1973,Q2012,Q2527,Q2863
+
+##### src/zen/common/popup_tracking.rs
+58: /// (Q0685). No DOM, no FFI, no panic.
+    [removePopupTrackingAttribute] claim=Q0685 current=Q0779
+
+##### src/zen/common/progress_bar.rs
+8: //! (`src/zen/common/sys/ui/ZenProgressBar.sys.mjs`; queue Q0785 `onStateChange`,
+    [onStateChange] claim=Q0785 current=Q0903,Q2296
+9: //! Q0786 `onLocationChange`).
+    [onLocationChange] claim=Q0786 current=Q0904,Q1219,Q1456,Q2233,Q2653,Q2732,Q2890
+14: //! method (`:64`, queue Q0789 — its own position, not yet implemented;
+    [onLocationChange] claim=Q0789 current=Q0904,Q1219,Q1456,Q2233,Q2653,Q2732,Q2890
+    [onStateChange] claim=Q0789 current=Q0903,Q2296
+38: /// `ZenProgressBar.sys.mjs:20-22`, Q0785).
+    [onStateChange] claim=Q0785 current=Q0903,Q2296
+41: /// — the sole argument is forwarded as-is to the private checker (Q0789);
+    [onStateChange] claim=Q0789 current=Q0903,Q2296
+51: /// `ZenProgressBar.sys.mjs:24-26`, Q0786).
+    [onLocationChange] claim=Q0786 current=Q0904,Q1219,Q1456,Q2233,Q2653,Q2732,Q2890
+54: /// — the same delegation as Q0785; the parameter name differs (`webProgress`
+    [onLocationChange] claim=Q0785 current=Q0904,Q1219,Q1456,Q2233,Q2653,Q2732,Q2890
+
+##### src/zen/common/startup_delegates.rs
+56: /// coverage note (recorded, same mechanism as B008/B009-Q2106): canonical
+    [createWindowUpdateAnimation] claim=Q2106 current=Q0803
+57: /// name `playWindowSweepAnimation` covers 2 original positions — Q0665 (the
+    [playWindowSweepAnimation] claim=Q0665 current=Q0753,Q0804
+58: /// delegation, implemented here) and Q0703 (the target
+    [createWindowUpdateAnimation] claim=Q0703 current=Q0803
+    [playWindowSweepAnimation] claim=Q0703 current=Q0753,Q0804
+
+##### src/zen/common/theme_modifier.rs
+8: //! (`src/zen/common/zenThemeModifier.js`, queue Q0805 `elementSeparation`).
+    [elementSeparation] claim=Q0805 current=Q0925
+
+##### src/zen/common/toast_delegates.rs
+63: /// (Q0679). No DOM, no FFI, no panic.
+    [showToast] claim=Q0679 current=Q0771
+
+##### src/zen/common/ui_migration.rs
+8: //! (`src/zen/common/sys/ZenUIMigration.sys.mjs`; queue Q0774 `clearVariables`).
+    [clearVariables] claim=Q0774 current=Q0891
+13: //! queue Q0771) reads `Services.prefs.getIntPref(this.PREF_NAME, 0)` and the
+    [_migrationVersion] claim=Q0771 current=Q0888,Q0889
+    [clearVariables] claim=Q0771 current=Q0891
+14: //! setter (`:41-43`, queue Q0772) writes `Services.prefs.setIntPref(this.PREF_NAME, value)`
+    [_migrationVersion] claim=Q0772 current=Q0888,Q0889
+    [clearVariables] claim=Q0772 current=Q0891
+17: //! method (queue Q0770, `[DONE]` via the pre-audit legacy scaffold in
+    [_migrationVersion] claim=Q0770 current=Q0888,Q0889
+    [init] claim=Q0770 current=Q0001,Q0416,Q0422,Q0450,Q0520,Q0692,Q0726,Q0732,Q0743,Q0763,Q0805,Q0832,Q0834,Q0887,Q0902,Q0919,Q0928,Q0970,Q0991,Q1072,Q1148,Q1715,Q1770,Q1795,Q1857,Q1944,Q1972,Q2010,Q2213,Q2295,Q2478,Q2525,Q2698,Q2862,Q2900,Q2910,Q2984,Q3017,Q3028
+25: /// `ZenUIMigration.sys.mjs:53-55`, Q0774).
+    [clearVariables] claim=Q0774 current=Q0891
+29: /// queue Q0772 — the `setIntPref` FFI side, a separate position); the carrier
+    [_migrationVersion] claim=Q0772 current=Q0888,Q0889
+    [clearVariables] claim=Q0772 current=Q0891
+
+##### src/zen/common/urlbar_delegates.rs
+18: //! position: `revertUrlbar` (Q0693), `onUrlbarOpen` (Q0694),
+    [onUrlbarOpen] claim=Q0693 current=Q0791,Q2992
+    [revertUrlbar] claim=Q0693 current=Q0790
+    [onUrlbarOpen] claim=Q0694 current=Q0791,Q2992
+    [revertUrlbar] claim=Q0694 current=Q0790
+19: //! `onUrlbarClose` (Q0695), `enableCommandsMode` (Q0696),
+    [enableCommandsMode] claim=Q0695 current=Q0793,Q2995
+    [onUrlbarClose] claim=Q0695 current=Q0792,Q2993
+    [enableCommandsMode] claim=Q0696 current=Q0793,Q2995
+    [onUrlbarClose] claim=Q0696 current=Q0792,Q2993
+20: //! `getOpenUILinkWhere` (Q0697), `matchesCloseToken` (Q0691, B009).
+    [getOpenUILinkWhere] claim=Q0697 current=Q0794,Q2998
+    [matchesCloseToken] claim=Q0697 current=Q0788,Q2988
+    [getOpenUILinkWhere] claim=Q0691 current=Q0794,Q2998
+    [matchesCloseToken] claim=Q0691 current=Q0788,Q2988
+72: /// (Q0694). No DOM, no FFI, no panic.
+    [onUrlbarOpen] claim=Q0694 current=Q0791,Q2992
+    [setTimeout] claim=Q0694 current=Q0388
+169: /// `:173`) is a separate queue position (Q2106). The members of
+    [matchesCloseToken] claim=Q2106 current=Q0788,Q2988
+175: /// name `matchesCloseToken` covers 2 original positions (Q0691 delegation,
+    [matchesCloseToken] claim=Q0691 current=Q0788,Q2988
+176: /// Q2106 controller method — the controller position is name-matched via
+    [event] claim=Q2106 current=Q0866
+    [matchesCloseToken] claim=Q2106 current=Q0788,Q2988
+
+##### src/zen/common/vertical_tabs_manager.rs
+9: //! `navigatorToolbox`, Q0705 `toggleExpand`).
+    [navigatorToolbox] claim=Q0705 current=Q0807
+    [toggleExpand] claim=Q0705 current=Q0806
+36: /// `ZenVerticalTabsManager.mjs:51-53`, Q0706).
+    [navigatorToolbox] claim=Q0706 current=Q0807
+47: /// `ZenVerticalTabsManager.mjs:45-49`, Q0705).
+    [toggleExpand] claim=Q0705 current=Q0806
+96: /// `ZenVerticalTabsManager.mjs:668-670`, Q0725).
+    [rebuildURLBarMenus] claim=Q0725 current=Q0826
+
+##### src/zen/compact_mode/compact_state.rs
+8: //! (`src/zen/compact-mode/ZenCompactMode.mjs`, queue Q0811 `shouldBeCompact`).
+    [shouldBeCompact] claim=Q0811 current=Q0931
+
+##### src/zen/compact_mode/sidebar.rs
+8: //! (`src/zen/compact-mode/ZenCompactMode.mjs`; queue Q0814 `sidebar`,
+    [sidebar] claim=Q0814 current=Q0934,Q1985,Q1987
+9: //! Q0813 `sidebarIsOnRight`, Q0832 `_updateSidebarIsOnRight`, Q0833
+    [_updateSidebarIsOnRight] claim=Q0813 current=Q0952
+    [sidebarIsOnRight] claim=Q0813 current=Q0933
+    [_updateSidebarIsOnRight] claim=Q0832 current=Q0952
+    [sidebarIsOnRight] claim=Q0832 current=Q0933
+    [_updateSidebarIsOnRight] claim=Q0833 current=Q0952
+    [sidebarIsOnRight] claim=Q0833 current=Q0933
+20: //! modeled below (Q0813) over the injected cache cell; the second cache
+    [navigatorToolbox] claim=Q0813 current=Q0807
+22: //! registered at `:96-99`) is modeled below as well (Q0832). The global's
+    [_updateSidebarIsOnRight] claim=Q0832 current=Q0952
+30: //! B013 `currentBrowser`/Q0633 precedent).
+    [currentBrowser] claim=Q0633 current=Q0710,Q1158
+34: /// Sidebar (`sidebar`, `ZenCompactMode.mjs:202-204`, Q0814).
+    [sidebar] claim=Q0814 current=Q0934,Q1985,Q1987
+44: /// `ZenCompactMode.mjs:192-200`, Q0813).
+    [sidebarIsOnRight] claim=Q0813 current=Q0933
+90: /// `ZenCompactMode.mjs:596-600`, Q0832).
+    [_updateSidebarIsOnRight] claim=Q0832 current=Q0952
+102: /// `"zen.tabs.vertical.right-side"` as the `sidebarIsOnRight` getter (Q0813)
+    [sidebarIsOnRight] claim=Q0813 current=Q0933
+134: /// `ZenCompactMode.mjs:602-604`, Q0833).
+    [toggleSidebar] claim=Q0833 current=Q0953
+143: /// Q0814 — modeled above): an identity forwarder of the bare chrome global
+    [sidebar] claim=Q0814 current=Q0934,Q1985,Q1987
+
+##### src/zen/downloads/download_animation.rs
+7: //! Easing helper of `ZenDownloadAnimation.mjs` (queue Q0854 `easeInOutQuad`).
+    [easeInOutQuad] claim=Q0854 current=Q0983
+
+##### src/zen/drag_and_drop/zen_drag_and_drop.rs
+8: //! (`src/zen/drag-and-drop/ZenDragAndDrop.js`; queue Q0873 `_splitDropReady`,
+    [_splitDropReady] claim=Q0873 current=Q1014
+9: //! Q0879 `_placeOf`, Q0887 `_moveTogetherSelectedTabs`).
+    [_moveTogetherSelectedTabs] claim=Q0879 current=Q1037
+    [_placeOf] claim=Q0879 current=Q1024
+    [_moveTogetherSelectedTabs] claim=Q0887 current=Q1037
+    [_placeOf] claim=Q0887 current=Q1024
+36: /// Q0873).
+    [_splitDropReady] claim=Q0873 current=Q1014
+75: /// Q0879).
+    [_placeOf] claim=Q0879 current=Q1024
+103: /// `_moveTogetherSelectedTabs` (`ZenDragAndDrop.js:1597-1599`, Q0887).
+    [_moveTogetherSelectedTabs] claim=Q0887 current=Q1037
+
+##### src/zen/folders/zen_folder.rs
+184: /// `group` getter (`group`, `ZenFolder.mjs:103-108`, Q0891).
+    [group] claim=Q0891 current=Q1050
+246: /// `icon` getter (`icon`, `ZenFolder.mjs:94-96`, Q0890).
+    [icon] claim=Q0890 current=Q1049
+269: /// `ZenFolder.mjs:129-136`, Q0894).
+    [childActiveGroups] claim=Q0894 current=Q1053
+327: /// Q0906).
+    [unloadAllTabs] claim=Q0906 current=Q1065
+
+##### src/zen/glance/manager_accessors.rs
+8: //! (`src/zen/glance/ZenGlanceManager.mjs`; queue Q0972 `detachedBrowser`,
+    [detachedBrowser] claim=Q0972 current=Q1150
+9: //! Q0975 `handleMainCommandSet`, Q0976 `currentBrowser`, Q0977
+    [currentBrowser] claim=Q0975 current=Q0710,Q1158
+    [handleMainCommandSet] claim=Q0975 current=Q1157
+    [currentBrowser] claim=Q0976 current=Q0710,Q1158
+    [handleMainCommandSet] claim=Q0976 current=Q1157
+    [currentBrowser] claim=Q0977 current=Q0710,Q1158
+    [handleMainCommandSet] claim=Q0977 current=Q1157
+10: //! `currentTab`, Q0978 `currentParentTab`, Q0984/Q0985
+    [currentParentTab] claim=Q0978 current=Q1160
+    [currentTab] claim=Q0978 current=Q1159
+    [currentParentTab] claim=Q0984 current=Q1160
+    [currentTab] claim=Q0984 current=Q1159
+    [currentParentTab] claim=Q0985 current=Q1160
+    [currentTab] claim=Q0985 current=Q1159
+11: //! `lastLinkClickData` (set/get pair), Q1006 `getFocusedTab`, Q1009
+    [getFocusedTab] claim=Q1006 current=Q1236
+    [lastLinkClickData] claim=Q1006 current=Q1172,Q1173
+    [getFocusedTab] claim=Q1009 current=Q1236
+    [lastLinkClickData] claim=Q1009 current=Q1172,Q1173
+34: //! position Q0633 (`src/zen/common/modules/ZenCommonUtils.mjs:35`, a
+    [currentBrowser] claim=Q0633 current=Q0710,Q1158
+87: /// `ZenGlanceManager.mjs:69-71`, Q0972).
+    [detachedBrowser] claim=Q0972 current=Q1150
+    [onTabClose] claim=Q0972 current=Q0776,Q1220
+103: /// `ZenGlanceManager.mjs:266-268`, Q0976).
+    [currentBrowser] claim=Q0976 current=Q0710,Q1158
+119: /// Q0977).
+    [currentTab] claim=Q0977 current=Q1159
+131: /// `ZenGlanceManager.mjs:284-286`, Q0978).
+    [currentParentTab] claim=Q0978 current=Q1160
+143: /// `ZenGlanceManager.mjs:245-259`, Q0975).
+    [handleMainCommandSet] claim=Q0975 current=Q1157
+185: /// Q1006).
+    [getFocusedTab] claim=Q1006 current=Q1236
+189: /// between the two private `#`-getter answers (Q0977/Q0978 — the same
+    [getFocusedTab] claim=Q0977 current=Q1236
+    [getFocusedTab] claim=Q0978 current=Q1236
+216: /// `ZenGlanceManager.mjs:2084-2086`, Q1009).
+    [getTabOrGlanceChild] claim=Q1009 current=Q1240
+228: /// over the receiver (the `icon` Q0890 explicit-receiver precedent); it
+    [icon] claim=Q0890 current=Q1049
+
+##### src/zen/glance/manager_easing.rs
+8: //! (`src/zen/glance/ZenGlanceManager.mjs`, queue Q0987 `easeOutCubic`,
+    [easeOutCubic] claim=Q0987 current=Q1186
+9: //! Q0988 `springEase`).
+    [springEase] claim=Q0988 current=Q1187
+23: //! Q1189, corrected B033: the earlier "NOT a queue position" note predates
+    [springEase] claim=Q1189 current=Q1187
+
+##### src/zen/kbs/shortcuts.rs
+12: //! - Q1015 `bindingFromAttributes` -> `binding_from_attributes`
+    [bindingFromAttributes] claim=Q1015 current=Q1248
+13: //! - Q1018 `legacyFilePath` -> `legacy_file_path`
+    [legacyFilePath] claim=Q1018 current=Q1251
+14: //! - Q1024 `getDefaultConflict` -> `get_default_conflict`
+    [getDefaultConflict] claim=Q1024 current=Q1258
+48: /// the `bindingFrom` target (host side). The `bindingFrom` target (Q1013,
+    [bindingFrom] claim=Q1013 current=Q1246
+
+##### src/zen/library/media_preview.rs
+8: //! (`src/zen/library/ZenLibraryMediaPreview.mjs`; queue Q1083 `isOpen`,
+    [isOpen] claim=Q1083 current=Q1354
+9: //! Q1084 `item`).
+    [item] claim=Q1084 current=Q1355
+
+##### src/zen/library/widget.rs
+128: /// Q1129), `:793`/`:797` (this batch's dispatches). No DOM, no FFI.
+    [onDestroyed] claim=Q1129 current=Q1443
+133: // --- Q1130: attachLibrary (ZenLibraryWidget.sys.mjs:792) ---
+    [onDestroyed] claim=Q1130 current=Q1443
+
+##### src/zen/library/zen_library.rs
+38: /// future `animateProgress` unit (Q1056) — this carrier records the shape. The callback members
+    [animateProgress] claim=Q1056 current=Q1305
+128: /// getter (Q1048, own position, `:233-235`) reads the `#progress` field
+    [openProgress] claim=Q1048 current=Q1289,Q1290
+165: /// setter (Q1049, `:237`, size 62, medium — window-button-stealing logic) shares the canonical
+    [progress] claim=Q1049 current=Q2460,Q2462
+167: /// (multi-position rule, Q1051 precedent). Consumers: `:188` (`> 0.001`), `:192`
+    [progress] claim=Q1051 current=Q2460,Q2462
+174: /// Clean-room `get #hasAdoptedButtons()` (Q1050).
+    [animateProgress] claim=Q1050 current=Q1305
+    [libraryProgress] claim=Q1050 current=Q1281
+209: /// Multi-position coverage (recorded): Q1058 (this unit — the library call site, concrete shape)
+    [motion] claim=Q1058 current=Q0765
+    [run] claim=Q1058 current=Q0856,Q0858
+210: /// and Q2117 (`ZenWelcome.mjs:73-75`: `function animate(...args) { return getMotion().animate(...args); }`
+    [motion] claim=Q2117 current=Q0765
+    [run] claim=Q2117 current=Q0856,Q0858
+
+##### src/zen/library/zen_library_utils.rs
+48: /// queue Q1104): `return lazy.l10n.formatValueSync(id, args);` — pure
+    [joinDownloadStatus] claim=Q1104 current=Q1391
+
+##### src/zen/mods/marketplace.rs
+24: /// (Q0004 here plus Q0411/Q0417/Q0447/Q0613/Q0660/Q0980/Q1264/Q1286/Q1479/
+    [modsList] claim=Q0004 current=Q0006
+    [modsList] claim=Q0411 current=Q0006
+    [observe] claim=Q0411 current=Q0004,Q0417,Q0423,Q0453,Q0521,Q0677,Q0747,Q1162,Q1730,Q1773,Q2019,Q2090,Q2781,Q2913
+    [modsList] claim=Q0417 current=Q0006
+    [modsList] claim=Q0447 current=Q0006
+    [observe] claim=Q0447 current=Q0004,Q0417,Q0423,Q0453,Q0521,Q0677,Q0747,Q1162,Q1730,Q1773,Q2019,Q2090,Q2781,Q2913
+    [modsList] claim=Q0613 current=Q0006
+    [observe] claim=Q0613 current=Q0004,Q0417,Q0423,Q0453,Q0521,Q0677,Q0747,Q1162,Q1730,Q1773,Q2019,Q2090,Q2781,Q2913
+    [modsList] claim=Q0660 current=Q0006
+    [observe] claim=Q0660 current=Q0004,Q0417,Q0423,Q0453,Q0521,Q0677,Q0747,Q1162,Q1730,Q1773,Q2019,Q2090,Q2781,Q2913
+    [modsList] claim=Q0980 current=Q0006
+    [observe] claim=Q0980 current=Q0004,Q0417,Q0423,Q0453,Q0521,Q0677,Q0747,Q1162,Q1730,Q1773,Q2019,Q2090,Q2781,Q2913
+    [modsList] claim=Q1264 current=Q0006
+    [observe] claim=Q1264 current=Q0004,Q0417,Q0423,Q0453,Q0521,Q0677,Q0747,Q1162,Q1730,Q1773,Q2019,Q2090,Q2781,Q2913
+    [modsList] claim=Q1286 current=Q0006
+    [observe] claim=Q1286 current=Q0004,Q0417,Q0423,Q0453,Q0521,Q0677,Q0747,Q1162,Q1730,Q1773,Q2019,Q2090,Q2781,Q2913
+    [modsList] claim=Q1479 current=Q0006
+    [observe] claim=Q1479 current=Q0004,Q0417,Q0423,Q0453,Q0521,Q0677,Q0747,Q1162,Q1730,Q1773,Q2019,Q2090,Q2781,Q2913
+25: /// Q1984 with distinct bodies, sizes 5-27); name-based matching marks them
+    [modsList] claim=Q1984 current=Q0006
+    [observe] claim=Q1984 current=Q0004,Q0417,Q0423,Q0453,Q0521,Q0677,Q0747,Q1162,Q1730,Q1773,Q2019,Q2090,Q2781,Q2913
+
+##### src/zen/sessionstore/zen_session_manager.rs
+75: /// `ZenSessionManager.sys.mjs:72-74`, Q1444).
+    [dataWithoutCloning] claim=Q1444 current=Q1970
+80: /// clone, queue Q1443, a separate position) pins the as-is contract: the
+    [data] claim=Q1443 current=Q1969,Q1971,Q2823
+    [dataWithoutCloning] claim=Q1443 current=Q1970
+82: /// manager's `#sidebarWithoutCloning` getter (`:472`, Q1460 — the only
+    [data] claim=Q1460 current=Q1969,Q1971,Q2823
+90: /// `ZenSessionManager.sys.mjs:471-473`, Q1460).
+    [sidebarWithoutCloning] claim=Q1460 current=Q1986
+110: /// `data` getter (`data`, `ZenSessionManager.sys.mjs:68-70`, Q1443).
+    [data] claim=Q1443 current=Q1969,Q1971,Q2823
+121: /// `dataWithoutCloning` getter (`:72-74`, as-is — Q1444, implemented) pins
+    [dataWithoutCloning] claim=Q1444 current=Q1970
+134: /// `ZenSessionManager.sys.mjs:76-81`, Q1445).
+    [data] claim=Q1445 current=Q1969,Q1971,Q2823
+174: /// `data` setter (`data`, `ZenSessionManager.sys.mjs:76-81`, Q1445).
+    [data] claim=Q1445 current=Q1969,Q1971,Q2823
+188: /// the getter (Q1443) and the setter (Q1445) share the canonical name
+    [data] claim=Q1443 current=Q1969,Q1971,Q2823
+    [data] claim=Q1445 current=Q1969,Q1971,Q2823
+190: /// queue's Q1445 row is covered by canonical-name match on `data`, and the
+    [data] claim=Q1445 current=Q1969,Q1971,Q2823

@@ -1,0 +1,44 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room Rust rewrite; no original code copied.
+pub mod child_ops;
+pub mod editor_ops;
+pub mod lib;
+pub mod manager_ops;
+pub mod selector_ops;
+pub mod share_dialog;
+pub mod zap_bar_ops;
+pub mod zap_dissolve;
+pub mod zap_overlay_ops;
+
+#[cfg(test)]
+mod tests {
+    include!("tests.rs");
+}
+
+pub use child_ops::{
+    add_zap_selector, host_without_port, on_picker_selection, send_notify, send_zap_bar_update,
+    NotifyPayload, ZapBarEntry, ZapBarUpdatePayload, ZapSelectorAddPayload,
+};
+pub use editor_ops::{
+    is_dark_mode, on_close_pressed, on_font_button_click, on_inspector_button_pressed,
+    on_picker_button_pressed, resolve_font_slot, to_xy, FontClickEvent, OpenerThemePicker,
+    PICKER_MODE_TOGGLE_QUERY,
+};
+pub use lib::ZenBoostsManager;
+pub use lib::{Boost, ZenBoost, ZenBoostStyle};
+pub use manager_ops::{get_active_boost_id, url, DomainEntry};
+pub use selector_ops::{cancel_select, clamp, STATE_SELECTING};
+pub use share_dialog::{
+    add_event_listener, boost_data, build_smooth_path, distance, signature_mouse_up,
+    DragDispatchDisposition, DragPointerEvent, ShareBoostData, ShareBoostEntry, ShareDialogBoost,
+    SignaturePath, SignaturePoint, SignatureState,
+};
+pub use zap_bar_ops::{on_unhover, ZapBarState, ZEN_BOOST_ZAP_BAR_UNHOVER_MESSAGE};
+pub use zap_dissolve::{hash1, hash2, hash3, mix1, set_uniform1f, UniformLocation};
+pub use zap_overlay_ops::{
+    cancel_zap, end_zap_preview, for_each, handle_select_component_select, mode, on_zap_update,
+    ZapOverlay,
+};
