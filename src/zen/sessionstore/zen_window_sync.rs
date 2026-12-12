@@ -108,3 +108,60 @@ pub fn browser_windows_list<T>(source: impl IntoIterator<Item = T>) -> Vec<T> {
 pub fn remove_sync_handler<T: ?Sized>(a_handler: &T, delete: impl FnOnce(&T)) {
     delete(a_handler)
 }
+
+/// Clean-room port of the `on_TabAddedToEssentials` method
+/// (`ZenWindowSync.sys.mjs:1571-1573`, Q2151).
+///
+/// Original observation:
+/// ```js
+/// on_TabAddedToEssentials(aEvent) {
+///     return this.on_TabMove(aEvent);
+/// }
+/// ```
+/// No JSDoc. The method is a pure one-line delegation: the event is
+/// passed as-is to `on_TabMove` (`:1532-1535`, Q2148, not ported) and
+/// its return value is handed back to the caller — the observer
+/// dispatch machinery chains onto it (`:1548`/`:1564`:
+/// `return this.on_TabMove(aEvent).then(...)`). Registration: the
+/// EVENTS sync-event array lists "TabAddedToEssentials" (`:61`).
+/// Family: the twin `on_TabRemovedFromEssentials` (`:1575-1577`,
+/// Q2152) and the sibling `on_TabGroupMoved` (`:1739-1741`, observed
+/// only) share the same one-line delegation shape. The delegation
+/// target is injected as a generic seam (event by value, result
+/// forwarded — the promise machinery stays host-side, not
+/// fabricated). The class-member form is a visibility detail of the
+/// original class; the carrier exposes the module-level function
+/// (B055 precedent). No DOM, no FFI, no unsafe, no panic. Queue
+/// note: canonical name `on_TabAddedToEssentials` covers 1 original
+/// position (Q2151).
+#[must_use]
+pub fn on_tab_added_to_essentials<T, R>(a_event: T, on_tab_move: impl FnOnce(T) -> R) -> R {
+    on_tab_move(a_event)
+}
+
+/// Clean-room port of the `on_TabRemovedFromEssentials` method
+/// (`ZenWindowSync.sys.mjs:1575-1577`, Q2152).
+///
+/// Original observation:
+/// ```js
+/// on_TabRemovedFromEssentials(aEvent) {
+///     return this.on_TabMove(aEvent);
+/// }
+/// ```
+/// No JSDoc. Byte-identical one-line delegation to `on_TabMove`
+/// (`:1532-1535`, Q2148, not ported), mirroring the twin
+/// `on_TabAddedToEssentials` (`:1571-1573`, Q2151). Registration:
+/// the EVENTS sync-event array lists "TabRemovedFromEssentials"
+/// (`:62`). The sibling `on_TabGroupMoved` (`:1739-1741`, observed
+/// only) shares the same one-line delegation shape. The delegation
+/// target is injected as a generic seam (event by value, result
+/// forwarded — the promise machinery stays host-side, not
+/// fabricated). The class-member form is a visibility detail of the
+/// original class; the carrier exposes the module-level function
+/// (B055 precedent). No DOM, no FFI, no unsafe, no panic. Queue
+/// note: canonical name `on_TabRemovedFromEssentials` covers 1
+/// original position (Q2152).
+#[must_use]
+pub fn on_tab_removed_from_essentials<T, R>(a_event: T, on_tab_move: impl FnOnce(T) -> R) -> R {
+    on_tab_move(a_event)
+}

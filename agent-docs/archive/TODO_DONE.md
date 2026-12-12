@@ -505,3 +505,6 @@
 - [DONE] Реализовать `debounce_regeneration`
 - [DONE] Реализовать `browser_windows_list`
 - [DONE] Реализовать `remove_sync_handler`
+- [DONE] Реализовать `on_tab_added_to_essentials`
+- [DONE] Реализовать `on_tab_removed_from_essentials`
+- [DONE] Реализовать `window_url`

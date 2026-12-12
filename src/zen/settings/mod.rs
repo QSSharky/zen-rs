@@ -7,6 +7,7 @@ pub mod lib;
 pub mod mods_update;
 pub mod tests;
 
+pub use lib::window_url;
 pub use lib::ZenSettings;
 pub use lib::ZenSettingsFilter;
 pub use lib::ZenSettingsWindow;

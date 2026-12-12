@@ -11,7 +11,10 @@ pub use zen_session_manager::{
     sidebar_without_cloning, store_file_path, SidebarDataTypeError, SidebarDataValue,
     ZenSessionManager, ZenSidebarObject, ZenSidebarState,
 };
-pub use zen_window_sync::{browser_windows_list, remove_sync_handler, ZenWindowSync};
+pub use zen_window_sync::{
+    browser_windows_list, on_tab_added_to_essentials, on_tab_removed_from_essentials,
+    remove_sync_handler, ZenWindowSync,
+};
 
 /// `SessionStore.promiseAllWindowsRestored` clean-room no-op core (no Firefox SessionStore).
 pub struct SessionStore;
