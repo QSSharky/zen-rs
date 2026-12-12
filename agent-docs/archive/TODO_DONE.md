@@ -508,3 +508,6 @@
 - [DONE] Реализовать `on_tab_added_to_essentials`
 - [DONE] Реализовать `on_tab_removed_from_essentials`
 - [DONE] Реализовать `window_url`
+- [DONE] Реализовать `window_type`
+- [DONE] Реализовать `is_toggle`
+- [DONE] Реализовать `words`

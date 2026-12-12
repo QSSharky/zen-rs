@@ -7,7 +7,10 @@ pub mod lib;
 pub mod mods_update;
 pub mod tests;
 
+pub use lib::is_toggle;
+pub use lib::window_type;
 pub use lib::window_url;
+pub use lib::words;
 pub use lib::ZenSettings;
 pub use lib::ZenSettingsFilter;
 pub use lib::ZenSettingsWindow;
