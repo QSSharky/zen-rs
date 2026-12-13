@@ -21,11 +21,8 @@ pub struct MouseActions {
     pub document_registrations: Vec<MouseActionRegistration>,
 }
 
-/// Clean-room `addMouseActions()`.
-///
-/// Original `ZenCompactMode.mjs` registers `gURLBar.mouseenter`, per hoverable `mouseover/dragover/mouseleave/dragleave`,
-/// document `mouseleave`, once `mousemove`, `gURLBar.mouseleave`, and schedules `_setElementExpandAttribute`, `flashElement`.
-/// No DOM, no event callbacks, no `addEventListener`, no `setTimeout`, no `requestAnimationFrame`, no `clearTimeout`, no no-op.
+/// Clean-room `addMouseActions()`. Original `ZenCompactMode.mjs` registers `gURLBar.mouseenter`, per hoverable `mouseover/dragover/mouseleave/dragleave`
+/// details: FUNCTIONS.md (add_mouse_actions).
 #[must_use]
 pub fn add_mouse_actions(
     urlbar_target: &str,

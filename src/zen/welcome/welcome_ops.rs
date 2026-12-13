@@ -25,19 +25,8 @@ pub enum AdBlockerState {
     Addon,
 }
 
-/// Clean-room `skip()` of the block-ads welcome card
-/// (`src/zen/welcome/ZenWelcome.mjs:789-791`, Q3046).
-///
-/// Original body: `return _adBlocker === null;` — STRICT equality: true
-/// ONLY for the `Null` state; `Undefined` → false, `Addon` → false. The
-/// enclosing card object also carries `id`/`title`/`descriptions`/`buttons`
-/// and an `async render(content, pages)` (`:783-800`, other positions, not
-/// modeled here); the observed comment at `:788` ("Nothing to offer once we
-/// know the add-on can't be installed.") documents intent, not behavior.
-///
-/// Name uniqueness: verified single `skip()` definition across the original
-/// `src` (queue position Q3046 only) — no canonical collision.
-/// No DOM, no FFI, no panic.
+/// Clean-room `skip()` of the block-ads welcome card (`src/zen/welcome/ZenWelcome.mjs:789-791`, Q3046)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn skip(ad_blocker: AdBlockerState) -> bool {
     matches!(ad_blocker, AdBlockerState::Null)
 }

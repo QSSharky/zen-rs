@@ -32,11 +32,8 @@ pub struct HasPolyfillObservers {
     pub connect_toolbar_observer: bool,
 }
 
-/// Clean-room `addHasPolyfillObserver()`.
-///
-/// Original `ZenCompactMode.mjs` registers two `ZenHasPolyfill.observeSelectorExistence` observers
-/// and `ZenHasPolyfill.connectObserver(toolbarObserverId)`; no `gNavToolbox`, `document`, `ZenHasPolyfill`, DOM.
-/// No observer creation/id mutation/event callback, no unknown kind, no unsafe/FFI/command, no no-op.
+/// Clean-room `addHasPolyfillObserver()`. Original `ZenCompactMode.mjs` registers two `ZenHasPolyfill.observeSelectorExistence` observers
+/// details: FUNCTIONS.md (add_has_polyfill_observer).
 #[must_use]
 pub fn add_has_polyfill_observer(sidebar: &str, toolbar_wrapper: &str) -> HasPolyfillObservers {
     let attributes: Vec<String> = HAS_POLYFILL_ATTRIBUTES

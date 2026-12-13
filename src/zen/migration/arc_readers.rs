@@ -56,17 +56,8 @@ pub struct ArcCustomProfile {
     pub directory_basename: Option<String>,
 }
 
-/// Clean-room `arcProfileId(marker)`.
-///
-/// Original `src/zen/migration/ZenMigrationUtils.sys.mjs:112-117`:
-/// `const directory = marker?.custom?._0?.directoryBasename; return typeof
-/// directory === "string" && directory ? directory : kArcDefaultProfile;` —
-/// the truthiness check keeps only non-empty strings; anything else (missing
-/// chain, empty string, non-string) yields the observed default `"Default"`
-/// (`kArcDefaultProfile`, `:54`). Observed callers: `:369` (`arcProfileId(marker)`)
-/// and `:385` (`arcProfileId(space.profile)`) — separate positions. Queue
-/// note: canonical name `arcProfileId` covers 1 original position (Q1882).
-/// No DOM, no FFI, no command execution, no panic.
+/// Clean-room `arcProfileId(marker)`. Original `src/zen/migration/ZenMigrationUtils.sys.mjs:112-117` (Q1882)
+/// details: archive/FINDINGS_batches_B033.md.
 pub fn arc_profile_id(marker: &ArcProfileMarker) -> String {
     match marker
         .custom
@@ -95,21 +86,8 @@ pub struct ArcSpace {
     pub id: String,
 }
 
-/// Clean-room `arcSpaceTitle(space, index)`.
-///
-/// Original `src/zen/migration/ZenMigrationUtils.sys.mjs:119-124`:
-/// `if (typeof space.title === "string" && space.title.trim()) { return
-/// space.title.trim(); } return space.id === kArcDefaultSpaceId ?
-/// "Personal" : \`Space ${index + 1}\`;` — a title counts only when it is a
-/// string whose trimmed value is non-empty; the trimmed value (not the raw
-/// one) is returned. Otherwise the default personal space id
-/// (`"thebrowser.company.defaultPersonalSpaceID"`, `:39`) yields `"Personal"`
-/// and any other id yields `` `Space ${index + 1}` ``. `index` is widened to
-/// `u128` before `+ 1`: no overflow panic at `usize::MAX`, and JS would
-/// produce the bignum string there (recorded divergence at that extreme —
-/// the observed caller passes `plan.spaces.length`, `:386`). No DOM, no FFI,
-/// no command execution, no panic. Queue note: canonical name `arcSpaceTitle`
-/// covers 1 original position (Q1883).
+/// Clean-room `arcSpaceTitle(space, index)`. Original `src/zen/migration/ZenMigrationUtils.sys.mjs:119-124` (Q1883)
+/// details: FUNCTIONS.md (arc_space_title).
 pub fn arc_space_title(space: &ArcSpace, index: usize) -> String {
     if let Some(title) = space.title.as_deref() {
         let trimmed = title.trim();
@@ -160,24 +138,8 @@ pub struct ArcSpaceIconSource {
     pub custom_info: Option<ArcCustomInfo>,
 }
 
-/// Clean-room `arcSpaceIcon(space)`.
-///
-/// Original `src/zen/migration/ZenMigrationUtils.sys.mjs:126-137`:
-/// `const iconType = space.customInfo?.iconType; if (typeof iconType?.emoji_v2
-/// === "string" && iconType.emoji_v2) { return iconType.emoji_v2; } if
-/// (Number.isInteger(iconType?.emoji)) { try { return
-/// String.fromCodePoint(iconType.emoji); } catch {} } return undefined;` —
-/// a non-empty `emoji_v2` string wins; otherwise an integer `emoji` in the
-/// code-point range `0..=0x10FFFF` is decoded via `String.fromCodePoint`
-/// (a `RangeError` outside the range — including negatives — is caught at
-/// `:134` and falls through to `undefined`); otherwise `undefined` (`None`).
-/// Representation note (recorded divergence): `String.fromCodePoint` accepts
-/// the surrogate range `0xD800..=0xDFFF` and yields a lone surrogate, which
-/// Rust `String` cannot hold (UTF-8 well-formedness; `char::from_u32`
-/// returns `None` there) — the model yields `None` for surrogate-range
-/// values; inference: real emoji data is non-surrogate. No DOM, no FFI, no
-/// command execution, no panic. Queue note: canonical name `arcSpaceIcon`
-/// covers 1 original position (Q1884).
+/// Clean-room `arcSpaceIcon(space)`. Original `src/zen/migration/ZenMigrationUtils.sys.mjs:126-137` (Q1884)
+/// details: FUNCTIONS.md (arc_space_icon).
 pub fn arc_space_icon(space: &ArcSpaceIconSource) -> Option<String> {
     let icon_type = space
         .custom_info
@@ -226,22 +188,8 @@ pub struct ArcColor {
     pub alpha: Option<f64>,
 }
 
-/// Clean-room `arcColor(color)`.
-///
-/// Original `src/zen/migration/ZenMigrationUtils.sys.mjs:144-158`: a falsy
-/// or non-object `color` yields `null`; `[color.red, color.green,
-/// color.blue]` must all be `typeof "number"` (admitting `NaN`/`±Inf`) else
-/// `null`; a numeric `alpha <= 0` (fully transparent; `NaN` fails `<= 0`
-/// and passes through) yields `null`; otherwise each channel is clamped to
-/// `[0, 1]` via `Math.min(1, Math.max(0, value))`, scaled `* 255` and
-/// `Math.round`ed. The clamped range is non-negative, where JS `Math.round`
-/// (half toward `+Infinity`) and Rust `f64::round` (half away from zero)
-/// agree; `NaN` passes the clamp and the round in both languages
-/// (`clamp(NaN) = NaN`, `round(NaN) = NaN` — verified). The non-object
-/// guard is pinned by the carrier type (`Option<&ArcColor>`: `None` models
-/// the falsy/nullish case; a non-object is not representable). No DOM, no
-/// FFI, no command execution, no panic. Queue note: canonical name
-/// `arcColor` covers 1 original position (Q1885).
+/// Clean-room `arcColor(color)`. Original `src/zen/migration/ZenMigrationUtils.sys.mjs:144-158`: a falsy (Q1885)
+/// details: archive/FINDINGS_batches_B033.md.
 pub fn arc_color(color: Option<&ArcColor>) -> Option<[f64; 3]> {
     let color = match color {
         Some(color) => color,
@@ -263,23 +211,8 @@ pub fn arc_color(color: Option<&ArcColor>) -> Option<[f64; 3]> {
     ])
 }
 
-/// Clean-room port of `colorBrightness`
-/// (`ZenMigrationUtils.sys.mjs:221-223`, Q1966).
-///
-/// Original observation: `Math.round((Math.max(r, g, b) / 255) * 100);`
-/// — the brightest channel of an RGB triple scaled to 0..=100. The sole
-/// measured consumer is `spaceThemeFromArc` (`:230`, Q1967, pending):
-/// `const lightness = colorBrightness(colors[0]);`, shared across every
-/// gradient color (`type: "explicit-lightness"`).
-///
-/// Round: ECMA-262 `Math.round(x)` is `floor(x + 0.5)` for finite x (the
-/// convention recorded at `glance/manager_easing.rs:29-30`), so the body
-/// divides, multiplies, then floors after `+ 0.5`. On the observed domain
-/// (`arc_color` clamps channels to 0.0..=1.0 before `* 255.0`, so
-/// integers 0..=255) there are no exact `.5` ties: `40v + 51` is odd and
-/// `102k` even, so the rational `(40v + 51) / 102` never lands on a
-/// half. Divergence note: JS `Math.max` propagates NaN while `f64::max`
-/// ignores it — off the observed domain, where channels are never NaN.
+/// Clean-room port of `colorBrightness` (`ZenMigrationUtils.sys.mjs:221-223`, Q1966)
+/// details: archive/FUNCTIONS_modules_B051.md.
 #[must_use]
 pub fn color_brightness(rgb: [f64; 3]) -> u8 {
     let brightest = rgb[0].max(rgb[1]).max(rgb[2]);

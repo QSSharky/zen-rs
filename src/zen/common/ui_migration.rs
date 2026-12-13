@@ -21,17 +21,8 @@
 /// The observed migration ceiling (`ZenUIMigration.sys.mjs:19`).
 pub const MIGRATION_VERSION: i32 = 9;
 
-/// Clear the migration variables (`clearVariables`,
-/// `ZenUIMigration.sys.mjs:53-55`, Q0774).
-///
-/// Original observation: `clearVariables() { this._migrationVersion = this.MIGRATION_VERSION; }`
-/// — the assignment goes through the `_migrationVersion` setter (`:41-43`,
-/// queue Q0772 — the `setIntPref` FFI side, a separate position); the carrier
-/// models the pref value slot the setter writes. The written value is the
-/// observed class constant [`MIGRATION_VERSION`], pinned. The write is
-/// unconditional (no guard, no read-back). The int-pref value domain beyond
-/// "int" is unobserved at this position — i32 model (NSPR int32; recorded as
-/// unknown). Observed consumer: `init` (`:31`). No DOM, no receiver.
+/// Clean-room port: Clear the migration variables (`clearVariables`, `ZenUIMigration.sys.mjs:53-55`, Q0774)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn clear_variables(migration_version: &mut i32) {
     *migration_version = MIGRATION_VERSION;
 }

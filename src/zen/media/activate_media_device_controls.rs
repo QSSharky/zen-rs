@@ -48,11 +48,8 @@ pub struct MediaDeviceActivation {
     pub destroy_sharing_key: Option<String>,
 }
 
-/// Clean-room `activateMediaDeviceControls(browser)`.
-///
-/// Original `ZenMediaController.sys.mjs` returns if no active peer connections;
-/// `#sharingCardForBrowser(browser)?.destroy()`; `#addCard("sharing-${browserId}", browser)` `controller=null`.
-/// `None` = no activation; `Some` = request, no DOM mutation.
+/// Clean-room `activateMediaDeviceControls(browser)`. Original `ZenMediaController.sys.mjs` returns if no active peer connections
+/// details: FUNCTIONS.md (activate_media_device_controls).
 #[must_use]
 pub fn activate_media_device_controls(
     browser: Option<MediaDeviceBrowser>,

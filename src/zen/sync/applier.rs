@@ -18,9 +18,8 @@ impl ZenSpacesSyncApplier {
         }
     }
 
-    /// Applies batches of incoming Spaces records to the local browser.
-    /// Clean-room core: categorizes incoming records. DOM/SessionStore side effects
-    /// (`win`, `gZenWorkspaces`, `SessionStore`, `#applySpaces`, ...) are not part of core.
+    /// Applies batches of incoming Spaces records to the local browser. Clean-room core: categorizes incoming records. DOM/SessionStore side effects
+    /// details: FUNCTIONS.md (apply_batch).
     pub async fn apply_batch(&self, records: Vec<Record>) -> Vec<String> {
         let mut incoming = IncomingRecords::default();
         let mut handled = HashSet::new();
@@ -76,21 +75,8 @@ impl ZenSpacesSyncApplier {
         Vec::new()
     }
 
-    /// Maps a record's container guid to the local userContextId.
-    ///
-    /// Clean-room port of `#resolveContainerId`
-    /// (`src/zen/sync/ZenSpacesSyncApplier.sys.mjs` lines 56-65):
-    /// - no guid (`None`, or an empty string, which is falsy in the original
-    ///   `if (!containerGuid)` check at line 57) -> `Ok(0)`;
-    /// - otherwise `ensure_builtin_container(guid)` is consulted; `Some(id)`
-    ///   -> `Ok(id)`;
-    /// - `None` from `ensure_builtin_container` (original `mapped === null`,
-    ///   line 61) -> `Err("unknown container guid <guid>")`, mirroring
-    ///   `throw new Error(...)` at line 62.
-    ///
-    /// Pure: no I/O, no panics, no bounds/overflow hazards; the callback's
-    /// own side effects (in the original, `ZenSpacesSyncModel.ensureBuiltinContainer`
-    /// creating a built-in container, line 60) are the caller's concern.
+    /// Maps a record's container guid to the local userContextId. Clean-room port of `resolveContainerId`
+    /// details: FUNCTIONS.md (resolve_container_id).
     pub fn resolve_container_id(
         container_guid: Option<&str>,
         ensure_builtin_container: impl Fn(&str) -> Option<u64>,

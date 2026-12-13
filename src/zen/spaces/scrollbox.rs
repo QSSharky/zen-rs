@@ -30,10 +30,8 @@ impl ActiveWorkspaceElement {
     }
 }
 
-/// Clean-room `get activeScrollbox()`.
-///
-/// Original `ZenSpaceManager.mjs`: `activeWorkspaceElement?.scrollbox ?? gBrowser.tabContainer.arrowScrollbox`.
-/// `??` nullish; `None` fallback. No DOM/`gBrowser`, no `activeWorkspaceStrip`, no `pinnedTabsContainer`, no unknown kind.
+/// Clean-room `get activeScrollbox()`. Original `ZenSpaceManager.mjs`: `activeWorkspaceElement?.scrollbox ?? gBrowser.tabContainer.arrowScrollbox`
+/// details: FUNCTIONS.md (active_scrollbox).
 #[must_use]
 pub fn active_scrollbox<'a>(
     active_workspace_element: Option<&'a ActiveWorkspaceElement>,

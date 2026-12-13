@@ -22,13 +22,8 @@ pub struct AddKeysResult {
     pub output: KeyCategoryMap,
 }
 
-/// Clean-room `async addKeys(actor, keys)` core with caller-supplied localization/data.
-///
-/// Original `ZenKeyboardShortcuts.sys.mjs`: collect `ZEN_KEY_CATEGORIES`, `l10n`, `actor.getKeyData`, `menu.label`,
-/// `entries`, skip no data, `zenKeys[label]={...keys[label],...entries}`, `delete keys[label]`, return `{...zenKeys,...keys}`.
-/// No `JSWindowActorParent`, `browsingContext`, `topChromeWindow.document`, `document.getElementById`, `l10n` async,
-/// `CustomKeysParent`, `getShortcuts`, `#customKeysFor`, `sendAsyncMessage`, no `ZEN_KEY_CATEGORIES` fabricated.
-/// `zen_keys` caller built; `keys` not mutated; output `zen_keys` + original. no no-op.
+/// Clean-room `async addKeys(actor, keys)` core with caller-supplied localization/data. Original `ZenKeyboardShortcuts.sys.mjs`: collect `ZEN_KEY_CATEGORIES`, `l10n`, `actor.getKeyData`, `menu.label`
+/// details: FUNCTIONS.md (add_keys).
 #[must_use]
 pub fn add_keys(keys: KeyCategoryMap, mut zen_keys: KeyCategoryMap) -> AddKeysResult {
     let original_keys = keys.clone();

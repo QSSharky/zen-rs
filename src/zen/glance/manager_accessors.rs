@@ -84,79 +84,36 @@ pub struct GlanceCloseOptions {
     pub on_tab_close: bool,
 }
 
-/// Detached glance browser (`detachedBrowser`,
-/// `ZenGlanceManager.mjs:69-71`, Q0972).
-///
-/// `get detachedBrowser() { return this.#detached?.browser ?? null; }` —
-/// the optional-chain read of the `browser` member of the detached host
-/// object, coalesced to `null`. `#detached` is `null` (`:67`) until
-/// `openDetachedGlance` assigns the host object (`:136-143`) and is reset
-/// at `:204`. The `?? null` coalesces `undefined` to `null`; both fold
-/// into `None` here (the carrier model draws no null-vs-undefined
-/// distinction — recorded). The host carrier is the injected precomputed
-/// `#detached` value (host state, never fabricated).
+/// Clean-room port: Detached glance browser (`detachedBrowser`, `ZenGlanceManager.mjs:69-71`, Q0972)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn detached_browser(host: Option<DetachedGlanceHost>) -> Option<GlanceNode> {
     host.map(|detached| detached.browser)
 }
 
-/// Current glance browser (`currentBrowser`,
-/// `ZenGlanceManager.mjs:266-268`, Q0976).
-///
-/// `get #currentBrowser() { return this.#glances.get(this.#currentGlanceID)?.browser; }`
-/// — a private getter (queue position per the audit): the `browser` member
-/// of the entry the map lookup yielded. The lookup (keyed by
-/// `#currentGlanceID`, `:411`) is host state, precomputed at injection:
-/// the entry or `undefined` maps to the `Option` carrier. JSDoc `:264`:
-/// "@returns {Browser} The current browser or null". Queue note: the
-/// canonical name also covers Q0633 (`ZenCommonUtils.mjs:35`, a
-/// `Services.wm` static getter — name-matched, equivalence unverified).
+/// Clean-room port: Current glance browser (`currentBrowser`, `ZenGlanceManager.mjs:266-268`, Q0976)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn current_browser(entry: Option<GlanceEntry>) -> Option<GlanceNode> {
     entry.map(|glance| glance.browser)
 }
 
-/// Current glance tab (`currentTab`, `ZenGlanceManager.mjs:275-277`,
-/// Q0977).
-///
-/// `get #currentTab() { return this.#glances.get(this.#currentGlanceID)?.tab; }`
-/// — the private getter's `tab` member selection (see `current_browser`
-/// for the shared lookup/injection model). JSDoc `:273`: "@returns {Tab}
-/// The current tab or null".
+/// Clean-room port: Current glance tab (`currentTab`, `ZenGlanceManager.mjs:275-277`, Q0977)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn current_tab(entry: Option<GlanceEntry>) -> Option<GlanceNode> {
     entry.map(|glance| glance.tab)
 }
 
-/// Current glance parent tab (`currentParentTab`,
-/// `ZenGlanceManager.mjs:284-286`, Q0978).
-///
-/// `get #currentParentTab() { return this.#glances.get(this.#currentGlanceID)?.parentTab; }`
-/// — the private getter's `parentTab` member selection (see
-/// `current_browser` for the shared lookup/injection model). JSDoc
-/// `:282`: "@returns {Tab} The parent tab or null".
+/// Clean-room port: Current glance parent tab (`currentParentTab`, `ZenGlanceManager.mjs:284-286`, Q0978)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn current_parent_tab(entry: Option<GlanceEntry>) -> Option<GlanceNode> {
     entry.map(|glance| glance.parent_tab)
 }
 
-/// Command-set dispatcher (`handleMainCommandSet`,
-/// `ZenGlanceManager.mjs:245-259`, Q0975).
-///
-/// Observed body: `const command = event.target;` then a `commandHandlers`
-/// map with two fixed keys — `cmd_zenGlanceClose` (the `this.#detached`
-/// truthiness selects `this.closeDetachedGlance()` vs `this.closeGlance({
-/// onTabClose: true })`) and `cmd_zenGlanceSplit` (`this.splitGlance()`);
-/// `const handler = commandHandlers[command.id];` then `if (handler) {
-/// handler(); }`. The command element's `id` is the injected computed
-/// `&str` (`event.target` — host state); the three manager methods are
-/// injected as `impl FnOnce` closures (closure-injection precedent). The
-/// `#detached` truthiness (`null` falsy, the `:136` object truthy; the
-/// field is only ever `null` or that object shape — observed at `:67`,
-/// `:136`, `:204`) is the `Option<DetachedGlanceHost>` carrier. An unknown
-/// id yields no handler and no call (`if (handler)` — observed). What
-/// `event.target` can be beyond a command element is unobserved at this
-/// position (recorded). No DOM, no FFI, no command execution, no panic.
+/// Clean-room port: Command-set dispatcher (`handleMainCommandSet`, `ZenGlanceManager.mjs:245-259`, Q0975)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn handle_main_command_set(
     command_id: &str,
     detached: Option<DetachedGlanceHost>,
@@ -182,28 +139,8 @@ pub fn handle_main_command_set(
     }
 }
 
-/// Focused glance tab (`getFocusedTab`, `ZenGlanceManager.mjs:2010-2012`,
-/// Q1006).
-///
-/// Original observation: `getFocusedTab(aDir) { return aDir < 0 ?
-/// this.#currentParentTab : this.#currentTab; }` — the ternary selects
-/// between the two private `#`-getter answers (Q0977/Q0978 — the same
-/// `#glances` map lookup projected to `parentTab` vs `tab`). Both getters
-/// are pure projections of the injected entry carrier (the host state,
-/// precomputed at injection — the family model above), so the unit models
-/// the selection only: no lookup recomputation, and only the selected
-/// branch's projection applies (the getters are side-effect-free reads —
-/// the lazy-vs-eager fold is observationally exact, recorded). `aDir` is
-/// a JS number (JSDoc `:2007`: "-1 for parent, 1 for current"; the
-/// observed call site `tabbox-js.patch:73` forwards the
-/// `advanceSelectedTab` direction) — `f64` is the exact JS number fold,
-/// and `a_dir < 0.0` matches the original `<` comparison over the whole
-/// domain (`±0.0` → false → the current side; `NaN` → false → the current
-/// side — both exact). The entry's members are distinct node handles; no
-/// other member is read. Observed consumer: `tabbox-js.patch:73`
-/// (`startTab = gZenGlanceManager.getFocusedTab(aDir) ||
-/// this.selectedItem;` — the `||` fallback is consumer-side, a separate
-/// position). No DOM, no FFI, no panic.
+/// Clean-room port: Focused glance tab (`getFocusedTab`, `ZenGlanceManager.mjs:2010-2012`, Q1006)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn get_focused_tab(entry: Option<GlanceEntry>, a_dir: f64) -> Option<GlanceNode> {
     if a_dir < 0.0 {
@@ -213,25 +150,8 @@ pub fn get_focused_tab(entry: Option<GlanceEntry>, a_dir: f64) -> Option<GlanceN
     }
 }
 
-/// Tab or its glance child (`getTabOrGlanceChild`,
-/// `ZenGlanceManager.mjs:2084-2086`, Q1009).
-///
-/// Original observation: `getTabOrGlanceChild(tab) { return tab?.glanceTab
-/// || tab; }` — the `?.` guard short-circuits on a nullish `tab` (no
-/// member read; the answer stays nullish), otherwise the `glanceTab`
-/// member is read and `||` falls back to `tab` when the member's answer
-/// is falsy. The member is the patched `Tab` getter (`tab-mjs.patch:173-175`:
-/// `get glanceTab() { return this.querySelector("tab[zen-glance-tab]");
-/// }` — the `querySelector` answer domain is `Element | null`), so `None`
-/// folds exactly the falsy side (`null`/`undefined`); an element is always
-/// truthy — the fold is exact, no over-folding (recorded). The member read
-/// is a host computation over the tab receiver — injected as `impl FnOnce`
-/// over the receiver (the `icon` Q0890 explicit-receiver precedent); it
-/// fires only for a non-nullish `tab` (the short-circuit is observable).
-/// The JSDoc `:2081`: "@returns {Tab} The tab or its child". Observed
-/// consumer: `tabbox-js.patch:51` (`val =
-/// window.gZenGlanceManager?.getTabOrGlanceChild(val) || val;` — the
-/// second `||` is consumer-side). No DOM, no FFI, no panic.
+/// Clean-room port: Tab or its glance child (`getTabOrGlanceChild`, `ZenGlanceManager.mjs:2084-2086`, Q1009)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn get_tab_or_glance_child(
     tab: Option<GlanceNode>,
@@ -311,35 +231,14 @@ impl Default for LastLinkClickDataStore {
     }
 }
 
-/// Set the last link click data (`set lastLinkClickData(data)`,
-/// `ZenGlanceManager.mjs:502-504`, Q0984).
-///
-/// Observed body: `this.#lastLinkClickData = data;` — a pure store of the
-/// injected payload into the host field. JSDoc `:497-501`: "@param {object}
-/// data - The link click data". Observed writers:
-/// `ZenContentHandlerParent.sys.mjs:51` (`window.gZenGlanceManager
-/// .lastLinkClickData = message.data;`) and `ZenShareManager.mjs:677`. No
-/// read, no guard, no side effect beyond the field write. Queue note: the
-/// canonical name covers both positions Q0984 (this setter) and Q0985 (the
-/// getter — `last_link_click_data`). No DOM, no FFI, no panic.
+/// Clean-room port: Set the last link click data (`set lastLinkClickData(data)`, `ZenGlanceManager.mjs:502-504`, Q0984)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn set_last_link_click_data(store: &mut LastLinkClickDataStore, data: LinkClickDataPayload) {
     store.value = data;
 }
 
-/// Get the last link click data (`get lastLinkClickData()`,
-/// `ZenGlanceManager.mjs:511-513`, Q0985).
-///
-/// Observed body: `return this.#lastLinkClickData;` — a pure load of the
-/// host field. JSDoc `:506-510`: "@returns {object} The last link click
-/// data". The field is never nullish (the initial object at `:34`; the
-/// setter assigns the injected payload), so the answer is the payload
-/// itself — not an `Option`. Observed consumer: `:576-581` — when the
-/// incoming glance data lacks `height`/`width`, the spread
-/// `...this.lastLinkClickData` fills them in (a consumer-side position;
-/// the spread semantics are not modeled here). Queue note: the canonical
-/// name covers both positions — Q0984 (the setter —
-/// `set_last_link_click_data`) and Q0985 (this getter). No DOM, no FFI,
-/// no panic.
+/// Clean-room port: Get the last link click data (`get lastLinkClickData()`, `ZenGlanceManager.mjs:511-513`, Q0985)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn last_link_click_data(store: &LastLinkClickDataStore) -> LinkClickDataPayload {
     store.value
@@ -393,23 +292,8 @@ pub struct GlancePositionRecord {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StoreOriginalPositionError;
 
-/// Store the glance's original position (`storeOriginalPosition`,
-/// `ZenGlanceManager.mjs:696-698`, Q1181).
-///
-/// Original observation:
-/// ```js
-/// #storeOriginalPosition(position) {
-///   this.#glances.get(this.#currentGlanceID).originalPosition = position;
-/// }
-/// ```
-/// A private method (queue position per the audit) — the write side of
-/// the `#glances` map member `originalPosition`; JSDoc `:691-695`:
-/// "Store the original position for later restoration". The lookup
-/// (keyed by `#currentGlanceID`, `:411`) is host state, precomputed at
-/// injection — the entry or `undefined` maps to the `Option` carrier
-/// (the `current_browser` lookup/injection model, read side). The hit
-/// side assigns the value object; the miss side is the observed
-/// `TypeError` channel, encoded `Err` — the unit never panics.
+/// Clean-room port: Store the glance's original position (`storeOriginalPosition`, `ZenGlanceManager.mjs:696-698`, Q1181)
+/// details: archive/FUNCTIONS_modules_B035.md.
 pub fn store_original_position(
     entry: Option<&mut GlancePositionRecord>,
     position: GlanceOriginalPosition,

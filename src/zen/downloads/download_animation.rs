@@ -46,22 +46,8 @@ pub fn ease_in_out_quad(t: f64) -> f64 {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ArcAnimationElement;
 
-/// Clean-room `#cleanArcAnimation(element)`.
-///
-/// Original `src/zen/downloads/ZenDownloadAnimation.mjs:356-358`:
-/// `#cleanArcAnimation(element) { element.remove(); }` — exactly one
-/// `Element.remove()` dispatch on the argument, no return statement, no
-/// guard, no doc comment on the method. Observed call sites: `:270` (after
-/// `gZenUIManager.motion.animate(arcAnimationElement, ...)` resolves — the
-/// success path of the try block) and `:276` (the `catch` path of the same
-/// block), both passing `arcAnimationElement` — cleanup runs on both
-/// outcomes. The DOM element and its `remove()` side effect are host state
-/// — not fabricated; the removal is injected as `impl FnOnce` receiving the
-/// same element (closure-injection precedent:
-/// `remove_popup_tracking_attribute` B009). Observed contract: one call =
-/// exactly one `remove` dispatch, no return value. Queue note: canonical
-/// name `cleanArcAnimation` covers 1 original position (Q0984). No DOM, no
-/// FFI, no command execution, no panic.
+/// Clean-room `cleanArcAnimation(element)`. Original `src/zen/downloads/ZenDownloadAnimation.mjs:356-358` (Q0984)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn clean_arc_animation(
     element: &ArcAnimationElement,
     remove: impl FnOnce(&ArcAnimationElement),

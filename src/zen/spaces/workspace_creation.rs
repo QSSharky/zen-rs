@@ -11,19 +11,8 @@ pub enum ElementMoveDisposition {
     NoBaseBehavior,
 }
 
-/// Clean-room `connectedMoveCallback()` of `nsZenWorkspaceCreation`.
-///
-/// Original `src/zen/spaces/ZenSpaceCreation.mjs:154`:
-/// `connectedMoveCallback() {}` — empty method of the `zen-workspace-creation`
-/// custom element (`class nsZenWorkspaceCreation extends MozXULElement`, `:17`;
-/// registered `:470`). Custom-element move lifecycle reaction (element moved
-/// within/across document trees); observed with an empty body, no base
-/// behavior. Sibling state `#hasConnected` (`:151`), `#isConfirmed` (`:152`)
-/// and `connectedCallback` (`:156`) are separate units, not modeled here.
-/// Observation: the hook is defined but not invoked anywhere in `src/`.
-/// The disposition models the observed contract explicitly; no DOM, no
-/// custom-element registration, no `MozXULElement`, no events, no arguments,
-/// no state.
+/// Clean-room `connectedMoveCallback()` of `nsZenWorkspaceCreation`. Original `src/zen/spaces/ZenSpaceCreation.mjs:154`
+/// details: FUNCTIONS.md (connected_move_callback).
 #[must_use]
 pub fn connected_move_callback() -> ElementMoveDisposition {
     ElementMoveDisposition::NoBaseBehavior

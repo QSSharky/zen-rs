@@ -24,10 +24,8 @@ impl<T> ChangeListener<T> {
     }
 }
 
-/// Clean-room `addChangeListeners(func, opts={once:false})`.
-///
-/// Original `ZenSpaceManager.mjs`: init `_changeListeners=[]`, push `{func,opts}`; `removeChangeListeners` separate.
-/// No event dispatch, no JS `func` invocation, no DOM/`ZenSpaceCreation`, no unknown kind; no no-op.
+/// Clean-room `addChangeListeners(func, opts={once:false})`. Original `ZenSpaceManager.mjs`: init `_changeListeners=[]`, push `{func,opts}`; `removeChangeListeners` separate
+/// details: FUNCTIONS.md (add_change_listeners).
 pub fn add_change_listeners<T>(
     change_listeners: &mut Vec<ChangeListener<T>>,
     func: T,

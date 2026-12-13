@@ -27,35 +27,14 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PopupElement;
 
-/// Clean-room `addPopupTrackingAttribute(element)`.
-///
-/// Original `src/zen/common/modules/ZenUIManager.mjs:427-429`:
-/// `addPopupTrackingAttribute(element) { this.#popupTrackingElements.add(element); }`
-/// — one `Set.prototype.add` dispatch on the `#popupTrackingElements` Set
-/// (`:45`), no return statement observed. Doc `:422-426`: "Adds the
-/// 'has-popup-menu' attribute to the element when popup is opened on it."
-/// `@param {Element} element element to track`. The Set is host state — not
-/// fabricated; the `add` operation is injected as `impl FnOnce` (B006/B007
-/// precedent). Observed contract: one call = exactly one `add` dispatch with
-/// the same element, no return value. The 'has-popup-menu' attribute write
-/// itself is NOT in this method body (doc describes the Set's purpose) —
-/// not fabricated here. Queue note: canonical name `addPopupTrackingAttribute`
-/// covers 1 original position (Q0778). No DOM, no FFI, no panic.
+/// Clean-room `addPopupTrackingAttribute(element)`. Original `src/zen/common/modules/ZenUIManager.mjs:427-429` (Q0778)
+/// details: archive/FINDINGS_batches_B033.md.
 pub fn add_popup_tracking_attribute(element: &PopupElement, add: impl FnOnce(&PopupElement)) {
     add(element);
 }
 
-/// Clean-room `removePopupTrackingAttribute(element)`.
-///
-/// Original `src/zen/common/modules/ZenUIManager.mjs:431-433`:
-/// `removePopupTrackingAttribute(element) { this.#popupTrackingElements.delete(element); }`
-/// — one `Set.prototype.delete` dispatch on the same Set (`:45`), no return
-/// statement observed, no doc comment on the method itself. The Set is host
-/// state — not fabricated; the `delete` operation is injected as `impl
-/// FnOnce` (B006/B007 precedent). Observed contract: one call = exactly one
-/// `delete` dispatch with the same element, no return value. Queue note:
-/// canonical name `removePopupTrackingAttribute` covers 1 original position
-/// (Q0685). No DOM, no FFI, no panic.
+/// Clean-room `removePopupTrackingAttribute(element)`. Original `src/zen/common/modules/ZenUIManager.mjs:431-433` (Q0685)
+/// details: archive/FINDINGS_batches_B006-B015.md.
 pub fn remove_popup_tracking_attribute(element: &PopupElement, remove: impl FnOnce(&PopupElement)) {
     remove(element);
 }

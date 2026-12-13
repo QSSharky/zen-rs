@@ -31,40 +31,8 @@ impl ZenLibraryBoostsSection {
 
 // --- Q1449: searchPlaceholderL10nId (ZenLibraryBoostsSection.mjs:57) ---
 
-/// Search-placeholder l10n id (`searchPlaceholderL10nId`,
-/// `src/zen/library/sections/ZenLibraryBoostsSection.mjs:57-59`,
-/// Q1449).
-///
-/// Original observation:
-/// ```js
-/// get searchPlaceholderL10nId() {
-///   return "library-boosts-search-placeholder";
-/// }
-/// ```
-/// A constant getter — no receiver member is read at this position;
-/// the literal is pinned verbatim (the B035 `"movingtab"` inline-
-/// literal precedent). The pre-existing impl method
-/// `get_search_placeholder_l10n_id` (earlier scaffold, section API
-/// surface) is a different canonical name — not a queue-unit match
-/// (recorded).
-///
-/// Divergent same-name family (recorded): six original positions share
-/// the name with DIFFERENT bodies — Q1449 (this, Boosts `:57`,
-/// `"library-boosts-search-placeholder"`), Q1468 (Downloads `:104`,
-/// `"places-search-downloads"`), Q1533 (History `:280`,
-/// `"library-history-search-placeholder"`), Q1565 (Media `:104`,
-/// `"library-media-search-placeholder"`), Q1591 (Search `:51`, `""` —
-/// the empty string), Q1618 (SpaceRouting `:72`,
-/// `"library-space-routing-search-placeholder"`). The canonical name
-/// `search_placeholder_l10n_id` covers the queue head (Q1449); the
-/// audit flips all six rows by canonical-name match (tool semantics —
-/// DONE = name match, equivalence NOT verified; the `onListScrolledToEnd`
-/// Q1473/Q1540/Q1597 → `search.rs:81` precedent). The divergent
-/// siblings are to be ported under module-prefixed names
-/// (`downloads_search_placeholder_l10n_id`, `history_search_placeholder_l10n_id`,
-/// …) at their own queue positions (the
-/// `downloads_on_list_scrolled_to_end` precedent). No DOM, no FFI, no
-/// panic.
+/// Clean-room port: Search-placeholder l10n id (`searchPlaceholderL10nId`, `src/zen/library/sections/ZenLibraryBoostsSection.mjs:57-59` (Q1449,Q1468,Q1473,Q1533,Q1540,Q1565,Q1591,Q1597,Q1618)
+/// details: archive/FUNCTIONS_modules_B036.md.
 #[must_use]
 pub fn search_placeholder_l10n_id() -> String {
     "library-boosts-search-placeholder".to_string()
@@ -88,22 +56,8 @@ pub struct BoostKeyParts {
     pub id: String,
 }
 
-/// The `boostKey` key function
-/// (`src/zen/library/sections/ZenLibraryBoostsSection.mjs:16`, Q1480).
-///
-/// Original observation:
-/// ```js
-/// const boostKey = boost => `${boost.domain}/${boost.id}`;
-/// ```
-/// A single-expression template literal: the `domain` member, the literal
-/// slash separator, then the `id` member. Observed consumer: `:293`
-/// (`repeat(boosts, boostKey, ...)` — the lit keyed-directive key
-/// function). Pure string composition of the two carried members — no
-/// DOM, no FFI, no panic. The separator is the literal slash, verbatim;
-/// no escaping (the template literal is raw — a slash inside a member
-/// passes through unescaped; a quirk of the original, pinned, not fixed).
-/// Revealed by the B040 tool fix (the scanner now matches parenthesis-less
-/// arrow consts — FINDINGS B040).
+/// Clean-room port: The `boostKey` key function (`src/zen/library/sections/ZenLibraryBoostsSection.mjs:16`, Q1480)
+/// details: archive/FUNCTIONS_modules_B040.md.
 #[must_use]
 pub fn boost_key(boost: &BoostKeyParts) -> String {
     format!("{}/{}", boost.domain, boost.id)

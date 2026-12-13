@@ -277,20 +277,8 @@ impl ZenViewSplitterNodes {
         100.0
     }
 
-    /// Clean-room port of `ZenViewSplitter.removeNode` (`src/zen/split-view/ZenViewSplitter.mjs:641-680`).
-    ///
-    /// Removes `to_remove` from its parent's `children` and adjusts `size_in_parent`
-    /// like the original. Returns the node that has to be updated:
-    /// `Some(parent)`, `Some(grandparent)`, or `Some(left_over_child)`.
-    /// Returns `None` for invalid input instead of panicking.
-    ///
-    /// Omitted on purpose: DOM splitters and `_removeNodeSplitters`
-    /// (`ZenViewSplitter.mjs:642`, `668`, `670`, `687-696`). No DOM is touched.
-    /// Original root case updates `viewData.layoutTree` (`673-679`); this core type
-    /// has no `_data`/`SplitData`, so callers use the returned `Some(left_over_child)`
-    /// to update their stored root. `positionToRoot=null` in JS is represented as
-    /// `PositionToRoot::default()` because Rust `PositionToRoot` is not `Option`.
-    /// Does not remove `to_remove` from `nodes`; it only detaches it from its parent.
+    /// Clean-room port of `ZenViewSplitter.removeNode` (`src/zen/split-view/ZenViewSplitter.mjs:641-680`). Removes `to_remove` from its parent's `children` and adjusts `size_in_parent`
+    /// details: FUNCTIONS.md (remove_node).
     pub fn remove_node(&mut self, to_remove: usize) -> Option<usize> {
         // Safe lookup: `to_remove` may be out of bounds; never index blindly.
         let to_remove_node = self.nodes.get(to_remove)?;

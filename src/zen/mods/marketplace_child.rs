@@ -23,10 +23,8 @@ impl ActionButton {
     }
 }
 
-/// Clean-room `get actionButton()`: find `install-theme`, or `None` if absent.
-///
-/// Original `ZenModsMarketplaceChild.sys.mjs` returns `document.getElementById("install-theme")`.
-/// No DOM, no FFI, no command execution, no unknown kind, no unsafe, no panic, no bounds access.
+/// Clean-room `get actionButton()`: find `install-theme`, or `None` if absent. Original `ZenModsMarketplaceChild.sys.mjs` returns `document.getElementById("install-theme")`
+/// details: FUNCTIONS.md (action_button).
 #[must_use]
 pub fn action_button(elements: &[ActionButton]) -> Option<&ActionButton> {
     elements
@@ -34,10 +32,8 @@ pub fn action_button(elements: &[ActionButton]) -> Option<&ActionButton> {
         .find(|element| element.id == ACTION_BUTTON_ID)
 }
 
-/// Clean-room `get actionButtonUninstall()`: find `install-theme-uninstall`, or `None` if absent.
-///
-/// Original `ZenModsMarketplaceChild.sys.mjs` returns `document.getElementById("install-theme-uninstall")`.
-/// No DOM, no FFI, no command execution, no unknown kind, no unsafe, no panic, no bounds access.
+/// Clean-room `get actionButtonUninstall()`: find `install-theme-uninstall`, or `None` if absent. Original `ZenModsMarketplaceChild.sys.mjs` returns `document.getElementById("install-theme-uninstall")`
+/// details: FUNCTIONS.md (action_button_uninstall).
 #[must_use]
 pub fn action_button_uninstall(elements: &[ActionButton]) -> Option<&ActionButton> {
     elements
@@ -55,13 +51,8 @@ pub struct AddButtonsOutcome {
     pub uninstall_click_listener: bool,
 }
 
-/// Clean-room `async addButtons()`.
-///
-/// Original `ZenModsMarketplaceChild.sys.mjs`: if no `actionButton` or `actionButtonUninstall`, return;
-/// `errorMessage.classList.add("hidden")`, theme id + `isThemeInstalled`, hidden classes, `addEventListener("click",...)`.
-/// `actionButton`, `actionButtonUninstall`, `actionButton` + `actionButtonUninstall`; no `document`, no DOM mutation,
-/// no `addEventListener`, no `gBrowser`, no `SessionStore`, no `isThemeInstalled` async call, no unknown kind.
-/// `is_theme_installed` caller-supplied; `None` missing action button. no no-op.
+/// Clean-room `async addButtons()`. Original `ZenModsMarketplaceChild.sys.mjs`: if no `actionButton` or `actionButtonUninstall`, return
+/// details: FUNCTIONS.md (add_buttons).
 #[must_use]
 pub fn add_buttons(
     action_button: Option<&ActionButton>,

@@ -33,17 +33,8 @@ pub struct MediaPreviewRoot {
     pub is_connected: bool,
 }
 
-/// Whether the preview is open (`get isOpen()`,
-/// `src/zen/library/ZenLibraryMediaPreview.mjs:58-60`, Q1083).
-///
-/// Observed body: `return !!this.#root?.isConnected;` — the `?.` guard
-/// short-circuits on a nullish root (the field is `null` at `:43`, the
-/// built root at `:155`, reset at `:230`/`:246` — observed), otherwise the
-/// `isConnected` member is read and `!!` folds it to a boolean. The
-/// carrier folds `null`/`undefined` into `None` (the carrier model draws
-/// no null-vs-undefined distinction — recorded); the member is a boolean,
-/// so there is no over-fold. Observed consumers: `:188` (the media-ready
-/// guard inside `open`), `:223`, `:384`. No DOM, no FFI, no panic.
+/// Clean-room port: Whether the preview is open (`get isOpen()`, `src/zen/library/ZenLibraryMediaPreview.mjs:58-60`, Q1083)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn is_open(root: Option<MediaPreviewRoot>) -> bool {
     root.is_some_and(|root| root.is_connected)
@@ -61,23 +52,8 @@ pub struct MediaPreviewItem {
     pub identity: u64,
 }
 
-/// The selected item (`get #item()`,
-/// `src/zen/library/ZenLibraryMediaPreview.mjs:62-64`, Q1084).
-///
-/// Observed body: `return this.#items[this.#index] ?? null;` — the indexed
-/// read of the items list at the index position, coalesced to `null`.
-/// Observed domain: the index starts at `-1` (`:49`), `open` guards
-/// `index < 0` (`:175-177`) and assigns the click index (`:181-182`), and
-/// the step path keeps `0 <= index < length` (`:358-362`); the negative
-/// and beyond-the-end positions yield `undefined` in JS, folded into
-/// `None` with the `?? null` coalesce (no null-vs-undefined distinction —
-/// recorded). The list is the injected slice (host state, precomputed at
-/// injection — the carrier model never recomputes it); the index is the
-/// `i64` fold of the observed integer domain (a non-integer index is not
-/// observed — recorded). `slice::get` keeps the read bounds-checked — no
-/// panic. Observed consumers: `:139` (the context-menu target), `:363`
-/// (the origin thumb), `:406`, `:482`/`:493`/`:499` (default arguments),
-/// `:520`. No DOM, no FFI, no panic.
+/// Clean-room port: The selected item (`get item()`, `src/zen/library/ZenLibraryMediaPreview.mjs:62-64`, Q1084)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn item(items: &[MediaPreviewItem], index: i64) -> Option<&MediaPreviewItem> {
     usize::try_from(index).ok().and_then(|idx| items.get(idx))
@@ -113,36 +89,8 @@ fn with_offset(frame: &Keyframe, offset: f64) -> Keyframe {
     out
 }
 
-/// The `fadeOut` keyframe shaper
-/// (`src/zen/library/ZenLibraryMediaPreview.mjs:276-283`, Q1399) — a
-/// closure inside the enclosing morph method (`:258`).
-///
-/// Original observation:
-/// ```js
-/// const fadeOut = arriving =>
-///   opening
-///     ? arriving
-///     : [
-///         { ...arriving.at(-1), offset: 0 },
-///         { ...arriving[0], offset: CHROME_OUT },
-///         { ...arriving[0], offset: 1 },
-///       ];
-/// ```
-/// The `opening` branch passes the arriving keyframes through; the
-/// closing branch replaces them with three keyframes that fade the
-/// arriving surface out: the last frame at `offset: 0`, the first frame
-/// at `offset: CHROME_OUT`, the first frame at `offset: 1`. `opening`
-/// is the enclosing morph method's parameter (observed: `true` at
-/// `:192`, `false` at `:227`) — the closure captures it from the
-/// enclosing scope; it is carried as an explicit parameter (no state is
-/// fabricated). JS edges kept verbatim: on an empty list
-/// `arriving.at(-1)`/`arriving[0]` are `undefined` and spreading
-/// `undefined` adds no keys — an empty input still yields three
-/// offset-only keyframes. Aliasing quirk (recorded, not fixed): the
-/// opening branch returns the same array object in JS; the port clones
-/// it. Observed consumers: `:284`/`:290` (backdrop fade), `:335`
-/// (header fade — input already carries `offset`; overwritten, other
-/// keys kept). No DOM, no FFI at this position; no panic.
+/// Clean-room port: The `fadeOut` keyframe shaper (`src/zen/library/ZenLibraryMediaPreview.mjs:276-283`, Q1399) — a
+/// details: archive/FUNCTIONS_modules_B040.md.
 #[must_use]
 pub fn fade_out(arriving: &[Keyframe], opening: bool) -> Vec<Keyframe> {
     if opening {

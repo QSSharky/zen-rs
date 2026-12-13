@@ -21,16 +21,8 @@ pub struct PopupListeners {
     pub container_tab_menu_registrations: Vec<PopupListenerRegistration>,
 }
 
-/// Clean-room `addPopupListeners()`.
-///
-/// Original `src/zen/spaces/ZenSpaceManager.mjs:1322-1347`: `document.getElementById("zenWorkspaceMoreActions")`
-/// gets `popupshowing` -> `updateWorkspaceActionsMenu` and `popuphidden` -> nested `setTimeout` clearing
-/// `#contextMenuData`; `document.getElementById("context_zenWorkspacesOpenInContainerTab")` gets
-/// `popupshowing` -> `updateWorkspaceActionsMenuContainer` and `command` -> `contextChangeContainerTab`.
-/// Called once at startup (line 174). Pure registration plan; no DOM `document`/`getElementById`,
-/// no `addEventListener`, no event dispatch, no callback invocation, no `setTimeout`,
-/// no `#contextMenuData` mutation, no unknown kind. `add_mouse_actions`, `add_event_listener`,
-/// `add_listener` separate units.
+/// Clean-room `addPopupListeners()`. Original `src/zen/spaces/ZenSpaceManager.mjs:1322-1347`: `document.getElementById("zenWorkspaceMoreActions")`
+/// details: FUNCTIONS.md (add_popup_listeners).
 #[must_use]
 pub fn add_popup_listeners(
     workspace_actions_target: &str,

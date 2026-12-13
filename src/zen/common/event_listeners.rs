@@ -31,10 +31,8 @@ impl<T> EventListener<T> {
     }
 }
 
-/// Clean-room `addEventListener(type, listener, options)`.
-///
-/// Appends `EventListener`; no DOM `EventTarget`, no callback invocation, no `removeEventListener`, no `AbortSignal`.
-/// Original `EventTarget.addEventListener`; no no-op. `add_change_listeners` separate `ChangeListener`.
+/// Clean-room `addEventListener(type, listener, options)`. Appends `EventListener`; no DOM `EventTarget`, no callback invocation, no `removeEventListener`, no `AbortSignal`
+/// details: FUNCTIONS.md (add_event_listener).
 pub fn add_event_listener<T>(
     listeners: &mut Vec<EventListener<T>>,
     event_type: impl Into<String>,
@@ -48,11 +46,8 @@ pub fn add_event_listener<T>(
     ));
 }
 
-/// Clean-room generic `addListener(listener)`.
-///
-/// Original `CustomizableUI.addListener`, `MousePosTracker.addListener`, `gURLBar.controller.addListener`,
-/// `PlacesObservers.addListener`, `nsIObserver`, `EventListener`. Appends inert listener data; no callback/DOM invocation.
-/// `add_event_listener` separate event-type/options registry; no no-op.
+/// Clean-room generic `addListener(listener)`. Original `CustomizableUI.addListener`, `MousePosTracker.addListener`, `gURLBar.controller.addListener`
+/// details: FUNCTIONS.md (add_listener).
 pub fn add_listener<T>(listeners: &mut Vec<T>, listener: T) {
     listeners.push(listener);
 }

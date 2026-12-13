@@ -11,16 +11,8 @@ pub struct PinnedTabListener {
     pub handler: String,
 }
 
-/// Clean-room `ZenPinnedTabsObserver.addPinnedTabListener`.
-///
-/// Original `src/zen/tabs/ZenPinnedTabManager.mjs:61-63`: `addPinnedTabListener(listener)` pushes the
-/// listener into `#listeners` (line 12); observer `ALL_EVENTS` `["TabPinned", "TabUnpinned"]` (line 10);
-/// `#listenPinnedTabEvents` (lines 43-53) attaches the window listener; `#eventListener` (lines 55-59)
-/// invokes every registered listener with `(event.type, event)`; `nsZenPinnedTabManager.init` (line 78)
-/// registers `_onPinnedTabEvent`.
-/// Pure append of one inert registration; no DOM `EventTarget`/window, no callback invocation,
-/// no event dispatch, no `removeEventListener`, no `TabPinned`/`TabUnpinned` forwarding,
-/// no unknown kind. `add_listener`, `add_event_listener`, `add_change_listeners` separate units.
+/// Clean-room `ZenPinnedTabsObserver.addPinnedTabListener`. Original `src/zen/tabs/ZenPinnedTabManager.mjs:61-63`: `addPinnedTabListener(listener)` pushes the
+/// details: FUNCTIONS.md (add_pinned_tab_listener).
 pub fn add_pinned_tab_listener(listeners: &mut Vec<PinnedTabListener>, handler: impl Into<String>) {
     listeners.push(PinnedTabListener {
         handler: handler.into(),

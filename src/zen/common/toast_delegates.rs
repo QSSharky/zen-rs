@@ -45,22 +45,8 @@ pub struct ToastShowOptions;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ToastShowPromise;
 
-/// Clean-room `showToast(messageId, options = {})`.
-///
-/// Original `src/zen/common/modules/ZenUIManager.mjs:312-314`:
-/// `showToast(messageId, options = {}) { return this.#toasts.show(messageId,
-/// options); }` — pure delegation to `#toasts` (`:40`, `new
-/// nsZenToastManager()`), forwarding both arguments and returning the
-/// target's result verbatim. Doc `:306-311`: "Shows a toast message. See
-/// nsZenToastManager.show for the options." The `options = {}` default is
-/// target-side behavior (the controller's own `show` repeats the default,
-/// `ZenToasts.mjs:30`) — not the delegation's business, recorded. The
-/// `nsZenToastManager` instance is host state — not fabricated; the dispatch
-/// target is injected as `impl FnOnce` (B005/B006/B008 precedent).
-/// Observed contract: one call = exactly one target dispatch with the same
-/// two arguments, and the returned handle is the target's result verbatim.
-/// Queue note: canonical name `showToast` covers 1 original position
-/// (Q0679). No DOM, no FFI, no panic.
+/// Clean-room `showToast(messageId, options = {})`. Original `src/zen/common/modules/ZenUIManager.mjs:312-314` (Q0679)
+/// details: archive/FINDINGS_batches_B006-B015.md.
 pub fn show_toast(
     message_id: &str,
     options: &ToastShowOptions,
@@ -69,21 +55,8 @@ pub fn show_toast(
     show(message_id, options)
 }
 
-/// Clean-room `hideToast(messageId)`.
-///
-/// Original `src/zen/common/modules/ZenUIManager.mjs:322-324`:
-/// `hideToast(messageId) { this.#toasts.hide(messageId); }` — pure
-/// delegation to `#toasts` (`:40`), forwarding the argument, no return
-/// statement observed. Doc `:316-321`: "Takes a toast down before its
-/// timeout, for when what it asked the user to do has been done."
-/// `@param {string} messageId - Fluent id of the toast to hide.` The target
-/// `hide(messageId)` (`ZenToasts.mjs:72`, synchronous, no return statement)
-/// is a separate queue position. The `nsZenToastManager` instance is host
-/// state — not fabricated; the dispatch target is injected as `impl FnOnce`
-/// (B005/B006/B008 precedent). Observed contract: one call = exactly one
-/// target dispatch with the same argument, no return value. Queue note:
-/// canonical name `hideToast` covers 1 original position (Q0772). No DOM,
-/// no FFI, no panic.
+/// Clean-room `hideToast(messageId)`. Original `src/zen/common/modules/ZenUIManager.mjs:322-324` (Q0772)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn hide_toast(message_id: &str, hide: impl FnOnce(&str)) {
     hide(message_id);
 }

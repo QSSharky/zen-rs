@@ -25,12 +25,8 @@ pub struct LibraryButton {
     pub document_global: LibraryWindow,
 }
 
-/// Clean-room `get #window()` (`ZenLibraryWidget.sys.mjs:123-125`, queue
-/// Q1115): `return this.#button.documentGlobal;` — a pure member load.
-/// The private-getter queue position survives the `#`-line blanking
-/// quirk (recorded, FINDINGS B021 notes). The other three queue rows
-/// sharing the canonical name (Q0792, Q1283, Q1521 — other families)
-/// are name-matched, equivalence unverified (recorded). No DOM, no FFI.
+/// Clean-room `get window()` (`ZenLibraryWidget.sys.mjs:123-125`, queue Q1115): `return this.button.documentGlobal;` — a pure member load
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn window(button: LibraryButton) -> LibraryWindow {
     button.document_global
@@ -52,11 +48,8 @@ pub struct LibraryList {
     pub parent_element: FootButtons,
 }
 
-/// Clean-room `get #footButtons()` (`ZenLibraryWidget.sys.mjs:127-129`,
-/// queue Q1116): `return this.#list.parentElement;` — a pure member
-/// load. Observed consumers: `:170`, `:177`, `:183`, `:187` (the
-/// `zen-library-stack-open` attribute probe and the host iteration).
-/// No DOM, no FFI.
+/// Clean-room `get footButtons()` (`ZenLibraryWidget.sys.mjs:127-129`, queue Q1116): `return this.list.parentElement;` — a pure member
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn foot_buttons(list: LibraryList) -> FootButtons {
     list.parent_element
@@ -74,13 +67,8 @@ pub struct DownloadBatchState {
     pub in_batch: bool,
 }
 
-/// Clean-room `onDownloadBatchStarting()` (`ZenLibraryWidget.sys.mjs:484-486`,
-/// queue Q1121): `this.#inBatch = true;` — the batch-start transition,
-/// modeled out-of-place over the observed member. The gate that observes
-/// the flip is `#update` (`:526`), a separate position. The section
-/// family carries the verbatim-identical body (Q1150,
-/// `ZenLibraryDownloadsSection.mjs:146-148` — name-matched, equivalence
-/// holds there verbatim). No DOM, no FFI.
+/// Clean-room `onDownloadBatchStarting()` (`ZenLibraryWidget.sys.mjs:484-486`, queue Q1121): `this.inBatch = true;` — the batch-start transition
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn on_download_batch_starting(state: DownloadBatchState) -> DownloadBatchState {
     let mut next = state;
@@ -90,15 +78,8 @@ pub fn on_download_batch_starting(state: DownloadBatchState) -> DownloadBatchSta
 
 // --- Q1124: onDownloadChanged (ZenLibraryWidget.sys.mjs:510) ---
 
-/// Clean-room `onDownloadChanged()` (`ZenLibraryWidget.sys.mjs:510-512`,
-/// queue Q1124): `this.#update();` — pure delegation to the private
-/// update gate, taken as an injected zero-argument target (the
-/// delegation-unit precedent, `download_string`). The gate's own body
-/// (`:522-530` — the `#inBatch` guard at `:526`, then the list, badge
-/// and state refreshes) is a separate position; the change handler
-/// carries no guard of its own. The section family's row (Q1153,
-/// `:166-168`) delegates to `#scheduleUpdate` — a different target,
-/// name-matched, equivalence unverified (recorded). No DOM, no FFI.
+/// Clean-room `onDownloadChanged()` (`ZenLibraryWidget.sys.mjs:510-512`, queue Q1124): `this.update();` — pure delegation to the private
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn on_download_changed(update: &dyn Fn()) {
     update();
 }
@@ -120,12 +101,8 @@ pub struct LibraryWidgetNode {
     pub identity: u64,
 }
 
-/// Clean-room `onCreated(node)` (`ZenLibraryWidget.sys.mjs:783-785`,
-/// queue Q1128): `stacks.set(node.ownerDocument, new
-/// ZenLibraryDownloadStack(node));` — the module-level `stacks` WeakMap
-/// (`:776`) registration; the registry's `set` is the injected target.
-/// The other `stacks` users: `:108` (get), `:788-789` (`onDestroyed`,
-/// Q1129), `:793`/`:797` (this batch's dispatches). No DOM, no FFI.
+/// Clean-room `onCreated(node)` (`ZenLibraryWidget.sys.mjs:783-785`, queue Q1128)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn on_created(set: &dyn Fn(u64, DownloadStack), node: LibraryWidgetNode) {
     set(node.owner_document, DownloadStack(node.identity));
 }
@@ -141,13 +118,8 @@ pub struct LibraryElement {
     pub identity: u64,
 }
 
-/// Clean-room `attachLibrary(library)` (`ZenLibraryWidget.sys.mjs:792-794`,
-/// queue Q1130): `stacks.get(library.ownerDocument)?.attachLibrary(library);`
-/// — a null-guarded (`?.`) registry dispatch to the stack's class
-/// method (`:542-544` — sets `#library`, applies the download state;
-/// that body is the name-matched Q1126 row, equivalence unverified).
-/// The `get` lookup and the stack method are injected targets; a
-/// missing stack dispatches nothing. No DOM, no FFI.
+/// Clean-room `attachLibrary(library)` (`ZenLibraryWidget.sys.mjs:792-794`, queue Q1130): `stacks.get(library.ownerDocument)?.attachLibrary(library);`
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn attach_library(
     get: &dyn Fn(u64) -> Option<DownloadStack>,
     dispatch: &dyn Fn(DownloadStack, LibraryElement),
@@ -160,13 +132,8 @@ pub fn attach_library(
 
 // --- Q1131: detachLibrary (ZenLibraryWidget.sys.mjs:796) ---
 
-/// Clean-room `detachLibrary(library)` (`ZenLibraryWidget.sys.mjs:796-798`,
-/// queue Q1131): `stacks.get(library.ownerDocument)?.detachLibrary(library);`
-/// — the mirror of the attach dispatch onto the stack's detach method
-/// (`:547-550` — the identity-guarded null-out; the name-matched Q1127
-/// row, equivalence unverified). The two module bodies are likewise
-/// shape-identical in the original, with distinct method names; the
-/// units keep distinct injected targets. No DOM, no FFI.
+/// Clean-room `detachLibrary(library)` (`ZenLibraryWidget.sys.mjs:796-798`, queue Q1131): `stacks.get(library.ownerDocument)?.detachLibrary(library);`
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn detach_library(
     get: &dyn Fn(u64) -> Option<DownloadStack>,
     dispatch: &dyn Fn(DownloadStack, LibraryElement),
@@ -200,32 +167,8 @@ pub struct DownloadOpenState {
     pub launch_when_succeeded: bool,
 }
 
-/// Open-when-done predicate (`opensWhenDone`,
-/// `ZenLibraryWidget.sys.mjs:336-338`, Q1417).
-///
-/// Original observation:
-/// ```js
-/// #opensWhenDone(download) {
-///   return !download.stopped && !!download.launchWhenSucceeded;
-/// }
-/// ```
-/// A private method (queue position per the audit): true exactly when
-/// the download is not stopped and `launchWhenSucceeded` is truthy.
-/// JSDoc `:333-334`: "@returns {boolean} Whether it will be opened as
-/// soon as it is here". The `!!` fold is exact over the boolean domain
-/// the write side round-trips (`:347`). The short-circuit `&&` reads
-/// `stopped` first — the operand order is preserved (neither operand
-/// carries an observed side effect).
-///
-/// Canonical-name coverage (recorded): the same body exists at a second
-/// original position Q1499
-/// (`src/zen/library/sections/ZenLibraryDownloadsSection.mjs:409-411` —
-/// byte-identical body, JSDoc `:402-408`); the canonical name
-/// `opens_when_done` covers both rows (the Q0633/Q0976
-/// `currentBrowser` precedent — equivalence unverified for the second
-/// position's consumers). Observed consumers: Q1417 side `:415` (guard)
-/// and `:425` (`entry.toggleAttribute("open-when-done", ...)` — the call
-/// sites, recorded). No DOM, no FFI.
+/// Clean-room port: Open-when-done predicate (`opensWhenDone`, `ZenLibraryWidget.sys.mjs:336-338`, Q1417)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn opens_when_done(download: DownloadOpenState) -> bool {
     !download.stopped && download.launch_when_succeeded
@@ -243,44 +186,13 @@ pub fn opens_when_done(download: DownloadOpenState) -> bool {
 /// other units (recorded).
 #[derive(Clone, Copy)]
 pub struct LazyLibraryUtils {
-    /// The delegate `joinDownloadStatus` — its own queue unit Q1391
-    /// (`ZenLibraryUtils.sys.mjs:219-225`; observed body:
-    /// `parts.filter(Boolean).reduce((start, end) =>
-    /// downloadString("downloads-status-separator", { start, end }))`,
-    /// JSDoc `:215-218` "@param {...string} parts - The parts, of which
-    /// empty ones are dropped") — not yet ported; the seam is an
-    /// explicit fn handle (no delegate semantics fabricated at this
-    /// position; the `filter(Boolean)`/`reduce` behaviour belongs to
-    /// Q1391's own port — recorded).
+    /// Clean-room port: The delegate `joinDownloadStatus` — its own queue unit Q1391 (`ZenLibraryUtils.sys.mjs:219-225`; observed body
+    /// details: archive/FUNCTIONS_modules_B036.md.
     pub join_download_status: fn(&[&str]) -> String,
 }
 
-/// Status joiner (`joinStatus`, `ZenLibraryWidget.sys.mjs:595-597`,
-/// Q1437).
-///
-/// Original observation:
-/// ```js
-/// #joinStatus(...parts) {
-///   return lazy.joinDownloadStatus(...parts);
-/// }
-/// ```
-/// A pure variadic forwarder (the module-level `lazy` proxy, entry
-/// `:13`): the rest parameter `...parts` (JSDoc `{...string}`,
-/// `ZenLibraryUtils.sys.mjs:216`) is modelled as the slice `&[&str]`
-/// and forwarded verbatim to the injected delegate — no filtering, no
-/// joining at this position (recorded: the delegate's own semantics
-/// stay with Q1391).
-///
-/// Canonical-name coverage (recorded): the byte-identical body exists
-/// at a second original position Q1495
-/// (`src/zen/library/sections/ZenLibraryDownloadsSection.mjs:316-318`);
-/// the canonical name `join_status` covers both rows (the B035 Q1417 /
-/// Q1499 `opensWhenDone` precedent — equivalence unverified for the
-/// second position's consumers). Observed consumers: Q1437 side `:627`
-/// (three parts: `getSizeWithUnits(download)`, `host`, `date`) and
-/// `:634` (two parts: `downloadString("downloads-state-paused")`,
-/// `transferText(download)`); Q1495 side `:348` and `:377`. No DOM, no
-/// FFI, no panic.
+/// Clean-room port: Status joiner (`joinStatus`, `ZenLibraryWidget.sys.mjs:595-597`, Q1437)
+/// details: archive/FUNCTIONS_modules_B036.md.
 #[must_use]
 pub fn join_status(utils: LazyLibraryUtils, parts: &[&str]) -> String {
     (utils.join_download_status)(parts)

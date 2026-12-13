@@ -34,28 +34,14 @@ pub struct WebProgress {
     pub identity: u64,
 }
 
-/// Progress state-change entry point (`onStateChange`,
-/// `ZenProgressBar.sys.mjs:20-22`, Q0785).
-///
-/// Original observation: `onStateChange(aWebProgress) { this.#checkBrowserProgress(aWebProgress); }`
-/// — the sole argument is forwarded as-is to the private checker (Q0789);
-/// the call is un-awaited (fire-and-forget). The checker is injected as the
-/// `FnOnce` target over the forwarded carrier — the receiver selection pins
-/// (the target sees exactly the injected progress object). No DOM read by
-/// the unit.
+/// Clean-room port: Progress state-change entry point (`onStateChange`, `ZenProgressBar.sys.mjs:20-22`, Q0785)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn on_state_change(progress: WebProgress, check_browser_progress: impl FnOnce(WebProgress)) {
     check_browser_progress(progress);
 }
 
-/// Location-change entry point (`onLocationChange`,
-/// `ZenProgressBar.sys.mjs:24-26`, Q0786).
-///
-/// Original observation: `onLocationChange(webProgress) { this.#checkBrowserProgress(webProgress); }`
-/// — the same delegation as Q0785; the parameter name differs (`webProgress`
-/// vs `aWebProgress`) and both are forwarded as-is (recorded). Observed
-/// consumer: `on_TabSelect` (`:31` — `this.onLocationChange(gBrowser.getBrowserForTab(selectedTab))`).
-/// The call is un-awaited (fire-and-forget). The checker is injected as the
-/// `FnOnce` target over the forwarded carrier. No DOM read by the unit.
+/// Clean-room port: Location-change entry point (`onLocationChange`, `ZenProgressBar.sys.mjs:24-26`, Q0786)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn on_location_change(progress: WebProgress, check_browser_progress: impl FnOnce(WebProgress)) {
     check_browser_progress(progress);
 }

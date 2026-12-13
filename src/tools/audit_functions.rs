@@ -74,6 +74,22 @@
 //!   colliding names stay NOT_STARTED with a `canonical-name-collision`
 //!   reason. The name-match equivalence premise is unchanged; only the
 //!   false attribution is fixed.
+//! - Confirmation cascade (intentional deviation, post-B060, user decisions
+//!   «DONE только подтверждённые» + T=0.6): a name match alone no longer
+//!   flips a row to DONE. R1: ambient `.d.ts` rows never DONE (not
+//!   implementation units). R2: empty-original (comment-only body) rows with
+//!   a name match mirror DONE (nothing to compare). R3: a real original whose
+//!   counterparts are ALL stubs demotes — stub signals: `// Mocked` line
+//!   marker in the raw rewrite body, no-op pattern, micro body (<= 3 tokens
+//!   with similarity < 0.2 against an original of >= 4 tokens), declaration-
+//!   only (trait declaration without impl). R4: a test-file origin citation
+//!   (comment-line `file:line[-line]` + the canonical name as a full segment
+//!   of the test's `use rewritten_rust::...` imports) confirms; colliding
+//!   names otherwise confirm via a UNIQUE body-similarity winner >= 0.60
+//!   (ties at the max confirm nothing). Similarity = token-normalized
+//!   (camelCase-aware) difflib ratio WITHOUT autojunk (`seq_ratio_nojunk`);
+//!   autojunk collapses long token soup and was observed to zero genuine
+//!   ports during the pilot.
 //!
 //! Pending items (listed, not silently fixed):
 //! - `RS_FUNC_RE` generic-blindness (`fn name<T>(` does not match) — shared
@@ -104,7 +120,7 @@ use super::compare_progress::{
 };
 use super::{
     canonical_name, decode_utf8_ignore, list_dir_level, print_out, py_list_repr, py_splitlines,
-    read_file_bytes, resolve_repo_root, ToolError, ToolResult,
+    read_file_bytes, resolve_repo_root, seq_ratio_nojunk, ToolError, ToolResult,
 };
 
 /// Regeneration checkpoint stamp (verbatim `CHECKPOINT`).
@@ -156,6 +172,12 @@ struct AuditRegexes {
     line_comment: Regex,
     ws_punct: Regex,
     attr_strip: Regex,
+    camel_split: Regex,
+    alnum_run: Regex,
+    stub_marker: Regex,
+    cite: Regex,
+    use_stmt: Regex,
+    non_seg: Regex,
 }
 
 /// DOM marker pattern (verbatim `DOM_RE`).
@@ -177,6 +199,48 @@ const WS_PUNCT_RE: &str = r"[\s;{}]";
 /// Rust attribute line strip, line-preserving (verbatim
 /// `re.sub(r"^\s*#\[[^\n]*$", "", content, flags=re.MULTILINE)`).
 const ATTR_STRIP_RE: &str = r"(?m)^\s*#\[[^\n]*$";
+/// camelCase boundary split for body-similarity token normalization (the
+/// pilot-validated `([a-z0-9])([A-Z])` -> `\1_\2` step).
+const CAMEL_SPLIT_RE: &str = r"([a-z0-9])([A-Z])";
+/// Alphanumeric run extractor for body-similarity token normalization.
+const ALNUM_RUN_RE: &str = r"[A-Za-z0-9]+";
+/// Stub marker: a line comment starting with `Mocked` (case-sensitive) marks
+/// the enclosing rewrite function as a mock placeholder, not a port. Matched
+/// per raw line (no `(?m)`: `[ \t]*` instead of `\s*` so the anchor cannot
+/// cross newlines).
+const STUB_MARKER_RE: &str = r"^[ \t]*(?://+|\*+|/\*)[ \t]*Mocked\b";
+/// Test-origin citation in a comment line: `basename.(sys.)mjs|js|ts:LINE`
+/// or `:LINE-LINE`.
+const CITE_RE: &str = r"([A-Za-z0-9_.-]+\.(?:sys\.mjs|mjs|js|ts)):(\d+)(?:-(\d+))?";
+/// `use rewritten_rust::...;` import statement (whole file, multi-line
+/// brace blocks included: `[^;]` spans newlines).
+const USE_STMT_RE: &str = r"use\s+rewritten_rust::([^;]+);";
+/// Segment separator for import-token extraction.
+const NON_SEG_RE: &str = r"[^A-Za-z0-9_]+";
+
+/// Body-similarity threshold for confirming a colliding-name row (user
+/// decision T=0.60 in the post-B060 cascade design; unique-winner rule).
+const SIM_CONFIRM_THRESHOLD: f64 = 0.60;
+/// Micro-body stub guards: rewrite body tokens <= 3 AND similarity < 0.2 AND
+/// original substance >= 4 tokens (calibrated on the DONE-375 + revoked-472
+/// pilot; includes the Q2080 borderline).
+const STUB_MICRO_RW_TOKENS: usize = 3;
+const STUB_MICRO_SIM: f64 = 0.2;
+const STUB_MIN_ORIG_TOKENS: usize = 4;
+/// Medium-similarity clustering (batching): anchor similarity threshold and
+/// maximum cluster size (user decision: clusters of 2-4 similar, dissimilar
+/// one-by-one; module-local).
+const MEDIUM_CLUSTER_SIM: f64 = 0.5;
+const MEDIUM_CLUSTER_MAX: usize = 4;
+/// Easy batch sizes (user decision): size <= 5 lines -> up to 10 per
+/// module-local batch; size 6-19 -> 3 per batch.
+const EASY_TINY_MAX_SIZE: i64 = 5;
+const EASY_TINY_BATCH: usize = 10;
+const EASY_SMALL_BATCH: usize = 3;
+/// Batch numbering continues the historical work-package sequence: B001-B060
+/// are closed packages (git/FINDINGS), so the queue's planning labels start
+/// at B061 to stay unambiguous.
+const BATCH_NO_START: usize = 60;
 
 fn regexes() -> ToolResult<&'static AuditRegexes> {
     static CACHE: OnceLock<Result<AuditRegexes, String>> = OnceLock::new();
@@ -192,6 +256,12 @@ fn regexes() -> ToolResult<&'static AuditRegexes> {
             line_comment: mk(LINE_COMMENT_RE)?,
             ws_punct: mk(WS_PUNCT_RE)?,
             attr_strip: mk(ATTR_STRIP_RE)?,
+            camel_split: mk(CAMEL_SPLIT_RE)?,
+            alnum_run: mk(ALNUM_RUN_RE)?,
+            stub_marker: mk(STUB_MARKER_RE)?,
+            cite: mk(CITE_RE)?,
+            use_stmt: mk(USE_STMT_RE)?,
+            non_seg: mk(NON_SEG_RE)?,
         })
     });
     built.as_ref().map_err(|m| ToolError::Regex(m.clone()))
@@ -229,6 +299,11 @@ pub struct Occ {
     pub line: usize,
     pub size: i64,
     pub body: String,
+    /// R3 stub signal: a `// Mocked` line marker falls inside this
+    /// occurrence's line range in the RAW file (comment-blanked bodies hide
+    /// the marker, so the scan runs over the raw text). Rewrite side only;
+    /// always `false` for original occurrences.
+    pub stub_marked: bool,
 }
 
 /// Comment-line blanking over the `clean_js_text` output (verbatim
@@ -403,6 +478,7 @@ fn iter_original(repo_root: &Path) -> ToolResult<Vec<Occ>> {
                 line: line_at(&starts, full.start()),
                 size,
                 body,
+                stub_marked: false,
             });
         }
     }
@@ -431,6 +507,15 @@ fn iter_rewritten(repo_root: &Path) -> ToolResult<Vec<Occ>> {
         let rel = rel_of(repo_root, &path);
         let bytes = read_file_bytes(&path)?;
         let raw = decode_utf8_ignore(&bytes);
+        // R3 stub-marker scan over the RAW text: comment blanking hides
+        // `// Mocked` markers, so the marker lines are collected from the
+        // raw lines (1-based) before cleaning.
+        let marker_lines: HashSet<usize> = py_splitlines(&raw)
+            .iter()
+            .enumerate()
+            .filter(|(_, line)| rx.stub_marker.is_match(line))
+            .map(|(i, _)| i + 1)
+            .collect();
         let cleaned = clean_text(&raw, false);
         let content = rx.attr_strip.replace_all(&cleaned, "").into_owned();
         let starts = line_starts(&content);
@@ -446,12 +531,26 @@ fn iter_rewritten(repo_root: &Path) -> ToolResult<Vec<Occ>> {
             if size == -2 {
                 size = 0; // trait declaration: no body
             }
+            let line = line_at(&starts, full.start());
+            // Marker inside the occurrence's line range: fn line .. fn line +
+            // size + 4 slack for multi-line signatures; an unbalanced size
+            // (-1) runs to end of file. Declaration-only occurrences (size 0)
+            // skip the check: the R3 declaration rule already excludes them.
+            let stub_marked = size != 0 && {
+                let hi = if size >= 0 {
+                    line + size as usize + 4
+                } else {
+                    usize::MAX
+                };
+                marker_lines.iter().any(|&m| line <= m && m <= hi)
+            };
             out.push(Occ {
                 name: name.to_string(),
                 rel: rel.clone(),
-                line: line_at(&starts, full.start()),
+                line,
                 size,
                 body,
+                stub_marked,
             });
         }
     }
@@ -501,6 +600,156 @@ fn noop_check(rx: &AuditRegexes, body: &str) -> String {
     "clean".to_string()
 }
 
+/// Body-similarity token normalization (pilot-validated): camelCase boundary
+/// split, alphanumeric runs, lowercase, space-joined. The result feeds
+/// [`seq_ratio_nojunk`]; empty bodies normalize to the empty string.
+fn norm_tokens(rx: &AuditRegexes, body: &str) -> String {
+    let split = rx.camel_split.replace_all(body, "${1}_${2}");
+    rx.alnum_run
+        .find_iter(&split)
+        .map(|m| m.as_str().to_lowercase())
+        .collect::<Vec<String>>()
+        .join(" ")
+}
+
+/// Token count of a normalized body string (empty -> 0).
+fn token_count(norm: &str) -> usize {
+    norm.split(' ').filter(|s| !s.is_empty()).count()
+}
+
+/// Module key for the sorted queue (sort variant C): the directory of the
+/// original file under `src/` (`src/zen/share/X.mjs` -> `zen/share`; a
+/// top-level `src/X.mjs` -> the empty string). Alphabetical module order is
+/// the reported safe default.
+fn module_of(rel: &str) -> String {
+    let rest = rel.strip_prefix("src/").unwrap_or(rel);
+    match rest.rsplit_once('/') {
+        Some((dir, _file)) => dir.to_string(),
+        None => String::new(),
+    }
+}
+
+/// One test-origin citation edge: a comment-line `basename:LINE[-LINE]`
+/// citation plus the test file's `use rewritten_rust::...` import segments
+/// (full underscore-delimited tokens, lowercased).
+struct Citation {
+    basename: String,
+    l1: usize,
+    l2: usize,
+    use_segments: HashSet<String>,
+}
+
+/// Collect test-origin citations from `rewritten-rust/tests/*.rs` (flat
+/// listing, files sorted). Citations live in comment lines only; the import
+/// segments are scanned over the whole file (a `use` inside a string or
+/// comment is a theoretical false positive, recorded, not fixed).
+fn collect_test_citations(repo_root: &Path, rx: &AuditRegexes) -> ToolResult<Vec<Citation>> {
+    let tests_dir = repo_root.join("rewritten-rust").join("tests");
+    let mut out: Vec<Citation> = Vec::new();
+    let (files, _dirs) = match list_dir_level(&tests_dir) {
+        Ok(v) => v,
+        Err(_) => return Ok(out), // no tests dir: no citations
+    };
+    let mut rs_files: Vec<PathBuf> = files
+        .into_iter()
+        .filter(|p| p.extension().map(|e| e == "rs").unwrap_or(false))
+        .collect();
+    rs_files.sort();
+    for path in rs_files {
+        let bytes = read_file_bytes(&path)?;
+        let raw = decode_utf8_ignore(&bytes);
+        let use_text: String = rx
+            .use_stmt
+            .captures_iter(&raw)
+            .map(|c| c[1].to_string())
+            .collect::<Vec<String>>()
+            .join(" ")
+            .to_lowercase();
+        let use_segments: HashSet<String> = rx
+            .non_seg
+            .split(&use_text)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string())
+            .collect();
+        for line in py_splitlines(&raw) {
+            let ls = line.trim_start();
+            if !(ls.starts_with("//") || ls.starts_with('*') || ls.starts_with("/*")) {
+                continue;
+            }
+            for caps in rx.cite.captures_iter(line) {
+                let (Some(b), Some(n1)) = (caps.get(1), caps.get(2)) else {
+                    continue;
+                };
+                let Ok(l1) = n1.as_str().parse::<usize>() else {
+                    continue;
+                };
+                let l2 = caps
+                    .get(3)
+                    .and_then(|m| m.as_str().parse::<usize>().ok())
+                    .unwrap_or(l1);
+                out.push(Citation {
+                    basename: b.as_str().to_string(),
+                    l1,
+                    l2,
+                    use_segments: use_segments.clone(),
+                });
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// R4 citation check: some citation edge names this row's original basename,
+/// covers the row's line, and the row's canonical name appears as a FULL
+/// segment of the importing test's `use rewritten_rust::...` tokens (a
+/// substring match would confirm unrelated names sharing a prefix).
+fn cited_by(citations: &[Citation], path: &str, line: usize, can: &str) -> bool {
+    let basename = path.rsplit('/').next().unwrap_or(path);
+    citations.iter().any(|c| {
+        c.basename == basename && c.l1 <= line && line <= c.l2 && c.use_segments.contains(can)
+    })
+}
+
+/// No-op annotation over the impl-bearing matches (the pre-cascade DONE-path
+/// logic, kept for confirmed rows): any clean check -> `clean`; a mix of
+/// clean/flagged impls is annotated; declaration-only matches render the
+/// declaration note; the cp-invisibility suffix applies on top.
+fn noop_annotation(
+    rx: &AuditRegexes,
+    matches: &[usize],
+    rewritten: &[Occ],
+    can: &str,
+    cp_invisible_canon: &HashSet<String>,
+) -> String {
+    let impl_matches: Vec<usize> = matches
+        .iter()
+        .copied()
+        .filter(|&i| rewritten[i].size != 0)
+        .collect();
+    let mut noop = if impl_matches.is_empty() {
+        "declarations-only (trait; no impl body)".to_string()
+    } else {
+        let checks: Vec<String> = impl_matches
+            .iter()
+            .map(|&i| noop_check(rx, &rewritten[i].body))
+            .collect();
+        let mut noop = if checks.iter().any(|c| c == "clean") {
+            "clean".to_string()
+        } else {
+            checks[0].clone()
+        };
+        let unique: HashSet<&str> = checks.iter().map(|s| s.as_str()).collect();
+        if unique.len() > 1 && checks.iter().any(|c| c == "clean") {
+            noop = "clean (mixed impls; others flagged)".to_string();
+        }
+        noop
+    };
+    if cp_invisible_canon.contains(can) {
+        noop.push_str("; rust-name-cp-invisible");
+    }
+    noop
+}
+
 /// One audited inventory row (the Python row dict).
 #[derive(Debug, Clone)]
 pub struct Row {
@@ -519,10 +768,14 @@ pub struct Row {
     pub cx: &'static str,
     pub rewritten: String,
     pub noop: String,
-    pub reason: &'static str,
+    /// Cascade reason (dynamic: sim values interpolate into it).
+    pub reason: String,
     pub test_status: &'static str,
     pub can: String,
     pub ambient: bool,
+    /// Confirmation detail for the notes column (e.g. `body-sim=0.72`);
+    /// empty renders nothing.
+    pub sim_note: String,
     /// Queue position (NOT STARTED rows only; `None` renders as `-`).
     pub sort: Option<usize>,
     /// Easy-batch label (NOT STARTED rows only; `None` renders as `-`).
@@ -691,9 +944,26 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
         cp_invisible_canon.insert(canonical_name(n)?);
     }
     let mut rows: Vec<Row> = Vec::with_capacity(original.len());
-    // Rows whose DONE would be revoked by the collision guard (counted for
-    // the status summary bullet + stdout).
-    let mut collision_revoked = 0usize;
+    // Cascade counters (status summary bullet + stdout).
+    let mut ambient_demoted = 0usize; // R1
+    let mut stub_demoted = 0usize; // R3
+    let mut collision_unconfirmed = 0usize; // tentative; pass 2 resolves
+    let mut done_unique = 0usize;
+    let mut done_mirror = 0usize; // R2
+    let mut done_citation = 0usize; // R4a
+    let mut done_sim_winner = 0usize; // R4b
+                                      // Pending collision rows for the similarity-winner pass (pass 2):
+                                      // (row position, canonical name, best sim, best match idx).
+    let mut sim_candidates: Vec<(usize, String, f64, usize)> = Vec::new();
+    // Test-origin citations (R4 confirmation) + per-occurrence normalized
+    // tokens (body similarity runs repeatedly per match; normalize once).
+    let citations = collect_test_citations(&repo_root, rx)?;
+    let rw_tokens: Vec<String> = rewritten.iter().map(|o| norm_tokens(rx, &o.body)).collect();
+    let rw_tok_counts: Vec<usize> = rw_tokens.iter().map(|t| token_count(t)).collect();
+    // Normalized tokens per original row (parallel to `rows`; used by the
+    // medium-similarity clustering in the batch pass).
+    let mut row_tok_strs: Vec<String> = Vec::with_capacity(original.len());
+
     for (idx0, &oi) in order.iter().enumerate() {
         let idx = idx0 + 1;
         let o = &original[oi];
@@ -703,30 +973,38 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
         let cx = complexity(o.size, dom, ffi, ss, cis);
         let easy = if cx == "easy" { "yes" } else { "no" };
         let orig_multiplicity = orig_canon_counts.get(&can).copied().unwrap_or(0);
-        let (status, rewritten_path, noop, reason, test_status) = if matches.is_empty() {
+        let ambient = o.rel.ends_with(".d.ts");
+        let orig_tok_str = norm_tokens(rx, &o.body);
+        let orig_tok_count = token_count(&orig_tok_str);
+        row_tok_strs.push(orig_tok_str.clone());
+
+        let (status, rewritten_path, noop, reason, test_status, sim_note) = if ambient
+            && !matches.is_empty()
+        {
+            // R1: ambient .d.ts declarations are not implementation
+            // units; a name match never confirms them.
+            ambient_demoted += 1;
             (
                 "NOT_STARTED",
                 "-".to_string(),
                 "-".to_string(),
-                "canonical-name-miss; absence not proven",
+                "ambient-dts; .d.ts declaration is not an implementation unit (R1)".to_string(),
                 "-",
+                String::new(),
             )
-        } else if orig_multiplicity > 1 {
-            // Collision guard: N original occurrences share this canonical
-            // name; a name-only match cannot say which (if any) was ported,
-            // and at most one row per name can be true. Confirming any of
-            // them risks a false DONE, so all stay NOT_STARTED.
-            collision_revoked += 1;
+        } else if matches.is_empty() {
             (
                 "NOT_STARTED",
                 "-".to_string(),
                 "-".to_string(),
-                "canonical-name-collision; multiple originals share the name; attribution unconfirmed",
+                "canonical-name-miss; absence not proven".to_string(),
                 "-",
+                String::new(),
             )
-        } else {
-            // size==0 occurrences are trait declarations (no body by design);
-            // the no-op check applies to impl bodies only.
+        } else if orig_tok_count == 0 {
+            // R2: empty (comment-only) original + name match = a
+            // legitimate mirror; similarity is meaningless (no tokens to
+            // compare), so the stub filters do not apply.
             let impl_matches: Vec<usize> = matches
                 .iter()
                 .copied()
@@ -738,37 +1016,116 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
                 matches[0]
             };
             let rewritten_path = format!("{}:{}", rewritten[chosen].rel, rewritten[chosen].line);
-            let noop = if !impl_matches.is_empty() {
-                let checks: Vec<String> = impl_matches
-                    .iter()
-                    .map(|&i| noop_check(rx, &rewritten[i].body))
-                    .collect();
-                let mut noop = if checks.iter().any(|c| c == "clean") {
-                    "clean".to_string()
-                } else {
-                    checks[0].clone()
-                };
-                let unique: HashSet<&str> = checks.iter().map(|s| s.as_str()).collect();
-                if unique.len() > 1 && checks.iter().any(|c| c == "clean") {
-                    noop = "clean (mixed impls; others flagged)".to_string();
-                }
-                noop
-            } else {
-                "declarations-only (trait; no impl body)".to_string()
-            };
-            let mut noop = noop;
-            if cp_invisible_canon.contains(&can) {
-                noop.push_str("; rust-name-cp-invisible");
-            }
+            let noop = noop_annotation(rx, &matches, &rewritten, &can, &cp_invisible_canon);
+            done_mirror += 1;
             (
                 "DONE",
                 rewritten_path,
                 noop,
-                "canonical-name-match; equivalence unverified",
+                "empty-original-mirror; name match; original body carries no tokens (R2)"
+                    .to_string(),
                 "unknown",
+                String::new(),
             )
+        } else {
+            // Substance row: keep only real (non-stub) counterparts.
+            // R3 stub signals per match: declaration-only (size 0), mock
+            // marker, no-op pattern, micro body (<= 3 tokens with
+            // similarity < 0.2 against an original of >= 4 tokens).
+            let real_matches: Vec<usize> = matches
+                .iter()
+                .copied()
+                .filter(|&i| {
+                    let r = &rewritten[i];
+                    if r.size == 0 || r.stub_marked {
+                        return false;
+                    }
+                    if noop_check(rx, &r.body) != "clean" {
+                        return false;
+                    }
+                    if orig_tok_count >= STUB_MIN_ORIG_TOKENS
+                        && rw_tok_counts[i] <= STUB_MICRO_RW_TOKENS
+                        && seq_ratio_nojunk(&orig_tok_str, &rw_tokens[i]) < STUB_MICRO_SIM
+                    {
+                        return false;
+                    }
+                    true
+                })
+                .collect();
+            if real_matches.is_empty() {
+                stub_demoted += 1;
+                let decl_only = matches.iter().all(|&i| rewritten[i].size == 0);
+                let reason = if decl_only {
+                    "declaration-only; trait declaration without impl body (R3)"
+                } else {
+                    "stub-body; counterparts are mocked/no-op/trivial stubs (R3)"
+                };
+                (
+                    "NOT_STARTED",
+                    "-".to_string(),
+                    "-".to_string(),
+                    reason.to_string(),
+                    "-",
+                    String::new(),
+                )
+            } else if cited_by(&citations, &o.rel, o.line, &can) {
+                // R4a: a test cites this exact original file:line and
+                // imports the canonical name as a full segment.
+                let chosen = real_matches[0];
+                let rewritten_path =
+                    format!("{}:{}", rewritten[chosen].rel, rewritten[chosen].line);
+                let noop = noop_annotation(rx, &matches, &rewritten, &can, &cp_invisible_canon);
+                done_citation += 1;
+                (
+                    "DONE",
+                    rewritten_path,
+                    noop,
+                    "test-citation; test cites this file:line and imports the name (R4)"
+                        .to_string(),
+                    "unknown",
+                    String::new(),
+                )
+            } else if orig_multiplicity == 1 {
+                // Unique-name premise: name match + real counterpart.
+                let chosen = real_matches[0];
+                let rewritten_path =
+                    format!("{}:{}", rewritten[chosen].rel, rewritten[chosen].line);
+                let noop = noop_annotation(rx, &matches, &rewritten, &can, &cp_invisible_canon);
+                let sim = real_matches
+                    .iter()
+                    .map(|&i| seq_ratio_nojunk(&orig_tok_str, &rw_tokens[i]))
+                    .fold(f64::MIN, f64::max);
+                done_unique += 1;
+                (
+                    "DONE",
+                    rewritten_path,
+                    noop,
+                    "canonical-name-match; equivalence unverified".to_string(),
+                    "unknown",
+                    format!("body-sim={sim:.2}"),
+                )
+            } else {
+                // Collision: deferred to the similarity-winner pass (2).
+                let (best_sim, best_match) = real_matches
+                    .iter()
+                    .map(|&i| {
+                        let s = seq_ratio_nojunk(&orig_tok_str, &rw_tokens[i]);
+                        (s, i)
+                    })
+                    .max_by(|x, y| x.0.partial_cmp(&y.0).unwrap_or(std::cmp::Ordering::Equal))
+                    .unwrap_or((f64::MIN, 0));
+                sim_candidates.push((rows.len(), can.clone(), best_sim, best_match));
+                collision_unconfirmed += 1;
+                (
+                    "NOT_STARTED",
+                    "-".to_string(),
+                    "-".to_string(),
+                    "canonical-name-collision; attribution unconfirmed".to_string(),
+                    "-",
+                    String::new(),
+                )
+            }
         };
-        let ambient = o.rel.ends_with(".d.ts");
         rows.push(Row {
             id: format!("Q{idx:04}"),
             name: o.name.clone(),
@@ -789,9 +1146,76 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
             test_status,
             can,
             ambient,
+            sim_note,
             sort: None,
             batch: None,
         });
+    }
+
+    // Pass 2: similarity-winner resolution for colliding names. Per name the
+    // candidate with the strictly highest body similarity confirms as DONE
+    // when it reaches T=0.60; ties at the max confirm nothing (attribution
+    // unclear). Non-winners carry the sim detail in their reason.
+    let mut sim_by_name: HashMap<String, Vec<usize>> = HashMap::new();
+    for (ci, (_, can, _, _)) in sim_candidates.iter().enumerate() {
+        sim_by_name.entry(can.clone()).or_default().push(ci);
+    }
+    for (_, mut cis) in sim_by_name {
+        cis.sort_unstable();
+        let max_sim = cis
+            .iter()
+            .map(|&ci| sim_candidates[ci].2)
+            .fold(f64::MIN, f64::max);
+        let at_max: Vec<usize> = cis
+            .iter()
+            .copied()
+            .filter(|&ci| sim_candidates[ci].2 == max_sim)
+            .collect();
+        let winner = if max_sim >= SIM_CONFIRM_THRESHOLD && at_max.len() == 1 {
+            Some(at_max[0])
+        } else {
+            None
+        };
+        if let Some(ci) = winner {
+            let (row_pos, _, _, best_match) = sim_candidates[ci];
+            let r = &mut rows[row_pos];
+            r.status = "DONE";
+            r.rewritten = format!(
+                "{}:{}",
+                rewritten[best_match].rel, rewritten[best_match].line
+            );
+            r.reason = format!(
+                "canonical-name-collision-resolved; unique body-sim winner {max_sim:.2} >= {SIM_CONFIRM_THRESHOLD:.2} (R4)"
+            );
+            r.sim_note = format!("body-sim={max_sim:.2}");
+            r.test_status = "unknown";
+            let m: Vec<usize> = rust_by_canon.get(&r.can).cloned().unwrap_or_default();
+            r.noop = noop_annotation(rx, &m, &rewritten, &r.can, &cp_invisible_canon);
+            done_sim_winner += 1;
+            collision_unconfirmed -= 1;
+        }
+        // Non-winners (and every row of a tie/below-threshold group) carry
+        // the sim detail in their reason for the future re-review.
+        for &ci in &cis {
+            if Some(ci) == winner {
+                continue;
+            }
+            let (row_pos, _, sim, _) = sim_candidates[ci];
+            let r = &mut rows[row_pos];
+            r.reason = if at_max.len() > 1 && sim == max_sim {
+                format!(
+                    "canonical-name-collision; tied max body-sim={sim:.2}; attribution unconfirmed"
+                )
+            } else if max_sim >= SIM_CONFIRM_THRESHOLD {
+                format!(
+                    "canonical-name-collision; body-sim={sim:.2}; unique winner is another original; attribution unconfirmed"
+                )
+            } else {
+                format!(
+                    "canonical-name-collision; best body-sim={sim:.2} < {SIM_CONFIRM_THRESHOLD:.2}; attribution unconfirmed"
+                )
+            };
+        }
     }
 
     let done_idx: Vec<usize> = rows
@@ -806,20 +1230,25 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
         .filter(|(_, r)| r.status == "NOT_STARTED")
         .map(|(i, _)| i)
         .collect();
-    // Sort keys per FUNCTION_QUEUE: ambient last, size -> complexity ->
-    // dependencies (unknown, stable) -> testability (uniform) -> no_op_risk
-    // -> DOM/FFI -> original location (stable sort, as Python).
+    // Sort keys per FUNCTION_QUEUE (sort variant C, user decision): module
+    // (directory under `src/`, alphabetical — the reported safe default) ->
+    // complexity (easy->medium->complex) -> size -> dependencies (unknown,
+    // stable) -> testability (uniform) -> no_op_risk -> DOM/FFI -> original
+    // location; ambient `.d.ts` declarations placed last (stable sort, as
+    // Python). Module grouping surfaces complex functions next to their
+    // module peers instead of hiding them in a global size-ascending tail.
     ns_idx.sort_by(|&a, &b| {
         let ra = &rows[a];
         let rb = &rows[b];
         (
             u8::from(ra.ambient),
+            module_of(&ra.path),
+            cx_rank(ra.cx),
             if ra.size >= 0 {
                 ra.size
             } else {
                 SIZE_UNKNOWN_KEY
             },
-            cx_rank(ra.cx),
             risk_rank(ra.dom, ra.ffi, ra.ss, ra.cis),
             ra.dom != "no",
             ra.ffi != "no",
@@ -829,12 +1258,13 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
         )
             .cmp(&(
                 u8::from(rb.ambient),
+                module_of(&rb.path),
+                cx_rank(rb.cx),
                 if rb.size >= 0 {
                     rb.size
                 } else {
                     SIZE_UNKNOWN_KEY
                 },
-                cx_rank(rb.cx),
                 risk_rank(rb.dom, rb.ffi, rb.ss, rb.cis),
                 rb.dom != "no",
                 rb.ffi != "no",
@@ -844,20 +1274,88 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
             ))
     });
 
-    // Easy-batch assignment: batches of 5 in sorted order, non-ambient only.
-    let mut batch_no = 0usize;
-    let mut easy_seen = 0usize;
+    // Batch assignment (user decision): module-local groups in sorted order,
+    // numbering continuing the historical work-package sequence (B001-B060
+    // are closed packages, so labels start at B061): easy size <= 5 -> up to
+    // 10 per batch; easy size 6-19 -> 3 per batch; medium -> body-similarity
+    // clusters (anchor sim >= 0.50, max 4 members, dissimilar one-by-one);
+    // complex -> one per batch; ambient -> no batch.
+    let mut batch_no = BATCH_NO_START;
+    let mut cur_batch: Option<String> = None;
+    let mut cur_group = String::new();
+    let mut cur_batch_size = 0usize;
+    let mut cur_cap = 0usize;
+    let mut cluster_anchor: Option<usize> = None;
+    let mut easy_tiny_seen = 0usize;
+    let mut easy_small_seen = 0usize;
+    let mut medium_clusters = 0usize;
+    let mut complex_batches = 0usize;
     for (pos, &i) in ns_idx.iter().enumerate() {
         rows[i].sort = Some(pos + 1);
-        if rows[i].easy == "yes" && !rows[i].ambient {
-            if easy_seen.is_multiple_of(5) {
-                batch_no += 1;
-            }
-            rows[i].batch = Some(format!("B{batch_no:03}"));
-            easy_seen += 1;
-        } else {
+        let r = &rows[i];
+        if r.ambient {
             rows[i].batch = Some("-".to_string());
+            cur_batch = None;
+            cur_group.clear();
+            cluster_anchor = None;
+            continue;
         }
+        let module = module_of(&r.path);
+        let (group, cap) = if r.cx == "easy" {
+            if r.size <= EASY_TINY_MAX_SIZE {
+                (format!("easy-tiny:{module}"), EASY_TINY_BATCH)
+            } else {
+                (format!("easy-small:{module}"), EASY_SMALL_BATCH)
+            }
+        } else if r.cx == "medium" {
+            (format!("medium:{module}"), MEDIUM_CLUSTER_MAX)
+        } else {
+            (String::new(), 1) // complex: every row is its own batch
+        };
+        let join = if r.cx == "complex" {
+            false
+        } else if r.cx == "medium" {
+            match cluster_anchor {
+                Some(anchor) => {
+                    let a = &row_tok_strs[anchor];
+                    let b = &row_tok_strs[i];
+                    // Cheap upper bound before the full ratio: ratio <=
+                    // 2*min(len)/(lenA+lenB) for difflib-style matching.
+                    let bound = 2.0 * (a.len().min(b.len())) as f64 / (a.len() + b.len()) as f64;
+                    cur_group == group
+                        && cur_batch_size < cur_cap
+                        && bound >= MEDIUM_CLUSTER_SIM
+                        && seq_ratio_nojunk(a, b) >= MEDIUM_CLUSTER_SIM
+                }
+                None => false,
+            }
+        } else {
+            cur_group == group && cur_batch_size < cur_cap
+        };
+        if !join {
+            batch_no += 1;
+            cur_batch = Some(format!("B{batch_no:03}"));
+            cur_group = group;
+            cur_batch_size = 0;
+            cur_cap = cap;
+            match r.cx {
+                "medium" => {
+                    cluster_anchor = Some(i);
+                    medium_clusters += 1;
+                }
+                "complex" => complex_batches += 1,
+                _ => {}
+            }
+        }
+        if r.cx == "easy" {
+            if r.size <= EASY_TINY_MAX_SIZE {
+                easy_tiny_seen += 1;
+            } else {
+                easy_small_seen += 1;
+            }
+        }
+        cur_batch_size += 1;
+        rows[i].batch = cur_batch.clone();
     }
 
     let truly_flagged: Vec<usize> = done_idx
@@ -926,11 +1424,11 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push(format!("- `status=AUDITED-mechanical` {CHECKPOINT}; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent)."));
     out.push(format!("- Inventory: {} original `src` function occurrences ({} unique names, asserted equal to `compare_progress.py` `original`); {} rewritten-rust occurrences ({} unique names, superset of `compare_progress.py` `Rust={}`).", rows.len(), cp_original.len(), rewritten.len(), mine_rewritten.len(), cp_rewritten.len()));
     out.push(format!("- `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\\n]*\\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; {} real Rust names invisible: {}. Audit uses the corrected line-preserving extraction (superset asserted).", cp_invisible.len(), invisible_rendered));
-    out.push(format!("- Status occurrences: `DONE={done_count}` (canonical-name match AND the name unique among original occurrences; equivalence NOT verified), `NOT_STARTED={ns_count}` (of which {collision_revoked} name-collision revocations: a name shared by several originals cannot be attributed to one port, so such rows stay unconfirmed); unique-name remaining: `compare_progress` says {remaining_canon}, corrected audit says {remaining_accurate}; both recorded, neither is equivalence proof."));
-    out.push(format!("- Mechanical no-op check on matched Rust bodies: {} rows truly flagged (`noop:empty-body`/`noop:todo!/unimplemented!`/`noop:println-only`), {} rows `clean (mixed impls; others flagged)`; statuses NOT rewritten here; see `## Audited inventory` `notes`.", truly_flagged.len(), mixed_clean.len()));
+    out.push(format!("- Status occurrences: `DONE={done_count}` (confirmed ports: unique canonical-name match {done_unique}, R2 empty-original mirrors {done_mirror}, R4 test citations {done_citation}, R4 body-similarity winners {done_sim_winner}; equivalence NOT verified), `NOT_STARTED={ns_count}` (name miss, R1 ambient demotions {ambient_demoted}, R3 stub demotions {stub_demoted}, unconfirmed collisions {collision_unconfirmed}: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says {remaining_canon}, corrected audit says {remaining_accurate}; both recorded, neither is equivalence proof."));
+    out.push(format!("- Mechanical no-op check on matched Rust bodies: {} rows truly flagged (`noop:empty-body`/`noop:todo!/unimplemented!`/`noop:println-only`), {} rows `clean (mixed impls; others flagged)`; the confirmation cascade rewrites statuses (R3 demotes rows whose counterparts are all stubs; R1 demotes ambient name matches); see `## Audited inventory` `notes`.", truly_flagged.len(), mixed_clean.len()));
     out.push(format!("- `engine/`: {engine_files} files (observation); full Gecko tree; excluded from the name-based queue by `compare_progress.py` design and TODO source-of-truth (inference); whether engine equivalence is required is UNKNOWN; recorded, not dropped."));
     out.push("- `cargo-deny` 0.22.3 installed (`which cargo-deny` non-empty; observation, user-approved install); `deny.toml` fail-closed license allowlist (Apache-2.0/MIT/MPL-2.0/Unicode-3.0); Stop gate `cargo deny check` runs clean each batch. `cargo-audit` installed; `rea` CLI installed but REA MCP not in session toolset; ordinary complete-source analysis uses normal read-only tools (skill rule).".to_string());
-    out.push(format!("- Ambient `.d.ts` declarations among NOT STARTED: {ambient_ns} occurrences (observation; no body); kept with positions, sorted last, no easy batch assigned; whether they count as rewrite units is UNKNOWN (scope decision pending; user may override)."));
+    out.push(format!("- Ambient `.d.ts` declarations among NOT STARTED: {ambient_ns} occurrences (observation; no body); kept with positions, sorted last, no batch assigned; R1: ambient declarations never become DONE (not implementation units — name matches demote with reason `ambient-dts`); whether they count as rewrite units is UNKNOWN (scope decision pending; user may override)."));
     out.push("- `TODO NOT_STARTED` grep-line count differs from occurrence/name counts (different units); both recorded, neither is equivalence proof.".to_string());
     out.push(String::new());
     for sec in ["Required fields", "Sorting"] {
@@ -944,7 +1442,7 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push(String::new());
     out.push(format!("- Checkpoint `{CHECKPOINT}`; script `rewritten-rust/scripts/audit_functions.py`; read-only over `src`, `engine`, `rewritten-rust`; original not run; no downloads."));
     out.push("- Observation: name occurrences (path:line), measured body sizes (brace-match heuristic), DOM/FFI/SessionStore/ContextualIdentityService markers in cleaned code, engine file count, tool availability, `.d.ts` origin.".to_string());
-    out.push("- Inference: `DONE` = canonical-name match in rewritten-rust AND the canonical name unique among original occurrences (collision guard: a name shared by several originals cannot be attributed to one port; such rows stay NOT_STARTED; NOT equivalence proof); `NOT_STARTED` = name miss or name collision (absence NOT proven); `size`/`complexity` heuristics; engine scope exclusion; ambient `.d.ts` declarations (no body) are not implementation units: kept with positions, placed last in the sorted queue, no easy batch assigned, scope decision pending (user may override).".to_string());
+    out.push("- Inference: `DONE` = confirmed port via the cascade — unique canonical-name match with a real (non-stub) counterpart, R2 empty-original mirror, R4 test-origin citation, or R4 unique body-similarity winner >= 0.60 for colliding names (NOT equivalence proof); `NOT_STARTED` = name miss, R1 ambient declaration, R3 all-stub counterparts (mocked-marker/no-op/micro/declaration-only), or unconfirmed collision (absence NOT proven); `size`/`complexity` heuristics; engine scope exclusion; ambient `.d.ts` declarations (no body) are not implementation units: kept with positions, placed last in the sorted queue, no batch assigned, scope decision pending (user may override).".to_string());
     out.push("- Unknown: `dependencies` (no call graph computed), true behavioral equivalence, test status of `[DONE]` units, engine equivalence requirement, whether `.d.ts` ambient declarations count as rewrite units, REA evidence need (none for complete source).".to_string());
     out.push("- No `[DONE]` rewritten here; no positions lost; no fabricated entries; `Total duplicates=0` required after write.".to_string());
     out.push(String::new());
@@ -953,18 +1451,21 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push("| id | name | status | original_path | line | lang | size | dom | ffi | ss | cis | deps | testability | no_op_risk | complexity | easy | batch | sort | rewritten_path | current_rust | observation | inference | unknown | evidence | notes | checkpoint | test_status |".to_string());
     out.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|".to_string());
     for r in &rows {
-        let mut notes = if r.status == "DONE" && r.noop != "clean" {
-            r.noop.clone()
-        } else {
-            "-".to_string()
-        };
-        if r.ambient {
-            notes = (if notes != "-" {
-                format!("{notes}; ")
-            } else {
-                String::new()
-            }) + "ambient .d.ts declaration (no body)";
+        let mut notes_parts: Vec<String> = Vec::new();
+        if r.status == "DONE" && r.noop != "clean" {
+            notes_parts.push(r.noop.clone());
         }
+        if r.ambient {
+            notes_parts.push("ambient .d.ts declaration (no body)".to_string());
+        }
+        if !r.sim_note.is_empty() {
+            notes_parts.push(r.sim_note.clone());
+        }
+        let notes = if notes_parts.is_empty() {
+            "-".to_string()
+        } else {
+            notes_parts.join("; ")
+        };
         let risk = if r.ss == "yes" || r.cis == "yes" {
             "high"
         } else if r.dom == "yes" || r.ffi == "yes" {
@@ -1014,7 +1515,7 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push(String::new());
     out.push("## Sorted queue".to_string());
     out.push(String::new());
-    out.push(format!("NOT STARTED sorted by keys `size→rewrite_complexity→dependencies(unknown,stable)→testability(uniform)→no_op_risk→DOM/FFI→original_location`; smallest/easiest first; ambient `.d.ts` declarations (no body) placed last, no batch; easy batches of 5 in sorted order (non-ambient only); complex/medium sequential one-by-one. {ns_count} entries."));
+    out.push(format!("NOT STARTED sorted by keys `module(directory under src/, alphabetical)→rewrite_complexity(easy→medium→complex)→size→dependencies(unknown,stable)→testability(uniform)→no_op_risk→DOM/FFI→original_location`; ambient `.d.ts` declarations (no body) placed last, no batch; batches (module-local, numbering continues the historical work-package sequence from B061): easy size<=5 → up to 10 per batch, easy size 6-19 → 3 per batch, medium → body-similarity clusters (anchor sim >= 0.50, max 4 members; dissimilar one-by-one), complex → one per batch. {ns_count} entries."));
     out.push(String::new());
     out.push(
         "| sort | id | name | original | size | dom | ffi | easy | batch | reason |".to_string(),
@@ -1052,13 +1553,21 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     let medium_count = ns_idx.iter().filter(|&&i| rows[i].cx == "medium").count();
     let complex_count = ns_idx.iter().filter(|&&i| rows[i].cx == "complex").count();
     print_out(&format!(
-        "DONE={done_count} NOT_STARTED={ns_count} name_collision_revoked={collision_revoked} remaining_names_cp={remaining_canon} remaining_accurate={remaining_accurate} noop_truly_flagged={} noop_mixed={} engine_files={engine_files}",
+        "DONE={done_count} NOT_STARTED={ns_count} done_unique={done_unique} done_mirror_r2={done_mirror} done_citation_r4={done_citation} done_simwinner_r4={done_sim_winner} ambient_demoted_r1={ambient_demoted} stub_demoted_r3={stub_demoted} collision_unconfirmed={collision_unconfirmed} remaining_names_cp={remaining_canon} remaining_accurate={remaining_accurate} noop_truly_flagged={} noop_mixed={} engine_files={engine_files}",
         truly_flagged.len(),
-        mixed_clean.len()
+        mixed_clean.len(),
+        engine_files = engine_files
     ));
     print_out(&format!("cp_invisible={}", py_list_repr(&cp_invisible)));
     print_out(&format!(
-        "easy={easy_seen} batches={batch_no} medium={medium_count} complex={complex_count}"
+        "batches={} easy_tiny={} easy_small={} medium_clusters={} complex_singles={} medium={medium_count} complex={complex_count}",
+        batch_no - BATCH_NO_START,
+        easy_tiny_seen,
+        easy_small_seen,
+        medium_clusters,
+        complex_batches,
+        medium_count = medium_count,
+        complex_count = complex_count
     ));
     for &i in truly_flagged.iter().take(12) {
         print_out(&format!(

@@ -33,22 +33,8 @@ pub const LEGACY_FILE: &str = "zen-keyboard-shortcuts.json";
 /// `CONFLICT_ASK` at `ZenKeyboardShortcuts.sys.mjs:45`).
 pub const CONFLICT_ASK: &str = "ask";
 
-/// Clean-room `bindingFromAttributes(modifiers, key, keycode)` (Q1015).
-///
-/// Original `ZenKeyboardShortcuts.sys.mjs:220-222`:
-/// `return bindingFrom(modifiers ? modifiers.split(",") : [], key, keycode);`
-///
-/// The `modifiers` attribute string (consumer `defaultBindingOf`,
-/// `:260`: `keyEl.getAttribute("modifiers")` — `string | null`) is split
-/// on commas when truthy, else an empty name list is forwarded. JS truthiness
-/// folds `null`/`undefined`/`""` into the empty side; `Option<&str>` with an
-/// empty check is the exact fold (`"".split(",")` would give `[""]`, never
-/// reached). `key`/`keycode` are `getAttribute` results too (`string | null`,
-/// `:242-243`) and pass through untouched — their falsy folding belongs to
-/// the `bindingFrom` target (host side). The `bindingFrom` target (Q1013,
-/// own position, not yet implemented) is injected as a closure; the unit
-/// returns its result unchanged. `split(",")` semantics match Rust
-/// `split(',')` exactly (trailing/leading/double commas keep empty fields).
+/// Clean-room `bindingFromAttributes(modifiers, key, keycode)` (Q1015). Original `ZenKeyboardShortcuts.sys.mjs:220-222`
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn binding_from_attributes(
     modifiers: Option<&str>,
@@ -63,36 +49,15 @@ pub fn binding_from_attributes(
     binding_from(names, key, keycode)
 }
 
-/// Clean-room `get legacyFilePath()` (Q1018).
-///
-/// Original `ZenKeyboardShortcuts.sys.mjs:268-270`:
-/// `return PathUtils.join(PathUtils.profileDir, LEGACY_FILE);`
-///
-/// `PathUtils` is host state (XPCOM module): the profile directory and the
-/// join itself are injected. The unit pins the argument order (directory
-/// first, `LEGACY_FILE` second — observable through the seam's received
-/// pair), the pinned constant, and passes the join result through. The
-/// consumer `#migrateLegacyShortcuts` (`:557`) reads the path for
-/// `IOUtils.readJSON` — host side at the seam. No instance state is read
-/// (the getter body touches no `this` member), so there is no receiver.
+/// Clean-room `get legacyFilePath()` (Q1018). Original `ZenKeyboardShortcuts.sys.mjs:268-270`
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn legacy_file_path(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String {
     join(profile_dir, LEGACY_FILE)
 }
 
-/// Clean-room `getDefaultConflict(id)` (Q1024).
-///
-/// Original `ZenKeyboardShortcuts.sys.mjs:361-363`:
-/// `return CONFLICT_DEFAULT_BY_ID.get(id) ?? CONFLICT_ASK;`
-///
-/// The `CONFLICT_DEFAULT_BY_ID` map (module data, `:48-101`: ids grouped
-/// under `CONFLICT_ZEN`/`CONFLICT_WEBSITE`, flattened to id -> value) stays
-/// host-side behind the `conflict_of` seam; `Map.get` misses fold to `None`.
-/// The `??` default is the pinned `CONFLICT_ASK` (`"ask"`). Consumers:
-/// `getConflict` (`:354`) and `setConflict` (`:371`). `id` is a `string`
-/// per the JSDoc (`@param {string} id`); the unit validates nothing — a
-/// present entry passes through as-is (no `CONFLICT_VALUES` filtering
-/// inside this unit; that filtering lives in `getConflict`, host side).
+/// Clean-room `getDefaultConflict(id)` (Q1024). Original `ZenKeyboardShortcuts.sys.mjs:361-363`
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn get_default_conflict(id: &str, conflict_of: impl FnOnce(&str) -> Option<String>) -> String {
     conflict_of(id).unwrap_or_else(|| CONFLICT_ASK.to_string())

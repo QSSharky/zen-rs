@@ -26,12 +26,8 @@ impl WindowButtons {
     }
 }
 
-/// Clean-room `get actualWindowButtons()`.
-///
-/// Original `ZenVerticalTabsManager.mjs`: cached `__actualWindowButtons`, `isWindowsStyledButtons`,
-/// `document.querySelector`, `.titlebar-buttonbox-container` or `#nav-bar .titlebar-buttonbox-container`,
-/// `setAttribute("overflows","false")`, then cached return. No DOM/cache mutation; no unknown kind.
-/// Caller supplies cached and already-queried `querySelector` results. `None` no match.
+/// Clean-room `get actualWindowButtons()`. Original `ZenVerticalTabsManager.mjs`: cached `__actualWindowButtons`, `isWindowsStyledButtons`
+/// details: FUNCTIONS.md (actual_window_buttons).
 #[must_use]
 pub fn actual_window_buttons<'a>(
     cached: Option<&'a WindowButtons>,

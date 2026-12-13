@@ -17,11 +17,8 @@ impl WorkspaceButton {
     }
 }
 
-/// Clean-room `get activeIndex()` from `ZenSpaceIcons.mjs`.
-///
-/// `selected` numeric index into `toolbarbutton`s; returns `zen-workspace-id` or `None`.
-/// Original `i==selected`, `selected` attribute string; Rust `Option<usize>`, no `==` string coercion.
-/// No DOM/`querySelectorAll`/`getAttribute`, no `setAttribute`, no scroll, no unknown kind, no unsafe, no bounds/overflow.
+/// Clean-room `get activeIndex()` from `ZenSpaceIcons.mjs`. `selected` numeric index into `toolbarbutton`s; returns `zen-workspace-id` or `None`
+/// details: FUNCTIONS.md (active_index).
 #[must_use]
 pub fn active_index(buttons: &[WorkspaceButton], selected: Option<usize>) -> Option<&str> {
     let selected = selected?;

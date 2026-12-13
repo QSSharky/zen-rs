@@ -174,10 +174,8 @@ impl ZenSpaceManager {
     }
 }
 
-/// Clean-room `get activeWorkspace()`.
-///
-/// Original `ZenSpaceManager.mjs` `#activeWorkspace`; no `set activeWorkspace`, `getWorkspaces`, `Services.prefs`,
-/// `privateWindowOrDisabled`, DOM. `None` absent; no unknown kind; no unsafe/FFI/command.
+/// Clean-room `get activeWorkspace()`. Original `ZenSpaceManager.mjs` `activeWorkspace`; no `set activeWorkspace`, `getWorkspaces`, `Services.prefs`
+/// details: FUNCTIONS.md (active_workspace).
 #[must_use]
 pub fn active_workspace(manager: &ZenSpaceManager) -> Option<&str> {
     manager.active_workspace.as_deref()
@@ -236,11 +234,8 @@ impl WorkspaceElement {
     }
 }
 
-/// Clean-room `get activeWorkspaceElement()`.
-///
-/// Original `ZenSpaceManager.mjs` `workspaceElement(activeWorkspace)`, `document.getElementById(workspaceId)`;
-/// `typeof workspaceId!=="string"` uses `workspaceId?.uuid`, already normalized to `activeWorkspace` string.
-/// No DOM, no `#activeWorkspace` mutation, no unknown kind. `None` active workspace/no match.
+/// Clean-room `get activeWorkspaceElement()`. Original `ZenSpaceManager.mjs` `workspaceElement(activeWorkspace)`, `document.getElementById(workspaceId)`
+/// details: FUNCTIONS.md (active_workspace_element).
 #[must_use]
 pub fn active_workspace_element<'a>(
     active_workspace: Option<&str>,
@@ -252,9 +247,8 @@ pub fn active_workspace_element<'a>(
         .find(|element| element.id == workspace_id)
 }
 
-/// Clean-room `get activeWorkspaceIndicator()`.
-///
-/// Original `ZenSpaceManager.mjs` `activeWorkspaceElement?.indicator`; no DOM/`querySelector`/`setAttribute`/`removeAttribute`.
+/// Clean-room `get activeWorkspaceIndicator()`. Original `ZenSpaceManager.mjs` `activeWorkspaceElement?.indicator`; no DOM/`querySelector`/`setAttribute`/`removeAttribute`
+/// details: FUNCTIONS.md (active_workspace_indicator).
 #[must_use]
 pub fn active_workspace_indicator(
     active_workspace_element: Option<&WorkspaceElement>,
@@ -262,10 +256,8 @@ pub fn active_workspace_indicator(
     active_workspace_element.and_then(|element| element.indicator.as_ref())
 }
 
-/// Clean-room `get activeWorkspaceStrip()`.
-///
-/// Original `ZenSpaceManager.mjs`: if `!_hasInitializedTabsStrip`, `gBrowser.tabContainer.arrowScrollbox`;
-/// else `activeWorkspaceElement?.tabsContainer` (not `??`, `None` stays `None`). No DOM.
+/// Clean-room `get activeWorkspaceStrip()`. Original `ZenSpaceManager.mjs`: if `!_hasInitializedTabsStrip`, `gBrowser.tabContainer.arrowScrollbox`
+/// details: FUNCTIONS.md (active_workspace_strip).
 #[must_use]
 pub fn active_workspace_strip<'a>(
     has_initialized_tabs_strip: bool,

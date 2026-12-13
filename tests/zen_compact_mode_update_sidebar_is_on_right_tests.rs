@@ -7,10 +7,8 @@
 
 use rewritten_rust::zen::compact_mode::update_sidebar_is_on_right;
 
-/// Independent reference model: the observer callback as a pure function of
-/// the cache state and the pref value; returns (new state, whether the pref
-/// was read). The body is the unconditional write — no hit side, unlike the
-/// getter (Q0813).
+/// Clean-room port: Independent reference model: the observer callback as a pure function of the cache state and the pref value; returns (new state, whether the pref (Q0813)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 fn reference_update(cache: Option<bool>, pref: bool) -> (Option<bool>, bool) {
     let _ = cache; // the observed body reads no prior state
     (Some(pref), true)

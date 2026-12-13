@@ -101,25 +101,8 @@ impl ZenLibraryDragAndDrop {
     }
 }
 
-/// Landing support (`get #landingSupported()`,
-/// `src/zen/library/ZenLibraryDragAndDrop.mjs:206-208`, Q1081).
-///
-/// Observed body: `return AppConstants.platform === "macosx" &&
-/// !gReduceMotion;` — a private `#`-getter (queue position per the audit;
-/// the family's `#`-line blanking quirk is recorded, FINDINGS B021 notes).
-/// Both operands are window globals injected as carriers: `AppConstants
-/// .platform` (global list `zen.globals.mjs:60`; the compared value is
-/// `"macosx"` — exact `===` string equality; other observed domain values
-/// include `"win"` (`ZenKeyboardShortcuts.sys.mjs:178`); the domain beyond
-/// the compared values is unobserved at this position — recorded) and
-/// `gReduceMotion` (global list `zen.globals.mjs:301`; its definition site
-/// is browser chrome, unobserved within the audited `src/`; every observed
-/// use in `src/` is a boolean read — `if (gReduceMotion)` /
-/// `!gReduceMotion`, e.g. `ZenSpaceCreation.mjs:122`). The `&&`
-/// short-circuits: a non-`"macosx"` platform never reaches the motion
-/// operand (the carrier model draws no observable difference — recorded).
-/// Observed consumer: `#land` (`:215-218` — the early-return guard before
-/// the landing copy). No DOM, no FFI, no panic.
+/// Clean-room port: Landing support (`get landingSupported()`, `src/zen/library/ZenLibraryDragAndDrop.mjs:206-208`, Q1081)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn landing_supported(platform: &str, reduce_motion: bool) -> bool {
     platform == "macosx" && !reduce_motion

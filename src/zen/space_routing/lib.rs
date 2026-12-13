@@ -76,39 +76,8 @@ impl ZenSpaceRoutingManager {
     }
 }
 
-/// Clean-room port of the public
-/// `takesExternalUrisWithoutWindow` getter
-/// (`ZenSpaceRoutingManager.sys.mjs:426-428`, Q2360).
-///
-/// Original observation:
-/// ```js
-/// get takesExternalUrisWithoutWindow() {
-///     return true;
-/// }
-/// ```
-/// No JSDoc on the getter itself (the neighboring
-/// `handleExternalUri` method at `:409-424` carries JSDoc at
-/// `:401-408` — a separate method, not ported here). Public
-/// getter of class `nsZenSpaceRoutingManager` (`:19`;
-/// singleton `gZenSpaceRoutingManager = new
-/// nsZenSpaceRoutingManager()`, `:888`). Constant capability
-/// flag: the body returns `true` verbatim — "this manager
-/// takes external URIs without a window". Consumers (3, all
-/// host-side): the patched Gecko command-line handler
-/// (`BrowserContentHandler-sys-mjs.patch:117` — gate
-/// `!forcePrivate && !forceAllowDataURI &&
-/// lazy.gZenSpaceRoutingManager.takesExternalUrisWithoutWindow`
-/// hands URIs to `openExternalUrisAfterStartup` instead of
-/// opening a default window; `:142` — collects
-/// `zenExternalURIs` entries), and the xpcshell test
-/// (`browser_little_window_external_links.js:55` —
-/// `ok(gZenSpaceRoutingManager.takesExternalUrisWithoutWindow,
-/// ...)`). Constant-return shape precedent: B057
-/// `window_type` (constant returned verbatim, no seam).
-/// Sibling getter (observed only): `#storePath` (`:882`).
-/// No DOM, no FFI, no unsafe, no panic. Queue note:
-/// canonical name `takesExternalUrisWithoutWindow` covers 1
-/// original position (Q2360).
+/// Clean-room port of the public `takesExternalUrisWithoutWindow` getter (Q2360)
+/// details: FUNCTIONS.md (takes_external_uris_without_window).
 #[must_use]
 pub fn takes_external_uris_without_window() -> bool {
     true

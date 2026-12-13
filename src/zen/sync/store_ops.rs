@@ -12,22 +12,8 @@ pub enum SyncStoreOpDisposition {
     Ignored,
 }
 
-/// Clean-room `changeItemID()` of `ZenSpacesSyncStore`.
-///
-/// Original `src/zen/sync/ZenSpacesSync.sys.mjs:74`:
-/// `async changeItemID() {}` — empty override inside
-/// `class ZenSpacesSyncStore extends Store` (`:42`). The sibling `wipe()`
-/// override (`:70-72`, comment: "Never delete user data on an engine wipe.")
-/// shows the observed pattern: engine mutations that would rename or delete
-/// user data are intentionally suppressed for the Spaces store. The base
-/// `Store.changeItemID(id, newID)` API accepts two identifiers (call sites in
-/// `src/zen/tests/mochitests/sync/test_forms_store.js:97`,
-/// `test_addons_store.js:591`); the Spaces override ignores them. Rust models
-/// the accepted-and-discarded arguments explicitly (`&self`-free pure unit);
-/// no store mutation, no model access, no DOM, no FFI, no async runtime
-/// (the `async` keyword imposes no observable contract beyond ordering;
-/// recorded, not fabricated). `track_remaining_changes` separate original
-/// position.
+/// Clean-room `changeItemID()` of `ZenSpacesSyncStore`. Original `src/zen/sync/ZenSpacesSync.sys.mjs:74`
+/// details: FUNCTIONS.md (change_item_id).
 #[must_use]
 pub fn change_item_id(_id: &str, _new_id: &str) -> SyncStoreOpDisposition {
     SyncStoreOpDisposition::Ignored

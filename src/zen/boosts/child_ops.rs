@@ -25,22 +25,8 @@ pub struct NotifyPayload<'a> {
     pub msg: Option<&'a str>,
 }
 
-/// Clean-room `sendNotify(topic, msg = null)`.
-///
-/// Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:436-438`:
-/// `sendNotify(topic, msg = null) { this.sendAsyncMessage("ZenBoost:Notify",
-/// { topic, msg }); }` — the actor's notify dispatch: it wraps `topic` and
-/// `msg` (defaulting `msg` to `null`) into the `{ topic, msg }` payload and
-/// sends it under the fixed message name `"ZenBoost:Notify"`. The transport
-/// `sendAsyncMessage` is an actor-base-class method (FFI boundary, not
-/// defined in this file) and is outside the modeled domain — it is injected
-/// as `impl FnOnce` (closure-injection precedent: `observe`,
-/// `on_inspector_button_pressed`). The JS default parameter `msg = null`
-/// corresponds to `None`; observed call sites pass either one argument
-/// (`:230`/`:231` `sendNotify("zap-list-update")` → `msg = None`) or two
-/// (`:315` `sendNotify("selector-picker-state-update", "onenable")`). No
-/// DOM, no FFI, no command execution, no panic. Queue note: canonical name
-/// `sendNotify` covers 1 original position (Q0674).
+/// Clean-room `sendNotify(topic, msg = null)`. Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:436-438` (Q0674)
+/// details: archive/FUNCTIONS_modules_B033.md.
 pub fn send_notify(
     topic: &str,
     msg: Option<&str>,
@@ -49,19 +35,8 @@ pub fn send_notify(
     send_async_message(ZEN_BOOST_NOTIFY_MESSAGE, NotifyPayload { topic, msg });
 }
 
-/// Clean-room `onPickerSelection(cssSelector)`.
-///
-/// Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:318-320`:
-/// `onPickerSelection(cssSelector) { this.sendNotify("selector-picker-picked",
-/// cssSelector); }` — the picker-selection handler: one selection performs
-/// exactly one `sendNotify` dispatch with the fixed topic
-/// `"selector-picker-picked"` and the selected `cssSelector` as `msg`. It is
-/// bound as a callback at `:309` (`this.onPickerSelection.bind(this)`).
-/// The `sendNotify` method is a dependency of this position — it is injected
-/// as `impl FnOnce(&str, Option<&str>)` representing a `sendNotify(topic,
-/// msg)` call (closure-injection precedent). No DOM, no FFI, no command
-/// execution, no panic. Queue note: canonical name `onPickerSelection`
-/// covers 1 original position (Q0664).
+/// Clean-room `onPickerSelection(cssSelector)`. Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:318-320` (Q0664)
+/// details: archive/FINDINGS_batches_B033.md.
 pub fn on_picker_selection(
     css_selector: &str,
     send_notify_dispatch: impl FnOnce(&str, Option<&str>),
@@ -93,28 +68,8 @@ pub struct ZapBarUpdatePayload<'a> {
     pub entries: &'a [ZapBarEntry],
 }
 
-/// Clean-room `sendZapBarUpdate(entries)`.
-///
-/// Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:404-406`:
-/// `sendZapBarUpdate(entries) { this.#sendToZapBar("ZenBoost:ZapBarUpdate",
-/// { entries }); }` — the zap-bar dispatch: it wraps the `entries` array into
-/// the `{ entries }` payload object and sends it under the fixed message name
-/// `"ZenBoost:ZapBarUpdate"` (observed constant `:405`). The transport
-/// `#sendToZapBar(name, data)` (`:415-421`) IS a queue position (Q0672,
-/// corrected B033 — the B006-era note "not a queue position" predates the
-/// current audit numbering; private `#`-methods ARE captured); its own unit
-/// is a separate future position, and it is injected here as
-/// `impl FnOnce(&str, ZapBarUpdatePayload)`. Its own body is target-side and
-/// recorded, not modeled: `try { this.sendAsyncMessage(name, data); } catch {
-/// // Actor already destroyed. }` — a message that can no longer be sent is
-/// dropped (`:408-414` doc; `sendAsyncMessage` is an actor-base-class method,
-/// FFI boundary, outside the modeled domain — same as `send_notify` B006).
-/// Observed caller: `this.zenBoostsChild.sendZapBarUpdate(entries);`
-/// (`ZenZapOverlayChild.sys.mjs:181`, entries built `:171-178`) — a separate
-/// position. Observed contract: one call = exactly one `#sendToZapBar`
-/// dispatch with the fixed name and the `{ entries }` payload. No DOM, no
-/// FFI, no command execution, no panic. Queue note: canonical name
-/// `sendZapBarUpdate` covers 1 original position (Q0671).
+/// Clean-room `sendZapBarUpdate(entries)`. Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:404-406` (Q0671,Q0672)
+/// details: archive/FINDINGS_batches_B033.md.
 pub fn send_zap_bar_update(
     entries: &[ZapBarEntry],
     send_to_zap_bar: impl FnOnce(&str, ZapBarUpdatePayload),
@@ -153,33 +108,8 @@ pub struct ZapSelectorAddPayload<'a> {
     pub mode: &'a str,
 }
 
-/// Clean-room `addZapSelector(selector, mode = "zap")`.
-///
-/// Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:326-334`:
-/// `addZapSelector(selector, mode = "zap") { const domain =
-/// this.#hostWithoutPort; this.sendQuery("ZenBoost:ZapSelector", { action:
-/// "add", selector, domain, mode }); }` — one call performs exactly one
-/// `sendQuery` dispatch under the fixed message name `"ZenBoost:ZapSelector"`
-/// (`:328`) with the `{ action: "add", selector, domain, mode }` payload
-/// (`:329-332`; doc `:322-325`: `"zap" hides the selection, "focus" hides
-/// everything else`). The JS default parameter `mode = "zap"` corresponds to
-/// `None` → `"zap"`; observed callers: `ZenZapOverlayChild.sys.mjs:133`
-/// (one argument → default `"zap"`) and `:144` (two arguments with `mode`).
-/// The `#hostWithoutPort` getter (`:195-198`: `this.browsingContext.topWindow
-/// ?.location.host` → `host?.split(":")[0]`) IS a queue position (Q0656,
-/// corrected B033 — the B006-era note "not a queue position" predates the
-/// current audit numbering; private `#`-methods ARE captured) and is modeled
-/// as `host_without_port` in this file; its result is host state (the
-/// browsing context's DOM/FFI side) — injected here as the computed
-/// `domain: Option<&str>` (`None` models JS `undefined`), not recomputed
-/// here. The transport
-/// `sendQuery` is a `JSWindowActorChild` base-class method (`extends
-/// JSWindowActorChild`, `:13`) — FFI boundary, outside the modeled domain
-/// (same as `send_notify`'s `sendAsyncMessage`, B006); this position is
-/// fire-and-forget (no `return`, contrast `getZapSelectors` `:212` which
-/// returns the query promise — the promise side is not observed here). No
-/// DOM, no FFI, no command execution, no panic. Queue note: canonical name
-/// `addZapSelector` covers 1 original position (Q0665).
+/// Clean-room `addZapSelector(selector, mode = "zap")`. Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:326-334` (Q0656,Q0665)
+/// details: archive/FUNCTIONS_modules_B033.md.
 pub fn add_zap_selector(
     selector: &str,
     domain: Option<&str>,
@@ -197,30 +127,8 @@ pub fn add_zap_selector(
     );
 }
 
-/// Clean-room `get #hostWithoutPort()` — the port-less host of the current
-/// page, used as the `domain` field of the zap/selector messages.
-///
-/// Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:195-198`:
-/// `get #hostWithoutPort() { const host =
-/// this.browsingContext.topWindow?.location.host; return host?.split(":")[0];
-/// }` — the host value is host state (the browsing context's DOM/FFI side:
-/// `browsingContext.topWindow?.location.host`) and is injected as the
-/// argument here; `None` models JS `undefined`/null short-circuit (the `?.`
-/// chain yields `undefined` when `topWindow` or `location` is absent, and
-/// `host?.split(...)` then yields `undefined` — no port-strip happens). For a
-/// present host the result is the substring before the first `":"`: JS
-/// `host?.split(":")[0]` — `split` always yields at least one element, so
-/// index `[0]` is always present. The model uses `split_once(':')`: with a
-/// colon it returns the before-part (identical to `split(":")[0]`); without
-/// one it returns the whole host (identical — `split` yields `[host]`). `":"`
-/// is ASCII, so every split point is a UTF-8 char boundary — no panic, no
-/// bounds access. Observed call sites (all `const domain =
-/// this.#hostWithoutPort;`): `:207` (`getZapSelectors`), `:327`
-/// (`addZapSelector`), `:341` (`clearZapSelectors`), `:356`
-/// (`removeZapSelector`). Pure string function; scheme-like host values
-/// (`"javascript:alert(1)"` etc.) are plain substrings — nothing is parsed or
-/// executed. No DOM, no FFI, no command execution, no panic. Queue note:
-/// canonical name `hostWithoutPort` covers 1 original position (Q0656).
+/// Clean-room `get hostWithoutPort()` — the port-less host of the current page, used as the `domain` field of the zap/selector messages (Q0656)
+/// details: archive/FUNCTIONS_modules_B033.md.
 pub fn host_without_port(host: Option<&str>) -> Option<&str> {
     host.map(|h| h.split_once(':').map_or(h, |(before, _)| before))
 }

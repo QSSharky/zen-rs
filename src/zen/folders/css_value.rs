@@ -13,17 +13,8 @@ pub enum CssPropertyValue {
     Text(String),
 }
 
-/// Clean-room `toCssValue(prop, value)` inner helper of `#animateItem`.
-///
-/// Original `src/zen/folders/ZenFolders.mjs:1587-1590`:
-/// `(prop, value) => typeof value === "number" && prop !== "opacity"
-///   ? `${value}px` : String(value)`.
-/// Numbers get the `px` suffix except `opacity` (unitless); non-numbers pass
-/// through as `String(value)`. Rust `Display` approximates JS shortest
-/// round-trip number formatting for finite values; `Infinity`/`-Infinity`
-/// formatting diverges from JS (`inf` vs `Infinity`) and `-0.0` prints `-0`
-/// vs JS `0` — recorded divergences, not fabricated. No DOM, no
-/// `window.getComputedStyle`, no animation, no `requestAnimationFrame`.
+/// Clean-room `toCssValue(prop, value)` inner helper of `animateItem`. Original `src/zen/folders/ZenFolders.mjs:1587-1590`
+/// details: FUNCTIONS.md (to_css_value).
 #[must_use]
 pub fn to_css_value(prop: &str, value: &CssPropertyValue) -> String {
     match value {

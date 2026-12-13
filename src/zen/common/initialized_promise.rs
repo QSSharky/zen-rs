@@ -55,26 +55,8 @@ pub struct InitializedResolvers {
     pub resolve: InitializedResolve,
 }
 
-/// Clean-room `promiseInitialized` getter.
-///
-/// Originals (identical shape, two classes):
-/// `src/zen/common/modules/ZenSessionStore.mjs:17-19` —
-/// `get promiseInitialized() { return this.#initialized.promise; }`, doc
-/// `:14-16`: "Resolves once Firefox's SessionStore has finished
-/// initializing."; and `src/zen/common/modules/ZenStartup.mjs:26-28` —
-/// `get promiseInitialized() { return this.#initialized.promise; }`, doc
-/// `:22-25`: "Resolves once the window has been laid out, the session
-/// restored and every startup-ordered Zen feature initialized." The getter is
-/// a pure member read of `#initialized` (constructed `:8` / `:18` via
-/// `Promise.withResolvers()`); the instance is host state and is not
-/// fabricated — the observed resolvers object is injected as a carrier.
-/// No JS runtime semantics are fabricated: no `withResolvers` machinery, no
-/// then/await, no event loop (marketplace.rs / `ToastShowPromise` B009
-/// precedent). Observed contract: one read = the `.promise` member, verbatim,
-/// no side effects. Queue note: canonical name `promiseInitialized` covers 2
-/// original positions (Q0650 `ZenSessionStore.mjs:17`, Q0657
-/// `ZenStartup.mjs:26`) — both bodies read identically; equivalence observed
-/// at both, name-matched coverage recorded. No DOM, no FFI, no panic.
+/// Clean-room `promiseInitialized` getter. Originals (identical shape, two classes) (Q0650,Q0657)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn promise_initialized(resolvers: &InitializedResolvers) -> InitializedPromise {
     resolvers.promise

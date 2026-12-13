@@ -33,10 +33,8 @@ pub struct AdoptedButtons {
     pub clone: u64,
 }
 
-/// Observed scalar members of the `motion.animate` config literal (`ZenLibrary.mjs:606-609`):
-/// `type: "spring"`, `stiffness: 720`, `damping: 47`, `mass: 1.2`. The values are pinned by the
-/// future `animateProgress` unit (Q1056) — this carrier records the shape. The callback members
-/// `onUpdate`/`onComplete` stay on the caller's seam side (closures captured there).
+/// Clean-room port: Observed scalar members of the `motion.animate` config literal (`ZenLibrary.mjs:606-609`): `type: "spring"`, `stiffness: 720`, `damping: 47`, `mass: 1.2`. The values are pinned by the (Q1056)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub struct SpringConfig {
     pub kind: &'static str,
     pub stiffness: f64,
@@ -91,15 +89,8 @@ impl ZenLibrary {
     }
 }
 
-/// Clean-room `get activeSection()` (Q1047).
-///
-/// Original `ZenLibrary.mjs:229-231`: `return this.zenLibrarySections[this.activeTab];` — a plain
-/// key lookup; a missing key folds `undefined` -> `None` (the constructor pins the key at `:117`,
-/// but the getter must not assume it). Zero consumers observed in `src/` (recorded). The
-/// non-generic signature keeps the audit's `RS_FUNC_RE` visible — the scaffold's generic
-/// `active_section<'a, T>` was invisible to the canonical-name match (generic-blindness
-/// workaround, B004/B007 precedent; TODO.md:191 was already `[DONE]` while Q1047 stayed
-/// `[NOT STARTED]`).
+/// Clean-room `get activeSection()` (Q1047). Original `ZenLibrary.mjs:229-231`: `return this.zenLibrarySections[this.activeTab];` — a plain
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn active_section(library: &ZenLibrary) -> Option<&dyn ZenLibrarySection> {
     library
@@ -108,26 +99,15 @@ pub fn active_section(library: &ZenLibrary) -> Option<&dyn ZenLibrarySection> {
         .map(|section| &**section)
 }
 
-/// Clean-room `get activeTab()` without `this`.
-///
-/// Original `ZenLibrary.mjs` `_activeTab`; no `Services.prefs`/`_mounted`; `set activeTab` not included.
+/// Clean-room `get activeTab()` without `this`. Original `ZenLibrary.mjs` `_activeTab`; no `Services.prefs`/`_mounted`; `set activeTab` not included
+/// details: FUNCTIONS.md (active_tab).
 #[must_use]
 pub fn active_tab(library: &ZenLibrary) -> &str {
     library.active_tab.as_str()
 }
 
-/// Clean-room `static get libraryProgress()` (Q1040).
-///
-/// Original `ZenLibrary.mjs:191-193`:
-/// `return this.getInstance()?.openProgress;`
-///
-/// `getInstance()` (static, `:52-55`: `this.instance ??= document.
-/// querySelector("zen-library")`) is folded host-side into the
-/// `Option<&ZenLibrary>` parameter; the `?.` short-circuit is observable:
-/// the `open_progress_of` seam fires only for `Some`. The `openProgress`
-/// getter (Q1048, own position, `:233-235`) reads the `#progress` field
-/// (number; init `0` at `:70`); `f64` is the exact JS number fold. Tests
-/// consume `Library.libraryProgress === 1 / === 0` (number comparisons).
+/// Clean-room `static get libraryProgress()` (Q1040). Original `ZenLibrary.mjs:191-193`
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn library_progress(
     instance: Option<&ZenLibrary>,
@@ -136,20 +116,8 @@ pub fn library_progress(
     instance.map(open_progress_of)
 }
 
-/// Clean-room `static get libraryOnRight()` (Q1041).
-///
-/// Original `ZenLibrary.mjs:195-197`:
-/// `return this.getInstance()?.#libraryOnRight;`
-///
-/// The private `#libraryOnRight` getter (Q1051, own position, `:304-306`)
-/// reads host state `gZenVerticalTabsManager._prefsRightSide` (lazy pref
-/// getter for `zen.tabs.vertical.right-side`, default `false` — observed
-/// `ZenVerticalTabsManager.mjs:264-270`); it stays behind the `on_right_of`
-/// seam. The `?.` short-circuit is observable: the seam fires only for
-/// `Some`. The same canonical name covers queue positions Q1041 (this
-/// static getter) and Q1051 (the private instance getter, name-matched —
-/// equivalence unverified there); instance consumers `:247/:254/:273` read
-/// the private getter directly.
+/// Clean-room `static get libraryOnRight()` (Q1041). Original `ZenLibrary.mjs:195-197`
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn library_on_right(
     instance: Option<&ZenLibrary>,
@@ -158,58 +126,29 @@ pub fn library_on_right(
     instance.map(on_right_of)
 }
 
-/// Clean-room `get openProgress()` (Q1048).
-///
-/// Original `ZenLibrary.mjs:233-235`: `return this.#progress;` — a plain private field read;
-/// `#progress` is a number, init `0` (`:70`); the carrier field `progress` is that member. The
-/// setter (Q1049, `:237`, size 62, medium — window-button-stealing logic) shares the canonical
-/// name `open_progress`: name-matched via the canonical name, equivalence unverified there
-/// (multi-position rule, Q1051 precedent). Consumers: `:188` (`> 0.001`), `:192`
-/// (`libraryProgress`), `:552`/`:600`/`:605`/`:614`/`:664`/`:749` (the `animateProgress` family).
+/// Clean-room `get openProgress()` (Q1048). Original `ZenLibrary.mjs:233-235`: `return this.progress;` — a plain private field read
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn open_progress(library: &ZenLibrary) -> f64 {
     library.progress
 }
 
-/// Clean-room `get #hasAdoptedButtons()` (Q1050).
-///
-/// Original `ZenLibrary.mjs:300-302`: `return this.#originalButtonsNextSibling !== null;`.
-/// Domain: `null` (init `:64`, reset `:450`) or an object (`:414`) — `undefined` never occurs,
-/// so `!== null` folds exactly to `Option::is_some` (no falsy-vs-strict subtlety: the stored
-/// value is either `null` or a truthy object). Consumers: `:408`/`:438` — the adopt/restore
-/// guards (those methods' own positions are absent from the queue; hash-prefixed lines get
-/// blanked by the audit's comment filter).
+/// Clean-room `get hasAdoptedButtons()` (Q1050). Original `ZenLibrary.mjs:300-302`: `return this.originalButtonsNextSibling !== null;`
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn has_adopted_buttons(library: &ZenLibrary) -> bool {
     library.original_buttons_next_sibling.is_some()
 }
 
-/// Clean-room `createRenderRoot()` (Q1067).
-///
-/// Original `ZenLibrary.mjs:845-847`: `return this;` — the MozLitElement render root is the host
-/// element itself (light DOM, no shadow root; the class extends `MozLitElement`, `:50`). The
-/// identity is the whole observable: the same object comes back, never a copy. Consumer: the
-/// external LitElement/MozLitElement render pipeline. Multi-position coverage (recorded):
-/// Q1067 (this unit — implemented as the model), Q1195 (`ZenLibrarySearchSection.mjs:47`) and
-/// Q1227 (`ZenLibrarySpacesSection.mjs:158`) — name-matched via the canonical name, bodies
-/// observed identical (`return this;`), equivalence unverified there.
+/// Clean-room `createRenderRoot()` (Q1067). Original `ZenLibrary.mjs:845-847`: `return this;` — the MozLitElement render root is the host
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn create_render_root(library: &ZenLibrary) -> &ZenLibrary {
     library
 }
 
-/// Clean-room `gZenUIManager.motion.animate` call boundary (Q1058).
-///
-/// Original `ZenLibrary.mjs:604-622` (inside `static animateProgress`, Q1056):
-/// `lib.#springControls = gZenUIManager.motion.animate(lib.openProgress, target, {...})` — three
-/// observed arguments (start, target, config literal); the result is stored as-is. `motion` is
-/// the lazily-imported vendored minified library (`ZenUIManager.mjs:111-114`,
-/// `chrome://browser/content/zen-vendor/motion.min.mjs`) — external to the audited `src/`, so
-/// the service sits behind the `run` seam and this unit forwards arguments and result as-is.
-/// Multi-position coverage (recorded): Q1058 (this unit — the library call site, concrete shape)
-/// and Q2117 (`ZenWelcome.mjs:73-75`: `function animate(...args) { return getMotion().animate(...args); }`
-/// — a variadic forwarder to the same service) — name-matched via the canonical name, equivalence
-/// unverified there.
+/// Clean-room `gZenUIManager.motion.animate` call boundary (Q1058). Original `ZenLibrary.mjs:604-622` (inside `static animateProgress`, Q1056)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn animate(
     from: f64,

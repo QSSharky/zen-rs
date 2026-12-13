@@ -61,12 +61,8 @@ pub struct MediaCardRequest {
     pub controller_id: String,
 }
 
-/// Clean-room `activateMediaControls(mediaController, browser)`.
-///
-/// Original `ZenMediaController.sys.mjs` returns early if no active controller,
-/// `#cards.has(mediaController.id)`, or `#cardForBrowser(browser)`;
-/// otherwise `#addCard(mediaController.id, browser, mediaController)`.
-/// Here returns `Some(MediaCardRequest)` instead of DOM `#addCard`; `None` = no card.
+/// Clean-room `activateMediaControls(mediaController, browser)`. Original `ZenMediaController.sys.mjs` returns early if no active controller
+/// details: FUNCTIONS.md (activate_media_controls).
 #[must_use]
 pub fn activate_media_controls(
     media_controller: Option<&MediaController>,

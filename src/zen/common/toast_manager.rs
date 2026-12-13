@@ -73,35 +73,8 @@ impl ToastTimeoutStore {
     }
 }
 
-/// Schedule the auto-hide of a toast (`#scheduleHide`,
-/// `ZenToasts.mjs:109-112`, Q0760).
-///
-/// Original observation:
-/// ```js
-/// #scheduleHide(messageId, hide, timeout) {
-///     this.#clearTimer(messageId);
-///     this.#timeouts.set(messageId, setTimeout(hide, timeout));
-/// }
-/// ```
-/// Doc-free private helper; observed call sites: the `show()` mouseout
-/// re-arm (`:56-58`:
-/// `toast.addEventListener("mouseout", () => this.#scheduleHide(messageId, hide, timeout))`)
-/// and the plain tail of `show()` (`:69`:
-/// `this.#scheduleHide(messageId, hide, timeout);`). The `timeout`
-/// argument originates target-side in `show()` as
-/// `options.timeout || DEFAULT_TOAST_TIMEOUT_MS` (`:39`, constant `:5` =
-/// `2000`) — host state at this position, injected as `f64` (the JS
-/// number domain; no coercion, no panic).
-///
-/// Observed contract, pinned: the pending-timer clear runs FIRST (the
-/// `show()` head comment `:31-33`: "A pending auto-hide for this message
-/// must not fire while the toast is being (re)animated below, or it would
-/// remove the element mid-animation"), then exactly one `setTimeout`
-/// dispatch with the same `hide` and `timeout`, then the map entry is
-/// (over-)written under the message id. `#clearTimer` (Q0759) is a
-/// separate queue position — its get/clear/delete internals are not
-/// modeled here; the seam is the injected closure (B005/B006 precedent).
-/// No DOM, no FFI, no panic.
+/// Clean-room port: Schedule the auto-hide of a toast (`scheduleHide`, `ZenToasts.mjs:109-112`, Q0760)
+/// details: archive/FUNCTIONS_modules_B034.md.
 pub fn schedule_hide(
     store: &mut ToastTimeoutStore,
     message_id: &str,

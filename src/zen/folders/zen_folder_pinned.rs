@@ -11,14 +11,8 @@ pub enum PinnedSetterDisposition {
     Ignored,
 }
 
-/// Clean-room `ZenFolder` `pinned` property.
-///
-/// Original `src/zen/folders/ZenFolder.mjs`: `get pinned()` (lines 207-209) returns
-/// `this.isZenFolder`; `set pinned(value) {}` (line 218) with comment lines 211-217:
-/// intentionally ignores attempts to change the pinned state; ZenFolder "pinned"
-/// status derives from its type (`isZenFolder`) and cannot be changed externally.
-/// The `&self` setter enforces the invariant at the type level. No DOM, no events,
-/// no `querySelector`, no attribute mutation. `to_css_value` separate unit.
+/// Clean-room `ZenFolder` `pinned` property. Original `src/zen/folders/ZenFolder.mjs`: `get pinned()` (lines 207-209) returns
+/// details: FUNCTIONS.md (ZenFolderPinned).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ZenFolderPinned {
     pub is_zen_folder: bool,

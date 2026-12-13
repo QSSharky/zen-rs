@@ -221,6 +221,23 @@ fn python_trim(s: &str) -> &str {
 /// extension. For the canonical names used here (< 200 chars) it is inert;
 /// the heuristic is kept for fidelity on pathological inputs.
 pub fn seq_ratio(a: &str, b: &str) -> f64 {
+    seq_ratio_core(a, b, true)
+}
+
+/// `difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()` equivalent:
+/// identical to [`seq_ratio`] minus the autojunk heuristic. Body similarity
+/// (the audit_functions confirmation cascade) compares long token-normalized
+/// strings, where autojunk (>= 200 chars, frequent elements excluded) would
+/// discard the whitespace-heavy token soup and collapse genuine matches —
+/// observed during the B060+ confirmation pilot (true ports scoring ~0.01 on
+/// long bodies). [`seq_ratio`] keeps autojunk for name-level difflib
+/// fidelity; `check_duplicates` compares short canonical names, where the
+/// heuristic is inert either way.
+pub fn seq_ratio_nojunk(a: &str, b: &str) -> f64 {
+    seq_ratio_core(a, b, false)
+}
+
+fn seq_ratio_core(a: &str, b: &str, autojunk: bool) -> f64 {
     let ac: Vec<char> = a.chars().collect();
     let bc: Vec<char> = b.chars().collect();
     if ac.is_empty() && bc.is_empty() {
@@ -231,7 +248,7 @@ pub fn seq_ratio(a: &str, b: &str) -> f64 {
         b2j.entry(c).or_default().push(i);
     }
     let mut bjunk: std::collections::HashSet<char> = std::collections::HashSet::new();
-    if bc.len() >= 200 {
+    if autojunk && bc.len() >= 200 {
         let threshold = bc.len() / 100;
         for (c, idxs) in &b2j {
             if idxs.len() > threshold {

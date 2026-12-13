@@ -20,17 +20,8 @@ pub struct ContentHandlerLink {
     pub triggering_principal: u64,
 }
 
-/// Clean-room `linkData(link)`.
-///
-/// Original `src/zen/common/actors/ZenContentHandlerParent.sys.mjs:59-61`:
-/// `#linkData({ url, triggeringPrincipal }) { return { url, triggeringPrincipal }; }`
-/// — a pure destructuring/repack: the returned object carries exactly the
-/// two observed fields, each passed through untouched (identity contract:
-/// output field === input field). No transformation, no validation, no
-/// fabrication of field meanings beyond the two observed keys; the carrier
-/// fields are opaque handles. No DOM, no FFI, no navigation, no panic
-/// (pure struct construction over `Copy` data). Queue note: canonical name
-/// `linkData` covers 1 original position (Q0690).
+/// Clean-room `linkData(link)`. Original `src/zen/common/actors/ZenContentHandlerParent.sys.mjs:59-61` (Q0690)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn link_data(input: ContentHandlerLink) -> ContentHandlerLink {
     ContentHandlerLink {

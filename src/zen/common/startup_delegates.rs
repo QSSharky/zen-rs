@@ -35,31 +35,8 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SweepAnimationPromise;
 
-/// Clean-room `playWindowSweepAnimation()`.
-///
-/// Original `src/zen/common/modules/ZenStartup.mjs:231-233`:
-/// `playWindowSweepAnimation() { return playWindowSweepAnimation(); }` — doc
-/// `:227-230`: "Entry point for privileged modules (e.g. the sync applier) to
-/// play the update sweep animation in this window." Pure delegation to the
-/// imported free function (import `:7` from `./ZenUpdates.mjs`); the target
-/// (`ZenUpdates.mjs:71`, async) is a separate queue position and is not
-/// modeled — no fabricated DOM. Observed call sites of the method:
-/// `src/zen/sync/ZenSpacesSyncApplier.sys.mjs:210`
-/// (`win.gZenStartup.playWindowSweepAnimation();`) and
-/// `src/zen/share/ZenShareManager.mjs:780`
-/// (`gZenStartup.playWindowSweepAnimation();`) — both fire-and-forget; the
-/// target itself is also awaited directly inside
-/// `createWindowUpdateAnimation` (`ZenUpdates.mjs:64`). The target function
-/// is host state — the dispatch is injected as `impl FnOnce` (B005/B006
-/// precedent). Observed contract: one call = exactly one target dispatch, no
-/// arguments, and the returned handle is the target's result verbatim. Queue
-/// coverage note (recorded, same mechanism as B008/B009-Q2106): canonical
-/// name `playWindowSweepAnimation` covers 2 original positions — Q0665 (the
-/// delegation, implemented here) and Q0703 (the target
-/// `src/zen/common/modules/ZenUpdates.mjs:71`, size 40, medium, DOM body)
-/// marked DONE via canonical-name-match ("equivalence unverified"); the
-/// target's DOM/animation body is not implemented by this delegation unit —
-/// future work. No DOM, no FFI, no panic.
+/// Clean-room `playWindowSweepAnimation()`. Original `src/zen/common/modules/ZenStartup.mjs:231-233` (Q0665,Q0703,Q2106)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn play_window_sweep_animation(
     play_window_sweep_animation: impl FnOnce() -> SweepAnimationPromise,

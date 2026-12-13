@@ -12,18 +12,8 @@ pub enum SyncTrackerOpDisposition {
     NoBehavior,
 }
 
-/// Clean-room `trackRemainingChanges()` of `ZenSpacesSyncTracker`.
-///
-/// Original `src/zen/sync/ZenSpacesSync.sys.mjs:176`:
-/// `async trackRemainingChanges() {}` — empty override inside
-/// `class ZenSpacesSyncTracker extends Tracker` (`:82`; tracker diffs
-/// projections against the last-uploaded snapshot). The base engine `Tracker`
-/// contract includes `trackRemainingChanges` (call sites in
-/// `src/zen/tests/mochitests/sync/test_syncengine_sync.js:1381,1393`); the
-/// Spaces override performs nothing. No arguments, no state, no snapshot
-/// access, no DOM, no FFI, no async runtime (`async` keyword imposes no
-/// observable contract beyond ordering; recorded, not fabricated).
-/// `change_item_id` separate original position.
+/// Clean-room `trackRemainingChanges()` of `ZenSpacesSyncTracker`. Original `src/zen/sync/ZenSpacesSync.sys.mjs:176`
+/// details: FUNCTIONS.md (track_remaining_changes).
 #[must_use]
 pub fn track_remaining_changes() -> SyncTrackerOpDisposition {
     SyncTrackerOpDisposition::NoBehavior

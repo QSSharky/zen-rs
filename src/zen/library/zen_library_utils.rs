@@ -20,14 +20,8 @@ pub struct LibraryCopyTarget {
     pub has_attribute: Option<fn(&str) -> bool>,
 }
 
-/// Clean-room `isLibraryCopy(target)` (`ZenLibraryUtils.sys.mjs:74-76`,
-/// queue Q1097): `!!target?.hasAttribute?.(LIBRARY_COPY_ATTRIBUTE)`.
-///
-/// Both `?.` hops fold into `None` — nullish target, nullish member, no
-/// null-vs-undefined distinction (recorded); the `!!` fold is exact over
-/// the `{true, false}` domain of `hasAttribute`'s DOM contract. Observed
-/// consumers pass `event.target` (`ZenWindowSync.sys.mjs:401`,
-/// `ZenLibrarySpacesSection.mjs:98`). No DOM, no FFI.
+/// Clean-room `isLibraryCopy(target)` (`ZenLibraryUtils.sys.mjs:74-76`, queue Q1097): `!!target?.hasAttribute?.(LIBRARY_COPY_ATTRIBUTE)`
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn is_library_copy(target: Option<LibraryCopyTarget>) -> bool {
     target
@@ -44,15 +38,8 @@ pub fn is_library_copy(target: Option<LibraryCopyTarget>) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DownloadStringArgs(pub u64);
 
-/// Clean-room `downloadString(id, args)` (`ZenLibraryUtils.sys.mjs:209-211`,
-/// queue Q1104): `return lazy.l10n.formatValueSync(id, args);` — pure
-/// delegation to the lazy l10n binding (`new Localization([...], true)`,
-/// `:19-23`). The l10n object rides in as the injected `format_value_sync`
-/// target; `args` folds the omitted (undefined) case — the majority of
-/// observed call sites omit it (`:192-198`,
-/// `ZenLibraryDownloadsSection.mjs:368-383`) — into `None`. The
-/// `formatValueSync` throw behaviour is host-side; no observed call site
-/// catches around it (recorded). No DOM, no FFI.
+/// Clean-room `downloadString(id, args)` (`ZenLibraryUtils.sys.mjs:209-211`, queue Q1104): `return lazy.l10n.formatValueSync(id, args);` — pure
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn download_string(
     format_value_sync: &dyn Fn(&str, Option<DownloadStringArgs>) -> String,
@@ -80,15 +67,8 @@ pub struct BlockedDownload {
     pub error: Option<BlockedDownloadError>,
 }
 
-/// Clean-room `isBlocked(download)` (`ZenLibraryUtils.sys.mjs:231-233`,
-/// queue Q1106): `!!download.error?.becauseBlockedByReputationCheck`.
-///
-/// The `?.` hop folds a missing error into `None` (the falsy side — no
-/// null-vs-undefined distinction, recorded); the `!!` fold is exact over
-/// the `{true, false}` member domain. Observed consumers:
-/// `ZenLibraryDownloadsSection.mjs:430`/`:495`/`:514`,
-/// `ZenLibraryWidget.sys.mjs:357`, and the internal guard `:243`.
-/// No DOM, no FFI.
+/// Clean-room `isBlocked(download)` (`ZenLibraryUtils.sys.mjs:231-233`, queue Q1106): `!!download.error?.becauseBlockedByReputationCheck`
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn is_blocked(download: BlockedDownload) -> bool {
     download

@@ -43,64 +43,26 @@ pub struct MozBrowser;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CommandsModeEvent;
 
-/// Clean-room `revertUrlbar()`.
-///
-/// Original `src/zen/common/modules/ZenUIManager.mjs:626-628`:
-/// `revertUrlbar() { this.#urlbar.revert(); }` — a pure delegation to the
-/// private `#urlbar` field (`:41`, `new nsZenUrlbarController()`); no doc
-/// comment on the method itself. The controller's `revert()`
-/// (`ZenUrlbarController.mjs:191`) is a separate queue position; the
-/// instance is host state and is not fabricated — the dispatch is injected
-/// as `impl FnOnce` (B005/B006 precedent). Observed contract: one
-/// `revertUrlbar()` call performs exactly one target dispatch, no
-/// arguments, no return value. Queue note: canonical name `revertUrlbar`
-/// covers 1 original position (Q0790). No DOM, no FFI, no panic.
+/// Clean-room `revertUrlbar()`. Original `src/zen/common/modules/ZenUIManager.mjs:626-628` (Q0790)
+/// details: archive/FINDINGS_batches_B033.md.
 pub fn revert_urlbar(revert: impl FnOnce()) {
     revert();
 }
 
-/// Clean-room `onUrlbarOpen()`.
-///
-/// Original `src/zen/common/modules/ZenUIManager.mjs:630-632`:
-/// `onUrlbarOpen() { this.#urlbar.onUrlbarOpen(); }` — pure delegation to
-/// `#urlbar` (`:41`). Controller target `onUrlbarOpen()`
-/// (`ZenUrlbarController.mjs:304`, observes `this.#openedOnTab = new
-/// WeakRef(gBrowser.selectedTab)` + a `setTimeout` — separate position,
-/// not modeled here) is a separate queue position. Observed contract: one
-/// call = exactly one target dispatch, no arguments, no return value.
-/// Queue note: canonical name `onUrlbarOpen` covers 1 original position
-/// (Q0694). No DOM, no FFI, no panic.
+/// Clean-room `onUrlbarOpen()`. Original `src/zen/common/modules/ZenUIManager.mjs:630-632` (Q0694)
+/// details: archive/FINDINGS_batches_B006-B015.md.
 pub fn on_urlbar_open(on_urlbar_open: impl FnOnce()) {
     on_urlbar_open();
 }
 
-/// Clean-room `onUrlbarClose()`.
-///
-/// Original `src/zen/common/modules/ZenUIManager.mjs:634-636`:
-/// `onUrlbarClose() { this.#urlbar.onUrlbarClose(); }` — pure delegation
-/// to `#urlbar` (`:41`). Controller target `onUrlbarClose()`
-/// (`ZenUrlbarController.mjs:313`, reads `gURLBar.getAttribute("had-proxystate")`
-/// — separate position, not modeled here) is a separate queue position.
-/// Observed contract: one call = exactly one target dispatch, no arguments,
-/// no return value. Queue note: canonical name `onUrlbarClose` covers
-/// 1 original position (Q0792). No DOM, no FFI, no panic.
+/// Clean-room `onUrlbarClose()`. Original `src/zen/common/modules/ZenUIManager.mjs:634-636` (Q0792)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn on_urlbar_close(on_urlbar_close: impl FnOnce()) {
     on_urlbar_close();
 }
 
-/// Clean-room `enableCommandsMode(event)`.
-///
-/// Original `src/zen/common/modules/ZenUIManager.mjs:638-640`:
-/// `enableCommandsMode(event) { this.#urlbar.enableCommandsMode(event); }`
-/// — pure delegation to `#urlbar` (`:41`), forwarding `event` unchanged.
-/// Controller target `enableCommandsMode(event)`
-/// (`ZenUrlbarController.mjs:352`, first statement `event.preventDefault()`
-/// at `:353` — separate position, not modeled here). The `event` members
-/// are not observed at this position: opaque carrier `CommandsModeEvent`
-/// (no fabricated shape). Observed contract: one call = exactly one target
-/// dispatch with the same event, no return value. Queue note: canonical
-/// name `enableCommandsMode` covers 1 original position (Q0793). No DOM,
-/// no FFI, no panic.
+/// Clean-room `enableCommandsMode(event)`. Original `src/zen/common/modules/ZenUIManager.mjs:638-640` (Q0793)
+/// details: archive/FINDINGS_batches_B033.md.
 pub fn enable_commands_mode(
     event: &CommandsModeEvent,
     enable_commands_mode: impl FnOnce(&CommandsModeEvent),
@@ -108,25 +70,8 @@ pub fn enable_commands_mode(
     enable_commands_mode(event);
 }
 
-/// Clean-room `getOpenUILinkWhere(url, browser, openUILinkWhere)`.
-///
-/// Original `src/zen/common/modules/ZenUIManager.mjs:642-644`:
-/// `getOpenUILinkWhere(url, browser, openUILinkWhere) { return
-/// this.#urlbar.getOpenUILinkWhere(url, browser, openUILinkWhere); }` —
-/// pure delegation to `#urlbar` (`:41`), forwarding all three arguments
-/// and returning the target's result unchanged. Controller target
-/// `getOpenUILinkWhere` (`ZenUrlbarController.mjs:420-435`, doc `:411-419`):
-/// `@param {string} url` (`:415`), `@param {MozBrowser} browser` (`:416`),
-/// `@param {string} openUILinkWhere - Firefox's choice of where to open.`
-/// (`:417`), `@returns {string} Where the link should open.` (`:418`);
-/// the body returns `"tab"` under a pinned-tab condition or falls through
-/// to `return openUILinkWhere;` (`:434`) — separate position, not modeled
-/// here. `browser` members are not observed at this position: opaque
-/// carrier `MozBrowser` (no fabricated shape). Observed contract: one call
-/// = exactly one target dispatch with the same three arguments, and the
-/// returned `String` is the target's result verbatim. Queue note:
-/// canonical name `getOpenUILinkWhere` covers 1 original position (Q0794).
-/// No DOM, no FFI, no panic.
+/// Clean-room `getOpenUILinkWhere(url, browser, openUILinkWhere)`. Original `src/zen/common/modules/ZenUIManager.mjs:642-644` (Q0794)
+/// details: archive/FINDINGS_batches_B033.md.
 pub fn get_open_uilink_where(
     url: &str,
     browser: &MozBrowser,
@@ -158,24 +103,8 @@ pub struct CloseToken;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct UrlbarClosedEvent;
 
-/// Clean-room `matchesCloseToken(closeToken, event)`.
-///
-/// Original `src/zen/common/modules/ZenUIManager.mjs:618-620`:
-/// `matchesCloseToken(closeToken, event) { return
-/// this.#urlbar.matchesCloseToken(closeToken, event); }` — pure delegation
-/// to `#urlbar` (`:41`), forwarding both arguments and returning the
-/// target's result verbatim. Controller target `matchesCloseToken`
-/// (`ZenUrlbarController.mjs:175`, doc `:170-173`: `@returns {boolean}`
-/// `:173`) is a separate queue position (Q2106). The members of
-/// `closeToken` (object) and `event` (CustomEvent) are not observed at the
-/// delegation position: opaque carriers `CloseToken` / `UrlbarClosedEvent`
-/// (no fabricated shape, no fabricated DOM). Observed contract: one call =
-/// exactly one target dispatch with the same two arguments, and the
-/// returned `bool` is the target's result verbatim. Queue note: canonical
-/// name `matchesCloseToken` covers 2 original positions (Q0691 delegation,
-/// Q2106 controller method — the controller position is name-matched via
-/// this canonical name, equivalence unverified; its concrete body remains
-/// future work). No DOM, no FFI, no panic.
+/// Clean-room `matchesCloseToken(closeToken, event)`. Original `src/zen/common/modules/ZenUIManager.mjs:618-620` (Q0691,Q2106)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn matches_close_token(
     close_token: &CloseToken,
     event: &UrlbarClosedEvent,

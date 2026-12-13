@@ -4,13 +4,8 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 
-/// Clean-room `getAccentColorForUI(accentColor, isDarkMode)` without DOM/`this`.
-///
-/// Original `ZenGradientGenerator.mjs`:
-/// dark mode returns original RGB; grayscale is unchanged; otherwise
-/// `rgbToHsl`, `saturation=min(1,s+0.3)`, `targetLightness=this.isDarkMode?0.62:0.42`,
-/// `lightness=l*0.4+targetLightness*0.6`, `hslToRgb(h/360,saturation,lightness)`.
-/// `is_dark_mode` is original argument; `instance_is_dark_mode` is original `this.isDarkMode`.
+/// Clean-room `getAccentColorForUI(accentColor, isDarkMode)` without DOM/`this`. Original `ZenGradientGenerator.mjs`
+/// details: FUNCTIONS.md (get_accent_color_for_ui).
 #[must_use]
 pub fn get_accent_color_for_ui(
     accent_color: [u8; 3],
@@ -126,12 +121,8 @@ pub struct CustomColorListItem {
     pub remove_command_requested: bool,
 }
 
-/// Clean-room `addColorToCustomList(color)`.
-///
-/// Original `ZenGradientGenerator.mjs`: XUL `hbox.zen-theme-picker-custom-list-item`, `data-color=color`,
-/// `--zen-theme-picker-dot-color`, `label.textContent=color`, `command` `removeCustomColor`, `customColorList.appendChild`.
-/// No DOM/`MozXULElement`, no `querySelector`, no `setAttribute`, no style, no `addEventListener`, no `removeCustomColor`.
-/// Appends `CustomColorListItem{color, remove_command_requested}`; no no-op. `appendChild` order preserved.
+/// Clean-room `addColorToCustomList(color)`. Original `ZenGradientGenerator.mjs`: XUL `hbox.zen-theme-picker-custom-list-item`, `data-color=color`
+/// details: FUNCTIONS.md (add_color_to_custom_list).
 pub fn add_color_to_custom_list(
     custom_color_list: &mut Vec<CustomColorListItem>,
     color: impl Into<String>,
@@ -154,13 +145,8 @@ pub struct AddCustomColor {
     pub dot_prepend: bool,
 }
 
-/// Clean-room `async addCustomColor()`.
-///
-/// Original `ZenGradientGenerator.mjs`: `color=customColorInput.value`, empty return;
-/// `colorOpacity=...??1`, `<1`, `Math.round(opacity*255).toString(16).padStart(2,"0").toUpperCase()`;
-/// `#` + 7-length append; `#` prefix for `[0-9A-Fa-f]{3,6}`; hidden custom dot prepend; input reset; `updateCurrentWorkspace`.
-/// No async, no DOM/XUL, no `document`, no `createElement`, no `prepend`, no `updateCurrentWorkspace`, no `addColorToCustomList`.
-/// no no-op, no unknown kind. `None` empty color. `color_opacity` `None=1`.
+/// Clean-room `async addCustomColor()`. Original `ZenGradientGenerator.mjs`: `color=customColorInput.value`, empty return
+/// details: FUNCTIONS.md (add_custom_color).
 #[must_use]
 pub fn add_custom_color(color: &str, color_opacity: Option<f64>) -> Option<AddCustomColor> {
     if color.is_empty() {

@@ -122,26 +122,8 @@ impl ZenViewSplitter {
         }
     }
 
-    /// Clean-room rewrite of `removeGroup(groupIndex)`.
-    ///
-    /// Evidence (reading only; original NOT executed), original
-    /// `src/zen/split-view/ZenViewSplitter.mjs`, `removeGroup`, lines 1158-1175:
-    /// - `this._data.splice(groupIndex, 1);` (line 1174): remove `data[group_index]`;
-    /// - `if (this.currentView === groupIndex) { this.deactivateCurrentSplitView(); }`
-    ///   (lines 1166-1167): `deactivateCurrentSplitView()` sets `currentView = -1`
-    ///   (line 1616); here `current_view = -1`;
-    /// - `else if (this.currentView > groupIndex) { this.currentView--; }`
-    ///   (lines 1168-1170): `current_view -= 1`;
-    /// - otherwise `current_view` is unchanged.
-    ///
-    /// Skipped original side effects (not part of this clean-room core):
-    /// `group.tabs.reverse()` + `gBrowser.ungroupTab` + `#dispatchItemEvent`
-    /// (lines 1160-1165) and `resetTabState(tab, true)` (lines 1171-1173); no DOM,
-    /// no `gBrowser`, no events. No original code copied.
-    ///
-    /// Out-of-bounds `group_index` is a no-op (original would throw on
-    /// `undefined.tabs`, line 1160; this safe divergence guarantees no panic).
-    /// No `unsafe`, no bounds panic, no arithmetic overflow.
+    /// Clean-room rewrite of `removeGroup(groupIndex)`. Evidence (reading only; original NOT executed), original
+    /// details: FUNCTIONS.md.
 
     /// `resetTabState(tab, forUnsplit)` core: `tab.splitView=false`. DOM attribute/header/style/listener omitted.
     /// `for_unsplit` does not affect `splitView` in original; `docShellIsActive=false` when `!forUnsplit` omitted.
@@ -285,11 +267,8 @@ pub struct SplitViewActivation {
     pub split_view_activated: bool,
 }
 
-/// Clean-room `activateSplitView(splitData, reset=false)` core.
-///
-/// `splitData` identity is `_data.indexOf(splitData)`; unknown data => `-1`.
-/// Old current view is deactivated in core by `current_view=-1` before `current_view=new_view`; no DOM reset.
-/// `applyGridToTabs` then `applyGridLayout`; `setTabsDocShellState`/`toggleWrapperDisplay` are requested, not fabricated.
+/// Clean-room `activateSplitView(splitData, reset=false)` core. `splitData` identity is `_data.indexOf(splitData)`; unknown data => `-1`
+/// details: FUNCTIONS.md (activate_split_view).
 #[must_use]
 pub fn activate_split_view(
     splitter: &mut ZenViewSplitter,

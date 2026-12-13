@@ -32,22 +32,8 @@ pub struct DragOverSplit {
     pub can_drop: bool,
 }
 
-/// Split-drop readiness (`_splitDropReady`, `ZenDragAndDrop.js:909-911`,
-/// Q0873).
-///
-/// Original observation:
-/// ```js
-/// get _splitDropReady() {
-///     return !!this.#dragOverSplit.canDrop;
-/// }
-/// ```
-/// The getter projects the `canDrop` member of the receiver's
-/// `#dragOverSplit` state object through the double negation — a boolean
-/// answer; the carrier holds the projection (see the struct doc). Observed
-/// consumers: `ZenLibraryDragAndDrop.mjs:262` (truthiness guard) and the
-/// in-file direct reads of the member at `:1033`/`:1162`/`:1289`/`:1353`
-/// (the member itself, not the getter — recorded). No DOM, no FFI, no
-/// unknown kind.
+/// Clean-room port: Split-drop readiness (`_splitDropReady`, `ZenDragAndDrop.js:909-911`, Q0873)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn split_drop_ready(drag_over_split: &DragOverSplit) -> bool {
     drag_over_split.can_drop
@@ -71,22 +57,8 @@ pub struct DraggedElement {
     pub screen_y: i32,
 }
 
-/// Place string of an element (`_placeOf`, `ZenDragAndDrop.js:1192-1194`,
-/// Q0879).
-///
-/// Original observation:
-/// ```js
-/// _placeOf(element) {
-///     return `${element.screenX},${element.screenY}`;
-/// }
-/// ```
-/// The template interpolates the two integer members with a comma between
-/// them — the output is the place key; the consumer `:1163-1167` builds a
-/// `Map<Element, string>` of places and `:1232` compares a place string
-/// against the map entry (string equality only — no parsing, no arithmetic).
-/// Rust's `i32` display matches the JS integer stringification over the
-/// observed domain (negatives keep the `-` sign; no separators, no exponent
-/// — pinned by the type). No DOM, no FFI, no unknown kind.
+/// Clean-room port: Place string of an element (`_placeOf`, `ZenDragAndDrop.js:1192-1194`, Q0879)
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn place_of(element: &DraggedElement) -> String {
     format!("{},{}", element.screen_x, element.screen_y)
@@ -100,24 +72,8 @@ pub enum ZenDragAndDropMoveTogetherDisposition {
     Suppressed,
 }
 
-/// `_moveTogetherSelectedTabs` (`ZenDragAndDrop.js:1597-1599`, Q0887).
-///
-/// Original observation:
-/// ```js
-/// _moveTogetherSelectedTabs() {
-///     // Override the default behavior of only moving together selected tabs.
-/// }
-/// ```
-/// An empty-body override inside `class extends window.TabDragAndDrop`
-/// (`:63`): the base's default behavior (moving the selected tabs together
-/// on a drag) is intentionally suppressed — the observed intent is the
-/// comment's own words. The base's definition is not vendored under `src/`
-/// (the host's tabbrowser side — unknown, recorded; the patch side shows the
-/// related `_moveTogetherSelectedTabsData` item member at
-/// `drag-and-drop-js.patch:261-280`). No arguments, no receiver member, no
-/// DOM, no FFI (the `change_item_id`/`track_remaining_changes` disposition
-/// precedent). The queue's `no_op_risk` flag: the empty body IS the
-/// behavior — the suppression is pinned by the disposition, not by a call.
+/// Clean-room port: `_moveTogetherSelectedTabs` (`ZenDragAndDrop.js:1597-1599`, Q0887). Original observation
+/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn move_together_selected_tabs() -> ZenDragAndDropMoveTogetherDisposition {
     ZenDragAndDropMoveTogetherDisposition::Suppressed
@@ -144,22 +100,8 @@ pub struct TabBrowserTabs {
     pub has_attribute: fn(&str) -> bool,
 }
 
-/// Moving-tab state probe (`isMovingTab`, `ZenDragAndDrop.js:673-675`,
-/// Q1001).
-///
-/// Original observation:
-/// ```js
-/// #isMovingTab() {
-///   return this._tabbrowserTabs.hasAttribute("movingtab");
-/// }
-/// ```
-/// A private method (queue position per the audit): the `hasAttribute`
-/// answer for the literal `"movingtab"` pinned at `:674`, over the
-/// injected `_tabbrowserTabs` receiver. The DOM answer domain is
-/// `{true, false}` (`is_library_copy` precedent — the projection is
-/// exact). Observed consumers: `:1044` and `:1106` (both
-/// `!this.#isMovingTab()` guards — the call sites, recorded). No DOM, no
-/// FFI.
+/// Clean-room port: Moving-tab state probe (`isMovingTab`, `ZenDragAndDrop.js:673-675`, Q1001)
+/// details: archive/FUNCTIONS_modules_B036.md.
 #[must_use]
 pub fn is_moving_tab(tabbrowser_tabs: TabBrowserTabs) -> bool {
     (tabbrowser_tabs.has_attribute)("movingtab")
