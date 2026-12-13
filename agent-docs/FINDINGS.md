@@ -151,6 +151,7 @@
 - Заметки батча B069 (исходные строки 193–203, ротация при появлении B071): `archive/FINDINGS_batches_B069.md`
 - Заметки батча B070 (исходные строки 194–205, ротация при появлении B072): `archive/FINDINGS_batches_B070.md`
 - Заметки батча B071 (исходные строки 195–205, ротация при появлении B073): `archive/FINDINGS_batches_B071.md`
+- Заметки батча B072 (исходные строки 196–208, ротация при появлении B074): `archive/FINDINGS_batches_B072.md`
 - Все архивы постоянно лежат в `ctx_index` (source `agent-docs/archive`): прошлые решения ищутся через `ctx_search`, архивы не читаются целиком.
 - Правило (GOAL.md §8): здесь остаются шапка + индекс + последние 2 батча; секции батчей пишутся компактно (~10–15 строк); при появлении третьего батча самый старый переносится в `archive/` и индекс обновляется.
 
@@ -193,19 +194,6 @@
 - Перенос 64 деталей в FUNCTIONS.md: секция «Сжатые заметки (ретроактивная компрессия; детали без архивного дома)», одна огромная строка на блок (путь:line + Q-tag + fn + полный исходный текст заметки). Line-номера ре-анкорены к ПОСЛЕ-компрессии позициям трёхпроходным LCP-матчером (pass1 fn-anchor+4-слова: 20 обновлено/30 без изм/14 нерешшено; pass2 '#'-strip+scan всех doc-блоков: +3; pass3 longest-common-prefix ≥30 симв + tie-guard ≥10: +8) — итог **unresolved=0**, все 64 ссылок ведут на актуальные сжатые блоки (спот-чеки: update_ops.rs:14 buildDate, editor_ops.rs:27 onInspectorButtonPressed, arc_readers.rs:141 arcSpaceIcon — подтверждены).
 - Baselines после компрессии: тесты 1951/0 (==); clippy 191 (==); check lib 118 (==); compare-progress 2655/**746**/58/**481**/**2162** (28.10%, Δ благоприятная — см. выше); очередь DONE=362/NOT_STARTED=2851 (==); engine_files 554987 (==). Скоуп компрессии НЕ менял статусы очереди — только форму doc-заметок и line-номера в inventory-секции (сдвиг из-за удаления строк).
 
-## B072: семейство zen-about — manualUpdateURL (голова ранга 1, однофунционный батч)
-
-- Состав: Q0405 `manualUpdateURL` (:145, complex 7, FFI) — голова ранга 1; правило «complex → 1 за батч» — состав только manualUpdateURL. Бэкап: /tmp/opencode/pre_B072_backup_20261214_031613 (616 записей).
-- Дизайн: `pub fn manual_update_url<E>(format_url_pref: impl FnOnce(&str) -> Result<String, E>) -> String` (`src/zen/about/update_ops.rs:301`, #[must_use]): pref id "app.update.url.manual" дословно (:147) → шов Result (FFI — хост мапит throw в Err); catch → "" (:148-150). JS catch-payload `e` не используется → E payload-agnostic (Err(()) / Err(String) / Err(u32) / Err(структура) — все в "" ). Паникующий шов пропагируется — порт не catch_unwind (контракт шва: throw-маппинг на стороне хоста).
-- Clippy: match Ok/Err → `.unwrap_or_default()` (линт manual_unwrap_or_default; String::default() = "" — семантика идентична catch-возврату; прецедент B067 manual_map → .map()).
-- Потребители: :331 (DOWNLOAD_FAILED), :345 (INTERNAL_ERROR), :352 (MANUAL_UPDATE) — все `action: () => this.openLink(this.manualUpdateURL)`; семья open_link (B068): "" — falsy → оконный вызов блокируется guard'ом.
-- Domain-пин: Ok "" проходит verbatim (catch-путь НЕ берётся — в отличие от releaseNotesURL Q0404 с его about:blank-фильтром); injection/unicode/huge — verbatim.
-- Тесты: 7 (2112→2119, бинарей 340): pref pinned + Ok verbatim/Err ×4 типов payload/контракт порядок ×2 вызова/домен ×8 Ok + 2 Err vs независимый эталон/no-state ×50/потребитель-свидетель (open_link: Ok → open, "" → no-op)/adversarial verbatim + panic-контракт.
-- Очередь: DONE=386/NOT_STARTED=2827, ложный DONE=0, sort 1..2827 непрерывен; 1 flip R4 test-citation (update_ops.rs:301); канонический `manual_update_url` уникален в очереди (1 строка) — collision_unconfirmed без изменений (308); метки B061..B1807 (1747; перестейдж тулзой).
-- compare-progress: 2655/763/58/498/2145 (28.74%) — Δ+1 rust/+1 нормализация/−1 remaining.
-- TODO: −1 строка (:1214 manual_update_url) + TODO_DONE +1 (конец).
-- Цикл тест→исправление→тест (2 итерации): E0282 — Ok-only замыкания оставляют E невыводимым → turbofish ::<()> ×8 call-sites; move-захват Rc в двух замыканиях подряд → клоны c2/r2; H у copy_build_info — bool-значение (не &mut, house-style B069).
-
 ## B073: семейство zen-about — buildInfo (голова ранга 1, однофунционный батч)
 
 - Состав: Q0402 `buildInfo` (:115, complex 8, FFI) — голова ранга 1; правило «complex → 1 за батч» — состав только buildInfo. Разделение батчей: B072 закрыт и закоммичен первым (6e2b41d), код B073 разрабатывался параллельно в том же worktree и отделён hold-файлами (/tmp/opencode/hold_B073_*), затем восстановлен поверх закоммиченного B072. Бэкап: /tmp/opencode/pre_B073_backup_20261214_032215 (617 записей).
@@ -216,3 +204,14 @@
 - compare-progress: 2655/764/58/499/2144 (28.78%) — Δ+1 rust/+1 нормализация/−1 remaining.
 - TODO: −1 строка (:267 build_info) + TODO_DONE +1 (конец).
 - Цикл тест→исправление→тест (1 итерация, 3 ошибки): sample() — 6 пар вместо 7 значений → [&str; 7]; H у copy_build_info — bool-значение (передача &mut hint делала H = &mut bool → E0631 for<'a> fn(&mut &mut bool); house-style B069: значение + запись состояния в RefCell).
+
+## B074: семейство zen-about — releaseNotesURL (голова ранга 1, однофунционный батч)
+
+- Состав: Q0404 `releaseNotesURL` (:134, complex 10, FFI) — голова ранга 1; правило «complex → 1 за батч» — состав только releaseNotesURL. Бэкап: /tmp/opencode/pre_B074_backup_20261214_034548 (618 записей).
+- Дизайн: `pub fn release_notes_url` (шов get_pref_type + pref_invalid u32-значение + шов format_url_pref, `src/zen/about/update_ops.rs:335`, #[must_use]): pref "app.releaseNotesURL.aboutDialog" дословно (:135, bind в let — как const в оригинале); getPrefType(pref) != pref_invalid (:136) → formatURLPref(pref) (:137); url != "about:blank" (:138) → return url; иначе "" (:142). PREF_INVALID — значение на стороне хоста (house-style B071 is64Bit; порт НЕ хардкодит 0 — pinned: invalid=7 матчит 7, не 8). Контраст B072: в оригинале НЕТ try/catch → паникующий шов пропагируется (контракт шва).
+- Потребитель: #initLinks :154-160 (семья init_links B068): truthy url → releaseNotes.href = url; "" (falsy в JS) → releaseNotes.remove() — свидетель теста 6 (href/remove ×3: валидный/invalid-type/about:blank).
+- Domain-пины: about:blank-фильтр — точное совпадение — near-misses ("about:blank ", " about:blank", "About:Blank", "about:blank\n") проходят; url == "" с валидного типа проходит verbatim (фильтр целится только в about:blank; поведенчески совпадает с fallback "").
+- Тесты: 7 (2126→2133, бинарей 342): валидный-тип + pref verbatim ×2 швов/short-circuit (formatURLPref НЕ вызывается при invalid)/контракт (PREF_INVALID не захардкожен; near-miss)/домен 4×7×13=364 комбинации vs независимый эталон + инвариант short-circuit/no-state ×50/потребитель-свидетель/adversarial verbatim + двойной panic-контракт (getPrefType и formatURLPref отдельно).
+- Очередь: DONE=388/NOT_STARTED=2825, ложный DONE=0, sort 1..2825 непрерывен; 1 flip R4 test-citation (update_ops.rs:335); канонический `release_notes_url` уникален в очереди (1 строка) — collision_unconfirmed без изменений (308); метки B061..B1805 (1745; перестейдж тулзой).
+- compare-progress: 2655/765/58/500/2143 (28.81%) — Δ+1 rust/+1 нормализация/−1 remaining.
+- TODO: −1 строка (:1653 release_notes_url) + TODO_DONE +1 (конец). Тесты 7/7 с первого прогона (без предкомпиляционных фиксов).

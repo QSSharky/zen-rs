@@ -1650,7 +1650,6 @@
 - [NOT STARTED] `release`
 - [NOT STARTED] `release_assert`
 - [NOT STARTED] `release_events`
-- [NOT STARTED] `release_notes_url`
 - [NOT STARTED] `release_sidebar_commands`
 - [NOT STARTED] `rem`
 - [NOT STARTED] `remember_size`

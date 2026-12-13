@@ -41,15 +41,16 @@
 - Модули батча B069 (исходные строки 45–53, 3 секции, ротация при появлении B071): `archive/FUNCTIONS_modules_B069.md`
 - Модули батча B070 (исходные строки 46–48, 1 секция, ротация при появлении B072): `archive/FUNCTIONS_modules_B070.md`
 - Модули батча B071 (исходные строки 47–49, 1 секция, ротация при появлении B073): `archive/FUNCTIONS_modules_B071.md`
+- Модули батча B072 (исходные строки 48–50, 1 секция, ротация при появлении B074): `archive/FUNCTIONS_modules_B072.md`
 - Архивы постоянно лежат в `ctx_index`; поиск модулей — через `ctx_search`, архив не читается целиком.
 - Правило (GOAL.md §8): здесь остаются последние 2 батча; новые секции дописываются в конец с тегом `(BXXX)`; при появлении третьего батча самый старый переносится в `archive/`.
 
 
-## Модуль: nsZenAboutDialog / manualUpdateURL (B072)
-Clean-room геттер `manualUpdateURL` (`src/zen/about/zen-about.js:145-151`, Q0405): `pub fn manual_update_url<E>` (`src/zen/about/update_ops.rs:301`, carrier update_ops, #[must_use]) — тело дословно: pref "app.update.url.manual" (:147) → FFI-шов `format_url_pref` (Result — хост мапит throw в Err; паникующий шов пропагируется — контракт шва); catch → "" (:148-150) через `.unwrap_or_default()` (String::default() = ""; clippy manual_unwrap_or_default; прецедент B067). JS catch-payload `e` не используется → E payload-agnostic. Потребители: :331 (DOWNLOAD_FAILED)/:345 (INTERNAL_ERROR)/:352 (MANUAL_UPDATE) — action openLink(this.manualUpdateURL) (семья open_link B068: "" falsy → окно блокируется). Quirk: Ok "" verbatim (catch не берётся; about:blank-фильтр принадлежит releaseNotesURL Q0404). Тесты — `tests/zen_about_manual_update_url_tests.rs` (7/7: pref pinned/Err ×4 payload/контракт ×2/домен ×10 vs эталон/no-state ×50/потребитель-свидетель/adversarial+panic). Детали — FINDINGS «B072».
-
 ## Модуль: nsZenAboutDialog / buildInfo (B073)
 Clean-room геттер `buildInfo` (`src/zen/about/zen-about.js:115-122`, Q0402; JSDoc :112-114): `pub fn build_info` (`src/zen/about/update_ops.rs:311`, carrier update_ops, #[must_use], 7 &str-параметров) — тело дословно: 4 строки :116-121, join("\n") (:121): `${appinfo.name} ${MOZ_APP_VERSION_DISPLAY} (${arch})`; `Firefox ${ZEN_FIREFOX_VERSION}`; `Build ID ${appBuildID}`; `${sysinfo.name} ${sysinfo.version}`. FFI-чтения — значения на стороне хоста (house-style B069/B071); параметр arch резолвится arch() (B071 — семья). Потребитель: copyBuildInfo :125 (copy_build_info B069 принимает резолвленный &str). Quirk (no-escape): JS template literals/join не экранируют — newline-payload ломает строки так же, как в JS (pinned). Тесты — `tests/zen_about_build_info_tests.rs` (7/7: порядок+литералы/позиции ×7/домен 10×10 vs эталон/no-state ×50/потребитель-свидетель/arch-интеграция/adversarial). Детали — FINDINGS «B073».
+
+## Модуль: nsZenAboutDialog / releaseNotesURL (B074)
+Clean-room геттер `releaseNotesURL` (`src/zen/about/zen-about.js:134-143`, Q0404; JSDoc нет): `pub fn release_notes_url` (`src/zen/about/update_ops.rs:335`, carrier update_ops, #[must_use]) — тело дословно: pref "app.releaseNotesURL.aboutDialog" (:135) → швы `get_pref_type`/`format_url_pref` + pref_invalid u32-значение (PREF_INVALID — house-style B071 is64Bit; порт не хардкодит 0); != PREF_INVALID (:136) → formatURLPref (:137); url != "about:blank" (:138) → url, иначе "" (:142). Try/catch ОТСУТСТВУЕТ (контраст manualUpdateURL B072) — паникующий шов пропагируется. Потребитель: #initLinks :154-160 (семья init_links B068): truthy → href = url; "" falsy → remove. Quirk: about:blank-фильтр — точное совпадение; near-misses ("about:blank ", "About:Blank", "about:blank\n") проходят verbatim. Тесты — `tests/zen_about_release_notes_url_tests.rs` (7/7: валидный/short-circuit/контракт/домен 364 комбинации vs эталон/no-state ×50/потребитель-свидетель/adversarial+panic ×2). Детали — FINDINGS «B074».
 
 ## Сжатые заметки (ретроактивная компрессия; детали без архивного дома)
 

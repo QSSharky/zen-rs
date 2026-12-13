@@ -535,3 +535,4 @@
 - [DONE] Реализовать `arch`
 - [DONE] Реализовать `manual_update_url`
 - [DONE] Реализовать `build_info`
+- [DONE] Реализовать `release_notes_url`

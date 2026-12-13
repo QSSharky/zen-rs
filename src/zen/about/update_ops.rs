@@ -328,3 +328,25 @@ pub fn build_info(
     ]
     .join("\n")
 }
+
+/// Clean-room getter `releaseNotesURL`. Original
+/// `src/zen/about/zen-about.js:134-143`; details: FUNCTIONS.md (B074).
+#[must_use]
+pub fn release_notes_url(
+    get_pref_type: impl FnOnce(&str) -> u32,
+    pref_invalid: u32,
+    format_url_pref: impl FnOnce(&str) -> String,
+) -> String {
+    // The pref id is verbatim (:135); PREF_INVALID is a host-side value
+    // (house style B071 is64Bit); the "about:blank" filter is an exact
+    // match (:138); there is NO try/catch here (unlike manualUpdateURL) —
+    // a throwing seam propagates.
+    let pref = "app.releaseNotesURL.aboutDialog";
+    if get_pref_type(pref) != pref_invalid {
+        let url = format_url_pref(pref);
+        if url != "about:blank" {
+            return url;
+        }
+    }
+    String::new()
+}
