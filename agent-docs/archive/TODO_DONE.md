@@ -518,3 +518,6 @@
 - [DONE] Реализовать `enabled`
 - [DONE] Реализовать `takes_external_uris_without_window`
 - [DONE] Реализовать `check_for_update_click`
+- [DONE] Реализовать `check_for_theme_updates`
+- [DONE] Реализовать `mods_list`
+- [DONE] Реализовать `init_import_export`

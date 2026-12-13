@@ -61,6 +61,53 @@ pub fn check_for_update_click<E: ?Sized>(
     }
 }
 
+/// Clean-room `_checkForThemeUpdates(event)` member of `gZenMarketplaceManager` (`src/browser/components/preferences/zen-settings.js:148-153`, Q0006)
+/// details: FUNCTIONS.md (check_for_theme_updates).
+pub fn check_for_theme_updates<E: ?Sized>(
+    event: &E,
+    set_event_target_disabled: impl FnOnce(&E, bool),
+    dispatch_event: impl FnOnce(&str),
+) {
+    set_event_target_disabled(event, true);
+    dispatch_event("ZenCheckForModUpdates");
+}
+
+/// Clean-room `get modsList()` lazy-cache member of `gZenMarketplaceManager` (`src/browser/components/preferences/zen-settings.js:155-160`, Q0007)
+/// details: FUNCTIONS.md (mods_list).
+pub fn mods_list<E: Clone>(
+    read_cache: impl FnOnce() -> Option<E>,
+    write_cache: impl FnOnce(Option<E>),
+    get_element_by_id: impl FnOnce(&str) -> Option<E>,
+) -> Option<E> {
+    match read_cache() {
+        Some(cached) => Some(cached),
+        None => {
+            let element = get_element_by_id("zenThemeMarketplaceList");
+            write_cache(element.clone());
+            element
+        }
+    }
+}
+
+/// Clean-room `_initImportExport()` member of `gZenMarketplaceManager` (`src/browser/components/preferences/zen-settings.js:96-107`, Q0003)
+/// details: FUNCTIONS.md (init_import_export).
+pub fn init_import_export<B>(
+    mut get_element_by_id: impl FnMut(&str) -> Option<B>,
+    add_import_click_listener: impl FnOnce(B, &str),
+    add_export_click_listener: impl FnOnce(B, &str),
+) {
+    let import_button = get_element_by_id("zenThemeMarketplaceImport");
+    let export_button = get_element_by_id("zenThemeMarketplaceExport");
+
+    if let Some(button) = import_button {
+        add_import_click_listener(button, "click");
+    }
+
+    if let Some(button) = export_button {
+        add_export_click_listener(button, "click");
+    }
+}
+
 /// File-import picker timeout, milliseconds.
 ///
 /// Original `src/browser/components/preferences/zen-settings.js:219`:
