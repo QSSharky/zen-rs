@@ -149,6 +149,7 @@
 - Заметки батча B067 (исходные строки 191–201, ротация при появлении B069): `archive/FINDINGS_batches_B067.md`
 - Заметки батча B068 (исходные строки 192–202, ротация при появлении B070): `archive/FINDINGS_batches_B068.md`
 - Заметки батча B069 (исходные строки 193–203, ротация при появлении B071): `archive/FINDINGS_batches_B069.md`
+- Заметки батча B070 (исходные строки 194–205, ротация при появлении B072): `archive/FINDINGS_batches_B070.md`
 - Все архивы постоянно лежат в `ctx_index` (source `agent-docs/archive`): прошлые решения ищутся через `ctx_search`, архивы не читаются целиком.
 - Правило (GOAL.md §8): здесь остаются шапка + индекс + последние 2 батча; секции батчей пишутся компактно (~10–15 строк); при появлении третьего батча самый старый переносится в `archive/` и индекс обновляется.
 
@@ -191,18 +192,6 @@
 - Перенос 64 деталей в FUNCTIONS.md: секция «Сжатые заметки (ретроактивная компрессия; детали без архивного дома)», одна огромная строка на блок (путь:line + Q-tag + fn + полный исходный текст заметки). Line-номера ре-анкорены к ПОСЛЕ-компрессии позициям трёхпроходным LCP-матчером (pass1 fn-anchor+4-слова: 20 обновлено/30 без изм/14 нерешшено; pass2 '#'-strip+scan всех doc-блоков: +3; pass3 longest-common-prefix ≥30 симв + tie-guard ≥10: +8) — итог **unresolved=0**, все 64 ссылок ведут на актуальные сжатые блоки (спот-чеки: update_ops.rs:14 buildDate, editor_ops.rs:27 onInspectorButtonPressed, arc_readers.rs:141 arcSpaceIcon — подтверждены).
 - Baselines после компрессии: тесты 1951/0 (==); clippy 191 (==); check lib 118 (==); compare-progress 2655/**746**/58/**481**/**2162** (28.10%, Δ благоприятная — см. выше); очередь DONE=362/NOT_STARTED=2851 (==); engine_files 554987 (==). Скоуп компрессии НЕ менял статусы очереди — только форму doc-заметок и line-номера в inventory-секции (сдвиг из-за удаления строк).
 
-## B070: семейство zen-about — show (голова ранга 1, однофунционный батч)
-
-- Состав: Q0416 `show` (:387, medium 25, DOM) — голова ранга 1. Кластерное правило medium: тело-похожих членов у якоря нет — измеренная sim (токенайзер audit: norm_tokens + seq_ratio_nojunk): arch 0.162 / manualUpdateURL 0.138 / buildInfo 0.195 / releaseNotesURL 0.211 — все < 0.5; головы рангов 2–3 (arch, manualUpdateURL) — complex → 1 за батч (отдельные батчи B071/B072); прецедент однофунционных батчей B062/B065.
-- Дизайн: ShowOptions<'a, A> — носитель опций (деструктуризация :387, JSDoc :380-386; text_args — opaque-передача в l10n-шов, Fluent args) + show (`src/zen/about/update_ops.rs:234`, #[allow(too_many_arguments)], 15 параметров): секция всегда unhidden + dataset.state=state (:388-390); text hidden = !textId (:393) + l10n setAttributes(text, textId, textArgs) либо removeAttribute("data-l10n-id") + textContent="" (:394-399) → швы set_text_hidden/set_text_l10n/clear_text; #buttonAction = buttonId ? action : null (:402) — прямая мутация слота &mut Option<Box<dyn FnMut()>> (Rust-сторона состояния, house-style B067 listeners); button hidden/l10n (:403-406); classList.toggle("primary", primary) + focus при primary (:407-410) → швы toggle_primary/focus_button.
-- Quirk: buttonId present + action nullish → JS присваивает undefined, Rust — None (поведенчески эквивалентно: init_updater ?.() трактует undefined и null одинаково, B069). Семья: слот #buttonAction потребляется click-листенером init_updater (:185-187) — pin в тесте 7 (re-show без buttonId → клик no-op; повторные клики — action сохраняется).
-- Falsy-домен: textId/buttonId — строки, falsy только "" (None/""/валидный — все три ветки); injection-пейлоады проходят verbatim.
-- Тесты: 7 (2098→2105, бинарей 338): полный-всё-present (focus + action fires)/домен falsy textId/домен назначения action ×4/порядок+литералы+panic-пропагация (catch_unwind: паника в dataset-шве пропускает остальное)/матрица ×40 vs независимый эталон/no-state ×30/family-свидетель.
-- Очередь: DONE=384/NOT_STARTED=2829, ложный DONE=0, sort 1..2829 непрерывен; 1 flip R4 test-citation (update_ops.rs:234); Q0777 (ZenToasts.mjs:30)/Q1432 (ZenLibraryMediaPreview.mjs:405)/Q3156 (ZenWelcome.mjs:290) — другие файлы с каноническим `show` — переведены в collision_unconfirmed (305→308): появился реальный counterpart, цитат для их файлов нет — корректно NOT_STARTED (прецедент B068 destroy/B069 initLinks); метки B061..B1809 (1749; перестейдж тулзой).
-- compare-progress: 2655/761/58/496/2147 (28.66%) — Δ+1 rust/+1 нормализация/−1 remaining.
-- TODO: −1 строка (:1955 show) + TODO_DONE +1 (конец).
-- Предкомпиляционные фиксы: E0593 ×2 (unreachable-шов clear/focus без аргумента &mut ()); опускание &-передачи opaque FnOnce-швов → по значению (прецедент B069); borrow-конфликт замыкания click в family-тесте → параметр slot.
-
 ## B071: семейство zen-about — arch (голова ранга 1, однофунционный батч)
 
 - Состав: Q0397 `arch` (:50, complex 7, FFI) — голова ранга 1; правило «complex → 1 за батч» — состав только arch. Бэкап: /tmp/opencode/pre_B071_backup_20261214_030259 (615 записей).
@@ -213,3 +202,16 @@
 - Очередь: DONE=385/NOT_STARTED=2828, ложный DONE=0, sort 1..2828 непрерывен; 1 flip R4 test-citation (update_ops.rs:287); канонический `arch` уникален в очереди (1 строка) — collision_unconfirmed без изменений (308); метки B061..B1808 (1748; перестейдж тулзой).
 - compare-progress: 2655/762/58/497/2146 (28.70%) — Δ+1 rust/+1 нормализация/−1 remaining.
 - TODO: −1 строка (:230 arch) + TODO_DONE +1 (конец). Тесты 7/7 с первого прогона (предкомпиляционных фиксов не потребовалось).
+
+## B072: семейство zen-about — manualUpdateURL (голова ранга 1, однофунционный батч)
+
+- Состав: Q0405 `manualUpdateURL` (:145, complex 7, FFI) — голова ранга 1; правило «complex → 1 за батч» — состав только manualUpdateURL. Бэкап: /tmp/opencode/pre_B072_backup_20261214_031613 (616 записей).
+- Дизайн: `pub fn manual_update_url<E>(format_url_pref: impl FnOnce(&str) -> Result<String, E>) -> String` (`src/zen/about/update_ops.rs:301`, #[must_use]): pref id "app.update.url.manual" дословно (:147) → шов Result (FFI — хост мапит throw в Err); catch → "" (:148-150). JS catch-payload `e` не используется → E payload-agnostic (Err(()) / Err(String) / Err(u32) / Err(структура) — все в "" ). Паникующий шов пропагируется — порт не catch_unwind (контракт шва: throw-маппинг на стороне хоста).
+- Clippy: match Ok/Err → `.unwrap_or_default()` (линт manual_unwrap_or_default; String::default() = "" — семантика идентична catch-возврату; прецедент B067 manual_map → .map()).
+- Потребители: :331 (DOWNLOAD_FAILED), :345 (INTERNAL_ERROR), :352 (MANUAL_UPDATE) — все `action: () => this.openLink(this.manualUpdateURL)`; семья open_link (B068): "" — falsy → оконный вызов блокируется guard'ом.
+- Domain-пин: Ok "" проходит verbatim (catch-путь НЕ берётся — в отличие от releaseNotesURL Q0404 с его about:blank-фильтром); injection/unicode/huge — verbatim.
+- Тесты: 7 (2112→2119, бинарей 340): pref pinned + Ok verbatim/Err ×4 типов payload/контракт порядок ×2 вызова/домен ×8 Ok + 2 Err vs независимый эталон/no-state ×50/потребитель-свидетель (open_link: Ok → open, "" → no-op)/adversarial verbatim + panic-контракт.
+- Очередь: DONE=386/NOT_STARTED=2827, ложный DONE=0, sort 1..2827 непрерывен; 1 flip R4 test-citation (update_ops.rs:301); канонический `manual_update_url` уникален в очереди (1 строка) — collision_unconfirmed без изменений (308); метки B061..B1807 (1747; перестейдж тулзой).
+- compare-progress: 2655/763/58/498/2145 (28.74%) — Δ+1 rust/+1 нормализация/−1 remaining.
+- TODO: −1 строка (:1214 manual_update_url) + TODO_DONE +1 (конец).
+- Цикл тест→исправление→тест (2 итерации): E0282 — Ok-only замыкания оставляют E невыводимым → turbofish ::<()> ×8 call-sites; move-захват Rc в двух замыканиях подряд → клоны c2/r2; H у copy_build_info — bool-значение (не &mut, house-style B069).

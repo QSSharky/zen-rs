@@ -533,3 +533,4 @@
 - [DONE] Реализовать `init_links`
 - [DONE] Реализовать `show`
 - [DONE] Реализовать `arch`
+- [DONE] Реализовать `manual_update_url`

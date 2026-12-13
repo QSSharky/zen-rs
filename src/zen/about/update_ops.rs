@@ -294,3 +294,13 @@ pub fn arch(get_sysinfo_arch: impl FnOnce() -> String, is_64_bit: bool) -> Strin
     }
     arch
 }
+
+/// Clean-room getter `manualUpdateURL`. Original
+/// `src/zen/about/zen-about.js:145-151`; details: FUNCTIONS.md (B072).
+#[must_use]
+pub fn manual_update_url<E>(format_url_pref: impl FnOnce(&str) -> Result<String, E>) -> String {
+    // The pref id is verbatim (:147); the catch path returns the empty
+    // string (:148-150) — String::default() is ""; the JS catch payload `e`
+    // is unused, so E is ignored.
+    format_url_pref("app.update.url.manual").unwrap_or_default()
+}

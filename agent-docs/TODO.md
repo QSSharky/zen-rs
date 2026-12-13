@@ -1211,7 +1211,6 @@
 - [NOT STARTED] `make_drag_image_essential`
 - [NOT STARTED] `make_sure_empty_tab_is_first`
 - [NOT STARTED] `manage_tab_close`
-- [NOT STARTED] `manual_update_url`
 - [NOT STARTED] `map`
 - [NOT STARTED] `mark_downloads_seen`
 - [NOT STARTED] `mark_resizing`
