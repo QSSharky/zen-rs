@@ -269,7 +269,6 @@
 - [NOT STARTED] `build_item_limit_options`
 - [NOT STARTED] `build_list`
 - [NOT STARTED] `build_menu`
-- [NOT STARTED] `build_mods_list`
 - [NOT STARTED] `build_open_in_space`
 - [NOT STARTED] `build_picker`
 - [NOT STARTED] `build_progress_ring`

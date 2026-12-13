@@ -14,9 +14,10 @@ pub use lib::{
     style_sheet_path, update_pref, ZenMods,
 };
 pub use marketplace::{
-    check_for_theme_updates, check_for_update_click, disable_mod, enable_mod, export_themes,
-    import_themes, init, init_disable_all, init_import_export, mods_list, observe, promise,
-    remove_mod, FileImportEvent, FileImportOutcome, FileImportResolution, IMPORT_TIMEOUT_MS,
+    build_mods_list, check_for_theme_updates, check_for_update_click, disable_mod, enable_mod,
+    export_themes, import_themes, init, init_disable_all, init_import_export, mods_list, observe,
+    promise, remove_mod, FileImportEvent, FileImportOutcome, FileImportResolution, ModEntry,
+    ModOption, ModPreference, DEBOUNCE_DELAY_MS, IMPORT_TIMEOUT_MS, TOGGLE_REENABLE_TIMEOUT_MS,
 };
 pub use marketplace_child::{
     action_button, action_button_uninstall, add_buttons, ActionButton, AddButtonsOutcome,

@@ -2,7 +2,7 @@
 
 ## 1. Миссия и следующие этапы
 
-Порт JS-функций `src/` в `rewritten-rust` с доказуемым соответствием. Батч = 2–3 головы pending-очереди (ранги 1–3 `sort`; правило B034; complex → 1 за батч). B001–B065 завершены; очередь после B065 — 2840 позиций (метки батчей очереди B061..B1818 — пересчёт после каждого батча). Этапы: (a) B066+ — головы очереди; новая голова (ранги 1–3): Q0015 `_buildModsList` (`src/browser/components/preferences/zen-settings.js:308`), Q0410 `update` (`src/zen/about/zen-about.js:205`), Q0401 `addEventListener` (`zen-about.js:104`); (b) батч stale-Q-ID (×162).
+Порт JS-функций `src/` в `rewritten-rust` с доказуемым соответствием. Батч = 2–3 головы pending-очереди (ранги 1–3 `sort`; правило B034; complex → 1 за батч). B001–B066 завершены; очередь после B066 — 2839 позиций (метки батчей очереди B061..B1817 — пересчёт после каждого батча). Этапы: (a) B067+ — головы очереди; новая голова (ранги 1–4): Q0410 `update` (`src/zen/about/zen-about.js:205`, easy size=3), Q0401 `addEventListener` (`zen-about.js:104`, easy size=4), Q0409 `stopUpdateChecks` (`zen-about.js:196`, easy size=8), Q0411 `updateVersion` (`zen-about.js:209`, easy size=11); (b) батч stale-Q-ID (×162).
 
 ## 2. Жёсткие правила
 
@@ -27,9 +27,11 @@
 
 Найдена функция, которой нет в TODO/очереди, — выяснить, почему её не нашёл .rs-скрипт поиска: найти и исправить баг, улучшить скрипт, перезапустить и убедиться, что новая версия находит новую функцию и её зависимости (с большой вероятностью зависимости будут и в других функциях). Обновить TODO и общее количество функций, отсортировать по сложности; на основе новых данных составлять батчи или, если функции слишком большие, работать по одной. Принцип: исправлять баги, улучшать скрипты.
 
-## 6. Baselines (после B065; дельту фиксировать каждый батч)
+## 6. Baselines (после B066; дельту фиксировать каждый батч)
 
-Тесты 2028/0; clippy 191; check 118; compare-progress: 2655/753/58/488/2155 (28.36%); очередь: DONE=373/NOT\_STARTED=2840.
+Тесты 2035/0; clippy 191; check 118; compare-progress: 2655/754/58/489/2154 (28.40%); очередь: DONE=374/NOT\_STARTED=2839.
+
+Дельта B066 (_buildModsList → `zen/mods/marketplace.rs`, test-citation путь; complex → 1 за батч): тесты +7 (2028→2035, `zen_mods_build_mods_list_tests.rs`); ok-бинари 327 Executable (325 tests/*.rs + lib + main; +1 новый тест-бинарь); compare-progress Δ+1 rust (753→754) / нормализация +1 (488→489) / remaining −1 (2155→2154); ровно 1 flip Q0015→DONE (ложный DONE=0, reason-only changes=0); TODO.md −1 строка (:272) + TODO_DONE.md +1 (конец); метки очереди B061..B1817 (1757 меток; до B066 по записи B065 — B061..B1818: метка B061 у Q0015 снята вместе с DONE); дизайн-заметки: E0310 (arm_timeout → 'static для Rc), E0505 (menulist borrow+move в add_listener → clone ref-аргумента), FnOnce-в-цикле → Fn ×2 (get_mod_preferences, set_l10n_attributes_named), Rc-move в move-замыканиях → локальные clone ×3, clippy needless_borrow ×2 (&&str → &str); остальные врата = baseline. Детали — FINDINGS «B066».
 
 Дельта B065 (init → `zen/mods/marketplace.rs`, test-citation путь; complex → 1 за батч): тесты +7 (2021→2028, `zen_mods_init_tests.rs`); ok-бинари 327; compare-progress Δ+0 (753 без изменения — `init` duplicate имя: 4 Rust-вхождения, HashSet уникальных имён; rewritten-path-представитель folders_manager.rs:15); ровно 1 flip Q0001→DONE (ложный DONE=0, reason-only changes=0); TODO.md/TODO_DONE.md — no-op (отдельной строки `init` в TODO.md нет — только семейство init_*; TODO_DONE.md уже имеет `init` DONE :241); метки очереди B061..B1818 (перестейдж тулзой, до B065 по записи B064 — B061..B1819); дизайн-заметки: E0310 (boxed-листенер → 'static-границы), E0277×5 (single-expression хэндлы → block body), E0061/E0308 (тест-хэндлы); остальные врата = baseline. Детали — FINDINGS «B065».
 
