@@ -532,3 +532,4 @@
 - [DONE] Реализовать `init_updater`
 - [DONE] Реализовать `init_links`
 - [DONE] Реализовать `show`
+- [DONE] Реализовать `arch`

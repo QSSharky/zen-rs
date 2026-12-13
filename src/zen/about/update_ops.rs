@@ -280,3 +280,17 @@ pub fn show<S, T, B, A>(
         focus_button(button);
     }
 }
+
+/// Clean-room private getter `arch`. Original `src/zen/about/zen-about.js:50-56`;
+/// details: FUNCTIONS.md (arch, B071).
+#[must_use]
+pub fn arch(get_sysinfo_arch: impl FnOnce() -> String, is_64_bit: bool) -> String {
+    let arch = get_sysinfo_arch();
+    // The family list and the bit labels are verbatim (:52-53); JS
+    // Array.includes is a case-sensitive exact match.
+    if ["x86", "x86-64"].contains(&arch.as_str()) {
+        let label = if is_64_bit { "64-bit" } else { "32-bit" };
+        return label.to_string();
+    }
+    arch
+}

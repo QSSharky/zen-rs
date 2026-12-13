@@ -227,7 +227,6 @@
 - [NOT STARTED] `apply_swipe_threshold`
 - [NOT STARTED] `apply_tabs`
 - [NOT STARTED] `arc_space_theme`
-- [NOT STARTED] `arch`
 - [NOT STARTED] `are_tabs_on_right_side`
 - [NOT STARTED] `assert_valid_document`
 - [NOT STARTED] `atob`
