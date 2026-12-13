@@ -27,6 +27,9 @@ input,select { background:#161b22; color:#c9d1d9; border:1px solid #30363d;
                padding:4px 8px; font-family:inherit; }
 #count { color:#8b949e; font-size:12px; margin-left:10px; }
 .dim { color:#8b949e; font-size:12px; }
+.note { border:1px solid #30363d; border-left:3px solid #d29922;
+        background:#161b22; padding:8px 12px; margin:10px 0; border-radius:4px;
+        color:#8b949e; font-size:12.5px; }
 .up { color:#3fb950; }
 #tip { display:none; position:absolute; z-index:10; max-width:320px; pointer-events:none;
        background:#1c2128; border:1px solid #30363d; border-radius:6px; padding:6px 10px;
@@ -37,6 +40,7 @@ svg { max-width:100%; height:auto; }
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
 <p>Every function discovered in the original sources: <b>3213</b> queue items — <span class="badge done">DONE 362</span> <span class="badge pending">NOT_STARTED 2851</span></p>
+<p class="note"><b>Note:</b> the sharp drop in the DONE count at B060 (Δ −480 in the snapshot table) is an <b>audit correction, not a regression</b>. Two audit fixes — the collision guard and the confirmation cascade — revoked false DONE rows: entries whose names collided across multiple originals, or whose “ports” turned out to be stub/mock/no-op placeholders. No real ported code was removed; DONE now counts only confirmed ports (false DONE = 0), and the test suite stays green (1951/0).<br>Примечание: спад числа DONE на B060 (Δ −480) — следствие коррекции аудита (отзыв ложных DONE: коллидирующие имена и stub-заглушки), а не регрессии: реальный код портинга не удалён, тесты зелёные (1951/0).</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
 <h2>Table</h2><table id="t"><thead><tr><th>id</th><th>name</th><th>status</th><th>module</th><th>line</th><th>complexity</th><th>batch (planned)</th></tr></thead><tbody>
 <tr><td>Q0001</td><td>init</td><td><span class="badge pending">NOT_STARTED</span></td><td>browser/components/preferences:12</td><td>12</td><td>complex</td><td>B069</td></tr>

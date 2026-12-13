@@ -3,6 +3,7 @@
 <defs><pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#21262d"/><line x1="0" y1="0" x2="0" y2="6" stroke="#30363d" stroke-width="2"/></pattern></defs>
 <text x="10" y="30" fill="#ffffff" font-size="20" font-weight="bold">Function queue: 11.27% (362/3213)</text>
 <text x="10" y="50" fill="#8b949e" font-size="12">green = DONE · hatched = NOT_STARTED · cell area = functions per module · small modules in the grid below</text>
+<text x="10" y="65" fill="#d29922" font-size="10.5">Note: the DONE drop at B060 is an audit correction (false DONE rows revoked), not a regression — DONE counts confirmed ports only.</text>
 <g>
 <title>zen/spaces: 23/419 done (5.5%)</title>
 <rect x="10.0" y="70.0" width="617.3" height="137.8" fill="url(#hatch)" stroke="#30363d"/>
