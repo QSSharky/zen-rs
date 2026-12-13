@@ -1473,7 +1473,6 @@
 - [NOT STARTED] `on_update_code_button_visual`
 - [NOT STARTED] `on_update_picker_button_visual`
 - [NOT STARTED] `on_update_picker_observer`
-- [NOT STARTED] `on_update_status`
 - [NOT STARTED] `on_update_zap_button_visual`
 - [NOT STARTED] `on_update_zap_value`
 - [NOT STARTED] `on_urlbar_blur`

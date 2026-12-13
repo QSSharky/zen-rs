@@ -457,3 +457,301 @@ pub fn init_version(
         }),
     );
 }
+
+/// AppUpdater.STATUS constants — host-side values (the `lazy.AppUpdater`
+/// destructure at `src/zen/about/zen-about.js:268`); the port compares
+/// against them, never against hard-coded numbers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct UpdateStatusIds {
+    pub never_checked: u32,
+    pub checking: u32,
+    pub no_updates_found: u32,
+    pub download_and_install: u32,
+    pub downloading: u32,
+    pub staging: u32,
+    pub ready_for_restart: u32,
+    pub download_failed: u32,
+    pub checking_failed: u32,
+    pub internal_error: u32,
+    pub manual_update: u32,
+    pub unsupported_system: u32,
+    pub update_disabled_by_policy: u32,
+    pub other_instance_handling_updates: u32,
+    pub no_updater: u32,
+}
+
+/// Deferred action target of a status row — the opaque mapping the host
+/// wires onto the ported family (check_for_updates :30, start_download :38,
+/// manual_update_url :301 + open_link :100, restart_to_update :357).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum UpdateAction {
+    CheckForUpdates,
+    StartDownload,
+    OpenManualUpdateUrl,
+    RestartToUpdate,
+    OpenDetailsUrl(Option<String>),
+}
+
+/// textArgs carrier — `version` (:296), `transfer` (:310-312) or the empty
+/// default object; the host maps each variant onto the Fluent args.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum UpdateTextArgs {
+    None,
+    Version(String),
+    Transfer(String),
+}
+
+/// One `show(...)` row — the options shape of ShowOptions (B070, :387).
+pub struct UpdateRow<'a> {
+    pub text_id: Option<&'a str>,
+    pub text_args: UpdateTextArgs,
+    pub button_id: Option<&'a str>,
+    pub action: Option<UpdateAction>,
+    pub primary: bool,
+}
+
+/// Minimum checking display duration. Original `src/zen/about/zen-about.js:23`.
+pub const CHECKING_MIN_DISPLAY_MS: u64 = 1500;
+
+/// Clean-room `onUpdateStatus(updateStatus, ...args)`. Original
+/// `src/zen/about/zen-about.js:267-376`; details: FUNCTIONS.md (B077).
+/// STATUS constants are host values (:268); the deferred up-to-date guard
+/// (:284-291) reads the fire-time lastStatus delivered by resolve_delay.
+#[allow(clippy::too_many_arguments)]
+pub fn on_update_status<D>(
+    update_status: u32,
+    ids: UpdateStatusIds,
+    args: &[i64],
+    last_status: &mut Option<u32>,
+    checking_delay: &mut Option<D>,
+    selected_patch_size: Option<i64>,
+    details_url: Option<String>,
+    get_update_version: impl FnOnce() -> String,
+    get_transfer_total: impl FnOnce(i64, Option<i64>) -> String,
+    make_delay: impl FnOnce(u64) -> D,
+    resolve_delay: impl FnOnce(&mut D, Box<dyn FnOnce(Option<u32>) + 'static>),
+    mut show_row: impl FnMut(&str, UpdateRow<'_>) + 'static,
+    hide_update_section: impl FnOnce(&str),
+) {
+    // :268-269: the STATUS destructure is a host value; lastStatus is set
+    // before the switch.
+    *last_status = Some(update_status);
+    match update_status {
+        // :271-276: never-checked — button only, no textId (text hidden).
+        value if value == ids.never_checked => {
+            show_row(
+                "never-checked",
+                UpdateRow {
+                    text_id: None,
+                    text_args: UpdateTextArgs::None,
+                    button_id: Some("zen-about-update-check"),
+                    action: Some(UpdateAction::CheckForUpdates),
+                    primary: false,
+                },
+            );
+        }
+        // :277-282: checking — the minimum-display delay first, then the row.
+        value if value == ids.checking => {
+            *checking_delay = Some(make_delay(CHECKING_MIN_DISPLAY_MS));
+            show_row(
+                "checking",
+                UpdateRow {
+                    text_id: Some("zen-about-update-checking"),
+                    text_args: UpdateTextArgs::None,
+                    button_id: None,
+                    action: None,
+                    primary: false,
+                },
+            );
+        }
+        // :283-292: the deferred up-to-date guard. A null checkingDelay
+        // (no prior CHECKING) throws in JS — modelled as a panic.
+        value if value == ids.no_updates_found => {
+            let needle = ids.no_updates_found;
+            let delay = checking_delay.as_mut().expect("checkingDelay is null");
+            resolve_delay(
+                delay,
+                Box::new(move |current: Option<u32>| {
+                    if current != Some(needle) {
+                        return;
+                    }
+                    show_row(
+                        "up-to-date",
+                        UpdateRow {
+                            text_id: Some("zen-about-update-up-to-date"),
+                            text_args: UpdateTextArgs::None,
+                            button_id: None,
+                            action: None,
+                            primary: false,
+                        },
+                    );
+                }),
+            );
+        }
+        // :293-301: download-and-install — the version arg is evaluated at
+        // show time (family update_version getter, B068).
+        value if value == ids.download_and_install => {
+            let version = get_update_version();
+            show_row(
+                "available",
+                UpdateRow {
+                    text_id: Some("zen-about-update-available"),
+                    text_args: UpdateTextArgs::Version(version),
+                    button_id: Some("zen-about-update-download"),
+                    action: Some(UpdateAction::StartDownload),
+                    primary: true,
+                },
+            );
+        }
+        // :302-315: downloading — rest-args destructuring; empty args fall
+        // back to progress 0 and the selected-patch size (?? -1).
+        value if value == ids.downloading => {
+            let (progress, max) = if args.is_empty() {
+                (0, Some(selected_patch_size.unwrap_or(-1)))
+            } else {
+                (args[0], args.get(1).copied())
+            };
+            let transfer = get_transfer_total(progress, max);
+            show_row(
+                "downloading",
+                UpdateRow {
+                    text_id: Some("zen-about-update-downloading"),
+                    text_args: UpdateTextArgs::Transfer(transfer),
+                    button_id: None,
+                    action: None,
+                    primary: false,
+                },
+            );
+        }
+        // :316-318: staging.
+        value if value == ids.staging => {
+            show_row(
+                "applying",
+                UpdateRow {
+                    text_id: Some("zen-about-update-applying"),
+                    text_args: UpdateTextArgs::None,
+                    button_id: None,
+                    action: None,
+                    primary: false,
+                },
+            );
+        }
+        // :319-326: ready-for-restart (family restart_to_update, B075).
+        value if value == ids.ready_for_restart => {
+            show_row(
+                "ready",
+                UpdateRow {
+                    text_id: Some("zen-about-update-ready"),
+                    text_args: UpdateTextArgs::None,
+                    button_id: Some("zen-about-update-restart"),
+                    action: Some(UpdateAction::RestartToUpdate),
+                    primary: true,
+                },
+            );
+        }
+        // :327-333: download-failed — manualUpdateURL stays lazy inside the
+        // action (family manual_update_url B072 + open_link B068).
+        value if value == ids.download_failed => {
+            show_row(
+                "failed",
+                UpdateRow {
+                    text_id: Some("zen-about-update-download-failed"),
+                    text_args: UpdateTextArgs::None,
+                    button_id: Some("zen-about-update-download-manually"),
+                    action: Some(UpdateAction::OpenManualUpdateUrl),
+                    primary: false,
+                },
+            );
+        }
+        // :334-340: checking-failed.
+        value if value == ids.checking_failed => {
+            show_row(
+                "failed",
+                UpdateRow {
+                    text_id: Some("zen-about-update-checking-failed"),
+                    text_args: UpdateTextArgs::None,
+                    button_id: Some("zen-about-update-try-again"),
+                    action: Some(UpdateAction::CheckForUpdates),
+                    primary: false,
+                },
+            );
+        }
+        // :341-347: internal-error.
+        value if value == ids.internal_error => {
+            show_row(
+                "failed",
+                UpdateRow {
+                    text_id: Some("zen-about-update-internal-error"),
+                    text_args: UpdateTextArgs::None,
+                    button_id: Some("zen-about-update-download-manually"),
+                    action: Some(UpdateAction::OpenManualUpdateUrl),
+                    primary: false,
+                },
+            );
+        }
+        // :348-355: manual-update.
+        value if value == ids.manual_update => {
+            show_row(
+                "available",
+                UpdateRow {
+                    text_id: Some("zen-about-update-manual"),
+                    text_args: UpdateTextArgs::None,
+                    button_id: Some("zen-about-update-download-manually"),
+                    action: Some(UpdateAction::OpenManualUpdateUrl),
+                    primary: true,
+                },
+            );
+        }
+        // :356-364: unsupported-system — detailsURL truthy -> learn-more id;
+        // the action always carries the URL (eager :357, open_link family).
+        value if value == ids.unsupported_system => {
+            let learn_more = if matches!(
+                details_url.as_deref(),
+                Some(value) if !value.is_empty()
+            ) {
+                Some("zen-about-update-learn-more")
+            } else {
+                None
+            };
+            show_row(
+                "blocked",
+                UpdateRow {
+                    text_id: Some("zen-about-update-unsupported"),
+                    text_args: UpdateTextArgs::None,
+                    button_id: learn_more,
+                    action: Some(UpdateAction::OpenDetailsUrl(details_url)),
+                    primary: false,
+                },
+            );
+        }
+        // :365-367: policy-disabled.
+        value if value == ids.update_disabled_by_policy => {
+            show_row(
+                "blocked",
+                UpdateRow {
+                    text_id: Some("zen-about-update-policy-disabled"),
+                    text_args: UpdateTextArgs::None,
+                    button_id: None,
+                    action: None,
+                    primary: false,
+                },
+            );
+        }
+        // :368-370: other-instance.
+        value if value == ids.other_instance_handling_updates => {
+            show_row(
+                "blocked",
+                UpdateRow {
+                    text_id: Some("zen-about-update-other-instance"),
+                    text_args: UpdateTextArgs::None,
+                    button_id: None,
+                    action: None,
+                    primary: false,
+                },
+            );
+        }
+        // :371-374: NO_UPDATER falls through to default — the shared body
+        // hides the update section (any unknown status lands here too).
+        _ => hide_update_section("zen-about-update"),
+    }
+}

@@ -154,6 +154,7 @@
 - Заметки батча B072 (исходные строки 196–208, ротация при появлении B074): `archive/FINDINGS_batches_B072.md`
 - Заметки батча B073 (исходные строки 197–207, ротация при появлении B075): `archive/FINDINGS_batches_B073.md`
 - Заметки батча B074 (исходные строки 198–208, ротация при появлении B076): `archive/FINDINGS_batches_B074.md`
+- Заметки батча B075 (исходные строки 199–209, ротация при появлении B077): `archive/FINDINGS_batches_B075.md`
 - Все архивы постоянно лежат в `ctx_index` (source `agent-docs/archive`): прошлые решения ищутся через `ctx_search`, архивы не читаются целиком.
 - Правило (GOAL.md §8): здесь остаются шапка + индекс + последние 2 батча; секции батчей пишутся компактно (~10–15 строк); при появлении третьего батча самый старый переносится в `archive/` и индекс обновляется.
 
@@ -196,17 +197,6 @@
 - Перенос 64 деталей в FUNCTIONS.md: секция «Сжатые заметки (ретроактивная компрессия; детали без архивного дома)», одна огромная строка на блок (путь:line + Q-tag + fn + полный исходный текст заметки). Line-номера ре-анкорены к ПОСЛЕ-компрессии позициям трёхпроходным LCP-матчером (pass1 fn-anchor+4-слова: 20 обновлено/30 без изм/14 нерешшено; pass2 '#'-strip+scan всех doc-блоков: +3; pass3 longest-common-prefix ≥30 симв + tie-guard ≥10: +8) — итог **unresolved=0**, все 64 ссылок ведут на актуальные сжатые блоки (спот-чеки: update_ops.rs:14 buildDate, editor_ops.rs:27 onInspectorButtonPressed, arc_readers.rs:141 arcSpaceIcon — подтверждены).
 - Baselines после компрессии: тесты 1951/0 (==); clippy 191 (==); check lib 118 (==); compare-progress 2655/**746**/58/**481**/**2162** (28.10%, Δ благоприятная — см. выше); очередь DONE=362/NOT_STARTED=2851 (==); engine_files 554987 (==). Скоуп компрессии НЕ менял статусы очереди — только форму doc-заметок и line-номера в inventory-секции (сдвиг из-за удаления строк).
 
-## B075: семейство zen-about — restartToUpdate (голова ранга 1, однофунционный батч)
-
-- Состав: Q0414 `restartToUpdate` (:229, complex 31, FFI) — голова ранга 1; правило «complex → 1 за батч» — состав только restartToUpdate. Бэкап: /tmp/opencode/pre_B075_backup_20261214_035434 (619 записей).
-- Дизайн: `pub fn restart_to_update` (11 параметров, `src/zen/about/update_ops.rs:357`, #[allow(too_many_arguments)]): state-guard aus_current_state != state_pending → ранний return (:231-233); show_restarting("restarting", "zen-about-update-restarting") (:234, семья show B070 — литералы В PORTE); notify_quit_requested("@mozilla.org/supports-PRBool;1", "quit-application-requested", "restart") → bool (хост: Cc + createInstance + notifyObservers + чтение .data; :236-243); .data set → on_update_status(ready_for_restart_status) + return (:244-247); in_safe_mode → restart_in_safe_mode(e_attempt_quit) + return (:248-251); !startup_quit(e_attempt_quit | e_restart) → on_update_status (:252-258 — побитовое ИЛИ В PORTE, pinned: 1|3=3 ≠ 1+3=4). FFI-чтения — значения хоста (house-style B071/B074): STATE_PENDING/eAttemptQuit/eRestart/READY_FOR_RESTART. Деструктуризация STATUS :230 — значение хоста (lazy-геттер, тайминг не наблюдаем).
-- Потребитель: :323 — action STATUS.READY_FOR_RESTART внутри onUpdateStatus (семья Q0415 — НЕ портирован, шов; цикл: restartToUpdate → onUpdateStatus(READY_FOR_RESTART) → show("ready", restart-кнопка)).
-- Тесты: 7 (2133→2140, бинарей 343): guard early-return ×7 состояний/happy-path (show→notify→quit, status 0)/контракт (3 литерала verbatim + флаг-OR 1|3=3 + порядок)/домен 6×2×2×2=48 комбинаций vs независимый эталон + инварианты веток (cancel→нет safe/quit; safe→нет quit)/no-state ×50/потребитель-свидетель (cancel + quit-fail → тот же status ×1)/adversarial (MAX state, zero flags) + panic ×4 (show/notify/quit/status — try/catch в оригинале нет).
-- Очередь: DONE=389/NOT_STARTED=2824, ложный DONE=0, sort 1..2824 непрерывен; 1 flip R4 test-citation (update_ops.rs:357); канонический `restart_to_update` уникален в очереди (1 строка) — collision_unconfirmed без изменений (308); метки B061..B1804 (1744; перестейдж тулзой).
-- compare-progress: 2655/766/58/501/2142 (28.85%) — Δ+1 rust/+1 нормализация/−1 remaining.
-- TODO: −1 строка (:1745 restart_to_update) + TODO_DONE +1 (конец).
-- Цикл тест→исправление→тест (2 итерации): E0593 ×3 (show-шов 1 аргумент в panic-тестах → |_, _|); E0382 log/flags — move в несколько замыканий → per-closure клоны; E0716 (временный borrow в order-цепочке → bind).
-
 ## B076: семейство zen-about — initVersion (голова ранга 1, однофунционный батч)
 
 - Состав: Q0400 `initVersion` (:77, complex 34) — голова ранга 1; правило «complex → 1 за батч» — состав только initVersion. Бэкап: /tmp/opencode/pre_B076_backup_20261214_041216 (620 записей).
@@ -218,3 +208,14 @@
 - compare-progress: 2655/767/58/502/2141 (28.89%) — Δ+1 rust/+1 нормализация/−1 remaining.
 - TODO: −1 строка (:1062 init_version) + TODO_DONE +1 (конец).
 - Цикл тест→исправление→тест (1 итерация): E0382 log — move в 4 замыкания → per-closure клоны (урок B075).
+
+## B077: семейство zen-about — onUpdateStatus (голова ранга 1, однофунционный батч)
+
+- Состав: Q0415 `onUpdateStatus` (:267, complex 110 — крупнейшая функция семейства) — голова ранга 1; правило «complex → 1 за батч» — состав только onUpdateStatus. Бэкап: /tmp/opencode/pre_B077_backup_20261214_042508 (621 запись).
+- Дизайн: `pub fn on_update_status<D>` (`src/zen/about/update_ops.rs:521`, 14 параметров, #[allow(too_many_arguments)]) + носители: `UpdateStatusIds` (15 констант STATUS — ЗНАЧЕНИЯ ХОСТА :268 lazy.AppUpdater, порт не хардкодит числа), `UpdateAction` (5 вариантов — отображение case->цель: CheckForUpdates/StartDownload/OpenManualUpdateUrl/RestartToUpdate/OpenDetailsUrl(Option<String>)), `UpdateTextArgs` (None/Version/Transfer — ключи Fluent дословно), `UpdateRow` (форма опций show B070), константа `CHECKING_MIN_DISPLAY_MS: u64 = 1500` (:23, дом-стиль COPIED_HINT_MS B069).
+- Тело дословно: lastStatus=updateStatus до switch (:269); 14 guard-ветвей match (порядок case'ов :271-370 сохранён — пин: дубликаты констант -> первый case); NO_UPDATER + default — одна ветка `_` (:371-374 shared body, скрытие секции "zen-about-update"). CHECKING: make_delay-шов(1500) ДО show (:278-281). NO_UPDATES_FOUND: null checkingDelay -> паника (модель TypeError :284 null.then); continuation через resolve_delay-шов, guard читает lastStatus В MOMENT FIRE (хост передаёт значение аргументом замыкания — 'static-модель). DOWNLOADING: rest-args деструктуризация — пусто -> (0, patch??-1); 1 арг -> max None (квинт); get_transfer_total-шов. UNSUPPORTED_SYSTEM: detailsURL truthy -> learn-more id, "" falsy -> null buttonId, но action ВСЕГДА несёт URL (eager :357). manualUpdateURL — ленивый внутри action (OpenManualUpdateUrl, семья B072+B068). Потребители: listener updater'а :190-191 (spread), restart-пути :245/:257 (без args). Цикл B075 разрешён: action :323 READY_FOR_RESTART -> RestartToUpdate.
+- ATTR_STRIP-хинт: mid-line `#` в doc-комментарии (#lastStatus) склеивал строку с `pub fn` через ATTR_STRIP — функция не попадала в compare-progress (767->768 после фикса); правило подтверждено ещё раз.
+- Тесты: 7 (2147->2154, бинарей 345): матрица 15 статусов + unknown vs независимый эталон/checking-delay + deferred-guard (fire-time)/контракт (литералы + порядок + action-таблица + detailsURL truthiness)/домен args×patch×statuses vs эталон/no-state ×50/family-witness (action<->семьи, eager vs lazy)/adversarial (null-delay паника, дубликаты case-order, panic ×2 швов). Цикл тест->исправление->тест: 3 компиляционных итерации (E0308 max Some; E0308 ids ref; E0594 mut) + ATTR_STRIP-фикс.
+- Очередь: DONE=391/NOT_STARTED=2822, ложный DONE=0, sort 1..2822 непрерывен; 1 flip R4 test-citation (update_ops.rs:521); канонический `on_update_status` уникален (1 строка); носители (UpdateAction/UpdateRow/UpdateStatusIds/UpdateTextArgs/CHECKING_MIN_DISPLAY_MS) — 0 функций-строк; collision_unconfirmed без изменений (308); метки B061..B1802 (1742; перестейдж тулзой).
+- compare-progress: 2655/768/58/503/2140 (28.93%) — Δ+1 rust/+1 нормализация/−1 remaining.
+- TODO: −1 строка (:1476 on_update_status) + TODO_DONE +1 (конец).
