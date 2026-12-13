@@ -526,3 +526,5 @@
 - [DONE] Реализовать `export_themes`
 - [DONE] Реализовать `build_mods_list`
 - [DONE] Реализовать `stop_update_checks`
+- [DONE] Реализовать `open_link`
+- [DONE] Реализовать `update_version`

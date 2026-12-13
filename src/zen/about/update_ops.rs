@@ -87,3 +87,40 @@ pub fn add_event_listener<E>(
         }),
     });
 }
+
+/// Clean-room `destroy()`. Original `src/zen/about/zen-about.js:45-48`;
+/// details: FUNCTIONS.md (destroy, B068).
+pub fn destroy(updater: Option<UpdateCheckSeams<'_>>, clear_copied_timer: impl FnOnce()) {
+    stop_update_checks(updater);
+    clear_copied_timer();
+}
+
+/// Clean-room `openLink(url)`. Original `src/zen/about/zen-about.js:173-178`;
+/// details: FUNCTIONS.md (open_link, B068).
+pub fn open_link(url: Option<&str>, open_trusted_link_in: impl FnOnce(&str, &str)) {
+    match url {
+        Some(value) if !value.is_empty() => open_trusted_link_in(value, "tab"),
+        _ => {}
+    }
+}
+
+/// Clean-room private getter `updateVersion`. Original
+/// `src/zen/about/zen-about.js:209-219`; details: FUNCTIONS.md (update_version, B068).
+#[must_use]
+pub fn update_version<B>(
+    update: Option<B>,
+    get_display_version: impl FnOnce(&B) -> String,
+    get_build_id: impl FnOnce(&B) -> String,
+) -> String {
+    match update {
+        Some(value) => {
+            let mut version = get_display_version(&value);
+            if is_rolling_version(&version) {
+                let date = build_date(&get_build_id(&value));
+                version = format!("{version} ({date})");
+            }
+            version
+        }
+        None => String::new(),
+    }
+}
