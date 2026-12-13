@@ -6,4 +6,6 @@
 pub mod lib;
 pub mod tests;
 
+pub use lib::base_url;
+pub use lib::enabled;
 pub use lib::ZenShareManager;

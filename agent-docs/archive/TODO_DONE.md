@@ -514,3 +514,6 @@
 - [DONE] Реализовать `matches`
 - [DONE] Реализовать `set_disabled`
 - [DONE] Реализовать `shortcuts_window`
+- [DONE] Реализовать `base_url`
+- [DONE] Реализовать `enabled`
+- [DONE] Реализовать `takes_external_uris_without_window`

@@ -6,4 +6,5 @@
 pub mod lib;
 pub mod tests;
 
+pub use lib::takes_external_uris_without_window;
 pub use lib::ZenSpaceRoutingManager;
