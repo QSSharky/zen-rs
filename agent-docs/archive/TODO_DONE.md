@@ -521,3 +521,6 @@
 - [DONE] Реализовать `check_for_theme_updates`
 - [DONE] Реализовать `mods_list`
 - [DONE] Реализовать `init_import_export`
+- [DONE] Реализовать `import_themes`
+- [DONE] Реализовать `init_disable_all`
+- [DONE] Реализовать `export_themes`

@@ -108,6 +108,203 @@ pub fn init_import_export<B>(
     }
 }
 
+/// Clean-room `_importThemes()` member of `gZenMarketplaceManager` (`src/browser/components/preferences/zen-settings.js:185-257`, Q0012)
+/// details: FUNCTIONS.md (import_themes).
+#[allow(clippy::too_many_arguments)]
+pub fn import_themes<B, T>(
+    mut get_element_by_id: impl FnMut(&str) -> Option<B>,
+    set_box_hidden: impl Fn(&B, bool),
+    create_input: impl FnOnce(&str) -> B,
+    set_input_type: impl FnOnce(&B, &str),
+    set_input_accept: impl FnOnce(&B, &str),
+    set_input_display: impl FnOnce(&B, &str),
+    mut set_input_attribute: impl FnMut(&B, &str, &str),
+    mut add_listener: impl FnMut(&B, &str, Box<dyn FnMut()>),
+    arm_timeout: impl FnOnce(u64, Box<dyn FnMut()>) -> T,
+    clear_timeout: impl Fn(&T) + 'static,
+    click_input: impl FnOnce(&B),
+    warn: impl Fn(&str) + 'static,
+    error: impl FnOnce(&str),
+    remove_input: impl FnOnce(&B),
+    event: FileImportEvent,
+    run_import: impl FnOnce() -> Result<(), ()>,
+) where
+    T: 'static,
+{
+    let error_box = get_element_by_id("zenThemeMarketplaceImportFailure");
+    let success_box = get_element_by_id("zenThemeMarketplaceImportSuccess");
+    if let Some(success) = &success_box {
+        set_box_hidden(success, true);
+    }
+    if let Some(err_box) = &error_box {
+        set_box_hidden(err_box, true);
+    }
+    let input = create_input("input");
+    set_input_type(&input, "file");
+    set_input_accept(&input, ".json");
+    set_input_display(&input, "none");
+    set_input_attribute(&input, "moz-accept", ".json");
+    set_input_attribute(&input, "accept", ".json");
+    let timeout_slot = std::rc::Rc::new(std::cell::RefCell::new(None));
+    let warn_fn = std::rc::Rc::new(warn);
+    let clear_fn = std::rc::Rc::new(clear_timeout);
+    add_listener(&input, "change", {
+        let slot = std::rc::Rc::clone(&timeout_slot);
+        let clear = std::rc::Rc::clone(&clear_fn);
+        Box::new(move || {
+            if let Some(timeout) = slot.borrow().as_ref() {
+                clear(timeout);
+            }
+        })
+    });
+    let handle = arm_timeout(
+        IMPORT_TIMEOUT_MS,
+        Box::new({
+            let warn_fn = std::rc::Rc::clone(&warn_fn);
+            move || {
+                warn_fn("[ZenSettings:ZenMods]: Import timeout reached, aborting.");
+            }
+        }),
+    );
+    *timeout_slot.borrow_mut() = Some(handle);
+    add_listener(&input, "cancel", {
+        let slot = std::rc::Rc::clone(&timeout_slot);
+        let warn_fn = std::rc::Rc::clone(&warn_fn);
+        let clear = std::rc::Rc::clone(&clear_fn);
+        Box::new(move || {
+            warn_fn("[ZenSettings:ZenMods]: Import cancelled by user.");
+            if let Some(timeout) = slot.borrow().as_ref() {
+                clear(timeout);
+            }
+        })
+    });
+    click_input(&input);
+    match promise(event).resolution {
+        FileImportResolution::ResolveNullAbort => return,
+        FileImportResolution::PendingForever => return,
+        FileImportResolution::ResolveFile => {
+            if run_import().is_err() {
+                error("[ZenSettings:ZenMods]: Error while importing mods:");
+                if let Some(err_box) = &error_box {
+                    set_box_hidden(err_box, false);
+                }
+            }
+        }
+    }
+    remove_input(&input);
+}
+
+/// Clean-room `_initDisableAll()` member of `gZenMarketplaceManager` (`src/browser/components/preferences/zen-settings.js:109-142`, Q0004)
+/// details: FUNCTIONS.md (init_disable_all).
+#[allow(clippy::too_many_arguments)]
+pub fn init_disable_all<E: Clone + 'static>(
+    get_bool_pref: impl FnOnce(&str, bool) -> bool,
+    create_toggle: impl FnOnce(&str) -> E,
+    set_class_name: impl FnOnce(&E, &str),
+    set_pressed: impl FnOnce(&E, bool),
+    set_l10n_attributes: impl Fn(&E, &str) + 'static,
+    add_toggle_listener: impl FnOnce(&E, Box<dyn FnMut(bool)>),
+    set_mods_list_display: impl Fn(&str) + 'static,
+    set_bool_pref: impl Fn(&str, bool) + 'static,
+) -> E {
+    let are_mods_disabled = get_bool_pref("zen.themes.disable-all", false);
+    let toggle = create_toggle("moz-toggle");
+    set_class_name(
+        &toggle,
+        "zenThemeMarketplaceItemPreferenceToggle zenThemeMarketplaceDisableAllToggle",
+    );
+    set_pressed(&toggle, !are_mods_disabled);
+    set_l10n_attributes(
+        &toggle,
+        &format!(
+            "zen-theme-disable-all-{}",
+            if !are_mods_disabled {
+                "enabled"
+            } else {
+                "disabled"
+            }
+        ),
+    );
+    let display_fn = std::rc::Rc::new(set_mods_list_display);
+    let toggle_for_listener = toggle.clone();
+    let display_for_listener = std::rc::Rc::clone(&display_fn);
+    add_toggle_listener(
+        &toggle,
+        Box::new(move |pressed| {
+            display_for_listener(if pressed { "" } else { "none" });
+            set_bool_pref("zen.themes.disable-all", !pressed);
+            set_l10n_attributes(
+                &toggle_for_listener,
+                &format!(
+                    "zen-theme-disable-all-{}",
+                    if pressed { "enabled" } else { "disabled" }
+                ),
+            );
+        }),
+    );
+    if are_mods_disabled {
+        display_fn("none");
+    }
+    toggle
+}
+
+/// Clean-room `_exportThemes()` member of `gZenMarketplaceManager` (`src/browser/components/preferences/zen-settings.js:259-306`, Q0014)
+/// details: FUNCTIONS.md (export_themes).
+#[allow(clippy::too_many_arguments)]
+pub fn export_themes<B, P, R, D>(
+    mut get_element_by_id: impl FnMut(&str) -> Option<B>,
+    set_box_hidden: impl Fn(&B, bool),
+    get_mods_json: impl FnOnce(usize) -> Result<String, ()>,
+    create_file_picker: impl FnOnce(&str) -> Result<P, ()>,
+    init_picker: impl FnOnce(&P, &str) -> Result<(), ()>,
+    set_default_string: impl FnOnce(&P, &str) -> Result<(), ()>,
+    set_default_extension: impl FnOnce(&P, &str) -> Result<(), ()>,
+    append_filter: impl FnOnce(&P, &str, &str) -> Result<(), ()>,
+    append_filters: impl FnOnce(&P) -> Result<(), ()>,
+    open_picker: impl FnOnce(&P) -> Result<R, ()>,
+    picker_file: impl FnOnce(&P) -> Option<D>,
+    write_utf8: impl FnOnce(&P, &D, &str) -> Result<(), ()>,
+    error: impl FnOnce(&str),
+    return_ok: R,
+    return_replace: R,
+) where
+    R: PartialEq,
+{
+    let error_box = get_element_by_id("zenThemeMarketplaceExportFailure");
+    let success_box = get_element_by_id("zenThemeMarketplaceExportSuccess");
+    if let Some(success) = &success_box {
+        set_box_hidden(success, true);
+    }
+    if let Some(err_box) = &error_box {
+        set_box_hidden(err_box, true);
+    }
+    let body: Result<(), ()> = (|| {
+        let mods_json = get_mods_json(2)?;
+        let picker = create_file_picker("@mozilla.org/filepicker;1")?;
+        init_picker(&picker, "Export Zen Mods")?;
+        set_default_string(&picker, "zen-mods-export")?;
+        set_default_extension(&picker, "json")?;
+        append_filter(&picker, "JSON Files", "*.json")?;
+        append_filters(&picker)?;
+        let result = open_picker(&picker)?;
+        if result == return_ok || result == return_replace {
+            if let Some(path) = picker_file(&picker) {
+                write_utf8(&picker, &path, &mods_json)?;
+                if let Some(success) = &success_box {
+                    set_box_hidden(success, false);
+                }
+            }
+        }
+        Ok(())
+    })();
+    if body.is_err() {
+        error("[ZenSettings:ZenMods]: Error while exporting mods:");
+        if let Some(err_box) = &error_box {
+            set_box_hidden(err_box, false);
+        }
+    }
+}
+
 /// File-import picker timeout, milliseconds.
 ///
 /// Original `src/browser/components/preferences/zen-settings.js:219`:
