@@ -4,10 +4,47 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 
+use crate::zen::settings::trigger_build_update_without_rebuild;
+
 /// Clean-room `observe()` of `gZenMarketplaceManager`. Original `src/browser/components/preferences/zen-settings.js:144-146` (Q0004,Q0411,Q0417,Q0447,Q0613,Q0660,Q0980,Q1264,Q1286,Q1479,Q1984)
 /// details: archive/FINDINGS_early_per_function.md.
 pub fn observe(build_mods_list: impl FnOnce()) {
     build_mods_list();
+}
+
+/// Clean-room `removeMod(modId)` of `gZenMarketplaceManager` (`src/browser/components/preferences/zen-settings.js:167-171`, Q0009)
+/// details: FUNCTIONS.md (remove_mod).
+pub fn remove_mod(
+    mod_id: &str,
+    zen_mods_remove: impl FnOnce(&str),
+    trigger_mods_update: impl FnOnce(),
+) {
+    zen_mods_remove(mod_id);
+    trigger_mods_update();
+}
+
+/// Clean-room `disableMod(modId)` of `gZenMarketplaceManager` (`src/browser/components/preferences/zen-settings.js:173-177`, Q0010)
+/// details: FUNCTIONS.md (disable_mod).
+pub fn disable_mod(
+    mod_id: &str,
+    zen_mods_disable: impl FnOnce(&str),
+    set_do_not_rebuild_mods_list: impl FnOnce(bool),
+    trigger_mods_update: impl FnOnce(),
+) {
+    zen_mods_disable(mod_id);
+    trigger_build_update_without_rebuild(set_do_not_rebuild_mods_list, trigger_mods_update);
+}
+
+/// Clean-room `enableMod(modId)` of `gZenMarketplaceManager` (`src/browser/components/preferences/zen-settings.js:179-183`, Q0011)
+/// details: FUNCTIONS.md (enable_mod).
+pub fn enable_mod(
+    mod_id: &str,
+    zen_mods_enable: impl FnOnce(&str),
+    set_do_not_rebuild_mods_list: impl FnOnce(bool),
+    trigger_mods_update: impl FnOnce(),
+) {
+    zen_mods_enable(mod_id);
+    trigger_build_update_without_rebuild(set_do_not_rebuild_mods_list, trigger_mods_update);
 }
 
 /// File-import picker timeout, milliseconds.
