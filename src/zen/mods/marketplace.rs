@@ -305,6 +305,115 @@ pub fn export_themes<B, P, R, D>(
     }
 }
 
+/// Clean-room `init()` member of `gZenMarketplaceManager` (`src/browser/components/preferences/zen-settings.js:12-94`, Q0001)
+/// details: FUNCTIONS.md (init).
+#[allow(clippy::too_many_arguments)]
+pub fn init<B, E>(
+    mut get_element_by_id: impl FnMut(&str) -> Option<B> + 'static,
+    has_initialized_events: bool,
+    g_zen_mods_missing: bool,
+    bootstrap_g_zen_mods: impl FnOnce(),
+    build_disable_all_toggle: impl FnOnce() -> B,
+    append_header_child: impl FnOnce(&B, &B),
+    call_init_import_export: impl FnOnce(),
+    set_has_initialized_events: impl Fn(bool) + 'static,
+    add_prefs_observer: impl FnOnce(),
+    remove_prefs_observer: impl Fn() + 'static,
+    mut add_window_unload_listener: impl FnMut(&str, bool, Box<dyn FnMut()>),
+    build_mods_list: impl FnOnce() -> Result<(), ()>,
+    target_is_check_updates: impl Fn(&E) -> bool + 'static,
+    prevent_default: impl Fn() + 'static,
+    set_event_target_disabled: impl Fn(&E, bool) + 'static,
+    dispatch_event: impl Fn(&str) + 'static,
+    add_click_listener: impl FnOnce(&B, &str, Box<dyn FnMut(&E)>),
+    add_document_listener: impl FnOnce(&str, Box<dyn FnMut(bool)>),
+    set_check_updates_disabled: impl Fn(&B, bool) + 'static,
+    set_box_hidden: impl Fn(&B, bool) + 'static,
+    remove_document_listener: impl Fn(&str) + 'static,
+    remove_click_listener: impl Fn(&B, &str) + 'static,
+    set_mods_list_html: impl Fn(&str) + 'static,
+    set_do_not_rebuild_mods_list: impl Fn(bool) + 'static,
+) where
+    B: Clone + 'static,
+    E: ?Sized,
+{
+    let check_for_updates = get_element_by_id("zenThemeMarketplaceCheckForUpdates");
+    let header = get_element_by_id("zenMarketplaceHeader");
+    let (Some(check_for_updates), Some(header)) = (check_for_updates, header) else {
+        return;
+    };
+    if has_initialized_events {
+        return;
+    }
+    if g_zen_mods_missing {
+        bootstrap_g_zen_mods();
+    }
+    let toggle = build_disable_all_toggle();
+    append_header_child(&header, &toggle);
+    call_init_import_export();
+    set_has_initialized_events(true);
+    add_prefs_observer();
+    add_window_unload_listener(
+        "unload",
+        true,
+        Box::new(move || {
+            remove_prefs_observer();
+        }),
+    );
+    if build_mods_list().is_err() {
+        return;
+    }
+    add_click_listener(
+        &check_for_updates,
+        "click",
+        Box::new(move |event: &E| {
+            check_for_update_click(
+                target_is_check_updates(event),
+                event,
+                || prevent_default(),
+                |event| check_for_theme_updates(event, &set_event_target_disabled, &dispatch_event),
+            );
+        }),
+    );
+    let check_for_updates_finished = check_for_updates.clone();
+    add_document_listener(
+        "ZenModsMarketplace:CheckForUpdatesFinished",
+        Box::new(move |updates: bool| {
+            set_check_updates_disabled(&check_for_updates_finished, false);
+            let success = get_element_by_id("zenThemeMarketplaceUpdatesSuccess");
+            let error = get_element_by_id("zenThemeMarketplaceUpdatesFailure");
+            if updates {
+                if let Some(success) = &success {
+                    set_box_hidden(success, false);
+                }
+                if let Some(error) = &error {
+                    set_box_hidden(error, true);
+                }
+            } else {
+                if let Some(success) = &success {
+                    set_box_hidden(success, true);
+                }
+                if let Some(error) = &error {
+                    set_box_hidden(error, false);
+                }
+            }
+        }),
+    );
+    let check_for_updates_cleanup = check_for_updates.clone();
+    add_window_unload_listener(
+        "unload",
+        false,
+        Box::new(move || {
+            set_has_initialized_events(false);
+            remove_document_listener("ZenModsMarketplace:CheckForUpdatesFinished");
+            remove_document_listener("ZenCheckForModUpdates");
+            remove_click_listener(&check_for_updates_cleanup, "click");
+            set_mods_list_html("");
+            set_do_not_rebuild_mods_list(false);
+        }),
+    );
+}
+
 /// File-import picker timeout, milliseconds.
 ///
 /// Original `src/browser/components/preferences/zen-settings.js:219`:
