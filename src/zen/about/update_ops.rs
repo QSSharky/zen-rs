@@ -304,3 +304,27 @@ pub fn manual_update_url<E>(format_url_pref: impl FnOnce(&str) -> Result<String,
     // is unused, so E is ignored.
     format_url_pref("app.update.url.manual").unwrap_or_default()
 }
+
+/// Clean-room getter `buildInfo`. Original
+/// `src/zen/about/zen-about.js:115-122`; details: FUNCTIONS.md (B073).
+#[must_use]
+pub fn build_info(
+    app_name: &str,
+    version_display: &str,
+    firefox_version: &str,
+    arch: &str,
+    app_build_id: &str,
+    sysinfo_name: &str,
+    sysinfo_version: &str,
+) -> String {
+    // Four lines joined with "\n" (:116-121): the templates, the "Firefox "
+    // / "Build ID " prefixes and the separator are verbatim; every value
+    // passes through unescaped (JS template literals do not escape either).
+    [
+        format!("{app_name} {version_display} ({arch})"),
+        format!("Firefox {firefox_version}"),
+        format!("Build ID {app_build_id}"),
+        format!("{sysinfo_name} {sysinfo_version}"),
+    ]
+    .join("\n")
+}

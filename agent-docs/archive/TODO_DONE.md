@@ -534,3 +534,4 @@
 - [DONE] Реализовать `show`
 - [DONE] Реализовать `arch`
 - [DONE] Реализовать `manual_update_url`
+- [DONE] Реализовать `build_info`

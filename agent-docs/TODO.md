@@ -264,7 +264,6 @@
 - [NOT STARTED] `build_folder_icon`
 - [NOT STARTED] `build_folder_row`
 - [NOT STARTED] `build_footer_buttons`
-- [NOT STARTED] `build_info`
 - [NOT STARTED] `build_item_limit_options`
 - [NOT STARTED] `build_list`
 - [NOT STARTED] `build_menu`
