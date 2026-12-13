@@ -531,3 +531,4 @@
 - [DONE] Реализовать `copy_build_info`
 - [DONE] Реализовать `init_updater`
 - [DONE] Реализовать `init_links`
+- [DONE] Реализовать `show`

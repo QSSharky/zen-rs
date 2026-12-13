@@ -217,3 +217,66 @@ pub fn init_links<R, C, E>(
         }),
     );
 }
+
+/// Show-options carrier — zen-about.js:387 destructuring; JSDoc :380-386.
+/// text_args passes opaquely to the l10n seam (Fluent args object).
+pub struct ShowOptions<'a, A> {
+    pub text_id: Option<&'a str>,
+    pub text_args: &'a A,
+    pub button_id: Option<&'a str>,
+    pub action: Option<Box<dyn FnMut() + 'static>>,
+    pub primary: bool,
+}
+
+/// Clean-room private `show`. Original `src/zen/about/zen-about.js:387-411`;
+/// details: FUNCTIONS.md (show, B070).
+#[allow(clippy::too_many_arguments)]
+pub fn show<S, T, B, A>(
+    state: &str,
+    options: ShowOptions<'_, A>,
+    section: &mut S,
+    set_section_hidden: impl FnOnce(&mut S, bool),
+    set_section_state: impl FnOnce(&mut S, &str),
+    text: &mut T,
+    set_text_hidden: impl FnOnce(&mut T, bool),
+    set_text_l10n: impl FnOnce(&mut T, &str, &A),
+    clear_text: impl FnOnce(&mut T),
+    button: &mut B,
+    button_action: &mut Option<Box<dyn FnMut() + 'static>>,
+    set_button_hidden: impl FnOnce(&mut B, bool),
+    set_button_l10n: impl FnOnce(&mut B, &str),
+    toggle_primary: impl FnOnce(&mut B, bool),
+    focus_button: impl FnOnce(&mut B),
+) {
+    // Section: always unhidden, dataset.state = state (:388-390).
+    set_section_hidden(section, false);
+    set_section_state(section, state);
+    // Destructure the options (:387; defaults: textArgs = {}, primary = false).
+    let ShowOptions {
+        text_id,
+        text_args,
+        button_id,
+        action,
+        primary,
+    } = options;
+    // Text: hidden = !textId (:393); l10n set or element cleared (:394-399).
+    let text_present = matches!(text_id, Some(value) if !value.is_empty());
+    set_text_hidden(text, !text_present);
+    if text_present {
+        set_text_l10n(text, text_id.expect("present text id"), text_args);
+    } else {
+        clear_text(text);
+    }
+    // Button: #buttonAction = buttonId ? action : null (:402) — the slot is
+    // consumed by the init_updater click listener (B069, :185-187).
+    let button_present = matches!(button_id, Some(value) if !value.is_empty());
+    *button_action = if button_present { action } else { None };
+    set_button_hidden(button, !button_present);
+    if button_present {
+        set_button_l10n(button, button_id.expect("present button id"));
+    }
+    toggle_primary(button, primary);
+    if primary {
+        focus_button(button);
+    }
+}

@@ -1952,7 +1952,6 @@
 - [NOT STARTED] `should_tab_be_active`
 - [NOT STARTED] `should_use_route_container`
 - [NOT STARTED] `should_use_watermark`
-- [NOT STARTED] `show`
 - [NOT STARTED] `show_blocked_toast`
 - [NOT STARTED] `show_context_menu`
 - [NOT STARTED] `show_create_error`

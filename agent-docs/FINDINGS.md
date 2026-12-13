@@ -147,6 +147,7 @@
 - Заметки батча B065 (исходные строки 189–201, ротация при появлении B067): `archive/FINDINGS_batches_B065.md`
 - Заметки батча B066 (исходные строки 190–203, ротация при появлении B068): `archive/FINDINGS_batches_B066.md`
 - Заметки батча B067 (исходные строки 191–201, ротация при появлении B069): `archive/FINDINGS_batches_B067.md`
+- Заметки батча B068 (исходные строки 192–202, ротация при появлении B070): `archive/FINDINGS_batches_B068.md`
 - Все архивы постоянно лежат в `ctx_index` (source `agent-docs/archive`): прошлые решения ищутся через `ctx_search`, архивы не читаются целиком.
 - Правило (GOAL.md §8): здесь остаются шапка + индекс + последние 2 батча; секции батчей пишутся компактно (~10–15 строк); при появлении третьего батча самый старый переносится в `archive/` и индекс обновляется.
 
@@ -189,17 +190,6 @@
 - Перенос 64 деталей в FUNCTIONS.md: секция «Сжатые заметки (ретроактивная компрессия; детали без архивного дома)», одна огромная строка на блок (путь:line + Q-tag + fn + полный исходный текст заметки). Line-номера ре-анкорены к ПОСЛЕ-компрессии позициям трёхпроходным LCP-матчером (pass1 fn-anchor+4-слова: 20 обновлено/30 без изм/14 нерешшено; pass2 '#'-strip+scan всех doc-блоков: +3; pass3 longest-common-prefix ≥30 симв + tie-guard ≥10: +8) — итог **unresolved=0**, все 64 ссылок ведут на актуальные сжатые блоки (спот-чеки: update_ops.rs:14 buildDate, editor_ops.rs:27 onInspectorButtonPressed, arc_readers.rs:141 arcSpaceIcon — подтверждены).
 - Baselines после компрессии: тесты 1951/0 (==); clippy 191 (==); check lib 118 (==); compare-progress 2655/**746**/58/**481**/**2162** (28.10%, Δ благоприятная — см. выше); очередь DONE=362/NOT_STARTED=2851 (==); engine_files 554987 (==). Скоуп компрессии НЕ менял статусы очереди — только форму doc-заметок и line-номера в inventory-секции (сдвиг из-за удаления строк).
 
-## B068: семейство zen-about — destroy / openLink / updateVersion (головы рангов 1–3)
-
-- Состав: Q0396 `destroy` (:45, medium 4), Q0407 `openLink` (:173, medium 6), Q0411 `updateVersion` (:209, easy 11) — головы рангов 1–3; Q0411 — первый член easy 6–19 класса (→ 3 на батч).
-- Дизайн: destroy = композиция stop_update_checks B067 (guard updater'а внутри, :197-199) + шов clear_copied_timer (:46-47); open_link = falsy-guard (домен строк: falsy только ""; "0"/"false" — truthy) + шов window.openTrustedLinkIn(url, "tab") — литерал "tab" дословно (:177); update_version = композиция is_rolling_version (Q0398) + build_date (Q0399), append " ({date})" дословно (:216), lazy-чтение build-id (только rolling). Носители — src/zen/about/update_ops.rs (:93/:100/:110), re-export в about/mod.rs.
-- Канонический `destroy` общий с 5 другими исходными строками (Q0747/Q1423/Q1463/Q1932/Q2176 — другие файлы): переведены из stub_demoted в collision_unconfirmed (164→158, 299→304) — появился реальный counterpart, цитат для их файлов нет; корректно NOT_STARTED до их батчей.
-- Stub-micro safe: ALNUM_RUN_RE = [A-Za-z0-9]+ (подчёркивание не alnum) → тело destroy = 7 нормализованных токенов (>3), sim с оригиналом (10 токенов) ≈ 0.5+ — без деградации.
-- Тесты: 3 файла × 7 = 21 (2056→2077): destroy — present/absent/контракт/домен ×6/no-state ×5/unload-свидетель (:42; once-семантика — непортируемый DOM)/panic-пропагация (catch_unwind); open_link — tab/empty/none/литералы+порядок/домен ×13/no-state ×20/adversarial verbatim; update_version — none/stable/rolling "1.25t (2026-10-29)"/контракт ("test" rolling, "TT"/"Т" — нет)/домен ×140 vs независимый эталон (UTF-16-срезы, включая emoji build-id)/no-state ×50/adversarial.
-- Очередь: DONE=380/NOT_STARTED=2833, ложный DONE=0, sort 1..2833 непрерывен; все 3 flip'а R4 test-citation (update_ops.rs:93/100/110; цитаты zen-about.js:45-48/:173-178/:209-219 + use-сегменты); метки B061..B1813 (1753; перестейдж тулзой — до B068 было B061..B1816/1756).
-- compare-progress: 2655/757/58/492/2151 (28.51%) — Δ+2 rust (новое имя `destroy` уже было в множестве через старый stub; open_link/update_version новые), +2 нормализация, −2 remaining.
-- TODO: −2 строки (:1515 open_link, :2220 update_version) + TODO_DONE +2 (конец); `destroy` — строки в TODO.md нет (TODO_DONE уже имеет DONE :153) — no-op (прецедент B065).
-
 ## B069: семейство zen-about — copyBuildInfo / initUpdater / initLinks (головы рангов 1–3)
 
 - Состав: Q0403 `copyBuildInfo` (:124, medium 9), Q0408 `initUpdater` (:180, medium 15), Q0406 `initLinks` (:153, medium 19) — все zen-about.js, family-кластер; носитель — src/zen/about/update_ops.rs (:133/:155/:189), re-export в about/mod.rs + COPIED_HINT_MS (=1500, дословно :24).
@@ -210,3 +200,15 @@
 - compare-progress: 2655/760/58/495/2148 (28.63%) — Δ+3 rust (все три имени новые)/+3 нормализация/−3 remaining.
 - TODO: −3 строки (:456 copy_build_info, :1036 init_links, :1064 init_updater) + TODO_DONE +3 (конец).
 - Clippy: init_updater/init_links (10 аргументов) — #[allow(clippy::too_many_arguments)] по прецеденту (tools/mod.rs:301, marketplace.rs:115/201); итог 192 = baseline Δ0.
+
+## B070: семейство zen-about — show (голова ранга 1, однофунционный батч)
+
+- Состав: Q0416 `show` (:387, medium 25, DOM) — голова ранга 1. Кластерное правило medium: тело-похожих членов у якоря нет — измеренная sim (токенайзер audit: norm_tokens + seq_ratio_nojunk): arch 0.162 / manualUpdateURL 0.138 / buildInfo 0.195 / releaseNotesURL 0.211 — все < 0.5; головы рангов 2–3 (arch, manualUpdateURL) — complex → 1 за батч (отдельные батчи B071/B072); прецедент однофунционных батчей B062/B065.
+- Дизайн: ShowOptions<'a, A> — носитель опций (деструктуризация :387, JSDoc :380-386; text_args — opaque-передача в l10n-шов, Fluent args) + show (`src/zen/about/update_ops.rs:234`, #[allow(too_many_arguments)], 15 параметров): секция всегда unhidden + dataset.state=state (:388-390); text hidden = !textId (:393) + l10n setAttributes(text, textId, textArgs) либо removeAttribute("data-l10n-id") + textContent="" (:394-399) → швы set_text_hidden/set_text_l10n/clear_text; #buttonAction = buttonId ? action : null (:402) — прямая мутация слота &mut Option<Box<dyn FnMut()>> (Rust-сторона состояния, house-style B067 listeners); button hidden/l10n (:403-406); classList.toggle("primary", primary) + focus при primary (:407-410) → швы toggle_primary/focus_button.
+- Quirk: buttonId present + action nullish → JS присваивает undefined, Rust — None (поведенчески эквивалентно: init_updater ?.() трактует undefined и null одинаково, B069). Семья: слот #buttonAction потребляется click-листенером init_updater (:185-187) — pin в тесте 7 (re-show без buttonId → клик no-op; повторные клики — action сохраняется).
+- Falsy-домен: textId/buttonId — строки, falsy только "" (None/""/валидный — все три ветки); injection-пейлоады проходят verbatim.
+- Тесты: 7 (2098→2105, бинарей 338): полный-всё-present (focus + action fires)/домен falsy textId/домен назначения action ×4/порядок+литералы+panic-пропагация (catch_unwind: паника в dataset-шве пропускает остальное)/матрица ×40 vs независимый эталон/no-state ×30/family-свидетель.
+- Очередь: DONE=384/NOT_STARTED=2829, ложный DONE=0, sort 1..2829 непрерывен; 1 flip R4 test-citation (update_ops.rs:234); Q0777 (ZenToasts.mjs:30)/Q1432 (ZenLibraryMediaPreview.mjs:405)/Q3156 (ZenWelcome.mjs:290) — другие файлы с каноническим `show` — переведены в collision_unconfirmed (305→308): появился реальный counterpart, цитат для их файлов нет — корректно NOT_STARTED (прецедент B068 destroy/B069 initLinks); метки B061..B1809 (1749; перестейдж тулзой).
+- compare-progress: 2655/761/58/496/2147 (28.66%) — Δ+1 rust/+1 нормализация/−1 remaining.
+- TODO: −1 строка (:1955 show) + TODO_DONE +1 (конец).
+- Предкомпиляционные фиксы: E0593 ×2 (unreachable-шов clear/focus без аргумента &mut ()); опускание &-передачи opaque FnOnce-швов → по значению (прецедент B069); borrow-конфликт замыкания click в family-тесте → параметр slot.
