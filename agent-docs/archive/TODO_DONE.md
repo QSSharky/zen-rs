@@ -525,3 +525,4 @@
 - [DONE] Реализовать `init_disable_all`
 - [DONE] Реализовать `export_themes`
 - [DONE] Реализовать `build_mods_list`
+- [DONE] Реализовать `stop_update_checks`

@@ -2,7 +2,7 @@
 
 ## 1. Миссия и следующие этапы
 
-Порт JS-функций `src/` в `rewritten-rust` с доказуемым соответствием. Батч = 2–3 головы pending-очереди (ранги 1–3 `sort`; правило B034; complex → 1 за батч). B001–B066 завершены; очередь после B066 — 2839 позиций (метки батчей очереди B061..B1817 — пересчёт после каждого батча). Этапы: (a) B067+ — головы очереди; новая голова (ранги 1–4): Q0410 `update` (`src/zen/about/zen-about.js:205`, easy size=3), Q0401 `addEventListener` (`zen-about.js:104`, easy size=4), Q0409 `stopUpdateChecks` (`zen-about.js:196`, easy size=8), Q0411 `updateVersion` (`zen-about.js:209`, easy size=11); (b) батч stale-Q-ID (×162).
+Порт JS-функций `src/` в `rewritten-rust` с доказуемым соответствием. Батч = 2–3 головы pending-очереди (ранги 1–3 `sort`; правило B034; complex → 1 за батч). B001–B067 завершены; очередь после B067 — 2836 позиций (метки батчей очереди B061..B1816 — пересчёт после каждого батча). Этапы: (a) B068+ — головы очереди; новая голова (ранги 1–3): Q0411 `updateVersion` (`src/zen/about/zen-about.js:209`, easy size=11), Q0396 `destroy` (`zen-about.js:45`, medium size=4), Q0407 `openLink` (`zen-about.js:173`, medium size=6); (b) батч stale-Q-ID (×162).
 
 ## 2. Жёсткие правила
 
@@ -27,9 +27,11 @@
 
 Найдена функция, которой нет в TODO/очереди, — выяснить, почему её не нашёл .rs-скрипт поиска: найти и исправить баг, улучшить скрипт, перезапустить и убедиться, что новая версия находит новую функцию и её зависимости (с большой вероятностью зависимости будут и в других функциях). Обновить TODO и общее количество функций, отсортировать по сложности; на основе новых данных составлять батчи или, если функции слишком большие, работать по одной. Принцип: исправлять баги, улучшать скрипты.
 
-## 6. Baselines (после B066; дельту фиксировать каждый батч)
+## 6. Baselines (после B067; дельту фиксировать каждый батч)
 
-Тесты 2035/0; clippy 191; check 118; compare-progress: 2655/754/58/489/2154 (28.40%); очередь: DONE=374/NOT\_STARTED=2839.
+Тесты 2056/0; clippy 192 (A/B-метод против HEAD — см. дельту B067); check 118; compare-progress: 2655/755/58/490/2153 (28.44%); очередь: DONE=377/NOT\_STARTED=2836.
+
+Дельта B067 (update/stopUpdateChecks/addEventListener → `zen/about/update_ops.rs`, test-citation пути; головы рангов 1–3): тесты +21 (2035→2056, 3 файла ×7: `zen_about_update_tests.rs`, `zen_about_stop_update_checks_tests.rs`, `zen_about_add_event_listener_tests.rs`); ok-бинари 330 (328 tests/*.rs + lib + main; +3 новых тест-бинаря); compare-progress Δ+1 rust (754→755 — новое имя только stop_update_checks; update/add_event_listener уже в множестве имён через существующие вхождения) / нормализация +1 (489→490) / remaining −1 (2154→2153); ровно 3 flip'а Q0410/Q0401/Q0409→DONE (R4 test-citation, ложный DONE=0, reason-only changes=0); TODO.md −1 строка (:2028 stop_update_checks) + TODO_DONE.md +1 (конец; `update`/`add_event_listener` — строк в TODO нет, TODO_DONE уже имеет DONE :426/:81 — no-op); метки очереди B061..B1816 (1756 меток; до B067 по записи B066 — B061..B1817: перестейдж тулзой); clippy A/B против HEAD (stash) 192=192 Δ0 новых — записанные «191» расхождение метода подсчёта (grep -cE "^warning: |^error" включает summary-строку rustc); дизайн-заметки: clippy manual_map (match → .map(), тело всё ещё >3 токенов — stub-micro safe), clippy type_complexity (type alias UpdateCheckSeams), E0382 (prop_token move в два замыкания → clone ×2), E0308 (unsize-коэрция потеряна через let без аннотации); Q0401 — строка очереди коллсайт (:104), не определение (quirk записан, не чинится); остальные врата = baseline. Детали — FINDINGS «B067».
 
 Дельта B066 (_buildModsList → `zen/mods/marketplace.rs`, test-citation путь; complex → 1 за батч): тесты +7 (2028→2035, `zen_mods_build_mods_list_tests.rs`); ok-бинари 327 Executable (325 tests/*.rs + lib + main; +1 новый тест-бинарь); compare-progress Δ+1 rust (753→754) / нормализация +1 (488→489) / remaining −1 (2155→2154); ровно 1 flip Q0015→DONE (ложный DONE=0, reason-only changes=0); TODO.md −1 строка (:272) + TODO_DONE.md +1 (конец); метки очереди B061..B1817 (1757 меток; до B066 по записи B065 — B061..B1818: метка B061 у Q0015 снята вместе с DONE); дизайн-заметки: E0310 (arm_timeout → 'static для Rc), E0505 (menulist borrow+move в add_listener → clone ref-аргумента), FnOnce-в-цикле → Fn ×2 (get_mod_preferences, set_l10n_attributes_named), Rc-move в move-замыканиях → локальные clone ×3, clippy needless_borrow ×2 (&&str → &str); остальные врата = baseline. Детали — FINDINGS «B066».
 

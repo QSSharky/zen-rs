@@ -2025,7 +2025,6 @@
 - [NOT STARTED] `stop_recording`
 - [NOT STARTED] `stop_scan`
 - [NOT STARTED] `stop_swipe`
-- [NOT STARTED] `stop_update_checks`
 - [NOT STARTED] `stop_watching_urlbar`
 - [NOT STARTED] `store_data_for_session_store`
 - [NOT STARTED] `store_obj`

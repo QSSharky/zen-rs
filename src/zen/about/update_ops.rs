@@ -40,3 +40,50 @@ pub fn start_download(updater: Option<&dyn Fn()>) {
         allow();
     }
 }
+
+/// Clean-room `get update()`. Original `src/zen/about/zen-about.js:205-207`;
+/// details: FUNCTIONS.md (update, B067).
+#[must_use]
+pub fn update<B>(updater: Option<B>, get_update: impl FnOnce(&B) -> B) -> Option<B> {
+    updater.map(|value| get_update(&value))
+}
+
+/// Seam tuple for stopUpdateChecks: (removeListener, stop, null-assign).
+type UpdateCheckSeams<'a> = (&'a dyn Fn(), &'a dyn Fn(), &'a dyn Fn());
+
+/// Clean-room `stopUpdateChecks()`. Original `src/zen/about/zen-about.js:196-203`;
+/// details: FUNCTIONS.md (stop_update_checks, B067).
+pub fn stop_update_checks(updater: Option<UpdateCheckSeams<'_>>) {
+    if let Some((remove_listener, stop, clear_updater)) = updater {
+        remove_listener();
+        stop();
+        clear_updater();
+    }
+}
+
+/// Listener record for the version element: event type + boxed activation handler.
+pub struct VersionKeyListener<E> {
+    pub event_type: String,
+    pub handler: Box<dyn FnMut(&mut E)>,
+}
+
+/// Clean-room `version.addEventListener("keydown", ...)` + Enter/Space handler.
+/// Original `src/zen/about/zen-about.js:104-109`; details: FUNCTIONS.md (B067).
+pub fn add_event_listener<E>(
+    listeners: &mut Vec<VersionKeyListener<E>>,
+    event_type: impl Into<String>,
+    key_of: impl Fn(&E) -> String + 'static,
+    prevent_default: impl Fn(&mut E) + 'static,
+    copy_build_info: impl Fn() + 'static,
+) {
+    listeners.push(VersionKeyListener {
+        event_type: event_type.into(),
+        handler: Box::new(move |event: &mut E| {
+            let key = key_of(event);
+            if key == "Enter" || key == " " {
+                prevent_default(event);
+                copy_build_info();
+            }
+        }),
+    });
+}
