@@ -152,6 +152,7 @@
 - Заметки батча B070 (исходные строки 194–205, ротация при появлении B072): `archive/FINDINGS_batches_B070.md`
 - Заметки батча B071 (исходные строки 195–205, ротация при появлении B073): `archive/FINDINGS_batches_B071.md`
 - Заметки батча B072 (исходные строки 196–208, ротация при появлении B074): `archive/FINDINGS_batches_B072.md`
+- Заметки батча B073 (исходные строки 197–207, ротация при появлении B075): `archive/FINDINGS_batches_B073.md`
 - Все архивы постоянно лежат в `ctx_index` (source `agent-docs/archive`): прошлые решения ищутся через `ctx_search`, архивы не читаются целиком.
 - Правило (GOAL.md §8): здесь остаются шапка + индекс + последние 2 батча; секции батчей пишутся компактно (~10–15 строк); при появлении третьего батча самый старый переносится в `archive/` и индекс обновляется.
 
@@ -194,17 +195,6 @@
 - Перенос 64 деталей в FUNCTIONS.md: секция «Сжатые заметки (ретроактивная компрессия; детали без архивного дома)», одна огромная строка на блок (путь:line + Q-tag + fn + полный исходный текст заметки). Line-номера ре-анкорены к ПОСЛЕ-компрессии позициям трёхпроходным LCP-матчером (pass1 fn-anchor+4-слова: 20 обновлено/30 без изм/14 нерешшено; pass2 '#'-strip+scan всех doc-блоков: +3; pass3 longest-common-prefix ≥30 симв + tie-guard ≥10: +8) — итог **unresolved=0**, все 64 ссылок ведут на актуальные сжатые блоки (спот-чеки: update_ops.rs:14 buildDate, editor_ops.rs:27 onInspectorButtonPressed, arc_readers.rs:141 arcSpaceIcon — подтверждены).
 - Baselines после компрессии: тесты 1951/0 (==); clippy 191 (==); check lib 118 (==); compare-progress 2655/**746**/58/**481**/**2162** (28.10%, Δ благоприятная — см. выше); очередь DONE=362/NOT_STARTED=2851 (==); engine_files 554987 (==). Скоуп компрессии НЕ менял статусы очереди — только форму doc-заметок и line-номера в inventory-секции (сдвиг из-за удаления строк).
 
-## B073: семейство zen-about — buildInfo (голова ранга 1, однофунционный батч)
-
-- Состав: Q0402 `buildInfo` (:115, complex 8, FFI) — голова ранга 1; правило «complex → 1 за батч» — состав только buildInfo. Разделение батчей: B072 закрыт и закоммичен первым (6e2b41d), код B073 разрабатывался параллельно в том же worktree и отделён hold-файлами (/tmp/opencode/hold_B073_*), затем восстановлен поверх закоммиченного B072. Бэкап: /tmp/opencode/pre_B073_backup_20261214_032215 (617 записей).
-- Дизайн: `pub fn build_info` (7 &str-параметров, `src/zen/about/update_ops.rs:311`, #[must_use]): 4 строки :116-121, join("\n") (:121): `${appinfo.name} ${MOZ_APP_VERSION_DISPLAY} (${arch})`; `Firefox ${ZEN_FIREFOX_VERSION}`; `Build ID ${appBuildID}`; `${sysinfo.name} ${sysinfo.version}`. FFI-чтения — значения на стороне хоста (house-style B069/B071); параметр arch резолвится arch() (B071 — семья, pinned в тесте 6). Потребитель: copyBuildInfo :125 — copy_build_info (B069) принимает резолвленный &str (свидетель в тесте 5).
-- Quirk (no-escape): JS template literals и join НЕ экранируют — payload с переносом строки ломает строки ровно так же, как в JS (pinned: "a\nb" → 5 строк); порт совпадает, без фильтрации.
-- Тесты: 7 (2119→2126, бинарей 341): порядок 4 строк + литералы/позиции-сентинелы ×7/домен 10×10 значений vs независимый эталон (empties, unicode, injection, newline-payload, 10k)/no-state ×50/потребитель-свидетель (copy_build_info + hint_log)/arch-семья-интеграция (64-bit/aarch64 в скобках)/adversarial verbatim + line-count quirk.
-- Очередь: DONE=387/NOT_STARTED=2826, ложный DONE=0, sort 1..2826 непрерывен; 1 flip R4 test-citation (update_ops.rs:311); канонический `build_info` уникален в очереди (1 строка) — collision_unconfirmed без изменений (308); метки B061..B1806 (1746; перестейдж тулзой).
-- compare-progress: 2655/764/58/499/2144 (28.78%) — Δ+1 rust/+1 нормализация/−1 remaining.
-- TODO: −1 строка (:267 build_info) + TODO_DONE +1 (конец).
-- Цикл тест→исправление→тест (1 итерация, 3 ошибки): sample() — 6 пар вместо 7 значений → [&str; 7]; H у copy_build_info — bool-значение (передача &mut hint делала H = &mut bool → E0631 for<'a> fn(&mut &mut bool); house-style B069: значение + запись состояния в RefCell).
-
 ## B074: семейство zen-about — releaseNotesURL (голова ранга 1, однофунционный батч)
 
 - Состав: Q0404 `releaseNotesURL` (:134, complex 10, FFI) — голова ранга 1; правило «complex → 1 за батч» — состав только releaseNotesURL. Бэкап: /tmp/opencode/pre_B074_backup_20261214_034548 (618 записей).
@@ -215,3 +205,14 @@
 - Очередь: DONE=388/NOT_STARTED=2825, ложный DONE=0, sort 1..2825 непрерывен; 1 flip R4 test-citation (update_ops.rs:335); канонический `release_notes_url` уникален в очереди (1 строка) — collision_unconfirmed без изменений (308); метки B061..B1805 (1745; перестейдж тулзой).
 - compare-progress: 2655/765/58/500/2143 (28.81%) — Δ+1 rust/+1 нормализация/−1 remaining.
 - TODO: −1 строка (:1653 release_notes_url) + TODO_DONE +1 (конец). Тесты 7/7 с первого прогона (без предкомпиляционных фиксов).
+
+## B075: семейство zen-about — restartToUpdate (голова ранга 1, однофунционный батч)
+
+- Состав: Q0414 `restartToUpdate` (:229, complex 31, FFI) — голова ранга 1; правило «complex → 1 за батч» — состав только restartToUpdate. Бэкап: /tmp/opencode/pre_B075_backup_20261214_035434 (619 записей).
+- Дизайн: `pub fn restart_to_update` (11 параметров, `src/zen/about/update_ops.rs:357`, #[allow(too_many_arguments)]): state-guard aus_current_state != state_pending → ранний return (:231-233); show_restarting("restarting", "zen-about-update-restarting") (:234, семья show B070 — литералы В PORTE); notify_quit_requested("@mozilla.org/supports-PRBool;1", "quit-application-requested", "restart") → bool (хост: Cc + createInstance + notifyObservers + чтение .data; :236-243); .data set → on_update_status(ready_for_restart_status) + return (:244-247); in_safe_mode → restart_in_safe_mode(e_attempt_quit) + return (:248-251); !startup_quit(e_attempt_quit | e_restart) → on_update_status (:252-258 — побитовое ИЛИ В PORTE, pinned: 1|3=3 ≠ 1+3=4). FFI-чтения — значения хоста (house-style B071/B074): STATE_PENDING/eAttemptQuit/eRestart/READY_FOR_RESTART. Деструктуризация STATUS :230 — значение хоста (lazy-геттер, тайминг не наблюдаем).
+- Потребитель: :323 — action STATUS.READY_FOR_RESTART внутри onUpdateStatus (семья Q0415 — НЕ портирован, шов; цикл: restartToUpdate → onUpdateStatus(READY_FOR_RESTART) → show("ready", restart-кнопка)).
+- Тесты: 7 (2133→2140, бинарей 343): guard early-return ×7 состояний/happy-path (show→notify→quit, status 0)/контракт (3 литерала verbatim + флаг-OR 1|3=3 + порядок)/домен 6×2×2×2=48 комбинаций vs независимый эталон + инварианты веток (cancel→нет safe/quit; safe→нет quit)/no-state ×50/потребитель-свидетель (cancel + quit-fail → тот же status ×1)/adversarial (MAX state, zero flags) + panic ×4 (show/notify/quit/status — try/catch в оригинале нет).
+- Очередь: DONE=389/NOT_STARTED=2824, ложный DONE=0, sort 1..2824 непрерывен; 1 flip R4 test-citation (update_ops.rs:357); канонический `restart_to_update` уникален в очереди (1 строка) — collision_unconfirmed без изменений (308); метки B061..B1804 (1744; перестейдж тулзой).
+- compare-progress: 2655/766/58/501/2142 (28.85%) — Δ+1 rust/+1 нормализация/−1 remaining.
+- TODO: −1 строка (:1745 restart_to_update) + TODO_DONE +1 (конец).
+- Цикл тест→исправление→тест (2 итерации): E0593 ×3 (show-шов 1 аргумент в panic-тестах → |_, _|); E0382 log/flags — move в несколько замыканий → per-closure клоны; E0716 (временный borrow в order-цепочке → bind).

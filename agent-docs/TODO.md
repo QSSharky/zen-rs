@@ -1742,7 +1742,6 @@
 - [NOT STARTED] `resolve_shortcut_conflict`
 - [NOT STARTED] `resolve_system_accent_color`
 - [NOT STARTED] `resolve_workspace_from_clistring`
-- [NOT STARTED] `restart_to_update`
 - [NOT STARTED] `restore`
 - [NOT STARTED] `restore_data_from_session_store`
 - [NOT STARTED] `restore_doc_shell_capabilities`

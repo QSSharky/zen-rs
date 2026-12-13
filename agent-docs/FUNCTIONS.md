@@ -42,15 +42,16 @@
 - Модули батча B070 (исходные строки 46–48, 1 секция, ротация при появлении B072): `archive/FUNCTIONS_modules_B070.md`
 - Модули батча B071 (исходные строки 47–49, 1 секция, ротация при появлении B073): `archive/FUNCTIONS_modules_B071.md`
 - Модули батча B072 (исходные строки 48–50, 1 секция, ротация при появлении B074): `archive/FUNCTIONS_modules_B072.md`
+- Модули батча B073 (исходные строки 49–51, 1 секция, ротация при появлении B075): `archive/FUNCTIONS_modules_B073.md`
 - Архивы постоянно лежат в `ctx_index`; поиск модулей — через `ctx_search`, архив не читается целиком.
 - Правило (GOAL.md §8): здесь остаются последние 2 батча; новые секции дописываются в конец с тегом `(BXXX)`; при появлении третьего батча самый старый переносится в `archive/`.
 
 
-## Модуль: nsZenAboutDialog / buildInfo (B073)
-Clean-room геттер `buildInfo` (`src/zen/about/zen-about.js:115-122`, Q0402; JSDoc :112-114): `pub fn build_info` (`src/zen/about/update_ops.rs:311`, carrier update_ops, #[must_use], 7 &str-параметров) — тело дословно: 4 строки :116-121, join("\n") (:121): `${appinfo.name} ${MOZ_APP_VERSION_DISPLAY} (${arch})`; `Firefox ${ZEN_FIREFOX_VERSION}`; `Build ID ${appBuildID}`; `${sysinfo.name} ${sysinfo.version}`. FFI-чтения — значения на стороне хоста (house-style B069/B071); параметр arch резолвится arch() (B071 — семья). Потребитель: copyBuildInfo :125 (copy_build_info B069 принимает резолвленный &str). Quirk (no-escape): JS template literals/join не экранируют — newline-payload ломает строки так же, как в JS (pinned). Тесты — `tests/zen_about_build_info_tests.rs` (7/7: порядок+литералы/позиции ×7/домен 10×10 vs эталон/no-state ×50/потребитель-свидетель/arch-интеграция/adversarial). Детали — FINDINGS «B073».
-
 ## Модуль: nsZenAboutDialog / releaseNotesURL (B074)
 Clean-room геттер `releaseNotesURL` (`src/zen/about/zen-about.js:134-143`, Q0404; JSDoc нет): `pub fn release_notes_url` (`src/zen/about/update_ops.rs:335`, carrier update_ops, #[must_use]) — тело дословно: pref "app.releaseNotesURL.aboutDialog" (:135) → швы `get_pref_type`/`format_url_pref` + pref_invalid u32-значение (PREF_INVALID — house-style B071 is64Bit; порт не хардкодит 0); != PREF_INVALID (:136) → formatURLPref (:137); url != "about:blank" (:138) → url, иначе "" (:142). Try/catch ОТСУТСТВУЕТ (контраст manualUpdateURL B072) — паникующий шов пропагируется. Потребитель: #initLinks :154-160 (семья init_links B068): truthy → href = url; "" falsy → remove. Quirk: about:blank-фильтр — точное совпадение; near-misses ("about:blank ", "About:Blank", "about:blank\n") проходят verbatim. Тесты — `tests/zen_about_release_notes_url_tests.rs` (7/7: валидный/short-circuit/контракт/домен 364 комбинации vs эталон/no-state ×50/потребитель-свидетель/adversarial+panic ×2). Детали — FINDINGS «B074».
+
+## Модуль: nsZenAboutDialog / restartToUpdate (B075)
+Clean-room метод `restartToUpdate` (`src/zen/about/zen-about.js:229-259`, Q0414): `pub fn restart_to_update` (`src/zen/about/update_ops.rs:357`, carrier update_ops, #[allow(too_many_arguments)], 11 параметров) — тело дословно: state-guard != STATE_PENDING → ранний return (:231-233); show_restarting("restarting", "zen-about-update-restarting") (:234, семья show B070 — литералы в порте); notify_quit_requested(contract, topic, reason) — 3 литерала verbatim (:236-242; хост: Cc + createInstance + notifyObservers + .data); .data → on_update_status(ready status) (:244-247); inSafeMode → restart_in_safe_mode(eAttemptQuit) (:248-251); !startup_quit(eAttemptQuit | eRestart) → on_update_status (:252-258; ИЛИ в порте, pinned 1|3=3 ≠ 4). FFI-чтения — значения хоста (house-style B071/B074). Потребитель: :323 (action READY_FOR_RESTART, семья onUpdateStatus Q0415 — шов, цикл). Тесты — `tests/zen_about_restart_to_update_tests.rs` (7/7: guard/happy-path/контракт+OR/домен 48 комбинаций vs эталон/no-state ×50/свидетель/panic ×4). Детали — FINDINGS «B075».
 
 ## Сжатые заметки (ретроактивная компрессия; детали без архивного дома)
 

@@ -350,3 +350,48 @@ pub fn release_notes_url(
     }
     String::new()
 }
+
+/// Clean-room method `restartToUpdate`. Original
+/// `src/zen/about/zen-about.js:229-259`; details: FUNCTIONS.md (B075).
+#[allow(clippy::too_many_arguments)]
+pub fn restart_to_update(
+    aus_current_state: u32,
+    state_pending: u32,
+    show_restarting: impl FnOnce(&str, &str),
+    notify_quit_requested: impl FnOnce(&str, &str, &str) -> bool,
+    in_safe_mode: bool,
+    e_attempt_quit: u32,
+    e_restart: u32,
+    restart_in_safe_mode: impl FnOnce(u32),
+    startup_quit: impl FnOnce(u32) -> bool,
+    ready_for_restart_status: u32,
+    on_update_status: impl FnOnce(u32),
+) {
+    // :231-233: the state guard — anything but STATE_PENDING returns early.
+    if aus_current_state != state_pending {
+        return;
+    }
+    // :234: the restarting row (family show B070).
+    show_restarting("restarting", "zen-about-update-restarting");
+    // :236-247: the cancelQuit carrier — the host creates the PRBool
+    // instance, notifies observers and reports whether .data was set;
+    // .data set -> READY_FOR_RESTART and stop.
+    if notify_quit_requested(
+        "@mozilla.org/supports-PRBool;1",
+        "quit-application-requested",
+        "restart",
+    ) {
+        on_update_status(ready_for_restart_status);
+        return;
+    }
+    // :248-251: safe mode restarts instead of quitting.
+    if in_safe_mode {
+        restart_in_safe_mode(e_attempt_quit);
+        return;
+    }
+    // :252-258: the quit flags are OR-ed verbatim; a failed quit ->
+    // READY_FOR_RESTART.
+    if !startup_quit(e_attempt_quit | e_restart) {
+        on_update_status(ready_for_restart_status);
+    }
+}
