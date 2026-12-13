@@ -29,7 +29,9 @@
 
 ## 6. Baselines (после B060; дельту фиксировать каждый батч)
 
-Тесты 1934/0; clippy 191; check 118; compare-progress: 2655/733/58/477/2166; очередь: DONE=847/NOT\_STARTED=2366.
+Тесты 1938/0; clippy 191; check 118; compare-progress: 2655/733/58/477/2166; очередь: DONE=375/NOT\_STARTED=2838.
+
+Пост-B060 FIX (collision guard): DONE присваивается только при УНИКАЛЬНОМ canonical name среди оригинальных вхождений; 472 коллидирующие DONE-строки отозваны в NOT\_STARTED (false DONE=0, предсказание 375/472/2838 сошлось с фактом). Метод и проверки — FINDINGS «Collision guard (post-B060 fix)».
 
 ## 7. Политика доков
 

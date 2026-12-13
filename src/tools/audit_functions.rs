@@ -65,6 +65,15 @@
 //! - The ported `TODO_RE`/`PRINTLN_RE` literals keep their trailing `\b`
 //!   after `!` exactly as in Python (a recorded quirk of the original
 //!   patterns; ported verbatim, not corrected).
+//! - Collision guard (intentional deviation, post-B060, user criterion
+//!   «DONE только подтверждённые»): Python marks a row DONE whenever ANY
+//!   rewrite shares its canonical name, so a name duplicated across original
+//!   occurrences (e.g. `forEach` x43) flips ALL of them to DONE although at
+//!   most one port can exist. Here a row is confirmed DONE only when its
+//!   canonical name is UNIQUE on the original side and matches a rewrite;
+//!   colliding names stay NOT_STARTED with a `canonical-name-collision`
+//!   reason. The name-match equivalence premise is unchanged; only the
+//!   false attribution is fixed.
 //!
 //! Pending items (listed, not silently fixed):
 //! - `RS_FUNC_RE` generic-blindness (`fn name<T>(` does not match) — shared
@@ -661,6 +670,17 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
             .push(idx);
     }
 
+    // Original-side canonical-name multiplicity (collision guard): a
+    // canonical name shared by several original occurrences cannot be
+    // attributed to one specific rewrite port, so a name match only
+    // CONFIRMS a row as DONE when the name is unique on this side.
+    let mut orig_canon_counts: HashMap<String, usize> = HashMap::new();
+    for o in &original {
+        *orig_canon_counts
+            .entry(canonical_name(&o.name)?)
+            .or_insert(0) += 1;
+    }
+
     // Rows in (path, line) order, 1-based Q-ids (stable sort, as Python).
     let mut order: Vec<usize> = (0..original.len()).collect();
     order.sort_by(|&a, &b| {
@@ -671,6 +691,9 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
         cp_invisible_canon.insert(canonical_name(n)?);
     }
     let mut rows: Vec<Row> = Vec::with_capacity(original.len());
+    // Rows whose DONE would be revoked by the collision guard (counted for
+    // the status summary bullet + stdout).
+    let mut collision_revoked = 0usize;
     for (idx0, &oi) in order.iter().enumerate() {
         let idx = idx0 + 1;
         let o = &original[oi];
@@ -679,7 +702,29 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
         let (dom, ffi, ss, cis) = flags(rx, &o.body);
         let cx = complexity(o.size, dom, ffi, ss, cis);
         let easy = if cx == "easy" { "yes" } else { "no" };
-        let (status, rewritten_path, noop, reason, test_status) = if !matches.is_empty() {
+        let orig_multiplicity = orig_canon_counts.get(&can).copied().unwrap_or(0);
+        let (status, rewritten_path, noop, reason, test_status) = if matches.is_empty() {
+            (
+                "NOT_STARTED",
+                "-".to_string(),
+                "-".to_string(),
+                "canonical-name-miss; absence not proven",
+                "-",
+            )
+        } else if orig_multiplicity > 1 {
+            // Collision guard: N original occurrences share this canonical
+            // name; a name-only match cannot say which (if any) was ported,
+            // and at most one row per name can be true. Confirming any of
+            // them risks a false DONE, so all stay NOT_STARTED.
+            collision_revoked += 1;
+            (
+                "NOT_STARTED",
+                "-".to_string(),
+                "-".to_string(),
+                "canonical-name-collision; multiple originals share the name; attribution unconfirmed",
+                "-",
+            )
+        } else {
             // size==0 occurrences are trait declarations (no body by design);
             // the no-op check applies to impl bodies only.
             let impl_matches: Vec<usize> = matches
@@ -721,14 +766,6 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
                 noop,
                 "canonical-name-match; equivalence unverified",
                 "unknown",
-            )
-        } else {
-            (
-                "NOT_STARTED",
-                "-".to_string(),
-                "-".to_string(),
-                "canonical-name-miss; absence not proven",
-                "-",
             )
         };
         let ambient = o.rel.ends_with(".d.ts");
@@ -889,7 +926,7 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push(format!("- `status=AUDITED-mechanical` {CHECKPOINT}; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent)."));
     out.push(format!("- Inventory: {} original `src` function occurrences ({} unique names, asserted equal to `compare_progress.py` `original`); {} rewritten-rust occurrences ({} unique names, superset of `compare_progress.py` `Rust={}`).", rows.len(), cp_original.len(), rewritten.len(), mine_rewritten.len(), cp_rewritten.len()));
     out.push(format!("- `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\\n]*\\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; {} real Rust names invisible: {}. Audit uses the corrected line-preserving extraction (superset asserted).", cp_invisible.len(), invisible_rendered));
-    out.push(format!("- Status occurrences: `DONE={done_count}` (canonical-name match; equivalence NOT verified), `NOT_STARTED={ns_count}`; unique-name remaining: `compare_progress` says {remaining_canon}, corrected audit says {remaining_accurate}; both recorded, neither is equivalence proof."));
+    out.push(format!("- Status occurrences: `DONE={done_count}` (canonical-name match AND the name unique among original occurrences; equivalence NOT verified), `NOT_STARTED={ns_count}` (of which {collision_revoked} name-collision revocations: a name shared by several originals cannot be attributed to one port, so such rows stay unconfirmed); unique-name remaining: `compare_progress` says {remaining_canon}, corrected audit says {remaining_accurate}; both recorded, neither is equivalence proof."));
     out.push(format!("- Mechanical no-op check on matched Rust bodies: {} rows truly flagged (`noop:empty-body`/`noop:todo!/unimplemented!`/`noop:println-only`), {} rows `clean (mixed impls; others flagged)`; statuses NOT rewritten here; see `## Audited inventory` `notes`.", truly_flagged.len(), mixed_clean.len()));
     out.push(format!("- `engine/`: {engine_files} files (observation); full Gecko tree; excluded from the name-based queue by `compare_progress.py` design and TODO source-of-truth (inference); whether engine equivalence is required is UNKNOWN; recorded, not dropped."));
     out.push("- `cargo-deny` 0.22.3 installed (`which cargo-deny` non-empty; observation, user-approved install); `deny.toml` fail-closed license allowlist (Apache-2.0/MIT/MPL-2.0/Unicode-3.0); Stop gate `cargo deny check` runs clean each batch. `cargo-audit` installed; `rea` CLI installed but REA MCP not in session toolset; ordinary complete-source analysis uses normal read-only tools (skill rule).".to_string());
@@ -907,7 +944,7 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push(String::new());
     out.push(format!("- Checkpoint `{CHECKPOINT}`; script `rewritten-rust/scripts/audit_functions.py`; read-only over `src`, `engine`, `rewritten-rust`; original not run; no downloads."));
     out.push("- Observation: name occurrences (path:line), measured body sizes (brace-match heuristic), DOM/FFI/SessionStore/ContextualIdentityService markers in cleaned code, engine file count, tool availability, `.d.ts` origin.".to_string());
-    out.push("- Inference: `DONE` = canonical-name match in rewritten-rust (NOT equivalence proof); `NOT_STARTED` = name miss (absence NOT proven); `size`/`complexity` heuristics; engine scope exclusion; ambient `.d.ts` declarations (no body) are not implementation units: kept with positions, placed last in the sorted queue, no easy batch assigned, scope decision pending (user may override).".to_string());
+    out.push("- Inference: `DONE` = canonical-name match in rewritten-rust AND the canonical name unique among original occurrences (collision guard: a name shared by several originals cannot be attributed to one port; such rows stay NOT_STARTED; NOT equivalence proof); `NOT_STARTED` = name miss or name collision (absence NOT proven); `size`/`complexity` heuristics; engine scope exclusion; ambient `.d.ts` declarations (no body) are not implementation units: kept with positions, placed last in the sorted queue, no easy batch assigned, scope decision pending (user may override).".to_string());
     out.push("- Unknown: `dependencies` (no call graph computed), true behavioral equivalence, test status of `[DONE]` units, engine equivalence requirement, whether `.d.ts` ambient declarations count as rewrite units, REA evidence need (none for complete source).".to_string());
     out.push("- No `[DONE]` rewritten here; no positions lost; no fabricated entries; `Total duplicates=0` required after write.".to_string());
     out.push(String::new());
@@ -1015,7 +1052,7 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     let medium_count = ns_idx.iter().filter(|&&i| rows[i].cx == "medium").count();
     let complex_count = ns_idx.iter().filter(|&&i| rows[i].cx == "complex").count();
     print_out(&format!(
-        "DONE={done_count} NOT_STARTED={ns_count} remaining_names_cp={remaining_canon} remaining_accurate={remaining_accurate} noop_truly_flagged={} noop_mixed={} engine_files={engine_files}",
+        "DONE={done_count} NOT_STARTED={ns_count} name_collision_revoked={collision_revoked} remaining_names_cp={remaining_canon} remaining_accurate={remaining_accurate} noop_truly_flagged={} noop_mixed={} engine_files={engine_files}",
         truly_flagged.len(),
         mixed_clean.len()
     ));
