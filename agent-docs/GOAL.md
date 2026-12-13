@@ -2,7 +2,7 @@
 
 ## 1. Миссия и следующие этапы
 
-Порт JS-функций `src/` в `rewritten-rust` с доказуемым соответствием. Батч = 2–3 головы pending-очереди (ранги 1–3 `sort`; правило B034). B001–B061 завершены; очередь после B061 — 2848 позиций (метки батчей очереди B061..B1826 — пересчёт после каждого батча). Этапы: (a) B061+ — головы очереди; новая голова: B061 = Q0002 `checkForUpdateClick` (`src/browser/components/preferences/zen-settings.js:47`), B062 = Q0006 `_checkForThemeUpdates` (`:148`), B063 = Q0007 `modsList` (`:155`); (b) батч stale-Q-ID (×162).
+Порт JS-функций `src/` в `rewritten-rust` с доказуемым соответствием. Батч = 2–3 головы pending-очереди (ранги 1–3 `sort`; правило B034). B001–B062 завершены; очередь после B062 — 2847 позиций (метки батчей очереди B061..B1825 — пересчёт после каждого батча). Этапы: (a) B063+ — головы очереди; новая голова (ранги 1–3): Q0006 `_checkForThemeUpdates` (`src/browser/components/preferences/zen-settings.js:148`), Q0007 `modsList` (`:155`), Q0003 `_initImportExport` (`:96`); (b) батч stale-Q-ID (×162).
 
 ## 2. Жёсткие правила
 
@@ -27,9 +27,11 @@
 
 Найдена функция, которой нет в TODO/очереди, — выяснить, почему её не нашёл .rs-скрипт поиска: найти и исправить баг, улучшить скрипт, перезапустить и убедиться, что новая версия находит новую функцию и её зависимости (с большой вероятностью зависимости будут и в других функциях). Обновить TODO и общее количество функций, отсортировать по сложности; на основе новых данных составлять батчи или, если функции слишком большие, работать по одной. Принцип: исправлять баги, улучшать скрипты.
 
-## 6. Baselines (после B061; дельту фиксировать каждый батч)
+## 6. Baselines (после B062; дельту фиксировать каждый батч)
 
-Тесты 1972/0; clippy 191; check 118; compare-progress: 2655/746/58/481/2162 (28.10%); очередь: DONE=365/NOT\_STARTED=2848.
+Тесты 1979/0; clippy 191; check 118; compare-progress: 2655/747/58/482/2161 (28.14%); очередь: DONE=366/NOT\_STARTED=2847.
+
+Дельта B062 (checkForUpdateClick → `zen/mods/marketplace.rs`, test-citation путь): тесты +7 (1972→1979, `zen_mods_check_for_update_click_tests.rs`); ok-бинари 320; compare-progress Δ+1 rust (746→747) / нормализация +1 (481→482) / remaining −1 (2162→2161) — имя checkForUpdateClick впервые совпало (до B062 отсутствовало в Rust); Q0002 единственный flip (ложный DONE=0, reason-only changes=0); TODO.md:348 удалена + TODO_DONE.md дописан в конец (первая допись с B060); дизайн-заметка: E0277 → `E: ?Sized` (тест→исправление→тест); остальные врата = baseline. Детали — FINDINGS «B062».
 
 Дельта B061 (removeMod/disableMod/enableMod → `zen/mods/marketplace.rs`, test-citation путь): тесты +21 (3 файла ×7: `zen_mods_remove_mod_tests.rs`/`zen_mods_disable_mod_tests.rs`/`zen_mods_enable_mod_tests.rs`); ok-бинари 319; compare-progress Δ=0 (три canonical-имена уже присутствовали в Rust через mock'ы ZenMods → name-based extracktu не remaining); Q2032-Q2034 — только flip reason (stub-body → collision sim<0.60), статусы не менялись; остальные врата = baseline. Детали — FINDINGS «B061».
 

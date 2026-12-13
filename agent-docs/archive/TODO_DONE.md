@@ -517,3 +517,4 @@
 - [DONE] Реализовать `base_url`
 - [DONE] Реализовать `enabled`
 - [DONE] Реализовать `takes_external_uris_without_window`
+- [DONE] Реализовать `check_for_update_click`

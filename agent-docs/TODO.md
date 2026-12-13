@@ -345,7 +345,6 @@
 - [NOT STARTED] `check_for_mod_updates`
 - [NOT STARTED] `check_for_mods_updates`
 - [NOT STARTED] `check_for_theme_updates`
-- [NOT STARTED] `check_for_update_click`
 - [NOT STARTED] `check_for_welcome_page`
 - [NOT STARTED] `check_for_zen_updates`
 - [NOT STARTED] `check_if_illegal_state`

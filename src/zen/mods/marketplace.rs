@@ -47,6 +47,20 @@ pub fn enable_mod(
     trigger_build_update_without_rebuild(set_do_not_rebuild_mods_list, trigger_mods_update);
 }
 
+/// Clean-room `checkForUpdateClick` local closure of `init()` (`src/browser/components/preferences/zen-settings.js:47-53`, Q0002)
+/// details: FUNCTIONS.md (check_for_update_click).
+pub fn check_for_update_click<E: ?Sized>(
+    target_is_check_updates: bool,
+    event: &E,
+    prevent_default: impl FnOnce(),
+    check_for_theme_updates: impl FnOnce(&E),
+) {
+    if target_is_check_updates {
+        prevent_default();
+        check_for_theme_updates(event);
+    }
+}
+
 /// File-import picker timeout, milliseconds.
 ///
 /// Original `src/browser/components/preferences/zen-settings.js:219`:
