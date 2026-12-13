@@ -1059,7 +1059,6 @@
 - [NOT STARTED] `init_unified_panel`
 - [NOT STARTED] `init_updates`
 - [NOT STARTED] `init_urlbar_only`
-- [NOT STARTED] `init_version`
 - [NOT STARTED] `init_view_menu`
 - [NOT STARTED] `init_wait_promise`
 - [NOT STARTED] `init_window`

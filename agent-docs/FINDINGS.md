@@ -153,6 +153,7 @@
 - Заметки батча B071 (исходные строки 195–205, ротация при появлении B073): `archive/FINDINGS_batches_B071.md`
 - Заметки батча B072 (исходные строки 196–208, ротация при появлении B074): `archive/FINDINGS_batches_B072.md`
 - Заметки батча B073 (исходные строки 197–207, ротация при появлении B075): `archive/FINDINGS_batches_B073.md`
+- Заметки батча B074 (исходные строки 198–208, ротация при появлении B076): `archive/FINDINGS_batches_B074.md`
 - Все архивы постоянно лежат в `ctx_index` (source `agent-docs/archive`): прошлые решения ищутся через `ctx_search`, архивы не читаются целиком.
 - Правило (GOAL.md §8): здесь остаются шапка + индекс + последние 2 батча; секции батчей пишутся компактно (~10–15 строк); при появлении третьего батча самый старый переносится в `archive/` и индекс обновляется.
 
@@ -195,17 +196,6 @@
 - Перенос 64 деталей в FUNCTIONS.md: секция «Сжатые заметки (ретроактивная компрессия; детали без архивного дома)», одна огромная строка на блок (путь:line + Q-tag + fn + полный исходный текст заметки). Line-номера ре-анкорены к ПОСЛЕ-компрессии позициям трёхпроходным LCP-матчером (pass1 fn-anchor+4-слова: 20 обновлено/30 без изм/14 нерешшено; pass2 '#'-strip+scan всех doc-блоков: +3; pass3 longest-common-prefix ≥30 симв + tie-guard ≥10: +8) — итог **unresolved=0**, все 64 ссылок ведут на актуальные сжатые блоки (спот-чеки: update_ops.rs:14 buildDate, editor_ops.rs:27 onInspectorButtonPressed, arc_readers.rs:141 arcSpaceIcon — подтверждены).
 - Baselines после компрессии: тесты 1951/0 (==); clippy 191 (==); check lib 118 (==); compare-progress 2655/**746**/58/**481**/**2162** (28.10%, Δ благоприятная — см. выше); очередь DONE=362/NOT_STARTED=2851 (==); engine_files 554987 (==). Скоуп компрессии НЕ менял статусы очереди — только форму doc-заметок и line-номера в inventory-секции (сдвиг из-за удаления строк).
 
-## B074: семейство zen-about — releaseNotesURL (голова ранга 1, однофунционный батч)
-
-- Состав: Q0404 `releaseNotesURL` (:134, complex 10, FFI) — голова ранга 1; правило «complex → 1 за батч» — состав только releaseNotesURL. Бэкап: /tmp/opencode/pre_B074_backup_20261214_034548 (618 записей).
-- Дизайн: `pub fn release_notes_url` (шов get_pref_type + pref_invalid u32-значение + шов format_url_pref, `src/zen/about/update_ops.rs:335`, #[must_use]): pref "app.releaseNotesURL.aboutDialog" дословно (:135, bind в let — как const в оригинале); getPrefType(pref) != pref_invalid (:136) → formatURLPref(pref) (:137); url != "about:blank" (:138) → return url; иначе "" (:142). PREF_INVALID — значение на стороне хоста (house-style B071 is64Bit; порт НЕ хардкодит 0 — pinned: invalid=7 матчит 7, не 8). Контраст B072: в оригинале НЕТ try/catch → паникующий шов пропагируется (контракт шва).
-- Потребитель: #initLinks :154-160 (семья init_links B068): truthy url → releaseNotes.href = url; "" (falsy в JS) → releaseNotes.remove() — свидетель теста 6 (href/remove ×3: валидный/invalid-type/about:blank).
-- Domain-пины: about:blank-фильтр — точное совпадение — near-misses ("about:blank ", " about:blank", "About:Blank", "about:blank\n") проходят; url == "" с валидного типа проходит verbatim (фильтр целится только в about:blank; поведенчески совпадает с fallback "").
-- Тесты: 7 (2126→2133, бинарей 342): валидный-тип + pref verbatim ×2 швов/short-circuit (formatURLPref НЕ вызывается при invalid)/контракт (PREF_INVALID не захардкожен; near-miss)/домен 4×7×13=364 комбинации vs независимый эталон + инвариант short-circuit/no-state ×50/потребитель-свидетель/adversarial verbatim + двойной panic-контракт (getPrefType и formatURLPref отдельно).
-- Очередь: DONE=388/NOT_STARTED=2825, ложный DONE=0, sort 1..2825 непрерывен; 1 flip R4 test-citation (update_ops.rs:335); канонический `release_notes_url` уникален в очереди (1 строка) — collision_unconfirmed без изменений (308); метки B061..B1805 (1745; перестейдж тулзой).
-- compare-progress: 2655/765/58/500/2143 (28.81%) — Δ+1 rust/+1 нормализация/−1 remaining.
-- TODO: −1 строка (:1653 release_notes_url) + TODO_DONE +1 (конец). Тесты 7/7 с первого прогона (без предкомпиляционных фиксов).
-
 ## B075: семейство zen-about — restartToUpdate (голова ранга 1, однофунционный батч)
 
 - Состав: Q0414 `restartToUpdate` (:229, complex 31, FFI) — голова ранга 1; правило «complex → 1 за батч» — состав только restartToUpdate. Бэкап: /tmp/opencode/pre_B075_backup_20261214_035434 (619 записей).
@@ -216,3 +206,15 @@
 - compare-progress: 2655/766/58/501/2142 (28.85%) — Δ+1 rust/+1 нормализация/−1 remaining.
 - TODO: −1 строка (:1745 restart_to_update) + TODO_DONE +1 (конец).
 - Цикл тест→исправление→тест (2 итерации): E0593 ×3 (show-шов 1 аргумент в panic-тестах → |_, _|); E0382 log/flags — move в несколько замыканий → per-closure клоны; E0716 (временный borrow в order-цепочке → bind).
+
+## B076: семейство zen-about — initVersion (голова ранга 1, однофунционный батч)
+
+- Состав: Q0400 `initVersion` (:77, complex 34) — голова ранга 1; правило «complex → 1 за батч» — состав только initVersion. Бэкап: /tmp/opencode/pre_B076_backup_20261214_041216 (620 записей).
+- Разделение области: порт покрывает :78-103 (args-носитель/rollover-ветка/setAttributes ×2/click-листенер); keydown-листенер (:104-109) — семья add_event_listener (B067/Q0401 DONE, carrier VersionKeyListener) — хост-композиция (прецедент init_links→open_link B068); сама очередь делит метод на две строки (Q0400/Q0401).
+- Дизайн: VersionArgs<'a> — носитель l10n-аргументов (Fluent-ключи version/firefoxVersion/arch/isodate дословно) + `pub fn init_version` (11 параметров, `src/zen/about/update_ops.rs:412`, #[allow(too_many_arguments)]): args :78-82; version_id "zen-about-version" (:83) + rolling-ветка is_rolling_version-шов(app_version) → args.isodate = build_date-шов(app_build_id) + "zen-about-version-twilight" (:84-87); set_attributes-шов ×2 — element-id литералы В PORTE ("zen-about-version-text"/"zen-about-firefox-version"/"zen-about-version"); click-листенер :98-103 — selection_collapsed ЧИТАЕТСЯ В MOMENT КЛИКА → copy_build_info (семья B069). Потребитель: конструктор :35 (первый init-вызов).
+- Семьи: is_rolling_version/build_date (B066/B067 DONE — значения через швы), arch (B071 DONE — resolved-значение в args), copy_build_info (B069), add_event_listener (B067).
+- Тесты: 7 (2140→2147, бинарей 344): default-ветка (id/isodate None/build_date 0 вызовов)/twilight-ветка (isodate в обеих строках)/контракт (5 литералов + порядок is_rolling→build_date→attrs ×2→listener + args позиционно)/домен 2×7=14 vs независимый эталон/no-state ×50 ×2 ветки/свидетель click (collapsed → copy; повторный клик — чтение не потребляется)/adversarial (args verbatim + нет copy при non-collapsed + panic ×2 — try/catch в оригинале нет).
+- Очередь: DONE=390/NOT_STARTED=2823, ложный DONE=0, sort 1..2823 непрерывен; 1 flip R4 test-citation (update_ops.rs:412); канонический `init_version` уникален (1 строка); VersionArgs — carrier-структура (0 функций-строк) — collision_unconfirmed без изменений (308); метки B061..B1803 (1743; перестейдж тулзой).
+- compare-progress: 2655/767/58/502/2141 (28.89%) — Δ+1 rust/+1 нормализация/−1 remaining.
+- TODO: −1 строка (:1062 init_version) + TODO_DONE +1 (конец).
+- Цикл тест→исправление→тест (1 итерация): E0382 log — move в 4 замыкания → per-closure клоны (урок B075).

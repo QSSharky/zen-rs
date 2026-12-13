@@ -537,3 +537,4 @@
 - [DONE] Реализовать `build_info`
 - [DONE] Реализовать `release_notes_url`
 - [DONE] Реализовать `restart_to_update`
+- [DONE] Реализовать `init_version`

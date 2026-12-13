@@ -395,3 +395,65 @@ pub fn restart_to_update(
         on_update_status(ready_for_restart_status);
     }
 }
+
+/// Clean-room l10n args carrier for initVersion (zen-about.js:78-82, :85):
+/// Fluent argument names version / firefoxVersion / arch / isodate.
+pub struct VersionArgs<'a> {
+    pub version: &'a str,
+    pub firefox_version: &'a str,
+    pub arch: &'a str,
+    pub isodate: Option<&'a str>,
+}
+
+/// Clean-room private `initVersion()`. Original
+/// `src/zen/about/zen-about.js:77-103`; details: FUNCTIONS.md (B076).
+/// The keydown listener (:104-109) is family add_event_listener (B067/Q0401).
+#[allow(clippy::too_many_arguments)]
+pub fn init_version(
+    version_display: &str,
+    firefox_version: &str,
+    arch: &str,
+    app_version: &str,
+    app_build_id: &str,
+    is_rolling_version: impl FnOnce(&str) -> bool,
+    build_date: impl FnOnce(&str) -> String,
+    set_attributes: impl Fn(&str, &str, &VersionArgs),
+    add_click_listener: impl FnOnce(&str, Box<dyn FnMut() + 'static>),
+    selection_collapsed: impl Fn() -> bool + 'static,
+    copy_build_info: impl Fn() + 'static,
+) {
+    // :78-82: the args carrier (version/firefoxVersion/arch).
+    let mut args = VersionArgs {
+        version: version_display,
+        firefox_version,
+        arch,
+        isodate: None,
+    };
+    // :83-87: the default version id; the rolling branch adds the isodate
+    // (family build_date) and switches to the twilight id.
+    let mut version_id = "zen-about-version";
+    let isodate;
+    if is_rolling_version(app_version) {
+        isodate = build_date(app_build_id);
+        args.isodate = Some(&isodate);
+        version_id = "zen-about-version-twilight";
+    }
+    // :88-92: the version-text row; :93-97: the firefox-version row
+    // (static id, the same args).
+    set_attributes("zen-about-version-text", version_id, &args);
+    set_attributes(
+        "zen-about-firefox-version",
+        "zen-about-firefox-version",
+        &args,
+    );
+    // :98-103: the click listener — a collapsed selection copies the
+    // build info (family copy_build_info B069).
+    add_click_listener(
+        "zen-about-version",
+        Box::new(move || {
+            if selection_collapsed() {
+                copy_build_info();
+            }
+        }),
+    );
+}
