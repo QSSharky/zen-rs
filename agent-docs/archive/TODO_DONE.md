@@ -528,3 +528,6 @@
 - [DONE] Реализовать `stop_update_checks`
 - [DONE] Реализовать `open_link`
 - [DONE] Реализовать `update_version`
+- [DONE] Реализовать `copy_build_info`
+- [DONE] Реализовать `init_updater`
+- [DONE] Реализовать `init_links`

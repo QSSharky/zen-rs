@@ -124,3 +124,96 @@ pub fn update_version<B>(
         None => String::new(),
     }
 }
+
+/// Copy-hint display duration. Original `src/zen/about/zen-about.js:24`.
+pub const COPIED_HINT_MS: u64 = 1500;
+
+/// Clean-room `copyBuildInfo()`. Original `src/zen/about/zen-about.js:124-132`;
+/// details: FUNCTIONS.md (copy_build_info, B069).
+pub fn copy_build_info<H>(
+    build_info: &str,
+    mut hint: H,
+    copy_string: impl FnOnce(&str),
+    set_hint_hidden: impl Fn(&mut H, bool) + 'static,
+    clear_copied_timer: impl FnOnce(),
+    arm_timeout: impl FnOnce(u64, Box<dyn FnOnce() + 'static>),
+) where
+    H: 'static,
+{
+    copy_string(build_info);
+    set_hint_hidden(&mut hint, false);
+    clear_copied_timer();
+    arm_timeout(
+        COPIED_HINT_MS,
+        Box::new(move || set_hint_hidden(&mut hint, true)),
+    );
+}
+
+/// Clean-room private `initUpdater()`. Original `src/zen/about/zen-about.js:180-194`;
+/// details: FUNCTIONS.md (init_updater, B069).
+#[allow(clippy::too_many_arguments)]
+pub fn init_updater<M, B, U>(
+    moz_updater: bool,
+    update_section: &mut M,
+    set_section_hidden: impl FnOnce(&mut M, bool),
+    button: &mut B,
+    add_click_listener: impl FnOnce(&mut B, Box<dyn FnMut() + 'static>),
+    current_button_action: impl Fn() -> Option<Box<dyn FnMut() + 'static>> + 'static,
+    create_updater: impl FnOnce() -> U,
+    make_update_listener: impl FnOnce() -> Box<dyn FnMut() + 'static>,
+    add_update_listener: impl FnOnce(&mut U, Box<dyn FnMut() + 'static>),
+    check_updater: impl FnOnce(&mut U),
+) -> Option<U> {
+    if !moz_updater {
+        set_section_hidden(update_section, true);
+        return None;
+    }
+    add_click_listener(
+        button,
+        Box::new(move || {
+            if let Some(mut action) = current_button_action() {
+                action();
+            }
+        }),
+    );
+    let mut updater = create_updater();
+    let update_listener = make_update_listener();
+    add_update_listener(&mut updater, update_listener);
+    check_updater(&mut updater);
+    Some(updater)
+}
+
+/// Clean-room private `initLinks()`. Original `src/zen/about/zen-about.js:153-171`;
+/// details: FUNCTIONS.md (init_links, B069).
+#[allow(clippy::too_many_arguments)]
+pub fn init_links<R, C, E>(
+    release_notes_url: &str,
+    release_notes: &mut R,
+    set_release_notes_href: impl FnOnce(&mut R, &str),
+    remove_release_notes: impl FnOnce(&mut R),
+    content: &mut C,
+    add_click_listener: impl FnOnce(&mut C, Box<dyn FnMut(&mut E) + 'static>),
+    closest_link: impl Fn(&E) -> Option<String> + 'static,
+    event_button: impl Fn(&E) -> i32 + 'static,
+    prevent_default: impl Fn(&mut E) + 'static,
+    open_trusted_link_in: impl Fn(&str, &str) + 'static,
+) {
+    if release_notes_url.is_empty() {
+        remove_release_notes(release_notes);
+    } else {
+        set_release_notes_href(release_notes, release_notes_url);
+    }
+    add_click_listener(
+        content,
+        Box::new(move |event: &mut E| {
+            let Some(href) = closest_link(event) else {
+                return;
+            };
+            if event_button(event) != 0 {
+                return;
+            }
+            prevent_default(event);
+            open_link(Some(&href), &open_trusted_link_in);
+        }),
+    );
+}

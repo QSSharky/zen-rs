@@ -146,6 +146,7 @@
 - Заметки батча B064 (исходные строки 188–199, ротация при появлении B066): `archive/FINDINGS_batches_B064.md`
 - Заметки батча B065 (исходные строки 189–201, ротация при появлении B067): `archive/FINDINGS_batches_B065.md`
 - Заметки батча B066 (исходные строки 190–203, ротация при появлении B068): `archive/FINDINGS_batches_B066.md`
+- Заметки батча B067 (исходные строки 191–201, ротация при появлении B069): `archive/FINDINGS_batches_B067.md`
 - Все архивы постоянно лежат в `ctx_index` (source `agent-docs/archive`): прошлые решения ищутся через `ctx_search`, архивы не читаются целиком.
 - Правило (GOAL.md §8): здесь остаются шапка + индекс + последние 2 батча; секции батчей пишутся компактно (~10–15 строк); при появлении третьего батча самый старый переносится в `archive/` и индекс обновляется.
 
@@ -188,17 +189,6 @@
 - Перенос 64 деталей в FUNCTIONS.md: секция «Сжатые заметки (ретроактивная компрессия; детали без архивного дома)», одна огромная строка на блок (путь:line + Q-tag + fn + полный исходный текст заметки). Line-номера ре-анкорены к ПОСЛЕ-компрессии позициям трёхпроходным LCP-матчером (pass1 fn-anchor+4-слова: 20 обновлено/30 без изм/14 нерешшено; pass2 '#'-strip+scan всех doc-блоков: +3; pass3 longest-common-prefix ≥30 симв + tie-guard ≥10: +8) — итог **unresolved=0**, все 64 ссылок ведут на актуальные сжатые блоки (спот-чеки: update_ops.rs:14 buildDate, editor_ops.rs:27 onInspectorButtonPressed, arc_readers.rs:141 arcSpaceIcon — подтверждены).
 - Baselines после компрессии: тесты 1951/0 (==); clippy 191 (==); check lib 118 (==); compare-progress 2655/**746**/58/**481**/**2162** (28.10%, Δ благоприятная — см. выше); очередь DONE=362/NOT_STARTED=2851 (==); engine_files 554987 (==). Скоуп компрессии НЕ менял статусы очереди — только форму doc-заметок и line-номера в inventory-секции (сдвиг из-за удаления строк).
 
-## B067: семейство zen-about — update / stopUpdateChecks / addEventListener (головы рангов 1–3)
-
-- Состав: Q0410 `update` (:205, easy 3), Q0401 `addEventListener` (:104, easy 4), Q0409 `stopUpdateChecks` (:196, easy 8) — головы рангов 1–3 очереди; Q0411 `updateVersion` (easy 11) → B068. Классы size: ≤5 — 2 (≤10), 6–19 — 1 (≤3).
-- Q0401 quirk (записан, не чинится): строка очереди — коллсайт `version.addEventListener("keydown", ...)` внутри #initVersion, не определение; портирована семантика коллсайта (регистрация + Enter/Space-хэндлер); исходное тело по audit = 4 токена (size=4).
-- Дизайн: update = Option-map c швом get_update (.map() — clippy manual_map; тело всё ещё >3 токенов — stub-micro safe); stop_update_checks = Option<(remove_listener, stop, clear_updater)> швы, guard ≡ None, type alias UpdateCheckSeams (clippy type_complexity); add_event_listener = регистрация + boxed-хэндлер, E-токен события, швы key_of/prevent_default/copy_build_info. Носитель — src/zen/about/update_ops.rs (:47/:56/:72), re-export в about/mod.rs.
-- Clippy метод подсчёта: A/B против HEAD (stash) — 192=192, Δ0 новых; записанные «191» — расхождение метода (grep -cE "^warning: |^error" включает summary-строку rustc). Третий glob-источник add_event_listener не добавил ambiguous-glob warning'ов (7 заголовков — все существовавшие ранее).
-- Тесты: 3 файла × 7 = 21 (2035→2056): update — Some/None/контракт/домен ×20/no-state ×50/свидетель потребителей (:210/:306/:357)/adversarial; stop_update_checks — guard/порядок/exactly-once/домен ×6/no-state ×5/свидетель destroy (:46)/panic-пропагация (catch_unwind, семантика JS-исключения); add_event_listener — регистрация/Enter/Space/литералы+порядок+near-miss/домен ×22 ключей/no-state ×2×10/adversarial-пейлоады.
-- Очередь: DONE=377/NOT_STARTED=2836, ложный DONE=0, sort 1..2836 непрерывен; все 3 flip'а R4 test-citation (update_ops.rs:47/56/72; цитаты zen-about.js:205-207/:196-203/:104-109 + use-сегменты имён); метки B061..B1816 (1756; перестейдж тулзой — до B067 было B061..B1817/1757).
-- compare-progress: 2655/755/58/490/2153 (28.44%) — Δ+1 rust (новое имя только stop_update_checks; update/add_event_listener уже в множестве имён Rust через существующие вхождения), +1 нормализация, −1 remaining.
-- TODO: −1 строка (:2028 stop_update_checks) + TODO_DONE +1 (конец); `update`/`add_event_listener` — строк в TODO.md нет (TODO_DONE уже имеет DONE :426/:81) — no-op (прецедент B065).
-
 ## B068: семейство zen-about — destroy / openLink / updateVersion (головы рангов 1–3)
 
 - Состав: Q0396 `destroy` (:45, medium 4), Q0407 `openLink` (:173, medium 6), Q0411 `updateVersion` (:209, easy 11) — головы рангов 1–3; Q0411 — первый член easy 6–19 класса (→ 3 на батч).
@@ -209,3 +199,14 @@
 - Очередь: DONE=380/NOT_STARTED=2833, ложный DONE=0, sort 1..2833 непрерывен; все 3 flip'а R4 test-citation (update_ops.rs:93/100/110; цитаты zen-about.js:45-48/:173-178/:209-219 + use-сегменты); метки B061..B1813 (1753; перестейдж тулзой — до B068 было B061..B1816/1756).
 - compare-progress: 2655/757/58/492/2151 (28.51%) — Δ+2 rust (новое имя `destroy` уже было в множестве через старый stub; open_link/update_version новые), +2 нормализация, −2 remaining.
 - TODO: −2 строки (:1515 open_link, :2220 update_version) + TODO_DONE +2 (конец); `destroy` — строки в TODO.md нет (TODO_DONE уже имеет DONE :153) — no-op (прецедент B065).
+
+## B069: семейство zen-about — copyBuildInfo / initUpdater / initLinks (головы рангов 1–3)
+
+- Состав: Q0403 `copyBuildInfo` (:124, medium 9), Q0408 `initUpdater` (:180, medium 15), Q0406 `initLinks` (:153, medium 19) — все zen-about.js, family-кластер; носитель — src/zen/about/update_ops.rs (:133/:155/:189), re-export в about/mod.rs + COPIED_HINT_MS (=1500, дословно :24).
+- Дизайн: copy_build_info = copy_string → set_hint_hidden(false) → clear_copied_timer → arm_timeout(COPIED_HINT_MS, callback hint_hidden=true) — порядок :125-131 дословно; init_updater = guard !MOZ_UPDATER (скрыть секцию, None :181-184) + click-листенер, читающий ТЕКУЩИЙ #buttonAction в момент клика (?.() :185-187) + create/listener/addListener/check (:189-193), возвращает Some(updater) — #updater для stop_update_checks (B067); init_links = falsy-guard releaseNotesURL (href set :156-157 или remove :158-160) + click-листенер: guards closest("a[href]") и event.button != 0 (:164-167) + preventDefault (:168) + композиция open_link(link.href) (B068, :169).
+- Quirk: JS-исключение пропагируется и пропускает последующие операторы (try/catch нет) — panic-анwind зеркалит (adversarial ×3 через catch_unwind).
+- Тесты: 3 файла × 7 = 21 (2077→2098, бинарей 337): copy_build_info — порядок/литерал 1500/callback-скрывает/домен verbatim/no-state ×50/потребители (:99-103 клик isCollapsed + :104-109 keydown)/panic; init_updater — None-guard/полная регистрация/порядок/домен nullish-action ×5/no-state ×20/семья listener-fired/panic; init_links — href/remove/порядок/матрица guards ×11 (closest null; button 1/2/3/4/−1)/no-state ×20/семья open_link (пустой href — guard блокирует)/adversarial verbatim.
+- Очередь: DONE=383/NOT_STARTED=2830, ложный DONE=0, sort 1..2830 непрерывен; 3 flip'а R4 test-citation (update_ops.rs:133/155/189); Q2245 initLinks (ZenSettingsLinks.mjs:51 — другой файл) переведён в collision_unconfirmed (304→305) — у канонического имени появился реальный counterpart, цитат для его файла нет — корректно NOT_STARTED до его батча; метки B061..B1810 (1750; перестейдж тулзой).
+- compare-progress: 2655/760/58/495/2148 (28.63%) — Δ+3 rust (все три имени новые)/+3 нормализация/−3 remaining.
+- TODO: −3 строки (:456 copy_build_info, :1036 init_links, :1064 init_updater) + TODO_DONE +3 (конец).
+- Clippy: init_updater/init_links (10 аргументов) — #[allow(clippy::too_many_arguments)] по прецеденту (tools/mod.rs:301, marketplace.rs:115/201); итог 192 = baseline Δ0.

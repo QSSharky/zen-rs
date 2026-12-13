@@ -7,8 +7,9 @@ pub mod lib;
 pub mod update_ops;
 pub use lib::*;
 pub use update_ops::{
-    add_event_listener, build_date, check_for_updates, destroy, is_rolling_version, open_link,
-    start_download, stop_update_checks, update, update_version, VersionKeyListener,
+    add_event_listener, build_date, check_for_updates, copy_build_info, destroy, init_links,
+    init_updater, is_rolling_version, open_link, start_download, stop_update_checks, update,
+    update_version, VersionKeyListener, COPIED_HINT_MS,
 };
 
 #[cfg(test)]
