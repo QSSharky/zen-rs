@@ -36,3 +36,15 @@ pub fn get_active_boost_id(
 ) -> Option<String> {
     get_domain_entry(domain).and_then(|entry| entry.active_boost_id)
 }
+
+/// Clean-room `isSafeSharedSelector(selector)`
+/// (`ZenBoostsManager.sys.mjs:942-944`, Q0568, JSDoc `:935-941`): a
+/// somebody-else's selector may go in front of a rule block without adding
+/// rules of its own only when non-empty after trim and free of both brace
+/// characters. Consumer `:900-904` filters the shared `zapSelectors`/
+/// `focusSelectors` lists with it. Distinct from the mocked `lib` method
+/// of the same name (AS-IS carrier, R3 stub-marked).
+#[must_use]
+pub fn is_safe_shared_selector(selector: &str) -> bool {
+    !selector.trim().is_empty() && !selector.contains('{') && !selector.contains('}')
+}

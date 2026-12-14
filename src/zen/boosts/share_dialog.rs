@@ -50,14 +50,38 @@ pub fn boost_data(boost: &ShareDialogBoost) -> &ShareBoostData {
 
 /// Pointer-event input of the observed drag-pan registration family in
 /// `ZenBoostShareDialog` (the zoom/pan block, `:263-281`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum DragPointerEvent {
-    /// The `"mousedown"` registration on the canvas (`:264`) carrying the
-    /// event's button state (`event.button`).
-    MouseDown { button: u16 },
-    /// The `"mousemove"` registration on the document (`:272`) carrying the
-    /// drag-state presence (`drag` object vs `null`, `:263`, `:274`).
-    MouseMove { dragging: bool },
+    /// The `"mousedown"` registration on the canvas (`:264-271`, Q0430)
+    /// carrying the event's button state (`event.button`, `:265`) and the
+    /// pointer position (`event.clientX`/`event.clientY`, `:269`).
+    MouseDown {
+        button: u16,
+        client_x: f64,
+        client_y: f64,
+    },
+    /// The `"mousemove"` registration on the document (`:272-280`, Q0431)
+    /// carrying the pointer position (`event.clientX`/`event.clientY`,
+    /// `:276-278`); the drag-presence guard (`:273-275`) reads the
+    /// closure state, not the event.
+    MouseMove { client_x: f64, client_y: f64 },
+}
+
+/// Pure data carrier of the observed pan-block closure state: the `drag`
+/// anchor (`let drag = null`, `:263`; the anchor object `{ x, y }` is
+/// assigned `:269` and re-assigned `:278`; reset `null` only at mouseup
+/// `:281-284`, a separate queue position) and the view translations
+/// `view.x`/`view.y` (panned `:276-277`). `view.zoom` and the canvas
+/// geometry are separate positions — not fabricated here.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct PanState {
+    /// Observed `view.x` translation (`:276`).
+    pub view_x: f64,
+    /// Observed `view.y` translation (`:277`).
+    pub view_y: f64,
+    /// Observed `drag` anchor: `None` = `null` (`:263`), `Some((x, y))` =
+    /// the anchor object (`:269`, `:278`).
+    pub drag: Option<(f64, f64)>,
 }
 
 /// Disposition of one registered handler invocation for the pan block.
@@ -68,29 +92,45 @@ pub enum DragDispatchDisposition {
     Ignored,
     /// The guard passes and the handler proceeds: mousedown —
     /// `preventDefault()` + drag anchor + `dragging` attribute (`:268-270`);
-    /// mousemove — view pan + `drawScreenshot()` (`:276-279`). The proceeds
-    /// side effects (DOM attributes, canvas redraw) are not modeled.
+    /// mousemove — view pan + `drawScreenshot()` (`:276-279`). The DOM
+    /// effects are host seams; the state transitions are modeled.
     Proceed,
 }
 
-/// Clean-room `addEventListener` registrations of the drag-pan block. Original `src/zen/boosts/ZenBoostShareDialog.mjs:264` (Q0390,Q0391)
-/// details: archive/FINDINGS_early_per_function.md.
+/// Clean-room `addEventListener` registrations of the drag-pan block in
+/// `initScreenshotFraming`: `"mousedown"` (`:264-271`, Q0430) and
+/// `"mousemove"` (`:272-280`, Q0431). Mousedown: primary button only —
+/// sets the drag anchor (`:268-270`). Mousemove: with an anchor, pans the
+/// view by the pointer delta times `scale()` (the `:224` canvas ratio) and
+/// re-anchors (`:276-278`). The `preventDefault`/attribute/redraw effects
+/// are host seams; mouseup `:281-284` is a separate position.
 #[must_use]
-pub fn add_event_listener(event: DragPointerEvent) -> DragDispatchDisposition {
+pub fn add_event_listener(
+    state: &mut PanState,
+    event: DragPointerEvent,
+    scale: f64,
+) -> DragDispatchDisposition {
     match event {
-        DragPointerEvent::MouseDown { button } => {
+        DragPointerEvent::MouseDown {
+            button,
+            client_x,
+            client_y,
+        } => {
             if button != 0 {
-                DragDispatchDisposition::Ignored
-            } else {
-                DragDispatchDisposition::Proceed
+                return DragDispatchDisposition::Ignored;
             }
+            state.drag = Some((client_x, client_y));
+            DragDispatchDisposition::Proceed
         }
-        DragPointerEvent::MouseMove { dragging } => {
-            if dragging {
-                DragDispatchDisposition::Proceed
-            } else {
-                DragDispatchDisposition::Ignored
-            }
+        DragPointerEvent::MouseMove { client_x, client_y } => {
+            let anchor = match state.drag {
+                Some(anchor) => anchor,
+                None => return DragDispatchDisposition::Ignored,
+            };
+            state.view_x += (client_x - anchor.0) * scale;
+            state.view_y += (client_y - anchor.1) * scale;
+            state.drag = Some((client_x, client_y));
+            DragDispatchDisposition::Proceed
         }
     }
 }

@@ -29,16 +29,16 @@ pub use editor_ops::{
 };
 pub use lib::ZenBoostsManager;
 pub use lib::{Boost, ZenBoost, ZenBoostStyle};
-pub use manager_ops::{get_active_boost_id, url, DomainEntry};
+pub use manager_ops::{get_active_boost_id, is_safe_shared_selector, url, DomainEntry};
 pub use selector_ops::{cancel_select, clamp, STATE_SELECTING};
 pub use share_dialog::{
     add_event_listener, boost_data, build_smooth_path, distance, signature_mouse_up,
-    DragDispatchDisposition, DragPointerEvent, ShareBoostData, ShareBoostEntry, ShareDialogBoost,
-    SignaturePath, SignaturePoint, SignatureState,
+    DragDispatchDisposition, DragPointerEvent, PanState, ShareBoostData, ShareBoostEntry,
+    ShareDialogBoost, SignaturePath, SignaturePoint, SignatureState,
 };
 pub use zap_bar_ops::{on_unhover, ZapBarState, ZEN_BOOST_ZAP_BAR_UNHOVER_MESSAGE};
 pub use zap_dissolve::{hash1, hash2, hash3, mix1, set_uniform1f, UniformLocation};
 pub use zap_overlay_ops::{
-    cancel_zap, end_zap_preview, for_each, handle_select_component_select, mode, on_zap_update,
-    ZapOverlay,
+    cancel_zap, end_zap_preview, for_each, handle_event, handle_select_component_select, mode,
+    on_zap_update, teardown_for_each, ZapOverlay,
 };

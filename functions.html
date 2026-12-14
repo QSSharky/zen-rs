@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every function discovered in the original sources: <b>3213</b> queue items — <span class="badge done">DONE 391</span> <span class="badge pending">NOT_STARTED 2822</span></p>
+<p>Every function discovered in the original sources: <b>3213</b> queue items — <span class="badge done">DONE 395</span> <span class="badge pending">NOT_STARTED 2818</span></p>
 <p class="note"><b>Note:</b> the sharp drop in the DONE count at B060 (Δ −480 in the snapshot table) is an <b>audit correction, not a regression</b>. Two audit fixes — the collision guard and the confirmation cascade — revoked false DONE rows: entries whose names collided across multiple originals, or whose “ports” turned out to be stub/mock/no-op placeholders. No real ported code was removed; DONE now counts only confirmed ports (false DONE = 0), and the test suite stays green (1951/0).<br>Примечание: спад числа DONE на B060 (Δ −480) — следствие коррекции аудита (отзыв ложных DONE: коллидирующие имена и stub-заглушки), а не регрессии: реальный код портинга не удалён, тесты зелёные (1951/0).</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
 <h2>Table</h2><table id="t"><thead><tr><th>id</th><th>name</th><th>status</th><th>module</th><th>line</th><th>complexity</th><th>batch (planned)</th></tr></thead><tbody>
@@ -460,20 +460,20 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0415</td><td>onUpdateStatus</td><td><span class="badge done">DONE</span></td><td>zen/about:267</td><td>267</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0416</td><td>show</td><td><span class="badge done">DONE</span></td><td>zen/about:387</td><td>387</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0417</td><td>init</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:55</td><td>55</td><td>medium</td><td>B162</td></tr>
-<tr><td>Q0418</td><td>observe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:92</td><td>92</td><td>easy</td><td>B062</td></tr>
+<tr><td>Q0418</td><td>observe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:92</td><td>92</td><td>easy</td><td>B061</td></tr>
 <tr><td>Q0419</td><td>drawSignature</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:103</td><td>103</td><td>medium</td><td>B122</td></tr>
 <tr><td>Q0420</td><td>onGetPressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:123</td><td>123</td><td>easy</td><td>B082</td></tr>
 <tr><td>Q0421</td><td>onBoostInfoButtonPressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:146</td><td>146</td><td>easy</td><td>B077</td></tr>
 <tr><td>Q0422</td><td>boostData</td><td><span class="badge done">DONE</span></td><td>zen/boosts:62</td><td>62</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0423</td><td>init</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:71</td><td>71</td><td>complex</td><td>B205</td></tr>
-<tr><td>Q0424</td><td>observe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:121</td><td>121</td><td>easy</td><td>B062</td></tr>
+<tr><td>Q0424</td><td>observe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:121</td><td>121</td><td>easy</td><td>B061</td></tr>
 <tr><td>Q0425</td><td>initIcon</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:131</td><td>131</td><td>medium</td><td>B143</td></tr>
 <tr><td>Q0426</td><td>initCapturedSite</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:161</td><td>161</td><td>medium</td><td>B148</td></tr>
 <tr><td>Q0427</td><td>drawScreenshot</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:194</td><td>194</td><td>easy</td><td>B084</td></tr>
 <tr><td>Q0428</td><td>initScreenshotFraming</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:223</td><td>223</td><td>medium</td><td>B177</td></tr>
 <tr><td>Q0429</td><td>scale</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:224</td><td>224</td><td>medium</td><td>B182</td></tr>
-<tr><td>Q0430</td><td>addEventListener</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:264</td><td>264</td><td>easy</td><td>B061</td></tr>
-<tr><td>Q0431</td><td>addEventListener</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:272</td><td>272</td><td>easy</td><td>B061</td></tr>
+<tr><td>Q0430</td><td>addEventListener</td><td><span class="badge done">DONE</span></td><td>zen/boosts:264</td><td>264</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0431</td><td>addEventListener</td><td><span class="badge done">DONE</span></td><td>zen/boosts:272</td><td>272</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0432</td><td>setScreenshotHidden</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:292</td><td>292</td><td>medium</td><td>B092</td></tr>
 <tr><td>Q0433</td><td>onSharePressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:302</td><td>302</td><td>complex</td><td>B208</td></tr>
 <tr><td>Q0434</td><td>initSignature</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:369</td><td>369</td><td>medium</td><td>B103</td></tr>
@@ -512,7 +512,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0467</td><td>onCodeButtonPressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:519</td><td>519</td><td>medium</td><td>B151</td></tr>
 <tr><td>Q0468</td><td>onShareBoostPressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:549</td><td>549</td><td>easy</td><td>B083</td></tr>
 <tr><td>Q0469</td><td>onCodeBackButtonPressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:570</td><td>570</td><td>medium</td><td>B156</td></tr>
-<tr><td>Q0470</td><td>onZapButtonPressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:603</td><td>603</td><td>easy</td><td>B062</td></tr>
+<tr><td>Q0470</td><td>onZapButtonPressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:603</td><td>603</td><td>easy</td><td>B061</td></tr>
 <tr><td>Q0471</td><td>onFocusButtonPressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:609</td><td>609</td><td>easy</td><td>B063</td></tr>
 <tr><td>Q0472</td><td>onPickerButtonPressed</td><td><span class="badge done">DONE</span></td><td>zen/boosts:616</td><td>616</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0473</td><td>onPickerPickedCallback</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:621</td><td>621</td><td>easy</td><td>B076</td></tr>
@@ -610,7 +610,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0565</td><td>boostDataFromShared</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:860</td><td>860</td><td>medium</td><td>B176</td></tr>
 <tr><td>Q0566</td><td>sameShape</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:862</td><td>862</td><td>medium</td><td>B183</td></tr>
 <tr><td>Q0567</td><td>sanitizeSharedCSS</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:928</td><td>928</td><td>complex</td><td>B212</td></tr>
-<tr><td>Q0568</td><td>isSafeSharedSelector</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:942</td><td>942</td><td>easy</td><td>B061</td></tr>
+<tr><td>Q0568</td><td>isSafeSharedSelector</td><td><span class="badge done">DONE</span></td><td>zen/boosts:942</td><td>942</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0569</td><td>exportBoost</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:953</td><td>953</td><td>complex</td><td>B207</td></tr>
 <tr><td>Q0570</td><td>Promise</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:990</td><td>990</td><td>easy</td><td>B074</td></tr>
 <tr><td>Q0571</td><td>importBoost</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1014</td><td>1014</td><td>complex</td><td>B201</td></tr>
@@ -656,7 +656,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0611</td><td>willUpdate</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:37</td><td>37</td><td>easy</td><td>B068</td></tr>
 <tr><td>Q0612</td><td>closeFindBar</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:45</td><td>45</td><td>easy</td><td>B067</td></tr>
 <tr><td>Q0613</td><td>updateTooltips</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:52</td><td>52</td><td>medium</td><td>B113</td></tr>
-<tr><td>Q0614</td><td>onHover</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:65</td><td>65</td><td>easy</td><td>B062</td></tr>
+<tr><td>Q0614</td><td>onHover</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:65</td><td>65</td><td>easy</td><td>B061</td></tr>
 <tr><td>Q0615</td><td>onUnhover</td><td><span class="badge done">DONE</span></td><td>zen/boosts:70</td><td>70</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0616</td><td>send</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:83</td><td>83</td><td>easy</td><td>B068</td></tr>
 <tr><td>Q0617</td><td>render</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:91</td><td>91</td><td>medium</td><td>B159</td></tr>
@@ -703,7 +703,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0658</td><td>unzap</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:221</td><td>221</td><td>easy</td><td>B069</td></tr>
 <tr><td>Q0659</td><td>tearDown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:232</td><td>232</td><td>medium</td><td>B119</td></tr>
 <tr><td>Q0660</td><td>forEach</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:238</td><td>238</td><td>easy</td><td>B061</td></tr>
-<tr><td>Q0661</td><td>handleEvent</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:252</td><td>252</td><td>easy</td><td>B061</td></tr>
+<tr><td>Q0661</td><td>handleEvent</td><td><span class="badge done">DONE</span></td><td>zen/boosts:252</td><td>252</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0662</td><td>didDestroy</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:72</td><td>72</td><td>medium</td><td>B218</td></tr>
 <tr><td>Q0663</td><td>handleZapEvent</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:79</td><td>79</td><td>easy</td><td>B214</td></tr>
 <tr><td>Q0664</td><td>addEventListeners</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:92</td><td>92</td><td>medium</td><td>B224</td></tr>

@@ -155,6 +155,7 @@
 - Заметки батча B073 (исходные строки 197–207, ротация при появлении B075): `archive/FINDINGS_batches_B073.md`
 - Заметки батча B074 (исходные строки 198–208, ротация при появлении B076): `archive/FINDINGS_batches_B074.md`
 - Заметки батча B075 (исходные строки 199–209, ротация при появлении B077): `archive/FINDINGS_batches_B075.md`
+- Заметки батча B076 (исходные строки 200–210, ротация при появлении B078): `archive/FINDINGS_batches_B076.md`
 - Все архивы постоянно лежат в `ctx_index` (source `agent-docs/archive`): прошлые решения ищутся через `ctx_search`, архивы не читаются целиком.
 - Правило (GOAL.md §8): здесь остаются шапка + индекс + последние 2 батча; секции батчей пишутся компактно (~10–15 строк); при появлении третьего батча самый старый переносится в `archive/` и индекс обновляется.
 
@@ -197,18 +198,6 @@
 - Перенос 64 деталей в FUNCTIONS.md: секция «Сжатые заметки (ретроактивная компрессия; детали без архивного дома)», одна огромная строка на блок (путь:line + Q-tag + fn + полный исходный текст заметки). Line-номера ре-анкорены к ПОСЛЕ-компрессии позициям трёхпроходным LCP-матчером (pass1 fn-anchor+4-слова: 20 обновлено/30 без изм/14 нерешшено; pass2 '#'-strip+scan всех doc-блоков: +3; pass3 longest-common-prefix ≥30 симв + tie-guard ≥10: +8) — итог **unresolved=0**, все 64 ссылок ведут на актуальные сжатые блоки (спот-чеки: update_ops.rs:14 buildDate, editor_ops.rs:27 onInspectorButtonPressed, arc_readers.rs:141 arcSpaceIcon — подтверждены).
 - Baselines после компрессии: тесты 1951/0 (==); clippy 191 (==); check lib 118 (==); compare-progress 2655/**746**/58/**481**/**2162** (28.10%, Δ благоприятная — см. выше); очередь DONE=362/NOT_STARTED=2851 (==); engine_files 554987 (==). Скоуп компрессии НЕ менял статусы очереди — только форму doc-заметок и line-номера в inventory-секции (сдвиг из-за удаления строк).
 
-## B076: семейство zen-about — initVersion (голова ранга 1, однофунционный батч)
-
-- Состав: Q0400 `initVersion` (:77, complex 34) — голова ранга 1; правило «complex → 1 за батч» — состав только initVersion. Бэкап: /tmp/opencode/pre_B076_backup_20261214_041216 (620 записей).
-- Разделение области: порт покрывает :78-103 (args-носитель/rollover-ветка/setAttributes ×2/click-листенер); keydown-листенер (:104-109) — семья add_event_listener (B067/Q0401 DONE, carrier VersionKeyListener) — хост-композиция (прецедент init_links→open_link B068); сама очередь делит метод на две строки (Q0400/Q0401).
-- Дизайн: VersionArgs<'a> — носитель l10n-аргументов (Fluent-ключи version/firefoxVersion/arch/isodate дословно) + `pub fn init_version` (11 параметров, `src/zen/about/update_ops.rs:412`, #[allow(too_many_arguments)]): args :78-82; version_id "zen-about-version" (:83) + rolling-ветка is_rolling_version-шов(app_version) → args.isodate = build_date-шов(app_build_id) + "zen-about-version-twilight" (:84-87); set_attributes-шов ×2 — element-id литералы В PORTE ("zen-about-version-text"/"zen-about-firefox-version"/"zen-about-version"); click-листенер :98-103 — selection_collapsed ЧИТАЕТСЯ В MOMENT КЛИКА → copy_build_info (семья B069). Потребитель: конструктор :35 (первый init-вызов).
-- Семьи: is_rolling_version/build_date (B066/B067 DONE — значения через швы), arch (B071 DONE — resolved-значение в args), copy_build_info (B069), add_event_listener (B067).
-- Тесты: 7 (2140→2147, бинарей 344): default-ветка (id/isodate None/build_date 0 вызовов)/twilight-ветка (isodate в обеих строках)/контракт (5 литералов + порядок is_rolling→build_date→attrs ×2→listener + args позиционно)/домен 2×7=14 vs независимый эталон/no-state ×50 ×2 ветки/свидетель click (collapsed → copy; повторный клик — чтение не потребляется)/adversarial (args verbatim + нет copy при non-collapsed + panic ×2 — try/catch в оригинале нет).
-- Очередь: DONE=390/NOT_STARTED=2823, ложный DONE=0, sort 1..2823 непрерывен; 1 flip R4 test-citation (update_ops.rs:412); канонический `init_version` уникален (1 строка); VersionArgs — carrier-структура (0 функций-строк) — collision_unconfirmed без изменений (308); метки B061..B1803 (1743; перестейдж тулзой).
-- compare-progress: 2655/767/58/502/2141 (28.89%) — Δ+1 rust/+1 нормализация/−1 remaining.
-- TODO: −1 строка (:1062 init_version) + TODO_DONE +1 (конец).
-- Цикл тест→исправление→тест (1 итерация): E0382 log — move в 4 замыкания → per-closure клоны (урок B075).
-
 ## B077: семейство zen-about — onUpdateStatus (голова ранга 1, однофунционный батч)
 
 - Состав: Q0415 `onUpdateStatus` (:267, complex 110 — крупнейшая функция семейства) — голова ранга 1; правило «complex → 1 за батч» — состав только onUpdateStatus. Бэкап: /tmp/opencode/pre_B077_backup_20261214_042508 (621 запись).
@@ -219,3 +208,15 @@
 - Очередь: DONE=391/NOT_STARTED=2822, ложный DONE=0, sort 1..2822 непрерывен; 1 flip R4 test-citation (update_ops.rs:521); канонический `on_update_status` уникален (1 строка); носители (UpdateAction/UpdateRow/UpdateStatusIds/UpdateTextArgs/CHECKING_MIN_DISPLAY_MS) — 0 функций-строк; collision_unconfirmed без изменений (308); метки B061..B1802 (1742; перестейдж тулзой).
 - compare-progress: 2655/768/58/503/2140 (28.93%) — Δ+1 rust/+1 нормализация/−1 remaining.
 - TODO: −1 строка (:1476 on_update_status) + TODO_DONE +1 (конец).
+
+## B078: семейство zen/boosts — addEventListener (pan-блок) + isSafeSharedSelector + handleEvent (головы рангов 1–5, easy-батч)
+
+- Состав: головы рангов 1–5, все easy size 3–4: Q0430/Q0431 `addEventListener` (`ZenBoostShareDialog.mjs:264/:272`), Q0568 `isSafeSharedSelector` (`ZenBoostsManager.sys.mjs:942`), Q0660 `forEach` (`ZenZapOverlayChild.sys.mjs:238`), Q0661 `handleEvent` (`ZenZapOverlayChild.sys.mjs:252`). Новое правило тестов §3.3 (2026-12-15): 7 на функцию = базовый пол — все size ≤ 20, без branch-тестов. Бэкап: /tmp/opencode/pre_B078_backup_20261215_002256 (622 записи).
+- Q0430/Q0431: углублён ранний guard-only порт (`share_dialog.rs`; документ эпохи цитировал stale Q0390/Q0391 — ныне .d.ts-строки) в полные переходы состояния: носитель `PanState` (view_x/view_y + drag-якорь; zoom/геометрия canvas — отдельные позиции, не фабрикуем) + `DragPointerEvent` расширен client_x/client_y (f64 — `Eq` снят) + шов scale (:224); preventDefault/атрибут/redraw — хост-швы; mouseup :281-284 — отдельная строка. Старые тесты 4→7 (переписаны на месте — тот же файл функции).
+- Q0568: реальный top-level порт `is_safe_shared_selector` (`manager_ops.rs`); lib.rs-мок оставлен AS-IS (R3: `stub_marked` +4 slack поймал соседний `// Mocked` :53 в диапазоне [49,54] — quirk тула записан); потребитель :900-904 (фильтр zapSelectors/focusSelectors). Quirk: JS trim съедает U+FEFF (ZWNBSP), Rust — нет; запинен тестом, записан не чинится.
+- Q0660: дивергентная сестра `teardown_for_each` (прецедент B039 `downloads_format_url`): ранний `for_each` принадлежит семье admission-rule handleZap :125 (Q0652); строка :238 остаётся collision NOT_STARTED — сестринское имя не может cite-flip'нуться без ложной атрибуции (дизайн записан, не блокирует). Пул dense (push :83); forEach hole-skipping не моделируется.
+- Q0661: `handle_event` — голова очереди семьи handleEvent ×17 (impl-метод window_drag — другая позиция AS-IS); `Option<impl FnOnce>` = optional chaining (:253); событие — непрозрачный generic по значению (вызывающий передаёт ссылку).
+- Очередь: DONE=395/NOT_STARTED=2818, ложный DONE=0, sort 1..2818 непрерывен; 4 flip'а R4 test-citation (:264-271/:272-280, :942-944, :252-254); collision_unconfirmed 308→305 (Q0430/Q0431/Q0661 вышли из пула; Q0660 остаётся); Q0401 остался DONE (citation-based — углубление не задевает); метки B061..B1802 (1742 — без изменений).
+- compare-progress: 2655/769/60/503/2140 (28.96%) — контрольный прогон HEAD (git stash): 768/60/503/2140; Δ+1 rust (новое имя только `teardown_for_each`; `is_safe_shared_selector`/`handle_event` уже были в множестве имён через ранние вхождения — прецедент B067). Счётчик прямых совпадений: HEAD=60, записи B076/B077 говорят 58 — расхождение записано (тул в B078 не менялся).
+- TODO: Δ0 (список TODO = уникальные имена — строк коллизионных имён нет; TODO_DONE уже имеет DONE :81/:218/:257 — прецедент no-op B067).
+- Цикл тест→исправление→тест (3 итерации): E0277 (f64: Eq — DragPointerEvent); E0631 (двойная ссылка &&str — событие handle_event по значению generic'ом); логика теста (present не был завязан на аргумент Some/None).

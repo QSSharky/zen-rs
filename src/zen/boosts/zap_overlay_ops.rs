@@ -73,3 +73,29 @@ pub fn end_zap_preview(temp_hide_zapped_element: impl FnOnce(), remove_highlight
     temp_hide_zapped_element();
     remove_highlight();
 }
+
+/// Clean-room `dissolveEffectPool.forEach(dissolve => dissolve.tearDown())`
+/// callback of `tearDown` (`ZenZapOverlayChild.sys.mjs:238-240`, Q0660).
+/// Divergent sibling of the admission-rule `for_each` (handleZap `:125`
+/// family): no counter, no pool-size cap — every pool member is torn down.
+/// The pool is push-built (`:83`), hence dense; JS forEach hole-skipping
+/// is not representable (recorded, not modeled).
+pub fn teardown_for_each(pool_len: usize, mut teardown: impl FnMut(usize)) {
+    for index in 0..pool_len {
+        teardown(index);
+    }
+}
+
+/// Clean-room `handleEvent(event, prevent)` of `ZapOverlay`
+/// (`ZenZapOverlayChild.sys.mjs:252-254`, Q0661, JSDoc `:246-251`):
+/// optional-chaining delegation — the selector-component field receives
+/// the event and the prevent flag only when the component exists; a null
+/// component is a silent no-op. The event travels as an opaque generic
+/// value (callers forward references, mirroring the JS object-reference
+/// passing of `:253`). Queue head of the `handleEvent` family (x17 rows);
+/// the ZenSelectorComponent `:440` body is a separate position.
+pub fn handle_event<E>(event: E, prevent: bool, component: Option<impl FnOnce(E, bool)>) {
+    if let Some(dispatch) = component {
+        dispatch(event, prevent);
+    }
+}
