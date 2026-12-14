@@ -22,6 +22,7 @@
 
 pub mod audit_functions;
 pub mod check_duplicates;
+pub mod check_network;
 pub mod compare_progress;
 pub mod pipeline;
 
@@ -424,8 +425,10 @@ pub fn print_err(line: &str) {
 
 /// CLI dispatcher for the `rewritten-rust` binary.
 ///
-/// Subcommands mirror the Python gates:
+/// Subcommands mirror the Python gates (plus `check-network`, the additive
+/// network-posture gate with no Python counterpart):
 /// - `check-duplicates [--self-test | --check-functions NAMES | --check-function NAME] [--root PATH] [ROOT]`
+/// - `check-network [--self-test] [--root PATH] [ROOT]`
 /// - `audit-functions [--root PATH]`
 /// - `compare-progress [--original PATH] [--rewritten PATH] [--top N] [--json]`
 /// - `verify-all [--root PATH]` — the unified single-pass pipeline.
@@ -450,6 +453,7 @@ fn cli_main_with(argv: Vec<String>) -> ToolResult<u8> {
     let rest = &argv[1..];
     match cmd.as_str() {
         "check-duplicates" => check_duplicates::run_check_duplicates(rest),
+        "check-network" => check_network::run_check_network(rest),
         "audit-functions" => audit_functions::run_audit_functions(rest),
         "compare-progress" => compare_progress::run_compare_progress(rest),
         "verify-all" => pipeline::run_pipeline(rest),
@@ -467,9 +471,10 @@ fn cli_main_with(argv: Vec<String>) -> ToolResult<u8> {
 pub const USAGE: &str = "\
 rewritten-rust <subcommand> [options]
   check-duplicates [--self-test | --check-functions N1,N2,... | --check-function NAME] [--root PATH] [ROOT]
+  check-network [--self-test] [--root PATH] [ROOT]
   audit-functions [--root PATH]
   compare-progress [--original PATH] [--rewritten PATH] [--top N] [--json]
-  verify-all [--root PATH]   (unified pipeline: compare-progress, audit/queue regeneration, check-duplicates)
+  verify-all [--root PATH]   (unified pipeline: compare-progress, audit/queue regeneration, check-duplicates, check-network)
 exit codes: 0 ok / 1 duplicates or assertion failure / 2 usage or self-test failure";
 
 /// Read a file's bytes; used by every scan path.

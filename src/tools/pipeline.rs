@@ -5,22 +5,24 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 #![forbid(unsafe_code)]
 //! The unified `verify-all` pipeline: one process, one root resolution,
-//! running the three verification gates in gate order:
+//! running the four verification gates in gate order:
 //!
 //! 1. `compare-progress` — the read-only name-based progress report (Python
 //!    exits 0 unconditionally on success; verified against the original);
 //! 2. `audit-functions` — extraction + consistency assertions + queue
 //!    regeneration (the only writing step);
-//! 3. `check-duplicates` — the full read-only duplicate/no-op/similar gate,
-//!    LAST: it runs after the queue was regenerated so it validates the
-//!    final doc state (the `Total duplicates=0` gate rule).
+//! 3. `check-duplicates` — the full read-only duplicate/no-op/similar gate;
+//! 4. `check-network` — the zero-transmission posture gate (GOAL §8), LAST:
+//!    it runs after the queue was regenerated so it validates the final state
+//!    (the `Total network violations=0` gate rule).
 //!
-//! There is no Python equivalent of this command (the three Python gates were
-//! separate script invocations); it is an additive convenience that reuses the
-//! exact same entry points, so every output contract and exit code below is
-//! the one the individual tools already guarantee. Per-tool scans remain
-//! per-tool (the three tools' file filters differ and are not shareable);
-//! this matches the Python gates' separate invocations, honestly recorded.
+//! There is no Python equivalent of this command (the Python gates were
+//! separate script invocations, and `check-network` has no Python counterpart
+//! at all); it is an additive convenience that reuses the exact same entry
+//! points, so every output contract and exit code below is the one the
+//! individual tools already guarantee. Per-tool scans remain per-tool (the
+//! tools' file filters differ and are not shareable); this matches the Python
+//! gates' separate invocations, honestly recorded.
 //!
 //! CLI: `verify-all [--root PATH]`. `--root` overrides the repository root
 //! for ALL THREE steps (additive extension; with no `--root` the root is
@@ -42,6 +44,7 @@
 
 use super::audit_functions::run_audit_functions;
 use super::check_duplicates::{resolve_path_arg, run_check_duplicates};
+use super::check_network::run_check_network;
 use super::compare_progress::run_compare_progress;
 use super::{print_err, resolve_repo_root, ToolError, ToolResult};
 
@@ -70,9 +73,9 @@ fn parse_root(argv: &[String]) -> ToolResult<Option<String>> {
 }
 
 /// Run the unified pipeline (dispatcher entry). Returns the pipeline exit
-/// code: 0 when all three gates pass; the first non-zero code ends the
-/// pipeline (1 on a duplicate/assertion failure); usage errors exit 2 via
-/// the dispatcher.
+/// code: 0 when all four gates pass; the first non-zero code ends the
+/// pipeline (1 on a duplicate/assertion/network failure); usage errors exit 2
+/// via the dispatcher.
 pub fn run_pipeline(argv: &[String]) -> ToolResult<u8> {
     let root_override = parse_root(argv)?;
     let repo_root = match root_override.as_deref() {
@@ -82,7 +85,7 @@ pub fn run_pipeline(argv: &[String]) -> ToolResult<u8> {
     let rewritten = repo_root.join("rewritten-rust");
 
     // Step 1: progress report (absolute paths; the report prints no paths).
-    print_err("[verify-all] step 1/3: compare-progress");
+    print_err("[verify-all] step 1/4: compare-progress");
     let code = run_compare_progress(&[
         "--original".to_string(),
         repo_root.join("src").to_string_lossy().into_owned(),
@@ -94,7 +97,7 @@ pub fn run_pipeline(argv: &[String]) -> ToolResult<u8> {
     }
 
     // Step 2: audit (extract + assert + queue regeneration).
-    print_err("[verify-all] step 2/3: audit-functions");
+    print_err("[verify-all] step 2/4: audit-functions");
     let code = run_audit_functions(&[
         "--root".to_string(),
         repo_root.to_string_lossy().into_owned(),
@@ -103,9 +106,20 @@ pub fn run_pipeline(argv: &[String]) -> ToolResult<u8> {
         return Ok(code);
     }
 
-    // Step 3: duplicate gate LAST (root-relative paths match the Python tool).
-    print_err("[verify-all] step 3/3: check-duplicates");
-    run_check_duplicates(&[
+    // Step 3: duplicate gate (root-relative paths match the Python tool).
+    print_err("[verify-all] step 3/4: check-duplicates");
+    let code = run_check_duplicates(&[
+        "--root".to_string(),
+        rewritten.to_string_lossy().into_owned(),
+    ])?;
+    if code != 0 {
+        return Ok(code);
+    }
+
+    // Step 4: network gate LAST — it validates the final state after the queue
+    // was regenerated, enforcing the zero-transmission posture (GOAL §8).
+    print_err("[verify-all] step 4/4: check-network");
+    run_check_network(&[
         "--root".to_string(),
         rewritten.to_string_lossy().into_owned(),
     ])

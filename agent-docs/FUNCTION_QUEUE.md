@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 3213 original `src` function occurrences (2655 unique names, asserted equal to `compare_progress.py` `original`); 910 rewritten-rust occurrences (778 unique names, superset of `compare_progress.py` `Rust=769`).
+- Inventory: 3213 original `src` function occurrences (2655 unique names, asserted equal to `compare_progress.py` `original`); 924 rewritten-rust occurrences (789 unique names, superset of `compare_progress.py` `Rust=780`).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 9 real Rust names invisible: `apply_spaces_resolve`, `apply_tabs_core_with_fail`, `clean_text`, `delete_splits_core`, `extract_rs_names_from_content`, `is_comment`, `is_js_comment`, `remove_tab_from_group`, `sharing_card_key_for_browser`. Audit uses the corrected line-preserving extraction (superset asserted).
 - Status occurrences: `DONE=395` (confirmed ports: unique canonical-name match 207, R2 empty-original mirrors 17, R4 test citations 150, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=2818` (name miss, R1 ambient demotions 16, R3 stub demotions 157, unconfirmed collisions 305: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 2140, corrected audit says 2139; both recorded, neither is equivalence proof.
 - Mechanical no-op check on matched Rust bodies: 0 rows truly flagged (`noop:empty-body`/`noop:todo!/unimplemented!`/`noop:println-only`), 3 rows `clean (mixed impls; others flagged)`; the confirmation cascade rewrites statuses (R3 demotes rows whose counterparts are all stubs; R1 demotes ambient name matches); see `## Audited inventory` `notes`.
@@ -3255,7 +3255,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | is_tab | is_tab | rewritten-rust/src/browser/base.rs | 25 | 3 | is_tab |
 | is_tab_group | is_tab_group | rewritten-rust/src/browser/base.rs | 28 | 3 | - |
 | get_active_workspace_from_cache | get_active_workspace_from_cache | rewritten-rust/src/browser/base.rs | 34 | 3 | get_active_workspace_from_cache |
-| main | main | rewritten-rust/src/main.rs | 10 | 7 | main |
+| main | main | rewritten-rust/src/main.rs | 11 | 7 | main |
 | getEligiblePipVideoCount | get_eligible_pip_video_count | rewritten-rust/src/toolkit/components/pictureinpicture/mod.rs | 11 | 3 | - |
 | get_markup | get_markup | rewritten-rust/src/toolkit/components/ui_component.rs | 7 | 0 | - |
 | get_markup | get_markup | rewritten-rust/src/toolkit/components/ui_component.rs | 13 | 3 | - |
@@ -3312,6 +3312,20 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | drop | drop | rewritten-rust/src/tools/check_duplicates.rs | 972 | 3 | - |
 | self_test | self_test | rewritten-rust/src/tools/check_duplicates.rs | 981 | 149 | - |
 | run_check_duplicates | run_check_duplicates | rewritten-rust/src/tools/check_duplicates.rs | 1134 | 44 | - |
+| net_regexes | net_regexes | rewritten-rust/src/tools/check_network.rs | 123 | 11 | - |
+| strip_net_noise | strip_net_noise | rewritten-rust/src/tools/check_network.rs | 138 | 10 | - |
+| collect_rs_files | collect_rs_files | rewritten-rust/src/tools/check_network.rs | 152 | 14 | - |
+| scan_src_api | scan_src_api | rewritten-rust/src/tools/check_network.rs | 169 | 41 | - |
+| is_dep_section | is_dep_section | rewritten-rust/src/tools/check_network.rs | 212 | 6 | - |
+| dep_subtable_crate | dep_subtable_crate | rewritten-rust/src/tools/check_network.rs | 221 | 11 | - |
+| dep_key_name | dep_key_name | rewritten-rust/src/tools/check_network.rs | 235 | 8 | - |
+| is_http_client_crate | is_http_client_crate | rewritten-rust/src/tools/check_network.rs | 246 | 4 | - |
+| scan_cargo_toml | scan_cargo_toml | rewritten-rust/src/tools/check_network.rs | 252 | 50 | - |
+| scan_network | scan_network | rewritten-rust/src/tools/check_network.rs | 306 | 5 | - |
+| parse_args | parse_args | rewritten-rust/src/tools/check_network.rs | 315 | 27 | - |
+| drop | drop | rewritten-rust/src/tools/check_network.rs | 356 | 3 | - |
+| self_test | self_test | rewritten-rust/src/tools/check_network.rs | 367 | 78 | - |
+| run_check_network | run_check_network | rewritten-rust/src/tools/check_network.rs | 449 | 30 | - |
 | regexes | regexes | rewritten-rust/src/tools/compare_progress.rs | 146 | 14 | - |
 | js_func_regex | js_func_regex | rewritten-rust/src/tools/compare_progress.rs | 163 | 3 | - |
 | rs_func_regex | rs_func_regex | rewritten-rust/src/tools/compare_progress.rs | 168 | 3 | - |
@@ -3331,33 +3345,33 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | json_escape | json_escape | rewritten-rust/src/tools/compare_progress.rs | 602 | 15 | - |
 | parse_args | parse_args | rewritten-rust/src/tools/compare_progress.rs | 620 | 35 | - |
 | run_compare_progress | run_compare_progress | rewritten-rust/src/tools/compare_progress.rs | 660 | 16 | - |
-| fmt | fmt | rewritten-rust/src/tools/mod.rs | 53 | 9 | - |
-| source | source | rewritten-rust/src/tools/mod.rs | 65 | 6 | - |
-| cached_regex | cached_regex | rewritten-rust/src/tools/mod.rs | 81 | 6 | - |
-| py_splitlines | py_splitlines | rewritten-rust/src/tools/mod.rs | 96 | 36 | - |
-| decode_utf8_ignore | decode_utf8_ignore | rewritten-rust/src/tools/mod.rs | 135 | 28 | - |
-| decode_utf8_sig_replace | decode_utf8_sig_replace | rewritten-rust/src/tools/mod.rs | 166 | 4 | - |
-| canonical_name | canonical_name | rewritten-rust/src/tools/mod.rs | 183 | 7 | - |
-| canonical | canonical | rewritten-rust/src/tools/mod.rs | 195 | 13 | - |
-| python_trim | python_trim | rewritten-rust/src/tools/mod.rs | 210 | 3 | - |
-| seq_ratio | seq_ratio | rewritten-rust/src/tools/mod.rs | 223 | 3 | - |
-| seq_ratio_nojunk | seq_ratio_nojunk | rewritten-rust/src/tools/mod.rs | 236 | 3 | - |
-| seq_ratio_core | seq_ratio_core | rewritten-rust/src/tools/mod.rs | 240 | 27 | - |
-| total_match_len | total_match_len | rewritten-rust/src/tools/mod.rs | 271 | 17 | - |
-| find_longest_match | find_longest_match | rewritten-rust/src/tools/mod.rs | 303 | 52 | - |
-| find_rewritten_rust_dir | find_rewritten_rust_dir | rewritten-rust/src/tools/mod.rs | 369 | 11 | - |
-| find_repo_root | find_repo_root | rewritten-rust/src/tools/mod.rs | 382 | 3 | - |
-| resolve_rewritten_rust_root | resolve_rewritten_rust_root | rewritten-rust/src/tools/mod.rs | 388 | 12 | - |
-| resolve_repo_root | resolve_repo_root | rewritten-rust/src/tools/mod.rs | 402 | 12 | - |
-| print_out | print_out | rewritten-rust/src/tools/mod.rs | 416 | 3 | - |
-| print_err | print_err | rewritten-rust/src/tools/mod.rs | 421 | 3 | - |
-| cli_main | cli_main | rewritten-rust/src/tools/mod.rs | 432 | 13 | - |
-| cli_main_with | cli_main_with | rewritten-rust/src/tools/mod.rs | 446 | 19 | - |
-| read_file_bytes | read_file_bytes | rewritten-rust/src/tools/mod.rs | 476 | 3 | - |
-| list_dir_level | list_dir_level | rewritten-rust/src/tools/mod.rs | 492 | 19 | - |
-| py_list_repr | py_list_repr | rewritten-rust/src/tools/mod.rs | 513 | 7 | - |
-| parse_root | parse_root | rewritten-rust/src/tools/pipeline.rs | 49 | 22 | - |
-| run_pipeline | run_pipeline | rewritten-rust/src/tools/pipeline.rs | 76 | 37 | - |
+| fmt | fmt | rewritten-rust/src/tools/mod.rs | 54 | 9 | - |
+| source | source | rewritten-rust/src/tools/mod.rs | 66 | 6 | - |
+| cached_regex | cached_regex | rewritten-rust/src/tools/mod.rs | 82 | 6 | - |
+| py_splitlines | py_splitlines | rewritten-rust/src/tools/mod.rs | 97 | 36 | - |
+| decode_utf8_ignore | decode_utf8_ignore | rewritten-rust/src/tools/mod.rs | 136 | 28 | - |
+| decode_utf8_sig_replace | decode_utf8_sig_replace | rewritten-rust/src/tools/mod.rs | 167 | 4 | - |
+| canonical_name | canonical_name | rewritten-rust/src/tools/mod.rs | 184 | 7 | - |
+| canonical | canonical | rewritten-rust/src/tools/mod.rs | 196 | 13 | - |
+| python_trim | python_trim | rewritten-rust/src/tools/mod.rs | 211 | 3 | - |
+| seq_ratio | seq_ratio | rewritten-rust/src/tools/mod.rs | 224 | 3 | - |
+| seq_ratio_nojunk | seq_ratio_nojunk | rewritten-rust/src/tools/mod.rs | 237 | 3 | - |
+| seq_ratio_core | seq_ratio_core | rewritten-rust/src/tools/mod.rs | 241 | 27 | - |
+| total_match_len | total_match_len | rewritten-rust/src/tools/mod.rs | 272 | 17 | - |
+| find_longest_match | find_longest_match | rewritten-rust/src/tools/mod.rs | 304 | 52 | - |
+| find_rewritten_rust_dir | find_rewritten_rust_dir | rewritten-rust/src/tools/mod.rs | 370 | 11 | - |
+| find_repo_root | find_repo_root | rewritten-rust/src/tools/mod.rs | 383 | 3 | - |
+| resolve_rewritten_rust_root | resolve_rewritten_rust_root | rewritten-rust/src/tools/mod.rs | 389 | 12 | - |
+| resolve_repo_root | resolve_repo_root | rewritten-rust/src/tools/mod.rs | 403 | 12 | - |
+| print_out | print_out | rewritten-rust/src/tools/mod.rs | 417 | 3 | - |
+| print_err | print_err | rewritten-rust/src/tools/mod.rs | 422 | 3 | - |
+| cli_main | cli_main | rewritten-rust/src/tools/mod.rs | 435 | 13 | - |
+| cli_main_with | cli_main_with | rewritten-rust/src/tools/mod.rs | 449 | 20 | - |
+| read_file_bytes | read_file_bytes | rewritten-rust/src/tools/mod.rs | 481 | 3 | - |
+| list_dir_level | list_dir_level | rewritten-rust/src/tools/mod.rs | 497 | 19 | - |
+| py_list_repr | py_list_repr | rewritten-rust/src/tools/mod.rs | 518 | 7 | - |
+| parse_root | parse_root | rewritten-rust/src/tools/pipeline.rs | 52 | 22 | - |
+| run_pipeline | run_pipeline | rewritten-rust/src/tools/pipeline.rs | 79 | 48 | - |
 | new | new | rewritten-rust/src/zen/about/lib.rs | 9 | 3 | - |
 | get_version | get_version | rewritten-rust/src/zen/about/lib.rs | 13 | 3 | - |
 | get_build_info | get_build_info | rewritten-rust/src/zen/about/lib.rs | 17 | 3 | - |

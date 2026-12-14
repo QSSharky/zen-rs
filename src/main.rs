@@ -4,9 +4,10 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 //! CLI entry point: dispatches the verification tooling subcommands
-//! (`check-duplicates`, `audit-functions`, `compare-progress`, `verify-all`)
-//! implemented in the `tools` module. Exit codes: 0 ok / 1 duplicates or
-//! assertion failure / 2 usage or self-test failure (see `tools::USAGE`).
+//! (`check-duplicates`, `check-network`, `audit-functions`, `compare-progress`,
+//! `verify-all`) implemented in the `tools` module. Exit codes: 0 ok / 1
+//! duplicates, network violations, or assertion failure / 2 usage or self-test
+//! failure (see `tools::USAGE`).
 fn main() {
     let code = rewritten_rust::tools::cli_main();
     // Documented forbidden-scan hit: this is the ONE `std::process` use in
