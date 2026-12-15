@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 3213 original `src` function occurrences (2655 unique names, asserted equal to `compare_progress.py` `original`); 924 rewritten-rust occurrences (789 unique names, superset of `compare_progress.py` `Rust=780`).
+- Inventory: 3213 original `src` function occurrences (2655 unique names, asserted equal to `compare_progress.py` `original`); 925 rewritten-rust occurrences (790 unique names, superset of `compare_progress.py` `Rust=781`).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 9 real Rust names invisible: `apply_spaces_resolve`, `apply_tabs_core_with_fail`, `clean_text`, `delete_splits_core`, `extract_rs_names_from_content`, `is_comment`, `is_js_comment`, `remove_tab_from_group`, `sharing_card_key_for_browser`. Audit uses the corrected line-preserving extraction (superset asserted).
 - Status occurrences: `DONE=395` (confirmed ports: unique canonical-name match 207, R2 empty-original mirrors 17, R4 test citations 150, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=2818` (name miss, R1 ambient demotions 16, R3 stub demotions 157, unconfirmed collisions 305: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 2140, corrected audit says 2139; both recorded, neither is equivalence proof.
 - Mechanical no-op check on matched Rust bodies: 0 rows truly flagged (`noop:empty-body`/`noop:todo!/unimplemented!`/`noop:println-only`), 3 rows `clean (mixed impls; others flagged)`; the confirmation cascade rewrites statuses (R3 demotes rows whose counterparts are all stubs; R1 demotes ambient name matches); see `## Audited inventory` `notes`.
@@ -3326,25 +3326,26 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | drop | drop | rewritten-rust/src/tools/check_network.rs | 356 | 3 | - |
 | self_test | self_test | rewritten-rust/src/tools/check_network.rs | 367 | 78 | - |
 | run_check_network | run_check_network | rewritten-rust/src/tools/check_network.rs | 449 | 30 | - |
-| regexes | regexes | rewritten-rust/src/tools/compare_progress.rs | 146 | 14 | - |
-| js_func_regex | js_func_regex | rewritten-rust/src/tools/compare_progress.rs | 163 | 3 | - |
-| rs_func_regex | rs_func_regex | rewritten-rust/src/tools/compare_progress.rs | 168 | 3 | - |
-| clean_js_text | clean_js_text | rewritten-rust/src/tools/compare_progress.rs | 177 | 64 | - |
-| is_comment | is_comment | rewritten-rust/src/tools/compare_progress.rs | 243 | 10 | - |
-| is_js_comment | is_js_comment | rewritten-rust/src/tools/compare_progress.rs | 256 | 9 | - |
-| is_standard | is_standard | rewritten-rust/src/tools/compare_progress.rs | 266 | 3 | - |
-| is_reserved | is_reserved | rewritten-rust/src/tools/compare_progress.rs | 270 | 3 | - |
-| extract_js_names_from_content | extract_js_names_from_content | rewritten-rust/src/tools/compare_progress.rs | 276 | 22 | - |
-| extract_rs_names_from_content | extract_rs_names_from_content | rewritten-rust/src/tools/compare_progress.rs | 301 | 16 | - |
-| file_matches | file_matches | rewritten-rust/src/tools/compare_progress.rs | 318 | 13 | - |
-| get_functions | get_functions | rewritten-rust/src/tools/compare_progress.rs | 336 | 49 | - |
-| build_report | build_report | rewritten-rust/src/tools/compare_progress.rs | 413 | 63 | - |
-| render_text_report | render_text_report | rewritten-rust/src/tools/compare_progress.rs | 484 | 59 | - |
-| render_json | render_json | rewritten-rust/src/tools/compare_progress.rs | 549 | 39 | - |
-| py_float | py_float | rewritten-rust/src/tools/compare_progress.rs | 591 | 8 | - |
-| json_escape | json_escape | rewritten-rust/src/tools/compare_progress.rs | 602 | 15 | - |
-| parse_args | parse_args | rewritten-rust/src/tools/compare_progress.rs | 620 | 35 | - |
-| run_compare_progress | run_compare_progress | rewritten-rust/src/tools/compare_progress.rs | 660 | 16 | - |
+| regexes | regexes | rewritten-rust/src/tools/compare_progress.rs | 156 | 14 | - |
+| js_func_regex | js_func_regex | rewritten-rust/src/tools/compare_progress.rs | 173 | 3 | - |
+| rs_func_regex | rs_func_regex | rewritten-rust/src/tools/compare_progress.rs | 178 | 3 | - |
+| clean_js_text | clean_js_text | rewritten-rust/src/tools/compare_progress.rs | 187 | 64 | - |
+| is_comment | is_comment | rewritten-rust/src/tools/compare_progress.rs | 253 | 10 | - |
+| is_js_comment | is_js_comment | rewritten-rust/src/tools/compare_progress.rs | 266 | 9 | - |
+| is_standard | is_standard | rewritten-rust/src/tools/compare_progress.rs | 276 | 3 | - |
+| is_reserved | is_reserved | rewritten-rust/src/tools/compare_progress.rs | 280 | 3 | - |
+| extract_js_names_from_content | extract_js_names_from_content | rewritten-rust/src/tools/compare_progress.rs | 286 | 22 | - |
+| extract_rs_names_from_content | extract_rs_names_from_content | rewritten-rust/src/tools/compare_progress.rs | 311 | 16 | - |
+| file_matches | file_matches | rewritten-rust/src/tools/compare_progress.rs | 328 | 13 | - |
+| get_functions | get_functions | rewritten-rust/src/tools/compare_progress.rs | 346 | 49 | - |
+| build_report | build_report | rewritten-rust/src/tools/compare_progress.rs | 423 | 63 | - |
+| render_text_report | render_text_report | rewritten-rust/src/tools/compare_progress.rs | 494 | 59 | - |
+| render_json | render_json | rewritten-rust/src/tools/compare_progress.rs | 559 | 39 | - |
+| py_float | py_float | rewritten-rust/src/tools/compare_progress.rs | 601 | 8 | - |
+| json_escape | json_escape | rewritten-rust/src/tools/compare_progress.rs | 612 | 15 | - |
+| parse_args | parse_args | rewritten-rust/src/tools/compare_progress.rs | 630 | 35 | - |
+| queue_confirmed_counts | queue_confirmed_counts | rewritten-rust/src/tools/compare_progress.rs | 674 | 26 | - |
+| run_compare_progress | run_compare_progress | rewritten-rust/src/tools/compare_progress.rs | 705 | 29 | - |
 | fmt | fmt | rewritten-rust/src/tools/mod.rs | 54 | 9 | - |
 | source | source | rewritten-rust/src/tools/mod.rs | 66 | 6 | - |
 | cached_regex | cached_regex | rewritten-rust/src/tools/mod.rs | 82 | 6 | - |

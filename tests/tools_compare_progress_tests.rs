@@ -20,7 +20,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use rewritten_rust::tools::compare_progress::{
     build_report, clean_js_text, get_functions, is_comment, is_js_comment, js_func_regex,
-    parse_args, render_json, render_text_report, Branch,
+    parse_args, queue_confirmed_counts, render_json, render_text_report, Branch,
 };
 use rewritten_rust::tools::ToolResult;
 
@@ -404,4 +404,44 @@ fn security_inert_payloads_do_not_panic() -> ToolResult<()> {
     assert!(js.contains("evil"));
     let _ = std::fs::remove_dir_all(&root);
     Ok(())
+}
+
+// RETRO addendum (user directive 2026-12-15): the queue-confirmed section.
+// `queue_confirmed_counts` reads `<rewritten>/../agent-docs/FUNCTION_QUEUE.md`
+// and counts the `DONE` / `NOT_STARTED` table rows (status = 4th `|` field).
+#[test]
+fn unit_queue_confirmed_counts_reads_status_rows() {
+    let root = fixture_root("queue_counts");
+    write_fixture(
+        &root,
+        "rewritten-rust/agent-docs/FUNCTION_QUEUE.md",
+        "# FUNCTION_QUEUE\n\n\
+         ## Audited inventory\n\n\
+         | id | name | status | original_path | line | lang | size |\n\
+         |---|---|---|---|---|---|---|\n\
+         | Q0001 | init | DONE | src/a.js | 12 | js | 83 |\n\
+         | Q0002 | checkForUpdateClick | DONE | src/a.js | 47 | js | 7 |\n\
+         | Q0003 | _initImportExport | NOT_STARTED | src/a.js | 96 | js | 12 |\n",
+    );
+    let rewritten = root.join("rewritten-rust").join("src");
+    let counts = queue_confirmed_counts(&rewritten.to_string_lossy());
+    assert_eq!(counts, Some((2, 1)), "DONE=2, NOT_STARTED=1");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn unit_queue_confirmed_counts_absent_or_empty_is_none() {
+    // Absent queue => None (the text section is skipped).
+    let root = fixture_root("queue_absent");
+    let rewritten = root.join("rewritten-rust").join("src");
+    assert_eq!(queue_confirmed_counts(&rewritten.to_string_lossy()), None);
+
+    // Queue present but no status rows (header/separator only) => None.
+    write_fixture(
+        &root,
+        "rewritten-rust/agent-docs/FUNCTION_QUEUE.md",
+        "# FUNCTION_QUEUE\n\n| id | name | status |\n|---|---|---|\n",
+    );
+    assert_eq!(queue_confirmed_counts(&rewritten.to_string_lossy()), None);
+    let _ = std::fs::remove_dir_all(&root);
 }

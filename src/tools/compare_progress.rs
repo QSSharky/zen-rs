@@ -24,6 +24,16 @@
 //! - Deviation (recorded): option parsing accepts `--opt value` pairs only;
 //!   Python argparse additionally accepts `--opt=value` and unique-prefix
 //!   abbreviations. Usage errors still exit 2.
+//! - ADDENDUM (user directive 2026-12-15): in text mode the report appends a
+//!   queue-confirmed section (`Подтверждено (FUNCTION_QUEUE.md): DONE=… /
+//!   NOT_STARTED=…`) read from `<rewritten>/../agent-docs/FUNCTION_QUEUE.md`.
+//!   It surfaces the audit's confirmed done count (the site's "done" number)
+//!   beside the name-based heuristic, because the raw Rust-name count
+//!   (`Количество функций в Rust`) includes `src/tools/` infrastructure and
+//!   glue and is NOT the ported-function total. Purely additive: every
+//!   existing line/number is unchanged (baselines preserved); `--json` stays
+//!   pure; an absent/unreadable queue or zero status rows => section skipped.
+//!   Deviation from the Python port recorded (Python is not run by the gates).
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -653,6 +663,41 @@ pub fn parse_args(argv: &[String]) -> ToolResult<(String, String, usize, bool)> 
     Ok((original, rewritten, top, as_json))
 }
 
+/// RETRO addendum (user directive 2026-12-15): read the audit queue and count
+/// the confirmed statuses. The queue lives at `<rewritten>/../agent-docs/
+/// FUNCTION_QUEUE.md` (the `--rewritten` tree's parent holds `agent-docs/`).
+/// A table row is `| id | name | status | …`, so the status is the 4th
+/// `|`-separated field (index 3 after the leading empty). Returns `None` when
+/// the queue is absent/unreadable or carries no status rows, so the text
+/// report simply skips the section. Purely additive — the name-based numbers
+/// are untouched.
+pub fn queue_confirmed_counts(rewritten_arg: &str) -> Option<(usize, usize)> {
+    let rewritten = PathBuf::from(rewritten_arg);
+    let parent = rewritten.parent()?;
+    let queue_path = parent.join("agent-docs").join("FUNCTION_QUEUE.md");
+    let content = std::fs::read_to_string(&queue_path).ok()?;
+    let mut done = 0usize;
+    let mut not_started = 0usize;
+    for line in content.lines() {
+        if !line.trim_start().starts_with('|') {
+            continue;
+        }
+        let parts: Vec<&str> = line.split('|').map(str::trim).collect();
+        if parts.len() < 4 {
+            continue;
+        }
+        match parts[3] {
+            "DONE" => done += 1,
+            "NOT_STARTED" => not_started += 1,
+            _ => {}
+        }
+    }
+    if done == 0 && not_started == 0 {
+        return None;
+    }
+    Some((done, not_started))
+}
+
 /// Run the compare-progress gate. Exit 0 on success, 1 on I/O failure.
 ///
 /// Print order mirrors Python: header first (text mode only), then extraction
@@ -670,6 +715,19 @@ pub fn run_compare_progress(argv: &[String]) -> ToolResult<u8> {
         print_out(&render_json(&report, top));
     } else {
         print_out(&render_text_report(&report, top));
+        // RETRO addendum (user directive 2026-12-15): surface the queue-
+        // confirmed done count beside the name-based heuristic. Additive;
+        // skipped when the queue is absent/unreadable or carries no rows.
+        if let Some((done, not_started)) = queue_confirmed_counts(&rewritten_arg) {
+            let total = done + not_started;
+            print_out(&format!(
+                "{}\nПодтверждено (FUNCTION_QUEUE.md): DONE={} / NOT_STARTED={} (всего строк: {})\n",
+                "-".repeat(40),
+                done,
+                not_started,
+                total
+            ));
+        }
     }
     Ok(0)
 }
