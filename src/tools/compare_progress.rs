@@ -29,11 +29,20 @@
 //!   NOT_STARTED=…`) read from `<rewritten>/../agent-docs/FUNCTION_QUEUE.md`.
 //!   It surfaces the audit's confirmed done count (the site's "done" number)
 //!   beside the name-based heuristic, because the raw Rust-name count
-//!   (`Количество функций в Rust`) includes `src/tools/` infrastructure and
-//!   glue and is NOT the ported-function total. Purely additive: every
+//!   (`Количество функций в Rust`) includes glue code and is NOT the
+//!   ported-function total (the `src/tools/` infrastructure part is removed
+//!   by the FIX below). Purely additive: every
 //!   existing line/number is unchanged (baselines preserved); `--json` stays
 //!   pure; an absent/unreadable queue or zero status rows => section skipped.
 //!   Deviation from the Python port recorded (Python is not run by the gates).
+//! - FIX (user decision 2026-12-15): the RUST-side walk prunes directories
+//!   named `tools` — rewriting infrastructure, not ports of the original JS;
+//!   they counted ~106 unique names into the headline (781 with them). The
+//!   original `src/tools` (JS side) is still scanned; `total_orig` (2655)
+//!   untouched. Deviation from the Python walk (which scans everything);
+//!   Python is not run by the gates. The audit references this extraction
+//!   for its `Rust=N` header number and regenerates consistently (its own
+//!   inventory still lists tools rows; the superset assertion holds).
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -343,6 +352,8 @@ fn file_matches(name: &str, is_rust: bool, path_with_forward_slashes: &str) -> b
 ///
 /// Per-file read errors are skipped (Python `except Exception: pass`); a
 /// missing root prints the Python error line and yields an empty set.
+/// Rust-side walks prune `tools` directories (user decision 2026-12-15 —
+/// see the FIX note in the header).
 pub fn get_functions(root_arg: &str, is_rust: bool) -> ToolResult<HashSet<String>> {
     let root = PathBuf::from(root_arg);
     let mut functions: HashSet<String> = HashSet::new();
@@ -363,6 +374,16 @@ pub fn get_functions(root_arg: &str, is_rust: bool) -> ToolResult<HashSet<String
                 .map(|n| n.to_string_lossy().into_owned())
                 .unwrap_or_default();
             if WALK_EXCLUDE.contains(&name.as_str()) {
+                continue;
+            }
+            // FIX (user decision 2026-12-15): the RUST side prunes every
+            // directory named `tools` — rewriting infrastructure (compare
+            // progress, audit, check-network, pipeline), not ports of the
+            // original JS; those names inflated the "functions in Rust"
+            // headline (~106 unique of 781). Rust-side only: the original
+            // `src/tools` (JS side) stays scanned and `total_orig` (2655)
+            // untouched. Deviation from the Python walk in the header.
+            if is_rust && name == "tools" {
                 continue;
             }
             stack.push(sub);

@@ -5,9 +5,10 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 3213 original `src` function occurrences (2655 unique names, asserted equal to `compare_progress.py` `original`); 925 rewritten-rust occurrences (790 unique names, superset of `compare_progress.py` `Rust=781`).
-- `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 9 real Rust names invisible: `apply_spaces_resolve`, `apply_tabs_core_with_fail`, `clean_text`, `delete_splits_core`, `extract_rs_names_from_content`, `is_comment`, `is_js_comment`, `remove_tab_from_group`, `sharing_card_key_for_browser`. Audit uses the corrected line-preserving extraction (superset asserted).
-- Status occurrences: `DONE=395` (confirmed ports: unique canonical-name match 207, R2 empty-original mirrors 17, R4 test citations 150, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=2818` (name miss, R1 ambient demotions 16, R3 stub demotions 157, unconfirmed collisions 305: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 2140, corrected audit says 2139; both recorded, neither is equivalence proof.
+- Inventory: 3213 original `src` function occurrences (2655 unique names, asserted equal to `compare_progress.py` `original`); 925 rewritten-rust occurrences (790 unique names, superset of `compare_progress.py` `Rust=679`).
+- `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 5 real port-side Rust names invisible: `apply_spaces_resolve`, `apply_tabs_core_with_fail`, `delete_splits_core`, `remove_tab_from_group`, `sharing_card_key_for_browser`. Audit uses the corrected line-preserving extraction (superset asserted).
+- Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 106 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
+- Status occurrences: `DONE=395` (confirmed ports: unique canonical-name match 207, R2 empty-original mirrors 17, R4 test citations 150, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=2818` (name miss, R1 ambient demotions 16, R3 stub demotions 157, unconfirmed collisions 305: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 2141, corrected audit says 2139; both recorded, neither is equivalence proof.
 - Mechanical no-op check on matched Rust bodies: 0 rows truly flagged (`noop:empty-body`/`noop:todo!/unimplemented!`/`noop:println-only`), 3 rows `clean (mixed impls; others flagged)`; the confirmation cascade rewrites statuses (R3 demotes rows whose counterparts are all stubs; R1 demotes ambient name matches); see `## Audited inventory` `notes`.
 - `engine/`: 554987 files (observation); full Gecko tree; excluded from the name-based queue by `compare_progress.py` design and TODO source-of-truth (inference); whether engine equivalence is required is UNKNOWN; recorded, not dropped.
 - `cargo-deny` 0.22.3 installed (`which cargo-deny` non-empty; observation, user-approved install); `deny.toml` fail-closed license allowlist (Apache-2.0/MIT/MPL-2.0/Unicode-3.0); Stop gate `cargo deny check` runs clean each batch. `cargo-audit` installed; `rea` CLI installed but REA MCP not in session toolset; ordinary complete-source analysis uses normal read-only tools (skill rule).
@@ -639,7 +640,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | Q0603 | nthChild | NOT_STARTED | src/zen/boosts/ZenSelectorComponent.sys.mjs | 615 | mjs | 18 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | B085 | 81 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q0604 | getIdentification | NOT_STARTED | src/zen/boosts/ZenSelectorComponent.sys.mjs | 634 | mjs | 12 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | B112 | 110 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q0605 | traverse | NOT_STARTED | src/zen/boosts/ZenSelectorComponent.sys.mjs | 647 | mjs | 26 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | B146 | 147 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
-| Q0606 | build | DONE | src/zen/boosts/ZenSelectorComponent.sys.mjs | 674 | mjs | -1 | no | no | no | no | unknown | unit+edge+behavioral+security | low | medium | no | - | - | rewritten-rust/src/tools/check_duplicates.rs:636 | rewritten-rust/src/tools/check_duplicates.rs:636 | measured | empty-original-mirror; name match; original body carries no tokens (R2) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
+| Q0606 | build | DONE | src/zen/boosts/ZenSelectorComponent.sys.mjs | 674 | mjs | -1 | no | no | no | no | unknown | unit+edge+behavioral+security | low | medium | no | - | - | rewritten-rust/src/tools/check_duplicates.rs:636 | rewritten-rust/src/tools/check_duplicates.rs:636 | measured | empty-original-mirror; name match; original body carries no tokens (R2) | deps;equivalence | audit_functions.py | clean; rust-name-cp-invisible | FQ-audit-2026-12-07 | unknown |
 | Q0607 | findBestExactSelector | NOT_STARTED | src/zen/boosts/ZenSelectorComponent.sys.mjs | 676 | mjs | 56 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | B175 | 176 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q0608 | forEach | NOT_STARTED | src/zen/boosts/ZenSelectorComponent.sys.mjs | 723 | mjs | 6 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | B066 | 25 | - | - | measured | canonical-name-collision; best body-sim=0.11 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q0609 | connectedCallback | NOT_STARTED | src/zen/boosts/ZenZapBar.mjs | 24 | mjs | 6 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | B097 | 95 | - | - | measured | canonical-name-collision; best body-sim=0.15 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
@@ -3283,8 +3284,8 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | lang_of | lang_of | rewritten-rust/src/tools/audit_functions.rs | 804 | 6 | - |
 | parse_root_arg | parse_root_arg | rewritten-rust/src/tools/audit_functions.rs | 813 | 22 | - |
 | split_queue_sections | split_queue_sections | rewritten-rust/src/tools/audit_functions.rs | 856 | 24 | - |
-| run_audit_functions | run_audit_functions | rewritten-rust/src/tools/audit_functions.rs | 881 | 699 | - |
-| count_files_raw | count_files_raw | rewritten-rust/src/tools/audit_functions.rs | 1584 | 13 | - |
+| run_audit_functions | run_audit_functions | rewritten-rust/src/tools/audit_functions.rs | 881 | 716 | - |
+| count_files_raw | count_files_raw | rewritten-rust/src/tools/audit_functions.rs | 1601 | 13 | - |
 | regexes | regexes | rewritten-rust/src/tools/check_duplicates.rs | 195 | 22 | - |
 | py_is_space | py_is_space | rewritten-rust/src/tools/check_duplicates.rs | 262 | 3 | - |
 | tail_startswith_semicolon | tail_startswith_semicolon | rewritten-rust/src/tools/check_duplicates.rs | 269 | 5 | - |
@@ -3326,26 +3327,26 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | drop | drop | rewritten-rust/src/tools/check_network.rs | 356 | 3 | - |
 | self_test | self_test | rewritten-rust/src/tools/check_network.rs | 367 | 78 | - |
 | run_check_network | run_check_network | rewritten-rust/src/tools/check_network.rs | 449 | 30 | - |
-| regexes | regexes | rewritten-rust/src/tools/compare_progress.rs | 156 | 14 | - |
-| js_func_regex | js_func_regex | rewritten-rust/src/tools/compare_progress.rs | 173 | 3 | - |
-| rs_func_regex | rs_func_regex | rewritten-rust/src/tools/compare_progress.rs | 178 | 3 | - |
-| clean_js_text | clean_js_text | rewritten-rust/src/tools/compare_progress.rs | 187 | 64 | - |
-| is_comment | is_comment | rewritten-rust/src/tools/compare_progress.rs | 253 | 10 | - |
-| is_js_comment | is_js_comment | rewritten-rust/src/tools/compare_progress.rs | 266 | 9 | - |
-| is_standard | is_standard | rewritten-rust/src/tools/compare_progress.rs | 276 | 3 | - |
-| is_reserved | is_reserved | rewritten-rust/src/tools/compare_progress.rs | 280 | 3 | - |
-| extract_js_names_from_content | extract_js_names_from_content | rewritten-rust/src/tools/compare_progress.rs | 286 | 22 | - |
-| extract_rs_names_from_content | extract_rs_names_from_content | rewritten-rust/src/tools/compare_progress.rs | 311 | 16 | - |
-| file_matches | file_matches | rewritten-rust/src/tools/compare_progress.rs | 328 | 13 | - |
-| get_functions | get_functions | rewritten-rust/src/tools/compare_progress.rs | 346 | 49 | - |
-| build_report | build_report | rewritten-rust/src/tools/compare_progress.rs | 423 | 63 | - |
-| render_text_report | render_text_report | rewritten-rust/src/tools/compare_progress.rs | 494 | 59 | - |
-| render_json | render_json | rewritten-rust/src/tools/compare_progress.rs | 559 | 39 | - |
-| py_float | py_float | rewritten-rust/src/tools/compare_progress.rs | 601 | 8 | - |
-| json_escape | json_escape | rewritten-rust/src/tools/compare_progress.rs | 612 | 15 | - |
-| parse_args | parse_args | rewritten-rust/src/tools/compare_progress.rs | 630 | 35 | - |
-| queue_confirmed_counts | queue_confirmed_counts | rewritten-rust/src/tools/compare_progress.rs | 674 | 26 | - |
-| run_compare_progress | run_compare_progress | rewritten-rust/src/tools/compare_progress.rs | 705 | 29 | - |
+| regexes | regexes | rewritten-rust/src/tools/compare_progress.rs | 165 | 14 | - |
+| js_func_regex | js_func_regex | rewritten-rust/src/tools/compare_progress.rs | 182 | 3 | - |
+| rs_func_regex | rs_func_regex | rewritten-rust/src/tools/compare_progress.rs | 187 | 3 | - |
+| clean_js_text | clean_js_text | rewritten-rust/src/tools/compare_progress.rs | 196 | 64 | - |
+| is_comment | is_comment | rewritten-rust/src/tools/compare_progress.rs | 262 | 10 | - |
+| is_js_comment | is_js_comment | rewritten-rust/src/tools/compare_progress.rs | 275 | 9 | - |
+| is_standard | is_standard | rewritten-rust/src/tools/compare_progress.rs | 285 | 3 | - |
+| is_reserved | is_reserved | rewritten-rust/src/tools/compare_progress.rs | 289 | 3 | - |
+| extract_js_names_from_content | extract_js_names_from_content | rewritten-rust/src/tools/compare_progress.rs | 295 | 22 | - |
+| extract_rs_names_from_content | extract_rs_names_from_content | rewritten-rust/src/tools/compare_progress.rs | 320 | 16 | - |
+| file_matches | file_matches | rewritten-rust/src/tools/compare_progress.rs | 337 | 13 | - |
+| get_functions | get_functions | rewritten-rust/src/tools/compare_progress.rs | 357 | 59 | - |
+| build_report | build_report | rewritten-rust/src/tools/compare_progress.rs | 444 | 63 | - |
+| render_text_report | render_text_report | rewritten-rust/src/tools/compare_progress.rs | 515 | 59 | - |
+| render_json | render_json | rewritten-rust/src/tools/compare_progress.rs | 580 | 39 | - |
+| py_float | py_float | rewritten-rust/src/tools/compare_progress.rs | 622 | 8 | - |
+| json_escape | json_escape | rewritten-rust/src/tools/compare_progress.rs | 633 | 15 | - |
+| parse_args | parse_args | rewritten-rust/src/tools/compare_progress.rs | 651 | 35 | - |
+| queue_confirmed_counts | queue_confirmed_counts | rewritten-rust/src/tools/compare_progress.rs | 695 | 26 | - |
+| run_compare_progress | run_compare_progress | rewritten-rust/src/tools/compare_progress.rs | 726 | 29 | - |
 | fmt | fmt | rewritten-rust/src/tools/mod.rs | 54 | 9 | - |
 | source | source | rewritten-rust/src/tools/mod.rs | 66 | 6 | - |
 | cached_regex | cached_regex | rewritten-rust/src/tools/mod.rs | 82 | 6 | - |

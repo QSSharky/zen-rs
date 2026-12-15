@@ -913,6 +913,22 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     }
     let mut cp_invisible: Vec<String> = mine_rewritten.difference(&cp_rewritten).cloned().collect();
     cp_invisible.sort();
+    // FIX (user decision 2026-12-15): the cp Rust-side scan now prunes
+    // directories named `tools` (infrastructure, not ports), so
+    // `cp_invisible` mixes two causes: the attribute-strip bug on the
+    // port side and the intentional tools exclusion. Split them so the
+    // queue header keeps attributing invisible names correctly.
+    let tools_rewritten: HashSet<String> = rewritten
+        .iter()
+        .filter(|o| o.rel.contains("src/tools/"))
+        .map(|o| o.name.clone())
+        .collect();
+    let cp_invisible_bug: Vec<String> = cp_invisible
+        .iter()
+        .filter(|n| !tools_rewritten.contains(*n))
+        .cloned()
+        .collect();
+    let cp_invisible_tools = cp_invisible.len() - cp_invisible_bug.len();
 
     // canonical name -> rewritten occurrence indices (walk order preserved).
     let mut rust_by_canon: HashMap<String, Vec<usize>> = HashMap::new();
@@ -1403,7 +1419,7 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     // keeps regeneration idempotent; see `split_queue_sections`).
     let (intro, sections) = split_queue_sections(&old);
 
-    let invisible_rendered: String = cp_invisible
+    let invisible_bug_rendered: String = cp_invisible_bug
         .iter()
         .map(|n| format!("`{n}`"))
         .collect::<Vec<String>>()
@@ -1423,7 +1439,8 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push(String::new());
     out.push(format!("- `status=AUDITED-mechanical` {CHECKPOINT}; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent)."));
     out.push(format!("- Inventory: {} original `src` function occurrences ({} unique names, asserted equal to `compare_progress.py` `original`); {} rewritten-rust occurrences ({} unique names, superset of `compare_progress.py` `Rust={}`).", rows.len(), cp_original.len(), rewritten.len(), mine_rewritten.len(), cp_rewritten.len()));
-    out.push(format!("- `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\\n]*\\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; {} real Rust names invisible: {}. Audit uses the corrected line-preserving extraction (superset asserted).", cp_invisible.len(), invisible_rendered));
+    out.push(format!("- `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\\n]*\\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; {} real port-side Rust names invisible: {}. Audit uses the corrected line-preserving extraction (superset asserted).", cp_invisible_bug.len(), invisible_bug_rendered));
+    out.push(format!("- Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); {} names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).", cp_invisible_tools));
     out.push(format!("- Status occurrences: `DONE={done_count}` (confirmed ports: unique canonical-name match {done_unique}, R2 empty-original mirrors {done_mirror}, R4 test citations {done_citation}, R4 body-similarity winners {done_sim_winner}; equivalence NOT verified), `NOT_STARTED={ns_count}` (name miss, R1 ambient demotions {ambient_demoted}, R3 stub demotions {stub_demoted}, unconfirmed collisions {collision_unconfirmed}: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says {remaining_canon}, corrected audit says {remaining_accurate}; both recorded, neither is equivalence proof."));
     out.push(format!("- Mechanical no-op check on matched Rust bodies: {} rows truly flagged (`noop:empty-body`/`noop:todo!/unimplemented!`/`noop:println-only`), {} rows `clean (mixed impls; others flagged)`; the confirmation cascade rewrites statuses (R3 demotes rows whose counterparts are all stubs; R1 demotes ambient name matches); see `## Audited inventory` `notes`.", truly_flagged.len(), mixed_clean.len()));
     out.push(format!("- `engine/`: {engine_files} files (observation); full Gecko tree; excluded from the name-based queue by `compare_progress.py` design and TODO source-of-truth (inference); whether engine equivalence is required is UNKNOWN; recorded, not dropped."));

@@ -445,3 +445,24 @@ fn unit_queue_confirmed_counts_absent_or_empty_is_none() {
     assert_eq!(queue_confirmed_counts(&rewritten.to_string_lossy()), None);
     let _ = std::fs::remove_dir_all(&root);
 }
+
+#[test]
+fn unit_get_functions_rust_side_excludes_tools_dir() -> ToolResult<()> {
+    // FIX (user decision 2026-12-15): the Rust-side walk prunes `tools`
+    // directories (rewriting infrastructure, not ports); the JS side still
+    // scans them (the original `src/tools` counts toward `total_orig`).
+    let root = fixture_root("tools_excl");
+    write_fixture(&root, "src/zen/ported.rs", "pub fn ported_ok() {}\n");
+    write_fixture(&root, "src/tools/helper.rs", "pub fn tool_only() {}\n");
+    write_fixture(&root, "src/tools/widget.js", "function tool_js_seen() {}\n");
+    let rs = get_functions(&root.join("src").to_string_lossy(), true)?;
+    assert!(rs.contains("ported_ok"), "port-side fn counted");
+    assert!(!rs.contains("tool_only"), "tools/ fn excluded on Rust side");
+    let js = get_functions(&root.join("src").to_string_lossy(), false)?;
+    assert!(
+        js.contains("tool_js_seen"),
+        "tools/ still scanned on JS side"
+    );
+    let _ = std::fs::remove_dir_all(&root);
+    Ok(())
+}
