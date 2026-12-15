@@ -387,3 +387,93 @@ fn adversarial_panics_and_extreme_values() {
     }));
     assert!(caught4.is_err());
 }
+
+// ---------------------------------------------------------------------------
+// RETRO (P4, GOAL §3 step 3): per-branch unit tests — one `branch_<case>` per
+// control-flow branch of `restart_to_update` (:231-258): the state guard, the
+// cancel-quit (.data set) branch, the safe-mode branch, and the quit
+// failed/succeeded outcomes.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn branch_state_guard_early_return() {
+    // state != pending -> nothing fires (:231-233).
+    let w = run(1, 2, false, false, false, 256, 512);
+    assert!(w.log.borrow().is_empty(), "guard returns before any seam");
+    assert_eq!(w.show_calls.get(), 0);
+    assert_eq!(w.notify_calls.get(), 0);
+    assert_eq!(w.safe_calls.get(), 0);
+    assert_eq!(w.quit_calls.get(), 0);
+    assert_eq!(w.status_calls.get(), 0);
+}
+
+#[test]
+fn branch_cancel_quit_sets_ready() {
+    // notify_quit_requested set .data -> READY_FOR_RESTART and stop (:236-247).
+    let w = run(2, 2, true, false, true, 256, 512);
+    assert_eq!(
+        *w.log.borrow(),
+        vec![
+            "show:restarting:zen-about-update-restarting".to_string(),
+            "notify".to_string(),
+            format!("status:{READY_STATUS}"),
+        ]
+    );
+    assert_eq!(w.show_calls.get(), 1);
+    assert_eq!(w.notify_calls.get(), 1);
+    assert_eq!(w.status_calls.get(), 1);
+    assert_eq!(w.safe_calls.get(), 0, "safe mode not reached");
+    assert_eq!(w.quit_calls.get(), 0, "quit not reached");
+}
+
+#[test]
+fn branch_safe_mode_restart() {
+    // No .data, in safe mode -> restart in safe mode and stop (:248-251).
+    let w = run(2, 2, false, true, true, 256, 512);
+    assert_eq!(
+        *w.log.borrow(),
+        vec![
+            "show:restarting:zen-about-update-restarting".to_string(),
+            "notify".to_string(),
+            "safe".to_string(),
+        ]
+    );
+    assert_eq!(w.safe_calls.get(), 1);
+    assert_eq!(w.quit_calls.get(), 0, "quit not reached");
+    assert_eq!(w.status_calls.get(), 0);
+}
+
+#[test]
+fn branch_quit_failed_sets_ready() {
+    // Startup quit failed -> READY_FOR_RESTART (:252-258).
+    let w = run(2, 2, false, false, false, 256, 512);
+    assert_eq!(
+        *w.log.borrow(),
+        vec![
+            "show:restarting:zen-about-update-restarting".to_string(),
+            "notify".to_string(),
+            "quit".to_string(),
+            format!("status:{READY_STATUS}"),
+        ]
+    );
+    assert_eq!(w.quit_calls.get(), 1);
+    assert_eq!(w.status_calls.get(), 1);
+    assert_eq!(w.safe_calls.get(), 0);
+}
+
+#[test]
+fn branch_quit_succeeded_no_status() {
+    // Startup quit succeeded -> no status change.
+    let w = run(2, 2, false, false, true, 256, 512);
+    assert_eq!(
+        *w.log.borrow(),
+        vec![
+            "show:restarting:zen-about-update-restarting".to_string(),
+            "notify".to_string(),
+            "quit".to_string(),
+        ]
+    );
+    assert_eq!(w.quit_calls.get(), 1);
+    assert_eq!(w.status_calls.get(), 0, "quit succeeded: no status");
+    assert_eq!(w.safe_calls.get(), 0);
+}

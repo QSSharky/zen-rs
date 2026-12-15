@@ -765,3 +765,463 @@ fn adversarial_panics_and_duplicates() {
     }));
     assert!(caught2.is_err());
 }
+
+// ---------------------------------------------------------------------------
+// RETRO (P4, GOAL §3 step 3): per-branch unit tests — one `branch_<case>` per
+// `match update_status` arm (:539-756, 14 named arms + default). The matrix
+// test above checks every status inside one loop; these isolate each arm for
+// failure-localisation and explicit per-branch coverage (size 110 > 20).
+// Each asserts the row against the independent `reference_row` plus the side
+// effects that belong to that arm alone.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn branch_never_checked() {
+    let ids = host_ids();
+    let w = run(
+        ids.never_checked,
+        &[7, 9],
+        &ids,
+        None,
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.never_checked));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.never_checked, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "never-checked");
+    assert_eq!(rows[0].text_id, None, "button-only row, text hidden");
+    assert_eq!(rows[0].button_id.as_deref(), Some("zen-about-update-check"));
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+    assert!(w.hidden.borrow().is_empty());
+}
+
+#[test]
+fn branch_checking() {
+    let ids = host_ids();
+    let w = run(ids.checking, &[7, 9], &ids, None, Some(42), None, "T", "V");
+    assert_eq!(w.last_status, Some(ids.checking));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.checking, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "checking");
+    assert_eq!(rows[0].button_id, None, "text-only row, no button");
+    assert_eq!(
+        w.delay_ms.get(),
+        Some(CHECKING_MIN_DISPLAY_MS),
+        "the minimum-display delay fires first (:284)"
+    );
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+}
+
+#[test]
+fn branch_no_updates_found_defers_row() {
+    let ids = host_ids();
+    // A non-null #checkingDelay is required (:284 reads it); the row appears
+    // only when the deferred continuation fires (covered by the delay test).
+    let w = run(
+        ids.no_updates_found,
+        &[7, 9],
+        &ids,
+        Some(1500),
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.no_updates_found));
+    assert!(
+        w.rows.borrow().is_empty(),
+        "the row is deferred, not shown now"
+    );
+    assert_eq!(w.deferred.borrow().len(), 1, "one continuation registered");
+    assert_eq!(w.delay_ms.get(), None, "make_delay is NOT called here");
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+    assert!(w.hidden.borrow().is_empty());
+}
+
+#[test]
+fn branch_download_and_install_evaluates_version() {
+    let ids = host_ids();
+    let w = run(
+        ids.download_and_install,
+        &[7, 9],
+        &ids,
+        None,
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.download_and_install));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.download_and_install, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "available");
+    assert_eq!(rows[0].text_args, "version:V", "version arg at show time");
+    assert_eq!(
+        rows[0].button_id.as_deref(),
+        Some("zen-about-update-download")
+    );
+    assert_eq!(rows[0].primary, true);
+    assert_eq!(w.version_calls.get(), 1, "getUpdateVersion called once");
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+}
+
+#[test]
+fn branch_downloading_evaluates_transfer() {
+    let ids = host_ids();
+    let w = run(
+        ids.downloading,
+        &[7, 9],
+        &ids,
+        None,
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.downloading));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.downloading, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "downloading");
+    assert_eq!(rows[0].text_args, "transfer:T");
+    assert_eq!(rows[0].button_id, None);
+    assert_eq!(
+        w.transfer_calls.borrow().len(),
+        1,
+        "getTransferTotal called once"
+    );
+    assert_eq!(
+        w.transfer_calls.borrow()[0],
+        (7, Some(9)),
+        "rest-args progress/max"
+    );
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+}
+
+#[test]
+fn branch_staging() {
+    let ids = host_ids();
+    let w = run(ids.staging, &[7, 9], &ids, None, Some(42), None, "T", "V");
+    assert_eq!(w.last_status, Some(ids.staging));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.staging, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "applying");
+    assert_eq!(rows[0].button_id, None);
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+}
+
+#[test]
+fn branch_ready_for_restart() {
+    let ids = host_ids();
+    let w = run(
+        ids.ready_for_restart,
+        &[7, 9],
+        &ids,
+        None,
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.ready_for_restart));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.ready_for_restart, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "ready");
+    assert_eq!(
+        rows[0].button_id.as_deref(),
+        Some("zen-about-update-restart")
+    );
+    assert_eq!(rows[0].primary, true);
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+}
+
+#[test]
+fn branch_download_failed() {
+    let ids = host_ids();
+    let w = run(
+        ids.download_failed,
+        &[7, 9],
+        &ids,
+        None,
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.download_failed));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.download_failed, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "failed");
+    assert_eq!(
+        rows[0].text_id.as_deref(),
+        Some("zen-about-update-download-failed")
+    );
+    assert_eq!(
+        rows[0].button_id.as_deref(),
+        Some("zen-about-update-download-manually")
+    );
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+}
+
+#[test]
+fn branch_checking_failed() {
+    let ids = host_ids();
+    let w = run(
+        ids.checking_failed,
+        &[7, 9],
+        &ids,
+        None,
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.checking_failed));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.checking_failed, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "failed");
+    assert_eq!(
+        rows[0].text_id.as_deref(),
+        Some("zen-about-update-checking-failed")
+    );
+    assert_eq!(
+        rows[0].button_id.as_deref(),
+        Some("zen-about-update-try-again")
+    );
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+}
+
+#[test]
+fn branch_internal_error() {
+    let ids = host_ids();
+    let w = run(
+        ids.internal_error,
+        &[7, 9],
+        &ids,
+        None,
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.internal_error));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.internal_error, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "failed");
+    assert_eq!(
+        rows[0].text_id.as_deref(),
+        Some("zen-about-update-internal-error")
+    );
+    assert_eq!(
+        rows[0].button_id.as_deref(),
+        Some("zen-about-update-download-manually")
+    );
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+}
+
+#[test]
+fn branch_manual_update() {
+    let ids = host_ids();
+    let w = run(
+        ids.manual_update,
+        &[7, 9],
+        &ids,
+        None,
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.manual_update));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.manual_update, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "available");
+    assert_eq!(rows[0].text_id.as_deref(), Some("zen-about-update-manual"));
+    assert_eq!(rows[0].primary, true);
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+}
+
+#[test]
+fn branch_unsupported_system_without_details() {
+    let ids = host_ids();
+    // details_url = None -> no learn-more button; the action still carries it.
+    let w = run(
+        ids.unsupported_system,
+        &[7, 9],
+        &ids,
+        None,
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.unsupported_system));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.unsupported_system, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "blocked");
+    assert_eq!(
+        rows[0].button_id, None,
+        "no learn-more without a details URL"
+    );
+    assert_eq!(rows[0].action.as_deref(), Some("details:<null>"));
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+}
+
+#[test]
+fn branch_update_disabled_by_policy() {
+    let ids = host_ids();
+    let w = run(
+        ids.update_disabled_by_policy,
+        &[7, 9],
+        &ids,
+        None,
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.update_disabled_by_policy));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.update_disabled_by_policy, &ids, "V", "T", &None).expect("branch row")
+    );
+    assert_eq!(rows[0].state, "blocked");
+    assert_eq!(
+        rows[0].text_id.as_deref(),
+        Some("zen-about-update-policy-disabled")
+    );
+    assert_eq!(rows[0].button_id, None);
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+}
+
+#[test]
+fn branch_other_instance_handling_updates() {
+    let ids = host_ids();
+    let w = run(
+        ids.other_instance_handling_updates,
+        &[7, 9],
+        &ids,
+        None,
+        Some(42),
+        None,
+        "T",
+        "V",
+    );
+    assert_eq!(w.last_status, Some(ids.other_instance_handling_updates));
+    let rows = w.rows.borrow();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        &rows[0],
+        &reference_row(ids.other_instance_handling_updates, &ids, "V", "T", &None)
+            .expect("branch row")
+    );
+    assert_eq!(rows[0].state, "blocked");
+    assert_eq!(
+        rows[0].text_id.as_deref(),
+        Some("zen-about-update-other-instance")
+    );
+    assert_eq!(rows[0].button_id, None);
+    assert_eq!(w.delay_ms.get(), None);
+    assert_eq!(w.deferred.borrow().len(), 0);
+    assert_eq!(w.transfer_calls.borrow().len(), 0);
+    assert_eq!(w.version_calls.get(), 0);
+}
+
+#[test]
+fn branch_default_hides_section() {
+    let ids = host_ids();
+    // NO_UPDATER falls through to default; any unknown status lands here too
+    // (:371-374): no row, the whole update section hides.
+    for status in [ids.no_updater, 999] {
+        let w = run(status, &[7, 9], &ids, None, Some(42), None, "T", "V");
+        assert_eq!(w.last_status, Some(status));
+        assert!(w.rows.borrow().is_empty(), "status {status}: no row");
+        assert_eq!(*w.hidden.borrow(), vec!["zen-about-update".to_string()]);
+        assert_eq!(w.delay_ms.get(), None);
+        assert_eq!(w.deferred.borrow().len(), 0);
+        assert_eq!(w.transfer_calls.borrow().len(), 0);
+        assert_eq!(w.version_calls.get(), 0);
+    }
+}

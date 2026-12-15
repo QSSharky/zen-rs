@@ -533,3 +533,122 @@ fn behavioral_family_button_action_witness() {
     assert_eq!(log.borrow().len(), before);
     assert!(button_action.is_none());
 }
+
+// ---------------------------------------------------------------------------
+// RETRO (P4, GOAL §3 step 3): per-branch unit tests — one `branch_<case>` per
+// independent decision inside `show` (:388-410). The three decisions (is the
+// text id present?, is the button id present?, is primary?) are isolated
+// here; the full-sequence reference is exercised by the tests above.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn branch_text_present() {
+    let log = witness();
+    let mut button_action = None;
+    run(
+        &log,
+        "st",
+        Some("tid"),
+        "targs",
+        None,
+        None,
+        false,
+        &mut button_action,
+    );
+    let l = log.borrow();
+    assert!(l.contains(&"text_hidden:false".to_string()), "text shown");
+    assert!(
+        l.contains(&"text_l10n:tid:targs".to_string()),
+        "l10n set with the args"
+    );
+    assert!(
+        !l.contains(&"text_cleared".to_string()),
+        "element not cleared"
+    );
+}
+
+#[test]
+fn branch_text_absent() {
+    let log = witness();
+    let mut button_action = None;
+    run(
+        &log,
+        "st",
+        None,
+        "targs",
+        None,
+        None,
+        false,
+        &mut button_action,
+    );
+    let l = log.borrow();
+    assert!(l.contains(&"text_hidden:true".to_string()), "text hidden");
+    assert!(l.contains(&"text_cleared".to_string()), "element cleared");
+    assert!(
+        !l.iter().any(|e| e.starts_with("text_l10n:")),
+        "no l10n call on the absent branch"
+    );
+}
+
+#[test]
+fn branch_button_present() {
+    let log = witness();
+    let mut button_action: Action = None;
+    run(
+        &log,
+        "st",
+        None,
+        "a",
+        Some("bid"),
+        action_witness(&log),
+        false,
+        &mut button_action,
+    );
+    let l = log.borrow();
+    assert!(
+        l.contains(&"button_hidden:false".to_string()),
+        "button shown"
+    );
+    assert!(l.contains(&"button_l10n:bid".to_string()), "l10n set");
+    assert!(button_action.is_some(), ":402 slot assigned the action");
+}
+
+#[test]
+fn branch_button_absent() {
+    let log = witness();
+    let mut button_action: Action = None;
+    run(&log, "st", None, "a", None, None, false, &mut button_action);
+    let l = log.borrow();
+    assert!(
+        l.contains(&"button_hidden:true".to_string()),
+        "button hidden"
+    );
+    assert!(
+        !l.iter().any(|e| e.starts_with("button_l10n:")),
+        "no l10n call on the absent branch"
+    );
+    assert!(button_action.is_none(), ":402 slot nulled");
+}
+
+#[test]
+fn branch_primary_focus() {
+    let log = witness();
+    let mut button_action = None;
+    run(&log, "st", None, "a", None, None, true, &mut button_action);
+    let l = log.borrow();
+    assert!(l.contains(&"primary_toggled:true".to_string()));
+    assert!(l.contains(&"button_focused".to_string()), "primary focuses");
+}
+
+#[test]
+fn branch_primary_no_focus() {
+    let log = witness();
+    let mut button_action = None;
+    run(&log, "st", None, "a", None, None, false, &mut button_action);
+    let l = log.borrow();
+    assert!(l.contains(&"primary_toggled:false".to_string()));
+    assert!(
+        !l.contains(&"button_focused".to_string()),
+        "non-primary does not focus"
+    );
+}

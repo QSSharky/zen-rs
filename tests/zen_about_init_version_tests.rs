@@ -408,3 +408,62 @@ fn adversarial_panics_and_no_selection_copy() {
     }));
     assert!(caught2.is_err());
 }
+
+// ---------------------------------------------------------------------------
+// RETRO (P4, GOAL §3 step 3): per-branch unit tests — one `branch_<case>` per
+// control-flow branch of `init_version` (:77-103): the rolling/default
+// version-id switch and the click-listener collapsed/not-collapsed outcome.
+// The broader unit_/behavioral_/adversarial_ tests above cover the same
+// ground; these isolate each branch for failure-localisation and the
+// branch_<case> naming convention.
+// ---------------------------------------------------------------------------
+
+#[test]
+fn branch_rolling_version_twilight() {
+    let w = run("V", "F", "A", "PV", "PB", true, "2026-10-29", true);
+    let (id, isodate) = reference_ids(true);
+    assert_eq!(w.build_date_calls.get(), 1, "build_date fires on rolling");
+    let attrs = w.attrs.borrow();
+    assert_eq!(attrs[0].l10n_id, id, "twilight version id");
+    assert_eq!(
+        attrs[0].isodate.as_deref(),
+        Some(isodate),
+        "isodate in args"
+    );
+    assert_eq!(
+        attrs[1].isodate.as_deref(),
+        Some(isodate),
+        "firefox row too"
+    );
+}
+
+#[test]
+fn branch_default_version_plain() {
+    let w = run("V", "F", "A", "PV", "PB", false, "", true);
+    let (id, _) = reference_ids(false);
+    assert_eq!(w.build_date_calls.get(), 0, "build_date never fires");
+    let attrs = w.attrs.borrow();
+    assert_eq!(attrs[0].l10n_id, id, "plain version id");
+    assert_eq!(attrs[0].isodate, None, "no isodate");
+    assert_eq!(attrs[1].isodate, None);
+}
+
+#[test]
+fn branch_click_collapsed_copies() {
+    let w = run("V", "F", "A", "PV", "PB", false, "", true);
+    fire_click(&w);
+    assert!(
+        w.log.borrow().contains(&"copy".to_string()),
+        "collapsed selection copies the build info"
+    );
+}
+
+#[test]
+fn branch_click_not_collapsed_no_copy() {
+    let w = run("V", "F", "A", "PV", "PB", false, "", false);
+    fire_click(&w);
+    assert!(
+        !w.log.borrow().contains(&"copy".to_string()),
+        "non-collapsed selection does not copy"
+    );
+}
