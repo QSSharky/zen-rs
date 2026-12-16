@@ -6,6 +6,7 @@
 pub mod change_listeners;
 pub mod collapsible_pins;
 pub mod color_conversions;
+pub mod gradient_alpha;
 pub mod gradient_generator;
 pub mod popup_listeners;
 pub mod scrollbox;
@@ -20,6 +21,10 @@ use workspace::Icon;
 pub use change_listeners::{add_change_listeners, ChangeListener, ChangeListenerOptions};
 pub use color_conversions::{
     linear_to_srgb, oklab_to_rgb, rgb_to_oklab, srgb_to_linear, to_gamma, to_linear,
+};
+pub use gradient_alpha::{
+    layer_alpha, layer_intensity, mix_in_linear, mix_in_oklab, translucent_layer_alpha,
+    window_alpha,
 };
 pub use gradient_generator::{
     add_color_to_custom_list, add_custom_color, get_accent_color_for_ui, AddCustomColor,
