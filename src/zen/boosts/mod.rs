@@ -38,7 +38,7 @@ pub use manager_ops::{
     get_active_boost_id, is_safe_shared_selector, load_boosts_from_store, url, BoostEntry,
     DomainBoost, DomainBoostsEntry, DomainEntry, SAVE_FILENAME,
 };
-pub use selector_ops::{cancel_select, clamp, STATE_SELECTING};
+pub use selector_ops::{cancel_select, clamp, update_highlight, STATE_SELECTING};
 pub use share_dialog::{
     add_event_listener, boost_data, build_smooth_path, distance, signature_mouse_up,
     DragDispatchDisposition, DragPointerEvent, PanState, ShareBoostData, ShareBoostEntry,

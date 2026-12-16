@@ -122,7 +122,13 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: одобрение default (pending) либо фикс по принципу goal §5 (→ паттерн audit `(?m)^\s*#\[[^\n]*$` → счёт +N, re-pin baseline + дельта-запись + регрессионный тест тула).
 - Альтернативы: (a) применён (default — pending); (b) фикс + регрессионный тест тула («фиксы багов только с регрессионными тестами»); (c) фикс без теста (быстрее, но нарушает правило фиксов); (d) status-quo + указатель в GOAL §6 (как (a), но с лишней строкой).
 
-Открытых вопросов: 17 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 08:15, B100] updateHighlight: selection-носитель generic <S> vs opaque-маркер + FnOnce vs &dyn?
+- Контекст: updateHighlight (:250, Q0583, s4): `this.removeHighlight(); this.showHighlight(this.getSelection());` — все 5 зависимостей NOT_STARTED (Q0576 setState, Q0578 getElementById, Q0584 showHighlight s32, Q0585 removeHighlight s8, Q0599 getSelection s12 — DOM-семья, 100-кап в showHighlight). Selection — Element[]-список — чистый pass-through (члены не наблюдаются — T8). Локальный прецедент cancel_select использует impl FnOnce(&str); конвенция B089 — &dyn Fn.
+- Выбранный default: (1) generic `<S>` — ничего не фабрикуем (opaque ZST-маркер теряет identity passthrough для тестов; конкретный element-carrier преждевременен — DOM-инфраструктура отложена с Q2490/Q2491); тесты инстанцируют S stand-in'ом; (2) `impl FnOnce` — локальный selector_ops-прецедент (cancel_select); (3) порядок: remove → get → show (JS-вычисление аргумента: getSelection() ПЕРЕД вызовом showHighlight — T2-пин).
+- Что нужно для решения: одобрение default (1)–(3) (носитель/форма/порядок).
+- Альтернативы: (a) применён (default); (b) opaque-маркер ZST (прецедент BoostEntry — но транзиентный passthrough без identity, тесты могут лишь считать вызовы); (c) &dyn Fn-шов (конвенция B089 — но локальный файл-прецедент FnOnce); (d) портировать всю selector-семью в той же итерации (showHighlight/removeHighlight/getElementById — DOM-инфраструктура не решена, риск фабрикации формы швов).
+
+Открытых вопросов: 18 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 
