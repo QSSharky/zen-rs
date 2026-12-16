@@ -93,7 +93,7 @@ pub use theme_values::{
     color_harmonies, get_toolbar_modified_base, get_toolbar_modified_base_raw, themed_colors,
     underlay, ColorHarmony,
 };
-pub use wave_path::{interpolate_wave_path, WavePoint, K_WAVE_REFERENCE_Y};
+pub use wave_path::{interpolate_wave_path, parse_sine_path, WavePoint, K_WAVE_REFERENCE_Y};
 pub use window_resize::{
     on_window_resize, ResizeEvent, ResizeIcon, ResizeIconWidth, ResizeInput, ResizeOverflow,
     ResizeResult,
