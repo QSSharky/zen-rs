@@ -13,6 +13,7 @@ pub mod scrollbox;
 pub mod space_icons;
 pub mod tab_switch;
 pub mod tests;
+pub mod theme_values;
 pub mod window_resize;
 pub mod workspace;
 pub mod workspace_creation;
@@ -35,6 +36,16 @@ pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
 pub use space_icons::{active_index, WorkspaceButton};
 pub use tab_switch::{
     switch_tab_if_needed, SwitchTab, SwitchTabDocumentGlobal, SwitchTabInput, SwitchTabResult,
+};
+// `theme_values::is_dark_mode` is deliberately NOT flat-re-exported: the
+// name already exists in `zen::boosts::editor_ops` (a different original,
+// `ZenBoostsEditor.mjs:66`, Q0441/Q1637) and `zen/mod.rs` glob-re-exports
+// both modules — a flat re-export would make the glob pair ambiguous
+// (+1 warning vs the pinned baseline). Canonical path (B079 `store_path`
+// precedent): `zen::spaces::theme_values::is_dark_mode`.
+pub use theme_values::{
+    color_harmonies, get_toolbar_modified_base, get_toolbar_modified_base_raw, themed_colors,
+    underlay, ColorHarmony,
 };
 pub use window_resize::{
     on_window_resize, ResizeEvent, ResizeIcon, ResizeIconWidth, ResizeInput, ResizeOverflow,
