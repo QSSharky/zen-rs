@@ -44,3 +44,69 @@ fn test_security_inert() {
     let _ = m.ensure_builtin_container("<script>alert(1)</script>");
     let _ = m.register_container_guid("; rm -rf /", u64::MAX);
 }
+
+// ---- P4 RETRO zen/sync: per-branch tests for ensure_builtin_container ----
+// Host: model.rs :1272. Branches: existing-context early return, the
+// create path (identity + register + synthesized record), non-builtin guid
+// (`builtin_id_for_guid` None -> `?`), and idempotency of the create path.
+// The `builtin_container_preset` None arm is unreachable: builtin ids are
+// restricted to 1..=4, which all have presets.
+
+// Branch: guid already resolves -> early return, no identity created.
+#[test]
+fn branch_ensure_existing_context() {
+    let m = ZenSpacesSyncModel::new("");
+    assert_eq!(m.ensure_builtin_container("builtin-1"), Some(1));
+    assert!(m
+        .contextual_identity_service
+        .identities
+        .lock()
+        .unwrap()
+        .is_empty());
+}
+
+// Branch: create path reached by shadowing the builtin id in `containers`;
+// the new identity gets the next mock id (100) and is registered.
+#[test]
+fn branch_ensure_create_synthesizes() {
+    let m = ZenSpacesSyncModel::new("");
+    m.register_container_guid("custom", 1);
+    let new_id = m.ensure_builtin_container("builtin-1").expect("created");
+    assert_eq!(new_id, 100);
+    let identities = m.contextual_identity_service.identities.lock().unwrap();
+    assert_eq!(identities.len(), 1);
+    assert_eq!(identities[0].name, "user-context-personal2");
+    assert_eq!(identities[0].icon, "fingerprint");
+    assert_eq!(identities[0].color, "blue");
+}
+
+// Branch: after creation the guid resolves via the new mapping (idempotent).
+#[test]
+fn branch_ensure_create_idempotent() {
+    let m = ZenSpacesSyncModel::new("");
+    m.register_container_guid("custom", 1);
+    let first = m.ensure_builtin_container("builtin-1").expect("created");
+    let second = m.ensure_builtin_container("builtin-1").expect("stable");
+    assert_eq!(first, second);
+    assert_eq!(
+        m.contextual_identity_service
+            .identities
+            .lock()
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+// Branch: non-builtin guid -> builtin_id_for_guid None -> early None.
+#[test]
+fn branch_ensure_non_builtin_none() {
+    let m = ZenSpacesSyncModel::new("");
+    assert_eq!(m.ensure_builtin_container("nope"), None);
+    assert!(m
+        .contextual_identity_service
+        .identities
+        .lock()
+        .unwrap()
+        .is_empty());
+}

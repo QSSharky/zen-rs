@@ -234,3 +234,433 @@ fn test_security_no_panics() {
     // invalidate
     model.invalidate();
 }
+
+// ---- P4 RETRO zen/sync: per-branch tests for the pub model helpers ----
+// tab_identity (:927), projection_context (:984), projections (:535),
+// guid_for_context_id (:1144).
+
+// Branch: a pinned tab freezes url/title from the pinned initial state.
+#[test]
+fn branch_tab_identity_pinned_initial_state() {
+    let m = create_model();
+    let mut tab = TabData {
+        pinned: true,
+        zen_pinned_initial_state: Some(ZenPinnedInitialState {
+            entry: Entry {
+                url: "https://pinned.example".to_string(),
+                title: "Pinned".to_string(),
+            },
+            image: None,
+        }),
+        ..Default::default()
+    };
+    tab.entries.push(Entry {
+        url: "https://live.example".to_string(),
+        title: "Live".to_string(),
+    });
+    let id = m.tab_identity(&tab).expect("identity");
+    assert_eq!(id.url, "https://pinned.example");
+    assert_eq!(id.title, "Pinned");
+}
+
+// Branch: an essential tab uses the same initial-state path as pinned.
+#[test]
+fn branch_tab_identity_essential_initial_state() {
+    let m = create_model();
+    let tab = TabData {
+        zen_essential: true,
+        zen_pinned_initial_state: Some(ZenPinnedInitialState {
+            entry: Entry {
+                url: "https://ess.example".to_string(),
+                title: String::new(),
+            },
+            image: None,
+        }),
+        ..Default::default()
+    };
+    let id = m.tab_identity(&tab).expect("identity");
+    assert_eq!(id.url, "https://ess.example");
+}
+
+// Branch: a normal tab ignores a pinned initial state entirely.
+#[test]
+fn branch_tab_identity_normal_ignores_initial_state() {
+    let m = create_model();
+    let mut tab = TabData {
+        zen_pinned_initial_state: Some(ZenPinnedInitialState {
+            entry: Entry {
+                url: "https://pinned.example".to_string(),
+                title: "Pinned".to_string(),
+            },
+            image: None,
+        }),
+        ..Default::default()
+    };
+    tab.entries.push(Entry {
+        url: "https://live.example".to_string(),
+        title: "Live".to_string(),
+    });
+    let id = m.tab_identity(&tab).expect("identity");
+    assert_eq!(id.url, "https://live.example");
+}
+
+// Branch: entries index 0 selects the LAST entry.
+#[test]
+fn branch_tab_identity_index_zero_uses_last() {
+    let m = create_model();
+    let tab = TabData {
+        entries: vec![
+            Entry {
+                url: "https://one".to_string(),
+                title: String::new(),
+            },
+            Entry {
+                url: "https://two".to_string(),
+                title: String::new(),
+            },
+            Entry {
+                url: "https://three".to_string(),
+                title: String::new(),
+            },
+        ],
+        ..Default::default()
+    };
+    let id = m.tab_identity(&tab).expect("identity");
+    assert_eq!(id.url, "https://three");
+}
+
+// Branch: entries index 1 selects the FIRST entry.
+#[test]
+fn branch_tab_identity_index_one_uses_first() {
+    let m = create_model();
+    let tab = TabData {
+        index: 1,
+        entries: vec![
+            Entry {
+                url: "https://one".to_string(),
+                title: String::new(),
+            },
+            Entry {
+                url: "https://two".to_string(),
+                title: String::new(),
+            },
+        ],
+        ..Default::default()
+    };
+    let id = m.tab_identity(&tab).expect("identity");
+    assert_eq!(id.url, "https://one");
+}
+
+// Branch: an oversized index clamps to the last entry.
+#[test]
+fn branch_tab_identity_index_clamped() {
+    let m = create_model();
+    let tab = TabData {
+        index: 10,
+        entries: vec![
+            Entry {
+                url: "https://one".to_string(),
+                title: String::new(),
+            },
+            Entry {
+                url: "https://two".to_string(),
+                title: String::new(),
+            },
+            Entry {
+                url: "https://three".to_string(),
+                title: String::new(),
+            },
+        ],
+        ..Default::default()
+    };
+    let id = m.tab_identity(&tab).expect("identity");
+    assert_eq!(id.url, "https://three");
+}
+
+// Branch: an entry with a blank url leaves the identity None.
+#[test]
+fn branch_tab_identity_blank_entry_none() {
+    let m = create_model();
+    let mut tab = TabData::default();
+    tab.entries.push(Entry {
+        url: String::new(),
+        title: "x".to_string(),
+    });
+    assert!(m.tab_identity(&tab).is_none());
+}
+
+// Branch: the entry title backfills an empty identity title.
+#[test]
+fn branch_tab_identity_title_backfill() {
+    let m = create_model();
+    let mut tab = TabData::default();
+    tab.entries.push(Entry {
+        url: "https://x.example".to_string(),
+        title: "T".to_string(),
+    });
+    let id = m.tab_identity(&tab).expect("identity");
+    assert_eq!(id.title, "T");
+}
+
+// Branch: static icon takes tab.image over any initial image.
+#[test]
+fn branch_tab_identity_static_icon_wins() {
+    let m = create_model();
+    let tab = TabData {
+        pinned: true,
+        zen_pinned_initial_state: Some(ZenPinnedInitialState {
+            entry: Entry {
+                url: "https://x.example".to_string(),
+                title: String::new(),
+            },
+            image: Some("https://initial.png".to_string()),
+        }),
+        zen_has_static_icon: true,
+        image: Some("https://tab.png".to_string()),
+        ..Default::default()
+    };
+    let id = m.tab_identity(&tab).expect("identity");
+    assert_eq!(id.icon, syncable_icon_url("https://tab.png"));
+}
+
+// Branch: without a static icon the initial image wins over tab.image.
+#[test]
+fn branch_tab_identity_nonstatic_initial_image_wins() {
+    let m = create_model();
+    let tab = TabData {
+        pinned: true,
+        zen_pinned_initial_state: Some(ZenPinnedInitialState {
+            entry: Entry {
+                url: "https://x.example".to_string(),
+                title: String::new(),
+            },
+            image: Some("https://initial.png".to_string()),
+        }),
+        image: Some("https://tab.png".to_string()),
+        ..Default::default()
+    };
+    let id = m.tab_identity(&tab).expect("identity");
+    assert_eq!(id.icon, syncable_icon_url("https://initial.png"));
+}
+
+// Branch: only syncable tabs land in ctx.tabs; all_tabs keeps everything.
+#[test]
+fn branch_projection_context_syncable_filter() {
+    let m = create_model();
+    let pinned = TabData {
+        zen_sync_id: Some("t1".to_string()),
+        pinned: true,
+        ..Default::default()
+    };
+    let normal = TabData {
+        zen_sync_id: Some("t2".to_string()),
+        ..Default::default()
+    };
+    let sidebar = SidebarData {
+        tabs: vec![pinned, normal],
+        ..Default::default()
+    };
+    let ctx = m.projection_context(&sidebar);
+    assert_eq!(ctx.all_tabs.len(), 2);
+    assert_eq!(ctx.tabs.len(), 1);
+    assert!(ctx.syncable_tab_ids.contains("t1"));
+    assert!(!ctx.syncable_tab_ids.contains("t2"));
+}
+
+// Branch: folders filter out empty ids and split-view groups.
+#[test]
+fn branch_projection_context_folder_filters() {
+    let m = create_model();
+    let empty = FolderData {
+        id: String::new(),
+        ..Default::default()
+    };
+    let split = FolderData {
+        id: "g1".to_string(),
+        split_view_group: true,
+        ..Default::default()
+    };
+    let normal = FolderData {
+        id: "f1".to_string(),
+        ..Default::default()
+    };
+    let sidebar = SidebarData {
+        folders: vec![empty, split, normal],
+        ..Default::default()
+    };
+    let ctx = m.projection_context(&sidebar);
+    assert_eq!(ctx.folders.len(), 1);
+    assert!(ctx.folder_ids.contains("f1"));
+    assert!(!ctx.folder_ids.contains("g1"));
+}
+
+// Branch: split-view folders feed split_parents but stay out of ctx.folders.
+#[test]
+fn branch_projection_context_split_parents() {
+    let m = create_model();
+    let split_folder = FolderData {
+        id: "g1".to_string(),
+        split_view_group: true,
+        parent_id: Some("f0".to_string()),
+        ..Default::default()
+    };
+    let sidebar = SidebarData {
+        folders: vec![split_folder],
+        ..Default::default()
+    };
+    let ctx = m.projection_context(&sidebar);
+    assert!(ctx.folders.is_empty());
+    assert_eq!(ctx.split_parents.get("g1"), Some(&Some("f0".to_string())));
+}
+
+// Branch: splits need at least 2 tabs and every tab syncable.
+#[test]
+fn branch_projection_context_splits_filter() {
+    let m = create_model();
+    let t1 = TabData {
+        zen_sync_id: Some("t1".to_string()),
+        pinned: true,
+        ..Default::default()
+    };
+    let t2 = TabData {
+        zen_sync_id: Some("t2".to_string()),
+        pinned: true,
+        ..Default::default()
+    };
+    let t3 = TabData {
+        zen_sync_id: Some("t3".to_string()),
+        ..Default::default()
+    };
+    let sidebar = SidebarData {
+        tabs: vec![t1, t2, t3],
+        split_view_data: vec![
+            SplitData {
+                group_id: "g_short".to_string(),
+                tabs: vec!["t1".to_string()],
+                ..Default::default()
+            },
+            SplitData {
+                group_id: "g_partial".to_string(),
+                tabs: vec!["t1".to_string(), "t3".to_string()],
+                ..Default::default()
+            },
+            SplitData {
+                group_id: "g_ok".to_string(),
+                tabs: vec!["t1".to_string(), "t2".to_string()],
+                ..Default::default()
+            },
+        ],
+        ..Default::default()
+    };
+    let ctx = m.projection_context(&sidebar);
+    assert_eq!(ctx.splits.len(), 1);
+    assert!(ctx.split_ids.contains("g_ok"));
+    assert!(!ctx.split_ids.contains("g_short"));
+    assert!(!ctx.split_ids.contains("g_partial"));
+}
+
+// Branch: split_ws takes the workspace of the first grouped syncable tab.
+#[test]
+fn branch_projection_context_split_ws() {
+    let m = create_model();
+    let t1 = TabData {
+        zen_sync_id: Some("t1".to_string()),
+        pinned: true,
+        group_id: Some("g1".to_string()),
+        zen_workspace: Some("w1".to_string()),
+        ..Default::default()
+    };
+    let t2 = TabData {
+        zen_sync_id: Some("t2".to_string()),
+        pinned: true,
+        group_id: Some("g1".to_string()),
+        ..Default::default()
+    };
+    let sidebar = SidebarData {
+        tabs: vec![t1, t2],
+        split_view_data: vec![SplitData {
+            group_id: "g1".to_string(),
+            tabs: vec!["t1".to_string(), "t2".to_string()],
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let ctx = m.projection_context(&sidebar);
+    assert_eq!(ctx.split_ws.get("g1"), Some(&Some("w1".to_string())));
+}
+
+// Branch: a split with an empty group id is excluded up front.
+#[test]
+fn branch_projection_context_empty_group_split_excluded() {
+    let m = create_model();
+    let t1 = TabData {
+        zen_sync_id: Some("t1".to_string()),
+        pinned: true,
+        ..Default::default()
+    };
+    let t2 = TabData {
+        zen_sync_id: Some("t2".to_string()),
+        pinned: true,
+        ..Default::default()
+    };
+    let sidebar = SidebarData {
+        tabs: vec![t1, t2],
+        split_view_data: vec![SplitData {
+            group_id: String::new(),
+            tabs: vec!["t1".to_string(), "t2".to_string()],
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    let ctx = m.projection_context(&sidebar);
+    assert!(ctx.splits.is_empty());
+    assert!(ctx.split_ids.is_empty());
+}
+
+// Branch: the second projections() call hits the cache and returns the
+// same map (stamp unchanged with the mock sidebar).
+#[test]
+fn branch_projections_cache_reuse() {
+    let m = create_model();
+    let first = m.projections();
+    let second = m.projections();
+    assert_eq!(first, second);
+}
+
+// Branch: an identity injected through the mock service flows through the
+// pub orchestrator into a container record.
+#[test]
+fn branch_projections_container_from_identity() {
+    let m = create_model();
+    m.contextual_identity_service
+        .identities
+        .lock()
+        .unwrap()
+        .push(Identity {
+            user_context_id: 1,
+            name: "Work".to_string(),
+            icon: "fingerprint".to_string(),
+            color: "blue".to_string(),
+        });
+    let map = m.projections();
+    let rec = map.get("builtin-1").expect("container record");
+    assert_eq!(rec.kind, RecordKind::Container);
+    assert_eq!(rec.data["name"], json!("Work"));
+    assert_eq!(rec.data["icon"], json!("fingerprint"));
+}
+
+// Branch: an existing mapping is returned as-is (no new uuid generated).
+#[test]
+fn branch_guid_existing_mapping() {
+    let m = create_model();
+    m.register_container_guid("g-fixed", 10);
+    assert_eq!(m.guid_for_context_id(10, true), Some("g-fixed".to_string()));
+}
+
+// Branch: create persists the mapping (visible via context_id_for_guid).
+#[test]
+fn branch_guid_create_persists() {
+    let m = create_model();
+    let guid = m.guid_for_context_id(100, true).expect("guid");
+    assert_eq!(m.context_id_for_guid(&guid), Some(100));
+}

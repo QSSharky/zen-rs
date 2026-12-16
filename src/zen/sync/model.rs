@@ -1322,3 +1322,11 @@ impl ContextualIdentityService {
         "getPublicIdentityFromId"
     }
 }
+
+// P4 RETRO zen/sync (user decision 2026-12-16): child test module for the
+// private projection fns (child_sequence, project_*, collect_held_ids).
+// The file name ends with `_tests.rs`, so compare_progress and audit keep
+// skipping it; headline counts stay unchanged.
+#[cfg(test)]
+#[path = "model_branch_tests.rs"]
+mod model_branch_tests;
