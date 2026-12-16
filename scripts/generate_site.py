@@ -68,12 +68,18 @@ def parse_queue():
     return rows
 
 
-def parse_goal():
-    txt = open(GOAL, encoding="utf-8").read()
+def parse_goal_text(txt):
+    """Pure parser so --self-test can exercise the formats without files.
+
+    The tests/clippy/check pattern tolerates parenthetical annotations after
+    each number (the baseline line format since B067: «Тесты N/M (K ok-бина);
+    clippy N (…); check N»). Before this fix the strict pattern never matched
+    and the site showed empty tests/clippy/check (since B078 snapshots).
+    """
     g = {}
     m = re.search(r"B001–B(\d+) завершены", txt)
     g["batch"] = int(m.group(1)) if m else 0
-    m = re.search(r"Тесты (\d+)/(\d+); clippy (\d+); check (\d+)", txt)
+    m = re.search(r"Тесты (\d+)/(\d+)[^;]*; clippy (\d+)[^;]*; check (\d+)", txt)
     if m:
         g["tests"], g["tests_failed"], g["clippy"], g["check"] = m.groups()
     m = re.search(r"compare-progress: (\d+)/(\d+)/(\d+)/(\d+)/(\d+)", txt)
@@ -83,6 +89,49 @@ def parse_goal():
     if m:
         g["done_doc"], g["ns_doc"] = int(m.group(1)), int(m.group(2))
     return g
+
+
+def parse_goal():
+    txt = open(GOAL, encoding="utf-8").read()
+    return parse_goal_text(txt)
+
+
+def self_test():
+    ok = True
+    # Regression 1: the plain pre-B067 format keeps parsing.
+    plain = parse_goal_text("Тесты 7/0; clippy 192; check 118")
+    got = (plain.get("tests"), plain.get("tests_failed"),
+           plain.get("clippy"), plain.get("check"))
+    if got != ("7", "0", "192", "118"):
+        ok = False
+        print(f"self-test FAIL: plain baseline format -> {got!r}")
+    # Regression 2: the parenthetical format (current baseline line) parses.
+    paren = parse_goal_text(
+        "Тесты 2384/0 (352 ok-бина); clippy 192 (A/B-метод против HEAD); "
+        "check 118; compare-progress: 1/2/3/4/5; DONE=9/NOT_STARTED=8"
+    )
+    got = (paren.get("tests"), paren.get("tests_failed"),
+           paren.get("clippy"), paren.get("check"))
+    if got != ("2384", "0", "192", "118"):
+        ok = False
+        print(f"self-test FAIL: parenthetical baseline format -> {got!r}")
+    if paren.get("cp") != [1, 2, 3, 4, 5]:
+        ok = False
+        print(f"self-test FAIL: compare-progress fields -> {paren.get('cp')!r}")
+    if (paren.get("done_doc"), paren.get("ns_doc")) != (9, 8):
+        ok = False
+        print(f"self-test FAIL: DONE/NOT_STARTED fields")
+    # Regression 3: the real GOAL.md yields numeric baseline fields.
+    g = parse_goal()
+    for key in ("tests", "tests_failed", "clippy", "check"):
+        v = str(g.get(key, ""))
+        if not v.isdigit():
+            ok = False
+            print(f"self-test FAIL: GOAL field {key}={g.get(key)!r}")
+    if ok:
+        print("self-test: ok")
+        return 0
+    return 2
 
 
 def module_of(path):
@@ -671,4 +720,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--self-test" in sys.argv[1:]:
+        sys.exit(self_test())
     sys.exit(main())

@@ -89,7 +89,7 @@ svg { max-width:100%; height:auto; }
 <text x="518.9" y="288" fill="#8b949e" font-size="10" text-anchor="middle">12-14</text>
 <text x="632.6" y="288" fill="#8b949e" font-size="10" text-anchor="middle">12-14</text>
 <text x="746.3" y="288" fill="#8b949e" font-size="10" text-anchor="middle">12-14</text>
-<text x="860.0" y="288" fill="#8b949e" font-size="10" text-anchor="middle">12-15</text>
+<text x="860.0" y="288" fill="#8b949e" font-size="10" text-anchor="middle">12-16</text>
 <text x="870" y="24.0" fill="#8b949e" font-size="11">Declared 3,213</text>
 <text x="870" y="251.8" fill="#3fb950" font-size="12" font-weight="bold">Implemented 395 (12.29%)</text>
 <rect class="hit" x="64.0" y="20" width="28.4" height="246" fill="transparent" data-tip="<b>2026-12-12</b> — B050 · Function queue<br>Implemented 815 of 3,213 declared (25.37%)"/>
@@ -120,7 +120,7 @@ svg { max-width:100%; height:auto; }
 <rect class="hit" x="760.5" y="20" width="28.4" height="246" fill="transparent" data-tip="<b>2026-12-14</b> — B075 · Function queue<br>Implemented 389 of 3,213 declared (12.11%)"/>
 <rect class="hit" x="788.9" y="20" width="28.4" height="246" fill="transparent" data-tip="<b>2026-12-14</b> — B076 · Function queue<br>Implemented 390 of 3,213 declared (12.14%)"/>
 <rect class="hit" x="817.4" y="20" width="28.4" height="246" fill="transparent" data-tip="<b>2026-12-14</b> — B077 · Function queue<br>Implemented 391 of 3,213 declared (12.17%)"/>
-<rect class="hit" x="831.6" y="20" width="28.4" height="246" fill="transparent" data-tip="<b>2026-12-15</b> — B078 · Function queue<br>Implemented 395 of 3,213 declared (12.29%)"/>
+<rect class="hit" x="831.6" y="20" width="28.4" height="246" fill="transparent" data-tip="<b>2026-12-16</b> — B078 · Function queue<br>Implemented 395 of 3,213 declared (12.29%)"/>
 </svg>
 <p class="dim">Hover the chart: date, implemented vs declared, percent. The curve grows with every batch push; the B060 drop is an audit correction — see the note.</p>
 <p class="note"><b>Note:</b> the sharp drop in the DONE count at B060 (Δ −480 in the snapshot table) is an <b>audit correction, not a regression</b>. Two audit fixes — the collision guard and the confirmation cascade — revoked false DONE rows: entries whose names collided across multiple originals, or whose “ports” turned out to be stub/mock/no-op placeholders. No real ported code was removed; DONE now counts only confirmed ports (false DONE = 0), and the test suite stays green (1951/0).<br>Примечание: спад числа DONE на B060 (Δ −480) — следствие коррекции аудита (отзыв ложных DONE: коллидирующие имена и stub-заглушки), а не регрессии: реальный код портинга не удалён, тесты зелёные (1951/0).</p>
@@ -144,17 +144,17 @@ svg { max-width:100%; height:auto; }
 <text x="163.5" y="200" fill="#8b949e" font-size="10" text-anchor="middle">12-12</text>
 <text x="362.5" y="200" fill="#8b949e" font-size="10" text-anchor="middle">12-13</text>
 <text x="561.5" y="200" fill="#8b949e" font-size="10" text-anchor="middle">12-14</text>
-<text x="760.5" y="200" fill="#8b949e" font-size="10" text-anchor="middle">12-15</text>
+<text x="760.5" y="200" fill="#8b949e" font-size="10" text-anchor="middle">12-16</text>
 <text x="870" y="97.0" fill="#ffffff" font-size="12" font-weight="bold">Last 7 days +395</text>
 <text x="870" y="115.0" fill="#8b949e" font-size="11">Last day +4 · 4 active days</text>
 <rect class="hit" x="64.0" y="16" width="199.0" height="164" fill="transparent" data-tip="<b>2026-12-12</b><br>+830 implemented<br>830 of 3,213 (25.83%)"/>
 <rect class="hit" x="263.0" y="16" width="199.0" height="164" fill="transparent" data-tip="<b>2026-12-13</b><br>+-457 implemented<br>373 of 3,213 (11.61%)"/>
 <rect class="hit" x="462.0" y="16" width="199.0" height="164" fill="transparent" data-tip="<b>2026-12-14</b><br>+18 implemented<br>391 of 3,213 (12.17%)"/>
-<rect class="hit" x="661.0" y="16" width="199.0" height="164" fill="transparent" data-tip="<b>2026-12-15</b><br>+4 implemented<br>395 of 3,213 (12.29%)"/>
+<rect class="hit" x="661.0" y="16" width="199.0" height="164" fill="transparent" data-tip="<b>2026-12-16</b><br>+4 implemented<br>395 of 3,213 (12.29%)"/>
 </svg>
 <p class="dim">Hover a bar: functions implemented that day.</p>
 <h2>Snapshots</h2><table><thead><tr><th>date</th><th>batch</th><th>DONE</th><th>Δ</th><th>NOT_STARTED</th><th>tests</th></tr></thead><tbody>
-<tr><td>2026-12-15</td><td>B078</td><td>395</td><td class="up">+4</td><td>2818</td><td></td></tr>
+<tr><td>2026-12-16</td><td>B078</td><td>395</td><td class="up">+4</td><td>2818</td><td>2384</td></tr>
 <tr><td>2026-12-14</td><td>B077</td><td>391</td><td class="up">+1</td><td>2822</td><td></td></tr>
 <tr><td>2026-12-14</td><td>B076</td><td>390</td><td class="up">+1</td><td>2823</td><td></td></tr>
 <tr><td>2026-12-14</td><td>B075</td><td>389</td><td class="up">+1</td><td>2824</td><td></td></tr>

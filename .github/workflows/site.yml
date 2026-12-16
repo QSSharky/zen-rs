@@ -1,0 +1,50 @@
+name: site
+
+# Regenerate the status-board site (index.html, functions.html,
+# history.html, history.json, assets/dashboard.svg) on every push to main.
+#
+# Loop safety (two independent guards):
+# 1. paths-ignore: a bot commit only touches the generated files listed
+#    below, so the resulting push event does not re-trigger this workflow.
+# 2. GitHub does not re-trigger workflows for pushes made with
+#    GITHUB_TOKEN (recursion protection by design).
+#
+# Decision: user 2026-12-16 (site had gone stale since B078 because the
+# generator was only ever run manually).
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'index.html'
+      - 'functions.html'
+      - 'history.html'
+      - 'history.json'
+      - 'assets/**'
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Generator self-test
+        run: python3 scripts/generate_site.py --self-test
+      - name: Regenerate site
+        run: python3 scripts/generate_site.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html functions.html history.html history.json assets/
+          if ! git diff --cached --quiet; then
+            git commit -m "site: regenerate status board (automated)"
+            git push
+          else
+            echo "site unchanged; nothing to commit"
+          fi
