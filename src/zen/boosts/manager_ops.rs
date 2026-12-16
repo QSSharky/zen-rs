@@ -364,3 +364,231 @@ pub fn save_boost_to_store<B>(
     // JS: this.notify();
     notify();
 }
+
+/// Observed default boost-name literal (`ZenBoostsManager.sys.mjs:198`
+/// — the factory's `boostName`; the DEFAULT_ZAP_MODE child-side
+/// default precedent).
+pub const DEFAULT_BOOST_NAME: &str = "My Boost";
+
+/// Observed `textCaseOverride` default literal
+/// (`ZenBoostsManager.sys.mjs:222`; the TOGGLE_MODE_* private-const
+/// precedent).
+const TEXT_CASE_NONE: &str = "none";
+
+/// Observed dot-position pair `{ x, y }` (`ZenBoostsManager.sys.mjs:204`
+/// `dotPos`, `:208` `secondaryDotPos`) — the named-member shape is
+/// observed (x/y), so the carrier keeps the names (the to_xy
+/// anonymous-tuple precedent shapes plain polar pairs, not named
+/// members).
+#[derive(Clone, Debug, PartialEq)]
+pub struct DotPos {
+    /// Observed member `x`.
+    pub x: f64,
+    /// Observed member `y`.
+    pub y: f64,
+}
+
+/// Pure data carrier of the observed `boostData` literal written by
+/// `getEmptyBoostEntry` (Q0536): ALL nineteen observed members
+/// (`ZenBoostsManager.sys.mjs:197-230`) — a factory WRITES every
+/// member, so the carrier carries all of them (the NewDomainEntry
+/// both-members precedent; the BoostDataWrite two-member scoping
+/// note applies to a DIFFERENT position). The numeric members are
+/// f64 (JS numbers are all f64 — `55`/`1` at `:207`/`:223` are
+/// integer literals, f64-exact). The empty selector arrays at
+/// `:225-226` carry NO fabricated elements — the element type
+/// follows the selector family (`addZapSelectorToActive`'s
+/// selector: string).
+#[derive(Clone, Debug, PartialEq)]
+pub struct EmptyBoostData {
+    /// Observed member `boostName` — `"My Boost"` (`:198`).
+    pub boost_name: String,
+    /// Observed member `dotAngleDeg` — `131.61` (`:203`).
+    pub dot_angle_deg: f64,
+    /// Observed member `dotPos` — `{ x: 0.76, y: 0.66 }` (`:204`).
+    pub dot_pos: DotPos,
+    /// Observed member `dotDistance` — `0.91` (`:205`).
+    pub dot_distance: f64,
+    /// Observed member `secondaryDotAngleDegDelta` — `55` (`:207`).
+    pub secondary_dot_angle_deg_delta: f64,
+    /// Observed member `secondaryDotPos` — `{ x: 0.5, y: 0.81 }`
+    /// (`:208`).
+    pub secondary_dot_pos: DotPos,
+    /// Observed member `brightness` — `0.5` (`:210`).
+    pub brightness: f64,
+    /// Observed member `saturation` — `0.5` (`:211`).
+    pub saturation: f64,
+    /// Observed member `contrast` — `0.75` (`:212`).
+    pub contrast: f64,
+    /// Observed member `fontFamily` — `""` (`:214`).
+    pub font_family: String,
+    /// Observed member `enableColorBoost` — `false` (`:216`).
+    pub enable_color_boost: bool,
+    /// Observed member `smartInvert` — `false` (`:217`).
+    pub smart_invert: bool,
+    /// Observed member `autoTheme` — `false` (`:220`).
+    pub auto_theme: bool,
+    /// Observed member `textCaseOverride` — `"none"` (`:222`).
+    pub text_case_override: String,
+    /// Observed member `sizeOverride` — `1` (`:223`).
+    pub size_override: f64,
+    /// Observed member `zapSelectors` — `[]` (`:225`).
+    pub zap_selectors: Vec<String>,
+    /// Observed member `focusSelectors` — `[]` (`:226`).
+    pub focus_selectors: Vec<String>,
+    /// Observed member `customCSS` — `""` (`:227`).
+    pub custom_css: String,
+    /// Observed member `changeWasMade` — `false` (`:229`).
+    pub change_was_made: bool,
+}
+
+/// Pure data carrier of the observed factory output
+/// `{ boostData: {...} }` (`ZenBoostsManager.sys.mjs:196-231`) — the
+/// single observed member `boostData`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct EmptyBoostEntry {
+    /// Observed member `boostData` (`:197`).
+    pub boost_data: EmptyBoostData,
+}
+
+/// Clean-room `getEmptyBoostEntry()`. Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:195-232` (Q0536, JSDoc
+/// `:192-194` "@returns {object} Returns a new empty boost entry"):
+/// a PURE factory — the literal is written VERBATIM (all nineteen
+/// members; probe P1 pins every value), a fresh object per call with
+/// DEEP isolation (the nested `dotPos`/`secondaryDotPos`/arrays are
+/// fresh too — probe P2: distinct + nestedDistinct + mutation
+/// isolated; the create_domain_entry factory precedent). The
+/// call-site quirk is RECORDED, not fixed: `createNewBoost` `:247`
+/// calls `this.getEmptyBoostEntry(domain)` — the factory declares NO
+/// parameter, so JS ignores the extra argument; the port calls it
+/// argument-free (a port shape cannot carry an ignored argument).
+/// The data-dependency comment at `:200-202` ("These initial values
+/// depend on each other...") and the `Choses`-typo comment at `:219`
+/// are carried VERBATIM (data notes; quirks not fixed). Probe pins
+/// (/tmp/opencode/b104_probe.js P1/P2; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+#[must_use]
+pub fn get_empty_boost_entry() -> EmptyBoostEntry {
+    // JS: return { boostData: { ... } };
+    EmptyBoostEntry {
+        boost_data: EmptyBoostData {
+            // JS: boostName: "My Boost", (:198)
+            boost_name: DEFAULT_BOOST_NAME.to_string(),
+            // The data-dependency comment (:200-202), verbatim:
+            // "These initial values depend on each other. Changing
+            // one means having to recalculate all of them manually."
+            // JS: dotAngleDeg: 131.61, (:203)
+            dot_angle_deg: 131.61,
+            // JS: dotPos: { x: 0.76, y: 0.66 }, (:204)
+            dot_pos: DotPos { x: 0.76, y: 0.66 },
+            // JS: dotDistance: 0.91, (:205)
+            dot_distance: 0.91,
+            // JS: secondaryDotAngleDegDelta: 55, (:207 — integer
+            // literal, f64-exact)
+            secondary_dot_angle_deg_delta: 55.0,
+            // JS: secondaryDotPos: { x: 0.5, y: 0.81 }, (:208)
+            secondary_dot_pos: DotPos { x: 0.5, y: 0.81 },
+            // JS: brightness: 0.5, (:210)
+            brightness: 0.5,
+            // JS: saturation: 0.5, (:211)
+            saturation: 0.5,
+            // JS: contrast: 0.75, (:212)
+            contrast: 0.75,
+            // JS: fontFamily: "", (:214)
+            font_family: String::new(),
+            // JS: enableColorBoost: false, (:216)
+            enable_color_boost: false,
+            // JS: smartInvert: false, (:217)
+            smart_invert: false,
+            // JS comment (:219), verbatim incl. the "Choses" typo:
+            // "Choses theme based on Zen's workspace theme"
+            // JS: autoTheme: false, (:220)
+            auto_theme: false,
+            // JS: textCaseOverride: "none", (:222)
+            text_case_override: TEXT_CASE_NONE.to_string(),
+            // JS: sizeOverride: 1, (:223 — integer literal, f64-exact)
+            size_override: 1.0,
+            // JS: zapSelectors: [], (:225)
+            zap_selectors: Vec::new(),
+            // JS: focusSelectors: [], (:226)
+            focus_selectors: Vec::new(),
+            // JS: customCSS: "", (:227)
+            custom_css: String::new(),
+            // JS: changeWasMade: false, (:229)
+            change_was_made: false,
+        },
+    }
+}
+
+/// Pure data carrier of the observed boost record `{ id, domain,
+/// boostEntry }` built by `createNewBoost` (`ZenBoostsManager.sys.mjs:252`)
+/// — ALL three observed members. Unlike the load-position `DomainBoost`
+/// (whose `boostEntry` flows through UNTOUCHED — the opaque BoostEntry),
+/// the entry here is the FRESH factory output (observed concrete type
+/// at this position — `:247`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct CreatedBoost {
+    /// Observed member `id` — the `crypto.randomUUID()` result (`:246`).
+    pub id: String,
+    /// Observed member `domain` — the parameter value verbatim (`:252`).
+    pub domain: Option<String>,
+    /// Observed member `boostEntry` — the fresh empty entry (`:247`).
+    pub boost_entry: EmptyBoostEntry,
+}
+
+/// Clean-room `createNewBoost(domain)`. Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:240-254` (Q0537, JSDoc
+/// `:234-239` "@returns {object|null} The created boost with { id,
+/// domain, boostEntry: { boostData } } or null"). FALSY-DOMAIN GUARD:
+/// `!domain` → `console.error(DOMAIN_EXPECTED_ERROR)` (the SAME literal
+/// as the sibling — the const's doc pins the reuse) + RETURN `null`
+/// (the guard DIVERGES from `loadBoostsFromStore`'s continue-after-error
+/// — already recorded in that port's doc, not unified); probe P3 pins
+/// null/""/undefined: one error, null result, uuid NOT called, nothing
+/// registered. HAPPY PATH (probe P4 order): `random_uuid` seam ←
+/// `crypto.randomUUID()` → `get_empty_boost_entry()` — the INTRA-CLUSTER
+/// factory call, wired DIRECTLY (Q0536 ported in the same batch; the
+/// call-site extra argument is the recorded quirk above) →
+/// `get_or_create_domain` seam ← `this.#getOrCreateDomainEntry(domain)`
+/// (Q0531 DONE) → `set_boost_entry` seam ← `domainEntry.boostEntries.set(id,
+/// boostEntry)`. VALUE-FLOW NUANCE (recorded): the getOrCreate RESULT is
+/// not captured as a value — the set seam re-resolves the entry through
+/// caller state (the registeredDomains Map); getOrCreate is IDEMPOTENT
+/// and precedes the set (presence guaranteed), so the behaviour is
+/// identical (the save_boost_to_store caller-side precedent; the
+/// delete_domain_entry has/delete member-seams precedent). The domain
+/// passes through VERBATIM (probe P5: unicode/braces). Probe pins
+/// (/tmp/opencode/b104_probe.js P3/P4/P5/P7; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+pub fn create_new_boost(
+    domain: Option<&str>,
+    console_error: impl FnOnce(&str),
+    random_uuid: impl FnOnce() -> String,
+    get_or_create_domain: impl FnOnce(Option<&str>),
+    set_boost_entry: impl FnOnce(Option<&str>, String, EmptyBoostEntry),
+) -> Option<CreatedBoost> {
+    // JS: if (!domain) { console.error("[ZenBoostsManager] Domain expected but got null."); return null; }
+    if matches!(domain, None | Some("")) {
+        console_error(DOMAIN_EXPECTED_ERROR);
+        return None;
+    }
+    // JS: const id = crypto.randomUUID();
+    let id = random_uuid();
+    // JS: const boostEntry = this.getEmptyBoostEntry(domain); — the
+    // factory declares no parameter (the call-site extra argument is
+    // ignored by JS; recorded quirk — the port calls it argument-free).
+    let boost_entry = get_empty_boost_entry();
+    // JS: const domainEntry = this.#getOrCreateDomainEntry(domain);
+    // (the result is not captured as a value — see the value-flow
+    // nuance in the doc note).
+    get_or_create_domain(domain);
+    // JS: domainEntry.boostEntries.set(id, boostEntry);
+    set_boost_entry(domain, id.clone(), boost_entry.clone());
+    // JS: const boost = { id, domain, boostEntry }; return boost;
+    Some(CreatedBoost {
+        id,
+        domain: domain.map(str::to_string),
+        boost_entry,
+    })
+}
