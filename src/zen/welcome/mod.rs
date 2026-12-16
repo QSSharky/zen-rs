@@ -4,8 +4,14 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod lib;
+pub mod startup;
 pub mod tests;
 pub mod welcome_ops;
 
 pub use lib::ZenWelcome;
+pub use startup::{
+    center_window_on_paint, center_window_on_screen, initialize_zen_welcome, lock_window_size,
+    CenterRegistration, CenterResult, InitializeInput, InitializeResult, ScreenMetrics,
+    StyleProperty, FTL_PATHS, ZEN_WELCOME_XUL,
+};
 pub use welcome_ops::{skip, AdBlockerState};
