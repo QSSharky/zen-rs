@@ -411,19 +411,11 @@ svg { max-width:100%; height:auto; }
 <tr><td>Tests</td><td>2653</td></tr>
 <tr><td>compare-progress</td><td>25.91%</td></tr>
 </table>
-<h2>History (recent)</h2><table><thead><tr><th>date</th><th>batch</th><th>DONE</th><th>Δ</th><th>NOT_STARTED</th><th>tests</th></tr></thead><tbody>
-<tr><td>2026-12-16</td><td>B078</td><td>395</td><td class="up">+4</td><td>2818</td><td>2653</td></tr>
-<tr><td>2026-12-14</td><td>B077</td><td>391</td><td class="up">+1</td><td>2822</td><td></td></tr>
-<tr><td>2026-12-14</td><td>B076</td><td>390</td><td class="up">+1</td><td>2823</td><td></td></tr>
-<tr><td>2026-12-14</td><td>B075</td><td>389</td><td class="up">+1</td><td>2824</td><td></td></tr>
-<tr><td>2026-12-14</td><td>B074</td><td>388</td><td class="up">+1</td><td>2825</td><td></td></tr>
-<tr><td>2026-12-14</td><td>B073</td><td>387</td><td class="up">+1</td><td>2826</td><td></td></tr>
-<tr><td>2026-12-14</td><td>B072</td><td>386</td><td class="up">+1</td><td>2827</td><td></td></tr>
-<tr><td>2026-12-14</td><td>B071</td><td>385</td><td class="up">+1</td><td>2828</td><td></td></tr>
-<tr><td>2026-12-14</td><td>B070</td><td>384</td><td class="up">+1</td><td>2829</td><td></td></tr>
-<tr><td>2026-12-14</td><td>B069</td><td>383</td><td class="up">+3</td><td>2830</td><td></td></tr>
-<tr><td>2026-12-14</td><td>B068</td><td>380</td><td class="up">+3</td><td>2833</td><td></td></tr>
-<tr><td>2026-12-14</td><td>B067</td><td>377</td><td>0</td><td>2836</td><td></td></tr>
+<h2>History (recent)</h2><table><thead><tr><th>date</th><th>batch</th><th>progress</th><th>done</th><th>total</th></tr></thead><tbody>
+<tr><td>12.12.2026</td><td>B055</td><td>25.8%</td><td>830</td><td>3213</td></tr>
+<tr><td>13.12.2026</td><td>B065</td><td>11.6%</td><td>373</td><td>3213</td></tr>
+<tr><td>14.12.2026</td><td>B077</td><td>12.2%</td><td>391</td><td>3213</td></tr>
+<tr><td>16.12.2026</td><td>B078</td><td>12.3%</td><td>395</td><td>3213</td></tr>
 </tbody></table>
 <p class="note"><b>Note:</b> the sharp drop in the DONE count at B060 (Δ −480 in the snapshot table) is an <b>audit correction, not a regression</b>. Two audit fixes — the collision guard and the confirmation cascade — revoked false DONE rows: entries whose names collided across multiple originals, or whose “ports” turned out to be stub/mock/no-op placeholders. No real ported code was removed; DONE now counts only confirmed ports (false DONE = 0), and the test suite stays green (1951/0).<br>Примечание: спад числа DONE на B060 (Δ −480) — следствие коррекции аудита (отзыв ложных DONE: коллидирующие имена и stub-заглушки), а не регрессии: реальный код портинга не удалён, тесты зелёные (1951/0).</p>
 <p class="dim">Full history with charts: <a href="history.html">history.html</a></p>

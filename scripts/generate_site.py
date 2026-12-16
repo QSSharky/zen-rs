@@ -8,9 +8,10 @@ writes, at the repo root:
 
   index.html           — dashboard (inline interactive treemap, bars, tables)
   functions.html       — full registry of every queued function
-  history.html         — AnyPS5-style hover charts + snapshot table
+  history.html         — single hover chart + per-day snapshot table
   assets/dashboard.svg — standalone treemap image (regenerated on every push)
-  history.json         — snapshot log (one snapshot per push)
+  history.json         — snapshot log (one snapshot per DAY — end-of-day
+                        state; legacy per-batch logs migrate on load)
 
 Run from the repo root:  python3 scripts/generate_site.py
 """
@@ -128,6 +129,62 @@ def self_test():
         if not v.isdigit():
             ok = False
             print(f"self-test FAIL: GOAL field {key}={g.get(key)!r}")
+    # Regression 4: per-day snapshot keying + legacy migration (user
+    # decision 2026-12-16 — the per-batch keying made the table a
+    # per-push enumeration). merge_per_day keeps the LAST entry of
+    # each date (end-of-day state), dates ascending; record_snapshot
+    # refreshes a same-day record, appends a new day.
+    legacy = [
+        {"date": "2026-12-12", "batch": "B050", "done": 1},
+        {"date": "2026-12-12", "batch": "B051", "done": 2},
+        {"date": "2026-12-13", "batch": "B052", "done": 3},
+    ]
+    merged = merge_per_day(legacy)
+    if [(m["date"], m["batch"], m["done"]) for m in merged] != [
+        ("2026-12-12", "B051", 2),
+        ("2026-12-13", "B052", 3),
+    ]:
+        ok = False
+        print(f"self-test FAIL: per-day merge -> {merged!r}")
+    merged = record_snapshot(merged, {"date": "2026-12-13", "batch": "B052", "done": 7})
+    if len(merged) != 2 or merged[-1]["done"] != 7 or merged[-1]["date"] != "2026-12-13":
+        ok = False
+        print(f"self-test FAIL: same-day refresh -> {merged!r}")
+    merged = record_snapshot(merged, {"date": "2026-12-14", "batch": "B076", "done": 9})
+    if len(merged) != 3 or merged[-1]["date"] != "2026-12-14":
+        ok = False
+        print(f"self-test FAIL: new-day append -> {merged!r}")
+    # Regression 5: the daily board layout (user screenshots 2026-12-16):
+    # one row per day — date DD.MM.YYYY | batch | progress% | done | total,
+    # oldest first; limit keeps the NEWEST days; hover_charts returns ONE
+    # svg (the per-day bars chart was removed).
+    two = [
+        {"date": "2026-12-12", "batch": "B055", "done": 830, "not_started": 2383,
+         "total": 3213},
+        {"date": "2026-12-16", "batch": "B078", "done": 395, "not_started": 2818,
+         "total": 3213},
+    ]
+    t = hist_table(two)
+    if "<th>date</th><th>batch</th><th>progress</th><th>done</th><th>total</th>" not in t:
+        ok = False
+        print(f"self-test FAIL: hist_table columns -> {t[:120]!r}")
+    if "12.12.2026" not in t or "16.12.2026" not in t or "25.8%" not in t:
+        ok = False
+        print(f"self-test FAIL: hist_table DD.MM.YYYY / percent -> {t[:160]!r}")
+    if t.index("12.12.2026") > t.index("16.12.2026"):
+        ok = False
+        print("self-test FAIL: hist_table order (oldest first)")
+    t1 = hist_table(two, limit=1)
+    if "16.12.2026" not in t1 or "12.12.2026" in t1:
+        ok = False
+        print(f"self-test FAIL: hist_table limit keeps newest -> {t1[:120]!r}")
+    ch = hover_charts(two)
+    if not (isinstance(ch, str) and ch.startswith("<svg")):
+        ok = False
+        print(f"self-test FAIL: hover_charts single svg -> {type(ch).__name__}")
+    if hover_charts([]) is not None:
+        ok = False
+        print("self-test FAIL: hover_charts empty -> None")
     if ok:
         print("self-test: ok")
         return 0
@@ -403,21 +460,25 @@ def snap_total(s):
     return s.get("total") or (s["done"] + s["not_started"])
 
 
+def fmt_date(iso, full=True):
+    """ISO date -> DD.MM[.YYYY] display format. User screenshots
+    2026-12-16: the history board mirrors the AnyPS5-style daily layout."""
+    y, m, d = iso.split("-")
+    return f"{d}.{m}.{y}" if full else f"{d}.{m}"
+
+
 def hist_table(snaps, limit=None):
-    """Snapshot table, newest first, with per-push delta."""
-    desc = list(reversed(snaps))
-    if limit:
-        desc = desc[:limit]
-    h = ['<table><thead><tr><th>date</th><th>batch</th><th>DONE</th><th>Δ</th>'
-         '<th>NOT_STARTED</th><th>tests</th></tr></thead><tbody>']
-    for i, s in enumerate(desc):
-        prev = desc[i + 1] if i + 1 < len(desc) else None
-        d = s["done"] - prev["done"] if prev else 0
-        dtxt = f'+{d}' if d > 0 else (str(d) if d < 0 else '0')
-        cls = ' class="up"' if d > 0 else ''
-        h.append(f'<tr><td>{esc(s["date"])}</td><td>{esc(s["batch"])}</td>'
-                 f'<td>{s["done"]}</td><td{cls}>{dtxt}</td>'
-                 f'<td>{s["not_started"]}</td><td>{esc(s.get("tests", ""))}</td></tr>')
+    """Per-day snapshot table, oldest first (user screenshots 2026-12-16):
+    date | batch | progress | done | total — the daily board layout. One
+    row per day (a day spans batches); `limit` keeps the NEWEST days."""
+    rows = snaps[-limit:] if limit else list(snaps)
+    h = ['<table><thead><tr><th>date</th><th>batch</th><th>progress</th>'
+         '<th>done</th><th>total</th></tr></thead><tbody>']
+    for s in rows:
+        tot = snap_total(s)
+        dp = 100.0 * s["done"] / tot if tot else 0.0
+        h.append(f'<tr><td>{esc(fmt_date(s["date"]))}</td><td>{esc(s["batch"])}</td>'
+                 f'<td>{dp:.1f}%</td><td>{s["done"]}</td><td>{tot}</td></tr>')
     h.append('</tbody></table>')
     return "\n".join(h)
 
@@ -431,13 +492,15 @@ def nice_step(dmax):
 
 # ---------------------------------------------------------------- charts
 def hover_charts(snaps, width=1060):
-    """AnyPS5-style hover charts: implemented-over-time line + per-day bars.
+    """AnyPS5-style hover chart: implemented-over-time line — ONE chart
+    (user screenshots 2026-12-16: a single graph is enough, the top one;
+    the per-day bars chart was removed).
 
-    Every point/bar carries data-tip; a tiny inline script (TIP_JS) shows them.
-    Returns (line_svg, bars_svg_or_None).
+    Every point carries data-tip; a tiny inline script (TIP_JS) shows them.
+    Returns the line svg, or None without snapshots.
     """
     if not snaps:
-        return None, None
+        return None
     n = len(snaps)
     pl, pr, pt, pb = 64, 200, 20, 34
     height = 300
@@ -475,7 +538,7 @@ def hover_charts(snaps, width=1060):
     idxs = sorted({round(i * (n - 1) / 7) for i in range(8)}) if n > 1 else [0]
     for i in idxs:
         s.append(f'<text x="{x(i):.1f}" y="{height-12}" fill="{FG_DIM}" font-size="10" '
-                 f'text-anchor="middle">{esc(snaps[i]["date"][5:])}</text>')
+                 f'text-anchor="middle">{esc(fmt_date(snaps[i]["date"], full=False))}</text>')
     last = snaps[-1]
     lpct = 100.0 * last["done"] / snap_total(last)
     s.append(f'<text x="{width-pr+10}" y="{ty+4:.1f}" fill="{FG_DIM}" font-size="11">'
@@ -491,55 +554,7 @@ def hover_charts(snaps, width=1060):
         s.append(f'<rect class="hit" x="{hx:.1f}" y="{pt}" width="{colw:.1f}" '
                  f'height="{height-pt-pb}" fill="transparent" data-tip="{attr(tip)}"/>')
     s.append('</svg>')
-    line_svg = "\n".join(s)
-
-    # ---- per-day bars: delta of DONE between consecutive active dates
-    by_date = {}
-    for sn in snaps:
-        by_date[sn["date"]] = sn
-    dates = list(by_date)
-    if len(dates) < 2:
-        return line_svg, None
-    deltas, base = [], 0
-    for d in dates:
-        deltas.append(by_date[d]["done"] - base)
-        base = by_date[d]["done"]
-    bheight = 210
-    bpl, bpr, bpt, bpb = 64, 200, 16, 30
-    bmax = max(deltas) or 1
-    s = [f'<svg width="{width}" height="{bheight}" '
-         f'font-family="ui-monospace,Menlo,Consolas,monospace">',
-         f'<rect width="{width}" height="{bheight}" fill="{PANEL}" stroke="{BORDER}"/>']
-    bstep = nice_step(bmax)
-    t = 0
-    while t <= bmax:
-        yy = bheight - bpb - (t / bmax) * (bheight - bpt - bpb)
-        s.append(f'<line x1="{bpl}" y1="{yy:.1f}" x2="{width-bpr}" y2="{yy:.1f}" '
-                 f'stroke="{BORDER}"/>')
-        s.append(f'<text x="8" y="{yy+4:.1f}" fill="{FG_DIM}" font-size="10">{t:,}</text>')
-        t += bstep
-    bw = (width - bpl - bpr) / len(dates)
-    for i, dv in enumerate(deltas):
-        bh = (dv / bmax) * (bheight - bpt - bpb)
-        s.append(f'<rect x="{bpl+i*bw+bw*0.15:.1f}" y="{bheight-bpb-max(bh,0):.1f}" '
-                 f'width="{bw*0.7:.1f}" height="{max(bh,0):.1f}" fill="{BLUE}"/>')
-    for i in sorted({round(j * (len(dates) - 1) / 7) for j in range(8)}):
-        s.append(f'<text x="{bpl+i*bw+bw/2:.1f}" y="{bheight-10}" fill="{FG_DIM}" '
-                 f'font-size="10" text-anchor="middle">{esc(dates[i][5:])}</text>')
-    last7 = sum(deltas[-7:])
-    s.append(f'<text x="{width-bpr+10}" y="{bheight/2-8}" fill="#ffffff" font-size="12" '
-             f'font-weight="bold">Last 7 days +{last7:,}</text>')
-    s.append(f'<text x="{width-bpr+10}" y="{bheight/2+10}" fill="{FG_DIM}" font-size="11">'
-             f'Last day +{deltas[-1]:,} · {len(dates)} active days</text>')
-    for i, d in enumerate(dates):
-        sn = by_date[d]
-        tip = (f'<b>{esc(d)}</b><br>+{deltas[i]:,} implemented<br>'
-               f'{sn["done"]:,} of {snap_total(sn):,} '
-               f'({100.0*sn["done"]/snap_total(sn):.2f}%)')
-        s.append(f'<rect class="hit" x="{bpl+i*bw:.1f}" y="{bpt}" width="{bw:.1f}" '
-                 f'height="{bheight-bpt-bpb}" fill="transparent" data-tip="{attr(tip)}"/>')
-    s.append('</svg>')
-    return line_svg, "\n".join(s)
+    return "\n".join(s)
 
 
 # ---------------------------------------------------------------- pages
@@ -639,32 +654,49 @@ def build_history(snaps):
     h.append('<h1>Progress history</h1>')
     h.append('<div class="nav"><a href="index.html">Dashboard</a>'
              '<a href="functions.html">Functions registry</a></div>')
-    line_svg, bars_svg = hover_charts(snaps)
+    line_svg = hover_charts(snaps)
     h.append('<h2>Function queue implemented</h2>')
     if line_svg:
         h.append(line_svg)
         h.append('<p class="dim">Hover the chart: date, implemented vs declared, '
-                 'percent. The curve grows with every batch push; the B060 '
-                 'drop is an audit correction — see the note.</p>')
+                 'percent. One point per day (end-of-day state); the drop on '
+                 '13.12 is an audit correction — see the note.</p>')
         h.append(NOTE_CORRECTION)
     else:
         h.append('<p class="dim">No snapshots yet.</p>')
-    h.append('<h2>Implemented per day</h2>')
-    if bars_svg:
-        h.append(bars_svg)
-        h.append('<p class="dim">Hover a bar: functions implemented that day.</p>')
-    else:
-        h.append(f'<p class="dim">Appears once a second active day exists '
-                 f'(first point: {snaps[-1]["done"]} done at {esc(snaps[-1]["batch"])}).</p>')
     h.append(f'<h2>Snapshots</h2>{hist_table(snaps)}')
-    h.append('<p class="dim">One snapshot per push; the log grows with every batch '
-             'commit.</p>')
+    h.append('<p class="dim">One snapshot per day; the log grows with every '
+             'active day.</p>')
     h.append(TIP_JS)
     h.append('</div></body></html>')
     return "\n".join(h)
 
 
 # ---------------------------------------------------------------- main
+def merge_per_day(snaps):
+    """Collapse the snapshot log to one entry per calendar date.
+
+    Decision: user 2026-12-16 — the per-batch keying left 6-12
+    entries on busy days (the history table was a per-push
+    enumeration; a day spans batches). The LAST entry of each date
+    wins (end-of-day state); dates sort ascending (ISO strings).
+    Idempotent: per-day logs pass through unchanged."""
+    by_date = {}
+    for sn in snaps:
+        by_date[sn["date"]] = sn  # a later same-date entry overwrites
+    return [by_date[d] for d in sorted(by_date)]
+
+
+def record_snapshot(snaps, cur):
+    """One entry per day: a same-day record refreshes the last
+    entry, a new day appends."""
+    if snaps and snaps[-1].get("date") == cur.get("date"):
+        snaps[-1] = cur
+    else:
+        snaps.append(cur)
+    return snaps
+
+
 def main():
     rows = parse_queue()
     g = parse_goal()
@@ -686,20 +718,21 @@ def main():
     boxes = [m for m in mod_list if m["total"] >= BOX_THRESHOLD]
     chips = [m for m in mod_list if m["total"] < BOX_THRESHOLD]
 
-    # history snapshot: one per push; re-running in the same batch refreshes it
+    # history snapshot: one per DAY (decision: user 2026-12-16 — the
+    # per-batch keying made the table a per-push enumeration; a day
+    # spans batches). Legacy per-batch logs migrate on load; a
+    # same-day record refreshes the last entry, a new day appends.
     snaps = []
     if os.path.exists(HIST):
         try:
             snaps = json.load(open(HIST, encoding="utf-8"))
         except Exception:
             snaps = []
+    snaps = merge_per_day(snaps)
     cur = {"date": date.today().isoformat(), "batch": f"B{g.get('batch', 0):03d}",
            "done": done, "not_started": pend, "tests": g.get("tests", ""),
            "total": total}
-    if snaps and snaps[-1].get("batch") == cur["batch"]:
-        snaps[-1] = cur
-    else:
-        snaps.append(cur)
+    snaps = record_snapshot(snaps, cur)
     json.dump(snaps, open(HIST, "w", encoding="utf-8"), indent=1)
 
     os.makedirs(ASSETS, exist_ok=True)
