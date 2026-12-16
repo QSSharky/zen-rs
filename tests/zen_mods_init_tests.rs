@@ -631,3 +631,336 @@ fn adversarial_payloads_verbatim_no_panic() {
         assert_eq!(entries[16], format!("hidden:{payload}:true"));
     }
 }
+
+// ---- P4 RETRO browser/components: per-branch tests for init() ----
+// Host: marketplace.rs :313 (Q0001, zen-settings.js:12-94). Branches:
+// the combined falsy guard (:18-20), the latch guard (:22-24), the
+// gZenMods bootstrap condition (:26-28), the awaited-build stop (:45 —
+// Err ends the sequence before the listeners), the click target
+// identity (:48-52), the finished-handler updates branch (:70-76), the
+// unload cleanup (:80-93), and the defensive Option guards on the
+// success/failure boxes (JS `null.hidden` would throw — :71-75 sit
+// INSIDE the listener but unguarded).
+
+// Branch: either lookup falsy -> both lookups already happened, then
+// return (:18-20) — two runs, one guard arm each side of the `||`.
+#[test]
+fn branch_guard_either_lookup_missing() {
+    let log = new_log();
+    let stores = Stores::new();
+    run_init(
+        &log,
+        &stores,
+        None,
+        Some("header-token".to_string()),
+        Some("success-box".to_string()),
+        Some("error-box".to_string()),
+        false,
+        true,
+        Ok(()),
+        true,
+    );
+    assert_eq!(
+        log.borrow().as_slice(),
+        [format!("get:{CHECK_ID}"), format!("get:{HEADER_ID}")].as_slice()
+    );
+
+    let log = new_log();
+    let stores = Stores::new();
+    run_init(
+        &log,
+        &stores,
+        Some("check-button".to_string()),
+        None,
+        None,
+        None,
+        false,
+        true,
+        Ok(()),
+        true,
+    );
+    assert_eq!(
+        log.borrow().as_slice(),
+        [format!("get:{CHECK_ID}"), format!("get:{HEADER_ID}")].as_slice()
+    );
+}
+
+// Branch: latch already set -> return after the lookups (:22-24); no
+// bootstrap, no toggle, no listeners.
+#[test]
+fn branch_latch_set_returns() {
+    let log = new_log();
+    let stores = Stores::new();
+    run_init(
+        &log,
+        &stores,
+        Some("check-button".to_string()),
+        Some("header-token".to_string()),
+        Some("success-box".to_string()),
+        Some("error-box".to_string()),
+        true,
+        true,
+        Ok(()),
+        true,
+    );
+    assert_eq!(
+        log.borrow().as_slice(),
+        [format!("get:{CHECK_ID}"), format!("get:{HEADER_ID}")].as_slice()
+    );
+}
+
+// Branch: the gZenMods bootstrap (:26-28) fires only while window
+// .gZenMods is missing — two runs pin both arms.
+#[test]
+fn branch_gzen_bootstrap_conditional() {
+    let log = new_log();
+    let stores = Stores::new();
+    run_init(
+        &log,
+        &stores,
+        Some("check-button".to_string()),
+        Some("header-token".to_string()),
+        Some("success-box".to_string()),
+        Some("error-box".to_string()),
+        false,
+        true,
+        Ok(()),
+        true,
+    );
+    {
+        let entries = log.borrow();
+        assert_eq!(entries[2], "bootstrap", "missing -> bootstrap first");
+        assert_eq!(entries.len(), 13);
+    }
+
+    let log = new_log();
+    let stores = Stores::new();
+    run_init(
+        &log,
+        &stores,
+        Some("check-button".to_string()),
+        Some("header-token".to_string()),
+        Some("success-box".to_string()),
+        Some("error-box".to_string()),
+        false,
+        false,
+        Ok(()),
+        true,
+    );
+    {
+        let entries = log.borrow();
+        assert!(!entries.iter().any(|e| e == "bootstrap"));
+        assert_eq!(entries[2], "build_toggle");
+        assert_eq!(entries.len(), 12);
+    }
+}
+
+// Branch: the awaited build fails (:45) -> the sequence stops BEFORE
+// the click registration, the finished listener and the cleanup
+// listener (the latch/observer writes already happened).
+#[test]
+fn branch_build_err_stops_before_listeners() {
+    let log = new_log();
+    let stores = Stores::new();
+    run_init(
+        &log,
+        &stores,
+        Some("check-button".to_string()),
+        Some("header-token".to_string()),
+        Some("success-box".to_string()),
+        Some("error-box".to_string()),
+        false,
+        false,
+        Err(()),
+        true,
+    );
+    assert_eq!(
+        log.borrow().clone(),
+        [
+            format!("get:{CHECK_ID}"),
+            format!("get:{HEADER_ID}"),
+            "build_toggle".to_string(),
+            "append:header-token:toggle-token".to_string(),
+            "init_import_export".to_string(),
+            "latch:true".to_string(),
+            "add_observer".to_string(),
+            "unload:unload:true".to_string(),
+            "build_mods_list".to_string(),
+        ]
+    );
+    assert!(stores.click.borrow().is_empty());
+    assert!(stores.doc.borrow().is_empty());
+    assert_eq!(stores.unload.borrow().len(), 1, "only the once-listener");
+}
+
+// Branch: the click target identity (:48-52) — match: preventDefault +
+// disable + dispatch (Q0002+Q0006 composition); miss: nothing beyond
+// the identity check itself.
+#[test]
+fn branch_click_target_match_and_miss() {
+    let click_event = "click-event".to_string();
+
+    let log = new_log();
+    let stores = Stores::new();
+    run_init(
+        &log,
+        &stores,
+        Some("check-button".to_string()),
+        Some("header-token".to_string()),
+        Some("success-box".to_string()),
+        Some("error-box".to_string()),
+        false,
+        false,
+        Ok(()),
+        true,
+    );
+    let before = log.borrow().len();
+    (stores.click.borrow_mut()[0])(&click_event);
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "target_is:click-event:true",
+            "prevent_default",
+            "event_disabled:click-event:true",
+            "dispatch:ZenCheckForModUpdates",
+        ]
+        .map(String::from)
+    );
+
+    let log = new_log();
+    let stores = Stores::new();
+    run_init(
+        &log,
+        &stores,
+        Some("check-button".to_string()),
+        Some("header-token".to_string()),
+        Some("success-box".to_string()),
+        Some("error-box".to_string()),
+        false,
+        false,
+        Ok(()),
+        false,
+    );
+    let before = log.borrow().len();
+    (stores.click.borrow_mut()[0])(&click_event);
+    assert_eq!(
+        log.borrow()[before..],
+        ["target_is:click-event:false".to_string()],
+        "miss -> nothing beyond the identity check"
+    );
+}
+
+// Branch: the finished handler (:57-78) — updates truthy: success
+// shown, error hidden; falsy: the mirror. Both firings through ONE
+// registered listener.
+#[test]
+fn branch_finished_updates_branches() {
+    let log = new_log();
+    let stores = Stores::new();
+    run_init(
+        &log,
+        &stores,
+        Some("check-button".to_string()),
+        Some("header-token".to_string()),
+        Some("success-box".to_string()),
+        Some("error-box".to_string()),
+        false,
+        false,
+        Ok(()),
+        true,
+    );
+    let before = log.borrow().len();
+    (stores.doc.borrow_mut()[0])(true);
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "updates_disabled:check-button:false",
+            format!("get:{SUCCESS_ID}").as_str(),
+            format!("get:{FAILURE_ID}").as_str(),
+            "hidden:success-box:false",
+            "hidden:error-box:true",
+        ]
+    );
+    let before = log.borrow().len();
+    (stores.doc.borrow_mut()[0])(false);
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "updates_disabled:check-button:false",
+            format!("get:{SUCCESS_ID}").as_str(),
+            format!("get:{FAILURE_ID}").as_str(),
+            "hidden:success-box:true",
+            "hidden:error-box:false",
+        ]
+    );
+}
+
+// Branch: the unload cleanup (:80-93) — the once-listener removes the
+// prefs observer; the cleanup listener resets the latch, removes both
+// document listeners + the click listener, clears the mods list HTML
+// and resets the rebuild flag.
+#[test]
+fn branch_unload_cleanup_sequence() {
+    let log = new_log();
+    let stores = Stores::new();
+    run_init(
+        &log,
+        &stores,
+        Some("check-button".to_string()),
+        Some("header-token".to_string()),
+        Some("success-box".to_string()),
+        Some("error-box".to_string()),
+        false,
+        false,
+        Ok(()),
+        true,
+    );
+    let before = log.borrow().len();
+    (stores.unload.borrow_mut()[0].1)();
+    assert_eq!(log.borrow()[before..], ["remove_observer".to_string()]);
+    let before = log.borrow().len();
+    (stores.unload.borrow_mut()[1].1)();
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "latch:false",
+            format!("remove_doc:{FINISHED_EVENT}").as_str(),
+            "remove_doc:ZenCheckForModUpdates",
+            "remove_click:check-button:click",
+            "mods_html:",
+            "do_not_rebuild:false",
+        ]
+    );
+}
+
+// Branch (defensive divergence, pinned): the success/failure boxes
+// missing -> the finished handler still re-enables the button and does
+// the lookups, but writes no hidden state; JS `success.hidden` (:71)
+// would throw a TypeError on null.
+#[test]
+fn branch_missing_update_boxes_skip_hidden_writes() {
+    let log = new_log();
+    let stores = Stores::new();
+    run_init(
+        &log,
+        &stores,
+        Some("check-button".to_string()),
+        Some("header-token".to_string()),
+        None,
+        None,
+        false,
+        false,
+        Ok(()),
+        true,
+    );
+    let before = log.borrow().len();
+    (stores.doc.borrow_mut()[0])(true);
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "updates_disabled:check-button:false",
+            format!("get:{SUCCESS_ID}").as_str(),
+            format!("get:{FAILURE_ID}").as_str(),
+        ]
+    );
+}

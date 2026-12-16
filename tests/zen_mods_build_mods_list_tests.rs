@@ -1622,3 +1622,853 @@ fn adversarial_payloads_verbatim_no_panic() {
     assert!(lines.contains(&"id:e19:-input".to_string()));
     assert!(lines.contains(&"l10n:e19:zen-theme-marketplace-input-default-placeholder".to_string()));
 }
+
+// ---- P4 RETRO browser/components: per-branch tests for _buildModsList ----
+// Host: marketplace.rs :472 (Q0015, zen-settings.js:308-713 — the 406-line
+// head). Branches: the three guards (:309-316 + the getMods arm), the
+// enabled ternary, the version ?? default, the conditional button
+// markup (preferences/homepage truthiness), the toggle listener both
+// arms + the configure-hidden interaction, the uninstall confirm gate,
+// the configure show-modal + build-time unhide, the getModPreferences
+// arm, the dropdown/checkbox/string/default switch arms (placeholders,
+// option type gate, command element create/reuse, "none" pref mapping,
+// checkbox checked build + click flips, string style set/remove), the
+// tail replace+remove. Gaps the existing 7 tests never assigned:
+// prefs_err, checked_present, bool_pref.
+
+fn retro_mods() -> Vec<ModEntry> {
+    vec![mod_entry(
+        "Alpha",
+        None,
+        Some(true),
+        "id-alpha",
+        "d-a",
+        Some("https://alpha.example"),
+        true,
+    )]
+}
+
+fn retro_prefs() -> Vec<ModPreference> {
+    vec![
+        dropdown_pref(
+            "theme.color",
+            "Color",
+            None,
+            None,
+            vec![option("Red", "string", "red")],
+        ),
+        checkbox_pref("flags.dark", "Dark", Some(false)),
+        string_pref("custom.text", "Text", None, None),
+    ]
+}
+
+// Branch: modsList falsy (:309-311) -> a single lookup, return.
+#[test]
+fn branch_guard_mods_list_missing() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mut cfg = Cfg::default();
+    cfg.mods_list_present = false;
+    run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+    assert_eq!(log.borrow().as_slice(), ["get_mods_list"]);
+}
+
+// Branch: the rebuild latch (:313-316) -> reset to false, return before
+// getMods.
+#[test]
+fn branch_guard_do_not_rebuild_resets() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mut cfg = Cfg::default();
+    cfg.do_not_rebuild = true;
+    run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+    assert_eq!(log.borrow().as_slice(), ["get_mods_list", "dnrb:false"]);
+}
+
+// Branch: getMods failure (:318 await) -> return before any element work.
+#[test]
+fn branch_guard_get_mods_err() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mut cfg = Cfg::default();
+    cfg.mods_err = true;
+    run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+    assert_eq!(log.borrow().as_slice(), ["get_mods_list", "get_mods"]);
+}
+
+// Branch (GAP — knob never assigned before): getModPreferences failure
+// (:487 await) -> the port returns from the WHOLE build (recorded
+// modeling: in JS the rejection would propagate to the awaiters; the
+// host shape is not modeled). The first mod's body runs to its
+// get_prefs, then nothing: no second mod, no tail.
+#[test]
+fn branch_guard_prefs_err_aborts() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mut cfg = Cfg::default();
+    cfg.prefs_err = true;
+    let mods = vec![
+        mod_entry("Alpha", None, Some(true), "id-alpha", "d-a", None, false),
+        mod_entry("Beta", None, Some(true), "id-beta", "d-b", None, false),
+    ];
+    run_build_mods_list(&log, &stores, &mods, &retro_prefs(), &cfg);
+    let entries = log.borrow();
+    assert_eq!(
+        entries.last().map(String::as_str),
+        Some("get_prefs:id-alpha"),
+        "first mod's body ends at get_prefs"
+    );
+    assert!(
+        !entries.iter().any(|e| e == "get_prefs:id-beta"),
+        "second mod never reached"
+    );
+    assert!(
+        !entries
+            .iter()
+            .any(|e| e.starts_with("replace_children") || e.starts_with("remove:")),
+        "tail never runs"
+    );
+}
+
+// Branch: enabled undefined OR true (:326) -> pressed true + the
+// "enabled" l10n suffix (:378-382); two inputs, one arm.
+#[test]
+fn branch_enabled_none_and_true_pressed() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mods = vec![
+        mod_entry("Alpha", None, None, "id-alpha", "d-a", None, false),
+        mod_entry("Beta", None, Some(true), "id-beta", "d-b", None, false),
+    ];
+    run_build_mods_list(&log, &stores, &mods, &[], &Cfg::default());
+    let entries = log.borrow();
+    assert_eq!(
+        entries
+            .iter()
+            .filter(|e| e.starts_with("pressed:") && e.ends_with(":true"))
+            .count(),
+        2
+    );
+    assert_eq!(
+        entries
+            .iter()
+            .filter(|e| e.contains("zen-theme-marketplace-toggle-enabled-button"))
+            .count(),
+        2
+    );
+}
+
+// Branch: enabled false (:326) -> pressed false + the "disabled" l10n
+// suffix; AND with preferences the configure button keeps its hidden
+// attribute (the :480-484 unhide is skipped).
+#[test]
+fn branch_enabled_false_disabled_l10n() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mods = vec![mod_entry(
+        "Alpha",
+        None,
+        Some(false),
+        "id-alpha",
+        "d-a",
+        None,
+        true,
+    )];
+    run_build_mods_list(&log, &stores, &mods, &retro_prefs(), &Cfg::default());
+    let entries = log.borrow();
+    assert!(entries
+        .iter()
+        .any(|e| e.starts_with("pressed:") && e.ends_with(":false")));
+    assert!(entries
+        .iter()
+        .any(|e| e.contains("zen-theme-marketplace-toggle-disabled-button")));
+    assert!(
+        !entries
+            .iter()
+            .any(|e| e == "attr_remove:q:.zenThemeMarketplaceItemConfigureButton:hidden"),
+        "disabled mod keeps the configure button hidden"
+    );
+}
+
+// Branch: version ?? "1.0.0" (:343) — None uses the default, Some is
+// verbatim; each modName reaches the header title AND the fragment title.
+#[test]
+fn branch_version_default_and_verbatim() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mods = vec![
+        mod_entry("Alpha", None, Some(true), "id-alpha", "d-a", None, false),
+        mod_entry(
+            "Beta",
+            Some("2.0"),
+            Some(true),
+            "id-beta",
+            "d-b",
+            None,
+            false,
+        ),
+    ];
+    run_build_mods_list(&log, &stores, &mods, &[], &Cfg::default());
+    let entries = log.borrow();
+    assert_eq!(
+        entries
+            .iter()
+            .filter(|e| e.contains("Alpha (v1.0.0)"))
+            .count(),
+        2,
+        "header title + fragment title"
+    );
+    assert_eq!(
+        entries.iter().filter(|e| e.contains("Beta (v2.0)")).count(),
+        2
+    );
+}
+
+// Branch: preferences truthiness in the fragment markup (:336) —
+// configure button markup only for has_preferences.
+#[test]
+fn branch_configure_markup_present_and_absent() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mods = vec![
+        mod_entry("Alpha", None, Some(true), "id-alpha", "d-a", None, true),
+        mod_entry("Beta", None, Some(true), "id-beta", "d-b", None, false),
+    ];
+    run_build_mods_list(&log, &stores, &mods, &[], &Cfg::default());
+    let entries = log.borrow();
+    assert!(
+        entries
+            .iter()
+            .any(|e| e.contains("zenThemeMarketplaceItemConfigureButton-Alpha")),
+        "Alpha markup carries the configure button"
+    );
+    let beta_fragment = entries
+        .iter()
+        .find(|e| e.starts_with("fragment:") && e.contains("id-beta"))
+        .expect("Beta fragment present");
+    assert!(
+        !beta_fragment.contains("ConfigureButton"),
+        "Beta markup has no configure button"
+    );
+}
+
+// Branch: homepage truthiness (:337, :461-471) — markup button + the
+// click listener opening the url in a new tab.
+#[test]
+fn branch_homepage_button_and_listener() {
+    let log = new_log();
+    let stores = Stores::new();
+    run_build_mods_list(
+        &log,
+        &stores,
+        &retro_mods(),
+        &retro_prefs(),
+        &Cfg::default(),
+    );
+    assert!(
+        log.borrow()
+            .iter()
+            .any(|e| e.contains("zenThemeMarketplaceItemHomePageLink-Alpha")
+                && e.contains("zen-mod-id=\"id-alpha\"")),
+        "homepage markup carries the id"
+    );
+    let before = log.borrow().len();
+    dispatch_plain(&stores, "q:.zenThemeMarketplaceItemHomepageButton", "click");
+    assert_eq!(
+        log.borrow()[before..],
+        ["open_window:https://alpha.example:_blank".to_string()]
+    );
+}
+
+// Branch: homepage empty string is falsy (:461) — no markup button AND
+// no listener registered (the port filters empty urls like JS truthiness).
+#[test]
+fn branch_homepage_empty_string_falsy() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mods = vec![mod_entry(
+        "Alpha",
+        None,
+        Some(true),
+        "id-alpha",
+        "d-a",
+        Some(""),
+        true,
+    )];
+    run_build_mods_list(&log, &stores, &mods, &retro_prefs(), &Cfg::default());
+    let entries = log.borrow();
+    assert!(
+        !entries
+            .iter()
+            .any(|e| e.contains("zenThemeMarketplaceItemHomePageLink")),
+        "empty homepage -> no markup button"
+    );
+    assert!(
+        !stores
+            .plain
+            .borrow()
+            .iter()
+            .any(|(t, ev, _)| t == "q:.zenThemeMarketplaceItemHomepageButton" && ev == "click"),
+        "empty homepage -> no listener"
+    );
+}
+
+// Branch: toggle listener, NOT pressed (:405-419) on a mod WITHOUT
+// preferences — disable path + timeout, and NO configure-button writes.
+#[test]
+fn branch_toggle_disable_without_preferences() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mut cfg = Cfg::default();
+    cfg.fire_timeout = true;
+    let mods = vec![mod_entry(
+        "Alpha",
+        None,
+        Some(true),
+        "id-alpha",
+        "d-a",
+        None,
+        false,
+    )];
+    run_build_mods_list(&log, &stores, &mods, &retro_prefs(), &cfg);
+    let before = log.borrow().len();
+    dispatch_event(&stores, "e9", "toggle", "e9");
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "closest:e9:.zenThemeMarketplaceItem",
+            "query:q:.zenThemeMarketplaceItem:.zenThemeMarketplaceItemUninstallButton",
+            "get_attr:q:.zenThemeMarketplaceItemUninstallButton:zen-mod-id:mod-42",
+            "attr_set:e9:disabled:true",
+            "has_attr:e9:pressed:false",
+            "zen_disable:mod-42",
+            "dnrb:true",
+            "trigger_update",
+            "l10n:e9:zen-theme-marketplace-toggle-disabled-button",
+            "timeout:400",
+            "attr_remove:e9:disabled",
+            "timeout_fired",
+        ]
+        .map(String::from),
+        "no configure-button interaction without preferences"
+    );
+}
+
+// Branch: toggle listener, pressed (:420-435) on a mod WITHOUT
+// preferences — enable path + timeout, NO configure-button writes.
+#[test]
+fn branch_toggle_enable_without_preferences() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mut cfg = Cfg::default();
+    cfg.pressed_present = true;
+    let mods = vec![mod_entry(
+        "Alpha",
+        None,
+        Some(true),
+        "id-alpha",
+        "d-a",
+        None,
+        false,
+    )];
+    run_build_mods_list(&log, &stores, &mods, &retro_prefs(), &cfg);
+    let before = log.borrow().len();
+    dispatch_event(&stores, "e9", "toggle", "e9");
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "closest:e9:.zenThemeMarketplaceItem",
+            "query:q:.zenThemeMarketplaceItem:.zenThemeMarketplaceItemUninstallButton",
+            "get_attr:q:.zenThemeMarketplaceItemUninstallButton:zen-mod-id:mod-42",
+            "attr_set:e9:disabled:true",
+            "has_attr:e9:pressed:true",
+            "zen_enable:mod-42",
+            "dnrb:true",
+            "trigger_update",
+            "l10n:e9:zen-theme-marketplace-toggle-enabled-button",
+            "timeout:400",
+        ]
+        .map(String::from),
+        "no configure-button interaction without preferences"
+    );
+}
+
+// Branch: the uninstall confirm gate (:450-458) — confirmed removes
+// (the formatted message threads through verbatim); declined stops.
+#[test]
+fn branch_uninstall_confirm_and_decline() {
+    let click_target = "q:.zenThemeMarketplaceItemUninstallButton";
+
+    let log = new_log();
+    let stores = Stores::new();
+    let mut cfg = Cfg::default();
+    cfg.format_msg = "custom-msg".to_string();
+    run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+    let before = log.borrow().len();
+    dispatch_event(&stores, click_target, "click", click_target);
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "format_l10n:zen-theme-marketplace-remove-confirmation:custom-msg",
+            "confirm:custom-msg:true",
+            "get_attr:q:.zenThemeMarketplaceItemUninstallButton:zen-mod-id:mod-42",
+            "zen_remove:mod-42",
+            "trigger_update",
+        ]
+        .map(String::from)
+    );
+
+    let log = new_log();
+    let stores = Stores::new();
+    let mut cfg = Cfg::default();
+    cfg.confirm_ok = false;
+    run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+    let before = log.borrow().len();
+    dispatch_event(&stores, click_target, "click", click_target);
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "format_l10n:zen-theme-marketplace-remove-confirmation:remove-msg",
+            "confirm:remove-msg:false",
+        ]
+        .map(String::from),
+        "declined -> no removal"
+    );
+}
+
+// Branch: configure click -> showModal (:473-478) in BOTH enabled
+// states; the build-time unhide (:480-484) happens only when enabled.
+#[test]
+fn branch_configure_show_modal_and_unhide_states() {
+    // Enabled (None -> true): build-time unhide + show-modal on click.
+    let log = new_log();
+    let stores = Stores::new();
+    let mods = vec![mod_entry(
+        "Alpha", None, None, "id-alpha", "d-a", None, true,
+    )];
+    run_build_mods_list(&log, &stores, &mods, &[], &Cfg::default());
+    assert!(
+        log.borrow()
+            .iter()
+            .any(|e| e == "attr_remove:q:.zenThemeMarketplaceItemConfigureButton:hidden"),
+        "enabled mod unhides the configure button at build"
+    );
+    let before = log.borrow().len();
+    dispatch_plain(
+        &stores,
+        "q:.zenThemeMarketplaceItemConfigureButton",
+        "click",
+    );
+    assert_eq!(log.borrow()[before..], ["show_modal:e3".to_string()]);
+
+    // Disabled: no build-time unhide; show-modal still works.
+    let log = new_log();
+    let stores = Stores::new();
+    let mods = vec![mod_entry(
+        "Alpha",
+        None,
+        Some(false),
+        "id-alpha",
+        "d-a",
+        None,
+        true,
+    )];
+    run_build_mods_list(&log, &stores, &mods, &[], &Cfg::default());
+    assert!(
+        !log.borrow()
+            .iter()
+            .any(|e| e == "attr_remove:q:.zenThemeMarketplaceItemConfigureButton:hidden"),
+        "disabled mod keeps it hidden"
+    );
+    let before = log.borrow().len();
+    dispatch_plain(
+        &stores,
+        "q:.zenThemeMarketplaceItemConfigureButton",
+        "click",
+    );
+    assert_eq!(log.borrow()[before..], ["show_modal:e3".to_string()]);
+}
+
+// Branch: the dropdown default-item label (:524-531) — placeholder
+// truthy -> verbatim label; None/empty -> the l10n default.
+#[test]
+fn branch_dropdown_placeholder_and_default_label() {
+    let log = new_log();
+    let stores = Stores::new();
+    let prefs = vec![
+        dropdown_pref("a.one", "A", Some("ph"), None, vec![]),
+        dropdown_pref("b.two", "B", None, None, vec![]),
+        dropdown_pref("c.three", "C", Some(""), None, vec![]),
+    ];
+    run_build_mods_list(&log, &stores, &retro_mods(), &prefs, &Cfg::default());
+    let entries = log.borrow();
+    assert!(
+        entries.iter().any(|e| e.ends_with(":label:ph")),
+        "placeholder -> verbatim label"
+    );
+    assert_eq!(
+        entries
+            .iter()
+            .filter(|e| e.ends_with(":zen-theme-marketplace-dropdown-default-label"))
+            .count(),
+        2,
+        "None and empty placeholder -> l10n default"
+    );
+}
+
+// Branch: the dropdown option type gate (:539-544) — non string/number
+// types warn verbatim and skip; string AND number both become menuitems.
+#[test]
+fn branch_dropdown_option_type_gate() {
+    let log = new_log();
+    let stores = Stores::new();
+    let prefs = vec![dropdown_pref(
+        "theme.color",
+        "Color",
+        None,
+        None,
+        vec![
+            option("Bad", "boolean", "true"),
+            option("Red", "string", "red"),
+            option("Five", "number", "5"),
+        ],
+    )];
+    run_build_mods_list(&log, &stores, &retro_mods(), &prefs, &Cfg::default());
+    let entries = log.borrow();
+    assert!(entries.iter().any(|e| e
+        == "warn:[ZenSettings:ZenMods]: Warning, invalid data type received (boolean), skipping."));
+    assert!(entries.iter().any(|e| e.ends_with(":value:red")));
+    assert!(entries.iter().any(|e| e.ends_with(":value:5")));
+    assert!(
+        !entries.iter().any(|e| e.ends_with(":value:true")),
+        "boolean option skipped"
+    );
+}
+
+// Branch: the dropdown command element lookup (:561-568) — missing
+// browser element -> create + display none + id + body append; present
+// -> reuse without creation.
+#[test]
+fn branch_dropdown_command_create_and_reuse() {
+    let create_case = {
+        let log = new_log();
+        let stores = Stores::new();
+        let mut cfg = Cfg::default();
+        cfg.selected_value = "blue".to_string();
+        run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+        let before = log.borrow().len();
+        dispatch_plain(&stores, "e12", "command");
+        let slice = log.borrow()[before..].to_vec();
+        slice
+    };
+    assert_eq!(
+        create_case,
+        vec![
+            "selected_value:e12:blue",
+            "browser_by_id:Alpha:false",
+            "create_browser:div:e21",
+            "display:e21:none",
+            "attr_set:e21:id:Alpha",
+            "append_body:e21",
+            "attr_set:e21:theme-color:blue",
+            "set_str_pref:theme.color:blue",
+            "dnrb:true",
+            "trigger_update",
+        ],
+        "missing element -> created"
+    );
+
+    let reuse_case = {
+        let log = new_log();
+        let stores = Stores::new();
+        let mut cfg = Cfg::default();
+        cfg.selected_value = "blue".to_string();
+        cfg.browser_elem_present = true;
+        run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+        let before = log.borrow().len();
+        dispatch_plain(&stores, "e12", "command");
+        let slice = log.borrow()[before..].to_vec();
+        slice
+    };
+    assert_eq!(
+        reuse_case,
+        vec![
+            "selected_value:e12:blue",
+            "browser_by_id:Alpha:true",
+            "attr_set:be:Alpha:theme-color:blue",
+            "set_str_pref:theme.color:blue",
+            "dnrb:true",
+            "trigger_update",
+        ],
+        "present element -> reused"
+    );
+}
+
+// Branch: the dropdown command "none" mapping (:572-575) — selected
+// "none" writes an EMPTY pref string; any other value is verbatim.
+// (The dotted property also becomes the dashed attribute name :570.)
+#[test]
+fn branch_dropdown_command_none_pref_mapping() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mut cfg = Cfg::default();
+    cfg.browser_elem_present = true;
+    run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+    let before = log.borrow().len();
+    dispatch_plain(&stores, "e12", "command");
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "selected_value:e12:none",
+            "browser_by_id:Alpha:true",
+            "attr_set:be:Alpha:theme-color:none",
+            "set_str_pref:theme.color:",
+            "dnrb:true",
+            "trigger_update",
+        ]
+        .map(String::from),
+        "none -> empty pref string"
+    );
+}
+
+// Branch (GAP — knob never assigned before): the checkbox initial
+// checked state (:611-613) — getBoolPref true writes the checked
+// attribute at build; false writes nothing.
+#[test]
+fn branch_checkbox_checked_at_build() {
+    let checked_case = {
+        let log = new_log();
+        let stores = Stores::new();
+        let mut cfg = Cfg::default();
+        cfg.bool_pref = true;
+        run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+        let snapshot = log.borrow().to_vec();
+        snapshot
+    };
+    assert!(checked_case
+        .iter()
+        .any(|e| e == "get_bool_pref:flags.dark:false:true"));
+    assert!(
+        checked_case.iter().any(|e| e.ends_with(":checked:true")),
+        "true pref -> checked attribute at build"
+    );
+
+    let unchecked_case = {
+        let log = new_log();
+        let stores = Stores::new();
+        run_build_mods_list(
+            &log,
+            &stores,
+            &retro_mods(),
+            &retro_prefs(),
+            &Cfg::default(),
+        );
+        let snapshot = log.borrow().to_vec();
+        snapshot
+    };
+    assert!(unchecked_case
+        .iter()
+        .any(|e| e == "get_bool_pref:flags.dark:false:false"));
+    assert!(
+        !unchecked_case.iter().any(|e| e.ends_with(":checked:true")),
+        "false pref -> no checked attribute"
+    );
+}
+
+// Branch (GAP — knob never assigned before): the checkbox click flip
+// (:615-629) — unchecked: remove checked + setBoolPref(true); checked:
+// set checked + setBoolPref(false).
+#[test]
+fn branch_checkbox_click_flips_both_directions() {
+    let target = "q:.zenThemeMarketplaceItemPreferenceCheckbox";
+
+    let unchecked_case = {
+        let log = new_log();
+        let stores = Stores::new();
+        run_build_mods_list(
+            &log,
+            &stores,
+            &retro_mods(),
+            &retro_prefs(),
+            &Cfg::default(),
+        );
+        let before = log.borrow().len();
+        dispatch_event(&stores, target, "click", "cb-target");
+        let slice = log.borrow()[before..].to_vec();
+        slice
+    };
+    assert_eq!(
+        unchecked_case,
+        vec![
+            "closest:cb-target:.zenThemeMarketplaceItemPreferenceCheckbox",
+            "get_attr:q:.zenThemeMarketplaceItemPreferenceCheckbox:zen-pref:pref-key",
+            "has_attr:q:.zenThemeMarketplaceItemPreferenceCheckbox:checked:false",
+            "attr_remove:q:.zenThemeMarketplaceItemPreferenceCheckbox:checked",
+            "set_bool_pref:pref-key:true",
+        ],
+        "unchecked -> remove + true"
+    );
+
+    let checked_case = {
+        let log = new_log();
+        let stores = Stores::new();
+        let mut cfg = Cfg::default();
+        cfg.checked_present = true;
+        run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+        let before = log.borrow().len();
+        dispatch_event(&stores, target, "click", "cb-target");
+        let slice = log.borrow()[before..].to_vec();
+        slice
+    };
+    assert_eq!(
+        checked_case,
+        vec![
+            "closest:cb-target:.zenThemeMarketplaceItemPreferenceCheckbox",
+            "get_attr:q:.zenThemeMarketplaceItemPreferenceCheckbox:zen-pref:pref-key",
+            "has_attr:q:.zenThemeMarketplaceItemPreferenceCheckbox:checked:true",
+            "attr_set:q:.zenThemeMarketplaceItemPreferenceCheckbox:checked:true",
+            "set_bool_pref:pref-key:false",
+        ],
+        "checked -> set + false"
+    );
+}
+
+// Branch: the string input placeholder (:653-660) — placeholder truthy
+// -> verbatim attribute; None/empty -> the l10n default.
+#[test]
+fn branch_string_placeholder_and_l10n() {
+    let log = new_log();
+    let stores = Stores::new();
+    let prefs = vec![
+        string_pref("a.one", "A", Some("ph"), None),
+        string_pref("b.two", "B", None, None),
+        string_pref("c.three", "C", Some(""), None),
+    ];
+    run_build_mods_list(&log, &stores, &retro_mods(), &prefs, &Cfg::default());
+    let entries = log.borrow();
+    assert!(
+        entries.iter().any(|e| e.ends_with(":placeholder:ph")),
+        "placeholder -> verbatim attribute"
+    );
+    assert_eq!(
+        entries
+            .iter()
+            .filter(|e| e.ends_with(":zen-theme-marketplace-input-default-placeholder"))
+            .count(),
+        2,
+        "None and empty placeholder -> l10n default"
+    );
+}
+
+// Branch: the string change handler (:662-680) — non-empty value sets
+// the dashed custom property; empty value removes it; the handler is
+// wrapped in the 500 ms debounce.
+#[test]
+fn branch_string_change_style_set_and_remove() {
+    let log = new_log();
+    let stores = Stores::new();
+    let mut cfg = Cfg::default();
+    cfg.typed_value = "hello".to_string();
+    run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+    assert!(
+        log.borrow().iter().any(|e| e == "debounce:500"),
+        "change handler debounced"
+    );
+    let before = log.borrow().len();
+    dispatch_event(&stores, "e19", "change", "input-target");
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "get_value:input-target:hello",
+            "set_str_pref:custom.text:hello",
+            "dnrb:true",
+            "trigger_update",
+            "query_root:root",
+            "style_set:root:--custom-text:hello",
+        ]
+        .map(String::from)
+    );
+
+    let log = new_log();
+    let stores = Stores::new();
+    let mut cfg = Cfg::default();
+    cfg.typed_value = String::new();
+    run_build_mods_list(&log, &stores, &retro_mods(), &retro_prefs(), &cfg);
+    let before = log.borrow().len();
+    dispatch_event(&stores, "e19", "change", "input-target");
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "get_value:input-target:",
+            "set_str_pref:custom.text:",
+            "dnrb:true",
+            "trigger_update",
+            "query_root:root",
+            "style_remove:root:--custom-text",
+        ]
+        .map(String::from),
+        "empty value -> style remove"
+    );
+}
+
+// Branch: the switch default arm (:699-703) — unknown type warns
+// verbatim and skips; no preference container is built for it.
+#[test]
+fn branch_unknown_pref_type_warn_skip() {
+    let log = new_log();
+    let stores = Stores::new();
+    let prefs = vec![ModPreference {
+        property: "x".to_string(),
+        label: "X".to_string(),
+        pref_type: "weird".to_string(),
+        placeholder: None,
+        default_value: None,
+        default_bool: None,
+        options: Vec::new(),
+    }];
+    run_build_mods_list(&log, &stores, &retro_mods(), &prefs, &Cfg::default());
+    let entries = log.borrow();
+    assert!(entries.iter().any(|e| e
+        == "warn:[ZenSettings:ZenMods]: Warning, unknown preference type received (weird), skipping."));
+    assert!(
+        !entries.iter().any(|e| e.starts_with("add_class:")),
+        "no container for the unknown type"
+    );
+}
+
+// Branch: the tail (:711-712) — empty mods: create the mod list,
+// replace children with nothing, remove it; empty preferences: no
+// wrapper element at all (:489).
+#[test]
+fn branch_empty_mods_and_prefs_tail() {
+    let log = new_log();
+    let stores = Stores::new();
+    run_build_mods_list(&log, &stores, &[], &[], &Cfg::default());
+    assert_eq!(
+        log.borrow().as_slice(),
+        [
+            "get_mods_list",
+            "get_mods",
+            "create:div:e1",
+            "replace_children:mods-list:e1",
+            "remove:e1",
+        ]
+    );
+
+    let log = new_log();
+    let stores = Stores::new();
+    let mods = vec![mod_entry(
+        "Alpha",
+        None,
+        Some(true),
+        "id-alpha",
+        "d-a",
+        None,
+        false,
+    )];
+    run_build_mods_list(&log, &stores, &mods, &[], &Cfg::default());
+    assert!(
+        !log.borrow().iter().any(|e| e.starts_with("xul:vbox")),
+        "empty preferences -> no wrapper"
+    );
+}

@@ -576,3 +576,198 @@ fn adversarial_payloads_verbatim_no_panic() {
         assert_eq!(entries[11], "arm_timeout:60000");
     }
 }
+
+// ---- P4 RETRO browser/components: per-branch tests for _importThemes ----
+// Host: marketplace.rs :116 (Q0012, zen-settings.js:185-257). Branches:
+// the resolution match — ResolveFile proceeds through the import body
+// then removes the input, ResolveNullAbort/PendingForever abort BEFORE
+// the removal (recorded early-return quirk of `if (!file) { return; }`
+// :234-236); the run outcome (Err -> error write + error box shown,
+// removal still runs); the change/cancel listener effects; and the
+// defensive Option guards on the two boxes (JS would throw a TypeError
+// on `null.hidden` — :193-194 sit OUTSIDE the try).
+
+fn run_import_case(
+    log: &Log,
+    store: &Rc<RefCell<Vec<(String, Callback)>>>,
+    counter: &Rc<RefCell<u64>>,
+    error_box: Option<String>,
+    success_box: Option<String>,
+    event: FileImportEvent,
+    outcome: Result<(), ()>,
+) {
+    import_themes(
+        get_element_handle(log, error_box, success_box),
+        set_box_hidden_handle(log),
+        create_input_handle(log),
+        set_input_type_handle(log),
+        set_input_accept_handle(log),
+        set_input_display_handle(log),
+        set_input_attribute_handle(log),
+        add_listener_handle(log, store),
+        arm_timeout_handle(log, store, counter),
+        clear_timeout_handle(log),
+        click_handle(log),
+        warn_handle(log),
+        error_handle(log),
+        remove_handle(log),
+        event,
+        run_import_handle(log, outcome),
+    );
+}
+
+fn new_counter() -> Rc<RefCell<u64>> {
+    Rc::new(RefCell::new(0))
+}
+
+// Branch: FileSelected + Ok (:231-244, :254-256) -> run_import, then the
+// input removal; no error write anywhere.
+#[test]
+fn branch_file_selected_ok_removes_input() {
+    let log = new_log();
+    let store = new_store();
+    run_import_case(
+        &log,
+        &store,
+        &new_counter(),
+        Some("error-box".to_string()),
+        Some("success-box".to_string()),
+        FileImportEvent::FileSelected,
+        Ok(()),
+    );
+    let entries = log.borrow();
+    assert_eq!(entries.len(), 16, "14 skeleton + run_import + remove");
+    assert_eq!(entries[14], "run_import");
+    assert_eq!(entries[15], "remove:file-input");
+    assert!(
+        !entries.iter().any(|e| e.starts_with("error:")),
+        "no error write on success"
+    );
+}
+
+// Branch: FileSelected + Err (:246-252) -> the verbatim error message +
+// error box shown, THEN the removal still runs (the remove sits after
+// the try/catch).
+#[test]
+fn branch_file_selected_err_error_box_then_remove() {
+    let log = new_log();
+    let store = new_store();
+    run_import_case(
+        &log,
+        &store,
+        &new_counter(),
+        Some("error-box".to_string()),
+        Some("success-box".to_string()),
+        FileImportEvent::FileSelected,
+        Err(()),
+    );
+    let entries = log.borrow();
+    assert_eq!(entries.len(), 18);
+    assert_eq!(entries[14], "run_import");
+    assert_eq!(entries[15], format!("error:{IMPORT_ERROR}"));
+    assert_eq!(entries[16], "hidden:error-box:false");
+    assert_eq!(entries[17], "remove:file-input");
+}
+
+// Branch: TimeoutReached -> ResolveNullAbort -> early return BEFORE the
+// removal (:234-236 quirk): no run_import, no remove; the armed timeout
+// callback warns verbatim when fired.
+#[test]
+fn branch_timeout_abort_skips_removal() {
+    let log = new_log();
+    let store = new_store();
+    run_import_case(
+        &log,
+        &store,
+        &new_counter(),
+        Some("error-box".to_string()),
+        Some("success-box".to_string()),
+        FileImportEvent::TimeoutReached,
+        Ok(()),
+    );
+    let entries = log.borrow();
+    assert_eq!(entries.len(), 14, "skeleton only");
+    assert!(
+        !entries
+            .iter()
+            .any(|e| e == "run_import" || e.starts_with("remove:")),
+        "abort skips the import body and the removal"
+    );
+    drop(entries);
+    fire_by_name(&store, "timeout");
+    let entries = log.borrow();
+    assert_eq!(entries[14], format!("warn:{TIMEOUT_WARN}"));
+}
+
+// Branch: Cancelled -> PendingForever (the cancel listener never
+// resolves — recorded quirk :223-226) -> early return, no removal; the
+// cancel callback warns + clears the armed timeout when fired.
+#[test]
+fn branch_cancelled_pending_skips_removal() {
+    let log = new_log();
+    let store = new_store();
+    run_import_case(
+        &log,
+        &store,
+        &new_counter(),
+        Some("error-box".to_string()),
+        Some("success-box".to_string()),
+        FileImportEvent::Cancelled,
+        Ok(()),
+    );
+    let entries = log.borrow();
+    assert_eq!(entries.len(), 14, "skeleton only");
+    drop(entries);
+    fire_by_name(&store, "cancel");
+    let entries = log.borrow();
+    assert_eq!(entries[14], format!("warn:{CANCEL_WARN}"));
+    assert_eq!(entries[15], "clear_timeout:1");
+}
+
+// Branch: the change listener (:207-214) clears the armed timeout —
+// recorded dead-guard quirk: `if (timeout)` is always true at fire time
+// because arm_timeout ran during setup.
+#[test]
+fn branch_change_listener_clears_armed_timeout() {
+    let log = new_log();
+    let store = new_store();
+    run_import_case(
+        &log,
+        &store,
+        &new_counter(),
+        Some("error-box".to_string()),
+        Some("success-box".to_string()),
+        FileImportEvent::FileSelected,
+        Ok(()),
+    );
+    let before = log.borrow().len();
+    fire_by_name(&store, "change");
+    assert_eq!(log.borrow()[before..], ["clear_timeout:1".to_string()]);
+}
+
+// Branch (defensive divergence, pinned): both boxes missing -> the port
+// skips the hidden writes silently; JS `successBox.hidden = true`
+// (:193, outside the try) would throw a TypeError on null. The rest of
+// the skeleton is unchanged.
+#[test]
+fn branch_missing_boxes_skip_hidden_writes() {
+    let log = new_log();
+    let store = new_store();
+    run_import_case(
+        &log,
+        &store,
+        &new_counter(),
+        None,
+        None,
+        FileImportEvent::FileSelected,
+        Ok(()),
+    );
+    let entries = log.borrow();
+    assert!(
+        !entries.iter().any(|e| e.starts_with("hidden:")),
+        "no hidden writes without boxes"
+    );
+    assert_eq!(entries.len(), 14, "skeleton minus the two hidden writes");
+    assert_eq!(entries[12], "run_import");
+    assert_eq!(entries[13], "remove:file-input");
+}

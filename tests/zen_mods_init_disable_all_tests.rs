@@ -364,3 +364,123 @@ fn adversarial_payloads_verbatim_no_panic() {
         );
     }
 }
+
+// ---- P4 RETRO browser/components: per-branch tests for _initDisableAll ----
+// Host: marketplace.rs :202 (Q0004, zen-settings.js:109-142). Branches:
+// the pref read drives pressed + the initial l10n suffix (both ternary
+// arms :119/:123), the tail guard writes display "none" only when mods
+// are disabled (:137-139), and the toggle listener mirrors `pressed`
+// through the display ternary, the setBoolPref negation and the l10n
+// suffix (:126-135).
+
+// Branch: pref false -> pressed true, l10n "enabled", NO tail display
+// write (the :137-139 guard stays silent).
+#[test]
+fn branch_pref_false_no_tail_write() {
+    let log = new_log();
+    let store = new_store();
+    let returned = init_disable_all(
+        get_bool_pref_handle(&log, false),
+        create_toggle_handle(&log, "toggle-token".to_string()),
+        set_class_name_handle(&log),
+        set_pressed_handle(&log),
+        set_l10n_handle(&log),
+        add_toggle_listener_handle(&log, &store),
+        set_mods_display_handle(&log),
+        set_bool_pref_handle(&log),
+    );
+    assert_eq!(returned, "toggle-token");
+    assert_eq!(store.borrow().len(), 1, "listener registered");
+    let entries = log.borrow();
+    assert!(entries.contains(&"pressed:toggle-token:true".to_string()));
+    assert!(entries.contains(&"l10n:toggle-token:zen-theme-disable-all-enabled".to_string()));
+    assert!(
+        !entries.iter().any(|e| e.starts_with("mods_display")),
+        "no tail write when mods enabled"
+    );
+}
+
+// Branch: pref true -> pressed false, l10n "disabled" AND the tail guard
+// writes display "none" (:137-139).
+#[test]
+fn branch_pref_true_tail_display_none() {
+    let log = new_log();
+    let store = new_store();
+    init_disable_all(
+        get_bool_pref_handle(&log, true),
+        create_toggle_handle(&log, "toggle-token".to_string()),
+        set_class_name_handle(&log),
+        set_pressed_handle(&log),
+        set_l10n_handle(&log),
+        add_toggle_listener_handle(&log, &store),
+        set_mods_display_handle(&log),
+        set_bool_pref_handle(&log),
+    );
+    let entries = log.borrow();
+    assert!(entries.contains(&"pressed:toggle-token:false".to_string()));
+    assert!(entries.contains(&"l10n:toggle-token:zen-theme-disable-all-disabled".to_string()));
+    assert_eq!(
+        entries.last().map(String::as_str),
+        Some("mods_display:none"),
+        "tail guard is the last write"
+    );
+}
+
+// Branch: listener fired with pressed=true (:126-135) -> display "",
+// setBoolPref(false) = !pressed, l10n "enabled". Run with pref true so
+// the tail write stays distinguishable from the listener writes.
+#[test]
+fn branch_listener_pressed_true_mirror() {
+    let log = new_log();
+    let store = new_store();
+    init_disable_all(
+        get_bool_pref_handle(&log, true),
+        create_toggle_handle(&log, "toggle-token".to_string()),
+        set_class_name_handle(&log),
+        set_pressed_handle(&log),
+        set_l10n_handle(&log),
+        add_toggle_listener_handle(&log, &store),
+        set_mods_display_handle(&log),
+        set_bool_pref_handle(&log),
+    );
+    let before = log.borrow().len();
+    fire_toggle_listener(&store, true);
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "mods_display:",
+            "set_pref:zen.themes.disable-all:false",
+            "l10n:toggle-token:zen-theme-disable-all-enabled",
+        ]
+        .map(String::from)
+    );
+}
+
+// Branch: listener fired with pressed=false (:126-135) -> display
+// "none", setBoolPref(true) = !pressed, l10n "disabled".
+#[test]
+fn branch_listener_pressed_false_mirror() {
+    let log = new_log();
+    let store = new_store();
+    init_disable_all(
+        get_bool_pref_handle(&log, false),
+        create_toggle_handle(&log, "toggle-token".to_string()),
+        set_class_name_handle(&log),
+        set_pressed_handle(&log),
+        set_l10n_handle(&log),
+        add_toggle_listener_handle(&log, &store),
+        set_mods_display_handle(&log),
+        set_bool_pref_handle(&log),
+    );
+    let before = log.borrow().len();
+    fire_toggle_listener(&store, false);
+    assert_eq!(
+        log.borrow()[before..],
+        [
+            "mods_display:none",
+            "set_pref:zen.themes.disable-all:true",
+            "l10n:toggle-token:zen-theme-disable-all-disabled",
+        ]
+        .map(String::from)
+    );
+}

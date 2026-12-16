@@ -545,3 +545,178 @@ fn adversarial_payloads_verbatim_no_panic() {
         );
     }
 }
+
+// ---- P4 RETRO browser/components: per-branch tests for _exportThemes ----
+// Host: marketplace.rs :256 (Q0014, zen-settings.js:259-306). Branches:
+// the guard `(result === returnOK || result === returnReplace) &&
+// fp.file` — both `||` arms write, a non-matching result short-circuits
+// BEFORE the file access, a matching result with a falsy file skips the
+// write silently (no catch); the per-step catch routing; and the
+// defensive Option guards on the two boxes (JS `null.hidden` would throw
+// — :267-268 sit OUTSIDE the try).
+
+// Branch: the SECOND `||` arm — result === returnReplace writes + shows
+// the success box (:291-298).
+#[test]
+fn branch_return_replace_writes() {
+    let log = new_log();
+    run_domain_case(
+        &log,
+        FailStep::None,
+        "returnReplace",
+        "returnOK",
+        "returnReplace",
+        Some("chosen-path".to_string()),
+    );
+    let mut expected = Vec::new();
+    reference_export_themes(&mut expected, FailStep::None, true, Some("chosen-path"));
+    assert_eq!(log.borrow().as_slice(), expected.as_slice());
+}
+
+// Branch: a non-matching result short-circuits BEFORE the file access —
+// no picker_file call, no write, no success, and NO catch (:291-295).
+#[test]
+fn branch_result_other_short_circuits_before_file() {
+    let log = new_log();
+    run_domain_case(
+        &log,
+        FailStep::None,
+        "other",
+        "returnOK",
+        "returnReplace",
+        Some("chosen-path".to_string()),
+    );
+    let entries = log.borrow();
+    assert_eq!(entries.len(), 12, "skeleton through open_picker only");
+    assert!(
+        !entries.iter().any(|e| e.starts_with("picker_file")
+            || e.starts_with("write_utf8")
+            || e.starts_with("error")
+            || e == "hidden:success-box:false"),
+        "non-matching result stops before the file guard"
+    );
+}
+
+// Branch: matching result but fp.file falsy — the write is skipped
+// SILENTLY (no error box, no catch) (:294-298).
+#[test]
+fn branch_no_file_silent_skip() {
+    let log = new_log();
+    run_domain_case(
+        &log,
+        FailStep::None,
+        "returnOK",
+        "returnOK",
+        "returnReplace",
+        None,
+    );
+    let mut expected = Vec::new();
+    reference_export_themes(&mut expected, FailStep::None, true, None);
+    let entries = log.borrow();
+    assert_eq!(entries.as_slice(), expected.as_slice());
+    assert!(
+        !entries.iter().any(|e| e.starts_with("write_utf8")
+            || e.starts_with("error")
+            || e == "hidden:success-box:false"),
+        "no file -> silent skip"
+    );
+}
+
+// Branch: a writeUTF8 failure routes to the catch — error message +
+// error box shown; the success write (:297) never runs.
+#[test]
+fn branch_write_err_no_success_write() {
+    let log = new_log();
+    run_domain_case(
+        &log,
+        FailStep::WriteUtf8,
+        "returnOK",
+        "returnOK",
+        "returnReplace",
+        Some("chosen-path".to_string()),
+    );
+    let entries = log.borrow();
+    assert_eq!(entries.len(), 16);
+    assert_eq!(entries[14], format!("error:{EXPORT_ERROR}"));
+    assert_eq!(entries[15], "hidden:error-box:false");
+    assert!(
+        !entries.iter().any(|e| e == "hidden:success-box:false"),
+        "success never shown on write failure"
+    );
+}
+
+// Branch: EVERY per-step failure routes to the same catch tail — the
+// error message + error box shown, success never shown.
+#[test]
+fn branch_catch_each_step_error_box() {
+    for fail in [
+        FailStep::GetModsJson,
+        FailStep::CreatePicker,
+        FailStep::InitPicker,
+        FailStep::DefaultString,
+        FailStep::DefaultExtension,
+        FailStep::AppendFilter,
+        FailStep::AppendFilters,
+        FailStep::OpenPicker,
+        FailStep::WriteUtf8,
+    ] {
+        let log = new_log();
+        run_domain_case(
+            &log,
+            fail,
+            "returnOK",
+            "returnOK",
+            "returnReplace",
+            Some("chosen-path".to_string()),
+        );
+        let entries = log.borrow();
+        assert_eq!(
+            entries[entries.len() - 2],
+            format!("error:{EXPORT_ERROR}"),
+            "catch error for {fail:?}"
+        );
+        assert_eq!(
+            entries[entries.len() - 1],
+            "hidden:error-box:false",
+            "catch tail for {fail:?}"
+        );
+        assert!(
+            !entries.iter().any(|e| e == "hidden:success-box:false"),
+            "no success for {fail:?}"
+        );
+    }
+}
+
+// Branch (defensive divergence, pinned): both boxes missing -> the port
+// skips every hidden write silently; JS `successBox.hidden = true`
+// (:267, outside the try) would throw a TypeError on null. The export
+// body itself runs unchanged (the write still happens).
+#[test]
+fn branch_missing_boxes_skip_hidden_writes() {
+    let log = new_log();
+    export_themes(
+        get_element_handle(&log, None, None),
+        set_box_hidden_handle(&log),
+        get_mods_json_handle(&log, Ok("{mods}".to_string())),
+        create_picker_handle(&log, Ok("file-picker".to_string())),
+        init_picker_handle(&log, Ok(())),
+        set_default_string_handle(&log, Ok(())),
+        set_default_extension_handle(&log, Ok(())),
+        append_filter_handle(&log, Ok(())),
+        append_filters_handle(&log, Ok(())),
+        open_picker_handle(&log, Ok("returnOK".to_string())),
+        picker_file_handle(&log, Some("chosen-path".to_string())),
+        write_utf8_handle(&log, Ok(())),
+        error_handle(&log),
+        "returnOK".to_string(),
+        "returnReplace".to_string(),
+    );
+    let entries = log.borrow();
+    assert!(
+        !entries.iter().any(|e| e.starts_with("hidden:")),
+        "no hidden writes without boxes"
+    );
+    assert_eq!(entries.len(), 12, "2 gets + 10 body steps");
+    assert!(entries.contains(&"write_utf8:file-picker:chosen-path:{mods}".to_string()));
+    assert!(!entries.iter().any(|e| e.starts_with("error")));
+}
