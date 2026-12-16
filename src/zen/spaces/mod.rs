@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room Rust rewrite; no original code copied.
+pub mod accent_color;
 pub mod change_listeners;
 pub mod collapsible_pins;
 pub mod color_compositing;
@@ -22,11 +23,13 @@ pub mod tab_switch;
 pub mod tests;
 pub mod theme_structure;
 pub mod theme_values;
+pub mod wave_path;
 pub mod window_resize;
 pub mod workspace;
 pub mod workspace_creation;
 use workspace::Icon;
 
+pub use accent_color::resolve_system_accent_color;
 pub use change_listeners::{add_change_listeners, ChangeListener, ChangeListenerOptions};
 pub use color_compositing::{
     blend_colors, composite_exact, composite_over_underlay, contrast_ratio, luminance,
@@ -87,6 +90,7 @@ pub use theme_values::{
     color_harmonies, get_toolbar_modified_base, get_toolbar_modified_base_raw, themed_colors,
     underlay, ColorHarmony,
 };
+pub use wave_path::{interpolate_wave_path, WavePoint, K_WAVE_REFERENCE_Y};
 pub use window_resize::{
     on_window_resize, ResizeEvent, ResizeIcon, ResizeIconWidth, ResizeInput, ResizeOverflow,
     ResizeResult,

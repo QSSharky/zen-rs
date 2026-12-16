@@ -31,8 +31,13 @@ use super::gradient_alpha::{layer_alpha, translucent_layer_alpha, window_alpha};
 /// that domain JS switches to exponential notation (`1e-7` -> `"1e-7"`,
 /// `1e21` -> `"1e+21"`) while Rust `Display` stays decimal — recorded as a
 /// domain limit, the pipeline never leaves it (channels 0–255-scale,
-/// alphas 0–1).
-fn js_number_to_string(x: f64) -> String {
+/// alphas 0–1). `pub(crate)` since B093 (the B091 `js_to_fixed`
+/// single-source precedent): the wave-path family
+/// (`wave_path::interpolate_wave_path`, Q2511) reuses it for its template
+/// literals — the wave domain CAN leave [1e-6, 1e21), so the divergence
+/// is pinned in the wave-path tests (probe N2: JS "1e-7" vs Rust
+/// "0.0000001") and recorded in FINDINGS B093.
+pub(crate) fn js_number_to_string(x: f64) -> String {
     if x.is_nan() {
         return "NaN".to_string();
     }
