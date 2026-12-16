@@ -185,3 +185,7 @@ pub fn add_custom_color(color: &str, color_opacity: Option<f64>) -> Option<AddCu
 fn is_ascii_hex_3_to_6(color: &str) -> bool {
     (3..=6).contains(&color.len()) && color.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
+
+#[cfg(test)]
+#[path = "gradient_generator_branch_tests.rs"]
+mod gradient_generator_branch_tests;

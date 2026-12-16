@@ -226,3 +226,41 @@ fn security_inert_payloads_no_unsafe_no_panic_no_unknown_kind() {
     let _ = add_custom_color("javascript:alert(1)", Some(0.5));
     let _ = add_custom_color("; rm -rf /", Some(0.5));
 }
+
+#[test]
+fn branch_negative_opacity_appends_dash_hex() {
+    // JS: Math.round(-1.0 * 255) = -255 → (-255).toString(16) = "-ff" →
+    // padStart(2, "0") is a no-op (length 3) → toUpperCase "-FF" → append.
+    assert_eq!(
+        add_custom_color("#123456", Some(-1.0))
+            .map(|value| value.color)
+            .unwrap_or_default(),
+        "#123456-FF"
+    );
+}
+
+#[test]
+fn branch_negative_tiny_opacity_rounds_to_zero_suffix() {
+    // Math.round(-0.001 * 255) = -0 → `-0 < 0` is false → the positive
+    // format arm ("00"); JS (-0).toString(16) = "0" → padStart "00".
+    assert_eq!(
+        add_custom_color("#123456", Some(-0.001))
+            .map(|value| value.color)
+            .unwrap_or_default(),
+        "#12345600"
+    );
+}
+
+#[test]
+fn branch_non_finite_negative_opacity_skips_append() {
+    // Rust-only `is_finite` guard: f64::NEG_INFINITY * 255 = -inf → no
+    // append ("#123456" unchanged). JS would append "-INFINITY" here
+    // ((-inf).toString(16)); divergence recorded in FINDINGS — a UI
+    // opacity input cannot produce non-finite values.
+    assert_eq!(
+        add_custom_color("#123456", Some(f64::NEG_INFINITY))
+            .map(|value| value.color)
+            .unwrap_or_default(),
+        "#123456"
+    );
+}

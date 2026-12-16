@@ -33,68 +33,6 @@ impl nsZenWorkspace {
         0
     }
 
-    pub fn on_window_resize(&self, _event: Option<&str>) {
-        if let Some(event) = _event {
-            if event == "window" {
-                println!("Window resize event received");
-            }
-        }
-        println!("Updating tabs toolbar and checking workspace icons overflow...");
-
-        // Mocking the parent element and its children
-        let mut parent_icons = self.workspace_icons.clone();
-
-        // Mocking gZenPinnedTabManager.expandedSidebarMode
-        let expanded_sidebar_mode = false; // Mocked
-
-        if !expanded_sidebar_mode {
-            for icon in &mut parent_icons {
-                if icon.tag_name == "toolbarbutton" {
-                    icon.width = 0; // Reset to default size when in expanded mode
-                }
-            }
-            println!("Removing icons-overflow attribute");
-            return;
-        }
-
-        let max_button_size = 34; // `"macosx"=="macosx"` always true; mocked logic simplified. No `clippy::eq_op`.
-        let min_button_size = max_button_size / 2;
-        let separation = 3;
-
-        // Calculate the total width needed for all icons
-        let total_width: i32 = parent_icons
-            .iter()
-            .map(|icon| {
-                if icon.tag_name == "toolbarbutton" {
-                    min_button_size + separation
-                } else {
-                    0
-                }
-            })
-            .sum();
-
-        // Check if the total width exceeds the parent's width.
-        let parent_width = 1000; // Mocked from window.windowUtils.getBoundsWithoutFlushing
-
-        if total_width > parent_width {
-            println!("Setting icons-overflow to true");
-        } else {
-            println!("Removing icons-overflow attribute");
-        }
-
-        // Set the width of each icon to the maximum size they can fit on
-        let width_per_button = ((parent_width - separation * (parent_icons.len() as i32 - 1))
-            as f32
-            / parent_icons.len() as f32)
-            .max(min_button_size as f32) as i32;
-
-        for icon in &mut parent_icons {
-            if icon.tag_name == "toolbarbutton" {
-                icon.width = std::cmp::min(width_per_button, max_button_size) as i32;
-            }
-        }
-    }
-
     pub fn fix_tab_insert_location(&self, _tab: &str) {
         println!("Fixing tab insert location...");
         // Mocking tab attributes

@@ -9,7 +9,9 @@ pub mod gradient_generator;
 pub mod popup_listeners;
 pub mod scrollbox;
 pub mod space_icons;
+pub mod tab_switch;
 pub mod tests;
+pub mod window_resize;
 pub mod workspace;
 pub mod workspace_creation;
 use workspace::Icon;
@@ -22,6 +24,13 @@ pub use gradient_generator::{
 pub use popup_listeners::{add_popup_listeners, PopupListenerRegistration, PopupListeners};
 pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
 pub use space_icons::{active_index, WorkspaceButton};
+pub use tab_switch::{
+    switch_tab_if_needed, SwitchTab, SwitchTabDocumentGlobal, SwitchTabInput, SwitchTabResult,
+};
+pub use window_resize::{
+    on_window_resize, ResizeEvent, ResizeIcon, ResizeIconWidth, ResizeInput, ResizeOverflow,
+    ResizeResult,
+};
 pub use workspace::nsZenWorkspace;
 pub use workspace_creation::{connected_move_callback, ElementMoveDisposition};
 
@@ -34,6 +43,7 @@ pub struct ZenSpaceManager {
     pub _has_initialized_tabs_strip: bool,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Workspace {
     pub uuid: String,
     pub container_tab_id: usize,
@@ -48,17 +58,6 @@ impl ZenSpaceManager {
             _processing_resize: false,
             _workspace_cache: None,
             _has_initialized_tabs_strip: false,
-        }
-    }
-
-    pub fn switch_tab_if_needed(&self, _tab: &str) {
-        println!("Switching tab if needed...");
-        // Mocking tab validity check
-        let is_valid = true;
-        if is_valid {
-            println!("Setting gBrowser.selectedTab");
-        } else {
-            println!("Tab is no longer valid, cannot select it");
         }
     }
 
@@ -79,62 +78,6 @@ impl ZenSpaceManager {
         match workspace {
             Some(w) => w.container_tab_id,
             None => 0,
-        }
-    }
-
-    pub fn on_window_resize(&self, _event: Option<&str>) {
-        if let Some(event) = _event {
-            if event == "window" {
-                println!("Window resize event received");
-            }
-        }
-        println!("Updating tabs toolbar and checking workspace icons overflow...");
-
-        // Mocking the parent element and its children
-        let mut parent_icons = self.workspace_icons.clone();
-
-        // Mocking gZenPinnedTabManager.expandedSidebarMode
-        let expanded_sidebar_mode = false; // Mocked
-
-        if !expanded_sidebar_mode {
-            for icon in &mut parent_icons {
-                if icon.tag_name == "toolbarbutton" {
-                    icon.width = 0; // Reset to default size when in expanded mode
-                }
-            }
-            println!("Removing icons-overflow attribute");
-            return;
-        }
-
-        let max_button_size = 34; // `"macosx"=="macosx"` always true; mocked logic simplified. No `clippy::eq_op`.
-        let min_button_size = max_button_size / 2;
-        let separation = 3;
-
-        // Calculate the total width needed for all icons
-        let total_width: i32 = parent_icons
-            .iter()
-            .map(|_: &Icon| min_button_size + separation)
-            .sum();
-
-        // Check if the total width exceeds the parent's width.
-        let parent_width = 1000; // Mocked from window.windowUtils.getBoundsWithoutFlushing
-
-        if total_width > parent_width {
-            println!("Setting icons-overflow to true");
-        } else {
-            println!("Removing icons-overflow attribute");
-        }
-
-        // Set the width of each icon to the maximum size they can fit on
-        let width_per_button = ((parent_width - separation * (parent_icons.len() as i32 - 1))
-            as f32
-            / parent_icons.len() as f32)
-            .max(min_button_size as f32) as i32;
-
-        for icon in &mut parent_icons {
-            if icon.tag_name == "toolbarbutton" {
-                icon.width = std::cmp::min(width_per_button, max_button_size) as i32;
-            }
         }
     }
 

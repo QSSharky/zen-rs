@@ -23,22 +23,10 @@ mod tests {
     }
 
     #[test]
-    fn test_workspace_manager_switch_tab_if_needed() {
-        let manager = ZenSpaceManager::new();
-        manager.switch_tab_if_needed("test_tab");
-    }
-
-    #[test]
     fn test_ns_zen_workspace_new() {
         let ws = nsZenWorkspace::new();
         assert_eq!(ws.markup, "");
         assert!(ws.applied_palette.is_none());
-    }
-
-    #[test]
-    fn test_ns_zen_workspace_on_window_resize() {
-        let ws = nsZenWorkspace::new();
-        ws.on_window_resize(Some("window"));
     }
 
     #[test]
