@@ -13,6 +13,7 @@ pub mod geometry;
 pub mod gradient_alpha;
 pub mod gradient_generator;
 pub mod gradient_pipeline;
+pub mod manager_getters;
 pub mod media_queries;
 pub mod overlay_math;
 pub mod paint_pipeline;
@@ -52,6 +53,10 @@ pub use gradient_generator::{
     CustomColorListItem,
 };
 pub use gradient_pipeline::{get_gradient, K_CUSTOM_GRADIENT_ANGLE};
+pub use manager_getters::{
+    get_current_essentials_container, get_current_space_container_id, should_animate_essentials,
+    space_container_id, tabbox_children, tabbox_children_without_empty,
+};
 pub use media_queries::{is_mica, media_query, MediaQueryList, K_MICA_QUERY};
 pub use overlay_math::{
     base_mix_at, mix_base, overlay_layers, solve_overlay_stop, K_BASE_GRADIENT_END,
