@@ -12,6 +12,7 @@ pub mod geometry;
 pub mod gradient_alpha;
 pub mod gradient_generator;
 pub mod media_queries;
+pub mod overlay_math;
 pub mod paint_pipeline;
 pub mod picker_actions;
 pub mod popup_listeners;
@@ -47,6 +48,10 @@ pub use gradient_generator::{
     CustomColorListItem,
 };
 pub use media_queries::{is_mica, media_query, MediaQueryList, K_MICA_QUERY};
+pub use overlay_math::{
+    base_mix_at, solve_overlay_stop, K_BASE_GRADIENT_END, K_BASE_GRADIENT_START,
+    K_OVERLAY_MAX_ALPHA, K_OVERLAY_REFERENCE_ASPECT,
+};
 pub use paint_pipeline::{
     can_be_transparent, color_stop, is_translucent, paint, paint_alpha, painted_stop,
 };

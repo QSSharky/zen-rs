@@ -62,7 +62,13 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: одобрение seam-дизайна (или full MediaQueryList-шов с идентичностью/liveness).
 - Альтернативы: (a) минимальный Copy-шов + снапшот (default — применён); (b) Rc-идентичный live-шов (сложнее, liveness всё равно платформен); (c) flat re-export invalidate (ломает baseline +1 warning — отклонено).
 
-Открытых вопросов: 7 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 05:05, B090] overlay-math: paint fan-out шов (8 аргументов) + js_min/js_max zero-tie правила?
+- Контекст: пара B090 (`baseMixAt` :1659/Q2467 easy, `solveOverlayStop` :1710/Q2469 medium → модуль `overlay_math.rs`): (1) `solveOverlayStop` вызывает DONE-порты `paint` (paint_pipeline, 6 аргументов) и `mix_in_linear` — флэт fan-out швов (for_toolbar/allow_transparency_on_sidebar/can_be_transparent/layer_intensity/underlay) даёт сигнатуре 8 аргументов → clippy::too_many_arguments (baseline 192 Δ0 сломается без allow); (2) JS `Math.min/max` — NaN-пропагация (Rust `f64::min/max` расходится: возвращает не-NaN операнд) И ±0 tie (Rust неопределён): проба запинула `max(0,-0)=+0`, `max(-0,0)=+0`, `max(-0,-0)=-0`; `min(0,-0)=-0`, `min(-0,0)=-0` — существующие приватные js_min/js_max (welcome/startup.rs:285, tabs_toolbar.rs:84/93, selector_ops.rs:14) не обрабатывают zero-tie; (3) expected-литералы solve_overlay_stop требуют реальной цепочки DONE-примитивов (paint/mix_in_linear/layer_alpha/composite_exact/to_linear/to_gamma — каждый запинен своим батчем).
+- Выбранный default: (1) флэт fan-out + `#[allow(clippy::too_many_arguments)]` с обоснованием (прецедент zen/about/update_ops.rs:154); (2) приватные js_min/js_max В overlay_math.rs с NaN-пропагацией И zero-tie правилами из проба (max: +0 кроме (-0,-0); min: -0 кроме (+0,+0)); (3) Node-цепочка (b090_probe2.js) — host-переизживание цепочки, сверенное с пинами B083/B084 (layerAlpha(1)=0.8799999999999999 ≡ 0.87999999999999989 — один double; compositeExact 73.5; toGamma(1)=0.9999999999999999); (4) base_mix_at — ЧИСТО над экспортированными константами (K_OVERLAY_REFERENCE_ASPECT/K_BASE_GRADIENT_START/K_BASE_GRADIENT_END — класс-состояния нет).
+- Что нужно для решения: одобрение allow-атрибута + zero-tie хелперов + методологии цепочки.
+- Альтернативы: (a) применён (default); (b) seam-структа вместо 8 аргументов (ломает флэт-конвенцию paint-семьи); (c) хелперы без zero-tie (расхождение с JS на ±0 — недостижимо в домене вызова, но менее честно).
+
+Открытых вопросов: 8 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 
