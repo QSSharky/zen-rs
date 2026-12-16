@@ -913,3 +913,13 @@
 - **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 3502→**3543/0** (бины 479→**484**); аудит ×2 byte-identical; очередь: DONE=510→**515**/NOT_STARTED=2703→**2698** (ровно +5; ложный DONE=0); queue md5 cb27482c→**b2c7fdff**; sorted 1..2698 непрерывен; cp 2655/**817**/**66**/**615**/**2028** (**30.77%**); cargo audit+deny ok; network 0+self-test; dup 0+self-test + 5 имён (hits 6/4/2/2/3, [DUP]=0); originals 0/0.
 - **Процесс**: 1 компиляторный фикс ALL тестовый (E0594 — id-шов sweep'а стал Fn → Cell-счётчик).
 - **Бэкап**: `/tmp/opencode/pre_b113_20261217_0623/` (lib.rs, GOAL/FINDINGS/QUESTIONS из git HEAD — ДО правок; порядок соблюдён).
+
+## B114: медиа update*-семья (часть 1) Q1911/Q1912 (2026-12-17; continuous-режим /goal; medium-кап 2)
+
+- **Кластер**: `updateMetadata` (:216, Q1911, MEDIUM s7), `updateIcon` (:224, Q1912, MEDIUM s5) — связка metadata→icon (4-я нога updateMetadata ЕСТЬ updateIcon). Medium-кап 2 ≤ 2 соблюдён (остаток update*-семьи Q1913/Q1914/Q1919 — следующая итерация). Порт в `src/zen/media/lib.rs`.
+- **Конвенции**: metadata-поля — Option<String> (JS undefined/null → None); `|| ""`-fallback → `as_deref().unwrap_or("")` (Some("") остаётся "" — результат-эквивалентно falsy); mIconURL — Option<&str> с is_empty-guard (JS `||`: пустая строка falsy → fallback); шаблонные литералы VERBATIM («page-icon:»-префикс, «url(...)»-обёртка).
+- **Квирки-пины** (проба b114_probe.js, Node v24): P1 — порядок [getMetadata, title, artist, updateIcon, updateLabelOverflows]; undefined/empty/null → "" (три варианта fallback); P2 — свой icon побеждает при truthy; missing → url(page-icon:SPEC); empty-string falsy → fallback; spec внутри префикса без экранирования; P3 — chain-пин (metadata→icon) + литералы.
+- **Процесс**: (1) черновик update_icon с dummy-хелпером переписан чисто (match + format! в fallback-arm); (2) бессмысленное утверждение в family-тесте update_metadata убрано (ложный прогон → фикс).
+- **Тесты**: 2 НОВЫХ бина, 18 тестов (9+9): order-пины, fallback-варианты (None/empty), tail-порядок, Unicode-домен, url-обёртка, spec-verbatim, chain end-to-end, purity ×1000, security (формат-инъекция в spec как data).
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 3543→**3561/0** (бины 484→**486**); аудит ×2 byte-identical; очередь: DONE=515→**517**/NOT_STARTED=2698→**2696** (ровно +2; ложный DONE=0); queue md5 b2c7fdff→**d9a49174**; sorted 1..2696 непрерывен; cp 2655/**819**/**66**/**617**/**2026** (**30.85%**); cargo audit+deny ok; network 0+self-test; dup 0+self-test + 2 имени (hits 5/6, [DUP]=0); originals 0/0.
+- **Бэкап**: `/tmp/opencode/pre_b114_20261217_0628/` (lib.rs, GOAL/FINDINGS/QUESTIONS из git HEAD — ДО правок; порядок соблюдён).

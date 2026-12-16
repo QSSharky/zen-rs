@@ -658,3 +658,55 @@ pub fn refresh_toolbar_visibility(
         hide_media_controls();
     }
 }
+
+/// Clean-room `updateMetadata`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:216-222` (Q1911): the
+/// metadata text updater — read the metadata, write title THEN
+/// artist textContent (each with the `|| ""` FALSY fallback:
+/// undefined/empty/null → "" — probe P1b-P1d), then the TWO tail
+/// legs in FIXED order: updateIcon THEN updateLabelOverflows
+/// (P1e). The metadata fields are Option<String> (JS undefined/
+/// null → None); the fallback mapping is `unwrap_or_default`
+/// (Some("") stays "" — the falsy result is identical).
+pub fn update_metadata(
+    get_metadata: impl FnOnce() -> (Option<String>, Option<String>),
+    set_title_text: impl FnOnce(&str),
+    set_artist_text: impl FnOnce(&str),
+    update_icon: impl FnOnce(),
+    update_label_overflows: impl FnOnce(),
+) {
+    // JS: const metadata = this.controller.getMetadata();
+    let (title, artist) = get_metadata();
+    // JS: this.titleEl.textContent = metadata.title || "";
+    set_title_text(title.as_deref().unwrap_or(""));
+    // JS: this.artistEl.textContent = metadata.artist || "";
+    set_artist_text(artist.as_deref().unwrap_or(""));
+    // JS: this.updateIcon();
+    update_icon();
+    // JS: this.updateLabelOverflows();
+    update_label_overflows();
+}
+
+/// Clean-room `updateIcon`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:224-228` (Q1912): the
+/// icon-URL picker + the list-style-image writer. `mIconURL ||
+/// \`page-icon:${spec}\`` — the OWN icon wins when truthy (empty
+/// string is FALSY → fallback — probe P2c); the fallback prefix
+/// `"page-icon:"` is VERBATIM; the final value wraps the URL in
+/// `url(...)` (the template literal at :227).
+pub fn update_icon(
+    m_icon_url: Option<&str>,
+    current_uri_spec: &str,
+    set_list_style_image: impl FnOnce(String),
+) {
+    // JS: const iconURL = this.browser.mIconURL ||
+    //         `page-icon:${this.browser.currentURI.spec}`;
+    let icon_url = match m_icon_url {
+        Some(url) if !url.is_empty() => url.to_string(),
+        // JS: the falsy fallback — the empty string included (P2c).
+        // Template literal `page-icon:${spec}` — VERBATIM prefix.
+        _ => format!("page-icon:{current_uri_spec}"),
+    };
+    // JS: this.focusButton.style.listStyleImage = `url(${iconURL})`;
+    set_list_style_image(format!("url({icon_url})"));
+}
