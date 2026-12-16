@@ -20,7 +20,7 @@ import math
 import os
 import re
 import sys
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUEUE = os.path.join(ROOT, "agent-docs", "FUNCTION_QUEUE.md")
@@ -221,6 +221,23 @@ def self_test():
     if b1 is not None or not (isinstance(l1, str) and l1.startswith("<svg")):
         ok = False
         print("self-test FAIL: single day -> line only, bars None")
+    # Regression 7: UTC-0 day key (user decision 2026-12-16). Anchors
+    # are the migration's real UTC-day boundaries on a UTC+7 machine:
+    # a 02:52 local commit belongs to the PREVIOUS UTC day; the
+    # boundary is 07:00 local = 00:00 UTC.
+    tz7 = timezone(timedelta(hours=7))
+    utc_cases = [
+        (datetime(2026, 12, 13, 2, 52, tzinfo=tz7), "2026-12-12"),   # B059 anchor
+        (datetime(2026, 12, 13, 7, 0, tzinfo=tz7), "2026-12-13"),    # 00:00 UTC boundary
+        (datetime(2026, 12, 14, 5, 2, tzinfo=tz7), "2026-12-13"),    # B077 night anchor
+        (datetime(2026, 12, 15, 2, 12, tzinfo=tz7), "2026-12-14"),   # post-B078 anchor
+        (datetime(2026, 12, 16, 21, 31, tzinfo=tz7), "2026-12-16"),  # B079-tail anchor
+    ]
+    for now, want in utc_cases:
+        got_day = today_utc(now)
+        if got_day != want:
+            ok = False
+            print(f"self-test FAIL: today_utc -> {got_day!r}, want {want!r}")
     if ok:
         print("self-test: ok")
         return 0
@@ -795,6 +812,17 @@ def merge_per_day(snaps):
     return [by_date[d] for d in sorted(by_date)]
 
 
+def today_utc(now=None):
+    """UTC-0 day key for the per-day log (user decision 2026-12-16).
+
+    date.today() is the LOCAL timezone — on UTC+ machines the day
+    rolls over at 17:00 UTC, so late-evening/night commits land on
+    the wrong day. The board must roll over at UTC midnight."""
+    if now is None:
+        now = datetime.now(timezone.utc)
+    return now.astimezone(timezone.utc).date().isoformat()
+
+
 def record_snapshot(snaps, cur):
     """One entry per day: a same-day record refreshes the last
     entry, a new day appends."""
@@ -830,6 +858,8 @@ def main():
     # per-batch keying made the table a per-push enumeration; a day
     # spans batches). Legacy per-batch logs migrate on load; a
     # same-day record refreshes the last entry, a new day appends.
+    # The day key is UTC-0 (user decision 2026-12-16): today_utc(),
+    # not the local date.today().
     snaps = []
     if os.path.exists(HIST):
         try:
@@ -837,7 +867,7 @@ def main():
         except Exception:
             snaps = []
     snaps = merge_per_day(snaps)
-    cur = {"date": date.today().isoformat(), "batch": f"B{g.get('batch', 0):03d}",
+    cur = {"date": today_utc(), "batch": f"B{g.get('batch', 0):03d}",
            "done": done, "not_started": pend, "tests": g.get("tests", ""),
            "total": total}
     snaps = record_snapshot(snaps, cur)
