@@ -23,13 +23,20 @@ pub use child_ops::{
     NotifyPayload, ZapBarEntry, ZapBarUpdatePayload, ZapSelectorAddPayload,
 };
 pub use editor_ops::{
-    is_dark_mode, on_close_pressed, on_font_button_click, on_inspector_button_pressed,
-    on_picker_button_pressed, resolve_font_slot, to_xy, FontClickEvent, OpenerThemePicker,
-    PICKER_MODE_TOGGLE_QUERY,
+    is_dark_mode, on_close_pressed, on_font_button_click, on_font_dropdown_select,
+    on_inspector_button_pressed, on_picker_button_pressed, resolve_font_slot, to_xy,
+    FontClickEvent, OpenerThemePicker, PICKER_MODE_TOGGLE_QUERY,
 };
 pub use lib::ZenBoostsManager;
 pub use lib::{Boost, ZenBoost, ZenBoostStyle};
-pub use manager_ops::{get_active_boost_id, is_safe_shared_selector, url, DomainEntry};
+// store_path is deliberately NOT flat-re-exported: zen::boosts and
+// zen::live_folders both expose `store_path` and zen/mod.rs glob-re-exports
+// both, so a flat name would be an ambiguous glob re-export (cargo warning;
+// the warning count is pinned). Canonical path: zen::boosts::manager_ops::
+// store_path (manager_ops is a pub mod).
+pub use manager_ops::{
+    get_active_boost_id, is_safe_shared_selector, url, DomainEntry, SAVE_FILENAME,
+};
 pub use selector_ops::{cancel_select, clamp, STATE_SELECTING};
 pub use share_dialog::{
     add_event_listener, boost_data, build_smooth_path, distance, signature_mouse_up,

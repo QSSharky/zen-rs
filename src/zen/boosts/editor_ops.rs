@@ -97,3 +97,8 @@ pub fn on_font_button_click(
     let font = get_font_data(event).unwrap_or_default();
     on_font_change(&font);
 }
+
+/// Clean-room `onFontDropdownSelect(event)`. Original `src/zen/boosts/ZenBoostsEditor.mjs:1413-1416` (Q0506, JSDoc `:1409-1412`): the handler reads `event.target` (the font dropdown — "The change event from the font dropdown") and delegates to `this.onFontChange(select.value)` — the select extraction and the NOT_STARTED `onFontChange` are caller seams (on_close_pressed precedent; the sibling on_font_button_click Q0502 sits directly above).
+pub fn on_font_dropdown_select(select_value: &str, on_font_change: impl FnOnce(&str)) {
+    on_font_change(select_value);
+}

@@ -48,3 +48,12 @@ pub fn get_active_boost_id(
 pub fn is_safe_shared_selector(selector: &str) -> bool {
     !selector.trim().is_empty() && !selector.contains('{') && !selector.contains('}')
 }
+
+/// `ZenBoostsManager.sys.mjs:18`, the saveFilename field = "zen-boosts.jsonlz4" — the observed storage-file constant (kbs LEGACY_FILE precedent).
+pub const SAVE_FILENAME: &str = "zen-boosts.jsonlz4";
+
+/// Clean-room the private storePath getter (Q0553). Original `src/zen/boosts/ZenBoostsManager.sys.mjs:532-535` (JSDoc `:529-531`: "@returns {string} The full path to the boost storage file", @private): the getter joins `PathUtils.profileDir` with the saveFilename field via `PathUtils.join` — profileDir and join are caller seams (XPCOM; kbs legacy_file_path / sessionstore store_file_path precedent), the filename is the observed constant.
+#[must_use]
+pub fn store_path(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String {
+    join(profile_dir, SAVE_FILENAME)
+}
