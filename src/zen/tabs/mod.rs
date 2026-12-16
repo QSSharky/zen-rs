@@ -3,10 +3,15 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room Rust rewrite; no original code copied.
+pub mod pinned_tab_events;
 pub mod pinned_tab_listener;
 pub mod pinned_tab_manager;
 pub mod tab_renamer;
 
+pub use pinned_tab_events::{
+    edit_pinned_url, on_pinned_tab_event, EditPinnedTab, EditPinnedUrlInput, EditPinnedUrlResult,
+    PinnedTabEventInput, PinnedTabEventResult, SetPinnedUrlCall,
+};
 pub use pinned_tab_listener::*;
 
 use serde::{Deserialize, Serialize};
