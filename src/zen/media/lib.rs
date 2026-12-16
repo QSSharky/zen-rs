@@ -771,3 +771,88 @@ pub fn update_supported_keys(
         set_disabled(button, !supported);
     }
 }
+
+/// Clean-room `updatePipButton`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:311-324` (Q1919): the
+/// can-pip attribute updater with the SHARING EARLY branch
+/// (probe P1a: removeAttribute("can-pip") + RETURN — the count read
+/// and the toggle NEVER happen for a sharing card). The canPip
+/// formula (:319-321): `totalPipCount === 1` STRICT equality wins
+/// first (P2a/P2b — the pref is irrelevant then), else the fallback
+/// `totalPipDisabled > 0 && respect` (P2c-P2e; `> 0` strict — a
+/// negative count is false, P2g). `lazy.RESPECT_PIP_DISABLED` is a
+/// pref field → bool PARAMETER (B109 prefs-to-params precedent).
+/// The `"can-pip"` literal appears TWICE (remove + toggle) —
+/// VERBATIM; toggleAttribute force mirrors add/remove (P3).
+pub fn update_pip_button(
+    is_sharing: bool,
+    get_eligible_pip_video_count: impl FnOnce() -> (u64, u64),
+    respect_pip_disabled: bool,
+    remove_can_pip: impl FnOnce(),
+    toggle_can_pip: impl FnOnce(bool),
+) {
+    // JS: if (this.isSharing) {
+    //         this.element.removeAttribute("can-pip");
+    //         return;
+    //     }
+    if is_sharing {
+        // JS: the "can-pip" literal — VERBATIM (1st occurrence).
+        remove_can_pip();
+        return;
+    }
+    // JS: const { totalPipCount, totalPipDisabled } =
+    //         PictureInPicture.getEligiblePipVideoCount(this.browser);
+    let (total_pip_count, total_pip_disabled) = get_eligible_pip_video_count();
+    // JS: const canPip = totalPipCount === 1 ||
+    //         (totalPipDisabled > 0 && lazy.RESPECT_PIP_DISABLED);
+    let can_pip = total_pip_count == 1 || (total_pip_disabled > 0 && respect_pip_disabled);
+    // JS: this.element.toggleAttribute("can-pip", canPip);
+    toggle_can_pip(can_pip);
+}
+
+/// Clean-room `onCardVisibilityChanged` (Q1947): the visibility
+/// invalidation pair — updateStack THEN refreshToolbarVisibility
+/// (the source order at :661-662; probe P4a). EXACTLY two legs per
+/// call (P4b). Consumers: setHidden (Q1909 :174/:194), addCard
+/// (Q1949), onCardDestroyed (Q1948) — the family pin.
+pub fn on_card_visibility_changed(
+    update_stack: impl FnOnce(),
+    refresh_toolbar_visibility: impl FnOnce(),
+) {
+    // JS: this.#updateStack();
+    update_stack();
+    // JS: this.#refreshToolbarVisibility();
+    refresh_toolbar_visibility();
+}
+
+/// Clean-room `onCardDestroyed(card)` (Q1948): the map-entry
+/// removal + the UNCONDITIONAL visibility invalidation. The scan
+/// deletes the FIRST entry whose value is identity-equal to the
+/// card and BREAKS (probe P5a/P5d: later equal cards SURVIVE — the
+/// `break` at :669); the visibility leg runs EVEN WHEN no entry
+/// matched (P5b/P5c — the :672 call is outside the loop). The map
+/// is modelled as `&[(key, card)]` pairs (insertion order — the
+/// Map iteration order); the delete seam receives the KEY.
+pub fn on_card_destroyed(
+    entries: &[(u64, u64)],
+    card: u64,
+    delete_key: impl FnOnce(u64),
+    on_card_visibility_changed: impl FnOnce(),
+) {
+    // JS: for (const [key, existing] of this.#cards) {
+    //         if (existing === card) {
+    //             this.#cards.delete(key);
+    //             break;
+    //         }
+    //     }
+    for &(key, existing) in entries {
+        if existing == card {
+            // JS: this.#cards.delete(key);
+            delete_key(key);
+            // JS: break; — ONLY the first match (P5a).
+            break;
+        }
+    }
+    // JS: this.onCardVisibilityChanged(); — UNCONDITIONAL (P5b).
+    on_card_visibility_changed();
+}
