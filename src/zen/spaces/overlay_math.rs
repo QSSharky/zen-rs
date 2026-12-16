@@ -78,7 +78,10 @@ pub const K_OVERLAY_ANGLE: i32 = 180;
 /// `Math.max(-0,0) = +0`, `Math.max(-0,-0) = -0`); non-zero ties are
 /// identical values (first argument). Rust `f64::max` diverges on NaN
 /// (returns the non-NaN operand) and its ±0 tie is unspecified.
-fn js_max(a: f64, b: f64) -> f64 {
+/// `pub(crate)` since B095 (the B091 `js_to_fixed` single-source
+/// precedent): `gradient_pipeline::get_gradient` (Q2476 :1819-1826)
+/// reuses the clamp pair instead of a private copy.
+pub(crate) fn js_max(a: f64, b: f64) -> f64 {
     if a.is_nan() || b.is_nan() {
         f64::NAN
     } else if a < b {
@@ -99,7 +102,10 @@ fn js_max(a: f64, b: f64) -> f64 {
 /// JS `Math.min` (probe-pinned edge table): NaN poisons; zero ties —
 /// `-0` unless BOTH are `+0` (`Math.min(0,-0) = -0`,
 /// `Math.min(-0,0) = -0`); non-zero ties are identical values.
-fn js_min(a: f64, b: f64) -> f64 {
+/// `pub(crate)` since B095 (the B091 `js_to_fixed` single-source
+/// precedent): `gradient_pipeline::get_gradient` (Q2476 :1819-1826)
+/// reuses the clamp pair instead of a private copy.
+pub(crate) fn js_min(a: f64, b: f64) -> f64 {
     if a.is_nan() || b.is_nan() {
         f64::NAN
     } else if a > b {

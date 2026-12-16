@@ -89,10 +89,16 @@ default, допущение явно фиксируется в доках/код
 ## [2026-12-17 06:30, B094] colorToRGB-шов + литералы picker-швов + null-uuid контракт?
 - Контекст: 2 функции B094 (`colorToRGB` :1621/Q2462 s7, `openThemePickerForWorkspace` :2422/Q2506 s9): (1) shape шва `InspectorUtils.colorToRGBA(c, document)` (FFI, document — ambient); (2) openThemePickerForWorkspace — литералы "hidepopovertail" (removeAttribute :2425) и "bottomleft topleft" (openPopup position :2427): через шов-аргументы или caller-capture; (3) P8-пин: JS присваивает null-uuid вербатим — Rust `Workspace.uuid: String` не представляет null; (4) размещение color_to_rgb: theme_structure.rs или color_conversions.rs?
 - Выбранный default: (1) переиспользовать B093-форму `&dyn Fn(&str) -> Option<[f64;3]>` (None ≡ falsy на ГРАНИЦЕ шва — `rgba ?` проверка caller-side; document — ambient, B082-прецедент); (2) ЛИТЕРАЛЫ через шов-аргументы ВЕРБАТИМ (прецедент K_PANEL_OPEN_DELAY_MS literal-arg в handle_panel_open — литерал остаётся на стороне порта и пинится тестом); opaque-хэндлы panel/anchor/event — caller-captured (B089 handle_panel_open конвенция); (3) ambient-контракт: uuid всегда строка (rust-тип Workspace.uuid: String — null нереpresentable), задокументировано в док-комментарии; (4) theme_structure.rs (home GradientColor-схемы + потребитель get_single_rgbcolor в том же модуле).
-- Что нужно для решения: одобрение (1)–(4).
+- Что нужно для решения: одобрение (1)–(4) (шов/литералы/uuid/размещение).
 - Альтернативы: (a) применён (default); (b) литералы caller-captured (теряет вербатим-пин на стороне порта — литерал уезжает в тест/вызывающий код); (c) `Workspace.uuid: Option<String>` (смена shared-типа — ломает B092 owned-value конвенцию + все тесты); (d) color_conversions.rs (но GradientColor-схема owner'ом не является — theme_structure; consumer тоже там); (e) шов с rgba-объектом `{r,g,b}` вместо Option<[f64;3]> (лишний тип — B093-форма уже установлена и запинена).
 
-Открытых вопросов: 12 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 06:45, B095] GradientColor-схема: расширение algorithm/lightness vs GradientSpec-обёртка?
+- Контекст: getGradient (:1776, Q2476) читает поля записи `.algorithm` (:1778 `?? ""`) и `.lightness` (:1779 `?? 50`) — ЕДИНСТВЕННЫЕ entry-level потребители этих полей во всём оригинале (рекон: :869/:1157 — dot-объекты, :2576 — theme.lightness). Варианты: (a) расширить GradientColor полями algorithm: String + lightness: f64 (плоская схема как в JS; ripple = 16 литералов в 7 тест-файлах); (b) локальная обёртка GradientSpec { color, algorithm, lightness } (zero-ripple, но вложенная форма ≠ плоской JS-форме + каждый потребитель раскладывает).
+- Выбранный default: (a) расширение — поля НЕопциональные (прецедент B088 is_primary: вызов :2453-2462 всегда предоставляет оба → ??-дефолты срабатывают ТОЛЬКО на empty-массиве — ambient-контракт, B094 P8-паттерн); плоская схема сохраняет JS-форму (R1-shape fidelity); ripple механический (скрипт-вставка, компиляционная верификация — 0 ошибок).
+- Что нужно для решения: одобрение default (a) либо redirect на (b).
+- Альтернативы: (a) применён (default); (b) GradientSpec-обёртка (zero-ripple, но вложенная форма дивергирует от JS + decompose в каждом потребителе; get_theme generic по T не затрагивается); (c) поля Option<String>/Option<f64> (точная ??-семантика, но Option-шум у всех потребителей + прецедент B088 против); (d) отдельная порт-структура только для getGradient (дубль схемы — нарушает minimal-scope-философию B088).
+
+Открытых вопросов: 13 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 

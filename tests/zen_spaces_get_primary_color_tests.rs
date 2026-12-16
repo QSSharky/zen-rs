@@ -20,6 +20,8 @@ fn entry(c: GradientColorValue, is_primary: bool) -> GradientColor {
         c,
         is_primary,
         is_custom: false,
+        algorithm: String::new(),
+        lightness: 50.0,
     }
 }
 

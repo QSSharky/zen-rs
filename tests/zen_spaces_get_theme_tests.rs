@@ -24,6 +24,8 @@ fn css(c: &str) -> GradientColor {
         c: GradientColorValue::Css(c.to_string()),
         is_primary: false,
         is_custom: false,
+        algorithm: String::new(),
+        lightness: 50.0,
     }
 }
 
@@ -32,6 +34,8 @@ fn rgb(r: f64, g: f64, b: f64) -> GradientColor {
         c: GradientColorValue::Rgb([r, g, b]),
         is_primary: false,
         is_custom: false,
+        algorithm: String::new(),
+        lightness: 50.0,
     }
 }
 

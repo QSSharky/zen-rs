@@ -10,15 +10,17 @@
 //! primary/middle colour accessor (`getPrimaryColor` :2384) and the
 //! dominant-colour resolver (`getMostDominantColor` :1981). B092 adds the
 //! queued `getSingleRGBColor` (Q2471 :1741) — the consumer the minimal
-//! `GradientColor` schema was reserved for (see below). All five are
-//! pure over the gradient-colour entry schema (queue columns dom=no
-//! ffi=no, easy=yes). SEAM DESIGN (QUESTIONS.md B088 entry): the entry
-//! objects are a 7-field schema at the call site (:2453-2462 — `c`,
-//! `isCustom`, `algorithm`, `isPrimary`, `lightness`, `position`, `type`);
-//! this batch pins the MINIMAL `GradientColor` { c, is_primary, is_custom }
-//! covering what these four functions and the queued `getSingleRGBColor`
-//! (Q2471) consume — `algorithm`/`lightness`/`position`/`type` join when
-//! their consumer functions are ported. `getTheme` stays GENERIC over the
+//! `GradientColor` schema was reserved for (see below); B094 adds
+//! `colorToRGB` (Q2462 :1621 — the seam resolver `getSingleRGBColor`
+//! documents). All six are pure over the gradient-colour entry schema.
+//! SEAM DESIGN (QUESTIONS.md B088 entry): the entry objects are a
+//! 7-field schema at the call site (:2453-2462 — `c`, `isCustom`,
+//! `algorithm`, `isPrimary`, `lightness`, `position`, `type`); this batch
+//! pins the MINIMAL `GradientColor` { c, is_primary, is_custom } covering
+//! what these four functions and the queued `getSingleRGBColor` (Q2471)
+//! consume — B095 GREW the schema with `algorithm`/`lightness` (the
+//! `getGradient` Q2476 :1778-1779 consumers; `position`/`type` still join
+//! when their consumer functions are ported). `getTheme` stays GENERIC over the
 //! entry type (`Theme<T>`). JS semantics (`filter` falsy removal, `find`
 //! first-truthy, `typeof` string check, default parameters, `Math.floor`
 //! middle index) pinned by local host-language probes (Node v24, NOT
@@ -47,12 +49,20 @@ pub enum GradientColorValue {
 /// `c` (the colour value), `is_primary` (the `find` predicate of
 /// `fixTheme`/`getPrimaryColor`; JS `undefined`/missing ≡ `false` — probe:
 /// missing fields are falsy, truthy non-boolean `1` counts as found),
-/// `is_custom` (the `getSingleRGBColor` Q2471 discriminator, queued).
+/// `is_custom` (the `getSingleRGBColor` Q2471 discriminator), plus
+/// `algorithm`/`lightness` (SCHEMA GROWTH in B095: the `getGradient`
+/// Q2476 :1778-1779 state writes read `themedColors[0]?.algorithm ?? ""`
+/// and `?.lightness ?? 50` — the fields join the flat entry schema; the
+/// JS call site :2453-2462 always provides both, so the Rust fields are
+/// non-optional and the `??` defaults fire ONLY on the empty-array case
+/// — the ambient-contract pattern of B094 P8).
 #[derive(Debug, Clone, PartialEq)]
 pub struct GradientColor {
     pub c: GradientColorValue,
     pub is_primary: bool,
     pub is_custom: bool,
+    pub algorithm: String,
+    pub lightness: f64,
 }
 
 /// The workspace-theme spec returned by `getTheme` (:1867): JS

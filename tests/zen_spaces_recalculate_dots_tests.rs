@@ -21,6 +21,8 @@ fn dot(c: &str) -> GradientColor {
         c: GradientColorValue::Css(c.to_string()),
         is_primary: false,
         is_custom: false,
+        algorithm: String::new(),
+        lightness: 50.0,
     }
 }
 
@@ -108,11 +110,15 @@ fn entries_pass_through_unchanged() {
         c: GradientColorValue::Rgb([255.0, 128.0, 0.0]),
         is_primary: true,
         is_custom: false,
+        algorithm: String::new(),
+        lightness: 50.0,
     };
     let custom = GradientColor {
         c: GradientColorValue::Css("rgb(1, 2, 3)".to_string()),
         is_primary: false,
         is_custom: true,
+        algorithm: String::new(),
+        lightness: 50.0,
     };
     let colors = vec![primary.clone(), custom.clone()];
     let got = RefCell::new(Vec::new());

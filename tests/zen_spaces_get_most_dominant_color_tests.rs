@@ -23,6 +23,8 @@ fn css(s: &str) -> GradientColor {
         c: GradientColorValue::Css(s.to_string()),
         is_primary: false,
         is_custom: false,
+        algorithm: String::new(),
+        lightness: 50.0,
     }
 }
 
@@ -35,6 +37,8 @@ fn rgb_entry(r: f64, g: f64, b: f64, is_primary: bool) -> GradientColor {
         c: GradientColorValue::Rgb([r, g, b]),
         is_primary,
         is_custom: false,
+        algorithm: String::new(),
+        lightness: 50.0,
     }
 }
 
@@ -51,6 +55,8 @@ fn unit_primary_string_replaced_by_native() {
             c: css_value("custom"),
             is_primary: true,
             is_custom: true,
+            algorithm: String::new(),
+            lightness: 50.0,
         },
     ];
     assert_eq!(
@@ -121,6 +127,8 @@ fn resolver_called_only_for_strings() {
         c: css_value("custom"),
         is_primary: true,
         is_custom: true,
+        algorithm: String::new(),
+        lightness: 50.0,
     }];
     assert_eq!(
         get_most_dominant_color(&string_case, &counting),
@@ -147,6 +155,8 @@ fn result_never_carries_css() {
         c: css_value("custom"),
         is_primary: true,
         is_custom: true,
+        algorithm: String::new(),
+        lightness: 50.0,
     }];
     let out = get_most_dominant_color(&string_primary, &native_stub);
     assert_eq!(out, Some([11.0, 22.0, 33.0]));

@@ -17,6 +17,8 @@ fn gc(c: GradientColorValue, is_custom: bool) -> GradientColor {
         c,
         is_primary: false,
         is_custom,
+        algorithm: String::new(),
+        lightness: 50.0,
     }
 }
 
