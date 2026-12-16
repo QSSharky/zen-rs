@@ -80,9 +80,9 @@ pub fn end_zap_preview(temp_hide_zapped_element: impl FnOnce(), remove_highlight
 /// family): no counter, no pool-size cap — every pool member is torn down.
 /// The pool is push-built (`:83`), hence dense; JS forEach hole-skipping
 /// is not representable (recorded, not modeled).
-pub fn teardown_for_each(pool_len: usize, mut teardown: impl FnMut(usize)) {
+pub fn teardown_for_each(pool_len: usize, mut tear_down: impl FnMut(usize)) {
     for index in 0..pool_len {
-        teardown(index);
+        tear_down(index);
     }
 }
 
@@ -98,4 +98,33 @@ pub fn handle_event<E>(event: E, prevent: bool, component: Option<impl FnOnce(E,
     if let Some(dispatch) = component {
         dispatch(event, prevent);
     }
+}
+
+/// Clean-room `tearDown()` of `ZapOverlay`. Original `src/zen/boosts/ZenZapOverlayChild.sys.mjs:232-244` (Q0659):
+/// the fixed `tearDown()` sequence — `#initialized` reset to `false`, the
+/// selector component torn down and then dropped, every dissolve-pool
+/// member torn down, then the `window`/`document` references dropped.
+/// No branch, no guard: the sequence runs unconditionally; only the
+/// pool length varies. The four writes are caller seams (the fields
+/// live on the host instance — `cancel_zap` set_state precedent); the
+/// pool iteration delegates to the already-ported callback
+/// (`teardown_for_each`, Q0660) — no second model of the same loop.
+/// Family note: the two sibling `tearDown` bodies (ZenSelectorComponent
+/// `:329`, ZenZapDissolve `:599`) are different positions with
+/// different bodies — not covered here (queue rows stay theirs).
+pub fn tear_down(
+    set_initialized: impl FnOnce(bool),
+    selector_component_tear_down: impl FnOnce(),
+    clear_selector_component: impl FnOnce(),
+    pool_len: usize,
+    tear_down_pool_member: impl FnMut(usize),
+    clear_window: impl FnOnce(),
+    clear_document: impl FnOnce(),
+) {
+    set_initialized(false);
+    selector_component_tear_down();
+    clear_selector_component();
+    teardown_for_each(pool_len, tear_down_pool_member);
+    clear_window();
+    clear_document();
 }

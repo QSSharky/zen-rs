@@ -8,7 +8,7 @@
 // P4 RETRO welcome: per-branch tests for the clean-room
 // `centerWindowOnScreen` port (queue Q3197, original
 // `ZenWelcome.mjs:1010-1030`) with its faithful dependency
-// `lockWindowSize` (Q3195, `:995-1001`). The ports replaced the
+// `lockWindowSize` (Q3195, `ZenWelcome.mjs:995-1001`). The ports replaced the
 // println mocks that previously backed the DONE rows (user decision
 // 2026-12-16, spaces precedent). Baseline categories plus one test per
 // clamp/offset branch and per lock property.

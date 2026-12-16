@@ -57,3 +57,81 @@ pub const SAVE_FILENAME: &str = "zen-boosts.jsonlz4";
 pub fn store_path(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String {
     join(profile_dir, SAVE_FILENAME)
 }
+
+/// Fixed console message of the missing-domain guard (observed literal,
+/// `ZenBoostsManager.sys.mjs:264`; the sibling `createNewBoost` guard
+/// `:242` reuses the same string — data, ported verbatim).
+pub const DOMAIN_EXPECTED_ERROR: &str = "[ZenBoostsManager] Domain expected but got null.";
+
+/// Opaque carrier of one `boostEntries` Map value (`<id, boostEntry>`,
+/// `#createDomainEntry` `:108`). The value flows from the Map into the
+/// returned record untouched at this position — its members are NOT
+/// observed here and are not fabricated (the sibling `createNewBoost`
+/// JSDoc `:238` describes the entry shape, but that is a different
+/// position; ZapBarEntry/FontClickEvent opaque-marker precedent).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BoostEntry;
+
+/// Pure data carrier of the observed domain-entry level read by
+/// `loadBoostsFromStore` (Q0538): the `boostEntries` member (`:108`,
+/// a JS Map `<id, boostEntry>`) in INSERTION order as key/value pairs
+/// (toggle_tab_hidden Set-order precedent — `forEach` visits in
+/// insertion order). The `activeBoostId` member belongs to the
+/// `DomainEntry` carrier of `getActiveBoostId` — each unit carries
+/// only the members it reads (that carrier's own scoping note).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DomainBoostsEntry {
+    /// Observed member `boostEntries` — Map pairs `(id, boostEntry)`
+    /// in insertion order.
+    pub boost_entries: Vec<(String, BoostEntry)>,
+}
+
+/// Observed boost record `{ id, domain, boostEntry }` built per Map
+/// pair (`:272`): `id` = the Map key, `domain` = the raw argument
+/// (verbatim — `null` stays `None`, the empty string stays `Some("")`),
+/// `boostEntry` = the Map value carried untouched.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DomainBoost {
+    /// The Map key (`id` shorthand at `:272`).
+    pub id: String,
+    /// The raw `domain` argument (`:272` shorthand; None = null).
+    pub domain: Option<String>,
+    /// The Map value, carried untouched (`boostEntry` at `:272`).
+    pub boost_entry: BoostEntry,
+}
+
+/// Clean-room `loadBoostsFromStore(domain)`. Original `src/zen/boosts/ZenBoostsManager.sys.mjs:262-278` (Q0538; JSDoc `:256-261` "@returns {object[] | null} All boosts for the domain or null"):
+/// the `!domain` guard is ERROR-ONLY — `console.error` fires for the
+/// falsy domain (null AND the empty string — applier
+/// `resolve_container_id` falsy precedent) and execution CONTINUES (the
+/// sibling `createNewBoost` `:240` diverges: it returns `null` after
+/// the same guard — recorded, not unified). The private `#getDomainEntry`
+/// (`:132`, B006: not a queue position) is injected as a seam receiving
+/// the RAW domain (falsy included — the JS call happens regardless of
+/// the guard); a missing entry yields `null`, a present one the records
+/// in Map insertion order (an empty Map is an EMPTY ARRAY, not null).
+pub fn load_boosts_from_store(
+    domain: Option<&str>,
+    console_error: impl FnOnce(&str),
+    get_domain_entry: impl FnOnce(Option<&str>) -> Option<DomainBoostsEntry>,
+) -> Option<Vec<DomainBoost>> {
+    // if (!domain) { console.error(...) } — no return: the sequence continues.
+    if matches!(domain, None | Some("")) {
+        console_error(DOMAIN_EXPECTED_ERROR);
+    }
+    // const domainEntry = this.#getDomainEntry(domain); if (domainEntry) { ... }
+    match get_domain_entry(domain) {
+        Some(entry) => Some(
+            entry
+                .boost_entries
+                .iter()
+                .map(|(key, value)| DomainBoost {
+                    id: key.clone(),
+                    domain: domain.map(str::to_string),
+                    boost_entry: *value,
+                })
+                .collect(),
+        ),
+        None => None,
+    }
+}

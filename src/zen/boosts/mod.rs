@@ -35,7 +35,8 @@ pub use lib::{Boost, ZenBoost, ZenBoostStyle};
 // the warning count is pinned). Canonical path: zen::boosts::manager_ops::
 // store_path (manager_ops is a pub mod).
 pub use manager_ops::{
-    get_active_boost_id, is_safe_shared_selector, url, DomainEntry, SAVE_FILENAME,
+    get_active_boost_id, is_safe_shared_selector, load_boosts_from_store, url, BoostEntry,
+    DomainBoost, DomainBoostsEntry, DomainEntry, SAVE_FILENAME,
 };
 pub use selector_ops::{cancel_select, clamp, STATE_SELECTING};
 pub use share_dialog::{
@@ -47,5 +48,5 @@ pub use zap_bar_ops::{on_unhover, ZapBarState, ZEN_BOOST_ZAP_BAR_UNHOVER_MESSAGE
 pub use zap_dissolve::{hash1, hash2, hash3, mix1, set_uniform1f, UniformLocation};
 pub use zap_overlay_ops::{
     cancel_zap, end_zap_preview, for_each, handle_event, handle_select_component_select, mode,
-    on_zap_update, teardown_for_each, ZapOverlay,
+    on_zap_update, tear_down, teardown_for_each, ZapOverlay,
 };
