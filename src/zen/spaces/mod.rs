@@ -69,7 +69,7 @@ pub use paint_pipeline::{
 // path (B079 `store_path` precedent):
 // `zen::spaces::picker_actions::invalidate`.
 pub use picker_actions::{
-    editing_workspace_id, handle_panel_open, invalidate_gradient_cache,
+    editing_workspace_id, handle_panel_close, handle_panel_open, invalidate_gradient_cache,
     open_theme_picker_for_workspace, recalculate_dots, workspace_being_edited,
     K_PANEL_OPEN_DELAY_MS,
 };

@@ -98,7 +98,13 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: одобрение default (a) либо redirect на (b).
 - Альтернативы: (a) применён (default); (b) GradientSpec-обёртка (zero-ripple, но вложенная форма дивергирует от JS + decompose в каждом потребителе; get_theme generic по T не затрагивается); (c) поля Option<String>/Option<f64> (точная ??-семантика, но Option-шум у всех потребителей + прецедент B088 против); (d) отдельная порт-структура только для getGradient (дубль схемы — нарушает minimal-scope-философию B088).
 
-Открытых вопросов: 13 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 07:00, B096] handlePanelClose-шов: null-передача getActiveWorkspace + состояние updated + шов Q2418?
+- Контекст: handlePanelClose (:2489, Q2509, s11): (1) `this.onWorkspaceChange(gZenWorkspaces.getActiveWorkspace())` — getWorkspaceFromId промах → undefined / исключение → null (:799-804), а onWorkspaceChange сразу дереферит workspace.uuid (:2000) → в JS на null-передаче TypeError; (2) `this.updated` — динамическое свойство БЕЗ строки объявления (первая запись :2433); (3) uninitThemePicker (:657, Q2418) и updateCurrentWorkspace (:2432, Q2507 s56) в очереди; (4) `if (this.#editingWorkspaceId)` — JS-truthiness, "" falsy.
+- Выбранный default: (1) AMBIENT CONTRACT — `get_active_workspace: &dyn Fn() -> Workspace` (не-null) + `on_workspace_change: &dyn Fn(&Workspace)` (B094-форма): JS на null-передаче падает (дегенеративное состояние), безопасный Rust падение не представляет — прецедент B094 P8 ambient-pattern; (2) `updated: bool` (undefined ≡ false — прецедент B088 falsy; инициализация caller-side); (3) швы `uninit_theme_picker: &dyn Fn()` (Q2418 — DOM-teardown-семья отложена с Q2490/Q2491) + `update_current_workspace: &dyn Fn(bool)` (литерал `false` ВЕРБАТИМ через шов-аргументы — прецедент B094 literal-arg; дефолт `skipSave = true` caller-side, B089 Fn()-форма); (4) truthiness — `as_ref().is_some_and(|s| !s.is_empty())` (null/"" → пропуск блока, P5-пин).
+- Что нужно для решения: одобрение default (1)–(4).
+- Альтернативы: (a) применён (default); (b) pass-through `Option<Workspace>` + `Fn(Option<&Workspace>)` (структурно честнее null-передачи, но шов-форма дивергирует от B094 и крах всё равно не представлен — TypeError лишь откладывается в шов); (c) портировать Q2418 uninitThemePicker в той же итерации (требует DOM-шов-инфраструктуру — решение отложенной семьи Q2490/Q2491); (d) `updated: Option<bool>` (честный undefined, но Option-шум — прецедент B088 против).
+
+Открытых вопросов: 14 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 

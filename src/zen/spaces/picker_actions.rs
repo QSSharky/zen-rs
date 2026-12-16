@@ -6,7 +6,9 @@
 
 //! Action-handler family of `ZenGradientGenerator.mjs` (B089 cluster
 //! Q2497, Q2503, Q2510; B092 adds Q2504, Q2505, Q2513 — the editing-
-//! workspace state accessors and the gradient-cache invalidation): the native-accent-cache invalidation closure
+//! workspace state accessors and the gradient-cache invalidation; B094
+//! adds Q2506 the picker opener; B096 adds Q2509 the panel-close
+//! handler): the native-accent-cache invalidation closure
 //! (`invalidate` :2314 — an arrow-const inside
 //! `#initNativeAccentColorInvalidation()`; B087 `getBrowserBg`
 //! precedent: a NAMED definition, not a lambda call-site), the dot-list
@@ -78,6 +80,74 @@ pub fn handle_panel_open(
 ) {
     init_theme_picker();
     set_timeout(K_PANEL_OPEN_DELAY_MS, update_current_workspace);
+}
+
+/// `handlePanelClose` (`ZenGradientGenerator.mjs:2489`, Q2509) —
+/// `if (this.updated) { this.updateCurrentWorkspace(false); }
+/// this.uninitThemePicker(); if (this.#editingWorkspaceId) {
+/// this.#editingWorkspaceId = null;
+/// this.panel.setAttribute("hidepopovertail", "true");
+/// this.onWorkspaceChange(gZenWorkspaces.getActiveWorkspace()); }`.
+/// Probe pins (/tmp/opencode/b096_probe.js P1–P10, Node v24 host):
+/// - P1/P2/P4/P9: falsy `updated` (undefined/false/0) → the update seam
+///   is SKIPPED; `uninitThemePicker` fires UNCONDITIONALLY (second
+///   statement, :2493).
+/// - P3/P7: truthy `updated` → `update_current_workspace(false)` — the
+///   `false` literal passes through the seam ARGS verbatim (the B094
+///   K_PANEL_OPEN_DELAY_MS precedent; the `skipSave = true` default of
+///   :2432 lives caller-side on the open path — the B089 `Fn()` shape).
+/// - P5 QUIRK: `#editingWorkspaceId = ""` is JS-FALSY → the block is
+///   SKIPPED and the field is NOT overwritten (a naive `is_some()`
+///   diverges; the B092 "JS falsiness lives at the CONSUMERS" contract —
+///   this function IS such a consumer, :2494).
+/// - P6/P7 order: null-write → setAttribute → getActiveWorkspace →
+///   onWorkspaceChange; P8: the seam writes `updated` (:2433) and the
+///   null-write make a REPEAT call fire only `uninit` again; P10: a
+///   whitespace id is TRUTHY (the block fires).
+///
+/// SEAMS: `updated` ← `this.updated` (dynamic prop — no declaration
+/// line; undefined ≡ false, the B088 falsy precedent; the writer is
+/// :2433); `editing_workspace_id` ← the caller-owned `#editingWorkspaceId`
+/// field (B094 `&mut Option<String>` convention — field :2402, null ≡
+/// None); `update_current_workspace` ← `this.updateCurrentWorkspace`
+/// (Q2507 — queued complex s56: the seam boundary); `uninit_theme_picker`
+/// ← `this.uninitThemePicker` (:657, Q2418 — queued; the DOM-teardown
+/// family deferred with Q2490/Q2491); `panel_set_attribute` ←
+/// `this.panel.setAttribute` (the panel is caller-captured — B089/B094
+/// convention; the name/value literals pass through verbatim);
+/// `get_active_workspace` ← `gZenWorkspaces.getActiveWorkspace` (Q2702
+/// queued; AMBIENT CONTRACT: the active workspace EXISTS at panel-close
+/// — a null/undefined pass would TypeError at `onWorkspaceChange` :2000
+/// `workspace.uuid`, the B094 P8 ambient-pattern precedent);
+/// `on_workspace_change` ← `this.onWorkspaceChange` (Q2492 — queued
+/// complex s303: the seam boundary, the B094 `&dyn Fn(&Workspace)`
+/// shape).
+pub fn handle_panel_close(
+    updated: bool,
+    editing_workspace_id: &mut Option<String>,
+    update_current_workspace: &dyn Fn(bool),
+    uninit_theme_picker: &dyn Fn(),
+    panel_set_attribute: &dyn Fn(&str, &str),
+    get_active_workspace: &dyn Fn() -> Workspace,
+    on_workspace_change: &dyn Fn(&Workspace),
+) {
+    // JS: if (this.updated) { this.updateCurrentWorkspace(false); }
+    if updated {
+        update_current_workspace(false);
+    }
+    // JS: this.uninitThemePicker();
+    uninit_theme_picker();
+    // JS: if (this.#editingWorkspaceId) { ... } — JS truthiness:
+    // null/undefined/"" are falsy (P5 pin), any non-empty string is
+    // truthy (P10 " " pin).
+    if editing_workspace_id.as_ref().is_some_and(|s| !s.is_empty()) {
+        // JS: this.#editingWorkspaceId = null;
+        *editing_workspace_id = None;
+        // JS: this.panel.setAttribute("hidepopovertail", "true");
+        panel_set_attribute("hidepopovertail", "true");
+        // JS: this.onWorkspaceChange(gZenWorkspaces.getActiveWorkspace());
+        on_workspace_change(&get_active_workspace());
+    }
 }
 
 /// `editingWorkspaceId` getter (`ZenGradientGenerator.mjs:2404`, Q2504) —
