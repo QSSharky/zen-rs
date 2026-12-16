@@ -81,6 +81,75 @@ pub fn on_picker_button_pressed(send_query: impl FnOnce(&str), focus_opener_wind
     focus_opener_window();
 }
 
+/// Observed query-message literal (`ZenBoostsEditor.mjs:604`, `:610` —
+/// the button pair; the picker sibling constant sits at `:75`).
+pub const ZAP_MODE_TOGGLE_QUERY: &str = "ZenBoost:ToggleZapMode";
+
+/// Observed `mode` payload values (`ZenBoostsEditor.mjs:604` `"zap"`,
+/// `:611` `"focus"`; the DEFAULT_ZAP_MODE child-side default is a
+/// different position).
+const TOGGLE_MODE_ZAP: &str = "zap";
+const TOGGLE_MODE_FOCUS: &str = "focus";
+
+/// Observed payload object `{ mode }` sent by the button pair
+/// (`ZenBoostsEditor.mjs:604`, `:610-612`). Only the one observed
+/// field is carried; no other members are fabricated (the
+/// ZapSelectorAddPayload four-member precedent shapes the same way).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ToggleZapModePayload<'a> {
+    /// Observed field `mode` (`"zap"` at `:604`, `"focus"` at `:611`).
+    pub mode: &'a str,
+}
+
+/// Clean-room `async onZapButtonPressed()` (`ZenBoostsEditor.mjs:603-607`,
+/// Q0470): sends the toggle-zap query with payload `{ mode: "zap" }`,
+/// THEN focuses the opener window (observed order). ASYNC-NO-AWAIT
+/// QUIRK (recorded, not fixed): the method is declared `async` but
+/// never awaits — the two side effects are synchronous and the
+/// returned promise resolves after them (probe P3). SEAMS:
+/// `send_query` ← `this.zenBoostsParent.sendQuery(name, data)` (the
+/// payload-carrying shape is the child_ops `add_zap_selector`
+/// precedent); `focus_opener_window` ← `this.openerWindow.focus()`
+/// (the on_picker_button_pressed sibling precedent, Q0469 — the port
+/// shape mirrors it exactly; the async keyword does not change the
+/// synchronous body). Probe pins (/tmp/opencode/b102_probe.js P1/P3;
+/// Node v24 host-language reimplementation; NOT original-code runs).
+pub fn on_zap_button_pressed(
+    send_query: impl FnOnce(&str, ToggleZapModePayload),
+    focus_opener_window: impl FnOnce(),
+) {
+    // JS: this.zenBoostsParent.sendQuery("ZenBoost:ToggleZapMode", { mode: "zap" });
+    send_query(
+        ZAP_MODE_TOGGLE_QUERY,
+        ToggleZapModePayload {
+            mode: TOGGLE_MODE_ZAP,
+        },
+    );
+    // JS: this.openerWindow.focus();
+    focus_opener_window();
+}
+
+/// Clean-room `async onFocusButtonPressed()` (`ZenBoostsEditor.mjs:609-614`,
+/// Q0471): the button-pair sibling of `onZapButtonPressed` — the
+/// SAME query message with payload `{ mode: "focus" }` (multi-line
+/// literal `:610-612`), then the opener focus. Same async-no-await
+/// quirk (probe P2/P3). Probe pins (/tmp/opencode/b102_probe.js P2;
+/// Node v24 host-language reimplementation; NOT original-code runs).
+pub fn on_focus_button_pressed(
+    send_query: impl FnOnce(&str, ToggleZapModePayload),
+    focus_opener_window: impl FnOnce(),
+) {
+    // JS: this.zenBoostsParent.sendQuery("ZenBoost:ToggleZapMode", { mode: "focus" });
+    send_query(
+        ZAP_MODE_TOGGLE_QUERY,
+        ToggleZapModePayload {
+            mode: TOGGLE_MODE_FOCUS,
+        },
+    );
+    // JS: this.openerWindow.focus();
+    focus_opener_window();
+}
+
 /// Opaque carrier of the observed click `event` argument
 /// (`ZenBoostsEditor.mjs:1403`). The DOM event shape is not observed at
 /// this position — opaque carrier (B026 precedent).
@@ -101,4 +170,77 @@ pub fn on_font_button_click(
 /// Clean-room `onFontDropdownSelect(event)`. Original `src/zen/boosts/ZenBoostsEditor.mjs:1413-1416` (Q0506, JSDoc `:1409-1412`): the handler reads `event.target` (the font dropdown — "The change event from the font dropdown") and delegates to `this.onFontChange(select.value)` — the select extraction and the NOT_STARTED `onFontChange` are caller seams (on_close_pressed precedent; the sibling on_font_button_click Q0502 sits directly above).
 pub fn on_font_dropdown_select(select_value: &str, on_font_change: impl FnOnce(&str)) {
     on_font_change(select_value);
+}
+
+/// Clean-room `get linkedBrowser()` getter. Original
+/// `src/zen/boosts/ZenBoostsEditor.mjs:86-91` (Q0451, JSDoc `:83-85`
+/// "@returns {MozBrowser} The browser showing the boosted page"):
+/// `this.editorWindow.browser ?? this.openerWindow.gBrowser.selectedTab.linkedBrowser`
+/// — the FIRST non-nullish value wins (probe P4a short-circuit: the
+/// fallback chain is NOT evaluated when the first value is present;
+/// P4b/P4c: null AND undefined both fall through; P5: falsy-but-
+/// non-nullish values (0, "") are KEPT — `??`, not `||`). The getter
+/// becomes a plain function (the queue position); the browser carrier
+/// is the GENERIC `<B>` — the concrete MozBrowser element type is DOM
+/// infrastructure, deferred (Q2490/Q2491 family; the update_highlight
+/// `<S>` precedent); the fallback-chain resolution (the
+/// gBrowser.selectedTab.linkedBrowser walk) is caller-side, and the
+/// JS short-circuit laziness of that chain is a caller-side decision
+/// (the port receives resolved values). Probe pins
+/// (/tmp/opencode/b102_probe.js P4/P5; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+pub fn linked_browser<B>(editor_browser: Option<B>, selected_browser: B) -> B {
+    // JS: this.editorWindow.browser ?? <fallback chain>
+    editor_browser.unwrap_or(selected_browser)
+}
+
+/// Pure data carrier of the observed writes to `currentBoostData`
+/// performed by `onCodeEditorChange` (Q0461): `customCSS` (the editor
+/// text, `:335`) and `changeWasMade` (the `true` literal, `:336`).
+/// Only the two written members are carried — the full
+/// `currentBoostData` object shape is NOT observed at this position
+/// (the carrier-scoping convention; the sibling reads at `:227`/`:283`
+/// are different positions). The two property writes bundle into one
+/// seam call (plain-property writes have no observable interleaving).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BoostDataWrite {
+    /// Observed member `customCSS` — the editor text (`:335`).
+    pub custom_css: String,
+    /// Observed member `changeWasMade` — always `true` here (`:336`).
+    pub change_was_made: bool,
+}
+
+/// Clean-room `onCodeEditorChange()`. Original
+/// `src/zen/boosts/ZenBoostsEditor.mjs:334-339` (Q0461): reads the
+/// code-editor text, writes it to `currentBoostData.customCSS`, sets
+/// `changeWasMade = true`, then `onUpdateCodeButtonVisual()` and
+/// `updateCurrentBoost()` (observed order). SEAMS: `get_text` ←
+/// `this.editorWindow._editor.getText()`; `apply_boost_data_write` ←
+/// the two `currentBoostData` member writes (BoostDataWrite carrier);
+/// `update_code_button_visual` ← `this.onUpdateCodeButtonVisual()`
+/// (Q0462 NOT_STARTED — s5, DOM getElementById); `update_current_boost`
+/// ← `this.updateCurrentBoost()` (Q0509 NOT_STARTED — s8) — both
+/// seams per the unported-covering rule. Probe pins
+/// (/tmp/opencode/b102_probe.js P6/P7; Node v24 host-language
+/// reimplementation; NOT original-code runs): P6 order
+/// getText→write→visual→update + the written values; P7 the empty
+/// text flows as empty and changeWasMade is ALWAYS true.
+pub fn on_code_editor_change(
+    get_text: impl FnOnce() -> String,
+    apply_boost_data_write: impl FnOnce(BoostDataWrite),
+    update_code_button_visual: impl FnOnce(),
+    update_current_boost: impl FnOnce(),
+) {
+    // JS: this.currentBoostData.customCSS = this.editorWindow._editor.getText();
+    let text = get_text();
+    // JS: this.currentBoostData.changeWasMade = true; — the two writes
+    // bundle into the carrier seam (see BoostDataWrite note).
+    apply_boost_data_write(BoostDataWrite {
+        custom_css: text,
+        change_was_made: true,
+    });
+    // JS: this.onUpdateCodeButtonVisual();
+    update_code_button_visual();
+    // JS: this.updateCurrentBoost();
+    update_current_boost();
 }
