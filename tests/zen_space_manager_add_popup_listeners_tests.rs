@@ -3,6 +3,13 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room tests; no original code copied.
+//
+// P4 RETRO citation backfill (2026-12-16): backs queue Q2695
+// addPopupListeners — original ZenSpaceManager.mjs:1322-1347.
+// Straight-line in original AND port (0 branches): the 6 existing
+// tests cover all behaviour; branch tests were intentionally
+// skipped as duplicates (spaces RETRO session decision, FINDINGS
+// «P4 RETRO spaces»). This comment adds the R4 citation edge.
 #![forbid(unsafe_code)]
 
 use rewritten_rust::zen::spaces::{add_popup_listeners, PopupListenerRegistration, PopupListeners};

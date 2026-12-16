@@ -2,6 +2,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 // Changed: clean-room rewrite in Rust; no original code copied.
+//
+// P4 RETRO citation backfill (2026-12-16): backs queue Q2940
+// applyOrdering — original ZenSpacesSyncApplier.sys.mjs:905-961.
+// The +14 branch tests landed in the zen/sync RETRO session
+// (FINDINGS «P4: RETRO ... zen/sync», group A); this comment adds
+// the R4 citation edge the queue scanner reads (basename + line
+// cover + canonical import segment, see audit_functions cited_by).
 
 use rewritten_rust::zen::sync::applier::apply_ordering;
 use serde_json::json;

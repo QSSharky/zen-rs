@@ -3,6 +3,13 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room tests; no original code copied.
+//
+// P4 RETRO citation backfill (2026-12-16): backs queue Q2427
+// addColorToCustomList — original ZenGradientGenerator.mjs:877-899.
+// Straight-line in original AND port (0 branches): the 5 existing
+// tests cover all behaviour; branch tests were intentionally
+// skipped as duplicates (spaces RETRO session decision, FINDINGS
+// «P4 RETRO spaces»). This comment adds the R4 citation edge.
 #![forbid(unsafe_code)]
 
 use rewritten_rust::zen::spaces::{add_color_to_custom_list, CustomColorListItem};

@@ -3,6 +3,13 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room tests; no original code copied.
+//
+// P4 RETRO citation backfill (2026-12-16): backs queue Q2428
+// addCustomColor — original ZenGradientGenerator.mjs:901-945.
+// The +3 branch tests (negative-opacity "-FF" casing, -0.001 → "00",
+// the NEG_INFINITY is_finite-guard divergence) were added by the
+// spaces RETRO session (FINDINGS «P4 RETRO spaces»); this comment
+// adds the R4 citation edge the queue scanner reads.
 #![forbid(unsafe_code)]
 
 use rewritten_rust::zen::spaces::{add_custom_color, AddCustomColor};

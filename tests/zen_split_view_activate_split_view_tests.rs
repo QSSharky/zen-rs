@@ -3,6 +3,12 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room tests; no original code copied.
+//
+// P4 RETRO citation backfill (2026-12-16): backs queue Q2857
+// activateSplitView — original ZenViewSplitter.mjs:1630-1670.
+// The +10 branch tests were created by the split-view RETRO
+// session (FINDINGS «P4: RETRO ... split-view»); this comment
+// adds the R4 citation edge the queue scanner reads.
 #![forbid(unsafe_code)]
 
 use rewritten_rust::zen::split_view::{
