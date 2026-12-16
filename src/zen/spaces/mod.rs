@@ -49,8 +49,10 @@ pub use gradient_generator::{
 };
 pub use media_queries::{is_mica, media_query, MediaQueryList, K_MICA_QUERY};
 pub use overlay_math::{
-    base_mix_at, solve_overlay_stop, K_BASE_GRADIENT_END, K_BASE_GRADIENT_START,
-    K_OVERLAY_MAX_ALPHA, K_OVERLAY_REFERENCE_ASPECT,
+    base_mix_at, mix_base, overlay_layers, solve_overlay_stop, K_BASE_GRADIENT_END,
+    K_BASE_GRADIENT_START, K_GRADIENT_CHROMA, K_GRADIENT_HUE_EASE, K_GRADIENT_STOPS,
+    K_OVERLAY_ANGLE, K_OVERLAY_END, K_OVERLAY_MAX_ALPHA, K_OVERLAY_REFERENCE_ASPECT,
+    K_OVERLAY_START, K_OVERLAY_STRIPS,
 };
 pub use paint_pipeline::{
     can_be_transparent, color_stop, is_translucent, paint, paint_alpha, painted_stop,

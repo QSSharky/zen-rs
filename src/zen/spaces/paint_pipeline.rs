@@ -70,7 +70,7 @@ fn js_number_to_string(x: f64) -> String {
 /// switches to exponential form (`(1e21).toFixed(2)` = `"1e+21"`, `f`
 /// ignored) — mirrored via Rust `{:e}` (same shortest-round-trip mantissa)
 /// plus the `+` sign JS prints for positive exponents.
-fn js_to_fixed(x: f64, f: usize) -> String {
+pub(crate) fn js_to_fixed(x: f64, f: usize) -> String {
     if x.is_nan() {
         return "NaN".to_string();
     }
