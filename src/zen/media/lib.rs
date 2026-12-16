@@ -111,3 +111,125 @@ pub fn front_card(front_to_back: &[u64], is_hidden: impl Fn(u64) -> bool) -> Opt
 pub fn has_visible_cards(cards: &[u64], is_hidden: impl Fn(u64) -> bool) -> bool {
     cards.iter().any(|&element| !is_hidden(element))
 }
+
+/// Clean-room `onToggle`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:345-351` (Q1922). The
+/// controller is the `Option<u64>` handle (the `isSharing` precedent);
+/// the state read and the two operations are member-seams. The
+/// NULLISH mirror (probe P1c): `?.isPlaying` is undefined (falsy) →
+/// the else branch's `?.play()` is a NO-OP — the None arm does
+/// NOTHING (the `?.` short-circuit covers both branches). The
+/// `"user"` pause source is VERBATIM.
+pub fn on_toggle(
+    controller: Option<u64>,
+    is_playing: impl FnOnce(u64) -> bool,
+    pause: impl FnOnce(u64, &str),
+    play: impl FnOnce(u64),
+) {
+    // JS: if (this.controller?.isPlaying) {
+    match controller {
+        // JS: this.controller.pause("user");
+        Some(c) if is_playing(c) => pause(c, "user"),
+        // JS: } else { this.controller?.play(); } — the nullish case
+        // already left the match (probe P1c).
+        Some(c) => play(c),
+        // JS: a NULLISH controller → both `?.` branches no-op.
+        None => {}
+    }
+}
+
+/// Clean-room `onPlayPrev`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:353-357` (Q1923). The
+/// `"previoustrack"` key literal is VERBATIM; the keys read + the
+/// operation are member-seams. The NULLISH mirror (probe P2c): the
+/// `?.` chain short-circuits BEFORE the keys read — the None arm
+/// never calls the read seam.
+pub fn on_play_prev(
+    controller: Option<u64>,
+    supported_keys: impl FnOnce(u64) -> Vec<String>,
+    prev_track: impl FnOnce(u64),
+) {
+    // JS: if (this.controller?.supportedKeys.includes("previoustrack")) {
+    if let Some(c) = controller {
+        if supported_keys(c).iter().any(|k| k == "previoustrack") {
+            // JS: this.controller.prevTrack();
+            prev_track(c);
+        }
+    }
+}
+
+/// Clean-room `onPlayNext`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:359-363` (Q1924). The
+/// `"nexttrack"` key literal is VERBATIM; the prev/next pair differs
+/// ONLY in the key + the operation (probe P3).
+pub fn on_play_next(
+    controller: Option<u64>,
+    supported_keys: impl FnOnce(u64) -> Vec<String>,
+    next_track: impl FnOnce(u64),
+) {
+    // JS: if (this.controller?.supportedKeys.includes("nexttrack")) {
+    if let Some(c) = controller {
+        if supported_keys(c).iter().any(|k| k == "nexttrack") {
+            // JS: this.controller.nextTrack();
+            next_track(c);
+        }
+    }
+}
+
+/// Clean-room `onSeekDrag`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:365-369` (Q1925). The
+/// pause is UNCONDITIONAL (NO supportedKeys guard — unlike
+/// `onSeekComplete`; probe P4a/P4b); the nullish controller makes the
+/// pause a NO-OP, yet the textContent write STILL fires (P4b). The
+/// event value arrives as a data parameter (the media-module DOM
+/// convention: the caller reads `event.target.value`); the format
+/// seam mirrors the same-class `this.formatSecondsToTime` call (the
+/// receiver is unavailable to the free-function port — the caller
+/// wires the B107-fixed `ZenMediaCard::format_seconds_to_time`; the
+/// family integration pins it in the tests).
+pub fn on_seek_drag(
+    controller: Option<u64>,
+    pause: impl FnOnce(u64, &str),
+    event_value: f64,
+    duration: f64,
+    current_time_el: u64,
+    format_seconds: impl FnOnce(f64) -> String,
+    set_text_content: impl FnOnce(u64, String),
+) {
+    // JS: this.controller?.pause("user"); — unconditional.
+    if let Some(c) = controller {
+        pause(c, "user");
+    }
+    // JS: const newTime = (event.target.value / 100) * this.duration;
+    let new_time = (event_value / 100.0) * duration;
+    // JS: this.currentTimeEl.textContent = this.formatSecondsToTime(newTime);
+    set_text_content(current_time_el, format_seconds(new_time));
+}
+
+/// Clean-room `onSeekComplete`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:371-377` (Q1926). The
+/// position is computed BEFORE the guard (pure arithmetic — the order
+/// mirrors; the NaN witness pins the computation happened: a NaN
+/// duration flows INTO seek_to). The `"seekto"` key literal is
+/// VERBATIM; BOTH calls (seekTo + play) are INSIDE the guard (probe
+/// P5a — the pair fires together; P5b/P5c — neither fires).
+pub fn on_seek_complete(
+    controller: Option<u64>,
+    event_value: f64,
+    duration: f64,
+    supported_keys: impl FnOnce(u64) -> Vec<String>,
+    seek_to: impl FnOnce(u64, f64),
+    play: impl FnOnce(u64),
+) {
+    // JS: const newPosition = (event.target.value / 100) * this.duration;
+    let new_position = (event_value / 100.0) * duration;
+    // JS: if (this.controller?.supportedKeys.includes("seekto")) {
+    if let Some(c) = controller {
+        if supported_keys(c).iter().any(|k| k == "seekto") {
+            // JS: this.controller.seekTo(newPosition);
+            seek_to(c, new_position);
+            // JS: this.controller.play();
+            play(c);
+        }
+    }
+}
