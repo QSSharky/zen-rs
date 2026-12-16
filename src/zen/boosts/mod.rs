@@ -37,9 +37,10 @@ pub use lib::{Boost, ZenBoost, ZenBoostStyle};
 // the warning count is pinned). Canonical path: zen::boosts::manager_ops::
 // store_path (manager_ops is a pub mod).
 pub use manager_ops::{
-    create_domain_entry, delete_domain_entry, get_active_boost_id, is_safe_shared_selector,
-    load_boosts_from_store, sync_all_boosts_to_backend, url, BoostEntry, DomainBoost,
-    DomainBoostsEntry, DomainEntry, NewDomainEntry, SAVE_FILENAME,
+    create_domain_entry, delete_domain_entry, get_active_boost_id, get_domain_entry,
+    get_or_create_domain_entry, is_safe_shared_selector, load_boosts_from_store,
+    read_boosts_from_store, save_boost_to_store, sync_all_boosts_to_backend, url, BoostEntry,
+    DomainBoost, DomainBoostsEntry, DomainEntry, NewDomainEntry, SAVE_FILENAME,
 };
 pub use selector_ops::{cancel_select, clamp, update_highlight, STATE_SELECTING};
 pub use share_dialog::{

@@ -247,3 +247,120 @@ pub fn delete_domain_entry(
         delete_domain(domain);
     }
 }
+
+/// Clean-room `getOrCreateDomainEntry(domain)`. Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:119-125` (Q0531, JSDoc
+/// `:113-118` "@returns {object} The domain entry"): when the domain
+/// is ABSENT, the entry is created (the observed internal call
+/// `this.#createDomainEntry()` — Q0530 DONE, the `create_entry` seam
+/// mirrors it; the natural wiring is `create_domain_entry`) and
+/// stored; the EXISTING entry is returned as-is when present (probe
+/// P2: no create, no set, identity). `get_domain` fires EXACTLY once
+/// per call in both branches (probe P1a/P2b). SEAMS (member-seams
+/// convention; the registeredDomains Map is caller state):
+/// `has_domain` ← `registeredDomains.has(domain)`; `set_domain` ←
+/// `registeredDomains.set(domain, ...)`; `get_domain` ←
+/// `registeredDomains.get(domain)`. The entry carrier is the GENERIC
+/// `<E>` — the stored entry may be a pre-existing one (not only the
+/// factory shape; nothing fabricated). Probe pins
+/// (/tmp/opencode/b103_probe.js P1a/P2; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+pub fn get_or_create_domain_entry<E>(
+    domain: &str,
+    has_domain: impl FnOnce(&str) -> bool,
+    create_entry: impl FnOnce() -> E,
+    set_domain: impl FnOnce(&str, E),
+    get_domain: impl FnOnce(&str) -> E,
+) -> E {
+    // JS: if (!this.registeredDomains.has(domain)) {
+    //         this.registeredDomains.set(domain, this.#createDomainEntry());
+    //     }
+    if !has_domain(domain) {
+        set_domain(domain, create_entry());
+    }
+    // JS: return this.registeredDomains.get(domain);
+    get_domain(domain)
+}
+
+/// Clean-room `getDomainEntry(domain)`. Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:132-137` (Q0532, JSDoc
+/// `:127-131` "@returns {object|null} The domain entry"): absent →
+/// `null` (probe P3b: `get` NOT called); present → the stored entry
+/// as-is (probe P3a: identity). SEAMS (member-seams convention):
+/// `has_domain` ← `registeredDomains.has(domain)`; `get_domain` ←
+/// `registeredDomains.get(domain)`. The entry carrier is the GENERIC
+/// `<E>` (nothing fabricated); the domain is used VERBATIM (no falsy
+/// handling inside the method — the raw-domain falsy concern belongs
+/// to the caller, the `loadBoostsFromStore` seam precedent). Probe
+/// pins (/tmp/opencode/b103_probe.js P3; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+pub fn get_domain_entry<E>(
+    domain: &str,
+    has_domain: impl FnOnce(&str) -> bool,
+    get_domain: impl FnOnce(&str) -> E,
+) -> Option<E> {
+    // JS: if (!this.registeredDomains.has(domain)) { return null; }
+    if !has_domain(domain) {
+        return None;
+    }
+    // JS: return this.registeredDomains.get(domain);
+    Some(get_domain(domain))
+}
+
+/// Clean-room `readBoostsFromStore(done)`. Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:519-524` (Q0552, JSDoc
+/// `:513-518`): `this.#readFromDisk().then(data => { this.registeredDomains
+/// = data; done(); })` — the PROMISE-ERASURE precedent (Q0005 `observe`:
+/// the async machinery is erased; the `.then` callback body mirrors
+/// SYNCHRONOUSLY: read → assign → done; probe P4 pins the sequence +
+/// the data identity passthrough). SEAMS: `read_from_disk` ←
+/// `this.#readFromDisk()` (Q0555 NOT_STARTED — s31; the seam returns
+/// the resolved data — the caller models the async read);
+/// `set_registered_domains` ← `this.registeredDomains = data` (the
+/// member write); `done` ← the `done()` callback parameter. The disk
+/// data carrier is the GENERIC `<D>` — its shape is NOT observed at
+/// this position (only assigned through). Probe pins
+/// (/tmp/opencode/b103_probe.js P4; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+pub fn read_boosts_from_store<D>(
+    read_from_disk: impl FnOnce() -> D,
+    set_registered_domains: impl FnOnce(D),
+    done: impl FnOnce(),
+) {
+    // JS: this.#readFromDisk().then(data => { ... }) — promise erased.
+    let data = read_from_disk();
+    // JS: this.registeredDomains = data;
+    set_registered_domains(data);
+    // JS: done();
+    done();
+}
+
+/// Clean-room `saveBoostToStore(boost)`. Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:504-510` (Q0551, JSDoc
+/// `:498-503` "@param {object | null} boost ... If null, only saves
+/// existing boosts"): a TRUTHY boost fires `this.updateBoost(boost)`
+/// (Q0549 NOT_STARTED — s9, seam; probe P6a: the EXACT boost object);
+/// null/undefined skip it (probe P7 — JS truthiness on an `object |
+/// null` parameter: only null/undefined are falsy, so `Option<B>`
+/// covers the guard exactly); THEN `this.#writeToDisk(this.registeredDomains)`
+/// (Q0557 NOT_STARTED — s21, seam; the registeredDomains member read
+/// is caller-side — closure capture) and `this.notify()` (Q0550
+/// NOT_STARTED, seam) in the observed order (probe P6a/P7). The
+/// boost carrier is the GENERIC `<B>` (nothing fabricated). Probe
+/// pins (/tmp/opencode/b103_probe.js P6/P7/P8b; Node v24
+/// host-language reimplementation; NOT original-code runs).
+pub fn save_boost_to_store<B>(
+    boost: Option<B>,
+    update_boost: impl FnOnce(B),
+    write_to_disk: impl FnOnce(),
+    notify: impl FnOnce(),
+) {
+    // JS: if (boost) { this.updateBoost(boost); }
+    if let Some(boost) = boost {
+        update_boost(boost);
+    }
+    // JS: this.#writeToDisk(this.registeredDomains);
+    write_to_disk();
+    // JS: this.notify();
+    notify();
+}
