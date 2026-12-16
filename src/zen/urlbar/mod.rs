@@ -5,5 +5,7 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod lib;
 pub mod tests;
+pub mod urlbar_close;
 
 pub use lib::ZenUrlbarController;
+pub use urlbar_close::{handle_urlbar_close, UrlbarCloseInput, UrlbarCloseUpdate};
