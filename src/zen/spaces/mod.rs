@@ -7,6 +7,7 @@ pub mod change_listeners;
 pub mod collapsible_pins;
 pub mod color_compositing;
 pub mod color_conversions;
+pub mod geometry;
 pub mod gradient_alpha;
 pub mod gradient_generator;
 pub mod paint_pipeline;
@@ -28,6 +29,7 @@ pub use color_compositing::{
 pub use color_conversions::{
     linear_to_srgb, oklab_to_rgb, rgb_to_oklab, srgb_to_linear, to_gamma, to_linear,
 };
+pub use geometry::{get_angle_from_position, get_distance_from_center, get_jsonpos, wrap};
 pub use gradient_alpha::{
     layer_alpha, layer_intensity, mix_in_linear, mix_in_oklab, translucent_layer_alpha,
     window_alpha,

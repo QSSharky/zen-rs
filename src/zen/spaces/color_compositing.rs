@@ -21,8 +21,9 @@
 /// +∞ (`2.5` → `3`, `-2.5` → `-2`), and a result in `[-0.5, 0)` for a
 /// negative input is NEGATIVE zero (`-0.5` → `-0`, `-0.4` → `-0`).
 /// Rust `f64::round` diverges (ties away from zero: `-2.5` → `-3`), so
-/// the helper mirrors the JS result bit-for-bit.
-fn js_round(x: f64) -> f64 {
+/// the helper mirrors the JS result bit-for-bit. Shared crate-wide
+/// (`pub(crate)`) — the geometry module (B086 `get_jsonpos`) reuses it.
+pub(crate) fn js_round(x: f64) -> f64 {
     if x.is_nan() {
         return x;
     }
