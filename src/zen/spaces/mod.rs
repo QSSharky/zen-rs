@@ -9,6 +9,7 @@ pub mod color_compositing;
 pub mod color_conversions;
 pub mod gradient_alpha;
 pub mod gradient_generator;
+pub mod paint_pipeline;
 pub mod popup_listeners;
 pub mod scrollbox;
 pub mod space_icons;
@@ -34,6 +35,9 @@ pub use gradient_alpha::{
 pub use gradient_generator::{
     add_color_to_custom_list, add_custom_color, get_accent_color_for_ui, AddCustomColor,
     CustomColorListItem,
+};
+pub use paint_pipeline::{
+    can_be_transparent, color_stop, is_translucent, paint, paint_alpha, painted_stop,
 };
 pub use popup_listeners::{add_popup_listeners, PopupListenerRegistration, PopupListeners};
 pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
