@@ -8,7 +8,7 @@ writes, at the repo root:
 
   index.html           — dashboard (inline interactive treemap, bars, tables)
   functions.html       — full registry of every queued function
-  history.html         — single hover chart + per-day snapshot table
+  history.html         — hover charts (time line + per-day bars) + per-day snapshot table
   assets/dashboard.svg — standalone treemap image (regenerated on every push)
   history.json         — snapshot log (one snapshot per DAY — end-of-day
                         state; legacy per-batch logs migrate on load)
@@ -178,13 +178,49 @@ def self_test():
     if "16.12.2026" not in t1 or "12.12.2026" in t1:
         ok = False
         print(f"self-test FAIL: hist_table limit keeps newest -> {t1[:120]!r}")
-    ch = hover_charts(two)
-    if not (isinstance(ch, str) and ch.startswith("<svg")):
+    line, bars = hover_charts(two)
+    if not (isinstance(line, str) and line.startswith("<svg")):
         ok = False
-        print(f"self-test FAIL: hover_charts single svg -> {type(ch).__name__}")
-    if hover_charts([]) is not None:
+        print(f"self-test FAIL: hover_charts line svg -> {type(line).__name__}")
+    if not (isinstance(bars, str) and bars.startswith("<svg")):
         ok = False
-        print("self-test FAIL: hover_charts empty -> None")
+        print(f"self-test FAIL: hover_charts bars svg -> {type(bars).__name__}")
+    if hover_charts([]) != (None, None):
+        ok = False
+        print("self-test FAIL: hover_charts empty -> (None, None)")
+    # Regression 6: per-day bars (user request 2026-12-16, AnyPS5
+    # screenshot): the FIRST logged day is the reference point — no bar;
+    # bars are day-over-day deltas (negative allowed); hover = date +
+    # that day's count + running total; side stats signed.
+    three = [
+        {"date": "2026-12-12", "batch": "B055", "done": 830, "not_started": 2383,
+         "total": 3213},
+        {"date": "2026-12-13", "batch": "B065", "done": 373, "not_started": 2840,
+         "total": 3213},
+        {"date": "2026-12-16", "batch": "B079", "done": 397, "not_started": 2816,
+         "total": 3213},
+    ]
+    line3, bars3 = hover_charts(three)
+    if bars3 is None:
+        ok = False
+        print("self-test FAIL: bars with 3 days -> None")
+    else:
+        if "13.12" not in bars3 or "16.12" not in bars3:
+            ok = False
+            print("self-test FAIL: bars DD.MM labels")
+        if ">12.12<" in bars3:
+            ok = False
+            print("self-test FAIL: first logged day must have no bar label")
+        if "-457 implemented" not in bars3:
+            ok = False
+            print("self-test FAIL: negative day delta in hover")
+        if "Last day +24" not in bars3 or "Last 7 days -433" not in bars3:
+            ok = False
+            print("self-test FAIL: side stats signed formats")
+    l1, b1 = hover_charts([three[0]])
+    if b1 is not None or not (isinstance(l1, str) and l1.startswith("<svg")):
+        ok = False
+        print("self-test FAIL: single day -> line only, bars None")
     if ok:
         print("self-test: ok")
         return 0
@@ -483,15 +519,20 @@ def nice_step(dmax):
 
 # ---------------------------------------------------------------- charts
 def hover_charts(snaps, width=1060):
-    """AnyPS5-style hover chart: implemented-over-time line — ONE chart
-    (user screenshots 2026-12-16: a single graph is enough, the top one;
-    the per-day bars chart was removed).
+    """AnyPS5-style hover charts: implemented-over-time line + per-day bars.
 
-    Every point carries data-tip; a tiny inline script (TIP_JS) shows them.
-    Returns the line svg, or None without snapshots.
+    The bars chart was removed on the 2026-12-16 screenshot decision and
+    restored by the user request of the same day (AnyPS5-style daily
+    bars: hover = date + that day's implemented count). Semantics: the
+    FIRST logged day is the reference point (its done predates the log)
+    and gets no bar; bars are day-over-day deltas, negative bars allowed
+    (audit corrections — like the AnyPS5 Oct-5 bar).
+
+    Every point/bar carries data-tip; a tiny inline script (TIP_JS) shows
+    them. Returns (line_svg, bars_svg_or_None).
     """
     if not snaps:
-        return None
+        return None, None
     n = len(snaps)
     pl, pr, pt, pb = 64, 200, 20, 34
     height = 300
@@ -545,7 +586,75 @@ def hover_charts(snaps, width=1060):
         s.append(f'<rect class="hit" x="{hx:.1f}" y="{pt}" width="{colw:.1f}" '
                  f'height="{height-pt-pb}" fill="transparent" data-tip="{attr(tip)}"/>')
     s.append('</svg>')
-    return "\n".join(s)
+    line_svg = "\n".join(s)
+
+    # ---- per-day bars: day-over-day DONE deltas (user request
+    # 2026-12-16, AnyPS5-screenshot style). The FIRST logged day is the
+    # reference point — its done predates the log, so no bar; deltas
+    # start from the second active date. Negative bars = audit
+    # corrections (the AnyPS5 chart shows the same on Oct 5).
+    by_date = {}
+    for sn in snaps:
+        by_date[sn["date"]] = sn
+    dates = list(by_date)
+    if len(dates) < 2:
+        return line_svg, None
+    deltas, base = [], None
+    for sn in snaps:
+        if base is None:
+            base = sn["done"]  # reference day: no bar
+            continue
+        deltas.append(sn["done"] - base)
+        base = sn["done"]
+    bar_dates = dates[1:]
+    bheight = 210
+    bpl, bpr, bpt, bpb = 64, 200, 16, 30
+    vmin = min(min(deltas), 0)
+    vmax = max(max(deltas), 0)
+    span = (vmax - vmin) or 1
+    plot_h = bheight - bpt - bpb
+
+    def yb(v):
+        return bpt + (vmax - v) / span * plot_h
+
+    zero_y = yb(0)
+    s = [f'<svg width="{width}" height="{bheight}" '
+         f'font-family="ui-monospace,Menlo,Consolas,monospace">',
+         f'<rect width="{width}" height="{bheight}" fill="{PANEL}" stroke="{BORDER}"/>']
+    bstep = nice_step(span)
+    t = (vmin // bstep) * bstep
+    while t <= vmax:
+        if t >= vmin:
+            yy = yb(t)
+            s.append(f'<line x1="{bpl}" y1="{yy:.1f}" x2="{width-bpr}" y2="{yy:.1f}" '
+                     f'stroke="{BORDER}"/>')
+            s.append(f'<text x="8" y="{yy+4:.1f}" fill="{FG_DIM}" font-size="10">{t:,}</text>')
+        t += bstep
+    s.append(f'<line x1="{bpl}" y1="{zero_y:.1f}" x2="{width-bpr}" y2="{zero_y:.1f}" '
+             f'stroke="{FG_DIM}" stroke-width="1.5"/>')
+    bw = (width - bpl - bpr) / len(bar_dates)
+    for i, dv in enumerate(deltas):
+        top = min(yb(dv), zero_y)
+        bh = abs(yb(dv) - zero_y)
+        s.append(f'<rect x="{bpl+i*bw+bw*0.15:.1f}" y="{top:.1f}" '
+                 f'width="{bw*0.7:.1f}" height="{bh:.1f}" fill="{BLUE}"/>')
+    for i in sorted({round(j * (len(bar_dates) - 1) / 7) for j in range(8)}):
+        s.append(f'<text x="{bpl+i*bw+bw/2:.1f}" y="{bheight-10}" fill="{FG_DIM}" '
+                 f'font-size="10" text-anchor="middle">{esc(fmt_date(bar_dates[i], full=False))}</text>')
+    last7 = sum(deltas[-7:])
+    s.append(f'<text x="{width-bpr+10}" y="{bheight/2-8}" fill="#ffffff" font-size="12" '
+             f'font-weight="bold">Last 7 days {last7:+,}</text>')
+    s.append(f'<text x="{width-bpr+10}" y="{bheight/2+10}" fill="{FG_DIM}" font-size="11">'
+             f'Last day {deltas[-1]:+,} · {len(dates)} active days</text>')
+    for i, d in enumerate(bar_dates):
+        sn = by_date[d]
+        tip = (f'<b>{esc(d)}</b><br>{deltas[i]:+,} implemented<br>'
+               f'{sn["done"]:,} of {snap_total(sn):,} '
+               f'({100.0*sn["done"]/snap_total(sn):.2f}%)')
+        s.append(f'<rect class="hit" x="{bpl+i*bw:.1f}" y="{bpt}" width="{bw:.1f}" '
+                 f'height="{bheight-bpt-bpb}" fill="transparent" data-tip="{attr(tip)}"/>')
+    s.append('</svg>')
+    return line_svg, "\n".join(s)
 
 
 # ---------------------------------------------------------------- pages
@@ -645,7 +754,7 @@ def build_history(snaps):
     h.append('<h1>Progress history</h1>')
     h.append('<div class="nav"><a href="index.html">Dashboard</a>'
              '<a href="functions.html">Functions registry</a></div>')
-    line_svg = hover_charts(snaps)
+    line_svg, bars_svg = hover_charts(snaps)
     h.append('<h2>Function queue implemented</h2>')
     if line_svg:
         h.append(line_svg)
@@ -655,6 +764,14 @@ def build_history(snaps):
         h.append(NOTE_CORRECTION)
     else:
         h.append('<p class="dim">No snapshots yet.</p>')
+    h.append('<h2>Implemented per day</h2>')
+    if bars_svg:
+        h.append(bars_svg)
+        h.append('<p class="dim">Hover a bar: functions implemented that day. '
+                 'The first logged day is the reference point (no bar); '
+                 'negative bars are audit corrections — see the note.</p>')
+    else:
+        h.append('<p class="dim">Appears once a second active day exists.</p>')
     h.append(f'<h2>Snapshots</h2>{hist_table(snaps)}')
     h.append('<p class="dim">One snapshot per day; the log grows with every '
              'active day.</p>')
