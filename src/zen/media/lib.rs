@@ -351,3 +351,85 @@ pub fn close_all_cards(cards: &[u64], destroy: impl Fn(u64)) {
         destroy(card);
     }
 }
+
+/// Clean-room `shouldBeVisible` getter (Q1900): the card-visibility
+/// predicate consumed by `refresh_visibility` (Q1908: setHidden(!sbv)).
+/// Original `src/zen/media/ZenMediaController.sys.mjs:84-94`. The
+/// GUARD ORDER matters (probe P1a): the sharing branch returns FIRST —
+/// the PIP/fullscreen read NEVER happens for a sharing card (in JS the
+/// controller is undefined there; the guard order is what protects the
+/// property access). Then the PIP/fullscreen branch forces false;
+/// otherwise the card is visible when its OWN tab is NOT the selected
+/// one (browser-id inequality). Probe P1: sharing→true (pip unread),
+/// pip→false, differing ids→true, equal ids→false.
+#[must_use]
+pub fn should_be_visible(
+    is_sharing: bool,
+    pip_or_fullscreen: bool,
+    selected_browser_id: u64,
+    browser_id: u64,
+) -> bool {
+    // JS: if (this.isSharing) { return true; }
+    if is_sharing {
+        return true;
+    }
+    // JS: if (this.controller.isBeingUsedInPIPModeOrFullscreen) {
+    //         return false;
+    //     }
+    if pip_or_fullscreen {
+        return false;
+    }
+    // JS: return this.window.gBrowser.selectedBrowser.browserId !==
+    //         this.browser.browserId;
+    selected_browser_id != browser_id
+}
+
+/// Clean-room `onPlaybackstateChange` (Q1903): the playback-state
+/// class toggle + position refresh. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:138-141`. `classList.toggle`
+/// with a force argument: force=true ADDS the class, force=false REMOVES
+/// it (probe P2b) — the seam receives the raw force value; the
+/// `updatePosition` leg fires UNCONDITIONALLY afterwards (P2c — no
+/// early return).
+pub fn on_playbackstate_change(
+    is_playing: bool,
+    toggle_playing_class: impl FnOnce(bool),
+    update_position: impl FnOnce(),
+) {
+    // JS: this.element.classList.toggle("playing", this.controller.isPlaying);
+    toggle_playing_class(is_playing);
+    // JS: this.updatePosition();
+    update_position();
+}
+
+/// Clean-room `onMetadataChange` (Q1905): the metadata-change adapter —
+/// TWO fixed-order legs. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:147-150`. Probe P3:
+/// updateMetadata FIRST, updatePipButton SECOND; each seam fires
+/// exactly once per call.
+pub fn on_metadata_change(update_metadata: impl FnOnce(), update_pip_button: impl FnOnce()) {
+    // JS: this.updateMetadata();
+    update_metadata();
+    // JS: this.updatePipButton();
+    update_pip_button();
+}
+
+/// Clean-room `onPipModeChange` (Q1907): the PIP-mode attribute toggle +
+/// visibility refresh. Original `src/zen/media/ZenMediaController.sys.mjs:156-162`.
+/// `toggleAttribute` with a force argument: force=true ADDS the
+/// attribute, force=false REMOVES it (probe P4b) — the seam receives
+/// the raw force value; `refresh_visibility` fires UNCONDITIONALLY
+/// afterwards (the family seam — Q1908 consumes `should_be_visible`).
+pub fn on_pip_mode_change(
+    pip_or_fullscreen: bool,
+    toggle_pip_attribute: impl FnOnce(bool),
+    refresh_visibility: impl FnOnce(),
+) {
+    // JS: this.element.toggleAttribute(
+    //         "pip",
+    //         this.controller.isBeingUsedInPIPModeOrFullscreen
+    //     );
+    toggle_pip_attribute(pip_or_fullscreen);
+    // JS: this.refreshVisibility();
+    refresh_visibility();
+}
