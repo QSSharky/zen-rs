@@ -3,7 +3,11 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room Rust rewrite; no original code copied.
+pub mod toggle_tab_hidden;
 pub mod zen_library;
+pub use toggle_tab_hidden::{
+    toggle_tab_hidden, ToggleTabHiddenInput, ToggleTabHiddenUpdate, HIDDEN_TABS_PREF,
+};
 pub use zen_library::ZenLibrarySection;
 pub use zen_library::{
     active_section, active_tab, animate, create_render_root, has_adopted_buttons, library_on_right,
