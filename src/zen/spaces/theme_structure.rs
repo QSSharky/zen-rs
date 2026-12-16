@@ -8,7 +8,9 @@
 //! Q2480, Q2495, Q2502, Q2489): the workspace-theme spec (`getTheme` :1867
 //! — a STATIC method), its primary-colour fixup (`fixTheme` :2302), the
 //! primary/middle colour accessor (`getPrimaryColor` :2384) and the
-//! dominant-colour resolver (`getMostDominantColor` :1981). All four are
+//! dominant-colour resolver (`getMostDominantColor` :1981). B092 adds the
+//! queued `getSingleRGBColor` (Q2471 :1741) — the consumer the minimal
+//! `GradientColor` schema was reserved for (see below). All five are
 //! pure over the gradient-colour entry schema (queue columns dom=no
 //! ffi=no, easy=yes). SEAM DESIGN (QUESTIONS.md B088 entry): the entry
 //! objects are a 7-field schema at the call site (:2453-2462 — `c`,
@@ -21,6 +23,8 @@
 //! first-truthy, `typeof` string check, default parameters, `Math.floor`
 //! middle index) pinned by local host-language probes (Node v24, NOT
 //! original-code runs).
+
+use super::paint_pipeline::color_stop;
 
 /// `kDefaultTexture` (`ZenGradientGenerator.mjs:29`) — the `textureType`
 /// default of `getTheme`.
@@ -166,4 +170,51 @@ pub fn get_most_dominant_color(
         Some(GradientColorValue::Css(_)) => Some(native_accent()),
         Some(GradientColorValue::Rgb(rgb)) => Some(*rgb),
     }
+}
+
+/// `getSingleRGBColor` (`ZenGradientGenerator.mjs:1741`, Q2471) — the
+/// private `#getSingleRGBColor(color, forToolbar = false)`: custom
+/// colours are painted EXACTLY as picked (probe P1/P2: `color.c`
+/// passthrough — both the Css string and the Rgb triple), otherwise
+/// `colorStop(colorToRGB(color), forToolbar)` with the `alphaScale = 1`
+/// default (probe P3–P7). SEAMS: `to_rgb` ← `#colorToRGB` (:1621, Q2462 —
+/// queued: `typeof c !== "string"` → the triple passthrough; else the
+/// `InspectorUtils.colorToRGBA(c, document)` FFI seam → `[r, g, b]` or
+/// `[0, 0, 0]`); the color_stop fan-out (for_toolbar /
+/// allow_transparency_on_sidebar / can_be_transparent / layer_intensity /
+/// underlay — the DONE convention); `alpha_scale = 1.0` INLINE (the JS
+/// default argument — the non-translucent branch prints `rgb(...)` only
+/// at exactly 1, probe P3 vs the P5 translucent `rgba(...)`). NO-CLAMP
+/// quirk (probe P6/P7): out-of-range triples pass through
+/// composite+round verbatim (`rgb(266, 2, 2)`, `rgb(-42, 2, 2)`). The
+/// return reuses `GradientColorValue` (the B088 union): the passthrough
+/// mirrors `color.c` as-is, the computed variant is always `Css`.
+/// NAME: the Rust fn is `get_single_rgbcolor` — the AUDIT canonical form
+/// (`canonical_name`, tools/mod.rs:184 — no acronym rule: the RGB run
+/// stays glued; the `get_svgurl` precedent), NOT the human-split
+/// `get_single_rgb_color`.
+pub fn get_single_rgbcolor(
+    color: &GradientColor,
+    for_toolbar: bool,
+    to_rgb: &dyn Fn(&GradientColor) -> [f64; 3],
+    allow_transparency_on_sidebar: bool,
+    can_be_transparent: bool,
+    layer_intensity: f64,
+    underlay: [i32; 3],
+) -> GradientColorValue {
+    // JS: if (color.isCustom) { return color.c; }
+    if color.is_custom {
+        return color.c.clone();
+    }
+    // JS: return this.#colorStop(this.#colorToRGB(color), forToolbar);
+    // — alphaScale default 1 (the DONE color_stop convention).
+    GradientColorValue::Css(color_stop(
+        to_rgb(color),
+        for_toolbar,
+        allow_transparency_on_sidebar,
+        can_be_transparent,
+        layer_intensity,
+        1.0,
+        underlay,
+    ))
 }

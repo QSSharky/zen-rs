@@ -74,7 +74,13 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: одобрение visibility-правки DONE-файла + политики пина ULP-дивергенций + Option-шова.
 - Альтернативы: (a) применён (default); (b) приватная копия js_to_fixed в overlay_math (дублирование точного алгоритма — риск расхождения при future-правках); (c) допуск ±1e-9 в тестах вместо точного пина (ослабляет equivalence-пин); (d) SpiderMonkey-проба (недоступна локально — Node/V8 единственная host-проба методологии).
 
-Открытых вопросов: 9 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 05:35, B092] easy-кластер: to_rgb-шов вместо Q2462 + границы ??/notify-швов + canonical-ренейм acronym?
+- Контекст: 4 easy-функции B092 (`getSingleRGBColor` :1741/Q2471, `editingWorkspaceId` :2404/Q2504, `workspaceBeingEdited` :2408/Q2505, `invalidateGradientCache` :2545/Q2513): (1) getSingleRGBColor вызывает `#colorToRGB` (Q2462 — queued, InspectorUtils.colorToRGBA FFI, dom-шов) — инлайнить его логику или шов-резолвер? (2) workspaceBeingEdited — ambient `gZenWorkspaces` (два метода) — форма швов; (3) invalidateGradientCache — `workspaceElement(uuid)?.onGradientCacheChanged()` — где граница `?.`-проверки; (4) имя Rust-функции для `getSingleRGBColor`: `canonical_name` аудита (tools/mod.rs:184, без acronym-правила) даёт `get_single_rgbcolor`, human-split — `get_single_rgb_color` (первая попытка дала canonical-name-miss).
+- Выбранный default: (1) `to_rgb: &dyn Fn(&GradientColor) -> [f64;3]` — Q2462 остаётся своей строкой очереди и позже заполнит шов (инлайн украл бы семантику Q2462); alpha_scale=1.0 инлайн (JS-default аргумент); возврат — переиспользование `GradientColorValue` (B088 union); (2) два resolve-шва `&dyn Fn(Option<&str>) -> Option<Workspace>` + `&dyn Fn() -> Option<Workspace>` (?? -ленивость через or_else — clippy-фикс применён, тест подтвердил ленивость); Workspace owned-value (B089-конвенция); (3) notify-шов `&dyn Fn(&str)` fires unconditional — `?.`-проверка элемента на ГРАНИЦЕ вызывающего (divergence-risk записан в док-комментарий); generic V (прецедент Theme<T>); HashMap-зеркало Map-bracket-квирка (все 4 обращения скобочные — probe I3); (4) РЕНЕЙМ в `get_single_rgbcolor` (аудитский канон; прецедент `get_svgurl`; canonical_name и canonical наМЕРЕННО различаются — каждый зеркалит свой python-оригинал, НЕ баг — трогать нормализатор = смена канон-имён всей очереди).
+- Что нужно для решения: одобрение швов (1)–(3) + ренейма (4).
+- Альтернативы: (a) применён (default); (b) `get_single_rgb_color` + фикс canonical_name (acronym-правило в аудит — переписало бы сотни строк очереди, смена baseline'ов — рискованно, против прецедента); (c) инлайн colorToRGB в get_single_rgbcolor (крадёт строку Q2462); (d) notify-шов с Option-возвратом (аллокации — сложно, `?.`-семантику не выразить).
+
+Открытых вопросов: 10 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 

@@ -5,7 +5,8 @@
 // Changed: clean-room Rust port; no original code copied.
 
 //! Action-handler family of `ZenGradientGenerator.mjs` (B089 cluster
-//! Q2497, Q2503, Q2510): the native-accent-cache invalidation closure
+//! Q2497, Q2503, Q2510; B092 adds Q2504, Q2505, Q2513 — the editing-
+//! workspace state accessors and the gradient-cache invalidation): the native-accent-cache invalidation closure
 //! (`invalidate` :2314 — an arrow-const inside
 //! `#initNativeAccentColorInvalidation()`; B087 `getBrowserBg`
 //! precedent: a NAMED definition, not a lambda call-site), the dot-list
@@ -22,6 +23,8 @@
 //! `/tmp/opencode/b089_probe.js`, NOT original-code runs).
 
 use super::theme_structure::GradientColor;
+use super::Workspace;
+use std::collections::HashMap;
 
 /// The `setTimeout` delay of `handlePanelOpen`
 /// (`ZenGradientGenerator.mjs:2505`) — verbatim `200`.
@@ -75,4 +78,65 @@ pub fn handle_panel_open(
 ) {
     init_theme_picker();
     set_timeout(K_PANEL_OPEN_DELAY_MS, update_current_workspace);
+}
+
+/// `editingWorkspaceId` getter (`ZenGradientGenerator.mjs:2404`, Q2504) —
+/// `return this.#editingWorkspaceId;`: the PURE projection of the
+/// caller-owned editing-workspace state (field `#editingWorkspaceId =
+/// null` :2402 — JS null ≡ None; set to `workspace.uuid` at :2423 by
+/// `openThemePickerForWorkspace`; read back at :2023 inside the
+/// `onWorkspaceChange` loop). Probe pins (b092_probe.js E1/E2): null →
+/// None, "uuid-1" → Some("uuid-1") — the projection does NOT filter (an
+/// empty string passes through; JS falsiness lives at the CONSUMERS).
+/// SEAM: caller-owned `&Option<String>` (the B089 recalculate_dots
+/// slice precedent — the class field is the caller's).
+pub fn editing_workspace_id(editing_workspace_id: &Option<String>) -> Option<&String> {
+    editing_workspace_id.as_ref()
+}
+
+/// `workspaceBeingEdited` getter (`ZenGradientGenerator.mjs:2408`, Q2505) —
+/// `return gZenWorkspaces.getWorkspaceFromId(this.#editingWorkspaceId) ??
+/// gZenWorkspaces.getActiveWorkspace();`: the `??` chain — the id lookup
+/// wins when present, ELSE the active workspace. Probe pins (b092_probe.js
+/// W1–W4): from_id hit → the fallback is NEVER called (LAZINESS —
+/// `or_else`); from_id miss / null id → the fallback fires exactly once;
+/// both miss → None. SEAMS: `get_workspace_from_id` ← the ambient
+/// `gZenWorkspaces.getWorkspaceFromId` (takes the RAW state — null or
+/// uuid string; what a null lookup returns is the caller's ambient
+/// semantics), `get_active_workspace` ← `gZenWorkspaces.getActiveWorkspace`.
+/// The `Workspace` value (uuid, container_tab_id — spaces/mod.rs:104)
+/// passes through the seam as an OWNED value (JS hands out object
+/// references — the owned-value convention, B089 precedent).
+pub fn workspace_being_edited(
+    editing_workspace_id: &Option<String>,
+    get_workspace_from_id: &dyn Fn(Option<&str>) -> Option<Workspace>,
+    get_active_workspace: &dyn Fn() -> Option<Workspace>,
+) -> Option<Workspace> {
+    get_workspace_from_id(editing_workspace_id.as_deref()).or_else(get_active_workspace)
+}
+
+/// `invalidateGradientCache` (`ZenGradientGenerator.mjs:2545`, Q2513) —
+/// `delete this.#gradientsCache[uuid];
+/// gZenWorkspaces.workspaceElement(uuid)?.onGradientCacheChanged();`.
+/// Probe pins (b092_probe.js I1–I3): an existing key is REMOVED (absent
+/// key → no-op, no crash); the notify fires REGARDLESS of key presence
+/// (the `?.` element-existence check lives at the SEAM boundary — the
+/// caller encodes it; DIVERGENCE RISK recorded: a caller firing
+/// unconditionally diverges from the `?.` guard); GENERIC over the cache
+/// value (the original stores `{ signature, gradient }` at :2600 — the
+/// B088 `Theme<T>` precedent). QUIRK (documented, not fixed): the field
+/// is a `Map` (:191) but ALL FOUR access sites use BRACKET syntax
+/// (:2546 delete, :2562/:2600/:2614 read/write) — `delete map[uuid]` on
+/// a Map removes an own PROPERTY, never a Map entry (probe:
+/// `cache.size` stays 0); the bracket semantics are self-consistent, so
+/// the `HashMap` mirror is faithful. SEAM:
+/// `on_gradient_cache_changed` ← `workspaceElement(uuid)?.
+/// onGradientCacheChanged` (`&dyn Fn(&str)`).
+pub fn invalidate_gradient_cache<V>(
+    gradients_cache: &mut HashMap<String, V>,
+    uuid: &str,
+    on_gradient_cache_changed: &dyn Fn(&str),
+) {
+    gradients_cache.remove(uuid);
+    on_gradient_cache_changed(uuid);
 }
