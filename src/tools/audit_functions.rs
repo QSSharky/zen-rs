@@ -100,7 +100,12 @@
 //!   (comment-line `file:line[-line]` + the canonical name as a full segment
 //!   of the test's `use rewritten_rust::...` imports) confirms; colliding
 //!   names otherwise confirm via a UNIQUE body-similarity winner >= 0.60
-//!   (ties at the max confirm nothing). Similarity = token-normalized
+//!   (ties at the max confirm nothing). R4 path selection (post-B109):
+//!   when several real counterparts share the canonical name, the citing
+//!   test's import segments pick the candidate path (most segment matches
+//!   in the rel path, unique max; ties fall back to body similarity, then
+//!   scan order) — the blind first-match could attribute a row to another
+//!   module's same-named port. Similarity = token-normalized
 //!   (camelCase-aware) difflib ratio WITHOUT autojunk (`seq_ratio_nojunk`);
 //!   autojunk collapses long token soup and was observed to zero genuine
 //!   ports during the pilot.
@@ -715,15 +720,31 @@ fn collect_test_citations(repo_root: &Path, rx: &AuditRegexes) -> ToolResult<Vec
     Ok(out)
 }
 
-/// R4 citation check: some citation edge names this row's original basename,
-/// covers the row's line, and the row's canonical name appears as a FULL
-/// segment of the importing test's `use rewritten_rust::...` tokens (a
-/// substring match would confirm unrelated names sharing a prefix).
-fn cited_by(citations: &[Citation], path: &str, line: usize, can: &str) -> bool {
+/// R4 citation lookup: the FIRST citation edge that names this row's
+/// original basename, covers the row's line, and whose importing test has
+/// the row's canonical name as a FULL segment of its `use rewritten_rust::...`
+/// tokens (a substring match would confirm unrelated names sharing a
+/// prefix). Returns the edge so the R4a path selection can use its
+/// import segments (the post-B109 affinity fix — the old `cited_by`
+/// boolean forced a blind first-candidate pick).
+fn find_citation<'a>(
+    citations: &'a [Citation],
+    path: &str,
+    line: usize,
+    can: &str,
+) -> Option<&'a Citation> {
     let basename = path.rsplit('/').next().unwrap_or(path);
-    citations.iter().any(|c| {
+    citations.iter().find(|c| {
         c.basename == basename && c.l1 <= line && line <= c.l2 && c.use_segments.contains(can)
     })
+}
+
+/// Does a rewrite `rel` path contain the import `seg` as a path
+/// component (a directory name or the file stem)? Used by the R4a
+/// import-affinity path selection (post-B109).
+fn rel_has_segment(rel: &str, seg: &str) -> bool {
+    rel.split('/')
+        .any(|part| part == seg || part.trim_end_matches(".rs") == seg)
 }
 
 /// No-op annotation over the impl-bearing matches (the pre-cascade DONE-path
@@ -1064,19 +1085,65 @@ fn audit_row(
                     CounterTag::StubR3,
                     None,
                 )
-            } else if cited_by(citations, &o.rel, o.line, &can) {
+            } else if let Some(cite) = find_citation(citations, &o.rel, o.line, &can) {
                 // R4a: a test cites this exact original file:line and
                 // imports the canonical name as a full segment.
-                let chosen = real_matches[0];
+                // Path selection (post-B109 affinity fix): when SEVERAL
+                // real counterparts share the canonical name, the citing
+                // test's use-import segments disambiguate — the candidate
+                // whose rel path carries the most import segments (len >=
+                // 4; directory names or the file stem) wins when that max
+                // is unique; ties or zero affinity fall back to the
+                // highest body similarity, then to scan order (the legacy
+                // blind first-match). A single candidate is unchanged.
+                let chosen = if real_matches.len() == 1 {
+                    real_matches[0]
+                } else {
+                    let scored: Vec<(usize, usize, f64)> = real_matches
+                        .iter()
+                        .map(|&i| {
+                            let aff = cite
+                                .use_segments
+                                .iter()
+                                .filter(|s| s.len() >= 4)
+                                .filter(|s| rel_has_segment(&rewritten[i].rel, s))
+                                .count();
+                            let sim = seq_ratio_nojunk(&orig_tok_str, &rw_tokens[i]);
+                            (i, aff, sim)
+                        })
+                        .collect();
+                    let max_aff = scored.iter().map(|&(_, a, _)| a).max().unwrap_or(0);
+                    let affinity_winners: Vec<usize> = scored
+                        .iter()
+                        .filter(|&&(_, a, _)| a == max_aff && max_aff > 0)
+                        .map(|&(i, _, _)| i)
+                        .collect();
+                    if affinity_winners.len() == 1 {
+                        affinity_winners[0]
+                    } else {
+                        scored
+                            .iter()
+                            .max_by(|x, y| {
+                                x.2.partial_cmp(&y.2).unwrap_or(std::cmp::Ordering::Equal)
+                            })
+                            .map(|&(i, _, _)| i)
+                            .unwrap_or(real_matches[0])
+                    }
+                };
                 let rewritten_path =
                     format!("{}:{}", rewritten[chosen].rel, rewritten[chosen].line);
                 let noop = noop_annotation(rx, &matches, rewritten, &can, cp_invisible_canon);
+                let reason = if real_matches.len() > 1 {
+                    "test-citation; test cites this file:line and imports the name (R4; import-path affinity)"
+                        .to_string()
+                } else {
+                    "test-citation; test cites this file:line and imports the name (R4)".to_string()
+                };
                 (
                     "DONE",
                     rewritten_path,
                     noop,
-                    "test-citation; test cites this file:line and imports the name (R4)"
-                        .to_string(),
+                    reason,
                     "unknown",
                     String::new(),
                     CounterTag::DoneCitation,

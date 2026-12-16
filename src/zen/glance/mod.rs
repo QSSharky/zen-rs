@@ -6,6 +6,7 @@
 pub mod lib;
 pub mod manager_accessors;
 pub mod manager_easing;
+pub mod manager_spring;
 pub mod tests;
 
 pub use lib::ZenGlanceManager;
@@ -17,3 +18,11 @@ pub use manager_accessors::{
     LinkClickDataInitial, LinkClickDataPayload, StoreOriginalPositionError,
 };
 pub use manager_easing::{ease_out_cubic, spring_ease};
+// `manager_spring::calculate_distance` is deliberately NOT flat
+// re-exported: the canonical name collides with the downloads module's
+// METHOD (`src/zen/downloads/lib.rs:25`) — canonical path only
+// (B089 `invalidate` precedent).
+pub use manager_spring::{
+    opening_spring, opening_visual_duration, sample_at, settling, soften_settle, SpringSample,
+    GLANCE_OPEN_BOUNCE,
+};
