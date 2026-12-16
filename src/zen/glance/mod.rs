@@ -6,6 +6,7 @@
 pub mod lib;
 pub mod manager_accessors;
 pub mod manager_easing;
+pub mod manager_lifecycle;
 pub mod manager_spring;
 pub mod tests;
 
@@ -18,6 +19,12 @@ pub use manager_accessors::{
     LinkClickDataInitial, LinkClickDataPayload, StoreOriginalPositionError,
 };
 pub use manager_easing::{ease_out_cubic, spring_ease};
+pub use manager_lifecycle::{on_overlay_click, register_glance, set_animation_state};
+// `manager_lifecycle::init` and `manager_lifecycle::observe` are
+// deliberately NOT flat re-exported: their canonical names collide
+// with the mods module's flat re-exports (`init`, `observe` from
+// marketplace — `src/zen/mod.rs` globs both modules) — canonical
+// path only (B089 `invalidate` / B109 `calculate_distance` precedent).
 // `manager_spring::calculate_distance` is deliberately NOT flat
 // re-exported: the canonical name collides with the downloads module's
 // METHOD (`src/zen/downloads/lib.rs:25`) — canonical path only

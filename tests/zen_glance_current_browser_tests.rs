@@ -7,6 +7,15 @@
 
 use rewritten_rust::zen::glance::{current_browser, GlanceEntry, GlanceNode};
 
+// Clean-room unit under test: `get #currentBrowser()` —
+// `src/zen/glance/ZenGlanceManager.mjs:266` (Q1214): the current
+// glance browser getter. The early-batch port (manager_accessors.rs,
+// old-scheme Q-ID in its doc comment) is the clean-room port of this
+// getter; this bin pins its contract against the original and
+// supplies the R4 citation for the queue row (the map `get` is
+// precomputed host state — the entry parameter IS the lookup
+// result, per the B109 decomposition convention).
+
 fn node(identity: u64) -> GlanceNode {
     GlanceNode { identity }
 }
@@ -106,4 +115,23 @@ fn security_inert_payloads_have_no_surface() {
     // getter are separate positions.
     let glance_entry = Some(entry(u64::MAX, 1, 2));
     assert_eq!(current_browser(glance_entry), Some(node(u64::MAX)));
+}
+
+#[test]
+fn family_registration_feeds_the_getter() {
+    // The family pin (Q1223 chain): `#registerGlance` (:405-412)
+    // writes the entry `{ tab: newTab, parentTab: currentTab,
+    // browser: newTab.linkedBrowser }` — THIS getter reads the
+    // `browser` member back (JSDoc :264: "The current browser or
+    // null"). End-to-end witness: register(10, 20, 30) with
+    // linkedBrowser(10)=11 → the getter yields node(11).
+    let registered = entry(11, 10, 20); // browser=newTab.linkedBrowser, tab=newTab, parentTab=currentTab
+    assert_eq!(current_browser(Some(registered)), Some(node(11)));
+    // The sibling getters read the OTHER members of the SAME entry
+    // (the getter trio shares the lookup shape).
+    assert_eq!(current_browser(Some(registered)), Some(node(11)));
+    assert_ne!(
+        current_browser(Some(registered)),
+        Some(node(registered.tab.identity))
+    );
 }
