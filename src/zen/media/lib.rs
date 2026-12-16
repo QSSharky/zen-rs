@@ -433,3 +433,100 @@ pub fn on_pip_mode_change(
     // JS: this.refreshVisibility();
     refresh_visibility();
 }
+
+/// Clean-room `onPip`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:379-383` (Q1927): the
+/// PictureInPicture actor message — the `"PictureInPicture:KeyToggle"`
+/// literal is VERBATIM (probe P1a: exactly one send per call); the
+/// actor handle is the caller's, the message is the function's
+/// identity (the seam receives it for pinning).
+pub fn on_pip(send_message: impl FnOnce(&str)) {
+    // JS: this.browser.browsingContext.currentWindowGlobal
+    //         .getActor("PictureInPictureLauncher")
+    //         .sendAsyncMessage("PictureInPicture:KeyToggle");
+    send_message("PictureInPicture:KeyToggle");
+}
+
+/// Clean-room `onMicrophoneMuteToggle`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:385-394` (Q1928): the
+/// ternary maps the CURRENT attribute state to the OPPOSITE
+/// action (muted → `"webrtc:UnmuteMicrophone"`, unmuted →
+/// `"webrtc:MuteMicrophone"` — probe P2a/P2b; both literals
+/// VERBATIM); the send precedes the attribute toggle, which is a
+/// TOGGLE (no force — flip) and fires UNCONDITIONALLY (P2c).
+pub fn on_microphone_mute_toggle(
+    has_mic_muted: impl FnOnce() -> bool,
+    send_message: impl FnOnce(&str),
+    toggle_mic_attribute: impl FnOnce(),
+) {
+    // JS: const shouldMute = this.element.hasAttribute("mic-muted")
+    //         ? "webrtc:UnmuteMicrophone"
+    //         : "webrtc:MuteMicrophone";
+    let should_mute = if has_mic_muted() {
+        "webrtc:UnmuteMicrophone"
+    } else {
+        "webrtc:MuteMicrophone"
+    };
+    // JS: ...getActor("WebRTC").sendAsyncMessage(shouldMute);
+    send_message(should_mute);
+    // JS: this.element.toggleAttribute("mic-muted"); — flip, no force.
+    toggle_mic_attribute();
+}
+
+/// Clean-room `onCameraMuteToggle`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:396-405` (Q1929): the
+/// microphone twin — differs ONLY in the attribute (`"camera-muted"`)
+/// and the two literals (`"webrtc:UnmuteCamera"` / `"webrtc:MuteCamera"`,
+/// probe P3; VERBATIM); same ternary shape, same send-then-toggle
+/// order.
+pub fn on_camera_mute_toggle(
+    has_camera_muted: impl FnOnce() -> bool,
+    send_message: impl FnOnce(&str),
+    toggle_camera_attribute: impl FnOnce(),
+) {
+    // JS: const shouldMute = this.element.hasAttribute("camera-muted")
+    //         ? "webrtc:UnmuteCamera"
+    //         : "webrtc:MuteCamera";
+    let should_mute = if has_camera_muted() {
+        "webrtc:UnmuteCamera"
+    } else {
+        "webrtc:MuteCamera"
+    };
+    // JS: ...getActor("WebRTC").sendAsyncMessage(shouldMute);
+    send_message(should_mute);
+    // JS: this.element.toggleAttribute("camera-muted"); — flip, no force.
+    toggle_camera_attribute();
+}
+
+/// Clean-room `onClose`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:407-418` (Q1930): the
+/// controller branch pauses with the VERBATIM `"user"` source and
+/// sends NOTHING; the sharing (no-controller) branch sends the TWO
+/// unmute messages in FIXED order (mic FIRST, camera SECOND — probe
+/// P4d; VERBATIM) and pauses NOTHING. `this.destroy()` fires
+/// UNCONDITIONALLY after the branch (P4c) — the card always dies.
+/// The TWO unmute messages share ONE WebRTC actor in the original —
+/// the seam is a multi-callable `Fn` (the E0382 mirror of the
+/// single-actor chain).
+pub fn on_close(
+    controller: Option<u64>,
+    pause: impl FnOnce(u64, &str),
+    send_webrtc_message: impl Fn(&str),
+    destroy: impl FnOnce(),
+) {
+    // JS: if (this.controller) { this.controller.pause("user"); }
+    //     else { ... }
+    match controller {
+        // JS: this.controller.pause("user");
+        Some(c) => pause(c, "user"),
+        // JS: const webRTC = ...getActor("WebRTC");
+        //     webRTC.sendAsyncMessage("webrtc:UnmuteMicrophone");
+        //     webRTC.sendAsyncMessage("webrtc:UnmuteCamera");
+        None => {
+            send_webrtc_message("webrtc:UnmuteMicrophone");
+            send_webrtc_message("webrtc:UnmuteCamera");
+        }
+    }
+    // JS: this.destroy(); — unconditional (probe P4c).
+    destroy();
+}
