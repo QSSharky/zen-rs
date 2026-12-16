@@ -530,3 +530,131 @@ pub fn on_close(
     // JS: this.destroy(); — unconditional (probe P4c).
     destroy();
 }
+
+/// Clean-room `updatePositionState`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:246-251` (Q1915): the
+/// position-state field updater — THREE field writes in FIXED order
+/// (position, duration, playbackRate — probe P1a) followed by the
+/// UNCONDITIONAL `updatePosition()` (P1c). The fields are card state
+/// (host-side); each write is a seam so the order + the field mapping
+/// are pinnable. The Q1902 adapter feeds this updater (P6a: the event
+/// path).
+pub fn update_position_state(
+    position: f64,
+    duration: f64,
+    playback_rate: f64,
+    set_position: impl FnOnce(f64),
+    set_duration: impl FnOnce(f64),
+    set_playback_rate: impl FnOnce(f64),
+    update_position: impl FnOnce(),
+) {
+    // JS: this.position = positionState.position;
+    set_position(position);
+    // JS: this.duration = positionState.duration;
+    set_duration(duration);
+    // JS: this.playbackRate = positionState.playbackRate;
+    set_playback_rate(playback_rate);
+    // JS: this.updatePosition(); — unconditional (probe P1c).
+    update_position();
+}
+
+/// Clean-room `onFocus`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:326-335` (Q1920): the
+/// focus handler with a TWO-TIER guard — the controller branch
+/// focuses directly and NEVER looks up the tab (probe P2a); the
+/// sharing branch looks the tab up and switches ONLY when the lookup
+/// found one (P2b/P2c — `if (tab)`).
+pub fn on_focus(
+    controller: Option<u64>,
+    focus: impl FnOnce(u64),
+    get_tab_for_browser: impl FnOnce() -> Option<u64>,
+    switch_tab_if_needed: impl FnOnce(u64),
+) {
+    // JS: if (this.controller) { this.controller.focus(); }
+    //     else { ... }
+    match controller {
+        // JS: this.controller.focus();
+        Some(c) => focus(c),
+        None => {
+            // JS: const tab = this.window.gBrowser.getTabForBrowser(this.browser);
+            //     if (tab) { this.window.gZenWorkspaces.switchTabIfNeeded(tab); }
+            if let Some(tab) = get_tab_for_browser() {
+                switch_tab_if_needed(tab);
+            }
+        }
+    }
+}
+
+/// Clean-room `onMute`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:337-343` (Q1921): the
+/// tab-lookup guard — BOTH operations fire ONLY when the lookup found
+/// a tab (P3b: no tab → lookup only); the order is toggleMuteAudio
+/// THEN updateMuteState (P3c — the source statement order).
+pub fn on_mute(
+    get_tab_for_browser: impl FnOnce() -> Option<u64>,
+    toggle_mute_audio: impl FnOnce(u64),
+    update_mute_state: impl FnOnce(),
+) {
+    // JS: const tab = this.window.gBrowser.getTabForBrowser(this.browser);
+    //     if (tab) {
+    //         tab.toggleMuteAudio();
+    //         this.updateMuteState();
+    //     }
+    if let Some(tab) = get_tab_for_browser() {
+        // JS: tab.toggleMuteAudio();
+        toggle_mute_audio(tab);
+        // JS: this.updateMuteState(); — the card method (Q1918 family).
+        update_mute_state();
+    }
+}
+
+/// Clean-room `onTabDiscardedOrClosed`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:633-644` (Q1944): the
+/// linked-browser guard (no linkedBrowser → EARLY return, zero card
+/// visits — probe P4a) + the destroy sweep. The sweep destroys ALL
+/// matching cards (P4b: BOTH id-10 cards — NOT find-first like the
+/// B110 card_for_browser family); the iteration is the
+/// `Array.from` snapshot (insertion order).
+pub fn on_tab_discarded_or_closed(
+    linked_browser_id: Option<u64>,
+    cards: &[u64],
+    card_browser_id: impl Fn(u64) -> u64,
+    destroy: impl Fn(u64),
+) {
+    // JS: const { linkedBrowser } = event.target;
+    //     if (!linkedBrowser) { return; }
+    let linked = match linked_browser_id {
+        Some(id) => id,
+        None => return,
+    };
+    // JS: for (const card of Array.from(this.#cards.values())) {
+    //         if (card.browser.browserId === linkedBrowser.browserId) {
+    //             card.destroy();
+    //         }
+    //     }
+    for &card in cards {
+        if card_browser_id(card) == linked {
+            destroy(card);
+        }
+    }
+}
+
+/// Clean-room `refreshToolbarVisibility` (the private method,
+/// `ZenMediaController.sys.mjs:747-753`, Q1954): the toolbar
+/// visibility branch over the has-visible-cards predicate (Q1938
+/// family — P6b twin): visible cards → showMediaControls, none →
+/// hideMediaControls; EXACTLY ONE leg per call (probe P5c). Consumed
+/// by onCardVisibilityChanged (Q1947 family).
+pub fn refresh_toolbar_visibility(
+    has_visible_cards: bool,
+    show_media_controls: impl FnOnce(),
+    hide_media_controls: impl FnOnce(),
+) {
+    // JS: if (this.#hasVisibleCards) { this.showMediaControls(); }
+    //     else { this.hideMediaControls(); }
+    if has_visible_cards {
+        show_media_controls();
+    } else {
+        hide_media_controls();
+    }
+}
