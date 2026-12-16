@@ -154,3 +154,96 @@ pub fn load_boosts_from_store(
         None => None,
     }
 }
+
+/// Clean-room `syncAllBoostsToBackend()`. Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:65-70` (Q0526):
+/// `lazy.backend.removeAllBoosts()` fires FIRST (observed order —
+/// before any iteration), then `#syncBoostToBackend(domain)` for
+/// every `registeredDomains` key. SEAMS: `remove_all_boosts` ← the
+/// `lazy.backend.removeAllBoosts()` expression (the anonymous `lazy`
+/// getter is excluded by design — not a queue position);
+/// `domain_keys` ← `this.registeredDomains.keys()` (Map INSERTION
+/// order — the `forEach` visit-order precedent of `loadBoostsFromStore`;
+/// the caller supplies the keys, the port consumes them);
+/// `sync_boost_to_backend` ← `this.#syncBoostToBackend(domain)`
+/// (Q0525 NOT_STARTED — s9, pref/safe-mode/registered-boost complex —
+/// seam per the unported-covering rule; multi-call seam → `impl Fn`,
+/// the applier.rs precedent). Probe pins (/tmp/opencode/b101_probe.js
+/// P6/P7/P8; Node v24 host-language reimplementation; NOT
+/// original-code runs): P6 remove-before-all-syncs + insertion order
+/// (b, a, c preserved); P7 empty domains → remove only, zero syncs;
+/// P8 purity + 1000 keys all synced.
+pub fn sync_all_boosts_to_backend(
+    remove_all_boosts: impl FnOnce(),
+    domain_keys: impl IntoIterator<Item = String>,
+    sync_boost_to_backend: impl Fn(&str),
+) {
+    // JS: lazy.backend.removeAllBoosts();
+    remove_all_boosts();
+    // JS: for (const domain of this.registeredDomains.keys()) { ... }
+    for domain in domain_keys {
+        sync_boost_to_backend(&domain);
+    }
+}
+
+/// Pure data carrier of a NEW domain entry as created by
+/// `createDomainEntry` (Q0530): BOTH observed members at their
+/// observed initial values (`ZenBoostsManager.sys.mjs:106-111`:
+/// `boostEntries: new Map()` — empty at `:108`, `activeBoostId: null`
+/// at `:109`). The sibling `DomainEntry` carrier scopes to
+/// `getActiveBoostId`'s read (its own note: `boostEntries` "is a
+/// separate concern — not fabricated here"); this factory unit WRITES
+/// both members, so the carrier carries both. The `boostEntries`
+/// member uses the `DomainBoostsEntry` insertion-order convention
+/// (a fresh empty Map = an empty Vec).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NewDomainEntry {
+    /// Observed member `boostEntries` — a fresh empty Map (`:108`).
+    pub boost_entries: Vec<(String, BoostEntry)>,
+    /// Observed member `activeBoostId` — `null` (`:109`).
+    pub active_boost_id: Option<String>,
+}
+
+/// Clean-room `createDomainEntry()`. Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:106-111` (Q0530, JSDoc
+/// `:103-105` "@returns {object} New domain entry with empty boost map
+/// and active boost id"): a PURE factory — a fresh entry per call
+/// (probe P3: distinct objects, mutation isolation); the consumer
+/// `#getOrCreateDomainEntry` `:121` stores it via
+/// `registeredDomains.set(domain, this.#createDomainEntry())`.
+/// Probe pins (/tmp/opencode/b101_probe.js P3/P3b; Node v24
+/// host-language reimplementation; NOT original-code runs).
+#[must_use]
+pub fn create_domain_entry() -> NewDomainEntry {
+    // JS: return { boostEntries: new Map(), activeBoostId: null };
+    NewDomainEntry {
+        boost_entries: Vec::new(),
+        active_boost_id: None,
+    }
+}
+
+/// Clean-room `deleteDomainEntry(domain)`. Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:144-148` (Q0533): the
+/// `has` guard is REDUNDANT in JS Map semantics (deleting an absent
+/// key is a no-op) — recorded, mirrored, not simplified (quirk).
+/// SEAMS (member-seams convention): `has_domain` ←
+/// `this.registeredDomains.has(domain)`; `delete_domain` ←
+/// `this.registeredDomains.delete(domain)` (the registeredDomains Map
+/// is caller state — the concrete collection type is not observed
+/// here). The caller `:182` fires the delete only when the entry's
+/// `boostEntries.size === 0`. Probe pins (/tmp/opencode/b101_probe.js
+/// P4/P5/P5b; Node v24 host-language reimplementation; NOT
+/// original-code runs): P4 present → has + one delete, domain
+/// removed; P5 absent → has fires, delete does NOT (the guard
+/// witness); P5b the empty-string domain behaves like any key.
+pub fn delete_domain_entry(
+    domain: &str,
+    has_domain: impl FnOnce(&str) -> bool,
+    delete_domain: impl FnOnce(&str),
+) {
+    // JS: if (this.registeredDomains.has(domain)) { ... }
+    if has_domain(domain) {
+        // JS: this.registeredDomains.delete(domain);
+        delete_domain(domain);
+    }
+}

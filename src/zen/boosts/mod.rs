@@ -35,8 +35,9 @@ pub use lib::{Boost, ZenBoost, ZenBoostStyle};
 // the warning count is pinned). Canonical path: zen::boosts::manager_ops::
 // store_path (manager_ops is a pub mod).
 pub use manager_ops::{
-    get_active_boost_id, is_safe_shared_selector, load_boosts_from_store, url, BoostEntry,
-    DomainBoost, DomainBoostsEntry, DomainEntry, SAVE_FILENAME,
+    create_domain_entry, delete_domain_entry, get_active_boost_id, is_safe_shared_selector,
+    load_boosts_from_store, sync_all_boosts_to_backend, url, BoostEntry, DomainBoost,
+    DomainBoostsEntry, DomainEntry, NewDomainEntry, SAVE_FILENAME,
 };
 pub use selector_ops::{cancel_select, clamp, update_highlight, STATE_SELECTING};
 pub use share_dialog::{
@@ -44,7 +45,10 @@ pub use share_dialog::{
     DragDispatchDisposition, DragPointerEvent, PanState, ShareBoostData, ShareBoostEntry,
     ShareDialogBoost, SignaturePath, SignaturePoint, SignatureState,
 };
-pub use zap_bar_ops::{on_unhover, ZapBarState, ZEN_BOOST_ZAP_BAR_UNHOVER_MESSAGE};
+pub use zap_bar_ops::{
+    on_hover, on_unhover, ZapBarHoverPayload, ZapBarState, ZEN_BOOST_ZAP_BAR_HOVER_MESSAGE,
+    ZEN_BOOST_ZAP_BAR_UNHOVER_MESSAGE,
+};
 pub use zap_dissolve::{hash1, hash2, hash3, mix1, set_uniform1f, UniformLocation};
 pub use zap_overlay_ops::{
     cancel_zap, end_zap_preview, for_each, handle_event, handle_select_component_select, mode,
