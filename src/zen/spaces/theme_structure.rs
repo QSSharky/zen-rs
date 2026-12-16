@@ -165,13 +165,14 @@ pub fn get_primary_color(colors: &[GradientColor]) -> Option<&GradientColorValue
 /// colour is returned instead (probe: string primary/middle → native stub;
 /// array primary/middle → the array unchanged; empty → `undefined`
 /// passthrough — `typeof undefined !== "string"`). SEAMS:
-/// `getNativeAccentColor` (Q2499 — COMPLEX, not started) is a resolver
+/// `getNativeAccentColor` (Q2499 — DONE as `get_native_accent_color` in
+/// accent_color.rs, B097) is a resolver
 /// `&dyn Fn() -> [f64; 3]`: BOTH original paths return RGB triples (dark:
 /// `blendColors(rgb, [0,0,0], 40)` at :2359; light: `[...rgb]` at :2361),
 /// so the resolver never yields a string; the result `Option<[f64; 3]>`
 /// (`None` ≡ `undefined`) NEVER carries `Css` — a string `.c` is always
-/// replaced by the native triple. The caller wires the future
-/// `get_native_accent_color` port into the resolver.
+/// replaced by the native triple. The caller wires
+/// `get_native_accent_color` (DONE B097) into the resolver.
 pub fn get_most_dominant_color(
     all_colors: &[GradientColor],
     native_accent: &dyn Fn() -> [f64; 3],

@@ -104,7 +104,13 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: одобрение default (1)–(4).
 - Альтернативы: (a) применён (default); (b) pass-through `Option<Workspace>` + `Fn(Option<&Workspace>)` (структурно честнее null-передачи, но шов-форма дивергирует от B094 и крах всё равно не представлен — TypeError лишь откладывается в шов); (c) портировать Q2418 uninitThemePicker в той же итерации (требует DOM-шов-инфраструктуру — решение отложенной семьи Q2490/Q2491); (d) `updated: Option<bool>` (честный undefined, но Option-шум — прецедент B088 против).
 
-Открытых вопросов: 14 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 07:15, B097] getNativeAccentColor: pref-модель (resolved-значение vs literal-шов-аргумент)?
+- Контекст: getNativeAccentColor (:2340, Q2499, s23 complex) читает Services.prefs.getStringPref("zen.theme.accent-color") (:2343-2345 — FFI). Дома конвенции расходятся: (a) B085/B083 — преф как resolved-значение параметром (can_be_transparent два bool-шва; is_dark_mode window_scheme_type), имя префа caller-side; (b) B094 — литерал ВЕРБАТИМ через шов-аргументы ("hidepopovertail"/"bottomleft topleft" — literal-arg-прецедент K_PANEL_OPEN_DELAY_MS). Дополнительно: addObserver("zen.theme.accent-color", invalidate) :2317 — B089 invalidate уже документировал регистрацию наблюдателя caller-side.
+- Выбранный default: (a) `accent_color_pref: &str` — RESOLVED-значение (B085/B083 — конвенция для ПРЕФ-ЧТЕНИЙ; literal-arg B094-прецедент применим к вызовам, которые СОВЕРШАЕТ порт — DOM/FFI-вызовы с литерал-аргументом); pref-имя "zen.theme.accent-color" + addObserver-wiring caller-side (B089 invalidate-док уже фиксирует); сравнение `=== "AccentColor"` остаётся литералом внутри порта (пинится тестом).
+- Что нужно для решения: одобрение default (a) (pref-read-конвенция) либо redirect на (b) (literal-arg шов).
+- Альтернативы: (a) применён (default); (b) шов `&dyn Fn(&str) -> String` с pref-именем вербатим (литерал остаётся на стороне порта — но дивергия от B085/B083 pref-read-конвенции + дублирование addObserver-знания); (c) zero-arg шов `&dyn Fn() -> String` (теряет pref-имя из порта полностью); (d) enum-преф (over-engineering — B088 minimalism).
+
+Открытых вопросов: 15 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 

@@ -30,7 +30,7 @@ pub mod workspace;
 pub mod workspace_creation;
 use workspace::Icon;
 
-pub use accent_color::resolve_system_accent_color;
+pub use accent_color::{get_native_accent_color, resolve_system_accent_color};
 pub use change_listeners::{add_change_listeners, ChangeListener, ChangeListenerOptions};
 pub use color_compositing::{
     blend_colors, composite_exact, composite_over_underlay, contrast_ratio, luminance,

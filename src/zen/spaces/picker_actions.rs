@@ -36,7 +36,8 @@ pub const K_PANEL_OPEN_DELAY_MS: f64 = 200.0;
 /// `() => { this.#nativeAccentColorCache = null; }`. Probe pins: the
 /// cache goes to `null` (Rust seam: `&mut Option<[f64; 3]>` ← the
 /// `#nativeAccentColorCache = null` field (:194), consumed by
-/// `getNativeAccentColor` (Q2499, not started) as an RGB triple or
+/// `getNativeAccentColor` (Q2499 — DONE as `get_native_accent_color` in
+/// accent_color.rs, B097) as an RGB triple or
 /// null); the closure returns `undefined` (Rust: `()`); DOUBLE
 /// invalidation is idempotent (no crash). SEAMS: the observer
 /// registrations — `Services.obs.addObserver(invalidate,
