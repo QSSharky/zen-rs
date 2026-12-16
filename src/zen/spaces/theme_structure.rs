@@ -34,8 +34,9 @@ pub const K_DEFAULT_TEXTURE: &str = "grain";
 /// (custom colours — the call site :2454 `c: isCustom ? color : ...` keeps
 /// the raw property string) or an RGB TRIPLE (standard colours —
 /// `color.match(/\d+/g).map(Number)` at :2454). The `typeof color.c
-/// !== "string"` check of `colorToRGB` (:1621, queued Q2462) is the
-/// discriminator: non-string → used as the triple directly.
+/// !== "string"` check of `colorToRGB` (:1621, Q2462 — DONE as
+/// `color_to_rgb`, B094) is the discriminator: non-string → used as the
+/// triple directly.
 #[derive(Debug, Clone, PartialEq)]
 pub enum GradientColorValue {
     Css(String),
@@ -178,9 +179,9 @@ pub fn get_most_dominant_color(
 /// passthrough — both the Css string and the Rgb triple), otherwise
 /// `colorStop(colorToRGB(color), forToolbar)` with the `alphaScale = 1`
 /// default (probe P3–P7). SEAMS: `to_rgb` ← `#colorToRGB` (:1621, Q2462 —
-/// queued: `typeof c !== "string"` → the triple passthrough; else the
-/// `InspectorUtils.colorToRGBA(c, document)` FFI seam → `[r, g, b]` or
-/// `[0, 0, 0]`); the color_stop fan-out (for_toolbar /
+/// DONE as `color_to_rgb` in B094 — THIS module; the caller wires
+/// `color_to_rgb` + the `InspectorUtils.colorToRGBA` FFI seam into the
+/// `to_rgb` closure); the color_stop fan-out (for_toolbar /
 /// allow_transparency_on_sidebar / can_be_transparent / layer_intensity /
 /// underlay — the DONE convention); `alpha_scale = 1.0` INLINE (the JS
 /// default argument — the non-translucent branch prints `rgb(...)` only
@@ -217,4 +218,40 @@ pub fn get_single_rgbcolor(
         1.0,
         underlay,
     ))
+}
+
+/// `colorToRGB` (`ZenGradientGenerator.mjs:1621`, Q2462) — the private
+/// `#colorToRGB(color)`: `if (typeof color.c !== "string") { return
+/// color.c; }` — the RAW triple passthrough (the `GradientColorValue::Rgb`
+/// variant IS the non-string branch; probe C1: the seam is NEVER called
+/// for triples); else `InspectorUtils.colorToRGBA(color.c, document)` →
+/// `rgba ? [rgba.r, rgba.g, rgba.b] : [0, 0, 0]` (probe C2: the seam hit
+/// passes the c STRING verbatim — C4; C3: falsy → the [0,0,0] fallback).
+/// QUIRK (probe C5, documented NOT fixed): `isCustom` is IRRELEVANT here
+/// — the `typeof c` check is the ONLY branch (a custom Css colour still
+/// goes through the FFI seam; contrast `get_single_rgbcolor`'s isCustom
+/// passthrough which fires BEFORE colorToRGB is ever reached).
+/// SEAMS: `color_to_rgba` ← `InspectorUtils.colorToRGBA` (the FFI — the
+/// B093 `resolve_system_accent_color` seam shape: takes the colour string
+/// verbatim, `Option<[f64; 3]>` — None ≡ the JS falsy null/undefined, the
+/// `rgba ?` check lives AT the seam boundary; the `document` argument is
+/// ambient caller-side state — the B082 precedent). This function FILLS
+/// the `to_rgb` seam documented on `get_single_rgbcolor` (Q2471): the
+/// caller wires `&|color| color_to_rgb(color, &ffi_seam)` into it.
+/// CHANNELS: [f64; 3] passthrough, NO clamp (the B092 family convention —
+/// out-of-range values round-trip verbatim; probe C6: a truthy zero
+/// result takes the object path → [0,0,0], output-indistinguishable from
+/// the fallback — NOT a second branch).
+pub fn color_to_rgb(
+    color: &GradientColor,
+    color_to_rgba: &dyn Fn(&str) -> Option<[f64; 3]>,
+) -> [f64; 3] {
+    // JS: if (typeof color.c !== "string") { return color.c; }
+    match &color.c {
+        // The non-string branch — the raw triple, verbatim.
+        GradientColorValue::Rgb(rgb) => *rgb,
+        // JS: const rgba = InspectorUtils.colorToRGBA(color.c, document);
+        //     return rgba ? [rgba.r, rgba.g, rgba.b] : [0, 0, 0];
+        GradientColorValue::Css(s) => color_to_rgba(s).unwrap_or([0.0, 0.0, 0.0]),
+    }
 }

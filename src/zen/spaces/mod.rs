@@ -67,8 +67,9 @@ pub use paint_pipeline::{
 // path (B079 `store_path` precedent):
 // `zen::spaces::picker_actions::invalidate`.
 pub use picker_actions::{
-    editing_workspace_id, handle_panel_open, invalidate_gradient_cache, recalculate_dots,
-    workspace_being_edited, K_PANEL_OPEN_DELAY_MS,
+    editing_workspace_id, handle_panel_open, invalidate_gradient_cache,
+    open_theme_picker_for_workspace, recalculate_dots, workspace_being_edited,
+    K_PANEL_OPEN_DELAY_MS,
 };
 pub use popup_listeners::{add_popup_listeners, PopupListenerRegistration, PopupListeners};
 pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
@@ -77,8 +78,8 @@ pub use tab_switch::{
     switch_tab_if_needed, SwitchTab, SwitchTabDocumentGlobal, SwitchTabInput, SwitchTabResult,
 };
 pub use theme_structure::{
-    fix_theme, get_most_dominant_color, get_primary_color, get_single_rgbcolor, get_theme,
-    GradientColor, GradientColorValue, Theme, K_DEFAULT_TEXTURE,
+    color_to_rgb, fix_theme, get_most_dominant_color, get_primary_color, get_single_rgbcolor,
+    get_theme, GradientColor, GradientColorValue, Theme, K_DEFAULT_TEXTURE,
 };
 // `theme_values::is_dark_mode` is deliberately NOT flat-re-exported: the
 // name already exists in `zen::boosts::editor_ops` (a different original,

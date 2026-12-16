@@ -86,7 +86,13 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: одобрение (1)–(4).
 - Альтернативы: (a) применён (default); (b) full-spec JS String-форматтер в wave_path (точная экспонента «1e-7»/«1e+21» — но +код +тесты; domain-limit хелпера остаётся для других потребителей); (c) `struct WavePoint { x, y, x1.., type: String }` (теряет compile-time-гарантию дискриминанта, stringly-typed); (d) шов без name-аргумента `&dyn Fn() -> Option<[f64;3]>` (теряет JS-форму аргументов + R1-пин имени); (e) resolve в существующий модуль (accent-семья уже разбросана: Q2497 invalidate в picker_actions.rs — новый модуль консолидирует Q2498+Q2499).
 
-Открытых вопросов: 11 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 06:30, B094] colorToRGB-шов + литералы picker-швов + null-uuid контракт?
+- Контекст: 2 функции B094 (`colorToRGB` :1621/Q2462 s7, `openThemePickerForWorkspace` :2422/Q2506 s9): (1) shape шва `InspectorUtils.colorToRGBA(c, document)` (FFI, document — ambient); (2) openThemePickerForWorkspace — литералы "hidepopovertail" (removeAttribute :2425) и "bottomleft topleft" (openPopup position :2427): через шов-аргументы или caller-capture; (3) P8-пин: JS присваивает null-uuid вербатим — Rust `Workspace.uuid: String` не представляет null; (4) размещение color_to_rgb: theme_structure.rs или color_conversions.rs?
+- Выбранный default: (1) переиспользовать B093-форму `&dyn Fn(&str) -> Option<[f64;3]>` (None ≡ falsy на ГРАНИЦЕ шва — `rgba ?` проверка caller-side; document — ambient, B082-прецедент); (2) ЛИТЕРАЛЫ через шов-аргументы ВЕРБАТИМ (прецедент K_PANEL_OPEN_DELAY_MS literal-arg в handle_panel_open — литерал остаётся на стороне порта и пинится тестом); opaque-хэндлы panel/anchor/event — caller-captured (B089 handle_panel_open конвенция); (3) ambient-контракт: uuid всегда строка (rust-тип Workspace.uuid: String — null нереpresentable), задокументировано в док-комментарии; (4) theme_structure.rs (home GradientColor-схемы + потребитель get_single_rgbcolor в том же модуле).
+- Что нужно для решения: одобрение (1)–(4).
+- Альтернативы: (a) применён (default); (b) литералы caller-captured (теряет вербатим-пин на стороне порта — литерал уезжает в тест/вызывающий код); (c) `Workspace.uuid: Option<String>` (смена shared-типа — ломает B092 owned-value конвенцию + все тесты); (d) color_conversions.rs (но GradientColor-схема owner'ом не является — theme_structure; consumer тоже там); (e) шов с rgba-объектом `{r,g,b}` вместо Option<[f64;3]> (лишний тип — B093-форма уже установлена и запинена).
+
+Открытых вопросов: 12 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 

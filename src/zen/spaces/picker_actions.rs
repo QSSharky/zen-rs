@@ -84,7 +84,8 @@ pub fn handle_panel_open(
 /// `return this.#editingWorkspaceId;`: the PURE projection of the
 /// caller-owned editing-workspace state (field `#editingWorkspaceId =
 /// null` :2402 — JS null ≡ None; set to `workspace.uuid` at :2423 by
-/// `openThemePickerForWorkspace`; read back at :2023 inside the
+/// `openThemePickerForWorkspace` — DONE as `open_theme_picker_for_workspace`
+/// in B094, THIS module; read back at :2023 inside the
 /// `onWorkspaceChange` loop). Probe pins (b092_probe.js E1/E2): null →
 /// None, "uuid-1" → Some("uuid-1") — the projection does NOT filter (an
 /// empty string passes through; JS falsiness lives at the CONSUMERS).
@@ -139,4 +140,48 @@ pub fn invalidate_gradient_cache<V>(
 ) {
     gradients_cache.remove(uuid);
     on_gradient_cache_changed(uuid);
+}
+
+/// `openThemePickerForWorkspace` (`ZenGradientGenerator.mjs:2422`, Q2506) —
+/// `openThemePickerForWorkspace(workspace, anchor, event)`:
+/// `this.#editingWorkspaceId = workspace.uuid;
+/// this.onWorkspaceChange(workspace);
+/// this.panel.removeAttribute("hidepopovertail");
+/// PanelMultiView.openPopup(this.panel, anchor, { position:
+/// "bottomleft topleft", triggerEvent: event });`. Probe pins
+/// (/tmp/opencode/b094_probe.js P1–P8): the state write takes the uuid
+/// VERBATIM (P1 "w-1"; P7 empty uuid NOT filtered — Some(""); P8: a JS
+/// null uuid assigns null verbatim — the Rust `Workspace.uuid: String`
+/// (spaces/mod.rs:104) cannot represent null, the ambient contract keeps
+/// uuid a string, so the write is always `Some`); the call ORDER is
+/// state → change → removeAttribute → openPopup (P5); the change seam
+/// receives the same workspace (P2); the attribute name "hidepopovertail"
+/// and the popup position "bottomleft topleft" pass through the seam
+/// ARGS verbatim (P3/P4 — the K_PANEL_OPEN_DELAY_MS literal-arg precedent).
+/// SEAMS (all B089 convention — opaque DOM handles captured caller-side):
+/// `editing_workspace_id` ← the caller-owned `#editingWorkspaceId` field
+/// (`&mut Option<String>` — the B092 pair; THIS function is its WRITER at
+/// :2423, the getter `editing_workspace_id` its READER);
+/// `on_workspace_change` ← `this.onWorkspaceChange` (Q2492 — queued
+/// complex, s303: the seam boundary); `panel_remove_attribute` ←
+/// `this.panel.removeAttribute` (the panel is caller-captured);
+/// `open_popup` ← `PanelMultiView.openPopup` (the FFI — panel/anchor/
+/// event are opaque caller-captured handles; the position literal is the
+/// seam arg).
+pub fn open_theme_picker_for_workspace(
+    editing_workspace_id: &mut Option<String>,
+    workspace: &Workspace,
+    on_workspace_change: &dyn Fn(&Workspace),
+    panel_remove_attribute: &dyn Fn(&str),
+    open_popup: &dyn Fn(&str),
+) {
+    // JS: this.#editingWorkspaceId = workspace.uuid;
+    *editing_workspace_id = Some(workspace.uuid.clone());
+    // JS: this.onWorkspaceChange(workspace);
+    on_workspace_change(workspace);
+    // JS: this.panel.removeAttribute("hidepopovertail");
+    panel_remove_attribute("hidepopovertail");
+    // JS: PanelMultiView.openPopup(this.panel, anchor, {
+    //       position: "bottomleft topleft", triggerEvent: event });
+    open_popup("bottomleft topleft");
 }
