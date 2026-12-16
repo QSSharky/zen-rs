@@ -6,12 +6,16 @@
 pub mod css_value;
 pub mod folder_component;
 pub mod folders_manager;
+pub mod format_time;
+pub mod tabs_popup;
 pub mod zen_folder;
 pub mod zen_folder_pinned;
 
 pub use css_value::{to_css_value, CssPropertyValue};
 pub use folder_component::ZenFolderComponent;
 pub use folders_manager::ZenFoldersManager;
+pub use format_time::format_relative_time;
+pub use tabs_popup::{init_tabs_popup, TabsPopupInput, TabsPopupItem, TabsPopupResult};
 pub use zen_folder::{
     active_groups, active_space_folders, active_tabs, child_active_groups, collapse_all_folders,
     collapsed_margin_offset, expand_all_folders, folder_animation_duration, folder_reveal_duration,
