@@ -11,7 +11,9 @@ pub mod color_outputs;
 pub mod geometry;
 pub mod gradient_alpha;
 pub mod gradient_generator;
+pub mod media_queries;
 pub mod paint_pipeline;
+pub mod picker_actions;
 pub mod popup_listeners;
 pub mod scrollbox;
 pub mod space_icons;
@@ -44,9 +46,17 @@ pub use gradient_generator::{
     add_color_to_custom_list, add_custom_color, get_accent_color_for_ui, AddCustomColor,
     CustomColorListItem,
 };
+pub use media_queries::{is_mica, media_query, MediaQueryList, K_MICA_QUERY};
 pub use paint_pipeline::{
     can_be_transparent, color_stop, is_translucent, paint, paint_alpha, painted_stop,
 };
+// `picker_actions::invalidate` is deliberately NOT flat-re-exported: the
+// name already exists in `zen::sync::model` (`model.rs:412`) and
+// `zen/mod.rs` glob-re-exports both modules — a flat re-export would make
+// the glob pair ambiguous (+1 warning vs the pinned baseline). Canonical
+// path (B079 `store_path` precedent):
+// `zen::spaces::picker_actions::invalidate`.
+pub use picker_actions::{handle_panel_open, recalculate_dots, K_PANEL_OPEN_DELAY_MS};
 pub use popup_listeners::{add_popup_listeners, PopupListenerRegistration, PopupListeners};
 pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
 pub use space_icons::{active_index, WorkspaceButton};

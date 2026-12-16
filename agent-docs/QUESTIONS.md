@@ -56,7 +56,13 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: одобрение минимального scope (или полная 7-польная схема сразу — потребует запинить типы position/type/algorithm/lightness + обработку null/undefined каждого поля — 4+ не-запиненных типов).
 - Альтернативы: (a) минимальный + generic T (default — применён); (b) полная схема сразу (больше неоднозначностей); (c) не-generic Theme (теряет схему вызова).
 
-Открытых вопросов: 6 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 04:55, B089] mediaQuery/isMica/invalidate/recalculateDots/handlePanelOpen: швы seam-дизайна?
+- Контекст: пятёрка B089 (`mediaQuery` :1488/Q2448, `isMica` :1497/Q2449 → `media_queries.rs`; `invalidate` :2314/Q2497, `recalculateDots` :2396/Q2503, `handlePanelOpen` :2501/Q2510 → `picker_actions.rs`) делегирует платформу швам: (1) `window.matchMedia` — FFI-вызов; кэш-поле `#mediaQueries = new Map()` (:192); JS-кэш хранит ЖИВОЙ объект списка (`.matches` отслеживает платформу, идентичность объекта на запрос), (2) `invalidate` — имя коллидирует с `zen::sync::model::invalidate` (model.rs:412), (3) `recalculateDots` — JS `for..of` БРОСАЕТ TypeError на null/undefined (проба), `createDot` — DOM-метод (:2410+, document.createElement), (4) `handlePanelOpen` — `setTimeout` (асинхронные часы).
+- Выбранный default: (1) `MediaQueryList` — минимальный seam-строкт `{matches: bool}`, Copy; кэш — caller-owned `&mut HashMap<String, MediaQueryList>`; `match_media: &dyn Fn(&str) -> MediaQueryList`; ДИВЕРГЕНЦИИ записаны: идентичность объекта (JS same-object → port equal-values) и live-снапшот (порт снапшотит `.matches` при вставке; вызывающий обновляет очисткой кэша); HashMap вместо Map (порядок вставки не наблюдаем — потребители только get/set); (2) `invalidate` — НЕ flat re-export (прецедент B079 `store_path`/`is_dark_mode`): канон-путь `zen::spaces::picker_actions::invalidate`; (3) срез `&[GradientColor]` (null/undefined схлопываются в `&[]` — Rust не бросает; вне домена), `create_dot: &dyn Fn(&GradientColor, bool)`; (4) три шва: `init_theme_picker`/`update_current_workspace`/`set_timeout: &dyn Fn(f64, &dyn Fn())`, задержка `K_PANEL_OPEN_DELAY_MS`=200 дословно, асинхронные часы не моделируются (файринг — шов вызывающего). Все швы `&dyn Fn` (конвенция модуля; тесты — RefCell/Cell interior mutability).
+- Что нужно для решения: одобрение seam-дизайна (или full MediaQueryList-шов с идентичностью/liveness).
+- Альтернативы: (a) минимальный Copy-шов + снапшот (default — применён); (b) Rc-идентичный live-шов (сложнее, liveness всё равно платформен); (c) flat re-export invalidate (ломает baseline +1 warning — отклонено).
+
+Открытых вопросов: 7 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 
