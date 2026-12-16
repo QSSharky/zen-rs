@@ -314,10 +314,23 @@ fn find_longest_match(
     let mut besti = alo;
     let mut bestj = blo;
     let mut bestsize = 0usize;
-    let mut j2len: std::collections::HashMap<usize, usize> = std::collections::HashMap::new();
+    // Two-buffer emulation of CPython's fresh-per-row `j2len` dict, exact
+    // down to the read semantics: row `i` reads `buf_a` (= the previous
+    // row's map, zeros for keys it did not write) and writes `buf_b`
+    // (guaranteed all-zero at row start); after the row the buffers swap
+    // and the now-scratch buffer is zeroed exactly at the previous row's
+    // keys (`zero_list`). Same iteration order (rows of `a`, then that
+    // character's `b2j` positions ascending) and the same integer
+    // arithmetic as the dict port, so results are bit-identical (pinned by
+    // the `seq_ratio_tests` golden values); Vec indexing removes the per-row
+    // HashMap allocation + insert/get churn that dominated multi-KB
+    // token-string comparisons (user decision 2026-12-16: speed pass).
+    let mut buf_a: Vec<usize> = vec![0; bhi];
+    let mut buf_b: Vec<usize> = vec![0; bhi];
+    let mut written: Vec<usize> = Vec::new();
+    let mut zero_list: Vec<usize> = Vec::new();
     for i in alo..ahi {
-        let mut newj2len: std::collections::HashMap<usize, usize> =
-            std::collections::HashMap::new();
+        written.clear();
         if let Some(indices) = b2j.get(&a[i]) {
             for &j in indices {
                 if j < blo {
@@ -326,8 +339,11 @@ fn find_longest_match(
                 if j >= bhi {
                     break;
                 }
-                let k = j2len.get(&(j.wrapping_sub(1))).copied().unwrap_or(0) + 1;
-                newj2len.insert(j, k);
+                // `j == 0` mirrors Python's `j2len.get(-1) -> None -> 0`.
+                let prev = if j == 0 { 0 } else { buf_a[j - 1] };
+                let k = prev + 1;
+                buf_b[j] = k;
+                written.push(j);
                 if k > bestsize {
                     // Python `i - k + 1` is exact integer arithmetic. In Rust
                     // evaluate as `i + 1 - k` to avoid usize underflow: the
@@ -340,7 +356,13 @@ fn find_longest_match(
                 }
             }
         }
-        j2len = newj2len;
+        std::mem::swap(&mut buf_a, &mut buf_b);
+        // `buf_b` now holds the previous row's map; zero exactly its keys
+        // so the next row's scratch starts empty (fresh-dict semantics).
+        for &j in &zero_list {
+            buf_b[j] = 0;
+        }
+        std::mem::swap(&mut zero_list, &mut written);
     }
     // Extend backwards while characters agree and the b-side is not junk.
     while besti > alo
@@ -522,3 +544,6 @@ pub fn py_list_repr(items: &[String]) -> String {
     let quoted: Vec<String> = items.iter().map(|s| format!("'{s}'")).collect();
     format!("[{}]", quoted.join(", "))
 }
+
+#[cfg(test)]
+mod seq_ratio_tests;

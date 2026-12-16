@@ -5,9 +5,9 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 3213 original `src` function occurrences (2655 unique names, asserted equal to `compare_progress.py` `original`); 925 rewritten-rust occurrences (790 unique names, superset of `compare_progress.py` `Rust=679`).
+- Inventory: 3213 original `src` function occurrences (2655 unique names, asserted equal to `compare_progress.py` `original`); 928 rewritten-rust occurrences (793 unique names, superset of `compare_progress.py` `Rust=679`).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 5 real port-side Rust names invisible: `apply_spaces_resolve`, `apply_tabs_core_with_fail`, `delete_splits_core`, `remove_tab_from_group`, `sharing_card_key_for_browser`. Audit uses the corrected line-preserving extraction (superset asserted).
-- Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 106 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
+- Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 109 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=395` (confirmed ports: unique canonical-name match 207, R2 empty-original mirrors 17, R4 test citations 150, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=2818` (name miss, R1 ambient demotions 16, R3 stub demotions 157, unconfirmed collisions 305: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 2141, corrected audit says 2139; both recorded, neither is equivalence proof.
 - Mechanical no-op check on matched Rust bodies: 0 rows truly flagged (`noop:empty-body`/`noop:todo!/unimplemented!`/`noop:println-only`), 3 rows `clean (mixed impls; others flagged)`; the confirmation cascade rewrites statuses (R3 demotes rows whose counterparts are all stubs; R1 demotes ambient name matches); see `## Audited inventory` `notes`.
 - `engine/`: 554987 files (observation); full Gecko tree; excluded from the name-based queue by `compare_progress.py` design and TODO source-of-truth (inference); whether engine equivalence is required is UNKNOWN; recorded, not dropped.
@@ -3260,32 +3260,35 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | getEligiblePipVideoCount | get_eligible_pip_video_count | rewritten-rust/src/toolkit/components/pictureinpicture/mod.rs | 11 | 3 | - |
 | get_markup | get_markup | rewritten-rust/src/toolkit/components/ui_component.rs | 7 | 0 | - |
 | get_markup | get_markup | rewritten-rust/src/toolkit/components/ui_component.rs | 13 | 3 | - |
-| regexes | regexes | rewritten-rust/src/tools/audit_functions.rs | 245 | 24 | - |
-| line_starts | line_starts | rewritten-rust/src/tools/audit_functions.rs | 273 | 8 | - |
-| line_at | line_at | rewritten-rust/src/tools/audit_functions.rs | 283 | 3 | - |
-| newlines_between | newlines_between | rewritten-rust/src/tools/audit_functions.rs | 288 | 5 | - |
-| clean_text | clean_text | rewritten-rust/src/tools/audit_functions.rs | 312 | 10 | - |
-| scan_body | scan_body | rewritten-rust/src/tools/audit_functions.rs | 330 | -1 | - |
-| rel_of | rel_of | rewritten-rust/src/tools/audit_functions.rs | 394 | 4 | - |
-| walk_files_dfs | walk_files_dfs | rewritten-rust/src/tools/audit_functions.rs | 403 | 25 | - |
-| iter_original | iter_original | rewritten-rust/src/tools/audit_functions.rs | 432 | -1 | - |
-| iter_rewritten | iter_rewritten | rewritten-rust/src/tools/audit_functions.rs | 491 | 68 | - |
-| flags | flags | rewritten-rust/src/tools/audit_functions.rs | 562 | 7 | - |
-| complexity | complexity | rewritten-rust/src/tools/audit_functions.rs | 574 | 9 | - |
-| noop_check | noop_check | rewritten-rust/src/tools/audit_functions.rs | 586 | 16 | - |
-| norm_tokens | norm_tokens | rewritten-rust/src/tools/audit_functions.rs | 606 | 8 | - |
-| token_count | token_count | rewritten-rust/src/tools/audit_functions.rs | 616 | 3 | - |
-| module_of | module_of | rewritten-rust/src/tools/audit_functions.rs | 624 | 7 | - |
-| collect_test_citations | collect_test_citations | rewritten-rust/src/tools/audit_functions.rs | 646 | 55 | - |
-| cited_by | cited_by | rewritten-rust/src/tools/audit_functions.rs | 706 | 6 | - |
-| noop_annotation | noop_annotation | rewritten-rust/src/tools/audit_functions.rs | 717 | 29 | - |
-| cx_rank | cx_rank | rewritten-rust/src/tools/audit_functions.rs | 785 | 7 | - |
-| risk_rank | risk_rank | rewritten-rust/src/tools/audit_functions.rs | 793 | 9 | - |
-| lang_of | lang_of | rewritten-rust/src/tools/audit_functions.rs | 804 | 6 | - |
-| parse_root_arg | parse_root_arg | rewritten-rust/src/tools/audit_functions.rs | 813 | 22 | - |
-| split_queue_sections | split_queue_sections | rewritten-rust/src/tools/audit_functions.rs | 856 | 24 | - |
-| run_audit_functions | run_audit_functions | rewritten-rust/src/tools/audit_functions.rs | 881 | 716 | - |
-| count_files_raw | count_files_raw | rewritten-rust/src/tools/audit_functions.rs | 1601 | 13 | - |
+| regexes | regexes | rewritten-rust/src/tools/audit_functions.rs | 261 | 24 | - |
+| line_starts | line_starts | rewritten-rust/src/tools/audit_functions.rs | 289 | 8 | - |
+| line_at | line_at | rewritten-rust/src/tools/audit_functions.rs | 299 | 3 | - |
+| newlines_between | newlines_between | rewritten-rust/src/tools/audit_functions.rs | 304 | 5 | - |
+| clean_text | clean_text | rewritten-rust/src/tools/audit_functions.rs | 328 | 10 | - |
+| scan_body | scan_body | rewritten-rust/src/tools/audit_functions.rs | 346 | -1 | - |
+| rel_of | rel_of | rewritten-rust/src/tools/audit_functions.rs | 410 | 4 | - |
+| walk_files_dfs | walk_files_dfs | rewritten-rust/src/tools/audit_functions.rs | 419 | 25 | - |
+| iter_original | iter_original | rewritten-rust/src/tools/audit_functions.rs | 448 | -1 | - |
+| iter_rewritten | iter_rewritten | rewritten-rust/src/tools/audit_functions.rs | 507 | 68 | - |
+| flags | flags | rewritten-rust/src/tools/audit_functions.rs | 578 | 7 | - |
+| complexity | complexity | rewritten-rust/src/tools/audit_functions.rs | 590 | 9 | - |
+| noop_check | noop_check | rewritten-rust/src/tools/audit_functions.rs | 602 | 16 | - |
+| norm_tokens | norm_tokens | rewritten-rust/src/tools/audit_functions.rs | 622 | 8 | - |
+| token_count | token_count | rewritten-rust/src/tools/audit_functions.rs | 632 | 3 | - |
+| module_of | module_of | rewritten-rust/src/tools/audit_functions.rs | 640 | 7 | - |
+| collect_test_citations | collect_test_citations | rewritten-rust/src/tools/audit_functions.rs | 662 | 55 | - |
+| cited_by | cited_by | rewritten-rust/src/tools/audit_functions.rs | 722 | 6 | - |
+| noop_annotation | noop_annotation | rewritten-rust/src/tools/audit_functions.rs | 733 | 29 | - |
+| cx_rank | cx_rank | rewritten-rust/src/tools/audit_functions.rs | 801 | 7 | - |
+| risk_rank | risk_rank | rewritten-rust/src/tools/audit_functions.rs | 809 | 9 | - |
+| lang_of | lang_of | rewritten-rust/src/tools/audit_functions.rs | 820 | 6 | - |
+| parse_root_arg | parse_root_arg | rewritten-rust/src/tools/audit_functions.rs | 829 | 27 | - |
+| split_queue_sections | split_queue_sections | rewritten-rust/src/tools/audit_functions.rs | 877 | 24 | - |
+| join_worker | join_worker | rewritten-rust/src/tools/audit_functions.rs | 941 | 4 | - |
+| audit_row | audit_row | rewritten-rust/src/tools/audit_functions.rs | 952 | 186 | - |
+| run_audit_functions | run_audit_functions | rewritten-rust/src/tools/audit_functions.rs | 1149 | 689 | - |
+| count_files_raw | count_files_raw | rewritten-rust/src/tools/audit_functions.rs | 1845 | 29 | - |
+| count_files_raw_seq | count_files_raw_seq | rewritten-rust/src/tools/audit_functions.rs | 1876 | 13 | - |
 | regexes | regexes | rewritten-rust/src/tools/check_duplicates.rs | 195 | 22 | - |
 | py_is_space | py_is_space | rewritten-rust/src/tools/check_duplicates.rs | 262 | 3 | - |
 | tail_startswith_semicolon | tail_startswith_semicolon | rewritten-rust/src/tools/check_duplicates.rs | 269 | 5 | - |
@@ -3360,18 +3363,18 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | seq_ratio_nojunk | seq_ratio_nojunk | rewritten-rust/src/tools/mod.rs | 237 | 3 | - |
 | seq_ratio_core | seq_ratio_core | rewritten-rust/src/tools/mod.rs | 241 | 27 | - |
 | total_match_len | total_match_len | rewritten-rust/src/tools/mod.rs | 272 | 17 | - |
-| find_longest_match | find_longest_match | rewritten-rust/src/tools/mod.rs | 304 | 52 | - |
-| find_rewritten_rust_dir | find_rewritten_rust_dir | rewritten-rust/src/tools/mod.rs | 370 | 11 | - |
-| find_repo_root | find_repo_root | rewritten-rust/src/tools/mod.rs | 383 | 3 | - |
-| resolve_rewritten_rust_root | resolve_rewritten_rust_root | rewritten-rust/src/tools/mod.rs | 389 | 12 | - |
-| resolve_repo_root | resolve_repo_root | rewritten-rust/src/tools/mod.rs | 403 | 12 | - |
-| print_out | print_out | rewritten-rust/src/tools/mod.rs | 417 | 3 | - |
-| print_err | print_err | rewritten-rust/src/tools/mod.rs | 422 | 3 | - |
-| cli_main | cli_main | rewritten-rust/src/tools/mod.rs | 435 | 13 | - |
-| cli_main_with | cli_main_with | rewritten-rust/src/tools/mod.rs | 449 | 20 | - |
-| read_file_bytes | read_file_bytes | rewritten-rust/src/tools/mod.rs | 481 | 3 | - |
-| list_dir_level | list_dir_level | rewritten-rust/src/tools/mod.rs | 497 | 19 | - |
-| py_list_repr | py_list_repr | rewritten-rust/src/tools/mod.rs | 518 | 7 | - |
+| find_longest_match | find_longest_match | rewritten-rust/src/tools/mod.rs | 304 | 74 | - |
+| find_rewritten_rust_dir | find_rewritten_rust_dir | rewritten-rust/src/tools/mod.rs | 392 | 11 | - |
+| find_repo_root | find_repo_root | rewritten-rust/src/tools/mod.rs | 405 | 3 | - |
+| resolve_rewritten_rust_root | resolve_rewritten_rust_root | rewritten-rust/src/tools/mod.rs | 411 | 12 | - |
+| resolve_repo_root | resolve_repo_root | rewritten-rust/src/tools/mod.rs | 425 | 12 | - |
+| print_out | print_out | rewritten-rust/src/tools/mod.rs | 439 | 3 | - |
+| print_err | print_err | rewritten-rust/src/tools/mod.rs | 444 | 3 | - |
+| cli_main | cli_main | rewritten-rust/src/tools/mod.rs | 457 | 13 | - |
+| cli_main_with | cli_main_with | rewritten-rust/src/tools/mod.rs | 471 | 20 | - |
+| read_file_bytes | read_file_bytes | rewritten-rust/src/tools/mod.rs | 503 | 3 | - |
+| list_dir_level | list_dir_level | rewritten-rust/src/tools/mod.rs | 519 | 19 | - |
+| py_list_repr | py_list_repr | rewritten-rust/src/tools/mod.rs | 540 | 7 | - |
 | parse_root | parse_root | rewritten-rust/src/tools/pipeline.rs | 52 | 22 | - |
 | run_pipeline | run_pipeline | rewritten-rust/src/tools/pipeline.rs | 79 | 48 | - |
 | new | new | rewritten-rust/src/zen/about/lib.rs | 9 | 3 | - |

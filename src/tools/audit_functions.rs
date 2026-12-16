@@ -12,11 +12,12 @@
 //! writes ONLY the queue file. Never edits `TODO.md`, sources, or original
 //! files. Idempotent: reruns regenerate the same tables.
 //!
-//! CLI: `audit-functions [--root PATH]`. The `--root` override is an additive
-//! extension (the Python script derived ROOT from its own file location and
-//! accepted no arguments); with no `--root` the repo root is discovered the
-//! same way (walk-up from the executable, cwd fallback), so the Python-form
-//! invocation behaves identically.
+//! CLI: `audit-functions [--root PATH] [--serial]`. The `--root` override is
+//! an additive extension (the Python script derived ROOT from its own file
+//! location and accepted no arguments); with no `--root` the repo root is
+//! discovered the same way (walk-up from the executable, cwd fallback), so
+//! the Python-form invocation behaves identically. `--serial` forces the
+//! single-threaded reference execution (A/B determinism checks).
 //!
 //! Faithfulness notes:
 //! - Extraction reuses `compare_progress`' single source of truth: the same
@@ -36,6 +37,19 @@
 //!   quadratic `count("\n", 0, pos)`; the single walk per tree feeds every
 //!   consumer (rows, rewritten inventory, engine count is its own raw walk,
 //!   exactly as in Python).
+//! - Performance (multithreading, user decision 2026-12-16, behaviour-identical):
+//!   the six independent scan/assert phases (original extraction, rewritten
+//!   extraction, the two `compare_progress` assertion scans, test citations,
+//!   engine count) run concurrently via `std::thread::scope`; the per-row
+//!   audit cascade runs on a dynamic work queue over
+//!   `available_parallelism()` threads; the engine walk chunks its top-level
+//!   directories. Determinism is by construction: every task is a pure
+//!   function of immutable shared inputs, results are re-collected in walk/
+//!   index order, the cascade counters are re-derived by tallying row tags,
+//!   and pass 2 / sorting / batching / rendering stay sequential, so stdout
+//!   and the regenerated queue are byte-identical to the sequential run
+//!   (verified via `--serial`, which forces inline single-threaded execution;
+//!   error precedence inside a phase follows the historical sequential order).
 //! - Assertions mirror the Python `assert`s: the original name set must equal
 //!   `compare_progress.get_functions("src")` and the audit Rust set must be a
 //!   superset of `get_functions("rewritten-rust/src")`; a failure returns
@@ -110,7 +124,9 @@
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::OnceLock;
+use std::thread::ScopedJoinHandle;
 
 use regex::Regex;
 
@@ -808,10 +824,11 @@ fn lang_of(rel: &str) -> String {
     }
 }
 
-/// Parse `--root PATH` (additive extension; the Python script took no
-/// arguments). Any other argument is a usage error.
-fn parse_root_arg(argv: &[String]) -> ToolResult<Option<String>> {
+/// Parse `--root PATH` / `--serial` (both additive extensions; the Python
+/// script took no arguments). Any other argument is a usage error.
+fn parse_root_arg(argv: &[String]) -> ToolResult<(Option<String>, bool)> {
     let mut root: Option<String> = None;
+    let mut serial = false;
     let mut i = 0usize;
     while i < argv.len() {
         match argv[i].as_str() {
@@ -823,14 +840,18 @@ fn parse_root_arg(argv: &[String]) -> ToolResult<Option<String>> {
                 root = Some(value);
                 i += 2;
             }
+            "--serial" => {
+                serial = true;
+                i += 1;
+            }
             other => {
                 return Err(ToolError::Usage(format!(
-                    "audit-functions takes no arguments (got `{other}`); options: --root PATH"
+                    "audit-functions takes no arguments (got `{other}`); options: --root PATH, --serial"
                 )));
             }
         }
     }
-    Ok(root)
+    Ok((root, serial))
 }
 
 /// Run the audit + queue regeneration (dispatcher entry). Exit codes: 0 ok,
@@ -878,27 +899,311 @@ pub fn split_queue_sections(old: &str) -> (Vec<String>, HashMap<String, Vec<Stri
     (intro, sections)
 }
 
+/// Per-row cascade tag: which counter the sequential loop incremented for
+/// this row. The parallel driver re-derives every counter by tallying tags,
+/// so tally order cannot affect the result.
+enum CounterTag {
+    AmbientR1,
+    StubR3,
+    Collision,
+    DoneUnique,
+    DoneMirror,
+    DoneCitation,
+    None,
+}
+
+/// Owned, order-independent result of the per-row audit computation:
+/// everything the sequential loop pushed into `rows`, `sim_candidates` and
+/// the counters.
+struct RowPart {
+    can: String,
+    dom: &'static str,
+    ffi: &'static str,
+    ss: &'static str,
+    cis: &'static str,
+    cx: &'static str,
+    easy: &'static str,
+    ambient: bool,
+    status: &'static str,
+    rewritten_path: String,
+    noop: String,
+    reason: String,
+    test_status: &'static str,
+    sim_note: String,
+    orig_tok_str: String,
+    counter: CounterTag,
+    /// Collision rows only: `(best_sim, best_match)` for pass 2.
+    sim_cand: Option<(f64, usize)>,
+}
+
+/// Join a scoped worker handle: a panic (unreachable — every worker body is
+/// total over its inputs) maps to the assertion error channel.
+fn join_worker<T>(h: ScopedJoinHandle<'_, ToolResult<T>>) -> ToolResult<T> {
+    h.join()
+        .map_err(|_| ToolError::Assert("audit worker thread panicked".to_string()))?
+}
+
+/// The per-row audit computation — the body of the sequential row loop,
+/// extracted verbatim into a pure function over shared immutable inputs so
+/// the driver can run rows on a dynamic work queue. `orig_tok_str` is the
+/// row's normalized token string (the sequential loop computed it inline and
+/// pushed a clone into `row_tok_strs`).
+#[allow(clippy::too_many_arguments)]
+fn audit_row(
+    rx: &AuditRegexes,
+    o: &Occ,
+    rust_by_canon: &HashMap<String, Vec<usize>>,
+    orig_canon_counts: &HashMap<String, usize>,
+    rewritten: &[Occ],
+    rw_tokens: &[String],
+    rw_tok_counts: &[usize],
+    citations: &[Citation],
+    cp_invisible_canon: &HashSet<String>,
+) -> ToolResult<RowPart> {
+    let can = canonical_name(&o.name)?;
+    let matches: Vec<usize> = rust_by_canon.get(&can).cloned().unwrap_or_default();
+    let (dom, ffi, ss, cis) = flags(rx, &o.body);
+    let cx = complexity(o.size, dom, ffi, ss, cis);
+    let easy = if cx == "easy" { "yes" } else { "no" };
+    let orig_multiplicity = orig_canon_counts.get(&can).copied().unwrap_or(0);
+    let ambient = o.rel.ends_with(".d.ts");
+    let orig_tok_str = norm_tokens(rx, &o.body);
+    let orig_tok_count = token_count(&orig_tok_str);
+
+    let (status, rewritten_path, noop, reason, test_status, sim_note, counter, sim_cand) =
+        if ambient && !matches.is_empty() {
+            // R1: ambient .d.ts declarations are not implementation
+            // units; a name match never confirms them.
+            (
+                "NOT_STARTED",
+                "-".to_string(),
+                "-".to_string(),
+                "ambient-dts; .d.ts declaration is not an implementation unit (R1)".to_string(),
+                "-",
+                String::new(),
+                CounterTag::AmbientR1,
+                None,
+            )
+        } else if matches.is_empty() {
+            (
+                "NOT_STARTED",
+                "-".to_string(),
+                "-".to_string(),
+                "canonical-name-miss; absence not proven".to_string(),
+                "-",
+                String::new(),
+                CounterTag::None,
+                None,
+            )
+        } else if orig_tok_count == 0 {
+            // R2: empty (comment-only) original + name match = a
+            // legitimate mirror; similarity is meaningless (no tokens to
+            // compare), so the stub filters do not apply.
+            let impl_matches: Vec<usize> = matches
+                .iter()
+                .copied()
+                .filter(|&i| rewritten[i].size != 0)
+                .collect();
+            let chosen = if !impl_matches.is_empty() {
+                impl_matches[0]
+            } else {
+                matches[0]
+            };
+            let rewritten_path = format!("{}:{}", rewritten[chosen].rel, rewritten[chosen].line);
+            let noop = noop_annotation(rx, &matches, rewritten, &can, cp_invisible_canon);
+            (
+                "DONE",
+                rewritten_path,
+                noop,
+                "empty-original-mirror; name match; original body carries no tokens (R2)"
+                    .to_string(),
+                "unknown",
+                String::new(),
+                CounterTag::DoneMirror,
+                None,
+            )
+        } else {
+            // Substance row: keep only real (non-stub) counterparts.
+            // R3 stub signals per match: declaration-only (size 0), mock
+            // marker, no-op pattern, micro body (<= 3 tokens with
+            // similarity < 0.2 against an original of >= 4 tokens).
+            let real_matches: Vec<usize> = matches
+                .iter()
+                .copied()
+                .filter(|&i| {
+                    let r = &rewritten[i];
+                    if r.size == 0 || r.stub_marked {
+                        return false;
+                    }
+                    if noop_check(rx, &r.body) != "clean" {
+                        return false;
+                    }
+                    if orig_tok_count >= STUB_MIN_ORIG_TOKENS
+                        && rw_tok_counts[i] <= STUB_MICRO_RW_TOKENS
+                        && seq_ratio_nojunk(&orig_tok_str, &rw_tokens[i]) < STUB_MICRO_SIM
+                    {
+                        return false;
+                    }
+                    true
+                })
+                .collect();
+            if real_matches.is_empty() {
+                let decl_only = matches.iter().all(|&i| rewritten[i].size == 0);
+                let reason = if decl_only {
+                    "declaration-only; trait declaration without impl body (R3)"
+                } else {
+                    "stub-body; counterparts are mocked/no-op/trivial stubs (R3)"
+                };
+                (
+                    "NOT_STARTED",
+                    "-".to_string(),
+                    "-".to_string(),
+                    reason.to_string(),
+                    "-",
+                    String::new(),
+                    CounterTag::StubR3,
+                    None,
+                )
+            } else if cited_by(citations, &o.rel, o.line, &can) {
+                // R4a: a test cites this exact original file:line and
+                // imports the canonical name as a full segment.
+                let chosen = real_matches[0];
+                let rewritten_path =
+                    format!("{}:{}", rewritten[chosen].rel, rewritten[chosen].line);
+                let noop = noop_annotation(rx, &matches, rewritten, &can, cp_invisible_canon);
+                (
+                    "DONE",
+                    rewritten_path,
+                    noop,
+                    "test-citation; test cites this file:line and imports the name (R4)"
+                        .to_string(),
+                    "unknown",
+                    String::new(),
+                    CounterTag::DoneCitation,
+                    None,
+                )
+            } else if orig_multiplicity == 1 {
+                // Unique-name premise: name match + real counterpart.
+                let chosen = real_matches[0];
+                let rewritten_path =
+                    format!("{}:{}", rewritten[chosen].rel, rewritten[chosen].line);
+                let noop = noop_annotation(rx, &matches, rewritten, &can, cp_invisible_canon);
+                let sim = real_matches
+                    .iter()
+                    .map(|&i| seq_ratio_nojunk(&orig_tok_str, &rw_tokens[i]))
+                    .fold(f64::MIN, f64::max);
+                (
+                    "DONE",
+                    rewritten_path,
+                    noop,
+                    "canonical-name-match; equivalence unverified".to_string(),
+                    "unknown",
+                    format!("body-sim={sim:.2}"),
+                    CounterTag::DoneUnique,
+                    None,
+                )
+            } else {
+                // Collision: deferred to the similarity-winner pass (2).
+                let (best_sim, best_match) = real_matches
+                    .iter()
+                    .map(|&i| {
+                        let s = seq_ratio_nojunk(&orig_tok_str, &rw_tokens[i]);
+                        (s, i)
+                    })
+                    .max_by(|x, y| x.0.partial_cmp(&y.0).unwrap_or(std::cmp::Ordering::Equal))
+                    .unwrap_or((f64::MIN, 0));
+                (
+                    "NOT_STARTED",
+                    "-".to_string(),
+                    "-".to_string(),
+                    "canonical-name-collision; attribution unconfirmed".to_string(),
+                    "-",
+                    String::new(),
+                    CounterTag::Collision,
+                    Some((best_sim, best_match)),
+                )
+            }
+        };
+
+    Ok(RowPart {
+        can,
+        dom,
+        ffi,
+        ss,
+        cis,
+        cx,
+        easy,
+        ambient,
+        status,
+        rewritten_path,
+        noop,
+        reason,
+        test_status,
+        sim_note,
+        orig_tok_str,
+        counter,
+        sim_cand,
+    })
+}
+
 pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
-    let root_override = parse_root_arg(argv)?;
+    let (root_override, serial) = parse_root_arg(argv)?;
     let repo_root = match root_override.as_deref() {
         Some(r) => resolve_path_arg(r),
         None => resolve_repo_root()?,
     };
     let rx = regexes()?;
+    let threads = if serial {
+        1
+    } else {
+        std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1)
+    };
 
-    let original = iter_original(&repo_root)?;
-    let rewritten = iter_rewritten(&repo_root)?;
+    // Phase 1: six independent scans. `--serial` runs them inline in the
+    // historical order; otherwise they overlap on scoped threads. The join
+    // order preserves the historical error precedence (original, rewritten,
+    // cp-original, cp-rewritten, citations, engine); a citations/engine
+    // failure therefore surfaces after the assertion scans complete, which
+    // only differs from the sequential run when both fail at once.
+    let src_arg = repo_root.join("src").to_string_lossy().into_owned();
+    let rs_arg = repo_root
+        .join("rewritten-rust")
+        .join("src")
+        .to_string_lossy()
+        .into_owned();
+    let engine_dir = repo_root.join("engine");
+    let (original, rewritten, cp_original, cp_rewritten, citations, engine_files) = if serial {
+        (
+            iter_original(&repo_root)?,
+            iter_rewritten(&repo_root)?,
+            get_functions(&src_arg, false)?,
+            get_functions(&rs_arg, true)?,
+            collect_test_citations(&repo_root, rx)?,
+            count_files_raw(&engine_dir, 1),
+        )
+    } else {
+        std::thread::scope(|s| -> ToolResult<_> {
+            let h_original = s.spawn(|| iter_original(&repo_root));
+            let h_rewritten = s.spawn(|| iter_rewritten(&repo_root));
+            let h_cp_original = s.spawn(|| get_functions(&src_arg, false));
+            let h_cp_rewritten = s.spawn(|| get_functions(&rs_arg, true));
+            let h_citations = s.spawn(|| collect_test_citations(&repo_root, rx));
+            let h_engine = s.spawn(|| Ok(count_files_raw(&engine_dir, threads)));
+            Ok((
+                join_worker(h_original)?,
+                join_worker(h_rewritten)?,
+                join_worker(h_cp_original)?,
+                join_worker(h_cp_rewritten)?,
+                join_worker(h_citations)?,
+                join_worker(h_engine)?,
+            ))
+        })?
+    };
 
     // Consistency assertions vs compare_progress (same name sets the Python
     // tool asserts; paths are absolute here, see module docs).
-    let cp_original = get_functions(&repo_root.join("src").to_string_lossy(), false)?;
-    let cp_rewritten = get_functions(
-        &repo_root
-            .join("rewritten-rust")
-            .join("src")
-            .to_string_lossy(),
-        true,
-    )?;
     let mine_original: HashSet<String> = original.iter().map(|o| o.name.clone()).collect();
     let mine_rewritten: HashSet<String> = rewritten.iter().map(|o| o.name.clone()).collect();
     if mine_original != cp_original {
@@ -959,210 +1264,146 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     for n in &cp_invisible {
         cp_invisible_canon.insert(canonical_name(n)?);
     }
-    let mut rows: Vec<Row> = Vec::with_capacity(original.len());
-    // Cascade counters (status summary bullet + stdout).
+    // Body similarity runs repeatedly per match; normalize each rewritten
+    // occurrence once. Test-origin citations (R4 confirmation) come from
+    // phase 1 (an independent scan).
+    let rw_tokens: Vec<String> = rewritten.iter().map(|o| norm_tokens(rx, &o.body)).collect();
+    let rw_tok_counts: Vec<usize> = rw_tokens.iter().map(|t| token_count(t)).collect();
+
+    // Per-row cascade on a dynamic work queue: every row is a pure function
+    // of the shared immutable inputs, results are re-collected in row order
+    // (`order`), so pass 2, sorting, batching and rendering see exactly the
+    // sequential sequence. `--serial` (threads == 1) runs the same
+    // `audit_row` inline.
+    let row_parts: Vec<RowPart> = if threads <= 1 {
+        let mut parts = Vec::with_capacity(order.len());
+        for &oi in &order {
+            parts.push(audit_row(
+                rx,
+                &original[oi],
+                &rust_by_canon,
+                &orig_canon_counts,
+                &rewritten,
+                &rw_tokens,
+                &rw_tok_counts,
+                &citations,
+                &cp_invisible_canon,
+            )?);
+        }
+        parts
+    } else {
+        let next = AtomicUsize::new(0);
+        let nt = threads.min(order.len().max(1));
+        let mut flat: Vec<(usize, ToolResult<RowPart>)> =
+            std::thread::scope(|s| -> ToolResult<_> {
+                let mut handles = Vec::with_capacity(nt);
+                for _ in 0..nt {
+                    handles.push(s.spawn(|| {
+                        let mut local: Vec<(usize, ToolResult<RowPart>)> = Vec::new();
+                        loop {
+                            let k = next.fetch_add(1, Ordering::Relaxed);
+                            if k >= order.len() {
+                                break;
+                            }
+                            let part = audit_row(
+                                rx,
+                                &original[order[k]],
+                                &rust_by_canon,
+                                &orig_canon_counts,
+                                &rewritten,
+                                &rw_tokens,
+                                &rw_tok_counts,
+                                &citations,
+                                &cp_invisible_canon,
+                            );
+                            local.push((k, part));
+                        }
+                        local
+                    }));
+                }
+                let mut flat = Vec::with_capacity(order.len());
+                for h in handles {
+                    flat.extend(h.join().map_err(|_| {
+                        ToolError::Assert("audit worker thread panicked".to_string())
+                    })?);
+                }
+                Ok(flat)
+            })?;
+        // Re-collect in row order; the first error in order propagates (the
+        // sequential loop stopped at the first failing row).
+        flat.sort_by_key(|(k, _)| *k);
+        if flat.len() != order.len() {
+            return Err(ToolError::Assert("audit row coverage mismatch".to_string()));
+        }
+        let mut parts = Vec::with_capacity(order.len());
+        for (_, part) in flat {
+            parts.push(part?);
+        }
+        parts
+    };
+
+    // Cascade counters (status summary bullet + stdout): re-derived by
+    // tallying the per-row tags, identical to the sequential increments
+    // regardless of worker scheduling.
     let mut ambient_demoted = 0usize; // R1
     let mut stub_demoted = 0usize; // R3
     let mut collision_unconfirmed = 0usize; // tentative; pass 2 resolves
     let mut done_unique = 0usize;
     let mut done_mirror = 0usize; // R2
     let mut done_citation = 0usize; // R4a
-    let mut done_sim_winner = 0usize; // R4b
-                                      // Pending collision rows for the similarity-winner pass (pass 2):
-                                      // (row position, canonical name, best sim, best match idx).
+    let mut done_sim_winner = 0usize; // R4b (pass 2 increments)
+    for p in &row_parts {
+        match p.counter {
+            CounterTag::AmbientR1 => ambient_demoted += 1,
+            CounterTag::StubR3 => stub_demoted += 1,
+            CounterTag::Collision => collision_unconfirmed += 1,
+            CounterTag::DoneUnique => done_unique += 1,
+            CounterTag::DoneMirror => done_mirror += 1,
+            CounterTag::DoneCitation => done_citation += 1,
+            CounterTag::None => {}
+        }
+    }
+
+    // Pending collision rows for the similarity-winner pass (pass 2):
+    // (row position, canonical name, best sim, best match idx) — in row
+    // order, exactly the sequential push order.
     let mut sim_candidates: Vec<(usize, String, f64, usize)> = Vec::new();
-    // Test-origin citations (R4 confirmation) + per-occurrence normalized
-    // tokens (body similarity runs repeatedly per match; normalize once).
-    let citations = collect_test_citations(&repo_root, rx)?;
-    let rw_tokens: Vec<String> = rewritten.iter().map(|o| norm_tokens(rx, &o.body)).collect();
-    let rw_tok_counts: Vec<usize> = rw_tokens.iter().map(|t| token_count(t)).collect();
+    for (pos, p) in row_parts.iter().enumerate() {
+        if let Some((best_sim, best_match)) = p.sim_cand {
+            sim_candidates.push((pos, p.can.clone(), best_sim, best_match));
+        }
+    }
+
     // Normalized tokens per original row (parallel to `rows`; used by the
     // medium-similarity clustering in the batch pass).
-    let mut row_tok_strs: Vec<String> = Vec::with_capacity(original.len());
+    let row_tok_strs: Vec<String> = row_parts.iter().map(|p| p.orig_tok_str.clone()).collect();
 
-    for (idx0, &oi) in order.iter().enumerate() {
-        let idx = idx0 + 1;
+    // Rows in (path, line) order, 1-based Q-ids.
+    let mut rows: Vec<Row> = Vec::with_capacity(order.len());
+    for (pos, (p, oi)) in row_parts.into_iter().zip(order.iter().copied()).enumerate() {
         let o = &original[oi];
-        let can = canonical_name(&o.name)?;
-        let matches: Vec<usize> = rust_by_canon.get(&can).cloned().unwrap_or_default();
-        let (dom, ffi, ss, cis) = flags(rx, &o.body);
-        let cx = complexity(o.size, dom, ffi, ss, cis);
-        let easy = if cx == "easy" { "yes" } else { "no" };
-        let orig_multiplicity = orig_canon_counts.get(&can).copied().unwrap_or(0);
-        let ambient = o.rel.ends_with(".d.ts");
-        let orig_tok_str = norm_tokens(rx, &o.body);
-        let orig_tok_count = token_count(&orig_tok_str);
-        row_tok_strs.push(orig_tok_str.clone());
-
-        let (status, rewritten_path, noop, reason, test_status, sim_note) = if ambient
-            && !matches.is_empty()
-        {
-            // R1: ambient .d.ts declarations are not implementation
-            // units; a name match never confirms them.
-            ambient_demoted += 1;
-            (
-                "NOT_STARTED",
-                "-".to_string(),
-                "-".to_string(),
-                "ambient-dts; .d.ts declaration is not an implementation unit (R1)".to_string(),
-                "-",
-                String::new(),
-            )
-        } else if matches.is_empty() {
-            (
-                "NOT_STARTED",
-                "-".to_string(),
-                "-".to_string(),
-                "canonical-name-miss; absence not proven".to_string(),
-                "-",
-                String::new(),
-            )
-        } else if orig_tok_count == 0 {
-            // R2: empty (comment-only) original + name match = a
-            // legitimate mirror; similarity is meaningless (no tokens to
-            // compare), so the stub filters do not apply.
-            let impl_matches: Vec<usize> = matches
-                .iter()
-                .copied()
-                .filter(|&i| rewritten[i].size != 0)
-                .collect();
-            let chosen = if !impl_matches.is_empty() {
-                impl_matches[0]
-            } else {
-                matches[0]
-            };
-            let rewritten_path = format!("{}:{}", rewritten[chosen].rel, rewritten[chosen].line);
-            let noop = noop_annotation(rx, &matches, &rewritten, &can, &cp_invisible_canon);
-            done_mirror += 1;
-            (
-                "DONE",
-                rewritten_path,
-                noop,
-                "empty-original-mirror; name match; original body carries no tokens (R2)"
-                    .to_string(),
-                "unknown",
-                String::new(),
-            )
-        } else {
-            // Substance row: keep only real (non-stub) counterparts.
-            // R3 stub signals per match: declaration-only (size 0), mock
-            // marker, no-op pattern, micro body (<= 3 tokens with
-            // similarity < 0.2 against an original of >= 4 tokens).
-            let real_matches: Vec<usize> = matches
-                .iter()
-                .copied()
-                .filter(|&i| {
-                    let r = &rewritten[i];
-                    if r.size == 0 || r.stub_marked {
-                        return false;
-                    }
-                    if noop_check(rx, &r.body) != "clean" {
-                        return false;
-                    }
-                    if orig_tok_count >= STUB_MIN_ORIG_TOKENS
-                        && rw_tok_counts[i] <= STUB_MICRO_RW_TOKENS
-                        && seq_ratio_nojunk(&orig_tok_str, &rw_tokens[i]) < STUB_MICRO_SIM
-                    {
-                        return false;
-                    }
-                    true
-                })
-                .collect();
-            if real_matches.is_empty() {
-                stub_demoted += 1;
-                let decl_only = matches.iter().all(|&i| rewritten[i].size == 0);
-                let reason = if decl_only {
-                    "declaration-only; trait declaration without impl body (R3)"
-                } else {
-                    "stub-body; counterparts are mocked/no-op/trivial stubs (R3)"
-                };
-                (
-                    "NOT_STARTED",
-                    "-".to_string(),
-                    "-".to_string(),
-                    reason.to_string(),
-                    "-",
-                    String::new(),
-                )
-            } else if cited_by(&citations, &o.rel, o.line, &can) {
-                // R4a: a test cites this exact original file:line and
-                // imports the canonical name as a full segment.
-                let chosen = real_matches[0];
-                let rewritten_path =
-                    format!("{}:{}", rewritten[chosen].rel, rewritten[chosen].line);
-                let noop = noop_annotation(rx, &matches, &rewritten, &can, &cp_invisible_canon);
-                done_citation += 1;
-                (
-                    "DONE",
-                    rewritten_path,
-                    noop,
-                    "test-citation; test cites this file:line and imports the name (R4)"
-                        .to_string(),
-                    "unknown",
-                    String::new(),
-                )
-            } else if orig_multiplicity == 1 {
-                // Unique-name premise: name match + real counterpart.
-                let chosen = real_matches[0];
-                let rewritten_path =
-                    format!("{}:{}", rewritten[chosen].rel, rewritten[chosen].line);
-                let noop = noop_annotation(rx, &matches, &rewritten, &can, &cp_invisible_canon);
-                let sim = real_matches
-                    .iter()
-                    .map(|&i| seq_ratio_nojunk(&orig_tok_str, &rw_tokens[i]))
-                    .fold(f64::MIN, f64::max);
-                done_unique += 1;
-                (
-                    "DONE",
-                    rewritten_path,
-                    noop,
-                    "canonical-name-match; equivalence unverified".to_string(),
-                    "unknown",
-                    format!("body-sim={sim:.2}"),
-                )
-            } else {
-                // Collision: deferred to the similarity-winner pass (2).
-                let (best_sim, best_match) = real_matches
-                    .iter()
-                    .map(|&i| {
-                        let s = seq_ratio_nojunk(&orig_tok_str, &rw_tokens[i]);
-                        (s, i)
-                    })
-                    .max_by(|x, y| x.0.partial_cmp(&y.0).unwrap_or(std::cmp::Ordering::Equal))
-                    .unwrap_or((f64::MIN, 0));
-                sim_candidates.push((rows.len(), can.clone(), best_sim, best_match));
-                collision_unconfirmed += 1;
-                (
-                    "NOT_STARTED",
-                    "-".to_string(),
-                    "-".to_string(),
-                    "canonical-name-collision; attribution unconfirmed".to_string(),
-                    "-",
-                    String::new(),
-                )
-            }
-        };
+        let idx = pos + 1;
         rows.push(Row {
             id: format!("Q{idx:04}"),
             name: o.name.clone(),
-            status,
+            status: p.status,
             path: o.rel.clone(),
             line: o.line,
             lang: lang_of(&o.rel),
             size: o.size,
-            dom,
-            ffi,
-            ss,
-            cis,
-            easy,
-            cx,
-            rewritten: rewritten_path,
-            noop,
-            reason,
-            test_status,
-            can,
-            ambient,
-            sim_note,
+            dom: p.dom,
+            ffi: p.ffi,
+            ss: p.ss,
+            cis: p.cis,
+            easy: p.easy,
+            cx: p.cx,
+            rewritten: p.rewritten_path,
+            noop: p.noop,
+            reason: p.reason,
+            test_status: p.test_status,
+            can: p.can,
+            ambient: p.ambient,
+            sim_note: p.sim_note,
             sort: None,
             batch: None,
         });
@@ -1385,8 +1626,8 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
         .filter(|&i| rows[i].noop.starts_with("clean (mixed"))
         .collect();
 
-    // engine file count: raw walk, NO exclusions (verbatim).
-    let engine_files = count_files_raw(&repo_root.join("engine"));
+    // engine file count: raw walk, NO exclusions (verbatim); computed in
+    // phase 1 (independent scan, chunked across threads).
 
     let orig_canon: HashSet<String> = cp_original
         .iter()
@@ -1597,8 +1838,42 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
 
 /// Raw recursive file count with NO exclusions (verbatim
 /// `sum(len(files) for _, _, files in os.walk(...))`); directory errors are
-/// swallowed like `os.walk(onerror=None)`.
-fn count_files_raw(dir: &Path) -> usize {
+/// swallowed like `os.walk(onerror=None)`. With `threads > 1` the top-level
+/// subdirectories are chunked across scoped workers — the count is an
+/// integer sum, order-independent and deterministic; `threads <= 1`
+/// (`--serial`) keeps the single stack walk.
+fn count_files_raw(dir: &Path, threads: usize) -> usize {
+    if threads <= 1 {
+        return count_files_raw_seq(dir);
+    }
+    let (files, dirs) = match list_dir_level(dir) {
+        Ok(v) => v,
+        Err(_) => return 0,
+    };
+    if dirs.is_empty() {
+        return files.len();
+    }
+    let nt = threads.min(dirs.len());
+    let chunk = dirs.len().div_ceil(nt);
+    std::thread::scope(|s| {
+        let mut handles = Vec::new();
+        for group in dirs.chunks(chunk) {
+            handles
+                .push(s.spawn(move || group.iter().map(|d| count_files_raw_seq(d)).sum::<usize>()));
+        }
+        let mut sub = 0usize;
+        for h in handles {
+            // The worker body is total (directory errors are swallowed in
+            // `count_files_raw_seq`), so a join failure is unreachable;
+            // count it as zero rather than aborting the walk.
+            sub += h.join().unwrap_or(0);
+        }
+        files.len() + sub
+    })
+}
+
+/// Single-stack sequential variant of [`count_files_raw`].
+fn count_files_raw_seq(dir: &Path) -> usize {
     let mut count = 0usize;
     let mut stack = vec![dir.to_path_buf()];
     while let Some(d) = stack.pop() {
