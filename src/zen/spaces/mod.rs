@@ -5,6 +5,7 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod change_listeners;
 pub mod collapsible_pins;
+pub mod color_compositing;
 pub mod color_conversions;
 pub mod gradient_alpha;
 pub mod gradient_generator;
@@ -20,6 +21,9 @@ pub mod workspace_creation;
 use workspace::Icon;
 
 pub use change_listeners::{add_change_listeners, ChangeListener, ChangeListenerOptions};
+pub use color_compositing::{
+    blend_colors, composite_exact, composite_over_underlay, contrast_ratio, luminance,
+};
 pub use color_conversions::{
     linear_to_srgb, oklab_to_rgb, rgb_to_oklab, srgb_to_linear, to_gamma, to_linear,
 };
