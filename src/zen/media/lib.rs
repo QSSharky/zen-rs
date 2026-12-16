@@ -233,3 +233,121 @@ pub fn on_seek_complete(
         }
     }
 }
+
+/// Clean-room `onAudioPlaybackStopped`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:542-546` (Q1935): the
+/// controller-level mute-state sweep — every card in the collection
+/// gets `updateMuteState()`. The cards are the `u64` handles
+/// (front_card/has_visible_cards convention); the per-card operation
+/// is a member-seam (`impl Fn` — called per card). The iteration
+/// order is the collection's insertion order (probe P1a); the empty
+/// collection is a no-op (P1b).
+pub fn on_audio_playback_stopped(cards: &[u64], update_mute_state: impl Fn(u64)) {
+    // JS: for (const card of this.#cards.values()) {
+    //         card.updateMuteState();
+    //     }
+    for &card in cards {
+        update_mute_state(card);
+    }
+}
+
+/// Clean-room `orderedCards` (the private getter,
+/// `ZenMediaController.sys.mjs:552-555`, Q1937): the newest-first
+/// stack order — `Array.from(this.#cards.values()).reverse()`. The
+/// parameter carries the Map insertion order (oldest first); the
+/// result is the REVERSED copy (the original mutates the `Array.from`
+/// copy, never the Map — probe P2b). Probe P2: [1,2,3]→[3,2,1],
+/// empty→[], single unchanged.
+#[must_use]
+pub fn ordered_cards(oldest_first: &[u64]) -> Vec<u64> {
+    // JS: return Array.from(this.#cards.values()).reverse();
+    // (the comment at :553: "Newest media sits at the front of the stack")
+    let mut ordered = oldest_first.to_vec();
+    ordered.reverse();
+    ordered
+}
+
+/// Clean-room `sharingCardForBrowser` (the private method,
+/// `ZenMediaController.sys.mjs:561-567`, Q1939): the first sharing
+/// card whose browser id matches, else `null` (the `?? null` →
+/// `None`). The `&&` SHORT-CIRCUITS: a non-sharing card never reaches
+/// the browser-id read (the seam-call counters pin it — the JS `&&`
+/// mirrors). Probe P3: first-match wins among several sharing cards.
+#[must_use]
+pub fn sharing_card_for_browser(
+    cards: &[u64],
+    browser_id: u64,
+    is_sharing: impl Fn(u64) -> bool,
+    card_browser_id: impl Fn(u64) -> u64,
+) -> Option<u64> {
+    // JS: return (
+    //       Array.from(this.#cards.values()).find(
+    //         card => card.isSharing && card.browser.browserId === browser.browserId
+    //       ) ?? null
+    //     );
+    cards
+        .iter()
+        .copied()
+        .find(|&card| is_sharing(card) && card_browser_id(card) == browser_id)
+}
+
+/// Clean-room `cardForBrowser` (the private method,
+/// `ZenMediaController.sys.mjs:569-575`, Q1940): the first card whose
+/// browser id matches, else `null`. The sharing-card twin MINUS the
+/// `isSharing` predicate (probe P4).
+#[must_use]
+pub fn card_for_browser(
+    cards: &[u64],
+    browser_id: u64,
+    card_browser_id: impl Fn(u64) -> u64,
+) -> Option<u64> {
+    // JS: return (
+    //       Array.from(this.#cards.values()).find(
+    //         card => card.browser.browserId === browser.browserId
+    //       ) ?? null
+    //     );
+    cards
+        .iter()
+        .copied()
+        .find(|&card| card_browser_id(card) == browser_id)
+}
+
+/// Clean-room `uninit`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:646-652` (Q1945): the
+/// per-card teardown+remove interleaving (probe P5a: teardown:1,
+/// remove:1, teardown:2, remove:2 — per card, in order) followed by
+/// the UNCONDITIONAL collection clear (P5c: the clear runs even for
+/// the empty collection — the seam fires exactly once).
+pub fn uninit(
+    cards: &[u64],
+    teardown: impl Fn(u64),
+    remove_element: impl Fn(u64),
+    clear: impl FnOnce(),
+) {
+    // JS: for (const card of this.#cards.values()) {
+    //         card.teardown();
+    //         card.element.remove();
+    //     }
+    for &card in cards {
+        teardown(card);
+        remove_element(card);
+    }
+    // JS: this.#cards.clear();
+    clear();
+}
+
+/// Clean-room `closeAllCards`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:654-658` (Q1946): the
+/// destroy sweep in insertion order (probe P6a). The `Array.from`
+/// SNAPSHOT in the original protects against mid-loop mutation (P6c:
+/// a destroy that deletes from the Map still visits every snapshot
+/// card) — the slice input is inherently a snapshot; the quirk is
+/// recorded, the behaviour mirrored.
+pub fn close_all_cards(cards: &[u64], destroy: impl Fn(u64)) {
+    // JS: for (const card of Array.from(this.#cards.values())) {
+    //         card.destroy();
+    //     }
+    for &card in cards {
+        destroy(card);
+    }
+}
