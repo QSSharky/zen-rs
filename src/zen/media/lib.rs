@@ -710,3 +710,64 @@ pub fn update_icon(
     // JS: this.focusButton.style.listStyleImage = `url(${iconURL})`;
     set_list_style_image(format!("url({icon_url})"));
 }
+
+/// Clean-room `updateLabelOverflows`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:230-237` (Q1913): the
+/// per-label overflow recalc — for EACH label (the fixed
+/// [titleEl, artistEl] pair; the caller passes the handles):
+/// removeAttribute("overflow") FIRST (the :232 comment: "So we can
+/// properly recalculate the overflow" — the removal precedes the
+/// measurement), then the STRICT `>` comparison (equal widths do
+/// NOT overflow — probe P1c), then the conditional
+/// setAttribute("overflow", "") with the VERBATIM empty value.
+pub fn update_label_overflows(
+    labels: &[u64],
+    remove_overflow: impl Fn(u64),
+    scroll_width: impl Fn(u64) -> u64,
+    parent_client_width: impl Fn(u64) -> u64,
+    set_overflow: impl Fn(u64, &str),
+) {
+    // JS: for (const label of [this.titleEl, this.artistEl]) {
+    for &label in labels {
+        // JS: label.removeAttribute("overflow");
+        remove_overflow(label);
+        // JS: if (label.scrollWidth > label.parentElement.clientWidth) {
+        if scroll_width(label) > parent_client_width(label) {
+            // JS: label.setAttribute("overflow", ""); — VERBATIM "".
+            set_overflow(label, "");
+        }
+    }
+}
+
+/// The VERBATIM static key list (`ZenMediaCard.supportedKeys`,
+/// `ZenMediaController.sys.mjs:28`) — the iteration domain of
+/// `updateSupportedKeys` (the static field is the class's contract,
+/// not injectable — the GLANCE_OPEN_BOUNCE const precedent).
+const SUPPORTED_KEYS: [&str; 3] = ["playpause", "previoustrack", "nexttrack"];
+
+/// Clean-room `updateSupportedKeys`. Original
+/// `src/zen/media/ZenMediaController.sys.mjs:239-244` (Q1914): the
+/// per-key button-disable sweep over the VERBATIM static key list
+/// (probe P2e order). Per key: the querySelector template
+/// `.zen-media-${key}-button` (VERBATIM — the port builds it), then
+/// `button.disabled = !controller.supportedKeys.includes(key)` —
+/// the keys read happens INSIDE the loop (one read per key — probe
+/// P2b; the JS property access mirrors); the disabled write is
+/// UNCONDITIONAL (no null guard in the source — a missing button
+/// would throw in JS; the port assumes caller-supplied handles —
+/// recorded quirk).
+pub fn update_supported_keys(
+    controller_supported_keys: impl Fn() -> Vec<String>,
+    query_button: impl Fn(&str) -> u64,
+    set_disabled: impl Fn(u64, bool),
+) {
+    // JS: for (const key of ZenMediaCard.supportedKeys) {
+    for key in SUPPORTED_KEYS {
+        // JS: const button = this.element.querySelector(
+        //         `.zen-media-${key}-button`);
+        let button = query_button(&format!(".zen-media-{key}-button"));
+        // JS: button.disabled = !this.controller.supportedKeys.includes(key);
+        let supported = controller_supported_keys().iter().any(|k| k == key);
+        set_disabled(button, !supported);
+    }
+}
