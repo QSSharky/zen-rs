@@ -58,6 +58,25 @@ pub fn store_path(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) ->
     join(profile_dir, SAVE_FILENAME)
 }
 
+/// `ZenBoostsManager.sys.mjs:545` — the observed userCSS folder literal
+/// (the inline `PathUtils.join` second argument; the K_PANEL_OPEN_DELAY_MS
+/// named-literal precedent, B094; the SAVE_FILENAME sibling, B079).
+pub const CSS_DIR_NAME: &str = "zen-boosts";
+
+/// Clean-room the private `#cssPath` getter (Q0554). Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:543-546` (JSDoc `:538-542`:
+/// "@returns {string} The full path to the boost userCSS directory",
+/// @private): the getter joins `PathUtils.profileDir` with the observed
+/// folder literal via `PathUtils.join` — profileDir and join are caller
+/// seams (XPCOM; the store_path sibling / kbs legacy_file_path /
+/// sessionstore store_file_path precedents), the folder name is the
+/// observed constant. Consumers `:595` / `:644` (`directoryPath =
+/// this.#cssPath`) are queued functions — caller-side wiring.
+#[must_use]
+pub fn css_path(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String {
+    join(profile_dir, CSS_DIR_NAME)
+}
+
 /// Fixed console message of the missing-domain guard (observed literal,
 /// `ZenBoostsManager.sys.mjs:264`; the sibling `createNewBoost` guard
 /// `:242` reuses the same string — data, ported verbatim).

@@ -110,7 +110,19 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: одобрение default (a) (pref-read-конвенция) либо redirect на (b) (literal-arg шов).
 - Альтернативы: (a) применён (default); (b) шов `&dyn Fn(&str) -> String` с pref-именем вербатим (литерал остаётся на стороне порта — но дивергия от B085/B083 pref-read-конвенции + дублирование addObserver-знания); (c) zero-arg шов `&dyn Fn() -> String` (теряет pref-имя из порта полностью); (d) enum-преф (over-engineering — B088 minimalism).
 
-Открытых вопросов: 15 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 07:30, B098] parseSinePath: undefined→NaN-зеркало + точный \s-набор + overflow-ветка?
+- Контекст: parseSinePath (:101, Q2395, s38): (1) coords[1] может быть undefined — "M "/"M 5" (P7-пин: whitespace-only run совпадает → trim "" → split [""] → [0] → длина 1); WavePoint (B093) имеет f64-поля — undefined не представим; (2) JS `\s` ≠ Rust char::is_whitespace (нет \v/\ufeff; лишний U+0085 NEL); (3) 400-значное целое → JS Infinity — Rust parse может упасть на overflow.
+- Выбранный default: (1) undefined ≡ NaN-зеркало — потребитель interpolate_wave_path делает ТОЛЬКО арифметику: undefined и NaN одинаково отравляют все операции (typeof/String-различие потеряно — порт его не потребляет; FINDINGS B098); (2) точный ECMAScript \s-набор (is_js_space — три дивергенции задокументированы в доке); (3) shape-валидированный decimal-parse: Err-ветка → ±INFINITY (R5-пин), невалидная форма → NaN.
+- Что нужно для решения: одобрение default (1)–(3) (зеркала/набор/overflow).
+- Альтернативы: (a) применён (default); (b) Option<f64>-поля WavePoint (честный undefined, но ripple в потребитель B093 + schema — прецедент B088 Option-шум против); (c) Rust is_whitespace (короче, но дивергенция \v/\ufeff/U+0085 — домен за пределами ASCII-path, зеркало точное); (d) saturating-parse с ручным domain-check (over-engineering).
+
+## [2026-12-17 07:45, B099] compare-progress attr-strip hazard: чинить сейчас (re-pin baseline) или оставить pending?
+- Контекст: css_path (Q0554, B099) невидим в cp-счёте — известный attr-strip hazard (compare_progress.rs:17-19 «recorded pending item, not silently fixed here»): ATTR_STRIP_RE `#[^\n]*\n` срабатывает на ЛЮБОЙ `#` в строке (doc-комментарий упоминает `#cssPath`), съедает newline и приклеивает следующую строку `pub fn` к фрагменту комментария → та фильтруется как comment. Audit использует исправленное line-preserving извлечение (audit_functions.rs:217 `(?m)^\s*#\[[^\n]*$`) и сам репортит невидимые имена (b099 audit: cp_invisible включает 'css_path'). Промоушен очереди работает (audit-извлечение + test-citation → Q0554 DONE). UNDER-report'ятся только headline-счёт cp (765) и нормализация (565). Прецедент: RS_FUNC_RE generic-blindness БЫЛ FIXED (approved — goal §5).
+- Выбранный default: оставить compare-progress как есть (Python-верность; baseline 765/565 согласован со всеми дельтами; баг записан + audit саморепортит; очередь корректна); невидимость css_path задокументирована в FINDINGS B099.
+- Что нужно для решения: одобрение default (pending) либо фикс по принципу goal §5 (→ паттерн audit `(?m)^\s*#\[[^\n]*$` → счёт +N, re-pin baseline + дельта-запись + регрессионный тест тула).
+- Альтернативы: (a) применён (default — pending); (b) фикс + регрессионный тест тула («фиксы багов только с регрессионными тестами»); (c) фикс без теста (быстрее, но нарушает правило фиксов); (d) status-quo + указатель в GOAL §6 (как (a), но с лишней строкой).
+
+Открытых вопросов: 17 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 
