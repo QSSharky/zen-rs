@@ -16,6 +16,7 @@ pub mod popup_tracking;
 pub mod progress_bar;
 pub mod spring_ops;
 pub mod startup_delegates;
+pub mod tabs_toolbar;
 pub mod tests;
 pub mod theme_modifier;
 pub mod toast_delegates;
@@ -44,6 +45,10 @@ pub use popup_tracking::{
 pub use progress_bar::{on_location_change, on_state_change, WebProgress};
 pub use spring_ops::{spring_visual_duration, SpringProgressSample};
 pub use startup_delegates::{play_window_sweep_animation, SweepAnimationPromise};
+pub use tabs_toolbar::{
+    update_tabs_toolbar, TabsToolbarInput, TabsToolbarUpdate, FLOATING_URLBAR_MAX_WIDTH,
+    FLOATING_URLBAR_MIN_HEIGHT,
+};
 pub use theme_modifier::{element_separation, ZEN_MAX_ELEMENT_SEPARATION};
 pub use toast_delegates::{hide_toast, show_toast, ToastShowOptions, ToastShowPromise};
 pub use toast_manager::{schedule_hide, TimerHandle, ToastHideCallback, ToastTimeoutStore};
