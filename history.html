@@ -69,7 +69,7 @@ svg { max-width:100%; height:auto; }
 <rect class="hit" x="594.7" y="20" width="265.3" height="246" fill="transparent" data-tip="<b>2026-12-16</b> — B079 · Function queue<br>Implemented 397 of 3,213 declared (12.36%)"/>
 </svg>
 <p class="dim">Hover the chart: date, implemented vs declared, percent. One point per day (end-of-day state); the drop on 13.12 is an audit correction — see the note.</p>
-<p class="note"><b>Note:</b> the sharp drop in the DONE count at B060 (Δ −480 in the snapshot table) is an <b>audit correction, not a regression</b>. Two audit fixes — the collision guard and the confirmation cascade — revoked false DONE rows: entries whose names collided across multiple originals, or whose “ports” turned out to be stub/mock/no-op placeholders. No real ported code was removed; DONE now counts only confirmed ports (false DONE = 0), and the test suite stays green (1951/0).<br>Примечание: спад числа DONE на B060 (Δ −480) — следствие коррекции аудита (отзыв ложных DONE: коллидирующие имена и stub-заглушки), а не регрессии: реальный код портинга не удалён, тесты зелёные (1951/0).</p>
+<p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <h2>Snapshots</h2><table><thead><tr><th>date</th><th>batch</th><th>progress</th><th>done</th><th>total</th></tr></thead><tbody>
 <tr><td>12.12.2026</td><td>B055</td><td>25.8%</td><td>830</td><td>3213</td></tr>
 <tr><td>13.12.2026</td><td>B065</td><td>11.6%</td><td>373</td><td>3213</td></tr>

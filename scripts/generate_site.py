@@ -290,9 +290,8 @@ def dashboard_svg(boxes, chips, total_done, total_all, interactive=False):
              f'green = DONE · hatched = NOT_STARTED · cell area = functions per module'
              f' · small modules in the grid below</text>')
     s.append(f'<text x="{pad}" y="65" fill="{ORANGE}" font-size="10.5">'
-             f'Note: the DONE drop at B060 is an audit correction (false DONE '
-             f'rows revoked), not a regression — DONE counts confirmed ports '
-             f'only.</text>')
+             f'Note: the DONE drop on 13.12 is an audit correction '
+             f'(false DONE rows revoked), not a regression.</text>')
 
     def hover(x, y, w, h, tip):
         if interactive:
@@ -416,17 +415,9 @@ el.addEventListener('mouseleave',()=>{tip.style.display='none';});});
 # Correction note: the DONE-count drop at B060 was an audit correction
 # (false DONE rows revoked), not a regression. Shown on every page + the SVG.
 NOTE_CORRECTION = (
-    '<p class="note"><b>Note:</b> the sharp drop in the DONE count at B060 '
-    '(Δ −480 in the snapshot table) is an <b>audit correction, not a '
-    'regression</b>. Two audit fixes — the collision guard and the '
-    'confirmation cascade — revoked false DONE rows: entries whose names '
-    'collided across multiple originals, or whose “ports” turned out to be '
-    'stub/mock/no-op placeholders. No real ported code was removed; DONE now '
-    'counts only confirmed ports (false DONE = 0), and the test suite stays '
-    'green (1951/0).<br>Примечание: спад числа DONE на B060 (Δ −480) — '
-    'следствие коррекции аудита (отзыв ложных DONE: коллидирующие имена и '
-    'stub-заглушки), а не регрессии: реальный код портинга не удалён, тесты '
-    'зелёные (1951/0).</p>')
+    '<p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit '
+    'correction</b> (revoked false DONE rows: name collisions, stub/mock '
+    'placeholders), not a regression — no real ported code was removed.</p>')
 
 
 # ---------------------------------------------------------------- widgets
