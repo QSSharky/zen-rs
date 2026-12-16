@@ -55,7 +55,10 @@ pub use zap_bar_ops::{
     on_hover, on_unhover, ZapBarHoverPayload, ZapBarState, ZEN_BOOST_ZAP_BAR_HOVER_MESSAGE,
     ZEN_BOOST_ZAP_BAR_UNHOVER_MESSAGE,
 };
-pub use zap_dissolve::{hash1, hash2, hash3, mix1, set_uniform1f, UniformLocation};
+pub use zap_dissolve::{
+    animated_position, hash1, hash2, hash3, mix1, particle_pixel_pos, rotate2_d, set_uniform1f,
+    to_ndc, GlVec2, GlVec4, Mat2, UniformLocation,
+};
 pub use zap_overlay_ops::{
     cancel_zap, end_zap_preview, for_each, handle_event, handle_select_component_select, mode,
     on_zap_update, tear_down, teardown_for_each, ZapOverlay,

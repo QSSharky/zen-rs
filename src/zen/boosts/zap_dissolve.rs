@@ -57,3 +57,209 @@ pub fn set_uniform1f(
     let loc = get_uniform_location(name);
     uniform_1f(loc, value);
 }
+
+/// GLSL `vec2` carrier — the shader-side vector of the original code.
+/// The named members are OBSERVED: the original reads `.x`/`.y`
+/// (`pixel.x`, `ndc.y` in `toNDC`; `rotated1.x`, `translated.y`,
+/// `finalPos.x` in `animatedPosition`). Nothing is fabricated: two f64
+/// members, the layout the GLSL value carries (unit-carrier precedent:
+/// `UniformLocation`, `BoostEntry`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GlVec2 {
+    /// The GLSL `.x` component.
+    pub x: f64,
+    /// The GLSL `.y` component.
+    pub y: f64,
+}
+
+/// GLSL `vec4` carrier — the return shape of `animatedPosition`
+/// (`vec4(finalPos, 0.0, 1.0)`); `main` consumes it as `gl_Position`
+/// (`:121`). The named members are OBSERVED: the constructor fills
+/// x/y from the computed vector and the z/w LITERALS 0.0/1.0 (probe
+/// P4e/P4f pin them).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GlVec4 {
+    /// The GLSL `.x` component.
+    pub x: f64,
+    /// The GLSL `.y` component.
+    pub y: f64,
+    /// The GLSL `.z` component — the literal 0.0.
+    pub z: f64,
+    /// The GLSL `.w` component — the literal 1.0.
+    pub w: f64,
+}
+
+/// GLSL `mat2` carrier — the rotation matrix of `rotate2D`. The
+/// constructor `mat2(c, -s, s, c)` is COLUMN-MAJOR: col0 = (c, -s),
+/// col1 = (s, c); the field naming follows the GLSL mathematical
+/// layout (mRC = row R, column C): m00 = c, m01 = s, m10 = -s,
+/// m11 = c. Probe P2f pins the structure (m01 = -m10, m00 = m11);
+/// P2b pins the -0.0 sign of m10 at angle 0.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Mat2 {
+    /// Row 0, column 0 — the `cos` term.
+    pub m00: f64,
+    /// Row 0, column 1 — the `+sin` term.
+    pub m01: f64,
+    /// Row 1, column 0 — the `-sin` term (the -0.0 sign preserved).
+    pub m10: f64,
+    /// Row 1, column 1 — the `cos` term.
+    pub m11: f64,
+}
+
+impl Mat2 {
+    /// The OBSERVED `mat2 * vec2` op (`animatedPosition` `:93`/`:100`):
+    /// x' = m00*vx + m01*vy; y' = m10*vx + m11*vy. The method exists
+    /// because the original multiplies the matrix into vectors twice;
+    /// no other use is observed (scoping convention).
+    #[must_use]
+    pub fn mul(&self, v: GlVec2) -> GlVec2 {
+        GlVec2 {
+            x: self.m00 * v.x + self.m01 * v.y,
+            y: self.m10 * v.x + self.m11 * v.y,
+        }
+    }
+}
+
+/// Clean-room `toNDC` (GLSL shader helper — pixel → normalized device
+/// coords). Original `src/zen/boosts/ZenZapDissolve.sys.mjs:54-59`
+/// (Q0622). The vec2 parameter decomposes into px/py (the `hash2`
+/// convention of this file); the uniforms arrive as arguments (the
+/// shader globals have no Rust counterpart — the values are the
+/// caller's state). The Y-axis FLIP is the GLSL screen convention
+/// (larger pixel.y → smaller ndc.y — probe P1d); negatives flow
+/// through unclamped (P1e); a zero viewport yields IEEE inf/NaN
+/// (P7 — degenerate, documented, not a contract pin).
+#[must_use]
+pub fn to_ndc(px: f64, py: f64, viewport_width: f64, viewport_height: f64) -> GlVec2 {
+    // GLSL: ndc.x = (pixel.x / u_ViewportWidth) * 2.0 - 1.0;
+    // GLSL: ndc.y = 1.0 - (pixel.y / u_ViewportHeight) * 2.0;
+    GlVec2 {
+        x: (px / viewport_width) * 2.0 - 1.0,
+        y: 1.0 - (py / viewport_height) * 2.0,
+    }
+}
+
+/// Clean-room `particlePixelPos` (GLSL shader helper — grid layout).
+/// Original `src/zen/boosts/ZenZapDissolve.sys.mjs:64-73` (Q0624).
+/// The ONE guard (`cols < 1.0` → clamp to 1.0 — probe P3c) is mirrored
+/// as-is; the axis assignment x←col / y←row is pinned (P3e); the row
+/// boundary `index == cols` lands on row 1 (P3d); a fractional texture
+/// width floors the column count (P6b); a negative index follows the
+/// `floor` semantics (P6c — the caller feeds `a_ParticleIndex >= 0`,
+/// the math mirrors anyway).
+#[must_use]
+pub fn particle_pixel_pos(
+    index: f64,
+    texture_width: f64,
+    particle_size: f64,
+    texture_left: f64,
+    texture_top: f64,
+) -> GlVec2 {
+    // GLSL: float cols = floor(u_TextureWidth / u_ParticleSize);
+    let mut cols = (texture_width / particle_size).floor();
+    // GLSL: if(cols < 1.0) cols = 1.0;
+    if cols < 1.0 {
+        cols = 1.0;
+    }
+    // GLSL: float row = floor(index / cols);
+    let row = (index / cols).floor();
+    // GLSL: float col = index - row * cols;
+    let col = index - row * cols;
+    GlVec2 {
+        // GLSL: (col + 0.5) * u_ParticleSize + u_TextureLeft,
+        x: (col + 0.5) * particle_size + texture_left,
+        // GLSL: (row + 0.5) * u_ParticleSize + u_TextureTop
+        y: (row + 0.5) * particle_size + texture_top,
+    }
+}
+
+/// Clean-room `rotate2D` (GLSL shader helper — the 2D rotation
+/// matrix). Original `src/zen/boosts/ZenZapDissolve.sys.mjs:75-79`
+/// (Q0625). The column-major `mat2(c, -s, s, c)` orientation makes
+/// the multiplication clockwise in the standard math orientation
+/// (probe P2e: a small positive angle drives y' negative — the
+/// convention recorded, NOT fixed); the -0.0 sign of the m10 term at
+/// angle 0 survives the Rust negation (P2b).
+#[must_use]
+pub fn rotate2_d(angle: f64) -> Mat2 {
+    // GLSL: float s = sin(angle);
+    // GLSL: float c = cos(angle);
+    let s = angle.sin();
+    let c = angle.cos();
+    // GLSL: return mat2(c, -s, s, c); — column-major (see the type doc).
+    Mat2 {
+        m00: c,
+        m01: s,
+        m10: -s,
+        m11: c,
+    }
+}
+
+/// Clean-room `animatedPosition` (GLSL shader helper — the particle
+/// motion pipeline). Original `src/zen/boosts/ZenZapDissolve.sys.mjs:82-104`
+/// (Q0626). STRAIGHT-LINE composition — the body carries NO branch (the
+/// per-branch pins are replaced by the pipeline-stage pins: t=0
+/// identity P4a, t=1 full pipeline P4b, active-rotation cases P4f/P4g,
+/// midpoint P4h). The `0.52` rotation factor carries the original
+/// comment `15 * 2 * (π/180)`; the translation constants are ASYMMETRIC
+/// (60.0 x vs 30.0 y — P4d); the intra-module calls (`toNDC`,
+/// `rotate2D`, `mix1`) wire DIRECTLY (the B104 intra-cluster precedent
+/// — no seams). The vec2 parameter decomposes (the `hash2` convention)
+/// → 8 args (the `too_many_arguments` allow — the tools/mod.rs
+/// precedent). GPU float precision is host-side — NOT modeled (the
+/// f64 convention of this file).
+#[allow(clippy::too_many_arguments)]
+// The 6.28318 literal is VERBATIM from the original — a TRUNCATED
+// 2π (the real TAU is 6.283185307179586...; the substitution would
+// be a fidelity bug — the truncation is observable: the probe P4c
+// radian is -3.14159, NOT -π). The approx_constant lint is silenced
+// for this reason only.
+#[allow(clippy::approx_constant)]
+#[must_use]
+pub fn animated_position(
+    px: f64,
+    py: f64,
+    seed: f64,
+    seed2: f64,
+    seed3: f64,
+    t: f64,
+    viewport_width: f64,
+    viewport_height: f64,
+) -> GlVec4 {
+    // GLSL: vec2 base = toNDC(pixelPos);
+    let base = to_ndc(px, py, viewport_width, viewport_height);
+    // GLSL: float rotation1 = (seed - 0.5) * 0.52; // 15 * 2 * (π/180)
+    let rotation1 = (seed - 0.5) * 0.52;
+    // GLSL: float rotation2 = (seed2 - 0.5) * 0.52;
+    let rotation2 = (seed2 - 0.5) * 0.52;
+    // GLSL: float randomRadian = 6.28318 * (seed3 - 0.5);
+    let random_radian = 6.28318 * (seed3 - 0.5);
+    // GLSL: float translateX = 60.0 * cos(randomRadian) / u_ViewportWidth * 2.0;
+    let translate_x = 60.0 * random_radian.cos() / viewport_width * 2.0;
+    // GLSL: float translateY = 30.0 * sin(randomRadian) / u_ViewportHeight * 2.0;
+    let translate_y = 30.0 * random_radian.sin() / viewport_height * 2.0;
+    // GLSL: vec2 rotated1 = rotate2D(rotation1 * t) * base;
+    let rotated1 = rotate2_d(rotation1 * t).mul(base);
+    // GLSL: vec2 translated = vec2(
+    //     mix1(rotated1.x, rotated1.x + translateX, t),
+    //     mix1(rotated1.y, rotated1.y + translateY, t),
+    // );
+    let translated = GlVec2 {
+        x: mix1(rotated1.x, rotated1.x + translate_x, t),
+        y: mix1(rotated1.y, rotated1.y + translate_y, t),
+    };
+    // GLSL: vec2 finalPos = rotate2D(rotation2 * t) * (translated - base) + base;
+    let shift = GlVec2 {
+        x: translated.x - base.x,
+        y: translated.y - base.y,
+    };
+    let rotated_shift = rotate2_d(rotation2 * t).mul(shift);
+    // GLSL: return vec4(finalPos, 0.0, 1.0);
+    GlVec4 {
+        x: rotated_shift.x + base.x,
+        y: rotated_shift.y + base.y,
+        z: 0.0,
+        w: 1.0,
+    }
+}
