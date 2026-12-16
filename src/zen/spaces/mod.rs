@@ -17,6 +17,7 @@ pub mod scrollbox;
 pub mod space_icons;
 pub mod tab_switch;
 pub mod tests;
+pub mod theme_structure;
 pub mod theme_values;
 pub mod window_resize;
 pub mod workspace;
@@ -51,6 +52,10 @@ pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
 pub use space_icons::{active_index, WorkspaceButton};
 pub use tab_switch::{
     switch_tab_if_needed, SwitchTab, SwitchTabDocumentGlobal, SwitchTabInput, SwitchTabResult,
+};
+pub use theme_structure::{
+    fix_theme, get_most_dominant_color, get_primary_color, get_theme, GradientColor,
+    GradientColorValue, Theme, K_DEFAULT_TEXTURE,
 };
 // `theme_values::is_dark_mode` is deliberately NOT flat-re-exported: the
 // name already exists in `zen::boosts::editor_ops` (a different original,

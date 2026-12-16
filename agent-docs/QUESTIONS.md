@@ -50,7 +50,13 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: одобрение починки cp (корректная чистка Rust-комментариев с защитой строковых литералов — по образцу `clean_js_text` для JS) → полный пересчёт baseline'ов и diff-ревью всех дельт.
 - Альтернативы: (a) не менять (default — применён); (b) починить cp + пересчитать все baseline'ы (требует одобрения); (c) игнорировать расхождение в доках (нарушает честность учёта — отклонено).
 
-Открытых вопросов: 5 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 04:40, B088] GradientColor/Theme-структуры: минимальный scope vs полная схема (7 полей)?
+- Контекст: четвёрка B088 (`getTheme` :1867/Q2480, `fixTheme` :2302/Q2495, `getPrimaryColor` :2384/Q2502, `getMostDominantColor` :1981/Q2489 → модуль `theme_structure.rs`) оперирует записями gradient-цветов; вызов (:2453-2462) конструирует запись с ПОЛНОЙ 7-польной схемой: {c, isCustom, algorithm, isPrimary, lightness, position, type}. B088 потребляет только `c` (union string|array) + `isPrimary`; следующая функция `getSingleRGBColor` (Q2471) — дополнительно `isCustom`. Типы position/type/algorithm/lightness вызывающими четвёрки НЕ запинены (position — произвольный результат JSON.parse, включая null; type — data-type-атрибут или null; algorithm — useAlgo с `?? ""`; lightness — `?? 50`).
+- Выбранный default: (1) минимальный `GradientColor { c: GradientColorValue (Css(String)|Rgb([f64;3])), is_primary: bool, is_custom: bool }` — покрывает B088 + Q2471; (2) `Theme<T>` — ГЕНЕРИК по типу записи (схема вызова :2453-2462 не ограничивается); (3) шов `get_theme` — by-value `Vec<Option<T>>` (None ≡ undefined/null; дивергенция falsy-скаляров записана: проба — JS filter выбрасывает и `0`, вне домена — записи-объекты, вызов пре-фильтрует null на :2464); (4) шов `get_most_dominant_color` — резолвер `&dyn Fn() -> [f64; 3]` (getNativeAccentColor Q2499 COMPLEX не начат; ОБЕ ветки оригинала возвращают тройку: :2359 blend dark / :2361 [...rgb] light); (5) kind/texture_type — `&'static str` (все значения — литералы: "gradient", "grain" :29/:177/:628); texture — f64 (дробные :615/:623); (6) `fix_theme` — `&mut` вход/выход зеркалит `return theme` (probe: fixTheme(t) === t).
+- Что нужно для решения: одобрение минимального scope (или полная 7-польная схема сразу — потребует запинить типы position/type/algorithm/lightness + обработку null/undefined каждого поля — 4+ не-запиненных типов).
+- Альтернативы: (a) минимальный + generic T (default — применён); (b) полная схема сразу (больше неоднозначностей); (c) не-generic Theme (теряет схему вызова).
+
+Открытых вопросов: 6 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 
