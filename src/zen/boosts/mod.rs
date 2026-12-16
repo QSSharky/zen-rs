@@ -39,10 +39,11 @@ pub use lib::{Boost, ZenBoost, ZenBoostStyle};
 pub use manager_ops::{
     create_domain_entry, create_new_boost, delete_domain_entry, get_active_boost_id,
     get_domain_entry, get_empty_boost_entry, get_or_create_domain_entry, is_safe_shared_selector,
-    load_boosts_from_store, read_boosts_from_store, save_boost_to_store,
-    sync_all_boosts_to_backend, url, BoostEntry, CreatedBoost, DomainBoost, DomainBoostsEntry,
-    DomainEntry, DotPos, EmptyBoostData, EmptyBoostEntry, NewDomainEntry, DEFAULT_BOOST_NAME,
-    SAVE_FILENAME,
+    load_active_boost_from_store, load_boost_from_store, load_boosts_from_store,
+    read_boosts_from_store, save_boost_to_store, sync_all_boosts_to_backend, url, BoostEntry,
+    CreatedBoost, DomainBoost, DomainBoostsEntry, DomainEntry, DotPos, EmptyBoostData,
+    EmptyBoostEntry, LoadActiveDomainEntry, LoadedActiveBoost, LoadedBoost, NewDomainEntry,
+    DEFAULT_BOOST_NAME, ID_EXPECTED_ERROR, SAVE_FILENAME,
 };
 pub use selector_ops::{cancel_select, clamp, update_highlight, STATE_SELECTING};
 pub use share_dialog::{

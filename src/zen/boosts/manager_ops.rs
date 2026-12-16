@@ -592,3 +592,201 @@ pub fn create_new_boost(
         boost_entry,
     })
 }
+
+/// Fixed console message of the missing-id guard (observed literal,
+/// `ZenBoostsManager.sys.mjs:293` — the domain-guard siblings reuse
+/// DOMAIN_EXPECTED_ERROR at `:290`/`:314`; this ID string is a
+/// DIFFERENT position, ported verbatim).
+pub const ID_EXPECTED_ERROR: &str = "[ZenBoostsManager] ID expected but got null.";
+
+/// The observed result shapes of `loadBoostFromStore` (Q0540): the
+/// TWO record-producing branches + null (the falsy-domain path via
+/// the creator's own guard — the JSDoc `@returns {object}` at `:286`
+/// does not mention null; quirk recorded, not fixed; probe P6). The
+/// variants mirror the two provenances: the STORED entry (opaque —
+/// the load-position convention, the value flows through untouched)
+/// vs the fresh factory output (the `CreatedBoost` B104 carrier —
+/// returned AS-IS).
+#[derive(Clone, Debug, PartialEq)]
+pub enum LoadedBoost {
+    /// The has-branch record `{ id, domain, boostEntry }` (`:300`).
+    Existing {
+        /// The raw `id` argument verbatim (None = null,
+        /// Some("") = the empty string — the DomainBoost precedent).
+        id: Option<String>,
+        /// The raw `domain` argument verbatim.
+        domain: Option<String>,
+        /// The stored Map value, carried untouched (`:299`).
+        boost_entry: BoostEntry,
+    },
+    /// The createNewBoost branch — the result AS-IS (`:302-303`),
+    /// boxed for size balance (the large-variant lint) — the value
+    /// is still the creator's result itself.
+    Created(Box<CreatedBoost>),
+}
+
+/// Clean-room `loadBoostFromStore(domain, id)`. Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:288-304` (Q0540, JSDoc
+/// `:281-287` "@returns {object} Returns the boost with { id, domain,
+/// boostEntry: { boostData } }"). BOTH guards CONTINUE (no return —
+/// the load-sibling precedent; probe P345: domain-then-id order, each
+/// fires once per falsy argument): the falsy domain logs
+/// DOMAIN_EXPECTED_ERROR (`:290`), the falsy id logs ID_EXPECTED_ERROR
+/// (`:293`). EXISTING branch (probe P1): `has(id)` → the record with
+/// the STORED entry (identity). CREATED branch (probe P2):
+/// `this.createNewBoost(domain)` — the result AS-IS (identity; the
+/// Q0537 port wires DIRECTLY). NULL path (probe P6): a falsy domain
+/// with no entry returns the creator's own null (the JSDoc omits
+/// null — quirk recorded). SEAMS (member-seams convention; the
+/// registeredDomains Map + its entries are caller state):
+/// `console_error` ← the two `console.error` calls (impl Fn — the
+/// multi-call convention, the applier.rs precedent);
+/// `get_or_create_domain`
+/// ← `this.#getOrCreateDomainEntry(domain)` (Q0531 DONE — the result
+/// is not captured as a value: the has/get seams re-resolve through
+/// caller state; getOrCreate is idempotent and precedes them — the
+/// B104 value-flow nuance); `has_boost`/`get_boost` ←
+/// `domainEntry.boostEntries.has(id)`/`.get(id)` (the RAW domain+id
+/// flow in — falsy included, the load-position precedent);
+/// `create_boost` ← `this.createNewBoost(domain)` (Option — the
+/// creator's falsy-domain guard yields null, probe P6). Probe pins
+/// (/tmp/opencode/b105_probe.js P1/P2/P345/P6; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+pub fn load_boost_from_store(
+    domain: Option<&str>,
+    id: Option<&str>,
+    console_error: impl Fn(&str),
+    get_or_create_domain: impl FnOnce(Option<&str>),
+    has_boost: impl FnOnce(Option<&str>, Option<&str>) -> bool,
+    get_boost: impl FnOnce(Option<&str>, Option<&str>) -> BoostEntry,
+    create_boost: impl FnOnce(Option<&str>) -> Option<CreatedBoost>,
+) -> Option<LoadedBoost> {
+    // JS: if (!domain) { console.error("[ZenBoostsManager] Domain expected but got null."); }
+    // — no return: the sequence CONTINUES.
+    if matches!(domain, None | Some("")) {
+        console_error(DOMAIN_EXPECTED_ERROR);
+    }
+    // JS: if (!id) { console.error("[ZenBoostsManager] ID expected but got null."); }
+    // — no return: CONTINUES (domain-then-id order, probe P345).
+    if matches!(id, None | Some("")) {
+        console_error(ID_EXPECTED_ERROR);
+    }
+    // JS: const domainEntry = this.#getOrCreateDomainEntry(domain);
+    get_or_create_domain(domain);
+    // JS: if (domainEntry.boostEntries.has(id)) {
+    if has_boost(domain, id) {
+        // JS: const boostEntry = domainEntry.boostEntries.get(id);
+        let boost_entry = get_boost(domain, id);
+        // JS: return { id, domain, boostEntry };
+        return Some(LoadedBoost::Existing {
+            id: id.map(str::to_string),
+            domain: domain.map(str::to_string),
+            boost_entry,
+        });
+    }
+    // JS: const boost = this.createNewBoost(domain);
+    // JS: return boost; — the falsy-domain path yields null through
+    // the creator's own guard (probe P6). The variant boxes the
+    // result (size balance) — the value is still AS-IS.
+    create_boost(domain).map(|b| LoadedBoost::Created(Box::new(b)))
+}
+
+/// Pure data carrier of the domain entry as read by
+/// `loadActiveBoostFromStore` (Q0541): the TWO observed members —
+/// `boostEntries` (the Map in INSERTION order as pairs — the
+/// DomainBoostsEntry convention; size/has/get read through it) and
+/// `activeBoostId` (`:324-328`). Each unit carries only the members
+/// it reads (the DomainEntry/DomainBoostsEntry scoping notes); the
+/// value type is the opaque `BoostEntry` marker (the load-position
+/// convention — the values flow through untouched).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LoadActiveDomainEntry {
+    /// Observed member `boostEntries` — Map pairs in insertion order.
+    pub boost_entries: Vec<(String, BoostEntry)>,
+    /// Observed member `activeBoostId` — `null` or the active key.
+    pub active_boost_id: Option<String>,
+}
+
+/// The observed result shapes of `loadActiveBoostFromStore` (Q0541):
+/// the TWO record-producing branches (null is the `Option` return
+/// itself — `:332` + the falsy-domain path via the creator's guard;
+/// the JSDoc `@returns {object | null}` at `:310`).
+#[derive(Clone, Debug, PartialEq)]
+pub enum LoadedActiveBoost {
+    /// The empty-map branch — the createNewBoost result AS-IS
+    /// (`:321`), boxed for size balance (the large-variant lint) —
+    /// the value is still the creator's result itself.
+    Created(Box<CreatedBoost>),
+    /// The has(activeBoostId) branch record (`:328`).
+    Active {
+        /// `domainEntry.activeBoostId` verbatim (`:328`).
+        id: Option<String>,
+        /// The raw `domain` argument verbatim.
+        domain: Option<String>,
+        /// The stored Map value, carried untouched (`:325-327`).
+        boost_entry: BoostEntry,
+    },
+}
+
+/// Clean-room `loadActiveBoostFromStore(domain)`. Original
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:312-333` (Q0541, JSDoc
+/// `:306-311` "@returns {object | null}"). The falsy-domain guard
+/// CONTINUES (no return — probe P12: logged, then the sequence runs).
+/// THREE outcomes: (a) ABSENT entry → `null` (`:332`; probe P7/P13 —
+/// create NOT called); (b) EMPTY map (`size === 0`, `:320`) →
+/// `this.createNewBoost(domain)` AS-IS (probe P8 — identity; the
+/// falsy-domain route yields the creator's null); (c) the
+/// `has(activeBoostId)` branch (`:324-328`) → the record with the
+/// STORED entry (identity; probe P9). NUANCES (recorded): the
+/// has→get pair collapses into ONE find (Map semantics:
+/// has⟺get-presence — no observable interleaving; the total mirror
+/// without expect); a null `activeBoostId` — JS `has(null)` is false
+/// on the string-keyed Map, the Rust Option skip mirrors (probe P10);
+/// `activeBoostId` set but absent from the Map → falls through to
+/// null (probe P11). SEAMS (member-seams convention): `console_error`
+/// ← the guard; `get_domain_entry` ← `this.#getDomainEntry(domain)`
+/// (Q0532 DONE — the raw falsy domain flows in, the load-position
+/// precedent); `create_boost` ← `this.createNewBoost(domain)` (the
+/// Q0537 port — Option, the creator's guard). Probe pins
+/// (/tmp/opencode/b105_probe.js P7-P13; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+pub fn load_active_boost_from_store(
+    domain: Option<&str>,
+    console_error: impl FnOnce(&str),
+    get_domain_entry: impl FnOnce(Option<&str>) -> Option<LoadActiveDomainEntry>,
+    create_boost: impl FnOnce(Option<&str>) -> Option<CreatedBoost>,
+) -> Option<LoadedActiveBoost> {
+    // JS: if (!domain) { console.error("[ZenBoostsManager] Domain expected but got null."); }
+    // — no return: CONTINUES (probe P12).
+    if matches!(domain, None | Some("")) {
+        console_error(DOMAIN_EXPECTED_ERROR);
+    }
+    // JS: const domainEntry = this.#getDomainEntry(domain);
+    // JS: if (domainEntry) {
+    if let Some(entry) = get_domain_entry(domain) {
+        // JS: if (domainEntry.boostEntries.size === 0) {
+        //     return this.createNewBoost(domain);
+        // } — the result AS-IS (probe P8; boxed for size balance).
+        if entry.boost_entries.is_empty() {
+            return create_boost(domain).map(|b| LoadedActiveBoost::Created(Box::new(b)));
+        }
+        // JS: if (domainEntry.boostEntries.has(domainEntry.activeBoostId)) {
+        //     const boostEntry = domainEntry.boostEntries.get(domainEntry.activeBoostId);
+        //     return { id: domainEntry.activeBoostId, domain, boostEntry };
+        // } — the has→get pair collapses into ONE find (see the doc
+        // note); the null activeBoostId skip mirrors has(null)=false.
+        if let Some(key) = entry.active_boost_id.as_deref() {
+            if let Some((_, boost_entry)) =
+                entry.boost_entries.iter().find(|(k, _)| k.as_str() == key)
+            {
+                return Some(LoadedActiveBoost::Active {
+                    id: entry.active_boost_id.clone(),
+                    domain: domain.map(str::to_string),
+                    boost_entry: *boost_entry,
+                });
+            }
+        }
+    }
+    // JS: return null;
+    None
+}
