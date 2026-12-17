@@ -27,8 +27,10 @@ pub use manager_accessors::{
 // setter-side test binary reaches it via its FULL module path.
 pub use manager_easing::{ease_out_cubic, spring_ease};
 pub use manager_lifecycle::{
+    fill_overlay, handle_zen_folder_pinning, handle_zen_folder_pinning_for_split,
     on_fullscreen_entered, on_overlay_click, on_tab_close, prepare_glance_for_closing,
-    register_glance, reset_glance_state, set_animation_state, set_glance_states,
+    prepare_tab_for_full_open, register_glance, reset_glance_state, set_animation_state,
+    set_glance_states, setup_observers,
 };
 // `manager_lifecycle::init` and `manager_lifecycle::observe` are
 // deliberately NOT flat re-exported: their canonical names collide

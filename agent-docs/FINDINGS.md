@@ -4735,3 +4735,76 @@
 - **Бэкап**: pre_b219_20261218_0605 (manager_lifecycle.rs + mod.rs
   + доки + RESTORE_HEAD 2d79d3c); git-tracked файлы — pre-состояние
   = HEAD.
+
+## B220 (2026-12-18): ZenGlanceManager.mjs tab-lifecycle state family Q1211+Q1224+Q1287+Q1288+Q1295 — 5 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :217/:419/:1881/:1894/:2050)
+- **Порты**: setup_observers (:217, s=4 — «quit-application-requested»
+  app-observer + «unload» window-listener c VERBATIM {once: true} —
+  2 ноги). fill_overlay (:419, s=5 — PUBLIC: ТРИ closest() запроса
+  «.browserSidebarContainer»/«.browserContainer»/«.browserStack»
+  VERBATIM; присваивания БЕЗУСЛОВНЫ (null — значение); return-
+  tuple = host-field store — 3 ноги). handle_zen_folder_pinning
+  (:1881, s=9 — OPTIONAL parentTab-цепь (None → шв НЕ вызывается)
+  + getBoolPref «zen.folders.owned-tabs-in-folder» VERBATIM + &&
+  left-to-right + pinTab ТЕКУЩЕГО таба — 1/2/3 ноги).
+  prepare_tab_for_full_open (:1894, s=13 — «zen-glance-tab»
+  removeAttr + clearContainerStyles(browserWrapper) + «glance-id»
+  removeAttr ×2 (tab + parent) + selectedTab + closest
+  «.browserSidebarContainer» + removeClass «zen-glance-background»
+  + _visuallySelected false + TabStateFlusher.flush(CURRENT
+  linkedBrowser) — 9 ног). handle_zen_folder_pinning_for_split
+  (:2050, s=9 — PINNING-ПАРА: тело ИДЕНТИЧНО field-варианту
+  (chain-source = ПАРАМЕТР parentTab; pin-target ВСЕГДА currentTab
+  — invariant пары) — 1/2/3 ноги).
+- **PINNING-ПАРА (QUESTIONS #15)**: field-вариант и parameter-
+  вариант — два ОТДЕЛЬНЫХ порта (pair_mirror-тест пинит
+  идентичность leg-формы при одинаковых входах); обобщение в один
+  generic-порт slitо бы пару в одну строку очереди (нарушение
+  «одна строка = один порт»).
+- **Кластер**: 5 порта; размеры 4/5/9/13/9 (prepare_tab_for_full_open
+  13 — border; тело ПЛОСКОЕ 9-ногая linear-последовательность) —
+  flat-family-default (QUESTIONS #15); определения единственны
+  (#setupObservers 1 def + callsite :50; fillOverlay 1 def +
+  callsites :591/:1503 + B219 set_glance_states-шов; #handleZenFolderPinning
+  1 def + callsite :1839; #prepareTabForFullOpen 1 def + callsite
+  :1852; #handleZenFolderPinningForSplit 1 def + callsite :2025).
+- **Аудит**: три независимых прогона — побайтовое совпадение;
+  восходящих переключений статусов РОВНО 5
+  (Q1211/Q1224/Q1287/Q1288/Q1295), нисходящих 0;
+  DONE 915→920; NS 2298→2293; citation_r4 686→691 (+5);
+  счётчики done_unique=194 + mirror_r2=20 — БЕЗ ДРЕЙФА.
+  Атрибуция manager_lifecycle.rs:281/:302/:324/:359/:404 (sed сверена).
+- **compare-progress из корня**: 2655/1164/91/952/1691 (43.84%) —
+  Rust +5 (каждое имя НОВОЕ в наборе); strict-соотношение 91 —
+  стабильно (camel-split-имена); нормализованных +5 (947→952).
+- **Тесты**: +45 тестов в 5 НОВЫХ бинах (875→880; suite
+  6877→6922/0): по 9 на функцию — эталон внутри теста + порядок
+  ног + VERBATIM-литералы («quit-application-requested»/«unload»/
+  once=true/3 селектора/«zen.folders.owned-tabs-in-folder»/
+  «zen-glance-tab»/«glance-id» ×2/«zen-glance-background»/
+  «.browserSidebarContainer») + pair_mirror-пин (field↔parameter
+  идентичность leg-формы) + guard-углы (pref-false/flag-false/
+  both-false/parent-null chain-skip) + glance-id-двойное-удаление
+  + flush-carries-current-browser + literal-leg counts + purity
+  ×1000 + security (u64::MAX + zero handles).
+- **Врата B220** (порядковые числительные — четырнадцатая
+  структура): первое — fmt чист + fmt --check; второе — check 119
+  (нулевая дельта); третье — clippy 192 (нулевая дельта);
+  четвёртое — suite 6922/0 (880 бинов); пятое — audit ×3 identical
+  (+5 флипов); шестое — cp 43.84%; седьмое — audit 3 allowed +
+  deny ok; восьмое — network 0 + self-test ok; девятое — originals
+  0/0; десятое — deepscan UNIQ==baseline8 + bad пусто;
+  одиннадцатое — dup default 0 + self-test ok; двенадцатое —
+  --check-function ×5 exit-0 dup=0 (врата-блок уникален —
+  СЛОВА-ЧИСЛИТЕЛЬНЫЕ, четырнадцатая).
+- **Проба**: b220_probe.js (Node v24) — PROBE_OK после двух
+  самофиксов МОДЕЛИ до прогона (P3 null-parent: 1 нога не 2;
+  P4: 9 ног не 8 — счётчик removeAttr ×3).
+- **Уроки**: (1) prepareTabForFullOpen — 9 исполняемых ног при
+  queue-size 13 (размер очереди считает JS-строки incl. переносов
+  chain-выражения); (2) pinning-пара — pin-target ВСЕГДА currentTab
+  (invariant: parameter parentTab — только для chain); (3)
+  closure-возврат bool в pair_mirror-тесте (push → () — E0308:
+  шв is_zen_folder/get_bool_pref ждут bool).
+- **Бэкап**: pre_b220_20261218_0615 (manager_lifecycle.rs + mod.rs
+  + доки + RESTORE_HEAD e53b9f7); git-отслеживаемые файлы —
+  исходное состояние совпадает с HEAD.

@@ -262,3 +262,165 @@ pub fn on_fullscreen_entered(
         fully_open_glance();
     }
 }
+
+// --- B220: the tab-lifecycle state family (ZenGlanceManager.mjs
+// --- :217/:419/:1881/:1894/:2050) — Q1211/Q1224/Q1287/Q1288/
+// --- Q1295 — 5 ports (tail of manager_lifecycle.rs). Sizes
+// --- 4/5/9/13/9 — у easy-прокси (prepare_tab_for_full_open 13 —
+// --- border; тело ПЛОСКОЕ линейное) — flat-family default
+// --- (QUESTIONS #15 precedent; probe b220_probe.js PROBE_OK).
+// --- The PINNING PAIR (handle_zen_folder_pinning +
+// --- handle_zen_folder_pinning_for_split) — IDENTICAL bodies
+// --- (the chain source: field vs PARAMETER).
+
+/// Clean-room port: the observer setup (`#setupObservers()` —
+/// `src/zen/glance/ZenGlanceManager.mjs:217`, Q1211 — size 4):
+/// the «quit-application-requested» app-observer + the «unload»
+/// window listener with the VERBATIM {once: true} option — 2 legs
+/// (probe P1). The leading-`#` dropped (B171).
+pub fn setup_observers(
+    add_observer: impl FnOnce(&str),
+    add_unload_listener: impl FnOnce(&str, bool),
+) {
+    // JS: Services.obs.addObserver(this, "quit-application-requested");
+    // — the VERBATIM topic literal (the port owns it).
+    add_observer("quit-application-requested");
+    // JS: window.addEventListener("unload", this.onUnload.bind(this),
+    // { once: true }); — the VERBATIM event + the once option
+    // (the port owns the literals; the seam carries them).
+    add_unload_listener("unload", true);
+}
+
+/// Clean-room port: the overlay fill (`fillOverlay(browser)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:419`, Q1224 — size 5 —
+/// PUBLIC method): the THREE closest() queries with the VERBATIM
+/// selectors (the assignments are UNCONDITIONAL — a null result
+/// is a value — probe P2 null witness) — 3 legs; the return tuple
+/// is the host-side field store (overlay / browserWrapper /
+/// contentWrapper). The B219 set_glance_states sibling (the
+/// fill_overlay delegation).
+pub fn fill_overlay(
+    browser: u64,
+    mut closest: impl FnMut(u64, &str) -> Option<u64>,
+) -> (Option<u64>, Option<u64>, Option<u64>) {
+    // JS: this.overlay = browser.closest(".browserSidebarContainer");
+    let overlay = closest(browser, ".browserSidebarContainer");
+    // JS: this.browserWrapper = browser.closest(".browserContainer");
+    let browser_wrapper = closest(browser, ".browserContainer");
+    // JS: this.contentWrapper = browser.closest(".browserStack");
+    let content_wrapper = closest(browser, ".browserStack");
+    // The THREE field assignments — the return tuple (host-side).
+    (overlay, browser_wrapper, content_wrapper)
+}
+
+/// Clean-room port: the folder-pinning guard
+/// (`#handleZenFolderPinning()` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1881`, Q1287 — size 9):
+/// the OPTIONAL parentTab chain (None → the seam NEVER called —
+/// short-circuit) + the getBoolPref «zen.folders.owned-tabs-in-folder»
+/// VERBATIM + the && left-to-right short-circuit + the pinTab of
+/// the CURRENT tab — 1/2/3 legs (probe P3 witnesses). The
+/// leading-`#` dropped (B171).
+pub fn handle_zen_folder_pinning(
+    current_parent_tab: Option<u64>,
+    current_tab: u64,
+    is_zen_folder: impl FnOnce(u64) -> bool,
+    get_bool_pref: impl FnOnce(&str) -> bool,
+    pin_tab: impl FnOnce(u64),
+) {
+    // JS: const isZenFolder = this.#currentParentTab?.group?.isZenFolder;
+    // — the OPTIONAL chain (None → the seam NEVER called — the
+    // B215 optional-chain shape; probe P3 null-parent witness).
+    let is_zen_folder = match current_parent_tab {
+        Some(tab) => is_zen_folder(tab),
+        None => false,
+    };
+    // JS: if (Services.prefs.getBoolPref("zen.folders.owned-tabs-in-folder")
+    // && isZenFolder) { gBrowser.pinTab(this.#currentTab); } — the
+    // && left-to-right (the pref seam runs BEFORE the flag check;
+    // the VERBATIM pref literal — the port owns it).
+    if get_bool_pref("zen.folders.owned-tabs-in-folder") && is_zen_folder {
+        // JS: gBrowser.pinTab(this.#currentTab); — the CURRENT tab
+        // (NOT the parent — the pair invariant).
+        pin_tab(current_tab);
+    }
+}
+
+/// Clean-room port: the full-open preparation
+/// (`#prepareTabForFullOpen()` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1894`, Q1288 — size 13):
+/// the «zen-glance-tab» removal + the clearContainerStyles of the
+/// browserWrapper + the «glance-id» removals ×2 (tab + parent) +
+/// the selectedTab set + the closest «.browserSidebarContainer» +
+/// the «zen-glance-background» class removal + the
+/// _visuallySelected false + the TabStateFlusher.flush — 9 legs
+/// (probe P4). The leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn prepare_tab_for_full_open(
+    current_tab: u64,
+    current_parent_tab: u64,
+    browser_wrapper: u64,
+    current_tab_linked_browser: u64,
+    mut remove_attribute: impl FnMut(u64, &str),
+    clear_container_styles: impl FnOnce(u64),
+    set_selected_tab: impl FnOnce(u64),
+    closest_sidebar: impl FnOnce(u64, &str) -> u64,
+    remove_class: impl FnOnce(u64, &str),
+    set_visually_selected: impl FnOnce(u64, bool),
+    flush_tab_state: impl FnOnce(u64),
+) {
+    // JS: this.#currentTab.removeAttribute("zen-glance-tab");
+    remove_attribute(current_tab, "zen-glance-tab");
+    // JS: this.#clearContainerStyles(this.browserWrapper); — the
+    // B219-family sibling (the manager_accessors port).
+    clear_container_styles(browser_wrapper);
+    // JS: this.#currentTab.removeAttribute("glance-id");
+    remove_attribute(current_tab, "glance-id");
+    // JS: this.#currentParentTab.removeAttribute("glance-id");
+    remove_attribute(current_parent_tab, "glance-id");
+    // JS: gBrowser.selectedTab = this.#currentTab;
+    set_selected_tab(current_tab);
+    // JS: this.#currentParentTab.linkedBrowser.closest
+    // (".browserSidebarContainer").classList.remove
+    // ("zen-glance-background"); — the chain (the host resolves
+    // linkedBrowser.closest internally) + the VERBATIM class.
+    let sidebar = closest_sidebar(current_parent_tab, ".browserSidebarContainer");
+    remove_class(sidebar, "zen-glance-background");
+    // JS: this.#currentParentTab._visuallySelected = false; — the
+    // VERBATIM false.
+    set_visually_selected(current_parent_tab, false);
+    // JS: gBrowser.TabStateFlusher.flush(this.#currentTab.linkedBrowser);
+    // — the CURRENT tab's linkedBrowser (NOT the parent's).
+    flush_tab_state(current_tab_linked_browser);
+}
+
+/// Clean-room port: the split-view folder-pinning guard
+/// (`#handleZenFolderPinningForSplit(parentTab)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:2050`, Q1295 — size 9):
+/// the PINNING PAIR sibling — the body is IDENTICAL to the field
+/// variant (the chain source is the PARAMETER parentTab; the pin
+/// target remains the CURRENT tab) — 1/2/3 legs (probe P5
+/// witnesses). The leading-`#` dropped (B171).
+pub fn handle_zen_folder_pinning_for_split(
+    parent_tab: Option<u64>,
+    current_tab: u64,
+    is_zen_folder: impl FnOnce(u64) -> bool,
+    get_bool_pref: impl FnOnce(&str) -> bool,
+    pin_tab: impl FnOnce(u64),
+) {
+    // JS: const isZenFolder = parentTab?.group?.isZenFolder; — the
+    // OPTIONAL chain on the PARAMETER (None → the seam NEVER
+    // called — probe P5 null-parent witness).
+    let is_zen_folder = match parent_tab {
+        Some(tab) => is_zen_folder(tab),
+        None => false,
+    };
+    // JS: if (Services.prefs.getBoolPref("zen.folders.owned-tabs-in-folder")
+    // && isZenFolder) { gBrowser.pinTab(this.#currentTab); } — the
+    // && left-to-right + the VERBATIM pref literal.
+    if get_bool_pref("zen.folders.owned-tabs-in-folder") && is_zen_folder {
+        // JS: gBrowser.pinTab(this.#currentTab); — the CURRENT tab
+        // (the pair invariant — NOT the parentTab parameter).
+        pin_tab(current_tab);
+    }
+}
