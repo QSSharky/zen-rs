@@ -23,11 +23,11 @@ pub use child_ops::{
     NotifyPayload, ZapBarEntry, ZapBarUpdatePayload, ZapSelectorAddPayload,
 };
 pub use editor_ops::{
-    is_dark_mode, linked_browser, on_close_pressed, on_code_editor_change, on_focus_button_pressed,
-    on_font_button_click, on_font_dropdown_select, on_inspector_button_pressed,
-    on_picker_button_pressed, on_zap_button_pressed, resolve_font_slot, to_xy, BoostDataWrite,
-    FontClickEvent, OpenerThemePicker, ToggleZapModePayload, PICKER_MODE_TOGGLE_QUERY,
-    ZAP_MODE_TOGGLE_QUERY,
+    is_dark_mode, kill_other_editor_instances, linked_browser, on_close_pressed,
+    on_code_editor_change, on_focus_button_pressed, on_font_button_click, on_font_dropdown_select,
+    on_inspector_button_pressed, on_picker_button_pressed, on_zap_button_pressed,
+    resolve_font_slot, to_xy, BoostDataWrite, FontClickEvent, OpenerThemePicker,
+    ToggleZapModePayload, PICKER_MODE_TOGGLE_QUERY, ZAP_MODE_TOGGLE_QUERY,
 };
 pub use lib::ZenBoostsManager;
 pub use lib::{Boost, ZenBoost, ZenBoostStyle};
@@ -37,18 +37,25 @@ pub use lib::{Boost, ZenBoost, ZenBoostStyle};
 // the warning count is pinned). Canonical path: zen::boosts::manager_ops::
 // store_path (manager_ops is a pub mod).
 pub use manager_ops::{
-    create_domain_entry, create_new_boost, delete_domain_entry, get_active_boost_id,
-    get_domain_entry, get_empty_boost_entry, get_or_create_domain_entry, is_safe_shared_selector,
-    load_active_boost_from_store, load_boost_from_store, load_boosts_from_store,
-    read_boosts_from_store, save_boost_to_store, sync_all_boosts_to_backend, url, BoostEntry,
-    CreatedBoost, DomainBoost, DomainBoostsEntry, DomainEntry, DotPos, EmptyBoostData,
-    EmptyBoostEntry, LoadActiveDomainEntry, LoadedActiveBoost, LoadedBoost, NewDomainEntry,
-    DEFAULT_BOOST_NAME, ID_EXPECTED_ERROR, SAVE_FILENAME,
+    are_tabs_on_right_side, create_domain_entry, create_new_boost, delete_domain_entry,
+    get_active_boost_id, get_domain_entry, get_empty_boost_entry, get_or_create_domain_entry,
+    is_safe_shared_selector, load_active_boost_from_store, load_boost_from_store,
+    load_boosts_from_store, read_boosts_from_store, save_boost_to_store,
+    sync_all_boosts_to_backend, url, BoostEntry, CreatedBoost, DomainBoost, DomainBoostsEntry,
+    DomainEntry, DotPos, EmptyBoostData, EmptyBoostEntry, LoadActiveDomainEntry, LoadedActiveBoost,
+    LoadedBoost, NewDomainEntry, DEFAULT_BOOST_NAME, ID_EXPECTED_ERROR, SAVE_FILENAME,
 };
 pub use selector_ops::{
     cancel_select, clamp, hide_hover_div, hide_selector_component, reset_hover_div, show_hover_div,
     show_selector_component, update_highlight, STATE_SELECTING,
 };
+// (NOTE — B169: `get_element_by_id` is NOT re-exported at the boosts
+// level from NEITHER `selector_ops` NOR `zap_dissolve` — both modules
+// carry the same canonical name (the Q0578/Q0641 identical-shape pair)
+// and a level re-export would fire the ambiguous glob warning (the
+// B167 `connected_callback` lesson). The ports are reached via their
+// full module paths — exactly what the test binaries and the audit
+// attribution use.)
 pub use share_dialog::{
     add_event_listener, boost_data, build_smooth_path, distance, signature_mouse_up,
     DragDispatchDisposition, DragPointerEvent, PanState, ShareBoostData, ShareBoostEntry,

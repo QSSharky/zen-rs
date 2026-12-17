@@ -790,3 +790,19 @@ pub fn load_active_boost_from_store(
     // JS: return null;
     None
 }
+
+// --- Q0573: areTabsOnRightSide (ZenBoostsManager.sys.mjs:1048) ---
+
+/// Clean-room port: the vertical-tabs side probe (`areTabsOnRightSide`,
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:1048-1050`, Q0573 — the
+/// private `#` method ported as a free function over the host seam).
+/// The DOTTED pref key «zen.tabs.vertical.right-side» is port-owned
+/// VERBATIM (dots, NOT underscores — probe R1); the answer returns
+/// VERBATIM (true/false — the port coerces nothing); ZERO input
+/// surface (the key is the CONSTANT literal). Probe b169_probe.js
+/// R1–R3, P-R.
+#[must_use]
+pub fn are_tabs_on_right_side(get_bool_pref: impl FnOnce(&str) -> bool) -> bool {
+    // JS: return Services.prefs.getBoolPref("zen.tabs.vertical.right-side");
+    get_bool_pref("zen.tabs.vertical.right-side")
+}

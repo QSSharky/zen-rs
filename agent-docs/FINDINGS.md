@@ -1648,3 +1648,47 @@
   (все три имени НОВЫЕ — дедупа не было, в отличие от B166/B167).
 - **Бэкап**: pre_b168_20261217_1724 (6 файлов + RESTORE_HEAD 9a88028; common_mod.rs вынесен
   под отдельным именем — пресет B166 отработал снова).
+
+## B169 (2026-12-17): boosts-четвёрка Q0455+Q0573+Q0578+Q0641 — 4 порта / 4 файла (established homes расширены)
+- **Кластер**: два мини-пина size-3 — (a) Services-однострочники с literal-пинами (kill-broadcast +
+  dotted-pref probe), (b) ИДЕНТИЧНАЯ-FORMA пара getElementById из ДВУХ разных файлов (same body,
+  sibling-модули). Scout: size=−1 (.d.ts) исключены; boosts-модуль уже содержит editor_ops /
+  manager_ops / selector_ops / zap_dissolve — новые файлы не создавались.
+- **Порт kill_other_editor_instances** (editor_ops.rs:259, 1 шов): subject = литеральный NULL →
+  `None` (NOT undefined — K1 differential); topic «zen-boosts-kill-editor» VERBATIM; возврата НЕТ
+  (JS undefined → ()); zero-input surface (policy «одна инстанция» живёт СНАРУЖИ юнита).
+- **Порт are_tabs_on_right_side** (manager_ops.rs:805, 1 шов): private `#`-метод → free fn (шев-
+  прецедент); DOTTED pref-ключ «zen.tabs.vertical.right-side» VERBATIM (точки, НЕ подчёркивания —
+  underscore-вариант проваливает пин R1); ответ true/false проходит БЕЗ coerce; zero-input.
+- **Порты get_element_by_id ×2** (selector_ops.rs:212 + zap_dissolve.rs:282, по 1 шву): `this.
+  content.root` — host state → root-шов; id форвардится VERBATIM (E1); ответ VERBATIM включая
+  None ( NEVER фабрикует — E3) и falsy Some(0) (здесь НЕТ ?? — пин дифференциальный, E2); пара
+  никогда не cross-wire под интерливингом (E5).
+- **mod.rs**: kill + are_tabs — В реэкспортах; get_element_by_id — НЕ реэкспортируется НИ ОТТУДА
+  (colliding-name между selector_ops и zap_dissolve — ambiguous-glob урок B167 применён
+  превентивно; explanatory-комментарий в mod.rs; тесты + аудит — full-модульные пути).
+- **Probe**: /tmp/opencode/b169_probe.js (Node v24) K1–K4+P-K / R1–R3+P-R / E1–E5+P-E → PROBE_OK
+  с ПЕРВОГО прогона.
+- **Tests**: +32 в 4 НОВЫХ бинах (665→669): ×8 kill (topic/null/once/repeated/reference/purity/
+  zero-surface/family) + ×8 are_tabs (dotted-key/true/false/once+zero-surface/матрица/purity ×1000/
+  repeated/family) + ×8 selector-pair (verbatim-id/answer-wins/never-fabricated/once/матрица 6/
+  purity ×1000/inert-payloads/family) + ×8 zap-pair (mirror с own-литералами id). Тест-сайд фикс:
+  E0308 are_tabs-шов () vs bool ×2 места одного файла.
+- **AUDIT-УРОК (главное открытие батча)**: ПЕРВАЯ реализация family-комментариев цитировала
+  sibling file:line (нарушение конвенции «foreign file:line ЗАПРЕЩЁН (name-only)») → ПЕРВЫЙ
+  аудит отдал Q0641 в selector_ops.rs:212 (wrong!). Механика (audit_functions.rs:667-721/:738):
+  цитаты собираются СО ВСЕХ comment-строк; use_segments — только из use-заявлений; побеждает
+  ПЕРВОЕ ребро (basename+line-range+canonical-name-in-segments); selector-бин алфавитно раньше
+  zap-бина → его sibling-комментарий «:538» (name-фильтр ПРОШЁЛ — оба бина импортируют
+  канон) перехватил путь Q0641 к selector-сегментам. ФИКС: все sibling file:line из комментариев
+  четырёх бинов убраны (name-only) → ре-аудит: Q0641→zap_dissolve.rs:282 ✓, Q0578→selector_ops.rs:212
+  ✓, ×3 byte-identical. Уроки уникальных имён (Q0455/Q0573) спаслись name-фильтром — но конвенция
+  теперь соблюдена STRICT для всех четырёх.
+- **Queue**: DONE 708→**712**, NS 2505→**2501** (ровно +4/−4, ложный DONE=0); md5 bb5a2cb→
+  7a033d44 (первый прогон) → **6b4547f6** (финал после comment-фикса); аудит ×3 byte-identical;
+  3213 continuous. Цитаты: Q0455→editor_ops.rs:259, Q0573→manager_ops.rs:805,
+  Q0578→selector_ops.rs:212, Q0641→zap_dissolve.rs:282.
+- **cp**: 2655/**979→982**/**78**/**773→776**/**1870→1867** (**36.87%→36.99%**) — Rust +3
+  (kill + are_tabs + get_element_by_id; ПАРА слилась в ОДНО имя — name-set дедуп ×2 порта).
+- **Бэкап**: pre_b169_20261217_1731 (10 файлов + RESTORE_HEAD bb5a2cb; boosts_mod.rs под
+  отдельным именем — пресет colliding-basename отработал в третий раз).

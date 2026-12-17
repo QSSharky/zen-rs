@@ -244,3 +244,19 @@ pub fn on_code_editor_change(
     // JS: this.updateCurrentBoost();
     update_current_boost();
 }
+
+// --- Q0455: killOtherEditorInstances (ZenBoostsEditor.mjs:201) ---
+
+/// Clean-room port: the editor-instance kill broadcast
+/// (`killOtherEditorInstances`, `src/zen/boosts/ZenBoostsEditor.mjs:201-203`,
+/// Q0455). One-shot notification: `Services.obs.notifyObservers(null,
+/// "zen-boosts-kill-editor")` — the SUBJECT is the literal NULL (NOT
+/// undefined — the port passes `None`; probe K1), the TOPIC is the
+/// port-owned VERBATIM literal «zen-boosts-kill-editor»; NO return
+/// value (JS undefined); ZERO input surface (the method takes
+/// NOTHING — the «only one editor instance» policy lives OUTSIDE
+/// this unit). Probe b169_probe.js K1–K4, P-K.
+pub fn kill_other_editor_instances(notify_observers: impl FnOnce(Option<u64>, &str)) {
+    // JS: Services.obs.notifyObservers(null, "zen-boosts-kill-editor");
+    notify_observers(None, "zen-boosts-kill-editor");
+}

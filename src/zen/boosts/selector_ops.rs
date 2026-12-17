@@ -193,3 +193,26 @@ pub fn show_selector_component(
     // position method (Q0593 — queued; host-wiring seam).
     set_selector_component_position();
 }
+
+// --- Q0578: getElementById (ZenSelectorComponent.sys.mjs:176) ---
+
+/// Clean-room port: the selector content-root element lookup
+/// (`getElementById`, `src/zen/boosts/ZenSelectorComponent.sys.mjs:176-178`,
+/// Q0578). The `this.content.root` chain is host state — the root
+/// hop travels as the injected seam; the `id` forwards VERBATIM
+/// (probe E1); the answer returns VERBATIM including `None` (the
+/// port NEVER fabricates an element — probe E3) and falsy-but-
+/// present `Some(0)` (there is NO `??` here, the pin stays
+/// differential — probe E2). FAMILY NOTE: `ZenZapDissolve.sys.mjs:538`
+/// carries the IDENTICAL shape (Q0641 — the same body in the sibling
+/// module; both ports keep the canonical name in their OWN modules —
+/// the pair never cross-wires under interleaving, probe E5).
+/// Probe b169_probe.js E1–E5, P-E.
+#[must_use]
+pub fn get_element_by_id(
+    id: &str,
+    root_get_element_by_id: impl FnOnce(&str) -> Option<u64>,
+) -> Option<u64> {
+    // JS: return this.content.root.getElementById(id);
+    root_get_element_by_id(id)
+}
