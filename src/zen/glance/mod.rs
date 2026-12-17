@@ -30,9 +30,11 @@ pub use manager_lifecycle::{
     add_element_preview, configure_glance_elements, configure_new_tab,
     create_glance_preview_element, create_new_overlay_buttons, create_tab_options, fill_overlay,
     finish_opening_glance, handle_element_preview, handle_zen_folder_pinning,
-    handle_zen_folder_pinning_for_split, on_fullscreen_entered, on_overlay_click, on_tab_close,
-    open_glance_for_tab, prepare_glance_for_closing, prepare_tab_for_full_open, register_glance,
-    reset_glance_state, set_animation_state, set_glance_states, setup_observers, setup_preferences,
+    handle_zen_folder_pinning_for_split, is_glance_load_allowed, on_fullscreen_entered,
+    on_overlay_click, on_tab_close, on_unload, open_glance_for_tab, prepare_glance_animation,
+    prepare_glance_for_closing, prepare_tab_for_full_open, register_glance, reset_glance_state,
+    set_animation_state, set_glance_states, setup_event_listeners, setup_glance_positioning,
+    setup_observers, setup_preferences,
 };
 // `manager_lifecycle::init` and `manager_lifecycle::observe` are
 // deliberately NOT flat re-exported: their canonical names collide

@@ -4956,3 +4956,77 @@
 - **Бэкап**: pre_b222_20261218_0634 (manager_lifecycle.rs + mod.rs
   + доки + RESTORE_HEAD 57723b3); исходное состояние
   git-отслеживаемых файлов совпадает с HEAD.
+
+## B223 (2026-12-18): ZenGlanceManager.mjs listener/event+guard family Q1205+Q1219+Q1230+Q1234+Q1236 — 5 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :54/:320/:521/:640/:678)
+- **Порты**: setup_event_listeners (:54, s=12 — ТРИ window-листенера
+  «TabClose»/«TabSelect»/«MozDOMFullscreen:Entered» VERBATIM (двоеточие
+  внутри имени события) + getElementById «tabbrowser-tabpanels» +
+  «click» document-listener — 5 ног). on_unload (:320, s=14 — PUBLIC:
+  event-type OPTIONAL-chain-гейт («unload» → removeObserver
+  «quit-application-requested» B220-топик + glances.clear; else →
+  removeTab-цикл {animate: false} VERBATIM на каждый glance) — 2/2/N
+  ног; пустой список → 0 ног). is_glance_load_allowed (:521, s=15 —
+  url/principal GUARD (None/пустой url → false; 0-falsy principal —
+  B218 truthiness-урок) + try/catch checkLoadURIStrWithPrincipal-шв
+  Result<(), ()> (Err → false; Ok → true) — 0/1 ног; `data ?? {}`
+  квирк = host-маппинг в None). prepare_glance_animation (:640,
+  s=8 — quickOpenGlance + B222-фабрика-делегация + appendChild +
+  animateOverlayButtons + setupGlancePositioning-sibling — 5 ног;
+  data-flow host-side). setup_glance_positioning (:678, s=12 —
+  f64-арифметика top = clientY + height/2; left = clientX + width/2
+  (IEEE 754 зеркалирует JS Number; /2 точно в binary) + «fade-out»
+  removeAttribute + «animate» true + storeOriginalPosition(top,
+  left, width, height) + «visible» overflow — 4 ноги).
+- **f64-арифметика (QUESTIONS #18)**: store-шв несёт вычисленную
+  пару (top, left) + сырые размеры; host-проба b223 пинит
+  литералы (10+4/2=12; 3+7/2=6.5; 0.25-шаги 0.5/1.25) + Rust-тесты
+  дублируют пин (exact-binary значения — без дрейфа); Display
+  0.0 → «0» (JS-форма лога).
+- **Кластер**: 5 порта; размеры 12/14/15/8/12 (15 — border ПЛОСКОЕ
+  тело guard+check; 12 — border ×2) — flat-family-default
+  (QUESTIONS #18); определения единственны (#setupEventListeners
+  1 def + callsite :48; onUnload 1 def + callsites :219-bind/:310;
+  #isGlanceLoadAllowed 1 def + callsites :99/:546/:572;
+  #prepareGlanceAnimation 1 def + callsite :615;
+  #setupGlancePositioning 1 def + callsite :646 — grep сверен).
+- **Аудит**: три отдельных прогона сошлись побайтово;
+  восходящих переключений РОВНО 5 (Q1205/Q1219/Q1230/Q1234/Q1236);
+  нисходящих 0; DONE перешёл 930→935; NS — 2283→2278; citation_r4
+  701→706 (+5); done_unique=194 + mirror_r2=20 — БЕЗ ДРЕЙФА.
+  Атрибуция manager_lifecycle.rs:791/:821/:859/:890/:922 (sed
+  сверена; файл 953 строки).
+- **compare-progress из корня**: 2655/1179/91/967/1676 (44.41%) —
+  Rust +5 (все пять имён НОВЫЕ); strict 91 без сдвига
+  (camel-split); нормализованных +5 (962→967).
+- **Тесты**: +45 тестов в 5 НОВЫХ бинах (890→895; suite
+  7012→7057/0): по 9 на функцию — эталон внутри теста + порядок
+  ног + VERBATIM-литералы («TabClose»/«TabSelect»/
+  «MozDOMFullscreen:Entered»/«tabbrowser-tabpanels»/«click»/
+  «quit-application-requested»/«unload»/animate=false/
+  «fade-out»/«animate»/true/«visible») + guard-углы (null/empty
+  url/0-principal → 0 ног ×3; unload-ветка 2 ноги; else-цикл N;
+  пустой список 0) + f64-пины (12/6.5/4:2.5/0.5:1.25/1e10-форма) +
+  factory-делегация B222-пин + literal-leg counts + purity ×1000 +
+  security (u64::MAX + zero + f64-экстремумы).
+- **Врата B223** (префикс «гейт» — семнадцатая структура): гейт fmt
+  чист + fmt --check; гейт check 119 (нулевая дельта); гейт clippy
+  192 — ПОСЛЕ фикса doc_lazy_continuation ×2 в on_unload doc-блоке
+  (строка «+ the…» в начале = lazy-continuation списка → «+»
+  перенесён на конец предыдущей строки — B221-урок повторён);
+  гейт suite 7057/0 (895 бинов); гейт audit ×3 identical +5
+  флипов; гейт cp 44.41%; гейт audit 3 allowed + deny ok; гейт
+  network 0 + self-test ok; гейт originals 0/0; гейт deepscan
+  UNIQ==baseline8 + bad пусто; гейт dup default 0; гейт
+  --check-function ×5 exit-0 dup=0.
+- **Проба**: b223_probe.js (Node v24) — PROBE_OK после одного
+  самофикса МОДЕЛИ до прогона (P1 getElementById-нога логирует
+  ЛИТЕРАЛ id, не хэндл — shape-сверка с портом).
+- **Уроки**: (1) E0596 — window-шв ×3 → mut-объявление (B221-урок
+  повторён); (2) doc_lazy_continuation — «+ …»-строка в doc-блоке
+  (B221-урок повторён); (3) E0308 — швы create_new_overlay_buttons
+  ждут return-хэндлы в family-пине (push → () — блок с {…; handle});
+  (4) f64-экстремумы — Display НЕ exponential (1e300 → длинная
+  десятичная строка; пин через точные binary-значения 1e10).
+- **Бэкап**: pre_b223_20261218_0642 (manager_lifecycle.rs + mod.rs
+  + доки + RESTORE_HEAD 3fc050c); pre-состояние git-файлов
+  совпадает с HEAD-коммитом итерации.

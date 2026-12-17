@@ -768,3 +768,186 @@ pub fn create_tab_options(
         true,
     )
 }
+
+// --- B223: the listener/event + guard family (ZenGlanceManager.mjs
+// --- :54/:320/:521/:640/:678) — Q1205/Q1219/Q1230/Q1234/Q1236 —
+// --- 5 ports (tail of manager_lifecycle.rs). Sizes 12/14/15/8/12
+// --- — у easy-прокси (isGlanceLoadAllowed 15 — border; тело
+// --- ПЛОСКОЕ guard + check) — flat-family default (QUESTIONS
+// --- #18 precedent; probe b223_probe.js PROBE_OK).
+// --- The LISTENER family: setupEventListeners (the wiring) +
+// --- onUnload (the teardown guard pair) + isGlanceLoadAllowed
+// --- (the load guard) + prepareGlanceAnimation (the B222 factory
+// --- delegation) + setupGlancePositioning (the f64 arithmetic).
+
+/// Clean-room port: the event-listener wiring
+/// (`#setupEventListeners()` —
+/// `src/zen/glance/ZenGlanceManager.mjs:54`, Q1205 — size 12):
+/// the THREE window listeners («TabClose»/«TabSelect»/
+/// «MozDOMFullscreen:Entered» — the VERBATIM events incl. the
+/// colon) + the «tabbrowser-tabpanels» getElementById + the
+/// «click» document listener — 5 legs (probe P1). The
+/// leading-`#` dropped (B171).
+pub fn setup_event_listeners(
+    // The window seam runs THREE times (the three events) →
+    // FnMut declared mut (the B221 lesson).
+    mut add_window_listener: impl FnMut(&str),
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    add_document_listener: impl FnOnce(u64, &str),
+) {
+    // JS: window.addEventListener("TabClose", this.onTabClose.bind(this));
+    // — the VERBATIM event (the port owns it).
+    add_window_listener("TabClose");
+    // JS: window.addEventListener("TabSelect", this.onLocationChange.bind(this));
+    add_window_listener("TabSelect");
+    // JS: window.addEventListener("MozDOMFullscreen:Entered",
+    // this.onFullscreenEntered.bind(this)); — the VERBATIM event
+    // (the colon inside the name).
+    add_window_listener("MozDOMFullscreen:Entered");
+    // JS: document.getElementById("tabbrowser-tabpanels")
+    // .addEventListener("click", this.onOverlayClick.bind(this)); —
+    // the VERBATIM element id + the «click» event.
+    let panels = get_element_by_id("tabbrowser-tabpanels");
+    add_document_listener(panels, "click");
+}
+
+/// Clean-room port: the unload handler
+/// (`onUnload(event)` — `src/zen/glance/ZenGlanceManager.mjs:320`,
+/// Q1219 — size 14 — PUBLIC method): the event-type OPTIONAL-chain
+/// guard («unload» → the removeObserver «quit-application-requested» +
+/// the glances.clear pair; the else → the removeTab loop with the
+/// VERBATIM {animate: false} per glance) — 2/2/N legs (probe P2
+/// witnesses; the empty-glances else corner → 0 legs).
+pub fn on_unload(
+    event_type: Option<&str>,
+    glance_tabs: &[u64],
+    remove_observer: impl FnOnce(&str),
+    clear_glances: impl FnOnce(),
+    mut remove_tab: impl FnMut(u64, bool),
+) {
+    // JS: if (event?.type === "unload") { ... } else { ... } — the
+    // OPTIONAL-chain guard (None → the else branch; the VERBATIM
+    // «unload» type string).
+    if event_type == Some("unload") {
+        // JS: Services.obs.removeObserver(this,
+        // "quit-application-requested"); — the B220 observer topic
+        // (the VERBATIM literal — the teardown of the connect-time
+        // registration).
+        remove_observer("quit-application-requested");
+        // JS: this.#glances.clear();
+        clear_glances();
+    } else {
+        // JS: for (const [, glance] of this.#glances) {
+        // gBrowser.removeTab(glance.tab, { animate: false }); } —
+        // the LOOP (the host provides the ordered tab list; the
+        // VERBATIM animate=false option per glance).
+        for tab in glance_tabs {
+            remove_tab(*tab, false);
+        }
+    }
+}
+
+/// Clean-room port: the load-allowance guard
+/// (`#isGlanceLoadAllowed(data)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:521`, Q1230 — size 15):
+/// the url/principal GUARD (None/empty url → false; the 0-falsy
+/// principal — the B218 truthiness lesson) + the try/catch
+/// checkLoadURIStrWithPrincipal seam (Err → false; Ok → true) —
+/// 0/1 legs (probe P3 witnesses). The `data ?? {}` destructuring
+/// quirk is the host's None mapping (FINDINGS). The leading-`#`
+/// dropped (B171).
+pub fn is_glance_load_allowed(
+    url: Option<&str>,
+    triggering_principal: u64,
+    check_load_uri: impl FnOnce(u64, &str) -> Result<(), ()>,
+) -> bool {
+    // JS: if (typeof url !== "string" || !url.length ||
+    // !triggeringPrincipal) { return false; } — the GUARD (None /
+    // empty url → false — ZERO legs; the JS truthiness: 0 is
+    // falsy for the principal — the B218 lesson).
+    let url = match url {
+        Some(u) if !u.is_empty() => u,
+        _ => return false,
+    };
+    if triggering_principal == 0 {
+        return false;
+    }
+    // JS: try { Services.scriptSecurityManager
+    // .checkLoadURIStrWithPrincipal(triggeringPrincipal, url); }
+    // catch { return false; } — the check seam (the host catches
+    // the exception → Err); JS: return true; — the Ok → true.
+    check_load_uri(triggering_principal, url).is_ok()
+}
+
+/// Clean-room port: the animation preparator
+/// (`#prepareGlanceAnimation(data)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:640`, Q1234 — size 8):
+/// the quickOpenGlance + the B222 createNewOverlayButtons factory
+/// delegation + the browserWrapper appendChild + the
+/// animateOverlayButtons + the setupGlancePositioning sibling —
+/// 5 legs (probe P4; the data flow is host-side). The
+/// leading-`#` dropped (B171).
+pub fn prepare_glance_animation(
+    browser_wrapper: u64,
+    quick_open_glance: impl FnOnce(),
+    create_new_overlay_buttons: impl FnOnce() -> u64,
+    append_child: impl FnOnce(u64, u64),
+    animate_overlay_buttons: impl FnOnce(u64),
+    setup_glance_positioning: impl FnOnce(),
+) {
+    // JS: this.quickOpenGlance();
+    quick_open_glance();
+    // JS: const newButtons = this.#createNewOverlayButtons(); —
+    // the B222 factory DELEGATION (the seam).
+    let new_buttons = create_new_overlay_buttons();
+    // JS: this.browserWrapper.appendChild(newButtons);
+    append_child(browser_wrapper, new_buttons);
+    // JS: this.#animateOverlayButtons(newButtons);
+    animate_overlay_buttons(new_buttons);
+    // JS: this.#setupGlancePositioning(data); — the B223
+    // positioning sibling (the data flow is host-side).
+    setup_glance_positioning();
+}
+
+/// Clean-room port: the glance positioning setup
+/// (`#setupGlancePositioning(data)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:678`, Q1236 — size 12):
+/// the f64 arithmetic (top = clientY + height/2; left = clientX +
+/// width/2 — IEEE 754 mirrors the JS Number ops) + the
+/// «fade-out» removeAttribute + the «animate» true setAttribute +
+/// the storeOriginalPosition (top, left, width, height) + the
+/// «visible» overflow — 4 legs (probe P5 arithmetic pins). The
+/// leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn setup_glance_positioning(
+    client_x: f64,
+    client_y: f64,
+    width: f64,
+    height: f64,
+    overlay: u64,
+    browser_wrapper: u64,
+    remove_attribute: impl FnOnce(u64, &str),
+    set_attribute: impl FnOnce(u64, &str, bool),
+    store_original_position: impl FnOnce(f64, f64, f64, f64),
+    set_overflow: impl FnOnce(u64, &str),
+) {
+    // JS: const top = clientY + height / 2; — the f64 arithmetic
+    // (the division by 2 is exact in binary; the probe pins the
+    // literals).
+    let top = client_y + height / 2.0;
+    // JS: const left = clientX + width / 2;
+    let left = client_x + width / 2.0;
+    // JS: this.overlay.removeAttribute("fade-out"); — the
+    // VERBATIM attr.
+    remove_attribute(overlay, "fade-out");
+    // JS: this.browserWrapper.setAttribute("animate", true); —
+    // the VERBATIM attr + the true value.
+    set_attribute(browser_wrapper, "animate", true);
+    // JS: this.#storeOriginalPosition({ top, left, width, height
+    // }); — the computed pair + the raw dims (the host-side
+    // record).
+    store_original_position(top, left, width, height);
+    // JS: this.overlay.style.overflow = "visible"; — the
+    // VERBATIM value.
+    set_overflow(overlay, "visible");
+}
