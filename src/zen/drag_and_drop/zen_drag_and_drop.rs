@@ -106,3 +106,55 @@ pub struct TabBrowserTabs {
 pub fn is_moving_tab(tabbrowser_tabs: TabBrowserTabs) -> bool {
     (tabbrowser_tabs.has_attribute)("movingtab")
 }
+
+// --- Q1023: isTabGroupLabel (ZenDragAndDrop.js:12) ---
+
+/// Clean-room port: Tab-group-label probe (`isTabGroupLabel`,
+/// `ZenDragAndDrop.js:12`, Q1023). Pure delegation: the module-block
+/// const arrow `element => gBrowser.isTabGroupLabel(element)` forwards
+/// the element handle to the browser's own probe and returns its
+/// answer UNCHANGED (no coercion — the answer domain is the DOM
+/// contract's `{true, false}`; the `is_moving_tab` precedent). The
+/// `gBrowser` global is host state — the base tabbrowser side is not
+/// vendored under `src/` (unknown, recorded; the module header
+/// observation) — so the probe travels as the injected handle. Probe
+/// b164_probe.js C1–C3.
+#[must_use]
+pub fn is_tab_group_label(
+    element: u64,
+    browser_is_tab_group_label: impl FnOnce(u64) -> bool,
+) -> bool {
+    browser_is_tab_group_label(element)
+}
+
+// --- Q1024: isEssentialsPromo (ZenDragAndDrop.js:13-14) ---
+
+/// Clean-room port: Essentials-promo tag probe (`isEssentialsPromo`,
+/// `ZenDragAndDrop.js:13-14`, Q1024). The optional chaining
+/// `element?.tagName` models the element's absence (null/undefined)
+/// as `Option<u64>`: the ABSENT element short-circuits to `undefined`
+/// and `undefined == "ZEN-ESSENTIALS-PROMO"` is FALSE — the tag seam
+/// is NOT called (the short-circuit pin, probe C8). A present element
+/// reads `tagName` — the DOM element contract: an element WITHOUT
+/// `tagName` (a text node, a plain object) would throw on the
+/// `.toUpperCase()` hop in the original; the host contract passes
+/// only tagged elements, so the seam returns `String` and the
+/// in-element absence is not fabricated (the `TabBrowserTabs`
+/// no-absence precedent above). The loose `==` collapses to the
+/// STRICT string equality — both operands are strings on the
+/// present path (`to_uppercase()` output vs the literal) and the
+/// absent path never reaches the comparison (probe C9). `.toUpperCase()`
+/// maps to `to_uppercase()` — IDENTICAL for ASCII tag names (the
+/// observed consumers pass HTML/SVG tag names); the non-ASCII
+/// Unicode case-mapping corner is recorded, and a homoglyph tag
+/// (Cyrillic `е` U+0435 inside the word) does NOT match the Latin
+/// literal — codepoint-exact comparison (probe C10). The literal
+/// `"ZEN-ESSENTIALS-PROMO"` is port-owned VERBATIM (the `movingtab`
+/// literal-pin precedent). Probe b164_probe.js C4–C10, P22.
+#[must_use]
+pub fn is_essentials_promo(element: Option<u64>, get_tag_name: impl FnOnce(u64) -> String) -> bool {
+    match element {
+        Some(el) => get_tag_name(el).to_uppercase() == "ZEN-ESSENTIALS-PROMO",
+        None => false,
+    }
+}

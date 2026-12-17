@@ -1450,3 +1450,43 @@
 - **Clippy**: 192 Δ0 — фиксов порта НЕ потребовалось (mut пре-объявлен по прецеденту).
 - **Queue**: DONE 694→**695**, NS 2519→**2518** (ровно +1/−1, ложный DONE=0); md5 9fe6079d→**ea4a1f1e**; аудит ×3 byte-identical; 3213 continuous. Цитата: Q1143→folders_ops.rs:1294.
 - **cp**: 2655/**968→969**/**78**/**762→763**/**1881→1880** (**36.46%→36.50%**) — Rust +1 (имя НОВОЕ; changeFolderToSpace camelCase ≠ snake — только нормализация).
+
+## B164 (2026-12-17): ZenDragAndDrop.js Q1023+Q1024 — easy-пара / 2 порта
+- **Кластер**: easy-пара однострочников (size 12/13 — конст-стрелки в начале module-блока
+  ZenDragAndDrop.js:12-14). Единственные малые NOT_STARTED-строки файла (скан size≤30).
+- **QUESTIONS item 27**: N boxed-callback'ов при неизвестном N итераций (animateUnloadAll
+  Q1187: Promise.all поверх #createAnimation на каждый элемент — прецедент B159
+  'static-box+дублирование НЕПРИМЕНИМ). Выбрано по умолчанию: (c) общий дизайн
+  anim-семейства ОДНИМ окном (Q1174/Q1182/Q1185/Q1187/Q1189/Q1191 — 6 строк), внутри
+  окна (b) шов-коллекция Vec<Box<dyn FnOnce+'static>>. Б164 — вне anim-семейства.
+- **Порт is_tab_group_label** (:123): ЧИСТАЯ делегация gBrowser.isTabGroupLabel — шов
+  browser_is_tab_group_label: impl FnOnce(u64)->bool; ответ проходит БЕЗ коэрции
+  (домен {true,false} — DOM-контракт; is_moving_tab-прецедент); gBrowser — host-state
+  (базовый tabbrowser не вендорится — unknown, recorded — шапочное наблюдение модуля).
+- **Порт is_essentials_promo** (:155, после fmt — одна строка сигнатуры): опциональная
+  цепочка element?.tagName → Option<u64>: ОТСУТСТВУЮЩИЙ элемент → false, шов tagName НЕ
+  вызывается (short-circuit-пин C8 — даже если таг СОВПАЛ БЫ); присутствующий →
+  get_tag_name(el).to_uppercase() == «ZEN-ESSENTIALS-PROMO» VERBATIM (literal-пин,
+  movingtab-прецедент); loose == сворачивается в СТРОГОЕ равенство (обе стороны строки
+  на present-пути); DOM-контракт: элемент БЕЗ tagName (текстовый узел) бросил бы на
+  .toUpperCase() в оригинале → host-contract String, in-element absence НЕ
+  фабрикаруется (TabBrowserTabs no-absence-прецедент); гомоглиф (кириллическая «е»
+  U+0435) НЕ матчит латинский литерал — codepoint-exact (C10); toUpperCase↔to_uppercase
+  идентичны для ASCII-тагов (наблюдаемые потребители HTML/SVG) — non-ASCII corner
+  recorded.
+- **Probe**: /tmp/opencode/b164_probe.js (Node v24) C1–C10 + P20–P22 → PROBE_OK с
+  первого прогона (фиксы ЗОНДА до запуска: C2 strict-mode undeclared assignment →
+  const; C2 double-number 2^64 неточен → MAX_SAFE_INTEGER + u64::MAX-пин в тестах).
+- **Tests**: +21 в 2 НОВЫХ бинах (652→654): is_tab_group_label ×9 (verbatim-forward
+  0/41/u64::MAX, single-call, домен, матрица, member-pin, purity ×1000, inert-payloads,
+  family-pin) + is_essentials_promo ×12 (exact/lowercase/mixed, near-miss ×6,
+  absent-short-circuit+шов-не-вызван, literal-pin true-set×case-variants+neighbors×6,
+  кирилл-гомоглиф \u{0435}, матрица 12, purity ×1000 интерливы, inert-payloads,
+  family-pin). Тест-сайд фиксы: E0382 String-таг moved в tag_seam + сообщение assert
+  (clone); tag_seam &'static str → impl Into<String> (жизни не-'static тагов).
+- **Clippy**: 192 Δ0 — фиксов порта НЕ потребовалось.
+- **Queue**: DONE 695→**697**, NS 2518→**2516** (ровно +2/−2, ложный DONE=0);
+  md5 ea4a1f1e→**9206974e**; аудит ×3 byte-identical; 3213 continuous. Цитаты:
+  Q1023→zen_drag_and_drop.rs:123, Q1024→zen_drag_and_drop.rs:155.
+- **cp**: 2655/**969→971**/**78**/**763→765**/**1880→1878** (**36.50%→36.57%**) —
+  Rust +2 (имена НОВЫЕ; camelCase≠snake — только нормализация).
