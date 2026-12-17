@@ -3746,3 +3746,61 @@
   (MAX/MIN/subnormal) — порт без арифметики не теряет биты.
 - **Бэкап**: pre_b205_20261218_0330 (pgo_training.rs + mod.rs + доки
   + RESTORE_HEAD 5742349); git-tracked файлы — pre-состояние = HEAD.
+
+## B206 (2026-12-18): ZenLibraryWidget.sys.mjs utility family Q1461+Q1466+Q1467+Q1479+Q1486+Q1505 — 6 портов / 1 файл (widget.rs хвост; :99/:131/:137/:346/:475/:787)
+- **Порты**: is_private (:99, s=3 — leading-# сброшен (B171); `get #isPrivate()` —
+  чистый bool-форвардер lazy.PrivateBrowsingUtils.isWindowPrivate; ДРУГОЕ канон-имя
+  от spaces is_private_window (Q2674): здесь JS-имя `#isPrivate`);
+  downloads_list_wrapper (:131, s=5 — leading-# сброшен; VERBATIM id
+  «TabsToolbar-customization-target» в порту; Some/None passthrough); parse (:137,
+  s=3 — leading-# сброшен; markup-passthrough MozXULElement.parseXULToFragment;
+  хендл-форвардинг u64); toggle_open_when_done (:346, s=5 — leading-# сброшен;
+  ЧЕТЫРЁХШажный порядок read → write1(!launch) → write2(ТОТ ЖЕ launch —
+  readback) → updateList; witness «update видит оба landing'а»);
+  update_badge_showing (:475, s=6 — leading-# сброшен; VERBATIM attr
+  «zen-library-badge» + ||-цепочка (4 угла булева домена)); on_destroyed (:787,
+  s=4 — `stacks.get(document)?.destroy(); stacks.delete(document);` — ?. нога
+  ПРОПУСКАЕТ destroy, delete-нога БЕЗУСЛОВНА (witness: None → 0 destroy + 1
+  delete)).
+- **Отложено (QUESTIONS.md #4)**: Q1488 onDownloadBatchEnded (:488 — канон занят
+  Q1538-твином downloads.rs:408, последняя нога ИНАЯ: requestUpdate() против
+  #update()), Q1493 attachLibrary (:542) + Q1494 detachLibrary (:547 — каноны
+  заняты Q1506/Q1507 stack-делегированием widget.rs:123/:137, тела РАЗНЫЕ);
+  политика «один канон на имя» (прецеденты B197 #1, B198 #2, B204 #3).
+- **Кластер**: 6 портов (полный диапазон 4-6); widget.rs — top-level pub fn
+  (прецедент window/foot_buttons); explicit re-export ×6 в library/mod.rs
+  (открытая правка списка — opens_when_done восстановлен, см. урок (4)).
+- **Аудит**: ×3 byte-identical; РОВНО 6 up-флипов (Q1461/Q1466/Q1467/Q1479/
+  Q1486/Q1505), 0 down; DONE 850→856; NS 2363→2357; citation_r4 622→628 (+6 —
+  чисто цитационный прирост); done_unique 194 / mirror_r2 19 — дрейфа нет.
+  Атрибуция widget.rs:217/231/244/261/289/308 (sed сверена).
+- **compare-progress из корня**: 2655/1103-87-891/1752 (41.54%) — Rust +6;
+  совпадения +6; Соотношение совпадений 86→87/2655 (3.28%).
+- **Тесты**: +51/6 НОВЫХ бинов (811→817; suite 6304→6355/0): 8-10 на функцию —
+  in-test эталон + точные литералы («TabsToolbar-customization-target»,
+  «zen-library-badge») + порядковые witness (toggle 4-шаг, destroyed 3-нога) +
+  ||-домен 4 угла + чистота ×1000 + security (u64::MAX/long-unicode/no-panic) +
+  family-пины (is_private↔spaces is_private_window — разные каноны; optional-chain
+  ↔B205 command — различие unconditional-ноги; hyphenated-literal↔B203 id-литералы;
+  reader↔toggler opens_when_done).
+- **Врата (B206), каждый пункт по отдельности**: форматирование — cargo fmt
+  чист, fmt --check молчит; компиляция — check даёт 119 warning'ов (нулевая
+  дельта от baseline); линт — clippy 192 (нулевая дельта); сюита — 6355/0
+  (817 ok-бинов); аудит-зависимости — cargo audit --no-fetch (3 allowed —
+  baseline), deny: advisories/bans/licenses/sources ok; сеть — 0 violations +
+  self-test ok; originals — porcelain+diff пусты (0/0); deepscan —
+  UNIQ==baseline8, DEEP_SCAN_BAD EMPTY (доки правлены ЗАДОЛГО); dup — default 0
+  + self-test ok + --check-function ×6 exit 0 (врата-блок уникален с первого
+  раза — правило сработало).
+- **Проба**: b206_probe.js (Node v24) — первый прогон FAIL (P5 or-false-false:
+  коллбэки `() => {}` НЕ обновляли захваченную переменную value — исправлено на
+  запись в RefCell-подобную переменную), второй прогон PROBE_OK.
+- **Уроки**: (1) арность замыканий: шов FnOnce(bool) нельзя звать замыканием
+  `|_, _| ()` (две параметры) — компилятор тест-бина ловит, но проверять арность
+  ДО прогона дешевле; (2) эталон purity ДОЛЖЕН возвращать ТОТ ЖЕ диапазон, что
+  шов (Some(42) против i%97 — ложный FAIL); (3) format! с inline-{i} +
+  неиспользуемый позиционный аргумент — error: argument never used; (4) правка
+  re-export-списка вручную — свечаться с diff: opens_when_done был случайно
+  выкинут из блока и возвращён (проверка `grep -n 'pub use widget'` после правки).
+- **Бэкап**: pre_b206_20261218_0341 (widget.rs + mod.rs + доки + RESTORE_HEAD
+  d41c340); git-tracked файлы — pre-состояние = HEAD.

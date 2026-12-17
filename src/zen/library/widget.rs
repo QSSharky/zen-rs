@@ -197,3 +197,126 @@ pub struct LazyLibraryUtils {
 pub fn join_status(utils: LazyLibraryUtils, parts: &[&str]) -> String {
     (utils.join_download_status)(parts)
 }
+
+// --- B206: the widget utility family (ZenLibraryWidget.sys.mjs
+// --- :99/:131/:137/:346/:475/:787) — Q1461/Q1466/Q1467/Q1479/
+// --- Q1486/Q1505. NOTE: Q1488/Q1493/Q1494 are DEFERRED — the
+// --- canons on_download_batch_ended / attach_library / detach_library
+// --- are occupied by existing ports with DIFFERENT (twin or stack-
+// --- delegation) semantics (QUESTIONS.md #4; B197/B198/B204 policy).
+
+/// Clean-room port: the private-window lazy reader (`get #isPrivate()`
+/// — the leading-`#` private convention DROPPED, B171 —
+/// `src/zen/library/ZenLibraryWidget.sys.mjs:99`, Q1461 — size 3):
+/// `return lazy.PrivateBrowsingUtils.isWindowPrivate(this.#window);`
+/// — the lazy-module + window resolution is host-side (the seam IS
+/// the resolved bool — documented forwarding; the B201
+/// check_permit_unload shape; probe P1). DISTINCT canonical name from
+/// the space-manager `is_private_window` (Q2674 — the JS name here is
+/// `#isPrivate`, not `#isPrivateWindow`).
+pub fn is_private(is_window_private: impl FnOnce() -> bool) -> bool {
+    // JS: return lazy.PrivateBrowsingUtils.isWindowPrivate(this.#window);
+    // — the host resolves the lazy FFI; the port forwards.
+    is_window_private()
+}
+
+/// Clean-room port: the downloads-list wrapper getter
+/// (`get #downloadsListWrapper()` — the leading-`#` private
+/// convention DROPPED, B171 — `src/zen/library/ZenLibraryWidget.sys.
+/// mjs:131`, Q1466 — size 5): `return this.#window.document.
+/// getElementById("TabsToolbar-customization-target");` — the
+/// document resolution is host-side; the port carries the VERBATIM
+/// element id `TabsToolbar-customization-target` (probe P2: the id
+/// reaches the seam; a null result forwards as None).
+pub fn downloads_list_wrapper(get_element_by_id: impl FnOnce(&str) -> Option<u64>) -> Option<u64> {
+    // JS: getElementById("TabsToolbar-customization-target") — the
+    // id literal is VERBATIM (hyphenated PascalCase tail).
+    get_element_by_id("TabsToolbar-customization-target")
+}
+
+/// Clean-room port: the XUL-fragment parser (`#parse(markup)` — the
+/// leading-`#` private convention DROPPED, B171 —
+/// `src/zen/library/ZenLibraryWidget.sys.mjs:137`, Q1467 — size 3):
+/// `return this.#window.MozXULElement.parseXULToFragment(markup);`
+/// — the MozXULElement resolution is host-side; the markup passthrough
+/// is the port's leg (the caller owns the markup string; probe P3:
+/// the seam receives it verbatim).
+pub fn parse(markup: &str, parse_xul_to_fragment: impl FnOnce(&str) -> u64) -> u64 {
+    // JS: MozXULElement.parseXULToFragment(markup) — the host resolves
+    // the ambient XUL utility; the port forwards the markup.
+    parse_xul_to_fragment(markup)
+}
+
+/// Clean-room port: the open-when-done toggler
+/// (`#toggleOpenWhenDone(download)` — the leading-`#` private
+/// convention DROPPED, B171 — `src/zen/library/ZenLibraryWidget.sys.
+/// mjs:346`, Q1479 — size 5): `download.launchWhenSucceeded =
+/// !download.launchWhenSucceeded; download._launchedFromPanel =
+/// download.launchWhenSucceeded; this.#updateList();` — the FOUR-step
+/// order (probe P4 witness: read → write1(negated) → write2(SAME
+/// negated value — the readback of the just-written field) →
+/// update); the download handle is host-resolved; the field names
+/// (launchWhenSucceeded / _launchedFromPanel) are documented seam
+/// semantics (the underscored field is a host-side member).
+pub fn toggle_open_when_done(
+    read_launch_when_succeeded: impl FnOnce() -> bool,
+    write_launch_when_succeeded: impl FnOnce(bool),
+    write_launched_from_panel: impl FnOnce(bool),
+    update_list: impl FnOnce(),
+) {
+    // JS: download.launchWhenSucceeded = !download.launchWhenSucceeded;
+    // — the NEGATION of the current value.
+    let toggled = !read_launch_when_succeeded();
+    write_launch_when_succeeded(toggled);
+    // JS: download._launchedFromPanel = download.launchWhenSucceeded;
+    // — the readback of the JUST-WRITTEN value (the SAME bool).
+    write_launched_from_panel(toggled);
+    // JS: this.#updateList(); — LAST.
+    update_list();
+}
+
+/// Clean-room port: the badge-visibility updater
+/// (`#updateBadgeShowing()` — the leading-`#` private convention
+/// DROPPED, B171 — `src/zen/library/ZenLibraryWidget.sys.mjs:475`,
+/// Q1486 — size 6): `this.#footButtons.toggleAttribute(
+/// "zen-library-badge", this.#isPending(this.#badgeDownload) ||
+/// this.#recentNewDownload);` — the footButtons receiver + the
+/// badgeDownload/isPending/recentNewDownload resolutions are
+/// host-side (the two computed bools are injected inputs — the B011
+/// precedent); the port carries the VERBATIM attribute name
+/// `zen-library-badge` + the || chain (probe P5: false/true → true;
+/// true/false → true; false/false → false).
+pub fn update_badge_showing(
+    toggle_attribute: impl FnOnce(&str, bool),
+    is_pending: bool,
+    recent_new_download: bool,
+) {
+    // JS: toggleAttribute("zen-library-badge", isPending ||
+    // recentNewDownload) — the attr literal is VERBATIM
+    // (hyphenated); the || chain decides the visibility.
+    toggle_attribute("zen-library-badge", is_pending || recent_new_download);
+}
+
+/// Clean-room port: the document-destroyed handler (`onDestroyed
+/// (document)` — `src/zen/library/ZenLibraryWidget.sys.mjs:787`,
+/// Q1505 — size 4): `stacks.get(document)?.destroy();
+/// stacks.delete(document);` — the ambient `stacks` map is
+/// host-resolved (the seams receive the document handle); the
+/// optional-chaining leg IS port-side logic (probe P6 witness: an
+/// ABSENT stack SKIPS the destroy leg; the delete leg runs
+/// UNCONDITIONALLY either way).
+pub fn on_destroyed(
+    document: u64,
+    stacks_get: impl FnOnce(u64) -> Option<u64>,
+    destroy: impl FnOnce(u64),
+    stacks_delete: impl FnOnce(u64),
+) {
+    // JS: stacks.get(document)?.destroy(); — the ?. leg skips the
+    // destroy call when the stack is absent.
+    if let Some(stack) = stacks_get(document) {
+        destroy(stack);
+    }
+    // JS: stacks.delete(document); — UNCONDITIONAL (the map entry
+    // goes away whether or not a stack existed).
+    stacks_delete(document);
+}

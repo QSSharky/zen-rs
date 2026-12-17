@@ -38,8 +38,9 @@ pub use media_preview::{
 
 pub mod widget;
 pub use widget::{
-    attach_library, detach_library, foot_buttons, join_status, on_created,
-    on_download_batch_starting, on_download_changed, opens_when_done, window, DownloadBatchState,
+    attach_library, detach_library, downloads_list_wrapper, foot_buttons, is_private, join_status,
+    on_created, on_destroyed, on_download_batch_starting, on_download_changed, opens_when_done,
+    parse, toggle_open_when_done, update_badge_showing, window, DownloadBatchState,
     DownloadOpenState, DownloadStack, FootButtons, LazyLibraryUtils, LibraryButton, LibraryElement,
     LibraryList, LibraryWidgetNode, LibraryWindow,
 };
