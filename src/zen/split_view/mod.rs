@@ -304,3 +304,66 @@ pub fn activate_split_view(
         split_view_activated: true,
     }
 }
+
+// B144: nsZenViewSplitter property-accessor cluster — the four
+// getters of the class, appended as a SECOND impl block (end of
+// file; zero line shift above). Clean-room ports; no original
+// code copied. Probe: /tmp/opencode/b144_probe.js (P1–P6).
+
+impl ZenViewSplitter {
+    /// Clean-room port of the `tabBrowserPanel` getter
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:1235`, Q2842 —
+    /// size 3): the ambient tab-panel element passes VERBATIM
+    /// through the seam (host reads gBrowser.tabpanels; no
+    /// wrapping, NO falsy quirk — handle 0 passes as-is, probe
+    /// P1b).
+    pub fn tab_browser_panel(&self, get_tabpanels: impl FnOnce() -> u64) -> u64 {
+        get_tabpanels()
+    }
+
+    /// Clean-room port of the `splitViewActive` getter
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:1239`, Q2843 —
+    /// size 3): `current_view >= 0` — INCLUSIVE boundary (0 IS
+    /// active; the initializer -1 is inactive, probe P2). Pure
+    /// field read — no seam.
+    pub fn split_view_active(&self) -> bool {
+        self.current_view >= 0
+    }
+
+    /// Clean-room port of the `canSplit` getter
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:1249`, Q2844 —
+    /// size 3): the EXACT single negation of the ambient
+    /// hides-tabs-toolbar flag (seam: host reads
+    /// gZenVerticalTabsManager; probe P3). The getter is LIVE —
+    /// the `can_split` FIELD (the clean-room mirror consulted
+    /// by create_empty_split) is NOT read here (field ≠ getter;
+    /// the method and the field share a name legally — separate
+    /// Rust namespaces).
+    pub fn can_split(&self, hides_tabs_toolbar: impl FnOnce() -> bool) -> bool {
+        !hides_tabs_toolbar()
+    }
+
+    /// Clean-room port of the `splitViewBrowsers` getter
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:2694`, Q2894 —
+    /// size 6): the guard `current_view < 0` returns EMPTY —
+    /// the EXACT COMPLEMENT of split_view_active (probe P5);
+    /// otherwise each tab of the active group maps through the
+    /// linked-browser seam (ONCE PER TAB, order preserved —
+    /// probe P4b/P6; FnMut — N calls). LATENT: an out-of-range
+    /// current_view would THROW in JS (undefined.tabs) — the
+    /// port is TOTAL-by-contract (host invariant: current_view
+    /// is a valid split index) → empty (probe P4d; FINDINGS).
+    pub fn split_view_browsers(&self, mut get_linked_browser: impl FnMut(&str) -> u64) -> Vec<u64> {
+        if self.current_view < 0 {
+            return Vec::new();
+        }
+        match self.data.get(self.current_view as usize) {
+            Some(group) => group
+                .tabs
+                .iter()
+                .map(|tab| get_linked_browser(tab))
+                .collect(),
+            None => Vec::new(),
+        }
+    }
+}
