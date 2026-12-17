@@ -1126,3 +1126,145 @@ pub fn context_share_workspace(
     // JS: gZenShareManager.shareSpace(workspaceId);
     share_space(workspace_id);
 }
+
+/// Clean-room port: the before-remove tab handler
+/// (`handleTabBeforeRemove()`, `src/zen/spaces/ZenSpaceManager.mjs:
+/// 1312`, Q2694 — size 9): `if (!this.workspaceEnabled ||
+/// !this._isClosingWindow) { return; } document.getElementById(
+/// "cmd_closeWindow").doCommand();` — the guard is a pure boolean
+/// check (both operands are manager fields — host inputs); when the
+/// guard trips, the getElementById + doCommand seams NEVER run
+/// (probe P1 witness). The VERBATIM id `cmd_closeWindow` lives in
+/// the port. The JS `getElementById(...).doCommand()` chain would
+/// throw on a null element — the port models the element as
+/// Option (None → doCommand skipped; the host guarantees presence —
+/// documented wiring; no panic).
+pub fn handle_tab_before_remove(
+    workspace_enabled: bool,
+    is_closing_window: bool,
+    get_element_by_id: impl FnOnce(&str) -> Option<u64>,
+    do_command: impl FnOnce(u64),
+) {
+    // JS: if (!this.workspaceEnabled || !this._isClosingWindow) { return; }
+    if !workspace_enabled || !is_closing_window {
+        return;
+    }
+    // JS: document.getElementById("cmd_closeWindow").doCommand(); —
+    // the id literal is VERBATIM (hyphenated); the null-chain edge
+    // becomes the Option guard (no panic).
+    if let Some(element) = get_element_by_id("cmd_closeWindow") {
+        // JS: .doCommand() — the second leg of the chain.
+        do_command(element);
+    }
+}
+
+/// Clean-room port: the all-containers resizer
+/// (`#updateAllTabsContainers(forAnimation)` — the leading-`#`
+/// private convention DROPPED, B171 — `src/zen/spaces/ZenSpaceManager.
+/// mjs:3007`, Q2757 — size 6): `this.onPinnedTabsResize(this.
+/// #allPinnedContainers().map(container => ({ target: container })),
+/// forAnimation);` — the #allPinnedContainers read AND the per-
+/// container `{ target }` object construction are host-side (the
+/// port receives the resolved container slice); the port carries the
+/// ONE-CALL composition: the resize seam receives ALL handles + the
+/// flag (probe P2 witness: one call even for an empty slice).
+pub fn update_all_tabs_containers(
+    containers: &[u64],
+    for_animation: bool,
+    on_pinned_tabs_resize: impl FnOnce(&[u64], bool),
+) {
+    // JS: this.onPinnedTabsResize(<mapped targets>, forAnimation) —
+    // the map's { target } wrappers resolve host-side.
+    on_pinned_tabs_resize(containers, for_animation);
+}
+
+/// Clean-room port: the empty-tab flag propagator
+/// (`#changeToEmptyTab()` — the leading-`#` private convention
+/// DROPPED, B171 — `src/zen/spaces/ZenSpaceManager.mjs:3194`, Q2764
+/// — size 8): `const isEmpty = gBrowser.selectedTab.hasAttribute(
+/// "zen-empty-tab"); gZenCompactModeManager.sidebar.toggleAttribute(
+/// "zen-has-empty-tab", isEmpty); document.documentElement.
+/// setAttribute("zen-has-empty-tab", isEmpty);` — the read FIRST
+/// (probe P3 order witness: has → toggle → set), then BOTH writes
+/// share the SAME isEmpty value; the VERBATIM literals live in the
+/// port: `zen-empty-tab` (the read) and `zen-has-empty-tab` (the
+/// two writes).
+pub fn change_to_empty_tab(
+    has_attribute: impl FnOnce(&str) -> bool,
+    toggle_sidebar_attribute: impl FnOnce(&str, bool),
+    set_document_element_attribute: impl FnOnce(&str, bool),
+) {
+    // JS: const isEmpty = gBrowser.selectedTab.hasAttribute("zen-empty-tab");
+    let is_empty = has_attribute("zen-empty-tab");
+    // JS: sidebar.toggleAttribute("zen-has-empty-tab", isEmpty);
+    toggle_sidebar_attribute("zen-has-empty-tab", is_empty);
+    // JS: document.documentElement.setAttribute("zen-has-empty-tab", isEmpty);
+    set_document_element_attribute("zen-has-empty-tab", is_empty);
+}
+
+/// Clean-room port: the blur-target finder (`findTabToBlur(tab)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:3314`, Q2770 — size 9):
+/// `if ((!tab || !this._shouldChangeToTab(tab) || !gBrowser.tabs.
+/// includes(tab)) && this._emptyTab) { return this._emptyTab; }
+/// return tab;` — the || CHAIN short-circuits (probe P4 witnesses:
+/// an absent tab → NO seam runs; shouldChange false → the includes
+/// seam does NOT run); the && right leg (_emptyTab) is a field read
+/// (falsy → the empty-tab branch is not taken). The B199
+/// `_should_change_to_tab` shape feeds the shouldChange seam
+/// (family pair). Returns the empty tab (when needed) or the input
+/// tab.
+pub fn find_tab_to_blur(
+    tab: Option<u64>,
+    should_change: impl FnOnce(u64) -> bool,
+    tabs_contains: impl FnOnce(u64) -> bool,
+    empty_tab: Option<u64>,
+) -> Option<u64> {
+    // JS: !tab || !this._shouldChangeToTab(tab) || !gBrowser.tabs.includes(tab)
+    // — || short-circuits at the first truthy leg.
+    let needs_empty = match tab {
+        None => true, // the absent tab alone satisfies the chain
+        Some(t) => {
+            if !should_change(t) {
+                true // the second leg truthy — the third leg skipped
+            } else {
+                !tabs_contains(t)
+            }
+        }
+    };
+    // JS: ... && this._emptyTab — the falsy (None) right leg keeps
+    // the original tab.
+    if needs_empty && empty_tab.is_some() {
+        // JS: return this._emptyTab;
+        return empty_tab;
+    }
+    // JS: return tab;
+    tab
+}
+
+/// Clean-room port: the post-welcome reorganizer
+/// (`reorganizeTabsAfterWelcome()`, `src/zen/spaces/ZenSpaceManager.
+/// mjs:3593`, Q2785 — size 9): `const children = gBrowser.
+/// tabContainer.arrowScrollbox.children; const remainingTabs =
+/// Array.from(children).filter(child => gBrowser.isTab(child)); for
+/// (const tab of remainingTabs) { this.moveTabToWorkspace(tab, this.
+/// activeWorkspace); }` — the children read is host-side (the slice
+/// input); the FILTER semantics live in the port (isTab false → the
+/// tab is NOT moved — probe P5 witness) in slice order; every moved
+/// tab receives the SAME active workspace. The sibling move leg is
+/// the established `move_tab_to_workspace` shape (manager_getters).
+pub fn reorganize_tabs_after_welcome(
+    children: &[u64],
+    is_tab: impl Fn(u64) -> bool,
+    active_workspace: u64,
+    mut move_tab_to_workspace: impl FnMut(u64, u64),
+) {
+    // JS: Array.from(children).filter(child => gBrowser.isTab(child))
+    // then the for-loop — the filter runs per element BEFORE the
+    // move (probe P5: only tabs pass).
+    for &child in children {
+        if is_tab(child) {
+            // JS: this.moveTabToWorkspace(tab, this.activeWorkspace);
+            move_tab_to_workspace(child, active_workspace);
+        }
+    }
+}

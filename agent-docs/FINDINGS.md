@@ -3396,3 +3396,60 @@
   family-вызовом).
 - **Бэкап**: pre_b199_20261218_0241 (manager_getters.rs + mod.rs +
   доки + RESTORE_HEAD 6699825); git-tracked файлы — pre-состояние = HEAD.
+
+## B200 (2026-12-18): ZenSpaceManager.mjs handlers/family Q2694+Q2757+Q2764+Q2770+Q2785 — 5 портов / 1 файл (manager_getters.rs хвост; :1312/:3007/:3194/:3314/:3593)
+- **Порты**: handle_tab_before_remove (:1312, s=9 — guard
+  !workspaceEnabled || !_isClosingWindow → return (оба — поля,
+  host-входы; guard tripped → швы МОЛЧАТ, witness); VERBATIM
+  «cmd_closeWindow»; JS null-chain → Option (None → doCommand
+  пропущен, без паники — документированный host-wiring));
+  update_all_tabs_containers (:3007, s=6 — leading-# сброшен (B171);
+  #allPinnedContainers-рид + map({target})-конструкции host-side
+  (слайс-вход); ONE-CALL композиция: шов получает ВСЕ хэндлы + флаг
+  (даже пустой слайс — 1 вызов)); change_to_empty_tab (:3194, s=8 —
+  leading-# сброшен; read ПЕРВЫМ (порядковый witness has → toggle →
+  set), ОБА write несут ОДИН И ТОТ ЖЕ isEmpty; VERBATIM-литералы
+  «zen-empty-tab» (read) + «zen-has-empty-tab» (write ×2));
+  find_tab_to_blur (:3314, s=9 — ||-ЦЕПОЧКА short-circuit (witness:
+  absent tab → 0 швов; shouldChange false → includes-шов НЕ
+  запускается); && правая нога (_emptyTab — поле, falsy → исходная
+  таба); family-пара с B199 _should_change_to_tab (real-порт как
+  источник шва в тесте)); reorganize_tabs_after_welcome (:3593, s=9
+  — children-рид host-side (слайс); FILTER-семантика в порту
+  (isTab false → НЕ перемещается, witness) в порядке слайса;
+  move_tab_to_workspace-lege — established-форма (sibling-порт);
+  active_workspace ОДИН НА ВСЕ перемещения).
+- **Кластер чист**: исключений нет; lambda-определения (Q2634
+  onContainerDeleted, Q2688 cleanup — observer-callback форма)
+  СОЗНАТЕЛЬНО вне кластера (head — const-arrow, не определение
+  метода); все 5 имён уникальны repo-wide; flat re-export ×5.
+- **Аудит**: ×3 byte-identical; РОВНО 5 up-флипов (Q2694/Q2757/
+  Q2764/Q2770/Q2785), 0 down; DONE 818→823; NS 2395→2390;
+  citation_r4 590→595 (+5 — чисто цитационная дельта);
+  done_unique/mirror/simwinner НЕ изменились (194/19/15).
+  Атрибуция manager_getters.rs:1142/1171/1192/1216/1255.
+- **compare-progress из корня**: 2655/1070-84-858/1785 (40.30%) —
+  Rust +5 (все новые уникальные); совпадения +5.
+- **Тесты**: +40/5 НОВЫХ бинов (779→784; suite 6053→6093/0): 7-9 на
+  функцию — in-test эталон + точные литералы («cmd_closeWindow»,
+  «zen-empty-tab», «zen-has-empty-tab») + чистота ×1000 + security +
+  family-пины (getElementById-литералы↔pinned_tabs_container;
+  container-семейство; attribute-toggle↔B197/B199; should_change
+  real-порт как шов; move-shape↔move_tab_to_workspace).
+- **Врата (B200)**: fmt clean; check 119 (дельта-0); clippy 192
+  (дельта-0, первый прогон чист); cargo audit (3 allowed — baseline)
+  + deny ok; check-network violations 0 + self-test ok; originals
+  porcelain+diff 0/0; deepscan UNIQ==baseline8 + DEEP_SCAN_BAD EMPTY
+  (правило B197 — после доковых правок).
+- **Проба**: b200_probe.js (Node v24) PROBE_OK с первого прогона.
+- **Уроки**: (1) purity-модель должна включать None-ветку порта ИЛИ
+  тест обязан идти по happy-path (handle_tab_before_remove: эталон
+  ожидал doCommand, а None-шов его пропускал — исправлено швом
+  Some(7)); (2) ||-short-circuit witness-счётчики — надёжный способ
+  доказать порядок швов в Rust-порте; (3) check-duplicates поймал 4
+  дубля СВОИХ ЖЕ строк доков — блок «Врата» B200 был дословной
+  копией блока B198 (детектор работает по нормализованным строкам;
+  ПРАВИЛО: шаблонные блоки доков уникализировать в каждой секции
+  batch-специфичными деталями — переписано + перепроверено 0).
+- **Бэкап**: pre_b200_20261218_0248 (manager_getters.rs + mod.rs +
+  доки + RESTORE_HEAD 9663d4c); git-tracked файлы — pre-состояние = HEAD.
