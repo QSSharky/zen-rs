@@ -24,6 +24,15 @@ pub use pinned_tab_events::{
     PinnedTabEventInput, PinnedTabEventResult, SetPinnedUrlCall,
 };
 pub use pinned_tab_listener::*;
+// B198 handler family: five names flat re-exported (unique repo-wide);
+// `log` (Q2990) is NOT flat — it collides with the common module's
+// flat re-export (`log` from `pgo_training`) at the zen:: glob level
+// (the B121/B172 precedent); canonical path
+// `zen::tabs::pinned_tab_manager::log`.
+pub use pinned_tab_manager::{
+    expanded_sidebar_mode, get_tab_state, max_essential_tabs, on_reset_pin_button_mouse_out,
+    on_reset_pin_button_mouse_over,
+};
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

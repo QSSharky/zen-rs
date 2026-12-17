@@ -3286,3 +3286,57 @@
   сверять с truth-таблицей до прогона (covers: && !compact).
 - **Бэкап**: pre_b197_20261218_0220 (zen_library.rs + mod.rs + доки +
   RESTORE_HEAD 9409245); git-tracked файлы — pre-состояние = HEAD.
+
+## B198 (2026-12-18): ZenPinnedTabManager.mjs handler/getter family Q2990+Q2995+Q2997+Q3003+Q3004+Q3029 — 6 портов / 1 файл (pinned_tab_manager.rs хвост; :97/:139/:167/:213/:218/:1042)
+- **Порты**: log (:97, s=6 — флаг-guard _canLog + VERBATIM-префикс
+  «[ZenPinnedTabManager] » (пробел в хвосте перед интерполяцией) +
+  template-интерполяция; НЕ flat — коллизия с common-ре-экспортом log
+  (pgo_training) на уровне zen:: glob (прецедент B121/B172); канон
+  zen::tabs::pinned_tab_manager::log); max_essential_tabs (:139, s=3 —
+  чистый passthrough lazy-рида; определение геттера :29-33 (pref
+  «zen.tabs.essentials.max», дефолт 12) — host-side, в порту СТРОКОВЫХ
+  литералов нет); get_tab_state (:167, s=3 — SessionStore FFI-рид
+  ПЕРВЫМ (порядковый witness), затем JSON.parse-шов; leading-# частность
+  сброшена (B171)); on_reset_pin_button_mouse_over (:213, s=4 — поле
+  _tabWithResetPinButtonHovered = Some(tab) ПЕРВЫМ, затем accel-нога
+  получает EVENT (не tab!)); on_reset_pin_button_mouse_out (:218, s=4 —
+  sublabel-нога (tab, false) ПЕРВЫМ (VERBATIM false), затем delete
+  поля → None); expanded_sidebar_mode (:1042, s=5 — getAttribute
+  «zen-sidebar-expanded» === «true» СТРОГОЕ сравнение (VERBATIM-литерал
+  в порту; null/undefined/«TRUE»/«true » → false)).
+- **Исключение кластера (QUESTIONS.md, открытый вопрос #2)**: Q2994
+  get enabled (:135, s=3) — канон enabled занят ДВУМЯ портами
+  (share/lib.rs:43 — тело-близнец ambient-рида; library/sections/
+  media.rs:62 — иная форма); в оригинале 45 мест get enabled() —
+  имя-масса. Default: отложен (третий top-level enabled усугубил бы
+  zen:: glob-амбивалити — прецедент B167 NOTE).
+- **Аудит**: ×3 byte-identical; РОВНО 6 up-флипов (Q2990/Q2995/
+  Q2997/Q3003/Q3004/Q3029), 0 down; DONE 807→813; NS 2406→2400;
+  citation_r4 580→586; simwinner/mirror/unique НЕ изменились
+  (15/19/193). Атрибуция pinned_tab_manager.rs:122/141/154/176/198/221.
+- **compare-progress из корня**: 2655/1060-84-848/1795 (39.92%) —
+  Rust +4 (НЕ +6): log уже в множестве имён (pgo_training::log),
+  expanded_sidebar_mode уже посчитан (impl-стаб mocks.rs:30 — cp
+  считает pub fn везде, урок B196); действительно новые имена:
+  max_essential_tabs/get_tab_state/on_reset_pin_button_mouse_over/
+  on_reset_pin_button_mouse_out.
+- **Тесты**: +43/6 НОВЫХ бинов (768→774; suite 5972→6015/0): 7-8 на
+  функцию — in-test эталон + точные литералы (префикс-массив,
+  «zen-sidebar-expanded», «true», false-литерал) + чистота ×1000 +
+  security + family-пины (log↔zen_window_sync::log префикс-пара;
+  mouse-over↔mouse-out round-trip поля; get_tab_state↔FFI-семейство).
+- **Врата**: fmt clean; check 119 (дельта-0); clippy 192 (дельта-0);
+  cargo audit (3 allowed — baseline) + deny ok; check-network 0 +
+  self-test ok; originals 0/0; deepscan UNIQ==baseline8 +
+  DEEP_SCAN_BAD EMPTY (после доковых правок — правило B197).
+- **Проба**: b198_probe.js (Node v24) PROBE_OK с первого прогона.
+- **Уроки**: (1) E0502 — замыкание не может читать поле под &mut
+  borrow (порядок «set-first» Structural-гарантирован, прецедент
+  B195/B197 — witness через эталонную модель); (2) Cell::get требует
+  Copy — Cell<String>/Cell<Option<String>> → RefCell (третий случай
+  после B197); (3) &Option<T> не имеет .copied() — *hovered_at;
+  (4) purity-ассерты mouse-пары: порт и эталон видят разные точки
+  (конечное состояние vs состояние на шве) — не сравнивать их
+  напрямую; (5) E0689 ambiguous numeric — (i as i32).wrapping_mul(7).
+- **Бэкап**: pre_b198_20261218_0231 (pinned_tab_manager.rs + mod.rs +
+  доки + RESTORE_HEAD 44a6312); git-tracked файлы — pre-состояние = HEAD.
