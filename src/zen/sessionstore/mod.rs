@@ -5,6 +5,7 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod zen_session_manager;
 pub mod zen_window_sync;
+pub mod zen_window_sync_handlers;
 
 pub use zen_session_manager::{
     backup_folder_path, data, data_without_cloning, debounce_regeneration, set_data,
@@ -15,6 +16,16 @@ pub use zen_window_sync::{
     add_sync_handler, browser_windows_list, first_synced_window, new_tab_sync_id,
     on_tab_added_to_essentials, on_tab_removed_from_essentials, remove_sync_handler,
     run_on_all_windows_async, ZenWindowSync,
+};
+// B196 handler family: six names flat re-exported (unique repo-wide);
+// `on_tab_ungrouped` (Q2162) is NOT flat — it collides at the zen::
+// glob level with the ZenFolders counterpart Q1127
+// (`zen::folders::on_tab_ungrouped`, src/zen/folders/tab_event_handlers.rs
+// — the B138 name-only lesson); canonical path
+// `zen::sessionstore::zen_window_sync_handlers::on_tab_ungrouped`.
+pub use zen_window_sync_handlers::{
+    delegate_generic_sync_event, on_tab_group_moved, on_tab_group_update, on_tab_move,
+    on_zen_tab_icon_changed, on_zen_tab_label_changed,
 };
 // NOTE — B121/B172 precedent: `init` (Q2097), `uninit` (Q2098) and
 // `log` (Q2099) are NOT flat re-exported at the sessionstore level:

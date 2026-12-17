@@ -3160,3 +3160,65 @@
 - **Бэкап**: pre_b195_20261218_0140 (zen_window_sync.rs + mod.rs +
   compare_progress.rs + tools_compare_progress_tests.rs + FINDINGS.md
   + RESTORE_HEAD 6ce43e5); git-tracked файлы — pre-состояние = HEAD.
+
+## B196 (2026-12-18): ZenWindowSync on_*-handler family Q2133+Q2144+Q2145+Q2148+Q2160+Q2161+Q2162 — 7 портов / 1 НОВЫЙ файл (zen_window_sync_handlers.rs; ZenWindowSync.sys.mjs :1256/:1487/:1496/:1532/:1739/:1743/:1750) + 3 SYNC_FLAG-константы
+- **Порты**: delegate_generic_sync_event (:1256, s=7 — target host-resolved +
+  `lazy.gSyncOnlyPinnedTabs && !pinned` guard с && SHORT-CIRCUIT (pinned-read
+  witness) + #syncItemForAllWindows-шов Q2118); on_tab_move (:1532, s=4 —
+  delegate(MOVE) затем Promise.resolve()-шов, порядок del-then-res, результат
+  resolve-шовного значения наружу); on_tab_group_moved (:1739, s=3 — чистый
+  pass-through в on_TabMove, флагов на этом уровне нет); on_tab_group_update
+  (:1743, s=6 — комбинированный флаг SYNC_FLAG_ICON | SYNC_FLAG_LABEL = 3
+  вычисляется из констант В порту); on_tab_ungrouped (:1750, s=7 — только
+  resolve(), БЕЗ параметра события — JS-сигнатура on_TabUngrouped() пуста;
+  B138 name-only:folders-парный Q1127 on_tab_ungrouped — ДРУГАЯ функция,
+  имя НЕ flat re-exported (zen:: glob-коллизия), canonical-путь
+  zen::sessionstore::zen_window_sync_handlers::on_tab_ungrouped);
+  on_zen_tab_icon_changed (:1487, s=8 — `?._zenContentsVisible` guard
+  (host-модель всей optional-цепи одним truthy-bool; absent target → falsy) +
+  maybeEditAllTabsEntryImage-шов Q2142 получает TARGET + delegate ICON=2;
+  порядок guard→edit→delegate) и on_zen_tab_label_changed (:1496, s=7 — тот
+  же guard, delegate LABEL=1, БЕЗ edit-ноги — асимметрия JS). Константы
+  SYNC_FLAG_LABEL/ICON/MOVE (:81-83) VERBATIM `1 << 0`/`1 << 1`/`1 << 2`
+  (B115/B118-прецедент литералов).
+- **FILE-SPLIT (ключевое решение итерации)**: scan_rs check-duplicates —
+  per-file ТЕКСТОВОЙ скан, его FN_RE матчит и impl-методы; top-level порт с
+  именем impl-стаба (on_tab_group_moved/on_tab_group_update/
+  on_tab_ungrouped — legacy mocked-ZenWindowSync-стабы в
+  zen_window_sync.rs) в том же файле дал бы rust-fn-duplicate → exit 1.
+  Rust-path-wise имена свободны (impl-методы НЕ занимают module-namespace),
+  поэтому семья вынесена в отдельный файл zen_window_sync_handlers.rs;
+  стабы не тронуты. mod.rs: +pub mod, +6 flat pub use (уникальны repo-wide),
+  NOTE о коллизии on_tab_ungrouped.
+- **Аудит**: ×3 byte-identical (md5 queue 5e29b85b→6b5bc51b); РОВНО 7
+  up-флипов (Q2133/Q2144/Q2145/Q2148/Q2160/Q2161/Q2162), 0 down, 0
+  name-change — позиционный git-диф 2461/2461 = каскад перенумерации
+  remaining-таблицы, семантика сверена paste-awk по Qid (status-колонка).
+  DONE 794→801; NS 2419→2412.
+- **compare-progress из корня**: 2655/1050-84-838/1805 (39.55%) +
+  DONE=801/NS=2412. Rust +4, а НЕ +7: on_tab_group_moved/on_tab_group_update
+  уже считались в 1046 через impl-стабы (cp-скан матчит любой `pub fn`),
+  on_tab_ungrouped — через folders Q1127; прирост = 4 действительно новых
+  уникальных имён (delegate_generic_sync_event/on_tab_move/
+  on_zen_tab_icon_changed/on_zen_tab_label_changed).
+- **Тесты**: +49/7 НОВЫХ бинов (755→762; suite 5881→5930/0): по 7 на
+  функцию — in-test независимый эталон + точные литералы (1/2/3/4,
+  u32::MAX/u64::MAX edge) + чистота ×1000 + security + family-пины
+  (pair on_tab_group_moved↔on_tab_move end-to-end; asymmetry icon-edit vs
+  label-no-edit; four-seam signature pin; collision-witness folders Q1127
+  через inert-шовный вызов).
+- **Врата**: fmt clean + fmt --check; check 119 Δ0; clippy 192 Δ0 (default
+  invocation, `grep -c '^warning:'`); cargo audit --no-fetch (3 allowed —
+  baseline) + deny ok; check-network violations 0 + self-test ok; originals
+  porcelain+diff 0/0; deepscan UNIQ==baseline8 True, DEEP_SCAN_BAD EMPTY.
+- **Проба**: b196_probe.js (Node v24) PROBE_OK — после одного бага пробника
+  (P2 передавал order-массив как seen-параметр refOnTabMove).
+- **Уроки**: (1) E0597 — tail-выражение с `ref.borrow()` внутри: borrow
+  живёт до конца блока, нужно предварительное binding (`let log =
+  order.borrow().to_vec();`) — 3 места; (2) `Cell<Vec<..>>` не работает
+  (get требует Copy) — RefCell; (3) impl-методы + FN_RE = текстовый
+  dup-риск → file-split; (4) cp считает и impl-стабы — дельта имён может
+  быть меньше числа портов.
+- **Бэкап**: pre_b196_20261218_0206 (zen_window_sync.rs + mod.rs +
+  FINDINGS.md + GOAL.md + FUNCTION_QUEUE.md + RESTORE_HEAD 6a8253c);
+  git-tracked файлы — pre-состояние = HEAD.
