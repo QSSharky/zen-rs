@@ -466,3 +466,49 @@ fn unit_get_functions_rust_side_excludes_tools_dir() -> ToolResult<()> {
     let _ = std::fs::remove_dir_all(&root);
     Ok(())
 }
+
+#[test]
+fn unit_attr_strip_mid_line_hash_does_not_hide_functions() -> ToolResult<()> {
+    // FIX (B195, 2026-12-18) regression — extractor bug, proven on the
+    // real tree: the old attr-strip pattern `"#[^\n]*\n"` matched ANY
+    // mid-line `#` (port doc comments constantly mention `#field` names —
+    // `` `#` `` private conventions included) and ate the rest of the line
+    // INCLUDING the newline; the leftover `/// ` fragment then JOINED with
+    // the next line. When that was an attribute (`#[must_use]`, itself
+    // stripped) the join swallowed the `pub fn name(` signature into a
+    // `///`-prefixed line the comment filter dropped: real functions went
+    // invisible in the headline (proven: `new_tab_sync_id`,
+    // zen_window_sync.rs:206 — B195 port; repo-wide quantification
+    // 1038 → 1046 unique names: 8 revealed, 0 lost). The fix anchors the
+    // strip to whole-line `#[...]` attributes — the form already proven in
+    // `audit_functions::ATTR_STRIP_RE` — so mid-line `#` is left to the
+    // per-line `is_comment` filter, which cannot join lines. This fixture
+    // pins the exact B195 hazard shape end-to-end through `get_functions`.
+    let root = fixture_root("attr_strip_hazard");
+    write_fixture(
+        &root,
+        "src/zen/hazard.rs",
+        "/// Port doc: the leading-`#` private convention is DROPPED.\n\
+         /// The `#browserWindows` field is a CUSTOM iterable.\n\
+         #[must_use]\n\
+         pub fn hidden_fn(browser_windows: &[u64]) -> Option<&u64> {\n\
+         \x20   browser_windows.first()\n\
+         }\n\
+         /// A second doc block, mid-line `#` again.\n\
+         pub fn after_doc() -> u64 {\n\
+         \x20   1\n\
+         }\n",
+    );
+    let rs = get_functions(&root.join("src").to_string_lossy(), true)?;
+    assert!(
+        rs.contains("hidden_fn"),
+        "mid-line `#` in a doc comment must NOT hide the following fn \
+         (B195 attr-strip hazard)"
+    );
+    assert!(
+        rs.contains("after_doc"),
+        "the second hazard block must survive too"
+    );
+    let _ = std::fs::remove_dir_all(&root);
+    Ok(())
+}

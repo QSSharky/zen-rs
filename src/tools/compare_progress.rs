@@ -95,8 +95,22 @@ pub const JS_FUNC_RE: &str = r"(?:(?:async\s+)?function\s*\*?\s+([a-zA-Z0-9_]+)|
 /// (recorded). The Python original under `src/`-adjacent tooling keeps the
 /// old generic-blind pattern (not run by the gates; deviation recorded).
 pub const RS_FUNC_RE: &str = r#"\b(?:pub(?:\([^)]*\))?\s+)?(?:async\s+|const\s+|unsafe\s+|extern\s+"[^"]*"\s+)*fn\s+([a-zA-Z0-9_]+)\s*(?:<[^;{()]*>)?\s*\("#;
-/// Attribute strip used by the Rust branch (known hazard: eats the newline).
-const ATTR_STRIP_RE: &str = "#[^\\n]*\\n";
+/// Attribute strip used by the Rust branch. FIX (B195, 2026-12-18): the
+/// old pattern `"#[^\\n]*\\n"` matched ANY mid-line `#` (doc comments
+/// mention `#browserWindows`, `` `#` `` etc. constantly): it ate the rest
+/// of the line INCLUDING the newline, so the leftover `/// ` fragment
+/// JOINED with the following line — when that was an attribute (`#[must_use]`,
+/// itself stripped) the join swallowed the `pub fn name(` signature into a
+/// `///`-prefixed line that the comment filter then dropped: real functions
+/// went invisible in the headline (proven on B195: `new_tab_sync_id`
+/// zen_window_sync.rs:206 hidden; repo-wide quantification 1038 → 1046,
+/// 8 functions revealed, 0 lost). The new pattern is the LINE-ANCHORED
+/// attribute form already proven in `audit_functions::ATTR_STRIP_RE`
+/// (`(?m)^\s*#\[[^\n]*$` — whole-line `#[...]` only); mid-line `#` in
+/// comments/strings is left for the per-line `is_comment` filter, which
+/// cannot join lines. Regression: tools_compare_progress_tests
+/// `unit_attr_strip_mid_line_hash_does_not_hide_functions`.
+const ATTR_STRIP_RE: &str = r"(?m)^\s*#\[[^\n]*$";
 
 /// Directories pruned on both sides (verbatim EXCLUDE tuple).
 const WALK_EXCLUDE: [&str; 11] = [
