@@ -715,3 +715,85 @@ pub fn handle_initial_tab(
         set_very_possibly_empty(tab, is_empty);
     }
 }
+
+// --- B192: the workspace-state-query family (ZenSpaceManager.mjs
+// --- :1523-1554) — Q2701/Q2702/Q2703/Q2705 (size 3/3/3/6).
+
+/// Clean-room port: the active-workspace predicate
+/// (`isWorkspaceActive(workspace)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1523-1525`, Q2701 — size 3):
+/// `return workspace.uuid === this.activeWorkspace;` — STRICT
+/// equality (probe P1: the strict-equality pins — a null/undefined
+/// uuid vs the string active workspace → FALSE (`null === ""` is
+/// false — the fold-to-bool trap the `Option<&str>` model avoids);
+/// empty-vs-empty → TRUE (`"" === ""`); the operand MIRROR (the
+/// :486 consumer `this.activeWorkspace === workspace.uuid`) answers
+/// identically — `===` is symmetric, probe AS). The uuid travels as
+/// `Option<&str>` (None = null/undefined); `activeWorkspace` is
+/// ALWAYS a string — the field initialises to "" (:63) and the
+/// setter (:740-752) coerces any non-matching write to
+/// `spaces[0]?.uuid || ""` — so the `&str` model is total (None
+/// never equals a Some, probe P1). Consumer mirror: :486.
+#[must_use]
+pub fn is_workspace_active(workspace_uuid: Option<&str>, active_workspace: &str) -> bool {
+    // JS: return workspace.uuid === this.activeWorkspace;
+    workspace_uuid.is_some_and(|uuid| uuid == active_workspace)
+}
+
+/// Clean-room port: the active-workspace accessor
+/// (`getActiveWorkspace()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1527-1529`, Q2702 — size 3):
+/// `return this.getActiveWorkspaceFromCache();` — PURE delegation
+/// to the Q2678 cache lookup (DONE — its own port; the workspace
+/// handle is `Option<u64>` — the manager_getters convention, the
+/// Q2651/Q2653 seams carry the SAME shape). EXACTLY ONE delegate
+/// call per invocation; the answer passes through unchanged
+/// (probe P2: the undefined/null cache answers included).
+#[must_use]
+pub fn get_active_workspace(
+    get_active_workspace_from_cache: impl FnOnce() -> Option<u64>,
+) -> Option<u64> {
+    // JS: return this.getActiveWorkspaceFromCache();
+    get_active_workspace_from_cache()
+}
+
+/// Clean-room port: the workspace-icon presence predicate
+/// (`workspaceHasIcon(workspace)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1531-1533`, Q2703 — size 3):
+/// `return workspace.icon && workspace.icon !== "";` — the &&
+/// truthiness conjunction. QUIRK (probe P3): the RAW JS answer is
+/// the FALSY OPERAND ITSELF for falsy icons (null → null, "" → "")
+/// and `true` for non-empty ones; the observed consumer
+/// `getWorkspaceIcon` (:1535-1546, Q2704 — NOT_STARTED, s=13)
+/// reads it in BOOLEAN context ONLY (`if (this.workspaceHasIcon
+/// (workspace))` — :1536), so the port folds the answer to `bool`
+/// — truthiness-EQUIVALENT for EVERY JS icon value (the module's
+/// fold precedent, B118: string|null → u64 with null/empty → 0).
+/// Whitespace " " is TRUTHY (probe P3 — `" " !== ""` → true).
+#[must_use]
+pub fn workspace_has_icon(icon: Option<&str>) -> bool {
+    // JS: return workspace.icon && workspace.icon !== "";
+    icon.is_some_and(|s| !s.is_empty())
+}
+
+/// Clean-room port: the containers-visibility getter
+/// (`get shouldShowContainers()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1549-1554`, Q2705 — size 6):
+/// `this.currentWindowIsSyncing &&
+/// Services.prefs.getBoolPref("privacy.userContext.ui.enabled")` —
+/// the conjunction of the Q2675 sync-state getter (DONE — its own
+/// port, bool; the operand is the host-side getter VALUE) and the
+/// userContext pref read. SHORT-CIRCUIT (probe P4: the pref is
+/// NEVER read when syncing is false). The pref key is VERBATIM
+/// and lives IN the port (the seam receives it — the B115/B118
+/// literal precedent; the media `enable` set-bool seam precedent).
+pub fn should_show_containers(
+    current_window_is_syncing: bool,
+    get_bool_pref: impl FnOnce(&str) -> bool,
+) -> bool {
+    // JS: return (
+    //       this.currentWindowIsSyncing &&
+    //       Services.prefs.getBoolPref("privacy.userContext.ui.enabled")
+    //     );
+    current_window_is_syncing && get_bool_pref("privacy.userContext.ui.enabled")
+}

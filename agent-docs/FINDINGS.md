@@ -2849,3 +2849,69 @@
   PROBE_OK с первого запуска.
 - **Бэкап**: pre_b191_20261218_0053 (downloads/history/media.rs + RESTORE_HEAD
   2f8a8e8); git-tracked файлы — pre-состояние = HEAD.
+
+## B192 (2026-12-18): spaces workspace-state-query family Q2701+Q2702+Q2703+Q2705 — 4 порта / 1 файл (ZenSpaceManager :1523-1554)
+- **Кластер**: ZenSpaceManager.mjs workspace-state-queries — isWorkspaceActive
+  Q2701 (:1523, s=3 — `workspace.uuid === this.activeWorkspace`) +
+  getActiveWorkspace Q2702 (:1527, s=3 — pure delegation к Q2678 cache
+  lookup DONE) + workspaceHasIcon Q2703 (:1531, s=3 — `icon && icon !== ""`)
+  + shouldShowContainers Q2705 (:1549, s=6 — `currentWindowIsSyncing &&
+  getBoolPref("privacy.userContext.ui.enabled")`). Q2704 getWorkspaceIcon
+  (:1535, s=13 — consumer Q2703) отложен (medium).
+- **Имена**: ВСЕ 4 — НОВЫЕ уникальные имена (is_workspace_active/
+  get_active_workspace/workspace_has_icon/should_show_containers — коллизий
+  нет; multiplicity 1 defs каждое) → mod.rs pub use список +4 (alphabetical;
+  +1 строка — line-shift 8 DONE-атрибуций в mod.rs :174-321 — аудит честно
+  перенумеровал, тот же механизм что B190 lesson 4). compare-progress: Rust
+  1022→1026 (+4), нормализация 814→818, 30.80%→30.95%, 38.49%→38.64%.
+- **Форма/швы**: Q2701 — `Option<&str>` uuid (None = null/undefined) vs
+  `&str` active — СТРОГОЕ равенство: КЛЮЧЕВОЙ пин null-vs-"" → FALSE
+  (`null === ""` false — fold-to-bool ловушка); "" vs "" → TRUE (:63 init);
+  activeWorkspace ВСЕГДА строка — сеттер (:740-752) коэрцитит в
+  `spaces[0]?.uuid || ""` (записано в доке); consumer-mirror :486 (=== 
+  симметрична — AS-пин). Q2702 — seam `impl FnOnce() -> Option<u64>` (конвенция
+  Q2651/Q2653 — тот же shape); EXACTLY ONE call; family-пин: выход питает
+  space_container_id (Q2650 цепь). Q2703 — КВИРК: RAW JS-ответ = сам falsy
+  операнд (null→null, ""→""), non-empty → true; consumer getWorkspaceIcon
+  (:1536) читает ТОЛЬКО boolean-контекст → fold к `bool` (truthiness-
+  эквивалентен для ВСЕХ JS-значений; модульный fold-прецедент B118
+  string|null→u64 null/empty→0); " " TRUTHY (≠ trim); Q2705 — bool-операнд
+  Q2675 (DONE) + pref-seam `impl FnOnce(&str)->bool` с VERBATIM-литералом
+  «privacy.userContext.ui.enabled» (B115/B118 literal + media enable
+  прецеденты); SHORT-CIRCUIT — pref НЕ читается при syncing=false.
+- **Аудит-DIFF** (b192_diffcheck.py): ×3 exit=0 byte-identical (md5 91f623ef);
+  РОВНО 4 up-флипов NS→DONE (атрибуция manager_getters.rs:738/753/774/790 —
+  grep -n сверен; test-citation R4 — БЕЗ affinity-хвоста: каждый тест
+  импортирует ровно своё имя), 0 down-флипов; col22=0 (аффинити-побочек нет);
+  col19/20=12 (4 флипа + 8 mod.rs line-shift +1); col17=360 (batch-пересplit),
+  col18=930 (sort-перенумерация −4 + флипы → «-»), col27=4, col25=0.
+  Счётчики: DONE 774→778 (+4), NS 2439→2435; done_citation_r4 548→552;
+  rewritten_occ 1352→1356; names_mine 1140→1144; names_cp 1022→1026.
+- **Тесты**: +34 в 4 НОВЫХ бинах (735→739): is_workspace_active ×10
+  (exact/mismatch/null-vs-empty-KEY-PIN/null-vs-uuid/empty-vs-empty-TRUE/
+  uuid-vs-empty/mirror-symmetry-×12-combos/reference/purity ×1000/security
+  case-strict); get_active_workspace ×8 (passthrough Some/None/exactly-once/
+  zero-handle B118/family-Q2651-composition/reference/purity ×1000/security);
+  workspace_has_icon ×8 (nonempty/empty-QUIRK/none-QUIRK/whitespace-truthy/
+  raw-fold-equivalence ×5-значений/reference/purity/security); should_show_
+  containers ×8 (t-t/p-f/f-t-shortcircuit-0-reads/literal-VERBATIM-capture/
+  family-Q2675-operand-композиция/reference/purity-×1000-reads-exact/
+  security). Suite 5718→5752/0.
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5752/0 (739 бинов);
+  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test
+  0 + --check-function ×4 (exit 0 — SIMILAR информационны: get_active_workspace
+  ↔ active_workspace 0.89 sibling Q2670-порт); originals 0/0; deepscan
+  UNIQ==baseline8, DEEP_SCAN_BAD EMPTY (CPS те же что B191 — «»/—/→).
+- **УРОКИ**: (1) строгое `===` равенство string|null операндов НЕ fold-ится в
+  bool до сравнения (null === "" → false — Option<&str> модель сохраняет
+  различие; в отличие от truthiness-контекста Q2703, где fold законен);
+  (2) сеттер-коэрцитция (:740-752) — легитимное основание для &str-тотальности
+  входного значения (записано в доке порта); (3) append в конец файла + правка
+  pub use списка → +1 строка mod.rs → 8 атрибуционных сдвигов (механика
+  известна с B190 — перенумерация честная).
+- **Проба**: b192_probe.js (Node v24) — P1 ×8 strict-equality edges (null/
+  undefined/empty/exact/mismatch), AS mirror, P2 delegation ×4, P3 raw-
+  truthiness ×6 + fold-эквивалентность, P4 short-circuit reads ×4, purity
+  ×1000 (reads-exact) — PROBE_OK с первого запуска.
+- **Бэкап**: pre_b192_20261218_0104 (manager_getters.rs + mod.rs + RESTORE_HEAD
+  3f4822c); git-tracked файлы — pre-состояние = HEAD.
