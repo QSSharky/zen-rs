@@ -103,8 +103,10 @@ pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
 // (B079 `store_path` / B120-adjacent precedent):
 // `zen::spaces::space_element::handle_event`.
 pub use space_element::{
-    active, add_event_listener, has_collapsed_pinned_tabs, has_pinned_tabs, inherited_attributes,
-    move_tab_to_button_markup, tab_pin_callback, SpaceEventEffect, SpaceEventSite,
+    active, add_event_listener, dispatch_event_from_scrollbox, follow_own_overflow,
+    has_collapsed_pinned_tabs, has_pinned_tabs, inherited_attributes, move_tab_to_button_markup,
+    new_tab_button, overflows, scroll_to_tab_button, tab_pin_callback, update_overflow,
+    SpaceCustomEvent, SpaceEventEffect, SpaceEventSite,
 };
 pub use space_icons::{active_index, WorkspaceButton};
 pub use tab_switch::{

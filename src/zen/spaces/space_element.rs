@@ -191,3 +191,118 @@ pub fn handle_event(event: u64, is_active: bool, tab_container_handle_event: imp
         tab_container_handle_event(event);
     }
 }
+
+/// Clean-room `#updateOverflow()` (`ZenSpace.mjs:357-366`, Q2535):
+/// the overflow-state notifier — the MISSING-scrollbox guard
+/// (EARLY return: silence, probe P1a); then the branch on the
+/// Q2537 getter's fact: overflowing → dispatch "overflow",
+/// otherwise "underflow" (BOTH literals VERBATIM and IN the port —
+/// P1b/P1c/P1d). The dispatch effect is the Q2536 seam.
+pub fn update_overflow(has_scrollbox: bool, overflows: bool, dispatch: impl FnOnce(&str)) {
+    // JS: if (!this.scrollbox) {
+    //       return;
+    //     }
+    if !has_scrollbox {
+        return;
+    }
+    // JS: if (this.overflows) {
+    //       this.#dispatchEventFromScrollbox("overflow");
+    //     } else {
+    //       this.#dispatchEventFromScrollbox("underflow");
+    //     }
+    if overflows {
+        dispatch("overflow");
+    } else {
+        dispatch("underflow");
+    }
+}
+
+/// The CustomEvent record of the scrollbox dispatch (Q2536): the
+/// event type + the EMPTY options object pinned as data (the
+/// `new CustomEvent(type, {})` quirk — probe P2b).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpaceCustomEvent {
+    pub event_type: String,
+    pub options_empty: bool,
+}
+
+/// Clean-room `#dispatchEventFromScrollbox(type)`
+/// (`ZenSpace.mjs:368-370`, Q2536): the scrollbox event dispatch —
+/// `this.scrollbox.dispatchEvent(new CustomEvent(type, {}))`. The
+/// type passes through UNTOUCHED (P2a); the options are the EMPTY
+/// object — the `{}` quirk pinned as `options_empty: true` (P2b).
+/// The DOM dispatch is the host seam.
+pub fn dispatch_event_from_scrollbox(event_type: &str, dispatch: impl FnOnce(SpaceCustomEvent)) {
+    // JS: this.scrollbox.dispatchEvent(new CustomEvent(type, {}));
+    dispatch(SpaceCustomEvent {
+        event_type: event_type.to_string(),
+        // JS: the EMPTY options object — the {} quirk.
+        options_empty: true,
+    });
+}
+
+/// Clean-room `get overflows()` (`ZenSpace.mjs:372-374`, Q2537):
+/// the overflowing read — `this.scrollbox.overflowing`. Raw bool
+/// passthrough (P3a/P3b); the field read is the seam (named after
+/// the field it reads — the B122 `read_in_changing_workspace`
+/// convention). Consumer: update_overflow (Q2535) — P7a.
+pub fn overflows(read_scrollbox_overflowing: impl FnOnce() -> bool) -> bool {
+    // JS: return this.scrollbox.overflowing;
+    read_scrollbox_overflowing()
+}
+
+/// Clean-room `get newTabButton()` (`ZenSpace.mjs:420-422`, Q2543):
+/// the new-tab button query —
+/// `this.querySelector("#tabs-newtab-button")`. The selector is
+/// VERBATIM — an id-selector WITH the hash prefix (P4a/P4b); the
+/// query is the seam (the element handle travels as u64, None =
+/// no match).
+pub fn new_tab_button(query_selector: impl FnOnce(&str) -> Option<u64>) -> Option<u64> {
+    // JS: return this.querySelector("#tabs-newtab-button");
+    // JS: the selector — VERBATIM (id-selector with hash).
+    query_selector("#tabs-newtab-button")
+}
+
+/// Clean-room `get #scrollToTabButton()` (`ZenSpace.mjs:424-429`,
+/// Q2544): the memoized scroll-to-tab button query —
+/// `this.#scrollToTabButtonElement ??= this.querySelector(
+/// ".zen-workspace-scroll-to-tab")`. The `??=` SHORT-CIRCUITS on a
+/// NON-NULLISH cache (P5a: the query never fires); a NULLISH cache
+/// (undefined OR null) RE-QUERIES (P5c/P5d — the QUIRK: a null
+/// query result is cached but stays nullish, so every subsequent
+/// call re-queries until an element is found). The selector is
+/// VERBATIM (class-selector with dot); the cache/query are the
+/// seams (u64 handles; None = nullish/null).
+pub fn scroll_to_tab_button(
+    cached: Option<u64>,
+    query_selector: impl FnOnce(&str) -> Option<u64>,
+) -> Option<u64> {
+    // JS: return (this.#scrollToTabButtonElement ??=
+    //        this.querySelector(".zen-workspace-scroll-to-tab"));
+    match cached {
+        // JS: the non-nullish cached element — returned as-is.
+        Some(element) => Some(element),
+        // JS: nullish (undefined or null) — the ??= queries; the
+        // host assigns the result back to the field.
+        None => {
+            // JS: the selector — VERBATIM (class-selector with dot).
+            query_selector(".zen-workspace-scroll-to-tab")
+        }
+    }
+}
+
+/// Clean-room `followOwnOverflow` (the overflow listener closure,
+/// `ZenSpace.mjs:451-455`, Q2547): the TARGET-IDENTITY guard —
+/// `if (event.target === this.scrollbox) { follow(); }`. The `===`
+/// STRICT equality on the element handles (P6a/P6b/P6c: a foreign
+/// target is silent — the listener is registered on the scrollbox
+/// but guards re-dispatched events). The follow effect is the
+/// Q2546 seam (`follow = () => this.#watchSelectedTab()`, :450 —
+/// the lambda-tail row).
+pub fn follow_own_overflow(event_target: u64, scrollbox: u64, follow: impl FnOnce()) {
+    // JS: if (event.target === this.scrollbox) {
+    if event_target == scrollbox {
+        // JS: follow();
+        follow();
+    }
+}
