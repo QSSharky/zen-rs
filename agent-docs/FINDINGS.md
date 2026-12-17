@@ -3453,3 +3453,59 @@
   batch-специфичными деталями — переписано + перепроверено 0).
 - **Бэкап**: pre_b200_20261218_0248 (manager_getters.rs + mod.rs +
   доки + RESTORE_HEAD 9663d4c); git-tracked файлы — pre-состояние = HEAD.
+
+## B201 (2026-12-18): ZenGlanceManager.mjs predicate/util family Q1254+Q1255+Q1252+Q1273+Q1281+Q1300 — 6 портов / 1 файл (manager_accessors.rs хвост; :1123/:1137/:1054/:1549/:1746/:2152)
+- **Порты**: can_close_glance (:1123, s=8 — leading-# сброшен (B171);
+  !((animating && !onTabClose) || !currentBrowser || (animatingOpen &&
+  !onTabClose) || duringOpening) — ||-цепочка blocked-ног над ЧЕТЫРЬЯМИ
+  полями менеджера (host-входы, без швов); порт несёт НЕГАЦИЮ
+  (witness: animating/animatingOpen/duringOpening блокируют кроме
+  onTabClose; отсутствующий currentBrowser блокирует безусловно));
+  check_permit_unload (:1137, s=4 — leading-# сброшен; FFI-вызов +
+  деструктурирование { permitUnload } host-side; порт —
+  документированная форвардинг-нога (SIDE-EFFECTING шов));
+  clear_container_styles (:1054, s=5 — leading-# сброшен; read
+  style.inset ПЕРВЫМ (порядковый witness read → remove → write),
+  VERBATIM «style» (removeAttribute), inset ВОЗВРАЩАЕТСЯ к прочитанному
+  значению (тот же String)); remove_parent_background (:1549, s=5 —
+  leading-# сброшен; guard parentHasBrowser short-circuit (witness:
+  guard false → шов МОЛЧАТ) + VERBATIM «zen-glance-background»);
+  is_valid_glance_url (:1746, s=7 — leading-# сброшен; ||-цепочка
+  ТРЁХ startsWith с VERBATIM-литералами «http»/«https»/«file»; NOTE:
+  «http» — ПРЕФИКС «https» (вторая нога избыточна, но верна исходнику);
+  чистый строковый предикат, без швов); is_glance_enabled_for_search
+  (:2152, s=6 — leading-# сброшен; Services.prefs.getBoolPref-шов с
+  VERBATIM «zen.glance.enable-contextmenu-search» + VERBATIM дефолт
+  true в порту).
+- **Кластер чист**: исключений нет; все 6 имён уникальны repo-wide;
+  manager_accessors.rs БЕЗ impl-блоков (все pub fn top-level —
+  FN_RE-риск B196 отсутствует); flat re-export ×6 в glance/mod.rs.
+- **Аудит**: ×3 byte-identical; РОВНО 6 up-флипов (Q1254/Q1255/
+  Q1252/Q1273/Q1281/Q1300), 0 down; DONE 823→829; NS 2390→2384;
+  citation_r4 595→601 (+6 — чисто цитационная дельта);
+  done_unique 194 / mirror_r2 19 / simwinner_r4 15 — все три
+  СТАЦИОНАРНЫ (без дрейфа атрибуции).
+  Атрибуция manager_accessors.rs:318/343/359/382/404/417.
+- **compare-progress из корня**: 2655/1076-84-864/1779 (40.53%) —
+  Rust +6 (все новые уникальные); совпадения +6.
+- **Тесты**: +49/6 НОВЫХ бинов (784→790; suite 6093→6142/0): 8-9 на
+  функцию — in-test эталон + точные литералы («style»,
+  «zen-glance-background», «http»/«https»/«file»,
+  «zen.glance.enable-contextmenu-search» + дефолт true) + чистота
+  ×1000 + security + family-пины (gate-форма↔B199; FFI-forwarding↔
+  B198 max_essential_tabs; attribute-seam↔B200; classList-guard↔B200;
+  pref-seam↔B197 is_compact_mode (разные литералы)).
+- **Врата (B201)**: fmt clean; check 119 (дельта-0); clippy 192
+  (дельта-0; ловушку doc_lazy_continuation предвидел — ни одна ///
+  строка не начинается с дефиса); cargo audit (3 allowed —
+  baseline) + deny ok; check-network: 0 violations + self-test ok;
+  originals porcelain+diff 0/0; deepscan: UNIQ==baseline8,
+  DEEP_SCAN_BAD EMPTY (доки правлены ДО прогона — правило B197).
+- **Проба**: b201_probe.js (Node v24) PROBE_OK (формула purity url
+  исправлена до прогона: i % 5 < 3).
+- **Уроки**: (1) security-тест startsWith-префикса: «h».repeat(N) НЕ
+  начинается с «http» (нужен явный префикс «http» в длинной строке);
+  (2) purity-формулы url-массива сверять с индексной арифметикой
+  (пустая строка → false).
+- **Бэкап**: pre_b201_20261218_0257 (manager_accessors.rs + mod.rs +
+  доки + RESTORE_HEAD 226015e); git-tracked файлы — pre-состояние = HEAD.

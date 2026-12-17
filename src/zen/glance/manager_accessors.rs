@@ -305,3 +305,117 @@ pub fn store_original_position(
         None => Err(StoreOriginalPositionError),
     }
 }
+
+/// Clean-room port: the glance-close gate (`#canCloseGlance(onTabClose)`
+/// — the leading-`#` private convention DROPPED, B171 —
+/// `src/zen/glance/ZenGlanceManager.mjs:1123`, Q1254 — size 8):
+/// `return !((this._animating && !onTabClose) || !this.#currentBrowser
+/// || (this.animatingOpen && !onTabClose) || this.#duringOpening);` —
+/// the blocked-legs || chain over four manager fields (all host
+/// inputs — no seams); the port carries the NEGATION of the chain
+/// (probe P1 witness: animating/animatingOpen/duringOpening block
+/// unless onTabClose; an absent currentBrowser blocks unconditionally).
+pub fn can_close_glance(
+    animating: bool,
+    current_browser: Option<u64>,
+    animating_open: bool,
+    during_opening: bool,
+    on_tab_close: bool,
+) -> bool {
+    // JS: (this._animating && !onTabClose) || !this.#currentBrowser ||
+    //     (this.animatingOpen && !onTabClose) || this.#duringOpening
+    let blocked = (animating && !on_tab_close)
+        || current_browser.is_none()
+        || (animating_open && !on_tab_close)
+        || during_opening;
+    // JS: return !(...) — the negation IS the port's result.
+    !blocked
+}
+
+/// Clean-room port: the permit-unload reader (`#checkPermitUnload()`
+/// — the leading-`#` private convention DROPPED, B171 —
+/// `src/zen/glance/ZenGlanceManager.mjs:1137`, Q1255 — size 4):
+/// `const { permitUnload } = this.#currentBrowser.permitUnload();
+/// return permitUnload;` — the FFI call AND the destructuring resolve
+/// host-side (the seam IS the resolved `permitUnload` field —
+/// documented wiring); the port is the documented forwarding (probe
+/// P2). The leading convention: the queue row Q1255.
+pub fn check_permit_unload(permit_unload: impl FnOnce() -> bool) -> bool {
+    // JS: const { permitUnload } = this.#currentBrowser.permitUnload();
+    //     return permitUnload; — the host resolves the FFI + the
+    // destructuring; the port forwards the field value.
+    permit_unload()
+}
+
+/// Clean-room port: the container-style restorer
+/// (`#clearContainerStyles(container)` — the leading-`#` private
+/// convention DROPPED, B171 — `src/zen/glance/ZenGlanceManager.mjs:
+/// 1054`, Q1252 — size 5): `const inset = container.style.inset;
+/// container.removeAttribute("style"); container.style.inset = inset;`
+/// — the read FIRST (probe P3 order witness: read → remove → write),
+/// then the VERBATIM attribute name `style` (the removeAttribute
+/// leg), then the inset RESTORED to the read value (the same string
+/// flows back). The container handle is host-resolved.
+pub fn clear_container_styles(
+    container: u64,
+    read_inset: impl FnOnce(u64) -> String,
+    remove_attribute: impl FnOnce(u64, &str),
+    write_inset: impl FnOnce(u64, String),
+) {
+    // JS: const inset = container.style.inset; — FIRST.
+    let inset = read_inset(container);
+    // JS: container.removeAttribute("style"); — the attribute literal
+    // is VERBATIM.
+    remove_attribute(container, "style");
+    // JS: container.style.inset = inset; — the SAME value restored.
+    write_inset(container, inset);
+}
+
+/// Clean-room port: the parent-background remover
+/// (`#removeParentBackground(parentHasBrowser, browserContainer)` —
+/// the leading-`#` private convention DROPPED, B171 —
+/// `src/zen/glance/ZenGlanceManager.mjs:1549`, Q1273 — size 5):
+/// `if (parentHasBrowser) { browserContainer.classList.remove(
+/// "zen-glance-background"); }` — the guard short-circuits (probe
+/// P4: guard false → the classList seam NEVER runs); the VERBATIM
+/// class name `zen-glance-background` lives in the port.
+pub fn remove_parent_background(
+    parent_has_browser: bool,
+    browser_container: u64,
+    class_list_remove: impl FnOnce(u64, &str),
+) {
+    // JS: if (parentHasBrowser) { ... } — the guard gates the seam.
+    if parent_has_browser {
+        // JS: browserContainer.classList.remove("zen-glance-background");
+        // — the class literal is VERBATIM (hyphenated).
+        class_list_remove(browser_container, "zen-glance-background");
+    }
+}
+
+/// Clean-room port: the glance-URL validator (`#isValidGlanceUrl(urlSpec)`
+/// — the leading-`#` private convention DROPPED, B171 —
+/// `src/zen/glance/ZenGlanceManager.mjs:1746`, Q1281 — size 7):
+/// `return urlSpec.startsWith("http") || urlSpec.startsWith("https")
+/// || urlSpec.startsWith("file");` — the || chain with the THREE
+/// VERBATIM scheme literals. NOTE (probe P5): `http` is a PREFIX of
+/// `https` — the first leg already matches https URLs (the second
+/// leg is redundant but faithful to the original); a pure string
+/// predicate (no seams).
+pub fn is_valid_glance_url(url_spec: &str) -> bool {
+    // JS: urlSpec.startsWith("http") || urlSpec.startsWith("https") ||
+    //     urlSpec.startsWith("file") — the literals are VERBATIM.
+    url_spec.starts_with("http") || url_spec.starts_with("https") || url_spec.starts_with("file")
+}
+
+/// Clean-room port: the search-contextmenu pref reader
+/// (`#isGlanceEnabledForSearch()` — the leading-`#` private
+/// convention DROPPED, B171 — `src/zen/glance/ZenGlanceManager.mjs:
+/// 2152`, Q1300 — size 6): `return Services.prefs.getBoolPref(
+/// "zen.glance.enable-contextmenu-search", true);` — the pref seam
+/// receives the VERBATIM pref name AND the VERBATIM default `true`
+/// (probe P6); the Services.prefs resolution is host-side.
+pub fn is_glance_enabled_for_search(get_bool_pref: impl FnOnce(&str, bool) -> bool) -> bool {
+    // JS: Services.prefs.getBoolPref("zen.glance.enable-contextmenu-search", true)
+    // — the pref literal + the default are VERBATIM in the port.
+    get_bool_pref("zen.glance.enable-contextmenu-search", true)
+}

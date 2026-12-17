@@ -13,11 +13,12 @@ pub mod tests;
 
 pub use lib::ZenGlanceManager;
 pub use manager_accessors::{
-    current_browser, current_parent_tab, current_tab, detached_browser, get_focused_tab,
-    get_tab_or_glance_child, handle_main_command_set, last_link_click_data,
-    store_original_position, DetachedGlanceHost, GlanceCloseOptions, GlanceEntry, GlanceNode,
-    GlanceOriginalPosition, GlancePositionRecord, LastLinkClickDataStore, LinkClickDataInitial,
-    LinkClickDataPayload, StoreOriginalPositionError,
+    can_close_glance, check_permit_unload, clear_container_styles, current_browser,
+    current_parent_tab, current_tab, detached_browser, get_focused_tab, get_tab_or_glance_child,
+    handle_main_command_set, is_glance_enabled_for_search, is_valid_glance_url,
+    last_link_click_data, remove_parent_background, store_original_position, DetachedGlanceHost,
+    GlanceCloseOptions, GlanceEntry, GlanceNode, GlanceOriginalPosition, GlancePositionRecord,
+    LastLinkClickDataStore, LinkClickDataInitial, LinkClickDataPayload, StoreOriginalPositionError,
 };
 // NOTE (B175 — B173/B169 precedent): `manager_link_click_set::
 // last_link_click_data` (the SETTER direction of the Q1228/Q1229 pair)
