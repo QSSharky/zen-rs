@@ -162,3 +162,129 @@ pub fn migrate_v5(set_bool_pref: impl FnOnce(&str, bool)) {
     // JS: Services.prefs.setBoolPref("zen.site-data-panel.show-callout", true);
     set_bool_pref("zen.site-data-panel.show-callout", true);
 }
+
+// --- Q0927: _migrateV7 (ZenUIMigration.sys.mjs:194) ---
+
+/// The sidebar-blend pref key — the SAME key is checked for a
+/// user value AND read (the SINGLE SOURCE — the B178/B180
+/// precedent).
+const SIDEBAR_BLEND_PREF: &str = "widget.macos.sidebar-blend-mode.behind-window";
+
+/// Clean-room port: migration step V7 (`_migrateV7()`,
+/// `src/zen/common/sys/ZenUIMigration.sys.mjs:194`, Q0927 —
+/// size 13): the macOS vibrancy gate — when the platform IS
+/// «macosx» (the EXACT `===` comparison — «Macosx» stays
+/// silent, probe W2), the blend-mode pref HAS a user value
+/// (probe W3 — the `&&` short-circuit: a miss never reads) and
+/// its value is FALSE, the window-vibrancy pref is written
+/// `false`. The read key is addressed TWICE (has + get — one
+/// literal source); the write key + the value are port-owned.
+/// NO return. Probe b181_probe.js W1-W5, P-L, P-T2.
+pub fn migrate_v7(
+    platform: &str,
+    pref_has_user_value: impl FnOnce(&str) -> bool,
+    get_bool_pref: impl FnOnce(&str) -> bool,
+    set_bool_pref: impl FnOnce(&str, bool),
+) {
+    // JS: if (AppConstants.platform === "macosx" &&
+    //       Services.prefs.prefHasUserValue("widget.macos.sidebar-blend-mode.behind-window") &&
+    //       !Services.prefs.getBoolPref("widget.macos.sidebar-blend-mode.behind-window")) {
+    //       Services.prefs.setBoolPref("zen.widget.macos.window-vibrancy", false);
+    //     }
+    if platform == "macosx"
+        && pref_has_user_value(SIDEBAR_BLEND_PREF)
+        && !get_bool_pref(SIDEBAR_BLEND_PREF)
+    {
+        set_bool_pref("zen.widget.macos.window-vibrancy", false);
+    }
+}
+
+// --- Q0928: _migrateV8 (ZenUIMigration.sys.mjs:208) ---
+
+/// The gfx video-overlay blocklist key — the base address.
+const GFX_VIDEO_OVERLAY_PREF: &str = "gfx.blacklist.video-overlay";
+/// The failure-id companion key — base + the «.failureid»
+/// SUFFIX (a DISTINCT address — probe C4).
+const GFX_VIDEO_OVERLAY_FAILURE_ID_PREF: &str = "gfx.blacklist.video-overlay.failureid";
+
+/// Clean-room port: migration step V8 (`_migrateV8()`,
+/// `src/zen/common/sys/ZenUIMigration.sys.mjs:208`, Q0928 —
+/// size 11): the gfx blocklist clear — when the video-overlay
+/// pref HAS a user value, BOTH addresses are cleared (the base
+/// FIRST, the «.failureid» companion SECOND — probe C1) and
+/// the restart flag flips to `true`. The flag is CARRIER-STATE
+/// (the JS `this.shouldRestart` field — the B177
+/// DownloadsBatchState total-flip precedent): the port takes it
+/// as `&mut bool` and NEVER flips it to false (probe C3 — the
+/// miss path leaves it untouched). NO return. Probe
+/// b181_probe.js C1-C4, P-L, P-T2.
+pub fn migrate_v8(
+    pref_has_user_value: impl FnOnce(&str) -> bool,
+    clear_user_pref: impl Fn(&str),
+    should_restart: &mut bool,
+) {
+    // JS: if (Services.prefs.prefHasUserValue("gfx.blacklist.video-overlay")) {
+    //       Services.prefs.clearUserPref("gfx.blacklist.video-overlay");
+    //       Services.prefs.clearUserPref("gfx.blacklist.video-overlay.failureid");
+    //       this.shouldRestart = true;
+    //     }
+    if pref_has_user_value(GFX_VIDEO_OVERLAY_PREF) {
+        clear_user_pref(GFX_VIDEO_OVERLAY_PREF);
+        clear_user_pref(GFX_VIDEO_OVERLAY_FAILURE_ID_PREF);
+        *should_restart = true;
+    }
+}
+
+// --- Q0929: _migrateV9 (ZenUIMigration.sys.mjs:220) ---
+
+/// The glance activation-method key — the SAME key is seeded
+/// («alt») by the kept-table loop AND overwritten («none») by
+/// the enabled-gate (the SINGLE SOURCE — probe K3).
+const GLANCE_ACTIVATION_METHOD_PREF: &str = "zen.glance.activation-method";
+/// The glance enabled key — READ (with the `true` default) and
+/// CLEARED (the SINGLE SOURCE).
+const GLANCE_ENABLED_PREF: &str = "zen.glance.enabled";
+
+/// Clean-room port: migration step V9 (`_migrateV9()`,
+/// `src/zen/common/sys/ZenUIMigration.sys.mjs:220`, Q0929 —
+/// size 15): the glance migration — (1) the kept-table loop
+/// (the JS `Object.entries` of the ONE-entry map — the
+/// iteration order is the table order) seeds the
+/// activation-method «alt» when it has NO user value; (2) the
+/// enabled-gate — when `zen.glance.enabled` reads FALSE (the
+/// `true` default on miss) the activation-method is
+/// OVERWRITTEN «none» (the SAME key twice — last wins, probe
+/// K3 — the recorded interaction quirk); (3) BOTH prefs
+/// (glance.enabled + little-window.enabled) are CLEARED
+/// UNCONDITIONALLY (probe K4 — the order glance FIRST). Four
+/// distinct seams; every key + value is port-owned. NO return.
+/// Probe b181_probe.js K1-K5, P-L, P-T2.
+pub fn migrate_v9(
+    pref_has_user_value: impl Fn(&str) -> bool,
+    set_string_pref: impl Fn(&str, &str),
+    get_bool_pref: impl FnOnce(&str, bool) -> bool,
+    clear_user_pref: impl Fn(&str),
+) {
+    // JS: const kept = { "zen.glance.activation-method": "alt" };
+    //     for (const [pref, value] of Object.entries(kept)) {
+    //       if (!Services.prefs.prefHasUserValue(pref)) {
+    //         Services.prefs.setStringPref(pref, value);
+    //       }
+    //     }
+    //     if (!Services.prefs.getBoolPref("zen.glance.enabled", true)) {
+    //       Services.prefs.setStringPref("zen.glance.activation-method", "none");
+    //     }
+    //     Services.prefs.clearUserPref("zen.glance.enabled");
+    //     Services.prefs.clearUserPref("zen.little-window.enabled");
+    const KEPT: [(&str, &str); 1] = [(GLANCE_ACTIVATION_METHOD_PREF, "alt")];
+    for (pref, value) in KEPT {
+        if !pref_has_user_value(pref) {
+            set_string_pref(pref, value);
+        }
+    }
+    if !get_bool_pref(GLANCE_ENABLED_PREF, true) {
+        set_string_pref(GLANCE_ACTIVATION_METHOD_PREF, "none");
+    }
+    clear_user_pref(GLANCE_ENABLED_PREF);
+    clear_user_pref("zen.little-window.enabled");
+}

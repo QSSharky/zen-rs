@@ -2180,3 +2180,50 @@
 - **cp**: 2655/**997**/**84**/**790**/**1853** (37.40%→**37.55%**) — Rust +4 (все четыре
   новых pub-имена).
 - **Бэкап**: pre_b180_20261217_1935 (6 файлов + RESTORE_HEAD 878d1a5).
+
+## B181 (2026-12-17): migration-семья Q0927+Q0928+Q0929 — 3 порта / 5 файла (продолжение B180; FnOnce/Fn-урок + run-хелперы)
+- **Кластер**: steps V7/V8/V9 из ZenUIMigration.sys.mjs — :194 macOS vibrancy-gate (size 13) +
+  :208 gfx blocklist clear (11) + :220 glance migration (15). Продолжение семьи B180 (V2-V5):
+  полная семья Q0921-Q0929 теперь — NOT_STARTED только V1 (:93, size 34 — profileDir файловые
+  операции + console.warn + shouldRestart) и V6 (:156, size 37 — async-диалог SessionStore
+  promise + l10n.formatMessages + confirmEx) — оба отложены (тяжёлый FFI/async). Имена
+  _migrateV7..V9 УНИКАЛЬНЫ (multiplicity 1) → Rust migrate_v7..v9 (leading-underscore DROPPED
+  — B171/B173 прецедент).
+- **Дом**: ui_migration.rs (тот же established home, что B180; mod.rs без изменений).
+- **КВАРКИ (записаны, не исправлены)**: (1) V7 — EXACT «macosx»-сравнение («Macosx»/«macosx »
+  silent — === строгое); && SHORT-CIRCUIT (has-miss → get НЕ вызывается — W3); read-ключ
+  адресируется ДВАЖДЫ (has + get — SINGLE SOURCE const SIDEBAR_BLEND_PREF); (2) V8 —
+  carrier-STATE shouldRestart (&mut bool — B177 DownloadsBatchState total-flip прецедент):
+  флап ТОЛЬКО в true (miss-путь не трогает — C3); ДВА clear (base + «.failureid» suffix —
+  C4 distinct-адреса); (3) V9 — kept-table loop (JS Object.entries ONE-entry map — порядок
+  итерации = порядок таблицы; KEPT const [(&str,&str);1]); ИНТЕРАКЦИЯ «alt»→«none» — ОДИН
+  ключ пишется ДВАЖДЫ (last wins — K3); enabled-read default true; ДВА unconditional clear
+  (порядок: glance.enabled ПЕРВЫЙ — K4).
+- **Порты**: migrate_v7(platform, has, get, set) — все FnOnce (каждый шов ≤1 вызов);
+  migrate_v8(has: FnOnce, clear: Fn, &mut bool) — clear ×2; migrate_v9(has: Fn, set: Fn,
+  getBool: FnOnce, clear: Fn) — loop+gate. Литералы port-owned: «macosx»/
+  «widget.macos.sidebar-blend-mode.behind-window»/«zen.widget.macos.window-vibrancy»/false;
+  «gfx.blacklist.video-overlay»(+.failureid); «zen.glance.activation-method»/«alt»/«none»/
+  «zen.glance.enabled»(default true)/«zen.little-window.enabled».
+- **ГЛАВНЫЙ УРОК (FnOnce/Fn + tuple)**: (1) E0382 — FnOnce НЕЛЬЗЯ вызвать дважды (V8 clear
+  ×2, V9 loop+gate) → многоразовые швы = `impl Fn` (house-стиль B177 &dyn Fn —Fn-замыкание
+  удовлетворяет и Fn и FnOnce — наивысшая перметтивность для вызывающей стороны); одноразовые
+  = FnOnce; (2) E0596 — FnMut-параметр требует `mut`-биндинга → решено переходом на impl Fn
+  (mut не нужен); (3) Rust НЕ splat-ит кортежи в аргументы — host()-возврат раскрывается
+  run()-хелпером на месте вызова; (4) host()-сигнатура обязана объявлять ТОЧНЫЕ bounds
+  (opaque impl FnMut не пройдёт в параметр impl Fn).
+- **АУДИТ**: ×3 byte-identical (md5 297e3e79); DIFF — РОВНО 3 флипа, НОЛЬ побочных (V1/V6 не
+  тронуты); атрибуция: все 3 → ui_migration.rs (:183/:221/:262) ✓.
+- **Probe**: /tmp/opencode/b181_probe.js W1-W5/C1-C4/K1-K5+P-L+P-T2 — PROBE_OK после
+  ПРАВКИ ЗОНДА (K1/K2/K4/P-L — я забыл getBool(enabled)-вызов в общих счётчиках: 5 вызовов
+  не 4 — арифметика зонда, НЕ семантика).
+- **Tests**: +21 в 3 НОВЫХ бинах (701→704) ×7 каждый: V7 (full-gate/platform-exact/has-miss-
+  short-circuit/get-true-silent/reference-triple-match/purity ×1000/security-platform-as-data)
+  + V8 (hit-two-clears+restart/miss-silent/restart-never-false/literals-verbatim/reference-
+  fragment/purity/security-no-string-surface) + V9 (absent-alt/present-silent/alt-then-none-
+  interaction/clear-order/reference-fragment/purity/security-keys-values-port-owned).
+- **Queue**: DONE 747→**750**, NS 2466→**2463** (ровно +3/−3, ложный DONE=0); md5
+  29c91ffe→297e3e79; 3213 continuous.
+- **cp**: 2655/**1000**/**84**/**793**/**1850** (37.55%→**37.66%**) — Rust +3 (все три новых
+  pub-имена; круглое 1000!).
+- **Бэкап**: pre_b181_20261217_1943 (5 файлов + RESTORE_HEAD 34e05e9).
