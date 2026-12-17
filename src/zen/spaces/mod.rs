@@ -56,13 +56,14 @@ pub use gradient_generator::{
 pub use gradient_pipeline::{get_gradient, K_CUSTOM_GRADIENT_ANGLE};
 pub use manager_getters::{
     _hovering_sidebar, begin_session_restore_fragments, can_collect_session_restore_fragments,
-    current_window_is_syncing, get_current_essentials_container, get_current_space_container_id,
-    get_folder_root, get_workspace_from_id, get_workspaces_for_session_store,
-    initialize_workspace_navigation, is_changing_workspace, observer_function,
+    create_workspace_element, create_workspace_tabs_section, current_window_is_syncing,
+    get_current_essentials_container, get_current_space_container_id, get_folder_root,
+    get_session_restore_fragment, get_workspace_from_id, get_workspaces_for_session_store,
+    handle_initial_tab, initialize_workspace_navigation, is_changing_workspace, observer_function,
     pinned_tabs_container, private_window_or_disabled, resolve_workspace_from_clistring,
-    should_animate_essentials, space_container_id, tabbox_children, tabbox_children_without_empty,
-    workspace_element, workspace_enabled, CliWorkspaceCandidate, SessionStoreSpace,
-    WorkspaceIdInput,
+    session_restore_anchor, should_animate_essentials, space_container_id, tabbox_children,
+    tabbox_children_without_empty, workspace_element, workspace_enabled, CliWorkspaceCandidate,
+    SessionStoreSpace, WorkspaceIdInput,
 };
 // `manager_getters::log` is deliberately NOT flat re-exported: the
 // name collides with the common module's flat re-export (`log` from

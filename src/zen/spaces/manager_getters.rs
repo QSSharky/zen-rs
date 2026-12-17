@@ -13,6 +13,14 @@
 //! is caller-side; every DOM/state operation is a seam. Naming:
 //! `manager_*` module — the ZenSpaceManager accessor family, the
 //! glance `manager_accessors` precedent.
+//!
+//! B122 extended the file with the state-getter family, B123 with
+//! the workspace-lookup family, B125 with the lifecycle &
+//! session-restore family (the workspace element creation pair,
+//! the fragment-cache getter and the insertion anchor — joining
+//! the Q2658/Q2659 session-restore ports — and the initial-tab
+//! marker). Original: `src/zen/spaces/ZenSpaceManager.mjs`
+//! (:483-490, :492-499, :565-573, :613-621, :1175-1186).
 
 use super::Workspace;
 
@@ -509,4 +517,201 @@ pub fn get_workspaces_for_session_store(
     }
     // JS: return spacesForSS;
     spaces_for_ss
+}
+
+// ---- B125: lifecycle & session-restore family ----
+
+/// Clean-room `#createWorkspaceElement(workspace)`
+/// (`ZenSpaceManager.mjs:483-490`, Q2654): the workspace element
+/// creation — `document.createXULElement("zen-workspace")` with
+/// the tag VERBATIM (P1a); `workspaceWrapper.id =
+/// workspace.uuid` (property assignment, P1a); `active = true`
+/// ONLY under the STRICT `this.activeWorkspace ===
+/// workspace.uuid` comparison (P1b) — on a mismatch or a null
+/// active workspace the attribute stays ABSENT (NOT false,
+/// P1c/P1d); `"" === ""` IS a match (P1e). The element creation,
+/// the id assignment and the active assignment are seams; the
+/// comparison is the port's own logic. The `active_workspace`
+/// input mirrors the Q2670 getter (None = null/undefined).
+pub fn create_workspace_element(
+    workspace_uuid: &str,
+    active_workspace: Option<&str>,
+    create_xul_element: impl FnOnce(&str) -> u64,
+    set_id: impl FnOnce(u64, &str),
+    set_active: impl FnOnce(u64),
+) -> u64 {
+    // JS: const workspaceWrapper =
+    //       document.createXULElement("zen-workspace");
+    let workspace_wrapper = create_xul_element("zen-workspace");
+    // JS: workspaceWrapper.id = workspace.uuid;
+    set_id(workspace_wrapper, workspace_uuid);
+    // JS: if (this.activeWorkspace === workspace.uuid) {
+    //       workspaceWrapper.active = true;
+    //     }
+    if active_workspace == Some(workspace_uuid) {
+        set_active(workspace_wrapper);
+    }
+    // JS: return workspaceWrapper;
+    workspace_wrapper
+}
+
+/// Clean-room `#createWorkspaceTabsSection(workspace, tabs = [])`
+/// (`ZenSpaceManager.mjs:492-499`, Q2655): the tabs-section
+/// creation — the element via the Q2654 family member (P6a: the
+/// id/active legs apply), appended into
+/// `document.getElementById("tabbrowser-arrowscrollbox")` — the
+/// selector takes the id WITHOUT the hash (P2b — contrast the
+/// Q2543 `querySelector("#...")`), then
+/// `#organizeTabsToWorkspaceSections(workspace, workspaceWrapper,
+/// tabs)` (the Q2656 row — a seam) under the `tabs = []` DEFAULT
+/// parameter (P2c), then `workspaceWrapper.checkPinsExistence()`.
+/// The effect ORDER is pinned (P2a: create → getById → append →
+/// organize → checkPins). The getElementById null leg (appendChild
+/// would throw) is OUT OF SCOPE — the seam is total by contract.
+// The argument count is the seam count (the original's four
+// collaborators + the workspace inputs) — the update_ops.rs
+// precedent for seam-heavy ports.
+#[allow(clippy::too_many_arguments)]
+pub fn create_workspace_tabs_section(
+    workspace_uuid: &str,
+    active_workspace: Option<&str>,
+    tabs: Option<&[u64]>,
+    create_xul_element: impl FnOnce(&str) -> u64,
+    set_id: impl FnOnce(u64, &str),
+    set_active: impl FnOnce(u64),
+    get_arrowscrollbox: impl FnOnce(&str) -> u64,
+    append_child: impl FnOnce(u64, u64),
+    organize_tabs: impl FnOnce(&str, u64, &[u64]),
+    check_pins_existence: impl FnOnce(u64),
+) {
+    // JS: const workspaceWrapper = this.#createWorkspaceElement(workspace);
+    let workspace_wrapper = create_workspace_element(
+        workspace_uuid,
+        active_workspace,
+        create_xul_element,
+        set_id,
+        set_active,
+    );
+    // JS: document
+    //       .getElementById("tabbrowser-arrowscrollbox")
+    //       .appendChild(workspaceWrapper);
+    let arrowscrollbox = get_arrowscrollbox("tabbrowser-arrowscrollbox");
+    append_child(arrowscrollbox, workspace_wrapper);
+    // JS: this.#organizeTabsToWorkspaceSections(workspace, workspaceWrapper, tabs);
+    // JS: the `tabs = []` default parameter (P2c).
+    let tabs = tabs.unwrap_or(&[]);
+    organize_tabs(workspace_uuid, workspace_wrapper, tabs);
+    // JS: workspaceWrapper.checkPinsExistence();
+    check_pins_existence(workspace_wrapper);
+}
+
+/// Clean-room `getSessionRestoreFragment(aTabData)`
+/// (`ZenSpaceManager.mjs:565-573`, Q2660): the fragment cache —
+/// the container resolved by `#sessionRestoreContainer` (the Q2662
+/// row, P6b — the caller-side input here); the Map get; the
+/// `!fragment` falsy check — a DocumentFragment object is ALWAYS
+/// truthy, so the falsy leg ≡ the Map miss (undefined, P3d); on
+/// the miss `document.createDocumentFragment()` +
+/// `set(container, fragment)` (P3a); the hit returns the cached
+/// fragment with NO create and NO set (P3b/P3c — one fragment per
+/// container). The store is the seam (Some = present, None = miss;
+/// the handle value itself is never truthiness-tested — contrast
+/// the JS falsy check on an always-truthy object).
+pub fn get_session_restore_fragment(
+    container: u64,
+    get_fragment: impl FnOnce(u64) -> Option<u64>,
+    create_document_fragment: impl FnOnce() -> u64,
+    set_fragment: impl FnOnce(u64, u64),
+) -> u64 {
+    // JS: let fragment = this.#sessionRestoreFragments.get(container);
+    // JS: if (!fragment) { ... } — a fragment object is ALWAYS
+    // truthy: the falsy leg ≡ the Map miss (P3d).
+    // JS: return fragment; — the match IS the return expression.
+    match get_fragment(container) {
+        // JS: the truthy cached fragment — returned as-is (P3b).
+        Some(fragment) => fragment,
+        // JS: the miss — create + cache + return (P3a).
+        None => {
+            // JS: fragment = document.createDocumentFragment();
+            let fragment = create_document_fragment();
+            // JS: this.#sessionRestoreFragments.set(container, fragment);
+            set_fragment(container, fragment);
+            fragment
+        }
+    }
+}
+
+/// Clean-room `#sessionRestoreAnchor(aContainer)`
+/// (`ZenSpaceManager.mjs:613-621`, Q2663): the insertion anchor —
+/// the essentials container gets NULL (P4a: essentials are shared
+/// between spaces, so a restore only ever ADDS to what is already
+/// there); every other section gets `firstChild` (P4c: the
+/// restored tabs go in FRONT of whatever the window started with —
+/// the startup tab belongs at the end). BOTH legs can yield null —
+/// an empty section's firstChild is null (P4d; the
+/// insertBefore(fragment, null) append is host-side). The class
+/// literal "zen-essentials-container" is VERBATIM (P4b). The
+/// anchor feeds the Q2661 flush `insertBefore` (family note).
+pub fn session_restore_anchor(
+    container: u64,
+    class_list_contains: impl FnOnce(u64, &str) -> bool,
+    first_child: impl FnOnce(u64) -> Option<u64>,
+) -> Option<u64> {
+    // JS: if (aContainer.classList.contains("zen-essentials-container")) {
+    if class_list_contains(container, "zen-essentials-container") {
+        // JS: return null;
+        return None;
+    }
+    // JS: return aContainer.firstChild;
+    first_child(container)
+}
+
+/// Clean-room `handleInitialTab(tab, isEmpty)`
+/// (`ZenSpaceManager.mjs:1175-1186`, Q2689): the initial-tab
+/// marking — the DISJUNCTION guard (`gZenUIManager.testingEnabled
+/// || !this.workspaceEnabled` → early return, P5a/P5b; the second
+/// leg mirrors the Q2677 workspace_enabled B122 sibling, P6c; the
+/// testingEnabled flag is the ambient global — a parameter); the
+/// isEmpty leg marks `tab._markedForReplacement = true` + stores
+/// `_tabToRemoveForEmpty` (P5c); the else leg stores `_initialTab`
+/// and sets `_veryPossiblyEmpty = isEmpty` — THE QUIRK: inside the
+/// else leg isEmpty is FALSY, so the field receives the falsy
+/// value as-is (P5d/P5e — the port's bool domain collapses falsy
+/// to false). The cleanup (:1014 — separate row) deletes both
+/// fields later (P6d). The tab handle and the field stores are
+/// seams; the guard and the branch are the port's own logic.
+// The argument count is the seam count (the two guard flags + the
+// four field stores) — the update_ops.rs precedent for
+// seam-heavy ports.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_initial_tab(
+    tab: u64,
+    is_empty: bool,
+    testing_enabled: bool,
+    workspace_enabled: bool,
+    mark_for_replacement: impl FnOnce(u64),
+    set_tab_to_remove_for_empty: impl FnOnce(u64),
+    set_initial_tab: impl FnOnce(u64),
+    set_very_possibly_empty: impl FnOnce(u64, bool),
+) {
+    // JS: if (gZenUIManager.testingEnabled || !this.workspaceEnabled) {
+    //       return;
+    //     }
+    if testing_enabled || !workspace_enabled {
+        return;
+    }
+    // JS: if (isEmpty) {
+    if is_empty {
+        // JS: tab._markedForReplacement = true;
+        mark_for_replacement(tab);
+        // JS: this._tabToRemoveForEmpty = tab;
+        set_tab_to_remove_for_empty(tab);
+    } else {
+        // JS: this._initialTab = tab;
+        set_initial_tab(tab);
+        // JS: this._initialTab._veryPossiblyEmpty = isEmpty;
+        // JS: THE QUIRK — in the else leg isEmpty is falsy (P5d);
+        // the port's bool domain assigns false.
+        set_very_possibly_empty(tab, is_empty);
+    }
 }
