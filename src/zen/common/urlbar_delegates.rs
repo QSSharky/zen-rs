@@ -112,3 +112,62 @@ pub fn matches_close_token(
 ) -> bool {
     matches_close_token(close_token, event)
 }
+
+// --- Q0812: _isOwner (ZenUIManager.mjs:622) ---
+
+/// Clean-room `_isOwner(closeSeq)`. Original
+/// `src/zen/common/modules/ZenUIManager.mjs:622-624` (Q0812 — size 3):
+/// the ownership-delegation of the `#urlbar` host state — `this.#urlbar
+/// .isOwner(closeSeq)`. The leading-underscore private convention is
+/// DROPPED by the port (the `_initImportExport` marketplace precedent);
+/// `closeSeq` forwards VERBATIM (probe I1/I2 — no coercion, boundary
+/// values included); the answer passes back VERBATIM (probe I2); ONE
+/// hop per call, nothing cached (probe I3); the `#urlbar` host is
+/// injected as the seam, never fabricated (probe I4). Probe
+/// b171_probe.js I1–I4, P-I.
+pub fn is_owner(close_seq: u32, is_owner: impl FnOnce(u32) -> bool) -> bool {
+    // JS: return this.#urlbar.isOwner(closeSeq);
+    is_owner(close_seq)
+}
+
+// --- Q0819: generateUuidv4 (ZenUIManager.mjs:653) ---
+
+/// Clean-room `generateUuidv4()`. Original
+/// `src/zen/common/modules/ZenUIManager.mjs:653-655` (Q0819 — size 3):
+/// `Services.uuid.generateUUID().toString()` — a TWO-HOP host chain:
+/// hop 1 `generateUUID()` yields the NSUUID handle (opaque `u64`
+/// marker — the uuid string format is HOST behaviour, NOT modelled);
+/// hop 2 `.toString()` renders it. The port pins the chain ORDER
+/// (hop 1 before hop 2 — probe G1), the handle forwarding (toString
+/// receives EXACTLY the hop-1 handle — probe G2), the VERBATIM answer
+/// (the port NEVER fabricates a uuid string — probe G3) and the ZERO
+/// input surface (probe G4). The two seams are injected separately so
+/// the hop structure stays observable. Probe b171_probe.js G1–G4, P-G.
+pub fn generate_uuidv4(
+    generate_uuid: impl FnOnce() -> u64,
+    uuid_to_string: impl FnOnce(u64) -> String,
+) -> String {
+    // JS: return Services.uuid.generateUUID().toString();
+    uuid_to_string(generate_uuid())
+}
+
+// --- Q0823: update (ZenUIManager.mjs:694) ---
+
+/// Clean-room `update(visible)`. Original
+/// `src/zen/common/modules/ZenUIManager.mjs:694-696` (Q0823 — size 3):
+/// the bookmark-collapse listener closure —
+/// `document.documentElement.toggleAttribute("zen-has-bookmarks",
+/// visible)`. The attribute literal «zen-has-bookmarks» is port-owned
+/// VERBATIM (dashes NOT underscores; probe U1); `visible` forwards
+/// VERBATIM both polarities (probe U2); ONE hop, NO return (JS
+/// undefined → `()` — probe U3); the seam kind is pinned (probe U4).
+/// NOTE — the canonical name COLLIDES with the about module's `update`
+/// (a DIFFERENT unit — `about::update` reaches the zen level via the
+/// about glob): this port is NOT re-exported at the common level (the
+/// ambiguous-glob warning lesson, B167) — reached via the full module
+/// path `common::urlbar_delegates::update`, exactly as the test binary
+/// and the audit attribution use. Probe b171_probe.js U1–U4, P-U.
+pub fn update(visible: bool, toggle_attribute: impl FnOnce(&str, bool)) {
+    // JS: document.documentElement.toggleAttribute("zen-has-bookmarks", visible);
+    toggle_attribute("zen-has-bookmarks", visible);
+}

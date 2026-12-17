@@ -1733,3 +1733,44 @@
   name-set дедуп ×3 порта).
 - **Бэкап**: pre_b170 (suite-гонка стартовала раньше бэкапа — source-файлы suite не
   меняет; RESTORE_HEAD e07dfc0 = пред-B170 состояние восстанавливает git).
+
+## B171 (2026-12-17): ZenUIManager-триада Q0812+Q0819+Q0823 — 3 порта / 1 файл (urlbar_delegates.rs — established home расширен)
+- **Кластер**: три size-3 юнита из ОДНОГО файла ZenUIManager.mjs (delegate-слой над #urlbar +
+  два несмежных однострочника). Scout отсёк Q0636 requestDraw (приватный #requestDraw с
+  #rafId-state — анимационное семейство, QUESTIONS-27 отложено) и взял чистые делегаты.
+  Established home: urlbar_delegates.rs (уже несёт Q0691/Q0693-Q0697 делегаты того же файла —
+  новый модуль не создавался); стиль файла — seam ПАРАМЕТРОМ (closure-injection прецедент B005/B006).
+- **Порт is_owner** (urlbar_delegates.rs:128, 1 шов): `_isOwner(closeSeq)` — ведущее
+  подчёркивание СНЯТО портом (_initImportExport marketplace-прецедент); #urlbar host state →
+  шов; close_seq форвардится VERBATIM (u32 — urlbar-lib-тип; границы 0/u32::MAX — I2); ответ
+  VERBATIM обе полярности; one-hop без кэша (I3).
+- **Порт generate_uuidv4** (urlbar_delegates.rs:146, 2 шва — ЕДИНСТВЕННЫЙ ДВУХШВОВЫЙ порт
+  батча): `Services.uuid.generateUUID().toString()` — TWO-HOP chain: hop1 generateUUID() →
+  NSUUID-handle (opaque u64-маркер; формат uuid-строки = HOST-поведение, НЕ моделируется);
+  hop2 .toString(). Пины: ORDER (hop1 до hop2 — G1), handle-forwarding (toString получает
+  РОВНО hop1-handle — G2), VERBATIM-ответ (порт НИКОГДА не фабрикует uuid-текст — G3),
+  zero-input (G4). Два шва раздельно — hop-структура наблюдаема.
+- **Порт update** (urlbar_delegates.rs:170, 1 шов): bookmark-collapse closure —
+  toggleAttribute("zen-has-bookmarks", visible); литерал VERBATIM (дефисы НЕ подчёркивания —
+  U1); visible обе полярности VERBATIM (U2); возврата НЕТ (U3); seam-kind пин (U4 —
+  только toggleAttribute). НЕ реэкспортируется на common-уровне: коллизия с about::update
+  (about::* → zen-уровень; ambiguous-glob урок B167 превентивно; NOTE в common/mod.rs);
+  full-модульный путь для теста+аудита.
+- **Probe**: /tmp/opencode/b171_probe.js (Node v24) I1-I4+P-I / G1-G4+P-G / U1-U4+P-U / P-T2
+  → PROBE_OK с ПЕРВОГО прогона (zero probe-side фиксов — первый батч с нуля после B170).
+- **Tests**: +22 в 3 НОВЫХ бинах (672→675): ×7 is_owner (forward/answer/once/matrix-8/
+  purity ×1000/security-bool-only/family) + ×7 generate_uuidv4 (order/handle/verbatim/
+  matrix-6/purity ×1000/zero-input/family) + ×8 update (literal/polarities/once/matrix-2/
+  purity ×1000/security/seam-kind/security-extra/family — security-пин РАЗДЕЛЁН на два
+  теста: no-extra-surface + seam-kind). Тест-сайд фиксы (накопленный B169-урок): E0308 is_owner-шов
+  () vs bool ×3 family-теста; E0382 превентивно l3-два-захвата в update-family (до компиляции).
+- **AUDIT**: ×3 byte-identical (md5 68cfe0e9); Q0812→urlbar_delegates.rs:128 ✓, Q0819→
+  :146 ✓, Q0823→:170 ✓ — эксклюзия update НЕ сломала атрибуцию (full-модульные импорты +
+  own-row цитаты; name-only конвенция B169 отработала снова).
+- **Queue**: DONE 715→**718**, NS 2498→**2495** (ровно +3/−3, ложный DONE=0); md5
+  17847c69→68cfe0e9; 3213 continuous.
+- **cp**: 2655/**985**/**80**/**779**/**1864** (**37.06%→37.10%**) — Rust +1
+  (generate_uuidv4 — НОВОЕ имя; is_owner уже числился в name-set через urlbar-lib-метод,
+  update через about-порт → name-set дедуп ×2 порта; direct 80 Δ0).
+- **Бэкап**: pre_b171 (suite-гонка стартовала раньше бэкапа — source suite не меняет;
+  RESTORE_HEAD = пред-B171 HEAD восстанавливает git).

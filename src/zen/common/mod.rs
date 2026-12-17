@@ -64,9 +64,18 @@ pub use toast_delegates::{hide_toast, show_toast, ToastShowOptions, ToastShowPro
 pub use toast_manager::{schedule_hide, TimerHandle, ToastHideCallback, ToastTimeoutStore};
 pub use ui_migration::{clear_variables, MIGRATION_VERSION};
 pub use urlbar_delegates::{
-    enable_commands_mode, get_open_uilink_where, matches_close_token, on_urlbar_close,
-    on_urlbar_open, revert_urlbar, CloseToken, CommandsModeEvent, MozBrowser, UrlbarClosedEvent,
+    enable_commands_mode, generate_uuidv4, get_open_uilink_where, is_owner, matches_close_token,
+    on_urlbar_close, on_urlbar_open, revert_urlbar, CloseToken, CommandsModeEvent, MozBrowser,
+    UrlbarClosedEvent,
 };
+// (NOTE — B171: `update` (Q0823) is NOT re-exported at the common
+// level — the about module already exports a same-named free
+// function (a DIFFERENT unit) and a level re-export would fire the
+// ambiguous glob warning at the zen level (the B167 lesson). The
+// Q0823 port is reached via the full module path
+// `common::urlbar_delegates::update` — exactly what the test binary
+// and the audit attribution use. `is_owner`/`generate_uuidv4` are
+// collision-free and ARE re-exported.)
 pub use vertical_tabs_manager::{
     navigator_toolbox, rebuild_urlbar_menus, toggle_expand, NavToolbox, URLBar,
 };
