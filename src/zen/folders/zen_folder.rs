@@ -982,3 +982,185 @@ pub fn on_tab_select(
     // JS: gBrowser.tabContainer._invalidateCachedTabs();
     invalidate_cached_tabs();
 }
+
+/// Clean-room `#initMoveTabToFolder()` (Q1119 —
+/// `src/zen/folders/ZenFolders.mjs:252`, size 60): the move-to-
+/// folder menu wiring — the menu lookup («context_zenMoveToFolder»
+/// VERBATIM) + the THREE listener registrations IN ORDER
+/// (popupshowing → popuphidden → command — literals VERBATIM).
+/// The listener BODIES are PORT-OWNED (the B150/B069
+/// init_links/init_updater precedent — `Box<dyn FnMut(u64) +
+/// 'static>`; the boxes fire REPEATEDLY — the listeners persist:
+/// no `{once: true}`, no self-removal — the FnMut shape). The
+/// tabs ternary (`contextTab?.multiselected ? selectedTabs :
+/// [contextTab]`) is PORT logic needed by TWO closures — the
+/// Rust ownership forbids sharing impl-Fn seams between two
+/// boxed closures → the trio is DUPLICATED (the QUESTIONS.md
+/// Q25 default: full port ownership + duplication; flat-seams-
+/// only convention). The Q1120 filter sibling (Q1120 —
+/// `callbacks_ops::filter`) is FAMILY-COMPOSED (the B150
+/// precedent — the five filter seams forwarded with `&mut`
+/// reborrows). The `contextTab` NULL quirk (`[null]` singleton
+/// branch) — the host contract (the context menu opens on a
+/// tab; the defined-handle carrier, the B096 ambient precedent)
+/// — recorded in FINDINGS. 29 args — the too-many-arguments
+/// precedent (QUESTIONS.md Q25). Probe b159_probe.js M1–M9,
+/// P20–P21.
+#[allow(clippy::too_many_arguments)] // 29 flat seams — QUESTIONS.md Q25 (the flat-seams-only convention).
+pub fn init_move_tab_to_folder(
+    // — the registration level —
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    add_event_listener: impl Fn(u64, &str, Box<dyn FnMut(u64) + 'static>),
+    // — the popupshowing body (FIRE-time seams) —
+    query_selector: impl Fn(u64, &str) -> u64 + 'static,
+    get_context_tab: impl Fn() -> u64 + 'static,
+    is_multiselected: impl Fn(u64) -> bool + 'static,
+    get_selected_tabs: impl Fn() -> Vec<u64> + 'static,
+    get_tab_groups: impl Fn() -> Vec<u64> + 'static,
+    // — the Q1120 filter composition (family-forwarded) —
+    mut is_zen_folder: impl FnMut(u64) -> bool + 'static,
+    mut is_live_folder: impl FnMut(u64) -> bool + 'static,
+    mut get_space_id: impl FnMut(u64, &str) -> Option<u64> + 'static,
+    mut get_active_workspace: impl FnMut() -> Option<u64> + 'static,
+    mut get_tab_group: impl FnMut(u64) -> Option<u64> + 'static,
+    // — the popupshowing menu-item build —
+    set_hidden: impl Fn(u64, bool) + 'static,
+    get_icon_url: impl Fn(u64) -> Option<String> + 'static,
+    create_xule_element: impl Fn(&str) -> u64 + 'static,
+    get_label: impl Fn(u64) -> String + 'static,
+    set_attribute: impl Fn(u64, &str, &str) + 'static,
+    class_list_add: impl Fn(u64, &str) + 'static,
+    set_group: impl Fn(u64, u64) + 'static,
+    before: impl Fn(u64, u64) + 'static,
+    // — the popuphidden body —
+    query_selector_all: impl Fn(u64, &str) -> Vec<u64> + 'static,
+    delete_group: impl Fn(u64) + 'static,
+    remove: impl Fn(u64) + 'static,
+    // — the command body (the tabs trio DUPLICATED — the Q25
+    // ownership fork: the second closure needs its own copies.)
+    class_list_contains: impl Fn(u64, &str) -> bool + 'static,
+    get_target_group: impl Fn(u64) -> Option<u64> + 'static,
+    get_context_tab_command: impl Fn() -> u64 + 'static,
+    is_multiselected_command: impl Fn(u64) -> bool + 'static,
+    get_selected_tabs_command: impl Fn() -> Vec<u64> + 'static,
+    add_tabs_to_group: impl Fn(u64, Vec<u64>) + 'static,
+) {
+    // JS: const moveTabToFolderMenu = document.getElementById(
+    //       "context_zenMoveToFolder");
+    let menu = get_element_by_id("context_zenMoveToFolder");
+    // JS: moveTabToFolderMenu.addEventListener("popupshowing", () => {...});
+    let menu_showing = menu;
+    add_event_listener(
+        menu,
+        "popupshowing",
+        Box::new(move |event_handle: u64| {
+            // (the popupshowing body IGNORES the event handle —
+            // the JS closure takes no parameter.)
+            let _ = event_handle;
+            // JS: const separator = moveTabToFolderMenu.querySelector("menuseparator");
+            let separator = query_selector(menu_showing, "menuseparator");
+            // JS: let tabs = TabContextMenu.contextTab?.multiselected
+            //       ? gBrowser.selectedTabs
+            //       : [TabContextMenu.contextTab];
+            let context_tab = get_context_tab();
+            let tabs = if is_multiselected(context_tab) {
+                get_selected_tabs()
+            } else {
+                vec![context_tab]
+            };
+            // JS: let groups = gBrowser.tabGroups.filter(group => {...});
+            // (the Q1120 sibling FAMILY-COMPOSED — the seams
+            // forwarded with &mut reborrows.)
+            let tab_groups = get_tab_groups();
+            let groups = super::callbacks_ops::filter(
+                &tab_groups,
+                &tabs,
+                &mut is_zen_folder,
+                &mut is_live_folder,
+                &mut get_space_id,
+                &mut get_active_workspace,
+                &mut get_tab_group,
+            );
+            // JS: separator.hidden = groups.length === 0;
+            set_hidden(separator, groups.is_empty());
+            // JS: for (const group of groups) {...}
+            for &group in &groups {
+                // JS: const icon = group.iconURL;
+                let icon = get_icon_url(group);
+                // JS: const menuItem = document.createXULElement("menuitem");
+                let menu_item = create_xule_element("menuitem");
+                // JS: menuItem.setAttribute("label", group.label);
+                let label = get_label(group);
+                set_attribute(menu_item, "label", &label);
+                // JS: menuItem.classList.add("context-zen-move-to-folder-item");
+                class_list_add(menu_item, "context-zen-move-to-folder-item");
+                // JS: if (icon) {
+                //       menuItem.setAttribute("image", icon);
+                //     }
+                // (the host contract: the falsy iconURL (null/
+                // undefined/empty) arrives as None.)
+                if let Some(icon) = icon {
+                    set_attribute(menu_item, "image", &icon);
+                }
+                // JS: menuItem._group = group;
+                set_group(menu_item, group);
+                // JS: separator.before(menuItem);
+                before(separator, menu_item);
+            }
+        }),
+    );
+    // JS: moveTabToFolderMenu.addEventListener("popuphidden", () => {...});
+    let menu_hidden = menu;
+    add_event_listener(
+        menu,
+        "popuphidden",
+        Box::new(move |event_handle: u64| {
+            let _ = event_handle;
+            // JS: const items = moveTabToFolderMenu.querySelectorAll(
+            //       ".context-zen-move-to-folder-item");
+            let items = query_selector_all(menu_hidden, ".context-zen-move-to-folder-item");
+            // JS: for (const item of items) {
+            //       delete item._group;
+            //       item.remove();
+            //     }
+            for &item in &items {
+                delete_group(item);
+                remove(item);
+            }
+        }),
+    );
+    // JS: moveTabToFolderMenu.addEventListener("command", event => {...});
+    add_event_listener(
+        menu,
+        "command",
+        Box::new(move |event_target: u64| {
+            // JS: if (!event.target.classList.contains("context-zen-move-to-folder-item")) {
+            //       return;
+            //     }
+            if !class_list_contains(event_target, "context-zen-move-to-folder-item") {
+                return;
+            }
+            // JS: const group = event.target._group;
+            //     if (!group) {
+            //       return;
+            //     }
+            let group = match get_target_group(event_target) {
+                Some(g) => g,
+                None => return,
+            };
+            // JS: let tabs = TabContextMenu.contextTab?.multiselected
+            //       ? gBrowser.selectedTabs
+            //       : [TabContextMenu.contextTab];
+            // (the SECOND computation — the duplicated trio, the
+            // Q25 fork.)
+            let context_tab = get_context_tab_command();
+            let tabs = if is_multiselected_command(context_tab) {
+                get_selected_tabs_command()
+            } else {
+                vec![context_tab]
+            };
+            // JS: group.addTabs(tabs);
+            add_tabs_to_group(group, tabs);
+        }),
+    );
+}

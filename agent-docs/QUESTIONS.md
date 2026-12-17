@@ -111,3 +111,15 @@ default, допущение явно фиксируется в доках/код
   22. B109 R4a import-path affinity — ФИКС ОДОБРЕН;
   23. B109 pass-2 cross-module — принять как есть (модульная близость не в семантике pass 2);
   24. B126 Q2669 addEventListener — non-portable call-site артефакт, текущее лечение.
+  25. B159 Q1119 initMoveTabToFolder — 29 flat-швов vs seam-структура vs host-композиция tabs-тернарника:
+     Fork: функция size 60 — ТРИ listener-замыкания (popupshowing/popuphidden/command) с port-owned
+     телами (B150/B069-прецедент init_links/init_updater: Box<dyn FnMut + 'static>); tabs-тернарник
+     (contextTab?.multiselected ? selectedTabs : [contextTab]) нужен ДВУМ замыканиям — Rust-ownership
+     не даёт шарить impl-Fn-швы между двумя boxed-замыканиями.
+     Выбрано по умолчанию: ПОЛНОЕ владение портом + ДУБЛИРОВАНИЕ tabs-трио во второй раз
+     (29 flat-arg, allow(too_many_arguments)) — консистентно с flat-швами-only (seam-структур
+     в кодовой базе НЕТ — прецедентов 0; too_many_arguments использован 47 раз); тернарник остаётся
+     PORT-ЛОГИКОЙ (B150: port-owned listener logic), дублирование механистично в harness.
+     Альтернативы отклонены: (a) seam-структура — новая конвенция без прецедентов; (b) tabs-тернарник
+     host-швом — потеря port-owned control flow; (c) Rc-шеринг швов — Rc<T: Fn> не реализует Call на
+     stable, ломает flat-конвенцию. Статус: OPEN (default выбран — работа продолжается).
