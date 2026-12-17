@@ -372,3 +372,110 @@ pub fn remove_picker_observer(
     // JS: this.#pickerObserverAdded = false; — the flag write.
     mark_removed();
 }
+
+// --- B209: the editor UI utility family (ZenBoostsEditor.mjs :75/:344/
+// --- :867/:299) — Q0450/Q0462/Q0490/Q0459. DEFERRED (QUESTIONS.md #7):
+// --- Q0453 uninit (canon occupied ×2 — media + sessionstore ports).
+
+/// Clean-room port: the ZenBoosts actor getter
+/// (`get zenBoostsParent()` — `src/zen/boosts/ZenBoostsEditor.mjs:75`,
+/// Q0450 — size 7): `const actor = this.linkedBrowser.browsingContext
+/// .currentWindowGlobal.getActor("ZenBoosts"); return actor;` — the
+/// chain resolution is host-side (the seam IS the resolved actor
+/// handle — the documented-forwarding shape); the port carries the
+/// VERBATIM actor name "ZenBoosts" (probe P1 witness: the seam
+/// receives it; the handle forwards unchanged). The B206
+/// downloads_list_wrapper shape (literal-in-port + forwarder).
+pub fn zen_boosts_parent(get_actor: impl FnOnce(&str) -> u64) -> u64 {
+    // JS: ...currentWindowGlobal.getActor("ZenBoosts"); — the actor
+    // name literal is VERBATIM (PascalCase, no separator).
+    get_actor("ZenBoosts")
+}
+
+/// Clean-room port: the code-button visual updater
+/// (`onUpdateCodeButtonVisual()` — `src/zen/boosts/ZenBoostsEditor.mjs:344`,
+/// Q0462 — size 5): `const button = this.doc.getElementById
+/// ("zen-boost-code"); const hasCode = Boolean(this.currentBoostData?
+/// .customCSS?.trim()); button.setAttribute("enabled", hasCode ?
+/// "true" : "false");` — SYNC (NO await — DISTINCT from the B207
+/// onUpdatePickerButtonVisual async form; the port orchestrates the
+/// TWO legs get → set); the hasCode TRIM + emptiness logic IS
+/// port-side (probe P2: null/undefined/empty/whitespace-only all
+/// FALSE; any non-empty trimmed text TRUE — the JS Boolean of a
+/// trimmed string); the element id + the attribute name + the
+/// "true"/"false" STRINGS are VERBATIM (the same string literals as
+/// the B207 picker port — the sibling visual updaters).
+pub fn on_update_code_button_visual(
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    custom_css: Option<&str>,
+    set_attribute: impl FnOnce(u64, &str, &str),
+) {
+    // JS: const button = this.doc.getElementById("zen-boost-code");
+    // — FIRST leg; the id literal is VERBATIM (hyphenated).
+    let button = get_element_by_id("zen-boost-code");
+    // JS: const hasCode = Boolean(this.currentBoostData?.customCSS
+    // ?.trim()); — the TRIM + emptiness test (None stands for the
+    // null/undefined chain break; the empty trimmed string is
+    // falsy).
+    let has_code = custom_css
+        .map(str::trim)
+        .is_some_and(|trimmed| !trimmed.is_empty());
+    // JS: button.setAttribute("enabled", hasCode ? "true" : "false");
+    // — SECOND leg; the attr name + the STRING values are VERBATIM.
+    set_attribute(button, "enabled", if has_code { "true" } else { "false" });
+}
+
+/// Clean-room port: the advanced-color-options popup opener
+/// (`openAdvancedColorOptions(event)` — `src/zen/boosts/ZenBoostsEditor
+/// .mjs:867`, Q0490 — size 6): `const panel = this.doc.getElementById
+/// ("zen-boost-advanced-color-options-panel"); panel.openPopup
+/// (event.target, "bottomcenter topcenter", 0, 2);` — the TWO legs
+/// (get → openPopup) with THREE VERBATIM literals (the panel id, the
+/// anchor string "bottomcenter topcenter", the numeric offsets 0/2 —
+/// probe P3: all three reach the seams); the event.target is the
+/// injected handle (the host resolves the DOM event).
+pub fn open_advanced_color_options(
+    target: u64,
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    open_popup: impl FnOnce(u64, u64, &str, u64, u64),
+) {
+    // JS: const panel = this.doc.getElementById("zen-boost-advanced-
+    // color-options-panel"); — FIRST leg; the id literal is VERBATIM
+    // (hyphenated, five segments).
+    let panel = get_element_by_id("zen-boost-advanced-color-options-panel");
+    // JS: panel.openPopup(event.target, "bottomcenter topcenter",
+    // 0, 2); — SECOND leg; the anchor + the offsets are VERBATIM.
+    open_popup(panel, target, "bottomcenter topcenter", 0, 2);
+}
+
+/// Clean-room port: the code inserter
+/// (`insertCode(code)` — `src/zen/boosts/ZenBoostsEditor.mjs:299`,
+/// Q0459 — size 10): `if (!code) { code = ""; } const cm =
+/// this.editorWindow._editor.codeMirror; const cursor = cm.getCursor();
+/// cm.replaceRange(code, cursor); cm.focus();` — the FALSY
+/// normalization IS port-side logic (probe P4 witness: a NULL/
+/// undefined/EMPTY code becomes "" BEFORE replaceRange — the empty
+/// string passes through as-is); the codeMirror resolution is
+/// host-side; the THREE-leg order (getCursor → replaceRange → focus)
+/// is port-side (order witness).
+pub fn insert_code(
+    code: Option<&str>,
+    get_cursor: impl FnOnce() -> u64,
+    replace_range: impl FnOnce(&str, u64),
+    focus: impl FnOnce(),
+) {
+    // JS: if (!code) { code = ""; } — the falsy normalization
+    // (null/undefined/empty all yield the empty string).
+    let effective = match code {
+        Some(c) if !c.is_empty() => c,
+        _ => "",
+    };
+    // JS: const cursor = cm.getCursor(); — FIRST leg (the cursor
+    // handle; the { line, ch } shape is host-side).
+    let cursor = get_cursor();
+    // JS: cm.replaceRange(code, cursor); — SECOND leg (the EFFECTIVE
+    // code + the cursor handle).
+    replace_range(effective, cursor);
+    // JS: cm.focus(); — THIRD leg.
+    focus();
+}

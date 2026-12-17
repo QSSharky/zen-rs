@@ -3933,3 +3933,62 @@
   подмену на forward-find).
 - **Бэкап**: pre_b208_20261218_0358 (widget.rs + mod.rs + доки +
   RESTORE_HEAD 9c687d4); git-tracked файлы — pre-состояние = HEAD.
+
+## B209 (2026-12-18): ZenBoostsEditor.mjs editor-UI utility family Q0450+Q0459+Q0462+Q0490 — 4 порта / 1 файл (editor_ops.rs хвост; :75/:344/:867/:299)
+- **Порты**: zen_boosts_parent (:75, s=7 — `get zenBoostsParent()` — чейн-резолешн host-side,
+  VERBATIM-имя актора «ZenBoosts» в порту (форма B206 downloads_list_wrapper:
+  literal-in-port + forwarder)); on_update_code_button_visual (:344, s=5 —
+  СИНХРОННЫЙ брат B207 onUpdatePickerButtonVisual (БЕЗ await-шва sendQuery —
+  witness «get,set» две ноги, не три); hasCode = Boolean(customCSS?.trim()) —
+  TRIM + emptiness логика PORT-side (4 угла: null/""/whitespace → "false";
+  текст/паденный → "true"); VERBATIM «zen-boost-code»/«enabled»/«true»/
+  «false» — те же строковые литералы, что у picker-брата); open_advanced_color_
+  options (:867, s=6 — ДВЕ ноги get → openPopup; ТРИ VERBATIM-литерала: id
+  «zen-boost-advanced-color-options-panel» (пять сегментов), anchor
+  «bottomcenter topcenter», числовые офсеты 0/2); insert_code (:299, s=10 —
+  FALSY-нормализация PORT-side (`if (!code) code = ""` — null/undefined/empty
+  → "" ДО replaceRange; NON-empty — VERBATIM БЕЗ трима (контраст с
+  code-visual TRIM!); трёхногий порядок getCursor → replaceRange → focus).
+- **Отложено (QUESTIONS.md #7)**: Q0453 uninit (:188 — канон uninit занят
+  ×2: media/lib.rs:321 Q1945 + sessionstore/zen_window_sync.rs:146 Q2098 —
+  тела РАЗНЫЕ; boosts-трёхногая форма уникальна) — политика «один канон на
+  имя» (прецеденты B197/B198/B204/B206/B208).
+- **Кластер**: 4 порта (минимум диапазона 4-6); один модуль (ZenBoostsEditor),
+  разнородные тела (forwarder/visual/popup/inserter) — «однородность» по
+  модулю+классу «editor-UI utilities»; editor_ops.rs — top-level pub fn
+  (прецедент B207-квартет); explicit re-export ×4 в boosts/mod.rs (алфавит;
+  diff после правки — урок B206-(4)); mouse-хендлеры Q0485/Q0486 вне
+  кластера (DOM-события); forEach Q0448/Q0454 — два определения одного
+  имени в оригинале (коллизия внутри файла).
+- **Аудит**: ×3 byte-identical; РОВНО 4 up-флипа (Q0450/Q0459/Q0462/Q0490),
+  0 down; DONE 864→868; NS 2349→2345; citation_r4 636→640 (+4 — прирост
+  исключительно цитационный); счётчики done_unique=194, mirror_r2=19 —
+  стабильны. Атрибуция editor_ops.rs:389/408/437/461 (sed сверена).
+- **compare-progress из корня**: 2655/1115/87/903/1740 (42.00%) — Rust +4;
+  совпадения +4; Соотношение совпадений 87/2655 (3.28%) — без изменений.
+  ПРОГРЕСС 42% — веха.
+- **Тесты**: +37/4 НОВЫХ бинов (825→829; suite 6429→6466/0): 8-10 на
+  функцию — in-test эталон + VERBATIM-литералы (4 строки + 2 числа) +
+  TRIM-4-угловой пин (null/empty/whitespace/text) + SYNC-vs-async witness
+  (две ноги, не три) + falsy-нормализация (контраст «БЕЗ трима») +
+  порядковые witness (get→set; get→open; cursor→replace→focus) + чистота
+  ×1000 + security (u64::MAX/long-unicode) + family-пины (literal-forwarder
+  ↔B206; sibling-visual↔B207 picker (те же строки, разные ноги); zen-boost-
+  id-литералы↔B207 css-picker; falsy↔B208 preview_url empty-path).
+- **Врата (B209)**: fmt — чисто (cargo fmt + --check); check — 119 (Baseline
+  дельта 0); clippy — 192 (дельта 0); suite — 6466/0 (829 ok-бинов); audit
+  --no-fetch — 3 allowed (baseline) + deny ok; network — 0 violations +
+  self-test ok; originals — 0/0; deepscan — UNIQ==baseline8 + DEEP_SCAN_BAD
+  EMPTY (доки до прогона); dup — default 0 + self-test ok + --check-function
+  ×4 exit 0 (врата-блок уникален — однострочная пунктирная структура).
+- **Проба**: b209_probe.js (Node v24) PROBE_OK с первого прогона.
+- **Уроки**: (1) арность замыканий — РАЗНОВИДНОСТЬ: 0-аргументный шов
+  (FnOnce() -> u64) зовётся `move || x`, 1-аргументный — `move |_| x`
+  (E0593 в parent-пине); (2) шов с ВОЗВРАТОМ u64: присваивающее замыкание
+  `|n| *cell.borrow_mut() = ...` возвращает () — нужен блочный вариант с
+  хендлом (E0308 ×2 в advanced-пине); (3) TRIM-логика: Boolean(s.trim())
+  = !is_empty после trim — 4 угла обязательно (null/empty/whitespace/
+  text); (4) имя бина-дубль модуль-префикс: zen_boosts_parent →
+  zen_boosts_zen_boosts_parent_tests.rs (прецедент zen_library_library_on_right).
+- **Бэкап**: pre_b209_20261218_0406 (editor_ops.rs + mod.rs + доки +
+  RESTORE_HEAD b874b30); git-tracked файлы — pre-состояние = HEAD.

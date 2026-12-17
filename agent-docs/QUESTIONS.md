@@ -57,7 +57,13 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: выбор модели шва (1/2/3) ИЛИ признание async-хвоста unportable-сегментом (обоснование в FINDINGS).
 - Альтернативы: портировать моделью (3) сразу (риск: finally-порядок — допущение без host-подтверждения).
 
-Открытых вопросов: 6 (выше — B197 Q1343/Q1344/Q1349; B198 Q2994 enabled; B204 Q2401 isPrivateWindow; B206 Q1488/Q1493/Q1494; B208 Q1496/Q1500/Q1463/Q1492; B208 Q1477 cancelDownload). Прочие ВСЕ 32 вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»: #25–#32 — question-tool 11:15; #1–#24 — question-tool 11:30, пакетное одобрение default'ов; три начальных — настройка цели).
+## [2026-12-18 04:06, B209] Q0453 uninit (ZenBoostsEditor) — канон занят ×2 (отложен)
+- Контекст: кластер B209 (ZenBoostsEditor editor-UI utility family Q0450/Q0459/Q0462/Q0490 — 4 порта DONE) оставил вне кластера `uninit()` (:188, s=8 — `this.uninitColorPicker(); this.#removePickerObserver(); nsZenBoostEditor.OBSERVERS.forEach(observe => { Services.obs.removeObserver(this, observe); });`) — канон `uninit` занят ДВУМЯ существующими портами: media/lib.rs:321 (Q1945, ZenMediaController.sys.mjs:646 — иная семья) и sessionstore/zen_window_sync.rs:146 (Q2098, ZenWindowSync.sys.mjs:189 — seam-форма ИНАЯ: initialized-флаг + remove_observer). Тело Q0453 уникально для boosts-редактора (три ноги: uninitColorPicker + removePickerObserver (B207-порт существует!) + OBSERVERS.forEach-removeObserver).
+- Выбранный default: отложить Q0453 (задокументировано здесь + FINDINGS B209 + NOTE-блок в editor_ops.rs). политика «один канон на имя» соблюдена (прецеденты B197 #1, B198 #2, B204 #3, B206 #4, B208 #5).
+- Что нужно для решения: та же политика, что для вопросов #1–#5: (1) механизм B195 (canonical-путь + citation R4) для ТРЕТЬЕГО одноимённого top-level порта; (2) признание существующих портов покрывающими (сомнительно: тела РАЗНЫЕ — media/sessionstore-ноги не совпадают с boosts-трёхногой); (3) оставить NS с обоснованием.
+- Альтернативы: имя-суффикс (канон-правило нарушается); порт impl-методом (FN_RE impl не учитывает — ложный NS + dup-риск из B196).
+
+Открытых вопросов: 7 (выше — B197 Q1343/Q1344/Q1349; B198 Q2994 enabled; B204 Q2401 isPrivateWindow; B206 Q1488/Q1493/Q1494; B208 Q1496/Q1500/Q1463/Q1492; B208 Q1477 cancelDownload; B209 Q0453 uninit). Прочие ВСЕ 32 вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»: #25–#32 — question-tool 11:15; #1–#24 — question-tool 11:30, пакетное одобрение default'ов; три начальных — настройка цели).
 
 ## Закрытые
 
