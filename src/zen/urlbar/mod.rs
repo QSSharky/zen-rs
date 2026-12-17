@@ -6,6 +6,8 @@
 pub mod lib;
 pub mod tests;
 pub mod urlbar_close;
+pub mod urlbar_providers;
 
 pub use lib::ZenUrlbarController;
 pub use urlbar_close::{handle_urlbar_close, UrlbarCloseInput, UrlbarCloseUpdate};
+pub use urlbar_providers::{add_data_to_lazy, register_zen_urlbar_providers};

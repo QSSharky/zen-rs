@@ -1490,3 +1490,44 @@
   Q1023→zen_drag_and_drop.rs:123, Q1024→zen_drag_and_drop.rs:155.
 - **cp**: 2655/**969→971**/**78**/**763→765**/**1880→1878** (**36.50%→36.57%**) —
   Rust +2 (имена НОВЫЕ; camelCase≠snake — только нормализация).
+
+## B165 (2026-12-17): urlbar Q3102+Q3103 — easy-пара / 2 порта (НОВЫЙ файл urlbar_providers.rs)
+- **Кластер**: easy-пара (обе size 15, обе diff=easy — urlbar lazy-инфраструктура:
+  регистрация провайдеров + ingest JSON в состояние). Scout: единственные малые
+  easy-строки urlbar-каталога рядом; Q3104 database (51) — следующий в learner-файле,
+  окно позже. Коллизий имён НЕТ; модуль src/zen/urlbar/ существует (urlbar_close.rs —
+  прецедент dedicated-порта).
+- **Порт register_zen_urlbar_providers** (:46, 5 швов): getInstanceForSap(«urlbar»)
+  ЧИТАЕТСЯ ПЕРВЫМ и БЕЗУСЛОВНО (даже при ПУСТЫХ entries — C1); литерал «urlbar»
+  port-owned VERBATIM (C5); ленивая материализация ОДИН РАЗ (C7/P21 — цикл-условие
+  перечитывает Object.keys(lazy).length каждую итерацию, но lazy статичен после
+  module-load и registerProvider его не трогает — эквивалентно); параллельные
+  Object.values/keys[i] → выровненная пара (name, ctor) — ctor ОТЛИЧЕН от name
+  (C7: guard спрашивает ИМЯ, инстанциация берёт CTOR); falsy-guard !getProvider(name)
+  → Option<u64> None = регистрация; порядок на entry: getProvider → guard → new →
+  register — new ТОЛЬКО внутри ветки (C6).
+- **Порт add_data_to_lazy** (:95, 3 шва): присваивание lazyDatabaseData = JSON.parse
+ (data) ВНУТРИ try ПОСЛЕ parse — сбой (None — хост моделирует исключение) ПРОПУСКАЕТ
+  присваивание ЦЕЛИКОМ: состояние сохраняет прежнее (D2); пустой catch {} — без
+  rethrow/log-поверхности (D4); data форвардится VERBATIM (D3); парсер принимает ЛЮБОЙ
+  JSON («null»/«123»/«[1,2]»/«"str»/«true» — D5: схема {command id: priority} —
+  конвенция, НЕ guard); ровно ОДНА попытка parse на вызов (D6); parsed — непрозрачный
+  String (хост-контракт; потребитель — database getter Q3104 читает ту же форму).
+- **Probe**: /tmp/opencode/b165_probe.js (Node v24) C1–C7 + P20–P21 + D1–D6 + P22 →
+  PROBE_OK (фиксы ЗОНДА: C5 self-contained ре-прогон; D6 — лог parse ПОСЛЕ JSON.parse
+  → attempt-фильтр parse+catch).
+- **Tests**: +22 в 2 НОВЫХ бинах (654→656): register ×12 (instance-first-empty,
+  all-absent-order, all-present-zero, mixed, literal-pin, order-get-new-register,
+  aligned-pairs ctor≠name, матрица 12 (3 entry-shapes × 4 presence), purity ×1000,
+  materialized-once, inert-payloads names, family-pin) + add_data ×10 (valid-assign,
+  invalid-unchanged, verbatim, no-rethrow, any-JSON ×5, one-attempt, матрица 6
+  (2 verdicts × 3 data), purity ×1000, inert-payloads, family-pin). Тест-сайд фиксы:
+  E0382/E0505 clone-per-closure (общий log в move+borrow closure — 5+2 шва); D4 литерал
+  «80:parse({{{)» (пропущена «)» — баг АССЕРТА); family-pin reg_log.len()==0 (empty
+  entries → ноль записей — баг АССЕРТА).
+- **Clippy**: 192 Δ0 — фиксов порта НЕ потребовалось (швы атомарны: 5 + 3).
+- **Queue**: DONE 697→**699**, NS 2516→**2514** (ровно +2/−2, ложный DONE=0);
+  md5 9206974e→**bd0505ac**; аудит ×3 byte-identical; 3213 continuous. Цитаты:
+  Q3102→urlbar_providers.rs:46, Q3103→urlbar_providers.rs:95.
+- **cp**: 2655/**971→973**/**78**/**765→767**/**1878→1876** (**36.57%→36.65%**) —
+  Rust +2 (ОБА имени НОВЫЕ в Rust-наборе; camelCase→snake — только нормализация).
