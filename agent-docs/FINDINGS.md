@@ -4338,3 +4338,88 @@
   — верифицировать node'ом до записи квирка (не по памяти).
 - **Бэкап**: pre_b214_20261218_0456 (spaces.rs + доки +
   RESTORE_HEAD 620f6b7); git-tracked файлы — pre-состояние = HEAD.
+
+## B215 (2026-12-18): ZenLibrarySpacesSection.mjs lifecycle/drag family Q1717+Q1718+Q1719+Q1758 — 4 порта / 2 файла (sections/spaces.rs хвост + sections/spaces_lifecycle.rs НОВЫЙ; :162/:179/:201/:890)
+- **Порты**: connected_callback (:162, s=16 — super ПЕРВЫЙ нога; THREE
+  data-changed «ZenWorkspaceDataChanged»/«ZenWorkspacesUIUpdate»/
+  «ZenCompactMode:Toggled» ОДИН handler ×3; observer-топик
+  «zen-space-gradient-update» VERBATIM (:20); «dragend»; «scroll»
+  capture=true; CONTAINED 8-литов (:61-70) capture=true; STRIP
+  13-литов (:30-44) БЕЗ capture; 29 ног); disconnected_callback (:179,
+  s=21 — MIRROR-снятия + cleanup-ноги (refresh-timer clear + sizing
+  clear) + OPTIONAL library-chain («sizing» removeAttribute ПЕРЕД
+  «--zen-library-content-width» removeProperty; None → ОБЕ ноги
+  ПРОПУСКАЮТСЯ); 33/31 ног); updated (:201, s=14 — fill(false, None,
+  activeCards()) — rebuild=false + uuids=None VERBATIM, activeCards()
+  ВНУТРИ порта; watch + libWidth; per-card query+borders цикл (None →
+  borders(None) ВЫЗЫВАЕТСЯ — falsy-guard живёт ВНУТРИ Q1733); renaming
+  branch (has("renaming") ПЕРВЫЙ + truthiness; input-optional chain
+  focus ПЕРЕД select)); update_drag (:890, s=12 — scrolled/travel
+  left-to-right сумма; translate-шаблон «px 0» VERBATIM; card-get
+  (invalid index нога пропускается — паники нет); STRICT > filter
+  (equality НЕ считается); guard + drop-write + shift порядок).
+- **Экспорт-коллизия (B167/B179-прецедент)**: connected_callback +
+  disconnected_callback коллидируют с одноимёнными портами zen::spaces
+  (space_element.rs) — ambiguous glob re-export +2 warning'а (check
+  121/clippy 194 против baseline). ФИКС: НОВЫЙ модуль
+  spaces_lifecycle.rs, БЕЗ re-export на уровне sections (только
+  pub mod); full-путь zen::library::sections::spaces_lifecycle::<name>
+  — цель для тестов + аудит-атрибуции (прецеденты: B167 tabs/mod.rs
+  withhold essentials_promo::connected_callback; B179 library
+  lazy_getter-модули). updated/update_drag — уникальные имена,
+  остаются в spaces.rs (glob carries — B211-B214 паттерн).
+- **Литерал-LOSS самотест (до тестов)**: три шва теряли VERBATIM-
+  литералы — remove_sizing_attribute/remove_content_width_property
+  (FnOnce(u64) без «sizing»/«--zen-library-content-width») +
+  query_input (FnOnce() без «.zen-library-space-name-input»); проба
+  P2/P3 моделирует литералы в ногах → сигнатуры швов ИСПРАВЛЕНЫ
+  (&str-аргумент; порт передаёт литерал). Урок: сверять сигнатуры
+  швов против JS-литералов ДО написания тестов.
+- **Квирк (f64-формат)**: JS numeric toString vs Rust Display —
+  -0.0 → Rust «-0» (JS «0»); Infinity → Rust «inf» (JS «Infinity»);
+  NaN → обе «NaN». Порт пинит Rust-поведение — задокументировано,
+  НЕ исправлено (тесты пинят формат-углы translate-ноги: Display
+  -0.0/Infinity/NaN в шаблоне «px 0»).
+- **Кластер**: 4 порта; размеры 16/21/14/12 выше easy-прокси —
+  flat-семья-default (QUESTIONS #10); определения единственны
+  (мультипликити: #connectedCallback 1 def + super-вызов;
+  #disconnectedCallback 1 def + super-вызов; #updated 1 def;
+  #updateDrag 1 def + 2 callsites (:887/:919)).
+- **Аудит**: ×3 byte-identical; РОВНО 4 up-флипа (Q1717/Q1718/
+  Q1719/Q1758), 0 down; DONE 893→897; NS 2320→2316; citation_r4
+  665→669 (+4); done_unique=194 / mirror_r2=19 — стабильны.
+  Атрибуция spaces_lifecycle.rs:73/:137 + spaces.rs:742/:816 (sed
+  сверена).
+- **compare-progress из корня**: 2655/1142/930/1713 (43.01%) — Rust
+  +2 (connected/disconnected УЖЕ в наборе имён — name-set дедуп,
+  B167-прецедент; updated/update_drag — новые); нормализованные
+  совпадения +2 (928→930); строгое соотношение 89→90/2655 (3.39%)
+  (+1 — «updated» точное совпадение имени).
+- **Тесты**: +36/4 НОВЫХ бинов (854→858; suite 6688→6724/0): 9 на
+  функцию — in-test эталон + super-first/order witness + VERBATIM-
+  литералы (3 data-события + топик + 8+13 списков + sizing/
+  --zen-library-content-width + 2 селектора + «px 0») + capture-
+  флаги + mirror family-пин (connected↔disconnected — секвенции
+  событий/хэндлеров/capture) + STRICT-> equality + guard-silence +
+  -0/inf/NaN квирки + purity ×1000 + security (u64::MAX/0 хэндлы +
+  f64-экстремумы inf/NaN/empty-коллекции).
+- **Врата B215** (цепочка-стрелки):
+  fmt чист → check 119 (дельта-0 — ПОСЛЕ фикса коллизии own-модулем)
+  → clippy 192 (дельта-0) → suite 6724/0 (858 бинов) → audit ×3
+  identical (+4 флипа) → cp 43.01% → audit 3 allowed + deny ok →
+  network 0 + self-test ok → originals 0/0 → deepscan UNIQ==
+  baseline8 + bad пусто → dup default 0 + self-test ok +
+  --check-function ×4 exit-0 (врата-блок уникален — цепочка-стрелки,
+  девятая структура).
+- **Проба**: b215_probe.js (Node v24) — PROBE_OK с ПЕРВОГО прогона
+  (без самофиксов — 2-й чистый батч после B213; литерал-расхождение
+  швов поймано самотестом кода ДО проб-сверки, см. выше).
+- **Уроки**: (1) E0597 — Ref-временная в возвратной позиции (bind
+  до return); (2) E0308 — замыкание-шов должно возвращать Option
+  (push возвращает ()); (3) ambiguous glob +2 → own-модуль без
+  re-export (B167/B179); (4) сверка сигнатур швов против JS-
+  литералов ДО тестов (литерал-LOSS); (5) f64-Display квирки
+  (-0/inf) — Rust-поведение пинить + документировать; (6) cp
+  name-set дедуп (Rust +2, не +4 — одноимённые порты уже в наборе).
+- **Бэкап**: pre_b215_20261218_0508 (spaces.rs + mod.rs + доки +
+  RESTORE_HEAD 3653106); git-tracked файлы — pre-состояние = HEAD.

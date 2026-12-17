@@ -23,6 +23,19 @@ pub use space_routing::*;
 
 pub mod spaces;
 pub use spaces::*;
+pub mod spaces_lifecycle;
+// (NOTE — B215: the spaces_lifecycle module is NOT glob-re-exported
+// here: its TWO ports (connected_callback / disconnected_callback —
+// Q1717/Q1718) collide with the same-named functions the zen::spaces
+// glob already exports (space_element.rs), and the ambiguous glob
+// re-export warning would fire at the zen level (the B167 precedent
+// — tabs/mod.rs withheld essentials_promo::connected_callback for
+// exactly this reason; the B179 pattern — the parent level does NOT
+// re-export; the full module path
+// zen::library::sections::spaces_lifecycle::<name> is the reached
+// one for the test binaries + the audit attribution). The B215
+// siblings updated / update_drag keep unique names inside spaces.rs
+// (the glob above carries them — the B211-B214 pattern).)
 
 // (NOTE — B174: the TWO colliding canonical names get an EXPLICIT
 // shadow re-export here — the explicit binding shadows the globs

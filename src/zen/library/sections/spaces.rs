@@ -708,3 +708,155 @@ pub fn update_scroll_borders(
     // are VERBATIM.
     toggle_attribute(body, "scrolled-bottom", max > 1.0 && scroll_top < max - 1.0);
 }
+
+// --- B215: the lifecycle/drag family (ZenLibrarySpacesSection.mjs
+// --- :162/:179/:201/:890) — Q1717/Q1718/Q1719/Q1758 — four ports,
+// --- ONE iteration. TWO of them (connected_callback /
+// --- disconnected_callback — Q1717/Q1718) live in spaces_lifecycle.rs
+// --- (the collision with the zen::spaces same-name exports forces
+// --- the own-module placement + the withheld re-export — the
+// --- B167/B179 precedent; the sections/mod.rs note). The TWO below
+// --- keep unique names (the glob re-export carries them — the
+// --- B211-B214 pattern). Cluster-scoping note: the sizes 16/21/14/
+// --- 12 exceed the easy proxy threshold — the bodies are FLAT
+// --- linear sequences (listener registration/removal + linear
+// --- arithmetic); ONE lifecycle/drag family iteration.
+
+/// Clean-room port: the lifecycle-updater (`updated(changedProperties)`
+/// — `src/zen/library/sections/ZenLibrarySpacesSection.mjs:201`,
+/// Q1719 — size 14): `super.updated(changedProperties);` +
+/// `this.#fillStrips(false, null, this.#activeCards());` (the
+/// rebuild=false + uuids=null VERBATIM literals; the activeCards()
+/// call happens INSIDE the port) + `this.#watchCards();` +
+/// `this.#updateLibraryWidth();` + the per-card loop (the
+/// «.zen-library-space-body» selector VERBATIM → the Q1733
+/// sibling via the Option seam) + the conditional renaming branch
+/// (the has("renaming") check FIRST + the renaming truthiness
+/// models the Option-ness — the uuid non-empty assumption — the
+/// «.zen-library-space-name-input» selector VERBATIM → the
+/// optional input chain: focus THEN select; None → NEITHER —
+/// probe P3 witness); the super call is the host-chained base
+/// leg; the sibling ports arrive via the seams (Q1735/Q1725/
+/// Q1727/Q1733 family).
+#[allow(clippy::too_many_arguments)]
+pub fn updated(
+    super_updated: impl FnOnce(),
+    active_cards: impl FnOnce() -> Vec<u64>,
+    fill_strips: impl FnOnce(bool, Option<u64>, Vec<u64>),
+    watch_cards: impl FnOnce(),
+    update_library_width: impl FnOnce(),
+    cards: &[u64],
+    query_body: impl Fn(u64, &str) -> Option<u64>,
+    update_scroll_borders: impl Fn(Option<u64>),
+    renaming_changed: bool,
+    renaming: Option<u64>,
+    query_input: impl FnOnce(&str) -> Option<u64>,
+    focus_input: impl FnOnce(u64),
+    select_input: impl FnOnce(u64),
+) {
+    // JS: super.updated(changedProperties); — the base-class leg.
+    super_updated();
+    // JS: this.#fillStrips(false, null, this.#activeCards());
+    // — the rebuild=false + uuids=null VERBATIM literals; the
+    // activeCards() call happens INSIDE the port (the seam).
+    fill_strips(false, None, active_cards());
+    // JS: this.#watchCards(); — the second leg (the Q1725
+    // sibling via the seam).
+    watch_cards();
+    // JS: this.#updateLibraryWidth(); — the third leg (the
+    // Q1727 sibling via the seam).
+    update_library_width();
+    // JS: for (const card of this.#cards) { this
+    // .#updateScrollBorders(card.querySelector
+    // (".zen-library-space-body")); } — the per-card loop; the
+    // selector literal is VERBATIM; the Q1733 sibling via the
+    // seam (the Option body — the null corner).
+    for card in cards {
+        update_scroll_borders(query_body(*card, ".zen-library-space-body"));
+    }
+    // JS: if (changedProperties.has("renaming") && this
+    // .renaming) — the TWO-part guard (the has() check FIRST);
+    // the renaming truthiness models the Option-ness (the uuid
+    // is non-empty when Some — documented assumption).
+    if renaming_changed && renaming.is_some() {
+        // JS: const input = this.querySelector
+        // (".zen-library-space-name-input"); — the selector
+        // literal is VERBATIM (port-side, through the seam).
+        let input = query_input(".zen-library-space-name-input");
+        // JS: input?.focus(); input?.select(); — the optional
+        // chain: None → NEITHER leg (probe P3 witness); Some
+        // → focus THEN select (order).
+        if let Some(input) = input {
+            focus_input(input);
+            select_input(input);
+        }
+    }
+}
+
+/// Clean-room port: the drag updater (`#updateDrag()` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:890`,
+/// Q1758 — size 12): `const scrolled = this.#list.scrollLeft -
+/// this.#dragStartScroll; const travel = this.#lastPointerX -
+/// this.#dragStartX + scrolled; cards[this.#dragIndex].style
+/// .translate = `${travel}px 0`; const centerX = this
+/// .#dragCenterX + travel; const index = this.#slotCenters
+/// .filter(center => centerX > center).length; if (index !==
+/// this.#dropIndex) { this.#dropIndex = index; this.#shiftCards
+/// (cards); }` — the scroll/travel arithmetic is PORT-side
+/// (left-to-right sum order); the translate template suffix
+/// «px 0» is VERBATIM (the JS numeric toString vs Rust Display
+/// formatting corner — FINDINGS); the card read uses get()
+/// (the host invariant keeps drag_index in range — the invalid
+/// index skips the leg defensively); the filter count is
+/// PORT-side with the STRICT > compare (equality does NOT count
+/// — probe P4 witness); the guard + the drop-index write + the
+/// shift order is port-side (equal index → NEITHER leg); the
+/// leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn update_drag(
+    cards: &[u64],
+    scroll_left: f64,
+    drag_start_scroll: f64,
+    last_pointer_x: f64,
+    drag_start_x: f64,
+    drag_index: usize,
+    drag_center_x: f64,
+    slot_centers: &[f64],
+    drop_index: usize,
+    set_style_translate: impl FnOnce(u64, String),
+    set_drop_index: impl FnOnce(usize),
+    shift_cards: impl FnOnce(&[u64]),
+) {
+    // JS: const scrolled = this.#list.scrollLeft -
+    // this.#dragStartScroll; — the scroll delta (state injected).
+    let scrolled = scroll_left - drag_start_scroll;
+    // JS: const travel = this.#lastPointerX - this.#dragStartX +
+    // scrolled; — the travel sum (left-to-right order).
+    let travel = last_pointer_x - drag_start_x + scrolled;
+    // JS: cards[this.#dragIndex].style.translate = `${travel}px
+    // 0`; — the card read + the VERBATIM template suffix «px
+    // 0» (the host invariant keeps drag_index in range — the
+    // port reads via get(), the invalid index skips the leg
+    // defensively; the JS numeric toString vs Rust Display
+    // formatting corner — FINDINGS).
+    if let Some(card) = cards.get(drag_index) {
+        set_style_translate(*card, format!("{travel}px 0"));
+    }
+    // JS: const centerX = this.#dragCenterX + travel;
+    let center_x = drag_center_x + travel;
+    // JS: const index = this.#slotCenters.filter(center =>
+    // centerX > center).length; — the STRICT > count (port-side
+    // filter; equality does NOT count — probe P4 witness).
+    let index = slot_centers
+        .iter()
+        .filter(|&&center| center_x > center)
+        .count();
+    // JS: if (index !== this.#dropIndex) { this.#dropIndex =
+    // index; this.#shiftCards(cards); } — the guard + the
+    // drop-index write + the shift order (probe P4 silent
+    // corner: equal index → NEITHER leg).
+    if index != drop_index {
+        set_drop_index(index);
+        shift_cards(cards);
+    }
+}
