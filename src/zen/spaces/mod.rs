@@ -33,7 +33,9 @@ pub mod workspace_creation;
 use workspace::Icon;
 
 pub use accent_color::{get_native_accent_color, resolve_system_accent_color};
-pub use change_listeners::{add_change_listeners, ChangeListener, ChangeListenerOptions};
+pub use change_listeners::{
+    add_change_listeners, remove_change_listeners, ChangeListener, ChangeListenerOptions,
+};
 pub use color_compositing::{
     blend_colors, composite_exact, composite_over_underlay, contrast_ratio, luminance,
 };
@@ -59,14 +61,14 @@ pub use manager_getters::{
     can_collect_session_restore_fragments, change_workspace_with_id, create_workspace_element,
     create_workspace_tabs_section, current_window_is_syncing, finish_switch_animations,
     get_active_workspace, get_current_essentials_container, get_current_space_container_id,
-    get_folder_root, get_session_restore_fragment, get_workspace_from_id,
+    get_folder_root, get_session_restore_fragment, get_workspace_from_id, get_workspaces,
     get_workspaces_for_session_store, handle_initial_tab, initialize_workspace_navigation,
-    is_changing_workspace, is_private_window, is_workspace_active, observer_function,
-    pinned_tabs_container, private_window_or_disabled, resolve_workspace_from_clistring,
-    session_restore_anchor, should_animate_essentials, should_close_window, should_show_containers,
-    space_container_id, tabbox_children, tabbox_children_without_empty, workspace_element,
-    workspace_enabled, workspace_has_icon, CliWorkspaceCandidate, SessionStoreSpace,
-    WorkspaceIdInput,
+    is_changing_workspace, is_private_window, is_workspace_active, move_tab_to_workspace,
+    observer_function, pinned_tabs_container, private_window_or_disabled,
+    resolve_workspace_from_clistring, session_restore_anchor, settle_adopted_tabs,
+    should_animate_essentials, should_close_window, should_show_containers, space_container_id,
+    tabbox_children, tabbox_children_without_empty, workspace_element, workspace_enabled,
+    workspace_has_icon, CliWorkspaceCandidate, SessionStoreSpace, WorkspaceIdInput,
 };
 // `manager_getters::log` is deliberately NOT flat re-exported: the
 // name collides with the common module's flat re-export (`log` from

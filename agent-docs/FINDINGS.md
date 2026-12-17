@@ -2989,3 +2989,71 @@
   ×4, P5 short-circuit reads ×8, purity ×1000 — PROBE_OK с первого запуска.
 - **Бэкап**: pre_b193_20261218_0112 (manager_getters.rs + mod.rs + RESTORE_HEAD
   e6d64ed); git-tracked файлы — pre-состояние = HEAD.
+
+## B194 (2026-12-18): spaces workspace-access family Q2681+Q2718+Q2719+Q2723 — 4 порта / 2 файла (ZenSpaceManager :824/:1845/:1855 + change_listeners :1944)
+- **Кластер**: workspace-access операции — getWorkspaces Q2681 (:824, s=9 —
+  two-leg lie/cache) + #settleAdoptedTabs Q2718 (:1845, s=9 — snapshot+reset
+  loop) + moveTabToWorkspace Q2719 (:1855, s=3 — pure delegation wrap) +
+  removeChangeListeners Q2723 (:1944, s=8 — falsy-guard filter; дом
+  change_listeners.rs — семья add_change_listeners Q2722 DONE).
+- **Имена**: ВСЕ 4 — НОВЫЕ уникальные → mod.rs pub use +3 (manager_getters:
+  get_workspaces/settle_adopted_tabs/move_tab_to_workspace) +1
+  (change_listeners: remove_change_listeners). compare-progress: Rust
+  1031→1035 (+4), нормализация 823→827, 31.29%, 38.83%→38.98%.
+- **Форма/швы**: Q2681 — lie-нога = ЦЕПАЯ ambient importESModule +
+  getClonedSpaces ОДНИМ host-chained швом (space_element
+  open_move_tabs_to_workspace_panel прецедент: import+call chain host-side;
+  VERBATIM ресурс-путь «resource:///modules/zen/ZenSessionManager.sys.mjs» —
+  в доке); cache-нога = spread-копия (_workspaceCache — ARRAY :65) → to_vec
+  (mutation-isolated); default lieToMe=false — BOOL ТОТАЛЕН (21 call site без
+  аргумента — B192 lesson-4). Q2718 — mem::take = snapshot+reset ОДНИМ шагом
+  (wave_path прецедент; сброс ДО цикла; итерация по snapshot — JS mid-loop
+  мутация поля в Rust статически невозможна: &mut-аргумент + borrow checker);
+  предикат tab.isConnected && !tab.closing — ДВА host-side read +
+  short-circuit В порту (disconnected → closing НЕ читается — probe P2);
+  spaceId Option<String> (null → None — default :1822); leading-# DROPPED
+  (B171); per-item швы FnMut (space_element прецедент). Q2719 — wrap [tab]
+  (длина 1 — probe P3); workspace_id &str ТОТАЛЕН (ВСЕ call sites uuid ИЛИ
+  :3599 this.activeWorkspace — поле = "" init :63, getter прозрачен →
+  undefined невозможен — B192 lesson-4); R-generic (Q2724 прецедент; callee
+  Q2720 NS s=54 — seam). Q2723 — Option<Vec<ChangeListener<T>>> ВЕРНАЯ форма
+  (поле UNDEFINED-init; empty-Vec-модель ОБСЕРВАБЕЛЬНО дала бы [] после
+  вызова — guard early-return оставляет undefined); retain == filter +
+  reassign (contents equal; identity unobservable); T: PartialEq строгое !=;
+  [] — TRUTHY (guard passes, probe P4).
+- **Аудит-DIFF** (b194_diffcheck.py): ×3 exit=0 byte-identical (md5 9102a50e);
+  РОВНО 4 up-флипов, 0 down; атрибуция manager_getters.rs:947/982/1015 +
+  change_listeners.rs:57 — sed сверен. ВСЕ 4 через test-citation R4
+  (Q2681/Q2718/Q2719/Q2723) — underscore-проблема B193 не повторилась (имена
+  без ведущего _; Q2718 settleAdoptedTabs — camel-split с # stripped в
+  очереди сработал). col17=374 (batch-пересplit), col18=921 (sort),
+  col19/20=12 (4 флипа + mod.rs shift), col27=4. Счётчики: DONE 783→787;
+  NS 2430→2426; done_citation_r4 556→560.
+- **Тесты**: +35 в 4 НОВЫХ бинах (744→748): get_workspaces ×9 (lie-passthrough/
+  lie-cache-never-read/cache-copy/mutation-isolated/seam-once/reference/
+  Q2679+Q2682-family/purity ×1000/security); settle_adopted_tabs ×9
+  (reset-before-loop+snapshot-once/field-empty/short-circuit-reads/closing-
+  not-settled/spaceId-null-passthrough/empty-zero/reference/purity/security);
+  move_tab_to_workspace ×8 (wrap-len-1/id-passthrough-включая-" "/answer-R/
+  once/reference/Q2720-callee-true+Q2717-consumer/purity/security);
+  remove_change_listeners ×9 (undefined-early/matching-removed-order/
+  duplicates-all/opts-preserved/empty-truthy/reference/Q2722-roundtrip/
+  purity/security). Suite 5792→5827/0.
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5827/0 (748 бинов);
+  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test
+  0 + --check-function ×4 (exit 0 — SIMILAR информационны); originals 0/0
+  (porcelain — только untracked-инфра); deepscan UNIQ==baseline8,
+  DEEP_SCAN_BAD EMPTY.
+- **Уроки**: (1) `impl FnMut`-параметр ТРЕБУЕТ `mut`-binding (E0596 — calling
+  through non-mut binding); (2) per-item швы с захватом mut-состояния → FnMut
+  (impl Fn отвергает capture-mut closures — E0596; Fn-премиум для test-счётчиков
+  через Cell/RefCell — interior mutability); (3) borrow checker СТАТИЧЕСКИ
+  обеспечивает snapshot-свойство Q2718 — JS mid-loop-мутация-в witness
+  невыразима (задокументировано в тесте — усиление, не потеря); (4) probe-
+  дисциплина: отдельные массивы на recorder (P3 shared-seen баг) и сброс
+  длины после reset (P2 4→1) — PROBE_OK после фикса ДВУХ БАГОВ САМОГО пробника.
+- **Проба**: b194_probe.js (Node v24) — P1 ×7, P2 ×7, P3 ×5, P4 ×5, purity
+  ×1000 — PROBE_OK.
+- **Бэкап**: pre_b194_20261218_0128 (manager_getters.rs + mod.rs +
+  change_listeners.rs + RESTORE_HEAD 976813e-era); git-tracked файлы —
+  pre-состояние = HEAD.

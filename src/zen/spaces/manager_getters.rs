@@ -922,3 +922,101 @@ pub fn _cancel_swipe_animation(
     // JS: this.#animateTabs(this.getActiveWorkspaceFromCache(), true);
     animate_tabs(get_active_workspace_from_cache(), true);
 }
+
+// --- B194: the workspace-access family (ZenSpaceManager.mjs :824/:1845/
+// --- :1855) + :1944 (change_listeners.rs) — Q2681/Q2718/Q2719/Q2723.
+
+/// Clean-room port: the workspace-list getter
+/// (`getWorkspaces(lieToMe = false)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:824-831`, Q2681 — size 9):
+/// the TWO-LEG body — the LIE leg (`if (lieToMe)`: the ambient
+/// `ChromeUtils.importESModule("resource:///modules/zen/ZenSessionManager
+/// .sys.mjs")` + `ZenSessionStore.getClonedSpaces()` — the whole
+/// import-and-call chain is ONE host-chained seam (the
+/// `open_move_tabs_to_workspace_panel` precedent: importESModule +
+/// method call chain host-side; the VERBATIM resource path lives in
+/// the doc) — answer passes through BY REFERENCE (probe P1); the
+/// CACHE leg (`return [...this._workspaceCache]` — `_workspaceCache`
+/// is an ARRAY (`:65`), the spread is a COPY: a NEW vector with the
+/// same contents, mutation-isolated — probe P1). The default
+/// parameter `lieToMe = false`: 21 call sites pass NO argument
+/// (the false leg) — the bool input is TOTAL (the B192 lesson-4
+/// totality precedent). Consumers: Q2679 `get_workspace_from_id`,
+/// Q2680 `resolve_workspace_from_clistring`, Q2682
+/// `get_workspaces_for_session_store` (the load seams).
+pub fn get_workspaces(
+    lie_to_me: bool,
+    get_cloned_spaces: impl FnOnce() -> Vec<Workspace>,
+    workspace_cache: &[Workspace],
+) -> Vec<Workspace> {
+    // JS: if (lieToMe) {
+    //       const { ZenSessionStore } = ChromeUtils.importESModule(
+    //         "resource:///modules/zen/ZenSessionManager.sys.mjs");
+    //       return ZenSessionStore.getClonedSpaces();
+    //     }
+    if lie_to_me {
+        return get_cloned_spaces();
+    }
+    // JS: return [...this._workspaceCache];
+    workspace_cache.to_vec()
+}
+
+/// Clean-room port: the adopted-tabs settle
+/// (`#settleAdoptedTabs()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1845-1853`, Q2718 — size 9):
+/// the snapshot-then-RESET body — `const adopted =
+/// this.#adoptedBeforeSpaces; this.#adoptedBeforeSpaces = [];`
+/// (the field reset happens BEFORE the loop — `mem::take` is the
+/// exact one-step model, the wave_path precedent; the iteration
+/// runs over the SNAPSHOT: a field mutation during the loop does
+/// NOT extend it — probe P2 witness). Per pair `(tab, spaceId)`:
+/// the predicate `tab.isConnected && !tab.closing` — TWO host-side
+/// tab-property reads with the SHORT-CIRCUIT in the port (the
+/// disconnected tab NEVER reads `closing` — probe P2; the compound
+/// logic is the port's substance, like the Q2679 find predicate);
+/// the settleable pair delegates to Q2717 `adopt_tab_into_space`
+/// (NS — seam) with the spaceId PASSED THROUGH unchanged (null →
+/// None — the `aSpaceId = null` default at :1822; probe P2). The
+/// leading-`#` private convention is DROPPED (the B171 precedent);
+/// NO return (D2). Consumer: :988 (the window-open path).
+pub fn settle_adopted_tabs(
+    adopted_before_spaces: &mut Vec<(u64, Option<String>)>,
+    mut is_connected: impl FnMut(u64) -> bool,
+    mut is_closing: impl FnMut(u64) -> bool,
+    mut adopt_tab_into_space: impl FnMut(u64, Option<String>),
+) {
+    // JS: const adopted = this.#adoptedBeforeSpaces;
+    // JS: this.#adoptedBeforeSpaces = [];
+    let adopted = std::mem::take(adopted_before_spaces);
+    // JS: for (const [tab, spaceId] of adopted) {
+    for (tab, space_id) in adopted {
+        // JS: if (tab.isConnected && !tab.closing) {
+        if is_connected(tab) && !is_closing(tab) {
+            // JS: this.adoptTabIntoSpace(tab, spaceId);
+            adopt_tab_into_space(tab, space_id);
+        }
+    }
+}
+
+/// Clean-room port: the single-tab workspace move
+/// (`moveTabToWorkspace(tab, workspaceID)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1855-1857`, Q2719 — size 3):
+/// the PURE delegation with the single-element wrap —
+/// `return this.moveTabsToWorkspace([tab], workspaceID);` — the
+/// seam receives EXACTLY `[tab]` (length 1, the probe P3 witness);
+/// the id passes through VERBATIM — `&str` TOTAL: every observed
+/// call site passes a uuid string (:1923/:2668/:3168/:3187) or
+/// `this.activeWorkspace` (:3599 — the field initialises to `""`
+/// at :63 and the getter is a transparent read, so undefined is
+/// IMPOSSIBLE; the B192 lesson-4 totality precedent); the answer
+/// passes through (R generic — the Q2724 precedent; the callee
+/// Q2720 returns `true` at :1911, but the port models NO
+/// assumption). The callee (Q2720 — NS, s=54) is the seam.
+pub fn move_tab_to_workspace<R>(
+    tab: u64,
+    workspace_id: &str,
+    move_tabs_to_workspace: impl FnOnce(&[u64], &str) -> R,
+) -> R {
+    // JS: return this.moveTabsToWorkspace([tab], workspaceID);
+    move_tabs_to_workspace(&[tab], workspace_id)
+}
