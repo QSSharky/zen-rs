@@ -10,9 +10,10 @@ pub use toggle_tab_hidden::{
 };
 pub use zen_library::ZenLibrarySection;
 pub use zen_library::{
-    active_section, active_tab, animate, create_render_root, has_adopted_buttons, is_library_open,
-    is_library_slightly_open, library_on_right, library_progress, open_progress, AdoptedButtons,
-    SpringConfig, SpringControls, ZenLibrary,
+    active_section, active_tab, animate, covers_window_buttons, create_render_root,
+    has_adopted_buttons, hidden_tabs, is_compact_mode, is_hidden, is_library_open,
+    is_library_slightly_open, library_on_right, library_progress, open_progress, rail_sections,
+    toggle_customizing, AdoptedButtons, SpringConfig, SpringControls, ZenLibrary,
 };
 
 pub mod zen_library_utils;

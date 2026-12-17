@@ -215,3 +215,160 @@ pub fn is_library_slightly_open(
     //     return lib?.openProgress > 0.001;
     instance.map(open_progress_of).is_some_and(|p| p > 0.001)
 }
+
+/// Clean-room port: the hidden-tabs set getter (`get #hiddenTabs()`,
+/// `src/zen/library/ZenLibrary.mjs:126-134`, Q1332 — size 9):
+/// `new Set(Services.prefs.getStringPref(HIDDEN_TABS_PREF, "").split(",")
+/// .map(id => id.trim()).filter(Boolean))` — the PREF-NAME literal
+/// `zen.library.hidden-tabs` and the `""` default VERBATIM in the
+/// port (the B115/B118 precedent; the const `HIDDEN_TABS_PREF` —
+/// `:38`); the pipeline: comma-split → per-part trim → falsy-filter
+/// (the empty string after trim is the only falsy one) → `new Set`
+/// (UNIQUE values, INSERTION order — the first occurrence wins,
+/// probe P1). The leading-`#` convention is DROPPED (B171).
+pub fn hidden_tabs(get_string_pref: impl FnOnce(&str, &str) -> String) -> Vec<String> {
+    // JS: Services.prefs.getStringPref(HIDDEN_TABS_PREF, "")
+    let raw = get_string_pref("zen.library.hidden-tabs", "");
+    // JS: .split(",").map(id => id.trim()).filter(Boolean)
+    // then: new Set(...) — unique values in insertion order.
+    let mut out: Vec<String> = Vec::new();
+    for part in raw.split(',') {
+        // JS: .map(id => id.trim()) — the JS trim (whitespace).
+        let trimmed = part.trim();
+        // JS: .filter(Boolean) — the empty string is the only falsy.
+        if trimmed.is_empty() {
+            continue;
+        }
+        // JS: new Set(...) — the duplicate insertion is a no-op.
+        if !out.contains(&trimmed.to_string()) {
+            out.push(trimmed.to_string());
+        }
+    }
+    out
+}
+
+/// Clean-room port: the rail-sections getter (`get #railSections()`,
+/// `src/zen/library/ZenLibrary.mjs:137-142`, Q1333 — size 6):
+/// `const hidden = this.#hiddenTabs; return
+/// Object.values(this.zenLibrarySections).filter(Section =>
+/// this.customizing || !hidden.has(Section.id))` — the Q1332 getter
+/// result is computed FIRST (host-wired into the `hidden_contains`
+/// seam); `Object.values` yields the slice (the B195
+/// first_synced_window yielded-slice precedent); the filter predicate
+/// `customizing || !hidden.has(id)` SHORT-CIRCUITS in order —
+/// `customizing` true means `hidden.has` NEVER runs (probe P2
+/// witness: the call-counter stays 0). Order preserved (filter).
+pub fn rail_sections<T>(
+    sections: &[T],
+    customizing: bool,
+    mut get_section_id: impl FnMut(&T) -> &str,
+    mut hidden_contains: impl FnMut(&str) -> bool,
+) -> Vec<&T> {
+    // JS: const hidden = this.#hiddenTabs; — computed BEFORE the
+    // filter; the host wires the Q1332 result into hidden_contains.
+    // JS: return Object.values(this.zenLibrarySections).filter(...)
+    let mut out: Vec<&T> = Vec::new();
+    for section in sections {
+        // JS: Section => this.customizing || !hidden.has(Section.id)
+        // the || short-circuits: customizing true → the hidden leg
+        // NEVER runs.
+        if customizing || !hidden_contains(get_section_id(section)) {
+            out.push(section);
+        }
+    }
+    out
+}
+
+/// Clean-room port: the customizing toggle (`#toggleCustomizing()`,
+/// `src/zen/library/ZenLibrary.mjs:144-150`, Q1334 — size 7):
+/// `this.customizing = !this.customizing; this.toggleAttribute(
+/// "customizing", this.customizing); if (this.#customizeButton) {
+/// this.#customizeButton.toggleAttribute("checked", this.customizing);
+/// }` — the FLIP happens FIRST (probe P3 order witness), then the
+/// element `toggleAttribute` with the VERBATIM `"customizing"`
+/// literal, then the OPTIONAL button leg (None = null — the seam
+/// NEVER runs) with the VERBATIM `"checked"` literal; both toggles
+/// see the NEW value. The `#customizeButton` handle is host-resolved.
+pub fn toggle_customizing(
+    customizing: &mut bool,
+    toggle_attribute: impl FnOnce(&str, bool),
+    customize_button: Option<u64>,
+    customize_button_toggle_attribute: impl FnOnce(u64, &str, bool),
+) {
+    // JS: this.customizing = !this.customizing; — the flip FIRST.
+    *customizing = !*customizing;
+    // JS: this.toggleAttribute("customizing", this.customizing);
+    toggle_attribute("customizing", *customizing);
+    // JS: if (this.#customizeButton) { ... } — the optional leg.
+    if let Some(button) = customize_button {
+        // JS: this.#customizeButton.toggleAttribute("checked",
+        //     this.customizing);
+        customize_button_toggle_attribute(button, "checked", *customizing);
+    }
+}
+
+/// Clean-room port: the isHidden setter (`set isHidden(value)`,
+/// `src/zen/library/ZenLibrary.mjs:210-213`, Q1342 — size 4):
+/// `this.requestUpdate(); this.hidden = value;` — the
+/// `requestUpdate()` seam runs FIRST (probe P4 order witness), then
+/// the `hidden` field takes the value (the JS property is
+/// SETTER-ONLY — no getter pair exists in the original; the writes
+/// `this.isHidden = false` (`:884`) / `= true` (`:948`) are the
+/// consumers). The leading convention: the canonical name follows
+/// the queue row Q1342 (`isHidden`).
+pub fn is_hidden(hidden: &mut bool, request_update: impl FnOnce(), value: bool) {
+    // JS: this.requestUpdate(); — FIRST.
+    request_update();
+    // JS: this.hidden = value;
+    *hidden = value;
+}
+
+/// Clean-room port: the compact-mode getter (`get #isCompactMode()`,
+/// `src/zen/library/ZenLibrary.mjs:308-315`, Q1350 — size 7):
+/// `window.gZenCompactModeManager.preference &&
+/// (Services.prefs.getBoolPref("zen.view.compact.hide-tabbar") ||
+/// Services.prefs.getBoolPref("zen.view.use-single-toolbar"))` —
+/// the ambient manager read is the host-side bool input; the &&
+/// SHORT-CIRCUITS (preference false → the prefs NEVER read — probe
+/// P5 witness) and the || SHORT-CIRCUITS (hide-tabbar true →
+/// single-toolbar NEVER read — probe P5 witness); BOTH pref-name
+/// literals VERBATIM in the port (the B115/B118 precedent).
+pub fn is_compact_mode(
+    manager_preference: bool,
+    mut get_bool_pref: impl FnMut(&str) -> bool,
+) -> bool {
+    // JS: window.gZenCompactModeManager.preference &&
+    //     (Services.prefs.getBoolPref("zen.view.compact.hide-tabbar") ||
+    //      Services.prefs.getBoolPref("zen.view.use-single-toolbar"))
+    manager_preference
+        && (get_bool_pref("zen.view.compact.hide-tabbar")
+            || get_bool_pref("zen.view.use-single-toolbar"))
+}
+
+/// Clean-room port: the covers-window-buttons getter
+/// (`get #coversWindowButtons()`,
+/// `src/zen/library/ZenLibrary.mjs:319-326`, Q1351 — size 6):
+/// `if (!gZenVerticalTabsManager.isWindowsStyledButtons) { return
+/// !this.#libraryOnRight; } return this.#libraryOnRight &&
+/// !this.#isCompactMode;` — the BRANCH on the ambient
+/// `isWindowsStyledButtons` read (host-side bool); the first branch
+/// returns the negated `#libraryOnRight` (the Q1349 getter — an
+/// ambient field read, host-resolved input); the second leg's &&
+/// SHORT-CIRCUITS (library_on_right false → the Q1350 getter seam
+/// NEVER runs — probe P6 witness).
+pub fn covers_window_buttons(
+    is_windows_styled_buttons: bool,
+    library_on_right: bool,
+    is_compact_mode: impl FnOnce() -> bool,
+) -> bool {
+    // JS: if (!gZenVerticalTabsManager.isWindowsStyledButtons) {
+    //       return !this.#libraryOnRight;
+    //     }
+    if !is_windows_styled_buttons {
+        return !library_on_right;
+    }
+    // JS: return this.#libraryOnRight && !this.#isCompactMode;
+    // the && short-circuits: library_on_right false → the Q1350
+    // getter seam NEVER runs.
+    library_on_right && !is_compact_mode()
+}

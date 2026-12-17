@@ -3222,3 +3222,67 @@
 - **Бэкап**: pre_b196_20261218_0206 (zen_window_sync.rs + mod.rs +
   FINDINGS.md + GOAL.md + FUNCTION_QUEUE.md + RESTORE_HEAD 6a8253c);
   git-tracked файлы — pre-состояние = HEAD.
+
+## B197 (2026-12-18): ZenLibrary.mjs layout/prefs family Q1332+Q1333+Q1334+Q1342+Q1350+Q1351 — 6 портов / 1 файл (zen_library.rs хвост; :126/:137/:144/:210/:308/:319)
+- **Порты**: hidden_tabs (:126, s=9 — getStringPref-шов с VERBATIM
+  литералом «zen.library.hidden-tabs» + дефолт "" (константа :38);
+  пайплайн split(",")→trim→filter(Boolean)→Set-семантика (уникальность +
+  insertion-order — первая встреча побеждает)); rail_sections (:137, s=6 —
+  Object.values-yield срез (прецедент B195 first_synced_window) + фильтр
+  customizing || !hidden.has(id) с && SHORT-CIRCUIT (customizing true →
+  hidden-нога НЕ выполняется, witness-счётчик); Q1332-результат host-wired
+  в hidden_contains-шов); toggle_customizing (:144, s=7 — flip ПЕРВЫМ
+  (порядковый witness), затем toggleAttribute("customizing", NEW) с
+  VERBATIM-литералом, затем опциональная нога кнопки (None → шов НЕ
+  запускается) с VERBATIM "checked"; обе ноги видят НОВОЕ значение);
+  is_hidden (:210, s=4 — set isHidden: requestUpdate-шов ПЕРВЫМ, затем
+  присваивание поля; SETTER-ONLY в оригинале — get-пары нет; потребители
+  :884/:948); is_compact_mode (:308, s=7 — manager.preference && (hide-
+  tabbar || single-toolbar): && и || SHORT-CIRCUIT цепочкой (dвойной
+  witness-счётчик), ОБА pref-литерала VERBATIM в порту);
+  covers_window_buttons (:319, s=6 — ветка !isWindowsStyledButtons →
+  !libraryOnRight; вторая нога onRight && !isCompactMode с &&
+  SHORT-CIRCUIT (onRight false → Q1350-шов НЕ запускается)).
+- **Исключения кластера (QUESTIONS.md, открытый вопрос #1)**: Q1343
+  set activeTab (:215) + Q1344 get activeTab (:225) — get/set-пара одного
+  канона active_tab; ранний порт active_tab (zen_library.rs:105, pre-queue
+  эпоха) уже существует; аудит обе строки держит «canonical-name-
+  collision; best body-sim=0.25/0.55 < 0.60; attribution unconfirmed».
+  Q1349 get #libraryOnRight (:304) — коллизия с DONE Q1339 static
+  libraryOnRight (:195 → library_on_right :122). Default: отложить все
+  три (B138 name-only: две функции — одно имя); попытка механизма B195
+  (второй файл + canonical-путь + citation R4) — следующий шаг по решению
+  пользователя. Также отложены ранее: Q1331 getInstance, Q1340/Q1341
+  connectedCallback/disconnectedCallback (DOM-lifecycle).
+- **Аудит**: ×3 byte-identical; РОВНО 6 up-флипов (Q1332/Q1333/Q1334/
+  Q1342/Q1350/Q1351), 0 down; DONE 801→807; NS 2412→2406; citation_r4
+  574→580; simwinner/mirror/unique НЕ изменились (15/19/193) — дельта
+  чисто цитационная. Атрибуция zen_library.rs:229/261/292/319/336/359.
+- **compare-progress из корня**: 2655/1056-84-844/1799 (39.77%) — Rust
+  +6 (все имена действительно новые уникальные; импли-стаб-ловушки B196
+  здесь нет: zen_library.rs не содержит impl-блока с этими именами).
+- **Тесты**: +42/6 НОВЫХ бинов (762→768; suite 5930→5972/0): по 7 на
+  функцию — in-test эталон + точные литералы (pref-имена, "customizing"/
+  "checked", "" дефолт) + чистота ×1000 + security + family-пины
+  (hidden_tabs→rail_sections пайплайн-пара; toggle↔is_hidden
+  flip-vs-assign асимметрия; is_compact↔covers seam-пара).
+- **Врата**: fmt clean; check 119 (дельта-0); clippy 192 (дельта-0); cargo audit (3
+  allowed — baseline) + deny ok; check-network 0 + self-test ok;
+  originals 0/0; deepscan UNIQ==baseline8 True + DEEP_SCAN_BAD EMPTY.
+- **Проба**: b197_probe.js (Node v24) PROBE_OK с первого прогона.
+- **Уроки**: (1) E0308 Cell::new("") выводит Cell<&str> — нужен
+  Cell::new(String::new()); (2) E0521 «borrowed data escapes» в
+  RefCell<Vec> внутри FnMut-шовного замыкания — явный Vec::<String> +
+  to_string(); (3) общий счётчик в эталон+порт вызовах purity удваивается
+  — раздельные Cell; (4) tail-expression с RefCell::borrow() — снова
+  E0597 (второй случай после B196 — правило: предварительный binding);
+  (5) DEEP_SCAN_BAD поймал запрещённый CPS 0x394 (греческую заглавную
+  дельту) в СВОИХ ЖЕ новых доковых строках (конструкция «check 119 +
+  дельта-ноль» ×4 — заменена на «дельта-0»): deepscan в B195/B196
+  выполнялся ДО доковых правок, поэтому их закоммиченные дельты содержат
+  ту же конструкцию (UNIQ-гейт терпит 0x394 как baseline8-ключ; post-hoc
+  правка коммитов не нужна) — ПРАВИЛО: deepscan перезапускать ПОСЛЕ всех
+  доковых правок, наравне с dup-гейтом; (6) арифметику family-тестов
+  сверять с truth-таблицей до прогона (covers: && !compact).
+- **Бэкап**: pre_b197_20261218_0220 (zen_library.rs + mod.rs + доки +
+  RESTORE_HEAD 9409245); git-tracked файлы — pre-состояние = HEAD.
