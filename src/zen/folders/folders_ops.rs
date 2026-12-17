@@ -1149,3 +1149,112 @@ pub fn collect_group_items(
     }
     result
 }
+
+/// Clean-room `afterAnimate` settle-callback — Q1188
+/// (`src/zen/folders/ZenFolders.mjs:1975`, size 13) AND Q1190
+/// (`src/zen/folders/ZenFolders.mjs:2035`, size 16): the TWO
+/// SITES (the `animateUnloadAll` :1964 / `animateUnload` :2012
+/// loops) carry the SEMANTICALLY IDENTICAL body — the ONLY
+/// difference is the MULTI-LINE `#calculateHeightShift` call
+/// FORMATTING in Q1190 (one port × two attribution rows, the
+/// B120 single-port-multi-row precedent). The callback travels
+/// to `#createAnimation` as the settle hook (:2001/:2064) and
+/// runs AFTER the group animation. The `has-active` guard is
+/// FIRST (a re-activated folder cancels the cleanup — early
+/// return; the observable effect is the ABSENCE of every later
+/// read/write). Then the margin-top removal, the `styleCleanup
+/// (groupItems)` COMPOSITION (the Q1202 sibling called DIRECTLY
+/// — the SAME removeProperty seam travels both calls: «margin-
+/// top» first, then the THREE per-item properties), the BARE
+/// `tabsContainer.offsetHeight` READ (the forced-reflow trigger
+/// — the VALUE is DISCARDED; the read itself is the observable
+/// effect), the `setAttribute("hidden", true)` (the DOM
+/// STRINGIFIES `true` → «true» — the flush_collapsed_relayout
+/// :466-468 QUIRK precedent), the FAMILY-COMPOSED
+/// `calculate_height_shift(tabsContainer, [])` sibling call (the
+/// EMPTY selection ALWAYS takes the full path — the sibling's
+/// inverted `selectedTabs.length` quirk stays INERT here), and
+/// the marginTop expression `-(collapsedHeight +
+/// this.collapsedMarginOffset)` px-formatted (the offset
+/// COMPOSES the sibling `collapsed_margin_offset()` — i32 4 →
+/// f64; the format COMPOSES the flush_collapsed_relayout
+/// :462-463 precedent). The four closure CAPTURES (folder,
+/// groupStart, groupItems, tabsContainer — owner-side consts at
+/// :1971-1972/:1989 etc.) ARRIVE as arguments. 11 args — the
+/// too-many-arguments precedent. Probe b162_probe.js C1–C10,
+/// P20–P22.
+#[allow(clippy::too_many_arguments)]
+pub fn after_animate(
+    folder: u64,
+    group_start: u64,
+    tabs_container: u64,
+    group_items: &[u64],
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    mut remove_property: impl FnMut(u64, &str),
+    read_offset_height: impl FnOnce(u64),
+    set_attribute: impl FnOnce(u64, &str, &str),
+    get_bounds_without_flushing: impl Fn(u64) -> f64,
+    get_separator: impl FnOnce(u64) -> Option<u64>,
+    set_margin_top: impl FnOnce(u64, &str),
+) {
+    // JS: if (folder.hasAttribute("has-active")) { return; }
+    // (the guard FIRST: a re-activated folder cancels the whole
+    // cleanup — nothing after it reads or writes.)
+    if has_attribute(folder, "has-active") {
+        return;
+    }
+    // JS: groupStart.style.removeProperty("margin-top");
+    remove_property(group_start, "margin-top");
+    // JS: this.styleCleanup(groupItems);
+    // (the Q1202 sibling COMPOSED directly — the SAME
+    // removeProperty seam moves into it: «margin-top» already
+    // removed, then the THREE per-item properties in the
+    // VERBATIM order.)
+    style_cleanup(group_items, remove_property);
+    // JS: tabsContainer.offsetHeight;
+    // (the BARE read — the forced-reflow trigger so that zen
+    // returns the correct container size; the VALUE is
+    // DISCARDED, the read is the observable effect.)
+    read_offset_height(tabs_container);
+    // JS: tabsContainer.setAttribute("hidden", true);
+    // (the QUIRK: JS/DOM stringifies `true` → the value
+    // «true» — the flush_collapsed_relayout precedent.)
+    set_attribute(tabs_container, "hidden", "true");
+    // JS: const collapsedHeight = this.#calculateHeightShift(tabsContainer, []);
+    // (the FAMILY-COMPOSED sibling call — the EMPTY selection
+    // ALWAYS takes the full path: the sibling's inverted quirk
+    // stays INERT here.)
+    let collapsed_height = calculate_height_shift(
+        tabs_container,
+        &[],
+        get_bounds_without_flushing,
+        get_separator,
+    );
+    // JS: groupStart.style.marginTop = `${-(collapsedHeight + this.collapsedMarginOffset)}px`;
+    // (the offset SIBLING: collapsed_margin_offset() — the i32 4
+    // → f64 for the JS number arithmetic; the px format
+    // COMPOSES the flush_collapsed_relayout precedent.)
+    let collapsed_margin = f64::from(collapsed_margin_offset());
+    set_margin_top(
+        group_start,
+        &format!("{}px", -(collapsed_height + collapsed_margin)),
+    );
+}
+
+/// Clean-room `afterMarginTop` settle-callback — Q1186
+/// (`src/zen/folders/ZenFolders.mjs:1926`, size 3) AND Q1193
+/// (`src/zen/folders/ZenFolders.mjs:2203`, size 3): the TWO
+/// SITES (the `animateExpand` :1824 / `animateSelect` :2113
+/// bodies) carry the IDENTICAL one-statement body (one port ×
+/// two attribution rows, the B120 precedent). The callback
+/// travels to `#createAnimation` as the settle hook (:1955 etc.)
+/// and RESETS the `overflowY` to the EMPTY string (VERBATIM «»
+/// — NOT «clip»: the animate_group_move contrast — the reset
+/// RESTORES the author-time value). The container handle
+/// ARRIVES as an argument (the JS closure captured the
+/// owner-side `tabsContainer` const — the capture resolves on
+/// the caller). Probe b162_probe.js C1, C9.
+pub fn after_margin_top(tabs_container: u64, set_overflow_y: impl FnOnce(u64, &str)) {
+    // JS: tabsContainer.style.overflowY = "";
+    set_overflow_y(tabs_container, "");
+}
