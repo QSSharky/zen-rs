@@ -672,3 +672,150 @@ pub fn root_most_collapsed_folder(
     //     return rootMost;
     root_most
 }
+
+/// Clean-room `connectedCallback()` (Q1087 —
+/// `src/zen/folders/ZenFolder.mjs:69`, size 24): the lifecycle
+/// hook — super FIRST + the pinned write SECOND (BOTH
+/// UNCONDITIONAL — the #initialized guard comes AFTER them, so
+/// even an already-initialized folder still runs both); the
+/// guard: ALREADY-INITIALIZED → RETURN (the rest of the effects
+/// ZERO); then `#initialized = true` written BEFORE the rest;
+/// `_activeTabs = []` (the EMPTY array); the icon append
+/// (`cloneNode(true)` — the DEEP flag VERBATIM); the parent
+/// context attribute («context»/«zenFolderActions» literals
+/// VERBATIM); the onRenameFinished ASSIGNMENT (the closure BODY
+/// is host-composed — assigned, NOT called); collapsed →
+/// groupContainer hidden write (the `setAttribute("hidden",
+/// true)` boolean → the «true» string coercion convention, the
+/// B153 precedent). NOT flat re-exported at folders level —
+/// the name collides with the spaces flat re-export
+/// (`src/zen/spaces/mod.rs:108`) through the zen-glob;
+/// module-path access only (the B151/B155-init precedent).
+/// Probe b157_probe.js C1–C11, P20–P21.
+#[allow(clippy::too_many_arguments)]
+pub fn connected_callback(
+    folder: u64,
+    super_connected_callback: impl FnOnce(u64),
+    get_label_element: impl FnOnce(u64) -> u64,
+    set_pinned: impl FnOnce(u64, bool),
+    get_initialized: impl FnOnce(u64) -> bool,
+    set_initialized: impl FnOnce(u64, bool),
+    set_active_tabs: impl FnOnce(u64, Vec<u64>),
+    get_icon: impl FnOnce(u64) -> u64,
+    clone_raw_icon: impl FnOnce(bool) -> u64,
+    append_child: impl FnOnce(u64, u64),
+    get_parent_element: impl FnOnce(u64) -> Option<u64>,
+    // (FnMut — the seam fires TWICE on the full path: the
+    // context write, then the conditional hidden write.)
+    mut set_attribute: impl FnMut(u64, &str, &str),
+    set_rename_finished: impl FnOnce(u64),
+    get_collapsed: impl FnOnce(u64) -> bool,
+    get_group_container: impl FnOnce(u64) -> u64,
+) {
+    // JS: super.connectedCallback();
+    super_connected_callback(folder);
+    // JS: this.labelElement.pinned = true;
+    let label = get_label_element(folder);
+    set_pinned(label, true);
+    // JS: if (this.#initialized) { return; }
+    if get_initialized(folder) {
+        return;
+    }
+    // JS: this.#initialized = true;
+    set_initialized(folder, true);
+    // JS: this._activeTabs = [];
+    set_active_tabs(folder, Vec::new());
+    // JS: this.icon.appendChild(nsZenFolder.rawIcon.cloneNode(true));
+    let icon = get_icon(folder);
+    let raw_icon_clone = clone_raw_icon(true);
+    append_child(icon, raw_icon_clone);
+    // JS: this.labelElement.parentElement.setAttribute("context", "zenFolderActions");
+    if let Some(parent) = get_parent_element(label) {
+        set_attribute(parent, "context", "zenFolderActions");
+    }
+    // JS: this.labelElement.onRenameFinished = newLabel => {...};
+    // (the ASSIGNMENT — the closure BODY is host-composed:
+    // trim || "Folder" + the «ZenFolderRenamed» CustomEvent
+    // {bubbles: true} + dispatchEvent; here the seam only
+    // ASSIGNS.)
+    set_rename_finished(label);
+    // JS: if (this.collapsed) {
+    //       this.groupContainer.setAttribute("hidden", true);
+    //     }
+    if get_collapsed(folder) {
+        let container = get_group_container(folder);
+        // (the boolean true → the «true» string coercion, the
+        // B153 precedent.)
+        set_attribute(container, "hidden", "true");
+    }
+}
+
+/// Clean-room `addTabs(tabs)` (Q1107 —
+/// `src/zen/folders/ZenFolder.mjs:289`, size 23): the tab
+/// intake — the per-tab loop with TWO INDEPENDENT ifs (the
+/// «zen-essential» check FIRST → `removeEssentials(tab, false)`
+/// — the false literal VERBATIM; then the `tab.group !== this`
+/// check → outside — a GROUP-LESS tab (null) !== this →
+/// OUTSIDE); super.addTabs AFTER the full loop (the FULL tabs);
+/// then the 4-condition guard with && SHORT-CIRCUIT (collapsed
+/// FIRST; `_sessionRestoring` read ONLY if collapsed;
+/// `isLiveFolder` read ONLY if collapsed && !sessionRestoring;
+/// the length check last) → per-outside setAttribute(«folder-
+/// active», «true») IN ORDER → animateCollapse LAST. 11 args —
+/// the too-many-arguments precedent. Probe b157_probe.js
+/// A1–A11, P20–P21.
+#[allow(clippy::too_many_arguments)]
+pub fn add_tabs(
+    folder: u64,
+    tabs: &[u64],
+    has_attribute: impl Fn(u64, &str) -> bool,
+    remove_essentials: impl Fn(u64, bool),
+    get_tab_group: impl Fn(u64) -> Option<u64>,
+    super_add_tabs: impl Fn(&[u64]),
+    get_collapsed: impl Fn(u64) -> bool,
+    get_session_restoring: impl Fn() -> bool,
+    get_is_live_folder: impl Fn(u64) -> bool,
+    set_attribute: impl Fn(u64, &str, &str),
+    animate_collapse: impl Fn(u64),
+) {
+    // JS: let tabsFromOutside = [];
+    let mut tabs_from_outside: Vec<u64> = Vec::new();
+    // JS: for (let tab of tabs) {
+    for &tab in tabs {
+        // JS: if (tab.hasAttribute("zen-essential")) {
+        //       gZenPinnedTabManager.removeEssentials(tab, false);
+        //     }
+        if has_attribute(tab, "zen-essential") {
+            remove_essentials(tab, false);
+        }
+        // JS: if (tab.group !== this) {
+        //       tabsFromOutside.push(tab);
+        //     }
+        // (a GROUP-LESS tab (null) !== this → OUTSIDE.)
+        if get_tab_group(tab) != Some(folder) {
+            tabs_from_outside.push(tab);
+        }
+    }
+    // JS: super.addTabs(tabs);
+    super_add_tabs(tabs);
+    // JS: if (this.collapsed && !gZenFolders._sessionRestoring &&
+    //       this.isLiveFolder && tabsFromOutside.length) {
+    // (&& SHORT-CIRCUIT — the chain mirrors the JS ONE-liner:
+    // the session-restoring read happens ONLY when collapsed;
+    // the isLiveFolder read ONLY when collapsed && !session-
+    // restoring; the length check only after both passed.)
+    if get_collapsed(folder)
+        && !get_session_restoring()
+        && get_is_live_folder(folder)
+        && !tabs_from_outside.is_empty()
+    {
+        // JS: tabsFromOutside.forEach(tab => {
+        //       tab.setAttribute("folder-active", "true");
+        //     });
+        for &tab in &tabs_from_outside {
+            set_attribute(tab, "folder-active", "true");
+        }
+        // JS: gZenFolders.animateCollapse(this);
+        animate_collapse(folder);
+    }
+}

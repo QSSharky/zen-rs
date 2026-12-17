@@ -68,8 +68,14 @@ pub use tabs_popup::{
 // module flat re-exports `init` (marketplace, `src/zen/mods/mod.rs:18`)
 // and `src/zen/mod.rs` globs both modules; module-path access
 // only, the B089/B109/glance-init precedent.
+// B157: connected_callback (Q1087 — the nsZenFolder lifecycle)
+// lives in zen_folder but is NOT folders-level re-exported —
+// the spaces module flat re-exports `connected_callback`
+// (`src/zen/spaces/mod.rs:108`) and `src/zen/mod.rs` globs both
+// modules; module-path access only, the B151/B155-init
+// precedent.
 pub use zen_folder::{
-    active_groups, active_space_folders, active_tabs, all_items, all_items_recursive,
+    active_groups, active_space_folders, active_tabs, add_tabs, all_items, all_items_recursive,
     child_active_groups, collapse_all_folders, collapsed_margin_offset, create_subfolder,
     expand_all_folders, folder_animation_duration, folder_reveal_duration, group, icon, icon_url,
     is_zen_folder, on_click, rename, reset_button, root_most_collapsed_folder,
