@@ -223,3 +223,82 @@ pub fn back(index: i32, show: impl FnOnce(i32, i32)) {
     // JS: this.show(this.index - 1, -1);
     show(index - 1, -1)
 }
+
+/// Clean-room `getEngines()` (Q3165 —
+/// `src/zen/welcome/ZenWelcome.mjs:480`): the engine-list
+/// reader — the filter over the engines (host state as DATA —
+/// the (handle, name) pairs; the B138 pages-slice precedent)
+/// EXCLUDING the names containing the VERBATIM literals
+/// "wikipedia" OR "ebay" — substring match (includes — P1c:
+/// "amazon-wikipedia-search" excluded; P1d: the "wikipeia"
+/// typo KEPT) and CASE-INSENSITIVE (toLowerCase FIRST — P1b:
+/// "Wikipedia"/"WIKIPEDIA" excluded). Order PRESERVED (P1e);
+/// empty list → empty result (P1f). The literals are FIXED
+/// data (P5a); the name is the ONLY inspected domain — the
+/// handles are opaque (P5b). UNICODE caveat (P6d): JS
+/// toLowerCase vs Rust to_lowercase can diverge on exotic
+/// characters — the pinned domain is ASCII engine names
+/// (FINDINGS B139). The family CONTRAST (P6a): the sibling
+/// get_engine_by_name uses EXACT case-SENSITIVE equality on
+/// the SAME list.
+pub fn get_engines(engines: &[(u64, String)]) -> Vec<u64> {
+    // JS: return this._engines.filter(engine => !(engine.name.toLowerCase().includes("wikipedia") ||
+    //       engine.name.toLowerCase().includes("ebay")));
+    engines
+        .iter()
+        .filter(|(_, name)| {
+            let lower = name.to_lowercase();
+            !(lower.contains("wikipedia") || lower.contains("ebay"))
+        })
+        .map(|(handle, _)| *handle)
+        .collect()
+}
+
+/// Clean-room `initSpecificEngine(engines)` (Q3166 —
+/// `src/zen/welcome/ZenWelcome.mjs:490`): the engine
+/// initialiser — the LOOP over the input engines with
+/// PER-ENGINE try/catch isolation (P2b): the clone seam
+/// (this._cloneEngine — host-side) returns Result; Ok → the
+/// push seam (this._engines.push — host mutation, P6b
+/// read-vs-write); Err → the console.error seam (the caught
+/// exception travels AS DATA — P5c — never rethrown) and the
+/// loop CONTINUES (one engine's failure never aborts the
+/// others). Empty input → no effects (P2d). The error type is
+/// String (the host stringifies the thrown value — the seam
+/// contract). The sibling Q3164 init is SKIPPED — the name
+/// `init` collides with existing free fns (the B137 animate
+/// precedent).
+pub fn init_specific_engine(
+    engines: &[u64],
+    mut clone_engine: impl FnMut(u64) -> Result<u64, String>,
+    mut push_engine: impl FnMut(u64),
+    mut log_error: impl FnMut(String),
+) {
+    // JS: for (const engine of engines) {
+    //   try { this._engines.push(this._cloneEngine(engine)); }
+    //   catch (e) { console.error(e); } }
+    for engine in engines {
+        match clone_engine(*engine) {
+            Ok(cloned) => push_engine(cloned),
+            Err(e) => log_error(e),
+        }
+    }
+}
+
+/// Clean-room `getEngineByName(aName)` (Q3167 —
+/// `src/zen/welcome/ZenWelcome.mjs:501`): the exact-name
+/// reader — the find over the engines (host state as DATA)
+/// with EXACT case-SENSITIVE equality (the JS `==` on two
+/// strings — P3b: "google" does NOT find "Google"; P3c:
+/// "wiki" does NOT substring-match). FIRST match wins (P3d —
+/// find, not filter); no match → None (P3e — undefined =
+/// None). The FAMILY CONTRAST (P6a): the sibling get_engines
+/// uses substring + case-INSENSITIVE on the SAME list — the
+/// two readers intentionally DIFFER (verbatim semantics).
+pub fn get_engine_by_name(engines: &[(u64, String)], a_name: &str) -> Option<u64> {
+    // JS: return this._engines.find(engine => engine.name == aName);
+    engines
+        .iter()
+        .find(|(_, name)| name == a_name)
+        .map(|(handle, _)| *handle)
+}

@@ -16,5 +16,6 @@ pub use startup::{
 };
 pub use welcome_ops::{
     back, back_button, buttons_container, clear_browser_elements, content, content_container,
-    current_page, get_motion, next, parse_xul, skip, text_container, AdBlockerState,
+    current_page, get_engine_by_name, get_engines, get_motion, init_specific_engine, next,
+    parse_xul, skip, text_container, AdBlockerState,
 };
