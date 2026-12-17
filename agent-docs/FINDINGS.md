@@ -3683,3 +3683,66 @@
   несёт порт (лишний аргумент — рассинхрон).
 - **Бэкап**: pre_b204_20261218_0322 (gradient_generator.rs + mod.rs +
   доки + RESTORE_HEAD f73da9b); git-tracked файлы — pre-состояние = HEAD.
+
+## B205 (2026-12-18): ZenPGOTraining.sys.mjs utility family Q0887+Q0895+Q0898+Q0899+Q0900+Q0910 — 6 портов / 1 файл (pgo_training.rs хвост; :291/:348/:373/:379/:385/:493)
+- **Порты**: now (:291, s=3 — leading-# сброшен (B171);
+  `return this.#window.performance.now();` — чистый f64-форвардер,
+  БЕЗ арифметики на стороне порта (precision host-side; witness:
+  экзотические f64 значения проходят бит-в-бит)); command (:348, s=3
+  — leading-# сброшен; `this.#document.getElementById(id)?.doCommand();`
+  — OPTIONAL-CHING логика PORT-side (witness: отсутствующий элемент
+  МОЛЧАТ пропускает doCommand; хендл 0 — PRESENT, цепочка идёт);
+  toggle_compact_mode (:373, s=5 — leading-# сброшен; async:
+  `const toggled = this.#event("ZenCompactMode:Toggled");
+  this.#window.gZenCompactModeManager.toggle(); await toggled;` —
+  await host-side; ДВУХНОГЙ порядок event → toggle; VERBATIM-топик
+  «ZenCompactMode:Toggled» — ОТЛИЧАЕТСЯ от B202 «ZenCompactMode:
+  LayoutUpdate» (та же PascalCase+colon форма, другой суффикс));
+  enter_compact_mode (:379, s=5 — leading-# сброшен; НЕГАЦИЯ-guard:
+  `if (!...preference) { await this.#toggleCompactMode(); }` —
+  preference ON → МОЛЧАТ, OFF → toggle); leave_compact_mode (:385,
+  s=5 — leading-# сброшен; ТОЧНОЕ ЗЕРКАЛО enter: ПОЗИТИВНЫЙ guard —
+  ON → toggle, OFF → МОЛЧАТ; witness-пары «один вход — противоположный
+  выход» в обоих family-пинах); top_browsing_context (:493, s=3 —
+  leading-# сброшен; `...selectedBrowser?.browsingContext?.top ??
+  null` — цепочка + ?? null host-side; порт форвардит Option (None =
+  null)).
+- **Кластер**: 6 портов (полный диапазон 4-6); исключений нет; все 6
+  имён уникальны repo-wide (коллизии 0); pgo_training.rs — top-level
+  pub fn (прецедент log/page); explicit re-export ×6 в common/mod.rs;
+  async-методы смоделированы синхронной оркестрацией швов (await =
+  host-side completion — документировано в доках портов).
+- **Аудит**: ×3 byte-identical; РОВНО 6 up-флипов (Q0887/Q0895/
+  Q0898/Q0899/Q0900/Q0910), 0 down; DONE 844→850; NS 2369→2363;
+  citation_r4 616→622 (+6 — чисто цитационный прирост); done_unique
+  194 / mirror_r2 19 / simwinner_r4 15 — дрейфа нет. Атрибуция
+  pgo_training.rs:53/66/88/105/121/138.
+- **compare-progress из корня**: 2655/1097-86-885/1758 (41.32%) —
+  Rust +6; совпадения +6; Соотношение совпадений 84→86/2655 (3.24% —
+  новые канонические имена стали точными нормализованными матчами).
+- **Тесты**: +45/6 НОВЫХ бинов (805→811; suite 6259→6304/0): 7-8 на
+  функцию — in-test эталон + точные литералы («ZenCompactMode:
+  Toggled») + guard-witness (enter/leave пары) + чистота ×1000 +
+  security (f64 extreme/Option/u64::MAX) + family-пины (f64↔B204
+  u64-forwarding; optional-chain↔B204 host-chain; event-топик↔B202
+  LayoutUpdate (разные суффиксы); mirror-пары enter↔leave).
+- **Врата (B205)**: fmt clean + fmt --check; check 119 (дельта-0);
+  clippy 192 (дельта-0 ВОССТАНОВЛЕНА — см. урок (1)); cargo audit
+  --no-fetch (3 allowed — baseline) + deny ok; check-network:
+  0 violations + self-test ok; originals чисты (porcelain+diff 0/0);
+  deepscan: UNIQ==baseline8, DEEP_SCAN_BAD EMPTY (доки правлены
+  ЗАДОЛГО до прогона — правило B197).
+- **Проба**: b205_probe.js (Node v24) PROBE_OK с первого прогона.
+- **Уроки**: (1) doc_lazy_continuation ЛОВУШКА РАСШИРЕНА: триггерит
+  НЕ только «- » в начале строки, но и (а) строка, начинающаяся с
+  бэктика после прерванного предложения, (б) строка, начинающаяся с
+  «+» (rustdoc парсит «+» как list-маркер!) — последующие
+  непроиндентированные строки дают «doc list item without
+  indentation» (поймано: +2 clippy; исправлено «+ the» → «and the»,
+  бэктик-начало → «Option type» без бэктика); (2) async-методы
+  (await-хвосты) портируются синхронной оркестрацией швов с
+  документированной host-side-completition — без псевдо-async в
+  signature; (3) f64-форвардер: purity через экзотические значения
+  (MAX/MIN/subnormal) — порт без арифметики не теряет биты.
+- **Бэкап**: pre_b205_20261218_0330 (pgo_training.rs + mod.rs + доки
+  + RESTORE_HEAD 5742349); git-tracked файлы — pre-состояние = HEAD.
