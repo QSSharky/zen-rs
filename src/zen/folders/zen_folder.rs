@@ -1164,3 +1164,110 @@ pub fn init_move_tab_to_folder(
         }),
     );
 }
+
+/// Clean-room `highlightGroupOnDragOver(folder, movingTabs =
+/// null)` (Q1167 — `src/zen/folders/ZenFolders.mjs:1450`, size
+/// 27): the drag-over folder highlight gate. TWO guards + the
+/// THREE-clause condition + the highlight body. The
+/// `#lastHighlightedGroup` field is READ ONCE at the top (the
+/// host contract — no reentrant mutation mid-call; the JS reads
+/// it repeatedly but nothing writes between the reads except
+/// the guard-2 null-write the port performs). The NULL-vs-NULL
+/// guard-1 quirk (`folder === last` with both NULL → TRUE —
+/// `null === null`) — the defined-handle carrier, FINDINGS.
+/// The `movingTabs?.some(...)` NULL quirk: a NULL movingTabs
+/// makes the optional chain yield undefined → the third clause
+/// `!(true && undefined)` → TRUE (the some NEVER runs) —
+/// FINDINGS. The `#ZEN_MAX_SUBFOLDERS` pref value («zen.folders.
+/// max-subfolders», default 5) — a host read seam (the JS field
+/// is set once at construction — the host owns the pref read).
+/// Probe b160_probe.js H1–H14, P20–P21.
+#[allow(clippy::too_many_arguments)] // 11 args — the flat-seams convention.
+pub fn highlight_group_on_drag_over(
+    // (the JS default param `movingTabs = null` — the caller
+    // passes None.)
+    folder: Option<u64>,
+    moving_tabs: Option<&[u64]>,
+    get_last_highlighted_group: impl Fn() -> Option<u64>,
+    mut set_last_highlighted_group: impl FnMut(Option<u64>),
+    is_collapsed: impl Fn(u64) -> bool,
+    update_folder_icon: impl Fn(u64, &str),
+    is_zen_folder: impl Fn(u64) -> bool,
+    has_attribute: impl Fn(u64, &str) -> bool,
+    get_level: impl Fn(u64) -> u64,
+    get_max_subfolders: impl Fn() -> u64,
+    is_tab_group_label: impl Fn(u64) -> bool,
+) -> bool {
+    // JS: const last = this.#lastHighlightedGroup; (read ONCE —
+    // the host contract above.)
+    let last = get_last_highlighted_group();
+    // JS: if (folder === this.#lastHighlightedGroup) { return true; }
+    // (the NULL-vs-NULL quirk: None == None → true.)
+    if folder == last {
+        return true;
+    }
+    // JS: if (this.#lastHighlightedGroup &&
+    //       this.#lastHighlightedGroup !== folder) {
+    //       if (this.#lastHighlightedGroup.collapsed) {
+    //         this.updateFolderIcon(this.#lastHighlightedGroup, "close");
+    //       }
+    //       this.#lastHighlightedGroup = null;
+    //     }
+    // (the truthiness: Some only; the null-write ALWAYS — even
+    // without the icon.)
+    if let Some(last_group) = last {
+        if Some(last_group) != folder {
+            if is_collapsed(last_group) {
+                update_folder_icon(last_group, "close");
+            }
+            set_last_highlighted_group(None);
+        }
+    }
+    // JS: if (folder?.isZenFolder && (!folder.hasAttribute("split-view-group") ||
+    //       !folder.hasAttribute("selected")) && !(folder.level >= this.#ZEN_MAX_SUBFOLDERS &&
+    //       movingTabs?.some(t => gBrowser.isTabGroupLabel(t)))) {
+    // (folder NULL → the optional chain yields undefined → falsy
+    // → && short-circuit → FALSE — AFTER guard 2 ran.)
+    if let Some(f) = folder {
+        if is_zen_folder(f) {
+            // (the || short-circuit: no split-view → the
+            // selected probe NEVER runs.)
+            let second = if !has_attribute(f, "split-view-group") {
+                true
+            } else {
+                !has_attribute(f, "selected")
+            };
+            if second {
+                // (the third clause: the level read BEFORE the
+                // pref read — the JS left-to-right order.)
+                let level = get_level(f);
+                let max = get_max_subfolders();
+                let third = if level < max {
+                    // (the && short-circuit: the some NEVER runs.)
+                    true
+                } else {
+                    // (the ?. NULL quirk: a NULL movingTabs →
+                    // undefined → !(true && undefined) → TRUE.)
+                    match moving_tabs {
+                        None => true,
+                        Some(tabs) => !tabs.iter().any(|&t| is_tab_group_label(t)),
+                    }
+                };
+                if third {
+                    // JS: if (folder.collapsed) {
+                    //       this.updateFolderIcon(folder, "open");
+                    //     }
+                    if is_collapsed(f) {
+                        update_folder_icon(f, "open");
+                    }
+                    // JS: this.#lastHighlightedGroup = folder;
+                    //     return true;
+                    set_last_highlighted_group(Some(f));
+                    return true;
+                }
+            }
+        }
+    }
+    // JS: return false;
+    false
+}

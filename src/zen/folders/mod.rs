@@ -77,10 +77,10 @@ pub use tabs_popup::{
 pub use zen_folder::{
     active_groups, active_space_folders, active_tabs, add_tabs, all_items, all_items_recursive,
     child_active_groups, collapse_all_folders, collapsed_margin_offset, create_subfolder,
-    expand_all_folders, folder_animation_duration, folder_reveal_duration, group, icon, icon_url,
-    init_event_listeners, init_move_tab_to_folder, is_zen_folder, on_click, on_tab_select, rename,
-    reset_button, root_most_collapsed_folder, ungroup_tabs_from_active_groups,
-    unload_all_active_tabs, unload_all_tabs, unpack_tabs, ActiveTabsFolder, FolderElement,
-    FolderEvent, FolderGroup, FolderIcon, ZenFolderHandle,
+    expand_all_folders, folder_animation_duration, folder_reveal_duration, group,
+    highlight_group_on_drag_over, icon, icon_url, init_event_listeners, init_move_tab_to_folder,
+    is_zen_folder, on_click, on_tab_select, rename, reset_button, root_most_collapsed_folder,
+    ungroup_tabs_from_active_groups, unload_all_active_tabs, unload_all_tabs, unpack_tabs,
+    ActiveTabsFolder, FolderElement, FolderEvent, FolderGroup, FolderIcon, ZenFolderHandle,
 };
 pub use zen_folder_pinned::{PinnedSetterDisposition, ZenFolderPinned};
