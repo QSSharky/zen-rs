@@ -561,3 +561,140 @@ pub fn handle_event(
         Err(format!("Unexpected event {event_type}"))
     }
 }
+
+/// Clean-room `handleTabPin(tab)` (Q1149 —
+/// `src/zen/folders/ZenFolders.mjs:837`, size 24): the tab-PIN
+/// method — the `tab.group` read (absent → `return false`, ZERO
+/// further effects); the guard `hasAttribute("split-view-group")
+/// && !this._piningFolder` (the VERBATIM attribute name + the
+/// RE-ENTRANCY FLAG — set true around the loop, back to false
+/// after; a nested pin during the loop fails the guard and
+/// returns the flag — the port LINEARIZES the re-entrancy, the
+/// writes are seam-ordered); the loop over `group.tabs` with
+/// TWO order pins: `resetPinChangedUrl(otherTab)` fires for ALL
+/// tabs INCLUDING self (BEFORE the `tab === otherTab` continue
+/// — the asymmetry vs handleTabUnpin), then the self-tab is
+/// SKIPPED for `pinTab`; after the loop: the flag false, the
+/// `pinnedTabsContainer.insertBefore(group, lastChild)`
+/// reposition (no string literal — ONE opaque seam),
+/// `_invalidateCachedTabs()`, `return true`; the guard-fail
+/// path returns the FLAG input. The identity `tab === otherTab`
+/// is the u64 handle equality (handles are opaque identities).
+/// The family PAIR (B128 scheme): handleTabUnpin (Q1150 — the
+/// mirror with three asymmetries). Probe b152_probe.js P1–P4,
+/// P8–P9.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_tab_pin(
+    tab: u64,
+    pining_folder: bool,
+    get_tab_group: impl FnOnce(u64) -> Option<u64>,
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    mut set_pining_folder: impl FnMut(bool),
+    get_group_tabs: impl FnOnce(u64) -> Vec<u64>,
+    mut reset_pin_changed_url: impl FnMut(u64),
+    mut pin_tab: impl FnMut(u64),
+    move_group: impl FnOnce(u64),
+    invalidate_cached_tabs: impl FnOnce(),
+) -> bool {
+    // JS: const group = tab.group;
+    //       if (!group) { return false; }
+    let group = match get_tab_group(tab) {
+        Some(group) => group,
+        None => return false,
+    };
+    // JS: if (group.hasAttribute("split-view-group") && !this._piningFolder) {
+    if has_attribute(group, "split-view-group") && !pining_folder {
+        // JS: this._piningFolder = true;
+        set_pining_folder(true);
+        // JS: for (const otherTab of group.tabs) {
+        //       gZenPinnedTabManager.resetPinChangedUrl(otherTab);
+        //       if (tab === otherTab) { continue; }
+        //       gBrowser.pinTab(otherTab);
+        //     }
+        for other_tab in get_group_tabs(group) {
+            // (the reset fires for ALL tabs INCLUDING self —
+            // BEFORE the continue; the asymmetry vs unpin.)
+            reset_pin_changed_url(other_tab);
+            if other_tab == tab {
+                continue;
+            }
+            pin_tab(other_tab);
+        }
+        // JS: this._piningFolder = false;
+        set_pining_folder(false);
+        // JS: gBrowser.pinnedTabsContainer.insertBefore(group,
+        //       gBrowser.pinnedTabsContainer.lastChild);
+        move_group(group);
+        // JS: gBrowser.tabContainer._invalidateCachedTabs();
+        invalidate_cached_tabs();
+        // JS: return true;
+        return true;
+    }
+    // JS: return this._piningFolder;
+    pining_folder
+}
+
+/// Clean-room `handleTabUnpin(tab)` (Q1150 —
+/// `src/zen/folders/ZenFolders.mjs:862`, size 21): the tab-
+/// UNPIN method — the mirror of handleTabPin with THREE
+/// ASYMMETRIES (all pinned): (1) `tab.style.removeProperty
+/// ("--zen-folder-indent")` fires FIRST — UNCONDITIONALLY,
+/// BEFORE the group guard (even without a group the property
+/// removal happens, then `return false`; the VERBATIM
+/// custom-property literal travels through the seam argument);
+/// (2) the loop has NO `resetPinChangedUrl` (the self-tab
+/// continue comes FIRST); (3) the reposition target is
+/// `gZenWorkspaces.activeWorkspaceStrip.prepend(group)` (ONE
+/// opaque seam — no string literal) instead of the pinned
+/// container's insertBefore. The flag re-entrancy + the
+/// guard-fail flag return + the identity equality mirror the
+/// pair member. Probe b152_probe.js P5–P8, P9.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_tab_unpin(
+    tab: u64,
+    pining_folder: bool,
+    remove_style_property: impl FnOnce(u64, &str),
+    get_tab_group: impl FnOnce(u64) -> Option<u64>,
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    mut set_pining_folder: impl FnMut(bool),
+    get_group_tabs: impl FnOnce(u64) -> Vec<u64>,
+    mut unpin_tab: impl FnMut(u64),
+    prepend_group: impl FnOnce(u64),
+    invalidate_cached_tabs: impl FnOnce(),
+) -> bool {
+    // JS: tab.style.removeProperty("--zen-folder-indent");
+    // (FIRST — UNCONDITIONAL, before the group guard.)
+    remove_style_property(tab, "--zen-folder-indent");
+    // JS: const group = tab.group;
+    //       if (!group) { return false; }
+    let group = match get_tab_group(tab) {
+        Some(group) => group,
+        None => return false,
+    };
+    // JS: if (group.hasAttribute("split-view-group") && !this._piningFolder) {
+    if has_attribute(group, "split-view-group") && !pining_folder {
+        // JS: this._piningFolder = true;
+        set_pining_folder(true);
+        // JS: for (const otherTab of group.tabs) {
+        //       if (tab === otherTab) { continue; }
+        //       gBrowser.unpinTab(otherTab);
+        //     }
+        // (NO resetPinChangedUrl — the second asymmetry.)
+        for other_tab in get_group_tabs(group) {
+            if other_tab == tab {
+                continue;
+            }
+            unpin_tab(other_tab);
+        }
+        // JS: this._piningFolder = false;
+        set_pining_folder(false);
+        // JS: gZenWorkspaces.activeWorkspaceStrip.prepend(group);
+        prepend_group(group);
+        // JS: gBrowser.tabContainer._invalidateCachedTabs();
+        invalidate_cached_tabs();
+        // JS: return true;
+        return true;
+    }
+    // JS: return this._piningFolder;
+    pining_folder
+}

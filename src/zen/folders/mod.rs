@@ -49,9 +49,9 @@ pub use icon_ops::{
 // window_drag/actors/child.rs); module-path access only, the
 // B145/B146 precedent.
 pub use tab_event_handlers::{
-    on_folder_grouped, on_folder_ungrouped, on_tab_group_collapse, on_tab_group_create,
-    on_tab_group_expand, on_tab_grouped, on_tab_open, on_tab_pinned, on_tab_ungrouped,
-    on_tab_unpinned,
+    handle_tab_pin, handle_tab_unpin, on_folder_grouped, on_folder_ungrouped,
+    on_tab_group_collapse, on_tab_group_create, on_tab_group_expand, on_tab_grouped, on_tab_open,
+    on_tab_pinned, on_tab_ungrouped, on_tab_unpinned,
 };
 // B151: handle_popup_hidden (Q1154) lives in tabs_popup but is
 // NOT folders-level re-exported — one `handle_popup_hidden`
