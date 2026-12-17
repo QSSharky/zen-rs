@@ -930,3 +930,154 @@ pub fn disconnected_callback(
     // JS: this.#watchedTab = null; — host-side.
     // JS: this.#watchedTabWasVisible = false; — host-side.
 }
+
+// ---- B129: scroll-to-tab guards + pins-existence trio ----
+
+use super::color_compositing::js_round;
+
+/// Clean-room `#canOfferScrollToTab(tab)`
+/// (`ZenSpace.mjs:497-509`, Q2550): the offer guard — a SIX-
+/// condition conjunction (P1a). QUIRK (P1b): the owner
+/// resolution `gZenGlanceManager.getTabOrGlanceParent(tab)`
+/// fires FIRST and UNCONDITIONALLY — before any field check (the
+/// seam is called even when the fields are false). The
+/// conjunction short-circuits IN ORDER (P1c/P1d): the field
+/// checks precede the `!!owner` leg, which precedes `.hidden`,
+/// the workspace-id strict compare, and the scrollbox seam
+/// (P1i: an id mismatch SKIPS the scrollbox seam). The
+/// `this.active` leg chains the B121 `active` port DIRECTLY
+/// (the B127 cross-port-chain precedent — P4a). The attribute
+/// value is compared STRICTLY: `getAttribute` null (absent)
+/// never equals the id (P1h — `null === id` is false).
+#[allow(clippy::too_many_arguments)] // 8 seams — B125 precedent
+pub fn can_offer_scroll_to_tab(
+    tab: u64,
+    show_scroll_to_selected_tab: bool,
+    element_id: &str,
+    has_attribute: impl FnOnce(&str) -> bool,
+    get_tab_or_glance_parent: impl FnOnce(u64) -> Option<u64>,
+    owner_hidden: impl FnOnce(u64) -> bool,
+    owner_get_attribute: impl FnOnce(u64, &str) -> Option<String>,
+    can_scroll_to_element: impl FnOnce(u64) -> bool,
+) -> bool {
+    // JS: const owner = gZenGlanceManager.getTabOrGlanceParent(tab);
+    // (the resolution fires FIRST, UNCONDITIONALLY — P1b)
+    let owner = get_tab_or_glance_parent(tab);
+    // JS: return this._showScrollToSelectedTab &&
+    //          this.active && !!owner && !owner.hidden &&
+    //          owner.getAttribute("zen-workspace-id") === this.id &&
+    //          this.scrollbox._canScrollToElement(owner);
+    show_scroll_to_selected_tab
+        && active(has_attribute)
+        && match owner {
+            Some(owner) => {
+                !owner_hidden(owner)
+                    && owner_get_attribute(owner, "zen-workspace-id").as_deref() == Some(element_id)
+                    && can_scroll_to_element(owner)
+            }
+            None => false,
+        }
+}
+
+/// The `${Math.round(x)}px` template rendering of a rounded
+/// pixel value (JS `String()` semantics): finite integer-valued
+/// → plain digits; BOTH zeros → `0` (QUIRK P2e:
+/// `String(-0)` = `"0"` — Rust `format!(-0.0)` would give `"-0"`
+/// and DIVERGES); NaN → `NaN`; ±Infinity → `Infinity`/
+/// `-Infinity`. Domain limit (the B086 `get_jsonpos` precedent):
+/// at `1e21` JS switches to exponential form while Rust
+/// `Display` stays decimal — the pixel domain never approaches
+/// it.
+fn js_px(x: f64) -> String {
+    if x.is_nan() {
+        return "NaNpx".to_string();
+    }
+    if x.is_infinite() {
+        return if x > 0.0 {
+            "Infinitypx".to_string()
+        } else {
+            "-Infinitypx".to_string()
+        };
+    }
+    if x == 0.0 {
+        return "0px".to_string();
+    }
+    format!("{x}px")
+}
+
+/// Clean-room `#anchorScrollToTab(button)`
+/// (`ZenSpace.mjs:573-584`, Q2553): the pill anchoring — the
+/// FIXED sequence (P2a): the element bounds FIRST
+/// (`window.windowUtils.getBoundsWithoutFlushing(this)`), then
+/// the scrollbox `scrollClientRect`, then the TWO CSS custom-
+/// property writes with the VERBATIM names
+/// `--zen-scroll-to-tab-top` / `--zen-scroll-to-tab-bottom`
+/// (P2b). The arithmetic (P2c/P2g): top = `port.top -
+/// space.top`, bottom = `space.bottom - port.bottom`. The
+/// rounding is the B084 `js_round` (QUIRK P2d: ties toward
+/// +∞ — `Math.round(-2.5)` = `-2`, NOT `-3`; Rust `f64::round`
+/// diverges) and the template rendering is `js_px` (QUIRK P2e:
+/// negative zero renders `0px`). Consumer: `#showScrollToTab`
+/// (Q2552, NS row — P4b).
+pub fn anchor_scroll_to_tab(
+    button: u64,
+    get_bounds_without_flushing: impl FnOnce() -> (f64, f64),
+    scroll_client_rect: impl FnOnce() -> (f64, f64),
+    mut set_property: impl FnMut(u64, &str, String),
+) {
+    // JS: const space = window.windowUtils.getBoundsWithoutFlushing(this);
+    let space = get_bounds_without_flushing();
+    // JS: const port = this.scrollbox.scrollClientRect;
+    let port = scroll_client_rect();
+    // JS: button.style.setProperty(
+    //       "--zen-scroll-to-tab-top",
+    //       `${Math.round(port.top - space.top)}px`);
+    set_property(
+        button,
+        "--zen-scroll-to-tab-top",
+        js_px(js_round(port.0 - space.0)),
+    );
+    // JS: button.style.setProperty(
+    //       "--zen-scroll-to-tab-bottom",
+    //       `${Math.round(space.bottom - port.bottom)}px`);
+    set_property(
+        button,
+        "--zen-scroll-to-tab-bottom",
+        js_px(js_round(space.1 - port.1)),
+    );
+}
+
+/// Clean-room `checkPinsExistence()`
+/// (`ZenSpace.mjs:719-729`, Q2562): the pins-existence watcher
+/// — the STRICT `>` comparison (QUIRK P3b: EQUALITY lands in
+/// the ELSE leg). The greater leg WRITES the attribute with the
+/// VERBATIM `"haspinnedtabs"`/`"true"` pair (P3a/P3e — the
+/// B121 `has_pinned_tabs` getter port READS this exact
+/// spelling: the read-vs-write family pair). The else leg
+/// REMOVES the attribute FIRST and then fires the
+/// `collapsiblePins.collapsed = false` delegate SECOND (P3d) —
+/// the delegate IS the Q2520 set-collapsed setter, DEFERRED
+/// per QUESTIONS B128 (host seam until ported — P4d). The
+/// children count and the initial count are host-side reads
+/// (`pinnedTabsContainer.children.length` / the JS-private
+/// initialPinnedElementChildrenCount field).
+pub fn check_pins_existence(
+    children_length: impl FnOnce() -> usize,
+    initial_pinned_element_children_count: usize,
+    set_attribute: impl FnOnce(&str, &str),
+    remove_attribute: impl FnOnce(&str),
+    collapsible_pins_collapse_reset: impl FnOnce(),
+) {
+    // JS: if (this.pinnedTabsContainer.children.length >
+    //          this.#initialPinnedElementChildrenCount) {
+    if children_length() > initial_pinned_element_children_count {
+        // JS: this.setAttribute("haspinnedtabs", "true");
+        set_attribute("haspinnedtabs", "true");
+    } else {
+        // JS: this.removeAttribute("haspinnedtabs");
+        remove_attribute("haspinnedtabs");
+        // JS: this.collapsiblePins.collapsed = false; — the
+        // Q2520 setter (DEFERRED — QUESTIONS B128): host seam.
+        collapsible_pins_collapse_reset();
+    }
+}
