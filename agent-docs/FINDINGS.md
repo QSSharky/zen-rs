@@ -3564,3 +3564,66 @@
   сверять счётчики бинов, а не только «ok»-строки.
 - **Бэкап**: pre_b202_20261218_0305 (mod.rs + доки + RESTORE_HEAD
   630e44f); git-tracked файлы — pre-состояние = HEAD.
+
+## B203 (2026-12-18): ZenViewSplitter.mjs container/event utilities Q2835+Q2837+Q2869+Q2872+Q2889 — 5 портов / 1 файл (split_view/mod.rs хвост; :1111/:1144/:1889/:2026/:2583)
+- **Порты**: swap_field (:1111, s=5 — leading-`_` сброшен (B171/B202);
+  `const swap = obj1[fieldName]; obj1[fieldName] = obj2[fieldName];
+  obj2[fieldName] = swap;` — ЧЕТЫРЁХШАГОВЫЙ порядок read1 → read2 →
+  write1 → write2 (порядковый witness в тест-бине); оба шва
+  вызываются ДВАЖДЫ → FnMut + mut (урок B202/E0382));
+  dispatch_item_event (:1144, s=8 — leading-# сброшен; CustomEvent
+  construction (detail/bubbles/cancelable) host-side; порт несёт
+  VERBATIM-флаги `true`/`false` (bubbles=true, cancelable=false) +
+  passthrough имени события и item-хендла); style_container (:1889,
+  s=3 — `container.addEventListener("mousedown", this.handleTabEvent)`
+  — VERBATIM «mousedown» в порту, handleTabEvent host-resolved);
+  reset_container_style (:2026, s=6 — `removeAttribute("zen-split")`
+  БЕЗУСЛОВНО + guard removeDeckSelected → classList.remove
+  ("deck-selected"); дефолт `false` — host-side параметр-дефолт,
+  порт принимает resolved bool; два VERBATIM-литерала в порту);
+  flush_style (:2583, s=3 — leading-# сброшен;
+  `window.getComputedStyle(this.tabBrowserPanel).transitionProperty`
+  — getComputedStyle + панель host-side; порт — форвардинг-нога
+  String-домена (форма B201 check_permit_unload)).
+- **Кластер чист**: исключений нет; все 5 имён уникальны repo-wide
+  (коллизии 0); мультипликити определений = 1 каждое (лишние grep-хиты
+  styleContainer/resetContainerStyle/#flushStyle — КОЛЛСАЙТЫ :1131/
+  :1609/:1726/:2592, не определения); головы — не lambda-коллсайты;
+  heads/top-level pub fn в mod.rs (прецедент filter_split_tabs /
+  split_view_tab_mark / activate_split_view); impl-коллизий нет
+  (FN_RE-риск B196 отсутствует); zen/mod.rs glob `pub use
+  split_view::*` — имена не пересекаются.
+- **Аудит**: ×3 byte-identical; РОВНО 5 up-флипов (Q2835/Q2837/
+  Q2869/Q2872/Q2889), 0 down; DONE 835→840; NS 2378→2373;
+  citation_r4 607→612 (+5 — чисто цитационный прирост);
+  done_unique 194 / mirror_r2 19 / simwinner_r4 15 — без дрейфа.
+  Атрибуция split_view/mod.rs:380/408/427/442/466.
+- **compare-progress из корня**: 2655/1087-84-875/1768 (40.94%) —
+  Rust +5 (все пять имён новые уникальные); нормализованные совпадения
+  +5.
+- **Тесты**: +39/5 НОВЫХ бинов (796→801; suite 6188→6227/0): 7-8 на
+  функцию — in-test эталон + точные литералы («mousedown»,
+  «zen-split», «deck-selected», флаги true/false) + порядок-witness
+  (4-шаговый swap; attribute-first в reset) + чистота ×1000 +
+  security + family-пины (4-шаг↔B201 3-шаг; константные флаги↔B201
+  gate-логика; один литерал↔B202 два префа; unconditional-first↔B201
+  guard-only-literal; String-forwarding↔B201 bool-forwarding).
+- **Врата (B203)**: fmt clean + fmt --check; check держится на 119
+  (нулевая дельта); clippy — 192 без прироста; cargo audit --no-fetch
+  (3 allowed — baseline) + deny ok; check-network: 0 violations +
+  self-test ok; originals чисты (porcelain+diff 0/0); deepscan:
+  UNIQ==baseline8, DEEP_SCAN_BAD EMPTY (доки правлены ЗАДОЛГО до
+  прогона — правило B197).
+- **Проба**: b203_probe.js (Node v24) PROBE_OK (первая версия падала
+  500 Checks — формула purity reset-off инвертирована: i % 2 === 0
+  даёт TRUE-флаг (обе literals), ожидание «1» верно только для
+  нечётных; исправлено до PROBE_OK).
+- **Уроки**: (1) purity-формула с условным флагом — сверять ветку
+  TRUE И FALSE (инверсия i % 2 ловит 500/1000 случаев); (2) move-
+  замыкание в assert_eq! аргументах: `move || value.clone()` двигает
+  value ДО второго аргумента — E0382; вычислять expected заранее
+  или брать без move (FnOnce-замыкание с shared borrow); (3)
+  мультипликити: grep по ИМЕНИ ловит коллсайты — отличать определения
+  от вызовов (this.name / #name паттерн).
+- **Бэкап**: pre_b203_20261218_0315 (mod.rs + доки + RESTORE_HEAD
+  f8bff69); git-tracked файлы — pre-состояние = HEAD.

@@ -367,3 +367,105 @@ impl ZenViewSplitter {
         }
     }
 }
+
+/// Clean-room port: the generic field swap (`_swapField(fieldName,
+/// obj1, obj2)` — the leading-`_` convention DROPPED, B171/B202
+/// precedent — `src/zen/split-view/ZenViewSplitter.mjs:1111`, Q2835
+/// — size 5): `const swap = obj1[fieldName];
+/// obj1[fieldName] = obj2[fieldName]; obj2[fieldName] = swap;` — the
+/// FOUR-step order (probe P1 witness: read1 → read2 → write1 →
+/// write2; the swapped value flows read1 → write2). The field-name
+/// passthrough and the object handles are host-resolved; both seams
+/// run TWICE (FnMut + mut — the B202/E0382 lesson).
+pub fn swap_field(
+    field_name: &str,
+    obj1: u64,
+    obj2: u64,
+    mut read_field: impl FnMut(u64, &str) -> String,
+    mut write_field: impl FnMut(u64, &str, String),
+) {
+    // JS: const swap = obj1[fieldName]; — FIRST read.
+    let swap = read_field(obj1, field_name);
+    // JS: obj1[fieldName] = obj2[fieldName]; — SECOND read, then the
+    // FIRST write (obj1 receives obj2's value).
+    let other = read_field(obj2, field_name);
+    write_field(obj1, field_name, other);
+    // JS: obj2[fieldName] = swap; — the SECOND write (obj2 receives
+    // the value read FIRST — the swap completes).
+    write_field(obj2, field_name, swap);
+}
+
+/// Clean-room port: the custom-item event dispatcher
+/// (`#dispatchItemEvent(eventName, item)` — the leading-`#` private
+/// convention DROPPED, B171 — `src/zen/split-view/
+/// ZenViewSplitter.mjs:1144`, Q2837 — size 8): `const event = new
+/// CustomEvent(eventName, { detail: { item }, bubbles: true,
+/// cancelable: false }); item.dispatchEvent(event);` — the
+/// CustomEvent CONSTRUCTION (detail-wrapping + the flag pair) is
+/// host-side; the port forwards the event name + the item handle +
+/// the VERBATIM flag pair `true`/`false` (bubbles=true,
+/// cancelable=false — probe P2 witness).
+pub fn dispatch_item_event(
+    item: u64,
+    event_name: &str,
+    dispatch_event: impl FnOnce(u64, &str, bool, bool),
+) {
+    // JS: new CustomEvent(eventName, { detail: { item }, bubbles:
+    // true, cancelable: false }) + item.dispatchEvent(event) — the
+    // construction is host-side; the port carries the VERBATIM flag
+    // pair to the dispatch seam.
+    dispatch_event(item, event_name, true, false);
+}
+
+/// Clean-room port: the container mouse-listener attacher
+/// (`styleContainer(container)` — `src/zen/split-view/
+/// ZenViewSplitter.mjs:1889`, Q2869 — size 3):
+/// `container.addEventListener("mousedown", this.handleTabEvent);`
+/// — the VERBATIM event name `mousedown` lives in the port (probe
+/// P3); the `handleTabEvent` method reference is host-resolved (the
+/// seam receives the container handle + the event name).
+pub fn style_container(container: u64, add_event_listener: impl FnOnce(u64, &str)) {
+    // JS: container.addEventListener("mousedown", this.handleTabEvent);
+    // — the event literal is VERBATIM (lowercase, single word).
+    add_event_listener(container, "mousedown");
+}
+
+/// Clean-room port: the container-style restorer
+/// (`resetContainerStyle(container, removeDeckSelected = false)` —
+/// `src/zen/split-view/ZenViewSplitter.mjs:2026`, Q2872 — size 6):
+/// `container.removeAttribute("zen-split"); if (removeDeckSelected)
+/// { container.classList.remove("deck-selected"); }` — the attribute
+/// leg runs UNCONDITIONALLY with the VERBATIM name `zen-split`; the
+/// class leg is GUARDED by the default-off flag (probe P4: off → 1
+/// literal, on → 2 literals; the default `false` is the host-side
+/// parameter default, the port takes the resolved bool).
+pub fn reset_container_style(
+    container: u64,
+    remove_deck_selected: bool,
+    remove_attribute: impl FnOnce(u64, &str),
+    class_list_remove: impl FnOnce(u64, &str),
+) {
+    // JS: container.removeAttribute("zen-split"); — UNCONDITIONAL,
+    // the attribute literal is VERBATIM (hyphenated).
+    remove_attribute(container, "zen-split");
+    // JS: if (removeDeckSelected) { container.classList.remove(
+    // "deck-selected"); } — the guard gates the second literal.
+    if remove_deck_selected {
+        class_list_remove(container, "deck-selected");
+    }
+}
+
+/// Clean-room port: the computed-style flush reader (`#flushStyle()`
+/// — the leading-`#` private convention DROPPED, B171 —
+/// `src/zen/split-view/ZenViewSplitter.mjs:2583`, Q2889 — size 3):
+/// `return window.getComputedStyle(this.tabBrowserPanel).
+/// transitionProperty;` — the getComputedStyle resolution AND the
+/// `tabBrowserPanel` element read are host-side (the seam IS the
+/// resolved `transitionProperty` string — documented wiring, the
+/// B201 check_permit_unload forwarding shape; probe P5).
+pub fn flush_style(get_computed_transition_property: impl FnOnce() -> String) -> String {
+    // JS: window.getComputedStyle(this.tabBrowserPanel).transitionProperty
+    // — the host resolves the panel + the computed style; the port
+    // forwards the property string.
+    get_computed_transition_property()
+}
