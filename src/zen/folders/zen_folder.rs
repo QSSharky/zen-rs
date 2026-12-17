@@ -527,3 +527,148 @@ pub fn ungroup_tabs_from_active_groups(
         ungroup_tabs_until_no_active(tab);
     }
 }
+
+/// Clean-room `get resetButton()` (Q1103 —
+/// `src/zen/folders/ZenFolder.mjs:254`, size 6): the reset-button
+/// getter — `this.labelElement.parentElement?.querySelector(".tab-
+/// reset-button") ?? null`: the OPTIONAL CHAINING on the
+/// parentElement (an ABSENT parent → the querySelector NEVER
+/// runs → null); the querySelector NULL → the `?? null` fallback
+/// (null either way); the «.tab-reset-button» literal VERBATIM.
+/// Probe b156_probe.js P1–P4, P20–P21.
+pub fn reset_button(
+    folder: u64,
+    get_label_element: impl FnOnce(u64) -> u64,
+    get_parent_element: impl FnOnce(u64) -> Option<u64>,
+    query_selector: impl FnOnce(u64, &str) -> Option<u64>,
+) -> Option<u64> {
+    // JS: this.labelElement.parentElement?.querySelector(".tab-reset-button") ?? null
+    let label = get_label_element(folder);
+    match get_parent_element(label) {
+        Some(parent) => query_selector(parent, ".tab-reset-button"),
+        // (the ?. short-circuit: the absent parent → the
+        // querySelector NEVER runs → the ?? null fallback.)
+        None => None,
+    }
+}
+
+/// Clean-room `async #unloadAllActiveTabs(event, noClose)` (Q1105
+/// — `src/zen/folders/ZenFolder.mjs:265`, size 9): the unload
+/// worker — the CLOSE-SHORTCUT await FIRST (the options object
+/// as seam arguments: the noClose parameter + the VERBATIM
+/// `alwaysUnload: true` INDEPENDENT of noClose + the folderToUnload
+/// handle); then `this.activeTabs = []` (the EMPTY array verbatim
+/// — the setter Q1101 host-composes later) + `this.collapsed =
+/// true`. The receiver/event convention follows the sibling
+/// `unload_all_tabs` (Q1104 — `ZenFolderHandle`/`FolderEvent`).
+/// Probe b156_probe.js P5–P9, P20–P21.
+pub fn unload_all_active_tabs(
+    folder: ZenFolderHandle,
+    event: FolderEvent,
+    no_close: bool,
+    get_tabs: impl FnOnce(ZenFolderHandle) -> Vec<u64>,
+    close_tab_shortcut: impl FnOnce(FolderEvent, Vec<u64>, bool, bool, ZenFolderHandle),
+    set_active_tabs: impl FnOnce(ZenFolderHandle, Vec<u64>),
+    set_collapsed: impl FnOnce(ZenFolderHandle, bool),
+) {
+    // JS: await gZenPinnedTabManager.onCloseTabShortcut(event, this.tabs, {
+    //       noClose, alwaysUnload: true, folderToUnload: this,
+    //     });
+    let tabs = get_tabs(folder);
+    close_tab_shortcut(event, tabs, no_close, true, folder);
+    // JS: this.activeTabs = [];
+    set_active_tabs(folder, Vec::new());
+    // JS: this.collapsed = true;
+    set_collapsed(folder, true);
+}
+
+/// Clean-room `on_click(event)` (Q1106 —
+/// `src/zen/folders/ZenFolder.mjs:275`, size 13): the click
+/// dispatcher — the IDENTITY guard `event.target === this.resetButton`
+/// (the resetButton SIBLING read — the host composes the Q1103
+/// getter; the read is UNCONDITIONAL — even on mismatch the
+/// compare needs it); the match branch: `event.stopPropagation()`
+/// FIRST → the «live-folder-action» attribute branch (match →
+/// `lazy.ZenLiveFoldersManager.handleEvent`; else →
+/// `this.unloadAllTabs` — the Q1104 sibling via the seam) →
+/// return; the mismatch branch: `super.on_click(event)` (the
+/// super-seam — stopPropagation NEVER runs there). 9 args — the
+/// too-many-arguments precedent. Probe b156_probe.js P10–P15,
+/// P20–P21.
+#[allow(clippy::too_many_arguments)]
+pub fn on_click(
+    folder: ZenFolderHandle,
+    event: FolderEvent,
+    event_target: u64,
+    get_reset_button: impl FnOnce(ZenFolderHandle) -> u64,
+    stop_propagation: impl FnOnce(FolderEvent),
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    live_folder_handle_event: impl FnOnce(FolderEvent),
+    unload_all_tabs: impl FnOnce(ZenFolderHandle, FolderEvent),
+    super_on_click: impl FnOnce(FolderEvent),
+) {
+    // JS: if (event.target === this.resetButton) {
+    // (the resetButton SIBLING read — unconditional: even the
+    // mismatch path compares against it.)
+    let reset_button = get_reset_button(folder);
+    if event_target == reset_button {
+        // JS: event.stopPropagation();
+        stop_propagation(event);
+        // JS: if (event.target.hasAttribute("live-folder-action")) {
+        //       lazy.ZenLiveFoldersManager.handleEvent(event);
+        //     } else {
+        //       this.unloadAllTabs(event);
+        //     }
+        //     return;
+        if has_attribute(event_target, "live-folder-action") {
+            live_folder_handle_event(event);
+        } else {
+            unload_all_tabs(folder, event);
+        }
+        return;
+    }
+    // JS: super.on_click(event);
+    super_on_click(event);
+}
+
+/// Clean-room `get rootMostCollapsedFolder()` (Q1109 —
+/// `src/zen/folders/ZenFolder.mjs:318`, size 11): the root-most-
+/// collapsed walker — the do-WHILE body runs ONCE MINIMUM (the
+/// receiver is always truthy); the walk climbs the `.group`
+/// chain BOTTOM-UP; EVERY collapsed ancestor OVERWRITES
+/// `rootMost` (the LAST write wins — the OUTERMOST collapsed
+/// folder); the chain end (null) → the walk stops; none
+/// collapsed → null. Termination is the host model's
+/// responsibility (a cyclic chain would loop forever — exactly
+/// as in the JS original). The reveal_folder consumer (B155
+/// Q1197 — the loop quirk re-reads THIS getter). Probe
+/// b156_probe.js P16–P19, P20–P21.
+pub fn root_most_collapsed_folder(
+    folder: u64,
+    get_collapsed: impl Fn(u64) -> bool,
+    get_group: impl Fn(u64) -> Option<u64>,
+) -> Option<u64> {
+    // JS: let current = this;
+    //     let rootMost = null;
+    let mut current = folder;
+    let mut root_most = None;
+    //     do {
+    //       if (current.collapsed) {
+    //         rootMost = current;
+    //       }
+    //       current = current.group;
+    //     } while (current);
+    loop {
+        if get_collapsed(current) {
+            // (EVERY collapsed ancestor overwrites — the LAST
+            // write wins: the OUTERMOST collapsed folder.)
+            root_most = Some(current);
+        }
+        match get_group(current) {
+            Some(next) => current = next,
+            None => break,
+        }
+    }
+    //     return rootMost;
+    root_most
+}
