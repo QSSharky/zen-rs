@@ -14,6 +14,8 @@
 //! `manager_*` module — the ZenSpaceManager accessor family, the
 //! glance `manager_accessors` precedent.
 
+use super::Workspace;
+
 /// Clean-room `get tabboxChildren()`. Original
 /// `src/zen/spaces/ZenSpaceManager.mjs:320-322` (Q2643): the strip
 /// children as a plain array — `Array.from(this.activeWorkspaceStrip?
@@ -307,4 +309,204 @@ pub fn current_window_is_syncing(
 pub fn workspace_enabled(should_have_workspaces: bool, window_closed: bool) -> bool {
     // JS: return this.shouldHaveWorkspaces && !window.closed;
     should_have_workspaces && !window_closed
+}
+
+/// Clean-room `get pinnedTabsContainer()` (`ZenSpaceManager.mjs:302-307`,
+/// Q2640): the pinned-tabs container gate — when workspaces are
+/// DISABLED or the tabs strip is UNINITIALIZED, the fallback
+/// `document.getElementById("pinned-tabs-container")` (the
+/// VERBATIM literal, hyphenated — probe P1e); otherwise the active
+/// workspace element's container (`activeWorkspaceElement?
+/// .pinnedTabsContainer`, the `?.` — undefined without an active
+/// element, P1d). The `||` gate SHORT-CIRCUITS (P1f). Element
+/// handles are u64 (the manager_getters convention); the DOM read
+/// is the seam.
+pub fn pinned_tabs_container(
+    workspace_enabled: bool,
+    has_initialized_tabs_strip: bool,
+    get_element_by_id: impl FnOnce(&str) -> Option<u64>,
+    active_pinned_tabs_container: Option<u64>,
+) -> Option<u64> {
+    // JS: if (!this.workspaceEnabled || !this._hasInitializedTabsStrip) {
+    if !workspace_enabled || !has_initialized_tabs_strip {
+        // JS: return document.getElementById("pinned-tabs-container");
+        // JS: the id — VERBATIM (hyphenated).
+        return get_element_by_id("pinned-tabs-container");
+    }
+    // JS: return this.activeWorkspaceElement?.pinnedTabsContainer;
+    active_pinned_tabs_container
+}
+
+/// The `workspaceElement` input discriminator (Q2647): a STRING id
+/// passes through to the DOM read; a non-string (a workspace
+/// OBJECT) contributes its `.uuid` — the `?.` chain yields
+/// undefined for a null/uuid-less object (probe P2c/P2d).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WorkspaceIdInput {
+    /// `typeof workspaceId === "string"` — the id itself.
+    Id(String),
+    /// Non-string object — `workspaceId?.uuid` (None = undefined).
+    ObjectUuid(Option<String>),
+}
+
+/// Clean-room `workspaceElement(workspaceId)`
+/// (`ZenSpaceManager.mjs:338-343`, Q2647): the element lookup with
+/// the TYPEOF guard — a string id passes through; anything else
+/// reads `.uuid` off it (`?.` — undefined possible, P2c/P2d); the
+/// resolved value goes to `document.getElementById` (probe P2a/P2b).
+/// The DOM read is the seam (the resolved-undefined case reaches it
+/// as None — the host maps it to null).
+pub fn workspace_element(
+    workspace_id: WorkspaceIdInput,
+    get_element_by_id: impl FnOnce(Option<String>) -> Option<u64>,
+) -> Option<u64> {
+    // JS: if (typeof workspaceId !== "string") {
+    //       workspaceId = workspaceId?.uuid;
+    //     }
+    let resolved = match workspace_id {
+        WorkspaceIdInput::Id(id) => Some(id),
+        WorkspaceIdInput::ObjectUuid(uuid) => uuid,
+    };
+    // JS: return document.getElementById(workspaceId);
+    get_element_by_id(resolved)
+}
+
+/// Clean-room `getWorkspaceFromId(id)` (`ZenSpaceManager.mjs:798-804`,
+/// Q2679): the workspace lookup by uuid — `getWorkspaces().find(w
+/// => w.uuid === id)` inside try/catch. The find predicate is the
+/// port's substance: STRICT `===` equality (case-sensitive, probe
+/// P3c). QUIRK: the no-match leg yields `undefined` (Array.find)
+/// while the catch leg yields `null` — both falsy, folded into
+/// None (P3b/P3d/P3e). The getWorkspaces call may throw (the
+/// Result seam); the DOM-free lookup is total otherwise.
+pub fn get_workspace_from_id(
+    id: &str,
+    load_workspaces: impl FnOnce() -> Result<Vec<Workspace>, ()>,
+) -> Option<Workspace> {
+    // JS: try {
+    //        return this.getWorkspaces().find(workspace => workspace.uuid === id);
+    match load_workspaces() {
+        Ok(workspaces) => workspaces
+            .into_iter()
+            // JS: workspace.uuid === id — STRICT equality.
+            .find(|workspace| workspace.uuid == id),
+        // JS:      } catch {
+        //            return null;
+        // JS: the catch leg — null (falsy, folded into None).
+        Err(()) => None,
+    }
+}
+
+/// The CLI-resolution candidate (Q2680): the workspace shape the
+/// find predicate reads — the uuid (strict leg) and the optional
+/// name (case-folded leg; None = the `?.` undefined).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CliWorkspaceCandidate {
+    pub uuid: String,
+    pub name: Option<String>,
+}
+
+/// Clean-room `resolveWorkspaceFromCLIString(value, lieToMe)`
+/// (`ZenSpaceManager.mjs:806-822`, Q2680): the CLI-string
+/// resolution — the falsy-value guard (`!value` — for a string,
+/// only the empty string; probe P4a); then inside try/catch,
+/// `getWorkspaces(lieToMe)` (the lieToMe flag PASSES THROUGH to
+/// the loader — P4h) and the find with the TWO-LEG predicate:
+/// `uuid === value` STRICT (P4b) OR `name?.toLowerCase() ===
+/// value.toLowerCase()` case-folded BOTH sides (P4c/P4d; a
+/// uuid-less name falls to the uuid leg — P4e). The no-match leg
+/// `|| null` and the catch leg both fold into None (P4f/P4g).
+/// JS recomputes `value.toLowerCase()` per candidate — the port
+/// computes it once (pure, observationally identical). NAMING:
+/// the port name FOLLOWS the audit canonical form — the acronym
+/// "CLI" stays fused ("..._clistring", the B086 precedent:
+/// `get_jsonpos`/`get_svgurl`; QUESTIONS.md B086 — canonical_name
+/// splits only lower→Upper boundaries).
+pub fn resolve_workspace_from_clistring(
+    value: &str,
+    lie_to_me: bool,
+    load_workspaces: impl FnOnce(bool) -> Result<Vec<CliWorkspaceCandidate>, ()>,
+) -> Option<CliWorkspaceCandidate> {
+    // JS: if (!value) { return null; }
+    // JS: for a string the only falsy value is "".
+    if value.is_empty() {
+        return None;
+    }
+    // JS: try {
+    //        const workspaces = this.getWorkspaces(lieToMe);
+    let workspaces = match load_workspaces(lie_to_me) {
+        Ok(workspaces) => workspaces,
+        // JS:      } catch { return null; }
+        Err(()) => return None,
+    };
+    // JS: return (
+    //        workspaces.find(
+    //          workspace =>
+    //            workspace.uuid === value ||
+    //            workspace.name?.toLowerCase() === value.toLowerCase()
+    //        ) || null
+    //      );
+    let value_lower = value.to_lowercase();
+    workspaces.into_iter().find(|workspace| {
+        // JS: workspace.uuid === value — STRICT.
+        workspace.uuid == value
+            // JS: workspace.name?.toLowerCase() === value.toLowerCase()
+            // JS: the `?.` — an absent name fails the leg.
+            || workspace
+                .name
+                .as_deref()
+                .is_some_and(|name| name.to_lowercase() == value_lower)
+    })
+}
+
+/// The session-store row (Q2682): the SPREAD copy of the workspace
+/// (`{ ...space }` — the known fields) augmented with
+/// `hasCollapsedPinnedTabs` WHEN the element exists (the
+/// augmentation leg; None = the property stays ABSENT — probe
+/// P5a/P5b).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SessionStoreSpace {
+    pub uuid: String,
+    pub container_tab_id: usize,
+    pub has_collapsed_pinned_tabs: Option<bool>,
+}
+
+/// Clean-room `getWorkspacesForSessionStore()`
+/// (`ZenSpaceManager.mjs:834-846`, Q2682): the session-store
+/// serialization — load the spaces (`getWorkspaces()`), then per
+/// space: a SPREAD COPY (`{ ...space }` — the original untouched,
+/// probe P5f), the element lookup by uuid (`this.workspaceElement
+/// (space.uuid)`), and WHEN the element exists, the
+/// `hasCollapsedPinnedTabs` augmentation (the Q2534 getter's fact,
+/// P6d). Iteration ORDER is preserved (P5d); an empty cache yields
+/// `[]` (P5e). The element seam returns None for a missing
+/// element (the falsy `if (element)` leg).
+pub fn get_workspaces_for_session_store(
+    load_spaces: impl FnOnce() -> Vec<Workspace>,
+    element_collapsed_flag: impl Fn(&str) -> Option<bool>,
+) -> Vec<SessionStoreSpace> {
+    // JS: const spaces = this.getWorkspaces();
+    let spaces = load_spaces();
+    // JS: let spacesForSS = [];
+    let mut spaces_for_ss = Vec::new();
+    // JS: for (const space of spaces) {
+    for space in spaces {
+        // JS: let newSpace = { ...space };
+        let mut new_space = SessionStoreSpace {
+            uuid: space.uuid,
+            container_tab_id: space.container_tab_id,
+            // JS: the spread copies the workspace fields; the
+            // element flag is ABSENT until the augmentation.
+            has_collapsed_pinned_tabs: None,
+        };
+        // JS: const element = this.workspaceElement(space.uuid);
+        // JS: if (element) {
+        //        newSpace.hasCollapsedPinnedTabs = element.hasCollapsedPinnedTabs;
+        //      }
+        new_space.has_collapsed_pinned_tabs = element_collapsed_flag(&new_space.uuid);
+        // JS: spacesForSS.push(newSpace);
+        spaces_for_ss.push(new_space);
+    }
+    // JS: return spacesForSS;
+    spaces_for_ss
 }
