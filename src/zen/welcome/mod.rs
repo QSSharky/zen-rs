@@ -15,6 +15,6 @@ pub use startup::{
     StyleProperty, FTL_PATHS, ZEN_WELCOME_XUL,
 };
 pub use welcome_ops::{
-    back_button, buttons_container, clear_browser_elements, content_container, get_motion,
-    parse_xul, skip, text_container, AdBlockerState,
+    back, back_button, buttons_container, clear_browser_elements, content, content_container,
+    current_page, get_motion, next, parse_xul, skip, text_container, AdBlockerState,
 };

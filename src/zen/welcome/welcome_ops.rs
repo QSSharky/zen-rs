@@ -139,3 +139,87 @@ pub fn parse_xul(xul: String, parse_xul_to_fragment: impl FnOnce(String) -> u64)
     // JS: return window.MozXULElement.parseXULToFragment(xul);
     parse_xul_to_fragment(xul)
 }
+
+/// Clean-room `get currentPage()` (Q3151 —
+/// `src/zen/welcome/ZenWelcome.mjs:262`): the current-page
+/// getter — the ONE-expression lookup `this.pages[this.index]`
+/// (the fields are host state — passed as params). JS ARRAY
+/// semantics pinned (probe P1): the lookup NEVER panics —
+/// out-of-range (P1b) AND negative index (P1c — a plain property
+/// lookup on a JS array) both yield `undefined` = None; empty
+/// pages (P1d) = None. The index is the i32 model (the
+/// page-flow domain is bounded — overflow unreachable, FINDINGS
+/// B138). Consumer: next() composes this port internally
+/// (P7b — the JS getter reuse `this.currentPage`).
+pub fn current_page(pages: &[u64], index: i32) -> Option<u64> {
+    // JS: return this.pages[this.index];
+    if index < 0 {
+        return None;
+    }
+    pages.get(index as usize).copied()
+}
+
+/// Clean-room `get content()` (Q3152 —
+/// `src/zen/welcome/ZenWelcome.mjs:266`): the content field
+/// getter — the ONE-expression pass-through `return
+/// this.content` (the field is host state — the handle flows
+/// back UNCHANGED, P2a; opaque data, P2b). NOTE (queue
+/// collision): TWO OTHER original rows share the canonical name
+/// `content` — Q0577 (the ZenSelectorComponent dead-wrapper
+/// guard) and Q0640 (the ZenZapDissolve dead-wrapper guard) —
+/// both SUBSTANTIVE (guard + return); this thin port confirms
+/// ONLY the ZenWelcome row via the test-file citation (the
+/// audit R4 mechanism — the B134 markup precedent; B138 lesson:
+/// a FOREIGN file:line mention in a TEST header accidentally
+/// confirms the cited row — foreign citations stay name-only).
+/// Consumer: next() passes the field to the commit seam.
+pub fn content(content_field: u64) -> u64 {
+    // JS: return this.content;
+    content_field
+}
+
+/// Clean-room `next()` (Q3154 — `src/zen/welcome/ZenWelcome.mjs:278`):
+/// the page ADVANCE — TWO effects in the FIXED order (probe
+/// P3a/P3d): (1) the OPTIONAL commit — `this.currentPage?.commit?.(this.content)`
+/// — the double optional chain: the resolved page (via the
+/// current_page composition, P7b) AND the callable commit
+/// (queued page methods Q3181/Q3187/Q3190/Q3192 — B100
+/// precedent: queued methods are seams; None models the
+/// NOT-callable property) — when either is absent the commit is
+/// SKIPPED (P3b/P3c) but the flow CONTINUES; (2)
+/// `this.show(this.index + 1, 1)` — the show seam (Q3156
+/// show — queued) with the pinned direction +1 (P3e). NO
+/// guard in next (the back() guard is the pair's asymmetry,
+/// P7a). The index arithmetic (+1) is the pinned behavior —
+/// never on handles (P6b).
+pub fn next(
+    pages: &[u64],
+    index: i32,
+    content_field: u64,
+    commit: Option<&dyn Fn(u64, u64)>,
+    show: impl FnOnce(i32, i32),
+) {
+    // JS: this.currentPage?.commit?.(this.content);
+    let current = current_page(pages, index);
+    if let (Some(page), Some(commit)) = (current, commit) {
+        commit(page, content_field);
+    }
+    // JS: this.show(this.index + 1, 1);
+    show(index + 1, 1);
+}
+
+/// Clean-room `back()` (Q3155 — `src/zen/welcome/ZenWelcome.mjs:283`):
+/// the page BACK — the GUARD `this.index <= 0` returns WITHOUT
+/// the show call (QUIRK pinned P4d: the guard is INCLUSIVE —
+/// index 0 ALSO returns, not just negative); otherwise
+/// `this.show(this.index - 1, -1)` — the show seam (Q3156)
+/// with the pinned direction -1 (P4e). The pair asymmetry
+/// (P7a): back guards, next does NOT.
+pub fn back(index: i32, show: impl FnOnce(i32, i32)) {
+    // JS: if (this.index <= 0) { return; }
+    if index <= 0 {
+        return;
+    }
+    // JS: this.show(this.index - 1, -1);
+    show(index - 1, -1)
+}
