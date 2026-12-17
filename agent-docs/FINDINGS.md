@@ -1134,3 +1134,12 @@
 - **cp-дельта**: Rust 891→896 (+5); прямых 69 (Δ0 — все 5 имён camel-split → нормализация); нормализация 685→690 (+5 ЧИСТО); remaining 1958→1953 (−5 ЧИСТО).
 - **Q2516-атрибуция**: НЕ флипнула (space_element.rs:1613 — проверено после аудита).
 - **Процесс (честно)**: double-move Rc пойман при перечитании теста ДО компиляции; «#» в doc/комментариях не использовался (B077-правило — JS private-имена пишутся без решётки). Бэкап ДО правок: `/tmp/opencode/pre_b135_20261217_0943/`.
+
+## B136 (2026-12-17): ZenWelcome container-getter семья (4 thin-порта)
+- **Порты** (`welcome_ops.rs`, +4 pub fn): `text_container` (Q3147 — :246), `content_container` (Q3148 — :250), `buttons_container` (Q3149 — :254), `back_button` (Q3150 — :258). Easy-кластер: 4 гомогенных getElementById-геттера (size 3, один модуль, ONE-expression делегации).
+- **VERBATIM-id**: «zen-welcome-page-sidebar-content» / «zen-welcome-page-content» / «zen-welcome-page-sidebar-buttons» / «zen-welcome-back». **QUIRK (P5b)**: «sidebar»-префикс РАЗЛИЧАЕТСЯ по геттерам — [true, false, true, false] — НЕ uniform; near-identical id DISTINCT (P5d confusion-пин в тестах); общий префикс «zen-welcome-» (P5c); back_button — кратчайший id (без «page-» инфикса).
+- **Thin-wrapper прецеденты**: B124 overflows thin-getters + B128 workspace_uuid RAW-passthrough — порт пинит VERBATIM-id И делегацию (шов получает id; результат элемента flows back UNCHANGED — порт не фабрикарует, P7b).
+- **Шов**: document.getElementById — ambient DOM FFI; id живёт В порту (B115/B118/B119 literal precedent).
+- **Тесты**: +28 в 4 НОВЫХ бинах (567→571): 7×4 — все с первого прогона после двух фиксов ДО/ВО ВРЕМЯ: (1) family-секция генератора вызывала focal-порт дважды (порядок сломан) — канонический порядок text/content/buttons/back восстановлен; (2) E0308 ×3/файл — family-замыкания шва не возвращали u64 (порт требует `FnOnce(&str) -> u64`) — добавлен возврат 42. Probe `/tmp/opencode/b136_probe.js` (Node v24).
+- **cp-дельта**: Rust 896→900 (+4); прямых 69 (Δ0 — camel-split → нормализация); нормализация 690→694 (+4 ЧИСТО); remaining 1953→1949 (−4 ЧИСТО).
+- **Процесс (честно)**: генератор 3 из 4 тест-бинов через python-шаблон — family-секция потребовала ручного канон-фикса; double-вызов focal-порта пойман grep'ом ДО прогона; E0308 пойман первым прогоном (фикс — возврат 42 в family-замыкания). Бэкап ДО правок: `/tmp/opencode/pre_b136_20261217_0949/`.

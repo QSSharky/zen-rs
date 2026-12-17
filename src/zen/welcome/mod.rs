@@ -14,4 +14,6 @@ pub use startup::{
     CenterRegistration, CenterResult, InitializeInput, InitializeResult, ScreenMetrics,
     StyleProperty, FTL_PATHS, ZEN_WELCOME_XUL,
 };
-pub use welcome_ops::{skip, AdBlockerState};
+pub use welcome_ops::{
+    back_button, buttons_container, content_container, skip, text_container, AdBlockerState,
+};
