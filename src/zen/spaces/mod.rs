@@ -54,7 +54,9 @@ pub use gradient_generator::{
 };
 pub use gradient_pipeline::{get_gradient, K_CUSTOM_GRADIENT_ANGLE};
 pub use manager_getters::{
-    get_current_essentials_container, get_current_space_container_id, should_animate_essentials,
+    _hovering_sidebar, begin_session_restore_fragments, can_collect_session_restore_fragments,
+    get_current_essentials_container, get_current_space_container_id, get_folder_root,
+    initialize_workspace_navigation, private_window_or_disabled, should_animate_essentials,
     space_container_id, tabbox_children, tabbox_children_without_empty,
 };
 pub use media_queries::{is_mica, media_query, MediaQueryList, K_MICA_QUERY};

@@ -127,3 +127,89 @@ pub fn get_current_essentials_container<R>(
         get_current_space_container_id(get_active_workspace_from_cache, workspace_container_tab_id);
     get_essentials_section(container_id)
 }
+
+/// Clean-room `getFolderRoot(tab)` (the inner function of
+/// `organizeTabsToWorkspaceSections`, `ZenSpaceManager.mjs:510`,
+/// Q2657): the folder-group chain walk — `let root = tab?.group;
+/// while (root?.group) { root = root?.group; } return root || tab;`
+/// walks the group links UP to the topmost groupless node and falls
+/// back to the tab itself when no group exists (probe P1a-P1e). The
+/// chain is a `group_of` seam (tab → parent group or None); the loop
+/// condition reads the link ONCE per iteration (the JS body re-reads
+/// it — observationally identical for a pure seam).
+pub fn get_folder_root(tab: u64, group_of: impl Fn(u64) -> Option<u64>) -> u64 {
+    // JS: let root = tab?.group;
+    let mut root = group_of(tab);
+    // JS: while (root?.group) { root = root?.group; }
+    while let Some(next) = root.and_then(&group_of) {
+        root = Some(next);
+    }
+    // JS: return root || tab;
+    root.unwrap_or(tab)
+}
+
+/// Clean-room `get canCollectSessionRestoreFragments()` (Q2658):
+/// the session-restore collection gate — `this.
+/// _hasInitializedTabsStrip && !!this.activeWorkspaceElement?
+/// .tabsContainer`. The `&&` SHORT-CIRCUITS (P2b: the container is
+/// never consulted when the strip is uninitialized); the `!!`
+/// truthiness maps the optional-chained container (null/undefined →
+/// falsy, element → truthy) onto `Option<u64>` (P2c).
+pub fn can_collect_session_restore_fragments(
+    has_initialized_tabs_strip: bool,
+    active_workspace_tabs_container: Option<u64>,
+) -> bool {
+    // JS: return (this._hasInitializedTabsStrip &&
+    //         !!this.activeWorkspaceElement?.tabsContainer);
+    has_initialized_tabs_strip && active_workspace_tabs_container.is_some()
+}
+
+/// Clean-room `beginSessionRestoreFragments()` (Q2659): the
+/// fragments-map reset — `this.#sessionRestoreFragments = new Map()`.
+/// EACH call creates a FRESH Map (P3b: no reuse — the previous map
+/// is discarded); the write is the seam's identity (the Map itself
+/// is host state).
+pub fn begin_session_restore_fragments(set_fragments_map: impl FnOnce()) {
+    // JS: this.#sessionRestoreFragments = new Map();
+    set_fragments_map();
+}
+
+/// Clean-room `initializeWorkspaceNavigation()` (Q2664): the
+/// navigation bootstrap sequencer — TWO legs in FIXED order (probe
+/// P4a): setupAppCommandHandlers (Q2665), setupSidebarHandlers
+/// (Q2668). Exactly two legs per call (P4b — no guards).
+pub fn initialize_workspace_navigation(
+    setup_app_command_handlers: impl FnOnce(),
+    setup_sidebar_handlers: impl FnOnce(),
+) {
+    // JS: this.#setupAppCommandHandlers();
+    setup_app_command_handlers();
+    // JS: this.#setupSidebarHandlers();
+    setup_sidebar_handlers();
+}
+
+/// Clean-room `get _hoveringSidebar()` (Q2666): the sidebar hover
+/// probe — `gNavToolbox.hasAttribute("zen-has-implicit-hover")`. The
+/// attribute-name literal is VERBATIM and lives IN the port (the
+/// seam receives it — B115/B118 literal precedent); the read is a
+/// pure boolean (P5a/P5b).
+pub fn _hovering_sidebar(has_attribute: impl FnOnce(&str) -> bool) -> bool {
+    // JS: return gNavToolbox.hasAttribute("zen-has-implicit-hover");
+    // JS: the attribute name — VERBATIM.
+    has_attribute("zen-has-implicit-hover")
+}
+
+/// Clean-room `get privateWindowOrDisabled()` (Q2676): the
+/// private/disabled gate — `!this.shouldHaveWorkspaces ||
+/// !this.currentWindowIsSyncing`. The negated-disjunction is De
+/// Morgan-equivalent to `!(a && b)` (P6e witness); the truth table
+/// has exactly ONE false cell (both operands good — P6c).
+/// Consumers: _handleAppCommand (:648), the wheel handler (:681) —
+/// P7b.
+pub fn private_window_or_disabled(
+    should_have_workspaces: bool,
+    current_window_is_syncing: bool,
+) -> bool {
+    // JS: return !this.shouldHaveWorkspaces || !this.currentWindowIsSyncing;
+    !should_have_workspaces || !current_window_is_syncing
+}
