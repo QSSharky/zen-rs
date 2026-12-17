@@ -525,3 +525,39 @@ pub fn on_folder_grouped(
         set_group_collapsed(parent, is_active_folder);
     }
 }
+
+/// Clean-room `handleEvent(aEvent)` (Q1121 —
+/// `src/zen/folders/ZenFolders.mjs:313`, size 8): the event
+/// DISPATCHER — canon #32 (RATIFIED 2026-12-17): the JS `throw`
+/// maps to `Result<(), String>`; the PORT owns the `on_{type}`
+/// TEMPLATE and the «Unexpected event {type}» MESSAGE; the
+/// dispatch is TWO seams — the `methodName in this` existence
+/// check and the `this[methodName](aEvent)` call. The event
+/// handle travels VERBATIM into the dispatch seam (the method
+/// receives the SAME event object). The `in` operator's method
+/// set is host state (the port never inspects `this` — it only
+/// asks the existence seam about the CONSTRUCTED name, so the
+/// template is pinned through the seam argument). Probe
+/// b148_probe.js P1–P3.
+pub fn handle_event(
+    event_type: &str,
+    event: u64,
+    method_exists: impl FnOnce(&str) -> bool,
+    dispatch: impl FnOnce(&str, u64),
+) -> Result<(), String> {
+    // JS: let methodName = `on_${aEvent.type}`;
+    let method_name = format!("on_{event_type}");
+    // JS: if (methodName in this) {
+    //       this[methodName](aEvent);
+    //     } else {
+    //       throw new Error(`Unexpected event ${aEvent.type}`);
+    //     }
+    if method_exists(&method_name) {
+        dispatch(&method_name, event);
+        Ok(())
+    } else {
+        // The message is the PORT'S (canon #32): the VERBATIM
+        // «Unexpected event » prefix + the event type.
+        Err(format!("Unexpected event {event_type}"))
+    }
+}

@@ -27,11 +27,17 @@ pub use css_value::{to_css_value, CssPropertyValue};
 pub use folder_component::ZenFolderComponent;
 pub use folders_manager::ZenFoldersManager;
 pub use folders_ops::{
-    can_drop_element, cancel_popup_timer, depth, finished_animating, group_is_collapsible_pins,
-    measure, normalize_group_items, queue_collapsed_relayout, relayout_collapsed_folders,
-    should_tab_be_active,
+    can_drop_element, cancel_popup_timer, depth, finished_animating, flush_collapsed_relayout,
+    group_is_collapsible_pins, measure, normalize_group_items, queue_collapsed_relayout,
+    relayout_collapsed_folders, should_tab_be_active,
 };
 pub use format_time::format_relative_time;
+// B148: handle_event (Q1121 — the event dispatcher) lives in
+// tab_event_handlers but is NOT folders-level re-exported —
+// three `handle_event` already exist across the zen-glob modules
+// (spaces/space_element.rs, boosts/zap_overlay_ops.rs,
+// window_drag/actors/child.rs); module-path access only, the
+// B145/B146 precedent.
 pub use tab_event_handlers::{
     on_folder_grouped, on_folder_ungrouped, on_tab_group_collapse, on_tab_group_create,
     on_tab_group_expand, on_tab_grouped, on_tab_open, on_tab_pinned, on_tab_ungrouped,

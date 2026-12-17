@@ -4,6 +4,12 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 
+// B148: the collapsedMarginOffset constant (Q1184/Q0955 —
+// zen_folder.rs) is composed DIRECTLY by the flush port (the
+// B143 family-loop precedent); no cycle (zen_folder does not
+// import folders_ops).
+use super::zen_folder::collapsed_margin_offset;
+
 /// Clean-room `finishedAnimating(group)` (Q1138 —
 /// `src/zen/folders/ZenFolders.mjs:583`): the animation-complete
 /// announcer — the TWO-step sequence (P1a): the CustomEvent
@@ -332,4 +338,131 @@ pub fn measure(
     }
     // JS: return value;
     value
+}
+
+/// Clean-room `#flushCollapsedRelayout()` (Q1136 —
+/// `src/zen/folders/ZenFolders.mjs:532`, size 40): the collapsed
+/// relayout FLUSHER — it CLOSES the family loop opened by Q1133
+/// (queue_collapsed_relayout, B141 — whose flush seam was
+/// «queued»). THREE phases: (1) the `#animationCount` guard — a
+/// mid-flight collapse/expand animation writes margins when it
+/// settles, so the flush RESCHEDULES itself via rAF and returns
+/// (the retry body is host-wired; a permanently-truthy count
+/// would retry every frame FOREVER in BOTH hosts — latent,
+/// documented); (2) the DRAIN — the spread copy `[...queue]`
+/// happens BEFORE `.clear()` (the ORDER is the pin — a clear
+/// first would drain nothing); (3) per group: the FOUR-clause
+/// `||` guard (its reads SHORT-CIRCUIT in order), the
+/// hidden-container unhide chain (the SAME optional-chain
+/// `.group` walk as the Q1135 depth — the group's OWN zen status
+/// is RE-READ by the chain condition), the margin sequence
+/// («0px» reset → measure → separator subtraction → final
+/// `-(height + collapsedMarginOffset)px`), and the re-hide
+/// (AFTER the margin write). The `setAttribute("hidden", true)`
+/// QUIRK: JS stringifies the boolean `true` → the attribute
+/// value is the literal "true" (NOT the empty string an HTML
+/// boolean attribute normally uses) — the port owns the
+/// stringification. `groupContainer` is read ONCE per chain
+/// iteration (the JS re-reads the property 3× per hidden folder
+/// — element references are stable, the port models one read).
+/// The collapsedMarginOffset is the PORTED constant (zen_folder
+/// Q1184/Q0955 = 4) composed DIRECTLY (the B143 family-loop
+/// precedent). NUMBER-FORMAT caveat (the B139/measure domain
+/// note): JS String() vs Rust Display differ outside the
+/// pragmatic pixel domain — documented, NOT fixed. Probe
+/// b148_probe.js P4–P9.
+#[allow(clippy::too_many_arguments)]
+pub fn flush_collapsed_relayout(
+    animation_count: bool,
+    request_animation_frame: impl FnOnce(Box<dyn FnOnce() + 'static>),
+    retry_body: impl FnOnce() + 'static,
+    queue_snapshot: impl FnOnce() -> Vec<u64>,
+    queue_clear: impl FnOnce(),
+    mut get_is_connected: impl FnMut(u64) -> bool,
+    mut get_is_zen_folder: impl FnMut(u64) -> bool,
+    mut get_collapsed: impl FnMut(u64) -> bool,
+    mut has_attribute: impl FnMut(u64, &str) -> bool,
+    mut get_group_container: impl FnMut(u64) -> u64,
+    mut get_group_start_element: impl FnMut(u64) -> u64,
+    mut get_group: impl FnMut(u64) -> Option<u64>,
+    mut remove_attribute: impl FnMut(u64, &str),
+    mut set_margin_top: impl FnMut(u64, &str),
+    mut get_rect_height: impl FnMut(u64) -> f64,
+    mut get_separator_element: impl FnMut(u64) -> Option<u64>,
+    mut set_attribute: impl FnMut(u64, &str, &str),
+) {
+    // JS: if (this.#animationCount) {
+    //       // A collapse/expand animation is mid-flight ... retry.
+    //       requestAnimationFrame(() => this.#flushCollapsedRelayout());
+    //       return; }
+    if animation_count {
+        request_animation_frame(Box::new(retry_body));
+        return;
+    }
+    // JS: const groups = [...this.#collapsedRelayoutQueue];
+    let groups = queue_snapshot();
+    // JS: this.#collapsedRelayoutQueue.clear();
+    queue_clear();
+    // JS: for (const group of groups) { ... }
+    for group in groups {
+        // JS: if (!group.isConnected || !group.isZenFolder ||
+        //       !group.collapsed || group.hasAttribute("has-active")) {
+        //       continue; }
+        if !get_is_connected(group)
+            || !get_is_zen_folder(group)
+            || !get_collapsed(group)
+            || has_attribute(group, "has-active")
+        {
+            continue;
+        }
+        // JS: const container = group.groupContainer;
+        let container = get_group_container(group);
+        // JS: const groupStart = group.groupStartElement;
+        let group_start = get_group_start_element(group);
+        // JS: // A folder inside a collapsed one measures nothing while
+        //       // any container up the chain is hidden.
+        //       const hiddenContainers = [];
+        let mut hidden_containers: Vec<u64> = Vec::new();
+        // JS: for (let folder = group; folder?.isZenFolder;
+        //       folder = folder.group) { ... }
+        // (the SAME optional-chain walk as Q1135 depth: an
+        // undefined owner is falsy WITHOUT the zen read; the
+        // group's OWN zen status is RE-READ here.)
+        let mut folder = Some(group);
+        while let Some(f) = folder {
+            if !get_is_zen_folder(f) {
+                break;
+            }
+            // JS: if (folder.groupContainer.hasAttribute("hidden")) {
+            //       hiddenContainers.push(folder.groupContainer);
+            //       folder.groupContainer.removeAttribute("hidden");
+            //     }
+            let folder_container = get_group_container(f);
+            if has_attribute(folder_container, "hidden") {
+                hidden_containers.push(folder_container);
+                remove_attribute(folder_container, "hidden");
+            }
+            // JS: folder = folder.group;
+            folder = get_group(f);
+        }
+        // JS: groupStart.style.marginTop = "0px";
+        set_margin_top(group_start, "0px");
+        // JS: let height = container.getBoundingClientRect().height;
+        let mut height = get_rect_height(container);
+        // JS: if (container.separatorElement) {
+        //       height -= container.separatorElement.getBoundingClientRect().height; }
+        if let Some(separator) = get_separator_element(container) {
+            height -= get_rect_height(separator);
+        }
+        // JS: groupStart.style.marginTop =
+        //       `${-(height + this.collapsedMarginOffset)}px`;
+        let collapsed_margin = f64::from(collapsed_margin_offset());
+        set_margin_top(group_start, &format!("{}px", -(height + collapsed_margin)));
+        // JS: for (const hidden of hiddenContainers) {
+        //       hidden.setAttribute("hidden", true); }
+        // (the QUIRK: JS stringifies `true` → the value "true".)
+        for hidden in hidden_containers {
+            set_attribute(hidden, "hidden", "true");
+        }
+    }
 }
