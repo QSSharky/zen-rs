@@ -797,3 +797,128 @@ pub fn should_show_containers(
     //     );
     current_window_is_syncing && get_bool_pref("privacy.userContext.ui.enabled")
 }
+
+// --- B193: the lifecycle family (ZenSpaceManager.mjs :774/:1220/:1953/
+// --- :2008/:2014) — Q2674/Q2691/Q2724/Q2727/Q2729 (size 3/7/4/5/3).
+
+/// Clean-room port: the private-window getter
+/// (`get isPrivateWindow()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:774-776`, Q2674 — size 3):
+/// `return PrivateBrowsingUtils.isWindowPrivate(window);` — ONE
+/// ambient FFI delegation (PrivateBrowsingUtils — the module-level
+/// ambient global; the `window` argument is host-side). The FFI
+/// read is the seam (named after the call). EXACTLY ONE call per
+/// invocation; the answer passes through unchanged (probe P1).
+/// Consumers: `current_window_is_syncing` (Q2675 — the bool
+/// operand) and `should_close_window` (Q2691 — the compound leg).
+#[must_use]
+pub fn is_private_window(is_window_private: impl FnOnce() -> bool) -> bool {
+    // JS: return PrivateBrowsingUtils.isWindowPrivate(window);
+    is_window_private()
+}
+
+/// Clean-room port: the window-close gate
+/// (`shouldCloseWindow()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1220-1226`, Q2691 — size 7):
+/// `!window.toolbar.visible ||
+/// Services.prefs.getBoolPref("browser.tabs.closeWindowWithLastTab")
+/// || (this.privateWindowOrDisabled && !this.isPrivateWindow)` —
+/// the THREE-leg disjunction, SHORT-CIRCUIT left-to-right (probe
+/// P5: a true leg blocks the rest — the pref is NEVER read when
+/// the toolbar is hidden (0 reads); the compound leg is never
+/// built when the pref is true). The pref key is VERBATIM and
+/// lives IN the port (the seam receives it — the B115/B118
+/// literal precedent). The compound leg composes the Q2676
+/// `private_window_or_disabled` and Q2674 `is_private_window`
+/// VALUES (host-side inputs — the ports' bool domain); the
+/// `!`-operand of leg 1 is a boolean context → the fold to bool
+/// is exact (consumer :1288 — ternary, boolean context).
+pub fn should_close_window(
+    window_toolbar_visible: bool,
+    get_bool_pref: impl FnOnce(&str) -> bool,
+    private_window_or_disabled: bool,
+    is_private_window: bool,
+) -> bool {
+    // JS: return (
+    //       !window.toolbar.visible ||
+    //       Services.prefs.getBoolPref("browser.tabs.closeWindowWithLastTab") ||
+    //       (this.privateWindowOrDisabled && !this.isPrivateWindow)
+    //     );
+    !window_toolbar_visible
+        || get_bool_pref("browser.tabs.closeWindowWithLastTab")
+        || (private_window_or_disabled && !is_private_window)
+}
+
+/// Clean-room port: the workspace-id switch entry
+/// (`async changeWorkspaceWithID(workspaceID, ...args)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1953-1956`, Q2724 — size 4):
+/// the TWO-LEG chain — `const workspace = this.getWorkspaceFromId
+/// (workspaceID); return await this.changeWorkspace(workspace,
+/// ...args);` — the lookup leg (the id: `&str` uuid — the Q2679
+/// port precedent; ALL observed call sites pass a uuid: :1398
+/// ZenWindowSync, :308 ZenSpaceCreation, :1431 the context-menu
+/// item, :1980 — probe P3) then the switch leg (the answer passes
+/// through — R generic, the `get_current_essentials_container<R>`
+/// precedent; `async`/`await` models as the sequential chain —
+/// the seam is synchronous, the host owns the await — the
+/// `observer_function` precedent). The variadic TAIL: forwarded
+/// as-is — an opaque `&[u64]` handle slice (the manager_getters
+/// convention); NO observed call site passes extra args (empty
+/// slice at :1398/:308/:1431/:1980 — recorded). The workspace
+/// value (incl. undefined — the id-not-found case, probe P3)
+/// flows through unchanged.
+pub fn change_workspace_with_id<W, R>(
+    workspace_id: &str,
+    args: &[u64],
+    get_workspace_from_id: impl FnOnce(&str) -> Option<W>,
+    change_workspace: impl FnOnce(Option<W>, &[u64]) -> R,
+) -> R {
+    // JS: const workspace = this.getWorkspaceFromId(workspaceID);
+    let workspace = get_workspace_from_id(workspace_id);
+    // JS: return await this.changeWorkspace(workspace, ...args);
+    change_workspace(workspace, args)
+}
+
+/// Clean-room port: the switch-animation finisher
+/// (`finishSwitchAnimations()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:2008-2012`, Q2727 — size 5):
+/// `this.#currentSpaceSwitchContext.animations.forEach(animation
+/// => { animation.complete(); });` — the forEach over the context's
+/// animation list: EVERY animation gets EXACTLY ONE `complete()`
+/// dispatch, in list order (probe P4; empty list → ZERO calls).
+/// The inner arrow (`animation => { animation.complete(); }`,
+/// :2009 — queue row Q2728) is a LAMBDA line — excluded from this
+/// cluster (the easy-cluster head rule; recorded). The context
+/// and its animation list are host-side; the animation handles
+/// are u64 (the manager_getters convention); the `complete()`
+/// leg is the seam. Consumer: `change_workspace` (Q2726 — NS,
+/// :1988 calls this first thing).
+pub fn finish_switch_animations(animations: &[u64], complete: impl Fn(u64)) {
+    // JS: this.#currentSpaceSwitchContext.animations.forEach(
+    //       animation => { animation.complete(); });
+    for animation in animations {
+        complete(*animation);
+    }
+}
+
+/// Clean-room port: the swipe-animation cancel
+/// (`_cancelSwipeAnimation()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:2014-2016`, Q2729 — size 3):
+/// `this.#animateTabs(this.getActiveWorkspaceFromCache(), true);`
+/// — ONE dispatch: the active-workspace handle (the Q2678 chain —
+/// DONE; the `Option<u64>` convention — None = no cached
+/// workspace, probe P2) + the VERBATIM literal `true` (the cancel
+/// direction — the ONLY argument). The leading-`_` convention is
+/// PRESERVED by the port (`_cancel_swipe_animation` — the
+/// `_hovering_sidebar` Q2666 precedent; NOTE: the citation path
+/// does not fire for underscore-prefixed names — the row is
+/// carried by the unique-name path, recorded). The animation leg
+/// (`#animateTabs` — Q2743, s=190 complex — NOT ported yet) is
+/// the seam; NO return (D2 — the JS statement; probe P2).
+pub fn _cancel_swipe_animation(
+    get_active_workspace_from_cache: impl FnOnce() -> Option<u64>,
+    animate_tabs: impl FnOnce(Option<u64>, bool),
+) {
+    // JS: this.#animateTabs(this.getActiveWorkspaceFromCache(), true);
+    animate_tabs(get_active_workspace_from_cache(), true);
+}

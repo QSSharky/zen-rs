@@ -2915,3 +2915,77 @@
   ×1000 (reads-exact) — PROBE_OK с первого запуска.
 - **Бэкап**: pre_b192_20261218_0104 (manager_getters.rs + mod.rs + RESTORE_HEAD
   3f4822c); git-tracked файлы — pre-состояние = HEAD.
+
+## B193 (2026-12-18): spaces lifecycle family Q2674+Q2691+Q2724+Q2727+Q2729 — 5 портов / 1 файл (ZenSpaceManager :774/:1220/:1953/:2008/:2014)
+- **Кластер**: ZenSpaceManager lifecycle-операции — isPrivateWindow Q2674
+  (:774, s=3 — ambient FFI-делегирование) + shouldCloseWindow Q2691 (:1220,
+  s=7 — тройная дизъюнкция + pref-литерал) + changeWorkspaceWithID Q2724
+  (:1953, s=4 — async двухногая цепь) + finishSwitchAnimations Q2727 (:2008,
+  s=5 — forEach complete) + _cancelSwipeAnimation Q2729 (:2014, s=3 —
+  делегирование + литерал true). Q2728 forEach (:2009 — стрелка ВНУТРИ
+  finishSwitchAnimations) — ИСКЛЮЧЕНА (lambda-голова, easy-cluster чек-лист)
+  — записана для non-portable прохода.
+- **Имена**: ВСЕ 5 — НОВЫЕ уникальные имена → mod.rs pub use +5 (+2 строки →
+  8 mod.rs line-shift — механика B190 lesson 4). compare-progress: Rust
+  1026→1031 (+5), нормализация 818→823, 31.14%, 38.49%→38.83%.
+- **Форма/швы**: Q2674 — seam `impl FnOnce()->bool` (PrivateBrowsingUtils —
+  ambient global; window host-side); EXACTLY ONE call. Q2691 — SHORT-CIRCUIT
+  || слева-направо (toolbar hidden → 0 pref reads; pref true → compound не
+  строится); VERBATIM «browser.tabs.closeWindowWithLastTab» (B115/B118);
+  compound-нога композит Q2676/Q2674 ЗНАЧЕНИЯ (host-side inputs); consumer
+  :1288 ternary — boolean-контекст → bool-fold точен. Q2724 — async→
+  sequential (observer_function прецедент: seam синхронен, host owns await);
+  R/W generics (get_current_essentials_container<R> прецедент); id=&str uuid
+  (Q2679 прецедент; ВСЕ call sites :1398/:308/:1431/:1980 — uuid); variadic
+  хвост — opaque `&[u64]` slice (manager_getters конвенция; ни один call site
+  не передаёт доп. аргументы — пустой slice, recorded). Q2727 — forEach
+  one-dispatch-per-element + ПОРЯДОК списка (empty → 0 calls; duplicates —
+  свои вызовы); consumer Q2726 :1988 (NS). Q2729 — Option<u64> handle
+  (Q2678-цепь) + VERBATIM literal `true`; leading-`_` СОХРАНЁН портом
+  (_hovering_sidebar Q2666 прецедент); #animateTabs (Q2743 s=190 complex) —
+  seam.
+- **Аудит-DIFF** (b193_diffcheck.py): ×3 exit=0 byte-identical (md5 ab1094af);
+  РОВНО 5 up-флипов, 0 down; атрибуция manager_getters.rs:815/836/870/896/918
+  — sed сверен. 4× test-citation R4 (Q2674/Q2691/Q2724/Q2727) + Q2729 —
+  **done_unique** (canonical-name-match; equivalence unverified; col25 sim
+  0.91): ЦИТАТА не сработала — citation-путь не активируется для
+  underscore-префиксных имён (канон нормализует ведущее _); ПРЕЦЕДЕНТ Q2666
+  _hoveringSidebar (done_unique с ранних батчей) — строка ЧЕСТНО DONE
+  (уникальное имя + единственный real-match + сим 0.91; 9 тестов
+  верифицируют эквивалентность сверх reason-text); тул НЕ менял (косметика —
+  решение как B191 affinity-tie). Q2401 isPrivateWindow (ZenGradientGenerator
+  :341 — ДРУГОЙ файл) — collision recorded (sim 0.29 < 0.60 — мой порт
+  кандидат, но ниже порога; NS цел — guard работает, cross-file перехвата
+  нет). col22=1 (Q2401 miss→collision), col25=1, col17=360 (batch-пересplit),
+  col18=924 (sort-перенумерация), col19/20=13 (5 флипов + 8 mod.rs shift),
+  col27=5. Счётчики: DONE 778→783; done_unique 192→193; done_citation_r4
+  552→556; collision_unconfirmed 337→338; occ 1356→1361; names_mine
+  1144→1149; names_cp 1026→1031.
+- **Тесты**: +40 в 5 НОВЫХ бинах (739→744): is_private_window ×9
+  (passthrough t/f/exactly-once/reference/Q2675+Q2691-family-operands/purity
+  ×1000/security); should_close_window ×8 (leg1-0-reads/leg2-compound-not-
+  built/truth-table-4/literal-capture/Q2676+Q2674-composition/reference-16-
+  combos/purity-reads-exact/security-shortcircuit-witness); change_workspace_
+  with_id ×8 (chain-order-LOG/id-passthrough/None-passthrough/tail-empty+full/
+  answer-passthrough-R-generic/reference-LOG/purity-1000-lookups/security);
+  finish_switch_animations ×7 (order/empty-zero/single/duplicates/reference/
+  Q2726-consumer/purity/security); cancel_swipe_animation ×9 (Some/None
+  handle/literal-true/exactly-once-each/no-return-D2/reference/Q2678-chain/
+  purity/security). Suite 5752→5792/0.
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5792/0 (744 бинов);
+  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test
+  0 + --check-function ×5 (exit 0 — SIMILAR информационны); originals 0/0;
+  deepscan UNIQ==baseline8, DEEP_SCAN_BAD EMPTY (CPS те же — «»/—/→).
+- **УРОКИ**: (1) `impl Fn(args)` БЕЗ явного `->` — замыкание-аргумент
+  обязано возвращать () (E0308 «expected unit type») — в тестах блоки c
+  `;`-хвостом; (2) generic-шейвы (W/R) требуют явных `None::<T>`-аннотаций в
+  тест-замыканиях (E0282); (3) underscore-префиксные имена: citation-путь НЕ
+  активируется (канон нормализует ведущее _) → строку несёт unique-name путь
+  (Q2666/Q2729 прецедент — честный DONE; equivalence-вердикдикат в тестах);
+  (4) flip-set assert diffcheck — safety-net: ЛОВЧУЮ мою путаницу Qid
+  (_cancelSwipeAnimation = Q2729, НЕ Q2719 = moveTabToWorkspace) — цитаты
+  поправлены до коммита; discipline: сверять Qid по очереди, не по памяти.
+- **Проба**: b193_probe.js (Node v24) — P1 ×3, P2 ×5, P3 order-LOG ×5, P4
+  ×4, P5 short-circuit reads ×8, purity ×1000 — PROBE_OK с первого запуска.
+- **Бэкап**: pre_b193_20261218_0112 (manager_getters.rs + mod.rs + RESTORE_HEAD
+  e6d64ed); git-tracked файлы — pre-состояние = HEAD.
