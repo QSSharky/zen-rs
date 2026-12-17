@@ -3,6 +3,11 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room Rust rewrite; no original code copied.
+// B145: the array-callback cluster ports (map/for_each/sort/
+// filter — generic names; NO folders-level re-export — the
+// zen glob would collide with the boosts `for_each`;
+// module-path access only, the B131/#27 precedent).
+pub mod callbacks_ops;
 pub mod css_value;
 pub mod folder_component;
 pub mod folders_manager;
