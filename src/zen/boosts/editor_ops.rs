@@ -260,3 +260,115 @@ pub fn kill_other_editor_instances(notify_observers: impl FnOnce(Option<u64>, &s
     // JS: Services.obs.notifyObservers(null, "zen-boosts-kill-editor");
     notify_observers(None, "zen-boosts-kill-editor");
 }
+
+// --- B207: the picker family (ZenBoostsEditor.mjs :636/:657/:666/:674)
+// --- — Q0474/Q0477/Q0478/Q0479. The add/remove pair shares the
+// --- #pickerObserverAdded flag + the VERBATIM topic
+// --- "selector-picker-picked" (the guards are EXACT MIRRORS).
+
+/// Clean-room port: the disable-all-pickers broadcaster
+/// (`disableAllPickers()` — `src/zen/boosts/ZenBoostsEditor.mjs:636`,
+/// Q0474 — size 4): `Services.obs.notifyObservers(null,
+/// "zen-boosts-disable-zap"); Services.obs.notifyObservers(null,
+/// "zen-boosts-disable-picker");` — TWO notify legs in the JS
+/// statement order (probe P1 witness: zap BEFORE picker — the two
+/// VERBATIM topics differ by the suffix only); the subject is the
+/// literal NULL (host-side — the seam receives `None`, the
+/// kill_other_editor_instances shape); no return value.
+pub fn disable_all_pickers(mut notify_observers: impl FnMut(Option<u64>, &str)) {
+    // JS: Services.obs.notifyObservers(null, "zen-boosts-disable-zap");
+    // — FIRST leg; the topic literal is VERBATIM.
+    notify_observers(None, "zen-boosts-disable-zap");
+    // JS: Services.obs.notifyObservers(null, "zen-boosts-disable-picker");
+    // — SECOND leg.
+    notify_observers(None, "zen-boosts-disable-picker");
+}
+
+/// Clean-room port: the picker-button visual updater
+/// (`onUpdatePickerButtonVisual()` — `src/zen/boosts/ZenBoostsEditor.mjs:657`,
+/// Q0477 — size 8): `const pickerButton = this.doc.getElementById
+/// ("zen-boost-css-picker"); const selectEnabled = await
+/// this.zenBoostsParent.sendQuery("ZenBoost:SelectorPickerModeEnabled");
+/// pickerButton.setAttribute("enabled", selectEnabled ? "true" :
+/// "false");` — the async await is host-side (the port orchestrates
+/// the THREE legs synchronously: get → query → set; probe P2 order
+/// witness); the element id + the query topic + the attribute name +
+/// the "true"/"false" STRINGS (NOT bools — probe P2: typeof string)
+/// are VERBATIM port literals; the doc resolution is host-side (the
+/// seam IS the resolved handle — the JS would THROW on a null result;
+/// the port's contract makes the handle a host-side precondition,
+/// recorded here, not fabricated as a skip).
+pub fn on_update_picker_button_visual(
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    send_query: impl FnOnce(&str) -> bool,
+    set_attribute: impl FnOnce(u64, &str, &str),
+) {
+    // JS: const pickerButton = this.doc.getElementById
+    // ("zen-boost-css-picker"); — FIRST leg; the id is VERBATIM.
+    let button = get_element_by_id("zen-boost-css-picker");
+    // JS: const selectEnabled = await this.zenBoostsParent.sendQuery
+    // ("ZenBoost:SelectorPickerModeEnabled"); — SECOND leg (the
+    // await completes host-side; the topic is VERBATIM).
+    let select_enabled = send_query("ZenBoost:SelectorPickerModeEnabled");
+    // JS: pickerButton.setAttribute("enabled", selectEnabled ?
+    // "true" : "false"); — THIRD leg; the attribute name + the
+    // STRING values are VERBATIM.
+    set_attribute(
+        button,
+        "enabled",
+        if select_enabled { "true" } else { "false" },
+    );
+}
+
+/// Clean-room port: the picker-observer installer
+/// (`#addPickerObserver()` — the leading-`#` private convention
+/// DROPPED, B171 — `src/zen/boosts/ZenBoostsEditor.mjs:666`, Q0478 —
+/// size 7): `if (this.#pickerObserverAdded) { return; }
+/// Services.obs.addObserver(this, "selector-picker-picked");
+/// this.#pickerObserverAdded = true;` — the GUARD is the idempotence
+/// check (probe P3 witness: added=true → SILENT; added=false → the
+/// addObserver leg + the flag write); the topic is VERBATIM
+/// "selector-picker-picked"; the flag read is the injected bool
+/// input, the flag write is the injected closure (the B205
+/// preference-shape).
+pub fn add_picker_observer(
+    added: bool,
+    add_observer: impl FnOnce(&str),
+    mark_added: impl FnOnce(),
+) {
+    // JS: if (this.#pickerObserverAdded) { return; } — the guard
+    // skips the SECOND time in (idempotence).
+    if added {
+        return;
+    }
+    // JS: Services.obs.addObserver(this, "selector-picker-picked");
+    // — the subscription leg; the topic is VERBATIM.
+    add_observer("selector-picker-picked");
+    // JS: this.#pickerObserverAdded = true; — the flag write.
+    mark_added();
+}
+
+/// Clean-room port: the picker-observer remover
+/// (`#removePickerObserver()` — the leading-`#` private convention
+/// DROPPED, B171 — `src/zen/boosts/ZenBoostsEditor.mjs:674`, Q0479 —
+/// size 7): `if (!this.#pickerObserverAdded) { return; }
+/// Services.obs.removeObserver(this, "selector-picker-picked");
+/// this.#pickerObserverAdded = false;` — the EXACT MIRROR guard of
+/// add_picker_observer (probe P4 witness: the guards are opposite on
+/// the shared flag; the SAME VERBATIM topic "selector-picker-picked").
+pub fn remove_picker_observer(
+    added: bool,
+    remove_observer: impl FnOnce(&str),
+    mark_removed: impl FnOnce(),
+) {
+    // JS: if (!this.#pickerObserverAdded) { return; } — the mirror
+    // guard skips when the observer was never added.
+    if !added {
+        return;
+    }
+    // JS: Services.obs.removeObserver(this, "selector-picker-picked");
+    // — the unsubscription leg; the topic is VERBATIM (same as add).
+    remove_observer("selector-picker-picked");
+    // JS: this.#pickerObserverAdded = false; — the flag write.
+    mark_removed();
+}

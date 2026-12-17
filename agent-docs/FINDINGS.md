@@ -3804,3 +3804,67 @@
   выкинут из блока и возвращён (проверка `grep -n 'pub use widget'` после правки).
 - **Бэкап**: pre_b206_20261218_0341 (widget.rs + mod.rs + доки + RESTORE_HEAD
   d41c340); git-tracked файлы — pre-состояние = HEAD.
+
+## B207 (2026-12-18): ZenBoostsEditor.mjs picker family Q0474+Q0477+Q0478+Q0479 — 4 порта / 1 файл (editor_ops.rs хвост; :636/:657/:666/:674)
+- **Порты**: disable_all_pickers (:636, s=4 — ДВЕ notify-ноги, порядок
+  zap BEFORE picker, VERBATIM-топик-пары «zen-boosts-disable-zap» /
+  «zen-boosts-disable-picker» (общий префикс, разные суффиксы), subject
+  = literal NULL host-side (None — seam-форма kill_other_editor_instances);
+  двухкратный вызов шва → FnMut+mut (E0382 — прецедент B202));
+  on_update_picker_button_visual (:657, s=8 — async await host-side;
+  ТРИ-leg оркестрация get → query → set; VERBATIM-литералы: id
+  «zen-boost-css-picker», query-топик «ZenBoost:SelectorPickerModeEnabled»
+  (ОТЛИЧАЕТСЯ от константы модуля «ZenBoost:TogglePickerMode»), attr-имя
+  «enabled», значения-СТРОКИ «true»/«false» (НЕ булы — typeof witness);
+  квирк: JS на null-результате getElementById БРОСИТСЯ — порт не
+  фабрикует skip, а требует host-side-resolved хендл (u64-шов,
+  документировано в доке)); add_picker_observer (:666, s=7 — leading-#
+  сброшен (B171); IDEMPOTENCE-guard: added=true → МОЛЧАТ; VERBATIM-топик
+  «selector-picker-picked» (общий с child_ops SELECTOR_PICKER_PICKED_TOPIC
+  — приватная константа, литерал в порту)); remove_picker_observer (:674,
+  s=7 — leading-# сброшен; ТОЧНОЕ ЗЕРКАЛО add: added=false → МОЛЧАТ;
+  ТОТ ЖЕ VERBATIM-топик; witness-пары «один вход — противоположный
+  выход» в обоих family-пинах).
+- **Кластер**: 4 порта (минимум диапазона 4-6); editor_ops.rs — top-level
+  pub fn (прецедент kill_other_editor_instances); explicit re-export ×4 в
+  boosts/mod.rs (алфавитный порядок сохранён; diff после правки — урок
+  B206-(4) отработал); mouse-хендлеры Q0485/Q0486 вне кластера (DOM-события
+  + существующие impl-методы on_mouse_down/up в window_drag — impl не
+  считаются аудитом, коллизии top-level нет, но DOM-природа — причина
+  исключения).
+- **Аудит**: ×3 byte-identical; РОВНО 4 up-флипа (Q0474/Q0477/Q0478/Q0479),
+  0 down; DONE 856→860; NS 2357→2353; citation_r4 628→632 (+4 — чисто
+  цитационный прирост); done_unique 194 / mirror_r2 19 — дрейфа нет.
+  Атрибуция editor_ops.rs:278/301/334/359 (sed сверена).
+- **compare-progress из корня**: 2655/1107/87/895/1748 (41.69%) — Rust +4;
+  совпадения +4; Соотношение совпадений 87/2655 (3.28%) — без изменений
+  (новых точных нормализованных матчей в батче нет).
+- **Тесты**: +36/4 НОВЫХ бинов (817→821; suite 6355→6391/0): 8-10 на
+  функцию — in-test эталон + точные литералы (4 VERBATIM-строки) +
+  порядковые witness (zap→picker; get→query→set; subscribe→mark;
+  unsubscribe→mark) + строковый-vs-бул пин + idempotence/state-flip
+  witness + чистота ×1000 (i%2 инверсия ловит обе ветки guard'ов) +
+  security (u64::MAX, zero-input-surface ×100) + family-пины
+  (notify↔B169 kill_other_editor_instances; query-литерал↔константа
+  PICKER_MODE_TOGGLE_QUERY (разные суффиксы); mirror-пары add↔remove).
+- **Врата (B207) — сводка по пунктам**: formatting — cargo fmt прошёл,
+  --check молчит; compiler — 119 warnings от check (Baseline, дельта 0);
+  linter — 192 warnings от clippy (дельта 0); suite — 6391 passed / 0
+  failed (821 ok-бина); dependencies — audit --no-fetch (3 allowed —
+  baseline) и deny (advisories/bans/licenses/sources ok); network — 0
+  violations, self-test ok; originals — porcelain+diff пусты; deepscan —
+  UNIQ==baseline8, DEEP_SCAN_BAD EMPTY (доки до прогона); duplicates —
+  default 0, self-test ok, --check-function ×4 exit 0 (врата-блок
+  уникален с первого раза).
+- **Проба**: b207_probe.js (Node v24) PROBE_OK с первого прогона.
+- **Уроки**: (1) E0521 ПОВТОР (B204-урок 7) — пуш &str из параметра
+  замыкания в RefCell-вектор требует .to_string() (disable-бин: 6 ошибок
+  до патча); (2) E0382 move-замыкание — purity- замыкания, делящие один
+  RefCell, БЕЗ move (visual-бин: 3 ошибки); (3) witness-тест должен
+  считать ВСЕ ноги (idempotence: mark-нога не инкрементировала счётчик —
+  ложный FAIL 1/9); (4) арность/типвозврат замыканий: query-шов
+  FnOnce(&str)->bool — тело `|t| *topic.borrow_mut() = t.to_string()`
+  возвращает () → E0308 (нужен блочный вариант с `true`); (5) E0382
+  двухкратный FnOnce-шов → FnMut+mut (прецедент B202 подтверждён).
+- **Бэкап**: pre_b207_20261218_0350 (editor_ops.rs + mod.rs + доки +
+  RESTORE_HEAD 08b06a9); git-tracked файлы — pre-состояние = HEAD.

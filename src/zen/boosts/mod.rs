@@ -23,11 +23,12 @@ pub use child_ops::{
     NotifyPayload, ZapBarEntry, ZapBarUpdatePayload, ZapSelectorAddPayload,
 };
 pub use editor_ops::{
-    is_dark_mode, kill_other_editor_instances, linked_browser, on_close_pressed,
-    on_code_editor_change, on_focus_button_pressed, on_font_button_click, on_font_dropdown_select,
-    on_inspector_button_pressed, on_picker_button_pressed, on_zap_button_pressed,
-    resolve_font_slot, to_xy, BoostDataWrite, FontClickEvent, OpenerThemePicker,
-    ToggleZapModePayload, PICKER_MODE_TOGGLE_QUERY, ZAP_MODE_TOGGLE_QUERY,
+    add_picker_observer, disable_all_pickers, is_dark_mode, kill_other_editor_instances,
+    linked_browser, on_close_pressed, on_code_editor_change, on_focus_button_pressed,
+    on_font_button_click, on_font_dropdown_select, on_inspector_button_pressed,
+    on_picker_button_pressed, on_update_picker_button_visual, on_zap_button_pressed,
+    remove_picker_observer, resolve_font_slot, to_xy, BoostDataWrite, FontClickEvent,
+    OpenerThemePicker, ToggleZapModePayload, PICKER_MODE_TOGGLE_QUERY, ZAP_MODE_TOGGLE_QUERY,
 };
 pub use lib::ZenBoostsManager;
 pub use lib::{Boost, ZenBoost, ZenBoostStyle};
