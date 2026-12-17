@@ -2227,3 +2227,78 @@
 - **cp**: 2655/**1000**/**84**/**793**/**1850** (37.55%→**37.66%**) — Rust +3 (все три новых
   pub-имена; круглое 1000!).
 - **Бэкап**: pre_b181_20261217_1943 (5 файлов + RESTORE_HEAD 34e05e9).
+
+## B182 (2026-12-17): kbs-семья Q1303+Q1304+Q1313+Q1321 — 4 порта / 1 файл (binding-цепь завершена; ГЛАВНОЕ: аудит-тулза — Rust, НЕ Python-скрипт)
+- **Кластер**: kbs easy-кластер — bindingFrom (ZenKeyboardShortcuts.sys.mjs:199, size 13) +
+  bindingFromLegacy (:213, size 6) + conflictsEnabled (:339, size 6) + getShortcut (:507, size 3)
+  — 4 порта / 1 файл. Отложены при выборе: sameBinding (зависит от normalizeModifiers :162 —
+  отдельная юнит-семья), initWindow (вложенный callback + applyDefaultConflicts). Альтернативы
+  (little-window chrome Q1783/Q1794, options-Q1831/Q1893) не взяты — kbs-кластер выиграл по
+  непрерывности семьи: bindingFromAttributes (Q1015, DONE — ранняя партия) уже цитировал
+  binding_from-шим → B182 замыкает цепь builder-семьи.
+- **Имена**: все 4 уникальны (multiplicity 1 — проверено grep по очереди) → Rust
+  binding_from / binding_from_legacy / conflicts_enabled / get_shortcut (leading-underscore нет —
+  канон-имена JS camelCase); дом shortcuts.rs (established: binding_from_attributes/
+  legacy_file_path/get_default_conflict уже там — структурный шеринг семьи).
+- **КВАРКИ (записаны, не исправлены)**: (1) bindingFrom — PRECEDENCE-кварк: НЕПУСТОЙ keycode
+  ГЛОТАЕТ key (JS else-if — probe BF2); truthy-гейты во ВСЕХ трёх полях ("" falsy: normalize-
+  ""→modifiers ABSENT — BF5; keycode ""→FALL-THROUGH на key-leg — BF6; key ""→ABSENT — BF7);
+  toUpperCase ASCII-идентичен Rust to_uppercase; normalizeModifiers-шим = ALWAYS-STRING контракт
+  ("" при нуле хитов — гейт редуцируется к non-empty check); (2) bindingFromLegacy — filter
+  СОХРАНЯЕТ insertion order (Object.entries — probe BL1: [shift,alt] не сортируется до normalize);
+  `?? {}`-collapse = пустой слайс (BL2); key/keycode проходят RAW — гейты принадлежат
+  binding_from (BL4); ДЕЛЕГИРУЕТ напрямую в binding_from-порт (структурный шеринг — B178
+  window_size→stored прецедент); (3) conflictsEnabled — DOTTED-ключ (точки НЕ подчёркивания —
+  B173 M4 прецедент; underscore-вариант адресирует ДРУГОЙ pref); default TRUE; ответ проходит
+  вербатим обе стороны (CE2); Services = bare chrome global (FFI-side — ui_migration module-
+  header прецедент); method-getter → free function (migration_version прецедент); (4) getShortcut
+  — TWO-HOP делегация #customKeysFor(window).getKeyData(id); carrier-конструкция (:451-455
+  Object.create CustomKeysParent) = host plumbing — RECORDED, not modelled (#-private методы НЕ
+  queue-юниты — нулевые строки; B173 Services-FFI прецедент); id форвардится вербатим (GS1);
+  ответ Option<E> (JSDoc |null — GS2); E OPAQUE (member surface host-side — B172/B177 прецедент);
+  ровно ОДИН вызов на hop (GS3).
+- **УРОКИ компиляции (тесты)**: (1) E0277 — W=str unsized при window: &W → `W: ?Sized` на
+  window-дженерике (жирные ссылки); (2) E0597 — borrowed `id` (параметр замыкания, higher-ranked)
+  НЕЛЬЗЯ вернуть как E (E фиксирован на вызов) → тесты возвращают `id.to_string()` + as_deref
+  ассерт (вербатим-пин сохраняется через hops-запись); (3) E0382 — move-замыкание в цикле
+  перемещает Rc каждую итерацию → клон ВНУТРИ цикла; два move-замыкания на один Rc → h0/h1-сплит
+  (Rc-клон делит ОДИН RefCell — B178 урок); (4) house: одноразовые швы = FnOnce (все 4 порта —
+  швы ≤1 вызов; B181 FnOnce/Fn-конвенция).
+- **ПРОЦЕДУРНЫЙ ИНЦИДЕНТ (ГЛАВНОЕ) — аудит-тулза**: первая попытка аудита использовала
+  `scripts/audit_functions.py` (Python) — ЛЕГАСИ-версия initial-import (cd31b99): (а) даёт
+  НАИВНУЮ модель DONE=1163 (name-match) вместо каскадной DONE=750 (R1-R4: unique-name-match +
+  R2 empty-original mirrors + R3 stub-demotions + R4 test-citations/body-similarity ≥0.60);
+  (б) НЕ идемпотентна — баг рендера: сохранённые секции (intro/Required fields/Sorting)
+  переиздаются с лишним "" → +2 пустых строки ЗАК RUN (замерено: run2-run1 diff); (в) из каталога
+  rewritten-rust падает exit=1 («Путь rewritten-rust/src не найден») — тривиальный no-op.
+  Очередь была загрязнена 6 запусками → восстановлена git checkout (md5 297e3e79 сверен).
+  НАСТОЯЩИЙ аудит — RUST-тулчейн: `cargo run --offline -- audit-functions` (src/tools/
+  audit_functions.rs + pipeline.rs; субкоманды compare-progress/check-duplicates/check-network/
+  verify-all; main.rs = bin rewritten-rust). Реальный аудит ×3 exit=0 byte-identical
+  (md5 4daf4b76). Python-скрипт — stale legacy: НЕ исправлен (не используется; Rust-тулза —
+  единый источник истины; запись вместо фикса). Урок для батчей: аудит = Rust-тулза;
+  scripts/audit_functions.py — только справка по эволюции метода.
+- **Probe**: b182_probe.js BF1-BF7/BL1-BL4/GS1-GS3/CE1-CE2/P-L/P-T2 — PROBE_OK с первого
+  запуска (Node v24 host-language реимплементация; НЕ запуск оригинала).
+- **Тесты**: +28 в 4 НОВЫХ бинах (704→**708**) ×7 каждый: binding_from (verbatim-names-recorded/
+  keycode-precedence-quirk/truthy-gates/uppercase-exact/reference-early-return/purity ×1000/
+  security-inputs-are-data); binding_from_legacy (filter-order-preserved/empty-modifiers-
+  collapse/delegation-equals-direct/precedence-forwarded-raw/reference-explicit-loop/purity
+  ×1000/security-names-are-data); conflicts_enabled (seam-args-recorded/answer-verbatim-both-
+  ways/dots-not-underscores/no-data-parameters/reference-fragment-join/purity ×1000/security-
+  seam-only); get_shortcut (two-hop-verbatim/id-forwarded-verbatim/null-contract/one-call-per-
+  hop/reference-table-lookup/purity ×1000/security-opaque-window). Тест-сайд фиксы: stub-
+  closure→fn item (use-after-move при двойном вызове — B181 урок E0382 в действии).
+- **Аудит-DIFF** (реальный, Rust): РОВНО 4 status-флипа (Q1303/Q1304/Q1313/Q1321 → DONE;
+  атрибуция shortcuts.rs:95/:143/:178/:205 — grep -n сверен ✓), НОЛЬ побочных status-изменений;
+  механика: 3 сдвига номеров строк внутри shortcuts.rs (bindingFromAttributes :39→:45,
+  legacyFilePath :55→:61, getDefaultConflict :62→:68 — header-правка добавила 6 строк) +
+  sort/batch-сдвиги 1840/1457 строк (каскад удаления 4 NS-строк с НИЗКИХ sort-позиций — sizes
+  3/6/6/13) + col-0 «diff-маркер»-артефакт (1843 — '-'/'+' префикс, не контент).
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0 (house-команда БЕЗ --all-targets; с
+  --all-targets 319 — пресуществующие test-target lints, файлы B182 чисты grep-проверено);
+  тесты 5460→**5488**/0 (**708** бинов); DONE 750→**754**/NS 2463→**2459** (ровно +4/−4,
+  ложный DONE=0); queue md5 297e3e79→**4daf4b76**; 3213 continuous (оригинал не тронут);
+  cp 2655/**1000→1004**/84→84/**793→797**/1850→**1846** (37.66%→**37.82%**) — Rust +4 (все
+  новые pub-имена; нормализация +4: bindingFrom→binding_from и др.). originals 0/0.
+- **Бэкап**: pre_b182_20261217_1959 (shortcuts.rs + 4 бина + RESTORE_HEAD 832a92d).
