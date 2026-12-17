@@ -592,3 +592,179 @@ pub fn finish_opening_glance(
     // JS: this.#deleteGlance(glanceID); — the CURRENT id.
     delete_glance(current_glance_id);
 }
+
+// --- B222: the element-preview family (ZenGlanceManager.mjs
+// --- :700/:717/:1359/:431/:367) — Q1238/Q1239/Q1265/Q1225/
+// --- Q1221 — 5 ports (tail of manager_lifecycle.rs). Sizes
+// --- 10/12/8/9/12 — у easy-прокси (handle_element_preview 12 и
+// --- create_tab_options 12 — border; тела ПЛОСКИЕ) — flat-family
+// --- default (QUESTIONS #17 precedent; probe b222_probe.js
+// --- PROBE_OK).
+// --- The PREVIEW TRIO: createGlancePreviewElement (the factory) +
+// --- handleElementPreview (the !elementData guard + the map set) +
+// --- addElementPreview (the JS-truthiness guard variant — БЕЗ map
+// --- set; пара-различие в FINDINGS).
+
+/// Clean-room port: the preview-element factory
+/// (`#createGlancePreviewElement(src)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:700`, Q1238 — size 10):
+/// the XUL «image» element + the «src» attribute + the «div»
+/// parent with the «zen-glance-element-preview» class + the
+/// appendChild — 5 legs; the return value is the PARENT handle
+/// (probe P1). The leading-`#` dropped (B171).
+pub fn create_glance_preview_element(
+    src: u64,
+    create_xul_element: impl FnOnce(&str) -> u64,
+    set_attribute: impl FnOnce(u64, &str, u64),
+    create_element: impl FnOnce(&str) -> u64,
+    class_add: impl FnOnce(u64, &str),
+    append_child: impl FnOnce(u64, u64),
+) -> u64 {
+    // JS: const imageDataElement = document.createXULElement("image");
+    // — the VERBATIM tag (the port owns it).
+    let image = create_xul_element("image");
+    // JS: imageDataElement.setAttribute("src", src); — the
+    // VERBATIM attr name.
+    set_attribute(image, "src", src);
+    // JS: const parent = document.createElement("div"); — the
+    // eslint-disable no-shadow quirk (the `parent` shadowing is
+    // NOT observable — FINDINGS note).
+    let parent = create_element("div");
+    // JS: parent.classList.add("zen-glance-element-preview");
+    class_add(parent, "zen-glance-element-preview");
+    // JS: parent.appendChild(imageDataElement);
+    append_child(parent, image);
+    // JS: return parent; — the PARENT handle (the return value).
+    parent
+}
+
+/// Clean-room port: the element-preview handler
+/// (`#handleElementPreview(data)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:717`, Q1239 — size 12):
+/// the `!data.elementData` GUARD (None → ZERO legs + None) + the
+/// createGlancePreviewElement delegation + the browserWrapper
+/// prepend + the glances-map elementImageData field set + the
+/// return — 3 legs on the Some path (probe P2 witnesses). The
+/// leading-`#` dropped (B171).
+pub fn handle_element_preview(
+    element_data: Option<u64>,
+    browser_wrapper: u64,
+    current_glance_id: u64,
+    create_preview: impl FnOnce(u64) -> u64,
+    prepend: impl FnOnce(u64, u64),
+    set_element_image_data: impl FnOnce(u64, u64),
+) -> Option<u64> {
+    // JS: if (!data.elementData) { return null; } — the GUARD
+    // first (None → the seam NEVER called — zero legs; the `?`
+    // early return mirrors the JS return-null).
+    let data = element_data?;
+    // JS: const imageDataElement = this.#createGlancePreviewElement
+    // (data.elementData); — the factory DELEGATION (the seam; the
+    // factory internals pinned by the create_glance_preview_element
+    // port — probe P1).
+    let image = create_preview(data);
+    // JS: this.browserWrapper.prepend(imageDataElement);
+    prepend(browser_wrapper, image);
+    // JS: this.#glances.get(this.#currentGlanceID).elementImageData
+    // = data.elementData; — the map field set (the host resolves
+    // the map get internally).
+    set_element_image_data(current_glance_id, data);
+    // JS: return imageDataElement;
+    Some(image)
+}
+
+/// Clean-room port: the add-preview guard variant
+/// (`#addElementPreview(elementImageData)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1359`, Q1265 — size 8):
+/// the JS-TRUTHINESS guard (`if (elementImageData)` — the falsy
+/// corners null/undefined/""/0 → ZERO legs + None — the B218
+/// truthiness lesson; the host maps the falsy strings to None) +
+/// the factory delegation + the prepend — 2 legs on the truthy
+/// path; NOTE: NO glances-map set (the PAIR difference vs
+/// handle_element_preview — FINDINGS). The leading-`#` dropped
+/// (B171).
+pub fn add_element_preview(
+    element_image_data: Option<u64>,
+    browser_wrapper: u64,
+    create_preview: impl FnOnce(u64) -> u64,
+    prepend: impl FnOnce(u64, u64),
+) -> Option<u64> {
+    // JS: if (elementImageData) { ... } — the TRUTHINESS guard
+    // (None → the seam NEVER called — zero legs; the falsy
+    // «»/0 corners are the host's None mapping; the `?` early
+    // return mirrors the JS falsy-skip).
+    let data = element_image_data?;
+    // JS: const imageDataElement = this.#createGlancePreviewElement
+    // (elementImageData); — the factory DELEGATION.
+    let image = create_preview(data);
+    // JS: this.browserWrapper.prepend(imageDataElement);
+    prepend(browser_wrapper, image);
+    // JS: return imageDataElement;
+    Some(image)
+}
+
+/// Clean-room port: the overlay-buttons cloner
+/// (`#createNewOverlayButtons()` —
+/// `src/zen/glance/ZenGlanceManager.mjs:431`, Q1225 — size 9):
+/// the getElementById «zen-glance-sidebar-template» + the
+/// querySelector «.zen-glance-sidebar-container» (the host
+/// resolves the template.content chain internally) + the
+/// importNode deep=true + the style.opacity 0 — 4 legs; the
+/// return value is the CONTAINER handle (probe P4). The
+/// leading-`#` dropped (B171).
+pub fn create_new_overlay_buttons(
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    query_selector: impl FnOnce(u64, &str) -> u64,
+    import_node: impl FnOnce(u64, bool) -> u64,
+    set_opacity: impl FnOnce(u64, f64),
+) -> u64 {
+    // JS: const template = document.getElementById
+    // ("zen-glance-sidebar-template"); — the VERBATIM template id.
+    let template = get_element_by_id("zen-glance-sidebar-template");
+    // JS: const container = document.importNode(template.content
+    // .querySelector(".zen-glance-sidebar-container"), true); —
+    // the chain (the host resolves template.content internally) +
+    // the VERBATIM selector + the deep=true VERBATIM.
+    let content = query_selector(template, ".zen-glance-sidebar-container");
+    let container = import_node(content, true);
+    // JS: container.style.opacity = 0; — the VERBATIM numeric 0.
+    set_opacity(container, 0.0);
+    // JS: return container;
+    container
+}
+
+/// Clean-room port: the tab-options builder
+/// (`#createTabOptions(currentTab, data)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:367`, Q1221 — size 12):
+/// the getAttribute «usercontextid» leg + the `|| ""` fallback
+/// (None → the empty string — the port owns the literal) + the
+/// FIVE fixed fields (skipBackgroundNotify true / insertTab true
+/// / skipLoad false / skipAnimation true / skipRoute true) + the
+/// ownerTab + the triggeringPrincipal (the host value flow) —
+/// 1 leg; the return tuple is the 8-field options record in the
+/// JS field order (probe P5). The leading-`#` dropped (B171).
+pub fn create_tab_options(
+    current_tab: u64,
+    triggering_principal: u64,
+    get_attribute: impl FnOnce(u64, &str) -> Option<String>,
+) -> (String, bool, bool, bool, bool, u64, u64, bool) {
+    // JS: userContextId: currentTab.getAttribute("usercontextid")
+    // || "", — the VERBATIM attr + the || "" fallback (the None
+    // → the empty string; the port owns the literal).
+    let user_context_id = get_attribute(current_tab, "usercontextid").unwrap_or_default();
+    // The RETURN tuple — the 8-field options record in the JS
+    // field order: userContextId + skipBackgroundNotify(true) +
+    // insertTab(true) + skipLoad(false) + skipAnimation(true) +
+    // ownerTab(currentTab) + triggeringPrincipal(data) +
+    // skipRoute(true). ALL literals port-owned.
+    (
+        user_context_id,
+        true,
+        true,
+        false,
+        true,
+        current_tab,
+        triggering_principal,
+        true,
+    )
+}

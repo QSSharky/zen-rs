@@ -4886,3 +4886,73 @@
 - **Бэкап**: pre_b221_20261218_0624 (manager_lifecycle.rs + mod.rs
   + доки + RESTORE_HEAD d931070); исходное состояние git-отслеживаемых
   файлов совпадает с HEAD.
+
+## B222 (2026-12-18): ZenGlanceManager.mjs element-preview family Q1238+Q1239+Q1265+Q1225+Q1221 — 5 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :700/:717/:1359/:431/:367)
+- **Порты**: create_glance_preview_element (:700, s=10 — фабрика:
+  XUL «image» + «src»-атрибут + «div»-родитель с классом
+  «zen-glance-element-preview» + appendChild — 5 ног; return =
+  PARENT-хэндл). handle_element_preview (:717, s=12 — `!data.elementData`
+  GUARD (None → 0 ног + None) + фабрика-делегация + browserWrapper
+  prepend + glances-map elementImageData-set — 3 ноги Some-пути).
+  add_element_preview (:1359, s=8 — JS-TRUTHINESS-guard `if
+  (elementImageData)` (falsy null/undefined/""/0 → host-маппинг в
+  None; 0 ног) + фабрика + prepend — 2 ноги; БЕЗ map-set).
+  create_new_overlay_buttons (:431, s=9 — getElementById
+  «zen-glance-sidebar-template» + querySelector
+  «.zen-glance-sidebar-container» (host резолвит template.content)
+  + importNode deep=true + style.opacity 0.0 — 4 ноги; return =
+  CONTAINER). create_tab_options (:367, s=12 — getAttribute
+  «usercontextid» + `|| ""`-fallback (unwrap_or_default — порт-
+  владелец) + 5 фикс-полей (true/true/false/true/true) + ownerTab +
+  principal + skipRoute — 1 нога; return-tuple 8 полей в JS-порядке).
+- **PREVIEW-ПАРА (QUESTIONS #17)**: handleElementPreview (guard +
+  map-set) vs addElementPreview (truthiness-guard БЕЗ map-set) —
+  два ОТДЕЛЬНЫХ порта (pair-тесты ×2 пинят различие 3 vs 2 ноги);
+  generic preview-порт SLIT бы пару в одну строку очереди.
+  Truthiness-квирк (B218-урок): falsy «»/0-строки маппятся хостом
+  в None — порт получает уже resolved Option.
+- **Кластер**: 5 порта; размеры 10/12/8/9/12 (12 — border ×2; тела
+  ПЛОСКИЕ) — flat-family-default (QUESTIONS #17); определения
+  единственны (#createGlancePreviewElement 1 def + callsites :722/
+  :1362; #handleElementPreview 1 def + callsite :738;
+  #addElementPreview 1 def + callsite :1303; #createNewOverlayButtons
+  1 def + callsites :115/:642; #createTabOptions 1 def + callsite
+  :345 — grep сверен).
+- **Аудит**: три раздельных прогона — побайтово равные потоки;
+  счётчик восходящих переключений — 5 (Q1221/Q1225/Q1238/Q1239/
+  Q1265); нисходящие отсутствуют; DONE перешёл 925→930; NS —
+  2288→2283; citation_r4 696→701 (+5); done_unique=194 +
+  mirror_r2=20 — БЕЗ ДРЕЙФА. Атрибуция manager_lifecycle.rs:615/
+  :649/:686/:715/:746 (sed сверена; файл 770 строк).
+- **compare-progress из корня**: 2655/1174/91/962/1681 (44.22%) —
+  Rust-прирост +5 (все пять имён НОВЫЕ); строгая дробь 91 без
+  сдвига (camel-split); нормализованных +5 (957→962).
+- **Тесты**: +45 тестов в 5 НОВЫХ бинах (885→890; suite
+  6967→7012/0): по 9 на функцию — эталон внутри теста + порядок
+  ног + VERBATIM-литералы («image»/«src»/«div»/
+  «zen-glance-element-preview»/«zen-glance-sidebar-template»/
+  «.zen-glance-sidebar-container»/deep=true/opacity-0/
+  «usercontextid»/||-пустышка) + guard-углы (None → 0 ног ×2;
+  truthiness-четыре falsy-угола пробы) + pair-различие 3 vs 2
+  ноги (×2 теста) + return-хэндлы (parent/container/image) +
+  data-двойной-поток (createPreview + map-set) + literal-leg
+  counts + purity ×1000 + security (u64::MAX + zero).
+- **Врата B222** (латинские A–L — шестнадцатая структура):
+  A) fmt чист + fmt --check; B) check 119 (нулевая дельта);
+  C) clippy 192 — ПОСЛЕ фикса question_mark ×2 в guard-матчах
+  handle/add_element_preview (match → `?` — семантика та же:
+  None → ранний выход); D) suite 7012/0 (890 бинов); E) audit
+  ×3 identical +5 флипов; F) cp 44.22%; G) audit 3 allowed +
+  deny ok; H) network 0 + self-test ok; I) originals 0/0;
+  J) deepscan UNIQ==baseline8 + bad пусто; K) dup default 0;
+  L) --check-function ×5 exit-0 dup=0.
+- **Проба**: b222_probe.js (Node v24) — PROBE_OK с первого
+  прогона (модели сверены с source ДО порта; truthiness-четыре
+  falsy-угола P3).
+- **Уроки**: (1) tuple нельзя индексировать литералом — только
+  field-доступ tuple.N (E0277); (2) question_mark-lint: guard-матч
+  в Option-возвращающей функции → `?`; (3) f64-шв opacity — Display
+  0.0 печатается «0» (совпадает с JS-лого-формой).
+- **Бэкап**: pre_b222_20261218_0634 (manager_lifecycle.rs + mod.rs
+  + доки + RESTORE_HEAD 57723b3); исходное состояние
+  git-отслеживаемых файлов совпадает с HEAD.
