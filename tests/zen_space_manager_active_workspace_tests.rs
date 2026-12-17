@@ -5,6 +5,14 @@
 // Changed: clean-room tests; no original code copied.
 #![forbid(unsafe_code)]
 
+// Clean-room unit under test: `get activeWorkspace()` —
+// `src/zen/spaces/ZenSpaceManager.mjs:736` (Q2670): the raw
+// private-field read. The port existed from an early batch; the
+// queue row lacked a valid R4 citation (FUNCTIONS.md-era comment,
+// no FILE:LINE) — CITATION REPAIR (B117 Q1214 precedent) + 2
+// family/purity tests to the ≥7 convention. Pins from probe
+// b122_probe.js P3 (Node v24 host-language reimplementation; NOT
+// original-code runs).
 use rewritten_rust::zen::spaces::{active_workspace, ZenSpaceManager};
 
 fn reference_active_workspace(manager: &ZenSpaceManager) -> Option<&str> {
@@ -60,4 +68,29 @@ fn security_inert_payloads_no_unsafe_no_panic_no_unknown_kind() {
         active_workspace(&manager),
         Some("<script>alert(1)</script>; rm -rf /")
     );
+}
+
+#[test]
+fn unit_read_reflects_latest_mutation_no_cache() {
+    // P3d: the getter re-reads the field — NO caching: a mutation
+    // between two reads is visible to the second (the write side
+    // owns the semantics; the getter is a raw read).
+    let mut manager = ZenSpaceManager::new();
+    manager.active_workspace = Some("workspace-1".into());
+    assert_eq!(active_workspace(&manager), Some("workspace-1"));
+    manager.active_workspace = Some("workspace-2".into());
+    assert_eq!(active_workspace(&manager), Some("workspace-2"));
+    manager.active_workspace = None;
+    assert_eq!(active_workspace(&manager), None);
+}
+
+#[test]
+fn purity_repeated_calls_identical() {
+    // 1000 repeated calls on a fixed manager — identical results
+    // (the read is a pure field access).
+    let mut manager = ZenSpaceManager::new();
+    manager.active_workspace = Some("workspace-1".into());
+    for _ in 0..1000 {
+        assert_eq!(active_workspace(&manager), Some("workspace-1"));
+    }
 }

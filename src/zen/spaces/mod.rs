@@ -56,10 +56,18 @@ pub use gradient_generator::{
 pub use gradient_pipeline::{get_gradient, K_CUSTOM_GRADIENT_ANGLE};
 pub use manager_getters::{
     _hovering_sidebar, begin_session_restore_fragments, can_collect_session_restore_fragments,
-    get_current_essentials_container, get_current_space_container_id, get_folder_root,
-    initialize_workspace_navigation, private_window_or_disabled, should_animate_essentials,
-    space_container_id, tabbox_children, tabbox_children_without_empty,
+    current_window_is_syncing, get_current_essentials_container, get_current_space_container_id,
+    get_folder_root, initialize_workspace_navigation, is_changing_workspace, observer_function,
+    private_window_or_disabled, should_animate_essentials, space_container_id, tabbox_children,
+    tabbox_children_without_empty, workspace_enabled,
 };
+// `manager_getters::log` is deliberately NOT flat re-exported: the
+// name collides with the common module's flat re-export (`log` from
+// `pgo_training`, `src/zen/common/mod.rs:41`) and `zen/mod.rs`
+// glob-re-exports both modules — a flat re-export would make the
+// glob pair ambiguous (+1 warning vs the pinned baseline). Canonical
+// path (B121 `handle_event` precedent):
+// `zen::spaces::manager_getters::log`.
 pub use media_queries::{is_mica, media_query, MediaQueryList, K_MICA_QUERY};
 pub use overlay_math::{
     base_mix_at, mix_base, overlay_layers, solve_overlay_stop, K_BASE_GRADIENT_END,
@@ -204,8 +212,14 @@ impl ZenSpaceManager {
     }
 }
 
-/// Clean-room `get activeWorkspace()`. Original `ZenSpaceManager.mjs` `activeWorkspace`; no `set activeWorkspace`, `getWorkspaces`, `Services.prefs`
-/// details: FUNCTIONS.md (active_workspace).
+/// Clean-room `get activeWorkspace()`. Original
+/// `src/zen/spaces/ZenSpaceManager.mjs:736` (Q2670): the raw
+/// private-field read — no validation, no caching (the SETTER
+/// Q2671 `:740` validates the uuid against the workspace list;
+/// the getter does NOT). The struct field models the private
+/// `#activeWorkspace`; `getWorkspaces`/`Services.prefs` are
+/// setter-side seams. Details: FINDINGS (B122 citation repair,
+/// B117 Q1214 precedent).
 #[must_use]
 pub fn active_workspace(manager: &ZenSpaceManager) -> Option<&str> {
     manager.active_workspace.as_deref()

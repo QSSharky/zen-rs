@@ -213,3 +213,98 @@ pub fn private_window_or_disabled(
     // JS: return !this.shouldHaveWorkspaces || !this.currentWindowIsSyncing;
     !should_have_workspaces || !current_window_is_syncing
 }
+
+/// Clean-room `observerFunction` (the bookmarks-update closure,
+/// `ZenSpaceManager.mjs:183-187`, Q2633): the THREE-STEP chain —
+/// delete the workspace-bookmarks cache, re-initialize the
+/// bookmarks, invalidate the bookmark containers — in EXACT order
+/// (probe P1a/P1b). The closure is registered for the
+/// "workspace-bookmarks-updated" observer topic (:191, host-side)
+/// and removed on window unload (:203-212, host-side); the
+/// `async`/`await` models as the sequential chain (the seam is
+/// synchronous — the host owns the await).
+pub fn observer_function(
+    delete_bookmarks_cache: impl FnOnce(),
+    initialize_workspace_bookmarks: impl FnOnce(),
+    invalidate_bookmark_containers: impl FnOnce(),
+) {
+    // JS: delete this._workspaceBookmarksCache;
+    delete_bookmarks_cache();
+    // JS: await this.#initializeWorkspaceBookmarks();
+    initialize_workspace_bookmarks();
+    // JS: this._invalidateBookmarkContainers();
+    invalidate_bookmark_containers();
+}
+
+/// Clean-room `log(...args)` (`ZenSpaceManager.mjs:219-224`, Q2635):
+/// the debug logger — the `#canDebug` guard; when enabled,
+/// `console.debug` fires with the VERBATIM prefix
+/// `"[gZenWorkspaces]:"` (trailing colon) followed by the SPREAD
+/// args in order (probe P2a-P2e: disabled → silence; empty args →
+/// prefix only). The console is the host seam. NOTE: deliberately
+/// NOT flat re-exported — the name collides with the common
+/// module's flat re-export (`log` from `pgo_training`,
+/// `src/zen/common/mod.rs:41`) and `zen/mod.rs` glob-re-exports
+/// both modules; canonical path
+/// `zen::spaces::manager_getters::log` (B121 `handle_event`
+/// precedent).
+pub fn log(can_debug: bool, args: &[&str], emit: impl FnOnce(Vec<String>)) {
+    // JS: if (this.#canDebug) {
+    //       console.debug(`[gZenWorkspaces]:`, ...args);
+    //     }
+    if can_debug {
+        // JS: the template literal prefix — VERBATIM (trailing colon).
+        let mut payload = vec!["[gZenWorkspaces]:".to_string()];
+        // JS: `...args` — the spread preserves the argument order.
+        payload.extend(args.iter().map(|&arg| arg.to_string()));
+        emit(payload);
+    }
+}
+
+/// Clean-room `get isChangingWorkspace()` (`ZenSpaceManager.mjs:755-757`,
+/// Q2672): the in-changing-workspace field read —
+/// `return this.#inChangingWorkspace;`. Raw bool passthrough
+/// (probe P4a-P4c): the getter performs NO validation and NO
+/// caching — the write side (the change-workspace flow) owns the
+/// semantics. The field read is the seam, named after the private
+/// field it reads.
+pub fn is_changing_workspace(read_in_changing_workspace: impl FnOnce() -> bool) -> bool {
+    // JS: return this.#inChangingWorkspace;
+    read_in_changing_workspace()
+}
+
+/// Clean-room `get currentWindowIsSyncing()`
+/// (`ZenSpaceManager.mjs:778-784`, Q2675): the sync-state triple
+/// conjunction — NOT the "zen-unsynced-window" attribute AND the
+/// startup-sync flag STRICTLY different from "unsynced" AND NOT
+/// private (probe P5a-P5g: each leg blocks alone; an undefined
+/// flag passes — `undefined !== "unsynced"`; case-strict —
+/// "Unsynced" passes). The attribute name and the flag value are
+/// VERBATIM and live IN the port. Consumer:
+/// `private_window_or_disabled` (Q2676, B119) — P7a/P7b.
+pub fn current_window_is_syncing(
+    has_attribute: impl FnOnce(&str) -> bool,
+    startup_sync_flag: Option<&str>,
+    is_private_window: bool,
+) -> bool {
+    // JS: return (
+    //       !document.documentElement.hasAttribute("zen-unsynced-window") &&
+    //       window._zenStartupSyncFlag !== "unsynced" &&
+    //       !this.isPrivateWindow
+    //     );
+    !has_attribute("zen-unsynced-window")
+        && startup_sync_flag != Some("unsynced")
+        && !is_private_window
+}
+
+/// Clean-room `get workspaceEnabled()` (`ZenSpaceManager.mjs:790-792`,
+/// Q2677): the workspaces-enabled gate —
+/// `this.shouldHaveWorkspaces && !window.closed`. The double
+/// conjunction (probe P6a-P6d): a disabled feature OR a closed
+/// window blocks. The `shouldHaveWorkspaces` fact is SHARED with
+/// `private_window_or_disabled` (Q2676) — P7c. The window-closed
+/// read is the seam.
+pub fn workspace_enabled(should_have_workspaces: bool, window_closed: bool) -> bool {
+    // JS: return this.shouldHaveWorkspaces && !window.closed;
+    should_have_workspaces && !window_closed
+}
