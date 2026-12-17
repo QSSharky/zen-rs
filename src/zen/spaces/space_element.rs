@@ -1287,3 +1287,165 @@ pub fn hide_scroll_to_tab(
         }),
     );
 }
+
+// ---- B131: the scroll-to-tab observer cycle ----
+
+/// Clean-room `#watchSelectedTab()`
+/// (`ZenSpace.mjs:475-495`, Q2549): the observer re-target step —
+/// the observer guard FIRST (P1a: ZERO effects when the observer
+/// field is absent), then `tab = canOffer(selected) ? selected :
+/// null` (the canOffer RESULT host-chained — P3a: the B129
+/// Q2550 port has 8 seams of its own; threading deferred to the
+/// host), then the watched-tab CHANGE compare (STRICT !==): on a
+/// change the old watched tab is unobserved WHEN TRUTHY (P1d:
+/// old=null skips the unobserve — P1b QUIRK) and the visibility
+/// flag RESETS; the same-tab leg skips both (P1c/P1f). Then
+/// `watchedTab = tab` (the JS-private field — the set_watched
+/// seam), then observe(tab) OR the host-chained hide (P3b: the
+/// B130 Q2554 port; 8 seams — threading deferred). The host
+/// fields watchedTab/watchedTabWasVisible are host-side state
+/// (seams read/write them); the Q2548 teardown (B128) resets
+/// BOTH (P3d). Consumer: the setup listener (Q2545, NS row —
+/// P3e).
+#[allow(clippy::too_many_arguments)] // 9 seams — B125 precedent
+pub fn watch_selected_tab(
+    has_observer: bool,
+    selected: u64,
+    can_offer: bool,
+    watched_tab: Option<u64>,
+    unobserve: impl FnOnce(u64),
+    mark_not_visible: impl FnOnce(),
+    set_watched: impl FnOnce(Option<u64>),
+    observe: impl FnOnce(u64),
+    hide: impl FnOnce(),
+) {
+    // JS: if (!this.#tabVisibilityObserver) { return; }
+    if !has_observer {
+        return;
+    }
+    // JS: const selected = gBrowser.selectedTab; — host handle
+    // (the param).
+    // JS: const tab = this.#canOfferScrollToTab(selected) ?
+    //       selected : null; — the RESULT host-chained (P3a).
+    let tab = if can_offer { Some(selected) } else { None };
+    // JS: if (this.#watchedTab !== tab) { — STRICT compare;
+    // the same-tab leg (P1c) and the same-null leg (P1e:
+    // null === null) skip the reset.
+    if watched_tab != tab {
+        // JS: if (this.#watchedTab) {
+        //       this.#tabVisibilityObserver.unobserve(this.#watchedTab);
+        //     } — the OLD tab unobserved WHEN TRUTHY (P1b QUIRK:
+        // old=null skips the unobserve but the reset FIRES).
+        if let Some(old) = watched_tab {
+            unobserve(old);
+        }
+        // JS: this.#watchedTabWasVisible = false;
+        mark_not_visible();
+    }
+    // JS: this.#watchedTab = tab; — the JS-private field write.
+    set_watched(tab);
+    // JS: if (tab) { this.#tabVisibilityObserver.observe(tab); }
+    //     else { this.#hideScrollToTab(); } — the host-chained
+    // B130 port (P3b).
+    match tab {
+        Some(t) => observe(t),
+        None => hide(),
+    }
+}
+
+/// The IntersectionObserver entry payload for
+/// `#onSelectedTabVisibility` (Q2551): the host fills it from
+/// the observer callback argument — `isIntersecting`, the
+/// `boundingClientRect.bottom` and the `rootBounds.top` (the
+/// direction compare inputs — P2h/P2i/P2j).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct VisibilityEntry {
+    /// `entry.isIntersecting`.
+    pub is_intersecting: bool,
+    /// `entry.boundingClientRect.bottom`.
+    pub bounding_bottom: f64,
+    /// `entry.rootBounds.top`.
+    pub root_top: f64,
+}
+
+/// Clean-room `#onSelectedTabVisibility(entry)`
+/// (`ZenSpace.mjs:511-534`, Q2551): the visibility callback —
+/// the entry?.isIntersecting MARK first (P2b QUIRK: mark-then-
+/// hide — the mark FIRES even though the guard's isIntersecting
+/// leg hides right after; P2a: an ABSENT entry short-circuits
+/// the mark), then the SIX-leg guard in SHORT-CIRCUIT order:
+/// !entry || isIntersecting || glance-closing attribute ||
+/// !overflows (P3c: the B124 Q2537 field read, host-chained) ||
+/// !canOffer(watchedTab) (P3a: the B129 port, host-chained) ||
+/// !watchedTabWasVisible (the field read AFTER the mark) — any
+/// leg → the host-chained hide (P3b) + return (P2c–P2f pin each
+/// leg). The show path (P2g/P2l/P2m): direction = bottom <= top
+/// ? "up" : "down" — the <= is INCLUSIVE (P2i QUIRK: equality →
+/// "up"); the VERBATIM ".zen-workspace-scroll-to-tab-icon"
+/// selector; the icon src = getIcon(watchedTab) ?? "" (P2k
+/// QUIRK: nullish → EMPTY string); the VERBATIM "direction"
+/// attribute; then the host-chained show (P3b: the B130 Q2552
+/// port — 12 seams, threading deferred). Hostile values travel
+/// as DATA (P5b).
+#[allow(clippy::too_many_arguments)] // 14 seams — B125 precedent
+pub fn on_selected_tab_visibility(
+    entry: Option<VisibilityEntry>,
+    glance_closing: bool,
+    overflows: bool,
+    can_offer: bool,
+    was_visible: bool,
+    watched_tab: u64,
+    button: u64,
+    mark_visible: impl FnOnce(),
+    hide: impl FnOnce(),
+    query_icon: impl FnOnce(u64, &str) -> u64,
+    get_icon: impl FnOnce(u64) -> Option<String>,
+    set_icon_src: impl FnOnce(u64, String),
+    set_attribute: impl FnOnce(u64, &str, String),
+    show: impl FnOnce(String),
+) {
+    // JS guard leg 1: !entry — the mark NEVER fires (the JS
+    // entry?. optional chaining short-circuits), then hide.
+    let e = match entry {
+        Some(e) => e,
+        None => {
+            hide();
+            return;
+        }
+    };
+    // JS: if (entry?.isIntersecting) { this.#watchedTabWasVisible = true; }
+    // — the MARK fires FIRST (P2b mark-then-hide).
+    if e.is_intersecting {
+        mark_visible();
+        // JS guard leg 2: entry.isIntersecting → hide + return.
+        hide();
+        return;
+    }
+    // JS guard legs 3-6 (the mark did NOT fire here, so the
+    // field read is still was_visible): glance-closing ||
+    // !overflows || !canOffer(watchedTab) || !watchedTabWasVisible.
+    if glance_closing || !overflows || !can_offer || !was_visible {
+        hide();
+        return;
+    }
+    // JS: const button = this.#scrollToTabButton; — host handle
+    // (the param).
+    // JS: const direction = entry.boundingClientRect.bottom
+    //       <= entry.rootBounds.top ? "up" : "down"; — the <=
+    // INCLUSIVE (P2i QUIRK).
+    let direction = if e.bounding_bottom <= e.root_top {
+        "up"
+    } else {
+        "down"
+    };
+    // JS: button.querySelector(".zen-workspace-scroll-to-tab-icon").src =
+    //       gBrowser.getIcon(this.#watchedTab) ?? "";
+    let icon = query_icon(button, ".zen-workspace-scroll-to-tab-icon");
+    let src = get_icon(watched_tab).unwrap_or_default();
+    set_icon_src(icon, src);
+    // JS: button.setAttribute("direction", direction);
+    set_attribute(button, "direction", direction.to_string());
+    // JS: this.#showScrollToTab(direction); — the host-chained
+    // B130 port (P3b).
+    show(direction.to_string());
+}
