@@ -819,3 +819,166 @@ pub fn add_tabs(
         animate_collapse(folder);
     }
 }
+
+/// Clean-room `#initEventListeners()` (Q1118 —
+/// `src/zen/folders/ZenFolders.mjs:224`, size 27): the listener
+/// wiring — the ELEVEN window.addEventListener calls (literals
+/// VERBATIM, IN ORDER — each receives the manager handle as BOTH
+/// the target context and the listener); the onNewFolder bind
+/// ONCE (the SAME bound handle for BOTH context-menu elements —
+/// the by-id literals «zen-context-menu-new-folder» +
+/// «zen-context-menu-new-folder-toolbar» VERBATIM, the «command»
+/// event VERBATIM); then the initMoveTabToFolder sibling seam
+/// (Q1119 — host-composed); then SessionStore.promiseInitialized
+/// .then — the callback REGISTERED now, its body (the cancel-
+/// PopupTimer bind + the tabContainer dragstart registration —
+/// the «dragstart» literal VERBATIM) runs ONLY when the host
+/// FIRES the promise (the B150 boxed-closure convention). 10
+/// args — the too-many-arguments precedent. Probe b158_probe.js
+/// I1–I8, P20–P21.
+#[allow(clippy::too_many_arguments)]
+pub fn init_event_listeners(
+    manager: u64,
+    window_add_event_listener: impl Fn(u64, &str, u64),
+    bind_on_new_folder: impl FnOnce(u64) -> u64,
+    get_element_by_id: impl Fn(&str) -> u64,
+    element_add_event_listener: impl Fn(u64, &str, u64),
+    init_move_tab_to_folder: impl FnOnce(u64),
+    promise_initialized_then: impl FnOnce(Box<dyn FnOnce() + 'static>),
+    bind_cancel_popup_timer: impl FnOnce(u64) -> u64 + 'static,
+    get_tab_container: impl FnOnce() -> u64 + 'static,
+    container_add_event_listener: impl Fn(u64, &str, u64) + 'static,
+) {
+    // JS: window.addEventListener("TabGrouped", this);
+    //     ... (ELEVEN calls — the literals VERBATIM, IN ORDER.)
+    window_add_event_listener(manager, "TabGrouped", manager);
+    window_add_event_listener(manager, "TabUngrouped", manager);
+    window_add_event_listener(manager, "TabGroupCreate", manager);
+    window_add_event_listener(manager, "TabPinned", manager);
+    window_add_event_listener(manager, "TabUnpinned", manager);
+    window_add_event_listener(manager, "TabGroupExpand", manager);
+    window_add_event_listener(manager, "TabGroupCollapse", manager);
+    window_add_event_listener(manager, "FolderGrouped", manager);
+    window_add_event_listener(manager, "FolderUngrouped", manager);
+    window_add_event_listener(manager, "TabSelect", manager);
+    window_add_event_listener(manager, "TabOpen", manager);
+    // JS: const onNewFolder = this.#onNewFolder.bind(this);
+    // (the bind ONCE — the SAME bound handle travels to BOTH
+    // elements.)
+    let on_new_folder = bind_on_new_folder(manager);
+    // JS: document
+    //       .getElementById("zen-context-menu-new-folder")
+    //       .addEventListener("command", onNewFolder);
+    let el1 = get_element_by_id("zen-context-menu-new-folder");
+    element_add_event_listener(el1, "command", on_new_folder);
+    // JS: document
+    //       .getElementById("zen-context-menu-new-folder-toolbar")
+    //       .addEventListener("command", onNewFolder);
+    let el2 = get_element_by_id("zen-context-menu-new-folder-toolbar");
+    element_add_event_listener(el2, "command", on_new_folder);
+    // JS: this.#initMoveTabToFolder();
+    init_move_tab_to_folder(manager);
+    // JS: SessionStore.promiseInitialized.then(() => {
+    //       gBrowser.tabContainer.addEventListener(
+    //         "dragstart",
+    //         this.cancelPopupTimer.bind(this)
+    //       );
+    //     });
+    // (the callback REGISTERED now — its body runs ONLY when the
+    // host fires the promise: the bind + the container read
+    // happen at FIRE time, not at registration.)
+    promise_initialized_then(Box::new(move || {
+        let bound = bind_cancel_popup_timer(manager);
+        let container = get_tab_container();
+        container_add_event_listener(container, "dragstart", bound);
+    }));
+}
+
+/// Clean-room `async on_TabSelect(event)` (Q1125 —
+/// `src/zen/folders/ZenFolders.mjs:403`, size 24): the tab-
+/// select handler — the glance lookup (event.target → tab);
+/// `tab?.group` (the OPTIONAL CHAINING — an absent tab → group
+/// null); the split-view mapping (group?.hasAttribute(«split-
+/// view-group») → group = group?.group — the B155 precedent);
+/// the `!group?.isZenFolder` guard (null → !null → true →
+/// RETURN); the collapsedRoot read (the rootMostCollapsedFolder
+/// sibling — B156) + the null guard; the WHILE loop: has-active
+/// write («true» VERBATIM) → await animateSelect (the Q1191
+/// sibling seam — complex, host-composed) → RE-READ the getter
+/// ONLY on the expanded branch (the falsy branch NULLS it — the
+/// loop ends); invalidateCachedTabs LAST (only after loop end).
+/// 9 args — the too-many-arguments precedent. Probe b158_probe.js
+/// S1–S9, P20–P21.
+#[allow(clippy::too_many_arguments)]
+pub fn on_tab_select(
+    // (the event's target handle — the ONLY member the JS body
+    // reads: `event.target`.)
+    event_target: u64,
+    get_tab_or_glance_parent: impl FnOnce(u64) -> Option<u64>,
+    get_group: impl Fn(u64) -> Option<u64>,
+    has_attribute: impl Fn(u64, &str) -> bool,
+    is_zen_folder: impl Fn(u64) -> bool,
+    get_root_most_collapsed_folder: impl Fn(u64) -> Option<u64>,
+    set_attribute: impl Fn(u64, &str, &str),
+    animate_select: impl Fn(u64) -> bool,
+    invalidate_cached_tabs: impl FnOnce(),
+) {
+    // JS: const tab = gZenGlanceManager.getTabOrGlanceParent(event.target);
+    let tab = get_tab_or_glance_parent(event_target);
+    // JS: let group = tab?.group;
+    // (the optional chaining: an absent tab → group stays null
+    // — the group read NEVER runs.)
+    let mut group = match tab {
+        Some(t) => get_group(t),
+        None => None,
+    };
+    // JS: if (group?.hasAttribute("split-view-group")) {
+    //       group = group?.group;
+    //     }
+    if let Some(g) = group {
+        if has_attribute(g, "split-view-group") {
+            group = get_group(g);
+        }
+    }
+    // JS: if (!group?.isZenFolder) { return; }
+    // (null → !null → true → RETURN.)
+    let group = match group {
+        None => return,
+        Some(g) => {
+            if !is_zen_folder(g) {
+                return;
+            }
+            g
+        }
+    };
+    // JS: let collapsedRoot = group.rootMostCollapsedFolder;
+    let mut collapsed_root = get_root_most_collapsed_folder(group);
+    // JS: if (!collapsedRoot) { return; }
+    if collapsed_root.is_none() {
+        return;
+    }
+    // JS: while (collapsedRoot) {
+    //       collapsedRoot.setAttribute("has-active", "true");
+    //       const expanded = await this.animateSelect(collapsedRoot);
+    //       collapsedRoot = expanded ? group.rootMostCollapsedFolder : null;
+    //     }
+    // (the RE-READ of the getter ONLY on the expanded branch —
+    // the falsy branch NULLS it; the null re-read ends the loop
+    // — exactly the JS while-condition re-check.)
+    while let Some(root) = collapsed_root {
+        collapsed_root = {
+            // JS: collapsedRoot.setAttribute("has-active", "true");
+            set_attribute(root, "has-active", "true");
+            // JS: const expanded = await this.animateSelect(collapsedRoot);
+            let expanded = animate_select(root);
+            // JS: collapsedRoot = expanded ? group.rootMostCollapsedFolder : null;
+            if expanded {
+                get_root_most_collapsed_folder(group)
+            } else {
+                None
+            }
+        };
+    }
+    // JS: gBrowser.tabContainer._invalidateCachedTabs();
+    invalidate_cached_tabs();
+}
