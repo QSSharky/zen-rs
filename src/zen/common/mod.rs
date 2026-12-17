@@ -39,6 +39,13 @@ pub use event_listeners::{add_event_listener, add_listener, EventListener, Event
 pub use initialized_promise::{
     promise_initialized, InitializedPromise, InitializedResolve, InitializedResolvers,
 };
+// (NOTE — B172: `init` (Q0754) is NOT re-exported at the common
+// level — the glance module already exports a same-named free
+// function (a DIFFERENT unit) and a level re-export would fire the
+// ambiguous glob warning at the zen level (the B167 lesson). The
+// Q0754 port is reached via the full module path
+// `common::initialized_promise::init` — exactly what the test
+// binary and the audit attribution use.)
 pub use multi_window::{browsers, ZenMultiWindowFeature};
 // (NOTE — B170: `current_browser` is NOT re-exported at the common
 // level — the glance module already exports a same-named function
@@ -64,9 +71,9 @@ pub use toast_delegates::{hide_toast, show_toast, ToastShowOptions, ToastShowPro
 pub use toast_manager::{schedule_hide, TimerHandle, ToastHideCallback, ToastTimeoutStore};
 pub use ui_migration::{clear_variables, MIGRATION_VERSION};
 pub use urlbar_delegates::{
-    enable_commands_mode, generate_uuidv4, get_open_uilink_where, is_owner, matches_close_token,
-    on_urlbar_close, on_urlbar_open, revert_urlbar, CloseToken, CommandsModeEvent, MozBrowser,
-    UrlbarClosedEvent,
+    enable_commands_mode, generate_uuidv4, get_open_uilink_where, handle_new_tab, is_owner,
+    matches_close_token, on_urlbar_close, on_urlbar_open, revert_urlbar, CloseToken,
+    CommandsModeEvent, MozBrowser, NewTabArgs, UrlbarClosedEvent,
 };
 // (NOTE — B171: `update` (Q0823) is NOT re-exported at the common
 // level — the about module already exports a same-named free

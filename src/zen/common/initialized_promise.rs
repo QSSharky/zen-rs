@@ -61,3 +61,32 @@ pub struct InitializedResolvers {
 pub fn promise_initialized(resolvers: &InitializedResolvers) -> InitializedPromise {
     resolvers.promise
 }
+
+// --- Q0754: init (ZenSessionStore.mjs:10) ---
+
+/// Clean-room `init()`. Original `src/zen/common/modules/ZenSessionStore.mjs:10-12`
+/// (Q0754 — size 3): `SessionStore.promiseInitialized.then(() =>
+/// this.#initialized.resolve())` — the LAZY-resolve wiring: the `then`
+/// registration takes a callback; the resolve fires ONLY when the
+/// promise settles, NEVER eagerly (probe I2 — the never-settling
+/// promise leaves resolve UNCALLED). ONE `then` registration per call
+/// (probe I1); resolve EXACTLY ONCE per callback invocation (probe
+/// I3); ZERO input surface, NO return (probe I4). NOTE — the
+/// canonical name COLLIDES with the glance module's `init` (a
+/// DIFFERENT free function — it reaches the zen level via the
+/// glance glob): this port is NOT re-exported at the common level
+/// (the ambiguous-glob warning lesson, B167) — reached via the full
+/// module path `common::initialized_promise::init`, exactly as the
+/// test binary and the audit attribution use. Probe b172_probe.js
+/// I1–I4, P-I.
+pub fn init<R>(promise_initialized_then: impl FnOnce(R), resolve: R)
+where
+    R: FnOnce(),
+{
+    // JS: SessionStore.promiseInitialized.then(() => this.#initialized.resolve());
+    // (the arrow callback IS the resolve — the port forwards the
+    // resolve function AS the `then` callback; the wrap adds no
+    // observable behaviour — resolve fires ONLY when `then` calls
+    // it, never eagerly)
+    promise_initialized_then(resolve);
+}

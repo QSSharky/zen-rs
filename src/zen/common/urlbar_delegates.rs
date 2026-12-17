@@ -171,3 +171,34 @@ pub fn update(visible: bool, toggle_attribute: impl FnOnce(&str, bool)) {
     // JS: document.documentElement.toggleAttribute("zen-has-bookmarks", visible);
     toggle_attribute("zen-has-bookmarks", visible);
 }
+
+// --- Q0808: handleNewTab (ZenUIManager.mjs:576) ---
+
+/// Opaque carrier for the observed rest-args parameter of
+/// `handleNewTab`.
+///
+/// Observation: the delegation (`ZenUIManager.mjs:576-578`) is a
+/// rest-args forwarder — `handleNewTab(...args) { return
+/// this.#urlbar.handleNewTab(...args); }`. The dispatch target
+/// (`ZenUrlbarController.mjs:85-91`) declares five parameters
+/// (`werePassedURL`, `searchClipboard`, `where`,
+/// `overridePreferance = false`, `closeToken = {}`) and returns
+/// `{boolean}` — but the delegation forwards WITHOUT inspection,
+/// reordering, or padding; the member set at this position is NOT
+/// observed and is not fabricated — an opaque type marker only
+/// (same pattern as `UrlbarClosedEvent`/`MozBrowser`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NewTabArgs;
+
+/// Clean-room `handleNewTab(...args)`. Original
+/// `src/zen/common/modules/ZenUIManager.mjs:576-578` (Q0808 — size
+/// 3): the rest-args delegation over the `#urlbar` host. The carrier
+/// forwards VERBATIM (probe H1/H3 — the count never changes); the
+/// boolean answer passes back VERBATIM both polarities (probe H2 —
+/// the delegation never coerces); ONE hop per call, no caching
+/// (probe H4); zero input inspection. Probe b172_probe.js H1–H4,
+/// P-H.
+pub fn handle_new_tab(args: &NewTabArgs, handle_new_tab: impl FnOnce(&NewTabArgs) -> bool) -> bool {
+    // JS: return this.#urlbar.handleNewTab(...args);
+    handle_new_tab(args)
+}

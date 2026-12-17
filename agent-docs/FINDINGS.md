@@ -1774,3 +1774,44 @@
   update через about-порт → name-set дедуп ×2 порта; direct 80 Δ0).
 - **Бэкап**: pre_b171 (suite-гонка стартовала раньше бэкапа — source suite не меняет;
   RESTORE_HEAD = пред-B171 HEAD восстанавливает git).
+
+## B172 (2026-12-17): пара established-homes Q0754+Q0808 — 2 порта / 2 файла (инициализация + rest-args делегат)
+- **Кластер**: scout отсёк Q0697 setElementCreationCallback (вложенный closure-фабрик + loop-
+  контекст) и Q0874 dispatchResizeEvent (ZenCustomizableUI — established home ОТСУТСТВУЕТ,
+  потребовался бы новый модуль) — оба отложены до батча с новым домом; взята пара с готовыми
+  домами: initialized_promise.rs (ZenSessionStore.mjs — уже несёт promiseInitialized-геттеры
+  Q0650/Q0657 + InitializedResolvers) и urlbar_delegates.rs (ZenUIManager.mjs — делегат-семья).
+- **Порт init** (initialized_promise.rs:82, 1 шов): `SessionStore.
+  promiseInitialized.then(() => this.#initialized.resolve())` — LAZY-resolve проводка.
+  ДИЗАЙН-ТУПИК (два фикса за порт): (1) E0666/E0308 — вложенный impl Trait запрещён, а
+  `impl FnOnce(R)` с R из второго аргумента не выводится сквозь closure-параметр → итоговая
+  схема `init<R>(then: impl FnOnce(R), resolve: R) where R: FnOnce()` — порт форвардит resolve
+  КАК callback then (JS-стрелка `() => resolve()` эквивалентна самому resolve — обёртка не
+  добавляет наблюдаемого поведения; задокументировано в теле); (2) тест-сайд E0282 — тип cb
+  не выводится → R зафиксирован как именуемый `Box<dyn FnOnce()>`. Пины: one-registration (I1),
+  lazy — resolve НЕ вызывается до срабатывания промиса (I2), ровно один resolve на вызов
+  callback'а (I3), zero-input + возврата НЕТ (I4). НЕ реэкспортируется: коллизия с glance-
+  init (ambiguous-glob урок B167; NOTE в common/mod.rs).
+- **Порт handle_new_tab** (urlbar_delegates.rs:201, 1 шов): `handleNewTab(...args) { return
+  this.#urlbar.handleNewTab(...args); }` — rest-args форвардер; носитель_args = OPAQUE
+  NewTabArgs (UrlbarClosedEvent/MozBrowser-прецедент — член-набор контроллера (5 параметров,
+  {boolean}-возврат) задокументирован как наблюдение, НЕ фабрикуется); carrier VERBATIM
+  (H1/H3), bool-ответ VERBATIM обе полярности (H2), one-hop без кэша (H4). Реэкспортирован
+  (коллизий нет).
+- **Probe**: /tmp/opencode/b172_probe.js (Node v24) I1-I4+P-I / H1-H4+P-H / P-T2 → PROBE_OK
+  сразу же, без прогонных фиксов (второй батч подряд с нуля).
+- **Tests**: +14 в 2 НОВЫХ бинах (675→677): ×7 init (one-registration/lazy/exactly-once/
+  reference/purity ×1000/zero-surface/family) + ×7 handle_new_tab (carrier-once/answer/
+  no-cache/matrix-2/purity ×1000/security/family). Тест-сайд: E0282 ×2 (init-бины — Box-
+  фиксация); E0382 превентивно (init-family — три клона); вырожденный ptr::eq-пин для ZST-
+  носителя заменён на call-count (урок B169 — применён ПРЕВЕНТИВНО до запуска).
+- **AUDIT**: ×3 byte-identical (md5 a3e54a1f); Q0754→initialized_promise.rs:82 ✓, Q0808→
+  urlbar_delegates.rs:201 ✓ — эксклюзия init атрибуцию НЕ сломала (full-модульный путь +
+  own-row цитата; name-only конвенция).
+- **Queue**: DONE 718→**720**, NS 2495→**2493** (ровно +2/−2, ложный DONE=0); md5
+  68cfe0e9→a3e54a1f; 3213 continuous.
+- **cp**: 2655/**985**/**80**/**779**/**1864** (37.10% Δ0 ОТ B171) — Rust +0: ОБА имени уже
+  числились в name-set (init — glance/marketplace/downloads-прецеденты; handle_new_tab —
+  urlbar-lib-метод Q3123-семьи) → name-set дедуп ×2 порта. Первый батч с Rust Δ0 — не
+  регрессия, а дедупликация.
+- **Бэкап**: pre_b172_20261217_1800 (6 файлов + RESTORE_HEAD 8f28c67).
