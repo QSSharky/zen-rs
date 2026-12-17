@@ -2302,3 +2302,67 @@
   cp 2655/**1000→1004**/84→84/**793→797**/1850→**1846** (37.66%→**37.82%**) — Rust +4 (все
   новые pub-имена; нормализация +4: bindingFrom→binding_from и др.). originals 0/0.
 - **Бэкап**: pre_b182_20261217_1959 (shortcuts.rs + 4 бина + RESTORE_HEAD 832a92d).
+
+## B183 (2026-12-17): kbs conflict-трио Q1314+Q1316+Q1317 — 3 порта / 1 файл (таблица 44 записей port-owned; equal-to-default-NULL кварк)
+- **Кластер**: kbs conflict-трио — getConflict (ZenKeyboardShortcuts.sys.mjs:350, size 6) +
+  setConflict (:365, size 9) + applyDefaultConflicts (:380, size 7) — 3 порта / 1 файл.
+  Гомогенность: общая семья CONFLICT_VALUES/CONFLICT_DEFAULT_BY_ID + структурный шеринг с
+  УЖЕ портированным get_default_conflict (Q1024 — fallback-цель get/set-конфликта вызывается
+  НАПРЯМУЮ — B182 binding_from_legacy→binding_from прецедент). Отложены при выборе: Q1302
+  normalizeModifiers (size 28 — medium, следующая итерация с Q1306 sameBinding — естественная
+  пара), Q1310 initWindow (вложенный callback), Q1048 _targetForDrop (multiplicity 2 —
+  коллизия-риск, отложен до drag-and-drop батча), little-window пара Q1783/Q1794 (кандидат
+  B184).
+- **Имена**: все 3 уникальны (multiplicity 1 — grep по очереди проверен) → Rust
+  get_conflict / set_conflict / apply_default_conflicts; дом shortcuts.rs (та же семья —
+  B182 уже расширил файл; mod.rs НЕ менялся — pub use shortcuts::* покрывает).
+- **ПОРТ-OWNED ТАБЛИЦА (ГЛАВНОЕ)**: CONFLICT_DEFAULT_BY_ID — `new Map(Object.entries({zen:
+  [17 ids], website: [27 ids]}).flatMap(([value, ids]) => ids.map(id => [id, value])))`
+  (:48-99) → Rust `pub const CONFLICT_DEFAULT_BY_ID: [(&str,&str); 44]` — 44 записи, порядок
+  = JS Map INSERTION order (17 zen ПЕРВЫЕ, затем 27 website — B181 KEPT-table прецедент:
+  порядок итерации = порядок таблицы); дубликатов id НЕТ (probe T0: 44/44 — last-wins-кварк
+  Map'ов не активируется); CONFLICT_VALUES = [zen, website, ask] (:46 — SameValueZero =
+  string equality → contains); CONFLICT_ZEN/CONFLICT_WEBSITE — pub const (оригинал экспортит
+  :43-44; константы НЕ считаются cp-именами — B181/B182 прецедент); CONFLICT_DEFAULT_ATTRIBUTE
+  = "zen-website-conflict-default" (:384 — дефисы, не подчёркивания).
+- **КВАРКИ (записаны, не исправлены)**: (1) getConflict — membership check ПЕРЕД таблицей
+  (stored «zen» на отсутствующем id всё равно «zen» — GC5); любой не-член (unknown string —
+  GC2; null unset — GC3) → fallback getDefaultConflict; absent id + unset → «ask»
+  (`?? CONFLICT_ASK` — GC4); (2) setConflict — throw → Result<(), String> с ТОЧНЫМ
+  template-literal сообщением «Unknown shortcut conflict choice: <value>» (fragment-reference
+  урок — склейка ассертится); set НЕ вызывается на throw-пути (SC2b); ГЛАВНЫЙ КВАРК —
+  `value == getDefaultConflict(id) ? null : value`: значение, РАВНОЕ ДЕФОЛТУ, хранится как
+  NULL (SC3: «website» на key_find → null); КВАРК РАСПРОСТРАНЯЕТСЯ на fallback (SC5: «ask» на
+  ОТСУТСТВУЮЩЕМ id — дефолт И ЕСТЬ «ask» → null); (3) applyDefaultConflicts — OPTIONAL
+  CHAINING `getElementById(id)?.setAttribute(...)` — ПРОПУЩЕННЫЙ элемент МОЛЧАЛИВО
+  пропускается (нет вызова, нет паники — AD2; port: if let Some); #private-метод → free
+  function (migration_version прецедент); window.document = host plumbing (шим get_element);
+  E OPAQUE (B172/B177 прецедент); W: ?Sized (B182 урок); многоразовые швы = impl Fn (B181
+  конвенция: get ×44, set ≤44).
+- **УРОКИ компиляции (тесты)**: (1) E0597 (ВТОРОЙ раз — B182 прецедент подтверждён) —
+  borrowed id (параметр замыкания) НЕЛЬЗЯ вернуть как E → элемент-имя = String (E = String);
+  (2) E0106 — `fn present(ids: &[&str]) -> HashSet<&str>` → явный `<'a>` на входе И выходе
+  (два lifetime-параметра слайса — компилятор просит указать источник); (3) windows(44) vs
+  chunks(44) — windows СКОЛЬЗИТ по всем смещениям (хвостовое окно не выровнено по границам
+  блоков) → блочные проверки только через chunks; (4) closure-с-захватом НЕ коэрцитится в
+  fn-pointer (security-тест — убран избыточный _g-пин).
+- **Probe**: b183_probe.js T0/GC1-GC5/SC1-SC5/AD1-AD4/P-L/P-T2 — PROBE_OK после правки
+  ДАТСЕТА ЗОНДА (AD1: present-множество не содержало первого zen-id —.calls[0] ожидал
+  «zen-copy-url», фактически «key_close» — арифметика датасета, НЕ семантика; B181 K1/K2-класс).
+- **Тесты**: +21 в 3 НОВЫХ бинах (708→**711**) ×7 каждый: get_conflict (known-verbatim/
+  membership-before-table/fallback-unknown-and-null/absent-unset-is-ask/reference+sibling-
+  equivalence (кросс-сылка на get_default_conflict!)/purity ×1000/security-inputs-are-data);
+  set_conflict (known-stored/throw-exact-message/equal-to-default-null/ask-on-absent-null/
+  reference-equivalence/purity ×1000/security-value-is-data); apply_default_conflicts (table-
+  order-zen-first/missing-silent/attribute-exact/one-call-per-present/reference-index-loop/
+  purity ×1000 (chunks!)/security-opaque-window).
+- **Аудит-DIFF** (Rust-тулза, B182-прецедент): ×3 exit=0 byte-identical (md5 4daf4b76→
+  **435e672a**); РОВНО 3 status-флипа (Q1314/Q1316/Q1317 → DONE; атрибуция shortcuts.rs:
+  :319/:356/:398 — grep -n сверен ✓), НОЛЬ побочных; механика: 7 сдвигов строк (константы
+  вставлены ДО существующих функций) + sort/batch-сдвиги 1836/1455 строк + col-0 diff-
+  маркер-артефакт.
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5488→**5509**/0 (**711** бинов);
+  DONE 754→**757**/NS 2459→**2456** (ровно +3/−3, ложный DONE=0); queue md5 4daf4b76→
+  **435e672a**; 3213 continuous; cp 2655/**1004→1007**/84→84/**797→800**/1846→**1843**
+  (37.82%→**37.93%**) — Rust +3 (все новые pub-имена). originals 0/0.
+- **Бэкап**: pre_b183_20261217_2012 (shortcuts.rs + 3 бина + RESTORE_HEAD 00ee0b2).

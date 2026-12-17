@@ -18,6 +18,9 @@
 //! - Q1304 `bindingFromLegacy` -> `binding_from_legacy` (B182)
 //! - Q1313 `conflictsEnabled` -> `conflicts_enabled` (B182)
 //! - Q1321 `getShortcut` -> `get_shortcut` (B182)
+//! - Q1314 `getConflict` -> `get_conflict` (B183)
+//! - Q1316 `setConflict` -> `set_conflict` (B183)
+//! - Q1317 `applyDefaultConflicts` -> `apply_default_conflicts` (B183)
 
 /// The binding object shape the family builds (observed: the
 /// `bindingFrom` target contract at `ZenKeyboardShortcuts.sys.mjs:199-212`
@@ -38,6 +41,86 @@ pub const LEGACY_FILE: &str = "zen-keyboard-shortcuts.json";
 /// The `ask` conflict value constant (observed: exported
 /// `CONFLICT_ASK` at `ZenKeyboardShortcuts.sys.mjs:45`).
 pub const CONFLICT_ASK: &str = "ask";
+
+/// The `zen` conflict value constant (observed: exported
+/// `CONFLICT_ZEN` at `ZenKeyboardShortcuts.sys.mjs:43`; B183).
+pub const CONFLICT_ZEN: &str = "zen";
+
+/// The `website` conflict value constant (observed: exported
+/// `CONFLICT_WEBSITE` at `ZenKeyboardShortcuts.sys.mjs:44`; B183).
+pub const CONFLICT_WEBSITE: &str = "website";
+
+/// The membership table (observed: `CONFLICT_VALUES` at
+/// `ZenKeyboardShortcuts.sys.mjs:46` — `[zen, website, ask]`,
+/// the SAME order as the export block; B183). The JS
+/// `Array.prototype.includes` uses SameValueZero — for strings
+/// that is plain equality (the port's `contains`).
+const CONFLICT_VALUES: [&str; 3] = [CONFLICT_ZEN, CONFLICT_WEBSITE, CONFLICT_ASK];
+
+/// The port-owned default-conflict table (observed:
+/// `CONFLICT_DEFAULT_BY_ID` at `ZenKeyboardShortcuts.sys.mjs:48-99`
+/// — `new Map(Object.entries({zen: [17 ids], website: [27 ids]}
+/// ).flatMap(([value, ids]) => ids.map(id => [id, value])))`;
+/// B183). 44 entries; the iteration order is the INSERTION order
+/// (the JS Map keeps it — the 17 zen ids FIRST, then the 27
+/// website ids; the B181 KEPT-table precedent — JS object/map
+/// iteration order equals the table order). A duplicate id would
+/// be last-wins in the JS Map — no duplicates exist in the
+/// observed table (probe T0: 44/44). The table is DATA the port
+/// owns (not a seam — the ids/values are the module's own
+/// constants, like the B181 KEPT table).
+pub const CONFLICT_DEFAULT_BY_ID: [(&str, &str); 44] = [
+    ("zen-copy-url", CONFLICT_ZEN),
+    ("zen-copy-url-markdown", CONFLICT_ZEN),
+    ("key_newNavigator", CONFLICT_ZEN),
+    ("key_newNavigatorTab", CONFLICT_ZEN),
+    ("key_privatebrowsing", CONFLICT_ZEN),
+    ("key_close", CONFLICT_ZEN),
+    ("key_closeWindow", CONFLICT_ZEN),
+    ("key_restoreLastClosedTabOrWindowOrSession", CONFLICT_ZEN),
+    ("goBackKb", CONFLICT_ZEN),
+    ("goForwardKb", CONFLICT_ZEN),
+    ("goBackKb2", CONFLICT_ZEN),
+    ("goForwardKb2", CONFLICT_ZEN),
+    ("focusURLBar", CONFLICT_ZEN),
+    ("focusURLBar2", CONFLICT_ZEN),
+    ("key_minimizeWindow", CONFLICT_ZEN),
+    ("key_hideThisAppCmdMac", CONFLICT_ZEN),
+    ("key_quitApplication", CONFLICT_ZEN),
+    ("key_find", CONFLICT_WEBSITE),
+    ("key_findAgain", CONFLICT_WEBSITE),
+    ("key_findPrevious", CONFLICT_WEBSITE),
+    ("key_findAgain2", CONFLICT_WEBSITE),
+    ("key_findPrevious2", CONFLICT_WEBSITE),
+    ("key_findSelection", CONFLICT_WEBSITE),
+    ("key_selectAll", CONFLICT_WEBSITE),
+    ("key_reload", CONFLICT_WEBSITE),
+    ("key_reload_skip_cache", CONFLICT_WEBSITE),
+    ("key_reload2", CONFLICT_WEBSITE),
+    ("key_reload_skip_cache2", CONFLICT_WEBSITE),
+    ("key_stop", CONFLICT_WEBSITE),
+    ("key_stop_mac", CONFLICT_WEBSITE),
+    ("key_fullZoomReduce", CONFLICT_WEBSITE),
+    ("key_fullZoomEnlarge", CONFLICT_WEBSITE),
+    ("key_fullZoomReset", CONFLICT_WEBSITE),
+    ("key_savePage", CONFLICT_WEBSITE),
+    ("key_openDownloads", CONFLICT_WEBSITE),
+    ("showAllHistoryKb", CONFLICT_WEBSITE),
+    ("key_gotoHistory", CONFLICT_WEBSITE),
+    ("key_toggleReaderMode", CONFLICT_WEBSITE),
+    ("key_preferencesCmdMac", CONFLICT_WEBSITE),
+    ("key_hideOtherAppsCmdMac", CONFLICT_WEBSITE),
+    ("zen-workspace-forward", CONFLICT_WEBSITE),
+    ("zen-workspace-backward", CONFLICT_WEBSITE),
+    ("zen-close-all-unpinned-tabs", CONFLICT_WEBSITE),
+    ("zen-library-toggle", CONFLICT_WEBSITE),
+];
+
+/// The element attribute the default-conflicts marker writes
+/// (observed: `"zen-website-conflict-default"` at
+/// `ZenKeyboardShortcuts.sys.mjs:384` — DASHES, not underscores;
+/// B183).
+pub const CONFLICT_DEFAULT_ATTRIBUTE: &str = "zen-website-conflict-default";
 
 /// Clean-room `bindingFromAttributes(modifiers, key, keycode)` (Q1015). Original `ZenKeyboardShortcuts.sys.mjs:220-222`
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
@@ -211,4 +294,119 @@ pub fn get_shortcut<W: ?Sized, H, E>(
     // JS: return this.#customKeysFor(window).getKeyData(id);
     let carrier = custom_keys_for(window);
     get_key_data(&carrier, id)
+}
+
+// --- Q1314: getConflict (ZenKeyboardShortcuts.sys.mjs:350) ---
+
+/// Clean-room port: the conflict reader (`getConflict`,
+/// `src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:350-355`, Q1314 —
+/// size 6): the stored value passes back VERBATIM when it is a
+/// member of `CONFLICT_VALUES` (probe GC1 — the membership
+/// check runs BEFORE the table: a stored `zen` on an absent id
+/// still answers `zen`, probe GC5); ANY other answer (unknown
+/// string — GC2; null/undefined unset — GC3) falls back to
+/// `getDefaultConflict(id)` — the ALREADY-PORTED
+/// `get_default_conflict` (Q1024) called DIRECTLY (the
+/// structural sharing — the B182 binding_from_legacy→
+/// binding_from precedent), so the `conflict_of` seam passes
+/// THROUGH to it; an absent id + unset answers `ask`
+/// (`CONFLICT_DEFAULT_BY_ID.get(id) ?? CONFLICT_ASK` — GC4).
+/// `lazy.CustomKeys.getZenConflict` is host-side (zero queue
+/// rows — the B173 Services-FFI precedent); the stored answer
+/// is `Option<String>` (None = null/undefined). Probe
+/// b183_probe.js GC1-GC5, P-L, P-T2.
+#[must_use]
+pub fn get_conflict(
+    id: &str,
+    get_zen_conflict: impl FnOnce(&str) -> Option<String>,
+    conflict_of: impl FnOnce(&str) -> Option<String>,
+) -> String {
+    // JS: const value = lazy.CustomKeys.getZenConflict(id);
+    let value = get_zen_conflict(id);
+    // JS: return CONFLICT_VALUES.includes(value)
+    //       ? value
+    //       : this.getDefaultConflict(id);
+    match value {
+        Some(stored) if CONFLICT_VALUES.contains(&stored.as_str()) => stored,
+        _ => get_default_conflict(id, conflict_of),
+    }
+}
+
+// --- Q1316: setConflict (ZenKeyboardShortcuts.sys.mjs:365) ---
+
+/// Clean-room port: the conflict writer (`setConflict`,
+/// `src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:365-373`, Q1316 —
+/// size 9): the membership gate THROWS on an unknown value —
+/// the JS `throw new Error(...)` becomes `Result<(), String>`
+/// with the EXACT template-literal message
+/// `Unknown shortcut conflict choice: <value>` (probe SC2 —
+/// the fragment-reference lesson: the test asserts the joined
+/// literal); the set is NOT called on the throw path (SC2b).
+/// QUARK (recorded, not fixed): the stored answer is
+/// `value == getDefaultConflict(id) ? null : value` — a value
+/// EQUAL TO THE DEFAULT is stored as NULL (SC3: `website` on
+/// `key_find` → null; SC5: `ask` on an ABSENT id → the default
+/// IS `ask` → null — the equality quark extends to the
+/// fallback); the comparison is plain string equality (the JS
+/// `==` on two strings — SameValueZero). The `conflict_of`
+/// seam feeds the ALREADY-PORTED `get_default_conflict`
+/// (structural sharing — the B182 precedent);
+/// `lazy.CustomKeys.setZenConflict` is host-side (zero queue
+/// rows). Probe b183_probe.js SC1-SC5, P-L, P-T2.
+pub fn set_conflict(
+    id: &str,
+    value: &str,
+    conflict_of: impl FnOnce(&str) -> Option<String>,
+    set_zen_conflict: impl FnOnce(&str, Option<&str>),
+) -> Result<(), String> {
+    // JS: if (!CONFLICT_VALUES.includes(value)) {
+    //       throw new Error(`Unknown shortcut conflict choice: ${value}`);
+    //     }
+    if !CONFLICT_VALUES.contains(&value) {
+        return Err(format!("Unknown shortcut conflict choice: {value}"));
+    }
+    // JS: lazy.CustomKeys.setZenConflict(id,
+    //       value == this.getDefaultConflict(id) ? null : value);
+    let default = get_default_conflict(id, conflict_of);
+    set_zen_conflict(id, if value == default { None } else { Some(value) });
+    Ok(())
+}
+
+// --- Q1317: applyDefaultConflicts (ZenKeyboardShortcuts.sys.mjs:380) ---
+
+/// Clean-room port: the default-conflict marker
+/// (`#applyDefaultConflicts`, `src/zen/kbs/ZenKeyboardShortcuts
+/// .sys.mjs:380-387`, Q1317 — size 7): loops the port-owned
+/// `CONFLICT_DEFAULT_BY_ID` table (44 entries — the JS Map
+/// INSERTION order: the 17 zen ids FIRST, then the 27 website
+/// ids — probe AD1/AD1b) and for each id writes the attribute
+/// `zen-website-conflict-default` (DASHES — the port-owned
+/// literal; probe AD3). QUARK (recorded, not fixed): the JS
+/// OPTIONAL CHAINING `getElementById(id)?.setAttribute(...)` —
+/// a MISSING element is SILENTLY SKIPPED (no call, no throw —
+/// probe AD2); the port models it with `if let Some`. The
+/// `#`-private method becomes a free function (the
+/// migration_version getter precedent); `window.document` is
+/// host plumbing — the seam is `get_element(window, id)`
+/// (`Option<E>` = the `?.`-miss); E stays OPAQUE (the member
+/// surface belongs to the host side — the B172/B177 precedent);
+/// W is `?Sized` (the B182 lesson — a fat window reference).
+/// MULTI-USE seams (`impl Fn` — the B181 convention: the
+/// element getter runs once per table entry, the attribute
+/// writer up to 44 times). Probe b183_probe.js AD1-AD4,
+/// P-L, P-T2.
+pub fn apply_default_conflicts<W: ?Sized, E>(
+    window: &W,
+    get_element: impl Fn(&W, &str) -> Option<E>,
+    set_attribute: impl Fn(&E, &str, &str),
+) {
+    // JS: for (const [id, value] of CONFLICT_DEFAULT_BY_ID) {
+    //       window.document.getElementById(id)?.setAttribute(
+    //         "zen-website-conflict-default", value);
+    //     }
+    for (id, value) in CONFLICT_DEFAULT_BY_ID {
+        if let Some(element) = get_element(window, id) {
+            set_attribute(&element, CONFLICT_DEFAULT_ATTRIBUTE, value);
+        }
+    }
 }
