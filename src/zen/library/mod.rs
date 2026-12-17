@@ -41,3 +41,13 @@ pub use widget::{
     DownloadOpenState, DownloadStack, FootButtons, LazyLibraryUtils, LibraryButton, LibraryElement,
     LibraryList, LibraryWidgetNode, LibraryWindow,
 };
+
+// NOTE (B179 — the B173/B175 module-split precedent): the TWO
+// defineLazyGetter units (Q1329 "appContentWrapper" /
+// Q1330 "toastContainer" — ZenLibrary.mjs:42/:46) share the ONE
+// canonical name `define_lazy_getter` — each lives in its OWN
+// module below; the parent level does NOT re-export either (the
+// full module path is the reached one — the B175 affinity plan;
+// no glob collision at this level or above).
+pub mod lazy_getter_app_content;
+pub mod lazy_getter_toast_container;

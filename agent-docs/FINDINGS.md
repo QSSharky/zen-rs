@@ -2093,3 +2093,40 @@
   stored — новые pub-имена; remember_window_size уже в сете через impl-метод; +2 приватных
   хелпера).
 - **Бэкап**: pre_b178_20261217_1918 (5 файлов + RESTORE_HEAD 8fb7287).
+
+## B179 (2026-12-17): defineLazyGetter-пара Q1329+Q1330 — 2 порта / 5 файла (ВТОРОЙ module-split: canon-имя на ДВА модуля; ПЕРВЫЙ rc-захват-урок применён ПРОФИЛАКТИЧЕСКИ)
+- **Кластер**: defineLazyGetter-пара из ZenLibrary.mjs — Q1329 «appContentWrapper» (:42-44) +
+  Q1330 «toastContainer» (:46-48); medium×2, dom=yes. Оба юнита — РЕГИСТРАЦИЯ lazy-геттера:
+  тело = `return document.getElementById(ID);` (size 3 = return+вызов+строка). Scout-отсечено:
+  Q1048 _targetForDrop (multiplicity 2), options ×3 (семья B175), Q0925 _migrateV5
+  (medium/complex сингл — кандидат B180+).
+- **MODULE-SPLIT (ГЛАВНОЕ — ВТОРОЙ случай после B173/B175)**: оба юнита несут ОДНО canon-имя
+  `defineLazyGetter` → Rust-имена ОБОИХ портов = `define_lazy_getter` → РАЗНЫЕ модули
+  (lazy_getter_app_content.rs + lazy_getter_toast_container.rs); родительский уровень НЕ
+  реэкспортирует (NOTE в mod.rs — B175-прецедент): full-path достижим, glob-коллизий нет
+  (119 Δ0 эмпирически). Аудит name-match находит ОБА порта для обеих строк — citation
+  (:42/:46 точные свои строки) + doc-claims (:42-44/:46-48 неперекрёстные диапазоны)
+  разрешили атрибуцию корректно.
+- **Порты**: `define_lazy_getter<E>` ×2 — ГЕНЕРИК E (opaque element — member surface DOM/FFI-
+  стороны, B172/B177 прецедент); ID-литералы port-owned VERBATIM («zen-appcontent-wrapper»/
+  «zen-toast-container» — P-T2 точные под давлением ×100); None = null-контракт
+  getElementById (N1); identity pass-back (N2); ровно ОДИН seam-вызов на инвокацию (N3).
+  REGISTERED-имена («appContentWrapper»/«toastContainer» — lazy-map KEY) + ONE-TIME
+  caching = ChromeUtils FFI-side — RECORDED, не модельются (B173 Services-FFI прецедент).
+  Консьюмеры (lazy.*.style.* :262/:266/:397/:398) — записаны.
+- **Q0086 ambient** (lib.gecko.dom.d.ts:34834, size=-1 — исключённый класс): НЕ флипнул —
+  аудит корректно игнорирует (ноль побочных эффектов подтверждён DIFF).
+- **АУДИТ**: ×3 byte-identical (md5 eda83089); DIFF — РОВНО 2 флипа, НОЛЬ побочных;
+  Q1329→lazy_getter_app_content.rs:32 ✓, Q1330→lazy_getter_toast_container.rs:32 ✓.
+- **Probe**: /tmp/opencode/b179_probe.js L1-L3/N1-N3/P-L/P-T2 — PROBE_OK с первого запуска
+  (чисто; native getElementById-модель).
+- **Tests**: +14 в 2 НОВЫХ бинах (695→697) ×7 каждый (id-verbatim/missing-none/identity/
+  one-seam-call/reference-fragment/purity ×1000/security-port-owned; toast-бин + distinctness
+  ×2 full-path sibling). ТЕСТ-САЙД УРОК ПРИМЕНЁН ПРОФИЛАКТИЧЕСКИ: Cell::clone()/
+  RefCell::clone() = НЕЗАВИСИМЫЙ слот (B176/B178 семейство) — записи ушли бы в слепую копию;
+  ФИКС с самого начала: Rc-shared record (Rc<RefCell<String>>) — провалов ноль.
+- **Queue**: DONE 741→**743**, NS 2472→**2470** (ровно +2/−2, ложный DONE=0); md5
+  aa446fa1→eda83089; 3213 continuous.
+- **cp**: 2655/**993**/**84**/**786**/**1857** (37.36%→**37.40%**) — Rust +1
+  (define_lazy_getter — ОДНО имя на два модуля, дедуп).
+- **Бэкап**: pre_b179_20261217_1924 (6 файлов + RESTORE_HEAD 50e3e9d).
