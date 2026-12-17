@@ -23,6 +23,7 @@
 //! - Q1317 `applyDefaultConflicts` -> `apply_default_conflicts` (B183)
 //! - Q1302 `normalizeModifiers` -> `normalize_modifiers` (B184)
 //! - Q1306 `sameBinding` -> `same_binding` (B184)
+//! - Q1307 `defaultBindingOf` -> `default_binding_of` (B186)
 
 /// The binding object shape the family builds (observed: the
 /// `bindingFrom` target contract at `ZenKeyboardShortcuts.sys.mjs:199-212`
@@ -516,4 +517,90 @@ pub fn same_binding(a: &CustomKeysBinding, b: &CustomKeysBinding, platform: &str
     // JS: && (a.keycode ?? "").toUpperCase() == (b.keycode ?? "").toUpperCase()
         && a.keycode.as_deref().unwrap_or("").to_uppercase()
             == b.keycode.as_deref().unwrap_or("").to_uppercase()
+}
+
+// --- B186: the l10n default-binding resolver (Q1307 —
+//     ZenKeyboardShortcuts.sys.mjs; kbs-моментум B182-B184).
+
+/// The console.error prefix constant (observed:
+/// `ZenKeyboardShortcuts.sys.mjs:258` — the catch leg of
+/// `defaultBindingOf`).
+pub const L10N_ERROR_PREFIX: &str = "Zen CKS: Could not resolve default key for";
+
+/// Clean-room port: the default-binding resolver (`defaultBindingOf`,
+/// `src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:240-262`, Q1307 —
+/// size 22, medium): reads `key`/`keycode`/`data-l10n-id` off
+/// the element (the element itself is host-side data — the
+/// `preference()` get_attribute-seam precedent), and WHEN BOTH
+/// key AND keycode are FALSY (JS truthiness: null AND "" —
+/// probe D10; a single SPACE is TRUTHY — D10b) AND the l10n
+/// id is truthy, resolves the defaults through the l10n seam.
+/// The `await keyEl.ownerDocument.l10n.formatMessages([{ id }])`
+/// hop is a SYNC seam (the add_keys precedent — caller-supplied
+/// l10n; NO event loop fabricated); the `[{ id }]` request
+/// shape + the `[message]` destructuring + the
+/// `message?.attributes ?? []` collapse are host-side (the
+/// seam yields the attribute-pair list — probe D8 pins the
+/// collapse equivalence across the matrix). The iteration is
+/// LAST-WINS (assignment semantics — D5); unknown names are
+/// IGNORED (D6). A THROW anywhere inside the try leg (the
+/// rejection OR the `ownerDocument.l10n` property access)
+/// travels to the console.error seam — the caught value AS
+/// DATA (the welcome_ops precedent — never rethrown) — and
+/// the binding CONTINUES with the original falsy values (D7).
+/// The final line DELEGATES to the ALREADY-PORTED
+/// `binding_from_attributes` (Q1305 — the B184 structural-
+/// sharing precedent), passing its `binding_from` seam
+/// through; `modifiers` is read LAST (the return line — after
+/// the l10n leg — D9). Probe b186_probe.js D1-D11, P-L, P-T2.
+#[must_use]
+pub fn default_binding_of(
+    get_attribute: impl Fn(&str) -> Option<String>,
+    format_messages: impl FnOnce(&str) -> Result<Vec<(String, String)>, String>,
+    log_error: impl FnOnce(&str, &str, String),
+    binding_from: impl FnOnce(Vec<String>, Option<&str>, Option<&str>) -> CustomKeysBinding,
+) -> CustomKeysBinding {
+    // JS: let key = keyEl.getAttribute("key");
+    let mut key = get_attribute("key");
+    // JS: let keycode = keyEl.getAttribute("keycode");
+    let mut keycode = get_attribute("keycode");
+    // JS: const l10nId = keyEl.getAttribute("data-l10n-id");
+    let l10n_id = get_attribute("data-l10n-id");
+    // JS: if (!key && !keycode && l10nId) {
+    if key.as_deref().is_none_or(str::is_empty) && keycode.as_deref().is_none_or(str::is_empty) {
+        if let Some(l10n_id) = l10n_id.as_deref().filter(|s| !s.is_empty()) {
+            // JS: try { const [message] = await
+            //       keyEl.ownerDocument.l10n.formatMessages([
+            //         { id: l10nId },
+            //       ]);
+            //       for (const { name, value } of message?.attributes ?? []) {
+            //         if (name == "key") { key = value; }
+            //         else if (name == "keycode") { keycode = value; }
+            //       }
+            //     } catch (e) {
+            //       console.error("Zen CKS: Could not resolve default key for",
+            //         l10nId, e);
+            //     }
+            match format_messages(l10n_id) {
+                Ok(attributes) => {
+                    for (name, value) in attributes {
+                        if name == "key" {
+                            key = Some(value);
+                        } else if name == "keycode" {
+                            keycode = Some(value);
+                        }
+                    }
+                }
+                Err(e) => log_error(L10N_ERROR_PREFIX, l10n_id, e),
+            }
+        }
+    }
+    // JS: return bindingFromAttributes(keyEl.getAttribute("modifiers"),
+    //       key, keycode);
+    binding_from_attributes(
+        get_attribute("modifiers").as_deref(),
+        key.as_deref(),
+        keycode.as_deref(),
+        binding_from,
+    )
 }

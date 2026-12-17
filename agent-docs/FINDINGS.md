@@ -2458,3 +2458,55 @@
   deepscan до коммита: UNIQ==baseline8 True (Δ-нотация == B181-B184); CJK 0 (скан диффа +
   бинов); non-ascii в added = только 0x2014/0x2192 (baseline-множество).
 - **Бэкап**: pre_b185_20261217_2032 (chrome.rs + 2 бина + RESTORE_HEAD c85c5af).
+
+## B186 (2026-12-17): kbs l10n-резолвер Q1307 — 1 порт / 1 файл (defaultBindingOf: async-хов = sync-шов + throw→console.error + делегация в портированный bindingFromAttributes)
+- **Кластер**: kbs l10n-резолвер — defaultBindingOf (ZenKeyboardShortcuts.sys.mjs:240,
+  size 22 — medium-итерация по пасу) — 1 порт / 1 файл. Multiplicity 2 = определение
+  (:240) + вызов (:592 — чужая строка, own-row цитата только :240). Отложены при выборе:
+  easy-кандидаты size-3 с высокой multiplicity (forEach/addEventListener ×N — риск
+  атрибуции), Q1048 _targetForDrop (drag-and-drop батч), Q1310 initWindow (вложенный
+  callback), Q1797 addEventListener (multiplicity 36).
+- **Имена**: уникально → Rust default_binding_of; дом shortcuts.rs (kbs-моментум
+  B182-B184; header-индекс пополнен). СТРУКТУРНЫЙ ШЕРИНГ: финальная строка делегирует
+  УЖЕ портированному binding_from_attributes (Q1305 — B184 прецедент), его binding_from-шов
+  проброшен. Приватных хелперов нет (cp +1 = 1 pub-порт; const L10N_ERROR_PREFIX не fn).
+- **ПРЕЦЕДЕНТЫ формы**: async-хов = SYNC-шов (add_keys — caller-supplied l10n; event loop
+  НЕ фабрикается); `[{id}]`-request shape + `[message]`-деструктуризация +
+  `message?.attributes ?? []`-collapse = host-side (шов даёт список пар — probe D8 пинит
+  эквивалентность collapse по матрице); console.error = Err→шов (welcome_ops — ошибка AS
+  DATA, никогда не rethrow); keyEl = host-side data (preference()-шов — замыкание на
+  элемент); get_attribute = impl Fn (×4 вызовов), format_messages/log_error/binding_from =
+  FnOnce (×≤1 — конвенция швов).
+- **КВАРКИ (записаны, не исправлены)**: (1) гейт `!key && !keycode && l10nId` — JS
+  TRUTHINESS: null И "" ложны, ОДИН ПРОБЕЛ ИСТИНЕН (D10/D10b — не whitespace-emptiness);
+  (2) итерация LAST-WINS (assignment-семантика — D5; unknown-имена IGNORED — D6; пустой
+  список ≡ unknown); (3) throw внутри try-ноги (rejection ИЛИ property-access
+  `ownerDocument.l10n`) → console.error-шов (префикс VERBATIM + id + ошибка как data) +
+  binding ПРОДОЛЖАЕТСЯ с исходными falsy-значениями (D7 — никогда не rethrow); (4)
+  modifiers ЧИТАЕТСЯ ПОСЛЕДНИМ (строка return — после l10n-ноги — D9); (5) значения
+  атрибутов: l10n-контракт = строки (undefined-value в оригинале возможен — seam-контракт,
+  recorded); (6) порядок чтений key→keycode→data-l10n-id→modifiers фиксирован обеими
+  ветками (D9/D9b).
+- **УРОКИ**: (1) clippy `unnecessary_map_or` ×2 — `map_or(true, f)` → `is_none_or(f)`
+  (первый Δ+2 за долгие батчи; фикс → 192 Δ0 — ДО финального аудита); (2) probe-harness
+  баг (НЕ семантика): P-L передавал message-форму шва в collapsed-модель B →
+  не-итерируемый объект → catch; харнесс починен (форма шва = массив).
+- **Probe**: b186_probe.js D1-D11/P-L/P-T2 (двойная модель: оригинальный flow + collapsed
+  seam + D8-эквивалентность) — PROBE_OK после harness-фикса.
+- **Тесты**: +9 в 1 НОВОМ бине (715→**716**): gate-matrix/truthiness-boundaries/l10n-
+  sets-and-last-wins/unknown-and-empty-attributes/throw-error-sink-continues/call-order-
+  and-exactly-once/reference-equivalence (reverse-find перемодель ×9 кейсов —
+  структурно отличная)/purity ×1000/security-seam-data-is-injection-shaped.
+- **Аудит-DIFF** (Rust-тулза): ×3 exit=0 byte-identical (md5 9c182571→**63174066**;
+  промежуточный pre-clippy-fix прогон 5a7cb4c1 записан — ×3 внутри своего прогона
+  стабильны); РОВНО 1 status-флип (Q1307 → DONE; атрибуция shortcuts.rs:557 — grep -n
+  сверен ✓), НОЛЬ побочных; механика: col-0 diff-маркер (1834) + sort/batch перенумерация
+  (17: 1442, 18: 1822) + col 19/20 = 13 (+1-сдвиг 12 существующих kbs-атрибуций из-за
+  header-строки + новый флип); col 22/27 = 1 (только флип-строка).
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0 (после is_none_or-фикса); тесты
+  5537→**5546**/0 (**716** бинов — suite foreground); DONE 761→**762**/NS 2452→**2451**
+  (ровно +1/−1, ложный DONE=0); queue md5 9c182571→**63174066**; 3213 continuous; cp
+  2655/**1012→1013**/84→84/**804→805**/1839→**1838** (38.12%→**38.15%**) — Rust +1
+  (1 pub-порт). dup 0/net 0/deny ok; originals 0/0; deepscan до коммита: UNIQ==baseline8
+  True; CJK 0.
+- **Бэкап**: pre_b186_20261217_2048 (shortcuts.rs + 1 бин + RESTORE_HEAD 62a7560).
