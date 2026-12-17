@@ -7,8 +7,9 @@
 // B148: the collapsedMarginOffset constant (Q1184/Q0955 —
 // zen_folder.rs) is composed DIRECTLY by the flush port (the
 // B143 family-loop precedent); no cycle (zen_folder does not
-// import folders_ops).
-use super::zen_folder::collapsed_margin_offset;
+// import folders_ops). B153 adds the folderAnimationDuration
+// sibling (Q1180 — the SAME direction, the SAME no-cycle note).
+use super::zen_folder::{collapsed_margin_offset, folder_animation_duration};
 
 /// Clean-room `finishedAnimating(group)` (Q1138 —
 /// `src/zen/folders/ZenFolders.mjs:583`): the animation-complete
@@ -537,4 +538,294 @@ pub fn animation_finished(
         remove_event_listener,
         resolve,
     );
+}
+
+/// Clean-room `#settleAnimation(item, prop)` (Q1177 —
+/// `src/zen/folders/ZenFolders.mjs:1655`, size 13): the
+/// animation-settling helper — the `#itemAnimations` map lookup
+/// (seam); the guard `animation?.playState !== "running" &&
+/// !== "paused"` — the OPTIONAL-CHAINED state read: a MISSING
+/// animation → the playState is NEVER read → `return undefined`
+/// with ZERO further effects; only the TWO VERBATIM states
+/// pass; then the ORDER: the computed-style read
+/// (`getComputedStyle(item)[prop]`) → `cancel()` → the inline
+/// style write (`item.style[prop] = value`) → the value
+/// returns. Probe b153_probe.js P1–P5.
+pub fn settle_animation(
+    item: u64,
+    prop: &str,
+    get_animation: impl FnOnce(u64) -> Option<u64>,
+    get_play_state: impl FnOnce(u64) -> String,
+    get_computed_style: impl FnOnce(u64, &str) -> String,
+    cancel_animation: impl FnOnce(u64),
+    set_style_prop: impl FnOnce(u64, &str, &str),
+) -> Option<String> {
+    // JS: const animation = this.#itemAnimations.get(item);
+    //     (missing → animation?.playState → undefined → both
+    //     comparisons hold → return undefined, ZERO effects.)
+    let animation = get_animation(item)?;
+    // JS: if (animation?.playState !== "running" && animation?.playState !== "paused") {
+    //       return undefined;
+    //     }
+    let state = get_play_state(animation);
+    if state != "running" && state != "paused" {
+        return None;
+    }
+    // JS: const value = window.getComputedStyle(item)[prop];
+    let value = get_computed_style(item, prop);
+    // JS: animation.cancel();
+    cancel_animation(animation);
+    // JS: item.style[prop] = value;
+    set_style_prop(item, prop, &value);
+    // JS: return value;
+    Some(value)
+}
+
+/// Clean-room `#measureCollapsedShift(tabsContainer, groupStart)` (Q1178 —
+/// `src/zen/folders/ZenFolders.mjs:1677`, size 16): the
+/// collapsed-shift measurement — the parseFloat TRUTHINESS
+/// branch: a FALSY margin ("" → NaN, "0px" → 0, "abc" → NaN;
+/// −0 inclusive — the JS truthiness on the parsed number)
+/// DELEGATES to the sibling `calculate_height_shift` with the
+/// EMPTY selection (the B149/B150 family-composition precedent
+/// — the sibling's own seams pass through); a TRUTHY margin
+/// ("10px", "-5px") takes the flush path: write "0px"
+/// (VERBATIM) → measure `getBoundingClientRect().height` (the
+/// flush note :1684 — the rect API HERE, distinct from the
+/// sibling's boundsWithoutFlushing) → subtract the
+/// separatorElement's rect height when present → RESTORE the
+/// original margin string (VERBATIM) → the shift. 8 args —
+/// the too-many-arguments precedent. Probe b153_probe.js
+/// P6–P10.
+#[allow(clippy::too_many_arguments)]
+pub fn measure_collapsed_shift(
+    tabs_container: u64,
+    group_start: u64,
+    get_margin_top: impl FnOnce(u64) -> String,
+    parse_margin: impl FnOnce(&str) -> f64,
+    // (the twice-called seams — the "0px" write + the restore,
+    // the container rect + the separator rect — are Fn, not
+    // FnOnce: the E0382 loop-reuse lesson.)
+    set_margin_top: impl Fn(u64, &str),
+    get_rect_height: impl Fn(u64) -> f64,
+    get_bounds_without_flushing: impl Fn(u64) -> f64,
+    get_separator: impl FnOnce(u64) -> Option<u64>,
+) -> f64 {
+    // JS: const currentMargin = groupStart.style.marginTop;
+    let current_margin = get_margin_top(group_start);
+    // JS: if (!parseFloat(currentMargin)) {
+    //       return this.#calculateHeightShift(tabsContainer, []);
+    //     }
+    let parsed = parse_margin(&current_margin);
+    // (the JS truthiness: 0, -0 and NaN are the falsy numbers.)
+    #[allow(clippy::float_cmp)]
+    let falsy_margin = parsed == 0.0 || parsed.is_nan();
+    if falsy_margin {
+        return calculate_height_shift(
+            tabs_container,
+            &[],
+            get_bounds_without_flushing,
+            get_separator,
+        );
+    }
+    // JS: groupStart.style.marginTop = "0px";
+    set_margin_top(group_start, "0px");
+    // JS: let heightShift = tabsContainer.getBoundingClientRect().height;
+    let mut height_shift = get_rect_height(tabs_container);
+    // JS: if (tabsContainer.separatorElement) {
+    //       heightShift -= tabsContainer.separatorElement.getBoundingClientRect().height;
+    //     }
+    if let Some(separator) = get_separator(tabs_container) {
+        height_shift -= get_rect_height(separator);
+    }
+    // JS: groupStart.style.marginTop = currentMargin;
+    set_margin_top(group_start, &current_margin);
+    height_shift
+}
+
+/// Clean-room `#calculateHeightShift(tabsContainer, selectedTabs)` (Q1179 —
+/// `src/zen/folders/ZenFolders.mjs:1694`, size 15): the
+/// height-shift measurement — the INVERTED early-return quirk:
+/// a NON-EMPTY `selectedTabs` → `return 0` BEFORE any bounds
+/// read (the opposite of the intuitive reading; P12 pins it);
+/// the EMPTY list MEASURES:
+/// `window.windowUtils.getBoundsWithoutFlushing(tabsContainer).height`
+/// (the Firefox-specific windowUtils API — ONE opaque seam,
+/// called TWICE at most: container + separator), minus the
+/// separatorElement's bounds height when present. The f64
+/// domain mirrors the JS number heights. Probe b153_probe.js
+/// P11–P13.
+pub fn calculate_height_shift(
+    tabs_container: u64,
+    selected_tabs: &[u64],
+    get_bounds_without_flushing: impl Fn(u64) -> f64,
+    get_separator: impl FnOnce(u64) -> Option<u64>,
+) -> f64 {
+    // JS: let heightShift = 0;
+    let mut height_shift = 0.0;
+    // JS: if (selectedTabs.length) { return heightShift; }
+    // (THE inverted quirk: non-empty selection → 0, no reads.)
+    if !selected_tabs.is_empty() {
+        return height_shift;
+    }
+    // JS: heightShift += window.windowUtils.getBoundsWithoutFlushing(tabsContainer).height;
+    height_shift += get_bounds_without_flushing(tabs_container);
+    // JS: if (tabsContainer.separatorElement) {
+    //       heightShift -= window.windowUtils.getBoundsWithoutFlushing(
+    //         tabsContainer.separatorElement
+    //       ).height;
+    //     }
+    if let Some(separator) = get_separator(tabs_container) {
+        height_shift -= get_bounds_without_flushing(separator);
+    }
+    height_shift
+}
+
+/// Clean-room `animateGroupMove(group, expand = false)` (Q1196 —
+/// `src/zen/folders/ZenFolders.mjs:2333`, size 19): the
+/// group-move animation — the guard `!group?.isZenFolder` (the
+/// Option-ness PLUS the isZenFolder read: a MISSING group or a
+/// non-zen-folder group → return, ZERO effects; the sibling
+/// `is_zen_folder` is the CONSTANT true for a ZenFolderHandle —
+/// the seam carries the non-folder distinction); then the
+/// element reads (groupStartElement, groupContainer); the
+/// heightContainer = `expand ? 0 : this.#calculateHeightShift
+/// (tabsContainer, [])` — the FAMILY-COMPOSITION sibling call
+/// (expand=TRUE SKIPS the sibling entirely: no bounds reads);
+/// `overflowY = "clip"` (VERBATIM) BEFORE the animation; the
+/// marginTop expression `expand ? 0 : -(heightContainer +
+/// this.collapsedMarginOffset)` — the offset COMPOSES the
+/// sibling `collapsed_margin_offset()` (i32 4 → f64); the
+/// duration COMPOSES the sibling `folder_animation_duration
+/// (dont_animate_folder)` (the 0 / 0.18 pair); the ease
+/// «easeInOut» VERBATIM. 10 args — the too-many-arguments
+/// precedent. Probe b153_probe.js P14–P19.
+#[allow(clippy::too_many_arguments)]
+pub fn animate_group_move(
+    group: Option<u64>,
+    expand: bool,
+    get_is_zen_folder: impl FnOnce(u64) -> bool,
+    get_group_start_element: impl FnOnce(u64) -> u64,
+    get_group_container: impl FnOnce(u64) -> u64,
+    get_bounds_without_flushing: impl Fn(u64) -> f64,
+    get_separator: impl FnOnce(u64) -> Option<u64>,
+    set_overflow_y: impl FnOnce(u64, &str),
+    dont_animate_folder: bool,
+    create_animation: impl FnOnce(u64, f64, f64, &str),
+) {
+    // JS: if (!group?.isZenFolder) { return; }
+    // (the optional chaining: undefined group → undefined
+    // playState-style falsy read → return.)
+    let group = match group {
+        Some(group) => group,
+        None => return,
+    };
+    if !get_is_zen_folder(group) {
+        return;
+    }
+    // JS: const groupStart = group.groupStartElement;
+    //       const tabsContainer = group.groupContainer;
+    let group_start = get_group_start_element(group);
+    let tabs_container = get_group_container(group);
+    // JS: const heightContainer = expand ? 0 : this.#calculateHeightShift(tabsContainer, []);
+    let height_container = if expand {
+        0.0
+    } else {
+        calculate_height_shift(
+            tabs_container,
+            &[],
+            get_bounds_without_flushing,
+            get_separator,
+        )
+    };
+    // JS: tabsContainer.style.overflowY = "clip";
+    set_overflow_y(tabs_container, "clip");
+    // JS: { marginTop: expand ? 0 : -(heightContainer + this.collapsedMarginOffset) }
+    // (the offset SIBLING: collapsed_margin_offset() — the
+    // i32 4 → f64 for the JS number arithmetic.)
+    let margin_top = if expand {
+        0.0
+    } else {
+        -(height_container + f64::from(collapsed_margin_offset()))
+    };
+    // JS: { duration: this.#folderAnimationDuration, ease: "easeInOut" }
+    // (the duration SIBLING: folder_animation_duration.)
+    create_animation(
+        group_start,
+        margin_top,
+        folder_animation_duration(dont_animate_folder),
+        "easeInOut",
+    );
+}
+
+/// Clean-room `#setAllFoldersCollapsed(collapsed)` (Q1201 —
+/// `src/zen/folders/ZenFolders.mjs:2407`, size 17): the
+/// collapse/expand-everything worker — the `activeSpaceFolders`
+/// read is HOST-SIDE (the sibling getter port Q1198 covers the
+/// enabled-guard logic; the host supplies the queried list);
+/// the IN-PLACE `reverse()` when collapsing (the comment
+/// rationale :2410-2412: innermost first when collapsing, the
+/// other way around when expanding — the mutation is VISIBLE
+/// to the caller: the &mut Vec); the per-folder guard
+/// `!folder.isConnected || folder.collapsed === collapsed` →
+/// continue (the STRICT === on the booleans); then the ORDER
+/// per folder: `#animationFinished(folder)` (the seam — the
+/// host COMPOSES the B150 sibling `animation_finished`: the
+/// loop reuse of the FnOnce seams is incompatible — E0382 —
+/// and the sibling signature is fixed), `folder.collapsed =
+/// collapsed`, `await finished` (the await seam — the host
+/// waits the promise the sibling registered). Probe
+/// b153_probe.js P20–P24.
+// The `&mut Vec` shape is REQUIRED: the IN-PLACE `reverse()` is
+// a Vec-only method (a slice cannot reverse — the mutation pin
+// P20/P24 lives on the caller's list); the ptr_arg suggestion
+// does not apply.
+#[allow(clippy::ptr_arg)]
+pub fn set_all_folders_collapsed(
+    collapsed: bool,
+    folders: &mut Vec<u64>,
+    is_connected: impl Fn(u64) -> bool,
+    get_collapsed: impl Fn(u64) -> bool,
+    set_collapsed: impl Fn(u64, bool),
+    mut animation_finished: impl FnMut(u64) -> u64,
+    mut await_finished: impl FnMut(u64),
+) {
+    // JS: if (collapsed) { folders.reverse(); }
+    if collapsed {
+        folders.reverse();
+    }
+    // JS: for (const folder of folders) { ... }
+    for &folder in folders.iter() {
+        // JS: if (!folder.isConnected || folder.collapsed === collapsed) {
+        //       continue;
+        //     }
+        if !is_connected(folder) || get_collapsed(folder) == collapsed {
+            continue;
+        }
+        // JS: const finished = this.#animationFinished(folder);
+        let finished = animation_finished(folder);
+        // JS: folder.collapsed = collapsed;
+        set_collapsed(folder, collapsed);
+        // JS: await finished;
+        await_finished(finished);
+    }
+}
+
+/// Clean-room `styleCleanup(items)` (Q1202 —
+/// `src/zen/folders/ZenFolders.mjs:2425`, size 7): the style
+/// cleanup — per item the THREE `removeProperty` calls in the
+/// VERBATIM order: «opacity», «height», «min-height» (the
+/// hyphenated CSS property names travel through the seam
+/// arguments). Probe b153_probe.js P25–P26.
+pub fn style_cleanup(items: &[u64], mut remove_property: impl FnMut(u64, &str)) {
+    // JS: items.forEach(item => {
+    //       item.style.removeProperty("opacity");
+    //       item.style.removeProperty("height");
+    //       item.style.removeProperty("min-height");
+    //     });
+    for &item in items {
+        remove_property(item, "opacity");
+        remove_property(item, "height");
+        remove_property(item, "min-height");
+    }
 }

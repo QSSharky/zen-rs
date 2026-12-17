@@ -30,9 +30,11 @@ pub use css_value::{to_css_value, CssPropertyValue};
 pub use folder_component::ZenFolderComponent;
 pub use folders_manager::ZenFoldersManager;
 pub use folders_ops::{
-    animation_finished, can_drop_element, cancel_popup_timer, depth, finished_animating,
-    flush_collapsed_relayout, group_is_collapsible_pins, measure, normalize_group_items,
-    queue_collapsed_relayout, relayout_collapsed_folders, should_tab_be_active,
+    animate_group_move, animation_finished, calculate_height_shift, can_drop_element,
+    cancel_popup_timer, depth, finished_animating, flush_collapsed_relayout,
+    group_is_collapsible_pins, measure, measure_collapsed_shift, normalize_group_items,
+    queue_collapsed_relayout, relayout_collapsed_folders, set_all_folders_collapsed,
+    settle_animation, should_tab_be_active, style_cleanup,
 };
 // B150: promise (Q1140 — the #animationFinished executor) lives in
 // folders_ops but is NOT folders-level re-exported — a `promise`
