@@ -1258,3 +1258,129 @@ pub fn after_margin_top(tabs_container: u64, set_overflow_y: impl FnOnce(u64, &s
     // JS: tabsContainer.style.overflowY = "";
     set_overflow_y(tabs_container, "");
 }
+
+/// Clean-room `changeFolderToSpace(folder, workspaceId,
+/// { hasDndSwitch = false } = {})` (Q1143 —
+/// `src/zen/folders/ZenFolders.mjs:699`, size 37): the
+/// folder→workspace conversion — the LOOSE `==` GUARD first
+/// (`folder.getAttribute("zen-workspace-id") == workspaceId` →
+/// early return; the ABSENT attribute (null) vs a REAL string
+/// id is FALSE — the processing CONTINUES; the null/undefined
+/// loose pair is UNREACHABLE: the workspace id ARRIVES as &str,
+/// the host contract — the caller passes a workspace uuid); then
+/// the UNCONDITIONAL `workspaceElement(workspaceId)` read
+/// (BEFORE the hasDndSwitch branch — P20); the DESTRUCTURING
+/// DEFAULT `{ hasDndSwitch = false } = {}` (the Option<bool>
+/// models the absent property — None → false); the !hasDndSwitch
+/// DOM branch (pinnedTabsContainer → the lastChild READ at call
+/// time → insertBefore(folder, lastChild) — P21); the per-tab
+/// loop (the tab setAttribute + the GROUP setAttribute — the
+/// tab.group read has NO optional chaining: the host contract —
+/// a folder's tab always has a group; the TabStateFlusher.flush
+/// of the linkedBrowser; the lastSelectedWorkspaceTabs `===`
+/// compare + the delete INSIDE the loop — the LATER tabs see
+/// the DELETED map: undefined === tab → false; P22 single pass);
+/// the VERBATIM `CustomEvent("ZenFolderChangedWorkspace",
+/// { bubbles: true })` dispatch (the Q1140 promise-literal
+/// precedent); the !hasDndSwitch promise tail
+/// (changeWorkspaceWithID(workspaceId) → the .then CALLBACK
+/// travels BOXED — the captured move_tab_to seam needs 'static
+/// (the B149/B148 boxed-closure lesson); the host FIRES the
+/// promise; the body moveTabTo(folder, { elementIndex: 0,
+/// forceUngrouped: true }) — the VERBATIM options literals).
+/// 19 args — the too-many-arguments precedent (the B159
+/// 29-arg ceiling). Probe b163_probe.js C1–C10, P20–P22.
+#[allow(clippy::too_many_arguments)]
+pub fn change_folder_to_space(
+    folder: u64,
+    workspace_id: &str,
+    has_dnd_switch: Option<bool>,
+    get_attribute: impl FnOnce(u64, &str) -> Option<String>,
+    get_workspace_element: impl FnOnce(&str) -> u64,
+    get_pinned_tabs_container: impl FnOnce(u64) -> u64,
+    get_last_child: impl FnOnce(u64) -> u64,
+    insert_before: impl FnOnce(u64, u64),
+    get_folder_tabs: impl FnOnce(u64) -> Vec<u64>,
+    mut set_attribute: impl FnMut(u64, &str, &str),
+    get_group: impl Fn(u64) -> u64,
+    get_linked_browser: impl Fn(u64) -> u64,
+    mut flush_tab_state: impl FnMut(u64),
+    mut get_last_selected_tab: impl FnMut(&str) -> Option<u64>,
+    mut delete_last_selected_tab: impl FnMut(&str),
+    dispatch_event: impl FnOnce(u64, &str, bool),
+    change_workspace_with_id: impl FnOnce(&str) -> u64,
+    then_callback: impl FnOnce(u64, Box<dyn FnOnce() + 'static>),
+    move_tab_to: impl FnOnce(u64, i64, bool) + 'static,
+) {
+    // JS: if (folder.getAttribute("zen-workspace-id") == workspaceId) {
+    //       return; }
+    // (the LOOSE == on STRINGS collapses to the strict string
+    // equality: the null/undefined loose pair is UNREACHABLE —
+    // the workspace id ARRIVES as &str (host contract).)
+    if let Some(attr) = get_attribute(folder, "zen-workspace-id") {
+        if attr == workspace_id {
+            return;
+        }
+    }
+    // JS: const workspaceElement = gZenWorkspaces.workspaceElement(workspaceId);
+    // (the read is UNCONDITIONAL — BEFORE the hasDndSwitch branch.)
+    let workspace_element = get_workspace_element(workspace_id);
+    // JS: if (!hasDndSwitch) {
+    //       const pinnedTabsContainer = workspaceElement.pinnedTabsContainer;
+    //       pinnedTabsContainer.insertBefore(folder, pinnedTabsContainer.lastChild);
+    //     }
+    // (the { hasDndSwitch = false } = {} DESTRUCTURING DEFAULT —
+    // the Option models the absent property.)
+    let has_dnd_switch = has_dnd_switch.unwrap_or(false);
+    if !has_dnd_switch {
+        let pinned_container = get_pinned_tabs_container(workspace_element);
+        let last_child = get_last_child(pinned_container);
+        insert_before(folder, last_child);
+    }
+    // JS: const { lastSelectedWorkspaceTabs } = gZenWorkspaces;
+    //     for (const tab of folder.tabs) { ... }
+    let tabs = get_folder_tabs(folder);
+    for tab in tabs {
+        // JS: tab.setAttribute("zen-workspace-id", workspaceId);
+        set_attribute(tab, "zen-workspace-id", workspace_id);
+        // JS: tab.group.setAttribute("zen-workspace-id", workspaceId);
+        // (the tab.group read has NO optional chaining — the host
+        // contract: a folder's tab always has a group.)
+        let group = get_group(tab);
+        set_attribute(group, "zen-workspace-id", workspace_id);
+        // JS: gBrowser.TabStateFlusher.flush(tab.linkedBrowser);
+        let linked_browser = get_linked_browser(tab);
+        flush_tab_state(linked_browser);
+        // JS: if (lastSelectedWorkspaceTabs[workspaceId] === tab) {
+        //       delete lastSelectedWorkspaceTabs[workspaceId];
+        //     }
+        // (the === compare + the delete INSIDE the loop: the
+        // LATER tabs see the DELETED map — undefined === tab is
+        // false; the single-pass pin P22.)
+        if get_last_selected_tab(workspace_id) == Some(tab) {
+            delete_last_selected_tab(workspace_id);
+        }
+    }
+    // JS: folder.dispatchEvent(
+    //       new CustomEvent("ZenFolderChangedWorkspace", { bubbles: true }));
+    // (the VERBATIM event-type literal + bubbles TRUE — port-owned,
+    // the Q1140 promise-literal precedent.)
+    dispatch_event(folder, "ZenFolderChangedWorkspace", true);
+    // JS: if (!hasDndSwitch) {
+    //       gZenWorkspaces.changeWorkspaceWithID(workspaceId).then(() => {
+    //         gBrowser.moveTabTo(folder, { elementIndex: 0, forceUngrouped: true });
+    //       });
+    //     }
+    if !has_dnd_switch {
+        let promise = change_workspace_with_id(workspace_id);
+        // (the .then CALLBACK travels BOXED — the captured
+        // move_tab_to seam needs 'static (the B149/B148
+        // boxed-closure lesson); the host FIRES the promise.)
+        then_callback(
+            promise,
+            Box::new(move || {
+                move_tab_to(folder, 0, true);
+            }),
+        );
+    }
+}
