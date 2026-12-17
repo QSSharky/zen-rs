@@ -26,7 +26,10 @@ pub use manager_accessors::{
 // collide with the getter above — canonical path only, and the
 // setter-side test binary reaches it via its FULL module path.
 pub use manager_easing::{ease_out_cubic, spring_ease};
-pub use manager_lifecycle::{on_overlay_click, register_glance, set_animation_state};
+pub use manager_lifecycle::{
+    on_fullscreen_entered, on_overlay_click, on_tab_close, prepare_glance_for_closing,
+    register_glance, reset_glance_state, set_animation_state, set_glance_states,
+};
 // `manager_lifecycle::init` and `manager_lifecycle::observe` are
 // deliberately NOT flat re-exported: their canonical names collide
 // with the mods module's flat re-exports (`init`, `observe` from

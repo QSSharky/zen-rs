@@ -4662,3 +4662,76 @@
   швы loops (shift) логируют ногу СЕБЯ в seam-замыкании.
 - **Бэкап**: pre_b218_20261218_0555 (spaces.rs + доки +
   RESTORE_HEAD b84fcb3); git-tracked файлы — pre-состояние = HEAD.
+
+## B219 (2026-12-18): ZenGlanceManager.mjs lifecycle family Q1271+Q1268+Q1258+Q1277+Q1278 — 5 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :1497/:1454/:1208/:1656/:1667)
+- **Порты**: set_glance_states (:1497, s=9 — ДВА parent-linkedBrowser-
+  флага + ДВА browser-флага + «zen-glance-selected» attr +
+  fillOverlay-делегация + _visuallySelected нога — 7 ног;
+  parent/browser-владельцы различимы хэндлами). reset_glance_state
+  (:1454, s=6 — «glance-id» removeAttr + deleteGlance СТАРОГО id +
+  запись НОВОГО id + duringOpening=false — 4 ноги; SINGULAR-форма —
+  PLURAL #resetGlanceStates (:1563, Q1274) — ОТДЕЛЬНАЯ строка
+  очереди, НЕ тронута). prepare_glance_for_closing (:1208, s=8 —
+  «Critical: this line must not be touched» display-нога ПЕРВАЯ +
+  «glance-closing»/«fade-out» attrs + pointerEvents +
+  quickCloseGlance {justAnimateParent: true, clearID: false} — 5
+  ног). on_tab_close (:1656, s=5 — STRICT target-equality +
+  closeGlance({onTabClose: true}) — 0/1 ног; PUBLIC-метод, bind
+  :55). on_fullscreen_entered (:1667, s=11 — browser-FALSY-guard
+  (None → ZERO ног; equality НЕ выполняется) + STRICT
+  target-equality + fullyOpenGlance — 0/1 ног; PUBLIC-метод, bind
+  :59).
+- **SINGULAR/PLURAL-разделение (QUESTIONS #14)**: #resetGlanceState
+  (Q1268 :1454 s=6) и #resetGlanceStates (Q1274 :1563 s=29) — РАЗНЫЕ
+  функции; B219 портировал только SINGULAR (grep-сверка определений
+  до порта).
+- **Кластер**: 5 порта; размеры 9/6/8/5/11 — у easy-прокси (on_
+  fullscreen_entered 11 — border; тело ПЛОСКОЕ 2 guard-ветки);
+  СМЕШАННАЯ lifecycle-семья (state-mutators ×3 + event-filters ×2)
+  — flat-family-default (QUESTIONS #14); определения единственны
+  (#setGlanceStates 1 def + callsite :1473; #resetGlanceState 1 def
+  + callsite :1392; #prepareGlanceForClosing 1 def + callsite
+  :1198; onTabClose 1 def + bind :55; onFullscreenEntered 1 def +
+  bind :59).
+- **Аудит**: три прогона совпали побайтово; восходящих переключений
+  статусов РОВНО 5 (Q1258/Q1268/Q1271/Q1277/Q1278), нисходящих 0;
+  DONE 910→915; NS 2303→2298; citation_r4 681→686 (+5);
+  done_unique=194 + mirror_r2=20 СТАБИЛЬНЫ. Атрибуция
+  manager_lifecycle.rs:131/:171/:200/:229/:246 (sed сверена).
+- **compare-progress из корня**: 2655/1159/91/947/1696 (43.65%) —
+  Rust +5 (все имена НОВЫЕ); strict 91 без изменений (camel-split);
+  норм +5 (942→947).
+- **Тесты**: +45/5 НОВЫХ бинов (870→875; suite 6832→6877/0): 9 на
+  функцию — независимый эталон внутри теста + точный порядок ног +
+  VERBATIM-литералы («zenModeActive»/«docShellIsActive»/«zen-glance-
+  selected»/«glance-id»/«glance-closing»/«fade-out»/«display»/
+  «pointerEvents»/«none»/true/false-опции) + owner-split-пины
+  (parent-vs-browser ×2/×2; tab-vs-overlay) + STRICT-equality-углы
+  (match/miss/reversed) + falsy-guard (None → 0 ног) + family-пины
+  (set↔reset lifecycle-пара; onTabClose↔onFullscreenEntered
+  event-фильтр-пара с GUARD-различием) + literal-leg counts +
+  purity ×1000 + security (u64::MAX + zero handles).
+- **Врата B219** (шаг N — тринадцатая структура):
+  шаг 1) fmt чист + fmt --check; шаг 2) check 119 (нулевая
+  дельта); шаг 3) clippy 192 (нулевая дельта — ПОСЛЕ фикса
+  doc_lazy_continuation ×3 в reset_glance_state doc-блоке:
+  «P2). NOTE:»-перенос → blank doc-line + merge-строка);
+  шаг 4) suite 6877/0 (875 бинов); шаг 5) audit ×3 identical
+  (+5 флипов); шаг 6) cp 43.65%; шаг 7) audit 3 allowed + deny
+  ok; шаг 8) network 0 + self-test ok; шаг 9) originals 0/0;
+  шаг 10) deepscan UNIQ==baseline8 + bad пусто; шаг 11) dup
+  default 0 + self-test ok + --check-function ×5 exit-0 (врата-
+  блок уникален — СЛОВО «шаг» + НОМЕР, тринадцатая).
+- **Проба**: b219_probe.js (Node v24) — PROBE_OK с первого
+  прогона после пред-порта align leg-формы setGlanceStates (2
+  flag-шва с владельцем-хэндлом — «linkedBrowser»/«direct»-метки
+  убраны до написания модели).
+- **Уроки**: (1) doc_lazy_continuation — «X). NOTE:»-перенос в
+  doc-блоке триггерит clippy (blank doc-line + merge); (2)
+  singular/plural-пары (#resetGlanceState/#resetGlanceStates) —
+  grep-сверка определений ДО порта (разные строки очереди);
+  (3) E0593 арность повторяется: close_glance-шв FnOnce(bool) —
+  замыкания-свидетели |_| (урок B216 ×2).
+- **Бэкап**: pre_b219_20261218_0605 (manager_lifecycle.rs + mod.rs
+  + доки + RESTORE_HEAD 2d79d3c); git-tracked файлы — pre-состояние
+  = HEAD.
