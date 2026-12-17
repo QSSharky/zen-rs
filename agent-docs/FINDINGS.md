@@ -2039,3 +2039,57 @@
 - **cp**: 2655/**988**/**83**/**783**/**1860** (37.18%→**37.21%**) — Rust +1 (`file` — новое имя;
   on_download_batch_starting/on_download_changed дедуп через существующие widget-имена).
 - **Бэкап**: pre_b177_20261217_1903 (7 файлов + RESTORE_HEAD 21878c0).
+
+## B178 (2026-12-17): little-window xulStore-трио Q1771+Q1772+Q1773 — 3 порта / 4 файла (ПЕРВЫЙ nested-closure unit: очередь сканирует вложенную closure как ОТДЕЛЬНУЮ единицу)
+- **Кластер**: трио из одного файла (ZenLittleWindow.sys.mjs) — get windowSize (:34-50 — пара
+  (width,height) из xulStore с fallback 1200/800 и min 400/300), stored (:35-45 — ВЛОЖЕННАЯ
+  closure-читалка — ОТДЕЛЬНАЯ строка очереди Q1772!, parseInt+finite-gate+clamp),
+  rememberWindowSize (:56-68 — запись ОБЕИХ размерностей через String(Math.round), порядок
+  width→height). Scout-отсечено: defineLazyGetter-пара Q1329/Q1330 (module-split + ambient
+  Q0086 .d.ts мультипликативность — отложена на B179+), Q1048 _targetForDrop (multiplicity 2
+  с Q1394 — citation-путь тяжелее), options ×3 (семья B175 ложных DONE — осторожность).
+- **Дом**: chrome.rs — established home реальных портов этого файла (lib.rs struct несёт
+  early-batch mocks — НЕ ТРОНУТЫ). Порты: `window_size` (chrome.rs:89) — пара (width,height),
+  width FIRST (key-order), fallbacks/mins port-owned литералы, ДВА вызова `stored` (SINGLE
+  SOURCE — structural sharing); `stored` (chrome.rs:117) — parseInt-эмуляция + finite-gate →
+  parse-success модель; `remember_window_size` (chrome.rs:150) — &dyn Fn шов, порядок
+  width→height, String(Math.round) half-up.
+- **КВАРКИ (записаны, не исправлены)**: (1) `Number.isFinite` ВСЕГДА true для результата
+  parseInt (конечное число или NaN — никогда ±Infinity) — gate редуцируется к parse-success,
+  порт так и моделирует; (2) parseInt base-10 PREFIX-семантика воспроизведена (trim_start +
+  знак + longest digit run — «42abc»→42, « 42 »→42, «+7»→7; «abc42»→NaN→fallback); (3)
+  Math.round half-up АСИММЕТРИЧЕН (-2.5→-2, 42.5→43; -0.5→String(-0)="0"); (4) i64-домен:
+  overflow → fallback vs JS float 1e20-магнитуды (пиксельная область не достигает);
+  (5) String(1e21): Rust «1000000000000000000000» vs JS «1e+21» (пиксельная область — не
+  достигает).
+- **Порт-owned литералы**: STORE_URL «chrome://browser/» (AppConstants.BROWSER_CHROME_URL —
+  Gecko-константа через IMPORT — значение port-owned, binding FFI-side, B173 прецедент) +
+  STORE_ID «zen-little-window» (DASHED — P-T2: underscore-вариант адресирует ДРУГОЙ store) —
+  ОДИН источник для ридера и райтера (B173 PREF_NAME-прецедент).
+- **Хелперы**: `parse_int_10` (prefix-эмуляция) + `js_math_round` ((v+0.5).floor() — half-up).
+- **MOCK-HAZARD (записано)**: ZenLittleWindow::remember_window_size impl-метод (lib.rs:40 —
+  early-batch mock «// Mocked») — name-match-угроза для Q1773; атрибуция корректно разрешилась
+  на chrome.rs:150 (citation+affinity победили mock) — mock НЕ тронут.
+- **HRTB тест-урок (ГЛАВНОЕ для будущих батчей)**: три компиляторных барьера: (1) E0700 — host-функция
+  с impl FnOnce-return, захватывающая Option<&str> — анонимный lifetime не в bounds; (2)
+  «implementation of Fn is not general enough» — closure, ВЫЗЫВАЮЩИЙ 3-&str-метод со своими
+  параметрами, — неуниверсальный вывод; (3) RefCell.clone() — НЕЗАВИСИМЫЙ слот (родственное
+  B176-семейство) — записи уходили в слепую копию (6/7 провалов bin 3). ФИКС: Rc-разделяемое
+  состояние + owned-захваты (Option<String>, Rc<RefCell<…>>) + явные аннотации параметров
+  closure. Только тест-сайд; сигнатуры портов НЕ менялись.
+- **АУДИТ**: ×3 byte-identical (md5 aa446fa1); DIFF — РОВНО 3 флипа (Q1771/Q1772/Q1773), НОЛЬ
+  побочных (семьи B174/B176/B177 не тронуты); все 3 → chrome.rs ✓ (Q1771→:89, Q1772→:117,
+  Q1773→:150).
+- **Probe**: /tmp/opencode/b178_probe.js S1-S6/W1-W5/R1-R5+P-L+P-T2 — PROBE_OK с первого
+  запуска (чисто; native parseInt/Math.round = reference-семантика).
+- **Tests**: +21 в 3 НОВЫХ бинах (692→695) ×7 каждый: window_size (fallbacks/verbatim/clamp/
+  independence+order/reference/purity ×1000/seam-args-recorded) + stored (verbatim/clamp-
+  direction/fallbacks/prefix-quirk/reference/purity/name-as-data) + remember (two-writes+order/
+  round-exact-literals/no-return/seam-literals/roundtrip-family/purity-idempotent/
+  names-port-owned).
+- **Queue**: DONE 738→**741**, NS 2475→**2472** (ровно +3/−3, ложный DONE=0); md5
+  e0c259b1→aa446fa1; 3213 continuous.
+- **cp**: 2655/**992**/**84**/**785**/**1858** (37.21%→**37.36%**) — Rust +4 (window_size/
+  stored — новые pub-имена; remember_window_size уже в сете через impl-метод; +2 приватных
+  хелпера).
+- **Бэкап**: pre_b178_20261217_1918 (5 файлов + RESTORE_HEAD 8fb7287).
