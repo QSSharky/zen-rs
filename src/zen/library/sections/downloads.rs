@@ -187,3 +187,22 @@ pub fn hide_download<E>(
 ) {
     let _ = delete_download(download);
 }
+
+// --- Q1531: searchPlaceholderL10nId (ZenLibraryDownloadsSection.mjs:104) ---
+
+/// Clean-room port: the downloads-section search-placeholder l10n id
+/// (`get searchPlaceholderL10nId()`, `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:104-106`,
+/// Q1531 — size 3). ZERO-SEAM literal getter: the body IS the
+/// literal «places-search-downloads» — port-owned VERBATIM (probe
+/// L1); no host state, no arguments (probe L4); PURE (probe P-L).
+/// FAMILY: the three same-name search placeholders (this downloads
+/// one, the media Q1630 and the search Q1657 — their own binaries)
+/// carry THREE pairwise-DISTINCT literals (probe L3 — the B168
+/// lesson); the sections-level glob re-export is NOT touched (the
+/// canonical name already lives in the boosts module — the full
+/// module path is the reached one, the B169/B173 precedent).
+#[must_use]
+pub fn search_placeholder_l10n_id() -> String {
+    // JS: return "places-search-downloads";
+    "places-search-downloads".to_string()
+}

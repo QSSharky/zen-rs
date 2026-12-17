@@ -145,3 +145,21 @@ pub fn render_visits(
         .map(|visit| (visit_key(visit), render_visit(visit)))
         .collect()
 }
+
+// --- Q1598: filterTitleL10nId (ZenLibraryHistorySection.mjs:284) ---
+
+/// Clean-room port: the history-section filter-title l10n id
+/// (`get filterTitleL10nId()`, `src/zen/library/sections/ZenLibraryHistorySection.mjs:284-286`,
+/// Q1598 — size 3). ZERO-SEAM literal getter: the body IS the
+/// literal «library-history-filter-title» — port-owned VERBATIM
+/// (probe L1); no host state, no arguments (probe L4); PURE (probe
+/// P-L). The canonical name differs from the three-placeholder
+/// family (filterTitle vs searchPlaceholder) — the downloads
+/// module's same-named `filter_title_l10n_id` port carries a
+/// DIFFERENT literal («library-downloads-filter-title»); the two
+/// never share a value (probe L3 distinctness family).
+#[must_use]
+pub fn filter_title_l10n_id() -> String {
+    // JS: return "library-history-filter-title";
+    "library-history-filter-title".to_string()
+}

@@ -1862,3 +1862,43 @@
   preference, нормализация +2).
 - **Бэкап**: pre_b173_20261217_1815 (8 файлов + RESTORE_HEAD 3ca1819; suite-гонка
   перезапущена после рестарта сервера — source не менялся).
+
+## B174 (2026-12-17): library-sections L10n-кварет Q1531+Q1598+Q1630+Q1657 — 4 порта / 5 файлов (zero-seam литералы + shadow-реэкспорт)
+- **Кластер**: ЧЕТЫРЕ zero-seam геттера-литерала из ЧЕТЫРЁХ section-файлов: downloads «places-
+  search-downloads» + history «library-history-filter-title» + media «library-media-search-
+  placeholder» + search «» (ПУСТОЙ литерал — Q1657). Scout: forEach-осиротевшие заняты
+  (QUESTIONS 26); ZenPGOTraining-четвёрка optional-chain-тяжёлая (отложена); выбран самый
+  однородный easy-кластер (литералы без швов вообще). Established homes: sections/{downloads,
+  history,media,search}.rs — стиль уже задан boosts.rs:37/downloads.rs:72 (filter_title).
+- **Порты ×4** (downloads.rs:205 / history.rs:162 / media.rs:35 / search.rs:218): тело =
+  ЛИТЕРАЛ (`.to_string()` / `String::new()` для пустого); #[must_use]; ноль швов, ноль входов;
+  PURE. Пины probe: L1 verbatim (символ-в-символ), L2 EMPTY-пин (search — пустая строка;
+  «полезный» дефолт проваливает), L3 pairwise-distinct ×4 (три одноимённых placeholder'а — ТРИ
+  РАЗНЫХ литерала; B168-lesson), L4 arity-0, P-L purity ×1000, P-T2 интерливинг.
+- **КОЛЛИЗИЯ ИМЁН + GLOB-ШОВО (главное открытие батча)**: search_placeholder_l10n_id ×3 ( boosts
+  уже несёт свой + downloads/media/search новые) + filter_title_l10n_id ×2 (downloads существующий
+  + history новый) → glob-цепочка sections→library→zen дала +2 WARNING «ambiguous glob re-exports»
+  (121 ≠ 119). ФИКС — EXPLICIT SHADOW-РЕЭКСПОРТ в sections/mod.rs: `pub use boosts::
+  search_placeholder_l10n_id; pub use downloads::filter_title_l10n_id;` — якорное связывание
+  ШАДОВЫТ глобы (правило Rust name-resolution): baseline-повехность НЕ изменена (те же источники),
+  warning'и ушли (119 Δ0), новые порты достижимы ПОЛНЫМИ модульными путями (B169/B173 прецедент —
+  тесты + аудит их и так используют). NOTE-комментарий в mod.rs.
+- **AUDIT**: ×3 byte-identical (md5 0cfa2780); Q1531→downloads.rs:205 ✓, Q1598→history.rs:162 ✓,
+  Q1630→media.rs:35 ✓, Q1657→search.rs:218 ✓ — ×3 коллидирующих имён разрешены (разные basename-
+  цитаты + full-path импорты + unique-max сегментный выбор).
+- **Probe**: /tmp/opencode/b174_probe.js (Node v24) L1-L4+P-L+P-T2 → PROBE_OK без фиксов
+  (четвёртый батч подряд).
+- **Tests**: +28 в 4 НОВЫХ бинах (680→684): ×7 каждый (verbatim/fragment-reference/×5-повтор/
+  purity ×1000/distinctness-from-siblings/zero-surface/family-interleaving). Zero-seam стиль:
+  reference-функции собирают литерал ИЗ ФРАГМЕНТОВ (структурно иные кодовые пути); reference для
+  пустого — vec![String::new()].join("").
+- **Queue**: DONE 723→**727**, NS 2490→**2486** (ровно +4/−4, ложный DONE=0); md5
+  fe9af24d→0cfa2780; 3213 continuous.
+- **cp**: 2655/**987**/**81**/**781**/**1862** (37.18% Δ0 ОТ B173) — Rust +0: ОБА имени уже в
+  name-set (search_placeholder_l10n_id через boosts-порт, filter_title_l10n_id через downloads-
+  порт) → дедуп ×4 порта (второй батч с дедуп-нулём после B172).
+- **Бэкап**: pre_b174_20261217_1829 (10 файлов + RESTORE_HEAD ab05209).
+- **Suite-файл-коллизия (урок)**: сервер-рестарт НЕ отменил первый фоновый shell — второй прогон
+  писал в ТОТ ЖЕ файл параллельно (PASS/FAIL были артефактом интерливинга двух отчётов).
+  Правило: после рестарта — pgrep-проверка живых cargo-процессов + СВЕЖИЙ файл на каждый
+  перезапуск. Чистый прогон: 5320/0 (684).

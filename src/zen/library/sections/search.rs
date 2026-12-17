@@ -203,3 +203,19 @@ pub fn when_filter_group(title_l10n_id: &str) -> WhenFilterGroup {
             .collect(),
     }
 }
+
+// --- Q1657: searchPlaceholderL10nId (ZenLibrarySearchSection.mjs:51) ---
+
+/// Clean-room port: the search-section placeholder l10n id
+/// (`get searchPlaceholderL10nId()`, `src/zen/library/sections/ZenLibrarySearchSection.mjs:51-53`,
+/// Q1657 — size 3). ZERO-SEAM literal getter — THE EMPTY LITERAL:
+/// the body IS «» (the empty string — probe L2 pin; a port that
+/// «helpfully» returned a non-empty default would fail it); no
+/// host state, no arguments (probe L4); PURE (probe P-L). FAMILY:
+/// the third of the THREE pairwise-DISTINCT same-name placeholders
+/// (downloads Q1531 + media Q1630 — their own binaries; probe L3).
+#[must_use]
+pub fn search_placeholder_l10n_id() -> String {
+    // JS: return "";
+    String::new()
+}
