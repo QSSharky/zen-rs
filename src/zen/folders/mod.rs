@@ -13,6 +13,11 @@ pub mod folder_component;
 pub mod folders_manager;
 pub mod folders_ops;
 pub mod format_time;
+// B146: the folder-actions context-menu listener cluster
+// (add_event_listener ×3 sites — generic name; NO folders-level
+// re-export — four `add_event_listener` already exist across the
+// zen-glob modules; module-path access only, the B145 precedent).
+pub mod menu_listeners_ops;
 pub mod tab_event_handlers;
 pub mod tabs_popup;
 pub mod zen_folder;
