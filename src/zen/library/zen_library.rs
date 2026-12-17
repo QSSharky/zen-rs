@@ -147,7 +147,7 @@ pub fn create_render_root(library: &ZenLibrary) -> &ZenLibrary {
     library
 }
 
-/// Clean-room `gZenUIManager.motion.animate` call boundary (Q1058). Original `ZenLibrary.mjs:604-622` (inside `static animateProgress`, Q1056)
+/// Clean-room `gZenUIManager.motion.animate` call boundary. Original `ZenLibrary.mjs:604-622` (inside `static animateProgress` — Q1362, :547; queue row Q1364 "animate" :604 is a call-site artifact — FINDINGS «Пред-B143: расследование animate»)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn animate(
