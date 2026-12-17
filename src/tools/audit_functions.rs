@@ -1074,7 +1074,30 @@ fn audit_row(
                 .copied()
                 .filter(|&i| rewritten[i].size != 0)
                 .collect();
-            let chosen = if !impl_matches.is_empty() {
+            // B189: citation-aware path selection. When SEVERAL ports
+            // share the canonical name, walk-order first-wins
+            // misattributes this R2 mirror row to ANOTHER file's port
+            // (the Q1661-search.rs vs Q1513-boosts.rs lesson — the
+            // same cross-module collision class the R3 micro-body
+            // waiver (B175) already guards). Prefer the port(s) whose
+            // OWN doc comment cites THIS row's original file + line
+            // (basename + range — the R3/B175 signal); fall back to
+            // walk-order first-wins when no port claims this row
+            // (recorded, not fabricated).
+            let row_basename = o.rel.rsplit('/').next().unwrap_or(&o.rel).to_string();
+            let cited_matches: Vec<usize> = impl_matches
+                .iter()
+                .copied()
+                .filter(|&i| {
+                    rewritten[i]
+                        .doc_cites
+                        .iter()
+                        .any(|(b, l1, l2)| *b == row_basename && *l1 <= o.line && o.line <= *l2)
+                })
+                .collect();
+            let chosen = if !cited_matches.is_empty() {
+                cited_matches[0]
+            } else if !impl_matches.is_empty() {
                 impl_matches[0]
             } else {
                 matches[0]
@@ -2021,3 +2044,7 @@ fn count_files_raw_seq(dir: &Path) -> usize {
     }
     count
 }
+
+#[cfg(test)]
+#[path = "audit_row_tests.rs"]
+mod audit_row_tests;

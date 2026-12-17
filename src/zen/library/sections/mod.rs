@@ -36,3 +36,13 @@ pub use spaces::*;
 // attribution use exactly those paths).
 pub use boosts::search_placeholder_l10n_id;
 pub use downloads::filter_title_l10n_id;
+// (NOTE — B189: the FOUR override ports on_search_changed
+// (boosts/downloads/history/space_routing — Q1513/Q1534/Q1602/
+// Q1685) join the base-hook name already in search (Q1661). The
+// SAME explicit-shadow convention as B174 — the binding stays
+// search::on_search_changed (the base hook — the PRE-EXISTING
+// resolution the existing binaries import; the baseline export
+// surface is UNCHANGED); the overrides are reached via their FULL
+// module paths (the test binaries and the audit attribution use
+// exactly those paths).)
+pub use search::on_search_changed;

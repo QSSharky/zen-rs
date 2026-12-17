@@ -293,3 +293,48 @@ pub fn file<H>(new_file: impl FnOnce(&str) -> H, download: DownloadPathRow) -> H
     // JS: return new lazy.FileUtils.File(download.target.path);
     new_file(&download.target.path)
 }
+
+// --- Q1534: onSearchChanged (ZenLibraryDownloadsSection.mjs:126) ---
+
+/// Carrier for the download-list-section limit member: `#limit`
+/// (`:72`, initialised to `PAGE_SIZE`). The reset target is the
+/// ported constant `search::PAGE_SIZE` (the original imports it —
+/// `:8`; search.rs records the import for the Downloads/History
+/// sections). The section's other private members (`#loaded`/
+/// `#inBatch`/`#visible`/`#refreshed`) belong to other positions —
+/// NOT carried here (the B037 member-selection precedent). Pure
+/// transition: the incoming slot is NOT mutated — the answer is a
+/// NEW state (the B177 D1 precedent).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DownloadsLimitState {
+    /// The `#limit` member (`:72`).
+    pub limit: usize,
+}
+
+/// Clean-room port: the download-list-section search-changed handler
+/// (`onSearchChanged()`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:126-129`,
+/// Q1534 — size 4): `this.#limit = PAGE_SIZE;` — TOTAL reset to the
+/// page size (probe P2: from ANY limit — including an incremented
+/// one — back to 100; NOT the scrolled-to-end increment), THEN
+/// `this.requestUpdate();` — ONE render-schedule dispatch, NO
+/// return value (the JS expression evaluates to undefined → `()`).
+/// The `requestUpdate` member belongs to the MozLitElement base
+/// (host-side); injected as the seam (the B177 `on_download_changed`
+/// precedent — ONE dispatch, same file). FAMILY: the override of
+/// the base empty hook (Q1661); siblings (name-only — the B169
+/// audit lesson): the boosts/space-routing identical-shape twins
+/// (Q1513/Q1685) and the history delegation (Q1602) — their own
+/// binaries.
+#[must_use]
+pub fn on_search_changed(
+    state: DownloadsLimitState,
+    request_update: &dyn Fn(),
+) -> DownloadsLimitState {
+    // JS: this.#limit = PAGE_SIZE;
+    let mut next = state;
+    next.limit = super::search::PAGE_SIZE;
+    // JS: this.requestUpdate();
+    request_update();
+    next
+}

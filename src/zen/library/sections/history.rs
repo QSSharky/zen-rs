@@ -163,3 +163,64 @@ pub fn filter_title_l10n_id() -> String {
     // JS: return "library-history-filter-title";
     "library-history-filter-title".to_string()
 }
+
+// --- Q1602: onSearchChanged (ZenLibraryHistorySection.mjs:328) ---
+
+/// Clean-room port: the history-section search-changed handler
+/// (`onSearchChanged()`,
+/// `src/zen/library/sections/ZenLibraryHistorySection.mjs:328-330`,
+/// Q1602 — size 3): `this.#resetAndFetch();` — ONE delegation
+/// dispatch per search change, NO return value (probe P3). The
+/// `#resetAndFetch` private member is ported IN THIS BATCH
+/// (Q1605 — `reset_and_fetch` below); the injection point carries
+/// it (the host passes the port or a stub). The override of the
+/// base empty hook (Q1661). FAMILY (shape-only — the B169 audit
+/// lesson): the B177 `on_download_changed` ONE-dispatch precedent.
+pub fn on_search_changed(reset_and_fetch: &dyn Fn()) {
+    // JS: this.#resetAndFetch();
+    reset_and_fetch();
+}
+
+// --- Q1605: resetAndFetch (ZenLibraryHistorySection.mjs:359) ---
+
+/// Carrier for the history-section reset-pair members: `#limit`
+/// (`:140`, initialised to `PAGE_SIZE`) and `#exhausted` (`:142`,
+/// initialised `false`). The other private members (`#placesQuery`
+/// — `:139`, the fetch machinery) belong to other positions — NOT
+/// carried here (the B037 member-selection precedent). Pure
+/// transition: the incoming slot is NOT mutated — the answer is a
+/// NEW state (the B177 D1 precedent).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HistoryResetState {
+    /// The `#limit` member (`:140`).
+    pub limit: usize,
+    /// The `#exhausted` member (`:142`).
+    pub exhausted: bool,
+}
+
+/// Clean-room port: the history-section reset-and-fetch routine
+/// (`#resetAndFetch()`,
+/// `src/zen/library/sections/ZenLibraryHistorySection.mjs:359-363`,
+/// Q1605 — size 5): `this.#limit = PAGE_SIZE;` — TOTAL reset to the
+/// page size (probe P4: from ANY limit back to 100 — the ported
+/// `search::PAGE_SIZE` constant; the original imports it — `:8`);
+/// `this.#exhausted = false;` — TOTAL reset (probe P4: true→false
+/// AND false→false — idempotent); then `this.#fetch();` — ONE fetch
+/// dispatch, NO return value at this position (probe P4). The
+/// `#fetch` member (Q1610 — size 41, its own unit) is injected as
+/// the seam. CALLED BY: the search-changed handler (Q1602 above —
+/// same batch) and the filters-changed handler (Q1603 — a later
+/// unit; recorded, not modelled). The leading-`#` private
+/// convention is DROPPED by the port (the B171 `_isOwner`
+/// precedent).
+#[must_use]
+pub fn reset_and_fetch(state: HistoryResetState, fetch: &dyn Fn()) -> HistoryResetState {
+    // JS: this.#limit = PAGE_SIZE;
+    let mut next = state;
+    next.limit = super::search::PAGE_SIZE;
+    // JS: this.#exhausted = false;
+    next.exhausted = false;
+    // JS: this.#fetch();
+    fetch();
+    next
+}

@@ -62,3 +62,22 @@ pub struct BoostKeyParts {
 pub fn boost_key(boost: &BoostKeyParts) -> String {
     format!("{}/{}", boost.domain, boost.id)
 }
+
+// --- Q1513: onSearchChanged (ZenLibraryBoostsSection.mjs:61) ---
+
+/// Clean-room port: the boosts-section search-changed handler
+/// (`onSearchChanged()`,
+/// `src/zen/library/sections/ZenLibraryBoostsSection.mjs:61-63`,
+/// Q1513 — size 3): `this.requestUpdate();` — ONE render-schedule
+/// dispatch per search change, NO return value (probe P1 — the JS
+/// expression evaluates to undefined → `()`). The `requestUpdate`
+/// member belongs to the MozLitElement base (host-side render
+/// scheduling); this position injects it as the seam — ONE dispatch
+/// (the B177 `on_download_changed` precedent, same family). FAMILY:
+/// the override of the base empty hook (Q1661 — `search.rs`, the
+/// base disposition); the IDENTICAL-SHAPE twin is the space-routing
+/// section (Q1685 — its own binary; probe P1 twin distinctness).
+pub fn on_search_changed(request_update: &dyn Fn()) {
+    // JS: this.requestUpdate();
+    request_update();
+}

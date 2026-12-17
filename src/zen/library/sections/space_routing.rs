@@ -74,3 +74,19 @@ pub fn search_placeholder_l10n_id() -> String {
     // JS: return "library-space-routing-search-placeholder";
     "library-space-routing-search-placeholder".to_string()
 }
+
+// --- Q1685: onSearchChanged (ZenLibrarySpaceRoutingSection.mjs:76) ---
+
+/// Clean-room port: the space-routing-section search-changed handler
+/// (`onSearchChanged()`,
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:76-78`,
+/// Q1685 — size 3): `this.requestUpdate();` — ONE render-schedule
+/// dispatch, NO return value (probe P1). IDENTICAL SHAPE to the
+/// boosts twin (Q1513 — its own binary; probe P1 twin); the
+/// override of the base empty hook (Q1661). The `requestUpdate`
+/// member belongs to the MozLitElement base (host-side); injected
+/// as the seam (the B177 `on_download_changed` precedent).
+pub fn on_search_changed(request_update: &dyn Fn()) {
+    // JS: this.requestUpdate();
+    request_update();
+}

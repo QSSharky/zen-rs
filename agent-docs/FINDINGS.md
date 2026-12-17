@@ -2600,3 +2600,88 @@
   True; CJK 0.
 - **Бэкап**: pre_b188_20261217_2120 (zen_library.rs + mod.rs + 2 бина + RESTORE_HEAD
   905d6eb).
+
+## B189 (2026-12-18): library-sections onSearchChanged-кластер Q1513+Q1534+Q1602+Q1685 + resetAndFetch Q1605 — 5 портов / 4 файла + ФИКС аудит-инструмента (R2 citation-aware path selection)
+- **Кластер**: library-sections search-lifecycle семья — onSearchChanged-оверрайды
+  Q1513 boosts (:61, s3 — только requestUpdate) + Q1685 space_routing (:76, s3 —
+  ИДЕНТИЧНЫЙ твин) + Q1534 downloads (:126, s4 — #limit=PAGE_SIZE + requestUpdate) +
+  Q1602 history (:328, s3 — делегирование в #resetAndFetch) + прямой callee
+  Q1605 resetAndFetch (history :359, s5 — #limit=PAGE_SIZE + #exhausted=false +
+  #fetch). B177 отсекал onSearchChanged×3 как «негомогенный кластер» (тела РАЗНЫЕ —
+  единый шаблон не ложится); B189 взял их как СЕМЕЙНЫЙ кластер с индивидуальными
+  швами: base-hook Q1661 (search.rs:48) уже DONE (family template), каждое тело
+  1-2 выражения, цепочка зависимостей Q1602→Q1605 замыкается внутри батча.
+- **Имена**: 4 порта on_search_changed (канон camel-split; cross-file коллизия —
+  пятое одноимённое уже в search.rs) + reset_and_fetch (уникален, 1 def).
+  mod.rs — B174 explicit-shadow конвенция: `pub use search::on_search_changed;`
+  (shadow-источник = search — ПРЕЩЕСТВУЮЩЕЕ разрешение, которое импортирует бин
+  zen_library_on_search_changed_tests.rs; baseline export surface UNCHANGED);
+  оверрайды достигаются ПОЛНЫМИ путями модулей. library/mod.rs `pub use
+  sections::*` — тень гасит propagation двупрямости на уровень выше.
+- **Форма/швы**: boosts/space_routing — ONE render-schedule dispatch
+  (`requestUpdate` — MozLitElement-база, host-side; B177 on_download_changed
+  прецедент — ONE dispatch, no return → ()); downloads — carrier
+  DownloadsLimitState {limit} (Copy; D1 — вход НЕ мутируется, ответ — НОВОЕ
+  состояние) + TOTAL reset к search::PAGE_SIZE (cross-module reuse константы —
+  оригинал импортирует её, :8) + seam ×1; history Q1602 — ONE delegation
+  dispatch (шов = Q1605, injection point); Q1605 — carrier HistoryResetState
+  {limit, exhausted} (member-selection B037: #placesQuery/#fetch НЕ несутся) +
+  TOTAL reset (идемпотентен: true→false И false→false) + #fetch seam ×1
+  (Q1610 — s41, own unit — recorded). Вызов-сайт Q1603 onFiltersChanged (:348)
+  recorded (not modelled).
+- **ФИКС аудит-инструмента (принцип GOAL §5 — исправлять баги, улучшать скрипты)**:
+  первый аудит-прогон вскрыл MISATTRIBUTION — R2-ветка (empty original + name
+  match) выбирала `impl_matches[0]` в walk-order → уже-DONE строка Q1661
+  (search.rs:48) переназначилась на boosts.rs:80 (чужой порт соседа — 5
+  одноимённых, first-wins). ЖИВОЙ баг (каждый прогон портит очередь). Фикс:
+  citation-aware path selection — среди impl_matches приоритет у порта, чей
+  СОБСТВЕННЫЙ doc-comment цитирует оригинал-строку (basename+range — сигнал
+  R3/B175); fallback = walk-order (recorded, not fabricated). Регрессия: 6
+  тестов в НОВОМ src/tools/audit_row_tests.rs (_tests.rs sibling — исключён из
+  self-scan; объявлен через #[path] — E0583: mod внутри file-модуля ищет
+  подкаталог). После фикса: Q1661 восстановлен (search.rs:48 — byte-identical
+  baseline), 5 флипов сохранены. Запись Q0939 create (B187) остаётся историей
+  (early-batch артефакт — класс записан, не исправлен).
+- **Тесты**: +42 в 5 НОВЫХ бинах (720→725): boosts ×7 (one-dispatch/no-value/
+  tracks-calls/reference-equivalence/purity ×1000/family-twin-space-routing/
+  security-no-data-surface); downloads ×9 (reset-target-literal/total-reset-from-
+  incremented/init+zero-edges/one-dispatch/reference-equivalence/purity ×1000/
+  input-untouched (D1)/family-interleaving/security); history-osc ×8 (one-
+  delegation/no-value/tracks/reference/purity ×1000/integration-with-Q1605 (IO
+  цепочка)/family-shape-one-dispatch/security); space-routing ×7 (mirror boosts —
+  twin-пин в обратную сторону); reset-and-fetch ×11 (literal/limit-total-reset/
+  exhausted-total-reset/idempotent/fetch-once/reference-equivalence/purity ×1000/
+  D1/integration osc→raf→fetch/family-interleaving/security). Suite:
+  5576→5624/0 (lib 229→235 — +6 тул-регрессий; 725 бинов).
+- **Аудит-DIFF** (b189_diffcheck.py — прямое сравнение по Qid, не парсинг diff-
+  текста): ×3 exit=0 byte-identical (md5 e5cbba96→9f70b3a3); РОВНО 5 status-флипов
+  (Q1513/Q1534/Q1602/Q1605/Q1685→DONE; атрибуция boosts.rs:80/downloads.rs:330/
+  history.rs:179+history.rs:217/space_routing.rs:89 — grep -n сверен); НОЛЬ
+  побочных: col19/20/22/27 = 5 (только флипы — сдвигов атрибуций НЕТ: добавление
+  в КОНЦЕ файлов), col17 = 12 (флипы + соседи группы), col18 = 1663 (sort
+  перенумерация — механика инструмента). ПЕРВЫЙ (до-фиксовый) прогон имел
+  побочный Q1661 path-change — вскрыт анализатором и закрыт тул-фиксом (выше).
+- **compare-progress** (из корня репо): 2655/1018/84/810/1833 (38.34%) — Rust +1
+  (счётчик НА ИМЕНАХ: 4 одноимённых порта = 1 уникальное имя + reset_and_fetch);
+  DONE 766→771 / NS 2447→2442 (ровно +5/−5, ложный DONE=0); queue md5
+  e5cbba96→9f70b3a3; cp-колонки 1017→1018/809→810/1834→1833.
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5624/0 (725 бинов —
+  suite foreground); cargo audit --no-fetch + deny ok; network 0 + self-test 0;
+  dup 0 + self-test 0 + --check-function reset_and_fetch/on_search_changed
+  (exit 0 — SIMILAR-записи информационны; cross-module одноимённые допустимы —
+  B174-конвенция); originals 0/0; deepscan до коммита: UNIQ==baseline8 True;
+  CJK 0. Стабы не тронуты.
+- **УРОКИ**: (1) E0583 — `mod x;` внутри file-модуля ищет подкаталог x/ →
+  #[path = "x.rs"]; (2) grep-фильтр 'test result' ловит тест
+  `result_never_carries_css` (подстрока «test result») — точный фильтр
+  'test result:' (с двоеточием); мистерия 726-vs-725 бинов; (3) capture сюита —
+  `2>&1 > file` отправляет stderr в терминал (Running-строки теряются); верно
+  `> file 2>&1`; (4) R2 first-wins — живой класс MISATTRIBUTION для DONE-строк
+  при одноимённых портах (закрыт сигналом R3/B175 + регрессия); (5) cp-счётчик
+  «функций в Rust» — НА УНИКАЛЬНЫХ ИМЕНАХ: одноимённые порты не увеличивают
+  счётчик (+5 портов → +1).
+- **Проба**: b189_probe.js (Node v24) — L1/P1×2-twin/P2×3 (init/incremented/zero)/
+  P3/P4×3 (true/idempotent/zero)/IO-цепочка/purity ×1000/AS-contrast (reset vs
+  increment) — PROBE_OK с первого запуска (чисто).
+- **Бэкап**: pre_b189_20261218_0014 (boosts/downloads/history/space_routing/mod.rs
+  + RESTORE_HEAD 4dd33d6).
