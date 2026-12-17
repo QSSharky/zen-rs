@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every function discovered in the original sources: <b>3213</b> queue items — <span class="badge done">DONE 766</span> <span class="badge pending">NOT_STARTED 2447</span></p>
+<p>Every function discovered in the original sources: <b>3213</b> queue items — <span class="badge done">DONE 771</span> <span class="badge pending">NOT_STARTED 2442</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
 <h2>Table</h2><table id="t"><thead><tr><th>id</th><th>name</th><th>status</th><th>module</th><th>line</th><th>complexity</th><th>batch (planned)</th></tr></thead><tbody>
@@ -1555,7 +1555,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1510</td><td>connectedCallback</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:39</td><td>39</td><td>complex</td><td>B789</td></tr>
 <tr><td>Q1511</td><td>disconnectedCallback</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:46</td><td>46</td><td>complex</td><td>B795</td></tr>
 <tr><td>Q1512</td><td>searchPlaceholderL10nId</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:57</td><td>57</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1513</td><td>onSearchChanged</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:61</td><td>61</td><td>easy</td><td>B679</td></tr>
+<tr><td>Q1513</td><td>onSearchChanged</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:61</td><td>61</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1514</td><td>boosts</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:65</td><td>65</td><td>medium</td><td>B766</td></tr>
 <tr><td>Q1515</td><td>toggle</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:96</td><td>96</td><td>easy</td><td>B679</td></tr>
 <tr><td>Q1516</td><td>onRowClick</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:100</td><td>100</td><td>easy</td><td>B685</td></tr>
@@ -1576,8 +1576,8 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1531</td><td>searchPlaceholderL10nId</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:104</td><td>104</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1532</td><td>filterTitleL10nId</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:108</td><td>108</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1533</td><td>filterGroups</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:112</td><td>112</td><td>easy</td><td>B700</td></tr>
-<tr><td>Q1534</td><td>onSearchChanged</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:126</td><td>126</td><td>easy</td><td>B680</td></tr>
-<tr><td>Q1535</td><td>onFiltersChanged</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:131</td><td>131</td><td>easy</td><td>B680</td></tr>
+<tr><td>Q1534</td><td>onSearchChanged</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:126</td><td>126</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1535</td><td>onFiltersChanged</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:131</td><td>131</td><td>easy</td><td>B679</td></tr>
 <tr><td>Q1536</td><td>onListScrolledToEnd</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:136</td><td>136</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1537</td><td>onDownloadBatchStarting</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:146</td><td>146</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1538</td><td>onDownloadBatchEnded</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:150</td><td>150</td><td>easy</td><td>B680</td></tr>
@@ -1586,15 +1586,15 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1541</td><td>onDownloadRemoved</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:170</td><td>170</td><td>easy</td><td>B693</td></tr>
 <tr><td>Q1542</td><td>scheduleUpdate</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:181</td><td>181</td><td>easy</td><td>B680</td></tr>
 <tr><td>Q1543</td><td>updated</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:187</td><td>187</td><td>easy</td><td>B696</td></tr>
-<tr><td>Q1544</td><td>onShown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:199</td><td>199</td><td>easy</td><td>B681</td></tr>
-<tr><td>Q1545</td><td>fileName</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:207</td><td>207</td><td>easy</td><td>B681</td></tr>
+<tr><td>Q1544</td><td>onShown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:199</td><td>199</td><td>easy</td><td>B680</td></tr>
+<tr><td>Q1545</td><td>fileName</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:207</td><td>207</td><td>easy</td><td>B680</td></tr>
 <tr><td>Q1546</td><td>hasFile</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:213</td><td>213</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1547</td><td>file</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:217</td><td>217</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1548</td><td>formatUrl</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:225</td><td>225</td><td>complex</td><td>B800</td></tr>
 <tr><td>Q1549</td><td>matchesQuery</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:238</td><td>238</td><td>easy</td><td>B685</td></tr>
 <tr><td>Q1550</td><td>fileType</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:246</td><td>246</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1551</td><td>activeTypes</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:250</td><td>250</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1552</td><td>whenCutoff</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:254</td><td>254</td><td>easy</td><td>B680</td></tr>
+<tr><td>Q1552</td><td>whenCutoff</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:254</td><td>254</td><td>easy</td><td>B679</td></tr>
 <tr><td>Q1553</td><td>computeVisible</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:259</td><td>259</td><td>medium</td><td>B746</td></tr>
 <tr><td>Q1554</td><td>iconUrl</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:281</td><td>281</td><td>easy</td><td>B689</td></tr>
 <tr><td>Q1555</td><td>previewUrl</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:295</td><td>295</td><td>easy</td><td>B686</td></tr>
@@ -1605,7 +1605,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1560</td><td>statusText</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:363</td><td>363</td><td>medium</td><td>B767</td></tr>
 <tr><td>Q1561</td><td>showInFolder</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:395</td><td>395</td><td>easy</td><td>B682</td></tr>
 <tr><td>Q1562</td><td>opensWhenDone</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:409</td><td>409</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1563</td><td>toggleOpenWhenDone</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:419</td><td>419</td><td>easy</td><td>B681</td></tr>
+<tr><td>Q1563</td><td>toggleOpenWhenDone</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:419</td><td>419</td><td>easy</td><td>B680</td></tr>
 <tr><td>Q1564</td><td>onRowClick</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:425</td><td>425</td><td>medium</td><td>B725</td></tr>
 <tr><td>Q1565</td><td>cancelDownload</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:437</td><td>437</td><td>easy</td><td>B686</td></tr>
 <tr><td>Q1566</td><td>openDownload</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:445</td><td>445</td><td>easy</td><td>B682</td></tr>
@@ -1644,10 +1644,10 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1599</td><td>filterGroups</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:288</td><td>288</td><td>medium</td><td>B769</td></tr>
 <tr><td>Q1600</td><td>activeDaysOld</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:320</td><td>320</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1601</td><td>activeSort</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:324</td><td>324</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1602</td><td>onSearchChanged</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:328</td><td>328</td><td>easy</td><td>B679</td></tr>
+<tr><td>Q1602</td><td>onSearchChanged</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:328</td><td>328</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1603</td><td>onFiltersChanged</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:332</td><td>332</td><td>complex</td><td>B805</td></tr>
 <tr><td>Q1604</td><td>onListScrolledToEnd</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:351</td><td>351</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1605</td><td>resetAndFetch</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:359</td><td>359</td><td>easy</td><td>B681</td></tr>
+<tr><td>Q1605</td><td>resetAndFetch</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:359</td><td>359</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1606</td><td>closedTabs</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:371</td><td>371</td><td>complex</td><td>B812</td></tr>
 <tr><td>Q1607</td><td>tabsByDay</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:412</td><td>412</td><td>easy</td><td>B700</td></tr>
 <tr><td>Q1608</td><td>tabsBySite</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:433</td><td>433</td><td>medium</td><td>B756</td></tr>
@@ -1695,7 +1695,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1650</td><td>IntersectionObserver</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:398</td><td>398</td><td>easy</td><td>B683</td></tr>
 <tr><td>Q1651</td><td>shown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:424</td><td>424</td><td>easy</td><td>B696</td></tr>
 <tr><td>Q1652</td><td>renderItems</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:436</td><td>436</td><td>medium</td><td>B742</td></tr>
-<tr><td>Q1653</td><td>updated</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:457</td><td>457</td><td>easy</td><td>B681</td></tr>
+<tr><td>Q1653</td><td>updated</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:457</td><td>457</td><td>easy</td><td>B680</td></tr>
 <tr><td>Q1654</td><td>renderOptIn</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:467</td><td>467</td><td>medium</td><td>B748</td></tr>
 <tr><td>Q1655</td><td>whenFilterGroup</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:19</td><td>19</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1656</td><td>createRenderRoot</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:47</td><td>47</td><td>easy</td><td>B679</td></tr>
@@ -1727,7 +1727,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1682</td><td>connectedCallback</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:60</td><td>60</td><td>easy</td><td>B680</td></tr>
 <tr><td>Q1683</td><td>disconnectedCallback</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:65</td><td>65</td><td>easy</td><td>B684</td></tr>
 <tr><td>Q1684</td><td>searchPlaceholderL10nId</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:72</td><td>72</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1685</td><td>onSearchChanged</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:76</td><td>76</td><td>easy</td><td>B679</td></tr>
+<tr><td>Q1685</td><td>onSearchChanged</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:76</td><td>76</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1686</td><td>onShown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:80</td><td>80</td><td>easy</td><td>B681</td></tr>
 <tr><td>Q1687</td><td>onLibraryOpened</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:86</td><td>86</td><td>easy</td><td>B680</td></tr>
 <tr><td>Q1688</td><td>load</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:91</td><td>91</td><td>easy</td><td>-</td></tr>
@@ -1758,7 +1758,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1713</td><td>renderFooter</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:580</td><td>580</td><td>easy</td><td>B697</td></tr>
 <tr><td>Q1714</td><td>spaceOf</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:52</td><td>52</td><td>easy</td><td>B690</td></tr>
 <tr><td>Q1715</td><td>render</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:78</td><td>78</td><td>easy</td><td>B693</td></tr>
-<tr><td>Q1716</td><td>createRenderRoot</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:158</td><td>158</td><td>easy</td><td>B680</td></tr>
+<tr><td>Q1716</td><td>createRenderRoot</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:158</td><td>158</td><td>easy</td><td>B679</td></tr>
 <tr><td>Q1717</td><td>connectedCallback</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:162</td><td>162</td><td>complex</td><td>B804</td></tr>
 <tr><td>Q1718</td><td>disconnectedCallback</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:179</td><td>179</td><td>complex</td><td>B808</td></tr>
 <tr><td>Q1719</td><td>updated</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:201</td><td>201</td><td>medium</td><td>B734</td></tr>
