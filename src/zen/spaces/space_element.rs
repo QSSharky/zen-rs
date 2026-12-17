@@ -127,3 +127,67 @@ pub fn has_pinned_tabs(has_attribute: impl FnOnce(&str) -> bool) -> bool {
     // JS: the attribute name — VERBATIM (no hyphens).
     has_attribute("haspinnedtabs")
 }
+
+/// Clean-room `static get moveTabToButtonMarkup()` (Q2523): the
+/// VERBATIM markup template for the move-tab-to-workspace button —
+/// the port owns the template string BYTE-FOR-BYTE (leading
+/// newline, 6/21/21-space indents, trailing newline + 4 spaces —
+/// probe P1a-P1h, length 232). The static getter is a pure
+/// constant; the toolbar insertion is host-side.
+pub fn move_tab_to_button_markup() -> &'static str {
+    // JS: return `<template literal>` (the VERBATIM template).
+    r#"
+      <toolbarbutton class="toolbarbutton-1 chromeclass-toolbar-additional zen-workspaces-actions"
+                     tooltip="dynamic-shortcut-tooltip"
+                     data-l10n-id="zen-move-tab-to-workspace-button" />
+    "#
+}
+
+/// Clean-room `static get inheritedAttributes()` (Q2524): the
+/// VERBATIM attribute-inheritance mapping — ONE entry
+/// `{".zen-workspace-tabs-section": "zen-workspace-id=id"}` (probe
+/// P2a-P2c: selector → "attr=id" mapping). The port returns the
+/// (selector, mapping) pairs in the object's key order.
+pub fn inherited_attributes() -> Vec<(&'static str, &'static str)> {
+    // JS: return {
+    //         ".zen-workspace-tabs-section": "zen-workspace-id=id",
+    //       };
+    vec![(".zen-workspace-tabs-section", "zen-workspace-id=id")]
+}
+
+/// Clean-room `get active()` (Q2531): the active-state attribute
+/// probe — `this.hasAttribute("active")`. The attribute name is
+/// VERBATIM and lives IN the port (the seam receives it —
+/// B115/B118/B119/B120 literal precedent). The output is the guard
+/// fact consumed by handle_event (P6a).
+pub fn active(has_attribute: impl FnOnce(&str) -> bool) -> bool {
+    // JS: return this.hasAttribute("active");
+    // JS: the attribute name — VERBATIM.
+    has_attribute("active")
+}
+
+/// Clean-room `get hasCollapsedPinnedTabs()` (Q2534): the
+/// collapsed-pinned-tabs attribute probe —
+/// `this.hasAttribute("collapsedpinnedtabs")`. The attribute name
+/// is VERBATIM — NO hyphens (the hasPinnedTabs sibling's
+/// "haspinnedtabs" spelling); the seam receives it.
+pub fn has_collapsed_pinned_tabs(has_attribute: impl FnOnce(&str) -> bool) -> bool {
+    // JS: return this.hasAttribute("collapsedpinnedtabs");
+    // JS: the attribute name — VERBATIM (no hyphens).
+    has_attribute("collapsedpinnedtabs")
+}
+
+/// Clean-room `handleEvent(event)` (Q2538): the tab-container
+/// event delegation — `if (this.active) { gBrowser.tabContainer.
+/// handleEvent(event); }`. The guard IS the Q2531 getter's fact
+/// (the parameter); the delegation carries the event handle
+/// UNTOUCHED (P5a/P5b: the inactive guard delegates NOTHING). The
+/// element registers itself as the scrollbox listeners (:177-179 —
+/// host setup).
+pub fn handle_event(event: u64, is_active: bool, tab_container_handle_event: impl FnOnce(u64)) {
+    // JS: if (this.active) {
+    if is_active {
+        // JS: gBrowser.tabContainer.handleEvent(event);
+        tab_container_handle_event(event);
+    }
+}

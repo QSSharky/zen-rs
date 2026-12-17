@@ -83,8 +83,17 @@ pub use picker_actions::{
 };
 pub use popup_listeners::{add_popup_listeners, PopupListenerRegistration, PopupListeners};
 pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
+// `space_element::handle_event` is deliberately NOT flat
+// re-exported: the name collides with the boosts module's flat
+// re-export (`handle_event` from `zap_overlay_ops`,
+// `src/zen/boosts/mod.rs:63`) and `zen/mod.rs` glob-re-exports
+// both modules — a flat re-export would make the glob pair
+// ambiguous (+1 warning vs the pinned baseline). Canonical path
+// (B079 `store_path` / B120-adjacent precedent):
+// `zen::spaces::space_element::handle_event`.
 pub use space_element::{
-    add_event_listener, has_pinned_tabs, tab_pin_callback, SpaceEventEffect, SpaceEventSite,
+    active, add_event_listener, has_collapsed_pinned_tabs, has_pinned_tabs, inherited_attributes,
+    move_tab_to_button_markup, tab_pin_callback, SpaceEventEffect, SpaceEventSite,
 };
 pub use space_icons::{active_index, WorkspaceButton};
 pub use tab_switch::{
