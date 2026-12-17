@@ -471,3 +471,59 @@ pub fn icon_url(
         None => String::new(),
     }
 }
+
+/// Clean-room `init()` (Q1112 — `src/zen/folders/ZenFolders.mjs:56`,
+/// size 11): the manager lifecycle init — the field write
+/// `this.#foldersEnabled = !gZenWorkspaces.privateWindowOrDisabled`
+/// happens FIRST (BEFORE the guard — the negation INVERSION: the
+/// seam receives the NEGATED flag; the write is visible even on
+/// the guard-fail path); the guard `!this.#foldersEnabled` →
+/// return (the THREE inits ZERO); the order VERBATIM:
+/// #initContextMenu → #initTabsPopup → #initEventListeners.
+/// NAME COLLISION: the canonical name `init` collides with the
+/// mods module's flat re-export (`src/zen/mods/mod.rs:18` —
+/// `src/zen/mod.rs` globs both folders and mods) — NOT flat
+/// re-exported: canonical module path only (the B089
+/// `invalidate` / B109 `calculate_distance` / glance `init`
+/// precedent — see the comment in `src/zen/glance/mod.rs`).
+/// Probe b155_probe.js P18–P20, P23.
+pub fn init(
+    get_private_window_or_disabled: impl FnOnce() -> bool,
+    set_folders_enabled: impl FnOnce(bool),
+    init_context_menu: impl FnOnce(),
+    init_tabs_popup: impl FnOnce(),
+    init_event_listeners: impl FnOnce(),
+) {
+    // JS: this.#foldersEnabled = !gZenWorkspaces.privateWindowOrDisabled;
+    let enabled = !get_private_window_or_disabled();
+    set_folders_enabled(enabled);
+    // JS: if (!this.#foldersEnabled) {
+    //       return;
+    //     }
+    if !enabled {
+        return;
+    }
+    // JS: this.#initContextMenu();
+    //     this.#initTabsPopup();
+    //     this.#initEventListeners();
+    init_context_menu();
+    init_tabs_popup();
+    init_event_listeners();
+}
+
+/// Clean-room `ungroupTabsFromActiveGroups(tabs)` (Q1168 —
+/// `src/zen/folders/ZenFolders.mjs:1483`, size 5): the per-tab
+/// ungroup loop — `gBrowser.ungroupTabsUntilNoActive(tab)` per
+/// tab IN ORDER (the literal method name travels through the
+/// seam). Probe b155_probe.js P21–P22, P23–P24.
+pub fn ungroup_tabs_from_active_groups(
+    tabs: &[u64],
+    mut ungroup_tabs_until_no_active: impl FnMut(u64),
+) {
+    // JS: for (const tab of tabs) {
+    //       gBrowser.ungroupTabsUntilNoActive(tab);
+    //     }
+    for &tab in tabs {
+        ungroup_tabs_until_no_active(tab);
+    }
+}

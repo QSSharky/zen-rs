@@ -9,7 +9,9 @@
 // B143 family-loop precedent); no cycle (zen_folder does not
 // import folders_ops). B153 adds the folderAnimationDuration
 // sibling (Q1180 — the SAME direction, the SAME no-cycle note).
-use super::zen_folder::{collapsed_margin_offset, folder_animation_duration};
+use super::zen_folder::{
+    collapsed_margin_offset, folder_animation_duration, folder_reveal_duration,
+};
 
 /// Clean-room `finishedAnimating(group)` (Q1138 —
 /// `src/zen/folders/ZenFolders.mjs:583`): the animation-complete
@@ -828,4 +830,145 @@ pub fn style_cleanup(items: &[u64], mut remove_property: impl FnMut(u64, &str)) 
         remove_property(item, "height");
         remove_property(item, "min-height");
     }
+}
+
+/// Clean-room `async revealFolder(folder)` (Q1197 —
+/// `src/zen/folders/ZenFolders.mjs:2359`, size 18): the
+/// folder reveal — the workspace guard FIRST (`getAttribute
+/// ("zen-workspace-id")` → the `&&` SHORT-CIRCUIT: a falsy id
+/// (null OR the empty string) skips the block ENTIRELY — the
+/// activeWorkspace read NEVER happens); the loose `!=` compare
+/// (a string is never loosely equal to null/undefined → the
+/// None active always differs); the WHILE-LOOP RE-READ QUIRK —
+/// the loop body writes `collapsedRoot.collapsed = false` then
+/// RE-READS `folder.rootMostCollapsedFolder` FROM THE FOLDER
+/// (not from the just-written root — termination is the host
+/// model's responsibility: the real DOM converges because the
+/// write changes the root-most-collapsed ancestor; a constant
+/// Some would loop forever, exactly as in the JS original);
+/// then `folder.labelElement.parentElement` — TWO reads; the
+/// scrollIntoView literals «nearest»/«smooth» VERBATIM (block
+/// first); the shake await with the duration SIBLING
+/// `folder_reveal_duration` — read ONLY on the wasCollapsed
+/// TRUE branch (the ternary short-circuit), ×1000; the FALSE
+/// branch → 0. 11 args — the too-many-arguments precedent.
+/// Probe b155_probe.js P1–P11, P23–P24.
+#[allow(clippy::too_many_arguments)]
+pub fn reveal_folder(
+    folder: u64,
+    get_attribute: impl FnOnce(u64, &str) -> Option<String>,
+    get_active_workspace: impl FnOnce() -> Option<String>,
+    change_workspace: impl FnOnce(String),
+    get_root_most_collapsed: impl Fn(u64) -> Option<u64>,
+    set_collapsed: impl Fn(u64, bool),
+    get_label_element: impl FnOnce(u64) -> u64,
+    get_parent_element: impl FnOnce(u64) -> u64,
+    scroll_into_view: impl FnOnce(u64, &str, &str),
+    mut shake_element: impl FnMut(u64, f64),
+    dont_animate_folder: bool,
+) {
+    // JS: const workspaceId = folder.getAttribute("zen-workspace-id");
+    //     if (workspaceId && workspaceId != gZenWorkspaces.activeWorkspace) {
+    //       await gZenWorkspaces.changeWorkspaceWithID(workspaceId);
+    //     }
+    if let Some(workspace_id) = get_attribute(folder, "zen-workspace-id") {
+        // (the JS truthiness on the string: null AND "" are
+        // falsy — only a NON-empty id reaches the compare.)
+        if !workspace_id.is_empty() {
+            // (the && SHORT-CIRCUIT: the activeWorkspace read
+            // happens ONLY for a truthy id.)
+            let active = get_active_workspace();
+            // (the JS loose !=: a string is never loosely equal
+            // to null/undefined → the None active always
+            // differs; Some(a) → the string inequality.)
+            let differs = match active {
+                None => true,
+                Some(active_id) => active_id != workspace_id,
+            };
+            if differs {
+                change_workspace(workspace_id);
+            }
+        }
+    }
+    // JS: let collapsedRoot = folder.rootMostCollapsedFolder;
+    //     const wasCollapsed = !!collapsedRoot;
+    let mut collapsed_root = get_root_most_collapsed(folder);
+    let was_collapsed = collapsed_root.is_some();
+    //     while (collapsedRoot) {
+    //       collapsedRoot.collapsed = false;
+    //       collapsedRoot = folder.rootMostCollapsedFolder;
+    //     }
+    while let Some(root) = collapsed_root {
+        set_collapsed(root, false);
+        // (THE QUIRK: the re-read is from FOLDER —
+        // folder.rootMostCollapsedFolder — NOT from the
+        // collapsedRoot just written.)
+        collapsed_root = get_root_most_collapsed(folder);
+    }
+    // JS: const label = folder.labelElement.parentElement;
+    let label_element = get_label_element(folder);
+    let label = get_parent_element(label_element);
+    // JS: label.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    scroll_into_view(label, "nearest", "smooth");
+    // JS: await gZenUIManager.shakeElement(
+    //       label, wasCollapsed ? this.#folderRevealDuration * 1000 : 0);
+    // (the duration SIBLING: folder_reveal_duration — read ONLY
+    // on the TRUE branch (the ternary short-circuit); ×1000.)
+    let duration = if was_collapsed {
+        folder_reveal_duration(dont_animate_folder) * 1000.0
+    } else {
+        0.0
+    };
+    shake_element(label, duration);
+}
+
+/// Clean-room `isInsideCollapsedSubfolder(tab)` (Q1192 —
+/// `src/zen/folders/ZenFolders.mjs:2139`, size 12): the INNER
+/// closure of `animateSelect` (the inner-closure port — B147
+/// `#animateItem` precedent): the split-view MAPPING
+/// (`tab.group?.hasAttribute("split-view-group") ? tab.group.group
+/// : tab.group` — the optional chaining: an ABSENT group lands
+/// on the else branch = null); then the ANCESTOR WALK
+/// `while (folder && folder !== group)` — the guard EXCLUDES the
+/// target group itself (its OWN collapsed is NEVER read — P14);
+/// a collapsed ancestor → true EARLY (the walk stops); the walk
+/// ends at the top (null) → false. Probe b155_probe.js
+/// P12–P17, P23–P24.
+pub fn is_inside_collapsed_subfolder(
+    tab: u64,
+    group: u64,
+    get_tab_group: impl FnOnce(u64) -> Option<u64>,
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    get_group: impl Fn(u64) -> Option<u64>,
+    get_collapsed: impl Fn(u64) -> bool,
+) -> bool {
+    // JS: let folder = tab.group?.hasAttribute("split-view-group")
+    //       ? tab.group.group
+    //       : tab.group;
+    let mut folder = match get_tab_group(tab) {
+        Some(tab_group) if has_attribute(tab_group, "split-view-group") => get_group(tab_group),
+        Some(tab_group) => Some(tab_group),
+        // (the optional chaining: the absent group → the else
+        // branch reads tab.group = null.)
+        None => None,
+    };
+    // JS: while (folder && folder !== group) {
+    //       if (folder.collapsed) {
+    //         return true;
+    //       }
+    //       folder = folder.group;
+    //     }
+    //     return false;
+    while let Some(current) = folder {
+        // (the guard `folder !== group`: the target group
+        // itself EXITS the loop — its collapsed is NOT read.)
+        if current == group {
+            break;
+        }
+        if get_collapsed(current) {
+            return true;
+        }
+        folder = get_group(current);
+    }
+    false
 }

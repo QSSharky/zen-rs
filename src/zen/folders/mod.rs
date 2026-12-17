@@ -32,9 +32,9 @@ pub use folders_manager::ZenFoldersManager;
 pub use folders_ops::{
     animate_group_move, animation_finished, calculate_height_shift, can_drop_element,
     cancel_popup_timer, depth, finished_animating, flush_collapsed_relayout,
-    group_is_collapsible_pins, measure, measure_collapsed_shift, normalize_group_items,
-    queue_collapsed_relayout, relayout_collapsed_folders, set_all_folders_collapsed,
-    settle_animation, should_tab_be_active, style_cleanup,
+    group_is_collapsible_pins, is_inside_collapsed_subfolder, measure, measure_collapsed_shift,
+    normalize_group_items, queue_collapsed_relayout, relayout_collapsed_folders, reveal_folder,
+    set_all_folders_collapsed, settle_animation, should_tab_be_active, style_cleanup,
 };
 // B150: promise (Q1140 — the #animationFinished executor) lives in
 // folders_ops but is NOT folders-level re-exported — a `promise`
@@ -63,11 +63,16 @@ pub use tabs_popup::{
     init_tabs_popup, on_search_input, search_popup_options, should_appear_on_tab_search,
     SearchPopupOptions, TabsPopupInput, TabsPopupItem, TabsPopupResult,
 };
+// B155: init (Q1112 — the nsZenFolders lifecycle) lives in
+// zen_folder but is NOT folders-level re-exported — the mods
+// module flat re-exports `init` (marketplace, `src/zen/mods/mod.rs:18`)
+// and `src/zen/mod.rs` globs both modules; module-path access
+// only, the B089/B109/glance-init precedent.
 pub use zen_folder::{
     active_groups, active_space_folders, active_tabs, all_items, all_items_recursive,
     child_active_groups, collapse_all_folders, collapsed_margin_offset, create_subfolder,
     expand_all_folders, folder_animation_duration, folder_reveal_duration, group, icon, icon_url,
-    is_zen_folder, rename, unload_all_tabs, unpack_tabs, ActiveTabsFolder, FolderElement,
-    FolderEvent, FolderGroup, FolderIcon, ZenFolderHandle,
+    is_zen_folder, rename, ungroup_tabs_from_active_groups, unload_all_tabs, unpack_tabs,
+    ActiveTabsFolder, FolderElement, FolderEvent, FolderGroup, FolderIcon, ZenFolderHandle,
 };
 pub use zen_folder_pinned::{PinnedSetterDisposition, ZenFolderPinned};
