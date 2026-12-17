@@ -39,7 +39,15 @@ pub use event_listeners::{add_event_listener, add_listener, EventListener, Event
 pub use initialized_promise::{
     promise_initialized, InitializedPromise, InitializedResolve, InitializedResolvers,
 };
-pub use multi_window::ZenMultiWindowFeature;
+pub use multi_window::{browsers, ZenMultiWindowFeature};
+// (NOTE — B170: `current_browser` is NOT re-exported at the common
+// level — the glance module already exports a same-named function
+// (a DIFFERENT unit) and a level re-export would fire the
+// ambiguous glob warning (the B167 lesson). The Q0729 port is
+// reached via the full module path `common::multi_window::
+// current_browser` — exactly what the test binary and the audit
+// attribution use. `browsers` (Q0728) is collision-free and IS
+// re-exported.)
 pub use pgo_training::{accent, log, page, BOOST_ACCENTS, PGO_LOG_PREFIX};
 pub use popup_tracking::{
     add_popup_tracking_attribute, remove_popup_tracking_attribute, PopupElement,

@@ -806,3 +806,20 @@ pub fn are_tabs_on_right_side(get_bool_pref: impl FnOnce(&str) -> bool) -> bool 
     // JS: return Services.prefs.getBoolPref("zen.tabs.vertical.right-side");
     get_bool_pref("zen.tabs.vertical.right-side")
 }
+
+// --- Q0550: notify (ZenBoostsManager.sys.mjs:495) ---
+
+/// Clean-room port: the boosts-data update broadcast (`notify`,
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:495-497`, Q0550). The
+/// B169 kill-broadcast SHAPE: `Services.obs.notifyObservers(null,
+/// "zen-boosts-update")` — the subject is the literal NULL →
+/// `None` (NOT undefined — the K1 differential); the topic
+/// «zen-boosts-update» is port-owned VERBATIM (FAMILY DIFFERENTIAL
+/// vs the Q0455 kill topic «zen-boosts-kill-editor» — the two
+/// one-liners never share a topic, probe N2); NO return value
+/// (JS undefined → ()); ZERO input surface. Probe b170_probe.js
+/// N1–N3, P-N.
+pub fn notify(notify_observers: impl FnOnce(Option<u64>, &str)) {
+    // JS: Services.obs.notifyObservers(null, "zen-boosts-update");
+    notify_observers(None, "zen-boosts-update");
+}

@@ -86,3 +86,48 @@ impl ZenPreloadedFeature {
         Self {}
     }
 }
+
+// --- Q0728: browsers (ZenCommonUtils.mjs:31) ---
+
+/// Clean-room port: the browser-window enumerator getter
+/// (`browsers`, `src/zen/common/modules/ZenCommonUtils.mjs:31-33`,
+/// Q0728 — the `nsZenMultiWindowFeature` static getter, ported as
+/// a free function over the host seam; NOTE the scaffold struct
+/// `ZenMultiWindowFeature` ABOVE carries a MOCKED `get_browsers` —
+/// the mock is LEFT UNTOUCHED (the `urlbar_close` mock-precedent;
+/// the mock names differ from the canonical one, so both live
+/// here side by side). ONE hop: `Services.wm.getEnumerator
+/// ("navigator:browser")` — the aURL literal is port-owned
+/// VERBATIM and SHARED with the Q0729 sibling (probe B4 pin); the
+/// answer is the enumerator handle — the API never answers null
+/// (the handle is ALWAYS present — `u64`, NOT `Option`; the
+/// nullability differential vs the Q0729 window). Probe
+/// b170_probe.js B1/B4/B5, P-B.
+#[must_use]
+pub fn browsers(get_enumerator: impl FnOnce(&str) -> u64) -> u64 {
+    // JS: return Services.wm.getEnumerator("navigator:browser");
+    get_enumerator("navigator:browser")
+}
+
+// --- Q0729: currentBrowser (ZenCommonUtils.mjs:35) ---
+
+/// Clean-room port: the most-recent-window getter (`currentBrowser`,
+/// `src/zen/common/modules/ZenCommonUtils.mjs:35-37`, Q0729 — the
+/// static-getter sibling of Q0728). ONE hop: `Services.wm.
+/// getMostRecentWindow("navigator:browser")` — the SAME aURL
+/// literal (probe B4 pins the shared literal); the answer MAY BE
+/// NULL (no matching window — the API is nullable) → `Option<u64>`:
+/// the present window passes VERBATIM (probe B2); the NULL answer
+/// returns VERBATIM — the port NEVER fabricates a window (probe
+/// B3). NOTE — the canonical name COLLIDES with the glance
+/// module's `current_browser` (a DIFFERENT unit — the queue row
+/// Q0729 carries the canonical-name-collision note): this port is
+/// NOT re-exported at the common level (the ambiguous glob
+/// warning lesson, B167) — reached via the full module path,
+/// exactly as the test binaries and the audit attribution use.
+/// Probe b170_probe.js B2–B5, P-B.
+#[must_use]
+pub fn current_browser(get_most_recent_window: impl FnOnce(&str) -> Option<u64>) -> Option<u64> {
+    // JS: return Services.wm.getMostRecentWindow("navigator:browser");
+    get_most_recent_window("navigator:browser")
+}

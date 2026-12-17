@@ -1692,3 +1692,44 @@
   (kill + are_tabs + get_element_by_id; ПАРА слилась в ОДНО имя — name-set дедуп ×2 порта).
 - **Бэкап**: pre_b169_20261217_1731 (10 файлов + RESTORE_HEAD bb5a2cb; boosts_mod.rs под
   отдельным именем — пресет colliding-basename отработал в третий раз).
+
+## B170 (2026-12-17): мульти-оконная триада Q0550+Q0728+Q0729 — 3 порта / 3 файла (multi_window-возвращение после scaffold-молчания)
+- **Кластер**: три size-3 юнита из ДВУХ источников (ZenBoostsManager + ZenCommonUtils) — scout
+  отсёк DOM-тяжёлые addEventListener-строки (Q0834/Q0865-Q0867: size 3 обманный, pointerdown/
+  pointermove-обработчики с capture/rAF/drag-state) и взял чистые Services-однострочники.
+  multi_window.rs ДО батча = scaffold с мок-методами get_browsers/get_current_browser —
+  мок НЕ тронут (urlbar_close-прецедент B166); канон-порты встали РЯДОМ с scaffold'ом
+  (имена мок-методов отличаются от канонических — коллизии нет).
+- **Порт notify** (manager_ops.rs:822, 1 шов): B169 kill-broadcast-форма — subject = литеральный
+  NULL → None; topic «zen-boosts-update» VERBATIM; FAMILY DIFFERENTIAL vs Q0455: топик «update»,
+  НЕ «kill-editor» (N2-пин — два однострочника никогда не делят топик); возврата НЕТ; zero-input.
+- **Порты browsers + current_browser** (multi_window.rs:107/:130, по 1 шву): static-getter пара
+  nsZenMultiWindowFeature — ОБА шьют Services.wm; КЛЮЧЕВОЙ ПИН B4: ОДИН ОБЩИЙ aURL-литерал
+  «navigator:browser» (дифференциал vs B168-триаду — там литералы были pairwise РАЗНЫЕ);
+  nullability-дифференциал: browsers → u64 (API НИКОГДА не отвечает null), current_browser →
+  Option<u64> (getMostRecentWindow MAY answer null — None проходит VERBATIM, порт НЕ фабрикует
+  окно — B3). current_browser НЕ реэкспортируется на common-уровне: канон-имя коллидирует с
+  glance/manager_accessors.rs current_browser (ДРУГОЙ юнит — очередь несёт canonical-name-
+  collision-заметку); ambiguous-glob урок B167 применён превентивно (NOTE в common/mod.rs);
+  browsers коллизий не имеет — реэкспортирован.
+- **Probe**: /tmp/opencode/b170_probe.js (Node v24) N1-N3+P-N / B1-B5+P-B / P-T2. Один FAIL
+  с ПЕРВОГО прогона — баг ЗОНДА (N2 ассерт endsWith(',zen-boosts-update') при теге,
+  заканчивающемся «)» — includes(',zen-boosts-update)') после фикса) → PROBE_OK.
+- **Tests**: +24 в 3 НОВЫХ бинах (669→672): ×8 notify (topic/null/once/reference/×5-повтор/
+  purity ×1000/zero-surface/family) + ×8 browsers (aurl/answer-матрица/once/matrix-3/purity/
+  zero-surface/no-cross-hop/family) + ×8 current_browser (aurl/present/null-пин/matrix-4/
+  purity/zero-surface/no-cross-hop/family). Тест-сайд фиксы (оба — накопленный урок B169): E0308
+  шов browsers () vs u64 ×5 мест двух бинов; E0382 l1-повтор после move ×2 бина (clone-
+  per-closure → (l1,l2,l3)).
+- **AUDIT**: ×3 byte-identical (md5 17847c69); Q0550→manager_ops.rs:822 ✓, Q0728→
+  multi_window.rs:107 ✓, Q0729→multi_window.rs:130 ✓ — коллизия current_browser НЕ
+  сработала: bin-3 цитирует ТОЛЬКО свою строку (ZenCommonUtils.mjs:35) + full-модульные
+  импорты multi_window; name-only конвенция B169 отработала превентивно (в бинах НОЛЬ
+  foreign file:line).
+- **Queue**: DONE 712→**715**, NS 2501→**2498** (ровно +3/−3, ложный DONE=0); md5
+  6b4547f6→17847c69; 3213 continuous.
+- **cp**: 2655/**984**/**80**/**778**/**1865** (**36.99%→37.06%**) — Rust +2 (notify +
+  browsers — НОВЫЕ имена; current_browser уже числился в name-set через glance-порт →
+  name-set дедуп ×3 порта).
+- **Бэкап**: pre_b170 (suite-гонка стартовала раньше бэкапа — source-файлы suite не
+  меняет; RESTORE_HEAD e07dfc0 = пред-B170 состояние восстанавливает git).
