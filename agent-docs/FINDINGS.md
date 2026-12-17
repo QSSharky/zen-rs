@@ -4054,3 +4054,70 @@
   валидирует и пробу (join-разделитель).
 - **Бэкап**: pre_b210_20261218_0413 (editor_ops.rs + mod.rs + доки +
   RESTORE_HEAD c2397b9); git-tracked файлы — pre-состояние = HEAD.
+
+## B211 (2026-12-18): ZenLibrarySpacesSection.mjs section-internal helper family Q1721+Q1723+Q1724+Q1732+Q1735 — 5 порта / 1 файл (sections/spaces.rs хвост; :220/:237/:249/:346/:398)
+- **Порты**: on_hidden (:220, s=5 — clear-нога БЕЗУСЛОВНО первая;
+  ДВЕ library-ноги под OPTIONAL-CHAIN guard'ом (None → обе пропущены,
+  witness); VERBATIM «sizing» + «--zen-library-content-width»);
+  on_library_opening (:237, s=7 — ДВЕ ноги fillStrips → watchCards;
+  VERBATIM false/null + cards-forward; дефолт `cards = this.#cards`
+  fillStrips-сигнатуры host-side); active_cards (:249, s=4 — ЧИСТЫЙ
+  filter + STRICT-equality PORT-side: порядок сохранён, регистр важен
+  («A» ≠ «a»), no-match → пусто; leading-# сброшен B171); cards
+  (:346, s=3 — VERBATIM-селектор «.zen-library-space» в порту; spread
+  = host-side копия; get-префикс сброшен B171); refresh_strips (:398,
+  s=6 — LANDING-GUARD PORT-side (landing → ТИШИНА, 0 ног); VERBATIM
+  rebuild=true; дефолт-параметр uuids=null → Option; ТРЕТЬЯ нога
+  fillStrips (cards) — host-side дефолт).
+- **Отложено**: НЕЧЕГО — все 5 кандидатов портированы, новых вопросов
+  нет. DONE/NS: 874→879 / 2339→2334.
+- **Кластер**: 5 портов (середина диапазона 4-6); гомогенность — один
+  модуль (ZenLibrarySpacesSection section-internal helpers); все 5 имён
+  свободны repo-wide (коллизии 0); glob re-export (sections/mod.rs +
+  library/mod.rs) — явный список НЕ редактировался; определения
+  единственны (мультипликити: onHidden 1×, onLibraryOpening 1×,
+  #activeCards 1× defs + 2 callsite, get #cards 1×, #refreshStrips
+  1× defs + 3 callsite).
+- **Совпадения +1 (87→88)**: «cards» — нормализованный матч
+  нормализованного имени с JS-функцией cards
+  (src/zen/tests/little_window/browser_little_window_chrome.js);
+  остальные 4 имени — матчей не дали.
+- **Аудит**: ×3 byte-identical; РОВНО 5 up-флипов (Q1721/Q1723/
+  Q1724/Q1732/Q1735), 0 down; citation_r4 646→651 (+5 — цитационный);
+  done_unique=194 / mirror_r2=19 — стабильны. Атрибуция
+  spaces.rs:67/97/119/136/151 (sed сверена; refresh_strips_now:40 —
+  существующий Q1715-порт, НЕ этот батч).
+- **compare-progress из корня**: 2655/1126/88/914/1729 (42.41%) —
+  Rust +5; совпадения +5 (вкл. нормализованный «cards»); Соотношение
+  88/2655 (3.31% — прирост +0.03 пп к 3.28%).
+- **Тесты**: +43/5 НОВЫХ бинов (835→840; suite 6520→6563/0): 8-9 на
+  функцию — in-test эталон + optional-chain silence-пин + VERBATIM
+  литералы (sizing/--zen-library-content-width/.zen-library-space/
+  false-null-true) + filter 6-угол (match/order/no-match/case-strict/
+  empty/all) + guard-silence + чистота ×1000 + security (u64::MAX/
+  zero-handle) + family-пины (literal-in-port↔B210 fetch_font_list;
+  fillStrips-delegation↔Q1715 refresh_strips_now (true vs false/null);
+  pure-array-logic↔B208 badge_download; literal-selector↔B209
+  zen-boost-code; guard-silence↔B210 on_load_boost_click).
+- **Врата B211** (двухколоночная сводка): fmt чист | check 119
+  (дельта-0) | clippy 192 (дельта-0) | suite 6563/0 (840 бинов) |
+  audit 3 allowed + deny ok | network 0 + self-test ok | originals
+  0/0 | deepscan UNIQ==baseline8 + DEEP_SCAN_BAD EMPTY (после доковых
+  правок; дельта-нотация НЕ использовалась — урок B210-(6)) | dup default
+  0 + self-test ok + --check-function ×5 exit 0 (врата-блок уникален —
+  «двухколоночная сводка» четвёртая структура).
+- **Проба**: b211_probe.js (Node v24) — ПЕРВЫЙ прогон поймал
+  СОБСТВЕННУЮ опечатку purity-пина («caSizing» с заглавной против
+  «casizing»); после фикса PROBE_OK (второй батч подряд, где проба
+  валидирует саму себя — правило B210-(5) подтверждено).
+- **Уроки**: (1) присваивающее замыкание `|s| *cell = ...` возвращает
+  () — шов с Vec-возвратом требует блочного тела (E0308 в cards-пине —
+  повтор B208-(2)/B210); (2) move-захват в цикл-пине: `move |_| expected`
+  + последующее сравнение с expected — нужен предварительный clone;
+  (3) греческая заглавная дельта в ДОБАВЛЕННЫХ строках вне
+  allowed-диапазона deepscan — писать «дельта» словом
+  (подтверждение урока B210-(6)); (4) проба-пин может
+  содержать опечатку — первый прогон валидирует и пробу.
+- **Бэкап**: pre_b211_20261218_0423 (spaces.rs + sections/mod.rs +
+  доки + RESTORE_HEAD 3a52663); git-tracked файлы — pre-состояние =
+  HEAD.
