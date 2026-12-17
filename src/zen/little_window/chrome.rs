@@ -157,3 +157,48 @@ pub fn remember_window_size(set_value: &dyn Fn(&str, &str, &str, &str), width: f
         set_value(STORE_URL, STORE_ID, name, &js_math_round(value).to_string());
     }
 }
+
+// --- B185: the little-window chrome getters (Q1783+Q1794 —
+//     ZenLittleWindowChrome.mjs; the established home for this
+//     file's ports — is_urlbar_only/on_view_close live above).
+
+/// Clean-room port: the base-window getter (`get #baseWindow()`,
+/// `src/zen/little-window/ZenLittleWindowChrome.mjs:91-93`,
+/// Q1783 — size 3): the XPCOM chain
+/// `window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow)`
+/// is host plumbing with no observable data — modelled as the
+/// SINGLE seam call (the startup.rs:205 XPCOM-chain precedent —
+/// a throw in the chain is unhandled in the JS getter:
+/// recorded, not modelled); the window forwards VERBATIM to
+/// the seam; the answer B stays OPAQUE (the member surface —
+/// the callers write `.visibility` (:78/:83) — belongs to the
+/// host side, the B172/B177 precedent); W is `?Sized` (the
+/// B182 lesson — a fat window reference); the `#`-private
+/// getter becomes a free function (the migration_version
+/// precedent); the seam runs EXACTLY ONCE (probe BW3). Probe
+/// b185_probe.js BW1-BW4, P-L, P-T2.
+#[must_use]
+pub fn base_window<W: ?Sized, B>(window: &W, query_base_window: impl FnOnce(&W) -> B) -> B {
+    // JS: return window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow);
+    query_base_window(window)
+}
+
+/// Clean-room port: the user-context-id getter
+/// (`get userContextId()`, `src/zen/little-window/
+/// ZenLittleWindowChrome.mjs:336-338`, Q1794 — size 3): the
+/// field read — the field `#userContextId` is initialised to
+/// 0 (:44) and REPLACED by `window._zenStartupUnsyncedUserContextId`
+/// ONLY under a `typeof == "number"` guard (:64-66) — so the
+/// field is ALWAYS a JS number; the port types it f64 (the JS
+/// number domain — NO narrowing assumption: the guard checks
+/// the TYPE, not the range; negative/fractional/NaN/Infinity
+/// all pass — probe UC2/UC2b). IDENTITY passthrough (the
+/// is_urlbar_only early-batch precedent — the same getter
+/// class); the field lifecycle (init + the guard) is host-side
+/// state — recorded, not modelled here. Probe b185_probe.js
+/// UC1-UC3, P-L, P-T2.
+#[must_use]
+pub fn user_context_id(user_context_id: f64) -> f64 {
+    // JS: return this.#userContextId;
+    user_context_id
+}

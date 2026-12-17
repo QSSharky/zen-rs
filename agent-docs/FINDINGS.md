@@ -2415,3 +2415,46 @@
   считает ЛЮБОЕ fn-определение; нормализация +2: normalizeModifiers→normalize_modifiers,
   sameBinding→same_binding). originals 0/0.
 - **Бэкап**: pre_b184_20261217_2022 (shortcuts.rs + 2 бина + RESTORE_HEAD 368d2a7).
+
+## B185 (2026-12-17): little-window chrome-пара Q1783+Q1794 — 2 порта / 1 файл (baseWindow XPCOM-цепь = host plumbing + userContextId identity-геттер; дом chrome.rs established)
+- **Кластер**: little-window chrome-пара — baseWindow (ZenLittleWindowChrome.mjs:91,
+  size 3) + userContextId (:336, size 3) — 2 порта / 1 файл; оба multiplicity 1 (grep
+  проверен). Отложены при выборе: Q1307 defaultBindingOf (22 — следующая medium-итерация),
+  Q1048 _targetForDrop (multiplicity 2 — drag-and-drop батч), Q1310 initWindow (вложенный
+  callback), Q1797 addEventListener (multiplicity 36 — высокий риск атрибуции).
+- **Имена**: оба уникальны → Rust base_window / user_context_id; дом chrome.rs (established
+  дом портов этого файла — is_urlbar_only/on_view_close/xulStore-трио (B178) выше; mod.rs не
+  тронут — pub use покрывает). Приватных хелперов нет (cp +2 = 2 pub-порта).
+- **КВАРКИ (записаны, не исправлены)**: (1) baseWindow — XPCOM-цепь
+  `window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow)` без наблюдаемых данных —
+  смоделирована ОДНИМ seam-вызовом (прецедент startup.rs:205 — «single call, recorded not
+  modelled»); throw внутри цепочки в JS-геттере не обрабатывается — recorded, not modelled;
+  window форвардится VERBATIM; ответ B OPAQUE (member-поверхность — вызывающие пишут
+  `.visibility` — host-side, B172/B177 прецедент); W `?Sized` (урок B182 E0277); `#`-приватный
+  геттер → free-функция (прецедент migration_version); seam исполняется РОВНО ОДИН раз
+  (probe BW3). (2) userContextId — поле `#userContextId` инициализируется 0 (:44) и
+  ЗАМЕНЯЕТСЯ `window._zenStartupUnsyncedUserContextId` ТОЛЬКО под `typeof == "number"`
+  гейтом (:64-66) — поле ВСЕГДА JS number; порт типизирован f64 (JS number-домен — БЕЗ
+  сужения: гейт проверяет ТИП, не диапазон — negative/fractional/NaN/Infinity проходят —
+  probe UC2/UC2b); IDENTITY passthrough (прецедент-класс is_urlbar_only); жизненный цикл
+  поля — host-side состояние — recorded, not modelled.
+- **УРОК (тесты)**: E0382 в purity-цикле — move-замыкание с захватом Rc ВНУТРИ `for`
+  перемещает клон каждую итерацию → клон ВНУТРИ цикла (урок B183 — подтверждение ×4).
+- **Probe**: b185_probe.js BW1-BW4/UC1-UC3/P-L/P-T2 — PROBE_OK с первого запуска (чисто).
+- **Тесты**: +14 в 2 НОВЫХ бинах (713→**715**) ×7 каждый: base_window (answer-verbatim/
+  window-forwarded-verbatim/exactly-one-call/opaque-window/reference-equivalence
+  (three-stage chain model)/purity ×1000/security-window-opaque-is-data); user_context_id
+  (identity-zero/identity-full-domain/lifecycle-guard-reference/family-sibling-identity/
+  reference-equivalence/purity ×1000/security-value-is-data).
+- **Аудит-DIFF** (Rust-тулза): ×3 exit=0 byte-identical (md5 3f796837→**9c182571**); РОВНО
+  2 status-флипа (Q1783/Q1794 → DONE; атрибуция chrome.rs:181/:201 — grep -n сверен ✓),
+  НОЛЬ побочных; механика: col-0 diff-маркер + sort/batch перенумерация (col 0: 1424,
+  col 17: 1044, col 18: 1424); col 19/20/22/27 = 2 (линии флипов только).
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5523→**5537**/0 (**715** бинов —
+  suite перезапущен после рестарта сервера, foreground); DONE 759→**761**/NS 2454→**2452**
+  (ровно +2/−2, ложный DONE=0); queue md5 3f796837→**9c182571**; 3213 continuous (Q1..Q3213
+  unique+sorted ✓); cp 2655/**1010→1012**/84→84/**802→804**/1841→**1839** (38.04%→**38.12%**)
+  — Rust +2 (2 pub-порта; приватных хелперов нет). dup 0/net 0/deny ok; originals 0/0;
+  deepscan до коммита: UNIQ==baseline8 True (Δ-нотация == B181-B184); CJK 0 (скан диффа +
+  бинов); non-ascii в added = только 0x2014/0x2192 (baseline-множество).
+- **Бэкап**: pre_b185_20261217_2032 (chrome.rs + 2 бина + RESTORE_HEAD c85c5af).
