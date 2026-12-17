@@ -2553,3 +2553,50 @@
   1838→**1836** (38.15%→**38.23%**) — Rust +2 (2 pub-порта). dup 0/net 0/deny ok;
   originals 0/0; deepscan до коммита: UNIQ==baseline8 True; CJK 0.
 - **Бэкап**: pre_b187_20261217_2104 (ui_component.rs + 2 бина + RESTORE_HEAD 2126590).
+
+## B188 (2026-12-17): ZenLibrary static open-state пара Q1336+Q1337 — 2 порта / 1 файл (однородная пара s4; family-шаблон instance-Option + field-reader seam; АСИММЕТРИЯ None-vs-false — подпись семьи)
+- **Кластер**: ZenLibrary static open-state пара — isLibraryOpen (ZenLibrary.mjs:181,
+  size 4) + isLibrarySlightlyOpen (:186, size 4) — 2 порта / 1 файл; СТАТИКЕТТЕР-КЛАСТЕР
+  (сёстры Q1338 libraryProgress / Q1339 libraryOnRight уже DONE — family template).
+  Отложен при выборе: Q1331 getInstance (18 определений cross-file — высокий риск
+  атрибуции, B184 addEventListener/forEach логика), Q1344 activeTab / Q1343 (generic-имена).
+- **Имена**: уникальны (1 def каждое) → Rust is_library_open / is_library_slightly_open;
+  дом zen_library.rs (family template: `instance: Option<&ZenLibrary>` + field-reader
+  seam + `instance.map` — JS optional chaining ≡ map); mod.rs re-export-список дополнен
+  (явный список — не glob). Структура ZenLibrary БЕЗ is_open-поля — early-batch struct
+  KEPT UNTOUCHED → seam-стиль (шаблон сестёр library_on_right).
+- **АСИММЕТРИЯ (подпись семьи — AS1-пин)**: ОТСУТСТВУЮЩИЙ instance → isLibraryOpen даёт
+  None (`?.` ПРОПАГИРУЕТ undefined — поле НЕ изобретается), isLibrarySlightlyOpen — false
+  (компарация `> 0.001` КОЭРСЦИТ undefined>number → false — NaN-класс).
+- **КВАРКИ (записаны, не исправлены)**: (1) порог 0.001 — СТРОГИЙ `>` (ровно 0.001 →
+  false — P-T2); (2) #isOpen = BOOL-домен (init false :71; присваивания true/false
+  :575/:577; `=== (target === 1)` strict-bool :553); (3) #progress = f64-домен (init 0
+  :70; NaN → false через компарацию); (4) getInstance-хоп = host-side (синглтон + `??=`
+  querySelector — plumbing; instance приходит как Option-данные); (5) static get →
+  free-функция (migration_version прецедент); (6) Infinity/-Infinity проходят компарацию
+  (true/false).
+- **УРОКИ (тесты)**: (1) E0618 — локальный `seams` ЗАТЕНЯЕТ fn `seams()` → переименовал
+  локалы (log1/log2); (2) clippy `unnecessary_map_or` (map_or(false,…) → `is_some_and`) —
+  ВТОРОЙ раз класс после B186 (фикс → 192 Δ0; аудит ×3 до и после фикса — md5 стабилен
+  e5cbba96 — в отличие от B186 queue не изменился).
+- **Probe**: b188_probe.js IO1-IO3/SO1-SO4/AS1/P-L/P-T2 — PROBE_OK с первого запуска
+  (чисто).
+- **Тесты**: +15 в 2 НОВЫХ бинах (718→**720**): open ×7 (present-value-verbatim/absent-
+  propagates-none/seam-invocation-count/reference-equivalence (optional-field carrier)/
+  purity ×1000/family-sibling-shape (cluster-пин)/security-field-value-is-data); slightly
+  ×8 (above-threshold/at-or-below-threshold STRICT/absent-coerces-false/nan-false/
+  asymmetry-with-pair-sibling (AS1 cross-ref)/reference-equivalence (progress-carrier)/
+  purity+threshold ×1000/security-value-is-data).
+- **Аудит-DIFF** (Rust-тулза): ×3 exit=0 byte-identical (md5 f043a728→**e5cbba96**); РОВНО
+  2 status-флипа (Q1336/Q1337 → DONE; атрибуция zen_library.rs:186/:210 — grep -n сверен ✓),
+  НОЛЬ побочных; механика: col-0 diff-маркер (1810) + col 18 sort-перенумерация (1810) +
+  col 17 batch = 4 (флипы + соседи группы); col 19/20/22/27 = 2 (только флипы — сдвигов
+  атрибуций НЕТ: добавление в КОНЦЕ файла, early-batch порты :92-160 не тронуты).
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0 (после is_some_and-фикса); тесты
+  5561→**5576**/0 (**720** бинов — suite foreground); DONE 764→**766**/NS 2449→**2447**
+  (ровно +2/−2, ложный DONE=0); queue md5 f043a728→**e5cbba96**; 3213 continuous; cp
+  2655/**1015→1017**/84→84/**807→809**/1836→**1834** (38.23%→**38.31%**) — Rust +2
+  (2 pub-порта). dup 0/net 0/deny ok; originals 0/0; deepscan до коммита: UNIQ==baseline8
+  True; CJK 0.
+- **Бэкап**: pre_b188_20261217_2120 (zen_library.rs + mod.rs + 2 бина + RESTORE_HEAD
+  905d6eb).

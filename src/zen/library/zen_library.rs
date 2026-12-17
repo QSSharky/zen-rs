@@ -158,3 +158,60 @@ pub fn animate(
 ) -> SpringControls {
     run(from, to, config)
 }
+
+// --- B188: the ZenLibrary static open-state getter pair (Q1336+Q1337
+//     — ZenLibrary.mjs; the static-getter cluster — the siblings
+//     libraryProgress (Q1338) / libraryOnRight (Q1339) are ported
+//     above; the FAMILY TEMPLATE: instance Option + field-reader
+//     seam + `instance.map` — the JS optional chaining IS the map).
+
+/// Clean-room port: `static get isLibraryOpen()`
+/// (Q1336 — `src/zen/library/ZenLibrary.mjs:181-184`, size 4):
+/// the open-state reader — the getInstance hop is host-side
+/// (the singleton + `??=` querySelector — plumbing; the
+/// instance arrives as `Option<&ZenLibrary>` data — the
+/// sibling template); `lib?.#isOpen` — the `?.` chain
+/// PROPAGATES the absence: a null instance yields UNDEFINED
+/// (`None`) — NOT `Some(false)` (the field value is never
+/// invented for an absent instance — probe IO2/AS1); the
+/// `#isOpen` field is the BOOL domain (init `false` — `:71`;
+/// assignments `true`/`false` — `:575`/`:577`; `=== (target
+/// === 1)` strict-bool comparison — `:553`), read through the
+/// field-reader seam (the struct carries no is_open field —
+/// the early-batch struct is KEPT UNTOUCHED; the sibling
+/// `library_on_right` seam precedent); the `static get` →
+/// free function (the migration_version precedent). Probe
+/// b188_probe.js IO1-IO3/AS1, P-L, P-T2.
+#[must_use]
+pub fn is_library_open(
+    instance: Option<&ZenLibrary>,
+    is_open_of: impl FnOnce(&ZenLibrary) -> bool,
+) -> Option<bool> {
+    // JS: const lib = this.getInstance();
+    //     return lib?.#isOpen;
+    instance.map(is_open_of)
+}
+
+/// Clean-room port: `static get isLibrarySlightlyOpen()`
+/// (Q1337 — `src/zen/library/ZenLibrary.mjs:186-189`, size 4):
+/// the HOMOGENEOUS pair member — the SAME getInstance hop +
+/// field read, but the answer is the COMPARISON RESULT
+/// (`lib?.openProgress > 0.001`): a null instance yields
+/// UNDEFINED which the `>` comparison COERCES to `false`
+/// (the undefined-vs-number comparison is false — NaN-class;
+/// probe SO3/AS1 — THE asymmetry with `is_library_open`:
+/// absent → None there, false here); the threshold `0.001`
+/// is STRICT `>` (exactly 0.001 → FALSE — probe P-T2); the
+/// openProgress domain is f64 (`#progress` init `0` — `:70`;
+/// NaN → false via the comparison); the field-reader seam
+/// mirrors the sibling template. Probe b188_probe.js
+/// SO1-SO4/AS1, P-L, P-T2.
+#[must_use]
+pub fn is_library_slightly_open(
+    instance: Option<&ZenLibrary>,
+    open_progress_of: impl FnOnce(&ZenLibrary) -> f64,
+) -> bool {
+    // JS: const lib = this.getInstance();
+    //     return lib?.openProgress > 0.001;
+    instance.map(open_progress_of).is_some_and(|p| p > 0.001)
+}
