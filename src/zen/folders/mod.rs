@@ -30,10 +30,14 @@ pub use css_value::{to_css_value, CssPropertyValue};
 pub use folder_component::ZenFolderComponent;
 pub use folders_manager::ZenFoldersManager;
 pub use folders_ops::{
-    can_drop_element, cancel_popup_timer, depth, finished_animating, flush_collapsed_relayout,
-    group_is_collapsible_pins, measure, normalize_group_items, queue_collapsed_relayout,
-    relayout_collapsed_folders, should_tab_be_active,
+    animation_finished, can_drop_element, cancel_popup_timer, depth, finished_animating,
+    flush_collapsed_relayout, group_is_collapsible_pins, measure, normalize_group_items,
+    queue_collapsed_relayout, relayout_collapsed_folders, should_tab_be_active,
 };
+// B150: promise (Q1140 — the #animationFinished executor) lives in
+// folders_ops but is NOT folders-level re-exported — a `promise`
+// is already re-exported from mods (marketplace Q0013) via the
+// zen glob; module-path access only, the B145/B146/B148 precedent.
 pub use format_time::format_relative_time;
 pub use icon_ops::{
     change_folder_user_icon, set_folder_user_icon, update_folder_icon, FolderIconPickerOptions,

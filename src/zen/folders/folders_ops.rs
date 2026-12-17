@@ -466,3 +466,75 @@ pub fn flush_collapsed_relayout(
         }
     }
 }
+
+/// Clean-room `Promise` executor of `#animationFinished` (Q1140 —
+/// `src/zen/folders/ZenFolders.mjs:590`, size 7): the executor
+/// arrow `resolve => { folder.addEventListener(...) }` — the
+/// REGISTRATION plus the port-owned LISTENER BODY. The
+/// `new Promise` machinery itself is HOST-SIDE (the `resolve`
+/// arrives as a seam — the host's Promise supplies it); the port
+/// owns: the VERBATIM type literal «TabGroupAnimationComplete»
+/// (BOTH the add and the remove — the SAME string, P4) and the
+/// listener logic: `event.target !== folder` → IGNORE (the
+/// listener STAYS registered — no `{once: true}` in the JS);
+/// else removeEventListener THEN resolve() (the ORDER is the
+/// pin, P2). The listener travels to the host as a boxed
+/// FnOnce — the host fires it per event (the captured seams
+/// need 'static bounds — the B149/B148 boxed-closure lesson).
+/// Probe b150_probe.js P1–P5.
+pub fn promise(
+    folder: u64,
+    add_event_listener: impl FnOnce(u64, &str, Box<dyn FnOnce(u64) + 'static>),
+    get_event_target: impl FnOnce(u64) -> u64 + 'static,
+    remove_event_listener: impl FnOnce(u64, &str) + 'static,
+    resolve: impl FnOnce() + 'static,
+) {
+    // JS: folder.addEventListener(
+    //       "TabGroupAnimationComplete",
+    //       function listener(event) { ... },
+    //     );
+    add_event_listener(
+        folder,
+        "TabGroupAnimationComplete",
+        Box::new(move |event| {
+            // JS: if (event.target !== folder) { return; }
+            if get_event_target(event) != folder {
+                return;
+            }
+            // JS: folder.removeEventListener("TabGroupAnimationComplete", listener);
+            remove_event_listener(folder, "TabGroupAnimationComplete");
+            // JS: resolve();
+            resolve();
+        }),
+    );
+}
+
+/// Clean-room `#animationFinished(folder)` (Q1139 —
+/// `src/zen/folders/ZenFolders.mjs:589`, size 14): the method —
+/// `return new Promise(resolve => { ...executor body... })`.
+/// The JS method body is LITERALLY the Promise wrapper around
+/// the executor — the port DELEGATES to the sibling executor
+/// port (the B149 family-composition precedent): the Promise
+/// machinery is host-side, the executor body (registration +
+/// listener logic) is the sibling's. The seam shapes MATCH the
+/// sibling (the 'static bounds pass through). Probe b150_probe
+/// .js P6 (the method and the executor produce the IDENTICAL
+/// record — the family-composition pin).
+pub fn animation_finished(
+    folder: u64,
+    add_event_listener: impl FnOnce(u64, &str, Box<dyn FnOnce(u64) + 'static>),
+    get_event_target: impl FnOnce(u64) -> u64 + 'static,
+    remove_event_listener: impl FnOnce(u64, &str) + 'static,
+    resolve: impl FnOnce() + 'static,
+) {
+    // JS: return new Promise(resolve => { ...the executor body... });
+    // (the wrapper contributes NOTHING beyond the host-side
+    // Promise — the executor body is the sibling port.)
+    promise(
+        folder,
+        add_event_listener,
+        get_event_target,
+        remove_event_listener,
+        resolve,
+    );
+}
