@@ -3627,3 +3627,59 @@
   от вызовов (this.name / #name паттерн).
 - **Бэкап**: pre_b203_20261218_0315 (mod.rs + доки + RESTORE_HEAD
   f8bff69); git-tracked файлы — pre-состояние = HEAD.
+
+## B204 (2026-12-18): ZenGradientGenerator.mjs background/theme utilities Q2490+Q2491+Q2397+Q2500 — 4 порта / 1 файл (gradient_generator.rs; :1990/:1994/:285/:2364) + Q2401 ОТЛОЖЕН
+- **Порты**: browser_background_element (:1990, s=3 — `return
+  lazy.browserBackgroundElement;` — lazy-резолвинг host-side;
+  форвардинг-нога u64-хендла (форма B201 check_permit_unload; witness:
+  счётчик шва движется до возврата; хендл 0 проходит как есть —
+  falsy-кверка отсутствует)); toolbar_background_element (:1994, s=3
+  — ТОЧНОЕ ЗЕРКАЛО: `return lazy.toolbarBackgroundElement;` — distinct
+  lazy-имя, совпадающая форма); handle_dark_mode_change (:285, s=5 —
+  `this.#nativeAccentColorCache = null; this.updateCurrentWorkspace();
+  Services.obs.notifyObservers(null, "zen-theme-change");` — cache-
+  сброс host-side (поле менеджера); ДВУХНОГЙ порядок update → notify
+  (порядковый witness); VERBATIM-топик «zen-theme-change»; null-
+  subject host-side); reset_custom_color_list (:2364, s=3 —
+  `this.customColorList.innerHTML = "";` — VERBATIM ПУСТАЯ строка в
+  порту (witness: шов получает "" и ничего более; idempotent-повторы).
+- **Q2401 isPrivateWindow ОТЛОЖЕН** (QUESTIONS.md #3): канон
+  `is_private_window` ЗАНЯТ портом Q2674 (ZenSpaceManager.mjs:774,
+  DONE B193, manager_getters.rs:815 — чистый FFI-девоид s=3; у Q2401
+  ТЕЛО ИНОЕ — lazy-кэш ??= s=4). Политика «один канон на имя»
+  (прецеденты B197 #1, B198 #2). NOTE зафиксирован в тест-бине
+  browser_background_element.
+- **Кластер**: 4 порта (минимум диапазона 4-6); исключений нет; все 4
+  имени уникальны repo-wide (коллизии 0 после исключения Q2401);
+  gradient_generator.rs — top-level pub fn (прецедент
+  add_custom_color/get_accent_color_for_ui); explicit re-export ×4 в
+  spaces/mod.rs (каталог uses explicit blocks, не glob — сохранена
+  конвенция).
+- **Аудит**: ×3 byte-identical; РОВНО 4 up-флипа (Q2490/Q2491/Q2397/
+  Q2500), 0 down; DONE 840→844; NS 2373→2369; citation_r4 612→616
+  (+4 — чисто цитационный прирост); done_unique 194 / mirror_r2 19 /
+  simwinner_r4 15 — дрейфа нет. Атрибуция
+  gradient_generator.rs:197/209/225/245.
+- **compare-progress из корня**: 2655/1091-84-879/1764 (41.09%) —
+  Rust +4 (все четыре имени новые уникальные); совпадения +4.
+- **Тесты**: +32/4 НОВЫХ бинов (801→805; suite 6227→6259/0): по 8 на
+  функцию — in-test эталон + точные литералы («zen-theme-change»,
+  "") + форвардинг-witness (счётчик до возврата) + чистота ×1000 +
+  security (u64::MAX/0-хендлы) + family-пины (mirror-пара;
+  observer-топик↔B203 event-name; empty-literal↔B203 name-литералы;
+  u64↔String forwarding↔B203 flush_style).
+- **Врата (B204)**: каждый гейт зелёный — fmt (clean, --check
+  пройден), check (119, дельта-нуль), clippy (192, без прироста),
+  cargo audit --no-fetch (3 allowed, baseline-пин) + deny (ok),
+  check-network (0 violations, self-test ok), originals (porcelain
+  и diff пусты — 0/0), deepscan (UNIQ==baseline8, DEEP_SCAN_BAD
+  EMPTY; доки отредактированы ЗАДОЛГО до прогона — правило B197).
+- **Проба**: b204_probe.js (Node v24) PROBE_OK (P4-модель исправлена
+  до прогона: setHtml("", "") → setHtml("") — лишнее имя-аргумент).
+- **Уроки**: (1) E0521 «borrowed data escapes outside of closure» —
+  пуш &str из ПАРАМЕТРА замыкания в RefCell<Vec<&'static str>>
+  (инвариантность RefCell) → пушить .to_string() (поймано в 2 бинах);
+  (2) проба: модель шва должна принимать РОВНО те аргументы, что
+  несёт порт (лишний аргумент — рассинхрон).
+- **Бэкап**: pre_b204_20261218_0322 (gradient_generator.rs + mod.rs +
+  доки + RESTORE_HEAD f73da9b); git-tracked файлы — pre-состояние = HEAD.

@@ -186,6 +186,68 @@ fn is_ascii_hex_3_to_6(color: &str) -> bool {
     (3..=6).contains(&color.len()) && color.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
+/// Clean-room port: the browser-background lazy getter
+/// (`get browserBackgroundElement()`,
+/// `src/zen/spaces/ZenGradientGenerator.mjs:1990`, Q2490 — size 3):
+/// `return lazy.browserBackgroundElement;` — the `lazy` module
+/// resolution is host-side (the seam IS the resolved element handle
+/// — documented wiring, the B201 check_permit_unload forwarding
+/// shape; probe P1). The MIRROR sibling is `toolbar_background_element`
+/// (Q2491 — distinct lazy name, same shape).
+pub fn browser_background_element(get_browser_background: impl FnOnce() -> u64) -> u64 {
+    // JS: return lazy.browserBackgroundElement; — the host resolves
+    // the lazy module reference; the port forwards the handle.
+    get_browser_background()
+}
+
+/// Clean-room port: the toolbar-background lazy getter
+/// (`get toolbarBackgroundElement()`,
+/// `src/zen/spaces/ZenGradientGenerator.mjs:1994`, Q2491 — size 3):
+/// `return lazy.toolbarBackgroundElement;` — the EXACT MIRROR of
+/// `browser_background_element` (probe P2: the two lazy names are
+/// DISTINCT; the shapes coincide). The host resolves the lazy module.
+pub fn toolbar_background_element(get_toolbar_background: impl FnOnce() -> u64) -> u64 {
+    // JS: return lazy.toolbarBackgroundElement; — the MIRROR of the
+    // browser leg (distinct lazy name, same forwarding shape).
+    get_toolbar_background()
+}
+
+/// Clean-room port: the dark-mode change handler
+/// (`handleDarkModeChange()`,
+/// `src/zen/spaces/ZenGradientGenerator.mjs:285`, Q2397 — size 5):
+/// `this.#nativeAccentColorCache = null; this.updateCurrentWorkspace();
+/// Services.obs.notifyObservers(null, "zen-theme-change");` — the
+/// `#nativeAccentColorCache = null` reset is host-side field state
+/// (the manager's cache field; documented); the port carries the
+/// TWO-LEG order (probe P3 witness: update → notify) + the VERBATIM
+/// observer topic `zen-theme-change` (the `null` subject is
+/// host-side — the seam receives the topic string).
+pub fn handle_dark_mode_change(
+    update_current_workspace: impl FnOnce(),
+    notify_observers: impl FnOnce(&str),
+) {
+    // JS: this.#nativeAccentColorCache = null; — host-side field
+    // reset (the cache is manager state; no port-side trace).
+    // JS: this.updateCurrentWorkspace(); — FIRST leg.
+    update_current_workspace();
+    // JS: Services.obs.notifyObservers(null, "zen-theme-change");
+    // — SECOND leg; the topic literal is VERBATIM.
+    notify_observers("zen-theme-change");
+}
+
+/// Clean-room port: the custom-color-list restorer
+/// (`resetCustomColorList()`,
+/// `src/zen/spaces/ZenGradientGenerator.mjs:2364`, Q2500 — size 3):
+/// `this.customColorList.innerHTML = "";` — the list handle is
+/// host-resolved; the port carries the VERBATIM EMPTY string (the
+/// innerHTML reset — probe P4 witness: the seam receives "" and
+/// nothing else).
+pub fn reset_custom_color_list(custom_color_list: u64, set_inner_html: impl FnOnce(u64, &str)) {
+    // JS: this.customColorList.innerHTML = ""; — the empty-string
+    // literal is VERBATIM (the port performs no validation).
+    set_inner_html(custom_color_list, "");
+}
+
 #[cfg(test)]
 #[path = "gradient_generator_branch_tests.rs"]
 mod gradient_generator_branch_tests;

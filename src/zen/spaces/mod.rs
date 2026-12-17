@@ -52,8 +52,9 @@ pub use gradient_alpha::{
     window_alpha,
 };
 pub use gradient_generator::{
-    add_color_to_custom_list, add_custom_color, get_accent_color_for_ui, AddCustomColor,
-    CustomColorListItem,
+    add_color_to_custom_list, add_custom_color, browser_background_element,
+    get_accent_color_for_ui, handle_dark_mode_change, reset_custom_color_list,
+    toolbar_background_element, AddCustomColor, CustomColorListItem,
 };
 pub use gradient_pipeline::{get_gradient, K_CUSTOM_GRADIENT_ANGLE};
 pub use manager_getters::{
