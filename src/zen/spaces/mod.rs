@@ -104,12 +104,13 @@ pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
 // (B079 `store_path` / B120-adjacent precedent):
 // `zen::spaces::space_element::handle_event`.
 pub use space_element::{
-    active, add_event_listener, dispatch_event_from_scrollbox, follow_own_overflow,
-    has_collapsed_pinned_tabs, has_pinned_tabs, inherited_attributes, move_tab_to_button_markup,
-    new_tab_button, offer_new_tab_paste_and_search, on_key, overflows, preview_clipboard,
-    scroll_to_tab_button, setup_new_tab_paste_and_search, tab_pin_callback,
-    unwatch_new_tab_paste_modifier, update_overflow, PasteAndSearchListener, SpaceCustomEvent,
-    SpaceEventEffect, SpaceEventSite, MAX_CLIPBOARD_PREVIEW,
+    active, add_event_listener, clear_theme_styles, dispatch_event_from_scrollbox,
+    follow_own_overflow, has_collapsed_pinned_tabs, has_pinned_tabs, inherited_attributes,
+    move_tab_to_button_markup, new_tab_button, offer_new_tab_paste_and_search,
+    on_gradient_cache_changed, on_key, overflows, preview_clipboard, scroll_to_tab_button,
+    setup_new_tab_paste_and_search, tab_pin_callback, unwatch_new_tab_paste_modifier,
+    update_overflow, watch_new_tab_paste_modifier, NewTabWatchListener, PasteAndSearchListener,
+    SpaceCustomEvent, SpaceEventEffect, SpaceEventSite, ThemeGradient, MAX_CLIPBOARD_PREVIEW,
 };
 pub use space_icons::{active_index, WorkspaceButton};
 pub use tab_switch::{

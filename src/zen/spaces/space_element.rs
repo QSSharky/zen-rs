@@ -532,3 +532,241 @@ pub fn preview_clipboard(clipboard: &str) -> String {
         .collect();
     String::from_utf16_lossy(&units)
 }
+
+// ---- B127: watch/gradient/theme-styles trio ----
+
+use super::{manager_getters::get_workspace_from_id, Workspace};
+
+/// Which listener lambda a registration installs for the
+/// new-tab-paste watch (Q2556): the B126 PasteAndSearchListener
+/// precedent. The JS `onKey` is ONE function object registered
+/// for BOTH "keydown" and "keyup" (P1b — identity pinned by the
+/// shared variant); the "blur" lambda is a DIFFERENT object
+/// (P1c). The host wires the identities to the real handlers
+/// (the keydown/keyup identity IS the Q2557 on_key port).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NewTabWatchListener {
+    /// The `onKey` lambda (`ZenSpace.mjs:644-646` — the Q2557
+    /// port) — registered for "keydown" AND "keyup".
+    OnKey,
+    /// The blur lambda `() =>
+    /// this.#offerNewTabPasteAndSearch(false)` (:652-656).
+    BlurOfferFalse,
+}
+
+/// Clean-room `#watchNewTabPasteModifier(enterEvent)`
+/// (`ZenSpace.mjs:636-657`, Q2556): the watch setup — THE QUIRK
+/// (P1f/P1g): the enter-leg offer fires FIRST (before the abort
+/// guard), so an existing watch still re-offs the modifier state
+/// before the early return; then the guard (existing
+/// `#newTabPasteAbort` → return, NO controller, NO listeners);
+/// then the fresh-watch path: the controller creation (the field
+/// assignment is host-side state), and the three window
+/// registrations in the pinned order "keydown"/"keyup"/"blur"
+/// (P1d — literals VERBATIM; P1e — the controller handle carries
+/// `options.signal` to every registration). The "Accel" literal
+/// of the enter leg is VERBATIM (P1a). size 22 > 20 — medium
+/// pace; per-branch tests.
+pub fn watch_new_tab_paste_modifier(
+    get_modifier_state: impl FnOnce(&str) -> bool,
+    offer_new_tab_paste_and_search: impl FnOnce(bool),
+    existing_abort: Option<u64>,
+    new_abort_controller: impl FnOnce() -> u64,
+    mut add_window_listener: impl FnMut(u64, &str, NewTabWatchListener),
+) {
+    // JS: // The key may already be down by the time the pointer
+    //       arrives.
+    // JS: this.#offerNewTabPasteAndSearch(enterEvent.getModifierState("Accel"));
+    offer_new_tab_paste_and_search(get_modifier_state("Accel"));
+    // JS: if (this.#newTabPasteAbort) {
+    //       return;
+    //     }
+    if existing_abort.is_some() {
+        return;
+    }
+    // JS: this.#newTabPasteAbort = new AbortController();
+    let controller = new_abort_controller();
+    // JS: const options = { signal: this.#newTabPasteAbort.signal };
+    // The controller handle carries the signal (host-side
+    // derivation; P1e).
+    // JS: const onKey = event => {
+    //       this.#offerNewTabPasteAndSearch(event.getModifierState("Accel"));
+    //     };
+    // (the lambda identity IS the Q2557 on_key port — the host
+    // wires NewTabWatchListener::OnKey to it)
+    // JS: window.addEventListener("keydown", onKey, options);
+    add_window_listener(controller, "keydown", NewTabWatchListener::OnKey);
+    // JS: window.addEventListener("keyup", onKey, options);
+    add_window_listener(controller, "keyup", NewTabWatchListener::OnKey);
+    // JS: // No key release arrives when the window loses focus
+    //       while still hovered.
+    // JS: window.addEventListener(
+    //       "blur",
+    //       () => {
+    //         this.#offerNewTabPasteAndSearch(false);
+    //       },
+    //       options
+    //     );
+    add_window_listener(controller, "blur", NewTabWatchListener::BlurOfferFalse);
+}
+
+/// The gradient triple the theme-picker seam returns (Q2561): the
+/// destructured `{ isDarkMode, isExplicitMode, paletteStyles }`.
+/// The `{ getGradient: false }` options object is a FIXED
+/// call-site literal (:701 — P2h; the host constant, the seam
+/// signature drops it). `palette_styles` is the ordered
+/// `Object.entries` shape (P2g — insertion order); the values are
+/// the CSS-domain strings the picker yields (numeric values are
+/// outside the modeled domain — FINDINGS).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ThemeGradient {
+    pub is_dark_mode: bool,
+    pub is_explicit_mode: bool,
+    pub palette_styles: Vec<(String, String)>,
+}
+
+/// The JSON.stringify string-escaping rule (P2z): `"` and `\`
+/// backslash-escaped; the five shortcut control chars (\b \f \n
+/// \r \t); every OTHER code point below 0x20 as `\u00XX`
+/// (LOWERCASE hex — P2z2 \u0001, P2z3 \u0007); everything else
+/// (including non-ASCII and astral chars) passes RAW. Rust
+/// strings cannot hold lone surrogates, so the ES2019
+/// well-formed.stringify `\udXXX` escape has no Rust-side
+/// counterpart (out of domain — FINDINGS).
+fn json_escape_string(value: &str) -> String {
+    let mut out = String::with_capacity(value.len() + 2);
+    out.push('"');
+    for c in value.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{0008}' => out.push_str("\\b"),
+            '\u{000C}' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                out.push_str(&format!("\\u{:04x}", c as u32));
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// The `JSON.stringify([colorScheme, paletteStyles])` shape
+/// (P2c/P2d): the array WITHOUT spaces, the object WITHOUT
+/// spaces, the entries in insertion order, every string through
+/// the escape rule above.
+fn stringify_applied_palette(color_scheme: &str, palette_styles: &[(String, String)]) -> String {
+    let mut out = String::from("[");
+    out.push_str(&json_escape_string(color_scheme));
+    out.push(',');
+    out.push('{');
+    for (i, (property, value)) in palette_styles.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        out.push_str(&json_escape_string(property));
+        out.push(':');
+        out.push_str(&json_escape_string(value));
+    }
+    out.push('}');
+    out.push(']');
+    out
+}
+
+/// Clean-room `onGradientCacheChanged()`
+/// (`ZenSpace.mjs:695-717`, Q2561): the gradient-cache apply —
+/// the workspace resolves through the CHAINED B123 port
+/// `get_workspace_from_id` (Q2679 — P4a; `this.workspaceUuid` is
+/// the Q2539 :382 getter's value, host-resolved — the getter row
+/// is NOT_STARTED); the falsy guard returns BEFORE the gradient
+/// seam (P2a); the color-scheme ternary (implicit → the EMPTY
+/// string, isDarkMode IGNORED — P2b; explicit → "dark"/"light"
+/// VERBATIM — P2d/P2e); the applied-string cache comparison is
+/// STRICT `===` against the host field (P2f — a hit returns with
+/// NO writes; P2i — the null field NEVER matches, the first call
+/// always applies); the miss path writes the field, the
+/// color-scheme, then setProperty per entry in insertion order
+/// (P2g). size 23 > 20 — medium pace; per-branch tests.
+pub fn on_gradient_cache_changed(
+    workspace_uuid: &str,
+    load_workspaces: impl FnOnce() -> Result<Vec<Workspace>, ()>,
+    get_gradient_for_workspace: impl FnOnce(&Workspace) -> ThemeGradient,
+    applied_palette: Option<&str>,
+    set_applied_palette: impl FnOnce(&str),
+    set_color_scheme: impl FnOnce(&str),
+    mut set_property: impl FnMut(&str, &str),
+) {
+    // JS: const workspace = gZenWorkspaces.getWorkspaceFromId(this.workspaceUuid);
+    let workspace = get_workspace_from_id(workspace_uuid, load_workspaces);
+    // JS: if (!workspace) {
+    //       return;
+    //     }
+    let workspace = match workspace {
+        Some(workspace) => workspace,
+        None => return,
+    };
+    // JS: const { isDarkMode, isExplicitMode, paletteStyles } =
+    //       gZenThemePicker.getGradientForWorkspace(workspace, {
+    //         getGradient: false,
+    //       });
+    let gradient = get_gradient_for_workspace(&workspace);
+    // JS: let colorScheme = "";
+    // JS: if (isExplicitMode) {
+    //       colorScheme = isDarkMode ? "dark" : "light";
+    //     }
+    let color_scheme = if gradient.is_explicit_mode {
+        if gradient.is_dark_mode {
+            "dark"
+        } else {
+            "light"
+        }
+    } else {
+        ""
+    };
+    // JS: const applied = JSON.stringify([colorScheme, paletteStyles]);
+    let applied = stringify_applied_palette(color_scheme, &gradient.palette_styles);
+    // JS: if (this.#appliedPalette === applied) {
+    //       return;
+    //     }
+    if applied_palette == Some(applied.as_str()) {
+        return;
+    }
+    // JS: this.#appliedPalette = applied;
+    set_applied_palette(&applied);
+    // JS: this.style.colorScheme = colorScheme;
+    set_color_scheme(color_scheme);
+    // JS: for (const [property, value] of Object.entries(paletteStyles)) {
+    //       this.style.setProperty(property, value);
+    //     }
+    for (property, value) in &gradient.palette_styles {
+        set_property(property, value);
+    }
+}
+
+/// Clean-room `clearThemeStyles()`
+/// (`ZenSpace.mjs:731-736`, Q2563): the theme-style wipe — the
+/// FIXED sequence (P3a): the shared `#appliedPalette` field reset
+/// to null (P4b — the Q2561 write side), the color-scheme write
+/// of the EMPTY string (P3c), then the TWO removeProperty calls
+/// with VERBATIM literals in the pinned order (P3b). The
+/// paletteStyles entries are DYNAMIC (Q2561 writes any number) —
+/// the clear removes ONLY the two literals (P4f: the original's
+/// own asymmetry, not a port choice).
+pub fn clear_theme_styles(
+    reset_applied_palette: impl FnOnce(),
+    set_color_scheme: impl FnOnce(&str),
+    mut remove_property: impl FnMut(&str),
+) {
+    // JS: this.#appliedPalette = null;
+    reset_applied_palette();
+    // JS: this.style.colorScheme = "";
+    set_color_scheme("");
+    // JS: this.style.removeProperty("--toolbox-textcolor");
+    remove_property("--toolbox-textcolor");
+    // JS: this.style.removeProperty("--zen-primary-color");
+    remove_property("--zen-primary-color");
+}
