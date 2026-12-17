@@ -306,3 +306,229 @@ pub fn follow_own_overflow(event_target: u64, scrollbox: u64, follow: impl FnOnc
         follow();
     }
 }
+
+// ---- B126: new-tab paste-and-search family (Q2556 deferred) ----
+
+/// The clipboard-preview cap, VERBATIM constant port
+/// (`ZenSpace.mjs:8`: `const MAX_CLIPBOARD_PREVIEW = 200;`) — the
+/// K_CUSTOM_GRADIENT_ANGLE const-port precedent. Consumer:
+/// preview_clipboard (Q2560).
+pub const MAX_CLIPBOARD_PREVIEW: usize = 200;
+
+/// Which paste-and-search listener a registration installs
+/// (Q2555): the B120 effect-enum precedent — the host performs the
+/// DOM dispatch; the port pins the literals and the order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PasteAndSearchListener {
+    /// The "mouseenter" lambda: `event =>
+    /// this.#watchNewTabPasteModifier(event)` (the Q2556 row,
+    /// :636 — deferred; the event handle is host-supplied).
+    EnterWatch,
+    /// The "mouseleave" lambda:
+    /// `() => this.#unwatchNewTabPasteModifier()` (the Q2558 port).
+    LeaveUnwatch,
+}
+
+/// Clean-room `#setupNewTabPasteAndSearch()`
+/// (`ZenSpace.mjs:626-634`, Q2555): the button-listener setup —
+/// the button resolves via the Q2543 newTabButton getter (family
+/// note; null → OUT OF SCOPE throw, the seam is total by
+/// contract); then the two registrations in the pinned order
+/// (P1a): "mouseenter" → the watch lambda, "mouseleave" → the
+/// unwatch lambda. BOTH event-type literals are VERBATIM (P1b);
+/// the lambda identities are pinned by the enum (P1c).
+pub fn setup_new_tab_paste_and_search(
+    resolve_button: impl FnOnce() -> u64,
+    mut add_listener: impl FnMut(u64, &str, PasteAndSearchListener),
+) {
+    // JS: const button = this.newTabButton;
+    let button = resolve_button();
+    // JS: button.addEventListener("mouseenter", event => {
+    //       this.#watchNewTabPasteModifier(event);
+    //     });
+    add_listener(button, "mouseenter", PasteAndSearchListener::EnterWatch);
+    // JS: button.addEventListener("mouseleave", () => {
+    //       this.#unwatchNewTabPasteModifier();
+    //     });
+    add_listener(button, "mouseleave", PasteAndSearchListener::LeaveUnwatch);
+}
+
+/// Clean-room `onKey` (the key handler lambda of
+/// `#watchNewTabPasteModifier`, `ZenSpace.mjs:644-646`, Q2557):
+/// `this.#offerNewTabPasteAndSearch(event.getModifierState("Accel"))`
+/// — the "Accel" modifier literal is VERBATIM and IN the port
+/// (P2a); the modifier state passes through to the offer seam
+/// (P2b/P2c). The event handle is host-supplied (the lambda's
+/// implicit parameter).
+pub fn on_key(
+    get_modifier_state: impl FnOnce(&str) -> bool,
+    offer_new_tab_paste_and_search: impl FnOnce(bool),
+) {
+    // JS: this.#offerNewTabPasteAndSearch(event.getModifierState("Accel"));
+    offer_new_tab_paste_and_search(get_modifier_state("Accel"));
+}
+
+/// Clean-room `#unwatchNewTabPasteModifier()`
+/// (`ZenSpace.mjs:659-663`, Q2558): the watch teardown — the
+/// OPTIONAL-CHAINING abort (`this.#newTabPasteAbort?.abort()`:
+/// None skips the abort, P3b); the field reset to null is
+/// host-side state (no observable effect inside the port); then
+/// THE QUIRK: the offer(false) effect fires UNCONDITIONALLY — even
+/// without an abort (P3a/P3b: the mouseleave after an already
+/// aborted watch still re-offs the false state).
+pub fn unwatch_new_tab_paste_modifier(
+    abort: Option<impl FnOnce()>,
+    offer_new_tab_paste_and_search: impl FnOnce(bool),
+) {
+    // JS: this.#newTabPasteAbort?.abort();
+    if let Some(abort) = abort {
+        abort();
+    }
+    // JS: this.#newTabPasteAbort = null; — the host-side field
+    // reset (no in-port observable).
+    // JS: this.#offerNewTabPasteAndSearch(false);
+    offer_new_tab_paste_and_search(false);
+}
+
+/// Clean-room `#offerNewTabPasteAndSearch(shouldOffer)`
+/// (`ZenSpace.mjs:665-688`, Q2559): the paste-and-search offer —
+/// the button resolves via the Q2543 getter (P6b); the clipboard
+/// loads ONLY under the ternary (`shouldOffer ?
+/// gZenUIManager.clipboardForNewTab() : ""` — the ambient FFI is
+/// the seam, called ONLY when should_offer, P4b); THEN THE
+/// REASSIGNMENT QUIRK: `shouldOffer = !!clipboard` — an empty
+/// clipboard flips the offer OFF (P4e: true + "" → false); the
+/// early return is the STRICT bool equality against
+/// `hasAttribute("zen-paste-and-search")` (P4e/P4f/P4g/P4i: no
+/// change → silence; no double-set); the offer leg writes the
+/// PREVIEWED clipboard into `.zen-tab-sublabel` (the Q2560 call,
+/// P6c), sets the attribute to the STRING "true" (P4c) and l10n
+/// "zen-tabs-newtab-paste-and-search" (P4d); the remove leg
+/// drops the attribute and l10n "tabs-toolbar-new-tab". ALL
+/// literals VERBATIM (P4h). The sublabel query null leg (`.value`
+/// on null would throw) is OUT OF SCOPE — the seam is total by
+/// contract.
+// The argument count is the seam count (the original's five
+// collaborators + the button resolve) — the update_ops.rs
+// precedent for seam-heavy ports.
+#[allow(clippy::too_many_arguments)]
+pub fn offer_new_tab_paste_and_search(
+    should_offer: bool,
+    clipboard_for_new_tab: impl FnOnce() -> String,
+    resolve_button: impl FnOnce() -> u64,
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    query_selector: impl FnOnce(u64, &str) -> u64,
+    set_sublabel_value: impl FnOnce(u64, &str),
+    set_attribute: impl FnOnce(u64, &str, &str),
+    remove_attribute: impl FnOnce(u64, &str),
+    set_l10n_attributes: impl FnOnce(u64, &str),
+) {
+    // JS: const button = this.newTabButton;
+    let button = resolve_button();
+    // JS: const clipboard = shouldOffer ? gZenUIManager.clipboardForNewTab() : "";
+    let clipboard = if should_offer {
+        clipboard_for_new_tab()
+    } else {
+        String::new()
+    };
+    // JS: shouldOffer = !!clipboard; — THE QUIRK: the empty
+    // clipboard flips the offer off (P4e).
+    let should_offer = !clipboard.is_empty();
+    // JS: if (shouldOffer === button.hasAttribute("zen-paste-and-search")) {
+    //       return;
+    //     }
+    if should_offer == has_attribute(button, "zen-paste-and-search") {
+        return;
+    }
+    // JS: if (shouldOffer) {
+    if should_offer {
+        // JS: button.querySelector(".zen-tab-sublabel").value =
+        //       this.#previewClipboard(clipboard);
+        let sublabel = query_selector(button, ".zen-tab-sublabel");
+        set_sublabel_value(sublabel, &preview_clipboard(&clipboard));
+        // JS: button.setAttribute("zen-paste-and-search", "true");
+        set_attribute(button, "zen-paste-and-search", "true");
+        // JS: document.l10n.setAttributes(button,
+        //       "zen-tabs-newtab-paste-and-search");
+        set_l10n_attributes(button, "zen-tabs-newtab-paste-and-search");
+    } else {
+        // JS: button.removeAttribute("zen-paste-and-search");
+        remove_attribute(button, "zen-paste-and-search");
+        // JS: document.l10n.setAttributes(button, "tabs-toolbar-new-tab");
+        set_l10n_attributes(button, "tabs-toolbar-new-tab");
+    }
+}
+
+/// Is `c` inside the ECMAScript `\s` set? The EXACT spec set:
+/// WhiteSpace (TAB VT FF SP NBSP ZWNBSP + the Space_Separator
+/// category) ∪ LineTerminator (LF CR LS PS). NOT the Unicode
+/// White_Space property: U+0085 NEL is White_Space but NOT JS
+/// `\s` (P5f — the Rust regex `\s` WOULD match it; the hand set
+/// avoids the divergence); ZWSP U+200B is NOT `\s` (P5g). The
+/// confirmed members: NBSP (P5h), ZWNBSP (P5i), LS U+2028 (P5j).
+fn is_js_whitespace(c: char) -> bool {
+    matches!(
+        c,
+        // WhiteSpace: TAB VT FF SP NBSP ZWNBSP + USP category.
+        '\t' | '\u{000B}'
+            | '\u{000C}'
+            | '\r'
+            | '\n'
+            | ' '
+            | '\u{A0}'
+            | '\u{FEFF}'
+            | '\u{1680}'
+            | '\u{2000}'
+            ..='\u{200A}' | '\u{202F}'
+            | '\u{205F}' | '\u{3000}'
+        // LineTerminator: LF CR LS PS (LF/CR already above).
+            | '\u{2028}' | '\u{2029}'
+    )
+}
+
+/// The JS `replace(/\s+/g, " ")` collapse: EVERY maximal
+/// whitespace run becomes exactly ONE space — leading (P5b),
+/// trailing (P5c) and all-whitespace (P5d) included.
+fn collapse_js_whitespace(text: &str) -> String {
+    let mut result = String::with_capacity(text.len());
+    let mut prev_ws: Option<bool> = None;
+    for c in text.chars() {
+        let is_ws = is_js_whitespace(c);
+        let prev = prev_ws;
+        prev_ws = Some(is_ws);
+        // A run boundary: the finished run was whitespace and this
+        // char is not → the run's single space precedes the char.
+        if prev == Some(true) && !is_ws {
+            result.push(' ');
+        }
+        if !is_ws {
+            result.push(c);
+        }
+    }
+    // A trailing whitespace run still collapses to one space.
+    if prev_ws == Some(true) {
+        result.push(' ');
+    }
+    result
+}
+
+/// Clean-room `#previewClipboard(clipboard)`
+/// (`ZenSpace.mjs:691-693`, Q2560): the single-line preview —
+/// `clipboard.replace(/\s+/g, " ").substring(0,
+/// MAX_CLIPBOARD_PREVIEW)`. The collapse is the hand JS-`\s` set
+/// (NEL divergence avoided — P5f/P5g); the cap counts UTF-16 CODE
+/// UNITS, not chars: an astral char is TWO units (P5k: 200 units
+/// = 100 emoji) — the port slices via `encode_utf16().take()`;
+/// a mid-pair cut yields a lone surrogate (JS keeps it; the port
+/// maps it to U+FFFD via `from_utf16_lossy` — display-equivalent,
+/// FINDINGS). MAX_CLIPBOARD_PREVIEW = 200 VERBATIM (P6e).
+pub fn preview_clipboard(clipboard: &str) -> String {
+    // JS: return clipboard.replace(/\s+/g, " ")
+    let collapsed = collapse_js_whitespace(clipboard);
+    // JS: .substring(0, MAX_CLIPBOARD_PREVIEW);
+    let units: Vec<u16> = collapsed
+        .encode_utf16()
+        .take(MAX_CLIPBOARD_PREVIEW)
+        .collect();
+    String::from_utf16_lossy(&units)
+}
