@@ -4808,3 +4808,81 @@
 - **Бэкап**: pre_b220_20261218_0615 (manager_lifecycle.rs + mod.rs
   + доки + RESTORE_HEAD e53b9f7); git-отслеживаемые файлы —
   исходное состояние совпадает с HEAD.
+
+## B221 (2026-12-18): ZenGlanceManager.mjs open/configure lifecycle family Q1210+Q1222+Q1270+Q1284+Q1285 — 5 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :208/:387/:1481/:1800/:1814)
+- **Порты**: setup_preferences (:208, s=8 — XPCOMUtils.defineLazyPreferenceGetter
+  c ТРЕМЯ VERBATIM-литералами: «SHOULD_OPEN_EXTERNAL_TABS_IN_GLANCE» +
+  «zen.glance.open-essential-external-links» + false default — 1 нога).
+  configure_new_tab (:387, s=10 — zenDefaultUserContextId hasAttribute
+  GUARD (owner-split: READ currentTab / SET newTab) + «.tab-content»
+  querySelector + appendChild + setAttribute-трио (zen-glance-tab «true» +
+  glance-id ×2 owner'а) — 6/7 ног guard-углом). configure_glance_elements
+  (:1481, s=12 — closest «.browserSidebarContainer» chain + classList
+  «zen-glance-background» add + «zen-glance-overlay» remove +
+  «deck-selected» add (container) + «deck-selected» + «zen-glance-overlay»
+  add (overlay) — 6 ног). open_glance_for_tab (:1800, s=10 —
+  openGlance({url: undefined}, tab, tab.owner) делегация — 1 нога;
+  comment-quirk «No need for triggeringPrincipal here» = ОТСУТСТВУЮЩАЯ
+  опция структурно (шва principal НЕТ). finish_opening_glance (:1814,
+  s=10 — PUBLIC: _invalidateCachedTabs + updateTabsContainers +
+  «zen-glance-overlay» classRemove + clearContainerStyles +
+  animatingFullOpen false + closeGlance({noAnimation: true,
+  skipPermitUnload: true}) + deleteGlance CURRENT id — 7 ног;
+  field-read #currentGlanceID — host-side value flow БЕЗ наблюдаемой
+  ноги).
+- **setAttribute-строковое значение (QUESTIONS #16)**: шв configureNewTab
+  несёт значение &str — DOM setAttribute СТРОИТ каждое значение (JS
+  `true`-нога → «true»; glance-id → десятичная форма); один шв ×4
+  вызова → FnMut (E0596-урок: mut-объявление обязательно при
+  повторных вызовах — class_add ×4 / class_remove ×1 в
+  configure_glance_elements тоже).
+- **Кластер**: 5 порта; размеры 8/10/12/10/10 (configure_glance_elements
+  12 — border; тело ПЛОСКОЕ 6-ногая classlist-цепь) — flat-family-default
+  (QUESTIONS #16); определения единственны (#setupPreferences 1 def +
+  callsite :49; #configureNewTab 1 def + callsite :353;
+  #configureGlanceElements 1 def + callsite :1474; #openGlanceForTab
+  1 def + callsite :1788; finishOpeningGlance 1 def + callsites
+  :1864/:1870/:1875 — PUBLIC API).
+- **Аудит**: три раздельных прогона дали побайтово равные
+  потоки; счётчик восходящих переключений — 5
+  (Q1210/Q1222/Q1270/Q1284/Q1285); нисходящие отсутствуют;
+  DONE перешёл 920→925; NS — 2293→2288; citation_r4 691→696
+  (+5 — цитационный); done_unique=194 + mirror_r2=20 — БЕЗ ДРЕЙФА.
+  Атрибуция manager_lifecycle.rs:441/:465/:507/:540/:563 (sed сверена;
+  файл 594 строки).
+- **compare-progress из корня**: 2655/1169/91/957/1686 (44.03%) —
+  прибавка Rust +5 (все пять имён — НОВЫЕ); строгая дробь 91
+  не сдвинулась (camel-split-имена); нормализованных +5
+  (952→957).
+- **Тесты**: +45 тестов в 5 НОВЫХ бинах (880→885; suite 6922→6967/0):
+  по 9 на функцию — эталон внутри теста + порядок ног +
+  VERBATIM-литералы («SHOULD_OPEN_EXTERNAL_TABS_IN_GLANCE»/
+  «zen.glance.open-essential-external-links»/false/
+  «zenDefaultUserContextId»/«zen-glance-tab»/«glance-id» ×2/
+  «.tab-content»/4 class-литерала/«zen-glance-overlay»/url=undefined/
+  closeGlance true-true) + guard-углы (ucid-true 7 ног / ucid-false 6)
+  + owner-split ucid (read currentTab / set newTab) + deck-selected
+  обоих owner'ов + glance-id-пара owner'ов + delete-carries-current-id
+  + overlay-remove-before-clear + literal-leg counts + purity ×1000 +
+  security (u64::MAX + zero; harness wrapping_add — overflow-урок).
+- **Врата B221** (сквозная строка с номерами-хвостами — пятнадцатая
+  структура): fmt чист + fmt --check (вход 1); check 119 (вход 2);
+  clippy 192 — ПОСЛЕ фикса doc_lazy_continuation ×4 в
+  finish_opening_glance doc-блоке (строки «+ the…» в начале —
+  lazy-continuation списка → «+» перенесён на конец предыдущей
+  строки) + #[allow(clippy::too_many_arguments)] ×1 (10/7) (вход 3);
+  suite 6967/0 (вход 4); audit ×3 identical +5 флипов (вход 5);
+  cp 44.03% (вход 6); audit 3 allowed + deny ok (вход 7); network 0
+  + self-test ok (вход 8); originals 0/0 (вход 9); deepscan
+  UNIQ==baseline8 + bad пусто (вход 10); dup default 0 (вход 11);
+  --check-function ×5 exit-0 dup=0 (вход 12).
+- **Проба**: b221_probe.js (Node v24) — PROBE_OK с первого прогона
+  (модели сверены с source ДО порта).
+- **Уроки**: (1) E0596 — повторные вызовы шва → mut-объявление
+  (set_attribute/class_add/class_remove); (2) E0308 — bool-значение
+  шва vs &str у glance-id-ног → строковое значение шва (DOM-форма);
+  (3) harness-overflow u64::MAX + 1000 → wrapping_add; (4) индекс
+  ноги при guard-false сдвигается (appendChild 3→2).
+- **Бэкап**: pre_b221_20261218_0624 (manager_lifecycle.rs + mod.rs
+  + доки + RESTORE_HEAD d931070); исходное состояние git-отслеживаемых
+  файлов совпадает с HEAD.

@@ -424,3 +424,171 @@ pub fn handle_zen_folder_pinning_for_split(
         pin_tab(current_tab);
     }
 }
+
+// --- B221: the open/configure lifecycle family (ZenGlanceManager.mjs
+// --- :208/:387/:1481/:1800/:1814) — Q1210/Q1222/Q1270/Q1284/
+// --- Q1285 — 5 ports (tail of manager_lifecycle.rs). Sizes
+// --- 8/10/12/10/10 — у easy-прокси (configure_glance_elements 12
+// --- — border) — flat-family default (QUESTIONS #16 precedent;
+// --- probe b221_probe.js PROBE_OK).
+
+/// Clean-room port: the lazy-preference setup
+/// (`#setupPreferences()` — `src/zen/glance/ZenGlanceManager.mjs:208`,
+/// Q1210 — size 8): the XPCOMUtils.defineLazyPreferenceGetter with
+/// the THREE VERBATIM literals (the JS constant name + the pref
+/// path + the false default) — 1 leg (probe P1). The
+/// leading-`#` dropped (B171).
+pub fn setup_preferences(
+    lazy_pref: u64,
+    define_lazy_preference_getter: impl FnOnce(u64, &str, &str, bool),
+) {
+    // JS: XPCOMUtils.defineLazyPreferenceGetter(this._lazyPref,
+    // "SHOULD_OPEN_EXTERNAL_TABS_IN_GLANCE",
+    // "zen.glance.open-essential-external-links", false); — ALL
+    // THREE literals VERBATIM (the port owns them; the seam
+    // carries them).
+    define_lazy_preference_getter(
+        lazy_pref,
+        "SHOULD_OPEN_EXTERNAL_TABS_IN_GLANCE",
+        "zen.glance.open-essential-external-links",
+        false,
+    );
+}
+
+/// Clean-room port: the new-tab configurator
+/// (`#configureNewTab(newTab, currentTab, glanceId)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:387`, Q1222 — size 10):
+/// the zenDefaultUserContextId hasAttribute GUARD (the conditional
+/// set) + the «.tab-content» querySelector + the appendChild +
+/// the setAttribute trio (zen-glance-tab + glance-id ×2 owners) —
+/// 6/7 legs (probe P2 witnesses). The leading-`#` dropped (B171).
+pub fn configure_new_tab(
+    new_tab: u64,
+    current_tab: u64,
+    glance_id: u64,
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    // The VALUE is a STRING — the DOM setAttribute stringifies
+    // every value (the JS `true` leg carries «true»; the id leg
+    // carries the decimal form). One seam, four calls → FnMut.
+    mut set_attribute: impl FnMut(u64, &str, &str),
+    query_content: impl FnOnce(u64, &str) -> u64,
+    append_child: impl FnOnce(u64, u64),
+) {
+    // JS: if (currentTab.hasAttribute("zenDefaultUserContextId")) {
+    // newTab.setAttribute("zenDefaultUserContextId", true); } —
+    // the GUARD first (the VERBATIM attr literal ×2).
+    if has_attribute(current_tab, "zenDefaultUserContextId") {
+        set_attribute(new_tab, "zenDefaultUserContextId", "true");
+    }
+    // JS: currentTab.querySelector(".tab-content").appendChild(newTab);
+    // — the VERBATIM selector (the host resolves the chain; the
+    // appendChild carries the CONTENT element + the new tab).
+    let content = query_content(current_tab, ".tab-content");
+    append_child(content, new_tab);
+    // JS: newTab.setAttribute("zen-glance-tab", true);
+    set_attribute(new_tab, "zen-glance-tab", "true");
+    // JS: newTab.setAttribute("glance-id", glanceId); — the
+    // decimal string form (the seam carries the stringified id).
+    let glance_id_str = glance_id.to_string();
+    set_attribute(new_tab, "glance-id", &glance_id_str);
+    // JS: currentTab.setAttribute("glance-id", glanceId); — the
+    // SECOND owner (the current tab — the pair).
+    set_attribute(current_tab, "glance-id", &glance_id_str);
+}
+
+/// Clean-room port: the glance-elements configurator
+/// (`#configureGlanceElements()` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1481`, Q1270 — size 12):
+/// the closest «.browserSidebarContainer» chain + the classList
+/// add «zen-glance-background» + remove «zen-glance-overlay» +
+/// add «deck-selected» (container) + add «deck-selected» +
+/// add «zen-glance-overlay» (overlay) — 6 legs (probe P3). The
+/// leading-`#` dropped (B171).
+pub fn configure_glance_elements(
+    parent_tab: u64,
+    overlay: u64,
+    closest_sidebar: impl FnOnce(u64, &str) -> u64,
+    // Both class seams run MULTIPLE times (add ×4 / remove ×1)
+    // → FnMut declared mut.
+    mut class_add: impl FnMut(u64, &str),
+    mut class_remove: impl FnMut(u64, &str),
+) {
+    // JS: const parentBrowserContainer = this.#currentParentTab
+    // .linkedBrowser.closest(".browserSidebarContainer"); — the
+    // chain (the host resolves linkedBrowser.closest internally).
+    let container = closest_sidebar(parent_tab, ".browserSidebarContainer");
+    // JS: parentBrowserContainer.classList.add("zen-glance-background");
+    class_add(container, "zen-glance-background");
+    // JS: parentBrowserContainer.classList.remove("zen-glance-overlay");
+    class_remove(container, "zen-glance-overlay");
+    // JS: parentBrowserContainer.classList.add("deck-selected");
+    class_add(container, "deck-selected");
+    // JS: this.overlay.classList.add("deck-selected");
+    class_add(overlay, "deck-selected");
+    // JS: this.overlay.classList.add("zen-glance-overlay");
+    class_add(overlay, "zen-glance-overlay");
+}
+
+/// Clean-room port: the tab-open delegation
+/// (`#openGlanceForTab(tab)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1800`, Q1284 — size 10):
+/// the openGlance({url: undefined}, tab, tab.owner) delegation —
+/// 1 leg (probe P4). The comment quirk «No need for
+/// triggeringPrincipal here» documents the ABSENT option (the
+/// port owns the shape — the url is the VERBATIM undefined/None).
+/// The leading-`#` dropped (B171).
+pub fn open_glance_for_tab(
+    tab: u64,
+    tab_owner: u64,
+    open_glance: impl FnOnce(Option<u64>, u64, u64),
+) {
+    // JS: this.openGlance({ url: undefined,
+    // // No need for triggeringPrincipal here }, tab, tab.owner);
+    // — the {url: undefined} VERBATIM (the None shape; the
+    // triggeringPrincipal is ABSENT — the comment quirk).
+    open_glance(None, tab, tab_owner);
+}
+
+/// Clean-room port: the opening finisher
+/// (`finishOpeningGlance()` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1814`, Q1285 — size 10 —
+/// PUBLIC method): the _invalidateCachedTabs + the
+/// updateTabsContainers + the «zen-glance-overlay» class removal +
+/// the clearContainerStyles + the animatingFullOpen false + the
+/// closeGlance({noAnimation: true, skipPermitUnload: true}) + the
+/// deleteGlance of the CURRENT id — 7 legs (probe P5; the
+/// `const glanceID = this.#currentGlanceID` read is a host-side
+/// value flow — NO observable leg).
+#[allow(clippy::too_many_arguments)]
+pub fn finish_opening_glance(
+    overlay: u64,
+    browser_wrapper: u64,
+    current_glance_id: u64,
+    invalidate_cached_tabs: impl FnOnce(),
+    update_tabs_containers: impl FnOnce(),
+    class_remove: impl FnOnce(u64, &str),
+    clear_container_styles: impl FnOnce(u64),
+    set_animating_full_open: impl FnOnce(bool),
+    close_glance: impl FnOnce(bool, bool),
+    delete_glance: impl FnOnce(u64),
+) {
+    // JS: gBrowser.tabContainer._invalidateCachedTabs();
+    invalidate_cached_tabs();
+    // JS: gZenWorkspaces.updateTabsContainers();
+    update_tabs_containers();
+    // JS: this.overlay.classList.remove("zen-glance-overlay");
+    class_remove(overlay, "zen-glance-overlay");
+    // JS: this.#clearContainerStyles(this.browserWrapper); — the
+    // B219/B220-family sibling.
+    clear_container_styles(browser_wrapper);
+    // JS: this.animatingFullOpen = false; — the VERBATIM false.
+    set_animating_full_open(false);
+    // JS: const glanceID = this.#currentGlanceID; — the field read
+    // (host-side value flow — NO observable leg; the delete leg
+    // carries it).
+    // JS: this.closeGlance({ noAnimation: true, skipPermitUnload: true });
+    // — the VERBATIM option pair (the port owns the literals).
+    close_glance(true, true);
+    // JS: this.#deleteGlance(glanceID); — the CURRENT id.
+    delete_glance(current_glance_id);
+}
