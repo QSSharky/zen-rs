@@ -2130,3 +2130,53 @@
 - **cp**: 2655/**993**/**84**/**786**/**1857** (37.36%→**37.40%**) — Rust +1
   (define_lazy_getter — ОДНО имя на два модуля, дедуп).
 - **Бэкап**: pre_b179_20261217_1924 (6 файлов + RESTORE_HEAD 50e3e9d).
+
+## B180 (2026-12-17): migration-семья Q0922+Q0923+Q0924+Q0925 — 4 порта / 5 файла (easy-кластер 4 fn; TYPO-кварк воспроизведён ВЕРНОСТИБНО)
+- **Кластер**: steps V2-V5 из ZenUIMigration.sys.mjs — :128 platform-gate (size 5) + :134
+  accent-color-gate (9) + :144 spelling-fix (7) + :152 closed-callout-write (3). Полная семья
+  Q0921-Q0929 (9 шагов): V1 (:93, size 34 — profileDir.clone/append файловые операции +
+  console.warn + shouldRestart — medium, отложен), V6 (:156, 37 — async-диалог SessionStore
+  promise + confirmEx — отложен), V7/V8/V9 (13/11/15 — кандидаты B181+). Имена _migrateV2..V5
+  УНИКАЛЬНЫ (multiplicity 1) → Rust migrate_v2..v5 (leading-underscore DROPPED — B171/B173
+  прецедент); коллизий нет (имена свободны — проверено grep).
+- **Дом**: ui_migration.rs — established home (Q0774 clear_variables + Q0916 getter уже там;
+  B173 module-split ui_migration_set.rs НЕ тронут). mod.rs НЕ менялся — V2-V5 не get/set-пара,
+  реэкспорт не нужен (тесты full-path).
+- **КВАРКИ (записаны, не исправлены)**: (1) V2 — EXACT case-sensitive сравнение платформ
+  («Linux»/«LINUX»/«linux » FIRES — !== строгое); AppConstants.platform = bare chrome global
+  (FFI-side, как Services — module-header наблюдение) → инъекция как data-параметр; (2) V3 —
+  startsWith = PREFIX не равенство («systemAccent» FIRES; «xsystem»/«System» silent); ОДИН
+  ключ читается И пишется (SINGLE SOURCE const ACCENT_COLOR_PREF — B178 STORE_URL прецедент);
+  (3) V4 — TYPO «zen.theme.use-SYSYEM-colors» в ОРИГИНАЛЕ (read-адрес старой опечатки) —
+  воспроизведён ВЕРНОСТИБНО (порт ЧИТАЕТ опечатанный адрес — recorded not fixed); UNCONDITIONAL
+  write (missing-read default false → всё равно пишет false); порядок evaluation get→set
+  (JS argument order = Rust argument order); (4) V5 — ПОЛНОСТЬЮ ЗАКРЫТ (нет data-параметра —
+  инъекция не выразима).
+- **Порты**: seam-сигнатуры по house-стилю (share::enabled / migration_version прецеденты):
+  migrate_v2(platform: &str, set_int_pref: impl FnOnce(&str, i32)); migrate_v3(get_string_pref
+  + set_string_pref); migrate_v4(get_bool_pref + set_bool_pref); migrate_v5(set_bool_pref).
+  Все — NO return (JS undefined → ()). Литералы port-owned: «zen.theme.gradient-legacy-
+  version»/0; «zen.theme.accent-color»/«AccentColor»; «zen.theme.use-sysyem-colors» (TYPO)/
+  «zen.theme.use-system-colors»; «zen.site-data-panel.show-callout»/true.
+- **АУДИТ**: ×3 byte-identical (md5 29c91ffe); DIFF — РОВНО 4 флипа, НОЛЬ побочных (V1/V6-V9
+  не тронуты — family name-варианты не кросс-матчатся); атрибуция: все 4 → ui_migration.rs
+  (:76/:104/:135/:161) ✓.
+- **Probe**: /tmp/opencode/b180_probe.js G1-G3/S1-S4/T1-T3/C1-C2+P-L+P-T2 — PROBE_OK с
+  первого запуска. УРОК P-L: V3-конвергенция — персистящая host-модель: после первого fire
+  значение «AccentColor» не имеет префикса «system» → 1000 чтений + 1 запись (не 2000); сам
+  порт stateless (шов инжектится на каждый вызов) — тест-пурита использует фикс-ответ.
+- **Tests**: +28 в 4 НОВЫХ бинах (697→701) ×7 каждый: V2 (linux-silent/verbatim/case-quirk/
+  reference-match/purity ×1000/seam-literals/security-platform-as-data) + V3 (fires/prefix-
+  not-equality/silents/read-literals/reference-fragment/purity/security-write-value-port-
+  owned) + V4 (true-writes/unconditional-false/typo-key+order/corrected-distinct/reference/
+  purity/security-bool-surface) + V5 (one-write/literal-verbatim/no-return/reference/purity/
+  family-distinct-fullpath/security-seam-only).
+- **ТЕСТ-САЙД УРОКИ**: (1) host()-tuple-return с OWNED-захватами (Option<String>) — E0700 нет
+  (B178 урок применён: owned не borrowed); (2) use-after-move в assert-сообщении (v.clone());
+  (3) fragment-reference JOINER-баг («zen.theme»+«-»+«accent-color» → неверный ключ) — пойман
+  sanity-assert'ом ДО сравнения — урок: fragment-референс обязан ассертить склейку.
+- **Queue**: DONE 743→**747**, NS 2470→**2466** (ровно +4/−4, ложный DONE=0); md5
+  eda83089→29c91ffe; 3213 continuous.
+- **cp**: 2655/**997**/**84**/**790**/**1853** (37.40%→**37.55%**) — Rust +4 (все четыре
+  новых pub-имена).
+- **Бэкап**: pre_b180_20261217_1935 (6 файлов + RESTORE_HEAD 878d1a5).

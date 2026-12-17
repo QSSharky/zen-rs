@@ -56,3 +56,109 @@ pub fn migration_version(get_int_pref: impl FnOnce(&str, i32) -> i32) -> i32 {
     // JS: return Services.prefs.getIntPref(this.PREF_NAME, 0);
     get_int_pref(PREF_NAME, 0)
 }
+
+// --- Q0922: _migrateV2 (ZenUIMigration.sys.mjs:128) ---
+
+/// Clean-room port: migration step V2 (`_migrateV2()`,
+/// `src/zen/common/sys/ZenUIMigration.sys.mjs:128`, Q0922 —
+/// size 5): the platform gate — when `AppConstants.platform`
+/// is NOT «linux» the gradient-legacy pref is reset to `0`.
+/// The comparison is EXACT (case-sensitive): «Linux» FIRES the
+/// write (probe G3 — recorded, not fixed); the empty platform
+/// fires too (probe G3b). `AppConstants.platform` is a bare
+/// chrome global (FFI-side, like `Services` — the module-header
+/// observation); the port injects the platform string as data.
+/// The dotted key + the value `0` are port-owned literals
+/// (probe G2). NO return (JS undefined → `()`). The
+/// leading-underscore private convention is DROPPED by the port
+/// (the `_isOwner` B171 precedent). Probe b180_probe.js
+/// G1–G3, P-L, P-T2.
+pub fn migrate_v2(platform: &str, set_int_pref: impl FnOnce(&str, i32)) {
+    // JS: if (AppConstants.platform !== "linux") {
+    //       Services.prefs.setIntPref("zen.theme.gradient-legacy-version", 0);
+    //     }
+    if platform != "linux" {
+        set_int_pref("zen.theme.gradient-legacy-version", 0);
+    }
+}
+
+// --- Q0923: _migrateV3 (ZenUIMigration.sys.mjs:134) ---
+
+/// The accent-color pref key — the SAME key is READ (with the
+/// empty-string default) and WRITTEN (the SINGLE SOURCE — the
+/// B178 STORE_URL precedent).
+const ACCENT_COLOR_PREF: &str = "zen.theme.accent-color";
+
+/// Clean-room port: migration step V3 (`_migrateV3()`,
+/// `src/zen/common/sys/ZenUIMigration.sys.mjs:134`, Q0923 —
+/// size 9): the accent-color gate — when the stored value
+/// `startsWith("system")` the SAME key is rewritten to the
+/// literal «AccentColor». `startsWith` is a PREFIX test, NOT
+/// equality — «systemAccent» FIRES (probe S2 — recorded
+/// quirk); «System» (case) and «xsystem» stay SILENT (probe
+/// S3). The read default is the empty string (probe S4 — a
+/// missing key reads "" → silent). The written VALUE is
+/// port-owned — the read value never flows into it (no
+/// injection path). NO return. Probe b180_probe.js S1–S4,
+/// P-L, P-T2.
+pub fn migrate_v3(
+    get_string_pref: impl FnOnce(&str, &str) -> String,
+    set_string_pref: impl FnOnce(&str, &str),
+) {
+    // JS: if (Services.prefs.getStringPref("zen.theme.accent-color", "").startsWith("system")) {
+    //       Services.prefs.setStringPref("zen.theme.accent-color", "AccentColor");
+    //     }
+    if get_string_pref(ACCENT_COLOR_PREF, "").starts_with("system") {
+        set_string_pref(ACCENT_COLOR_PREF, "AccentColor");
+    }
+}
+
+// --- Q0924: _migrateV4 (ZenUIMigration.sys.mjs:144) ---
+
+/// The MISSPELLED legacy key — the typo «sysyem» is in the
+/// ORIGINAL (the read address of the old mistyped pref);
+/// RECORDED, not fixed (the port reproduces it faithfully).
+const MISSPELLED_THEME_PREF: &str = "zen.theme.use-sysyem-colors";
+/// The corrected key — the WRITE target of the spelling fix.
+const SYSTEM_COLORS_PREF: &str = "zen.theme.use-system-colors";
+
+/// Clean-room port: migration step V4 (`_migrateV4()`,
+/// `src/zen/common/sys/ZenUIMigration.sys.mjs:144`, Q0924 —
+/// size 7): the spelling fix — the value of the MISSPELLED key
+/// (read with the `false` default) is written to the CORRECTED
+/// key. The write is UNCONDITIONAL — a missing read (false
+/// default) still WRITES false (probe T3). The JS argument
+/// evaluation order: the read happens FIRST, the write second
+/// (probe T2 — the Rust argument evaluation matches). Both
+/// keys are port-owned literals — the typo included (probe
+/// T2/P-T2). NO return. Probe b180_probe.js T1–T3, P-L, P-T2.
+pub fn migrate_v4(
+    get_bool_pref: impl FnOnce(&str, bool) -> bool,
+    set_bool_pref: impl FnOnce(&str, bool),
+) {
+    // JS: Services.prefs.setBoolPref(
+    //       "zen.theme.use-system-colors",
+    //       Services.prefs.getBoolPref("zen.theme.use-sysyem-colors", false)
+    //     );
+    set_bool_pref(
+        SYSTEM_COLORS_PREF,
+        get_bool_pref(MISSPELLED_THEME_PREF, false),
+    );
+}
+
+// --- Q0925: _migrateV5 (ZenUIMigration.sys.mjs:152) ---
+
+/// Clean-room port: migration step V5 (`_migrateV5()`,
+/// `src/zen/common/sys/ZenUIMigration.sys.mjs:152`, Q0925 —
+/// size 3): the closed write —
+/// `setBoolPref("zen.site-data-panel.show-callout", true)`.
+/// The port is FULLY CLOSED: no data parameter exists — only
+/// the seam (an injection-shaped value is not even
+/// expressible, probe C1/C2). Exactly ONE write per invocation;
+/// the key and the value `true` are port-owned literals. NO
+/// return (JS undefined → `()`). Probe b180_probe.js C1–C2,
+/// P-L, P-T2.
+pub fn migrate_v5(set_bool_pref: impl FnOnce(&str, bool)) {
+    // JS: Services.prefs.setBoolPref("zen.site-data-panel.show-callout", true);
+    set_bool_pref("zen.site-data-panel.show-callout", true);
+}
