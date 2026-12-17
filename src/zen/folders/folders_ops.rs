@@ -972,3 +972,180 @@ pub fn is_inside_collapsed_subfolder(
     }
     false
 }
+
+/// Clean-room `map` (Q1173 — `src/zen/folders/ZenFolders.mjs:1527`,
+/// size 30): the collectGroupItems map CALLBACK — the per-item
+/// normalizer. The `folders` map is PORT-OWNED by the OUTER
+/// function and passed by `&mut` (the JS closure CAPTURE — the
+/// first-seen key wins, the undefined key LEGAL — the JS Map).
+/// The Q1171 sibling `should_tab_be_active` is FAMILY-COMPOSED
+/// (the B159/B150 precedent — the four seams forwarded with
+/// `&mut` reborrows). The `item.group` reads: ONE read in the
+/// map body (the host contract — the property is stable within
+/// the synchronous callback — the B160 precedent; the family's
+/// `tab.group` read is a SEPARATE seam call — the JS reads it
+/// there too). The falsy-collapse: an absent group/id arrives as
+/// None (the host contract — non-zero handles; a JS-zero id
+/// would be falsy — documented, FINDINGS). Probe b161_probe.js
+/// C3–C9.
+#[allow(clippy::too_many_arguments)] // 14 args — the flat-seams convention.
+pub fn map(
+    item: u64,
+    group: u64,
+    folders: &mut std::collections::HashMap<Option<u64>, Option<u64>>,
+    mut has_attribute: impl FnMut(u64, &str) -> bool,
+    mut get_group: impl FnMut(u64) -> Option<u64>,
+    mut get_multiselected: impl FnMut(u64) -> bool,
+    mut get_selected: impl FnMut(u64) -> bool,
+    mut get_id: impl FnMut(u64) -> Option<u64>,
+    mut get_first_active_group: impl FnMut(u64) -> Option<u64>,
+    mut is_tab_group_label: impl FnMut(u64) -> bool,
+    mut get_parent_element: impl FnMut(u64) -> u64,
+    mut push_selected_tab: impl FnMut(u64),
+    mut add_split_view_id: impl FnMut(u64),
+    mut add_active_folder_id: impl FnMut(u64),
+) -> (u64, Option<u64>, Option<u64>) {
+    // JS: const isSplitView = item.group?.hasAttribute?.("split-view-group");
+    // (the ?. short-circuit: an absent group → NO attribute probe
+    // → FALSE; the VERBATIM literal — the B143/B145 convention.)
+    let item_group_opt = get_group(item);
+    let is_split_view = match item_group_opt {
+        Some(g) => has_attribute(g, "split-view-group"),
+        None => false,
+    };
+    // JS: const itemGroup = isSplitView ? item.group.group : item.group;
+    let item_group = if is_split_view {
+        item_group_opt.and_then(&mut get_group)
+    } else {
+        item_group_opt
+    };
+    // JS: if (!folders.has(itemGroup?.id)) {
+    //       folders.set(itemGroup?.id, itemGroup?.activeGroups[0]);
+    //     }
+    // (the undefined key LEGAL — the JS Map; the FIRST-seen key
+    // wins; the value read ONLY at set-time — or_insert_with is
+    // LAZY (the JS set-time semantics).)
+    let key = item_group.and_then(&mut get_id);
+    folders.entry(key).or_insert_with(|| match item_group {
+        Some(g) => get_first_active_group(g),
+        None => None,
+    });
+    // JS: const lastActiveFolder = folders.get(itemGroup?.id);
+    //     const activeFolderId = lastActiveFolder?.id;
+    // (the flatten: the absent key AND the stored undefined
+    // BOTH collapse to None — the JS optional chain.)
+    let last_active_folder = folders.get(&key).copied().flatten();
+    let active_folder_id = last_active_folder.and_then(&mut get_id);
+    // JS: const splitViewId = isSplitView ? item?.group?.id : null;
+    // (the item.group id — NOT itemGroup's!)
+    let split_view_id = if is_split_view {
+        item_group_opt.and_then(&mut get_id)
+    } else {
+        None
+    };
+    // JS: if (this.#shouldTabBeActive(item, group)) {
+    //       selectedTabs.push(item);
+    //       if (splitViewId) { splitViewIds.add(splitViewId); }
+    //       if (activeFolderId) { activeFoldersIds.add(activeFolderId); }
+    //     }
+    // (the Q1171 sibling FAMILY-COMPOSED — the four seams
+    // forwarded with &mut reborrows, the B159 filter precedent.)
+    let active = should_tab_be_active(
+        item,
+        group,
+        &mut get_multiselected,
+        &mut get_selected,
+        &mut has_attribute,
+        &mut get_group,
+    );
+    if active {
+        push_selected_tab(item);
+        // (the JS truthiness: the falsy ids arrive as None —
+        // the host contract above.)
+        if let Some(id) = split_view_id {
+            add_split_view_id(id);
+        }
+        if let Some(id) = active_folder_id {
+            add_active_folder_id(id);
+        }
+    }
+    // JS: if (gBrowser.isTabGroupLabel(item)) {
+    //       if (isSplitView) { item = item.group; }
+    //       else { item = item.parentElement; }
+    //     }
+    // (the host contract: the label's group/parent always
+    // exists.)
+    let mut result_item = item;
+    if is_tab_group_label(item) {
+        result_item = if is_split_view {
+            item_group_opt.unwrap_or(item)
+        } else {
+            get_parent_element(item)
+        };
+    }
+    // JS: return { item, splitViewId, activeFolderId };
+    (result_item, split_view_id, active_folder_id)
+}
+
+/// Clean-room `#collectGroupItems(group, opts = {})` (Q1172 —
+/// `src/zen/folders/ZenFolders.mjs:1518`, size 40): the child
+/// item collector — the opts destructure (the THREE accumulators
+/// — the host-provided arrays/sets; the JS defaults (empty) are
+/// the host's concern), the PORT-OWNED `folders` map, the
+/// filter (the VERBATIM «zen-empty-tab» literal) COMPLETING
+/// before ANY map read (the Q1169 P8 precedent), then the Q1173
+/// map callback per item (the same module). The returned
+/// triples: (item, splitViewId, activeFolderId) in item order.
+/// Probe b161_probe.js C1–C2, C10.
+#[allow(clippy::too_many_arguments)] // 13 args — the flat-seams convention.
+pub fn collect_group_items(
+    group: u64,
+    get_child_groups_and_tabs: impl Fn(u64) -> Vec<u64>,
+    mut has_attribute: impl FnMut(u64, &str) -> bool,
+    mut get_group: impl FnMut(u64) -> Option<u64>,
+    mut get_multiselected: impl FnMut(u64) -> bool,
+    mut get_selected: impl FnMut(u64) -> bool,
+    mut get_id: impl FnMut(u64) -> Option<u64>,
+    mut get_first_active_group: impl FnMut(u64) -> Option<u64>,
+    mut is_tab_group_label: impl FnMut(u64) -> bool,
+    mut get_parent_element: impl FnMut(u64) -> u64,
+    mut push_selected_tab: impl FnMut(u64),
+    mut add_split_view_id: impl FnMut(u64),
+    mut add_active_folder_id: impl FnMut(u64),
+) -> Vec<(u64, Option<u64>, Option<u64>)> {
+    // JS: const folders = new Map(); (PORT-OWNED.)
+    let mut folders: std::collections::HashMap<Option<u64>, Option<u64>> =
+        std::collections::HashMap::new();
+    // JS: group.childGroupsAndTabs
+    let child_items = get_child_groups_and_tabs(group);
+    // JS: .filter(item => !item.hasAttribute("zen-empty-tab"))
+    // (the filter COMPLETES before ANY map read — the Q1169 P8
+    // precedent; the VERBATIM literal.)
+    let mut items: Vec<u64> = Vec::new();
+    for &item in &child_items {
+        if !has_attribute(item, "zen-empty-tab") {
+            items.push(item);
+        }
+    }
+    // JS: .map(item => {...}) — the Q1173 callback per item.
+    let mut result: Vec<(u64, Option<u64>, Option<u64>)> = Vec::new();
+    for &item in &items {
+        result.push(map(
+            item,
+            group,
+            &mut folders,
+            &mut has_attribute,
+            &mut get_group,
+            &mut get_multiselected,
+            &mut get_selected,
+            &mut get_id,
+            &mut get_first_active_group,
+            &mut is_tab_group_label,
+            &mut get_parent_element,
+            &mut push_selected_tab,
+            &mut add_split_view_id,
+            &mut add_active_folder_id,
+        ));
+    }
+    result
+}

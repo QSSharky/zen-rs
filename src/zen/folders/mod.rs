@@ -31,11 +31,15 @@ pub use folder_component::ZenFolderComponent;
 pub use folders_manager::ZenFoldersManager;
 pub use folders_ops::{
     animate_group_move, animation_finished, calculate_height_shift, can_drop_element,
-    cancel_popup_timer, depth, finished_animating, flush_collapsed_relayout,
+    cancel_popup_timer, collect_group_items, depth, finished_animating, flush_collapsed_relayout,
     group_is_collapsible_pins, is_inside_collapsed_subfolder, measure, measure_collapsed_shift,
     normalize_group_items, queue_collapsed_relayout, relayout_collapsed_folders, reveal_folder,
     set_all_folders_collapsed, settle_animation, should_tab_be_active, style_cleanup,
 };
+// B161: map (Q1173 — the collectGroupItems map callback) lives in
+// folders_ops but is NOT folders-level re-exported — a `map` is
+// already re-exported/defined (callbacks_ops Q1146; boosts
+// candidates); module-path access only, the B145/B150 precedent.
 // B150: promise (Q1140 — the #animationFinished executor) lives in
 // folders_ops but is NOT folders-level re-exported — a `promise`
 // is already re-exported from mods (marketplace Q0013) via the
