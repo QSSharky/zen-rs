@@ -96,7 +96,15 @@
 //!   counterparts are ALL stubs demotes — stub signals: `// Mocked` line
 //!   marker in the raw rewrite body, no-op pattern, micro body (<= 3 tokens
 //!   with similarity < 0.2 against an original of >= 4 tokens), declaration-
-//!   only (trait declaration without impl). R4: a test-file origin citation
+//!   only (trait declaration without impl). The micro-body signal is waived
+//!   per candidate only when BOTH hold (B175): a test-origin citation
+//!   confirms the row, AND the candidate's OWN doc comment claims this
+//!   row's file:line — the citation is direct evidence while the micro
+//!   rule is lexical-only (a faithful one-line mirror scores ~0 on
+//!   vocabulary alone — the Q1228/Q1229 lesson), and the doc claim keeps
+//!   cross-module name collisions from confirming a row through another
+//!   file's port (the Q1803/Q1881/Q1893 lesson); every other signal
+//!   demotes unconditionally. R4: a test-file origin citation
 //!   (comment-line `file:line[-line]` + the canonical name as a full segment
 //!   of the test's `use rewritten_rust::...` imports) confirms; colliding
 //!   names otherwise confirm via a UNIQUE body-similarity winner >= 0.60
@@ -325,6 +333,13 @@ pub struct Occ {
     /// the marker, so the scan runs over the raw text). Rewrite side only;
     /// always `false` for original occurrences.
     pub stub_marked: bool,
+    /// B175 port-side origin claim: the original `basename:LINE[-LINE]`
+    /// citations found in the contiguous comment/attribute block directly
+    /// above this occurrence (the doc comment). Rewrite side only; always
+    /// empty for original occurrences. Feeds the refined R3 micro-body
+    /// waiver (a cited row whose candidate port's own doc claims THIS
+    /// row's line keeps the micro signal waived).
+    pub doc_cites: Vec<(String, usize, usize)>,
 }
 
 /// Comment-line blanking over the `clean_js_text` output (verbatim
@@ -500,6 +515,7 @@ fn iter_original(repo_root: &Path) -> ToolResult<Vec<Occ>> {
                 size,
                 body,
                 stub_marked: false,
+                doc_cites: Vec::new(),
             });
         }
     }
@@ -565,6 +581,38 @@ fn iter_rewritten(repo_root: &Path) -> ToolResult<Vec<Occ>> {
                 };
                 marker_lines.iter().any(|&m| line <= m && m <= hi)
             };
+            // B175 port-side origin claim: the contiguous comment block
+            // directly above the fn line (attribute lines are skipped —
+            // they sit between the doc and the signature), scanned for
+            // original `basename:LINE[-LINE]` citations over the RAW text.
+            let raw_lines = py_splitlines(&raw);
+            let mut doc_cites: Vec<(String, usize, usize)> = Vec::new();
+            let mut up = line as i64 - 2; // 0-based index of the line above
+            while up >= 0 {
+                let l = raw_lines[up as usize].trim_start();
+                if l.starts_with('#') {
+                    up -= 1;
+                    continue;
+                }
+                if l.starts_with("//") || l.starts_with('*') || l.starts_with("/*") {
+                    for caps in rx.cite.captures_iter(l) {
+                        let (Some(b), Some(n1)) = (caps.get(1), caps.get(2)) else {
+                            continue;
+                        };
+                        let Ok(l1) = n1.as_str().parse::<usize>() else {
+                            continue;
+                        };
+                        let l2 = caps
+                            .get(3)
+                            .and_then(|m| m.as_str().parse::<usize>().ok())
+                            .unwrap_or(l1);
+                        doc_cites.push((b.as_str().to_string(), l1, l2));
+                    }
+                    up -= 1;
+                } else {
+                    break;
+                }
+            }
             out.push(Occ {
                 name: name.to_string(),
                 rel: rel.clone(),
@@ -572,6 +620,7 @@ fn iter_rewritten(repo_root: &Path) -> ToolResult<Vec<Occ>> {
                 size,
                 body,
                 stub_marked,
+                doc_cites,
             });
         }
     }
@@ -1048,6 +1097,20 @@ fn audit_row(
             // R3 stub signals per match: declaration-only (size 0), mock
             // marker, no-op pattern, micro body (<= 3 tokens with
             // similarity < 0.2 against an original of >= 4 tokens).
+            // B175: the micro-body signal is the WEAKEST one (lexical
+            // only) — it is waived for a candidate port only when BOTH
+            // hold: (1) a test-origin citation confirms this row (exact
+            // original file:line + the canonical name as a full segment),
+            // and (2) the candidate's OWN doc comment claims THIS row's
+            // line (basename + range — the port-side origin claim). A
+            // faithful one-line mirror scores ~0 on vocabulary alone (the
+            // Q1228/Q1229 false-demotion lesson), while condition (2)
+            // keeps cross-module name collisions from confirming a row
+            // through ANOTHER file's port (the Q1803/Q1881/Q1893
+            // false-DONE lesson). The structural signals still demote
+            // unconditionally.
+            let cited = find_citation(citations, &o.rel, o.line, &can).is_some();
+            let row_basename = o.rel.rsplit('/').next().unwrap_or(&o.rel).to_string();
             let real_matches: Vec<usize> = matches
                 .iter()
                 .copied()
@@ -1059,7 +1122,12 @@ fn audit_row(
                     if noop_check(rx, &r.body) != "clean" {
                         return false;
                     }
-                    if orig_tok_count >= STUB_MIN_ORIG_TOKENS
+                    let waived = cited
+                        && r.doc_cites.iter().any(|(b, l1, l2)| {
+                            *b == row_basename && *l1 <= o.line && o.line <= *l2
+                        });
+                    if !waived
+                        && orig_tok_count >= STUB_MIN_ORIG_TOKENS
                         && rw_tok_counts[i] <= STUB_MICRO_RW_TOKENS
                         && seq_ratio_nojunk(&orig_tok_str, &rw_tokens[i]) < STUB_MICRO_SIM
                     {

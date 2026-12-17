@@ -5,9 +5,23 @@
 // Changed: clean-room tests; no original code copied.
 #![forbid(unsafe_code)]
 
+// Clean-room unit under test: `set lastLinkClickData(data)` —
+// `src/zen/glance/ZenGlanceManager.mjs:502` (Q1228 — size 3).
+// Citation: ZenGlanceManager.mjs:502 — the queue row Q1228 (own
+// line, exact, no range — THIS binary cites its own line ONLY; the
+// getter-direction binary cites its own line only — the citation
+// separation keeps the R4 edges disjoint, the B175 attribution
+// plan). Sibling (name-only — the B169 audit lesson): the getter
+// direction (Q1229). Pins from probe b175_probe.js S1–S5, P-L
+// (Node v24 host-language reimplementation; NOT original-code
+// runs). Import shape (B175 plan): the SETTER is reached via its
+// FULL module path (the canonical-name module split — the B173
+// precedent; aliased here so the call sites read as before), the
+// getter via the parent re-export — the import segments give the
+// setter module the unique affinity win for this row's line.
+use rewritten_rust::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use rewritten_rust::zen::glance::{
-    last_link_click_data, set_last_link_click_data, LastLinkClickDataStore, LinkClickDataInitial,
-    LinkClickDataPayload,
+    last_link_click_data, LastLinkClickDataStore, LinkClickDataInitial, LinkClickDataPayload,
 };
 
 fn injected(tag: u64) -> LinkClickDataPayload {

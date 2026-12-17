@@ -1902,3 +1902,49 @@
   писал в ТОТ ЖЕ файл параллельно (PASS/FAIL были артефактом интерливинга двух отчётов).
   Правило: после рестарта — pgrep-проверка живых cargo-процессов + СВЕЖИЙ файл на каждый
   перезапуск. Чистый прогон: 5320/0 (684).
+
+## B175 (2026-12-17): пара lastLinkClickData Q1228+Q1229 + ДВУХСТУПЕНЧАТЫЙ micro-waiver аудита — 2 строки + легитимный бонус Q2080 (первый queue-miss фикс через правку аудит-скрипта)
+- **Обнаружение (queue-miss)**: порты set/get пары УЖЕ ЖИЛИ с B5-эры (manager_accessors.rs +
+  тест-бин 6 тестов GREEN), но строки NOT_STARTED — два наложившихся механизма: (a) сеттер
+  set_-префикс НЕВИДИМ аудиту (B173-урок №2); (b) R3 micro-body правило ЛОЖНО ПОНЗИЛО ГЕТТЕР:
+  orig «return this.#lastLinkClickData» = 6 токенов (camel-split) ≥ 4, rw «store.value» = 2 ≤ 3,
+  sim ≈ 0.0 (лексический разрыв this/#field vs store.value) < 0.2 — верное зеркало отсечено ДО
+  R4. Плюс: тест-бин не цитировал file:line вообще (B5-эра до конвенции цитат) → citation-рёбер
+  ноль; orig_multiplicity=2 (обе строки делят канон-имя) → collision-ветка.
+- **Порт-сплит (B173-паттерн)**: сеттер → НОВЫЙ модуль manager_link_click_set.rs:27 под
+  КАНОН-именем (doc цитирует :502-504 + NOTE о сплите); геттер остаётся manager_accessors.rs:242
+  (:511-513, doc обновлён: устаревшие Q0984/Q0985-ссылки заменены на Q1228/Q1229); mod.rs
+  сеттер НЕ реэкспортирует (NOTE; список re-export очищен от set_-имени).
+- **АУДИТ-ФИКС — ДВУХСТУПЕНЧАТЫЙ micro-waiver (ГЛАВНОЕ)**: ПЕРВАЯ попытка (waiver = только
+  test-citation) → ИЗМЕРЕНИЕ: 6 флипов, из них ТРИ ложных DONE — Q1803 onDeactivated получил
+  media-порт (doc того цитирует ZenMediaController.sys.mjs:152-154, строка — ZenLittleWindow-
+  Chrome.mjs:451!), Q1881/Q1893 options — base-stub Vec::new() (doc цитирует ZenLiveFolder.sys.
+  mjs:86-88, строки — GithubLiveFolder.sys.mjs:318 / RssLiveFolder.sys.mjs:166): сестринские
+  тесты цитируют ЧУЖИЕ строки в своих комментариях (Q1846/Q1855-контекст; consumer :74-контекст)
+  → рёбра протекли на коллидирующие имена. ФИКС — waiver требует ДВУХ условий: (1) test-citation
+  строки; (2) doc-claim САМОГО ПОРТА — канон-имя-кандидат цитирует ЭТУ строку в своём doc-блоке
+  (basename+range; doc_cites извлекаются сканером из непрерывного.comment-блока над сигнатурой,
+  attribute-строки пропускаются). Ре-аудит: РОВНО три легитимных флипа — Q1228→
+  manager_link_click_set.rs:27 ✓, Q1229→manager_accessors.rs:242 ✓, Q2080→zen_session_manager.
+  rs:161 ✓ (легитимный queue-miss БОНУС: порт-форвардер debounce_regeneration уже цитировал
+  :651-653 в своём doc, но micro его понизил — sim «this deferred backup task arm» vs «arm» =
+  0.19 < 0.2); регрессии Q1803/Q1881/Q1893 ОТКАЧЕНЫ (снова NOT_STARTED-stub). Урок: эвристический
+  waiver без встречного подтверждения самого порта протекает через cross-module коллизии имён —
+  doc-claim порта есть встречное подтверждение.
+- **Цитатонное разделение (атрибуционная дисциплина)**: сеттер-бин (существующий, 6 тестов)
+  цитирует ТОЛЬКО :502; setter — full-path импорт с alias, getter — через re-export → affinity
+  setter=2 > getter=1 (unique winner без sim). НОВЫЙ getter-only бин (7 тестов) цитирует ТОЛЬКО
+  :511 и НЕ импортирует модуль сеттера → getter affinity=2 > setter=1. Sibling-ссылки — name-only
+  (B169-урок).
+- **Probe**: /tmp/opencode/b175_probe.js S1-S5+P-L (round-trip/last-write-wins/initial-per-instance/
+  setter-undefined/purity ×1000) → PROBE_OK с первого прогона (пятый подряд).
+- **Tests**: +7 в НОВОМ бине (684→685): ×7 getter-only (initial-literal/fragment-reference/×5-
+  повтор/purity ×1000/fresh-stores-independence/zero-surface/copy-slot); сеттер-бин — те же 6
+  (импорты обновлены, call-сайты через alias).
+- **АУДИТ**: ×3 byte-identical (md5 a483c7ec); DONE 727→**730**, NS 2486→**2483** (ровно
+  +3/−3, ложный DONE=0); 3213 continuous.
+- **cp**: 2655/**986**/**81**/**781**/**1862** (37.18%→**37.14%**) — Rust −1 ЧЕСТНОЕ: фантомное
+  имя set_last_link_click_data исчезло при канон-сплите (оно не давало ни одного direct-
+  совпадения — канон-имя оригинала lastLinkClickData есть last_link_click_data).
+- **Бэкап**: pre_b175_20261217_1839 (6 файлов + queue_backup.md + RESTORE_HEAD c811a2c); suite
+  — СВЕЖИЙ файл (урок B174-коллизии: pgrep + новый файл на каждый перезапуск).

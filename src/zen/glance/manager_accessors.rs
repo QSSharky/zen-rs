@@ -231,14 +231,13 @@ impl Default for LastLinkClickDataStore {
     }
 }
 
-/// Clean-room port: Set the last link click data (`set lastLinkClickData(data)`, `ZenGlanceManager.mjs:502-504`, Q0984)
+/// Clean-room port: Get the last link click data (`get lastLinkClickData()`, `ZenGlanceManager.mjs:511-513`, Q1229)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
-pub fn set_last_link_click_data(store: &mut LastLinkClickDataStore, data: LinkClickDataPayload) {
-    store.value = data;
-}
-
-/// Clean-room port: Get the last link click data (`get lastLinkClickData()`, `ZenGlanceManager.mjs:511-513`, Q0985)
-/// details: archive/FUNCTIONS_modules_early_B005-B027.md.
+///
+/// NOTE (B173/B169 precedent): the SETTER direction of this pair lives in
+/// `manager_link_click_set.rs` under the SAME canonical name (the
+/// set_-prefixed earlier home was invisible to the audit — the name-match
+/// contract); the parent level re-exports neither direction of that module.
 #[must_use]
 pub fn last_link_click_data(store: &LastLinkClickDataStore) -> LinkClickDataPayload {
     store.value

@@ -7,6 +7,7 @@ pub mod lib;
 pub mod manager_accessors;
 pub mod manager_easing;
 pub mod manager_lifecycle;
+pub mod manager_link_click_set;
 pub mod manager_spring;
 pub mod tests;
 
@@ -14,10 +15,15 @@ pub use lib::ZenGlanceManager;
 pub use manager_accessors::{
     current_browser, current_parent_tab, current_tab, detached_browser, get_focused_tab,
     get_tab_or_glance_child, handle_main_command_set, last_link_click_data,
-    set_last_link_click_data, store_original_position, DetachedGlanceHost, GlanceCloseOptions,
-    GlanceEntry, GlanceNode, GlanceOriginalPosition, GlancePositionRecord, LastLinkClickDataStore,
-    LinkClickDataInitial, LinkClickDataPayload, StoreOriginalPositionError,
+    store_original_position, DetachedGlanceHost, GlanceCloseOptions, GlanceEntry, GlanceNode,
+    GlanceOriginalPosition, GlancePositionRecord, LastLinkClickDataStore, LinkClickDataInitial,
+    LinkClickDataPayload, StoreOriginalPositionError,
 };
+// NOTE (B175 — B173/B169 precedent): `manager_link_click_set::
+// last_link_click_data` (the SETTER direction of the Q1228/Q1229 pair)
+// is deliberately NOT flat re-exported here: the canonical name would
+// collide with the getter above — canonical path only, and the
+// setter-side test binary reaches it via its FULL module path.
 pub use manager_easing::{ease_out_cubic, spring_ease};
 pub use manager_lifecycle::{on_overlay_click, register_glance, set_animation_state};
 // `manager_lifecycle::init` and `manager_lifecycle::observe` are
