@@ -22,8 +22,9 @@ pub use folders_ops::{
 };
 pub use format_time::format_relative_time;
 pub use tab_event_handlers::{
-    on_folder_ungrouped, on_tab_group_collapse, on_tab_group_create, on_tab_group_expand,
-    on_tab_open, on_tab_pinned, on_tab_ungrouped, on_tab_unpinned,
+    on_folder_grouped, on_folder_ungrouped, on_tab_group_collapse, on_tab_group_create,
+    on_tab_group_expand, on_tab_grouped, on_tab_open, on_tab_pinned, on_tab_ungrouped,
+    on_tab_unpinned,
 };
 pub use tabs_popup::{init_tabs_popup, TabsPopupInput, TabsPopupItem, TabsPopupResult};
 pub use zen_folder::{

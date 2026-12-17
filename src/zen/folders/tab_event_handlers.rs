@@ -274,3 +274,254 @@ pub fn on_tab_group_create(
         }
     }
 }
+
+/// Clean-room `on_TabGrouped(event)` (Q1122 —
+/// `src/zen/folders/ZenFolders.mjs:322`): the TAB-GROUPING
+/// handler — the LARGEST of the family (size 41). Statement
+/// order (FIXED): (1) tab.group read — None = B126 contract:
+/// JS would THROW on the direct `group.pinned = ...`
+/// dereference (latent — the host contract guarantees a
+/// grouped tab fires this; the port is TOTAL-by-contract,
+/// None → no-op); (2) the guard groupIsCollapsiblePins(group)
+/// → return — the Q1111 REAL port composed directly (family
+/// integration — the port owns the tag-name literal); (3)
+/// group.pinned = tab.pinned (the copy); (4) isActiveFolder =
+/// activeGroups non-empty (JS reads the property TWICE —
+/// length + iteration; the port reads ONCE via the seam and
+/// reuses — host contract: pure snapshot; absent ≡ empty Vec,
+/// behaviourally identical: the loop guard fails either way);
+/// (5) the loop per folder: read activeTabs, merge with tab
+/// (tab LAST — Set first-occurrence order), STABLE sort by
+/// tab.index (JS comparator a.index - b.index ≡ Rust cmp
+/// ascending — subtraction avoided: u64 overflow), write-back,
+/// THEN setFolderIndentation([tab], folder, true) (the Q1159
+/// seam — B100 precedent; the VERBATIM literal true, «for
+/// collapse»); (6) the GROUP-level attribute swap: && guard
+/// (split-view-group AND zen-pinned-changed — short-circuit in
+/// that order) → removeAttribute("zen-pinned-changed") THEN
+/// setAttribute("had-zen-pinned-changed", true) (FIXED order —
+/// the SAME direction as the Q1128 family pair; Q1127 is the
+/// REVERSE direction on tabs); (7) the session branch (the
+/// else-if is EXCLUSIVE): owner = isZenFolder ? group :
+/// group.group (nested read — undefined = None); collapsedRoot
+/// = owner?.rootMostCollapsedFolder (owner None → skip);
+/// truthy → queueCollapsedRelayout seam (the Q1133 method —
+/// host wraps the port with its queue-state closure; written
+/// WITHOUT the JS private marker — B138 lesson); (8) else-if:
+/// collapsed && !isLiveFolder && !creating (&& short-circuit
+/// in that order) → collapsed = hasAttribute("has-active")
+/// (the attribute VALUE is the written literal).
+#[allow(clippy::too_many_arguments)]
+pub fn on_tab_grouped(
+    event_detail: u64,
+    get_tab_group: impl FnOnce(u64) -> Option<u64>,
+    get_tag_name: impl Fn(u64) -> String,
+    get_tab_pinned: impl FnOnce(u64) -> bool,
+    set_group_pinned: impl FnOnce(u64, bool),
+    get_active_groups: impl FnOnce(u64) -> Vec<u64>,
+    mut get_folder_active_tabs: impl FnMut(u64) -> Vec<u64>,
+    mut set_folder_active_tabs: impl FnMut(u64, Vec<u64>),
+    mut get_tab_index: impl FnMut(u64) -> u64,
+    mut set_folder_indentation: impl FnMut(Vec<u64>, u64, bool),
+    mut group_has_attribute: impl FnMut(u64, &str) -> bool,
+    remove_attribute: impl FnOnce(u64, &str),
+    set_attribute: impl FnOnce(u64, &str, bool),
+    session_restoring: bool,
+    get_is_zen_folder: impl FnOnce(u64) -> bool,
+    get_group_group: impl FnOnce(u64) -> Option<u64>,
+    get_root_most_collapsed_folder: impl FnOnce(u64) -> Option<u64>,
+    queue_collapsed_relayout: impl FnOnce(u64),
+    get_group_collapsed: impl FnOnce(u64) -> bool,
+    get_is_live_folder: impl FnOnce(u64) -> bool,
+    get_is_creating: impl FnOnce(u64) -> bool,
+    set_group_collapsed: impl FnOnce(u64, bool),
+) {
+    // JS: const tab = event.detail; — host-resolved (param).
+    let tab = event_detail;
+    // JS: const group = tab.group; — undefined = None.
+    let group_opt = get_tab_group(tab);
+    // JS: if (groupIsCollapsiblePins(group)) { return; }
+    // — the Q1111 REAL port (family integration).
+    if super::folders_ops::group_is_collapsible_pins(group_opt, &get_tag_name) {
+        return;
+    }
+    // JS: group.pinned = tab.pinned; — the DIRECT dereference:
+    // an absent group THROWS in JS (latent — host contract:
+    // grouping fires with a group). B126: TOTAL-by-contract —
+    // None → no-op.
+    let Some(group) = group_opt else {
+        return;
+    };
+    // JS: group.pinned = tab.pinned;
+    set_group_pinned(group, get_tab_pinned(tab));
+    // JS: const isActiveFolder = group?.activeGroups?.length > 0;
+    // — ONE read (host contract: pure snapshot; absent ≡ empty).
+    let active_groups = get_active_groups(group);
+    // JS: if (isActiveFolder) { for (const folder of group.activeGroups) {
+    if !active_groups.is_empty() {
+        for folder in active_groups {
+            // JS: [...new Set([...folder.activeTabs, tab])] — tab
+            // LAST; Set first-occurrence order preserved.
+            let mut seen = std::collections::HashSet::new();
+            let mut merged: Vec<u64> = Vec::new();
+            for item in get_folder_active_tabs(folder).into_iter().chain([tab]) {
+                if seen.insert(item) {
+                    merged.push(item);
+                }
+            }
+            // JS: .sort((a, b) => a.index - b.index) — STABLE
+            // ascending; cmp ≡ the difference for ordering.
+            // sort_by_key: the key fires once per element (the
+            // host contract: pure snapshot reads — the order is
+            // identical to the per-comparison JS comparator).
+            merged.sort_by_key(|&t| get_tab_index(t));
+            // JS: folder.activeTabs = ...; — write-back BEFORE
+            // the indentation call (FIXED order).
+            set_folder_active_tabs(folder, merged);
+            // JS: this.setFolderIndentation([tab], folder, /* for collapse = */ true);
+            set_folder_indentation(vec![tab], folder, true);
+        }
+    }
+    // JS: if (group.hasAttribute("split-view-group")
+    //     && group.hasAttribute("zen-pinned-changed")) {
+    if group_has_attribute(group, "split-view-group")
+        && group_has_attribute(group, "zen-pinned-changed")
+    {
+        // JS: group.removeAttribute("zen-pinned-changed");
+        remove_attribute(group, "zen-pinned-changed");
+        // JS: group.setAttribute("had-zen-pinned-changed", true);
+        set_attribute(group, "had-zen-pinned-changed", true);
+    }
+    // JS: if (this._sessionRestoring) { ... } else if (...) { ... }
+    if session_restoring {
+        // JS: const owner = group.isZenFolder ? group : group.group;
+        let owner = if get_is_zen_folder(group) {
+            Some(group)
+        } else {
+            // JS: group.group — the nested read (undefined = None).
+            get_group_group(group)
+        };
+        // JS: const collapsedRoot = owner?.rootMostCollapsedFolder;
+        // (owner None → undefined → the truthiness guard skips.)
+        if let Some(collapsed_root) = owner.and_then(get_root_most_collapsed_folder) {
+            // JS: this.queueCollapsedRelayout(collapsedRoot); — the
+            // Q1133 method seam (host wraps the port with its
+            // queue-state closure; B100 precedent; the JS private
+            // marker written WITHOUT the hash — B138 lesson).
+            queue_collapsed_relayout(collapsed_root);
+        }
+    } else if get_group_collapsed(group) && !get_is_live_folder(group) && !get_is_creating(group) {
+        // JS: group.collapsed = group.hasAttribute("has-active");
+        // — the attribute VALUE is the written literal (read
+        // BEFORE the write — FIXED order).
+        set_group_collapsed(group, group_has_attribute(group, "has-active"));
+    }
+}
+
+/// Clean-room `on_FolderGrouped(event)` (Q1123 —
+/// `src/zen/folders/ZenFolders.mjs:364`): the FOLDER-GROUPING
+/// handler — the grouped counterpart of on_folder_ungrouped
+/// (Q1124 — FAMILY PAIR: both check _sessionRestoring FIRST).
+/// Session branch: parentFolder = event.target; if
+/// !groupIsCollapsiblePins (the Q1111 REAL port) → collapsedRoot
+/// = parentFolder?.rootMostCollapsedFolder (truthy →
+/// queueCollapsedRelayout seam — the Q1133 method, host wraps
+/// with its queue-state closure); then UNCONDITIONAL return
+/// (the normal-branch effects are EXCLUSIVE to the session
+/// branch). Normal branch: the guard collapsible → return;
+/// isActiveFolder = activeGroups non-empty (ONE read — absent
+/// ≡ empty Vec, behaviourally identical); isSplitView =
+/// folder.hasAttribute("split-view-group") (BOTH consts are
+/// read UNCONDITIONALLY — no short-circuit before the &&); if
+/// both → merged = Set-dedup(parent.activeTabs ++ folder.tabs)
+/// (parent FIRST — first-occurrence order) stable-sorted by
+/// tab.index (cmp ≡ the JS difference) → write-back to
+/// parent.activeTabs; then if !parent.creating →
+/// parent.collapsed = isActiveFolder (the bool PERSISTS from
+/// the earlier computation — the VERBATIM true/false literal).
+#[allow(clippy::too_many_arguments)] // 14 flat seams (the family convention; precedent: zen/spaces/overlay_math.rs:265)
+pub fn on_folder_grouped(
+    event_target: u64,
+    event_detail: u64,
+    session_restoring: bool,
+    get_tag_name: impl Fn(u64) -> String,
+    get_root_most_collapsed_folder: impl FnOnce(u64) -> Option<u64>,
+    queue_collapsed_relayout: impl FnOnce(u64),
+    get_active_groups: impl FnOnce(u64) -> Vec<u64>,
+    folder_has_attribute: impl FnOnce(u64, &str) -> bool,
+    get_active_tabs: impl FnOnce(u64) -> Vec<u64>,
+    get_folder_tabs: impl FnOnce(u64) -> Vec<u64>,
+    mut get_tab_index: impl FnMut(u64) -> u64,
+    set_active_tabs: impl FnOnce(u64, Vec<u64>),
+    get_is_creating: impl FnOnce(u64) -> bool,
+    set_group_collapsed: impl FnOnce(u64, bool),
+) {
+    // JS: if (this._sessionRestoring) { ... return; }
+    if session_restoring {
+        // JS: const parentFolder = event.target; — host-resolved.
+        // JS: if (!groupIsCollapsiblePins(parentFolder)) {
+        if !super::folders_ops::group_is_collapsible_pins(Some(event_target), &get_tag_name) {
+            // JS: const collapsedRoot = parentFolder?.rootMostCollapsedFolder;
+            // (the optional chain is defensive — event.target is
+            // host-resolved; the truthiness guard is below.)
+            // JS: if (collapsedRoot) {
+            //     this.queueCollapsedRelayout(collapsedRoot);
+            // } — the private marker written WITHOUT the hash
+            // (B138 lesson).
+            if let Some(collapsed_root) = get_root_most_collapsed_folder(event_target) {
+                // The Q1133 method seam (B100 precedent; written
+                // WITHOUT the JS private marker — B138 lesson).
+                queue_collapsed_relayout(collapsed_root);
+            }
+        }
+        // JS: return; — UNCONDITIONAL (the normal branch is
+        // skipped entirely — its effects are ZERO here).
+        return;
+    }
+    // JS: const folder = event.detail; — host-resolved.
+    let folder = event_detail;
+    // JS: const parentFolder = event.target; — host-resolved.
+    let parent = event_target;
+    // JS: if (groupIsCollapsiblePins(parentFolder)) { return; }
+    if super::folders_ops::group_is_collapsible_pins(Some(parent), &get_tag_name) {
+        return;
+    }
+    // JS: const isActiveFolder = parentFolder?.activeGroups?.length > 0;
+    // — ONE read (absent activeGroups ≡ empty Vec — behaviourally
+    // identical: the && guard fails either way).
+    let is_active_folder = !get_active_groups(parent).is_empty();
+    // JS: const isSplitView = folder.hasAttribute("split-view-group");
+    // — UNCONDITIONAL const: read even when isActiveFolder is false.
+    let is_split_view = folder_has_attribute(folder, "split-view-group");
+    // JS: if (isActiveFolder && isSplitView) {
+    if is_active_folder && is_split_view {
+        // JS: [...new Set([...parentFolder.activeTabs, ...folder.tabs])]
+        // — parent FIRST, folder AFTER; first-occurrence order.
+        let mut seen = std::collections::HashSet::new();
+        let mut merged: Vec<u64> = Vec::new();
+        for item in get_active_tabs(parent)
+            .into_iter()
+            .chain(get_folder_tabs(folder))
+        {
+            if seen.insert(item) {
+                merged.push(item);
+            }
+        }
+        // JS: .sort((a, b) => a.index - b.index) — STABLE ascending;
+        // cmp ≡ the difference for ordering (u64 overflow avoided).
+        // sort_by_key: the key fires once per element (the host
+        // contract: pure snapshot reads).
+        merged.sort_by_key(|&t| get_tab_index(t));
+        // JS: parentFolder.activeTabs = ...; — write-back.
+        set_active_tabs(parent, merged);
+    }
+    // JS: if (!parentFolder.creating) {
+    //     parentFolder.collapsed = isActiveFolder;
+    // }
+    if !get_is_creating(parent) {
+        // — the bool PERSISTS from the earlier computation (the
+        // VERBATIM true/false literal — NOT an attribute read,
+        // unlike the Q1122 else-if branch).
+        set_group_collapsed(parent, is_active_folder);
+    }
+}
