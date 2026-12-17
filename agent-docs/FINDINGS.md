@@ -1815,3 +1815,50 @@
   urlbar-lib-метод Q3123-семьи) → name-set дедуп ×2 порта. Первый батч с Rust Δ0 — не
   регрессия, а дедупликация.
 - **Бэкап**: pre_b172_20261217_1800 (6 файлов + RESTORE_HEAD 8f28c67).
+
+## B173 (2026-12-17): миграционная пара + compact-предпочтение Q0916+Q0917+Q0958 — 3 порта / 3 файла (НОВЫЙ модуль ui_migration_set — первый за долгие батчи)
+- **Кластер**: get/set-партиция ONE accessora `_migrationVersion` (ZenUIMigration.sys.mjs:37/:41 —
+  ОБЕ строки несут ОДНО канон-имя) + compact-mode-предпочтение (ZenCompactMode.mjs:158).
+  Scout: ZenCustomizableUI-кандидаты все size≥30 (отложены); ZenPGOTraining-четвёрка (#document/
+  #now/#command/#topBrowsingContext) — optional-chain-тяжёлая, отложена до отдельного батча.
+- **Порт migration_version GETTER** (ui_migration.rs:55, 1 шов): `Services.prefs.getIntPref
+  ("zen.ui.migration.version", 0)` — DOTTED pref-ключ VERBATIM (прецедент B169 zen.tabs.
+  vertical.right-side); default 0 — порт-литерал; ответ VERBATIM (границы 0/-1/i32::MAX — M2).
+  PREF_NAME сделан PUB — единый источник литерала для сестры-сеттера (структурное разделение,
+  НЕ дублирование).
+- **Порт migration_version SETTER** (ui_migration_set.rs:32 — НОВЫЙ модуль, 1 шов):
+  `Services.prefs.setIntPref(PREF_NAME, value)` — ТОТ ЖЕ ключ (импорт из getter-модуля);
+  value VERBATIM (0/-3/i32::MAX — M3); возврата НЕТ. Round-trip set(7)→get(7) через общий
+  host-slot (M5).
+- **AUDIT-УРОК №2 Б173 (главное открытие батча)**: ПЕРВАЯ реализация — сеттер как
+  `set_migration_version` В ТОМ ЖЕ модули. Первый аудит отдал ОБЕ строки в ui_migration.rs:50
+  (getter-строку!): аудит ищет порты по КАНОНИЧЕСКОМУ имени — `set_migration_version ≠
+  migration_version` → сеттер был НЕВИДИМ, Q0917 получил путь геттера (false attribution —
+  «DONE только подтверждённые» нарушался по пути). ФИКС — B169 colliding-name прецедент:
+  сеттер перенесён В ОТДЕЛЬНЫЙ модуль ui_migration_set.rs под КАНОН-именем `migration_version`
+  (×2 имени в ×2 модулях); родительский уровень НЕ реэкспортирует НИ ОДНО направление (NOTE в
+  common/mod.rs); тесты — full-модульные пути (геттер-бин зовёт сеттер full-path-вызовом и
+  наоборот). Ре-аудит: Q0916→ui_migration.rs:55 ✓, Q0917→ui_migration_set.rs:32 ✓. Урок
+  пополняет конвенцию: для get/set-партиций ONE accessora канон-имя диктует РАЗДЕЛЕНИЕ МОДУЛЕЙ
+  (set_-префикс — только если имя НЕ канон-обязано).
+- **Порт preference** (compact_state.rs:50, 1 шов): `document.documentElement.getAttribute
+  ("zen-compact-mode") === "true"` — аттрибут-литерал VERBATIM (дефисы НЕ подчёркивания — C1);
+  СТРОГОЕ === сравнение: только точная «true» → true («True»/«1»/«false»/«» — false — C2,
+  case-sensitive); NULL-пин: отсутствующий аттрибут (None) → FALSE — отсутствие НЕ есть
+  присутствие (C3 — JS null === "true" дифференциал).
+- **Probe**: /tmp/opencode/b173_probe.js (Node v24) M1-M5+P-M / C1-C4+P-C / P-T2 → PROBE_OK
+  немедленно (третий батч подряд без прогонных фиксов).
+- **Tests**: +21 в 3 НОВЫХ бинах (677→680): ×7 getter (pair-literal/boundaries/once/matrix-4/
+  purity ×1000/zero-surface/family-round-trip) + ×7 setter (pair/polarities/once/matrix-4/
+  purity ×1000/shared-key/family-round-trip+preference) + ×7 preference (literal/strict-
+  matrix-6/null-pin/once/matrix-6/purity ×1000/security+family). Тест-сайд фиксы: E0308
+  (i32-цикл vs usize-len — bin-2 ×1), E0277 (index i32 — ×1), must_use без связывания ×2
+  (let _ =), опечатка типа Log в сеттер-бине (поймана до компиляции).
+- **AUDIT**: ×3 byte-identical (md5 fe9af24d); цитаты — см. AUDIT-УРОК выше.
+- **Queue**: DONE 720→**723**, NS 2493→**2490** (ровно +3/−3, ложный DONE=0); md5
+  a3e54a1f→fe9af24d; 3213 continuous.
+- **cp**: 2655/**987**/**81**/**781**/**1862** (**37.10%→37.18%**) — Rust +2 (migration_version
+  getter + preference; СЕТТЕР — то же канон-имя в другом модуле → name-set дедуп; direct +1 =
+  preference, нормализация +2).
+- **Бэкап**: pre_b173_20261217_1815 (8 файлов + RESTORE_HEAD 3ca1819; suite-гонка
+  перезапущена после рестарта сервера — source не менялся).

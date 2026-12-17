@@ -22,6 +22,7 @@ pub mod theme_modifier;
 pub mod toast_delegates;
 pub mod toast_manager;
 pub mod ui_migration;
+pub mod ui_migration_set;
 pub mod urlbar_delegates;
 pub mod vertical_tabs_manager;
 
@@ -70,6 +71,15 @@ pub use theme_modifier::{element_separation, ZEN_MAX_ELEMENT_SEPARATION};
 pub use toast_delegates::{hide_toast, show_toast, ToastShowOptions, ToastShowPromise};
 pub use toast_manager::{schedule_hide, TimerHandle, ToastHideCallback, ToastTimeoutStore};
 pub use ui_migration::{clear_variables, MIGRATION_VERSION};
+// (NOTE — B173: `migration_version` (Q0916 getter — `ui_migration`)
+// AND the Q0917 setter (`ui_migration_set`) are NOT re-exported at
+// the common level — the TWO accessor directions carry the SAME
+// canonical name in TWO modules (the audit name-match contract +
+// the B169 colliding-name precedent); a level re-export would be
+// ambiguous. Both ports are reached via the full module paths
+// `common::ui_migration::migration_version` /
+// `common::ui_migration_set::migration_version` — exactly what the
+// test binaries and the audit attribution use.)
 pub use urlbar_delegates::{
     enable_commands_mode, generate_uuidv4, get_open_uilink_where, handle_new_tab, is_owner,
     matches_close_token, on_urlbar_close, on_urlbar_open, revert_urlbar, CloseToken,

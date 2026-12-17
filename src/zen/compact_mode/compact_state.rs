@@ -32,3 +32,22 @@
 pub fn should_be_compact(hides_tabs_toolbar: bool) -> bool {
     !hides_tabs_toolbar
 }
+
+// --- Q0958: preference (ZenCompactMode.mjs:158) ---
+
+/// Clean-room port: the compact-mode preference getter
+/// (`get preference()`, `src/zen/compact-mode/ZenCompactMode.mjs:158-160`,
+/// Q0958 — size 3). ONE hop: `document.documentElement.getAttribute
+/// ("zen-compact-mode") === "true"` — the attribute literal is
+/// port-owned VERBATIM (dashes NOT underscores — probe C1); the
+/// answer is compared STRICTLY (===) against «true»: ONLY the exact
+/// string yields true — «True»/«1»/«false»/«» all false (probe C2 —
+/// case-sensitive strict equality); a MISSING attribute (getAttribute
+/// → null) compares === «true» → FALSE — absence is NEVER presence
+/// (probe C3 — the null pin); ZERO input surface, the return is the
+/// boolean (probe C4). Probe b173_probe.js C1–C4, P-C.
+#[must_use]
+pub fn preference(get_attribute: impl FnOnce(&str) -> Option<String>) -> bool {
+    // JS: return document.documentElement.getAttribute("zen-compact-mode") === "true";
+    get_attribute("zen-compact-mode") == Some("true".to_string())
+}
