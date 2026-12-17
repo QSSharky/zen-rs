@@ -105,17 +105,18 @@ pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
 // `zen::spaces::space_element::handle_event`.
 pub use space_element::{
     active, add_event_listener, anchor_scroll_to_tab, can_offer_scroll_to_tab,
-    check_pins_existence, clear_theme_styles, disconnected_callback, dispatch_event_from_scrollbox,
-    follow_own_overflow, handle_popup_hidden, has_collapsed_pinned_tabs, has_pinned_tabs,
-    hide_scroll_to_tab, inherited_attributes, move_tab_to_button_markup, new_tab_button,
-    offer_new_tab_paste_and_search, on_actions_command, on_gradient_cache_changed, on_key,
-    on_selected_tab_visibility, overflows, preview_clipboard, scroll_to_tab_button, set_active,
-    setup_new_tab_paste_and_search, setup_scroll_to_selected_tab, show_scroll_to_tab,
-    tab_pin_callback, unwatch_new_tab_paste_modifier, update_overflow,
-    watch_new_tab_paste_modifier, watch_selected_tab, workspace_uuid, NewTabWatchListener,
-    PasteAndSearchListener, PopupHiddenListener, ScrollToTabAnimOpts, ScrollToTabKeyframes,
-    ScrollToTabListener, SpaceCustomEvent, SpaceEventEffect, SpaceEventSite, ThemeGradient,
-    VisibilityEntry, MAX_CLIPBOARD_PREVIEW,
+    check_pins_existence, clear_theme_styles, connected_callback, disconnected_callback,
+    dispatch_event_from_scrollbox, follow_own_overflow, handle_popup_hidden,
+    has_collapsed_pinned_tabs, has_pinned_tabs, hide_scroll_to_tab, inherited_attributes,
+    move_tab_to_button_markup, new_tab_button, offer_new_tab_paste_and_search, on_actions_command,
+    on_gradient_cache_changed, on_indicator_rename_finished, on_key, on_selected_tab_visibility,
+    overflows, preview_clipboard, scroll_to_tab_button, set_active, setup_new_tab_paste_and_search,
+    setup_scroll_to_selected_tab, show_scroll_to_tab, tab_pin_callback,
+    unwatch_new_tab_paste_modifier, update_overflow, watch_new_tab_paste_modifier,
+    watch_selected_tab, workspace_uuid, NewTabWatchListener, PasteAndSearchListener,
+    PopupHiddenListener, ScrollToTabAnimOpts, ScrollToTabKeyframes, ScrollToTabListener,
+    SpaceCustomEvent, SpaceEventEffect, SpaceEventSite, ThemeGradient, VisibilityEntry,
+    MAX_CLIPBOARD_PREVIEW,
 };
 pub use space_icons::{active_index, WorkspaceButton};
 pub use tab_switch::{

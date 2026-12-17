@@ -1592,3 +1592,98 @@ pub fn setup_scroll_to_selected_tab(
     // delegation target fires (the host-chained Q2549 watch).
     watch();
 }
+
+// ---- B133: the two small NS heads (Q2516 + Q2540) ----
+
+/// Clean-room `connectedCallback()` of the nsZenCollapsiblePins
+/// helper class (`ZenSpace.mjs:15-19`, Q2516): the FIXED 3-effect
+/// sequence (P1a — NO guard, NO branches): `this.setAttribute
+/// ("hidden", "true")` — the VERBATIM attribute name and the
+/// STRING "true" (P1b — NOT a bool); the JS-private spaceElement
+/// field write (`this.parentElement` — the host handle, the
+/// set_space_element seam); then `super.connectedCallback()` —
+/// the nsZenFolder BASE class (external — the host-chained seam,
+/// P6a). The stub METHOD in collapsible_pins.rs (:17 — the
+/// initial-import placeholder, body-sim 0.50) is NOT touched
+/// (the B128 default: stubs untouched; the port is a free fn —
+/// the test-citation R4 path; QUESTIONS open #27). The nsZen-
+/// Workspace connectedCallback (:144, Q2525, size 191) is the
+/// SAME canonical name — a separate future complex attempt (the
+/// pair problem mirrors QUESTIONS open question 25, P6e).
+pub fn connected_callback(
+    element: u64,
+    parent_element: u64,
+    set_attribute: impl FnOnce(u64, &str, String),
+    set_space_element: impl FnOnce(u64),
+    super_connected: impl FnOnce(),
+) {
+    // JS: this.setAttribute("hidden", "true"); — the VERBATIM
+    // literals; the value is the STRING "true".
+    set_attribute(element, "hidden", "true".to_string());
+    // JS: this.#spaceElement = this.parentElement; — the JS-private
+    // field write (host-side state; the seam writes it).
+    set_space_element(parent_element);
+    // JS: super.connectedCallback(); — the nsZenFolder base
+    // (the external class — host-chained).
+    super_connected();
+}
+
+/// Clean-room `async onIndicatorRenameFinished(newName)`
+/// (`ZenSpace.mjs:386-400`, Q2540): the rename finisher — THE
+/// FIRST async port of the mission (the await linearization: the
+/// host chains the Promise; the port linearizes at the save
+/// seam call — the continuation below runs after resolution,
+/// P2e; QUESTIONS open #28). The guard: the STRICT `newName ===
+/// ""` compare — ZERO effects (P2a); NO trim — the whitespace
+/// " " takes the FULL path (P2b QUIRK). The main path (P2c/P2d
+/// — the fixed order): the ambient workspace lookup HOST-CHAINED
+/// (getWorkspaces().find(uuid === this.workspaceUuid) — the uuid
+/// value from the B128 Q2539 getter (RAW passthrough this.id —
+/// host-chained param); the seam is TOTAL by contract: the JS
+/// undefined case would throw on the mutation — OUT OF SCOPE,
+/// the B126 precedent); the name MUTATION seam; the AWAIT save
+/// seam; the indicator name-element query — the VERBATIM
+/// ".zen-current-workspace-indicator-name" selector — then
+/// textContent = newName (the indicator handle: the field
+/// assigned at :161 by the nsZenWorkspace connectedCallback —
+/// host param, P6c); and the FIXED toast l10n id
+/// "zen-workspace-renamed-toast" (VERBATIM — NOT newName, P3b).
+/// The hostile newName travels as DATA (P5a).
+#[allow(clippy::too_many_arguments)] // 9 args — B125 precedent
+pub fn on_indicator_rename_finished(
+    new_name: String,
+    workspace_uuid: &str,
+    indicator: u64,
+    find_workspace: impl FnOnce(&str) -> u64,
+    set_workspace_name: impl FnOnce(u64, String),
+    save_workspace: impl FnOnce(u64),
+    query_indicator_name: impl FnOnce(u64, &str) -> u64,
+    set_text_content: impl FnOnce(u64, String),
+    show_toast: impl FnOnce(String),
+) {
+    // JS: if (newName === "") { return; } — the STRICT empty-string
+    // compare (NO trim: " " takes the FULL path — P2b QUIRK);
+    // is_empty() IS the strict-empty compare for a String.
+    if new_name.is_empty() {
+        return;
+    }
+    // JS: let workspaces = gZenWorkspaces.getWorkspaces();
+    //     let workspaceData = workspaces.find(
+    //       workspace => workspace.uuid === this.workspaceUuid);
+    // — the ambient FFI lookup HOST-CHAINED (the uuid compare is
+    // data-side; the seam TOTAL by contract — the B126 precedent).
+    let workspace = find_workspace(workspace_uuid);
+    // JS: workspaceData.name = newName; — the MUTATION seam.
+    set_workspace_name(workspace, new_name.clone());
+    // JS: await gZenWorkspaces.saveWorkspace(workspaceData); — the
+    // AWAIT point (the host chains the Promise; the port
+    // linearizes at the call — P2e).
+    save_workspace(workspace);
+    // JS: this.indicator.querySelector(
+    //       ".zen-current-workspace-indicator-name").textContent = newName;
+    let name_element = query_indicator_name(indicator, ".zen-current-workspace-indicator-name");
+    set_text_content(name_element, new_name.clone());
+    // JS: gZenUIManager.showToast("zen-workspace-renamed-toast"); —
+    // the FIXED l10n id (NOT newName — P3b).
+    show_toast("zen-workspace-renamed-toast".to_string());
+}
