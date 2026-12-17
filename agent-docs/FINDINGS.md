@@ -4121,3 +4121,76 @@
 - **Бэкап**: pre_b211_20261218_0423 (spaces.rs + sections/mod.rs +
   доки + RESTORE_HEAD 3a52663); git-tracked файлы — pre-состояние =
   HEAD.
+
+## B212 (2026-12-18): ZenLibrarySpacesSection.mjs attribute/opener family Q1714+Q1740+Q1749+Q1750+Q1756 — 5 порта / 1 файл (sections/spaces.rs хвост; :52/:531/:806/:814/:878)
+- **Порты**: space_of (:52, s=8 — TOP-LEVEL функция (не метод);
+  NULLISH-COALESCING fallback PORT-side: direct-нога выигрывает +
+  SHORT-CIRCUIT (closest 0 вызовов — witness); обе null → None;
+  VERBATIM «zen-workspace-id» + «[zen-workspace-id]»; КВЕРК ??:
+  пустая строка — НЕ null → НЕ проваливается (witness Some(""));
+  optional-chaining host-side); rename_ids (:531, s=8 — setAttribute
+  нога ПЕРВАЯ (VERBATIM «zen-library-copy» = значение lazy-геттера
+  ZenLibraryUtils.sys.mjs:63 — строка :17 есть module URI, значение
+  в порту; «true»); итерация [copy, ...querySelectorAll("[id]")] —
+  copy ПЕРВЫЙ; EMPTY-id SKIP (if (element.id) — falsy); VERBATIM
+  «-copy»); open_theme_picker (:806, s=7 — трёхаргументный forward);
+  open_actions (:814, s=5 — get → openPopup; СЕМЬ VERBATIM-аргументов:
+  «zenWorkspaceMoreActions» (camelCase — иная семья, чем zen-boost-*/
+  zen-library-*), «after_end», 0/0, true/false); list (:878, s=3 —
+  VERBATIM «.zen-library-spaces» (МНОЖЕСТВЕННОЕ число — sibling-cards
+  Q1732 единственное; single-element querySelector vs All).
+- **Отложено (QUESTIONS.md #8)**: Q1716 createRenderRoot (:158 —
+  канон create_render_root занят pre-queue портом zen_library.rs:146
+  (typed-форма &ZenLibrary) + ДВЕ NS-строки-родственника Q1377/
+  Q1656 — все три тела идентичны `return this;`); Q1755 map (:868 —
+  ВЫСОКОПОРЯДОЧНЫЙ COLLSITE `.map(other => {...})`, не определение —
+  FN_RE аудит-скрипта захватил вызов; порт невозможен без
+  фабрикаций).
+- **Кластер**: 5 портов (середина диапазона 4-6); гомогенность по
+  модулю; определения единственны (мультипликити: spaceOf 1×,
+  #renameIds 1 def + 4 callsites, #openThemePicker 1 def + 1
+  callsite, #openActions 1 def, get #list 1 def); heads — не
+  lambda-коллсайты (Q1755 исключён ДО кластеризации).
+- **Совпадения +1 (88→89)**: «list» — нормализованный матч с JS-
+  функцией list (engine/testing/web-platform/tests/resources/
+  webidl2/lib/webidl2.js + mochitestListingsUtils.js).
+- **Аудит**: ×3 byte-identical; РОВНО 5 up-флипов (Q1714/Q1740/
+  Q1749/Q1750/Q1756), 0 down; DONE 879→884; NS 2334→2329;
+  citation_r4 651→656 (+5 — цитационный); done_unique=194 /
+  mirror_r2=19 — стабильны. Атрибуция spaces.rs:189/224/258/278/300
+  (sed сверена).
+- **compare-progress из корня**: 2655/1131/89/919/1724 (42.60%) —
+  Rust +5; совпадения +5 (вкл. «list»); Соотношение 89/2655 (3.35%).
+- **Тесты**: +44/5 НОВЫХ бинов (840→845; suite 6563→6607/0): 8-10
+  на функцию — in-test эталон + ??-short-circuit witness + ??-кверк
+  (empty-string НЕ проваливается) + VERBATIM-литералы (4 селектора +
+  атрибут-пара + popup-семёрка) + empty-id skip + copy-first порядок
+  + чистота ×1000 + security (u64::MAX/zero/empty) + family-пины
+  (nullish-vs-truthy↔B208 preview_url; falsy-empty-skip↔B208+B209;
+  pure-forwarder↔B209 zen_boosts_parent; popup-arity↔B209
+  open_advanced_color_options (5 vs 7 аргументов); single-vs-multi
+  query↔B211 cards).
+- **Врата B212** (инлайн через тире): fmt — чисто; check — 119
+  (дельта 0); clippy — 192 (дельта 0); suite — 6607/0, 845 бинов;
+  audit — 3 allowed, deny ok; network — 0 нарушений, self-test ok;
+  originals — porcelain+diff пусты (0/0); deepscan — UNIQ-множество
+  равно baseline8, bad-множество пусто (дельта-символов в новых
+  строках нет — урок B211-(3)); dup — default 0, self-test ok,
+  --check-function ×5 exit 0 (врата-блок уникален — шестая структура:
+  «инлайн через тире»).
+- **Проба**: b212_probe.js (Node v24) — ПЕРВЫЙ прогон поймал
+  СОБСТВЕННЫЙ баг purity-пина (push «w${next}» без дефиса против
+  ожидания «w-id...»; + expectW терял copy-запись при i%3===0);
+  после двух фикстов PROBE_OK (третий батч подряд — правило B210-(5)).
+- **Уроки**: (1) `mut write_id: impl FnMut(...)` — FnMut-шов в цикле
+  требует mut-объявления параметра (E0596); (2) ref-модель должна
+  параметризоваться ВСЕМИ входами (copy-хендл в ref_rename — не 0);
+  (3) индексные срезы в purity-сравнениях — сверять по позиции
+  (0..6 vs [1..7] — ошибка индекса в open_actions-пине); (4) ?? vs
+  truthiness — РАЗНАЯ семантика пустоты (?? пропускает только
+  null/undefined; truthy-guard — любую falsy) — пинить обе;
+  (5) deepscan-фраза врат-блока повторила дословно строку старого
+  батча (dup default поймал — ВТОРОЕ подтверждение правила B202-
+  B204; переписано в шестую структуру).
+- **Бэкап**: pre_b212_20261218_0432 (spaces.rs + доки +
+  RESTORE_HEAD 6cb6cbb); git-tracked файлы — pre-состояние = HEAD.

@@ -162,3 +162,143 @@ pub fn refresh_strips(
     // is VERBATIM; the uuids forward (None = default).
     fill_strips(true, uuids);
 }
+
+// --- B212: the section attribute/opener family (ZenLibrarySpacesSection.mjs
+// --- :52/:531/:806/:814/:878) — Q1714/Q1740/Q1749/Q1750/Q1756 — five
+// --- ports (sections/spaces.rs tail; top-level pub fn — the B211
+// --- precedent; glob re-export carries them). DEFERRED (QUESTIONS.md
+// --- #8): Q1716 createRenderRoot (canon occupied by the pre-queue
+// --- port zen_library.rs:146 + sibling NS rows Q1377/Q1656) +
+// --- Q1755 map (the queue row is a higher-order CALL SITE, not a
+// --- definition — `.map(other => {...})` at :868).
+
+/// Clean-room port: the workspace-id reader (`spaceOf(target)` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:52`,
+/// Q1714 — size 8): `return (target?.getAttribute
+/// ?.("zen-workspace-id") ?? target?.closest?.("[zen-workspace-id]")
+/// ?.getAttribute("zen-workspace-id") ?? null);` — the NULLISH
+/// COALESCING fallback is port-side (probe P1: the DIRECT leg wins
+/// and SHORT-CIRCUITS the closest leg — zero calls witness; the
+/// direct leg null → the closest leg; both null → None); the TWO
+/// selector literals are VERBATIM («zen-workspace-id» for the
+/// direct read; «[zen-workspace-id]» for the closest lookup); the
+/// closest leg's INNER getAttribute re-reads the SAME
+/// «zen-workspace-id» (host-side chain detail — documented); the
+/// optional chaining (`?.`) is host-side (the seams deliver the
+/// resolved values or None).
+pub fn space_of(
+    target: u64,
+    get_attribute: impl FnOnce(u64, &str) -> Option<String>,
+    closest_then_get_attribute: impl FnOnce(u64, &str) -> Option<String>,
+) -> Option<String> {
+    // JS: target?.getAttribute?.("zen-workspace-id") — the FIRST
+    // leg; the selector literal is VERBATIM (probe P1).
+    if let Some(id) = get_attribute(target, "zen-workspace-id") {
+        // The ?? short-circuit: the direct value wins (probe P1
+        // witness: the closest leg never runs).
+        return Some(id);
+    }
+    // JS: target?.closest?.("[zen-workspace-id]")?.getAttribute
+    // ("zen-workspace-id") ?? null — the SECOND leg (the closest
+    // selector literal is VERBATIM; the inner re-read is the same
+    // «zen-workspace-id» — host-side chain); the final ?? null is
+    // the None result.
+    closest_then_get_attribute(target, "[zen-workspace-id]")
+}
+
+/// Clean-room port: the copy id-renamer (`#renameIds(copy)` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:531`,
+/// Q1740 — size 8): `copy.setAttribute(lazy.LIBRARY_COPY_ATTRIBUTE,
+/// "true"); for (const element of [copy, ...copy.querySelectorAll
+/// ("[id]")]) { if (element.id) { element.id = `${element.id}-copy`; } }`
+/// — the setAttribute leg runs FIRST (probe P2 order witness); the
+/// ITERATION order is port-side (copy FIRST, then the found
+/// elements in document order); the EMPTY-id SKIP is port-side
+/// (`if (element.id)` — the empty string is FALSY — probe P2
+/// witness: the el-3 empty id produces NO write); the suffix
+/// «-copy» + the attribute value «true» are VERBATIM;
+/// lazy.LIBRARY_COPY_ATTRIBUTE resolves to «zen-library-copy»
+/// (ZenLibraryUtils.sys.mjs:63 — the lazy map entry at :17 is the
+/// module URI; the VALUE is what the port carries); leading-`#`
+/// dropped (B171).
+pub fn rename_ids(
+    copy: u64,
+    set_attribute: impl FnOnce(u64, &str, &str),
+    query_selector_all: impl FnOnce(&str) -> Vec<u64>,
+    read_id: impl Fn(u64) -> String,
+    mut write_id: impl FnMut(u64, String),
+) {
+    // JS: copy.setAttribute(lazy.LIBRARY_COPY_ATTRIBUTE, "true");
+    // — FIRST leg; the resolved attribute name + value are
+    // VERBATIM (probe P2: set:1:zen-library-copy:true).
+    set_attribute(copy, "zen-library-copy", "true");
+    // JS: for (const element of [copy, ...copy.querySelectorAll
+    // ("[id]")]) — the iteration list: the copy FIRST, then the
+    // [id]-selector results in order (probe P2 order witness).
+    let mut elements = vec![copy];
+    elements.extend(query_selector_all("[id]"));
+    for element in elements {
+        // JS: if (element.id) { element.id = `${element.id}-copy`; }
+        // — the FALSY empty-id skip (probe P2) + the VERBATIM
+        // «-copy» suffix.
+        let id = read_id(element);
+        if !id.is_empty() {
+            write_id(element, format!("{id}-copy"));
+        }
+    }
+}
+
+/// Clean-room port: the theme-picker opener (`#openThemePicker(workspace,
+/// event)` — `src/zen/library/sections/ZenLibrarySpacesSection.mjs:806`,
+/// Q1749 — size 7): `gZenThemePicker.openThemePickerForWorkspace
+/// (workspace, event.currentTarget, event);` — the THREE-argument
+/// forward (probe P3: workspace + currentTarget + event all reach
+/// the seam in order); the gZenThemePicker resolution is host-side;
+/// leading-`#` dropped (B171).
+pub fn open_theme_picker(
+    workspace: u64,
+    current_target: u64,
+    event: u64,
+    open_for_workspace: impl FnOnce(u64, u64, u64),
+) {
+    // JS: gZenThemePicker.openThemePickerForWorkspace(workspace,
+    // event.currentTarget, event); — the forward IS the port.
+    open_for_workspace(workspace, current_target, event);
+}
+
+/// Clean-room port: the actions-menu opener (`#openActions(event)` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:814`,
+/// Q1750 — size 5): `document.getElementById("zenWorkspaceMoreActions")
+/// .openPopup(event.currentTarget, "after_end", 0, 0, true, false,
+/// event);` — the TWO legs (get → openPopup) with the SEVEN
+/// VERBATIM arguments (probe P4: the id «zenWorkspaceMoreActions» —
+/// camelCase, DISTINCT from the zen-boost-* hyphenated family; the
+/// anchor «after_end»; the numeric offsets 0/0; the booleans
+/// true/false); leading-`#` dropped (B171).
+pub fn open_actions(
+    current_target: u64,
+    event: u64,
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    open_popup: impl FnOnce(u64, u64, &str, u64, u64, bool, bool, u64),
+) {
+    // JS: document.getElementById("zenWorkspaceMoreActions") —
+    // FIRST leg; the id literal is VERBATIM (camelCase).
+    let menu = get_element_by_id("zenWorkspaceMoreActions");
+    // JS: .openPopup(event.currentTarget, "after_end", 0, 0, true,
+    // false, event); — SECOND leg; the seven arguments are
+    // VERBATIM (probe P4).
+    open_popup(menu, current_target, "after_end", 0, 0, true, false, event);
+}
+
+/// Clean-room port: the list getter (`get #list()` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:878`,
+/// Q1756 — size 3): `return this.querySelector(".zen-library-spaces");`
+/// — the VERBATIM class-selector literal «.zen-library-spaces»
+/// lives in the port (probe P5); the SINGLE-element query (NOT
+/// querySelectorAll — DISTINCT from the cards getter sibling); the
+/// get-`#` prefix dropped (B171).
+pub fn list(query_selector: impl FnOnce(&str) -> u64) -> u64 {
+    // JS: return this.querySelector(".zen-library-spaces"); —
+    // the selector literal is VERBATIM (class selector).
+    query_selector(".zen-library-spaces")
+}
