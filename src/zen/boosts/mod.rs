@@ -45,7 +45,10 @@ pub use manager_ops::{
     EmptyBoostEntry, LoadActiveDomainEntry, LoadedActiveBoost, LoadedBoost, NewDomainEntry,
     DEFAULT_BOOST_NAME, ID_EXPECTED_ERROR, SAVE_FILENAME,
 };
-pub use selector_ops::{cancel_select, clamp, update_highlight, STATE_SELECTING};
+pub use selector_ops::{
+    cancel_select, clamp, hide_hover_div, hide_selector_component, reset_hover_div, show_hover_div,
+    show_selector_component, update_highlight, STATE_SELECTING,
+};
 pub use share_dialog::{
     add_event_listener, boost_data, build_smooth_path, distance, signature_mouse_up,
     DragDispatchDisposition, DragPointerEvent, PanState, ShareBoostData, ShareBoostEntry,

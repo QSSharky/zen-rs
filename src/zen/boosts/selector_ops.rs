@@ -105,3 +105,91 @@ pub fn update_highlight<S>(
     let selection = get_selection();
     show_highlight(selection);
 }
+
+/// Clean-room `hideHoverDiv()`. Original
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:346` (Q0588): the
+/// hover-div HIDE — ONE effect: `this.hoverDiv.style.display =
+/// "none"` — the VERBATIM literal (probe P1a/P1b). The hover-div
+/// family pair with show_hover_div (Q0589 — the B128 family-pair
+/// scheme; P2c: SAME target, DIFFERENT literal).
+pub fn hide_hover_div(hover_div: u64, set_style_display: impl FnOnce(u64, String)) {
+    // JS: this.hoverDiv.style.display = "none";
+    set_style_display(hover_div, "none".to_string());
+}
+
+/// Clean-room `showHoverDiv()`. Original
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:353` (Q0589): the
+/// hover-div SHOW — ONE effect: `this.hoverDiv.style.display =
+/// "initial"` — QUIRK: NOT "block"/"flex", the VERBATIM "initial"
+/// (probe P2b). The family pair with hide_hover_div (Q0588).
+pub fn show_hover_div(hover_div: u64, set_style_display: impl FnOnce(u64, String)) {
+    // JS: this.hoverDiv.style.display = "initial";
+    set_style_display(hover_div, "initial".to_string());
+}
+
+/// Clean-room `resetHoverDiv()`. Original
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:360` (Q0590): the
+/// bounds RESET — the chain getElementById("hover-div") → .style
+/// → Object.assign with the FOUR ordered pairs top/left/width/
+/// height, each the VERBATIM "0px" (the JS backtick template
+/// literals — plain strings, no interpolation; probe P3c/P3d).
+/// SEAMS (the B100 update_highlight precedent — queued methods
+/// are seams): get_element_by_id ← the Q0578 getElementById
+/// method (queued); get_style ← the .style property read;
+/// assign_style ← Object.assign as ONE seam with ordered pairs
+/// (NOT four individual setters — the merge semantics
+/// preserved; probe P8e).
+pub fn reset_hover_div(
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    get_style: impl FnOnce(u64) -> u64,
+    assign_style: impl FnOnce(u64, Vec<(&str, String)>),
+) {
+    // JS: Object.assign(this.getElementById("hover-div").style, {
+    //       top: `0px`, left: `0px`, width: `0px`, height: `0px` });
+    let element = get_element_by_id("hover-div");
+    let style = get_style(element);
+    assign_style(
+        style,
+        vec![
+            ("top", "0px".to_string()),
+            ("left", "0px".to_string()),
+            ("width", "0px".to_string()),
+            ("height", "0px".to_string()),
+        ],
+    );
+}
+
+/// Clean-room `hideSelectorComponent()`. Original
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:372` (Q0591): the
+/// selector-component HIDE — ONE effect:
+/// `this.selectorComponent.style.visibility = "hidden"` — the
+/// VERBATIM literal (probe P4a/P4b). The family pair with
+/// show_selector_component (Q0592; P5d: SAME target, DIFFERENT
+/// literal).
+pub fn hide_selector_component(
+    selector_component: u64,
+    set_style_visibility: impl FnOnce(u64, String),
+) {
+    // JS: this.selectorComponent.style.visibility = "hidden";
+    set_style_visibility(selector_component, "hidden".to_string());
+}
+
+/// Clean-room `showSelectorComponent()`. Original
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:379` (Q0592): the
+/// selector-component SHOW — TWO effects in the FIXED order
+/// (probe P5a/P5c): the visibility "visible" write FIRST, then
+/// the private setSelectorComponentPosition call — the Q0593
+/// method (queued, size 45) — the host-wiring seam (the B100
+/// update_highlight precedent: queued methods are seams; probe
+/// P8c). The family pair with hide_selector_component (Q0591).
+pub fn show_selector_component(
+    selector_component: u64,
+    set_style_visibility: impl FnOnce(u64, String),
+    set_selector_component_position: impl FnOnce(),
+) {
+    // JS: this.selectorComponent.style.visibility = "visible";
+    set_style_visibility(selector_component, "visible".to_string());
+    // JS: this.setSelectorComponentPosition(); — the private
+    // position method (Q0593 — queued; host-wiring seam).
+    set_selector_component_position();
+}
