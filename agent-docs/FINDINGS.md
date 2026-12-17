@@ -2780,3 +2780,72 @@
 - **Бэкап**: pre_b190_20261218_0033 (downloads/search/mod.rs + RESTORE_HEAD
   eb13d37); тул-файлы git-tracked (audit_functions.rs/audit_row_tests.rs —
   pre-guard состояние = HEAD eb13d37).
+
+## B191 (2026-12-18): library-sections семья Q1558+Q1562+Q1597+Q1631+Q1633 — 5 портов / 3 файла (size-3 однородный кластер)
+- **Кластер**: ZenLibrarySections size-3 семья — joinStatus Q1558 (downloads:316 —
+  variadic lazy-delegate) + opensWhenDone Q1562 (downloads:409 — булев
+  предикат) + searchPlaceholderL10nId Q1597 (history:280 — литерал-геттер) +
+  filterTitleL10nId Q1631 (media:108 — литерал-геттер) + onFiltersChanged Q1633
+  (media:128 — dispatch-only). Все с=3, без DOM; голова — не lambda/ambient.
+- **Имена**: ВСЕ 5 — существующие уникальные имена (search_placeholder_l10n_id /
+  filter_title_l10n_id / on_filters_changed / join_status / opens_when_done уже
+  живут в other-модулях) → mod.rs НЕ тронут (shadow не нужен — новых имён нет;
+  B174/B189 конвенция: тесты полным путём). compare-progress: Rust-счётчик
+  1022 без изменений (имена не новые).
+- **Форма/швы**: Q1597/Q1631 — ZERO-SEAM литерал-геттеры (тело = литерал,
+  port-owned VERBATIM); FAMILY-пины: six-placeholder set (B168 — odd literal
+  «places-search-downloads» downloads Q1531) + filter-title set (downloads Q1469
+  «library-downloads-filter-title», history Q1598, search — КВИРК «» пустой
+  литерал ZenLibrarySearchSection.mjs:55-57 — запин в family-тесте, НЕ чинить).
+  Q1633 — requestUpdate seam (&dyn Fn(), MozLitElement base), D2 → (); SHAPE-TWIN
+  boosts Q1513 (twin-пин в обе стороны); FAMILY on_filters_changed: base-hook
+  (Q1662 search), downloads-variant (Q1535 B190), media (этот), history Q1603
+  (recorded, не моделлен — sim 0.12 < T). Q1558 — carrier LazyDownloadsJoinStatus
+  {join_download_status: fn(&[&str]) -> String} (DISTINCT от widget-карьер
+  Q1437 — separate lazy-объекты); variadic parts → ОДИН slice hand-off VERBATIM
+  (пустой массив тоже; delegate — свой юнит Q1391); leading-# DROPPED (B171).
+  Q1562 — carrier DownloadsOpenState {stopped, launch_when_succeeded} (DISTINCT
+  от widget DownloadOpenState B035 — separate file); !!-проекция на observed
+  bool = identity (B014); stopped доминирует; twin-пин widget Q1417.
+- **Аудит-DIFF** (b191_diffcheck.py): ×3 exit=0 byte-identical (md5 8e6bc835);
+  РОВНО 5 up-флипов NS→DONE (атрибуция downloads.rs:563/600 + history.rs:245 +
+  media.rs:99/122 — grep -n сверен; test-citation), 0 down-флипов (R4-guard не
+  сработал — новые порты цитируют СВОИ строки). col22 +2 БЕЗ флипов — B109
+  import-path affinity (задокументированный механизм :1182-1189): Q1478
+  (widget:336 opensWhenDone) — цитата widget-теста, affinity 1/1 tie (сегменты
+  `zen::library::{...}` не несут sections/downloads), тела портов идентичны →
+  tie-break scan-order сместил атрибут widget.rs:173 → downloads.rs:600;
+  BENIGN — строка была DONE ДО (widget-порт реально покрывает), статус не
+  флипался, ложный DONE = 0; Q1499 (widget:595 joinStatus) — путь НЕ сменился
+  (widget wins по similarity), только reason-text «(R4; import-path affinity)».
+  Наблюдение зафиксировано (tie-break scan-order — косметика атрибуции, не
+  баг статуса). col17=1269 (batch-пересplit), col18=1657 (sort-перенумерация
+  −5 + 5 флипов → «-»), col19/20=6, col27=5 (difficulty флипнутых), col25=0.
+- **Тесты**: +40 в 5 НОВЫХ бинах (730→735): history_search_placeholder ×9
+  (literal/zero-seam/reference/family-distinctness ×5/purity ×1000/security);
+  media_filter_title ×8 (+ search empty-literal quirk-пин); media_on_filters_
+  changed ×8 (one-dispatch/D2/tracks-calls/reference/boosts-twin/purity ×1000/
+  security); downloads_open_when_done ×8 (truth-table 4-combo/stopped-dominates/
+  projection-identity/D1/reference/widget-twin-4-combo/purity/security);
+  downloads_join_status ×7 (passthrough N:len|content/empty/single/exactly-once/
+  answer-passthrough/reference/widget-twin/purity ×1000/security). Suite
+  5678→5718/0.
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5718/0 (735 бинов);
+  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test
+  0 + --check-function ×5 (exit 0 — SIMILAR информационны: существующие
+  siblings); originals 0/0; deepscan UNIQ==baseline8, DEEP_SCAN_BAD EMPTY
+  (новые CPS «» — кавычки-ёлочки в комментах, не CJK); compare-progress из
+  корня: 2655/1022/84/814/1829 (38.49%) + DONE=774/NS=2439.
+- **УРОКИ**: (1) B109 import-path affinity tie-break = scan-order — при
+  идентичных телах и равном affinity атрибут смещается на первый отсканированный
+  модуль (benign: статус не меняется; зафиксировано — не чинить, косметика);
+  (2) fn-pointer поле карьера НЕ принимает захватывающие замыкания — счётчики
+  вызовов в тестах через thread_local (каждый тест в своём потоке);
+  (3) family-тесты литералов обязаны пинить КВИРКИ соседей (search «» —
+  пустой filter-title literal), иначе family-distinctness assert падает ложно.
+- **Проба**: b191_probe.js (Node v24) — L1/L2 literals, L3 family ×6
+  pairwise-distinct, L4 zero-seam ×200, P1 variadic ×3+empty, P2 truth-table
+  ×4+untouched, P3 dispatch, AS twin-пины widget/downloads, purity ×1000 —
+  PROBE_OK с первого запуска.
+- **Бэкап**: pre_b191_20261218_0053 (downloads/history/media.rs + RESTORE_HEAD
+  2f8a8e8); git-tracked файлы — pre-состояние = HEAD.

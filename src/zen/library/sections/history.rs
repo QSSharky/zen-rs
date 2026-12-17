@@ -224,3 +224,25 @@ pub fn reset_and_fetch(state: HistoryResetState, fetch: &dyn Fn()) -> HistoryRes
     fetch();
     next
 }
+
+// --- Q1597: searchPlaceholderL10nId (ZenLibraryHistorySection.mjs:280) ---
+
+/// Clean-room port: the history-section search-placeholder l10n id
+/// (`get searchPlaceholderL10nId()`,
+/// `src/zen/library/sections/ZenLibraryHistorySection.mjs:280-282`,
+/// Q1597 — size 3). ZERO-SEAM literal getter: the body IS the
+/// literal «library-history-search-placeholder» — port-owned
+/// VERBATIM (probe L1); no host state, no arguments (probe L4);
+/// PURE. FAMILY: the six-placeholder set (the B168 lesson —
+/// pairwise-DISTINCT literals, probe L3): this history one, the
+/// downloads Q1531 («places-search-downloads» — the odd literal
+/// out), the media Q1630, the search Q1657, the space-routing and
+/// the boosts ports — their own binaries; the sections-level glob
+/// re-export is NOT touched (the canonical name already lives in
+/// the boosts module — the full module path is the reached one,
+/// the B169/B173/B174 precedent).
+#[must_use]
+pub fn search_placeholder_l10n_id() -> String {
+    // JS: return "library-history-search-placeholder";
+    "library-history-search-placeholder".to_string()
+}

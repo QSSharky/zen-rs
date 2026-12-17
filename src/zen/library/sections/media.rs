@@ -78,3 +78,48 @@ pub fn enable(set_bool_pref: impl FnOnce(&str, bool)) {
     // JS: Services.prefs.setBoolPref(ENABLED_PREF, true);
     set_bool_pref(ENABLED_PREF, true);
 }
+
+// --- Q1631: filterTitleL10nId (ZenLibraryMediaSection.mjs:108) ---
+
+/// Clean-room port: the media-section filter-title l10n id
+/// (`get filterTitleL10nId()`,
+/// `src/zen/library/sections/ZenLibraryMediaSection.mjs:108-110`,
+/// Q1631 — size 3). ZERO-SEAM literal getter: the body IS the
+/// literal «library-media-filter-title» — port-owned VERBATIM
+/// (probe L2); no host state, no arguments (probe L4); PURE.
+/// FAMILY: the filter-title set (the B168/B173 lesson —
+/// pairwise-DISTINCT literals, probe L3): the downloads Q1469
+/// («library-downloads-filter-title»), the history Q1598
+/// («library-history-filter-title»), the search port, this media
+/// one — their own binaries; the sections-level glob re-export is
+/// NOT touched (the canonical name already lives in the downloads
+/// module — the full module path is the reached one, the
+/// B169/B173/B174 precedent).
+#[must_use]
+pub fn filter_title_l10n_id() -> String {
+    // JS: return "library-media-filter-title";
+    "library-media-filter-title".to_string()
+}
+
+// --- Q1633: onFiltersChanged (ZenLibraryMediaSection.mjs:128) ---
+
+/// Clean-room port: the media-section filters-changed handler
+/// (`onFiltersChanged()`,
+/// `src/zen/library/sections/ZenLibraryMediaSection.mjs:128-130`,
+/// Q1633 — size 3): `this.requestUpdate();` — ONE render-schedule
+/// dispatch per filters change, NO return value (probe P3 — the JS
+/// expression evaluates to undefined → `()`). The `requestUpdate`
+/// member belongs to the MozLitElement base (host-side render
+/// scheduling); injected as the seam (the B177 `on_download_changed`
+/// precedent). SHAPE-TWIN of the boosts search-changed handler
+/// (Q1513 — dispatch-only; probe twin pin). FAMILY: the
+/// on_filters_changed collision set — the base empty hook (Q1662 —
+/// `search.rs`), the downloads limit-reset variant (Q1535 — B190),
+/// this media dispatch-only variant, the history complex override
+/// (Q1603 — recorded, not modelled); the sections-level glob
+/// re-export stays the base hook (the B174/B189/B190 explicit-
+/// shadow convention — UNCHANGED).
+pub fn on_filters_changed(request_update: &dyn Fn()) {
+    // JS: this.requestUpdate();
+    request_update();
+}

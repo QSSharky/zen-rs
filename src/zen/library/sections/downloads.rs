@@ -526,3 +526,78 @@ pub fn when_cutoff(active_when_days: Option<f64>, now_ms: f64) -> f64 {
         _ => 0.0,
     }
 }
+
+// --- Q1558: joinStatus (ZenLibraryDownloadsSection.mjs:316) ---
+
+/// Carrier for the download-list-section lazy module-import surface
+/// at this position: the `joinDownloadStatus` entry of the file's
+/// `lazy` ImportKeeper block (`ZenLibraryDownloadsSection.mjs:24` —
+/// points at `moz-src:///zen/library/ZenLibraryUtils.sys.mjs`; the
+/// delegate is its own queue unit Q1391 — the variadic
+/// parts-filter-reduce joiner). Only the entry this position
+/// delegates to is carried; the OTHER entries of the block
+/// (`FILE_GROUPS`, `canDrawThumbnail`, `fileGroupOf`, `blockedText`,
+/// `canRetry`, ..., `:15-34`) belong to other positions (recorded).
+/// DISTINCT from the widget-side carrier (the two files carry
+/// separate lazy objects — the Q1437 precedent).
+#[derive(Clone, Copy)]
+pub struct LazyDownloadsJoinStatus {
+    /// Clean-room port: The delegate `joinDownloadStatus` — its own
+    /// queue unit Q1391 (`ZenLibraryUtils.sys.mjs:219-225`).
+    /// details: archive/FUNCTIONS_modules_B036.md.
+    pub join_download_status: fn(&[&str]) -> String,
+}
+
+/// Clean-room port: the download-list-section status joiner
+/// (`#joinStatus()`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:316-318`,
+/// Q1558 — size 3): `return lazy.joinDownloadStatus(...parts);` —
+/// the variadic parts pass to the delegate VERBATIM (probe P1: the
+/// delegate receives the parts EXACTLY — the empty array included;
+/// EXACTLY ONE delegate call per invocation; the answer passes
+/// back). The leading-`#` private convention is DROPPED by the port
+/// (the B171 precedent). Sibling (name-only — the B169 audit
+/// lesson): the widget-side byte-identical twin (Q1437 — its own
+/// binary; probe AS twin pin).
+#[must_use]
+pub fn join_status(join: LazyDownloadsJoinStatus, parts: &[&str]) -> String {
+    // JS: return lazy.joinDownloadStatus(...parts);
+    (join.join_download_status)(parts)
+}
+
+// --- Q1562: opensWhenDone (ZenLibraryDownloadsSection.mjs:409) ---
+
+/// The download-row member-selection surface at this position: the
+/// TWO members `#opensWhenDone` reads — `stopped` (`:410`, negated)
+/// and `launchWhenSucceeded` (`:410`, double-negated). Both members
+/// fold to `bool` here (the B014 `!!`-projection precedent — the
+/// double negation carries NO coercion at this position: both
+/// members are observed bools); the other observed members of the
+/// download object are not carried (the B035 `DownloadOpenState`
+/// naming precedent; the widget-side carrier is DISTINCT — separate
+/// file, separate position, recorded).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DownloadsOpenState {
+    /// The `stopped` member (`:410`).
+    pub stopped: bool,
+    /// The `launchWhenSucceeded` member (`:410`).
+    pub launch_when_succeeded: bool,
+}
+
+/// Clean-room port: the open-when-done predicate
+/// (`#opensWhenDone()`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:409-411`,
+/// Q1562 — size 3):
+/// `return !download.stopped && !!download.launchWhenSucceeded;` —
+/// the conjunction of the negated `stopped` and the projected
+/// `launchWhenSucceeded` (probe P2 truth table: t/t→true, t/f→
+/// false, f/t→false, f/f→false; the `!!` projection on the observed
+/// bool member is the identity — B014). The leading-`#` private
+/// convention is DROPPED by the port (the B171 precedent). Sibling
+/// (name-only — the B169 audit lesson): the widget-side
+/// byte-identical twin (Q1417 — its own binary; probe AS twin pin).
+#[must_use]
+pub fn opens_when_done(download: DownloadsOpenState) -> bool {
+    // JS: return !download.stopped && !!download.launchWhenSucceeded;
+    !download.stopped && download.launch_when_succeeded
+}
