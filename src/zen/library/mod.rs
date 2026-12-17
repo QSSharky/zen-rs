@@ -26,6 +26,9 @@ pub use sections::*;
 pub mod drag_and_drop;
 pub use drag_and_drop::*;
 
+pub mod target_for_drop;
+pub use target_for_drop::target_for_drop;
+
 pub mod media_preview;
 pub use media_preview::{
     fade_out, is_open, item, Keyframe, MediaPreviewItem, MediaPreviewRoot, CHROME_OUT,

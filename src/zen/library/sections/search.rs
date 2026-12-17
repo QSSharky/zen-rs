@@ -145,3 +145,61 @@ pub fn render_panel(render_filter_panel: impl Fn() -> String) -> String {
 pub fn render_footer() -> Option<String> {
     None
 }
+
+// --- Q1655: whenFilterGroup (ZenLibrarySearchSection.mjs:19) ---
+
+/// One option of the «when» filter group — the `{ id, l10nId }`
+/// literal shape (exactly TWO fields; the days NUMBER is NOT part
+/// of the option — probe W5).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WhenFilterOption {
+    /// The day id (`WHEN_DAYS` key — insertion order).
+    pub id: String,
+    /// The `library-filter-${id}` template literal (port-owned
+    /// prefix, the id interpolated verbatim — probe W4).
+    pub l10n_id: String,
+}
+
+/// The exclusive «when» filter group — the builder's return shape
+/// (exactly FOUR fields in the literal order: id, titleL10nId,
+/// exclusive, options — probe W6).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WhenFilterGroup {
+    /// The port-owned literal «when».
+    pub id: String,
+    /// The `titleL10nId` argument — forwarded VERBATIM (probe W2).
+    pub title_l10n_id: String,
+    /// The port-owned literal TRUE (the exclusive group).
+    pub exclusive: bool,
+    /// The per-day options (probe W3–W5).
+    pub options: Vec<WhenFilterOption>,
+}
+
+/// Clean-room port: the exclusive «when» filter group builder
+/// (`whenFilterGroup`, `src/zen/library/sections/ZenLibrarySearchSection.mjs:19-29`,
+/// Q1655). The port-owned literals: the group `id` «when» and
+/// `exclusive` TRUE; the `titleL10nId` argument forwards VERBATIM
+/// (probe W2 — the builder stores, never evaluates: inert payloads
+/// pass through, probe W7 in the probe file). The options walk the
+/// module const `WHEN_DAYS` ABOVE (the original reads the same
+/// module-scope const — `Object.keys` insertion order; the Rust
+/// mirror `[("today",1),("week",7),("month",30)]` is pinned by the
+/// `active_when_days`/`is_filter_active` test binaries — the
+/// coupling is the file's own established pattern) and build the
+/// `library-filter-${id}` template literal per entry (probe W3–W4).
+/// Probe b166_probe.js W1–W7, P-W.
+#[must_use]
+pub fn when_filter_group(title_l10n_id: &str) -> WhenFilterGroup {
+    WhenFilterGroup {
+        id: "when".to_string(),
+        title_l10n_id: title_l10n_id.to_string(),
+        exclusive: true,
+        options: WHEN_DAYS
+            .iter()
+            .map(|(id, _days)| WhenFilterOption {
+                id: id.to_string(),
+                l10n_id: format!("library-filter-{id}"),
+            })
+            .collect(),
+    }
+}

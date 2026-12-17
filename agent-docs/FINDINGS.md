@@ -1531,3 +1531,43 @@
   Q3102→urlbar_providers.rs:46, Q3103→urlbar_providers.rs:95.
 - **cp**: 2655/**971→973**/**78**/**765→767**/**1878→1876** (**36.57%→36.65%**) —
   Rust +2 (ОБА имени НОВЫЕ в Rust-наборе; camelCase→snake — только нормализация).
+
+## B166 (2026-12-17): easy-триада Q2982+Q1394+Q1655 — 3 порта / 3 файла (2 НОВЫХ)
+- **Кластер**: триада малых портов (size 9/19/19 — делегация / nullish-fallback / builder).
+  Scout: Q2982 — единственная малая строка ZenEssentialsPromo.mjs (новый файл модуля
+  оправдан: Q2983-Q2985Follow в будущих окнах); Q1394 — аннотация «stub-body R3»
+  (scaffold-мок target_for_drop в drag_and_drop.rs НЕ считается — порт в ОТДЕЛЬНОМ
+  файле target_for_drop.rs, urlbar_close mock-прецедент, мок не тронут); Q1655 —
+  search.rs — established home (WHEN_DAYS-константа + active_when_days-прецедент
+  прямого чтения константы файлом).
+- **Порт update_pinned_height** (essentials_promo.rs:22, 1 шов): zero-arg ЧИСТАЯ
+  делегация gZenWorkspaces.updateTabsContainers — шов НЕ получает НИЧЕГО (JS-вызов
+  без аргументов — U2); ответ (отсутствует) дропается; имя шва — tabs_toolbar.rs
+  recorded-seam прецедент.
+- **Порт target_for_drop** (target_for_drop.rs:31, 2 шва): NULLISH ?? — Some(x) → x
+  (T1); None → element fallback (T2); element форвардится VERBATIM (T3); шов РОВНО
+  ОДИН раз — fallback НЕ ретраит (T4); **?? vs || ПИН**: falsy-but-present Some(0)
+  проходит НАСКВОЗЬ (T6 — сильнейший дифференциальный пин семейства).
+- **Порт when_filter_group** (search.rs:192 + 2 структуры): port-owned литералы
+  id «when» + exclusive TRUE; titleL10nId VERBATIM (builder хранит — никогда не
+  вычисляет); options — WHEN_DAYS insertion order (today/week/month) + шаблон
+  «library-filter-{id}» per entry; форма options РОВНО 2 поля (days NUMBER НЕ входит
+  — W5); форма группы РОВНО 4 поля в порядке литерала (W6); константа читается ПРЯМО
+  (прецедент active_when_days того же файла; пинится соседними тест-бинами).
+- **Probe**: /tmp/opencode/b166_probe.js (Node v24) U1–U3+P-U / T1–T7+P-T / W1–W7+
+  P-W+P-T2 → PROBE_OK с первого прогона (без фиксов).
+- **Tests**: +28 в 3 НОВЫХ бинах (656→659): ×7 делегация (once, sequential, purity
+  ×1000, seam-kinds, reference, no-surface, family) + ×11 target (T1–T7 все, матрица
+  6, purity ×1000, inert-payloads both-sides, family) + ×10 builder (literas, verbatim
+  title ×3 incl. \u{0435}, ids-order, template, shapes ×2, матрица 4, purity ×1000,
+  inert-payloads, family). Тест-сайд фиксы: move-захват Rc-клона per-iteration в
+  .map (×2 файла — E0382-класс); fn-pointer-остаток в seam-kinds тесте.
+- **Clippy**: 192 Δ0 — три порта атомарны, фиксов не потребовалось.
+- **Queue**: DONE 699→**702**, NS 2514→**2511** (ровно +3/−3, ложный DONE=0);
+  md5 bd0505ac→**502820e7**; аудит ×3 byte-identical; 3213 continuous. Цитаты:
+  Q2982→essentials_promo.rs:22, Q1394→target_for_drop.rs:31, Q1655→search.rs:192.
+- **cp**: 2655/**973→975**/**78**/**767→769**/**1876→1874** (**36.65%→36.72%**) —
+  Rust +2 (target_for_drop УЖЕ был в Rust-наборе — scaffold-имя drag_and_drop.rs,
+  name-set дедуп; +2 новых: update_pinned_height, when_filter_group).
+- **Бэкап-фикс**: cp в pre_b166 споткнулся о colliding mod.rs (tabs vs library —
+  одинаковые basename) → tabs_mod.rs/library_mod.rs; аудит/цепочка не пострадали.
