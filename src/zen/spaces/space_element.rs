@@ -770,3 +770,163 @@ pub fn clear_theme_styles(
     // JS: this.style.removeProperty("--zen-primary-color");
     remove_property("--zen-primary-color");
 }
+
+// ---- B128: attribute/actions/lifecycle family (Q2519/Q2520 DEFERRED — QUESTIONS B128) ----
+
+/// Clean-room `set active(value)`
+/// (`ZenSpace.mjs:340-348`, Q2532): the active-setter — the
+/// truthy leg WRITES the attribute ("active" name + the STRING
+/// "true" value, VERBATIM — P1a), the falsy leg REMOVES it
+/// (P1b); then `this.#updateOverflow()` fires UNCONDITIONALLY on
+/// BOTH legs (P1c — the Q2535 B124 port, host-chained) AFTER the
+/// attribute effect (P1d order). NAMING (QUESTIONS B128): the
+/// get/set pair SHARES the canonical name "active" — the getter
+/// port (B121 Q2531) occupies the free `active` name, so the
+/// setter takes the `set_` prefix; the test's family-pair import
+/// (`{active, set_active}`) supplies the canonical segment the
+/// R4 citation edge requires.
+pub fn set_active(
+    value: bool,
+    set_attribute: impl FnOnce(&str, &str),
+    remove_attribute: impl FnOnce(&str),
+    update_overflow: impl FnOnce(),
+) {
+    // JS: if (value) {
+    //       this.setAttribute("active", "true");
+    //     } else {
+    //       this.removeAttribute("active");
+    //     }
+    if value {
+        set_attribute("active", "true");
+    } else {
+        remove_attribute("active");
+    }
+    // JS: this.#updateOverflow();
+    update_overflow();
+}
+
+/// Clean-room `get workspaceUuid()`
+/// (`ZenSpace.mjs:382-384`, Q2539): the uuid read — `return
+/// this.id` as a RAW passthrough (the B124 `overflows`
+/// field-read precedent; the seam is named after the field it
+/// reads — the B122 convention). NO guard: the empty id passes
+/// through (P2b). Consumer: the B127 on_gradient_cache_changed
+/// uuid parameter (P6e).
+pub fn workspace_uuid(read_element_id: impl FnOnce() -> String) -> String {
+    // JS: return this.id;
+    read_element_id()
+}
+
+/// Which popup-hidden listener a registration installs (Q2541):
+/// the B126 listener-identity precedent. The ONE lambda
+/// `handlePopupHidden` (:408-415 — the Q2542 port) is registered
+/// for "popuphidden" AND removes ITSELF from the same event (P4d
+/// — the host wires the identity both times).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PopupHiddenListener {
+    /// The `handlePopupHidden` lambda (the Q2542 port).
+    HandlePopupHidden,
+}
+
+/// Clean-room `onActionsCommand(event)`
+/// (`ZenSpace.mjs:402-417`, Q2541): the more-actions popup
+/// opener — the FIXED sequence (P3a): stopPropagation FIRST,
+/// then the popup resolve (`getElementById` with the VERBATIM
+/// "zenWorkspaceMoreActions" id — P3b), the "open"/"true"
+/// attribute pair on BOTH the event target AND the indicator
+/// (P3c — the same literals twice, two DIFFERENT targets), the
+/// "popuphidden" registration (the Q2542 lambda identity — P3e),
+/// and `openPopup` LAST with the SAME target reference (P3d) and
+/// the VERBATIM "after_start" anchor (P3b). The event handle is
+/// host-supplied; `event.target`/`this.indicator` are host
+/// handles (inert data — P8b).
+pub fn on_actions_command(
+    stop_propagation: impl FnOnce(),
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    event_target: u64,
+    indicator: u64,
+    mut set_attribute: impl FnMut(u64, &str, &str),
+    add_listener: impl FnOnce(u64, &str, PopupHiddenListener),
+    open_popup: impl FnOnce(u64, u64, &str),
+) {
+    // JS: event.stopPropagation();
+    stop_propagation();
+    // JS: const popup = document.getElementById("zenWorkspaceMoreActions");
+    let popup = get_element_by_id("zenWorkspaceMoreActions");
+    // JS: const target = event.target; — the host handle (P3d).
+    // JS: target.setAttribute("open", "true");
+    set_attribute(event_target, "open", "true");
+    // JS: this.indicator.setAttribute("open", "true");
+    set_attribute(indicator, "open", "true");
+    // JS: const handlePopupHidden = event => { ... }; — the Q2542
+    // port (the identity is pinned by the enum; the host wires
+    // the real closure).
+    // JS: popup.addEventListener("popuphidden", handlePopupHidden);
+    add_listener(popup, "popuphidden", PopupHiddenListener::HandlePopupHidden);
+    // JS: popup.openPopup(event.target, "after_start");
+    open_popup(popup, event_target, "after_start");
+}
+
+/// Clean-room the `handlePopupHidden` lambda
+/// (`ZenSpace.mjs:408-415`, Q2542): the popup-hidden handler —
+/// the STRICT identity guard `event.target !== popup` (P4b: ANY
+/// handle mismatch → silence; the B124 follow_own_overflow ===
+/// precedent); the guard pass removes the "open" attribute from
+/// BOTH the captured target AND the indicator (P4c — VERBATIM
+/// "open" ×2) and then removes ITSELF from "popuphidden" (P4d —
+/// the self-removal identity; the host passes the same listener
+/// handle it registered). The order: guard → remove ×2 →
+/// self-remove (P4e).
+pub fn handle_popup_hidden(
+    event_target: u64,
+    popup: u64,
+    target: u64,
+    indicator: u64,
+    mut remove_attribute: impl FnMut(u64, &str),
+    remove_listener: impl FnOnce(u64, &str, PopupHiddenListener),
+) {
+    // JS: if (event.target !== popup) {
+    //       return;
+    //     }
+    if event_target != popup {
+        return;
+    }
+    // JS: target.removeAttribute("open");
+    remove_attribute(target, "open");
+    // JS: this.indicator.removeAttribute("open");
+    remove_attribute(indicator, "open");
+    // JS: popup.removeEventListener("popuphidden", handlePopupHidden);
+    // (the SELF-removal — the same identity the parent
+    // registration used)
+    remove_listener(popup, "popuphidden", PopupHiddenListener::HandlePopupHidden);
+}
+
+/// Clean-room `disconnectedCallback()`
+/// (`ZenSpace.mjs:465-472`, Q2548): the element teardown — the
+/// TWO optional-chained effect seams in the pinned order (P5a:
+/// abort → disconnect): `this.#scrollToTabListeners?.abort()`
+/// and `this.#tabVisibilityObserver?.disconnect()`. The
+/// INDEPENDENT optionality (P5c: each field may be null on its
+/// own — no panic, the B126 unwatch ?.-precedent). The FOUR
+/// field resets (scrollToTabListeners = null,
+/// tabVisibilityObserver = null, watchedTab = null,
+/// watchedTabWasVisible = false) are host-side state — no
+/// in-port observable (P5d). The producers of both fields are
+/// the NS rows Q2545/Q2549 (P6f).
+pub fn disconnected_callback(
+    scroll_to_tab_abort: Option<impl FnOnce()>,
+    tab_visibility_disconnect: Option<impl FnOnce()>,
+) {
+    // JS: this.#scrollToTabListeners?.abort();
+    if let Some(abort) = scroll_to_tab_abort {
+        abort();
+    }
+    // JS: this.#scrollToTabListeners = null; — host-side reset.
+    // JS: this.#tabVisibilityObserver?.disconnect();
+    if let Some(disconnect) = tab_visibility_disconnect {
+        disconnect();
+    }
+    // JS: this.#tabVisibilityObserver = null; — host-side.
+    // JS: this.#watchedTab = null; — host-side.
+    // JS: this.#watchedTabWasVisible = false; — host-side.
+}
