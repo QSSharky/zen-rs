@@ -1449,3 +1449,146 @@ pub fn on_selected_tab_visibility(
     // B130 port (P3b).
     show(direction.to_string());
 }
+
+// ---- B132: the scroll-to-tab setup wiring ----
+
+/// Which listener identity a registration installs (Q2545): the
+/// B126 effect-enum precedent (PasteAndSearchListener) — the
+/// host performs the DOM dispatch at event time; the port pins
+/// the literals, the order and the identities. The click handler
+/// is NOT a token: its anonymous-lambda body (:436 — B082: NO
+/// queue row) lives in the port itself as a constructed closure
+/// (the covering side, B079).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScrollToTabListener {
+    /// The "TabSelect" registration — the follow lambda
+    /// (Q2546 :450 — the lambda-tail row; its body is the
+    /// delegation to the watch_selected_tab port (Q2549, B131),
+    /// host-wired; the setup port pins the FINAL follow() call
+    /// through the watch seam).
+    TabSelectFollow,
+    /// The "overflow"/"underflow" registrations — the
+    /// followOwnOverflow handler (the Q2547 port, space_element
+    /// :302 — the target-identity guard wrapping follow). The
+    /// SAME closure object for BOTH registrations (JS passes the
+    /// same const-arrow to both addEventListener calls).
+    FollowOwnOverflow,
+}
+
+/// Clean-room `#setupScrollToSelectedTab()`
+/// (`ZenSpace.mjs:430-463`, Q2545): the listener setup — the
+/// FIXED sequence (P1a/P1b, 10 effects): the AbortController
+/// creation + the scrollToTabListeners field write (the JS-
+/// private field — the set_listeners seam); the signal destructure
+/// (the host maps the controller handle to its signal — the SAME
+/// handle, P4c); the button resolve via the Q2544 scroll_to_tab_button
+/// getter (the host-chained resolve — the getter FIRES at argument
+/// evaluation); the click registration with the CONSTRUCTED
+/// handler (the anonymous lambda :436 — the port-owned body: the
+/// canOffer guard reads gBrowser.selectedTab AT CLICK TIME (P2c —
+/// event-time reads; the Q2550 result host-chained per the B131
+/// convention) then gBrowser.tabContainer._handleTabSelect(); P2a/
+/// P2b pin the guard legs); the IntersectionObserver creation
+/// (the constructed callback: entries.at(-1) — the LAST entry,
+/// EMPTY → None → the Q2551 leg-1 hide (P3b QUIRK); the options
+/// { root: scrollbox, threshold: 0 } — the VERBATIM 0.0; P4a) +
+/// the tabVisibilityObserver field write; the follow/followOwnOverflow
+/// closure constructions (NO in-port effects — the Q2546
+/// lambda-tail body and the Q2547 port own them); the three token
+/// registrations (TabSelect → TabSelectFollow; overflow/underflow
+/// → FollowOwnOverflow — the event literals VERBATIM, case
+/// matters: TabSelect capital, P4d); and the FINAL follow() call
+/// (:462 — the watch seam fires, the Q2549 delegation target).
+/// Teardown: the Q2548 disconnectedCallback (B128) aborts the
+/// controller this setup created (P7e).
+#[allow(clippy::too_many_arguments)] // 14 seams — B125 precedent
+pub fn setup_scroll_to_selected_tab(
+    resolve_button: impl FnOnce() -> u64,
+    tab_container: u64,
+    scrollbox: u64,
+    new_abort_controller: impl FnOnce() -> u64,
+    set_listeners: impl FnOnce(u64),
+    add_click_listener: impl FnOnce(u64, &str, Box<dyn Fn() + 'static>, u64),
+    get_selected_tab: impl Fn() -> u64 + 'static,
+    can_offer: impl Fn(u64) -> bool + 'static,
+    handle_tab_select: impl Fn() + 'static,
+    new_observer: impl FnOnce(Box<dyn Fn(&[u64]) + 'static>, u64, f64) -> u64,
+    set_observer: impl FnOnce(u64),
+    on_visibility: impl Fn(Option<u64>) + 'static,
+    watch: impl Fn() + 'static,
+    mut add_listener: impl FnMut(u64, &str, ScrollToTabListener, u64),
+) {
+    // JS: this.#scrollToTabListeners = new AbortController();
+    let listeners = new_abort_controller();
+    // JS: (the field write — the same statement).
+    set_listeners(listeners);
+    // JS: const { signal } = this.#scrollToTabListeners; — the
+    // host maps the controller handle to its signal (the SAME
+    // handle, P4c).
+    let signal = listeners;
+    // JS: this.#scrollToTabButton.addEventListener(...) — the
+    // getter FIRES at argument evaluation (the Q2544 resolve,
+    // host-chained).
+    let button = resolve_button();
+    // JS: the click handler — the anonymous lambda (:436 — B082:
+    // NO queue row; the body lives HERE, the covering side,
+    // B079). The seams are read AT CLICK TIME (P2c event-time
+    // reads):
+    //   if (!this.#canOfferScrollToTab(gBrowser.selectedTab)) {
+    //     return;
+    //   }
+    //   gBrowser.tabContainer._handleTabSelect();
+    let click_handler = Box::new(move || {
+        if !can_offer(get_selected_tab()) {
+            return;
+        }
+        handle_tab_select();
+    });
+    // JS: ..., { signal });
+    add_click_listener(button, "click", click_handler, signal);
+    // JS: this.#tabVisibilityObserver = new IntersectionObserver(
+    //       entries => this.#onSelectedTabVisibility(entries.at(-1)),
+    //       { root: this.scrollbox, threshold: 0 });
+    let observer_callback = Box::new(move |entries: &[u64]| {
+        // JS: entries.at(-1) — the LAST entry; EMPTY → undefined
+        // → the Q2551 leg-1 hide (P3b — the seam receives the
+        // Option). The host-chained Q2551 call (14 seams —
+        // threading deferred, the B131 convention).
+        on_visibility(entries.last().copied());
+    });
+    let observer = new_observer(observer_callback, scrollbox, 0.0);
+    // JS: (the field write — the same statement).
+    set_observer(observer);
+    // JS: const follow = () => this.#watchSelectedTab(); — the
+    // Q2546 lambda-tail row (the body = the delegation; the host
+    // wires the watch seam). const followOwnOverflow — the Q2547
+    // port owns the body. Closure constructions: NO in-port
+    // effects.
+    // JS: gBrowser.tabContainer.addEventListener("TabSelect",
+    //       follow, { signal });
+    add_listener(
+        tab_container,
+        "TabSelect",
+        ScrollToTabListener::TabSelectFollow,
+        signal,
+    );
+    // JS: this.scrollbox.addEventListener("overflow",
+    //       followOwnOverflow, { signal });
+    add_listener(
+        scrollbox,
+        "overflow",
+        ScrollToTabListener::FollowOwnOverflow,
+        signal,
+    );
+    // JS: this.scrollbox.addEventListener("underflow",
+    //       followOwnOverflow, { signal });
+    add_listener(
+        scrollbox,
+        "underflow",
+        ScrollToTabListener::FollowOwnOverflow,
+        signal,
+    );
+    // JS: follow(); — the FINAL call (:462) — the Q2546
+    // delegation target fires (the host-chained Q2549 watch).
+    watch();
+}
