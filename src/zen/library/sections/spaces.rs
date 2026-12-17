@@ -1179,3 +1179,167 @@ pub fn on_pointer_up(
     // JS: list.removeAttribute("no-transition");
     remove_list_attr(list, "no-transition");
 }
+
+// --- B217: the library-width/sizing family (ZenLibrarySpacesSection.mjs
+// --- :286/:309/:313/:318) — Q1727/Q1728/Q1729/Q1730 — 4 ports
+// --- (tail of sections/spaces.rs; glob re-export carries them —
+// --- B211-B214 pattern). Sizes 17/17/5/5 exceed the easy proxy —
+// --- flat-family default (the bodies are LINEAR width/sizing
+// --- sequences; probe b217_probe.js PROBE_OK). The closure
+// --- DEFINITIONS inside markResizing (:313/:318) are separate
+// --- queue rows (done/onEnd) — the ports receive the handles
+// --- host-side. GENERIC-NAME note: `done`/`on_end` are the
+// --- camel-split canons (single words) — collision-free repo-wide
+// --- at B217 time; a future collision follows the B167/B179/B215
+// --- own-module precedent.
+
+/// Clean-room port: the library-width updater (`#updateLibraryWidth()` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:286`,
+/// Q1727 — size 17): the OPTIONAL library chain («#zen-library-side»
+/// VERBATIM — None → the side seam is NEVER called) + the list
+/// query (runs BEFORE the guard) + the TRIPLE guard + the width
+/// template «{sum}px» (left-to-right sum; the B214 cards_width/
+/// plus_button_width siblings via the seams) + the STRICT
+/// getPropertyValue equality guard («--zen-library-content-width»
+/// VERBATIM) + the markResizing delegation — 8 legs on the full
+/// path (probe P1 witnesses). The leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn update_library_width(
+    library: Option<u64>,
+    hidden: bool,
+    query_side: impl FnOnce(u64, &str) -> Option<u64>,
+    query_list: impl FnOnce(&str) -> Option<u64>,
+    bounds_width: impl FnOnce(u64) -> f64,
+    cards_width: impl FnOnce(u64) -> f64,
+    plus_button_width: impl FnOnce() -> f64,
+    get_property: impl FnOnce(u64, &str) -> String,
+    set_property: impl FnOnce(u64, &str, String),
+    mark_resizing: impl FnOnce(),
+) {
+    // JS: const side = this.library?.querySelector("#zen-library-side");
+    // — the OPTIONAL chain (None → the seam NEVER called —
+    // probe P1 null-lib witness; the B215 optional-chain shape).
+    let side = match library {
+        Some(lib) => query_side(lib, "#zen-library-side"),
+        None => None,
+    };
+    // JS: const list = this.querySelector(".zen-library-spaces"); —
+    // the list query RUNS BEFORE the guard (even when the
+    // library is null — probe P1 witness).
+    let list = query_list(".zen-library-spaces");
+    // JS: if (!side || !list || this.hidden) { return; } — the
+    // TRIPLE guard (the left-to-right short-circuit; the queries
+    // already ran — the guard has no side effects).
+    let side_handle = match side {
+        Some(v) => v,
+        None => return,
+    };
+    let list_handle = match list {
+        Some(v) => v,
+        None => return,
+    };
+    if hidden {
+        return;
+    }
+    // The library is SOME post-guard (the side came from it) —
+    // the defensive re-extraction (the unreachable arm; B193
+    // no-panic).
+    let library_handle = match library {
+        Some(v) => v,
+        None => return,
+    };
+    // JS: const sideWidth = window.windowUtils
+    // .getBoundsWithoutFlushing(side).width;
+    let side_width = bounds_width(side_handle);
+    // JS: const width = `${sideWidth + this.#cardsWidth(list) +
+    // this.#plusButtonWidth()}px`; — the left-to-right sum + the
+    // VERBATIM suffix «px» (the B214 siblings via the seams; the
+    // f64-Display corner — the B215 quirk).
+    let width = format!(
+        "{}px",
+        side_width + cards_width(list_handle) + plus_button_width()
+    );
+    // JS: if (this.library.style.getPropertyValue
+    // ("--zen-library-content-width") === width) { return; } —
+    // the STRICT equality guard (the literal VERBATIM; the
+    // near-miss case «350PX» does NOT match — probe P1).
+    if get_property(library_handle, "--zen-library-content-width") == width {
+        return;
+    }
+    // JS: this.library.style.setProperty("--zen-library-content-width", width);
+    set_property(library_handle, "--zen-library-content-width", width);
+    // JS: this.#markResizing(); — the Q1728 sibling delegation.
+    mark_resizing();
+}
+
+/// Clean-room port: the sizing marker (`#markResizing()` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:309`,
+/// Q1728 — size 17): the library handle (host-injected — NO
+/// optional chain HERE, unlike the update sibling) + the
+/// «sizing»/«true» attr + the timer clear + the «transitionend»
+/// listener + the SIZING_FALLBACK_MS 600 timer schedule — 4 legs
+/// (the closure DEFINITIONS :313/:318 are host wiring — the
+/// done/on_end ports receive the handles; probe P2). The
+/// leading-`#` dropped (B171).
+pub fn mark_resizing(
+    library: u64,
+    set_attr: impl FnOnce(u64, &str, &str),
+    clear_timer: impl FnOnce(),
+    add_listener: impl FnOnce(u64, &str),
+    schedule_timer: impl FnOnce(u64),
+) {
+    // JS: library.setAttribute("sizing", "true"); — BOTH literals
+    // VERBATIM.
+    set_attr(library, "sizing", "true");
+    // JS: window.clearTimeout(this.#sizingTimer);
+    clear_timer();
+    // JS: library.addEventListener("transitionend", onEnd); — the
+    // onEnd handle is host-side (the Q1730 port).
+    add_listener(library, "transitionend");
+    // JS: this.#sizingTimer = window.setTimeout(done,
+    // SIZING_FALLBACK_MS); — the VERBATIM constant 600 (:21);
+    // the done callback + the handle store are host-side.
+    schedule_timer(600);
+}
+
+/// Clean-room port: the sizing finisher closure (`const done =
+/// () => {...}` — `src/zen/library/sections/ZenLibrarySpacesSection.mjs:313`,
+/// Q1729 — size 5): the timer clear + the «sizing» attr removal +
+/// the «transitionend» listener removal (the onEnd handle is
+/// host-side) — 3 legs (probe P3). The GENERIC canon name
+/// (camel-split single word — collision-free at B217 time;
+/// FINDINGS note). The queue row head is the closure DEFINITION
+/// (the inner-closure port — the markResizing family).
+pub fn done(
+    library: u64,
+    clear_timer: impl FnOnce(),
+    remove_attr: impl FnOnce(u64, &str),
+    remove_listener: impl FnOnce(u64, &str),
+) {
+    // JS: window.clearTimeout(this.#sizingTimer);
+    clear_timer();
+    // JS: library.removeAttribute("sizing"); — the VERBATIM literal.
+    remove_attr(library, "sizing");
+    // JS: library.removeEventListener("transitionend", onEnd); — the
+    // VERBATIM literal.
+    remove_listener(library, "transitionend");
+}
+
+/// Clean-room port: the transitionend filter closure
+/// (`const onEnd = event => {...}` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:318`,
+/// Q1730 — size 5): the STRICT target reference equality + the
+/// «width» property-name literal + the && short-circuit + the
+/// done delegation — 0/1 legs (probe P4 witnesses: the target
+/// mismatch / the property mismatch / the near-case «Width» all
+/// silent). The GENERIC canon name (collision-free at B217
+/// time). The queue row head is the closure DEFINITION.
+pub fn on_end(event_target: u64, library: u64, property_name: &str, done_handler: impl FnOnce()) {
+    // JS: if (event.target === library && event.propertyName ===
+    // "width") { done(); } — the STRICT reference equality + the
+    // VERBATIM «width» literal + the && short-circuit (the done
+    // delegation — the host wires the Q1729 port).
+    if event_target == library && property_name == "width" {
+        done_handler();
+    }
+}

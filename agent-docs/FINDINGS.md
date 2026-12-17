@@ -4509,3 +4509,81 @@
   замыканий в security-тестах (E0593 — 3-арг/0-арг швы).
 - **Бэкап**: pre_b216_20261218_0529 (spaces.rs + доки +
   RESTORE_HEAD 862ea71); git-tracked файлы — pre-состояние = HEAD.
+
+## B217 (2026-12-18): ZenLibrarySpacesSection.mjs width/sizing family Q1727+Q1728+Q1729+Q1730 — 4 порта / 1 файл (sections/spaces.rs хвост; :286/:309/:313/:318)
+- **Порты**: update_library_width (:286, s=17 — OPTIONAL
+  library-chain «#zen-library-side» VERBATIM (None → шв query_side
+  НЕ вызывается — short-circuit и port-side match); list-query
+  «.zen-library-spaces» ВЫЗЫВАЕТСЯ ДО guard'а (даже при library
+  null — probe P1 witness); TRIPLE guard (!side || !list ||
+  hidden — left-to-right); width-шаблон «{sum}px» (sum = sideWidth
+  + cardsWidth(list) + plusButtonWidth() — left-to-right; B214-
+  sibling'ы через швы; VERBATIM-суффикс «px»); STRICT
+  getPropertyValue-equality guard («--zen-library-content-width»
+  VERBATIM ×2; near-miss «350PX» НЕ матчит); markResizing-
+  делегация; 8 ног full-path / 6 equality / 2 guard / 1 lib-null).
+  mark_resizing (:309, s=17 — library хэндл host-injected (БЕЗ
+  optional-chain — в отличие от update-sibling); «sizing»/«true»
+  attr; timer clear; «transitionend» listener; SIZING_FALLBACK_MS
+  600 (:21) timer schedule; 4 ноги — closure-DEFINITIONS (:313/
+  :318) НЕ ноги (host wiring)). done (:313, s=5 — inner-closure
+  #markResizing: timer clear + «sizing» removeAttr + «transitionend»
+  removeListener (onEnd-хэндл host-side); 3 ноги — БЕЗ ветвлений).
+  on_end (:318, s=5 — inner-closure: STRICT target-reference
+  equality + «width» property-literal + && short-circuit + done-
+  делегация; 0/1 ног — target-miss / property-miss / near-case
+  «Width» все silent).
+- **Inner-closure-строки очереди (QUESTIONS #12)**: Q1729/Q1730 —
+  heads = closure-DEFINITIONS (не lambda-коллсайты — правило GOAL
+  §3 соблюдено); замыкания портированы как ОТДЕЛЬНЫЕ порты,
+  получающие хэндлы хост-стороной (done_handler-шов on_end).
+- **GENERIC-имена**: `done`/`on_end` — camel-split-канон (одиночные
+  слова); коллизий в репо НЕТ (grep × 0 — проверено до порта);
+  будущая коллизия → B167/B179/B215 own-module прецедент. `done`
+  дал ТОЧНОЕ name-совпадение cp (strict 90→91 — JS-имя «done» =
+  Rust-имя «done»).
+- **Кластер**: 4 порта; размеры 17/17/5/5 (update/mark — medium-
+  бакет) — flat-семья-default (QUESTIONS #12); определения
+  единственны (#updateLibraryWidth 1 def + callsites :112
+  ResizeObserver-lambda/:205/:217; #markResizing 1 def + callsite
+  :301; const done 1 def; const onEnd 1 def).
+- **Аудит**: три прогона byte-identical; восходящих флипов РОВНО 4
+  (Q1727/Q1728/Q1729/Q1730), нисходящих 0; DONE 901→906; NS
+  2312→2307; citation_r4 673→677 (+4); done_unique=194 СТАБИЛЕН;
+  mirror_r2 19→20 (+1 — эвристика: новая mirror-пара (done ↔
+  mark_resizing timer/attr-цикл) — INFORMATIONAL, не регрессия).
+  Атрибуция spaces.rs:1207/:1284/:1313/:1337 (sed сверена).
+- **compare-progress из корня**: 2655/1150/91/938/1705 (43.31%) —
+  Rust +4 (все имена НОВЫЕ); strict +1 («done» — точное
+  совпадение); норм +4 (934→938).
+- **Тесты**: +36/4 НОВЫХ бинов (862→866; suite 6760→6796/0): 9 на
+  функцию — in-test эталон + exact-order legs + VERBATIM-литералы
+  (2 селектора + property ×2 + sizing/true/transitionend + «px» +
+  600) + guard-углы (triple + lib-null + equality + near-miss) +
+  mirror family-пины (markResizing↔done — timer/attr/listener
+  цикл; on_end→done-делегация ×1) + literal-leg counts + purity
+  ×1000 + security (u64::MAX + f64 inf/NaN — «infpx»/«NaNpx»
+  Display-квирки + zero handles).
+- **Врата B217** (римские числа — одиннадцатая структура):
+  i) fmt чист + fmt --check; ii) check 119 (нулевая дельта);
+  iii) clippy 192 (нулевая дельта); iv) suite 6796/0 (866 бинов);
+  v) audit ×3 identical (+4 флипа); vi) cp 43.31%; vii) audit
+  3 allowed + deny ok; viii) network 0 + self-test ok; ix)
+  originals 0/0; x) deepscan UNIQ==baseline8 + bad пусто; xi) dup
+  default 0 + self-test ok + --check-function ×4 exit-0 (врата-
+  блок уникален — римские числа, одиннадцатая).
+- **Проба**: b217_probe.js (Node v24) — PROBE_OK после двух
+  самофиксов МОДЕЛИ (синтетическая «width»-нога убрана — ширина
+  наблюдается через setProp-ногу; library-null: synthetic
+  «querySide:SKIPPED»-нога убрана — шв НЕ вызывается, 1 нога).
+  Урок: модель пробы должна повторять ТОЛЬКО реальные вызовы швов.
+- **Уроки**: (1) модель пробы — только реальные шв-вызовы (без
+  synthetic-наблюдений в leg-count); (2) optional-chain — match
+  с ветвью None БЕЗ вызова шва (short-circuit port-side); (3)
+  queries BEFORE guard — порядок nog важнее guard'а (list-query
+  выполняется даже при library null); (4) generic-канон-имена —
+  проверять коллизии ДО порта + документировать риск; (5)
+  closure-DEFINITION-строки очереди — порты с хэндлами хост-
+  стороны (не инлайн в owner-порт).
+- **Бэкап**: pre_b217_20261218_0545 (spaces.rs + доки +
+  RESTORE_HEAD b7fd224); git-tracked файлы — pre-состояние = HEAD.
