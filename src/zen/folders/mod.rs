@@ -17,11 +17,13 @@ pub use css_value::{to_css_value, CssPropertyValue};
 pub use folder_component::ZenFolderComponent;
 pub use folders_manager::ZenFoldersManager;
 pub use folders_ops::{
-    can_drop_element, cancel_popup_timer, finished_animating, queue_collapsed_relayout,
+    can_drop_element, cancel_popup_timer, finished_animating, group_is_collapsible_pins,
+    queue_collapsed_relayout,
 };
 pub use format_time::format_relative_time;
 pub use tab_event_handlers::{
-    on_tab_group_collapse, on_tab_group_expand, on_tab_pinned, on_tab_unpinned,
+    on_folder_ungrouped, on_tab_group_collapse, on_tab_group_create, on_tab_group_expand,
+    on_tab_open, on_tab_pinned, on_tab_ungrouped, on_tab_unpinned,
 };
 pub use tabs_popup::{init_tabs_popup, TabsPopupInput, TabsPopupItem, TabsPopupResult};
 pub use zen_folder::{

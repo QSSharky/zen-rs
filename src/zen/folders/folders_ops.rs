@@ -119,3 +119,27 @@ pub fn can_drop_element(
     let blocked = is_zen_folder == Some(true) && level.is_some_and(|l| l >= max_subfolders);
     !blocked
 }
+
+/// Clean-room `groupIsCollapsiblePins(group)` (Q1111 —
+/// `src/zen/folders/ZenFolders.mjs:34`): the collapsible-pins
+/// predicate — `group?.tagName.toLowerCase() ===
+/// "zen-workspace-collapsible-pins"` (the VERBATIM literal).
+/// The optional chain models as Option (the B138 pattern): an
+/// absent group → the expression is undefined → the compare
+/// FALSE (no crash). The lowercase is the PORT's (the seam
+/// reads the raw tagName; the ASCII-domain caveat — the B139
+/// UNICODE note: JS toLowerCase vs Rust to_lowercase differ
+/// outside ASCII; tag names are ASCII). NAME NOTE: the folders
+/// manager keeps an unrelated MOCKED stub METHOD with the same
+/// name (the B128 default: stubs are NOT touched); this free
+/// function is the real port.
+pub fn group_is_collapsible_pins(
+    group: Option<u64>,
+    get_tag_name: impl FnOnce(u64) -> String,
+) -> bool {
+    // JS: return group?.tagName.toLowerCase() === "zen-workspace-collapsible-pins";
+    match group {
+        Some(group) => get_tag_name(group).to_lowercase() == "zen-workspace-collapsible-pins",
+        None => false,
+    }
+}

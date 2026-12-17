@@ -208,7 +208,13 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: выбор схемы (a-d) ИЛИ одобрение defer до расследования Q1364.
 - Альтернативы: (a) module-порт + known-ambiguity документ; (b) shared-порт; (c) rename (NO); (d) Q1364-расследование сначала.
 
-Открытых вопросов: 31 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 10:50, B142] handleEvent — forward-looking default для throw/dispatch-маппинга (семья одноимённых строк очереди); НЕ блокер
+- Контекст: handleEvent = event-dispatch хаб: `let methodName = \`on_${aEvent.type}\`; if (methodName in this) { this[methodName](aEvent); } else { throw new Error(\`Unexpected event ${aEvent.type}\`); }`. Канон «handleEvent» — семья строк очереди в РАЗНЫХ классах (Q0594/Q0661/Q0699/Q0711/Q0786/Q0945/Q0949/Q1121 ZenFolders/Q1383/Q1468/Q1843/…). Две дизайнерских точки: (1) dispatch `this[methodName]` — динамический method-lookup; (2) `throw new Error(...)` — Rust-маппинг.
+- Выбранный default: (1) dispatch через ДВА шва (has_method: FnOnce(&str)->bool — проверка `methodName in this`; call_method: FnOnce(&str) — вызов `this[methodName]`; methodName = format!("on_{}", event_type) — порт владеет шаблоном); (2) throw → Result<(), String> (Err несёт литерал-сообщение `Unexpected event {type}` — порт владеет им; хост маппит Err в throw/propagation). НЕ блокер: handleEvent НЕ в батче B142 (pacing — кластер полон 5 портами); будет портирован с этим default в позднем батче — default обеспечивает КОНСИСТЕНТНОСТЬ всей одноимённой семьи.
+- Что нужно для решения: одобрение Result<(), String> default (или альтернатива) — желательно ДО порта первой handleEvent-строки.
+- Альтернативы: (a) Result<(), String> (текущий default); (b) panic (неверно — JS throw catchable, panic иной механизм); (c) error-шов FnOnce(String) (хост throw'ает); (d) enum DispatchResult { Dispatched, Unexpected(String) }.
+
+Открытых вопросов: 32 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 
