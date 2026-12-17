@@ -860,3 +860,322 @@ pub fn update_drag(
         shift_cards(cards);
     }
 }
+
+// --- B216: the drag-pointer family (ZenLibrarySpacesSection.mjs
+// --- :853/:903/:925/:941) — Q1754/Q1759/Q1760/Q1762 — 4 ports
+// --- (tail of sections/spaces.rs; glob re-export carries them —
+// --- B211-B214 pattern; unique names, zero collisions repo-wide).
+// --- Sizes 24/21/15/27 exceed the easy proxy — flat-family default
+// --- (the bodies are LINEAR pointer-state sequences; the ONE
+// --- conditional spine is the -1 sentinel guards; probe
+// --- b216_probe.js PROBE_OK). Q1762 onPointerUp is ASYNC in JS —
+// --- the TWO await points (updateComplete + the rAF promise) are
+// --- linearized as seams (a `pub async fn` with no await in the
+// --- body would trip clippy::unused_async; the host wires the
+// --- real waits).
+
+/// Clean-room port: the pointer-down drag starter (`#onPointerDown
+/// (event)` — `src/zen/library/sections/ZenLibrarySpacesSection.mjs:853`,
+/// Q1754 — size 24): button guard + closest(".zen-library-space") +
+/// indexOf + FIVE state writes + the list scrollLeft read + the
+/// card bounds + the slot-centers filter/map + the «dragging» attr +
+/// pointer capture + preventDefault + the autoScroll delegation —
+/// 16 legs on the full path (probe P1 witness). The leading-`#`
+/// dropped (B171). The callsite is the template binding :1049
+/// (@pointerdown — NOT a lambda wrapper; the definition head).
+#[allow(clippy::too_many_arguments)]
+pub fn on_pointer_down(
+    button: i64,
+    client_x: f64,
+    pointer_id: u64,
+    cards: &[u64],
+    closest_card: impl FnOnce(&str) -> Option<u64>,
+    read_scroll_left: impl FnOnce() -> f64,
+    mut bounds_of: impl FnMut(u64) -> (f64, f64),
+    write_drag_index: impl FnOnce(i64),
+    write_drop_index: impl FnOnce(i64),
+    write_drag_start_x: impl FnOnce(f64),
+    write_last_pointer_x: impl FnOnce(f64),
+    write_drag_start_scroll: impl FnOnce(f64),
+    write_drag_center_x: impl FnOnce(f64),
+    write_slot_centers: impl FnOnce(Vec<f64>),
+    set_card_attr: impl FnOnce(u64, &str, &str),
+    set_pointer_capture: impl FnOnce(u64),
+    prevent_default: impl FnOnce(),
+    auto_scroll: impl FnOnce(),
+) {
+    // JS: if (event.button !== 0) { return; } — the STRICT
+    // left-button guard (probe P1: buttons 1 and 2 both silent).
+    if button != 0 {
+        return;
+    }
+    // JS: const card = event.currentTarget.closest
+    // (".zen-library-space"); — the VERBATIM class-selector
+    // literal lives in the port (probe P1 closest-first witness).
+    let card = closest_card(".zen-library-space");
+    // JS: this.#dragIndex = cards.indexOf(card); this.#dropIndex =
+    // this.#dragIndex; — the indexOf (a NOT-IN-CARDS element gives
+    // -1; null gives -1; probe P1 miss witness: the FULL path runs
+    // at -1 — the element EXISTS so JS computes its bounds fine).
+    let drag_index = match card {
+        Some(c) => cards.iter().position(|&x| x == c).map_or(-1, |i| i as i64),
+        None => -1,
+    };
+    write_drag_index(drag_index);
+    write_drop_index(drag_index);
+    // JS: this.#dragStartX = event.clientX; this.#lastPointerX =
+    // event.clientX; — the two VERBATIM float writes (the SAME
+    // value forwards twice).
+    write_drag_start_x(client_x);
+    write_last_pointer_x(client_x);
+    // JS: this.#dragStartScroll = this.#list.scrollLeft; — the
+    // getter + read folded into ONE seam (the list-getter sibling
+    // `list()` at :300 shapes the selector).
+    let scroll_left = read_scroll_left();
+    write_drag_start_scroll(scroll_left);
+    // JS: const cardRect = window.windowUtils
+    // .getBoundsWithoutFlushing(card); — the null-card STOP: JS
+    // THROWS at getBoundsWithoutFlushing(null); the port returns
+    // after the 7-leg prefix (no panic — B193; probe P1 null
+    // witness).
+    let card_handle = match card {
+        Some(c) => c,
+        None => return,
+    };
+    // JS: this.#dragCenterX = cardRect.left + cardRect.width / 2;
+    // — the bounds seam returns (left, width) HERE (the autoScroll
+    // sibling reads (left, right) — per-use rect shapes).
+    let (left, width) = bounds_of(card_handle);
+    write_drag_center_x(left + width / 2.0);
+    // JS: this.#slotCenters = cards.filter((other, i) => i !==
+    // this.#dragIndex).map(other => { const rect = ...; return
+    // rect.left + rect.width / 2; }); — the port-side filter (the
+    // -1 sentinel passes ALL cards — probe P1 miss-slots-all) +
+    // the per-card bounds leg in order.
+    let mut centers: Vec<f64> = Vec::new();
+    for (i, other) in cards.iter().enumerate() {
+        if i as i64 == drag_index {
+            continue;
+        }
+        let (l, w) = bounds_of(*other);
+        centers.push(l + w / 2.0);
+    }
+    write_slot_centers(centers);
+    // JS: card.setAttribute("dragging", "true"); — BOTH literals
+    // VERBATIM (probe P1 attr witness).
+    set_card_attr(card_handle, "dragging", "true");
+    // JS: event.currentTarget.setPointerCapture(event.pointerId);
+    set_pointer_capture(pointer_id);
+    // JS: event.preventDefault();
+    prevent_default();
+    // JS: this.#autoScroll(); — the Q1759 sibling via the seam.
+    auto_scroll();
+}
+
+/// Clean-room port: the drag auto-scroller (`#autoScroll()` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:903`,
+/// Q1759 — size 21): the STRICT -1 sentinel guard + the list
+/// getter + the bounds + the edge-step arithmetic (48/12 local
+/// consts — the B214 PLUS_BUTTON_WIDTH_PX precedent) + the
+/// scroll write with the RE-READ clamp capture + the updateDrag
+/// delegation + the UNCONDITIONAL rAF schedule tail — 7 legs on
+/// the stepped path, 3 on the no-step path (probe P2 witnesses).
+/// The recursion `() => this.#autoScroll()` is host-wired.
+#[allow(clippy::too_many_arguments)]
+pub fn auto_scroll(
+    drag_index: i64,
+    last_pointer_x: f64,
+    query_list: impl FnOnce(&str) -> u64,
+    bounds_of: impl FnOnce(u64) -> (f64, f64),
+    mut read_scroll_left: impl FnMut() -> f64,
+    write_scroll_left: impl FnOnce(f64),
+    update_drag: impl FnOnce(),
+    schedule_frame: impl FnOnce(),
+) {
+    // JS: if (this.#dragIndex === -1) { return; } — the STRICT
+    // sentinel (probe P2: -1 silent; -2 RUNS).
+    if drag_index == -1 {
+        return;
+    }
+    // JS: const SCROLL_EDGE_PX = 48; const SCROLL_STEP_PX = 12;
+    // (:23/:24 — module consts; the B214 local-const precedent).
+    const SCROLL_EDGE_PX: f64 = 48.0;
+    const SCROLL_STEP_PX: f64 = 12.0;
+    // JS: const list = this.#list; const rect = window.windowUtils
+    // .getBoundsWithoutFlushing(list); — the getter (the
+    // «.zen-library-spaces» literal via the seam — the list()
+    // sibling :300 shape) + the bounds (left, right HERE).
+    let list = query_list(".zen-library-spaces");
+    let (left, right) = bounds_of(list);
+    // JS: let step = 0; if (this.#lastPointerX < rect.left +
+    // SCROLL_EDGE_PX) { step = -SCROLL_STEP_PX; } else if
+    // (this.#lastPointerX > rect.right - SCROLL_EDGE_PX) { step =
+    // SCROLL_STEP_PX; } — the edge arithmetic (probe P2: the
+    // equality corner — exactly left+48 → NO step; the right
+    // compare is rect.right - 48, NOT a 4x-step bound).
+    let mut step = 0.0;
+    if last_pointer_x < left + SCROLL_EDGE_PX {
+        step = -SCROLL_STEP_PX;
+    } else if last_pointer_x > right - SCROLL_EDGE_PX {
+        step = SCROLL_STEP_PX;
+    }
+    // JS: if (step) { — the truthy guard (±12 vs 0 — the port
+    // compares != 0.0; the values are exact integers).
+    if step != 0.0 {
+        // JS: const before = list.scrollLeft; list.scrollLeft +=
+        // step; — the read + the write (the host clamps the write;
+        // probe P2 clamp corners).
+        let before = read_scroll_left();
+        write_scroll_left(before + step);
+        // JS: if (list.scrollLeft !== before) { this.#updateDrag();
+        // } — the RE-READ (the clamp capture: the partial clamp
+        // runs updateDrag; the full clamp does NOT — probe P2).
+        let after = read_scroll_left();
+        if after != before {
+            update_drag();
+        }
+    }
+    // JS: this.#scrollFrame = requestAnimationFrame(() => this
+    // .#autoScroll()); — the UNCONDITIONAL tail (the recursion +
+    // the handle store are host-wired; the port leg is the single
+    // schedule call — probe P2 tail witness).
+    schedule_frame();
+}
+
+/// Clean-room port: the shift-attr applier (`#shiftCards(cards)` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:925`,
+/// Q1760 — size 15): the per-card forEach with the two STRICT
+/// boundary compares («left»/«right» literals VERBATIM; the empty
+/// string → removeAttribute «shift») — the i64 indices carry the
+/// -1 sentinel (the update_drag sibling indexes with usize; the
+/// sentinel corner is CORE here — probe P3 witnesses). The sole
+/// callsite is inside #updateDrag (:899, the guard-branch).
+pub fn shift_cards(
+    drag_index: i64,
+    drop_index: i64,
+    cards: &[u64],
+    mut set_card_attr: impl FnMut(u64, &str, &str),
+    mut remove_card_attr: impl FnMut(u64, &str),
+) {
+    // JS: cards.forEach((card, i) => { — the ordered port-side
+    // iteration (enumerate; the forEach order is the leg order).
+    for (i, card) in cards.iter().enumerate() {
+        // The index binds ONCE (the `i as i64 <` cast-then-compare
+        // trips a rustc parse ambiguity — FINDINGS B216 lesson).
+        let idx = i as i64;
+        // JS: let shift = ""; if (this.#dragIndex < i && i <=
+        // this.#dropIndex) { shift = "left"; } else if
+        // (this.#dropIndex <= i && i < this.#dragIndex) { shift =
+        // "right"; } — the two STRICT compares (the -1/-1
+        // sentinel pair → ALL removes — probe P3).
+        let shift = if drag_index < idx && idx <= drop_index {
+            "left"
+        } else if drop_index <= idx && idx < drag_index {
+            "right"
+        } else {
+            ""
+        };
+        // JS: if (shift) { card.setAttribute("shift", shift); }
+        // else { card.removeAttribute("shift"); } — the truthy
+        // string guard (the empty string removes; BOTH literals
+        // VERBATIM).
+        if !shift.is_empty() {
+            set_card_attr(*card, "shift", shift);
+        } else {
+            remove_card_attr(*card, "shift");
+        }
+    }
+}
+
+/// Clean-room port: the pointer-up drag finisher (`async
+/// #onPointerUp(event, workspace)` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:941`,
+/// Q1762 — size 27): the STRICT -1 sentinel guard + the capture
+/// release + the UNCONDITIONAL cancelAnimationFrame (null/0 → the
+/// DOM no-op but the CALL happens) + the frame-null write + the
+/// moved short-circuit (drop !== drag && type === «pointerup») +
+/// the -1 resets + the list «no-transition» attr + the
+/// reorder-then-await branch + the per-card cleanup loop + the
+/// rAF-promise await + the attr removal — 17/15 legs (probe P4
+/// witnesses). JS ASYNC: the TWO await points (updateComplete +
+/// the rAF promise) are linearized as seams — a `pub async fn`
+/// with no await in the body would trip clippy::unused_async; the
+/// host wires the real waits. The callsites are the template
+/// lambda wrappers :1051/:1052 (@pointerup/@pointercancel).
+#[allow(clippy::too_many_arguments)]
+pub fn on_pointer_up(
+    drag_index: i64,
+    drop_index: i64,
+    pointer_id: u64,
+    event_type: &str,
+    workspace_uuid: u64,
+    scroll_frame: Option<u64>,
+    cards: &[u64],
+    release_pointer_capture: impl FnOnce(u64),
+    cancel_frame: impl FnOnce(Option<u64>),
+    write_scroll_frame_null: impl FnOnce(),
+    write_drag_index: impl FnOnce(i64),
+    write_drop_index: impl FnOnce(i64),
+    query_list: impl FnOnce(&str) -> u64,
+    set_list_attr: impl FnOnce(u64, &str, &str),
+    reorder_workspace: impl FnOnce(u64, i64),
+    await_update: impl FnOnce(),
+    mut remove_card_attr: impl FnMut(u64, &str),
+    mut write_card_translate: impl FnMut(u64, &str),
+    await_frame: impl FnOnce(),
+    remove_list_attr: impl FnOnce(u64, &str),
+) {
+    // JS: if (this.#dragIndex === -1) { return; } — the STRICT
+    // sentinel (probe P4 sentinel witness).
+    if drag_index == -1 {
+        return;
+    }
+    // JS: event.currentTarget.releasePointerCapture(event
+    // .pointerId);
+    release_pointer_capture(pointer_id);
+    // JS: cancelAnimationFrame(this.#scrollFrame); —
+    // UNCONDITIONAL (the null/0 handles are DOM no-ops but the
+    // CALL happens — probe P4 null/zero witnesses).
+    cancel_frame(scroll_frame);
+    // JS: this.#scrollFrame = null;
+    write_scroll_frame_null();
+    // JS: const moved = this.#dropIndex !== this.#dragIndex &&
+    // event.type === "pointerup"; — the STRICT pair + the VERBATIM
+    // event-type literal (probe P4: equal → NOT moved; the
+    // pointercancel type → NOT moved).
+    let moved = drop_index != drag_index && event_type == "pointerup";
+    // JS: const dropIndex = this.#dropIndex; — the read BEFORE
+    // the -1 writes (the port captures it first).
+    let drop = drop_index;
+    // JS: this.#dragIndex = -1; this.#dropIndex = -1;
+    write_drag_index(-1);
+    write_drop_index(-1);
+    // JS: const list = this.#list; list.setAttribute
+    // ("no-transition", "true"); — the getter + BOTH literals
+    // VERBATIM.
+    let list = query_list(".zen-library-spaces");
+    set_list_attr(list, "no-transition", "true");
+    // JS: if (moved) { gZenWorkspaces.reorderWorkspace
+    // (workspace.uuid, dropIndex); await this.updateComplete; }
+    // — the fire-and-forget reorder (NOT awaited itself) + the
+    // FIRST await point (linearized seam).
+    if moved {
+        reorder_workspace(workspace_uuid, drop);
+        await_update();
+    }
+    // JS: for (const card of this.#cards) { card
+    // .removeAttribute("dragging"); card.removeAttribute
+    // ("shift"); card.style.translate = ""; } — the 3-leg loop
+    // (the literals VERBATIM; the empty translate string).
+    for card in cards {
+        remove_card_attr(*card, "dragging");
+        remove_card_attr(*card, "shift");
+        write_card_translate(*card, "");
+    }
+    // JS: await new Promise(resolve => requestAnimationFrame
+    // (resolve)); — the SECOND await point (the rAF promise —
+    // linearized seam).
+    await_frame();
+    // JS: list.removeAttribute("no-transition");
+    remove_list_attr(list, "no-transition");
+}

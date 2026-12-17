@@ -4423,3 +4423,89 @@
   name-set дедуп (Rust +2, не +4 — одноимённые порты уже в наборе).
 - **Бэкап**: pre_b215_20261218_0508 (spaces.rs + mod.rs + доки +
   RESTORE_HEAD 3653106); git-tracked файлы — pre-состояние = HEAD.
+
+## B216 (2026-12-18): ZenLibrarySpacesSection.mjs drag-pointer family Q1754+Q1759+Q1760+Q1762 — 4 порта / 1 файл (sections/spaces.rs хвост; :853/:903/:925/:941)
+- **Порты**: on_pointer_down (:853, s=24 — button-guard STRICT !== 0;
+  closest «.zen-library-space» VERBATIM; indexOf (-1 corners:
+  not-in-cards = FULL path — элемент СУЩЕСТВУЕТ, filter i !== -1
+  пропускает ВСЕ; null = STOP на 7-ноге — JS throws на
+  getBoundsWithoutFlushing(null), порт возвращает, B193); FIVE
+  state-writes + scroll read; bounds (left, width) → center;
+  slot-centers filter/map; «dragging»/«true»; capture +
+  preventDefault + autoScroll-делегация; 16/17 ног). auto_scroll
+  (:903, s=21 — STRICT -1 (-2 RUNS); getList «.zen-library-spaces»
+  VERBATIM; edge-arithmetic 48/12 локальные константы (:23/:24 —
+  B214-прецедент; ПРАВЫЙ compare = rect.right - 48, НЕ 4x-step);
+  scroll write + RE-READ clamp capture (partial → updateDrag;
+  full → НЕТ); UNCONDITIONAL rAF-tail; 7/3/6 ног). shift_cards
+  (:925, s=15 — forEach-порядок; TWO STRICT compares «left»/
+  «right» VERBATIM; empty → remove «shift»; i64-индексы НЕСУТ -1
+  (sentinel-corner ЯДРО — в отличие от update_drag usize); sole
+  callsite :899 внутри #updateDrag guard-ветки). on_pointer_up
+  (:941, s=27, ASYNC — STRICT -1; releaseCapture; cancelFrame
+  UNCONDITIONAL (null/0 → DOM no-op, но ВЫЗОВ происходит);
+  frame-null; moved = drop !== drag && type === «pointerup»
+  VERBATIM (near-miss «pointerUp» НЕ moved); drop capture ДО -1
+  writes; getList + «no-transition»/«true»; reorder(uuid, drop)
+  fire-and-forget + awaitUpdate (await #1); 3-ногочный card-loop
+  («dragging»/«shift»/«» translate); awaitFrame (await #2);
+  removeAttr; 17/15/12/11/9 ног).
+- **ASYNC-форма (QUESTIONS #11)**: Q1762 async в JS — sync-порт +
+  await-точки как ORDERED-швы (await_update/await_frame);
+  `pub async fn` без await'ов в теле → clippy::unused_async;
+  async-прецеденты репо — struct-методы с FFI (не pure-fn);
+  хост wire'ит реальные ожидания.
+- **Парс-амфибия rustc**: `i as i64 < drag_index` в if-условии —
+  «`<` interpreted as start of generic arguments» (E-parse);
+  ФИКС: bind индекса заранее (`let idx = i as i64;`). Урок:
+  каст-затем-compare в цепочках && — bind перед сравнением.
+- **E0382-швы в циклах (B215-урок повторён)**: bounds_of
+  (slot-loop), read_scroll_left (×2 read+reread), set_card_attr/
+  remove_card_attr (forEach-loop), remove_card_attr/
+  write_card_translate (card-loop) → `mut name: impl FnMut(...)`
+  (B214-прецедент :229/:422/:690).
+- **Кластер**: 4 порта; размеры 24/21/15/27 выше easy-прокси —
+  flat-семья-default (QUESTIONS #11); определения единственны
+  (#onPointerDown 1 def + template-binding :1049; #autoScroll
+  1 def + callsite :875 + рекурсия :922; #shiftCards 1 def + callsite
+  :899; #onPointerUp 1 def + lambda-wrapper'ы :1051/:1052).
+- **Аудит**: ×3 byte-identical; РОВНО 4 up-флипа
+  (Q1754/Q1759/Q1760/Q1762), 0 down (1478-/1474+ NOT_STARTED-
+  перетасовка сортировки — нетто +4/-4); DONE 897→901; NS
+  2316→2312; citation_r4 669→673 (+4); done_unique=194 /
+  mirror_r2=19 стабильны. Атрибуция spaces.rs:887/:985/:1053/
+  :1106 (sed сверена).
+- **compare-progress из корня**: 2655/1146/934/1709 (43.16%) —
+  Rust +4 (ВСЕ четыре имени НОВЫЕ в наборе — дедупа не было,
+  B215-прецедент не сработал); норм-совпадения +4 (930→934);
+  строгое соотношение 90/2655 (3.39%) БЕЗ изменения (snake ≠
+  camel — точных совпадений нет).
+- **Тесты**: +36/4 НОВЫХ бинов (858→862; suite 6724→6760/0): 9
+  на функцию — in-test эталон + exact-order legs + VERBATIM-
+  литералы (2 селектора + dragging/shift/no-transition/true/
+  left/right/pointerup/«» translate) + edge-corners (equality
+  48/48, -1/-1, mixed-sentinels, near-miss type) + strict-
+  sentinels + clamp partial/full + unconditional-cancel (null/0/
+  MAX) + family-пины (down→autoScroll; shift↔update_drag guard;
+  up→reorder-до-resets) + purity ×1000 + security (u64::MAX/
+  i64::MIN/MAX + f64 inf/-inf/NaN/1e308 + empty cards).
+- **Врата B216** (нумерованная структура — десятая):
+  1) fmt чист + fmt --check; 2) check 119 (дельта-0); 3) clippy
+  192 (дельта-0); 4) suite 6760/0 (862 бинов); 5) audit ×3
+  identical (+4 флипа); 6) cp 43.16%; 7) audit 3 allowed + deny
+  ok; 8) network 0 + self-test ok; 9) originals 0/0; 10) deepscan
+  UNIQ==baseline8 + bad пусто; dup default 0 + self-test ok +
+  --check-function ×4 exit-0 (врата-блок уникален — нумерованная
+  структура, десятая).
+- **Проба**: b216_probe.js (Node v24) — PROBE_OK; ПЕРВЫЙ черновик
+  поймал 3 расхождения с исходником ДО порта (autoScroll
+  getList+bounds-ноги; cancelFrame UNCONDITIONAL — не null-guard;
+  onPointerUp (event, workspace)-сигнатура) — проба переписана по
+  точному source, затем чистый прогон.
+- **Уроки**: (1) парс-амфибия `as i64 <` — bind индекса заранее;
+  (2) швы в циклах/×2-вызовы → FnMut (B215-урок ×2 повтор); (3)
+  async-порт → sync + await-швы (unused_async); (4) проба-сверка
+  с исходником ДО порта ловит форму швов (3 фикса); (5) арность
+  замыканий в security-тестах (E0593 — 3-арг/0-арг швы).
+- **Бэкап**: pre_b216_20261218_0529 (spaces.rs + доки +
+  RESTORE_HEAD 862ea71); git-tracked файлы — pre-состояние = HEAD.
