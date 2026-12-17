@@ -218,9 +218,11 @@ pub struct BoostDataWrite {
 /// `this.editorWindow._editor.getText()`; `apply_boost_data_write` ←
 /// the two `currentBoostData` member writes (BoostDataWrite carrier);
 /// `update_code_button_visual` ← `this.onUpdateCodeButtonVisual()`
-/// (Q0462 NOT_STARTED — s5, DOM getElementById); `update_current_boost`
-/// ← `this.updateCurrentBoost()` (Q0509 NOT_STARTED — s8) — both
-/// seams per the unported-covering rule. Probe pins
+/// (Q0462 — DONE, B209: the DOM getElementById body now lives in this
+/// file's tail); `update_current_boost` ← `this.updateCurrentBoost()`
+/// (Q0509 — DONE, B210: this file's tail) — the seams followed the
+/// unported-covering rule when this port was written; the status
+/// refresh lands here (B210 housekeeping). Probe pins
 /// (/tmp/opencode/b102_probe.js P6/P7; Node v24 host-language
 /// reimplementation; NOT original-code runs): P6 order
 /// getText→write→visual→update + the written values; P7 the empty
@@ -478,4 +480,190 @@ pub fn insert_code(
     replace_range(effective, cursor);
     // JS: cm.focus(); — THIRD leg.
     focus();
+}
+
+// --- B210: the boost-data lifecycle family (ZenBoostsEditor.mjs
+// --- :508/:1256/:1474/:1486/:1596/:1711) — Q0466/Q0500/Q0509/
+// --- Q0510/Q0515/Q0518 — six ports (editor_ops.rs tail; top-level
+// --- pub fn — the B209 precedent). All six names free repo-wide
+// --- (collision scan 0); one definition each in the original.
+
+/// Clean-room port: the font-list fetcher
+/// (`fetchFontList()` — `src/zen/boosts/ZenBoostsEditor.mjs:508`,
+/// Q0466 — size 7): `const enumerator = Cc
+/// ["@mozilla.org/gfx/fontenumerator;1"].createInstance(Ci
+/// .nsIFontEnumerator); return enumerator.EnumerateFonts(null, null);`
+/// — the port carries the VERBATIM contract id
+/// «@mozilla.org/gfx/fontenumerator;1» (the ONLY literal here — the
+/// Ci interface is a type-level host detail); the `EnumerateFonts`
+/// call takes the resolved enumerator handle; the TWO NULL arguments
+/// and the font-list shape are host-side (probe P1: the id literal
+/// reaches the seam; the resolved list forwards unchanged).
+pub fn fetch_font_list(
+    create_enumerator: impl FnOnce(&str) -> u64,
+    enumerate_fonts: impl FnOnce(u64) -> Vec<String>,
+) -> Vec<String> {
+    // JS: Cc["@mozilla.org/gfx/fontenumerator;1"].createInstance(...);
+    // — the contract id literal is VERBATIM (semicolon + trailing 1).
+    let enumerator = create_enumerator("@mozilla.org/gfx/fontenumerator;1");
+    // JS: return enumerator.EnumerateFonts(null, null); — the nulls
+    // and the list shape are host-side; the handle forwards.
+    enumerate_fonts(enumerator)
+}
+
+/// Clean-room port: the smart-invert toggle
+/// (`onToggleInvert(userAction = true)` — `src/zen/boosts/ZenBoostsEditor
+/// .mjs:1256`, Q0500 — size 10): `this.currentBoostData.smartInvert =
+/// !this.currentBoostData.smartInvert; if (userAction) {
+/// this.currentBoostData.changeWasMade = true; }
+/// this.updateButtonToggleVisuals(); this.updateCurrentBoost();` —
+/// the NEGATION and the CONDITIONAL flag write are port-side logic
+/// (probe P2: four corners — negate both ways; the flag becomes true
+/// ONLY under a user action, otherwise it is UNTOUCHED); the JS
+/// DEFAULT PARAMETER `userAction = true` maps to
+/// `Option<bool>::unwrap_or(true)` (None = the default); the TWO
+/// trailing legs run in order (visuals → updateCurrentBoost); the
+/// written pair (nextSmartInvert, nextChangeWasMade) is RETURNED for
+/// the host to apply (the state-carrier convention in tuple form).
+pub fn on_toggle_invert(
+    smart_invert: bool,
+    change_was_made: bool,
+    user_action: Option<bool>,
+    update_button_toggle_visuals: impl FnOnce(),
+    update_current_boost: impl FnOnce(),
+) -> (bool, bool) {
+    // JS: this.currentBoostData.smartInvert = !this.currentBoostData
+    // .smartInvert; — the negation IS port-side logic.
+    let next_smart_invert = !smart_invert;
+    // JS: if (userAction) { this.currentBoostData.changeWasMade =
+    // true; } — the DEFAULT userAction=true; the flag write is
+    // conditional (no action → the member keeps its value).
+    let next_change_was_made = if user_action.unwrap_or(true) {
+        true
+    } else {
+        change_was_made
+    };
+    // JS: this.updateButtonToggleVisuals(); — FIRST trailing leg.
+    update_button_toggle_visuals();
+    // JS: this.updateCurrentBoost(); — SECOND trailing leg.
+    update_current_boost();
+    (next_smart_invert, next_change_was_made)
+}
+
+/// Clean-room port: the current-boost writer
+/// (`updateCurrentBoost()` — `src/zen/boosts/ZenBoostsEditor.mjs:1474`,
+/// Q0509 — size 8): `const boost = gZenBoostsManager
+/// .loadBoostFromStore(this.boostInfo.domain, this.boostInfo.id);
+/// boost.boostEntry.boostData = this.currentBoostData;
+/// gZenBoostsManager.updateBoost(boost);` — the THREE-leg order
+/// (load → write → commit) is port-side (probe P3 witness); the
+/// domain/id pair forwards to the store-load seam; the boost-data
+/// handle is the injected `currentBoostData`; the member write
+/// `boost.boostEntry.boostData = ...` bundles into the write seam
+/// (the carrier convention — plain-member writes have no observable
+/// interleaving).
+pub fn update_current_boost(
+    domain: &str,
+    boost_id: &str,
+    boost_data: u64,
+    load_boost_from_store: impl FnOnce(&str, &str) -> u64,
+    write_boost_data: impl FnOnce(u64, u64),
+    update_boost: impl FnOnce(u64),
+) {
+    // JS: const boost = gZenBoostsManager.loadBoostFromStore(...);
+    // — FIRST leg (the store-load with the domain/id pair).
+    let boost = load_boost_from_store(domain, boost_id);
+    // JS: boost.boostEntry.boostData = this.currentBoostData; —
+    // SECOND leg (the member write; the handle flows from leg one).
+    write_boost_data(boost, boost_data);
+    // JS: gZenBoostsManager.updateBoost(boost); — THIRD leg (commit).
+    update_boost(boost);
+}
+
+/// Clean-room port: the boost deleter
+/// (`deleteBoost()` — `src/zen/boosts/ZenBoostsEditor.mjs:1486`,
+/// Q0510 — size 10): `const boost = gZenBoostsManager
+/// .loadBoostFromStore(this.boostInfo.domain, this.boostInfo.id);
+/// gZenBoostsManager.deleteBoost(boost); this.currentBoostData =
+/// null; this.editorWindow.close();` — the FOUR-leg order (load →
+/// delete → clear → close) is port-side (probe P4 witness); the
+/// `currentBoostData = null` write bundles into the clear seam (the
+/// carrier convention); the editor-window close is the final leg.
+/// The load seam shape MATCHES update_current_boost (sibling
+/// load→*→commit pattern — the family pin in the test binary).
+pub fn delete_boost(
+    domain: &str,
+    boost_id: &str,
+    load_boost_from_store: impl FnOnce(&str, &str) -> u64,
+    delete_boost_from_store: impl FnOnce(u64),
+    clear_current_boost_data: impl FnOnce(),
+    close_editor_window: impl FnOnce(),
+) {
+    // JS: const boost = gZenBoostsManager.loadBoostFromStore(...);
+    // — FIRST leg (the SAME store-load shape as update_current_boost).
+    let boost = load_boost_from_store(domain, boost_id);
+    // JS: gZenBoostsManager.deleteBoost(boost); — SECOND leg (the
+    // deletion; the loaded handle flows through).
+    delete_boost_from_store(boost);
+    // JS: this.currentBoostData = null; — THIRD leg (the data clear).
+    clear_current_boost_data();
+    // JS: this.editorWindow.close(); — FOURTH leg (the window close).
+    close_editor_window();
+}
+
+/// Clean-room port: the load-boost click handler
+/// (`async onLoadBoostClick()` — `src/zen/boosts/ZenBoostsEditor
+/// .mjs:1596`, Q0515 — size 8): `const data = await gZenBoostsManager
+/// .importBoost(this.editorWindow); if (data) { this
+/// .currentBoostData = data; this.updateAllVisuals();
+/// this.windowImportAnimation(); }` — the ASYNC import resolution is
+/// host-side (the B205 async precedent: the seam delivers the
+/// RESOLVED handle; a falsy import result maps to None); the
+/// TRUTHY GUARD is port-side (probe P5: None → SILENT — zero legs
+/// run; Some(data) → the THREE-leg order set → visuals → anim);
+/// the data handle flows verbatim into the set seam.
+pub fn on_load_boost_click(
+    imported_data: Option<u64>,
+    set_current_boost_data: impl FnOnce(u64),
+    update_all_visuals: impl FnOnce(),
+    window_import_animation: impl FnOnce(),
+) {
+    // JS: const data = await gZenBoostsManager.importBoost(...);
+    // — the await is host-side; falsy results arrive as None.
+    // JS: if (data) { ... } — the truthy guard (probe P5 witness).
+    if let Some(data) = imported_data {
+        // JS: this.currentBoostData = data; — FIRST inner leg.
+        set_current_boost_data(data);
+        // JS: this.updateAllVisuals(); — SECOND inner leg.
+        update_all_visuals();
+        // JS: this.windowImportAnimation(); — THIRD inner leg.
+        window_import_animation();
+    }
+}
+
+/// Clean-room port: the boost resetter
+/// (`resetBoost()` — `src/zen/boosts/ZenBoostsEditor.mjs:1711`,
+/// Q0518 — size 6): `this.currentBoostData = gZenBoostsManager
+/// .getEmptyBoostEntry().boostData; this.updateCurrentBoost();
+/// this.updateAllVisuals();` — the empty-entry chain resolution is
+/// host-side (the seam returns the RESOLVED `.boostData` handle —
+/// the zen_boosts_parent forwarding shape); the FOUR-step order
+/// (empty → set → updateCurrentBoost → updateAllVisuals) is
+/// port-side (probe P6 witness).
+pub fn reset_boost(
+    get_empty_boost_data: impl FnOnce() -> u64,
+    set_current_boost_data: impl FnOnce(u64),
+    update_current_boost: impl FnOnce(),
+    update_all_visuals: impl FnOnce(),
+) {
+    // JS: this.currentBoostData = gZenBoostsManager
+    // .getEmptyBoostEntry().boostData; — the chain is host-side;
+    // the seam yields the resolved empty boostData handle.
+    let empty_data = get_empty_boost_data();
+    // JS: (the assignment — the set leg of the order).
+    set_current_boost_data(empty_data);
+    // JS: this.updateCurrentBoost(); — THIRD step.
+    update_current_boost();
+    // JS: this.updateAllVisuals(); — FOURTH step.
+    update_all_visuals();
 }

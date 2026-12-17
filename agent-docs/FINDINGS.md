@@ -3992,3 +3992,65 @@
   zen_boosts_zen_boosts_parent_tests.rs (прецедент zen_library_library_on_right).
 - **Бэкап**: pre_b209_20261218_0406 (editor_ops.rs + mod.rs + доки +
   RESTORE_HEAD b874b30); git-tracked файлы — pre-состояние = HEAD.
+
+## B210 (2026-12-18): ZenBoostsEditor.mjs boost-data lifecycle family Q0466+Q0500+Q0509+Q0510+Q0515+Q0518 — 6 порта / 1 файл (editor_ops.rs хвост; :508/:1256/:1474/:1486/:1596/:1711)
+- **Порты**: fetch_font_list (:508, s=7 — VERBATIM contract id «@mozilla.org/
+  gfx/fontenumerator;1» в порту; EnumerateFonts(null, null) — nulls + форма
+  списка host-side; forwarder-форма B209 zen_boosts_parent); on_toggle_invert
+  (:1256, s=10 — НЕГАЦИЯ + УСЛОВНЫЙ flag-write PORT-side: flag=true ТОЛЬКО под
+  user-action, иначе НЕИЗМЕНЁН; JS DEFAULT PARAMETER userAction=true →
+  Option<bool>::unwrap_or(true); хвостовые ноги visuals → updateCurrentBoost
+  БЕЗУСЛОВНО; пара (nextSmartInvert, nextChangeWasMade) — возврат-кортеж);
+  update_current_boost (:1474, s=8 — ТРЁХНОГАЯ load → write → commit,
+  member-write bundle в seam (carrier-конвенция)); delete_boost (:1486,
+  s=10 — ЧЕТЫРЁХНОГАЯ load → delete → clear → close; load-гома/share с
+  update_current_boost — family-пин); on_load_boost_click (:1596, s=8 —
+  async-import RESOLVED host-side (прецедент B205); TRUTHY-GUARD PORT-side:
+  None → ТИШИНА (0 ног), Some → set → visuals → anim); reset_boost (:1711,
+  s=6 — empty-entry chain host-side (forwarding-форма); ЧЕТЫРЁХШАГОВЫЙ
+  порядок empty → set → updateCurrent → updateAll).
+- **Отложено**: НЕЧЕГО — все 6 кандидатов кластера портированы (uninit
+  Q0453 отложен ранее — QUESTIONS #7; новых вопросов B210 не породил).
+- **Кластер**: 6 портов (максимум диапазона 4-6); гомогенная семья
+  boost-data lifecycle (load/write/delete/reset + toggle + font-utility);
+  все 6 имён свободны repo-wide (коллизии 0); одно определение каждого
+  имени в оригинале; heads — не lambda-коллсайты.
+- **Хендлхаус**: док on_code_editor_change содержал УСТАРЕВШИЕ статус-ссылки
+  «Q0462 NOT_STARTED» / «Q0509 NOT_STARTED» — обновлены на DONE (B209/B210)
+  с пометкой «status refresh lands here (B210 housekeeping)».
+- **Аудит**: ×3 byte-identical; РОВНО 6 up-флипов (Q0466/Q0500/Q0509/
+  Q0510/Q0515/Q0518), 0 down; DONE 868→874; NS 2345→2339; citation_r4
+  640→646 (+6 — прирост исключительно цитационный); done_unique=194 /
+  mirror_r2=19 — стабильны. Атрибуция editor_ops.rs:502/528/565/594/625/
+  653 (sed сверена).
+- **compare-progress из корня**: 2655/1121/87/909/1734 (42.22%) — Rust +6;
+  совпадения +6; Соотношение совпадений 87/2655 (3.28%) — без изменений.
+- **Тесты**: +54/6 НОВЫХ бинов (829→835; suite 6466→6520/0): 8-10 на
+  функцию — in-test эталон + VERBATIM contract-id + negation-both-ways +
+  conditional-flag 3-угол (true/false/None-default) + load-args forward +
+  порядковые witness (load→write→commit; load→delete→clear→close;
+  get→set→uc→ua; set→visuals→anim) + truthy-guard silence-пин + чистота
+  ×1000 + security (u64::MAX/empty-strings/zero-handle) + family-пины
+  (contract-forwarder↔B209; conditional-write↔B208 on_download_removed;
+  shared-load-seam↔sibling; destructive↔constructive; truthy-guard↔B208
+  preview_url; data-write-tails↔on_load_boost_click).
+- **Врата B210** (сводка): fmt чист — check 119 (дельта-0) — clippy 192
+  (дельта-0) —
+  suite 6520/0 (835 бинов) — audit 3 allowed + deny ok — network 0 +
+  self-test ok — originals 0/0 — deepscan UNIQ==baseline8 + DEEP_SCAN_BAD
+  EMPTY (после доковых правок) — dup default 0 + self-test ok +
+  --check-function ×6 exit 0 (врата-блок уникален — «сводка через тире»
+  третья структура после B208-нумерации и B209-пунктов).
+- **Проба**: b210_probe.js (Node v24) — ПЕРВЫЙ прогон поймал СОБСТВЕННУЮ
+  ошибку пина (join(",") = «d,c,x» против ожидания «dcx» — разделитель в
+  ожидании); после фикста PROBE_OK.
+- **Уроки**: (1) шов с 2 аргументами — замыкание `|_, _| ()`, НЕ `|_| ()`
+  (E0593 ×2 в update-пине — «takes 1 argument» при ожидаемых 2); (2)
+  String::as_str НЕСТАБИЛЕН (E0658) — сравнивать Vec целиком, не
+  map(as_str); (3) RefCell::new(Vec::new()) vs String::new() — опечатка
+  типа тянет E0308×6 + E0599 (family-пин reset-бина); (4) Vec<String> +
+  push(&str) — E0308 (нужен .to_string()) — повтор урока B208-(1) в
+   иной форме; (5) проба-пин сам может быть неправ — первый прогон
+  валидирует и пробу (join-разделитель).
+- **Бэкап**: pre_b210_20261218_0413 (editor_ops.rs + mod.rs + доки +
+  RESTORE_HEAD c2397b9); git-tracked файлы — pre-состояние = HEAD.
