@@ -302,3 +302,172 @@ pub fn list(query_selector: impl FnOnce(&str) -> u64) -> u64 {
     // the selector literal is VERBATIM (class selector).
     query_selector(".zen-library-spaces")
 }
+
+// --- B213: the tab-landing / lifecycle family (ZenLibrarySpacesSection.mjs
+// --- :717/:728/:226/:845) — Q1745/Q1746/Q1722/Q1753 — four ports
+// --- (sections/spaces.rs tail; glob re-export carries them). DEFERRED
+// --- (QUESTIONS.md #9): Q1715 render (static lit-html template —
+// --- the impl-render sibling exists; the canon/shape question joins the
+// --- createRenderRoot row), Q1726 IntersectionObserver (the queue row
+// --- is a CONSTRUCTOR CALL SITE `new IntersectionObserver(...)`, not a
+// --- definition — the Q1755 map precedent).
+
+/// Clean-room port: the tab-landing beginner (`#beginTabLanding(tab)` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:717`,
+/// Q1745 — size 10): `this.#landing = true; this.refreshStripsNow();
+/// const copy = this.copyForTab(tab); if (!copy?.isConnected) { return
+/// null; } const rect = copy.getBoundingClientRect(); return rect.width
+/// && rect.height ? copy : null;` — the ORDER (set → refresh → copy →
+/// connect → rect) is port-side (probe P1 witness); the NULL-COPY and
+/// DISCONNECTED guards are port-side (probe P1: null copy → ZERO
+/// connect/rect calls); the RECT TRUTHINESS guard IS port-side
+/// (`rect.width && rect.height ? copy : null` — ZERO width/height →
+/// None; the NaN corner → None too — JS falsy; the port's
+/// self-comparison `width == width` carries the NaN falsiness); the
+/// leading-`#` dropped (B171); refreshStripsNow is the Q1715 port
+/// (the seam wraps it with the host fillStrips).
+pub fn begin_tab_landing(
+    tab: u64,
+    set_landing: impl FnOnce(bool),
+    refresh_strips_now: impl FnOnce(),
+    copy_for_tab: impl FnOnce(u64) -> Option<u64>,
+    is_connected: impl FnOnce(u64) -> bool,
+    get_bounding_rect: impl FnOnce(u64) -> (f64, f64),
+) -> Option<u64> {
+    // JS: this.#landing = true; — FIRST leg (the flag write).
+    set_landing(true);
+    // JS: this.refreshStripsNow(); — SECOND leg (the Q1715 port).
+    refresh_strips_now();
+    // JS: const copy = this.copyForTab(tab); — THIRD leg (the Q1746
+    // sibling port via the seam); the optional chain: null copy →
+    // NONE of the later legs run (probe P1 witness — the `?`
+    // propagation IS the short-circuit).
+    let copy = copy_for_tab(tab)?;
+    // JS: (!copy).isConnected false → null.
+    if !is_connected(copy) {
+        return None;
+    }
+    // JS: const rect = copy.getBoundingClientRect(); — the rect
+    // pair (width, height); the DOMRect shape is host-side.
+    let (width, height) = get_bounding_rect(copy);
+    // JS: return rect.width && rect.height ? copy : null; — the
+    // TRUTHINESS guard: ZERO is falsy → None; the NaN self-comparison
+    // carries the NaN falsiness (probe P1 corners).
+    let width_truthy = width != 0.0 && width == width;
+    let height_truthy = height != 0.0 && height == height;
+    if width_truthy && height_truthy {
+        Some(copy)
+    } else {
+        None
+    }
+}
+
+/// Clean-room port: the tab-copy finder (`copyForTab(tab)` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:728`,
+/// Q1746 — size 10): `for (const card of this.#cards) { for (const
+/// copy of card.querySelectorAll(".zen-library-space-tabs tab")) { if
+/// (this.#realElements.get(copy) === tab) { return copy; } } } return
+/// null;` — the NESTED-LOOP search IS port-side (outer card order,
+/// inner copy order — FIRST match wins; probe P2 witness); the
+/// VERBATIM compound selector «.zen-library-space-tabs tab» (the
+/// space-separated descendant selector) lives in the port; the
+/// realElements.get equality is Option-equality port-side; the
+/// cards list is injected (the get-#cards sibling port feeds it).
+pub fn copy_for_tab(
+    cards: &[u64],
+    tab: u64,
+    query_selector_all: impl Fn(u64, &str) -> Vec<u64>,
+    real_element_for: impl Fn(u64) -> Option<u64>,
+) -> Option<u64> {
+    // JS: for (const card of this.#cards) — the OUTER loop (card
+    // order; probe P2 outer-order witness).
+    for card in cards {
+        // JS: card.querySelectorAll(".zen-library-space-tabs tab")
+        // — the INNER loop; the compound selector is VERBATIM.
+        let copies = query_selector_all(*card, ".zen-library-space-tabs tab");
+        for copy in copies {
+            // JS: if (this.#realElements.get(copy) === tab) { return
+            // copy; } — the FIRST match wins (outer-first).
+            if real_element_for(copy) == Some(tab) {
+                return Some(copy);
+            }
+        }
+    }
+    // JS: return null; — no match anywhere.
+    None
+}
+
+/// Clean-room port: the library-closing hook (`onLibraryClosing()` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:226`,
+/// Q1722 — size 10): `this.#cardObserver?.disconnect();
+/// this.#cardsInView.clear(); for (const card of this.#cards) {
+/// card.querySelector(".zen-library-space-tabs").replaceChildren(); }
+/// this.#pendingSpaces = new Set(); clearTimeout(this.#refreshTimer);
+/// this.#refreshTimer = null;` — the SEVEN-leg order is port-side
+/// (probe P3 witness); the OBSERVER OPTIONAL CHAIN is port-side
+/// (None → the disconnect leg skipped — probe P3); the VERBATIM
+/// selector «.zen-library-space-tabs» lives in the port; the
+/// per-card query → replaceChildren pair runs per card in order; the
+/// pendingSpaces Set-reset + the timer clear/null bundle are the
+/// state seams (host-side Set/timer semantics).
+#[allow(clippy::too_many_arguments)] // the SEVEN-leg JS order needs
+                                     // seven distinct seams + the observer + the cards list (the
+                                     // B208-update_ops precedent).
+pub fn on_library_closing(
+    observer: Option<u64>,
+    cards: &[u64],
+    disconnect_observer: impl FnOnce(u64),
+    clear_cards_in_view: impl FnOnce(),
+    query_selector: impl Fn(u64, &str) -> u64,
+    mut replace_children: impl FnMut(u64),
+    reset_pending_spaces: impl FnOnce(),
+    clear_refresh_timer: impl FnOnce(),
+) {
+    // JS: this.#cardObserver?.disconnect(); — the optional-chain
+    // guard (probe P3: None → skipped).
+    if let Some(observer) = observer {
+        disconnect_observer(observer);
+    }
+    // JS: this.#cardsInView.clear(); — SECOND leg.
+    clear_cards_in_view();
+    // JS: for (const card of this.#cards) { card.querySelector
+    // (".zen-library-space-tabs").replaceChildren(); } — the
+    // per-card loop (query → replace pair per card, in order).
+    for card in cards {
+        // The selector literal is VERBATIM (class selector, no
+        // compound tail here — DISTINCT from copy_for_tab's).
+        let tabs = query_selector(*card, ".zen-library-space-tabs");
+        replace_children(tabs);
+    }
+    // JS: this.#pendingSpaces = new Set(); — the Set-reset seam
+    // (host-side Set semantics).
+    reset_pending_spaces();
+    // JS: clearTimeout(this.#refreshTimer); this.#refreshTimer =
+    // null; — the timer clear + the null write bundle (host-side
+    // timer semantics; the pair is unobservable-split).
+    clear_refresh_timer();
+}
+
+/// Clean-room port: the rename key handler (`#onRenameKeyDown(workspace,
+/// event)` — `src/zen/library/sections/ZenLibrarySpacesSection.mjs:845`,
+/// Q1753 — size 7): `if (event.key === "Enter") { this
+/// .#commitRename(workspace, event); } else if (event.key === "Escape")
+/// { this.renaming = null; }` — the KEY DISPATCH IS port-side (the
+/// STRICT-equality keys «Enter» / «Escape» are VERBATIM; probe P4:
+/// Enter → commit; Escape → clear; ANY other key → SILENT — neither
+/// leg); the workspace/event forwarding into commitRename is
+/// host-side (the seam carries the dispatch outcome); leading-`#`
+/// dropped (B171).
+pub fn on_rename_key_down(key: &str, commit_rename: impl FnOnce(), clear_renaming: impl FnOnce()) {
+    // JS: if (event.key === "Enter") — the STRICT key comparison;
+    // the literal is VERBATIM (PascalCase).
+    if key == "Enter" {
+        // JS: this.#commitRename(workspace, event); — the commit
+        // leg (the Q-sibling port via the seam).
+        commit_rename();
+    } else if key == "Escape" {
+        // JS: this.renaming = null; — the rename-clear leg.
+        clear_renaming();
+    }
+    // Any other key: SILENT (probe P4 — neither leg runs).
+}

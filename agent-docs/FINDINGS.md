@@ -4194,3 +4194,76 @@
   B204; переписано в шестую структуру).
 - **Бэкап**: pre_b212_20261218_0432 (spaces.rs + доки +
   RESTORE_HEAD 6cb6cbb); git-tracked файлы — pre-состояние = HEAD.
+
+## B213 (2026-12-18): ZenLibrarySpacesSection.mjs tab-landing/lifecycle family Q1745+Q1746+Q1722+Q1753 — 4 порта / 1 файл (sections/spaces.rs хвост; :717/:728/:226/:845)
+- **Порты**: begin_tab_landing (:717, s=10 — порядок set → refresh → copy →
+  connect → rect PORT-side witness; NULL-COPY + DISCONNECTED guards (null
+  copy → НОЛЬ connect/rect-вызовов — optional-chain short-circuit); RECT
+  TRUTHINESS guard — zero/NaN width/height → None (JS-кверк: 0 и NaN falsy;
+  само-сравнение `width == width` несёт NaN-falsiness порта); leading-#
+  сброшен; шов copy_for_tab — Q1746-sibling через seam); copy_for_tab (:728,
+  s=10 — ВЛОЖЕННЫЙ цикл outer-card/inner-copy, FIRST-match wins (witness:
+  outer-order + inner-conflict — card-1-копия выигрывает у card-2); VERBATIM
+  композитный селектор «.zen-library-space-tabs tab» (descendant-селектор
+  через пробел); realElements.get — Option-равенство); on_library_closing
+  (:226, s=10 — ПОЛЕГАЯ семиногого порядка (disconnect → clearInView →
+  per-card query→replace → resetPending → clearTimer); OBSERVER OPTIONAL
+  CHAIN (None → disconnect-нога ПРОПУСКАЕТСЯ — witness); VERBATIM
+  «.zen-library-space-tabs» (БЕЗ композитного хвоста — DISTINCT от
+  copy_for_tab); allow(too_many_arguments) — 8 аргументов, прецедент
+  update_ops.rs); on_rename_key_down (:845, s=7 — STRICT-EQUALITY key
+  dispatch («Enter»/«Escape» VERBATIM PascalCase); ЛЮБОЙ иной ключ —
+  ТИХИЙ else-if хвост; КВЕРК регистрозависимости («enter»/«ENTER»/
+  «Escape » — все молчат); leading-# сброшен).
+- **Отложено (QUESTIONS.md #9)**: Q1715 render (:78 — lit-html СТАТИЧЕСКИЙ
+  шаблон `html\`...\`;` + part-bindings `.library=${...}` — форма порта
+  шаблона без прецедента в очереди; вопрос канона/формы присоединён к
+  строке createRenderRoot); Q1726 (:263 — CONSTRUCTOR CALL SITE
+  `new IntersectionObserver(...)` внутри ??=-выражения — не определение,
+  прецедент Q1755 map).
+- **Кластер**: 4 порта (низ диапазона 4-6); гомогенность по модулю;
+  определения единственны (мультипликити: beginTabLanding 1×, copyForTab
+  1 def + 1 callsite, onLibraryClosing 1×, onRenameKeyDown 1 def + 1
+  callsite); Q1715/Q1726 исключены ДО кластеризации.
+- **Аудит**: ×3 byte-identical; РОВНО 4 up-флипа (Q1722/Q1745/Q1746/
+  Q1753), 0 down; DONE 884→888; NS 2329→2325; citation_r4 656→660 (+4 —
+  цитационный); done_unique=194 / mirror_r2=19 — стабильны. Атрибуция
+  spaces.rs:329/376/416/461 (sed сверена).
+- **compare-progress из корня**: 2655/1135/923/1720 (42.75%) — Rust +4;
+  нормализованные совпадения имён +4 (919→923); строгое соотношение
+  89/2655 (3.35%) — БЕЗ изменений (4 имени не попали в строгое множество).
+- **Тесты**: +36/4 НОВЫХ бинов (845→849; suite 6607→6643/0): 8-10 на
+  функцию — in-test эталон + порядковые witness (семь ног / вложенный
+  цикл) + TRUTHINESS-rect (zero/NaN/both-truthy) + VERBATIM-литералы
+  (3 селектора + 2 клавиши) + optional-chain witness + strict-equality
+  регистр-кверк + чистота ×1000 + security (u64::MAX / empty / long
+  key) + family-пины (falsy-guard↔B208 preview_url; scan-direction↔B208
+  badge_download findLast-vs-first; optional-chain-shapes↔B212 space_of
+  ??; empty-semantics↔B212 ??-chain).
+- **Врата B213** (таблица «гейт | результат»):
+
+  | Гейт | Результат B213 |
+  | --- | --- |
+  | fmt + fmt --check | чисто |
+  | check | 119 — дельта-нуль |
+  | clippy | 192 — дельта-нуль (после фикса 2 новых линтов) |
+  | suite | 6643/0, 849 бинов |
+  | audit + deny | 3 allowed; advisories/bans/licenses/sources ok |
+  | network | нарушения-ноль, self-test ok |
+  | originals | porcelain+diff пусты (0/0) |
+  | deepscan | UNIQ-множество равно baseline8, bad-множество пусто |
+  | dup | default-ноль, self-test ok, --check-function ×4 exit-ноль |
+
+- **Проба**: b213_probe.js (Node v24) — PROBE_OK с ПЕРВОГО прогона
+  (первые два батча — B210/B212 — первый прогон ловил баг САМОЙ пробы;
+  правило B210-(5) соблюдено как привычка, не необходимость).
+- **Уроки**: (1) debug-overflow харнесса — `100 + u64::MAX` паникует в
+  security-пине on_library_closing (saturating_add в хелпере И в эталоне);
+  (2) арность замыканий — 1-арг closure против 2-арг шва (7 мест
+  copy_for_tab — сверять ДО компиляции); (3) clippy-дельта — часть врат:
+  `match → ?` lint (begin_tab_landing — заменено на `?` с комментарием) +
+  too_many_arguments (allow-атрибут с прецедент-комментарием); (4)
+  family-пин сверять с РЕАЛЬНОЙ сигнатурой (badge_download `|_| false` →
+  None — исправлено на `|_| true` ДО компиляции).
+- **Бэкап**: pre_b213_20261218_0441 (spaces.rs + доки +
+  RESTORE_HEAD de75048); git-tracked файлы — pre-состояние = HEAD.
