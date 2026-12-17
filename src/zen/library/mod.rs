@@ -38,11 +38,12 @@ pub use media_preview::{
 
 pub mod widget;
 pub use widget::{
-    attach_library, detach_library, downloads_list_wrapper, foot_buttons, is_private, join_status,
-    on_created, on_destroyed, on_download_batch_starting, on_download_changed, opens_when_done,
-    parse, toggle_open_when_done, update_badge_showing, window, DownloadBatchState,
-    DownloadOpenState, DownloadStack, FootButtons, LazyLibraryUtils, LibraryButton, LibraryElement,
-    LibraryList, LibraryWidgetNode, LibraryWindow,
+    attach_library, badge_download, detach_library, downloads_list_wrapper, foot_buttons,
+    is_private, join_status, on_created, on_destroyed, on_download_batch_starting,
+    on_download_changed, on_download_removed, opens_when_done, parse, preview_url, schedule_close,
+    toggle_open_when_done, update_badge_showing, window, DownloadBatchState, DownloadOpenState,
+    DownloadRemovedState, DownloadStack, FootButtons, LazyLibraryUtils, LibraryButton,
+    LibraryElement, LibraryList, LibraryWidgetNode, LibraryWindow, CLOSE_DELAY_MS,
 };
 
 // NOTE (B179 — the B173/B175 module-split precedent): the TWO

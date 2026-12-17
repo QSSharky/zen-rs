@@ -320,3 +320,138 @@ pub fn on_destroyed(
     // goes away whether or not a stack existed).
     stacks_delete(document);
 }
+
+// --- B208: the download-item / close-flow family (ZenLibraryWidget
+// --- .sys.mjs :580/:468/:158/:514) — Q1497/Q1485/Q1469/Q1491.
+// --- DEFERRED (QUESTIONS.md #5/#6): Q1496 fileName + Q1500 iconUrl +
+// --- Q1463 destroy + Q1492 update (canons occupied); Q1477
+// --- cancelDownload (promise-chain seam model — 3 defensible
+// --- designs, B193 threshold).
+
+/// The observed close-delay literal (`ZenLibraryWidget.sys.mjs:28`):
+/// `const CLOSE_DELAY_MS = 200;` — VERBATIM milliseconds.
+pub const CLOSE_DELAY_MS: u64 = 200;
+
+/// Carrier for the removal flow (`onDownloadRemoved` — the two
+/// mutated instance members: the `#downloads` list (the splice
+/// target) + the `#recentNewDownload` flag (the length guard's
+/// write target); the B202/B206 state-carrier shape).
+#[derive(Clone, Debug, PartialEq)]
+pub struct DownloadRemovedState {
+    /// The `#downloads` list element handles (`:515`/`:519`).
+    pub downloads: Vec<u64>,
+    /// The `#recentNewDownload` flag (`:520`).
+    pub recent_new_download: bool,
+}
+
+/// Clean-room port: the preview-URL resolver
+/// (`#previewUrl(download)` — the leading-`#` private convention
+/// DROPPED, B171 — `src/zen/library/ZenLibraryWidget.sys.mjs:580`,
+/// Q1497 — size 7): `const path = download.succeeded &&
+/// download.target.path; if (!path || !lazy.canDrawThumbnail(path))
+/// { return null; } return PathUtils.toFileURI(path);` — the JS
+/// TRUTHINESS chain IS port-side logic (probe P1 witness: the NOT-
+/// succeeded case short-circuits BEFORE canDrawThumbnail is
+/// consulted; the EMPTY path is FALSY — the JS `&&` yields false);
+/// the null result is the `None` (the JSDoc `@returns {string|null}`
+/// at `:576-579`); the host resolves null-vs-empty identically (both
+/// falsy — the `&str` seam with the empty check is faithful).
+pub fn preview_url(
+    succeeded: bool,
+    target_path: &str,
+    can_draw_thumbnail: impl FnOnce(&str) -> bool,
+    to_file_uri: impl FnOnce(&str) -> String,
+) -> Option<String> {
+    // JS: const path = download.succeeded && download.target.path;
+    // — falsy when NOT succeeded OR the path is empty (truthiness).
+    if !succeeded || target_path.is_empty() {
+        return None;
+    }
+    // JS: if (!path || !lazy.canDrawThumbnail(path)) { return null; }
+    // — the second guard leg; the lazy FFI is host-resolved.
+    if !can_draw_thumbnail(target_path) {
+        return None;
+    }
+    // JS: return PathUtils.toFileURI(path); — the URI leg (the host
+    // resolves the PathUtils FFI; the port forwards the string).
+    Some(to_file_uri(target_path))
+}
+
+/// Clean-room port: the badge-download selector
+/// (`get #badgeDownload()` — the leading-`#` private convention
+/// DROPPED, B171 — `src/zen/library/ZenLibraryWidget.sys.mjs:468`,
+/// Q1485 — size 6): `return (this.#downloads.findLast(download =>
+/// this.#isPending(download)) ?? this.#downloads.at(-1));` — PURE
+/// array logic PORT-side (probe P2: the LAST pending handle wins
+/// (findLast scans from the END); with NONE pending the LAST handle
+/// wins (at(-1)); the EMPTY list yields None (at(-1) on an empty
+/// array is undefined — the ?? chain ends there); the isPending
+/// predicate is injected (the host-owned member)).
+pub fn badge_download(handles: &[u64], is_pending: impl Fn(u64) -> bool) -> Option<u64> {
+    // JS: this.#downloads.findLast(download => this.#isPending(download))
+    // — scan from the END; the FIRST hit in that order is the LAST
+    // pending in the array order.
+    handles
+        .iter()
+        .rev()
+        .find(|&&handle| is_pending(handle))
+        .copied()
+        // JS: ?? this.#downloads.at(-1) — the empty-array fallback.
+        .or_else(|| handles.last().copied())
+}
+
+/// Clean-room port: the close-timer scheduler
+/// (`#scheduleClose()` — the leading-`#` private convention DROPPED,
+/// B171 — `src/zen/library/ZenLibraryWidget.sys.mjs:158`, Q1469 —
+/// size 8): `this.#window.clearTimeout(this.#closeTimer);
+/// this.#closeTimer = this.#window.setTimeout(() => { if
+/// (!this.#contextMenuOpen) { this.#close(); } }, CLOSE_DELAY_MS);`
+/// — the TWO synchronous legs are port-side (probe P3 witness:
+/// clear FIRST, schedule SECOND — the timer-id field write and the
+/// closure body (`!contextMenuOpen -> close`) run when the timer
+/// FIRES — host-side timer semantics, the B205 async precedent);
+/// the delay is the VERBATIM constant CLOSE_DELAY_MS (200, `:28`).
+pub fn schedule_close(clear_timeout: impl FnOnce(), set_timeout: impl FnOnce(u64)) {
+    // JS: this.#window.clearTimeout(this.#closeTimer); — FIRST leg
+    // (the previous timer is cancelled before re-scheduling).
+    clear_timeout();
+    // JS: this.#window.setTimeout(() => {...}, CLOSE_DELAY_MS); —
+    // SECOND leg; the VERBATIM delay constant (the closure body is
+    // host-side timer semantics — documented above).
+    set_timeout(CLOSE_DELAY_MS);
+}
+
+/// Clean-room port: the download-removed handler
+/// (`onDownloadRemoved(download)` — `src/zen/library/ZenLibraryWidget
+/// .sys.mjs:514`, Q1491 — size 10): `const index =
+/// this.#downloads.indexOf(download); if (index !== -1) {
+/// this.#downloads.splice(index, 1); } if (!this.#downloads.length)
+/// { this.#recentNewDownload = false; } this.#update();` — the
+/// indexOf/splice array logic IS port-side (probe P4: an ABSENT
+/// download leaves the list UNCHANGED; the splice removes exactly
+/// ONE element at the found index); the length guard clears the
+/// flag ONLY when the list becomes EMPTY (a non-empty remainder
+/// leaves it untouched); the update leg runs UNCONDITIONALLY.
+pub fn on_download_removed(
+    mut state: DownloadRemovedState,
+    download: u64,
+    update: &dyn Fn(),
+) -> DownloadRemovedState {
+    // JS: const index = this.#downloads.indexOf(download);
+    //     if (index !== -1) { this.#downloads.splice(index, 1); }
+    if let Some(index) = state
+        .downloads
+        .iter()
+        .position(|&element| element == download)
+    {
+        state.downloads.remove(index);
+    }
+    // JS: if (!this.#downloads.length) { this.#recentNewDownload
+    // = false; } — the flag clears ONLY on the empty list.
+    if state.downloads.is_empty() {
+        state.recent_new_download = false;
+    }
+    // JS: this.#update(); — UNCONDITIONAL render-schedule leg.
+    update();
+    state
+}

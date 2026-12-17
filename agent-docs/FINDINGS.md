@@ -3868,3 +3868,68 @@
   двухкратный FnOnce-шов → FnMut+mut (прецедент B202 подтверждён).
 - **Бэкап**: pre_b207_20261218_0350 (editor_ops.rs + mod.rs + доки +
   RESTORE_HEAD 08b06a9); git-tracked файлы — pre-состояние = HEAD.
+
+## B208 (2026-12-18): ZenLibraryWidget.sys.mjs download-item/close-flow family Q1497+Q1485+Q1469+Q1491 — 4 порта / 1 файл (widget.rs хвост; :580/:468/:158/:514)
+- **Порты**: preview_url (:580, s=7 — leading-# сброшен (B171); JS
+  TRUTHINESS-цепочка PORT-side: `succeeded && target.path` — NOT-
+  succeeded ИЛИ пустой путь (FALSY-кверк!) → None ДО canDraw-шва
+  (short-circuit witness); canDraw false → None; иначе toFileURI →
+  Some(uri)); badge_download (:468, s=6 — leading-# сброшен; ЧИСТАЯ
+  array-логика PORT-side: findLast(isPending) ?? at(-1) — reverse-
+  scan (witness: pred видит хендлы с КОНЦА), два pending → ПОСЛЕДНИЙ,
+  ни одного → at(-1), пустой список → None); schedule_close (:158,
+  s=8 — leading-# сброшен; ДВЕ синхронные ноги clear → schedule
+  (порядковый witness), VERBATIM-константа CLOSE_DELAY_MS=200 (:28 —
+  pub const в порту), timer-callback-тело (!contextMenuOpen → close)
+  + запись timer-id — host-side (прецедент B205 async));
+  on_download_removed (:514, s=10 — `indexOf → splice(index,1) →
+  length-guard → update()`; array-логика PORT-side (position/remove =
+  indexOf/splice), ABSENT → список НЕИЗМЕНЁН, DUPLICATE-хендлы →
+  удаляется ПЕРВОЕ (indexOf-семантика, witness), flag очищается ТОЛЬКО
+  при опустении списка, update — БЕЗУСЛОВНО; state-carrier
+  DownloadRemovedState (downloads: Vec<u64> + recent_new_download)).
+- **Отложено (QUESTIONS.md #5/#6)**: Q1496 fileName (канон file_name
+  занят Q1545 downloads.rs:489), Q1500 iconUrl (канон icon_url занят
+  pre-queue zen_folder.rs:463), Q1463 destroy (канон ×2: update_ops.rs:93
+  + settings impl), Q1492 update (канон ×3) — политика «один канон на
+  имя» (прецеденты B197/B198/B204/B206); Q1477 cancelDownload —
+  promise-цепочка (.catch×2 + .finally), ТРИ защитимые модели шва →
+  порог ≥3 вопросов (решение пользователя 2026-12-17).
+- **Кластер**: 4 порта (минимум диапазона 4-6); widget.rs — top-level
+  pub fn (прецедент B206-шестёрка); explicit re-export ×4 + константа
+  CLOSE_DELAY_MS + структура DownloadRemovedState в library/mod.rs
+  (алфавитный порядок; diff после правки — урок B206-(4)).
+- **Аудит**: ×3 byte-identical; РОВНО 4 up-флипа (Q1497/Q1485/Q1469/
+  Q1491), 0 down; DONE 860→864; NS 2353→2349; citation_r4 632→636 (+4
+  — чисто цитационный прирост); done_unique 194 / mirror_r2 19 —
+  дрейфа нет. Атрибуция widget.rs:359/390/414/435 (sed сверена).
+- **compare-progress из корня**: 2655/1111/87/899/1744 (41.85%) —
+  Rust +4; совпадения +4; Соотношение совпадений 87/2655 (3.28%) — без
+  изменений (новых точных нормализованных матчей в батче нет).
+- **Тесты**: +38/4 НОВЫХ бинов (821→825; suite 6391→6429/0): 8-10 на
+  функцию — in-test эталон + JS-truthiness-кверк пин (пустой путь
+  FALSY) + findLast-не-find witness (scan-from-end) + duplicate-
+  indexOf-семантика + порядковые witness (clear→schedule; splice→
+  update) + VERBATIM-константа 200 + чистота ×1000 + security
+  (u64::MAX/long-unicode/zero-input ×100) + family-пины (guard-chain
+  ↔B207 add_picker_observer; Option-возврат↔B205 top_browsing_context;
+  ordered-legs↔B207 disable_all_pickers; update-seam↔on_download_changed).
+- **Врата (B208)**: (1) fmt — cargo fmt + --check чисты; (2) check —
+  119 warning'ов (Baseline, дельта 0); (3) clippy — 192 (дельта 0);
+  (4) suite — 6429/0 (825 ok-бинов); (5) audit --no-fetch — 3 allowed
+  (baseline) + deny ok; (6) network — 0 violations + self-test ok;
+  (7) originals — porcelain+diff пусты (0/0); (8) deepscan —
+  UNIQ==baseline8, DEEP_SCAN_BAD EMPTY (доки до прогона); (9) dup —
+  default 0 + self-test ok + --check-function ×4 exit 0 (врата-блок
+  уникален с первого раза — нумерованный список вместо B207-«сводки»).
+- **Проба**: b208_probe.js (Node v24) PROBE_OK с первого прогона.
+- **Уроки**: (1) смешанный Vec<&str> + push(u64) — типовой E0308 в
+  purity-ногах schedule-бина (раздельные счётчики/типы); (2) String-
+  возврат шва: замыкание-счётчик `|_| calls.set(...)` возвращает () —
+  нужен блочный вариант со String (preview family-пин); (3) JS
+  truthiness (&&-цепочка) переводить ЯВНО: !succeeded || is_empty() —
+  не полагаться на Rust-truthiness (её нет); (4) findLast ≠ find —
+  reverse-обход ОБЯЗАТЕЛЕН (witness «pred видит с конца» ловит
+  подмену на forward-find).
+- **Бэкап**: pre_b208_20261218_0358 (widget.rs + mod.rs + доки +
+  RESTORE_HEAD 9c687d4); git-tracked файлы — pre-состояние = HEAD.
