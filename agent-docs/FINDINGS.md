@@ -1571,3 +1571,50 @@
   name-set дедуп; +2 новых: update_pinned_height, when_filter_group).
 - **Бэкап-фикс**: cp в pre_b166 споткнулся о colliding mod.rs (tabs vs library —
   одинаковые basename) → tabs_mod.rs/library_mod.rs; аудит/цепочка не пострадали.
+
+## B167 (2026-12-17): ZenEssentialsPromo-триада Q2983+Q2984+Q2985 — 3 порта / 1 файл (home-модуль B166 расширен)
+- **Кластер**: триада DOM-элемент-портов одного файла (size 9/8/19 — guard-callback / removal+compose / factory).
+  Scout: Q2983 canonical-name-collision (spaces/folders уже носят connected_callback) — порт живёт в
+  essentials_promo.rs (тот же файл, что Q2982 B166); цитата разрешается импортом по сегментам.
+  Q2984 remove — канон-коллизия с impl-методами (sync/model и пр.) — free-fn легальна (иной namespace).
+  Q2985 create — canonical-name-miss; JSDoc-контракт :44-48 рассогласован с кодом («exists» в доке,
+  «shown» в теле) — quirk ЗАПИСАН, НЕ исправлен (требование: originals не трогать).
+- **Порт connected_callback** (essentials_promo.rs:51, 5 швов): DOUBLE-guard `delay() || #hasConnected`
+  → ранний возврат ПОЛЕ НЕ МЕНЯЕТ (возврат = вход; полный путь = true); `||` short-circuit: delay-шов
+  ВСЕГДА вычисляется (K6 — ровно 1 вызов); fragment-read ПЕРЕД append (аргумент-позиция); литерал
+  «zen-drop-target» VERBATIM (Q1140 literal-семейство).
+- **Порт remove** (essentials_promo.rs:96, 5 швов): parent-guard — delete получает SECTION (parent-хэндл,
+  НИКОГДА element); super.remove + updatePinnedHeight БЕЗУСЛОВНО (guard пропускает ТОЛЬКО delete);
+  FAMILY COMPOSE — Q2982-порт вызывается ПРЯМО (styleCleanup direct-compose прецедент B162) — ровно
+  ОДИН update-шов на удаление (R4).
+- **Порт create_zen_essentials_promo** (essentials_promo.rs:157, 9 швов + enum PromoCreateOutcome):
+  дефолт-параметр container → Option<u64> (read fires ONLY на absent-пути, E1/E2); `!section ||
+  section.essentialsPromo` → «shown» (short-circuit: absent-section НИКОГДА не читает promo, E3);
+  children.length truthy → JS `false` — enum False НЕ строка (E5 — mixed-return ПИН); TAG_NAME-константа
+  :5 = «zen-essentials-promo» port-owned VERBATIM (E7); `void offsetHeight` — forced-reflow bare-read
+  РОВНО ОДИН раз, значение ДРОПАЕТСЯ (B162 прецедент, E9); update — только created-путь (E10: guard-пути
+  НЕ обновляют).
+- **Probe**: /tmp/opencode/b167_probe.js (Node v24) K1–K6+P-K / R1–R4+P-R / E1–E10+P-E → PROBE_OK после
+  трёх probe-сайдов фиксов: (1) makeRemoveHost — parentElement был числом, deletePromo жил на объекте
+  (TypeError) → вложенная структура; (2) children.length vs childrenLength (undefined.length) → объект
+  { length }; (3) мёртвый код зонда (неиспользуемая connectedCallback + prototype-маркер) удалён.
+- **Tests**: +29 в 3 НОВЫХ бинах (659→662): ×9 callback (K1/K2/K3+K4+K5/K6, матрица 2×2, verbatim-forward,
+  purity ×1000, inert-payloads, family) + ×8 remove (R1–R4, матрица 2×2+reference, purity ×1000,
+  inert-payloads, family) + ×12 create (E1–E10 все, матрица 16, purity ×1000, inert-payloads, family).
+  Тест-сайд фиксы (4 класса): E0382 clone-per-closure ×3 файла (общий лог: c/d перемещались в два шва;
+  l2 в цикле; a–d consum'ы после connected); E0308 delay-шов возвращал () вместо bool (×2 файла —
+  family-тесты); литералы (5) vs (55) — section-хэндл в ожидаемых логах (×3 теста create);
+  run_create хелпер — 11-й шов l10 при 10 параметрах порта (убран).
+- **ПОРТ-САЙД фикс (главный)**: tabs/mod.rs реэкспорт connected_callback давал ambiguous glob
+  re-export (spaces::* и tabs::* — одно имя в value-namespace) → check 120/clippy 193 (Δ+1!).
+  РЕШЕНИЕ: убран из tabs-level pub use — порт достижим full-модульным путём
+  tabs::essentials_promo::connected_callback (именно его используют тесты + аудит-атрибуция);
+  в tabs/mod.rs оставлен поясняющий комментарий. Врата вернулись: check 119 Δ0, clippy 192 Δ0.
+- **Queue**: DONE 702→**705**, NS 2511→**2508** (ровно +3/−3, ложный DONE=0); md5 502820e7→
+  **be808737**; аудит ×3 byte-identical; 3213 continuous. Цитаты: Q2983→essentials_promo.rs:51,
+  Q2984→essentials_promo.rs:96, Q2985→essentials_promo.rs:157.
+- **cp**: 2655/**975→976**/**78**/**769→770**/**1874→1873** (**36.72%→36.76%**) — Rust +1
+  (connected_callback и remove УЖЕ были в наборе — spaces/folders + impl-методы, name-set дедуп;
+  +1 новый: create_zen_essentials_promo).
+- **Бэкап**: pre_b167_20261217_1718 (6 файлов + RESTORE_HEAD 108079c; tabs_mod.rs именован
+  отдельно — colliding-basename урок B166 применён превентивно).

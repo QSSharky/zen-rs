@@ -9,7 +9,15 @@ pub mod pinned_tab_listener;
 pub mod pinned_tab_manager;
 pub mod tab_renamer;
 
-pub use essentials_promo::update_pinned_height;
+pub use essentials_promo::{
+    create_zen_essentials_promo, remove, update_pinned_height, PromoCreateOutcome,
+};
+// (NOTE: `connected_callback` is NOT re-exported at the tabs level —
+// the `spaces::*` glob already exports a same-named function and the
+// ambiguous glob re-export warning (B167) would fire; the port is
+// reached via the full module path `tabs::essentials_promo::
+// connected_callback`, which is exactly what the test binaries and
+// the audit attribution use.)
 
 pub use pinned_tab_events::{
     edit_pinned_url, on_pinned_tab_event, EditPinnedTab, EditPinnedUrlInput, EditPinnedUrlResult,
