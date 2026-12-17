@@ -42,9 +42,9 @@
  {
   "date": "2026-12-17",
   "batch": "B081",
-  "done": 730,
-  "not_started": 2483,
-  "tests": "5327",
+  "done": 734,
+  "not_started": 2479,
+  "tests": "5355",
   "total": 3213
  }
 ]
