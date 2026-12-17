@@ -5,6 +5,7 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod compact_state;
 pub mod has_polyfill_observer;
+pub mod layout_visibility;
 pub mod lib;
 pub mod mouse_actions;
 pub mod sidebar;
@@ -12,5 +13,6 @@ pub mod tests;
 
 pub use compact_state::*;
 pub use has_polyfill_observer::*;
+pub use layout_visibility::*;
 pub use mouse_actions::*;
 pub use sidebar::*;

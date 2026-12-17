@@ -3509,3 +3509,58 @@
   (пустая строка → false).
 - **Бэкап**: pre_b201_20261218_0257 (manager_accessors.rs + mod.rs +
   доки + RESTORE_HEAD 226015e); git-tracked файлы — pre-состояние = HEAD.
+
+## B202 (2026-12-18): ZenCompactMode.mjs layout-visibility family Q0967+Q0968+Q0969+Q0971+Q0974+Q0975 — 6 портов / 1 НОВЫЙ файл (layout_visibility.rs; :313/:319/:325/:370/:413/:420)
+- **Порты**: hide_sidebar (:313, s=5 — setBoolPref(hide-tabbar, true)
+  ПЕРВОЙ ногой → setBoolPref(hide-toolbar, false) → dispatch ПОСЛЕДНИМ;
+  порядок-witness tabbar-true/toolbar-false/dispatch-last); hide_toolbar
+  (:319, s=5 — ТОЧНОЕ ЗЕРКАЛО: toolbar-true → tabbar-false → dispatch);
+  hide_both (:325, s=5 — ОБА префа true, tabbar первой ногой);
+  dispatch_layout_update (:370, s=3 — leading-`_` сброшен по конвенции
+  модуля: _updateSidebarIsOnRight → update_sidebar_is_on_right (sidebar.rs:57,
+  DONE); VERBATIM «ZenCompactMode:LayoutUpdate» — colon + PascalCase);
+  can_hide_sidebar (:413, s=6 — getBoolPref(hide-tabbar) ||
+  _hasSetSingleToolbar — ||-цепочка, флаг = fallback-нога);
+  can_hide_toolbar (:420, s=6 — getBoolPref(hide-toolbar) &&
+  !_hasSetSingleToolbar — &&-цепочка + НЕГАЦИЯ флага (single-toolbar
+  запрещает скрывать тулбар)). VERBATIM-литералы: «zen.view.compact.
+  hide-tabbar», «zen.view.compact.hide-toolbar», «ZenCompactMode:
+  LayoutUpdate» — все в портах; Services.prefs / window.dispatchEvent /
+  gZenVerticalTabsManager — host-side швы.
+- **Новый файл** layout_visibility.rs (когезивная hide-семья; compact_mode/
+  модуль: pub mod + pub use glob в mod.rs — конвенция каталога);
+  E0382-ловушка: hide-семья вызывает set_bool_pref ДВАЖДЫ → FnMut + mut
+  параметр (FnOnce не подходит — урок B198 №7 подтверждён).
+- **Кластер чист**: исключений нет; все 6 имён уникальны repo-wide
+  (коллизии 0 по grep); ambiguous-glob warnings — существующие (about::lib
+  и т.п.), не от моих имён.
+- **Аудит**: ×3 byte-identical; РОВНО 6 up-флипов (Q0967/Q0968/Q0969/
+  Q0971/Q0974/Q0975), 0 down; DONE 829→835; NS 2384→2378;
+  citation_r4 601→607 (+6 — чисто цитационный прирост);
+  done_unique 194 / mirror_r2 19 / simwinner_r4 15 — стабильны.
+  Атрибуция layout_visibility.rs:36/56/74/92/106/122.
+- **compare-progress из корня**: 2655/1082-84-870/1773 (40.75%) —
+  счётчик Rust +6 (все шесть имён новые и уникальные); нормализованные
+  совпадения +6.
+- **Тесты**: +46/6 НОВЫХ бинов (790→796; suite 6142→6188/0): 7-8 на
+  функцию — in-test эталон + точные литералы + порядок-witness
+  (first-leg guard) + чистота ×1000 + security + family-пины
+  (hide-trio-композиции t/f vs f/t vs t/t; || vs &&-цепочки canHide;
+  dispatcher↔hide-семья wiring).
+- **Врата (B202)**: fmt clean + fmt --check; check 119 (дельта-0);
+  clippy 192 (дельта-0); cargo audit --no-fetch (3 allowed — baseline)
+  + deny ok; check-network: 0 violations + self-test ok; originals
+  porcelain+diff 0/0; deepscan: UNIQ==baseline8, DEEP_SCAN_BAD EMPTY
+  (доки правлены ДО прогона — правило B197).
+- **Проба**: b202_probe.js (Node v24) PROBE_OK (первая версия падала
+  4 Checks — эталон и callback писали в ОДИН seen-массив (двойной
+  лог); переписана чисто — швы только вызывают).
+- **Уроки**: (1) first-leg capture: шов вызывается ДВАЖДЫ — перезапись
+  RefCell захватывает ПОСЛЕДНИЙ вызов; нужен guard «писать только если
+  пусто» (3 теста пойманы: hide_sidebar/hide_toolbar×2/hide_both);
+  (2) generic fn с impl FnMut параметр НЕ сводится к fn-указателю
+  (E0308 в family-хелпере — инлайнить вызовы); (3) grep-вывод test
+  result: может скрывать FAILED других бинов (параллельный запуск) —
+  сверять счётчики бинов, а не только «ok»-строки.
+- **Бэкап**: pre_b202_20261218_0305 (mod.rs + доки + RESTORE_HEAD
+  630e44f); git-tracked файлы — pre-состояние = HEAD.
