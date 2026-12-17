@@ -188,7 +188,14 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: одобрение default'а ИЛИ требование async-нативного шва (FnOnce-возврат Promise-хендла с явным continuation-порядком — усложнение без наблюдаемой выгоды в currently-portable-логике).
 - Альтернативы: (a) текущий default (sync + linearization-documented); (b) boxed-Promise-шов (хендл + then-регистрация — сложность, дом-прецедент B130 .then-guard — возможен, но здесь continuation linearizes тривиально); (c) отложить Q2540 как async-non-portable (NO — тело портable, guard+ последовательность полны).
 
-Открытых вопросов: 28 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 09:45, B134] «markup» — 4 JS-строки очереди (Q0579/Q0642/Q2522/Q2594), один канон: bare-name first-come-first-served?
+- Контекст: канон «markup» встречается в 4 строках очереди РАЗНЫХ классов: Q2522 (ZenSpace.mjs:65 — nsZenWorkspace, портирован в B134 как `markup` в space_element.rs), Q0579 (ZenSelectorComponent.sys.mjs:180 — boosts), Q0642 (ZenZapDissolve.sys.mjs:542 — boosts), Q2594 (ZenSpaceCreation.mjs:38 — spaces!). Rust-имя `markup` свободно до B134 (коллизий grep не нашёл). Правила миссии: порт-имя = canonical_name(original); [DUP]-ключуется kind'ом; глоб re-exports — zen/mod.rs `pub use spaces::*` (явные списки в spaces/mod.rs).
+- Риск (forward-looking): когда Q0579/Q0642/Q2594 будут портироваться — (1) Q0579/Q0642 в boosts-модулях: `markup` в boosts-модуле + `pub use boosts::*` в zen/mod.rs + уже существующий `pub use spaces::*` → glob-glob ambiguity на zen::markup (Rust разрешает glob-коллизии, ошибка только при явном использовании — но re-export-цепочки стоит перепроверить); (2) Q2594 в spaces/: ТОТ ЖЕ mod.rs (spaces/mod.rs явный список) — два `markup` в одном namespace = жёсткая ошибка компиляции re-export'а.
+- Выбранный default: first-come-first-served bare-name (B134 занимает `markup` в spaces/space_element.rs — Q2522 первая в очереди из четырёх). Для будущих портов: Q2594 (spaces) потребует либо module-qualified имя, либо переименование — решение НА ВРЕМЯ ПОРТЕНИЯ Q2594 (не сейчас); Q0579/Q0642 (boosts) — каждый в своём модуле, glob-ambiguity проверить при порте. До тех пор — задокументировано в FINDINGS «B134» (forward note), блокеров нет.
+- Что нужно для решения: одобрение first-come-first-served ИЛИ прецедент module-qualified имён (напр. `space_markup`/`selector_markup` — нарушит canonical-name правило) ИЛИ ранний анализ всех 4 строк сразу.
+- Альтернативы: (a) текущий default (first-come-first-served, forward note); (b) module-qualified имена для ВСЕХ 4 (нарушение canonical_name правила — NO без явного решения); (c) анализ всех 4 markup-строк сейчас + единая схема имён.
+
+Открытых вопросов: 29 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 

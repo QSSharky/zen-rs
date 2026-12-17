@@ -1687,3 +1687,151 @@ pub fn on_indicator_rename_finished(
     // the FIXED l10n id (NOT newName — P3b).
     show_toast("zen-workspace-renamed-toast".to_string());
 }
+
+/// Clean-room `static get markup()` (Q2522 — `ZenSpace.mjs:65`):
+/// the VERBATIM workspace markup template — the port owns the
+/// template string BYTE-FOR-BYTE (probe P1a-P1j: length 2584,
+/// leading newline, base 8-space indent with 10/12/14/16/18/29
+/// nesting, the inner HTML comment with the "mantain" TYPO kept
+/// VERBATIM — P1f, trailing newline + 6 spaces). The static
+/// getter is a pure constant; the XUL insertion is host-side.
+/// Precedent Q2523 move_tab_to_button_markup. Forward note:
+/// three more "markup" queue rows exist (Q0579/Q0642/Q2594 —
+/// other classes); this port takes the bare canonical name
+/// first (the glob re-export collision is a later question).
+pub fn markup() -> &'static str {
+    // JS: return `<template literal>` (the VERBATIM template —
+    // raw-string safe: no hash, no quote-hash, no backtick).
+    r#"
+        <vbox class="zen-workspace-tabs-section zen-current-workspace-indicator zen-squircle-before zen-drop-target" flex="1" context="zenWorkspaceMoreActions">
+          <stack class="zen-current-workspace-indicator-stack">
+            <image class="zen-current-workspace-indicator-chevron" />
+            <hbox class="zen-current-workspace-indicator-icon" />
+          </stack>
+          <label class="zen-current-workspace-indicator-name no-squircles" />
+          <toolbarbutton class="toolbarbutton-1 chromeclass-toolbar-additional zen-workspaces-actions" context="zenWorkspaceMoreActions" />
+        </vbox>
+        <arrowscrollbox orient="vertical" class="workspace-arrowscrollbox">
+          <vbox class="zen-workspace-tabs-section zen-workspace-pinned-tabs-section" hide-separator="true">
+            <html:div class="zen-tab-group-start space-fake-collapsible-start" style="order: -9999;" />
+            <hbox class="pinned-tabs-container-separator">
+              <toolbarseparator flex="1" />
+              <toolbarbutton command="cmd_zenCloseUnpinnedTabs"
+                             tooltip="dynamic-shortcut-tooltip"
+                             data-l10n-id="zen-workspaces-close-all-unpinned-tabs-title"
+                             class="zen-workspace-close-unpinned-tabs-button" />
+            </hbox>
+          </vbox>
+          <vbox class="zen-workspace-tabs-section zen-workspace-normal-tabs-section">
+            <!-- Let it as an ID to mantain compatibility with firefox's tabbrowser -->
+            <hbox id="tabbrowser-arrowscrollbox-periphery">
+              <toolbartabstop/>
+              <toolbarbutton id="tabs-newtab-button"
+                             class="toolbarbutton-1"
+                             command="cmd_newNavigatorTab"
+                             tooltip="dynamic-shortcut-tooltip"
+                             data-l10n-id="tabs-toolbar-new-tab">
+                <box class="zen-newtab-sublabel-anchor">
+                  <label class="zen-tab-sublabel" crop="end" role="presentation"/>
+                </box>
+              </toolbarbutton>
+              <spacer class="closing-tabs-spacer" style="width: 0;"/>
+            </hbox>
+          </vbox>
+        </arrowscrollbox>
+        <vbox class="zen-workspace-empty-space" flex="1" />
+        <hbox class="zen-workspace-scroll-to-tab no-squircles" hidden="true" role="button"
+              data-l10n-id="zen-scroll-to-selected-tab">
+          <image class="zen-workspace-scroll-to-tab-icon" />
+          <image class="zen-workspace-scroll-to-tab-arrow" />
+        </hbox>
+      "#
+}
+
+/// Clean-room `#openMoveTabsToWorkspacePanel(button)` (Q2564 —
+/// `ZenSpace.mjs:738`): the move-tabs popup opener. The REBINDING
+/// first: `button = button.closest("toolbarbutton")` — every
+/// LATER effect uses the closest'ed toolbarbutton (P6d), and the
+/// guard `if (!button) { return; }` — closest null → ZERO effects
+/// after the closest call (P2a; the call itself FIRES before the
+/// guard — P2b). Then the FIXED sequence (P2c): getElementById
+/// with the VERBATIM "zenMoveTabsToSyncedWorkspacePopup" id →
+/// innerHTML = "" (the EMPTY string, P3b) → getWorkspaces(true)
+/// (the ambient FFI, host-chained; the true arg VERBATIM, P3c) →
+/// per workspace: generateMenuItem + the CONSTRUCTED "command"
+/// listener (the async lambda :750 — B079 covering side: the FFI
+/// importESModule + ZenWindowSync.moveTabsToSyncedWorkspace(
+/// window, workspace.uuid) are HOST-CHAINED; the handler captures
+/// the workspace handle and runs at EVENT time, P2e — async
+/// linearization is the host domain, open question 28 pattern) +
+/// appendChild → setAttribute "open"/"true" (the STRING, P3d) →
+/// the CONSTRUCTED "popuphidden" listener (the portable body:
+/// removeAttribute "open" on the closest'ed button) with the
+/// VERBATIM { once: true } option (P2h) → openPopup with the
+/// VERBATIM "after_start"/0/0/true args (P3e).
+#[allow(clippy::too_many_arguments)] // 13 args — B125 precedent
+pub fn open_move_tabs_to_workspace_panel(
+    button: u64,
+    closest_toolbarbutton: impl FnOnce(u64, &str) -> Option<u64>,
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    set_inner_html: impl FnOnce(u64, String),
+    get_workspaces: impl FnOnce(bool) -> Vec<u64>,
+    mut generate_menu_item: impl FnMut(u64) -> u64,
+    mut add_item_command_listener: impl FnMut(u64, &str, Box<dyn Fn() + 'static>),
+    mut append_child: impl FnMut(u64, u64),
+    set_attribute: impl FnOnce(u64, &str, String),
+    add_popup_listener: impl FnOnce(u64, &str, Box<dyn Fn() + 'static>, bool),
+    remove_attribute: impl Fn(u64, &str) + 'static,
+    open_popup: impl FnOnce(u64, u64, &str, i32, i32, bool),
+    run_move_command: std::sync::Arc<dyn Fn(u64) + 'static>,
+) {
+    // JS: button = button.closest("toolbarbutton"); — the REBINDING
+    // (the later effects use the closest'ed toolbarbutton — P6d);
+    // the event-name literal is VERBATIM and lives IN the port
+    // (B115/B118/B119 precedent). JS: if (!button) { return; } —
+    // the guard: null → ZERO effects after (P2a).
+    let button = match closest_toolbarbutton(button, "toolbarbutton") {
+        Some(found) => found,
+        None => return,
+    };
+    // JS: const popup = document.getElementById(
+    //       "zenMoveTabsToSyncedWorkspacePopup"); — the ambient
+    // FFI, host-chained; the id VERBATIM (P3a).
+    let popup = get_element_by_id("zenMoveTabsToSyncedWorkspacePopup");
+    // JS: popup.innerHTML = ""; — the EMPTY string (VERBATIM, P3b).
+    set_inner_html(popup, String::new());
+    // JS: const workspaces = gZenWorkspaces.getWorkspaces(true);
+    // — the ambient FFI, host-chained; the true arg VERBATIM (P3c).
+    let workspaces = get_workspaces(true);
+    // JS: for (const workspace of workspaces) { ... }
+    for workspace in workspaces {
+        // JS: const item =
+        //       gZenWorkspaces.generateMenuItemForWorkspace(workspace);
+        let item = generate_menu_item(workspace);
+        // JS: item.addEventListener("command", async () => { ... });
+        // — the CONSTRUCTED command handler: the async body
+        // (importESModule + moveTabsToSyncedWorkspace) is
+        // HOST-CHAINED; the handler captures the workspace handle
+        // and runs at EVENT time (P2e). The seam is SHARED across
+        // iterations (the per-iteration Arc clone — the kbs/lib.rs
+        // Arc precedent).
+        let run = std::sync::Arc::clone(&run_move_command);
+        let command_handler = Box::new(move || run(workspace));
+        add_item_command_listener(item, "command", command_handler);
+        // JS: popup.appendChild(item);
+        append_child(popup, item);
+    }
+    // JS: button.setAttribute("open", "true"); — the CLOSEST'ed
+    // button (the rebinding — P6d); "true" is the STRING (P3d).
+    set_attribute(button, "open", "true".to_string());
+    // JS: popup.addEventListener("popuphidden", () => {
+    //       button.removeAttribute("open"); }, { once: true });
+    // — the CONSTRUCTED popuphidden handler (the portable body:
+    // removeAttribute "open"); the { once: true } option —
+    // VERBATIM true (P2h/P3e).
+    let popuphidden_handler = Box::new(move || remove_attribute(button, "open"));
+    add_popup_listener(popup, "popuphidden", popuphidden_handler, true);
+    // JS: popup.openPopup(button, "after_start", 0, 0, true /* isContextMenu */);
+    // — the VERBATIM anchor/offsets/isContextMenu (P3e).
+    open_popup(popup, button, "after_start", 0, 0, true);
+}
