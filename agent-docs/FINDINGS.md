@@ -4587,3 +4587,78 @@
   стороны (не инлайн в owner-порт).
 - **Бэкап**: pre_b217_20261218_0545 (spaces.rs + доки +
   RESTORE_HEAD b7fd224); git-tracked файлы — pre-состояние = HEAD.
+
+## B218 (2026-12-18): ZenLibrarySpacesSection.mjs fill-pipeline family Q1737+Q1738+Q1739+Q1742 — 4 порта / 1 файл (sections/spaces.rs хвост; :461/:480/:500/:599)
+- **Порты**: fill_groups (:461, s=11 — while-shift drain: shift-шв
+  возвращает пару (copy, inner) или None; copyFolderIcon-делегация
+  ДО цикла детей; «zen-tab-group-start» VERBATIM-фильтр через шв
+  class_contains; appendCopy на не-start детях). row_positions
+  (:480, s=13 — «tab, .tab-group-label-container» VERBATIM-запрос;
+  id-chain row.id || row.closest("[id]")?.id с || short-circuit
+  (closest НЕ вызывается при наличии своего id); truthiness-guard;
+  rect + set в возвращаемый Vec (Map — return value, НЕ нога)).
+  animate_rows (:500, s=24 — medium-бакет: ambient gReduceMotion-
+  guard (host-injected bool, ZERO ног); id-chain; before.get-guard
+  ДО rect (miss → rect НЕ вызывается); dx/dy left-to-right;
+  JS-TRUTHINESS `if (dx || dy)` — 0/-0/NaN ВСЕ falsy → NO animate
+  (Rust `x != 0.0 && !x.is_nan()` — `!= 0.0` в одиночку mis-fire
+  на NaN); elementAnimate c VERBATIM 180 + «ease-out»).
+  copy_folder_icon (:599, s=11 — «.tab-group-folder-icon»
+  VERBATIM ×2; realElements.get ВЫЗЫВАЕТСЯ безусловно;
+  ?.querySelector — optional-нога (get-None → НЕ вызывается);
+  BOTH-icons-guard ПОСЛЕ обоих запросов; children-spread +
+  deep-clone на ребёнка (порядок сохранён; clone_node шв — Fn, не
+  FnOnce: цикл); replaceChildren с clone-vec (empty-children →
+  «replaceChildren:{icon}:» с пустым payload).
+- **JS-truthiness-квирк (QUESTIONS #13)**: animateRows `if (dx ||
+  dy)` — JS falsy: 0, -0, NaN; port зеркалит через
+  `x != 0.0 && !x.is_nan()`; запинено branch_nan_delta (dx=NaN и
+  dy=NaN → NO animate) + security (inf/-inf → truthy → animate).
+- **Кластер**: 4 порта; размеры 11/13/24/11 (fill/row/copy —
+  medium-бакет >10; animate — >20 → per-branch) — flat-семья-
+  default (QUESTIONS #13); определения единственны (fillGroups 1
+  def + callsite :447; rowPositions 1 def + callsite :433;
+  animateRows 1 def + callsite :451; copyFolderIcon 1 def +
+  callsites :464/:576 — grep сверен).
+- **Аудит**: три независимых прогона совпали побайтово; восходящих
+  переключений статусов РОВНО 4 (Q1737/Q1738/Q1739/Q1742),
+  нисходящих 0; DONE 906→910; NS
+  2307→2303; citation_r4 677→681 (+4); done_unique=194 СТАБИЛЕН;
+  mirror_r2=20 СТАБИЛЕН. Атрибуция spaces.rs:1365/:1404/:1445/
+  :1509 (sed сверена).
+- **compare-progress из корня**: 2655/1154/91/942/1701 (43.47%) —
+  Rust +4 (все имена НОВЫЕ); strict 91 без изменений (fill_groups/
+  row_positions/animate_rows/copy_folder_icon — camel-split, не
+  совпадают с JS-именами буквально); норм +4 (938→942).
+- **Тесты**: +36 тестов в 4 НОВЫХ бинов (866→870; suite
+  6796→6832/0): по 9 на каждую функцию — независимый эталон внутри
+  теста + точный порядок ног + VERBATIM-литералы
+  («zen-tab-group-start» + «tab, .tab-group-label-container» +
+  «[id]» + «.tab-group-folder-icon» ×2 + 180 + «ease-out») +
+  branch-тесты animate_rows (reduce/moving/zero/nan/miss/no-id —
+  6 per-branch при s=24) + guard-углы (|| short-circuit closest-
+  skip; before-miss rect-skip; optional-chain get-skip;
+  realIcon-miss) + family-пины (fill→copyFolderIcon делегация ×1
+  на shift; clone-spread порядок) + purity ×1000 + security
+  (u64::MAX + f64 inf/NaN/-inf + zero handles).
+- **Врата B218** (буквы а–л — двенадцатая структура):
+  а) fmt чист + fmt --check; б) check 119 (нулевая дельта);
+  в) clippy 192 (нулевая дельта); г) suite 6832/0 (870 бинов);
+  д) audit ×3 identical (+4 флипа); е) cp 43.47%; ж) audit
+  3 allowed + deny ok; з) network 0 + self-test ok; и) originals
+  0/0; к) deepscan UNIQ==baseline8 + bad пусто; л) dup default 0
+  + self-test ok + --check-function ×4 exit-0 (врата-блок
+  уникален — БУКВЫ а–л, двенадцатая).
+- **Проба**: b218_probe.js (Node v24) — PROBE_OK после Align на
+  форму швов: synthetic «set»-нога row_positions убрана (Map —
+  return value, НЕ шв; B217-урок «модель повторяет ТОЛЬКО реальные
+  шв-вызовы») + purity-счётчики ног (5/6/5 — per-row 2 ноги без
+  set; full-path cfi 6 ног при 1 ребёнке).
+- **Уроки**: (1) synthetic-ноги в пробе (set/позиции) — убирать:
+  return-value не нога; (2) JS-truthiness `||` на числах —
+  NaN/-0 falsy: Rust-зеркало `!= 0.0 && !is_nan()`; (3) queries
+  BEFORE guard — realElements.get unconditional, ?.querySelector
+  optional; (4) FnOnce-шв в цикле → Fn (clone_node); (5) harness-
+  швы loops (shift) логируют ногу СЕБЯ в seam-замыкании.
+- **Бэкап**: pre_b218_20261218_0555 (spaces.rs + доки +
+  RESTORE_HEAD b84fcb3); git-tracked файлы — pre-состояние = HEAD.

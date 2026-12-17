@@ -1343,3 +1343,203 @@ pub fn on_end(event_target: u64, library: u64, property_name: &str, done_handler
         done_handler();
     }
 }
+
+// --- B218: the fill-pipeline family (ZenLibrarySpacesSection.mjs
+// --- :461/:480/:500/:599) — Q1737/Q1738/Q1739/Q1742 — 4 ports
+// --- (tail of sections/spaces.rs; glob re-export carries them —
+// --- B211-B217 pattern). Sizes 11/13/24/11 (animateRows — medium
+// --- bucket >20) — flat-family default (QUESTIONS #12/#13
+// --- precedent; the bodies are LINEAR drain/build/slide sequences;
+// --- probe b218_probe.js PROBE_OK). The gReduceMotion /
+// --- gZenUIManager ambient reads of animateRows are host-injected
+// --- (the reduce-motion bool + the animate seam).
+
+/// Clean-room port: the pending-group drain (`#fillGroups()` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:461`,
+/// Q1737 — size 11): the while-shift loop over the pending pairs +
+/// the Q1742 copyFolderIcon delegation + the inner-children loop
+/// with the «zen-tab-group-start» class filter + the appendCopy
+/// delegation — legs: shift / copyFolderIcon / classContains per
+/// child / appendCopy per non-start child (probe P4). The
+/// leading-`#` dropped (B171).
+pub fn fill_groups(
+    mut shift_pending: impl FnMut() -> Option<(u64, u64)>,
+    mut copy_folder_icon: impl FnMut(u64),
+    inner_children: impl Fn(u64) -> Vec<u64>,
+    class_contains: impl Fn(u64, &str) -> bool,
+    mut append_copy: impl FnMut(u64, u64),
+) {
+    // JS: while (this.#pendingGroups.length) { — the drain loop
+    // (the shift seam returns the {copy, inner} pair or signals
+    // the end — probe P4 empty witness).
+    while let Some((copy, inner)) = shift_pending() {
+        // JS: const { copy, inner } = this.#pendingGroups.shift();
+        // — the destructured pair (host-side shape).
+        // JS: this.#copyFolderIcon(copy); — the Q1742 sibling
+        // delegation (BEFORE the children loop).
+        copy_folder_icon(copy);
+        // JS: for (const child of inner.children) { — the children
+        // loop (the order preserved).
+        for child in inner_children(inner) {
+            // JS: if (!child.classList.contains("zen-tab-group-start")) {
+            // this.#appendCopy(copy, child); } — the VERBATIM class
+            // literal passes through the seam (the port owns it).
+            if !class_contains(child, "zen-tab-group-start") {
+                append_copy(copy, child);
+            }
+        }
+    }
+}
+
+/// Clean-room port: the row-position map builder
+/// (`#rowPositions(strip)` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:480`,
+/// Q1738 — size 13): the «tab, .tab-group-label-container» query +
+/// the id-chain `row.id || row.closest("[id]")?.id` (the ||
+/// short-circuit — the closest seam NEVER called when the own id
+/// is present) + the truthiness guard + the rect + the set — legs:
+/// queryRows / rowId per row / closest per id-less row / rect +
+/// set per id'd row (probe P1). The Map return is the host Vec.
+/// The leading-`#` dropped (B171).
+pub fn row_positions(
+    query_rows: impl FnOnce(&str) -> Vec<u64>,
+    row_id: impl Fn(u64) -> Option<u64>,
+    closest_id: impl Fn(u64, &str) -> Option<u64>,
+    get_rect: impl Fn(u64) -> (f64, f64),
+) -> Vec<(u64, f64, f64)> {
+    // JS: const positions = new Map(); — the host-side accumulator.
+    let mut positions: Vec<(u64, f64, f64)> = Vec::new();
+    // JS: for (const row of strip.querySelectorAll("tab, .tab-group-label-container"))
+    // — the VERBATIM selector passes through the seam.
+    for row in query_rows("tab, .tab-group-label-container") {
+        // JS: const id = row.id || row.closest("[id]")?.id; — the
+        // || short-circuit (the closest seam is NEVER called when
+        // the own id is Some — probe P1 row-1 witness).
+        let id = match row_id(row) {
+            Some(v) => Some(v),
+            None => closest_id(row, "[id]"),
+        };
+        // JS: if (id) { ... } — the truthiness guard (None =
+        // falsy: undefined/empty — probe P1 row-3 witness).
+        if let Some(id) = id {
+            // JS: const rect = row.getBoundingClientRect();
+            let (left, top) = get_rect(row);
+            // JS: positions.set(id, { left: rect.left, top: rect.top });
+            positions.push((id, left, top));
+        }
+    }
+    // JS: return positions; — the Map (the host Vec).
+    positions
+}
+
+/// Clean-room port: the FLIP row animator (`#animateRows(strip, before)` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:500`,
+/// Q1739 — size 24): the ambient gReduceMotion guard + the
+/// «tab, .tab-group-label-container» query + the id-chain + the
+/// before.get guard + the rect + the dx/dy + the JS-truthiness
+/// `if (dx || dy)` (0 / -0 / NaN all FALSY → NO animate — the
+/// B218 quirk pin) + the elementAnimate with the VERBATIM 180 +
+/// «ease-out» literals — legs: queryRows / rowId / closest / rect /
+/// animate (probe P2). The gReduceMotion / gZenUIManager ambient
+/// reads are host-injected. The leading-`#` dropped (B171).
+pub fn animate_rows(
+    reduce_motion: bool,
+    query_rows: impl FnOnce(&str) -> Vec<u64>,
+    row_id: impl Fn(u64) -> Option<u64>,
+    closest_id: impl Fn(u64, &str) -> Option<u64>,
+    before_get: impl Fn(u64) -> Option<(f64, f64)>,
+    get_rect: impl Fn(u64) -> (f64, f64),
+    animate: impl Fn(u64, f64, f64, u64, &str),
+) {
+    // JS: if (gReduceMotion) { return; } — the ambient guard
+    // (host-injected; ZERO legs — probe P2 reduce witness).
+    if reduce_motion {
+        return;
+    }
+    // JS: for (const row of strip.querySelectorAll("tab, .tab-group-label-container"))
+    for row in query_rows("tab, .tab-group-label-container") {
+        // JS: const id = row.id || row.closest("[id]")?.id; — the
+        // || short-circuit (the B218 row_positions sibling shape).
+        let id = match row_id(row) {
+            Some(v) => Some(v),
+            None => closest_id(row, "[id]"),
+        };
+        // JS: const old = id && before.get(id); — the && chain
+        // (a falsy id → a falsy old — the None shape).
+        let old = match id {
+            Some(id) => before_get(id),
+            None => None,
+        };
+        // JS: if (!old) { continue; } — the falsy guard (BEFORE
+        // the rect — probe P2 miss/no-id witnesses: the rect is
+        // NEVER fetched without an old).
+        let (old_left, old_top) = match old {
+            Some(v) => v,
+            None => continue,
+        };
+        // JS: const rect = row.getBoundingClientRect();
+        let (rect_left, rect_top) = get_rect(row);
+        // JS: const dx = old.left - rect.left; const dy = old.top - rect.top;
+        // — the left-to-right subtraction.
+        let dx = old_left - rect_left;
+        let dy = old_top - rect_top;
+        // JS: if (dx || dy) { — the JS TRUTHINESS: 0, -0 and NaN
+        // are all FALSY → NO animate (the B218 quirk pin; the
+        // Rust `!= 0.0` alone would mis-fire on NaN).
+        let dx_truthy = dx != 0.0 && !dx.is_nan();
+        let dy_truthy = dy != 0.0 && !dy.is_nan();
+        if dx_truthy || dy_truthy {
+            // JS: gZenUIManager.elementAnimate(row, { x: [dx, 0],
+            // y: [dy, 0] }, { duration: 180, easing: "ease-out" });
+            // — the VERBATIM 180 + «ease-out» literals pass
+            // through the seam (the port owns them).
+            animate(row, dx, dy, 180, "ease-out");
+        }
+    }
+}
+
+/// Clean-room port: the folder-icon copier (`#copyFolderIcon(copy)` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:599`,
+/// Q1742 — size 11): the icon query + the OPTIONAL realElements
+/// chain (the get RUNS unconditionally; the ?.querySelector is the
+/// optional leg) + the BOTH-icons guard + the children spread +
+/// the deep clone + the replaceChildren — legs: queryIcon /
+/// realGet / realQueryIcon / children / clone×N / replaceChildren
+/// (probe P3). The leading-`#` dropped (B171).
+pub fn copy_folder_icon(
+    copy: u64,
+    query_icon: impl FnOnce(u64, &str) -> Option<u64>,
+    real_elements_get: impl FnOnce(u64) -> Option<u64>,
+    real_query_icon: impl FnOnce(u64, &str) -> Option<u64>,
+    children: impl FnOnce(u64) -> Vec<u64>,
+    clone_node: impl Fn(u64) -> u64,
+    replace_children: impl FnOnce(u64, Vec<u64>),
+) {
+    // JS: const icon = copy.querySelector(".tab-group-folder-icon");
+    // — the VERBATIM selector passes through the seam.
+    let icon = query_icon(copy, ".tab-group-folder-icon");
+    // JS: const realIcon = this.#realElements.get(copy)
+    // ?.querySelector(".tab-group-folder-icon"); — the get RUNS
+    // unconditionally; the ?.querySelector is the OPTIONAL leg
+    // (get-None → NEVER called — probe P3 no-real witness).
+    let real_icon = match real_elements_get(copy) {
+        Some(real) => real_query_icon(real, ".tab-group-folder-icon"),
+        None => None,
+    };
+    // JS: if (icon && realIcon) { ... } — the BOTH-icons guard
+    // (probe P3 no-icon / no-real-icon witnesses: the real legs
+    // STILL ran before the guard).
+    if let (Some(icon), Some(real_icon)) = (icon, real_icon) {
+        // JS: icon.replaceChildren(...[...realIcon.children].map
+        // (child => child.cloneNode(true))); — the children spread
+        // + the deep clone per child (the order preserved) + the
+        // replaceChildren (the empty-children corner — probe P3).
+        // (The explicit loop — the FnOnce clone_node seam cannot be
+        // captured by the map closure.)
+        let mut clones: Vec<u64> = Vec::new();
+        for child in children(real_icon) {
+            clones.push(clone_node(child));
+        }
+        replace_children(icon, clones);
+    }
+}
