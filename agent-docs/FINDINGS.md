@@ -4267,3 +4267,74 @@
   None — исправлено на `|_| true` ДО компиляции).
 - **Бэкап**: pre_b213_20261218_0441 (spaces.rs + доки +
   RESTORE_HEAD de75048); git-tracked файлы — pre-состояние = HEAD.
+
+## B214 (2026-12-18): ZenLibrarySpacesSection.mjs rename/drag/metrics family Q1752+Q1757+Q1766+Q1731+Q1733 — 5 порта / 1 файл (sections/spaces.rs хвост; :833/:882/:1085/:334/:356)
+- **Порты**: commit_rename (:833, s=11 — GUARD-FIRST (renaming !== uuid →
+  ТИШИНА, witness: только uuid-чтение); TRIM PORT-side (квирк ниже);
+  renaming-clear БЕЗУСЛОВНО (до guard — witness); TRUTHINESS
+  short-circuit (empty-after-trim → name НЕ читается); write → save
+  порядок); on_pointer_move (:882, s=7 — STRICT -1 SENTINEL (только
+  -1 тих; -2/0/3 работают); clientX write → updateDrag порядок);
+  plus_button_width (:1085, s=10 — ДВА запроса ДО null-guard (witness:
+  list-null всё равно запрашивает button); VERBATIM «.zen-library-
+  spaces» (тот же литерал, что B212 list) + «.zen-swipe-add-space-
+  container»; PLUS_BUTTON_WIDTH_PX=50 (:22) в порту; ДВА TRUTHINESS
+  fallback «|| 0» и «|| PLUS_BUTTON_WIDTH_PX» — 0/NaN/-0 → fallback);
+  cards_width (:334, s=11 — padding ЧИТАЕТСЯ ДО empty-guard (witness);
+  empty → padding один; .at(-1) = len-1; сумма left-to-right (witness
+  порядка); NaN-пропагация inherent); update_scroll_borders (:356,
+  s=11 — falsy-body guard ПОЛНАЯ тишина (metrics НЕ читаются); VERBATIM
+  «scrolled-top»/«scrolled-bottom» + порог 1; TOP до BOTTOM; compound
+  condition max > 1 && scrollTop < max - 1 port-side).
+- **Квирк (TRIM)**: JS-trim vs Rust-trim — РАЗНЫЕ Unicode-множества
+  (node-проверка: «\uFEFFx».trim() → JS убирает \uFEFF, Rust НЕ убирает
+  (U+FEFF — не White_Space); «\u0085x».trim() → JS НЕ убирает \u0085,
+  Rust убирает (NEL — White_Space)); порт пинит Rust-поведение —
+  квирк задокументирован, НЕ исправлен.
+- **Исключено до кластеризации**: Q1751 changeIcon (:822 — вложенный
+  ASYNC onSelect-lambda внутри options-объекта gZenEmojiPicker.open;
+  форма шва требует отдельной попытки следующей итерации — не
+  отложение по вопросу, а планирование).
+- **Кластер B214**: пять портов — середина диапазона 4-6; гомогенность
+  по модулю; определения единственны (мультипликити: #commitRename 1 def +
+  2 callsites, #onPointerMove 1 def, #plusButtonWidth 1 def + 1
+  callsite, #cardsWidth 1 def + 1 callsite, #updateScrollBorders 1 def
+  + 2 callsites).
+- **Аудит**: ×3 byte-identical; РОВНО 5 up-флипов (Q1731/Q1733/Q1752/
+  Q1757/Q1766), 0 down; DONE 888→893; NS 2325→2320; citation_r4
+  660→665 (+5); done_unique=194 / mirror_r2=19 — стабильны.
+  Атрибуция spaces.rs:500/543/582/642/687 (sed сверена).
+- **compare-progress из корня**: 2655/1140/928/1715 (42.94%) — Rust
+  +5; нормализованные совпадения имён +5 (923→928); строгое соотношение
+  89/2655 (3.35%) — БЕЗ изменений.
+- **Тесты**: +45/5 НОВЫХ бинов (849→854; suite 6643→6688/0): 9 на
+  функцию — in-test эталон + guard-first/order witness + TRUTHINESS-
+  углы (0/NaN/-0) + VERBATIM-литералы (2 селектора + 2 атрибута +
+  50) + sentinel -2-runs + NaN-пропагация + чистота ×1000 + security
+  (u64::MAX / i64::MIN / f64::MAX / 1e300-precision) + family-пины
+  (empty-handling↔B212 rename_ids; strict-gates↔B213 key-dispatch;
+  falsy-fallback↔B213 rect-guard; guard-vs-read↔B213 closing;
+  guard-scope↔B213 closing).
+- **Врата B214**:
+  > fmt — чисто; check — 119 (дельта-нуль); clippy — 192 (дельта-нуль,
+  > после двух фикстов: рефлоу док-строки «+ » (doc-list-item lint) +
+  > allow(too_many_arguments) для commit_rename 8/7); suite — 6688/0
+  > (854 бинов); audit — 3 allowed, deny ok; network — нарушения-ноль
+  > + self-test ok; originals — 0/0; deepscan — UNIQ-множество равно
+  > baseline8, bad-пусто; dup — default-ноль + self-test ok +
+  > --check-function ×5 exit-ноль (врата-блок уникален — blockquote,
+  > восьмая структура).
+- **Проба**: b214_probe.js (Node v24) — первый прогон поймал СОБСТВЕННЫЕ
+  баги пробы ×2 (двойная «write»-метка в хуке writeName; неверный
+  ожидаемый угол P5 top-false при max=1); после двух фикстов PROBE_OK
+  (правило B210-(5) — 4-й батч подряд).
+- **Уроки**: (1) арность шва save_workspace(u64) — 0-арг замыкание
+  (E0593 ×2); (2) эталон порядка НЕ должен содержать меток швов,
+  которых нет в порту («trim» — trim встроен в порт, шва нет);
+  (3) НОВЫЙ clippy-линт: строка док-комментария, начинающаяся с «+ »
+  (или «* »), — markdown list item → doc-list-item lint (рефлоу);
+  (4) f64-precision security-пин: 1e300 + 4 == 1e300 (ulp) —
+  утверждение >= с комментария-документацией; (5) JS-trim vs Rust-trim
+  — верифицировать node'ом до записи квирка (не по памяти).
+- **Бэкап**: pre_b214_20261218_0456 (spaces.rs + доки +
+  RESTORE_HEAD 620f6b7); git-tracked файлы — pre-состояние = HEAD.

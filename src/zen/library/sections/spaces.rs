@@ -471,3 +471,240 @@ pub fn on_rename_key_down(key: &str, commit_rename: impl FnOnce(), clear_renamin
     }
     // Any other key: SILENT (probe P4 — neither leg runs).
 }
+
+// --- B214: the rename/drag/metrics family (ZenLibrarySpacesSection.mjs
+// --- :833/:882/:1085/:334/:356) — Q1752/Q1757/Q1766/Q1731/Q1733 —
+// --- five ports (sections/spaces.rs tail; glob re-export carries
+// --- them). EXCLUDED before clustering: Q1751 changeIcon (the
+// --- nested ASYNC onSelect lambda inside the options object —
+// --- the seam shape needs a separate next-iteration attempt).
+
+/// Clean-room port: the rename committer (`#commitRename(workspace,
+/// event)` — `src/zen/library/sections/ZenLibrarySpacesSection.mjs:833`,
+/// Q1752 — size 11): `if (this.renaming !== workspace.uuid) { return;
+/// } const newName = event.target.value.trim(); this.renaming = null;
+/// if (newName && newName !== workspace.name) { workspace.name =
+/// newName; gZenWorkspaces.saveWorkspace(workspace); }` — the
+/// GUARD-FIRST order is port-side (probe P1 witness: the uuid
+/// mismatch → NOTHING else runs); the TRIM is PORT-side (B209
+/// precedent; the JS-trim-vs-Rust-trim Unicode-edge quirk is
+/// documented in FINDINGS); the renaming-clear is UNCONDITIONAL
+/// (probe P1 witness: the clear runs BEFORE the guard — even for
+/// the empty/equal newName); the TRUTHINESS short-circuit is
+/// port-side (empty-after-trim → the name is NOT read — probe P1
+/// witness); the strict inequality + the write → save order are
+/// port-side; the leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)] // the EIGHT-seam JS order needs
+                                     // eight distinct seams + the workspace + the renaming state (the
+                                     // B213 on_library_closing / update_ops.rs precedent).
+pub fn commit_rename(
+    workspace: u64,
+    renaming: Option<u64>,
+    read_uuid: impl FnOnce(u64) -> Option<u64>,
+    read_input_value: impl FnOnce() -> String,
+    clear_renaming: impl FnOnce(),
+    read_name: impl FnOnce(u64) -> String,
+    write_name: impl FnOnce(u64, String),
+    save_workspace: impl FnOnce(u64),
+) {
+    // JS: if (this.renaming !== workspace.uuid) { return; } —
+    // the GUARD-FIRST leg (probe P1 witness); the Option
+    // equality carries the strict !== (None-vs-Some = mismatch).
+    if renaming != read_uuid(workspace) {
+        return;
+    }
+    // JS: const newName = event.target.value.trim(); — the
+    // read + TRIM leg (the trim is PORT-side; the B209
+    // precedent).
+    let new_name = read_input_value().trim().to_string();
+    // JS: this.renaming = null; — the UNCONDITIONAL clear (the
+    // clear precedes the guard — probe P1 witness).
+    clear_renaming();
+    // JS: if (newName && newName !== workspace.name) — the
+    // TRUTHINESS short-circuit (empty-after-trim → the name is
+    // NOT read — probe P1 witness) + the strict inequality.
+    if !new_name.is_empty() && read_name(workspace) != new_name {
+        // JS: workspace.name = newName; gZenWorkspaces
+        // .saveWorkspace(workspace); — the write → save order.
+        write_name(workspace, new_name);
+        save_workspace(workspace);
+    }
+}
+
+/// Clean-room port: the pointer-move drag tracker (`#onPointerMove
+/// (event)` — `src/zen/library/sections/ZenLibrarySpacesSection.mjs:882`,
+/// Q1757 — size 7): `if (this.#dragIndex === -1) { return; }
+/// this.#lastPointerX = event.clientX; this.#updateDrag();` — the
+/// STRICT -1 SENTINEL guard is port-side (probe P2 witness: ONLY
+/// -1 is silent; -2/0/3 all run); the clientX write + the
+/// updateDrag delegation order is port-side; the dragIndex/clientX
+/// state is injected (the host state seams); updateDrag is the
+/// Q1758 sibling via the seam; leading-`#` dropped (B171).
+pub fn on_pointer_move(
+    client_x: f64,
+    drag_index: i64,
+    write_last_pointer_x: impl FnOnce(f64),
+    update_drag: impl FnOnce(),
+) {
+    // JS: if (this.#dragIndex === -1) { return; } — the STRICT
+    // sentinel comparison (probe P2: -1 silent, everything else
+    // runs).
+    if drag_index == -1 {
+        return;
+    }
+    // JS: this.#lastPointerX = event.clientX; — the write leg
+    // (the float clientX forwards verbatim).
+    write_last_pointer_x(client_x);
+    // JS: this.#updateDrag(); — the delegation leg (the Q1758
+    // sibling port via the seam).
+    update_drag();
+}
+
+/// Clean-room port: the plus-button width measurer (`#plusButtonWidth
+/// ()` — `src/zen/library/sections/ZenLibrarySpacesSection.mjs:1085`,
+/// Q1766 — size 10): `const list = this.querySelector
+/// (".zen-library-spaces"); const button = this.querySelector
+/// (".zen-swipe-add-space-container"); if (!list || !button) {
+/// return PLUS_BUTTON_WIDTH_PX; } const { width } = window
+/// .windowUtils.getBoundsWithoutFlushing(button); const gap =
+/// parseFloat(window.getComputedStyle(list).columnGap) || 0; return
+/// (width || PLUS_BUTTON_WIDTH_PX) + gap;` — BOTH queries run
+/// BEFORE the null guard (probe P3 witness: the list-null case
+/// still queries the button); the TWO selector literals are
+/// VERBATIM («.zen-library-spaces» — the SAME literal as the B212
+/// list port; «.zen-swipe-add-space-container»); the module
+/// constant PLUS_BUTTON_WIDTH_PX = 50 (:22) lives in the port;
+/// the TWO TRUTHINESS fallbacks are port-side (`|| 0` for the gap:
+/// NaN/±0 → 0.0; `|| PLUS_BUTTON_WIDTH_PX` for the width: 0/NaN/
+/// -0 → the constant — probe P3 corners); the parseFloat legs
+/// are host-side (the seams deliver parsed f64); get-`#` dropped
+/// (B171).
+pub fn plus_button_width(
+    query_selector: impl Fn(&str) -> Option<u64>,
+    get_bounds_width: impl FnOnce(u64) -> f64,
+    get_column_gap: impl FnOnce(u64) -> f64,
+) -> f64 {
+    // JS: const PLUS_BUTTON_WIDTH_PX = 50; (:22 — the module
+    // constant; the port carries the VERBATIM value).
+    const PLUS_BUTTON_WIDTH_PX: f64 = 50.0;
+    // JS: const list = this.querySelector(".zen-library-spaces")
+    // ; — the FIRST query (the selector is VERBATIM).
+    let list = query_selector(".zen-library-spaces");
+    // JS: const button = this.querySelector
+    // (".zen-swipe-add-space-container"); — the SECOND query
+    // (BOTH queries run BEFORE the guard — probe P3 witness).
+    let button = query_selector(".zen-swipe-add-space-container");
+    // JS: if (!list || !button) { return PLUS_BUTTON_WIDTH_PX; }
+    // — the null guard → the constant.
+    let (Some(list), Some(button)) = (list, button) else {
+        return PLUS_BUTTON_WIDTH_PX;
+    };
+    // JS: const { width } = window.windowUtils
+    // .getBoundsWithoutFlushing(button); — the bounds leg.
+    let width = get_bounds_width(button);
+    // JS: parseFloat(window.getComputedStyle(list).columnGap)
+    // — the gap read (the parseFloat is host-side).
+    let gap_raw = get_column_gap(list);
+    // JS: ... || 0 — the TRUTHINESS gap fallback (NaN/±0 → 0.0
+    // — probe P3 corners).
+    let gap = if gap_raw.is_nan() || gap_raw == 0.0 {
+        0.0
+    } else {
+        gap_raw
+    };
+    // JS: return (width || PLUS_BUTTON_WIDTH_PX) + gap; — the
+    // TRUTHINESS width fallback (0/NaN/-0 → the constant —
+    // probe P3 corners) + the gap sum.
+    let width_or_fallback = if width.is_nan() || width == 0.0 {
+        PLUS_BUTTON_WIDTH_PX
+    } else {
+        width
+    };
+    width_or_fallback + gap
+}
+
+/// Clean-room port: the cards-width measurer (`#cardsWidth(list)` —
+/// `src/zen/library/sections/ZenLibrarySpacesSection.mjs:334`,
+/// Q1731 — size 11): `const cards = this.#cards; const {
+/// paddingLeft, paddingRight } = window.getComputedStyle(list);
+/// const padding = parseFloat(paddingLeft) + parseFloat
+/// (paddingRight); if (!cards.length) { return padding; } const
+/// first = cards[0]; const last = cards.at(-1); return last
+/// .offsetLeft + last.offsetWidth - first.offsetLeft + padding;`
+/// — the PADDING leg runs BEFORE the empty guard (probe P4
+/// witness); the empty-cards guard returns the padding ALONE;
+/// `.at(-1)` is the len-1 LAST element; the left-to-right sum
+/// order is port-side (probe P4 order witness: left(last) →
+/// width(last) → left(first) → padding); the parseFloat legs are
+/// host-side (the seams deliver the parsed pair; the NaN
+/// propagation is inherent to the f64 sum); the cards list is
+/// injected; get-`#` dropped (B171).
+pub fn cards_width(
+    list: u64,
+    cards: &[u64],
+    get_padding: impl FnOnce(u64) -> (f64, f64),
+    offset_left: impl Fn(u64) -> f64,
+    offset_width: impl Fn(u64) -> f64,
+) -> f64 {
+    // JS: const { paddingLeft, paddingRight } = window
+    // .getComputedStyle(list); — the padding leg (BEFORE the
+    // guard — probe P4 witness).
+    let (padding_left, padding_right) = get_padding(list);
+    // JS: const padding = parseFloat(paddingLeft) + parseFloat
+    // (paddingRight); — the sum (the parseFloat is host-side;
+    // the NaN propagation is inherent).
+    let padding = padding_left + padding_right;
+    // JS: if (!cards.length) { return padding; } — the empty
+    // guard → the padding ALONE.
+    if cards.is_empty() {
+        return padding;
+    }
+    // JS: const first = cards[0]; const last = cards.at(-1);
+    // — the FIRST + the LAST (.at(-1) = len-1; the guard above
+    // guarantees non-emptiness).
+    let first = cards[0];
+    let last = cards[cards.len() - 1];
+    // JS: return last.offsetLeft + last.offsetWidth -
+    // first.offsetLeft + padding; — the left-to-right sum
+    // (probe P4 order witness).
+    offset_left(last) + offset_width(last) - offset_left(first) + padding
+}
+
+/// Clean-room port: the scroll-borders updater (`#updateScrollBorders
+/// (body)` — `src/zen/library/sections/ZenLibrarySpacesSection.mjs:356`,
+/// Q1733 — size 11): `if (!body) { return; } const max = body
+/// .scrollHeight - body.clientHeight; body.toggleAttribute
+/// ("scrolled-top", body.scrollTop > 1); body.toggleAttribute
+/// ("scrolled-bottom", max > 1 && body.scrollTop < max - 1);` —
+/// the FALSY-body guard is port-side (None → SILENT — probe P5
+/// witness: the metrics are NOT read); the TWO attribute names +
+/// the threshold 1 are VERBATIM («scrolled-top» / «scrolled-
+/// bottom»); the TOP toggle runs FIRST (probe P5 order witness);
+/// the compound bottom condition (max > 1 && scrollTop < max - 1)
+/// is port-side; the metrics triple (scrollHeight, clientHeight,
+/// scrollTop) arrives via one read seam; the leading-`#` dropped
+/// (B171).
+pub fn update_scroll_borders(
+    body: Option<u64>,
+    read_metrics: impl FnOnce(u64) -> (f64, f64, f64),
+    mut toggle_attribute: impl FnMut(u64, &str, bool),
+) {
+    // JS: if (!body) { return; } — the FALSY-body guard (None →
+    // silent — probe P5 witness).
+    let Some(body) = body else {
+        return;
+    };
+    // JS: const max = body.scrollHeight - body.clientHeight;
+    // — the metrics triple via one read seam + the max sum.
+    let (scroll_height, client_height, scroll_top) = read_metrics(body);
+    let max = scroll_height - client_height;
+    // JS: body.toggleAttribute("scrolled-top", body.scrollTop
+    // > 1); — the TOP toggle FIRST (probe P5 order witness);
+    // the name + threshold are VERBATIM.
+    toggle_attribute(body, "scrolled-top", scroll_top > 1.0);
+    // JS: body.toggleAttribute("scrolled-bottom", max > 1 &&
+    // body.scrollTop < max - 1); — the BOTTOM toggle; the
+    // compound condition is port-side; the name + threshold
+    // are VERBATIM.
+    toggle_attribute(body, "scrolled-bottom", max > 1.0 && scroll_top < max - 1.0);
+}
