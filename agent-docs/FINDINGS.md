@@ -3340,3 +3340,59 @@
   напрямую; (5) E0689 ambiguous numeric — (i as i32).wrapping_mul(7).
 - **Бэкап**: pre_b198_20261218_0231 (pinned_tab_manager.rs + mod.rs +
   доки + RESTORE_HEAD 44a6312); git-tracked файлы — pre-состояние = HEAD.
+
+## B199 (2026-12-18): ZenSpaceManager.mjs small-logic family Q2744+Q2735+Q2784+Q2751+Q2768 — 5 портов / 1 файл (manager_getters.rs хвост; :2593/:2157/:3589/:2823/:3293)
+- **Порты**: _should_change_to_tab (:2593, s=3 — leading-underscore
+  СОХРАНЁН (конвенция модуля: _hovering_sidebar Q2666 /
+  _cancel_swipe_animation Q2729 — DONE с подчёркиванием);
+  !(pinned && hasAttribute("pending")) && !closing — && SHORT-CIRCUIT
+  (pinned false → шов НЕ запускается, witness-счётчик) + VERBATIM
+  «pending» в шове; optional-цепи host-side); set_animating_background
+  (:2157, s=9 — leading-# сброшен (B171); три ambient-элемента
+  host-side (слайс-вход); порядок итерации (witness), VERBATIM
+  «animating-background», одно значение animating на все; пустой
+  слайс → 0 вызовов); pinned_tab_count (:3589, s=3 — children.length
+  host-side; порт несёт арифметику -1 в домене JS NUMBER (0 → -1 —
+  НЕ usize); выход i64); fix_ctrl_tab_behavior (:2823, s=4 — leading-#
+  сброшен; ctrlTab.uninit() ПЕРВЫМ + ctrlTab.readPref() ВТОРЫМ
+  (порядковый witness); «Intentionally keep it as async!» —
+  asyncness call-site wrapper'а, ноги синхронны); context_share_
+  workspace (:3293, s=5 — || TRUTHINESS fallback (None/"" →
+  activeWorkspace; «0» — truthy в JS и побеждает); gZenShareManager
+  .shareSpace-нога host-side).
+- **Кластер чист**: исключений нет (0 отложено); все 5 имён уникальны
+  repo-wide (коллизии 0); flat re-export ×5 в spaces/mod.rs
+  (underscore-префикс уже established: _cancel_swipe_animation /
+  _hovering_sidebar).
+- **Аудит**: ×3 byte-identical; РОВНО 5 up-флипов (Q2744/Q2735/
+  Q2784/Q2751/Q2768), 0 down; DONE 813→818; NS 2400→2395;
+  citation_r4 586→590 (+4) + done_unique 193→194 (+1 — одно имя
+  прошло через unique-путь атрибуции); simwinner/mirror НЕ изменились
+  (15/19). Атрибуция manager_getters.rs:1035/1060/1083/1098/1115.
+- **compare-progress из корня**: 2655/1065-84-853/1790 (40.11%) —
+  Rust +5 (все пять имён действительно новые уникальные —
+  impl-стаб-ловушки нет); совпадения +5 (все пять JS-имен
+  нормализуются в rust-имена).
+- **Тесты**: +38/5 НОВЫХ бинов (774→779; suite 6015→6053/0): 7-8 на
+  функцию — in-test эталон + точные литералы («pending»,
+  «animating-background») + чистота ×1000 + security + family-пины
+  (gate-семейство manager_getters; toggle-shape↔B197 toggle_customizing;
+  container↔count пара; two-leg order↔B198 get_tab_state;
+  share-модуль↔zen::share::enabled).
+- **Врата**: fmt clean; check 119 (дельта-0); clippy 192 (дельта-0 —
+  ПОСЛЕ исправления doc_lazy_continuation ×3: строка «/// - 1;»
+  начиналась с дефиса → list-item (урок B197 повторён)); cargo audit
+  (3 allowed — baseline) + deny ok; check-network 0 + self-test ok;
+  originals 0/0; deepscan UNIQ==baseline8 + DEEP_SCAN_BAD EMPTY
+  (после доковых правок — правило B197).
+- **Проба**: b199_probe.js (Node v24) PROBE_OK с первого прогона
+  (исправлена формула purity до прогона: (!pinned || !pending) &&
+  !closing).
+- **Уроки**: (1) doc_lazy_continuation — строка /// НЕ должна
+  начинаться с «- » (list-item) — третий случай после B197/B198
+  (правило: переносить код-фрагмент так, чтобы дефис не был первым
+  символом строки); (2) E0596 — FnMut в цикле требует mut параметра;
+  (3) should_close_window — 4-параметровая сигнатура (сверять перед
+  family-вызовом).
+- **Бэкап**: pre_b199_20261218_0241 (manager_getters.rs + mod.rs +
+  доки + RESTORE_HEAD 6699825); git-tracked файлы — pre-состояние = HEAD.

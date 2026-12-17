@@ -1020,3 +1020,109 @@ pub fn move_tab_to_workspace<R>(
     // JS: return this.moveTabsToWorkspace([tab], workspaceID);
     move_tabs_to_workspace(&[tab], workspace_id)
 }
+
+/// Clean-room port: the tab-change gate (`_shouldChangeToTab(aTab)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:2593`, Q2744 — size 3):
+/// `return !(aTab?.pinned && aTab?.hasAttribute("pending")) &&
+/// !aTab?.closing;` — the optional chains are resolved HOST-side
+/// (an absent tab makes every leg falsy — documented wiring), so the
+/// port carries the boolean core: the `&&` SHORT-CIRCUIT (pinned
+/// falsy → the hasAttribute seam NEVER runs — probe P1 witness) +
+/// the VERBATIM attribute name `pending` in the seam call. The
+/// leading-`_` convention is KEPT (the module precedent:
+/// `_hovering_sidebar` Q2666 / `_cancel_swipe_animation` Q2729 —
+/// DONE with the underscore preserved).
+pub fn _should_change_to_tab(
+    pinned: bool,
+    closing: bool,
+    has_attribute: impl FnOnce(&str) -> bool,
+) -> bool {
+    // JS: aTab?.pinned && aTab?.hasAttribute("pending") — the &&
+    // short-circuits: pinned falsy (or an absent tab) skips the
+    // attribute read entirely.
+    let pending = pinned && has_attribute("pending");
+    // JS: !(...) && !aTab?.closing — closing falsy (or absent) → true.
+    !pending && !closing
+}
+
+/// Clean-room port: the background-animating flag setter
+/// (`#setAnimatingBackground(animating)` — the leading-`#` private
+/// convention DROPPED, B171 — `src/zen/spaces/ZenSpaceManager.mjs:
+/// 2157`, Q2735 — size 9): `for (const element of [lazy.
+/// browserBackgroundElement, lazy.toolbarBackgroundElement,
+/// gNavToolbox]) { element.toggleAttribute("animating-background",
+/// animating); }` — the three ambient element handles are resolved
+/// HOST-side (the port receives them as the slice — the documented
+/// wiring); the port carries the iteration ORDER (probe P2 witness:
+/// the handles are toggled in slice order), the VERBATIM attribute
+/// name `animating-background` and the SAME animating value on every
+/// element. An empty slice → zero toggle calls.
+pub fn set_animating_background(
+    animating: bool,
+    elements: &[u64],
+    mut toggle_attribute: impl FnMut(u64, &str, bool),
+) {
+    // JS: for (const element of [...]) { element.toggleAttribute(...) }
+    for &element in elements {
+        // JS: toggleAttribute("animating-background", animating) —
+        // the attribute literal is VERBATIM; the value is shared.
+        toggle_attribute(element, "animating-background", animating);
+    }
+}
+
+/// Clean-room port: the pinned-tab counter getter (`get
+/// pinnedTabCount()`, `src/zen/spaces/ZenSpaceManager.mjs:3589`,
+/// Q2784 — size 3): `return this.pinnedTabsContainer.children.length -
+/// 1;` — the container children length is the host-side read (the
+/// pinned-tabs container resolves host-side; the sibling port
+/// `pinned_tabs_container` — Q2672 family); the port carries the
+/// `- 1` arithmetic: the JS NUMBER domain keeps the negative edge
+/// (length 0 → -1 — probe P3; NOT usize). The host domain is the DOM
+/// NodeList length (>= 0) — the i64 output models the JS number
+/// without overflow risk for every usize input.
+pub fn pinned_tab_count(children_length: usize) -> i64 {
+    // JS: children.length - 1 — 0 → -1 (the minus-one edge is
+    // observable; the JS number has no unsigned domain).
+    children_length as i64 - 1
+}
+
+/// Clean-room port: the ctrl-tab fixer (`async #fixCtrlTabBehavior()`
+/// — the leading-`#` private convention DROPPED, B171 —
+/// `src/zen/spaces/ZenSpaceManager.mjs:2823`, Q2751 — size 4):
+/// `ctrlTab.uninit(); ctrlTab.readPref();` — the ambient ctrlTab
+/// module's two FFI legs are host-side seams; the port carries the
+/// ORDER (probe P4 witness: uninit FIRST, readPref SECOND — the
+/// source comment «Intentionally keep it as async!» marks the
+/// ASYNCNESS as the call-site wrapper's business; the two legs
+/// themselves are plain synchronous calls).
+pub fn fix_ctrl_tab_behavior(uninit: impl FnOnce(), read_pref: impl FnOnce()) {
+    // JS: ctrlTab.uninit(); — FIRST.
+    uninit();
+    // JS: ctrlTab.readPref(); — SECOND.
+    read_pref();
+}
+
+/// Clean-room port: the context-menu share action
+/// (`contextShareWorkspace()`, `src/zen/spaces/ZenSpaceManager.mjs:
+/// 3293`, Q2768 — size 5): `const workspaceId = this.
+/// #contextMenuData?.workspaceId || this.activeWorkspace;
+/// gZenShareManager.shareSpace(workspaceId);` — the `||` TRUTHINESS
+/// fallback (probe P5: null/undefined/"" fall back to the active
+/// workspace; "0" is TRUTHY in JS and wins) with the ambient
+/// gZenShareManager.shareSpace leg host-side (the seam receives the
+/// resolved id). The `#contextMenuData?.` optional chain resolves
+/// host-side (None = the data object is absent).
+pub fn context_share_workspace(
+    context_menu_workspace_id: Option<String>,
+    active_workspace: &str,
+    share_space: impl FnOnce(String),
+) {
+    // JS: this.#contextMenuData?.workspaceId || this.activeWorkspace
+    // — || falls back on FALSY (None, empty string); a non-empty id
+    // wins (including "0").
+    let workspace_id = context_menu_workspace_id
+        .filter(|id| !id.is_empty())
+        .unwrap_or_else(|| active_workspace.to_string());
+    // JS: gZenShareManager.shareSpace(workspaceId);
+    share_space(workspace_id);
+}
