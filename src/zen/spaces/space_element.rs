@@ -1081,3 +1081,209 @@ pub fn check_pins_existence(
         collapsible_pins_collapse_reset();
     }
 }
+
+// ---- B130: scroll-to-tab show/hide animation pair ----
+
+/// The `gZenUIManager.motion.animate()` keyframe payload for the
+/// scroll-to-tab pill (Q2552/Q2554): the transform from/to pair
+/// and the opacity from/to pair. The templates are pinned by the
+/// probe (P1b/P2b): show — `translateY(±10px) scale(0.5)` →
+/// `translateY(0px) scale(1)`, opacity (0, 1); hide — the REVERSE
+/// direction with `scale(0.6)` (the VERBATIM asymmetry: 0.5 vs
+/// 0.6 — P3d).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ScrollToTabKeyframes {
+    /// `transform: [from, to]` — the rendered template strings.
+    pub transform: (String, String),
+    /// `opacity: [from, to]`.
+    pub opacity: (f64, f64),
+}
+
+/// The `motion.animate()` options object (Q2552/Q2554): show —
+/// `{ type: "spring", bounce: 0.42, visualDuration: 0.2 }`
+/// (P1c); hide — `{ duration: 0.12, ease: "easeIn" }` (P2c). The
+/// literals live in the port bodies; the tests pin them through
+/// the seam.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum ScrollToTabAnimOpts {
+    /// The show spring: `bounce` 0.42, `visual_duration` 0.2.
+    Spring { bounce: f64, visual_duration: f64 },
+    /// The hide ease: `duration` 0.12, ease `easeIn`.
+    EaseIn { duration: f64 },
+}
+
+/// Clean-room `#showScrollToTab(direction)`
+/// (`ZenSpace.mjs:541-571`, Q2552): the pill spring-out — the
+/// FIXED sequence (P1a/P1h): the Q2553 `#anchorScrollToTab`
+/// DIRECT chain FIRST (the B127/B121 cross-port precedent — P3a),
+/// then the seq POST-increment (`#scrollToTabSeq++` — the result
+/// DISCARDED; it fires EVEN on the wasShown leg — P1f QUIRK),
+/// `#scrollToTabShown = true`, `button.hidden = false`; then the
+/// wasShown EARLY RETURN (P1e: no animate, NO removeProperty
+/// either) or the gReduceMotion leg (P1g: the VERBATIM
+/// "transform"/"opacity" removeProperty pair, then return). The
+/// animation leg (P1b/P1c): from = ±10 by the STRICT `direction
+/// === "up"` compare (P4), the VERBATIM to-keyframe
+/// `translateY(0px) scale(1)`, opacity (0, 1), the spring
+/// options. The host fields scrollToTabShown/scrollToTabSeq (the
+/// JS-private fields) are host-side state (seams write them).
+/// Consumer: the onSelectedTabVisibility method (Q2551, NS row —
+/// P3e).
+#[allow(clippy::too_many_arguments)] // 12 seams — B125 precedent
+pub fn show_scroll_to_tab(
+    direction: &str,
+    was_shown: bool,
+    button: u64,
+    get_bounds_without_flushing: impl FnOnce() -> (f64, f64),
+    scroll_client_rect: impl FnOnce() -> (f64, f64),
+    set_property: impl FnMut(u64, &str, String),
+    mark_shown: impl FnOnce(bool),
+    bump_seq: impl FnOnce(),
+    set_button_hidden: impl FnOnce(u64, bool),
+    reduce_motion: bool,
+    mut remove_property: impl FnMut(u64, &str),
+    animate: impl FnOnce(u64, ScrollToTabKeyframes, ScrollToTabAnimOpts),
+) {
+    // JS: const button = this.#scrollToTabButton; — host handle.
+    // JS: this.#anchorScrollToTab(button); — the Q2553 DIRECT chain.
+    anchor_scroll_to_tab(
+        button,
+        get_bounds_without_flushing,
+        scroll_client_rect,
+        set_property,
+    );
+    // JS: const wasShown = this.#scrollToTabShown; — host field
+    // read (the param; the field is untouched between the read
+    // and the call — single-threaded).
+    // JS: this.#scrollToTabSeq++; — POST-increment, DISCARDED.
+    bump_seq();
+    // JS: this.#scrollToTabShown = true;
+    mark_shown(true);
+    // JS: button.hidden = false;
+    set_button_hidden(button, false);
+    // JS: if (wasShown) { return; } — no animate, no removes.
+    if was_shown {
+        return;
+    }
+    // JS: if (gReduceMotion) {
+    //       button.style.removeProperty("transform");
+    //       button.style.removeProperty("opacity");
+    //       return;
+    //     }
+    if reduce_motion {
+        remove_property(button, "transform");
+        remove_property(button, "opacity");
+        return;
+    }
+    // JS: const from = direction === "up" ? -10 : 10;
+    let from = if direction == "up" { -10 } else { 10 };
+    // JS: gZenUIManager.motion.animate(
+    //       button,
+    //       { transform: [`translateY(${from}px) scale(0.5)`,
+    //                      "translateY(0px) scale(1)"],
+    //         opacity: [0, 1] },
+    //       { type: "spring", bounce: 0.42, visualDuration: 0.2 });
+    animate(
+        button,
+        ScrollToTabKeyframes {
+            transform: (
+                format!("translateY({from}px) scale(0.5)"),
+                "translateY(0px) scale(1)".to_string(),
+            ),
+            opacity: (0.0, 1.0),
+        },
+        ScrollToTabAnimOpts::Spring {
+            bounce: 0.42,
+            visual_duration: 0.2,
+        },
+    );
+}
+
+/// Clean-room `#hideScrollToTab()`
+/// (`ZenSpace.mjs:587-619`, Q2554): the pill spring-back — the
+/// `!#scrollToTabShown` GUARD first (P3: ZERO effects when not
+/// shown), then `#scrollToTabShown = false`, the seq PRE-
+/// increment (`const seq = ++this.#scrollToTabSeq` — the value
+/// CAPTURED; the show/hide asymmetry: post++ discarded vs pre++
+/// captured), then the gReduceMotion leg (P2e: `button.hidden =
+/// true`, return — NO animate). The animation leg (P2b/P2c): to
+/// = ±10 by the STRICT `getAttribute("direction") === "up"`
+/// compare — the attribute ABSENT (null) takes the +10 leg
+/// (P2h); the REVERSED keyframes with `scale(0.6)` (P3d), opacity
+/// (1, 0), the easeIn options; and the `.then()` STALE-SEQ guard
+/// (P2f/P2g QUIRK): at resolution the CAPTURED seq is compared
+/// against the CURRENT `#scrollToTabSeq` — a mismatch (a show()
+/// bumped it meanwhile) SKIPS `button.hidden = true` (the
+/// stale-animation guard — P3b: the pair's shared state). The
+/// host runs the guard at promise resolution with the current
+/// field value.
+#[allow(clippy::too_many_arguments)] // 8 seams — B125 precedent
+pub fn hide_scroll_to_tab(
+    is_shown: bool,
+    button: u64,
+    mark_shown: impl FnOnce(bool),
+    preincrement_seq: impl FnOnce() -> u64,
+    set_button_hidden: impl FnOnce(u64, bool) + 'static,
+    reduce_motion: bool,
+    get_attribute_direction: impl FnOnce(u64) -> Option<String>,
+    animate_then: impl FnOnce(
+        u64,
+        ScrollToTabKeyframes,
+        ScrollToTabAnimOpts,
+        Box<dyn FnOnce(u64) + 'static>,
+    ),
+) {
+    // JS: if (!this.#scrollToTabShown) { return; }
+    if !is_shown {
+        return;
+    }
+    // JS: const button = this.#scrollToTabButton; — host handle.
+    // JS: this.#scrollToTabShown = false;
+    mark_shown(false);
+    // JS: const seq = ++this.#scrollToTabSeq; — PRE-increment,
+    // CAPTURED for the .then guard.
+    let seq = preincrement_seq();
+    // JS: if (gReduceMotion) { button.hidden = true; return; }
+    if reduce_motion {
+        set_button_hidden(button, true);
+        return;
+    }
+    // JS: const to = button.getAttribute("direction") === "up" ? -10 : 10;
+    // (the attribute ABSENT — null — takes the +10 leg, P2h)
+    let to = if get_attribute_direction(button).as_deref() == Some("up") {
+        -10
+    } else {
+        10
+    };
+    // JS: gZenUIManager.motion.animate(
+    //       button,
+    //       { transform: ["translateY(0px) scale(1)",
+    //                      `translateY(${to}px) scale(0.6)`],
+    //         opacity: [1, 0] },
+    //       { duration: 0.12, ease: "easeIn" })
+    //     .then(() => {
+    //         if (seq === this.#scrollToTabSeq) { button.hidden = true; }
+    //       });
+    animate_then(
+        button,
+        ScrollToTabKeyframes {
+            transform: (
+                "translateY(0px) scale(1)".to_string(),
+                format!("translateY({to}px) scale(0.6)"),
+            ),
+            opacity: (1.0, 0.0),
+        },
+        ScrollToTabAnimOpts::EaseIn { duration: 0.12 },
+        Box::new(move |current_seq| {
+            // JS: if (seq === this.#scrollToTabSeq) {
+            //       button.hidden = true;
+            //     } — the STALE-SEQ guard (P2f/P2g). The host runs
+            // the boxed guard at promise resolution with the
+            // CURRENT field value (the update_ops boxed-callback
+            // precedent).
+            if seq == current_seq {
+                set_button_hidden(button, true);
+            }
+        }),
+    );
+}

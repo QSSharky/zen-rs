@@ -107,13 +107,13 @@ pub use space_element::{
     active, add_event_listener, anchor_scroll_to_tab, can_offer_scroll_to_tab,
     check_pins_existence, clear_theme_styles, disconnected_callback, dispatch_event_from_scrollbox,
     follow_own_overflow, handle_popup_hidden, has_collapsed_pinned_tabs, has_pinned_tabs,
-    inherited_attributes, move_tab_to_button_markup, new_tab_button,
+    hide_scroll_to_tab, inherited_attributes, move_tab_to_button_markup, new_tab_button,
     offer_new_tab_paste_and_search, on_actions_command, on_gradient_cache_changed, on_key,
     overflows, preview_clipboard, scroll_to_tab_button, set_active, setup_new_tab_paste_and_search,
-    tab_pin_callback, unwatch_new_tab_paste_modifier, update_overflow,
+    show_scroll_to_tab, tab_pin_callback, unwatch_new_tab_paste_modifier, update_overflow,
     watch_new_tab_paste_modifier, workspace_uuid, NewTabWatchListener, PasteAndSearchListener,
-    PopupHiddenListener, SpaceCustomEvent, SpaceEventEffect, SpaceEventSite, ThemeGradient,
-    MAX_CLIPBOARD_PREVIEW,
+    PopupHiddenListener, ScrollToTabAnimOpts, ScrollToTabKeyframes, SpaceCustomEvent,
+    SpaceEventEffect, SpaceEventSite, ThemeGradient, MAX_CLIPBOARD_PREVIEW,
 };
 pub use space_icons::{active_index, WorkspaceButton};
 pub use tab_switch::{
