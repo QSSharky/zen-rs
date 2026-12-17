@@ -20,6 +20,7 @@ pub mod paint_pipeline;
 pub mod picker_actions;
 pub mod popup_listeners;
 pub mod scrollbox;
+pub mod space_element;
 pub mod space_icons;
 pub mod tab_switch;
 pub mod tests;
@@ -82,6 +83,9 @@ pub use picker_actions::{
 };
 pub use popup_listeners::{add_popup_listeners, PopupListenerRegistration, PopupListeners};
 pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
+pub use space_element::{
+    add_event_listener, has_pinned_tabs, tab_pin_callback, SpaceEventEffect, SpaceEventSite,
+};
 pub use space_icons::{active_index, WorkspaceButton};
 pub use tab_switch::{
     switch_tab_if_needed, SwitchTab, SwitchTabDocumentGlobal, SwitchTabInput, SwitchTabResult,
