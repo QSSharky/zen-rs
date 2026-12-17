@@ -1618,3 +1618,33 @@
   +1 новый: create_zen_essentials_promo).
 - **Бэкап**: pre_b167_20261217_1718 (6 файлов + RESTORE_HEAD 108079c; tabs_mod.rs именован
   отдельно — colliding-basename урок B166 применён превентивно).
+
+## B168 (2026-12-17): ZenEmojiPicker-геттер-триада Q0713+Q0714+Q0715 — 3 порта / 1 файл (established home расширен)
+- **Кластер**: гомогенная триада одинаковой формы (size 3/3/3 — три геттера `document.getElementById("<литерал>")`).
+  Scout: size=−1 строки (.d.ts ambient, 366 шт) исключены из батчей — GOAL §9 отложенный вопрос;
+  smallest-реальные = 3. Dom: emoji_ops.rs — established home ZenEmojiPicker-портов (Q0707 getSVGURL,
+  clearEmojis, filter уже живут) — НОВЫЙ файл не нужен, модуль не создавался.
+- **Порты emoji_list / svg_list / search_input** (emoji_ops.rs:65/:79/:92, по 1 шву): ZERO-INPUT
+  lookup — шов получает ТОЛЬКО литерал (никакого хэндла/пейлоада — инъекция невообразима by
+  construction, security-пин каждого бина); три PORT-owned VERBATIM литерала с РАЗНЫМИ суффиксами
+  «…-list» / «…-svgs» (МНОЖЕСТВЕННОЕ!) / «…-search» — L4 пинит pairwise-distinctness (соседний
+  геттер НЕ может одолжить чужой литерал); ответ шва проходит VERBATIM включая None (порт НИКОГДА
+  не фабрикует элемент) и falsy-but-present Some(0) (здесь нет ?? — геттер просто возвращает, но
+  пин оставлен как дифференциальный).
+- **Probe**: /tmp/opencode/b168_probe.js (Node v24) L1–L7 + P-1/P-2 → PROBE_OK с ПЕРВОГО прогона
+  (без фиксов — первая гомогенная триада с таким результатом после B166-зонда).
+- **Tests**: +26 в 3 НОВЫХ бинах (662→665): ×8 emoji_list + ×9 svg_list + ×9 search_input
+  (литерал-пины, once-per-call, verbatim-матрица ответов 99/0/MAX/None, zero-input surface,
+  матрица vs reference ×4, purity ×1000 с literal-drift проверкой на КАЖДОЙ итерации, family
+  pairwise-distinct + independence). Тест-сайд фиксы (2 класса): E0308 seam-замыкания возвращали
+  () вместо Option<u64> (×2 файла — sed-пакет `move |id| { rec(…); None }`); E0382 l1 повторно
+  после move в family-тесте emoji-бина (новый l4-клон).
+- **Порт-сайд**: фиксов НЕ потребовалось — check 119 Δ0, clippy 192 Δ0; геттер-имена уникальны
+  в крейте (glob-коллизий нет — unlike B167 connected_callback).
+- **Queue**: DONE 705→**708**, NS 2508→**2505** (ровно +3/−3, ложный DONE=0); md5 be808737→
+  **bb334290**; аудит ×3 byte-identical; 3213 continuous. Цитаты: Q0713→emoji_ops.rs:65,
+  Q0714→emoji_ops.rs:79, Q0715→emoji_ops.rs:92.
+- **cp**: 2655/**976→979**/**78**/**770→773**/**1873→1870** (**36.76%→36.87%**) — Rust +3
+  (все три имени НОВЫЕ — дедупа не было, в отличие от B166/B167).
+- **Бэкап**: pre_b168_20261217_1724 (6 файлов + RESTORE_HEAD 9a88028; common_mod.rs вынесен
+  под отдельным именем — пресет B166 отработал снова).

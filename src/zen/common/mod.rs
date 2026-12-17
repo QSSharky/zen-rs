@@ -32,7 +32,9 @@ pub use actual_window_buttons::{
 };
 pub use content_handler::{link_data, ContentHandlerLink};
 pub use dom_features::{ZenDOMOperatedFeature, ZenPreloadedFeature};
-pub use emoji_ops::{clear_emojis, filter, get_svgurl, EmojiPickerState};
+pub use emoji_ops::{
+    clear_emojis, emoji_list, filter, get_svgurl, search_input, svg_list, EmojiPickerState,
+};
 pub use event_listeners::{add_event_listener, add_listener, EventListener, EventListenerOptions};
 pub use initialized_promise::{
     promise_initialized, InitializedPromise, InitializedResolve, InitializedResolvers,

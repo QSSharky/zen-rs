@@ -50,3 +50,46 @@ pub fn filter<'a, T>(items: &'a [T], predicate: impl Fn(&T) -> bool) -> Vec<&'a 
     }
     selected
 }
+
+// --- Q0713: emojiList (ZenEmojiPicker.mjs:102) ---
+
+/// Clean-room port: the emoji-list element getter (`emojiList`,
+/// `src/zen/common/emojis/ZenEmojiPicker.mjs:102-104`, Q0713). The
+/// ZERO-INPUT pure lookup: `document.getElementById` with the
+/// PORT-OWNED VERBATIM literal «PanelUI-zen-emojis-picker-list» —
+/// the `document` global is host state, the hop travels as the
+/// injected seam; the answer (element handle or ABSENT — null →
+/// `None`) passes back VERBATIM (the port never fabricates an
+/// element). Probe b168_probe.js L1/L5/L6, P-1.
+#[must_use]
+pub fn emoji_list(get_element_by_id: impl FnOnce(&str) -> Option<u64>) -> Option<u64> {
+    // JS: return document.getElementById("PanelUI-zen-emojis-picker-list");
+    get_element_by_id("PanelUI-zen-emojis-picker-list")
+}
+
+// --- Q0714: svgList (ZenEmojiPicker.mjs:106) ---
+
+/// Clean-room port: the svg-list element getter (`svgList`,
+/// `src/zen/common/emojis/ZenEmojiPicker.mjs:106-108`, Q0714). The
+/// sibling literal carries the «svgs» PLURAL suffix —
+/// «PanelUI-zen-emojis-picker-svgs» port-owned VERBATIM (probe L2/L4
+/// pin the pairwise-distinct suffixes). Same zero-input shape and
+/// verbatim answer as Q0713. Probe b168_probe.js L2/L5, P-1.
+#[must_use]
+pub fn svg_list(get_element_by_id: impl FnOnce(&str) -> Option<u64>) -> Option<u64> {
+    // JS: return document.getElementById("PanelUI-zen-emojis-picker-svgs");
+    get_element_by_id("PanelUI-zen-emojis-picker-svgs")
+}
+
+// --- Q0715: searchInput (ZenEmojiPicker.mjs:110) ---
+
+/// Clean-room port: the search-input element getter (`searchInput`,
+/// `src/zen/common/emojis/ZenEmojiPicker.mjs:110-112`, Q0715). The
+/// «search» suffix literal — «PanelUI-zen-emojis-picker-search»
+/// port-owned VERBATIM (probe L3/L4). Same zero-input shape and
+/// verbatim answer as the siblings. Probe b168_probe.js L3/L5, P-1.
+#[must_use]
+pub fn search_input(get_element_by_id: impl FnOnce(&str) -> Option<u64>) -> Option<u64> {
+    // JS: return document.getElementById("PanelUI-zen-emojis-picker-search");
+    get_element_by_id("PanelUI-zen-emojis-picker-search")
+}
