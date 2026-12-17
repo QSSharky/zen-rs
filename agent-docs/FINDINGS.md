@@ -2510,3 +2510,46 @@
   (1 pub-порт). dup 0/net 0/deny ok; originals 0/0; deepscan до коммита: UNIQ==baseline8
   True; CJK 0.
 - **Бэкап**: pre_b186_20261217_2048 (shortcuts.rs + 1 бин + RESTORE_HEAD 62a7560).
+
+## B187 (2026-12-17): ZenUIComponent listener-пара Q0943+Q0944 — 2 порта / 1 файл (однородная пара size-3; дом toolkit/components/ui_component.rs — скаффолд не тронут)
+- **Кластер**: ZenUIComponent listener-пара — listenBrowserTabsProgress
+  (ZenUIComponent.sys.mjs:71, size 3) + listenBrowserProgress (:75, size 3) — 2 порта /
+  1 файл; ОДНОРОДНАЯ пара (identical shape — единственное различие имя метода
+  регистрации). Отложены при выборе: Q720 filter / Q1108 forEach (generic-имена — риск
+  кросс-файловой коллизии), Q1001 init (generic), Q1377 createRenderRoot (Lit DOM),
+  Q1513 onSearchChanged, Q940 window / Q941 document (generic-имена).
+- **Имена**: Compound-имена уникальны cross-file как ОПРЕДЕЛЕНИЯ (внешние вхождения —
+  только `this.`-вызовы ZenSpaceRoutingNavigation/ZenProgressBar — method dispatch, НЕ
+  определения — multiplicity 1 по конвенции B185) → Rust listen_browser_tabs_progress /
+  listen_browser_progress; дом toolkit/components/ui_component.rs — name-match дом класса
+  (скаффолд trait+DefaultUIComponent KEPT UNTOUCHED — chrome.rs B178 прецедент). ЗАПИСАНО:
+  ранний Q0939 create — name-collision MISATTRIBUTION (→ sync/model.rs
+  ContextualIdentityService — чужой домен; B177/B178 класс).
+- **Форма**: window (`#window` — constructor-injected поле, host-side) + component
+  (`this` — аргумент регистрации listener-а, nsIDOMEventListener-паттерн) = data-параметры
+  `?Sized` ×2 (B182 E0277 урок); шов FnOnce(&W, &C) — ОДИН seam-вызов (цепь
+  `this.#window.gBrowser.addXListener(this)` = host plumbing — startup.rs:205 / base_window
+  B185 прецедент — recorded, not modelled); ответ undefined → ().
+- **КВАРКИ (записаны, не исправлены)**: (1) цепь gBrowser.addXListener без наблюдаемых
+  данных — recorded, not modelled; (2) `this` форвардится как аргумент регистрации (порт
+  не инспектирует ни window, ни component); (3) однородность пары — различие ТОЛЬКО в имени
+  метода регистрации (host-side — probe L6 пинит); (4) lifecycle `#window` — host-side.
+- **УРОКИ (тесты)**: (1) E0382 — ref-хелпер move-ится в rec2 ДО assert → clone ПЕРЕД
+  move; (2) dead_code ref_progress — progress-бин содержал homogeneity-тест ВМЕСТО
+  reference-equivalence → добавлен 8-й тест (ref использован; 7→8).
+- **Probe**: b187_probe.js L1-L6/P-L/P-T2 — PROBE_OK с первого запуска (чисто).
+- **Тесты**: +15 в 2 НОВЫХ бинах (716→**718**): tabs ×7 (seam-exactly-once/window-
+  forwarded-verbatim/component-forwarded-verbatim/opaque-window-component/reference-
+  equivalence (three-stage chain model)/purity ×1000/security); progress ×8 (те же 7 +
+  pair-homogeneity L6).
+- **Аудит-DIFF** (Rust-тулза): ×3 exit=0 byte-identical (md5 63174066→**f043a728**); РОВНО
+  2 status-флипа (Q0943/Q0944 → DONE; атрибуция ui_component.rs:46/:67 — grep -n сверен ✓),
+  НОЛЬ побочных; механика: col-0 diff-маркер (2048) + col 18 sort-перенумерация (2048) +
+  col 17 batch = 2 (только флип-строки — сдвигов атрибуций НЕТ: добавление после
+  скаффолда, чужие файлы не тронуты); col 19/20/22/27 = 2 (только флипы).
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5546→**5561**/0 (**718** бинов
+  — suite foreground); DONE 762→**764**/NS 2451→**2449** (ровно +2/−2, ложный DONE=0);
+  queue md5 63174066→**f043a728**; 3213 continuous; cp 2655/**1013→1015**/84→84/**805→807**/
+  1838→**1836** (38.15%→**38.23%**) — Rust +2 (2 pub-порта). dup 0/net 0/deny ok;
+  originals 0/0; deepscan до коммита: UNIQ==baseline8 True; CJK 0.
+- **Бэкап**: pre_b187_20261217_2104 (ui_component.rs + 2 бина + RESTORE_HEAD 2126590).
