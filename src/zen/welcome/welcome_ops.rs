@@ -78,3 +78,64 @@ pub fn back_button(get_element_by_id: impl FnOnce(&str) -> u64) -> u64 {
     // JS: return document.getElementById("zen-welcome-back");
     get_element_by_id("zen-welcome-back")
 }
+
+/// Clean-room `clearBrowserElements()` (Q3136 —
+/// `src/zen/welcome/ZenWelcome.mjs:60`): the browser-elements
+/// clear — the LOOP over `document.getElementById("browser")`
+/// children (the VERBATIM "browser" id — P1a) with the skip-guard
+/// `kZenElementsToIgnore.includes(element.id)` → continue (P1b),
+/// then `element.style.display = "none"` — the VERBATIM literal
+/// (P1d). The ignore-list is the kZenElementsToIgnore module
+/// constant (:16-19 — NOT a queue row; the SAME list feeds a
+/// second consumer at :402) — HOST-SIDE param data: the port
+/// pins the guard STRUCTURE, not the contents (P6a/P6b — the
+/// param-injection keeps both consumers independent). The empty
+/// edges: empty children → only the lookup (P1e); empty
+/// ignore-list → ALL hidden (P1f). The stub METHOD in welcome
+/// lib.rs (:63 — println mock) is NOT touched (the B128 default;
+/// the B133 method/free-fn namespace precedent).
+pub fn clear_browser_elements(
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    get_children: impl FnOnce(u64) -> Vec<u64>,
+    mut get_element_id: impl FnMut(u64) -> String,
+    ignore_list: &[String],
+    mut set_style_display: impl FnMut(u64, String),
+) {
+    // JS: for (const element of document.getElementById("browser").children) {
+    let browser = get_element_by_id("browser");
+    let children = get_children(browser);
+    for element in children {
+        // JS: if (kZenElementsToIgnore.includes(element.id)) {
+        //       continue; }
+        if ignore_list.contains(&get_element_id(element)) {
+            continue;
+        }
+        // JS: element.style.display = "none";
+        set_style_display(element, "none".to_string());
+    }
+}
+
+/// Clean-room `getMotion()` (Q3137 —
+/// `src/zen/welcome/ZenWelcome.mjs:69`): the motion-object
+/// getter — the ONE-expression delegation `return
+/// gZenUIManager.motion` — the ambient property read is the
+/// seam; the handle flows back UNCHANGED (the port never
+/// fabricates — P2b). The thin-getter precedents: B124
+/// overflows and B128 workspace_uuid RAW-passthrough. Consumer:
+/// the animate delegation (:74 — Q3138 DEFERRED, open question 31).
+pub fn get_motion(read_motion: impl FnOnce() -> u64) -> u64 {
+    // JS: return gZenUIManager.motion;
+    read_motion()
+}
+
+/// Clean-room `parseXUL(xul)` (Q3139 —
+/// `src/zen/welcome/ZenWelcome.mjs:77`): the XUL parser wrapper —
+/// the ONE-expression delegation
+/// `window.MozXULElement.parseXULToFragment(xul)` — the ambient
+/// FFI is the seam; the xul string is DATA forwarded VERBATIM
+/// (P5b — never interpreted in-port); the fragment handle flows
+/// back (the consumer at :103 feeds appendChild — P6d).
+pub fn parse_xul(xul: String, parse_xul_to_fragment: impl FnOnce(String) -> u64) -> u64 {
+    // JS: return window.MozXULElement.parseXULToFragment(xul);
+    parse_xul_to_fragment(xul)
+}

@@ -202,7 +202,13 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: одобрение default'а (1a+2+3) ИЛИ выбор размещения (impl-метод в workspace.rs vs новый модуль vs иное) + схема override/try-catch. После решения — один батч на порт (оценка: ~350 строк Rust, ~35 швов, 25+ тестов).
 - Альтернативы: (a) default 1a+2+3 (новый модуль + assign-shov + Result); (b) impl-метод в workspace.rs (class-home, риск R4-механики); (c) декомпозиция: overrides — отдельными строками очереди? (НЕТ — аудит не реранится вручную; строка одна); (d) признать non-portable — NO (тело портable, ambient-leaves шинуемы по прецеденту B126/B131).
 
-Открытых вопросов: 30 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
+## [2026-12-17 10:15, B137] Q3138 animate (ZenWelcome.mjs:73) — ОТЛОЖЕН: НЕМЕДЛЕННАЯ glob-коллизия с library-реэкспортом + Q1364 body-sim 0.24
+- Контекст: `function animate(...args) { return getMotion().animate(...args); }` (:73-75, size 3 — тонкая делегация тому же ambient-границу gZenUIManager.motion.animate). Коллизии: (1) `animate` free fn УЖЕ существует — src/zen/library/zen_library.rs:153 (порт «gZenUIManager.motion.animate call boundary», initial-import эпоха, SpringConfig/SpringControls-типы); library/mod.rs:12-15 реэкспортирует его ЯВНО; zen/mod.rs:85 `pub use welcome::*` + :94 `pub use library::*` — добавление animate в welcome_ops.rs даст glob-glob ambiguity на zen:: уровне (компилируется — ошибка только при явном use zen::animate — но это мина для будущих потребителей); (2) строка очереди Q1364 animate (ZenLibrary.mjs:604, size 3 — motion.animate call-boundary :604-622 spring-config) — НЕВЫПОЛНЕННАЯ: существующий zen_library-порт не атрибутирован («canonical-name-collision; best body-sim=0.24 < 0.60») — канон «animate» уже конфликтен в очереди; (3) doc-ссылки zen_library-порта устарели (Q1056/Q1058 — сейчас это drag-and-drop строки; нумерация initial-import эпохи).
+- Выбранный default: ОТЛОЖЕН (правило неоднозначности — коллизия НЕМЕДЛЕННАЯ, не future-hypothetical как markup/B134). Q3136/Q3137/Q3139 портированы в B137 (чистые). Варианты решения: (a) module-порт всё же (welcome_ops.rs animate — glob-ambiguity задокументировать как known, zen::animate не использовать); (b) shared-порт — один порт на общее ambient-границу (формы разные: ZenWelcome variadic ...args vs ZenLibrary spring-config from/to — слияние сомнительно); (c) переименование (нарушает canonical_name — NO); (d) сначала расследование Q1364-атрибуции (body-sim 0.24 — улучшить порт или признать расхождение), потом Q3138.
+- Что нужно для решения: выбор схемы (a-d) ИЛИ одобрение defer до расследования Q1364.
+- Альтернативы: (a) module-порт + known-ambiguity документ; (b) shared-порт; (c) rename (NO); (d) Q1364-расследование сначала.
+
+Открытых вопросов: 31 (выше). Три начальных вопроса закрыты решением пользователя 2026-12-17 (см. «Закрытые»).
 
 ## Закрытые
 
