@@ -338,3 +338,191 @@ pub fn on_search_changed(
     request_update();
     next
 }
+
+// --- Q1535: onFiltersChanged (ZenLibraryDownloadsSection.mjs:131) ---
+
+/// Clean-room port: the download-list-section filters-changed handler
+/// (`onFiltersChanged()`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:131-134`,
+/// Q1535 — size 4): `this.#limit = PAGE_SIZE;` — TOTAL reset to the
+/// page size (probe L1: from ANY limit — including an incremented
+/// one — back to 100; the ported `search::PAGE_SIZE` constant, the
+/// original imports it — `:8`), THEN `this.requestUpdate();` — ONE
+/// render-schedule dispatch, NO return value at this position (probe
+/// L1 — the JS expression evaluates to undefined). The
+/// `requestUpdate` member belongs to the MozLitElement base
+/// (host-side); injected as the seam (the B177 `on_download_changed`
+/// precedent). EXACT BODY-TWIN of the search-changed handler (Q1534
+/// above — probe L1-twin: identical behavior, two hooks); it reuses
+/// the SAME `DownloadsLimitState` carrier (same `#limit` member — the
+/// B037 member-selection surface). FAMILY: the override of the base
+/// empty hook (Q1662 — `search.rs`, the base disposition); siblings
+/// (name-only — the B169 audit lesson): the media dispatch-only twin
+/// (Q1633) and the history complex override (Q1603) — their own
+/// binaries (recorded, not modelled).
+#[must_use]
+pub fn on_filters_changed(
+    state: DownloadsLimitState,
+    request_update: &dyn Fn(),
+) -> DownloadsLimitState {
+    // JS: this.#limit = PAGE_SIZE;
+    let mut next = state;
+    next.limit = super::search::PAGE_SIZE;
+    // JS: this.requestUpdate();
+    request_update();
+    next
+}
+
+// --- Q1538: onDownloadBatchEnded (ZenLibraryDownloadsSection.mjs:150) ---
+
+/// Carrier for the download-list-section batch-END state: the TWO
+/// members `#inBatch` (`:71`) and `#loaded` (`:70`) — the section's
+/// OWN flags, DISTINCT from the widget-side carrier (the two files
+/// carry separate members — recorded; the Q1537 precedent). Pure
+/// transition: the incoming slot is NOT mutated — the answer is a
+/// NEW state (probe P1 D1). Member-selection (the B037 precedent):
+/// THIS position's body writes both members; the Q1537 carrier
+/// carries `#inBatch` only (its body touches one member).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DownloadsBatchEndState {
+    /// The `#inBatch` member (`:151`).
+    pub in_batch: bool,
+    /// The `#loaded` member (`:152`).
+    pub loaded: bool,
+}
+
+/// Clean-room port: the download-list-section batch-end handler
+/// (`onDownloadBatchEnded()`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:150-154`,
+/// Q1538 — size 5): `this.#inBatch = false;` + `this.#loaded =
+/// true;` — BOTH TOTAL flips (probe P1: from EVERY initial combo —
+/// true→false AND false→false; the incoming slot UNTOUCHED — D1),
+/// THEN `this.requestUpdate();` — ONE render-schedule dispatch, NO
+/// return value at this position (probe P1). The `requestUpdate`
+/// member belongs to the MozLitElement base (host-side); injected as
+/// the seam (the B177 precedent). Sibling (name-only — the B169
+/// audit lesson): the batch-starting handler (Q1537 above —
+/// AS-contrast: in_batch true, NO loaded write, NO dispatch — probe
+/// AS) — its own binary.
+#[must_use]
+pub fn on_download_batch_ended(
+    state: DownloadsBatchEndState,
+    request_update: &dyn Fn(),
+) -> DownloadsBatchEndState {
+    // JS: this.#inBatch = false;
+    let mut next = state;
+    next.in_batch = false;
+    // JS: this.#loaded = true;
+    next.loaded = true;
+    // JS: this.requestUpdate();
+    request_update();
+    next
+}
+
+// --- Q1542: scheduleUpdate (ZenLibraryDownloadsSection.mjs:181) ---
+
+/// Clean-room port: the download-list-section private render-schedule
+/// guard (`#scheduleUpdate()`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:181-185`,
+/// Q1542 — size 5): `if (!this.#inBatch) { this.requestUpdate(); }`
+/// — the guard SUPPRESSES the dispatch while a batch is in flight
+/// (probe P2: in_batch true → ZERO dispatches; false → ONE), NO
+/// return value (the JS body evaluates to undefined → `()` — the
+/// B177 D2 precedent). The `#inBatch` member REUSES the Q1537
+/// `DownloadsBatchState` carrier (the body reads exactly that one
+/// member — the B037 member-selection surface); the `requestUpdate`
+/// member belongs to the MozLitElement base (host-side); injected as
+/// the seam. CALLED BY: the download-change handler (Q1540
+/// `on_download_changed` — same file — injects this position as ITS
+/// seam) and the add/remove handlers (Q1539/Q1541 — recorded, not
+/// modelled). The leading-`#` private convention is DROPPED by the
+/// port (the B171 precedent).
+pub fn schedule_update(state: DownloadsBatchState, request_update: &dyn Fn()) {
+    // JS: if (!this.#inBatch) { this.requestUpdate(); }
+    if !state.in_batch {
+        request_update();
+    }
+}
+
+// --- Q1545: fileName (ZenLibraryDownloadsSection.mjs:207) ---
+
+/// The `source.url` member (`:210`) — the falsy-branch answer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DownloadSourceState {
+    /// The `source.url` member (`:210`).
+    pub url: String,
+}
+
+/// The download-row member-selection surface at this position: the
+/// TWO members `#fileName` reads — `target.path` (`:208-209`; the
+/// Q1547 `DownloadTargetPath` carrier REUSED — the body reads exactly
+/// that one sub-member) and `source.url` (`:210`). The other
+/// observed members of the download object are not carried here (the
+/// B035 `DownloadOpenState` precedent).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DownloadNameRow {
+    /// The `target` member — its `path` sub-member (`:208-209`).
+    pub target: DownloadTargetPath,
+    /// The `source` member — its `url` sub-member (`:210`).
+    pub source: DownloadSourceState,
+}
+
+/// Clean-room port: the download-row display name (`#fileName()`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:207-211`,
+/// Q1545 — size 5): the ternary `download.target.path ?
+/// PathUtils.filename(download.target.path) : download.source.url`
+/// — a NON-EMPTY path takes the FFI branch (probe P3: the seam
+/// receives the path VERBATIM — no normalization, no trimming, no
+/// case change — empty path, spaces, NUL and odd characters
+/// included; EXACTLY ONE seam call per truthy branch); an EMPTY
+/// (falsy) path falls through to the `source.url` member VERBATIM
+/// (probe P3 — the seam is NOT called). The JS string truthiness is
+/// the non-empty check (`""` → falsy; `" "` → truthy — probe P3).
+/// `PathUtils` is an AMBIENT global at this position (the file
+/// imports it nowhere — recorded): injected as the seam (the Q1547
+/// `FileUtils` precedent). The leading-`#` private convention is
+/// DROPPED by the port (the B171 precedent). Sibling (name-only —
+/// the B169 audit lesson): the widget-side byte-identical twin
+/// (Q1496 — its own binary); the `#file` handle constructor (Q1547
+/// — same file, already ported).
+#[must_use]
+pub fn file_name(filename: impl FnOnce(&str) -> String, download: DownloadNameRow) -> String {
+    // JS: return download.target.path ? PathUtils.filename(download.target.path) : download.source.url;
+    if !download.target.path.is_empty() {
+        filename(&download.target.path)
+    } else {
+        download.source.url
+    }
+}
+
+// --- Q1552: whenCutoff (ZenLibraryDownloadsSection.mjs:254) ---
+
+/// Clean-room port: the download-list-section cutoff timestamp
+/// (`#whenCutoff()`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:254-257`,
+/// Q1552 — size 4): `const days = this.activeWhenDays;` — the
+/// INHERITED when-filter getter (ZenLibrarySearchSection.mjs:89 —
+/// the selected days or null; host-side value, injected as the
+/// input); `return days ? Date.now() - days * MS_PER_DAY : 0;` —
+/// the JS truthiness on the day count (probe P4: null/undefined/0/
+/// -0/NaN → FALSY → 0; ANY other value — including negative and
+/// fractional — TRUTHY → the cutoff arithmetic). The clock is an
+/// INPUT here (the original reads `Date.now()` at call time — the
+/// B110 `format_relative_time` precedent, `folders/format_time.rs`:
+/// f64 milliseconds, IEEE semantics — Infinity → -Infinity cutoff,
+/// probe P4). `MS_PER_DAY` is the ported `search::MS_PER_DAY`
+/// constant (the original imports it — `:7`). FIDELITY MODEL
+/// (recorded): f64 for BOTH operands — the closest house precedent
+/// for Date.now bodies; every reachable getter value ({null, 1, 7,
+/// 30} — WHEN_DAYS, ZenLibrarySearchSection.mjs:12) is exact below
+/// this; the f64 model additionally matches JS at EVERY edge (NaN
+/// falsy, ±Infinity truthy). The leading-`#` private convention is
+/// DROPPED by the port (the B171 precedent).
+#[must_use]
+pub fn when_cutoff(active_when_days: Option<f64>, now_ms: f64) -> f64 {
+    // JS: return days ? Date.now() - days * MS_PER_DAY : 0;
+    match active_when_days {
+        Some(days) if !days.is_nan() && days != 0.0 => now_ms - days * super::search::MS_PER_DAY,
+        _ => 0.0,
+    }
+}

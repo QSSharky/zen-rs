@@ -46,3 +46,15 @@ pub use downloads::filter_title_l10n_id;
 // module paths (the test binaries and the audit attribution use
 // exactly those paths).)
 pub use search::on_search_changed;
+// (NOTE — B190: the downloads override on_filters_changed (Q1535 —
+// the limit-reset body-twin of Q1534) joins the base-hook name
+// already in search (Q1662). The SAME explicit-shadow convention
+// as B189/B174 — the binding stays search::on_filters_changed (the
+// base hook — the PRE-EXISTING resolution the existing binary
+// zen_library_on_filters_changed_tests.rs imports; the baseline
+// export surface is UNCHANGED); the override is reached via its
+// FULL module path (the test binary and the audit attribution use
+// exactly that path). LATER family (recorded): the media
+// dispatch-only twin (Q1633) and the history complex override
+// (Q1603) will join this collision set.)
+pub use search::on_filters_changed;

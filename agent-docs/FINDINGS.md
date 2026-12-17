@@ -2685,3 +2685,98 @@
   increment) — PROBE_OK с первого запуска (чисто).
 - **Бэкап**: pre_b189_20261218_0014 (boosts/downloads/history/space_routing/mod.rs
   + RESTORE_HEAD 4dd33d6).
+
+## B190 (2026-12-18): library-sections downloads-семья Q1535+Q1538+Q1542+Q1545+Q1552 — 5 портов / 3 файла + ФИКС №2 аудит-инструмента (R4 sim-winner cross-file guard) — 7 ИСТОРИЧЕСКИХ ложных DONE исправлены
+- **Кластер**: downloads-семья — onFiltersChanged Q1535 (:131, s4 — ТОЧНЫЙ body-твин
+  Q1534: #limit=PAGE_SIZE + requestUpdate) + onDownloadBatchEnded Q1538 (:150, s5 —
+  твин Q1537 + #loaded) + #scheduleUpdate Q1542 (:181, s5 — guard !#inBatch →
+  dispatch) + #fileName Q1545 (:207, s5 — ternary target.path ? PathUtils.filename :
+  source.url) + #whenCutoff Q1552 (:254, s4 — days ? Date.now() − days×MS_PER_DAY : 0).
+  Q1539/Q1541 (add/remove — list-идентичность + menu-шов) отложены (следующий батч).
+- **Имена**: on_filters_changed — ВТОРОЙ порт (канон-коллизия с base-hook search.rs —
+  B679); mod.rs — B174/B189 shadow-конвенция: `pub use search::on_filters_changed;`
+  (ПРЕЩЕСТВУЮЩЕЕ разрешение UNCHANGED — бин zen_library_on_filters_changed_tests.rs;
+  оверрайд полным путём). on_download_batch_ended/schedule_update/file_name/
+  when_cutoff — уникальны (file_name: widget-твин Q1496 ещё не портирован;
+  scheduleUpdate: engine-дефы lit.all/net-error-card — без очередь-строк).
+- **Форма/швы**: Q1535 — reuse DownloadsLimitState + requestUpdate seam ×1 (твин-пин
+  с Q1534 в оба конца); Q1538 — НОВЫЙ carrier DownloadsBatchEndState {in_batch,
+  loaded} (member-selection B037: Q1537-carrier несёт #inBatch один) + BOTH TOTAL
+  flips + seam ×1; Q1542 — reuse DownloadsBatchState (reads #inBatch), guard →
+  NO return (D2 — B177), CALLED BY Q1540 (шов этой позиции — recorded); Q1545 —
+  ternary: non-empty path → seam VERBATIM (PathUtils — AMBIENT global, файл его
+  ниоткуда не импортирует — recorded; seam-инъекция, Q1547 FileUtils прецедент,
+  impl FnOnce), empty → source.url VERBATIM; carriers DownloadNameRow {target:
+  DownloadTargetPath (reuse Q1547), source: DownloadSourceState {url}}; JS string
+  truthiness = non-empty (""→falsy, " "→truthy); Q1552 — f64-модель часов (B110
+  format_time прецедент: now_ms параметр, IEEE): null/0/−0/NaN → FALSY → 0;
+  ±Infinity/negative/fractional → TRUTHY → arithmetic; MS_PER_DAY — НОВЫЙ const в
+  search.rs (f64 86_400_000.0 — оригинал экспортирует :11, downloads импортирует
+  :7; PAGE_SIZE-прецедент); activeWhenDays — наследуемый геттер (SearchSection:89 —
+  host-side value, вход).
+- **ФИКС тула №2 (принцип GOAL §5)**: первый прогон вскрыл РОВНО 2 ложных DONE —
+  мои ports перехватили widget-строки Q1488 (onDownloadBatchEnded, sim 0.65) и
+  Q1496 (fileName — byte-identical твин, sim 0.85) через R4 sim-winner: UNIQUE
+  body-sim winner НЕ ИМЕЛ файлового ограничения. Глубже: тот же класс уже портил
+  очередь ИСТОРИЧЕСКИ — guard откатил ЕЩЁ 7 установившихся ложных DONE (проверены
+  поштучно — все cross-file): Q1011 calculateDistance (glance-твин-порт →
+  downloads-animation строка), Q1558 joinStatus + Q1562 opensWhenDone (widget-
+  твин-порты → downloads-section строки), Q1597 searchPlaceholderL10nId (boosts
+  placeholder → history строка), Q1631 filterTitleL10nId (downloads filter-title →
+  media строка), Q2994 enabled (share-порт → pinned-tab строка), Q3122 isOwner
+  (urlbar-delegates → controller строка). Фикс: `cites_other_original` predicate
+  (порт, цитирующий ДРУГОЙ basename и НЕ цитирующий строку-файл на её линии →
+  winner исключён; НОЛЬ цитат — никогда не исключать — absence not fabricated,
+  B189 fallback-урок; цитата строка-файла+диапазон — всегда разрешена; sibling-
+  упоминание в FAMILY-заметке не дисквалифицирует) + pass-2 wiring + отдельный
+  reason ("unique winner cites another original file"). Fallback на next-best НЕ
+  сделан (unique-winner семантика; для всех 9 строк next-best не цитировал
+  строка-файл — исход не изменился бы). Регрессия: 7 тестов predicate
+  (audit_row_tests.rs — B189-мод + #[path]). LIVE-проверка: Q1249 (glance twin —
+  цитирует СВОЙ файл) остался DONE; Q1661/Q1662 (B189/B174 hooks) целы.
+- **Итог очереди ЧЕСТНЫЙ**: DONE 771→769 (−7 исторических ложных +5 новых), NS
+  2442→2444; ложный DONE = 0 достигнут (ранее baseline 766 содержал 7 ложных
+  simwinner-строк из 22).
+- **Тесты**: +47 в 5 НОВЫХ бинах (725→730): on_filters_changed ×8 (total-reset/
+  one-dispatch/reference/D1/literal-100/twin-Q1534/purity ×1000/security);
+  batch_ended ×9 (all-combos/one-dispatch/D1/reference/AS-contrast-Q1537/IO-chain
+  /literal-loaded/purity/security); schedule_update ×9 (suppressed/dispatched/
+  no-return/reference/state-untouched/family-Q1540-integration/IO-chain/purity/
+  security); file_name ×10 (path-verbatim/empty→url/space-truthy/odd-chars/
+  seam-once/url-passthrough/reference/carrier-reuse-Q1547/purity/security-no-
+  normalization); when_cutoff ×11 (null/zero-falsy/NaN-falsy/WHEN_DAYS-literals/
+  MS_PER_DAY-literal/±Inf-edges/negative-fractional/reference/clock-input/
+  purity/security). lib 235→242 (+7 тул-регрессий); suite 5624→5678/0.
+- **Аудит-DIFF** (b190_diffcheck.py — прямое сравнение по Qid): ×3 exit=0
+  byte-identical (md5 17e3ba93 pre-guard → bf9fcb7c post-guard); РОВНО 5 up-флипов
+  (атрибуция downloads.rs:364/408/440/489/522 — grep -n сверен; test-citation
+  inference) + 7 down-флипов (guard-коррекция); col22 +4 без флипов (Q1488/Q1496
+  reason miss→collision+guard; Q1603 sim 0.06→0.12, Q1633 0.20→0.40 — новые
+  кандидаты, ниже T=0.60, NS целы); col19/20=23 (12 статусных + 11 search.rs
+  line-shift +7 — вставка MS_PER_DAY — аудит перенумеровал пути — механика);
+  col17=142 (batch-пересplit), col18=926 (sort-перенумерация), col25=7 (sim_note
+  очищен у откатанных), col27=12.
+- **compare-progress** (из корня репо): 2655/1022/84/814/1829 (38.49%) — Rust +4
+  (счётчик НА ИМЕНАХ: on_filters_changed — существующее имя; +4 новых:
+  batch_ended/schedule_update/file_name/when_cutoff); Подтверждено DONE=769.
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5678/0 (730 бинов);
+  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test 0 +
+  --check-function ×5 (on_filters_changed/on_download_batch_ended/schedule_update/
+  file_name/when_cutoff — exit 0, SIMILAR информационны); originals 0/0; deepscan
+  UNIQ==baseline8 True, DEEP_SCAN_BAD EMPTY (новый CPS 0xb1 ± — math-символ в
+  доке when_cutoff, не CJK); стабы не тронуты.
+- **УРОКИ**: (1) R4 sim-winner — БЕЗ файлового ограничения: cross-file перехват
+  одноимённых строк (второй живой тул-баг после B189 R2 first-wins; оба закрыты
+  citation-aware дисциплиной — doc_cites сигнал R3/B175); (2) Rust unicode escapes
+  — только \u{...} (E0610-класс: \u0000 не парсится); (3) Cell::get требует Copy —
+  для String-аккумулятора RefCell; (4) вставка const в середину search.rs →
+  +7 line-shift всех последующих портов — аудит честно перенумеровал пути (11
+  строк col19/20); (5) tool-fn self-scan: новый приватный fn в audit_functions.rs
+  считается в rewritten_occ (+1 дрейф — существующая конвенция, безвреден: имени
+  нет в оригинале); (6) 7 исторических ложных DONE существовали в baseline —
+  guard вскрыл; честная очередь МЕНЬШЕ, но ИСТИННА.
+- **Проба**: b190_probe.js (Node v24) — L1/L1-twin/P1×4-combos/P2/P3×6-edges/
+  P4×14-edges/AS-contrast/IO-chain/purity ×1000 — PROBE_OK с первого запуска.
+- **Бэкап**: pre_b190_20261218_0033 (downloads/search/mod.rs + RESTORE_HEAD
+  eb13d37); тул-файлы git-tracked (audit_functions.rs/audit_row_tests.rs —
+  pre-guard состояние = HEAD eb13d37).

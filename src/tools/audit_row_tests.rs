@@ -171,3 +171,97 @@ fn r2_zero_size_cited_port_excluded() {
     assert_eq!(part.status, "DONE");
     assert_eq!(part.rewritten_path, format!("{BOOSTS}:80"));
 }
+
+// --- B190: R4 pass-2 cross-file guard predicate (cites_other_original) ---
+// The hijack class this pins (found LIVE in B190): a downloads.rs
+// port (citing ZenLibraryDownloadsSection.mjs) flipping a
+// ZenLibraryWidget.sys.mjs row (Q1488/Q1496 — same canonical name,
+// DIFFERENT original file) through the unique body-sim winner.
+
+#[test]
+fn r4_cites_other_file_excluded() {
+    // The Q1488/Q1496 hijack class: the port cites its OWN file
+    // (downloads), the row lives in ANOTHER file (widget) — the
+    // unique winner is excluded (cross-file claim).
+    let cites = vec![("ZenLibraryDownloadsSection.mjs".to_string(), 150, 154)];
+    assert!(super::cites_other_original(
+        &cites,
+        "ZenLibraryWidget.sys.mjs",
+        431,
+    ));
+}
+
+#[test]
+fn r4_cites_row_file_allowed() {
+    // The port cites the ROW's file at the row's line — allowed
+    // (the same-file attribution the guard must NEVER break).
+    let cites = vec![("ZenLibraryWidget.sys.mjs".to_string(), 431, 435)];
+    assert!(!super::cites_other_original(
+        &cites,
+        "ZenLibraryWidget.sys.mjs",
+        431,
+    ));
+}
+
+#[test]
+fn r4_no_cites_allowed() {
+    // No origin claims — NOT excluded (absence not fabricated —
+    // the B189 fallback lesson).
+    assert!(!super::cites_other_original(&[], "X.mjs", 1));
+}
+
+#[test]
+fn r4_row_file_cite_plus_sibling_allowed() {
+    // Own-file citation at the row's line + a sibling mention (the
+    // FAMILY-note pattern — e.g. the inherited-getter citation) —
+    // allowed: cited_here wins, the mention does not disqualify.
+    let cites = vec![
+        ("ZenLibraryDownloadsSection.mjs".to_string(), 131, 134),
+        ("ZenLibrarySearchSection.mjs".to_string(), 89, 89),
+    ];
+    assert!(!super::cites_other_original(
+        &cites,
+        "ZenLibraryDownloadsSection.mjs",
+        131,
+    ));
+}
+
+#[test]
+fn r4_wrong_range_only_not_excluded() {
+    // The port cites the row's file but NOT at the row's line, and
+    // cites no other file — no contradiction — NOT excluded (the
+    // range discipline only ADDS the cross-file exclusion; the
+    // pre-B190 behaviour stays for this case).
+    let cites = vec![("ZenLibraryDownloadsSection.mjs".to_string(), 100, 110)];
+    assert!(!super::cites_other_original(
+        &cites,
+        "ZenLibraryDownloadsSection.mjs",
+        200,
+    ));
+}
+
+#[test]
+fn r4_row_file_wrong_range_plus_other_excluded() {
+    // Row-file citation at a WRONG range + another file cited —
+    // cited_here false, cites_other true — excluded.
+    let cites = vec![
+        ("ZenLibraryDownloadsSection.mjs".to_string(), 100, 110),
+        ("ZenLibraryWidget.sys.mjs".to_string(), 5, 5),
+    ];
+    assert!(super::cites_other_original(
+        &cites,
+        "ZenLibraryDownloadsSection.mjs",
+        200,
+    ));
+}
+
+#[test]
+fn r4_range_boundary_inclusive() {
+    // The range guard is INCLUSIVE at both edges (the R3/B175
+    // discipline — l1 <= line <= l2); a sibling basename at the
+    // same line IS a cross-file claim.
+    let cites = vec![("X.mjs".to_string(), 10, 20)];
+    assert!(!super::cites_other_original(&cites, "X.mjs", 10));
+    assert!(!super::cites_other_original(&cites, "X.mjs", 20));
+    assert!(super::cites_other_original(&cites, "Y.mjs", 15));
+}

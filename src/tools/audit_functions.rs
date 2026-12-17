@@ -1304,6 +1304,35 @@ fn audit_row(
     })
 }
 
+/// B190 cross-file guard predicate (R4 pass-2 winner side — the
+/// B189 R2 citation-aware lesson, same `doc_cites` signal): TRUE
+/// when the candidate port POSITIVELY CLAIMS ANOTHER original
+/// file — it cites some basename different from the row's, AND it
+/// does NOT cite the row's own file at the row's line (basename +
+/// range covering the line — the R3/B175 range discipline). The
+/// hijack class this guards (B190, found LIVE): a downloads.rs
+/// port (citing `ZenLibraryDownloadsSection.mjs`) flipping a
+/// `ZenLibraryWidget.sys.mjs` row through the unique body-sim
+/// winner (Q1488/Q1496 — same canonical name, DIFFERENT original
+/// file; the widget units are NOT ported — false DONEs). A port
+/// with NO origin claims is NEVER excluded (absence not
+/// fabricated — the B189 fallback lesson); a port citing the
+/// row's file at the row's line is ALWAYS allowed (a sibling
+/// mention in the FAMILY note does not disqualify it).
+fn cites_other_original(
+    doc_cites: &[(String, usize, usize)],
+    row_basename: &str,
+    row_line: usize,
+) -> bool {
+    let cited_here = doc_cites
+        .iter()
+        .any(|(b, l1, l2)| b == row_basename && *l1 <= row_line && row_line <= *l2);
+    if cited_here {
+        return false;
+    }
+    doc_cites.iter().any(|(b, _, _)| b != row_basename)
+}
+
 pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     let (root_override, serial) = parse_root_arg(argv)?;
     let repo_root = match root_override.as_deref() {
@@ -1586,7 +1615,24 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
             .copied()
             .filter(|&ci| sim_candidates[ci].2 == max_sim)
             .collect();
-        let winner = if max_sim >= SIM_CONFIRM_THRESHOLD && at_max.len() == 1 {
+        // B190 cross-file guard (the B189 R2 citation-aware lesson,
+        // R4 side): the unique winner's port must NOT positively
+        // claim ANOTHER original file — the Q1488/Q1496 hijack
+        // class (a downloads.rs port flipping widget rows through
+        // the unique body-sim winner; see `cites_other_original`).
+        let cross_file_claim = if max_sim >= SIM_CONFIRM_THRESHOLD && at_max.len() == 1 {
+            let (row_pos, _, _, best_match) = sim_candidates[at_max[0]];
+            let row_path: &str = &rows[row_pos].path;
+            let row_basename = row_path.rsplit('/').next().unwrap_or(row_path);
+            cites_other_original(
+                &rewritten[best_match].doc_cites,
+                row_basename,
+                rows[row_pos].line,
+            )
+        } else {
+            false
+        };
+        let winner = if max_sim >= SIM_CONFIRM_THRESHOLD && at_max.len() == 1 && !cross_file_claim {
             Some(at_max[0])
         } else {
             None
@@ -1617,7 +1663,11 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
             }
             let (row_pos, _, sim, _) = sim_candidates[ci];
             let r = &mut rows[row_pos];
-            r.reason = if at_max.len() > 1 && sim == max_sim {
+            r.reason = if cross_file_claim && ci == at_max[0] {
+                format!(
+                    "canonical-name-collision; body-sim={sim:.2} >= {SIM_CONFIRM_THRESHOLD:.2}; unique winner cites another original file; attribution unconfirmed (R4 cross-file guard, B190)"
+                )
+            } else if at_max.len() > 1 && sim == max_sim {
                 format!(
                     "canonical-name-collision; tied max body-sim={sim:.2}; attribution unconfirmed"
                 )

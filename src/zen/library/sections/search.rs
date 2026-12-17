@@ -60,6 +60,13 @@ pub fn on_filters_changed() -> SectionHookDisposition {
 /// (`export const PAGE_SIZE = 100;`), imported by the Downloads/History sections.
 pub const PAGE_SIZE: usize = 100;
 
+/// Original `MS_PER_DAY`, `ZenLibrarySearchSection.mjs:11`
+/// (`export const MS_PER_DAY = 86400000;`), imported by the Downloads
+/// section (the when-cutoff arithmetic — Q1552). f64: the JS integer
+/// literal is a double; the B110 `format_relative_time` clock-body
+/// precedent models Date.now arithmetic in f64 milliseconds.
+pub const MS_PER_DAY: f64 = 86_400_000.0;
+
 /// Clean-room `onListScrolledToEnd()` — base-class empty hook. Original `src/zen/library/sections/ZenLibrarySearchSection.mjs:79`
 /// details: FUNCTIONS.md (on_list_scrolled_to_end).
 #[must_use]
