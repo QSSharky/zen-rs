@@ -64,9 +64,10 @@ pub use tabs_popup::{
     SearchPopupOptions, TabsPopupInput, TabsPopupItem, TabsPopupResult,
 };
 pub use zen_folder::{
-    active_groups, active_space_folders, active_tabs, child_active_groups, collapse_all_folders,
-    collapsed_margin_offset, expand_all_folders, folder_animation_duration, folder_reveal_duration,
-    group, icon, is_zen_folder, unload_all_tabs, ActiveTabsFolder, FolderElement, FolderEvent,
-    FolderGroup, FolderIcon, ZenFolderHandle,
+    active_groups, active_space_folders, active_tabs, all_items, all_items_recursive,
+    child_active_groups, collapse_all_folders, collapsed_margin_offset, create_subfolder,
+    expand_all_folders, folder_animation_duration, folder_reveal_duration, group, icon, icon_url,
+    is_zen_folder, rename, unload_all_tabs, unpack_tabs, ActiveTabsFolder, FolderElement,
+    FolderEvent, FolderGroup, FolderIcon, ZenFolderHandle,
 };
 pub use zen_folder_pinned::{PinnedSetterDisposition, ZenFolderPinned};

@@ -257,3 +257,217 @@ pub fn expand_all_folders(
 ) {
     set_all_folders_collapsed(manager, false);
 }
+
+/// Clean-room `rename()` (Q1093 — `src/zen/folders/ZenFolder.mjs:138`,
+/// size 9): the folder rename — the guard
+/// `document.documentElement.hasAttribute("zen-sidebar-expanded")`
+/// (the VERBATIM attribute name — a missing sidebar → return,
+/// ZERO further effects: the label is NOT read); then
+/// `gZenTabRenamer.start({target: this.labelElement, explicit:
+/// true})` — the options object as TWO seam arguments (the
+/// target handle + the VERBATIM `explicit` boolean true). Probe
+/// b154_probe.js P1–P2.
+pub fn rename(
+    has_attribute: impl FnOnce(&str) -> bool,
+    get_label_element: impl FnOnce() -> u64,
+    start_renamer: impl FnOnce(u64, bool),
+) {
+    // JS: if (!document.documentElement.hasAttribute("zen-sidebar-expanded")) {
+    //       return;
+    //     }
+    if !has_attribute("zen-sidebar-expanded") {
+        return;
+    }
+    // JS: gZenTabRenamer.start({
+    //       target: this.labelElement,
+    //       explicit: true,
+    //     });
+    let label = get_label_element();
+    start_renamer(label, true);
+}
+
+/// Clean-room `createSubfolder()` (Q1094 —
+/// `src/zen/folders/ZenFolder.mjs:148`, size 13): the subfolder
+/// creation — the do-WHILE parent expansion (the body runs ONCE
+/// MINIMUM: `this.collapsed = false` unconditionally; the walk
+/// climbs `currentFolder.group` while it exists); then
+/// `gZenFolders.createFolder([], {...})` with the VERBATIM
+/// label «Subfolder», the `renameFolder: !testingEnabled`
+/// INVERSION and `insertAfter: this.groupContainer.lastElementChild`.
+/// Probe b154_probe.js P3–P6.
+pub fn create_subfolder(
+    folder: u64,
+    mut set_collapsed: impl FnMut(u64, bool),
+    get_group: impl Fn(u64) -> Option<u64>,
+    get_testing_enabled: impl FnOnce() -> bool,
+    get_last_element_child: impl FnOnce(u64) -> u64,
+    create_folder: impl FnOnce(&[u64], bool, &str, u64),
+) {
+    // JS: let currentFolder = this;
+    //     do {
+    //       currentFolder.collapsed = false;
+    //       currentFolder = currentFolder.group;
+    //     } while (currentFolder);
+    let mut current = folder;
+    loop {
+        set_collapsed(current, false);
+        match get_group(current) {
+            Some(next) => current = next,
+            None => break,
+        }
+    }
+    // JS: gZenFolders.createFolder([], {
+    //       renameFolder: !gZenUIManager.testingEnabled,
+    //       label: "Subfolder",
+    //       insertAfter: this.groupContainer.lastElementChild,
+    //     });
+    create_folder(
+        &[],
+        !get_testing_enabled(),
+        "Subfolder",
+        get_last_element_child(folder),
+    );
+}
+
+/// Clean-room `get allItems()` (Q1097 —
+/// `src/zen/folders/ZenFolder.mjs:197`, size 9): the children
+/// getter — the filter over `groupContainer.children` dropping
+/// the TWO VERBATIM class names («zen-tab-group-start»,
+/// «pinned-tabs-container-separator») via the `!(A || B)` form
+/// (the || SHORT-CIRCUITS: the start match skips the separator
+/// probe). The family triple (B154): all_items_recursive
+/// ITERATES it; unpack_tabs REVERSE-iterates it. Probe
+/// b154_probe.js P13–P15.
+pub fn all_items(children: &[u64], class_contains: impl Fn(u64, &str) -> bool) -> Vec<u64> {
+    // JS: return [...this.groupContainer.children].filter(
+    //       child =>
+    //         !(
+    //           child.classList.contains("zen-tab-group-start") ||
+    //           child.classList.contains("pinned-tabs-container-separator")
+    //         )
+    //     );
+    children
+        .iter()
+        .copied()
+        .filter(|child| {
+            // (the JS `!(A || B)` form kept VERBATIM.)
+            !(class_contains(*child, "zen-tab-group-start")
+                || class_contains(*child, "pinned-tabs-container-separator"))
+        })
+        .collect()
+}
+
+/// Clean-room `get allItemsRecursive()` (Q1096 —
+/// `src/zen/folders/ZenFolder.mjs:185`, size 11): the recursive
+/// items getter — the flat walk over the sibling `all_items`
+/// (the family-composition: the SAME filter); a zen-folder item
+/// contributes ITSELF FIRST then its own recursive items (the
+/// `items.push(item, ...item.allItemsRecursive)` order); a plain
+/// item contributes itself. The recursion terminates on the
+/// host-side children map (the leaves return empty). Probe
+/// b154_probe.js P16–P19.
+pub fn all_items_recursive<'a>(
+    children: &'a [u64],
+    class_contains: &'a impl Fn(u64, &str) -> bool,
+    is_zen_folder: &'a impl Fn(u64) -> bool,
+    get_children_of: &'a impl Fn(u64) -> Vec<u64>,
+) -> Vec<u64> {
+    let mut items = Vec::new();
+    // JS: for (const item of this.allItems) {
+    for item in all_items(children, class_contains) {
+        // JS: if (item.isZenFolder) {
+        //       items.push(item, ...item.allItemsRecursive);
+        //     } else {
+        //       items.push(item);
+        //     }
+        if is_zen_folder(item) {
+            items.push(item);
+            items.extend(all_items_recursive(
+                &get_children_of(item),
+                class_contains,
+                is_zen_folder,
+                get_children_of,
+            ));
+        } else {
+            items.push(item);
+        }
+    }
+    items
+}
+
+/// Clean-room `async unpackTabs()` (Q1095 —
+/// `src/zen/folders/ZenFolder.mjs:162`, size 11): the tab-
+/// unpacking — `this.collapsed = false` FIRST; then the
+/// REVERSED iteration over the sibling `all_items` result (the
+/// family-composition — `this.allItems.reverse()` mutates the
+/// fresh filtered array; the reversed order is the pin); per
+/// item the split-view MAPPING (`tab.group.hasAttribute("split-
+/// view-group") ? tab.group : tab` — a MISSING group is the JS
+/// TypeError, modeled as the MID-LOOP PREFIX: the processed
+/// items stay, the offending one throws, the later items are
+/// NEVER reached — the tabs_popup initTabsPopup precedent);
+/// then the branch: «zen-empty-tab» → removeTab ELSE ungroupTab
+/// (the VERBATIM attribute literals). 8 args — the
+/// too-many-arguments precedent. Probe b154_probe.js P7–P12.
+#[allow(clippy::too_many_arguments)]
+pub fn unpack_tabs(
+    folder: u64,
+    set_collapsed: impl FnOnce(u64, bool),
+    children: &[u64],
+    class_contains: impl Fn(u64, &str) -> bool,
+    get_tab_group: impl Fn(u64) -> Option<u64>,
+    has_attribute: impl Fn(u64, &str) -> bool,
+    mut remove_tab: impl FnMut(u64),
+    mut ungroup_tab: impl FnMut(u64),
+) {
+    // JS: this.collapsed = false;
+    set_collapsed(folder, false);
+    // JS: for (let tab of this.allItems.reverse()) {
+    let mut items = all_items(children, class_contains);
+    items.reverse();
+    for tab in items {
+        // JS: tab = tab.group.hasAttribute("split-view-group") ? tab.group : tab;
+        // (the missing group → the JS TypeError → the modeled
+        // mid-loop prefix.)
+        let mapped = match get_tab_group(tab) {
+            Some(group) => {
+                if has_attribute(group, "split-view-group") {
+                    group
+                } else {
+                    tab
+                }
+            }
+            None => return,
+        };
+        // JS: if (tab.hasAttribute("zen-empty-tab")) {
+        //       gBrowser.removeTab(tab);
+        //     } else {
+        //       gBrowser.ungroupTab(tab);
+        //     }
+        if has_attribute(mapped, "zen-empty-tab") {
+            remove_tab(mapped);
+        } else {
+            ungroup_tab(mapped);
+        }
+    }
+}
+
+/// Clean-room `get iconURL()` (Q1100 —
+/// `src/zen/folders/ZenFolder.mjs:220`, size 3): the icon-URL
+/// getter — `this.icon.querySelector("image")?.getAttribute("href")
+/// || ""`: the OPTIONAL CHAINING (a missing «image» element →
+/// the "" fallback, the attribute NEVER read); the attribute
+/// NULL → the "" fallback; the EMPTY href → the "" fallback (the
+/// JS || on the falsy ""); the «image»/«href» literals VERBATIM.
+/// Probe b154_probe.js P20–P24.
+pub fn icon_url(
+    icon: u64,
+    query_selector: impl FnOnce(u64, &str) -> Option<u64>,
+    get_attribute: impl FnOnce(u64, &str) -> Option<String>,
+) -> String {
+    // JS: return this.icon.querySelector("image")?.getAttribute("href") || "";
+    match query_selector(icon, "image") {
+        Some(image) => get_attribute(image, "href").unwrap_or_default(),
+        None => String::new(),
+    }
+}
