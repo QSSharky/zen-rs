@@ -6,6 +6,7 @@
 pub mod css_value;
 pub mod folder_component;
 pub mod folders_manager;
+pub mod folders_ops;
 pub mod format_time;
 pub mod tab_event_handlers;
 pub mod tabs_popup;
@@ -15,6 +16,9 @@ pub mod zen_folder_pinned;
 pub use css_value::{to_css_value, CssPropertyValue};
 pub use folder_component::ZenFolderComponent;
 pub use folders_manager::ZenFoldersManager;
+pub use folders_ops::{
+    can_drop_element, cancel_popup_timer, finished_animating, queue_collapsed_relayout,
+};
 pub use format_time::format_relative_time;
 pub use tab_event_handlers::{
     on_tab_group_collapse, on_tab_group_expand, on_tab_pinned, on_tab_unpinned,
