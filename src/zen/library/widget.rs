@@ -67,7 +67,7 @@ pub struct DownloadBatchState {
     pub in_batch: bool,
 }
 
-/// Clean-room `onDownloadBatchStarting()` (`ZenLibraryWidget.sys.mjs:484-486`, queue Q1121): `this.inBatch = true;` — the batch-start transition
+/// Clean-room `onDownloadBatchStarting()` (`ZenLibraryWidget.sys.mjs:484-486`, queue Q1487): `this.inBatch = true;` — the batch-start transition
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn on_download_batch_starting(state: DownloadBatchState) -> DownloadBatchState {
@@ -78,7 +78,7 @@ pub fn on_download_batch_starting(state: DownloadBatchState) -> DownloadBatchSta
 
 // --- Q1124: onDownloadChanged (ZenLibraryWidget.sys.mjs:510) ---
 
-/// Clean-room `onDownloadChanged()` (`ZenLibraryWidget.sys.mjs:510-512`, queue Q1124): `this.update();` — pure delegation to the private
+/// Clean-room `onDownloadChanged()` (`ZenLibraryWidget.sys.mjs:510-512`, queue Q1490): `this.update();` — pure delegation to the private
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn on_download_changed(update: &dyn Fn()) {
     update();

@@ -206,3 +206,90 @@ pub fn search_placeholder_l10n_id() -> String {
     // JS: return "places-search-downloads";
     "places-search-downloads".to_string()
 }
+
+// --- Q1537: onDownloadBatchStarting (ZenLibraryDownloadsSection.mjs:146) ---
+
+/// Carrier for the download-list-section batch-state member:
+/// `#inBatch` — the section's OWN flag, DISTINCT from the widget-
+/// side carrier (Q1487's home writes its own `#inBatch`; the two
+/// files carry separate members — recorded). Pure transition: the
+/// incoming slot is NOT mutated — the answer is a NEW state
+/// (probe D1). The single observed member of this unit at this
+/// position; the section's other private state lives behind the
+/// host.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DownloadsBatchState {
+    /// The `#inBatch` member (`:147`).
+    pub in_batch: bool,
+}
+/// Clean-room port: the download-list-section batch-start handler
+/// (`onDownloadBatchStarting()`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:146-148`,
+/// Q1537 — size 3): `this.#inBatch = true;` — the TOTAL flip (probe
+/// D1: false→true AND true→true; the incoming slot UNTOUCHED).
+/// Sibling (name-only — the B169 audit lesson): the widget-side
+/// twin (Q1487 — its own binary).
+#[must_use]
+pub fn on_download_batch_starting(state: DownloadsBatchState) -> DownloadsBatchState {
+    // JS: this.#inBatch = true;
+    let mut next = state;
+    next.in_batch = true;
+    next
+}
+
+// --- Q1540: onDownloadChanged (ZenLibraryDownloadsSection.mjs:166) ---
+
+/// Clean-room port: the download-list-section change handler
+/// (`onDownloadChanged()`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:166-168`,
+/// Q1540 — size 3): `this.#scheduleUpdate();` — ONE dispatch per
+/// change event, NO return value (probe D2 — the JS expression
+/// evaluates to undefined → `()`). The `#scheduleUpdate` member
+/// belongs to other units (recorded); this position injects it as
+/// the host seam. Sibling (name-only — the B169 audit lesson): the
+/// widget-side twin (Q1490 — its own binary).
+pub fn on_download_changed(schedule_update: &dyn Fn()) {
+    // JS: this.#scheduleUpdate();
+    schedule_update();
+}
+
+// --- Q1547: file (ZenLibraryDownloadsSection.mjs:217) ---
+
+/// The `download.target` member's observed surface at this
+/// position: the `path` member only (`:218`). The other members of
+/// `download.target` (e.g the `exists` sub-member at the has-file
+/// position) are not carried here — each position carries only what
+/// its body reads (the B037 member-selection precedent).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DownloadTargetPath {
+    /// The `target.path` member (`:218`).
+    pub path: String,
+}
+/// The download-row member-selection surface at this position: the
+/// `target.path` member `#file` reads (`:218`). The other observed
+/// members of the download object are not carried at this position
+/// (the B035 `DownloadOpenState` precedent).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DownloadPathRow {
+    /// The `target` member — its `path` sub-member (`:218`).
+    pub target: DownloadTargetPath,
+}
+/// Clean-room port: the file-handle constructor (`#file()`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:217-219`,
+/// Q1547 — size 3):
+/// `return new lazy.FileUtils.File(download.target.path);` — the
+/// constructor receives the target path VERBATIM (probe D3: no
+/// normalization, no trimming, no case change — empty path and
+/// odd characters included); EXACTLY ONE construction per call;
+/// the constructed handle passes back (generic `H` — the handle's
+/// member surface belongs to the FFI side, the B172 opaque
+/// precedent). The leading-`#` private convention is DROPPED by
+/// the port (the B171 `_isOwner` precedent). The `lazy`
+/// ImportKeeper entry (`FileUtils`) is injected as the seam.
+/// Siblings (name-only — the B169 audit lesson): the `#hasFile`
+/// predicate and the `fileType` projection — their own binaries.
+#[must_use]
+pub fn file<H>(new_file: impl FnOnce(&str) -> H, download: DownloadPathRow) -> H {
+    // JS: return new lazy.FileUtils.File(download.target.path);
+    new_file(&download.target.path)
+}

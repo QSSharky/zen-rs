@@ -5,14 +5,21 @@
 // Changed: clean-room tests; no original code copied.
 #![forbid(unsafe_code)]
 
+// Clean-room unit under test: `onDownloadBatchStarting()` —
+// `src/zen/library/ZenLibraryWidget.sys.mjs:484`
+// (Q1487 — size 3). Citation: ZenLibraryWidget.sys.mjs:484 —
+// the queue row Q1487 (own line, exact, no range). Sibling
+// (name-only — the B169 audit lesson): the download-list-section
+// twin (Q1537 — its own binary; the B176 media-parallel lesson).
 use rewritten_rust::zen::library::{on_download_batch_starting, DownloadBatchState};
 
 fn state(in_batch: bool) -> DownloadBatchState {
     DownloadBatchState { in_batch }
 }
 
-/// The `#update` gate's view (`ZenLibraryWidget.sys.mjs:526` —
-/// `if (this.#inBatch) return;`): an independent mechanism for the
+/// The `update` gate's view (the `update` method — sibling,
+/// name-only per the B175 citation-separation rule):
+/// `if (this.#inBatch) return;` — an independent mechanism for the
 /// flip's observable role.
 fn gate_suppresses_update(view: &DownloadBatchState) -> bool {
     view.in_batch
@@ -41,7 +48,8 @@ fn edge_transition_is_total_over_the_domain() {
 
 #[test]
 fn edge_the_gate_observes_the_flip() {
-    // The flip's observable role: the `#update` gate (`:526`) suppresses
+    // The flip's observable role: the `update` gate (sibling —
+    // name-only) suppresses
     // the refresh while the flag holds. The unit's output is what the
     // gate sees.
     let before = state(false);

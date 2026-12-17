@@ -1994,3 +1994,48 @@
 - **cp**: 2655/**987**/**82**/**782**/**1861** (37.14%→**37.18%**) — Rust +1 (`enable` — новое
   имя; ×3 дедуп: enabled/filter_title_l10n_id/search_placeholder_l10n_id уже в name-set).
 - **Бэкап**: pre_b176_20261217_1852 (9 файлов + RESTORE_HEAD 459e29a).
+
+## B177 (2026-12-17): downloads-семья Q1537+Q1540+Q1547 + citation-gap фикс Q1487 — 3 порта + 1 фикс / 6 файлов (ПЕРВЫЙ citation-gap фикс сутолоки: цитата добавлена в СУЩЕСТВУЮЮ бину)
+- **Кластер**: downloads-section семья (ZenLibraryDownloadsSection.mjs) — onDownloadBatchStarting
+  (:146 — total flip #inBatch), onDownloadChanged (:166 — один schedule-dispatch, без возврата),
+  #file (:217 — FileUtils.File-конструктор, path VERBATIM; medium/complex — optional-chain-нет,
+  seam-инъекция). + Q1487 (onDownloadBatchStarting@ZenLibraryWidget.sys.mjs:484 — порт СУЩЕСТВОВАЛ
+  с early-batch (widget.rs:73), но строка висела NOT_STARTED). Scout-отсечено: onSearchChanged ×3
+  (тела РАЗНЫЕ — requestUpdate vs #resetAndFetch — негомогенный кластер), ZenLibraryWidget
+  #parse/handleEvent/onDownloadBatchEnded (empty-body).
+- **Порты**: `on_download_batch_starting` (downloads.rs:233) — carrier DownloadsBatchState
+  (секционный #inBatch — ОТДЕЛЬНЫЙ от widget-канон-носа; total flip D1, вход не мутируется);
+  `on_download_changed` (downloads.rs:251) — &dyn Fn() шов (widget-прецедент), один dispatch,
+  возврата НЕТ (undefined → ()); `file` (downloads.rs:292) — ГЕНЕРИК H (opaque handle — FFI-сторона,
+  B172 прецедент), closure-injection FileUtils.File-конструктор (lazy ImportKeeper), path VERBATIM
+  (D3: пустой/странные символы), ровно ОДНА конструкция на вызов, handle passes back; ведущий #
+  СНЯТ (B171). #[must_use] на геттерах-возвратах.
+- **Q1487 CITATION-GAP (ГЛАВНОЕ)**: диагноз — R3 micro-demotion без waiver: тест-бин цитировал
+  ТОЛЬКО :526 (sibling-строка гейта `update` — off-by-one от Q1492 update@525, инертна) + bare
+  «:484-486» БЕЗ basename (не цитата по CITE_RE). ФИКС: (1) формальная header-цитата
+  «ZenLibraryWidget.sys.mjs:484» (own line, exact, no range) в существующий бин; (2) :526-ссылки →
+  name-only ×2 (B175 citation-separation); (3) widget.rs док: устаревшее «queue Q1121»→«Q1487» и
+  «queue Q1124»→«Q1490» (early-batch доки ссылались на СТАРУЮ нумерацию Q — Q1121 сейчас
+  handleEvent@ZenFolders:313!, Q1124 = on_FolderUngrouped; док fileType «(Q1387,Q1482,Q1487)»
+  тоже устарел — fileType = Q1550 NOW; вне скоупа, записано). Waiver сработал: тест цитит :484 +
+  док порта цитит :484-486 → Q1487 флипнул.
+- **АУДИТ**: ×3 byte-identical (md5 e0c259b1); DIFF — РОВНО 4 флипа (Q1487/Q1537/Q1540/Q1547),
+  НОЛЬ побочных (Q1490/Q1492/Q1550 и семьи B174/B176 не тронуты). НАБЛЮДЕНИЕ: Q1487-атрибуция →
+  downloads.rs:233 (аудит спарил ОБЕ одноимённые строки с downloads-портом; widget-порт + его
+  :484-цитированный бин существуют НЕЗАВИСИМО — ложный DONE НЕТ: семантика обеих строк портирована
+  и протестирована; миспэр — недоскональность эвристики, стабильна ×3, записано).
+- **Процесс-инцидент**: первая запись Q1547-дока содержит НЕВЕРНЫЙ диапазон :166-168 (диапазон
+  Q1540!) + блок «correction» — поймано ДО врат, исправлено на :217-219 (урок: верифицировать
+  appended-цитаты сразу после heredoc).
+- **Probe**: /tmp/opencode/b177_probe.js D1/D2/D3+P-L+P-T2 — PROBE_OK с первого запуска (чисто).
+- **Tests**: +21 в 3 НОВЫХ бинах (689→692) ×7 каждый: batch-starting (flip/idempotent/untouched-
+  input/reference/purity ×1000/interleaving/security-inert) + changed (one-dispatch/no-return/
+  tracks-calls/reference/purity ×1000/interleaving/security-no-data) + file (verbatim-matrix/one-
+  construction/passes-back/reference/purity ×1000/interleaving/security-immutable). Тест-сайд фикс:
+  by-value carrier MOVE после вызова — сравнение невозможно → type-level immutability pin (by-value
+  surface, no &mut — сам signature есть пин).
+- **Queue**: DONE 734→**738**, NS 2479→**2475** (ровно +4/−4, ложный DONE=0); md5
+  b2532387→e0c259b1; 3213 continuous.
+- **cp**: 2655/**988**/**83**/**783**/**1860** (37.18%→**37.21%**) — Rust +1 (`file` — новое имя;
+  on_download_batch_starting/on_download_changed дедуп через существующие widget-имена).
+- **Бэкап**: pre_b177_20261217_1903 (7 файлов + RESTORE_HEAD 21878c0).
