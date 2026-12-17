@@ -21,6 +21,8 @@
 //! - Q1314 `getConflict` -> `get_conflict` (B183)
 //! - Q1316 `setConflict` -> `set_conflict` (B183)
 //! - Q1317 `applyDefaultConflicts` -> `apply_default_conflicts` (B183)
+//! - Q1302 `normalizeModifiers` -> `normalize_modifiers` (B184)
+//! - Q1306 `sameBinding` -> `same_binding` (B184)
 
 /// The binding object shape the family builds (observed: the
 /// `bindingFrom` target contract at `ZenKeyboardShortcuts.sys.mjs:199-212`
@@ -409,4 +411,109 @@ pub fn apply_default_conflicts<W: ?Sized, E>(
             set_attribute(&element, CONFLICT_DEFAULT_ATTRIBUTE, value);
         }
     }
+}
+
+// --- Q1302: normalizeModifiers (ZenKeyboardShortcuts.sys.mjs:162) ---
+
+/// Clean-room port: the modifier normalizer
+/// (`normalizeModifiers`, `src/zen/kbs/ZenKeyboardShortcuts.
+/// sys.mjs:162-186`, Q1302 — size 28): the platform-
+/// conditional Set normalization. QUARKS (recorded, not
+/// fixed): (1) `AppConstants.platform` is read TWICE in the
+/// original (:163 isMac + :176 the win check) — a bare chrome
+/// global constant; the port takes ONE `platform: &str`
+/// snapshot (the B180 migrate_v7 data-parameter precedent —
+/// injection as data; a host mutation between the reads would
+/// diverge, but the global is constant); (2) the platform
+/// comparisons are EXACT == (case-sensitive, no trim — "Macosx"
+/// / "macosx " both read as NON-mac — probe P-T2; the B180 V2
+/// quark class); (3) `meta` on `win` is DROPPED (neither leg
+/// adds — probe NM3a); (4) the JS `Set` dedups at insertion —
+/// the port collects, SORTS, then dedups (the final
+/// `[...out].sort()` makes insertion order irrelevant —
+/// sorted-unique values are IDENTICAL either way); (5)
+/// trim+lowercase per name (the ASCII-identical class — the
+/// B182 to_uppercase note); unknown names are DROPPED (the
+/// switch has no default — NM6); the answer is ALWAYS a string
+/// ("" on no hits — NM7). Probe b184_probe.js NM1-NM9, P-L,
+/// P-T2.
+#[must_use]
+pub fn normalize_modifiers(names: &[&str], platform: &str) -> String {
+    // JS: const isMac = AppConstants.platform == "macosx";
+    let is_mac = platform == "macosx";
+    // JS: const out = new Set(); for (let name of names) { ... }
+    let mut out: Vec<&str> = Vec::new();
+    for name in names {
+        // JS: name = name.trim().toLowerCase();
+        let lowered = name.trim().to_lowercase();
+        match lowered.as_str() {
+            // JS: case "ctrl": case "control":
+            //       out.add(isMac ? "control" : "accel"); break;
+            "ctrl" | "control" => out.push(if is_mac { "control" } else { "accel" }),
+            // JS: case "accel": out.add("accel"); break;
+            "accel" => out.push("accel"),
+            // JS: case "meta": if (isMac) { out.add("accel"); }
+            //     else if (AppConstants.platform != "win") { out.add("meta"); }
+            //     break;
+            "meta" => {
+                if is_mac {
+                    out.push("accel");
+                } else if platform != "win" {
+                    out.push("meta");
+                }
+            }
+            // JS: case "alt": case "shift": out.add(name); break;
+            // (name IS the trimmed-lowercased match here)
+            "alt" | "shift" => out.push(if lowered == "alt" { "alt" } else { "shift" }),
+            // JS: (no default — unknown names dropped)
+            _ => {}
+        }
+    }
+    // JS: return [...out].sort().join(",");
+    out.sort();
+    out.dedup();
+    out.join(",")
+}
+
+// --- Q1306: sameBinding (ZenKeyboardShortcuts.sys.mjs:224) ---
+
+/// The JS `modifiers?.split(",") ?? []` collapse: absent
+/// modifiers → the EMPTY slice; present → the comma-split
+/// (the JS `""` string splits to ONE empty string — the port's
+/// `split(',')` on "" yields the same; both normalize to "" —
+/// probe SB6).
+fn split_modifiers(modifiers: Option<&str>) -> Vec<&str> {
+    match modifiers {
+        Some(m) => m.split(',').collect(),
+        None => Vec::new(),
+    }
+}
+
+/// Clean-room port: the binding comparer (`sameBinding`,
+/// `src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:224-232`, Q1306 —
+/// size 8): the THREE-WAY AND — (1) the normalized modifiers
+/// (each side's `modifiers?.split(",") ?? []` fed to the
+/// ALREADY-PORTED `normalize_modifiers` — the structural
+/// sharing, the B182/B183 precedents; the platform is ONE
+/// snapshot forwarded to both calls — the original reads the
+/// global inside each call); (2) `(a.key ?? "").toUpperCase()`
+/// equality (the null-coalescing to "" — None ≡ ""); (3) the
+/// same for `keycode`. The JS `&&` SHORT-CIRCUITS left-to-
+/// right (the modifiers leg decides first — the key/keycode
+/// legs never run on a modifiers mismatch — recorded; the
+/// legs are pure, so no observable difference). Comparisons
+/// are plain string equality (the JS `==` on strings). Probe
+/// b184_probe.js SB1-SB6, P-L, P-T2.
+#[must_use]
+pub fn same_binding(a: &CustomKeysBinding, b: &CustomKeysBinding, platform: &str) -> bool {
+    // JS: normalizeModifiers(a.modifiers?.split(",") ?? []) ==
+    //       normalizeModifiers(b.modifiers?.split(",") ?? []) &&
+    normalize_modifiers(&split_modifiers(a.modifiers.as_deref()), platform)
+        == normalize_modifiers(&split_modifiers(b.modifiers.as_deref()), platform)
+    // JS: && (a.key ?? "").toUpperCase() == (b.key ?? "").toUpperCase() &&
+        && a.key.as_deref().unwrap_or("").to_uppercase()
+            == b.key.as_deref().unwrap_or("").to_uppercase()
+    // JS: && (a.keycode ?? "").toUpperCase() == (b.keycode ?? "").toUpperCase()
+        && a.keycode.as_deref().unwrap_or("").to_uppercase()
+            == b.keycode.as_deref().unwrap_or("").to_uppercase()
 }

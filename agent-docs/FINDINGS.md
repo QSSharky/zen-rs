@@ -2366,3 +2366,52 @@
   **435e672a**; 3213 continuous; cp 2655/**1004→1007**/84→84/**797→800**/1846→**1843**
   (37.82%→**37.93%**) — Rust +3 (все новые pub-имена). originals 0/0.
 - **Бэкап**: pre_b183_20261217_2012 (shortcuts.rs + 3 бина + RESTORE_HEAD 00ee0b2).
+
+## B184 (2026-12-17): kbs compare-пара Q1302+Q1306 — 2 порта / 1 файл (normalizeModifiers-нормализатор + sameBinding-компаратор; платформенная Exact==-каварка B180-класса)
+- **Кластер**: kbs compare-пара — normalizeModifiers (ZenKeyboardShortcuts.sys.mjs:162,
+  size 28 — medium-итерация по пасу) + sameBinding (:224, size 8) — 2 порта / 1 файл.
+  Структурный шеринг: sameBinding вызывает УЖЕ портированный normalize_modifiers
+  НАПРЯМУЮ (B182 binding_from_legacy→binding_from / B183 get/setConflict→
+  get_default_conflict прецедент). Отложены при выборе: Q1048 _targetForDrop
+  (multiplicity 2 — drag-and-drop батч), little-window пара Q1783/Q1794 (кандидат
+  B185), Q1310 initWindow (вложенный callback), Q1307 defaultBindingOf (22 — следующая
+  medium-итерация).
+- **Имена**: оба уникальны (multiplicity 1 — grep проверен) → Rust normalize_modifiers /
+  same_binding; дом shortcuts.rs (kbs-моментум B182/B183; mod.rs не тронут — pub use
+  shortcuts::* покрывает). Приватный хелпер split_modifiers (модель `modifiers?.split(",")
+  ?? []`) — НЕ pub (служебный; cp-счётчик тем не менее считает любое fn-определение —
+  см. cp-строку).
+- **КВАРКИ (записаны, не исправлены)**: (1) normalizeModifiers — AppConstants.platform
+  ЧИТАЕТСЯ ДВАЖДЫ (:163 isMac + :176 win-check) — bare chrome global; порт берёт ОДИН
+  snapshot `platform: &str` (B180 migrate_v7 data-parameter прецедент — инъекция как data;
+  host-мутация между чтениями разошлась бы, но глобал константа); (2) платформенные сравнения
+  EXACT == (case-sensitive, без trim — «Macosx»/«macosx » ЧИТАЮТСЯ как non-mac — probe P-T2;
+  B180 V2-класс); (3) `meta` на `win` ДРОПАЕТСЯ (ни одна нога не добавляет — NM3a); (4) JS Set
+  дедуплицирует при вставке — порт собирает, SORT'ит, дедупит (итоговый `[...out].sort()`
+  делает insertion-order нерелевантным — sorted-unique ИДЕНТИЧНЫ); (5) trim+toLowerCase на
+  имя (ASCII-идентичный класс — B182 to_uppercase заметка); unknown-имена ДРОПАЮТСЯ (switch
+  без default — NM6); ответ ВСЕГДА строка ("" при нуле хитов — NM7); (6) sameBinding —
+  THREE-WAY AND с JS && SHORT-CIRCUIT (modifiers-нога решает первой — key/keycode не
+  выполняются при mismatch — записано; ноги чистые — наблюдаемой разницы нет); `(key ?? "")`
+  null-coalescing → None ≡ "" (SB6: absent ≡ Some("")); toUpperCase на обеих сторонах
+  (case-insensitive key/keycode — SB3).
+- **УРОКИ компиляции (тесты)**: (1) E0597 (ТРЕТИЙ раз — B182/B183 подтверждены) — closure
+  `|m: Option<&str>| -> Vec<&str>` НЕ связывает вход/выход lifetimes → fn item `ref_split`
+  (элазия работает); (2) windows-vs-chunks (B183) не повторился — блочных проверок здесь нет.
+- **Probe**: b184_probe.js NM1-NM9/SB1-SB6/P-L/P-T2 — PROBE_OK с первого запуска (чисто).
+- **Тесты**: +14 в 2 НОВЫХ бинах (711→**713**) ×7 каждый: normalize_modifiers (platform-
+  branches/trim-lowercase-exact-platform/dedup-and-sort/unknown-and-empty-dropped/reference-
+  BTreeSet-equivalence (5 платформ × 8 кейсов)/purity ×1000/security-names-are-data);
+  same_binding (identical-and-order-insensitive/case-insensitive-key-keycode/differing-legs-
+  false/absent-modifiers-collapse/reference-single-pass/purity ×1000/security-bindings-
+  are-data).
+- **Аудит-DIFF** (Rust-тулза): ×3 exit=0 byte-identical (md5 435e672a→**3f796837**); РОВНО
+  2 status-флипа (Q1302/Q1306 → DONE; атрибуция shortcuts.rs:441/:508 — grep -n сверен ✓),
+  НОЛЬ побочных; механика: 10 сдвигов строк + sort/batch 1833/1443 + col-0 diff-маркер.
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5509→**5523**/0 (**713** бинов);
+  DONE 757→**759**/NS 2456→**2454** (ровно +2/−2, ложный DONE=0); queue md5 435e672a→
+  **3f796837**; 3213 continuous; cp 2655/**1007→1010**/84→84/**800→802**/1843→**1841**
+  (37.93%→**38.04%**) — Rust +3 (2 pub-порта + приватный split_modifiers — cp-счётчик
+  считает ЛЮБОЕ fn-определение; нормализация +2: normalizeModifiers→normalize_modifiers,
+  sameBinding→same_binding). originals 0/0.
+- **Бэкап**: pre_b184_20261217_2022 (shortcuts.rs + 2 бина + RESTORE_HEAD 368d2a7).
