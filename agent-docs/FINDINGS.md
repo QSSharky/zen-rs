@@ -2507,8 +2507,7 @@
   5537→**5546**/0 (**716** бинов — suite foreground); DONE 761→**762**/NS 2452→**2451**
   (ровно +1/−1, ложный DONE=0); queue md5 9c182571→**63174066**; 3213 continuous; cp
   2655/**1012→1013**/84→84/**804→805**/1839→**1838** (38.12%→**38.15%**) — Rust +1
-  (1 pub-порт). dup 0/net 0/deny ok; originals 0/0; deepscan до коммита: UNIQ==baseline8
-  True; CJK 0.
+  (1 pub-порт). dup 0/net 0/deny ok; originals 0/0; deepscan до коммита: UNIQ==baseline8 True; CJK 0.
 - **Бэкап**: pre_b186_20261217_2048 (shortcuts.rs + 1 бин + RESTORE_HEAD 62a7560).
 
 ## B187 (2026-12-17): ZenUIComponent listener-пара Q0943+Q0944 — 2 порта / 1 файл (однородная пара size-3; дом toolkit/components/ui_component.rs — скаффолд не тронут)
@@ -2596,8 +2595,7 @@
   5561→**5576**/0 (**720** бинов — suite foreground); DONE 764→**766**/NS 2449→**2447**
   (ровно +2/−2, ложный DONE=0); queue md5 f043a728→**e5cbba96**; 3213 continuous; cp
   2655/**1015→1017**/84→84/**807→809**/1836→**1834** (38.23%→**38.31%**) — Rust +2
-  (2 pub-порта). dup 0/net 0/deny ok; originals 0/0; deepscan до коммита: UNIQ==baseline8
-  True; CJK 0.
+  (2 pub-порта). dup 0/net 0/deny ok; originals 0/0; deepscan до коммита: UNIQ==baseline8 True; CJK 0.
 - **Бэкап**: pre_b188_20261217_2120 (zen_library.rs + mod.rs + 2 бина + RESTORE_HEAD
   905d6eb).
 
@@ -2831,8 +2829,7 @@
   answer-passthrough/reference/widget-twin/purity ×1000/security). Suite
   5678→5718/0.
 - **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5718/0 (735 бинов);
-  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test
-  0 + --check-function ×5 (exit 0 — SIMILAR информационны: существующие
+  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test 0 + --check-function ×5 (exit 0 — SIMILAR информационны: существующие
   siblings); originals 0/0; deepscan UNIQ==baseline8, DEEP_SCAN_BAD EMPTY
   (новые CPS «» — кавычки-ёлочки в комментах, не CJK); compare-progress из
   корня: 2655/1022/84/814/1829 (38.49%) + DONE=774/NS=2439.
@@ -2898,8 +2895,7 @@
   family-Q2675-operand-композиция/reference/purity-×1000-reads-exact/
   security). Suite 5718→5752/0.
 - **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5752/0 (739 бинов);
-  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test
-  0 + --check-function ×4 (exit 0 — SIMILAR информационны: get_active_workspace
+  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test 0 + --check-function ×4 (exit 0 — SIMILAR информационны: get_active_workspace
   ↔ active_workspace 0.89 sibling Q2670-порт); originals 0/0; deepscan
   UNIQ==baseline8, DEEP_SCAN_BAD EMPTY (CPS те же что B191 — «»/—/→).
 - **УРОКИ**: (1) строгое `===` равенство string|null операндов НЕ fold-ится в
@@ -2973,8 +2969,7 @@
   handle/literal-true/exactly-once-each/no-return-D2/reference/Q2678-chain/
   purity/security). Suite 5752→5792/0.
 - **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5792/0 (744 бинов);
-  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test
-  0 + --check-function ×5 (exit 0 — SIMILAR информационны); originals 0/0;
+  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test 0 + --check-function ×5 (exit 0 — SIMILAR информационны); originals 0/0;
   deepscan UNIQ==baseline8, DEEP_SCAN_BAD EMPTY (CPS те же — «»/—/→).
 - **УРОКИ**: (1) `impl Fn(args)` БЕЗ явного `->` — замыкание-аргумент
   обязано возвращать () (E0308 «expected unit type») — в тестах блоки c
@@ -3040,8 +3035,7 @@
   duplicates-all/opts-preserved/empty-truthy/reference/Q2722-roundtrip/
   purity/security). Suite 5792→5827/0.
 - **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 5827/0 (748 бинов);
-  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test
-  0 + --check-function ×4 (exit 0 — SIMILAR информационны); originals 0/0
+  cargo audit --no-fetch + deny ok; network 0 + self-test 0; dup 0 + self-test 0 + --check-function ×4 (exit 0 — SIMILAR информационны); originals 0/0
   (porcelain — только untracked-инфра); deepscan UNIQ==baseline8,
   DEEP_SCAN_BAD EMPTY.
 - **Уроки**: (1) `impl FnMut`-параметр ТРЕБУЕТ `mut`-binding (E0596 — calling
@@ -3057,3 +3051,112 @@
 - **Бэкап**: pre_b194_20261218_0128 (manager_getters.rs + mod.rs +
   change_listeners.rs + RESTORE_HEAD 976813e-era); git-tracked файлы —
   pre-состояние = HEAD.
+
+## B195 (2026-12-18): ZenWindowSync sync-infrastructure family Q2096+Q2097+Q2098+Q2099+Q2103+Q2105+Q2108 — 7 портов / 1 файл (ZenWindowSync.sys.mjs :172/:179/:189/:199/:338/:374/:452) + FIX compare-progress attr-strip (скрытые fn) + FINDINGS dedup
+
+- **Семья**: все 7 fn ≤10 строк, без DOM; дом zen_window_sync.rs (legacy
+  mocked-struct файл — generic-T порты уже живут там: browser_windows_list/
+  remove_sync_handler/on_Tab*Essentials B056/B057). Исключены: Q2110
+  handleNextEventInternal (reflection this[handler]+throw — сложнее easy),
+  Q2112 getItemFromWindow/Q2113 maybeSyncAttributeChange (DOM — no-DOM
+  правило кластера).
+- **Порты/швы**: Q2096 firstSyncedWindow — for-return-first =
+  next-or-none; slice.first() точная модель; #browserWindows-генератор
+  (:148 — BrowserWindowTracker.orderedWindows + getWindowId/!closed/
+  !privateWindowOrDisabled filter) HOST-side, порт получает yielded срез;
+  T-generic (Q2095 family-прецедент). Q2097 init — guard+set+OBSERVING
+  цикл; OBSERVING (:46-49) VERBATIM список В порту (B115/B118
+  прецедент); флаг ставится ДО цикла (шов юрлично не может прочитать флаг
+  пока init держит &mut — borrow checker статически гарантирует порядок;
+  witness живёт в reference-модели); Services.obs + `this` — host-швы.
+  Q2098 uninit — зеркало guard+clear+loop. Q2099 log — flag-guard +
+  VERBATIM префикс «ZenWindowSync:» (trailing colon) + spread-порядок;
+  форма = Q2635 manager_getters::log; НЕ flat re-export (B121/B172 —
+  коллизия с common::log на zen:: glob-уровне; canonical-путь
+  zen::sessionstore::zen_window_sync::log). Q2103 newTabSyncId —
+  шаблон LEFT-TO-RIGHT (stamp FIRST — order-witness); Date.now/
+  Services.uuid.generateUUID — FFI-швы; slice(1,-1) char-based: JS-
+  семантика, len<2 → "" (без паник — len2/len1/len0 edges); leading-#
+  DROPPED (B171). Q2105 runOnAllWindowsAsync — TWO-LEG filter (window
+  !== aWindow && !window._zenClosingWindow), identity-нога
+  SHORT-CIRCUIT'ит closing-чтение (witness: счётчик reads — aWindow
+  никогда не читает closing); !== → T: PartialEq; async/await →
+  sequential loop (observer_function прецедент — шов синхронен, await
+  хоста). Q2108 addSyncHandler — `||`-циепь SHORT-CIRCUIT: falsy
+  (None≡null/undefined — handlers суть функции) NEVER reaches has;
+  #syncHandlers Set (:114 new Set()) = has/add host-швы; асимметрия с
+  Q2109 removeSyncHandler (там БЕЗ guard — delete unconditional) —
+  асимметрия самого JS.
+- **Имена**: 4 НОВЫХ уникальных → mod.rs pub use +4 (add_sync_handler/
+  first_synced_window/new_tab_sync_id/run_on_all_windows_async);
+  init/uninit/log — НЕ flat (коллизия-заметки в mod.rs: zen::glance
+  init/zen::media uninit/zen::common log). compare-progress (после
+  FIX): Rust 1035→1046 (+11: +4 B195-уника +7 раскрыто FIX'ом),
+  нормализация 827→834 (+7: все 4 уникальных сматчились с JS-именами +
+  new_tab_sync_id/css_path/get_browser_bg/remove_tab_from_group),
+  31.40%→31.56%, 38.98%→39.40%.
+- **FIX compare-progress attr-strip (§5)**: ATTR_STRIP_RE
+  `"#[^\n]*\n"` — mid-line `#` (док-комментарии с `#field`/`` `#` `` —
+  постоянные спутники портов) съедал остаток строки ВМЕСТЕ С newline →
+  фрагмент `/// ` склеивался со следующей строкой; если следующей шла
+  `#[must_use]` (тоже съедалась) — `pub fn name(` сигнатура попадала в
+  `///`-строку и фильтровалась как комментарий: реальные функции
+  НЕВИДИМЫ в headline. Proven: newTabSyncId zen_window_sync.rs:206;
+  repo-wide 1038→1046 (+8: apply_spaces_resolve/apply_tabs_core_with_
+  fail/css_path/delete_splits_core/get_browser_bg/new_tab_sync_id/
+  remove_tab_from_group/sharing_card_key_for_browser; −0). FIX =
+  line-anchored `#[...]`-форма — в audit_functions::ATTR_STRIP_RE она
+  УЖЕ ЖИЛА (аудит сам отслеживал баг: шапка очереди дословно
+  перечисляла эти 8 имён — после фикса шапка показывает «0 invisible»).
+  Сам аудит не затронут (его конвейер: clean_text гасит комментарии ДО
+  strip — join-хазард невозможен); queue md5 d64b4d9c→5e29b85b, диф
+  54 строки: шапка (Rust=1046, «0 invisible», remaining 1809) + col25
+  notes («rust-name-cp-invisible» ×4 сняты: Q0554/Q2103/Q2477/Q2818) +
+  tools-строки compare_progress сдвиг (+14 строк комментария);
+  status/name-флипы = 0 (paste-awk сверка). Регрессия:
+  unit_attr_strip_mid_line_hash_does_not_hide_functions
+  (tools_compare_progress_tests 15→16/16).
+- **DUP-гейт находка**: check-duplicates default — 4 md-line дубликата
+  в FINDINGS.md: 3× идентичная wrapped-строка гейт-сводок (секции
+  B191/B192/B193/B194) + «True; CJK 0.» ×2 (B186/B188). Семантика
+  scan_md_into (идентичный trimmed-line ≥2 → flag) живёт с cd31b99 →
+  записи «dup 0» B193/B194 НЕТОЧНЫ (на момент их гейтов деревья уже
+  имели 2–3 вхождения — 1–2 дубликата должны были флагнуться;
+  ретроспективно не верифицируется — честная запись). FIX: 6 слияний
+  переносов строк в FINDINGS.md (вся информация сохранена —
+  continuation-строки уникальны: ×5/×4 + скобочные пояснения) →
+  default 0/exit 0; self-test ok; --check-function ×7 exit 0
+  ([SIMILAR] информационны: self-1.00 ×4; init↔init_captured_site
+  (TODO.md) 0.36; uninit↔run_init (test) 0.86; log↔log (test-файл)
+  1.00).
+- **Аудит**: ×3 5e29b85b byte-identical — РОВНО 7 up-флипов
+  (атрибуция zen_window_sync.rs:95/117/146/180/206/240/269 — sed
+  сверена), 0 down; ВСЕ 7 test-citation R4 (init/uninit/log —
+  import-path affinity: «test cites this file:line and imports the
+  name»; underscore-проблема B193 не повторилась — citation-путь
+  разрешает дубли). DONE 787→794; NS 2426→2419; citation_r4
+  560→567.
+- **Тесты**: +54/7 НОВЫХ бинов (748→755): 7–8 на функцию (in-test
+  независимый эталон + точные литералы + чистота ×1000 + security +
+  family-пины: Q2095 generator-shape, Q2098 uninit-mirror, Q2097
+  init-roundtrip, Q2635 same-shape log, Q2109 remove-asymmetry,
+  real-uuid-shape, repeated-guard); suite 5827→5881/0. Проба
+  b195_probe.js (Node v24) PROBE_OK — после ДВУХ багов пробника: P4
+  slice от неверного литерала (без фигурных скоб), P5 счётчик reads
+  в неверном месте цикла (не на closing-ноге).
+- **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0 (первый прогон
+  201: +9 doc_lazy_continuation — «+» в начале ///-строки = markdown-
+  список; перефразировано); audit/deny ok (3 allowed warnings —
+  baseline); network 0+self-test; dup 0+self-test+×7 (exit 0 — после
+  FINDINGS dedup); originals 0/0; deepscan UNIQ==baseline8, DEEP_SCAN_BAD EMPTY.
+- **Уроки**: (1) mid-line `#` в док-комментарии — хазард
+  compare-progress (FIX'нут — дисциплина: `#` в доках теперь безопасен
+  для обоих инструментов); (2) clippy doc_lazy_continuation —
+  списочные символы в начале ///-строк; (3) дублирующиеся имена
+  (init/uninit/log) — citation R4 с import-path affinity работает,
+  flat re-export не нужен; (4) B193/B194 dup-записи — проверять ВЫВОД
+  гейта, а не только exit-code (переносы строк в доках накапливали
+  идентичные строки).
+- **Бэкап**: pre_b195_20261218_0140 (zen_window_sync.rs + mod.rs +
+  compare_progress.rs + tools_compare_progress_tests.rs + FINDINGS.md
+  + RESTORE_HEAD 6ce43e5); git-tracked файлы — pre-состояние = HEAD.

@@ -12,9 +12,17 @@ pub use zen_session_manager::{
     ZenSessionManager, ZenSidebarObject, ZenSidebarState,
 };
 pub use zen_window_sync::{
-    browser_windows_list, on_tab_added_to_essentials, on_tab_removed_from_essentials,
-    remove_sync_handler, ZenWindowSync,
+    add_sync_handler, browser_windows_list, first_synced_window, new_tab_sync_id,
+    on_tab_added_to_essentials, on_tab_removed_from_essentials, remove_sync_handler,
+    run_on_all_windows_async, ZenWindowSync,
 };
+// NOTE — B121/B172 precedent: `init` (Q2097), `uninit` (Q2098) and
+// `log` (Q2099) are NOT flat re-exported at the sessionstore level:
+// the names collide at the zen:: glob level (zen/mod.rs re-exports
+// every module) with the glance module's `init` (Q1204), the media
+// module's `uninit` and the common module's `log` (pgo_training,
+// src/zen/common/mod.rs). Canonical paths:
+// `zen::sessionstore::zen_window_sync::{init, uninit, log}`.
 
 /// `SessionStore.promiseAllWindowsRestored` clean-room no-op core (no Firefox SessionStore).
 pub struct SessionStore;
