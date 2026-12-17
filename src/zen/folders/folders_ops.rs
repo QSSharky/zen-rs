@@ -143,3 +143,193 @@ pub fn group_is_collapsible_pins(
         None => false,
     }
 }
+
+/// Clean-room `depth` (Q1135 — `src/zen/folders/ZenFolders.mjs:516`,
+/// size 7): the INNER closure of `relayoutCollapsedFolders` — the
+/// ancestor-chain counter: `let level = 0; for (let owner =
+/// group.group; owner?.isZenFolder; owner = owner.group) { level++; }
+/// return level;`. The loop CONDITION reads isZenFolder per DEFINED
+/// owner (null/undefined → falsy → NO read — the optional chain,
+/// the B138 Option pattern); undefined ≡ false (the B145
+/// convention). CYCLE-FREEDOM is the host contract (folder nesting
+/// is finite — the DOM tree; a cyclic `.group` chain would loop
+/// forever in BOTH hosts — latent, documented). Probe b147_probe.js
+/// P1/P2.
+pub fn depth(
+    group: u64,
+    mut get_group: impl FnMut(u64) -> Option<u64>,
+    mut get_is_zen_folder: impl FnMut(u64) -> bool,
+) -> u32 {
+    let mut level = 0;
+    // JS: let owner = group.group;
+    let mut owner = get_group(group);
+    // JS: owner?.isZenFolder — the condition; the undefined owner
+    // is falsy WITHOUT the read.
+    while let Some(o) = owner {
+        if !get_is_zen_folder(o) {
+            break;
+        }
+        level += 1;
+        // JS: owner = owner.group;
+        owner = get_group(o);
+    }
+    level
+}
+
+/// Clean-room `relayoutCollapsedFolders()` (Q1134 —
+/// `src/zen/folders/ZenFolders.mjs:515`, size 16): the collapsed
+/// relayout SWEEPER — filter `group.isZenFolder && group.collapsed`
+/// (the && SHORT-CIRCUITS: the collapsed read fires ONLY for zen
+/// groups — probe P3b), then `.sort((a, b) => depth(b) - depth(a))`
+/// — «Deepest first, so a parent measures its children already
+/// collapsed» (the :523 comment) — then `#queueCollapsedRelayout(group)`
+/// per folder IN SORTED ORDER (Q1133 — ported separately as
+/// queue_collapsed_relayout; the method call is the seam). The sort
+/// is STABLE (the V8 contract — ties keep the input order; probe
+/// P4). The comparator RECOMPUTES depth per call (the JS closure
+/// does — NO memoization); Rust's sort_by may call it in ITS order
+/// (the B145 sort lesson) — the FINAL order is the pin, NOT the
+/// call order. The depth closure COMPOSES (the family — Q1135 is
+/// this very closure). Probe P3–P5.
+pub fn relayout_collapsed_folders(
+    all_tab_groups: &[u64],
+    mut get_is_zen_folder: impl FnMut(u64) -> bool,
+    mut get_collapsed: impl FnMut(u64) -> bool,
+    mut get_group: impl FnMut(u64) -> Option<u64>,
+    mut enqueue_group: impl FnMut(u64),
+) {
+    // JS: const folders = gZenWorkspaces.allTabGroups
+    //       .filter(group => group.isZenFolder && group.collapsed)
+    let mut folders: Vec<u64> = all_tab_groups
+        .iter()
+        .copied()
+        .filter(|&group| get_is_zen_folder(group) && get_collapsed(group))
+        .collect();
+    // JS: .sort((a, b) => depth(b) - depth(a));
+    folders.sort_by(|a, b| {
+        let da = depth(*a, &mut get_group, &mut get_is_zen_folder);
+        let db = depth(*b, &mut get_group, &mut get_is_zen_folder);
+        // JS: depth(b) - depth(a) — NEGATIVE (a first) ⟺ a DEEPER.
+        db.cmp(&da)
+    });
+    // JS: for (const group of folders) {
+    //       this.#queueCollapsedRelayout(group); }
+    for &group in &folders {
+        enqueue_group(group);
+    }
+}
+
+/// Clean-room `#normalizeGroupItems(items)` (Q1169 —
+/// `src/zen/folders/ZenFolders.mjs:1489`, size 16): the item
+/// normalizer — TWO PASSES (the JS array-method order: the filter
+/// COMPLETES before ANY map read — probe P8): (1) filter
+/// `!item.hasAttribute("zen-empty-tab")` (the VERBATIM literal —
+/// the B145/B146 family); (2) map — the THREE arms: isTabGroup →
+/// `item.firstChild` (LATENT: unguarded in the JS — a group
+/// without a firstChild would yield null; the host contract: the
+/// label element always exists); else isTabGroupLabel → the
+/// `item?.group?.hasAttribute("split-view-group")` probe (the
+/// VERBATIM literal — the B145 map family pin): attribute → the
+/// GROUP, else/no-group → `item.parentElement`; else → the
+/// identity. The optional chain: an absent group (None) skips the
+/// attribute probe → the parentElement arm (probe P7). Probe P6–P8.
+pub fn normalize_group_items(
+    items: &[u64],
+    mut has_attr: impl FnMut(u64, &str) -> bool,
+    mut is_tab_group: impl FnMut(u64) -> bool,
+    mut get_first_child: impl FnMut(u64) -> u64,
+    mut is_tab_group_label: impl FnMut(u64) -> bool,
+    mut get_group: impl FnMut(u64) -> Option<u64>,
+    mut get_parent_element: impl FnMut(u64) -> u64,
+) -> Vec<u64> {
+    // JS pass 1: .filter(item => !item.hasAttribute("zen-empty-tab"))
+    let kept: Vec<u64> = items
+        .iter()
+        .copied()
+        .filter(|&item| !has_attr(item, "zen-empty-tab"))
+        .collect();
+    // JS pass 2: .map(item => { ... })
+    kept.iter()
+        .map(|&item| {
+            // JS: if (gBrowser.isTabGroup(item)) { item = item.firstChild; }
+            if is_tab_group(item) {
+                return get_first_child(item);
+            }
+            // JS: else if (gBrowser.isTabGroupLabel(item)) {
+            //       if (item?.group?.hasAttribute("split-view-group")) {
+            //         item = item.group;
+            //       } else {
+            //         item = item.parentElement;
+            //       }
+            //     }
+            if is_tab_group_label(item) {
+                if let Some(group) = get_group(item) {
+                    if has_attr(group, "split-view-group") {
+                        return group;
+                    }
+                }
+                return get_parent_element(item);
+            }
+            // JS: return item; — the identity arm.
+            item
+        })
+        .collect()
+}
+
+/// Clean-room `#shouldTabBeActive(tab, contextGroup)` (Q1171 —
+/// `src/zen/folders/ZenFolders.mjs:1506`, size 11): the activity
+/// predicate — `if (tab.multiselected || tab.selected) return
+/// true;` (the || SHORT-CIRCUITS: selected NOT read when
+/// multiselected is true — probe P9a); else the issue-12509 guard
+/// (the :1510-1514 comment: a collapsed-group member active via
+/// ANOTHER group must NOT leak): `return tab.hasAttribute(
+/// "folder-active") && contextGroup === tab.group;` — the VERBATIM
+/// literal; the && SHORT-CIRCUITS (tab.group NOT read when the
+/// attribute is absent — probe P9c). The identity: context_group
+/// is a DEFINED handle (the call site :1537 passes the folder
+/// group — host contract); an absent tab.group (None) NEVER equals
+/// it (probe P9e — null === 100 is false). Probe P9.
+pub fn should_tab_be_active(
+    tab: u64,
+    context_group: u64,
+    get_multiselected: impl FnOnce(u64) -> bool,
+    get_selected: impl FnOnce(u64) -> bool,
+    has_attr: impl FnOnce(u64, &str) -> bool,
+    get_tab_group: impl FnOnce(u64) -> Option<u64>,
+) -> bool {
+    // JS: if (tab.multiselected || tab.selected) { return true; }
+    if get_multiselected(tab) || get_selected(tab) {
+        return true;
+    }
+    // JS: return tab.hasAttribute("folder-active") &&
+    //        contextGroup === tab.group;
+    has_attr(tab, "folder-active") && get_tab_group(tab) == Some(context_group)
+}
+
+/// Clean-room `measure` (Q1176 — `src/zen/folders/ZenFolders.mjs:1591`,
+/// size 7): the INNER closure of `#animateItem` — the computed-style
+/// resolver: `const value = computed[prop]; if (value === "auto") {
+/// return `${item.getBoundingClientRect()[prop] ?? 0}px`; } return
+/// value;`. The "auto" literal is the port's (probe P10); the
+/// `?? 0`: an absent rect value (undefined) → 0 → "0px" (probe
+/// P10b); the non-auto value returns VERBATIM (probe P10c).
+/// NUMBER-FORMAT QUIRK (the B139 domain caveat): JS String() vs
+/// Rust Display for f64 differ outside the pragmatic pixel domain
+/// (JS 1e21 → "1e+21", Rust → "1000000000000000000000"; JS -0 →
+/// "0", Rust → "-0") — rect pixel values are pragmatic;
+/// documented, NOT fixed. Probe P10.
+pub fn measure(
+    prop: &str,
+    get_computed: impl FnOnce(&str) -> String,
+    get_rect_value: impl FnOnce(&str) -> Option<f64>,
+) -> String {
+    // JS: const value = computed[prop];
+    let value = get_computed(prop);
+    // JS: if (value === "auto") {
+    //        return `${item.getBoundingClientRect()[prop] ?? 0}px`; }
+    if value == "auto" {
+        return format!("{}px", get_rect_value(prop).unwrap_or(0.0));
+    }
+    // JS: return value;
+    value
+}

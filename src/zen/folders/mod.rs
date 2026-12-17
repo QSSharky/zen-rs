@@ -27,8 +27,9 @@ pub use css_value::{to_css_value, CssPropertyValue};
 pub use folder_component::ZenFolderComponent;
 pub use folders_manager::ZenFoldersManager;
 pub use folders_ops::{
-    can_drop_element, cancel_popup_timer, finished_animating, group_is_collapsible_pins,
-    queue_collapsed_relayout,
+    can_drop_element, cancel_popup_timer, depth, finished_animating, group_is_collapsible_pins,
+    measure, normalize_group_items, queue_collapsed_relayout, relayout_collapsed_folders,
+    should_tab_be_active,
 };
 pub use format_time::format_relative_time;
 pub use tab_event_handlers::{
