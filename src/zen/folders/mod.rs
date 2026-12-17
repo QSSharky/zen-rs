@@ -13,6 +13,9 @@ pub mod folder_component;
 pub mod folders_manager;
 pub mod folders_ops;
 pub mod format_time;
+// B149: the folder-icon family (updateFolderIcon,
+// changeFolderUserIcon, setFolderUserIcon — ZenFolders.mjs).
+pub mod icon_ops;
 // B146: the folder-actions context-menu listener cluster
 // (add_event_listener ×3 sites — generic name; NO folders-level
 // re-export — four `add_event_listener` already exist across the
@@ -32,6 +35,9 @@ pub use folders_ops::{
     relayout_collapsed_folders, should_tab_be_active,
 };
 pub use format_time::format_relative_time;
+pub use icon_ops::{
+    change_folder_user_icon, set_folder_user_icon, update_folder_icon, FolderIconPickerOptions,
+};
 // B148: handle_event (Q1121 — the event dispatcher) lives in
 // tab_event_handlers but is NOT folders-level re-exported —
 // three `handle_event` already exist across the zen-glob modules
