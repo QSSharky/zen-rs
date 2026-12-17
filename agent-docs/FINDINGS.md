@@ -1948,3 +1948,49 @@
   совпадения — канон-имя оригинала lastLinkClickData есть last_link_click_data).
 - **Бэкап**: pre_b175_20261217_1839 (6 файлов + queue_backup.md + RESTORE_HEAD c811a2c); suite
   — СВЕЖИЙ файл (урок B174-коллизии: pgrep + новый файл на каждый перезапуск).
+
+## B176 (2026-12-17): media prefs-пара + продолжение L10n-семьи B174 Q1635+Q1636+Q1658+Q1684 — 4 порта / 5 файлов (zen-уровневый glob-shadow — ПЕРВЫЙ случай на уровень выше B174)
+- **Кластер**: easy-кварет из library-sections, ДВЕ пары: (1) enabled/enable prefs-пара
+  (ZenLibraryMediaSection.mjs:147/:151 — #private-пара, делящая ENABLED_PREF =
+  «zen.library.media.enabled» (:29) — DOTTED ключ VERBATIM, прецедент B169/B173); (2)
+  продолжение L10n-семьи B174 — ВТОРОЙ filter-title (SearchSection:55 — ПУСТОЙ литерал) +
+  ЧЕТВЁРТЫЙ placeholder (SpaceRoutingSection:72 — «library-space-routing-search-placeholder»).
+  Scout-отсечено: ZenPGOTraining-четвёрка (optional-chain-тяжёлая), ZenCustomizableUI
+  addEventListener ×3 (мультипликативность имени огромна — отложена), defineLazyGetter ×2
+  (новый дом потребовался бы).
+- **Порты**: `enabled` (media.rs:62) — closure-injection getBoolPref-шов (B173-паттерн):
+  dotted-ключ + default false port-owned, ответ host'а VERBATIM (E2), ведущий `#` СНЯТ (B171
+  _isOwner-прецедент); `enable` (media.rs:77) — setBoolPref-шов, ТОТ ЖЕ ключ
+  (module-private ENABLED_PREF — один источник, B173 PREF_NAME-прецедент), значение true
+  VERBATIM (E3), возврата НЕТ (undefined → ()); `filter_title_l10n_id` (search.rs:239) —
+  EMPTY-литерал String::new() (L1/L2-пин); `search_placeholder_l10n_id` (space_routing.rs:73)
+  — литерал VERBATIM (L1). #[must_use] на геттерах; zero-seam у L10n-пары.
+- **ZEN-УРОВНЕВЫЙ GLOB-SHADOW (ГЛАВНОЕ)**: media::enabled КОЛЛИДИРУЕТ с share::enabled
+  (дом Q2304/Q2994 — существующий единственный провайдер) на zen-уровне: share::* и
+  library::*→sections::*→media::* — ТРАНЗИТИВНАЯ glob-коллизия (форма B174, но на уровень
+  ВЫШЕ — shadow в sections не помогает). ФИКС — EXPLICIT `pub use share::enabled;` в zen/mod.rs
+  (NOTE-комментарий): baseline-поверхность НЕ изменена (zen::enabled остаётся share'овым),
+  warning ушёл (119 Δ0 эмпирически). B174-shadow в sections/mod.rs покрывает остальные ТРИ
+  имени (placeholder ×2 источника + filter-title ×2 — эмпирически без новых warning'ов).
+- **Аффинити (B175-план)**: все 4 теста цитируют ТОЛЬКО свою строку (:147/:151/:55/:72 —
+  рёбра неперекрёстные); enabled-бин — full-path импорт media-модуля (affinity 3 против
+  share 0 — unique winner без sim); L10n-бина — full-path (library+sections+stem = 3 против
+  2 сестёр). Мультипликативность originals: enabled=3 (Q1635+Q2304+Q2994), enable=1,
+  filterTitle=4, placeholder=6.
+- **Probe**: /tmp/opencode/b176_probe.js E1-E5+L1/L2+P-L+P-T2 — ОДИН probe-сайд баг (P-L-цикл
+  ждал default-false после записи предыдущей итерации — слот персистентен; фикс на
+  fresh-slot-предпосылку) → PROBE_OK.
+- **Tests**: +28 в 4 НОВЫХ бинах (685→689): enabled ×7 (default-false+key-recording/verbatim-
+  matrix/round-trip-family/one-host-call/purity ×1000/default-always-false/security-no-input) +
+  enable ×7 (writes-true/key-dotted/no-return/round-trip/one-call/purity ×1000-idempotent/
+  interleaving) + filter-title ×7 + placeholder ×7 (B174 zero-seam шаблон: fragment-reference/
+  distinctness ×4 и ×3/family-interleaving). Тест-сайд фикс: RefCell-clone-захват создавал
+  НЕЗАВИСИМЫЙ слот (2 провала — внешний пустел; clone-семантика) → прямые захваты по ссылке.
+- **АУДИТ**: ×3 byte-identical (md5 b2532387); DIFF против pre-audit бэкапа — РОВНО 4 флипа,
+  НОЛЬ побочных (share-enabled строки Q2304/Q2994 и семья B174 не тронуты); Q1635→media.rs:62,
+  Q1636→media.rs:77, Q1658→search.rs:239, Q1684→space_routing.rs:73 ✓.
+- **Queue**: DONE 730→**734**, NS 2483→**2479** (ровно +4/−4, ложный DONE=0); md5
+  a483c7ec→b2532387; 3213 continuous.
+- **cp**: 2655/**987**/**82**/**782**/**1861** (37.14%→**37.18%**) — Rust +1 (`enable` — новое
+  имя; ×3 дедуп: enabled/filter_title_l10n_id/search_placeholder_l10n_id уже в name-set).
+- **Бэкап**: pre_b176_20261217_1852 (9 файлов + RESTORE_HEAD 459e29a).

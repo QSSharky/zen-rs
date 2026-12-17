@@ -54,3 +54,23 @@ pub fn space_name(open_in: &str, spaces: &[RoutingSpaceParts]) -> String {
         .and_then(|candidate| candidate.name.clone())
         .unwrap_or_default()
 }
+
+// --- Q1684: searchPlaceholderL10nId (ZenLibrarySpaceRoutingSection.mjs:72) ---
+
+/// Clean-room port: the space-routing-section search-placeholder
+/// l10n id (`get searchPlaceholderL10nId()`,
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:72-74`,
+/// Q1684 — size 3). ZERO-SEAM literal getter: the body IS the
+/// literal «library-space-routing-search-placeholder» — port-owned
+/// VERBATIM (probe L1); no host state, no arguments; PURE (probe
+/// P-L). FAMILY: the FOURTH of the FOUR same-name placeholders
+/// (boosts/downloads/media/search — their own binaries; probe L2
+/// distinctness — the B168 lesson). The sections-level glob
+/// re-export is NOT touched (the canonical name stays shadow-bound
+/// to the boosts module — the B174 precedent); the full module
+/// path is the reached one.
+#[must_use]
+pub fn search_placeholder_l10n_id() -> String {
+    // JS: return "library-space-routing-search-placeholder";
+    "library-space-routing-search-placeholder".to_string()
+}

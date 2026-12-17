@@ -219,3 +219,24 @@ pub fn search_placeholder_l10n_id() -> String {
     // JS: return "";
     String::new()
 }
+
+// --- Q1658: filterTitleL10nId (ZenLibrarySearchSection.mjs:55) ---
+
+/// Clean-room port: the search-section filter-title l10n id
+/// (`get filterTitleL10nId()`, `src/zen/library/sections/ZenLibrarySearchSection.mjs:55-57`,
+/// Q1658 — size 3). ZERO-SEAM literal getter — THE EMPTY LITERAL:
+/// the body IS «» (probe L1/L2 pin — an empty-string getter; a
+/// «helpful» non-empty default would fail it); no host state, no
+/// arguments; PURE (probe P-L). FAMILY: the SECOND filter-title
+/// port — the history one (Q1598) carries «library-history-filter-
+/// title» and the downloads home (Q1532/Q1631) carries
+/// «library-downloads-filter-title»; this EMPTY one never shares a
+/// value (probe L2). The sections-level glob re-export is NOT
+/// touched (the canonical name stays shadow-bound to the downloads
+/// module — the B174 precedent); the full module path is the
+/// reached one.
+#[must_use]
+pub fn filter_title_l10n_id() -> String {
+    // JS: return "";
+    String::new()
+}

@@ -92,3 +92,15 @@ pub use window_drag::*;
 
 pub mod library;
 pub use library::*;
+
+// NOTE (B176 — the B174 glob-shadow precedent ONE LEVEL UP): the
+// media-section port `enabled` (Q1635) reaches this level through
+// the library→sections→media glob chain and COLLIDES with
+// `share::enabled` (the pre-existing sole provider — Q2304/Q2994's
+// home) — the explicit binding below SHADOWS both globs for this
+// name: the baseline export surface is UNCHANGED (`zen::enabled`
+// stays share::enabled) and the ambiguous-glob warning stays away.
+// The media port is reached via its FULL module path (the test
+// binary and the audit attribution use exactly that path — the
+// B175 affinity plan).
+pub use share::enabled;
