@@ -53,7 +53,14 @@ pub use tab_event_handlers::{
     on_tab_group_expand, on_tab_grouped, on_tab_open, on_tab_pinned, on_tab_ungrouped,
     on_tab_unpinned,
 };
-pub use tabs_popup::{init_tabs_popup, TabsPopupInput, TabsPopupItem, TabsPopupResult};
+// B151: handle_popup_hidden (Q1154) lives in tabs_popup but is
+// NOT folders-level re-exported — one `handle_popup_hidden`
+// already exists in spaces/space_element.rs:880 (zen-glob);
+// module-path access only, the B145/B146/B148 precedent.
+pub use tabs_popup::{
+    init_tabs_popup, on_search_input, search_popup_options, should_appear_on_tab_search,
+    SearchPopupOptions, TabsPopupInput, TabsPopupItem, TabsPopupResult,
+};
 pub use zen_folder::{
     active_groups, active_space_folders, active_tabs, child_active_groups, collapse_all_folders,
     collapsed_margin_offset, expand_all_folders, folder_animation_duration, folder_reveal_duration,
