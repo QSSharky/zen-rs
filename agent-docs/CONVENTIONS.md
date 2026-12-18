@@ -128,6 +128,9 @@
 | Q0580 | fragment | ZenSelectorComponent:205 | fragment | B258 решение |
 | Q0643 | fragment | ZenZapDissolve:551 | fragment | B258 решение |
 | Q0605 | traverse | ZenSelectorComponent:647 | traverse | B258 решение |
+| Q0682 | forEach | ZenBoostsChild:366 | attribution | порт sweep_set_unhide_attribute (B303); canonical-name-collision forEach ×43; sim 0.31 < 0.60; R4 требует canonical for_each в импортах — name-miss (Q0587/Q0454 прецедент: строка остаётся NS) |
+| Q0684 | forEach | ZenBoostsChild:376 | attribution | порт sweep_remove_unhide_attributes (B303); sim 0.41 < 0.60 — тот же механизм |
+| Q0685 | forEach | ZenBoostsChild:377 | attribution | порт sweep_remove_unhide_per_selector (B303); sim 0.29 < 0.60 — тот же механизм |
 
 Отклонённые КОМПОЗИЦИИ (не скипы — не предлагать без нового аргумента):
 - ShareDialog init-пара Q0425/Q0426 — отклонена ДВАЖДЫ (async×2 + NS×2);

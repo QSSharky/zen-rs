@@ -684,3 +684,164 @@ pub fn disable_picker_mode(
     // The written state (B251/B287 precedent).
     Some(NONE_STATE)
 }
+
+// --- B303: the child-cluster tail (Q0667/Q0682/Q0684/Q0685) ---
+
+// --- Q0667: handleZapBarMessage (ZenBoostsChild.sys.mjs:178) ---
+
+/// Fixed message name of the zap-bar hover (observed constant,
+/// `ZenBoostsChild.sys.mjs:183` — the receiveMessage case label
+/// :163 carries the SAME name).
+const ZAP_BAR_HOVER_MESSAGE: &str = "ZenBoost:ZapBarHover";
+
+/// Fixed message name of the zap-bar unhover (observed constant,
+/// `ZenBoostsChild.sys.mjs:186` — the case label :164).
+const ZAP_BAR_UNHOVER_MESSAGE: &str = "ZenBoost:ZapBarUnhover";
+
+/// Fixed message name of the zap-bar un-zap (observed constant,
+/// `ZenBoostsChild.sys.mjs:189` — the case label :165).
+const ZAP_BAR_UNZAP_MESSAGE: &str = "ZenBoost:ZapBarUnzap";
+
+/// Clean-room `#handleZapBarMessage(message)`
+/// (`src/zen/boosts/actors/ZenBoostsChild.sys.mjs:178-193`, Q0667 —
+/// size 16): the chrome zap-bar interaction router — the DOUBLE
+/// guard (`#currentState !== STATES.ZAP || !#overlay` → the early
+/// return) + the switch over the three message names dispatching
+/// into the overlay methods. The state + the overlay presence are
+/// HOST-SIDE reads (arguments); `message.name` + `message.data.
+/// selector` are the observed reads (arguments — the host
+/// extracts); the three overlay methods are the seams. QUIRKS
+/// (probe b303_probe.js U1a-U1h): (1) the guard is a DISJUNCTION —
+/// a state mismatch OR a missing overlay both zero the legs
+/// (U1d/U1e/U1f); (2) the switch has NO default — an unknown name
+/// is a NO-OP (U1g); (3) Hover + Unzap carry the selector;
+/// Unhover carries NOTHING (U1a/U1b/U1c); (4) exactly ONE leg per
+/// valid call (U1h); (5) NO return (undefined). The leading-`#`
+/// convention is DROPPED (B171).
+pub fn handle_zap_bar_message(
+    current_state: &str,
+    overlay_present: bool,
+    message_name: &str,
+    selector: &str,
+    preview_zap: impl FnOnce(&str),
+    end_zap_preview: impl FnOnce(),
+    unzap: impl FnOnce(&str),
+) {
+    // JS: if (this.#currentState !== ZenBoostsChild.STATES.ZAP ||
+    //         !this.#overlay) { return; }
+    if current_state != ZAP_STATE || !overlay_present {
+        return;
+    }
+    // JS: switch (message.name) { ... } — NO default arm: the
+    //     unknown name falls through to the end (no-op).
+    match message_name {
+        // JS: case "ZenBoost:ZapBarHover": this.#overlay.previewZap(...)
+        ZAP_BAR_HOVER_MESSAGE => preview_zap(selector),
+        // JS: case "ZenBoost:ZapBarUnhover": this.#overlay.endZapPreview();
+        ZAP_BAR_UNHOVER_MESSAGE => end_zap_preview(),
+        // JS: case "ZenBoost:ZapBarUnzap": this.#overlay.unzap(...)
+        ZAP_BAR_UNZAP_MESSAGE => unzap(selector),
+        _ => {}
+    }
+}
+
+// --- Q0682: forEach-строка tempShowZappedElement (ZenBoostsChild.sys.mjs:366) ---
+
+/// The observed `zen-zap-unhide` attribute name (VERBATIM literal,
+/// `ZenBoostsChild.sys.mjs:367` — set; :378 — remove; :378 —
+/// remove: the SHARED constant across the three B303 sweeps).
+const ZEN_ZAP_UNHIDE_ATTRIBUTE: &str = "zen-zap-unhide";
+
+/// Clean-room the `forEach` statement of `tempShowZappedElement`
+/// (`src/zen/boosts/actors/ZenBoostsChild.sys.mjs:366-368`, Q0682 —
+/// size 3): `this.document.querySelectorAll(selector).forEach(
+/// element => { element.setAttribute("zen-zap-unhide", "true"); });`
+/// — the Q2727 forEach-STATEMENT precedent (the loop lives INSIDE
+/// the port; the query + the per-element leg are the seams; the
+/// elements ride as u64 handles — the manager_getters convention;
+/// the document is HOST-SIDE). The async host method
+/// (tempShowZappedElement :365) is NOT part of this port (the
+/// async-class standing refusal). QUIRKS (probe b303_probe.js
+/// U2a-U2c): (1) the legs ride in LIST order, one per element
+/// (U2a); (2) the EMPTY list → ZERO legs (the query still fires
+/// once — U2b); (3) the selector rides VERBATIM into the query
+/// seam (U2c); (4) the attribute literals are VERBATIM
+/// («zen-zap-unhide», «true» — :367).
+pub fn sweep_set_unhide_attribute(
+    selector: &str,
+    query_selector_all: impl FnOnce(&str) -> Vec<u64>,
+    set_attribute: impl Fn(u64, &str, &str),
+) {
+    // JS: this.document.querySelectorAll(selector).forEach(element => {
+    //         element.setAttribute("zen-zap-unhide", "true");
+    //     });
+    for element in query_selector_all(selector) {
+        set_attribute(element, ZEN_ZAP_UNHIDE_ATTRIBUTE, "true");
+    }
+}
+
+// --- Q0684: forEach-строка tempHideZappedElement — внешний
+// (ZenBoostsChild.sys.mjs:376) ---
+
+/// Clean-room the OUTER `forEach` statement of `tempHideZappedElement`
+/// (`src/zen/boosts/actors/ZenBoostsChild.sys.mjs:376-380`, Q0684 —
+/// size 5): `this.#zappedElementsTempShown.forEach(selector => {
+/// this.document.querySelectorAll(selector).forEach(element => {
+/// element.removeAttribute("zen-zap-unhide"); }); });` — the
+/// NESTED double loop (the outer list is the HOST-SIDE state — it
+/// rides the argument slice; the inner statement is Q0685's own
+/// row, ported separately — the Q2727/Q2728 lambda-row split). The
+/// async host method (:375) is NOT part of this port. QUIRKS
+/// (probe b303_probe.js U3a-U3c): (1) the legs ride in the NESTED
+/// order — per selector, then per element (U3a); (2) the EMPTY
+/// list → ZERO legs AND ZERO queries (U3b); (3) the remove
+/// literal is ONE argument («zen-zap-unhide» — removeAttribute
+/// takes NO value — the set-side differential, U3c); (4) the
+/// per-selector query fires once per list member (U3a). NOTE:
+/// the body shape is NEAR to sweep_remove_unhide_per_selector
+/// (Q0685) by construction — the two JS rows overlap textually
+/// (the inner statement lives inside the outer arrow); both rows
+/// are queued and both ports are faithful (recorded).
+pub fn sweep_remove_unhide_attributes(
+    zapped_elements_temp_shown: &[&str],
+    query_selector_all: impl Fn(&str) -> Vec<u64>,
+    remove_attribute: impl Fn(u64, &str),
+) {
+    // JS: this.#zappedElementsTempShown.forEach(selector => { ... });
+    for selector in zapped_elements_temp_shown {
+        // JS: this.document.querySelectorAll(selector).forEach(element => {
+        //         element.removeAttribute("zen-zap-unhide");
+        //     });
+        for element in query_selector_all(selector) {
+            remove_attribute(element, ZEN_ZAP_UNHIDE_ATTRIBUTE);
+        }
+    }
+}
+
+// --- Q0685: forEach-строка tempHideZappedElement — внутренний
+// (ZenBoostsChild.sys.mjs:377) ---
+
+/// Clean-room the INNER `forEach` statement of `tempHideZappedElement`
+/// (`src/zen/boosts/actors/ZenBoostsChild.sys.mjs:377-379`, Q0685 —
+/// size 3): `this.document.querySelectorAll(selector).forEach(
+/// element => { element.removeAttribute("zen-zap-unhide"); });` —
+/// the single-selector sweep (the Q2727 forEach-STATEMENT
+/// precedent — the loop inside the port; the u64 element handles;
+/// the document HOST-SIDE). QUIRKS (probe b303_probe.js U4a-U4d):
+/// (1) the legs ride in LIST order (U4a); (2) the EMPTY list →
+/// ZERO legs, the query still fires ONCE (U4b); (3) the selector
+/// (including «») rides VERBATIM (U4c); (4) the query fires
+/// EXACTLY ONCE (U4d); (5) the remove literal is ONE argument
+/// (the set-side differential — :378).
+pub fn sweep_remove_unhide_per_selector(
+    selector: &str,
+    query_selector_all: impl FnOnce(&str) -> Vec<u64>,
+    remove_attribute: impl Fn(u64, &str),
+) {
+    // JS: this.document.querySelectorAll(selector).forEach(element => {
+    //         element.removeAttribute("zen-zap-unhide");
+    //     });
+    for element in query_selector_all(selector) {
+        remove_attribute(element, ZEN_ZAP_UNHIDE_ATTRIBUTE);
+    }
+}
