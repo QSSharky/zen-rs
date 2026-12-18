@@ -3544,3 +3544,142 @@ pub fn set_dot_pos(
         last_dot_set_pos: last_dot_written,
     }
 }
+
+// --- B288: the boost shuffle (Q0517 — the picker-family continuation:
+// --- ALL THREE callees DONE — setDotPos B287 / updateCurrentBoost /
+// --- updateAllVisuals B285; head_scan #25).
+
+/// Clean-room carrier of the `currentBoostData` writes performed by
+/// `shuffleBoost` (the B251 written-state convention; the
+/// on_theme_picker_click return precedent adapted).
+#[derive(Clone, Debug, PartialEq)]
+pub struct ShuffleBoostWritten {
+    /// `currentBoostData.fontFamily` — the resolveFontSlot result
+    /// (None = the JS null — the font NOT resolved).
+    pub font_family: Option<String>,
+    /// `currentBoostData.smartInvert` — the rand > 0.5 STRICT test.
+    pub smart_invert: bool,
+    /// `currentBoostData.autoTheme = false` — the CONSTANT write.
+    pub auto_theme: bool,
+    /// `currentBoostData.brightness` — the rand.
+    pub brightness: f64,
+    /// `currentBoostData.contrast` — the rand.
+    pub contrast: f64,
+    /// `currentBoostData.saturation` — the rand.
+    pub saturation: f64,
+    /// `currentBoostData.secondaryDotAngleDegDelta` — the
+    /// rand * 360 (written BEFORE the setDotPos call — the member
+    /// read chain documented in the port doc).
+    pub secondary_dot_angle_deg_delta: f64,
+    /// `currentBoostData.changeWasMade = true` — the CONSTANT write.
+    pub change_was_made: bool,
+}
+
+/// Clean-room port: the boost shuffle (`shuffleBoost()` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:1678`, Q0517 — size 29, SYNC,
+/// dom-flag, head #25): the RANDOM boost reshuffle — ALL THREE
+/// callees DONE (setDotPos B287 / updateCurrentBoost / updateAll-
+/// Visuals B285). QUIRKS pinned: (1) the RANDOM SLOT SELECTION is
+/// HOST-RESOLVED — the JS `commonFonts[Math.floor(Math.random() *
+/// commonFonts.length)]` reads the member + the host randomness
+/// source; the `font_slot` parameter carries the selected slot (the
+/// commonFonts array is the Q0463 NS getter — NOT embedded port-side
+/// — the future Q0463 port would duplicate the literal; the
+/// host-extract convention); (2) the RANDOM ORDER — the JS consumes
+/// EIGHT Math.random() calls IN ORDER (#1 slot, #2 smartInvert,
+/// #3 brightness, #4 contrast, #5 saturation, #6 delta, #7 dot-X,
+/// #8 dot-Y); the port receives SEVEN (the slot random rides the
+/// host resolution — the ORDER documented); (3) the smartInvert
+/// STRICT > 0.5 (the 0.5 literal → FALSE — probe H3); (4) the
+/// Math.round coords — `.round()` rides (the family precedent
+/// editor_ops.rs:1868-1870 — half-up == half-away on the positive
+/// domain; the NEGATIVE-HALF divergence DOCUMENTED: JS
+/// Math.round(-2.5) = -2 vs Rust -3 — measure-zero on the coord
+/// domain); (5) the delta literal `rand * 360` — written BEFORE the
+/// setDotPos call (the JS member-read chain — the B251 written-state
+/// convention LIMITATION documented: the host applies the writes
+/// after the return; the bare set_dot_pos seam does NOT carry the
+/// delta — the host-bridge phase resolves the apply-before-call
+/// order); (6) the LEG ORDER: fetchFontList() fires BEFORE the
+/// resolveFontSlot BODY (the outer call's args evaluate first —
+/// probe H1); (7) the fontFamily Option (the JS null — probe H6);
+/// (8) the autoTheme/changeWasMade CONSTANT writes. Probe
+/// b288_probe.js H1-H7 (25/25).
+#[allow(clippy::too_many_arguments)]
+pub fn shuffle_boost(
+    font_slot: &[&str],
+    rand_smart_invert: f64,
+    rand_brightness: f64,
+    rand_contrast: f64,
+    rand_saturation: f64,
+    rand_delta: f64,
+    rand_dot_x: f64,
+    rand_dot_y: f64,
+    fetch_font_list: impl FnOnce() -> Vec<String>,
+    resolve_font_slot: impl FnOnce(&[&str], &[&str]) -> Option<String>,
+    query_gradient: impl FnOnce() -> u64,
+    get_bounding_rect: impl FnOnce(u64) -> (f64, f64, f64, f64),
+    set_dot_pos: impl FnOnce(f64, f64, bool),
+    update_current_boost: impl FnOnce(),
+    update_all_visuals: impl FnOnce(),
+) -> ShuffleBoostWritten {
+    // JS: const commonFonts = this.commonFonts;
+    //     const slot = commonFonts[Math.floor(Math.random() *
+    //     commonFonts.length)]; — the SELECTION host-resolved (the
+    //     font_slot parameter — the port doc (1)).
+    // JS: this.currentBoostData.fontFamily = this.resolveFontSlot(
+    //     slot, this.fetchFontList()); — the ARG evaluation order:
+    //     fetchFontList() FIRST (the leg), then the resolve call
+    //     (the port doc (6)); the Vec<String> -> &[&str] conversion
+    //     is host-neutral.
+    let installed = fetch_font_list();
+    let installed_refs: Vec<&str> = installed.iter().map(String::as_str).collect();
+    let font_family = resolve_font_slot(font_slot, &installed_refs);
+    // JS: this.currentBoostData.smartInvert = Math.random() > 0.5;
+    //     — the STRICT > (the 0.5 literal -> FALSE — probe H3).
+    let smart_invert = rand_smart_invert > 0.5;
+    // JS: this.currentBoostData.autoTheme = false; — the CONSTANT.
+    let auto_theme = false;
+    // JS: this.currentBoostData.brightness = Math.random();
+    //     this.currentBoostData.contrast = Math.random();
+    //     this.currentBoostData.saturation = Math.random(); — the
+    //     THREE rands IN ORDER (the port doc (2)).
+    let brightness = rand_brightness;
+    let contrast = rand_contrast;
+    let saturation = rand_saturation;
+    // JS: const gradient = this.doc.querySelector(
+    //     ".zen-boost-color-picker-gradient"); — null = HOST
+    //     PRECONDITION (TypeError on getBoundingClientRect).
+    let gradient = query_gradient();
+    // JS: const rect = gradient.getBoundingClientRect();
+    let rect = get_bounding_rect(gradient);
+    // JS: this.currentBoostData.secondaryDotAngleDegDelta =
+    //     Math.random() * 360; — the LITERAL 360 (the port doc (5)).
+    let secondary_dot_angle_deg_delta = rand_delta * 360.0;
+    // JS: this.setDotPos(
+    //     Math.round(rect.left + Math.random() * rect.width),
+    //     Math.round(rect.top + Math.random() * rect.height),
+    //     true); — the coords computed PORT-SIDE (the rect + the
+    //     rands); Math.round rides .round() (the port doc (4)); the
+    //     animate literal TRUE (the call-site constant).
+    let dot_x = (rect.0 + rand_dot_x * rect.2).round();
+    let dot_y = (rect.1 + rand_dot_y * rect.3).round();
+    set_dot_pos(dot_x, dot_y, true);
+    // JS: this.currentBoostData.changeWasMade = true; — the CONSTANT.
+    let change_was_made = true;
+    // JS: this.updateCurrentBoost(); this.updateAllVisuals(); — the
+    //     TWO follow-ups IN ORDER (ALL DONE ports).
+    update_current_boost();
+    update_all_visuals();
+    // The written-state return (B251): the currentBoostData writes.
+    ShuffleBoostWritten {
+        font_family,
+        smart_invert,
+        auto_theme,
+        brightness,
+        contrast,
+        saturation,
+        secondary_dot_angle_deg_delta,
+        change_was_made,
+    }
+}
