@@ -80,7 +80,8 @@ pub fn send_zap_bar_update(
 /// Fixed actor-query message name used by `addZapSelector` (observed
 /// constant, `ZenBoostsChild.sys.mjs:328`; the same name is also used by
 /// the sibling `clearZapSelectors` `:342` and `removeZapSelector` `:357` —
-/// separate queue positions, not modeled here).
+/// separate queue positions — modeled in B301 (clear_zap_selectors /
+/// remove_zap_selector below)).
 const ZAP_SELECTOR_MESSAGE: &str = "ZenBoost:ZapSelector";
 
 /// Fixed `action` field of the `addZapSelector` payload (observed constant,
@@ -278,4 +279,171 @@ pub fn send_to_zap_bar<D>(name: &str, data: D, send_async_message: impl FnOnce(&
     //     // Actor already destroyed.
     // }
     send_async_message(name, data);
+}
+
+// --- B301: the zap-selector message trio (Q0679/Q0680/Q0669) ---
+
+// --- Q0679: clearZapSelectors (ZenBoostsChild.sys.mjs:340) ---
+
+/// The fixed action of the `clearZapSelectors` payload (observed
+/// constant, `ZenBoostsChild.sys.mjs:343`: `action: «clear»`).
+const ZAP_SELECTOR_CLEAR_ACTION: &str = "clear";
+
+/// The fixed selector of the `clearZapSelectors` payload (observed
+/// constant, `ZenBoostsChild.sys.mjs:344`: `selector: «*»` — the
+/// wildcard clear-all).
+const ZAP_SELECTOR_CLEAR_SELECTOR: &str = "*";
+
+/// Observed payload object `{ action, selector, domain, mode, selectors }`
+/// built by `clearZapSelectors` (`ZenBoostsChild.sys.mjs:342-348`).
+/// Only the five observed fields are carried; no other members are
+/// fabricated. DIFFERENTIAL vs the add-payload (:328-333 — four
+/// fields): the FIVE-field shape + the wildcard selector + the
+/// clear-list.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ZapSelectorClearPayload<'a> {
+    /// Observed field `action` (the fixed `"clear"` action).
+    pub action: &'a str,
+    /// Observed field `selector` (the fixed wildcard `"*"`).
+    pub selector: &'a str,
+    /// Observed field `domain` (from the private `#hostWithoutPort`
+    /// getter; JS `undefined` → `None`; rides RAW — NO falsy guard
+    /// here, unlike get_zap_selectors — probe U1d/U1e).
+    pub domain: Option<&'a str>,
+    /// Observed field `mode` (`"zap"` or `"focus"`; required param —
+    /// NO default — probe U1f).
+    pub mode: &'a str,
+    /// Observed field `selectors` (JS default `null` → `None`; the
+    /// clear-list array otherwise — `[]` (empty) is DISTINCT from
+    /// `null` — probe U1c).
+    pub selectors: Option<&'a [&'a str]>,
+}
+
+/// Clean-room `clearZapSelectors(mode, selectors = null)`
+/// (`src/zen/boosts/actors/ZenBoostsChild.sys.mjs:340-349`, Q0679 —
+/// size 10): the wildcard selector-clear sender — the
+/// `#hostWithoutPort` read is HOST-SIDE (domain rides RAW — NO
+/// guard); the payload `{ action: «clear», selector: «*», domain,
+/// mode, selectors }` — the action + the wildcard selector are
+/// port-side VERBATIM constants; the message name is the SHARED
+/// `ZAP_SELECTOR_MESSAGE` (the B033 add-port noted the siblings —
+/// this port + remove_zap_selector CLOSE that loop). QUIRKS (probe
+/// b301_probe.js U1a-U1f): (1) the `selectors` default null → None;
+/// `[]` rides DISTINCT (U1a/U1c); (2) the domain rides RAW
+/// (undefined/«» — no falsy guard — U1d/U1e); (3) mode is REQUIRED
+/// (no default — U1f); (4) NO return (undefined).
+pub fn clear_zap_selectors(
+    mode: &str,
+    selectors: Option<&[&str]>,
+    domain: Option<&str>,
+    send_query: impl FnOnce(&str, ZapSelectorClearPayload),
+) {
+    // JS: this.sendQuery("ZenBoost:ZapSelector", { action: "clear",
+    //     selector: "*", domain, mode, selectors });
+    send_query(
+        ZAP_SELECTOR_MESSAGE,
+        ZapSelectorClearPayload {
+            action: ZAP_SELECTOR_CLEAR_ACTION,
+            selector: ZAP_SELECTOR_CLEAR_SELECTOR,
+            domain,
+            mode,
+            selectors,
+        },
+    );
+}
+
+// --- Q0680: removeZapSelector (ZenBoostsChild.sys.mjs:355) ---
+
+/// The fixed action of the `removeZapSelector` payload (observed
+/// constant, `ZenBoostsChild.sys.mjs:358`: `action: «remove»`).
+const ZAP_SELECTOR_REMOVE_ACTION: &str = "remove";
+
+/// Observed payload object `{ action, selector, domain, mode }` built
+/// by `removeZapSelector` (`ZenBoostsChild.sys.mjs:357-362`) — the
+/// FOUR-field shape (the add-payload differential: the action value
+/// «remove»). Only the four observed fields are carried; no other
+/// members are fabricated.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ZapSelectorRemovePayload<'a> {
+    /// Observed field `action` (the fixed `"remove"` action).
+    pub action: &'a str,
+    /// Observed field `selector` (the selector to remove — rides RAW,
+    /// «» + specials included — probe U2c/U2e).
+    pub selector: &'a str,
+    /// Observed field `domain` (from the private `#hostWithoutPort`
+    /// getter; JS `undefined` → `None`; rides RAW — NO falsy guard —
+    /// probe U2d).
+    pub domain: Option<&'a str>,
+    /// Observed field `mode` (`"zap"` or `"focus"`; the JS default
+    /// `"zap"` → `DEFAULT_ZAP_MODE` — probe U2b).
+    pub mode: &'a str,
+}
+
+/// Clean-room `removeZapSelector(selector, mode = «zap»)`
+/// (`src/zen/boosts/actors/ZenBoostsChild.sys.mjs:355-363`, Q0680 —
+/// size 9): the single-selector remove sender — the
+/// `#hostWithoutPort` read is HOST-SIDE (domain rides RAW); the
+/// payload `{ action: «remove», selector, domain, mode }` — the
+/// action is a port-side VERBATIM constant; the message name is the
+/// SHARED `ZAP_SELECTOR_MESSAGE` (the B033-loop closer, as above);
+/// the mode default «zap» reuses the ported `DEFAULT_ZAP_MODE` (the
+/// add-port precedent — `unwrap_or`). QUIRKS (probe
+/// b301_probe.js U2a-U2e): (1) the mode default (U2b); (2) the
+/// selector rides RAW («» + specials — U2c/U2e); (3) the domain
+/// rides RAW (no guard — U2d); (4) NO return (undefined).
+pub fn remove_zap_selector(
+    selector: &str,
+    domain: Option<&str>,
+    mode: Option<&str>,
+    send_query: impl FnOnce(&str, ZapSelectorRemovePayload),
+) {
+    // JS: this.sendQuery("ZenBoost:ZapSelector", { action: "remove",
+    //     selector, domain, mode }); — the mode default «zap».
+    send_query(
+        ZAP_SELECTOR_MESSAGE,
+        ZapSelectorRemovePayload {
+            action: ZAP_SELECTOR_REMOVE_ACTION,
+            selector,
+            domain,
+            mode: mode.unwrap_or(DEFAULT_ZAP_MODE),
+        },
+    );
+}
+
+// --- Q0669: getZapSelectors (ZenBoostsChild.sys.mjs:206) ---
+
+/// Fixed actor-query message name used by `getZapSelectors`
+/// (observed constant, `ZenBoostsChild.sys.mjs:212`).
+const GET_ZAP_SELECTORS_MESSAGE: &str = "ZenBoost:GetZapSelectors";
+
+/// Clean-room `getZapSelectors()` (`src/zen/boosts/actors/
+/// ZenBoostsChild.sys.mjs:206-213`, Q0669 — size 8): the selectors
+/// fetch — the `#hostWithoutPort` read is HOST-SIDE (domain:
+/// Option<&str>); the `if (!domain) { return null; }` GUARD is the
+/// FALSY mirror (None / «» → the null return — the B238 truthiness
+/// family — probe U3b/U3c); the valid path returns the sendQuery
+/// result — the JSDoc-documented Promise (:203-204) rides as the
+/// OPAQUE u64 handle carrier (the mission handle precedent); the
+/// message name + the domain ride VERBATIM (probe U3d/U3f). The
+/// seam shape mirrors the family (add_zap_selector Q0678 —
+/// (name, arg)); here the second argument is the PLAIN domain
+/// string (the payload-object differential — probe U3a). QUIRKS:
+/// (1) the falsy guard — ZERO query legs on the null path
+/// (U3b/U3c); (2) the handle passthrough (U3e). This is a PUBLIC
+/// method (no `#`) — the name rides as-is.
+pub fn get_zap_selectors(
+    domain: Option<&str>,
+    send_query: impl FnOnce(&str, &str) -> u64,
+) -> Option<u64> {
+    // JS: const domain = this.#hostWithoutPort; if (!domain) {
+    //     return null;
+    // }
+    let d = match domain {
+        Some(d) if !d.is_empty() => d,
+        // The FALSY mirror — the null return (the query NEVER runs).
+        _ => return None,
+    };
+    // JS: return this.sendQuery("ZenBoost:GetZapSelectors", domain);
+    // — the Promise result rides as the opaque handle.
+    Some(send_query(GET_ZAP_SELECTORS_MESSAGE, d))
 }

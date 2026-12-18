@@ -19,9 +19,10 @@ mod tests {
 }
 
 pub use child_ops::{
-    add_zap_selector, handle_zap_event, host_without_port, is_zap_mode_enabled,
-    on_picker_selection, send_notify, send_to_zap_bar, send_zap_bar_update, NotifyPayload,
-    ZapBarEntry, ZapBarUpdatePayload, ZapEvent, ZapSelectorAddPayload,
+    add_zap_selector, clear_zap_selectors, get_zap_selectors, handle_zap_event, host_without_port,
+    is_zap_mode_enabled, on_picker_selection, remove_zap_selector, send_notify, send_to_zap_bar,
+    send_zap_bar_update, NotifyPayload, ZapBarEntry, ZapBarUpdatePayload, ZapEvent,
+    ZapSelectorAddPayload, ZapSelectorClearPayload, ZapSelectorRemovePayload,
 };
 pub use editor_ops::{
     add_picker_observer, append_code, common_fonts, delete_boost, disable_all_pickers,
