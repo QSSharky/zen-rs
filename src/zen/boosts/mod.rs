@@ -105,6 +105,7 @@ pub use zap_dissolve::{
     set_uniform1f, to_ndc, GlVec2, GlVec4, Mat2, Shader, UniformLocation,
 };
 pub use zap_overlay_ops::{
-    cancel_zap, end_zap_preview, for_each, handle_event, handle_select_component_select, mode,
-    on_zap_update, tear_down, teardown_for_each, unzap, ZapOverlay,
+    cancel_zap, end_zap_preview, for_each, get_next_dissolve_effect, handle_event,
+    handle_select_component_select, mode, on_zap_update, preview_zap, tear_down, teardown_for_each,
+    unzap, update_zap_list, ZapOverlay,
 };
