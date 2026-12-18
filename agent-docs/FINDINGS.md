@@ -6143,3 +6143,69 @@
 - **Бэкап**: pre_b239_20261218_1019 (zen_window_sync.rs +
   mod.rs + доки + RESTORE_HEAD 03e0d4e — ДО правок; шаги
   процедуры — шаг в шаг).
+
+## B240 (2026-12-18): ZenLibraryDownloadsSection.mjs download-actions квинтуплет Q1561+Q1563+Q1565+Q1566+Q1569 — 5 портов / 1 файл (СУЩЕСТВУЮЩИЙ модуль sections/downloads.rs; :395/:419/:437/:445/:473)
+
+- **Порты**: 5 порта DONE — размеры 6/5/7/6/6 (секция «//
+  Actions» :395–:478 подряд — QUESTIONS #35); порты добавлены
+  в существующий src/zen/library/sections/downloads.rs
+  (модуль уже нёс hasFile/file/opensWhenDone-порты —
+  внутрисемейное расширение; mod.rs БЕЗ правок — glob несёт все
+  пять имён). show_in_folder (:395 — !#hasFile FALSY-guard
+  (guard-true → file-нога ДО show-ноги — аргумент
+  вычисляется первым; guard-false → срабатывает только guard-нога) +
+  lazy.DownloadsCommon.showDownloadedFile(path) — path-хендл
+  из file-ноги; ноги 1/3). toggle_open_when_done (:419 —
+  четырёхшаговый порядок read→w1(отрицание)→w2(ТОТ ЖЕ знак —
+  readback только что записанного поля)→requestUpdate;
+  download-хендл host-resolved; нога request_update —
+  последняя). cancel_download (:437 — пять звеньев:
+  cancel→catchNoop(ПУСТОЙ catch — fire-and-forget)→remove→
+  catchConsole→finally; catch-цепочка ПРОТЯГИВАЕТ handle в
+  finally-ногу; тело refresh-колбэка host-side — async-тайминг;
+  очередь easy=yes — конвенция B239). open_download (:445 —
+  !#hasFile-guard + openDownload-нога с VERBATIM-литералом
+  { openWhere: "tab" } — port-side «tab» через шов-аргумент;
+  ноги 1/2). delete_download_file (:473 — deleteDownloadFiles-
+  нога с (download, clearHistoryOnDelete — PLAIN-значение, НЕ
+  нога, serialize_tab-прецедент) + catch-прикрепление; ноги 2).
+- **NAME TWIN**: toggleOpenWhenDone — виджет-сторона (Q1479)
+  уже носит то же канонное имя; явный виджет-биндинг уровня
+  library shadows glob-секций (прецедент B174/B189/B190 —
+  opens_when_done/join_status-двойники уже сосуществуют в той
+  же паре модулей); downloads-порт достигается полным путём
+  модуля; тест-бин импортирует полный путь. БУДУЩИЙ TWIN
+  (записано): виджет Q1477 cancelDownload — при порте коллизия
+  по паттерну module-path.
+- **DEFERRED (QUESTIONS #35)**: остаток DownloadsSection —
+  Q1564 onRowClick (s=11 dom) / Q1567 copyFile (s=16 dom+ffi) /
+  Q1570 isActionShown (s=12) / Q1571 isActionEnabled (s=24) /
+  Q1572 doAction (s=31 dom) / Q1573 onDragStart (s=14 ffi) /
+  Q1574 buildMenu (s=31 dom) / Q1575 addEventListener (s=3 —
+  generic-имя) / Q1576 openMenu (s=24 dom) / Q1577–Q1579
+  render-хвост (s=21/16/18) / Q1553 computeVisible (s=21) /
+  Q1559 finishedStatus (s=34 ffi) / Q1560 statusText (s=29).
+- **Врата B240** (префикс «кнехт» перед каждым пунктом —
+  тридцать четвёртая структура): кнехт fmt чист + fmt --check;
+  кнехт check 119 (нулевая дельта); кнехт clippy 192 по
+  конвенции (нулевая дельта СРАЗУ — без самофиксов); кнехт
+  suite 7670/0 (967 бинов); кнехт audit ×3 identical +5 флипов
+  (ровно 5 up, 0 down); кнехт cp 47.23%; кнехт audit 3
+  allowed + deny ok; кнехт network 0 + self-test ok; кнехт
+  originals 0/0; кнехт deepscan UNIQ==baseline8 + bad пусто;
+  кнехт dup default 0; кнехт --check-function ×5 — выходы
+  нулевые, дублей не сыскано.
+- **Проба**: b240_probe.js (Node v24) — PROBE_OK сразу (пять
+  моделей: guard+file/show; четырёхшаговый toggle с readback;
+  пятизвенная cancel-цепочка; guard+«tab»-литерал; delete+catch;
+  purity-руки ×1000).
+- **Уроки**: (1) async fire-and-forget цепочки (.catch/.finally)
+  — конвенция B239 легитимна и внутри easy-кластера (очередь
+  сама помечает easy=yes); (2) name-twin между модулями —
+  explicit-shadow glob (виджет-биндинг) + полный путь модуля —
+  проверенный паттерн той же пары модулей (opens_when_done/
+  join_status); (3) generic-имена (addEventListener) — не
+  тянуть в однородный кластер без проверки коллизий.
+- **Бэкап**: pre_b240_20261218_1030 (downloads.rs +
+  sections/mod.rs + library/mod.rs + доки + RESTORE_HEAD
+  1d0871b — ДО правок; порядок шагов не нарушен).

@@ -601,3 +601,163 @@ pub fn opens_when_done(download: DownloadsOpenState) -> bool {
     // JS: return !download.stopped && !!download.launchWhenSucceeded;
     !download.stopped && download.launch_when_succeeded
 }
+
+// --- B240: the "// Actions" section quintuplet (:395-:478) ---
+
+// --- Q1561: showInFolder (ZenLibraryDownloadsSection.mjs:395) ---
+
+/// Clean-room port: the show-in-folder action (`#showInFolder
+/// (download)`, `src/zen/library/sections/ZenLibraryDownloads
+/// Section.mjs:395-400`, Q1561 — size 6): the `!this.#hasFile
+/// (download)` FALSY guard (guard-true path → the file leg THEN
+/// the show leg — the `#file` ARGUMENT evaluates first, JS left
+/// -to-right; in-family Q1547 `file` — via seam, the B233/B238
+/// convention; guard-false → the guard leg ONLY) + the
+/// `lazy.DownloadsCommon.showDownloadedFile(<path>)` leg (the
+/// path handle flows from the file leg). The `lazy` ImportKeeper
+/// entry DownloadsCommon (`:28-29`) is host-side. The leading
+/// -`#` private convention is DROPPED (B171). Legs: 1 (guard
+/// -false: has) / 3 (guard-true: has+file+show) (probe
+/// b240_probe.js P1 witnesses).
+pub fn show_in_folder(
+    download: u64,
+    has_file: impl FnOnce(u64) -> bool,
+    file: impl FnOnce(u64) -> u64,
+    show_downloaded_file: impl FnOnce(u64),
+) {
+    // JS: if (!this.#hasFile(download)) { return; } — the guard
+    // leg (the in-family Q1546 port rides the seam).
+    if !has_file(download) {
+        return;
+    }
+    // JS: lazy.DownloadsCommon.showDownloadedFile(this.#file(download));
+    // — the #file leg FIRST (the argument), then the show leg.
+    let path = file(download);
+    show_downloaded_file(path);
+}
+
+// --- Q1563: toggleOpenWhenDone (ZenLibraryDownloadsSection.mjs:419) ---
+
+/// Clean-room port: the open-when-done toggler — the DOWNLOADS
+/// -section position (`#toggleOpenWhenDone(download)`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:419-423`,
+/// Q1563 — size 5): the FOUR-step order — read → write1
+/// (negated) → write2 (SAME negated value — the READBACK of the
+/// just-written field) → requestUpdate. The download handle is
+/// host-resolved; the field names (launchWhenSucceeded /
+/// _launchedFromPanel) are documented seam semantics (the
+/// underscored field is a host-side member). NAME TWIN: the
+/// widget-side twin (Q1479 — ZenLibraryWidget.sys.mjs:346; its
+/// last leg is #updateList vs requestUpdate HERE) — the
+/// canonical name is shared across the two modules; the
+/// library-level explicit widget binding shadows the sections
+/// glob (the B174/B189/B190 pattern) — this port is reached via
+/// its FULL module path. The leading-`#` convention is DROPPED
+/// (B171). Legs: 4 in the EXACT order (read→w1→w2→req) (probe
+/// b240_probe.js P2 witnesses).
+pub fn toggle_open_when_done(
+    read_launch_when_succeeded: impl FnOnce() -> bool,
+    write_launch_when_succeeded: impl FnOnce(bool),
+    write_launched_from_panel: impl FnOnce(bool),
+    request_update: impl FnOnce(),
+) {
+    // JS: download.launchWhenSucceeded = !download.launchWhenSucceeded;
+    // — the NEGATION of the current value.
+    let toggled = !read_launch_when_succeeded();
+    write_launch_when_succeeded(toggled);
+    // JS: download._launchedFromPanel = download.launchWhenSucceeded;
+    // — the readback of the JUST-WRITTEN value (the SAME bool).
+    write_launched_from_panel(toggled);
+    // JS: this.requestUpdate(); — LAST.
+    request_update();
+}
+
+// --- Q1565: cancelDownload (ZenLibraryDownloadsSection.mjs:437) ---
+
+/// Clean-room port: the cancel action (`#cancelDownload
+/// (download)`, `src/zen/library/sections/ZenLibraryDownloads
+/// Section.mjs:437-443`, Q1565 — size 7): statement 1 —
+/// `download.cancel().catch(() => {})` (the EMPTY catch — fire
+/// -and-forget; the queue marks the position easy — the B239
+/// async-convention models the chain as the leg sequence; the
+/// Promise wrapper is host-side); statement 2 —
+/// `download.removePartialData().catch(console.error).finally
+/// (() => download.target.refresh())` — the catch-chained
+/// handle THREADS into the finally attach (the refresh callback
+/// body is host-side — async timing; the seam name documents
+/// the payload). Legs: 5 in the EXACT order (cancel→catchNoop
+/// →remove→catchConsole→finally) (probe b240_probe.js P3
+/// witnesses). The leading-`#` convention is DROPPED (B171).
+pub fn cancel_download(
+    download: u64,
+    cancel: impl FnOnce(u64) -> u64,
+    catch_noop: impl FnOnce(u64),
+    remove_partial: impl FnOnce(u64) -> u64,
+    catch_console: impl FnOnce(u64) -> u64,
+    finally_target_refresh: impl FnOnce(u64),
+) {
+    // JS: download.cancel().catch(() => {}); — the cancel leg
+    // then the EMPTY catch attach (the result discards).
+    let cancelled = cancel(download);
+    catch_noop(cancelled);
+    // JS: download.removePartialData().catch(console.error)
+    //   .finally(() => download.target.refresh());
+    let removed = remove_partial(download);
+    let chained = catch_console(removed);
+    finally_target_refresh(chained);
+}
+
+// --- Q1566: openDownload (ZenLibraryDownloadsSection.mjs:445) ---
+
+/// Clean-room port: the open action (`#openDownload(download)`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:445-450`,
+/// Q1566 — size 6): the `!this.#hasFile(download)` FALSY guard
+/// (early return — guard leg ONLY) + the `lazy.DownloadsCommon
+/// .openDownload(download, { openWhere: "tab" })` leg — the
+/// VERBATIM options literal: the port-side «tab» string flows
+/// through the seam as the ARGUMENT (the key `openWhere` is
+/// documented host-side — the B237 log-template precedent). The
+/// leading-`#` convention is DROPPED (B171). Legs: 1 (guard
+/// -false: has) / 2 (guard-true: has+open) (probe b240_probe.js
+/// P4 witnesses).
+pub fn open_download(
+    download: u64,
+    has_file: impl FnOnce(u64) -> bool,
+    open: impl FnOnce(u64, &str),
+) {
+    // JS: if (!this.#hasFile(download)) { return; }
+    if !has_file(download) {
+        return;
+    }
+    // JS: lazy.DownloadsCommon.openDownload(download, { openWhere: "tab" });
+    // — the «tab» literal rides the seam as the argument.
+    open(download, "tab");
+}
+
+// --- Q1569: deleteDownloadFile (ZenLibraryDownloadsSection.mjs:473) ---
+
+/// Clean-room port: the delete-files action (`#deleteDownloadFile
+/// (download)`, `src/zen/library/sections/ZenLibraryDownloads
+/// Section.mjs:473-478`, Q1569 — size 6): the
+/// `lazy.DownloadsCommon.deleteDownloadFiles(download, lazy.
+/// DownloadsViewUI.clearHistoryOnDelete)` leg — the ambient flag
+/// `clearHistoryOnDelete` rides as a PLAIN value (the
+/// serialize_tab plain-read precedent — a value, NOT a leg; the
+/// JS left-to-right argument order carries it INTO the delete
+/// call) + the `.catch(console.error)` attach (the ambient
+/// rejection handler — host-side). Legs: 2 in the EXACT order
+/// (delete→catch) (probe b240_probe.js P5 witnesses). The
+/// leading-`#` convention is DROPPED (B171).
+pub fn delete_download_file(
+    download: u64,
+    clear_history_on_delete: bool,
+    delete_files: impl FnOnce(u64, bool) -> u64,
+    catch_console: impl FnOnce(u64),
+) {
+    // JS: lazy.DownloadsCommon.deleteDownloadFiles(download,
+    //   lazy.DownloadsViewUI.clearHistoryOnDelete) — the flag
+    // is a PLAIN read (a value).
+    let pending = delete_files(download, clear_history_on_delete);
+    // JS: .catch(console.error) — the ambient handler.
+    catch_console(pending);
+}
