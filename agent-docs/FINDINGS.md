@@ -5104,3 +5104,101 @@
   too_many_arguments ×2 (9-арг / 8-арг).
 - **Бэкап**: pre_b224_20261218_0652 (manager_lifecycle.rs + mod.rs
   + доки + RESTORE_HEAD 1f77d55); pre-порт дерево равно HEAD-коммиту.
+
+## B225 (2026-12-18): ZenGlanceManager.mjs create/animate/predicate family Q1207+Q1220+Q1259+Q1264+Q1291 — 5 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :73/:343/:1222/:1338/:1963)
+- **Порты**: create_detached_host (:73, s=15 — parseXULToFragment(XUL)-
+  нога (VERBATIM-шаблон — порт-собственная константа
+  ZEN_GLANCE_DETACHED_XUL :1180; прецедент ZEN_WELCOME_XUL;
+  `.firstElementChild` property-read host-side — хост передаёт
+  хэндл) + querySelector «.zen-glance-detached-backdrop» +
+  «click» addEventListener (closeDetachedGlance-делегация B224 —
+  lambda-тело host-wired) + getElementById «zen-main-app-wrapper» +
+  appendChild(host) — 5 ног; return = host-хэндл). create_browser_element
+  (:343, s=16 — createTabOptions B222-делегация + generateUuidv4 +
+  `_selected = true` + `existingTab ?? addTab(newURI(url).spec,
+  options)` ??-ветка (`.spec` property-read host-side; existing-tab
+  short-circuit пропускает НОВЫЕ 2 ноги) + configureNewTab B221 +
+  registerGlance + selectedTab-write — 6/8 ног; return =
+  `#currentBrowser` field-read (host-параметр — B221
+  finish_opening_glance-прецедент); 13-аргументный fn — allow
+  too_many_arguments). animate_sidebar_buttons (:1222, s=14 —
+  TRUTHINESS-гейт (None → 0 ног — B218-урок) + pointerEvents
+  «none» + animateSpring VERBATIM-литералы ({opacity: [1, 0]} +
+  {duration: 120, bounce: 0.25, fill: «forwards»} — шв несёт их
+  аргументами) + .then-регистрация (remove()-тело host-wired
+  async — квирк-запись) — 0/3 ноги). create_closing_data_from_original_position
+  (:1338, s=15 — PURE f64 БЕЗ ног: `parseFloat(x) || 0`
+  TRUTHINESS-зеркало (хост делает JS-faithful parseFloat; порт
+  зеркалит || 0 — 0/-0/NaN falsy → 0) + clientX = left - width/2;
+  clientY = top - height/2 (IEEE 754) + return-tuple (clientX,
+  clientY, width, height — JS-порядок полей)). is_activation_key_pressed
+  (:1963, s=14 — PURE bool БЕЗ ног: platform-тернар «macosx» →
+  «meta» else «ctrl» VERBATIM + split(+)/trim/toLowerCase +
+  «accel»-подстановка + Set insertion-order dedup (B222 name-set
+  прецедент) + modifiers-валидация («ctrl»/«alt»/«shift»/«meta»
+  VERBATIM-массив) + every-match (`event[keyKey] == wanted.has(key)`
+  — boolean == зеркало; undefined loose-equality-угол — хост-маппинг
+  в bool — квирк-запись)).
+- **onTabOpen DEFERRED (QUESTIONS #20)**: Q1283 onTabOpen (:1780) —
+  канон on_tab_open ЗАНЯТ (zen::folders + zen::compact_mode —
+  два существующих определения); кластерный слот заменён на
+  isActivationKeyPressed (s=14, flat, без DOM); onTabOpen — в
+  последующую итерацию с дискриминирующим именем после решения.
+- **ID-сверка**: флипы подтверждены по queue-строкам — Q1264
+  (createClosingData, s=15) + Q1291 (isActivationKeyPressed, s=14);
+  первоначальная догадка Q1273/Q1283 ИСПРАВЛЕНА до коммита (Q1273 =
+  removeParentBackground :1549 уже DONE; Q1283 = onTabOpen NOT_STARTED)
+  — док-комментарии портов + пробник поправлены.
+- **Кластер**: 5 порта; размеры 15/16/14/15/14 — flat-family-default
+  (QUESTIONS #20); определения единственны (#createDetachedHost 1 def
+  + callsite :102; #createBrowserElement 1 def + callsite :585;
+  #animateSidebarButtons 1 def + callsites :180/:1199;
+  #createClosingDataFromOriginalPosition 1 def + callsite :1307;
+  #isActivationKeyPressed 1 def + callsite :1946 — grep сверен);
+  createBrowserElement — одноимённая функция в engine/ExtensionParent
+  .sys.mjs ВНЕ ОЧЕРЕДИ (0 строк) — имя свободно.
+- **Аудит**: три прогона дали один побайтовый вывод; восходящих
+  переключений РОВНО 5 (Q1207/Q1220/Q1259/Q1264/Q1291); нисходящих 0;
+  DONE 940→945; NS — 2273→2268; citation_r4 711→716 (+5);
+  done_unique=194 + mirror_r2=20 — СТАБИЛЬНЫ. Атрибуция
+  manager_lifecycle.rs:1199/:1238/:1298/:1333/:1378 (константа
+  ZEN_GLANCE_DETACHED_XUL :1180; sed сверена; файл 1430 строк).
+- **compare-progress из корня**: 2655/1189/91/977/1666 (44.78%) —
+  Rust +5 (пять имён — все впервые в наборе); strict 91 остался на
+  месте (camel-split); нормализованных +5 (972→977).
+- **Тесты**: +45 тестов в 5 НОВЫХ бинах (900→905; suite 7102→7147/0):
+  девять тестов на функцию — in-test эталон + последовательность ног
+  + VERBATIM-литералы (XUL-шаблон побайтово (leading newline + 6/8/10-space
+  indents + trailing 4 spaces)/«click»/«zen-main-app-wrapper»/
+  «.zen-glance-detached-backdrop»/true/«none»/1:0:120:0.25:
+  forwards/«macosx»/«meta»/«ctrl»/«accel»/modifiers-массив) +
+  ??-ветка-углы (existing 6 ног vs add 8) + guard-углы (None → 0) +
+  f64-пины (-0.5/8; NaN/0/-0 → 0; mixed 4:5; 1e10-форма; inf —
+  НЕ falsy) + predicate-углы (platform-тернар ×2; validation
+  bogus/empty; trim+lowercase+dedup; multi-key; mismatch;
+  «macos » ≠ «macosx» EXACT ==) + XUL-байт-пин + literal-leg counts
+  + purity ×1000 + security (u64::MAX + zero + long-string 1000+).
+- **Врата B225** (префикс «этап» перед каждым пунктом — девятнадцатая
+  структура): этап fmt чист + fmt --check; этап check 119 (нулевая
+  дельта); этап clippy 192 — ПОСЛЕ фикса contains()-совета
+  (iter().any() → contains(&candidate) — dedup-цикл wanted);
+  этап suite 7147/0 (905 бинов); этап audit ×3 identical +5 флипов;
+  этап cp 44.78%; этап audit 3 allowed + deny ok; этап network 0 +
+  self-test ok; этап originals 0/0; этап deepscan UNIQ==baseline8 +
+  bad пусто; этап dup default 0; этап --check-function ×5 exit-0
+  dup=0.
+- **Проба**: b225_probe.js (Node v24) — PROBE_OK после одного
+  самофикса МОДЕЛИ до прогона (P2 existing-путь: 6 ног, не 7 — ??
+  short-circuit пропускает newURI+addTab; лишний concat-дубль
+  selectTab убран).
+- **Уроки**: (1) ID очереди — сверять по queue-строкам ДО написания
+  док-комментариев (догадка Q1273/Q1283 не совпала с реальными
+  Q1264/Q1291 — поймано аудитом флипов до коммита); (2) clippy
+  contains()-совет — dedup-цикл по Vec<String> (iter().any(|k| *k
+  == x) → contains(&x)); (3) CJK-ловушка — CJK-иероглифы проскользнули
+  в черновик QUESTIONS (поймано python-проверкой до коммита —
+  заменено на словесную форму); (4) E0308-паттерн не повторился
+  (швы create_browser_element сразу с return-хэндлами).
+- **Бэкап**: pre_b225_20261218_0703 (manager_lifecycle.rs + mod.rs
+  + доки + RESTORE_HEAD 24779ae); дерево до правок = HEAD-коммит
+  итерации.

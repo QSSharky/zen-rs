@@ -27,15 +27,17 @@ pub use manager_accessors::{
 // setter-side test binary reaches it via its FULL module path.
 pub use manager_easing::{ease_out_cubic, spring_ease};
 pub use manager_lifecycle::{
-    add_element_preview, configure_glance_elements, configure_new_tab,
+    add_element_preview, animate_sidebar_buttons, configure_glance_elements, configure_new_tab,
+    create_browser_element, create_closing_data_from_original_position, create_detached_host,
     create_glance_preview_element, create_new_overlay_buttons, create_tab_options, delete_glance,
     fill_overlay, finish_opening_glance, handle_element_preview, handle_zen_folder_pinning,
-    handle_zen_folder_pinning_for_split, image_bitmap_to_object_url, is_glance_load_allowed,
-    on_fullscreen_entered, on_location_change_open_glance, on_overlay_click, on_tab_close,
-    on_unload, open_glance_for_tab, prepare_glance_animation, prepare_glance_for_closing,
-    prepare_tab_for_full_open, quick_open_glance, register_glance, reset_glance_state,
-    set_animation_state, set_glance_states, setup_event_listeners, setup_glance_positioning,
-    setup_observers, setup_preferences, should_open_tab_in_glance,
+    handle_zen_folder_pinning_for_split, image_bitmap_to_object_url, is_activation_key_pressed,
+    is_glance_load_allowed, on_fullscreen_entered, on_location_change_open_glance,
+    on_overlay_click, on_tab_close, on_unload, open_glance_for_tab, prepare_glance_animation,
+    prepare_glance_for_closing, prepare_tab_for_full_open, quick_open_glance, register_glance,
+    reset_glance_state, set_animation_state, set_glance_states, setup_event_listeners,
+    setup_glance_positioning, setup_observers, setup_preferences, should_open_tab_in_glance,
+    ZEN_GLANCE_DETACHED_XUL,
 };
 // `manager_lifecycle::init` and `manager_lifecycle::observe` are
 // deliberately NOT flat re-exported: their canonical names collide

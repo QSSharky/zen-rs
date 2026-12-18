@@ -1162,3 +1162,269 @@ pub fn should_open_tab_in_glance(
     // (the leg; the result IS the return value).
     tab_domains_differ(owner, uri)
 }
+
+// --- B225: the create/animate/predicate family (ZenGlanceManager.mjs
+// --- :73/:343/:1222/:1338/:1963) — Q1207/Q1220/Q1259/Q1264/Q1291 —
+// --- 5 ports (tail of manager_lifecycle.rs). Sizes 15/16/14/15/14 —
+// --- у easy-прокси — flat-family default (QUESTIONS #20 precedent;
+// --- probe b225_probe.js PROBE_OK). onTabOpen (:1780) DEFERRED —
+// --- имя on_tab_open занято (zen::folders + zen::compact_mode —
+// --- коллизия канона; QUESTIONS #20 default).
+// --- The XUL verbatim: ZEN_GLANCE_DETACHED_XUL — порт-собственная
+// --- константа (прецедент ZEN_WELCOME_XUL в zen/welcome/startup.rs);
+// --- нога лога несёт литерал.
+
+/// The XUL fragment handed to `parseXULToFragment`
+/// (`ZenGlanceManager.mjs:74-81`), VERBATIM — the port owns it
+/// (the ZEN_WELCOME_XUL precedent — zen/welcome/startup.rs).
+pub const ZEN_GLANCE_DETACHED_XUL: &str = "
+      <html:div id=\"zen-glance-detached\">
+        <html:div class=\"zen-glance-detached-backdrop\"/>
+        <html:div class=\"browserContainer\">
+          <html:div class=\"browserStack\"/>
+        </html:div>
+      </html:div>
+    ";
+
+/// Clean-room port: the detached-host factory
+/// (`#createDetachedHost()` — `src/zen/glance/ZenGlanceManager.mjs:73`,
+/// Q1207 — size 15): the parseXULToFragment(XUL) leg (the VERBATIM
+/// template — the port-owned constant; the `.firstElementChild`
+/// property read is host-side — the host passes the resolved host
+/// handle) + the querySelector «.zen-glance-detached-backdrop» + the
+/// «click» addEventListener (the closeDetachedGlance delegation —
+/// B224 sibling) + the getElementById «zen-main-app-wrapper» + the
+/// appendChild(host) — 5 legs (probe P1); the return value is the
+/// host handle. The leading-`#` dropped (B171).
+pub fn create_detached_host(
+    detached_host: u64,
+    parse_xul: impl FnOnce(&str) -> u64,
+    query_selector: impl FnOnce(u64, &str) -> u64,
+    add_event_listener: impl FnOnce(u64, &str),
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    append_child: impl FnOnce(u64, u64),
+) -> u64 {
+    // JS: window.MozXULElement.parseXULToFragment(`...`).firstElementChild
+    // — the VERBATIM template leg (the port owns the constant; the
+    // property read is host-side — the host resolves the handle).
+    parse_xul(ZEN_GLANCE_DETACHED_XUL);
+    // JS: host.querySelector(".zen-glance-detached-backdrop")
+    // .addEventListener("click", () => this.closeDetachedGlance());
+    // — the backdrop query + the «click» registration (the lambda
+    // body = the B224 close-detached delegation — host-wired).
+    let backdrop = query_selector(detached_host, ".zen-glance-detached-backdrop");
+    add_event_listener(backdrop, "click");
+    // JS: document.getElementById("zen-main-app-wrapper").appendChild(host);
+    // — the wrapper query + the host append.
+    let wrapper = get_element_by_id("zen-main-app-wrapper");
+    append_child(wrapper, detached_host);
+    // JS: return host;
+    detached_host
+}
+
+/// Clean-room port: the browser-element creator
+/// (`#createBrowserElement(data, currentTab, existingTab = null)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:343`, Q1220 — size 16):
+/// the createTabOptions (B222 delegation) + generateUuidv4 + the
+/// `_selected = true` field write + the `existingTab ??
+/// gBrowser.addTab(Services.io.newURI(url).spec, newTabOptions)`
+/// ??-branch (the `.spec` property read is host-side) + the
+/// configureNewTab (B221 delegation) + registerGlance + the
+/// `gBrowser.selectedTab = newTab` write — 6/8 legs (probe P2
+/// witnesses) + the return `this.#currentBrowser` field read
+/// (host-side parameter — the B221 finish_opening_glance precedent).
+/// The leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn create_browser_element(
+    url: &str,
+    current_tab: u64,
+    data: u64,
+    existing_tab: Option<u64>,
+    current_browser: u64,
+    create_tab_options: impl FnOnce(u64, u64) -> u64,
+    generate_uuid: impl FnOnce() -> u64,
+    set_tab_selected: impl FnOnce(u64, bool),
+    new_uri: impl FnOnce(&str) -> u64,
+    add_tab: impl FnOnce(u64, u64) -> u64,
+    configure_new_tab: impl FnOnce(u64, u64, u64),
+    register_glance: impl FnOnce(u64, u64, u64),
+    select_tab: impl FnOnce(u64),
+) -> u64 {
+    // JS: const url = data.url; — the host-side read (the port
+    // receives the url string parameter).
+    // JS: const newTabOptions = this.#createTabOptions(currentTab, data);
+    // — the B222 factory DELEGATION (the seam).
+    let new_tab_options = create_tab_options(current_tab, data);
+    // JS: const newUUID = gZenUIManager.generateUuidv4();
+    let new_uuid = generate_uuid();
+    // JS: currentTab._selected = true; — the VERBATIM true field
+    // write.
+    set_tab_selected(current_tab, true);
+    // JS: const newTab = existingTab ?? gBrowser.addTab(Services.io
+    // .newURI(url).spec, newTabOptions); — the ??-branch (the
+    // existing tab short-circuits BOTH the newURI and the addTab
+    // legs; the `.spec` property read is host-side — the host
+    // wires it into the add_tab call).
+    let new_tab = match existing_tab {
+        Some(existing) => existing,
+        None => {
+            let uri = new_uri(url);
+            add_tab(uri, new_tab_options)
+        }
+    };
+    // JS: this.#configureNewTab(newTab, currentTab, newUUID); —
+    // the B221 delegation (the seam).
+    configure_new_tab(new_tab, current_tab, new_uuid);
+    // JS: this.#registerGlance(newTab, currentTab, newUUID);
+    register_glance(new_tab, current_tab, new_uuid);
+    // JS: gBrowser.selectedTab = newTab; — the field write (the
+    // gBrowser global is implicit host-side).
+    select_tab(new_tab);
+    // JS: return this.#currentBrowser; — the field read (host-side
+    // parameter — returned verbatim).
+    current_browser
+}
+
+/// Clean-room port: the sidebar-buttons animator
+/// (`#animateSidebarButtons(sidebarButtons)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1222`, Q1259 — size 14):
+/// the TRUTHINESS guard (None → ZERO legs — the B218 lesson) + the
+/// pointerEvents «none» write + the animateSpring (the VERBATIM
+/// keyframe pair {opacity: [1, 0]} + the options triple
+/// {duration: 120, bounce: 0.25, fill: «forwards»}) + the .then
+/// registration (the remove() body is host-wired async — FINDINGS
+/// quirk) — 0/3 legs (probe P3 witnesses). The leading-`#` dropped
+/// (B171).
+pub fn animate_sidebar_buttons(
+    sidebar_buttons: Option<u64>,
+    set_pointer_events: impl FnOnce(u64, &str),
+    animate_spring: impl FnOnce(u64, f64, f64, f64, f64, &str) -> u64,
+    promise_then: impl FnOnce(u64),
+) {
+    // JS: if (sidebarButtons) { ... } — the TRUTHINESS guard (None
+    // → ZERO legs — the B218 truthiness lesson).
+    let Some(buttons) = sidebar_buttons else {
+        return;
+    };
+    // JS: sidebarButtons.style.pointerEvents = "none"; — the
+    // VERBATIM value.
+    set_pointer_events(buttons, "none");
+    // JS: gZenUIManager.animateSpring(sidebarButtons, { opacity:
+    // [1, 0] }, { duration: 120, bounce: 0.25, fill: "forwards" })
+    // — the VERBATIM literals (the keyframe pair + the options
+    // triple — the port owns them; the seam carries them as args).
+    let promise = animate_spring(buttons, 1.0, 0.0, 120.0, 0.25, "forwards");
+    // JS: .then(() => { sidebarButtons.remove(); }); — the THEN
+    // registration (the remove() body executes on resolve —
+    // host-wired async; FINDINGS quirk note).
+    promise_then(promise);
+}
+
+/// Clean-room port: the closing-data creator
+/// (`#createClosingDataFromOriginalPosition(originalPosition)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1338`, Q1264 — size 15):
+/// PURE f64 (no legs — the B221 finish_opening_glance precedent):
+/// the `parseFloat(x) || 0` TRUTHINESS mirror (the host performs
+/// the JS-faithful parseFloat; the port mirrors `|| 0` — 0/-0/NaN
+/// falsy → 0) + the clientX = left - width/2 / clientY = top -
+/// height/2 arithmetic (IEEE 754 mirrors the JS Number ops) + the
+/// return tuple (clientX, clientY, width, height — the JS object
+/// field order). The leading-`#` dropped (B171).
+pub fn create_closing_data_from_original_position(
+    top: f64,
+    left: f64,
+    width: f64,
+    height: f64,
+) -> (f64, f64, f64, f64) {
+    // JS: const top = parseFloat(originalPosition.top) || 0; — the
+    // || 0 TRUTHINESS mirror (0/-0/NaN falsy → 0; the host passes
+    // the parseFloat results — NaN possible).
+    let top = if top.is_nan() || top == 0.0 { 0.0 } else { top };
+    // JS: const left = parseFloat(originalPosition.left) || 0;
+    let left = if left.is_nan() || left == 0.0 {
+        0.0
+    } else {
+        left
+    };
+    // JS: const width = parseFloat(originalPosition.width) || 0;
+    let width = if width.is_nan() || width == 0.0 {
+        0.0
+    } else {
+        width
+    };
+    // JS: const height = parseFloat(originalPosition.height) || 0;
+    let height = if height.is_nan() || height == 0.0 {
+        0.0
+    } else {
+        height
+    };
+    // JS: return { clientX: left - width / 2, clientY: top - height
+    // / 2, width, height }; — the f64 arithmetic (the division by
+    // 2 is exact in binary) + the JS field order (the tuple 4-ка).
+    (left - width / 2.0, top - height / 2.0, width, height)
+}
+
+/// Clean-room port: the activation-key predicate
+/// (`#isActivationKeyPressed(event, activationMethod)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1963`, Q1291 — size 14):
+/// PURE bool (no legs — the event modifier flags are host-resolved
+/// booleans): the platform ternary («macosx» → «meta», else
+/// «ctrl» — VERBATIM) + the split(+)/trim/toLowerCase + the «accel»
+/// substitution + the Set insertion-order dedup + the modifiers
+/// validation («ctrl»/«alt»/«shift»/«meta» VERBATIM) + the
+/// every-match (`event[keyKey] == wanted.has(key)` — the boolean
+/// `==` mirror; the undefined loose-equality corner — FINDINGS
+/// quirk). The leading-`#` dropped (B171).
+pub fn is_activation_key_pressed(
+    platform: &str,
+    activation_method: &str,
+    ctrl: bool,
+    alt: bool,
+    shift: bool,
+    meta: bool,
+) -> bool {
+    // JS: const accel = AppConstants.platform == "macosx" ? "meta"
+    // : "ctrl"; — the VERBATIM literals (the host passes the
+    // AppConstants.platform value).
+    let accel = if platform == "macosx" { "meta" } else { "ctrl" };
+    // JS: const wanted = new Set(activationMethod.split("+")
+    // .map(key => key.trim().toLowerCase())
+    // .map(key => (key == "accel" ? accel : key))); — the
+    // split/trim/lowercase chain + the «accel» substitution + the
+    // Set insertion-order dedup (the B222 name-set precedent).
+    let mut wanted: Vec<String> = Vec::new();
+    for raw_key in activation_method.split('+') {
+        let normalized = raw_key.trim().to_lowercase();
+        let candidate = if normalized == "accel" {
+            accel.to_string()
+        } else {
+            normalized
+        };
+        if !wanted.contains(&candidate) {
+            wanted.push(candidate);
+        }
+    }
+    // JS: const modifiers = ["ctrl", "alt", "shift", "meta"]; —
+    // the VERBATIM array (the port owns it).
+    const MODIFIERS: [&str; 4] = ["ctrl", "alt", "shift", "meta"];
+    // JS: if ([...wanted].some(key => !modifiers.includes(key))) {
+    // return false; } — the validation corner.
+    for key in &wanted {
+        if !MODIFIERS.contains(&key.as_str()) {
+            return false;
+        }
+    }
+    // JS: return modifiers.every(key => event[`${key}Key`] ==
+    // wanted.has(key)); — the every-match (the event flags are
+    // host-resolved booleans — the undefined loose-equality corner
+    // is the host's mapping; FINDINGS quirk note).
+    MODIFIERS.iter().all(|key| {
+        let pressed = match *key {
+            "ctrl" => ctrl,
+            "alt" => alt,
+            "shift" => shift,
+            _ => meta,
+        };
+        pressed == wanted.iter().any(|wanted_key| wanted_key == key)
+    })
+}
