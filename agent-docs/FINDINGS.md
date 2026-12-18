@@ -6209,3 +6209,66 @@
 - **Бэкап**: pre_b240_20261218_1030 (downloads.rs +
   sections/mod.rs + library/mod.rs + доки + RESTORE_HEAD
   1d0871b — ДО правок; порядок шагов не нарушен).
+
+## B241 (2026-12-18): ZenBoostsManager.sys.mjs size-override trio Q0524+Q0528+Q0529 — 3 порта / 2 файла (СУЩЕСТВУЮЩИЙ модуль manager_ops.rs + mod.rs re-export ×2; :44/:83/:93)
+
+- **Порты**: 3 порта DONE — размеры 10/9/9 (конвейер
+  «size-override» :44–:101 подряд — QUESTIONS #36); порты
+  добавлены в существующий src/zen/boosts/manager_ops.rs;
+  re-export boosts/mod.rs расширен apply_size_override +
+  update_boost_size_override (observe СОЗНАТЕЛЬНО не включён).
+  observe (:44 — switch на ДВУХ PORT-SIDE литералах
+  «zen-boost-applied» → apply-нога (subject — PLAIN-значение
+  через аргумент) / «zen-space-gradient-update» → sync-нога
+  (Q0527-шов); БЕЗ default-ветки — неизвестный topic тихо
+  проходит мимо (0 ног); ноги 1/0) + apply_size_override
+  (:83 — || SHORT-CIRCUIT guard: domain falsy (None/«») → 0
+  ног (короткое замыкание — registered НЕ выполняется);
+  browser falsy (None) → 0 ног; registered-false → нога
+  ВЫПОЛНЯЕТСЯ (пишет лог) затем ранний выход (1 нога);
+  guard-true → load-нога (цепочка host-side, f64 обратно) +
+  update-нога (Q0529-шов); ноги 0/1/3) +
+  update_boost_size_override (:93 — f64-TRUTHINESS guard
+  (!is_nan + != 0.0 — зеркало 0/-0/NaN falsy) + isFinite
+  (±Inf) + (!=1.0 || disable) — порядок операндов зеркалит
+  JS-вычисление; guard-true → setZoom-нога (цепочка
+  ownerGlobal.FullZoom?.setZoom host-side); ноги 0/1).
+- **NAME COLLISION**: observe — канонное имя уже
+  flat-экспортируется zen::mods (+ zen::glance полным путём);
+  default: boosts-уровень flat re-export НЕ делает —
+  канонный путь zen::boosts::manager_ops::observe (прецеденты
+  store_path + glance-observe); тест-бины импортируют полный
+  путь; compare-progress дедуплицирует по имени (+2 к cp, не
+  +3).
+- **f64-матрица**: проба P3 — 0/-0/NaN falsy; ±Infinity
+  isFinite-false; 1.0×disable-пара; 2.5/0.5/-2.5 ordinary;
+  Display «1» для 1.0 (урок 7); зеркало JS-table-driven
+  (не Rust-перевывод предиката — тест-референс).
+- **DEFERRED (QUESTIONS #36)**: остаток boosts — Q0525
+  syncBoostToBackend (s=9 complex) / Q0527 getActiveBoostId
+  (complex) / Q0542 selectorsForMode (s=7) / Q0548 clear
+  (s=5) / Q0549 updateBoost (s=9) / Q0559 registeredBoostForDomain
+  (s=10) / Q0560 canBoostSite (s=6) + остаток ZenBoostsManager.
+- **Врата B241** (префикс «кадка» перед каждым пунктом —
+  тридцать пятая структура): кадка fmt чист + fmt --check;
+  кадка check 119 (нулевая дельта); кадка clippy 192 по
+  конвенции (нулевая дельта СРАЗУ — без самофиксов); кадка
+  suite 7698/0 (970 бинов); кадка audit ×3 identical +3 флипа
+  (ровно 3 up, 0 down); кадка cp 47.31%; кадка audit 3
+  allowed + deny ok; кадка network 0 + self-test ok; кадка
+  originals 0/0; кадка deepscan UNIQ==baseline8 + bad пусто;
+  кадка dup default 0; кадка --check-function ×3 — выходы
+  нулевые, дублей не замечено.
+- **Проба**: b241_probe.js (Node v24) — PROBE_OK после двух
+  фиксов (registered-false — нога выполняется и отказывает;
+  browser=0 в purity — falsy-ноль ломал модель, заменён i+1).
+- **Уроки**: (1) generic-имена (observe) — проверка glob-
+  коллизий ДО кластера: zen::mods flat-экспортирует observe —
+  полный путь без re-export (прецедент store_path); (2)
+  f64-truthiness-зеркало — порядок операндов (!is_nan перед
+  != 0.0) зеркалит JS-вычисление; (3) || short-circuit —
+  счёт ног: registered-false ≠ 0 ног (нога выполняется,
+  затем отказ).
+- **Бэкап**: pre_b241_20261218_1042 (manager_ops.rs +
+  boosts/mod.rs + доки + RESTORE_HEAD 234c3aa — ДО правок;
+  порядок шагов не нарушен).

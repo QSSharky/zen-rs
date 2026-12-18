@@ -823,3 +823,137 @@ pub fn notify(notify_observers: impl FnOnce(Option<u64>, &str)) {
     // JS: Services.obs.notifyObservers(null, "zen-boosts-update");
     notify_observers(None, "zen-boosts-update");
 }
+
+// --- B241: the size-override pipeline trio (:44/:83/:93) ---
+
+// --- Q0524: observe (ZenBoostsManager.sys.mjs:44) ---
+
+/// Clean-room port: the boosts observer dispatcher (`observe
+/// (subject, topic)`, `src/zen/boosts/ZenBoostsManager.sys.mjs:44-53`,
+/// Q0524 — size 10): the switch on the TWO PORT-SIDE VERBATIM
+/// literals — «zen-boost-applied» → the `#applySizeOverride(subject)`
+/// leg (subject — a PLAIN value riding the argument);
+/// «zen-space-gradient-update» → the `#syncWorkspaceAccents()` leg
+/// (Q0527 — NOT ported, complex; the seam covers it); NO default
+/// arm — an unknown topic falls through SILENTLY (0 legs; the
+/// switch-mirror). NAME COLLISION (recorded — the store_path /
+/// glance-observe precedents): the canonical name `observe` is
+/// ALREADY flat-exported by zen::mods (and zen::glance carries its
+/// own at the full path) — this port is NOT flat-re-exported at
+/// the boosts level; the canonical path is
+/// zen::boosts::manager_ops::observe (the test binaries and the
+/// audit attribution use exactly that path). The leading-`#`
+/// convention is DROPPED (B171) — observe is a PUBLIC method here.
+/// Legs: 1 (the dispatched target) / 0 (unknown topic) (probe
+/// b241_probe.js P1 witnesses).
+pub fn observe(
+    subject: u64,
+    topic: &str,
+    apply_size_override: impl FnOnce(u64),
+    sync_workspace_accents: impl FnOnce(),
+) {
+    // JS: switch (topic) { case "zen-boost-applied": ...
+    //         case "zen-space-gradient-update": ... }
+    match topic {
+        // JS: this.#applySizeOverride(subject); — the in-family
+        // port (Q0528) via seam (the B233/B238 convention).
+        "zen-boost-applied" => apply_size_override(subject),
+        // JS: this.#syncWorkspaceAccents(); — the Q0527 seam.
+        "zen-space-gradient-update" => sync_workspace_accents(),
+        // JS: NO default — the unknown topic falls through.
+        _ => {}
+    }
+}
+
+// --- Q0528: applySizeOverride (ZenBoostsManager.sys.mjs:83) ---
+
+/// Clean-room port: the size-override applier (`#applySizeOverride
+/// (windowGlobal)`, `src/zen/boosts/ZenBoostsManager.sys.mjs:83-91`,
+/// Q0528 — size 9): the windowGlobal property chains
+/// (documentURI?.asciiHost / browsingContext.top.embedderElement)
+/// are HOST-SIDE reads — the values ride the arguments (domain:
+/// Option<&str> — None/«» falsy; browser: Option<u64> — None
+/// falsy; the B236 l10n-chain precedent + the B238 truthiness
+/// family); the `!domain || !browser || !this.registeredBoostForDomain(domain)`
+/// GUARD is the || SHORT-CIRCUIT (the registered leg fires ONLY
+/// when both values are truthy; registered-false → the leg RAN
+/// (1 leg) then the early return); guard-true → the load leg
+/// (`this.loadActiveBoostFromStore(domain).boostEntry` +
+/// `{ boostData }` + `.sizeOverride` — ONE call-site leg, the
+/// chain host-side; the null-load crash path is OUT of scope —
+/// the guard precedes it; recorded) THEN the in-family update leg
+/// (Q0529 via seam — the handle + the loaded f64). Legs: 0
+/// (domain/browser falsy) / 1 (registered-false) / 3 (guard-true)
+/// (probe b241_probe.js P2 witnesses). The leading-`#` convention
+/// is DROPPED (B171).
+pub fn apply_size_override(
+    domain: Option<&str>,
+    browser: Option<u64>,
+    registered_boost_for_domain: impl FnOnce(&str) -> bool,
+    load_size_override: impl FnOnce(&str) -> f64,
+    update_boost_size_override: impl FnOnce(u64, f64),
+) {
+    // JS: const domain = windowGlobal.documentURI?.asciiHost; —
+    // the falsy mirror: None/«» (the B238 truthiness family).
+    let d = match domain {
+        Some(d) if !d.is_empty() => d,
+        _ => return, // the || SHORT-CIRCUIT — the rest NEVER runs.
+    };
+    // JS: const browser = windowGlobal.browsingContext.top.embedderElement;
+    // — the falsy mirror: None (a DOM element — always truthy when present).
+    let browser_handle = match browser {
+        Some(handle) => handle,
+        None => return, // the || SHORT-CIRCUIT.
+    };
+    // JS: !this.registeredBoostForDomain(domain) — the third
+    // operand; the leg RAN even when it refuses.
+    if !registered_boost_for_domain(d) {
+        return;
+    }
+    // JS: const { boostData } = this.loadActiveBoostFromStore(domain).boostEntry;
+    // — ONE call-site leg (the destructure + the sizeOverride read
+    // are the host-side chain; the f64 rides back).
+    let size_override = load_size_override(d);
+    // JS: this.updateBoostSizeOverride(browser, boostData.sizeOverride);
+    // — the in-family Q0529 leg via seam.
+    update_boost_size_override(browser_handle, size_override);
+}
+
+// --- Q0529: updateBoostSizeOverride (ZenBoostsManager.sys.mjs:93) ---
+
+/// Clean-room port: the zoom applier (`updateBoostSizeOverride
+/// (browser, sizeOverride, disable = false)`,
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:93-101`, Q0529 — size
+/// 9): the f64 TRUTHINESS guard — the JS `sizeOverride &&`
+/// truthiness mirror (the when_cutoff precedent: `!is_nan &&
+/// != 0.0` — NaN/0/-0 falsy; the operand order mirrors the JS
+/// evaluation — truthiness BEFORE isFinite) + the EXPLICIT
+/// `isFinite(sizeOverride)` + the `(sizeOverride !== 1 ||
+/// disable)` strict comparison (the JS default `disable = false`
+/// rides the explicit bool parameter). Guard-true → the
+/// `browser.ownerGlobal.FullZoom?.setZoom(sizeOverride, browser)`
+/// leg — the property chain + the optional call HOST-SIDE (the
+/// B236 l10n-chain precedent); the leg carries (browser, size).
+/// Legs: 0 (guard) / 1 (setZoom) (probe b241_probe.js P3
+/// witnesses — the f64 matrix: 0/-0/NaN/±Infinity/1.0×disable/
+/// 2.5/0.5). The f64 fidelity model: the when_cutoff precedent
+/// (IEEE semantics at every edge).
+pub fn update_boost_size_override(
+    browser: u64,
+    size_override: f64,
+    disable: bool,
+    set_zoom: impl FnOnce(u64, f64),
+) {
+    // JS: if (sizeOverride && isFinite(sizeOverride) && (sizeOverride !== 1 || disable))
+    // — the truthiness mirror (!is_nan + != 0.0), then isFinite,
+    // then the !==1||disable comparison — the JS operand order.
+    if !size_override.is_nan()
+        && size_override != 0.0
+        && size_override.is_finite()
+        && (size_override != 1.0 || disable)
+    {
+        // JS: browser.ownerGlobal.FullZoom?.setZoom(sizeOverride, browser);
+        // — the chain + the optional call host-side.
+        set_zoom(browser, size_override);
+    }
+}
