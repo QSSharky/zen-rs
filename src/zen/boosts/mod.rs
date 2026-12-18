@@ -87,6 +87,14 @@ pub use manager_ops::{
 // zap_dissolve (Q0629, B271); the canonical path is
 // zen::boosts::selector_ops::initialize_elements (NOT flat-re-exported;
 // the B258 initialize-triple precedent).
+// NOTE — B295: editor_ops::uninit (Q0453) follows the SAME rule: the
+// canonical name `uninit` is carried by zen::media (Q1945) and
+// zen::sessionstore::zen_window_sync (Q2098 — the B121/B172 NOTE
+// documents the zen-glob collision with the media module's `uninit`);
+// the queue carries the `uninit` collision ×4 (Q0453/Q1840/Q1945/
+// Q2098) — NOT flat-re-exported; the canonical path is
+// zen::boosts::editor_ops::uninit (the B290 init / B273 observe
+// precedent chain).
 pub use selector_ops::{
     cancel_select, clamp, find_best_exact_selector, get_selection, handle_click, handle_mouse_move,
     handle_page_change, handle_select, hide_hover_div, hide_selector_component, remove_highlight,

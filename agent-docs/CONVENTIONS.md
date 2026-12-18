@@ -108,6 +108,7 @@
 | Q0660 | forEach | ZenZapOverlayChild:238 | R1 lambda-хвост | тело покрыто tear_down (B079-tail) |
 | Q0539 | forEach | ZenBoostsManager:271 | R1 lambda-хвост | тело покрыто load_boosts_from_store (B079-tail) |
 | Q0608 | forEach | ZenSelectorComponent:723 | R1 lambda-хвост | B258 решение |
+| Q0454 | forEach | ZenBoostsEditor:192 | R1 lambda-хвост | покрыт портом uninit (B295) |
 | Q0652 | forEach | ZenZapOverlayChild:125 | R1 lambda-хвост | async-колбэк внутри handleZap (B006-B015 DEFERRED) |
 | Q0655 | map | ZenZapOverlayChild:171 | R1 lambda-хвост | покрыта циклом update_zap_list (B270) |
 | Q0642 | markup | ZenZapDissolve:542 | R1-голова | B258 решение |
@@ -140,7 +141,6 @@
 
 | Q-ID | Метод (шов) | Порт-владелец шва | Модуль | Чем закрыть |
 |------|-------------|-------------------|--------|-------------|
-| Q0453 | uninit | handle_close | editor_ops.rs | порт uninit |
 | Q0458 | initCodeEditor | on_save_boost_click | editor_ops.rs | порт initCodeEditor |
 | Q0569 | exportBoost | on_font_change | editor_ops.rs | порт exportBoost |
 | Q0580 | fragment | handle_page_change | selector_ops.rs | см. SKIP-реестр (fragment) |
@@ -150,6 +150,7 @@
 
 | Q-ID | Шов | Closed |
 |------|-----|--------|
+| Q0453 | uninit ← handle_close (editor_ops.rs:1130 — шов «uninit: impl FnOnce()», FIRST leg ALWAYS) — закрыт портом B295 (editor_ops.rs; 4 параметра = 1 скаляр self_handle + 3 шейва: uninit_color_picker FnOnce + remove_picker_observer FnOnce + remove_observer Fn(u64,&str) TWO-argument FFI call-shape — spaces_lifecycle.rs:141 прецедент, B171 capture-form альтернатива записана; OBSERVERS const ×6 port-side (:15-22 вербатим — kill-editor FIRST, theme-change LAST); Q0454 forEach lambda-хвост → SKIP §8 (Q0608-прецедент — луп инлайн); CHAIN-WITNESS: РЕАЛЬНЫЙ uninit_color_picker (Q0483 — 8 внутренних ног) + РЕАЛЬНЫЙ remove_picker_observer (Q0479 — mirror guard added=false → ноль ног); flat re-export НЕ — canonical path zen::boosts::editor_ops::uninit (B290/B121/B172/B273 цепь) | B295 |
 | Q1253 | closeGlance ← handleMainCommandSet (Q1213 :251) + onOverlayClick (Q1217 :298) + onTabClose (Q1277 :1658) + manageTabClose (Q1279 :1700) + finishOpeningGlance (Q1285 :1821) — шейв был НЕЗАРЕГИСТРИРОВАН (seam-scan аудит b287_seam_scan.py T1-пул дал ×4 — Q1285 ПРОПУЩЕН; верифицировано 5 коллсайтов); закрыт портом B289 (manager_lifecycle.rs; 16 параметров = 7 скаляр + 9 шейвов; Option<u64> return — JSDoc Promise|undefined; ?. -цепочка host-extract; шейвы = JS call-shape — B287-прецедент; формы owner-шейвов РАЗНЫЕ — 4 формы, host-bridge-фаза согласует); CHAIN-WITNESS: РЕАЛЬНЫЙ handle_confirmation_timeout (Q1256 — внутренние ноги + guard-3 early return) | B289 |
 | Q0516 | windowImportAnimation ← on_load_boost_click (editor_ops.rs:631 — ТРЕТЬЯ нога триады set_current → update_all_visuals → window_import_animation) — шейв был НЕЗАРЕГИСТРИРОВАН (registry gap: объявлен в DONE-порту, отсутствовал в §9 — пойман head_scan #34); закрыт портом B286 (editor_ops.rs; Box 'static rAF-шейв + Vec<u64> promise-шейв — promise НЕ моделируется B205/B257); CHAIN-WITNESS встроен: РЕАЛЬНЫЙ on_load_boost_click вокруг РЕАЛЬНОГО порта (20 ног; None-guard → 0) | B286 |
 | Q0492 | setDotPos ← on_mouse_move (Q0484 :1611, animate=false) + on_theme_picker_click (Q0491 :1095, !wasDragging) — шейвы были НЕЗАРЕГИСТРИРОВАНЫ (второй registry-gap класса Q0516 — пойман seam-scan аудитом b287_seam_scan.py: 44 T1-реальных незарегистрированных швов = standing-пул); закрыт портом B287 (editor_ops.rs; 18 параметров; SetDotPosWritten written-state; atan2 round-trip + lastDot RAW-write квирки); CHAIN-WITNESS ×2: РЕАЛЬНЫЙ on_mouse_move (18 ног) + РЕАЛЬНЫЙ on_theme_picker_click (16 ног) | B287 |

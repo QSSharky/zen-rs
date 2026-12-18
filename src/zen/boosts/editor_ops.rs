@@ -4077,3 +4077,72 @@ pub fn init_fonts(
     //     the BODY is HOST-WIRED (the Q0506 DONE delegate).
     add_event_listener(font_list, "change");
 }
+
+// --- B295: the editor uninitializer (Q0453) — the §9 seam #1 owner
+// --- (handle_close's `uninit: impl FnOnce()` seam — CLOSED by this
+// --- port) + its internal OBSERVERS.forEach (Q0454 — lambda-tail
+// --- SKIP §8, covered by the parent port — the Q0608 precedent).
+
+/// The OBSERVERS static (the `nsZenBoostEditor.OBSERVERS` class field —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:15-22`): the SIX observer topics
+/// VERBATIM in source order (kill-editor FIRST, theme-change LAST —
+/// probe H7). The port-side const (the GENERIC_FONT_LABELS/buttonCount
+/// literal precedent — static data, not a host parameter); the SAME
+/// array feeds the constructor registration (:55 — the Q0448 head —
+/// still NS) and the uninit removal (:192 — this port).
+const OBSERVERS: [&str; 6] = [
+    "zen-boosts-kill-editor",
+    "zap-list-update",
+    "zap-state-update",
+    "selector-picker-state-update",
+    "zen-boosts-active-change",
+    "zen-theme-change",
+];
+
+/// Clean-room port: the editor uninitializer (`uninit()` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:188`, Q0453 — size 8, SYNC,
+/// dom-flag NO): the teardown — the TWO DONE sisters in the SOURCE
+/// order (uninitColorPicker Q0483 FIRST :189 + #removePickerObserver
+/// Q0479 SECOND :190 — the leading-`#` convention dropped, B171) then
+/// the OBSERVERS.forEach removal loop (:192 — the Q0454 lambda-tail
+/// SKIP §8: the loop IS the body, the Q0608 precedent):
+/// `Services.obs.removeObserver(this, observe)` per topic — the FFI
+/// call-shape seam (the TWO-argument form mirrors the JS call + the
+/// spaces_lifecycle.rs:141 precedent; the B171 capture-form alternative
+/// — remove_observer(&str) with `this` host-captured — is recorded in
+/// FINDINGS). The §9 seam #1 owner: handle_close's `uninit: impl
+/// FnOnce()` seam (editor_ops.rs:1130) — the host bridge wires THIS
+/// port into it (the canonical path zen::boosts::editor_ops::uninit —
+/// NOT flat re-exported: the `uninit` canonical-name collision ×4 queue
+/// rows (Q0453/Q1840/Q1945/Q2098) + the zen-glob chain — the B290 init
+/// / B121 / B172 / B273 precedent chain). QUIRKS (probe b295_probe.js
+/// 11/11 pins): (1) the sister order (:189 color-picker FIRST, :190
+/// picker-observer SECOND — source order, probe H6); (2) the SIX topics
+/// VERBATIM in the :16-21 order (probe H2); (3) the self-handle rides
+/// ALL 6 removeObserver legs (probe H3); (4) the return is UNDEFINED
+/// (no return statement — probe H8); (5) the OBSERVERS array is a
+/// PORT-SIDE const (the static data literal — not a host parameter);
+/// (6) the EXACTLY 8 legs (2 sisters + 6 observers — probe H4).
+pub fn uninit(
+    self_handle: u64,
+    uninit_color_picker: impl FnOnce(),
+    remove_picker_observer: impl FnOnce(),
+    remove_observer: impl Fn(u64, &str),
+) {
+    // JS: this.uninitColorPicker(); — FIRST leg (the Q0483 DONE
+    //     delegate through the seam — the CHAIN-WITNESS wires the REAL
+    //     port: the FOUR removeListener legs + the FOUR null-writes).
+    uninit_color_picker();
+    // JS: this.#removePickerObserver(); — SECOND leg (the Q0479 DONE
+    //     delegate through the seam — the mirror guard on the shared
+    //     flag inside the REAL port).
+    remove_picker_observer();
+    // JS: nsZenBoostEditor.OBSERVERS.forEach(observe => {
+    //     Services.obs.removeObserver(this, observe); }); — the Q0454
+    //     lambda-tail SKIP (covered by the parent port): the loop IS
+    //     the body; the TWO-argument FFI call-shape seam; the SIX
+    //     topics in the const order.
+    for observe in OBSERVERS {
+        remove_observer(self_handle, observe);
+    }
+}
