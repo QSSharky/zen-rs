@@ -2094,3 +2094,102 @@ pub fn sync_boost_to_backend<D>(
         remove_boost_for_domain(domain);
     }
 }
+
+// --- B297: makeBoostActiveForDomain (Q0545, ZenBoostsManager.sys.mjs:
+// --- 401-415) — the activator: the nested entry/has guards + the
+// --- FOUR unconditional tail legs; the sync_boost_to_backend seam is
+// --- the B296 Q0525 port (the host bridge wires it — the update_boost
+// --- :1127 seam shape) + the notify() Q0550 DONE port COMPOSED
+// --- DIRECTLY (the B246 update_boost :1137 precedent — the body
+// --- exists exactly once here).
+
+/// Clean-room port: the domain-boost activator (`makeBoostActiveForDomain
+/// (domain, id)`, `src/zen/boosts/ZenBoostsManager.sys.mjs:401-415`,
+/// Q0545 — size 15, SYNC; JSDoc `:395-400` "@param {string} domain The
+/// target domain @param {string} id The target boost id"; the
+/// leading-`#` convention N/A — public method): the nested guards
+/// (`#getDomainEntry` presence THEN `boostEntries.has(id)`) around the
+/// `activeBoostId = id` write, then the FOUR UNCONDITIONAL tail legs.
+/// SEAMS: `get_domain_entry` ← `this.#getDomainEntry(domain)` (the
+/// Q0532 DONE port :301 — the guard tests PRESENCE only — the bool
+/// return mirrors the `if (domainEntry)` truthiness — the Q0559
+/// get_domain_entry precedent shape); `has_boost` ←
+/// `domainEntry.boostEntries.has(id)` (the member read — the raw falsy
+/// id rides — the update_boost U3 precedent: the Map key accepts the
+/// null/empty id VERBATIM; the host re-resolves the entry through
+/// caller state — the update_boost set_boost_entry precedent);
+/// `set_active_boost_id` ← `domainEntry.activeBoostId = id` (the WRITE
+/// leg — the host re-resolves + writes — caller state);
+/// `notify_active_change` ← `Services.obs.notifyObservers(null,
+/// "zen-boosts-active-change", { id })` — the THREE-argument data form
+/// (the FIRST data-carrying notify seam in the module — the subject
+/// null → None (the K1 differential), the topic «zen-boosts-active-change»
+/// PORT-OWNED VERBATIM (the FAMILY DIFFERENTIAL vs the notify()
+/// «zen-boosts-update» — the Q0550 N2 precedent), the data `{ id }`
+/// single-member object HOST-SIDE-built — the id rides raw);
+/// `write_to_disk` ← `this.#writeToDisk(this.registeredDomains)` (the
+/// Q0557 write_to_disk DONE port :1671 is 5-param — the leg is OPAQUE
+/// FnOnce() — the registeredDomains carrier + the disk machinery are
+/// HOST-SIDE); `sync_boost_to_backend` ← `this.#syncBoostToBackend
+/// (domain)` (the B296 Q0525 DONE port — the seam per param economy —
+/// the update_boost :1127 shape; the host bridge wires the B296 port);
+/// `notify_observers` ← `this.notify()` — the Q0550 DONE notify() port
+/// COMPOSED DIRECTLY (the B246 update_boost :1137-1138 precedent — the
+/// body exists exactly once here; «zen-boosts-update» rides inside).
+/// The domain + id are the RAW `Option<&str>` (the load-position RAW
+/// precedent — the falsy domain flows in — the Q0532 has(null)=false
+/// guard semantics; the falsy id rides — U3). QUIRKS (probe
+/// b297_probe.js 9/9 pins): (1) the NESTED guards — entry-absent skips
+/// the has-boost leg ENTIRELY (probe P2), has-false skips the write
+/// leg (probe P3 — the has-boost leg RAN first); (2) the FOUR tail
+/// legs are UNCONDITIONAL — they fire REGARDLESS of the guards (probe
+/// P1/P2/P3 — 4 tail legs always); (3) the topic «zen-boosts-active-change»
+/// VERBATIM (probe P4 — the family differential); (4) the subject null
+/// → None (probe P4 — the K1 differential); (5) the NULL domain + NULL
+/// id ride VERBATIM through every seam (probe P5); (6) the return is
+/// UNDEFINED (no return statement — probe P7); (7) the tail order —
+/// notify-active THEN write-to-disk THEN sync-backend THEN notify (probe
+/// P8 — the source order :410/:412/:413/:414); (8) the empty-string id
+/// rides like any string (probe P9 — the U3 precedent). Probe pins
+/// (/tmp/opencode/b297_probe.js P1-P9; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+#[allow(clippy::too_many_arguments)]
+pub fn make_boost_active_for_domain(
+    domain: Option<&str>,
+    id: Option<&str>,
+    get_domain_entry: impl FnOnce(Option<&str>) -> bool,
+    has_boost: impl FnOnce(Option<&str>) -> bool,
+    set_active_boost_id: impl FnOnce(Option<&str>),
+    notify_active_change: impl FnOnce(Option<u64>, &str, Option<&str>),
+    write_to_disk: impl FnOnce(),
+    sync_boost_to_backend: impl FnOnce(Option<&str>),
+    notify_observers: impl FnOnce(Option<u64>, &str),
+) {
+    // JS: const domainEntry = this.#getDomainEntry(domain);
+    // JS: if (domainEntry) { — the PRESENCE guard (the Q0532 port —
+    //     the bool return mirrors the truthiness; entry-absent skips
+    //     the has-boost leg ENTIRELY — quirk 1, probe P2).
+    if get_domain_entry(domain) {
+        // JS: if (domainEntry.boostEntries.has(id)) { — the member
+        //     read (the raw falsy id rides — U3).
+        if has_boost(id) {
+            // JS: domainEntry.activeBoostId = id; — the WRITE leg
+            //     (the host re-resolves + writes — caller state).
+            set_active_boost_id(id);
+        }
+    }
+    // JS: Services.obs.notifyObservers(null, "zen-boosts-active-change",
+    //     { id }); — the UNCONDITIONAL tail leg 1 (the data form — the
+    //     subject None + the topic VERBATIM + the id rides raw).
+    notify_active_change(None, "zen-boosts-active-change", id);
+    // JS: this.#writeToDisk(this.registeredDomains); — the
+    //     UNCONDITIONAL tail leg 2 (the OPAQUE leg — the carrier +
+    //     the disk machinery host-side).
+    write_to_disk();
+    // JS: this.#syncBoostToBackend(domain); — the UNCONDITIONAL tail
+    //     leg 3 (the B296 Q0525 seam).
+    sync_boost_to_backend(domain);
+    // JS: this.notify(); — the UNCONDITIONAL tail leg 4 (the Q0550
+    //     DONE notify() port COMPOSED DIRECTLY — the B246 precedent).
+    notify(notify_observers);
+}

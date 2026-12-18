@@ -56,14 +56,15 @@ pub use manager_ops::{
     create_new_boost, delete_domain_entry, get_active_boost_id, get_domain_entry,
     get_empty_boost_entry, get_or_create_domain_entry, is_safe_shared_selector,
     is_valid_shared_domain, load_active_boost_from_store, load_boost_from_store,
-    load_boosts_from_store, notify, read_boost_css, read_boosts_from_store, receive_boost,
-    registered_boost_for_domain, remove_zap_selector_to_active, sanitize_shared_css,
-    save_boost_to_store, selectors_for_mode, share_boost, sync_all_boosts_to_backend,
-    sync_boost_to_backend, update_boost, update_boost_size_override, url, write_boost_css,
-    write_to_disk, BoostEntry, ClearZapOutcome, CreatedBoost, DomainBoost, DomainBoostsEntry,
-    DomainEntry, DotPos, EmptyBoostData, EmptyBoostEntry, LoadActiveDomainEntry, LoadedActiveBoost,
-    LoadedBoost, NewDomainEntry, ShareBoostDialogArgs, SharedValue, WriteToDiskBoostEntry,
-    WriteToDiskDomain, DEFAULT_BOOST_NAME, ID_EXPECTED_ERROR, SAVE_FILENAME, ZAP_ACTIVE_NULL_ERROR,
+    load_boosts_from_store, make_boost_active_for_domain, notify, read_boost_css,
+    read_boosts_from_store, receive_boost, registered_boost_for_domain,
+    remove_zap_selector_to_active, sanitize_shared_css, save_boost_to_store, selectors_for_mode,
+    share_boost, sync_all_boosts_to_backend, sync_boost_to_backend, update_boost,
+    update_boost_size_override, url, write_boost_css, write_to_disk, BoostEntry, ClearZapOutcome,
+    CreatedBoost, DomainBoost, DomainBoostsEntry, DomainEntry, DotPos, EmptyBoostData,
+    EmptyBoostEntry, LoadActiveDomainEntry, LoadedActiveBoost, LoadedBoost, NewDomainEntry,
+    ShareBoostDialogArgs, SharedValue, WriteToDiskBoostEntry, WriteToDiskDomain,
+    DEFAULT_BOOST_NAME, ID_EXPECTED_ERROR, SAVE_FILENAME, ZAP_ACTIVE_NULL_ERROR,
 };
 // NOTE — B245: share_dialog::observe (Q0418+Q0424) is NOT flat-re-exported:
 // the canonical name `observe` is flat-exported by zen::mods (and carried by
