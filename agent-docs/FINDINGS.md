@@ -5622,3 +5622,60 @@
 - **Бэкап**: pre_b230_20261218_0825 (manager_lifecycle.rs +
   mod.rs + доки + RESTORE_HEAD b7624f4 — из git HEAD, см. урок
   2).
+
+## B231 (2026-12-18): ZenSpacesSync.sys.mjs ZenSpacesSyncEngine аксессоры Q2909+Q2910+Q2911+Q2912+Q2915 — 5 портов / 2 файла (НОВЫЙ модуль engine_ops.rs + mod.rs re-export; :140/:144/:148/:154/:178)
+
+- **Порты**: 5 порта DONE — размеры 3/3/5/3/3 (flat-family
+  default: тривиальные тела — QUESTIONS #26). version (:140 —
+  константа 3) + sync_priority (:144 — константа 8) +
+  allow_skipped_record (:148 — константа true + дизайн-комментарий
+  пересказан: пропущенная запись ретраится snapshot diff'ом на
+  следующей синхронизации). get_changed_ids (:154 ASYNC — одна
+  делегационная нога: результат модели проходит ВЕРБАТИМ; тела
+  БЕЗ внутренних await — Promise-обёртка host-side; B224
+  sync-port-конвенция; шов зеркалит сигнатуру модели
+  compute_changed_ids). on_records_written (:178 ASYNC — одна
+  делегационная нога: массив succeeded в модель markUploaded
+  (Vec<String> по значению); БЕЗ возврата — JS-вызов без .then —
+  урок B228; ведущее «_» срезано канонизатором — B171). НОВЫЙ
+  модуль src/zen/sync/engine_ops.rs (прецеденты store_ops.rs /
+  tracker_ops.rs — B117-модульный паттерн); mod.rs re-export
+  расширен (glob zen::sync::* — version не дал нового ambiguous
+  glob: check 119 без сдвига).
+- **DEFERRED (4 — QUESTIONS #26)**: Q2896 itemExists — канон
+  item_exists не уникален (Q2896 + Q2975; порт уже существует
+  методом mod.rs — старая scaffolding с unwrap-стилем); строка
+  заблокирована коллизией (collision_unconfirmed — каскад по
+  дизайну, не баг скрипта); двойной порт не выполнялся.
+  Q2901/Q2902 ignoreAll getter+setter — канон ignore_all ×2
+  строки (нужны дискриминирующие имена). Q2906/Q2907/Q2908
+  _storeObj/_trackerObj/_recordObj — геттеры ссылок на классы
+  (в Rust нет первоклассных значений классов; дизайн-решение
+  требуется; no-op алиас запрещён). Q2903/Q2904/Q2905 observer
+  tracker-семья (3 < 4 порог кластера).
+- **Коллизия getChangedIDs**: Q2591 (ZenSpaceBookmarksStorage
+  .js:216 — DB-запрос + row-цикл, иное тело) делит канон;
+  атрибуция по test-citation :154 + sim-winner — аудит
+  подтвердил: Q2912 DONE, Q2591 NOT_STARTED (ложной атрибуции
+  нет; sim-winner не промахнулся — тела различны радикально).
+- **Врата B231** (префикс «круг» перед каждым пунктом —
+  двадцать пятая структура): круг fmt чист + fmt --check; круг
+  check 119 (нулевая дельта); круг clippy 192 (нулевая дельта —
+  ноль фиксов, код и тесты с первого прогона); круг suite
+  7354/0 (929 бинов); круг audit ×3 identical +5 флипов; круг cp
+  45.69%; круг audit 3 allowed + deny ok; круг network 0 +
+  self-test ok; круг originals 0/0; круг deepscan UNIQ==baseline8
+  + bad пусто; круг dup default 0; круг --check-function ×5 —
+  выходы все нулевые, дубли нулевые.
+- **Проба**: b231_probe.js (Node v24) — PROBE_OK сразу (P1
+  константы + strict-типы; P2/P3 делегации + потоки; purity
+  ×1000).
+- **Уроки**: (1) strict +1 (91→92) — однословное имя version
+  даёт identity camel-split (первое однословное identity-совпадение
+  в кластере); (2) одноногий делегационный порт — легитимный порт
+  своей строки очереди (НЕ no-op алиас — функция воплощает
+  делегацию своей JS-строки + шов-границу); (3) счёт кавычек в
+  Debug-формате Vec<String> — 2 на элемент (2×count — поймано до
+  прогона).
+- **Бэкап**: pre_b231_20261218_0835 (mod.rs + доки +
+  RESTORE_HEAD 614c01a — ДО правок; процедура соблюдена).
