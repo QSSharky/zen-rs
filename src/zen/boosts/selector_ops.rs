@@ -655,3 +655,197 @@ pub fn handle_click(
     // seam carries the port shape; data = the target handle).
     set_state(STATE_SELECTED, Some(target));
 }
+
+// --- B269: the ZenSelectorComponent geometry pair (Q0596/Q0584) —
+// --- the AUTONOMOUS strongest-link pick (no question round): the
+// --- SAME padding-5 four-key geometry idiom, the CONTRASTING assign
+// --- key order (top-first here vs left-first there), the mirror
+// --- display semantics; both SYNC; both sibling-adjacent to the
+// --- B266/B267 DONE cluster (the Q0587–Q0590 + Q0597 ports).
+
+/// Clean-room `#handleMouseMove(event, isZenContent)`. Original
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:497` (Q0596 — size
+/// 30, SYNC): the hover-tracking handler — guard 1 (the
+/// `#lastOverElement` identity match, the field PRE-READ host-side),
+/// the zen/non-zen branch (the Q0589/Q0588 DONE show/hide ports
+/// host-wired as BARE seams — the B255/B267 convention), guard 2
+/// (state + the falsy target = the null handle 0), the geometry
+/// write (the padding-5 four-key assign — the Q0590 reset_hover_div
+/// chain precedent). The GEOMETRY pair with show_highlight (Q0584,
+/// below): the SAME −5/−5/+10/+10 arithmetic, the CONTRASTING key
+/// order (TOP first here vs LEFT first there — probe M7/S4). SEAMS:
+/// set_last_over_element ← the `#lastOverElement` field write (the
+/// initial null = handle 0 — probe M1/M6); show/hide_hover_div ← the
+/// Q0589/Q0588 DONE ports; get_element_by_id/get_style/assign_style
+/// ← the Q0578 + B266 chain; get_bounding_rect ← the DOMRect
+/// (left, top, width, height) tuple (the field order VERBATIM).
+/// Probe pins (/tmp/opencode/b269_probe.js M1–M9; Node v24
+/// host-language reimplementation; NOT original-code runs): M1
+/// identity → SILENT; M2 the write→show→geometry order; M3 the
+/// non-SELECTING write-only (guard 2 returns); M4 the zen leg writes
+/// NOTHING (the stale field) yet the geometry STILL runs; M5 zen
+/// non-SELECTING → hide-only; M6 the null target SHOWS before the
+/// guard-2 return; M7 the top-first keys + the arithmetic; M8 the
+/// identity check PRECEDES the zen branch; M9 the fractional format.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_mouse_move(
+    event_target: u64,
+    is_zen_content: bool,
+    last_over_element: u64,
+    current_state: &str,
+    set_last_over_element: impl FnOnce(u64),
+    show_hover_div: impl FnOnce(),
+    hide_hover_div: impl FnOnce(),
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    get_style: impl FnOnce(u64) -> u64,
+    assign_style: impl FnOnce(u64, Vec<(&str, String)>),
+    get_bounding_rect: impl FnOnce(u64) -> (f64, f64, f64, f64),
+) {
+    // JS guard 1 (the identity check PRECEDES the zen branch — probe
+    // M8): if (this.#lastOverElement === event.target) { return; } —
+    // handle equality; the null-model 0 === 0 matches JS null===null
+    // (the initial #lastOverElement = null — :19).
+    if last_over_element == event_target {
+        return;
+    }
+    // JS branch: if (!isZenContent) { this.#lastOverElement =
+    //     event.target; if (this.#currentState === SELECTING) {
+    //     this.#showHoverDiv(); } } else { this.#hideHoverDiv(); } —
+    // QUIRK (probe M4): the zen leg does NOT write lastOverElement
+    // (the field goes STALE across zen moves).
+    if !is_zen_content {
+        set_last_over_element(event_target);
+        if current_state == STATE_SELECTING {
+            show_hover_div();
+        }
+    } else {
+        hide_hover_div();
+    }
+    // JS guard 2: if (this.#currentState !== SELECTING ||
+    //     !event.target) { return; } — the falsy target = the null
+    // handle 0; QUIRK (probe M6): the write+show ALREADY ran before
+    // this return (the branch precedes the guard).
+    if current_state != STATE_SELECTING || event_target == 0 {
+        return;
+    }
+    // JS: const bounds = event.target.getBoundingClientRect(); — the
+    // (left, top, width, height) tuple = the DOMRect field order.
+    let (left, top, width, height) = get_bounding_rect(event_target);
+    // JS: const padding = 5;
+    let padding = 5.0;
+    // JS: Object.assign(this.getElementById("hover-div").style, {...})
+    // — the chain getElementById → .style → assign (the Q0590
+    // reset_hover_div precedent). QUIRK (probe M7): the key order is
+    // TOP FIRST — the show_highlight sibling assigns LEFT first
+    // (probe S4 — the pair contrast).
+    let element = get_element_by_id("hover-div");
+    let style = get_style(element);
+    assign_style(
+        style,
+        vec![
+            ("top", format!("{}px", top - padding)),
+            ("left", format!("{}px", left - padding)),
+            ("width", format!("{}px", width + padding * 2.0)),
+            ("height", format!("{}px", height + padding * 2.0)),
+        ],
+    );
+}
+
+/// Clean-room `showHighlight(selection)`. Original
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:260` (Q0584 — size
+/// 32, SYNC): the highlight builder — the container "initial"
+/// display FIRST, the capped per-element loop (the 100-cap; the
+/// counter++ PRECEDES the null-measurement skip — a null element
+/// CONSUMES a slot), the padding-5 four-key assign (LEFT first —
+/// the handle_mouse_move contrast), the appendChild per div, the
+/// shadow "initial" display LAST (UNCONDITIONAL — runs even with
+/// zero divs / an early cap break). The MIRROR of remove_highlight
+/// (Q0585 — the "none" literals, the innerHTML clear); the Q0583
+/// update_highlight seam now carries THIS concrete port (the
+/// generic `<S>` instantiates to the Q0599 get_selection `Vec<u64>`
+/// carrier — the B266 convention). The "initial" literal is the
+/// show_hover_div family VERBATIM (NOT "block"/"flex" — the Q0589
+/// quirk). SEAMS: create_element/class_list_add ← the fresh-div
+/// chain; get_style/assign_style ← the B266 chain; append_child ←
+/// the container attach; get_bounding_rect ← the DOMRect tuple, the
+/// None = the null element (`element?.` + `?? undefined` — the slot
+/// still counts). Probe pins (/tmp/opencode/b269_probe.js S1–S9;
+/// Node v24 host-language reimplementation; NOT original-code runs):
+/// S1 the container-first/shadow-last order; S2 the 100-cap (101
+/// elements → 100 divs); S3 the null slot consumed, no div; S4 the
+/// left-first keys; S5 the arithmetic; S6 the per-element chain
+/// order; S7 the empty selection → the two display legs only; S8
+/// 100 nulls exhaust the cap → 0 divs; S9 the "initial" literal.
+// clippy: explicit_counter_loop suggests enumerate() — REJECTED (the
+// tools/mod.rs needless_range_loop precedent): the JS counter is a
+// CAP GATE (checked BEFORE the increment; a null `continue` still
+// consumes the slot — probe S3/S8), NOT an iteration index; the
+// verbatim counter++ structure stays.
+#[allow(clippy::explicit_counter_loop)]
+#[allow(clippy::too_many_arguments)]
+pub fn show_highlight(
+    selection: Vec<u64>,
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    mut set_style_display: impl FnMut(u64, String),
+    mut create_element: impl FnMut(&str) -> u64,
+    mut class_list_add: impl FnMut(u64, &str),
+    mut get_style: impl FnMut(u64) -> u64,
+    mut assign_style: impl FnMut(u64, Vec<(&str, String)>),
+    mut append_child: impl FnMut(u64, u64),
+    mut get_bounding_rect: impl FnMut(u64) -> Option<(f64, f64, f64, f64)>,
+) {
+    // JS: const highlightContainerDiv = this.getElementById
+    //     ("highlight-container"); — the FIRST query, id VERBATIM
+    // (probe S1/S9).
+    let container = get_element_by_id("highlight-container");
+    // JS: highlightContainerDiv.style.display = "initial"; — the
+    // SHOW (the remove_highlight "none" mirror; the family literal).
+    set_style_display(container, "initial".to_string());
+    // JS: let counter = 0;
+    let mut counter = 0;
+    for element in selection {
+        // JS: if (counter >= 100) { break; } // Avoid too many
+        // instanced objects — the cap check PRECEDES the increment
+        // (probe S2: 101 elements → exactly 100 divs).
+        if counter >= 100 {
+            break;
+        }
+        // JS: counter++;
+        counter += 1;
+        // JS: const padding = 5;
+        let padding = 5.0;
+        // JS: const elementMeasurement = element?.getBoundingClientRect()
+        //     ?? undefined; — the None = the null element (probe S3:
+        // the slot was ALREADY consumed by the counter++ above).
+        let measurement = get_bounding_rect(element);
+        // JS: if (elementMeasurement == undefined) { continue; }
+        let (left, top, width, height) = match measurement {
+            Some(m) => m,
+            None => continue,
+        };
+        // JS: const highlightDiv = this.document.createElement("div");
+        let div = create_element("div");
+        // JS: highlightDiv.classList.add("highlight"); — VERBATIM.
+        class_list_add(div, "highlight");
+        // JS: Object.assign(highlightDiv.style, {...}) — the .style
+        // chain (the Q0590 precedent). QUIRK (probe S4): LEFT first —
+        // the handle_mouse_move sibling assigns TOP first (probe M7).
+        let style = get_style(div);
+        assign_style(
+            style,
+            vec![
+                ("left", format!("{}px", left - padding)),
+                ("top", format!("{}px", top - padding)),
+                ("width", format!("{}px", width + padding * 2.0)),
+                ("height", format!("{}px", height + padding * 2.0)),
+            ],
+        );
+        // JS: highlightContainerDiv.appendChild(highlightDiv);
+        append_child(container, div);
+    }
+    // JS: this.getElementById("highlight-shadow").style.display =
+    //     "initial"; — the SECOND query + the tail is UNCONDITIONAL
+    // (probe S7/S8: runs even with zero divs / an early cap break).
+    let shadow = get_element_by_id("highlight-shadow");
+    set_style_display(shadow, "initial".to_string());
+}
