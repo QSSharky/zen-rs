@@ -140,6 +140,7 @@
 |------|-------------|-------------------|--------|-------------|
 | Q0453 | uninit | handle_close | editor_ops.rs | порт uninit |
 | Q0458 | initCodeEditor | on_save_boost_click | editor_ops.rs | порт initCodeEditor |
+| Q0498 | initArcSVG | update_arc_fill (B278) | editor_ops.rs | порт initArcSVG |
 | Q0521 | updateAllVisuals | load_boost | editor_ops.rs | порт updateAllVisuals |
 | Q0565 | boostDataFromShared (ZenBoostsManager:860) | on_boost_info_button_pressed + on_get_pressed | share_dialog.rs | порт Q0565 |
 | Q0569 | exportBoost | on_font_change | editor_ops.rs | порт exportBoost |

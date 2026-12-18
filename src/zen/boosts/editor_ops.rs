@@ -2308,3 +2308,148 @@ pub fn observe(
     // The write SIGNAL — the host applies changeWasMade=true on true.
     change_was_made
 }
+
+// --- B278: the arc-fill updater (Q0496 — the gradient-arc geometry;
+// --- the to_xy Q0497 DONE port DIRECT same-module — the B259/B271
+// --- precedent).
+
+/// JS `Math.max`: NaN poisons the result. Rust `f64::max` returns the
+/// non-NaN operand instead — the divergence is modeled away here (the
+/// `js_max` sibling precedent — `src/zen/boosts/share_dialog.rs:247`).
+fn js_max(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.max(b)
+    }
+}
+
+/// Clean-room port: the gradient-arc updater (`updateArcFill(cx, cy,
+/// radius, color1, color2)` — `src/zen/boosts/ZenBoostsEditor.mjs:1131`,
+/// Q0496 — size 48, SYNC, dom-flag): the svg lookup «.zen-boost-color-
+/// picker-arc-svg» VERBATIM; the RECURSION branch (`if (!svg) { init;
+/// recurse; return; }`) — modelled as ONE retry: init_arc_svg seam +
+/// the re-query + CONTINUE within the SAME call; the re-query NULL →
+/// EARLY RETURN (the JS infinite-recursion stack-overflow path is NOT
+/// modelled — a hang is worse than a divergence — the conservative
+/// approximation, probe A3). The angle pair: angle1 = the host-extract
+/// dotAngleDeg parameter; angle2 = angle1 + secondary_dot_angle_delta
+/// — the SUM ported (the JS double-read of dotAngleDeg — the same
+/// field; the undefined delta → the host coerces NaN — the B274 f64-
+/// seam lesson — angle2 NaN, probe A7); r = dist * radius; thickness
+/// = 2 CONSTANT PORT-SIDE; the TWO dot points via the to_xy Q0497
+/// DONE port DIRECT (the same-module call — the B259 precedent); the
+/// gradient legs: «#arc-gradient» + «#ag-stop1»/«#ag-stop2» query
+/// VERBATIM + the stop-color setAttribute pair (color1/color2 ride) +
+/// the x1/y1/x2/y2 setAttribute quadruple — the NUMBERS ride (the JS
+/// String() coercion — the shortest round-trip — format! mirrors); the
+/// ring sector: outerR = r + thickness/2; innerR = Math.max(r -
+/// thickness/2, 1) — the js_max NaN-poisoning (the share_dialog
+/// precedent) + the FLOOR at 1 (probe A6); delta = (angle2 - angle1 +
+/// 360) % 360 — the TRUNCATED remainder (the Rust % operator matches
+/// the JS % — a NEGATIVE delta PASSES THROUGH — probe A5); large =
+/// delta > 180 ternary; the FOUR to_xy calls (the ORDER: angle2-inner
+/// BEFORE angle1-inner — :1173-1174); the «M ... A ... L ... A ... Z»
+/// path template VERBATIM (format!); the «.arc-fill» query + the set
+/// attribute «d». Probe b278_probe.js A1-A10.
+#[allow(clippy::too_many_arguments)]
+pub fn update_arc_fill(
+    cx: f64,
+    cy: f64,
+    radius: f64,
+    color1: &str,
+    color2: &str,
+    angle1: f64,
+    secondary_dot_angle_delta: f64,
+    dist: f64,
+    mut query_arc_svg: impl FnMut() -> Option<u64>,
+    init_arc_svg: impl FnOnce(),
+    mut query_selector: impl FnMut(u64, &str) -> u64,
+    mut set_attribute: impl FnMut(u64, &str, String),
+) {
+    // JS: const svg = this.doc.querySelector(".zen-boost-color-picker-arc-svg");
+    // — the selector VERBATIM PORT-SIDE; the null result is REAL logic
+    // (the recursion branch below — NOT a host precondition).
+    let mut svg = query_arc_svg();
+    // JS: if (!svg) { this.initArcSVG(); this.updateArcFill(cx, cy,
+    //     radius, color1, color2); return; } — the RECURSION branch:
+    //     init + re-query + CONTINUE (the single retry — the JS
+    //     infinite-recursion stack-overflow path is NOT modelled —
+    //     probe A2/A3).
+    if svg.is_none() {
+        init_arc_svg();
+        svg = query_arc_svg();
+        if svg.is_none() {
+            return;
+        }
+    }
+    // The re-query above proved Some — the handle is infallible here.
+    let svg =
+        svg.expect("update_arc_fill: the re-query above returned Some — the handle is infallible");
+    // JS: const angle1 = this.currentBoostData.dotAngleDeg; — the
+    //     host-extract parameter (angle1).
+    // JS: const angle2 = this.currentBoostData.dotAngleDeg + this
+    //     .currentBoostData.secondaryDotAngleDegDelta; — the SUM
+    //     ported (the undefined delta → the host coerces NaN — the
+    //     B274 f64-seam lesson — probe A7).
+    let angle2 = angle1 + secondary_dot_angle_delta;
+    // JS: const dist = this.currentBoostData.dotDistance; — the
+    //     host-extract parameter (dist).
+    // JS: const r = dist * radius;
+    let r = dist * radius;
+    // JS: const thickness = 2; — the constant PORT-SIDE.
+    let thickness = 2.0;
+    // JS: const [x1, y1] = toXY(angle1, r); — the Q0497 DONE port
+    //     DIRECT (the same-module call — the B259 precedent).
+    let (x1, y1) = to_xy(angle1, r, cx, cy);
+    // JS: const [x2, y2] = toXY(angle2, r);
+    let (x2, y2) = to_xy(angle2, r, cx, cy);
+    // JS: const grad = svg.querySelector("#arc-gradient"); — the
+    //     selector VERBATIM PORT-SIDE.
+    let grad = query_selector(svg, "#arc-gradient");
+    // JS: grad.querySelector("#ag-stop1").setAttribute("stop-color", color1);
+    let stop1 = query_selector(grad, "#ag-stop1");
+    set_attribute(stop1, "stop-color", color1.to_string());
+    // JS: grad.querySelector("#ag-stop2").setAttribute("stop-color", color2);
+    let stop2 = query_selector(grad, "#ag-stop2");
+    set_attribute(stop2, "stop-color", color2.to_string());
+    // JS: grad.setAttribute("x1", x1); grad.setAttribute("y1", y1);
+    //     grad.setAttribute("x2", x2); grad.setAttribute("y2", y2); —
+    //     the NUMBERS ride (the JS String() coercion — the shortest
+    //     round-trip — format! mirrors).
+    set_attribute(grad, "x1", format!("{}", x1));
+    set_attribute(grad, "y1", format!("{}", y1));
+    set_attribute(grad, "x2", format!("{}", x2));
+    set_attribute(grad, "y2", format!("{}", y2));
+    // JS: const outerR = r + thickness / 2;
+    let outer_r = r + thickness / 2.0;
+    // JS: const innerR = Math.max(r - thickness / 2, 1); — the js_max
+    //     NaN-poisoning (the share_dialog precedent) + the FLOOR at 1
+    //     (probe A6).
+    let inner_r = js_max(r - thickness / 2.0, 1.0);
+    // JS: const delta = (angle2 - angle1 + 360) % 360; — the TRUNCATED
+    //     remainder (the Rust % operator matches the JS % — a NEGATIVE
+    //     delta PASSES THROUGH — probe A5).
+    let delta = (angle2 - angle1 + 360.0) % 360.0;
+    // JS: const large = delta > 180 ? 1 : 0;
+    let large = if delta > 180.0 { 1 } else { 0 };
+    // JS: const [ox1, oy1] = toXY(angle1, outerR); const [ox2, oy2] =
+    //     toXY(angle2, outerR); const [ix2, iy2] = toXY(angle2, innerR);
+    //     const [ix1, iy1] = toXY(angle1, innerR); — the ORDER: the
+    //     angle2-inner call BEFORE the angle1-inner (:1173-1174).
+    let (ox1, oy1) = to_xy(angle1, outer_r, cx, cy);
+    let (ox2, oy2) = to_xy(angle2, outer_r, cx, cy);
+    let (ix2, iy2) = to_xy(angle2, inner_r, cx, cy);
+    let (ix1, iy1) = to_xy(angle1, inner_r, cx, cy);
+    // JS: const d = `M ${ox1} ${oy1} A ${outerR} ${outerR} 0 ${large} 1
+    //     ${ox2} ${oy2} L ${ix2} ${iy2} A ${innerR} ${innerR} 0 ${large}
+    //     0 ${ix1} ${iy1} Z`; — the template VERBATIM (format!).
+    let d = format!(
+        "M {} {} A {} {} 0 {} 1 {} {} L {} {} A {} {} 0 {} 0 {} {} Z",
+        ox1, oy1, outer_r, outer_r, large, ox2, oy2, ix2, iy2, inner_r, inner_r, large, ix1, iy1
+    );
+    // JS: svg.querySelector(".arc-fill").setAttribute("d", d); — the
+    //     selector VERBATIM PORT-SIDE.
+    let arc_fill = query_selector(svg, ".arc-fill");
+    set_attribute(arc_fill, "d", d);
+}
