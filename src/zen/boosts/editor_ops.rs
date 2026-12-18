@@ -2116,3 +2116,108 @@ pub fn on_code_back_button_pressed(
     //     the B169 convention).
     disable_all_pickers();
 }
+
+// --- B272: the font-button visual updater (Q0508 — the §9 seam
+// --- «updateFontButtonVisuals» ← on_font_change :800 CLOSES HERE).
+
+/// Clean-room port: the font-selection visual updater
+/// (`updateFontButtonVisuals()` — `src/zen/boosts/ZenBoostsEditor.mjs:1440`,
+/// Q0508 — size 29, SYNC): the TWO-DOMAIN refresh — (1) the font-grid
+/// buttons: per child the `font-data` attribute is compared against the
+/// family; MATCH → `classList.add("zen-boost-font-button-active")` +
+/// `foundActive = true`; NO match → `classList.remove(...)` (BOTH branches
+/// carry the class leg — probe P1/P4); (2) the font-select options: the
+/// FIRST option whose `.value` == the family WINS — `fontSelect.value =
+/// option.value` + `break` (probe P6: a later equal-value option is NEVER
+/// read; probe P7: NO match → NO write — the select keeps its previous
+/// value, the NO-RESET quirk); (3) the `has-selection` attribute: SET
+/// «true» ONLY when family `!== ""` AND `!foundActive`; ELSE removed
+/// (probe P8: family "" → REMOVE even with foundActive; probe P5: the SET
+/// requires BOTH legs). LOOSE-`==` TRAPS pinned: `null == ""` is FALSE
+/// (probe P2 — an ABSENT `font-data` attribute never matches, even an
+/// empty family) vs `"" == ""` TRUE (probe P3); the FINAL comparison is
+/// the STRICT `!== ""` (probe P8). The family rides as a PARAMETER (the
+/// host-extract convention — `this.currentBoostData.fontFamily`); the
+/// SEAM owner is on_font_change (Q0507, :800 `update_font_button_visuals`
+/// — the FIRST trailing leg; §9-chronicle correction: the open-table owner
+/// column said on_toggle_disable, the REAL owner is on_font_change — the
+/// :765/:767 comment pair splits the two seams). SEAMS: `get_element_by_id`
+/// ← the TWO lookup legs (B261 V-sibling FnMut precedent — called TWICE);
+/// `get_children`/`get_options` ← the TWO collection reads (the
+/// welcome_ops get_children precedent); `get_attribute` ← the per-child
+/// «font-data» read (the Option<String> loose-== shape — the :2084
+/// `.as_deref() == Some(...)` precedent); `class_list_add`/`class_list_remove`
+/// ← the per-child class legs (the glance manager_lifecycle FnMut precedent);
+/// `get_option_value` ← the per-option `.value` property read (the O-sibling
+/// get_value precedent :1651); `set_select_value` ← the AT-MOST-ONE write
+/// (FnOnce — the break makes the move single-use); `set_attribute`/
+/// `remove_attribute` ← the TWO final attribute legs (the
+/// on_update_picker_button_visual precedent). Probe b272_probe.js P1–P10.
+#[allow(clippy::too_many_arguments)]
+pub fn update_font_button_visuals(
+    font_family: &str,
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    get_children: impl FnOnce(u64) -> Vec<u64>,
+    mut get_attribute: impl FnMut(u64, &str) -> Option<String>,
+    mut class_list_add: impl FnMut(u64, &str),
+    mut class_list_remove: impl FnMut(u64, &str),
+    get_options: impl FnOnce(u64) -> Vec<u64>,
+    mut get_option_value: impl FnMut(u64) -> String,
+    set_select_value: impl FnOnce(u64, &str),
+    set_attribute: impl FnOnce(u64, &str, &str),
+    remove_attribute: impl FnOnce(u64, &str),
+) {
+    // JS: const fontButtonGroup = this.doc.getElementById
+    //     ("zen-boost-font-grid"); — the FIRST leg; the id literal
+    //     VERBATIM (probe P1).
+    let font_button_group = get_element_by_id("zen-boost-font-grid");
+    // JS: for (let i = 0; i < fontButtonGroup.children.length; i++) {
+    //         const fontButton = fontButtonGroup.children[i]; ... }
+    let font_buttons = get_children(font_button_group);
+    // JS: let foundActive = false;
+    let mut found_active = false;
+    for font_button in font_buttons {
+        // JS: if (fontButton.getAttribute("font-data") ==
+        //         this.currentBoostData.fontFamily) { — the LOOSE `==`
+        //     (probe P2: an ABSENT attribute (null) == "" is FALSE;
+        //     probe P3: "" == "" is TRUE).
+        if get_attribute(font_button, "font-data").as_deref() == Some(font_family) {
+            // JS: fontButton.classList.add("zen-boost-font-button-active");
+            //     foundActive = true; — the class literal VERBATIM
+            //     (probe P4: MULTIPLE matches → ADD per match).
+            class_list_add(font_button, "zen-boost-font-button-active");
+            found_active = true;
+        } else {
+            // JS: } else { fontButton.classList.remove
+            //         ("zen-boost-font-button-active"); }
+            class_list_remove(font_button, "zen-boost-font-button-active");
+        }
+    }
+    // JS: const fontSelect = this.doc.getElementById("zen-boost-font-select");
+    let font_select = get_element_by_id("zen-boost-font-select");
+    // JS: for (let i = 0; i < fontSelect.options.length; i++) {
+    //         const option = fontSelect.options[i]; ... }
+    let font_options = get_options(font_select);
+    for option in font_options {
+        // JS: if (option.value == this.currentBoostData.fontFamily) {
+        //     fontSelect.value = option.value; break; } — the FIRST match
+        //     WINS (probe P6); NO match → NO write (probe P7 — the
+        //     select keeps its previous value; the NO-RESET quirk).
+        let option_value = get_option_value(option);
+        if option_value == font_family {
+            // JS: fontSelect.value = option.value;
+            set_select_value(font_select, &option_value);
+            break;
+        }
+    }
+    // JS: if (this.currentBoostData.fontFamily !== "" && !foundActive) {
+    //         fontSelect.setAttribute("has-selection", "true");
+    //     } else { fontSelect.removeAttribute("has-selection"); } —
+    //     the STRICT `!== ""` (probe P8: family "" → REMOVE even with
+    //     foundActive; probe P5: the SET requires BOTH legs).
+    if !font_family.is_empty() && !found_active {
+        set_attribute(font_select, "has-selection", "true");
+    } else {
+        remove_attribute(font_select, "has-selection");
+    }
+}

@@ -140,7 +140,6 @@
 |------|-------------|-------------------|--------|-------------|
 | Q0453 | uninit | handle_close | editor_ops.rs | порт uninit |
 | Q0458 | initCodeEditor | on_save_boost_click | editor_ops.rs | порт initCodeEditor |
-| Q0508 | updateFontButtonVisuals | on_toggle_disable | editor_ops.rs | порт updateFontButtonVisuals (голова #32) |
 | Q0521 | updateAllVisuals | load_boost | editor_ops.rs | порт updateAllVisuals |
 | Q0565 | boostDataFromShared (ZenBoostsManager:860) | on_boost_info_button_pressed + on_get_pressed | share_dialog.rs | порт Q0565 |
 | Q0569 | exportBoost | on_font_change | editor_ops.rs | порт exportBoost |
@@ -151,6 +150,7 @@
 
 | Q-ID | Шов | Closed |
 |------|-----|--------|
+| Q0508 | updateFontButtonVisuals ← on_font_change (Q0507, editor_ops.rs:800) — КОРРЕКЦИЯ: столбец владельца указывал on_toggle_disable, реальный владелец on_font_change (:807 «FIRST trailing leg»; on_toggle_disable владеет швом Q0503) | B272 |
 | Q0629 | initialize (ZapDissolve) ← initialize_elements (Q0629) + create_program (Q0631) | B271 |
 | Q0654 | updateZapList ← initialize (Q0647) + unzap + on_zap_update (Q0650) | B270 |
 | Q0584 | showHighlight ← Q0583 update_highlight (generic `<S>` → Vec<u64>) | B269 |
