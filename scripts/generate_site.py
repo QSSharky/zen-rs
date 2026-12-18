@@ -743,14 +743,16 @@ def page_head(title):
 def build_index(mod_list, g, queue_stats, inline_svg, snaps):
     tot, done, pend = queue_stats
     cp = g.get("cp", [0, 0, 0, 0, 0])
-    pct = 100.0 * done / tot if tot else 0
     h = [page_head("zen-rs status board")]
     h.append('<h1>zen-rs — clean-room Rust port of Zen Browser</h1>')
     h.append('<div class="nav"><a href="functions.html">Functions registry</a>'
              '<a href="history.html">History</a>'
              '<a href="https://github.com/QSSharky/zen-rs">Repository</a>'
              '<a href="assets/dashboard.svg">Dashboard image (SVG)</a></div>')
-    h.append(f'<h2>Function queue: {pct:.2f}% ({done}/{tot})</h2>')
+    # NOTE: no separate h2 «Function queue: X% (Y/Z)» here (user report
+    # 2026-12-18: duplicate) — the treemap SVG carries its own title
+    # line (needed standalone in assets/dashboard.svg), so an HTML h2
+    # on top of the inline SVG rendered the SAME percentage twice.
     h.append(inline_svg)
     h.append('<p class="dim">Hover a cell or chip for module stats.</p>')
     h.append('<div class="grid">')
