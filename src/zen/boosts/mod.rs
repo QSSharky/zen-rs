@@ -26,8 +26,9 @@ pub use editor_ops::{
     add_picker_observer, delete_boost, disable_all_pickers, fetch_font_list, insert_code,
     is_dark_mode, kill_other_editor_instances, linked_browser, on_close_pressed,
     on_code_editor_change, on_focus_button_pressed, on_font_button_click, on_font_dropdown_select,
-    on_inspector_button_pressed, on_load_boost_click, on_picker_button_pressed, on_toggle_invert,
-    on_update_code_button_visual, on_update_picker_button_visual, on_zap_button_pressed,
+    on_inspector_button_pressed, on_load_boost_click, on_picker_button_pressed,
+    on_picker_picked_callback, on_toggle_disable, on_toggle_invert, on_update_code_button_visual,
+    on_update_picker_button_visual, on_update_picker_observer, on_zap_button_pressed,
     open_advanced_color_options, remove_picker_observer, reset_boost, resolve_font_slot, to_xy,
     update_current_boost, zen_boosts_parent, BoostDataWrite, FontClickEvent, OpenerThemePicker,
     ToggleZapModePayload, PICKER_MODE_TOGGLE_QUERY, ZAP_MODE_TOGGLE_QUERY,
@@ -58,8 +59,9 @@ pub use manager_ops::{
 // Canonical path: zen::boosts::share_dialog::observe (the test binaries and
 // the audit attribution use exactly that path).
 pub use selector_ops::{
-    cancel_select, clamp, hide_hover_div, hide_selector_component, reset_hover_div, show_hover_div,
-    show_selector_component, update_highlight, STATE_SELECTING,
+    cancel_select, clamp, handle_page_change, hide_hover_div, hide_selector_component,
+    reset_hover_div, show_hover_div, show_selector_component, update_highlight, STATE_SELECTED,
+    STATE_SELECTING,
 };
 // (NOTE — B169: `get_element_by_id` is NOT re-exported at the boosts
 // level from NEITHER `selector_ops` NOR `zap_dissolve` — both modules

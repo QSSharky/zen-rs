@@ -67,6 +67,9 @@ pub fn clamp(x: f64, min: f64, max: f64) -> f64 {
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub const STATE_SELECTING: &str = "selecting";
 
+/// Clean-room port: The observed `SelectorComponent.STATES.SELECTED` value. Observation `src/zen/boosts/ZenSelectorComponent.sys.mjs:23-26` (Q0595; sibling of STATE_SELECTING — Q0577,Q0643). VERBATIM "selected".
+pub const STATE_SELECTED: &str = "selected";
+
 /// Clean-room `cancelSelect()`. Original `src/zen/boosts/ZenSelectorComponent.sys.mjs:243-245` (Q0577,Q0643)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn cancel_select(set_state: impl FnOnce(&str)) {
@@ -215,4 +218,32 @@ pub fn get_element_by_id(
 ) -> Option<u64> {
     // JS: return this.content.root.getElementById(id);
     root_get_element_by_id(id)
+}
+
+/// Clean-room port: the page-change highlight refresher
+/// (`#handlePageChange()` — the leading-`#` private convention DROPPED,
+/// B171 — `src/zen/boosts/ZenSelectorComponent.sys.mjs:482`, Q0595 — size 8):
+/// `if (this.#currentState !== SelectorComponent.STATES.SELECTED) { return; }
+/// this.updateHighlight(); this.#setSelectorComponentPosition();` — the GUARD
+/// is a strict `!==` against the VERBATIM "selected" (the STATE_SELECTED
+/// constant mirrors STATE_SELECTING; probe H1/H2: selected → BOTH legs in
+/// order, any other state → SILENT; H6 case-sensitive); the TWO trailing legs
+/// run in order (updateHighlight ← the Q0583 DONE port wired host-side;
+/// setSelectorComponentPosition ← the Q0593 queued method = a SEAM, the B100
+/// update_highlight precedent); the state carrier is the injected `&str`
+/// (the cancel_select raw-state shape — no carrier struct).
+pub fn handle_page_change(
+    current_state: &str,
+    update_highlight: impl FnOnce(),
+    set_selector_component_position: impl FnOnce(),
+) {
+    // JS: if (this.#currentState !== SelectorComponent.STATES.SELECTED) { return; }
+    // — the guard is strict !==; probe H6 case-sensitive.
+    if current_state != STATE_SELECTED {
+        return;
+    }
+    // JS: this.updateHighlight(); — FIRST trailing leg (Q0583 DONE — host wires).
+    update_highlight();
+    // JS: this.#setSelectorComponentPosition(); — SECOND trailing leg (Q0593 seam).
+    set_selector_component_position();
 }

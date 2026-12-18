@@ -667,3 +667,104 @@ pub fn reset_boost(
     // JS: this.updateAllVisuals(); — FOURTH step.
     update_all_visuals();
 }
+
+// --- B248: the ZenBoostsEditor/ZenSelectorComponent clean-miss quartet
+// --- (Q0473/Q0480/Q0499 here; Q0595 handle_page_change lives in selector_ops).
+
+/// Clean-room port: the picker-picked callback
+/// (`onPickerPickedCallback(cssSelector)` — `src/zen/boosts/ZenBoostsEditor.mjs:621`,
+/// Q0473 — size 11): `this.disableAllPickers(); this.appendCode(`\n${cssSelector} {\n\n}`);
+/// this.#removePickerObserver();` — the THREE-leg order (disable → append →
+/// remove) is port-side (probe P1 witness); disableAllPickers ← the Q0474
+/// DONE port and removePickerObserver ← the Q0479 DONE port (both wired
+/// host-side as seams); appendCode ← the Q0460 queued method = a SEAM
+/// receiving the CONSTRUCTED string — the template literal
+/// `` `\n${cssSelector} {\n\n}` `` is VERBATIM port-side (the selector line
+/// has NO leading whitespace — probe P2/P5 exact bytes; the interpolation is
+/// port-side, the B247 is_valid_shared_domain template precedent).
+pub fn on_picker_picked_callback(
+    css_selector: &str,
+    disable_all_pickers: impl FnOnce(),
+    append_code: impl FnOnce(&str),
+    remove_picker_observer: impl FnOnce(),
+) {
+    // JS: this.disableAllPickers(); — FIRST leg (Q0474 DONE — host wires).
+    disable_all_pickers();
+    // JS: this.appendCode(`\n${cssSelector} {\n\n}`); — SECOND leg; the
+    // template is VERBATIM port-side: newline + selector + " {" + two
+    // newlines + "}" (probe P2/P5 exact bytes).
+    append_code(&format!("\n{} {{\n\n}}", css_selector));
+    // JS: this.#removePickerObserver(); — THIRD leg (Q0479 DONE — host wires).
+    remove_picker_observer();
+}
+
+/// Clean-room port: the picker-observer dispatcher
+/// (`onUpdatePickerObserver(data)` — `src/zen/boosts/ZenBoostsEditor.mjs:682`,
+/// Q0480 — size 11): `if (!data) { return; } if (data == "onenable") {
+/// this.#addPickerObserver(); } else if (data == "ondisable") {
+/// this.#removePickerObserver(); }` — the FALSY guard `!data` maps to the
+/// seam Option<&str> (None = null/undefined → return; the empty-string
+/// falsy case is NON-OBSERVABLE — probe U3: JS `!""` returns early, the
+/// typed seam carries Some("") through to the two comparisons which are
+/// both false → no leg either way, net identical); the two VERBATIM topics
+/// "onenable"/"ondisable" are compared with `==` (string equality — probe
+/// U7 case-sensitive); addPickerObserver ← the Q0478 DONE port,
+/// removePickerObserver ← the Q0479 DONE port (both wired host-side as seams).
+pub fn on_update_picker_observer(
+    data: Option<&str>,
+    add_picker_observer: impl FnOnce(),
+    remove_picker_observer: impl FnOnce(),
+) {
+    // JS: if (!data) { return; } — the falsy guard; None = null/undefined.
+    let data = match data {
+        None => return,
+        Some(d) => d,
+    };
+    // JS: if (data == "onenable") { this.#addPickerObserver(); } — VERBATIM.
+    if data == "onenable" {
+        add_picker_observer();
+    } else if data == "ondisable" {
+        // JS: else if (data == "ondisable") { this.#removePickerObserver(); }
+        remove_picker_observer();
+    }
+}
+
+/// Clean-room port: the color-boost enable/disable toggle
+/// (`onToggleDisable(userAction = true)` — `src/zen/boosts/ZenBoostsEditor.mjs:1238`,
+/// Q0499 — size 11): `this.currentBoostData.enableColorBoost =
+/// !this.currentBoostData.enableColorBoost; if (userAction) {
+/// this.currentBoostData.changeWasMade = true; } this.updateButtonToggleVisuals();
+/// this.updateCurrentBoost();` — the SIBLING of on_toggle_invert (Q0500 DONE,
+/// the SAME shape, the field enableColorBoost instead of smartInvert): the
+/// NEGATION and the CONDITIONAL flag write are port-side logic (probe D1/D2:
+/// negate both ways; the flag becomes true ONLY under a user action,
+/// otherwise UNTOUCHED — D4/D5); the JS DEFAULT PARAMETER `userAction = true`
+/// maps to `Option<bool>::unwrap_or(true)` (None = the default — probe D6);
+/// the TWO trailing legs run in order (updateButtonToggleVisuals ← the Q0503
+/// queued method = a SEAM; updateCurrentBoost ← the Q0509 DONE port wired
+/// host-side); the written pair is RETURNED for the host to apply (the
+/// on_toggle_invert tuple convention).
+pub fn on_toggle_disable(
+    enable_color_boost: bool,
+    change_was_made: bool,
+    user_action: Option<bool>,
+    update_button_toggle_visuals: impl FnOnce(),
+    update_current_boost: impl FnOnce(),
+) -> (bool, bool) {
+    // JS: this.currentBoostData.enableColorBoost = !this.currentBoostData
+    // .enableColorBoost; — the negation IS port-side logic.
+    let next_enable_color_boost = !enable_color_boost;
+    // JS: if (userAction) { this.currentBoostData.changeWasMade = true; } —
+    // the DEFAULT userAction=true; the flag write is conditional (no action
+    // → the member keeps its value).
+    let next_change_was_made = if user_action.unwrap_or(true) {
+        true
+    } else {
+        change_was_made
+    };
+    // JS: this.updateButtonToggleVisuals(); — FIRST trailing leg (Q0503 seam).
+    update_button_toggle_visuals();
+    // JS: this.updateCurrentBoost(); — SECOND trailing leg (Q0509 DONE — host wires).
+    update_current_boost();
+    (next_enable_color_boost, next_change_was_made)
+}
