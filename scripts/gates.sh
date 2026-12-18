@@ -19,7 +19,7 @@ cd "$(dirname "$0")/.."
 REPO="$(pwd)"
 OUTER="$(cd .. && pwd)"
 BIN="$REPO/target/debug/rewritten-rust"
-MODE="${1:?usage: gates.sh quick|audit|net|dup|originals|tests|full [args]}"
+MODE="${1:?usage: gates.sh quick|audit|net|dup|originals|tests|deps|progress|full [args]}"
 shift || true
 BASE_CHECK="${BASE_CHECK:-120}"
 BASE_CLIPPY="${BASE_CLIPPY:-192}"

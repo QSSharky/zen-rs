@@ -88,7 +88,7 @@ def verify_on_disk(keep_last: int) -> int:
     for r in sorted(set(refs)):
         p = ARCHIVE / r
         if p.is_file():
-            arch_nums = {int(m) for m in re.findall(r"^## B(\d{3})", p.read_text(encoding="utf-8"))}
+            arch_nums = {int(m) for m in re.findall(r"^## B(\d{3})", p.read_text(encoding="utf-8"), re.M)}
             dup = live_nums & arch_nums
             if dup:
                 errs.append(f"{r}: номера дублируются с живым файлом: {sorted(dup)}")
