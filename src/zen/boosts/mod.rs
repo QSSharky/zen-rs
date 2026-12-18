@@ -23,9 +23,9 @@ pub use child_ops::{
     NotifyPayload, ZapBarEntry, ZapBarUpdatePayload, ZapSelectorAddPayload,
 };
 pub use editor_ops::{
-    add_picker_observer, append_code, delete_boost, disable_all_pickers, fetch_font_list,
-    handle_close, init_arc_svg, init_color_picker, insert_code, is_dark_mode,
-    kill_other_editor_instances, linked_browser, load_boost, on_boost_case_pressed,
+    add_picker_observer, append_code, common_fonts, delete_boost, disable_all_pickers,
+    fetch_font_list, handle_close, init_arc_svg, init_color_picker, init_fonts, insert_code,
+    is_dark_mode, kill_other_editor_instances, linked_browser, load_boost, on_boost_case_pressed,
     on_boost_size_pressed, on_close_pressed, on_code_back_button_pressed, on_code_button_pressed,
     on_code_editor_change, on_color_option_change, on_focus_button_pressed, on_font_button_click,
     on_font_change, on_font_dropdown_select, on_inspector_button_pressed, on_load_boost_click,

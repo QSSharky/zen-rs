@@ -3769,3 +3769,311 @@ pub fn on_name_text_click(
         event_handle,
     );
 }
+
+// --- B293: the curated font-grid data (Q0463) + the font-selection
+// --- UI initializer (Q0465) — the font-family hub of the editor_ops
+// --- family: init_fonts wires the FOUR DONE siblings (resolve_font_slot
+// --- Q0464 + fetch_font_list Q0466 + on_font_button_click Q0502 +
+// --- on_font_dropdown_select Q0506) and consumes the Q0463 data
+// --- through the seam (the B285 callee-seam convention).
+
+/// Clean-room port: the curated font-grid data (`get commonFonts()` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:356`, Q0463 — size 66, SYNC,
+/// dom-flag NO): the TWENTY slots of the font grid (the doc :350-355
+/// semantics — each slot lists the intended font FIRST, then the
+/// look-alikes other platforms ship, then the GENERIC family tail so
+/// the slot always renders in the intended style). PURE DATA (the
+/// house data-port pattern): the getter returns a FRESH nested array
+/// per call (the JS literal) — the port mirrors the shape (Vec of
+/// Vec of static str); the slot LENGTHS are VERBATIM (1/5/5/5/5/5/5/
+/// 4/4/5/5/5/5/5/5/5/3/5/5/4 — probe H1 pins the boundaries: slot
+/// 1 = [system-ui] SINGLE, Courier = 4, Papyrus = 3, Wingdings = 4). The
+/// GENERIC tails verbatim (sans-serif/monospace/serif/cursive/
+/// fantasy — the GENERIC_FONT_LABELS keys domain). Pins from probe
+/// b293_probe.js H1 (data) + H2-H9 (the init_fonts consumer).
+#[must_use]
+pub fn common_fonts() -> Vec<Vec<&'static str>> {
+    vec![
+        vec!["system-ui"],
+        vec![
+            "Helvetica Neue",
+            "Segoe UI",
+            "Noto Sans",
+            "Liberation Sans",
+            "sans-serif",
+        ],
+        vec![
+            "Avenir",
+            "Nunito",
+            "Century Gothic",
+            "URW Gothic",
+            "sans-serif",
+        ],
+        vec![
+            "Futura",
+            "Jost",
+            "Century Gothic",
+            "Trebuchet MS",
+            "sans-serif",
+        ],
+        vec![
+            "DIN Alternate",
+            "Bahnschrift",
+            "Roboto Condensed",
+            "Arial Narrow",
+            "sans-serif",
+        ],
+        vec![
+            "Arial Rounded MT Bold",
+            "Varela Round",
+            "Nunito",
+            "Verdana",
+            "sans-serif",
+        ],
+        vec![
+            "PT Mono",
+            "Consolas",
+            "DejaVu Sans Mono",
+            "Liberation Mono",
+            "monospace",
+        ],
+        vec!["Courier", "Courier New", "Liberation Mono", "monospace"],
+        vec!["Times New Roman", "Liberation Serif", "Tinos", "serif"],
+        vec![
+            "Charter",
+            "Bitstream Charter",
+            "Charis SIL",
+            "Georgia",
+            "serif",
+        ],
+        vec![
+            "Baskerville",
+            "Libre Baskerville",
+            "Book Antiqua",
+            "Georgia",
+            "serif",
+        ],
+        vec![
+            "Hoefler Text",
+            "EB Garamond",
+            "Garamond",
+            "Cambria",
+            "serif",
+        ],
+        vec![
+            "Palatino",
+            "Palatino Linotype",
+            "Book Antiqua",
+            "P052",
+            "serif",
+        ],
+        vec![
+            "Chalkboard",
+            "Comic Neue",
+            "Comic Sans MS",
+            "Segoe Print",
+            "cursive",
+        ],
+        vec![
+            "SignPainter",
+            "Segoe Script",
+            "Brush Script MT",
+            "URW Chancery L",
+            "cursive",
+        ],
+        vec![
+            "Snell Roundhand",
+            "Edwardian Script ITC",
+            "Monotype Corsiva",
+            "Z003",
+            "cursive",
+        ],
+        vec!["Papyrus", "Segoe Script", "cursive"],
+        vec![
+            "Apple Chancery",
+            "Monotype Corsiva",
+            "URW Chancery L",
+            "Z003",
+            "cursive",
+        ],
+        vec![
+            "Luminari",
+            "Algerian",
+            "Old English Text MT",
+            "Cinzel",
+            "fantasy",
+        ],
+        vec!["Wingdings", "Dingbats", "Symbola", "fantasy"],
+    ]
+}
+
+/// Clean-room port: the font-selection UI initializer (`initFonts()` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:453`, Q0465 — size 49, SYNC,
+/// dom-flag NO): the BUTTON loop (the TWENTY-slot cap `Math.min
+/// (commonFonts.length, 20)` — the buttonCount literal 20 PORT-SIDE;
+/// per slot: resolve_font_slot (the Q0464 DONE delegate — the seam
+/// carries it) → createElement «button» → setAttribute «font-data»
+/// (the `${font}` TEMPLATE form) → classList.add the TWO literals
+/// «subviewbutton»+«no-squircles» → style.fontFamily the CONDITIONAL
+/// (generic key → BARE font; else SINGLE-QUOTED `'${font}'` — probe
+/// H3/H4) → innerHTML «Aa» → title the `??` LOOKUP (the generic VALUE
+/// labels «System»/«Sans Serif»/«Serif»/«Monospace»/«Cursive»/
+/// «Fantasy» — the value side of the GENERIC_FONT_LABELS static, the
+/// same embedded-data precedent as the keys const; fallback = the
+/// font itself — probe H3) → the «click» listener registration (the
+/// Q0502 DONE body HOST-WIRED) → appendChild) + the PREFS gate
+/// (`!Services.prefs.getBoolPref("zen.boosts.custom-fonts", false)` —
+/// the literal + the default PORT-SIDE; the FALSE branch HIDES the
+/// toolbar + the querySelector «#zen-boost-font-wrapper
+/// .visible-separator» separator and EARLY-RETURNS — the buttons
+/// survive, the options NEVER build) + the TRUE branch (the default
+/// «option» value «» EMPTY + label «Default» + the «hr» element +
+/// the per-font option loop — the fontFamily ALWAYS-QUOTED here (the
+/// button-loop conditional has NO option twin — probe H7 quirk) +
+/// value/label = the font + appendChild + the «change» listener LAST
+/// — the Q0506 DONE body HOST-WIRED). The RAW fonts list (the
+/// fetchFontList Q0466 DONE delegate — the seam carries the call);
+/// the seam-per-callee convention (the B285 update_all_visuals
+/// precedent — the CHAIN-WITNESS test wires the REAL common_fonts +
+/// resolve_font_slot). The JS `undefined` coercions (the template
+/// `${undefined}` → «undefined»; the `in`/`??` on undefined) mirror
+/// via the Option carrier + the «undefined» fallback (the slots are
+/// ALWAYS non-empty in the real data — the path is unreachable, the
+/// SHAPE is mirrored; the quirks are recorded in FINDINGS, NOT
+/// fixed). Pins from probe b293_probe.js H1-H9 (22/22).
+#[allow(clippy::too_many_arguments)]
+pub fn init_fonts(
+    get_common_fonts: impl FnOnce() -> Vec<Vec<&'static str>>,
+    fetch_fonts: impl FnOnce() -> Vec<String>,
+    get_element_by_id: impl Fn(&str) -> u64,
+    create_element: impl Fn(&str) -> u64,
+    set_attribute: impl Fn(u64, &str, &str),
+    class_list_add: impl Fn(u64, &str, &str),
+    set_style_font_family: impl Fn(u64, &str),
+    set_inner_html: impl Fn(u64, &str),
+    set_title: impl Fn(u64, &str),
+    add_event_listener: impl Fn(u64, &str),
+    append_child: impl Fn(u64, u64),
+    get_bool_pref: impl FnOnce(&str, bool) -> bool,
+    set_hidden: impl Fn(u64, bool),
+    query_selector: impl FnOnce(&str) -> u64,
+    set_value: impl Fn(u64, &str),
+    set_label: impl Fn(u64, &str),
+    resolve_font_slot: impl Fn(&[&str], &[String]) -> Option<String>,
+) {
+    // JS: const commonFonts = this.commonFonts; — the Q0463 data
+    //     through the seam (the CHAIN-WITNESS wires the REAL port).
+    let common_fonts_data = get_common_fonts();
+    // JS: const fonts = this.fetchFontList(); — the Q0466 DONE
+    //     delegate through the seam.
+    let fonts = fetch_fonts();
+    // JS: const fontButtonGroup = this.doc.getElementById
+    //     ("zen-boost-font-grid"); const fontList = this.doc
+    //     .getElementById("zen-boost-font-select"); — the TWO
+    //     literals VERBATIM PORT-SIDE (the source ORDER).
+    let font_button_group = get_element_by_id("zen-boost-font-grid");
+    let font_list = get_element_by_id("zen-boost-font-select");
+    // JS: const buttonCount = 20; — the literal PORT-SIDE.
+    let button_count = 20usize;
+    // JS: for (let i = 0; i < Math.min(commonFonts.length,
+    //     buttonCount); i++) { — the MIN cap (the iterator form —
+    //     the index is used ONLY for the slot access; the order is
+    //     identical — clippy needless_range_loop).
+    let count = common_fonts_data.len().min(button_count);
+    for slot in &common_fonts_data[..count] {
+        // JS: const font = this.resolveFontSlot(commonFonts[i],
+        //     fonts); — the Q0464 DONE delegate through the seam.
+        let font = resolve_font_slot(slot, &fonts);
+        // The JS string-coercion shape: `${undefined}` → «undefined»
+        // (the slots are ALWAYS non-empty in the real data — the
+        // path is unreachable, the SHAPE is mirrored; FINDINGS).
+        let font_str = font.as_deref().unwrap_or("undefined");
+        // JS: const fontButton = this.doc.createElement("button");
+        let font_button = create_element("button");
+        // JS: fontButton.setAttribute("font-data", `${font}`); —
+        //     the TEMPLATE form (the bare string value).
+        set_attribute(font_button, "font-data", font_str);
+        // JS: fontButton.classList.add("subviewbutton",
+        //     "no-squircles"); — the TWO literals VERBATIM.
+        class_list_add(font_button, "subviewbutton", "no-squircles");
+        // JS: fontButton.style.fontFamily = font in genericLabels
+        //     ? font : `'${font}'`; — the CONDITIONAL family (the
+        //     generic key → BARE; else SINGLE-QUOTED). The JS `in`
+        //     includes the prototype chain — the port models the
+        //     SIX-KEY membership (the data domain; the FINDINGS).
+        let family = if GENERIC_FONT_LABELS.contains(&font_str) {
+            font_str.to_string()
+        } else {
+            format!("'{}'", font_str)
+        };
+        set_style_font_family(font_button, &family);
+        // JS: fontButton.innerHTML = "Aa"; — VERBATIM.
+        set_inner_html(font_button, "Aa");
+        // JS: fontButton.title = genericLabels[font] ?? font; —
+        //     the `??` VALUE lookup (the value side of the static —
+        //     the embedded-data precedent) with the font fallback.
+        let title = match font_str {
+            "system-ui" => "System",
+            "sans-serif" => "Sans Serif",
+            "serif" => "Serif",
+            "monospace" => "Monospace",
+            "cursive" => "Cursive",
+            "fantasy" => "Fantasy",
+            _ => font_str,
+        };
+        set_title(font_button, title);
+        // JS: fontButton.addEventListener("click",
+        //     this.onFontButtonClick.bind(this)); — the LISTENER
+        //     BODY is HOST-WIRED (the Q0502 DONE delegate — the
+        //     registration-only port).
+        add_event_listener(font_button, "click");
+        // JS: fontButtonGroup.appendChild(fontButton);
+        append_child(font_button_group, font_button);
+    }
+    // JS: if (!Services.prefs.getBoolPref("zen.boosts.custom-fonts",
+    //     false)) { — the literal + the default PORT-SIDE.
+    if !get_bool_pref("zen.boosts.custom-fonts", false) {
+        // JS: this.doc.getElementById("zen-boost-font-toolbar")
+        //     .hidden = true;
+        let toolbar = get_element_by_id("zen-boost-font-toolbar");
+        set_hidden(toolbar, true);
+        // JS: this.doc.querySelector("#zen-boost-font-wrapper
+        //     .visible-separator").hidden = true; — the selector
+        //     literal VERBATIM (the wrapper + the descendant).
+        let separator = query_selector("#zen-boost-font-wrapper .visible-separator");
+        set_hidden(separator, true);
+        // JS: return; — the EARLY return (the buttons survive; the
+        //     options NEVER build — probe H5).
+        return;
+    }
+    // JS: const defaultOption = this.doc.createElement("option");
+    //     defaultOption.value = ""; // Use default font of site
+    //     defaultOption.label = "Default";
+    let default_option = create_element("option");
+    // The «» EMPTY value VERBATIM (the comment is transcription-only).
+    set_value(default_option, "");
+    set_label(default_option, "Default");
+    // JS: fontList.appendChild(defaultOption);
+    append_child(font_list, default_option);
+    // JS: fontList.appendChild(this.doc.createElement("hr")); —
+    //     the «hr» element literal (createElement is SILENT — the
+    //     append leg carries the child).
+    let hr = create_element("hr");
+    append_child(font_list, hr);
+    // JS: for (let j = 0; j < fonts.length; j++) { ... } — the
+    //     per-font option loop (the ALWAYS-QUOTED family — the
+    //     button-loop conditional has NO option twin — probe H7).
+    for font in &fonts {
+        let option = create_element("option");
+        set_style_font_family(option, &format!("'{}'", font));
+        // JS: option.value = font; option.label = font;
+        set_value(option, font);
+        set_label(option, font);
+        // JS: fontList.appendChild(option);
+        append_child(font_list, option);
+    }
+    // JS: fontList.addEventListener("change",
+    //     this.onFontDropdownSelect.bind(this)); — the LAST leg;
+    //     the BODY is HOST-WIRED (the Q0506 DONE delegate).
+    add_event_listener(font_list, "change");
+}
