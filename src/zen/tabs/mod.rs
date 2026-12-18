@@ -5,6 +5,7 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod essentials_promo;
 pub mod pinned_tab_events;
+pub mod pinned_tab_handlers;
 pub mod pinned_tab_listener;
 pub mod pinned_tab_manager;
 pub mod tab_renamer;
@@ -22,6 +23,10 @@ pub use essentials_promo::{
 pub use pinned_tab_events::{
     edit_pinned_url, on_pinned_tab_event, EditPinnedTab, EditPinnedUrlInput, EditPinnedUrlResult,
     PinnedTabEventInput, PinnedTabEventResult, SetPinnedUrlCall,
+};
+pub use pinned_tab_handlers::{
+    drag_indicator, on_tab_click, on_tab_icon_changed, on_tab_label_changed,
+    remove_tab_containers_dragover_class, reset_pin_changed_url,
 };
 pub use pinned_tab_listener::*;
 // B198 handler family: five names flat re-exported (unique repo-wide);

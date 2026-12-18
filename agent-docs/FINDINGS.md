@@ -5789,3 +5789,57 @@
   случая — переносить «+» на КОНЕЦ предыдущей строки).
 - **Бэкап**: pre_b233_20261218_0903 (mod.rs + доки +
   RESTORE_HEAD 4af7a3f — ДО правок; процедура соблюдена).
+
+## B234 (2026-12-18): ZenPinnedTabManager.mjs DOM-adjacent handlers/drag-семья Q2991+Q2998+Q3025+Q3027+Q3028+Q3032 — 6 портов / 2 файла (НОВЫЙ модуль pinned_tab_handlers.rs + mod.rs re-export; :104/:171/:988/:1025/:1033/:1196)
+
+- **Порты**: 6 порта DONE — размеры 8/10/8/7/8/5 (flat-family
+  default: тела ПЛОСКИЕ — QUESTIONS #29). НОВЫЙ модуль
+  src/zen/tabs/pinned_tab_handlers.rs (прецеденты
+  pinned_tab_manager.rs/pinned_tab_events.rs — B198-семья
+  tabs-модуля); mod.rs re-export расширен. on_tab_icon_changed
+  (:104 — dispatchEvent-нога «ZenTabIconChanged» + guard
+  «zen-essential» → setEssentialTabIcon-делегация Q2992 — 2/3
+  ног). on_tab_click (:171 ASYNC — button===1 && tab guard +
+  VERBATIM pref-ключ «zen.pinned-tab-manager.wheel-close-if-pending»
+  + AWAIT onCloseTabShortcut-шов Q3010 (options flattened в
+  closeIfPending bool) — 0/2 ног). reset_pin_changed_url (:988 —
+  guard «zen-pinned-changed» + trio removeAttribute×2 +
+  removeProperty — 1/4 ног). remove_tab_containers_dragover_class
+  (:1025 — remove-нога + hideIndicator-guard + optional-chain
+  removeAttribute(«open») — 1/2 ног; `_dragIndicator = null`
+  state-reset host-side — задокументировано). drag_indicator (:1033
+  GETTER — lazy-init ladder: TRUTHINESS-guard (элемент никогда
+  falsy → точный Option-mirror) + createElement(«div») + setId(«zen-
+  drag-indicator») + appendChild — 0/3 ног; кэш возвращается без
+  ног). on_tab_label_changed (:1196 — ОДНА dispatchEvent-нога
+  «ZenTabLabelChanged»).
+- **Делегированные зависимости — через швы** (B223-прецедент):
+  setEssentialTabIcon (Q2992), onCloseTabShortcut (Q3010 s=130 —
+  не портирован), dragIndicator getter — Q3028 в этом же
+  кластере. Leading-`_` у приватных Q2998 снят канонизатором
+  (B171).
+- **DEFERRED (QUESTIONS #29)**: Q3012 onGlanceClose (:398 s=4) —
+  lambda-внутренность (const onGlanceClose внутри Promise-
+  executor; захват hasRan/resolve); Q3019/Q3020 forEach ×2 (:716/
+  :719 s=3) — коллизия канона ×2 + lambda-коллсайты; Q2994
+  enabled (B198-DEFER — канон enabled занят share::enabled).
+- **Врата B234** (префикс «виток» перед каждым пунктом —
+  двадцать восьмая структура): виток fmt чист + fmt --check;
+  виток check 119 (нулевая дельта); виток clippy 192 по конвенции
+  (нулевая дельта ПОСЛЕ одного самофикса: single_match → if let —
+  match с пустым None-вариантом; collapsible_if НЕ сработал на
+  if-let-в-if); виток suite 7487/0 (946 бинов); виток audit ×3
+  identical +6 флипов; виток cp 46.37%; виток audit 3 allowed +
+  deny ok; виток network 0 + self-test ok; виток originals 0/0;
+  виток deepscan UNIQ==baseline8 + bad пусто; виток dup default 0;
+  виток --check-function ×6 — exit-коды нулевые, дублей ноль.
+- **Проба**: b234_probe.js (Node v24) — PROBE_OK сразу (P1 guard-
+  руки; P2 guard-матрица + pref-ключ; P3 guard + trio; P4 guard-
+  руки; P5 lazy-ladder; P6 single-leg; purity ×1000).
+- **Уроки**: (1) clippy::single_match — match с пустым None-вариантом
+  → if let (сверка: collapsible_if на if-let-в-if НЕ срабатывает —
+  подтверждено прогоном); (2) CJK-вставки в русские доки ловятся
+  script-check'ом до коммита (два случая китайских вставок за
+  итерацию — урок 15 работает).
+- **Бэкап**: pre_b234_20261218_0916 (mod.rs + доки +
+  RESTORE_HEAD 8396f22 — ДО правок; процедура соблюдена).
