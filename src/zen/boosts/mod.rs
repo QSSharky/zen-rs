@@ -63,9 +63,9 @@ pub use manager_ops::{
 // Canonical path: zen::boosts::share_dialog::observe (the test binaries and
 // the audit attribution use exactly that path).
 pub use selector_ops::{
-    cancel_select, clamp, handle_page_change, hide_hover_div, hide_selector_component,
-    reset_hover_div, show_hover_div, show_selector_component, update_highlight, STATE_SELECTED,
-    STATE_SELECTING,
+    cancel_select, clamp, handle_page_change, hide_hover_div, hide_selector_component, initialize,
+    remove_highlight, reset_hover_div, show_hover_div, show_selector_component, update_highlight,
+    STATE_SELECTED, STATE_SELECTING,
 };
 // (NOTE — B169: `get_element_by_id` is NOT re-exported at the boosts
 // level from NEITHER `selector_ops` NOR `zap_dissolve` — both modules
@@ -77,9 +77,10 @@ pub use selector_ops::{
 pub use share_dialog::{
     add_event_listener, boost_data, build_smooth_path, distance, draw_screenshot,
     get_signature_length, init_signature, mouse_to_signature_coords, on_boost_info_button_pressed,
-    on_get_pressed, on_left_pane_button_click, on_right_pane_button_click, signature_mouse_up,
-    DragDispatchDisposition, DragPointerEvent, PanState, ShareBoostData, ShareBoostEntry,
-    ShareDialogBoost, SignaturePath, SignaturePoint, SignatureState,
+    on_get_pressed, on_left_pane_button_click, on_right_pane_button_click, serialize_signature,
+    set_screenshot_hidden, signature_mouse_up, DragDispatchDisposition, DragPointerEvent, PanState,
+    SerializedSignature, ShareBoostData, ShareBoostEntry, ShareDialogBoost, SignaturePath,
+    SignaturePoint, SignatureState,
 };
 pub use zap_bar_ops::{
     close_find_bar, on_hover, on_unhover, send, will_update, ZapBarHoverPayload, ZapBarState,

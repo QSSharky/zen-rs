@@ -247,3 +247,96 @@ pub fn handle_page_change(
     // JS: this.#setSelectorComponentPosition(); — SECOND trailing leg (Q0593 seam).
     set_selector_component_position();
 }
+
+// --- B257: the lifecycle quartet starts here (Q0574+Q0585 → this file;
+// --- Q0432+Q0435 → share_dialog.rs — the user-confirmed composition).
+
+/// Clean-room port: the initializer (`initialize()` —
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:73`, Q0574 — size 12,
+/// ASYNC with NO await: the port orchestrates the legs SYNCHRONOUSLY —
+/// the on_update_picker_button_visual / B256 precedent): `if (this
+/// .#initialized) { return; } this.#content = this.document
+/// .insertAnonymousContent(); this.#content.root.appendChild(this
+/// .fragment); this.#initializeElements(); this.setState(Selector
+/// Component.STATES.SELECTING); this.#initialized = true;` — the GUARD
+/// is the #initialized flag (the early-return witness — SILENT, no legs,
+/// probe I1/I7); the insert leg writes the #content field — the
+/// WRITTEN-STATE return carries the handle (the B251 convention, probe
+/// I5); the `.root.appendChild(fragment)` resolution is HOST-SIDE (the
+/// handle-seam convention — the B256 iframe-chain precedent, probe
+/// I2/I4); the fragment getter (Q0580 — the parser-heavy queued head)
+/// rides as the handle PARAMETER (the host resolves it); #
+/// initializeElements (Q0575 — the leading-`#` private convention
+/// DROPPED, B171) rides as the seam; the setState literal is the
+/// STATE_SELECTING constant ("selecting" VERBATIM — the cancel_select
+/// family, probe I3); the flag write rides as the LAST leg (probe I6).
+#[allow(clippy::too_many_arguments)]
+pub fn initialize(
+    initialized: bool,
+    doc: u64,
+    fragment: u64,
+    insert_anonymous_content: impl FnOnce(u64) -> u64,
+    append_child: impl FnOnce(u64, u64),
+    initialize_elements: impl FnOnce(),
+    set_state: impl FnOnce(&str),
+    mark_initialized: impl FnOnce(),
+) -> Option<u64> {
+    // JS: if (this.#initialized) { return; } — the GUARD (probe I1/I7).
+    if initialized {
+        return None;
+    }
+    // JS: this.#content = this.document.insertAnonymousContent(); — the
+    // insert leg; the content handle flows to the append leg (probe I4).
+    let content = insert_anonymous_content(doc);
+    // JS: this.#content.root.appendChild(this.fragment); — the .root
+    // resolution HOST-SIDE (the handle-seam convention).
+    append_child(content, fragment);
+    // JS: this.#initializeElements(); — the Q0575 seam (B171 # dropped).
+    initialize_elements();
+    // JS: this.setState(SelectorComponent.STATES.SELECTING); — the
+    // VERBATIM constant (probe I3).
+    set_state(STATE_SELECTING);
+    // JS: this.#initialized = true; — the flag write LAST (probe I6).
+    mark_initialized();
+    // The written-state return (the B251 convention): the content handle
+    // for the host's #content field (probe I5).
+    Some(content)
+}
+
+/// Clean-room port: the highlight clearer (`removeHighlight()` —
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:296`, Q0585 — size 8,
+/// SYNC): `const highlightContainerDiv = this.getElementById("highlight
+/// -container"); highlightContainerDiv.style.display = "none";
+/// highlightContainerDiv.innerHTML = ""; this.getElementById("highlight
+/// -shadow").style.display = "none";` — the FIVE legs in source order
+/// (probe H1): query-container → display-none → innerHTML-clear →
+/// query-shadow → display-none; the TWO ids VERBATIM PORT-SIDE (probe
+/// H2/H3); the display "none" literal VERBATIM ×2 (probe H4 — the
+/// hide_hover_div sibling); the innerHTML clear = the EMPTY STRING
+/// (probe H5 — the String::new() model); the query seam carries the
+/// WIRED Q0578 DONE method call (getElementById — `:176`; the module
+/// fn of the SAME name is its port — the parameter shadow is scoped to
+/// this fn body); the null result THROWS in JS (the host precondition —
+/// the handle-seam convention). The update_highlight sibling (Q0583
+/// DONE) names this method as its first seam — the host now wires it
+/// (the B100 update_highlight precedent completed).
+pub fn remove_highlight(
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    mut set_style_display: impl FnMut(u64, String),
+    set_inner_html: impl FnOnce(u64, String),
+) {
+    // JS: const highlightContainerDiv = this.getElementById
+    //     ("highlight-container"); — the FIRST query, id VERBATIM
+    // (probe H2).
+    let container = get_element_by_id("highlight-container");
+    // JS: highlightContainerDiv.style.display = "none"; — the hide
+    // (the hide_hover_div sibling literal).
+    set_style_display(container, "none".to_string());
+    // JS: highlightContainerDiv.innerHTML = ""; — the children clear
+    // (the empty-string model).
+    set_inner_html(container, String::new());
+    // JS: this.getElementById("highlight-shadow").style.display = "none";
+    // — the SECOND query + the hide (probe H3/H4).
+    let shadow = get_element_by_id("highlight-shadow");
+    set_style_display(shadow, "none".to_string());
+}

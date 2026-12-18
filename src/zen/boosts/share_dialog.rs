@@ -631,3 +631,94 @@ pub fn init_signature(
         set_viewbox_attribute(svg, &format!("0 0 {width} {height}"));
     }));
 }
+
+// --- B257: the lifecycle quartet continues here (Q0432+Q0435 — the
+// --- screenshot/share family; Q0574+Q0585 went to selector_ops.rs).
+
+/// Clean-room port: the screenshot-hiding toggle (`setScreenshotHidden
+/// (hidden)` — `src/zen/boosts/ZenBoostShareDialog.mjs:292`, Q0432 —
+/// size 5, SYNC): `this.hideScreenshot = hidden; this.$(".zbs-card")
+/// .toggleAttribute("screenshot-hidden", hidden); this.$("#zbs-hide
+/// -screenshot").setAttribute("checked", String(hidden));` — the THREE
+/// legs in source order (probe S1): the field write FIRST (probe S5 —
+/// the seam carries the host's hideScreenshot write); the toggle
+/// attribute — the force flag rides as the BOOL (probe S4 — NOT the
+/// stringified form); the checked attribute — the `String(hidden)`
+/// COERCION is PORT-SIDE ("true"/"false" strings — the B256 zap-button
+/// sibling); the TWO selectors resolve HOST-SIDE (the handles ride as
+/// parameters — the on_left_pane_button_click pane precedent); the
+/// «screenshot-hidden» + «checked» literals VERBATIM (probe S3/S6).
+pub fn set_screenshot_hidden(
+    hidden: bool,
+    card: u64,
+    checkbox: u64,
+    set_hide_screenshot: impl FnOnce(bool),
+    toggle_attribute: impl FnOnce(u64, &str, bool),
+    set_attribute: impl FnOnce(u64, &str, &str),
+) {
+    // JS: this.hideScreenshot = hidden; — the field write FIRST (probe S5).
+    set_hide_screenshot(hidden);
+    // JS: this.$(".zbs-card").toggleAttribute("screenshot-hidden",
+    //     hidden); — the force flag BOOL (probe S4); the literal VERBATIM.
+    toggle_attribute(card, "screenshot-hidden", hidden);
+    // JS: this.$("#zbs-hide-screenshot").setAttribute("checked",
+    //     String(hidden)); — the coercion PORT-SIDE (probe S2); the
+    // literal VERBATIM (probe S6).
+    set_attribute(checkbox, "checked", if hidden { "true" } else { "false" });
+}
+
+/// Clean-room struct: the serialized-signature carrier — the JS object
+/// literal `{ viewBox, paths }` shape (the Q0435 return); the `viewBox`
+/// key maps to the snake_case `view_box` field (the JS key rides in the
+/// HOST serialization).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SerializedSignature {
+    pub view_box: Option<String>,
+    pub paths: Vec<String>,
+}
+
+/// Clean-room port: the signature serializer (`serializeSignature()` —
+/// `src/zen/boosts/ZenBoostShareDialog.mjs:384`, Q0435 — size 13,
+/// SYNC): `if (!this.hasSignature) { return null; } const svg = this
+/// .$(".zbs-signature"); const paths = [...svg.querySelectorAll("path")]
+/// .map(path => path.getAttribute("d")).filter(Boolean); if
+/// (!paths.length) { return null; } return { viewBox: svg
+/// .getAttribute("viewBox"), paths };` — the TWO guards (probe Z1/Z2:
+/// the hasSignature flag FIRST — SILENT, no query legs; the empty-
+/// paths SECOND — after the filter); the querySelectorAll +
+/// map(getAttribute("d")) chain rides as ONE seam returning the Option
+/// carriers (the getAttribute-null shape — probe Z3); the `filter
+/// (Boolean)` drops null AND "" PORT-SIDE (the falsy semantics — probe
+/// Z3/Z6); the viewBox read runs AFTER the second guard (probe Z5 —
+/// the object-literal evaluation order); the svg selector resolves
+/// HOST-SIDE (the handle parameter).
+pub fn serialize_signature(
+    has_signature: bool,
+    svg: u64,
+    get_path_attributes: impl FnOnce(u64) -> Vec<Option<String>>,
+    get_view_box: impl FnOnce(u64) -> Option<String>,
+) -> Option<SerializedSignature> {
+    // JS: if (!this.hasSignature) { return null; } — the FIRST guard,
+    // SILENT (probe Z1).
+    if !has_signature {
+        return None;
+    }
+    // JS: const paths = [...svg.querySelectorAll("path")].map(path =>
+    //     path.getAttribute("d")).filter(Boolean); — the chain ONE seam;
+    // the filter Boolean drops null AND "" (probe Z3).
+    let paths: Vec<String> = get_path_attributes(svg)
+        .into_iter()
+        .flatten()
+        .filter(|d| !d.is_empty())
+        .collect();
+    // JS: if (!paths.length) { return null; } — the SECOND guard
+    // (probe Z2/Z6).
+    if paths.is_empty() {
+        return None;
+    }
+    // JS: return { viewBox: svg.getAttribute("viewBox"), paths }; — the
+    // viewBox read AFTER the guard (probe Z5); the null shape rides
+    // (getAttribute returns null — NEVER fabricated).
+    let view_box = get_view_box(svg);
+    Some(SerializedSignature { view_box, paths })
+}
