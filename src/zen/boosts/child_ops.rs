@@ -447,3 +447,240 @@ pub fn get_zap_selectors(
     // — the Promise result rides as the opaque handle.
     Some(send_query(GET_ZAP_SELECTORS_MESSAGE, d))
 }
+
+// --- B302: the child lifecycle cluster (Q0662/Q0664/Q0665/Q0686/Q0689) ---
+
+// --- Q0662: didDestroy (ZenBoostsChild.sys.mjs:72) ---
+
+/// Clean-room `didDestroy()` (`src/zen/boosts/actors/ZenBoostsChild.
+/// sys.mjs:72-77`, Q0662 — size 6): the actor-destruction handler —
+/// the conditional zap-mode disable + the UNCONDITIONAL listener
+/// removal. The state read is HOST-SIDE (current_state rides the
+/// argument); the STATES.ZAP literal is the ported `ZAP_STATE`
+/// (B300). The two intra-class calls are BARE dispatch seams (the
+/// B297 notify-seam precedent; the host wires them to the sibling
+/// ports of this batch). QUIRKS (probe b302_probe.js U1a-U1e):
+/// (1) the disable fires ONLY on the strict === ZAP match («ZAP» /
+/// none / picker → remove-only — U1b/U1c/U1d); (2) the removal is
+/// UNCONDITIONAL — exactly one leg in every state (U1e); (3) the
+/// order: disable BEFORE remove (U1a); (4) NO return (undefined).
+/// The leading-camel public name rides as-is (B171: no `#` here).
+pub fn did_destroy(
+    current_state: &str,
+    disable_zap_mode_dispatch: impl FnOnce(),
+    remove_event_listeners_dispatch: impl FnOnce(),
+) {
+    // JS: if (this.#currentState === ZenBoostsChild.STATES.ZAP) {
+    if current_state == ZAP_STATE {
+        // JS: this.disableZapMode();
+        disable_zap_mode_dispatch();
+    }
+    // JS: this.#removeEventListeners(); — UNCONDITIONAL.
+    remove_event_listeners_dispatch();
+}
+
+// --- Q0664: addEventListeners (ZenBoostsChild.sys.mjs:92) ---
+
+/// Clean-room `#addEventListeners()` (`src/zen/boosts/actors/
+/// ZenBoostsChild.sys.mjs:92-104`, Q0664 — size 13): the listener
+/// installer — the TWO loops over the ported VERBATIM arrays
+/// (OVERLAY_EVENTS [6] + PREVENTABLE_EVENTS [22] — B300), the
+/// capture literal `true` at both call sites (:97/:101). The
+/// `_handleZapEvent`/`_disableZapMode` bindings (:93-94) are
+/// HOST-SIDE (method identities — the host wires them); the
+/// `document` rides host-side behind the seam. QUIRKS (probe
+/// b302_probe.js U2a-U2e): (1) the FULL 28-leg sweep — both loops
+/// UNCONDITIONAL (no guard — the remove-side differential, U3b);
+/// (2) the block order: overlay-block THEN preventable-block
+/// (U2b/U2c); (3) the capture is ALWAYS true (U2d); (4) the
+/// written-state `#preventableEventsAdded = true` (:103) rides the
+/// RETURN (B251/B287 precedent — U2e). The leading-`#` convention
+/// is DROPPED (B171).
+pub fn add_event_listeners(mut add_event_listener: impl FnMut(&str, bool)) -> bool {
+    // JS: the bindings :93-94 are HOST-SIDE (not modelled).
+    // JS: for (let event of ZenBoostsChild.OVERLAY_EVENTS) { ... }
+    for event in OVERLAY_EVENTS {
+        // JS: this.document.addEventListener(event, this._handleZapEvent, true);
+        add_event_listener(event, true);
+    }
+    // JS: for (let event of ZenBoostsChild.PREVENTABLE_EVENTS) { ... }
+    for event in PREVENTABLE_EVENTS {
+        add_event_listener(event, true);
+    }
+    // JS: this.#preventableEventsAdded = true; — the written state.
+    true
+}
+
+// --- Q0665: removeEventListeners (ZenBoostsChild.sys.mjs:109) ---
+
+/// Clean-room `#removeEventListeners()` (`src/zen/boosts/actors/
+/// ZenBoostsChild.sys.mjs:109-120`, Q0665 — size 12): the listener
+/// remover — the overlay loop UNCONDITIONAL + the preventable loop
+/// gated by the `#preventableEventsAdded` flag (host-side read →
+/// argument). QUIRKS (probe b302_probe.js U3a-U3e): (1) the flag
+/// gates ONLY the SECOND loop — the overlay loop always runs
+/// (U3d — the 6-leg floor); (2) the flag true → the FULL 28-leg
+/// sweep in the overlay-then-preventable block order (U3a); (3)
+/// the capture literal true at both sites (:111/:116 — U3e); (4)
+/// the written-state `#preventableEventsAdded = false` (:119) rides
+/// the RETURN — INDEPENDENT of the input flag (U3c — the write is
+/// unconditional). The `_handleZapEvent` handler identity is
+/// HOST-SIDE (the undefined-handler no-op when the installer never
+/// ran is a host concern — the port never sees the handler). The
+/// leading-`#` convention is DROPPED (B171).
+pub fn remove_event_listeners(
+    preventable_events_added: bool,
+    mut remove_event_listener: impl FnMut(&str, bool),
+) -> bool {
+    // JS: for (let event of ZenBoostsChild.OVERLAY_EVENTS) { ... }
+    //     — UNCONDITIONAL (the flag does NOT gate this loop).
+    for event in OVERLAY_EVENTS {
+        // JS: this.document.removeEventListener(event, this._handleZapEvent, true);
+        remove_event_listener(event, true);
+    }
+    // JS: if (this.#preventableEventsAdded) { — the flag gates ONLY
+    //     the second loop.
+    if preventable_events_added {
+        // JS: for (let event of ZenBoostsChild.PREVENTABLE_EVENTS) { ... }
+        for event in PREVENTABLE_EVENTS {
+            remove_event_listener(event, true);
+        }
+    }
+    // JS: this.#preventableEventsAdded = false; — the written state
+    //     (unconditional — the return mirrors it).
+    false
+}
+
+// --- Q0686: disableZapMode (ZenBoostsChild.sys.mjs:385) ---
+
+/// The fixed state value `STATES.NONE` (observed constant,
+/// `ZenBoostsChild.sys.mjs:23` — the guard compare :386/:424 and
+/// the write target :389/:427; the STATES table :22-26 is
+/// NONE: «none» / ZAP: «zap» / PICKER: «picker»).
+const NONE_STATE: &str = "none";
+
+/// Fixed message name of the zap-bar state message (observed
+/// constant, `ZenBoostsChild.sys.mjs:395` — the sibling
+/// `{ visible: true }` call site :290 in the NOT-ported
+/// startZappingOverlay — cited in the B300 send_to_zap_bar doc).
+const ZAP_BAR_STATE_MESSAGE: &str = "ZenBoost:ZapBarState";
+
+/// The fixed notify topic of the zap-state update (observed
+/// constant, `ZenBoostsChild.sys.mjs:396`).
+const ZAP_STATE_UPDATE_TOPIC: &str = "zap-state-update";
+
+/// Observed payload object `{ visible }` sent to the zap bar
+/// (`ZenBoostsChild.sys.mjs:395` — `visible: false`; the sibling
+/// observation `visible: true` at :290 — the B300 doc). Only the
+/// one observed field is carried; no other members are fabricated.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ZapBarStatePayload {
+    /// Observed field `visible` (the visibility flag — `false` at
+    /// the disable call site).
+    pub visible: bool,
+}
+
+/// Clean-room `disableZapMode()` (`src/zen/boosts/actors/
+/// ZenBoostsChild.sys.mjs:385-397`, Q0686 — size 13): the zap-mode
+/// shutdown — the NONE-guard + the state write + the optional-chain
+/// tear-down + the listener removal + the zap-bar hidden message +
+/// the notify. QUIRKS (probe b302_probe.js U4a-U4f): (1) the guard
+/// is `=== STATES.NONE` ONLY — ANY other state (zap / picker /
+/// «NONE» / garbage) takes the FULL disable path (U4d/U4e — the
+/// state-machine differential); (2) the guard path writes NOTHING
+/// and runs ZERO legs, returning None (U4a); (3) the
+/// `#overlay?.tearDown()` OPTIONAL-CHAIN — the None leg skips the
+/// call (U4c); the `#overlay = null` write (:392) is HOST-SIDE
+/// (the Some return signals the guard pass for the host wiring);
+/// (4) the written-state `#currentState = STATES.NONE` (:389)
+/// rides the RETURN Some(«none») (B251/B287 — U4b); (5) the
+/// payload is EXACTLY `{ visible: false }` (U4f); (6) the notify
+/// msg default null rides explicitly (the family seam shape — the
+/// on_picker_selection precedent); (7) the order: tear-down,
+/// removal, zap-bar, notify (U4b). The leading-camel public name
+/// rides as-is (B171).
+pub fn disable_zap_mode(
+    current_state: &str,
+    tear_down: Option<impl FnOnce()>,
+    remove_event_listeners_dispatch: impl FnOnce(),
+    send_to_zap_bar_dispatch: impl FnOnce(&str, ZapBarStatePayload),
+    send_notify_dispatch: impl FnOnce(&str, Option<&str>),
+) -> Option<&'static str> {
+    // JS: if (this.#currentState === ZenBoostsChild.STATES.NONE) {
+    //         return;
+    //     }
+    if current_state == NONE_STATE {
+        // The guard — NOTHING written, ZERO legs.
+        return None;
+    }
+    // JS: this.#currentState = ZenBoostsChild.STATES.NONE; — the
+    //     written state rides the RETURN (Some at the tail).
+    // JS: this.#overlay?.tearDown(); — the OPTIONAL-CHAIN mirror:
+    //     the None leg skips the call.
+    if let Some(td) = tear_down {
+        td();
+    }
+    // JS: this.#overlay = null; — HOST-SIDE object write (the Some
+    //     return signals the guard pass for the host wiring).
+    // JS: this.#removeEventListeners();
+    remove_event_listeners_dispatch();
+    // JS: this.#sendToZapBar("ZenBoost:ZapBarState", { visible: false });
+    send_to_zap_bar_dispatch(ZAP_BAR_STATE_MESSAGE, ZapBarStatePayload { visible: false });
+    // JS: this.sendNotify("zap-state-update"); — the msg default
+    //     null rides explicitly (the family seam shape).
+    send_notify_dispatch(ZAP_STATE_UPDATE_TOPIC, None);
+    // The written state (B251/B287 precedent).
+    Some(NONE_STATE)
+}
+
+// --- Q0689: disablePickerMode (ZenBoostsChild.sys.mjs:423) ---
+
+/// The fixed notify topic of the selector-picker state update
+/// (observed constant, `ZenBoostsChild.sys.mjs:433`).
+const SELECTOR_PICKER_STATE_UPDATE_TOPIC: &str = "selector-picker-state-update";
+
+/// The fixed notify msg of the picker disable (observed constant,
+/// `ZenBoostsChild.sys.mjs:433`: `"ondisable"`).
+const ONDISABLE_MSG: &str = "ondisable";
+
+/// Clean-room `disablePickerMode()` (`src/zen/boosts/actors/
+/// ZenBoostsChild.sys.mjs:423-434`, Q0689 — size 12): the
+/// picker-mode shutdown — the SAME NONE-guard + state write +
+/// optional-chain tear-down + listener removal shape as
+/// disable_zap_mode, BUT WITHOUT the zap-bar message; the notify
+/// carries the «ondisable» msg (the explicit-argument differential
+/// vs the zap-side null-default). QUIRKS (probe b302_probe.js
+/// U5a-U5f): (1) the guard is `=== STATES.NONE` ONLY — ANY other
+/// state (zap included!) takes the FULL path (U5c — the state-
+/// machine differential); (2) the guard path writes NOTHING, runs
+/// ZERO legs, returns None (U5a); (3) the `?.` tear-down skip on
+/// the None leg (U5d); (4) the written-state return Some(«none»)
+/// (U5b); (5) NO zap-bar leg (the U5b-chain differential vs
+/// disable_zap_mode); (6) the topic + the «ondisable» msg ride
+/// VERBATIM (U5e/U5f); (7) the order: tear-down, removal, notify.
+/// The leading-camel public name rides as-is (B171).
+pub fn disable_picker_mode(
+    current_state: &str,
+    tear_down: Option<impl FnOnce()>,
+    remove_event_listeners_dispatch: impl FnOnce(),
+    send_notify_dispatch: impl FnOnce(&str, Option<&str>),
+) -> Option<&'static str> {
+    // JS: if (this.#currentState === ZenBoostsChild.STATES.NONE) {
+    //         return;
+    //     }
+    if current_state == NONE_STATE {
+        // The guard — NOTHING written, ZERO legs.
+        return None;
+    }
+    // JS: this.#currentState = ZenBoostsChild.STATES.NONE; — the
+    //     written state rides the RETURN. JS: this.#overlay?.tearDown();
+    if let Some(td) = tear_down {
+        td();
+    }
+    // JS: this.#overlay = null; — HOST-SIDE. JS: this.#removeEventListeners();
+    remove_event_listeners_dispatch();
+    // JS: this.sendNotify("selector-picker-state-update", "ondisable");
+    send_notify_dispatch(SELECTOR_PICKER_STATE_UPDATE_TOPIC, Some(ONDISABLE_MSG));
+    // The written state (B251/B287 precedent).
+    Some(NONE_STATE)
+}
