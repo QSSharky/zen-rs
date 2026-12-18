@@ -433,3 +433,211 @@ pub fn initialize(
     // for the host's #content field (probe X4).
     Some(content)
 }
+
+// --- B260: the ZapDissolve canvas+draw trio (Q0633 + Q0630 + Q0638 —
+// --- user-confirmed «ZapDissolve canvas+draw трио»); the WebGL/canvas
+// --- family of the compile_shader (B254) + request_draw (B255) ports.
+
+/// Clean-room port: the particle-image reader (`#getImageData(image)` —
+/// `src/zen/boosts/ZenZapDissolve.sys.mjs:305`, Q0633 — size 11, SYNC):
+/// `const canvas = this.getElementById("zen-zap-dissolve-canvas")
+/// .ownerDocument.createElement("canvas"); canvas.width = image.width;
+/// canvas.height = image.height; const context = canvas.getContext("2d");
+/// context.drawImage(image, 0, 0); return context.getImageData(0, 0,
+/// canvas.width, canvas.height);` — the id leg rides the Q0641 DONE
+/// get_element_by_id port DIRECT (the same-module call, the B259
+/// precedent — the root seam forwards into it); the id literal
+/// «zen-zap-dissolve-canvas» VERBATIM PORT-SIDE (probe G1); the
+/// `.ownerDocument` hop + `createElement("canvas")` as seams (the
+/// initialize B258 handle-chain precedent — «canvas» VERBATIM, probe
+/// G3); the width/height writes = the image dimensions (the HTMLImage
+/// Element fields ride as PARAMETERS — the B258 host-extract convention,
+/// probe G4/G5); «2d» VERBATIM (probe G6); the drawImage 0,0 literals
+/// PORT-SIDE (probe G7); the getImageData read-after-write quirk: JS
+/// reads canvas.width/height AFTER the writes — the DOM long semantics
+/// make the read-back IDENTICAL to the written values in-domain, the
+/// port reuses the written dimensions (no read-back seam — documented,
+/// probe G8); the null element THROWS in JS (the `.ownerDocument` on
+/// null — the expect documents the TypeError contract, probe G10); the
+/// ImageData handle returns VERBATIM (the written-state shape — the seam
+/// provides it, NOTHING fabricated, probe G9). NAME NOTE: the
+/// get_image_data seam parameter SHADOWS this function's name — scoped
+/// to this body (the remove_highlight::get_element_by_id B169 precedent).
+#[allow(clippy::too_many_arguments)]
+pub fn get_image_data(
+    image: u64,
+    image_width: u64,
+    image_height: u64,
+    root_get_element_by_id: impl FnOnce(&str) -> Option<u64>,
+    owner_document: impl FnOnce(u64) -> u64,
+    create_element: impl FnOnce(u64, &str) -> u64,
+    set_width: impl FnOnce(u64, u64),
+    set_height: impl FnOnce(u64, u64),
+    get_context_2d: impl FnOnce(u64, &str) -> u64,
+    draw_image: impl FnOnce(u64, u64, f64, f64),
+    get_image_data: impl FnOnce(u64, f64, f64, u64, u64) -> u64,
+) -> u64 {
+    // JS: const canvas = this.getElementById("zen-zap-dissolve-canvas")
+    //     .ownerDocument.createElement("canvas"); — the Q0641 DONE port
+    // DIRECT (the B259 same-module precedent); the null element THROWS
+    // in JS (the expect documents the TypeError contract, probe G10).
+    let element = get_element_by_id("zen-zap-dissolve-canvas", root_get_element_by_id)
+        .expect("get_image_data: the canvas element must exist — the JS THROWS TypeError on null.ownerDocument");
+    let owner_doc = owner_document(element);
+    let canvas = create_element(owner_doc, "canvas");
+    // JS: canvas.width = image.width; canvas.height = image.height; — the
+    // image dimensions ride as parameters (probe G4/G5).
+    set_width(canvas, image_width);
+    set_height(canvas, image_height);
+    // JS: const context = canvas.getContext("2d"); — «2d» VERBATIM
+    // (probe G6).
+    let context = get_context_2d(canvas, "2d");
+    // JS: context.drawImage(image, 0, 0); — the 0,0 literals PORT-SIDE
+    // (probe G7).
+    draw_image(context, image, 0.0, 0.0);
+    // JS: return context.getImageData(0, 0, canvas.width, canvas.height);
+    // — the read-after-write quirk: the read-back equals the written
+    // dimensions (DOM long semantics — probe G8); the handle returns
+    // VERBATIM (probe G9).
+    get_image_data(context, 0.0, 0.0, image_width, image_height)
+}
+
+/// Clean-room port: the canvas resizer (`#resizeCanvasToClientSize
+/// (canvas)` — `src/zen/boosts/ZenZapDissolve.sys.mjs:219`, Q0630 —
+/// size 14, SYNC): `const width = this.window.innerWidth; const height
+/// = this.window.innerHeight; if (canvas.width !== width || canvas.height
+/// !== height) { canvas.width = width; canvas.height = height; if
+/// (this.#webglContext) { this.#webglContext.viewport(0, 0, width,
+/// height); } }` — the innerWidth/innerHeight reads ride as PARAMETERS
+/// (the host extracts — the B258 convention); the canvas.width/height
+/// reads ride as parameters too (the DOM property reads — same
+/// convention); the CONDITION is the STRICT !== disjunction (probe R2/R3:
+/// width-OR-height mismatch fires; R7: 0 === 0 matches — silent); the
+/// TWO writes + the CONDITIONAL viewport leg (the #webglContext
+/// TRUTHINESS — Option<u64>: Some → leg, None → skip — probe R5); the
+/// viewport 0,0 literals PORT-SIDE + the dimension values (probe R6);
+/// the match case is a SILENT no-op (probe R1). The gl handle type: the
+/// viewport seam carries (gl, x, y, w, h) — no casts (the JS numbers
+/// ride unchanged in-domain).
+#[allow(clippy::too_many_arguments)]
+pub fn resize_canvas_to_client_size(
+    canvas: u64,
+    inner_width: u64,
+    inner_height: u64,
+    canvas_width: u64,
+    canvas_height: u64,
+    webgl_context: Option<u64>,
+    set_width: impl FnOnce(u64, u64),
+    set_height: impl FnOnce(u64, u64),
+    viewport: impl FnOnce(u64, u64, u64, u64, u64),
+) {
+    // JS: if (canvas.width !== width || canvas.height !== height) { — the
+    // STRICT !== disjunction (probe R1/R7 boundary: equal dims → SILENT).
+    if canvas_width != inner_width || canvas_height != inner_height {
+        // JS: canvas.width = width; canvas.height = height; — the writes
+        // in source order (probe R2).
+        set_width(canvas, inner_width);
+        set_height(canvas, inner_height);
+        // JS: if (this.#webglContext) { this.#webglContext.viewport(0, 0,
+        //     width, height); } — the truthiness guard (probe R5) + the
+        // 0,0 literals PORT-SIDE (probe R6).
+        if let Some(gl) = webgl_context {
+            viewport(gl, 0, 0, inner_width, inner_height);
+        }
+    }
+}
+
+/// Clean-room port: the WebGL frame loop (`#draw(time)` —
+/// `src/zen/boosts/ZenZapDissolve.sys.mjs:461`, Q0638 — size 20, SYNC):
+/// `const gl = this.#webglContext; gl.useProgram(this.#program); if
+/// (this.#animationStartTime === -1) { this.#animationStartTime = time; }
+/// const elapsed = time - this.#animationStartTime; if (elapsed >
+/// this.#duration) { this.#resetForNextRun(); return; } gl.clear(gl
+/// .COLOR_BUFFER_BIT); this.#setUniform1f("u_ElapsedTime", elapsed); gl
+/// .drawArrays(gl.POINTS, 0, this.#particlesCount); this.#requestDraw();`
+/// — the #webglContext/#program field reads ride as PARAMETERS (the
+/// B258 convention); the useProgram leg FIRST (probe D1); the STRICT
+/// === -1 guard (probe D2d: -0.999 does NOT fire; NaN === -1 false —
+/// the f64 == agreement); the READ-AFTER-WRITE QUIRK: the guard writes
+/// the field to `time`, then elapsed = time - this.#animationStartTime
+/// READS THE WRITTEN FIELD → the first-frame elapsed is ALWAYS 0 (time -
+/// time), NOT time + 1 (probe D2b — the port models the read-back as
+/// the local `time`); the elapsed = time - start f64 arithmetic
+/// PORT-SIDE; the STRICT > duration guard → resetForNextRun (the Q0644
+/// NS seam — the host wires it) + EARLY RETURN (no tail legs — probe
+/// D4; the boundary elapsed == duration → STRICT > FALSE → continue —
+/// probe D5; NaN elapsed → false → continue — probe D10); the gl
+/// constants ENCAPSULATED by the seams (the compile_shader B254
+/// precedent — COLOR_BUFFER_BIT inside clear; the POINTS mode inside
+/// draw_arrays; the numeric literal 0 (first) rides PORT-SIDE — probe
+/// D7); the «u_ElapsedTime» literal VERBATIM + the elapsed value via
+/// the Q0627 DONE set_uniform1f port DIRECT (the same-module call — the
+/// two uniform seams forward into it, the B259 precedent; probe D6);
+/// the final #requestDraw leg via the Q0636 DONE request_draw port
+/// DIRECT — the `t => this.#draw(t)` self-reference rides as the
+/// draw_callback PARAMETER (the FnOnce NO-RECURSION quirk — the host
+/// supplies the continuation; probe D8); the returned rAF handle is
+/// DISCARDED (the JS discards it — the #rafId write is the host wiring
+/// inside #requestDraw). 15 arguments → #[allow(too_many_arguments)]
+/// (the B256/B258 precedent — the new maximum for the batch).
+#[allow(clippy::too_many_arguments)]
+pub fn draw(
+    gl: u64,
+    program: u64,
+    animation_start_time: f64,
+    time: f64,
+    duration: f64,
+    particles_count: u32,
+    use_program: impl FnOnce(u64, u64),
+    clear: impl FnOnce(u64),
+    set_animation_start_time: impl FnOnce(f64),
+    reset_for_next_run: impl FnOnce(),
+    get_uniform_location: impl FnOnce(&str) -> UniformLocation,
+    uniform_1f: impl FnOnce(UniformLocation, f64),
+    draw_arrays: impl FnOnce(u64, u32, u32),
+    draw_callback: impl FnOnce(f64) + 'static,
+    request_animation_frame: impl FnOnce(Box<dyn FnOnce(f64) + 'static>) -> u64,
+) {
+    // JS: const gl = this.#webglContext; gl.useProgram(this.#program); —
+    // the field reads ride as parameters; useProgram FIRST (probe D1).
+    use_program(gl, program);
+    // JS: if (this.#animationStartTime === -1) { this.#animationStartTime
+    //     = time; } — the STRICT === guard (probe D2/D2d); the write leg.
+    // JS: const elapsed = time - this.#animationStartTime; — the
+    // READ-AFTER-WRITE: the field reads the WRITTEN value → the
+    // read-back is the local `time` (probe D2b — the first-frame elapsed
+    // is ALWAYS 0).
+    let start = if animation_start_time == -1.0 {
+        set_animation_start_time(time);
+        time
+    } else {
+        animation_start_time
+    };
+    // JS: const elapsed = time - this.#animationStartTime; — the f64
+    // arithmetic PORT-SIDE (probe D2c/D3).
+    let elapsed = time - start;
+    // JS: if (elapsed > this.#duration) { this.#resetForNextRun(); return; }
+    // — the STRICT > guard (probe D4/D5 boundary: elapsed == duration →
+    // continue; probe D10: NaN → continue).
+    if elapsed > duration {
+        reset_for_next_run();
+        return;
+    }
+    // JS: gl.clear(gl.COLOR_BUFFER_BIT); — the constant ENCAPSULATED by
+    // the seam (the compile_shader B254 precedent).
+    clear(gl);
+    // JS: this.#setUniform1f("u_ElapsedTime", elapsed); — the Q0627 DONE
+    // port DIRECT (the same-module call — the two seams forward; the
+    // literal VERBATIM, probe D6).
+    set_uniform1f("u_ElapsedTime", elapsed, get_uniform_location, uniform_1f);
+    // JS: gl.drawArrays(gl.POINTS, 0, this.#particlesCount); — the POINTS
+    // mode ENCAPSULATED by the seam (the call-site-fixed constant — the
+    // B254 precedent); the numeric literal 0 (first) PORT-SIDE (probe D7).
+    draw_arrays(gl, 0, particles_count);
+    // JS: this.#requestDraw(); — the Q0636 DONE port DIRECT; the
+    // `t => this.#draw(t)` self-reference rides as the draw_callback
+    // parameter (the FnOnce no-recursion quirk — the host supplies the
+    // continuation); the returned handle is DISCARDED (the JS discards —
+    // the #rafId write is the host wiring, probe D8).
+    let _ = request_draw(draw_callback, request_animation_frame);
+}
