@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1047</span> <span class="badge pending">NOT_STARTED 1786</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1051</span> <span class="badge pending">NOT_STARTED 1782</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -131,7 +131,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0465</td><td>initFonts</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:453</td><td>453</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0466</td><td>fetchFontList</td><td><span class="badge done">DONE</span></td><td>zen/boosts:508</td><td>508</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0467</td><td>onCodeButtonPressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:519</td><td>519</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0468</td><td>onShareBoostPressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:549</td><td>549</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0468</td><td>onShareBoostPressed</td><td><span class="badge done">DONE</span></td><td>zen/boosts:549</td><td>549</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0469</td><td>onCodeBackButtonPressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:570</td><td>570</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0470</td><td>onZapButtonPressed</td><td><span class="badge done">DONE</span></td><td>zen/boosts:603</td><td>603</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0471</td><td>onFocusButtonPressed</td><td><span class="badge done">DONE</span></td><td>zen/boosts:609</td><td>609</td><td>easy</td><td>-</td></tr>
@@ -150,11 +150,11 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0484</td><td>onMouseMove</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:747</td><td>747</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0485</td><td>onMouseDown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:774</td><td>774</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0486</td><td>onMouseUp</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:789</td><td>789</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0487</td><td>onBoostCasePressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:802</td><td>802</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0487</td><td>onBoostCasePressed</td><td><span class="badge done">DONE</span></td><td>zen/boosts:802</td><td>802</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0488</td><td>onBoostSizePressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:821</td><td>821</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0489</td><td>onColorOptionChange</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:848</td><td>848</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0490</td><td>openAdvancedColorOptions</td><td><span class="badge done">DONE</span></td><td>zen/boosts:867</td><td>867</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0491</td><td>onThemePickerClick</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:880</td><td>880</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0491</td><td>onThemePickerClick</td><td><span class="badge done">DONE</span></td><td>zen/boosts:880</td><td>880</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0492</td><td>setDotPos</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:906</td><td>906</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0493</td><td>updateDot</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1015</td><td>1015</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0494</td><td>setSecondaryDotPos</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1043</td><td>1043</td><td>medium</td><td>-</td></tr>
@@ -182,7 +182,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0516</td><td>windowImportAnimation</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1608</td><td>1608</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0517</td><td>shuffleBoost</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1678</td><td>1678</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0518</td><td>resetBoost</td><td><span class="badge done">DONE</span></td><td>zen/boosts:1711</td><td>1711</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0519</td><td>handleClose</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1722</td><td>1722</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0519</td><td>handleClose</td><td><span class="badge done">DONE</span></td><td>zen/boosts:1722</td><td>1722</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0520</td><td>loadBoost</td><td><span class="badge done">DONE</span></td><td>zen/boosts:1746</td><td>1746</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0521</td><td>updateAllVisuals</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1759</td><td>1759</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0522</td><td>saveBoost</td><td><span class="badge done">DONE</span></td><td>zen/boosts:1831</td><td>1831</td><td>easy</td><td>-</td></tr>
