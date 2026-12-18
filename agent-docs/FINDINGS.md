@@ -6457,3 +6457,102 @@
 - **Бэкап**: pre_b243_20261218_1113 (space_routing.rs +
   sections/mod.rs + доки + RESTORE_HEAD a8f95d4 — ДО правок;
   последовательность шагов не нарушена).
+
+## B244 (2026-12-18): ZenLibraryHistorySection.mjs data/format-хелперы квартет Q1611+Q1617+Q1618+Q1619 — 4 порта / 1 файл (хвост СУЩЕСТВУЮЩЕГО модуля history.rs; :500/:601/:612/:626)
+
+- **Контекст**: easy-кластер — 4 гомогенных дата/формат-хелпера
+  History-секции (чистые контейнер-трансформации + один
+  seam-форматтер). ИСКЛЮЧЕНИЯ кластера (обоснованы): Q1609 sort
+  :449 и Q1592 addEventListener :187 — CALL-SITE строки (FN_RE-класс
+  — решение 2 раунда 2026-12-18: фикс скрипта + категория
+  исключения — forward-обязательство (a)); Q1620 formatUrl :637 —
+  ПОКРЫТ pre-queue портом `format_url` (Q1555 — history.rs:102, то
+  же тело: scheme-prefix + trailing-slash regex-зеркала — аналог
+  Q1716-покрытия); render-семья (Q1588 render :125 / Q1624
+  renderGroupHeader :736 / Q1625 renderEmpty :745) — отложена
+  (решение 6: lit-html — шаблон = data-контракт, medium-кластер
+  позже). Хвост easy-ядра исчерпан — 4 порта легитимны (нижняя
+  граница диапазона 4–6).
+- **Порты** (хвост history.rs, секция B244 family): `count_visits`
+  (:500, Q1611, s10) — union-счётчик (Array → длина; Map → сумма
+  длин групп через values()); PURE, БЕЗ швов; вызывающий — #fetch
+  :491 (exhaustion-сравнение с #limit). `without_closed_id` (:601,
+  Q1617, s10) — Map-only домен: фильтр групп по строгому
+  `closedId !== closedId`, опустевшие группы выпадают (truthiness
+  0→FALSY); QUIRK W5 (записан, НЕ починен): БЕЗ Array.isArray-ветки
+  (в отличие от соседа withoutUrl) — Array-контейнер в оригинале
+  роняет деструктуризацию TypeError'ом; достижимый поток зовёт её
+  только с Map (closed-режим + site/default-сортировка — closedTabs
+  :398-404). `without_url` (:612, Q1618, s13) — union с сохранением
+  формы (Array→Array через filter; Map→Map через new Map;
+  опустевшие группы выпадают). `format_day` (:626, Q1619, s10) —
+  ТРИ ORDERED-шва (проба F12): start_of_day(now_ms) ПЕРВЫЙ, затем
+  РОВНО ОДИН формат (relative при daysAgo <= 6 | date иначе);
+  now_ms — INPUT (B110/Q1552-прецедент: оригинал читает new Date()
+  на вызове).
+- **Контрасты**: `VisitParts { url: String, closed_id:
+  Option<i64> }` — минимальный-контракт (прецедент VisitKeyParts
+  B021/B040): только читаемые члены семьи; url — без Url (:614/:617),
+  closed_id — без ClosedId (:603); домен closed_id: целые SessionStore
+  (:392) ИЛИ отсутствующий член (undefined — fetchMostVisited/getHistory
+  closedId не несут); None ≡ undefined; JS null — ТРЕТЬЕ значение
+  (проба W6: null сохраняется против undefined-аргумента) — ВНЕ
+  домена (ни один источник потока его не порождает) — seam-limit записан.
+  `VisitsKey { Day(i64), Site(String) }` — два продьюсера (tabsByDay
+  :415 числовой timestamp; tabsBySite :437-441 строка, возможно
+  пустая); ключи пишутся обратно БЕЗ изменений. `VisitsContainer {
+  Flat(Vec), Grouped(Vec<(key, Vec)>) }` — две формы продьюсеров
+  (lastvisited/search/fetchMostVisited — Array; tabsByDay/tabsBySite
+  — Map); порядок вставки сохранён (семейство итерирует и
+  перестраивает).
+- **format_day-детали**: `js_round` ПЕРЕИСПОЛЬЗОВАН (pub(crate)
+  color_compositing — B086/B110-прецедент; ties toward +∞: проба F6
+  1.5→2, F7 -1.5→-1); дивергенция floor(x+0.5)-формы vs Math.round
+  ТОЛЬКО на даблах чуть ниже полуцелого (F11: 0.49999999999999994 →
+  helper 1 vs JS 0) — НЕДОСТИЖИМА: целые ms-разности / MS_PER_DAY не
+  могут туда попасть (probe-sweep: 16004 достижимых квотиента, 0
+  дивергенций, ties чисты). КОНТРАКТ -0/+0: negation -daysAgo в f64
+  (F1: сегодня → нога -0; F8: round(-0.5) = -0 → нога +0) —
+  relative-шов несёт f64 (i64 потерял бы знак). Капитализация
+  (:633) — UTF-16-модель: ASTRAL-первый символ ПРОХОДИТ БЕЗ ИЗМЕНЕНИЙ
+  (charAt(0) — одинокий HIGH surrogate без маппинга; slice(1)
+  склеивает пару — проба F9: Deseret U+10428x и emoji U+1F600happy —
+  identity); BMP — Unicode-uppercase со special-casing (ß→SS,
+  U+FB01-лигатура→FI — char::to_uppercase зеркалит); toLocaleUpperCase
+  locale-зависим — port-side default-locale маппинг, домен
+  date-форматов ASCII/кириллица → идентично (seam-limit записан).
+  `RELATIVE_DAY_UNIT` = «day» — port-side VERBATIM-константа
+  (пин в каждой relative-ноге теста). MS_PER_DAY — переиспользован
+  `super::search::MS_PER_DAY` (f64 — оригинал импортирует :7).
+- **Тесты**: 42 в 4 НОВЫХ бинах (979→**983**): count_visits 8 /
+  without_closed_id 10 / without_url 11 / format_day 13; in-test
+  независимые reference (ручные циклы счёта; match-зеркало строгого
+  неравенства; eq-метод; code-unit капитализация) + точные
+  литералы (leg-значения -0/+0, «day», probe-выводы) + purity ×1000
+  + security-пины (i64 extremes — f64-арифметика без overflow;
+  группа 1000; пустые строки/группы) + family-пины (roundtrip
+  ключей Day/Site, shape-инвариантность суммы, input-unmutated).
+- **Врата B244** (префикс «киль» перед каждым пунктом —
+  тридцать восьмая структура): киль fmt чист + fmt --check;
+  киль check 119 (нулевая дельта — warning new_without_default
+  сдвинулся на строку, НЕ новый); киль clippy 192 по конвенции
+  (нулевая дельта; errors=3 — legacy eq_op spaces.rs); киль suite
+  7817/0 (983 бинов); киль audit ×3 byte-identical +4 флипов
+  (ровно 4 up, 0 down — tuple-diff: Q1611/Q1617/Q1618/Q1619
+  NS→DONE); киль cp 2655/1265/92/1049/1594 (47.65%) — СДВИГ +4;
+  киль audit 3 allowed + deny ok; киль network 0 + self-test ok;
+  киль originals 0/0; киль deepscan UNIQ==baseline8; киль dup
+  default 0 + self-test + --check-function ×4 (hits 2/2/2/3 —
+  exit 0, чистые выходы, повторов нет).
+- **Проба**: b244_probe.js (Node v24) — C1-C5 / W1-W6 / U1-U6 /
+  F1-F12 (leg-модели: ORDERED-швы, -0/+0-ноги, ties, capitalize-
+  матрица, Array-TypeError-квирк); js_round-sweep 16004 квотиентов
+  отдельным прогоном.
+- **Уроки**: (1) precedence Rust — `-x as f64` парсится как
+  `(-x) as f64` (унарный минус СИЛЬНЕЕ as): целочисленный -0 теряет
+  знак — явные скобки `-(x as f64)`; (2) panic! ЗАПРЕЩЁН в тестах
+  (B193) — match+panic-паттерн заменять whole-value assert_eq на
+  производных типах с PartialEq; (3) сравнение f64 <= целочисленный
+  литерал — rustc 1.95 НЕ коэрсирует (E0308) — писать 6.0.
+- **Бэкап**: pre_b244_20261218_1200 (history.rs + 4 доки +
+  RESTORE_HEAD 996c15a — ДО правок).

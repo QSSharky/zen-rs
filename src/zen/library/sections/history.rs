@@ -4,6 +4,7 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 
+use crate::zen::spaces::color_compositing::js_round;
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -245,4 +246,278 @@ pub fn reset_and_fetch(state: HistoryResetState, fetch: &dyn Fn()) -> HistoryRes
 pub fn search_placeholder_l10n_id() -> String {
     // JS: return "library-history-search-placeholder";
     "library-history-search-placeholder".to_string()
+}
+
+// =====================================================================
+// B244 family: the History data/format helpers — Q1611 countVisits,
+// Q1617 withoutClosedId, Q1618 withoutUrl, Q1619 formatDay. Shared
+// carrier types FIRST (the family reads the same visit/tab members),
+// then the four ports. Cluster rationale: HOMOGENEOUS easy core —
+// pure container transformations + one seam-carrying formatter; the
+// remaining easy rows of ZenLibraryHistorySection.mjs are render-family
+// (lit-html — deferred, the 2026-12-18 decision 6) or call-site rows
+// (Q1609 sort :449 / Q1592 addEventListener :187 — the FN_RE class,
+// the 2026-12-18 decision 2), and Q1620 formatUrl :637 is COVERED by
+// the pre-queue port `format_url` (Q1555 — this file, :102; the same
+// body: scheme-prefix + trailing-slash regexes).
+// =====================================================================
+
+/// Member projection of a visit/tab for the History data helpers —
+/// only the members the family READS are carried (minimal-carrier
+/// precedent, `VisitKeyParts` B021/B040). The visit object itself is
+/// not ported; the container helpers below consume this projection.
+/// Built by the host from the JS visit shape (`closedTabs` :371-406
+/// pushes `{url, title, image, date, lastAccessed, guid, closedId}`;
+/// `fetchMostVisited` :511-541 pushes `{url, title, date, guid}`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VisitParts {
+    /// Observed member `url` — read by `withoutUrl`
+    /// (`ZenLibraryHistorySection.mjs:614/:617`: `visit.url !== url`).
+    pub url: String,
+    /// Observed member `closedId` — read by `withoutClosedId`
+    /// (`:603`: `tab.closedId !== closedId`). Observed domain: the
+    /// SessionStore closed-tab id (an INTEGER — `closedTabs` :392
+    /// assigns `closedId: tab.closedId`) or the ABSENT member (JS
+    /// `undefined` — the `fetchMostVisited`/`getHistory` visits carry
+    /// no `closedId`); `None` models `undefined`. Seam limit
+    /// (recorded): JS `null` is a THIRD distinct value under `!==`
+    /// (probe W6: null is KEPT against an undefined argument) — no
+    /// source in the reachable flow produces it (SessionStore integers
+    /// or absence), so the carrier does not model it.
+    pub closed_id: Option<i64>,
+}
+
+/// Key of a grouped visits container — the two producer shapes:
+/// `tabsByDay` (`:412-432`) keys by the day timestamp (a number —
+/// `getStartOfDayTimestamp(tab.date)`, :415) and `tabsBySite`
+/// (`:433-457`) keys by the site name (a string — :437-441, possibly
+/// the EMPTY string for non-http(s) protocols). The helpers write the
+/// keys back unchanged (`remaining.set(day, left)` /
+/// `remaining.set(key, filtered)`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum VisitsKey {
+    /// Day timestamp (`tabsByDay` — integer epoch ms).
+    Day(i64),
+    /// Site name (`tabsBySite` — string, possibly empty).
+    Site(String),
+}
+
+/// The visits container as the family sees it — the two shapes the
+/// producers yield: a flat JS Array (`lastvisited` sort — `closedTabs`
+/// :400-402 returns the plain list; the search results — `fetch` :474
+/// `searchHistory(...) ?? []`; `fetchMostVisited` :511-541 pushes into
+/// an Array) or a JS Map grouped by a day/site key (`tabsByDay` /
+/// `tabsBySite`). Insertion order is preserved in the grouped variant
+/// (JS Map semantics — the helpers iterate it and rebuild it).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum VisitsContainer {
+    /// JS Array — the flat list of visits.
+    Flat(Vec<VisitParts>),
+    /// JS Map — the (key, group) pairs in insertion order.
+    Grouped(Vec<(VisitsKey, Vec<VisitParts>)>),
+}
+
+// --- Q1611: countVisits (ZenLibraryHistorySection.mjs:500) ---
+
+/// Clean-room port: the visits counter (`#countVisits(visits)`,
+/// `src/zen/library/sections/ZenLibraryHistorySection.mjs:500-510`,
+/// Q1611 — size 10): the number of visits in the container — the flat
+/// list length (:501-503, the `Array.isArray` branch) or the SUMMED
+/// group lengths (:504-508, `visits.values()` — insertion order is
+/// irrelevant to a sum). PURE — no seams. CALLER: `#fetch` :491
+/// (`this.#countVisits(visits) < this.#limit` — the exhaustion check;
+/// `#limit` starts at `PAGE_SIZE` = 100). The leading-`#` private
+/// convention is DROPPED by the port (the B171 precedent).
+#[must_use]
+pub fn count_visits(visits: &VisitsContainer) -> usize {
+    // JS: if (Array.isArray(visits)) { return visits.length; }
+    match visits {
+        VisitsContainer::Flat(list) => list.len(),
+        // JS: let count = 0; for (const groupVisits of visits.values())
+        //       { count += groupVisits.length; } return count;
+        VisitsContainer::Grouped(groups) => groups
+            .iter()
+            .map(|(_, group_visits)| group_visits.len())
+            .sum(),
+    }
+}
+
+// --- Q1617: withoutClosedId (ZenLibraryHistorySection.mjs:601) ---
+
+/// Clean-room port: the closed-id remover (`#withoutClosedId(container,
+/// closedId)`, `src/zen/library/sections/ZenLibraryHistorySection.mjs:601-611`,
+/// Q1617 — size 10): the Map container with every group's tabs whose
+/// `closedId` is STRICTLY equal to the argument dropped (:603,
+/// `tab.closedId !== closedId`); groups left EMPTY are dropped (:604,
+/// `if (left.length)` — the JS truthiness: 0 → FALSY → skip). PURE —
+/// no seams. The result is ALWAYS the Map shape (`new Map()`, :602).
+/// CALLER: `#forgetVisit` :594 — the closed-tab branch, after the
+/// `visit.closedId !== undefined` guard (:592). QUIRK (recorded, NOT
+/// fixed — probe W5): the function has NO `Array.isArray` branch
+/// (unlike its sibling `withoutUrl` :613) — an Array container would
+/// make the `for (const [day, tabs] of container)` destructuring
+/// throw a TypeError (the elements are plain objects — not iterable);
+/// the reachable flow only reaches it with a Map container (closed
+/// mode + site/default sort — `closedTabs` :398-404), so the port's
+/// input domain IS the grouped shape (the raw pairs — the caller
+/// extracts them from `VisitsContainer::Grouped`). The leading-`#`
+/// private convention is DROPPED by the port (the B171 precedent).
+#[must_use]
+pub fn without_closed_id(
+    groups: &[(VisitsKey, Vec<VisitParts>)],
+    closed_id: Option<i64>,
+) -> Vec<(VisitsKey, Vec<VisitParts>)> {
+    // JS: const remaining = new Map();
+    let mut remaining: Vec<(VisitsKey, Vec<VisitParts>)> = Vec::new();
+    // JS: for (const [day, tabs] of container) {
+    for (day, tabs) in groups {
+        // JS: const left = tabs.filter(tab => tab.closedId !== closedId);
+        let left: Vec<VisitParts> = tabs
+            .iter()
+            .filter(|tab| tab.closed_id != closed_id)
+            .cloned()
+            .collect();
+        // JS: if (left.length) { remaining.set(day, left); }
+        if !left.is_empty() {
+            remaining.push((day.clone(), left));
+        }
+    }
+    // JS: return remaining;
+    remaining
+}
+
+// --- Q1618: withoutUrl (ZenLibraryHistorySection.mjs:612) ---
+
+/// Clean-room port: the url remover (`#withoutUrl(container, url)`,
+/// `src/zen/library/sections/ZenLibraryHistorySection.mjs:612-625`,
+/// Q1618 — size 13): the container with every visit whose `url` is
+/// STRICTLY equal to the argument dropped (:614 flat / :617 grouped,
+/// `visit.url !== url`); in the grouped shape the EMPTIED groups are
+/// dropped (:618, `if (filtered.length)` — 0 → FALSY → skip). The
+/// result KEEPS the input shape: Array → Array (`filter` returns an
+/// Array, :614 — probe U5), Map → Map (`new Map()`, :619 — probe U6).
+/// PURE — no seams. CALLER: `#forgetVisit` :598 — the non-closed
+/// branch. Contrast the sibling `withoutClosedId` (Map-only domain —
+/// the recorded quirk). The leading-`#` private convention is DROPPED
+/// by the port (the B171 precedent).
+#[must_use]
+pub fn without_url(container: &VisitsContainer, url: &str) -> VisitsContainer {
+    // JS: if (Array.isArray(container)) {
+    //       return container.filter(visit => visit.url !== url);
+    //     }
+    match container {
+        VisitsContainer::Flat(list) => VisitsContainer::Flat(
+            list.iter()
+                .filter(|visit| visit.url != url)
+                .cloned()
+                .collect(),
+        ),
+        // JS: const remaining = new Map();
+        //     for (const [key, groupVisits] of container) { ... }
+        VisitsContainer::Grouped(groups) => {
+            let mut remaining: Vec<(VisitsKey, Vec<VisitParts>)> = Vec::new();
+            for (key, group_visits) in groups {
+                // JS: const filtered = groupVisits.filter(visit => visit.url !== url);
+                let filtered: Vec<VisitParts> = group_visits
+                    .iter()
+                    .filter(|visit| visit.url != url)
+                    .cloned()
+                    .collect();
+                // JS: if (filtered.length) { remaining.set(key, filtered); }
+                if !filtered.is_empty() {
+                    remaining.push((key.clone(), filtered));
+                }
+            }
+            // JS: return remaining;
+            VisitsContainer::Grouped(remaining)
+        }
+    }
+}
+
+// --- Q1619: formatDay (ZenLibraryHistorySection.mjs:626) ---
+
+/// The VERBATIM unit argument of the relative-day format call
+/// (`lazy.relativeDayFormat.format(-daysAgo, "day")` — :631): the
+/// literal «day» is port-owned and passes through the seam as the
+/// argument (the test pins it in the leg — the verbatim-literal
+/// convention).
+const RELATIVE_DAY_UNIT: &str = "day";
+
+/// Clean-room port: the day-label formatter (`#formatDay(day)`,
+/// `src/zen/library/sections/ZenLibraryHistorySection.mjs:626-636`,
+/// Q1619 — size 10): the relative «days ago» label for recent days
+/// or the absolute date label for older ones, first letter
+/// upper-cased. THREE SEAMS (ORDERED — probe F12: the timestamp seam
+/// fires FIRST, then EXACTLY ONE format leg): (1)
+/// `placesQuery.getStartOfDayTimestamp(new Date())` (:627 — the clock
+/// is an INPUT: the original reads `new Date()` at call time — the
+/// B110/Q1552 `now_ms` precedent; the seam receives the epoch-ms i64,
+/// the host re-forms the Date); (2) `relativeDayFormat.format(
+/// -daysAgo, "day")` (:631 — the `daysAgo <= 6` branch — probe F3
+/// boundary 6 relative / F4 7 absolute); (3) `dateFormat.format(day)`
+/// (:632). The `Math.round` (:627-628) reuses the house `js_round`
+/// (B086/B110 — half-toward-+∞: probe F6 1.5→2 / F7 -1.5→-1; the
+/// `floor(x + 0.5)` form diverges from `Math.round` ONLY at doubles
+/// just below a half-integer — probe F11: 0.49999999999999994 →
+/// helper 1 vs JS 0 — UNREACHABLE here: an integer-ms difference
+/// divided by MS_PER_DAY cannot land there, probe sweep: 16004
+/// reachable quotients, 0 divergences, ties clean). The NEGATION
+/// `-daysAgo` (:631) is f64 so the -0/+0 distinction survives (probe
+/// F1: today → leg -0; F8: round(-0.5) = -0 → leg +0); the relative
+/// seam therefore carries f64. The capitalize tail (:633) mirrors
+/// `charAt(0).toLocaleUpperCase() + slice(1)` over UTF-16 code units:
+/// an ASTRAL first character passes through UNCHANGED (JS charAt(0)
+/// yields the lone HIGH surrogate — no case mapping — and slice(1)
+/// re-joins the pair; probe F9: Deseret U+10428x and emoji U+1F600happy
+/// both identity), a BMP first character takes the Unicode uppercase
+/// (special casings included — probe F9: «ßeta»→«SSeta»,
+/// U+FB01-ligature→«FIle»; `char::to_uppercase` mirrors them). Seam limits
+/// (recorded): `toLocaleUpperCase` is locale-sensitive (the tr/az
+/// «i» family) — the port uses the default-locale mapping; the
+/// date-format outputs are ASCII/Cyrillic → identical results.
+/// MS_PER_DAY is the ported `search::MS_PER_DAY` constant (f64 —
+/// the original imports it, :7). The leading-`#` private convention
+/// is DROPPED by the port (the B171 precedent).
+#[must_use]
+pub fn format_day(
+    day: i64,
+    now_ms: i64,
+    start_of_day: &dyn Fn(i64) -> i64,
+    relative_day_format: &dyn Fn(f64, &str) -> String,
+    date_format: &dyn Fn(i64) -> String,
+) -> String {
+    // JS: const daysAgo = Math.round(
+    //       (this.#placesQuery.getStartOfDayTimestamp(new Date()) - day) / MS_PER_DAY);
+    let days_ago = js_round((start_of_day(now_ms) as f64 - day as f64) / super::search::MS_PER_DAY);
+    // JS: const formatted = daysAgo <= 6
+    //       ? lazy.relativeDayFormat.format(-daysAgo, "day")
+    //       : lazy.dateFormat.format(day);
+    let formatted = if days_ago <= 6.0 {
+        relative_day_format(-days_ago, RELATIVE_DAY_UNIT)
+    } else {
+        date_format(day)
+    };
+    // JS: return formatted.charAt(0).toLocaleUpperCase() + formatted.slice(1);
+    match formatted.chars().next() {
+        // JS: "" — charAt(0) is "" → "" + slice(1) "" → "".
+        None => String::new(),
+        Some(first) => {
+            let mut upper = String::new();
+            if (first as u32) > 0xFFFF {
+                // Astral: the lone HIGH surrogate has no case mapping →
+                // identity (probe F9 — Deseret/emoji unchanged).
+                upper.push(first);
+            } else {
+                // BMP: the Unicode uppercase mapping (special casings
+                // included — probe F9: ß→SS, U+FB01-ligature→FI).
+                upper.extend(first.to_uppercase());
+            }
+            // JS: + formatted.slice(1) — the remainder from code unit 1;
+            // skipping the whole first character re-joins the astral pair
+            // identically (valid UTF-8 never yields lone surrogates —
+            // the seam limit, recorded above).
+            upper.push_str(&formatted[first.len_utf8()..]);
+            upper
+        }
+    }
 }
