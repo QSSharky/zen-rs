@@ -17,7 +17,7 @@ pub struct ZapBarState {
     pub hovered_index: i64,
 }
 
-/// Clean-room `onUnhover()`. Original `src/zen/boosts/ZenZapBar.mjs:70-73` (Q0604,Q0605,Q0606)
+/// Clean-room `onUnhover()`. Original `src/zen/boosts/ZenZapBar.mjs:70-73` (Q0615)
 /// details: archive/FUNCTIONS_modules_B033.md.
 pub fn on_unhover(state: &mut ZapBarState, send: impl FnOnce(&str)) {
     state.hovered_index = -1;

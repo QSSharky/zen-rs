@@ -132,6 +132,7 @@
 - ShareDialog init-пара Q0425/Q0426 — отклонена ДВАЖДЫ (async×2 + NS×2);
 - updateTooltips Q0613 — async + entries-identity race;
 - editor-головы #23/#26 (Q0488/Q0495) — связь «НЕТ» (B268 прецедент).
+- Q0640 content (ZenZapDissolve:526) — canonical-name-collision + ffi (Cu.isDeadWrapper) + tied max body-sim=0.22 + attribution unconfirmed (B294 отказ; профиль Q0577).
 
 ## 9. РЕЕСТР ОТКРЫТЫХ ШВОВ (DONE-порт → шов → чем закрывается)
 

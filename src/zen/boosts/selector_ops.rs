@@ -1241,3 +1241,170 @@ pub fn initialize_elements(
         select_related_slider,
     )
 }
+
+// --- B294: the best-exact-selector builder (Q0607) — the last live
+// --- head of the getSelectionPath lambda cluster (the cluster members
+// --- Q0602 isValidNode / Q0603 nthChild / Q0604 getIdentification /
+// --- Q0605 traverse / Q0608 forEach are SKIP §8 — the B258 cluster
+// --- decision; the internal forEach is the lambda-tail SKIP "covered
+// --- by the parent" → the loop IS inline here).
+
+/// Clean-room port: the best-exact-selector builder (`findBestExactSelector`
+/// — `src/zen/boosts/ZenSelectorComponent.sys.mjs:676`, Q0607 — size 56,
+/// SYNC, dom-flag YES): builds THREE candidate selector paths for the
+/// element — the EXACT path (traverse from the element), the TYPE path
+/// (the identification at specifity 2 + the " > " + the parent traverse)
+/// and the PARENT-EXACT path (the parent traverse alone) — counts how
+/// many document elements each built path matches, and returns the path
+/// with the FEWEST matches (the most specific / unique selector — the
+/// :737-739 doc comment: «Sometimes getting the exact element we want is
+/// not guaranteed by one specific path builder. It is best to build
+/// multiple possible paths and decide which one is best»). The Map
+/// carrier (the JS `Map<length, path>`) is modelled as the Vec of
+/// (length, path) pairs — every key is UNIQUE here (the first set is on
+/// the EMPTY map; the two later sets are guarded by `!has` — probe H4),
+/// so the Vec push order IS the Map insertion order. CALLEE SEAMS (the
+/// B285 convention): traverse (the Q0605 SKIP), get_identification (the
+/// Q0604 SKIP), is_valid_node (the Q0602 SKIP), build (the Q0606
+/// name-match-DONE — the reversed-join semantics), the `.parentNode`
+/// property (FOUR per-site reads → get_parent_node ×4 — the port mirrors
+/// the CALL COUNT, probe H6), querySelectorAll (the match-count seam)
+/// and the INTERNAL forEach (the Q0608 lambda-tail SKIP — the loop IS
+/// the body). QUIRKS (probe b294_probe.js 16/16 pins): (1) the STRING
+/// truthiness — a built "" is FALSY → length 0 WITHOUT querying (H2);
+/// (2) the `!has` GUARD — a colliding length SKIPS the set, the
+/// FIRST-inserted path survives (H4); (3) the " > " PREFIX quirk — the
+/// `[ident, " > "]` array reversed-joins to a LEADING " > " (H5); (4)
+/// the INVALID parent — NO else branch, the parent-exact array stays
+/// EMPTY → "" → 0 (H3); (5) the `Number.MAX_VALUE` sentinel modelled as
+/// `usize::MAX` (equivalent — any sentinel above the real counts
+/// compares identically); (6) the STRICT `<` tie-break (a tie would keep
+/// the FIRST — unobservable: the keys are unique); (7) the `null`
+/// initial is NEVER observable — the map always holds >= 1 entry and
+/// the value is a STRING (possibly "" — H2/H3/H5/H8); (8) the specifity
+/// literals 2/0 and the " > " separator VERBATIM PORT-SIDE. The
+/// `.parentNode` null-flow mirrors via the handle-0 convention (§3:
+/// falsy/null element = handle 0 — the is_valid_node(0) → false host
+/// adapter).
+#[allow(clippy::too_many_arguments)]
+pub fn find_best_exact_selector(
+    element: u64,
+    doc: u64,
+    traverse: impl Fn(u64, usize, &mut Vec<String>),
+    get_identification: impl Fn(u64, usize) -> String,
+    is_valid_node: impl Fn(u64) -> bool,
+    get_parent_node: impl Fn(u64) -> u64,
+    build: impl Fn(&[String]) -> String,
+    query_selector_all: impl Fn(u64, &str) -> usize,
+) -> Option<String> {
+    // JS: let buildMap = new Map(); — the insertion-ordered Map carrier
+    //     (the Vec of pairs; the keys are unique — see the doc header).
+    let mut build_map: Vec<(usize, String)> = Vec::new();
+
+    // JS: let pathExactElement = []; traverse(element, 0, pathExactElement);
+    //     — the Q0605 SKIP callee through the seam; the specifity
+    //     literal 0 VERBATIM.
+    let mut path_exact_element: Vec<String> = Vec::new();
+    traverse(element, 0, &mut path_exact_element);
+
+    // JS: const pathExactElementBuilt = build(pathExactElement); — the
+    //     Q0606 name-match-DONE callee through the seam.
+    let path_exact_built = build(&path_exact_element);
+    // JS: const pathExactElementLength = (pathExactElementBuilt
+    //     ? doc.querySelectorAll(pathExactElementBuilt) : []).length; —
+    //     the STRING truthiness: "" FALSY → [] → 0 (NO query leg —
+    //     probe H2); non-empty → the match count.
+    let path_exact_length = if path_exact_built.is_empty() {
+        0
+    } else {
+        query_selector_all(doc, &path_exact_built)
+    };
+
+    // JS: buildMap.set(pathExactElementLength, pathExactElementBuilt); —
+    //     UNCONDITIONAL on the EMPTY map (the append; the Map
+    //     overwrite-preserves-position semantics is unobservable here).
+    build_map.push((path_exact_length, path_exact_built));
+
+    // JS: let pathTypeElement = [];
+    //     pathTypeElement.push(getIdentification(element, 2)); — the
+    //     Q0604 SKIP callee; the specifity literal 2 VERBATIM.
+    let mut path_type_element: Vec<String> = Vec::new();
+    path_type_element.push(get_identification(element, 2));
+    // JS: if (isValidNode(element.parentNode)) { pathTypeElement.push(" > ");
+    //     traverse(element.parentNode, 0, pathTypeElement); } — the
+    //     .parentNode property is read PER SITE (:691 AND :693 — the
+    //     port mirrors the CALL COUNT, 4 reads total — probe H6). The
+    //     " > " literal VERBATIM (space-greater-space).
+    if is_valid_node(get_parent_node(element)) {
+        path_type_element.push(" > ".to_string());
+        traverse(get_parent_node(element), 0, &mut path_type_element);
+    }
+
+    // JS: const pathTypeElementBuilt = build(pathTypeElement); — the
+    //     [ident, " > ", ...] array REVERSED-JOINS (the " > " can land
+    //     at the FRONT — probe H5 quirk).
+    let path_type_built = build(&path_type_element);
+    // JS: (pathTypeElementBuilt ? doc.querySelectorAll(...) : []).length —
+    //     the same falsy branch.
+    let path_type_length = if path_type_built.is_empty() {
+        0
+    } else {
+        query_selector_all(doc, &path_type_built)
+    };
+
+    // JS: if (!buildMap.has(pathTypeElementLength)) { buildMap.set(...); } —
+    //     the GUARD: a colliding length SKIPS the set (the FIRST-inserted
+    //     path survives — probe H4). Under the guard the set can only
+    //     APPEND (the key is absent).
+    if !build_map.iter().any(|(k, _)| *k == path_type_length) {
+        build_map.push((path_type_length, path_type_built));
+    }
+
+    // JS: let parentExactElement = []; if (isValidNode(element.parentNode)) {
+    //     traverse(element.parentNode, 0, parentExactElement); } — NO else
+    //     branch: the INVALID parent leaves the array EMPTY (probe H3);
+    //     the .parentNode reads :706 + :707 (the 3rd + 4th).
+    let mut parent_exact_element: Vec<String> = Vec::new();
+    if is_valid_node(get_parent_node(element)) {
+        traverse(get_parent_node(element), 0, &mut parent_exact_element);
+    }
+
+    // JS: const pathParentElementBuilt = build(parentExactElement);
+    let path_parent_built = build(&parent_exact_element);
+    // JS: (pathParentElementBuilt ? doc.querySelectorAll(...) : []).length —
+    //     the same falsy branch (the EMPTY array builds "" → 0 —
+    //     probe H3/H5).
+    let path_parent_length = if path_parent_built.is_empty() {
+        0
+    } else {
+        query_selector_all(doc, &path_parent_built)
+    };
+
+    // JS: if (!buildMap.has(pathParentElementLength)) { buildMap.set(...); }
+    //     — the same guard (probe H3).
+    if !build_map.iter().any(|(k, _)| *k == path_parent_length) {
+        build_map.push((path_parent_length, path_parent_built));
+    }
+
+    // JS: let smallestLength = Number.MAX_VALUE; — the 2^53-1 sentinel;
+    //     the port models it as usize::MAX (EQUIVALENT — any sentinel
+    //     above the real querySelectorAll counts compares identically).
+    let mut smallest_length = usize::MAX;
+    // JS: let smallestLengthPath = null;
+    let mut smallest_path: Option<String> = None;
+    // JS: buildMap.forEach((buildPath, length) => { if (length < smallestLength) {
+    //     smallestLength = length; smallestLengthPath = buildPath; } }); —
+    //     the INSERTION order; the STRICT < (a tie would keep the FIRST —
+    //     unobservable: the keys are unique). The Q0608 forEach SKIP
+    //     (lambda-tail — covered by the parent port): the loop IS the body.
+    for (length, path) in &build_map {
+        if *length < smallest_length {
+            smallest_length = *length;
+            smallest_path = Some(path.clone());
+        }
+    }
+    // JS: return smallestLengthPath; — the null initial is NEVER
+    //     observable (the map always holds >= 1 entry; the value is a
+    //     STRING, possibly "" — probe H2/H3/H5/H8).
+    smallest_path
+}
