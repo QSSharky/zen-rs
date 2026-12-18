@@ -202,3 +202,35 @@ pub fn signature_mouse_up(state: &mut SignatureState) {
     state.current_signature_path = None;
     state.points.clear();
 }
+
+// --- B245: the boost-dialog kill observer (Q0418 + Q0424, identical
+// --- bodies in the two dialog classes; the clamp Q0558/Q1245/Q1268/
+// --- Q1374 multi-attribution precedent).
+
+/// Clean-room port: the boost-dialog kill observer (`observe (subject,
+/// topic)`, `src/zen/boosts/ZenBoostReceiveDialog.mjs:92-96` (Q0418) and
+/// `src/zen/boosts/ZenBoostShareDialog.mjs:121-125` (Q0424) — the two
+/// dialogs carry the IDENTICAL body and the IDENTICAL KILL_TOPIC literal
+/// (ReceiveDialog:11, ShareDialog:17): `if (topic === KILL_TOPIC) {
+/// this.win.close(); }`. The topic «zen-boosts-kill-share» is port-owned
+/// VERBATIM (FAMILY DIFFERENTIAL vs the Q0455 kill topic «zen-boosts-
+/// kill-editor» and the Q0550 update topic «zen-boosts-update» — the
+/// three one-liners never share a topic, probe b245_probe.js O4).
+/// `subject` is a DEAD PARAMETER — the JS body never reads it (QUIRK —
+/// kept as `_subject`, JS-signature fidelity; B226 dead-param precedent,
+/// routing_callbacks.rs:113; the call site passes the literal NULL —
+/// ReceiveDialog:39; probe O5). `win.close()` is a host seam. NAME
+/// COLLISION (recorded — the manager_ops::observe Q0524 precedent): the
+/// canonical name `observe` is ALREADY carried by zen::boosts::manager_ops
+/// (and zen::mods flat-exports its own) — this port is NOT flat-re-exported;
+/// the canonical path is zen::boosts::share_dialog::observe (the test
+/// binaries and the audit attribution use exactly that path). Probe
+/// b245_probe.js O1–O5.
+pub fn observe(_subject: u64, topic: &str, win_close: impl FnOnce()) {
+    // JS: if (topic === KILL_TOPIC) { this.win.close(); } — the STRICT
+    // equality (probe O3: a case-differing topic does NOT match); the
+    // dead `_subject` parameter is the B226 signature-fidelity carry.
+    if topic == "zen-boosts-kill-share" {
+        win_close();
+    }
+}

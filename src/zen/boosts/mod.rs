@@ -40,15 +40,22 @@ pub use lib::{Boost, ZenBoost, ZenBoostStyle};
 // the warning count is pinned). Canonical path: zen::boosts::manager_ops::
 // store_path (manager_ops is a pub mod).
 pub use manager_ops::{
-    apply_size_override, are_tabs_on_right_side, create_domain_entry, create_new_boost,
-    delete_domain_entry, get_active_boost_id, get_domain_entry, get_empty_boost_entry,
-    get_or_create_domain_entry, is_safe_shared_selector, load_active_boost_from_store,
-    load_boost_from_store, load_boosts_from_store, notify, read_boosts_from_store,
-    save_boost_to_store, sync_all_boosts_to_backend, update_boost_size_override, url, BoostEntry,
-    CreatedBoost, DomainBoost, DomainBoostsEntry, DomainEntry, DotPos, EmptyBoostData,
-    EmptyBoostEntry, LoadActiveDomainEntry, LoadedActiveBoost, LoadedBoost, NewDomainEntry,
-    DEFAULT_BOOST_NAME, ID_EXPECTED_ERROR, SAVE_FILENAME,
+    apply_size_override, are_tabs_on_right_side, can_boost_site, create_domain_entry,
+    create_new_boost, delete_domain_entry, get_active_boost_id, get_domain_entry,
+    get_empty_boost_entry, get_or_create_domain_entry, is_safe_shared_selector,
+    load_active_boost_from_store, load_boost_from_store, load_boosts_from_store, notify,
+    read_boosts_from_store, save_boost_to_store, share_boost, sync_all_boosts_to_backend,
+    update_boost_size_override, url, BoostEntry, CreatedBoost, DomainBoost, DomainBoostsEntry,
+    DomainEntry, DotPos, EmptyBoostData, EmptyBoostEntry, LoadActiveDomainEntry, LoadedActiveBoost,
+    LoadedBoost, NewDomainEntry, ShareBoostDialogArgs, DEFAULT_BOOST_NAME, ID_EXPECTED_ERROR,
+    SAVE_FILENAME,
 };
+// NOTE — B245: share_dialog::observe (Q0418+Q0424) is NOT flat-re-exported:
+// the canonical name `observe` is flat-exported by zen::mods (and carried by
+// zen::boosts::manager_ops — Q0524), so a level re-export would fire the
+// ambiguous glob warning (the store_path / B167 get_element_by_id lessons).
+// Canonical path: zen::boosts::share_dialog::observe (the test binaries and
+// the audit attribution use exactly that path).
 pub use selector_ops::{
     cancel_select, clamp, hide_hover_div, hide_selector_component, reset_hover_div, show_hover_div,
     show_selector_component, update_highlight, STATE_SELECTING,

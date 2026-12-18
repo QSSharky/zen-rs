@@ -4,6 +4,8 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 
+use super::share_dialog::ShareDialogBoost;
+
 /// Clean-room `new URL(...)` host comparison of `isValidSharedDomain`. Original `src/zen/boosts/ZenBoostsManager.sys.mjs:821-824` (Q0558)
 /// details: archive/FINDINGS_early_per_function.md.
 #[must_use]
@@ -956,4 +958,83 @@ pub fn update_boost_size_override(
         // — the chain + the optional call host-side.
         set_zoom(browser, size_override);
     }
+}
+
+// --- B245: canBoostSite (Q0560, ZenBoostsManager.sys.mjs:681-686) ---
+
+/// Clean-room port: the boost-eligibility check (`canBoostSite(uri)`,
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:681-686`, Q0560 — size 6):
+/// the guard `!uri || !uri.schemeIs` — BOTH legs host-resolved into the
+/// two parameters (the uri OBJECT presence → `uri_present`; the schemeIs
+/// METHOD presence → the `Option` seam — the B167/B233 duck-typing
+/// convention: `None` = the method is missing on the object) — THEN the
+/// `||` SHORT-CIRCUIT over the two scheme checks («http» THEN «https»:
+/// the first truthy result skips the second call — probe b245_probe.js
+/// C3/C4 pin the call sequence; C6 pins the truthy-not-true passthrough:
+/// the seam's return value IS the JS `||` operand). The `!uri` leg
+/// short-circuits BEFORE the method read (a null uri never touches
+/// `.schemeIs` — no TypeError path).
+pub fn can_boost_site(uri_present: bool, scheme_is: Option<impl FnMut(&str) -> bool>) -> bool {
+    // JS: if (!uri || !uri.schemeIs) { return false; }
+    if !uri_present {
+        return false;
+    }
+    let Some(mut scheme_is) = scheme_is else {
+        return false;
+    };
+    // JS: return uri.schemeIs("http") || uri.schemeIs("https"); — the
+    // `||` short-circuit; the scheme literals are port-owned VERBATIM.
+    scheme_is("http") || scheme_is("https")
+}
+
+// --- B245: shareBoost (Q0562, ZenBoostsManager.sys.mjs:809-814) ---
+
+/// Pure data carrier of the observed `gDialogBox.open` argument object
+/// (`{ parentWindow, browser, boost }`, `ZenBoostsManager.sys.mjs:812`):
+/// the three field names observed at the call site; the values ride the
+/// arguments (the window handle is a host value; the boost shape is the
+/// `share_dialog::ShareDialogBoost` carrier — the :807 doc comment
+/// «The boost: { id, domain, boostEntry }» matches its fields; the
+/// multi-position carrier precedent — Q0422).
+pub struct ShareBoostDialogArgs<'a> {
+    /// `parentWindow` — the window the dialog shows in (:812; the value
+    /// passes through UNCHANGED — the same handle the JS reads as the
+    /// `gDialogBox` receiver).
+    pub parent_window: u64,
+    /// `browser` — the browser showing the boosted page (:809 default
+    /// `null` → `None`; probe S3/S6).
+    pub browser: Option<u64>,
+    /// `boost` — `{ id, domain, boostEntry }` (:807 doc + :812).
+    pub boost: &'a ShareDialogBoost,
+}
+
+/// Clean-room port: the share-dialog opener (`shareBoost(parentWindow,
+/// boost, browser = null)`, `src/zen/boosts/ZenBoostsManager.sys.mjs:
+/// 809-814`, Q0562 — size 6): ONE delegation — `parentWindow.gDialogBox.
+/// open(URL, { parentWindow, browser, boost })` — with the URL literal
+/// port-owned VERBATIM «chrome://browser/content/zen-components/windows/
+/// zen-boost-share.xhtml» (probe S1). The RETURN is the open call's
+/// result — the JS Promise is host-side (the B224 sync-port convention);
+/// the seam carries the handle (`u64`) and the port returns it unchanged
+/// (probe S4 pins the passthrough). SEAM: `open` ←
+/// `parentWindow.gDialogBox.open(url, args)`. The default `browser =
+/// null` (:809) is the caller's `Option` (`None`; Rust has no
+/// default-argument marker — the carrier documents it; probe S3).
+pub fn share_boost(
+    parent_window: u64,
+    boost: &ShareDialogBoost,
+    browser: Option<u64>,
+    open: impl FnOnce(&str, ShareBoostDialogArgs) -> u64,
+) -> u64 {
+    // JS: return parentWindow.gDialogBox.open(
+    //   "chrome://browser/content/zen-components/windows/zen-boost-share.xhtml",
+    //   { parentWindow, browser, boost });
+    open(
+        "chrome://browser/content/zen-components/windows/zen-boost-share.xhtml",
+        ShareBoostDialogArgs {
+            parent_window,
+            browser,
+            boost,
+        },
+    )
 }
