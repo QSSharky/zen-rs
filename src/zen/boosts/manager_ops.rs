@@ -1776,3 +1776,244 @@ pub fn sanitize_shared_css(css: Option<&str>) -> String {
     let step3 = CSS_RESOURCE_PATTERN.replace_all(&step2, "none");
     step3.into_owned()
 }
+
+// --- B284: the shared-boost data converter (Q0565 — CLOSES the
+// --- §9 seam row #144: the DONE callers on_boost_info_button_pressed
+// --- + on_get_pressed (share_dialog.rs) wait on it; ALL THREE
+// --- callees DONE — getEmptyBoostEntry Q0536 / sanitizeSharedCSS
+// --- Q0567 (B283) / isSafeSharedSelector Q0568 — host-wired seams,
+// --- ZERO new NS seams opened (seam economy).
+
+/// The dynamic JS value carrier for the shared-data accessor (the
+/// `data?.[key]` results — the JSON.parse outputs: numbers, strings,
+/// booleans, arrays, plain objects; null/undefined/missing → None at
+/// the accessor — sameShape rejects them for EVERY template type
+/// (probe G2/G7)).
+#[derive(Debug, Clone, PartialEq)]
+pub enum SharedValue {
+    Number(f64),
+    Str(String),
+    Bool(bool),
+    Array(Vec<SharedValue>),
+    Object(Vec<(String, SharedValue)>),
+}
+
+/// The JS fontFamily pattern (:905) — the LazyLock+expect precedent
+/// (DOMAIN_PATTERN); VERBATIM from the JS /^[\w\s,'"-]*$/.
+/// DIVERGENCE note: the JS \w/\s are ASCII-centric; the Rust \w/\s
+/// are Unicode-aware (a non-ASCII font name: JS fails → ""; Rust
+/// may keep — host-language divergence — quirk note, NOT fixed).
+static FONT_FAMILY_PATTERN: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"^[\w\s,'"-]*$"#).expect("statically valid font-family pattern"));
+
+/// The JS number-field leg (:868-876, :893-894): the string→Number
+/// conversion (the value.trim() TRUTHY guard — an empty/whitespace
+/// string is NOT converted → sameShape fails → skip) + the
+/// Number.isFinite guard (invalid → NaN → the TEMPLATE value). The
+/// Rust parse::<f64> mirrors the JS Number() for decimal/whitespace/
+/// inf/nan forms; the HEX form ("0x1F" — JS 31) DIVERGES → NaN →
+/// template (host-language divergence — quirk note).
+fn number_field(template_value: f64, raw: Option<SharedValue>) -> f64 {
+    match raw {
+        Some(SharedValue::Str(s)) if !s.trim().is_empty() => {
+            let converted = s.trim().parse::<f64>().unwrap_or(f64::NAN);
+            if converted.is_finite() {
+                converted
+            } else {
+                template_value
+            }
+        }
+        Some(SharedValue::Number(n)) => {
+            if n.is_finite() {
+                n
+            } else {
+                template_value
+            }
+        }
+        // JS: skip (continue) — the template value rides.
+        _ => template_value,
+    }
+}
+
+/// The JS string-field leg (:868, :895-896): sameShape — only
+/// typeof "string" rides; the else leg assigns the value verbatim.
+fn string_field(template_value: String, raw: Option<SharedValue>) -> String {
+    match raw {
+        Some(SharedValue::Str(v)) => v,
+        _ => template_value,
+    }
+}
+
+/// The JS bool-field leg: sameShape — only typeof "boolean" rides.
+fn bool_field(template_value: bool, raw: Option<SharedValue>) -> bool {
+    match raw {
+        Some(SharedValue::Bool(v)) => v,
+        _ => template_value,
+    }
+}
+
+/// The JS object-field leg (:882-892): the MERGE — merged starts
+/// from the template copy; each value entry: the field must be IN
+/// the template AND the typeof must match. QUIRK: an ARRAY value
+/// PASSES sameShape (typeof [] === "object") — but the merge
+/// iterates the INDEX keys ("0", "1") — never IN the {x,y} template
+/// → a TEMPLATE COPY (no writes — probe G7).
+fn pos_field(template_value: DotPos, raw: Option<SharedValue>) -> DotPos {
+    match raw {
+        Some(SharedValue::Object(fields)) => {
+            let mut merged = template_value.clone();
+            for (field, field_value) in fields {
+                match (field.as_str(), field_value) {
+                    ("x", SharedValue::Number(n)) => merged.x = n,
+                    ("y", SharedValue::Number(n)) => merged.y = n,
+                    _ => {}
+                }
+            }
+            merged
+        }
+        _ => template_value,
+    }
+}
+
+/// The JS array-field leg (:880-881): sameShape — Array.isArray
+/// only; the result = value.filter(item => typeof item === "string").
+fn selectors_field(template_value: Vec<String>, raw: Option<SharedValue>) -> Vec<String> {
+    match raw {
+        Some(SharedValue::Array(items)) => items
+            .into_iter()
+            .filter_map(|item| match item {
+                SharedValue::Str(s) => Some(s),
+                _ => None,
+            })
+            .collect(),
+        _ => template_value,
+    }
+}
+
+/// Clean-room port: the shared-boost data converter
+/// (`boostDataFromShared(data, name)` —
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:860`, Q0565 — size 59,
+/// SYNC): converts the shared (somebody else's) boost JSON into the
+/// boost data — the per-field shape-checked adoption vs the
+/// getEmptyBoostEntry template + the post-loop sanitize/filter/
+/// whitelist/fallback chain. The accessor models `data?.[key]`
+/// (None = undefined/null/missing — sameShape rejects for EVERY
+/// template type → skip — probe G2). QUIRKS pinned: (1) the
+/// ITERATION ORDER = the template declaration order (the 19
+/// accessor calls — G1); (2) the string→Number conversion with the
+/// trim guard (G3); (3) the Number.isFinite guard (G3/G4); (4) the
+/// ARRAY-on-object merge quirk (G7); (5) the array string filter
+/// (G8); (6) the post-loop chain order: sanitize → zap filter →
+/// focus filter → font regex → text-case whitelist → name fallback
+/// → changeWasMade = true (G1/G9-G12); (7) the `name ||` fallback
+/// on strings ("" falsy — G11); (8) changeWasMade UNCONDITIONAL
+/// (overwrites any loop write — G12). Probe b284_probe.js G1-G13.
+pub fn boost_data_from_shared(
+    mut get_data_field: impl FnMut(&str) -> Option<SharedValue>,
+    name: Option<&str>,
+    get_empty_boost_entry: impl FnOnce() -> EmptyBoostEntry,
+    sanitize_shared_css: impl FnOnce(String) -> String,
+    mut is_safe_shared_selector: impl FnMut(&str) -> bool,
+) -> EmptyBoostData {
+    // JS: const result = this.getEmptyBoostEntry().boostData; — a
+    //     FRESH template (Q0536 DONE — host-wired seam; the template
+    //     values are the fallbacks).
+    let mut result = get_empty_boost_entry().boost_data;
+    // JS: for (const [key, template] of Object.entries(result)) { ... }
+    //     — the 19 fields IN TEMPLATE DECLARATION ORDER (the Rust
+    //     struct mirrors it — the accessor keys are the JS camelCase
+    //     literals — G1).
+    // 1. boostName (string — :198).
+    result.boost_name = string_field(result.boost_name.clone(), get_data_field("boostName"));
+    // 2. dotAngleDeg (number — :203).
+    result.dot_angle_deg = number_field(result.dot_angle_deg, get_data_field("dotAngleDeg"));
+    // 3. dotPos (object — :204).
+    result.dot_pos = pos_field(result.dot_pos.clone(), get_data_field("dotPos"));
+    // 4. dotDistance (number — :205).
+    result.dot_distance = number_field(result.dot_distance, get_data_field("dotDistance"));
+    // 5. secondaryDotAngleDegDelta (number — :207).
+    result.secondary_dot_angle_deg_delta = number_field(
+        result.secondary_dot_angle_deg_delta,
+        get_data_field("secondaryDotAngleDegDelta"),
+    );
+    // 6. secondaryDotPos (object — :208).
+    result.secondary_dot_pos = pos_field(
+        result.secondary_dot_pos.clone(),
+        get_data_field("secondaryDotPos"),
+    );
+    // 7. brightness (number — :210).
+    result.brightness = number_field(result.brightness, get_data_field("brightness"));
+    // 8. saturation (number — :211).
+    result.saturation = number_field(result.saturation, get_data_field("saturation"));
+    // 9. contrast (number — :212).
+    result.contrast = number_field(result.contrast, get_data_field("contrast"));
+    // 10. fontFamily (string — :214).
+    result.font_family = string_field(result.font_family.clone(), get_data_field("fontFamily"));
+    // 11. enableColorBoost (bool — :216).
+    result.enable_color_boost = bool_field(
+        result.enable_color_boost,
+        get_data_field("enableColorBoost"),
+    );
+    // 12. smartInvert (bool — :217).
+    result.smart_invert = bool_field(result.smart_invert, get_data_field("smartInvert"));
+    // 13. autoTheme (bool — :220).
+    result.auto_theme = bool_field(result.auto_theme, get_data_field("autoTheme"));
+    // 14. textCaseOverride (string — :222).
+    result.text_case_override = string_field(
+        result.text_case_override.clone(),
+        get_data_field("textCaseOverride"),
+    );
+    // 15. sizeOverride (number — :223).
+    result.size_override = number_field(result.size_override, get_data_field("sizeOverride"));
+    // 16. zapSelectors (array — :225).
+    result.zap_selectors =
+        selectors_field(result.zap_selectors.clone(), get_data_field("zapSelectors"));
+    // 17. focusSelectors (array — :226).
+    result.focus_selectors = selectors_field(
+        result.focus_selectors.clone(),
+        get_data_field("focusSelectors"),
+    );
+    // 18. customCSS (string — :227).
+    result.custom_css = string_field(result.custom_css.clone(), get_data_field("customCSS"));
+    // 19. changeWasMade (bool — :229 — the loop write; the
+    //     post-loop UNCONDITIONAL true overwrites it — G12).
+    result.change_was_made = bool_field(result.change_was_made, get_data_field("changeWasMade"));
+    // JS: result.customCSS = this.sanitizeSharedCSS(result.customCSS);
+    //     — Q0567 DONE (B283) — host-wired seam.
+    result.custom_css = sanitize_shared_css(result.custom_css);
+    // JS: for (const key of ["zapSelectors", "focusSelectors"]) {
+    //     result[key] = result[key].filter(selector =>
+    //         this.isSafeSharedSelector(selector)); } — the ORDER:
+    //     zap FIRST (:900-904); Q0568 DONE — host-wired seam.
+    result
+        .zap_selectors
+        .retain(|selector| is_safe_shared_selector(selector));
+    result
+        .focus_selectors
+        .retain(|selector| is_safe_shared_selector(selector));
+    // JS: result.fontFamily = /^[\w\s,'"-]*$/.test(result.fontFamily)
+    //     ? result.fontFamily : "";
+    if !FONT_FAMILY_PATTERN.is_match(&result.font_family) {
+        result.font_family = String::new();
+    }
+    // JS: if (!["none", "uppercase", "lowercase", "capitalize"].includes(
+    //     result.textCaseOverride)) { result.textCaseOverride = "none"; }
+    if !matches!(
+        result.text_case_override.as_str(),
+        "none" | "uppercase" | "lowercase" | "capitalize"
+    ) {
+        result.text_case_override = "none".to_string();
+    }
+    // JS: result.boostName = name || result.boostName; — the || on
+    //     strings: "" falsy → the POST-LOOP value (the host coerces
+    //     non-strings — G11).
+    if let Some(n) = name {
+        if !n.is_empty() {
+            result.boost_name = n.to_string();
+        }
+    }
+    // JS: result.changeWasMade = true; — UNCONDITIONAL (overwrites
+    //     any loop write — G12).
+    result.change_was_made = true;
+    result
+}
