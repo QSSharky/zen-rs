@@ -480,3 +480,130 @@ pub fn maybe_flush_tab_state(
         }
     }
 }
+
+/// Data contract (Q2137/Q2138): the canonical pinned entry — the
+/// JS `{ url, title }` object literal (constructed INLINE in the
+/// source → the port builds it, NO leg). `title` mirrors
+/// aTab.zenStaticLabel — a PLAIN data read (value, NOT a leg;
+/// the serialize_tab precedent B233); the JS undefined → None.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PinnedEntry {
+    pub url: String,
+    pub title: Option<String>,
+}
+
+/// Data contract (Q2138): the pinned initial state — the JS
+/// `{ entry, image }` object literal (constructed INLINE → the
+/// port builds it, NO leg); `image` mirrors the optional aImage
+/// handle (the JSDoc `[aImage]`; None = JS undefined).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PinnedInitialState {
+    pub entry: PinnedEntry,
+    pub image: Option<u64>,
+}
+
+/// Clean-room port: the pinned-url setter (`setPinnedUrl(aTab,
+/// aUrl, aImage)`, `src/zen/sessionstore/ZenWindowSync.sys.mjs
+/// :1330-1337`, Q2137 — size 8): the this.log leg with the
+/// VERBATIM template «Setting pinned url for tab ${aTab.id}»
+/// (the id is a PLAIN data read — value, NOT a leg; the
+/// template formats port-side) + the setPinnedInitialState
+/// DELEGATION leg (in-family — the seam convention, the
+/// serialize_tab precedent B233; the entry object
+/// { url: aUrl, title: aTab.zenStaticLabel } is constructed
+/// port-side as the PinnedEntry data contract; zenStaticLabel
+/// is a PLAIN read → Option<String> value; the seam carries
+/// tab_id in place of aTab — the Q2138 port takes the plain
+/// id). 2 legs (probe b237_probe.js P1 witnesses). The
+/// leading-`#` convention does NOT apply (public method).
+pub fn set_pinned_url(
+    tab_id: u64,
+    static_label: Option<String>,
+    a_url: &str,
+    a_image: Option<u64>,
+    log: impl FnOnce(&str),
+    set_pinned_initial_state: impl FnOnce(u64, &PinnedEntry, Option<u64>),
+) {
+    // JS: this.log(`Setting pinned url for tab ${aTab.id}`);
+    let message = format!("Setting pinned url for tab {tab_id}");
+    log(&message);
+    // JS: this.setPinnedInitialState(aTab, { url: aUrl, title:
+    //   aTab.zenStaticLabel }, aImage); — the entry is built
+    // port-side (data contract); the delegation leg mirrors the
+    // call shape.
+    let entry = PinnedEntry {
+        url: a_url.to_string(),
+        title: static_label,
+    };
+    set_pinned_initial_state(tab_id, &entry, a_image);
+}
+
+/// Clean-room port: the pinned-initial-state setter
+/// (`setPinnedInitialState(aTab, aEntry, aImage)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:1347-1355`, Q2138
+/// — size 9): the initialState object `{ entry: aEntry, image:
+/// aImage }` constructed port-side (PinnedInitialState data
+/// contract) + the #runOnAllWindows DELEGATION seam — aWindow
+/// NULL → the identity leg NEVER skips (the host wiring visits
+/// every non-closing window; the Q2104 port carries the filter)
+/// — + the per-window getItemFromWindow leg (the Q2112 seam —
+/// B195-DEFER, NOT ported) with (win, tab_id) — the id is a
+/// PLAIN read (value, NOT a per-window leg) + the element
+/// TRUTHINESS guard (None = JS null) + the
+/// _zenPinnedInitialState property WRITE leg carrying the
+/// initialState. Legs: 1 (run) + per window 1 (item) + 1 when
+/// the target exists (probe b237_probe.js P2 witnesses). The
+/// leading-`#` convention is DROPPED (B171).
+pub fn set_pinned_initial_state(
+    tab_id: u64,
+    a_entry: &PinnedEntry,
+    a_image: Option<u64>,
+    run_on_all_windows: impl FnOnce(&mut dyn FnMut(u64)),
+    mut item_from_window: impl FnMut(u64, u64) -> Option<u64>,
+    mut set_initial_state: impl FnMut(u64, &PinnedInitialState),
+) {
+    // JS: const initialState = { entry: aEntry, image: aImage };
+    let initial_state = PinnedInitialState {
+        entry: PinnedEntry {
+            url: a_entry.url.clone(),
+            title: a_entry.title.clone(),
+        },
+        image: a_image,
+    };
+    // JS: this.#runOnAllWindows(null, win => { ... }); — the
+    // seam carries the callback; aWindow null → visit all.
+    run_on_all_windows(&mut |win| {
+        // JS: const targetTab = this.getItemFromWindow(win,
+        //   aTab.id); — the Q2112 seam (B195-DEFER).
+        if let Some(target) = item_from_window(win, tab_id) {
+            // JS: if (targetTab) { targetTab.
+            //   _zenPinnedInitialState = initialState; } — the
+            // property WRITE leg.
+            set_initial_state(target, &initial_state);
+        }
+    });
+}
+
+/// Clean-room port: the workspaces propagator
+/// (`propagateWorkspacesToAllWindows(aWorkspaces)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:1362-1366`, Q2139
+/// — size 5): the #runOnAllWindows DELEGATION seam (aWindow
+/// NULL → visit all non-closing windows; the Q2104 port carries
+/// the filter) + the per-window `win.gZenWorkspaces.
+/// propagateWorkspaces(aWorkspaces)` leg — the gZenWorkspaces
+/// property chain is host-side (ONE leg per call site — the
+/// B236 l10n-chain precedent); the workspaces handle (the JS
+/// Array) flows through verbatim. Legs: 1 (run) + 1 per window
+/// (probe b237_probe.js P3 witnesses). The leading-`#`
+/// convention does NOT apply (public method).
+pub fn propagate_workspaces_to_all_windows(
+    a_workspaces: u64,
+    run_on_all_windows: impl FnOnce(&mut dyn FnMut(u64)),
+    mut propagate: impl FnMut(u64, u64),
+) {
+    // JS: this.#runOnAllWindows(null, win => { win.
+    //   gZenWorkspaces.propagateWorkspaces(aWorkspaces); });
+    run_on_all_windows(&mut |win| {
+        propagate(win, a_workspaces);
+    });
+}

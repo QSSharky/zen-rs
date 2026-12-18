@@ -5955,3 +5955,67 @@
 - **Бэкап**: pre_b236_20261218_0945 (zen_window_sync.rs +
   mod.rs + доки + RESTORE_HEAD 9bc38c3 — ДО правок; процедура
   соблюдена).
+
+## B237 (2026-12-18): ZenWindowSync.sys.mjs pinned/propagate-хвост Q2137+Q2138+Q2139 — 3 порта / 2 файла (СУЩЕСТВУЮЩИЙ модуль zen_window_sync.rs + mod.rs re-export; :1330/:1347/:1362)
+
+- **Порты**: 3 порта DONE — размеры 8/9/5 (хвост-кластер ниже
+  easy-диапазона: остальные хвосты ZenWindowSync зависят от
+  непортированных тяжёлых функций или async event-dispatch —
+  QUESTIONS #32); порты добавлены в существующий
+  src/zen/sessionstore/zen_window_sync.rs (прецеденты B236:
+  Q2104/Q2115/Q2134/Q2135); mod.rs re-export расширен (3 fn +
+  2 struct). set_pinned_url (:1330 — log-нога с VERBATIM-
+  шаблоном «Setting pinned url for tab ${id}» + ДЕЛЕГИРОВАНИЕ-
+  нога setPinnedInitialState — внутрисемейная через шов,
+  serialize_tab-прецедент B233; entry { url, title } —
+  DATA-КОНТРАКТ PinnedEntry port-side; tab.id/zenStaticLabel —
+  PLAIN-чтения значениями; 2 ноги). set_pinned_initial_state
+  (:1347 — initialState — DATA-КОНТРАКТ PinnedInitialState;
+  runOnAllWindows-ДЕЛЕГИРОВАНИЕ-шов (aWindow NULL → identity
+  НЕ пропускает; host-проводка посещает все non-closing —
+  Q2104 несёт фильтр) + getItemFromWindow-шов (Q2112 B195-
+  DEFER) (win, tab_id) + TRUTHINESS-guard + _zenPinned-
+  InitialState property-WRITE-нога; legs 1 + per-window
+  1–2). propagate_workspaces_to_all_windows (:1362 — тот же
+  run-шов + per-window нога win.gZenWorkspaces.
+  propagateWorkspaces — property-chain host-side, ОДНА нога на
+  call-site — B236 l10n-chain-прецедент; legs 1 + 1 per
+  window).
+- **Шов-runOnAllWindows**: форма impl FnOnce(&mut dyn
+  FnMut(u64)) — колбэк несёт окно-хендл; internal-seams
+  (item_from_window/set_initial_state/propagate) — FnMut
+  (мутируемый захват колбэка — урок 1 E0596).
+- **DEFERRED (QUESTIONS #32)**: остаток ZenWindowSync — Q2119
+  enqueueSwap + Q2120 withTabSwapInFlight (swap-механика
+  async); Q2106 observe + Q2107 handleEvent + Q2111
+  handleNextEvent (event-dispatch; Q2110 B195-DEFER); Q2118
+  syncItemForAllWindows (зависимость syncItemWithOriginal Q2114
+  s=58); Q2100 onWindowBeforeShow (s=62) + Q2102
+  onSessionStoreInitialized (s=37) + Q2136 setPinnedTabState
+  (s=20) medium; Q2130 getActiveTabFromOtherWindows (filter-
+  default lambda).
+- **Врата B237** (префикс «причал» перед каждым пунктом —
+  тридцать первая структура): причал fmt чист + fmt --check;
+  причал check 119 (нулевая дельта); причал clippy 192 по
+  конвенции (нулевая дельта СРАЗУ — без самофиксов); причал
+  suite 7586/0 (957 бинов); причал audit ×3 identical +3 флипа
+  (ровно 3 up, 0 down); причал cp 46.89%; причал audit 3
+  allowed + deny ok; причал network 0 + self-test ok; причал
+  originals 0/0; причал deepscan UNIQ==baseline8 + bad пусто;
+  причал dup default 0; причал --check-function ×3 — выходы
+  нулевые, дублей нет.
+- **Проба**: b237_probe.js (Node v24) — PROBE_OK сразу (три
+  модели: log-шаблон + делегирование; run + item + cond-set;
+  run + prop); один самофикс подсчёта ног в тест-бине
+  (run + 2×(item+set) = 5, не 6 — арифметика комментария).
+- **Уроки**: (1) inline-формат-аргументы format! НЕ работают с
+  путями вроде u64::MAX (двоеточия ломают парсер «:{u64::MAX}»
+  → positional-форма); (2) CJK-вставка (двухиероглифное
+  существо) в русский док QUESTIONS поймана ПИСЬМОМ до script-
+  check'а (четвёртый случай — скрипт-гейт остаётся последним
+  рубежом); (3) хвост-кластер из 3 портов легитимен, когда
+  однородное ядро исчерпано — остальные кандидеты тянут
+  medium/complex-зависимости.
+- **Бэкап**: pre_b237_20261218_0958 (zen_window_sync.rs +
+  mod.rs + доки + RESTORE_HEAD ce4b2d0 — ДО правок;
+  порядок шагов выдержан).
