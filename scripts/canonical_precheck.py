@@ -19,14 +19,11 @@ Usage:
     canonical_name('handleMouseMove') = 'handle_mouse_move'
       'handle_mouse_move' OK
 """
-import re
+import pathlib
 import sys
 
-
-def canonical_name(name: str) -> str:
-    s = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name)
-    s = re.sub(r"[^a-zA-Z0-9_]", "_", s)
-    return s.lower().strip("_")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from mission_lib import canonical_name  # noqa: E402
 
 
 def main(argv: list) -> int:

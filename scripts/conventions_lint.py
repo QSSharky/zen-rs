@@ -23,14 +23,8 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 
-
-def parse_queue(path: pathlib.Path):
-    out = {}
-    for l in path.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^\|\s*(Q\d+)\s*\|\s*([^|]+?)\s*\|\s*(NOT_STARTED|DONE)\s*\|", l)
-        if m:
-            out[m.group(1)] = (m.group(2).strip(), m.group(3))
-    return out
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from mission_lib import parse_queue  # noqa: E402
 
 
 def parse_registry(text: str, section_marker: str, stop_prefix: str = None):

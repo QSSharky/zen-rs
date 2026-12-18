@@ -23,22 +23,8 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 
-
-def canonical_name(name: str) -> str:
-    """Точная реплика canonical_name (src/tools/mod.rs:184) — см. CONVENTIONS §1."""
-    s = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name)
-    s = re.sub(r"[^a-zA-Z0-9_]", "_", s)
-    return s.lower().strip("_")
-
-
-def parse_statuses(path: pathlib.Path):
-    """{q: (name, status)} по главной таблице очереди."""
-    out = {}
-    for l in path.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^\|\s*(Q\d+)\s*\|\s*([^|]+?)\s*\|\s*(NOT_STARTED|DONE)\s*\|", l)
-        if m:
-            out[m.group(1)] = (m.group(2).strip(), m.group(3))
-    return out
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from mission_lib import canonical_name, parse_queue  # noqa: E402
 
 
 def main() -> int:
@@ -49,8 +35,8 @@ def main() -> int:
     ap.add_argument("--diff-ref", default=None, help="git ref для извлечения ADDED pub fn имён")
     args = ap.parse_args()
 
-    old = parse_statuses(pathlib.Path(args.old_queue))
-    new = parse_statuses(pathlib.Path(args.new_queue))
+    old = parse_queue(pathlib.Path(args.old_queue))
+    new = parse_queue(pathlib.Path(args.new_queue))
     if not old or not new:
         print(f"FAIL: очереди пусты (old {len(old)}, new {len(new)})")
         return 1
@@ -67,10 +53,15 @@ def main() -> int:
     if not names and not args.diff_ref:
         print("ПРЕДУПРЕЖДЕНИЕ: не задан ни --names, ни --diff-ref — все up-флипы будут MISS")
     if args.diff_ref:
-        diff = subprocess.run(
+        proc = subprocess.run(
             ["git", "diff", args.diff_ref, "--", "src/"],
             capture_output=True, text=True, cwd=REPO,
-        ).stdout
+        )
+        if proc.returncode != 0:
+            # Без guard'а битый ref молча давал пустые имена -> все MISS.
+            print(f"ОШИБКА: git diff failed (ref={args.diff_ref}): {proc.stderr.strip()[:200]}")
+            return 1
+        diff = proc.stdout
         for l in diff.splitlines():
             if l.startswith("+") and not l.startswith("+++"):
                 m = re.search(r"pub fn (\w+)\s*\(", l)

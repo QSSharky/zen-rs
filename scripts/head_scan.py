@@ -9,8 +9,10 @@
 Читает FUNCTION_QUEUE.md (главная таблица + Sorted queue) и CONVENTIONS.md
 (SKIP-реестр §8 + открытые швы §9), печатает топ-N non-skip голов с флагами:
   seam:<текст> — голова закрывает открытый шов (сильнейший аргумент композиции);
-  skip         — голова в SKIP-реестре (показывается только с --all).
-Колонки: ранг, Q-id, имя, исходный файл:строка, size, dom, ffi.
+  skip         — голова в SKIP-реестре (показывается только с --all);
+  dom/ffi      — у головы есть DOM/FFI-зависимости (колонки Sorted queue;
+                easy-кластер — без DOM, схема батчей GOAL §1).
+Колонки: ранг, Q-id, имя, исходный файл:строка, size.
 
 Usage:
   head_scan.py [--top N] [--all] [--conventions <путь>] [--queue <путь>]
@@ -24,14 +26,13 @@ REPO = pathlib.Path(__file__).resolve().parent.parent
 QUEUE = REPO / "agent-docs" / "FUNCTION_QUEUE.md"
 CONV = REPO / "agent-docs" / "CONVENTIONS.md"
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mission_lib  # noqa: E402
 
-def parse_queue(queue_path: pathlib.Path):
+
+def parse_heads(queue_path: pathlib.Path):
+    """Строки секции Sorted queue; статусы — из mission_lib.parse_queue."""
     text = queue_path.read_text(encoding="utf-8")
-    status = {}
-    for l in text.splitlines():
-        m = re.match(r"^\|\s*(Q\d+)\s*\|\s*([^|]+?)\s*\|\s*(NOT_STARTED|DONE)\s*\|", l)
-        if m:
-            status[m.group(1)] = (m.group(2).strip(), m.group(3))
     heads = []
     in_sorted = False
     for l in text.splitlines():
@@ -56,7 +57,7 @@ def parse_queue(queue_path: pathlib.Path):
                 "dom": m.group(6).strip(),
                 "ffi": m.group(7).strip(),
             })
-    return status, heads
+    return heads
 
 
 def parse_conventions(conv_path: pathlib.Path):
@@ -97,13 +98,19 @@ def main() -> int:
     ap.add_argument("--queue", default=str(QUEUE))
     args = ap.parse_args()
 
-    status, heads = parse_queue(pathlib.Path(args.queue))
+    queue_path = pathlib.Path(args.queue)
+    status = mission_lib.parse_queue(queue_path)
+    heads = parse_heads(queue_path)
     skips, seams = parse_conventions(pathlib.Path(args.conventions))
     ns_total = sum(1 for _, st in status.values() if st == "NOT_STARTED")
     print(f"очередь: NS {ns_total}; skip-реестр: {len(skips)}; открытых швов: {len(seams)}")
+    unknown = [h["q"] for h in heads if h["q"] not in status]
+    if unknown:
+        # Раньше молчаливый fallback ("?", "DONE") прятал порчу очереди.
+        print(f"ПРЕДУПРЕЖДЕНИЕ: Q-id Sorted queue нет в главной таблице: {unknown[:10]}")
     shown = 0
     for h in heads:
-        st = status.get(h["q"], ("?", "DONE"))[1]
+        st = status.get(h["q"], ("?", "NOT_STARTED"))[1]
         if st != "NOT_STARTED":
             continue
         is_skip = h["q"] in skips
@@ -114,6 +121,12 @@ def main() -> int:
             flags.append("skip")
         if h["q"] in seams:
             flags.append(f"seam:{seams[h['q']][:28]}")
+        # dom/ffi — колонки Sorted queue; раньше парсились, но НЕ печатались
+        # (мёртвый код + расхождение с docstring; QA-раунд 5).
+        if h["dom"] == "yes":
+            flags.append("dom")
+        if h["ffi"] == "yes":
+            flags.append("ffi")
         # Разделение файл:строка ДО усечения — иначе хвост «:723» рвётся на
         # границе ширины (инцидент QA-раунда 4: «...mjs:7 :723»).
         if ":" in h["orig"]:
