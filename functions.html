@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1108</span> <span class="badge pending">NOT_STARTED 1725</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1110</span> <span class="badge pending">NOT_STARTED 1723</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -292,9 +292,9 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0626</td><td>animatedPosition</td><td><span class="badge done">DONE</span></td><td>zen/boosts:82</td><td>82</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0627</td><td>main</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:105</td><td>105</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0628</td><td>initialize</td><td><span class="badge done">DONE</span></td><td>zen/boosts:173</td><td>173</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0629</td><td>initializeElements</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:188</td><td>188</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0629</td><td>initializeElements</td><td><span class="badge done">DONE</span></td><td>zen/boosts:188</td><td>188</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0630</td><td>resizeCanvasToClientSize</td><td><span class="badge done">DONE</span></td><td>zen/boosts:219</td><td>219</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0631</td><td>createProgram</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:242</td><td>242</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0631</td><td>createProgram</td><td><span class="badge done">DONE</span></td><td>zen/boosts:242</td><td>242</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0632</td><td>compileShader</td><td><span class="badge done">DONE</span></td><td>zen/boosts:285</td><td>285</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0633</td><td>getImageData</td><td><span class="badge done">DONE</span></td><td>zen/boosts:305</td><td>305</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0634</td><td>loadTexture</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:322</td><td>322</td><td>complex</td><td>-</td></tr>
