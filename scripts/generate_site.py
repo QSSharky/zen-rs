@@ -473,13 +473,22 @@ NOTE_CORRECTION = (
     'correction</b> (revoked false DONE rows: name collisions, stub/mock '
     'placeholders), not a regression — no real ported code was removed.</p>')
 
+NOTE_SCOPE = (
+    '<p class="note"><b>Note:</b> the drop of the declared total on 18.12 '
+    '(3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts '
+    'declarations were excluded from the queue by user decision '
+    '(2026-12-18) — not a regression; no ported code or backlog work was '
+    'removed.</p>')
+
 # Ambient .d.ts scope change (user decision 2026-12-18): the zen/@types
 # declarations (380 occurrences; signatures without bodies) are EXCLUDED from
 # FUNCTION_QUEUE.md entirely. History snapshots recorded before the change
-# date come from the RAW queue (ambient included) and are normalized for
-# display so the progress line stays flat across the scope change.
+# declarations (380 occurrences; signatures without bodies) are EXCLUDED from
+# FUNCTION_QUEUE.md entirely. The history board shows RAW per-day values
+# (user decision 2026-12-18, second pass): the declared column keeps the
+# queue total exactly as recorded each day — 3213 raw (ambient included)
+# before the exclusion, 2833 portable since; NOTE_SCOPE explains the drop.
 AMBIENT_EXCLUDED = 380
-SCOPE_CHANGE_DATE = "2026-12-18"
 
 
 def note_types():
@@ -735,6 +744,7 @@ def build_index(mod_list, g, queue_stats, inline_svg, snaps):
     h.append('</table>')
     h.append(f'<h2>History (recent)</h2>{hist_table(snaps, limit=12)}')
     h.append(NOTE_CORRECTION)
+    h.append(NOTE_SCOPE)
     h.append(note_types())
     h.append('<p class="dim">Full history with charts: '
              '<a href="history.html">history.html</a></p>')
@@ -755,6 +765,7 @@ def build_functions(rows, queue_stats):
              f'items — <span class="badge done">DONE {done}</span> '
              f'<span class="badge pending">NOT_STARTED {pend}</span></p>')
     h.append(NOTE_CORRECTION)
+    h.append(NOTE_SCOPE)
     h.append(note_types())
     h.append('<input id="q" placeholder="filter by name or module..." style="width:320px">'
              '<select id="st"><option value="">all statuses</option>'
@@ -796,8 +807,10 @@ def build_history(snaps):
         h.append(line_svg)
         h.append('<p class="dim">Hover the chart: date, implemented vs declared, '
                  'percent. One point per day (end-of-day state); the drop on '
-                 '13.12 is an audit correction — see the note.</p>')
+                 '13.12 is an audit correction and the declared drop on 18.12 '
+                 'is the zen/@types exclusion — see the notes.</p>')
         h.append(NOTE_CORRECTION)
+        h.append(NOTE_SCOPE)
         h.append(note_types())
     else:
         h.append('<p class="dim">No snapshots yet.</p>')
@@ -897,18 +910,12 @@ def main():
            "tests": g.get("tests", ""), "total": raw_total}
     snaps = record_snapshot(snaps, cur)
     json.dump(snaps, open(HIST, "w", encoding="utf-8"), indent=1)
-    # display view: snapshots recorded before the ambient scope change are
-    # RAW (380 .d.ts declarations included) and get normalized here;
-    # history.json stays as recorded (raw log for old days, portable since
-    # SCOPE_CHANGE_DATE).
-    def disp_snap(s):
-        if s.get("date", "") < SCOPE_CHANGE_DATE:
-            return {**s,
-                    "total": max(s["total"] - AMBIENT_EXCLUDED, s.get("done", 0)),
-                    "not_started": max(s["not_started"] - AMBIENT_EXCLUDED, 0)}
-        return s
-
-    disp_snaps = [disp_snap(s) for s in snaps]
+    # display view: RAW per-day values (user decision 2026-12-18, second
+    # pass) — the declared column shows the queue total exactly as recorded
+    # each day (3213 raw incl. the ambient declarations before the
+    # exclusion; 2833 portable since); NOTE_SCOPE explains the 18.12 drop.
+    # history.json stays as recorded.
+    disp_snaps = list(snaps)
 
     os.makedirs(ASSETS, exist_ok=True)
     static_svg = dashboard_svg(boxes, chips, done, total, interactive=False)
