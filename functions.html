@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1059</span> <span class="badge pending">NOT_STARTED 1774</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1063</span> <span class="badge pending">NOT_STARTED 1770</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -97,17 +97,17 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0431</td><td>addEventListener</td><td><span class="badge done">DONE</span></td><td>zen/boosts:272</td><td>272</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0432</td><td>setScreenshotHidden</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:292</td><td>292</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0433</td><td>onSharePressed</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:302</td><td>302</td><td>complex</td><td>-</td></tr>
-<tr><td>Q0434</td><td>initSignature</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:369</td><td>369</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0434</td><td>initSignature</td><td><span class="badge done">DONE</span></td><td>zen/boosts:369</td><td>369</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0435</td><td>serializeSignature</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:384</td><td>384</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0436</td><td>signatureMouseDown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:398</td><td>398</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0437</td><td>signatureMouseUp</td><td><span class="badge done">DONE</span></td><td>zen/boosts:416</td><td>416</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0438</td><td>signatureMouseMove</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:421</td><td>421</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0439</td><td>resetSignature</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:436</td><td>436</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0440</td><td>getSignatureLength</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:457</td><td>457</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0440</td><td>getSignatureLength</td><td><span class="badge done">DONE</span></td><td>zen/boosts:457</td><td>457</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0441</td><td>buildSmoothPath</td><td><span class="badge done">DONE</span></td><td>zen/boosts:465</td><td>465</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0442</td><td>distance</td><td><span class="badge done">DONE</span></td><td>zen/boosts:479</td><td>479</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0443</td><td>mouseToSignatureCoords</td><td><span class="badge done">DONE</span></td><td>zen/boosts:483</td><td>483</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0444</td><td>onLeftPaneButtonClick</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:498</td><td>498</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0444</td><td>onLeftPaneButtonClick</td><td><span class="badge done">DONE</span></td><td>zen/boosts:498</td><td>498</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0445</td><td>onRightPaneButtonClick</td><td><span class="badge done">DONE</span></td><td>zen/boosts:504</td><td>504</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0446</td><td>updatePaneButtonStyle</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:524</td><td>524</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0447</td><td>describe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:527</td><td>527</td><td>medium</td><td>-</td></tr>
@@ -299,7 +299,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0633</td><td>getImageData</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:305</td><td>305</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0634</td><td>loadTexture</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:322</td><td>322</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0635</td><td>bindParameters</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:394</td><td>394</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0636</td><td>requestDraw</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:441</td><td>441</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0636</td><td>requestDraw</td><td><span class="badge done">DONE</span></td><td>zen/boosts:441</td><td>441</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0637</td><td>setUniform1f</td><td><span class="badge done">DONE</span></td><td>zen/boosts:451</td><td>451</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0638</td><td>draw</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:461</td><td>461</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0639</td><td>dissolve</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:488</td><td>488</td><td>medium</td><td>-</td></tr>
