@@ -167,3 +167,47 @@ pub fn unzap(
     // JS: this.onZapUpdate();
     on_zap_update(update_zap_list, send_notify);
 }
+
+// --- B258: the initialize-twins + mouse-trio — this file carries the
+// --- Q0647 initialize (the ZapOverlayChild twin; Q0628 went to
+// --- zap_dissolve.rs, the mouse trio to editor_ops.rs).
+
+/// Clean-room port: the overlay initializer (`initialize()` —
+/// `src/zen/boosts/ZenZapOverlayChild.sys.mjs:58`, Q0647 — size 13,
+/// ASYNC with NO await: the port orchestrates the legs SYNCHRONOUSLY —
+/// the B257 initialize precedent): `if (this.#initialized) { console.warn
+/// ("[ZenZapOverlayChild]: Skipping initialize because initialized.");
+/// return; } this.#selectorComponent.initialize(); this.#initialized =
+/// true; this.updateZapList();` — the GUARD logs the VERBATIM warning
+/// literal PORT-SIDE and then the rest is SILENT (probe W1/W2/W5 — the
+/// warn leg is the ONLY guard leg); the delegate `#selectorComponent
+/// .initialize()` is the Q0574 DONE method (the B257 port — the NS seam
+/// CLOSED; the host wires it); the flag write precedes updateZapList
+/// (probe W4); updateZapList is the Q0654 queued method = a SEAM (the
+/// B100 precedent). FAMILY NOTE: the canonical name `initialize` is
+/// carried by THREE modules (selector_ops Q0574 + this + zap_dissolve
+/// Q0628) — the boosts-level re-export stays OFF (the get_element_by_id
+/// B169 precedent — full module paths for tests + audit).
+pub fn initialize(
+    initialized: bool,
+    console_warn: impl FnOnce(&str),
+    selector_component_initialize: impl FnOnce(),
+    mark_initialized: impl FnOnce(),
+    update_zap_list: impl FnOnce(),
+) {
+    // JS: if (this.#initialized) { console.warn("..."); return; } — the
+    // GUARD: the warn literal VERBATIM port-side, then SILENT (probe
+    // W1/W2/W5).
+    if initialized {
+        console_warn("[ZenZapOverlayChild]: Skipping initialize because initialized.");
+        return;
+    }
+    // JS: this.#selectorComponent.initialize(); — the Q0574 DONE delegate
+    // (the B257 port; the host wires it).
+    selector_component_initialize();
+    // JS: this.#initialized = true; — the flag write BEFORE updateZapList
+    // (probe W4).
+    mark_initialized();
+    // JS: this.updateZapList(); — the Q0654 queued method = seam (LAST).
+    update_zap_list();
+}

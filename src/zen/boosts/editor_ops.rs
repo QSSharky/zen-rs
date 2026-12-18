@@ -1467,3 +1467,146 @@ pub fn uninit_color_picker(
     // JS: this.#onMouseDown = null; — LAST leg (probe U2/U3).
     null_mouse_down();
 }
+
+// --- B258: the mouse trio — the color-picker drag handlers bound by
+// --- init_color_picker (B256 DONE: Q0484 doc-mousemove + Q0485
+// --- themePicker-mousedown + Q0486 doc-mouseup); the host wiring of the
+// --- B256 written-state handles completes here.
+
+/// Clean-room port: the mouse-down drag starter (`onMouseDown(event)` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:774`, Q0485 — size 9, SYNC): `if
+/// (event.button === 2) { return; } this.mouseDownPosition = { x:
+/// event.clientX, y: event.clientY }; this.isMouseDown = true;
+/// this.dragTarget = event.target.id;` — the RIGHT-button guard (=== 2 —
+/// the strict comparison; SILENT return, probe M1); the THREE field
+/// writes in source order: the position pair (clientX, clientY — probe
+/// M3), isMouseDown true, dragTarget = the target id VERBATIM flow
+/// (probe M2/M4); the event fields ride as PARAMETERS (the host extracts
+/// them — the DragPointerEvent carrier precedent, share_dialog.rs:56);
+/// the host-state writes ride as SEAMS (the B256/B257 convention); the
+/// bound-handler wiring: init_color_picker (B256 DONE) registers this
+/// handler on the themePicker mousedown.
+pub fn on_mouse_down(
+    button: u16,
+    client_x: f64,
+    client_y: f64,
+    target_id: &str,
+    set_mouse_down_position: impl FnOnce(f64, f64),
+    set_is_mouse_down: impl FnOnce(bool),
+    set_drag_target: impl FnOnce(&str),
+) {
+    // JS: if (event.button === 2) { return; } — the RIGHT-button guard,
+    // SILENT (probe M1).
+    if button == 2 {
+        return;
+    }
+    // JS: this.mouseDownPosition = { x: event.clientX, y: event.clientY };
+    // — the position pair (probe M2/M3).
+    set_mouse_down_position(client_x, client_y);
+    // JS: this.isMouseDown = true;
+    set_is_mouse_down(true);
+    // JS: this.dragTarget = event.target.id; — the id VERBATIM flow
+    // (probe M4).
+    set_drag_target(target_id);
+}
+
+/// Clean-room port: the mouse-up drag ender (`onMouseUp(event)` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:789`, Q0486 — size 8, SYNC): `if
+/// (event.button === 2) { return; } this.isMouseDown = false;
+/// this.wasDragging = false;` — the MIRROR of the Q0485 guard (=== 2 —
+/// SILENT, probe M4); the TWO field writes in source order — isMouseDown
+/// FALSE then wasDragging FALSE (probe M5); the host-state writes ride as
+/// SEAMS; the bound-handler wiring: init_color_picker (B256 DONE)
+/// registers this handler on the doc mouseup.
+pub fn on_mouse_up(
+    button: u16,
+    set_is_mouse_down: impl FnOnce(bool),
+    set_was_dragging: impl FnOnce(bool),
+) {
+    // JS: if (event.button === 2) { return; } — the guard, SILENT
+    // (probe M4).
+    if button == 2 {
+        return;
+    }
+    // JS: this.isMouseDown = false; — FIRST write (probe M5).
+    set_is_mouse_down(false);
+    // JS: this.wasDragging = false; — SECOND write (probe M5).
+    set_was_dragging(false);
+}
+
+/// Clean-room port: the mouse-move drag updater (`onMouseMove(event)` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:747`, Q0484 — size 21, SYNC):
+/// `const minDragDistance = 4; let nDistance = Math.sqrt((event.clientX -
+/// this.mouseDownPosition.x) ** 2 + (event.clientY - this.mouseDownPosition
+/// .y) ** 2); if (this.isMouseDown && nDistance > minDragDistance) {
+/// this.wasDragging = true; event.preventDefault();
+/// this.currentBoostData.changeWasMade = true;
+/// this.updateButtonToggleVisuals(); if (this.dragTarget == "zen-boost-
+/// color-picker-dot-secondary") { this.setSecondaryDotPos(event.clientX,
+/// event.clientY); } else if (event.target.id != "zen-boost-magic-theme")
+/// { this.setDotPos(event.clientX, event.clientY, false); } }` — the
+/// minDragDistance constant 4 PORT-SIDE (probe M8 — the STRICT > boundary:
+/// dist == 4 → SILENT); the distance formula: the JS `** 2` rides as x*x
+/// (IEEE-identical for the finite spread; NaN/inf agree too) + the
+/// Math.sqrt (IEEE — the Rust f64::sqrt agrees, probe M9/M13); the
+/// TWO-part guard (isMouseDown AND distance — probe M6/M7/M8); the FOUR
+/// legs in order (wasDragging → preventDefault → changeMade →
+/// updateVisuals — probe M9; the changeMade leg writes the SECOND host
+/// object — currentBoostData); the dragTarget branch VERBATIM («zen-boost-
+/// color-picker-dot-secondary» → setSecondaryDotPos(clientX, clientY) —
+/// probe M10) ELSE-IF target.id branch («zen-boost-magic-theme» → NEITHER
+/// dot leg — probe M12; otherwise setDotPos(clientX, clientY, false) —
+/// probe M11); the host-field READS ride as parameters (the host stores
+/// them), the writes as SEAMS; the bound-handler wiring: init_color_picker
+/// (B256 DONE) registers this handler on the doc mousemove.
+#[allow(clippy::too_many_arguments)]
+pub fn on_mouse_move(
+    client_x: f64,
+    client_y: f64,
+    mouse_down_x: f64,
+    mouse_down_y: f64,
+    is_mouse_down: bool,
+    drag_target: &str,
+    target_id: &str,
+    set_was_dragging: impl FnOnce(bool),
+    prevent_default: impl FnOnce(),
+    set_change_made: impl FnOnce(bool),
+    update_button_toggle_visuals: impl FnOnce(),
+    set_secondary_dot_pos: impl FnOnce(f64, f64),
+    set_dot_pos: impl FnOnce(f64, f64, bool),
+) {
+    // JS: const minDragDistance = 4; — the constant VERBATIM port-side.
+    let min_drag_distance = 4.0;
+    // JS: let nDistance = Math.sqrt((event.clientX - this.mouseDownPosition
+    //     .x) ** 2 + (event.clientY - this.mouseDownPosition.y) ** 2); —
+    // the `** 2` rides as x*x (IEEE-identical); the Math.sqrt is the Rust
+    // f64::sqrt (IEEE agreement — probe M13).
+    let dx = client_x - mouse_down_x;
+    let dy = client_y - mouse_down_y;
+    let n_distance = (dx * dx + dy * dy).sqrt();
+    // JS: if (this.isMouseDown && nDistance > minDragDistance) { — the
+    // TWO-part guard, STRICT > (probe M6/M7/M8).
+    if is_mouse_down && n_distance > min_drag_distance {
+        // JS: this.wasDragging = true; — FIRST leg (probe M9).
+        set_was_dragging(true);
+        // JS: event.preventDefault();
+        prevent_default();
+        // JS: this.currentBoostData.changeWasMade = true; — the SECOND
+        // host object (the boost data — the host stores it).
+        set_change_made(true);
+        // JS: this.updateButtonToggleVisuals();
+        update_button_toggle_visuals();
+        // JS: if (this.dragTarget == "zen-boost-color-picker-dot-secondary")
+        // { — the branch literal VERBATIM (probe M10).
+        if drag_target == "zen-boost-color-picker-dot-secondary" {
+            // JS: this.setSecondaryDotPos(event.clientX, event.clientY);
+            set_secondary_dot_pos(client_x, client_y);
+        // JS: } else if (event.target.id != "zen-boost-magic-theme") { —
+        // the else-if literal VERBATIM (probe M11/M12).
+        } else if target_id != "zen-boost-magic-theme" {
+            // JS: this.setDotPos(event.clientX, event.clientY, false); —
+            // the false flag VERBATIM (probe M11).
+            set_dot_pos(client_x, client_y, false);
+        }
+    }
+}

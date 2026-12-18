@@ -12,7 +12,7 @@
 // order; the WRITTEN-STATE content-handle return. Pins from probe
 // b257_probe.js I1–I7 (Node v24 host-language reimplementation; NOT
 // original-code runs).
-use rewritten_rust::zen::boosts::initialize;
+use rewritten_rust::zen::boosts::selector_ops::initialize;
 use std::cell::RefCell;
 
 fn run(initialized: bool, order: &RefCell<Vec<String>>) -> Option<u64> {

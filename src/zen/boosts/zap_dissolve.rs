@@ -381,3 +381,55 @@ pub fn request_draw(
     // (probe R2/R3); the handle return feeds the #rafId store (probe R1).
     request_animation_frame(Box::new(move |t| draw(t)))
 }
+
+// --- B258: the initialize-twins + mouse-trio — this file carries the
+// --- Q0628 initialize (the ZapDissolve twin of the B257 Q0574 port).
+
+/// Clean-room port: the dissolve initializer (`initialize()` —
+/// `src/zen/boosts/ZenZapDissolve.sys.mjs:173`, Q0628 — size 11, ASYNC
+/// WITH an await: the await leg is HOST-SIDE — the port orchestrates the
+/// legs synchronously (the B256 on_update_picker_button_visual precedent)):
+/// `if (this.#initialized) { return; } this.#content = this.document
+/// .insertAnonymousContent(); this.#content.root.appendChild(this
+/// .fragment); await this.#initializeElements(); this.#initialized =
+/// true;` — the Q0574 (B257) TWIN with TWO divergences: the guard is
+/// SILENT (NO warn leg — probe X1) and there is NO setState leg (probe
+/// X3 — the twin divergence witness); the insert leg writes the #content
+/// field — the WRITTEN-STATE return carries the handle (the B257
+/// convention, probe X4); `.root.appendChild(fragment)` HOST-SIDE
+/// (handle-seam — probe X5); the fragment getter (Q0643 — parser-heavy
+/// head) rides as the handle PARAMETER; #initializeElements is awaited
+/// in JS (the async leg — the host runs it; the port's seam is the
+/// synchronous call); the flag write LAST (probe X6). FAMILY NOTE: the
+/// canonical name `initialize` is carried by THREE modules (selector_ops
+/// Q0574 + zap_overlay_ops Q0647 + this) — the boosts-level re-export
+/// stays OFF (the get_element_by_id B169 precedent).
+pub fn initialize(
+    initialized: bool,
+    doc: u64,
+    fragment: u64,
+    insert_anonymous_content: impl FnOnce(u64) -> u64,
+    append_child: impl FnOnce(u64, u64),
+    initialize_elements: impl FnOnce(),
+    mark_initialized: impl FnOnce(),
+) -> Option<u64> {
+    // JS: if (this.#initialized) { return; } — the GUARD, SILENT (probe
+    // X1; the twin divergence from Q0574: no warn leg).
+    if initialized {
+        return None;
+    }
+    // JS: this.#content = this.document.insertAnonymousContent(); — the
+    // insert leg; the content handle flows to the append leg (probe X5).
+    let content = insert_anonymous_content(doc);
+    // JS: this.#content.root.appendChild(this.fragment); — the .root
+    // resolution HOST-SIDE (the handle-seam convention).
+    append_child(content, fragment);
+    // JS: await this.#initializeElements(); — the await HOST-SIDE (the
+    // port orchestrates synchronously — the B256 precedent).
+    initialize_elements();
+    // JS: this.#initialized = true; — the flag write LAST (probe X6).
+    mark_initialized();
+    // The written-state return (the B257 convention): the content handle
+    // for the host's #content field (probe X4).
+    Some(content)
+}

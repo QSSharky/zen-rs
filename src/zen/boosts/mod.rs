@@ -27,14 +27,15 @@ pub use editor_ops::{
     handle_close, init_color_picker, insert_code, is_dark_mode, kill_other_editor_instances,
     linked_browser, load_boost, on_boost_case_pressed, on_close_pressed, on_code_editor_change,
     on_focus_button_pressed, on_font_button_click, on_font_change, on_font_dropdown_select,
-    on_inspector_button_pressed, on_load_boost_click, on_picker_button_pressed,
-    on_picker_picked_callback, on_save_boost_click, on_share_boost_pressed, on_theme_picker_click,
-    on_toggle_disable, on_toggle_invert, on_update_code_button_visual,
-    on_update_picker_button_visual, on_update_picker_observer, on_update_zap_button_visual,
-    on_update_zap_value, on_zap_button_pressed, open_advanced_color_options,
-    remove_picker_observer, reset_boost, resolve_font_slot, save_boost, to_xy, uninit_color_picker,
-    update_color_scheme, update_current_boost, zen_boosts_parent, BoostDataWrite, FontClickEvent,
-    OpenerThemePicker, ToggleZapModePayload, PICKER_MODE_TOGGLE_QUERY, ZAP_MODE_TOGGLE_QUERY,
+    on_inspector_button_pressed, on_load_boost_click, on_mouse_down, on_mouse_move, on_mouse_up,
+    on_picker_button_pressed, on_picker_picked_callback, on_save_boost_click,
+    on_share_boost_pressed, on_theme_picker_click, on_toggle_disable, on_toggle_invert,
+    on_update_code_button_visual, on_update_picker_button_visual, on_update_picker_observer,
+    on_update_zap_button_visual, on_update_zap_value, on_zap_button_pressed,
+    open_advanced_color_options, remove_picker_observer, reset_boost, resolve_font_slot,
+    save_boost, to_xy, uninit_color_picker, update_color_scheme, update_current_boost,
+    zen_boosts_parent, BoostDataWrite, FontClickEvent, OpenerThemePicker, ToggleZapModePayload,
+    PICKER_MODE_TOGGLE_QUERY, ZAP_MODE_TOGGLE_QUERY,
 };
 pub use lib::ZenBoostsManager;
 pub use lib::{Boost, ZenBoost, ZenBoostStyle};
@@ -63,7 +64,7 @@ pub use manager_ops::{
 // Canonical path: zen::boosts::share_dialog::observe (the test binaries and
 // the audit attribution use exactly that path).
 pub use selector_ops::{
-    cancel_select, clamp, handle_page_change, hide_hover_div, hide_selector_component, initialize,
+    cancel_select, clamp, handle_page_change, hide_hover_div, hide_selector_component,
     remove_highlight, reset_hover_div, show_hover_div, show_selector_component, update_highlight,
     STATE_SELECTED, STATE_SELECTING,
 };
@@ -74,6 +75,12 @@ pub use selector_ops::{
 // B167 `connected_callback` lesson). The ports are reached via their
 // full module paths — exactly what the test binaries and the audit
 // attribution use.)
+// (NOTE — B258: the SAME treatment for `initialize` — the canonical
+// name is carried by THREE modules: `selector_ops` (Q0574, B257),
+// `zap_overlay_ops` (Q0647) AND `zap_dissolve` (Q0628) — the B257
+// flat-export is REVERTED and the family stays OFF the level re-export
+// (the identical-shape initialize twins + the overlay delegate); full
+// module paths for tests + audit.)
 pub use share_dialog::{
     add_event_listener, boost_data, build_smooth_path, distance, draw_screenshot,
     get_signature_length, init_signature, mouse_to_signature_coords, on_boost_info_button_pressed,
