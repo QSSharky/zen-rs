@@ -990,3 +990,100 @@ pub fn draw_signature(
         append_child(svg, path);
     }
 }
+
+// --- B263: the ShareDialog pane-button pair (Q0446 + Q0447 —
+// --- user-confirmed «ShareDialog-пара»); the LAMBDA-first-class
+// --- convention — describe (:527, the arrow INSIDE
+// --- updatePaneButtonStyle :524) rides as its OWN port, not folded.
+
+/// Clean-room port: `describe(button, icon, l10nId)` —
+/// `src/zen/boosts/ZenBoostShareDialog.mjs:527` (Q0447 — size 4, SYNC):
+/// the arrow function INSIDE updatePaneButtonStyle (Q0446) — the
+/// LAMBDA becomes a FIRST-CLASS port (no folding — the pair
+/// convention; #11 the first non-skip queue head). The TWO legs in
+/// source order: `button.setAttribute("icon", icon)` then
+/// `this.doc.l10n.setAttributes(button, l10nId)`; the ATTRIBUTE NAME
+/// «icon» VERBATIM PORT-SIDE (it lives INSIDE the lambda — NOT a
+/// parameter; the icon VALUE rides as the parameter through the seam);
+/// NO truthiness gate (the empty strings flow VERBATIM — probe D5).
+/// The Q0446 side rides this port through the FnMut describe seam
+/// (the move-semantics witness — the E0382/Q0461 precedent: the host
+/// wires the port into the seam; fresh recording closures inside).
+/// Pins from probe b263_probe.js D1–D7 (Node v24 host-language
+/// reimplementation; NOT original-code runs).
+pub fn describe(
+    button: u64,
+    icon: &str,
+    l10n_id: &str,
+    set_attribute: impl FnOnce(u64, &str, &str),
+    set_l10n_attributes: impl FnOnce(u64, &str),
+) {
+    // JS: button.setAttribute("icon", icon); — the attribute name
+    //   «icon» VERBATIM PORT-SIDE (inside the lambda — probe D2); the
+    //   icon VALUE flows through the seam (probe D3).
+    set_attribute(button, "icon", icon);
+    // JS: this.doc.l10n.setAttributes(button, l10nId); — the l10n id
+    //   rides as the PARAMETER through the seam (probe D4).
+    set_l10n_attributes(button, l10n_id);
+}
+
+/// Clean-room port: `updatePaneButtonStyle()` —
+/// `src/zen/boosts/ZenBoostShareDialog.mjs:524` (Q0446 — size 21, SYNC):
+/// the pane-button styler — `right.removeAttribute("disabled")` FIRST
+/// (leg 0), then the isPaneFlipped BRANCH with the EARLY RETURN
+/// (not-flipped: describe ×2 — signature/menu — and RETURN; flipped:
+/// describe right-remove, then has_signature ? describe left-check :
+/// describe left-back + `right.setAttribute("disabled", "true")` LAST —
+/// probe U1/U2/U3/U5/U6). The 5 icon literals + 5 l10n id literals
+/// VERBATIM PORT-SIDE (probe U4 — across the runs). The left/right
+/// querySelector HOST-SIDE (the init_color_picker B256 precedent —
+/// the handles ride as PARAMETERS; the selectors «.zbs-pane-left»/
+/// «.zbs-pane-right» host-wiring, documented); is_pane_flipped/
+/// has_signature field-reads → bool PARAMETERS. The describe LAMBDA
+/// (Q0447) rides as the FnMut(u64, &str, &str) describe seam — the
+/// host wires the describe PORT into it (the E0382 move-semantics
+/// witness: forwarding the set_attribute/set_l10n_attributes closures
+/// ×2 blocks — the Q0461 precedent). CLOSES the
+/// update_pane_button_style FnOnce() seam carried by the FIVE
+/// B255/B257/B259 ports (the host wiring — the direct call impossible:
+/// the signatures differ). Pins from probe b263_probe.js U1–U7 (Node
+/// v24 host-language reimplementation; NOT original-code runs).
+pub fn update_pane_button_style(
+    left: u64,
+    right: u64,
+    is_pane_flipped: bool,
+    has_signature: bool,
+    remove_attribute: impl FnOnce(u64, &str),
+    set_attribute: impl FnOnce(u64, &str, &str),
+    mut describe: impl FnMut(u64, &str, &str),
+) {
+    // JS: const left = this.$(".zbs-pane-left"); const right =
+    //   this.$(".zbs-pane-right"); — the queries HOST-SIDE (the
+    //   handles ride as the left/right PARAMETERS).
+    // JS: right.removeAttribute("disabled"); — FIRST (leg 0 — probe
+    //   U5: the set-write comes LAST or absent).
+    remove_attribute(right, "disabled");
+    // JS: if (!this.isPaneFlipped) { describe(left, "signature",
+    //   "zen-boost-share-pane-sign"); describe(right, "menu",
+    //   "zen-boost-share-pane-screenshot-menu"); return; } — the
+    //   EARLY RETURN (probe U1/U6: the log ends at the menu l10n leg).
+    if !is_pane_flipped {
+        describe(left, "signature", "zen-boost-share-pane-sign");
+        describe(right, "menu", "zen-boost-share-pane-screenshot-menu");
+        return;
+    }
+    // JS: describe(right, "remove", "zen-boost-share-pane-clear");
+    describe(right, "remove", "zen-boost-share-pane-clear");
+    // JS: if (this.hasSignature) { describe(left, "check",
+    //   "zen-boost-share-pane-done"); } else { describe(left, "back",
+    //   "zen-boost-share-pane-back"); right.setAttribute("disabled",
+    //   "true"); } — the disabled-write LAST in the else branch
+    //   (probe U2: the check branch carries NO disabled-write; probe
+    //   U3: the back branch ends with it).
+    if has_signature {
+        describe(left, "check", "zen-boost-share-pane-done");
+    } else {
+        describe(left, "back", "zen-boost-share-pane-back");
+        set_attribute(right, "disabled", "true");
+    }
+}

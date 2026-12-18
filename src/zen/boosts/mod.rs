@@ -83,13 +83,13 @@ pub use selector_ops::{
 // (the identical-shape initialize twins + the overlay delegate); full
 // module paths for tests + audit.)
 pub use share_dialog::{
-    add_event_listener, boost_data, build_smooth_path, distance, draw_screenshot, draw_signature,
-    get_signature_length, init_signature, mouse_to_signature_coords, on_boost_info_button_pressed,
-    on_get_pressed, on_left_pane_button_click, on_right_pane_button_click, reset_signature,
-    serialize_signature, set_screenshot_hidden, signature_mouse_down, signature_mouse_move,
-    signature_mouse_up, DragDispatchDisposition, DragPointerEvent, PanState, SerializedSignature,
-    ShareBoostData, ShareBoostEntry, ShareDialogBoost, SignaturePath, SignaturePoint,
-    SignatureState,
+    add_event_listener, boost_data, build_smooth_path, describe, distance, draw_screenshot,
+    draw_signature, get_signature_length, init_signature, mouse_to_signature_coords,
+    on_boost_info_button_pressed, on_get_pressed, on_left_pane_button_click,
+    on_right_pane_button_click, reset_signature, serialize_signature, set_screenshot_hidden,
+    signature_mouse_down, signature_mouse_move, signature_mouse_up, update_pane_button_style,
+    DragDispatchDisposition, DragPointerEvent, PanState, SerializedSignature, ShareBoostData,
+    ShareBoostEntry, ShareDialogBoost, SignaturePath, SignaturePoint, SignatureState,
 };
 pub use zap_bar_ops::{
     close_find_bar, on_hover, on_unhover, send, will_update, ZapBarHoverPayload, ZapBarState,
