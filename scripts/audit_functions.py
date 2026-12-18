@@ -10,6 +10,9 @@
 .. The gates do NOT catch this (`audit-functions` x2 compares Rust output only).
 .. DO NOT RUN THIS SCRIPT TO REGENERATE THE QUEUE — the Rust writer is the
 .. single source of truth. Treat this file as a read-only reference only.
+.. HARD GUARD (added 2026-12-18 after the B248 incident): the script now REFUSES
+.. to run without an explicit --force-write flag (warning on stderr + exit code
+.. 2) — an accidental run can no longer rewrite the queue.
 
 Run from the REPO ROOT (the parent of `rewritten-rust/`): the extraction paths
 (`src`, `rewritten-rust/src`) are cwd-relative through the imported
@@ -218,6 +221,23 @@ def noop_check(body: str) -> str:
 
 
 def main() -> int:
+    # HARD GUARD (user decision 2026-12-18, after the B248 incident): this
+    # Python mirror DIVERGED from the official Rust writer (the `audit-functions`
+    # subcommand — the single source of truth). An unflagged run once SILENTLY
+    # REWROTE agent-docs/FUNCTION_QUEUE.md (Q-id renumbering + name-match status
+    # flips, DONE=1414 vs the official cascade's 1039). The queue is regenerated
+    # ONLY by the Rust writer. This mirror REFUSES to run unless the operator
+    # explicitly passes --force-write (warning on stderr + exit code 2).
+    if "--force-write" not in sys.argv[1:]:
+        print(
+            "audit_functions.py: ОТКАЗ запуска — Python-зеркало НЕ для регенерации очереди.\n"
+            "Единый источник истины: Rust writer `cargo run --manifest-path rewritten-rust/Cargo.toml "
+            "--offline -- audit-functions` (из корня репо).\n"
+            "Флаг --force-write принуждает запуск (осознанный риск: очередь будет перезаписана "
+            "расходящимися числами).",
+            file=sys.stderr,
+        )
+        return 2
     original = list(iter_original())
     rewritten = list(iter_rewritten())
 
