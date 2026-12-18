@@ -5030,3 +5030,77 @@
 - **Бэкап**: pre_b223_20261218_0642 (manager_lifecycle.rs + mod.rs
   + доки + RESTORE_HEAD 3fc050c); pre-состояние git-файлов
   совпадает с HEAD-коммитом итерации.
+
+## B224 (2026-12-18): ZenGlanceManager.mjs open/delete lifecycle family Q1260+Q1261+Q1269+Q1275+Q1282 — 5 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :1237/:1250/:1464/:1603/:1761)
+- **Порты**: image_bitmap_to_object_url (:1237, s=12 — ASYNC:
+  OffscreenCanvas(w, h) + getContext «2d» + drawImage(bitmap, 0, 0) +
+  AWAIT convertToBlob {type: «image/png»} — ORDERED-шов (sync-порт;
+  хост заводит реальный await — QUESTIONS #11-прецедент) +
+  closeImageBitmap ПОСЛЕ await (order-quirk: comment-блок
+  «Callers must release the URL via #deleteGlance» — контракт
+  освобождения blob'а) + createObjectURL — 6 ног; return = URL-хэндл).
+  delete_glance (:1250, s=11 — `!entry`-гейт (0 ног) + glances-delete +
+  `elementData ?? elementImageData` ??-цепь (хост резолвит) +
+  typeof-string-гейт (хост мапит None) + revokeObjectURL — 1/2 ноги).
+  quick_open_glance (:1464, s=13 — PUBLIC: `!currentBrowser ||
+  duringOpening`-гейт (0 ног) + flag-пара true/false VERBATIM вокруг
+  setGlanceStates (B219-порт) → configureGlanceElements (B221-порт) —
+  IMPORTANT order-quirk: states ДО configure (comment-документированная
+  зависимость) — 4 ноги). on_location_change_open_glance (:1603, s=11 —
+  `!animatingOpen`-гейт + quickOpenGlance-делегация + prevTab
+  OPTIONAL-chain (None → inner SKIPPED) + docShellIsActive false +
+  closest «.browserSidebarContainer» + «deck-selected» removeClass —
+  1/4 ноги). should_open_tab_in_glance (:1761, s=12 — PUBLIC:
+  SIX-conjunct && short-circuit — leading truthy (host-value flow, БЕЗ
+  ног) + «glance-id» hasAttribute-нога + lazy-pref (host flow) +
+  isAppTab-optional-chain (host мапит None/Some(false)) +
+  tabDomainsDiffer-нога = return-value — 0/1/2 ноги).
+- **Async-форма (QUESTIONS #11/#19)**: await-точка = ORDERED-шов
+  convert_to_blob (sync-порт; host заводит await); close-нога после
+  await — пин await_before_close_order_quirk; comment-квирк
+  (OffscreenCanvas-раationale + release-контракт) → FINDINGS (не чинить).
+- **Кластер**: 5 порта; размеры 12/11/13/11/12 (13 — border ПЛОСКОЕ
+  тело guard + flag-pair) — flat-family-default (QUESTIONS #19);
+  определения единственны (#imageBitmapToObjectURL 1 def + callsite
+  :487; #deleteGlance 1 def + callsites :1456/:1822; quickOpenGlance
+  1 def + callsites :641/:1398/:1605; #onLocationChangeOpenGlance 1
+  def + callsite :1645; shouldOpenTabInGlance 1 def + callsite :1787
+  — grep сверен).
+- **Аудит**: три раздельных прогона сошлись побайтово; восходящих
+  переключений РОВНО 5 (Q1260/Q1261/Q1269/Q1275/Q1282); нисходящих 0;
+  DONE перешёл 935→940; NS — 2278→2273; citation_r4 706→711 (+5);
+  done_unique=194 + mirror_r2=20 — БЕЗ ДРЕЙФА. Атрибуция
+  manager_lifecycle.rs:979/:1019/:1051/:1088/:1130 (sed сверена; файл
+  1164 строки).
+- **compare-progress из корня**: 2655/1184/91/972/1671 (44.60%) —
+  Rust +5 (все пять имён НОВЫЕ); strict 91 без сдвига (camel-split);
+  нормализованных +5 (967→972).
+- **Тесты**: +45 тестов в 5 НОВЫХ бинах (895→900; suite 7012→7102/0):
+  по 9 на функцию — эталон внутри теста + порядок ног + VERBATIM-
+  литералы («2d»/«image/png»/0:0/«glance-id»/«deck-selected»/
+  «.browserSidebarContainer»/flag-пара true/false) + guard-углы
+  (absent-entry 0; None-browser/during 0; animating 0; prev-None 1) +
+  && short-circuit-углы ×5 (owner/pin/glance-id/lazy-pref/isAppTab
+  None+Some(false)) + order-quirk-пины (await→close; states→configure)
+  + B219/B221-делегация-пин + literal-leg counts + purity ×1000 +
+  security (u64::MAX + zero + wrapping_add-хэндл URL).
+- **Врата B224** (префикс «фаза» перед каждым пунктом — восемнадцатая
+  структура): фаза fmt чист + fmt --check; фаза check 119 — ПОСЛЕ
+  фиксов: unused-переменная has_glance_id (redundant-параметр убран —
+  has_attribute-шов покрывает 3-ю конъюнкцию) + ×2 allow
+  too_many_arguments (9-аргументный bitmap-порт; 8-аргументный
+  predicate); фаза clippy 192 — нулевая дельта; фаза suite 7102/0 (900 бинов);
+  фаза audit ×3 identical +5 флипов; фаза cp 44.60%; фаза audit 3
+  allowed + deny ok; фаза network 0 + self-test ok; фаза originals
+  0/0; фаза deepscan UNIQ==baseline8 + bad пусто; фаза dup default 0;
+  фаза --check-function ×5 exit-0 dup=0.
+- **Проба**: b224_probe.js (Node v24) — PROBE_OK с первого прогона
+  (5 моделей: async-цепь 6 ног; guard-delete 1/2; flag-pair 4;
+  location-chain 1/4; &&-углы ×7).
+- **Уроки**: (1) E0308 — closest-шв ждёт return-хэндл (push → () —
+  B223-урок ×4: швы ждут свой тип); (2) redundant-параметр (value
+  + шов-дубль) → unused-variable check-warning → удалить параметр
+  (минимальность швов); (3) 8+ аргументов → allow
+  too_many_arguments ×2 (9-арг / 8-арг).
+- **Бэкап**: pre_b224_20261218_0652 (manager_lifecycle.rs + mod.rs
+  + доки + RESTORE_HEAD 1f77d55); pre-порт дерево равно HEAD-коммиту.

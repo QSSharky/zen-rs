@@ -951,3 +951,214 @@ pub fn setup_glance_positioning(
     // VERBATIM value.
     set_overflow(overlay, "visible");
 }
+
+// --- B224: the open/delete lifecycle family (ZenGlanceManager.mjs
+// --- :1237/:1250/:1464/:1603/:1761) — Q1260/Q1261/Q1269/Q1275/
+// --- Q1282 — 5 ports (tail of manager_lifecycle.rs). Sizes
+// --- 12/11/13/11/12 — у easy-прокси (quick_open_glance 13 —
+// --- border; тело ПЛОСКОЕ guard + flag-pair) — flat-family
+// --- default (QUESTIONS #19 precedent; probe b224_probe.js
+// --- PROBE_OK).
+// --- The ASYNC shape (QUESTIONS #11 lesson): image_bitmap_to_object_url
+// --- — sync port + the await convertToBlob point as an ORDERED
+// --- seam (the host wires the real await).
+
+/// Clean-room port: the bitmap-to-object-URL converter
+/// (`async #imageBitmapToObjectURL(imageBitmap)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1237`, Q1260 — size 12 —
+/// ASYNC): the OffscreenCanvas(width, height) + the getContext
+/// «2d» + the drawImage(bitmap, 0, 0) + the AWAIT convertToBlob
+/// {type: «image/png»} (the ORDERED seam — sync port; the host
+/// wires the real await) + the imageBitmap.close() AFTER the
+/// await (the order quirk) + the URL.createObjectURL — 6 legs;
+/// the return value is the URL handle (probe P1). The comment
+/// quirk (the OffscreenCanvas rationale + the «Callers must
+/// release the URL via #deleteGlance») — FINDINGS. The
+/// leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn image_bitmap_to_object_url(
+    image_bitmap: u64,
+    width: u64,
+    height: u64,
+    create_offscreen_canvas: impl FnOnce(u64, u64) -> u64,
+    get_context: impl FnOnce(u64, &str) -> u64,
+    draw_image: impl FnOnce(u64, u64, u64, u64),
+    convert_to_blob: impl FnOnce(u64, &str) -> u64,
+    close_image_bitmap: impl FnOnce(u64),
+    create_object_url: impl FnOnce(u64) -> u64,
+) -> u64 {
+    // JS: const canvas = new OffscreenCanvas(imageBitmap.width,
+    // imageBitmap.height); — the dims flow from the bitmap
+    // (host-side read).
+    let canvas = create_offscreen_canvas(width, height);
+    // JS: const ctx = canvas.getContext("2d"); — the VERBATIM
+    // 2d context.
+    let ctx = get_context(canvas, "2d");
+    // JS: ctx.drawImage(imageBitmap, 0, 0); — the VERBATIM 0/0
+    // pair.
+    draw_image(ctx, image_bitmap, 0, 0);
+    // JS: const blob = await canvas.convertToBlob({ type:
+    // "image/png" }); — the AWAIT point (the ORDERED seam; the
+    // VERBATIM mime literal — the port owns it).
+    let blob = convert_to_blob(canvas, "image/png");
+    // JS: imageBitmap.close(); — AFTER the await (the order
+    // quirk — the comment block documents the release contract).
+    close_image_bitmap(image_bitmap);
+    // JS: return URL.createObjectURL(blob);
+    create_object_url(blob)
+}
+
+/// Clean-room port: the glance deleter
+/// (`#deleteGlance(glanceID)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1250`, Q1261 — size 11):
+/// the `!entry` GUARD (absent entry → ZERO legs) + the glances
+/// delete + the `elementData ?? elementImageData` ??-chain (the
+/// host resolves) + the typeof-string guard (the host maps
+/// None) + the URL.revokeObjectURL — 1/2 legs (probe P2
+/// witnesses). The leading-`#` dropped (B171).
+pub fn delete_glance(
+    glance_id: u64,
+    entry_present: bool,
+    resolved_url: Option<u64>,
+    delete_glance_entry: impl FnOnce(u64),
+    revoke_object_url: impl FnOnce(u64),
+) {
+    // JS: const entry = this.#glances.get(glanceID); if (!entry)
+    // { return; } — the GUARD (absent entry → ZERO legs — the
+    // host resolves the map get).
+    if !entry_present {
+        return;
+    }
+    // JS: this.#glances.delete(glanceID);
+    delete_glance_entry(glance_id);
+    // JS: const url = entry.elementData ?? entry.elementImageData;
+    // if (typeof url === "string") { URL.revokeObjectURL(url); } —
+    // the ??-chain + the string guard (the host maps the
+    // non-string/absent corners to None).
+    if let Some(url) = resolved_url {
+        revoke_object_url(url);
+    }
+}
+
+/// Clean-room port: the quick-opener
+/// (`quickOpenGlance()` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1464`, Q1269 — size 13 —
+/// PUBLIC method): the `!currentBrowser || duringOpening` GUARD
+/// (0 legs) + the duringOpening flag pair (true → setGlanceStates
+/// → configureGlanceElements → false — the IMPORTANT order quirk
+/// comment: states BEFORE configure) — 4 legs on the pass path
+/// (probe P3 witnesses). The B219/B221 delegations are seams.
+pub fn quick_open_glance(
+    current_browser: Option<u64>,
+    during_opening: bool,
+    mut set_during_opening: impl FnMut(bool),
+    set_glance_states: impl FnOnce(),
+    configure_glance_elements: impl FnOnce(),
+) {
+    // JS: if (!this.#currentBrowser || this.#duringOpening) {
+    // return; } — the GUARD (None browser OR during-opening →
+    // ZERO legs).
+    if current_browser.is_none() || during_opening {
+        return;
+    }
+    // JS: this.#duringOpening = true; — the VERBATIM true (the
+    // IMPORTANT order quirk: #setGlanceStates() BEFORE
+    // #configureGlanceElements() — the comment documents the
+    // dependency; FINDINGS note).
+    set_during_opening(true);
+    // JS: this.#setGlanceStates(); — the B219 port delegation
+    // (the seam — the order quirk requires it FIRST).
+    set_glance_states();
+    // JS: this.#configureGlanceElements(); — the B221 port
+    // delegation (the seam — AFTER the states).
+    configure_glance_elements();
+    // JS: this.#duringOpening = false; — the VERBATIM false
+    // (the flag reset).
+    set_during_opening(false);
+}
+
+/// Clean-room port: the location-change opener
+/// (`#onLocationChangeOpenGlance(prevTab)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1603`, Q1275 — size 11):
+/// the `!animatingOpen` GUARD (0 legs) + the quickOpenGlance
+/// delegation + the prevTab OPTIONAL chain (None → the inner legs
+/// SKIPPED) + the docShellIsActive false + the closest
+/// «.browserSidebarContainer» + the «deck-selected» removeClass —
+/// 1/4 legs (probe P4 witnesses). The leading-`#` dropped (B171).
+pub fn on_location_change_open_glance(
+    animating_open: bool,
+    prev_tab: Option<u64>,
+    quick_open_glance: impl FnOnce(),
+    set_doc_shell_is_active: impl FnOnce(u64, bool),
+    closest_sidebar: impl FnOnce(u64, &str) -> u64,
+    class_remove: impl FnOnce(u64, &str),
+) {
+    // JS: if (!this.animatingOpen) { ... } — the GUARD (the
+    // animating state → ZERO legs).
+    if animating_open {
+        return;
+    }
+    // JS: this.quickOpenGlance(); — the B224 quick-open
+    // DELEGATION (the seam).
+    quick_open_glance();
+    // JS: if (prevTab && prevTab.linkedBrowser) { ... } — the
+    // OPTIONAL chain (None → the inner legs SKIPPED — the host
+    // resolves the linkedBrowser presence).
+    if let Some(tab) = prev_tab {
+        // JS: prevTab.linkedBrowser.docShellIsActive = false; —
+        // the VERBATIM false.
+        set_doc_shell_is_active(tab, false);
+        // JS: prevTab.linkedBrowser.closest(".browserSidebarContainer")
+        // .classList.remove("deck-selected"); — the chain + the
+        // VERBATIM class.
+        let sidebar = closest_sidebar(tab, ".browserSidebarContainer");
+        class_remove(sidebar, "deck-selected");
+    }
+}
+
+/// Clean-room port: the tab-open predicate
+/// (`shouldOpenTabInGlance(tab, uri)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1761`, Q1282 — size 12 —
+/// PUBLIC method): the SIX-conjunct `&&` chain — the leading
+/// truthy checks (host-resolved value flow — NO legs) + the
+/// «glance-id» hasAttribute leg + the B221 lazy-pref value (host
+/// flow) + the linkedBrowser?.browsingContext?.isAppTab optional
+/// chain (host maps None) + the tabDomainsDiffer leg — 0/1/2 legs
+/// with the && short-circuit (probe P5 witnesses). The
+/// leading-`#` absent (PUBLIC — B171 n/a).
+#[allow(clippy::too_many_arguments)]
+pub fn should_open_tab_in_glance(
+    owner: u64,
+    uri: u64,
+    owner_present: bool,
+    owner_pinned: bool,
+    lazy_pref_enabled: bool,
+    is_app_tab: Option<bool>,
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    tab_domains_differ: impl FnOnce(u64, u64) -> bool,
+) -> bool {
+    // JS: owner && owner.pinned — the leading truthy checks
+    // (host-resolved; NO legs — pure value flow).
+    if !owner_present || !owner_pinned {
+        return false;
+    }
+    // JS: !owner.hasAttribute("glance-id") — the VERBATIM attr
+    // leg (the && short-circuit: present → false AFTER the leg).
+    if has_attribute(owner, "glance-id") {
+        return false;
+    }
+    // JS: this._lazyPref.SHOULD_OPEN_EXTERNAL_TABS_IN_GLANCE —
+    // the B221 lazy-pref value (host flow; NO leg).
+    if !lazy_pref_enabled {
+        return false;
+    }
+    // JS: owner.linkedBrowser?.browsingContext?.isAppTab — the
+    // OPTIONAL chain (None → falsy → false; NO leg — the host
+    // maps the chain corners).
+    if is_app_tab != Some(true) {
+        return false;
+    }
+    // JS: this.tabDomainsDiffer(owner, uri) — the final conjunct
+    // (the leg; the result IS the return value).
+    tab_domains_differ(owner, uri)
+}
