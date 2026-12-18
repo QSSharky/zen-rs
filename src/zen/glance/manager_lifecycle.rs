@@ -2537,3 +2537,114 @@ pub fn open_glance_for_search(
         parent_tab,
     );
 }
+
+/// Clean-room port: the glance closer (`closeGlance({ noAnimation,
+/// onTabClose, setNewID, hasFocused, skipPermitUnload })` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1071`, Q1253 — size 39):
+/// the THREE-GUARD cascade (canCloseGlance -> the skipPermitUnload-
+/// gated checkPermitUnload -> handleConfirmationTimeout — ANY
+/// guard short-circuits with the JS undefined BEFORE the
+/// removeAttribute leg) + the browserWrapper removeAttribute
+/// «has-finished-animation» + the TWO-way branch: noAnimation ->
+/// clearContainerStyles(container) + quickCloseGlance({
+/// closeCurrentTab: false }) + undefined; the animated path ->
+/// setAttribute «animate» true + the animateGlanceClosing
+/// delegation RETURN (the Option<u64> promise handle — the JSDoc
+/// «Promise|undefined»). ALL SIX callees DONE (canCloseGlance
+/// Q1254 / checkPermitUnload Q1255 / handleConfirmationTimeout
+/// Q1256 / clearContainerStyles Q1252 / quickCloseGlance Q1272 /
+/// animateGlanceClosing Q1257) — the seams carry the JS CALL SHAPE
+/// (the B287 setDotPos precedent): the DONE ports' member-read
+/// params are host-wired. The currentParentTab?.linkedBrowser?
+/// .closest OPTIONAL CHAIN is HOST-RESOLVED (the
+/// browser_sidebar_container parameter — the TWO ?. levels are
+/// INDISTINGUISHABLE in JS — both yield undefined; the closest
+/// call + the null-container policy are host-side — the FINDINGS
+/// quirk: the JS noAnimation path with a null container reaches
+/// container.style.inset — a TypeError crash path, NOT fixed).
+/// Probe b289_probe.js H1-H9 (21/21). The leading-`#` dropped
+/// (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn close_glance(
+    no_animation: bool,
+    on_tab_close: bool,
+    set_new_id: Option<&str>,
+    has_focused: bool,
+    skip_permit_unload: bool,
+    browser_wrapper: u64,
+    browser_sidebar_container: Option<u64>,
+    can_close_glance: impl FnOnce(bool) -> bool,
+    check_permit_unload: impl FnOnce() -> bool,
+    query_selector: impl FnOnce(u64, &str) -> Option<u64>,
+    handle_confirmation_timeout: impl FnOnce(bool, bool, Option<u64>) -> bool,
+    remove_attribute: impl FnOnce(u64, &str),
+    clear_container_styles: impl FnOnce(Option<u64>),
+    quick_close_glance: impl FnOnce(bool),
+    set_attribute: impl FnOnce(u64, &str, bool),
+    animate_glance_closing: impl FnOnce(bool, Option<u64>, Option<u64>, Option<&str>) -> Option<u64>,
+) -> Option<u64> {
+    // JS: if (!this.#canCloseGlance(onTabClose)) { return; } — the
+    // FIRST guard (the seam carries the JS call shape — onTabClose
+    // only; the DONE can_close_glance port's 4 member-read params
+    // are host-wired).
+    if !can_close_glance(on_tab_close) {
+        return None;
+    }
+    // JS: if (!skipPermitUnload && !this.#checkPermitUnload()) {
+    //     return; } — the SECOND guard (the && SHORT-CIRCUIT:
+    //     skipPermitUnload true -> the check leg NEVER fires —
+    //     probe H3b).
+    if !skip_permit_unload && !check_permit_unload() {
+        return None;
+    }
+    // JS: const browserSidebarContainer =
+    //     this.#currentParentTab?.linkedBrowser?.closest(
+    //         ".browserSidebarContainer"); — the HOST-RESOLVED
+    //     OPTIONAL CHAIN (the browser_sidebar_container parameter —
+    //     the port doc).
+    // JS: const sidebarButtons = this.browserWrapper
+    //     .querySelector(".zen-glance-sidebar-container"); — the
+    //     VERBATIM class (the Option result — querySelector may
+    //     yield null; it flows into the handle_confirmation seam).
+    let sidebar_buttons = query_selector(browser_wrapper, ".zen-glance-sidebar-container");
+    // JS: if (this.#handleConfirmationTimeout(onTabClose,
+    //     hasFocused, sidebarButtons)) { return; } — the THIRD
+    //     guard (the seam carries the JS call shape — 3 args; the
+    //     DONE port's confirmationTimeout member-read + 3 sub-seams
+    //     are host-wired).
+    if handle_confirmation_timeout(on_tab_close, has_focused, sidebar_buttons) {
+        return None;
+    }
+    // JS: this.browserWrapper.removeAttribute(
+    //     "has-finished-animation"); — the VERBATIM attribute (the
+    //     leg fires ONLY after ALL THREE guards — probe H2/H3/H4).
+    remove_attribute(browser_wrapper, "has-finished-animation");
+    // JS: if (noAnimation) {
+    //     this.#clearContainerStyles(browserSidebarContainer);
+    //     this.quickCloseGlance({ closeCurrentTab: false });
+    //     return; } — the IMMEDIATE branch (the container Option
+    //     forwards VERBATIM — the null-container TypeError path is
+    //     the port-doc quirk, NOT fixed; the quickCloseGlance
+    //     payload literal closeCurrentTab false is PORT-OWNED).
+    if no_animation {
+        clear_container_styles(browser_sidebar_container);
+        quick_close_glance(false);
+        return None;
+    }
+    // JS: this.browserWrapper.setAttribute("animate", true); — the
+    // VERBATIM attribute + the BOOLEAN value (the family bool form
+    // — the waitconfirmation precedent).
+    set_attribute(browser_wrapper, "animate", true);
+    // JS: return this.#animateGlanceClosing(onTabClose,
+    //     browserSidebarContainer, sidebarButtons, setNewID); — the
+    //     delegation RETURN (the Option<u64> promise handle —
+    //     None = the JS undefined of the early animator paths —
+    //     probe H8; the setNewID Option<&str> rides the manageTabClose
+    //     call-shape precedent).
+    animate_glance_closing(
+        on_tab_close,
+        browser_sidebar_container,
+        sidebar_buttons,
+        set_new_id,
+    )
+}

@@ -29,8 +29,8 @@ pub use manager_easing::{ease_out_cubic, spring_ease};
 pub use manager_lifecycle::{
     add_element_preview, animate_full_open, animate_glance_closing, animate_glance_opening,
     animate_overlay_buttons, animate_parent_background, animate_parent_background_close,
-    animate_sidebar_buttons, configure_glance_elements, configure_new_tab, create_browser_element,
-    create_closing_data_from_original_position, create_detached_host,
+    animate_sidebar_buttons, close_glance, configure_glance_elements, configure_new_tab,
+    create_browser_element, create_closing_data_from_original_position, create_detached_host,
     create_glance_data_from_bookmark, create_glance_preview_element, create_new_overlay_buttons,
     create_tab_options, delete_glance, fill_overlay, finalize_glance_closing,
     finalize_glance_opening, finish_opening_glance, get_element_preview_data,
