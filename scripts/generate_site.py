@@ -579,7 +579,7 @@ def hover_charts(snaps, width=1060):
     n = len(snaps)
     pl, pr, pt, pb = 64, 200, 20, 34
     height = 300
-    declared = max(snap_total(s) for s in snaps)
+    declared = max(snap_total(s) for s in snaps)  # axis ceiling; the line itself is per-day
     dmax = declared or 1
     plot_w = width - pl - pr
 
@@ -600,9 +600,19 @@ def hover_charts(snaps, width=1060):
                  f'stroke="{BORDER}"/>')
         s.append(f'<text x="8" y="{yy+4:.1f}" fill="{FG_DIM}" font-size="11">{gv:,}</text>')
         gv += step
-    ty = y(declared)
-    s.append(f'<line x1="{pl}" y1="{ty:.1f}" x2="{width-pr}" y2="{ty:.1f}" stroke="{FG_DIM}" '
-             f'stroke-width="1.5" stroke-dasharray="6 5"/>')
+    # Declared: per-day dashed line (user decision 2026-12-18, third pass) —
+    # follows each day's recorded queue total (old days keep their value;
+    # future queue growth moves the line), mirroring the implemented series
+    # instead of one flat max line. Single-day snapshots stay a horizontal.
+    if n > 1:
+        dpts = " ".join(f"{x(i):.1f},{y(snap_total(sn)):.1f}"
+                        for i, sn in enumerate(snaps))
+        s.append(f'<polyline points="{dpts}" fill="none" stroke="{FG_DIM}" '
+                 f'stroke-width="1.5" stroke-dasharray="6 5"/>')
+    else:
+        ty0 = y(declared)
+        s.append(f'<line x1="{pl}" y1="{ty0:.1f}" x2="{width-pr}" y2="{ty0:.1f}" stroke="{FG_DIM}" '
+                 f'stroke-width="1.5" stroke-dasharray="6 5"/>')
     if n > 1:
         pts = " ".join(f"{x(i):.1f},{y(sn['done']):.1f}" for i, sn in enumerate(snaps))
         s.append(f'<polygon points="{pts} {x(n-1):.1f},{height-pb} {x(0):.1f},{height-pb}" '
@@ -616,8 +626,9 @@ def hover_charts(snaps, width=1060):
                  f'text-anchor="middle">{esc(fmt_date(snaps[i]["date"], full=False))}</text>')
     last = snaps[-1]
     lpct = 100.0 * last["done"] / snap_total(last)
-    s.append(f'<text x="{width-pr+10}" y="{ty+4:.1f}" fill="{FG_DIM}" font-size="11">'
-             f'Declared {declared:,}</text>')
+    ty_last = y(snap_total(last))
+    s.append(f'<text x="{width-pr+10}" y="{ty_last+4:.1f}" fill="{FG_DIM}" font-size="11">'
+             f'Declared {snap_total(last):,}</text>')
     s.append(f'<text x="{width-pr+10}" y="{y(last["done"])+16:.1f}" fill="{GREEN_BR}" '
              f'font-size="12" font-weight="bold">Implemented {last["done"]:,} ({lpct:.2f}%)</text>')
     colw = plot_w / (n - 1) if n > 1 else plot_w
