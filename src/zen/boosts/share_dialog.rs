@@ -1087,3 +1087,149 @@ pub fn update_pane_button_style(
         set_attribute(right, "disabled", "true");
     }
 }
+
+// --- B290: the ReceiveDialog initializer (Q0417 — the wiring hub of
+// --- the DONE receive/share family: drawSignature Q0419 + onGetPressed
+// --- Q0420 + onBoostInfoButtonPressed Q0421 — all three delegates
+// --- ride share_dialog.rs).
+
+/// Clean-room port: the receive-dialog initializer (`init()` —
+/// `src/zen/boosts/ZenBoostReceiveDialog.mjs:55`, Q0417 — size 36,
+/// SYNC): the cancel-button wiring quad (getButton «cancel» +
+/// classList «ghost» + style order «-1» + setProperty
+/// margin-inline-end/auto/important) + the TWO listener
+/// registrations (dialogaccept + click — the bodies HOST-WIRED: the
+/// Q0420/Q0421 DONE delegates — registration-only) + the
+/// shared-member text writes + the favicon regex-gated fallback
+/// (SAFE_ICON_RE = /^(data:image\/|chrome:\/\/)/ — the ANCHORED
+/// PREFIX regex: the prefix-match is the EXACT semantic equivalent —
+/// the regex crate stays TOOLS-ONLY, no zen/-port precedent; the
+/// typeof-string gate = the Option carrier (None = a non-string);
+/// the 128 literal PORT-SIDE) + the l10n setArgs + the author
+/// TRUTHY branch (the "" EMPTY string is FALSY — probe H3) + the
+/// preview regex-gated branch (SAFE_PREVIEW_RE = /^data:image\// —
+/// prefix-match; the «screenshot-hidden» attribute value is the
+/// STRING «true» — NOT a bool — the pane-pair precedent) + the
+/// signature TRUTHY delegate (Q0419 DONE host-wired — the
+/// SerializedSignature + the svg element + the sub-seams are
+/// host-side). The RAW shared members (the B249/B253
+/// on_get_pressed precedent); the receivers host-captured (the
+/// share_dialog convention — the B253 sibling). THREE seams ride FnMut
+/// (the MULTI-call-site move semantics — the E0382/Q0461 describe
+/// precedent: add_event_listener ×2, set_text_content ×3, set_src ×3).
+/// The canonical name
+/// `init` is NOT flat re-exported (the zen-level flat `init` rides
+/// zen::mods::marketplace — the B245 observe / B155 folders-init /
+/// B121-B172 sessionstore precedent chain); the canonical path:
+/// zen::boosts::share_dialog::init. Pins from probe b290_probe.js
+/// H1-H8 (19/19).
+#[allow(clippy::too_many_arguments)]
+pub fn init(
+    domain: &str,
+    boost_name: &str,
+    preview: Option<&str>,
+    signature: Option<u64>,
+    icon: Option<&str>,
+    author: &str,
+    doc_el: u64,
+    info_button_el: u64,
+    domain_el: u64,
+    name_el: u64,
+    favicon_el: u64,
+    screenshot_favicon_el: u64,
+    info_panel_p_el: u64,
+    author_name_el: u64,
+    author_el: u64,
+    screenshot_image_el: u64,
+    card_el: u64,
+    get_button: impl FnOnce(&str) -> u64,
+    class_list_add: impl FnOnce(u64, &str),
+    set_style_order: impl FnOnce(u64, &str),
+    set_style_property: impl FnOnce(u64, &str, &str, &str),
+    mut add_event_listener: impl FnMut(u64, &str),
+    mut set_text_content: impl FnMut(u64, &str),
+    mut set_src: impl FnMut(u64, &str),
+    l10n_set_args: impl FnOnce(u64, &str),
+    set_hidden: impl FnOnce(u64, bool),
+    set_attribute: impl FnOnce(u64, &str, &str),
+    draw_signature: impl FnOnce(u64),
+) {
+    // JS: const cancel = this.$("dialog").getButton("cancel"); —
+    //     the $("dialog") receiver is HOST-CAPTURED (the
+    //     share_dialog convention); the button name literal is
+    //     PORT-SIDE.
+    let cancel = get_button("cancel");
+    // JS: cancel.classList.add("ghost"); — VERBATIM.
+    class_list_add(cancel, "ghost");
+    // JS: cancel.style.order = "-1"; — VERBATIM.
+    set_style_order(cancel, "-1");
+    // JS: cancel.style.setProperty("margin-inline-end", "auto",
+    //     "important"); — the THREE literals VERBATIM.
+    set_style_property(cancel, "margin-inline-end", "auto", "important");
+    // JS: this.doc.addEventListener("dialogaccept", () =>
+    //     this.onGetPressed()); — the LISTENER BODY is HOST-WIRED
+    //     (the Q0420 DONE delegate — the registration-only port).
+    add_event_listener(doc_el, "dialogaccept");
+    // JS: this.$(".zbs-info-button").addEventListener("click",
+    //     event => this.onBoostInfoButtonPressed(event)); — the
+    //     LISTENER BODY is HOST-WIRED (the Q0421 DONE delegate —
+    //     the event decomposition).
+    add_event_listener(info_button_el, "click");
+    // JS: const { domain, name: boostName, preview, signature,
+    //     icon } = this.shared; — the RAW parameters (the B249/
+    //     B253 on_get_pressed precedent).
+    // JS: this.$(".zbs-domain").textContent = domain;
+    set_text_content(domain_el, domain);
+    // JS: this.$(".zbs-name").textContent = boostName;
+    set_text_content(name_el, boost_name);
+    // JS: const favicon = typeof icon === "string" && SAFE_ICON_RE
+    //     .test(icon) ? icon : `page-icon:https://${domain}/#size=128`;
+    //     — the ANCHORED PREFIX regex equivalence (the port doc);
+    //     the SAME favicon value flows to BOTH elements IN ORDER.
+    let favicon = match icon {
+        Some(candidate)
+            if candidate.starts_with("data:image/") || candidate.starts_with("chrome://") =>
+        {
+            candidate.to_string()
+        }
+        _ => format!("page-icon:https://{domain}/#size=128"),
+    };
+    // JS: this.$(".zbs-favicon").src = favicon;
+    //     this.$(".zbs-screenshot-favicon").src = favicon;
+    set_src(favicon_el, &favicon);
+    set_src(screenshot_favicon_el, &favicon);
+    // JS: this.doc.l10n.setArgs(this.$(
+    //     "#zen-boost-receive-info-panel p"), { domain }); — the
+    //     l10n receiver is HOST-CAPTURED; the single-member args
+    //     object flows as the &str.
+    l10n_set_args(info_panel_p_el, domain);
+    // JS: if (this.author) { this.$(".zbs-author-name").textContent
+    //     = this.author; } else { this.$(".zbs-author").hidden =
+    //     true; } — the TRUTHY branch (the "" FALSY — probe H3;
+    //     the author member is STRUCTURALLY a string — the
+    //     constructor :37 fallback chain is host-side).
+    if !author.is_empty() {
+        set_text_content(author_name_el, author);
+    } else {
+        set_hidden(author_el, true);
+    }
+    // JS: if (typeof preview === "string" && SAFE_PREVIEW_RE
+    //     .test(preview)) { this.$(".zbs-screenshot-image").src =
+    //     preview; } else { this.$(".zbs-card").setAttribute
+    //     ("screenshot-hidden", "true"); } — the prefix-match
+    //     (the port doc); the «true» STRING VERBATIM (NOT a bool —
+    //     the set_attribute &str form — the pane-pair precedent).
+    match preview {
+        Some(candidate) if candidate.starts_with("data:image/") => {
+            set_src(screenshot_image_el, candidate);
+        }
+        _ => set_attribute(card_el, "screenshot-hidden", "true"),
+    }
+    // JS: if (signature) { this.drawSignature(signature); } — the
+    //     TRUTHY guard (the Option None = the JS null/undefined —
+    //     the objects are always truthy when present); the Q0419
+    //     DONE delegate is HOST-WIRED.
+    if let Some(sig) = signature {
+        draw_signature(sig);
+    }
+}

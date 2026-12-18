@@ -71,6 +71,10 @@ pub use manager_ops::{
 // ambiguous glob warning (the store_path / B167 get_element_by_id lessons).
 // Canonical path: zen::boosts::share_dialog::observe (the test binaries and
 // the audit attribution use exactly that path).
+// NOTE — B290: share_dialog::init (Q0417) follows the SAME rule: the
+// canonical name `init` is flat-exported by zen::mods::marketplace (the
+// B155 folders-init / B121-B172 sessionstore precedent chain) — NOT
+// flat-re-exported; the canonical path is zen::boosts::share_dialog::init.
 // NOTE — B273: editor_ops::observe (Q0456) follows the SAME rule (the third
 // in-module `observe` — zen::boosts::editor_ops::observe is the canonical
 // path; NOT flat-re-exported).
