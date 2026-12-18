@@ -2453,3 +2453,123 @@ pub fn update_arc_fill(
     let arc_fill = query_selector(svg, ".arc-fill");
     set_attribute(arc_fill, "d", d);
 }
+
+// --- B279: the arc-SVG initializer (Q0498 — the §9 seam opened by
+// --- B278 update_arc_fill; CLOSED by this port — the seam owner
+// --- update_arc_fill is the B278 DONE port, same module).
+
+/// Clean-room port: the arc-SVG initializer (`initArcSVG()` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:1183`, Q0498 — size 49, SYNC,
+/// dom-flag, seam:initArcSVG — the B278 §9 registry line CLOSED by
+/// this batch): builds the «.zen-boost-color-picker-arc-svg» tree
+/// inside the «.zen-boost-color-picker-gradient» container — the
+/// structure update_arc_fill (Q0496, B278 DONE) later fills. The NS
+/// namespace literal «http://www.w3.org/2000/svg» rides VERBATIM at
+/// all SIX createElementNS call sites (the share_dialog.rs:781
+/// precedent — inline per call). The container-null result is a HOST
+/// PRECONDITION (JS throws TypeError on null.clientWidth — NOT
+/// modelled; the B277 get_element_by_id precedent); the
+/// clientWidth/clientHeight guard IS real port-owned logic (the
+/// integers' ONLY falsy value is 0 — probe B1/B1b). clientWidth/
+/// clientHeight are host-extract INTEGERS (u64). w/h ride through
+/// format! into width/height/viewBox (the JS String() coercion —
+/// integers, no float quirks — probe B6). The cssText string rides
+/// VERBATIM (spaces + semicolons — probe B5). The append-child order
+/// (:1217-1230) builds the tree: (grad,stop1) (grad,stop2)
+/// (defs,grad) (svg,defs) (svg,arcFill) (container,svg) — probe B7;
+/// the container style «position:relative» rides BEFORE the final
+/// append (:1229-1230 — probe B8). The ids «arc-gradient»/«ag-
+/// stop1»/«ag-stop2», the offsets «0%»/«100%», the fill
+/// «url(#arc-gradient)», the opacity «0.65» and the gradientUnits
+/// «userSpaceOnUse» are VERBATIM (probe B4). Probe b279_probe.js
+/// B1-B10; the CHAIN-WITNESS test wires the REAL update_arc_fill
+/// (B278) onto the created structure.
+#[allow(clippy::too_many_arguments)]
+pub fn init_arc_svg(
+    client_width: u64,
+    client_height: u64,
+    query_container: impl FnOnce() -> u64,
+    mut create_element_ns: impl FnMut(&str, &str) -> u64,
+    mut class_add: impl FnMut(u64, &str),
+    mut set_attribute: impl FnMut(u64, &str, String),
+    mut set_style: impl FnMut(u64, &str, String),
+    mut append_child: impl FnMut(u64, u64),
+) {
+    // JS: const NS = "http://www.w3.org/2000/svg"; — the namespace
+    //     literal rides VERBATIM PORT-SIDE at every createElementNS
+    //     call site (the share_dialog.rs:781 inline precedent).
+    // JS: const container = this.doc.querySelector(
+    //     ".zen-boost-color-picker-gradient"); — the null result is a
+    //     HOST PRECONDITION (JS TypeError on null.clientWidth — NOT
+    //     modelled; the B277 get_element_by_id precedent).
+    let container = query_container();
+    // JS: if (!container.clientWidth || !container.clientHeight) {
+    //     return; } — clientWidth/clientHeight are INTEGERS (host-
+    //     extract u64); the ONLY falsy value is 0 — REAL port-owned
+    //     logic (probe B1/B1b).
+    if client_width == 0 || client_height == 0 {
+        return;
+    }
+    // JS: const w = container.clientWidth; const h = container.clientHeight;
+    let w = client_width;
+    let h = client_height;
+    // JS: const svg = this.doc.createElementNS(NS, "svg");
+    let svg = create_element_ns("http://www.w3.org/2000/svg", "svg");
+    // JS: svg.classList.add("zen-boost-color-picker-arc-svg");
+    class_add(svg, "zen-boost-color-picker-arc-svg");
+    // JS: svg.setAttribute("width", w); svg.setAttribute("height", h);
+    //     svg.setAttribute("viewBox", `0 0 ${w} ${h}`); — the NUMBERS
+    //     ride (the JS String() coercion — integers, no float quirks).
+    set_attribute(svg, "width", format!("{}", w));
+    set_attribute(svg, "height", format!("{}", h));
+    set_attribute(svg, "viewBox", format!("0 0 {} {}", w, h));
+    // JS: svg.style.cssText = "position:absolute; top:0; left:0;
+    //     pointer-events:none; z-index:3;"; — the string VERBATIM.
+    set_style(
+        svg,
+        "cssText",
+        "position:absolute; top:0; left:0; pointer-events:none; z-index:3;".to_string(),
+    );
+    // JS: const defs = this.doc.createElementNS(NS, "defs");
+    let defs = create_element_ns("http://www.w3.org/2000/svg", "defs");
+    // JS: const grad = this.doc.createElementNS(NS, "linearGradient");
+    let grad = create_element_ns("http://www.w3.org/2000/svg", "linearGradient");
+    // JS: grad.setAttribute("id", "arc-gradient");
+    //     grad.setAttribute("gradientUnits", "userSpaceOnUse");
+    set_attribute(grad, "id", "arc-gradient".to_string());
+    set_attribute(grad, "gradientUnits", "userSpaceOnUse".to_string());
+    // JS: const stop1 = this.doc.createElementNS(NS, "stop");
+    //     stop1.setAttribute("id", "ag-stop1");
+    //     stop1.setAttribute("offset", "0%");
+    let stop1 = create_element_ns("http://www.w3.org/2000/svg", "stop");
+    set_attribute(stop1, "id", "ag-stop1".to_string());
+    set_attribute(stop1, "offset", "0%".to_string());
+    // JS: const stop2 = this.doc.createElementNS(NS, "stop");
+    //     stop2.setAttribute("id", "ag-stop2");
+    //     stop2.setAttribute("offset", "100%");
+    let stop2 = create_element_ns("http://www.w3.org/2000/svg", "stop");
+    set_attribute(stop2, "id", "ag-stop2".to_string());
+    set_attribute(stop2, "offset", "100%".to_string());
+    // JS: grad.appendChild(stop1); grad.appendChild(stop2);
+    //     defs.appendChild(grad); svg.appendChild(defs); — the tree
+    //     build order (:1217-1220 — probe B7).
+    append_child(grad, stop1);
+    append_child(grad, stop2);
+    append_child(defs, grad);
+    append_child(svg, defs);
+    // JS: // Arc fill path — const arcFill = this.doc.createElementNS(NS, "path");
+    let arc_fill = create_element_ns("http://www.w3.org/2000/svg", "path");
+    // JS: arcFill.classList.add("arc-fill");
+    class_add(arc_fill, "arc-fill");
+    // JS: arcFill.setAttribute("fill", "url(#arc-gradient)");
+    //     arcFill.setAttribute("opacity", "0.65");
+    set_attribute(arc_fill, "fill", "url(#arc-gradient)".to_string());
+    set_attribute(arc_fill, "opacity", "0.65".to_string());
+    // JS: svg.appendChild(arcFill);
+    append_child(svg, arc_fill);
+    // JS: container.style.position = "relative"; — BEFORE the final
+    //     append (:1229-1230 — probe B8).
+    set_style(container, "position", "relative".to_string());
+    // JS: container.appendChild(svg);
+    append_child(container, svg);
+}

@@ -140,7 +140,6 @@
 |------|-------------|-------------------|--------|-------------|
 | Q0453 | uninit | handle_close | editor_ops.rs | порт uninit |
 | Q0458 | initCodeEditor | on_save_boost_click | editor_ops.rs | порт initCodeEditor |
-| Q0498 | initArcSVG | update_arc_fill (B278) | editor_ops.rs | порт initArcSVG |
 | Q0521 | updateAllVisuals | load_boost | editor_ops.rs | порт updateAllVisuals |
 | Q0565 | boostDataFromShared (ZenBoostsManager:860) | on_boost_info_button_pressed + on_get_pressed | share_dialog.rs | порт Q0565 |
 | Q0569 | exportBoost | on_font_change | editor_ops.rs | порт exportBoost |
@@ -151,6 +150,7 @@
 
 | Q-ID | Шов | Closed |
 |------|-----|--------|
+| Q0498 | initArcSVG ← update_arc_fill (B278, editor_ops.rs) — закрыт портом B279; CHAIN-WITNESS с РЕАЛЬНЫМ update_arc_fill (структура == запросы) | B279 |
 | Q0593 | setSelectorComponentPosition ← show_selector_component (Q0592, :191) + handle_page_change (Q0595, :238) — КОРРЕКЦИЯ владельца: открытая таблица указывала «get_element_by_id + show_selector_component» (B272-прецедент); CHAIN-WITNESS D6 | B276 |
 | Q0635 | bindParameters ← dissolve (Q0639, zap_dissolve.rs) — same-batch-порт + CHAIN-WITNESS D6 | B274 |
 | Q0508 | updateFontButtonVisuals ← on_font_change (Q0507, editor_ops.rs:800) — КОРРЕКЦИЯ: столбец владельца указывал on_toggle_disable, реальный владелец on_font_change (:807 «FIRST trailing leg»; on_toggle_disable владеет швом Q0503) | B272 |
