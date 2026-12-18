@@ -128,3 +128,42 @@ pub fn tear_down(
     clear_window();
     clear_document();
 }
+
+// --- B246: the unzap orchestrator (Q0658; the end_zap_preview /
+// --- cancel_zap / on_zap_update DONE sisters above are the composed
+// --- bodies — the tear_down composition precedent, no second model).
+
+/// Clean-room port: the unzap orchestrator (`unzap(selector)`,
+/// `src/zen/boosts/ZenZapOverlayChild.sys.mjs:221-227`, Q0658 — size 7;
+/// the JSDoc `:216-220` records the chrome-bar unzap-button intent): the
+/// FIXED four-delegation sequence with NO branch and NO guard —
+/// `endZapPreview()` THEN `#cancelZap()` THEN
+/// `zenBoostsChild.removeZapSelector(selector)` THEN `onZapUpdate()`
+/// (probe b246_probe.js U1 pins the full six-leg order; U2 the selector
+/// passthrough). The first, second and fourth delegations COMPOSE the
+/// already-ported sisters (`end_zap_preview`, `cancel_zap`,
+/// `on_zap_update`) — the tear_down composition precedent (the bodies
+/// exist exactly once, here): the caller supplies their leaf seams, and
+/// the constants ride inside (`cancel_zap` → `STATE_SELECTING`;
+/// `on_zap_update` → the private `ZAP_LIST_UPDATE_TOPIC` «zap-list-
+/// update»). The third delegation `removeZapSelector(selector)` is the
+/// `zenBoostsChild` actor call — a host seam carrying the selector
+/// (the JSDoc `:219` «The zapped selector»).
+pub fn unzap(
+    selector: &str,
+    temp_hide_zapped_element: impl FnOnce(),
+    remove_highlight: impl FnOnce(),
+    set_state: impl FnOnce(&str),
+    remove_zap_selector: impl FnOnce(&str),
+    update_zap_list: impl FnOnce(),
+    send_notify: impl FnOnce(&str),
+) {
+    // JS: this.endZapPreview();
+    end_zap_preview(temp_hide_zapped_element, remove_highlight);
+    // JS: this.#cancelZap();
+    cancel_zap(set_state);
+    // JS: this.zenBoostsChild.removeZapSelector(selector);
+    remove_zap_selector(selector);
+    // JS: this.onZapUpdate();
+    on_zap_update(update_zap_list, send_notify);
+}
