@@ -449,3 +449,209 @@ pub fn update_path_text_field(
     let preview = get_element_by_id("selector-element-preview-text");
     set_html(preview, path_text);
 }
+
+// --- B267: the ZenSelectorComponent dispatcher trio (Q0581/Q0576/
+// --- Q0597) — the three-leg call chain: handleClick → handleSelect
+// --- (immediate branch) OR setState (non-immediate); handleSelect →
+// --- setState (inside the rAF body). Head order #23/#26/#32.
+
+/// Clean-room port: the selection handler (`#handleSelect()` — the
+/// leading-`#` private convention DROPPED, B171 —
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:221`, Q0581 — size
+/// 18, SYNC scheduling): `const cssPath = this.getSelectionPath(
+/// this.document, this.#relatedValueIndex, this.#selectedElement);
+/// this.removeHighlight(); this.#resetHoverDiv();
+/// this.window.requestAnimationFrame(() => { this.setState(
+/// SelectorComponent.STATES.SELECTING); if (cssPath) { this
+/// .#onSelect(cssPath); } });` — the getSelectionPath leg (:222
+/// direct call) is a seam with the fields HOST-CAPTURED (the
+/// init_color_picker B256 precedent — the port pins the structure,
+/// not the field wiring); removeHighlight (:228) and resetHoverDiv
+/// (:229) are SAME-module DONE ports carried as FnOnce SEAMS (the
+/// B255 convention — the host wires the ports); the rAF seam
+/// mirrors `window.requestAnimationFrame` (the update_ops.rs:139
+/// `Box<dyn FnOnce() + 'static>` precedent — the body DEFERRED).
+/// INSIDE the rAF body: setState(STATES.SELECTING) is UNCONDITIONAL
+/// (probe L6 — fires even with a falsy cssPath; the set_state seam
+/// carries the Q0576 port shape `(&str, Option<u64>)` — the JS
+/// one-arg call = data null default → None) and the cssPath FALSY
+/// guard (None OR "" skip; «0» is TRUTHY) gates ONLY the onSelect
+/// leg (#onSelect = the callback FIELD assigned in the constructor
+/// — an NS seam). The TWO seams captured INSIDE the rAF body carry
+/// an explicit `'static` bound (the update_ops.rs:139 precedent — a
+/// Box'd `dyn FnOnce() + 'static` cannot capture non-`'static`
+/// captures). The source comment pins the intent: «The
+/// highlight should be gone before the onSelect is called» — the
+/// removeHighlight/resetHoverDiv legs run BEFORE the rAF is
+/// scheduled (probe L4 — schedule AFTER the legs). Probe
+/// b267_probe.js L1–L7.
+pub fn handle_select(
+    get_selection_path: impl FnOnce() -> Option<String>,
+    remove_highlight: impl FnOnce(),
+    reset_hover_div: impl FnOnce(),
+    request_animation_frame: impl FnOnce(Box<dyn FnOnce() + 'static>),
+    set_state: impl FnOnce(&str, Option<u64>) + 'static,
+    on_select: impl FnOnce(&str) + 'static,
+) {
+    // JS: const cssPath = this.getSelectionPath(this.document,
+    //     this.#relatedValueIndex, this.#selectedElement); — the
+    // fields ride host-captured inside the seam (B256 precedent).
+    let css_path = get_selection_path();
+    // JS: this.removeHighlight(); — the Q0585 DONE port host-wired
+    // (the B255 seam convention; the leg BEFORE the rAF schedule).
+    remove_highlight();
+    // JS: this.#resetHoverDiv(); — the DONE port host-wired.
+    reset_hover_div();
+    // JS: this.window.requestAnimationFrame(() => { ... }); — the
+    // body DEFERRED (the host schedules it; the harness runs it
+    // synchronously for the order witness — probe L4).
+    request_animation_frame(Box::new(move || {
+        // JS: this.setState(SelectorComponent.STATES.SELECTING); —
+        // UNCONDITIONAL (probe L6); the seam carries the Q0576
+        // port shape (data = null default → None).
+        set_state(STATE_SELECTING, None);
+        // JS: if (cssPath) { this.#onSelect(cssPath); } — the FALSY
+        // guard on the string: None OR "" skip the leg (probe
+        // L2/L3 — the witness); «0» is TRUTHY; the VERBATIM
+        // passthrough.
+        if let Some(path) = css_path.as_deref().filter(|s| !s.is_empty()) {
+            on_select(path);
+        }
+    }));
+}
+
+/// Clean-room port: the state dispatcher (`setState(newState, data =
+/// null)` — `src/zen/boosts/ZenSelectorComponent.sys.mjs:142`,
+/// Q0576 — size 21, SYNC): `this.#currentState = newState; switch
+/// (newState) { case SelectorComponent.STATES.SELECTED:
+/// this.#selectedElement = data; this.#relatedValueIndex = 0; //
+/// Reset index  this.#hideHoverDiv(); this.#showSelectorComponent();
+/// this.updateHighlight(); this.#updatePathTextField(); break; case
+/// SelectorComponent.STATES.SELECTING: this.#selectedElement = null;
+/// this.#showHoverDiv(); this.#hideSelectorComponent();
+/// this.removeHighlight(); break; }` — the #currentState write is
+/// UNCONDITIONAL and FIRST (probe S5 — the cancel_select
+/// set_state-seam precedent; the param RENAMED set_current_state —
+/// the port name occupies `set_state`). The switch has NO default
+/// — a third state fires ONLY the #currentState write (probe S3 —
+/// the if/else chain WITHOUT else = fall-through, the B264
+/// update_case_button_visuals precedent). The SELECTED branch: data
+/// → #selectedElement (the JS `data = null` default → None — probe
+/// S4) + the index reset 0 + the FOUR legs in order (probe S1/S6 —
+/// all SAME-module DONE ports carried as FnOnce SEAMS — the B255
+/// convention). The SELECTING branch: #selectedElement = null — the
+/// data argument is IGNORED in this branch (probe S2 — the quirk:
+/// data is read ONLY by the SELECTED case) + the THREE legs in
+/// order. Probe b267_probe.js S1–S7.
+#[allow(clippy::too_many_arguments)]
+pub fn set_state(
+    new_state: &str,
+    data: Option<u64>,
+    set_current_state: impl FnOnce(&str),
+    set_selected_element: impl FnOnce(Option<u64>),
+    set_related_value_index: impl FnOnce(u64),
+    hide_hover_div: impl FnOnce(),
+    show_selector_component: impl FnOnce(),
+    update_highlight: impl FnOnce(),
+    update_path_text_field: impl FnOnce(),
+    show_hover_div: impl FnOnce(),
+    hide_selector_component: impl FnOnce(),
+    remove_highlight: impl FnOnce(),
+) {
+    // JS: this.#currentState = newState; — UNCONDITIONAL + FIRST
+    // (probe S5).
+    set_current_state(new_state);
+    // JS: switch (newState) { case SELECTED: ... break; case
+    //     SELECTING: ... break; } — the string equality against the
+    // VERBATIM constants (the STATE_SELECTED / STATE_SELECTING
+    // mirror pair); NO default branch (probe S3).
+    if new_state == STATE_SELECTED {
+        // JS: this.#selectedElement = data; — the data argument
+        // (the JS `= null` default → None — probe S4).
+        set_selected_element(data);
+        // JS: this.#relatedValueIndex = 0; // Reset index
+        set_related_value_index(0);
+        // JS: the FOUR legs in order (probe S6) — all SAME-module
+        // DONE ports, host-wired seams (B255).
+        hide_hover_div();
+        show_selector_component();
+        update_highlight();
+        update_path_text_field();
+    } else if new_state == STATE_SELECTING {
+        // JS: this.#selectedElement = null; — the data argument is
+        // IGNORED in this branch (probe S2 — the quirk).
+        set_selected_element(None);
+        // JS: the THREE legs in order (probe S6).
+        show_hover_div();
+        hide_selector_component();
+        remove_highlight();
+    }
+}
+
+/// Clean-room port: the click router (`#handleClick(event,
+/// isZenContent)` — the leading-`#` private convention DROPPED,
+/// B171 — `src/zen/boosts/ZenSelectorComponent.sys.mjs:534`,
+/// Q0597 — size 25, SYNC): the TWO guard blocks + the immediate
+/// branch + the setState fallback. GUARD 1 (the anonymous-content
+/// safeguard): `event.target === this.document.documentElement ||
+/// event.target === this.document.body ||
+/// !this.document.documentElement.contains(event.target)` — the ||
+/// SHORT-CIRCUIT: the identity match returns BEFORE the contains
+/// seam fires (probe H1 — the witness); the handles (target /
+/// documentElement / body) are HOST-EXTRACTED PARAMS (the property
+/// reads ride host-side — the guard STRUCTURE is pinned; the
+/// contains receiver is the document_element param). GUARD 2:
+/// `this.#currentState !== SelectorComponent.STATES.SELECTING ||
+/// isZenContent` — the state carrier is the injected `&str` (the
+/// handle_page_change raw-state shape — no carrier struct). The
+/// IMMEDIATE branch: #selectedElement = event.target +
+/// #relatedValueIndex = 0 + #handleSelect() (the Q0581 DONE port —
+/// a seam) + RETURN (the setState leg does NOT fire — probe H6).
+/// The fallback: `this.setState(SelectorComponent.STATES.SELECTED,
+/// event.target)` — the set_state seam carries the Q0576 port shape
+/// (probe H7). Probe b267_probe.js H1–H7.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_click(
+    target: u64,
+    document_element: u64,
+    body: u64,
+    current_state: &str,
+    is_zen_content: bool,
+    immediate: bool,
+    contains: impl FnOnce(u64, u64) -> bool,
+    set_selected_element: impl FnOnce(Option<u64>),
+    set_related_value_index: impl FnOnce(u64),
+    handle_select: impl FnOnce(),
+    set_state: impl FnOnce(&str, Option<u64>),
+) {
+    // JS guard 1 (the || short-circuit — probe H1: the identity
+    // match skips the contains leg entirely):
+    //   if (event.target === this.document.documentElement ||
+    //       event.target === this.document.body ||
+    //       !this.document.documentElement.contains(event.target))
+    //   { return; }
+    if target == document_element || target == body || !contains(document_element, target) {
+        return;
+    }
+    // JS guard 2:
+    //   if (this.#currentState !== SelectorComponent.STATES
+    //       .SELECTING || isZenContent) { return; }
+    if current_state != STATE_SELECTING || is_zen_content {
+        return;
+    }
+    // JS: if (this.#immediate) { ...; return; }
+    if immediate {
+        // JS: this.#selectedElement = event.target;
+        set_selected_element(Some(target));
+        // JS: this.#relatedValueIndex = 0;
+        set_related_value_index(0);
+        // JS: this.#handleSelect(); — the Q0581 DONE port
+        // host-wired (the B255 seam convention).
+        handle_select();
+        return;
+    }
+    // JS: this.setState(SelectorComponent.STATES.SELECTED,
+    //     event.target); — the Q0576 DONE port host-wired (the
+    // seam carries the port shape; data = the target handle).
+    set_state(STATE_SELECTED, Some(target));
+}
