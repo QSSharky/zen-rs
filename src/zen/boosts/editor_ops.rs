@@ -2221,3 +2221,90 @@ pub fn update_font_button_visuals(
         remove_attribute(font_select, "has-selection");
     }
 }
+
+// --- B273: the editor observer dispatcher (Q0456 — the observer-family
+// --- dispatcher; the dispatched neighbours are the DONE on_update_* /
+// --- on_picker_* / update_color_scheme cluster).
+
+/// Clean-room port: the editor observer callback (`observe(subject,
+/// topic, data)` — `src/zen/boosts/ZenBoostsEditor.mjs:213`, Q0456 —
+/// size 27, SYNC): the switch-dispatcher over SEVEN VERBATIM topics —
+/// «zap-state-update» → onUpdateZapButtonVisual; «selector-picker-
+/// state-update» → onUpdatePickerButtonVisual + onUpdatePickerObserver
+/// (data); «selector-picker-picked» → onPickerPickedCallback (data);
+/// «zap-list-update» → onUpdateZapValue + `currentBoostData
+/// .changeWasMade = true` (THE ONLY WRITE arm); «zen-boosts-kill-
+/// editor» / «zen-boosts-active-change» → editorWindow.close() (TWO
+/// separate JS cases with the IDENTICAL body — the or-pattern arm);
+/// «zen-theme-change» → updateColorScheme. NO DEFAULT — the unknown
+/// topic falls through SILENT (zero legs; the manager_ops Q0524
+/// observe precedent). `subject` is a DEAD PARAMETER — the JS body
+/// never reads it (kept `_subject: u64` — the share_dialog::observe
+/// B245/B226 signature-fidelity carry; probe P7). THE WRITE SIGNAL:
+/// the zap-list-update arm DECIDES port-side and RETURNS true for the
+/// host to apply the changeWasMade write (the on_toggle_disable
+/// written-pair convention — the port never fabricates the write
+/// itself). SEAM GRANULARITY: ONE closure per JS BRANCH (the branch
+/// is the delegation unit — the manager_ops Q0524 precedent; the
+/// picker-state branch's TWO JS calls ride ONE closure — the host
+/// wires both DONE ports inside). In-family DONE ports are reached
+/// via the branch seams (the B233/B238 convention — manager_ops
+/// observe :the apply_size_override seam); the CHAIN-WITNESS test
+/// wires «zap-state-update» → the REAL on_update_zap_button_visual
+/// (Q0476) + «zen-theme-change» → the REAL update_color_scheme
+/// (Q0457) end-to-end. NAME COLLISION (the B245 record): `observe` is
+/// NOT flat-re-exported (zen::mods + manager_ops Q0524 + share_dialog
+/// Q0418/Q0424 already carry it) — the canonical path is
+/// zen::boosts::editor_ops::observe (the test binaries and the audit
+/// attribution use exactly that path). Probe b273_probe.js P1–P10.
+#[allow(clippy::too_many_arguments)]
+pub fn observe(
+    _subject: u64,
+    topic: &str,
+    data: Option<&str>,
+    on_zap_state_update: impl FnOnce(),
+    on_picker_state_update: impl FnOnce(Option<&str>),
+    on_picker_picked: impl FnOnce(Option<&str>),
+    on_zap_list_update: impl FnOnce(),
+    close_editor_window: impl FnOnce(),
+    on_theme_change: impl FnOnce(),
+) -> bool {
+    // JS: let changeWasMade = false; — the write SIGNAL (the host
+    // applies the write on true; the on_toggle_disable convention).
+    let mut change_was_made = false;
+    // JS: switch (topic) { ... } — the SEVEN verbatim topics; NO
+    // default (the unknown topic falls through — probe P8/P9).
+    match topic {
+        // JS: case "zap-state-update": this.onUpdateZapButtonVisual();
+        //     break; — the in-family DONE port via the branch seam
+        //     (the B233/B238 convention).
+        "zap-state-update" => on_zap_state_update(),
+        // JS: case "selector-picker-state-update": this
+        //     .onUpdatePickerButtonVisual(); this.onUpdatePickerObserver
+        //     (data); break; — the TWO JS calls ride ONE closure (the
+        //     host wires both DONE ports inside; data FLOWS — probe P2).
+        "selector-picker-state-update" => on_picker_state_update(data),
+        // JS: case "selector-picker-picked": this.onPickerPickedCallback
+        //     (data); break; — data FLOWS (probe P3).
+        "selector-picker-picked" => on_picker_picked(data),
+        // JS: case "zap-list-update": this.onUpdateZapValue();
+        //     this.currentBoostData.changeWasMade = true; break; —
+        //     THE ONLY WRITE arm (probe P4: the signal TRUE).
+        "zap-list-update" => {
+            on_zap_list_update();
+            change_was_made = true;
+        }
+        // JS: case "zen-boosts-kill-editor": this.editorWindow.close();
+        //     break; case "zen-boosts-active-change": this
+        //     .editorWindow.close(); break; — TWO separate cases with
+        //     the IDENTICAL body (the or-pattern arm — probe P5/P6).
+        "zen-boosts-kill-editor" | "zen-boosts-active-change" => close_editor_window(),
+        // JS: case "zen-theme-change": this.updateColorScheme(); break;
+        "zen-theme-change" => on_theme_change(),
+        // JS: NO default — the unknown topic falls through (probe
+        // P8/P9: zero legs, signal false).
+        _ => {}
+    }
+    // The write SIGNAL — the host applies changeWasMade=true on true.
+    change_was_made
+}

@@ -67,6 +67,9 @@ pub use manager_ops::{
 // ambiguous glob warning (the store_path / B167 get_element_by_id lessons).
 // Canonical path: zen::boosts::share_dialog::observe (the test binaries and
 // the audit attribution use exactly that path).
+// NOTE — B273: editor_ops::observe (Q0456) follows the SAME rule (the third
+// in-module `observe` — zen::boosts::editor_ops::observe is the canonical
+// path; NOT flat-re-exported).
 pub use selector_ops::{
     cancel_select, clamp, get_selection, handle_click, handle_mouse_move, handle_page_change,
     handle_select, hide_hover_div, hide_selector_component, remove_highlight, reset_hover_div,
