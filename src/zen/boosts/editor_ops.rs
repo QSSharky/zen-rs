@@ -4,6 +4,8 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 
+use super::manager_ops::EmptyBoostEntry;
+
 /// Pure data carrier of the observed chain `openerWindow.gZenThemePicker`
 /// (`ZenBoostsEditor.mjs:66-68`). Field names observed; the carrier type
 /// guarantees the chain level exists — JavaScript throws a `TypeError` when
@@ -2873,4 +2875,215 @@ pub fn on_boost_size_pressed(
     // The written-state return (B251): the final sizeOverride
     // (UNCHANGED on the no-match/NaN fall-through).
     size_override
+}
+
+// --- B285: the visuals refresher (Q0521 — CLOSES the §9 seam row
+// --- load_boost ← updateAllVisuals: the DONE callers
+// --- on_load_boost_click + reset_boost (editor_ops.rs) wait on it;
+// --- ALL TEN visual callees DONE (Q0462/Q0476/Q0481/Q0493/Q0495/
+// --- Q0501/Q0502/Q0503/Q0504/Q0508) + getEmptyBoostEntry Q0536
+// --- DONE — host-wired seams, ZERO new NS seams opened (seam
+// --- economy — the B283→B284 bottom-up chain continues).
+
+/// Clean-room port: the visuals refresher
+/// (`updateAllVisuals()` — `src/zen/boosts/ZenBoostsEditor.mjs:1759`,
+/// Q0521 — size 68, SYNC, dom-flag): refreshes the editor UI from
+/// the current boost data — the ??= backfill + spread-merge
+/// normalization (TYPED NO-OP — the EmptyBoostData fields always
+/// exist; the host-boundary default fill === the JS ??= semantics —
+/// the on_font_change :786 precedent: "non-observable at the
+/// seam"), the editor text sync, the name text, the dot positions
+/// (px), and the TEN visual follow-ups IN ORDER. QUIRKS pinned:
+/// (1) the ??= backfill + the spread-merge loops are typed no-ops
+/// (the getEmptyBoostEntry seam CALL kept verbatim — H11); (2) the
+/// `|| ""` customCSS absorbtion (the typed &str rides); (3) the
+/// editor text sync CONDITION (getText !== css → setText — H2);
+/// (4) the sizeOverride falsy guard (0 / -0 / NaN → 1; Infinity
+/// TRUTHY — rides — H3); (5) the normalization STRICT bounds
+/// (>1 / <0 — x==1 / x==0 NO; the NaN comparisons FALSE — NaN
+/// rides — H4); (6) BOTH axes divide when EITHER is out (the y-leg
+/// triggers the x-division too — H4); (7) the zero-dimension
+/// division → ±Inf / NaN (f64 === JS — the xPos Inf*0 = NaN →
+/// "NaNpx" — H5); (8) the normalize→multiply round-trip (H7);
+/// (9) the px template format!("{}px") (the Rust Display: 100.0 →
+/// "100" === the JS `${100}` — H6); (10) the SECONDARY pos NOT
+/// normalized (the primary dotPos ONLY — H12); (11) the written-
+/// state return (B251 — the B281/B282 convention): (size_override,
+/// dot_x, dot_y) — the three currentBoostData writes (the guard /
+/// normalization unchanged values ride — H10); (12) the TEN visual
+/// follow-ups IN ORDER (:1816-1825 — ALL DONE ports — H8). Probe
+/// b285_probe.js H1-H13; the CHAIN-WITNESS test wires the REAL
+/// update_dot (Q0493) + update_circle_radius (Q0495, B280 DONE)
+/// into the CONSECUTIVE seams (the B281 D6 pattern).
+#[allow(clippy::too_many_arguments)]
+pub fn update_all_visuals(
+    custom_css: &str,
+    boost_name: &str,
+    size_override: f64,
+    dot_x: f64,
+    dot_y: f64,
+    dot_sec_x: f64,
+    dot_sec_y: f64,
+    get_empty_boost_entry: impl FnOnce() -> EmptyBoostEntry,
+    editor_get_text: impl FnOnce() -> String,
+    editor_set_text: impl FnOnce(String),
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    set_text_content: impl FnOnce(u64, &str),
+    query_dot_primary: impl FnOnce() -> u64,
+    query_dot_secondary: impl FnOnce() -> u64,
+    query_gradient: impl FnOnce() -> u64,
+    get_bounding_rect: impl FnOnce(u64) -> (f64, f64, f64, f64),
+    mut set_property: impl FnMut(u64, &str, &str),
+    update_font_button_visuals: impl FnOnce(),
+    update_case_button_visuals: impl FnOnce(),
+    update_size_button_visuals: impl FnOnce(),
+    update_color_control_slider_visuals: impl FnOnce(),
+    update_button_toggle_visuals: impl FnOnce(),
+    update_dot: impl FnOnce(),
+    update_circle_radius: impl FnOnce(),
+    on_update_zap_value: impl FnOnce(),
+    on_update_zap_button_visual: impl FnOnce(),
+    on_update_code_button_visual: impl FnOnce(),
+) -> (f64, f64, f64) {
+    // JS: const defaults = gZenBoostsManager.getEmptyBoostEntry()
+    //     .boostData; — the Q0536 DONE seam (host-wired — the CALL
+    //     pinned by the probe H11). TYPED-MODEL note: `defaults`
+    //     feeds ONLY the two no-op loops below — the typed
+    //     EmptyBoostData fields always exist (the ??= backfill
+    //     cannot fire) and the DotPos = {x, y} (the spread merge —
+    //     current wins both fields — the defaults contribute
+    //     nothing); the host-boundary default fill === the JS ??=
+    //     semantics (the on_font_change :786 precedent:
+    //     "non-observable at the seam"). The CALL rides verbatim;
+    //     the value the underscore binding.
+    let _defaults = get_empty_boost_entry().boost_data;
+    // JS: for (const [key, value] of Object.entries(defaults)) {
+    //     this.currentBoostData[key] ??= value; } — TYPED NO-OP
+    //     (??= fires only on null/undefined — impossible in the
+    //     typed domain — the H11 witness covers the seam call).
+    // JS: for (const key of ["dotPos", "secondaryDotPos"]) {
+    //     this.currentBoostData[key] = { ...defaults[key],
+    //         ...this.currentBoostData[key] }; } — TYPED NO-OP
+    //     (the spread: current wins both {x, y} — merged ==
+    //     current — no value write; the object-identity churn is
+    //     unobservable in the typed domain).
+    // JS: const css = this.currentBoostData.customCSS || ""; —
+    //     the `|| ""` absorbtion: the typed &str rides verbatim
+    //     (the null/undefined cases are host-side — the "" rides
+    //     as the "" — probe H2-empty-no-set).
+    let css = custom_css;
+    // JS: if (this.editorWindow._editor.getText() !== css) {
+    //     this.editorWindow._editor.setText(css); } — the
+    //     CodeMirror seams (the null _editor = HOST PRECONDITION —
+    //     the TypeError precedent B277/B279/B280/B281 — NOT
+    //     modelled).
+    let current_text = editor_get_text();
+    if current_text != css {
+        editor_set_text(css.to_string());
+    }
+    // JS: this.doc.getElementById("zen-boost-name-text")
+    //     .textContent = this.currentBoostData.boostName; — the
+    //     null = HOST PRECONDITION.
+    let name_el = get_element_by_id("zen-boost-name-text");
+    set_text_content(name_el, boost_name);
+    // JS: const dot = this.doc.querySelector(
+    //     "#zen-boost-color-picker-dot-primary");
+    //     const dotSec = this.doc.querySelector(
+    //     "#zen-boost-color-picker-dot-secondary");
+    //     const gradient = this.doc.querySelector(
+    //     ".zen-boost-color-picker-gradient"); — the nulls = HOST
+    //     PRECONDITIONS (TypeError on .style /
+    //     getBoundingClientRect). The named zero-arg seams (the
+    //     B281 query-gradient/query-dot-sec style — the selector
+    //     literals ride the comments + the tests).
+    let dot = query_dot_primary();
+    let dot_sec = query_dot_secondary();
+    let gradient = query_gradient();
+    // JS: const rect = gradient.getBoundingClientRect(); — the
+    //     DOMRect 4-tuple: (left, top, width, height) — width =
+    //     .2, height = .3 (the B280/B281 convention).
+    let rect = get_bounding_rect(gradient);
+    // JS: if (!this.currentBoostData.sizeOverride) {
+    //     this.currentBoostData.sizeOverride = 1; } — the JS
+    //     falsy for numbers: 0 / -0 / NaN (the -0.0 == 0.0 —
+    //     Rust identical); the Infinity TRUTHY — rides (probe
+    //     H3-inf).
+    let mut size_final = size_override;
+    if size_final == 0.0 || size_final.is_nan() {
+        size_final = 1.0;
+    }
+    // JS: if (this.currentBoostData.dotPos.x > 1 ||
+    //     this.currentBoostData.dotPos.x < 0 ||
+    //     this.currentBoostData.dotPos.y > 1 ||
+    //     this.currentBoostData.dotPos.y < 0) {
+    //     this.currentBoostData.dotPos.x =
+    //         this.currentBoostData.dotPos.x / rect.width;
+    //     this.currentBoostData.dotPos.y =
+    //         this.currentBoostData.dotPos.y / rect.height; }
+    let mut x_final = dot_x;
+    let mut y_final = dot_y;
+    // — the STRICT bounds (x==1 / x==0 — NO; probe H4-boundary);
+    //     the NaN comparisons FALSE (the NaN x ALONE — no
+    //     normalize — probe H4-nan-alone); BOTH axes when EITHER
+    //     is out (the y-leg triggers the x-division — probe
+    //     H4-y-alone); the zero-dimension division → ±Inf / NaN
+    //     (the f64 === the JS IEEE — probe H5). LINT REJECTED:
+    //     clippy manual_range_contains suggests
+    //     !(0.0..=1.0).contains(&v) — but contains(NaN) = false
+    //     → !contains = TRUE → the NaN case WOULD normalize
+    //     (DIVERGES from the JS — the NaN comparisons FALSE —
+    //     probe H4-nan-alone / H4-nan-y-trigger). The verbatim
+    //     ||-chain stays.
+    #[allow(clippy::manual_range_contains)]
+    let out_of_range = x_final > 1.0 || x_final < 0.0 || y_final > 1.0 || y_final < 0.0;
+    if out_of_range {
+        x_final /= rect.2;
+        y_final /= rect.3;
+    }
+    // JS: const xPos = this.currentBoostData.dotPos.x *
+    //     rect.width; const yPos = this.currentBoostData.dotPos.y
+    //     * rect.height; — the normalize→multiply round-trip
+    //     (probe H7).
+    let x_pos = x_final * rect.2;
+    let y_pos = y_final * rect.3;
+    // JS: dot.style.left = `${xPos}px`; dot.style.top =
+    //     `${yPos}px`; — the px template (the Rust Display:
+    //     100.0 → "100" === the JS `${100}` — probe H6; the NaN →
+    //     "NaN" both — probe H5).
+    set_property(dot, "left", &format!("{}px", x_pos));
+    set_property(dot, "top", &format!("{}px", y_pos));
+    // JS: const xPosSec = this.currentBoostData
+    //     .secondaryDotPos.x * rect.width; const yPosSec = ...;
+    //     dotSec.style.left = `${xPosSec}px`;
+    //     dotSec.style.top = `${yPosSec}px`; — the SECONDARY pos
+    //     NOT normalized (the normalization covers the PRIMARY
+    //     dotPos ONLY — probe H12).
+    let x_pos_sec = dot_sec_x * rect.2;
+    let y_pos_sec = dot_sec_y * rect.3;
+    set_property(dot_sec, "left", &format!("{}px", x_pos_sec));
+    set_property(dot_sec, "top", &format!("{}px", y_pos_sec));
+    // JS: the TEN visual follow-ups IN ORDER (:1816-1825) — ALL
+    //     DONE ports (host-wired zero-arg seams — the B281
+    //     style): updateFontButtonVisuals (Q0508) →
+    //     updateCaseButtonVisuals (Q0501) → updateSizeButtonVisuals
+    //     (Q0502) → updateColorControlSliderVisuals (Q0504) →
+    //     updateButtonToggleVisuals (Q0503) → updateDot (Q0493) →
+    //     updateCircleRadius (Q0495) → onUpdateZapValue (Q0481) →
+    //     onUpdateZapButtonVisual (Q0476) → onUpdateCodeButtonVisual
+    //     (Q0462).
+    update_font_button_visuals();
+    update_case_button_visuals();
+    update_size_button_visuals();
+    update_color_control_slider_visuals();
+    update_button_toggle_visuals();
+    update_dot();
+    update_circle_radius();
+    on_update_zap_value();
+    on_update_zap_button_visual();
+    on_update_code_button_visual();
+    // The written-state return (B251 — the B281/B282 convention):
+    // (size_override, dot_x, dot_y) — the three currentBoostData
+    // writes (the guard / normalization unchanged values ride —
+    // probe H10; the host applies the triple).
+    (size_final, x_final, y_final)
 }

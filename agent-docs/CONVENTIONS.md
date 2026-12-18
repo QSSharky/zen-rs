@@ -140,7 +140,6 @@
 |------|-------------|-------------------|--------|-------------|
 | Q0453 | uninit | handle_close | editor_ops.rs | порт uninit |
 | Q0458 | initCodeEditor | on_save_boost_click | editor_ops.rs | порт initCodeEditor |
-| Q0521 | updateAllVisuals | load_boost | editor_ops.rs | порт updateAllVisuals |
 | Q0569 | exportBoost | on_font_change | editor_ops.rs | порт exportBoost |
 | Q0580 | fragment | handle_page_change | selector_ops.rs | см. SKIP-реестр (fragment) |
 | Q0634 | loadTexture | dissolve (Q0639) | zap_dissolve.rs | порт Q0634 |
@@ -149,6 +148,7 @@
 
 | Q-ID | Шов | Closed |
 |------|-----|--------|
+| Q0521 | updateAllVisuals ← on_load_boost_click + reset_boost + load_boost (editor_ops.rs) — закрыт портом B285 (editor_ops.rs); CHAIN-WITNESS встроен: ВСЕ 11 callee — РЕАЛЬНЫЕ DONE-порты (10 visual Q0462/Q0476/Q0481/Q0493/Q0495/Q0501-Q0504/Q0508 + get_empty_boost_entry Q0536; тест заводит РЕАЛЬНЫЕ update_dot + update_circle_radius в consecutive-шейвы) | B285 |
 | Q0565 | boostDataFromShared ← on_boost_info_button_pressed + on_get_pressed (share_dialog.rs) — закрыт портом B284 (manager_ops.rs); CHAIN-WITNESS встроен: ВСЕ 3 callee — РЕАЛЬНЫЕ DONE-порты (get_empty_boost_entry Q0536 + sanitize_shared_css B283 + is_safe_shared_selector Q0568) | B284 |
 | Q0498 | initArcSVG ← update_arc_fill (B278, editor_ops.rs) — закрыт портом B279; CHAIN-WITNESS с РЕАЛЬНЫМ update_arc_fill (структура == запросы) | B279 |
 | Q0593 | setSelectorComponentPosition ← show_selector_component (Q0592, :191) + handle_page_change (Q0595, :238) — КОРРЕКЦИЯ владельца: открытая таблица указывала «get_element_by_id + show_selector_component» (B272-прецедент); CHAIN-WITNESS D6 | B276 |
