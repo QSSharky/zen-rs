@@ -1932,3 +1932,187 @@ pub fn update_button_toggle_visuals(
         remove_class(gradient, "zen-boost-panel-disabled");
     }
 }
+
+// --- B268: the editor code-view MIRROR pair (Q0467/Q0469) — the
+// --- strongest remaining structural bond: IDENTICAL prologue
+// --- (offset + openRightAligned arithmetic) + MIRRORED guard
+// --- attributes («code»/«boost») + MIRRORED deferred legs (rAF vs
+// --- promiseDocumentFlushed) + MIRRORED moveTo signs (−offset/+
+// --- offset) + MIRRORED resizeTo widths (code/boost). The KEY
+// --- contrast quirk: the display legs run INSIDE the rAF body for
+// --- the forward direction, but SYNCHRONOUSLY before the flush for
+// --- the back direction (+ the disableAllPickers tail).
+
+/// Clean-room port: the code-view opener (`onCodeButtonPressed()` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:519`, Q0467 — size 29, SYNC
+/// scheduling): `const offset = this.#codeEditorWidth -
+/// this.#boostEditorWidth; const openRightAligned =
+/// this.openerWindow.screenX + this.openerWindow.outerWidth / 2 <
+/// this.editorWindow.screenX; const windowElem =
+/// this.doc.getElementById("zenBoostWindow"); if
+/// (windowElem.getAttribute("editor") == "code") { return; }
+/// windowElem.setAttribute("editor", "code");
+/// this.editorWindow.requestAnimationFrame(() => { this
+/// .editorWindow.resizeTo(this.#codeEditorWidth, this
+/// .editorWindow.outerHeight); if (openRightAligned) { this
+/// .editorWindow.moveTo(this.editorWindow.screenX - offset, this
+/// .editorWindow.screenY); } this.doc.getElementById(
+/// "zen-boost-editor-root").style.display = "none"; this.doc
+/// .getElementById("zen-boost-code-editor-root").style.display =
+/// "initial"; });` — the prologue arithmetic (offset + the STRICT-<
+/// openRightAligned comparison) is mirrored PORT-SIDE from the
+/// seven host-extracted f64 geometry params (the window reads ride
+/// host-side — the port pins the STRUCTURE; the deferred reads of
+/// outerHeight/screenX/screenY inside the rAF body are EAGERLY
+/// extracted params — the read-timing divergence is DOCUMENTED, NOT
+/// fixed). The guard is the loose `==` against the VERBATIM «code»
+/// (null/"" both pass through — the attribute-absent case). The rAF
+/// seam mirrors `window.requestAnimationFrame` (the B267
+/// `Box<dyn FnOnce() + 'static>` precedent — update_ops.rs:139);
+/// the seams captured INSIDE the rAF body carry `'static` bounds
+/// (get_element_by_id — FnMut ×3 calls; set_style_display — FnMut ×2
+/// calls; resize_to/move_to — FnOnce ×1 each). The display legs
+/// («none»/«initial») run INSIDE the body (the MIRROR contrast —
+/// the back direction runs them synchronously). Probe b268_probe.js
+/// C1–C7.
+#[allow(clippy::too_many_arguments)]
+pub fn on_code_button_pressed(
+    code_editor_width: f64,
+    boost_editor_width: f64,
+    opener_screen_x: f64,
+    opener_outer_width: f64,
+    editor_screen_x: f64,
+    editor_screen_y: f64,
+    editor_outer_height: f64,
+    mut get_element_by_id: impl FnMut(&str) -> u64 + 'static,
+    get_attribute: impl FnOnce(u64, &str) -> Option<String>,
+    set_attribute: impl FnOnce(u64, &str, &str),
+    request_animation_frame: impl FnOnce(Box<dyn FnOnce() + 'static>),
+    resize_to: impl FnOnce(f64, f64) + 'static,
+    move_to: impl FnOnce(f64, f64) + 'static,
+    mut set_style_display: impl FnMut(u64, String) + 'static,
+) {
+    // JS: const offset = this.#codeEditorWidth - this.#boostEditorWidth;
+    let offset = code_editor_width - boost_editor_width;
+    // JS: const openRightAligned = this.openerWindow.screenX +
+    //     this.openerWindow.outerWidth / 2 < this.editorWindow.screenX;
+    //     — the STRICT `<` (the equality boundary → NOT aligned —
+    //     probe C7).
+    let open_right_aligned = opener_screen_x + opener_outer_width / 2.0 < editor_screen_x;
+    // JS: const windowElem = this.doc.getElementById("zenBoostWindow");
+    let window_elem = get_element_by_id("zenBoostWindow");
+    // JS: if (windowElem.getAttribute("editor") == "code") { return; }
+    //     — the loose `==`: null (absent) and "" both PASS (the
+    //     guard fires ONLY on the exact «code»).
+    if get_attribute(window_elem, "editor").as_deref() == Some("code") {
+        return;
+    }
+    // JS: windowElem.setAttribute("editor", "code");
+    set_attribute(window_elem, "editor", "code");
+    // JS: this.editorWindow.requestAnimationFrame(() => { ... }); —
+    // the body DEFERRED (the host schedules it; the harness runs it
+    // synchronously for the order witness — probe C5).
+    request_animation_frame(Box::new(move || {
+        // JS: this.editorWindow.resizeTo(this.#codeEditorWidth,
+        //     this.editorWindow.outerHeight); — the CODE width
+        //     (the MIRROR: the back direction resizes to BOOST).
+        resize_to(code_editor_width, editor_outer_height);
+        // JS: if (openRightAligned) { this.editorWindow.moveTo(
+        //     this.editorWindow.screenX - offset,
+        //     this.editorWindow.screenY); } — the MINUS sign
+        //     (the MIRROR: the back direction PLUSes — probe C4).
+        if open_right_aligned {
+            move_to(editor_screen_x - offset, editor_screen_y);
+        }
+        // JS: this.doc.getElementById("zen-boost-editor-root")
+        //     .style.display = "none"; — INSIDE the body (the
+        //     MIRROR contrast).
+        let editor_root = get_element_by_id("zen-boost-editor-root");
+        set_style_display(editor_root, "none".to_string());
+        // JS: this.doc.getElementById("zen-boost-code-editor-root")
+        //     .style.display = "initial";
+        let code_root = get_element_by_id("zen-boost-code-editor-root");
+        set_style_display(code_root, "initial".to_string());
+    }));
+}
+
+/// Clean-room port: the code-view back handler (`onCodeBackButtonPressed()`
+/// — `src/zen/boosts/ZenBoostsEditor.mjs:570`, Q0469 — size 32,
+/// SYNC scheduling): the MIRROR of the forward direction with the
+/// THREE sign/width inversions + the display-leg timing inversion:
+/// the SAME prologue arithmetic (offset + openRightAligned — the
+/// seven host-extracted f64 geometry params), the guard against the
+/// VERBATIM «boost» (null/"" pass), setAttribute «boost», the
+/// display legs («flex»/«none») SYNCHRONOUSLY BEFORE the deferred
+/// leg (the MIRROR contrast — the forward direction runs them
+/// INSIDE the rAF body), the `promiseDocumentFlushed` seam (the
+/// DIFFERENT deferral method — the B267 Box 'static precedent), the
+/// resizeTo BOOST width + the moveTo PLUS sign (−offset/+offset),
+/// and the `disableAllPickers()` TAIL (the source comment «Disable
+/// picker mode» — the LAST leg, AFTER the flush scheduling — probe
+/// B5). The get_element_by_id (FnMut ×3) / set_style_display (FnMut
+/// ×2) seams are NOT captured (all calls synchronous) → NO `'static`
+/// bounds; resize_to/move_to ARE captured → `'static`. Probe
+/// b268_probe.js B1–B7.
+#[allow(clippy::too_many_arguments)]
+pub fn on_code_back_button_pressed(
+    code_editor_width: f64,
+    boost_editor_width: f64,
+    opener_screen_x: f64,
+    opener_outer_width: f64,
+    editor_screen_x: f64,
+    editor_screen_y: f64,
+    editor_outer_height: f64,
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    get_attribute: impl FnOnce(u64, &str) -> Option<String>,
+    set_attribute: impl FnOnce(u64, &str, &str),
+    mut set_style_display: impl FnMut(u64, String),
+    promise_document_flushed: impl FnOnce(Box<dyn FnOnce() + 'static>),
+    resize_to: impl FnOnce(f64, f64) + 'static,
+    move_to: impl FnOnce(f64, f64) + 'static,
+    disable_all_pickers: impl FnOnce(),
+) {
+    // JS: const offset = this.#codeEditorWidth - this.#boostEditorWidth;
+    let offset = code_editor_width - boost_editor_width;
+    // JS: the SAME openRightAligned strict-< comparison (the
+    // mirrored prologue).
+    let open_right_aligned = opener_screen_x + opener_outer_width / 2.0 < editor_screen_x;
+    // JS: const windowElem = this.doc.getElementById("zenBoostWindow");
+    let window_elem = get_element_by_id("zenBoostWindow");
+    // JS: if (windowElem.getAttribute("editor") == "boost") { return; }
+    //     — the loose `==` against «boost» (null/"" pass).
+    if get_attribute(window_elem, "editor").as_deref() == Some("boost") {
+        return;
+    }
+    // JS: windowElem.setAttribute("editor", "boost");
+    set_attribute(window_elem, "editor", "boost");
+    // JS: this.doc.getElementById("zen-boost-editor-root").style.display
+    //     = "flex"; — SYNCHRONOUS (the MIRROR contrast: INSIDE the
+    //     rAF body for the forward direction — probe B3).
+    let editor_root = get_element_by_id("zen-boost-editor-root");
+    set_style_display(editor_root, "flex".to_string());
+    // JS: this.doc.getElementById("zen-boost-code-editor-root")
+    //     .style.display = "none";
+    let code_root = get_element_by_id("zen-boost-code-editor-root");
+    set_style_display(code_root, "none".to_string());
+    // JS: this.editorWindow.promiseDocumentFlushed(() => { ... }); —
+    // the DIFFERENT deferral method (the B267 Box 'static precedent).
+    promise_document_flushed(Box::new(move || {
+        // JS: this.editorWindow.resizeTo(this.#boostEditorWidth,
+        //     this.editorWindow.outerHeight); — the BOOST width
+        //     (the MIRROR: the forward direction resizes to CODE).
+        resize_to(boost_editor_width, editor_outer_height);
+        // JS: if (openRightAligned) { this.editorWindow.moveTo(
+        //     this.editorWindow.screenX + offset,
+        //     this.editorWindow.screenY); } — the PLUS sign
+        //     (the MIRROR: the forward direction MINUSes — probe B4).
+        if open_right_aligned {
+            move_to(editor_screen_x + offset, editor_screen_y);
+        }
+    }));
+    // JS: // Disable picker mode
+    //     this.disableAllPickers(); — the TAIL (the LAST leg —
+    //     probe B5; the param shadows the module-level DONE port —
+    //     the B169 convention).
+    disable_all_pickers();
+}
