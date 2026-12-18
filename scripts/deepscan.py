@@ -112,7 +112,12 @@ def main() -> int:
             scan_text(f, p.read_text(encoding="utf-8", errors="replace"), established, errs)
     if args.paths is not None or not args.files:
         cmd = ["git", "diff", args.ref, "--"] + (args.paths or [])
-        diff = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO).stdout
+        proc = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO)
+        if proc.returncode != 0:
+            # Иначе опечатка в --ref молча давала бы «ADDED-строк нет» + exit 0.
+            print(f"ОШИБКА: git diff failed (ref={args.ref}): {proc.stderr.strip()[:200]}")
+            errs.append(f"git diff ref {args.ref}")
+        diff = proc.stdout
         added = "\n".join(
             l[1:] for l in diff.splitlines()
             if l.startswith("+") and not l.startswith("+++")

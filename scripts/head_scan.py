@@ -114,8 +114,14 @@ def main() -> int:
             flags.append("skip")
         if h["q"] in seams:
             flags.append(f"seam:{seams[h['q']][:28]}")
-        print(f"#{h['rank']:>3} {h['q']} {h['name'][:26]:<26} {h['orig'].split('/')[-1][:30]:<30} "
-              f":{h['orig'].split(':')[-1]:<5} s{h['size']:<3} {' '.join(flags)}")
+        # Разделение файл:строка ДО усечения — иначе хвост «:723» рвётся на
+        # границе ширины (инцидент QA-раунда 4: «...mjs:7 :723»).
+        if ":" in h["orig"]:
+            orig_file, orig_line = h["orig"].rsplit(":", 1)
+        else:
+            orig_file, orig_line = h["orig"], "?"
+        print(f"#{h['rank']:>3} {h['q']} {h['name'][:26]:<26} {orig_file[-30:]:<30} "
+              f":{orig_line:<5} s{h['size']:<3} {' '.join(flags)}")
         shown += 1
         if shown >= args.top:
             break

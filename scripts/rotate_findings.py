@@ -132,10 +132,12 @@ def main() -> int:
         return 0
     print(f"перенести: {len(move)} секций (B{move[0]['num']:03d}–B{move[-1]['num']:03d})")
 
-    # Чанки по диапазонам номеров.
+    # Чанки по диапазонам номеров (min/max, а НЕ порядок в файле — иначе
+    # при неубывающем порядке секций терялись бы диапазоны; QA-раунд 4).
     ranges = []
-    lo = move[0]["num"]
-    while lo <= move[-1]["num"]:
+    lo = min(s["num"] for s in move)
+    hi = max(s["num"] for s in move)
+    while lo <= hi:
         ranges.append((lo, lo + args.chunk_size))
         lo += args.chunk_size
     payloads = {}
