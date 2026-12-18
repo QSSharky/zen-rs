@@ -1610,3 +1610,151 @@ pub fn on_mouse_move(
         }
     }
 }
+
+/// Clean-room carrier of the three `currentBoostData` member writes
+/// performed by `onColorOptionChange` (Q0489): `contrast` (:849),
+/// `brightness` (:852), `saturation` (:855). The BoostDataWrite
+/// precedent (Q0461): the three plain-property writes bundle into ONE
+/// seam call — plain-property writes have no observable interleaving
+/// (probe O8 witnesses the equivalence vs the per-statement JS order).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ColorOptionWrite {
+    /// Observed member `contrast` — the slider `.value` string (:849).
+    pub contrast: String,
+    /// Observed member `brightness` — the slider `.value` string (:852).
+    pub brightness: String,
+    /// Observed member `saturation` — the slider `.value` string (:855).
+    pub saturation: String,
+}
+
+/// Clean-room port: the color-option slider change handler
+/// (`onColorOptionChange()` — `src/zen/boosts/ZenBoostsEditor.mjs:848`,
+/// Q0489 — size 13, SYNC): reads the THREE slider `.value` strings
+/// (ids «zen-boost-color-contrast»/«zen-boost-color-brightness»/
+/// «zen-boost-color-saturation» — the VERBATIM PORT-SIDE literals) into
+/// `currentBoostData.contrast/brightness/saturation`, then
+/// `updateCurrentBoost()`. SEAMS: `get_element_by_id` ← the THREE
+/// getElementById legs (the B256 seam shape — literals port-side);
+/// `get_value` ← the THREE `.value` property reads (the handle flows
+/// from the lookup leg — probe O1 leg order get/read ×3);
+/// `apply_boost_data_write` ← the three member writes (ColorOptionWrite
+/// carrier — the BoostDataWrite precedent, probe O8); `update_current_boost`
+/// ← `this.updateCurrentBoost()` (Q0509 — DONE; the FnOnce() seam shape
+/// follows the Q0461 precedent — the port lacks the domain/boost_id/
+/// boost_data the DONE port needs, the host wires the full call). The
+/// THREE slider ids are the SAME literals as the mirror sibling
+/// update_color_control_slider_visuals (probe O6). The bound-handler
+/// host wiring: the three «input» listeners at :106-113. Probe
+/// b261_probe.js O1–O8.
+pub fn on_color_option_change(
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    mut get_value: impl FnMut(u64) -> String,
+    apply_boost_data_write: impl FnOnce(ColorOptionWrite),
+    update_current_boost: impl FnOnce(),
+) {
+    // JS: this.currentBoostData.contrast = this.doc.getElementById(
+    //     "zen-boost-color-contrast").value; — the THREE get+read legs
+    // keep source order (the id literals VERBATIM port-side; probe O1/O2).
+    let contrast_el = get_element_by_id("zen-boost-color-contrast");
+    let contrast = get_value(contrast_el);
+    let brightness_el = get_element_by_id("zen-boost-color-brightness");
+    let brightness = get_value(brightness_el);
+    let saturation_el = get_element_by_id("zen-boost-color-saturation");
+    let saturation = get_value(saturation_el);
+    // JS: the three member writes — bundled into the carrier seam (the
+    // BoostDataWrite convention; plain writes are unobservable — probe O8).
+    apply_boost_data_write(ColorOptionWrite {
+        contrast,
+        brightness,
+        saturation,
+    });
+    // JS: this.updateCurrentBoost(); — the TAIL (probe O4: LAST).
+    update_current_boost();
+}
+
+/// Clean-room port: the color-control slider visual updater
+/// (`updateColorControlSliderVisuals()` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:1384`, Q0504 — size 13, SYNC):
+/// the MIRROR of on_color_option_change — the three `currentBoostData`
+/// field values ride back onto the three sliders' `.value`. The three
+/// field values ride as PARAMETERS (the host-extract convention). Leg
+/// order (probe V1): ALL THREE getElementById legs FIRST (:1385-1391
+/// the consts), then the THREE `.value` writes (:1393-1395) — the id
+/// literals are the SAME three VERBATIM PORT-SIDE (the mirror witness,
+/// probe O6/V2). NO updateCurrentBoost tail (the body ends at :1396 —
+/// probe V5). SEAMS: `get_element_by_id` ← the THREE lookup legs;
+/// `set_value` ← the THREE `.value` writes (the mirror of the O
+/// sibling's read direction — probe V6). Probe b261_probe.js V1–V7.
+pub fn update_color_control_slider_visuals(
+    contrast: String,
+    brightness: String,
+    saturation: String,
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    mut set_value: impl FnMut(u64, &str),
+) {
+    // JS :1385-1391: the THREE getElementById legs FIRST (the consts;
+    // the id literals VERBATIM port-side — probe V1/V2).
+    let contrast_slider = get_element_by_id("zen-boost-color-contrast");
+    let brightness_slider = get_element_by_id("zen-boost-color-brightness");
+    let saturation_slider = get_element_by_id("zen-boost-color-saturation");
+    // JS :1393-1395: then the THREE `.value` writes — each field flows
+    // to ITS OWN slider (the pairing witness, probe V3).
+    set_value(contrast_slider, &contrast);
+    set_value(brightness_slider, &brightness);
+    set_value(saturation_slider, &saturation);
+}
+
+/// Clean-room port: the color-picker dot visual updater
+/// (`updateDot()` — `src/zen/boosts/ZenBoostsEditor.mjs:1015`, Q0493 —
+/// size 20, SYNC): the TWO querySelector legs («#zen-boost-color-picker-
+/// dot-primary»/«-secondary») resolve HOST-SIDE — the init_color_picker
+/// B256 precedent (the handles ride as parameters; the selector literals
+/// are host-wiring). The THREE field reads (`dotDistance`/`dotAngleDeg`/
+/// `secondaryDotAngleDegDelta`) ride as PARAMETERS (the host-extract
+/// convention); the `?? 0` NULLISH default is PORT-SIDE (probe D4 —
+/// undefined/null/absent all ride as None). The TWO setProperty legs —
+/// primary FIRST (:1026), secondary SECOND (:1030) — carry the CSS
+/// literal «--zen-theme-picker-dot-color» VERBATIM PORT-SIDE ×2 (probe
+/// D2) + the TWO hsl templates PORT-SIDE (probe D3): lightness 55% vs
+/// 20%; the delta rides on the ANGLE only (never the distance). The
+/// f64 Display == the JS number-to-string for finite values (the B259
+/// precedent — probe D5 pins the exact IEEE products/sums); NaN flows
+/// as «NaN» (REACHABLE: radius=0 → 0/0 — probe D6); ±Inf and -0 are
+/// UNREACHABLE in the domain (the distance clamp :949 keeps
+/// dotDistance ∈ [0,1]; +0.0 % 360 = +0.0 — the -0 template divergence
+/// is documented, not ported). Probe b261_probe.js D1–D7.
+pub fn update_dot(
+    dot_distance: f64,
+    dot_angle_deg: f64,
+    secondary_dot_angle_deg_delta: Option<f64>,
+    dot: u64,
+    dot_sec: u64,
+    mut set_property: impl FnMut(u64, &str, &str),
+) {
+    // JS: const secondaryDotAngleDelta = this.currentBoostData
+    //     .secondaryDotAngleDegDelta ?? 0; — the NULLISH default
+    // PORT-SIDE (probe D4).
+    let secondary_delta = secondary_dot_angle_deg_delta.unwrap_or(0.0);
+    // JS: dot.style.setProperty("--zen-theme-picker-dot-color",
+    //     `hsl(${dotAngleDeg}deg, ${dotDistance * 100}%, 55%)`); — the
+    // FIRST leg (primary; probe D1); the template VERBATIM port-side
+    // (the f64 Display == JS number-to-string — probe D5).
+    set_property(
+        dot,
+        "--zen-theme-picker-dot-color",
+        &format!("hsl({dot_angle_deg}deg, {}%, 55%)", dot_distance * 100.0),
+    );
+    // JS: dotSec.style.setProperty("--zen-theme-picker-dot-color",
+    //     `hsl(${dotAngleDeg + secondaryDotAngleDelta}deg,
+    //      ${dotDistance * 100}%, 20%)`); — the SECOND leg (secondary;
+    // probe D1/D3: the delta on the ANGLE, the lightness 20%).
+    set_property(
+        dot_sec,
+        "--zen-theme-picker-dot-color",
+        &format!(
+            "hsl({}deg, {}%, 20%)",
+            dot_angle_deg + secondary_delta,
+            dot_distance * 100.0
+        ),
+    );
+}
