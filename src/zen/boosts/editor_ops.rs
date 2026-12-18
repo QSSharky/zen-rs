@@ -1758,3 +1758,177 @@ pub fn update_dot(
         ),
     );
 }
+
+/// Clean-room port: the text-case toggle button visual updater
+/// (`updateCaseButtonVisuals()` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:1271`, Q0501 — size 27, SYNC):
+/// the case-button styling — the `case-mode` attribute FIRST, then the
+/// switch on the text-case override value. Leg order (probe C1/C4):
+/// the TWO getElementById legs (the consts; the id literals
+/// "zen-boost-case"/"zen-boost-case-text" VERBATIM PORT-SIDE), then
+/// the case-mode write (the raw field value passes through — probe
+/// C3), then the arm's mode write + display write. The switch arm
+/// literals VERBATIM PORT-SIDE: "uppercase" → orange, "lowercase" →
+/// orange-red, "capitalize" → red (display "none"), default → none +
+/// display "initial" (probe C2). QUIRK (probe C5): the doc comment
+/// (:1268-1269) says «none, upper, or lower» — but the switch cases
+/// are the FULL words «uppercase»/«lowercase»/«capitalize»: the
+/// values "upper"/"lower" FALL TO DEFAULT (the witness — the port
+/// keeps the switch structure, not the comment). The field value
+/// rides as a PARAMETER (the host-extract convention — the string
+/// switch); the display write form follows the welcome_ops
+/// set_style_display precedent ((u64, String)). Probe b264_probe.js
+/// C1–C7.
+pub fn update_case_button_visuals(
+    text_case_override: &str,
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    mut set_attribute: impl FnMut(u64, &str, &str),
+    mut set_style_display: impl FnMut(u64, String),
+) {
+    // JS :1272-1273: the TWO getElementById legs FIRST (the consts).
+    let case_button = get_element_by_id("zen-boost-case");
+    let case_text = get_element_by_id("zen-boost-case-text");
+    // JS :1274-1277: the case-mode write — the raw value passthrough.
+    set_attribute(case_button, "case-mode", text_case_override);
+    // JS :1279-1297: the switch — an if/else chain with the same
+    // string-equality semantics; the default arm is the else.
+    if text_case_override == "uppercase" {
+        set_attribute(case_button, "mode", "orange");
+        set_style_display(case_text, "none".to_string());
+    } else if text_case_override == "lowercase" {
+        set_attribute(case_button, "mode", "orange-red");
+        set_style_display(case_text, "none".to_string());
+    } else if text_case_override == "capitalize" {
+        set_attribute(case_button, "mode", "red");
+        set_style_display(case_text, "none".to_string());
+    } else {
+        set_attribute(case_button, "mode", "none");
+        set_style_display(case_text, "initial".to_string());
+    }
+}
+
+/// Clean-room port: the size-button visual updater
+/// (`updateSizeButtonVisuals()` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:1303`, Q0502 — size 36, SYNC):
+/// the size-button styling — the numeric switch on the size override
+/// value, then the UNCONDITIONAL percentage tail. Leg order (probe
+/// S1/S6): the THREE getElementById legs (the consts; the id
+/// literals "zen-boost-size"/"zen-boost-size-text"/"zen-boost-size-value"
+/// VERBATIM PORT-SIDE), then the switch arm legs, then the tail setHTML.
+/// QUIRK 1 (probe S3): the switch has NO default — values outside the
+/// five arms produce NO mode/display legs (the fall-through). The five
+/// arm literals VERBATIM PORT-SIDE (probe S2): 1 → none + initial/none,
+/// 1.1 → orange, 1.25 → orange-red, 1.5 → red, 0.9 → blue (the arm
+/// display pattern: text "none", value "initial" — EXCEPT arm 1:
+/// text "initial", value "none"). QUIRK 2 (probe S5): the comparisons
+/// are EXACT f64 equality (JS `case` uses ===): 1.1000000000000001 IS
+/// the 1.1 arm (it rounds to the same double); a non-arm value like
+/// 1.2 falls through. QUIRK 3 (probe S4): the tail is UNCONDITIONAL —
+/// `${Math.round(sizeOverride * 100)}%` — for EVERY value including
+/// fall-throughs (exact IEEE strings pinned from Node; positive domain
+/// — half-up == half-away, the Rust .round() convention). The field
+/// value rides as an f64 PARAMETER. Probe b264_probe.js S1–S7.
+pub fn update_size_button_visuals(
+    size_override: f64,
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    mut set_attribute: impl FnMut(u64, &str, &str),
+    mut set_style_display: impl FnMut(u64, String),
+    mut set_html: impl FnMut(u64, String),
+) {
+    // JS :1304-1306: the THREE getElementById legs FIRST (the consts).
+    let size_button = get_element_by_id("zen-boost-size");
+    let size_text = get_element_by_id("zen-boost-size-text");
+    let size_value = get_element_by_id("zen-boost-size-value");
+    // JS :1308-1334: the switch — an if/else chain with EXACT f64
+    // equality (the JS === semantics); NO else arm (the fall-through
+    // quirk — unmatched values produce no legs).
+    if size_override == 1.0 {
+        set_attribute(size_button, "mode", "none");
+        set_style_display(size_text, "initial".to_string());
+        set_style_display(size_value, "none".to_string());
+    } else if size_override == 1.1 {
+        set_attribute(size_button, "mode", "orange");
+        set_style_display(size_text, "none".to_string());
+        set_style_display(size_value, "initial".to_string());
+    } else if size_override == 1.25 {
+        set_attribute(size_button, "mode", "orange-red");
+        set_style_display(size_text, "none".to_string());
+        set_style_display(size_value, "initial".to_string());
+    } else if size_override == 1.5 {
+        set_attribute(size_button, "mode", "red");
+        set_style_display(size_text, "none".to_string());
+        set_style_display(size_value, "initial".to_string());
+    } else if size_override == 0.9 {
+        set_attribute(size_button, "mode", "blue");
+        set_style_display(size_text, "none".to_string());
+        set_style_display(size_value, "initial".to_string());
+    }
+    // JS :1335-1337: the UNCONDITIONAL tail — Math.round(x*100) with
+    // the "%" suffix; .round() on the positive size domain matches
+    // JS Math.round (half-up == half-away).
+    set_html(size_value, format!("{}%", (size_override * 100.0).round()));
+}
+
+/// Clean-room port: the toggle-buttons visual updater
+/// (`updateButtonToggleVisuals()` —
+/// `src/zen/boosts/ZenBoostsEditor.mjs:1344`, Q0503 — size 36, SYNC):
+/// the four classList blocks — magic-theme (:1350), smart-invert
+/// (:1356), disable (:1362), gradient (:1371) — in source order (probe
+/// T6; the class handles do NOT follow get order — the T2 witness).
+/// Leg order (probe T1): the THREE getElementById legs FIRST (invert
+/// :1345, disable :1346, magic-theme :1347 — the id literals
+/// "zen-boost-invert"/"zen-boost-disable"/"zen-boost-magic-theme"
+/// VERBATIM PORT-SIDE), then the FOUR if/else blocks. The gradient
+/// querySelector (:1348 — ".zen-boost-color-picker-gradient") is
+/// HOST-SIDE (the init_color_picker B256 precedent — the handle rides
+/// as a PARAMETER; the selector is documented host-wiring). The three
+/// field reads ride as bool PARAMETERS. QUIRK (probe T3): the THIRD
+/// block's condition is INVERTED — !enableColorBoost ADDs the
+/// "zen-boost-button-active-transparent" class (else removes). The
+/// gradient block's condition is the disjunction !enable || auto
+/// (probe T4). The class literals VERBATIM PORT-SIDE (probe T5):
+/// "zen-boost-button-active" ×2 blocks, "zen-boost-button-active-
+/// transparent", "zen-boost-panel-disabled". The add/remove seam
+/// forms follow the manager_lifecycle precedent ((u64, &str); FnMut —
+/// four call sites worst-case each). Probe b264_probe.js T1–T7.
+pub fn update_button_toggle_visuals(
+    auto_theme: bool,
+    smart_invert: bool,
+    enable_color_boost: bool,
+    gradient: u64,
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    mut add_class: impl FnMut(u64, &str),
+    mut remove_class: impl FnMut(u64, &str),
+) {
+    // JS :1345-1347: the THREE getElementById legs FIRST (the consts).
+    let invert_button = get_element_by_id("zen-boost-invert");
+    let disable_button = get_element_by_id("zen-boost-disable");
+    let auto_theme_button = get_element_by_id("zen-boost-magic-theme");
+    // JS :1350-1354: the magic-theme block (autoTheme condition).
+    if auto_theme {
+        add_class(auto_theme_button, "zen-boost-button-active");
+    } else {
+        remove_class(auto_theme_button, "zen-boost-button-active");
+    }
+    // JS :1356-1360: the smart-invert block (the SAME active class
+    // on the INVERT handle).
+    if smart_invert {
+        add_class(invert_button, "zen-boost-button-active");
+    } else {
+        remove_class(invert_button, "zen-boost-button-active");
+    }
+    // JS :1362-1366: the disable block — INVERTED condition
+    // (!enable ADDs the transparent class).
+    if !enable_color_boost {
+        add_class(disable_button, "zen-boost-button-active-transparent");
+    } else {
+        remove_class(disable_button, "zen-boost-button-active-transparent");
+    }
+    // JS :1368-1378: the gradient block — the disjunction condition
+    // (the grayscale effect when boost disabled OR theme automatic).
+    if !enable_color_boost || auto_theme {
+        add_class(gradient, "zen-boost-panel-disabled");
+    } else {
+        remove_class(gradient, "zen-boost-panel-disabled");
+    }
+}

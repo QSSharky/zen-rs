@@ -33,9 +33,10 @@ pub use editor_ops::{
     on_toggle_invert, on_update_code_button_visual, on_update_picker_button_visual,
     on_update_picker_observer, on_update_zap_button_visual, on_update_zap_value,
     on_zap_button_pressed, open_advanced_color_options, remove_picker_observer, reset_boost,
-    resolve_font_slot, save_boost, to_xy, uninit_color_picker, update_color_control_slider_visuals,
-    update_color_scheme, update_current_boost, update_dot, zen_boosts_parent, BoostDataWrite,
-    ColorOptionWrite, FontClickEvent, OpenerThemePicker, ToggleZapModePayload,
+    resolve_font_slot, save_boost, to_xy, uninit_color_picker, update_button_toggle_visuals,
+    update_case_button_visuals, update_color_control_slider_visuals, update_color_scheme,
+    update_current_boost, update_dot, update_size_button_visuals, zen_boosts_parent,
+    BoostDataWrite, ColorOptionWrite, FontClickEvent, OpenerThemePicker, ToggleZapModePayload,
     PICKER_MODE_TOGGLE_QUERY, ZAP_MODE_TOGGLE_QUERY,
 };
 pub use lib::ZenBoostsManager;
