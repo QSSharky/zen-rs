@@ -4,6 +4,8 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 
+use crate::zen::spaces::color_compositing::js_round;
+
 /// Pure data carrier of the observed `boost` argument shape
 /// (`ZenBoostShareDialog.mjs:32` doc comment: "The boost: { id, domain,
 /// boostEntry }"). Field names observed in the doc comment; field types
@@ -498,4 +500,134 @@ pub fn on_get_pressed(
     // JS: this.args.added = true; — the dialog args OUT-PARAM write (the
     // B253 receiveBoost sibling reads it — the lifecycle closes; probe G4).
     set_args_added();
+}
+
+// --- B255: the ShareDialog dom trio (Q0444/Q0440/Q0434)
+// --- (user-confirmed «Share-трио + requestDraw»; the B253 «Share-трио»
+// --- precedent — the SAME module/family, сёстры DONE в этом файле).
+
+/// Clean-room port: the left-pane button handler
+/// (`onLeftPaneButtonClick()` — `src/zen/boosts/ZenBoostShareDialog.mjs:498`,
+/// Q0444 — size 5, SYNC): `this.isPaneFlipped = !this.isPaneFlipped;
+/// this.$(".zbs-pane").setAttribute("flipped", this.isPaneFlipped);
+/// this.updatePaneButtonStyle();` — the FLIP toggle is PORT-SIDE logic (the
+/// B253 on_right_pane_button_click SIBLING reads the SAME state — the
+/// mirror pair: the right button branches on it, the left flips it); the
+/// setAttribute VALUE is the NEW state (the assignment precedes the read —
+/// the order witness, probe L3); the attribute name «flipped» VERBATIM
+/// PORT-SIDE; the `$` selector is HOST-SIDE (the pane handle rides as u64 —
+/// the on_boost_info_button_pressed precedent); updatePaneButtonStyle is a
+/// SEAM (the Q0446 queued method — the host wires it; probe L4/L5); the
+/// WRITTEN-STATE return (the B251 convention): the new flip state for the
+/// host to store (the right-button sibling reads it back).
+pub fn on_left_pane_button_click(
+    is_pane_flipped: bool,
+    pane: u64,
+    set_attribute: impl FnOnce(u64, &str, bool),
+    update_pane_button_style: impl FnOnce(),
+) -> bool {
+    // JS: this.isPaneFlipped = !this.isPaneFlipped; — the toggle (probe
+    // L1/L2).
+    let next = !is_pane_flipped;
+    // JS: this.$(".zbs-pane").setAttribute("flipped", this.isPaneFlipped);
+    // — the NEW state rides (probe L3); the literal VERBATIM port-side.
+    set_attribute(pane, "flipped", next);
+    // JS: this.updatePaneButtonStyle(); — LAST leg, UNCONDITIONAL (probe
+    // L4; the Q0446 queued method = seam).
+    update_pane_button_style();
+    // The written-state return (the B251 convention): the new flip state.
+    next
+}
+
+/// Clean-room port: the signature length reader
+/// (`getSignatureLength()` — `src/zen/boosts/ZenBoostShareDialog.mjs:457`,
+/// Q0440 — size 7, SYNC): `let longest = 0; for (const path of
+/// this.doc.querySelectorAll(".zbs-signature path")) { longest = Math.max
+/// (longest, path.getTotalLength()); } return Math.round(longest);` — the
+/// fold SEED 0 is PORT-SIDE (the negatives are clamped by the seed — probe
+/// G3/G3b); the JS NaN-POISONING max is the local `js_max` helper (the
+/// draw_screenshot sibling precedent — Rust `f64::max` returns the non-NaN
+/// operand instead, the divergence modeled away; probe G4); the
+/// «.zbs-signature path» selector is HOST-SIDE (the path COUNT + the
+/// per-index length ride as the seam — the for_each element-count precedent,
+/// `zap_overlay_ops.rs:48`); `Math.round` mirrors the JS semantics via the
+/// crate-wide `js_round` helper (the color_compositing.rs:26 precedent —
+/// Rust `f64::round` diverges on ties; probe G5).
+pub fn get_signature_length(
+    path_count: usize,
+    mut get_total_length: impl FnMut(usize) -> f64,
+) -> f64 {
+    // JS: let longest = 0; — the fold seed (probe G3).
+    let mut longest = 0.0;
+    // JS: for (const path of this.doc.querySelectorAll(...)) { longest =
+    //     Math.max(longest, path.getTotalLength()); } — the fold in NodeList
+    // order (probe G6); the NaN-poisoning max (probe G4).
+    for i in 0..path_count {
+        longest = js_max(longest, get_total_length(i));
+    }
+    // JS: return Math.round(longest); — the JS rounding semantics (probe G5).
+    js_round(longest)
+}
+
+/// Clean-room port: the signature initializer
+/// (`initSignature()` — `src/zen/boosts/ZenBoostShareDialog.mjs:369`, Q0434
+/// — size 10, SYNC): `const svg = this.$(".zbs-signature"); this.doc
+/// .addEventListener("mouseup", () => this.signatureMouseUp()); svg
+/// .addEventListener("mousedown", event => this.signatureMouseDown(event));
+/// svg.addEventListener("mousemove", event => this.signatureMouseMove(event));
+/// this.win.requestAnimationFrame(() => { const rect = svg.getBoundingClientRect
+/// (); svg.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`); });`
+/// — the THREE registrations in order (probe I1) with the TWO targets kept
+/// apart — mouseup rides on DOC, mousedown/mousemove on SVG (the target
+/// witness, probe I2/I6); the THREE event literals VERBATIM PORT-SIDE
+/// (probe I3); the mouseup body is the NO-ARG passthrough (the Q0437 DONE
+/// port — the host wires it), mousedown/mousemove are the EVENT-HANDLE
+/// passthroughs (the Q0436/Q0438 queued methods = seams); the rAF schedule
+/// leg precedes the callback body (probe I5 — the folders_ops rAF precedent,
+/// `folders_ops.rs:87`: the Box<dyn FnOnce> modelling); the viewBox template
+/// «0 0 ${w} ${h}» VERBATIM PORT-SIDE (probe I4). The passthrough
+/// wrappers below are the ORIGINAL arrow witnesses (`() => this
+/// .signatureMouseUp()` etc.) — clippy's redundant-closure lint is
+/// silenced so the witnesses stay (the B252 #[allow] precedent).
+#[allow(clippy::too_many_arguments)]
+#[allow(clippy::redundant_closure)]
+pub fn init_signature(
+    svg: u64,
+    doc: u64,
+    signature_mouse_up: impl FnOnce() + 'static,
+    signature_mouse_down: impl FnOnce(u64) + 'static,
+    signature_mouse_move: impl FnOnce(u64) + 'static,
+    add_doc_mouseup_listener: impl FnOnce(u64, &str, Box<dyn FnOnce() + 'static>),
+    mut add_svg_mouse_listener: impl FnMut(u64, &str, Box<dyn FnOnce(u64) + 'static>),
+    request_animation_frame: impl FnOnce(Box<dyn FnOnce() + 'static>),
+    get_bounding_client_rect: impl FnOnce(u64) -> (f64, f64) + 'static,
+    set_viewbox_attribute: impl FnOnce(u64, &str) + 'static,
+) {
+    // JS: this.doc.addEventListener("mouseup", () => this.signatureMouseUp
+    //     ()); — the mouseup rides on DOC (probe I2), the no-arg body
+    // (probe I3; the Q0437 DONE port host-wired).
+    add_doc_mouseup_listener(doc, "mouseup", Box::new(move || signature_mouse_up()));
+    // JS: svg.addEventListener("mousedown", event => this.signatureMouseDown
+    //     (event)); — the SVG target + the event passthrough (probe I6).
+    add_svg_mouse_listener(
+        svg,
+        "mousedown",
+        Box::new(move |event| signature_mouse_down(event)),
+    );
+    // JS: svg.addEventListener("mousemove", event => this.signatureMouseMove
+    //     (event)); — the SAME seam, the SECOND literal (probe I3).
+    add_svg_mouse_listener(
+        svg,
+        "mousemove",
+        Box::new(move |event| signature_mouse_move(event)),
+    );
+    // JS: this.win.requestAnimationFrame(() => { ... }); — the schedule leg
+    // FIRST (probe I5; the folders_ops Box precedent).
+    request_animation_frame(Box::new(move || {
+        // JS: const rect = svg.getBoundingClientRect();
+        let (width, height) = get_bounding_client_rect(svg);
+        // JS: svg.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`
+        //     ); — the template VERBATIM port-side (probe I4).
+        set_viewbox_attribute(svg, &format!("0 0 {width} {height}"));
+    }));
 }

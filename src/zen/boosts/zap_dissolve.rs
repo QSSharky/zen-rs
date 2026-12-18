@@ -353,3 +353,31 @@ pub fn compile_shader(
     // JS: return shader; — the success path (probe S1).
     Some(shader)
 }
+
+// --- B255: the ZenZapDissolve #requestDraw leg (Q0636)
+// --- (user-confirmed «Share-трио + requestDraw»; the SAME file as the
+// --- B254 compile_shader port — the WebGL family).
+
+/// Clean-room port: the animation-frame scheduler
+/// (`#requestDraw()` — `src/zen/boosts/ZenZapDissolve.sys.mjs:441`, Q0636
+/// — size 3, SYNC): `this.#rafId = this.window.requestAnimationFrame(t =>
+/// this.#draw(t));` — the SINGLE schedule leg (the folders_ops rAF
+/// precedent, `folders_ops.rs:87`: the Box<dyn FnOnce> modelling); the
+/// arrow wrapper `t => this.#draw(t)` is the port-side passthrough (the
+/// timestamp flows through — probe R3/R5); the draw body is NOT called at
+/// schedule time (probe R2 — the host runs it on the frame); the
+/// WRITTEN-STATE return (the B251 convention): the rAF handle rides back
+/// so the host stores it in `#rafId` (the cancel legs at `:585`/`:621`
+/// read it — probe R1/R7). The wrapper below is the ORIGINAL arrow
+/// witness (`t => this.#draw(t)`) — clippy's redundant-closure lint is
+/// silenced so the witness stays (the B252 #[allow] precedent).
+#[allow(clippy::redundant_closure)]
+pub fn request_draw(
+    draw: impl FnOnce(f64) + 'static,
+    request_animation_frame: impl FnOnce(Box<dyn FnOnce(f64) + 'static>) -> u64,
+) -> u64 {
+    // JS: this.#rafId = this.window.requestAnimationFrame(t => this.#draw
+    //     (t)); — the schedule leg; the wrapper passes the timestamp through
+    // (probe R2/R3); the handle return feeds the #rafId store (probe R1).
+    request_animation_frame(Box::new(move |t| draw(t)))
+}

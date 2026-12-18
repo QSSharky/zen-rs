@@ -75,18 +75,18 @@ pub use selector_ops::{
 // attribution use.)
 pub use share_dialog::{
     add_event_listener, boost_data, build_smooth_path, distance, draw_screenshot,
-    mouse_to_signature_coords, on_boost_info_button_pressed, on_get_pressed,
-    on_right_pane_button_click, signature_mouse_up, DragDispatchDisposition, DragPointerEvent,
-    PanState, ShareBoostData, ShareBoostEntry, ShareDialogBoost, SignaturePath, SignaturePoint,
-    SignatureState,
+    get_signature_length, init_signature, mouse_to_signature_coords, on_boost_info_button_pressed,
+    on_get_pressed, on_left_pane_button_click, on_right_pane_button_click, signature_mouse_up,
+    DragDispatchDisposition, DragPointerEvent, PanState, ShareBoostData, ShareBoostEntry,
+    ShareDialogBoost, SignaturePath, SignaturePoint, SignatureState,
 };
 pub use zap_bar_ops::{
     close_find_bar, on_hover, on_unhover, send, will_update, ZapBarHoverPayload, ZapBarState,
     ZEN_BOOST_ZAP_BAR_HOVER_MESSAGE, ZEN_BOOST_ZAP_BAR_UNHOVER_MESSAGE,
 };
 pub use zap_dissolve::{
-    animated_position, compile_shader, hash1, hash2, hash3, mix1, particle_pixel_pos, rotate2_d,
-    set_uniform1f, to_ndc, GlVec2, GlVec4, Mat2, Shader, UniformLocation,
+    animated_position, compile_shader, hash1, hash2, hash3, mix1, particle_pixel_pos, request_draw,
+    rotate2_d, set_uniform1f, to_ndc, GlVec2, GlVec4, Mat2, Shader, UniformLocation,
 };
 pub use zap_overlay_ops::{
     cancel_zap, end_zap_preview, for_each, handle_event, handle_select_component_select, mode,
