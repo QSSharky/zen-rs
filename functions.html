@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1131</span> <span class="badge pending">NOT_STARTED 1702</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1133</span> <span class="badge pending">NOT_STARTED 1700</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -126,9 +126,9 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0460</td><td>appendCode</td><td><span class="badge done">DONE</span></td><td>zen/boosts:315</td><td>315</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0461</td><td>onCodeEditorChange</td><td><span class="badge done">DONE</span></td><td>zen/boosts:334</td><td>334</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0462</td><td>onUpdateCodeButtonVisual</td><td><span class="badge done">DONE</span></td><td>zen/boosts:344</td><td>344</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0463</td><td>commonFonts</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:356</td><td>356</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0463</td><td>commonFonts</td><td><span class="badge done">DONE</span></td><td>zen/boosts:356</td><td>356</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0464</td><td>resolveFontSlot</td><td><span class="badge done">DONE</span></td><td>zen/boosts:431</td><td>431</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0465</td><td>initFonts</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:453</td><td>453</td><td>complex</td><td>-</td></tr>
+<tr><td>Q0465</td><td>initFonts</td><td><span class="badge done">DONE</span></td><td>zen/boosts:453</td><td>453</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0466</td><td>fetchFontList</td><td><span class="badge done">DONE</span></td><td>zen/boosts:508</td><td>508</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0467</td><td>onCodeButtonPressed</td><td><span class="badge done">DONE</span></td><td>zen/boosts:519</td><td>519</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0468</td><td>onShareBoostPressed</td><td><span class="badge done">DONE</span></td><td>zen/boosts:549</td><td>549</td><td>easy</td><td>-</td></tr>
