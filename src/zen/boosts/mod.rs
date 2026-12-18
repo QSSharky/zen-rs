@@ -47,7 +47,7 @@ pub use manager_ops::{
     create_domain_entry, create_new_boost, delete_domain_entry, get_active_boost_id,
     get_domain_entry, get_empty_boost_entry, get_or_create_domain_entry, is_safe_shared_selector,
     is_valid_shared_domain, load_active_boost_from_store, load_boost_from_store,
-    load_boosts_from_store, notify, read_boost_css, read_boosts_from_store,
+    load_boosts_from_store, notify, read_boost_css, read_boosts_from_store, receive_boost,
     registered_boost_for_domain, remove_zap_selector_to_active, save_boost_to_store,
     selectors_for_mode, share_boost, sync_all_boosts_to_backend, update_boost,
     update_boost_size_override, url, write_boost_css, BoostEntry, CreatedBoost, DomainBoost,
@@ -74,7 +74,8 @@ pub use selector_ops::{
 // full module paths — exactly what the test binaries and the audit
 // attribution use.)
 pub use share_dialog::{
-    add_event_listener, boost_data, build_smooth_path, distance, signature_mouse_up,
+    add_event_listener, boost_data, build_smooth_path, distance, draw_screenshot,
+    mouse_to_signature_coords, on_right_pane_button_click, signature_mouse_up,
     DragDispatchDisposition, DragPointerEvent, PanState, ShareBoostData, ShareBoostEntry,
     ShareDialogBoost, SignaturePath, SignaturePoint, SignatureState,
 };

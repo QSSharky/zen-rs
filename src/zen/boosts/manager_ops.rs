@@ -1457,3 +1457,63 @@ pub fn write_boost_css(
     let css_text = css.expect("guard: falsy css returned earlier");
     write_utf8(&save_path, css_text);
 }
+
+// --- B253: the ZenBoostsManager receive-lifecycle leg (Q0564)
+// --- (user-confirmed «Share-трио + receiveBoost»; the ShareDialog trio
+// --- lives in share_dialog.rs).
+
+/// Clean-room port: the shared-boost receive orchestrator
+/// (`async receiveBoost(parentWindow, shared, author = null)` —
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:836`, Q0564 — size 16):
+/// `if (!this.isValidSharedDomain(shared?.domain)) { return false; } const
+/// args = { parentWindow, shared, author, added: false }; await parentWindow
+/// .gDialogBox.open("chrome://browser/content/zen-components/windows/zen
+/// -boost-receive.xhtml", args); if (args.added) { parentWindow.gZenUIManager
+/// .openAndChangeToTab(`https://${shared.domain}/`); } return args.added;` —
+/// the guard consumes the OPTIONAL-CHAIN value `shared?.domain` (None = the
+/// chain yielded undefined — the host's `is_valid_shared_domain` (Q0563 DONE)
+/// decides, wired as a seam); the default parameter `author = null` models as
+/// `Option<&str>` (None = absent → the JS null); the chrome URL literal is
+/// VERBATIM PORT-SIDE; the ARGS OBJECT is the OUT-PARAM MUTATION: the dialog
+/// mutates `args.added` DURING the await — the open seam RETURNS the final
+/// written state (the B251 written-state convention — the live-mutation
+/// model); the URL template `https://${shared.domain}/` is port-side
+/// (format! — the B247 url / B251 css template precedent; the guard proved
+/// the domain a valid string, so the member is present); the awaits are
+/// HOST-SIDE (the seam is the resolved call).
+pub fn receive_boost(
+    shared_domain: Option<&str>,
+    parent_window: u64,
+    shared_handle: u64,
+    author: Option<&str>,
+    is_valid_shared_domain: impl FnOnce(Option<&str>) -> bool,
+    open_dialog: impl FnOnce(u64, &str, u64, Option<&str>) -> bool,
+    open_and_change_to_tab: impl FnOnce(&str),
+) -> bool {
+    // JS: if (!this.isValidSharedDomain(shared?.domain)) { return false; }
+    // — the guard on the optional-chain value (probe R2/R6; the Q0563
+    // DONE port host-wired).
+    if !is_valid_shared_domain(shared_domain) {
+        return false;
+    }
+    // JS: const args = { parentWindow, shared, author, added: false };
+    //     await parentWindow.gDialogBox.open("chrome://...xhtml", args);
+    // — the args members ride the seam; the dialog MUTATES args.added
+    // during the await; the seam returns the FINAL written state (probe
+    // R3/R7; the B251 written-state convention).
+    let added = open_dialog(
+        parent_window,
+        "chrome://browser/content/zen-components/windows/zen-boost-receive.xhtml",
+        shared_handle,
+        author,
+    );
+    // JS: if (args.added) { parentWindow.gZenUIManager.openAndChangeToTab(
+    //     `https://${shared.domain}/`); } — the template port-side; the
+    // guard proved the domain present (the expect is guard-backed).
+    if added {
+        let domain = shared_domain.expect("guard: valid shared domain present");
+        open_and_change_to_tab(&format!("https://{domain}/"));
+    }
+    // JS: return args.added; — the SAME written state (probe R1/R5).
+    added
+}

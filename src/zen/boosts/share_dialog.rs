@@ -234,3 +234,178 @@ pub fn observe(_subject: u64, topic: &str, win_close: impl FnOnce()) {
         win_close();
     }
 }
+
+// --- B253: the ShareDialog trio (Q0443/Q0445/Q0427)
+// --- (user-confirmed «Share-трио + receiveBoost»; the Q0564 leg lives in
+// --- manager_ops.rs).
+
+/// JS `Math.max`: NaN poisons the result. Rust `f64::max` returns the
+/// non-NaN operand instead — the divergence is modeled away here (the
+/// `js_min` sibling precedent — `src/zen/welcome/startup.rs:285`).
+fn js_max(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.max(b)
+    }
+}
+
+/// JS `Math.min`: NaN poisons the result — the `js_max` sibling
+/// (`src/zen/welcome/startup.rs:285` precedent).
+fn js_min(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.min(b)
+    }
+}
+
+/// Clean-room port: the pointer-to-SVG coordinate mapper
+/// (`mouseToSignatureCoords(event)` — `src/zen/boosts/ZenBoostShareDialog.mjs:483`,
+/// Q0443 — size 12, SYNC): `const svg = this.$(".zbs-signature"); const rect =
+/// svg.getBoundingClientRect(); const [, , width, height] = svg.getAttribute
+/// ("viewBox").split(" ").map(parseFloat); return { x: (event.clientX - rect
+/// .left) * (width / rect.width), y: (event.clientY - rect.top) * (height /
+/// rect.height) };` — the `$` query and the rect read are HOST-SIDE (the DOM
+/// effects host-seam convention — the add_event_listener doc); the DESTRUCTURING
+/// QUIRK is port-side: `[, , width, height]` SKIPS the first TWO viewBox parts
+/// (the "minX minY" origin pair — probe M2); the split-on-single-space + index
+/// selection + the per-part parse are port-side (the parse itself HOST-SIDE —
+/// the spaces.rs:606 parseFloat precedent — the seam receives the raw part
+/// strings); a MISSING part (a short viewBox) models JS `parseFloat(undefined)`
+/// = NaN (probe M5); the double-space split keeps the EMPTY part → the host
+/// parse of "" yields NaN (probe M6); the arithmetic is IEEE f64 (zero rect
+/// width → Infinity, probe M7; 0×Infinity → NaN, probe M7b). The signature
+/// family sibling: `distance` (:141 DONE) + `signature_mouse_up` (:201 DONE).
+#[allow(clippy::too_many_arguments)]
+pub fn mouse_to_signature_coords(
+    client_x: f64,
+    client_y: f64,
+    rect_left: f64,
+    rect_top: f64,
+    rect_width: f64,
+    rect_height: f64,
+    view_box: &str,
+    parse_part: impl Fn(&str) -> f64,
+) -> (f64, f64) {
+    // JS: const [, , width, height] = svg.getAttribute("viewBox").split(" ")
+    //     .map(parseFloat); — the destructuring SKIPS parts 0/1 (probe M2);
+    // a missing part → JS parseFloat(undefined) = NaN (probe M5).
+    let parts: Vec<&str> = view_box.split(' ').collect();
+    let width = parts.get(2).map(|p| parse_part(p)).unwrap_or(f64::NAN);
+    let height = parts.get(3).map(|p| parse_part(p)).unwrap_or(f64::NAN);
+    // JS: x: (event.clientX - rect.left) * (width / rect.width) — the
+    // offset-then-scale arithmetic (probe M1/M3/M4).
+    let x = (client_x - rect_left) * (width / rect_width);
+    let y = (client_y - rect_top) * (height / rect_height);
+    (x, y)
+}
+
+/// Clean-room port: the right-pane button handler
+/// (`onRightPaneButtonClick(event)` — `src/zen/boosts/ZenBoostShareDialog.mjs:504`,
+/// Q0445 — size 15, SYNC): `if (!this.isPaneFlipped) { this.$
+/// ("#zbs-screenshot-menu").openPopup(event.currentTarget, "after_end", 0, 4);
+/// return; } if (this.hasSignature) { this.resetSignature(); }
+/// this.updatePaneButtonStyle();` — the GUARD is the pane-flip state (the
+/// member read is CALLER-SIDE); the NOT-flipped path opens the screenshot menu
+/// popup and RETURNS EARLY (the updatePaneButtonStyle leg does NOT run on that
+/// path — probe P1); the openPopup literals are VERBATIM PORT-SIDE (the
+/// placement "after_end" + the offsets 0/4 — probe P4; the anchor =
+/// `event.currentTarget` rides as the u64 handle — the observe/subject
+/// convention); the flipped path runs the CONDITIONAL resetSignature (the
+/// hasSignature member read — the Q0439 queued method = a SEAM, probe P2/P3)
+/// then the UNCONDITIONAL updatePaneButtonStyle (the Q0446 queued method = a
+/// SEAM).
+pub fn on_right_pane_button_click(
+    is_pane_flipped: bool,
+    has_signature: bool,
+    anchor: u64,
+    open_popup: impl FnOnce(u64, &str, i32, i32),
+    reset_signature: impl FnOnce(),
+    update_pane_button_style: impl FnOnce(),
+) {
+    // JS: if (!this.isPaneFlipped) { ...openPopup(...); return; } — the
+    // guard with the EARLY return (probe P1: the style leg never runs).
+    if !is_pane_flipped {
+        // JS: this.$("#zbs-screenshot-menu").openPopup(event.currentTarget,
+        //     "after_end", 0, 4); — the literals VERBATIM port-side
+        // (probe P4); the anchor handle flows (probe P5).
+        open_popup(anchor, "after_end", 0, 4);
+        return;
+    }
+    // JS: if (this.hasSignature) { this.resetSignature(); } — the
+    // CONDITIONAL leg (probe P2/P3).
+    if has_signature {
+        reset_signature();
+    }
+    // JS: this.updatePaneButtonStyle(); — the UNCONDITIONAL trailing leg
+    // (the flipped path only — probe P1 early-return).
+    update_pane_button_style();
+}
+
+/// Clean-room port: the screenshot redraw
+/// (`drawScreenshot()` — `src/zen/boosts/ZenBoostShareDialog.mjs:194`, Q0427 —
+/// size 18, SYNC): `const canvas = this.$(".zbs-screenshot canvas"); const {
+/// snapshot, view } = this; if (!canvas || !snapshot) { return; } const cover =
+/// Math.max(canvas.width / snapshot.width, canvas.height / snapshot.height);
+/// const width = snapshot.width * cover * view.zoom; const height =
+/// snapshot.height * cover * view.zoom; view.x = Math.min(0, Math.max(canvas
+/// .width - width, view.x)); view.y = ...; const context = canvas.getContext
+/// ("2d"); context.clearRect(0, 0, canvas.width, canvas.height);
+/// context.drawImage(snapshot, view.x, view.y, width, height);` — the DISJUNCTIVE
+/// guard (`!canvas || !snapshot` — either missing → SILENT return — probe
+/// D1/D2; the presence flags are the `$` query / member reads, CALLER-SIDE);
+/// the cover-scale math is port-side with the JS NaN-POISONING max/min (the
+/// `js_max`/`js_min` helpers — Rust `f64::max/min` return the non-NaN operand
+/// instead, the divergence modeled away — the startup.rs:285 precedent; probe
+/// D9/D10); the view.x/view.y CLAMP is port-side (`Math.min(0, Math.max
+/// (canvas.dim - dim, view.dim))` — the offset slides, never past its edges —
+/// probe D5/D5b/D6); the MUTATED view translations are RETURNED as the
+/// written pair (the B251 written-state convention; `None` = the guard path);
+/// the clearRect-before-drawImage ORDER is port-side (probe D8); drawImage
+/// receives the WRITTEN (clamped) translations (probe D4/D9); the canvas
+/// context legs are HOST SEAMS (the DOM effects convention — the
+/// add_event_listener doc).
+#[allow(clippy::too_many_arguments)]
+pub fn draw_screenshot(
+    canvas_present: bool,
+    snapshot_present: bool,
+    canvas_width: f64,
+    canvas_height: f64,
+    snapshot_width: f64,
+    snapshot_height: f64,
+    view_x: f64,
+    view_y: f64,
+    view_zoom: f64,
+    clear_rect: impl FnOnce(f64, f64, f64, f64),
+    draw_image: impl FnOnce(f64, f64, f64, f64),
+) -> Option<(f64, f64)> {
+    // JS: if (!canvas || !snapshot) { return; } — the disjunctive guard
+    // (probe D1/D2: silent, NO legs).
+    if !canvas_present || !snapshot_present {
+        return None;
+    }
+    // JS: const cover = Math.max(canvas.width / snapshot.width, canvas.height
+    //     / snapshot.height); — the NaN-poisoning max (probe D9/D10).
+    let cover = js_max(
+        canvas_width / snapshot_width,
+        canvas_height / snapshot_height,
+    );
+    // JS: const width = snapshot.width * cover * view.zoom; (height same) —
+    // the 0×Infinity = NaN chain matches IEEE (probe D10).
+    let width = snapshot_width * cover * view_zoom;
+    let height = snapshot_height * cover * view_zoom;
+    // JS: view.x = Math.min(0, Math.max(canvas.width - width, view.x)); — the
+    // clamp pair per axis (probe D5/D5b/D6).
+    let next_x = js_min(0.0, js_max(canvas_width - width, view_x));
+    let next_y = js_min(0.0, js_max(canvas_height - height, view_y));
+    // JS: context.clearRect(0, 0, canvas.width, canvas.height); — FIRST
+    // canvas leg (probe D8 order).
+    clear_rect(0.0, 0.0, canvas_width, canvas_height);
+    // JS: context.drawImage(snapshot, view.x, view.y, width, height); — the
+    // WRITTEN translations flow (probe D4/D9).
+    draw_image(next_x, next_y, width, height);
+    // The written-state return (the B251 convention): the mutated view
+    // translations for the host to apply.
+    Some((next_x, next_y))
+}
