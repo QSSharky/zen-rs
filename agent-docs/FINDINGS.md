@@ -5896,3 +5896,62 @@
   перечитывании файла).
 - **Бэкап**: pre_b235_20261218_0931 (mod.rs + доки +
   RESTORE_HEAD ce202a4 — ДО правок; процедура соблюдена).
+
+## B236 (2026-12-18): ZenWindowSync.sys.mjs sync-хелперы Q2104+Q2115+Q2134+Q2135 — 4 порта / 2 файла (СУЩЕСТВУЮЩИЙ модуль zen_window_sync.rs + mod.rs re-export; :354/:595/:1270/:1286)
+
+- **Порты**: 4 порта DONE — размеры 11/9/9/6 (flat-family
+  default: тела ПЛОСКИЕ — QUESTIONS #31); порты добавлены в
+  существующий src/zen/sessionstore/zen_window_sync.rs
+  (прецеденты B196: Q2099/Q2103/Q2105/Q2108); mod.rs re-export
+  расширен (4 fn + 2 enum). run_on_all_windows (:354 — generic
+  T: PartialEq + R; Option-mirror несёт JS-truthiness: None =
+  falsy → цикл продолжается, Some = truthy → немедленный return;
+  legs = closing + callback); sync_tab_subtitle (:595 —
+  getAttribute(«zen-show-sublabel») + querySelector(«.zen-tab-
+  sublabel») + element-guard + TRUTHINESS-fallback
+  «zen-default-pinned»; 2/3 ноги); get_tab_entries_from_cache
+  (:1270 — data-контракт TabEntriesFromCache Cloned/Empty;
+  optional-chain history→entries; legs 1/3/4/5/6);
+  maybe_flush_tab_state (:1286 — || SHORT-CIRCUIT + data-
+  контракт FlushTabStateOutcome Resolved/Flushed; legs 1/2/3).
+- **QUIRK KEPT**: getTabEntriesFromCache — условие проверяет
+  entries (truthy; пустой массив в JS остаётся truthy → host
+  мапит «entries present» в Some), но Cu.cloneInto клонирует
+  HISTORY — асимметрия условие/цель-клона зеркалена точно
+  (тест quirk_condition_clone_asymmetry пинит).
+- **DATA-КОНТРАКТЫ ×2** (B224-конвенция): JS Promise-возвраты
+  (Promise.resolve() / flush-handle) мапятся в enum-варианты;
+  обёртка Promise — host-side.
+- **DEFERRED (QUESTIONS #31)**: хвост ZenWindowSync — Q2119
+  enqueueSwap + Q2120 withTabSwapInFlight (swap-механика —
+  Promise-очередь/try-finally async); Q2137 setPinnedUrl +
+  Q2138 setPinnedInitialState + Q2139 propagateWorkspacesToAllWindows
+  (pinned/propagate-хвост — зависимости getItemFromWindow
+  Q2112 B195-DEFER); Q2130 getActiveTabFromOtherWindows
+  (filter-default lambda-параметр); Q2136 setPinnedTabState
+  (s=20 medium).
+- **Врата B236** (префикс «контур» перед каждым пунктом —
+  тридцатая структура): контур fmt чист + fmt --check; контур
+  check 119 (нулевая дельта); контур clippy 192 по конвенции
+  (нулевая дельта СРАЗУ — без самофиксов); контур suite 7559/0
+  (954 бинов); контур audit ×3 identical +4 флипов (ровно 4 up,
+  0 down); контур cp 46.78%; контур audit 3 allowed + deny ok;
+  контур network 0 + self-test ok; контур originals 0/0;
+  контур deepscan UNIQ==baseline8 + bad пусто; контур dup
+  default 0; контур --check-function ×4 — нули выходных, дублей
+  нет.
+- **Проба**: b236_probe.js (Node v24) — PROBE_OK после трёх
+  самофиксов модели (synthetic identity-нога убрана; entries-
+  цепочка пересобрана по звеньям; инверсия closing-read-ноги
+  поймана тест-референсом и синхронно исправлена в пробе).
+- **Уроки**: (1) closing-чтение — нога для ВСЕХ identity-pass
+  окон (чтение решает ветку; условие `&&` НЕ отменяет ногу) —
+  модель-инверсия поймана только тест-референсом, не пробой;
+  (2) E0308 двойная обёртка Option<Option> повторилась —
+  шов cache_get уже возвращает Option (урок 31 B232);
+  (3) harness-overflow 3000+u64::MAX → wrapping_add (урок 5
+  повторён); (4) hasAttribute читается у TAB, не у browser —
+  тест-референс и 3 пина исправлены синхронно.
+- **Бэкап**: pre_b236_20261218_0945 (zen_window_sync.rs +
+  mod.rs + доки + RESTORE_HEAD 9bc38c3 — ДО правок; процедура
+  соблюдена).

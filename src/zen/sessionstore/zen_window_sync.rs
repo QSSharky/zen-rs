@@ -287,3 +287,196 @@ pub fn add_sync_handler<T: ?Sized>(
     // JS: this.#syncHandlers.add(aHandler);
     add(handler);
 }
+
+/// Clean-room port: the synchronous all-windows runner
+/// (`#runOnAllWindows(aWindow, aCallback)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:354-364`, Q2104 —
+/// size 11): the loop with the IDENTITY short-circuit
+/// (`window !== aWindow` — the `T: PartialEq` bound carries the
+/// host identity, the Q2105 precedent) + the `_zenClosingWindow`
+/// read seam + the callback leg + the TRUTHY EARLY RETURN
+/// (`if (value) { return value; }` — the Option mirror carries
+/// JS truthiness: None = falsy (undefined/null/0/«»/NaN) → the
+/// loop CONTINUES; Some(value) = truthy → IMMEDIATE return) +
+/// the `return null` fallback → None. The SIBLING of the ported
+/// Q2105 `run_on_all_windows_async` (same filter; the async
+/// variant has NO early return). The leading-`#` convention is
+/// DROPPED (B171). Probe b236_probe.js P1/P2/P3 witnesses
+/// (legs = closing read + callback ONLY — the identity
+/// comparison is a plain value check, NOT a leg).
+pub fn run_on_all_windows<T: PartialEq, R>(
+    browser_windows: &[T],
+    a_window: &T,
+    mut is_closing: impl FnMut(&T) -> bool,
+    mut a_callback: impl FnMut(&T) -> Option<R>,
+) -> Option<R> {
+    // JS: for (let window of this.#browserWindows) {
+    for window in browser_windows {
+        // JS: if (window !== aWindow && !window._zenClosingWindow) {
+        // the identity leg SHORT-CIRCUITS the closing read.
+        if window != a_window && !is_closing(window) {
+            // JS: let value = aCallback(window); if (value) {
+            // return value; } — the TRUTHY early return.
+            if let Some(value) = a_callback(window) {
+                return Some(value);
+            }
+        }
+    }
+    // JS: return null;
+    None
+}
+
+/// Clean-room port: the tab-subtitle synchronizer
+/// (`#syncTabSubtitle(aWindow, aOriginalItem, aTargetItem)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:595-603`, Q2115 —
+/// size 9): the getAttribute(«zen-show-sublabel») leg on the
+/// ORIGINAL + the querySelector(«.zen-tab-sublabel») leg on the
+/// TARGET + the element TRUTHINESS guard (None = null — the
+/// element is never falsy) + the setArgs leg with the TRUTHINESS
+/// fallback `subLabel || "zen-default-pinned"` (null/«» → the
+/// VERBATIM default; the l10n key «tabSubtitle» rides the seam
+/// leg port-side; aWindow.document.l10n — the property chain is
+/// host-side, the window handle rides the seam) — 2/3 legs
+/// (probe b236_probe.js P2 witnesses). The leading-`#`
+/// convention is DROPPED (B171).
+pub fn sync_tab_subtitle(
+    a_window: u64,
+    a_original_item: u64,
+    a_target_item: u64,
+    get_attribute: impl FnOnce(u64, &str) -> Option<String>,
+    query_selector: impl FnOnce(u64, &str) -> Option<u64>,
+    set_l10n_args: impl FnOnce(u64, u64, &str, &str),
+) {
+    // JS: const subLabel = aOriginalItem.getAttribute("zen-show-
+    // sublabel"); — the VERBATIM attribute on the ORIGINAL.
+    let sub_label = get_attribute(a_original_item, "zen-show-sublabel");
+    // JS: const targetLabel = aTargetItem.querySelector(".zen-tab-
+    // sublabel"); — the VERBATIM selector on the TARGET.
+    let target_label = query_selector(a_target_item, ".zen-tab-sublabel");
+    // JS: if (targetLabel) { ... } — the element TRUTHINESS guard.
+    if let Some(target) = target_label {
+        // JS: tabSubtitle: subLabel || "zen-default-pinned" — the
+        // TRUTHINESS fallback (null/«» falsy → the default).
+        let value = match &sub_label {
+            Some(label) if !label.is_empty() => label.clone(),
+            _ => "zen-default-pinned".to_string(),
+        };
+        // JS: aWindow.document.l10n.setArgs(targetLabel,
+        // { tabSubtitle: ... }); — the window + target + key +
+        // value through the seam.
+        set_l10n_args(a_window, target, "tabSubtitle", &value);
+    }
+}
+
+/// Data contract (Q2134): the cache-read outcome — the cloned
+/// history handle (the `Cu.cloneInto(cachedState.history, {})`
+/// result) OR the `{ entries: [] }` fallback (the data-contract
+/// variant — the object literal is constructed host-side; the
+/// JS constructs it INLINE, so the port carries the EMPTY
+/// variant without a seam leg).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TabEntriesFromCache {
+    /// The cloned-history branch (`Cu.cloneInto(history, {})`).
+    Cloned(u64),
+    /// The `{ entries: [] }` fallback branch.
+    Empty,
+}
+
+/// Clean-room port: the tab-entries cache reader
+/// (`#getTabEntriesFromCache(aTab)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:1270-1278`, Q2134
+/// — size 9): the linkedBrowser TRUTHINESS guard + the
+/// permanentKey read + the `lazy.TabStateCache.get` leg (the
+/// ambient module getter — host-side singleton) + the
+/// optional chain `cachedState?.history?.entries` (the history
+/// leg, THEN the entries leg — the chain short-circuits per
+/// missing link) + the CLONE-vs-EMPTY branches. QUIRK KEPT:
+/// the CONDITION checks `entries` (truthy — an EMPTY array is
+/// STILL truthy in JS → the host maps «entries present» to
+/// Some) but the CLONE clones the HISTORY (`Cu.cloneInto(
+/// cachedState.history, {})`) — the condition/clone-target
+/// asymmetry mirrors the original exactly. Legs: 1 (no browser)
+/// / 3 (cache miss) / 4 (no history) / 5 (no entries) / 6
+/// (full clone — probe b236_probe.js P3 witnesses). The
+/// leading-`#` convention is DROPPED (B171).
+pub fn get_tab_entries_from_cache(
+    tab: u64,
+    linked_browser: impl FnOnce(u64) -> Option<u64>,
+    permanent_key: impl FnOnce(u64) -> u64,
+    cache_get: impl FnOnce(u64) -> Option<u64>,
+    history_of: impl FnOnce(u64) -> Option<u64>,
+    entries_of: impl FnOnce(u64) -> Option<u64>,
+    clone_into: impl FnOnce(u64) -> u64,
+) -> TabEntriesFromCache {
+    // JS: let cachedState; if (aTab.linkedBrowser) {
+    // cachedState = lazy.TabStateCache.get(
+    //   aTab.linkedBrowser.permanentKey); } — the cache_get seam
+    // ALREADY returns Option (None = the JS null/undefined
+    // cachedState — the B232 lesson-31 double-wrap trap avoided).
+    let cached_state = match linked_browser(tab) {
+        Some(browser) => cache_get(permanent_key(browser)),
+        None => None,
+    };
+    // JS: return cachedState?.history?.entries
+    //   ? Cu.cloneInto(cachedState.history, {}) : { entries: [] };
+    // the chain: history leg THEN entries leg; the clone takes
+    // the HISTORY (the quirk above).
+    if let Some(state) = cached_state {
+        if let Some(history) = history_of(state) {
+            if entries_of(history).is_some() {
+                return TabEntriesFromCache::Cloned(clone_into(history));
+            }
+        }
+    }
+    TabEntriesFromCache::Empty
+}
+
+/// Data contract (Q2135): the flush outcome — the guard path
+/// resolves (the JS `Promise.resolve()`), the flush path
+/// returns the flush handle (the JS `lazy.TabStateFlusher.flush`
+/// result — the handle flows through the seam; the Promise
+/// wrapper is host-side, B224 sync-port convention).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FlushTabStateOutcome {
+    /// The guard path (`Promise.resolve()`).
+    Resolved,
+    /// The flush path (the flush seam result handle).
+    Flushed(u64),
+}
+
+/// Clean-room port: the conditional tab-state flusher
+/// (`#maybeFlushTabState(aTab)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:1286-1291`, Q2135
+/// — size 6): the `||` SHORT-CIRCUIT guard — `!aTab.linkedBrowser`
+/// TRUE → the guard returns IMMEDIATELY and `hasAttribute(«pending»)`
+/// NEVER reads (the match-mirror); browser present + the
+/// VERBATIM «pending» attribute → resolve; else the
+/// `lazy.TabStateFlusher.flush(linkedBrowser)` leg (the ambient
+/// module getter — host-side singleton) — 1/2/3 legs (probe
+/// b236_probe.js P4 witnesses). The Promise returns are the
+/// data-contract variants (Resolved/Flushed — the Promise
+/// wrapper host-side). The leading-`#` convention is DROPPED
+/// (B171).
+pub fn maybe_flush_tab_state(
+    tab: u64,
+    linked_browser: impl FnOnce(u64) -> Option<u64>,
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    flush: impl FnOnce(u64) -> u64,
+) -> FlushTabStateOutcome {
+    // JS: if (!aTab.linkedBrowser || aTab.hasAttribute("pending")) {
+    //       return Promise.resolve(); }
+    // the || SHORT-CIRCUITS: the absent browser NEVER reaches
+    // the attribute read.
+    match linked_browser(tab) {
+        None => FlushTabStateOutcome::Resolved,
+        Some(browser) => {
+            if has_attribute(tab, "pending") {
+                FlushTabStateOutcome::Resolved
+            } else {
+                // JS: return lazy.TabStateFlusher.flush(
+                //   aTab.linkedBrowser);
+                FlushTabStateOutcome::Flushed(flush(browser))
+            }
+        }
+    }
+}

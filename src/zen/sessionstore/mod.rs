@@ -13,9 +13,11 @@ pub use zen_session_manager::{
     ZenSessionManager, ZenSidebarObject, ZenSidebarState,
 };
 pub use zen_window_sync::{
-    add_sync_handler, browser_windows_list, first_synced_window, new_tab_sync_id,
-    on_tab_added_to_essentials, on_tab_removed_from_essentials, remove_sync_handler,
-    run_on_all_windows_async, ZenWindowSync,
+    add_sync_handler, browser_windows_list, first_synced_window, get_tab_entries_from_cache,
+    maybe_flush_tab_state, new_tab_sync_id, on_tab_added_to_essentials,
+    on_tab_removed_from_essentials, remove_sync_handler, run_on_all_windows,
+    run_on_all_windows_async, sync_tab_subtitle, FlushTabStateOutcome, TabEntriesFromCache,
+    ZenWindowSync,
 };
 // B196 handler family: six names flat re-exported (unique repo-wide);
 // `on_tab_ungrouped` (Q2162) is NOT flat — it collides at the zen::
