@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1031</span> <span class="badge pending">NOT_STARTED 1802</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1035</span> <span class="badge pending">NOT_STARTED 1798</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -205,14 +205,14 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0539</td><td>forEach</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:271</td><td>271</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0540</td><td>loadBoostFromStore</td><td><span class="badge done">DONE</span></td><td>zen/boosts:288</td><td>288</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0541</td><td>loadActiveBoostFromStore</td><td><span class="badge done">DONE</span></td><td>zen/boosts:312</td><td>312</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0542</td><td>selectorsForMode</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:342</td><td>342</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0542</td><td>selectorsForMode</td><td><span class="badge done">DONE</span></td><td>zen/boosts:342</td><td>342</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0543</td><td>addZapSelectorToActive</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:357</td><td>357</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0544</td><td>removeZapSelectorToActive</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:379</td><td>379</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0545</td><td>makeBoostActiveForDomain</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:401</td><td>401</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0546</td><td>toggleBoostActiveForDomain</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:423</td><td>423</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0547</td><td>clearZapSelectorsForActive</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:454</td><td>454</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0548</td><td>clear</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:462</td><td>462</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0549</td><td>updateBoost</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:482</td><td>482</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0549</td><td>updateBoost</td><td><span class="badge done">DONE</span></td><td>zen/boosts:482</td><td>482</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0550</td><td>notify</td><td><span class="badge done">DONE</span></td><td>zen/boosts:495</td><td>495</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0551</td><td>saveBoostToStore</td><td><span class="badge done">DONE</span></td><td>zen/boosts:504</td><td>504</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0552</td><td>readBoostsFromStore</td><td><span class="badge done">DONE</span></td><td>zen/boosts:519</td><td>519</td><td>easy</td><td>-</td></tr>
@@ -222,11 +222,11 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0556</td><td>readBoostCSS</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:593</td><td>593</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0557</td><td>writeToDisk</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:614</td><td>614</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0558</td><td>writeBoostCSS</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:642</td><td>642</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0559</td><td>registeredBoostForDomain</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:663</td><td>663</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0559</td><td>registeredBoostForDomain</td><td><span class="badge done">DONE</span></td><td>zen/boosts:663</td><td>663</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0560</td><td>canBoostSite</td><td><span class="badge done">DONE</span></td><td>zen/boosts:681</td><td>681</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0561</td><td>openBoostWindow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:699</td><td>699</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0562</td><td>shareBoost</td><td><span class="badge done">DONE</span></td><td>zen/boosts:809</td><td>809</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0563</td><td>isValidSharedDomain</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:816</td><td>816</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0563</td><td>isValidSharedDomain</td><td><span class="badge done">DONE</span></td><td>zen/boosts:816</td><td>816</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0564</td><td>receiveBoost</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:836</td><td>836</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0565</td><td>boostDataFromShared</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:860</td><td>860</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0566</td><td>sameShape</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:862</td><td>862</td><td>medium</td><td>-</td></tr>
