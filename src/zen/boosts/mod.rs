@@ -103,10 +103,10 @@ pub use zap_bar_ops::{
     ZEN_BOOST_ZAP_BAR_HOVER_MESSAGE, ZEN_BOOST_ZAP_BAR_UNHOVER_MESSAGE,
 };
 pub use zap_dissolve::{
-    animated_position, compile_shader, create_program, draw, get_image_data, hash1, hash2, hash3,
-    initialize_elements, mix1, particle_pixel_pos, request_draw, reset_for_next_run,
-    resize_canvas_to_client_size, rotate2_d, set_uniform1f, to_ndc, GlVec2, GlVec4, Mat2, Shader,
-    UniformLocation,
+    animated_position, bind_parameters, compile_shader, create_program, dissolve, draw,
+    get_image_data, hash1, hash2, hash3, initialize_elements, mix1, particle_pixel_pos,
+    request_draw, reset_for_next_run, resize_canvas_to_client_size, rotate2_d, set_uniform1f,
+    to_ndc, GlVec2, GlVec4, Mat2, Shader, UniformLocation,
 };
 pub use zap_overlay_ops::{
     cancel_zap, end_zap_preview, for_each, get_next_dissolve_effect, handle_event,

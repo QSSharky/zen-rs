@@ -1146,3 +1146,309 @@ pub fn create_program(
     // returns; the JS `return null` on the abort path above → None).
     Some(program)
 }
+
+// --- B274: the ZapDissolve trigger pair (Q0639 dissolve + Q0635
+// --- bindParameters — the lifecycle TRIGGER + the particle-binder;
+// --- the shared GL state rides from the B271 initialize_elements).
+
+/// Clean-room port: the dissolve trigger (`dissolve(element,
+/// onComplete)` — `src/zen/boosts/ZenZapDissolve.sys.mjs:488`, Q0639 —
+/// size 37, SYNC): the ONE-SHOT lifecycle trigger — the guard
+/// `!initialized || hasTriggered || !element` → SILENT early return
+/// (probe D2/D3/D4 — zero legs); the #hasTriggered LATCH is written
+/// BEFORE the zero-size check — the zero-size SKIP path latches TOO
+/// (quirk — probe D5/D6/D7: a second dissolve NEVER fires); the
+/// #onComplete callback rides HOST-SIDE (the B252/B255 capture
+/// pattern); the zero-size guard: rect.width === 0 || rect.height ===
+/// 0 → console.warn VERBATIM «[ZapDissolve]: element has zero size.
+/// Skipping dissolve» + return (probe D5/D6); the capture canvas is
+/// created («canvas» VERBATIM) + sized + the «2d» context literal
+/// VERBATIM; the dissolve-canvas id VERBATIM «zen-zap-dissolve-canvas»
+/// (the Q0641 DONE port DIRECT — the same-module call — the B259/B271
+/// precedent; the null element THROWS — the expect documents the
+/// TypeError contract — the G10 precedent); the Q0630 resize DIRECT
+/// forward — set_width/set_height serve TWICE (the capture writes +
+/// the forward — the SAME canvas.width/height setter in JS): the seams
+/// carry f64 (rect.width/height are floats — the HOST coerces the DOM
+/// setter; NO port-side coercion invented — a NEGATIVE dimension
+/// passes the STRICT === 0 guard and rides to the host — quirk, not
+/// fixed); the resize u64 seams ride WIDENING wrappers (u64→f64 exact
+/// in the domain); the viewport seam single-use → moved); the
+/// drawWindow SUMS port-side (rect.left +
+/// scrollX / rect.top + scrollY — probe D1) + the bg literal VERBATIM
+/// «rgba(0,0,0,0)» (the window handle ENCAPSULIZED by the seam — the
+/// B241 chain precedent); loadTexture (the Q0634 NS seam) +
+/// bindParameters (the Q0635 NS→REAL witness — the D6 form) AFTER the
+/// draw; #animationStartTime = -1 port-side; the Q0636 requestDraw
+/// DIRECT (the draw precedent :642 — the `t => this.#draw(t)`
+/// self-reference rides draw_callback; the handle DISCARDED — the JS
+/// discards too — the #rafId write is host wiring). Probe b274_probe.js
+/// D1–D10.
+#[allow(clippy::too_many_arguments)]
+pub fn dissolve(
+    element: Option<u64>,
+    initialized: bool,
+    has_triggered: bool,
+    inner_width: u64,
+    inner_height: u64,
+    canvas_width: u64,
+    canvas_height: u64,
+    webgl_context: Option<u64>,
+    scroll_x: f64,
+    scroll_y: f64,
+    element_rect: impl FnOnce(u64) -> (f64, f64, f64, f64),
+    console_warn: impl FnOnce(&str),
+    create_element: impl FnOnce(&str) -> u64,
+    mut set_width: impl FnMut(u64, f64),
+    mut set_height: impl FnMut(u64, f64),
+    get_context_2d: impl FnOnce(u64) -> u64,
+    root_get_element_by_id: impl FnOnce(&str) -> Option<u64>,
+    draw_window: impl FnOnce(u64, f64, f64, f64, f64, &str),
+    load_texture: impl FnOnce(u64),
+    bind_parameters: impl FnOnce(u64),
+    set_has_triggered: impl FnOnce(),
+    set_on_complete: impl FnOnce(),
+    viewport: impl FnOnce(u64, u64, u64, u64, u64),
+    set_animation_start_time: impl FnOnce(f64),
+    draw_callback: impl FnOnce(f64) + 'static,
+    request_animation_frame: impl FnOnce(Box<dyn FnOnce(f64) + 'static>) -> u64,
+) {
+    // JS: if (!this.#initialized || this.#hasTriggered || !element) {
+    //     return; } — the SILENT guard (probe D2/D3/D4 — zero legs).
+    if !initialized || has_triggered || element.is_none() {
+        return;
+    }
+    // The guard above proved Some — the handle is infallible here.
+    let element =
+        element.expect("dissolve: the guard above returned on None — the element is Some");
+    // JS: this.#hasTriggered = true; — the LATCH BEFORE the zero-check
+    //     (quirk: the zero-size SKIP path latches TOO — probe D5/D7: a
+    //     second dissolve NEVER fires).
+    set_has_triggered();
+    // JS: this.#onComplete = onComplete; — the callback rides HOST-SIDE
+    //     (the B252/B255 capture pattern).
+    set_on_complete();
+    // JS: const rect = element.getBoundingClientRect(); — the DOMRect
+    //     4-tuple (left, top, width, height — the convention).
+    let (rect_left, rect_top, rect_width, rect_height) = element_rect(element);
+    // JS: if (rect.width === 0 || rect.height === 0) { console.warn
+    //     ("[ZapDissolve]: element has zero size. Skipping dissolve");
+    //     return; } — the message VERBATIM (probe D5/D6).
+    if rect_width == 0.0 || rect_height == 0.0 {
+        console_warn("[ZapDissolve]: element has zero size. Skipping dissolve");
+        return;
+    }
+    // JS: const captureCanvas = this.document.createElement("canvas"); —
+    //     the tag literal VERBATIM.
+    let capture_canvas = create_element("canvas");
+    // JS: captureCanvas.width = rect.width; captureCanvas.height = rect.height;
+    // — the f64 seam carries the RAW rect values (the HOST coerces the
+    // DOM setter — no port-side coercion; a negative dimension passes
+    // the strict === 0 guard above — the doc quirk).
+    set_width(capture_canvas, rect_width);
+    set_height(capture_canvas, rect_height);
+    // JS: const ctx = captureCanvas.getContext("2d"); — the literal VERBATIM.
+    let ctx = get_context_2d(capture_canvas);
+    // JS: const canvas = this.getElementById("zen-zap-dissolve-canvas"); —
+    //     the Q0641 DONE port DIRECT (the same-module call — the B259/
+    //     B271 precedent); the id VERBATIM; the null THROWS — the expect
+    //     documents the TypeError contract (the G10 precedent).
+    let canvas = get_element_by_id("zen-zap-dissolve-canvas", root_get_element_by_id)
+        .expect("dissolve: the canvas element must exist — the JS THROWS TypeError on null.width in the resize");
+    // JS: this.#resizeCanvasToClientSize(canvas); — the Q0630 DONE port
+    //     DIRECT (the B259 precedent). set_width/set_height serve TWICE
+    //     (the capture writes above + this forward — the SAME
+    //     canvas.width/height setter in JS); the resize port's seams are
+    //     u64-typed → the WIDENING wrappers below (u64→f64 exact in the
+    //     domain — innerWidth/innerHeight are integers); call-then-MOVE
+    //     (the direct borrows end with each call; the wrappers capture
+    //     the FnMut seams LAST). The viewport seam single-use → moved.
+    resize_canvas_to_client_size(
+        canvas,
+        inner_width,
+        inner_height,
+        canvas_width,
+        canvas_height,
+        webgl_context,
+        move |c: u64, w: u64| set_width(c, w as f64),
+        move |c: u64, h: u64| set_height(c, h as f64),
+        viewport,
+    );
+    // JS: ctx.drawWindow(this.window, rect.left + this.window.scrollX,
+    //     rect.top + this.window.scrollY, rect.width, rect.height,
+    //     "rgba(0,0,0,0)"); — the SUMS port-side (probe D1); the bg
+    //     literal VERBATIM; the window handle ENCAPSULIZED by the seam
+    //     (the B241 chain precedent).
+    draw_window(
+        ctx,
+        rect_left + scroll_x,
+        rect_top + scroll_y,
+        rect_width,
+        rect_height,
+        "rgba(0,0,0,0)",
+    );
+    // JS: this.#loadTexture(captureCanvas); — the Q0634 NS seam (the
+    //     host resolves; the capture-canvas handle flows).
+    load_texture(capture_canvas);
+    // JS: this.#bindParameters(element); — the Q0635 NS→REAL seam (the
+    //     same-batch witness — the D6 form; the CHAIN-WITNESS test wires
+    //     the REAL bind_parameters).
+    bind_parameters(element);
+    // JS: this.#animationStartTime = -1; — the literal PORT-SIDE.
+    set_animation_start_time(-1.0);
+    // JS: this.#requestDraw(); — the Q0636 DONE port DIRECT (the draw
+    //     precedent :642 — the self-reference rides draw_callback; the
+    //     handle DISCARDED — the JS discards too — the #rafId write is
+    //     host wiring).
+    let _ = request_draw(draw_callback, request_animation_frame);
+}
+
+/// Clean-room port: the particle-binder (`#bindParameters(element)` —
+/// `src/zen/boosts/ZenZapDissolve.sys.mjs:394`, Q0635 — size 43, SYNC):
+/// the particle-grid computation (cols/rows = floor(dimensions /
+/// particleSize=1) — the constant PORT-SIDE — probe B3: 3.7→3, 2.2→2;
+/// particlesCount = cols*rows — the write RETURNED — the
+/// on_toggle_disable written-pair convention); useProgram; the EIGHT
+/// setUniform1f DIRECT calls (the Q0637 DONE same-module — the B259
+/// precedent) with the names VERBATIM in source order (probe B1:
+/// u_AnimationDuration←duration, u_ParticleSize←1, u_ViewportWidth
+/// ←innerWidth, u_ViewportHeight←innerHeight, u_TextureWidth
+/// ←rect.width, u_TextureHeight←rect.height, u_TextureLeft←rect.left,
+/// u_TextureTop←rect.top) — the two uniform seams DOUBLE-FORWARDED ×8
+/// → FnMut + `&mut` reborrow (the E0382 lesson — the sequential
+/// borrows end with each call); the indices = the SEQUENTIAL integers
+/// 0..particlesCount PORT-SIDE (the Float32Array carrier → Vec<f64> —
+/// the host converts); the CONDITIONAL deleteBuffer (the existing
+/// #buffer — probe B2: None → no leg); createBuffer + bindBuffer
+/// (ARRAY_BUFFER ENCAPSULIZED) + bufferData (ARRAY_BUFFER + STATIC_DRAW
+/// ENCAPSULIZED — probe B1b); getAttribLocation «a_ParticleIndex»
+/// VERBATIM + enableVertexAttribArray + vertexAttribPointer (FLOAT
+/// ENCAPSULIZED; the 1/false/0/0 literals PORT-SIDE — the clear_color
+/// precedent); the #buffer write RETURNED (the pair). The rect is its
+/// OWN read (the SECOND rect read — dissolve read one too; the element
+/// may move between the reads — the ports NEVER share a rect). Probe
+/// b274_probe.js B1–B5.
+#[allow(clippy::too_many_arguments)]
+pub fn bind_parameters(
+    element: u64,
+    gl: u64,
+    duration: f64,
+    inner_width: f64,
+    inner_height: f64,
+    program: u64,
+    existing_buffer: Option<u64>,
+    element_rect: impl FnOnce(u64) -> (f64, f64, f64, f64),
+    use_program: impl FnOnce(u64, u64),
+    mut get_uniform_location: impl FnMut(&str) -> UniformLocation,
+    mut uniform_1f: impl FnMut(UniformLocation, f64),
+    delete_buffer: impl FnOnce(u64, u64),
+    create_buffer: impl FnOnce(u64) -> u64,
+    bind_array_buffer: impl FnOnce(u64, u64),
+    buffer_data: impl FnOnce(u64, &[f64]),
+    get_attrib_location: impl FnOnce(u64, u64, &str) -> i32,
+    enable_vertex_attrib_array: impl FnOnce(u64, i32),
+    vertex_attrib_pointer: impl FnOnce(u64, i32, i32, bool, u64, u64),
+) -> (u64, u64) {
+    // JS: const rect = element.getBoundingClientRect(); — its OWN read
+    //     (the DOMRect 4-tuple convention — probe B1d: the FIRST leg).
+    let (rect_left, rect_top, rect_width, rect_height) = element_rect(element);
+    // JS: const particleSize = 1; — the constant PORT-SIDE.
+    let particle_size = 1.0;
+    // JS: const textureWidth = rect.width; const textureHeight = rect.height;
+    let texture_width = rect_width;
+    let texture_height = rect_height;
+    // JS: const cols = Math.floor(textureWidth / particleSize);
+    //     const rows = Math.floor(textureHeight / particleSize); — the
+    //     floor PORT-SIDE (probe B3).
+    let cols = (rect_width / particle_size).floor();
+    let rows = (rect_height / particle_size).floor();
+    // JS: this.#particlesCount = cols * rows; — the write RETURNED (the
+    //     on_toggle_disable convention). The floor results are
+    //     integer-valued floats — the cast is exact in the domain.
+    let particles_count = cols * rows;
+    // JS: gl.useProgram(this.#program);
+    use_program(gl, program);
+    // JS: this.#setUniform1f(name, value); ×8 — the Q0637 DONE port
+    //     DIRECT (the same-module — the B259 precedent); the names
+    //     VERBATIM in source order (probe B1); the two uniform seams
+    //     DOUBLE-FORWARDED ×8 → FnMut + `&mut` reborrow (the E0382
+    //     lesson — sequential borrows end with each call).
+    set_uniform1f(
+        "u_AnimationDuration",
+        duration,
+        &mut get_uniform_location,
+        &mut uniform_1f,
+    );
+    set_uniform1f(
+        "u_ParticleSize",
+        particle_size,
+        &mut get_uniform_location,
+        &mut uniform_1f,
+    );
+    set_uniform1f(
+        "u_ViewportWidth",
+        inner_width,
+        &mut get_uniform_location,
+        &mut uniform_1f,
+    );
+    set_uniform1f(
+        "u_ViewportHeight",
+        inner_height,
+        &mut get_uniform_location,
+        &mut uniform_1f,
+    );
+    set_uniform1f(
+        "u_TextureWidth",
+        texture_width,
+        &mut get_uniform_location,
+        &mut uniform_1f,
+    );
+    set_uniform1f(
+        "u_TextureHeight",
+        texture_height,
+        &mut get_uniform_location,
+        &mut uniform_1f,
+    );
+    set_uniform1f(
+        "u_TextureLeft",
+        rect_left,
+        &mut get_uniform_location,
+        &mut uniform_1f,
+    );
+    set_uniform1f(
+        "u_TextureTop",
+        rect_top,
+        &mut get_uniform_location,
+        &mut uniform_1f,
+    );
+    // JS: const indices = new Float32Array(this.#particlesCount);
+    //     for (let i = 0; i < this.#particlesCount; i++) { indices[i] = i; } —
+    //     the SEQUENTIAL integers PORT-SIDE (the Float32Array carrier →
+    //     Vec<f64> — the host converts; probe B1b/B4).
+    let indices: Vec<f64> = (0..particles_count as usize).map(|i| i as f64).collect();
+    // JS: if (this.#buffer) { gl.deleteBuffer(this.#buffer); } — the
+    //     CONDITIONAL delete (probe B2: None → no leg).
+    if let Some(buffer) = existing_buffer {
+        delete_buffer(gl, buffer);
+    }
+    // JS: const buffer = gl.createBuffer();
+    let buffer = create_buffer(gl);
+    // JS: gl.bindBuffer(gl.ARRAY_BUFFER, buffer); — ARRAY_BUFFER
+    //     ENCAPSULIZED by the seam (the B254/B260/B271 precedent).
+    bind_array_buffer(gl, buffer);
+    // JS: gl.bufferData(gl.ARRAY_BUFFER, indices, gl.STATIC_DRAW); — both
+    //     constants ENCAPSULIZED; the indices ride.
+    buffer_data(gl, &indices);
+    // JS: const aLoc = gl.getAttribLocation(this.#program,
+    //     "a_ParticleIndex"); — the attribute name VERBATIM.
+    let a_loc = get_attrib_location(gl, program, "a_ParticleIndex");
+    // JS: gl.enableVertexAttribArray(aLoc);
+    enable_vertex_attrib_array(gl, a_loc);
+    // JS: gl.vertexAttribPointer(aLoc, 1, gl.FLOAT, false, 0, 0); — FLOAT
+    //     ENCAPSULIZED; the 1/false/0/0 literals PORT-SIDE (the
+    //     clear_color precedent — probe B1b).
+    vertex_attrib_pointer(gl, a_loc, 1, false, 0, 0);
+    // JS: this.#buffer = buffer; — the write RETURNED (the written pair
+    //     — the on_toggle_disable convention).
+    (particles_count as u64, buffer)
+}
