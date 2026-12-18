@@ -41,6 +41,7 @@ svg { max-width:100%; height:auto; }
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
 <p>Every function discovered in the original sources: <b>3213</b> queue items — <span class="badge done">DONE 1023</span> <span class="badge pending">NOT_STARTED 2190</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
+<p class="note"><b>Note:</b> the 760 zen/@types rows (Q0016-Q2190) are ambient .d.ts declarations — type signatures of the Gecko host API without bodies, not ported logic; they are excluded from batch planning by design (user decision 2026-12-18) and stay NOT_STARTED — the real porting backlog is ~1430 rows.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
 <h2>Table</h2><table id="t"><thead><tr><th>id</th><th>name</th><th>status</th><th>module</th><th>line</th><th>complexity</th><th>batch (planned)</th></tr></thead><tbody>
 <tr><td>Q0001</td><td>init</td><td><span class="badge done">DONE</span></td><td>browser/components/preferences:12</td><td>12</td><td>complex</td><td>-</td></tr>

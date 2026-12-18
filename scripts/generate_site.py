@@ -472,6 +472,16 @@ NOTE_CORRECTION = (
     'correction</b> (revoked false DONE rows: name collisions, stub/mock '
     'placeholders), not a regression — no real ported code was removed.</p>')
 
+# zen/@types note: 760 ambient .d.ts declaration rows are host-API type
+# signatures without bodies — excluded from batch planning by user decision
+# (2026-12-18); they stay NOT_STARTED by design, not a backlog regression.
+NOTE_TYPES = (
+    '<p class="note"><b>Note:</b> the 760 zen/@types rows (Q0016-Q2190) are '
+    'ambient .d.ts declarations — type signatures of the Gecko host API '
+    'without bodies, not ported logic; they are excluded from batch planning '
+    'by design (user decision 2026-12-18) and stay NOT_STARTED — the real '
+    'porting backlog is ~1430 rows.</p>')
+
 
 # ---------------------------------------------------------------- widgets
 def bar_rows(mods, key, n=12):
@@ -737,6 +747,7 @@ def build_functions(rows, queue_stats):
              f'items — <span class="badge done">DONE {done}</span> '
              f'<span class="badge pending">NOT_STARTED {pend}</span></p>')
     h.append(NOTE_CORRECTION)
+    h.append(NOTE_TYPES)
     h.append('<input id="q" placeholder="filter by name or module..." style="width:320px">'
              '<select id="st"><option value="">all statuses</option>'
              '<option value="DONE">DONE</option>'
