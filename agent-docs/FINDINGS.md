@@ -5843,3 +5843,56 @@
   итерацию — урок 15 работает).
 - **Бэкап**: pre_b234_20261218_0916 (mod.rs + доки +
   RESTORE_HEAD 8396f22 — ДО правок; процедура соблюдена).
+
+## B235 (2026-12-18): ZenShareManager.mjs style/subtitle-семья Q2319+Q2320+Q2321+Q2322 — 4 порта / 2 файла (НОВЫЙ модуль style_ops.rs + mod.rs re-export; :323/:342/:353/:364)
+
+- **Порты**: 4 порта DONE — размеры 13/10/10/10 (flat-family
+  default: тела ПЛОСКИЕ — QUESTIONS #30). НОВЫЙ модуль
+  src/zen/share/style_ops.rs (прецеденты serialize_ops.rs B233
+  + lib.rs — семья share-модуля); mod.rs re-export расширен.
+  parse_css_color (:323 — ПЕРВЫЙ ФУНКЦИОНАЛЬНО-ЧИСТЫЙ порт
+  кластера, БЕЗ швов: regex-зеркало /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
+  → strip_prefix + длина {3,6} + is_ascii_hexdigit; 3-значная
+  форма раскрывается посимвольно (flat_map [ch,ch]); parseInt-
+  лестница по парам [0,2,4] через from_str_radix ИЛИ /\d+(\.\d+)?/g
+  посимвольный скан + slice(0,3) + guard length === 3 →
+  Option<[f64; 3]>); ensure_styles (:342 — stylesLoaded-guard +
+  VERBATIM URI-нога «chrome://browser/content/zen-styles/zen-
+  share.css»; состояние host-side; AUTHOR_SHEET ambient →
+  host-wired); set_host_tab_subtitle (:353 — getTab-шов + !tab-
+  guard + setAttribute(«zen-show-sublabel») + query(«zen-tab-
+  sublabel»)/setArgs(«tabSubtitle») ноги — 1/4); clear_host_tab_
+  subtitle (:364 — optional-chain guard (tab None → замыкание БЕЗ
+  has_attribute-ноги) + removeAttribute + setArgs с VERBATIM
+  «zen-default-pinned» — 1/2/5 ног).
+- **3 ПРИВАТНЫХ helper-fn** (match_hex_color / extract_number_
+  runs / parse_js_number — B233 is_shareable_url-прецедент) —
+  compare-progress Rust +7 (4 pub-порта + 3 private).
+- **QUIRK-ЗЕРКАЛО**: результат querySelector(.zen-tab-sublabel)
+  уходит в l10n.setArgs БЕЗ null-check в JS — Option-u64 flows
+  into set_l10n_args seam (None = JS null) — kept as-is.
+- **DEFERRED (QUESTIONS #30)**: хвост ZenShareManager — Q2313
+  serializeItems (s=38) + Q2318 serializeGradientColor (s=35)
+  medium-пара (B233-отложение; data-контракт зеркален); Q2309
+  createAndCopyLink (s=29 complex); Q2310 displayName (s=5) +
+  Q2326 failure (s=3) микро-хвост.
+- **Врата B235** (префикс «срез» перед каждым пунктом —
+  двадцать девятая структура): срез fmt чист + fmt --check;
+  срез check 119 (нулевая дельта); срез clippy 192 по конвенции
+  (нулевая дельта СРАЗУ — без самофиксов); срез suite 7522/0
+  (950 бинов); срез audit ×3 identical +4 флипов; срез cp
+  46.63%; срез audit 3 allowed + deny ok; срез network 0 + self-
+  test ok; срез originals 0/0; срез deepscan UNIQ==baseline8 +
+  bad пусто; срез dup default 0; срез --check-function ×4 —
+  выходы нулевые, дублей ноль.
+- **Проба**: b235_probe.js (Node v24) — PROBE_OK после двух
+  самофиксов модели (padStart hex-purity-входа; инверсия
+  ожидания guard-руки p3).
+- **Уроки**: (1) E0716 в тестах — order.borrow()[0] создаёт
+  временный Ref на конец выражения; bind-нуть Ref ДО индексации;
+  (2) CJK-вставки в русские доки ловятся script-check'ом до
+  коммита (третий случай за три итерации — китайская вставка в
+  доке clear_host_tab_subtitle поймана ПИСЬМОМ при
+  перечитывании файла).
+- **Бэкап**: pre_b235_20261218_0931 (mod.rs + доки +
+  RESTORE_HEAD ce202a4 — ДО правок; процедура соблюдена).

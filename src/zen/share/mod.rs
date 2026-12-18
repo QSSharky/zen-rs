@@ -5,6 +5,7 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod lib;
 pub mod serialize_ops;
+pub mod style_ops;
 pub mod tests;
 
 pub use lib::base_url;
@@ -14,4 +15,7 @@ pub use serialize_ops::{
     serialize_folder, serialize_icon, serialize_split_group, serialize_tab, serialize_theme,
     GradientColorPosition, SerializedFolder, SerializedGradientColor, SerializedSplitGroup,
     SerializedTab, SerializedTheme, ShareItem, SplitGroupTab,
+};
+pub use style_ops::{
+    clear_host_tab_subtitle, ensure_styles, parse_css_color, set_host_tab_subtitle,
 };
