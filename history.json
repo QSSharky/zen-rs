@@ -49,10 +49,10 @@
  },
  {
   "date": "2026-12-18",
-  "batch": "B250",
-  "done": 1043,
-  "not_started": 1790,
-  "tests": "7976",
+  "batch": "B251",
+  "done": 1047,
+  "not_started": 1786,
+  "tests": "8008",
   "total": 2833
  }
 ]
