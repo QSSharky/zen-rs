@@ -144,13 +144,13 @@
 | Q0565 | boostDataFromShared (ZenBoostsManager:860) | on_boost_info_button_pressed + on_get_pressed | share_dialog.rs | порт Q0565 |
 | Q0569 | exportBoost | on_font_change | editor_ops.rs | порт exportBoost |
 | Q0580 | fragment | handle_page_change | selector_ops.rs | см. SKIP-реестр (fragment) |
-| Q0593 | setSelectorComponentPosition (ZenSelectorComponent:388) | get_element_by_id + show_selector_component | selector_ops.rs | порт Q0593 |
 | Q0634 | loadTexture | dissolve (Q0639) | zap_dissolve.rs | порт Q0634 |
 
 Закрытые (хроника):
 
 | Q-ID | Шов | Closed |
 |------|-----|--------|
+| Q0593 | setSelectorComponentPosition ← show_selector_component (Q0592, :191) + handle_page_change (Q0595, :238) — КОРРЕКЦИЯ владельца: открытая таблица указывала «get_element_by_id + show_selector_component» (B272-прецедент); CHAIN-WITNESS D6 | B276 |
 | Q0635 | bindParameters ← dissolve (Q0639, zap_dissolve.rs) — same-batch-порт + CHAIN-WITNESS D6 | B274 |
 | Q0508 | updateFontButtonVisuals ← on_font_change (Q0507, editor_ops.rs:800) — КОРРЕКЦИЯ: столбец владельца указывал on_toggle_disable, реальный владелец on_font_change (:807 «FIRST trailing leg»; on_toggle_disable владеет швом Q0503) | B272 |
 | Q0629 | initialize (ZapDissolve) ← initialize_elements (Q0629) + create_program (Q0631) | B271 |

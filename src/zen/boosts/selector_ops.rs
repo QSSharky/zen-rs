@@ -941,3 +941,116 @@ pub fn handle_event(
         stop_immediate_propagation();
     }
 }
+
+// --- B276: the selector-component positioner (Q0593 — the §9 OPEN
+// --- seam this batch CLOSES; the two DONE owners keep their seam
+// --- parameters — show_selector_component Q0592 :191 +
+// --- handle_page_change Q0595 :238; the host wires the REAL port).
+
+/// Clean-room port: the component positioner (`#setSelectorComponentPosition()`
+/// — `src/zen/boosts/ZenSelectorComponent.sys.mjs:388`, Q0593 — size
+/// 45, SYNC, dom-flag): the §9 open-seam closer (the registry line
+/// «порт Q0593» — CLOSED by this batch; the §9 owner column said
+/// «get_element_by_id + show_selector_component» — the REAL owners
+/// are show_selector_component (Q0592, the :381 call) +
+/// handle_page_change (Q0595, the :488 call) — the B272 owner-
+/// correction precedent). The body: the bounds rect read ONCE
+/// (shared by the top computation AND targetBottomY — probe P8);
+/// «distance» = 8 + «windowPadding» = 10 CONSTANTS PORT-SIDE; the
+/// component rect: ONLY width/height ride (left/top UNREAD — probe
+/// P1 destructuring); the TOP clamp (bounds.top + height + 8 inside
+/// [padding+safe.top, innerH - compH - padding - safe.bottom]) + the
+/// LEFT centering clamp ((innerW - compW)/2 inside [padding+safe.left,
+/// innerW - compW - padding - safe.right]) — the clamp is the
+/// same-module DONE DIRECT (clamp Q0558/Q1245 — js_min(js_max) family);
+/// QUIRK (probe P4c): a DEGENERATE clamp (min > max) resolves to
+/// MAX — the outer js_min WINS; Object.assign(style, {top, left}) —
+/// the style hop + the pair (top FIRST — the key order) with the
+/// «{}px» format (the px convention); the transform origin:
+/// targetCenterX = bounds.left + width/2 / targetBottomY = bounds.top
+/// plus height; originX/originY = clamp(target-delta, 0, compW/compH)
+/// (the DIFFERENT min/max pair — [0, component-dims]); the
+/// transformOrigin write SEPARATE (after the assign) with the
+/// «{}px {}px» SPACE-separated format. safeAreaPadding rides as
+/// four host-extract f64 parameters (host state). Probe b276_probe.js
+/// P1–P10.
+#[allow(clippy::too_many_arguments)]
+pub fn set_selector_component_position(
+    selected_element: u64,
+    selector_component: u64,
+    safe_area_top: f64,
+    safe_area_bottom: f64,
+    safe_area_left: f64,
+    safe_area_right: f64,
+    inner_width: f64,
+    inner_height: f64,
+    selected_element_rect: impl FnOnce(u64) -> (f64, f64, f64, f64),
+    selector_component_rect: impl FnOnce(u64) -> (f64, f64, f64, f64),
+    get_style: impl FnOnce(u64) -> u64,
+    assign_style: impl FnOnce(u64, Vec<(&str, String)>),
+    set_style_transform_origin: impl FnOnce(u64, String),
+) {
+    // JS: const bounds = this.#selectedElement.getBoundingClientRect();
+    // — the read ONCE (shared by the top computation AND
+    //     targetBottomY — probe P8: NO re-read).
+    let (bounds_left, bounds_top, bounds_width, bounds_height) =
+        selected_element_rect(selected_element);
+    // JS: const distance = 8; — the constant PORT-SIDE.
+    let distance = 8.0;
+    // JS: const rect = this.selectorComponent.getBoundingClientRect(); —
+    //     ONLY width/height ride (left/top UNREAD — the destructured
+    //     underscores document the unused reads).
+    let (_component_left, _component_top, zap_component_width, zap_component_height) =
+        selector_component_rect(selector_component);
+    // JS: const windowWidth = this.window.innerWidth; — host-extract
+    //     (inner_width/inner_height parameters).
+    // JS: const windowPadding = 10; — the constant PORT-SIDE.
+    let window_padding = 10.0;
+    // JS: const top = this.clamp(bounds.top + bounds.height + distance,
+    //     windowPadding + this.safeAreaPadding.top,
+    //     windowHeight - zapComponentHeight - windowPadding -
+    //     this.safeAreaPadding.bottom); — the same-module DONE DIRECT
+    //     (clamp — the js_min(js_max) family); the DEGENERATE clamp
+    //     (min > max) resolves to MAX (probe P4c — the outer js_min
+    //     WINS; a quirk, NOT fixed).
+    let top = clamp(
+        bounds_top + bounds_height + distance,
+        window_padding + safe_area_top,
+        inner_height - zap_component_height - window_padding - safe_area_bottom,
+    );
+    // JS: const left = this.clamp((windowWidth - zapComponentWidth) / 2,
+    //     windowPadding + this.safeAreaPadding.left,
+    //     windowWidth - zapComponentWidth - windowPadding -
+    //     this.safeAreaPadding.right); — the horizontal CENTERING.
+    let left = clamp(
+        (inner_width - zap_component_width) / 2.0,
+        window_padding + safe_area_left,
+        inner_width - zap_component_width - window_padding - safe_area_right,
+    );
+    // JS: Object.assign(this.selectorComponent.style, { top: `${top}px`,
+    //     left: `${left}px` }); — the style hop + the pair (top FIRST
+    //     — the key order — probe P9); the «{}px» format (the px
+    //     convention — fractional values render per Rust Display,
+    //     probe P7).
+    let style = get_style(selector_component);
+    assign_style(
+        style,
+        vec![
+            ("top", format!("{}px", top)),
+            ("left", format!("{}px", left)),
+        ],
+    );
+    // JS: const targetCenterX = bounds.left + bounds.width / 2;
+    //     const targetBottomY = bounds.top + bounds.height;
+    let target_center_x = bounds_left + bounds_width / 2.0;
+    let target_bottom_y = bounds_top + bounds_height;
+    // JS: let originX = this.clamp(targetCenterX - left, 0, zapComponentWidth);
+    //     let originY = this.clamp(targetBottomY - top, 0, zapComponentHeight);
+    // — the DIFFERENT min/max pair ([0, component-dims] — probe P4b/P5/P6).
+    let origin_x = clamp(target_center_x - left, 0.0, zap_component_width);
+    let origin_y = clamp(target_bottom_y - top, 0.0, zap_component_height);
+    // JS: this.selectorComponent.style.transformOrigin =
+    //     `${originX}px ${originY}px`; — the SEPARATE write AFTER the
+    //     assign (probe P9b); the «{}px {}px» SPACE-separated format.
+    set_style_transform_origin(selector_component, format!("{}px {}px", origin_x, origin_y));
+}
