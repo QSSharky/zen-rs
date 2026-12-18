@@ -2017,3 +2017,80 @@ pub fn boost_data_from_shared(
     result.change_was_made = true;
     result
 }
+
+// --- B296: syncBoostToBackend (Q0525, ZenBoostsManager.sys.mjs:55-63)
+// --- — the backend sync owner: the seam `sync_boost_to_backend` held
+// --- by the TWO DONE ports (sync_all_boosts_to_backend :183 +
+// --- update_boost :1127 — the unported-covering rule) is now CLOSED
+// --- by the real port; the host bridge wires the DONE holders into
+// --- it (the B295 handle_close precedent).
+
+/// Clean-room port: the per-domain backend sync (`syncBoostToBackend
+/// (domain)`, `src/zen/boosts/ZenBoostsManager.sys.mjs:55-63`, Q0525 —
+/// size 9, SYNC; the leading-`#` convention DROPPED, B171): the pref +
+/// safe-mode gate, the registered-boost branch (the SET path: the
+/// load chain + `lazy.backend.setBoostForDomain`) vs the ELSE (the
+/// REMOVE path: `lazy.backend.removeBoostForDomain`). SEAMS:
+/// `boosts_enabled_pref` ← `this.boostsEnabledPref` (HOST-EXTRACT —
+/// the pref field); `in_safe_mode` ← `Services.appinfo.inSafeMode`
+/// (HOST-EXTRACT EAGER bool — the update_ops.rs:362 in_safe_mode
+/// precedent); `registered_boost_for_domain` ←
+/// `this.registeredBoostForDomain(domain)` (the Q0559 DONE port :1170
+/// — seam per callee, the apply_size_override :896 precedent shape;
+/// the CHAIN-WITNESS wires the REAL port); `load_boost_data` ←
+/// `this.loadActiveBoostFromStore(domain).boostEntry` (the Q0526 DONE
+/// load port :757 — ONE call-site leg, the destructure + the member
+/// read HOST-SIDE — the apply_size_override load_size_override :897
+/// precedent); `set_boost_for_domain` ← `lazy.backend.setBoostForDomain
+/// (domain, boostData)` (FFI); `remove_boost_for_domain` ←
+/// `lazy.backend.removeBoostForDomain(domain)` (FFI). The GENERIC
+/// `<D>` carrier — the boostData at the stored-`BoostEntry` position
+/// is OPAQUE (the Q0559 doc :1160-1161 — member reads host-side);
+/// the update_boost `<E>` / save_boost_to_store generic-B precedent —
+/// nothing fabricated; the load result rides to the set seam UNTOUCHED
+/// (probe P8 identity). The domain is the RAW `Option<&str>` (NO
+/// falsy guard in the body — the update_boost :1127 caller precedent:
+/// the raw falsy domain flows in; «» rides like any string — probe
+/// P9, the B238 truthiness family differential). QUIRKS (probe
+/// b296_probe.js 9/9 pins): (1) the `&&` SHORT-CIRCUIT ×2 — pref-false
+/// skips the inSafeMode READ (probe P2: reads=0 — the port takes the
+/// EAGER bools, host-extract convention; the read side-effect is
+/// unobservable, the `enabled` result identical) and enabled-false
+/// skips the registered leg ENTIRELY (probe P2/P3 — the Rust `&&`
+/// short-circuits identically); (2) registered-false → the registered
+/// leg RAN (1 leg) THEN the remove path — load/set NEVER fire (probe
+/// P4); (3) the NULL domain rides VERBATIM through every seam (probe
+/// P5 — the update_boost null-route caller precedent); (4) the return
+/// is UNDEFINED (no return statement — probe P7); (5) the leg matrix:
+/// 2-leg SET path (load + set) / 1-leg REMOVE path. Probe pins
+/// (/tmp/opencode/b296_probe.js P1-P9; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+pub fn sync_boost_to_backend<D>(
+    domain: Option<&str>,
+    boosts_enabled_pref: bool,
+    in_safe_mode: bool,
+    registered_boost_for_domain: impl FnOnce(Option<&str>) -> bool,
+    load_boost_data: impl FnOnce(Option<&str>) -> D,
+    set_boost_for_domain: impl FnOnce(Option<&str>, D),
+    remove_boost_for_domain: impl FnOnce(Option<&str>),
+) {
+    // JS: const enabled = this.boostsEnabledPref && !Services.appinfo.inSafeMode;
+    // — the EAGER bools (host-extract); the JS short-circuit read
+    //     difference is recorded (quirk 1 — unobservable read).
+    let enabled = boosts_enabled_pref && !in_safe_mode;
+    // JS: if (enabled && this.registeredBoostForDomain(domain)) {
+    // — the && SHORT-CIRCUIT: the registered leg NEVER fires when
+    //     enabled is false (quirk 1 — probe P2/P3).
+    if enabled && registered_boost_for_domain(domain) {
+        // JS: const { boostData } = this.loadActiveBoostFromStore(domain).boostEntry;
+        // — ONE call-site leg; the destructure + the member read are
+        //     the HOST-SIDE chain (quirk note — the generic <D> rides
+        //     the opaque position untouched).
+        let boost_data = load_boost_data(domain);
+        // JS: lazy.backend.setBoostForDomain(domain, boostData);
+        set_boost_for_domain(domain, boost_data);
+    } else {
+        // JS: lazy.backend.removeBoostForDomain(domain);
+        remove_boost_for_domain(domain);
+    }
+}
