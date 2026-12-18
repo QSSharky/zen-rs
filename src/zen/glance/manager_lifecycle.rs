@@ -1900,3 +1900,224 @@ pub fn animate_parent_background_close(
     // then-callback clears the container styles; FINDINGS).
     set_style_opacity(browser_wrapper, 1.0);
 }
+
+// --- B228: the close-flow/tab-close/domains/full-open family
+// --- (ZenGlanceManager.mjs :1516/:1685/:1716/:1911) — Q1272/
+// --- Q1279/Q1280/Q1289 — 4 порта (tail of manager_lifecycle.rs).
+// --- Sizes 21/23/23/22 — у easy-прокси — flat-family default
+// --- (QUESTIONS #23 precedent; probe b228_probe.js PROBE_OK).
+// --- animateGlanceOpening (Q1233 :614) DEFERRED — async-Promise
+// --- executor + await + Map-get (medium форма; B229).
+// --- The tabDomainsDiffer try/catch → true mapping is host-wired
+// --- (the Rust port cannot observe throws — FINDINGS quirk).
+
+/// Clean-room port: the quick-close orchestrator
+/// (`quickCloseGlance({closeCurrentTab = true, closeParentTab =
+/// true, justAnimateParent = false, clearID = true} = {})` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1516`, Q1272 — size 21 —
+/// PUBLIC method): the closest «.browserSidebarContainer» + the
+/// UNCONDITIONAL removeParentBackground delegation (the guard is
+/// INSIDE the delegate — B225 DONE port) + the TWO-condition guard
+/// (!justAnimateParent && overlay TRUTHINESS → resetGlanceStates
+/// 4-арг делегация) + the conditional currentGlanceID-null write
+/// — 2/3/4 legs (probe P1 witnesses). The JS destructuring DEFAULTS
+/// (true/true/false/true) are host-resolved — the port takes the
+/// resolved bools. The leading-`#` absent (PUBLIC — B171 n/a).
+#[allow(clippy::too_many_arguments)]
+pub fn quick_close_glance(
+    close_current_tab: bool,
+    close_parent_tab: bool,
+    just_animate_parent: bool,
+    clear_id: bool,
+    parent_has_browser: bool,
+    linked_browser: u64,
+    overlay: Option<u64>,
+    closest: impl FnOnce(u64, &str) -> u64,
+    remove_parent_background: impl FnOnce(bool, u64),
+    reset_glance_states: impl FnOnce(bool, bool, bool, u64),
+    set_current_glance_id_null: impl FnOnce(),
+) {
+    // JS: const browserContainer = this.#currentParentTab
+    // .linkedBrowser.closest(".browserSidebarContainer"); — the
+    // VERBATIM class (the linkedBrowser chain is host-side).
+    let browser_container = closest(linked_browser, ".browserSidebarContainer");
+    // JS: this.#removeParentBackground(parentHasBrowser,
+    // browserContainer); — the UNCONDITIONAL delegation (the
+    // parentHasBrowser guard is INSIDE the B225 DONE port).
+    remove_parent_background(parent_has_browser, browser_container);
+    // JS: if (!justAnimateParent && this.overlay) { this
+    // .#resetGlanceStates(closeCurrentTab, closeParentTab,
+    // parentHasBrowser, browserContainer); } — the TWO-condition
+    // guard (the overlay TRUTHINESS — None → the delegation
+    // SKIPPED; the B218/B225 lesson).
+    if !just_animate_parent && overlay.is_some() {
+        reset_glance_states(
+            close_current_tab,
+            close_parent_tab,
+            parent_has_browser,
+            browser_container,
+        );
+    }
+    // JS: if (clearID) { this.#currentGlanceID = null; } — the
+    // conditional field write (the seam — the null form).
+    if clear_id {
+        set_current_glance_id_null();
+    }
+}
+
+/// Clean-room port: the tab-close manager
+/// (`manageTabClose(tab)` — `src/zen/glance/ZenGlanceManager.mjs
+/// :1685`, Q1279 — size 23 — PUBLIC method): the «glance-id»
+/// ATTRIBUTE guard (absent → 1 leg + false) + the getAttribute leg +
+/// the currentGlanceID field write + the STRICT !== comparison +
+/// the ignoreClose guard (set + the RESET write + false) + the
+/// closeGlance VERBATIM delegation ({onTabClose: true, setNewID:
+/// isDifferent ? oldGlanceID : null} — the ternary in-port) + the
+/// !isDifferent return — 1/4/4 legs + the bool return (probe P2
+/// witnesses). The #currentGlanceID field-read + the #ignoreClose
+/// field-read are host-side parameters. The leading-`#` absent
+/// (PUBLIC — B171 n/a).
+#[allow(clippy::too_many_arguments)]
+pub fn manage_tab_close(
+    tab: u64,
+    current_glance_id: &str,
+    ignore_close: bool,
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    get_attribute: impl FnOnce(u64, &str) -> String,
+    set_current_glance_id: impl FnOnce(&str),
+    set_ignore_close_false: impl FnOnce(),
+    close_glance: impl FnOnce(bool, Option<&str>),
+) -> bool {
+    // JS: if (!tab.hasAttribute("glance-id")) { return false; } —
+    // the ATTRIBUTE guard (the VERBATIM attribute name; absent →
+    // 1 leg + false).
+    if !has_attribute(tab, "glance-id") {
+        return false;
+    }
+    // JS: const oldGlanceID = this.#currentGlanceID; — the field
+    // read (host-side parameter — the current_glance_id arg).
+    // JS: const newGlanceID = tab.getAttribute("glance-id");
+    let new_glance_id = get_attribute(tab, "glance-id");
+    // JS: this.#currentGlanceID = newGlanceID; — the field write.
+    set_current_glance_id(&new_glance_id);
+    // JS: const isDifferent = newGlanceID !== oldGlanceID; — the
+    // STRICT comparison (the strings are host-resolved).
+    let is_different = new_glance_id != current_glance_id;
+    // JS: if (this.#ignoreClose) { this.#ignoreClose = false;
+    // return false; } — the guard + the RESET write + false (the
+    // field-read is the ignore_close parameter).
+    if ignore_close {
+        set_ignore_close_false();
+        return false;
+    }
+    // JS: this.closeGlance({ onTabClose: true, setNewID:
+    // isDifferent ? oldGlanceID : null }); — the VERBATIM
+    // delegation (the onTabClose true literal; the ternary
+    // in-port — Some(old) when different, None when same).
+    let set_new_id = if is_different {
+        Some(current_glance_id)
+    } else {
+        None
+    };
+    close_glance(true, set_new_id);
+    // JS: return !isDifferent; — the comment quirk («Only continue
+    // tab close if we are not on the currently selected tab» —
+    // FINDINGS).
+    !is_different
+}
+
+/// Clean-room port: the tab-domains differ predicate
+/// (`tabDomainsDiffer(tab1, url2)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1716`, Q1280 — size 23 —
+/// PUBLIC method): the !tab1 TRUTHINESS guard (→ true, 0 legs) +
+/// the «about:» startsWith prefix (→ true, 0 legs — pure in-port) +
+/// the isValidGlanceUrl B225-queued-sibling DELEGATION guard (→
+/// false, 1 leg) + the Services.io.newURI(url1).host leg + the
+/// STRICT !== host comparison — 0/1/2 legs + the bool return
+/// (probe P3 witnesses). The try/catch → true mapping is
+/// host-wired (the Rust port cannot observe throws — FINDINGS
+/// quirk; the github-issues-7173 comment documents the http(s)/
+/// file whitelist). The leading-`#` absent (PUBLIC — B171 n/a).
+pub fn tab_domains_differ(
+    tab1_present: bool,
+    url1_spec: &str,
+    url2_spec: &str,
+    url2_host: &str,
+    is_valid_glance_url: impl FnOnce(&str) -> bool,
+    new_uri_host: impl FnOnce(&str) -> String,
+) -> bool {
+    // JS: if (!tab1) { return true; } — the TRUTHINESS guard (the
+    // tab presence is host-side; absent → true — «differ» by
+    // default).
+    if !tab1_present {
+        return true;
+    }
+    // JS: const url1 = tab1.linkedBrowser.currentURI.spec; — the
+    // host-side chain (the url1_spec parameter). JS: if
+    // (url1.startsWith("about:")) { return true; } — the VERBATIM
+    // prefix (the pure in-port check).
+    if url1_spec.starts_with("about:") {
+        return true;
+    }
+    // JS: const url2Spec = url2.spec; — the host-side read (the
+    // url2_spec parameter). JS: if (!this.#isValidGlanceUrl
+    // (url2Spec)) { return false; } — the DELEGATION guard (the
+    // http(s)/file whitelist — the github-issues-7173 comment).
+    if !is_valid_glance_url(url2_spec) {
+        return false;
+    }
+    // JS: return Services.io.newURI(url1).host !== url2.host; —
+    // the newURI leg (host-wired — the seam returns the parsed
+    // host) + the STRICT comparison.
+    new_uri_host(url1_spec) != url2_host
+}
+
+/// Clean-room port: the full-open animator
+/// (`async #animateFullOpen()` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1911`, Q1289 — size 22 —
+/// ASYNC): the TWO EARLY style writes (width «100%» + height
+/// «100%» — the comment: «Write styles early to avoid flickering») +
+/// the AWAIT elementAnimate ORDERED seam (the VERBATIM scale
+/// triple [1, 1.005, 1] + the options pair {duration: 250, easing:
+/// «ease-in-out»} — the B224 async pattern; the port is sync, the
+/// host wires the real await) + the FOUR style resets (scale +
+/// opacity + width + height = «») + the deactivateCurrentSplitView
+/// {removeDeckSelected: true} delegation — 8 legs (probe P4
+/// witnesses). The async promise wrapper is host-side (the port
+/// returns ()). The leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn animate_full_open(
+    browser_wrapper: u64,
+    parent_element: u64,
+    mut set_style_width: impl FnMut(u64, &str),
+    mut set_style_height: impl FnMut(u64, &str),
+    element_animate: impl FnOnce(u64, f64, f64, f64, f64, &str),
+    set_style_scale: impl FnOnce(u64, &str),
+    set_style_opacity: impl FnOnce(u64, &str),
+    deactivate_current_split_view: impl FnOnce(bool),
+) {
+    // JS: this.browserWrapper.style.width = "100%"; — the FIRST
+    // EARLY write (the flickering-avoidance comment quirk —
+    // FINDINGS).
+    set_style_width(browser_wrapper, "100%");
+    // JS: this.browserWrapper.style.height = "100%";
+    set_style_height(browser_wrapper, "100%");
+    // JS: await gZenUIManager.elementAnimate(this.browserWrapper
+    // .parentElement, { scale: [1, 1.005, 1] }, { duration: 250,
+    // easing: "ease-in-out" }); — the AWAIT ORDERED seam (the
+    // VERBATIM triple + the options pair — the port owns the
+    // literals; the B224 async-ORDERED pattern).
+    element_animate(parent_element, 1.0, 1.005, 1.0, 250.0, "ease-in-out");
+    // JS: this.browserWrapper.style.scale = ""; — the FIRST reset
+    // (the 4 contiguous resets — the empty-string form).
+    set_style_scale(browser_wrapper, "");
+    // JS: this.browserWrapper.style.opacity = "";
+    set_style_opacity(browser_wrapper, "");
+    // JS: this.browserWrapper.style.width = "";
+    set_style_width(browser_wrapper, "");
+    // JS: this.browserWrapper.style.height = "";
+    set_style_height(browser_wrapper, "");
+    // JS: gZenViewSplitter.deactivateCurrentSplitView({ removeDeckSelected: true });
+    // — the VERBATIM delegation option.
+    deactivate_current_split_view(true);
+}

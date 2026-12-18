@@ -5396,3 +5396,88 @@
 - **Бэкап**: pre_b227_20261218_0736 (manager_lifecycle.rs + mod.rs
   + доки + RESTORE_HEAD dd13c86); предкоммитное состояние дерева
   совпадало с HEAD-коммитом итерации.
+
+## B228 (2026-12-18): ZenGlanceManager.mjs close-flow/tab-close/domains/full-open family Q1272+Q1279+Q1280+Q1289 — 4 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :1516/:1685/:1716/:1911)
+- **Порты**: quick_close_glance (:1516, s=21 PUBLIC — closest
+  «.browserSidebarContainer» + БЕЗУСЛОВНАЯ removeParentBackground
+  делегация (guard ВНУТРИ B225-порта — parentHasBrowser-флаг
+  передаётся даже при false) + TWO-condition guard (!justAnimateParent &&
+  overlay TRUTHINESS → resetGlanceStates 4-арг делегация) +
+  conditional currentGlanceID-null write — 2/3/4 ноги; JS-
+  деструктурирующие DEFAULTS (true/true/false/true) host-resolved).
+  manage_tab_close (:1685, s=23 PUBLIC — «glance-id» ATTRIBUTE
+  guard (absent → 1 нога + false) + getAttribute + currentGlanceID
+  field write + STRICT !== + ignoreClose guard (set + RESET write +
+  false) + closeGlance VERBATIM делегация ({onTabClose: true,
+  setNewID: isDifferent ? oldGlanceID : null — тернар в порту:
+  Some(old) / None}) + !isDifferent return — 1/4/4 ноги).
+  tab_domains_differ (:1716, s=23 PUBLIC — !tab1 TRUTHINESS guard
+  (→ true, 0 ног) + «about:» startsWith (→ true, 0 ног — чистая
+  in-port проверка) + isValidGlanceUrl B225-sibling DELEGATION
+  guard (→ false, 1 нога) + Services.io.newURI(url1).host шов +
+  STRICT !== host comparison — 0/1/2 ноги; try/catch → true
+  host-wired (Rust не видит throw — квирк)). animate_full_open
+  (:1911, s=22 ASYNC — ДВЕ EARLY style writes width «100%» + height
+  «100%» (flickering-avoidance comment) + AWAIT elementAnimate
+  ORDERED шов (VERBATIM scale-тройка [1, 1.005, 1] + options
+  {duration: 250, easing: «ease-in-out»} — B224 async-паттерн; порт
+  синхронен, host навешивает реальный await) + ЧЕТЫРЕ style resets
+  (scale/opacity/width/height = «») + deactivateCurrentSplitView
+  {removeDeckSelected: true} — 8 ног).
+- **Кластер**: 4 порта; размеры 21/23/23/22 — flat-family-default
+  (QUESTIONS #23); определения единственны (grep сверен:
+  quickCloseGlance 2 callsite :1104/:1214 — оба host-side;
+  manageTabClose 1 def; tabDomainsDiffer 1 def + callsite :1770;
+  animateFullOpen 1 def + callsite :1874).
+- **animateGlanceOpening DEFERRED (QUESTIONS #23)**: Q1233 (:614,
+  s=20) — внутри async-Promise executor, await на
+  getElementPreviewData, Map-get и запись поля (medium форма;
+  отдельная итерация B229).
+- **Аудит**: три раздельных прогона — вывод совпадает побайтово;
+  восходящих переключений ровно 4 (Q1272/Q1279/Q1280/Q1289);
+  нисходящих 0; DONE 954→958; NS 2259→2255; citation_r4
+  725→729 (+4); done_unique=194 + mirror_r2=20 — без сдвига.
+  Атрибуция manager_lifecycle.rs:1927/:1981/:2041/:2089 (B228-блок
+  :1904–2123; файл 2123 строк).
+- **compare-progress из корня**: 2655/1202/91/990/1653 (45.27%) —
+  Rust +4 (каждое из четырёх имён впервые в наборе); strict 91 не
+  сдвинулся (camel-split); нормализованных +4 (990 = 986+4).
+- **Тесты**: +36 тестов в 4 НОВЫХ бинах (914→918; suite
+  7228→7264/0): по девять тестов на каждый порт — внутри каждого
+  теста собственный эталон + строгий порядок ног + VERBATIM-
+  литералы
+  («.browserSidebarContainer»; «glance-id» ×2; «about:»; «100%»/
+  «100%»; scale-тройка 1:1.005:1; «250»; «ease-in-out»; resets
+  «»; removeDeckSelected true) + guard-углы (justAnimate/overlay/
+  clearID-матрица 2/3/4; attribute-guard 1 нога; ignoreClose-reset;
+  tabs-ветки) + setNewID-тернар (Some/None) + field-write-порядок +
+  early-writes-first + literal-leg counts + purity ×1000 + security
+  (u64::MAX + zero + длинные spec-строки 1000 символов).
+- **Врата B228** (префикс «прогон» перед каждым пунктом —
+  двадцать вторая структура): прогон fmt чист + fmt --check; прогон
+  check 119 (нулевая дельта); прогон clippy 192 по конвенции
+  grep '^warning' (нулевая дельта после двух самофиксов:
+  doc_lazy_continuation ×14 — строки док-комментариев, начинающиеся
+  с «+ » (markdown list marker) — перенос «+» на конец предыдущей
+  строки (урок B227 №8 подтверждён); collapsible_if ×1 — quick-
+  close guard свёрнут в единое условие (зеркало JS !a && b));
+  прогон suite 7264/0 (918 бинов); прогон audit ×3 identical +4
+  флипов; прогон cp 45.27%; прогон audit 3 allowed + deny ok;
+  прогон network 0 + self-test ok; прогон originals 0/0; прогон
+  deepscan UNIQ==baseline8 + bad пусто; прогон dup default 0;
+  прогон --check-function ×4 — выходы все нулевые, дубли нулевые.
+- **Проба**: b228_probe.js (Node v24) — PROBE_OK сразу (без
+  самофиксов модели; P1–P4 + purity ×1000).
+- **Уроки**: (1) doc_lazy_continuation — строка док-комментария,
+  НАЧИНАЮЩАЯСЯ с «+ », превращается в markdown list item, и
+  последующие строки становятся ленивым продолжением (×14
+  warnings за два блока) — «+» переносить на КОНЕЦ предыдущей
+  строки (урок B227 №8 — повторное подтверждение); (2)
+  collapsible_if — вложенные if-guard'ы сворачивать ДО прогона
+  clippy (зеркало JS-условия — единое !a && b); (3) черновик
+  QUESTIONS снова содержал смешаннописьную опечатку (кириллица +
+  латинский хвост) — поймана до коммита; python-проверка
+  обязательна каждый раз.
+- **Бэкап**: pre_b228_20261218_0750 (manager_lifecycle.rs + mod.rs
+  + доки + RESTORE_HEAD c9a8de2); дерево перед коммитом полностью
+  совпадало с HEAD того же коммита итерации.
