@@ -1212,3 +1212,258 @@ pub fn append_code(
     // JS: cm.focus(); — LAST leg (probe C5).
     focus();
 }
+
+// --- B256: the editor-visual quintet (Q0457/Q0476/Q0481/Q0482/Q0483)
+// --- (user-confirmed «Editor-visual квинтет»; the SAME module/family as
+// --- the on_update_*_button_visual DONE twins — the strongest sister
+// --- network of the dom-rows).
+
+/// Clean-room port: the color-scheme updater
+/// (`updateColorScheme()` — `src/zen/boosts/ZenBoostsEditor.mjs:244`, Q0457
+/// — size 11, SYNC): `const colorScheme = this.isDarkMode ? "dark" :
+/// "light"; this.doc.documentElement.style.colorScheme = colorScheme; if
+/// (this.codeEditorReady) { const container = this.doc.getElementById
+/// ("zen-boost-code-editor"); const editorEl = container.querySelector
+/// ("iframe").contentDocument.documentElement; editorEl.className =
+/// "theme-" + colorScheme; }` — the TERNARY is PORT-SIDE logic with the
+/// «dark»/«light» literals VERBATIM (probe C1/C2); the colorScheme leg runs
+/// FIRST and UNCONDITIONALLY (probe C4); the editor block is the
+/// CONDITIONAL leg (the codeEditorReady flag — the guard witness, probe
+/// C3); the container id «zen-boost-code-editor» VERBATIM (probe C5); the
+/// iframe-chain resolution is HOST-SIDE (the handle-seam convention — the
+/// JS would THROW on a null result, the port's contract makes the handle a
+/// host-side precondition — the on_update_picker_button_visual precedent);
+/// the «theme-» + colorScheme CONCATENATION is VERBATIM PORT-SIDE (the
+/// format! precedent; probe C3).
+pub fn update_color_scheme(
+    is_dark_mode: bool,
+    code_editor_ready: bool,
+    set_color_scheme: impl FnOnce(&str),
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    query_iframe_document_element: impl FnOnce(u64) -> u64,
+    set_class_name: impl FnOnce(u64, &str),
+) {
+    // JS: const colorScheme = this.isDarkMode ? "dark" : "light"; — the
+    // ternary with the literals VERBATIM port-side (probe C1/C2).
+    let color_scheme = if is_dark_mode { "dark" } else { "light" };
+    // JS: this.doc.documentElement.style.colorScheme = colorScheme; —
+    // FIRST leg, UNCONDITIONAL (probe C4).
+    set_color_scheme(color_scheme);
+    // JS: if (this.codeEditorReady) { ... } — the CONDITIONAL leg (probe C3).
+    if code_editor_ready {
+        // JS: const container = this.doc.getElementById("zen-boost-code-editor");
+        // — the id VERBATIM (probe C5).
+        let container = get_element_by_id("zen-boost-code-editor");
+        // JS: const editorEl = container.querySelector("iframe").contentDocument
+        //     .documentElement; — the chain HOST-SIDE (the handle-seam
+        // convention — the on_update_picker_button_visual precedent).
+        let editor_el = query_iframe_document_element(container);
+        // JS: editorEl.className = "theme-" + colorScheme; — the CONCAT
+        // VERBATIM port-side (probe C3).
+        set_class_name(editor_el, &format!("theme-{color_scheme}"));
+    }
+}
+
+/// Clean-room port: the zap-button visual updater
+/// (`onUpdateZapButtonVisual()` — `src/zen/boosts/ZenBoostsEditor.mjs:645`,
+/// Q0476 — size 11, ASYNC): `const actor = this.zenBoostsParent; for (const
+/// mode of ["zap", "focus"]) { const button = this.doc.getElementById
+/// (`zen-boost-${mode}`); const enabled = await actor.sendQuery("ZenBoost
+/// :ZapModeEnabled", { mode }); const any = await actor.sendQuery
+/// ("ZenBoost:ZapModeAny", { mode }); button.setAttribute("enabled",
+/// enabled || any ? "true" : "false"); }` — the MODE array order («zap»
+/// FIRST, «focus» SECOND — the port-side literal, probe Z1); the TWO awaits
+/// are HOST-SIDE (the port orchestrates the legs synchronously: get →
+/// enabled-query → any-query → set — the on_update_picker_button_visual
+/// DONE twin precedent, probe Z1); the «zen-boost-${mode}» template + the
+/// TWO query topics + the «enabled» attribute + the «true»/«false» STRINGS
+/// (NOT bools) are VERBATIM PORT-SIDE literals (probe Z4/Z5); the
+/// `enabled || any` truthiness is PORT-SIDE (probe Z2/Z3); the per-mode
+/// independence (the loop runs both modes to completion — probe Z5).
+pub fn on_update_zap_button_visual(
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    mut send_query: impl FnMut(&str, &str) -> bool,
+    mut set_attribute: impl FnMut(u64, &str, &str),
+) {
+    // JS: for (const mode of ["zap", "focus"]) { — the array order is the
+    // port-side literal (probe Z1).
+    for mode in ["zap", "focus"] {
+        // JS: const button = this.doc.getElementById(`zen-boost-${mode}`);
+        // — the template VERBATIM port-side (probe Z4).
+        let button = get_element_by_id(&format!("zen-boost-{mode}"));
+        // JS: const enabled = await actor.sendQuery("ZenBoost:ZapModeEnabled",
+        //     { mode }); — the await HOST-SIDE; the topic + the mode payload
+        // flow (the { mode } shape rides as the string).
+        let enabled = send_query("ZenBoost:ZapModeEnabled", mode);
+        // JS: const any = await actor.sendQuery("ZenBoost:ZapModeAny", { mode });
+        let any = send_query("ZenBoost:ZapModeAny", mode);
+        // JS: button.setAttribute("enabled", enabled || any ? "true" :
+        //     "false"); — the truthiness PORT-SIDE; the STRINGS VERBATIM
+        // (probe Z2/Z3/Z5).
+        set_attribute(
+            button,
+            "enabled",
+            if enabled || any { "true" } else { "false" },
+        );
+    }
+}
+
+/// Clean-room port: the zap-value updater
+/// (`onUpdateZapValue()` — `src/zen/boosts/ZenBoostsEditor.mjs:694`, Q0481
+/// — size 12, SYNC): `const counts = { zap: this.currentBoostData
+/// .zapSelectors.length, focus: this.currentBoostData.focusSelectors?.
+/// length ?? 0 }; for (const [mode, count] of Object.entries(counts)) {
+/// const button = this.doc.getElementById(`zen-boost-${mode}`); const
+/// valueBox = this.doc.getElementById(`zen-boost-${mode}-value`); valueBox
+/// .textContent = count ? count : ""; button.setAttribute("hideicon", count
+/// ? "true" : "false"); }` — the counts OBJECT LITERAL insertion order is
+/// the Object.entries iteration order («zap» FIRST, «focus» SECOND — the
+/// port-side witness, probe V1); the focus optional-chain + NULLISH
+/// coalescing (`?.length ?? 0`) is PORT-SIDE (the None rides as the
+/// Option; the 0 default — probe V2); the zap length rides RAW (the JS
+/// would THROW on a null zapSelectors — the host precondition, the
+/// handle-seam convention); the TWO templates («zen-boost-${mode}» +
+/// «zen-boost-${mode}-value») VERBATIM (probe V4); the count TRUTHINESS
+/// (0 → the empty-string text + «false»; the number coerces via textContent
+/// — probe V3/V5); the «hideicon» literal VERBATIM (probe V5); the 4-leg
+/// block per mode (probe V6).
+pub fn on_update_zap_value(
+    zap_selectors_len: usize,
+    focus_selectors_len: Option<usize>,
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    mut set_text_content: impl FnMut(u64, &str),
+    mut set_attribute: impl FnMut(u64, &str, &str),
+) {
+    // JS: focus: this.currentBoostData.focusSelectors?.length ?? 0 — the
+    // optional-chain + nullish default PORT-SIDE (probe V2).
+    let focus_count = focus_selectors_len.unwrap_or(0);
+    // JS: for (const [mode, count] of Object.entries(counts)) { — the
+    // insertion order: «zap» FIRST, «focus» SECOND (probe V1).
+    for (mode, count) in [("zap", zap_selectors_len), ("focus", focus_count)] {
+        // JS: const button = this.doc.getElementById(`zen-boost-${mode}`);
+        let button = get_element_by_id(&format!("zen-boost-{mode}"));
+        // JS: const valueBox = this.doc.getElementById(`zen-boost-${mode}-value`);
+        // — the SECOND template VERBATIM (probe V4).
+        let value_box = get_element_by_id(&format!("zen-boost-{mode}-value"));
+        // JS: valueBox.textContent = count ? count : ""; — the truthiness
+        // (0 → ""; the number coerces via textContent — the to_string model;
+        // probe V3).
+        if count > 0 {
+            set_text_content(value_box, &count.to_string());
+        } else {
+            set_text_content(value_box, "");
+        }
+        // JS: button.setAttribute("hideicon", count ? "true" : "false"); —
+        // the literal + the STRINGS VERBATIM (probe V5).
+        set_attribute(button, "hideicon", if count > 0 { "true" } else { "false" });
+    }
+}
+
+/// Clean-room port: the color-picker initializer
+/// (`initColorPicker()` — `src/zen/boosts/ZenBoostsEditor.mjs:711`, Q0482 —
+/// size 13, SYNC): `const themePicker = this.doc.querySelector
+/// (".zen-boost-color-picker-gradient"); this.#onMouseMove =
+/// this.onMouseMove.bind(this); this.#onMouseUp = this.onMouseUp.bind(this);
+/// this.#onMouseDown = this.onMouseDown.bind(this); this.#onThemePickerClick
+/// = this.onThemePickerClick.bind(this); this.doc.addEventListener
+/// ("mousemove", this.#onMouseMove); this.doc.addEventListener("mouseup",
+/// this.#onMouseUp); themePicker.addEventListener("mousedown",
+/// this.#onMouseDown); themePicker.addEventListener("click",
+/// this.#onThemePickerClick);` — the FOUR bind legs run FIRST in source
+/// order (mousemove → mouseup → mousedown → themePickerClick — the probe
+/// I1 witness); the FOUR registration legs follow with the TWO targets kept
+/// apart — mousemove/mouseup on DOC, mousedown/click on themePicker (the
+/// target witness, probe I2); the FOUR event literals VERBATIM PORT-SIDE
+/// (probe I5); the themePicker query resolution is HOST-SIDE (the handle
+/// rides as u64 — the DOM-effects convention); the bound handles flow bind
+/// → registration (probe I4); the WRITTEN-STATE return (the B251
+/// convention): the four handles ride back for the host's #onX fields (the
+/// uninit sibling consumes them — probe I3). The bound handlers:
+/// onThemePickerClick is the Q0491 DONE port (B252 — the host wires it);
+/// the three mouse handlers are the Q0484/Q0485/Q0486 attribution-
+/// unconfirmed heads (host-side).
+pub fn init_color_picker(
+    doc: u64,
+    theme_picker: u64,
+    bind_mouse_move: impl FnOnce() -> u64,
+    bind_mouse_up: impl FnOnce() -> u64,
+    bind_mouse_down: impl FnOnce() -> u64,
+    bind_theme_picker_click: impl FnOnce() -> u64,
+    mut add_listener: impl FnMut(u64, &str, u64),
+) -> (u64, u64, u64, u64) {
+    // JS: this.#onMouseMove = this.onMouseMove.bind(this); — FIRST bind
+    // (probe I1).
+    let mouse_move = bind_mouse_move();
+    // JS: this.#onMouseUp = this.onMouseUp.bind(this);
+    let mouse_up = bind_mouse_up();
+    // JS: this.#onMouseDown = this.onMouseDown.bind(this);
+    let mouse_down = bind_mouse_down();
+    // JS: this.#onThemePickerClick = this.onThemePickerClick.bind(this);
+    // — the FOURTH bind (the B252 DONE handler host-wired).
+    let theme_picker_click = bind_theme_picker_click();
+    // JS: this.doc.addEventListener("mousemove", this.#onMouseMove); — the
+    // registrations FOLLOW the binds (probe I1/I2); the literals VERBATIM.
+    add_listener(doc, "mousemove", mouse_move);
+    // JS: this.doc.addEventListener("mouseup", this.#onMouseUp);
+    add_listener(doc, "mouseup", mouse_up);
+    // JS: themePicker.addEventListener("mousedown", this.#onMouseDown); —
+    // the SECOND target (probe I2).
+    add_listener(theme_picker, "mousedown", mouse_down);
+    // JS: themePicker.addEventListener("click", this.#onThemePickerClick);
+    add_listener(theme_picker, "click", theme_picker_click);
+    // The written-state return (the B251 convention): the four handles for
+    // the host's #onX fields (probe I3).
+    (mouse_move, mouse_up, mouse_down, theme_picker_click)
+}
+
+/// Clean-room port: the color-picker uninitializer
+/// (`uninitColorPicker()` — `src/zen/boosts/ZenBoostsEditor.mjs:728`, Q0483
+/// — size 13, SYNC): `const themePicker = this.doc.querySelector
+/// (".zen-boost-color-picker-gradient"); this.doc.removeEventListener
+/// ("mousemove", this.#onMouseMove); this.doc.removeEventListener("mouseup",
+/// this.#onMouseUp); themePicker.removeEventListener("mousedown",
+/// this.#onMouseDown); themePicker.removeEventListener("click",
+/// this.#onThemePickerClick); this.#onThemePickerClick = null;
+/// this.#onMouseMove = null; this.#onMouseUp = null; this.#onMouseDown =
+/// null;` — the MIRROR of the init sibling: the FOUR removal legs run in
+/// the init REGISTRATION order (the target witness carried — probe U1);
+/// the FOUR event literals VERBATIM (probe U5); the FOUR null-writes run
+/// AFTER the removals in a DIFFERENT order — themePickerClick FIRST, then
+/// mouseMove/mouseUp/mouseDown (the bind order differs — the port-side
+/// order witness, probe U2); the handler handles ride as parameters (the
+/// host stores the init written-state); the themePicker query resolution
+/// is HOST-SIDE (the handle parameter).
+#[allow(clippy::too_many_arguments)]
+pub fn uninit_color_picker(
+    doc: u64,
+    theme_picker: u64,
+    mouse_move: u64,
+    mouse_up: u64,
+    mouse_down: u64,
+    theme_picker_click: u64,
+    mut remove_listener: impl FnMut(u64, &str, u64),
+    null_theme_picker_click: impl FnOnce(),
+    null_mouse_move: impl FnOnce(),
+    null_mouse_up: impl FnOnce(),
+    null_mouse_down: impl FnOnce(),
+) {
+    // JS: this.doc.removeEventListener("mousemove", this.#onMouseMove); —
+    // the removal order = the init registration order (probe U1).
+    remove_listener(doc, "mousemove", mouse_move);
+    // JS: this.doc.removeEventListener("mouseup", this.#onMouseUp);
+    remove_listener(doc, "mouseup", mouse_up);
+    // JS: themePicker.removeEventListener("mousedown", this.#onMouseDown);
+    // — the SECOND target.
+    remove_listener(theme_picker, "mousedown", mouse_down);
+    // JS: themePicker.removeEventListener("click", this.#onThemePickerClick);
+    remove_listener(theme_picker, "click", theme_picker_click);
+    // JS: this.#onThemePickerClick = null; — the null-write order DIFFERS
+    // from the bind order (themePickerClick FIRST — probe U2).
+    null_theme_picker_click();
+    // JS: this.#onMouseMove = null;
+    null_mouse_move();
+    // JS: this.#onMouseUp = null;
+    null_mouse_up();
+    // JS: this.#onMouseDown = null; — LAST leg (probe U2/U3).
+    null_mouse_down();
+}
