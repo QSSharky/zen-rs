@@ -79,6 +79,7 @@ svg { max-width:100%; height:auto; }
 </svg>
 <p class="dim">Hover the chart: date, implemented vs declared, percent. One point per day (end-of-day state); the drop on 13.12 is an audit correction — see the note.</p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
+<p class="note"><b>Note:</b> the 760 zen/@types rows (Q0016-Q2190) are ambient .d.ts declarations — type signatures of the Gecko host API without bodies, not ported logic; they are excluded from batch planning by design (user decision 2026-12-18) and stay NOT_STARTED — the real porting backlog is ~1430 rows.</p>
 <h2>Implemented per day</h2>
 <svg width="1060" height="210" font-family="ui-monospace,Menlo,Consolas,monospace">
 <rect width="1060" height="210" fill="#161b22" stroke="#30363d"/>
