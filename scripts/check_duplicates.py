@@ -295,8 +295,6 @@ def iter_functions(root: Path = ROOT):
             content = _strip_rust_noise("\n".join(lines))
             for m in FN_RE.finditer(content):
                 name = m.group(1)
-                if canonical(name) in BENIGN_NAMES and canonical(name) != name.lower():
-                    pass
                 line = content.count("\n", 0, m.start()) + 1
                 kind = "rust-trait-declaration" if content[m.end():].lstrip().startswith(";") else "rust-fn"
                 yield canonical(name), name, line, kind, rel

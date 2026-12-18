@@ -811,26 +811,24 @@ pub fn similar_functions(name: &str, index: &CheckIndex, limit: usize) -> ToolRe
             other_can: can.clone(),
         });
     }
-    // Sort by (tag rank, rel, line, raw); Python's `.get(tag, 3)` fallback.
+    // Order hits the way Python does — `(tag_rank, rel, line, raw)` — with ONE
+    // approved refinement (B249): within the SAME tag class, exact canonical
+    // hits (`other_can == can`) sort ahead of the rest so `[DONE]` exact names
+    // survive the 20-cap. The refinement is tag-aware on purpose: DUP/NOOP are
+    // the gate's signal (tag_rank 0/1) and must NEVER be displaced by SIMILAR
+    // exact hits, or `--check-function` would return 0 where Python returns 1.
+    // (`other_can != can` is `false` for exact hits, so exact sorts first
+    // inside each tag class.) Regression pin: check_dup_truncation_tests.
     hits.sort_by(|a, b| {
-        (tag_rank(a.tag), &a.rel, a.line, &a.raw).cmp(&(tag_rank(b.tag), &b.rel, b.line, &b.raw))
+        (tag_rank(a.tag), a.other_can != can, &a.rel, a.line, &a.raw).cmp(&(
+            tag_rank(b.tag),
+            b.other_can != can,
+            &b.rel,
+            b.line,
+            &b.raw,
+        ))
     });
-    // FIX (approved): only when truncation would occur, stable-partition exact
-    // canonical hits to the front so `[DONE]` exact names survive the 20-cap.
-    if hits.len() > limit {
-        let mut exact: Vec<Hit> = Vec::new();
-        let mut rest: Vec<Hit> = Vec::new();
-        for h in hits {
-            if h.other_can == can {
-                exact.push(h);
-            } else {
-                rest.push(h);
-            }
-        }
-        exact.extend(rest);
-        hits = exact;
-        hits.truncate(limit);
-    }
+    hits.truncate(limit);
     Ok(hits)
 }
 
@@ -1175,3 +1173,7 @@ pub fn run_check_duplicates(argv: &[String]) -> ToolResult<u8> {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "check_dup_truncation_tests.rs"]
+mod check_dup_truncation_tests;

@@ -1,6 +1,21 @@
 #!/usr/bin/env python3
 """Full sequential audit (STEP 2) + sorted queue (STEP 3) for `FUNCTION_QUEUE.md`.
 
+.. WARNING (B249 script re-check, 2026-12-18): this Python mirror has DIVERGED
+.. from the official Rust writer (`src/tools/audit_functions.rs`, the gate-run
+.. `audit-functions` subcommand). It lacks the R1-R4 confirmation cascade, the
+.. tools-directory exclusion and the current queue wording, so running it
+.. REWRITES `FUNCTION_QUEUE.md` with different numbers (observed on a probe:
+.. DONE=1403 vs the official 1023, inventory 2771 vs 2833 — an 8917-line diff).
+.. The gates do NOT catch this (`audit-functions` x2 compares Rust output only).
+.. DO NOT RUN THIS SCRIPT TO REGENERATE THE QUEUE — the Rust writer is the
+.. single source of truth. Treat this file as a read-only reference only.
+
+Run from the REPO ROOT (the parent of `rewritten-rust/`): the extraction paths
+(`src`, `rewritten-rust/src`) are cwd-relative through the imported
+`compare_progress.py`, so from any other directory the consistency assertions
+fail with a raw traceback instead of a clean message.
+
 Read-only over original `src/` + `engine/` and `rewritten-rust/src`; writes ONLY
 `rewritten-rust/agent-docs/FUNCTION_QUEUE.md`. Never edits `TODO.md`, sources, or
 original files. Idempotent: reruns regenerate the same tables.

@@ -275,7 +275,7 @@
 - **План (подтверждён пользователем)**: rebuild → бэкапы (`/tmp/opencode/pre_p4_zensync_20261216_160312/`, 14 файлов; `src/zen/model.rs` сохранён как `zen_model.rs` — basename-коллизия с `src/zen/sync/model.rs`) → наблюдение (полное чтение JS-оригиналов `ZenSpacesSyncApplier.sys.mjs` 964 строк + `ZenSpacesSyncModel.sys.mjs` 940 строк, Rust `sync/model.rs` 1324 + `zen/model.rs` 235) → branch-тесты групп A/B/C → полная батарея врат → доки → commit+push.
 - **Три развилки, решённые вопросами ЗАРАННО (директива «спрашивать сразу и подробно»)**: (1) 7 приватных fn sync-модели — новый child-файл `src/zen/sync/model_branch_tests.rs` + одна wiring-строка в `model.rs` (`#[cfg(test)] #[path = "model_branch_tests.rs"] mod model_branch_tests;` в конце); child-модуль видит приватные items; `_tests.rs`-суффикс → file_matches (compare_progress.rs:338-341) и audit `iter_rewritten` исключают файл → счётчики/очередь Δ0; бины Δ0 (in-module). (2) Строки очереди Q2978/Q2979 (computeChangedIDs/hasPendingChanges) ссылаются на двойники ZenModel в `zen/model.rs:69/:97` — глубокие ветки тестируются там (полностью drive'ятся pub API: add_projection/mark_uploaded/note_applied); sync-двойники (`sync/model.rs:438/:471`) с моком `get_sidebar_data()` (всегда default) всегда early-return'ят — запинено, без изменения src. (3) Для `zen::model` НЕТ существующих tests/-файлов → 2 новых файла (конвенция «один файл на функцию»), бины 349→351 (+2) зафиксированы честно; встроенный `#[cfg(test)] mod tests` в zen/model.rs НЕ тронут (cp сканирует файл, новые имена раздули бы сырой счёт).
 - **Группа A (+35)**: `tests/sync_applier_apply_batch_tests.rs` +21 (categorize_incoming: пустой id; deleted±layout-id; no-cleartext; null-data; pinned===false×sync-toggle обе стороны; pinned true/absent классифицируются; 6 kind-армов + default unknown; layout-slot last-wins (присваивание, не пуш); порядок внутри корзин; handled-микс; 2 async-пина: clean-room ядро без окна → failed всегда пуст). `tests/sync_applier_apply_ordering_tests.rs` +14 (!layout identity; конкат spaces+folders; spaces: missing-key/single/len>1-reorder-propagate/same-order-no-propagate/unknown-фильтр/dedup-quirk; essentials: len>1/len≤1/non-array/multi-key; non-object layout data; failed-пусто пин). Существовавшие хелпер-тесты (ordered_space_uuids и др., 6 файлов) НЕ дублировались — branch-тесты уровня оркестраторов.
-- **Группа B pub (+28)**: `src/zen/sync/model_tests.rs` +20 — tab_identity (10: initial-state при pinned/essential; normal игнорирует initial-state; index 0→last, 1→first, clamp; blank-entry→None; title-backfill; static-icon wins / nonstatic initial-image wins), projection_context (6: syncable-фильтр all_tabs vs tabs; folder-фильтры empty-id/split_view_group; split_parents из split-folder'ов; splits-фильтр len≥2+all-syncable; split_ws первого сгруппированного табa; empty-group исключён), projections (2: cache-reuse при равном stamp; контейнер-запись из injected identity через pub-оркестратор), guid_for_context_id (2: existing-mapping возвращается как есть; create персистит маппинг). `tests/sync_context_id_for_guid_tests.rs` +4 (found-mapping; builtin-shadowed-by-mapping — `!containers.contains_key` фейлится; unmapped non-builtin; builtin-9 out-of-range). `tests/sync_ensure_builtin_container_tests.rs` +4 (existing-context early-return без создания identity; create-path через shadow-маппинг → mock-id 100 + synthesized; идемпотентность; non-builtin → None).
+- **Группа B pub (+28)**: `src/zen/sync/model_tests.rs` +20 — tab_identity (10: initial-state при pinned/essential; normal игнорирует initial-state; index 0→last, 1→first, clamp; blank-entry→None; title-backfill; static-icon wins / nonstatic initial-image wins), projection_context (6: syncable-фильтр all_tabs vs tabs; folder-фильтры empty-id/split_view_group; split_parents из split-folder'ов; splits-фильтр len≥2+all-syncable; split_ws первого сгруппированного таба; empty-group исключён), projections (2: cache-reuse при равном stamp; контейнер-запись из injected identity через pub-оркестратор), guid_for_context_id (2: existing-mapping возвращается как есть; create персистит маппинг). `tests/sync_context_id_for_guid_tests.rs` +4 (found-mapping; builtin-shadowed-by-mapping — `!containers.contains_key` фейлится; unmapped non-builtin; builtin-9 out-of-range). `tests/sync_ensure_builtin_container_tests.rs` +4 (existing-context early-return без создания identity; create-path через shadow-маппинг → mock-id 100 + synthesized; идемпотентность; non-builtin → None).
 - **Группа B priv (+45)**: `src/zen/sync/model_branch_tests.rs` (новый, child-модуль): child_sequence 14 (space-scope: workspace-match/other/not-syncable/no-sync-id/essential-skip; folder-scope: match/mismatch/no-group-skip; split: direct-no-folder/direct-space-match/ws-mismatch/indirect-child-folder; folder_by_id-child; dedup); project_tabs 6 (identity-none skip; basic; essential pinned-форс+workspace-null; pinned; folder_of split/folder); project_containers 6 (empty-name; zero-context; builtin-insert; empty-icon-color; synthesized same-name skip; diff-name re-insert); project_spaces 4 (empty-uuid; basic builtin-guid; zero-container null; children из scope); project_folders 2 (live → mock None → pending+skip; regular → insert+children); project_layout 5 (no-spaces early-return; essentials по guid-ключам; zero-context → «default»; empty-uuid фильтр spaces); collect_held_ids 8 (sync_normal_tabs on → early-return; material-not-syncable → held; pinned/essential не held; non-material skip; split-held-member → group pending; split-in-split_ids/no-held-member/empty-group skip).
 - **Группа C (+17)**: `tests/zen_model_compute_changed_ids_tests.rs` 9 + `tests/zen_model_has_pending_changes_tests.rs` 8 (дивергенция data без stamp → change/true; upload-match → нет; stamp-супрессия через note_applied(None); микс-батч; stamp-значение 0; tombstone-пин; security inert).
 - **Каталог недостижимых веток (запинен пинами/наблюдениями, НЕ чинил — моки и инварианты)**: (a) sync `compute_changed_ids`/`has_pending_changes` — `get_sidebar_data()` мок всегда default → `is_sidebar_ready` фейлится всегда → deep-ветки через pub API недостижимы (существовавшее поведение, очередь ссылается на zen-двойники); (b) zen-двойник: `!sidebar_ready()` early-return недостижим (мок всегда true); tombstone-цикл (`!current.contains_key`) недостижим — pub API держит инвариант uploaded ⊆ current (mark_uploaded чужой id = remove-no-op) → пин `branch_*_tombstone_unreachable_pin`; (c) `context_id_for_guid`: «found, но identity исчезла → remove+None» недостижим — мок `get_public_identity_from_id` всегда Some через or_else-фолбэк; (d) `ensure_builtin_container`: preset-None-арм недостижим (builtin-id ≤4 всегда с пресетом); (e) `project_folders`: live-ветка — мок `getSyncableFolderData` всегда None → fid уходит в pending (тест пинит это поведение); (f) `project_containers`: guid-None срабатывает только при user_context_id 0 (мок identity всегда находит).
@@ -299,7 +299,7 @@
 
 - **Диагноз (вопрос пользователя «почему сайт не обновляется»)**: (1) в zen-rs нет ни одного GitHub Action — «regenerated on every push» в шапке `generate_site.py` был идеей, фактически генерация только ручная; (2) последний ручной запуск — коммит `d7bd933` (B078); все P-сессии (test-only/docs-only) генератор не запускали — в их гейт-листы сайт не входил. (3) Побочный баг найден по пути: строгий regex `parse_goal` «Тесты (\d+)/(\d+); clippy (\d+); check (\d+)» не матчил baseline-строку GOAL со скобочными вставками (формат с B067) → поля tests/clippy/check на сайте пустые ВСЕГДА (snapshot B078 тоже имел tests="").
 - **Фикс бага (правило: баг-фикс только с регресс-тестом)**: `parse_goal_text` — чистый парсер (extract из `parse_goal`) + терпимый regex `Тесты (\d+)/(\d+)[^;]*; clippy (\d+)[^;]*; check (\d+)` (скобочные аннотации после чисел); НОВЫЙ режим `--self-test` (exit 0/2, конвенция других тулов): 3 регрессии — plain-формат (до-B067), parenthetical-формат (текущий), реальный GOAL.md (числовые поля). Self-test поймал мою же ошибку первой правки (literal `\\d` вместо `\d` в DONE-regex) — фикс + повторный прогон ok.
-- **Регенерация**: `python3 scripts/generate_site.py` — snapshot #29 обновлён по batch-ключу B078 (tests «»→«2384»; done=395/total=3213 без изменений — очередь стабильна); functions.html + assets/dashboard.svg побайтово идентичны (реестр/деревo не менялись с B078); index.html/history.html — обновлены. Бэкап: `/tmp/opencode/pre_site_regen_20261216_170933/`.
+- **Регенерация**: `python3 scripts/generate_site.py` — snapshot #29 обновлён по batch-ключу B078 (tests «»→«2384»; done=395/total=3213 без изменений — очередь стабильна); functions.html + assets/dashboard.svg побайтово идентичны (реестр/дерево не менялись с B078); index.html/history.html — обновлены. Бэкап: `/tmp/opencode/pre_site_regen_20261216_170933/`.
 - **Авто-обновление (решение пользователя)**: `.github/workflows/site.yml` — push в main → self-test → regenerate → commit&push через GITHUB_TOKEN (permissions: contents: write). Двойная защита от петли: paths-ignore на сгенерированные файлы (index/functions/history/html/json + assets/**) + GITHUB_TOKEN-push не ре-триггерит workflows by design. Бот-коммит message «site: regenerate status board (automated)».
 - **Процессная запись (честно)**: поле language ctx_execute корраптилось повторно (обход — plain shell/python-heredoc); edit-тул передал `\\d` литералом в raw-string (поймано self-test'ом, не гейтами).
 
@@ -378,7 +378,7 @@
   - `edit_pinned_url` (:199): `??=`-fallback `TabContextMenu.contextTab` (аргумент приоритетнее — запинено); `!tab || !tab.pinned` guard (до l10n-await); initial-url `||`-цепочка `_zenPinnedInitialState?.entry?.url || linkedBrowser?.currentURI?.spec` с JS-truthiness (пустой state-url → browser-spec; обе falsy → None → prefill `?? ""`); l10n-шов (2 вербатим id — входные значения); prompt (`result.value` prefill + пользовательская правка + confirmed-флаг); uriFixup-шов: `value.trim()` + try/catch (пустой `catch (_) {}` — throw и null preferredURI observationally identical → один входной флаг `fixup_preferred_uri_spec`); `!uri` → invalid-toast «zen-pinned-tab-url-invalid» (вербатим); `!url || url === initialUrl` → тихий skip БЕЗ toast (пустой spec — не invalid!); image: `zenStaticIcon || await #getCachedFavicon` (пустой icon falsy → favicon; favicon null → None); setPinnedUrl(url, image) + resetTabToStoredState + edited-toast «zen-pinned-tab-url-edited» (взаимная эксклюзивность с invalid — security-инвариант).
 - **Зависимости — NOT_STARTED строки, НЕ портированы** (батч-скоуп P5, записаны как швы): Q3025 `resetPinChangedUrl` (:988, size 8 — hasAttribute-guard + removeAttribute×2 + style.removeProperty), Q3008 `#getCachedFavicon` (:296, size 9 — PlacesUtils.favicons + свой catch с console.error), Q3013 `#resetTabToStoredState` (:456, size 40). В отличие от welcome (lockWindowSize — верная зависимость DONE-строки), здесь все три зависимости NOT_STARTED → только запись вызовов/значений.
 - **Аудит ПОВЫСИЛ подтверждённость**: Q2996/Q3007 «canonical-name-match; equivalence unverified» → **test-citation (R4)**. Каскад: DONE=395/NOT_STARTED=2818 стабильны; разложение 203+17+154+21 → **201+17+156+21** (2 строки unique→citation). Queue md5 92d99335 → **b5dfaa95** (инструмент переписал 2 строки — новый baseline).
-- **+30 тестов в ДВУХ новых файлах** (бины 356→358): `zen_tabs_on_pinned_tab_event_tests.rs` 13 (unit×3/contract×2 — регистр + взаимоисключение арм/security-матрица 7 экзотических action/edge/behavioral-матрица 2×4×2/branch×5) и `zen_tabs_edit_pinned_url_tests.rs` 17 (unit/contract/edge×2/behavioral 10 кастомных кейсов с независимым referenciaлом/security 6×3 экстремумов/branch×10: guard'ы, ??=-приоритет, ||-цепочка×3, prompt-cancel, invalid-toast, empty-spec-skip, unchanged-skip, image×2).
+- **+30 тестов в ДВУХ новых файлах** (бины 356→358): `zen_tabs_on_pinned_tab_event_tests.rs` 13 (unit×3/contract×2 — регистр + взаимоисключение арм/security-матрица 7 экзотических action/edge/behavioral-матрица 2×4×2/branch×5) и `zen_tabs_edit_pinned_url_tests.rs` 17 (unit/contract/edge×2/behavioral 10 кастомных кейсов с независимым референсалом/security 6×3 экстремумов/branch×10: guard'ы, ??=-приоритет, ||-цепочка×3, prompt-cancel, invalid-toast, empty-spec-skip, unchanged-skip, image×2).
 - **cp Δ0** (684/59/502/2141, 25.76% — без изменений после welcome): имена `on_pinned_tab_event`/`edit_pinned_url` уже существовали как имена методов `ZenPinnedTabManager` (RS_FUNC_RE матчит и методы; HashSet-дедуп имён) → новых уникальных имён 0.
 - **Процессная запись (честно)**: 1 компиляционная ошибка первого прогона (`value.trim()` → &str против ожидаемого String — фикс `.to_string()`); move-ошибка в behavioral-фикстуре (значения кортежа дублировались в input и reference — фикс clone в input); все 30 тестов зелёные с первого семантического прогона после этих двух фиксов.
 - **Бэкап**: `/tmp/opencode/pre_p4_tabs_20261216_184545/` (mod.rs, pinned_tab_manager.rs — до правок).
@@ -390,7 +390,7 @@
 - **Новый файл `src/zen/folders/format_time.rs`**: `format_relative_time(now_ms: f64, timestamp: f64)` — IEEE-модель JS напрямую: `f64::floor` = `Math.floor`, деления и `<`-сравнения — те же IEEE-операции. Квирки запинены тестами: NaN и ±Infinity проходят ВСЕ guard'ы (каждое `<`-сравнение — false) → month-корзина → «NaN months ago»/«Infinity months ago» (js_number_string печатает «NaN»/«Infinity», Rust Display дал бы «inf»); будущий timestamp → отрицательные секунды → «Just now». `pluralized_ago`: строгое `== 1.0` для единственного числа (NaN берёт «s»). **Записанное расхождение (НЕ смоделировано)**: |value| ≥ 1e21 — JS переключается на экспоненциальную печать («1e+21 months ago»), Rust Display — позиционную; security-тест проверяет только отсутствие паники на 1e300.
 - **Новый файл `src/zen/folders/tabs_popup.rs`**: `init_tabs_popup(&TabsPopupInput) -> TabsPopupResult` — чистая data-модель (3 lookup-флага + 3 моделируемых срабатывания listener'ов). Запинен **порядок операторов** оригинала: (1) lookup popup; (2) null popup → TypeError на СТРОКЕ search-querySelector (ОБА querySelector не выполняются); (3) оба querySelector выполняются ДО первого addEventListener — отсутствующий search-элемент НЕ отменяет list-запрос; (4) throw на регистрации input-listener'а при null search. Input-фильтр: `query = value.toLowerCase()` ДО цикла; сравнение регистрозависимое (labels НЕ lowerCase'ятся — запинено: «Alpha» не содержит «alpha»); `includes` = substring; отсутствующий data-label → `null.includes(query)` throw **СЕРЕДИНЫ цикла** — offending item и хвост не обрабатываются, возвращается префикс hidden-флагов. Mouseover → `clearTimeout` без guard'а; mouseout → `setTimeout(…, 200)` (вербатим) + hover-guard (`:hover` → ранний return) + `hidePopup(true)`.
 - **Аудит ПОВЫСИЛ подтверждённость**: Q1110/Q1117 «canonical-name-match; equivalence unverified» → **test-citation (R4)**. Каскад: DONE=395/NOT_STARTED=2818 стабильны; разложение 201+17+156+21 → **199+17+158+21**. Queue md5 b5dfaa95 → **9ae0d25d** (новый baseline — неподвижная точка финального аудита verify-all: audit3/audit4 её не меняли; промежуточное состояние 18521c09 до lint-фикса перезаписано).
-- **+33 теста в ДВУХ новых файлах** (бины 358→360): `zen_folders_format_relative_time_tests.rs` 17 (unit×5/contract×2/edge×2/behavioral-таблица 17 diff с независимым referenciaлом в div_euclid-стиле/security IEEE-квирки с ТОЧными строками/branch×6: guard'ы 60/60/24/30 + unbounded month + строгая плюрализация) и `zen_folders_init_tabs_popup_tests.rs` 16 (unit/contract×2/edge×2/behavioral 11 кейсов с pipeline-референсалом/security 7×4 экзотических label'ов/branch×9: popup-null, search-null, регистровая асимметрия, substring, mid-loop throw, mouseover, mouseout×3 состояния таймера).
+- **+33 теста в ДВУХ новых файлах** (бины 358→360): `zen_folders_format_relative_time_tests.rs` 17 (unit×5/contract×2/edge×2/behavioral-таблица 17 diff с независимым референсалом в div_euclid-стиле/security IEEE-квирки с ТОЧными строками/branch×6: guard'ы 60/60/24/30 + unbounded month + строгая плюрализация) и `zen_folders_init_tabs_popup_tests.rs` 16 (unit/contract×2/edge×2/behavioral 11 кейсов с pipeline-референсалом/security 7×4 экзотических label'ов/branch×9: popup-null, search-null, регистровая асимметрия, substring, mid-loop throw, mouseover, mouseout×3 состояния таймера).
 - **cp 684→686** (+2 уникальных имени: `js_number_string` + `pluralized_ago`; `format_relative_time`/`init_tabs_popup` дедуплицировались с именами методов хоста — HashSet) 25.76%→**25.84%**; 59/502/2141 стабильны.
 - **Процессная запись (честно)**: серия ошибок E0753 первого компил-прогона (doc-блок `format_relative_time` начался с `///` и продолжался `//!` — внутренние док-комменты допустимы только перед items); 2 арифметические ошибки в ЧЕРНОВИКЕ тестов пойманы ручной проверкой ДО прогона (77 760 000 000 мс = 900 дней → «30 months ago», а не «1 month ago»/«10 months ago»); 1 clippy-lint первого прогона (`field_reassign_with_default` — первое безусловное присваивание после `Default::default()`) исправлен struct-literal инициализацией. Все 33 теста зелёные с первого семантического прогона.
 - **Бэкап**: `/tmp/opencode/pre_p4_folders_20261216_185624/` (mod.rs, folders_manager.rs — до правок).
@@ -514,7 +514,7 @@
 - **Аудит**: citation-комментарий `ZenLibrary.mjs:157-179` (покрывает строку очереди 157) + полный сегмент `toggle_tab_hidden` в импорте → Q1335 → **test-citation (R4)** с первого прогона; тул **ПЕРЕАТРИБУТИРОВАЛ rust= колонку** с `zen_library.rs:83` (мок) на `toggle_tab_hidden.rs:95` (free-порт победил мок-метод — поведение drag-and-drop/Q1086; сравнение: space-routing/Q2381 оставил колонку на моке — неединообразие тула записано там же); каскад 187+17+170+21 → **186+17+171+21** (DONE=395/NOT_STARTED=2818 стабильны); queue md5 6359fdd8 → **8141e62a** (новый baseline).
 - **cp Δ0**: 688/25.91% (free-порт `toggle_tab_hidden` дедуп с именем мок-метода — HashSet имён).
 - **Процессная запись (честно)**: 1 компиляционная ошибка порта — вложенное сравнение в find-замыкании (`&String == &&String`, E0277) — заменено на `Vec::contains` (чище и без inference-проблем); 1 черновой мусорный хелпер `at()` в тест-файле (остаток черновика, убран до первого прогона); 1 borrow-of-moved в reference теста (`order` move + reuse → `.clone()`). 13/13 зелёные после правок. Инвентаризация тестов ЧЕСТНАЯ (git ls-files + полный ls | grep —mods-урок применён): dedicated-теста не было.
-- **ИТОГ СЕРИИ P4-СINGLES (6/6 ЗАКРЫТО)**: urlbar Q3127 (репорт+16 тестов) → drag-and-drop Q1086 (репорт ДВУХ моков+14) → kbs Q1319 (добивка 5→12) → mods Q2049 (добивка 5→12 + восстановленная ошибка перезаписи) → space-routing Q2381 (репорт+10, NO-OP-квирк) → library Q1335 (репорт+13, isize-пин). Все шесть → R4 test-citation; каскад за серию 191+17+166+21 → 186+17+171+21; тесты 2602→2653 (+51); бины 362→365.
+- **ИТОГ СЕРИИ P4-SINGLES (6/6 ЗАКРЫТО)**: urlbar Q3127 (репорт+16 тестов) → drag-and-drop Q1086 (репорт ДВУХ моков+14) → kbs Q1319 (добивка 5→12) → mods Q2049 (добивка 5→12 + восстановленная ошибка перезаписи) → space-routing Q2381 (репорт+10, NO-OP-квирк) → library Q1335 (репорт+13, isize-пин). Все шесть → R4 test-citation; каскад за серию 191+17+166+21 → 186+17+171+21; тесты 2602→2653 (+51); бины 362→365.
 - **Бэкап**: `/tmp/opencode/pre_p4_library_20261216_201510/` (library/mod.rs, zen_library.rs — до правок; zen_library.rs не менялся, мок нетронут).
 
 ## B079: zen/boosts — Q0506 onFontDropdownSelect + Q0553 storePath (батч из 4 голов, 2 портированы)
@@ -657,7 +657,7 @@
 
 - **Состав**: головы :1488/:1497/:2314/:2396/:2501 — `media_query` (приватный `#mediaQuery` кэш-обёртка), `is_mica` (getter), `invalidate` (arrow-const внутри `#initNativeAccentColorInvalidation()` — прецедент B087 `getBrowserBg`: именованное определение), `recalculate_dots`, `handle_panel_open` → НОВЫЕ модули `src/zen/spaces/media_queries.rs` (2 fn + `MediaQueryList` + `K_MICA_QUERY`) и `src/zen/spaces/picker_actions.rs` (3 fn + `K_PANEL_OPEN_DELAY_MS`=200). Все 5: dom=no, ffi=no по очереди; Q2448 easy=no (кэш+FFI) — пробованы по правилу «любую функцию».
 - **media_query швы (запинены, проба b089_probe.js)**: cache-hit → match_media НЕ вызывается повторно (call-count: один на distinct-запрос); пустая строка-запрос создаёт список (guard `!list` тестирует СПИСОК, не запрос); re-hit после другого запроса — всё ещё hit. SEAM: caller-owned `&mut HashMap<String, MediaQueryList>` (Map-поле :192) + `match_media: &dyn Fn(&str) -> MediaQueryList`. ДИВЕРГЕНЦИИ: идентичность объекта (JS same-object на запрос → port equal-values, Copy) и live-снапшот (JS-список ЖИВ — `.matches` отслеживает платформу; порт снапшотит при вставке; обновление — очистка кэша вызывающим); HashMap вместо Map (порядок вставки не наблюдаем — потребители только get/set).
-- **is_mica**: запрос ДОСЛОВНО `"(-moz-windows-mica)"` (:1498); true И false-варианты; кэш ОБЩИЙ с media_query (is_mica→media_query тем же запросом → 1 вызов match_media); доpairs-четвёрка: `can_be_transparent` (Q2450, paint_pipeline:129) принимает `is_mica: bool` швом — теперь источник этого bool — порт `is_mica` (цепочка Q2449→Q2450 замкнута); `is_dark_mode` (Q2402) использует аналогичный `prefers_dark_matches` шов (:357).
+- **is_mica**: запрос ДОСЛОВНО `"(-moz-windows-mica)"` (:1498); true И false-варианты; кэш ОБЩИЙ с media_query (is_mica→media_query тем же запросом → 1 вызов match_media); четвёрка пар-швов: `can_be_transparent` (Q2450, paint_pipeline:129) принимает `is_mica: bool` швом — теперь источник этого bool — порт `is_mica` (цепочка Q2449→Q2450 замкнута); `is_dark_mode` (Q2402) использует аналогичный `prefers_dark_matches` шов (:357).
 - **invalidate**: кэш → null; ИДЕМПОТЕНТЕН (двойной вызов без краша); value-independent (zero/negatives/extremes/NaN → None); return undefined → (); SEAM: регистрации наблюдателей — вызывающего (`Services.obs.addObserver(invalidate, "look-and-feel-changed")` :2316, `Services.prefs.addObserver("zen.theme.accent-color", invalidate)` :2317, unload-listener :2318+); поле `#nativeAccentColorCache = null` (:194) — `&mut Option<[f64; 3]>` (потребитель — getNativeAccentColor Q2499). КОЛЛИЗИЯ: `invalidate` ≡ sync/model.rs:412 → НЕ flat re-export (прецедент B079 `store_path`): канон-путь `zen::spaces::picker_actions::invalidate`; check-duplicates hits=7 — ВСЕ [SIMILAR] (2 rust-fn: порт + существующий; упоминания в TODO/archive), [DUP]=0 соблюдён.
 - **recalculate_dots**: call-count == число цветов, ПОРЯДОК сохранён, второй аргумент ДОСЛОВНО `true` (fromWorkspace :2398); пустой массив → 0 вызовов. ДИВЕРГЕНЦИЯ: JS `for..of` БРОСАЕТ TypeError на null/undefined (проба: not iterable) — срез-шов схлопывает в `&[]` (Rust не бросает; вне домена — вызовы передают массивы). SEAM: `create_dot: &dyn Fn(&GradientColor, bool)` ← DOM `createDot` (:2410+, document.createElement("div") + classList — не портируется); GradientColor — схема B088.
 - **handle_panel_open**: init SYNCHRONOUSLY FIRST → затем таймер с задержкой ДОСЛОВНО 200 (:2505); update НЕ синхронный — срабатывает только с таймером (проба: log `init -> register(200) -> update`). SEAM: `init_theme_picker` ← :645, `update_current_workspace`, `set_timeout: &dyn Fn(f64, &dyn Fn())` ← window.setTimeout (задержка проходит дословно; асинхронные часы НЕ моделируются — файринг вызывающий).
@@ -698,7 +698,7 @@
 - **get_single_rgbcolor квирки (запинены, b092_probe.js P1–P7)**: isCustom → `color.c` passthrough (Css-строка И Rgb-тройка); non-custom → colorStop(to_rgb(color)) с alpha_scale=1.0 INLINE (JS-default: non-translucent ветка печатает `rgb(...)` только при ровно 1); NO-CLAMP: [300,0,0] → "rgb(266, 2, 2)", [-50,0,0] → "rgb(-42, 2, 2)", [0,0,0] (colorToRGBA-null fallback) → "rgb(2, 2, 2)"; translucent (true,true,false,li=0) → "rgba(88, 130, 173, 0.35)" (windowAlpha(0)=0.35); seam A [100,150,200] → "rgb(90, 134, 178)". Шов: `to_rgb: &dyn Fn(&GradientColor) -> [f64;3]` ← Q2462 colorToRGB (queued: InspectorUtils.colorToRGBA FFI — позже заполнит шов).
 - **workspace_being_edited**: `??`-цепочка с ЛЕНИВЫМ fallback (probe W1–W4: from_id hit → fallback 0 вызовов; miss/null-id → ровно 1; both miss → None). `.or_else(get_active_workspace)` — clippy redundant_closure починен напрямую (&dyn Fn реализует FnOnce — ленивость сохранена тестом). Швы: два resolve'а ambient gZenWorkspaces; Workspace (mod.rs:104) owned-value через шов.
 - **invalidate_gradient_cache квирк (Map-bracket, документирован, НЕ чинить)**: поле — `Map` (:191), но ВСЕ 4 обращения скобочные (:2546 delete, :2562/:2600/:2614) — `delete map[uuid]` на Map удаляет own PROPERTY, не запись Map (probe I3: cache.size остаётся 0); скобочная семантика самосогласована → HashMap-зеркало честно. Notify-шов: `?.`-проверка существования элемента живёт на ГРАНИЦЕ шва (вызывающий кодирует; divergence-risk записан). Generic V над значением кэша ({signature, gradient} :2600 — прецедент Theme<T>).
-- **R4-цитирование**: Q2505 сначала promote'dся слабой веткой (canonical-name-match) — тест вызывал fn inline-bez use-import; добавлен `use rewritten_rust::zen::spaces::{workspace_being_edited, Workspace}` → все 4 строки переприняты **test-citation**.
+- **R4-цитирование**: Q2505 сначала промоутирован слабой веткой (canonical-name-match) — тест вызывал fn inline-bez use-import; добавлен `use rewritten_rust::zen::spaces::{workspace_being_edited, Workspace}` → все 4 строки переприняты **test-citation**.
 - **Процесс (честно)**: 2 компиляционные ошибки теста (HRTB: именованные closures не получают генеральности для &dyn Fn(Option<&str>) — переписаны на inline; E0521 escape &str-захвата — String-захват), 1 clippy redundant_closure (фикс применён); после фиксов 28/28 зелёные; probe один (b092_probe.js).
 - **Врата**: fmt clean; check 119 Δ0; clippy 192 Δ0; тесты 3041→**3069/0** (бины 420→**424**); audit ×2 byte-identical (sort 1..**2759** непрерывен); DONE=450→**454**/2763→**2759** (ложный DONE=0), queue md5 df61becf→**febee516**; cp 2655/746/63/553/2090 (28.10%) → 2655/**750**/**63**/**557**/**2086** (**28.25%**) — +4/+4 ЧИСТО (после ренейма); cargo audit+deny ok; network 0+self-test; dup 0+self-test+4 имени (hits 2/3/2/6, [DUP]=0); originals 0/0.
 - **Бэкап ДО правок**: `/tmp/opencode/pre_b092_20261217_0257/` (mod.rs, theme_structure.rs, picker_actions.rs, GOAL.md, FINDINGS.md, QUESTIONS.md из git HEAD); порядок соблюдён.
@@ -1057,17 +1057,17 @@
 - **Порты** (`space_element.rs`, +5 pub fn + 1 enum): `set_active` (Q2532 :340), `workspace_uuid` (Q2539 :382), `on_actions_command` (Q2541 :402), `handle_popup_hidden` (Q2542 :408), `disconnected_callback` (Q2548 :465) + enum `PopupHiddenListener{HandlePopupHidden}`.
 - **get/set-канон (QUESTIONS B128, open #25)**: JS `get X()`/`set X()` = ДВЕ строки очереди с ОДНИМ canonical-name. Схема (default): сеттер берёт set_-префикс (`set_active`), канонический сегмент для R4-цитаты даёт family-pair импорт `{active, set_active}`; port-колонка аудита может атрибутировать строку сеттера геттер-порту — косметический артефакт, статус DONE честен (сеттер портирован и протестирован). Q2519/Q2520 (collapsed-пара) ОТЛОЖЕНЫ: нет sound-имени (канон «collapsed» занимает stub-метод `collapsible_pins.rs:29/:33` initial-import ИЛИ геттер-порт).
 - **Квирки (запинены, не чинятся)**: P2d-класс — в `set_active` #updateOverflow fires БЕЗУСЛОВНО на обе ноги (после attribute-эффекта); P4b — STRICT `!==` на хэндлах popup-гарда (любой mismatch → тишина, B124 follow_own_overflow ===-прецедент); P4d — лямбда удаляет СЕБЯ (identity-токен enum, хост заводит реальную замык-обёртку дважды: registration + self-removal); P5c — НЕЗАВИСИМАЯ опциональность полей в disconnectedCallback (?.-цепочки переживают null каждого поля поотдельно); 4 field-reset'а teardown'а (2 null + null + false) — host-side, no in-port observable (P5d).
-- **Лiterals VERBATIM**: «active»/«true», «zenWorkspaceMoreActions», «popuphidden», «after_start», «open» ×2 (set) / ×2 (remove) — P3b/P3c/P4c.
+- **Literals VERBATIM**: «active»/«true», «zenWorkspaceMoreActions», «popuphidden», «after_start», «open» ×2 (set) / ×2 (remove) — P3b/P3c/P4c.
 - **cp-дельта +5 Rust / +4 нормализация**: у `set_active` нет JS-имени в скоупе аудита — определения `setActive(` живут в engine/devtools + engine/third_party (исключены JS_DIRS_EXCLUDE, 11 записей); JS-имя «active» уже матчит B121-порт `active`. Прецедент B078 (имя уже было в множестве).
 - **Тесты**: +42 в 5 НОВЫХ бинах (545→550): set_active 9 / workspace_uuid 8 / on_actions_command 9 / handle_popup_hidden 8 / disconnected_callback 8 — unit + домен + независимый эталон + чистота ×1000 + security + family-пины; probe `/tmp/opencode/b128_probe.js` (Node v24).
 - **Процесс (честно)**: 3 компиляционные итерации тестов до первого зелёного прогона: E0609 (Cell-tuple field-access `counts.0` → `counts.get().0`, 2 файла), E0308 (&str → String push, 2 места), E0282 (Vec type-annotation в тесте с пустым rec). Probe-баг класса «record-index shift» (P3/P4 индексы со сдвигом на 1) — починен до фиксации пинов. Deep-скан UTF-8 поймал ДВЕ предсуществующие утечки (уже в HEAD, не этого батча): FINDINGS:226 — корейский слог U+BE4C вместо кириллической «би» в слове «билд» (B082-секция network-gate) → исправлено на кирилл. «билд»; FINDINGS:578 — вьетнамская U+1EC3 в слове «hex» (B082-секция) → исправлено. Эмодзи-декорации старых батчей (U+1F600/U+1F389) — намеренные, не утечки. Бэкап ДО правок: `/tmp/opencode/pre_b128_20261217_0832/`.
 
 ## B129 (2026-12-17): scroll-to-tab guards + pins-existence тройка — B077-хазард пойман на дельте
-- **Порты** (`space_element.rs`, +3 pub fn + 1 privатный хелпер): `can_offer_scroll_to_tab` (Q2550 :497), `anchor_scroll_to_tab` (Q2553 :573) + `js_px` (приватный хелпер — локальная копия дома: прецедент drag_image.rs «welcome/selector_ops»), `check_pins_existence` (Q2562 :719).
+- **Порты** (`space_element.rs`, +3 pub fn + 1 приватный хелпер): `can_offer_scroll_to_tab` (Q2550 :497), `anchor_scroll_to_tab` (Q2553 :573) + `js_px` (приватный хелпер — локальная копия дома: прецедент drag_image.rs «welcome/selector_ops»), `check_pins_existence` (Q2562 :719).
 - **Квирки (запинены, не чинятся)**: P1b — owner-резолв `getTabOrGlanceParent(tab)` fires ПЕРВЫМ и БЕЗУСЛОВНО (до полевых проверок); P1i — id-mismatch пропускает scrollbox-шов (short-circuit в порядке 6 условий); P1h — `getAttribute` null (absent) СТРОГО ≠ id; P2d — ties toward +∞ (`Math.round(-2.5)` = `-2` НЕ `-3`; Rust f64::round diverges — B084 js_round shared); P2e — разность в [-0.5, 0) → -0 → String(-0)=«0» → «0px» (Rust format!(-0.0)=«-0» DIVERGES — js_px хелпер); P3b — СТРОГОЕ `>`: РАВЕНСТВО падает в ELSE-ногу; P3d — else-порядок: removeAttribute ПЕРВЫЙ, collapsed=false-делегат ВТОРОЙ (делегат = Q2520 set-collapsed setter, ОТЛОЖЕН по QUESTIONS B128 — host-шов).
 - **Кросс-порт-цепочка**: `can_offer_scroll_to_tab` вызывает B121 `active` порт НАПРЯМУЮ (прецедент B127 — this.active нога видна в записи hasAttribute:active).
 - **B077-ХАЗАРД ПОВТОРНОСЯ И БЫЛ ПОЙМАН**: doc-строка `#initialPinnedElementChildrenCount` на ПОСЛЕДНЕЙ строке doc перед `pub fn` — ATTR_STRIP (`#[^\n]*\n`) склеивал doc с `pub fn` → имя НЕ попадало в name-set compare-progress (Rust +2 вместо +3, нормализация +2 вместо +3). Поймано по дельте cp; фикс — переписана doc-строка (поле описано как «JS-private initialPinnedElementChildrenCount field» без #). Правило B077 подтверждено: # на последней doc-строке перед pub fn запрещён. После фикса: Rust 883 (+3 ЧИСТО), нормализация 677 (+3: все три JS-имена сматчились), remaining 1966 (−3).
-- **Лiterals VERBATIM**: «zen-workspace-id», «--zen-scroll-to-tab-top»/«-bottom», «haspinnedtabs»/«true» (P3e/P4c — read-vs-write пара с B121 has_pinned_tabs).
+- **Literals VERBATIM**: «zen-workspace-id», «--zen-scroll-to-tab-top»/«-bottom», «haspinnedtabs»/«true» (P3e/P4c — read-vs-write пара с B121 has_pinned_tabs).
 - **Тесты**: +28 в 3 НОВЫХ бинах (550→553): can_offer 10 (64-комбинационный behavioral перебор) / anchor 9 (tie+neg-zero пины) / check_pins 9; probe `/tmp/opencode/b129_probe.js` (Node v24).
 - **Процесс (честно)**: 1 падение теста (unit_exactly_one_effect_per_leg — ошибка ОЖИДАНИЯ теста, не порта: set-счётчик после двух ног = 1, не 2 — починено); 1 компиляционная ошибка (E0593: set-шов 2 аргумента, передан 1-аргументный closure); clippy +1 (too_many_arguments 8/7 на can_offer — #[allow] по прецеденту B125); B077-хазард (выше). Бэкап ДО правок: `/tmp/opencode/pre_b129_20261217_0844/`.
 
@@ -1077,7 +1077,7 @@
 - **Квирки (запинены, не чинятся)**: P1f — seq POST-инкремент fires БЕЗУСЛОВНО (даже на wasShown-ноге, результат отброшен); P1e — wasShown early return ПОСЛЕ hidden=false (no animate, NO removeProperty); P2e — gReduceMotion: show → removeProperty «transform»/«opacity», hide → hidden=true (разные эффекты!); P2f/P2g — .then STALE-SEQ guard: captured seq (PRE-инкремент) vs current field — несовпадение (show поднял счётчик) → skip hidden=true; P3d — scale-АСИММЕТРИЯ: show 0.5, hide 0.6 (VERBATIM разные литералы); P2h — direction-атрибут ABSENT (null) → +10 нога (strict compare); P5b — hostile direction — DATA (+10 нога).
 - **Boxed-колбэк**: .then-guard — `Box<dyn FnOnce(u64) + 'static>` (прецедент update_ops.rs:139; generic Then был caller-chosen — E0308); хост вызывает guard при resolution Promise с текущим значением поля.
 - **B077-ХАЗАРД ×2 + системный скан**: (1) `show_scroll_to_tab` MISSED из cp name-set — `#onSelectedTabVisibility` на ПОСЛЕДНЕЙ doc-строке; межлежащая `#[allow]`-строка ТОЖЕ съедается attr_strip → склейба дотянулась до pub fn (уточнение правила B129: # запрещён не только на последней строке, если дальше идёт attr-строка). Починено doc'ом → извлечено (cp +1). (2) Системный скан всех src/**/*.rs (raw grep vs пайплайн): 11 предсуществующих fn вне name-set — tools/audit_functions.rs (clean_text), tools/compare_progress.rs (extract_rs_names_from_content/is_comment/is_js_comment — # в их СОБСТВЕННЫХ doc-строках), boosts/manager_ops.rs (css_path), media/activate_media_device_controls.rs (sharing_card_key_for_browser), spaces/color_outputs.rs (get_browser_bg), split_view/mod.rs (remove_tab_from_group), sync/applier.rs (apply_spaces_resolve/apply_tabs_core_with_fail/delete_splits_core). 3 из них — JS-имена очереди (cssPath/getBrowserBg/removeTabFromGroup) — их cp-матчи потеряны. Хазард SHARED-DESIGN: compare_progress.py:124 (Python-оригинал, read-only) имеет ТОТ ЖЕ regex; compare_progress.rs:98 маркирует «known hazard: eats the newline» — тул verbatim-верен. Решение — QUESTIONS open #26 (default: тул не менять, baseline не ре-бейзить, правило doc-гигиены для новых портов).
-- **Лiterals VERBATIM**: «translateY(0px) scale(1)», «translateY(±10px) scale(0.5)», «translateY(±10px) scale(0.6)», bounce 0.42, visualDuration 0.2, duration 0.12, «transform»/«opacity».
+- **Literals VERBATIM**: «translateY(0px) scale(1)», «translateY(±10px) scale(0.5)», «translateY(±10px) scale(0.6)», bounce 0.42, visualDuration 0.2, duration 0.12, «transform»/«opacity».
 - **Тесты**: +20 в 2 НОВЫХ бинах (553→555): show 10 / hide 10 — Rc-идиом 'static-замыканий (sessionstore-прецедент); probe `/tmp/opencode/b130_probe.js` (Node v24).
 - **Процесс (честно)**: E0277 (derive Eq на f64-поле — снят Eq), E0382 (remove_property ×2 вызова → FnMut+mut), E0308 (generic Then — boxed 'static), E0283 (collect → Vec-анимация), синтаксический баг блоков-замыканий (запятые внутри {}), 1 падение теста (амбивалентность «hidden:5=true» на reduce/then-ногах — маппинг по had_animate — ошибка ОЖИДАНИЯ теста, порт не тронут), clippy +1 (unnecessary mut — снят), probe-баг индексов записей (animate на индексе 4/2, не 6/3) — починен до фиксации пинов. Бэкап ДО правок: `/tmp/opencode/pre_b130_20261217_0855/`.
 
@@ -1285,7 +1285,7 @@
 - **Tests**: 5 бинов / 45 тестов (depth 8, relayout 9, normalize 10, shouldTabBeActive 9, measure 9) — все ≥7; independent reference fn + exact literals + purity ×1000 + security pins + family cross-refs. Итог: 4617→**4662/0** (605→**610** ok-бинов).
 - **Тест-фиксы этого батча**: (a) два relayout-теста сравнивали ПОЛНЫЙ лог швов (filter-чтения + enqueue) вместо хвоста — fixed prefix-filter'ом; (b) reference shouldTabBeActive initially ссылался на несуществующее поле — заменён на match-arm shape.
 - **Queue**: DONE 644→**649**, NS 2569→**2564**; md5 8ab622e1→**d42990ab**; аудит ×3 byte-identical; 3213 строк continuous 1..3213; 5464 строк queue перерендерились (header-счётчики + similarity-колонки — детерминированный аудит-поведение при изменении множества портов).
-- **INFRA-правка**: артефакты кодировки в секции INFRA-lld исправлены (reportил→сообщил; NET→НЕТ; Produces BROKEN→производит СЛОМАННЫЕ; ..Leвер→Рычаг) — текст e875748, правка в этом батче.
+- **INFRA-правка**: артефакты кодировки в секции INFRA-lld исправлены (report+ил→сообщил; NET→НЕТ; Produces BROKEN→производит СЛОМАННЫЕ; ..Le+вер→Рычаг) — текст e875748, правка в этом батче.
 - **Врата (батарея после append'а — B144-урок)**: fmt clean; check 119 Δ0; clippy 192 Δ0 (канонический plain-вызов lib+bin; --all-targets НЕ канон — там ПРЕ-существующий approx_constant PI в zen_spaces_get_theme_tests, deny-by-default); тесты 4617→**4662/0** (610 ok-бинов, +45); аудит ×4 byte-identical (md5 d42990ab); dup 0+self-test; network 0+self-test; cargo audit exit 0 (3 allowed warnings); cargo deny ok (advisories/bans/licenses/sources); originals 0/0.
 - **Deep-скан (отдельная команда, до коммита)**: первый прогон поймал артефакт **0x301** (combining acute в слове «виси+acute+ла (декомпозиция)» → «висела», FINDINGS) — удалён; повторный прогон: вне-диапазонные коды только Δ (0x394 — стандартная нотация «Δ0») и ⟺ (0x27fa — устоялся в HEAD-source, manager_ops.rs ×19), ОБА — baseline-ключи; **UNIQ==baseline8: True** (новых ключей нет). Урок: reconstruction-сканер обязан включать 8 UNIQ-ключей в allowed-множество.
 
@@ -2752,7 +2752,7 @@
   reason miss→collision+guard; Q1603 sim 0.06→0.12, Q1633 0.20→0.40 — новые
   кандидаты, ниже T=0.60, NS целы); col19/20=23 (12 статусных + 11 search.rs
   line-shift +7 — вставка MS_PER_DAY — аудит перенумеровал пути — механика);
-  col17=142 (batch-пересplit), col18=926 (sort-перенумерация), col25=7 (sim_note
+  col17=142 (batch-пересплит), col18=926 (sort-перенумерация), col25=7 (sim_note
   очищен у откатанных), col27=12.
 - **compare-progress** (из корня репо): 2655/1022/84/814/1829 (38.49%) — Rust +4
   (счётчик НА ИМЕНАХ: on_filters_changed — существующее имя; +4 новых:
@@ -2817,7 +2817,7 @@
   флипался, ложный DONE = 0; Q1499 (widget:595 joinStatus) — путь НЕ сменился
   (widget wins по similarity), только reason-text «(R4; import-path affinity)».
   Наблюдение зафиксировано (tie-break scan-order — косметика атрибуции, не
-  баг статуса). col17=1269 (batch-пересplit), col18=1657 (sort-перенумерация
+  баг статуса). col17=1269 (batch-пересплит), col18=1657 (sort-перенумерация
   −5 + 5 флипов → «-»), col19/20=6, col27=5 (difficulty флипнутых), col25=0.
 - **Тесты**: +40 в 5 НОВЫХ бинах (730→735): history_search_placeholder ×9
   (literal/zero-seam/reference/family-distinctness ×5/purity ×1000/security);
@@ -2880,7 +2880,7 @@
   РОВНО 4 up-флипов NS→DONE (атрибуция manager_getters.rs:738/753/774/790 —
   grep -n сверен; test-citation R4 — БЕЗ affinity-хвоста: каждый тест
   импортирует ровно своё имя), 0 down-флипов; col22=0 (аффинити-побочек нет);
-  col19/20=12 (4 флипа + 8 mod.rs line-shift +1); col17=360 (batch-пересplit),
+  col19/20=12 (4 флипа + 8 mod.rs line-shift +1); col17=360 (batch-пересплит),
   col18=930 (sort-перенумерация −4 + флипы → «-»), col27=4, col25=0.
   Счётчики: DONE 774→778 (+4), NS 2439→2435; done_citation_r4 548→552;
   rewritten_occ 1352→1356; names_mine 1140→1144; names_cp 1022→1026.
@@ -2952,7 +2952,7 @@
   решение как B191 affinity-tie). Q2401 isPrivateWindow (ZenGradientGenerator
   :341 — ДРУГОЙ файл) — collision recorded (sim 0.29 < 0.60 — мой порт
   кандидат, но ниже порога; NS цел — guard работает, cross-file перехвата
-  нет). col22=1 (Q2401 miss→collision), col25=1, col17=360 (batch-пересplit),
+  нет). col22=1 (Q2401 miss→collision), col25=1, col17=360 (batch-пересплит),
   col18=924 (sort-перенумерация), col19/20=13 (5 флипов + 8 mod.rs shift),
   col27=5. Счётчики: DONE 778→783; done_unique 192→193; done_citation_r4
   552→556; collision_unconfirmed 337→338; occ 1356→1361; names_mine
@@ -3021,7 +3021,7 @@
   change_listeners.rs:57 — sed сверен. ВСЕ 4 через test-citation R4
   (Q2681/Q2718/Q2719/Q2723) — underscore-проблема B193 не повторилась (имена
   без ведущего _; Q2718 settleAdoptedTabs — camel-split с # stripped в
-  очереди сработал). col17=374 (batch-пересplit), col18=921 (sort),
+  очереди сработал). col17=374 (batch-пересплит), col18=921 (sort),
   col19/20=12 (4 флипа + mod.rs shift), col27=4. Счётчики: DONE 783→787;
   NS 2430→2426; done_citation_r4 556→560.
 - **Тесты**: +35 в 4 НОВЫХ бинах (744→748): get_workspaces ×9 (lie-passthrough/
@@ -3238,7 +3238,7 @@
   is_hidden (:210, s=4 — set isHidden: requestUpdate-шов ПЕРВЫМ, затем
   присваивание поля; SETTER-ONLY в оригинале — get-пары нет; потребители
   :884/:948); is_compact_mode (:308, s=7 — manager.preference && (hide-
-  tabbar || single-toolbar): && и || SHORT-CIRCUIT цепочкой (dвойной
+  tabbar || single-toolbar): && и || SHORT-CIRCUIT цепочкой (двойной
   witness-счётчик), ОБА pref-литерала VERBATIM в порту);
   covers_window_buttons (:319, s=6 — ветка !isWindowsStyledButtons →
   !libraryOnRight; вторая нога onRight && !isCompactMode с &&
@@ -4758,7 +4758,7 @@
 - **PINNING-ПАРА (QUESTIONS #15)**: field-вариант и parameter-
   вариант — два ОТДЕЛЬНЫХ порта (pair_mirror-тест пинит
   идентичность leg-формы при одинаковых входах); обобщение в один
-  generic-порт slitо бы пару в одну строку очереди (нарушение
+  generic-порт слило бы пару в одну строку очереди (нарушение
   «одна строка = один порт»).
 - **Кластер**: 5 порта; размеры 4/5/9/13/9 (prepare_tab_for_full_open
   13 — border; тело ПЛОСКОЕ 9-ногая linear-последовательность) —
@@ -5058,7 +5058,7 @@
 - **Async-форма (QUESTIONS #11/#19)**: await-точка = ORDERED-шов
   convert_to_blob (sync-порт; host заводит await); close-нога после
   await — пин await_before_close_order_quirk; comment-квирк
-  (OffscreenCanvas-раationale + release-контракт) → FINDINGS (не чинить).
+  (OffscreenCanvas-rationale + release-контракт) → FINDINGS (не чинить).
 - **Кластер**: 5 порта; размеры 12/11/13/11/12 (13 — border ПЛОСКОЕ
   тело guard + flag-pair) — flat-family-default (QUESTIONS #19);
   определения единственны (#imageBitmapToObjectURL 1 def + callsite
@@ -6562,3 +6562,108 @@
 380 строк секции «Audited inventory» (378 lib.gecko.dom.d.ts + 2 lib.gecko.tweaks.d.ts; id Q0016–Q0395 контингуально; первичный счёт 760 был двойным — grep по всему файлу ловит и секцию «Sorted queue», которая перелистывает те же строки) — ambient-декларации типов хост-API Gecko: сигнатуры БЕЗ тел (построчная примечание аудита: «ambient .d.ts declaration (no body)»): CSS-единичные сигнатуры (cap/cqh/cqw/deg/dpi/dppx/dvb-dvw/grad/kHz и т.п.) и DOM/XPCOM-типы. Rust-зеркала НЕ имеют: CSSUnitValue/isHostPermitted/HighlightRegistry — 0 вхождений в Rust src (grep-проверка 2026-12-18); Rust не типизируется против Gecko, хост-объекты — opaque u64-хендлы (решение Q2906-Q2908). Портируемые типы Rust-стороны (около 36 структур/перечислений в секциях) — контракты данных, отобранные портом, а НЕ зеркало .d.ts. Порт объявления — запрещённый no-op (GOAL §3). Решение пользователя 2026-12-18 (раунд вопросов, третье переспрашивание): декларации — НЕ единицы портирования; выдуманный DONE запрещён. Фаза 1 (утро 2026-12-18): очередь не тронута (честный NOT_STARTED), сайт скрывает декларации на уровне генерации (TYPES_PREFIX-фильтр в generate_site.py + display-база history). Фаза 2 (день того же числа, явное указание пользователя): декларации исключены из очереди НА УРОВНЕ АУДИТА — audit_functions.py (Python-зеркало) и tools::audit_functions (Rust, официальный writer) пропускают .d.ts-строки в «Audited inventory» и «Sorted queue»; нумерация Q-id сохранена по ПОЛНОЙ экстракции (3213 строк), исторические цитаты (Q1611 и т.п.) стабильны; статусная строка очереди фиксирует исключение (380 вхождений); очередь: inventory 2833, NS 1810, DONE 1023 не изменился; R1 (ambient никогда DONE) остаётся внутренним guard-ом. Сайт: заметка переформулирована («excluded by user decision 2026-12-18»); история показывает raw-значения по дням (решение пользователя 2026-12-18, второй заход: declared = 3213 на старые дни, 2833 с 18.12 + отдельная заметка NOTE_SCOPE о скачке declared 18.12 — аналог заметки про 13.12; нормализация «−380 для display» отменена; линия Declared на графике истории перенесена с единой max-горизонтали на по-точечную пунктирную — значения snap_total каждого дня, правая метка — последнее значение, при появлении новых функций в очереди линия поедет (решение пользователя 2026-12-18, третий заход)); history.json хранится как записан; audit ×3 байт-идентичен; e2e-тесты переписаны (e2e_r1_ambient_dts_excluded_from_queue и др.).
 
 Проверка/исправление/улучшение кода сортировки + пересортировка (2026-12-18, указание пользователя): (1) Расхождение зеркал: Python-зеркало сортировало size-first, Rust — вариант C module-first (решение пользователя) — Python выровнен (module_of + ключ module→cx→size→risk→dom→ffi→path→line→name). (2) Пре-ассайн батчей УБРАН: старая Rust-нумерация B061+ (module-local: easy ≤5 → по 10, easy 6-19 → по 3, medium-кластеры sim ≥ 0.50 max 4, complex — по одной на батч) и старая Python-нумерация B001+ (easy каждые 5) коллидировали с реально закрытыми пакетами B001–B244 и уже рассинхронизировались с закоммиченным файлом (в очереди стояли метки B061…); теперь метки присваиваются НА ЭТАПЕ ИТЕРАЦИИ, колонка стоит «-» пока батч не открыт. (3) Баг-фикс: после Removal ambient-члена из Rust-компаратора осталась лишняя скобка `.cmp(&((` — исправлено. (4) Секция «## Sorting» очереди обновлена под фактические ключи + iteration-time батчи (скрипт переносит секцию из старого файла — правка внесена в сам файл). (5) Тесты переписаны: e2e_r1_ambient_dts_excluded_from_queue (пустой inventory + sorted + нет ambientDemo + строка исключения), e2e_batch_labels_iteration_time, e2e_medium_rows_no_batch_preassignment, e2e_complex_rows_no_batch_preassignment; аудит-тесты 31/31 зелёные. (6) Дефект-наблюдение → исправлен в тот же день по решению пользователя: строка схемы GOAL §1 «B001–B081 завершены… метки батчей очереди B061..B1802» устарела с 2026-12-16 (дельты дошли до B244; пре-ассайн убран) — обновлена на «B001–B244 завершены… метки присваиваются на этапе итерации… NS=1810»; parse_goal сайта берёт метку «Closed batches» из этой строки — теперь показывает B001–B244.
+## B249 (2026-12-18): батч фикс-групп — НЕ батч портирования; 4 группы, утверждённые пользователем, + MIXED-зачистка
+
+**Группы (вопрос-раунд 2026-12-18, все рекомендации подтверждены):**
+
+- **Группа 1 — scripts/audit_functions.py**: предупреждение в докстринге
+  («НЕ запускать этот скрипт для регенерации очереди» — зеркало
+  справочное; регенерация только Rust-командой audit-functions) +
+  примечание про запуск из корня репо.
+- **Группа 2 — 2 medium-бага Rust + регрессионные тесты (4 теста):**
+  - src/tools/mod.rs — `print_out` стал терпеть EPIPE: хелпер
+    `write_line_tolerant` (до фикса `println!` паниковал на закрытой
+    трубе → exit 101, ломая `prog | head`); `list_dir_level` никогда
+    не спускается в симлинк-каталоги (паритет Python
+    `os.walk(followlinks=False)`: симлинки перечисляются, но не
+    обходятся; цикл симлинков больше не зацикливается). Тесты:
+    tools_fixes_tests.rs (2).
+  - src/tools/check_duplicates.rs — сортировка усечения с учётом
+    тега: DUP/NOOP (tag_rank 0/1) всегда впереди SIMILAR, exact-first
+    внутри класса тега (до фикса: поток точных совпадений ≥ 20 мог
+    утеснить DUP/NOOP-хит с другим canonical — гейт молча пропускал
+    дубль: Rust exit 0 против Python exit 1). Тест:
+    check_dup_truncation_tests.rs (2).
+- **Группа 3 — дешёвые low-cluster правки**: scripts/generate_site.py —
+  исправлен комментарий (висячий обрывок + 2 продублированные строки;
+  правка только комментария — регенерация сайта дала байт-идентичный
+  вывод, diff 0); scripts/check_duplicates.py — удалён мёртвый код
+  (ветка canonical-name-проверки не имела эффекта).
+- **Группа 4 — MIXED-токены (гомоглифы кириллица+латиница)**: 29 LIVE
+  исправлено (FINDINGS 21, GOAL 3, QUESTIONS 5; ≈19 операций замены с
+  проверкой кодовых точек и валидацией числа вхождений); 13 ARCHIVE
+  оставлены как история (решение пользователя). Заметные токены
+  («+» внутри цитаты — разделитель на месте слома, конвенция
+  FINDINGS:1288): «таб+a»→«таба»; «дерев+o»→«дерево»;
+  «referencia+лом»→«референсалом» (×2 — устоявшаяся форма уже
+  встречалась); «P4-С+INGLES» (кириллическая С U+0421)→«P4-SINGLES»;
+  «dopairs-четвёрка»→«четвёрка пар-швов»; «promote'd+ся»→
+  «промоутирован» (лексика «промоутить»/«промоутируются»);
+  «Л+iterals»→«Literals» (×3); «priv+атный»→«приватный»;
+  «report+ил»→«сообщил» и «..Le+вер»→«..Le+вер» (запись с
+  разделителем сохранена); «batch-пере+split»→«batch-пересплит»
+  (×5 — чистая кириллица, параллельно «sort-перенумерация» в том же
+  предложении); «d+войной»→«двойной» (×2: FINDINGS+GOAL);
+  «slit+о бы пару»→«слило бы пару» (подлежащий средний род);
+  «OffscreenCanvas-ра+ationale»→«OffscreenCanvas-rationale»;
+  «нере+presentable»→«не-representable» (кириллическая «ере» внутри);
+  GOAL:404 split-literal span («дописывает `----\n` + `Подтверждено…`»);
+  «SLIT+ались»→«сливались»; «SLIT+ась»→«слилась» (×3); «nog+и»→«ноги».
+  Перескан после правок: LIVE=0, ARCHIVE=13.
+
+**Наблюдения (записано, НЕ чинится):** stray-дубликат compare_progress.py
+в корне внешнего репо (untracked); теоретический ZeroDivision в
+hover_charts (:628/:639/:707 — пустая гистограмма); порядок
+record_snapshot при будущих датах; retention секций аудита; кавычки
+py_list_repr (mod.rs:540-546); порядок параллельных «Ошибка»
+(audit_functions.rs:1364-1379); argv-дивергенция --self-test
+(check_duplicates.rs:916); мёртвая ветка ambient (audit_functions.rs:
+1837-1839); precedence в check_duplicates.py:320; документированные
+дивергенции Python-зеркала (включая cp 2602 vs 2655); HOF-нейминг;
+мёртвое поле `orig_tok_str` (audit_functions.rs:994 — никогда не
+читается; сдвиг баз check/clippy 119→120 / 192→193 пришёл из 60d2418
+— подтверждено A/B-stash: HEAD == рабочее дерево, дельта B249 = 0).
+
+**Врата B249** (префикс «киль» перед каждым пунктом — конвенция B244):
+киль fmt чист + fmt --check; киль check 120 (дельта-0) против HEAD (запись
+базы 119 устарела — дрифт из 60d2418; A/B через stash); киль clippy
+193 warning-строк (дельта-0) против HEAD (2 реальных ошибки = legacy eq_op
+spaces.rs:356-357 — НЕ чинить; третья строка ^error — сводка
+компиляции; запись базы 192 = lib-summary); киль suite 7821/0 (983
+бина; 7817+4 новых теста — все 4 проверены по имени: ok); киль audit
+×3 byte-identical (DONE=1023/NS=1810 — очередь без флипов); киль cp
+2655/1265/92/1049/1594 (47.65%) — нулевой сдвиг; киль audit 3
+allowed + deny ok; киль network 0 + self-test ok; киль регенерация
+сайта diff 0 (comment-only подтверждён); киль deepscan
+UNIQ==baseline8 (6 дельт в тронутых строках GOAL — ПРЕЩЕСТВУЮЩИЕ:
+сравнение с HEAD дало равное число дельт в строках 42/404; 0x394 ∈
+baseline8); киль originals 0/0 (tracked porcelain + diff); киль dup
+default 0 + self-test + --check-function write_line_tolerant.
+
+**Апгрейд scriptcheck (B249)**: инструмент стал pre-existence-aware —
+diff читается с -U0, добавленные строки сопоставляются с удалёнными
+1:1 внутри блока замены, флагуется только ИЗБЫТОК символов. Причина:
+MIXED-правка тронула 2 огромные исторические строки GOAL с дельта-нотацией
+(строки 42 и 404) — целочно-строчная грануляция давала ложные
+GREEK-позитивы. Регрессионная синтетика: пробная строка с греческой дельтой +
+латинской «e» внутри слова → FAIL (GREEK+MIXED), пробник удалён,
+FINDINGS восстановлен побайтово (md5 сверен).
+
+**Уроки**: (1) файловый модуль (check_duplicates.rs) подключает
+тестовый сабмодуль через `#[path]` — прецедент audit_functions.rs:
+2012 (без него E0583 «file not found for module»); (2) импорт
+`std::io::Result` затеняет прелюдный `Result<T, E>` → E0107 (в
+Write-импле использовать полностью квалифицированный `std::io::
+Result`); (3) generic-bound `W: std::io::Write` делает
+`use std::io::Write as _` избыточным (unused import warning); (4)
+порядок перенаправления: `> file 2>&1`, НЕ `2>&1 > file` (иначе файл
+остаётся пустым); (5) дрифт баз проверять A/B-stash, а не угадывать;
+(6) исторические строки со спец-нотацией (греческая дельта) при правке дают
+ложноположительные GREEK — scriptcheck теперь учитывает
+предсуществование.
+
+**Проба**: 4 регрессионных теста (tools_fixes_tests.rs ×2,
+check_dup_truncation_tests.rs ×2) — без unwrap/expect/panic!/assert!
+(правило), сбои через Err(String).
+**Бэкап**: pre_b249_20261218_1355 (scripts + src/tools + agent-docs —
+ДО правок).

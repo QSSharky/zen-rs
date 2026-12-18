@@ -482,8 +482,6 @@ NOTE_SCOPE = (
 
 # Ambient .d.ts scope change (user decision 2026-12-18): the zen/@types
 # declarations (380 occurrences; signatures without bodies) are EXCLUDED from
-# FUNCTION_QUEUE.md entirely. History snapshots recorded before the change
-# declarations (380 occurrences; signatures without bodies) are EXCLUDED from
 # FUNCTION_QUEUE.md entirely. The history board shows RAW per-day values
 # (user decision 2026-12-18, second pass): the declared column keeps the
 # queue total exactly as recorded each day — 3213 raw (ambient included)

@@ -5,9 +5,9 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 1604 rewritten-rust occurrences (1376 unique names, superset of `compare_progress.py` `Rust=1265).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 1605 rewritten-rust occurrences (1377 unique names, superset of `compare_progress.py` `Rust=1265).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
-- Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
+- Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 112 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1023` (confirmed ports: unique canonical-name match 194, R2 empty-original mirrors 20, R4 test citations 794, R4 body-similarity winners 15; equivalence NOT verified), `NOT_STARTED=1810` (name miss, R1 ambient demotions 18, R3 stub demotions 127, unconfirmed collisions 344: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1594, corrected audit says 1593; both recorded, neither is equivalence proof.
 - Mechanical no-op check on matched Rust bodies: 0 rows truly flagged (`noop:empty-body`/`noop:todo!/unimplemented!`/`noop:println-only`), 13 rows `clean (mixed impls; others flagged)`; the confirmation cascade rewrites statuses (R3 demotes rows whose counterparts are all stubs; R1 demotes ambient name matches); see `## Audited inventory` `notes`.
 - `engine/`: 554987 files (observation); full Gecko tree; excluded from the name-based queue by `compare_progress.py` design and TODO source-of-truth (inference); whether engine equivalence is required is UNKNOWN; recorded, not dropped.
@@ -2930,16 +2930,16 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | finalize_duplicates | finalize_duplicates | rewritten-rust/src/tools/check_duplicates.rs | 608 | 20 | - |
 | build | build | rewritten-rust/src/tools/check_duplicates.rs | 636 | 79 | build |
 | is_noop_alias_name | is_noop_alias_name | rewritten-rust/src/tools/check_duplicates.rs | 719 | 8 | - |
-| similar_functions | similar_functions | rewritten-rust/src/tools/check_duplicates.rs | 730 | 106 | - |
-| tag_rank | tag_rank | rewritten-rust/src/tools/check_duplicates.rs | 837 | 8 | - |
-| print_hits | print_hits | rewritten-rust/src/tools/check_duplicates.rs | 848 | 13 | - |
-| check_function | check_function | rewritten-rust/src/tools/check_duplicates.rs | 863 | 10 | - |
-| parse_args | parse_args | rewritten-rust/src/tools/check_duplicates.rs | 888 | 39 | - |
-| lexical_normalize | lexical_normalize | rewritten-rust/src/tools/check_duplicates.rs | 930 | 18 | - |
-| resolve_path_arg | resolve_path_arg | rewritten-rust/src/tools/check_duplicates.rs | 953 | 14 | - |
-| drop | drop | rewritten-rust/src/tools/check_duplicates.rs | 972 | 3 | - |
-| self_test | self_test | rewritten-rust/src/tools/check_duplicates.rs | 981 | 149 | - |
-| run_check_duplicates | run_check_duplicates | rewritten-rust/src/tools/check_duplicates.rs | 1134 | 44 | - |
+| similar_functions | similar_functions | rewritten-rust/src/tools/check_duplicates.rs | 730 | 104 | - |
+| tag_rank | tag_rank | rewritten-rust/src/tools/check_duplicates.rs | 835 | 8 | - |
+| print_hits | print_hits | rewritten-rust/src/tools/check_duplicates.rs | 846 | 13 | - |
+| check_function | check_function | rewritten-rust/src/tools/check_duplicates.rs | 861 | 10 | - |
+| parse_args | parse_args | rewritten-rust/src/tools/check_duplicates.rs | 886 | 39 | - |
+| lexical_normalize | lexical_normalize | rewritten-rust/src/tools/check_duplicates.rs | 928 | 18 | - |
+| resolve_path_arg | resolve_path_arg | rewritten-rust/src/tools/check_duplicates.rs | 951 | 14 | - |
+| drop | drop | rewritten-rust/src/tools/check_duplicates.rs | 970 | 3 | - |
+| self_test | self_test | rewritten-rust/src/tools/check_duplicates.rs | 979 | 149 | - |
+| run_check_duplicates | run_check_duplicates | rewritten-rust/src/tools/check_duplicates.rs | 1132 | 44 | - |
 | net_regexes | net_regexes | rewritten-rust/src/tools/check_network.rs | 123 | 11 | - |
 | strip_net_noise | strip_net_noise | rewritten-rust/src/tools/check_network.rs | 138 | 10 | - |
 | collect_rs_files | collect_rs_files | rewritten-rust/src/tools/check_network.rs | 152 | 14 | - |
@@ -2992,13 +2992,14 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | find_repo_root | find_repo_root | rewritten-rust/src/tools/mod.rs | 405 | 3 | - |
 | resolve_rewritten_rust_root | resolve_rewritten_rust_root | rewritten-rust/src/tools/mod.rs | 411 | 12 | - |
 | resolve_repo_root | resolve_repo_root | rewritten-rust/src/tools/mod.rs | 425 | 12 | - |
-| print_out | print_out | rewritten-rust/src/tools/mod.rs | 439 | 3 | - |
-| print_err | print_err | rewritten-rust/src/tools/mod.rs | 444 | 3 | - |
-| cli_main | cli_main | rewritten-rust/src/tools/mod.rs | 457 | 13 | - |
-| cli_main_with | cli_main_with | rewritten-rust/src/tools/mod.rs | 471 | 20 | - |
-| read_file_bytes | read_file_bytes | rewritten-rust/src/tools/mod.rs | 503 | 3 | - |
-| list_dir_level | list_dir_level | rewritten-rust/src/tools/mod.rs | 519 | 19 | - |
-| py_list_repr | py_list_repr | rewritten-rust/src/tools/mod.rs | 540 | 7 | - |
+| print_out | print_out | rewritten-rust/src/tools/mod.rs | 439 | 5 | - |
+| write_line_tolerant | write_line_tolerant | rewritten-rust/src/tools/mod.rs | 450 | 3 | - |
+| print_err | print_err | rewritten-rust/src/tools/mod.rs | 455 | 3 | - |
+| cli_main | cli_main | rewritten-rust/src/tools/mod.rs | 468 | 13 | - |
+| cli_main_with | cli_main_with | rewritten-rust/src/tools/mod.rs | 482 | 20 | - |
+| read_file_bytes | read_file_bytes | rewritten-rust/src/tools/mod.rs | 514 | 3 | - |
+| list_dir_level | list_dir_level | rewritten-rust/src/tools/mod.rs | 530 | 24 | - |
+| py_list_repr | py_list_repr | rewritten-rust/src/tools/mod.rs | 556 | 7 | - |
 | parse_root | parse_root | rewritten-rust/src/tools/pipeline.rs | 52 | 22 | - |
 | run_pipeline | run_pipeline | rewritten-rust/src/tools/pipeline.rs | 79 | 48 | - |
 | new | new | rewritten-rust/src/zen/about/lib.rs | 9 | 3 | - |

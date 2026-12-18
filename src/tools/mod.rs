@@ -437,7 +437,18 @@ pub fn resolve_repo_root() -> ToolResult<PathBuf> {
 
 /// Print a line to stdout (Python `print`), tolerating a closed pipe.
 pub fn print_out(line: &str) {
-    println!("{line}");
+    let stdout = std::io::stdout();
+    let mut handle = stdout.lock();
+    write_line_tolerant(&mut handle, line);
+}
+
+/// Write `line` + `\n` to `w`, dropping any write error. `println!` PANICS on a
+/// broken pipe (EPIPE — e.g. `prog | head` exits early), aborting with exit
+/// 101; the `print_out` contract (and its doc comment) is to TOLERATE a closed
+/// pipe, so the write error is deliberately ignored here. Regression pin:
+/// `tools_fixes_tests::print_out_tolerates_closed_pipe`.
+fn write_line_tolerant<W: std::io::Write>(w: &mut W, line: &str) {
+    let _ = writeln!(w, "{line}");
 }
 
 /// Print a line to stderr (Python `print(..., file=sys.stderr)`).
@@ -507,25 +518,30 @@ pub fn read_file_bytes(path: &Path) -> ToolResult<Vec<u8>> {
 /// One directory level with `os.walk` semantics: returns `(files, dirs)`,
 /// each sorted by full path (callers prune/descend deterministically).
 ///
-/// Classification matches Python `os.scandir`-based `os.walk`: an entry is a
-/// directory when its metadata (following symlinks, like `DirEntry.is_dir()`)
-/// says directory; everything else — regular files, symlinks to files, broken
-/// symlinks, and other file types — is yielded as a file (read failures are
-/// the caller's problem, mirroring Python's per-file `except: pass`).
-///
-/// Symlinked directories are excluded from BOTH lists: `os.walk` lists them in
-/// `dirnames` but with `followlinks=False` never descends, and no consumer of
-/// this walker needs them, so dropping them here keeps traversal identical.
+/// Classification mirrors Python `os.walk(followlinks=False)`: a REAL directory
+/// goes to `dirs`; everything else (regular files, plus symlinks that point at
+/// files or are broken) goes to `files`. Symlinks are NEVER descended into:
+/// `os.walk` lists a symlink-to-dir in `dirnames` but does not walk it, and no
+/// consumer of this walker needs to, so a symlink-to-dir is dropped from BOTH
+/// lists here. (Previously `metadata` followed the link and the walker
+/// descended into it — diverging from Python and risking an infinite loop on a
+/// symlink cycle.) `metadata` is consulted ONLY to classify a symlink's target,
+/// never to descend.
 pub fn list_dir_level(dir: &Path) -> ToolResult<(Vec<PathBuf>, Vec<PathBuf>)> {
     let mut files: Vec<PathBuf> = Vec::new();
     let mut dirs: Vec<PathBuf> = Vec::new();
     for entry in std::fs::read_dir(dir).map_err(ToolError::Io)? {
         let entry = entry.map_err(ToolError::Io)?;
         let path = entry.path();
-        let is_dir = std::fs::metadata(&path)
-            .map(|m| m.is_dir())
-            .unwrap_or(false);
-        if is_dir {
+        let file_type = entry.file_type().map_err(ToolError::Io)?;
+        if file_type.is_symlink() {
+            // Symlink: never descend. Classify the target via `metadata`
+            // (follows the link) WITHOUT pushing it onto the walk stack.
+            match std::fs::metadata(&path) {
+                Ok(m) if m.is_dir() => continue, // symlink-to-dir: drop
+                _ => files.push(path),           // symlink-to-file / broken: treat as file
+            }
+        } else if file_type.is_dir() {
             dirs.push(path);
         } else {
             files.push(path);
@@ -547,3 +563,5 @@ pub fn py_list_repr(items: &[String]) -> String {
 
 #[cfg(test)]
 mod seq_ratio_tests;
+#[cfg(test)]
+mod tools_fixes_tests;
