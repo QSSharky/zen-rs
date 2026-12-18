@@ -837,3 +837,312 @@ pub fn tear_down(
     //   write seam (the B258 set_was_dragging(false) precedent).
     set_initialized(false);
 }
+
+// --- B271: the ZapDissolve init-elements + program-creation pair
+// --- (Q0629 + Q0631 — the AUTONOMOUS strongest-link pick: the DIRECT await
+// --- dependency inside the SAME module; head #25 Q0629 CLOSES the §9 seam
+// --- «initialize (ZapDissolve)»; the compile_shader Q0632 DONE port feeds
+// --- create_program; the await legs ride the B205/B258 host-resolved-seam
+// --- convention — B270 kept initialize_dissolve_effect a seam with Q0628
+// --- DONE, so the promise is NOT modelled here either).
+
+/// Clean-room port: the element initializer (`#initializeElements()` —
+/// `src/zen/boosts/ZenZapDissolve.sys.mjs:188`, Q0629 — size 25, ASYNC: the
+/// port orchestrates SYNCHRONOUSLY, the B205/B258 precedent — the await leg
+/// `await this.#createProgram(...)` rides the host-resolved seam):
+/// `const canvas = this.getElementById("zen-zap-dissolve-canvas"); const gl
+/// = canvas.getContext("webgl", { alpha: true, antialias: true,
+/// premultipliedAlpha: false }); this.#webglContext = gl; if (!gl) {
+/// console.error("WebGL is not supported."); return; }
+/// this.#resizeCanvasToClientSize(canvas); gl.enable(gl.BLEND);
+/// gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0,
+/// 0); gl.viewport(0, 0, canvas.width, canvas.height); this.#program = await
+/// this.#createProgram(gl, this.VERT, this.FRAG);` — the id leg rides the
+/// Q0641 DONE get_element_by_id port DIRECT (the same-module call — the
+/// B259/B260 precedent); the null element THROWS in JS (the expect documents
+/// the TypeError contract — the G10 precedent); the options object rides as
+/// the Vec-PAIRS carrier (the assign_style/send_zap_bar_update precedent) —
+/// keys «alpha»/«antialias»/«premultipliedAlpha» + values VERBATIM in source
+/// order (probe I4); the «webgl» + «zen-zap-dissolve-canvas» literals
+/// VERBATIM PORT-SIDE (probe I4/I5); the #webglContext write rides BEFORE
+/// the guard — the null result is WRITTEN TOO (probe I2 — the write seam
+/// takes Option<u64>); the guard error message «WebGL is not supported.»
+/// VERBATIM (probe I3); the resize leg rides the Q0630 DONE
+/// resize_canvas_to_client_size port DIRECT (the same-module call — the
+/// B259 precedent) — the #webglContext read-back reuses the WRITTEN local
+/// (the G8 precedent — the guard proved truthy, Some rides); the innerWidth/
+/// innerHeight + the canvas dimension reads ride as PARAMETERS (the host
+/// extracts — the B258 convention); the THREE GL-config legs with the
+/// constants ENCAPSULATED by the seams (the compile_shader B254/draw B260
+/// precedent — BLEND inside enable, SRC_ALPHA+ONE_MINUS_SRC_ALPHA inside
+/// blendFunc); the clearColor 0,0,0,0 literals PORT-SIDE (probe I7); the
+/// viewport leg reads canvas.width/height AFTER the resize — the two reads
+/// ride the CLOSURE seams (probe I6: an eager pre-read would be STALE on the
+/// mismatch path — the resize may have written the inner dimensions); the
+/// viewport seam serves BOTH legs (the resize forward + the direct leg) —
+/// the wrapper closure captures the FnMut seam by reference (the E0382
+/// lesson — the B256/B257 precedent; the wrapper is the borrow-checker
+/// artifact, NOT a JS witness); the createProgram leg is the AWAIT — the
+/// B205/B258/B270 host-resolved seam (the promise is NOT modelled; the
+/// port's seam is the synchronous call); the #program write is
+/// UNCONDITIONAL — the null result rides (probe I8 — the write seam takes
+/// Option<u64>); the VERT/FRAG field reads ride as &str PARAMETERS (the
+/// host extracts — the B258 convention). This port CLOSES the §9 seam
+/// «initialize (ZapDissolve)» (the §9 row Q0629). Probe pins
+/// (/tmp/opencode/b271_probe.js I1–I10; Node v24 host-language
+/// reimplementation; NOT original-code runs): I1 the happy-path leg order;
+/// I2 the write-before-guard null path; I3 the error message; I4 the
+/// options literal; I5 the id literal; I6 the post-resize viewport reads;
+/// I7 the clearColor literals; I8 the unconditional program write; I9 purity
+/// ×1000; I10 the missing-canvas THROW contract.
+#[allow(clippy::too_many_arguments)]
+#[allow(clippy::redundant_closure)]
+pub fn initialize_elements(
+    inner_width: u64,
+    inner_height: u64,
+    canvas_width: u64,
+    canvas_height: u64,
+    vert: &str,
+    frag: &str,
+    root_get_element_by_id: impl FnOnce(&str) -> Option<u64>,
+    get_context_webgl: impl FnOnce(u64, &str, Vec<(&str, bool)>) -> Option<u64>,
+    set_webgl_context: impl FnOnce(Option<u64>),
+    console_error: impl FnOnce(&str),
+    set_width: impl FnOnce(u64, u64),
+    set_height: impl FnOnce(u64, u64),
+    mut viewport: impl FnMut(u64, u64, u64, u64, u64),
+    enable_blend: impl FnOnce(u64),
+    blend_func: impl FnOnce(u64),
+    clear_color: impl FnOnce(u64, u64, u64, u64, u64),
+    canvas_width_read: impl FnOnce(u64) -> u64,
+    canvas_height_read: impl FnOnce(u64) -> u64,
+    create_program: impl FnOnce(u64, &str, &str) -> Option<u64>,
+    set_program: impl FnOnce(Option<u64>),
+) {
+    // JS: const canvas = this.getElementById("zen-zap-dissolve-canvas");
+    // — the Q0641 DONE port DIRECT (the same-module call — the B259
+    // precedent); the null element THROWS in JS (the expect documents the
+    // TypeError contract — probe I10/the G10 precedent).
+    let canvas = get_element_by_id("zen-zap-dissolve-canvas", root_get_element_by_id)
+        .expect("initialize_elements: the canvas element must exist — the JS THROWS TypeError on null.getContext");
+    // JS: const gl = canvas.getContext("webgl", { alpha: true, antialias:
+    //     true, premultipliedAlpha: false }); — the options literal VERBATIM
+    // in source order (probe I4 — the Vec-pairs carrier).
+    let gl = get_context_webgl(
+        canvas,
+        "webgl",
+        vec![
+            ("alpha", true),
+            ("antialias", true),
+            ("premultipliedAlpha", false),
+        ],
+    );
+    // JS: this.#webglContext = gl; — the write BEFORE the guard; the null
+    // result rides TOO (probe I2).
+    set_webgl_context(gl);
+    // JS: if (!gl) { console.error("WebGL is not supported."); return; }
+    // — the guard; the message VERBATIM (probe I3); the EARLY return skips
+    // every remaining leg (probe I2/I2b — #program NOT written).
+    if gl.is_none() {
+        console_error("WebGL is not supported.");
+        return;
+    }
+    // The guard above proved Some — the handle is infallible here.
+    let gl =
+        gl.expect("initialize_elements: the guard above returned on None — the handle is Some");
+    // JS: this.#resizeCanvasToClientSize(canvas); — the Q0630 DONE port
+    // DIRECT (the same-module call — the B259 precedent); the
+    // #webglContext read-back reuses the WRITTEN local (the G8 precedent —
+    // Some(gl): the guard proved truthy); the viewport leg forwards via the
+    // WRAPPER (the E0382 lesson — the seam serves BOTH resize and the
+    // direct leg below; the wrapper is the borrow-checker artifact — the
+    // B256/B257 precedent).
+    resize_canvas_to_client_size(
+        canvas,
+        inner_width,
+        inner_height,
+        canvas_width,
+        canvas_height,
+        Some(gl),
+        set_width,
+        set_height,
+        |g, x, y, w, h| viewport(g, x, y, w, h),
+    );
+    // JS: gl.enable(gl.BLEND); — the constant ENCAPSULATED by the seam (the
+    // B254/B260 precedent).
+    enable_blend(gl);
+    // JS: gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); — both
+    // constants ENCAPSULATED (probe I1 order).
+    blend_func(gl);
+    // JS: gl.clearColor(0, 0, 0, 0); — the literals PORT-SIDE (probe I7).
+    clear_color(gl, 0, 0, 0, 0);
+    // JS: gl.viewport(0, 0, canvas.width, canvas.height); — the 0,0 literals
+    // PORT-SIDE; the dimension reads ride the CLOSURE seams — AFTER the
+    // resize (probe I6: an eager pre-read would be STALE on the mismatch
+    // path — the resize may have written the inner dimensions).
+    viewport(
+        gl,
+        0,
+        0,
+        canvas_width_read(canvas),
+        canvas_height_read(canvas),
+    );
+    // JS: this.#program = await this.#createProgram(gl, this.VERT,
+    //     this.FRAG); — the AWAIT leg host-resolved (the B205/B258/B270
+    // convention — the promise is NOT modelled); the write UNCONDITIONAL —
+    // the null result rides TOO (probe I8).
+    set_program(create_program(gl, vert, frag));
+}
+
+/// Clean-room port: the program creator (`#createProgram(gl, vertContent,
+/// fragContent)` — `src/zen/boosts/ZenZapDissolve.sys.mjs:242`, Q0631 —
+/// size 34, ASYNC WITH NO await INSIDE — the PURE async marker (probe P8:
+/// the leg sequence is IDENTICAL to sync; the port is a plain fn — the
+/// B205/B258 convention): `const vertexShader = this.#compileShader(gl,
+/// vertContent, gl.VERTEX_SHADER); const fragmentShader =
+/// this.#compileShader(gl, fragContent, gl.FRAGMENT_SHADER); if
+/// (!vertexShader || !fragmentShader) { console.error("Program creation
+/// aborted: One or more shaders failed to compile."); return null; } const
+/// program = gl.createProgram(); gl.attachShader(program, vertexShader);
+/// gl.attachShader(program, fragmentShader); gl.linkProgram(program);
+/// gl.detachShader(program, vertexShader); gl.detachShader(program,
+/// fragmentShader); gl.deleteShader(vertexShader); gl.deleteShader
+/// (fragmentShader); if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+/// { console.error("Shader program initializiation failure:",
+/// gl.getProgramInfoLog(program)); } return program;` — the TWO compileShader
+/// legs ride the Q0632 DONE compile_shader port DIRECT (the same-module
+/// call — the B259 precedent); the DOUBLE forward of the SHARED seams rides
+/// the wrapper closures capturing the FnMut seams by reference — the
+/// sequential borrows (the E0382 lesson — the B256/B257 precedent; the
+/// wrappers are the borrow-checker artifact, NOT a JS witness); the
+/// VERTEX_SHADER/FRAGMENT_SHADER type constants ride as PARAMETERS (the
+/// host extracts — compile_shader takes the type as u32); the abort guard
+/// is the ||-DISJUNCTION over the two Option results (probe P2/P10 — F-only
+/// failure STILL aborts); the abort message «Program creation aborted: One
+/// or more shaders failed to compile.» VERBATIM (probe P2); the LEAK
+/// QUIRK (probe P3/P3b — FINDINGS, NOT fixed): on the abort path the
+/// SUCCESSFUL shader is NEVER deleted (compile_shader deleted the FAILED
+/// one internally — the early return precedes the delete legs); the
+/// «initializiation» TYPO is VERBATIM PORT-SIDE (probe P4 — the witness
+/// string carries it; NOT corrected); the LINK-FAILURE quirk (probe P5 —
+/// FINDINGS, NOT fixed): the status failure logs but STILL RETURNS the
+/// program (no early return — the JS `return program;` is UNCONDITIONAL);
+/// the info log READS BEFORE the error call (the argument evaluation order
+/// — the S2/S3 compile_shader precedent — probe P6); the detach×2 +
+/// delete×2 legs run AFTER linkProgram and BEFORE the status check (probe
+/// P7); the LINK_STATUS constant is ENCAPSULATED by the get_link_status
+/// seam (the COMPILE_STATUS precedent); the «Shader compilation failure:»
+/// message rides compile_shader's OWN console_error seam (the 2-arg shape —
+/// SHARED with the link-failure leg — one seam serves both 2-arg calls);
+/// the abort message rides the SEPARATE 1-arg console_error_msg seam (the
+/// JS arity is preserved — NOT fabricated); the Shader handles are Copy —
+/// reused across the attach/detach/delete legs (no move — the E0382-adjacent
+/// discipline); the return is Option<u64> (the JS `return null` → None —
+/// the written-state shape — the seam provides the program handle). Probe
+/// pins (/tmp/opencode/b271_probe.js P1–P10; Node v24 host-language
+/// reimplementation; NOT original-code runs): P1 the happy-path leg order;
+/// P2 the abort message + null; P3 the leak quirk (V/F-fail mirrors); P3c
+/// both-fail (2 internal deletes); P4 the typo VERBATIM; P5 link-fail
+/// still returns; P6 log-before-error; P7 detach/delete-before-status; P8
+/// the pure-async witness; P9 purity ×1000; P10 the ||-guard.
+#[allow(clippy::too_many_arguments)]
+#[allow(clippy::redundant_closure)]
+pub fn create_program(
+    vert_content: &str,
+    frag_content: &str,
+    vertex_shader_type: u32,
+    fragment_shader_type: u32,
+    mut create_shader: impl FnMut(u32) -> Shader,
+    mut shader_source: impl FnMut(Shader, &str),
+    mut compile: impl FnMut(Shader),
+    mut get_compile_status: impl FnMut(Shader) -> bool,
+    mut get_shader_info_log: impl FnMut(Shader) -> String,
+    mut delete_shader: impl FnMut(Shader),
+    mut console_error: impl FnMut(&str, &str),
+    console_error_msg: impl FnOnce(&str),
+    create_program_fn: impl FnOnce() -> u64,
+    mut attach_shader: impl FnMut(u64, Shader),
+    link_program: impl FnOnce(u64),
+    mut detach_shader: impl FnMut(u64, Shader),
+    get_link_status: impl FnOnce(u64) -> bool,
+    get_program_info_log: impl FnOnce(u64) -> String,
+) -> Option<u64> {
+    // JS: const vertexShader = this.#compileShader(gl, vertContent,
+    //     gl.VERTEX_SHADER); — the Q0632 DONE port DIRECT (the same-module
+    // call — the B259 precedent); the DOUBLE forward rides the WRAPPER
+    // closures (the E0382 lesson — the B256/B257 precedent; the wrappers
+    // are the borrow-checker artifact — the sequential borrows end when
+    // each compile_shader call returns).
+    let vertex_shader = compile_shader(
+        vert_content,
+        vertex_shader_type,
+        |t| create_shader(t),
+        |s, src| shader_source(s, src),
+        |s| compile(s),
+        |s| get_compile_status(s),
+        |s| get_shader_info_log(s),
+        |s| delete_shader(s),
+        |m, l| console_error(m, l),
+    );
+    // JS: const fragmentShader = this.#compileShader(gl, fragContent,
+    //     gl.FRAGMENT_SHADER); — the SECOND compileShader leg (the shared
+    // seams — the second wrapper set; probe P1 order: V compiles FIRST).
+    let fragment_shader = compile_shader(
+        frag_content,
+        fragment_shader_type,
+        |t| create_shader(t),
+        |s, src| shader_source(s, src),
+        |s| compile(s),
+        |s| get_compile_status(s),
+        |s| get_shader_info_log(s),
+        |s| delete_shader(s),
+        |m, l| console_error(m, l),
+    );
+    // JS: if (!vertexShader || !fragmentShader) { ... return null; } — the
+    // ||-DISJUNCTION guard (probe P2/P10 — F-only failure STILL aborts).
+    if vertex_shader.is_none() || fragment_shader.is_none() {
+        // JS: console.error("Program creation aborted: One or more shaders
+        //     failed to compile."); — the message VERBATIM (probe P2); the
+        // LEAK QUIRK (probe P3 — FINDINGS, NOT fixed): the successful
+        // shader is NEVER deleted on this path.
+        console_error_msg("Program creation aborted: One or more shaders failed to compile.");
+        // JS: return null;
+        return None;
+    }
+    // The guard above proved Some — the handles are infallible here.
+    let vertex_shader = vertex_shader
+        .expect("create_program: the guard above returned on None — the handle is Some");
+    let fragment_shader = fragment_shader
+        .expect("create_program: the guard above returned on None — the handle is Some");
+    // JS: const program = gl.createProgram();
+    let program = create_program_fn();
+    // JS: gl.attachShader(program, vertexShader); gl.attachShader(program,
+    //     fragmentShader); — the attach legs in source order (probe P1).
+    attach_shader(program, vertex_shader);
+    attach_shader(program, fragment_shader);
+    // JS: gl.linkProgram(program);
+    link_program(program);
+    // JS: gl.detachShader(program, vertexShader); gl.detachShader(program,
+    //     fragmentShader); — AFTER link, BEFORE the status check (probe P7).
+    detach_shader(program, vertex_shader);
+    detach_shader(program, fragment_shader);
+    // JS: gl.deleteShader(vertexShader); gl.deleteShader(fragmentShader);
+    // — the post-link deletes (probe P7; the Shader handles are Copy — the
+    // reuse across the legs).
+    delete_shader(vertex_shader);
+    delete_shader(fragment_shader);
+    // JS: if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    //     console.error("Shader program initializiation failure:",
+    //     gl.getProgramInfoLog(program)); } — the LINK_STATUS constant
+    // ENCAPSULATED (the COMPILE_STATUS precedent); the TYPO VERBATIM
+    // (probe P4 — NOT corrected); the log READS BEFORE the error call (the
+    // S2/S3 precedent — probe P6); the LINK-FAILURE QUIRK (probe P5 —
+    // FINDINGS, NOT fixed): NO early return — the program rides anyway.
+    if !get_link_status(program) {
+        let log = get_program_info_log(program);
+        console_error("Shader program initializiation failure:", &log);
+    }
+    // JS: return program; — UNCONDITIONAL (probe P5 — link failure STILL
+    // returns; the JS `return null` on the abort path above → None).
+    Some(program)
+}

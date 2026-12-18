@@ -146,12 +146,12 @@
 | Q0569 | exportBoost | on_font_change | editor_ops.rs | порт exportBoost |
 | Q0580 | fragment | handle_page_change | selector_ops.rs | см. SKIP-реестр (fragment) |
 | Q0593 | setSelectorComponentPosition (ZenSelectorComponent:388) | get_element_by_id + show_selector_component | selector_ops.rs | порт Q0593 |
-| Q0629 | initialize (ZapDissolve) | initialize (шов get_next_dissolve_effect) | zap_overlay_ops.rs | порт Q0629 initializeElements (голова #28) |
 
 Закрытые (хроника):
 
 | Q-ID | Шов | Closed |
 |------|-----|--------|
+| Q0629 | initialize (ZapDissolve) ← initialize_elements (Q0629) + create_program (Q0631) | B271 |
 | Q0654 | updateZapList ← initialize (Q0647) + unzap + on_zap_update (Q0650) | B270 |
 | Q0584 | showHighlight ← Q0583 update_highlight (generic `<S>` → Vec<u64>) | B269 |
 | Q0599 | getSelection ← selector_ops кластер | B269 |

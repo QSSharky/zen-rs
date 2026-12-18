@@ -28,7 +28,11 @@ pub fn new_leg_log() -> RefCell<Vec<String>> {
 /// Дословная проверка всей цепи ног: порядок и состав строк.
 pub fn assert_legs(log: &RefCell<Vec<String>>, expected: &[&str]) {
     let got = log.borrow();
-    assert_eq!(got.as_slice(), expected, "leg chain mismatch (order witness)");
+    assert_eq!(
+        got.as_slice(),
+        expected,
+        "leg chain mismatch (order witness)"
+    );
 }
 
 /// Чистота: два вызова — идентичный результат (доминирующая форма, 540+ бинов).
@@ -47,7 +51,10 @@ pub fn purity_x1000<T: PartialEq + std::fmt::Debug>(mut call: impl FnMut() -> T)
     let first = call();
     for i in 1..1000 {
         let current = call();
-        assert_eq!(current, first, "purity x1000: call #{i} diverged from the first");
+        assert_eq!(
+            current, first,
+            "purity x1000: call #{i} diverged from the first"
+        );
     }
     first
 }
