@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1103</span> <span class="badge pending">NOT_STARTED 1730</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1105</span> <span class="badge pending">NOT_STARTED 1728</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -247,7 +247,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0581</td><td>handleSelect</td><td><span class="badge done">DONE</span></td><td>zen/boosts:221</td><td>221</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0582</td><td>cancelSelect</td><td><span class="badge done">DONE</span></td><td>zen/boosts:243</td><td>243</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0583</td><td>updateHighlight</td><td><span class="badge done">DONE</span></td><td>zen/boosts:250</td><td>250</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0584</td><td>showHighlight</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:260</td><td>260</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0584</td><td>showHighlight</td><td><span class="badge done">DONE</span></td><td>zen/boosts:260</td><td>260</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0585</td><td>removeHighlight</td><td><span class="badge done">DONE</span></td><td>zen/boosts:296</td><td>296</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0586</td><td>updatePathTextField</td><td><span class="badge done">DONE</span></td><td>zen/boosts:309</td><td>309</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0587</td><td>tearDown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:329</td><td>329</td><td>medium</td><td>-</td></tr>
@@ -259,7 +259,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0593</td><td>setSelectorComponentPosition</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:388</td><td>388</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0594</td><td>handleEvent</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:440</td><td>440</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0595</td><td>handlePageChange</td><td><span class="badge done">DONE</span></td><td>zen/boosts:482</td><td>482</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0596</td><td>handleMouseMove</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:497</td><td>497</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0596</td><td>handleMouseMove</td><td><span class="badge done">DONE</span></td><td>zen/boosts:497</td><td>497</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0597</td><td>handleClick</td><td><span class="badge done">DONE</span></td><td>zen/boosts:534</td><td>534</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0598</td><td>clamp</td><td><span class="badge done">DONE</span></td><td>zen/boosts:566</td><td>566</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0599</td><td>getSelection</td><td><span class="badge done">DONE</span></td><td>zen/boosts:577</td><td>577</td><td>medium</td><td>-</td></tr>
