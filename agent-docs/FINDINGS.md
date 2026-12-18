@@ -6019,3 +6019,68 @@
 - **Бэкап**: pre_b237_20261218_0958 (zen_window_sync.rs +
   mod.rs + доки + RESTORE_HEAD ce4b2d0 — ДО правок;
   порядок шагов выдержан).
+
+## B238 (2026-12-18): ZenWindowSync.sys.mjs sync-item trio Q2112+Q2113+Q2118 — 3 порта / 2 файла (СУЩЕСТВУЮЩИЙ модуль zen_window_sync.rs + mod.rs re-export; :503/:517/:762)
+
+- **Порты**: 3 порта DONE — размеры 6/10/11 (sync-item-механизм:
+  item-lookup + attribute-copy + all-windows dispatch —
+  QUESTIONS #33); порты добавлены в существующий
+  src/zen/sessionstore/zen_window_sync.rs (прецеденты B237:
+  Q2137/Q2138/Q2139); mod.rs re-export расширен (3 fn).
+  get_item_from_window (:503 — !aItemId FALSY-guard (None/«»
+  falsy → None — 0 ног; «0» — НЕпустая строка → TRUTHY → lookup
+  ВЫПОЛНЯЕТСЯ) + getElementById-нога (aWindow.document
+  property-chain host-side — B236 l10n-chain-прецедент;
+  результат Option — элемент отсутствует = JS null); ноги 0/1).
+  maybe_sync_attribute_change (:517 — hasAttribute-нога на
+  ORIGINAL + setAttribute-нога (значение = результат
+  getAttribute — аргумент ВЫЧИСЛЯЕТСЯ ПЕРВЫМ, JS left-to-right;
+  значение flows как Option: None = null — B235 quirk-mirror,
+  БЕЗ re-check) + else removeAttribute-нога; attribute-name
+  verbatim; ноги 3/2). sync_item_for_all_windows (:762 —
+  documentGlobal PLAIN-чтение значением + runOnAllWindows-
+  ДЕЛЕГИРОВАНИЕ-шов — aWindow = СОБСТВЕННОЕ окно item
+  (identity ПРОПУСКАЕТ его — host-side; В ОТЛИЧИЕ от B237
+  null-формы шов НЕСЁТ исключаемое окно) + per-window
+  getItemFromWindow-нога (внутрисемейная — Q2112 порт, шов-
+  конвенция B233) с (win, aItem.id — id PLAIN-чтение) +
+  syncItemWithOriginal-нога (Q2114 — НЕ портирован; target
+  Option flows; flags verbatim; item-нога ДО sync-ноги —
+  JS-аргументы слева-направо); ноги 1 + per-window 2).
+- **B195-ИСКЛЮЧЕНИЕ СНЯТО**: правило «no-DOM» было
+  cluster-эвристикой B195 (pure-sync-infrastructure семья);
+  DOM-шов-конвенция B234/B235 делает DOM-порты легитимными —
+  Q2112/Q2113 портированы через DOM-швы-ноги.
+- **DEFERRED (QUESTIONS #33)**: остаток ZenWindowSync — Q2119
+  enqueueSwap + Q2120 withTabSwapInFlight (swap-пара —
+  Promise-очередь/in-flight Set — следующий кластер); Q2106
+  observe + Q2107 handleEvent + Q2111 handleNextEvent
+  (event-dispatch; Q2110 reflection+throw — сложно); Q2100
+  onWindowBeforeShow (s=62) + Q2102 onSessionStoreInitialized
+  (s=37) + Q2136 setPinnedTabState (s=20) + Q2114
+  syncItemWithOriginal (s=58) + Q2116/Q2117 (medium/complex).
+- **Врата B238** (префикс «отвес» перед каждым пунктом —
+  тридцать вторая структура): отвес fmt чист + fmt --check;
+  отвес check 119 (нулевая дельта); отвес clippy 192 по
+  конвенции (нулевая дельта СРАЗУ — без самофиксов); отвес
+  suite 7613/0 (960 бинов); отвес audit ×3 identical +3 флипа
+  (ровно 3 up, 0 down); отвес cp 47.01%; отвес audit 3
+  allowed + deny ok; отвес network 0 + self-test ok; отвес
+  originals 0/0; отвес deepscan UNIQ==baseline8 + bad пусто;
+  отвес dup default 0; отвес --check-function ×3 — выходы
+  нулевые, дублей не обнаружено.
+- **Проба**: b238_probe.js (Node v24) — PROBE_OK после одного
+  самофикса (purity-рука p3: окна [i, i+1] при itemWindow i+5
+  посещают ОБА → 5 ног — перепроверка арифметики).
+- **Уроки**: (1) CJK-вставка (иероглифический синоним слова
+  «сейчас») в русский док QUESTIONS поймана ПИСЬМОМ до script-
+  check'а (пятый случай — письмо-контроль обязателен при
+  каждой доке); (2) format!-позиционные аргументы: число
+  «{}»-плейсхолдеров должно совпадать с числом аргументов
+  (inline-хендлы — отдельно; пропуск env.flags дал ошибку
+  компиляции теста); (3) DOM-шов-конвенция (B234/B235) снимает
+  старые cluster-DOM исключения — правило «no-DOM» не
+  наследуется между кластерами.
+- **Бэкап**: pre_b238_20261218_1009 (zen_window_sync.rs +
+  mod.rs + доки + RESTORE_HEAD 291bc38 — ДО правок; порядок
+  шагов выдержан).

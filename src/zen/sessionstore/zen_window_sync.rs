@@ -607,3 +607,104 @@ pub fn propagate_workspaces_to_all_windows(
         propagate(win, a_workspaces);
     });
 }
+
+/// Clean-room port: the window item lookup (`getItemFromWindow
+/// (aWindow, aItemId)`, `src/zen/sessionstore/ZenWindowSync
+/// .sys.mjs:503-508`, Q2112 — size 6): the `!aItemId` FALSY
+/// guard (None/«» falsy → None — 0 legs; the B236 truthiness
+/// family — «0» is a NON-EMPTY string → TRUTHY → the lookup
+/// RUNS) + the getElementById leg (the aWindow.document property
+/// chain is host-side — the window handle rides the argument,
+/// the B236 l10n-chain precedent; the result Option — the
+/// element absent = JS null). Legs: 0 (guard) / 1 (lookup)
+/// (probe b238_probe.js P1 witnesses). The B195 no-DOM cluster
+/// exclusion is SUPERSEDED by the DOM-seam convention (B234/
+/// B235 precedent — QUESTIONS #33).
+pub fn get_item_from_window(
+    a_window: u64,
+    a_item_id: Option<&str>,
+    get_element_by_id: impl FnOnce(u64, &str) -> Option<u64>,
+) -> Option<u64> {
+    // JS: if (!aItemId) { return null; } — the FALSY guard
+    // short-circuits (the getElementById leg NEVER runs).
+    match a_item_id {
+        // JS: return aWindow.document.getElementById(aItemId);
+        Some(id) if !id.is_empty() => get_element_by_id(a_window, id),
+        _ => None,
+    }
+}
+
+/// Clean-room port: the attribute synchronizer
+/// (`#maybeSyncAttributeChange(aOriginalItem, aTargetItem,
+/// aAttributeName)`, `src/zen/sessionstore/ZenWindowSync
+/// .sys.mjs:517-526`, Q2113 — size 10): the hasAttribute leg on
+/// the ORIGINAL + the setAttribute leg — the value = the
+/// getAttribute result (the ARGUMENT evaluates FIRST — the JS
+/// left-to-right order; the value flows as Option: None = JS
+/// null — the B235 quirk-mirror precedent, NO re-check) — or the
+/// else-branch removeAttribute leg. The attribute name flows
+/// verbatim (a plain argument through every leg). Legs: 3
+/// (present: has+get+set) / 2 (absent: has+remove) (probe
+/// b238_probe.js P2 witnesses). The leading-`#` convention is
+/// DROPPED (B171).
+pub fn maybe_sync_attribute_change(
+    a_original_item: u64,
+    a_target_item: u64,
+    a_attribute_name: &str,
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    get_attribute: impl FnOnce(u64, &str) -> Option<String>,
+    set_attribute: impl FnOnce(u64, &str, Option<&str>),
+    remove_attribute: impl FnOnce(u64, &str),
+) {
+    // JS: if (aOriginalItem.hasAttribute(aAttributeName)) { ... }
+    // — the guard leg on the ORIGINAL.
+    if has_attribute(a_original_item, a_attribute_name) {
+        // JS: aTargetItem.setAttribute(aAttributeName,
+        //   aOriginalItem.getAttribute(aAttributeName)); — the
+        // getAttribute ARGUMENT evaluates BEFORE setAttribute
+        // runs (left-to-right); the value flows as Option
+        // (None = null — no re-check).
+        let value = get_attribute(a_original_item, a_attribute_name);
+        set_attribute(a_target_item, a_attribute_name, value.as_deref());
+    } else {
+        // JS: aTargetItem.removeAttribute(aAttributeName);
+        remove_attribute(a_target_item, a_attribute_name);
+    }
+}
+
+/// Clean-room port: the all-windows item synchronizer
+/// (`#syncItemForAllWindows(aItem, flags = 0)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:762-772`, Q2118
+/// — size 11): the documentGlobal PLAIN read (a value — NOT a
+/// leg; the B237 precedent) + the #runOnAllWindows DELEGATION
+/// seam — aWindow = the item's OWN window (the identity leg
+/// SKIPS it — host-side; the Q2104 filter carries it; UNLIKE
+/// the B237 null-aWindow shape, this seam CARRIES the excluded
+/// window) + the per-window getItemFromWindow leg (in-family —
+/// the Q2112 port, the seam convention B233) with (win,
+/// aItem.id — the id is a PLAIN read — a value) + the
+/// #syncItemWithOriginal leg (Q2114 — NOT ported; the target
+/// Option flows: None = JS null — the Q2114 guard handles it;
+/// the flags ride verbatim; the JS arguments evaluate left to
+/// right — the item leg BEFORE the sync leg). Legs: 1 (run) +
+/// per window 2 (item + sync) (probe b238_probe.js P3
+/// witnesses). The leading-`#` convention is DROPPED (B171).
+pub fn sync_item_for_all_windows(
+    a_item: u64,
+    item_window: u64,
+    item_id: u64,
+    flags: u64,
+    run_on_all_windows: impl FnOnce(u64, &mut dyn FnMut(u64)),
+    mut item_from_window: impl FnMut(u64, u64) -> Option<u64>,
+    mut sync_item_with_original: impl FnMut(u64, Option<u64>, u64, u64),
+) {
+    // JS: this.#runOnAllWindows(window, win => { ... }); — the
+    // seam carries aWindow (the item's own window) + callback.
+    run_on_all_windows(item_window, &mut |win| {
+        // JS: this.#syncItemWithOriginal(aItem, this.
+        //   getItemFromWindow(win, aItem.id), win, flags); — the
+        // item leg fires BEFORE the sync leg (left-to-right).
+        let target = item_from_window(win, item_id);
+        sync_item_with_original(a_item, target, win, flags);
+    });
+}

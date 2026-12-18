@@ -13,10 +13,11 @@ pub use zen_session_manager::{
     ZenSessionManager, ZenSidebarObject, ZenSidebarState,
 };
 pub use zen_window_sync::{
-    add_sync_handler, browser_windows_list, first_synced_window, get_tab_entries_from_cache,
-    maybe_flush_tab_state, new_tab_sync_id, on_tab_added_to_essentials,
-    on_tab_removed_from_essentials, propagate_workspaces_to_all_windows, remove_sync_handler,
-    run_on_all_windows, run_on_all_windows_async, set_pinned_initial_state, set_pinned_url,
+    add_sync_handler, browser_windows_list, first_synced_window, get_item_from_window,
+    get_tab_entries_from_cache, maybe_flush_tab_state, maybe_sync_attribute_change,
+    new_tab_sync_id, on_tab_added_to_essentials, on_tab_removed_from_essentials,
+    propagate_workspaces_to_all_windows, remove_sync_handler, run_on_all_windows,
+    run_on_all_windows_async, set_pinned_initial_state, set_pinned_url, sync_item_for_all_windows,
     sync_tab_subtitle, FlushTabStateOutcome, PinnedEntry, PinnedInitialState, TabEntriesFromCache,
     ZenWindowSync,
 };
