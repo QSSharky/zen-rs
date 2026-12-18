@@ -134,8 +134,9 @@ pub use share_dialog::{
     ShareBoostEntry, ShareDialogBoost, SignaturePath, SignaturePoint, SignatureState,
 };
 pub use zap_bar_ops::{
-    close_find_bar, on_hover, on_unhover, send, will_update, ZapBarHoverPayload, ZapBarState,
-    ZEN_BOOST_ZAP_BAR_HOVER_MESSAGE, ZEN_BOOST_ZAP_BAR_UNHOVER_MESSAGE,
+    close_find_bar, on_hover, on_unhover, render, send, will_update, ZapBarHoverPayload,
+    ZapBarRender, ZapBarRenderEntry, ZapBarState, ZEN_BOOST_ZAP_BAR_HOVER_MESSAGE,
+    ZEN_BOOST_ZAP_BAR_UNHOVER_MESSAGE,
 };
 pub use zap_dissolve::{
     animated_position, bind_parameters, compile_shader, create_program, dissolve, draw,

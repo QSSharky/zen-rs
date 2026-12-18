@@ -171,3 +171,179 @@ pub fn send<D>(
         let _ = deliver(message_name, data);
     }
 }
+
+// --- B305: the render template (Q0617) ---
+
+// --- Q0617: render (ZenZapBar.mjs:91) ---
+
+/// The stylesheet href (VERBATIM literal, `ZenZapBar.mjs:95` — the
+/// `<link rel="stylesheet">` href of the template head).
+const ZAP_BAR_CSS_HREF: &str = "chrome://browser/content/zen-styles/zen-zap-bar.css";
+
+/// The list container class (VERBATIM literal, `ZenZapBar.mjs:97` —
+/// the `<div class="zen-zap-bar-list">`).
+const ZEN_ZAP_BAR_LIST_CLASS: &str = "zen-zap-bar-list";
+
+/// The per-entry button class (VERBATIM literal, `ZenZapBar.mjs:101`
+/// — the unzapper button of each entry).
+const ZEN_ZAP_BAR_UNZAP_CLASS: &str = "zen-zap-bar-unzap";
+
+/// The helper span class (VERBATIM literal, `ZenZapBar.mjs:112`).
+const ZEN_ZAP_BAR_HELPER_CLASS: &str = "zen-zap-bar-helper";
+
+/// The helper l10n id for the NON-EMPTY list (VERBATIM literal,
+/// `ZenZapBar.mjs:114` — the `entries.length ?` true-arm: a list
+/// that HAS entries offers removal).
+const ZEN_REMOVE_ZAP_HELPER_L10N: &str = "zen-remove-zap-helper";
+
+/// The helper l10n id for the EMPTY list (VERBATIM literal,
+/// `ZenZapBar.mjs:114` — the false-arm: an empty list offers adding).
+const ZEN_ADD_ZAP_HELPER_L10N: &str = "zen-add-zap-helper";
+
+/// The done-button class (VERBATIM literal, `ZenZapBar.mjs:119`).
+const ZEN_ZAP_BAR_DONE_CLASS: &str = "zen-zap-bar-done";
+
+/// The done-button l10n id (VERBATIM literal, `ZenZapBar.mjs:120`).
+const ZEN_ZAP_DONE_L10N: &str = "zen-zap-done";
+
+/// The hovered-entry label (VERBATIM literal, `ZenZapBar.mjs:107` —
+/// the `=== index ?` true-arm; the U+00D7 MULTIPLICATION SIGN is in
+/// the CODE-established set). The false-arm is `index + 1` (the
+/// position arithmetic — port-side).
+const ZAP_BAR_HOVER_LABEL: &str = "×";
+
+/// Per-entry render data — the two interpolated button VALUES
+/// (`title` :102 and the label :107). The handler CLOSURES of the
+/// entry (:103/:104/:105) are witnessed by the construction seams —
+/// they are not carrier data.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ZapBarRenderEntry {
+    /// The per-entry button class (:101 — `class="zen-zap-bar-unzap"`;
+    /// the SAME literal on every entry button — the attribute is
+    /// static template content, pinned per entry for observability).
+    pub unzap_class: &'static str,
+    /// The `title=${this._tooltips[index] ?? ""}` value (:102 — the
+    /// `??` empty-string fallback; `_tooltips` is `[]`-initialized
+    /// :20, so a short array yields the fallback, NEVER a throw).
+    pub title: String,
+    /// The `${this._hoveredIndex === index ? "×" : index + 1}` label
+    /// (:107 — the hovered-entry sign or the 1-based position).
+    pub label: String,
+}
+
+/// The render carrier — the computed template content: the static
+/// literals (VERBATIM, port-owned) + the per-entry values + the
+/// helper l10n ternary result. The handler closures are the
+/// construction-seam witnesses (see `render`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ZapBarRender {
+    /// The `<link>` stylesheet href (:95).
+    pub stylesheet_href: &'static str,
+    /// The list container class (:97).
+    pub list_class: &'static str,
+    /// The per-entry button values, in entry order (:98-110).
+    pub entries: Vec<ZapBarRenderEntry>,
+    /// The helper span class (:112).
+    pub helper_class: &'static str,
+    /// The helper l10n id — the `entries.length ?` ternary result
+    /// (:113-115).
+    pub helper_l10n_id: &'static str,
+    /// The done-button class (:119).
+    pub done_class: &'static str,
+    /// The done-button l10n id (:120).
+    pub done_l10n_id: &'static str,
+}
+
+/// Clean-room `render()` (`src/zen/boosts/ZenZapBar.mjs:91-124`,
+/// Q0617 — size 34): the lit-html template method — the FIRST
+/// interpolated-template port of the mission (the B134/Q2523
+/// precedent covers the PURE static template; here the template
+/// carries interpolations). The port models render's SYNCHRONOUS
+/// output: the computed values (the `??` title fallback, the label
+/// ternary, the helper l10n ternary) ride the carrier; the four
+/// handler closures CONSTRUCTED at template-evaluation time ride
+/// the construction seams, in attribute order. QUIRKS (probe
+/// b305_probe.js U1a-U7, 15/15): (1) the label ternary — hovered
+/// `===` index → «×», else `index + 1` (U1a/U1b/U1c — the -1
+/// default :21 never matches a 0-based index); (2) the title
+/// fallback — `tooltips[index] ?? ""` (a short array yields the
+/// EMPTY string, never a throw — `_tooltips` is `[]`-initialized
+/// :20; U2a/U2b); (3) extra tooltips beyond the entries are
+/// IGNORED (the map rides the entries — U2c); (4) the helper l10n
+/// ternary — non-empty list → «zen-remove-zap-helper», empty →
+/// «zen-add-zap-helper» (U3a/U3b); (5) the construction order —
+/// per entry: hover(index, selector), unhover(), unzap(selector)
+/// (attribute order :103/:104/:105), THEN the done disable —
+/// exactly ONCE (U4a/U4b/U4c); (6) the selector rides VERBATIM
+/// into the hover/unzap legs (U5a); (7) the entry `count` field
+/// is NOT destructured-read by the map (:98 `({ selector })` —
+/// U6a quirk); (8) the message names of the closures (:105
+/// «ZenBoost:ZapBarUnzap» — the child_ops B303 constant name; :121
+/// «ZenBoost:DisableZapMode» — the parent_ops B304 constant name)
+/// are HOST-SIDE closure internals (the DONE send/on_hover/
+/// on_unhover ports receive them at call time — NOT port-owned).
+/// The `entries` list rides `selectors: &[&str]` (the count is
+/// unread — quirk 7); the hovered index rides the family
+/// `ZapBarState` carrier (:107 reads the field on_hover/on_unhover
+/// write). The handler CONCRETE bodies are the DONE ports'
+/// business (host composition).
+pub fn render(
+    state: &ZapBarState,
+    selectors: &[&str],
+    tooltips: &[String],
+    construct_hover_handler: impl Fn(i64, &str),
+    construct_unhover_handler: impl Fn(),
+    construct_unzap_handler: impl Fn(&str),
+    construct_disable_handler: impl Fn(),
+) -> ZapBarRender {
+    // JS: ${this.entries.map(({ selector }, index) => html`...`)} —
+    //     the map rides the entries IN ORDER (the count field :98
+    //     is NOT read — QUIRK 7).
+    let entries: Vec<ZapBarRenderEntry> = selectors
+        .iter()
+        .enumerate()
+        .map(|(index, selector)| {
+            // JS: title=${this._tooltips[index] ?? ""} — the ?? fallback.
+            let title = tooltips.get(index).cloned().unwrap_or_default();
+            // JS: @mouseenter=${() => this.#onHover(index, selector)} —
+            //     the construction leg (attribute order :103).
+            construct_hover_handler(index as i64, selector);
+            // JS: @mouseleave=${() => this.#onUnhover()} — :104.
+            construct_unhover_handler();
+            // JS: @click=${() => this.#send("ZenBoost:ZapBarUnzap",
+            //     { selector })} — :105.
+            construct_unzap_handler(selector);
+            // JS: ${this._hoveredIndex === index ? "×" : index + 1} —
+            //     the label ternary (:107).
+            let label = if state.hovered_index == index as i64 {
+                ZAP_BAR_HOVER_LABEL.to_string()
+            } else {
+                (index + 1).to_string()
+            };
+            ZapBarRenderEntry {
+                unzap_class: ZEN_ZAP_BAR_UNZAP_CLASS,
+                title,
+                label,
+            }
+        })
+        .collect();
+    // JS: data-l10n-id=${this.entries.length ? "zen-remove-zap-helper"
+    //     : "zen-add-zap-helper"} — the helper ternary (:113-115).
+    let helper_l10n_id = if selectors.is_empty() {
+        ZEN_ADD_ZAP_HELPER_L10N
+    } else {
+        ZEN_REMOVE_ZAP_HELPER_L10N
+    };
+    // JS: done-button @click=${() => this.#send("ZenBoost:DisableZapMode")}
+    //     — the disable construction (:121), exactly once.
+    construct_disable_handler();
+    ZapBarRender {
+        stylesheet_href: ZAP_BAR_CSS_HREF,
+        list_class: ZEN_ZAP_BAR_LIST_CLASS,
+        entries,
+        helper_class: ZEN_ZAP_BAR_HELPER_CLASS,
+        helper_l10n_id,
+        done_class: ZEN_ZAP_BAR_DONE_CLASS,
+        done_l10n_id: ZEN_ZAP_DONE_L10N,
+    }
+}
