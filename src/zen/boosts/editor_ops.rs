@@ -3273,3 +3273,274 @@ pub fn window_import_animation(
         );
     }));
 }
+
+// --- B287: the picker-dot positioner (Q0492 — the seam-scan catch:
+// --- the set_dot_pos seam of the DONE ports on_mouse_move (Q0484) /
+// --- on_theme_picker_click (Q0491) was declared but NEVER registered
+// --- in §9 — the B286 registry-gap lesson applied).
+
+/// JS `Math.min`: NaN poisons the result — the `js_max` sibling
+/// (the B278 block above) + the `share_dialog.rs:257` precedent.
+fn js_min(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.min(b)
+    }
+}
+
+/// Clean-room carrier of the `currentBoostData` / `lastDotSetPos`
+/// writes performed by `setDotPos` (the B251 written-state convention
+/// adapted — the B282 doc note: the port RETURNS the DATA writes;
+/// the host applies them). `auto_theme` / `last_dot_set_pos` are
+/// CONDITIONAL writes (None = the branch did not touch them — the
+/// on_theme_picker_click Option-return precedent).
+#[derive(Clone, Debug, PartialEq)]
+pub struct SetDotPosWritten {
+    /// `currentBoostData.dotAngleDeg` — the degrees write (BOTH
+    /// branches write: the NULL branch writes the literal 0).
+    pub dot_angle_deg: f64,
+    /// `currentBoostData.dotDistance` — the 0-1 normalized distance.
+    pub dot_distance: f64,
+    /// `currentBoostData.dotPos` — the (x, y) normalized position.
+    pub dot_pos: (f64, f64),
+    /// `currentBoostData.secondaryDotPos` — the (x, y) normalized
+    /// secondary position.
+    pub secondary_dot_pos: (f64, f64),
+    /// `currentBoostData.autoTheme = false` — the ELSE-branch-only
+    /// write (None = the NULL branch — NOT touched).
+    pub auto_theme: Option<bool>,
+    /// `lastDotSetPos = { x: pixelX, y: pixelY }` — the !animate +
+    /// nDistance > 15 write ONLY; the values ride RAW (the inner
+    /// None = a stored null — the JS stores the null reference
+    /// as-is).
+    pub last_dot_set_pos: Option<(Option<f64>, Option<f64>)>,
+}
+
+/// Clean-room port: the picker-dot positioner (`setDotPos(pixelX,
+/// pixelY, animate = true)` — `src/zen/boosts/ZenBoostsEditor.mjs:906`,
+/// Q0492 — size 104, SYNC, dom-flag): the SEAM-SCAN catch — the
+/// `set_dot_pos` seam of the DONE ports on_mouse_move (Q0484 :1611,
+/// animate=false) / on_theme_picker_click (Q0491 :1095,
+/// !wasDragging) + the NS shuffleBoost :1697 (animate=true) — was
+/// declared but NEVER registered in §9 (the B286 registry-gap
+/// lesson). The `animate` DEFAULT (true) is host-resolved (the
+/// parameter carries the resolved value — the call-site literals).
+/// QUIRKS pinned: (1) the ATAN2 ROUND-TRIP — the degrees use the
+/// SECOND atan2 on the UPDATED coords (NOT the first angle —
+/// verbatim; the f64 drift is input-dependent — probe H5
+/// output-identical for the pinned input); (2) the `+ 100` WEIRD
+/// constant BEFORE the `% 360` + the SIGNED remainder (the Rust %
+/// matches the JS %) + the negative wrap; (3) the lastDotSetPos
+/// THRESHOLD 15 (STRICT >) + the RAW write (a null pixel rides into
+/// the state as None); (4) the NULL→0 COERCION in the !animate
+/// distance (the JS null arithmetic — the undefined→NaN divergence
+/// DOCUMENTED, unreachable from the current callers); (5) the
+/// Math.min CLAMP (the js_min NaN cascade) + dotDistance =
+/// distance / radius (zero radius → Inf — f64 identical); (6) the
+/// padding 50 + the CENTER from left/top/width (the B280 C4
+/// CONTRAST: left/top ARE used here); (7) the autoTheme = false
+/// ELSE-branch-only write + the onToggleDisable(false) guard (the
+/// Q0499 DONE host-wired). The `secondaryDotAngleDegDelta` rides
+/// host-extract f64 (the manager factory initializes 55 —
+/// ZenBoostsManager.sys.mjs:207 — always numeric). The FOUR
+/// follow-ups (updateButtonToggleVisuals / updateDot /
+/// updateCircleRadius / updateCurrentBoost — ALL DONE) run LAST in
+/// order. Probe b287_probe.js H1-H10 (38/38).
+#[allow(clippy::too_many_arguments)]
+pub fn set_dot_pos(
+    pixel_x: Option<f64>,
+    pixel_y: Option<f64>,
+    animate: bool,
+    enable_color_boost: bool,
+    secondary_dot_angle_deg_delta: f64,
+    last_dot_x: Option<f64>,
+    last_dot_y: Option<f64>,
+    query_gradient: impl FnOnce() -> u64,
+    query_dot: impl FnOnce() -> u64,
+    query_dot_sec: impl FnOnce() -> u64,
+    get_bounding_rect: impl FnOnce(u64) -> (f64, f64, f64, f64),
+    mut set_attribute: impl FnMut(u64, &str, String),
+    mut set_property: impl FnMut(u64, &str, &str),
+    on_toggle_disable: impl FnOnce(bool),
+    update_button_toggle_visuals: impl FnOnce(),
+    update_dot: impl FnOnce(),
+    update_circle_radius: impl FnOnce(),
+    update_current_boost: impl FnOnce(),
+) -> SetDotPosWritten {
+    // JS: const gradient = this.doc.querySelector(
+    //     ".zen-boost-color-picker-gradient");
+    // JS: const dot = this.doc.querySelector(
+    //     "#zen-boost-color-picker-dot-primary");
+    // JS: const dotSec = this.doc.querySelector(
+    //     "#zen-boost-color-picker-dot-secondary"); — null = HOST
+    //     PRECONDITION (TypeError on getBoundingClientRect /
+    //     setAttribute — the B281 precedent).
+    let gradient = query_gradient();
+    let dot = query_dot();
+    let dot_sec = query_dot_sec();
+    // JS: const rect = gradient.getBoundingClientRect(); — the rect
+    //     provider seam (the DOMRect 4-tuple: left, top, width,
+    //     height).
+    let rect = get_bounding_rect(gradient);
+    // JS: const padding = 50; — the constant PORT-SIDE.
+    let padding = 50.0;
+    // JS: const centerX = rect.left + rect.width / 2;
+    //     const centerY = rect.top + rect.height / 2; — the B280 C4
+    //     CONTRAST: left/top ARE used here (with width/height).
+    let center_x = rect.0 + rect.2 / 2.0;
+    let center_y = rect.1 + rect.3 / 2.0;
+    // JS: const radius = (rect.width - padding) / 2;
+    let radius = (rect.2 - padding) / 2.0;
+    // JS: let pixelXSec = pixelX; let pixelYSec = pixelY; — the
+    //     INITIAL values are DEAD (both branches reassign before
+    //     any read — probe H1/H3) — the port binds per-branch.
+    // JS: if (!animate) { let nDistance = Math.sqrt(
+    //     (pixelX - this.lastDotSetPos.x) ** 2 +
+    //     (pixelY - this.lastDotSetPos.y) ** 2); — the `** 2`
+    //     rides as x*x (IEEE-identical — the on_mouse_move :1584
+    //     precedent); the LOOSE null arithmetic: null coerces to 0
+    //     (unwrap_or(0.0); the undefined→NaN divergence DOCUMENTED —
+    //     unreachable from the current callers); if (nDistance
+    //     > 15) { this.lastDotSetPos = { x: pixelX, y: pixelY }; }
+    //     — the STRICT > + the RAW write (the null pixel rides as
+    //     None).
+    let mut last_dot_written: Option<(Option<f64>, Option<f64>)> = None;
+    if !animate {
+        let dx = pixel_x.unwrap_or(0.0) - last_dot_x.unwrap_or(0.0);
+        let dy = pixel_y.unwrap_or(0.0) - last_dot_y.unwrap_or(0.0);
+        let n_distance = (dx * dx + dy * dy).sqrt();
+        if n_distance > 15.0 {
+            last_dot_written = Some((pixel_x, pixel_y));
+        }
+    }
+    // JS: if (pixelX == null || pixelY == null) { pixelX = centerX;
+    //     pixelY = centerY; pixelXSec = centerX; pixelYSec =
+    //     centerY; this.currentBoostData.dotAngleDeg = 0;
+    //     this.currentBoostData.dotDistance = 0; } else { ... } —
+    //     the LOOSE == null (null + undefined — the host coerces
+    //     both) → the Option mirrors; DE-MORGAN mirror: the PIXEL
+    //     branch runs ONLY when BOTH are Some (if-let — no expect
+    //     needed — clippy clean).
+    let (px_final, py_final, px_sec_final, py_sec_final, dot_angle_deg, dot_distance, auto_theme);
+    if let (Some(pxv), Some(pyv)) = (pixel_x, pixel_y) {
+        // JS: let distance = Math.sqrt((pixelX - centerX) ** 2 +
+        //     (pixelY - centerY) ** 2); — the `** 2` as x*x.
+        let dx = pxv - center_x;
+        let dy = pyv - center_y;
+        let mut distance = (dx * dx + dy * dy).sqrt();
+        // JS: distance = Math.min(distance, radius); // Clamp
+        //     distance
+        distance = js_min(distance, radius);
+        // JS: const angle = Math.atan2(pixelY - centerY, pixelX -
+        //     centerX); — the (y, x) argument order.
+        let angle = (pyv - center_y).atan2(pxv - center_x);
+        // JS: pixelX = centerX + Math.cos(angle) * distance;
+        //     pixelY = centerY + Math.sin(angle) * distance; — the
+        //     LEFT-TO-RIGHT multiplication order.
+        let px_new = center_x + angle.cos() * distance;
+        let py_new = center_y + angle.sin() * distance;
+        // JS: this.currentBoostData.dotAngleDeg = ((Math.atan2(
+        //     pixelY - centerY, pixelX - centerX) * 180) /
+        //     Math.PI + 100) % 360; — the ATAN2 ROUND-TRIP: the
+        //     SECOND call on the UPDATED coords (NOT the first
+        //     angle — verbatim; the f64 drift is input-dependent —
+        //     probe H5); the `+ 100` WEIRD constant; the SIGNED
+        //     remainder (the Rust % matches the JS % — the B281
+        //     :2771 precedent).
+        let mut deg = ((py_new - center_y).atan2(px_new - center_x) * 180.0 / std::f64::consts::PI
+            + 100.0)
+            % 360.0;
+        // JS: if (this.currentBoostData.dotAngleDeg < 0) {
+        //     ... += 360; } — the NEGATIVE WRAP.
+        if deg < 0.0 {
+            deg += 360.0;
+        }
+        // JS: this.currentBoostData.dotDistance = distance /
+        //     radius; — the 0-1 map (zero/negative radius →
+        //     Inf/NaN — the JS semantics — f64 identical).
+        let dist_written = distance / radius;
+        // JS: const angleSec = (angle + (this.currentBoostData
+        //     .secondaryDotAngleDegDelta * Math.PI) / 180) %
+        //     (Math.PI * 2); — the FIRST angle + the delta RADIANS
+        //     conversion; the SIGNED % (a negative sum keeps its
+        //     sign — cos/sin absorb it — probe H10).
+        let angle_sec = (angle + (secondary_dot_angle_deg_delta * std::f64::consts::PI) / 180.0)
+            % (std::f64::consts::PI * 2.0);
+        // JS: pixelXSec = centerX + Math.cos(angleSec) * distance;
+        //     pixelYSec = centerY + Math.sin(angleSec) * distance;
+        let px_sec_new = center_x + angle_sec.cos() * distance;
+        let py_sec_new = center_y + angle_sec.sin() * distance;
+        // JS: if (!this.currentBoostData.enableColorBoost) {
+        //     this.onToggleDisable(false); } — the Q0499 DONE
+        //     host-wired guard (the literal false argument).
+        if !enable_color_boost {
+            on_toggle_disable(false);
+        }
+        // JS: this.currentBoostData.autoTheme = false; — the
+        //     UNCONDITIONAL ELSE-branch write (the B251
+        //     written-state — the host applies).
+        px_final = px_new;
+        py_final = py_new;
+        px_sec_final = px_sec_new;
+        py_sec_final = py_sec_new;
+        dot_angle_deg = deg;
+        dot_distance = dist_written;
+        auto_theme = Some(false);
+    } else {
+        // JS: the NULL branch — the CENTER for BOTH dots + the
+        //     ZERO data writes (probe H3); autoTheme NOT touched.
+        px_final = center_x;
+        py_final = center_y;
+        px_sec_final = center_x;
+        py_sec_final = center_y;
+        dot_angle_deg = 0.0;
+        dot_distance = 0.0;
+        auto_theme = None;
+    }
+    // JS: const relativeX = pixelX - rect.left;
+    //     const relativeY = pixelY - rect.top;
+    //     const relativeXSec = pixelXSec - rect.left;
+    //     const relativeYSec = pixelYSec - rect.top;
+    let relative_x = px_final - rect.0;
+    let relative_y = py_final - rect.1;
+    let relative_x_sec = px_sec_final - rect.0;
+    let relative_y_sec = py_sec_final - rect.1;
+    // JS: this.currentBoostData.dotPos.x = relativeX / rect.width;
+    //     ...secondaryDotPos.y = relativeYSec / rect.height; — the
+    //     WRITTEN-STATE values (zero dimensions → NaN/Inf — the JS
+    //     semantics — f64 identical — the B281 :2787 precedent).
+    let dot_pos = (relative_x / rect.2, relative_y / rect.3);
+    let secondary_dot_pos = (relative_x_sec / rect.2, relative_y_sec / rect.3);
+    // JS: dot.setAttribute("animated", animate ? "true" : "false");
+    let animated = if animate { "true" } else { "false" };
+    set_attribute(dot, "animated", animated.to_string());
+    // JS: dot.style.left = `${relativeX}px`;
+    //     dot.style.top = `${relativeY}px`; — the px TEMPLATE.
+    set_property(dot, "left", &format!("{}px", relative_x));
+    set_property(dot, "top", &format!("{}px", relative_y));
+    // JS: dotSec.setAttribute("animated", animate ? "true" : "false");
+    //     dotSec.style.left = `${relativeXSec}px`;
+    //     dotSec.style.top = `${relativeYSec}px`;
+    set_attribute(dot_sec, "animated", animated.to_string());
+    set_property(dot_sec, "left", &format!("{}px", relative_x_sec));
+    set_property(dot_sec, "top", &format!("{}px", relative_y_sec));
+    // JS: this.updateButtonToggleVisuals(); this.updateDot();
+    //     this.updateCircleRadius(); this.updateCurrentBoost(); —
+    //     the FOUR follow-ups IN ORDER (ALL DONE ports — the
+    //     picker-dot family circle closed by B280/B285).
+    update_button_toggle_visuals();
+    update_dot();
+    update_circle_radius();
+    update_current_boost();
+    // The written-state return (B251): the currentBoostData +
+    // lastDotSetPos writes.
+    SetDotPosWritten {
+        dot_angle_deg,
+        dot_distance,
+        dot_pos,
+        secondary_dot_pos,
+        auto_theme,
+        last_dot_set_pos: last_dot_written,
+    }
+}
