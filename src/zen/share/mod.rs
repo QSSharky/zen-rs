@@ -4,8 +4,14 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod lib;
+pub mod serialize_ops;
 pub mod tests;
 
 pub use lib::base_url;
 pub use lib::enabled;
 pub use lib::ZenShareManager;
+pub use serialize_ops::{
+    serialize_folder, serialize_icon, serialize_split_group, serialize_tab, serialize_theme,
+    GradientColorPosition, SerializedFolder, SerializedGradientColor, SerializedSplitGroup,
+    SerializedTab, SerializedTheme, ShareItem, SplitGroupTab,
+};

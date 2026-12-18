@@ -5735,3 +5735,57 @@
   +6 только: 1001→1007).
 - **Бэкап**: pre_b232_20261218_0846 (mod.rs + доки +
   RESTORE_HEAD 0818522 — ДО правок; процедура соблюдена).
+
+## B233 (2026-12-18): ZenShareManager.mjs семья serialize Q2308+Q2314+Q2315+Q2316+Q2317 — 5 портов / 2 файла (НОВЫЙ модуль serialize_ops.rs + data-контракты; :102/:233/:241/:261/:274)
+
+- **Порты**: 5 порта DONE — размеры 9/7/19/12/12 (flat-family
+  default: тела ПЛОСКИЕ — QUESTIONS #28). НОВЫЙ модуль
+  src/zen/share/serialize_ops.rs + DATA-КОНТРАКТЫ
+  (SerializedTab/Folder/SplitGroup/Theme/GradientColor + ShareItem
+  enum + SplitGroupTab — наблюдённые JS-формы выходов; Q2313
+  serializeItems s=38 + Q2318 serializeGradientColor s=35 —
+  medium-хвост отложен, швы уже зеркалятся). serialize_split_group
+  (:102 — filter(!zen-empty-tab) → map(serializeTab, {pinned}) →
+  filter(Boolean) + guard >= 2 + slice(0, MAX_TABS) через take);
+  serialize_folder (:233 — «Folder» fallback + false-литерал в ноге
+  шва); serialize_tab (:241 — url-guard TRUTHINESS + regex-зеркало
+  /^https?:\/\//i + условие-ноги label/image/isPinned; serializeIcon
+  ПОСЛЕ label-check — порядок JS); serialize_icon (:261 —
+  getAttribute(«image») || «» + «moz-remote-image:» unwrap-лестница
+  (шов-контракт: None = catch → «» IMMEDIATELY; B228-прецедент) +
+  regex /^(data:|chrome:)/ префикс-зеркало); serialize_theme (:274 —
+  type-guard + Array.isArray-guard (host → None) + map/filter chain +
+  empty-guard).
+- **Regex-зеркала in-port**: SHAREABLE_URL_RE → to_ascii_lowercase +
+  два starts_with (ASCII-only паттерн — точное зеркало /i-флага);
+  SHAREABLE_ICON_RE → два starts_with (префикс-семантика). Первый
+  ПРИВАТНЫЙ helper-fn в портовом файле (is_shareable_url) —
+  compare-progress Rust +6 (5 pub-портов + 1 private) —
+  задокументировано.
+- **VERBATIM-литералы port-side**: «zen-empty-tab» (атрибут —
+  B230-прецедент), «splitView»/«tab»/«folder»/«gradient»
+  (type-литералы — kind-поле data-контракта; `type` — Rust
+  keyword), «Folder», false (pinned-нога), «image»,
+  «moz-remote-image:», «data:»/«chrome:».
+- **Врата B233** (префикс «ход» перед каждым пунктом —
+  двадцать седьмая структура): ход fmt чист + fmt --check; ход
+  check 119 (нулевая дельта); ход clippy 192 по конвенции (нулевая
+  дельта ПОСЛЕ одного самофикса: три doc_lazy_continuation —
+  строки дока, начинающиеся с «+ » — урок 8 сработал на 3-й раз
+  в кластере); ход suite 7442/0 (940 бинов); ход audit ×3 identical
+  +5 флипов; ход cp 46.14%; ход audit 3 allowed + deny ok; ход
+  network 0 + self-test ok; ход originals 0/0; ход deepscan
+  UNIQ==baseline8 + bad пусто; ход dup default 0; ход
+  --check-function ×5 — exit-коды нулевые, дублей ноль.
+- **Проба**: b233_probe.js (Node v24) — PROBE_OK после двух
+  самофиксов модели (Some-зеркало шва привязано к pinned — неверно;
+  purity-ожидание P5 для нечётных i).
+- **Уроки**: (1) Option<Option<T>>-ловушка в тестах — map(|t| t.field)
+  даёт Some(None) для присутствующего элемента с пустым полем (3
+  пиннинга пойманы прогоном); (2) expect/unwrap в тестах запрещены
+  (B193) — 4 места переписаны на as_ref().map + tuple-сравнение;
+  (3) move-ошибки Option::map через общую ссылку — as_ref() + clone;
+  (4) doc_lazy_continuation — «+ » в начале строки дока (3
+  случая — переносить «+» на КОНЕЦ предыдущей строки).
+- **Бэкап**: pre_b233_20261218_0903 (mod.rs + доки +
+  RESTORE_HEAD 4af7a3f — ДО правок; процедура соблюдена).
