@@ -192,7 +192,7 @@ Async/deferred:
 |--------|-----------|---------|
 | backup_batch.sh | бэкап ПЕРВЫЙ ШАГ батча (4 дока + модуль + mod.rs) | R1 |
 | canonical_precheck.py | канон-пре-чек имени порта (реплика tools/mod.rs:184) | R3/§1 |
-| metrics_delta.py | авто-транскрипция чисел дельты из выводов гейтов | R4 |
+| metrics_delta.py | авто-транскрипция чисел дельты из выводов гейтов (C6: явные --audit/--fulltest; неизвестный аргумент = ОШИБКА exit 2; недостающий источник = ПРЕДУПРЕЖДЕНИЕ stderr) | R4 |
 | deepscan.py | нотация deepscan (гейт = ADDED-строки; CODE/DOCS наборы; whole-file legacy = инфо) | R6/§7 |
 | head_scan.py | ранжирование голов (очередь + §8 skip + §9 швы) | R7 |
 | gates.sh | механическая цепочка врат: quick/audit/net/dup/originals/tests/deps/progress/full | R8/§4 |

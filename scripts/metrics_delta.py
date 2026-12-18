@@ -6,13 +6,19 @@
 # Changed: clean-room tooling; no original code copied.
 """Авто-транскрипция чисел дельты GOAL из выводов гейтов (GOAL §3 правило R4).
 
-Usage: metrics_delta.py BNNN [--gates <file>] [--dir <dir>]
-  BNNN  — номер батча (271 или b271); файлы ищутся в --dir (по умолчанию /tmp/opencode):
+Usage: metrics_delta.py BNNN [--audit <file>] [--fulltest <file>]
+                       [--gates <file>] [--dir <dir>]
+  BNNN        — номер батча (271 или b271)
+  --audit     — явный путь к артефакту аудита (приоритет над фикс. именем)
+  --fulltest  — явный путь к лог-файлу полного сьют (приоритет над фикс. именем)
+  --gates     — (опц.) вывод compare-progress + check + clippy (явный путь)
+  --dir       — каталог артефактов с фикс. именами (по умолчанию /tmp/opencode):
     bNNN_audit_A.txt   — аудит ×2 (DONE/NS/rows/unique_names/cp/batch_plan)
     bNNN_fulltest.log  — полный сьют (passed/failed/bins/EXIT)
-    bNNN_gates.log     — (опц.) вывод compare-progress + check + clippy
+  Неизвестный аргумент — ОШИБКА в stderr + exit 2 (молчаливый пропуск запрещён).
   Печатает численный блок: ТЕКУЩИЕ значения + baseline-строку GOAL.md (старые)
-  для сборки дельты «old→new». Отсутствующие источники помечаются «???».
+  для сборки дельты «old→new». Недостающие источники анонсируются в stderr
+  (ПРЕДУПРЕЖДЕНИЕ) и помечаются «???» в выводе — деградация видимая (C6).
 """
 import hashlib
 import pathlib
@@ -22,10 +28,14 @@ import sys
 REPO = pathlib.Path(__file__).resolve().parent.parent
 
 
-def read(path: pathlib.Path) -> str:
+def read(path: pathlib.Path, label: str) -> str:
+    if not path.exists():
+        print(f"ПРЕДУПРЕЖДЕНИЕ ({label}): источник не найден: {path}", file=sys.stderr)
+        return ""
     try:
         return path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    except OSError as e:
+        print(f"ПРЕДУПРЕЖДЕНИЕ ({label}): ошибка чтения {path}: {e}", file=sys.stderr)
         return ""
 
 
@@ -35,28 +45,39 @@ def main(argv: list) -> int:
         return 2
     batch = argv[0].lower().lstrip("b")
     gates_file = None
+    audit_file = None
+    fulltest_file = None
     directory = pathlib.Path("/tmp/opencode")
     args = argv[1:]
     i = 0
     while i < len(args):
-        if args[i] == "--gates" and i + 1 < len(args):
-            gates_file = args[i + 1]
-            i += 2
-        elif args[i] == "--dir" and i + 1 < len(args):
-            directory = pathlib.Path(args[i + 1])
+        if args[i] in ("--gates", "--audit", "--fulltest", "--dir") and i + 1 < len(args):
+            if args[i] == "--gates":
+                gates_file = args[i + 1]
+            elif args[i] == "--audit":
+                audit_file = args[i + 1]
+            elif args[i] == "--fulltest":
+                fulltest_file = args[i + 1]
+            else:
+                directory = pathlib.Path(args[i + 1])
             i += 2
         else:
-            i += 1
+            print(f"ОШИБКА: неизвестный или незавершённый аргумент: {args[i]!r}", file=sys.stderr)
+            print(__doc__)
+            return 2
 
-    audit = read(directory / f"b{batch}_audit_A.txt")
-    fulltest = read(directory / f"b{batch}_fulltest.log")
-    gates = read(pathlib.Path(gates_file)) if gates_file else ""
+    audit_path = pathlib.Path(audit_file) if audit_file else directory / f"b{batch}_audit_A.txt"
+    fulltest_path = (pathlib.Path(fulltest_file) if fulltest_file
+                     else directory / f"b{batch}_fulltest.log")
+    audit = read(audit_path, "audit")
+    fulltest = read(fulltest_path, "fulltest")
+    gates = read(pathlib.Path(gates_file), "gates") if gates_file else ""
 
     print(f"=== МЕТРИКИ B{batch} (авто-транскрипция) ===")
 
     # Очередь: md5 + DONE/NS + batch_plan.
     queue = REPO / "agent-docs" / "FUNCTION_QUEUE.md"
-    qtext = read(queue)
+    qtext = read(queue, "queue")
     md5 = hashlib.md5(qtext.encode("utf-8")).hexdigest()[:8] if qtext else "???"
     print(f"queue md5 (8): {md5}")
     m = re.search(r"DONE=(\d+) NOT_STARTED=(\d+)", audit)
@@ -92,7 +113,7 @@ def main(argv: list) -> int:
     print(f"cp-квинтет: {total}/{cp}/{direct}/{norm}/{rest} ({pct})")
 
     # Baseline-строка GOAL.md (старые значения для дельты old→new).
-    goal = read(REPO / "agent-docs" / "GOAL.md")
+    goal = read(REPO / "agent-docs" / "GOAL.md", "goal")
     m = re.search(r"^Тесты .*", goal, re.M)
     print(f"baseline GOAL (старое): {m.group(0) if m else '???' }")
 
