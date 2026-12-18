@@ -5311,3 +5311,88 @@
 - **Бэкап**: pre_b226_20261218_0720 (manager_lifecycle.rs + mod.rs
   + доки + RESTORE_HEAD b0c771e); состояние дерева до правок =
   HEAD предыдущей итерации (b0c771e).
+
+## B227 (2026-12-18): ZenGlanceManager.mjs animate family Q1226+Q1235+Q1257+Q1262 — 4 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :447/:652/:1178/:1267)
+- **Порты**: animate_overlay_buttons (:447, s=19 — xOffset
+  platform-тернар (_prefsRightSide → 20 else -20 VERBATIM) +
+  animateSpring (keyframe-пары {opacity: [0, 1]} + {x: [xOffset, 0]}
+  + options {duration: 200, delay: #GLANCE_ANIMATION_DURATION - 200}
+  — порт владеет литералами, шв несёт их аргументами; delay
+  arithmetic в порту) + .then-регистрация (opacity-reset тело
+  host-wired async — квирк) — 2 ноги). animate_parent_background
+  (:652, s=20 — closest «.browserSidebarContainer» + transform
+  «scale(0.97)» (порт форматирует порт-собственную константу
+  ZEN_GLANCE_BACKGROUND_SCALE — f64 Display-форма) + opacity 0.3 +
+  animateSpring (ТРИ keyframe-пары {scaleX: [1, 0.97]} + {scaleY:
+  [1, 0.97]} + {opacity: [1, 0.3]} + options {duration:
+  #openingVisualDuration — getter host-side computed, bounce: 0.2}
+  — БЕЗ .then — шв без возврата) — 4 ноги). animate_glance_closing
+  (:1178, s=21 — closingGlance GUARD (true → 0 ног + None) + ДВЕ
+  field-write (closingGlance + _animating — true) + moveTabAfter +
+  openTab BRANCH (onTabClose && tabs.length === 1 STRICT — 4 ноги +
+  None) + prepareGlanceForClosing + animateSidebarButtons B225 +
+  animateParentBackgroundClose B227-sibling + executeClosingAnimation
+  делегации — 0/4/7 ног + Option<u64> return; 16 аргументов — allow
+  too_many_arguments). animate_parent_background_close (:1267, s=19
+  — animateSpring (REVERSED-пары {scaleX: [0.97, 1]} + {scaleY:
+  [0.97, 1]} + {opacity: [0.3, 1]} + options {duration: field /
+  1.5 — деление в порту, IEEE 754}) + .then-регистрация
+  (clearContainerStyles тело host-wired) + browserWrapper opacity = 1
+  ПОСЛЕДНЕЙ (синхронная запись ДО then-колбэка — квирк) — 3 ноги.
+- **Константы**: ZEN_GLANCE_BACKGROUND_SCALE = 0.97 +
+  ZEN_GLANCE_OPEN_BOUNCE = 0.2 — порт-собственные VERBATIM
+  (модульные JS-константы :9/:10; прецедент ZEN_GLANCE_DETACHED_XUL
+  B225).
+- **animateGlanceOpening DEFERRED (QUESTIONS #22)**: Q1233 (:614,
+  s=20) — async-Promise executor + await getElementPreviewData +
+  Map-get + поле-запись (medium форма; отдельная итерация B228;
+  async-форма-прецеденты B216/B224).
+- **Кластер**: 4 порта; размеры 19/20/21/19 — flat-family-default
+  (QUESTIONS #22); определения единственны (grep сверен:
+  #animateOverlayButtons 1 def + callsite :123; #animateParentBackground
+  1 def + callsite :762; #animateGlanceClosing 1 def + callsite
+  :1109; #animateParentBackgroundClose 1 def + callsite :1200 —
+  внутри animateGlanceClosing).
+- **Аудит**: три независимых запуска — результат побайтово один;
+  восходящих переключений ровно 4 (Q1226/Q1235/Q1257/Q1262);
+  нисходящих 0; DONE 950→954; NS 2263→2259; citation_r4
+  721→725 (+4); done_unique=194 + mirror_r2=20 — без сдвига.
+  Атрибуция manager_lifecycle.rs:1709/:1752/:1806/:1870 (константы
+  :1689/:1694; B227-блок :1673–1902; файл 1902 строк).
+- **compare-progress из корня**: 2655/1198/91/986/1657 (45.12%) —
+  Rust +4 (все четыре имени впервые в наборе); strict 91 остался на
+  месте (camel-split); нормализованных +4 (982→986).
+- **Тесты**: +36 тестов в 4 НОВЫХ бинах (910→914; suite
+  7192→7228/0): по девять тестов на каждый порт — независимый
+  эталон внутри теста + точный порядок ног + VERBATIM-литералы
+  (тернар 20/-20; delay 1000/300; «scale(0.97)»; константы 0.97/0.2
+  Display-формы; keyframe-пары 0:1/1:0.97/0.3:1/0.97:1; деление
+  800/600; STRICT === 1-ветка) + guard/branch-углы (0/4/7 ног;
+  tabs≠1 → полный путь; guard-приоритет над branch) +
+  field-write-порядок + делегационный handle-flow + literal-leg
+  counts + purity ×1000 + security (u64::MAX + zero + 1e15 точная
+  integer-форма — Rust Display full-decimal-expansion — урок B225).
+- **Врата B227** (префикс «такт» перед каждым пунктом —
+  двадцать первая структура): такт fmt чист + fmt --check; такт
+  check 119 (нулевая дельта); такт clippy 192 по конвенции
+  grep '^warning' (нулевая дельта; код B227 — ноль warnings;
+  eq_op ×2 spaces.rs — наследие B213, задокументировано в B226);
+  такт suite 7228/0 (914 бинов); такт audit ×3 identical +4 флипов;
+  такт cp 45.12%; такт audit 3 allowed + deny ok; такт network 0 +
+  self-test ok; такт originals 0/0; такт deepscan UNIQ==baseline8 +
+  bad пусто; такт dup default 0; такт --check-function ×4 — выходы
+  все нулевые, дубли нулевые.
+- **Проба**: b227_probe.js (Node v24) — PROBE_OK после одного
+  самофикса МОДЕЛИ до прогона (P3 full-tail: slice(4) → slice(3) —
+  prepareGlanceForClosing — четвёртая нога, индекс 3).
+- **Уроки**: (1) Rust f64 Display для 1e300 — full-decimal
+  разложение (301 цифра), НЕ exponential — security-пин переведён
+  на 1e15 точную integer-форму; (2) шов порта animate_spring не
+  должен нести возврат, когда JS-вызов БЕЗ .then (E0308 — тестовый
+  closure возвращал () при ожидании u64 — исправлена сигнатура
+  ПОРТА, не теста); (3) смешаннописьная опечатка (кириллица +
+  латинский хвост) в черновике QUESTIONS — поймана python-
+  проверкой до коммита (повторяющийся урок — проверка обязательна).
+- **Бэкап**: pre_b227_20261218_0736 (manager_lifecycle.rs + mod.rs
+  + доки + RESTORE_HEAD dd13c86); предкоммитное состояние дерева
+  совпадало с HEAD-коммитом итерации.

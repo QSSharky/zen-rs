@@ -1669,3 +1669,234 @@ pub fn create_glance_data_from_bookmark(
     // order; the url property-chain is host-side).
     (url, left, top, rect_width, rect_height, principal)
 }
+
+// --- B227: the animate family (ZenGlanceManager.mjs
+// --- :447/:652/:1178/:1267) — Q1226/Q1235/Q1257/Q1262 — 4 ports
+// --- (tail of manager_lifecycle.rs). Sizes 19/20/21/19 — у
+// --- easy-прокси — flat-family default (QUESTIONS #22
+// --- precedent; probe b227_probe.js PROBE_OK).
+// --- animateGlanceOpening (Q1233 :614) DEFERRED — async-Promise
+// --- executor + await getElementPreviewData + Map-get (medium
+// --- форма; отдельная итерация B228; QUESTIONS #22).
+// --- The module constants GLANCE_BACKGROUND_SCALE = 0.97 (:9) +
+// --- GLANCE_OPEN_BOUNCE = 0.2 (:10) — порт-собственные VERBATIM
+// --- константы (прецедент ZEN_GLANCE_DETACHED_XUL B225).
+
+/// Clean-room port: the GLANCE_BACKGROUND_SCALE constant
+/// (`src/zen/glance/ZenGlanceManager.mjs:9` — `const
+/// GLANCE_BACKGROUND_SCALE = 0.97;`) — the port-owned VERBATIM
+/// constant (the B225 ZEN_GLANCE_DETACHED_XUL precedent).
+pub const ZEN_GLANCE_BACKGROUND_SCALE: f64 = 0.97;
+
+/// Clean-room port: the GLANCE_OPEN_BOUNCE constant
+/// (`src/zen/glance/ZenGlanceManager.mjs:10` — `const
+/// GLANCE_OPEN_BOUNCE = 0.2;`) — the port-owned VERBATIM constant.
+pub const ZEN_GLANCE_OPEN_BOUNCE: f64 = 0.2;
+
+/// Clean-room port: the overlay-buttons animator
+/// (`#animateOverlayButtons(container)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:447`, Q1226 — size 19):
+/// the xOffset platform-тернар (_prefsRightSide → 20 else -20
+/// VERBATIM) + the animateSpring (the keyframe pairs {opacity: [0,
+/// 1]} + {x: [xOffset, 0]} + the options pair {duration: 200,
+/// delay: #GLANCE_ANIMATION_DURATION - 200} — the port owns the
+/// literals; the seam carries them as args) + the .then
+/// registration (the opacity-reset body is host-wired async —
+/// FINDINGS quirk) — 2 legs (probe P1 witnesses). The
+/// #GLANCE_ANIMATION_DURATION field-read (getIntPref «zen.glance.
+/// animation-duration») is host-side — the f64 parameter. The
+/// leading-`#` dropped (B171).
+pub fn animate_overlay_buttons(
+    container: u64,
+    prefs_right_side: bool,
+    animation_duration: f64,
+    animate_spring: impl FnOnce(u64, f64, f64, f64, f64, f64, f64) -> u64,
+    promise_then: impl FnOnce(u64),
+) {
+    // JS: const xOffset = gZenVerticalTabsManager._prefsRightSide
+    // ? 20 : -20; — the platform-тернар (the VERBATIM pair; the
+    // flag is host-side field-read).
+    let x_offset = if prefs_right_side { 20.0 } else { -20.0 };
+    // JS: gZenUIManager.animateSpring(container, { opacity: [0, 1],
+    // x: [xOffset, 0] }, { duration: 200, delay:
+    // this.#GLANCE_ANIMATION_DURATION - 200 }) — the VERBATIM
+    // literals (the keyframe pairs + the duration; the delay is
+    // the field MINUS 200 — the arithmetic in-port).
+    let promise = animate_spring(
+        container,
+        0.0,
+        1.0,
+        x_offset,
+        0.0,
+        200.0,
+        animation_duration - 200.0,
+    );
+    // JS: .then(() => { container.style.opacity = ""; }); — the
+    // THEN registration (the opacity-reset body executes on
+    // resolve — host-wired async; FINDINGS quirk note).
+    promise_then(promise);
+}
+
+/// Clean-room port: the parent-background animator
+/// (`#animateParentBackground()` —
+/// `src/zen/glance/ZenGlanceManager.mjs:652`, Q1235 — size 20):
+/// the closest «.browserSidebarContainer» + the transform
+/// scale-template (the port-owned VERBATIM constant 0.97 — the
+/// `scale(0.97)` string) + the opacity 0.3 + the animateSpring
+/// (the THREE keyframe pairs {scaleX: [1, 0.97]} + {scaleY: [1,
+/// 0.97]} + {opacity: [1, 0.3]} + the options pair {duration:
+/// #openingVisualDuration, bounce: 0.2} — the getter is
+/// host-side computed — the f64 parameter) — 4 legs (probe P2
+/// witnesses). The #currentParentTab.linkedBrowser chain is
+/// host-side — the u64 parameter. The leading-`#` dropped (B171).
+pub fn animate_parent_background(
+    linked_browser: u64,
+    opening_visual_duration: f64,
+    closest: impl FnOnce(u64, &str) -> u64,
+    set_style_transform: impl FnOnce(u64, &str),
+    set_style_opacity: impl FnOnce(u64, f64),
+    animate_spring: impl FnOnce(u64, f64, f64, f64, f64, f64, f64, f64, f64),
+) {
+    // JS: const parentSidebarContainer = this.#currentParentTab
+    // .linkedBrowser.closest(".browserSidebarContainer"); — the
+    // VERBATIM class.
+    let parent_sidebar_container = closest(linked_browser, ".browserSidebarContainer");
+    // JS: parentSidebarContainer.style.transform =
+    // `scale(${GLANCE_BACKGROUND_SCALE})`; — the VERBATIM constant
+    // 0.97 inside the template (the port formats it — the f64
+    // Display form «0.97»).
+    set_style_transform(
+        parent_sidebar_container,
+        &format!("scale({})", ZEN_GLANCE_BACKGROUND_SCALE),
+    );
+    // JS: parentSidebarContainer.style.opacity = 0.3;
+    set_style_opacity(parent_sidebar_container, 0.3);
+    // JS: gZenUIManager.animateSpring(parentSidebarContainer, {
+    // scaleX: [1, GLANCE_BACKGROUND_SCALE], scaleY: [1,
+    // GLANCE_BACKGROUND_SCALE], opacity: [1, 0.3] }, { duration:
+    // this.#openingVisualDuration, bounce: GLANCE_OPEN_BOUNCE }) —
+    // the VERBATIM constants + literals (the port owns them; the
+    // seam carries them as args).
+    animate_spring(
+        parent_sidebar_container,
+        1.0,
+        ZEN_GLANCE_BACKGROUND_SCALE,
+        1.0,
+        ZEN_GLANCE_BACKGROUND_SCALE,
+        1.0,
+        0.3,
+        opening_visual_duration,
+        ZEN_GLANCE_OPEN_BOUNCE,
+    );
+}
+
+/// Clean-room port: the glance-closing animator
+/// (`#animateGlanceClosing(onTabClose, browserSidebarContainer,
+/// sidebarButtons, setNewID)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1178`, Q1257 — size 21):
+/// the closingGlance GUARD (true → 0 legs + None) + the TWO field
+/// writes (closingGlance + _animating — true) + the moveTabAfter +
+/// the openTab BRANCH (onTabClose && tabs.length === 1 → 4 legs +
+/// None) + the prepareGlanceForClosing/animateSidebarButtons
+/// B225/animateParentBackgroundClose B227-sibling delegations +
+/// the executeClosingAnimation delegation — 0/4/7 legs + the
+/// Option<u64> return (probe P3 witnesses). The field-reads + the
+/// gBrowser global are host-side. The leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn animate_glance_closing(
+    closing_glance: bool,
+    on_tab_close: bool,
+    tabs_length: usize,
+    current_tab: u64,
+    current_parent_tab: u64,
+    browser_sidebar_container: u64,
+    sidebar_buttons: u64,
+    set_new_id: &str,
+    set_closing_glance: impl FnOnce(bool),
+    set_animating: impl FnOnce(bool),
+    move_tab_after: impl FnOnce(u64, u64),
+    open_tab: impl FnOnce(),
+    prepare_glance_for_closing: impl FnOnce(),
+    animate_sidebar_buttons: impl FnOnce(u64),
+    animate_parent_background_close: impl FnOnce(u64),
+    execute_closing_animation: impl FnOnce(&str, bool) -> u64,
+) -> Option<u64> {
+    // JS: if (this.closingGlance) { return; } — the GUARD (the
+    // field-read is host-side; true → ZERO legs + None).
+    if closing_glance {
+        return None;
+    }
+    // JS: this.closingGlance = true; — the FIRST field write.
+    set_closing_glance(true);
+    // JS: this._animating = true; — the SECOND field write.
+    set_animating(true);
+    // JS: gBrowser.moveTabAfter(this.#currentTab,
+    // this.#currentParentTab); — the tab move (the gBrowser global
+    // is implicit host-side).
+    move_tab_after(current_tab, current_parent_tab);
+    // JS: if (onTabClose && gBrowser.tabs.length === 1) {
+    // BrowserCommands.openTab(); return; } — the BRANCH (the tabs
+    // length is host-side; STRICT === 1).
+    if on_tab_close && tabs_length == 1 {
+        open_tab();
+        return None;
+    }
+    // JS: this.#prepareGlanceForClosing(); — the B223-queued
+    // sibling DELEGATION (the seam).
+    prepare_glance_for_closing();
+    // JS: this.#animateSidebarButtons(sidebarButtons); — the B225
+    // port DELEGATION (the seam).
+    animate_sidebar_buttons(sidebar_buttons);
+    // JS: this.#animateParentBackgroundClose(browserSidebarContainer);
+    // — the B227 SIBLING DELEGATION (the seam).
+    animate_parent_background_close(browser_sidebar_container);
+    // JS: return this.#executeClosingAnimation(setNewID,
+    // onTabClose); — the delegation RETURN (the promise handle).
+    Some(execute_closing_animation(set_new_id, on_tab_close))
+}
+
+/// Clean-room port: the parent-background-close animator
+/// (`#animateParentBackgroundClose(browserSidebarContainer)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1267`, Q1262 — size 19):
+/// the animateSpring (the REVERSED keyframe pairs {scaleX: [0.97,
+/// 1]} + {scaleY: [0.97, 1]} + {opacity: [0.3, 1]} + the options
+/// {duration: #GLANCE_ANIMATION_DURATION / 1.5} — the division
+/// in-port, IEEE 754) + the .then registration (the
+/// clearContainerStyles body is host-wired async — FINDINGS
+/// quirk) + the browserWrapper.style.opacity = 1 LAST (the
+/// synchronous write runs BEFORE the then-callback fires —
+/// FINDINGS quirk) — 3 legs (probe P4 witnesses). The leading-`#`
+/// dropped (B171).
+pub fn animate_parent_background_close(
+    browser_sidebar_container: u64,
+    browser_wrapper: u64,
+    animation_duration: f64,
+    animate_spring: impl FnOnce(u64, f64, f64, f64, f64, f64, f64, f64) -> u64,
+    promise_then: impl FnOnce(u64),
+    set_style_opacity: impl FnOnce(u64, f64),
+) {
+    // JS: gZenUIManager.animateSpring(browserSidebarContainer, {
+    // scaleX: [GLANCE_BACKGROUND_SCALE, 1], scaleY: [
+    // GLANCE_BACKGROUND_SCALE, 1], opacity: [0.3, 1] }, { duration:
+    // this.#GLANCE_ANIMATION_DURATION / 1.5 }) — the REVERSED
+    // pairs (0.97 → 1) + the division-by-1.5 (in-port).
+    let promise = animate_spring(
+        browser_sidebar_container,
+        ZEN_GLANCE_BACKGROUND_SCALE,
+        1.0,
+        ZEN_GLANCE_BACKGROUND_SCALE,
+        1.0,
+        0.3,
+        1.0,
+        animation_duration / 1.5,
+    );
+    // JS: .then(() => { this.#clearContainerStyles
+    // (browserSidebarContainer); }); — the THEN registration (the
+    // body executes on resolve — host-wired async; FINDINGS quirk
+    // note).
+    promise_then(promise);
+    // JS: this.browserWrapper.style.opacity = 1; — the LAST
+    // statement (synchronous — the quirk: it runs BEFORE the
+    // then-callback clears the container styles; FINDINGS).
+    set_style_opacity(browser_wrapper, 1.0);
+}
