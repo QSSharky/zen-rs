@@ -239,6 +239,34 @@ def self_test():
         if got_day != want:
             ok = False
             print(f"self-test FAIL: today_utc -> {got_day!r}, want {want!r}")
+    # Regression 8: the «Remaining by module (top 12)» chart sorts AND
+    # selects by REMAINING (total - done) — not by total (user report
+    # 2026-12-18: the total-sorted list read as a mess — the done
+    # values jumped non-monotonically under a «Remaining» title). The
+    # fixture diverges the two orders: by total the top-2 are a, d; by
+    # remaining the top-2 are a, c. The done chart keeps its own key.
+    mods8 = [
+        {"mod": "a", "label": "a", "done": 10, "total": 100, "remaining": 90},
+        {"mod": "b", "label": "b", "done": 40, "total": 50, "remaining": 10},
+        {"mod": "c", "label": "c", "done": 45, "total": 60, "remaining": 15},
+        {"mod": "d", "label": "d", "done": 90, "total": 92, "remaining": 2},
+    ]
+
+    def labels8(rows):
+        return re.findall(r'bar-label">([^<]+)<', rows)
+
+    rows8 = bar_rows(mods8, "remaining", n=2)
+    if labels8(rows8) != ["a", "c"]:
+        ok = False
+        print(f"self-test FAIL: remaining top-2 order -> {labels8(rows8)!r}")
+    rows8t = bar_rows(mods8, "total", n=2)
+    if labels8(rows8t) != ["a", "d"]:
+        ok = False
+        print(f"self-test FAIL: total top-2 order (function unchanged) -> {labels8(rows8t)!r}")
+    rows8d = bar_rows(mods8, "done", n=2)
+    if labels8(rows8d) != ["d", "c"]:
+        ok = False
+        print(f"self-test FAIL: done top-2 order -> {labels8(rows8d)!r}")
     if ok:
         print("self-test: ok")
         return 0
@@ -726,7 +754,7 @@ def build_index(mod_list, g, queue_stats, inline_svg, snaps):
     h.append(inline_svg)
     h.append('<p class="dim">Hover a cell or chip for module stats.</p>')
     h.append('<div class="grid">')
-    h.append(f'<div><h2>Remaining by module (top 12)</h2>{bar_rows(mod_list, "total")}</div>')
+    h.append(f'<div><h2>Remaining by module (top 12)</h2>{bar_rows(mod_list, "remaining")}</div>')
     h.append('<div><h2>Done share (top 12 by done)</h2>'
              f'{bar_rows([m for m in mod_list if m["done"]], "done")}</div>')
     h.append('</div>')
@@ -884,6 +912,11 @@ def main():
             m["done"] += 1
     for m in mods.values():
         m["label"] = short_label(m["mod"])
+        # The remaining count (total - done) — the sort key of the
+        # «Remaining by module (top 12)» chart (user report 2026-12-18:
+        # the total-sorted list read as a mess — the done values jumped
+        # non-monotonically under a «Remaining» title).
+        m["remaining"] = m["total"] - m["done"]
     mod_list = list(mods.values())
     total = len(rows)
     done = sum(1 for r in rows if r["status"] == "DONE")
