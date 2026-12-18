@@ -61,6 +61,12 @@
 - Порт, ЗАКРЫВАЮЩИЙ шов DONE-соседа → CHAIN-WITNESS тест (B269/B270 прецедент:
   host-wire DONE-сестры инстанцирует новый порт end-to-end).
 - Ассерции: `assert_eq!/assert!` с msg-аргументом.
+- Общие примитивы харнесса (архи C4, 2026-12-19): `tests/common/mod.rs` —
+  `new_leg_log` / `assert_legs` / `purity_twice` / `purity_x1000`; модуль
+  подключает генератор (`new_test_bin.py --harness`:
+  `#[path = "common/mod.rs"] mod harness;` + use). СТАРЫЕ бины не мигрируются
+  (стабильность baseline); примитивы — только для НОВЫХ бинов; ≥7/fn не
+  отменяется (примитивы заменяют клей, тела тестов — по поведению).
 
 ## 5. Конвенции проб
 
@@ -198,7 +204,7 @@ Async/deferred:
 | gates.sh | механическая цепочка врат: quick/audit/net/dup/originals/tests/deps/progress/full | R8/§4 |
 | flip_check.py | верификация флипов очереди (ложный DONE=0) | R9 |
 | conventions_lint.py | согласованность реестров §8/§9 с очередью | R10 |
-| new_test_bin.py | скелет тест-бина (run_-хелпер = сигнатура порта) | R11/§4 |
+| new_test_bin.py | скелет тест-бина (run_-хелпер = сигнатура порта; --harness — общие примитивы tests/common/, архи C4) | R11/§4 |
 | rotate_findings.py | ротация FINDINGS в архив (проверки дословности) | R12/§3.4 |
 | generate_site.py | сайт-борд + --self-test (после доковых правок) | §4 |
 | mission_lib.py | общие примитивы: canonical_name + parse_queue (единый источник истины; дубли запрещены) | QA-5 |

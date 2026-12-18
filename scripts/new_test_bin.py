@@ -17,8 +17,10 @@ Depth-aware split понимает вложенность <...> и (...), НО �
 прогона зафиксирован здесь же).
 
 Usage:
-  new_test_bin.py <модуль.rs> <имя_порта> [--out tests/<бин>.rs] [--flat]
-    --flat   use через плоский re-export (имя модуля-листа отбрасывается)
+  new_test_bin.py <модуль.rs> <имя_порта> [--out tests/<бин>.rs] [--flat] [--harness]
+    --flat     use через плоский re-export (имя модуля-листа отбрасывается)
+    --harness  общие примитивы tests/common/mod.rs (архи C4): mod harness +
+               use + подсказка про примитивы в заготовке
 """
 import argparse
 import pathlib
@@ -82,6 +84,8 @@ def main() -> int:
     ap.add_argument("fn")
     ap.add_argument("--out", default=None)
     ap.add_argument("--flat", action="store_true")
+    ap.add_argument("--harness", action="store_true",
+                    help="общие примитивы tests/common/mod.rs (архи C4)")
     args = ap.parse_args()
 
     mod_path = pathlib.Path(args.module)
@@ -127,6 +131,16 @@ def main() -> int:
         "// Имена тестов-заготовок переименовать под поведение (≥7/fn, CONVENTIONS §4).",
         f"use rewritten_rust::{use_path}::{args.fn};",
         "use std::cell::RefCell;",
+    ]
+    if args.harness:
+        out_lines += [
+            "",
+            "// Общий харнесс (tests/common/mod.rs, архи C4): примитивы ног + чистоты.",
+            "#[path = \"common/mod.rs\"]",
+            "mod harness;",
+            "use harness::{assert_legs, new_leg_log, purity_twice, purity_x1000};",
+        ]
+    out_lines += [
         "",
         f"fn run_{args.fn}(",
     ]
@@ -143,6 +157,8 @@ def main() -> int:
     out_lines.append("")
     out_lines.append("// Тестовая заготовка (≥7/fn — CONVENTIONS §4; тела дописать):")
     out_lines.append("// CHAIN-WITNESS тест — обязателен, если порт закрывает шов DONE-соседа.")
+    if args.harness:
+        out_lines.append("// С --harness: let log = new_leg_log(); ...; assert_legs(&log, &[...]).")
     for t in TEST_NAME_TEMPLATE:
         out_lines.append(f"// #[test]")
         out_lines.append(f"// fn {t}() {{")
