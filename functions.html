@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1035</span> <span class="badge pending">NOT_STARTED 1798</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1039</span> <span class="badge pending">NOT_STARTED 1794</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -136,14 +136,14 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0470</td><td>onZapButtonPressed</td><td><span class="badge done">DONE</span></td><td>zen/boosts:603</td><td>603</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0471</td><td>onFocusButtonPressed</td><td><span class="badge done">DONE</span></td><td>zen/boosts:609</td><td>609</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0472</td><td>onPickerButtonPressed</td><td><span class="badge done">DONE</span></td><td>zen/boosts:616</td><td>616</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0473</td><td>onPickerPickedCallback</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:621</td><td>621</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0473</td><td>onPickerPickedCallback</td><td><span class="badge done">DONE</span></td><td>zen/boosts:621</td><td>621</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0474</td><td>disableAllPickers</td><td><span class="badge done">DONE</span></td><td>zen/boosts:636</td><td>636</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0475</td><td>onInspectorButtonPressed</td><td><span class="badge done">DONE</span></td><td>zen/boosts:641</td><td>641</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0476</td><td>onUpdateZapButtonVisual</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:645</td><td>645</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0477</td><td>onUpdatePickerButtonVisual</td><td><span class="badge done">DONE</span></td><td>zen/boosts:657</td><td>657</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0478</td><td>addPickerObserver</td><td><span class="badge done">DONE</span></td><td>zen/boosts:666</td><td>666</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0479</td><td>removePickerObserver</td><td><span class="badge done">DONE</span></td><td>zen/boosts:674</td><td>674</td><td>complex</td><td>-</td></tr>
-<tr><td>Q0480</td><td>onUpdatePickerObserver</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:682</td><td>682</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0480</td><td>onUpdatePickerObserver</td><td><span class="badge done">DONE</span></td><td>zen/boosts:682</td><td>682</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0481</td><td>onUpdateZapValue</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:694</td><td>694</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0482</td><td>initColorPicker</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:711</td><td>711</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0483</td><td>uninitColorPicker</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:728</td><td>728</td><td>medium</td><td>-</td></tr>
@@ -162,7 +162,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0496</td><td>updateArcFill</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1131</td><td>1131</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0497</td><td>toXY</td><td><span class="badge done">DONE</span></td><td>zen/boosts:1149</td><td>1149</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0498</td><td>initArcSVG</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1183</td><td>1183</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0499</td><td>onToggleDisable</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1238</td><td>1238</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0499</td><td>onToggleDisable</td><td><span class="badge done">DONE</span></td><td>zen/boosts:1238</td><td>1238</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0500</td><td>onToggleInvert</td><td><span class="badge done">DONE</span></td><td>zen/boosts:1256</td><td>1256</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0501</td><td>updateCaseButtonVisuals</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1271</td><td>1271</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0502</td><td>updateSizeButtonVisuals</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:1303</td><td>1303</td><td>medium</td><td>-</td></tr>
@@ -258,7 +258,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0592</td><td>showSelectorComponent</td><td><span class="badge done">DONE</span></td><td>zen/boosts:379</td><td>379</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0593</td><td>setSelectorComponentPosition</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:388</td><td>388</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0594</td><td>handleEvent</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:440</td><td>440</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0595</td><td>handlePageChange</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:482</td><td>482</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0595</td><td>handlePageChange</td><td><span class="badge done">DONE</span></td><td>zen/boosts:482</td><td>482</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0596</td><td>handleMouseMove</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:497</td><td>497</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0597</td><td>handleClick</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:534</td><td>534</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0598</td><td>clamp</td><td><span class="badge done">DONE</span></td><td>zen/boosts:566</td><td>566</td><td>easy</td><td>-</td></tr>
