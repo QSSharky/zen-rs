@@ -114,6 +114,7 @@
 | Q0570 | Promise | ZenBoostsManager:990 | Promise-класс | fabrication-prone (B006-B015 SKIPPED) |
 | Q0572 | Promise | ZenBoostsManager:1026 | Promise-класс | fabrication-prone |
 | Q0618 | main | ZenZapDissolve:13 | R1-голова | entry-point, B258 решение |
+| Q0627 | main | ZenZapDissolve:105 | R1-голова | entry-point (VERT-твин), B292 решение (прецедент Q0618/B258) |
 | Q0609 | connectedCallback | ZenZapBar:24 | lifecycle-стаб | B258 решение |
 | Q0610 | disconnectedCallback | ZenZapBar:31 | lifecycle-стаб | B258 решение |
 | Q0535 | deleteBoost | ZenBoostsManager:169 | R1-голова | B258 решение |

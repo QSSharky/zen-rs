@@ -46,7 +46,7 @@ pub fn hash3(px: f64, py: f64, offset: f64) -> f64 {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct UniformLocation;
 
-/// Clean-room `setUniform1f(name, value)`. Original `src/zen/boosts/ZenZapDissolve.sys.mjs:451-454` (doc `:445-450` (Q0627)
+/// Clean-room `setUniform1f(name, value)`. Original `src/zen/boosts/ZenZapDissolve.sys.mjs:451-454` (doc `:445-450` (Q0637)
 /// details: archive/FUNCTIONS_modules_B033.md.
 pub fn set_uniform1f(
     name: &str,
