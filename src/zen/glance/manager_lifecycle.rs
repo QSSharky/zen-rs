@@ -2252,3 +2252,288 @@ pub fn get_element_preview_data(
     // хендл; null-вероятность host-side — FINDINGS quirk).
     image_bitmap_to_object_url(bitmap)
 }
+
+// --- B230: the closing-finalizer/states-reset/split/search-open
+// --- family (ZenGlanceManager.mjs :1375/:1563/:2017/:2165) —
+// --- Q1266/Q1274/Q1294/Q1301 — 4 порта (хвост manager_lifecycle
+// --- .rs). Размеры 28/29/27/22 — flat-family default (QUESTIONS
+// --- #25; проба b230_probe.js PROBE_OK).
+// --- splitGlance ASYNC — await-точка как ORDERED-шов (B224
+// --- паттерн). shouldShowDeckSelected (Q1298 :2095) DEFERRED —
+// --- канон should_show_deck_selected ЗАНЯТ lib.rs mock-методом
+// --- (прецедент B225/B226).
+
+/// Clean-room port: the closing finalizer
+/// (`#finalizeGlanceClosing(setNewID, resolve, onTabClose)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1375`, Q1266 — size 28 —
+/// ASYNC tail): the browserWrapper removeAttribute «animate» + the
+/// GUARD corner (!currentParentTab → closingGlance=false write +
+/// 2 legs + early return) + the quickCloseGlance {clearID: false}
+/// VERBATIM delegation (B228) + the overlay display «none» + the
+/// «fade-out» removal + the DUPLICATE «animate» removal (the QUIRK
+/// — NOT fixed) + the cleanupGlanceElements Q1267 delegation + the
+/// resetGlanceState B213 delegation + the setAnimationState B225
+/// delegation + the closingGlance=false write + the quickOpenGlance
+/// conditional (STRING TRUTHINESS) + the resolve tail — 2/9/10/11
+/// legs (probe P1 witnesses). The #currentGlanceID truthiness +
+/// lastCurrentTab read host-side. Leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn finalize_glance_closing(
+    set_new_id: u64,
+    on_tab_close: bool,
+    parent_tab_present: bool,
+    current_glance_id_present: bool,
+    browser_wrapper: u64,
+    overlay: u64,
+    current_tab: u64,
+    mut remove_attribute: impl FnMut(u64, &str),
+    set_closing_glance_false: impl FnOnce(),
+    quick_close_glance: impl FnOnce(bool),
+    set_display: impl FnOnce(u64, &str),
+    cleanup_glance_elements: impl FnOnce(u64),
+    reset_glance_state: impl FnOnce(u64),
+    set_animation_state: impl FnOnce(bool),
+    quick_open_glance: impl FnOnce(),
+    resolve: impl FnOnce(),
+) {
+    // JS: this.browserWrapper.removeAttribute("animate"); — the
+    // FIRST «animate» removal.
+    remove_attribute(browser_wrapper, "animate");
+    // JS: if (!this.#currentParentTab) { this.closingGlance =
+    // false; return; } — the GUARD corner (2 legs + early return).
+    if !parent_tab_present {
+        set_closing_glance_false();
+        return;
+    }
+    // JS: if (!onTabClose) { this.quickCloseGlance({ clearID:
+    // false }); } — the VERBATIM options literal (the B228 DONE
+    // delegation; the clearID false in-port).
+    if !on_tab_close {
+        quick_close_glance(false);
+    }
+    // JS: this.overlay.style.display = "none"; — the display none.
+    set_display(overlay, "none");
+    // JS: this.overlay.removeAttribute("fade-out"); — the VERBATIM
+    // attr.
+    remove_attribute(overlay, "fade-out");
+    // JS: this.browserWrapper.removeAttribute("animate"); — the
+    // DUPLICATE «animate» removal (the QUIRK — FINDINGS; NOT
+    // fixed — the JS calls it twice).
+    remove_attribute(browser_wrapper, "animate");
+    // JS: this.#cleanupGlanceElements(lastCurrentTab); — the Q1267
+    // delegation (unported — B223-делегационный прецедент; the
+    // lastCurrentTab = #currentTab read host-side).
+    cleanup_glance_elements(current_tab);
+    // JS: this.#resetGlanceState(setNewID); — the B213 DONE
+    // delegation (the setNewID host-resolved).
+    reset_glance_state(set_new_id);
+    // JS: this.#setAnimationState(false); — the B225 DONE
+    // delegation.
+    set_animation_state(false);
+    // JS: this.closingGlance = false; — the field write.
+    set_closing_glance_false();
+    // JS: if (this.#currentGlanceID) { this.quickOpenGlance(); } —
+    // the STRING TRUTHINESS guard (the B213 DONE delegation;
+    // null/«» falsy — host-resolved presence).
+    if current_glance_id_present {
+        quick_open_glance();
+    }
+    // JS: resolve(); — the promise resolve tail (the ASYNC
+    // function's resolve handle — host-wired).
+    resolve();
+}
+
+/// Clean-room port: the glance states reset
+/// (`#resetGlanceStates(closeCurrentTab, closeParentTab,
+/// parentHasBrowser, browserContainer)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1563`, Q1274 — size 29 —
+/// PRIVATE): the SHORT-CIRCUIT guard 1 (parentHasBrowser &&
+/// !hasAttribute «split-view» — the attr leg ONLY when
+/// parentHasBrowser) + the inner closeParentTab classList-remove +
+/// the UNCONDITIONAL zenModeActive write + the always
+/// currentBrowser zenModeActive + the closeParent && parentHasBrowser
+/// docShell + the closeCurrentTab THREE-write block + the
+/// !visuallySelected && closeParentTab write + the final
+/// «zen-glance-selected» removal — 2/5/6/8/10 legs (probe P2
+/// witnesses). The #currentParentTab/#currentBrowser/#overlay/
+/// #currentTab chain reads host-side. Leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn reset_glance_states(
+    close_current_tab: bool,
+    close_parent_tab: bool,
+    parent_has_browser: bool,
+    visually_selected: bool,
+    browser_container: u64,
+    parent_tab: u64,
+    parent_browser: u64,
+    current_browser: u64,
+    overlay: u64,
+    current_tab: u64,
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    mut class_list_remove: impl FnMut(u64, &str),
+    mut set_zen_mode_active: impl FnMut(u64, bool),
+    mut set_doc_shell_active: impl FnMut(u64, bool),
+    set_tab_selected: impl FnOnce(u64, bool),
+    set_visually_selected: impl FnOnce(u64, bool),
+    remove_attribute: impl FnOnce(u64, &str),
+) {
+    // JS: if (parentHasBrowser && !this.#currentParentTab
+    // .hasAttribute("split-view")) { ... } — the SHORT-CIRCUIT
+    // guard (the attr leg ONLY when parentHasBrowser; the VERBATIM
+    // attr «split-view»).
+    if parent_has_browser && !has_attribute(parent_tab, "split-view") {
+        // JS: if (closeParentTab) { browserContainer.classList
+        // .remove("deck-selected"); } — the VERBATIM class.
+        if close_parent_tab {
+            class_list_remove(browser_container, "deck-selected");
+        }
+        // JS: this.#currentParentTab.linkedBrowser.zenModeActive
+        // = false; — UNCONDITIONAL within guard 1 (the
+        // linkedBrowser chain host-side).
+        set_zen_mode_active(parent_browser, false);
+    }
+    // JS: this.#currentBrowser.zenModeActive = false;
+    set_zen_mode_active(current_browser, false);
+    // JS: if (closeParentTab && parentHasBrowser) {
+    // this.#currentParentTab.linkedBrowser.docShellIsActive =
+    // false; }
+    if close_parent_tab && parent_has_browser {
+        set_doc_shell_active(parent_browser, false);
+    }
+    // JS: if (closeCurrentTab) { THREE writes: docShell + overlay
+    // classList + _selected }
+    if close_current_tab {
+        set_doc_shell_active(current_browser, false);
+        class_list_remove(overlay, "deck-selected");
+        set_tab_selected(current_tab, false);
+    }
+    // JS: if (!this.#currentParentTab._visuallySelected &&
+    // closeParentTab) { this.#currentParentTab._visuallySelected =
+    // false; }
+    if !visually_selected && close_parent_tab {
+        set_visually_selected(parent_tab, false);
+    }
+    // JS: this.#currentBrowser.removeAttribute
+    // ("zen-glance-selected"); — the VERBATIM attr (ALWAYS).
+    remove_attribute(current_browser, "zen-glance-selected");
+}
+
+/// Clean-room port: the glance splitter
+/// (`async splitGlance()` — `src/zen/glance/ZenGlanceManager.mjs
+/// :2017`, Q1294 — size 27 — ASYNC): the STRING TRUTHINESS guard
+/// (!currentGlanceID — null OR «» → 0 legs + early return) + the
+/// handleZenFolderPinningForSplit B225 delegation + the AWAIT
+/// fullyOpenGlance {forSplit: true} ORDERED seam (B224 pattern; the
+/// port is sync, the host wires the real await) + the splitTabs
+/// leg + the TWO in-port ternaries (the tab order swap + the
+/// index 0/1 + the VERBATIM «vsep») + the optional-chaining
+/// closest «.browserSidebarContainer» + the !gReduceMotion &&
+/// container guard + animateBrowserDrop — 0/3/4/5 legs (probe P3
+/// witnesses). The #currentTab/#currentParentTab/gZenVerticalTabs
+/// Manager._prefsRightSide/gReduceMotion reads host-side.
+/// Leading-`#` absent (PUBLIC method — B171 n/a).
+#[allow(clippy::too_many_arguments)]
+pub fn split_glance(
+    current_glance_id: Option<&str>,
+    current_tab: u64,
+    parent_tab: u64,
+    is_right_sidebar: bool,
+    reduce_motion: bool,
+    linked_browser: Option<u64>,
+    handle_zen_folder_pinning_for_split: impl FnOnce(u64),
+    fully_open_glance: impl FnOnce(bool),
+    split_tabs: impl FnOnce(u64, u64, &str, u64),
+    closest: impl FnOnce(u64, &str) -> Option<u64>,
+    animate_browser_drop: impl FnOnce(u64),
+) {
+    // JS: if (!this.#currentGlanceID) { return; } — the STRING
+    // TRUTHINESS guard (null OR «» falsy — the B218/B225 lesson;
+    // 0 legs + early return).
+    if current_glance_id.is_none_or(str::is_empty) {
+        return;
+    }
+    // JS: this.#handleZenFolderPinningForSplit(currentParentTab);
+    // — the B225 DONE delegation.
+    handle_zen_folder_pinning_for_split(parent_tab);
+    // JS: await this.fullyOpenGlance({ forSplit: true }); — the
+    // AWAIT ORDERED seam (the VERBATIM option true — the B224
+    // async pattern; the port is sync, the host wires the await).
+    fully_open_glance(true);
+    // JS: gZenViewSplitter.splitTabs(isRightSidebar ? [currentTab,
+    // currentParentTab] : [currentParentTab, currentTab], "vsep",
+    // isRightSidebar ? 0 : 1); — the TWO in-port ternaries (the
+    // tab order + the index) + the VERBATIM «vsep».
+    if is_right_sidebar {
+        split_tabs(current_tab, parent_tab, "vsep", 0);
+    } else {
+        split_tabs(parent_tab, current_tab, "vsep", 1);
+    }
+    // JS: const browserContainer = currentTab.linkedBrowser?.
+    // closest(".browserSidebarContainer"); — the OPTIONAL CHAINING
+    // (the closest leg ONLY when linkedBrowser exists; the
+    // VERBATIM class).
+    let mut container = None;
+    if let Some(browser) = linked_browser {
+        container = closest(browser, ".browserSidebarContainer");
+    }
+    // JS: if (!gReduceMotion && browserContainer) {
+    // gZenViewSplitter.animateBrowserDrop(browserContainer); }
+    if !reduce_motion {
+        if let Some(handle) = container {
+            animate_browser_drop(handle);
+        }
+    }
+}
+
+/// Clean-room port: the search open-glance launcher
+/// (`#openGlanceForSearch(currentTab, parentTab)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:2165`, Q1301 — size 22 —
+/// PRIVATE): the getBoundsWithoutFlushing(gBrowser.tabbox) bounds
+/// leg (the B226 quadruple convention — only width/height used) +
+/// the IN-PORT fallback arithmetic (_lastClickPosition || {clientX:
+/// width / 2, clientY: height / 2} — IEEE 754 /2 exact) + the
+/// openGlance delegation + the port-owned literals (url undefined
+/// — None form; width 0; height 0; triggeringPrincipal
+/// getSystemPrincipal host-side) + currentTab + parentTab — 2 legs
+/// (probe P4 witnesses). The _lastClickPosition read + the
+/// gBrowser.tabbox chain host-side. Leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn open_glance_for_search(
+    current_tab: u64,
+    parent_tab: u64,
+    tabbox: u64,
+    principal: u64,
+    last_click_position: Option<(f64, f64)>,
+    get_bounds_without_flushing: impl FnOnce(u64) -> (f64, f64, f64, f64),
+    open_glance: impl FnOnce(Option<u64>, f64, f64, f64, f64, u64, u64, u64),
+) {
+    // JS: const browserRect = window.windowUtils
+    // .getBoundsWithoutFlushing(gBrowser.tabbox); — the bounds leg
+    // (the B226 quadruple (top, left, width, height) — only
+    // width/height used here).
+    let (_rect_top, _rect_left, rect_width, rect_height) = get_bounds_without_flushing(tabbox);
+    // JS: const clickPosition = gZenUIManager._lastClickPosition ||
+    // { clientX: browserRect.width / 2, clientY: browserRect.height
+    // / 2 }; — the IN-PORT fallback arithmetic (the IEEE 754 /2 —
+    // exact; the stored position flows verbatim).
+    let (client_x, client_y) = match last_click_position {
+        Some(position) => position,
+        None => (rect_width / 2.0, rect_height / 2.0),
+    };
+    // JS: this.openGlance({ url: undefined, ...clickPosition,
+    // width: 0, height: 0, triggeringPrincipal: Services
+    // .scriptSecurityManager.getSystemPrincipal() }, currentTab,
+    // parentTab); — the port-owned literals (url undefined — the
+    // None form; width 0; height 0 — FINDINGS quirk) + the
+    // principal host-resolved.
+    open_glance(
+        None,
+        client_x,
+        client_y,
+        0.0,
+        0.0,
+        principal,
+        current_tab,
+        parent_tab,
+    );
+}

@@ -5552,3 +5552,73 @@
 - **Бэкап**: pre_b229_20261218_0805 (manager_lifecycle.rs + mod.rs
   + доки + RESTORE_HEAD 5a62807); состояние дерева перед коммитом
   идентично HEAD данного коммита итерации.
+
+## B230 (2026-12-18): ZenGlanceManager.mjs closing-finalizer / states-reset / split / search-open family Q1266+Q1274+Q1294+Q1301 — 4 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :1375/:1563/:2017/:2165)
+
+- **Порты**: 4 порта DONE — размеры 28/29/27/22 (flat-family
+  default: границы размеров при ПЛОСКИХ телах — QUESTIONS #25).
+  finalize_glance_closing (:1375, Q1266 — 2/9/10/11 ног):
+  removeAttribute «animate» ПЕРВЫМ + GUARD (!currentParentTab →
+  closingGlance=false запись + ранний выход) + quickCloseGlance
+  {clearID: false} (B228 DONE-делегация) + display «none» +
+  «fade-out»-снятие + DUPLICATE «animate»-снятие (квирк: JS
+  вызывает removeAttribute дважды — нога 0 равна ноге 4; НЕ
+  чинить) + cleanupGlanceElements (Q1267-шов) + resetGlanceState
+  (B213) + setAnimationState (B225) + closingGlance=false +
+  quickOpenGlance conditional (STRING TRUTHINESS) + resolve-хвост.
+  reset_glance_states (:1563, Q1274 — 2/5/6/8/10 ног):
+  SHORT-CIRCUIT guard 1 (parentHasBrowser && !hasAttribute
+  «split-view» — attr-нога ТОЛЬКО при parentHasBrowser) +
+  inner closeParentTab classList-remove + unconditional
+  zenModeActive + always currentBrowser zenModeActive +
+  closeParent && parentHasBrowser docShell + closeCurrentTab
+  THREE-write блок + !visuallySelected && closeParentTab запись +
+  финальное «zen-glance-selected»-снятие; МНОЖЕСТВЕННОЕ число —
+  отдельная строка очереди от единственного resetGlanceState
+  (B213). split_glance (:2017, Q1294 ASYNC — 0/3/4/5 ног):
+  STRING TRUTHINESS guard (!currentGlanceID — null ИЛИ «» →
+  0 ног) + handleZenFolderPinningForSplit (B225) + AWAIT
+  fullyOpenGlance {forSplit: true} ORDERED-шов (B224-паттерн) +
+  splitTabs с ДВУМЯ in-port тернарами (порядок табов + индекс
+  0/1 + «vsep» VERBATIM) + optional-chaining closest
+  «.browserSidebarContainer» + !gReduceMotion && container
+  guard. open_glance_for_search (:2165, Q1301 — 2 ноги):
+  getBoundsWithoutFlushing(gBrowser.tabbox) нога (B226-чётвёрка
+  — используются лишь width/height) + in-port fallback
+  арифметика (_lastClickPosition || {clientX: width / 2,
+  clientY: height / 2} — IEEE 754 /2 точна) + openGlance
+  делегация с порт-собственными литералами (url undefined —
+  None-форма; width 0; height 0 — квирк: openGlance с нулевым
+  размером).
+- **shouldShowDeckSelected (Q1298 :2095 s=27) DEFERRED** —
+  канон should_show_deck_selected ЗАНЯТ lib.rs mock-методом
+  (коллизия имени в Rust-наборе; прецеденты onTabOpen B225 /
+  onSearchSelectCommand B226); строка очереди осталась
+  NOT_STARTED (причина R3 stub-body без изменений).
+- **Врата B230** (префикс «тур» перед каждым пунктом —
+  двадцать четвёртая структура): тур fmt чист + fmt --check;
+  тур check 119 (нулевая дельта); тур clippy 192 — конвенция
+  grep '^warning'; дельта нулевая после пары самофиксов
+  (doc_lazy_continuation ×1 — «+» в НАЧАЛЕ строки док-комментария
+  — урок B227 №8 подтверждён; unnecessary_map_or ×1 —
+  map_or(true, is_empty) → is_none_or); тур suite 7318/0
+  (924 бина); тур audit ×3 identical +4 флипа; тур cp 45.50%;
+  тур audit 3 allowed + deny ok; тур network 0 + self-test ok;
+  тур originals 0/0; тур deepscan UNIQ==baseline8 + bad пусто;
+  тур dup default 0; тур --check-function ×4 — выходы все
+  нулевые, дубли нулевые.
+- **Проба**: b230_probe.js (Node v24) — PROBE_OK после правки
+  ДВУХ expectations (P2 split-length 9→8 и noParent-length
+  5→6 — модель ног была ВЕРНА, арифметика в check'ах была
+  неверна; поправлено до первого прогона Rust-кода).
+- **Уроки**: (1) E0382 — повторные вызовы шва
+  (set_zen_mode_active / set_doc_shell_active — по два вызова в
+  разных ветках) → FnMut + mut; (2) бэкап pre_b230 создан
+  уже ПОСЛЕ правок из git HEAD (процедура «до правок» нарушена —
+  зафиксировано; RESTORE_HEAD b7624f4 покрывает восстановление);
+  (3) ожидание теста обязано соответствовать возврату шва —
+  has_attribute=true сдвигает leg-матрицу на 7 ног вместо 10
+  (поймано прогоном security_extremes).
+- **Бэкап**: pre_b230_20261218_0825 (manager_lifecycle.rs +
+  mod.rs + доки + RESTORE_HEAD b7624f4 — из git HEAD, см. урок
+  2).
