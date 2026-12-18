@@ -1054,3 +1054,190 @@ pub fn set_selector_component_position(
     //     assign (probe P9b); the «{}px {}px» SPACE-separated format.
     set_style_transform_origin(selector_component, format!("{}px {}px", origin_x, origin_y));
 }
+
+// --- B277: the selector-elements initializer (Q0575 — the wiring +
+// --- the TWO inline listener bodies PORT-OWNED — the B150/B069/B159
+// --- precedent chain).
+
+/// Clean-room port: the elements initializer (`#initializeElements()`
+/// — `src/zen/boosts/ZenSelectorComponent.sys.mjs:89`, Q0575 — size
+/// 46, SYNC): the FIVE getElementById lookups (the ids VERBATIM
+/// PORT-SIDE — «hover-div», «select-component», «select-cancel»,
+/// «select-this», «select-related»; the Q0578 DONE method call rides
+/// the wired seam — the remove_highlight Q0585 precedent, null = the
+/// host precondition) INTERLEAVED with the FIVE addEventListener
+/// registrations in SOURCE ORDER. The THREE click listeners carry
+/// BOUND handlers (the B252 bind-seam shape — cancelSelect = the
+/// Q0582 DONE port host-wired; handleSelect = the Q0581 DONE port
+/// host-wired — the bind seam is called TWICE: TWO SEPARATE .bind()
+/// objects, one per registration site — probe M3). The TWO INLINE
+/// arrow bodies (mousemove + mouseout) are PORT-OWNED — the
+/// B150/B069 init_links/init_updater + B159 Q1119 precedent chain
+/// (`Box<dyn FnMut(u64) + 'static>`; the boxes fire REPEATEDLY —
+/// the listeners persist). The mousemove body: the currentTarget
+/// rect (the DOMRect 4-tuple; ONLY left/width ride — top/height
+/// UNREAD) + clientX; value = (mouseX - rect.left) / rect.width;
+/// QUIRK (probe M5/M6): the clamp nesting is Math.max(0, Math.min(1,
+/// value)) — min-INSIDE/max-OUTSIDE (the REVERSE of the clamp helper
+/// js_min(js_max(...))) — the js_min/js_max module primitives (the
+/// spec-exact cascades — NaN propagates); QUIRK (probe M6): the
+/// degenerate rect (width 0, delta 0) yields value NaN — the style
+/// string renders «NaN%» and the index guard rides (NaN != NaN is
+/// TRUE — the loose != semantics, the same in Rust f64); the style
+/// write rides e.TARGET (NOT currentTarget — QUIRK probe M7) with
+/// the «--related-elements-value: {}%;» template (the shortest
+/// round-trip string — probe M11); the index: last = the field read,
+/// new = Math.round(value times 8) — the POSITIVE domain [0,8] so
+/// the Rust .round() matches (the editor_ops half-up == half-away
+/// precedent); the guard compares last with the WRITTEN field value
+/// (new) — UNCHANGED rides SILENT (probe M9). The mouseout body:
+/// the currentTarget style removeProperty (the «--related-elements-
+/// value» literal VERBATIM PORT-SIDE — QUIRK probe M7: CURRENT-
+/// TARGET here, TARGET in the mousemove body — the sources are NOT
+/// unified) + the index reset to 0 UNCONDITIONAL + the update
+/// highlight + update path text field pair UNCONDITIONAL (no guard
+/// — contrast the mousemove guard — probe M8). The written-state
+/// return (the B251 convention): the FIVE field handles. NAME
+/// COLLISION (the SIXTH initialize_elements family member): the flat
+/// boosts-level `initialize_elements` is CARRIED by zap_dissolve
+/// (Q0629, B271) — the canonical path is
+/// zen::boosts::selector_ops::initialize_elements (NOT flat-re-
+/// exported; the B258 initialize-triple precedent). Probe
+/// b277_probe.js M1-M11.
+#[allow(clippy::too_many_arguments)]
+pub fn initialize_elements(
+    // — the lookup level (the remove_highlight Q0585 precedent — the
+    //   WIRED Q0578 DONE method call; null = the host precondition).
+    mut get_element_by_id: impl FnMut(&str) -> u64,
+    // — the CLICK registration level (the B252 bind shape — the
+    //   cancelSelect bind rides ONCE).
+    bind_cancel_select: impl FnOnce() -> u64,
+    // — the handleSelect bind: called TWICE (TWO SEPARATE .bind()
+    //   objects — one per registration site — probe M3).
+    mut bind_handle_select: impl FnMut() -> u64,
+    mut add_listener: impl FnMut(u64, &str, u64),
+    // — the INLINE registration level (the B159 boxed-body shape).
+    add_event_listener: impl Fn(u64, &str, Box<dyn FnMut(u64) + 'static>),
+    // — the mousemove body (FIRE-time seams — the B159 shape).
+    current_target_rect: impl Fn(u64) -> (f64, f64, f64, f64) + 'static,
+    client_x: impl Fn(u64) -> f64 + 'static,
+    set_target_style: impl Fn(u64, String) + 'static,
+    get_related_value_index: impl Fn() -> f64 + 'static,
+    set_related_value_index: impl Fn(f64) + 'static,
+    update_highlight: impl Fn() + 'static,
+    update_path_text_field: impl Fn() + 'static,
+    // — the mouseout body (the shared seams DUPLICATED — the Q25
+    //   ownership fork: the second boxed closure needs its own copies).
+    remove_current_target_property: impl Fn(u64, &str) + 'static,
+    set_related_value_index_out: impl Fn(f64) + 'static,
+    update_highlight_out: impl Fn() + 'static,
+    update_path_text_field_out: impl Fn() + 'static,
+) -> (u64, u64, u64, u64, u64) {
+    // JS: this.hoverDiv = this.getElementById("hover-div"); — the id
+    //     VERBATIM PORT-SIDE (probe M1/M2).
+    let hover_div = get_element_by_id("hover-div");
+    // JS: this.selectorComponent = this.getElementById("select-component");
+    let selector_component = get_element_by_id("select-component");
+    // JS: this.cancelButton = this.getElementById("select-cancel");
+    let cancel_button = get_element_by_id("select-cancel");
+    // JS: this.cancelButton.addEventListener("click", this
+    //     .#cancelSelect.bind(this)); — the bind leg rides BEFORE the
+    //     registration (source order — probe M3); the handler is the
+    //     BOUND Q0582 DONE port (host-wired — the B252 convention).
+    let cancel_bind = bind_cancel_select();
+    add_listener(cancel_button, "click", cancel_bind);
+    // JS: this.selectThisButton = this.getElementById("select-this");
+    let select_this_button = get_element_by_id("select-this");
+    // JS: this.selectThisButton.addEventListener("click", this
+    //     .#handleSelect.bind(this)); — the FIRST handleSelect bind
+    //     (a SEPARATE bound object — probe M3).
+    let select_this_bind = bind_handle_select();
+    add_listener(select_this_button, "click", select_this_bind);
+    // JS: this.selectRelatedSlider = this.getElementById("select-related");
+    let select_related_slider = get_element_by_id("select-related");
+    // JS: this.selectRelatedSlider.addEventListener("click", this
+    //     .#handleSelect.bind(this)); — the SECOND handleSelect bind
+    //     (ANOTHER separate bound object — the bind seam rides TWICE).
+    let select_related_bind = bind_handle_select();
+    add_listener(select_related_slider, "click", select_related_bind);
+    // JS: // Initialize the related elements button
+    // JS: this.selectRelatedSlider.addEventListener("mousemove", e =>
+    //     {...}); — the INLINE body PORT-OWNED (the B159 boxed shape).
+    add_event_listener(
+        select_related_slider,
+        "mousemove",
+        Box::new(move |event: u64| {
+            // JS: const r = e.currentTarget.getBoundingClientRect(); —
+            //     the DOMRect 4-tuple; ONLY left/width ride (top/height
+            //     UNREAD — the destructured underscores).
+            let (rect_left, _rect_top, rect_width, _rect_height) = current_target_rect(event);
+            // JS: const mouseX = e.clientX;
+            let mouse_x = client_x(event);
+            // JS: let value = (mouseX - r.left) / r.width;
+            let mut value = (mouse_x - rect_left) / rect_width;
+            // JS: value = Math.max(0, Math.min(1, value)); — QUIRK: the
+            //     nesting order min-INSIDE/max-OUTSIDE (the REVERSE of
+            //     the clamp helper); the js_min/js_max module primitives
+            //     (the spec-exact cascades — NaN propagates — probe M6).
+            value = js_max(0.0, js_min(1.0, value));
+            // JS: e.target.style = `--related-elements-value: ${value *
+            //     100}%;`; — QUIRK: e.TARGET (NOT currentTarget — probe
+            //     M7); the template literal is format! (the shortest
+            //     round-trip string — probe M11; the degenerate NaN
+            //     renders «NaN%» — probe M6).
+            set_target_style(
+                event,
+                format!("--related-elements-value: {}%;", value * 100.0),
+            );
+            // JS: const lastIndex = this.#relatedValueIndex; — host state.
+            let last_index = get_related_value_index();
+            // JS: this.#relatedValueIndex = Math.round(value * 8); — the
+            //     POSITIVE domain [0,8] so the Rust .round() matches
+            //     Math.round (the editor_ops half-up == half-away
+            //     precedent); NaN rides NaN (probe M6).
+            let new_index = (value * 8.0).round();
+            set_related_value_index(new_index);
+            // JS: if (lastIndex != this.#relatedValueIndex) { — the FIELD
+            //     re-read (the written value = new_index); the loose !=
+            //     on f64: NaN != NaN is TRUE (probe M6 — the same as JS);
+            //     UNCHANGED rides SILENT (probe M9).
+            if last_index != new_index {
+                // JS: this.updateHighlight(); — the Q0583 DONE port host-wired.
+                update_highlight();
+                // JS: this.#updatePathTextField(); — the Q0586 DONE port host-wired.
+                update_path_text_field();
+            }
+        }),
+    );
+    // JS: this.selectRelatedSlider.addEventListener("mouseout", e =>
+    //     {...}); — the SECOND inline body (the shared seams
+    //     DUPLICATED — the Q25 ownership fork).
+    add_event_listener(
+        select_related_slider,
+        "mouseout",
+        Box::new(move |event: u64| {
+            // JS: e.currentTarget.style.removeProperty
+            //     ("--related-elements-value"); — QUIRK: e.CURRENT-TARGET
+            //     (the mousemove body wrote e.TARGET — probe M7 — the
+            //     sources are NOT unified); the literal VERBATIM
+            //     PORT-SIDE.
+            remove_current_target_property(event, "--related-elements-value");
+            // JS: this.#relatedValueIndex = 0; — UNCONDITIONAL (contrast
+            //     the mousemove guard — probe M8).
+            set_related_value_index_out(0.0);
+            // JS: this.updateHighlight(); — UNCONDITIONAL.
+            update_highlight_out();
+            // JS: this.#updatePathTextField(); — UNCONDITIONAL.
+            update_path_text_field_out();
+        }),
+    );
+    // The written-state return (the B251 convention): the FIVE field
+    // handles for the host's fields (probe M1b).
+    (
+        hover_div,
+        selector_component,
+        cancel_button,
+        select_this_button,
+        select_related_slider,
+    )
+}

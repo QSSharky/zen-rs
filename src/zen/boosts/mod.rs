@@ -74,6 +74,11 @@ pub use manager_ops::{
 // the flat boosts-level `handle_event` is CARRIED by zap_overlay_ops
 // (Q0661 — the handleEvent family ×17 rows); the canonical path is
 // zen::boosts::selector_ops::handle_event (NOT flat-re-exported).
+// NOTE — B277: selector_ops::initialize_elements (Q0575) follows the
+// SAME rule — the flat boosts-level `initialize_elements` is CARRIED by
+// zap_dissolve (Q0629, B271); the canonical path is
+// zen::boosts::selector_ops::initialize_elements (NOT flat-re-exported;
+// the B258 initialize-triple precedent).
 pub use selector_ops::{
     cancel_select, clamp, get_selection, handle_click, handle_mouse_move, handle_page_change,
     handle_select, hide_hover_div, hide_selector_component, remove_highlight, reset_hover_div,
