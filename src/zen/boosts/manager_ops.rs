@@ -1716,3 +1716,63 @@ pub fn write_to_disk(
     // W5: the empty map still fires both legs).
     save_soon();
 }
+
+// --- B283: the shared-CSS sanitizer (Q0567 — the BOTTOM-UP link
+// --- of the seam-closure chain: Q0565 boostDataFromShared (§9 row
+// --- #144 — the DONE callers on_boost_info_button_pressed +
+// --- on_get_pressed in share_dialog.rs wait on it) NEEDS this
+// --- callee DONE first — seam economy: NO new NS seams opened
+// --- (the port is SELF-CONTAINED: pure string/regex, NO deps).
+
+// The three patterns of sanitizeSharedCSS — the LazyLock+expect
+// precedent (DOMAIN_PATTERN above); the regexes VERBATIM (the JS
+// flags: g/i → the (?i) prefixes; the g-flag semantics = Rust
+// replace_all — all non-overlapping left-to-right).
+static CSS_BACKSLASH_PATTERN: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\\").expect("statically valid backslash pattern"));
+static CSS_IMPORT_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)@import\b[^;{]*;?").expect("statically valid @import pattern")
+});
+static CSS_RESOURCE_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)\b(?:url|src|image-set|image)\s*\([^)]*\)?")
+        .expect("statically valid resource pattern")
+});
+
+/// Clean-room port: the shared-CSS sanitizer (`sanitizeSharedCSS(css)`
+/// — `src/zen/boosts/ZenBoostsManager.sys.mjs:928`, Q0567): strips
+/// everything that could make a page load a resource from CSS that
+/// came from somebody else. The queue size 124 counts the doc
+/// comment — the BODY is 5 lines (the chain of three replaces).
+/// QUIRKS pinned: (1) the ORDER — BACKSLASHES FIRST (the doc
+/// comment: the CSS parser reads u\72l() as url() — F2/F6); (2)
+/// String(css || "") — the falsy coercion (null/undefined/"" → "";
+/// a truthy NON-string would be String()-coerced HOST-SIDE — the
+/// port receives Option<&str> — F1); (3) the @import match → the
+/// SINGLE SPACE " " (NOT empty — F3/F5); (4) the \b word
+/// boundaries — «@importfoo» SURVIVES, «ximage-set(y)» SURVIVES
+/// (F3/F4); (5) the ALTERNATION ORDER url|src|image-set|image
+/// (image-set BEFORE image — F4); (6) the class [^)]* STOPS at the
+/// FIRST ) — «url((a))» → «none)» (F4); (7) the OPTIONAL closing
+/// paren — «url(a» (no close) still matches → «none» (F4); (8) the
+/// module precedent is_safe_shared_selector uses contains() for
+/// the TRIVIAL /[{}]/.test() — this port has REAL regexes → the
+/// regex crate (the Cargo.toml dependency + the DOMAIN_PATTERN
+/// precedent). Probe b283_probe.js F1-F8.
+#[must_use]
+pub fn sanitize_shared_css(css: Option<&str>) -> String {
+    // JS: String(css || "") — the falsy coercion (null/undefined/""
+    // → ""; the host coerces truthy non-strings — F1).
+    let css = css.unwrap_or("");
+    // JS: .replace(/\\/g, "") — ALL backslashes; FIRST (the doc
+    // comment — F2/F6).
+    let step1 = CSS_BACKSLASH_PATTERN.replace_all(css, "");
+    // JS: .replace(/@import\b[^;{]*;?/gi, " ") — the SINGLE-SPACE
+    // REPLACEMENT (NOT empty — F3/F5); \b after «@import»; the
+    // greedy [^;{]*; stops at the first ; or {.
+    let step2 = CSS_IMPORT_PATTERN.replace_all(&step1, " ");
+    // JS: .replace(/\b(?:url|src|image-set|image)\s*\([^)]*\)?/gi,
+    //     "none") — the ALTERNATION ORDER; the class stops at the
+    //     FIRST ); the OPTIONAL closing paren.
+    let step3 = CSS_RESOURCE_PATTERN.replace_all(&step2, "none");
+    step3.into_owned()
+}
