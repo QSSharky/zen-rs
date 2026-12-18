@@ -1237,3 +1237,223 @@ pub fn is_valid_shared_domain(
     // the catch leg.
     url(d, url_host(&format!("https://{d}/")).as_deref())
 }
+
+// --- B251: the ZenBoostsManager zap add/remove pair + CSS read/write pair
+// --- (Q0543/Q0544/Q0556/Q0558 — user-confirmed «Zap-пара + CSS-пара»).
+
+/// Fixed console message of the active-boost-null guard (observed literal,
+/// `ZenBoostsManager.sys.mjs:360` (add) and `:382` (remove); the sibling
+/// `clear` guard `:457` reuses the same string — data, ported verbatim;
+/// the DOMAIN_EXPECTED_ERROR sibling precedent).
+pub const ZAP_ACTIVE_NULL_ERROR: &str = "[ZenBoostsManager] Active boost is null";
+
+/// Clean-room port: the zap-selector adder
+/// (`addZapSelectorToActive(selector, domain, mode = "zap")` —
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:357`, Q0543 — size 14, SYNC):
+/// `const boost = this.loadActiveBoostFromStore(domain); if (!boost) {
+/// console.error("[ZenBoostsManager] Active boost is null"); return; }
+/// const entries = this.#selectorsForMode(boost.boostEntry.boostData, mode);
+/// if (!entries.includes(selector)) { entries.push(selector); }
+/// this.updateBoost(boost);` — the FALSY GUARD is port-side (probe Z1: the
+/// console.error leg with the VERBATIM message, then SILENT return); the
+/// loadActiveBoostFromStore chain (Q0541 DONE) is host-wired — the seam
+/// yields the resolved handle (the boostData read `boost.boostEntry
+/// .boostData` is host-side — the rideback precedent); the selectorsForMode
+/// leg (Q0542 DONE B247) is host-wired (mode + handle in, the entries list
+/// out); the DEFAULT PARAMETER `mode = "zap"` resolves port-side
+/// (`Option<&str>::unwrap_or` — the B248 convention; probe Z5/Z6); the
+/// INCLUDES-CHECK is port-side (probe Z4: an existing selector does NOT
+/// duplicate); the updateBoost leg (Q0549 DONE B247) receives the SAME
+/// handle (probe Z7). The THREE-leg order (load → selectors → update) is
+/// port-side (probe Z2/Z7b). MUTATION MODELING: the JS `entries` is the
+/// LIVE list (`boostData[key]` — the #selectorsForMode returns the member
+/// reference); `push` mutates it in place. The seam yields a SNAPSHOT; the
+/// port decides the delta and RETURNS the final list for the host to apply
+/// (the written-state convention — the on_toggle_invert tuple precedent;
+/// the JS method itself returns undefined → the falsy-guard path maps to
+/// `None`).
+pub fn add_zap_selector_to_active(
+    selector: &str,
+    domain: Option<&str>,
+    mode: Option<&str>,
+    console_error: impl FnOnce(&str),
+    load_active_boost: impl FnOnce(Option<&str>) -> Option<u64>,
+    selectors_for_mode: impl FnOnce(&str, u64) -> Vec<String>,
+    update_boost: impl FnOnce(u64),
+) -> Option<Vec<String>> {
+    // JS: const boost = this.loadActiveBoostFromStore(domain); — the Q0541
+    // DONE chain is host-wired; the seam yields the resolved handle.
+    let boost = load_active_boost(domain);
+    // JS: if (!boost) { console.error("[ZenBoostsManager] Active boost is
+    // null"); return; } — the falsy guard (probe Z1); the JS `return;`
+    // yields undefined → None.
+    let Some(boost) = boost else {
+        console_error(ZAP_ACTIVE_NULL_ERROR);
+        return None;
+    };
+    // JS: const entries = this.#selectorsForMode(boost.boostEntry.boostData,
+    // mode); — the Q0542 DONE port is host-wired; the boostData read is
+    // host-side; the default parameter resolves port-side.
+    let mode_text = mode.unwrap_or("zap");
+    let mut entries = selectors_for_mode(mode_text, boost);
+    // JS: if (!entries.includes(selector)) { entries.push(selector); } —
+    // the includes-check (probe Z4: no duplicate); the in-place push is
+    // modeled as the returned final state (the doc note).
+    if !entries.iter().any(|e| e.as_str() == selector) {
+        entries.push(selector.to_string());
+    }
+    // JS: this.updateBoost(boost); — the Q0549 DONE port is host-wired;
+    // the SAME handle flows (probe Z7).
+    update_boost(boost);
+    Some(entries)
+}
+
+/// Clean-room port: the zap-selector remover — the MIRROR of the adder
+/// (`removeZapSelectorToActive(selector, domain, mode = "zap")` —
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:379`, Q0544 — size 15, SYNC):
+/// `const boost = this.loadActiveBoostFromStore(domain); if (!boost) {
+/// console.error(NULL_MSG); return; } const entries = this.#selectorsForMode
+/// (boost.boostEntry.boostData, mode); const i = entries.indexOf(selector);
+/// if (i !== -1) { entries.splice(i, 1); } this.updateBoost(boost);` — the
+/// SAME falsy guard with the SAME VERBATIM message (probe R1/R6 mirror);
+/// the indexOf/splice pair is port-side via `position`/`remove` (probe R2:
+/// present → removed; R3: absent → NO splice); QUIRK PINNED: the updateBoost
+/// leg runs UNCONDITIONALLY after the guard — even when the selector was
+/// absent and nothing changed (probe R3b); `indexOf` removes the FIRST
+/// occurrence only (probe R5 — duplicates keep the tail). MUTATION
+/// MODELING: as in the adder — the seam yields a snapshot, the port
+/// decides the delta and RETURNS the final list for the host to apply
+/// (the falsy-guard path maps to `None` = the JS `return;`).
+pub fn remove_zap_selector_to_active(
+    selector: &str,
+    domain: Option<&str>,
+    mode: Option<&str>,
+    console_error: impl FnOnce(&str),
+    load_active_boost: impl FnOnce(Option<&str>) -> Option<u64>,
+    selectors_for_mode: impl FnOnce(&str, u64) -> Vec<String>,
+    update_boost: impl FnOnce(u64),
+) -> Option<Vec<String>> {
+    // JS: const boost = this.loadActiveBoostFromStore(domain); — host-wired.
+    let boost = load_active_boost(domain);
+    // JS: if (!boost) { console.error(NULL_MSG); return; } — the SAME guard
+    // (probe R1/R6); the JS `return;` yields undefined → None.
+    let Some(boost) = boost else {
+        console_error(ZAP_ACTIVE_NULL_ERROR);
+        return None;
+    };
+    // JS: const entries = this.#selectorsForMode(...); — host-wired; the
+    // default parameter resolves port-side.
+    let mode_text = mode.unwrap_or("zap");
+    let mut entries = selectors_for_mode(mode_text, boost);
+    // JS: const i = entries.indexOf(selector); if (i !== -1) {
+    //     entries.splice(i, 1); } — the conditional removal (probe R2/R3;
+    // FIRST occurrence only — probe R5); the in-place splice is modeled as
+    // the returned final state (the doc note).
+    if let Some(i) = entries.iter().position(|e| e.as_str() == selector) {
+        entries.remove(i);
+    }
+    // JS: this.updateBoost(boost); — UNCONDITIONAL after the guard (probe
+    // R3b quirk); the SAME handle flows.
+    update_boost(boost);
+    Some(entries)
+}
+
+/// Clean-room port: the boost-CSS reader (the private `async #readBoostCSS(id)`
+/// — `src/zen/boosts/ZenBoostsManager.sys.mjs:593`, Q0556 — size 14):
+/// `const fileName = `${id}.css`; const directoryPath = this.#cssPath; const
+/// savePath = PathUtils.join(directoryPath, fileName); await IOUtils
+/// .makeDirectory(directoryPath, { createAncestors: true }); if (await
+/// IOUtils.exists(savePath)) { const css = await IOUtils.readUTF8(savePath);
+/// return css; } return null;` — the TEMPLATE `${id}.css` is port-side
+/// (format! — the B247 url / B248 cssSelector precedent; probe C4 exact
+/// bytes); `directoryPath = this.#cssPath` is the Q0554 DONE `css_path`
+/// getter — the member read is CALLER-SIDE wiring (the css_path doc note
+/// names these consumers `:595`/`:644` explicitly); the awaits are HOST-SIDE
+/// (the seams deliver the resolved calls; the `{createAncestors: true}`
+/// options literal is host-wiring detail); the ORDER quirk pinned: the
+/// makeDirectory leg ALWAYS runs BEFORE the exists check (probe C5); the
+/// falsy-resolve case maps to `None` (probe C2 — the JS `return null`).
+pub fn read_boost_css(
+    id: &str,
+    css_directory: &str,
+    path_join: impl FnOnce(&str, &str) -> String,
+    make_directory: impl FnOnce(&str),
+    exists: impl FnOnce(&str) -> bool,
+    read_utf8: impl FnOnce(&str) -> String,
+) -> Option<String> {
+    // JS: const fileName = `${id}.css`; — the template is port-side (probe C4).
+    let file_name = format!("{id}.css");
+    // JS: const savePath = PathUtils.join(directoryPath, fileName); — the
+    // directory is the caller-side css_path member read (probe C3).
+    let save_path = path_join(css_directory, &file_name);
+    // JS: await IOUtils.makeDirectory(directoryPath, { createAncestors: true
+    // }); — ALWAYS runs, BEFORE the exists check (probe C5); the await and
+    // the options literal are host-side.
+    make_directory(css_directory);
+    // JS: if (await IOUtils.exists(savePath)) { const css = await
+    // IOUtils.readUTF8(savePath); return css; } — the exists branch (probe
+    // C1/C3).
+    if exists(&save_path) {
+        return Some(read_utf8(&save_path));
+    }
+    // JS: return null; — the absent file (probe C2).
+    None
+}
+
+/// Clean-room port: the boost-CSS writer — the pair sibling of the reader
+/// (the private `async #writeBoostCSS(id, css)` —
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:642`, Q0558 — size 14):
+/// `const fileName = `${id}.css`; const directoryPath = this.#cssPath; const
+/// savePath = PathUtils.join(directoryPath, fileName); if (!css ||
+/// css.trim() === "") { if (await IOUtils.exists(savePath)) { await
+/// IOUtils.remove(savePath); } return; } await IOUtils.makeDirectory
+/// (directoryPath, { createAncestors: true }); await IOUtils.writeUTF8
+/// (savePath, css);` — the TEMPLATE is port-side (probe W6); the caller-side
+/// member read matches the reader (the css_path doc note); QUIRK PINNED:
+/// the guard is the DISJUNCTION `!css || css.trim() === ""` — null/undefined
+/// AND the empty string AND the WHITESPACE-ONLY string all take the
+/// DELETION path (probe W1/W2/W3 — `Option<&str>`: None = null/undefined;
+/// Some("")/Some("  ") → trim-empty); the deletion path checks exists FIRST
+/// (probe W5: absent → silent return — no remove, no write); the write path
+/// runs makeDirectory → writeUTF8 with NO exists check (probe W4); the JS
+/// `trim()` vs Rust `str::trim` — the Unicode-White_Space sets coincide for
+/// the pinned cases (ASCII whitespace; the domain limit documented, NOT
+/// fixed). CALLER QUIRK (documented, NOT modelled): the `#writeToDisk`
+/// caller `:624` invokes this method WITHOUT await — a floating promise
+/// (the caller is a queued function; the port itself is the method body).
+#[allow(clippy::too_many_arguments)]
+pub fn write_boost_css(
+    id: &str,
+    css: Option<&str>,
+    css_directory: &str,
+    path_join: impl FnOnce(&str, &str) -> String,
+    exists: impl FnOnce(&str) -> bool,
+    remove: impl FnOnce(&str),
+    make_directory: impl FnOnce(&str),
+    write_utf8: impl FnOnce(&str, &str),
+) {
+    // JS: const fileName = `${id}.css`; — the template is port-side (probe W6).
+    let file_name = format!("{id}.css");
+    // JS: const savePath = PathUtils.join(directoryPath, fileName); — the
+    // join runs on BOTH paths (the guard comes after — probe W1).
+    let save_path = path_join(css_directory, &file_name);
+    // JS: if (!css || css.trim() === "") { — the disjunctive guard (probe
+    // W1/W2/W3; the reference matrix W7); `is_none_or` = the `!css ||`
+    // disjunct pair (the codebase convention — shortcuts.rs/tab_switch.rs).
+    if css.is_none_or(|s| s.trim().is_empty()) {
+        // JS: if (await IOUtils.exists(savePath)) { await IOUtils.remove
+        //     (savePath); } — the conditional deletion (probe W5).
+        if exists(&save_path) {
+            remove(&save_path);
+        }
+        // JS: return; — the silent exit (no makeDirectory, no write).
+        return;
+    }
+    // JS: await IOUtils.makeDirectory(directoryPath, { createAncestors: true
+    // }); — the write path (probe W4 order).
+    make_directory(css_directory);
+    // JS: await IOUtils.writeUTF8(savePath, css); — the guard above proved
+    // the content non-empty.
+    let css_text = css.expect("guard: falsy css returned earlier");
+    write_utf8(&save_path, css_text);
+}
