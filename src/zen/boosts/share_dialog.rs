@@ -409,3 +409,93 @@ pub fn draw_screenshot(
     // translations for the host to apply.
     Some((next_x, next_y))
 }
+
+// --- B254: the ReceiveDialog pair (Q0421/Q0420)
+// --- (user-confirmed «Easy-квартет»; share_dialog.rs hosts BOTH dialogs —
+// --- the B245 precedent, observe Q0418).
+
+/// Clean-room port: the info-button handler
+/// (`onBoostInfoButtonPressed(event)` — `src/zen/boosts/ZenBoostReceiveDialog.mjs:146`,
+/// Q0421 — size 12, SYNC): `this.$("#zen-boost-receive-info-panel")
+/// .openPopup(event.currentTarget, "end_before", 4, 0, false, false, event);`
+/// — the SINGLE openPopup leg; the `$` selector is HOST-SIDE (the DOM
+/// effects host-seam convention — the B253 on_right_pane_button_click
+/// sibling); the openPopup literals are VERBATIM PORT-SIDE — the placement
+/// "end_before" (the doc comment: "To the right of the button, flipping to
+/// the left when there is no room") + the offsets 4/0 (the ORDER: x=4
+/// FIRST, y=0 SECOND — the B253 sibling's 0/4 is the MIRROR, probe I3) +
+/// the TWO false flags (probe I4); the anchor = `event.currentTarget` and
+/// the trailing `event` object ride as the u64 handles (the observe/
+/// subject convention; probe I1/I5).
+pub fn on_boost_info_button_pressed(
+    anchor: u64,
+    event_handle: u64,
+    open_popup: impl FnOnce(u64, &str, i32, i32, bool, bool, u64),
+) {
+    // JS: this.$("#zen-boost-receive-info-panel").openPopup(event.currentTarget,
+    //     "end_before", 4, 0, false, false, event); — the literals VERBATIM
+    // port-side (probe I2/I3/I4); the handles flow (probe I1/I5).
+    open_popup(anchor, "end_before", 4, 0, false, false, event_handle);
+}
+
+/// Clean-room port: the dialog Get-button handler
+/// (`onGetPressed()` — `src/zen/boosts/ZenBoostReceiveDialog.mjs:123`, Q0420
+/// — size 17, SYNC): `const { domain, name: boostName, boostData } =
+/// this.shared; const manager = lazy.gZenBoostsManager; const boost =
+/// manager.createNewBoost(domain); if (!boost) { return; } boost.boostEntry
+/// .boostData = manager.boostDataFromShared(boostData, boostName); manager
+/// .saveBoostToStore(boost); manager.makeBoostActiveForDomain(domain, boost
+/// .id); this.openerWindow.gZenUIManager?.showToast("zen-boost-received
+/// -toast"); this.args.added = true;` — the THREE-state destructured shared
+/// members ride as RAW parameters (the B249 load-position precedent; the
+/// `lazy.gZenBoostsManager` ambient is HOST-SIDE); the falsy-boost GUARD
+/// (`!boost` → EARLY return — the create leg alone — probe G2/G2b) with the
+/// create seam host-wiring the Q0537 DONE create_new_boost; the conversion
+/// leg (Q0565 queued boostDataFromShared = a SEAM) runs BEFORE the
+/// assignment (the object write `boost.boostEntry.boostData = converted` =
+/// the assign seam — the ORDER is the port-side witness, probe G7); the
+/// save leg host-wires the DONE save_boost_to_store; the active leg (Q0545
+/// queued makeBoostActiveForDomain = a SEAM — the host reads `boost.id`
+/// from the handle internally); the toast l10n id VERBATIM PORT-SIDE (the
+/// `gZenUIManager?.` optional-chain is HOST-SIDE — the B252
+/// on_share_boost_pressed precedent); the FINAL leg `this.args.added = true`
+/// is the dialog args OUT-PARAM write (the B253 receiveBoost sibling READS
+/// it after the await — the lifecycle closes; the seam model).
+#[allow(clippy::too_many_arguments)]
+pub fn on_get_pressed(
+    domain: &str,
+    boost_name: &str,
+    boost_data: u64,
+    create_new_boost: impl FnOnce(&str) -> Option<u64>,
+    boost_data_from_shared: impl FnOnce(u64, &str) -> u64,
+    assign_boost_data: impl FnOnce(u64, u64),
+    save_boost_to_store: impl FnOnce(u64),
+    make_boost_active_for_domain: impl FnOnce(&str, u64),
+    show_toast: impl FnOnce(&str),
+    set_args_added: impl FnOnce(),
+) {
+    // JS: const boost = manager.createNewBoost(domain); if (!boost) { return; }
+    // — the falsy guard with the EARLY return (probe G2/G2b; the Q0537
+    // DONE port host-wired).
+    let boost = match create_new_boost(domain) {
+        Some(boost) => boost,
+        None => return,
+    };
+    // JS: boost.boostEntry.boostData = manager.boostDataFromShared(boostData,
+    //     boostName); — the conversion (Q0565 queued = seam) FIRST, then the
+    // assignment (the object write = seam — the order witness, probe G5/G7).
+    let converted = boost_data_from_shared(boost_data, boost_name);
+    assign_boost_data(boost, converted);
+    // JS: manager.saveBoostToStore(boost); — the DONE port host-wired.
+    save_boost_to_store(boost);
+    // JS: manager.makeBoostActiveForDomain(domain, boost.id); — the Q0545
+    // queued method = a seam (the host reads boost.id from the handle).
+    make_boost_active_for_domain(domain, boost);
+    // JS: this.openerWindow.gZenUIManager?.showToast("zen-boost-received-
+    //     toast"); — the optional-chain HOST-SIDE; the l10n id VERBATIM
+    // port-side (probe G3).
+    show_toast("zen-boost-received-toast");
+    // JS: this.args.added = true; — the dialog args OUT-PARAM write (the
+    // B253 receiveBoost sibling reads it — the lifecycle closes; probe G4).
+    set_args_added();
+}

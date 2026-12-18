@@ -23,17 +23,17 @@ pub use child_ops::{
     NotifyPayload, ZapBarEntry, ZapBarUpdatePayload, ZapSelectorAddPayload,
 };
 pub use editor_ops::{
-    add_picker_observer, delete_boost, disable_all_pickers, fetch_font_list, handle_close,
-    insert_code, is_dark_mode, kill_other_editor_instances, linked_browser, load_boost,
-    on_boost_case_pressed, on_close_pressed, on_code_editor_change, on_focus_button_pressed,
-    on_font_button_click, on_font_change, on_font_dropdown_select, on_inspector_button_pressed,
-    on_load_boost_click, on_picker_button_pressed, on_picker_picked_callback, on_save_boost_click,
-    on_share_boost_pressed, on_theme_picker_click, on_toggle_disable, on_toggle_invert,
-    on_update_code_button_visual, on_update_picker_button_visual, on_update_picker_observer,
-    on_zap_button_pressed, open_advanced_color_options, remove_picker_observer, reset_boost,
-    resolve_font_slot, save_boost, to_xy, update_current_boost, zen_boosts_parent, BoostDataWrite,
-    FontClickEvent, OpenerThemePicker, ToggleZapModePayload, PICKER_MODE_TOGGLE_QUERY,
-    ZAP_MODE_TOGGLE_QUERY,
+    add_picker_observer, append_code, delete_boost, disable_all_pickers, fetch_font_list,
+    handle_close, insert_code, is_dark_mode, kill_other_editor_instances, linked_browser,
+    load_boost, on_boost_case_pressed, on_close_pressed, on_code_editor_change,
+    on_focus_button_pressed, on_font_button_click, on_font_change, on_font_dropdown_select,
+    on_inspector_button_pressed, on_load_boost_click, on_picker_button_pressed,
+    on_picker_picked_callback, on_save_boost_click, on_share_boost_pressed, on_theme_picker_click,
+    on_toggle_disable, on_toggle_invert, on_update_code_button_visual,
+    on_update_picker_button_visual, on_update_picker_observer, on_zap_button_pressed,
+    open_advanced_color_options, remove_picker_observer, reset_boost, resolve_font_slot,
+    save_boost, to_xy, update_current_boost, zen_boosts_parent, BoostDataWrite, FontClickEvent,
+    OpenerThemePicker, ToggleZapModePayload, PICKER_MODE_TOGGLE_QUERY, ZAP_MODE_TOGGLE_QUERY,
 };
 pub use lib::ZenBoostsManager;
 pub use lib::{Boost, ZenBoost, ZenBoostStyle};
@@ -75,17 +75,18 @@ pub use selector_ops::{
 // attribution use.)
 pub use share_dialog::{
     add_event_listener, boost_data, build_smooth_path, distance, draw_screenshot,
-    mouse_to_signature_coords, on_right_pane_button_click, signature_mouse_up,
-    DragDispatchDisposition, DragPointerEvent, PanState, ShareBoostData, ShareBoostEntry,
-    ShareDialogBoost, SignaturePath, SignaturePoint, SignatureState,
+    mouse_to_signature_coords, on_boost_info_button_pressed, on_get_pressed,
+    on_right_pane_button_click, signature_mouse_up, DragDispatchDisposition, DragPointerEvent,
+    PanState, ShareBoostData, ShareBoostEntry, ShareDialogBoost, SignaturePath, SignaturePoint,
+    SignatureState,
 };
 pub use zap_bar_ops::{
     close_find_bar, on_hover, on_unhover, send, will_update, ZapBarHoverPayload, ZapBarState,
     ZEN_BOOST_ZAP_BAR_HOVER_MESSAGE, ZEN_BOOST_ZAP_BAR_UNHOVER_MESSAGE,
 };
 pub use zap_dissolve::{
-    animated_position, hash1, hash2, hash3, mix1, particle_pixel_pos, rotate2_d, set_uniform1f,
-    to_ndc, GlVec2, GlVec4, Mat2, UniformLocation,
+    animated_position, compile_shader, hash1, hash2, hash3, mix1, particle_pixel_pos, rotate2_d,
+    set_uniform1f, to_ndc, GlVec2, GlVec4, Mat2, Shader, UniformLocation,
 };
 pub use zap_overlay_ops::{
     cancel_zap, end_zap_preview, for_each, handle_event, handle_select_component_select, mode,

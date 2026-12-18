@@ -286,3 +286,70 @@ pub fn get_element_by_id(
     // JS: return this.content.root.getElementById(id);
     root_get_element_by_id(id)
 }
+
+// --- B254: the ZenZapDissolve compileShader leg (Q0632)
+// --- (user-confirmed «Easy-квартет»; the WebGL carrier family —
+// --- UniformLocation precedent).
+
+/// Opaque carrier for a WebGL shader object — the clean-room stand-in for
+/// the `WebGLShader` produced by `createShader`. No fields: the original
+/// object is an opaque host handle and no part of it is observed (the
+/// legs route it unchanged), so nothing is fabricated here — the type
+/// exists only to route the value produced by the injected create into
+/// the injected source/compile/status/info-log/delete legs unchanged
+/// (unit-carrier precedent: `UniformLocation`, this file).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Shader;
+
+/// Clean-room port: the shader compiler
+/// (`#compileShader(gl, source, type)` — `src/zen/boosts/ZenZapDissolve.sys.mjs:285`,
+/// Q0632 — size 13, SYNC): `const shader = gl.createShader(type);
+/// gl.shaderSource(shader, source); gl.compileShader(shader); if
+/// (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) { console.error
+/// ("Shader compilation failure:", gl.getShaderInfoLog(shader));
+/// gl.deleteShader(shader); return null; } return shader;` — the gl object
+/// is HOST-SIDE (the seams carry it); the FOUR-leg order (create →
+/// shaderSource → compile → the status check — probe S1) is port-side;
+/// the SUCCESS path returns the shader handle (Some — probe S1/S4); the
+/// FAILURE path runs the console.error leg with the VERBATIM message
+/// "Shader compilation failure:" PORT-SIDE (the info log is the SECOND
+/// argument — the read runs BEFORE the error call, probe S2/S3), then the
+/// deleteShader leg, then returns None (the JS `return null`); the
+/// `gl.COMPILE_STATUS` constant is encapsulated by the status seam
+/// (the host knows which parameter to query). The shader handle flows
+/// through EVERY leg (probe S5/S6).
+#[allow(clippy::too_many_arguments)]
+pub fn compile_shader(
+    source: &str,
+    shader_type: u32,
+    create_shader: impl FnOnce(u32) -> Shader,
+    shader_source: impl FnOnce(Shader, &str),
+    compile: impl FnOnce(Shader),
+    get_compile_status: impl FnOnce(Shader) -> bool,
+    get_info_log: impl FnOnce(Shader) -> String,
+    delete_shader: impl FnOnce(Shader),
+    console_error: impl FnOnce(&str, &str),
+) -> Option<Shader> {
+    // JS: const shader = gl.createShader(type); — FIRST leg (probe S5).
+    let shader = create_shader(shader_type);
+    // JS: gl.shaderSource(shader, source); — SECOND leg (probe S6).
+    shader_source(shader, source);
+    // JS: gl.compileShader(shader); — THIRD leg.
+    compile(shader);
+    // JS: if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) { ... }
+    // — the status check (the constant encapsulated by the seam).
+    if !get_compile_status(shader) {
+        // JS: console.error("Shader compilation failure:", gl.getShaderInfoLog
+        //     (shader)); — the info log reads BEFORE the error call (the
+        // argument evaluation order); the message VERBATIM port-side
+        // (probe S3).
+        let log = get_info_log(shader);
+        console_error("Shader compilation failure:", &log);
+        // JS: gl.deleteShader(shader); — the failure-only leg (probe S4).
+        delete_shader(shader);
+        // JS: return null;
+        return None;
+    }
+    // JS: return shader; — the success path (probe S1).
+    Some(shader)
+}

@@ -1160,3 +1160,55 @@ pub fn handle_close(
     // Q0474 DONE port host-wired).
     disable_all_pickers();
 }
+
+// --- B254: the ZenBoostsEditor appendCode leg (Q0460)
+// --- (user-confirmed «Easy-квартет»; the B248 on_picker_picked_callback
+// --- seam NAMES this method as its consumer — the loop closes).
+
+/// Clean-room port: the code-append handler
+/// (`appendCode(code)` — `src/zen/boosts/ZenBoostsEditor.mjs:315`, Q0460 —
+/// size 18, SYNC): `if (!code) { code = ""; } const cm = this.editorWindow
+/// ._editor.codeMirror; const line = cm.lineCount(); const content =
+/// this.editorWindow._editor.getText(); const ch = 0; if (content == "") {
+/// cm.replaceRange(code, { line, ch }); } else { cm.replaceRange(`\n${code}`,
+/// { line, ch }); } cm.focus();` — the FALSY normalization IS port-side
+/// logic (the insert_code SIBLING precedent — null/undefined/empty all
+/// yield ""); the TWO reads run in ORDER (lineCount FIRST, getText SECOND
+/// — the order witness, probe C4); the `ch = 0` constant is PORT-SIDE; the
+/// content branch is the STRICT `== ""` comparison (whitespace content is
+/// NON-empty — probe C7); the `\n${code}` template is VERBATIM PORT-SIDE
+/// (format! — the B247 url / B251 css template precedent; probe C2/C3b);
+/// the codeMirror resolution is HOST-SIDE; the focus leg runs LAST (probe
+/// C5). The B248 on_picker_picked_callback seam NAMES this method as its
+/// consumer — the host wires this port into that seam.
+pub fn append_code(
+    code: Option<&str>,
+    line_count: impl FnOnce() -> u64,
+    get_text: impl FnOnce() -> String,
+    replace_range: impl FnOnce(&str, u64, u64),
+    focus: impl FnOnce(),
+) {
+    // JS: if (!code) { code = ""; } — the falsy normalization (the
+    // insert_code sibling precedent; probe C3/C6/C8).
+    let effective = match code {
+        Some(c) if !c.is_empty() => c,
+        _ => "",
+    };
+    // JS: const line = cm.lineCount(); — FIRST read (probe C4);
+    // JS: const content = this.editorWindow._editor.getText(); — SECOND
+    // read (the order witness).
+    let line = line_count();
+    let content = get_text();
+    // JS: const ch = 0; — the port-side constant.
+    let ch = 0;
+    // JS: if (content == "") { cm.replaceRange(code, { line, ch }); } else
+    //     { cm.replaceRange(`\n${code}`, { line, ch }); } — the strict
+    // empty-content branch; the template VERBATIM port-side (probe C1/C2).
+    if content.is_empty() {
+        replace_range(effective, line, ch);
+    } else {
+        replace_range(&format!("\n{effective}"), line, ch);
+    }
+    // JS: cm.focus(); — LAST leg (probe C5).
+    focus();
+}
