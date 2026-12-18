@@ -641,3 +641,199 @@ pub fn draw(
     // the #rafId write is the host wiring, probe D8).
     let _ = request_draw(draw_callback, request_animation_frame);
 }
+
+// --- B262: the ZapDissolve GL-двойники (Q0644 + Q0645 —
+// --- user-confirmed «ZapDissolve GL-двойники»); the twin GL-cleanup
+// --- pair of the B258 initialize + B260 canvas+draw family.
+
+/// Clean-room port: `#resetForNextRun()` —
+/// `src/zen/boosts/ZenZapDissolve.sys.mjs:567` (Q0644 — size 28, SYNC):
+/// the GL-cleanup twin of `tearDown` (Q0645 — the B258 initialize
+/// twin precedent: the IDENTICAL texture/buffer delete+null legs; the
+/// DIVERGENCE witnesses — Q0645 adds the program + loseContext legs,
+/// Q0644 adds the clear leg; the rAF asymmetry — Q0644 guards BOTH
+/// legs on the #rafId truthiness vs Q0645's window-guard + UNCONDITIONAL
+/// null-write). The field reads ride as PARAMETERS (Option<u64> — the
+/// JS truthiness; the host maps null→None); the host-state writes ride
+/// as the SEPARATE seams (the B258 set_dot_pos/set_was_dragging
+/// precedent); the gl-constants are ENCAPSULATED (COLOR_BUFFER_BIT
+/// inside clear — the B260 draw precedent); `window` rides HOST-SIDE
+/// (the cancel seam closes over it — the JS TypeError contract when
+/// window is absent is host wiring, documented). The seam CLOSES the
+/// B260 draw's reset_for_next_run FnOnce() parameter (the host wires
+/// the call — the Q0461 precedent). Pins from probe b262_probe.js
+/// R1–R8 (Node v24 host-language reimplementation; NOT original-code
+/// runs).
+#[allow(clippy::too_many_arguments)]
+pub fn reset_for_next_run(
+    webgl: Option<u64>,
+    texture: Option<u64>,
+    buffer: Option<u64>,
+    raf_id: Option<u64>,
+    on_complete: Option<u64>,
+    delete_texture: impl FnOnce(u64, u64),
+    set_texture_null: impl FnOnce(),
+    delete_buffer: impl FnOnce(u64, u64),
+    set_buffer_null: impl FnOnce(),
+    clear: impl FnOnce(u64),
+    set_has_triggered: impl FnOnce(bool),
+    set_animation_start_time: impl FnOnce(f64),
+    cancel_animation_frame: impl FnOnce(u64),
+    set_raf_id_null: impl FnOnce(),
+    call_on_complete: impl FnOnce(),
+    set_on_complete_null: impl FnOnce(),
+) {
+    // JS: const gl = this.#webglContext; if (gl) { ... } — the field
+    // read rides as the webgl PARAMETER; the truthiness guard (probe
+    // R2: the GL block SKIPS, the tail legs still run).
+    if let Some(gl) = webgl {
+        // JS: if (this.#texture) { gl.deleteTexture(this.#texture);
+        //   this.#texture = null; } — the SEPARATE delete+null legs
+        //   (the B258 precedent; probe R3: the two handles guard
+        //   INDEPENDENTLY).
+        if let Some(tex) = texture {
+            delete_texture(gl, tex);
+            set_texture_null();
+        }
+        // JS: if (this.#buffer) { gl.deleteBuffer(this.#buffer);
+        //   this.#buffer = null; }
+        if let Some(buf) = buffer {
+            delete_buffer(gl, buf);
+            set_buffer_null();
+        }
+        // JS: gl.clear(gl.COLOR_BUFFER_BIT); — the constant
+        //   ENCAPSULATED by the seam (the B260 draw clear precedent —
+        //   probe R7); the twin divergence: Q0645 has NO clear leg.
+        clear(gl);
+    }
+    // JS: this.#hasTriggered = false; — the CONSTANT false through the
+    //   write seam (the B258 set_was_dragging(false) precedent —
+    //   probe R7).
+    set_has_triggered(false);
+    // JS: this.#animationStartTime = -1; — the constant -1 through the
+    //   SAME-shape seam as draw's set_animation_start_time (the same
+    //   host field — the shape consistency — probe R7).
+    set_animation_start_time(-1.0);
+    // JS: if (this.#rafId) { this.window.cancelAnimationFrame(
+    //   this.#rafId); this.#rafId = null; } — the #rafId TRUTHINESS
+    //   guard SKIPS BOTH legs (probe R5); window rides HOST-SIDE (the
+    //   cancel seam closes over it — the documented TypeError
+    //   contract).
+    if let Some(id) = raf_id {
+        cancel_animation_frame(id);
+        set_raf_id_null();
+    }
+    // JS: if (this.#onComplete) { this.#onComplete();
+    //   this.#onComplete = null; } — the PRESENCE-ONLY handle
+    //   (truthiness; the call carries no args — probe R6: absent →
+    //   BOTH legs skip).
+    if on_complete.is_some() {
+        call_on_complete();
+        set_on_complete_null();
+    }
+}
+
+/// Clean-room port: `tearDown()` —
+/// `src/zen/boosts/ZenZapDissolve.sys.mjs:599` (Q0645 — size 37, SYNC):
+/// the GL-cleanup twin of `reset_for_next_run` (Q0644 — the B258
+/// initialize twin precedent). DIVERGENCE witnesses (probe T8): NO
+/// clear leg (Q0644 has it); the program delete + getExtension/loseContext
+/// legs (Q0644 has neither); the LOOSE `window != null` guard with the
+/// #rafId riding AS-IS (null allowed — probe T5) vs Q0644's #rafId
+/// truthiness; the UNCONDITIONAL #rafId = null write (probe T4 —
+/// Q0644 guards it); the content try/catch with the EMPTY catch
+/// (the Q3166 init_specific_engine precedent — the exception travels
+/// AS DATA; Err swallowed SILENTLY, the tail legs still run — probe
+/// T7); the trailing #content = null (UNCONDITIONAL — probe T6) +
+/// #initialized = false writes. FAMILY NOTE: the canonical name
+/// `tearDown` is carried by THREE modules — ZenSelectorComponent
+/// Q0587, zap_overlay_ops Q0659, and this — the boosts-level
+/// re-export stays OFF (the initialize B258 precedent). Pins from
+/// probe b262_probe.js T1–T10 (Node v24 host-language
+/// reimplementation; NOT original-code runs).
+#[allow(clippy::too_many_arguments)]
+pub fn tear_down(
+    webgl: Option<u64>,
+    texture: Option<u64>,
+    buffer: Option<u64>,
+    program: Option<u64>,
+    window: Option<u64>,
+    raf_id: Option<u64>,
+    content: Option<u64>,
+    doc: u64,
+    delete_texture: impl FnOnce(u64, u64),
+    set_texture_null: impl FnOnce(),
+    delete_buffer: impl FnOnce(u64, u64),
+    set_buffer_null: impl FnOnce(),
+    delete_program: impl FnOnce(u64, u64),
+    set_program_null: impl FnOnce(),
+    get_extension: impl FnOnce(u64, &str) -> Option<u64>,
+    lose_context: impl FnOnce(u64),
+    cancel_animation_frame: impl FnOnce(u64, Option<u64>),
+    set_raf_id_null: impl FnOnce(),
+    remove_anonymous_content: impl FnOnce(u64, u64) -> Result<(), String>,
+    set_content_null: impl FnOnce(),
+    set_initialized: impl FnOnce(bool),
+) {
+    // JS: const gl = this.#webglContext; if (gl) { ... } — the field
+    // read rides as the webgl PARAMETER; the truthiness guard (probe
+    // T2: the GL block SKIPS, the tail legs still run).
+    if let Some(gl) = webgl {
+        // JS: if (this.#texture) { gl.deleteTexture(this.#texture);
+        //   this.#texture = null; } — the SEPARATE delete+null legs
+        //   (the twin-IDENTICAL block — probe T1).
+        if let Some(tex) = texture {
+            delete_texture(gl, tex);
+            set_texture_null();
+        }
+        // JS: if (this.#buffer) { gl.deleteBuffer(this.#buffer);
+        //   this.#buffer = null; }
+        if let Some(buf) = buffer {
+            delete_buffer(gl, buf);
+            set_buffer_null();
+        }
+        // JS: if (this.#program) { gl.deleteProgram(this.#program);
+        //   this.#program = null; } — the TWIN DIVERGENCE: Q0645
+        //   deletes the PROGRAM (Q0644 does not — probe T8).
+        if let Some(prog) = program {
+            delete_program(gl, prog);
+            set_program_null();
+        }
+        // JS: const loseCtx = gl.getExtension("WEBGL_lose_context");
+        //   loseCtx?.loseContext(); — the literal VERBATIM PORT-SIDE
+        //   (the set_uniform1f B260 literal precedent — probe T9); the
+        //   ?. optional chain = the Some-guard (probe T3: None →
+        //   loseContext SKIPS, the block CONTINUES).
+        if let Some(lose_ctx) = get_extension(gl, "WEBGL_lose_context") {
+            lose_context(lose_ctx);
+        }
+    }
+    // JS: if (this.window != null) { this.window.cancelAnimationFrame(
+    //   this.#rafId); } — the LOOSE != null guard (None covers null +
+    //   undefined — probe T4); the #rafId rides AS-IS (null allowed —
+    //   probe T5); the window handle rides as the PARAMETER (the
+    //   T-vs-R asymmetry — Q0644 closes window HOST-SIDE).
+    if let Some(win) = window {
+        cancel_animation_frame(win, raf_id);
+    }
+    // JS: this.#rafId = null; — the UNCONDITIONAL null-write (the
+    //   Q0644 asymmetry witness — probe T4: runs even when window is
+    //   null).
+    set_raf_id_null();
+    // JS: if (this.#content) { try { this.document.removeAnonymousContent(
+    //   this.#content); } catch { /* This might fail but that's not an
+    //   issue */ } } — the EMPTY catch SILENT (the Q3166
+    //   init_specific_engine precedent — the exception travels AS
+    //   DATA; Err swallowed, the tail legs still run — probe T7).
+    if let Some(cont) = content {
+        // The if-let form: the call happens; the Err arm is the
+        // silent swallow (the empty catch — probe T7).
+        if let Ok(()) = remove_anonymous_content(doc, cont) {}
+    }
+    // JS: this.#content = null; — UNCONDITIONAL (probe T6: runs even
+    //   when content is null).
+    set_content_null();
+    // JS: this.#initialized = false; — the CONSTANT false through the
+    //   write seam (the B258 set_was_dragging(false) precedent).
+    set_initialized(false);
+}

@@ -97,8 +97,8 @@ pub use zap_bar_ops::{
 };
 pub use zap_dissolve::{
     animated_position, compile_shader, draw, get_image_data, hash1, hash2, hash3, mix1,
-    particle_pixel_pos, request_draw, resize_canvas_to_client_size, rotate2_d, set_uniform1f,
-    to_ndc, GlVec2, GlVec4, Mat2, Shader, UniformLocation,
+    particle_pixel_pos, request_draw, reset_for_next_run, resize_canvas_to_client_size, rotate2_d,
+    set_uniform1f, to_ndc, GlVec2, GlVec4, Mat2, Shader, UniformLocation,
 };
 pub use zap_overlay_ops::{
     cancel_zap, end_zap_preview, for_each, handle_event, handle_select_component_select, mode,
