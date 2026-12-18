@@ -38,8 +38,9 @@ pub use editor_ops::{
     update_all_visuals, update_arc_fill, update_button_toggle_visuals, update_case_button_visuals,
     update_circle_radius, update_color_control_slider_visuals, update_color_scheme,
     update_current_boost, update_dot, update_font_button_visuals, update_size_button_visuals,
-    zen_boosts_parent, BoostDataWrite, ColorOptionWrite, FontClickEvent, OpenerThemePicker,
-    ToggleZapModePayload, PICKER_MODE_TOGGLE_QUERY, ZAP_MODE_TOGGLE_QUERY,
+    window_import_animation, zen_boosts_parent, BoostDataWrite, ColorOptionWrite, FontClickEvent,
+    ImportAnimKeyframes, ImportAnimOptions, OpenerThemePicker, ToggleZapModePayload,
+    PICKER_MODE_TOGGLE_QUERY, ZAP_MODE_TOGGLE_QUERY,
 };
 pub use lib::ZenBoostsManager;
 pub use lib::{Boost, ZenBoost, ZenBoostStyle};

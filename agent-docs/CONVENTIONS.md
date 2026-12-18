@@ -148,6 +148,7 @@
 
 | Q-ID | Шов | Closed |
 |------|-----|--------|
+| Q0516 | windowImportAnimation ← on_load_boost_click (editor_ops.rs:631 — ТРЕТЬЯ нога триады set_current → update_all_visuals → window_import_animation) — шейв был НЕЗАРЕГИСТРИРОВАН (registry gap: объявлен в DONE-порту, отсутствовал в §9 — пойман head_scan #34); закрыт портом B286 (editor_ops.rs; Box 'static rAF-шейв + Vec<u64> promise-шейв — promise НЕ моделируется B205/B257); CHAIN-WITNESS встроен: РЕАЛЬНЫЙ on_load_boost_click вокруг РЕАЛЬНОГО порта (20 ног; None-guard → 0) | B286 |
 | Q0521 | updateAllVisuals ← on_load_boost_click + reset_boost + load_boost (editor_ops.rs) — закрыт портом B285 (editor_ops.rs); CHAIN-WITNESS встроен: ВСЕ 11 callee — РЕАЛЬНЫЕ DONE-порты (10 visual Q0462/Q0476/Q0481/Q0493/Q0495/Q0501-Q0504/Q0508 + get_empty_boost_entry Q0536; тест заводит РЕАЛЬНЫЕ update_dot + update_circle_radius в consecutive-шейвы) | B285 |
 | Q0565 | boostDataFromShared ← on_boost_info_button_pressed + on_get_pressed (share_dialog.rs) — закрыт портом B284 (manager_ops.rs); CHAIN-WITNESS встроен: ВСЕ 3 callee — РЕАЛЬНЫЕ DONE-порты (get_empty_boost_entry Q0536 + sanitize_shared_css B283 + is_safe_shared_selector Q0568) | B284 |
 | Q0498 | initArcSVG ← update_arc_fill (B278, editor_ops.rs) — закрыт портом B279; CHAIN-WITNESS с РЕАЛЬНЫМ update_arc_fill (структура == запросы) | B279 |

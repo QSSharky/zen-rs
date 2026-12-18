@@ -3087,3 +3087,189 @@ pub fn update_all_visuals(
     // probe H10; the host applies the triple).
     (size_final, x_final, y_final)
 }
+
+// --- B286: the import-glint animation (ZenBoostsEditor.mjs :1608) —
+// --- Q0516 windowImportAnimation. Closes the UNREGISTERED seam of
+// --- the DONE on_load_boost_click (editor_ops.rs:631 — the seam was
+// --- declared there but never made it into the §9 registry; the
+// --- head_scan #34 caught it). The rAF/then legs ride the Box
+// --- 'static seams (§2 — the B267/B268/folders_ops precedent); the
+// --- promise is NOT modeled (B205/B257 — the seam carries the
+// --- handles + the then-box). reduce_motion is the EAGER
+// --- host-extract bool (the JS reads it INSIDE the rAF body — the
+// --- read-timing divergence is DOCUMENTED, NOT fixed — the B268
+// --- on_code_button_pressed precedent; the show_scroll_to_tab
+// --- reduce_motion param precedent, space_element.rs:1143).
+
+/// The import-animation keyframe carrier — the ScrollToTabKeyframes
+/// precedent (space_element.rs:1095): the literals live in the port
+/// bodies; the tests pin them through the seam. The three variants
+/// mirror the THREE JS animate() shapes (:1635/:1648/:1658).
+#[derive(Debug, Clone, PartialEq)]
+pub enum ImportAnimKeyframes {
+    /// anim1 (:1635): `[{ top: "100%", opacity: 0.5 },
+    /// { top: "-50%", opacity: 1 }]` — the from/to pairs.
+    Glint {
+        top: (String, String),
+        opacity: (f64, f64),
+    },
+    /// anim2 (:1648): `[{"--background-top": "150%"},
+    /// {"--background-top": "-50%"}]` — the CSS custom property
+    /// (the field name is the Rust spelling — the host maps it
+    /// back to "--background-top").
+    Border { background_top: (String, String) },
+    /// anim3 (:1658): `[{ opacity: 0 }, { opacity: 1 },
+    /// { opacity: 0 }]` — the THREE-value triple (the quirk: the
+    /// shape differs from the pair variants).
+    Shadow { opacity: (f64, f64, f64) },
+}
+
+/// The animate() options carrier (:1640/:1650/:1660): the JS opts
+/// objects. The QUIRK: anim3 has NO `delay` key (the JS omits it —
+/// the Web Animations default applies) — the Option NONE models the
+/// ABSENT key (the host maps None to the default; the key is NOT
+/// fabricated as 0).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ImportAnimOptions {
+    pub duration: f64,
+    pub delay: Option<f64>,
+    pub fill: &'static str,
+    pub easing: &'static str,
+}
+
+/// Clean-room port: the import-glint animation
+/// (`windowImportAnimation()` — `src/zen/boosts/ZenBoostsEditor.mjs:1608`,
+/// Q0516 — size 66, dom-flag). Closes the UNREGISTERED seam of the
+/// DONE on_load_boost_click (editor_ops.rs:631 — the THIRD inner
+/// leg: set_current_boost_data → update_all_visuals →
+/// window_import_animation). Pins: probe b286_probe.js H1-H8 (Node
+/// v24 host-language reimplementation; NOT original-code runs). The
+/// rAF body rides the Box 'static seam (§2 — B267/B268 precedent);
+/// the Promise.all().then() cleanup is the on_animations_finished
+/// seam (the promise is NOT modeled — B205/B257: the seam carries
+/// the Vec<u64> handles + the then-box). The falsy wrapper = handle
+/// 0 (§3 harness convention — the selector_ops event_target == 0
+/// precedent). The EAGER reduce_motion param (the B268 read-timing
+/// divergence precedent — the JS reads openerWindow.gReduceMotion
+/// INSIDE the rAF body; DOCUMENTED, NOT fixed).
+#[allow(clippy::too_many_arguments)] // 9 seams — the B125/B285 precedent
+pub fn window_import_animation(
+    query_window_wrapper: impl FnOnce() -> u64,
+    create_element: impl Fn(&str) -> u64,
+    set_element_id: impl Fn(u64, &str),
+    reduce_motion: bool,
+    remove_element: impl Fn(u64) + 'static,
+    append_child: impl Fn(u64, u64) + 'static,
+    animate: impl Fn(u64, ImportAnimKeyframes, ImportAnimOptions) -> u64 + 'static,
+    request_animation_frame: impl FnOnce(Box<dyn FnOnce() + 'static>),
+    on_animations_finished: impl FnOnce(Vec<u64>, Box<dyn FnOnce() + 'static>) + 'static,
+) {
+    // JS: const windowWrapper = this.doc.getElementById("zenBoostWindow");
+    let window_wrapper = query_window_wrapper();
+    // JS: if (!windowWrapper) { return; } — the falsy guard; null =
+    //     handle 0 (§3 harness convention — the selector_ops
+    //     event_target == 0 precedent).
+    if window_wrapper == 0 {
+        return;
+    }
+    // JS: const element = this.doc.createElement("div");
+    //     element.id = "import-animation";
+    let element = create_element("div");
+    set_element_id(element, "import-animation");
+    // JS: const elementBorder = this.doc.createElement("div");
+    //     elementBorder.id = "import-animation-border";
+    let element_border = create_element("div");
+    set_element_id(element_border, "import-animation-border");
+    // JS: const elementShadow = this.doc.createElement("div");
+    //     elementShadow.id = "import-animation-shadow";
+    let element_shadow = create_element("div");
+    set_element_id(element_shadow, "import-animation-shadow");
+    // JS: this.editorWindow.requestAnimationFrame(() => { ... });
+    // — the rAF body: the 'static seams captured via Box (§2 —
+    //     B267/B268 precedent). The EAGER reduce_motion (the JS
+    //     reads it INSIDE the body — the read-timing divergence
+    //     DOCUMENTED, NOT fixed — B268 precedent).
+    request_animation_frame(Box::new(move || {
+        // JS: if (this.openerWindow.gReduceMotion) {
+        //         element.remove(); elementBorder.remove();
+        //         elementShadow.remove(); return; }
+        if reduce_motion {
+            remove_element(element);
+            remove_element(element_border);
+            remove_element(element_shadow);
+            return;
+        }
+        // JS: windowWrapper.appendChild(element);
+        //     windowWrapper.appendChild(elementBorder);
+        //     windowWrapper.appendChild(elementShadow);
+        append_child(window_wrapper, element);
+        append_child(window_wrapper, element_border);
+        append_child(window_wrapper, element_shadow);
+        // JS: const anim1 = element.animate(
+        //       [{ top: "100%", opacity: 0.5 },
+        //        { top: "-50%", opacity: 1 }],
+        //       { duration: 350, delay: 120, fill: "forwards",
+        //         easing: "ease-out" });
+        let anim1 = animate(
+            element,
+            ImportAnimKeyframes::Glint {
+                top: ("100%".to_string(), "-50%".to_string()),
+                opacity: (0.5, 1.0),
+            },
+            ImportAnimOptions {
+                duration: 350.0,
+                delay: Some(120.0),
+                fill: "forwards",
+                easing: "ease-out",
+            },
+        );
+        // JS: const anim2 = elementBorder.animate(
+        //       [{ "--background-top": "150%" },
+        //        { "--background-top": "-50%" }],
+        //       { duration: 350, delay: 200, fill: "forwards",
+        //         easing: "ease-out" });
+        let anim2 = animate(
+            element_border,
+            ImportAnimKeyframes::Border {
+                background_top: ("150%".to_string(), "-50%".to_string()),
+            },
+            ImportAnimOptions {
+                duration: 350.0,
+                delay: Some(200.0),
+                fill: "forwards",
+                easing: "ease-out",
+            },
+        );
+        // JS: const anim3 = elementShadow.animate(
+        //       [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }],
+        //       { duration: 460, fill: "forwards",
+        //         easing: "ease-out" }); — QUIRK: NO delay key
+        //     (the Option NONE models the ABSENT key — probe H4).
+        let anim3 = animate(
+            element_shadow,
+            ImportAnimKeyframes::Shadow {
+                opacity: (0.0, 1.0, 0.0),
+            },
+            ImportAnimOptions {
+                duration: 460.0,
+                delay: None,
+                fill: "forwards",
+                easing: "ease-out",
+            },
+        );
+        // JS: Promise.all([anim1.finished, anim2.finished,
+        //     anim3.finished]).then(() => { element.remove();
+        //     elementBorder.remove(); elementShadow.remove(); });
+        // — the promise is NOT modeled (B205/B257): the seam
+        //     carries the handles (Vec<u64> — §3) + the then-box;
+        //     the host fires the box when all finish.
+        on_animations_finished(
+            vec![anim1, anim2, anim3],
+            Box::new(move || {
+                remove_element(element);
+                remove_element(element_border);
+                remove_element(element_shadow);
+            }),
+        );
+    }));
+}
