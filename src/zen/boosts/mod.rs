@@ -7,6 +7,7 @@ pub mod child_ops;
 pub mod editor_ops;
 pub mod lib;
 pub mod manager_ops;
+pub mod parent_ops;
 pub mod selector_ops;
 pub mod share_dialog;
 pub mod zap_bar_ops;
@@ -102,6 +103,7 @@ pub use manager_ops::{
 // Q2098) — NOT flat-re-exported; the canonical path is
 // zen::boosts::editor_ops::uninit (the B290 init / B273 observe
 // precedent chain).
+pub use parent_ops::set_zap_bar_visible;
 pub use selector_ops::{
     cancel_select, clamp, find_best_exact_selector, get_selection, handle_click, handle_mouse_move,
     handle_page_change, handle_select, hide_hover_div, hide_selector_component, remove_highlight,
