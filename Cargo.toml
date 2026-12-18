@@ -23,3 +23,13 @@ path = "src/main.rs"
 [lib]
 name = "rewritten_rust"
 path = "src/lib.rs"
+
+# Build infra note (2026-12-18, B243 infra): the dev profile drops full
+# debug info — every batch touches the lib, which forces a rebuild of all
+# ~979 integration test binaries; debug=false shrinks the objects and the
+# link step (~4 min dirty rebuild → ~1 min measured). Panic backtraces
+# lose symbol names (gates parse assert messages, not backtraces).
+# The lld linker flags live in the repo-root .cargo/config.toml (untracked
+# in the outer repo; the originals gate filters src/engine paths only).
+[profile.dev]
+debug = false

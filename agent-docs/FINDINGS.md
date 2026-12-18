@@ -6350,3 +6350,110 @@
 - **Бэкап**: pre_b242_20261218_1055 (lib.rs + mods/mod.rs +
   доки + RESTORE_HEAD 9e36123 — ДО правок; порядок шагов не
   нарушен).
+
+## Build infra (2026-12-18, одобрено пользователем): ускорение сборок — [profile.dev] debug=false + линкер lld
+
+- **Диагностика (замеры на машине, 6 ядер)**: бюджет батча после
+  изменения src/: пересборка либы 0,6 c; ПЕРЕСБОРКА ВСЕХ 979
+  интеграционных тест-бинов — 251 c (4 мин 11 с, ~97% цикла);
+  прогон suite 5–23 c; clippy ~2 c; fmt <1 c. Корень:
+  гранулярность зависимостей cargo — на уровне криейта: любое
+  изменение src/ меняет fingerprint либы → все 979 тест-бинов
+  пересобираются (полный debug-info + GNU ld — ~1,5 c на бин).
+- **Изменения**: (1) rewritten-rust/Cargo.toml — [profile.dev]
+  debug=false (объекты мельче, компиляция+линковка быстрее;
+  бектрейсы паник теряют имена символов — гейты парсят
+  assert-сообщения, не бектрейсы); (2) .cargo/config.toml в
+  КОРНЕ репо — [build] rustflags = ["-C",
+  "link-arg=-fuse-ld=lld"] (ld.lld присутствует на хосте
+  /usr/bin/ld.lld; passthrough драйвера gcc проверен
+  LLD_PASSTHROUGH_OK ДО внедрения). Visibility конфига: cargo
+  ищет вверх от CWD — файл в корне виден И из корня репо
+  (cargo run -- audit-functions и прочие тул-гейты), И из
+  rewritten-rust/ (suite/clippy/check) — единый набор
+  rustflags, без раздвоения кэша.
+- **Статус файлов**: .cargo/config.toml — untracked во внешнем
+  репо (originals-гейт фильтрует пути src/engine — не
+  затрагивает); Cargo.toml — коммитится внутри rewritten-rust.
+- **Ожидаемый эффект**: dirty-пересборка ~251 c → ~50–80 c
+  (lld 2–5× на линковке + меньшие объекты); разовая полная
+  пересборка под новой конфигурацией ~5–8 мин (60 криейтов
+  зависимостей). Фактические цифры — в дельте B243 (гейты
+  первого батча под новой конфигурацией).
+- **Воркфлоу (одобрено пользователем)**: полный suite
+  запускается в фоне во время доковой фазы (FINDINGS/GOAL/
+  QUESTIONS/commit-msg); независимые гейты (audit/deny/
+  network/deepscan/dup) параллелятся, где позволяет лок
+  target-dir.
+
+## B243 (2026-12-18): ZenLibrarySpaceRoutingSection.mjs route-form draft квиплет Q1696+Q1697+Q1698+Q1700+Q1701 — 5 портов / 1 файл (хвост СУЩЕСТВУЮЩЕГО модуля space_routing.rs; :229/:245/:251/:265/:273)
+
+- **Порты**: 5 портов DONE — размеры 10/5/6/7/9 (ядро
+  «route-form draft» :229–:281 — QUESTIONS #38); порты
+  добавлены в хвост существующего
+  src/zen/library/sections/space_routing.rs (модуль уже нёс
+  порты Q1684/Q1685 — внутрисемейное расширение); flat
+  re-export на уровне sections (sections/mod.rs pub use
+  space_routing::* — коллизий имён нет: start_new_route /
+  edit_route / cancel_draft_timer / on_escape / close_form —
+  0 хитов по всему src). start_new_route (:229 — 3 ноги:
+  cancelDraftTimer in-family-нога через шов (Q1698) →
+  draft-запись — DATA-CONTRACT { id: None, reference: "",
+  match_type: "contains", open_in: MOST_RECENT_SPACE }
+  порт-собственный (прецедент B237 entry; структура Draft —
+  port-side; константа MOST_RECENT_SPACE «most-recent-space»
+  port-side VERBATIM — прецедент B227) → filtersOpen=true
+  w-seam (прецедент B240); ноги 3) + edit_route (:245 — 3
+  ноги: cancel in-family-нога → { ...route } spread-копия
+  HOST-SIDE (route-хендл — opaque u64, прецедент B238;
+  route shape ≠ draft shape — менеджер Route 3 поля, draft 4
+  поля; записано) → filtersOpen=true; ноги 3) +
+  cancel_draft_timer (:251 — truthiness-guard if
+  (this.#draftTimer): None=null falsy → 0 ног; хендл →
+  clearTimeout(handle) + null-запись w-seam; EDGE: JS
+  setTimeout id начинается с 1 — Some(0) present в
+  порт-зеркале, JS-число 0 falsy; unreachable host-side;
+  ноги 0/2) + on_escape (:265 — guard !filtersOpen → return
+  false (0 ног); иначе closeForm in-family-нога (Q1701) →
+  return true; RETURN несёт JS bool; ноги 0/1) + close_form
+  (:273 — filtersOpen=false w-seam → setTimeout-нога с
+  PANEL_FADE_MS=300 (константа port-side VERBATIM —
+  прецедент B227; тело колбэка #draftTimer=null + условное
+  draft=null — host-side async-timing, конвенция B239;
+  присваивание хендла сложено в timer-шов); ноги 2).
+- **Константы port-side**: MOST_RECENT_SPACE «most-recent-space»
+  (оригинал :21) + PANEL_FADE_MS 300 (оригинал :20) — pub
+  const в space_routing.rs; тесты пинят литералы в ноге
+  (независимость).
+- **DEFERRED (QUESTIONS #38)**: Q1699 onLibraryClosing (:258 —
+  s=6 easy=yes) — twin on_library_closing уже flat-экспортируется
+  из spaces.rs:416 (glob-коллизия на уровне sections); порт
+  отложен до отдельного кластера с явным twin-резолвом.
+- **Build infra (одобрено пользователем; замеры)**:
+  dirty-пересборка всех 979 тест-бинов — 251 c → 71 c (3,5×)
+  после [profile.dev] debug=false + lld; разовая полная
+  пересборка под новой конфигурацией — 108 c (вместе с
+  прогоном suite). Детали — FINDINGS «Build infra».
+- **Врата B243** (префикс «бимс» перед каждым пунктом —
+  тридцать седьмая структура): бимс fmt чист + fmt --check;
+  бимс check 119 (нулевая дельта); бимс clippy 192 по
+  конвенции (нулевая дельта СРАЗУ — без самофиксов); бимс
+  suite 7775/0 (979 бинов); бимс audit ×3 identical +5
+  флипов (ровно 5 up, 0 down); бимс cp 2655/1261/92/1045/1598
+  (47.50%) — СО СДВИГОМ +5 (имена впервые — не считались
+  через моки/твины, в отличие от B242); бимс audit 3 allowed
+  + deny ok; бимс network 0 + self-test ok; бимс originals
+  0/0; бимс deepscan UNIQ==baseline8 + bad пусто; бимс dup
+  default 0 + self-test + --check-function ×5 — выходы
+  чистые, повторов нет.
+- **Проба**: b243_probe.js (Node v24) — PROBE_OK сразу (5
+  моделей P1–P5 + purity ×1000).
+- **Уроки**: (1) доступ к полям Option<&T> после as_ref-цепочки
+  — через match (unwrap запрещён — B193); (2) Some-обёртка в
+  вызовах хелпера — не забыть при передаче граничных хендлов
+  (E0308); (3) ускорение сборок: пересборка зависимостей на
+  уровне криейта — рычаги profile/linker (детали — «Build
+  infra»).
+- **Бэкап**: pre_b243_20261218_1113 (space_routing.rs +
+  sections/mod.rs + доки + RESTORE_HEAD a8f95d4 — ДО правок;
+  последовательность шагов не нарушена).
