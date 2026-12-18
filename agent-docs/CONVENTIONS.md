@@ -202,11 +202,11 @@ Async/deferred:
 | rotate_findings.py | ротация FINDINGS в архив (проверки дословности) | R12/§3.4 |
 | generate_site.py | сайт-борд + --self-test (после доковых правок) | §4 |
 | mission_lib.py | общие примитивы: canonical_name + parse_queue (единый источник истины; дубли запрещены) | QA-5 |
-| audit_functions.py | legacy python-зеркало (DIVERGED от Rust writer — WARNING B249); канон = Rust audit-functions | — |
+| archive/audit_functions.py | архивирован (C5, 2026-12-19): legacy python-зеркало (DIVERGED от Rust writer — WARNING B249); канон = Rust audit-functions | — |
 | batch_metrics.py | сборщик цифр гейтов для доковой фазы (рычаг G) | G |
 | batch_recon.py | recon-паковщик по строке очереди (рычаг G) | G |
-| check_duplicates.py | python-скан дублей (зеркало); канон = Rust check-duplicates | — |
-| compare_progress.py | legacy python-аналог бинарного compare-progress (пути cwd-относительны; гейт = бинарь) | — |
+| archive/check_duplicates.py | архивирован (C5, 2026-12-19): python-скан дублей (зеркало); канон = Rust check-duplicates | — |
+| archive/compare_progress.py | архивирован (C5, 2026-12-19): legacy python-аналог бинарного compare-progress (пути cwd-относительны; гейт = бинарь) | — |
 
 Правило мейнтенанса §10/§11: новый межбатчевый квирк → строка в §10; новый скрипт →
 строка в §11 + правило в GOAL §3.

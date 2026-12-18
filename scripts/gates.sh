@@ -112,7 +112,7 @@ run_deps() {
 
 run_progress() {
   # compare-progress = БИНАРНАЯ подкоманда, из КОРНЯ проекта, БЕЗ --root
-  # (конвенция GOAL §4; python-скрипт compare_progress.py — иной инструмент).
+  # (конвенция GOAL §4; legacy python-зеркало архивировано — scripts/archive/compare_progress.py).
   local out; out=$( cd "$OUTER" && "$REPO/target/debug/rewritten-rust" compare-progress 2>&1 )
   local rc=$?
   echo "$out" | grep -E "Прогресс:|Осталось|Подтверждено" | head -4
