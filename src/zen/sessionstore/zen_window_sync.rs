@@ -708,3 +708,68 @@ pub fn sync_item_for_all_windows(
         sync_item_with_original(a_item, target, win, flags);
     });
 }
+
+/// Clean-room port: the docshell-swap queue enqueuer
+/// (`#enqueueSwap(aCallback)`, `src/zen/sessionstore
+/// /ZenWindowSync.sys.mjs:780-785`, Q2119 — size 6): the
+/// #swapQueue.then(aCallback) leg — the callback REGISTERS (the
+/// host Promise owns the scheduling; the port passes it
+/// through) + the swap.catch(console.error) leg (the ambient
+/// rejection handler — host-side; the COMMENT «Keep the queue
+/// running if a swap throws» is the BEHAVIOR — the queue NEVER
+/// stalls on a rejected swap) + the #swapQueue STATE WRITE leg
+/// (:108 — `Promise.resolve()` initial — host-side) + the
+/// `return swap;` — the ORIGINAL swap handle RETURNS (NOT the
+/// catch-chained queue). The Promise wrapper is host-side (the
+/// B224 sync-port convention). Legs: 3 in the EXACT order
+/// (then→catch→setQueue) (probe b239_probe.js P1 witnesses).
+/// The leading-`#` convention is DROPPED (B171).
+pub fn enqueue_swap<R>(
+    mut a_callback: impl FnMut() -> R,
+    queue_then: impl FnOnce(&mut dyn FnMut() -> R) -> u64,
+    queue_catch: impl FnOnce(u64) -> u64,
+    set_queue: impl FnOnce(u64),
+) -> u64 {
+    // JS: const swap = this.#swapQueue.then(aCallback); — the
+    // callback registers on the queue (the scheduling is
+    // host-side).
+    let swap = queue_then(&mut a_callback);
+    // JS: this.#swapQueue = swap.catch(console.error); — the
+    // catch chain keeps the queue alive; the state write rides
+    // the seam.
+    let next_queue = queue_catch(swap);
+    set_queue(next_queue);
+    // JS: return swap; — the ORIGINAL handle returns.
+    swap
+}
+
+/// Clean-room port: the in-flight swap guard
+/// (`async #withTabSwapInFlight(aOurTab, aCallback)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:793-800`, Q2120
+/// — size 8): the #inflightSwapTabs.add leg (:127 — `new Set()`
+/// — host-side state) + the callback leg + the FINALLY delete
+/// leg (the delete ALWAYS runs — the try/finally mirror; the
+/// EXCEPTION path — the callback throwing — is host-wired, the
+/// B228 try-catch-host-wired precedent) + the callback result
+/// FLOWS OUT (the await models as the sequential call — the
+/// B224 convention). aOurTab.id — a PLAIN read (a value — NOT a
+/// leg; the B237 precedent). Legs: 3 in the EXACT order
+/// (add→callback→delete) (probe b239_probe.js P2 witnesses).
+/// The leading-`#` convention is DROPPED (B171).
+pub fn with_tab_swap_in_flight<R>(
+    tab_id: u64,
+    mut add_inflight: impl FnMut(u64),
+    mut a_callback: impl FnMut() -> R,
+    mut delete_inflight: impl FnMut(u64),
+) -> R {
+    // JS: this.#inflightSwapTabs.add(aOurTab.id);
+    add_inflight(tab_id);
+    // JS: try { return await aCallback(); } finally { ... }
+    // — the callback runs; its result is held for the finally.
+    let result = a_callback();
+    // JS: this.#inflightSwapTabs.delete(aOurTab.id); — the
+    // FINALLY leg ALWAYS runs (the delete BEFORE the result
+    // flows out).
+    delete_inflight(tab_id);
+    result
+}

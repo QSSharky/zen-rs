@@ -6084,3 +6084,62 @@
 - **Бэкап**: pre_b238_20261218_1009 (zen_window_sync.rs +
   mod.rs + доки + RESTORE_HEAD 291bc38 — ДО правок; порядок
   шагов выдержан).
+
+## B239 (2026-12-18): ZenWindowSync.sys.mjs swap-пара Q2119+Q2120 — 2 порта / 2 файла (СУЩЕСТВУЮЩИЙ модуль zen_window_sync.rs + mod.rs re-export; :780/:793)
+
+- **Порты**: 2 порта DONE — размеры 6/8 (swap-механика
+  docshell-обменов: Promise-очередь + in-flight Set — medium
+  async-Promise правило «1–2 за итерацию» — QUESTIONS #34);
+  порты добавлены в существующий src/zen/sessionstore/
+  zen_window_sync.rs (прецеденты B238: Q2112/Q2113/Q2118);
+  mod.rs re-export расширен (2 fn). enqueue_swap (:780 —
+  generic R: queue_then-шов (колбэк РЕГИСТРИРУЕТСЯ —
+  планировка host-side) + queue_catch-шов (swap.catch(
+  console.error) — ambient-обработчик host-side; КОММЕНТАРИЙ
+  «Keep the queue running if a swap throws» = ПОВЕДЕНИЕ —
+  очередь НИКОГДА не встаёт на rejected swap) + set_queue-шов
+  (STATE-запись #swapQueue :108 — host-side) + return swap —
+  ВОЗВРАЩАЕТСЯ ИСХОДНЫЙ swap-хендл НЕ catch-цепочка; ноги 3:
+  then→catch→setQueue). with_tab_swap_in_flight (:793 — add-
+  нога (#inflightSwapTabs.add :127 new Set() — host-side
+  state) + callback-нога + FINALLY delete-нога (delete
+  ВСЕГДА — try/finally-зеркало; путь исключений host-wired —
+  B228-прецедент) + результат callback'a вытекает (await =
+  последовательный вызов — B224-конвенция); aOurTab.id —
+  PLAIN-чтение значением; ноги 3: add→callback→delete).
+- **ASYNC-PROMISE СЕМЬЯ**: sync-port-конвенция (B224/B228) —
+  Promise-обёртка host-side; порт моделирует реальную
+  последовательность ног; generic R обоих портов (enqueue_swap
+  результат не трогает — Promise-дело host-side;
+  with_tab_swap_in_flight — вытекает наружу).
+- **DEFERRED (QUESTIONS #34)**: остаток ZenWindowSync — Q2106
+  observe + Q2107 handleEvent + Q2111 handleNextEvent (event-
+  dispatch; Q2110 reflection+throw — сложно); Q2100
+  onWindowBeforeShow (s=62) и Q2102 onSessionStore-
+  Initialized (s=37), Q2136 setPinnedTabState (s=20), Q2114
+  syncItemWithOriginal (s=58) — medium/complex; Q2116/Q2117
+  также medium/complex; Q2130 getActiveTabFromOtherWindows
+  (filter-default lambda); Q2101 maybeTriggerInitialTabSync
+  (on_TabOpen Q1283 коллизия-DEFER + async .then).
+- **Врата B239** (префикс «балка» перед каждым пунктом —
+  тридцать третья структура): балка fmt чист + fmt --check;
+  балка check 119 (нулевая дельта); балка clippy 192 по
+  конвенции (нулевая дельта СРАЗУ — без самофиксов); балка
+  suite 7630/0 (962 бинов); балка audit ×3 identical +2 флипа
+  (ровно 2 up, 0 down); балка cp 47.08%; балка audit 3
+  allowed + deny ok; балка network 0 + self-test ok; балка
+  originals 0/0; балка deepscan UNIQ==baseline8 + bad пусто;
+  балка dup default 0; балка --check-function ×2 — выходы
+  нулевые, дублей не выявлено.
+- **Проба**: b239_probe.js (Node v24) — PROBE_OK сразу (две
+  модели: then→catch→setQueue + return; add→callback→delete +
+  результат; purity-руки с wrapping_add — урок 5).
+- **Уроки**: (1) generic R у швов-колбэков — типизация
+  &mut dyn FnMut() -> R через generic-параметр порта (без
+  dynamic-трюков); (2) async-порты medium-правила — 1–2 порта
+  за итерацию легитимны (прецедент B239); (3) state-записи
+  (#swapQueue/#inflightSwapTabs) — шов-ноги с документированным
+  host-side состоянием (:108/:127).
+- **Бэкап**: pre_b239_20261218_1019 (zen_window_sync.rs +
+  mod.rs + доки + RESTORE_HEAD 03e0d4e — ДО правок; шаги
+  процедуры — шаг в шаг).
