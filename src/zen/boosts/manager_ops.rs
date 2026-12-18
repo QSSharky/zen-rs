@@ -2193,3 +2193,106 @@ pub fn make_boost_active_for_domain(
     //     DONE notify() port COMPOSED DIRECTLY — the B246 precedent).
     notify(notify_observers);
 }
+
+// --- B298: toggleBoostActiveForDomain (Q0546, ZenBoostsManager.sys.mjs:
+// --- 423-445) — the activator SIBLING of Q0545 (B297): the SAME
+// --- cluster + the SAME seam shapes + the toggle branch (activeBoostId
+// --- === id → OFF / else → ON); the THREE tail legs are INSIDE the
+// --- has guard (the Q0545 DIFFERENTIAL — there they were UNCONDITIONAL).
+
+/// Clean-room port: the domain-boost activeness toggler
+/// (`toggleBoostActiveForDomain(domain, id)`,
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:423-445`, Q0546 — size 23,
+/// SYNC; JSDoc `:417-422` "@param {string} domain The target domain
+/// @param {string} id The target boost id"; public method): the nested
+/// guards (`#getDomainEntry` presence THEN `boostEntries.has(id)`)
+/// around the TOGGLE branch — `activeBoostId === id` → OFF
+/// (`activeBoostId = null` + notify `{ id: null }`) ELSE ON
+/// (`activeBoostId = id` + notify `{ id }`) — then the THREE tail legs
+/// (writeToDisk, syncBoostToBackend, notify) INSIDE the has guard (the
+/// Q0545 DIFFERENTIAL — there the tail was UNCONDITIONAL). SEAMS (the
+/// B297 Q0545 shapes REUSED + the new toggle read): `get_domain_entry`
+/// ← `this.#getDomainEntry(domain)` (the Q0532 DONE port :301 — the
+/// presence guard — the bool return mirrors `if (domainEntry)`);
+/// `has_boost` ← `domainEntry.boostEntries.has(id)` (the member read —
+/// the raw falsy id rides — U3); `get_active_boost_id` ←
+/// `domainEntry.activeBoostId` (the NEW toggle read — the host
+/// re-resolves the entry — caller state); `set_active_boost_id` ←
+/// `domainEntry.activeBoostId = null/id` (the WRITE — caller state);
+/// `notify_active_change` ← `Services.obs.notifyObservers(null,
+/// "zen-boosts-active-change", { id: null }/{ id })` (the THREE-arg
+/// data form — the B297 seam REUSED — the subject None (K1), the topic
+/// «zen-boosts-active-change» PORT-OWNED VERBATIM, the data `{ id }`
+/// HOST-SIDE-built — the id rides raw — the `{ id: null }` variant for
+/// the OFF branch); `write_to_disk` ← `this.#writeToDisk(this
+/// .registeredDomains)` (the Q0557 DONE port — OPAQUE FnOnce());
+/// `sync_boost_to_backend` ← `this.#syncBoostToBackend(domain)` (the
+/// B296 Q0525 DONE seam — the host bridge wires it); `notify_observers`
+/// ← `this.notify()` (the Q0550 DONE notify() port COMPOSED DIRECTLY —
+/// the B246 precedent). The `===` STRICT comparison rides the
+/// `Option<&str>` equality (the Option PartialEq mirror — null===null
+/// true, string===string content-equality — probe T5 matrix). The
+/// domain + id are the RAW `Option<&str>` (the load-position RAW
+/// precedent). QUIRKS (probe b298_probe.js 12/12 pins): (1) the tail
+/// legs are INSIDE the has guard — entry-absent → ZERO legs (probe T3),
+/// has-false → the branch + tail SKIPPED (probe T4 — the Q0545
+/// DIFFERENTIAL); (2) the `===` STRICT matrix — null===null OFF (T5a),
+/// "a"!=="b" ON (T5b), null!=="a" ON (T5c); (3) the data variant —
+/// OFF→`{ id: null }`, ON→`{ id }` (probe T6); (4) the NULL domain +
+/// NULL id ride VERBATIM (probe T7); (5) the return is UNDEFINED (probe
+/// T9); (6) the tail order — write THEN sync THEN notify (probe T10 —
+/// the source order :440/:441/:442). Probe pins (/tmp/opencode/
+/// b298_probe.js T1-T10; Node v24 host-language reimplementation; NOT
+/// original-code runs).
+#[allow(clippy::too_many_arguments)]
+pub fn toggle_boost_active_for_domain(
+    domain: Option<&str>,
+    id: Option<&str>,
+    get_domain_entry: impl FnOnce(Option<&str>) -> bool,
+    has_boost: impl FnOnce(Option<&str>) -> bool,
+    get_active_boost_id: impl FnOnce() -> Option<String>,
+    set_active_boost_id: impl FnOnce(Option<&str>),
+    notify_active_change: impl FnOnce(Option<u64>, &str, Option<&str>),
+    write_to_disk: impl FnOnce(),
+    sync_boost_to_backend: impl FnOnce(Option<&str>),
+    notify_observers: impl FnOnce(Option<u64>, &str),
+) {
+    // JS: const domainEntry = this.#getDomainEntry(domain);
+    // JS: if (domainEntry) { — the PRESENCE guard (entry-absent → ZERO
+    //     legs — quirk 1, probe T3).
+    if get_domain_entry(domain) {
+        // JS: if (domainEntry.boostEntries.has(id)) { — the member
+        //     read (the raw falsy id rides — U3; has-false → the branch
+        //     + tail SKIPPED — quirk 1, probe T4).
+        if has_boost(id) {
+            // JS: if (domainEntry.activeBoostId === id) { — the ===
+            //     STRICT comparison (the Option<&str> equality mirror —
+            //     quirk 2, probe T5).
+            if get_active_boost_id().as_deref() == id {
+                // JS: domainEntry.activeBoostId = null; — the OFF
+                //     branch (the WRITE — caller state).
+                set_active_boost_id(None);
+                // JS: Services.obs.notifyObservers(null,
+                //     "zen-boosts-active-change", { id: null }); — the
+                //     OFF data variant `{ id: null }` (quirk 3, probe T6).
+                notify_active_change(None, "zen-boosts-active-change", None);
+            } else {
+                // JS: domainEntry.activeBoostId = id; — the ON branch.
+                set_active_boost_id(id);
+                // JS: Services.obs.notifyObservers(null,
+                //     "zen-boosts-active-change", { id }); — the ON data
+                //     variant `{ id }` (the id rides raw).
+                notify_active_change(None, "zen-boosts-active-change", id);
+            }
+            // JS: this.#writeToDisk(this.registeredDomains); — INSIDE
+            //     the has guard (the Q0545 DIFFERENTIAL — quirk 1).
+            write_to_disk();
+            // JS: this.#syncBoostToBackend(domain); — INSIDE the has
+            //     guard (the B296 Q0525 seam).
+            sync_boost_to_backend(domain);
+            // JS: this.notify(); — INSIDE the has guard (the Q0550 DONE
+            //     notify() port COMPOSED DIRECTLY — the B246 precedent).
+            notify(notify_observers);
+        }
+    }
+}
