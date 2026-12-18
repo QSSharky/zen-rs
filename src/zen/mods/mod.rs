@@ -4,6 +4,7 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod lib;
+pub mod lifecycle;
 pub mod marketplace;
 pub mod marketplace_child;
 pub mod marketplace_parent;
@@ -13,6 +14,13 @@ pub use lib::{
     get_stylesheet_path_for_mod, handle_disable_mods, mods_data_file, mods_root_path,
     style_sheet_path, update_pref, ZenMods,
 };
+// (NOTE — B242: the twin canonical names `enable_mod`/`disable_mod`
+// in lifecycle.rs are NOT re-exported at the mods level —
+// marketplace.rs already carries them (the gZenMarketplaceManager
+// ports of zen-settings.js:173-183, Q0010/Q0011 — the boosts
+// get_element_by_id precedent); the lifecycle twins are reached by
+// the FULL path zen::mods::lifecycle::enable_mod / ::disable_mod.)
+pub use lifecycle::{is_mod_installed, update_mods};
 pub use marketplace::{
     build_mods_list, check_for_theme_updates, check_for_update_click, disable_mod, enable_mod,
     export_themes, import_themes, init, init_disable_all, init_import_export, mods_list, observe,

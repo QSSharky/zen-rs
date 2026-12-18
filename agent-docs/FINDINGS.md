@@ -6272,3 +6272,81 @@
 - **Бэкап**: pre_b241_20261218_1042 (manager_ops.rs +
   boosts/mod.rs + доки + RESTORE_HEAD 234c3aa — ДО правок;
   порядок шагов не нарушен).
+
+## B242 (2026-12-18): ZenMods.mjs mod-data lifecycle квадрат Q2033+Q2034+Q2035+Q2040 — 4 порта / 2 файла (НОВЫЙ семейный модуль lifecycle.rs + mod.rs re-export ×2; :598/:609/:620/:708)
+
+- **Порты**: 4 порта DONE — размеры 10/10/8/4 (ядро
+  «mod-data lifecycle» :598–:708 — QUESTIONS #37); порты
+  размещены в НОВОМ семейном модуле src/zen/mods/lifecycle.rs
+  (первый прогон dup-гейта поймал per-file коллизию: scaffold-
+  мок-методы в impl ZenMods уже носят те же канонные имена
+  ВНУТРИ lib.rs — детектор `scan_rs` помечает повтор канонного
+  `fn NAME` в ОДНОМ файле; семейный модуль снимает коллизию —
+  прецедент split-модулей marketplace. mods/mod.rs расширен pub mod
+  lifecycle + re-export is_mod_installed + update_mods (твины
+  СОЗНАТЕЛЬНО не включены — NOTE-комментарий). enable_mod
+  (:598 — 4 ноги: getMods-шов (Q2024 complex — unported-
+  covering) → console.warn-нога с VERBATIM-шаблоном
+  «[ZenMods]: Enabling mod {}» (порт-собственный, имя —
+  PLAIN-аргумент) → мутация-нога mod.enabled=true (прецедент
+  w-seam B240) → writeJSON-нога (modsDataFile PLAIN); ноги 4) +
+  disable_mod (:609 — ТОЧНОЕ ЗЕРКАЛО: шаблон «Disabling» +
+  мутация false; ноги 4) + update_mods (:620 — falsy-guard:
+  None зеркалит undefined/null (JS default-параметр); ЛЮБАЯ
+  карта ВКЛЮЧАЯ пустую (JS-объекты truthy) — пропускает
+  fallback; write + checkForModChanges (Q2038-шов); ноги
+  3/2) + is_mod_installed (:708 — ?. chain: get_mods-шов
+  Option (None — null-результат) → 1 нога (read НЕ
+  выполняется) + false; Some → read_mod_entry-шов → None =
+  absent/falsy-запись (Boolean-зеркало is_some())); ноги 1/2).
+- **NAME TWIN ×2**: enable_mod/disable_mod — marketplace.rs
+  УЖЕ flat-экспортирует те же канонные имена (порты
+  gZenMarketplaceManager из zen-settings.js:173-183,
+  Q0010/Q0011 — тест-бины ЗАНЯТЫ); резолв по прецеденту
+  boosts get_element_by_id: lifecycle-твины НЕ re-export'ятся
+  на уровне mods — канонный путь zen::mods::lifecycle::*;
+  тест-бины полный путь; имена бинов zen_mods_lifecycle_*
+  (дескриптор кластера; шире «zen_mods_» НЕ добавлять —
+  легаси-твины содержат forbidden-паттерны).
+- **cp-дельта НУЛЬ**: compare-progress 1256/92/1040/1603 —
+  БЕЗ сдвига (имена update_mods/is_mod_installed уже считались
+  через мок-методы impl ZenMods; твины не re-export'ятся) —
+  флипы идут через цитации (DONE +4).
+- **DEFERRED (QUESTIONS #37)**: остаток ZenMods — removeMod
+  (Q2032 — s=17: options-объект + default-параметр + условный
+  trigger-хвост) / checkForModChanges (Q2038 — s=19: цикл +
+  try-catch) / triggerModsUpdate (Q2036 — s=6 complex ffi) /
+  installMod (Q2037 — s=24 medium) / requestMod (Q2039 — s=26
+  medium) / getMods (Q2024 — s=28 complex ffi).
+- **Врата B242** (префикс «шпангоут» перед каждым пунктом —
+  тридцать шестая структура): шпангоут fmt чист + fmt --check;
+  шпангоут check 119 (нулевая дельта); шпангоут clippy 192 по
+  конвенции (нулевая дельта СРАЗУ — без самофиксов); шпангоут
+  suite 7732/0 (974 бинов); шпангоут audit ×3 identical +4
+  флипа (ровно 4 up, 0 down); шпангоут cp 47.31% (без сдвига —
+  имена через моки/твины); шпангоут audit 3 allowed + deny ok;
+  шпангоут network 0 + self-test ok; шпангоут originals 0/0;
+  шпангоут deepscan UNIQ==baseline8 + bad пусто; шпангоут dup
+  default 0 (первый прогон поймал per-file коллизию свободных
+  портов с scaffold-моками в lib.rs — переезд в семейный модуль;
+  второй прогон чист); шпангоут --check-function ×4 — выходы
+  нулевые, счёт дублей нулевой.
+- **Проба**: b242_probe.js (Node v24) — PROBE_OK после двух
+  фиксов (остаток «true ? enabled : false» в модели + счёт ног
+  absent-случая).
+- **Уроки**: (1) twin-префикс тест-бинов — дескриптор кластера
+  (zen_mods_lifecycle_), НЕ широкий модульный префикс: легаси-
+  тесты с тем же префиксом могут содержать forbidden-паттерны;
+  (2) мок-методы impl-структур уже «занимают» имя для
+  name-подсчёта — cp-дельта нуля при флипах через цитации; (3)
+  ?. chain — Option-шов getMods + отдельный read-шов
+  (short-circuit: read НЕ выполняется при None); (4) PER-FILE
+  dup-детектор — scaffold-мок в impl «занимает» канонное имя
+  ВНУТРИ файла → порты методов ZenMods идут в семейный модуль
+  (lifecycle.rs), НЕ в lib.rs; будущие порты removeMod /
+  checkForModChanges / installMod / requestMod / getMods /
+  triggerModsUpdate — также в семейный модуль (моки всех шести
+  держат те же имена).
+- **Бэкап**: pre_b242_20261218_1055 (lib.rs + mods/mod.rs +
+  доки + RESTORE_HEAD 9e36123 — ДО правок; порядок шагов не
+  нарушен).
