@@ -722,3 +722,271 @@ pub fn serialize_signature(
     let view_box = get_view_box(svg);
     Some(SerializedSignature { view_box, paths })
 }
+
+// --- B259: the signature quartet — the drawing family of the Q0437
+// --- DONE signatureMouseUp (B253) + the Q0434/Q0435/Q0440 signature
+// --- ports (B255/B257); Q0419 drawSignature rides the ReceiveDialog→
+// --- share_dialog import-path affinity (the Q0418/Q0420 precedent).
+
+/// Clean-room port: the signature stroke starter (`signatureMouseDown
+/// (event)` — `src/zen/boosts/ZenBoostShareDialog.mjs:398`, Q0436 —
+/// size 17, SYNC): `if (this.isRemovingSignature) { return; } const svg
+/// = this.$(".zbs-signature"); const coords = this.mouseToSignatureCoords
+/// (event); this.points = [coords]; const path = this.doc
+/// .createElementNS("http://www.w3.org/2000/svg", "path"); path
+/// .setAttribute("d", `M${coords.x} ${coords.y}`); path.setAttribute
+/// ("fill", "none"); path.setAttribute("stroke-linecap", "round"); path
+/// .setAttribute("stroke-linejoin", "round"); svg.appendChild(path);
+/// this.currentSignaturePath = path; this.hasSignature = true;
+/// this.updatePaneButtonStyle();` — the GUARD is the isRemovingSignature
+/// flag (SILENT return, probe S1); the coords leg rides the DONE
+/// mouseToSignatureCoords port (the host wires it — the (f64, f64) pair
+/// carrier per the DONE distance/build_smooth_path signatures); the
+/// points write = the SINGLE-entry array [coords] (probe S6); the SVG
+/// namespace URI + «path» tag VERBATIM (probe S3); the «d» template
+/// `M${x} ${y}` VERBATIM PORT-SIDE — the number coercion agrees (Rust
+/// f64 Display == JS number-to-string for the integer/NaN spreads —
+/// probe S2b/S4); the THREE attribute literals VERBATIM (probe S5);
+/// the tail: currentSignaturePath write → hasSignature true →
+/// updatePaneButtonStyle (the B255 on_left_pane_button_click seam —
+/// probe S6b); the null-result THROWS in JS (the host precondition).
+/// NAME NOTE: the B255 init_signature carries SAME-NAMED seam parameters
+/// (signature_mouse_down/up/move) — the parameter shadow is scoped to
+/// those fn bodies (the append_code B254 precedent).
+#[allow(clippy::too_many_arguments)]
+pub fn signature_mouse_down(
+    is_removing_signature: bool,
+    svg: u64,
+    mouse_to_signature_coords: impl FnOnce() -> (f64, f64),
+    set_points: impl FnOnce(&[(f64, f64)]),
+    create_element_ns: impl FnOnce(&str, &str) -> u64,
+    mut set_attribute: impl FnMut(u64, &str, &str),
+    append_child: impl FnOnce(u64, u64),
+    set_current_signature_path: impl FnOnce(u64),
+    set_has_signature: impl FnOnce(bool),
+    update_pane_button_style: impl FnOnce(),
+) {
+    // JS: if (this.isRemovingSignature) { return; } — the GUARD, SILENT
+    // (probe S1).
+    if is_removing_signature {
+        return;
+    }
+    // JS: const coords = this.mouseToSignatureCoords(event); — the DONE
+    // port (the host wires it; the (f64, f64) pair carrier).
+    let coords = mouse_to_signature_coords();
+    // JS: this.points = [coords]; — the SINGLE-entry array (probe S6).
+    set_points(&[coords]);
+    // JS: const path = this.doc.createElementNS("http://www.w3.org/2000/
+    //     svg", "path"); — the namespace URI + tag VERBATIM (probe S3).
+    let path = create_element_ns("http://www.w3.org/2000/svg", "path");
+    // JS: path.setAttribute("d", `M${coords.x} ${coords.y}`); — the
+    // template VERBATIM port-side (probe S2b/S4).
+    set_attribute(path, "d", &format!("M{} {}", coords.0, coords.1));
+    // JS: path.setAttribute("fill", "none"); — VERBATIM (probe S5).
+    set_attribute(path, "fill", "none");
+    // JS: path.setAttribute("stroke-linecap", "round"); — VERBATIM.
+    set_attribute(path, "stroke-linecap", "round");
+    // JS: path.setAttribute("stroke-linejoin", "round"); — VERBATIM.
+    set_attribute(path, "stroke-linejoin", "round");
+    // JS: svg.appendChild(path);
+    append_child(svg, path);
+    // JS: this.currentSignaturePath = path;
+    set_current_signature_path(path);
+    // JS: this.hasSignature = true;
+    set_has_signature(true);
+    // JS: this.updatePaneButtonStyle(); — the B255 seam (probe S6b).
+    update_pane_button_style();
+}
+
+/// Clean-room port: the signature stroke extender (`signatureMouseMove
+/// (event)` — `src/zen/boosts/ZenBoostShareDialog.mjs:421`, Q0438 —
+/// size 14, SYNC): `if (!this.currentSignaturePath || this.isRemoving
+/// Signature) { return; } const coords = this.mouseToSignatureCoords
+/// (event); const last = this.points[this.points.length - 1]; if (!last
+/// || this.distance(coords, last) > 2) { this.points.push(coords);
+/// this.currentSignaturePath.setAttribute("d", this.buildSmoothPath
+/// (this.points)); }` — the DISJUNCTIVE guard (null path OR removing —
+/// SILENT, probe V1/V2); the `last` read = the points tail (the
+/// (f64, f64) pair carrier — the DONE distance/build_smooth_path
+/// signature family); the INNER guard: no last OR distance > 2 — the
+/// THRESHOLD 2 literal + the STRICT > (probe V6 boundary: dist == 2 →
+/// NO push); the distance leg = the DONE distance port DIRECT (the
+/// same-module pure math — hypot); the push + the «d» attribute via
+/// the DONE build_smooth_path port DIRECT (the post-push list — the
+/// empty-input None branch is UNREACHABLE after the push, the expect
+/// documents the JS-throws contract); the points carrier rides as
+/// &mut Vec (the B253 signature_mouse_up &mut-carrier precedent).
+pub fn signature_mouse_move(
+    current_signature_path: Option<u64>,
+    is_removing_signature: bool,
+    points: &mut Vec<(f64, f64)>,
+    mouse_to_signature_coords: impl FnOnce() -> (f64, f64),
+    set_attribute: impl FnOnce(u64, &str, &str),
+) {
+    // JS: if (!this.currentSignaturePath || this.isRemovingSignature) {
+    //     return; } — the DISJUNCTIVE guard, SILENT (probe V1/V2).
+    if current_signature_path.is_none() || is_removing_signature {
+        return;
+    }
+    // JS: const coords = this.mouseToSignatureCoords(event); — the DONE
+    // port (the host wires it).
+    let coords = mouse_to_signature_coords();
+    // JS: const last = this.points[this.points.length - 1]; — the tail
+    // read (copied — the (f64, f64) pair carrier; no lingering borrow).
+    let last = points.last().copied();
+    // JS: if (!last || this.distance(coords, last) > 2) { — the inner
+    // guard: the DONE distance port DIRECT; the threshold 2 + the
+    // STRICT > (probe V4/V5/V6).
+    let proceed = match last {
+        None => true,
+        Some(last) => distance(coords, last) > 2.0,
+    };
+    if proceed {
+        // JS: this.points.push(coords);
+        points.push(coords);
+        // JS: this.currentSignaturePath.setAttribute("d", this
+        //     .buildSmoothPath(this.points)); — the DONE build_smooth_path
+        // port DIRECT on the POST-push list; the None branch is
+        // UNREACHABLE (the push guarantees ≥1 — the JS would THROW on
+        // empty; the expect documents the contract).
+        let smooth = build_smooth_path(points).expect(
+            "build_smooth_path: the points list is non-empty after the push (the JS would THROW on empty input)",
+        );
+        // The guard passed — the path handle is present (Copy).
+        let path =
+            current_signature_path.expect("the disjunctive guard passed — the path handle is Some");
+        set_attribute(path, "d", &smooth);
+    }
+}
+
+/// Clean-room port: the signature resetter (`resetSignature()` —
+/// `src/zen/boosts/ZenBoostShareDialog.mjs:436`, Q0439 — size 20,
+/// SYNC): `if (this.isRemovingSignature) { return; } const svg = this
+/// .$(".zbs-signature"); const strokeLength = this.getSignatureLength();
+/// svg.style.setProperty("--stroke-length", strokeLength); svg.style
+/// .setProperty("--stroke-offset", -strokeLength); svg.classList.add
+/// ("zbs-stroke-out"); this.isRemovingSignature = true; this.win
+/// .setTimeout(() => { svg.replaceChildren(); this.points = [];
+/// this.currentSignaturePath = null; this.hasSignature = false;
+/// this.isRemovingSignature = false; svg.classList.remove("zbs-stroke
+/// -out"); this.updatePaneButtonStyle(); }, 1000);` — the GUARD
+/// (SILENT, probe R1); the strokeLength leg = the Q0440 DONE
+/// getSignatureLength port (the host wires it); the TWO CSS property
+/// literals VERBATIM («--stroke-length»/«--stroke-offset» — probe R3);
+/// the offset = the NEGATION port-side (probe R4); the value coercion:
+/// the implicit JS ToString rides PORT-SIDE (the to_string model — the
+/// B256 textContent precedent); the class literal «zbs-stroke-out»
+/// VERBATIM (probe R5); the removing-flag write BEFORE the setTimeout
+/// (probe R6); the setTimeout Box-closure precedent (the B255
+/// request_animation_frame/folders_ops — the delay 1000 VERBATIM); the
+/// DEFERRED callback: SEVEN legs in source order (replaceChildren →
+/// points [] → path null → has false → removing false → classRemove →
+/// updateStyle — probe R5).
+#[allow(clippy::too_many_arguments)]
+pub fn reset_signature(
+    is_removing_signature: bool,
+    svg: u64,
+    get_signature_length: impl FnOnce() -> f64,
+    mut set_style_property: impl FnMut(u64, &str, String),
+    class_list_add: impl FnOnce(u64, &str),
+    set_is_removing_signature: impl FnOnce(bool),
+    set_timeout: impl FnOnce(Box<dyn FnOnce() + 'static>, f64),
+    replace_children: impl FnOnce(u64) + 'static,
+    set_points_empty: impl FnOnce() + 'static,
+    set_current_signature_path_null: impl FnOnce() + 'static,
+    set_has_signature_false: impl FnOnce() + 'static,
+    set_is_removing_signature_reset: impl FnOnce() + 'static,
+    class_list_remove: impl FnOnce(u64, &str) + 'static,
+    update_pane_button_style: impl FnOnce() + 'static,
+) {
+    // JS: if (this.isRemovingSignature) { return; } — the GUARD, SILENT
+    // (probe R1).
+    if is_removing_signature {
+        return;
+    }
+    // JS: const strokeLength = this.getSignatureLength(); — the Q0440
+    // DONE port (the host wires it).
+    let stroke_length = get_signature_length();
+    // JS: svg.style.setProperty("--stroke-length", strokeLength); — the
+    // literal VERBATIM; the implicit ToString coercion port-side.
+    set_style_property(svg, "--stroke-length", stroke_length.to_string());
+    // JS: svg.style.setProperty("--stroke-offset", -strokeLength); —
+    // the NEGATION port-side (probe R4).
+    set_style_property(svg, "--stroke-offset", (-stroke_length).to_string());
+    // JS: svg.classList.add("zbs-stroke-out"); — VERBATIM (probe R5).
+    class_list_add(svg, "zbs-stroke-out");
+    // JS: this.isRemovingSignature = true; — BEFORE the setTimeout
+    // (probe R6).
+    set_is_removing_signature(true);
+    // JS: this.win.setTimeout(() => { ... }, 1000); — the Box-closure
+    // precedent (the B255 rAF/folders_ops); the delay VERBATIM.
+    set_timeout(
+        Box::new(move || {
+            // JS: svg.replaceChildren(); — FIRST deferred leg.
+            replace_children(svg);
+            // JS: this.points = [];
+            set_points_empty();
+            // JS: this.currentSignaturePath = null;
+            set_current_signature_path_null();
+            // JS: this.hasSignature = false;
+            set_has_signature_false();
+            // JS: this.isRemovingSignature = false;
+            set_is_removing_signature_reset();
+            // JS: svg.classList.remove("zbs-stroke-out"); — VERBATIM.
+            class_list_remove(svg, "zbs-stroke-out");
+            // JS: this.updatePaneButtonStyle(); — LAST deferred leg.
+            update_pane_button_style();
+        }),
+        1000.0,
+    );
+}
+
+/// Clean-room port: the signature redrawer (`drawSignature({ viewBox,
+/// paths })` — `src/zen/boosts/ZenBoostReceiveDialog.mjs:103`, Q0419 —
+/// size 15, SYNC): `const svg = this.$(".zbs-signature"); svg
+/// .setAttribute("viewBox", viewBox); for (const d of paths) { const
+/// path = this.doc.createElementNS("http://www.w3.org/2000/svg", "path");
+/// path.setAttribute("d", d); path.setAttribute("fill", "none"); path
+/// .setAttribute("stroke-linecap", "round"); path.setAttribute("stroke
+/// -linejoin", "round"); svg.appendChild(path); }` — the ReceiveDialog
+/// port rides the share_dialog import-path affinity (the Q0418/Q0420
+/// precedent); the parameter is the Q0435 SerializedSignature CARRIER
+/// (the JSDoc type { viewBox, paths } — the serialize→draw producer/
+/// consumer pair); the «viewBox» attribute FIRST (probe D1); the NULL
+/// viewBox coercion: the DOM ToString of null → the «null» STRING —
+/// modeled PORT-SIDE (the unwrap_or quirk — FINDINGS); the per-path
+/// SIX-leg block in source order (ns → d → fill → linecap → linejoin →
+/// append — probe D2); the SVG namespace URI + «path» VERBATIM (probe
+/// D3); the attribute literals VERBATIM (probe D4); the empty paths →
+/// the viewBox leg ONLY (probe D6).
+pub fn draw_signature(
+    signature: &SerializedSignature,
+    svg: u64,
+    mut create_element_ns: impl FnMut(&str, &str) -> u64,
+    mut set_attribute: impl FnMut(u64, &str, &str),
+    mut append_child: impl FnMut(u64, u64),
+) {
+    // JS: svg.setAttribute("viewBox", viewBox); — the null→«null» DOM
+    // ToString coercion modeled PORT-SIDE (probe D1/D5).
+    set_attribute(
+        svg,
+        "viewBox",
+        signature.view_box.as_deref().unwrap_or("null"),
+    );
+    // JS: for (const d of paths) {
+    for d in &signature.paths {
+        // JS: const path = this.doc.createElementNS("http://www.w3.org/
+        //     2000/svg", "path"); — VERBATIM (probe D3).
+        let path = create_element_ns("http://www.w3.org/2000/svg", "path");
+        // JS: path.setAttribute("d", d);
+        set_attribute(path, "d", d);
+        // JS: path.setAttribute("fill", "none"); — VERBATIM (probe D4).
+        set_attribute(path, "fill", "none");
+        // JS: path.setAttribute("stroke-linecap", "round"); — VERBATIM.
+        set_attribute(path, "stroke-linecap", "round");
+        // JS: path.setAttribute("stroke-linejoin", "round"); — VERBATIM.
+        set_attribute(path, "stroke-linejoin", "round");
+        // JS: svg.appendChild(path);
+        append_child(svg, path);
+    }
+}
