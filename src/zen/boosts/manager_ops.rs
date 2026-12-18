@@ -1517,3 +1517,202 @@ pub fn receive_boost(
     // JS: return args.added; — the SAME written state (probe R1/R5).
     added
 }
+
+// --- B265: the ZenBoostsManager disk/clear pair (Q0557/Q0547)
+// --- (user-confirmed «Manager-пара»; the sibling add/remove pair
+// --- lives at :1275/:1327 — B251).
+
+/// Per-key written state of the clear unit (Q0547): `Some` = the
+/// clear FIRED for that key (the final list for the host to apply —
+/// the B251 written-state convention); `None` = the mode gate SKIPPED
+/// the key (the list unchanged — the JS assignment never ran).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ClearZapOutcome {
+    /// The `zapSelectors` key — `Some` when `mode !== "focus"`.
+    pub zap_selectors: Option<Vec<String>>,
+    /// The `focusSelectors` key — `Some` when `mode !== "zap"`.
+    pub focus_selectors: Option<Vec<String>>,
+}
+
+/// Clean-room port: the active-boost selector clearer
+/// (`clearZapSelectorsForActive(domain, mode = null, selectors =
+/// null)` — `src/zen/boosts/ZenBoostsManager.sys.mjs:454`, Q0547 —
+/// size 22, SYNC): the SIBLING of the B251 add/remove pair — the
+/// SAME falsy guard with the SAME `ZAP_ACTIVE_NULL_ERROR` message
+/// (the constant doc :1244-1248 already names this guard); the
+/// loadActiveBoostFromStore chain (Q0541 DONE) is host-wired — the
+/// seam yields the resolved handle (the B251 form); the updateBoost
+/// leg (Q0549 DONE) receives the SAME handle (probe X1). The TWO
+/// default parameters `mode = null`/`selectors = null` model as
+/// `Option` (None = the JS null; the comparisons are
+/// `Option`-vs-`Some(literal)` — probe X2/X3: the mode gates SKIP
+/// keys). The clear LAMBDA (`:461-466`) is a PURE computation —
+/// `selectors` truthy (Some) → the `?? []`-defaulted CURRENT list
+/// filtered by `!selectors.includes(entry)` (MEMBERSHIP — EVERY
+/// occurrence removed, probe X4: duplicates included); `selectors`
+/// null (None) → the EMPTY list (probe X1). The current lists ride
+/// as PARAMETERS (the host-extract convention; None = the undefined
+/// field → the `?? []` default port-side — probe X5). The key
+/// literals «zapSelectors»/«focusSelectors» are the gate KEYS — the
+/// per-key outcome rides in the RETURNED carrier (the JS assigns
+/// `boostData[key]` in place — the written-state model). The leg
+/// order: load → guard → the TWO gated computations → updateBoost
+/// (probe X6: the load leg FIRES before the guard). Probe
+/// b265_probe.js X1–X7.
+#[allow(clippy::too_many_arguments)]
+pub fn clear_zap_selectors_for_active(
+    domain: Option<&str>,
+    mode: Option<&str>,
+    selectors: Option<Vec<String>>,
+    zap_selectors: Option<Vec<String>>,
+    focus_selectors: Option<Vec<String>>,
+    console_error: impl FnOnce(&str),
+    load_active_boost: impl FnOnce(Option<&str>) -> Option<u64>,
+    update_boost: impl FnOnce(u64),
+) -> Option<ClearZapOutcome> {
+    // JS: const boost = this.loadActiveBoostFromStore(domain); — the
+    // Q0541 DONE chain is host-wired; the seam yields the handle.
+    let boost = load_active_boost(domain);
+    // JS: if (!boost) { console.error("[ZenBoostsManager] Active boost
+    // is null"); return; } — the SAME guard as the B251 siblings
+    // (probe X6); the JS `return;` yields undefined → None.
+    let Some(boost) = boost else {
+        console_error(ZAP_ACTIVE_NULL_ERROR);
+        return None;
+    };
+    // JS: const clear = key => { boostData[key] = selectors ?
+    //     (boostData[key] ?? []).filter(entry => !selectors.includes(
+    //         entry)) : []; }; — the pure computation; the current
+    // lists ride as parameters (None = undefined → ?? []).
+    let clear_one = |current: Option<Vec<String>>| -> Vec<String> {
+        match &selectors {
+            Some(sel) => current
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|e| !sel.contains(e))
+                .collect(),
+            None => Vec::new(),
+        }
+    };
+    // JS: if (mode !== "focus") { clear("zapSelectors"); } — the gate
+    // (probe X2: the mode "focus" SKIPS the zap key).
+    let cleared_zap = if mode != Some("focus") {
+        Some(clear_one(zap_selectors))
+    } else {
+        None
+    };
+    // JS: if (mode !== "zap") { clear("focusSelectors"); } — the gate
+    // (probe X3: the mode "zap" SKIPS the focus key).
+    let cleared_focus = if mode != Some("zap") {
+        Some(clear_one(focus_selectors))
+    } else {
+        None
+    };
+    // JS: this.updateBoost(boost); — the Q0549 DONE leg; the SAME
+    // handle flows (the B251 Z7 precedent).
+    update_boost(boost);
+    Some(ClearZapOutcome {
+        zap_selectors: cleared_zap,
+        focus_selectors: cleared_focus,
+    })
+}
+
+/// Observed `boostEntry` member projection of the disk-write unit
+/// (Q0557): `boostData.customCSS` — the ORIGINAL value feeds the
+/// writeBoostCSS leg (`:624`); the CLONE loses the member (the
+/// `delete` leg `:619` — port-side on the carrier). The REST of
+/// boostEntry is not observed here and is not fabricated (the
+/// BoostEntry opaque-unit `:89-96` / DomainEntry member-scoping
+/// `:24-26` precedents — the host wires the deep clone of the full
+/// object; the port models the observed member only).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WriteToDiskBoostEntry {
+    /// The observed `boostData.customCSS` member (None =
+    /// undefined/null — the writeBoostCSS falsy-guard domain).
+    pub custom_css: Option<String>,
+}
+
+/// The domain carrier of the disk-write unit (Q0557): BOTH the
+/// input Map value (insertion order — the DomainBoostsEntry `:98-110`
+/// precedent; `this.registeredDomains` is caller-side — the save_
+/// boost_to_store `:349-351` closure-capture note) AND the disk
+/// record shape `{ activeBoostId, boostEntries }` (`:627-630`) —
+/// on the disk side the boost entries are the CLONES with the
+/// member deleted (the written-state object).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WriteToDiskDomain {
+    /// The observed `activeBoostId` member — `?? null` at `:628`
+    /// (None = undefined/null; the identity mapping — probe W3).
+    pub active_boost_id: Option<String>,
+    /// The `boostEntries` Map pairs (id, clone) in insertion order.
+    pub boost_entries: Vec<(String, WriteToDiskBoostEntry)>,
+}
+
+/// Clean-room port: the disk writer (the private `#writeToDisk(map)`
+/// — `src/zen/boosts/ZenBoostsManager.sys.mjs:614`, Q0557 — size 21,
+/// SYNC): the TWO-level iteration (domains → boost entries;
+/// insertion order — probe W4) with the per-entry THREE-leg chain
+/// (`:618-624`): structuredClone (the seam — the host deep-clones
+/// the full object; the port carries the observed member) → the
+/// `delete clone.boostData.customCSS` leg PORT-SIDE on the carrier
+/// (probe W2: the disk copy loses the member) → the writeBoostCSS
+/// leg with the ORIGINAL css (probe W6: NOT the deleted clone's —
+/// the Q0558 DONE port host-wired as the seam — the B251 CSS-pair
+/// precedent; the floating-promise caller quirk is documented at
+/// the Q0558 port `:1421-1423`). The `activeBoostId ?? null`
+/// nullish is the IDENTITY mapping (probe W3 — None stays None).
+/// The tail is UNCONDITIONAL (probe W5: the empty map still fires
+/// the file-data write + saveSoon): `#file.data = obj` (the
+/// host-state write — the seam) + `#file.saveSoon()` (the seam).
+/// The JS method returns undefined → the port returns `()` (the
+/// written-state object rides the set_file_data seam). The
+/// registeredDomains member read is caller-side (the save_boost_
+/// to_store `:349-351` precedent). Probe b265_probe.js W1–W7.
+pub fn write_to_disk(
+    map: &[(String, WriteToDiskDomain)],
+    mut structured_clone: impl FnMut(&WriteToDiskBoostEntry) -> WriteToDiskBoostEntry,
+    mut write_boost_css: impl FnMut(&str, Option<&str>),
+    set_file_data: impl FnOnce(Vec<(String, WriteToDiskDomain)>),
+    save_soon: impl FnOnce(),
+) {
+    // JS: const obj = {}; — the disk object in insertion order (the
+    // Vec-of-pairs carrier; the JS object key order == insertion).
+    let mut obj: Vec<(String, WriteToDiskDomain)> = Vec::new();
+    // JS: for (const [domain, entry] of map) {
+    for (domain, entry) in map {
+        // JS: const boostsObj = {};
+        let mut boosts_obj: Vec<(String, WriteToDiskBoostEntry)> = Vec::new();
+        // JS: for (const [id, boostEntry] of entry.boostEntries) {
+        for (id, boost_entry) in &entry.boost_entries {
+            // JS: boostsObj[id] = structuredClone(boostEntry); — the
+            // deep clone is host-side (the seam clones the full
+            // object; the port carries the observed member).
+            let mut clone = structured_clone(boost_entry);
+            // JS: delete boostsObj[id].boostData.customCSS; — the
+            // delete leg PORT-SIDE on the carrier (probe W2).
+            clone.custom_css = None;
+            boosts_obj.push((id.clone(), clone));
+            // JS: this.#writeBoostCSS(id, boostEntry.boostData
+            //     .customCSS); — the ORIGINAL css (probe W6); the
+            // Q0558 DONE port host-wired (the seam); the await and
+            // the floating-promise quirk are host-side.
+            write_boost_css(id, boost_entry.custom_css.as_deref());
+        }
+        // JS: obj[domain] = { activeBoostId: entry.activeBoostId ??
+        //     null, boostEntries: boostsObj, }; — the ?? null
+        // identity (probe W3).
+        obj.push((
+            domain.clone(),
+            WriteToDiskDomain {
+                active_boost_id: entry.active_boost_id.clone(),
+                boost_entries: boosts_obj,
+            },
+        ));
+    }
+    // JS: this.#file.data = obj; — the host-state write (the seam
+    // consumes the object — the written-state carrier).
+    set_file_data(obj);
+    // JS: this.#file.saveSoon(); — the UNCONDITIONAL tail (probe
+    // W5: the empty map still fires both legs).
+    save_soon();
+}
