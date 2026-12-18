@@ -768,3 +768,164 @@ pub fn on_toggle_disable(
     update_current_boost();
     (next_enable_color_boost, next_change_was_made)
 }
+
+// --- B250: the ZenBoostsEditor persistence quartet
+// --- (Q0507/Q0514/Q0520/Q0522 — user-confirmed «Персистентность-квартет»).
+
+/// Clean-room port: the font-family change handler
+/// (`onFontChange(font)` — `src/zen/boosts/ZenBoostsEditor.mjs:1424`,
+/// Q0507 — size 11): `if (this.currentBoostData.fontFamily == font) {
+/// this.currentBoostData.fontFamily = ""; } else {
+/// this.currentBoostData.fontFamily = font; } this.updateFontButtonVisuals();
+/// this.currentBoostData.changeWasMade = true; this.updateCurrentBoost();` —
+/// the SAME-FONT-CLEAR branch is port-side logic (the `==` comparison of the
+/// two string operands — case-SENSITIVE, probe F3 «Arial» vs «arial» → SET;
+/// F1 same → CLEAR to the VERBATIM ""; F7 empty==empty → clear no-op); the
+/// undefined-fontFamily JS case (`undefined == font` → false → else-branch) is
+/// ABSORBED by the typed `&str` seam (the carrier default "" via
+/// getEmptyBoostEntry/updateAllVisuals ??= fill — non-observable at the seam);
+/// changeWasMade=true is UNCONDITIONAL (contrast on_toggle_invert's
+/// CONDITIONAL flag — probe F5/F5b: true on BOTH branches); the TWO trailing
+/// legs run in order (updateFontButtonVisuals ← the Q0508 queued method = a
+/// SEAM; updateCurrentBoost ← the Q0509 DONE port wired host-side); the
+/// written pair is RETURNED for the host to apply (the on_toggle_invert tuple
+/// convention). SEAM-WAITING BONUS: the B079 DONE ports on_font_dropdown_select
+/// (Q0506 :171) and on_font_button_click (Q0502 :161) take `on_font_change:
+/// impl FnOnce(&str)` — the host wires THIS port into those seams. The
+/// returned `&str` borrows from the `font` parameter (the clear-branch `""`
+/// is `&'static` and coerces — the E0106 disambiguation).
+pub fn on_font_change<'a>(
+    font_family: &str,
+    font: &'a str,
+    update_font_button_visuals: impl FnOnce(),
+    update_current_boost: impl FnOnce(),
+) -> (&'a str, bool) {
+    // JS: if (this.currentBoostData.fontFamily == font) { ... = ""; } else {
+    // ... = font; } — the branch IS port-side logic; `==` on the two string
+    // operands (probe F3 case-sensitive; F1/F7 clear-branch).
+    let next_font_family = if font_family == font { "" } else { font };
+    // JS: this.updateFontButtonVisuals(); — FIRST trailing leg (Q0508 seam).
+    update_font_button_visuals();
+    // JS: this.currentBoostData.changeWasMade = true; — UNCONDITIONAL write
+    // (the tuple convention carries it; probe F5/F5b both branches true).
+    // JS: this.updateCurrentBoost(); — SECOND trailing leg (Q0509 DONE — host wires).
+    update_current_boost();
+    (next_font_family, true)
+}
+
+/// Clean-room port: the save-boost click handler
+/// (`async onSaveBoostClick()` — `src/zen/boosts/ZenBoostsEditor.mjs:1580`,
+/// Q0514 — size 12): `const success = await gZenBoostsManager
+/// .exportBoost(this.editorWindow, this.currentBoostData); if (success) {
+/// this.openerWindow.gZenUIManager.showToast("zen-panel-ui-boosts-exported-message"); }`
+/// — the MIRROR of on_load_boost_click (Q0515 DONE, the SAME async-resolution +
+/// truthy-guard shape — probe S6/S7 family pin): the exportBoost (Q0569 queued)
+/// await resolution is HOST-SIDE (the seam delivers the RESOLVED bool; the
+/// B205 async precedent — falsy resolutions map to false, the non-bool falsy
+/// cases are absorbed by the typed bool); the TRUTHY GUARD is port-side
+/// (probe S2: false → SILENT — zero legs); the showToast leg carries the
+/// VERBATIM l10n id "zen-panel-ui-boosts-exported-message" PORT-SIDE (the
+/// openerWindow.gZenUIManager chain is host-side — the B241 set_zoom precedent:
+/// chain + terminal call on one seam; probe S3/S5 exact bytes).
+pub fn on_save_boost_click(export_success: bool, show_toast: impl FnOnce(&str)) {
+    // JS: const success = await gZenBoostsManager.exportBoost(...);
+    // — the await is host-side; falsy resolutions arrive as false.
+    // JS: if (success) { ... } — the truthy guard (probe S2 witness).
+    if export_success {
+        // JS: this.openerWindow.gZenUIManager.showToast(
+        //   "zen-panel-ui-boosts-exported-message"); — the chain is host-side;
+        // the l10n id is VERBATIM port-side (probe S3/S5).
+        show_toast("zen-panel-ui-boosts-exported-message");
+    }
+}
+
+/// Clean-room port: the domain-boost loader
+/// (`async loadBoost(domain)` — `src/zen/boosts/ZenBoostsEditor.mjs:1746`,
+/// Q0520 — size 12): `const boost = gZenBoostsManager
+/// .loadActiveBoostFromStore(domain); this.currentBoostData =
+/// boost.boostEntry.boostData; this.boostInfo = { domain, id: boost.id };
+/// gZenBoostsManager.saveBoostToStore(boost); await this.initCodeEditor();
+/// this.updateAllVisuals();` — ONE seam resolves the single loadActiveBoostFromStore
+/// call (the Q0541 DONE port chain, host-wired) PLUS its TWO property reads
+/// (`boost.boostEntry.boostData`, `boost.id`) host-side (the registered_boost_for_domain
+/// rideback precedent — member reads are host-side): the seam yields the resolved
+/// TRIPLE (boost handle, boostData handle, id — the id is the UUID String, the
+/// CreatedBoost.id shape); the null-resolve case (`boost.boostEntry` on null →
+/// host-side TypeError) is documented NON-MODELLED (the JS crashes — the seam
+/// contract assumes the resolved triple); the domain rides RAW (`Option<&str>` —
+/// the falsy/null load-position precedent: the Q0541 console.error path is
+/// host-side; probe L3/L3b — null and "" flow into the seam); the boostInfo
+/// carrier write takes the RAW domain + the RESOLVED id (probe L2); the
+/// saveBoostToStore leg receives the SAME handle (Q0551 DONE — host wires;
+/// probe L4); the initCodeEditor await is HOST-SIDE (the Q0458 queued method =
+/// a SEAM; the B239 async-timing convention; probe L5 — exactly once); the
+/// SIX-step order (load → set data → set info → save → init → visuals) is
+/// port-side (probe L1 witness; the reset_boost orchestrator shape).
+pub fn load_boost(
+    domain: Option<&str>,
+    load_active_boost: impl FnOnce(Option<&str>) -> (u64, u64, String),
+    set_current_boost_data: impl FnOnce(u64),
+    set_boost_info: impl FnOnce(Option<&str>, String),
+    save_boost_to_store: impl FnOnce(u64),
+    init_code_editor: impl FnOnce(),
+    update_all_visuals: impl FnOnce(),
+) {
+    // JS: const boost = gZenBoostsManager.loadActiveBoostFromStore(domain);
+    // — ONE call + the two property reads RESOLVED host-side as the triple
+    // (handle, boostData, id); the null-resolve crash is host-side (documented).
+    let (boost_handle, boost_data, boost_id) = load_active_boost(domain);
+    // JS: this.currentBoostData = boost.boostEntry.boostData; — FIRST write leg.
+    set_current_boost_data(boost_data);
+    // JS: this.boostInfo = { domain, id: boost.id }; — SECOND write leg; the
+    // domain is the RAW parameter, the id the RESOLVED UUID (probe L2).
+    set_boost_info(domain, boost_id);
+    // JS: gZenBoostsManager.saveBoostToStore(boost); — THIRD step (the initial
+    // save registers the boost; the SAME handle flows — probe L4; Q0551 DONE).
+    save_boost_to_store(boost_handle);
+    // JS: await this.initCodeEditor(); — FOURTH step (the await is host-side;
+    // Q0458 seam; probe L5 — exactly once).
+    init_code_editor();
+    // JS: this.updateAllVisuals(); — FIFTH step (Q0521 queued — seam).
+    update_all_visuals();
+}
+
+/// Clean-room port: the conditional boost saver
+/// (`saveBoost()` — `src/zen/boosts/ZenBoostsEditor.mjs:1831`, Q0522 — size 13):
+/// `if (this.currentBoostData == null || !this.currentBoostData.changeWasMade) {
+/// return; } const boost = gZenBoostsManager.loadBoostFromStore(this.boostInfo
+/// .domain, this.boostInfo.id); boost.boostEntry.boostData = this
+/// .currentBoostData; gZenBoostsManager.saveBoostToStore(boost);` — the GUARD
+/// is the THREE-state model `Option<bool>` (None = the data null/undefined —
+/// the loose `== null` covers BOTH, probe V1/V1b; Some(false) = the flag
+/// falsy → `!changeWasMade` returns, probe V2; Some(true) = proceed, probe V3);
+/// the non-bool falsy flag cases (0/""/undefined flag) are ABSORBED by the
+/// typed seam (documented NON-OBSERVABLE); the domain/id ride RAW from the
+/// boostInfo carrier (the load-position precedent — probe V4/V4b: null and ""
+/// flow into the Q0540-equivalent seam); the write-back leg (the
+/// `boost.boostEntry.boostData = this.currentBoostData` assignment — the w-seam
+/// B240 convention) runs BEFORE the save leg (probe V5 order witness); the
+/// guard is REACHABLE unguarded (the :556 call site — the :1725 site
+/// pre-checks the SAME condition).
+pub fn save_boost(
+    change_state: Option<bool>,
+    domain: Option<&str>,
+    id: Option<&str>,
+    load_boost_from_store: impl FnOnce(Option<&str>, Option<&str>) -> u64,
+    set_boost_data: impl FnOnce(u64),
+    save_boost_to_store: impl FnOnce(u64),
+) {
+    // JS: if (this.currentBoostData == null || !this.currentBoostData
+    // .changeWasMade) { return; } — the three-state guard (probe V1–V3).
+    if !matches!(change_state, Some(true)) {
+        return;
+    }
+    // JS: const boost = gZenBoostsManager.loadBoostFromStore(this.boostInfo
+    // .domain, this.boostInfo.id); — the RAW carrier members ride in (probe V4).
+    let boost = load_boost_from_store(domain, id);
+    // JS: boost.boostEntry.boostData = this.currentBoostData; — the write-back
+    // leg (the w-seam B240 convention; the carrier data is host-side state).
+    set_boost_data(boost);
+    // JS: gZenBoostsManager.saveBoostToStore(boost); — the save leg (Q0551
+    // DONE — host wires; the SAME handle flows — probe V5 order).
+    save_boost_to_store(boost);
+}

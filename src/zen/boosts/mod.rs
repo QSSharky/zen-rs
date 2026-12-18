@@ -24,12 +24,13 @@ pub use child_ops::{
 };
 pub use editor_ops::{
     add_picker_observer, delete_boost, disable_all_pickers, fetch_font_list, insert_code,
-    is_dark_mode, kill_other_editor_instances, linked_browser, on_close_pressed,
-    on_code_editor_change, on_focus_button_pressed, on_font_button_click, on_font_dropdown_select,
-    on_inspector_button_pressed, on_load_boost_click, on_picker_button_pressed,
-    on_picker_picked_callback, on_toggle_disable, on_toggle_invert, on_update_code_button_visual,
-    on_update_picker_button_visual, on_update_picker_observer, on_zap_button_pressed,
-    open_advanced_color_options, remove_picker_observer, reset_boost, resolve_font_slot, to_xy,
+    is_dark_mode, kill_other_editor_instances, linked_browser, load_boost, on_close_pressed,
+    on_code_editor_change, on_focus_button_pressed, on_font_button_click, on_font_change,
+    on_font_dropdown_select, on_inspector_button_pressed, on_load_boost_click,
+    on_picker_button_pressed, on_picker_picked_callback, on_save_boost_click, on_toggle_disable,
+    on_toggle_invert, on_update_code_button_visual, on_update_picker_button_visual,
+    on_update_picker_observer, on_zap_button_pressed, open_advanced_color_options,
+    remove_picker_observer, reset_boost, resolve_font_slot, save_boost, to_xy,
     update_current_boost, zen_boosts_parent, BoostDataWrite, FontClickEvent, OpenerThemePicker,
     ToggleZapModePayload, PICKER_MODE_TOGGLE_QUERY, ZAP_MODE_TOGGLE_QUERY,
 };
