@@ -70,6 +70,10 @@ pub use manager_ops::{
 // NOTE — B273: editor_ops::observe (Q0456) follows the SAME rule (the third
 // in-module `observe` — zen::boosts::editor_ops::observe is the canonical
 // path; NOT flat-re-exported).
+// NOTE — B275: selector_ops::handle_event (Q0594) follows the SAME rule —
+// the flat boosts-level `handle_event` is CARRIED by zap_overlay_ops
+// (Q0661 — the handleEvent family ×17 rows); the canonical path is
+// zen::boosts::selector_ops::handle_event (NOT flat-re-exported).
 pub use selector_ops::{
     cancel_select, clamp, get_selection, handle_click, handle_mouse_move, handle_page_change,
     handle_select, hide_hover_div, hide_selector_component, remove_highlight, reset_hover_div,

@@ -849,3 +849,95 @@ pub fn show_highlight(
     let shadow = get_element_by_id("highlight-shadow");
     set_style_display(shadow, "initial".to_string());
 }
+
+// --- B275: the ZenSelectorComponent event dispatcher (Q0594
+// --- handleEvent — head #33; the dispatch targets are ALL DONE
+// --- same-module ports: handleClick Q0597 / handleMouseMove Q0596 /
+// --- handlePageChange Q0595).
+
+/// Clean-room port: the event dispatcher (`handleEvent(event,
+/// prevent)` — `src/zen/boosts/ZenSelectorComponent.sys.mjs:440`,
+/// Q0594 — size 38, SYNC, dom-flag): the isZenContent chain FIRST
+/// (the closest-method guard → the «div» selector VERBATIM
+/// port-side — the spaces.rs closest_then_get_attribute precedent →
+/// the ?? "" path: closest("div") === null → the id is "" and
+/// includes("") IS evaluated — probe H10 quirk), then the event.type
+/// switch: «click»/«mousemove» → the branch closures (they carry the
+/// COMPUTED is_zen_content — the JS passes (event, isZenContent));
+/// «scroll» | «resize» → the page-change branch + RETURN (the
+/// or-pattern pair — the B273 close-case precedent; the tail NEVER
+/// rides — probe H3/H4); NO DEFAULT — an unknown type rides to the
+/// TAIL (probe H5). The tail: the interactable-ids pass-through
+/// (isZenContent → return — probe H2) + the prevent block — QUIRK
+/// (probe H7/H8): stopImmediatePropagation rides OUTSIDE the inner
+/// if — «contextmenu»/«pointerdown» (VERBATIM pair) SKIP
+/// preventDefault but STILL stop; prevent=false → NO tail legs at
+/// all (probe H6). The three branch targets are DONE same-module
+/// ports with WIDE seam signatures (handle_click ×11) — they CANNOT
+/// be forwarded from the dispatcher's parameters → the B273 observe
+/// precedent: ONE closure per JS branch, the HOST wires the DONE
+/// ports inside (the CHAIN-WITNESS test wires the REAL
+/// handle_page_change — Q0595). NAME COLLISION: the flat boosts-level
+/// `handle_event` is CARRIED by zap_overlay_ops (Q0661 — the
+/// handleEvent family ×17 rows); this port is NOT flat-re-exported
+/// (the B245/B273 observe rule); canonical path
+/// `zen::boosts::selector_ops::handle_event`. Probe b275_probe.js
+/// H1–H12.
+#[allow(clippy::too_many_arguments)]
+pub fn handle_event(
+    event_type: &str,
+    prevent: bool,
+    has_original_target_closest: impl FnOnce() -> bool,
+    closest_div_id: impl FnOnce(&str) -> Option<String>,
+    zen_content_ids_contains: impl FnOnce(&str) -> bool,
+    handle_click_branch: impl FnOnce(bool),
+    handle_mouse_move_branch: impl FnOnce(bool),
+    handle_page_change_branch: impl FnOnce(),
+    prevent_default: impl FnOnce(),
+    stop_immediate_propagation: impl FnOnce(),
+) {
+    // JS: let isZenContent = false;
+    //     if (event?.originalTarget?.closest) {
+    let mut is_zen_content = false;
+    if has_original_target_closest() {
+        // JS: const closestID = event.originalTarget.closest("div")?.id ?? "";
+        // — the «div» selector VERBATIM port-side; the None leg =
+        //     closest("div") returned null → the ?? "" path (probe H10:
+        //     the id is "" and includes("") IS evaluated).
+        let closest_id = closest_div_id("div").unwrap_or_default();
+        // JS: isZenContent = this.#zenContentIDs.includes(closestID); —
+        //     the component-state array rides the host seam.
+        is_zen_content = zen_content_ids_contains(&closest_id);
+    }
+    // JS: switch (event.type) { case «click»: ... break; case «mousemove»:
+    //     ... break; case «scroll»: ... return; case «resize»: ... return; }
+    // — the scroll/resize pair IDENTICAL (or-pattern — the B273
+    // precedent); NO DEFAULT: an unknown type rides to the TAIL
+    // (probe H5). The branches carry the COMPUTED is_zen_content
+    // (the JS passes (event, isZenContent) — event rides host-side).
+    match event_type {
+        "click" => handle_click_branch(is_zen_content),
+        "mousemove" => handle_mouse_move_branch(is_zen_content),
+        "scroll" | "resize" => {
+            handle_page_change_branch();
+            return;
+        }
+        _ => {}
+    }
+    // JS: // Let the interactable ids pass through
+    //     if (isZenContent) { return; } — probe H2.
+    if is_zen_content {
+        return;
+    }
+    // JS: if (prevent) { if (!["contextmenu", "pointerdown"].includes(event.type)) {
+    //     event.preventDefault(); } event.stopImmediatePropagation(); } —
+    // QUIRK (probe H7/H8): the stop leg rides OUTSIDE the inner if —
+    // «contextmenu»/«pointerdown» (VERBATIM pair) SKIP preventDefault
+    // but STILL stop; prevent=false → NO tail legs at all (probe H6).
+    if prevent {
+        if event_type != "contextmenu" && event_type != "pointerdown" {
+            prevent_default();
+        }
+        stop_immediate_propagation();
+    }
+}
