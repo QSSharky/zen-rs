@@ -14,23 +14,24 @@ rewritten-rust_, _тест-конвенции модуля_. Экономит 3�
 
 Опции:
     --ctx N   строк контекста вокруг строки определения (по умолчанию 18).
+
+snake-форма = канон mission_lib.canonical_name (CONVENTIONS §1; C2-консолидация
+2026-12-19): прежняя локальная camel_to_snake была 4-й реализацией с иным
+алгоритмом (класс инцидентов B269/B123 — ренейм); дубли запрещены (§11).
 """
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mission_lib  # noqa: E402
 
 
 def find_root() -> Path:
     here = Path(__file__).resolve().parent
     return here.parent.parent
-
-
-def camel_to_snake(name: str) -> str:
-    s1 = re.sub(r"(.)([A-Z][a-z]+)", r"\1_\2", name)
-    return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", s1).lower()
 
 
 def find_queue_row(root: Path, key: str) -> dict | None:
@@ -45,7 +46,7 @@ def find_queue_row(root: Path, key: str) -> dict | None:
         if len(cols) < 7:
             continue
         qid, name, status, src, lineno = cols[1], cols[2], cols[3], cols[4], cols[5]
-        if key.upper() == qid.upper() or key == name or key == camel_to_snake(name):
+        if key.upper() == qid.upper() or key == name or key == mission_lib.canonical_name(name):
             return {"qid": qid, "name": name, "status": status, "src": src,
                     "line": lineno, "ext": cols[6] if len(cols) > 6 else ""}
     return None
@@ -136,7 +137,7 @@ def main() -> int:
         print(f"строка очереди не найдена для key={args.key!r}")
         return 1
 
-    snake = camel_to_snake(row["name"])
+    snake = mission_lib.canonical_name(row["name"])
     print(f"=== recon: {row['name']} ({row['qid']}, {row['status']}) ===")
     print(f"orig:   {row['src']}:{row['line']}  ({row['ext']})")
     print(f"snake:  {snake}")
