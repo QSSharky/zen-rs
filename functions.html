@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every function discovered in the original sources: <b>3213</b> queue items — <span class="badge done">DONE 964</span> <span class="badge pending">NOT_STARTED 2249</span></p>
+<p>Every function discovered in the original sources: <b>3213</b> queue items — <span class="badge done">DONE 969</span> <span class="badge pending">NOT_STARTED 2244</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
 <h2>Table</h2><table id="t"><thead><tr><th>id</th><th>name</th><th>status</th><th>module</th><th>line</th><th>complexity</th><th>batch (planned)</th></tr></thead><tbody>
@@ -2951,17 +2951,17 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2906</td><td>_storeObj</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:128</td><td>128</td><td>easy</td><td>B1320</td></tr>
 <tr><td>Q2907</td><td>_trackerObj</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:132</td><td>132</td><td>easy</td><td>B1320</td></tr>
 <tr><td>Q2908</td><td>_recordObj</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:136</td><td>136</td><td>easy</td><td>B1320</td></tr>
-<tr><td>Q2909</td><td>version</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:140</td><td>140</td><td>easy</td><td>B1320</td></tr>
-<tr><td>Q2910</td><td>syncPriority</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:144</td><td>144</td><td>easy</td><td>B1320</td></tr>
-<tr><td>Q2911</td><td>allowSkippedRecord</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:148</td><td>148</td><td>easy</td><td>B1321</td></tr>
-<tr><td>Q2912</td><td>getChangedIDs</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:154</td><td>154</td><td>easy</td><td>B1320</td></tr>
+<tr><td>Q2909</td><td>version</td><td><span class="badge done">DONE</span></td><td>zen/sync:140</td><td>140</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2910</td><td>syncPriority</td><td><span class="badge done">DONE</span></td><td>zen/sync:144</td><td>144</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2911</td><td>allowSkippedRecord</td><td><span class="badge done">DONE</span></td><td>zen/sync:148</td><td>148</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2912</td><td>getChangedIDs</td><td><span class="badge done">DONE</span></td><td>zen/sync:154</td><td>154</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2913</td><td>_reconcile</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:158</td><td>158</td><td>easy</td><td>B1325</td></tr>
 <tr><td>Q2914</td><td>trackRemainingChanges</td><td><span class="badge done">DONE</span></td><td>zen/sync:176</td><td>176</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2915</td><td>_onRecordsWritten</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:178</td><td>178</td><td>easy</td><td>B1320</td></tr>
+<tr><td>Q2915</td><td>_onRecordsWritten</td><td><span class="badge done">DONE</span></td><td>zen/sync:178</td><td>178</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2916</td><td>itemIn</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:46</td><td>46</td><td>medium</td><td>B1326</td></tr>
 <tr><td>Q2917</td><td>resolveContainerId</td><td><span class="badge done">DONE</span></td><td>zen/sync:56</td><td>56</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2918</td><td>applyBatch</td><td><span class="badge done">DONE</span></td><td>zen/sync:71</td><td>71</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2919</td><td>fail</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:138</td><td>138</td><td>easy</td><td>B1321</td></tr>
+<tr><td>Q2919</td><td>fail</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:138</td><td>138</td><td>easy</td><td>B1320</td></tr>
 <tr><td>Q2920</td><td>maybePlayFirstSyncAnimation</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:205</td><td>205</td><td>complex</td><td>B1338</td></tr>
 <tr><td>Q2921</td><td>routeTombstones</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:221</td><td>221</td><td>medium</td><td>B1330</td></tr>
 <tr><td>Q2922</td><td>applyContainers</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:256</td><td>256</td><td>complex</td><td>B1342</td></tr>
@@ -2988,10 +2988,10 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2943</td><td>sortedClone</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:100</td><td>100</td><td>easy</td><td>B1324</td></tr>
 <tr><td>Q2944</td><td>canonicalJSON</td><td><span class="badge done">DONE</span></td><td>zen/sync:120</td><td>120</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2945</td><td>recordDigest</td><td><span class="badge done">DONE</span></td><td>zen/sync:135</td><td>135</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2946</td><td>currentStamp</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:165</td><td>165</td><td>easy</td><td>B1321</td></tr>
+<tr><td>Q2946</td><td>currentStamp</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:165</td><td>165</td><td>easy</td><td>B1320</td></tr>
 <tr><td>Q2947</td><td>appliedStampNow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:173</td><td>173</td><td>easy</td><td>B1322</td></tr>
 <tr><td>Q2948</td><td>data</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:182</td><td>182</td><td>medium</td><td>B1329</td></tr>
-<tr><td>Q2949</td><td>invalidate</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:214</td><td>214</td><td>easy</td><td>B1321</td></tr>
+<tr><td>Q2949</td><td>invalidate</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:214</td><td>214</td><td>easy</td><td>B1320</td></tr>
 <tr><td>Q2950</td><td>guidForContextId</td><td><span class="badge done">DONE</span></td><td>zen/sync:220</td><td>220</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2951</td><td>builtinIdForGuid</td><td><span class="badge done">DONE</span></td><td>zen/sync:250</td><td>250</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2952</td><td>contextIdForGuid</td><td><span class="badge done">DONE</span></td><td>zen/sync:260</td><td>260</td><td>complex</td><td>-</td></tr>
@@ -3019,7 +3019,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2974</td><td>getAllRecordIds</td><td><span class="badge done">DONE</span></td><td>zen/sync:799</td><td>799</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2975</td><td>itemExists</td><td><span class="badge done">DONE</span></td><td>zen/sync:807</td><td>807</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2976</td><td>projectRecord</td><td><span class="badge done">DONE</span></td><td>zen/sync:811</td><td>811</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2977</td><td>sidebarReady</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:820</td><td>820</td><td>easy</td><td>B1321</td></tr>
+<tr><td>Q2977</td><td>sidebarReady</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:820</td><td>820</td><td>easy</td><td>B1320</td></tr>
 <tr><td>Q2978</td><td>computeChangedIDs</td><td><span class="badge done">DONE</span></td><td>zen/sync:829</td><td>829</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2979</td><td>hasPendingChanges</td><td><span class="badge done">DONE</span></td><td>zen/sync:865</td><td>865</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2980</td><td>markUploaded</td><td><span class="badge done">DONE</span></td><td>zen/sync:896</td><td>896</td><td>easy</td><td>-</td></tr>
