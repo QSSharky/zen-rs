@@ -5679,3 +5679,59 @@
   прогона).
 - **Бэкап**: pre_b231_20261218_0835 (mod.rs + доки +
   RESTORE_HEAD 614c01a — ДО правок; процедура соблюдена).
+
+## B232 (2026-12-18): ZenSpaceRoutingManager.sys.mjs routing-колбэки/предикаты Q2345+Q2346+Q2350+Q2351+Q2352+Q2353 — 6 портов / 2 файла (НОВЫЙ модуль routing_callbacks.rs + mod.rs re-export; :65/:78/:201/:221/:230/:253)
+
+- **Порты**: 6 порта DONE — размеры 7/7/8/8/7/7 (flat-family
+  default: тела ПЛОСКИЕ — QUESTIONS #27). НОВЫЙ модуль
+  src/zen/space_routing/routing_callbacks.rs (прецеденты
+  route_for_selected.rs/lib.rs; P4 space-routing-решение
+  2026-12-16); mod.rs re-export расширен. update_tab_close_count_state
+  (:65 PRIVATE — 2 ноги: getElementById + l10n setArgs; VERBATIM
+  «context_zen-add-domain-to-routing»). on_add_selected_to_routing
+  (:78 PRIVATE — IN-PORT TERNARY multiselected ? selectedTabs :
+  [contextTab] + делегация Q2381 addRouteForSelected — шов, НЕ
+  direct-вызов: массив табов vs список хостов). route_startup_tab
+  (:201 ASYNC — startupExternalRoute-шов Q2349 + TRUTHINESS-guard
+  !targetRoute → 1 нога + AWAIT routeToWorkspace-шов Q2367 с
+  VERBATIM false-литералом — третий аргумент; ORDERED await
+  host-side). on_after_add_tab (:221 — OPTIONAL-CHAINING ladder
+  beforeResult?.targetRoute — нога чтения ТОЛЬКО при наличии
+  beforeResult → guard → делегация; 0/1/2 ног).
+  should_defer_tab_selection (:230 — THREE-CONJUNCT SHORT-CIRCUIT
+  — Rust && короткозамыкает ТОЧНО как JS-цепочка; нога шва только
+  при обоих data-конъюнктах). should_redirect_navigation (:253 —
+  Q2354-делегация + !!-TRUTHINESS через is_some).
+- **Квирки (НЕ чинить)**: (1) DEAD PARAMETER uriString в
+  onAfterAddTab — JS-тело не читает — kept as _uri_string
+  (JS-signature fidelity; B226 прецедент). (2) !!-TRUTHINESS в
+  shouldRedirectNavigation — host мапит JS empty string в None
+  (порт зеркалит через is_some).
+- **Зависимости через швы** (B223-делегационный прецедент):
+  startupExternalRoute (Q2349 — не портирован), routeToWorkspace
+  (Q2367 — не портирован), isMostRecentBrowserWindow (Q2368 — не
+  портирован), getRedirectTargetWorkspaceId (Q2354 — не
+  портирован); addRouteForSelected (Q2381 DONE) — шов. Leading-`#`
+  у приватных Q2345/Q2346 снят канонизатором (B171).
+- **Врата B232** (префикс «заход» перед каждым пунктом —
+  двадцать шестая структура): заход fmt чист + fmt --check; заход
+  check 119 (нулевая дельта); заход clippy 192 (нулевая дельта —
+  два бага пойманы ДО прогонов: двойная обёртка
+  Some(get_target_route(handle)) — шов уже возвращает Option +
+  кириллическая «с» в латинском доке); заход suite 7398/0 (935
+  бинов); заход audit ×3 identical +6 флипов; заход cp 45.91%;
+  заход audit 3 allowed + deny ok; заход network 0 + self-test
+  ok; заход originals 0/0; заход deepscan UNIQ==baseline8 + bad
+  пусто; заход dup default 0; заход --check-function ×6 —
+  exit-коды нулевые, дублей ноль.
+- **Проба**: b232_probe.js (Node v24) — PROBE_OK сразу (P1 leg-пара
+  + VERBATIM id; P2 тернар-руки; P3 guard + AWAIT false; P4
+  ladder 0/1/2; P5 short-circuit матрица; P6 !!; purity ×1000).
+- **Уроки**: (1) Some(seam-вызов) — шов уже возвращает Option —
+  двойная обёртка Some(...) даёт Option<Option<_>> (поймано на
+  check); (2) кириллическая буква в латинском доке — script-check
+  поймал ДО коммита (урок 15 работает); (3) strict +0 — все 6
+  имён многословны → identity camel-split не срабатывает (норм
+  +6 только: 1001→1007).
+- **Бэкап**: pre_b232_20261218_0846 (mod.rs + доки +
+  RESTORE_HEAD 0818522 — ДО правок; процедура соблюдена).
