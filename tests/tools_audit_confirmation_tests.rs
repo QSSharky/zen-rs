@@ -11,9 +11,8 @@
 //! R3 all-stub counterparts demote (mock marker / no-op / micro body /
 //! declaration-only), R4 test-origin citations confirm and colliding names
 //! confirm via a unique body-similarity winner >= 0.60 (ties confirm
-//! nothing). Plus the sort/batching overhaul: module grouping, easy bands
-//! (<=5 -> 10, 6-19 -> 3), medium similarity clusters (2-4), complex
-//! one-per-batch, batch numbering continuing from B061.
+//! nothing). Plus the sort/batch plan: module grouping, batch labels
+//! assigned at iteration time (never pre-assigned; column stays "-").
 //!
 //! Fixture pattern mirrors `tools_audit_collision_guard_tests.rs`: minimal
 //! `--root` fixture in a temp dir (removed on drop), the real tool runs
@@ -141,10 +140,11 @@ fn substance_js(fname: &str) -> String {
 // ---------------------------------------------------------------- R1
 
 #[test]
-fn e2e_r1_ambient_dts_never_done() {
-    // R1: an ambient `.d.ts` declaration with a name-matching rewrite is NOT
-    // DONE (declarations are not implementation units). Pre-cascade this row
-    // flipped to DONE on the name match.
+fn e2e_r1_ambient_dts_excluded_from_queue() {
+    // User decision 2026-12-18: ambient `.d.ts` declarations (zen/@types) are
+    // not queue units — excluded from inventory and sorted queue entirely,
+    // even when a name-matching rewrite exists. R1 (ambient never DONE)
+    // remains an internal guard, invisible in the output.
     let (_fx, root) = fixture("r1-ambient");
     write_js_file(
         &root,
@@ -160,18 +160,24 @@ fn e2e_r1_ambient_dts_never_done() {
     );
     let queue = run_tool(&root);
     let rows = rows(&queue);
-    assert_eq!(rows.len(), 1, "the ambient row must be queued");
-    let (id, _name, status, _orig, rewritten, reason) = &rows[0];
-    assert_eq!(status, "NOT_STARTED", "{id}: R1 ambient demotion");
-    assert_eq!(rewritten, "-", "{id}: demoted rows carry no rewritten path");
+    assert_eq!(
+        rows.len(),
+        0,
+        "the ambient row must be excluded from the queue"
+    );
     assert!(
-        reason.contains("ambient-dts"),
-        "{id}: reason must cite R1, got: {reason}"
+        !queue.contains("ambientDemo"),
+        "no ambient declaration may leak into the queue tables"
+    );
+    assert!(
+        queue.contains("EXCLUDED from the queue by user decision 2026-12-18"),
+        "status line must record the exclusion"
     );
     assert!(
         queue.contains("`DONE=0`"),
         "status line must report zero DONE"
     );
+    assert!(sorted_rows(&queue).is_empty(), "sorted queue must be empty");
 }
 
 // ---------------------------------------------------------------- R2
@@ -452,7 +458,7 @@ fn e2e_r4_sim_tie_blocks_confirmation() {
     }
 }
 
-// ------------------------------------------------- sort + batching
+// ------------------------------------------------- sort + batch plan
 
 #[test]
 fn e2e_module_grouped_sort_order() {
@@ -475,14 +481,21 @@ fn e2e_module_grouped_sort_order() {
     let sorted = sorted_rows(&queue);
     assert_eq!(sorted.len(), 2);
     assert_eq!(sorted[0].1, "Q0001", "demo module sorts first");
-    assert_eq!(sorted[0].2, "B061", "first batch label continues from B060");
+    assert_eq!(sorted[0].0, "1", "first sorted position");
+    assert_eq!(
+        sorted[0].2, "-",
+        "batch label stays '-' until a batch opens"
+    );
     assert_eq!(sorted[1].1, "Q0002", "other module sorts second");
+    assert_eq!(sorted[1].0, "2", "second sorted position");
 }
 
 #[test]
-fn e2e_easy_tiny_batches_of_ten() {
-    // Batching: easy rows with size <= 5 go into module-local batches of up
-    // to 10; 12 rows -> B061 (10) + B062 (2).
+fn e2e_batch_labels_iteration_time() {
+    // Batch labels are assigned at iteration time (user decision
+    // 2026-12-18): the audit never pre-numbers batches — every NOT STARTED
+    // row keeps "-" until a human opens a batch; sort positions enumerate
+    // the sorted rows 1..N.
     let (_fx, root) = fixture("batch-tiny");
     for n in 0..12 {
         let fname = format!("tinyDemo{n:02}");
@@ -496,17 +509,16 @@ fn e2e_easy_tiny_batches_of_ten() {
     let queue = run_tool(&root);
     let sorted = sorted_rows(&queue);
     assert_eq!(sorted.len(), 12);
-    for (i, (_, _id, batch)) in sorted.iter().enumerate() {
-        let expect = if i < 10 { "B061" } else { "B062" };
-        assert_eq!(batch, expect, "row {i}: batch label");
+    for (i, (sort, _id, batch)) in sorted.iter().enumerate() {
+        assert_eq!(sort, &(i + 1).to_string(), "row {i}: sort position");
+        assert_eq!(batch, "-", "row {i}: batch label must stay '-'");
     }
 }
 
 #[test]
-fn e2e_medium_similarity_clusters() {
-    // Batching: medium rows cluster by body similarity (anchor sim >= 0.50,
-    // max 4): A and B share a cluster (B061); dissimilar C gets its own
-    // batch (B062).
+fn e2e_medium_rows_no_batch_preassignment() {
+    // Medium rows: no similarity clustering anymore — batch stays "-" and
+    // sort positions stay sequential (user decision 2026-12-18).
     let (_fx, root) = fixture("batch-medium");
     let line_a = "    this.alpha.value += 1;\n";
     let line_c = "    kilo.mike.mike += 9;\n";
@@ -542,15 +554,16 @@ fn e2e_medium_similarity_clusters() {
     let queue = run_tool(&root);
     let sorted = sorted_rows(&queue);
     assert_eq!(sorted.len(), 3);
-    assert_eq!(sorted[0].2, "B061", "A anchors the first cluster");
-    assert_eq!(sorted[1].2, "B061", "B joins the cluster (sim >= 0.50)");
-    assert_eq!(sorted[2].2, "B062", "dissimilar C gets its own batch");
+    for (i, (sort, _id, batch)) in sorted.iter().enumerate() {
+        assert_eq!(sort, &(i + 1).to_string(), "row {i}: sort position");
+        assert_eq!(batch, "-", "row {i}: batch label must stay '-'");
+    }
 }
 
 #[test]
-fn e2e_complex_one_per_batch() {
-    // Batching: complex rows (FFI marker -> complex) each get their own
-    // batch, numbered sequentially.
+fn e2e_complex_rows_no_batch_preassignment() {
+    // Complex rows: one-per-batch pre-numbering removed (user decision
+    // 2026-12-18); batch stays "-", sort positions sequential.
     let (_fx, root) = fixture("batch-complex");
     write_js_file(
         &root,
@@ -567,6 +580,8 @@ fn e2e_complex_one_per_batch() {
     let queue = run_tool(&root);
     let sorted = sorted_rows(&queue);
     assert_eq!(sorted.len(), 2);
-    assert_eq!(sorted[0].2, "B061", "first complex row");
-    assert_eq!(sorted[1].2, "B062", "second complex row: own batch");
+    for (i, (sort, _id, batch)) in sorted.iter().enumerate() {
+        assert_eq!(sort, &(i + 1).to_string(), "row {i}: sort position");
+        assert_eq!(batch, "-", "row {i}: batch label must stay '-'");
+    }
 }

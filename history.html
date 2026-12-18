@@ -83,7 +83,7 @@ svg { max-width:100%; height:auto; }
 </svg>
 <p class="dim">Hover the chart: date, implemented vs declared, percent. One point per day (end-of-day state); the drop on 13.12 is an audit correction — see the note.</p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
-<p class="note"><b>Note:</b> 380 zen/@types rows are ambient .d.ts declarations (Gecko host API signatures, no bodies) — not portable and hidden from the site; they are NOT lost: FUNCTION_QUEUE.md keeps them as NOT_STARTED by design.</p>
+<p class="note"><b>Note:</b> 380 zen/@types rows are ambient .d.ts declarations (Gecko host API signatures, no bodies) — not portable. Excluded from FUNCTION_QUEUE.md by user decision 2026-12-18 (not rewrite units); not a backlog regression.</p>
 <h2>Implemented per day</h2>
 <svg width="1060" height="210" font-family="ui-monospace,Menlo,Consolas,monospace">
 <rect width="1060" height="210" fill="#161b22" stroke="#30363d"/>

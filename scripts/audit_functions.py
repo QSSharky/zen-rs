@@ -227,7 +227,13 @@ def main() -> int:
 
     rows = []
     cp_invisible_canon = {cp.canonical_name(n) for n in cp_invisible}
+    # User decision 2026-12-18: ambient .d.ts declarations (zen/@types) are not
+    # queue units — excluded from the inventory. IDs enumerate over the FULL
+    # extraction so historical Q-ids (doc citations) stay stable across scope
+    # changes; the exclusion must never shift them.
     for idx, (name, rel, line, size, body) in enumerate(sorted(original, key=lambda r: (r[1], r[2])), 1):
+        if rel.endswith(".d.ts"):
+            continue
         can = cp.canonical_name(name)
         matches = rust_by_canon.get(can, [])
         dom, ffi, ss, cis, _ = flags(size, body)
@@ -258,7 +264,6 @@ def main() -> int:
             noop = "-"
             reason = "canonical-name-miss; absence not proven"
             test_status = "-"
-        ambient = "yes" if rel.endswith(".d.ts") else "no"
         rows.append(
             {
                 "id": f"Q{idx:04d}",
@@ -279,15 +284,22 @@ def main() -> int:
                 "reason": reason,
                 "test_status": test_status,
                 "can": can,
-                "ambient": ambient,
             }
         )
 
+    excluded = len(original) - len(rows)
     done_rows = [r for r in rows if r["status"] == "DONE"]
     ns_rows = [r for r in rows if r["status"] == "NOT_STARTED"]
-    # Sort keys per FUNCTION_QUEUE: size -> rewrite_complexity -> dependencies (unknown,
-    # stable) -> testability (uniform) -> no_op_risk -> DOM/FFI -> original_location.
+    # Sort keys per FUNCTION_QUEUE (sort variant C, mirrors the Rust tool):
+    # module (directory under `src/`, alphabetical) -> rewrite_complexity ->
+    # size -> dependencies (unknown, stable) -> testability (uniform) ->
+    # no_op_risk -> DOM/FFI -> original_location(path, line, name).
     cx_rank = {"easy": 0, "medium": 1, "complex": 2}
+
+    def module_of(rel: str) -> str:
+        rest = rel[len("src/"):] if rel.startswith("src/") else rel
+        head, sep, _file = rest.rpartition("/")
+        return head if sep else ""
 
     def risk_rank(r: dict) -> int:
         if r["ss"] == "yes" or r["cis"] == "yes":
@@ -299,9 +311,9 @@ def main() -> int:
     ns_sorted = sorted(
         ns_rows,
         key=lambda r: (
-            1 if r["ambient"] == "yes" else 0,  # ambient .d.ts declarations last (not implementation units)
-            r["size"] if r["size"] >= 0 else 10**6,
+            module_of(r["path"]),
             cx_rank[r["cx"]],
+            r["size"] if r["size"] >= 0 else 10**6,  # unknown size (-1) last
             risk_rank(r),
             r["dom"] != "no",
             r["ffi"] != "no",
@@ -310,17 +322,12 @@ def main() -> int:
             r["name"],
         ),
     )
-    batch_no = 0
-    easy_seen = 0
     for order, r in enumerate(ns_sorted, 1):
         r["sort"] = order
-        if r["easy"] == "yes" and r["ambient"] == "no":
-            if easy_seen % 5 == 0:
-                batch_no += 1
-            r["batch"] = f"B{batch_no:03d}"
-            easy_seen += 1
-        else:
-            r["batch"] = "-"
+        # Batches are assigned at iteration time (human planning), never
+        # pre-assigned: the old B001+ numbering collided with real closed
+        # batches B001-B244 and drifted from the committed file.
+        r["batch"] = "-"
 
     truly_flagged = [r for r in done_rows if r["noop"].startswith("noop:")]
     mixed_clean = [r for r in done_rows if r["noop"].startswith("clean (mixed")]
@@ -352,14 +359,13 @@ def main() -> int:
     out.append("## Queue status")
     out.append("")
     out.append(f"- `status=AUDITED-mechanical` {CHECKPOINT}; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).")
-    out.append(f"- Inventory: {len(rows)} original `src` function occurrences ({len(cp_original)} unique names, asserted equal to `compare_progress.py` `original`); {len(rewritten)} rewritten-rust occurrences ({len(mine_rewritten)} unique names, superset of `compare_progress.py` `Rust={len(cp_rewritten)}`).")
+    out.append(f"- Inventory: {len(rows)} portable original `src` function occurrences after excluding {excluded} ambient `.d.ts` declarations (user decision 2026-12-18); full extraction {len(original)} occurrences / {len(cp_original)} unique names asserted equal to `compare_progress.py` `original`; {len(rewritten)} rewritten-rust occurrences ({len(mine_rewritten)} unique names, superset of `compare_progress.py` `Rust={len(cp_rewritten)}`).")
     out.append(f"- `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\\n]*\\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; {len(cp_invisible)} real Rust names invisible: {', '.join(f'`{n}`' for n in cp_invisible)}. Audit uses the corrected line-preserving extraction (superset asserted).")
     out.append(f"- Status occurrences: `DONE={len(done_rows)}` (canonical-name match; equivalence NOT verified), `NOT_STARTED={len(ns_rows)}`; unique-name remaining: `compare_progress` says {remaining_canon}, corrected audit says {remaining_accurate}; both recorded, neither is equivalence proof.")
     out.append(f"- Mechanical no-op check on matched Rust bodies: {len(truly_flagged)} rows truly flagged (`noop:empty-body`/`noop:todo!/unimplemented!`/`noop:println-only`), {len(mixed_clean)} rows `clean (mixed impls; others flagged)`; statuses NOT rewritten here; see `## Audited inventory` `notes`.")
     out.append(f"- `engine/`: {engine_files} files (observation); full Gecko tree; excluded from the name-based queue by `compare_progress.py` design and TODO source-of-truth (inference); whether engine equivalence is required is UNKNOWN; recorded, not dropped.")
     out.append(f"- `cargo-deny` 0.22.3 installed (`which cargo-deny` non-empty; observation, user-approved install); `deny.toml` fail-closed license allowlist (Apache-2.0/MIT/MPL-2.0/Unicode-3.0); Stop gate `cargo deny check` runs clean each batch. `cargo-audit` installed; `rea` CLI installed but REA MCP not in session toolset; ordinary complete-source analysis uses normal read-only tools (skill rule).")
-    ambient_ns = sum(1 for r in ns_rows if r["ambient"] == "yes")
-    out.append(f"- Ambient `.d.ts` declarations among NOT STARTED: {ambient_ns} occurrences (observation; no body); kept with positions, sorted last, no easy batch assigned; whether they count as rewrite units is UNKNOWN (scope decision pending; user may override).")
+    out.append(f"- Ambient `.d.ts` declarations (zen/@types): {excluded} occurrences EXCLUDED from the queue by user decision 2026-12-18 (signatures without bodies; not rewrite units; see FINDINGS «zen/@types»). IDs enumerate over the full extraction, so historical Q-ids stay stable across this scope change.")
     out.append("- `TODO NOT_STARTED` grep-line count differs from occurrence/name counts (different units); both recorded, neither is equivalence proof.")
     out.append("")
     for sec in ("Required fields", "Sorting"):
@@ -371,8 +377,8 @@ def main() -> int:
     out.append("")
     out.append(f"- Checkpoint `{CHECKPOINT}`; script `rewritten-rust/scripts/audit_functions.py`; read-only over `src`, `engine`, `rewritten-rust`; original not run; no downloads.")
     out.append(f"- Observation: name occurrences (path:line), measured body sizes (brace-match heuristic), DOM/FFI/SessionStore/ContextualIdentityService markers in cleaned code, engine file count, tool availability, `.d.ts` origin.")
-    out.append("- Inference: `DONE` = canonical-name match in rewritten-rust (NOT equivalence proof); `NOT_STARTED` = name miss (absence NOT proven); `size`/`complexity` heuristics; engine scope exclusion; ambient `.d.ts` declarations (no body) are not implementation units: kept with positions, placed last in the sorted queue, no easy batch assigned, scope decision pending (user may override).")
-    out.append("- Unknown: `dependencies` (no call graph computed), true behavioral equivalence, test status of `[DONE]` units, engine equivalence requirement, whether `.d.ts` ambient declarations count as rewrite units, REA evidence need (none for complete source).")
+    out.append("- Inference: `DONE` = canonical-name match in rewritten-rust (NOT equivalence proof); `NOT_STARTED` = name miss (absence NOT proven); `size`/`complexity` heuristics; engine scope exclusion; ambient `.d.ts` declarations (no body) are not implementation units: EXCLUDED from the queue by user decision 2026-12-18 (previously: kept with positions, sorted last).")
+    out.append("- Unknown: `dependencies` (no call graph computed), true behavioral equivalence, test status of `[DONE]` units, engine equivalence requirement, REA evidence need (none for complete source).")
     out.append("- No `[DONE]` rewritten here; no positions lost; no fabricated entries; `Total duplicates=0` required after write.")
     out.append("")
     out.append("## Audited inventory")
@@ -381,8 +387,6 @@ def main() -> int:
     out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in rows:
         notes = r["noop"] if r["status"] == "DONE" and r["noop"] != "clean" else "-"
-        if r["ambient"] == "yes":
-            notes = (notes + "; " if notes != "-" else "") + "ambient .d.ts declaration (no body)"
         out.append(
             f"| {r['id']} | {r['name']} | {r['status']} | {r['path']} | {r['line']} | {r['lang']} | {r['size']} | {r['dom']} | {r['ffi']} | {r['ss']} | {r['cis']} | unknown | unit+edge+behavioral+security | "
             f"{'high' if r['ss'] == 'yes' or r['cis'] == 'yes' else ('medium' if r['dom'] == 'yes' or r['ffi'] == 'yes' else 'low')} | {r['cx']} | {r['easy']} | "
@@ -401,14 +405,12 @@ def main() -> int:
     out.append("")
     out.append("## Sorted queue")
     out.append("")
-    out.append(f"NOT STARTED sorted by keys `size→rewrite_complexity→dependencies(unknown,stable)→testability(uniform)→no_op_risk→DOM/FFI→original_location`; smallest/easiest first; ambient `.d.ts` declarations (no body) placed last, no batch; easy batches of 5 in sorted order (non-ambient only); complex/medium sequential one-by-one. {len(ns_sorted)} entries.")
+    out.append(f"NOT STARTED sorted by keys `size→rewrite_complexity→dependencies(unknown,stable)→testability(uniform)→no_op_risk→DOM/FFI→original_location(path,line,name)`; smallest/easiest first; unknown size (-1) last; batch assigned at iteration time, never pre-assigned. {len(ns_sorted)} entries.")
     out.append("")
     out.append("| sort | id | name | original | size | dom | ffi | easy | batch | reason |")
     out.append("|---|---|---|---|---|---|---|---|---|---|")
     for r in ns_sorted:
         reason_q = r["reason"]
-        if r["ambient"] == "yes":
-            reason_q += "; ambient .d.ts declaration; no body; not an implementation unit; scope decision pending"
         out.append(f"| {r['sort']} | {r['id']} | {r['name']} | {r['path']}:{r['line']} | {r['size']} | {r['dom']} | {r['ffi']} | {r['easy']} | {r['batch']} | {reason_q} |")
     out.append("")
 
@@ -416,8 +418,8 @@ def main() -> int:
     print(f"rows={len(rows)} unique_names={len(cp_original)} rewritten_occ={len(rewritten)} rewritten_names_mine={len(mine_rewritten)} rewritten_names_cp={len(cp_rewritten)}")
     print(f"DONE={len(done_rows)} NOT_STARTED={len(ns_rows)} remaining_names_cp={remaining_canon} remaining_accurate={remaining_accurate} noop_truly_flagged={len(truly_flagged)} noop_mixed={len(mixed_clean)} engine_files={engine_files}")
     print(f"cp_invisible={cp_invisible}")
-    easy_count = sum(1 for r in ns_sorted if r["easy"] == "yes" and r["ambient"] == "no")
-    print(f"easy={easy_count} batches={batch_no} medium={sum(1 for r in ns_sorted if r['cx'] == 'medium')} complex={sum(1 for r in ns_sorted if r['cx'] == 'complex')}")
+    easy_count = sum(1 for r in ns_sorted if r["easy"] == "yes")
+    print(f"easy={easy_count} medium={sum(1 for r in ns_sorted if r['cx'] == 'medium')} complex={sum(1 for r in ns_sorted if r['cx'] == 'complex')}")
     for r in truly_flagged[:12]:
         print(f"noop-flag: {r['name']} {r['rewritten']} {r['noop']}")
     return 0

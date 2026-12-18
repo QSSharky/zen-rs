@@ -256,20 +256,10 @@ const SIM_CONFIRM_THRESHOLD: f64 = 0.60;
 const STUB_MICRO_RW_TOKENS: usize = 3;
 const STUB_MICRO_SIM: f64 = 0.2;
 const STUB_MIN_ORIG_TOKENS: usize = 4;
-/// Medium-similarity clustering (batching): anchor similarity threshold and
-/// maximum cluster size (user decision: clusters of 2-4 similar, dissimilar
-/// one-by-one; module-local).
-const MEDIUM_CLUSTER_SIM: f64 = 0.5;
-const MEDIUM_CLUSTER_MAX: usize = 4;
-/// Easy batch sizes (user decision): size <= 5 lines -> up to 10 per
-/// module-local batch; size 6-19 -> 3 per batch.
-const EASY_TINY_MAX_SIZE: i64 = 5;
-const EASY_TINY_BATCH: usize = 10;
-const EASY_SMALL_BATCH: usize = 3;
-/// Batch numbering continues the historical work-package sequence: B001-B060
-/// are closed packages (git/FINDINGS), so the queue's planning labels start
-/// at B061 to stay unambiguous.
-const BATCH_NO_START: usize = 60;
+// Batch pre-assignment (B061+ module-local numbering, easy/medium clustering)
+// removed 2026-12-18 (user decision): batch labels are assigned at iteration
+// time; the queue column stays "-" until a batch opens. The old numbering
+// collided with the real closed work packages (B001-B244 by then).
 
 fn regexes() -> ToolResult<&'static AuditRegexes> {
     static CACHE: OnceLock<Result<AuditRegexes, String>> = OnceLock::new();
@@ -864,7 +854,8 @@ pub struct Row {
     pub sim_note: String,
     /// Queue position (NOT STARTED rows only; `None` renders as `-`).
     pub sort: Option<usize>,
-    /// Easy-batch label (NOT STARTED rows only; `None` renders as `-`).
+    /// Batch label (assigned at iteration time; NOT STARTED rows render `-`
+    /// until a batch opens).
     pub batch: Option<String>,
 }
 
@@ -1016,8 +1007,7 @@ fn join_worker<T>(h: ScopedJoinHandle<'_, ToolResult<T>>) -> ToolResult<T> {
 /// The per-row audit computation — the body of the sequential row loop,
 /// extracted verbatim into a pure function over shared immutable inputs so
 /// the driver can run rows on a dynamic work queue. `orig_tok_str` is the
-/// row's normalized token string (the sequential loop computed it inline and
-/// pushed a clone into `row_tok_strs`).
+/// row's normalized token string.
 #[allow(clippy::too_many_arguments)]
 fn audit_row(
     rx: &AuditRegexes,
@@ -1561,10 +1551,6 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
         }
     }
 
-    // Normalized tokens per original row (parallel to `rows`; used by the
-    // medium-similarity clustering in the batch pass).
-    let row_tok_strs: Vec<String> = row_parts.iter().map(|p| p.orig_tok_str.clone()).collect();
-
     // Rows in (path, line) order, 1-based Q-ids.
     let mut rows: Vec<Row> = Vec::with_capacity(order.len());
     for (pos, (p, oi)) in row_parts.into_iter().zip(order.iter().copied()).enumerate() {
@@ -1692,21 +1678,19 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     let mut ns_idx: Vec<usize> = rows
         .iter()
         .enumerate()
-        .filter(|(_, r)| r.status == "NOT_STARTED")
+        .filter(|(_, r)| r.status == "NOT_STARTED" && !r.ambient)
         .map(|(i, _)| i)
         .collect();
     // Sort keys per FUNCTION_QUEUE (sort variant C, user decision): module
     // (directory under `src/`, alphabetical — the reported safe default) ->
     // complexity (easy->medium->complex) -> size -> dependencies (unknown,
     // stable) -> testability (uniform) -> no_op_risk -> DOM/FFI -> original
-    // location; ambient `.d.ts` declarations placed last (stable sort, as
-    // Python). Module grouping surfaces complex functions next to their
+    // location. Module grouping surfaces complex functions next to their
     // module peers instead of hiding them in a global size-ascending tail.
     ns_idx.sort_by(|&a, &b| {
         let ra = &rows[a];
         let rb = &rows[b];
         (
-            u8::from(ra.ambient),
             module_of(&ra.path),
             cx_rank(ra.cx),
             if ra.size >= 0 {
@@ -1722,7 +1706,6 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
             &ra.name,
         )
             .cmp(&(
-                u8::from(rb.ambient),
                 module_of(&rb.path),
                 cx_rank(rb.cx),
                 if rb.size >= 0 {
@@ -1739,88 +1722,17 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
             ))
     });
 
-    // Batch assignment (user decision): module-local groups in sorted order,
-    // numbering continuing the historical work-package sequence (B001-B060
-    // are closed packages, so labels start at B061): easy size <= 5 -> up to
-    // 10 per batch; easy size 6-19 -> 3 per batch; medium -> body-similarity
-    // clusters (anchor sim >= 0.50, max 4 members, dissimilar one-by-one);
-    // complex -> one per batch; ambient -> no batch.
-    let mut batch_no = BATCH_NO_START;
-    let mut cur_batch: Option<String> = None;
-    let mut cur_group = String::new();
-    let mut cur_batch_size = 0usize;
-    let mut cur_cap = 0usize;
-    let mut cluster_anchor: Option<usize> = None;
-    let mut easy_tiny_seen = 0usize;
-    let mut easy_small_seen = 0usize;
-    let mut medium_clusters = 0usize;
-    let mut complex_batches = 0usize;
+    // Batch labels: assigned at iteration time (human planning), never
+    // pre-assigned by the audit (user decision 2026-12-18). The queue column
+    // stays "-" until a batch opens; sort positions enumerate the sorted
+    // NOT STARTED rows 1..N.
     for (pos, &i) in ns_idx.iter().enumerate() {
         rows[i].sort = Some(pos + 1);
-        let r = &rows[i];
-        if r.ambient {
-            rows[i].batch = Some("-".to_string());
-            cur_batch = None;
-            cur_group.clear();
-            cluster_anchor = None;
-            continue;
-        }
-        let module = module_of(&r.path);
-        let (group, cap) = if r.cx == "easy" {
-            if r.size <= EASY_TINY_MAX_SIZE {
-                (format!("easy-tiny:{module}"), EASY_TINY_BATCH)
-            } else {
-                (format!("easy-small:{module}"), EASY_SMALL_BATCH)
-            }
-        } else if r.cx == "medium" {
-            (format!("medium:{module}"), MEDIUM_CLUSTER_MAX)
-        } else {
-            (String::new(), 1) // complex: every row is its own batch
-        };
-        let join = if r.cx == "complex" {
-            false
-        } else if r.cx == "medium" {
-            match cluster_anchor {
-                Some(anchor) => {
-                    let a = &row_tok_strs[anchor];
-                    let b = &row_tok_strs[i];
-                    // Cheap upper bound before the full ratio: ratio <=
-                    // 2*min(len)/(lenA+lenB) for difflib-style matching.
-                    let bound = 2.0 * (a.len().min(b.len())) as f64 / (a.len() + b.len()) as f64;
-                    cur_group == group
-                        && cur_batch_size < cur_cap
-                        && bound >= MEDIUM_CLUSTER_SIM
-                        && seq_ratio_nojunk(a, b) >= MEDIUM_CLUSTER_SIM
-                }
-                None => false,
-            }
-        } else {
-            cur_group == group && cur_batch_size < cur_cap
-        };
-        if !join {
-            batch_no += 1;
-            cur_batch = Some(format!("B{batch_no:03}"));
-            cur_group = group;
-            cur_batch_size = 0;
-            cur_cap = cap;
-            match r.cx {
-                "medium" => {
-                    cluster_anchor = Some(i);
-                    medium_clusters += 1;
-                }
-                "complex" => complex_batches += 1,
-                _ => {}
-            }
-        }
-        if r.cx == "easy" {
-            if r.size <= EASY_TINY_MAX_SIZE {
-                easy_tiny_seen += 1;
-            } else {
-                easy_small_seen += 1;
-            }
-        }
-        cur_batch_size += 1;
-        rows[i].batch = cur_batch.clone();
+        // Batch labels are assigned at iteration time (human planning), never
+        // pre-assigned by the audit: the old module-local pre-numbering
+        // (B061+) collided with the real closed work packages and drifted
+        // from practice; the queue column stays "-" until a batch opens.
+        rows[i].batch = Some("-".to_string());
     }
 
     let truly_flagged: Vec<usize> = done_idx
@@ -1873,10 +1785,8 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
         .map(|n| format!("`{n}`"))
         .collect::<Vec<String>>()
         .join(", ");
-    let ambient_ns = rows
-        .iter()
-        .filter(|r| r.status == "NOT_STARTED" && r.ambient)
-        .count();
+    let ambient_count = rows.iter().filter(|r| r.ambient).count();
+    let portable_count = rows.len() - ambient_count;
     let done_count = done_idx.len();
     let ns_count = ns_idx.len();
 
@@ -1887,14 +1797,14 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push("## Queue status".to_string());
     out.push(String::new());
     out.push(format!("- `status=AUDITED-mechanical` {CHECKPOINT}; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent)."));
-    out.push(format!("- Inventory: {} original `src` function occurrences ({} unique names, asserted equal to `compare_progress.py` `original`); {} rewritten-rust occurrences ({} unique names, superset of `compare_progress.py` `Rust={}`).", rows.len(), cp_original.len(), rewritten.len(), mine_rewritten.len(), cp_rewritten.len()));
+    out.push(format!("- Inventory: {portable_count} portable original `src` function occurrences after excluding {ambient_count} ambient `.d.ts` declarations (user decision 2026-12-18); full extraction {} occurrences / {} unique names asserted equal to `compare_progress.py` `original`; {} rewritten-rust occurrences ({} unique names, superset of `compare_progress.py` `Rust={}).", rows.len(), cp_original.len(), rewritten.len(), mine_rewritten.len(), cp_rewritten.len()));
     out.push(format!("- `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\\n]*\\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; {} real port-side Rust names invisible: {}. Audit uses the corrected line-preserving extraction (superset asserted).", cp_invisible_bug.len(), invisible_bug_rendered));
     out.push(format!("- Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); {} names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).", cp_invisible_tools));
     out.push(format!("- Status occurrences: `DONE={done_count}` (confirmed ports: unique canonical-name match {done_unique}, R2 empty-original mirrors {done_mirror}, R4 test citations {done_citation}, R4 body-similarity winners {done_sim_winner}; equivalence NOT verified), `NOT_STARTED={ns_count}` (name miss, R1 ambient demotions {ambient_demoted}, R3 stub demotions {stub_demoted}, unconfirmed collisions {collision_unconfirmed}: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says {remaining_canon}, corrected audit says {remaining_accurate}; both recorded, neither is equivalence proof."));
     out.push(format!("- Mechanical no-op check on matched Rust bodies: {} rows truly flagged (`noop:empty-body`/`noop:todo!/unimplemented!`/`noop:println-only`), {} rows `clean (mixed impls; others flagged)`; the confirmation cascade rewrites statuses (R3 demotes rows whose counterparts are all stubs; R1 demotes ambient name matches); see `## Audited inventory` `notes`.", truly_flagged.len(), mixed_clean.len()));
     out.push(format!("- `engine/`: {engine_files} files (observation); full Gecko tree; excluded from the name-based queue by `compare_progress.py` design and TODO source-of-truth (inference); whether engine equivalence is required is UNKNOWN; recorded, not dropped."));
     out.push("- `cargo-deny` 0.22.3 installed (`which cargo-deny` non-empty; observation, user-approved install); `deny.toml` fail-closed license allowlist (Apache-2.0/MIT/MPL-2.0/Unicode-3.0); Stop gate `cargo deny check` runs clean each batch. `cargo-audit` installed; `rea` CLI installed but REA MCP not in session toolset; ordinary complete-source analysis uses normal read-only tools (skill rule).".to_string());
-    out.push(format!("- Ambient `.d.ts` declarations among NOT STARTED: {ambient_ns} occurrences (observation; no body); kept with positions, sorted last, no batch assigned; R1: ambient declarations never become DONE (not implementation units — name matches demote with reason `ambient-dts`); whether they count as rewrite units is UNKNOWN (scope decision pending; user may override)."));
+    out.push(format!("- Ambient `.d.ts` declarations (zen/@types): {ambient_count} occurrences EXCLUDED from the queue by user decision 2026-12-18 (signatures without bodies; not implementation units; see FINDINGS «zen/@types»). R1 (ambient never DONE) stays as an internal guard; Q-ids enumerate over the full extraction, so historical citations stay stable across this scope change."));
     out.push("- `TODO NOT_STARTED` grep-line count differs from occurrence/name counts (different units); both recorded, neither is equivalence proof.".to_string());
     out.push(String::new());
     for sec in ["Required fields", "Sorting"] {
@@ -1908,8 +1818,8 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push(String::new());
     out.push(format!("- Checkpoint `{CHECKPOINT}`; script `rewritten-rust/scripts/audit_functions.py`; read-only over `src`, `engine`, `rewritten-rust`; original not run; no downloads."));
     out.push("- Observation: name occurrences (path:line), measured body sizes (brace-match heuristic), DOM/FFI/SessionStore/ContextualIdentityService markers in cleaned code, engine file count, tool availability, `.d.ts` origin.".to_string());
-    out.push("- Inference: `DONE` = confirmed port via the cascade — unique canonical-name match with a real (non-stub) counterpart, R2 empty-original mirror, R4 test-origin citation, or R4 unique body-similarity winner >= 0.60 for colliding names (NOT equivalence proof); `NOT_STARTED` = name miss, R1 ambient declaration, R3 all-stub counterparts (mocked-marker/no-op/micro/declaration-only), or unconfirmed collision (absence NOT proven); `size`/`complexity` heuristics; engine scope exclusion; ambient `.d.ts` declarations (no body) are not implementation units: kept with positions, placed last in the sorted queue, no batch assigned, scope decision pending (user may override).".to_string());
-    out.push("- Unknown: `dependencies` (no call graph computed), true behavioral equivalence, test status of `[DONE]` units, engine equivalence requirement, whether `.d.ts` ambient declarations count as rewrite units, REA evidence need (none for complete source).".to_string());
+    out.push("- Inference: `DONE` = confirmed port via the cascade — unique canonical-name match with a real (non-stub) counterpart, R2 empty-original mirror, R4 test-origin citation, or R4 unique body-similarity winner >= 0.60 for colliding names (NOT equivalence proof); `NOT_STARTED` = name miss, R1 ambient declaration, R3 all-stub counterparts (mocked-marker/no-op/micro/declaration-only), or unconfirmed collision (absence NOT proven); `size`/`complexity` heuristics; engine scope exclusion; ambient `.d.ts` declarations (no body) are not implementation units: EXCLUDED from the queue by user decision 2026-12-18 (previously: kept with positions, sorted last).".to_string());
+    out.push("- Unknown: `dependencies` (no call graph computed), true behavioral equivalence, test status of `[DONE]` units, engine equivalence requirement, REA evidence need (none for complete source).".to_string());
     out.push("- No `[DONE]` rewritten here; no positions lost; no fabricated entries; `Total duplicates=0` required after write.".to_string());
     out.push(String::new());
     out.push("## Audited inventory".to_string());
@@ -1917,6 +1827,9 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push("| id | name | status | original_path | line | lang | size | dom | ffi | ss | cis | deps | testability | no_op_risk | complexity | easy | batch | sort | rewritten_path | current_rust | observation | inference | unknown | evidence | notes | checkpoint | test_status |".to_string());
     out.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|".to_string());
     for r in &rows {
+        if r.ambient {
+            continue; // user decision 2026-12-18: not a queue unit
+        }
         let mut notes_parts: Vec<String> = Vec::new();
         if r.status == "DONE" && r.noop != "clean" {
             notes_parts.push(r.noop.clone());
@@ -1981,7 +1894,7 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push(String::new());
     out.push("## Sorted queue".to_string());
     out.push(String::new());
-    out.push(format!("NOT STARTED sorted by keys `module(directory under src/, alphabetical)→rewrite_complexity(easy→medium→complex)→size→dependencies(unknown,stable)→testability(uniform)→no_op_risk→DOM/FFI→original_location`; ambient `.d.ts` declarations (no body) placed last, no batch; batches (module-local, numbering continues the historical work-package sequence from B061): easy size<=5 → up to 10 per batch, easy size 6-19 → 3 per batch, medium → body-similarity clusters (anchor sim >= 0.50, max 4 members; dissimilar one-by-one), complex → one per batch. {ns_count} entries."));
+    out.push(format!("NOT STARTED sorted by keys `module(directory under src/, alphabetical)→rewrite_complexity(easy→medium→complex)→size→dependencies(unknown,stable)→testability(uniform)→no_op_risk→DOM/FFI→original_location(path,line,name)`; smallest/easiest first per module; unknown size (-1) last; batch labels assigned at iteration time, never pre-assigned. {ns_count} entries."));
     out.push(String::new());
     out.push(
         "| sort | id | name | original | size | dom | ffi | easy | batch | reason |".to_string(),
@@ -1989,10 +1902,7 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
     out.push("|---|---|---|---|---|---|---|---|---|---|".to_string());
     for &i in &ns_idx {
         let r = &rows[i];
-        let mut reason_q = r.reason.to_string();
-        if r.ambient {
-            reason_q += "; ambient .d.ts declaration; no body; not an implementation unit; scope decision pending";
-        }
+        let reason_q = r.reason.to_string();
         let batch = r.batch.as_deref().unwrap_or("-");
         let sort = r
             .sort
@@ -2025,13 +1935,16 @@ pub fn run_audit_functions(argv: &[String]) -> ToolResult<u8> {
         engine_files = engine_files
     ));
     print_out(&format!("cp_invisible={}", py_list_repr(&cp_invisible)));
+    let easy_tiny_count = ns_idx
+        .iter()
+        .filter(|&&i| rows[i].cx == "easy" && rows[i].size >= 0 && rows[i].size <= 5)
+        .count();
+    let easy_small_count = ns_idx
+        .iter()
+        .filter(|&&i| rows[i].cx == "easy" && !(rows[i].size >= 0 && rows[i].size <= 5))
+        .count();
     print_out(&format!(
-        "batches={} easy_tiny={} easy_small={} medium_clusters={} complex_singles={} medium={medium_count} complex={complex_count}",
-        batch_no - BATCH_NO_START,
-        easy_tiny_seen,
-        easy_small_seen,
-        medium_clusters,
-        complex_batches,
+        "batch_plan=iteration-time easy_tiny={easy_tiny_count} easy_small={easy_small_count} medium={medium_count} complex={complex_count}",
         medium_count = medium_count,
         complex_count = complex_count
     ));
