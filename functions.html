@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1027</span> <span class="badge pending">NOT_STARTED 1806</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1031</span> <span class="badge pending">NOT_STARTED 1802</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -274,12 +274,12 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0608</td><td>forEach</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:723</td><td>723</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0609</td><td>connectedCallback</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:24</td><td>24</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0610</td><td>disconnectedCallback</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:31</td><td>31</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0611</td><td>willUpdate</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:37</td><td>37</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0612</td><td>closeFindBar</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:45</td><td>45</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0611</td><td>willUpdate</td><td><span class="badge done">DONE</span></td><td>zen/boosts:37</td><td>37</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0612</td><td>closeFindBar</td><td><span class="badge done">DONE</span></td><td>zen/boosts:45</td><td>45</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0613</td><td>updateTooltips</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:52</td><td>52</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0614</td><td>onHover</td><td><span class="badge done">DONE</span></td><td>zen/boosts:65</td><td>65</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0615</td><td>onUnhover</td><td><span class="badge done">DONE</span></td><td>zen/boosts:70</td><td>70</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0616</td><td>send</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:83</td><td>83</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0616</td><td>send</td><td><span class="badge done">DONE</span></td><td>zen/boosts:83</td><td>83</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0617</td><td>render</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:91</td><td>91</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0618</td><td>main</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:13</td><td>13</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0619</td><td>hash1</td><td><span class="badge done">DONE</span></td><td>zen/boosts:47</td><td>47</td><td>easy</td><td>-</td></tr>
@@ -321,7 +321,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0655</td><td>map</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:171</td><td>171</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0656</td><td>previewZap</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:190</td><td>190</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0657</td><td>endZapPreview</td><td><span class="badge done">DONE</span></td><td>zen/boosts:211</td><td>211</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0658</td><td>unzap</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:221</td><td>221</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0658</td><td>unzap</td><td><span class="badge done">DONE</span></td><td>zen/boosts:221</td><td>221</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0659</td><td>tearDown</td><td><span class="badge done">DONE</span></td><td>zen/boosts:232</td><td>232</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0660</td><td>forEach</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts:238</td><td>238</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0661</td><td>handleEvent</td><td><span class="badge done">DONE</span></td><td>zen/boosts:252</td><td>252</td><td>easy</td><td>-</td></tr>
