@@ -3683,3 +3683,89 @@ pub fn shuffle_boost(
         change_was_made,
     }
 }
+
+// --- B291: the name-text click handler (Q0511 — the context-menu
+// --- popup wiring of the ZenBoostsEditor family; the B287/B288
+// --- same-file siblings).
+
+/// Clean-room port: the name-text click handler (`onNameTextClick
+/// (event)` — `src/zen/boosts/ZenBoostsEditor.mjs:1502`, Q0511 —
+/// size 33, SYNC, dom-flag): the FOUR getElementById queries (the
+/// THREE item literals + the popup literal VERBATIM PORT-SIDE, in
+/// the source ORDER) + the popupshown listener registration (the
+/// «popupshown» literal + the { once: true } flag) + the openPopup
+/// call (the placement «bottomcenter topcenter» + the offsets 0/0 +
+/// the TWO flags isContextMenu=true / attributesOverride=false +
+/// the anchor/event handles — the on_boost_info_button_pressed
+/// SIBLING shape). The CALLBACK body rides the Box 'static (the
+/// B286 rAF-precedent): the LAZY member read — JS reads
+/// currentBoostData.changeWasMade at popupshown FIRE time (AFTER
+/// openPopup returned — the read seam captured INSIDE the closure;
+/// an eager parameter would diverge — the class AVOIDED here) +
+/// the shouldDisable = !read NEGATION + the items loop IN ORDER
+/// (rename -> delete -> reset) + the «disabled» attribute with the
+/// EMPTY-STRING value (setAttribute — NOT «true») vs the
+/// removeAttribute BRANCH. No DONE-callee delegation (all the
+/// callees are host-side DOM) — the CHAIN-WITNESS slot carries the
+/// LAZY-read witness instead (probe H3). Probe b291_probe.js H1-H6
+/// (8/8).
+#[allow(clippy::too_many_arguments)]
+pub fn on_name_text_click(
+    event_target: u64,
+    event_handle: u64,
+    get_element_by_id: impl Fn(&str) -> u64,
+    read_change_was_made: impl Fn() -> bool + 'static,
+    set_attribute: impl Fn(u64, &str, &str) + 'static,
+    remove_attribute: impl Fn(u64, &str) + 'static,
+    add_event_listener: impl FnOnce(u64, &str, bool, Box<dyn FnOnce() + 'static>),
+    open_popup: impl FnOnce(u64, &str, i32, i32, bool, bool, u64),
+) {
+    // JS: const renameBoost = this.doc.getElementById
+    //     ("zen-boost-edit-rename"); const deleteBoost =
+    //     this.doc.getElementById("zen-boost-edit-delete"); const
+    //     resetBoost = this.doc.getElementById("zen-boost-edit-reset");
+    // — the THREE literals VERBATIM port-side (the source ORDER).
+    let rename_boost = get_element_by_id("zen-boost-edit-rename");
+    let delete_boost = get_element_by_id("zen-boost-edit-delete");
+    let reset_boost = get_element_by_id("zen-boost-edit-reset");
+    // JS: const popup = this.doc.getElementById("zenBoostContextMenu");
+    let popup = get_element_by_id("zenBoostContextMenu");
+    // JS: popup.addEventListener("popupshown", () => { ... },
+    //     { once: true }); — the callback body (the Box 'static —
+    //     the B286 precedent) with the LAZY read seam + the items
+    //     loop (the port doc).
+    let callback = Box::new(move || {
+        // JS: let shouldDisable = !this.currentBoostData.changeWasMade;
+        // — the LAZY read (the fire-time member access — the port
+        // doc) + the NEGATION.
+        let should_disable = !read_change_was_made();
+        // JS: const items = [renameBoost, deleteBoost, resetBoost];
+        //     for (let item of items) { ... } — the loop IN ORDER
+        //     (the capture-time handles — the JS consts are
+        //     registration-time).
+        for item in [rename_boost, delete_boost, reset_boost] {
+            if should_disable {
+                // JS: item.setAttribute("disabled", ""); — the
+                //     EMPTY-STRING value VERBATIM (NOT «true»).
+                set_attribute(item, "disabled", "");
+            } else {
+                // JS: item.removeAttribute("disabled");
+                remove_attribute(item, "disabled");
+            }
+        }
+    });
+    add_event_listener(popup, "popupshown", true, callback);
+    // JS: popup.openPopup(event.target, "bottomcenter topcenter", 0,
+    //     0, true /* isContextMenu */, false /* attributesOverride */,
+    //     event); — the literals VERBATIM port-side (the comment-
+    //     flags are transcription-only; the sibling shape).
+    open_popup(
+        event_target,
+        "bottomcenter topcenter",
+        0,
+        0,
+        true,
+        false,
+        event_handle,
+    );
+}
