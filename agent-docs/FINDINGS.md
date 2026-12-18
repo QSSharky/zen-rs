@@ -5481,3 +5481,74 @@
 - **Бэкап**: pre_b228_20261218_0750 (manager_lifecycle.rs + mod.rs
   + доки + RESTORE_HEAD c9a8de2); дерево перед коммитом полностью
   совпадало с HEAD того же коммита итерации.
+
+## B229 (2026-12-18): ZenGlanceManager.mjs opening-executor + preview-data pair Q1233+Q1227 — 2 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :614/:474)
+- **Порты**: animate_glance_opening (:614, s=20 ASYNC — отложен из
+  B227/B228; prepareGlanceAnimation нога ДО промиса + async-
+  executor тело host-wired (FIXME(cheffy) квирк): onLocationChange
+  (gZenViewSplitter делегация — pinned-tabs комментарий) + NUMERIC
+  TRUTHINESS guard (data.width && data.height — f64 != 0.0 зеркало:
+  0 falsy, NaN TRUTHY) с contentWrapper opacity = 0 записью +
+  getElementPreviewData ORDERED await швом + Map-get
+  (#glances.get(#currentGlanceID)) + elementData field write +
+  executeGlanceAnimation делегация с resolve-хендлом (Q1240 —
+  B223-прецедент) — 5/7 ног). get_element_preview_data (:474,
+  s=22 ASYNC — getBoundingClientRect нога (левый/верхний пэр) +
+  in-port IEEE 754 арифметика (clientX / zoomLevel + rect.left;
+  clientY / zoomLevel + rect.top; width / zoomLevel; height /
+  zoomLevel) + DOMRect конструктор-шов + scale-произведение
+  (zoomLevel * devicePixelRatio — «|| 1» fallback host-side) +
+  drawSnapshot ПЕРВЫЙ ORDERED await («transparent» VERBATIM;
+  undefined 4-й аргумент host-side — шов несёт ТРИ аргумента —
+  квирк) + imageBitmapToObjectURL ВТОРОЙ ORDERED await (B224
+  DONE-sibling делегация) + return URL-хендл — 4 ноги).
+- **Пара**: 2 порта; размеры 20/22 — medium-правило 1–2 за
+  итерацию соблюдено (ровно 2); getElementPreviewData вызывается
+  из animateGlanceOpening через await (:628 — callsite сверен);
+  определения единственны (grep: animateGlanceOpening 1 def +
+  callsite :594; getElementPreviewData 1 def + callsite :628).
+- **Аудит**: три раздельных прогона — вывод одинаков байт-в-байт;
+  восходящих переключений ровно 2 (Q1227/Q1233); нисходящих 0;
+  DONE 958→960; NS 2255→2253; citation_r4 729→731 (+2);
+  done_unique=194 + mirror_r2=20 — без сдвига.
+  Атрибуция manager_lifecycle.rs:2150/:2217 (B229-блок :2125–
+  2254; файл 2254 строк).
+- **compare-progress из корня**: 2655/1204/91/992/1651 (45.35%) —
+  Rust +2 (оба имени впервые в наборе); strict 91 не сдвинулся
+  (camel-split); нормализованных +2 (992 = 990+2).
+- **Тесты**: +18 тестов в 2 НОВЫХ бинах (918→920; suite
+  7264→7282/0): по девять тестов на каждый порт — у каждого
+  теста собственная независимая модель + жёсткая очерёдность ног
+  + VERBATIM-литералы («transparent»; opacity число 0 — Display-форма «0»;
+  DOMRect-арифметика 10/17/50/100; scale-произведение 3) +
+  guard-углы (width=0 / height=0 → 5 ног; NaN TRUTHY → 7 ног —
+  f64-зеркало) + element-data-flow (preview-результат vs
+  ORIGINAL 55) + rect-нога значения + literal-leg counts +
+  purity ×1000 + security (u64::MAX + zero + 1e15 точная
+  integer-форма — урок B225/B227 №1).
+- **Врата B229** (префикс «цикл» перед каждым пунктом —
+  двадцать третья структура): цикл fmt чист + fmt --check; цикл
+  check 119 (нулевая дельта); цикл clippy 192 по конвенции
+  grep '^warning' (нулевая дельта после одного самофикса:
+  doc_lazy_continuation ×9 — строка док-комментария начиналась
+  с «+ » — перенос на конец предыдущей, урок B227 №8 подтверждён
+  повторно); цикл suite 7282/0 (920 бинов); цикл audit ×3
+  identical +2 флипа; цикл cp 45.35%; цикл audit 3 allowed +
+  deny ok; цикл network 0 + self-test ok; цикл originals 0/0;
+  цикл deepscan UNIQ==baseline8 + bad пусто; цикл dup default 0;
+  цикл --check-function ×2 — выходы все нулевые, дубли нулевые.
+- **Проба**: b229_probe.js (Node v24) — PROBE_OK сразу (модель
+  без сбоев; P1–P2 + purity ×1000; одна формула purity-domRect
+  исправлена при написании до первого прогона).
+- **Уроки**: (1) format!-строка с инлайн-выражением {u64::MAX} —
+  invalid format string (ожидалась «}») — инлайн-выражения в
+  фигурных скобках НЕЛЬЗЯ, только плейсхолдеры «{}» + аргументы
+  (поймано полным suite — одиночный запуск бина был ДО правки);
+  (2) doc_lazy_continuation — повторное подтверждение урока
+  B227 №8 («+» в начале строки = markdown list marker); (3)
+  одиночный запуск тест-бина может скрыть ошибку компиляции,
+  если loop-вывод обрезан head — полный suite обязателен после
+  каждого бина.
+- **Бэкап**: pre_b229_20261218_0805 (manager_lifecycle.rs + mod.rs
+  + доки + RESTORE_HEAD 5a62807); состояние дерева перед коммитом
+  идентично HEAD данного коммита итерации.

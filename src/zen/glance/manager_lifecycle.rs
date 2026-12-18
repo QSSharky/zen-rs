@@ -2121,3 +2121,134 @@ pub fn animate_full_open(
     // — the VERBATIM delegation option.
     deactivate_current_split_view(true);
 }
+
+// --- B229: the opening-executor + preview-data pair
+// --- (ZenGlanceManager.mjs :614/:474) — Q1233/Q1227 — 2 порта
+// --- (хвост manager_lifecycle.rs). Размеры 20/22 — medium
+// --- (1–2 за итерацию; QUESTIONS #24; проба b229_probe.js
+// --- PROBE_OK).
+// --- ОБА порта СИНХРОННЫ — async-Promise executor / await-точки
+// --- как ORDERED-швы (B224-паттерн; host навешивает реальные
+// --- await'ы).
+
+/// Clean-room port: the glance opening animator
+/// (`#animateGlanceOpening(data, browserElement)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:614`, Q1233 — size 20 —
+/// ASYNC): the prepareGlanceAnimation leg (ДО промиса — sync) +
+/// the async executor body (host навешивает реальный async-Promise
+/// executor — FIXME(cheffy) comment quirk): onLocationChange
+/// (gZenViewSplitter делегация) + the NUMERIC TRUTHINESS guard
+/// (data.width && data.height — 0 falsy, NaN TRUTHY — f64 != 0.0
+/// зеркало) с contentWrapper opacity = 0 записью +
+/// getElementPreviewData ORDERED await швом + Map-get
+/// (#glances.get(#currentGlanceID)) + elementData field write +
+/// executeGlanceAnimation делегация с resolve-хендлом — 5/7 ног
+/// (probe P1 witnesses). data-чтения (width/height/elementData) +
+/// #currentGlanceID/#glances/#contentWrapper host-side.
+/// Leading-`#` сброшен (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn animate_glance_opening(
+    data: u64,
+    browser_element: u64,
+    current_glance_id: u64,
+    content_wrapper: u64,
+    data_width: f64,
+    data_height: f64,
+    data_element_data: u64,
+    resolve: u64,
+    prepare_glance_animation: impl FnOnce(u64),
+    on_location_change: impl FnOnce(u64),
+    set_opacity: impl FnOnce(u64, f64),
+    get_element_preview_data: impl FnOnce(u64) -> u64,
+    glances_get: impl FnOnce(u64) -> u64,
+    set_entry_element_data: impl FnOnce(u64, u64),
+    execute_glance_animation: impl FnOnce(u64, u64, u64),
+) {
+    // JS: this.#prepareGlanceAnimation(data); — ДО промиса (sync
+    // нога; quickOpenGlance + overlay-кнопки + positioning ВНУТРИ
+    // B213 DONE-порта).
+    prepare_glance_animation(data);
+    // --- async executor body (host навешивает реальный промис —
+    // FIXME(cheffy): колбэк ОБЯЗАН быть async — B224 ORDERED-
+    // паттерн) ---
+    // JS: gZenViewSplitter.onLocationChange(browserElement); —
+    // пересчёт локации (pinned-tabs comment quirk).
+    on_location_change(browser_element);
+    // JS: if (data.width && data.height) { ... } — NUMERIC
+    // TRUTHINESS guard (0 falsy; NaN TRUTHY — f64 != 0.0 зеркало;
+    // урок B218/B225).
+    let mut element_data = data_element_data;
+    if data_width != 0.0 && data_height != 0.0 {
+        // JS: this.contentWrapper.style.opacity = 0; — число 0
+        // (opacity-animation guarantee comment quirk).
+        set_opacity(content_wrapper, 0.0);
+        // JS: data.elementData = await this.#getElementPreviewData
+        // (data); — ORDERED await шов (B224-паттерн; Q1227-порт
+        // host-wired).
+        element_data = get_element_preview_data(data);
+    }
+    // JS: this.#glances.get(this.#currentGlanceID).elementData =
+    // data.elementData; — Map-get нога + field write.
+    let entry = glances_get(current_glance_id);
+    set_entry_element_data(entry, element_data);
+    // JS: this.#executeGlanceAnimation(data, browserElement,
+    // resolve); — делегация с resolve-хендлом промиса (Q1240-порт
+    // — B223-делегационный прецедент).
+    execute_glance_animation(data, browser_element, resolve);
+}
+
+/// Clean-room port: the element preview data extractor
+/// (`async #getElementPreviewData(data)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:474`, Q1227 — size 22 —
+/// ASYNC): the getBoundingClientRect нога (gBrowser.tabpanels
+/// цепь — tabpanels-relative rect comment quirk) + in-port IEEE 754
+/// арифметика (clientX / zoomLevel + rect.left; clientY / zoomLevel +
+/// rect.top; width / zoomLevel; height / zoomLevel) + DOMRect
+/// конструктор-шов + scale-произведение (zoomLevel *
+/// devicePixelRatio — «|| 1» fallback host-side) + drawSnapshot
+/// ПЕРВЫЙ ORDERED await шов («transparent» VERBATIM-формат;
+/// undefined 4-й аргумент host-side) + imageBitmapToObjectURL
+/// ВТОРОЙ ORDERED await шов (B224 DONE-sibling делегация) + return
+/// URL-хендл — 4 ноги (probe P2 witnesses). zoomLevel +
+/// devicePixelRatio host-resolved (#currentParentTab?.linkedBrowser
+/// .browsingContext.fullZoom || 1 цепь). Leading-`#` сброшен
+/// (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn get_element_preview_data(
+    client_x: f64,
+    client_y: f64,
+    width: f64,
+    height: f64,
+    zoom_level: f64,
+    device_pixel_ratio: f64,
+    get_tab_panels_rect: impl FnOnce() -> (f64, f64),
+    new_dom_rect: impl FnOnce(f64, f64, f64, f64) -> u64,
+    draw_snapshot: impl FnOnce(u64, f64, &str) -> u64,
+    image_bitmap_to_object_url: impl FnOnce(u64) -> u64,
+) -> u64 {
+    // JS: const tabPanelsRect = gBrowser.tabpanels
+    // .getBoundingClientRect(); — rect нога (шов возвращает (left,
+    // top); scroll-relative comment quirk — FINDINGS).
+    let (rect_left, rect_top) = get_tab_panels_rect();
+    // JS: const rect = new DOMRect(data.clientX / zoomLevel +
+    // tabPanelsRect.left, data.clientY / zoomLevel + tabPanelsRect
+    // .top, data.width / zoomLevel, data.height / zoomLevel); —
+    // in-port IEEE 754 арифметика + DOMRect конструктор-шов.
+    let x = client_x / zoom_level + rect_left;
+    let y = client_y / zoom_level + rect_top;
+    let w = width / zoom_level;
+    let h = height / zoom_level;
+    let rect = new_dom_rect(x, y, w, h);
+    // JS: await window.browsingContext.currentWindowGlobal
+    // .drawSnapshot(rect, zoomLevel * (window.devicePixelRatio || 1),
+    // "transparent", undefined); — ПЕРВЫЙ ORDERED await (scale-
+    // произведение в порту; «|| 1» dpr-fallback host-side;
+    // «transparent» VERBATIM; undefined 4-й аргумент host-side —
+    // шов несёт три аргумента).
+    let scale = zoom_level * device_pixel_ratio;
+    let bitmap = draw_snapshot(rect, scale, "transparent");
+    // JS: return await this.#imageBitmapToObjectURL(...); — ВТОРОЙ
+    // ORDERED await (B224 DONE-sibling делегация — return URL-
+    // хендл; null-вероятность host-side — FINDINGS quirk).
+    image_bitmap_to_object_url(bitmap)
+}
