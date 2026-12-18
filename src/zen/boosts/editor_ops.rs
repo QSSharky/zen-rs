@@ -929,3 +929,234 @@ pub fn save_boost(
     // DONE — host wires; the SAME handle flows — probe V5 order).
     save_boost_to_store(boost);
 }
+
+// --- B252: the ZenBoostsEditor handler quartet
+// --- (Q0487/Q0468/Q0491/Q0519 — user-confirmed «Editor-хендлеры-квартет»).
+
+/// Clean-room port: the text-case toggle handler
+/// (`onBoostCasePressed()` — `src/zen/boosts/ZenBoostsEditor.mjs:802`,
+/// Q0487 — size 15, SYNC): `if (this.currentBoostData.textCaseOverride ==
+/// "uppercase") { = "lowercase"; } else if (== "lowercase") { =
+/// "capitalize"; } else if (== "capitalize") { = "none"; } else { =
+/// "uppercase"; } this.currentBoostData.changeWasMade = true;
+/// this.updateCaseButtonVisuals(); this.updateCurrentBoost();` — the
+/// CYCLE MACHINE is port-side (the FOUR-WAY `==` chain — case-SENSITIVE,
+/// probe C9 «Uppercase»→else; the ELSE branch is the DEFAULT: "none" AND
+/// any other value — undefined/null/""/unknown — all map to "uppercase",
+/// probe C4/C5/C6/C6b); changeWasMade=true is UNCONDITIONAL (the
+/// on_toggle_invert tuple convention — the written pair is RETURNED for
+/// the host to apply); the TWO trailing legs run in order
+/// (updateCaseButtonVisuals ← the Q0501 queued method = a SEAM;
+/// updateCurrentBoost ← the Q0509 DONE port wired host-side). The
+/// returned override is `&'static str` — every cycle value is a literal.
+pub fn on_boost_case_pressed(
+    text_case_override: &str,
+    update_case_button_visuals: impl FnOnce(),
+    update_current_boost: impl FnOnce(),
+) -> (&'static str, bool) {
+    // JS: the FOUR-WAY == cycle (probe C1–C4; the else-default C5/C6/C6b).
+    let next_case_override = if text_case_override == "uppercase" {
+        "lowercase"
+    } else if text_case_override == "lowercase" {
+        "capitalize"
+    } else if text_case_override == "capitalize" {
+        "none"
+    } else {
+        "uppercase"
+    };
+    // JS: this.updateCaseButtonVisuals(); — FIRST trailing leg (Q0501 seam).
+    update_case_button_visuals();
+    // JS: this.currentBoostData.changeWasMade = true; — UNCONDITIONAL write
+    // (the tuple carries it — probe C8 every branch true).
+    // JS: this.updateCurrentBoost(); — SECOND trailing leg (Q0509 DONE — host wires).
+    update_current_boost();
+    (next_case_override, true)
+}
+
+/// Clean-room port: the share-boost handler
+/// (`onShareBoostPressed()` — `src/zen/boosts/ZenBoostsEditor.mjs:549`,
+/// Q0468 — size 17, SYNC): `if (!this.currentBoostData?.changeWasMade) {
+/// this.openerWindow.gZenUIManager.showToast("zen-boost-share-nothing-toast");
+/// return; } this.saveBoost(); const boost = gZenBoostsManager
+/// .loadBoostFromStore(this.boostInfo.domain, this.boostInfo.id); const
+/// browser = this.editorWindow.browser ?? this.openerWindow.gBrowser
+/// .selectedTab.linkedBrowser; gZenBoostsManager.shareBoost(this
+/// .openerWindow, boost, browser);` — the GUARD is the THREE-state model
+/// `Option<bool>` (None = the data null/undefined — the OPTIONAL CHAIN
+/// `?.` yields undefined → `!undefined` = true → the guard, probe S1/S8;
+/// Some(false) = the falsy flag → the guard, probe S2; Some(true) =
+/// proceed — the B250 save_boost three-state precedent); the guard leg
+/// carries the VERBATIM l10n id "zen-boost-share-nothing-toast" PORT-SIDE
+/// (the openerWindow.gZenUIManager chain is host-side — the B250
+/// on_save_boost_click precedent; probe S7 exact bytes); the save leg is
+/// the B250 DONE save_boost (Q0522) host-wired; the load leg is the Q0540
+/// DONE loadBoostFromStore with the RAW carrier members (the B249
+/// load-position precedent); the `??` NULLISH chain is port-side via the
+/// `Option<u64>` browser parameter (Some = editorWindow.browser resolved;
+/// None = the fallback chain `gBrowser.selectedTab.linkedBrowser` — a
+/// seam called ONLY on the None path, probe S5 short-circuit witness / S6
+/// handle flow); the share leg is the B245 DONE share_boost (Q0562)
+/// host-wired (the openerWindow member argument is host-side).
+#[allow(clippy::too_many_arguments)]
+pub fn on_share_boost_pressed(
+    change_state: Option<bool>,
+    domain: Option<&str>,
+    id: Option<&str>,
+    browser: Option<u64>,
+    show_toast: impl FnOnce(&str),
+    save_boost: impl FnOnce(),
+    load_boost_from_store: impl FnOnce(Option<&str>, Option<&str>) -> u64,
+    resolve_browser_fallback: impl FnOnce() -> u64,
+    share_boost: impl FnOnce(u64, u64),
+) {
+    // JS: if (!this.currentBoostData?.changeWasMade) { ... } — the
+    // three-state guard (probe S1/S2/S8; the B250 save_boost model).
+    if !matches!(change_state, Some(true)) {
+        // JS: showToast("zen-boost-share-nothing-toast") — the chain is
+        // host-side; the l10n id is VERBATIM port-side (probe S7).
+        show_toast("zen-boost-share-nothing-toast");
+        // JS: return; — the guard exits before every other leg.
+        return;
+    }
+    // JS: this.saveBoost(); — the B250 DONE save_boost (Q0522) host-wired.
+    save_boost();
+    // JS: const boost = gZenBoostsManager.loadBoostFromStore(this.boostInfo
+    // .domain, this.boostInfo.id); — the Q0540 DONE port, RAW members.
+    let boost = load_boost_from_store(domain, id);
+    // JS: const browser = this.editorWindow.browser ?? this.openerWindow
+    //     .gBrowser.selectedTab.linkedBrowser; — the ?? short-circuits:
+    // the fallback seam runs ONLY on None (probe S5/S6).
+    let browser = match browser {
+        Some(browser) => browser,
+        None => resolve_browser_fallback(),
+    };
+    // JS: gZenBoostsManager.shareBoost(this.openerWindow, boost, browser);
+    // — the B245 DONE share_boost (Q0562) host-wired (openerWindow member
+    // argument host-side).
+    share_boost(boost, browser);
+}
+
+/// Clean-room port: the theme-picker click handler
+/// (`onThemePickerClick(event)` — `src/zen/boosts/ZenBoostsEditor.mjs:880`,
+/// Q0491 — size 17, SYNC): `event.preventDefault();
+/// this.currentBoostData.changeWasMade = true;
+/// this.currentBoostData.enableColorBoost = true; if (event.target.id ==
+/// "zen-boost-magic-theme") { this.currentBoostData.autoTheme = !this
+/// .currentBoostData.autoTheme; this.updateCurrentBoost(); } else if (this
+/// .dragTarget != "zen-boost-color-picker-dot-secondary") { this.setDotPos
+/// (event.clientX, event.clientY, !this.wasDragging); }
+/// this.updateButtonToggleVisuals(); this.wasDragging = false;` — the
+/// ELSE-IF branch machine is port-side with MUTUAL EXCLUSIVITY (probe T6:
+/// the magic branch NEVER runs setDotPos; probe T3: the dragTarget ==
+/// dot-secondary id skips the setDotPos leg; the default dragTarget "" —
+/// the member init :47 — takes the setDotPos path, probe T2/T9); the TWO
+/// unconditional carrier writes (changeWasMade=true, enableColorBoost=true)
+/// are RETURNED as the written pair prefix (the tuple convention); the
+/// autoTheme toggle `!autoTheme` maps to the `Option<bool>` return (None =
+/// the non-magic branch — no write); the preventDefault leg runs FIRST
+/// always (probe T4); updateButtonToggleVisuals (Q0503 NS seam — the
+/// on_toggle_disable sibling) runs LAST always (probe T5); the trailing
+/// member reset `wasDragging = false` is host-side state (documented —
+/// the port consumes `!wasDragging` for the setDotPos argument, probe T8);
+/// the coordinates ride f64 (the share_dialog client_x/client_y
+/// convention).
+#[allow(clippy::too_many_arguments)]
+pub fn on_theme_picker_click(
+    target_id: &str,
+    drag_target: &str,
+    auto_theme: bool,
+    client_x: f64,
+    client_y: f64,
+    was_dragging: bool,
+    prevent_default: impl FnOnce(),
+    update_current_boost: impl FnOnce(),
+    set_dot_pos: impl FnOnce(f64, f64, bool),
+    update_button_toggle_visuals: impl FnOnce(),
+) -> (bool, bool, Option<bool>) {
+    // JS: event.preventDefault(); — FIRST leg, ALWAYS (probe T4).
+    prevent_default();
+    // JS: this.currentBoostData.changeWasMade = true; — UNCONDITIONAL write
+    // #1 (probe T7 both branches);
+    // JS: this.currentBoostData.enableColorBoost = true; — UNCONDITIONAL
+    // write #2 (probe T7).
+    let next_auto_theme = if target_id == "zen-boost-magic-theme" {
+        // JS: this.currentBoostData.autoTheme = !this.currentBoostData
+        //     .autoTheme; this.updateCurrentBoost(); — the magic branch.
+        update_current_boost();
+        Some(!auto_theme)
+    } else {
+        // JS: else if (this.dragTarget != "zen-boost-color-picker-dot-
+        //     secondary") { this.setDotPos(event.clientX, event.clientY,
+        //     !this.wasDragging); } — the else-if (mutual exclusivity,
+        // probe T3/T6/T9).
+        if drag_target != "zen-boost-color-picker-dot-secondary" {
+            set_dot_pos(client_x, client_y, !was_dragging);
+        }
+        None
+    };
+    // JS: this.updateButtonToggleVisuals(); — LAST leg, ALWAYS (probe T5).
+    // JS: this.wasDragging = false; — the trailing member reset is
+    // host-side state (documented; the port consumed !wasDragging above).
+    update_button_toggle_visuals();
+    (true, true, next_auto_theme)
+}
+
+/// Clean-room port: the editor-window close handler
+/// (`handleClose()` — `src/zen/boosts/ZenBoostsEditor.mjs:1722`, Q0519 —
+/// size 17, SYNC): `this.uninit(); if (this.currentBoostData != null &&
+/// this.currentBoostData.changeWasMade) { this.saveBoost(); } else if (
+/// this.currentBoostData != null && !this.currentBoostData.changeWasMade)
+/// { const boost = gZenBoostsManager.loadBoostFromStore(this.boostInfo
+/// .domain, this.boostInfo.id); gZenBoostsManager.deleteBoost(boost); }
+/// this.disableAllPickers();` — the uninit leg runs FIRST always (probe
+/// H4); the TWO-BRANCH guard is the THREE-state model `Option<bool>`
+/// (None = the data null/undefined — the loose `!= null` covers BOTH and
+/// NEITHER branch runs: uninit + disableAllPickers ONLY, probe H1/H1b —
+/// the QUIRK; Some(true) = the save path — the B250 DONE save_boost Q0522
+/// host-wired, probe H2; Some(false) = the load+delete path — the Q0540
+/// DONE loadBoostFromStore with the RAW carrier members + the Q0510 DONE
+/// deleteBoost, probe H3/H6 handle flow); the disableAllPickers leg (the
+/// Q0474 DONE port — the on_picker_picked_callback sibling) runs LAST
+/// always (probe H5). THIS SITE closes the loop of the B250 save_boost
+/// doc note — the `:1725` pre-check call site the save_boost guard mirrors
+/// (the guard condition here is the SAME three-state shape).
+#[allow(clippy::too_many_arguments)]
+pub fn handle_close(
+    change_state: Option<bool>,
+    domain: Option<&str>,
+    id: Option<&str>,
+    uninit: impl FnOnce(),
+    save_boost: impl FnOnce(),
+    load_boost_from_store: impl FnOnce(Option<&str>, Option<&str>) -> u64,
+    delete_boost: impl FnOnce(u64),
+    disable_all_pickers: impl FnOnce(),
+) {
+    // JS: this.uninit(); — FIRST leg, ALWAYS (probe H4; the Q0453 queued
+    // method = a SEAM).
+    uninit();
+    // JS: if (data != null && changeWasMade) { save } else if (data != null
+    // && !changeWasMade) { load + delete } — the three-state guard (probe
+    // H1/H1b/H2/H3/H6; the None branch runs NEITHER path — the quirk).
+    match change_state {
+        Some(true) => {
+            // JS: this.saveBoost(); — the B250 DONE save_boost (Q0522)
+            // host-wired.
+            save_boost();
+        }
+        Some(false) => {
+            // JS: const boost = gZenBoostsManager.loadBoostFromStore(this
+            //     .boostInfo.domain, this.boostInfo.id); — the Q0540 DONE
+            // port, RAW members;
+            // JS: gZenBoostsManager.deleteBoost(boost); — the Q0510 DONE
+            // port host-wired; the SAME handle flows (probe H6).
+            let boost = load_boost_from_store(domain, id);
+            delete_boost(boost);
+        }
+        // JS: the data-null case — the loose `!= null` guard fails BOTH
+        // branches (probe H1/H1b: uninit + disableAllPickers ONLY).
+        None => {}
+    }
+    // JS: this.disableAllPickers(); — LAST leg, ALWAYS (probe H5; the
+    // Q0474 DONE port host-wired).
+    disable_all_pickers();
+}
