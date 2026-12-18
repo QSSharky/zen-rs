@@ -2573,3 +2573,98 @@ pub fn init_arc_svg(
     // JS: container.appendChild(svg);
     append_child(container, svg);
 }
+
+// --- B280: the circle-radius updater (Q0495 — the BOTTOM-UP
+// --- continuation of the picker-dot family: its SOLE callee
+// --- update_arc_fill (Q0496) is the B278 DONE port via the
+// --- host-wired seam; NO new NS seams opened).
+
+/// Clean-room port: the circle-radius updater (`updateCircleRadius()`
+/// — `src/zen/boosts/ZenBoostsEditor.mjs:1097`, Q0495 — size 24,
+/// SYNC, dom-flag): scales the «.zen-boost-color-picker-circle» dot
+/// to the boost distance + refreshes the gradient arc via the
+/// update_arc_fill (Q0496, B278 DONE) seam. The gradient/circle
+/// null results are HOST PRECONDITIONS (JS TypeErrors — NOT modelled;
+/// the B277/B279 precedent); the rect rides through the
+/// get_bounding_rect seam (the gradient handle — no dead seam).
+/// QUIRKS pinned: (1) cx = rect.WIDTH / 2 — NO rect.left (contrast
+/// setSecondaryDotPos centerX = rect.left + width/2 — probe C4);
+/// (2) secondaryDotAngleDegDelta ?? 0 — the nullish coalescing is
+/// PORT-SIDE (Option mirror: None → 0; Some(NaN) → NaN — ?? does NOT
+/// catch NaN — probes C2/C3); (3) padding = 50 CONSTANT PORT-SIDE;
+/// (4) the px template `${v}px` — format! (the px convention — the
+/// SAME value dot_distance × radius × 2 on BOTH width/height legs);
+/// (5) the hsl templates — dot_angle_deg and dot_distance × 100 ride
+/// through format! (shortest round-trip — fractional C6; the SUM
+/// angle rides in the SECOND color — Some(NaN) → NaN — C3); (6) the
+/// order: setAttribute «animated»/«false» BEFORE the style legs; the
+/// styles BEFORE the arc-fill call (:1112-1119 — probe C7). Probe
+/// b280_probe.js C1-C9; the CHAIN-WITNESS test wires the REAL
+/// update_arc_fill (B278) into the seam.
+#[allow(clippy::too_many_arguments)]
+pub fn update_circle_radius(
+    dot_distance: f64,
+    dot_angle_deg: f64,
+    secondary_dot_angle_delta: Option<f64>,
+    query_gradient: impl FnOnce() -> u64,
+    get_bounding_rect: impl FnOnce(u64) -> (f64, f64, f64, f64),
+    query_circle: impl FnOnce() -> u64,
+    mut set_attribute: impl FnMut(u64, &str, String),
+    mut set_property: impl FnMut(u64, &str, &str),
+    update_arc_fill: impl FnOnce(f64, f64, f64, &str, &str),
+) {
+    // JS: const gradient = this.doc.querySelector(
+    //     ".zen-boost-color-picker-gradient"); — the null result is a
+    //     HOST PRECONDITION (JS TypeError on getBoundingClientRect —
+    //     NOT modelled; the B277/B279 precedent).
+    let gradient = query_gradient();
+    // JS: const rect = gradient.getBoundingClientRect(); — the rect
+    //     provider seam (the DOMRect 4-tuple: left, top, width,
+    //     height).
+    let rect = get_bounding_rect(gradient);
+    // JS: const padding = 50; — the constant PORT-SIDE.
+    let padding = 50.0;
+    // JS: const radius = (rect.width - padding) / 2;
+    let radius = (rect.2 - padding) / 2.0;
+    // JS: const cx = rect.width / 2; const cy = rect.height / 2; —
+    //     QUIRK: cx takes rect.WIDTH only (NO rect.left — probe C4).
+    let cx = rect.2 / 2.0;
+    let cy = rect.3 / 2.0;
+    // JS: const dotDistance = this.currentBoostData.dotDistance; —
+    //     host-extract (parameter).
+    // JS: const dotAngleDeg = this.currentBoostData.dotAngleDeg; —
+    //     host-extract (parameter).
+    // JS: const secondaryDotAngleDelta = this.currentBoostData
+    //     .secondaryDotAngleDegDelta ?? 0; — the ?? 0 PORT-SIDE
+    //     (Option mirror: None → 0; Some(NaN) → NaN — ?? does NOT
+    //     catch NaN — probes C2/C3).
+    let secondary_dot_angle_delta = secondary_dot_angle_delta.unwrap_or(0.0);
+    // JS: const circle = this.doc.querySelector(
+    //     ".zen-boost-color-picker-circle"); — null = HOST
+    //     PRECONDITION (TypeError on setAttribute).
+    let circle = query_circle();
+    // JS: circle.setAttribute("animated", "false"); — the literals
+    //     VERBATIM.
+    set_attribute(circle, "animated", "false".to_string());
+    // JS: circle.style.width = `${dotDistance * radius * 2}px`;
+    //     circle.style.height = `${dotDistance * radius * 2}px`; —
+    //     the px TEMPLATE; the SAME value on BOTH legs.
+    let px_value = dot_distance * radius * 2.0;
+    set_property(circle, "width", &format!("{}px", px_value));
+    set_property(circle, "height", &format!("{}px", px_value));
+    // JS: const dotColor = `hsl(${dotAngleDeg}deg, ${dotDistance *
+    //     100}%, 55%)`; — the angle + the ×100 ride (shortest
+    //     round-trip — fractional C6).
+    let dot_color = format!("hsl({}deg, {}%, 55%)", dot_angle_deg, dot_distance * 100.0);
+    // JS: const dotColorSec = `hsl(${dotAngleDeg +
+    //     secondaryDotAngleDelta}deg, ${dotDistance * 100}%, 20%)`; —
+    //     the SUM (Some(NaN) → NaN rides — C3).
+    let dot_color_sec = format!(
+        "hsl({}deg, {}%, 20%)",
+        dot_angle_deg + secondary_dot_angle_delta,
+        dot_distance * 100.0
+    );
+    // JS: this.updateArcFill(cx, cy, radius, dotColor, dotColorSec);
+    //     — the B278 DONE port via the host-wired seam.
+    update_arc_fill(cx, cy, radius, &dot_color, &dot_color_sec);
+}
