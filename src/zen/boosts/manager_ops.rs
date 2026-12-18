@@ -5,6 +5,8 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 
 use super::share_dialog::ShareDialogBoost;
+use regex::Regex;
+use std::sync::LazyLock;
 
 /// Clean-room `new URL(...)` host comparison of `isValidSharedDomain`. Original `src/zen/boosts/ZenBoostsManager.sys.mjs:821-824` (Q0558)
 /// details: archive/FINDINGS_early_per_function.md.
@@ -1037,4 +1039,201 @@ pub fn share_boost(
             boost,
         },
     )
+}
+
+// --- B247: selectorsForMode (Q0542, ZenBoostsManager.sys.mjs:342-348) ---
+
+/// Clean-room port: the mode-keyed selector-list accessor
+/// (`#selectorsForMode(boostData, mode)`,
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:342-348`, Q0542 — size 7;
+/// JSDoc `:335-341` "@param {string} mode - «zap» or «focus» / @returns
+/// {Array} The entries of that mode"). The private-`#` convention is
+/// DROPPED (B171). The TERNARY is INTERNAL (no seam): «focus» →
+/// «focusSelectors», EVERYTHING ELSE → «zapSelectors» — the literals
+/// are port-owned VERBATIM; `===` is CASE-SENSITIVE (probe S3b: «FOCUS»
+/// takes the else leg; S3: «» too). The FALSY GUARD `!boostData[key]`
+/// is seam-scoped: the seam carries the OBSERVED value shape (the
+/// selector list — the factory writes `[]` at `:225-226`, the consumers
+/// push strings), `None` = absent/undefined/null → the `[]` CREATE
+/// fires (probe S6); `Some([])` is TRUTHY in JS → returned AS-IS (probe
+/// S5 — the falsy check does NOT fire on the empty array). The
+/// read→write→read sequence COLLAPSES into read→(write)→unwrap (the
+/// has→get collapse precedent — the second JS read at `:347` is a
+/// side-effect-free re-read of the property; probe S1b pins the JS
+/// double-read the port mirrors behaviourally). IDENTITY NUANCE
+/// (recorded): JS returns the STORED array by REFERENCE — consumer
+/// mutations persist without a re-call (probe S4); the Rust seam
+/// carries the VALUE, so consumer-side persistence is a consumer-seam
+/// concern (the add/removeZapSelectorToActive Q0543/Q0544 future
+/// batches). The truthy non-array passthrough (probe S7 — a string
+/// value returns VERBATIM) is a JS falsiness quirk OUTSIDE the seam's
+/// observed range (recorded, not modelled). Probe pins
+/// (/tmp/opencode/b247_probe.js S1–S7; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+pub fn selectors_for_mode(
+    mode: &str,
+    get_key: impl FnOnce(&str) -> Option<Vec<String>>,
+    set_key: impl FnOnce(&str, Vec<String>),
+) -> Vec<String> {
+    // JS: const key = mode === "focus" ? "focusSelectors" : "zapSelectors";
+    let key = if mode == "focus" {
+        "focusSelectors"
+    } else {
+        "zapSelectors"
+    };
+    // JS: if (!boostData[key]) { boostData[key] = []; }
+    let value = get_key(key);
+    if value.is_none() {
+        set_key(key, Vec::new());
+    }
+    // JS: return boostData[key]; — the collapse (see the doc note).
+    value.unwrap_or_default()
+}
+
+// --- B247: updateBoost (Q0549, ZenBoostsManager.sys.mjs:482-490) ---
+
+/// Clean-room port: the in-memory boost update (`updateBoost(boost)`,
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:482-490`, Q0549 — size 9;
+/// JSDoc `:477-481` "@param {object} boost - The target boost"): the
+/// DESTRUCTURE `{ domain, id, boostEntry }` — the three members ride
+/// the arguments (the load-position RAW precedent; the falsy `id` is
+/// REACHABLE — the editor `updateCurrentBoost` `ZenBoostsEditor.mjs:
+/// 1475-1481` passes `loadBoostFromStore` records whose `id`/`domain`
+/// carry the raw arguments verbatim; probe U3). Leg 1
+/// `#getOrCreateDomainEntry(domain)` — the high-level seam (the
+/// create_new_boost/load_boost_from_store precedent: the result is NOT
+/// captured as a value — the set leg re-resolves the entry through
+/// caller state; getOrCreate is idempotent and precedes the set, probe
+/// U7). Leg 2 `domainEntry.boostEntries.set(id, boostEntry)` — the set
+/// seam carries (domain, id, entry): the Map key accepts the null id
+/// VERBATIM (probe U3 — JS `Map.set(null, ...)` is legal). Leg 3
+/// `#syncBoostToBackend(domain)` — Q0525 NOT_STARTED (the
+/// unported-covering rule; the sync_all_boosts_to_backend seam
+/// precedent — the raw falsy domain flows in, probe U2). Leg 4
+/// `this.notify()` — the Q0550 DONE port COMPOSED DIRECTLY (the B246
+/// unzap composition precedent — the body exists exactly once here;
+/// «zen-boosts-update» rides inside, probe U4). The entry carrier is
+/// the GENERIC `<E>` (the EmptyBoostEntry factory origin vs the opaque
+/// stored `BoostEntry` origin — nothing fabricated; the
+/// save_boost_to_store generic-B precedent). Probe pins
+/// (/tmp/opencode/b247_probe.js U1–U7; Node v24 host-language
+/// reimplementation; NOT original-code runs).
+pub fn update_boost<E>(
+    domain: Option<&str>,
+    id: Option<&str>,
+    boost_entry: E,
+    get_or_create_domain: impl FnOnce(Option<&str>),
+    set_boost_entry: impl FnOnce(Option<&str>, Option<&str>, E),
+    sync_boost_to_backend: impl FnOnce(Option<&str>),
+    notify_observers: impl FnOnce(Option<u64>, &str),
+) {
+    // JS: const domainEntry = this.#getOrCreateDomainEntry(domain);
+    // — the result NOT captured as a value (the doc note).
+    get_or_create_domain(domain);
+    // JS: domainEntry.boostEntries.set(id, boostEntry);
+    set_boost_entry(domain, id, boost_entry);
+    // JS: this.#syncBoostToBackend(domain); — the Q0525 seam.
+    sync_boost_to_backend(domain);
+    // JS: this.notify(); — the Q0550 DONE port composed directly.
+    notify(notify_observers);
+}
+
+// --- B247: registeredBoostForDomain (Q0559, ZenBoostsManager.sys.mjs:663-672) ---
+
+/// Clean-room port: the registered-boost probe (`registeredBoostForDomain
+/// (domain)`, `src/zen/boosts/ZenBoostsManager.sys.mjs:663-672`, Q0559
+/// — size 10; JSDoc `:657-662` "@returns {boolean} True if a boost
+/// exists for the domain and is active, false otherwise"). The
+/// falsy-carrying domain (`Option<&str>` — the load-position RAW
+/// precedent): the null route is REACHABLE through `updateBoost` →
+/// `#syncBoostToBackend(null)` (the destructure carries the raw
+/// domain) → here `#getDomainEntry` → `has(null)` = false on the
+/// string-keyed Map → null → the guard fails → false. Leg 1
+/// `#getDomainEntry(domain)` — the high-level seam (the
+/// load_active_boost_from_store `:758` precedent — the raw falsy domain
+/// flows in; the GENERIC `<E>` — the guard tests PRESENCE only,
+/// nothing fabricated; probe R1 witnesses the guard). Leg 2 — ONLY
+/// when the entry is present: the chain `boost?.boostEntry.boostData.
+/// changeWasMade ?? false` RIDES BACK through the seam (the
+/// apply_size_override `load_size_override` f64-rideback precedent —
+/// the chain spans the `loadActiveBoostFromStore` result whose
+/// Active-branch `boostEntry` is the OPAQUE `BoostEntry` at the load
+/// position: the member read is host-side). The seam range is BOOL
+/// (the JSDoc `{boolean}`; the observed values: the factory `false` at
+/// `:229`, the editor `true` at `:916`); the probe pins the JS `??`
+/// NULLISH-only semantics as the documented differential (R5
+/// undefined → false; R6 «yes»/R7 0 ride VERBATIM — the port's bool
+/// seam models the observed contract). Guard-first order (probe R8:
+/// getDomainEntry THEN loadActive — the load leg NEVER fires without
+/// the entry, probe R1). Probe pins (/tmp/opencode/b247_probe.js R1–R8;
+/// Node v24 host-language reimplementation; NOT original-code runs).
+pub fn registered_boost_for_domain<E>(
+    domain: Option<&str>,
+    get_domain_entry: impl FnOnce(Option<&str>) -> Option<E>,
+    load_active_change_was_made: impl FnOnce(Option<&str>) -> bool,
+) -> bool {
+    // JS: const domainEntry = this.#getDomainEntry(domain);
+    // JS: if (domainEntry) {
+    if get_domain_entry(domain).is_some() {
+        // JS: const boost = this.loadActiveBoostFromStore(domain);
+        // JS: return boost?.boostEntry.boostData.changeWasMade ?? false;
+        // — the chain RIDES BACK through the seam (the doc note).
+        load_active_change_was_made(domain)
+    } else {
+        // JS: return false;
+        false
+    }
+}
+
+// --- B247: isValidSharedDomain (Q0563, ZenBoostsManager.sys.mjs:816-825) ---
+
+/// The port-owned VERBATIM shared-domain pattern
+/// (`/^[a-z0-9.-]{1,253}$/i` at `ZenBoostsManager.sys.mjs:817` — the
+/// JS `i` flag rides the Rust `(?i)` prefix; the history.rs
+/// LazyLock+expect precedent).
+static DOMAIN_PATTERN: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)^[a-z0-9.-]{1,253}$").expect("statically valid shared-domain pattern")
+});
+
+/// Clean-room port: the shared-boost domain validator
+/// (`isValidSharedDomain(domain)`,
+/// `src/zen/boosts/ZenBoostsManager.sys.mjs:816-825`, Q0563 — size 10;
+/// NO JSDoc — the method directly follows the `shareBoost` JSDoc
+/// block): the `typeof domain !== "string"` guard — `Option<&str>`
+/// carries the observed non-string case (None = undefined/null — the
+/// callers `ZenBoostsManager.sys.mjs:837` `shared?.domain` and
+/// `ZenShareManager.mjs:412` `preview.doc.shared.domain`; the
+/// number/object typeof cases are ABSORBED by the typed signature —
+/// unobserved at the call sites; probe V3 documents); the `||`
+/// SHORT-CIRCUIT — the regex NEVER evaluates for None (probe V1); the
+/// `{1,253}` QUANTIFIER rejects «» (probe V4) and 254+ characters
+/// (probe V6). The URL leg COMPOSES the early `url` port (`:12` — the
+/// `:821-824` host comparison): the template literal «https://
+/// {domain}/» is port-side VERBATIM (probe V14 — the seam receives the
+/// BUILT URL string); the seam `None` = the WHATWG constructor THREW →
+/// the `catch` leg → false (the early port's `None → false`). EMPIRICAL
+/// QUIRKS (probe-verified): «0» → the host «0.0.0.0» (the IPv4
+/// shorthand) ≠ «0» → FALSE (probe V9 — the mismatch route);
+/// «999.999.999.999» → THROW → the CATCH leg (probe V10 — the catch
+/// witness); dot-labels «.com»/«com.»/«a..b» preserved → TRUE (probe
+/// V12); the uppercase host lowercases by the URL parser —
+/// `to_lowercase` ≡ JS `toLowerCase` for the ASCII-scoped regex class
+/// (probe V8). Probe pins (/tmp/opencode/b247_probe.js V1–V14; Node
+/// v24 host-language reimplementation; NOT original-code runs).
+pub fn is_valid_shared_domain(
+    domain: Option<&str>,
+    url_host: impl FnOnce(&str) -> Option<String>,
+) -> bool {
+    // JS: if (typeof domain !== "string" || !/^[a-z0-9.-]{1,253}$/i.test(domain)) {
+    //         return false; } — the || SHORT-CIRCUIT (the regex NEVER
+    // runs for None — probe V1).
+    let d = match domain {
+        Some(d) if DOMAIN_PATTERN.is_match(d) => d,
+        _ => return false,
+    };
+    // JS: try { return new URL(`https://${domain}/`).host === domain.
+    //     toLowerCase(); } catch (e) { return false; } — the early
+    // `url` port composes the comparison; the seam None = the throw →
+    // the catch leg.
+    url(d, url_host(&format!("https://{d}/")).as_deref())
 }
