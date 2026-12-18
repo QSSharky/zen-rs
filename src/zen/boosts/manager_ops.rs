@@ -838,7 +838,8 @@ pub fn notify(notify_observers: impl FnOnce(Option<u64>, &str)) {
 /// literals — «zen-boost-applied» → the `#applySizeOverride(subject)`
 /// leg (subject — a PLAIN value riding the argument);
 /// «zen-space-gradient-update» → the `#syncWorkspaceAccents()` leg
-/// (Q0527 — NOT ported, complex; the seam covers it); NO default
+/// (Q0527 — ported B299 as sync_workspace_accents; the seam covers
+/// the call — the B299 CHAIN-WITNESS wires the real port); NO default
 /// arm — an unknown topic falls through SILENTLY (0 legs; the
 /// switch-mirror). NAME COLLISION (recorded — the store_path /
 /// glance-observe precedents): the canonical name `observe` is
@@ -2293,6 +2294,86 @@ pub fn toggle_boost_active_for_domain(
             // JS: this.notify(); — INSIDE the has guard (the Q0550 DONE
             //     notify() port COMPOSED DIRECTLY — the B246 precedent).
             notify(notify_observers);
+        }
+    }
+}
+
+// --- Q0527: syncWorkspaceAccents (ZenBoostsManager.sys.mjs:72) ---
+
+/// Observed colour entry `{ c, isPrimary }` of the workspace theme
+/// gradient list — MINIMAL seam scope (the theme_structure
+/// GradientColor precedent): only the TWO fields observed at this
+/// position are carried. `c` — the RGB triple: the IDL contract
+/// (`nsIZenBoostsBackend.idl:38-39` — `setWorkspaceAccent(in
+/// BrowsingContext, in octet aRed, in octet aGreen, in octet
+/// aBlue)`) pins the arity (3 octets) and the ZenGradientGenerator
+/// :308-315 construction builds `c` as a [r, g, b] number array;
+/// None = the MISSING/falsy c (the `primary?.c` guard skips — probe
+/// T5/T5b). The JS arity/type quirks (c = [] — truthy-empty → the
+/// spread of NOTHING → the FFI call with 3 undefined args; c =
+/// «abc» — the string spread → chars — probes T12/T13) are NOT
+/// representable in the fixed-schema carrier — the IDL arity
+/// contract stands; recorded in FINDINGS (the original runtime
+/// FFI-error path is out of port scope). `is_primary` — the `find`
+/// predicate value: JS truthiness resolved HOST-SIDE (the
+/// theme_structure GradientColor precedent: missing = false, a
+/// truthy non-boolean counts — probe T11).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AccentColor {
+    /// Observed field `c` (the RGB triple; None → the guard skips).
+    pub c: Option<[u8; 3]>,
+    /// Observed field `isPrimary` (host-resolved truthiness).
+    pub is_primary: bool,
+}
+
+/// Clean-room `#syncWorkspaceAccents()` (`src/zen/boosts/
+/// ZenBoostsManager.sys.mjs:72-81`, Q0527 — size 10, ffi-flag): the
+/// workspace-accent sync — for EVERY window of the «navigator:browser»
+/// enumerator: read the active-workspace theme gradient colours →
+/// pick the primary (the FIRST `isPrimary`, fallback `colors[0]`) →
+/// guard `primary?.c` → `lazy.backend.setWorkspaceAccent(win.
+/// browsingContext, ...primary.c)`. THREE seams: get_windows
+/// (Services.wm.getEnumerator — the PORT passes the literal
+/// «navigator:browser» VERBATIM; the host resolves the win →
+/// browsingContext mapping — the B298 host-re-resolve precedent) +
+/// get_gradient_colors (the 3-level optional chain
+/// `win.gZenWorkspaces?.getActiveWorkspace()?.theme?.gradientColors
+/// ?? []` is a HOST-SIDE read — the B236 chain precedent; the EMPTY
+/// vec IS the chain-break result — probe T9) + set_workspace_accent
+/// (the FFI leg — the 3 octets ride VERBATIM, the spread arity).
+/// FnMut on the TWO per-window seams (the LOOP calls them per
+/// iteration — the E0596 `mut`-param lesson); get_windows is
+/// evaluated ONCE (the for-head) — FnOnce.
+/// QUIRKS (probe b299_probe.js 13/13): (1) the for-every-window
+/// LOOP — a per-window guard-skip CONTINUES the loop (T4/T5/T7);
+/// (2) `find` takes the FIRST isPrimary (T2); (3) the `?? colors[0]`
+/// fallback — even when isPrimary is false/MISSING-falsy (T3); (4)
+/// the `primary?.c` guard — None-c skips even when an EARLIER colour
+/// had c (T5 — find already picked); (5) the empty enumerator →
+/// zero sets (T6); (6) the literal VERBATIM (T8); (7) the isPrimary
+/// truthiness (T11 — the host-side bool); (8) NO return (JS
+/// undefined → ()); (9) the c-arity/type quirks (T12/T13 — the
+/// carrier schema; the IDL contract stands). The leading-`#`
+/// convention is DROPPED (B171).
+pub fn sync_workspace_accents(
+    get_windows: impl FnOnce(&str) -> Vec<u64>,
+    mut get_gradient_colors: impl FnMut(u64) -> Vec<AccentColor>,
+    mut set_workspace_accent: impl FnMut(u64, u8, u8, u8),
+) {
+    // JS: for (const win of Services.wm.getEnumerator(
+    //        "navigator:browser")) {
+    for win in get_windows("navigator:browser") {
+        // JS: const colors = win.gZenWorkspaces?.getActiveWorkspace
+        //     ()?.theme?.gradientColors ?? []; — the chain + ?? []
+        //     are HOST-SIDE (the empty vec IS the break result).
+        let colors = get_gradient_colors(win);
+        // JS: const primary = colors.find(color => color.isPrimary)
+        //     ?? colors[0];
+        let primary = colors.iter().find(|c| c.is_primary).or(colors.first());
+        // JS: if (primary?.c) { lazy.backend.setWorkspaceAccent(
+        //     win.browsingContext, ...primary.c); }
+        if let Some(c) = primary.and_then(|p| p.c) {
+            set_workspace_accent(win, c[0], c[1], c[2]);
         }
     }
 }
