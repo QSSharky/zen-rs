@@ -67,9 +67,10 @@ pub use manager_ops::{
 // Canonical path: zen::boosts::share_dialog::observe (the test binaries and
 // the audit attribution use exactly that path).
 pub use selector_ops::{
-    cancel_select, clamp, handle_page_change, hide_hover_div, hide_selector_component,
-    remove_highlight, reset_hover_div, show_hover_div, show_selector_component, update_highlight,
-    STATE_SELECTED, STATE_SELECTING,
+    cancel_select, clamp, get_selection, handle_page_change, hide_hover_div,
+    hide_selector_component, remove_highlight, reset_hover_div, show_hover_div,
+    show_selector_component, update_highlight, update_path_text_field, STATE_SELECTED,
+    STATE_SELECTING,
 };
 // (NOTE — B169: `get_element_by_id` is NOT re-exported at the boosts
 // level from NEITHER `selector_ops` NOR `zap_dissolve` — both modules

@@ -340,3 +340,112 @@ pub fn remove_highlight(
     let shadow = get_element_by_id("highlight-shadow");
     set_style_display(shadow, "none".to_string());
 }
+
+// --- B266: the ZenSelectorComponent selection pair (Q0599/Q0586)
+// --- (user-confirmed «Selector-пара ×3» — the third attempt; the
+// --- head pressure #15/#21 now leads the non-skip queue).
+
+/// Clean-room port: the selection getter (`getSelection()` —
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:577`, Q0599 — size
+/// 12, SYNC): `const selector = this.getSelectionPath(this.document,
+/// this.#relatedValueIndex, this.#selectedElement); if (!selector) {
+/// return []; } return this.document.querySelectorAll(selector);` —
+/// the THREE field reads (document/relatedValueIndex/selectedElement)
+/// are HOST-CAPTURED inside the seams (the init_color_picker B256
+/// precedent — the port pins the guard STRUCTURE, not the field
+/// wiring). The FALSY GUARD is the JS `!selector` on the string:
+/// None (null/undefined) AND the EMPTY STRING both yield the EMPTY
+/// list — the query_selector_all leg does NOT fire (probe G2/G3 —
+/// the witness); «0» is TRUTHY in JS (a non-empty string — probe
+/// G4: the guard passes). The surviving selector flows to
+/// query_selector_all VERBATIM (probe G5 — the passthrough). The
+/// leg order: getPath BEFORE query (probe G6). Probe b266_probe.js
+/// G1–G7.
+pub fn get_selection(
+    get_selection_path: impl FnOnce() -> Option<String>,
+    query_selector_all: impl FnOnce(&str) -> Vec<u64>,
+) -> Vec<u64> {
+    // JS: const selector = this.getSelectionPath(this.document,
+    //     this.#relatedValueIndex, this.#selectedElement); — the
+    // fields ride host-captured inside the seam (B256 precedent).
+    let selector = get_selection_path();
+    // JS: if (!selector) { return []; } — the falsy guard on the
+    // string: None (null/undefined) OR "" (probe G2/G3); the JS
+    // `return [];` maps to the empty Vec.
+    let selector = match selector {
+        Some(s) if !s.is_empty() => s,
+        _ => return Vec::new(),
+    };
+    // JS: return this.document.querySelectorAll(selector); — the
+    // VERBATIM passthrough (probe G5); the NodeList → Vec<u64>
+    // handle mapping is host-side.
+    query_selector_all(&selector)
+}
+
+/// Clean-room port: the path-text-field updater (`#updatePathTextField()`
+/// — the leading-`#` private convention DROPPED, B171 —
+/// `src/zen/boosts/ZenSelectorComponent.sys.mjs:309`, Q0586 — size
+/// 16, SYNC): `const maxPathLength = 64; const selection =
+/// this.getSelection(); const selectionPath = this.getSelectionPath(
+/// this.document, this.#relatedValueIndex, this.#selectedElement);
+/// if (!selectionPath) { return; } const pathText = `<b>[${
+/// selection.length}]</b> ${selectionPath.substring(0,
+/// Math.min(maxPathLength, selectionPath.length))}`;
+/// this.getElementById("selector-element-preview-text").setHTML(
+/// pathText);` — the getSelection leg (Q0599 DONE port, SAME module)
+/// rides as the FnOnce SEAM (the B255 convention — the host wires
+/// the port into the seam); the getSelectionPath leg is the DIRECT
+/// :312 call — the DOUBLE-CALL QUIRK: the host shares ONE
+/// getSelectionPath closure across BOTH ports (the :578 internal +
+/// the :312 direct — the harness witness counts the TWO total
+/// calls). The maxPathLength 64 is a PORT-SIDE constant; the
+/// substring(0, Math.min(64, len)) mirrors chars().take (the
+/// ASCII/BMP domain — the UTF-16-vs-code-point divergence for
+/// non-BMP is DOCUMENTED, NOT fixed — the B251 trim precedent); the
+/// template `<b>[${len}]</b> ${prefix}` is format! (the literal
+/// shape VERBATIM — probe U4); the FALSY GUARD on the path: None OR
+/// "" → the EARLY RETURN (the setHTML leg does NOT fire — probe
+/// U3 — the witness); the id literal
+/// «selector-element-preview-text» VERBATIM PORT-SIDE. The
+/// getElementById implicit-null-dereference (the JS chains
+/// `.setHTML` with NO null check) is host-side (the seam yields the
+/// handle — the host guarantees presence). Probe b266_probe.js
+/// U1–U7.
+pub fn update_path_text_field(
+    get_selection: impl FnOnce() -> Vec<u64>,
+    get_selection_path: impl FnOnce() -> Option<String>,
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    set_html: impl FnOnce(u64, String),
+) {
+    // JS: const selection = this.getSelection(); — the Q0599 DONE
+    // port host-wired (the B255 seam convention; the leg order:
+    // getSelection BEFORE getSelectionPath — probe U5).
+    let selection = get_selection();
+    // JS: const selectionPath = this.getSelectionPath(this.document,
+    //     this.#relatedValueIndex, this.#selectedElement); — the
+    // DIRECT :312 leg (the host shares the closure with the Q0599
+    // wiring — the double-call quirk witness, probe U6).
+    let selection_path = get_selection_path();
+    // JS: if (!selectionPath) { return; } — the falsy guard on the
+    // string: None OR "" (probe U3 — the early return; the setHTML
+    // leg never fires).
+    let selection_path = match selection_path {
+        Some(s) if !s.is_empty() => s,
+        _ => return,
+    };
+    // JS: const pathText = `<b>[${selection.length}]</b>
+    //     ${selectionPath.substring(0, Math.min(maxPathLength,
+    //         selectionPath.length))}`; — the 64 constant + the
+    // Math.min structure mirrored (take(64) is equivalent for any
+    // length; the ASCII/BMP domain documented in the port doc).
+    let max_path_length = 64usize;
+    let path_char_count = selection_path.chars().count();
+    let limit = max_path_length.min(path_char_count);
+    let prefix: String = selection_path.chars().take(limit).collect();
+    let path_text = format!("<b>[{}]</b> {}", selection.len(), prefix);
+    // JS: this.getElementById("selector-element-preview-text")
+    //     .setHTML(pathText); — the id literal VERBATIM; the
+    // implicit-null-dereference is host-side (the doc note).
+    let preview = get_element_by_id("selector-element-preview-text");
+    set_html(preview, path_text);
+}
