@@ -5202,3 +5202,112 @@
 - **Бэкап**: pre_b225_20261218_0703 (manager_lifecycle.rs + mod.rs
   + доки + RESTORE_HEAD 24779ae); дерево до правок = HEAD-коммит
   итерации.
+
+## B226 (2026-12-18): ZenGlanceManager.mjs command/finalizer family Q1212+Q1251+Q1256+Q1290+Q1292 — 5 порта / 2 файла (manager_lifecycle.rs хвост + mod.rs re-export; :222/:1030/:1150/:1939/:1984)
+- **Порты**: insert_into_context_menu (:222, s=17 — createXULElement
+  «menuitem» + ТРИ setAttribute-пары (VERBATIM «id»/«context-
+  zenOpenLinkInGlance» + «hidden»/«true» STRING-форма + «data-l10n-id»
+  /«zen-open-link-in-glance») + «command» addEventListener (openGlance
+  -lambda-тело host-wired) + getElementById «context-sep-open» +
+  insertAdjacentElement «beforebegin» — 7 ног). finalize_glance_opening
+  (:1030, s=18 — TRUTHINESS-гейт imageData (None → remove-нога
+  ПРОПУСКАЕТСЯ — 9 против 10) + style/attribute БАТЧ (height «100%» +
+  width «80%» + removeAttribute «animate» + setAttribute «has-
+  finished-animation» true + removeProperty «overflow» — квирк-
+  комментарий «Batch all style/attribute writes together to avoid
+  interleaved read/write layout thrashing» — НЕ чинить) +
+  _invalidateCachedTabs + setAnimationState(false) B223-делегация +
+  dispatchEvent «GlanceOpen» {bubbles: true} (Event-конструктор —
+  аргументная конструкция, host-wired в шв — ОДНА нога) + resolve —
+  9/10 ног; browserElement-параметр МЁРТВ в JS-теле (квирк — НЕ
+  чинить; порт несёт _browser_element для сигнатурной верности).
+  handle_confirmation_timeout (:1150, s=19 — 4-конъюнктивный гейт
+  (onTabClose && hasFocused && !confirmationTimeout && sidebarButtons
+  — ЛЮБОЙ false → 0 ног + false; угол !confirmationTimeout —
+  существующий таймаут БЛОКИРУЕТ новый) + querySelector «.zen-
+  glance-sidebar-close» + setAttribute «waitconfirmation» true +
+  setTimeout 3000 (lambda-тело removeAttribute + null-reset —
+  host-wired async — квирк-запись) — 0/3 ноги + bool-return).
+  open_glance_for_bookmark (:1939, s=16 — PUBLIC — getStringPref
+  VERBATIM «zen.glance.activation-method»/«shift» + B225
+  isActivationKeyPressed-делегационный гейт (false → 2 ноги +
+  early-return) + preventDefault/stopPropagation пара + createGlance
+  Data-делегация + openGlance-делегация — 2/6 ног).
+  create_glance_data_from_bookmark (:1984, s=19 — getBounds-
+  WithoutFlushing ×2 (target + tabpanels — шв возвращает (top,
+  left, width, height) четвёрку; property-reads host-side) +
+  NEGATIVE-NUMBER-квирк (top = rect.top - panel.top может быть
+  ОТРИЦАТЕЛЬНЫМ — комментарий «the bookmark is most likely outisde
+  the tabpanel, so we need to give a negative number so it can be
+  corrected later» — НЕ чинить) + getSystemPrincipal + 6-тайпл
+  (url, clientX = left, clientY = top, width, height,
+  triggeringPrincipal — JS-порядок полей; clientX/clientY ЗАМЕНЯНЫ
+  относительно имён rect-полей) — 3 ноги.
+- **onSearchSelectCommand DEFERRED (QUESTIONS #21)**: Q1299 (:2128) —
+  канон on_search_select_command ЗАНЯТ lib.rs mock-методом (коллизия
+  Rust-набора; onTabOpen-прецедент B225); слот кластера закрыт
+  остатком четвёрки; onSearchSelectCommand — последующая итерация с
+  дискриминирующим именем после решения.
+- **ID-сверка**: флипы подтверждены по queue-строкам — Q1212/Q1251/
+  Q1256/Q1290/Q1292; первоначальная догадка Q1281 (onSearch-
+  SelectCommand) ИСПРАВЛЕНА до коммита на Q1299 (Q1281 =
+  isValidGlanceUrl :1746); finalizeGlanceOpening — Q1251 (первая
+  догадка Q1253 исправлена в пробнике до прогона).
+- **Кластер**: 5 порта; размеры 17/18/19/16/19 — flat-family-
+  default (QUESTIONS #21); определения единственны (grep сверен:
+  #insertIntoContextMenu 1 def + callsite :51; #finalizeGlance
+  Opening 1 def + callsite :783; #handleConfirmationTimeout 1 def +
+  callsite :1095; openGlanceForBookmark 1 def PUBLIC; #createGlance
+  DataFromBookmark 1 def + callsite :1952); insertIntoContextMenu
+  в ZenViewSplitter.mjs (Q2814) — НЕ затронут (разный файл).
+- **Аудит**: три последовательных прогона совпали побайтово;
+  восходящих переключений ровно 5 (Q1212/Q1251/Q1256/Q1290/Q1292); нисходящих
+  0; DONE 945→950; NS 2268→2263; citation_r4 716→721 (+5);
+  done_unique=194 + mirror_r2=20 — удержались без изменений. Атрибуция
+  manager_lifecycle.rs:1455/:1496/:1555/:1599/:1642 (B226-блок
+  :1432–1671; файл 1671 строк).
+- **compare-progress из корня**: 2655/1194/91/982/1661 (44.97%) —
+  Rust +5 (все пять имён впервые в наборе); strict 91 остался на
+  месте (camel-split); нормализованных +5 (977→982).
+- **Тесты**: +45 тестов в 5 НОВЫХ бинах (905→910; suite
+  7147→7192/0): девять тестов на функцию — in-test эталон +
+  последовательность ног + VERBATIM-литералы (атрибут-триада/
+  «beforebegin»/«context-sep-open»/«100%»/«80%»/«animate»/«has-
+  finished-animation»/true/«overflow»/«GlanceOpen»/«zen-glance-
+  sidebar-close»/«waitconfirmation»/3000/«zen.glance.activation-
+  method»/«shift»/preventDefault-stopPropagation-порядок) +
+  guard-углы (4-конъюнктивный ×4; imageData-None) + dead-param-пин
+  (хэндл 777 НЕ появляется в ногах) + f64-пины (binary-точные;
+  equal-rects → 0; Display-форма «0»; NEGATIVE-углы -70/-5) +
+  6-тайпл field-order-пин + literal-leg counts + purity ×1000 +
+  security (u64::MAX + zero + 1e10/-0.5/1023.9375).
+- **Врата B226** (префикс «участок» перед каждым пунктом —
+  двадцатая структура): участок fmt чист + fmt --check; участок
+  check 119 (нулевая дельта); участок clippy 192 по конвенции
+  grep '^warning' (нулевая дельта; код B226 — НОЛЬ warnings;
+  eq_op ×2 в spaces.rs:356/:357 — НАСЛЕДИЕ B213 (f64 NaN-само-
+  сравнение width == width — намеренное зеркало JS-truthiness
+  rect.width && rect.height); присутствует и на HEAD B225; НЕ
+  чинить — эквивалентность приоритетнее линта; счётчик врат
+  исторически считает warnings, ошибки не входят в конвенцию);
+  участок suite 7192/0 (910 бинов); участок audit ×3 identical +5
+  флипов; участок cp 44.97%; участок audit 3 allowed + deny ok;
+  участок network 0 + self-test ok; участок originals 0/0;
+  участок deepscan UNIQ==baseline8 + bad пусто; участок dup
+  default 0; участок --check-function ×5 exit-0 dup=0.
+- **Проба**: b226_probe.js (Node v24) — PROBE_OK после одного
+  самофикса МОДЕЛИ до прогона (P2: new Event(...) — аргументная
+  конструкция, НЕ отдельная нога лога — шв несёт имя + bubbles;
+  10/9 ног вместо 11/10).
+- **Уроки**: (1) ID очереди — сверять по queue-строкам ДО
+  док-комментариев (догадка Q1281 не совпала с реальным Q1299 —
+  поймано до коммита; повторение урока B225); (2) starts_with
+  -фильтр «remove» ловил removeAttribute/removeStyleProperty —
+  нужен точный префикс «remove:» с двоеточием; (3) design-дефект
+  до коммита: 4 f64-параметра дублировали возврат шва getBounds —
+  убраны (шв возвращает четвёрку); (4) clippy-конвенция врат:
+  grep '^warning' (eq_op-наследие B213 задокументировано — не
+  регресс B226).
+- **Бэкап**: pre_b226_20261218_0720 (manager_lifecycle.rs + mod.rs
+  + доки + RESTORE_HEAD b0c771e); состояние дерева до правок =
+  HEAD предыдущей итерации (b0c771e).

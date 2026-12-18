@@ -1428,3 +1428,244 @@ pub fn is_activation_key_pressed(
         pressed == wanted.iter().any(|wanted_key| wanted_key == key)
     })
 }
+
+// --- B226: the command/finalizer family (ZenGlanceManager.mjs
+// --- :222/:1030/:1150/:1939/:1984) — Q1212/Q1251/Q1256/Q1290/
+// --- Q1292 — 5 ports (tail of manager_lifecycle.rs). Sizes
+// --- 17/18/19/16/19 — у easy-прокси — flat-family default
+// --- (QUESTIONS #21 precedent; probe b226_probe.js PROBE_OK).
+// --- onSearchSelectCommand (Q1299 :2128) DEFERRED — канон
+// --- on_search_select_command занят lib.rs mock-методом
+// --- (коллизия; onTabOpen-прецедент B225; QUESTIONS #21).
+// --- The FINALIZER batch quirk: finalizeGlanceOpening — comment
+// --- «Batch all style/attribute writes together to avoid
+// --- interleaved read/write layout thrashing» — квирк в FINDINGS
+// --- (не чинить); browserElement-параметр МЁРТВ в JS-теле (квирк).
+
+/// Clean-room port: the context-menu inserter
+/// (`#insertIntoContextMenu()` —
+/// `src/zen/glance/ZenGlanceManager.mjs:222`, Q1212 — size 17):
+/// the createXULElement «menuitem» + the THREE setAttribute pairs
+/// (VERBATIM «id»/«context-zenOpenLinkInGlance» + «hidden»/«true» +
+/// «data-l10n-id»/«zen-open-link-in-glance») + the «command»
+/// addEventListener (the openGlance-delegate lambda body is
+/// host-wired) + the getElementById «context-sep-open» + the
+/// insertAdjacentElement «beforebegin» — 7 legs (probe P1). The
+/// leading-`#` dropped (B171).
+pub fn insert_into_context_menu(
+    create_xul_element: impl FnOnce(&str) -> u64,
+    mut set_attribute: impl FnMut(u64, &str, &str),
+    add_event_listener: impl FnOnce(u64, &str),
+    get_element_by_id: impl FnOnce(&str) -> u64,
+    insert_adjacent_element: impl FnOnce(u64, &str, u64),
+) {
+    // JS: document.createXULElement("menuitem"); — the VERBATIM tag.
+    let menu_item = create_xul_element("menuitem");
+    // JS: menuitem.setAttribute("id", "context-zenOpenLinkInGlance");
+    set_attribute(menu_item, "id", "context-zenOpenLinkInGlance");
+    // JS: menuitem.setAttribute("hidden", "true"); — the VERBATIM
+    // «true» STRING (the DOM-form value).
+    set_attribute(menu_item, "hidden", "true");
+    // JS: menuitem.setAttribute("data-l10n-id", "zen-open-link-in-glance");
+    set_attribute(menu_item, "data-l10n-id", "zen-open-link-in-glance");
+    // JS: menuitem.addEventListener("command", () => this.openGlance
+    // ({ url: gContextMenu.linkURL, triggeringPrincipal:
+    // gContextMenu.principal })); — the lambda body is host-wired
+    // (the openGlance delegation — the seam carries the event name).
+    add_event_listener(menu_item, "command");
+    // JS: document.getElementById("context-sep-open")
+    // .insertAdjacentElement("beforebegin", menuitem); — the
+    // VERBATIM position literal.
+    let separator = get_element_by_id("context-sep-open");
+    insert_adjacent_element(separator, "beforebegin", menu_item);
+}
+
+/// Clean-room port: the opening finalizer
+/// (`#finalizeGlanceOpening(imageDataElement, browserElement,
+/// resolve)` — `src/zen/glance/ZenGlanceManager.mjs:1030`, Q1251 —
+/// size 18): the imageData TRUTHINESS guard + the conditional
+/// remove + the style/attribute BATCH (the comment quirk: «Batch
+/// all style/attribute writes together to avoid interleaved
+/// read/write layout thrashing») + the _invalidateCachedTabs + the
+/// setAnimationState(false) B223 delegation + the dispatchEvent
+/// «GlanceOpen» {bubbles: true} + the resolve(currentTab) — 9/10
+/// legs (probe P2 witnesses). The `browserElement` parameter is
+/// DEAD in the JS body (the quirk — FINDINGS, не чинить). The
+/// leading-`#` dropped (B171).
+#[allow(clippy::too_many_arguments)]
+pub fn finalize_glance_opening(
+    image_data_element: Option<u64>,
+    _browser_element: u64,
+    browser_wrapper: u64,
+    overlay: u64,
+    tab_container: u64,
+    current_tab: u64,
+    remove_element: impl FnOnce(u64),
+    set_style_height: impl FnOnce(u64, &str),
+    set_style_width: impl FnOnce(u64, &str),
+    remove_attribute: impl FnOnce(u64, &str),
+    set_attribute: impl FnOnce(u64, &str, bool),
+    remove_style_property: impl FnOnce(u64, &str),
+    invalidate_cached_tabs: impl FnOnce(u64),
+    set_animation_state: impl FnOnce(bool),
+    dispatch_event: impl FnOnce(u64, &str, bool),
+    resolve_promise: impl FnOnce(u64),
+) {
+    // JS: if (imageDataElement) { imageDataElement.remove(); } —
+    // the TRUTHINESS guard (None → the remove leg SKIPPED).
+    if let Some(image_data) = image_data_element {
+        remove_element(image_data);
+    }
+    // JS: this.browserWrapper.style.height = "100%"; — the batch
+    // quirk comment (FINDINGS): the style/attribute writes stay
+    // contiguous.
+    set_style_height(browser_wrapper, "100%");
+    // JS: this.browserWrapper.style.width = "80%";
+    set_style_width(browser_wrapper, "80%");
+    // JS: this.browserWrapper.removeAttribute("animate");
+    remove_attribute(browser_wrapper, "animate");
+    // JS: this.browserWrapper.setAttribute("has-finished-animation",
+    // true); — the VERBATIM true (the bool form).
+    set_attribute(browser_wrapper, "has-finished-animation", true);
+    // JS: this.overlay.style.removeProperty("overflow");
+    remove_style_property(overlay, "overflow");
+    // JS: gBrowser.tabContainer._invalidateCachedTabs();
+    invalidate_cached_tabs(tab_container);
+    // JS: this.#setAnimationState(false); — the B223 port
+    // DELEGATION (the seam — the VERBATIM false).
+    set_animation_state(false);
+    // JS: this.#currentTab.dispatchEvent(new Event("GlanceOpen",
+    // { bubbles: true })); — the VERBATIM event name + the bubbles
+    // true (the Event constructor is host-wired into the seam).
+    dispatch_event(current_tab, "GlanceOpen", true);
+    // JS: resolve(this.#currentTab);
+    resolve_promise(current_tab);
+}
+
+/// Clean-room port: the confirmation-timeout handler
+/// (`#handleConfirmationTimeout(onTabClose, hasFocused,
+/// sidebarButtons)` — `src/zen/glance/ZenGlanceManager.mjs:1150`,
+/// Q1256 — size 19): the 4-condition guard (ANY false → 0 legs +
+/// false; the `!confirmationTimeout` corner — an existing timeout
+/// blocks) + the querySelector «.zen-glance-sidebar-close» + the
+/// setAttribute «waitconfirmation» true + the setTimeout 3000 seam
+/// (the lambda body — the removeAttribute + the null-reset — is
+/// host-wired async) — 0/3 legs + the bool return (probe P3
+/// witnesses). The leading-`#` dropped (B171).
+pub fn handle_confirmation_timeout(
+    on_tab_close: bool,
+    has_focused: bool,
+    has_confirmation_timeout: bool,
+    sidebar_buttons: Option<u64>,
+    query_selector: impl FnOnce(u64, &str) -> u64,
+    set_attribute: impl FnOnce(u64, &str, bool),
+    set_timeout: impl FnOnce(u64),
+) -> bool {
+    // JS: if (onTabClose && hasFocused && !this.#confirmationTimeout
+    // && sidebarButtons) — the 4-condition guard (the
+    // confirmationTimeout field-read is host-side — the bool
+    // parameter).
+    if !on_tab_close || !has_focused || has_confirmation_timeout {
+        return false;
+    }
+    let Some(buttons) = sidebar_buttons else {
+        return false;
+    };
+    // JS: const cancelButton = sidebarButtons.querySelector
+    // (".zen-glance-sidebar-close"); — the VERBATIM class.
+    let cancel_button = query_selector(buttons, ".zen-glance-sidebar-close");
+    // JS: cancelButton.setAttribute("waitconfirmation", true); —
+    // the VERBATIM attr + the true (the bool form).
+    set_attribute(cancel_button, "waitconfirmation", true);
+    // JS: this.#confirmationTimeout = setTimeout(() => {
+    // cancelButton.removeAttribute("waitconfirmation");
+    // this.#confirmationTimeout = null; }, 3000); — the 3000 seam
+    // (the lambda body + the field write are host-wired — FINDINGS
+    // quirk note).
+    set_timeout(3000);
+    // JS: return true;
+    true
+}
+
+/// Clean-room port: the bookmark opener
+/// (`openGlanceForBookmark(event)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1939`, Q1290 — size 16 —
+/// PUBLIC method): the getStringPref VERBATIM pair («zen.glance.
+/// activation-method»/«shift») + the B225 isActivationKeyPressed
+/// DELEGATION guard (false → 2 legs + early return) + the
+/// preventDefault/stopPropagation pair + the createGlanceDataFrom
+/// Bookmark delegate + the openGlance delegate — 2/6 legs (probe
+/// P4 witnesses). The leading-`#` absent (PUBLIC — B171 n/a).
+pub fn open_glance_for_bookmark(
+    event: u64,
+    get_string_pref: impl FnOnce(&str, &str) -> String,
+    is_activation_key_pressed: impl FnOnce(&str) -> bool,
+    prevent_default: impl FnOnce(u64),
+    stop_propagation: impl FnOnce(u64),
+    create_glance_data: impl FnOnce(u64) -> u64,
+    open_glance: impl FnOnce(u64),
+) {
+    // JS: Services.prefs.getStringPref("zen.glance.activation-method",
+    // "shift"); — the VERBATIM pref name + default (the port owns
+    // them; the result flows into the guard).
+    let activation_method = get_string_pref("zen.glance.activation-method", "shift");
+    // JS: if (!this.#isActivationKeyPressed(event, activationMethod))
+    // { return; } — the B225 DELEGATION guard (false → early
+    // return; the event flags are host-side).
+    if !is_activation_key_pressed(&activation_method) {
+        return;
+    }
+    // JS: event.preventDefault();
+    prevent_default(event);
+    // JS: event.stopPropagation();
+    stop_propagation(event);
+    // JS: const data = this.#createGlanceDataFromBookmark(event);
+    // — the B226 sibling DELEGATION (the seam).
+    let data = create_glance_data(event);
+    // JS: this.openGlance(data); — the openGlance DELEGATION (the
+    // NS-sibling seam).
+    open_glance(data);
+}
+
+/// Clean-room port: the bookmark data creator
+/// (`#createGlanceDataFromBookmark(event)` —
+/// `src/zen/glance/ZenGlanceManager.mjs:1984`, Q1292 — size 19):
+/// the getBoundsWithoutFlushing pair (the target + the tabpanels —
+/// the seam returns the (top, left, width, height) quadruples; the
+/// property reads are host-side) + the NEGATIVE-NUMBER arithmetic
+/// quirk (the comment: «the bookmark is most likely outisde the
+/// tabpanel, so we need to give a negative number so it can be
+/// corrected later» — FINDINGS, не чинить) + the
+/// getSystemPrincipal leg + the 6-field return tuple (url, clientX
+/// = left, clientY = top, width, height, triggeringPrincipal — the
+/// JS field order). The leading-`#` dropped (B171).
+pub fn create_glance_data_from_bookmark(
+    target: u64,
+    tabpanels: u64,
+    url: u64,
+    mut get_bounds: impl FnMut(u64) -> (f64, f64, f64, f64),
+    get_system_principal: impl FnOnce() -> u64,
+) -> (u64, f64, f64, f64, f64, u64) {
+    // JS: const rect = window.windowUtils.getBoundsWithoutFlushing
+    // (event.target); — the target bounds (the seam returns the
+    // (top, left, width, height) quadruple; the host wires the
+    // call + the property reads).
+    let (rect_top, rect_left, rect_width, rect_height) = get_bounds(target);
+    // JS: const tabPanelRect = window.windowUtils
+    // .getBoundsWithoutFlushing(gBrowser.tabpanels);
+    let (panel_top, panel_left, _panel_width, _panel_height) = get_bounds(tabpanels);
+    // JS: let top = rect.top - tabPanelRect.top; — the
+    // NEGATIVE-NUMBER quirk (the comment block documents it —
+    // FINDINGS, не чинить).
+    let top = rect_top - panel_top;
+    // JS: let left = rect.left - tabPanelRect.left;
+    let left = rect_left - panel_left;
+    // JS: triggeringPrincipal: Services.scriptSecurityManager
+    // .getSystemPrincipal(); — the call leg.
+    let principal = get_system_principal();
+    // JS: return { url: event.target._placesNode.uri, clientX:
+    // left, clientY: top, width: rect.width, height: rect.height,
+    // triggeringPrincipal }; — the 6-field tuple (the JS field
+    // order; the url property-chain is host-side).
+    (url, left, top, rect_width, rect_height, principal)
+}
