@@ -2804,3 +2804,73 @@ pub fn set_secondary_dot_pos(
     // writes — (delta, pos_x, pos_y).
     (delta_new, pos_x, pos_y)
 }
+
+// --- B282: the boost-size cycle handler (Q0488 — the editor cycle
+// --- head: ALL THREE callees are DONE ports (update_size_button_
+// --- visuals Q0502 / update_current_boost Q0509 / the manager's
+// --- update_boost_size_override Q0529 — host-wired seam to a
+// --- DIFFERENT module's DONE port — NO new NS seams opened).
+
+/// Clean-room port: the boost-size cycle handler
+/// (`onBoostSizePressed()` — `src/zen/boosts/ZenBoostsEditor.mjs:821`,
+/// Q0488 — size 22, SYNC): cycles the boost size override through
+/// the FIXED ring 1 → 1.1 → 1.25 → 1.5 → 0.9 → 1 (the WRAP step
+/// rides the manager's update_boost_size_override with disable=true —
+/// the ONLY step with that call). QUIRKS pinned: (1) the override
+/// VALUE argument is read AFTER the assignment → the NEW value 1
+/// (NOT the old 0.9 — E5/E9); (2) the LOOSE == on numbers (identical
+/// to === — no coercion cases); NaN matches NOTHING → falls through
+/// ALL branches → UNCHANGED + the follow legs STILL run (E6/E7);
+/// (3) changeWasMade = true — the CONSTANT UNCONDITIONAL write
+/// (host-side — the port returns only the DATA write — the B251
+/// written-state convention adapted); (4) the follow ORDER: size
+/// visuals BEFORE current-boost (:840-841 — E8); (5) the cycle
+/// literals 1.1 / 1.25 / 1.5 / 0.9 / 1 VERBATIM (f64 — the same
+/// representation on both presses — E8 full-cycle). Probe
+/// b282_probe.js E1-E10; the follow-leg ORDER pinned via the harness
+/// seams (the callees are established DONE ports — no chain-witness
+/// needed this batch).
+pub fn on_boost_size_pressed(
+    size_override: f64,
+    linked_browser: u64,
+    update_boost_size_override: impl FnOnce(u64, f64, bool),
+    update_size_button_visuals: impl FnOnce(),
+    update_current_boost: impl FnOnce(),
+) -> f64 {
+    // JS: this.currentBoostData.sizeOverride — host-extract
+    //     (parameter).
+    let mut size_override = size_override;
+    // JS: if (this.currentBoostData.sizeOverride == 1) {
+    //     this.currentBoostData.sizeOverride = 1.1; }
+    if size_override == 1.0 {
+        size_override = 1.1;
+    // JS: } else if (... == 1.1) { ... = 1.25; }
+    } else if size_override == 1.1 {
+        size_override = 1.25;
+    // JS: } else if (... == 1.25) { ... = 1.5; }
+    } else if size_override == 1.25 {
+        size_override = 1.5;
+    // JS: } else if (... == 1.5) { ... = 0.9; }
+    } else if size_override == 1.5 {
+        size_override = 0.9;
+    // JS: } else if (... == 0.9) { ... = 1;
+    //     gZenBoostsManager.updateBoostSizeOverride(this.linkedBrowser,
+    //         this.currentBoostData.sizeOverride, /* disable: */ true); }
+    //     — the OVERRIDE CALL RIDES ONLY HERE (the wrap step); the
+    //     VALUE argument is read AFTER the assignment → 1 (NOT the
+    //     old 0.9 — E5/E9); the disable flag = the literal true.
+    } else if size_override == 0.9 {
+        size_override = 1.0;
+        update_boost_size_override(linked_browser, size_override, true);
+    }
+    // JS: this.currentBoostData.changeWasMade = true; — the CONSTANT
+    //     write UNCONDITIONAL (host-side — no leg; the port returns
+    //     only the DATA write — B251 convention).
+    // JS: this.updateSizeButtonVisuals(); — DONE port (Q0502).
+    update_size_button_visuals();
+    // JS: this.updateCurrentBoost(); — DONE port (Q0509).
+    update_current_boost();
+    // The written-state return (B251): the final sizeOverride
+    // (UNCHANGED on the no-match/NaN fall-through).
+    size_override
+}
