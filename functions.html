@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1240</span> <span class="badge pending">NOT_STARTED 1593</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1243</span> <span class="badge pending">NOT_STARTED 1590</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1520,13 +1520,13 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1854</td><td>onLiveFolderFetch</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders:432</td><td>432</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1855</td><td>filter</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders:501</td><td>501</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1856</td><td>map</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders:508</td><td>508</td><td>complex</td><td>-</td></tr>
-<tr><td>Q1857</td><td>applyDefaultStateValues</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders:564</td><td>564</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1857</td><td>applyDefaultStateValues</td><td><span class="badge done">DONE</span></td><td>zen/live-folders:564</td><td>564</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1858</td><td>applyLiveFolderError</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders:572</td><td>572</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1859</td><td>getFolderForLiveFolder</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders:592</td><td>592</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1860</td><td>makeCompositeId</td><td><span class="badge done">DONE</span></td><td>zen/live-folders:606</td><td>606</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1861</td><td>storePath</td><td><span class="badge done">DONE</span></td><td>zen/live-folders:612</td><td>612</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1862</td><td>readStateFromDisk</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders:616</td><td>616</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1863</td><td>writeStateToDisk</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders:626</td><td>626</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1862</td><td>readStateFromDisk</td><td><span class="badge done">DONE</span></td><td>zen/live-folders:616</td><td>616</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1863</td><td>writeStateToDisk</td><td><span class="badge done">DONE</span></td><td>zen/live-folders:626</td><td>626</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1864</td><td>saveState</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders:635</td><td>635</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1865</td><td>restoreState</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders:681</td><td>681</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1866</td><td>init</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders:30</td><td>30</td><td>medium</td><td>-</td></tr>
