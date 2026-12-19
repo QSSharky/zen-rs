@@ -20,6 +20,15 @@ pub use search::*;
 
 pub mod space_routing;
 pub use space_routing::*;
+// (NOTE — B317: the space_routing_lifecycle module is NOT
+// glob-re-exported here: its FOUR ports (connected_callback /
+// disconnected_callback — Q1682/Q1683, colliding with the zen::spaces
+// glob's space_element.rs names; on_shown — Q1686, colliding with
+// the sections/spaces.rs ZenLibrarySpacesSection on_shown and
+// breaking the EXISTING zen::library::on_shown consumers) follow the
+// B215/B167/B179 own-module precedent — the full path is the reached
+// one: zen::library::sections::space_routing_lifecycle::*.
+pub mod space_routing_lifecycle;
 
 pub mod spaces;
 pub use spaces::*;
