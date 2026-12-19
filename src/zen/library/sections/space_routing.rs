@@ -244,3 +244,67 @@ pub fn close_form(write_filters_open: impl FnOnce(bool), set_timer: impl FnOnce(
     // assignment folds into the seam.
     set_timer(PANEL_FADE_MS);
 }
+
+// --- Q1704: removeRoute (ZenLibrarySpaceRoutingSection.mjs:319) ---
+
+/// Clean-room port: the route remover (`#removeRoute(route)`,
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:319-326`,
+/// Q1704 — size 8): FOUR legs in order — the manager remove (the
+/// host-extracted `route.id` parameter rides VERBATIM), the
+/// saveRoutes leg (EXACTLY ONCE — probe R5), the GUARDED closeForm
+/// leg (`this.draft?.id === route.id` — the `?.` chain RESOLVES
+/// HOST-SIDE: None = the draft or its id absent; the comparison is
+/// STRICT JS `===` — undefined never equals the string id, probe
+/// R3; the in-family Q1701 `close_form` leg rides as a seam — the
+/// consumer-ports-take-seams rule), and the load leg (ALWAYS last,
+/// EXACTLY ONCE in both branches — the Q1688 `load` port rides as
+/// a seam). The leading-`#` private marker DROPS in the Rust name
+/// (the module convention — `load`/`space`/`close_form`). Legs:
+/// 3 (guard) / 4 (match) (probe b316_probe.js R1-R8 witnesses).
+pub fn remove_route(
+    route_id: &str,
+    draft_id: Option<&str>,
+    manager_remove_route: impl FnOnce(&str),
+    save_routes: impl FnOnce(),
+    close_form: impl FnOnce(),
+    load_routes: impl FnOnce(),
+) {
+    // JS: lazy.gZenSpaceRoutingManager.removeRoute(route.id);
+    manager_remove_route(route_id);
+    // JS: lazy.gZenSpaceRoutingManager.saveRoutes();
+    save_routes();
+    // JS: if (this.draft?.id === route.id) { — the STRICT === over
+    //     the host-resolved draft id (None = undefined -> false).
+    if draft_id == Some(route_id) {
+        // JS: this.#closeForm(); — the in-family Q1701 leg.
+        close_form();
+    }
+    // JS: this.#load(); — the Q1688 leg (ALWAYS, both branches).
+    load_routes();
+}
+
+// --- Q1705: setDefaultExternal (ZenLibrarySpaceRoutingSection.mjs:331) ---
+
+/// Clean-room port: the default-external setter
+/// (`#setDefaultExternal(routeType)`,
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:331-335`,
+/// Q1705 — size 5): THREE legs in order, NO guards — the manager
+/// default-external leg (the `routeType` parameter rides VERBATIM,
+/// probe S2/S6), the saveRoutes leg (EXACTLY ONCE — probe S4; the
+/// SHARED flow with the Q1704 removeRoute pair — both mutate the
+/// manager then save), and the requestUpdate leg (the Lit re-render
+/// request — always last). Legs: 3 (probe b316_probe.js S1-S6
+/// witnesses).
+pub fn set_default_external(
+    route_type: &str,
+    set_default_external_route: impl FnOnce(&str),
+    save_routes: impl FnOnce(),
+    request_update: impl FnOnce(),
+) {
+    // JS: lazy.gZenSpaceRoutingManager.setDefaultExternalRoute(routeType);
+    set_default_external_route(route_type);
+    // JS: lazy.gZenSpaceRoutingManager.saveRoutes();
+    save_routes();
+    // JS: this.requestUpdate();
+    request_update();
+}
