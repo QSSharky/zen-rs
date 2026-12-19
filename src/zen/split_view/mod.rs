@@ -1025,3 +1025,191 @@ impl ZenViewSplitter {
         true
     }
 }
+
+// B365: the connected split-view pair (call-graph): Q2855
+// updateSplitView (:1581) DELEGATES to Q2856
+// deactivateCurrentSplitView (:1602) in branch 2; both appended
+// as FREE FUNCTIONS at the end of the file (zero line shift
+// above — the B144 precedent). The DOM legs ride as EFFECT
+// FLAGS (the SplitViewActivation precedent — no DOM/gBrowser/
+// event is fabricated). Clean-room ports; no original code
+// copied. Probe: /tmp/opencode/b365_probe.js (20/20).
+
+/// Requested effects from original `deactivateCurrentSplitView`;
+/// no DOM/gBrowser/event is fabricated. The eight leg flags
+/// mirror the DOM legs in JS order (:1606-1621); the guard
+/// (`currentView < 0`, :1603-1605) answers NONE instead.
+/// `remove_deck_selected` is the host-facing echo of the JS
+/// options parameter (:1602 — it rides the host-side
+/// resetContainerStyle leg at :1609; the live host caller is
+/// `ZenGlanceManager.mjs:1931` with `removeDeckSelected: true`)
+/// — the SplitViewActivation `reset` precedent.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SplitViewDeactivation {
+    /// JS :1606 — setTabsDocShellState(tabs, false).
+    pub set_tabs_doc_shell_state: bool,
+    /// JS :1607-1610 — the closest(".browserSidebarContainer")
+    /// + resetContainerStyle(container, removeDeckSelected) loop.
+    pub reset_container_style: bool,
+    /// JS :1611 — removeSplitters().
+    pub remove_splitters: bool,
+    /// JS :1612 — tabBrowserPanel.removeAttribute("zen-split-view").
+    pub remove_panel_attribute: bool,
+    /// JS :1613-1615 — getElementById("tabbrowser-tabbox")
+    /// .removeAttribute("zen-split-view").
+    pub remove_tabbox_attribute: bool,
+    /// JS :1617 — toggleWrapperDisplay(false).
+    pub toggle_wrapper_display: bool,
+    /// JS :1618 — maybeDisableOpeningTabOnSplitView().
+    pub maybe_disable_opening_tab: bool,
+    /// JS :1619-1621 — dispatchEvent(CustomEvent
+    /// "ZenViewSplitter:SplitViewDeactivated").
+    pub split_view_deactivated: bool,
+    /// JS :1602/:1609 — the host-facing echo (see struct doc).
+    pub remove_deck_selected: bool,
+}
+
+/// Clean-room port: the split-view deactivation core
+/// (`deactivateCurrentSplitView({ removeDeckSelected = false } = {})`,
+/// `src/zen/split-view/ZenViewSplitter.mjs:1602-1622`, Q2856 —
+/// size 21): the guard `this.currentView < 0` (:1603-1605)
+/// RETURNS with NO effects and NO write; otherwise the eight
+/// DOM legs ride as effect flags (every leg is unconditional
+/// after the guard) and the state mirror `this.currentView = -1`
+/// (:1616 — the remove_group precedent, mod.rs:234) is the only
+/// write. The host seam extracts nothing: the leg data
+/// (`_data[this.currentView].tabs`) stays host-side (the host
+/// reads the group BEFORE the call — the effects answer tells
+/// the host WHAT to run). QUIRKS (recorded, not mirrored-away):
+/// the guard is `< 0` — currentView 0 PASSES (probe D3); the
+/// write is exactly -1 (probe D7); `removeDeckSelected` never
+/// gates the guard (probe D5). Probe b365_probe.js 20/20
+/// (pins D1-D8).
+#[must_use]
+pub fn deactivate_current_split_view(
+    splitter: &mut ZenViewSplitter,
+    remove_deck_selected: bool,
+) -> Option<SplitViewDeactivation> {
+    // JS :1603-1605 — if (this.currentView < 0) { return; } —
+    // the guard fires BEFORE every leg and the write (probe
+    // D2/D4: None, state untouched).
+    if splitter.current_view < 0 {
+        return None;
+    }
+    // JS :1616 — this.currentView = -1; — the state mirror (the
+    // remove_group precedent comment, mod.rs:234: "Original
+    // deactivateCurrentSplitView() -> currentView = -1"). The
+    // eight DOM legs (:1606-1621) ride as the flags below — no
+    // DOM/gBrowser/event is fabricated here; the flag ORDER
+    // keeps the JS leg order.
+    splitter.current_view = -1;
+    Some(SplitViewDeactivation {
+        set_tabs_doc_shell_state: true,
+        reset_container_style: true,
+        remove_splitters: true,
+        remove_panel_attribute: true,
+        remove_tabbox_attribute: true,
+        toggle_wrapper_display: true,
+        maybe_disable_opening_tab: true,
+        split_view_deactivated: true,
+        remove_deck_selected,
+    })
+}
+
+/// Requested effects from original `updateSplitView`; no
+/// DOM/gBrowser/event is fabricated. Branch shape (the three
+/// JS exits): the EMPTY no-op (branch 1, :1585-1587) — all
+/// fields default; the deactivation (branch 2, :1588-1591) —
+/// `deactivation` SOME, the rest default; the FINAL
+/// (:1592-1593) — `disabled_tab_rearrange_view` true +
+/// `activation` SOME.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SplitViewUpdate {
+    /// JS :1589 — the branch-2 delegation
+    /// `this.deactivateCurrentSplitView()` (the NO-argument
+    /// call: removeDeckSelected defaults false, :1602); NONE
+    /// on the other branches.
+    pub deactivation: Option<SplitViewDeactivation>,
+    /// JS :1592 — this.disableTabRearrangeView(); — the
+    /// field-arrow method (:747, NOT a queue row) rides as the
+    /// flag; true only on the FINAL branch.
+    pub disabled_tab_rearrange_view: bool,
+    /// JS :1593 — this.activateSplitView(this._data[newView]);
+    /// — the composed activation (Q2857); NONE on the other
+    /// branches.
+    pub activation: Option<SplitViewActivation>,
+}
+
+/// Clean-room port: the split-view branch orchestrator
+/// (`updateSplitView(tab)`, `src/zen/split-view/ZenViewSplitter.mjs:1581-1594`,
+/// Q2855 — size 14): oldView = currentView (:1582); newView =
+/// the _data.findIndex of the group whose tabs include tab
+/// (:1583 — String identity, the host seam); branch 1
+/// (:1585-1587) newView === oldView && oldView < 0 -> the
+/// EMPTY no-op; branch 2 (:1588-1591) — newView < 0 while the
+/// old view is active -> the deactivate delegation (the JS
+/// call carries NO arguments: removeDeckSelected defaults
+/// false, :1602) +
+/// return; the FINAL (:1592-1593) -> the rearrange flag + the
+/// composed activate_split_view (reset=false — the JS
+/// single-argument call). newView >= 0 is GUARANTEED at the
+/// final branch (the two guards cover every newView < 0 case:
+/// findIndex yields exactly -1); the group CLONE sidesteps the
+/// borrow conflict (the group reads from splitter, activate
+/// takes &mut). QUIRK (recorded, not mirrored-away): same-view
+/// re-activation — newView === oldView >= 0 FALLS THROUGH to
+/// the final branch (branch 1 demands old < 0 — probe U4). The
+/// clone inherits activate_split_view's EQUALITY identity
+/// (position over the cloned group — an earlier structurally
+/// equal group would match first; the JS indexOf is reference
+/// identity — recorded, the existing Q2857 semantics). Probe
+/// b365_probe.js 20/20 (pins U1-U7, W1-W3).
+#[must_use]
+pub fn update_split_view(splitter: &mut ZenViewSplitter, tab: &str) -> SplitViewUpdate {
+    // JS :1582 — const oldView = this.currentView;
+    let old_view = splitter.current_view;
+    // JS :1583 — const newView = this._data.findIndex(group =>
+    // group.tabs.includes(tab)); — String identity (the host
+    // seam models the tab reference).
+    let new_view = splitter
+        .data
+        .iter()
+        .position(|group| group.tabs.iter().any(|t| t == tab))
+        .map(|index| index as i64)
+        .unwrap_or(-1);
+    // JS :1585-1587 — if (newView === oldView && oldView < 0) {
+    // return; } — the EMPTY no-op (probe U3).
+    if new_view == old_view && old_view < 0 {
+        return SplitViewUpdate {
+            deactivation: None,
+            disabled_tab_rearrange_view: false,
+            activation: None,
+        };
+    }
+    // JS :1588-1591 — if (newView < 0 && oldView >= 0) {
+    // this.deactivateCurrentSplitView(); return; } — the
+    // NO-argument call: removeDeckSelected defaults false
+    // (:1602; probe U2/W1).
+    if new_view < 0 && old_view >= 0 {
+        let deactivation = deactivate_current_split_view(splitter, false);
+        return SplitViewUpdate {
+            deactivation,
+            disabled_tab_rearrange_view: false,
+            activation: None,
+        };
+    }
+    // JS :1592 — this.disableTabRearrangeView(); — the
+    // field-arrow method (:747, NOT a queue row) rides as the
+    // flag.
+    // JS :1593 — this.activateSplitView(this._data[newView]);
+    // — new_view >= 0 is GUARANTEED here (the guards above
+    // cover every new_view < 0 case); the clone sidesteps the
+    // borrow conflict (&mut splitter + the group read).
+    let group = splitter.data[new_view as usize].clone();
+    let activation = activate_split_view(splitter, &group, false);
+    SplitViewUpdate {
+        deactivation: None,
+        disabled_tab_rearrange_view: true,
+        activation: Some(activation),
+    }
+}
