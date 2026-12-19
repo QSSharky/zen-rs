@@ -5,6 +5,8 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 
 use super::color_compositing::js_round;
+use super::color_outputs::hsb_to_rgb;
+use super::overlay_math::{js_max, js_min};
 use super::theme_structure::K_DEFAULT_TEXTURE;
 
 /// Clean-room `getAccentColorForUI(accentColor, isDarkMode)` without DOM/`this`. Original `ZenGradientGenerator.mjs`
@@ -693,6 +695,212 @@ pub fn on_texture_mouse_up(
     remove_document_listener("mousemove");
     // JS :640 — document.removeEventListener("mouseup", ...);
     remove_document_listener("mouseup");
+}
+
+// ---------------------------------------------------------------------------
+// B337 (2026-12-19): the geometry pair — #calculateInitialPosition
+// (:738-758, Q2422) and #getColorFromPosition (:759-803, Q2423) —
+// ZenGradientGenerator. Cohesion: the pair are the INVERSE maps of
+// the dot-picker circle geometry (colour → position / position →
+// colour) and BOTH CONSUME the DONE colour-conversion anchors of the
+// family (rgb_to_hsl Q2420, hsl_to_rgb Q2419, hsb_to_rgb Q2424 — the
+// color_outputs module). The EXPLICIT_* type constants (:162-163)
+// ride VERBATIM. Clean-room; no original code copied.
+// ---------------------------------------------------------------------------
+
+/// Original `EXPLICIT_LIGHTNESS_TYPE`, `ZenGradientGenerator.mjs:162`
+/// (`const EXPLICIT_LIGHTNESS_TYPE = "explicit-lightness";`) —
+/// VERBATIM; the lightness-driven picker type marker (the K_-prefix
+/// ported-constant precedent — `K_CUSTOM_GRADIENT_ANGLE`).
+pub const K_EXPLICIT_LIGHTNESS_TYPE: &str = "explicit-lightness";
+
+/// Original `EXPLICIT_BLACKWHITE_TYPE`, `ZenGradientGenerator.mjs:163`
+/// (`const EXPLICIT_BLACKWHITE_TYPE = "explicit-black-white";`) —
+/// VERBATIM; the grayscale-driven picker type marker.
+pub const K_EXPLICIT_BLACKWHITE_TYPE: &str = "explicit-black-white";
+
+// --- Q2422: calculateInitialPosition (ZenGradientGenerator.mjs:738) ---
+
+/// The picker-lightness state carrier: the `#currentLightness` member
+/// (`:785` write / `:787` read — the class-field initial 50 at `:178`
+/// is host-side). Pure transition: the incoming slot is NOT mutated —
+/// the answer is a NEW state. The leading-`#` private convention is
+/// DROPPED (the B171 precedent).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PickerLightnessState {
+    /// The `#currentLightness` member (`:785`/`:787`; the initial 50
+    /// at `:178` is host-side).
+    pub current_lightness: f64,
+}
+
+/// Clean-room port: the initial dot-position mapper
+/// (`calculateInitialPosition([r, g, b])`,
+/// `src/zen/spaces/ZenGradientGenerator.mjs:738-758`, Q2422 —
+/// size 20): the HARD-CODED picker rect (the `:739-740` comment —
+/// "called before the picker is even rendered"; 364 + padding·2 with
+/// padding 0 → 364 — the literals ride VERBATIM), the DONE
+/// `rgb_to_hsl` anchor (Q2420 — the (h·60, s, l) triple; the
+/// LIGHTNESS element is UNREAD — probe CI7), the radians conversion
+/// `(hue / 360) * 2 * Math.PI` and the cos/sin placement. The QUIRK:
+/// `normalizedSaturation = saturation / 100` (`:751`) — the anchor's
+/// s is ALREADY in [0, 1] (the `:751` comment "Convert to [0, 1]"
+/// does not match the expression — the dot lands within 1% of the
+/// radius — probe CI1/CI2 pin the shape). The answer is the (x, y)
+/// tuple — the object-literal key order is preserved (x FIRST).
+/// NO state. The input channels ride the DONE anchor domain
+/// ([u8; 3] — the host-extract convention). Pins from probe
+/// b337_probe.js 23/23 (Node host-language reimplementation; NOT
+/// original-code runs).
+pub fn calculate_initial_position(color: [u8; 3]) -> (f64, f64) {
+    // JS :741 — const padding = 0;
+    let padding = 0.0;
+    // JS :742-745 — the hard-coded rect { width: 364 + padding * 2,
+    // height: 364 + padding * 2 } — the literals VERBATIM.
+    let width = 364.0 + padding * 2.0;
+    let height = 364.0 + padding * 2.0;
+    // JS :746-748 — the centre + the radius.
+    let center_x = width / 2.0;
+    let center_y = height / 2.0;
+    let radius = (width - padding) / 2.0;
+    // JS :749 — const [hue, saturation] = this.rgbToHsl(r, g, b); —
+    // the DONE anchor (Q2420); the lightness element UNREAD (probe CI7).
+    let (hue, saturation, _lightness) = rgb_to_hsl(color);
+    // JS :750 — const angle = (hue / 360) * 2 * Math.PI; — the radians
+    // conversion (the expression VERBATIM).
+    let angle = (hue / 360.0) * 2.0 * std::f64::consts::PI;
+    // JS :751 — const normalizedSaturation = saturation / 100; — the
+    // QUIRK (s is already [0, 1] — the comment mismatches; verbatim).
+    let normalized_saturation = saturation / 100.0;
+    // JS :752-753 — the x placement: centerX + radius *
+    // normalizedSaturation * Math.cos(angle) - padding.
+    let x = center_x + radius * normalized_saturation * angle.cos() - padding;
+    // JS :754-755 — the y placement (the sin sibling).
+    let y = center_y + radius * normalized_saturation * angle.sin() - padding;
+    (x, y)
+}
+
+// --- Q2423: getColorFromPosition (ZenGradientGenerator.mjs:759) ---
+
+/// Clean-room port: the position → colour mapper (`getColorFromPosition(x,
+/// y, type = undefined)`, `src/zen/spaces/ZenGradientGenerator.mjs:759-803`,
+/// Q2423 — size 46): the INVERSE of the Q2422 placement — the picker
+/// circle geometry with the HARD constants (padding 30 `:763`,
+/// dotHalfSize 29 `:764` — the input shift `x/y += 29` `:765-766`; the
+/// rect width/height grow by padding·2 `:767-768`). The QUIRKS: the
+/// centre reads the ADJUSTED width/height WITHOUT the left/top
+/// offsets (`:769-770` — the DOMRect 4-tuple's first two elements are
+/// UNREAD — probe GC6 pins the invariance); the distance carries the
+/// `- 0.2` fudge (`:772` — reachable NEGATIVE at the centre →
+/// normalizedDistance > 1 → the lightness member writes -0 — probe
+/// GC1); the STRICT angle wrap `< 0 → +360` (`:775-777` — exactly
+/// +180 stays — probe GC9); the hue round-trip `(angle / 360) * 360`
+/// (`:779`); the type gates — the EXPLICIT_LIGHTNESS branch keeps the
+/// member and rides `hsb_to_rgb` (Q2424 — the SECOND argument is the
+/// normalizedDistance, NOT the saturation — `:795`), the
+/// EXPLICIT_BLACKWHITE branch zeroes the saturation and OVERWRITES
+/// the local lightness (`:788-792` — while the member write at
+/// `:785` STILL fired — probe GC3); the other path rides `hsl_to_rgb`
+/// (Q2419 — the u8 triple → f64 for the clamp). The return clamp
+/// `Math.min(255, Math.max(0, ·))` (`:799-803`) rides the house
+/// js_min/js_max pair (NaN poisoning — the hsb NaN seam answers
+/// [NaN; 3] per the B087 contract — probe GC5; the -0 → 0 collapse
+/// — GC1). The `** 2` exponentiation rides as plain multiplication
+/// (the V8 fast-path bit-equality — probe CI0). The querySelector +
+/// getBoundsWithoutFlushing pair (`:761-762`) is HOST-SIDE (the
+/// selector literal ".zen-theme-picker-gradient" resolves to the
+/// DOMRect 4-tuple input — the split_view B308 precedent). The
+/// `type` parameter name is a Rust keyword → `color_type` (the house
+/// event_type/grid_type naming precedent). The answer is the
+/// (state, colour) tuple — the written state FIRST. Pins from probe
+/// b337_probe.js 23/23 (Node host-language reimplementation; NOT
+/// original-code runs).
+pub fn get_color_from_position(
+    state: PickerLightnessState,
+    x: f64,
+    y: f64,
+    color_type: Option<&str>,
+    gradient_rect: (f64, f64, f64, f64),
+) -> (PickerLightnessState, [f64; 3]) {
+    // JS :761-762 — the querySelector + the bounds read: HOST-SIDE
+    // (the rect rides as the DOMRect 4-tuple input).
+    let (_rect_left, _rect_top, rect_width, rect_height) = gradient_rect;
+    // JS :763 — const padding = 30; // each side
+    let padding = 30.0;
+    // JS :764 — const dotHalfSize = 29; // half the size of the dot...
+    let dot_half_size = 29.0;
+    // JS :765-766 — x += dotHalfSize; y += dotHalfSize;
+    let x = x + dot_half_size;
+    let y = y + dot_half_size;
+    // JS :767-768 — rect.width += padding * 2; rect.height += padding
+    // * 2; — the adjusted size.
+    let width = rect_width + padding * 2.0;
+    let height = rect_height + padding * 2.0;
+    // JS :769-770 — the centre from the ADJUSTED size — the left/top
+    // offsets are UNREAD (the QUIRK — probe GC6).
+    let center_x = width / 2.0;
+    let center_y = height / 2.0;
+    // JS :771 — const radius = (rect.width - padding) / 2;
+    let radius = (width - padding) / 2.0;
+    // JS :772 — the distance with the - 0.2 fudge; the ** 2 rides as
+    // plain multiplication (the V8 fast-path — probe CI0).
+    let distance = ((x - center_x) * (x - center_x) + (y - center_y) * (y - center_y)).sqrt() - 0.2;
+    // JS :773-774 — the angle: atan2(y, x) → the degrees conversion.
+    let mut angle = (y - center_y).atan2(x - center_x);
+    angle = (angle * 180.0) / std::f64::consts::PI;
+    // JS :775-777 — the STRICT wrap: < 0 → + 360.
+    if angle < 0.0 {
+        angle += 360.0;
+    }
+    // JS :778 — const normalizedDistance = 1 - Math.min(distance /
+    // radius, 1); — the house js_min (NaN poisoning).
+    let normalized_distance = 1.0 - js_min(distance / radius, 1.0);
+    // JS :779 — let hue = (angle / 360) * 360; — the round-trip
+    // (the expression VERBATIM — the ulp quirk rides).
+    let hue = (angle / 360.0) * 360.0;
+    // JS :780 — let saturation = normalizedDistance * 100;
+    let mut saturation = normalized_distance * 100.0;
+    let mut next = state;
+    // JS :781-786 — if (type !== EXPLICIT_LIGHTNESS_TYPE) {
+    // saturation = 90 + (1 - normalizedDistance) * 10;
+    // this.#currentLightness = Math.round((1 - normalizedDistance) * 100); }
+    // — the member write (the house js_round — Math.round
+    // bit-for-bit).
+    if color_type != Some(K_EXPLICIT_LIGHTNESS_TYPE) {
+        saturation = 90.0 + (1.0 - normalized_distance) * 10.0;
+        next.current_lightness = js_round((1.0 - normalized_distance) * 100.0);
+    }
+    // JS :787 — let lightness = this.#currentLightness; — the read of
+    // the JUST-written (or untouched) member.
+    let mut lightness = next.current_lightness;
+    // JS :788-792 — if (type === EXPLICIT_BLACKWHITE_TYPE) {
+    // saturation = 0; lightness = Math.round((1 - normalizedDistance)
+    // * 100); } — the LOCAL overwrite; the member write at :785
+    // already fired (probe GC3).
+    if color_type == Some(K_EXPLICIT_BLACKWHITE_TYPE) {
+        saturation = 0.0;
+        lightness = js_round((1.0 - normalized_distance) * 100.0);
+    }
+    // JS :793-798 — the branch: the EXPLICIT_LIGHTNESS rides
+    // hsb_to_rgb (the SECOND argument normalizedDistance — NOT the
+    // saturation; the NaN seam [NaN; 3] per the B087 contract); the
+    // other path rides hsl_to_rgb (the u8 triple → f64 for the clamp).
+    let rgb: [f64; 3] = if color_type == Some(K_EXPLICIT_LIGHTNESS_TYPE) {
+        hsb_to_rgb(hue, normalized_distance, lightness / 100.0)
+    } else {
+        let (r, g, b) = hsl_to_rgb(hue / 360.0, saturation / 100.0, lightness / 100.0);
+        [f64::from(r), f64::from(g), f64::from(b)]
+    };
+    // JS :799-803 — the clamp: Math.min(255, Math.max(0, ·)) per
+    // channel — the house js_min/js_max (NaN poisoning; the -0 → 0
+    // collapse — probe GC1).
+    (
+        next,
+        [
+            js_min(255.0, js_max(0.0, rgb[0])),
+            js_min(255.0, js_max(0.0, rgb[1])),
+            js_min(255.0, js_max(0.0, rgb[2])),
+        ],
+    )
 }
 
 #[cfg(test)]
