@@ -22,6 +22,8 @@
 //! state — carriers, never fabricated or recomputed (value-injection
 //! precedent, B005-B012).
 
+use crate::zen::spaces::color_compositing::js_round;
+
 /// Opaque handle for the preview's root element, carrying the observed
 /// `isConnected` member (`:59`). The DOM node itself is not modeled here —
 /// the handle is an opaque carrier (node-handle precedent, `GlanceNode`);
@@ -147,4 +149,51 @@ pub fn step(
     // JS :362 — this.#index = next; — the WRITTEN state answers
     // Some(next) (the written-state convention).
     Some(next)
+}
+
+// --- B379: Q1433 relativeDate (ZenLibraryMediaPreview.mjs:449) ---
+
+/// Clean-room port: the relative day/week label
+/// (`#relativeDate(modified)`, `src/zen/library/ZenLibraryMediaPreview.mjs:449-455`,
+/// Q1433 — size 7): `days = Math.round((modified - Date.now()) /
+/// MS_PER_DAY)` (:450); the `Math.abs(days) >= 7` gate (:451) switches
+/// the unit — the WEEK leg rounds `days / 7` AGAIN before formatting
+/// (:452), the DAY leg passes `days` straight through (:454). The
+/// leading-`#` private convention is DROPPED by the port (the B171
+/// precedent); the caller (:439) feeds `item.modified` — the host
+/// extracts the epoch-ms number and `Date.now()` (host-extract
+/// convention: the `now_ms` parameter — the `format_day` precedent
+/// at `sections/history.rs`, same js_round + MS_PER_DAY + f64-seam
+/// pattern). QUIRKS (recorded, NOT fixed): (1) the
+/// `Math.round` at :450 reuses the house `js_round` (B086/B110 —
+/// ties toward +INFINITY: `2.5` → `3` but `-2.5` → `-2`; Rust
+/// `f64::round` would diverge at `-2.5` → `-3`; probe R8/R9); (2) the
+/// seam carries `f64` so the `-0`/`+0` distinction survives —
+/// `Math.round(-0.3)` = `-0` reaches the day leg as negative zero
+/// (probe R12; the `format_day` F1/F8 precedent — `Intl` formatting of
+/// `-0` is host-side); (3) the week leg rounds a SECOND time
+/// (`Math.round(days / 7)` — `-10` days → `-1` week, `-11` → `-2`;
+/// probe R10/R11); (4) the gate is `>= 7` on the ABSOLUTE value —
+/// FUTURE dates beyond a week take the week leg too (probe R7);
+/// (5) `MS_PER_DAY` is the ported `search::MS_PER_DAY` constant (f64 —
+/// the original defines it at `ZenLibraryMediaPreview.mjs:23`); NOT
+/// redefined here (the downloads/history reuse precedent). The
+/// `"day"`/`"week"` unit literals are inline (B115 — the `RELATIVE_*_UNIT`
+/// constants of `sections/history.rs` are private to that file).
+/// Probe b379_probe.js 12/12 ALL PASS (pins R1-R12).
+#[must_use]
+pub fn relative_date(
+    modified: i64,
+    now_ms: i64,
+    relative_day_format: &dyn Fn(f64, &str) -> String,
+) -> String {
+    // JS :450 — const days = Math.round((modified - Date.now()) / MS_PER_DAY);
+    let days = js_round((modified as f64 - now_ms as f64) / super::sections::search::MS_PER_DAY);
+    // JS :451 — if (Math.abs(days) >= 7) {
+    if days.abs() >= 7.0 {
+        // JS :452 — return lazy.relativeDayFormat.format(Math.round(days / 7), "week");
+        return relative_day_format(js_round(days / 7.0), "week");
+    }
+    // JS :454 — return lazy.relativeDayFormat.format(days, "day");
+    relative_day_format(days, "day")
 }

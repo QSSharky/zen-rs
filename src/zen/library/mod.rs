@@ -46,7 +46,8 @@ pub use target_for_drop::target_for_drop;
 
 pub mod media_preview;
 pub use media_preview::{
-    fade_out, is_open, item, step, Keyframe, MediaPreviewItem, MediaPreviewRoot, CHROME_OUT,
+    fade_out, is_open, item, relative_date, step, Keyframe, MediaPreviewItem, MediaPreviewRoot,
+    CHROME_OUT,
 };
 
 pub mod widget;
