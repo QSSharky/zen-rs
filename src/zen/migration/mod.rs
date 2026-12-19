@@ -12,5 +12,5 @@ pub use arc_readers::{
     arc_color, arc_profile_id, arc_space_icon, arc_space_title, color_brightness, ArcColor,
     ArcCustomInfo, ArcCustomProfile, ArcIconType, ArcProfileMarker, ArcSpace, ArcSpaceIconSource,
 };
-pub use lib::ZenMigrationUtils;
+pub use lib::{of_profile, pairs, ArcPlan, ArcPlanEntry, ZenMigrationUtils};
 pub use profile_migrators::{brand_image, display_name_l10n_id, key};
