@@ -455,3 +455,214 @@ pub fn on_download_removed(
     update();
     state
 }
+
+// --- B338: download-lifecycle family (ZenLibraryWidget.sys.mjs
+// --- :45/:321/:488/:494) — Q1460/Q1477/Q1488/Q1489.
+
+/// Clean-room port: the little-window download filter
+/// (`isFromLittleWindow(download)` — the MODULE-LEVEL function (not
+/// a class member) — `src/zen/library/ZenLibraryWidget.sys.mjs:45-55`,
+/// Q1460 — size 11): (1) the WeakSet MEMO HIT —
+/// `littleWindowDownloads.has(download)` (the `:43` module-level
+/// WeakSet — host state): a hit returns true WITHOUT consulting the
+/// context AND WITHOUT re-adding (probe IF1); (2) the
+/// `download.source?.browsingContextId ?? 0` read — the NULLISH
+/// coercion IS port-side (`unwrap_or(0)`; the 0 handle is NOT
+/// nullish — it STAYS 0 — probe IF3; an absent source yields 0 —
+/// probe IF2); `BrowsingContext.get` is an AMBIENT global at this
+/// position (recorded — the Q1547 PathUtils precedent): injected as
+/// the seam; (3) the `context?.topChromeWindow?.gZenLittleWindow`
+/// chain — the TWO optional hops ARE port-side (probe IF5/IF6: an
+/// absent context OR window SHORT-CIRCUITS to false WITHOUT the
+/// downstream seam); the flag truthiness is the seam's answer;
+/// (4) the memo WRITE — `littleWindowDownloads.add(download)`
+/// BEFORE the true return (probe IF8). The Q1489 guard consumer
+/// injects this position's answer as ITS seam (the WeakSet state
+/// belongs to the host — the position is not called directly).
+pub fn is_from_little_window(
+    download: u64,
+    source_browsing_context_id: Option<u64>,
+    weakset_has: impl FnOnce(u64) -> bool,
+    context_get: impl FnOnce(u64) -> Option<u64>,
+    top_chrome_window: impl FnOnce(u64) -> Option<u64>,
+    little_window_flag: impl FnOnce(u64) -> bool,
+    weakset_add: impl FnOnce(u64),
+) -> bool {
+    // JS: if (littleWindowDownloads.has(download)) { return true; }
+    if weakset_has(download) {
+        return true;
+    }
+    // JS: BrowsingContext.get(download.source?.browsingContextId ?? 0)
+    // — the nullish coercion port-side (the 0 handle stays 0).
+    let context_id = source_browsing_context_id.unwrap_or(0);
+    let context = context_get(context_id);
+    // JS: if (!context?.topChromeWindow?.gZenLittleWindow) {
+    //       return false; } — the two optional hops short-circuit.
+    let little = context
+        .and_then(top_chrome_window)
+        .is_some_and(little_window_flag);
+    if !little {
+        return false;
+    }
+    // JS: littleWindowDownloads.add(download); return true; — the
+    // memo write BEFORE the return.
+    weakset_add(download);
+    true
+}
+
+/// Clean-room port: the download canceller
+/// (`#cancelDownload(download)` — the leading-`#` private convention
+/// DROPPED, B171 — `src/zen/library/ZenLibraryWidget.sys.mjs:321-330`,
+/// Q1477 — size 10): the GUARD `!download || download.stopped` —
+/// the falsy download (the handle 0 — the falsy-handle convention)
+/// OR the `stopped` member (host-extracted — the EAGER-PARAM
+/// divergent quirk: the JS short-circuit NEVER reads `.stopped` on
+/// a falsy download; the port's outcome is UNAFFECTED — the guard
+/// returns either way — probe CD6) returns WITHOUT any leg (probe
+/// CD1/CD2); then the B240 FIVE-LEG promise chain (the approved
+/// QUESTIONS.md #5 default — the Q1565 section-twin model):
+/// cancel -> catch-noop (the EMPTY catch); remove-partial ->
+/// catch-console -> finally-target-refresh — the catch-chained
+/// handle THREADS into the finally leg (probe CD4); each leg
+/// EXACTLY ONCE (probe CD5). The refresh callback body is
+/// host-side (async timing — the B239/B240 convention). Sibling
+/// (name-only — the B169 audit lesson): the section-side twin
+/// (Q1565 — downloads.rs, its own binary; the GUARD is the
+/// DIFFERENTIAL — the section body lacks it).
+pub fn cancel_download(
+    download: u64,
+    stopped: bool,
+    cancel: impl FnOnce(u64) -> u64,
+    catch_noop: impl FnOnce(u64),
+    remove_partial: impl FnOnce(u64) -> u64,
+    catch_console: impl FnOnce(u64) -> u64,
+    finally_target_refresh: impl FnOnce(u64),
+) {
+    // JS: if (!download || download.stopped) { return; }
+    if download == 0 || stopped {
+        return;
+    }
+    // JS: download.cancel().catch(() => {}); — the cancel leg then
+    // the EMPTY catch attach (the result discards).
+    let cancelled = cancel(download);
+    catch_noop(cancelled);
+    // JS: download.removePartialData().catch(console.error)
+    //   .finally(() => download.target.refresh()); — the catch-
+    // chained handle THREADS into the finally attach.
+    let removed = remove_partial(download);
+    let caught = catch_console(removed);
+    finally_target_refresh(caught);
+}
+
+/// Carrier for the batch-end handler (`onDownloadBatchEnded` — the
+/// two written instance members: `#inBatch` (the total flip to
+/// false) + `#loaded` (the total flip to true); the B202/B206
+/// state-carrier shape; the Q1487 `DownloadBatchState` sibling
+/// carries ONLY `#inBatch` — per-position carriers, the B240
+/// no-reuse rule).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BatchEndState {
+    /// The `#inBatch` member (`:489`).
+    pub in_batch: bool,
+    /// The `#loaded` member (`:490`).
+    pub loaded: bool,
+}
+
+/// Clean-room port: the batch-end handler
+/// (`onDownloadBatchEnded()` — `src/zen/library/ZenLibraryWidget
+/// .sys.mjs:488-492`, Q1488 — size 5): `this.#inBatch = false;
+/// this.#loaded = true; this.#update();` — BOTH TOTAL flips (probe
+/// BE1-BE4: from EVERY initial combo) + ONE `#update()` dispatch
+/// (probe BE6); the incoming slot UNTOUCHED — the pure transition
+/// (probe BE5). The `#update` member belongs to another unit (Q1492
+/// — NS, recorded): injected as the seam (the Q1490
+/// `onDownloadChanged` precedent — the SAME member, DONE).
+/// Sibling (name-only — the B169 audit lesson): the section-side
+/// twin (Q1538 — downloads.rs, its own binary; the `#update` vs
+/// `requestUpdate` seam is the DIFFERENTIAL).
+#[must_use]
+pub fn on_download_batch_ended(state: BatchEndState, update: &dyn Fn()) -> BatchEndState {
+    // JS: this.#inBatch = false;
+    let mut next = state;
+    next.in_batch = false;
+    // JS: this.#loaded = true;
+    next.loaded = true;
+    // JS: this.#update(); — ONE render-schedule dispatch.
+    update();
+    next
+}
+
+/// Carrier for the download-added flow (`onDownloadAdded` — the
+/// three observed instance members: the `#downloads` list (the
+/// insert/splice target), the `#loaded` gate (the flag-write guard) +
+/// the `#recentNewDownload` flag (the guard's write target); the
+/// B202/B206 state-carrier shape — the Q1491 `DownloadRemovedState`
+/// sibling extended with the `#loaded` read).
+#[derive(Clone, Debug, PartialEq)]
+pub struct DownloadAddedState {
+    /// The `#downloads` list element handles (`:498`/`:500`/`:502`).
+    pub downloads: Vec<u64>,
+    /// The `#loaded` gate (`:504`).
+    pub loaded: bool,
+    /// The `#recentNewDownload` flag (`:505`).
+    pub recent_new_download: bool,
+}
+
+/// Clean-room port: the download-added handler
+/// (`onDownloadAdded(download, { insertBefore } = {})` —
+/// `src/zen/library/ZenLibraryWidget.sys.mjs:494-508`, Q1489 —
+/// size 15): (1) the GUARD `isFromLittleWindow(download)` — the
+/// module-level memoized filter (`:45`, Q1460) belongs to another
+/// unit (its WeakSet state — recorded): injected as the seam; a
+/// TRUE guard leaves the state UNTOUCHED and skips the update
+/// (probe DA1); (2) the `insertBefore ? indexOf : -1` TRUTHINESS
+/// gate (probe DA3: the 0 handle is FALSY — the push path even when
+/// the list HOLDS a 0 — the B320 DA4 precedent); (3) the branch:
+/// the sentinel (-1 — the insertBefore absent OR present-but-
+/// NOT-found — the TWO JS cases CONVERGE — probe DA5) pushes; a
+/// FOUND index inserts BEFORE that position (probe DA4); the array
+/// logic IS port-side (the Q1491 precedent — carrier Vec); (4) the
+/// `#loaded` gate writes `#recentNewDownload = true` ONLY when
+/// loaded (probe DA6/DA7 — a false gate leaves the flag UNTOUCHED);
+/// (5) the `#update()` leg UNCONDITIONALLY, AFTER the list op and
+/// the flag write (probe DA8/DA10 order). Sibling (name-only — the
+/// B169 audit lesson): the section-side twin (Q1539 —
+/// downloads_lifecycle.rs, its own binary; the guard + loaded legs
+/// are the DIFFERENTIAL — the section body lacks them).
+pub fn on_download_added(
+    mut state: DownloadAddedState,
+    download: u64,
+    insert_before: Option<u64>,
+    is_from_little_window: impl FnOnce(u64) -> bool,
+    update: &dyn Fn(),
+) -> DownloadAddedState {
+    // JS: if (isFromLittleWindow(download)) { return; }
+    if is_from_little_window(download) {
+        return state;
+    }
+    // JS: const index = insertBefore ? this.#downloads.indexOf(insertBefore) : -1;
+    let index = match insert_before {
+        Some(handle) if handle != 0 => state
+            .downloads
+            .iter()
+            .position(|&element| element == handle),
+        _ => None,
+    };
+    // JS: if (index === -1) { this.#downloads.push(download); }
+    //     else { this.#downloads.splice(index, 0, download); }
+    match index {
+        Some(position) => {
+            state.downloads.insert(position, download);
+        }
+        None => {
+            state.downloads.push(download);
+        }
+    }
+    // JS: if (this.#loaded) { this.#recentNewDownload = true; }
+    if state.loaded {
+        state.recent_new_download = true;
+    }
+    // JS: this.#update(); — UNCONDITIONAL, AFTER the list op.
+    update();
+    state
+}
