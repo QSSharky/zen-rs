@@ -1844,3 +1844,139 @@ pub fn reorder_workspace<T>(
         propagate_workspace_data();
     }
 }
+
+/// Clean-room port: the addTab context-id resolver
+/// (`getContextIdIfNeeded(userContextId, fromExternal,
+/// triggeringPrincipal)`, `src/zen/spaces/ZenSpaceManager.mjs:3381-3425`,
+/// Q2775 — size 45; POOL-FILTER RECONSIDERATION #6 batch — B386 step-0
+/// triage of the ZenSpaceManager >=s36 remainder:
+/// organizeTabsToWorkspaceSections Q2656 s43 REJECTED (the DOM
+/// elements + the gBrowser.isTabGroup FFI + the tabs.splice
+/// mutation)): PURE logic — the four gates, the unique-match filter
+/// and the TRIPLE return. The real caller: the engine
+/// Tabbrowser.sys.mjs:4065 (the destructure
+/// `[userContextId, hasZenDefaultUserContextId, zenForcedWorkspaceId]`
+/// — name-only; the browser tests pass `(undefined, false, null)` —
+/// name-only). CARRIER (the is_bookmark_in_another_workspace Q2778
+/// B382 HOUSE precedent — the same file): the read-only slice
+/// `&[(uuid, container_tab_id)]` — the containerTabId domain: the
+/// NUMBER with the `??= 0` default (:887). The ACTIVE-workspace
+/// state rides as the host-extracted pair (active_workspace_uuid,
+/// active_container_tab_id) — the B382 `Option<&str>` precedent +
+/// the B308 host-state precedent (the JS
+/// `getActiveWorkspaceFromCache()` lookup — `getWorkspaceFromId`
+/// :798-805 — is host-side; the TWO body calls (:3408/:3414) are
+/// the SAME synchronous lookup — the host extracts ONCE). FOLDS
+/// (RECORDED): (1) the `triggeringPrincipal &&
+/// .isAddonOrExpandedAddonPrincipal` gate folds into ONE bool (the
+/// absent principal = false — observationally identical); (2) the
+/// `this._workspaceCache` truthy gate (:3397) folds into the
+/// empty-slice carrier (the null cache and the empty cache BOTH
+/// fall through — zero matches); (3) the fromExternal BOOL-domain
+/// fold: `!fromExternal` and `fromExternal !== true` are the SAME
+/// on the bool domain (the wider-JS-
+/// domain divergence RECORDED, not modelled — the observed callers
+/// pass booleans); (4) the UNGUARDED `.uuid` at :3408 — the absent
+/// active workspace throws TypeError in JS — the port models the
+/// None leg as DIFFERENT (true -> force; the QUESTIONS B386
+/// conservative continuation). NAMING:
+/// canonical_name("getContextIdIfNeeded") = "get_context_id_if_needed"
+/// (no leading underscore). The i64 domain for the ids (the
+/// space_creation.rs:92 precedent — the observed callers pass
+/// numbers). QUIRKS (probe b386_probe.js 12/12 — Node v24
+/// host-language reimplementation): (1) G1 (the disabled gate)
+/// returns the uc AS-PASSED (probe P1); (2) G2 (the addon gate)
+/// returns the uc NULL-BY-GATE (probe P2) — the defined uc SKIPS it
+/// (probe P3); (3) the force block needs should_force + the uc
+/// DEFINED + !from_external (probes P8/P9 — the gates skip legs);
+/// (4) the filter is the STRICT === on the container_tab_id; the
+/// EXACTLY-ONE match count (:3406 — zero/two skip, probes P6/P7);
+/// (5) the A1 comparison — the unique match vs the active uuid —
+/// the EQUAL-active falls through (probe P5), the None-active folds
+/// to DIFFERENT (probe P12 — the crash leg); (6) G3 — the strict
+/// !== on the Option domain (the defined uc vs the nullish active
+/// ctid is ALWAYS different — probe P10; the EQUAL skips to R1 —
+/// probe P11); (7) R1 answers the ACTIVE uc (probe P3/P11); (8)
+/// the pure-gate reorder (the cache truthy gate folds) is
+/// observationally safe (no side effects in the gates).
+#[allow(clippy::too_many_arguments)]
+#[must_use]
+pub fn get_context_id_if_needed(
+    user_context_id: Option<i64>,
+    from_external: bool,
+    is_addon_or_expanded_addon_principal: bool,
+    workspace_enabled: bool,
+    should_force_container_tabs_to_workspace: bool,
+    workspaces: &[(String, i64)],
+    active_workspace_uuid: Option<&str>,
+    active_container_tab_id: Option<i64>,
+) -> (Option<i64>, bool, Option<String>) {
+    // JS :3382-3384 — if (!this.workspaceEnabled) { return
+    //     [userContextId, false, undefined]; } — the G1 gate: the
+    //     uc AS-PASSED (probe P1).
+    if !workspace_enabled {
+        return (user_context_id, false, None);
+    }
+    // JS :3386-3392 — the G2 gate: the addon-principal FOLD + the
+    //     uc-undefined typeof gate — the returned uc is NULL BY the
+    //     gate (probe P2; the DEFINED uc skips it — probe P3).
+    if is_addon_or_expanded_addon_principal && user_context_id.is_none() {
+        return (user_context_id, false, None);
+    }
+    // JS :3394-3412 — the force block: shouldForceContainerTabsTo-
+    //     Workspace && the uc DEFINED && the cache truthy (FOLDED —
+    //     the empty slice and the null cache are the SAME) && !fromExternal (the
+    //     PURE-gate reorder — observationally safe).
+    if should_force_container_tabs_to_workspace && !from_external {
+        // JS :3396 — typeof userContextId !== "undefined".
+        if let Some(uc) = user_context_id {
+            // JS :3401-3403 — the filter: the STRICT === on the
+            //     container_tab_id (the defined number).
+            let matching: Vec<&String> = workspaces
+                .iter()
+                .filter(|(_, container_tab_id)| *container_tab_id == uc)
+                .map(|(uuid, _)| uuid)
+                .collect();
+            // JS :3406 — EXACTLY one match (zero/two skip — probes
+            //     P6/P7).
+            if matching.len() == 1 {
+                // JS :3408 — workspace.uuid !== this
+                //     .getActiveWorkspaceFromCache().uuid — the
+                //     UNGUARDED .uuid: the None leg folds to
+                //     DIFFERENT (true — the QUESTIONS B386
+                //     conservative leg; probe P12); the EQUAL-active
+                //     falls through (probe P5).
+                if active_workspace_uuid != Some(matching[0].as_str()) {
+                    // JS :3409 — return [userContextId, true,
+                    //     workspace.uuid].
+                    return (Some(uc), true, Some(matching[0].clone()));
+                }
+            }
+        }
+    }
+    // JS :3414-3415 — const activeWorkspace = this
+    //     .getActiveWorkspaceFromCache(); const
+    //     activeWorkspaceUserContextId = activeWorkspace
+    //     ?.containerTabId; — the HOST-EXTRACTED active uc (the
+    //     ?. chain folds into the Option).
+    let active_uc = active_container_tab_id;
+    // JS :3417-3423 — if (fromExternal !== true && typeof
+    //     userContextId !== "undefined" && userContextId
+    //     !== activeWorkspaceUserContextId) { return [userContextId,
+    //     false, undefined]; } — the G3 gate: the BOOL-domain fold
+    //     (!from_external and !== true are the SAME on the bool
+    //     domain); the strict !== on the Option
+    //     domain (the defined uc vs the nullish active is ALWAYS
+    //     different — probe P10; the EQUAL skips — probe P11).
+    if !from_external {
+        if let Some(uc) = user_context_id {
+            if Some(uc) != active_uc {
+                // JS :3422 — [userContextId, false, undefined].
+                return (Some(uc), false, None);
+            }
+        }
+    }
+    // JS :3424 — return [activeWorkspaceUserContextId, true,
+    //     undefined]; — R1 answers the ACTIVE uc (probe P3/P11).
+    (active_uc, true, None)
+}
