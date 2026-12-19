@@ -302,3 +302,143 @@ pub fn get_engine_by_name(engines: &[(u64, String)], a_name: &str) -> Option<u64
         .find(|(_, name)| name == a_name)
         .map(|(handle, _)| *handle)
 }
+
+// ---------------------------------------------------------------------------
+// B330 (2026-12-19): ZenSearchEngineStore tail — clone_engine /
+// get_default_engine / set_default_engine (ZenWelcome.mjs:505-527).
+// Clean-room; no original code copied.
+// ---------------------------------------------------------------------------
+
+/// Engine field carrier for `clone_engine` (B330 — the host state as
+/// DATA model, the `get_engines` (handle, name) precedent extended
+/// to the four inspected fields). `None` mirrors the JS `undefined`
+/// domain: a source engine missing a field yields `None`, and the
+/// clone STILL carries the key (the JS loop assigns `undefined`
+/// unconditionally — probe C4/C7).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EngineFields {
+    pub name: Option<String>,
+    /// JS key `"alias"` — VERBATIM.
+    pub alias: Option<String>,
+    /// JS key `"_iconURI"` — VERBATIM (LEADING UNDERSCORE); the Rust
+    /// field drops it per the snake_case convention (the B171
+    /// leading-`#` precedent — the underscore is name-mangling, the
+    /// key itself is wire data the host owns).
+    pub icon_uri: Option<String>,
+    /// JS key `"hidden"` — copied WITHOUT coercion (`false` stays
+    /// `false`, probe C1).
+    pub hidden: Option<bool>,
+}
+
+/// Cloned-engine carrier — the JS `clonedObj` shape (`ZenWelcome.mjs:506-514`).
+/// All four loop keys ALWAYS present (the struct fields exist even when
+/// the source value was `undefined` — the JS loop creates the key with
+/// an `undefined` value, probe C4/C7); `original_engine` is the
+/// BACK-REFERENCE handle (:512 — identity, assigned AFTER the loop).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClonedEngine {
+    pub name: Option<String>,
+    pub alias: Option<String>,
+    pub icon_uri: Option<String>,
+    pub hidden: Option<bool>,
+    /// The ORIGINAL engine handle (the `originalEngine` back-reference —
+    /// `setDefaultEngine` consumes it, :524).
+    pub original_engine: u64,
+}
+
+/// Clean-room port: `_cloneEngine(aEngine)`
+/// (`src/zen/welcome/ZenWelcome.mjs:505-515`, Q3168 — size 11): the
+/// field-copy clone — the loop over the FOUR VERBATIM keys
+/// `["name", "alias", "_iconURI", "hidden"]` (:508) assigns each to
+/// the fresh empty object (:506), then `clonedObj.originalEngine =
+/// aEngine` (:512) — the BACK-REFERENCE identity (NOT a copy). The
+/// leading-`_` private convention DROPPED (B171). MODEL adaptation:
+/// the engine fields ride as DATA (the `EngineFields` carrier — the
+/// `get_engines` precedent); the host resolves property access
+/// INCLUDING the prototype chain (JS `aEngine[i]` reads THROUGH the
+/// chain — probe C6: an inherited `name` IS copied; the flat Rust
+/// carrier cannot inherit — host-side note). QUIRKS (probe b330_probe.js
+/// 31/31 — Node host-language reimplementation, FIRST run green):
+/// (1) extra source fields are NEVER copied — only the four keys
+/// (C2); (2) a missing source field still CREATES the key with
+/// `undefined` (C4/C7 — `Option::None` mirror); (3) `hidden` copied
+/// without coercion (C1); (4) key order: the four loop keys first,
+/// `originalEngine` last (C8 — insertion order); (5) the clone starts
+/// EMPTY (`{}` — no inherited keys become own keys, C6). The sibling
+/// `init_specific_engine` (Q3166) consumes this port THROUGH its
+/// `clone_engine` seam (`FnMut(u64) -> Result<u64, String>` — the
+/// host registers the clone and answers with a handle; the JS
+/// try/catch isolation rides that seam — the clone itself is the
+/// pure field copy).
+pub fn clone_engine(engine: u64, fields: &EngineFields) -> ClonedEngine {
+    // JS :506 — const clonedObj = {}; (the loop below fills it).
+    // JS :508-510 — for (const i of ["name", "alias", "_iconURI",
+    // "hidden"]) { clonedObj[i] = aEngine[i]; } — the four VERBATIM
+    // keys, unconditional assignment (undefined source value → the
+    // key exists with undefined).
+    // JS :512 — clonedObj.originalEngine = aEngine (AFTER the loop).
+    ClonedEngine {
+        name: fields.name.clone(),
+        alias: fields.alias.clone(),
+        icon_uri: fields.icon_uri.clone(),
+        hidden: fields.hidden,
+        original_engine: engine,
+    }
+}
+
+/// Clean-room port: `getDefaultEngine()`
+/// (`src/zen/welcome/ZenWelcome.mjs:517-520`, Q3169 — size 4):
+/// `let engineName = await lazy.SearchService.getDefault(); return
+/// this.getEngineByName(engineName._name);`. ASYNC host-resolved
+/// (B205): the `await lazy.SearchService.getDefault()` leg is
+/// host-side — the seam carries the resolved default object's `_name`
+/// field. QUIRK (:519): the field read is `engineName._name` — NOT
+/// `.name` (a default object WITH `.name` but WITHOUT `._name` yields
+/// `undefined` — probe D3: the find matches nothing for string
+/// names). The lookup rides the DONE sibling `get_engine_by_name`
+/// (Q3167 — EXACT case-SENSITIVE equality, the family contrast with
+/// `get_engines` P6a; FIRST match wins, D5). QUIRKS (probe b330_probe.js
+/// 31/31): (1) `Option<&str>` None mirrors the missing-`_name`
+/// (undefined) domain — D3; (2) D6 edge — JS `engine.name ==
+/// undefined` matches a nameless engine when `_name` is undefined
+/// (`undefined == undefined`); UNREACHABLE in the Rust model (the
+/// list names are always `String`) — documented divergence; (3)
+/// case-strictness rides the DONE sibling (D4 — "google" does NOT
+/// find "Google").
+pub fn get_default_engine(
+    engines: &[(u64, String)],
+    default_engine_name: Option<&str>,
+) -> Option<u64> {
+    // JS :518 — let engineName = await lazy.SearchService.getDefault();
+    // (host-resolved: the default object's _name arrives as the seam
+    // parameter; None = the _name field missing/undefined).
+    // JS :519 — return this.getEngineByName(engineName._name);
+    match default_engine_name {
+        // The undefined-domain mirror: JS would compare `engine.name ==
+        // undefined` — false for every String name (D6 edge: a nameless
+        // engine WOULD match in JS — unreachable here, documented).
+        None => None,
+        Some(name) => get_engine_by_name(engines, name),
+    }
+}
+
+/// Clean-room port: `setDefaultEngine(engine)`
+/// (`src/zen/welcome/ZenWelcome.mjs:522-527`, Q3170 — size 6):
+/// `await lazy.SearchService.setDefault(engine.originalEngine,
+/// lazy.SearchService.CHANGE_REASON.USER);`. ASYNC host-resolved
+/// (B205): the `await` + the `CHANGE_REASON.USER` enum member are
+/// host-side (the reason is an opaque enum constant — no visible
+/// literal to pin). QUIRK (:524): the argument is `engine.originalEngine`
+/// — the ORIGINAL handle (the `clone_engine` back-reference, :512),
+/// NOT the clone itself (probe E1); an engine NOT produced by
+/// `clone_engine` carries no `originalEngine` — the host maps the
+/// missing field to handle 0 (the falsy convention, probe E4). The
+/// IN-CLUSTER edge: the `ClonedEngine` carrier is `clone_engine`'s
+/// output (Q3168). The seam is called EXACTLY ONCE (E3).
+pub fn set_default_engine(cloned: &ClonedEngine, set_default: impl FnOnce(u64)) {
+    // JS :523-526 — await lazy.SearchService.setDefault(
+    //   engine.originalEngine,          // :524 — the ORIGINAL handle
+    //   lazy.SearchService.CHANGE_REASON.USER  // host-side enum constant
+    // );
+    set_default(cloned.original_engine);
+}
