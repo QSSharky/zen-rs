@@ -5,21 +5,30 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 
 //! Clean-room ports of the ZenLibraryDownloadsSection LIFECYCLE +
-//! download-event hooks (B320): Q1530/Q1539/Q1541/Q1543/Q1544.
+//! download-event + row-helper hooks (B320/B321):
+//! Q1530/Q1539/Q1541/Q1543/Q1544 + Q1549/Q1554/Q1570.
 //! Original: `src/zen/library/sections/ZenLibraryDownloadsSection.mjs`
-//! (:95-102, :156-164, :170-179, :187-197, :199-203). The port
-//! lives in its OWN module and is NOT glob-re-exported from
-//! sections/mod.rs — the B215/B167/B179/B317 precedent: the names
-//! `disconnected_callback` / `on_shown` collide with the zen::spaces
-//! glob (space_element.rs) and the sections/spaces.rs names (the
-//! ambiguous glob would break the EXISTING consumers — the B317
-//! lesson 79 check), `updated` collides with the sections/spaces.rs
-//! glob name, and `on_download_removed` shares its name with the
-//! widget.rs named re-export. The full module path is the reached
-//! one: `zen::library::sections::downloads_lifecycle::*`.
+//! (:95-102, :156-164, :170-179, :187-197, :199-203, :238-244,
+//! :281-288, :488-499). The port lives in its OWN module and is
+//! NOT glob-re-exported from sections/mod.rs — the B215/B167/
+//! B179/B317 precedent: the names `disconnected_callback` /
+//! `on_shown` collide with the zen::spaces glob (space_element.rs)
+//! and the sections/spaces.rs names (the ambiguous glob would
+//! break the EXISTING consumers — the B317 lesson 79 check),
+//! `updated` collides with the sections/spaces.rs glob name,
+//! `on_download_removed` shares its name with the widget.rs named
+//! re-export, and `icon_url` collides with the zen::folders glob
+//! (zen_folder.rs:463 — mod.rs:25 `pub use folders::*`). The full
+//! module path is the reached one:
+//! `zen::library::sections::downloads_lifecycle::*`.
 //! (Q1528 connectedCallback is NOT here: the queue flags it
 //! dom=yes — the `lazy.DownloadsCommon.getData(window, true)`
-//! window read; deferred to a DOM-harness batch.)
+//! window read; deferred to a DOM-harness batch. Q1555
+//! previewUrl has NO port here: its JS body is VERBATIM-IDENTICAL
+//! to the widget Q1497 `#previewUrl` (ZenLibraryWidget.sys.mjs:580)
+//! — the shared-port precedent (the clamp family: Q1770/Q1812/
+//! Q1968 -> selector_ops.rs:62); the attribution test bin cites
+//! the downloads line + imports the existing widget port.)
 
 // --- Q1530: disconnectedCallback (ZenLibraryDownloadsSection.mjs:95) ---
 
@@ -241,4 +250,100 @@ pub fn on_shown(
     rebuild_refreshed();
     // JS: this.requestUpdate();
     request_update();
+}
+
+// --- Q1549: matchesQuery (ZenLibraryDownloadsSection.mjs:238) ---
+
+/// Clean-room port: the search-query matcher (`#matchesQuery(download)`
+/// — `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:238-244`,
+/// Q1549 — size 7): the query lowercases port-side, then the
+/// TWO-LEG OR — the in-family `#fileName` leg (the downloads.rs
+/// Q1545 DONE port rides as a seam — consumer-ports-take-seams)
+/// OR the `download.source.url` leg (host-extracted param). QUIRKS
+/// (probe b321_probe.js 36/36 — Node v24 host-language
+/// reimplementation): the Rust `to_lowercase`/`contains` mirror
+/// the JS `toLowerCase`/`includes` (the empty query matches
+/// EVERYTHING — `contains("")` is true, probe MQ4); the OR
+/// SHORT-CIRCUITS (the url leg is SKIPPED when the name leg hits —
+/// the param extraction is eager but the pure reads are
+/// unobservable, MQ1); case-insensitive BOTH sides (MQ5). Legs:
+/// 1-2 (probe MQ1-MQ7 witnesses).
+pub fn matches_query(
+    download: u64,
+    search_query: &str,
+    file_name: impl FnOnce(u64) -> String,
+    source_url: &str,
+) -> bool {
+    // JS: const query = this.searchQuery.toLowerCase();
+    let query = search_query.to_lowercase();
+    // JS: return (
+    //       this.#fileName(download).toLowerCase().includes(query) ||
+    //       download.source.url.toLowerCase().includes(query)
+    //     ); — the in-family fileName leg via seam + the url leg.
+    file_name(download).to_lowercase().contains(&query)
+        || source_url.to_lowercase().contains(&query)
+}
+
+// --- Q1554: iconUrl (ZenLibraryDownloadsSection.mjs:281) ---
+
+/// Clean-room port: the row icon-URL builder (`#iconUrl(download)`
+/// — `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:281-288`,
+/// Q1554 — size 8): the FALSY-path guard (`!download.target.path` —
+/// the host maps null/undefined/"" onto the EMPTY `&str` — the
+/// widget Q1497 precedent: both falsy, the empty check faithful)
+/// answers the VERBATIM unknown-icon literal; the present path
+/// builds the template `moz-icon://{path}?size=32` + the
+/// succeeded-conditional `&state=normal` suffix (the empty string
+/// otherwise). QUIRKS (probe b321_probe.js 36/36): the empty AND
+/// the null path both answer the unknown icon (probe IC1/IC2 —
+/// the succeeded flag does NOT influence the guard branch); the
+/// path rides VERBATIM into the template (IC5); "/" is truthy —
+/// NOT the unknown icon (IC6). Legs: 1 (the guard) / 2 (the
+/// template) (probe IC1-IC7 witnesses).
+pub fn icon_url(target_path: &str, succeeded: bool) -> String {
+    // JS: if (!download.target.path) {
+    //       return "moz-icon://.unknown?size=32"; }
+    if target_path.is_empty() {
+        return "moz-icon://.unknown?size=32".to_string();
+    }
+    // JS: return `moz-icon://${download.target.path}?size=32${
+    //       download.succeeded ? "&state=normal" : "" }`;
+    let state = if succeeded { "&state=normal" } else { "" };
+    format!("moz-icon://{}?size=32{}", target_path, state)
+}
+
+// --- Q1570: isActionShown (ZenLibraryDownloadsSection.mjs:488) ---
+
+/// Clean-room port: the menu-action visibility switch
+/// (`#isActionShown(action, download)` —
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:488-499`,
+/// Q1570 — size 12, JSDoc `:483-487`): the THREE verbatim cases +
+/// the DEFAULT — "pause" answers `!download.stopped`; "resume"
+/// answers the `canceled && hasPartialData` CONJUNCTION (BOTH
+/// fields); "unblock" delegates to the `lazy.isBlocked(download)`
+/// host leg via seam (the handle rides VERBATIM); ANY other
+/// action string answers TRUE (the JS default — the open/copy/
+/// show family and the unknown alike). QUIRKS (probe b321_probe.js
+/// 36/36): the isBlocked leg fires ONLY on the "unblock" branch
+/// (probe IA5); the conjunction needs BOTH resume fields (IA2);
+/// the default covers the empty action too (IA4). Legs: 1 (probe
+/// IA1-IA6 witnesses).
+pub fn is_action_shown(
+    action: &str,
+    download: u64,
+    stopped: bool,
+    canceled: bool,
+    has_partial_data: bool,
+    is_blocked: impl FnOnce(u64) -> bool,
+) -> bool {
+    // JS: switch (action) { case "pause": return !download.stopped;
+    //     case "resume": return download.canceled &&
+    //     download.hasPartialData; case "unblock":
+    //     return lazy.isBlocked(download); default: return true; }
+    match action {
+        "pause" => !stopped,
+        "resume" => canceled && has_partial_data,
+        "unblock" => is_blocked(download),
+        _ => true,
+    }
 }

@@ -8,15 +8,16 @@ pub use boosts::*;
 
 pub mod downloads;
 pub use downloads::*;
-// (NOTE — B320: the downloads_lifecycle module is NOT
-// glob-re-exported here: its FIVE ports (disconnected_callback /
+// (NOTE — B320/B321: the downloads_lifecycle module is NOT
+// glob-re-exported here: its EIGHT ports (disconnected_callback /
 // on_shown — Q1530/Q1544, colliding with the zen::spaces glob +
 // the sections/spaces.rs names — the B317 lesson-79 mechanism;
 // updated — Q1543, colliding with the sections/spaces.rs glob
 // name; on_download_removed — Q1541, sharing its name with the
-// widget.rs named re-export) follow the B215/B167/B179/B317
-// own-module precedent — the full path is the reached one:
-// zen::library::sections::downloads_lifecycle::*.)
+// widget.rs named re-export; icon_url — Q1554, colliding with the
+// zen::folders glob zen_folder.rs:463) follow the
+// B215/B167/B179/B317 own-module precedent — the full path is the
+// reached one: zen::library::sections::downloads_lifecycle::*.)
 pub mod downloads_lifecycle;
 
 pub mod history;
