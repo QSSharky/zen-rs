@@ -82,7 +82,7 @@ pub use manager_getters::{
     get_workspaces_for_session_store, handle_initial_tab, handle_tab_before_remove,
     initialize_workspace_navigation, is_bookmark_in_another_workspace, is_changing_workspace,
     is_private_window, is_workspace_active, move_tab_to_workspace, observer_function,
-    pinned_tab_count, pinned_tabs_container, private_window_or_disabled,
+    pinned_tab_count, pinned_tabs_container, private_window_or_disabled, reorder_workspace,
     reorganize_tabs_after_welcome, resolve_workspace_from_clistring, save_workspace,
     session_restore_anchor, set_animating_background, settle_adopted_tabs,
     should_animate_essentials, should_close_window, should_show_containers, space_container_id,

@@ -1737,3 +1737,110 @@ pub fn save_workspace<T>(
     // once, only when the guard passed (probe P10).
     propagate_workspace_data();
 }
+
+/// Clean-room port: the workspace-cache reorder
+/// (`reorderWorkspace(id, newPosition)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1633-1668`, Q2708 — size 36;
+/// POOL-FILTER RECONSIDERATION #5 batch — B385 step-0 triage of the
+/// ZenSpaceManager >=s36 remainder): find-by-uuid + bounds check +
+/// splice-move + the order-changed guard for the cache-write and the
+/// propagate. The body is SYNCHRONOUS (the async keyword WITHOUT an
+/// await — a plain fn; the host wires the real promise if it needs
+/// one). CARRIER (the save_workspace Q2699 B383 HOUSE precedent —
+/// the same file, the same cache): (uuid, entry) GENERIC pairs, the
+/// entry OPAQUE; the caller-owned cache rides as the `&mut`
+/// parameter. The JS `getWorkspaces()` (:824-832) returns a COPY
+/// (`[...this._workspaceCache]` — the splice mutates the copy and
+/// :1665 REASSIGNS the cache) — the port mutates the caller-owned
+/// cache IN PLACE (synchronous, no interleaving — the final content
+/// is identical; the no-op path is net-zero). The ONE seam:
+/// propagateWorkspaceData (the B383 seam shape — `impl FnOnce()`,
+/// zero-arg; the closure captures the list). NAMING:
+/// canonical_name("reorderWorkspace") = "reorder_workspace" (NO
+/// leading underscore — the JS name is NOT a `_`-method; the
+/// manager_getters house KEEPS the underscores for `_`-methods, but
+/// this one has none). The library-sections seam parameter
+/// `reorder_workspace` (on_pointer_up, name-only) is a DIFFERENT
+/// namespace (the B383 lesson) — no collision. The i64 domain for
+/// new_position: the observed callers pass INTEGER drop indices
+/// (name-only: the library-section dropIndex / the ZenSpaceIcons
+/// index — the space_creation.rs:92 precedent). QUIRKS (probe
+/// b385_probe.js 12/12 — Node v24 host-language reimplementation):
+/// (1) the GUARD-FIRST leg — the private flag returns with NO
+/// mutation, NO propagate (probe P1); (2) find (:1639) + indexOf
+/// (:1646) COLLAPSE into ONE first-match index — the object identity
+/// is unrepresentable with the opaque entry, observationally
+/// identical (probe P11 — the duplicate-uuid FIRST wins); (3) the
+/// `currentIndex === -1` branch (:1647-1650) is DEAD defensive code
+/// (find from the same array => indexOf >= 0) — RECORDED; (4) the
+/// bounds check runs against the ORIGINAL length BEFORE the removal
+/// (:1653) — newPosition == len-1 is VALID and appends at the END
+/// (probe P5); (5) the order-changed guard (:1664): a no-op move
+/// (cur == new) skips BOTH the cache write and the propagate — the
+/// net-zero mutation is content-identical (probe P7/P9); (6) the
+/// console.warn x3 branches (:1641/:1648/:1654) are DOCUMENTED, not
+/// modelled (the tab_switch.rs:73-78 convention); (7) the propagate
+/// fires EXACTLY ONCE, AFTER the mutation (probe P10/P12 — the
+/// closure sees the already-mutated list); (8) a FRACTIONAL
+/// newPosition: the JS splice truncates (ToIntegerOrInfinity) — the
+/// i64 domain RECORDED the divergence, not modelled (the observed
+/// callers pass integers).
+pub fn reorder_workspace<T>(
+    id: &str,
+    new_position: i64,
+    private_window_or_disabled: bool,
+    workspaces: &mut Vec<(String, T)>,
+    propagate_workspace_data: impl FnOnce(),
+) {
+    // JS :1634-1636 — if (this.privateWindowOrDisabled) { return; }
+    // — the GUARD-FIRST leg: NO mutation, NO propagate (probe P1).
+    if private_window_or_disabled {
+        return;
+    }
+    // JS :1637 — const workspaces = this.getWorkspaces(); — a COPY
+    //     of the cache (:831 — [...this._workspaceCache]); the port
+    //     takes the caller-owned cache as `&mut` (the B383
+    //     convention): the final content is identical (synchronous,
+    //     no interleaving).
+    // JS :1639 + :1646 — find-by-uuid + indexOf COLLAPSE into ONE
+    //     first-match position (the object identity is
+    //     unrepresentable with the opaque T — observationally
+    //     identical; probe P11).
+    let current_index = match workspaces.iter().position(|(uuid, _)| uuid == id) {
+        Some(index) => index,
+        // JS :1640-1643 — not-found: return (the console.warn
+        //     :1641 — DOCUMENTED, not modelled — the
+        //     tab_switch.rs:73-78 convention).
+        None => return,
+    };
+    // JS :1647-1650 — the currentIndex === -1 branch: DEAD
+    //     defensive code (find from the same array => indexOf >= 0)
+    //     — RECORDED.
+    // JS :1653-1658 — the bounds check against the ORIGINAL length
+    //     (BEFORE the removal); the `||` short-circuit keeps the
+    //     cast safe (the negative leg fires FIRST — probe P3).
+    if new_position < 0 || new_position as usize >= workspaces.len() {
+        // The console.warn :1654 — DOCUMENTED, not modelled.
+        return;
+    }
+    // JS :1660 — workspaces.splice(currentIndex, 1); — the removal.
+    let workspace = workspaces.remove(current_index);
+    // JS :1661 — workspaces.splice(newPosition, 0, workspace); —
+    //     the insertion into the SHRUNK list (newPosition == len-1
+    //     APPENDS at the END — probe P5; the index is <= the
+    //     post-removal len — no overflow).
+    workspaces.insert(new_position as usize, workspace);
+    // JS :1664-1667 — if (currentIndex !== newPosition) { ... } —
+    //     the order-changed guard: a no-op move (cur == new) is
+    //     net-zero (content-identical) and skips BOTH the cache
+    //     write and the propagate (probe P7/P9).
+    if current_index != new_position as usize {
+        // JS :1665 — this._workspaceCache = workspaces; — the
+        //     caller-owned `&mut` cache IS the cache (the in-place
+        //     convention).
+        // JS :1666 — this.#propagateWorkspaceData(workspaces); —
+        //     LAST, EXACTLY ONCE (probe P10), the closure sees the
+        //     ALREADY-mutated list (probe P12).
+        propagate_workspace_data();
+    }
+}
