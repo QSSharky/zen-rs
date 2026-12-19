@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1336</span> <span class="badge pending">NOT_STARTED 1497</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1338</span> <span class="badge pending">NOT_STARTED 1495</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -2256,7 +2256,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2590</td><td>getBookmarkGuidsByWorkspace</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:192</td><td>192</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2591</td><td>getChangedIDs</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:216</td><td>216</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2592</td><td>clearChangedIDs</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:238</td><td>238</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2593</td><td>elementsToDisable</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:27</td><td>27</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2593</td><td>elementsToDisable</td><td><span class="badge done">DONE</span></td><td>zen/spaces:27</td><td>27</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2594</td><td>markup</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:38</td><td>38</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2595</td><td>workspaceId</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:79</td><td>79</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2596</td><td>previousWorkspaceId</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:83</td><td>83</td><td>easy</td><td>-</td></tr>
@@ -2705,7 +2705,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q3039</td><td>tokenFiles</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/tokens:21</td><td>21</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3040</td><td>flatMap</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/tokens:24</td><td>24</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3041</td><td>loadZenTokens</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/tokens:34</td><td>34</td><td>medium</td><td>-</td></tr>
-<tr><td>Q3042</td><td>cssValue</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/tokens:85</td><td>85</td><td>easy</td><td>-</td></tr>
+<tr><td>Q3042</td><td>cssValue</td><td><span class="badge done">DONE</span></td><td>zen/tokens:85</td><td>85</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3043</td><td>mergeZenTokens</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/tokens:98</td><td>98</td><td>medium</td><td>-</td></tr>
 <tr><td>Q3044</td><td>init</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/urlbar:47</td><td>47</td><td>medium</td><td>-</td></tr>
 <tr><td>Q3045</td><td>initEventListeners</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/urlbar:76</td><td>76</td><td>medium</td><td>-</td></tr>
