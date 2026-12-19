@@ -1268,3 +1268,58 @@ pub fn reorganize_tabs_after_welcome(
         }
     }
 }
+
+/// Clean-room `_fixIndicatorsNames(workspaces)`
+/// (`src/zen/spaces/ZenSpaceManager.mjs:2336-2343`, Q2740 — size 8,
+/// SYNC, dom=no ffi=no, easy). The LEADING UNDERSCORE (JS
+/// pseudo-private marker) is PRESERVED in the Rust name — the
+/// `_should_change_to_tab` (Q2744) / `_hovering_sidebar` (Q2666) /
+/// `_cancel_swipe_animation` (Q2729) precedent. The body iterates the
+/// workspaces and, per iteration, resolves the element via the
+/// `workspaceElement(workspace.uuid)` call — the Q2647 DONE port
+/// (`manager_getters.rs:367`, host-wired through the seam — the
+/// `update_zap_list` host-wiring precedent) — reads `.indicator`
+/// off it through the JS `?.` chain, and hands BOTH the workspace
+/// and the indicator to `updateWorkspaceIndicator`. QUIRKS (probe
+/// b310_probe.js 21/21 — Node host-language reimplementation):
+/// (1) the `?.` SHORT-CIRCUITS — a null/undefined element yields
+/// `undefined` WITHOUT calling the indicator read (probe P2/P3;
+/// the `and_then` mirror keeps the structure — lesson 48); (2) the
+/// UUID VALUE (not the object) rides to `workspaceElement`
+/// (probe P6); (3) the WORKSPACE identity rides to
+/// `updateWorkspaceIndicator` (probe P7); (4) the update call is
+/// UNCONDITIONAL — there is NO skip branch for a missing element
+/// or indicator (probe P13/P15); (5) the per-workspace event order
+/// is element -> indicator -> update (probe P9); (6) a JS `null`
+/// indicator passes VERBATIM (probe P5) — the Rust `Option<u64>`
+/// folds null+undefined into None (the LOOSE-guard convention,
+/// B258 precedent — the Q2739 consumer `if (!workspaceIndicator)
+/// return;` treats both as falsy: observationally identical);
+/// (7) falsy uuids ("" / undefined) ride WITHOUT any guard
+/// (probe P11/P12) — the `Workspace` carrier (`uuid: String`)
+/// assumes the well-formed `getWorkspaces()` output; the
+/// defensive undefined-uuid case is outside the carrier domain;
+/// (8) the empty list yields zero calls (probe P8). The
+/// `update_workspace_indicator` seam is the OPEN §9 entry —
+/// closed by the Q2739 `updateWorkspaceIndicator` port (:2303,
+/// s32 DOM-heavy: the querySelector/attribute/innerHTML surface —
+/// recorded in QUESTIONS «B310»).
+pub fn _fix_indicators_names(
+    workspaces: &[Workspace],
+    mut workspace_element: impl FnMut(&str) -> Option<u64>,
+    mut indicator_of: impl FnMut(u64) -> Option<u64>,
+    mut update_workspace_indicator: impl FnMut(&Workspace, Option<u64>),
+) {
+    // JS: for (const workspace of workspaces) { ... }
+    for workspace in workspaces {
+        // JS: const workspaceIndicator =
+        //       this.workspaceElement(workspace.uuid)?.indicator;
+        //     — the Q2647 seam (host-wired) then the `?.` indicator
+        //     read; `and_then` short-circuits on None (probe P2/P3).
+        let element = workspace_element(&workspace.uuid);
+        let indicator = element.and_then(&mut indicator_of);
+        // JS: this.updateWorkspaceIndicator(workspace, workspaceIndicator);
+        //     — UNCONDITIONAL (probe P13).
+        update_workspace_indicator(workspace, indicator);
+    }
+}
