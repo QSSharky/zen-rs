@@ -1980,3 +1980,136 @@ pub fn get_context_id_if_needed(
     //     undefined]; — R1 answers the ACTIVE uc (probe P3/P11).
     (active_uc, true, None)
 }
+
+/// Clean-room port: the tab-visibility predicate
+/// (`_shouldShowTab(tab, workspaceUuid, containerId, workspaces)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:2628-2674`, Q2747 — size 47;
+/// POOL-FILTER RECONSIDERATION #7 batch — B387 step-0: the
+/// ZenSpaceManager >=s36 remainder — the smallest non-STUCK
+/// unverified after B385/B386 closed reorderWorkspace/getContextId-
+/// IfNeeded). The three callers (name-only):
+/// #shouldShowTabInCurrentWorkspace (:2599 — the NUMBER containerId
+/// leg — the containerTabId ??= 0), _handleTabSelection (:2694 —
+/// :2681 containerTabId?.toString() — the STRING leg) and
+/// getTabsToExclude (:3432 — :3429 getAttribute("usercontextid")
+/// ?? "0" — the STRING leg). The tab DOM reads (getAttribute x3 +
+/// hasAttribute + closing) ride as HOST-EXTRACTED values; the ONE
+/// seam: moveTabToWorkspace — the DATA-FIRST shape (the u64 tab
+/// handle + the workspace uuid — the move_tab_to_workspace port
+/// domain, name-only; the seam parameter does NOT collide with the
+/// free fn — the B383/B385 lesson). CARRIER: the minimal
+/// observable-reads slice `&[container_tab_id]` (the some()-filter
+/// reads ONLY containerTabId — the uuid is NOT read here; the B382
+/// slice-carrier philosophy). DOMAIN (RECORDED — QUESTIONS B387):
+/// containerId is MIXED across the callers — the NUMBER leg (the
+/// containerTabId ??= 0 — 0 FALSY -> the else leg) vs the STRING
+/// leg (the "0" TRUTHY -> the == branch); the STRING leg DOMINATES
+/// (2/3) — the port models `Option<&str>` (the falsy gate: None AND
+/// Some("") — the B383 precedent); the NUMBER-leg divergence
+/// RECORDED, not modelled. The LOOSE == (tabContextId ==
+/// containerId): between TWO strings it IS === (the strict string
+/// compare) — the coercion domain (string vs number) outside the
+/// modelled domain. The parseInt: the LENIENT JS parse vs the
+/// STRICT Rust parse — the divergence RECORDED (the realistic
+/// usercontextid domain: the numeric strings); the NaN leg:
+/// parseInt("abc") = NaN — NaN === x is FALSE — !some -> TRUE
+/// (modelled via the parse Err leg). NAMING: the leading underscore
+/// KEPT (the manager_getters house — the _should_change_to_tab
+/// precedent; canonical_name strips it for the audit BOTH sides —
+/// compatible). QUIRKS (probe b387_probe.js 12/12 — Node v24
+/// host-language reimplementation): (1) the GLANCE gate is FIRST
+/// (always true — even while closing — probe P1); (2) the CLOSING
+/// gate never shows (issue #10666 — probe P2); (3) the essential +
+/// !containerSpecificEssentials leg shows ALL (probe P3); (4) the
+/// containerId TRUTHY gate + the == match/mismatch (probes P4/P5);
+/// (5) the no-container leg: the "" and "0" short-circuits (probes
+/// P6/P7) + the some()/!some container membership (probes P8/P9);
+/// (6) the NON-NUMERIC ctx -> the Err/NaN leg -> true (probe P10);
+/// (7) the non-essential falsy tab-workspace-id gate fires the seam
+/// (tab, uuid) + true (probe P11 — the Some("") leg; the null leg
+/// structurally identical); (8) the strict string compare mismatch
+/// -> false + NO seam (probe P12); (9) the ?? "0" default applies
+/// to the RAW attribute (the "" empty attribute does NOT trigger
+/// it — probe P7).
+#[allow(clippy::too_many_arguments)]
+#[must_use]
+pub fn _should_show_tab(
+    tab: u64,
+    workspace_uuid: &str,
+    container_id: Option<&str>,
+    is_essential: bool,
+    tab_workspace_id: Option<&str>,
+    tab_context_id: Option<&str>,
+    is_glance_tab: bool,
+    is_closing: bool,
+    container_specific_essentials: bool,
+    container_tab_ids: &[i64],
+    move_tab_to_workspace: impl FnOnce(u64, &str),
+) -> bool {
+    // JS :2629 — const isEssential = tab.getAttribute("zen-essential")
+    //     === "true"; — the HOST-EXTRACTED bool (the === "true"
+    //     comparison rides host-side).
+    // JS :2630 — const tabWorkspaceId = tab.getAttribute
+    //     ("zen-workspace-id"); — Option<&str> (null = absent).
+    // JS :2631 — const tabContextId = tab.getAttribute("usercontextid")
+    //     ?? "0"; — the DEFAULT applies INSIDE the port (the raw
+    //     attribute Option; the "" empty attribute does NOT trigger
+    //     the ?? — probe P7).
+    let tab_context_id = tab_context_id.unwrap_or("0");
+    // JS :2633-2635 — if (tab.hasAttribute("zen-glance-tab")) {
+    //     return true; } — the GLANCE gate FIRST (always show —
+    //     even while closing; probe P1).
+    if is_glance_tab {
+        return true;
+    }
+    // JS :2640-2642 — if (tab.closing) { return false; } — the
+    //     CLOSING gate: never show (issue #10666 — probe P2).
+    if is_closing {
+        return false;
+    }
+    // JS :2645-2663 — the essential leg.
+    if is_essential {
+        // JS :2646-2648 — if (!this.containerSpecificEssentials) {
+        //     return true; } — show ALL essentials (probe P3).
+        if !container_specific_essentials {
+            return true;
+        }
+        // JS :2650-2653 — if (containerId) { return tabContextId
+        //     == containerId; } — the TRUTHY gate (None AND
+        //     Some("") falsy — the B383 precedent); the LOOSE ==
+        //     between TWO strings IS === (probes P4/P5).
+        if let Some(cid) = container_id.filter(|c| !c.is_empty()) {
+            return tab_context_id == cid;
+        }
+        // JS :2656-2662 — return (!tabContextId ||
+        //     tabContextId === "0" || !workspaces.some(w =>
+        //     w.containerTabId === parseInt(tabContextId, 10)));
+        // — the "" and "0" short-circuits (probes P6/P7).
+        if tab_context_id.is_empty() || tab_context_id == "0" {
+            return true;
+        }
+        // The STRICT parse (the Rust mirror of the parseInt — the
+        // lenient-JS divergence RECORDED); the Err/NaN leg: the
+        // NaN === x is FALSE -> !some -> TRUE (probe P10); the
+        // membership: some()/!some (probes P8/P9).
+        match tab_context_id.parse::<i64>() {
+            Ok(ctid) => !container_tab_ids.contains(&ctid),
+            Err(_) => true,
+        }
+    } else {
+        // JS :2666-2670 — if (!tabWorkspaceId) { this
+        //     .moveTabToWorkspace(tab, workspaceUuid); return true;
+        // } — the FALSY gate (None AND Some("") absent — the B383
+        // precedent); the DATA-FIRST seam (the u64 tab handle +
+        // the uuid — probe P11; the seam parameter does NOT
+        // collide with the free fn — the B383/B385 lesson).
+        let Some(ws_id) = tab_workspace_id.filter(|w| !w.is_empty()) else {
+            move_tab_to_workspace(tab, workspace_uuid);
+            return true;
+        };
+        // JS :2673 — return tabWorkspaceId === workspaceUuid; —
+        //     the STRICT string compare (probe P12 — the mismatch
+        //     false + NO seam).
+        ws_id == workspace_uuid
+    }
+}
