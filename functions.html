@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1265</span> <span class="badge pending">NOT_STARTED 1568</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1270</span> <span class="badge pending">NOT_STARTED 1563</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -654,15 +654,15 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0988</td><td>addMouseActions</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:729</td><td>729</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0989</td><td>onEnter</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:747</td><td>747</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0990</td><td>onLeave</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:778</td><td>778</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0991</td><td>_getCrossedEdge</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:930</td><td>930</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0991</td><td>_getCrossedEdge</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:930</td><td>930</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0992</td><td>find</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:939</td><td>939</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0993</td><td>_positionInBounds</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:945</td><td>945</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0993</td><td>_positionInBounds</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:945</td><td>945</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0994</td><td>_trackMouseOutsideWindow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:953</td><td>953</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0995</td><td>_stopTrackingMouseOutsideWindow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:975</td><td>975</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0996</td><td>_collapseTrackedElement</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:984</td><td>984</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0996</td><td>_collapseTrackedElement</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:984</td><td>984</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0997</td><td>_onOutsideMouseTrackerExit</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:994</td><td>994</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0998</td><td>_clearAllHoverStates</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:1000</td><td>1000</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0999</td><td>isSidebarPotentiallyOpen</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:1016</td><td>1016</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0998</td><td>_clearAllHoverStates</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:1000</td><td>1000</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0999</td><td>isSidebarPotentiallyOpen</td><td><span class="badge done">DONE</span></td><td>zen/compact-mode:1016</td><td>1016</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1000</td><td>_onTabOpen</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/compact-mode:1027</td><td>1027</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1001</td><td>init</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/downloads:20</td><td>20</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1002</td><td>setupDownloadListeners</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/downloads:24</td><td>24</td><td>medium</td><td>-</td></tr>
