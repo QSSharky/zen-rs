@@ -155,6 +155,139 @@ static WHITESPACE_RE: LazyLock<Regex> =
 static NON_NAME_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[^A-Za-z_-]+").expect("statically valid non-name pattern"));
 
+// --- Q2014: compareVersions (ZenMods.mjs:292) ---
+
+/// JS: `Number(token)` mirror for the VERSION-SEGMENT grammar (the
+/// wave_path js_number house precedent shape, scoped to the version
+/// domain): the empty token is 0; the shape is an optional single
+/// `-`, digits with AT MOST one `.` and at least one digit —
+/// anything else is NaN; the shape-valid magnitude that overflows
+/// f64 maps to ±INFINITY (the JS Number overflow leg). The
+/// divergences RECORDED (the realistic version domain: the integer
+/// segments): the whitespace trim, the exponents, the hex literals,
+/// the "Infinity" literal and the "+" prefix are NOT modelled (JS
+/// Number accepts them — the port answers NaN; probe P8 pins the
+/// NaN leg).
+fn version_segment_number(segment: &str) -> f64 {
+    // JS: Number("") === 0.
+    if segment.is_empty() {
+        return 0.0;
+    }
+    let (negative, body) = match segment.strip_prefix('-') {
+        Some(rest) => (true, rest),
+        None => (false, segment),
+    };
+    let mut seen_dot = false;
+    let mut digits = 0;
+    for c in body.chars() {
+        if c == '.' {
+            if seen_dot {
+                return f64::NAN;
+            }
+            seen_dot = true;
+        } else if c.is_ascii_digit() {
+            digits += 1;
+        } else {
+            return f64::NAN;
+        }
+    }
+    if digits == 0 {
+        return f64::NAN;
+    }
+    // Shape-validated decimal: the parse succeeds for every in-range
+    // value; an Err can only be the f64 overflow → ±Infinity (the
+    // JS Number overflow leg).
+    match segment.parse::<f64>() {
+        Ok(value) => value,
+        Err(_) => {
+            if negative {
+                f64::NEG_INFINITY
+            } else {
+                f64::INFINITY
+            }
+        }
+    }
+}
+
+/// Clean-room port: the version comparison predicate
+/// (`#compareVersions(version1, version2)`,
+/// `src/zen/mods/ZenMods.mjs:292-319`, Q2014 — size 28; POOL-FILTER
+/// RECONSIDERATION #7 batch, step 0: the size>20 clean-reason pool
+/// re-scan — the ONLY FULLY CLEAN candidate, zero FFI/DOM). The
+/// private `#` convention is DROPPED (a plain function — the
+/// compose_mod_api_url house precedent). SEMANTICS: the function
+/// answers "is version1 STRICTLY LESS than version2" — NOT a
+/// three-way compare (the name/semantics divergence RECORDED —
+/// FINDINGS; the caller :546 composes `!compareVersions(new, cur
+/// ?? "0.0.0") && new != cur` — an update is found when new > cur).
+/// DOMAIN (RECORDED — QUESTIONS B388): the caller :546 passes
+/// STRINGS ("x.y.z" mod versions) — the STRING leg (:296/:300
+/// `toString().split(".")`) is the ONLY modelled leg; the OBJECT
+/// branch (typeof === "object" — the in-place zero-substitution
+/// mutation of the CALLER array — the JS :304-309) and the
+/// NUMBER-input leg ((5).toString()) are RECORDED divergences
+/// (unreachable from the caller). QUIRKS (probe b388_probe.js 15/15
+/// — Node v24 host-language reimplementation): (1) result flips
+/// true ONLY via the numeric < leg (:310-313 — the FIRST true
+/// breaks — probes P2/P4/P10/P11); (2) the LOOSE != leg (:314-316):
+/// between TWO strings it IS the string compare — the numeric
+/// equality does NOT save "01" vs "1" (probe P14 — the < leg is
+/// NUMERIC, not lexicographic); (3) the undefined legs (:304-309)
+/// substitute the NUMBER 0: padding-0 vs "0" STRING COERCES equal
+/// (probe P6 — the zero-substitution quirk; "1.0" behaves as
+/// "1.0.0"), while the EMPTY STRING vs "0" (BOTH strings) BREAKS
+/// (probe P7 — the two-strings leg divergence); (4) the NaN legs:
+/// NaN < x is FALSE (IEEE — probe P8); IDENTICAL non-numeric
+/// segments CONTINUE through the string-equal leg (probe P9); (5)
+/// the trailing-dot quirk: "1.0." behaves as "1.0" (the empty
+/// segment vs the padding-0 coercion — probe P13); (6) the EQUAL
+/// versions finish the loop -> false (probe P1; the function NEVER
+/// answers equality). PURE over the inputs (the string leg — the
+/// object-branch mutation is RECORDED, not modelled).
+#[must_use]
+pub fn compare_versions(version1: &str, version2: &str) -> bool {
+    // JS :296/:300 — the STRING leg: toString() is the identity for
+    // strings; split(".") yields the segments.
+    let v1: Vec<&str> = version1.split(".").collect();
+    let v2: Vec<&str> = version2.split(".").collect();
+    // JS :293 — let result = false.
+    let mut result = false;
+    // JS :303 — the loop over Math.max(both lengths).
+    for i in 0..v1.len().max(v2.len()) {
+        // The undefined legs (the JS :304-309 zero-substitution —
+        // the NUMBER 0 rides in the comparisons; the object-branch
+        // in-place mutation of the CALLER array is RECORDED).
+        let sa = v1.get(i).copied();
+        let sb = v2.get(i).copied();
+        let na = sa.map_or(0.0, version_segment_number);
+        let nb = sb.map_or(0.0, version_segment_number);
+        // JS :310-313 — if (Number(version1[i]) < Number(version2[i]))
+        //     { result = true; break; } — the FIRST true flips +
+        //     breaks (the NaN legs: IEEE false — probe P8).
+        if na < nb {
+            result = true;
+            break;
+        }
+        // JS :314-316 — if (version1[i] != version2[i]) { break; } —
+        //     the LOOSE != leg: between TWO strings it IS the string
+        //     compare (probe P7/P14); a substituted NUMBER 0 vs a
+        //     string COERCES (the "0"/"" legs equal — probe P6/P13).
+        let unequal = match (sa, sb) {
+            (Some(x), Some(y)) => x != y,
+            (Some(x), None) => version_segment_number(x) != 0.0,
+            (None, Some(y)) => version_segment_number(y) != 0.0,
+            // undefined == undefined — structurally unreachable (the
+            // loop bound guarantees >=1 Some leg); the conservative
+            // equal answer (the loose == semantics).
+            (None, None) => false,
+        };
+        if unequal {
+            break;
+        }
+    }
+    result
+}
+
 // --- Q2015: composeModApiUrl (ZenMods.mjs:321) ---
 
 /// Clean-room port: the mod theme-store URL builder
