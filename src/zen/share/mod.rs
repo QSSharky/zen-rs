@@ -3,11 +3,13 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room Rust rewrite; no original code copied.
+pub mod client_ops;
 pub mod lib;
 pub mod serialize_ops;
 pub mod style_ops;
 pub mod tests;
 
+pub use client_ops::{auth_headers, prune_cache, AuthHeaders, ShareEntry};
 pub use lib::base_url;
 pub use lib::enabled;
 pub use lib::ZenShareManager;
