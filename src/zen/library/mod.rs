@@ -18,8 +18,9 @@ pub use zen_library::{
 
 pub mod zen_library_utils;
 pub use zen_library_utils::{
-    download_string, is_blocked, is_library_copy, BlockedDownload, BlockedDownloadError,
-    DownloadStringArgs, LibraryCopyTarget, ZenLibraryUtils, LIBRARY_COPY_ATTRIBUTE,
+    can_draw_thumbnail, content_type_of, download_string, extension_of, file_group_of, is_blocked,
+    is_library_copy, media_kind_of, BlockedDownload, BlockedDownloadError, DownloadStringArgs,
+    LibraryCopyTarget, ZenLibraryUtils, LIBRARY_COPY_ATTRIBUTE,
 };
 
 pub mod sections;
