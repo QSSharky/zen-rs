@@ -7,6 +7,12 @@ pub mod arc_readers;
 pub mod lib;
 pub mod profile_migrators;
 pub mod tests;
+pub mod utils;
+// B395 ZenMigrationUtils utils family: `normalize_url` (Q1959) is
+// NOT flat — it collides at the zen::migration glob level with the
+// DONE space_routing `normalize_url` (Q2369 — NAME-ONLY collision);
+// the B355 non-flat precedent (rss_provider `options`): access via
+// `zen::migration::utils::normalize_url`.
 
 pub use arc_readers::{
     arc_color, arc_profile_id, arc_space_icon, arc_space_theme, arc_space_title, color_brightness,
