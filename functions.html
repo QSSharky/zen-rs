@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1317</span> <span class="badge pending">NOT_STARTED 1516</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1319</span> <span class="badge pending">NOT_STARTED 1514</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1773,7 +1773,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2107</td><td>handleEvent</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:395</td><td>395</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2108</td><td>addSyncHandler</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:452</td><td>452</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2109</td><td>removeSyncHandler</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:464</td><td>464</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2110</td><td>handleNextEventInternal</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:468</td><td>468</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2110</td><td>handleNextEventInternal</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:468</td><td>468</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2111</td><td>handleNextEvent</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:481</td><td>481</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2112</td><td>getItemFromWindow</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:503</td><td>503</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2113</td><td>maybeSyncAttributeChange</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:517</td><td>517</td><td>medium</td><td>-</td></tr>
@@ -1793,7 +1793,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2127</td><td>captureBrowserToURL</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:1059</td><td>1059</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2128</td><td>createPseudoImageForBrowser</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:1086</td><td>1086</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2129</td><td>maybeRemovePseudoImageForBrowser</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:1109</td><td>1109</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2130</td><td>getActiveTabFromOtherWindows</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:1127</td><td>1127</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2130</td><td>getActiveTabFromOtherWindows</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:1127</td><td>1127</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2131</td><td>moveAllActiveTabsToOtherWindowsForClose</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:1146</td><td>1146</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2132</td><td>onTabSwitchOrWindowFocus</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:1195</td><td>1195</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2133</td><td>delegateGenericSyncEvent</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:1256</td><td>1256</td><td>easy</td><td>-</td></tr>
