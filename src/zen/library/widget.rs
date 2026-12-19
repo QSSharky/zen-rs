@@ -323,10 +323,13 @@ pub fn on_destroyed(
 
 // --- B208: the download-item / close-flow family (ZenLibraryWidget
 // --- .sys.mjs :580/:468/:158/:514) — Q1497/Q1485/Q1469/Q1491.
-// --- DEFERRED (QUESTIONS.md #5/#6): Q1496 fileName + Q1500 iconUrl +
-// --- Q1463 destroy + Q1492 update (canons occupied); Q1477
+// --- DEFERRED (QUESTIONS.md #5/#6): Q1463 destroy + Q1492 update
+// --- (canons occupied); Q1477
 // --- cancelDownload (promise-chain seam model — 3 defensible
 // --- designs, B193 threshold).
+// --- NOTE (B396): Q1496 fileName + Q1500 iconUrl PORTED as the
+// --- widget-side twins (decision 2026-12-20 A2) — see the B396
+// --- Helpers-pair section below.
 
 /// The observed close-delay literal (`ZenLibraryWidget.sys.mjs:28`):
 /// `const CLOSE_DELAY_MS = 200;` — VERBATIM milliseconds.
@@ -454,6 +457,83 @@ pub fn on_download_removed(
     // JS: this.#update(); — UNCONDITIONAL render-schedule leg.
     update();
     state
+}
+
+// --- B396: the Helpers pair (ZenLibraryWidget.sys.mjs :570/:599) —
+// --- Q1496 fileName + Q1500 iconUrl: WIDGET-SIDE TWINS of the
+// --- section-side ports — the JS bodies are BYTE-IDENTICAL (Q1545
+// --- file_name — sections/downloads.rs:489; Q1554 icon_url —
+// --- sections/downloads_lifecycle.rs:303). Decision 2026-12-20 A2:
+// --- port the twins (the downloads.rs:489 doc promises the
+// --- widget-side twin; the twin precedent — icon_url x2 = Q1100
+// --- zen_folder.rs:463 + Q1554); each twin gets its OWN test bin.
+// --- The parent level does NOT re-export either name (the B179
+// --- module-split precedent — the full module path
+// --- `zen::library::widget::<fn>` is the reached one; no glob
+// --- shadowing of the section-side names).
+
+/// Clean-room port: the download-row display name, WIDGET-SIDE twin
+/// (`#fileName()` — the leading-`#` private convention DROPPED, B171
+/// — `src/zen/library/ZenLibraryWidget.sys.mjs:570-574`, Q1496 —
+/// size 5): `return download.target.path ?
+/// PathUtils.filename(download.target.path) : download.source.url;`
+/// — a NON-EMPTY path takes the FFI branch (probe FN1: the seam
+/// receives the path VERBATIM — no normalization, no trimming, no
+/// case change — EXACTLY ONE seam call per truthy branch); an EMPTY
+/// (falsy) path falls through to the `source.url` member VERBATIM
+/// (probe FN2 — the seam is NOT called; the host maps null/undefined
+/// onto the EMPTY `&str` — probe FN3 — the Q1497 widget falsy
+/// precedent). The JS string truthiness is the non-empty check
+/// (`""` → falsy; `" "` → truthy — probe FN4). `PathUtils` is an
+/// AMBIENT global at this position (the file imports it nowhere —
+/// recorded): injected as the seam (the Q1547 `FileUtils`
+/// precedent). Sibling (name-only — the B169 audit lesson): the
+/// section-side twin (Q1545 — sections/downloads.rs, its own
+/// binary; the DIFFERENTIAL is the carrier form — the section side
+/// carries DownloadNameRow, the widget side HOST-EXTRACTS the TWO
+/// observed members per CONVENTIONS §2). Probe b396_probe.js
+/// FN1-FN8 (Node v24 host-language reimplementation).
+#[must_use]
+pub fn file_name(
+    filename: impl FnOnce(&str) -> String,
+    target_path: &str,
+    source_url: &str,
+) -> String {
+    // JS: return download.target.path ? PathUtils.filename(download.target.path) : download.source.url;
+    if !target_path.is_empty() {
+        filename(target_path)
+    } else {
+        source_url.to_string()
+    }
+}
+
+/// Clean-room port: the row icon-URL builder, WIDGET-SIDE twin
+/// (`#iconUrl(download)` — the leading-`#` private convention
+/// DROPPED, B171 — `src/zen/library/ZenLibraryWidget.sys.mjs:599-
+/// 606`, Q1500 — size 8): the FALSY-path guard (`!download.target.
+/// path` — the host maps null/undefined/"" onto the EMPTY `&str` —
+/// probe ICW2 — the Q1497 precedent: both falsy, the empty check
+/// faithful) answers the VERBATIM unknown-icon literal (probe ICW1
+/// — the succeeded flag does NOT influence the guard branch); the
+/// present path builds the template `moz-icon://{path}?size=32` +
+/// the succeeded-conditional `&state=normal` suffix (the empty
+/// string otherwise — probe ICW3/ICW4; the path rides VERBATIM —
+/// ICW6; "/" is truthy — ICW5). Host-extract pair per CONVENTIONS
+/// §2 (the TWO observed members: target.path + succeeded). Sibling
+/// (name-only — the B169 audit lesson): the section-side twin
+/// (Q1554 — sections/downloads_lifecycle.rs:303, its own binary —
+/// the bodies match line-for-line). Probe b396_probe.js ICW1-ICW8
+/// (Node v24 host-language reimplementation).
+pub fn icon_url(target_path: &str, succeeded: bool) -> String {
+    // JS: if (!download.target.path) {
+    //       return "moz-icon://.unknown?size=32"; }
+    if target_path.is_empty() {
+        return "moz-icon://.unknown?size=32".to_string();
+    }
+    // JS: return `moz-icon://${download.target.path}?size=32${
+    //       download.succeeded ? "&state=normal" : "" }`;
+    let state = if succeeded { "&state=normal" } else { "" };
+    format!("moz-icon://{}?size=32{}", target_path, state)
 }
 
 // --- B338: download-lifecycle family (ZenLibraryWidget.sys.mjs

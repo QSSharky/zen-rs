@@ -62,6 +62,15 @@ pub use widget::{
     CLOSE_DELAY_MS,
 };
 
+// NOTE (B396 — the B179/B175 module-split precedent): the TWO widget
+// Helpers twins (Q1496 `file_name` / Q1500 `icon_url` —
+// ZenLibraryWidget.sys.mjs:570/:599) share their canonical names
+// with the section-side ports (Q1545 / Q1554 — sections/); the
+// parent level does NOT re-export them either (the full module
+// path `zen::library::widget::file_name` / `...::icon_url` is the
+// reached one — no glob shadowing of the section-side names;
+// decision 2026-12-20 A2 — each twin its own test bin).
+
 // NOTE (B179 — the B173/B175 module-split precedent): the TWO
 // defineLazyGetter units (Q1329 "appContentWrapper" /
 // Q1330 "toastContainer" — ZenLibrary.mjs:42/:46) share the ONE
