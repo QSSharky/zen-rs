@@ -20,7 +20,7 @@ default, допущение явно фиксируется в доках/код
 
 ---
 
-Открытых вопросов: 3 (B349×2 + B350×1 — формы-решения с уже действующими консервативными default'ами; блоки ниже счётчика, в секцию «Закрытые» после утреннего разбора).
+Открытых вопросов: 4 (B349×2 + B350×1 + B351×1 — формы-решения с уже действующими консервативными default'ами; блоки ниже счётчика, в секцию «Закрытые» после утреннего разбора).
 
 
 ## [2026-12-19 20:50, B349] Форма входа sanitize_mod_name: Option<&str> vs &str (null-кварк «aName?.»)
@@ -40,6 +40,13 @@ default, допущение явно фиксируется в доках/код
 - Выбранный default: (1) `join_download_status(parts, fmt) -> Option<String>` — reduce БЕЗ seed в JS бросает TypeError на пустом массиве; порт моделирует ногу через None (panic запрещён — проба J4); (2) dedicated-шов `format_download_string: &dyn Fn(&str, &str, &str)` (id, start, end) — сосед download_string (Q1104) несёт opaque `DownloadStringArgs(u64)`, который НЕ может нести строки `{start, end}` — композиция невозможна; ключ «downloads-status-separator» VERBATIM внутри порта; (3) `SpeedTextArgs { rate: u64, unit: u64 }` — opaque pass-through пара (прецедент DownloadStringArgs/ContentHandlerLink — юнит НЕ читает членов; хост-шов заполняет своим представлением); ключ «library-downloads-speed» VERBATIM; speed rides convert-шов РОВНО ОДИН раз; (4) carrier can_retry `CanRetryDownload` переиспользует `BlockedDownloadError` (тот же host-объект error) + in-crate композиция is_blocked (Q1106) — третья нога роутит через reputation-verdict (CHAIN-WITNESS пин).
 - Что нужно для решения: утреннее подтверждение четырёх форм (или указание иной формы — блоки 1-4 выше).
 - Альтернативы: (1) unwrap_or_default/«» вместо None — потеря TypeError-ноги (ложная DONE-семантика); (2) композиция с download_string — невозможна (opaque u64-арги); (3) SpeedTextArgs со String-полями — юнит начал бы читать членов (отход от opaque-прецедента); (4) дублирование логики is_blocked внутри can_retry — потеря композиции (DRY + B175-affinity).
+
+
+## [2026-12-19 21:05, B351] Формы-решения пары ZenSpaceRoutingManager «tab routing decisions» (4 пункта)
+- Контекст: пара Q2365 shouldUseRouteContainer (:509) + Q2366 shouldSkipProcessing (:531) — два предиката, которые addTab-поток сверяет ДО маршрутизации вкладки (коллсайт :102); крупнейшая связная ЧИСТАЯ группа одного файла (плотного 4-6 нет НИГДЕ — 10-я семья подряд «флаги лгут»); консервативные default'ы уже действуют (routing_predicates.rs, секция B351).
+- Выбранный default: (1) `UserContextIdState` — три-enum {Undefined, Null, Number(i64)}: JS leg 1 дискриминирует СТРОГИМ typeof (только "undefined"), а нога сравнения различает null через `?? 0`-коалесценцию (observable — апстрим-тест browser_space_routing_container.js передаёт undefined ЯВНО); три-enum-прецедент — AdBlockerState (welcome_ops.rs); carrier моделирует ТОЛЬКО наблюдаемые состояния; (2) `WorkspacesProbe { workspaces_enabled: Option<bool>, source_container_id: Option<i64> }` — ОДИН рид win?.gZenWorkspaces (:514), свёрнутый в два члена: None (workspaces nullish) и Some(false) сворачиваются в ОДИН ответ false (нога `!` — проба U7/U8), source None => ?? 0 => 0 (проба U4); (3) `should_skip_processing -> &'static str` — SKIP_TYPE wire-format VERBATIM (:24-28: «none»/«skipped_tab»/«restored_tab» как pub const SKIP_TYPE_*): НЕ enum — коллсер (:102-104) сравнивает `!= SKIP_TYPE.NONE`, фиделити wire-формата; (4) `SkipProcessingProbe` — 5 булев host-extract: leg 1 TRUTHINESS (:532 — проба S8 пинит JS-семантику) + `win.gZenStartup.isReady` (:539 — прямое обращение БЕЗ `?.`: TypeError HOST-SIDE, проба S9, запись FINDINGS).
+- Что нужно для решения: утреннее подтверждение четырёх форм выше (или иное направление — в этом случае блоки 1-4 переписываются по указанию).
+- Альтернативы: (1) UserContextIdState как Option<i64> — null и undefined неразличимы (observable leg 1 потерян — тесты передают undefined ЯВНО); (2) skip-тип как enum — wire-строки всё равно потребовали бы отдельных констант (дублирование), а сравнение коллсера `!=` стало бы matches!-формой (дивергенция); (3) startup_ready как Option<bool> (моделирование TypeError) — carrier начал бы читать членов nullish-объекта (отход от host-extract-конвенции); (4) взять Q2378 removeRoute в этот батч — ОТКЛОНЁН: канон-коллизия с портом Q1704 (free-fn remove_route в sections/space_routing.rs) + scaffolding-мок в lib.rs (B309-класс: публичные поля Route, литерал вместо константы, атрибуции нет) — путь будущего: настоящий manager-струк порт в method-namespace.
 
 
 ## Закрытые

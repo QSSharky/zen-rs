@@ -22,4 +22,8 @@ pub use routing_callbacks::{
 pub use routing_ops::{
     get_empty_route, get_route, normalize_url, open_space_routing_settings, RouteRecord,
 };
-pub use routing_predicates::{is_displaying_workspace, is_space_route};
+pub use routing_predicates::{
+    is_displaying_workspace, is_space_route, should_skip_processing, should_use_route_container,
+    SkipProcessingProbe, UserContextIdState, WorkspacesProbe, SKIP_TYPE_NONE,
+    SKIP_TYPE_RESTORED_TAB, SKIP_TYPE_SKIPPED_TAB,
+};
