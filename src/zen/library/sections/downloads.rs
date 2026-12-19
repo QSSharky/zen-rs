@@ -761,3 +761,299 @@ pub fn delete_download_file(
     // JS: .catch(console.error) — the ambient handler.
     catch_console(pending);
 }
+
+// ---------------------------------------------------------------------------
+// B334 (2026-12-19): the Actions-section trio — #copyFile
+// (:452-467, Q1567), #isActionEnabled (:501-524, Q1571) and
+// #doAction (:526-556, Q1572) — the continuation of the B240
+// Actions quintuplet (:395-478). Cohesion: doAction DISPATCHES to
+// copyFile (the case "copy" — :531-533, the in-cluster edge);
+// isActionEnabled and doAction are SIBLING dispatchers over the
+// SAME action vocabulary (buildMenu Q1574 consumes both — its own
+// binary, x3-name collision + the DOM-write deferral); the
+// isActionShown sibling (Q1570) shares the vocabulary too.
+// Clean-room; no original code copied.
+// ---------------------------------------------------------------------------
+
+/// Original `FILE_MIME`, `ZenLibraryDownloadsSection.mjs:51`
+/// (`const FILE_MIME = "application/x-moz-file";`) — VERBATIM; the
+/// downloads-section file-mime constant (the ported-constant
+/// precedent — `search::PAGE_SIZE`).
+pub const FILE_MIME: &str = "application/x-moz-file";
+
+// --- Q1571: isActionEnabled (ZenLibraryDownloadsSection.mjs:501) ---
+
+/// The `source` member's observed surface at the
+/// action-enabled position: the `isDataURICleared` member only
+/// (`:512`). DISTINCT from the fileName-position `DownloadSourceState`
+/// (the `source.url` sub-member — the B037 member-selection
+/// precedent: each position carries ONLY what its body reads).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DownloadSourceUriState {
+    /// The `source.isDataURICleared` member (`:512`).
+    pub is_data_uri_cleared: bool,
+}
+
+/// The download-row member-selection surface at the
+/// action-enabled position: the THREE flat members
+/// `#isActionEnabled` reads — `hasPartialData` (`:504`/`:519`),
+/// `error` (`:504`/`:506`) and `stopped` (`:518`) — plus the
+/// nested `source.isDataURICleared` (`:512`). All members fold to
+/// bool (the B014 `!!`-projection precedent — the observed bools);
+/// the other observed members of the download object are not
+/// carried here (the B035/B037 precedent).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DownloadsActionEnabledState {
+    /// The `hasPartialData` member (`:504`/`:519`).
+    pub has_partial_data: bool,
+    /// The `error` member (`:504`/`:506`).
+    pub error: bool,
+    /// The `stopped` member (`:518`).
+    pub stopped: bool,
+    /// The `source` member — its `isDataURICleared` sub-member
+    /// (`:512`).
+    pub source: DownloadSourceUriState,
+}
+
+/// Clean-room port: the action-enabled gate (`#isActionEnabled
+/// (action, download)`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:501-524`,
+/// Q1571 — size 24): the EIGHT-case switch over the action string —
+/// the SIBLING dispatcher of the ported `is_action_shown` (Q1570 —
+/// `ZenLibraryDownloadsSection.mjs:489`, the downloads_lifecycle.rs
+/// port — same action vocabulary, adjacent position). The
+/// open/copy/show labels SHARE one body (the JS fall-through case
+/// group — probe E3); the pause case is the `&&` conjunction
+/// hasPartialData-then-error (E1); the resume case the negated
+/// error (E2); the copy-link case the negated nested
+/// source.isDataURICleared (E4); the delete case the `||`
+/// short-circuit chain hasFile → !stopped → hasPartialData
+/// (left-to-right — E6); the DEFAULT answers TRUE for ANY
+/// unknown/empty action with ZERO legs (E7). Legs: the in-family
+/// `#hasFile` (Q1546 — via seam, the B233/B238 convention) fires
+/// ONLY on open/copy/show/delete (E8); the `lazy.isBlocked` FFI
+/// leg (host-side lazy entry) fires ONLY on unblock (E5). The
+/// member carrier folds the four observed members (the B037
+/// member-selection precedent). The leading-`#` private convention
+/// is DROPPED (the B171 precedent). Pins from probe b334_probe.js
+/// 50/50 (Node host-language reimplementation; NOT original-code
+/// runs).
+#[must_use]
+pub fn is_action_enabled(
+    action: &str,
+    download: u64,
+    state: DownloadsActionEnabledState,
+    has_file: impl FnOnce(u64) -> bool,
+    is_blocked: impl FnOnce(u64) -> bool,
+) -> bool {
+    // JS: switch (action) { ... } — the eight-case gate.
+    match action {
+        // JS :503-504 — case "pause": the && conjunction.
+        "pause" => state.has_partial_data && !state.error,
+        // JS :505-506 — case "resume": the negated error.
+        "resume" => !state.error,
+        // JS :507-510 — the open/copy/show fall-through group:
+        // ONE shared body — the in-family hasFile via seam.
+        "open" | "copy" | "show" => has_file(download),
+        // JS :511-512 — case "copy-link": the nested member negated.
+        "copy-link" => !state.source.is_data_uri_cleared,
+        // JS :513-514 — case "unblock": the lazy FFI via seam.
+        "unblock" => is_blocked(download),
+        // JS :515-520 — case "delete": the || chain
+        // (left-to-right short-circuit).
+        "delete" => has_file(download) || !state.stopped || state.has_partial_data,
+        // JS :521-522 — default: TRUE, zero legs.
+        _ => true,
+    }
+}
+
+// --- Q1572: doAction (ZenLibraryDownloadsSection.mjs:526) ---
+
+/// The doAction seam carrier: the NINE branch legs (each case
+/// fires AT MOST ONE branch — the JS switch is exclusive) + the
+/// SHARED pause/resume catch attach. Boxed (the VersionKeyListener
+/// precedent — the branch count exceeds the flat-parameter
+/// threshold); each closure owns its recorder (the B333
+/// Rc/RefCell lesson — the legs witness independently).
+pub struct DoActionSeams {
+    /// case "open" (`:528-530`) — the in-family Q1566 port via seam
+    /// (the B233/B238 convention).
+    pub open_download: Box<dyn FnOnce(u64)>,
+    /// case "copy" (`:531-533`) — the IN-CLUSTER Q1567 port via
+    /// seam (the same-batch sibling — the cluster edge).
+    pub copy_file: Box<dyn FnOnce(u64)>,
+    /// case "copy-link" (`:534-536`) — the
+    /// `lazy.DownloadsCommon.copyDownloadLink` FFI delegate.
+    pub copy_download_link: Box<dyn FnOnce(u64)>,
+    /// case "show" (`:537-539`) — the in-family Q1561 port via seam.
+    pub show_in_folder: Box<dyn FnOnce(u64)>,
+    /// case "pause" (`:540-542`) leg 1 — the `download.cancel()`
+    /// call (the B239 async convention — the Promise wrapper is
+    /// host-side; the chain rides as the leg sequence).
+    pub cancel: Box<dyn FnOnce(u64) -> u64>,
+    /// the pause/resume SHARED attach — the `.catch(console.error)`
+    /// (the ambient handler is host-side; the ATTACH is the leg —
+    /// the B239 cancel_download precedent).
+    pub catch_console: Box<dyn FnOnce(u64)>,
+    /// case "resume" (`:543-545`) leg 1 — the `download.start()`
+    /// call (the same B239 chain modeling).
+    pub start: Box<dyn FnOnce(u64) -> u64>,
+    /// case "unblock" (`:546-548`) — the
+    /// `lazy.confirmUnblock(download, window, ...)` FFI delegate:
+    /// the download + window handles ride; the THIRD argument
+    /// (`this.#openDownload.bind(this)` — the bound identity) is
+    /// host-side wired (the bind identity belongs to the host
+    /// runtime; the port's open_download leg IS that identity —
+    /// the B233 host-resolved convention).
+    pub confirm_unblock: Box<dyn FnOnce(u64, u64)>,
+    /// case "hide" (`:549-551`) — the in-family Q1568 port via seam.
+    pub hide_download: Box<dyn FnOnce(u64)>,
+    /// case "delete" (`:552-554`) — the in-family Q1569 port via
+    /// seam.
+    pub delete_download_file: Box<dyn FnOnce(u64)>,
+}
+
+/// Clean-room port: the action executor (`#doAction(action,
+/// download)`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:526-556`,
+/// Q1572 — size 31): the NINE-case switch dispatch — NO default
+/// arm (an unknown/empty action fires ZERO legs — probe DA10).
+/// Each case delegates to ONE leg: the four in-family DONE ports
+/// (openDownload Q1566 / showInFolder Q1561 / hideDownload Q1568 /
+/// deleteDownloadFile Q1569 — via seam, the B233/B238 convention),
+/// the IN-CLUSTER copyFile (Q1567 — the same-batch sibling, the
+/// cluster edge :531-533), the copyDownloadLink FFI delegate, the
+/// unblock confirmUnblock delegate (download + window; the bound
+/// openDownload third argument host-side wired) and the TWO async
+/// chains modelled as leg sequences (the B239 convention —
+/// cancel/start leg THEN the shared catch attach leg; probe DA5/
+/// DA6 — the attach fires EXACTLY ONCE per call, the branches are
+/// exclusive — DA7b). The `window` handle (the element window —
+/// the DOM global) rides the unblock leg. The leading-`#` private
+/// convention is DROPPED (the B171 precedent). CONSUMERS:
+/// buildMenu (Q1574 — its own binary: the x3-name collision +
+/// the DOM-write deferral) and onRowClick (Q1564 — x2 collision).
+/// Pins from probe b334_probe.js 50/50 (Node host-language
+/// reimplementation; NOT original-code runs).
+pub fn do_action(action: &str, download: u64, window: u64, seams: DoActionSeams) {
+    // JS: switch (action) { ... } — the nine exclusive cases.
+    match action {
+        // JS :528-530 — case "open".
+        "open" => (seams.open_download)(download),
+        // JS :531-533 — case "copy" — the in-cluster Q1567 leg.
+        "copy" => (seams.copy_file)(download),
+        // JS :534-536 — case "copy-link".
+        "copy-link" => (seams.copy_download_link)(download),
+        // JS :537-539 — case "show".
+        "show" => (seams.show_in_folder)(download),
+        // JS :540-542 — case "pause": the cancel leg THEN the
+        // shared catch attach (the B239 chain modeling).
+        "pause" => {
+            let cancelled = (seams.cancel)(download);
+            (seams.catch_console)(cancelled);
+        }
+        // JS :543-545 — case "resume": the start leg THEN the
+        // shared catch attach.
+        "resume" => {
+            let started = (seams.start)(download);
+            (seams.catch_console)(started);
+        }
+        // JS :546-548 — case "unblock": the delegate with the
+        // download + window handles (the bound callback host-side).
+        "unblock" => (seams.confirm_unblock)(download, window),
+        // JS :549-551 — case "hide".
+        "hide" => (seams.hide_download)(download),
+        // JS :552-554 — case "delete".
+        "delete" => (seams.delete_download_file)(download),
+        // NO default arm — the unknown action falls through.
+        _ => {}
+    }
+}
+
+// --- Q1567: copyFile (ZenLibraryDownloadsSection.mjs:452) ---
+
+/// The flavor-leg alias — the clippy type_complexity factoring
+/// (the UpdateCheckSeams type-alias precedent).
+type AddDataFlavorLeg = Box<dyn FnOnce(u64, &str)>;
+/// The data-leg alias — the clippy type_complexity factoring.
+type SetTransferDataLeg = Box<dyn FnOnce(u64, &str, u64)>;
+
+/// The copyFile seam carrier: the guard + the FIVE-leg XPCOM
+/// transferable chain + the in-family file leg. Boxed (the
+/// VersionKeyListener precedent — the leg count exceeds the flat-
+/// parameter threshold).
+pub struct CopyFileSeams {
+    /// the guard — the in-family Q1546 port via seam (the
+    /// show_in_folder B240 precedent).
+    pub has_file: Box<dyn FnOnce(u64) -> bool>,
+    /// the Cc create leg — the VERBATIM contract id rides as the
+    /// ARGUMENT (the fetch_font_list B209 precedent; the
+    /// `Ci.nsITransferable` interface is a type-level host detail).
+    pub create_transferable: Box<dyn FnOnce(&str) -> u64>,
+    /// the init leg — (transferable, load_context): the
+    /// `window.docShell.QueryInterface(Ci.nsILoadContext)` chain
+    /// is host-resolved (the DOM read + the FFI QI) and rides as
+    /// the resolved handle input.
+    pub init_transferable: Box<dyn FnOnce(u64, u64)>,
+    /// the flavor leg — (transferable, FILE_MIME): the ported
+    /// constant rides VERBATIM as the argument.
+    pub add_data_flavor: AddDataFlavorLeg,
+    /// the `#file` leg — the in-family Q1547 port via seam (the
+    /// show_in_folder B240 convention — the argument evaluates
+    /// BEFORE the set leg, JS left-to-right).
+    pub file: Box<dyn FnOnce(u64) -> u64>,
+    /// the data leg — (transferable, FILE_MIME, file handle).
+    pub set_transfer_data: SetTransferDataLeg,
+    /// the clipboard leg — the transferable handle; the TWO other
+    /// setData arguments (the `null` transfer-flags slot and the
+    /// `Services.clipboard.kGlobalClipboard` ambient constant)
+    /// are host-side (the B233 convention).
+    pub set_clipboard_data: Box<dyn FnOnce(u64)>,
+}
+
+/// Clean-room port: the copy-file action (`#copyFile(download)`,
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:452-467`,
+/// Q1567 — size 16): the `!this.#hasFile(download)` FALSY guard
+/// (guard-false → the guard leg ONLY — probe CF1) + the FIVE-leg
+/// XPCOM transferable chain: the Cc create with the VERBATIM
+/// contract id «@mozilla.org/widget/transferable;1» (the
+/// fetch_font_list B209 precedent — the id literal is port-owned
+/// and rides the seam as the argument; CF3), the init with the
+/// host-resolved load context (CF7), the addDataFlavor with the
+/// ported FILE_MIME constant VERBATIM (CF4 — the constant rides
+/// BOTH the flavor and the data legs), the in-family `#file` leg
+/// (the argument evaluates FIRST — CF5, the show_in_folder B240
+/// convention) and the final clipboard setData (the null +
+/// kGlobalClipboard arguments host-side). The transferable handle
+/// threads through every leg after the create (CF6). The
+/// leading-`#` private convention is DROPPED (the B171 precedent).
+/// CONSUMER: the doAction case "copy" (Q1572 — the in-cluster
+/// edge, same batch). Pins from probe b334_probe.js 50/50 (Node
+/// host-language reimplementation; NOT original-code runs).
+pub fn copy_file(download: u64, load_context: u64, seams: CopyFileSeams) {
+    // JS: if (!this.#hasFile(download)) { return; } — the guard
+    // leg (the in-family Q1546 port rides the seam).
+    let has = (seams.has_file)(download);
+    if !has {
+        return;
+    }
+    // JS: const transferable = Cc["@mozilla.org/widget/
+    //   transferable;1"].createInstance(Ci.nsITransferable);
+    // — the VERBATIM contract id (semicolon + trailing 1).
+    let transferable = (seams.create_transferable)("@mozilla.org/widget/transferable;1");
+    // JS: transferable.init(window.docShell.QueryInterface
+    //   (Ci.nsILoadContext)); — the chain is host-resolved.
+    (seams.init_transferable)(transferable, load_context);
+    // JS: transferable.addDataFlavor(FILE_MIME); — the ported
+    // constant rides VERBATIM.
+    (seams.add_data_flavor)(transferable, FILE_MIME);
+    // JS: transferable.setTransferData(FILE_MIME, this.#file
+    //   (download)); — the file leg FIRST (the argument), then
+    // the set leg.
+    let file_handle = (seams.file)(download);
+    (seams.set_transfer_data)(transferable, FILE_MIME, file_handle);
+    // JS: Services.clipboard.setData(transferable, null,
+    //   Services.clipboard.kGlobalClipboard); — the null slot +
+    // the ambient constant are host-side.
+    (seams.set_clipboard_data)(transferable);
+}
