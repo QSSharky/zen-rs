@@ -1323,6 +1323,158 @@ impl ContextualIdentityService {
     }
 }
 
+// ---------------------------------------------------------------------------
+// B333 (2026-12-19): the ZenSpacesSyncModel sync helpers —
+// syncLog / sortedClone / currentStamp / appliedStampNow / sidebarReady
+// (ZenSpacesSyncModel.sys.mjs:38-43 / :100-112 / :165-167 / :173-180 /
+// :820-822 — Q2941/Q2943/Q2946/Q2947/Q2977). Cohesive cluster:
+// sortedClone feeds the DONE canonicalJSON (Q2944 — :120-122 calls it);
+// the stamp pair is an in-cluster edge (appliedStampNow delegates
+// currentStamp). Leading-`#` on the private methods dropped (B171).
+// Clean-room; no original code copied.
+// ---------------------------------------------------------------------------
+
+/// Clean-room port: `syncLog(message, ...args)`
+/// (`src/zen/sync/ZenSpacesSyncModel.sys.mjs:38-43`, Q2941 — size 6):
+/// `if (lazy.syncDebug) { console.debug(`ZenSpacesSync: ${message}`,
+/// ...args); }`. The `lazy.syncDebug` FFI read is host-resolved (the
+/// port takes the resolved bool); the `...args` rest-passthrough rides
+/// host-side inside the log seam. VERBATIM literal: the
+/// «ZenSpacesSync: » template prefix (:41). QUIRKS (probe
+/// b333_probe.js 42/42 — Node host-language reimplementation): (1) the
+/// gate short-circuits BEFORE the log (L2 — the seam never fires when
+/// debug is off); (2) the empty message keeps the trailing space (L3 —
+/// VERBATIM); (3) the rest-args ride after the message (L4); (4)
+/// unicode rides untouched (L5).
+pub fn sync_log(sync_debug: bool, message: &str, log: impl FnOnce(String)) {
+    // JS :39 — if (lazy.syncDebug) { — the FFI gate is host-resolved.
+    if sync_debug {
+        // JS :41 — console.debug(`ZenSpacesSync: ${message}`, ...args);
+        // — the VERBATIM prefix rides the port side; the rest-args ride
+        // host-side inside the seam closure.
+        log(format!("ZenSpacesSync: {message}"));
+    }
+}
+
+/// Clean-room port: `sortedClone(value)`
+/// (`src/zen/sync/ZenSpacesSyncModel.sys.mjs:100-112`, Q2943 — size 13):
+/// the recursive deterministic clone — arrays map recursively with the
+/// order PRESERVED (NOT sorted — probe C6), objects rebuild with the
+/// `Object.keys(value).sort()` lexicographic key order (C8), the leaf
+/// passes through EXCEPT undefined → null (the STRICT `=== undefined`
+/// check — C4/C5: null itself passes through unconverted). Feeds the
+/// DONE canonicalJSON (Q2944 — :121 `JSON.stringify(sortedClone(value))`;
+/// the scaffold-era unattributed twin canonical_json_value at :334 stays
+/// side by side — the mock precedent). QUIRKS (probe b333_probe.js
+/// 42/42): (1) the `value && typeof value === "object"` truthy-object
+/// guard excludes null from the object branch (null lands on the leaf —
+/// C4); (2) functions are leaf passthrough with IDENTITY (typeof
+/// function is not object — C13); (3) a non-plain object (a Date)
+/// enters the object branch with zero own keys → the result is a FLAT
+/// plain {} (the prototype is lost — C14); (4) integer-like keys: the
+/// JS engine renormalizes them to NUMERIC ascending order at stringify
+/// time regardless of the .sort() insertion — the lexicographic order
+/// is observable only for string keys (C9/C9b); the serde_json Map
+/// (BTreeMap byte order) keeps the byte-lexicographic order — the
+/// DETERMINISM holds on both sides, the exact string diverges for
+/// integer-like keys (documented divergence — the D6 precedent);
+/// (5) undefined is unrepresentable in serde_json — the host maps it to
+/// Null (the leaf result is identical — C5).
+pub fn sorted_clone(value: &serde_json::Value) -> serde_json::Value {
+    match value {
+        // JS :101-103 — Array.isArray → value.map(sortedClone) — the
+        // recursion keeps the array ORDER (the probe C6).
+        serde_json::Value::Array(arr) => {
+            serde_json::Value::Array(arr.iter().map(sorted_clone).collect())
+        }
+        // JS :104-110 — the truthy-object branch: Object.keys(value)
+        // .sort() lexicographic + the recursive value clone.
+        serde_json::Value::Object(map) => {
+            let mut obj = serde_json::Map::new();
+            let mut keys: Vec<_> = map.keys().cloned().collect();
+            keys.sort();
+            for k in keys {
+                if let Some(v) = map.get(&k) {
+                    obj.insert(k, sorted_clone(v));
+                }
+            }
+            serde_json::Value::Object(obj)
+        }
+        // JS :111 — return value === undefined ? null : value — the
+        // leaf passthrough (Null rides as Null — the undefined domain
+        // is host-resolved, the probe C5 note).
+        _ => value.clone(),
+    }
+}
+
+/// Clean-room port: `#currentStamp()`
+/// (`src/zen/sync/ZenSpacesSyncModel.sys.mjs:165-167`, Q2946 — size 3):
+/// `return lazy.ZenSessionStore.getSidebarData()?.lastCollected || 0;`.
+/// The store read chain (the lazy FFI + the double optional chain) is
+/// host-resolved — the seam carries the resolved `Option<u64>` (None =
+/// the sidebar data or the field absent). The `|| 0` FALSY guard is
+/// port-side. QUIRKS (probe b333_probe.js 42/42): (1) undefined/null →
+/// 0 (S2/S3); (2) 0 → 0 (the falsy `|| 0` is value-wise a no-op — S4);
+/// (3) NaN → 0 (NaN is falsy for `||` — S5; the u64 domain has no NaN —
+/// the host maps it to None, the result identical); (4) the resolver
+/// fires EXACTLY ONCE (S6). Leading-`#` dropped (B171).
+pub fn current_stamp(sidebar_last_collected: impl FnOnce() -> Option<u64>) -> u64 {
+    // JS :166 — lazy.ZenSessionStore.getSidebarData()?.lastCollected
+    // || 0 — the chain is host-resolved; the falsy guard is port-side.
+    sidebar_last_collected().unwrap_or(0)
+}
+
+/// Clean-room port: `#appliedStampNow()`
+/// (`src/zen/sync/ZenSpacesSyncModel.sys.mjs:173-180`, Q2947 — size 8):
+/// the projection-generation read with the skew-window reset —
+/// `const stamp = this.#currentStamp(); if (stamp !==
+/// this.#appliedStampGen) { this.#appliedStamp.clear();
+/// this.#appliedStampGen = stamp; } return stamp;`. The in-cluster
+/// delegation (currentStamp) rides the seam; the `#appliedStamp` Map
+/// clear rides the seam (the host structure); the `#appliedStampGen`
+/// scalar is the caller-owned `&mut` state (the written-state
+/// convention). QUIRKS (probe b333_probe.js 42/42): (1) equal stamp →
+/// NO clear, NO write (A1 — the clear is the leg witness); (2) skew →
+/// clear THEN write (the :176-177 order — A2); (3) the gen persists
+/// across calls (the lifecycle 0 → 5 → 5 → 7 — A5); (4) the stamp
+/// resolver fires EXACTLY ONCE per call (A4). Leading-`#` dropped
+/// (B171).
+pub fn applied_stamp_now(
+    current_stamp: impl FnOnce() -> u64,
+    applied_stamp_gen: &mut u64,
+    clear_applied_stamp: impl FnOnce(),
+) -> u64 {
+    // JS :174 — const stamp = this.#currentStamp();
+    let stamp = current_stamp();
+    // JS :175-178 — if (stamp !== this.#appliedStampGen) { clear();
+    // gen = stamp; } — the skew-window reset (the strict inequality on
+    // the numbers; the clear BEFORE the write — :176-177).
+    if stamp != *applied_stamp_gen {
+        clear_applied_stamp();
+        *applied_stamp_gen = stamp;
+    }
+    // JS :179 — return stamp;
+    stamp
+}
+
+/// Clean-room port: `#sidebarReady()`
+/// (`src/zen/sync/ZenSpacesSyncModel.sys.mjs:820-822`, Q2977 — size 3):
+/// `return !!lazy.ZenSessionStore.getSidebarData()?.spaces?.length;`.
+/// The store read chain (the lazy FFI + the double optional chain to
+/// the array length) is host-resolved — the seam carries the resolved
+/// `Option<usize>` (None = the sidebar data or the spaces absent). The
+/// `!!` truthiness is port-side. QUIRKS (probe b333_probe.js 42/42):
+/// (1) 0 → false (the empty spaces array — !!0 — R2); (2) the chain
+/// absence → false (R3); (3) any positive length → true (R1/R4/R6);
+/// (4) the resolver fires EXACTLY ONCE (R5). Leading-`#` dropped
+/// (B171).
+pub fn sidebar_ready(spaces_length: impl FnOnce() -> Option<usize>) -> bool {
+    // JS :821 — !!lazy.ZenSessionStore.getSidebarData()?.spaces
+    // ?.length — the chain is host-resolved; the truthiness is
+    // port-side (a non-zero length is true).
+    spaces_length().is_some_and(|n| n != 0)
+}
+
 // P4 RETRO zen/sync (user decision 2026-12-16): child test module for the
 // private projection fns (child_sequence, project_*, collect_held_ids).
 // The file name ends with `_tests.rs`, so compare_progress and audit keep
