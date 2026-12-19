@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1319</span> <span class="badge pending">NOT_STARTED 1514</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1324</span> <span class="badge pending">NOT_STARTED 1509</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1551,17 +1551,17 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1885</td><td>fetchItems</td><td><span class="badge done">DONE</span></td><td>zen/live-folders/providers:29</td><td>29</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1886</td><td>map</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:49</td><td>49</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1887</td><td>filter</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:68</td><td>68</td><td>complex</td><td>-</td></tr>
-<tr><td>Q1888</td><td>_buildRadioOption</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:109</td><td>109</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1889</td><td>_buildItemLimitOptions</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:120</td><td>120</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1888</td><td>_buildRadioOption</td><td><span class="badge done">DONE</span></td><td>zen/live-folders/providers:109</td><td>109</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1889</td><td>_buildItemLimitOptions</td><td><span class="badge done">DONE</span></td><td>zen/live-folders/providers:120</td><td>120</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1890</td><td>map</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:122</td><td>122</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1891</td><td>_buildTimeRangeOptions</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:132</td><td>132</td><td>medium</td><td>-</td></tr>
+<tr><td>Q1891</td><td>_buildTimeRangeOptions</td><td><span class="badge done">DONE</span></td><td>zen/live-folders/providers:132</td><td>132</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1892</td><td>map</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:151</td><td>151</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1893</td><td>options</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:166</td><td>166</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1893</td><td>options</td><td><span class="badge done">DONE</span></td><td>zen/live-folders/providers:166</td><td>166</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1894</td><td>getMetadata</td><td><span class="badge done">DONE</span></td><td>zen/live-folders/providers:186</td><td>186</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1895</td><td>promptForFeedUrl</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:237</td><td>237</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1896</td><td>getMetadata</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:268</td><td>268</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1897</td><td>onOptionTrigger</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:275</td><td>275</td><td>medium</td><td>-</td></tr>
-<tr><td>Q1898</td><td>serialize</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/live-folders/providers:311</td><td>311</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1898</td><td>serialize</td><td><span class="badge done">DONE</span></td><td>zen/live-folders/providers:311</td><td>311</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1899</td><td>isSharing</td><td><span class="badge done">DONE</span></td><td>zen/media:80</td><td>80</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1900</td><td>shouldBeVisible</td><td><span class="badge done">DONE</span></td><td>zen/media:84</td><td>84</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1901</td><td>initListeners</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/media:96</td><td>96</td><td>medium</td><td>-</td></tr>
