@@ -7,4 +7,5 @@ pub mod actors;
 pub mod lib;
 pub mod window_drag_tests;
 
+pub use crate::zen::window_drag::actors::child::{is_selectable_text, screen_point, ScreenPoint};
 pub use crate::zen::window_drag::lib::{ZenWindowDrag, ZenWindowDragUtils};
