@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1401</span> <span class="badge pending">NOT_STARTED 1432</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1403</span> <span class="badge pending">NOT_STARTED 1430</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1159,11 +1159,11 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1493</td><td>attachLibrary</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:542</td><td>542</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1494</td><td>detachLibrary</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:547</td><td>547</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1495</td><td>applyDownloadState</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:553</td><td>553</td><td>medium</td><td>-</td></tr>
-<tr><td>Q1496</td><td>fileName</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:570</td><td>570</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1496</td><td>fileName</td><td><span class="badge done">DONE</span></td><td>zen/library:570</td><td>570</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1497</td><td>previewUrl</td><td><span class="badge done">DONE</span></td><td>zen/library:580</td><td>580</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1498</td><td>isPending</td><td><span class="badge done">DONE</span></td><td>zen/library:588</td><td>588</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1499</td><td>joinStatus</td><td><span class="badge done">DONE</span></td><td>zen/library:595</td><td>595</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1500</td><td>iconUrl</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:599</td><td>599</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1500</td><td>iconUrl</td><td><span class="badge done">DONE</span></td><td>zen/library:599</td><td>599</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1501</td><td>statusText</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:608</td><td>608</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1502</td><td>contextMenuItems</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:650</td><td>650</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1503</td><td>showContextMenu</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:723</td><td>723</td><td>medium</td><td>-</td></tr>
