@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1328</span> <span class="badge pending">NOT_STARTED 1505</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1330</span> <span class="badge pending">NOT_STARTED 1503</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -2865,7 +2865,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q3199</td><td>startZenWelcome</td><td><span class="badge done">DONE</span></td><td>zen/welcome:1032</td><td>1032</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3200</td><td>handleEvent</td><td><span class="badge done">DONE</span></td><td>zen/window-drag/actors:62</td><td>62</td><td>medium</td><td>-</td></tr>
 <tr><td>Q3201</td><td>dragRegionHeight</td><td><span class="badge done">DONE</span></td><td>zen/window-drag/actors:86</td><td>86</td><td>easy</td><td>-</td></tr>
-<tr><td>Q3202</td><td>screenPoint</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/window-drag/actors:92</td><td>92</td><td>easy</td><td>-</td></tr>
+<tr><td>Q3202</td><td>screenPoint</td><td><span class="badge done">DONE</span></td><td>zen/window-drag/actors:92</td><td>92</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3203</td><td>onMouseDown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/window-drag/actors:100</td><td>100</td><td>medium</td><td>-</td></tr>
 <tr><td>Q3204</td><td>onMouseMove</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/window-drag/actors:156</td><td>156</td><td>medium</td><td>-</td></tr>
 <tr><td>Q3205</td><td>onMouseUp</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/window-drag/actors:193</td><td>193</td><td>easy</td><td>-</td></tr>
@@ -2873,7 +2873,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q3207</td><td>addGestureListeners</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/window-drag/actors:210</td><td>210</td><td>medium</td><td>-</td></tr>
 <tr><td>Q3208</td><td>removeGestureListeners</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/window-drag/actors:217</td><td>217</td><td>medium</td><td>-</td></tr>
 <tr><td>Q3209</td><td>isEventOverDraggableContent</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/window-drag/actors:233</td><td>233</td><td>medium</td><td>-</td></tr>
-<tr><td>Q3210</td><td>isSelectableText</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/window-drag/actors:264</td><td>264</td><td>easy</td><td>-</td></tr>
+<tr><td>Q3210</td><td>isSelectableText</td><td><span class="badge done">DONE</span></td><td>zen/window-drag/actors:264</td><td>264</td><td>easy</td><td>-</td></tr>
 <tr><td>Q3211</td><td>isInteractiveElement</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/window-drag/actors:272</td><td>272</td><td>medium</td><td>-</td></tr>
 <tr><td>Q3212</td><td>receiveMessage</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/window-drag/actors:17</td><td>17</td><td>complex</td><td>-</td></tr>
 <tr><td>Q3213</td><td>isSnapped</td><td><span class="badge done">DONE</span></td><td>zen/window-drag/actors:48</td><td>48</td><td>medium</td><td>-</td></tr>
