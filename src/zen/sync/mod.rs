@@ -11,7 +11,8 @@ pub mod tracker_ops;
 
 pub use applier::ZenSpacesSyncApplier;
 pub use engine_ops::{
-    allow_skipped_record, get_changed_ids, on_records_written, sync_priority, version,
+    allow_skipped_record, get_changed_ids, on_records_written, reconcile, record_obj, store_obj,
+    sync_priority, tracker_obj, version,
 };
 pub use store_ops::{change_item_id, SyncStoreOpDisposition};
 pub use tracker_ops::{track_remaining_changes, SyncTrackerOpDisposition};
