@@ -158,3 +158,242 @@ pub fn is_essentials_promo(element: Option<u64>, get_tag_name: impl FnOnce(u64) 
         None => false,
     }
 }
+
+// --- B324: drag-over/drop visual lifecycle (Q1036/Q1042/Q1055/Q1062/Q1073/Q1077/Q1078) ---
+
+/// Clean-room port: greatest overlap percentage (`greatestOverlap`,
+/// `ZenDragAndDrop.js:456-475`, Q1036). A nested function DECLARATION
+/// inside `_animateTabMove` (the scanner's own-line row) — the only
+/// true function among the B324 candidates (the sibling `getTabShift`
+/// and `getOverlappedElement` rows are lambda assignments inside the
+/// same body — SKIP §8 call-site artifacts). Pure geometry: the
+/// overlap fraction of two tab-strip boxes, from the LARGER
+/// element's perspective (`Math.max` of the two fractions), saturated
+/// at 1. Quirks pinned by probe b324_probe.js (74/74): (1) the branch
+/// is `p1 < p2` STRICT — equal positions take the else arm (probe
+/// G4); (2) `overlapSize <= 0` returns the literal 0 BEFORE any
+/// division (probe G1/G10); (3) a zero size on the overlap path
+/// divides to Infinity and `Math.min` saturates it to 1 (probe G6);
+/// (4) NaN PROPAGATES — `Math.max`/`Math.min` yield NaN for a NaN
+/// operand, while Rust `f64::max`/`f64::min` would IGNORE it, so the
+/// NaN arms are explicit (probe G8); (5) the saturation cap is the
+/// literal 1 (probe G2). The `<= 0` guard also passes the NaN overlap
+/// through (NaN comparisons are false — matching the original).
+#[must_use]
+pub fn greatest_overlap(p1: f64, s1: f64, p2: f64, s2: f64) -> f64 {
+    // JS: if (p1 < p2) { overlapSize = p1 + s1 - p2; }
+    //     else { overlapSize = p2 + s2 - p1; }
+    let overlap_size = if p1 < p2 { p1 + s1 - p2 } else { p2 + s2 - p1 };
+    // JS: if (overlapSize <= 0) { return 0; }
+    if overlap_size <= 0.0 {
+        return 0.0;
+    }
+    // JS: let overlapPercent = Math.max(overlapSize / s1, overlapSize / s2);
+    let first = overlap_size / s1;
+    let second = overlap_size / s2;
+    // JS Math.max: a NaN operand yields NaN (the f64::max NaN-ignoring
+    // semantics would DIVERGE — the explicit arms pin the original).
+    let overlap_percent = if first.is_nan() || second.is_nan() {
+        f64::NAN
+    } else if first > second {
+        first
+    } else {
+        second
+    };
+    // JS: return Math.min(overlapPercent, 1); — Math.min: NaN yields NaN.
+    if overlap_percent.is_nan() {
+        f64::NAN
+    } else if overlap_percent > 1.0 {
+        1.0
+    } else {
+        overlap_percent
+    }
+}
+
+/// Clean-room port: Space-switch timer clear (`clearSpaceSwitchTimer`,
+/// `ZenDragAndDrop.js:737-742`, Q1042). The timer-state reset: the
+/// `#changeSpaceTimer` member is cleared when TRUTHY. QUIRK pinned by
+/// probe b324_probe.js (74/74): the JS truthiness — the timer id 0 is
+/// FALSY, so `Some(0)` skips BOTH the clear call and the reset (the
+/// B320 DA4 falsy-handle precedent; probe T3/T3b/T7). The carrier is
+/// the `&mut Option<u64>` state (the zen_window_sync state-write
+/// precedent); the `clearTimeout` global travels as the injected
+/// `FnOnce(u64)` seam. The reset is NONE (the original assigns null).
+pub fn clear_space_switch_timer(
+    change_space_timer: &mut Option<u64>,
+    clear_timeout: impl FnOnce(u64),
+) {
+    // JS: if (this.#changeSpaceTimer) { clearTimeout(this.#changeSpaceTimer);
+    //     this.#changeSpaceTimer = null; }
+    // The JS truthiness: the id 0 is FALSY (the B320 DA4 precedent).
+    match *change_space_timer {
+        Some(id) if id != 0 => {
+            clear_timeout(id);
+            *change_space_timer = None;
+        }
+        _ => {}
+    }
+}
+
+/// Clean-room port: Window drag-enter handler (`handle_windowDragEnter`,
+/// `ZenDragAndDrop.js:1043-1053`, Q1055). The guard-then-reset handler:
+/// the moving-tab probe and the out-of-window flag gate the body; the
+/// flag resets to false; the extra drag images restore (the `?? []`
+/// nullish domain — None iterates NOTHING) and the drag-image update
+/// fires LAST (the spread `...this.originalDragImageArgs` — the args
+/// are host state, the seam represents the call). The moving-tab probe
+/// is host-extracted (the `is_moving_tab` port is consumer-wired — the
+/// eager extraction of a pure probe does not diverge: the guard reads
+/// it unconditionally first). Pinned by probe b324_probe.js (74/74):
+/// the guard order (probe W1/W2), the state write before the legs
+/// (probe W3/W7), the restore-then-update order (probe W3b/W8).
+pub fn handle_window_drag_enter(
+    is_moving_tab: bool,
+    is_out_of_window: &mut bool,
+    extra_drag_images: Option<Vec<u64>>,
+    mut restore_extra_drag_image: impl FnMut(u64),
+    update_drag_image: impl FnOnce(),
+) {
+    // JS: if (!this.#isMovingTab() || !this.#isOutOfWindow) { return; }
+    if !is_moving_tab || !*is_out_of_window {
+        return;
+    }
+    // JS: this.#isOutOfWindow = false;
+    *is_out_of_window = false;
+    // JS: for (const extra of this._extraDragImages ?? []) {
+    //     this.#restoreExtraDragImage(extra); }
+    if let Some(extras) = extra_drag_images {
+        for extra in extras {
+            restore_extra_drag_image(extra);
+        }
+    }
+    // JS: dt.updateDragImage(...this.originalDragImageArgs);
+    update_drag_image();
+}
+
+/// Clean-room port: Drag-image landing (`landDragImage`,
+/// `ZenDragAndDrop.js:1205-1212`, Q1062). The landing wrapper: the
+/// visuals clear fires UNCONDITIONALLY (BEFORE the motion guard —
+/// probe L3), the `gReduceMotion` global (host-extracted bool) short-
+/// circuits the landing, and the delegated elements/places pair
+/// forwards verbatim. The `placesBefore` carrier is the Map projection
+/// `Vec<(u64, String)>` (the element handle to the `_placeOf` string —
+/// the Q1061 carrier precedent); the `#draggedElements(event)` and
+/// `_landDragImageOnElements` delegations travel as the injected
+/// seams (consumer-port-takes-seams). Pinned by probe b324_probe.js
+/// (74/74): the clear-first order (L1-L3), the pass-through fidelity
+/// (L4/L5), the single-fire counts (L7).
+pub fn land_drag_image(
+    reduce_motion: bool,
+    clear_visuals: impl FnOnce(),
+    dragged_elements: impl FnOnce() -> Vec<u64>,
+    places_before: Vec<(u64, String)>,
+    land_on_elements: impl FnOnce(Vec<u64>, Vec<(u64, String)>),
+) {
+    // JS: this.clearDragOverVisuals(); — the default indicator domain.
+    clear_visuals();
+    // JS: if (gReduceMotion) { return; }
+    if reduce_motion {
+        return;
+    }
+    // JS: this._landDragImageOnElements(this.#draggedElements(event), placesBefore);
+    let elements = dragged_elements();
+    land_on_elements(elements, places_before);
+}
+
+/// Clean-room port: Drag-over visuals clear (`clearDragOverVisuals`,
+/// `ZenDragAndDrop.js:1568-1574`, Q1073). The three-leg cleanup: the
+/// background removal and the pinned-tab class removal are
+/// UNCONDITIONAL; the split-drop-indicator clear is gated by the
+/// destructured `clearSplitDropIndicator` member (the `= true` default
+/// and the `= {}` empty-object default are host-resolved — the eager
+/// bool param; the one observed false-domain call site passes
+/// `{ clearSplitDropIndicator: false }` at `:1007`). The three
+/// delegations travel as the injected seams (consumer-port-takes-
+/// seams). Pinned by probe b324_probe.js (74/74): the order
+/// background then split then pinned (V1/V3), the false-domain skip
+/// (V2/V5), the single-fire counts (V4).
+pub fn clear_drag_over_visuals(
+    clear_split_drop_indicator: bool,
+    remove_drag_over_background: impl FnOnce(),
+    clear_drag_over_split: impl FnOnce(),
+    remove_tab_containers_dragover_class: impl FnOnce(),
+) {
+    // JS: this.#removeDragOverBackground();
+    remove_drag_over_background();
+    // JS: if (clearSplitDropIndicator) { this._clearDragOverSplit(); }
+    if clear_split_drop_indicator {
+        clear_drag_over_split();
+    }
+    // JS: gZenPinnedTabManager.removeTabContainersDragoverClass();
+    remove_tab_containers_dragover_class();
+}
+
+/// Clean-room port: Drag-image offset (`getDragImageOffset`,
+/// `ZenDragAndDrop.js:1772-1784`, Q1077). The placement offset: the
+/// multi-tab domain (more than 1 dragged tabs) returns the FIXED
+/// literal pair (18, 18) WITHOUT reading the rect (probe O8 — the
+/// null rect is safe in the original); the single/zero-tab domain
+/// reads the tab box and computes the pointer-minus-origin offsets.
+/// The rect rides the DOMRect 4-tuple convention (left, top, width,
+/// height — the `calculate_hover_side` precedent); only left/top are
+/// read (the width/height are UNUSED — probe O6). The dragging tabs
+/// ride the `Vec<u64>` carrier (the length is the only read). Pinned
+/// by probe b324_probe.js (74/74): the length threshold STRICT > 1
+/// (O1-O4), the literal pair (O3), the negative offsets (O5).
+#[must_use]
+pub fn get_drag_image_offset(
+    dragging_tabs: Vec<u64>,
+    client_x: f64,
+    client_y: f64,
+    rect: (f64, f64, f64, f64),
+) -> (f64, f64) {
+    // JS: if (draggingTabs.length > 1) { return { offsetX: 18, offsetY: 18 }; }
+    if dragging_tabs.len() > 1 {
+        return (18.0, 18.0);
+    }
+    // JS: const rect = tab.getBoundingClientRect();
+    //     return { offsetX: event.clientX - rect.left,
+    //              offsetY: event.clientY - rect.top };
+    // The rect is the DOMRect 4-tuple (left, top, width, height).
+    (client_x - rect.0, client_y - rect.1)
+}
+
+/// Clean-room port: Essential-columns count (`countEssentialColumns`,
+/// `ZenDragAndDrop.js:1801-1814`, Q1078). The grid-column count off
+/// the FIRST child's `offsetTop`: the leading children sharing the
+/// first offset are counted, the first MISMATCH breaks the loop, and
+/// the `columns || null` fold maps the zero count to null. QUIRK
+/// pinned by probe b324_probe.js (74/74): the `!first` guard models
+/// the ELEMENT truthiness — an absent first child is None, but
+/// offsetTop 0 is VALID (the element is truthy — probe C7); the
+/// `!==` strict comparison rides the f64 `!=` (NaN breaks — matching
+/// the original). The children offsets ride the host-extracted
+/// `Vec<f64>` (document order). Pinned: the absent-first null (C1),
+/// the prefix count (C2/C3), the zero-fold null (C4/C5).
+#[must_use]
+pub fn count_essential_columns(
+    first_offset_top: Option<f64>,
+    child_offsets: Vec<f64>,
+) -> Option<u64> {
+    // JS: const first = container?.firstElementChild;
+    //     if (!first) { return null; }
+    let first = first_offset_top?;
+    // JS: let columns = 0;
+    //     for (const child of container.children) {
+    //       if (child.offsetTop !== first.offsetTop) { break; }
+    //       columns++; }
+    let mut columns = 0u64;
+    for child_offset in child_offsets {
+        if child_offset != first {
+            break;
+        }
+        columns += 1;
+    }
+    // JS: return columns || null; — the zero count is FALSY.
+    if columns == 0 {
+        None
+    } else {
+        Some(columns)
+    }
+}
