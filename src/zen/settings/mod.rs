@@ -4,6 +4,7 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod lib;
+pub mod links_ops;
 pub mod mods_update;
 pub mod tests;
 
@@ -17,4 +18,5 @@ pub use lib::words;
 pub use lib::ZenSettings;
 pub use lib::ZenSettingsFilter;
 pub use lib::ZenSettingsWindow;
+pub use links_ops::trigger_display;
 pub use mods_update::trigger_build_update_without_rebuild;

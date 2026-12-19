@@ -289,3 +289,64 @@ pub fn shorten_space_name(original: &str, units: &[String]) -> String {
     let tail_joined: String = units[tail_start..].join("");
     format!("{head_joined}\u{2026}{tail_joined}")
 }
+
+// --- B360: the CROSS-MODULE PAIR part 1 (Q1776 —
+//     ZenLittleWindow.sys.mjs; the little-window chrome home —
+//     B356 precedent: the real port joins chrome.rs; the glob
+//     chain chrome -> little_window -> zen -> crate-root is
+//     pre-existing and verified).
+
+/// Carrier for the `screen` legs of the placement: the four
+/// available-area numbers (the HOST-extracted
+/// `availLeft/availWidth/availTop/availHeight` — the port never
+/// reads the screen object).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ScreenAvail {
+    pub avail_left: f64,
+    pub avail_width: f64,
+    pub avail_top: f64,
+    pub avail_height: f64,
+}
+
+/// Carrier for one center position: the two rounded coordinates
+/// (the JS `{ left, top }` object — both integers: `Math.round`
+/// yields integers; the i64 carrier hides the JS signed zero —
+/// QUESTIONS.md record).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CenterPoint {
+    pub left: i64,
+    pub top: i64,
+}
+
+/// Clean-room port: the center placement (`#positionAtCenter`,
+/// `src/zen/little-window/ZenLittleWindow.sys.mjs:168-176`,
+/// Q1776 — size 9): an absent screen (:169-170 — the JS `!screen`
+/// leg) answers None; with a screen each axis rounds (:173-174)
+/// the centered coordinate with the JS `Math.round` semantics.
+/// QUIRK (pinned by probe b360_probe.js C3, not fixed): JS
+/// `Math.round` is `floor(x + 0.5)` for finite x — NOT the Rust
+/// `f64::round` half-away-from-zero (the two DIVERGE at -0.5:
+/// JS answers -0, Rust `.round()` would answer -1); the port
+/// mirrors JS with `(x + 0.5).floor()`, and the i64 carrier hides
+/// the signed zero (JSON.stringify(-0) is "0"). The screen rides
+/// the HOST seam as `Option<ScreenAvail>` (None = the JS null —
+/// an object is always truthy, recorded). The `#`-private
+/// convention is DROPPED (B171). Probe b360_probe.js 27/27 (pins
+/// C1-C10).
+#[must_use]
+pub fn position_at_center(
+    width: f64,
+    height: f64,
+    screen: Option<ScreenAvail>,
+) -> Option<CenterPoint> {
+    // JS :169-170 — if (!screen) { return null; }
+    let screen = screen?;
+    // JS :173 — left: Math.round(screen.availLeft +
+    // (screen.availWidth - width) / 2) — the JS floor(x + 0.5)
+    // leg (probe C2/C3/C4).
+    let left = (screen.avail_left + (screen.avail_width - width) / 2.0 + 0.5).floor() as i64;
+    // JS :174 — top: Math.round(screen.availTop +
+    // (screen.availHeight - height) / 2).
+    let top = (screen.avail_top + (screen.avail_height - height) / 2.0 + 0.5).floor() as i64;
+    Some(CenterPoint { left, top })
+}
