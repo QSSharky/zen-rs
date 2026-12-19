@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1369</span> <span class="badge pending">NOT_STARTED 1464</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1373</span> <span class="badge pending">NOT_STARTED 1460</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1936,7 +1936,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2270</td><td>isShortcutInView</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:305</td><td>305</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2271</td><td>createShortcutRow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:314</td><td>314</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2272</td><td>updateShortcutRow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:334</td><td>334</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2273</td><td>refreshShortcutRow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:354</td><td>354</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2273</td><td>refreshShortcutRow</td><td><span class="badge done">DONE</span></td><td>zen/settings/sections:354</td><td>354</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2274</td><td>filterShortcuts</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:364</td><td>364</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2275</td><td>selectShortcut</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:390</td><td>390</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2276</td><td>shortcutKeys</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:410</td><td>410</td><td>medium</td><td>-</td></tr>
@@ -1948,10 +1948,10 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2282</td><td>showRecordedText</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:520</td><td>520</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2283</td><td>onRecordedKey</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:537</td><td>537</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2284</td><td>resolveShortcutConflict</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:582</td><td>582</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2285</td><td>removeShortcut</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:611</td><td>611</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2286</td><td>resetShortcut</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:618</td><td>618</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2285</td><td>removeShortcut</td><td><span class="badge done">DONE</span></td><td>zen/settings/sections:611</td><td>611</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2286</td><td>resetShortcut</td><td><span class="badge done">DONE</span></td><td>zen/settings/sections:618</td><td>618</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2287</td><td>resetAllShortcuts</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:633</td><td>633</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2288</td><td>openExtensionShortcuts</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:648</td><td>648</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2288</td><td>openExtensionShortcuts</td><td><span class="badge done">DONE</span></td><td>zen/settings/sections:648</td><td>648</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2289</td><td>baseUrl</td><td><span class="badge done">DONE</span></td><td>zen/share:67</td><td>67</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2290</td><td>authHeaders</td><td><span class="badge done">DONE</span></td><td>zen/share:71</td><td>71</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2291</td><td>getValidator</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/share:80</td><td>80</td><td>easy</td><td>-</td></tr>
