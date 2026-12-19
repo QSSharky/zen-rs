@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1360</span> <span class="badge pending">NOT_STARTED 1473</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1366</span> <span class="badge pending">NOT_STARTED 1467</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -2258,8 +2258,8 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2592</td><td>clearChangedIDs</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:238</td><td>238</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2593</td><td>elementsToDisable</td><td><span class="badge done">DONE</span></td><td>zen/spaces:27</td><td>27</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2594</td><td>markup</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:38</td><td>38</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2595</td><td>workspaceId</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:79</td><td>79</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2596</td><td>previousWorkspaceId</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:83</td><td>83</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2595</td><td>workspaceId</td><td><span class="badge done">DONE</span></td><td>zen/spaces:79</td><td>79</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2596</td><td>previousWorkspaceId</td><td><span class="badge done">DONE</span></td><td>zen/spaces:83</td><td>83</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2597</td><td>elementsToAnimate</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:87</td><td>87</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2598</td><td>spaceSwitchDuration</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:99</td><td>99</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2599</td><td>dimUrlbar</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:106</td><td>106</td><td>medium</td><td>-</td></tr>
@@ -2272,11 +2272,11 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2606</td><td>onCreateButtonCommand</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:285</td><td>285</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2607</td><td>onCancelButtonCommand</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:305</td><td>305</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2608</td><td>onIconCommand</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:311</td><td>311</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2609</td><td>currentProfile</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:329</td><td>329</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2610</td><td>currentProfile</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:334</td><td>334</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2611</td><td>onProfileCommand</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:338</td><td>338</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2609</td><td>currentProfile</td><td><span class="badge done">DONE</span></td><td>zen/spaces:329</td><td>329</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2610</td><td>currentProfile</td><td><span class="badge done">DONE</span></td><td>zen/spaces:334</td><td>334</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2611</td><td>onProfileCommand</td><td><span class="badge done">DONE</span></td><td>zen/spaces:338</td><td>338</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2612</td><td>onProfilePopupShowing</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:342</td><td>342</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2613</td><td>onProfilePopupCommand</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:358</td><td>358</td><td>complex</td><td>-</td></tr>
+<tr><td>Q2613</td><td>onProfilePopupCommand</td><td><span class="badge done">DONE</span></td><td>zen/spaces:358</td><td>358</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2614</td><td>finishSetup</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:371</td><td>371</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2615</td><td>handleZenWorkspacesChange</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:378</td><td>378</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2616</td><td>cleanup</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:388</td><td>388</td><td>medium</td><td>-</td></tr>
