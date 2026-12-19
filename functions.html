@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1198</span> <span class="badge pending">NOT_STARTED 1635</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1210</span> <span class="badge pending">NOT_STARTED 1623</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1007,12 +1007,12 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1341</td><td>disconnectedCallback</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:205</td><td>205</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1342</td><td>isHidden</td><td><span class="badge done">DONE</span></td><td>zen/library:210</td><td>210</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1343</td><td>activeTab</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:215</td><td>215</td><td>complex</td><td>-</td></tr>
-<tr><td>Q1344</td><td>activeTab</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:225</td><td>225</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1344</td><td>activeTab</td><td><span class="badge done">DONE</span></td><td>zen/library:225</td><td>225</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1345</td><td>activeSection</td><td><span class="badge done">DONE</span></td><td>zen/library:229</td><td>229</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1346</td><td>openProgress</td><td><span class="badge done">DONE</span></td><td>zen/library:233</td><td>233</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1347</td><td>openProgress</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:237</td><td>237</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1348</td><td>hasAdoptedButtons</td><td><span class="badge done">DONE</span></td><td>zen/library:300</td><td>300</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1349</td><td>libraryOnRight</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:304</td><td>304</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1349</td><td>libraryOnRight</td><td><span class="badge done">DONE</span></td><td>zen/library:304</td><td>304</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1350</td><td>isCompactMode</td><td><span class="badge done">DONE</span></td><td>zen/library:308</td><td>308</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1351</td><td>coversWindowButtons</td><td><span class="badge done">DONE</span></td><td>zen/library:319</td><td>319</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1352</td><td>openTabMenu</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:334</td><td>334</td><td>medium</td><td>-</td></tr>
@@ -1027,31 +1027,31 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1361</td><td>toggle</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:519</td><td>519</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1362</td><td>animateProgress</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:547</td><td>547</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1363</td><td>finish</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:586</td><td>586</td><td>medium</td><td>-</td></tr>
-<tr><td>Q1364</td><td>animate</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:604</td><td>604</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1365</td><td>close</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:622</td><td>622</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1366</td><td>readySwipeOpenLibrary</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:635</td><td>635</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1364</td><td>animate</td><td><span class="badge done">DONE</span></td><td>zen/library:604</td><td>604</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1365</td><td>close</td><td><span class="badge done">DONE</span></td><td>zen/library:622</td><td>622</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1366</td><td>readySwipeOpenLibrary</td><td><span class="badge done">DONE</span></td><td>zen/library:635</td><td>635</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1367</td><td>swipeReset</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:652</td><td>652</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1368</td><td>startSwipe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:670</td><td>670</td><td>medium</td><td>-</td></tr>
-<tr><td>Q1369</td><td>rubberBand</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:705</td><td>705</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1369</td><td>rubberBand</td><td><span class="badge done">DONE</span></td><td>zen/library:705</td><td>705</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1370</td><td>swipeProgress</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:723</td><td>723</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1371</td><td>stopSwipe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:759</td><td>759</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1372</td><td>swipeAnimationEnd</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:779</td><td>779</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1372</td><td>swipeAnimationEnd</td><td><span class="badge done">DONE</span></td><td>zen/library:779</td><td>779</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1373</td><td>endSwipeAction</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:790</td><td>790</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1374</td><td>attachWrapperToSwipe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:810</td><td>810</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1375</td><td>detachWrapperOfSwipe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:825</td><td>825</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1376</td><td>refreshToolboxWidth</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:840</td><td>840</td><td>medium</td><td>-</td></tr>
-<tr><td>Q1377</td><td>createRenderRoot</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:845</td><td>845</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1377</td><td>createRenderRoot</td><td><span class="badge done">DONE</span></td><td>zen/library:845</td><td>845</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1378</td><td>holdSidebarCommands</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:857</td><td>857</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1379</td><td>releaseSidebarCommands</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:869</td><td>869</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1380</td><td>onOpenInit</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:880</td><td>880</td><td>medium</td><td>-</td></tr>
-<tr><td>Q1381</td><td>focusActiveSection</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:908</td><td>908</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1381</td><td>focusActiveSection</td><td><span class="badge done">DONE</span></td><td>zen/library:908</td><td>908</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1382</td><td>cleanup</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:918</td><td>918</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1383</td><td>handleEvent</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:952</td><td>952</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1384</td><td>teardown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:966</td><td>966</td><td>complex</td><td>-</td></tr>
-<tr><td>Q1385</td><td>onTabOpen</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:975</td><td>975</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1386</td><td>keepOpenWhile</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:990</td><td>990</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1385</td><td>onTabOpen</td><td><span class="badge done">DONE</span></td><td>zen/library:975</td><td>975</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1386</td><td>keepOpenWhile</td><td><span class="badge done">DONE</span></td><td>zen/library:990</td><td>990</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1387</td><td>onKeyDown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:999</td><td>999</td><td>medium</td><td>-</td></tr>
-<tr><td>Q1388</td><td>firstUpdated</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:1026</td><td>1026</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1388</td><td>firstUpdated</td><td><span class="badge done">DONE</span></td><td>zen/library:1026</td><td>1026</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1389</td><td>buildFooterButtons</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:1037</td><td>1037</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1390</td><td>updated</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:1078</td><td>1078</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1391</td><td>tellSection</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:1089</td><td>1089</td><td>easy</td><td>-</td></tr>
