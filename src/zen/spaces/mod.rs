@@ -119,7 +119,10 @@ pub use picker_actions::{
 };
 pub use popup_listeners::{add_popup_listeners, PopupListenerRegistration, PopupListeners};
 pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
-pub use space_creation::elements_to_disable;
+pub use space_creation::{
+    current_profile, elements_to_disable, on_profile_command, on_profile_popup_command,
+    previous_workspace_id, set_current_profile, workspace_id,
+};
 // `space_element::handle_event` is deliberately NOT flat
 // re-exported: the name collides with the boosts module's flat
 // re-export (`handle_event` from `zap_overlay_ops`,
