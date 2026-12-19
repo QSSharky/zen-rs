@@ -1323,3 +1323,67 @@ pub fn _fix_indicators_names(
         update_workspace_indicator(workspace, indicator);
     }
 }
+
+/// Clean-room `#allPinnedContainers()`
+/// (`src/zen/spaces/ZenSpaceManager.mjs:3014-3025`, Q2758 — size 12,
+/// SYNC, dom=no ffi=no). The SIBLING of the B310 `_fix_indicators_names`
+/// port — the SAME `workspaceElement(workspace.uuid)?.<field>` chain
+/// family over the same workspaces source (the Q2647 DONE element
+/// lookup host-wired through the seam). The body collects the
+/// truthy `pinnedTabsContainer` of every workspace element and falls
+/// back to the manager's OWN `this.pinnedTabsContainer` when nothing
+/// was collected. QUIRKS (probe b311_probe.js 17/17 — Node host-
+/// language reimplementation): (1) the `?.` SHORT-CIRCUITS — a
+/// null/undefined element skips the container read WITHOUT calling
+/// it (probe P2; the `and_then` mirror keeps the structure — the
+/// B310 precedent); (2) `if (container)` is JS TRUTHINESS — null /
+/// undefined containers are SKIPPED (probe P3/P13); the Rust
+/// `Option<u64>` folds null+undefined into None (the LOOSE-guard
+/// convention, B258 precedent — DOM containers are always truthy:
+/// the falsy non-null values 0/""/false are OUTSIDE the domain,
+/// host contract); (3) the fallback is decided AFTER the FULL loop
+/// (`containers.length` — probe P11) — there is no early return;
+/// (4) the fallback is UNCONDITIONAL — `[this.pinnedTabsContainer]`
+/// rides VERBATIM even when it is null/undefined (probe P6/P7 —
+/// the Q2640 port answers `Option<u64>`, so the parameter keeps
+/// the nullability — the B170 «NEVER fabricates a window»
+/// precedent); (5) a mixed list (skip in front, collect behind)
+/// does NOT trigger the fallback (probe P8); (6) the UUID VALUE
+/// (not the object) rides to `workspaceElement` (probe P9);
+/// (7) collection order = workspace iteration order (probe P10);
+/// (8) the empty workspace list yields the fallback with ZERO
+/// element calls (probe P5). The `#` private marker drops in the
+/// Rust name (the `#activeWorkspace` -> `active_workspace` Q2670
+/// precedent — the `_`-preservation is for the JS `_`-pseudo-
+/// private family only).
+pub fn all_pinned_containers(
+    workspaces: &[Workspace],
+    mut workspace_element: impl FnMut(&str) -> Option<u64>,
+    mut pinned_tabs_container_of: impl FnMut(u64) -> Option<u64>,
+    pinned_tabs_container: Option<u64>,
+) -> Vec<Option<u64>> {
+    // JS: const containers = [];
+    let mut containers: Vec<Option<u64>> = Vec::new();
+    // JS: for (const workspace of this.getWorkspaces()) { ... }
+    for workspace in workspaces {
+        // JS: const container = this.workspaceElement(workspace.uuid)
+        //       ?.pinnedTabsContainer;
+        //     — the Q2647 seam (host-wired) then the `?.` container
+        //     read; `and_then` short-circuits on None (probe P2).
+        let element = workspace_element(&workspace.uuid);
+        let container = element.and_then(&mut pinned_tabs_container_of);
+        // JS: if (container) { containers.push(container); } —
+        //     the TRUTHINESS skip.
+        if container.is_some() {
+            containers.push(container);
+        }
+    }
+    // JS: return containers.length ? containers : [this.pinnedTabsContainer];
+    if containers.is_empty() {
+        // JS: the UNCONDITIONAL fallback — the value rides VERBATIM
+        //     (null/undefined included — probe P6/P7).
+        vec![pinned_tabs_container]
+    } else {
+        containers
+    }
+}

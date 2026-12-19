@@ -59,10 +59,10 @@ pub use gradient_generator::{
 pub use gradient_pipeline::{get_gradient, K_CUSTOM_GRADIENT_ANGLE};
 pub use manager_getters::{
     _cancel_swipe_animation, _fix_indicators_names, _hovering_sidebar, _should_change_to_tab,
-    begin_session_restore_fragments, can_collect_session_restore_fragments, change_to_empty_tab,
-    change_workspace_with_id, context_share_workspace, create_workspace_element,
-    create_workspace_tabs_section, current_window_is_syncing, find_tab_to_blur,
-    finish_switch_animations, fix_ctrl_tab_behavior, get_active_workspace,
+    all_pinned_containers, begin_session_restore_fragments, can_collect_session_restore_fragments,
+    change_to_empty_tab, change_workspace_with_id, context_share_workspace,
+    create_workspace_element, create_workspace_tabs_section, current_window_is_syncing,
+    find_tab_to_blur, finish_switch_animations, fix_ctrl_tab_behavior, get_active_workspace,
     get_current_essentials_container, get_current_space_container_id, get_folder_root,
     get_session_restore_fragment, get_workspace_from_id, get_workspaces,
     get_workspaces_for_session_store, handle_initial_tab, handle_tab_before_remove,
