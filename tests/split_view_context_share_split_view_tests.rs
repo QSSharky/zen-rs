@@ -131,10 +131,7 @@ fn unit_share_at_most_once() {
             *share_calls.borrow_mut() += 1;
         },
     );
-    assert!(
-        *share_calls.borrow() <= 1,
-        "at most one share call"
-    );
+    assert!(*share_calls.borrow() <= 1, "at most one share call");
 }
 
 #[test]
