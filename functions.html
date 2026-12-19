@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1338</span> <span class="badge pending">NOT_STARTED 1495</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1340</span> <span class="badge pending">NOT_STARTED 1493</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1179,7 +1179,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1513</td><td>onSearchChanged</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:61</td><td>61</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1514</td><td>boosts</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:65</td><td>65</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1515</td><td>toggle</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:96</td><td>96</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1516</td><td>onRowClick</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:100</td><td>100</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1516</td><td>onRowClick</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:100</td><td>100</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1517</td><td>edit</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:108</td><td>108</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1518</td><td>whenNavigated</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:148</td><td>148</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1519</td><td>onLocationChange</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:158</td><td>158</td><td>easy</td><td>-</td></tr>
@@ -1907,7 +1907,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2241</td><td>initLanguage</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:35</td><td>35</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2242</td><td>updateLanguage</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:53</td><td>53</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2243</td><td>actions</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:39</td><td>39</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2244</td><td>onPaneShown</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:45</td><td>45</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2244</td><td>onPaneShown</td><td><span class="badge done">DONE</span></td><td>zen/settings/sections:45</td><td>45</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2245</td><td>initLinks</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:51</td><td>51</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2246</td><td>triggerDisplay</td><td><span class="badge done">DONE</span></td><td>zen/settings/sections:67</td><td>67</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2247</td><td>initTrigger</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings/sections:84</td><td>84</td><td>complex</td><td>-</td></tr>
