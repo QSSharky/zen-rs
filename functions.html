@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1377</span> <span class="badge pending">NOT_STARTED 1456</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1381</span> <span class="badge pending">NOT_STARTED 1452</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1019,7 +1019,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1353</td><td>buildTabMenuItems</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:373</td><td>373</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1354</td><td>clearStyleProperties</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:396</td><td>396</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1355</td><td>adoptWindowButtons</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:407</td><td>407</td><td>medium</td><td>-</td></tr>
-<tr><td>Q1356</td><td>restoreWindowButtons</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:437</td><td>437</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1356</td><td>restoreWindowButtons</td><td><span class="badge done">DONE</span></td><td>zen/library:437</td><td>437</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1357</td><td>whenStylesLoaded</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:459</td><td>459</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1358</td><td>scheduleIdleCleanup</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:476</td><td>476</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1359</td><td>cancelIdleCleanup</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:494</td><td>494</td><td>medium</td><td>-</td></tr>
@@ -1034,7 +1034,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1368</td><td>startSwipe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:670</td><td>670</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1369</td><td>rubberBand</td><td><span class="badge done">DONE</span></td><td>zen/library:705</td><td>705</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1370</td><td>swipeProgress</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:723</td><td>723</td><td>medium</td><td>-</td></tr>
-<tr><td>Q1371</td><td>stopSwipe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:759</td><td>759</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1371</td><td>stopSwipe</td><td><span class="badge done">DONE</span></td><td>zen/library:759</td><td>759</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1372</td><td>swipeAnimationEnd</td><td><span class="badge done">DONE</span></td><td>zen/library:779</td><td>779</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1373</td><td>endSwipeAction</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:790</td><td>790</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1374</td><td>attachWrapperToSwipe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:810</td><td>810</td><td>medium</td><td>-</td></tr>
@@ -1054,8 +1054,8 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1388</td><td>firstUpdated</td><td><span class="badge done">DONE</span></td><td>zen/library:1026</td><td>1026</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1389</td><td>buildFooterButtons</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:1037</td><td>1037</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1390</td><td>updated</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:1078</td><td>1078</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1391</td><td>tellSection</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:1089</td><td>1089</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1392</td><td>updateMountedSections</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:1097</td><td>1097</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1391</td><td>tellSection</td><td><span class="badge done">DONE</span></td><td>zen/library:1089</td><td>1089</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1392</td><td>updateMountedSections</td><td><span class="badge done">DONE</span></td><td>zen/library:1097</td><td>1097</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1393</td><td>render</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:1113</td><td>1113</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1394</td><td>_targetForDrop</td><td><span class="badge done">DONE</span></td><td>zen/library:19</td><td>19</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1395</td><td>draggedItem</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:28</td><td>28</td><td>medium</td><td>-</td></tr>
