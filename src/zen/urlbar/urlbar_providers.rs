@@ -148,6 +148,144 @@ pub fn name() -> &'static str {
     "ZenUrlbarProviderGlobalActions"
 }
 
+// --- Q3090: calculateFuzzyScore (ZenUBActionsProvider.sys.mjs:293) ---
+
+// JS: const EXACT_MATCH_SCORE = 1_000_000;   (ZenUBActionsProvider.sys.mjs:28)
+const EXACT_MATCH_SCORE: i64 = 1_000_000;
+// JS: const PREFIX_MATCH_SCORE = 100_000;   (ZenUBActionsProvider.sys.mjs:29)
+const PREFIX_MATCH_SCORE: i64 = 100_000;
+
+/// Clean-room port: the fuzzy-match scoring predicate
+/// (`#calculateFuzzyScore(target, query)`,
+/// `src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350`, Q3090 —
+/// size 58; POOL-FILTER RECONSIDERATION #7 batch, step 0: the
+/// size>20 clean-reason pool re-scan — the ONLY pure string
+/// algorithm after the ZenMods/ZenViewSplitter/timeLeftText/
+/// mergeZenTokens/sniffCharset body-triage rejections). The private
+/// `#` convention is DROPPED (a plain function — the B171
+/// precedent). DOMAIN (RECORDED — QUESTIONS B389): `target` rides
+/// `Option<&str>` (the caller :265 — «action.extraPayload?.prettyName
+/// || action.label» — the undefined leg; the falsy gate: None AND
+/// Some("") — the B383 precedent); `query` rides `&str` (the
+/// trimmedLowerCaseSearchString — always a string; the "" falsy leg
+/// inside). The constants ride VERBATIM (the :28-29 module scope —
+/// the Rust `_`-separator syntax is identical). SEMANTICS: the
+/// score rides ONLY on a FULL query match (the :349 gate —
+/// queryIndex === queryLen; a partial match -> 0). QUIRKS (probe
+/// b389_probe.js 15/15 — Node v24 host-language reimplementation):
+/// (1) the INDEX-0 CONSECUTIVE COLLISION — lastMatchIndex starts at
+/// -1 and targetIndex-1 is -1 at index 0 — the FIRST character
+/// match gets the +20 consecutive bonus although no match precedes
+/// it (probe P9: "abc"/"ac" -> 54, NOT 34); (2) the word-boundary
+/// bonus +15 at index 0 or after " " / "-" / "_" (the includes()
+/// set — probes P9/P10/P11); (3) the consecutive bonus is
+/// CUMULATIVE (20 x consecutiveMatches — 10/30/50 progression —
+/// probe P7); (4) the distance penalty caps at min(distance-1, 10)
+/// (probe P12 — the distance 13 leg pays only 10); (5) the DEAD
+/// queryLen === 0 branch (:304-306 — the falsy gate catches ""
+/// first — RECORDED, not modelled — probe P2); (6) the lengths ride
+/// the ORIGINAL strings while the compares ride the LOWERCASED
+/// mirrors — the toLowerCase length divergence (UTF-16 code units
+/// vs chars; the realistic domain preserves lengths) RECORDED —
+/// the Option-char === models the both-undefined TRUE leg
+/// faithfully; (7) the exact-vs-prefix ORDERING (:308 before :312
+/// — probe P6); (8) the case-insensitive compares (:297-298 —
+/// probes P4/P13). PURE over the inputs — no seams.
+#[must_use]
+pub fn calculate_fuzzy_score(target: Option<&str>, query: &str) -> i64 {
+    // JS :294-296 — if (!target || !query) { return 0; } — the
+    //     FALSY gate (None AND Some("") — the B383 precedent).
+    let Some(target) = target.filter(|t| !t.is_empty()) else {
+        return 0;
+    };
+    if query.is_empty() {
+        return 0;
+    }
+    // JS :297-298 — the lowercase mirrors (the toLowerCase length
+    // divergence RECORDED — the realistic domain preserves lengths).
+    let target_lower = target.to_lowercase();
+    let query_lower = query.to_lowercase();
+    // JS :299-300 — the lengths of the ORIGINAL strings (the
+    // UTF-16 code units vs the Rust chars divergence RECORDED).
+    let target_len = target.chars().count();
+    let query_len = query.chars().count();
+    // JS :301-303 — if (queryLen > targetLen) { return 0; } — the
+    //     length gate. (The DEAD :304-306 queryLen === 0 branch is
+    //     RECORDED — the falsy gate above catches "" first.)
+    if query_len > target_len {
+        return 0;
+    }
+    // JS :308-310 — if (targetLower === queryLower) { return
+    //     EXACT_MATCH_SCORE; } — the exact match FIRST (probe P6).
+    if target_lower == query_lower {
+        return EXACT_MATCH_SCORE;
+    }
+    // JS :312-314 — if (targetLower.startsWith(queryLower)) { return
+    //     PREFIX_MATCH_SCORE + queryLen; } — the prefix leg.
+    if target_lower.starts_with(query_lower.as_str()) {
+        return PREFIX_MATCH_SCORE + query_len as i64;
+    }
+    // JS :315-318 — the fuzzy-loop state.
+    let mut score: i64 = 0;
+    let mut query_index: usize = 0;
+    // JS :317 — the -1 initial value (the COLLISION at index 0 —
+    // lastMatchIndex -1 === targetIndex-1 -1 — probe P9).
+    let mut last_match_index: i64 = -1;
+    let mut consecutive_matches: i64 = 0;
+    let lower_chars: Vec<char> = target_lower.chars().collect();
+    let query_lower_chars: Vec<char> = query_lower.chars().collect();
+    // JS :319 — the loop over the ORIGINAL target length.
+    for target_index in 0..target_len {
+        // The undefined-char legs (the toLowerCase length divergence
+        // RECORDED — the Option === models the both-undefined TRUE
+        // quirk faithfully — the realistic domain preserves
+        // lengths).
+        let tc = lower_chars.get(target_index).copied();
+        let qc = query_lower_chars.get(query_index).copied();
+        if query_index < query_len && tc == qc {
+            // JS :324 — let bonus = 10.
+            let mut bonus: i64 = 10;
+            // JS :326-331 — the word-boundary bonus +15: the
+            //     short-circuit at index 0; the undefined prev
+            //     rides FALSE (the includes() semantics).
+            let prev_boundary = target_index == 0
+                || matches!(
+                    lower_chars.get(target_index - 1),
+                    Some(&c) if matches!(c, ' ' | '-' | '_')
+                );
+            if prev_boundary {
+                bonus += 15;
+            }
+            // JS :333-338 — the consecutive bonus (20 x
+            //     consecutiveMatches — CUMULATIVE); the -1
+            //     COLLISION at index 0 (probe P9).
+            if last_match_index == target_index as i64 - 1 {
+                consecutive_matches += 1;
+                bonus += 20 * consecutive_matches;
+            } else {
+                consecutive_matches = 0;
+            }
+            // JS :340-343 — the distance penalty (the cap
+            //     min(distance-1, 10) — probe P12).
+            if last_match_index != -1 {
+                let distance = target_index as i64 - last_match_index;
+                bonus -= (distance - 1).min(10);
+            }
+            // JS :344-346 — the accumulation.
+            score += bonus;
+            last_match_index = target_index as i64;
+            query_index += 1;
+        }
+    }
+    // JS :349 — return queryIndex === queryLen ? score : 0 — the
+    //     FULL-match gate (a partial match -> 0 — probe P8/P14).
+    if query_index == query_len {
+        score
+    } else {
+        0
+    }
+}
+
 // --- Q3093: getPriority (ZenUBActionsProvider.sys.mjs:443) ---
 
 /// Clean-room port: the provider priority (`getPriority()`,

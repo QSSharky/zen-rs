@@ -17,6 +17,6 @@ pub use results_learner::{
 pub use site_data_panel::{can_copy_url, update_copy_url_button, CopyUrlButtonEffects};
 pub use urlbar_close::{handle_urlbar_close, UrlbarCloseInput, UrlbarCloseUpdate};
 pub use urlbar_providers::{
-    add_data_to_lazy, format_value_sync, get_priority, label_for, name,
+    add_data_to_lazy, calculate_fuzzy_score, format_value_sync, get_priority, label_for, name,
     register_zen_urlbar_providers,
 };
