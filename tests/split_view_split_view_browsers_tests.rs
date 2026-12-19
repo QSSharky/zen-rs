@@ -27,6 +27,7 @@ use rewritten_rust::zen::split_view::{SplitData, ZenViewSplitter};
 
 fn sd(tabs: &[&str]) -> SplitData {
     SplitData {
+        group_id: None,
         tabs: tabs.iter().map(|t| t.to_string()).collect(),
         grid_type: "vsep".to_string(),
         layout_tree: None,
@@ -193,6 +194,7 @@ fn behavioral_equivalence_matches_independent_reference() {
             *cv,
             data.iter()
                 .map(|t| SplitData {
+                    group_id: None,
                     tabs: t.clone(),
                     grid_type: "vsep".to_string(),
                     layout_tree: None,

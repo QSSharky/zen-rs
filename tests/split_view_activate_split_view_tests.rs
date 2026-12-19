@@ -17,11 +17,13 @@ use rewritten_rust::zen::split_view::{activate_split_view, SplitData, ZenViewSpl
 fn with_two_groups() -> (ZenViewSplitter, SplitData, SplitData) {
     let mut s = ZenViewSplitter::new();
     let g0 = SplitData {
+        group_id: None,
         tabs: vec!["a".to_string(), "b".to_string()],
         grid_type: "grid".to_string(),
         layout_tree: None,
     };
     let g1 = SplitData {
+        group_id: None,
         tabs: vec!["c".to_string(), "d".to_string()],
         grid_type: "vsep".to_string(),
         layout_tree: None,
@@ -46,6 +48,7 @@ fn branch_activate_new_view_sets_current() {
 fn branch_activate_unknown_data_sets_minus_one() {
     let (mut s, _g0, _g1) = with_two_groups();
     let unknown = SplitData {
+        group_id: None,
         tabs: vec!["zz".to_string()],
         grid_type: "grid".to_string(),
         layout_tree: None,
@@ -109,6 +112,7 @@ fn branch_activate_layout_tree_some_applies() {
     let b = s.nodes.add_leaf("b".to_string(), 50.0);
     s.nodes.set_children(root, vec![a, b]);
     let g = SplitData {
+        group_id: None,
         tabs: vec!["a".to_string(), "b".to_string()],
         grid_type: "grid".to_string(),
         layout_tree: Some(root),

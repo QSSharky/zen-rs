@@ -7,9 +7,16 @@
 
 pub mod nodes;
 use nodes::{nsSplitLeafNode, nsSplitNode, Node, PositionToRoot, ZenViewSplitterNodes};
+use serde::Serialize;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SplitData {
+    /// Original `group.groupId` (set by `splitTabs` from the DOM group
+    /// element — `ZenViewSplitter.mjs:1539/:1549`; `createEmptySplit`
+    /// groups carry NONE — `:2616`). DOM-side: the clean-room core
+    /// leaves it `None`; host wiring fills it. B329 structural
+    /// completion (the session-store serialization reads it).
+    pub group_id: Option<String>,
     pub tabs: Vec<String>,
     pub grid_type: String,
     pub layout_tree: Option<usize>,
@@ -26,6 +33,10 @@ pub struct ZenViewSplitter {
     pub current_view: i64,
     pub max_tabs: usize,
     pub split_view_tabs: std::collections::HashSet<String>,
+    /// Clean-room mirror of original `_lastOpenedTab` (field init
+    /// `null` — `ZenViewSplitter.mjs:85`; set by `onTabSelect`,
+    /// cleared by `handleTabClose`). B329.
+    pub last_opened_tab: Option<String>,
 }
 
 impl ZenViewSplitter {
@@ -39,6 +50,7 @@ impl ZenViewSplitter {
             current_view: -1,
             max_tabs: 4,
             split_view_tabs: std::collections::HashSet::new(),
+            last_opened_tab: None,
         }
     }
 
@@ -61,6 +73,7 @@ impl ZenViewSplitter {
         };
         let layout_tree = self.calculate_layout_tree(tabs.clone(), grid_type);
         let data = SplitData {
+            group_id: None, // createEmptySplit groups carry no groupId (:2616)
             tabs,
             grid_type: grid_type.to_string(),
             layout_tree,
@@ -168,6 +181,10 @@ impl ZenViewSplitter {
         let grid = grid_type.unwrap_or_else(|| "grid".to_string());
         let layout_tree = self.calculate_layout_tree(filtered.clone(), &grid);
         let data = SplitData {
+            // JS splitTabs sets `groupId` from the DOM group element
+            // (:1539/:1549) — DOM-side; the clean-room core leaves None,
+            // host wiring fills it. B329.
+            group_id: None,
             tabs: filtered,
             grid_type: grid,
             layout_tree,
@@ -615,5 +632,396 @@ pub fn context_share_split_view(
             //     handle rides VERBATIM (P1); AT MOST ONE call (P7).
             share_split_view(group);
         }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// B329 (2026-12-19): node-tree operations + session serialization
+// (ZenViewSplitter.mjs — handleTabClose/swapNodes/splitIntoNode/
+// addTabToSplit/storeDataForSessionStore/serializeNode/
+// canOpenLinkInSplitView). Clean-room; no original code copied.
+// ---------------------------------------------------------------------------
+
+/// Serialized node tree for the session store (B329 — `serializeNode`
+/// closure, `src/zen/split-view/ZenViewSplitter.mjs:2452-2467`, Q2882).
+/// Wire keys VERBATIM via serde (the sync-model camelCase precedent,
+/// `src/zen/sync/model.rs:311-314`): leaf → `{"type":"leaf","tabId",
+/// "sizeInParent"}` (:2454-2458); splitter → `{"type":"splitter",
+/// "direction","sizeInParent","children"}` (:2460-2465).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(tag = "type")]
+pub enum SerializedNode {
+    /// JS `{ type: "leaf", tabId, sizeInParent }` — `node.tab` truthy
+    /// branch (:2453-2458). Arena mirror: `Node::Leaf` with a tab.
+    #[serde(rename = "leaf", rename_all = "camelCase")]
+    Leaf { tab_id: String, size_in_parent: f32 },
+    /// JS `{ type: "splitter", direction, sizeInParent, children }` —
+    /// the `node.tab` falsy branch (:2460-2465; splitter `.tab = null`
+    /// — `super(null, size)` :47). Recursive `children` via
+    /// `serializeNode` (:2464).
+    #[serde(rename = "splitter", rename_all = "camelCase")]
+    Splitter {
+        direction: String,
+        size_in_parent: f32,
+        children: Vec<SerializedNode>,
+    },
+}
+
+/// Serialized session-store group (B329 — `storeDataForSessionStore`,
+/// `src/zen/split-view/ZenViewSplitter.mjs:2451-2478`, Q2881). Wire
+/// keys VERBATIM: `groupId`/`gridType`/`layoutTree`/`tabs` (:2471-2474).
+/// `group_id` None (JS `undefined` — createEmptySplit groups) is
+/// OMITTED from the wire (serde skip — JS `undefined` keys drop).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SerializedGroup {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub group_id: Option<String>,
+    pub grid_type: String,
+    pub layout_tree: SerializedNode,
+    pub tabs: Vec<String>,
+}
+
+/// Clean-room port: the `serializeNode` closure
+/// (`src/zen/split-view/ZenViewSplitter.mjs:2452-2467`, Q2882 — size
+/// 16): `if (node.tab) { return { type: "leaf", tabId: node.tab.id,
+/// sizeInParent }; } return { type: "splitter", direction, sizeInParent,
+/// children: node._children.map(serializeNode) };`. JS checks
+/// `node.tab` TRUTHINESS — the arena mirror is the variant match:
+/// `Node::Leaf` with `Some(tab)` is the truthy mirror (splitter `.tab = null`
+/// — `super(null, size)` :47 — lands in the splitter branch). QUIRK:
+/// a standalone `Node::Leaf` with `None` tab (unreachable —
+/// `add_leaf` always sets `Some`) falls through to the splitter
+/// branch with an empty direction, mirroring the JS falsy-tab path.
+/// `tabId: node.tab.id` — the Rust tab IS the id (the existing
+/// model adaptation, `split_tabs` port comment).
+fn serialize_node(nodes: &ZenViewSplitterNodes, index: usize) -> SerializedNode {
+    let node = &nodes.nodes[index];
+    if let Node::Leaf(l) = node {
+        if l.tab.is_some() {
+            // JS :2454-2458 — leaf branch, tabId + sizeInParent.
+            return SerializedNode::Leaf {
+                tab_id: l.tab.clone().unwrap_or_default(),
+                size_in_parent: l.size_in_parent,
+            };
+        }
+    }
+    // JS :2460-2465 — splitter branch: direction + sizeInParent +
+    // recursive children (node._children.map, :2464).
+    SerializedNode::Splitter {
+        direction: node.direction().unwrap_or_default().to_string(),
+        size_in_parent: node.size_in_parent(),
+        children: node
+            .children_indices()
+            .iter()
+            .map(|&c| serialize_node(nodes, c))
+            .collect(),
+    }
+}
+
+impl ZenViewSplitter {
+    /// Clean-room port: `handleTabClose`
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:157-170`, Q2815 —
+    /// size 13): `const tab = event.target; if (tab ===
+    /// this._lastOpenedTab) { this._lastOpenedTab = null; } const
+    /// groupIndex = this._data.findIndex(group => group.tabs.
+    /// includes(tab)); if (groupIndex < 0) { return; }
+    /// this.removeTabFromGroup(tab, groupIndex, { forUnsplit: true });`.
+    /// The event target rides host-extracted (the `&str` tab handle).
+    /// The CLEAR happens BEFORE the find (probe H3: a match clears
+    /// even when the tab is absent from `_data`). The `{ forUnsplit:
+    /// true }` options object feeds the DONE `remove_tab_from_group`
+    /// port (the flag rides its DOM-omitted `resetTabState` leg —
+    /// B328 `reset_tab_state` precedent). QUIRKS (probe b329_probe.js
+    /// 83/83 — Node host-language reimplementation, FIRST run after
+    /// two expectation fixes — lesson 10): (1) findIndex `-1` →
+    /// early return, no removal (H7); (2) 3-tab group → the splice
+    /// branch inside `remove_tab_from_group` keeps the group (H5);
+    /// (3) `forUnsplit` VERBATIM `true` (H8).
+    pub fn handle_tab_close(&mut self, tab: &str) {
+        // JS :159-161 — the clear happens FIRST, before the find.
+        if self.last_opened_tab.as_deref() == Some(tab) {
+            self.last_opened_tab = None;
+        }
+        // JS :162 — findIndex(group => group.tabs.includes(tab)).
+        let group_index = match self
+            .data
+            .iter()
+            .position(|g| g.tabs.iter().any(|t| t == tab))
+        {
+            Some(i) => i,
+            // JS :163-165 — groupIndex < 0 → return.
+            None => return,
+        };
+        // JS :166-168 — removeTabFromGroup(tab, groupIndex,
+        // { forUnsplit: true }); the DONE port consumes the call.
+        self.remove_tab_from_group(tab, Some(group_index));
+    }
+
+    /// Clean-room port: `swapNodes`
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:1060-1071`, Q2833 —
+    /// size 10): `this._swapField("sizeInParent", node1, node2); const
+    /// node1Idx = node1.parent.children.indexOf(node1); const node2Idx
+    /// = node2.parent.children.indexOf(node2); node1.parent.
+    /// children[node1Idx] = node2; node2.parent.children[node2Idx] =
+    /// node1; this._swapField("parent", node1, node2);`. ARENA
+    /// adaptation: the fields are native (the generic string-seam
+    /// `swap_field` — `_swapField` port — serves host-side JS objects;
+    /// arena indices own `size_in_parent`/`parent` directly). The JS
+    /// SEQUENTIAL-ASSIGN order is mirrored EXACTLY: both indices are
+    /// computed BEFORE any mutation (:1063-1064), then `children[i1] =
+    /// node2` (:1065) BEFORE `children[i2] = node1` (:1066) — the
+    /// same-parent case mutates ONE vec sequentially (probe S3:
+    /// [x,y,z] swap 0-2 → [z,y,x]; S7: adjacent 1-2 → [q1,q3,q2]).
+    /// QUIRK: JS reads `node1.parent.children` WITHOUT a null check —
+    /// a parentless node throws; the port mirrors via `expect`
+    /// (callers guarantee parents — probe S1-S7).
+    pub fn swap_nodes(&mut self, node1: usize, node2: usize) {
+        // JS :1061 — _swapField("sizeInParent", node1, node2):
+        // read-read-write-write (the swap_field port ordering).
+        let s1 = self.nodes.nodes[node1].size_in_parent();
+        let s2 = self.nodes.nodes[node2].size_in_parent();
+        *self.nodes.nodes[node1].size_in_parent_mut() = s2;
+        *self.nodes.nodes[node2].size_in_parent_mut() = s1;
+        // JS :1063-1064 — BOTH indices computed BEFORE mutation.
+        let p1 = self.nodes.nodes[node1]
+            .parent()
+            .expect("swap_nodes: node1 must have a parent");
+        let p2 = self.nodes.nodes[node2]
+            .parent()
+            .expect("swap_nodes: node2 must have a parent");
+        let i1 = self.nodes.nodes[p1]
+            .children_indices()
+            .iter()
+            .position(|&c| c == node1)
+            .expect("swap_nodes: node1 must be in parent children");
+        let i2 = self.nodes.nodes[p2]
+            .children_indices()
+            .iter()
+            .position(|&c| c == node2)
+            .expect("swap_nodes: node2 must be in parent children");
+        // JS :1065-1066 — sequential assignment; same parent = one vec.
+        if p1 == p2 {
+            let mut ch = self.nodes.nodes[p1].children_indices();
+            ch[i1] = node2;
+            ch[i2] = node1;
+            self.nodes.set_children(p1, ch);
+        } else {
+            let mut ch1 = self.nodes.nodes[p1].children_indices();
+            ch1[i1] = node2;
+            self.nodes.set_children(p1, ch1);
+            let mut ch2 = self.nodes.nodes[p2].children_indices();
+            ch2[i2] = node1;
+            self.nodes.set_children(p2, ch2);
+        }
+        // JS :1068 — _swapField("parent", node1, node2).
+        self.nodes.nodes[node1].set_parent(Some(p2));
+        self.nodes.nodes[node2].set_parent(Some(p1));
+    }
+
+    /// Clean-room port: `splitIntoNode`
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:1078-1109`, Q2834 —
+    /// size 32): direction/position by `side` (left/right → "row",
+    /// else "column"; left/top → 0, else 1 — :1079-1081); SAME
+    /// direction as `node.parent?.direction` → reuse the parent and
+    /// its `sizeInParent` (:1083-1085); ELSE a NEW split node sized
+    /// `node.sizeInParent` (:1088) that takes the node's place in the
+    /// old parent's children (:1090-1092) — or, for a PARENTLESS root,
+    /// replaces the owning group's `layoutTree` (:1094-1095, throws
+    /// when no group owns the node) — then `newParent.addChild(node)`
+    /// with the DEFAULT prepend=true (:1097). Sizes: node →
+    /// `(1-sizeOfInsertedNode)*nodeSize`, insert → `nodeSize*
+    /// sizeOfInsertedNode` (:1099-1100). Insert: `splice(index +
+    /// splitPosition, 0, nodeToInsert)` (:1103) + parent link (:1104).
+    /// QUIRKS (probe b329_probe.js 83/83): (1) `node.parent?.` optional
+    /// chaining — a parentless node takes the viewData branch (I6);
+    /// (2) a parent WITHOUT direction (leaf parent) — `?.direction`
+    /// undefined is-not-equal splitDirection → the NEW-split branch; (3) JS
+    /// `children.indexOf` `-1` would `splice(-1+pos)` — unreachable
+    /// (the node is a child by construction; the port `expect`s);
+    /// (4) JS `children[-1] = x` on a missing index creates a string
+    /// key — the port skips (unreachable, no string-keyed arrays).
+    pub fn split_into_node(
+        &mut self,
+        node: usize,
+        node_to_insert: usize,
+        side: &str,
+        size_of_inserted_node: f32,
+    ) {
+        // JS :1079-1080 — side === "left" || "right" ? "row" : "column".
+        let split_direction = if side == "left" || side == "right" {
+            "row"
+        } else {
+            "column"
+        };
+        // JS :1081 — side === "left" || "top" ? 0 : 1.
+        let split_position = if side == "left" || side == "top" {
+            0
+        } else {
+            1
+        };
+        // JS :1083 — node.parent?.direction (optional chaining).
+        let parent = self.nodes.nodes[node].parent();
+        let parent_direction =
+            parent.and_then(|p| self.nodes.nodes[p].direction().map(String::from));
+        // A Some direction REQUIRES a Some parent (and_then over None →
+        // None) — the guard mirrors `splitDirection === node.parent?
+        // .direction`.
+        let same_direction = parent_direction.as_deref() == Some(split_direction);
+        let (node_size, new_parent) = if same_direction {
+            // JS :1084-1085 — reuse parent + its sizeInParent.
+            (
+                self.nodes.nodes[node].size_in_parent(),
+                parent.expect("split_into_node: direction implies parent"),
+            )
+        } else {
+            // JS :1087-1097 — new split node.
+            let node_size = 100.0;
+            let node_current_size = self.nodes.nodes[node].size_in_parent();
+            // JS :1088 — new nsSplitNode(splitDirection, node.sizeInParent).
+            let new_parent = self.nodes.add_split(split_direction, node_current_size);
+            match parent {
+                Some(p) => {
+                    // JS :1090 — newParent.parent = node.parent.
+                    self.nodes.nodes[new_parent].set_parent(Some(p));
+                    // JS :1091-1092 — replace node with newParent at its
+                    // index in the old parent's children. QUIRK: JS
+                    // `children[-1] = x` on a missing index creates a
+                    // string key — the port skips (unreachable: the
+                    // node is a child by construction).
+                    if let Some(pos) = self.nodes.nodes[p]
+                        .children_indices()
+                        .iter()
+                        .position(|&c| c == node)
+                    {
+                        let mut ch = self.nodes.nodes[p].children_indices();
+                        ch[pos] = new_parent;
+                        self.nodes.set_children(p, ch);
+                    }
+                }
+                // JS :1094-1095 — viewData.layoutTree = newParent;
+                // Object.values(_data).find(s => s.layoutTree === node)
+                // — undefined viewData THROWS (the port `expect`s).
+                None => {
+                    let pos = self
+                        .data
+                        .iter()
+                        .position(|s| s.layout_tree == Some(node))
+                        .expect("split_into_node: root node must belong to a data group");
+                    self.data[pos].layout_tree = Some(new_parent);
+                }
+            }
+            // JS :1097 — newParent.addChild(node) — DEFAULT prepend=true.
+            self.nodes.add_child(new_parent, node, true);
+            (node_size, new_parent)
+        };
+        // JS :1099-1100 — the size pair.
+        *self.nodes.nodes[node].size_in_parent_mut() = (1.0 - size_of_inserted_node) * node_size;
+        *self.nodes.nodes[node_to_insert].size_in_parent_mut() = node_size * size_of_inserted_node;
+        // JS :1102-1104 — splice(index + splitPosition, 0, nodeToInsert)
+        // + parent link. index ≥ 0 guaranteed (the node is a child);
+        // index + splitPosition ≤ len (Vec::insert at len = push).
+        let mut ch = self.nodes.nodes[new_parent].children_indices();
+        let index = ch
+            .iter()
+            .position(|&c| c == node)
+            .expect("split_into_node: node must be a child of newParent");
+        ch.insert(index + split_position, node_to_insert);
+        self.nodes.set_children(new_parent, ch);
+        // JS :1104 — nodeToInsert.parent = newParent.
+        self.nodes.nodes[node_to_insert].set_parent(Some(new_parent));
+    }
+
+    /// Clean-room port: `addTabToSplit`
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:1570-1575`, Q2854 —
+    /// size 5): `const reduce = splitNode.children.length /
+    /// (splitNode.children.length + 1); splitNode.children.forEach(c =>
+    /// (c.sizeInParent *= reduce)); splitNode.addChild(new
+    /// nsSplitLeafNode(tab, (1 - reduce) * 100), prepend);`. The
+    /// existing children are scaled BEFORE the new leaf (the leaf is
+    /// NOT scaled — probe A5). MODEL adaptation: the arena sizes are
+    /// `f32` (JS float64) — the arithmetic mirrors the JS expression
+    /// order; tests pin the f32 results. QUIRKS (probe b329_probe.js
+    /// 83/83): (1) 0 children → reduce 0, leaf takes 100 (A3);
+    /// (2) `prepend` default true → unshift (A1), false → push (A4);
+    /// (3) the leaf parent link rides `add_child` (A1).
+    pub fn add_tab_to_split(&mut self, tab: String, split_node: usize, prepend: bool) {
+        // JS :1571 — reduce = n / (n + 1).
+        let children = self.nodes.nodes[split_node].children_indices();
+        let n = children.len();
+        let reduce = n as f32 / (n + 1) as f32;
+        // JS :1572 — scale the EXISTING children (the leaf comes after).
+        for &c in &children {
+            *self.nodes.nodes[c].size_in_parent_mut() *= reduce;
+        }
+        // JS :1573 — new nsSplitLeafNode(tab, (1 - reduce) * 100) +
+        // addChild(leaf, prepend) — the arena pair.
+        let leaf_idx = self.nodes.add_leaf(tab, (1.0 - reduce) * 100.0);
+        self.nodes.add_child(split_node, leaf_idx, prepend);
+    }
+
+    /// Clean-room port: `storeDataForSessionStore`
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:2451-2478`, Q2881 —
+    /// size 28): `return this._data.map(group => { const serializedTree
+    /// = serializeNode(group.layoutTree); return { groupId:
+    /// group.groupId, gridType: group.gridType, layoutTree:
+    /// serializedTree, tabs: group.tabs.map(tab => tab.id) }; });`.
+    /// MODEL adaptation: the Rust tabs ARE the ids (the existing
+    /// `split_tabs` port comment) — `.map(tab => tab.id)` is a clone.
+    /// QUIRK: JS `serializeNode(undefined)` THROWS — a group without
+    /// a layout tree mirrors via `expect`. The `groupId` undefined
+    /// passthrough (createEmptySplit groups) rides `Option` + serde
+    /// skip (probe St7). Probe b329_probe.js 83/83.
+    pub fn store_data_for_session_store(&self) -> Vec<SerializedGroup> {
+        self.data
+            .iter()
+            .map(|group| {
+                // JS :2470 — serializeNode(group.layoutTree).
+                let layout_tree = serialize_node(
+                    &self.nodes,
+                    group
+                        .layout_tree
+                        .expect("store_data_for_session_store: group must have a layout tree"),
+                );
+                SerializedGroup {
+                    // JS :2471-2474 — the four verbatim keys.
+                    group_id: group.group_id.clone(),
+                    grid_type: group.grid_type.clone(),
+                    layout_tree,
+                    tabs: group.tabs.clone(),
+                }
+            })
+            .collect()
+    }
+
+    /// Clean-room port: `canOpenLinkInSplitView`
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:2567-2580`, Q2888 —
+    /// size 14): `if (!this.canSplit) { return false; } const
+    /// currentView = this.currentView; if (currentView < 0) { return
+    /// true; } const group = this._data[currentView]; if (!group ||
+    /// group.tabs.length >= this.MAX_TABS) { return false; } return
+    /// true;`. MAX_TABS = 4 VERBATIM (field init `:87` — the Rust
+    /// `max_tabs` default). QUIRKS (probe b329_probe.js 83/83):
+    /// (1) `_data[currentView]` out of bounds → undefined → false
+    /// (C5); (2) `currentView < 0` is NOT only `-1` (C8: -2 → true);
+    /// (3) an EMPTY group (0 tabs) passes the length check (C6).
+    pub fn can_open_link_in_split_view(&self) -> bool {
+        // JS :2568-2570 — the canSplit gate.
+        if !self.can_split {
+            return false;
+        }
+        // JS :2571-2574 — currentView < 0 → true.
+        let current_view = self.current_view;
+        if current_view < 0 {
+            return true;
+        }
+        // JS :2575 — _data[currentView]; undefined when out of bounds.
+        let group = self.data.get(current_view as usize);
+        // JS :2576-2578 — !group || tabs.length >= MAX_TABS → false.
+        if group.is_none_or(|g| g.tabs.len() >= self.max_tabs) {
+            return false;
+        }
+        // JS :2579.
+        true
     }
 }

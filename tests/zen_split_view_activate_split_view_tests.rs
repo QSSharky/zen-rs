@@ -17,6 +17,7 @@ use rewritten_rust::zen::split_view::{
 
 fn split_data(tab: &str) -> SplitData {
     SplitData {
+        group_id: None,
         tabs: vec![tab.into(), format!("{tab}-b")],
         grid_type: "grid".into(),
         layout_tree: None,
@@ -142,6 +143,7 @@ fn security_inert_payloads_no_unsafe_no_unknown_kind() {
     // Inert `<script>`, `javascript:`, command-like tab ids are data only; no DOM/FFI/command execution.
     let mut splitter = ZenViewSplitter::new();
     let data = SplitData {
+        group_id: None,
         tabs: vec!["<script>alert(1)</script>".into(), "; rm -rf /".into()],
         grid_type: "<script>".into(),
         layout_tree: None,

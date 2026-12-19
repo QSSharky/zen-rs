@@ -33,6 +33,7 @@ fn keys(s: &ZenViewSplitter) -> Vec<Key> {
 
 fn sd(tag: &str) -> SplitData {
     SplitData {
+        group_id: None,
         tabs: vec![tag.to_string()],
         grid_type: "vsep".to_string(),
         layout_tree: None,
@@ -96,6 +97,7 @@ fn unit_len_decreases_by_one() {
 fn unit_preserves_unaffected_fields_of_other_groups() {
     // tabs, grid_type, layout_tree of non-removed groups are untouched.
     let keep = SplitData {
+        group_id: None,
         tabs: vec!["t1".to_string(), "t2".to_string()],
         grid_type: "grid".to_string(),
         layout_tree: Some(7),
@@ -486,11 +488,13 @@ fn security_inert_payloads_labeled_no_execution_no_panic() {
     ];
     // removable inert payload group + an inert payload group that must survive.
     let removable = SplitData {
+        group_id: None,
         tabs: inert_payloads.clone(),
         grid_type: inert_payloads[0].clone(),
         layout_tree: None,
     };
     let survivor = SplitData {
+        group_id: None,
         tabs: vec![inert_payloads[1].clone()],
         grid_type: inert_payloads[2].clone(),
         layout_tree: Some(usize::MAX),
