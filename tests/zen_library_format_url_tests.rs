@@ -7,6 +7,11 @@
 
 use rewritten_rust::zen::library::format_url;
 
+// Attribution: clean-room port of the History section's private `formatUrl`
+// — original `src/zen/library/sections/ZenLibraryHistorySection.mjs:637`.
+// The unit strips an optional `http(s)://` scheme plus one optional `www.`
+// prefix and exactly one trailing slash (two static regex patterns).
+
 /// Independent reference model: scheme and trailing-slash stripping
 /// implemented with plain slice operations — a distinct code path from
 /// the unit's two static regex patterns.
