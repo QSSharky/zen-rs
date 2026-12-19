@@ -226,6 +226,8 @@ Async/deferred:
 | archive/audit_functions.py | архивирован (C5, 2026-12-19): legacy python-зеркало (DIVERGED от Rust writer — WARNING B249); канон = Rust audit-functions | — |
 | batch_metrics.py | сборщик цифр гейтов для доковой фазы (рычаг G) | G |
 | batch_recon.py | recon-паковщик по строке очереди (рычаг G) | G |
+| batch_docs.py | single-source рендер доковой фазы: FINDINGS + GOAL-дельта + commit-msg + метка §1 из одного мета-JSON (пример — batch_meta.example.json); режим check = fusion + deepscan (жёстко ДО add) | рычаги A/G, решение 2026-12-19 |
+| batch_close.sh | механический хвост закрытия: символ-пречек (ДО add) → add → commit → fetch+rebase → push (redact ghp_) → HEAD==origin → сайт self-test | рычаг D, решение 2026-12-19 |
 | archive/check_duplicates.py | архивирован (C5, 2026-12-19): python-скан дублей (зеркало); канон = Rust check-duplicates | — |
 | archive/compare_progress.py | архивирован (C5, 2026-12-19): legacy python-аналог бинарного compare-progress (пути cwd-относительны; гейт = бинарь) | — |
 
@@ -277,3 +279,37 @@ A d73ebf0, B 834af59, C 47b07bb, D a29a66c, E — доки (этот комми�
 Правило мейнтенанса §12: решения по портированным модулям (вербатим GOAL §2)
 не принимаются unilateral; в этой секции фиксируются только явными решениями
 (запись формата C3).
+
+## 13. Ускорение батча — раунд 3 (решение пользователя 2026-12-19)
+
+Источник: вопрос пользователя «Как можно ускорить работу?» → анализ ~45–50 вызовов
+на батч (основные затраты: доковая фаза из ТРЁХ текстов об одних фактах; рваные
+grep-цепочки сбора фактов; инциденты — pi-рецидив B337). Решение: тулкит A/D/G +
+пайплайн C + scratchpad E + кластерная стратегия F (easy/medium; complex — как
+раньше). Открытие: экосистема рычагов УЖЕ существует (§11: batch_recon / head_scan
+/ batch_metrics / deepscan / flip_check / metrics_delta / new_test_bin /
+backup_batch — «действуют с B271»), но батчи B336/B337 использовали ад-hoc в /tmp
+— адопшн ОБЯЗАТЕЛЕН с B338.
+
+- **Адопшн-карта (с B338)**: факты = batch_recon.py (один вызов на имя/QID:
+  исходник + коллсайты + camel→snake-прецеденты + тест-конвенции модуля); головы =
+  head_scan.py (ранжирование + флаг seam:); числа = batch_metrics.py +
+  metrics_delta.py; R1 = backup_batch.sh; deepscan-гейт = deepscan.py (ад-hoc в
+  /tmp ЗАПРЕЩЁН); флипы = flip_check.py; скелет теста = new_test_bin.py.
+- **Single-source-доки (A)**: batch_docs.py render --meta <json> — FINDINGS +
+  GOAL-дельта + commit-msg + метка §1 из одного мета-JSON; символ-пречек всех
+  трёх текстов ДО записи; пример — scripts/batch_meta.example.json.
+- **Close (D)**: batch_close.sh BNNN <msg> — символ-пречек (ЖЁСТКО ДО add) → add
+  → commit → fetch+rebase → push (redact ghp_) → HEAD==origin → сайт self-test;
+  rebase-конфликт = abort + ручной разбор.
+- **Символ-пречек (G)**: batch_docs.py check [--docs] <файлы> — fusion (склейка
+  кириллицы с латиницей в одном слове; дефис/пробел НЕ ловится — established) +
+  нотация deepscan; запуск ДО записи/коммита.
+- **Scratchpad (E)**: /tmp/opencode/scratchpad.md — состояние батча (факты /
+  квирки / следующий шаг); перезапись в начале батча, обновление на вехах.
+- **Пайплайн (C)**: полный тест-сьют В ФОНЕ во время доковой фазы (рычаг C
+  2026-12-18 — обязательно); explore-субагент для фактов батча N+1 во время
+  гейтов батча N.
+- **Кластеры (F)**: плотные easy (size ≤ 10) / medium (≤ 20) кластеры 4–6 через
+  head_scan.py; complex — КАК РАНЕЕ (continuous-режим; ≥3 нерешаемых вопроса →
+  QUESTIONS.md).
