@@ -20,7 +20,7 @@ default, допущение явно фиксируется в доках/код
 
 ---
 
-Открытых вопросов: 8 (B349×2 + B350×1 + B351×1 + B352×1 + B353×1 + B354×1 + B355×1 — формы-решения с уже действующими консервативными default'ами; блоки ниже счётчика, в секцию «Закрытые» после утреннего разбора).
+Открытых вопросов: 9 (B349×2 + B350×1 + B351×1 + B352×1 + B353×1 + B354×1 + B355×1 + B356×1 — формы-решения с уже действующими консервативными default'ами; блоки ниже счётчика, в секцию «Закрытые» после утреннего разбора).
 
 
 ## [2026-12-19 20:50, B349] Форма входа sanitize_mod_name: Option<&str> vs &str (null-кварк «aName?.»)
@@ -73,6 +73,13 @@ default, допущение явно фиксируется в доках/код
 - Выбранный default: (1) checked — RadioOption.checked = state_value === value на СТОРОНЕ ПОРТА (state_value: Option<i64> host-extract; Some(v)==v true / None==v false / Some(0)==0 true — strict-=== семантика; probe R3-R5/R10). (2) Carrier-формы: RadioOption {type_ VERBATIM "radio", key, value: i64, l10n_id, l10n_args: Option<BTreeMap<String, i64>>, checked}; SettingsOption {l10n_id, key, options: Option<Vec<LiveFolderOption>>}; enum LiveFolderOption {Radio|Separator} (иерархия форм: верхний список != вложенный); RssSerializedState {state: u64 opaque} (identity pass-through — порт НЕ инспектирует состояние). (3) Q1893 options — канон БЕЗ префикса, flat-экспорт ИСКЛЮЧЁН (коллизия glob со стабом live_folder.rs:40 — on_tab_ungrouped-прецедент); Q1898 serialize — flat (уникально в crate); соседи Q1831/Q1881/Q1884 защищены B190-гардом + name-only дисциплиной (аудит подтвердил: остались NOT_STARTED). (4) Armed-hazard фикс: старый тест переведён на name-only (B348) + устаревшие Q-id обновлены на актуальные (сверено с очередью: Q1831/Q1881/Q1893).
 - Что нужно для решения: утреннее подтверждение форм (или указание иной формы — правки откатываются из R1-бэкапа; старый тест восстанавливается git checkout).
 - Альтернативы: (1) checked host-precomputed bool — отклонено (потеря бы ===-доказуемости в порту); (2) l10n_args как serde_json::Value — отклонено (BTreeMap<String, i64> покрывает текущий домен семьи {limit}/{hours}/{days}; расширение — при появлении строковых args); (3) options с префиксом rss_options — отклонено (канон очереди = options; префикс не флипнул бы строку Q1893); (4) старый тест НЕ трогать — отклонено (armed-hazard: Q1881 флипнулся бы ложно через R4-путь).
+
+
+## [2026-12-19 22:26, B356] Пара ZenLittleWindowChrome: швы failureText + units-шов shortenSpaceName + эллипсис-escape (3 пункта)
+- Контекст: кластер-политика — плотного 4-6 кластера не найдено после триажа ~30 domain'ов (library-секции/Share/SettingsShortcuts/UIManager/DnD/PGOTraining/Welcome/SpaceIcons/SessionManager-остаток и др. — DOM/FFI/async/FN_RE — см. FINDINGS B356); крупнейшая связная группа = пара ZenLittleWindowChrome (минимум-пара правило): Q1789 failureText (:245 s=11 — дерево выбора текста ошибки скачивания) + Q1817 shortenSpaceName (:732 s=18 — усечение до 16 grapheme-юнитов). Оба имени УНИКАЛЬНЫ в очереди; armed-hazard-скан ПЕРЕД портом (урок B355): ноль портов/цитат — чисто.
+- Выбранный default: (1) failure_text — швы data-first: is_blocked: bool + blocked_text: String (host-extract lazy.isBlocked/blockedText — ZenLibraryUtils FFI) + because_parental: bool (?.-falsy нога host-extract) + canceled: bool + download_string: impl FnOnce(&str) -> String (host-локализация; порт владеет VERBATIM-id и ПОРЯДКОМ веток blocked > parental > canceled/default). (2) shorten_space_name — units: &[String] (host-сегментация Intl.Segmenter + Array.from fallback — хост-сторона) + original: &str для passthrough-ветки <=16 (возвращает ОРИГИНАЛ, НЕ join — квирк запинен S6); kept=15, head=div_ceil(15/2)=8, tail от len-7. (3) Эллипсис U+2026 — escape-форма в ASCII-исходнике (зеркало JS-литерала; deepscan-инвентарь безопасности).
+- Что нужно для решения: утреннее подтверждение форм швов (или указание иной формы — правки откатываются из R1-бэкапа).
+- Альтернативы: (1) failure_text — порт-возврат l10n-id вместо локализованного текста — ОТКЛОНЁН (дивергенция от JS-возврата строки); (2) precomputed-triple строк вместо closure — отклонено (id выбирает порт по ветке — closure data-first честнее); (3) units как &[&str] — эквивалентно, выбран &[String] (хост-сегментер владеет String); (4) эллипсис литералом — отклонено (не-ASCII в исходнике; escape безопаснее инвентаря).
 
 
 ## Закрытые

@@ -202,3 +202,90 @@ pub fn user_context_id(user_context_id: f64) -> f64 {
     // JS: return this.#userContextId;
     user_context_id
 }
+
+// --- B356: the little-window chrome failure/shorten PAIR
+//     (Q1789+Q1817 — ZenLittleWindowChrome.mjs; the
+//     established home for this file's ports — the B185
+//     precedent).
+
+/// Clean-room port: the download-failure text selector
+/// (`#failureText(download)`, `src/zen/little-window/
+/// ZenLittleWindowChrome.mjs:245-255`, Q1789 — size 11): the
+/// selection TREE — leg 1 (:246-248): `lazy.isBlocked(download)`
+/// → `lazy.blockedText(download)` — the HOST-PRECOMPUTED text
+/// (download_string NOT called); leg 2 (:249-251):
+/// `download.error?.becauseBlockedByParentalControls` — the
+/// `?.`-falsy leg is HOST-EXTRACTED as a bool — →
+/// download_string(VERBATIM "downloads-state-blocked-parental-
+/// controls" :250); leg 3 (default :252-254): download_string
+/// of the canceled TERNARY — VERBATIM "downloads-state-canceled"
+/// (:253) vs "downloads-state-failed" (:254). The BRANCH ORDER
+/// is the port's (blocked > parental > canceled/default — probe
+/// F5/F6); the localized lookup rides the HOST closure
+/// (`lazy.downloadString` — the ZenLibraryUtils FFI getter, the
+/// module's lazy-import block :11-13); the VERBATIM ids are
+/// port-owned. The `#`-private convention is DROPPED (B171).
+/// Seam shape: impl FnOnce(&str) -> String — each branch calls
+/// the closure AT MOST ONCE (probe F7/F8). Probe b356_probe.js
+/// 25/25 (pins F1-F11).
+#[must_use]
+pub fn failure_text(
+    is_blocked: bool,
+    blocked_text: String,
+    because_parental: bool,
+    canceled: bool,
+    download_string: impl FnOnce(&str) -> String,
+) -> String {
+    // JS :246-248 — leg 1: isBlocked → the host-precomputed
+    // blockedText (download_string NOT called).
+    if is_blocked {
+        return blocked_text;
+    }
+    // JS :249-251 — leg 2: the parental-controls id.
+    if because_parental {
+        // JS :250 — "downloads-state-blocked-parental-controls".
+        return download_string("downloads-state-blocked-parental-controls");
+    }
+    // JS :252-254 — leg 3 (default): the canceled ternary.
+    download_string(if canceled {
+        // JS :253 — "downloads-state-canceled".
+        "downloads-state-canceled"
+    } else {
+        // JS :254 — "downloads-state-failed".
+        "downloads-state-failed"
+    })
+}
+
+/// Clean-room port: the space-name shortener (`#shortenSpaceName
+/// (aName)`, `src/zen/little-window/ZenLittleWindowChrome.mjs:
+/// 732-750`, Q1817 — size 18): the truncation to 16 GRAPHeme
+/// units — the SEGMENTATION rides the HOST (the JS
+/// `lazy.graphemes.segment(aName)` — the Intl.Segmenter lazy
+/// getter :25 — + the try/catch `Array.from(aName)` fallback
+/// :735-737, both host-side); the port owns: the
+/// `units.length <= 16` PASSTHROUGH (:739-741 — returns the
+/// ORIGINAL string, NOT the join of the units — probe S6), the
+/// kept arithmetic (`kept = 16 - 1 = 15` :742;
+/// `head = Math.ceil(kept / 2) = 8` :743) and the head-join +
+/// U+2026 ELLIPSIS + tail-join from `units.length -
+/// (kept - head) = len - 7` (:745-749). The ellipsis is the
+/// port-owned escape `\u{2026}` (the JS `"\u2026"` literal :747
+/// — the SAME code point). The `#`-private convention is
+/// DROPPED (B171). Probe b356_probe.js 25/25 (pins S1-S11, W3).
+#[must_use]
+pub fn shorten_space_name(original: &str, units: &[String]) -> String {
+    // JS :739-741 — the passthrough: <= 16 units → the
+    // ORIGINAL string (NOT the join — probe S6).
+    if units.len() <= 16 {
+        return original.to_string();
+    }
+    // JS :742-743 — kept = 16 - 1; head = Math.ceil(kept / 2).
+    let kept: usize = 16 - 1;
+    let head: usize = kept.div_ceil(2);
+    // JS :745-749 — head-join + ELLIPSIS + tail-join from
+    // units.length - (kept - head).
+    let tail_start = units.len() - (kept - head);
+    let head_joined: String = units[..head].join("");
+    let tail_joined: String = units[tail_start..].join("");
+    format!("{head_joined}\u{2026}{tail_joined}")
+}
