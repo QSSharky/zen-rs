@@ -3,7 +3,9 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //
 // Changed: clean-room Rust rewrite; no original code copied.
+pub mod css_ops;
 pub mod lib;
 pub mod tests;
 
+pub use css_ops::{css_value, TokenValue};
 pub use lib::ZenTokens;

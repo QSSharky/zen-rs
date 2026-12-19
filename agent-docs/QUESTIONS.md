@@ -20,7 +20,7 @@ default, допущение явно фиксируется в доках/код
 
 ---
 
-Открытых вопросов: 14 (B349×2 + B350×1 + B351×1 + B352×1 + B353×1 + B354×1 + B355×1 + B356×1 + B357×1 + B358×1 + B359×1 + B360×1 + B361×1 — формы-решения с уже действующими консервативными default'ами; блоки ниже счётчика, в секцию «Закрытые» после утреннего разбора).
+Открытых вопросов: 15 (B349×2 + B350×1 + B351×1 + B352×1 + B353×1 + B354×1 + B355×1 + B356×1 + B357×1 + B358×1 + B359×1 + B360×1 + B361×1 + B362×1 — формы-решения с уже действующими консервативными default'ами; блоки ниже счётчика, в секцию «Закрытые» после утреннего разбора).
 
 
 ## [2026-12-19 20:50, B349] Форма входа sanitize_mod_name: Option<&str> vs &str (null-кварк «aName?.»)
@@ -116,6 +116,14 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: утренний просмотр коллизионной дисциплины commit (п.1) + формы carrier'а Undefined-ноги; откат — из R1-бэкапа /tmp/opencode/pre_B361_20261219_2305.
 - Альтернативы: (1) ОТКЛОНЁН solo-порт commit (минимум-пара правило); (2) ОТКЛОНЁН перенос commit в lib.rs (B359/B360 ops-прецедент: новый window_ops.rs, lib.rs не тронут); (3) host-injected map порогов — ОТКЛОНЁН (литералы port-owned); (4) зеркалирование JS-мутации this.value/event — ОТКЛОНЁН (written-state-возврат carrier'а — конвенция миссии); (5) переименование commit в module-prefixed имя — ОТКЛОНЁН (rule 17: канон на ГОЛОВЕ очереди — Q2175 строка 867 < сестёр 1460+).
 - Коллизионная дисциплина commit (эмпирика): имя «commit» ×5 в очереди (Q2175 + ZenWelcome-сёстры Q3181/Q3187/Q3190/Q3192). Механика (B122-урок): find_citation проверяется РАНО до collision-ветки → тест-цитата :93 + doc-claim подтверждают Q2175; сёстры — sim-ветка: их тела DOM (querySelector/checked/installAddons) против чистого селектора → ratio < 0.60 с большим запасом → не подтверждаются. ЭМПИРИКА АУДИТА: Q2175 DONE, все 4 сестры NOT_STARTED, ложный DONE=0 — дисциплина сработала с первого прогона.
+
+
+## [2026-12-19 23:16, B362] Кросс-модульная пара №3: cssValue (light-dark форматтер, port-owned carrier) + elementsToDisable (6 VERBATIM command-ID) (5 пунктов)
+- Контекст: пул 179 нетриажированных исчерпан доисследованием (читались ВСЕ тела s<=9): внутрифайловой чистой пары нет — ZenSpaceCreation чистый остаток = {elementsToDisable} (disconnectedCallback Q2605 ОТКЛОНЁН armed-hazard: имя ×18 в очереди + pub fn disconnected_callback УЖЕ в 3 местах + root-glob-коллизия + sim-риск для 7 NS-сестёр — класс Q1011/B360); tokens = {cssValue}. Solo-порт нарушает минимум-пару → кросс-модульная группа №3 из двух чистых превращений. Прочие отклонения доисследования: finishSetup/handleZenWorkspacesChange (FFI/async), log Q0957 (console FFI + имя коллизирует с Q2635 DONE), handleEvent (dynamic-dispatch класс), flatMap Q3040 (FN_RE), disconnectObserver/destroy (MutationObserver), refresh/finish/onPaneShown/getShare/clearTimer/readStylesheet/isSplitViewLabel/movingElements (FFI/DOM/B359-семьи).
+- Выбранный default: (1) css_value — carrier TokenValue{Plain(&str)|Theme{light,dark}} (host-extract typeof-проверка :86); тема-нога → «light-dark(light, dark)» VERBATIM (шаблон :87 — дефис + запятая-ПРОБЕЛ; БЕЗ escaping); plain-нога → as-is (:89). Швы reduce: token → value (оригинал читает ТОЛЬКО .value). Дом: НОВЫЙ tokens/css_ops.rs (ops-прецедент B359/B360/B361; lib.rs ZenTokens не тронут). (2) elements_to_disable — Vec<&'static str> НОВЫЙ на каждый вызов (JS `return [...]` — fresh-семантика мутабельного массива — caller-owned); 6 VERBATIM command-ID в порядке оригинала (:29-34); static-конвенция DROPPED (B171). Дом: НОВЫЙ spaces/space_creation.rs (class-name-паттерн add_swipe/spaces_swipe).
+- Что нужно для решения: утренний просмотр формы кросс-модульной пары №3 + port-owned command-ID; откат — из R1-бэкапа /tmp/opencode/pre_B362_20261219_2312.
+- Альтернативы: (1) ОТКЛОНЁН solo-порт (минимум-пара правило); (2) ОТКЛОНЁН disconnectedCallback Q2605 в пару (armed-hazard — см. контекст); (3) host-injected command-ID (2 cmd_newNavigator* — Gecko-команды) — ОТКЛОНЁН (идентификаторы, НЕ значения — класс B359 header-имён «x-secret-key»); (4) &'static [&'static str; 6] возврат — ОТКЛОНЁН (JS-семантика fresh-мутабельного массива — Vec вернее); (5) typeof-шов тремя строками (value/light/dark) — ОТКЛОНЁН (tagged carrier Oneof вернее типу original'а).
+- Квирки cssValue (записаны, НЕ зеркалируются): typeof null === «object» — JS null-значение попало бы в theme-ногу в TypeError (порт-домен исключает null — carrier без null-варианта); number-значения (:89 возвращает сырое число) — хост строифицирует на шве; пустые light/dark → «light-dark(, )» (интерполяция без guard'ов — пины V4/V6).
 
 
 ## Закрытые

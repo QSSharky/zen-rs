@@ -27,6 +27,7 @@ pub mod paint_pipeline;
 pub mod picker_actions;
 pub mod popup_listeners;
 pub mod scrollbox;
+pub mod space_creation;
 pub mod space_element;
 pub mod space_icons;
 pub mod spaces_swipe;
@@ -118,6 +119,7 @@ pub use picker_actions::{
 };
 pub use popup_listeners::{add_popup_listeners, PopupListenerRegistration, PopupListeners};
 pub use scrollbox::{active_scrollbox, ActiveWorkspaceElement, Scrollbox};
+pub use space_creation::elements_to_disable;
 // `space_element::handle_event` is deliberately NOT flat
 // re-exported: the name collides with the boosts module's flat
 // re-export (`handle_event` from `zap_overlay_ops`,
