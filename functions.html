@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1159</span> <span class="badge pending">NOT_STARTED 1674</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1160</span> <span class="badge pending">NOT_STARTED 1673</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -397,7 +397,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0731</td><td>windowIsActive</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:43</td><td>43</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0732</td><td>foreachWindowAsActive</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:47</td><td>47</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0733</td><td>forEachWindow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:54</td><td>54</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0734</td><td>forEachWindowSync</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:67</td><td>67</td><td>easy</td><td>-</td></tr>
+<tr><td>Q0734</td><td>forEachWindowSync</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:67</td><td>67</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0735</td><td>getCurrentURLs</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:105</td><td>105</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0736</td><td>titleOf</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:106</td><td>106</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0737</td><td>exposableURIOf</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:107</td><td>107</td><td>medium</td><td>-</td></tr>
