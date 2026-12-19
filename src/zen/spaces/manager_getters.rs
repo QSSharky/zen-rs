@@ -1647,3 +1647,93 @@ pub fn is_bookmark_in_another_workspace(
     // workspace and not in the active one.
     is_in_other && !is_in_active
 }
+
+// --- B383: Q2699 saveWorkspace (ZenSpaceManager.mjs:1472) ---
+
+/// Clean-room port: the workspace-cache save with insert-position
+/// options (`saveWorkspace(workspaceData, {insertAfterId,
+/// insertBeforeId})`, `src/zen/spaces/ZenSpaceManager.mjs:1472-1500`,
+/// Q2699 — size 26; POOL-FILTER RECONSIDERATION #3 batch — B383
+/// step-0 triage of the ZenSpaceManager size>20 tier: changeWorkspace
+/// Q2726 (async + Promise.withResolvers state machine) and
+/// changeWorkspaceFromCommandLine Q2725 (async + promiseInitialized +
+/// state mutation) REJECTED): the falsy-guard fast path (:1476-1478 —
+/// `privateWindowOrDisabled` -> return, NO propagate); the uuid
+/// lookup (:1480-1482 — findIndex by `ws.uuid === workspaceData.uuid`);
+/// the two insert-id lookups (:1483-1488 — EACH gated by the JS
+/// FALSY test `insertBeforeId ? ... : -1` — "" is falsy -> absent);
+/// the FOUR-branch priority (:1489-1497 — REPLACE-in-place FIRST,
+/// then insert-BEFORE at the found index, then insert-AFTER at
+/// after+1, then push); the propagate seam LAST (:1499 —
+/// `#propagateWorkspaceData()`, called exactly once and only when the
+/// guard passed). CARRIER (B380 precedent — the port takes its OWN
+/// minimal carrier): `(uuid, entry)` GENERIC pairs — the entry is
+/// OPAQUE to this function (only the uuid is read for identity; the
+/// house has generic ports — Theme<T>, ChangeListener<T> — and the
+/// (u64, Option) tuple-carrier precedent at :983). CALLER-OWNED
+/// CACHE: the host passes its workspace list as `&mut` (the
+/// change_listeners.rs:30 / gradient_generator.rs:132 / :983
+/// precedent). QUIRKS (recorded, NOT fixed): (1) the falsy gate on
+/// the insert ids — the port mirrors it with the empty-string filter
+/// (None AND Some("") both model "absent" — probe P7); (2) REPLACE
+/// beats the insert ids (:1489 — the index leg is the FIRST branch —
+/// probe P6); (3) insert-BEFORE beats insert-AFTER when both are
+/// found (:1491-1494 — the else-if order — probe P12); (4)
+/// insert-after-the-LAST position appends (splice(len, 0, x) ==
+/// push — probe P9); (5) the guard skips BOTH the mutation AND the
+/// propagate (probe P1); (6) the leading-`#` of the seam is dropped
+/// (the B171 precedent); (7) a method WITHOUT struct-state beyond
+/// the host-extracted guard read -> plain fn (the B360 convention).
+/// Probe b383_probe.js 12/12 ALL PASS (pins P1-P12).
+pub fn save_workspace<T>(
+    workspace_data: (String, T),
+    insert_after_id: Option<&str>,
+    insert_before_id: Option<&str>,
+    private_window_or_disabled: bool,
+    workspaces: &mut Vec<(String, T)>,
+    propagate_workspace_data: impl FnOnce(),
+) {
+    // JS :1476-1478 — if (this.privateWindowOrDisabled) { return; }
+    // — the GUARD-FIRST leg: NO mutation, NO propagate (probe P1).
+    if private_window_or_disabled {
+        return;
+    }
+    // JS :1479 — const workspacesData = this._workspaceCache; — the
+    // caller-owned cache (the &mut parameter).
+    // JS :1480-1482 — const index = workspacesData.findIndex(ws =>
+    // ws.uuid === workspaceData.uuid);
+    let index = workspaces
+        .iter()
+        .position(|(uuid, _)| uuid == &workspace_data.0);
+    // JS :1483-1485 — const insertBeforeIndex = insertBeforeId
+    // ? workspacesData.findIndex(...) : -1; — the FALSY gate:
+    // None AND Some("") both model "absent" (probe P7).
+    let insert_before_index = insert_before_id
+        .filter(|id| !id.is_empty())
+        .and_then(|id| workspaces.iter().position(|(uuid, _)| uuid == id));
+    // JS :1486-1488 — the same falsy gate for insertAfterId.
+    let insert_after_index = insert_after_id
+        .filter(|id| !id.is_empty())
+        .and_then(|id| workspaces.iter().position(|(uuid, _)| uuid == id));
+    // JS :1489-1497 — the FOUR-branch priority: replace FIRST,
+    // then insert-before, then insert-after, then push.
+    if let Some(index) = index {
+        // JS :1490 — workspacesData[index] = workspaceData;
+        workspaces[index] = workspace_data;
+    } else if let Some(before) = insert_before_index {
+        // JS :1492 — workspacesData.splice(insertBeforeIndex, 0,
+        // workspaceData);
+        workspaces.insert(before, workspace_data);
+    } else if let Some(after) = insert_after_index {
+        // JS :1494 — workspacesData.splice(insertAfterIndex + 1, 0,
+        // workspaceData); — after+1; the LAST position appends
+        // (probe P9; the position is always < len — no overflow).
+        workspaces.insert(after + 1, workspace_data);
+    } else {
+        // JS :1496 — workspacesData.push(workspaceData);
+        workspaces.push(workspace_data);
+    }
+    // JS :1499 — this.#propagateWorkspaceData(); — LAST, exactly
+    // once, only when the guard passed (probe P10).
+    propagate_workspace_data();
+}

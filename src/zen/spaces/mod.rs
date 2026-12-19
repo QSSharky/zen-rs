@@ -83,12 +83,12 @@ pub use manager_getters::{
     initialize_workspace_navigation, is_bookmark_in_another_workspace, is_changing_workspace,
     is_private_window, is_workspace_active, move_tab_to_workspace, observer_function,
     pinned_tab_count, pinned_tabs_container, private_window_or_disabled,
-    reorganize_tabs_after_welcome, resolve_workspace_from_clistring, session_restore_anchor,
-    set_animating_background, settle_adopted_tabs, should_animate_essentials, should_close_window,
-    should_show_containers, space_container_id, tabbox_children, tabbox_children_without_empty,
-    unload_all_other_workspaces, unload_workspace, update_all_tabs_containers, workspace_element,
-    workspace_enabled, workspace_has_icon, CliWorkspaceCandidate, SessionStoreSpace,
-    WorkspaceIdInput,
+    reorganize_tabs_after_welcome, resolve_workspace_from_clistring, save_workspace,
+    session_restore_anchor, set_animating_background, settle_adopted_tabs,
+    should_animate_essentials, should_close_window, should_show_containers, space_container_id,
+    tabbox_children, tabbox_children_without_empty, unload_all_other_workspaces, unload_workspace,
+    update_all_tabs_containers, workspace_element, workspace_enabled, workspace_has_icon,
+    CliWorkspaceCandidate, SessionStoreSpace, WorkspaceIdInput,
 };
 // `manager_getters::log` is deliberately NOT flat re-exported: the
 // name collides with the common module's flat re-export (`log` from
