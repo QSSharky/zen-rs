@@ -140,3 +140,131 @@ pub fn top_browsing_context(get_top: impl FnOnce() -> Option<u64>) -> Option<u64
     // host resolves the chain; the port forwards the Option.
     get_top()
 }
+
+// B366: the connected PGO boost pair (call-graph): Q0912 boost
+// (:505) DELEGATES to Q0913 clearBoost (:514); appended at the
+// end of the file (zero line shift — the module pattern). The
+// three bc boost properties mirror as ZenBoostsState (the host
+// owns the DOM-side top browsing context — the Q0910 seam);
+// the async settle legs (:513/:515) ride as the TWICE-called
+// seam (impl Fn — the FnOnce contract cannot allow two calls).
+// The accent/BOOST_ACCENTS consts are REUSED (Q0879 DONE).
+// Clean-room ports; no original code copied. Probe:
+// /tmp/opencode/b366_probe.js (18/18).
+
+/// Clean-room mirror of the three browsing-context boost
+/// properties the PGO trainer writes (original `boost` :510-512
+/// / `clearBoost` :523-525 — the DOM-side state lives on the
+/// top browsing context; the `#topBrowsingContext` presence is
+/// the already-ported Q0910 seam).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ZenBoostsState {
+    /// JS :510/:523 — bc.zenBoostsData (the packed accent u32
+    /// / 0 — the accent values exceed i32::MAX, u32 is honest).
+    pub zen_boosts_data: u32,
+    /// JS :511/:524 — bc.zenBoostsComplementaryRotation
+    /// ((i * 37) % 360 / 0).
+    pub zen_boosts_complementary_rotation: i32,
+    /// JS :512/:525 — bc.isZenBoostsInverted (i % 2 === 1 /
+    /// false).
+    pub is_zen_boosts_inverted: bool,
+}
+
+/// Clean-room port: the PGO boost clear (`#clearBoost()`,
+/// `src/zen/common/sys/ZenPGOTraining.sys.mjs:518-526`, Q0913
+/// — size 9): the guard `if (!bc)` (:520-522) skips ALL THREE
+/// writes; otherwise :523-525 — zenBoostsData = 0,
+/// zenBoostsComplementaryRotation = 0, isZenBoostsInverted =
+/// false (all unconditional after the guard — no partial write
+/// path exists). The host seam extracts the browsing-context
+/// presence (`#topBrowsingContext` — the Q0910 seam); the state
+/// mirror rides as &mut (the is_hidden setter precedent —
+/// structured here because there are THREE fields). QUIRK
+/// (recorded, not mirrored-away): the guard is per-call, not
+/// sticky (probe C6). The WRITTEN-STATE return (the B361 step
+/// precedent — observability): None on the guard, Some(the
+/// written zero state) on the pass; the JS answers undefined
+/// (recorded). Probe b366_probe.js 18/18 (pins C1-C6).
+pub fn clear_boost(
+    has_browsing_context: bool,
+    state: &mut ZenBoostsState,
+) -> Option<ZenBoostsState> {
+    // JS :520-522 — if (!bc) { return; } — the guard skips all
+    // three writes (probe C1).
+    if !has_browsing_context {
+        return None;
+    }
+    // JS :523 — bc.zenBoostsData = 0;
+    state.zen_boosts_data = 0;
+    // JS :524 — bc.zenBoostsComplementaryRotation = 0;
+    state.zen_boosts_complementary_rotation = 0;
+    // JS :525 — bc.isZenBoostsInverted = false;
+    state.is_zen_boosts_inverted = false;
+    // The written state answers (the written-state convention).
+    Some(ZenBoostsState {
+        zen_boosts_data: 0,
+        zen_boosts_complementary_rotation: 0,
+        is_zen_boosts_inverted: false,
+    })
+}
+
+/// Clean-room port: the PGO boost exercise (`async #boost(i)`,
+/// `src/zen/common/sys/ZenPGOTraining.sys.mjs:505-516`, Q0912
+/// — size 12): the guard `if (!bc)` (:507-509) skips the
+/// writes AND both settle legs AND the clearBoost delegation;
+/// otherwise :510-512 — the accent from BOOST_ACCENTS[i % len]
+/// (the EXISTING const — Q0879), the rotation (i * 37) % 360
+/// (VERBATIM 37/360), the inversion i % 2 === 1 (VERBATIM 2);
+/// then settle(6) (:513 VERBATIM 6) -> the clear_boost
+/// delegation (:514 — its own guard re-checks; the &mut
+/// auto-reborrows) -> settle(6) (:515). The settle seam is
+/// called TWICE — impl Fn (the FnOnce contract cannot allow
+/// two calls). QUIRKS (recorded, not mirrored-away): the
+/// transient boost values are CLEARED by the delegation before
+/// the final settle — the final state is always the cleared
+/// one (probe B6); i is the host step counter (usize — the
+/// step loop :240 `step: i => this.#boost(i)` is non-negative;
+/// the JS negative index -> undefined is NOT mirrored). The
+/// WRITTEN-STATE return (the B361 step precedent —
+/// observability): None on the guard, Some(the transient
+/// accent/rotation/inversion the writes produced — WITHOUT it
+/// the transient values are UNOBSERVABLE Rust-side: the
+/// settle seam cannot read the state, the borrow forbids it);
+/// the JS answers undefined (recorded). The async legs ride as
+/// seams (the host handles the await). Probe b366_probe.js
+/// 18/18 (pins B1-B8, W1-W3).
+pub fn boost(
+    i: usize,
+    has_browsing_context: bool,
+    state: &mut ZenBoostsState,
+    settle: impl Fn(i32),
+) -> Option<ZenBoostsState> {
+    // JS :507-509 — if (!bc) { return; } — the guard skips the
+    // writes, BOTH settle legs and the delegation (probe B1).
+    if !has_browsing_context {
+        return None;
+    }
+    // JS :510 — bc.zenBoostsData = BOOST_ACCENTS[i %
+    // BOOST_ACCENTS.length]; — the EXISTING const (Q0879).
+    state.zen_boosts_data = BOOST_ACCENTS[i % BOOST_ACCENTS.len()];
+    // JS :511 — bc.zenBoostsComplementaryRotation = (i * 37) %
+    // 360; — VERBATIM 37/360.
+    state.zen_boosts_complementary_rotation = ((i * 37) % 360) as i32;
+    // JS :512 — bc.isZenBoostsInverted = i % 2 === 1; —
+    // VERBATIM 2.
+    state.is_zen_boosts_inverted = i % 2 == 1;
+    // The transient written state answers (the written-state
+    // convention — the B361 step precedent; the snapshot is
+    // taken BEFORE the settle/clear legs).
+    let written = *state;
+    // JS :513 — await this.#settle(6); — the async seam
+    // (VERBATIM 6).
+    settle(6);
+    // JS :514 — this.#clearBoost(); — the delegation (its own
+    // guard re-fetches bc — the same presence; the &mut
+    // auto-reborrows; the return is ignored host-side).
+    clear_boost(has_browsing_context, state);
+    // JS :515 — await this.#settle(6);
+    settle(6);
+    Some(written)
+}

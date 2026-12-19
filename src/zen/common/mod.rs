@@ -59,8 +59,8 @@ pub use multi_window::{browsers, for_each_window_sync, WindowCarrier, ZenMultiWi
 // attribution use. `browsers` (Q0728) is collision-free and IS
 // re-exported.)
 pub use pgo_training::{
-    accent, command, enter_compact_mode, leave_compact_mode, log, now, page, toggle_compact_mode,
-    top_browsing_context, BOOST_ACCENTS, PGO_LOG_PREFIX,
+    accent, boost, clear_boost, command, enter_compact_mode, leave_compact_mode, log, now, page,
+    toggle_compact_mode, top_browsing_context, ZenBoostsState, BOOST_ACCENTS, PGO_LOG_PREFIX,
 };
 pub use popup_tracking::{
     add_popup_tracking_attribute, remove_popup_tracking_attribute, PopupElement,
