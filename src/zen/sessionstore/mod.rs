@@ -7,10 +7,16 @@ pub mod zen_session_manager;
 pub mod zen_window_sync;
 pub mod zen_window_sync_handlers;
 
+// B328: four restore-chain names flat re-exported (unique repo-wide);
+// `log` (Q2059, zen_session_manager) is NOT flat — the same zen:: glob
+// collision as Q2099 below (canonical
+// `zen::sessionstore::zen_session_manager::log`).
 pub use zen_session_manager::{
-    backup_folder_path, data, data_without_cloning, debounce_regeneration, is_better_tab_data,
-    is_blank_tab_data, set_data, should_collect_tab, sidebar_without_cloning, store_file_path,
-    SidebarDataTypeError, SidebarDataValue, TabDataParts, ZenSessionManager, ZenSidebarObject,
+    backup_folder_path, data, data_without_cloning, debounce_regeneration, filter_unpinned_tabs,
+    is_better_tab_data, is_blank_tab_data, on_restoring_closed_window, set_data,
+    should_collect_tab, should_restore_from_crash, should_restore_only_pinned,
+    sidebar_without_cloning, store_file_path, SidebarDataTypeError, SidebarDataValue, TabDataParts,
+    WindowDataParts, WindowGroupParts, WindowTabParts, ZenSessionManager, ZenSidebarObject,
     ZenSidebarState,
 };
 pub use zen_window_sync::{
@@ -39,6 +45,8 @@ pub use zen_window_sync_handlers::{
 // module's `uninit` and the common module's `log` (pgo_training,
 // src/zen/common/mod.rs). Canonical paths:
 // `zen::sessionstore::zen_window_sync::{init, uninit, log}`.
+// B328 adds the same rule for the session manager's `log` (Q2059):
+// canonical `zen::sessionstore::zen_session_manager::log`.
 
 /// `SessionStore.promiseAllWindowsRestored` clean-room no-op core (no Firefox SessionStore).
 pub struct SessionStore;

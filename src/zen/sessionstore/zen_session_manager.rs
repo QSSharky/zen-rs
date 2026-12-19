@@ -271,3 +271,210 @@ pub fn is_better_tab_data(candidate: &TabDataParts, kept: &TabDataParts) -> bool
     }
     candidate.zen_is_active_tab
 }
+
+// --- B328: restore-decision chain (Q2059/Q2066/Q2067/Q2075/Q2076) ---
+
+/// The `LAST_BUILD_ID_PREF` constant (`ZenSessionManager.sys.mjs:51`),
+/// VERBATIM: the pref key the build-id branch reads and writes.
+const LAST_BUILD_ID_PREF: &str = "zen.session-store.last-build-id";
+
+/// The `BROWSER_STARTUP_RESUME_SESSION` constant
+/// (`ZenSessionManager.sys.mjs:54`), VERBATIM: the startup-page value
+/// that means "resume the session" (compared with `!==` at :337).
+const BROWSER_STARTUP_RESUME_SESSION: i64 = 3;
+
+/// The log prefix literal (`ZenSessionManager.sys.mjs:126`), VERBATIM
+/// with its trailing colon and NO trailing space: the first element of
+/// every gated emit (probe `log:colon` / `log:no-join`).
+const SESSION_LOG_PREFIX: &str = "ZenSessionManager:";
+
+/// Clean-room carrier for the window-data object the OCW/FUT pair
+/// consumes (`ZenSessionManager.sys.mjs:560-578`, Q2075/Q2076).
+/// Host-extracted: only the two `pinned` truthiness fields and the
+/// groups presence are modelled. Extraction contract, pinned by probe
+/// b328_probe.js (47/47): (1) `tabs` is REQUIRED — at the :955
+/// call-site the original assigns `newWindow.tabs` at :941 just
+/// before, and at the :563 OCW guard an undefined `tabs` and an
+/// empty one are BOTH falsy (the filter is unreachable behind the
+/// guard), so the host maps undefined-tabs to the empty vec
+/// (probe `ocw:undef-tabs` / `ocw:empty-tabs`); (2) `groups: Option`
+/// models the `?.` hop at :576 — `None` stands for undefined AND
+/// for a missing key (the original's `aWindow.groups = undefined`
+/// assignment creates the key with undefined, probe
+/// `ocw:groups-undef-key`; value semantics collapse both);
+/// (3) `Some(vec![])` stays `Some(vec![])` after filtering — an
+/// empty array is NOT undefined (probe `ocw:groups-empty`).
+#[derive(Clone, Debug)]
+pub struct WindowDataParts {
+    pub tabs: Vec<WindowTabParts>,
+    pub groups: Option<Vec<WindowGroupParts>>,
+}
+
+/// Clean-room carrier part: one tab of `WindowDataParts` — the only
+/// field FUT reads is `pinned` (:575).
+#[derive(Clone, Debug)]
+pub struct WindowTabParts {
+    pub pinned: bool,
+}
+
+/// Clean-room carrier part: one group of `WindowDataParts` — the only
+/// field FUT reads is `pinned` (:576).
+#[derive(Clone, Debug)]
+pub struct WindowGroupParts {
+    pub pinned: bool,
+}
+
+/// Clean-room port: the debug logger (`log`,
+/// `ZenSessionManager.sys.mjs:123-129`, Q2059). `if (lazy.gShouldLog)
+/// { console.debug("ZenSessionManager:", ...args); }` — the flag
+/// guard, the VERBATIM prefix `ZenSessionManager:` (trailing colon,
+/// no trailing space) and the SPREAD args in order, each as its own
+/// element (probe `log:off` / `log:empty` / `log:order` /
+/// `log:no-join`). SHAPE precedent: the Q2099 `zen_window_sync::log`
+/// (same guard+prefix+spread structure) and the Q2635
+/// `manager_getters::log`. `lazy.gShouldLog` is the host-side bool;
+/// the console is the emit seam. NOTE: deliberately NOT flat
+/// re-exported — the name collides at the zen:: glob level (the B121/
+/// B172 precedent) with the common module's flat `log`
+/// (pgo_training); canonical path
+/// `zen::sessionstore::zen_session_manager::log`.
+pub fn log(g_should_log: bool, args: &[&str], emit: impl FnOnce(Vec<String>)) {
+    // JS: if (lazy.gShouldLog) {
+    //       console.debug("ZenSessionManager:", ...args);
+    //     }
+    if g_should_log {
+        // JS: the prefix literal — VERBATIM (trailing colon, no space).
+        let mut payload = vec![SESSION_LOG_PREFIX.to_string()];
+        // JS: `...args` — the spread preserves the argument order.
+        payload.extend(args.iter().map(|&arg| arg.to_string()));
+        emit(payload);
+    }
+}
+
+/// Clean-room port: the restore-only-pinned decision
+/// (`#shouldRestoreOnlyPinned` getter,
+/// `ZenSessionManager.sys.mjs:318-340`, Q2066). The build-id compare
+/// (:322, STRICT `!==`) DOMINATES: when the build id changed, the
+/// getter LOGS first (:325-331, message VERBATIM, payload object with
+/// the `buildId`/`lastBuildId` keys), then WRITES the pref (:332,
+/// the NEW build id — not the old one), then answers false (:333) —
+/// the startup pref and the private-browsing flag are NEVER read on
+/// this branch (early return; the reads are pure, so the host
+/// pre-reads are unobservable — probe
+/// `srop:changed-startup-irrelevant`). Unchanged: `startupPage
+/// !== 3 || permanentPrivateBrowsing` (:336-339) — the `||`
+/// short-circuit hides the second read behind a true first operand
+/// (again pure reads; probe `srop:equal-other-ppb`). Host-extracted:
+/// `build_id` = `Services.appinfo.platformBuildID`, `last_build_id` =
+/// `getStringPref(LAST_BUILD_ID_PREF, "")`, `startup_page` =
+/// `getIntPref("browser.startup.page", 1)`, `permanent_private_browsing`
+/// = `lazy.PrivateBrowsingUtils.permanentPrivateBrowsing` — all pure
+/// reads. The `this.log` call is the `log_call` seam: it carries the
+/// message and the payload as verbatim key-value pairs — the gShouldLog
+/// GATE and the platform object serialization are the host's at
+/// wiring time (clean-room cannot pin `console.debug` object
+/// inspection; FINDINGS). `write_last_build_id` models the
+/// `setStringPref(LAST_BUILD_ID_PREF, buildId)` side effect and
+/// carries BOTH the pref key and the value, so the port names the
+/// pref itself (:51 VERBATIM) and the tests pin it. Quirks pinned by
+/// probe b328_probe.js (47/47).
+pub fn should_restore_only_pinned(
+    build_id: &str,
+    last_build_id: &str,
+    startup_page: i64,
+    permanent_private_browsing: bool,
+    log_call: impl FnOnce(&str, &[(&'static str, &str)]),
+    write_last_build_id: impl FnOnce(&str, &str),
+) -> bool {
+    // JS: let buildIdChanged = buildId !== lastBuildId; (:322)
+    if build_id != last_build_id {
+        // JS: this.log("Build ID has changed...", {buildId, lastBuildId}); (:325-331)
+        log_call(
+            "Build ID has changed since last session, not restoring only pinned tabs",
+            &[("buildId", build_id), ("lastBuildId", last_build_id)],
+        );
+        // JS: Services.prefs.setStringPref(LAST_BUILD_ID_PREF, buildId); (:332)
+        write_last_build_id(LAST_BUILD_ID_PREF, build_id);
+        // JS: return false; (:333)
+        return false;
+    }
+    // JS: getIntPref("browser.startup.page", 1) !== 3 || permanentPrivateBrowsing (:336-339)
+    startup_page != BROWSER_STARTUP_RESUME_SESSION || permanent_private_browsing
+}
+
+/// Clean-room port: the crash-restore decision
+/// (`#shouldRestoreFromCrash` getter,
+/// `ZenSessionManager.sys.mjs:342-347`, Q2067). The plain
+/// conjunction `lazy.SessionStartup.previousSessionCrashed &&
+/// Services.prefs.getBoolPref("browser.sessionstore.resume_from_crash")`
+/// — both operands are pure reads, host-extracted as bools (the `&&`
+/// short-circuit skips the pref read behind a false first operand,
+/// unobservable). Sibling bond: onCrashCheckpoints (:432-433)
+/// consumes BOTH getters in ONE condition (`#shouldRestoreOnlyPinned
+/// && !#shouldRestoreFromCrash`) — the pair is the restore-decision
+/// family; this port is the trivial half. Quirks pinned by probe
+/// b328_probe.js (47/47): full truth table.
+#[must_use]
+pub fn should_restore_from_crash(
+    previous_session_crashed: bool,
+    resume_from_crash_pref: bool,
+) -> bool {
+    // JS: return previousSessionCrashed && resumeFromCrashPref; (:344-346)
+    previous_session_crashed && resume_from_crash_pref
+}
+
+/// Clean-room port: the closed-window restore entry
+/// (`onRestoringClosedWindow`,
+/// `ZenSessionManager.sys.mjs:560-567`, Q2075). The guard
+/// (`#shouldRestoreOnlyPinned && aWinData?.tabs?.length`, :563)
+/// evaluates the getter FIRST — its side effects (log + pref write)
+/// fire before this port's body, so the getter result is the
+/// host-extracted `should_restore_only_pinned` bool (the host calls
+/// the Q2066 port first, same order). The `?.` hops: a missing
+/// window-data or an undefined `tabs` is falsy → skip (probe
+/// `ocw:undef-win` / `ocw:undef-tabs`); an empty `tabs` (length 0)
+/// is equally falsy (probe `ocw:empty-tabs`). On pass: the log
+/// message VERBATIM (:564) THEN the filter (:565) — the order is
+/// pinned (probe `ocw:one-pinned-seq`). The filter is the Q2076
+/// port called directly (in-module, B326 precedent). See gh-12307
+/// in the original's comment. Quirks pinned by probe b328_probe.js
+/// (47/47).
+pub fn on_restoring_closed_window(
+    should_restore_only_pinned: bool,
+    win_data: Option<&mut WindowDataParts>,
+    log_call: impl FnOnce(&str),
+) {
+    // JS: if (this.#shouldRestoreOnlyPinned && aWinData?.tabs?.length) { (:563)
+    if should_restore_only_pinned && win_data.as_ref().is_some_and(|w| !w.tabs.is_empty()) {
+        // JS: this.log("Restoring only pinned tabs for closed window"); (:564)
+        log_call("Restoring only pinned tabs for closed window");
+        // JS: this.#filterUnpinnedTabs(aWinData); (:565)
+        if let Some(w) = win_data {
+            filter_unpinned_tabs(w);
+        }
+    }
+}
+
+/// Clean-room port: the unpinned-tab filter (`#filterUnpinnedTabs`,
+/// `ZenSessionManager.sys.mjs:574-578`, Q2076). `aWindow.tabs =
+/// aWindow.tabs.filter(tab => tab.pinned)` (:575) — NO `?.`: the
+/// original THROWS on undefined tabs; both call sites guarantee
+/// presence (:941 assigns before the :955 call; the :563 OCW guard
+/// hides the empty/undefined case), hence the required carrier vec.
+/// `aWindow.groups = aWindow.groups?.filter(group => group.pinned)`
+/// (:576) — the `?.` hop: undefined groups short-circuits to
+/// undefined and the assignment is a no-op (probe
+/// `ocw:groups-undef-value`); an EMPTY groups array filters to
+/// empty — staying an array, NOT undefined (probe
+/// `ocw:groups-empty`). Stable order preserved (probe
+/// `ocw:mixed-tabs`). The :955 call-site guard is the SROP flag
+/// ALONE (no tabs check — tabs is assigned at :941). Quirks pinned
+/// by probe b328_probe.js (47/47).
+pub fn filter_unpinned_tabs(win_data: &mut WindowDataParts) {
+    // JS: aWindow.tabs = aWindow.tabs.filter(tab => tab.pinned); (:575)
+    win_data.tabs.retain(|tab| tab.pinned);
+    // JS: aWindow.groups = aWindow.groups?.filter(group => group.pinned); (:576)
+    if let Some(groups) = win_data.groups.as_mut() {
+        groups.retain(|group| group.pinned);
+    }
+}
