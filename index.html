@@ -42,7 +42,7 @@ svg { max-width:100%; height:auto; }
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="766" viewBox="0 0 1200 766" font-family="ui-monospace,Menlo,Consolas,monospace">
 <rect width="1200" height="766" fill="#0d1117"/>
 <defs><pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#21262d"/><line x1="0" y1="0" x2="0" y2="6" stroke="#30363d" stroke-width="2"/></pattern></defs>
-<text x="10" y="30" fill="#ffffff" font-size="20" font-weight="bold">Function queue: 40.84% (1157/2833)</text>
+<text x="10" y="30" fill="#ffffff" font-size="20" font-weight="bold">Function queue: 40.91% (1159/2833)</text>
 <text x="10" y="50" fill="#8b949e" font-size="12">green = DONE · hatched = NOT_STARTED · cell area = functions per module · small modules in the grid below</text>
 <text x="10" y="65" fill="#d29922" font-size="10.5">Note: the DONE drop on 13.12 is an audit correction (false DONE rows revoked), not a regression.</text>
 <g>
@@ -305,10 +305,10 @@ svg { max-width:100%; height:auto; }
 </g>
 <g>
 <rect x="603.0" y="728.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
-<rect x="603.0" y="728.0" width="16.0" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="603.0" y="728.0" width="47.9" height="26" fill="#2ea043" opacity="0.55"/>
 <rect x="603.0" y="728.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
-<text x="608.0" y="746.0" fill="#ffffff" font-size="9">common/actors · 1/12</text>
-<rect class="hit" x="603.0" y="728.0" width="191.7" height="26.0" fill="transparent" data-tip="zen/common/actors: 1/12 done (8.3%)"/>
+<text x="608.0" y="746.0" fill="#ffffff" font-size="9">common/actors · 3/12</text>
+<rect class="hit" x="603.0" y="728.0" width="191.7" height="26.0" fill="transparent" data-tip="zen/common/actors: 3/12 done (25.0%)"/>
 </g>
 <g>
 <rect x="800.7" y="728.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
@@ -387,19 +387,19 @@ svg { max-width:100%; height:auto; }
 <tr><td>browser/components/preferences</td><td><div class="mini"><div style="width:100.0%"></div></div></td><td>15</td><td>15</td><td>100.0%</td></tr>
 <tr><td>zen/mods/actors</td><td><div class="mini"><div style="width:35.7%"></div></div></td><td>5</td><td>14</td><td>35.7%</td></tr>
 <tr><td>zen/window-drag/actors</td><td><div class="mini"><div style="width:28.6%"></div></div></td><td>4</td><td>14</td><td>28.6%</td></tr>
-<tr><td>zen/common/actors</td><td><div class="mini"><div style="width:8.3%"></div></div></td><td>1</td><td>12</td><td>8.3%</td></tr>
+<tr><td>zen/common/actors</td><td><div class="mini"><div style="width:25.0%"></div></div></td><td>3</td><td>12</td><td>25.0%</td></tr>
 <tr><td>zen/common</td><td><div class="mini"><div style="width:10.0%"></div></div></td><td>1</td><td>10</td><td>10.0%</td></tr>
 <tr><td>zen/tokens</td><td><div class="mini"><div style="width:0.0%"></div></div></td><td>0</td><td>5</td><td>0.0%</td></tr>
 </tbody></table>
 <h2>Totals</h2><table><thead><tr><th>Metric</th><th>Value</th></tr></thead>
 <tr><td>Queue items (portable rows; .d.ts declarations excluded)</td><td>2833</td></tr>
-<tr><td>DONE</td><td>1157</td></tr>
-<tr><td>NOT_STARTED</td><td>1676</td></tr>
+<tr><td>DONE</td><td>1159</td></tr>
+<tr><td>NOT_STARTED</td><td>1674</td></tr>
 <tr><td>Unique original names</td><td>2655</td></tr>
 <tr><td>Functions implemented in Rust</td><td>1342</td></tr>
 <tr><td>Normalized matches</td><td>1126</td></tr>
 <tr><td>Remaining (compare-progress)</td><td>1517</td></tr>
-<tr><td>Closed batches</td><td>B001–B307</td></tr>
+<tr><td>Closed batches</td><td>B001–B308</td></tr>
 <tr><td>Tests</td><td>8469</td></tr>
 <tr><td>compare-progress</td><td>50.55%</td></tr>
 </table>
@@ -411,7 +411,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>16.12.2026</td><td>B081</td><td>16.6%</td><td>534</td><td>3213</td></tr>
 <tr><td>17.12.2026</td><td>B081</td><td>29.1%</td><td>935</td><td>3213</td></tr>
 <tr><td>18.12.2026</td><td>B305</td><td>40.8%</td><td>1155</td><td>2833</td></tr>
-<tr><td>19.12.2026</td><td>B307</td><td>40.8%</td><td>1157</td><td>2833</td></tr>
+<tr><td>19.12.2026</td><td>B308</td><td>40.9%</td><td>1159</td><td>2833</td></tr>
 </tbody></table>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
