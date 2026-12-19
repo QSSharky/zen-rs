@@ -91,3 +91,17 @@ pub use search::on_search_changed;
 // dispatch-only twin (Q1633) and the history complex override
 // (Q1603) will join this collision set.)
 pub use search::on_filters_changed;
+// (NOTE — B346: the history render_items override (Q1626 — the
+// group-chain port of the render template trio) joins the base-stub
+// name already in search (Q1660 — the base-class `renderItems`
+// returning null). The SAME explicit-shadow convention as B174/
+// B189/B190 — the binding stays search::render_items (the base stub
+// — the PRE-EXISTING resolution the existing binary
+// zen_library_render_items_tests.rs imports; the baseline export
+// surface is UNCHANGED); the override is reached via its FULL
+// module path (the test binary
+// zen_library_sections_history_render_items_tests.rs and the
+// audit attribution use exactly that path). The siblings render_
+// group_header / render_empty (Q1624/Q1625) are UNIQUE names —
+// they ride the history glob as usual.)
+pub use search::render_items;

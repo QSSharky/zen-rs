@@ -521,3 +521,237 @@ pub fn format_day(
         }
     }
 }
+
+// --- B346: the render template trio (decision 6 — QUESTIONS.md:205) ---
+//
+// Solution 6: the lit-html template = data-contract — the render port
+// builds the port-owned descriptor (tag/attrs/children), the HOST wires
+// lit-html. The descriptor type `RenderNode` is the B343 anchor
+// (downloads.rs:1079 — the FIRST tag/attrs/children descriptor in the
+// repo), REUSED here (the sibling-module reference — the B344 style: the
+// family shares one descriptor shape). WHITESPACE RULE (the B343
+// precedent, generalized): template whitespace text nodes — around the
+// root element and BETWEEN interpolations (the single « » of
+// `${header} ${visits}`) — are NOT modelled; the children carry the
+// interpolation nodes only (probe b346 IT9 pins the rule). The trio
+// composes the render chain: render_items (Q1626) drives render_empty
+// (Q1625) + render_group_header (Q1624) + the DONE render_visits family.
+
+use crate::zen::library::sections::downloads::RenderNode;
+
+/// The visits state as the RENDER CHAIN sees it — the render projection
+/// of the same JS state the data helpers' [`VisitsContainer`] carries.
+/// The element type is [`VisitKeyParts`] (the B040 render-chain carrier —
+/// guid + date ms, what `visit_key`/`render_visits` READ) and NOT
+/// [`VisitParts`]: the two minimal projections carry DIFFERENT members of
+/// the same JS visit object (the minimal-carrier precedent — B021/B040),
+/// and `VisitParts` (url + closedId) cannot feed the render legs (no
+/// guid/date — no conversion). Built by the host from the JS state shape
+/// (`visits: { state: true }` — an Array from the flat producers
+/// (`closedTabs`/`fetch`/`fetchMostVisited`) or a Map from the grouped
+/// producers (`tabsByDay`/`tabsBySite`); insertion order is preserved in
+/// the grouped variant — the JS Map semantics the helpers rely on).
+/// Seam limit (recorded): the JS `undefined`/`null` state rides as the
+/// port's `Option::None` input (the falsy guard of render_items).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum RenderVisits {
+    /// JS Array — the flat list of visits.
+    Flat(Vec<VisitKeyParts>),
+    /// JS Map — the (key, group) pairs in insertion order.
+    Grouped(Vec<(VisitsKey, Vec<VisitKeyParts>)>),
+}
+
+/// The render_items result content — the THREE shapes the JS method
+/// yields: `null` (the port's `Option::None`), ONE html-template result
+/// (`One` — the empty-guard leg and the flat leg), or the repeat ARRAY
+/// (`Many` — one div per group). lit renders `One` and `Many` alike (a
+/// child list); the distinction is PRESERVED as data (the code-path
+/// shapes differ — the host may inspect them; the B344 Option-wrapped
+/// result precedent).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum RenderItemsContent {
+    /// One template result (the null-guard sibling — an empty-state or
+    /// flat-group div).
+    One(RenderNode),
+    /// The repeat array — one template result per Map group (insertion
+    /// order).
+    Many(Vec<RenderNode>),
+}
+
+// --- Q1624: renderGroupHeader (ZenLibraryHistorySection.mjs:736) ---
+
+/// Clean-room port: the group-header template (`#renderGroupHeader(key)`,
+/// `src/zen/library/sections/ZenLibraryHistorySection.mjs:736-743`,
+/// Q1624 — size 8): the h3 header of a grouped visits container — THREE
+/// legs by the key TYPE then TRUTHINESS. Leg (1) — `typeof key ===
+/// "number"` (:737 — the TYPE dispatch fires FIRST: 0 and NaN are typeof
+/// number → the formatDay leg, NOT the falsy leg — probe GH4/GH7): the
+/// day label via the formatDay seam. Leg (2) — the TRUTHY string (:740-741
+/// — the JS truthiness: the non-empty site name rides verbatim as the
+/// Text — probe GH2). Leg (3) — the FALSY key (:742 — `""` is FALSY
+/// (B236) → the l10n «other» header, attr VERBATIM, no children — probe
+/// GH3). ONE SEAM (pre-bound — the B343 `status_text` precedent): the
+/// `format_day` leg — the host binds the DONE `format_day` (Q1619) with
+/// its four seams (the port never sees the places-query/clock internals).
+/// CARRIER: [`VisitsKey`] (Day/Site — the B244 producer shapes); the
+/// JS `undefined`/`null` keys are UNREACHABLE from the producers (the
+/// Map keys are number|string — the seam limit recorded, probe GH6 pins
+/// the JS semantics anyway). The leading-`#` private convention is
+/// DROPPED by the port (the B171 precedent). PURE — the key is read by
+/// reference; the seam result rides verbatim.
+#[must_use]
+pub fn render_group_header(key: &VisitsKey, format_day: impl FnOnce(i64) -> String) -> RenderNode {
+    match key {
+        // JS: if (typeof key === "number") {
+        //       return html`<h3>${this.#formatDay(key)}</h3>`;
+        //     }
+        VisitsKey::Day(day) => RenderNode::Element {
+            tag: "h3",
+            attrs: vec![],
+            children: vec![RenderNode::Text(format_day(*day))],
+        },
+        // JS: return key
+        //       ? html`<h3>${key}</h3>`
+        VisitsKey::Site(site) if !site.is_empty() => RenderNode::Element {
+            tag: "h3",
+            attrs: vec![],
+            children: vec![RenderNode::Text(site.clone())],
+        },
+        // JS: : html`<h3 data-l10n-id="library-history-site-other"></h3>`;
+        // (the falsy leg — "" is FALSY, B236; the l10n id VERBATIM)
+        VisitsKey::Site(_) => RenderNode::Element {
+            tag: "h3",
+            attrs: vec![("data-l10n-id", "library-history-site-other".to_string())],
+            children: vec![],
+        },
+    }
+}
+
+// --- Q1625: renderEmpty (ZenLibraryHistorySection.mjs:745) ---
+
+/// Clean-room port: the empty-state template (`#renderEmpty()`,
+/// `src/zen/library/sections/ZenLibraryHistorySection.mjs:745-756`,
+/// Q1625 — size 12): the div.zen-library-empty placeholder whose
+/// data-l10n-id is chosen by the showingClosed getter VALUE —
+/// «library-history-closed-empty» (closed mode) vs «library-history-
+/// empty» (plain) — both literals VERBATIM (the B227/B308 precedent).
+/// HOST-EXTRACT: the `showing_closed` bool — the getter (DONE Q1596 —
+/// `showing_closed(is_filter_active)`) is composed host-side; the port
+/// receives the value (the B344 `has_groups` precedent — the getter
+/// reads ride as extracted params). The attrs ride in TEMPLATE order
+/// (class, then data-l10n-id — probe EM4); the div is void in the
+/// template (children empty — probe EM5). The surrounding template
+/// whitespace is NOT modelled (the B343 whitespace rule). The leading-`#`
+/// private convention is DROPPED by the port (the B171 precedent). PURE
+/// — no seams, no state.
+#[must_use]
+pub fn render_empty(showing_closed: bool) -> RenderNode {
+    // JS: data-l10n-id=${
+    //       this.#showingClosed
+    //         ? "library-history-closed-empty"
+    //         : "library-history-empty"
+    //     }
+    let l10n_id = if showing_closed {
+        "library-history-closed-empty"
+    } else {
+        "library-history-empty"
+    };
+    RenderNode::Element {
+        tag: "div",
+        attrs: vec![
+            ("class", "zen-library-empty".to_string()),
+            ("data-l10n-id", l10n_id.to_string()),
+        ],
+        children: vec![],
+    }
+}
+
+// --- Q1626: renderItems (ZenLibraryHistorySection.mjs:758) ---
+
+/// Clean-room port: the items template (`renderItems()`,
+/// `src/zen/library/sections/ZenLibraryHistorySection.mjs:758-782`,
+/// Q1626 — size 25, SYNC, PUBLIC): the section's item list — the guard
+/// chain over the visits state + the two template shapes. Guard (1) —
+/// `!this.visits` (:759 — the falsy state → `null` → the port's
+/// `Option::None`; probe IT1/IT2). Guard (2) — the Array shape
+/// (:762 — `Array.isArray`): empty list → renderEmpty (:763-764 — the
+/// length truthiness, B236); else ONE div.zen-library-group carrying the
+/// flattened renderVisits result (:766-768 — probe IT3/IT4). Guard (3) —
+/// the Map shape: `!this.visits.size` (:770 — QUIRK: the Map .size
+/// counts ENTRIES — a Map with ONE EMPTY group is NOT empty, the repeat
+/// branch runs and the group div carries the header + ZERO visits —
+/// probe IT8); else the repeat (:773-781 — ONE div.zen-library-group per
+/// group, INSERTION order — probe IT6/IT7: children = [header, ...visits]
+/// — the « » whitespace between the interpolations is NOT modelled, the
+/// B343 rule — probe IT9). THREE SEAMS (the in-family legs — the B243/
+/// B343 recorded-call precedent; the host wires the DONE family):
+/// `render_empty` (FnOnce — at most ONE call per invocation),
+/// `render_group_header` + `render_visits` (Fn — the repeat legs fire
+/// PER GROUP — the leg receives each group list EXACTLY, probe IT10, and
+/// fires in insertion order, probe IT11). The `render_visits` leg
+/// mirrors `this.#renderVisits(list)` — the DONE `render_visits` (Q1623)
+/// carries the B040-era String modelling; the decision-6 wiring yields
+/// the RenderNode children (the seam is the call-shape contract). The
+/// repeat keys (`([key]) => key` — :775) ride host-side (the lit diffing
+/// — never in the DOM); the port passes the key to the header leg. The
+/// leading-`#` private convention is DROPPED by the port (the B171
+/// precedent — the method itself is PUBLIC in the original).
+#[must_use]
+pub fn render_items(
+    visits: Option<&RenderVisits>,
+    render_empty: impl FnOnce() -> RenderNode,
+    render_group_header: impl Fn(&VisitsKey) -> RenderNode,
+    render_visits: impl Fn(&[VisitKeyParts]) -> Vec<RenderNode>,
+) -> Option<RenderItemsContent> {
+    // JS: if (!this.visits) { return null; }
+    let visits = visits?;
+    // JS: if (Array.isArray(this.visits)) {
+    match visits {
+        RenderVisits::Flat(list) => {
+            // JS: if (!this.visits.length) { return this.#renderEmpty(); }
+            if list.is_empty() {
+                return Some(RenderItemsContent::One(render_empty()));
+            }
+            // JS: return html`
+            //       <div class="zen-library-group">${this.#renderVisits(this.visits)}</div>`;
+            // (the surrounding whitespace NOT modelled — the B343 rule)
+            Some(RenderItemsContent::One(RenderNode::Element {
+                tag: "div",
+                attrs: vec![("class", "zen-library-group".to_string())],
+                children: render_visits(list),
+            }))
+        }
+        // JS: (the Map shape — !Array.isArray falls through to :770)
+        RenderVisits::Grouped(groups) => {
+            // JS: if (!this.visits.size) { return this.#renderEmpty(); }
+            // QUIRK: .size counts ENTRIES, not visits — a one-entry Map
+            // with an EMPTY group is NOT empty (probe IT8).
+            if groups.is_empty() {
+                return Some(RenderItemsContent::One(render_empty()));
+            }
+            // JS: return repeat(
+            //       this.visits.entries(),
+            //       ([key]) => key,
+            //       ([key, groupVisits]) => html`
+            //         <div class="zen-library-group">
+            //           ${this.#renderGroupHeader(key)} ${this.#renderVisits(groupVisits)}
+            //         </div>`);
+            // (the « » between the interpolations NOT modelled — probe IT9;
+            // the repeat key rides host-side — the lit diffing)
+            Some(RenderItemsContent::Many(
+                groups
+                    .iter()
+                    .map(|(key, group_visits)| {
+                        let mut children = vec![render_group_header(key)];
+                        children.extend(render_visits(group_visits));
+                        RenderNode::Element {
+                            tag: "div",
+                            attrs: vec![("class", "zen-library-group".to_string())],
+                            children,
+                        }
+                    })
+                    .collect(),
+            ))
+        }
+    }
+}
