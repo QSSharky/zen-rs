@@ -106,3 +106,129 @@ pub fn add_data_to_lazy(
         set_lazy_database_data(parsed);
     }
 }
+
+// --- B348: the urlbar global-actions family quartet ---
+//
+// DENSE CLUSTER (policy A — one module src/zen/urlbar, homogeneous
+// family): the global-actions provider identity (name Q3082 +
+// get_priority Q3093) + the l10n label machinery (formatValueSync
+// Q3099 + labelFor Q3100) — the provider IMPORTS labelFor from the
+// sibling original file (ZenUBActionsProvider.sys.mjs:10/:191 — the
+// family link is call-site-proven). Shape convention: DATA FIRST,
+// seam second, caller-owned cache last (the B347 kind_for precedent);
+// bare seams ride `impl FnOnce` (the mission convention). The
+// l10n one-hop seam shape follows download_string (Q1104 —
+// zen_library_utils.rs:46); the seam parameter is named
+// `l10n_format` (NOT `format_value_sync` — the parameter would
+// shadow the port's own name; the B347 naming-discipline lesson).
+
+use std::collections::HashMap;
+
+// --- Q3082: name (ZenUBActionsProvider.sys.mjs:143) ---
+
+/// Clean-room port: the global-actions provider name getter
+/// (`get name()`, `src/zen/urlbar/ZenUBActionsProvider.sys.mjs:143-145`,
+/// Q3082 — size 3): the PURE constant — the literal
+/// "ZenUrlbarProviderGlobalActions" rides VERBATIM (the B227
+/// precedent; probe NM1). FAMILY-CONTRAST: the sidebar provider
+/// answers a DIFFERENT literal ("ZenUrlbarProviderSidebar" — the
+/// Q3110 twin, probe NM3; the sibling is cited NAME-ONLY — the
+/// B169 audit lesson: a file:line citation in the port doc would
+/// CONFIRM the twin's queue row through this port's doc_cites —
+/// the B348 misattribution finding); the CANONICAL-name
+/// collision between the two getters is DEFERRED (two `name` fns in
+/// one Rust scope are impossible — the sidebar port joins a later
+/// batch with its collision resolution; the scratchpad B348 decision
+/// records the deferral). The getter convention is DROPPED by the
+/// port (a plain function — the B344/B171 precedent). PURE — no
+/// inputs, no seams (probe NM2/NM6/NM7).
+#[must_use]
+pub fn name() -> &'static str {
+    // JS: return "ZenUrlbarProviderGlobalActions";
+    "ZenUrlbarProviderGlobalActions"
+}
+
+// --- Q3093: getPriority (ZenUBActionsProvider.sys.mjs:443) ---
+
+/// Clean-room port: the provider priority (`getPriority()`,
+/// `src/zen/urlbar/ZenUBActionsProvider.sys.mjs:443-445`, Q3093 —
+/// size 3): `return 0` — the numeric zero, EXACTLY (probe GP1/GP2 —
+/// the boundary-contrast GP5 pins it is NOT 1). The i64 shape rides
+/// the urlbar-module numeric convention (results_learner.rs:135 —
+/// the priority db `HashMap<String, i64>`). The getter convention
+/// is DROPPED by the port (a plain function — the B344/B171
+/// precedent). PURE — no inputs, no seams (probe GP3/GP4/GP6/GP7).
+#[must_use]
+pub fn get_priority() -> i64 {
+    // JS: return 0;
+    0
+}
+
+// --- Q3099: formatValueSync (ZenUBGlobalActions.sys.mjs:347) ---
+
+/// Clean-room port: the synchronous l10n format hop (`formatValueSync`,
+/// `src/zen/urlbar/ZenUBGlobalActions.sys.mjs:347-349`, Q3099 —
+/// size 3): ONE hop — `lazy.l10n.formatValueSync(l10nId)` — the
+/// seam carries the lazy.l10n call (the download_string Q1104
+/// one-hop precedent). The l10n id forwards VERBATIM (no trim, no
+/// transform — the enable-pins precedent; probe FV1). The seam
+/// result rides VERBATIM — a PURE pass-through with NO falsy leg (an
+/// "" answer rides as "" — probe FV4; the XUL-escaping family is
+/// createValidXULText Q0820 — a DIFFERENT unit, NOT this one —
+/// probe FV6). Exactly one seam call per invocation (probe FV3);
+/// two ids ride two verbatim legs (probe FV5).
+#[must_use]
+pub fn format_value_sync(l10n_id: &str, l10n_format: impl FnOnce(&str) -> String) -> String {
+    // JS: return lazy.l10n.formatValueSync(l10nId);
+    l10n_format(l10n_id)
+}
+
+// --- Q3100: labelFor (ZenUBGlobalActions.sys.mjs:359) ---
+
+/// Clean-room port: the cached label lookup (`labelFor`,
+/// `src/zen/urlbar/ZenUBGlobalActions.sys.mjs:359-368`, Q3100 —
+/// size 10). Leg (1) — the cache: `labels.get(l10nId)` — the
+/// module-level `labels = new Map()` (`:351`) becomes the
+/// CALLER-OWNED `&mut HashMap` (the B089/B040 precedent — the cache
+/// is NOT module-global in the port; a FRESH map starts empty, a
+/// PRE-POPULATED map hits without the format leg — probe LF6). A
+/// HIT rides the cached value VERBATIM and the format leg does NOT
+/// run (probe LF2/LF4). Leg (2) — the MISS: `label =
+/// formatValueSync(l10nId)` — the IN-CRATE composition to
+/// [`format_value_sync`] (the `file_group_of` → `media_kind_of`
+/// precedent — both ports share this batch and this file; the id
+/// rides through BOTH hops verbatim — probe LF7). Leg (3) — the
+/// QUIRK: `if (label)` caches ONLY the TRUTHY results (the B236
+/// precedent — an EMPTY answer is NOT cached: the next call runs
+/// the format leg AGAIN — the falsy retry — probe LF3). Key
+/// independence: two ids cache separately (probe LF5). The observer
+/// leg (`Services.obs.addObserver(() => labels.clear(),
+/// "intl:app-locales-changed")` — `:353`) is HOST-SIDE (the
+/// Services FFI never rides the port; the locale-change clear is
+/// the host's business — the cache shape stays). PURE over the
+/// inputs+seam (probe LF8).
+#[must_use]
+pub fn label_for(
+    l10n_id: &str,
+    l10n_format: impl FnOnce(&str) -> String,
+    labels: &mut HashMap<String, String>,
+) -> String {
+    // JS: let label = labels.get(l10nId);
+    //     if (label === undefined) { ... }
+    if let Some(cached) = labels.get(l10n_id) {
+        // JS: return label; — the HIT rides verbatim (the format
+        // leg does NOT run — probe LF2).
+        return cached.clone();
+    }
+    // JS: label = formatValueSync(l10nId);
+    // (the IN-CRATE composition — the id rides through both hops.)
+    let label = format_value_sync(l10n_id, l10n_format);
+    // JS: if (label) { labels.set(l10nId, label); }
+    // (the QUIRK: ONLY the truthy results cache — an "" answer
+    // retries on the next call — probe LF3.)
+    if !label.is_empty() {
+        labels.insert(l10n_id.to_string(), label.clone());
+    }
+    // JS: return label;
+    label
+}

@@ -14,4 +14,7 @@ pub use results_learner::{
     database, get_deprioritize_index, should_prioritize, sort_commands_by_priority,
 };
 pub use urlbar_close::{handle_urlbar_close, UrlbarCloseInput, UrlbarCloseUpdate};
-pub use urlbar_providers::{add_data_to_lazy, register_zen_urlbar_providers};
+pub use urlbar_providers::{
+    add_data_to_lazy, format_value_sync, get_priority, label_for, name,
+    register_zen_urlbar_providers,
+};
