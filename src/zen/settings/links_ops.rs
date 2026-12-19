@@ -99,3 +99,30 @@ pub fn trigger_display(value: &str, is_mac: bool) -> Option<String> {
         .collect();
     Some(parts.join(if is_mac { "" } else { "+" }))
 }
+
+// --- B363: Q2244 onPaneShown (ZenSettingsLinks.mjs:45) ---
+
+/// Clean-room port: the settings-links pane dispatcher
+/// (`onPaneShown(pane)`,
+/// `src/zen/settings/sections/ZenSettingsLinks.mjs:45-49`,
+/// Q2244 — size 5): the VERBATIM pane-id "links" (:46) gates
+/// the `#updateLinks()` seam — the == comparison on strings
+/// is EXACT (case-SENSITIVE, NO trim, NO contains — probes
+/// P4/P5/P6); every other pane answers silently. The host
+/// captures the update leg in the closure (host-extract
+/// convention; the `#updateLinks` DOM body stays host-side).
+/// FAMILY: the ShortcutsSection sister (Q2260 — name-only
+/// per the B348 discipline; DIVERGENT body — it calls
+/// `#stopRecording()` FIRST and gates on "shortcuts"; this
+/// position is the QUEUE HEAD (`:896` < `:897`) — the
+/// canonical name rides HERE, the B361 commit precedent).
+/// The trait default hook `ZenSettingsSection::on_pane_shown`
+/// (settings/lib.rs) is a DIFFERENT Rust namespace — no glob
+/// collision (verified). Probe b363_probe.js 18/18 (pins
+/// P1-P8).
+pub fn on_pane_shown(pane: &str, update_links: impl FnOnce()) {
+    // JS :46-48 — if (pane == "links") { this.#updateLinks(); }
+    if pane == "links" {
+        update_links();
+    }
+}

@@ -81,3 +81,36 @@ pub fn on_search_changed(request_update: &dyn Fn()) {
     // JS: this.requestUpdate();
     request_update();
 }
+
+// --- B363: Q1516 onRowClick (ZenLibraryBoostsSection.mjs:100) ---
+
+/// Clean-room port: the boosts-section row-click selector
+/// (`#onRowClick(boost, row)`,
+/// `src/zen/library/sections/ZenLibraryBoostsSection.mjs:100-106`,
+/// Q1516 — size 7): the truthy-enabled leg (:101-102) calls
+/// the edit seam WITH the row; the else leg (:103-104) calls
+/// the toggle seam with NO row (the original `#toggle(boost)`
+/// reads NO row — probe R7). EXACTLY ONE branch per call (the
+/// JS if/else never doubles — probe R4). The host extracts
+/// `boost.enabled` as the bool seam and captures `boost` in
+/// the closures (host-extract convention); `row` rides
+/// GENERIC (the DOM handle — `event.currentTarget`, `:238` —
+/// stays host-side). The toggle leg is the FFI dispatcher
+/// (`lazy.gZenBoostsManager.toggleBoostActiveForDomain`,
+/// `:96-99`) — abstracted by the seam. FAMILY: the
+/// DownloadsSection sister (Q1564 — name-only per the B348
+/// self-citation discipline; divergent body — ONE argument);
+/// this position is the QUEUE HEAD (`:516` < `:553`) — the
+/// canonical name rides HERE (the B361 commit precedent: a
+/// NON-unique name confirmed via the R4 citation). Probe
+/// b363_probe.js 18/18 (pins R1-R8).
+pub fn on_row_click<R>(enabled: bool, row: R, edit: impl FnOnce(R), toggle: impl FnOnce()) {
+    // JS :101-102 — if (boost.enabled) { this.#edit(boost, row); }
+    if enabled {
+        edit(row);
+    // JS :103-104 — } else { this.#toggle(boost); } — the row
+    // is NOT passed (probe R7).
+    } else {
+        toggle();
+    }
+}

@@ -19,6 +19,7 @@ pub use lib::words;
 pub use lib::ZenSettings;
 pub use lib::ZenSettingsFilter;
 pub use lib::ZenSettingsWindow;
+pub use links_ops::on_pane_shown;
 pub use links_ops::trigger_display;
 pub use mods_update::trigger_build_update_without_rebuild;
 pub use window_ops::{commit, CommittedValue};

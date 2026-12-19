@@ -20,7 +20,7 @@ default, допущение явно фиксируется в доках/код
 
 ---
 
-Открытых вопросов: 15 (B349×2 + B350×1 + B351×1 + B352×1 + B353×1 + B354×1 + B355×1 + B356×1 + B357×1 + B358×1 + B359×1 + B360×1 + B361×1 + B362×1 — формы-решения с уже действующими консервативными default'ами; блоки ниже счётчика, в секцию «Закрытые» после утреннего разбора).
+Открытых вопросов: 16 (B349×2 + B350×1 + B351×1 + B352×1 + B353×1 + B354×1 + B355×1 + B356×1 + B357×1 + B358×1 + B359×1 + B360×1 + B361×1 + B362×1 + B363×1 — формы-решения с уже действующими консервативными default'ами; блоки ниже счётчика, в секцию «Закрытые» после утреннего разбора).
 
 
 ## [2026-12-19 20:50, B349] Форма входа sanitize_mod_name: Option<&str> vs &str (null-кварк «aName?.»)
@@ -124,6 +124,14 @@ default, допущение явно фиксируется в доках/код
 - Что нужно для решения: утренний просмотр формы кросс-модульной пары №3 + port-owned command-ID; откат — из R1-бэкапа /tmp/opencode/pre_B362_20261219_2312.
 - Альтернативы: (1) ОТКЛОНЁН solo-порт (минимум-пара правило); (2) ОТКЛОНЁН disconnectedCallback Q2605 в пару (armed-hazard — см. контекст); (3) host-injected command-ID (2 cmd_newNavigator* — Gecko-команды) — ОТКЛОНЁН (идентификаторы, НЕ значения — класс B359 header-имён «x-secret-key»); (4) &'static [&'static str; 6] возврат — ОТКЛОНЁН (JS-семантика fresh-мутабельного массива — Vec вернее); (5) typeof-шов тремя строками (value/light/dark) — ОТКЛОНЁН (tagged carrier Oneof вернее типу original'а).
 - Квирки cssValue (записаны, НЕ зеркалируются): typeof null === «object» — JS null-значение попало бы в theme-ногу в TypeError (порт-домен исключает null — carrier без null-варианта); number-значения (:89 возвращает сырое число) — хост строифицирует на шве; пустые light/dark → «light-dark(, )» (интерполяция без guard'ов — пины V4/V6).
+
+
+## [2026-12-19 23:28, B363] Кросс-модульная пара номер 4: onRowClick (2-веточный селектор, generic-row шов) + onPaneShown (VERBATIM pane-id, FFI-шов) (5 пунктов)
+- Контекст: триаж 175 never-read продолжен (прочитаны САМЫЕ мелкие тела s<=6 первыми + выборочные): внутрифайловой чистой пары нет; toggle Q0979 ОТКЛОНЁН ARMED-HAZARD (канон «toggle» уже занят DONE-портом collapsible_pins.rs:42 (Q2521) + 3 NS-сёстры Q1361/Q1515 + root-glob-риск — класс disconnectedCallback B362); updateSplitView Q2855 ОТЛОЖЕН (запутан — см. п. 4); onActionButtonClick Q1833 (семья-голова Q1846 + имя ×3 — отложен ранее). Пару составили две полностью прочитанные чистые функции-головы divergent-семейств.
+- Выбранный default: (1) on_row_click (Q1516, BoostsSection:100-106) — enabled:bool host-extract + row:R generic (DOM-handle host-side) + edit:impl FnOnce(R) + toggle:impl FnOnce(); toggle-нога НЕ получает row (оригинальный #toggle(boost) не читает row — компиляторный пин); дом boosts.rs ( glob-цепочка уже есть — новых export-строк не нужно). (2) on_pane_shown (Q2244, Links:45-49) — pane:&str + update_links:impl FnOnce(); VERBATIM «links» + == точное сравнение (case-sensitive, БЕЗ trim, БЕЗ contains); дом links_ops.rs (B360 дом того же файла) + named-list settings/mod.rs.
+- Что нужно для решения: утренний просмотр формы пары номер 4 + ОТЛОЖЕННОГО updateSplitView (п. 4); откат — из R1-бэкапа /tmp/opencode/pre_B363_20261219_2325.
+- Альтернативы: (1) ОТКЛОНЁН toggle Q0979 в пару (armed-hazard — см. контекст); (2) ОТКЛОНЁН boost-carrier вместо enabled:bool (функция читает ТОЛЬКО .enabled — host-extract вернее); (3) ОТКЛОНЁН on_row_click без generic (row как &str) — DOM-handle может быть любым (u64/структура) — generic вернее; (4) updateSplitView Q2855 — design-вопрос для утра: вложенные вызовы activateSplitView (уже портирован как тяжёлая фн со SplitViewActivation effects-struct, mod.rs:290) + deactivateCurrentSplitView БЕЗ Rust-двойника + disableTabRearrangeView — выбрать форму: (a) enum-запрос (host исполняет эффекты), (b) метод структуры со швами-замыканиями, (c) зеркаление state-изменений в ядре (current_view reset); (5) ОТКЛОНЁН solo-порт (минимум-пара правило).
+- Квирки (записаны, НЕ зеркалируются): onRowClick — toggle-нога молчит про row (асимметрия швов); onPaneShown — «==» на строках строгое (case/trim/contains — всё ОТКАЗ); trait-хук ZenSettingsSection::on_pane_shown (lib.rs) — ДРУГОЙ namespace Rust (glob-коллизии нет — проверено); compare-progress показал rewritten +1 (не +2): имя on_pane_shown уже существовало в Rust (trait-хук) — инструмент считает имена, не функции (находка — в FINDINGS).
 
 
 ## Закрытые
