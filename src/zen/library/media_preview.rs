@@ -104,3 +104,47 @@ pub fn fade_out(arriving: &[Keyframe], opening: bool) -> Vec<Keyframe> {
         with_offset(&first, 1.0),
     ]
 }
+
+// --- B364: Q1429 step (ZenLibraryMediaPreview.mjs:357) ---
+
+/// Clean-room port: the media-preview index stepper
+/// (`#step(delta)`, `src/zen/library/ZenLibraryMediaPreview.mjs:357-365`,
+/// Q1429 — size 9): next = index + delta (:358); the bounds
+/// gate next < 0 || next >= items_len (:359-360) REJECTS with
+/// NO leg calls (the early return skips :362-364). The accept
+/// path runs the thumb_for seam THEN the show seam (:363-364
+/// order — probe S8) and answers the written index
+/// (written-state return — the `this.#index = next` write at
+/// :362, Some(next) / None — the B361 convention). QUIRKS:
+/// the upper bound is >= length (next == len REJECTS — probe
+/// S3; next == len-1 ACCEPTS — probe S5); delta 0 RE-ACCEPTS
+/// the current index (no strict inequality — probe S7); the
+/// empty list rejects every step (probe S6). The host
+/// extracts index/items_len; the `#thumbFor(this.#item)` leg
+/// (the private DOM measure — its result lands in `#origin`)
+/// and `#show()` (the private render) ride as argument-less
+/// seams (the host captures #item). Probe b364_probe.js 21/21
+/// (pins S1-S10).
+pub fn step(
+    delta: i32,
+    index: i32,
+    items_len: usize,
+    thumb_for: impl FnOnce(),
+    show: impl FnOnce(),
+) -> Option<i32> {
+    // JS :358 — const next = this.#index + delta;
+    let next = index + delta;
+    // JS :359-361 — if (next < 0 || next >= this.#items.length) {
+    // return; } — the REJECT skips both legs (probe S3/S4/S10).
+    if next < 0 || next as usize >= items_len {
+        return None;
+    }
+    // JS :363 — this.#origin = this.#thumbFor(this.#item); — the
+    // seam performs the measure host-side (the #item capture).
+    thumb_for();
+    // JS :364 — this.#show();
+    show();
+    // JS :362 — this.#index = next; — the WRITTEN state answers
+    // Some(next) (the written-state convention).
+    Some(next)
+}

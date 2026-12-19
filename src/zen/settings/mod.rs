@@ -9,6 +9,7 @@ pub mod mods_update;
 pub mod tests;
 pub mod window_ops;
 
+pub use lib::is_hidden_within;
 pub use lib::is_toggle;
 pub use lib::matches;
 pub use lib::set_disabled;

@@ -161,3 +161,42 @@ pub fn set_disabled(disabled: bool, set_list_disabled: impl FnOnce(bool)) {
 pub fn shortcuts_window<W>(get_top_window: impl FnOnce() -> Option<W>) -> Option<W> {
     get_top_window()
 }
+
+// --- B364: Q2221 isHiddenWithin (ZenSettingsFilter.mjs:165) ---
+
+/// Clean-room port: the module-level hidden-walk predicate
+/// (`isHiddenWithin(element, ancestor)`,
+/// `src/zen/settings/sections/ZenSettingsFilter.mjs:165-171`,
+/// Q2221 — size 8): the JS loop walks the parentNode chain
+/// from element toward ancestor (:166) — the guard
+/// `node && node != ancestor` tests the ancestor BEFORE the
+/// body, so the ancestor's OWN hidden is NEVER checked; a
+/// hidden node answers true (:167); the walk ending at null
+/// (or the chain end) answers false (:170). The host seam
+/// extracts the chain as (hidden, is_ancestor) pairs in visit
+/// order — the ancestor INCLUDED as the final pair when
+/// reached (the DOM walk is host-side; the decision logic —
+/// guard order, hidden check, stop — is the port's). QUIRKS:
+/// element == ancestor -> false (the guard fires first —
+/// probe H4); the empty chain -> false (probe H5); the `!=`
+/// on DOM nodes is reference identity (the host seam).
+/// Probe b364_probe.js 21/21 (pins H1-H9).
+#[must_use]
+pub fn is_hidden_within(chain: &[(bool, bool)]) -> bool {
+    // JS :166 — for (let node = element; node && node != ancestor;
+    // node = node.parentNode): the guard runs BEFORE the body.
+    for &(hidden, is_ancestor) in chain {
+        // JS :166 — the ancestor guard stops the walk BEFORE the
+        // body: the ancestor's own hidden is never read (probe
+        // H3/H4/H7).
+        if is_ancestor {
+            return false;
+        }
+        // JS :167 — if (node.hidden) { return true; }
+        if hidden {
+            return true;
+        }
+    }
+    // JS :170 — return false; (the walk reached null / the chain end).
+    false
+}
