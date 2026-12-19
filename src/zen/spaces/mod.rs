@@ -164,8 +164,8 @@ pub use theme_structure::{
 // (+1 warning vs the pinned baseline). Canonical path (B079 `store_path`
 // precedent): `zen::spaces::theme_values::is_dark_mode`.
 pub use theme_values::{
-    color_harmonies, get_toolbar_modified_base, get_toolbar_modified_base_raw, themed_colors,
-    underlay, ColorHarmony,
+    color_harmonies, get_color_harmony_type, get_toolbar_modified_base,
+    get_toolbar_modified_base_raw, themed_colors, underlay, ColorHarmony,
 };
 pub use wave_path::{interpolate_wave_path, parse_sine_path, WavePoint, K_WAVE_REFERENCE_Y};
 pub use window_resize::{

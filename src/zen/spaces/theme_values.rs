@@ -103,6 +103,155 @@ pub fn color_harmonies() -> Vec<ColorHarmony> {
     ]
 }
 
+/// `getColorHarmonyType` (`ZenGradientGenerator.mjs:1019-1063`,
+/// Q2432 — size 45): the color-harmony picker — the INNER fn of
+/// `calculateCompliments` (Q2431 s126 dom=yes — complex, LEFT to a
+/// later batch; the inner-fn closure captured `useHarmony`/`action`
+/// params + `this.colorHarmonies`). PURE logic (the static harmony
+/// table + the captured params — the dom/ffi=no queue flags HOLD,
+/// verified by body triage). DOMAIN (RECORDED — QUESTIONS B393):
+/// (1) the table rides the DONE sibling DIRECT CALL `color_harmonies`
+/// (Q2403 — the static getter; the JS captures `this.colorHarmonies`
+/// at `:1012` — a fresh-equal table per call either way — the B360
+/// direct-call precedent); (2) `dots_len: usize` — the MINIMAL
+/// observable-reads carrier (the fn reads ONLY `dots.length !== 0` at
+/// `:1026` — the dot objects carry DOM elements; UNREPRESENTABLE and
+/// UNNEEDED); (3) `num_dots: i64` (the house i64 count domain — the
+/// caller computes `dots.length ± 1`); (4) the return rides
+/// `Option<ColorHarmony>` (the JS `null` leg + the `find` undefined
+/// legs). QUIRKS (probe b393_probe.js 14/14 — Node host-language
+/// reimplementation): (1) the gate-1 `useHarmony !== ""` STRICT gate
+/// plus the selected-harmony if-chain (remove/add/update; an UNKNOWN
+/// action FALLS THROUGH to gate 2 — probes P1-P7); (2) the CRASH LEG
+/// (`:1049` `harmony.type` on the undefined find-result THROWS
+/// TypeError — the A1 B386 fold precedent: the port answers `None`
+/// for the no-match remove leg — probe P12); (3) the DEAD-LEG quirk
+/// (the `analogous` + `numDots === 1` reassignment at `:1050-1052` is
+/// UNREACHABLE with the static table — find-by-angle-count returns
+/// the FIRST match: complementary for 1, splitComplementary for 2 —
+/// `analogous` NEVER first — probes P10/P11; the MIRROR keeps the
+/// fold); (4) the add/update arms are IDENTICAL (`:1058-1061` — two
+/// same-body arms kept as in the original — probe P8/P9); (5) the
+/// `-1` leg (`:1028` floating selected -> `angles.length - 1 = -1` ->
+/// NO find match — probe P6; the i64 arithmetic avoids the usize
+/// underflow); (6) the floating literal (`:1031`) is a FRESH object
+/// (data-equal to the table entry — probe P5); (7) the comment/code
+/// MISMATCH (`:1049` comment «2 dots left» vs the code `numDots === 1`
+/// — RECORDED, NOT fixed). The `type` key maps to the `harmony_type`
+/// field (the Q2403 keyword-adjacent-name adaptation — data verbatim).
+#[must_use]
+pub fn get_color_harmony_type(
+    num_dots: i64,
+    dots_len: usize,
+    use_harmony: &str,
+    action: &str,
+) -> Option<ColorHarmony> {
+    // JS :1012 — const colorHarmonies = this.colorHarmonies; — the
+    //     DONE Q2403 port direct call (the static table).
+    let harmonies = color_harmonies();
+    // JS :1020 — if (useHarmony !== "") — the STRICT gate ("" = absent;
+    //     the clippy comparison_to_empty house lesson — `is_empty()` is
+    //     the identical domain: the ONLY empty string is "").
+    if !use_harmony.is_empty() {
+        // JS :1021-1024 — const selectedHarmony = colorHarmonies.find(
+        //     harmony => harmony.type === useHarmony);
+        let selected_harmony = harmonies.iter().find(|h| h.harmony_type == use_harmony);
+        // JS :1026 — if (selectedHarmony) { — the inner if-chain; an
+        //     UNKNOWN action falls through to gate 2 (the JS structure).
+        if let Some(selected) = selected_harmony {
+            // The MATCH GUARDS carry the JS nested-if structure (the
+            // clippy collapsible_if house lesson — B391).
+            match action {
+                // JS :1027-1030 — if (action === "remove") { if
+                //     (dots.length !== 0) { return
+                //     colorHarmonies.find(harmony => harmony.angles.length
+                //     === selectedHarmony.angles.length - 1); } } — the
+                //     -1 leg (the i64 arithmetic avoids the usize
+                //     underflow; NO match for -1).
+                "remove" if dots_len != 0 => {
+                    let target = selected.angles.len() as i64 - 1;
+                    return harmonies
+                        .iter()
+                        .find(|h| h.angles.len() as i64 == target)
+                        .copied();
+                }
+                // JS :1031 — return { type: "floating", angles: [] }; —
+                //     the FRESH literal (data-equal to the table entry).
+                "remove" => {
+                    return Some(ColorHarmony {
+                        harmony_type: "floating",
+                        angles: &[],
+                    });
+                }
+                // JS :1034-1039 — if (action === "add") { return
+                //     colorHarmonies.find(harmony => harmony.angles.length
+                //     === selectedHarmony.angles.length + 1); }
+                "add" => {
+                    let target = selected.angles.len() as i64 + 1;
+                    return harmonies
+                        .iter()
+                        .find(|h| h.angles.len() as i64 == target)
+                        .copied();
+                }
+                // JS :1040-1042 — if (action === "update") { return
+                //     selectedHarmony; }
+                "update" => return Some(*selected),
+                // The unknown action — the inner ifs all fail; the
+                //     fall-through to gate 2.
+                _ => {}
+            }
+        }
+    }
+    // JS :1047-1057 — if (action === "remove") { let harmony =
+    //     colorHarmonies.find(h => h.angles.length === numDots); ...
+    //     return harmony; } — gate 2.
+    if action == "remove" {
+        let mut harmony = harmonies
+            .iter()
+            .find(|h| h.angles.len() as i64 == num_dots)
+            .copied();
+        // JS :1050-1052 — if (harmony.type === "analogous" && numDots
+        //     === 1) { harmony = colorHarmonies.find(h => h.type ===
+        //     "singleAnalogous"); } — the CRASH LEG (harmony.type on
+        //     the undefined find-result THROWS — the A1 B386 fold:
+        //     None stays None) + the DEAD-LEG quirk (find-first-match
+        //     never returns analogous with the static table) + the
+        //     comment/code MISMATCH («2 dots left» vs numDots === 1 —
+        //     RECORDED). The MIRROR keeps the fold.
+        harmony = harmony.and_then(|h| {
+            if h.harmony_type == "analogous" && num_dots == 1 {
+                harmonies
+                    .iter()
+                    .find(|x| x.harmony_type == "singleAnalogous")
+                    .copied()
+            } else {
+                Some(h)
+            }
+        });
+        return harmony;
+    }
+    // JS :1058-1060 — if (action === "add") { return colorHarmonies.
+    //     find(h => h.angles.length + 1 === numDots); }
+    if action == "add" {
+        return harmonies
+            .iter()
+            .find(|h| h.angles.len() as i64 + 1 == num_dots)
+            .copied();
+    }
+    // JS :1061 — if (action === "update") { return colorHarmonies.
+    //     find(h => h.angles.length + 1 === numDots); } — the
+    //     IDENTICAL arm (the same find as add — kept as in the
+    //     original).
+    if action == "update" {
+        return harmonies
+            .iter()
+            .find(|h| h.angles.len() as i64 + 1 == num_dots)
+            .copied();
+    }
+    // JS :1062 — return null;
+    None
+}
+
 /// `themedColors` (`ZenGradientGenerator.mjs:1463`, Q2444):
 /// `return [...colors]` — a SHALLOW copy: a fresh array, elements SHARED
 /// with the input (probe: `out[i] === src[i]`, input unchanged). The
