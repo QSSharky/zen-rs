@@ -522,6 +522,58 @@ pub fn format_day(
     }
 }
 
+// --- B380: Q1607 tabsByDay (ZenLibraryHistorySection.mjs:412) ---
+
+/// Clean-room port: the closed-tab day grouping
+/// (`#tabsByDay(tabs)`, `src/zen/library/sections/ZenLibraryHistorySection.mjs:412-424`,
+/// Q1607 — size 13): for every tab, `day = getStartOfDayTimestamp(tab.date)`
+/// (:415 — the ONE seam); an EXISTING day key APPENDS the tab (:417-418 —
+/// the `sameDay.push` leg), a NEW key creates a one-element group (:420 —
+/// the `byDay.set` leg); the answer is the Map's entries (:423).
+/// INSERTION ORDER is the observable: keys appear in FIRST-ENCOUNTER
+/// order (NOT sorted — probe P5/P6; the JS Map semantics the B244
+/// `VisitsContainer::Grouped` doc already records at :310-311); the
+/// port mirrors it with a Vec + linear find (exact for the small day
+/// domain; a hash map would diverge on key order). CARRIER: `(identity,
+/// date_ms)` pairs — the B244 `VisitParts` carries url+closed_id but NOT
+/// date, and the B188 struct-untouched rule forbids extending it, so the
+/// port takes its OWN minimal carrier (identity = the tab handle the
+/// host owns; date_ms = `tab.closedAt` epoch-ms — the caller :390 builds
+/// `date: new Date(tab.closedAt)`, the host re-forms the Date — the
+/// `format_day` seam precedent, i64 domain). QUIRKS (recorded, NOT
+/// fixed): (1) the seam domain is i64 — JS SameValueZero key equality
+/// (-0/+0 collapse) and NaN keys are host-side concerns UNREACHABLE
+/// here (integer day timestamps); (2) group VALUES keep INPUT order
+/// (stable push — NOT sorted by date; the caller :396 sorts tabs
+/// newest-first UPSTREAM); (3) the seam fires ONCE PER TAB (no
+/// memoization — probe P7); (4) the leading-`#` private convention is
+/// DROPPED by the port (the B171 precedent). POOL-SATURATION #3 batch:
+/// B380 step-0 triage of the five unverified clean-reason families
+/// (21 entries) rejected ALL on bodies — tabsByDay is the only
+/// remaining body-verified clean candidate. Probe b380_probe.js 10/10
+/// ALL PASS (pins P1-P10). CALLER: :404 (`default:` sort leg —
+/// `return this.#tabsByDay(tabs)`).
+#[must_use]
+pub fn tabs_by_day(tabs: &[(u64, i64)], start_of_day: &dyn Fn(i64) -> i64) -> Vec<(i64, Vec<u64>)> {
+    // JS :413 — const byDay = new Map();
+    let mut by_day: Vec<(i64, Vec<u64>)> = Vec::new();
+    // JS :414 — for (const tab of tabs) {
+    for &(identity, date) in tabs {
+        // JS :415 — const day = this.#placesQuery.getStartOfDayTimestamp(tab.date);
+        let day = start_of_day(date);
+        // JS :416-421 — const sameDay = byDay.get(day); if (sameDay) {
+        // sameDay.push(tab); } else { byDay.set(day, [tab]); } — the Vec
+        // linear find mirrors the Map get; the order is the observable.
+        match by_day.iter_mut().find(|(d, _)| *d == day) {
+            Some((_, group)) => group.push(identity),
+            None => by_day.push((day, vec![identity])),
+        }
+    }
+    // JS :423 — return byDay; — the entries in INSERTION order (the
+    // Vec already holds them in first-encounter key order).
+    by_day
+}
+
 // --- B346: the render template trio (decision 6 — QUESTIONS.md:205) ---
 //
 // Solution 6: the lit-html template = data-contract — the render port
