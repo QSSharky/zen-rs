@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1311</span> <span class="badge pending">NOT_STARTED 1522</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1314</span> <span class="badge pending">NOT_STARTED 1519</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -2564,11 +2564,11 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2898</td><td>applyIncomingBatch</td><td><span class="badge done">DONE</span></td><td>zen/sync:62</td><td>62</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2899</td><td>wipe</td><td><span class="badge done">DONE</span></td><td>zen/sync:70</td><td>70</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2900</td><td>changeItemID</td><td><span class="badge done">DONE</span></td><td>zen/sync:74</td><td>74</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2901</td><td>ignoreAll</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:85</td><td>85</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2902</td><td>ignoreAll</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:89</td><td>89</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2901</td><td>ignoreAll</td><td><span class="badge done">DONE</span></td><td>zen/sync:85</td><td>85</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2902</td><td>ignoreAll</td><td><span class="badge done">DONE</span></td><td>zen/sync:89</td><td>89</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2903</td><td>onStart</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:93</td><td>93</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2904</td><td>onStop</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:99</td><td>99</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2905</td><td>observe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sync:105</td><td>105</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2905</td><td>observe</td><td><span class="badge done">DONE</span></td><td>zen/sync:105</td><td>105</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2906</td><td>_storeObj</td><td><span class="badge done">DONE</span></td><td>zen/sync:128</td><td>128</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2907</td><td>_trackerObj</td><td><span class="badge done">DONE</span></td><td>zen/sync:132</td><td>132</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2908</td><td>_recordObj</td><td><span class="badge done">DONE</span></td><td>zen/sync:136</td><td>136</td><td>easy</td><td>-</td></tr>
