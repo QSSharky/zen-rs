@@ -7,6 +7,7 @@ pub mod lib;
 pub mod links_ops;
 pub mod mods_update;
 pub mod tests;
+pub mod window_ops;
 
 pub use lib::is_toggle;
 pub use lib::matches;
@@ -20,3 +21,4 @@ pub use lib::ZenSettingsFilter;
 pub use lib::ZenSettingsWindow;
 pub use links_ops::trigger_display;
 pub use mods_update::trigger_build_update_without_rebuild;
+pub use window_ops::{commit, CommittedValue};

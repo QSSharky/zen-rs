@@ -29,6 +29,7 @@ pub mod popup_listeners;
 pub mod scrollbox;
 pub mod space_element;
 pub mod space_icons;
+pub mod spaces_swipe;
 pub mod tab_switch;
 pub mod tests;
 pub mod theme_structure;
@@ -141,6 +142,7 @@ pub use space_element::{
     VisibilityEntry, MAX_CLIPBOARD_PREVIEW,
 };
 pub use space_icons::{active_index, WorkspaceButton};
+pub use spaces_swipe::{apply_swipe_threshold, SwipeThresholds};
 pub use tab_switch::{
     switch_tab_if_needed, SwitchTab, SwitchTabDocumentGlobal, SwitchTabInput, SwitchTabResult,
 };
