@@ -5,6 +5,7 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod lib;
 pub mod live_folder;
+pub mod rss_provider;
 pub mod tests;
 
 pub use lib::{
@@ -13,3 +14,12 @@ pub use lib::{
     ZenLiveFoldersManager, DEFAULT_FETCH_INTERVAL,
 };
 pub use live_folder::*;
+// B355 RSS-provider family: four names flat re-exported (unique
+// repo-wide); `options` (Q1893) is NOT flat — it collides at the
+// zen::live_folders glob level with the live_folder stub `options`
+// (Q1831 — the on_tab_ungrouped non-flat precedent); access via
+// `rss_provider::options`.
+pub use rss_provider::{
+    build_item_limit_options, build_radio_option, build_time_range_options, serialize,
+    LiveFolderOption, RadioOption, RssSerializedState, SettingsOption,
+};

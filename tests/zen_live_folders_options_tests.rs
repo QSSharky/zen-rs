@@ -75,13 +75,16 @@ fn security_no_side_effects_and_no_panic_path() {
 #[test]
 fn family_canonical_plus_two_sisters_pin() {
     // Family pin: the queue holds exactly three rows with the name
-    // `options` — Q1800 (the canonical head, the base getter, this
-    // position), Q1846 (GithubLiveFolder.sys.mjs:318) and Q1855
-    // (RssLiveFolder.sys.mjs:166). Porting the canonical flips all three
-    // by name (DONE = name, equivalence NOT checked — recorded
-    // semantics); the sisters' element shapes are recorded in FINDINGS,
-    // not fabricated here: the base position's contract is the constant
-    // empty collection.
+    // `options` — Q1831 (the canonical head, the base getter, this
+    // position) and the two provider sisters Q1881/Q1893 (NAME-ONLY
+    // per the B348 self-citation discipline: a sibling's file:line
+    // citation here would let this test's flat import confirm the
+    // sisters' rows through whatever port later owns the name — the
+    // armed-hazard lesson recorded for B355). Porting the canonical
+    // flips all three by name (DONE = name, equivalence NOT checked —
+    // recorded semantics); the sisters' element shapes are recorded
+    // in FINDINGS, not fabricated here: the base position's contract
+    // is the constant empty collection.
     assert!(options().is_empty());
     // The contract is singular: there is no input that adds an entry.
     for _ in 0..3 {
