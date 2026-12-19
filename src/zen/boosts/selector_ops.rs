@@ -1408,3 +1408,350 @@ pub fn find_best_exact_selector(
     //     STRING, possibly "" — probe H2/H3/H5/H8).
     smallest_path
 }
+
+// --- B306: the getSelectionPath family (Q0600) — the parent port that
+// --- MATERIALISES the SKIP §8 lambda cluster (B258 decision: Q0602
+// --- isValidNode / Q0603 nthChild / Q0604 getIdentification / Q0605
+// --- traverse ride inline; Q0601 cssescape rides the css_escape seam;
+// --- the DONE callees build (Q0606) + findBestExactSelector (Q0607)
+// --- ride as BARE seams — the B255/B285 convention).
+
+/// The path separator (VERBATIM literal — space-greater-space,
+/// `ZenSelectorComponent.sys.mjs:657` and the family: `:667`, `:692`,
+/// `:754`, `:762`, `:784`).
+const PATH_SEPARATOR: &str = " > ";
+
+/// The wildcard segment (VERBATIM literal, `ZenSelectorComponent.sys.mjs:783`
+/// — the case-6 leading segment).
+const PATH_WILD_CARD: &str = "*";
+
+/// The first-child pseudo (VERBATIM literal, `ZenSelectorComponent.sys.mjs:626`).
+const NTH_FIRST_CHILD: &str = ":first-child";
+
+/// The last-child pseudo (VERBATIM literal, `ZenSelectorComponent.sys.mjs:629`).
+const NTH_LAST_CHILD: &str = ":last-child";
+
+/// The nth-child pseudo prefix (VERBATIM literal,
+/// `ZenSelectorComponent.sys.mjs:631` — the `:nth-child(${index})` head).
+const NTH_CHILD_PREFIX: &str = ":nth-child(";
+
+/// The body tag literal (VERBATIM, `ZenSelectorComponent.sys.mjs:607` —
+/// the isValidNode invalid-tag check; the comparison is on the
+/// lower-cased tagName).
+const INVALID_TAG_BODY: &str = "body";
+
+/// The html tag literal (VERBATIM, `ZenSelectorComponent.sys.mjs:609`).
+const INVALID_TAG_HTML: &str = "html";
+
+/// The id-fragment hash prefix (VERBATIM, `ZenSelectorComponent.sys.mjs:638`).
+const ID_HASH_PREFIX: &str = "#";
+
+/// The class-fragment dot separator (VERBATIM,
+/// `ZenSelectorComponent.sys.mjs:641` — the leading dot + the join dot).
+const CLASS_DOT: &str = ".";
+
+/// Clean-room `getSelectionPath(document, relatedValueIndex, selectedElement)`
+/// (`src/zen/boosts/ZenSelectorComponent.sys.mjs:598-794`, Q0600 — size
+/// 197, SYNC, dom-flag YES): the selector-path builder — the PARENT port
+/// that MATERIALISES the SKIP §8 lambda cluster (the B258 decision —
+/// «lambda-кластер | getSelectionPath»): isValidNode (`:604` — the
+/// falsy/body/html validity), nthChild (`:615` — the sibling-position
+/// pseudo), getIdentification (`:634` — the tag+id+cls identification at
+/// the specifity thresholds), traverse (`:647` — the path walk with the
+/// const-tempBuild climb loop) ride INLINE; cssescape (`:601`) rides the
+/// css_escape seam (the CSS.escape browser API is HOST-SIDE — the FFI);
+/// build (Q0606 DONE — the reversed-join) and findBestExactSelector
+/// (Q0607 DONE — the 2-arg JS call `:742`) ride as BARE seams (the
+/// B255/B285 convention — the host wires them; the find_best lambda
+/// supply is the integration-phase concern, recorded in QUESTIONS).
+/// PER-SITE READ MODEL (the B294 H6 precedent — «the port mirrors the
+/// CALL COUNT»): every JS property-access site is ONE seam call —
+/// get_parent_node ×2 in nthChild (`:619`+`:622`), ×4 per traverse loop
+/// iteration (`:664`+`:666`+`:668`+`:669`), get_id ×2 in getIdentification
+/// (`:638` truthy + template), get_class_list ×2 (`:640` length + `:641`
+/// spread), get_tag_name ×2 in isValidNode (`:607`+`:609` short-circuit)
+/// and ×2 in getIdentification (`:643` truthy + toLowerCase), get_children
+/// ×2 in nthChild (`:623`+`:628`). QUIRKS (probe b306_probe.js 39/39):
+/// (1) the HEAD GUARD — `!isValidNode(selectedElement)` → null (U1);
+/// (2) the switch — default FALLS THROUGH to case 0 (findBestExactSelector
+/// — the 2-arg witness; an UNKNOWN index hits default too — U2); case
+/// 1/5/6 return null on the INVALID parent (the parentNode read is
+/// per-site ×2 — U3/U5); case 2/3 append « > » + the parent identification
+/// ONLY for the VALID parent (U4); case 6 leads with «*» + « > » (U5);
+/// (3) nthChild — index 0 (element NOT in parent.children — indexOf -1)
+/// with an EMPTY children collection yields «:last-child» (0 === 0 — U6a);
+/// a parentless element yields "" (`:619`); (4) getIdentification — the
+/// specifity SHORT-CIRCUITS: spec ≥ 2 reads NEITHER id NOR classList;
+/// spec ≥ 1 reads no classList (U7); (5) the traverse CLIMB — tempBuild
+/// is CONST (`:659` — the loop condition RE-QUERIES the SAME selector
+/// every iteration; the climb runs until the parent turns invalid — U8);
+/// (6) the leading-separator quirk — [ident, « > », ""] reversed-joins
+/// to a LEADING « > » (the B294 H5 family — U9b); (7) the return —
+/// null ONLY from the head guard + case 1/5/6; every other path is the
+/// built STRING (possibly "" — the empty-path build). The `.parentNode`
+/// null-flow mirrors via the handle-0 convention (§3: get_parent_node
+/// yields 0 for null — the is_valid_node(0) → false adapter, the B294
+/// family). The tagName-undefined TypeError of the ORIGINAL (`:607`
+/// unguarded) is UNREACHABLE in-domain (the head guard + the body/html
+/// checks keep document-nodes out) — the host contract guarantees the
+/// tagName for non-null elements (the get_tag_name seam yields "" for
+/// the undefined-case — the divergence is recorded, NOT fixed).
+#[allow(clippy::too_many_arguments)]
+pub fn get_selection_path(
+    document: u64,
+    related_value_index: i64,
+    selected_element: u64,
+    get_tag_name: impl Fn(u64) -> String,
+    get_id: impl Fn(u64) -> String,
+    get_class_list: impl Fn(u64) -> Vec<String>,
+    get_parent_node: impl Fn(u64) -> u64,
+    get_children: impl Fn(u64) -> Vec<u64>,
+    css_escape: impl Fn(&str) -> String,
+    query_selector_all_count: impl Fn(u64, &str) -> usize,
+    build: impl Fn(&[String]) -> String,
+    find_best_exact_selector: impl Fn(u64, u64) -> Option<String>,
+) -> Option<String> {
+    // JS: const cssescape = str => CSS.escape(str); — the seam IS the
+    //     escape (the browser API is HOST-SIDE; Q0601 → SKIP §8).
+    // JS: const isValidNode = element => {...} — the Q0602 SKIP materialised.
+    let is_valid_node = |element: u64| -> bool {
+        // JS: if (!element) { return false; } — the handle-0 falsy adapter.
+        if element == 0 {
+            return false;
+        }
+        // JS: element.tagName.toLowerCase() === "body" → false (:607 —
+        //     per-site read 1; the body short-circuit = 1 read total).
+        if get_tag_name(element).to_lowercase() == INVALID_TAG_BODY {
+            return false;
+        }
+        // JS: else if (... === "html") { return false; } (:609 — read 2).
+        if get_tag_name(element).to_lowercase() == INVALID_TAG_HTML {
+            return false;
+        }
+        true
+    };
+    // JS: const nthChild = element => {...} — the Q0603 SKIP materialised.
+    let nth_child = |element: u64| -> String {
+        // JS: if (!element) { return ""; } (:616).
+        if element == 0 {
+            return String::new();
+        }
+        // JS: if (!element.parentNode) { return ""; } (:619 — per-site read 1).
+        if get_parent_node(element) == 0 {
+            return String::new();
+        }
+        // JS: const parent = element.parentNode; (:622 — per-site read 2).
+        let parent = get_parent_node(element);
+        // JS: const index = Array.prototype.indexOf.call(parent.children, element) + 1;
+        //     (:623 — per-site children read 1; the -1 indexOf + 1 = 0).
+        let children = get_children(parent);
+        let index = children
+            .iter()
+            .position(|c| *c == element)
+            .map_or(0, |pos| pos + 1);
+        // JS: if (index === 1) { return ":first-child"; } (:625-627).
+        if index == 1 {
+            return NTH_FIRST_CHILD.to_string();
+        }
+        // JS: if (index === parent.children.length) { return ":last-child"; }
+        //     (:628 — per-site children read 2; QUIRK: index 0 === length 0
+        //     → «:last-child» — probe U6a).
+        if index == get_children(parent).len() {
+            return NTH_LAST_CHILD.to_string();
+        }
+        // JS: return `:nth-child(${index})`; (:631).
+        format!("{NTH_CHILD_PREFIX}{index})")
+    };
+    // JS: const getIdentification = (element, specifity = 0) => {...} —
+    //     the Q0604 SKIP materialised (the default-parameter 0 — the
+    //     call sites pass it EXPLICITLY; the port mirrors the explicit
+    //     usize — the B294 family).
+    let get_identification = |element: u64, specifity: usize| -> String {
+        // JS: if (!element) { return ""; } (:635).
+        if element == 0 {
+            return String::new();
+        }
+        // JS: const id = specifity < 2 && element.id ? `#${cssescape(element.id)}` : "";
+        //     (:638 — the spec<2 SHORT-CIRCUIT; per-site id reads ×2:
+        //     truthy + template).
+        let id_seg = if specifity < 2 {
+            let id = get_id(element);
+            if !id.is_empty() {
+                format!("{ID_HASH_PREFIX}{}", css_escape(&get_id(element)))
+            } else {
+                String::new()
+            }
+        } else {
+            String::new()
+        };
+        // JS: const cls = specifity < 1 && element.classList.length
+        //     ? "." + [...element.classList].map(c => cssescape(c)).join(".")
+        //     : ""; (:639-642 — the spec<1 SHORT-CIRCUIT; per-site
+        //     classList reads ×2: length + spread).
+        let cls_seg = if specifity < 1 {
+            let class_list = get_class_list(element);
+            if !class_list.is_empty() {
+                let class_list_spread = get_class_list(element);
+                format!(
+                    "{CLASS_DOT}{}",
+                    class_list_spread
+                        .iter()
+                        .map(|c| css_escape(c))
+                        .collect::<Vec<_>>()
+                        .join(CLASS_DOT)
+                )
+            } else {
+                String::new()
+            }
+        } else {
+            String::new()
+        };
+        // JS: const tag = element.tagName ? element.tagName.toLowerCase() : "";
+        //     (:643 — the GUARDED read: per-site ×2 truthy + toLowerCase;
+        //     the undefined-tagName → "" is the faithful ternary).
+        let tag = if !get_tag_name(element).is_empty() {
+            get_tag_name(element).to_lowercase()
+        } else {
+            String::new()
+        };
+        // JS: return `${tag}${id}${cls}`; (:644).
+        format!("{tag}{id_seg}{cls_seg}")
+    };
+    // JS: const traverse = (element, specifity = 0, pathArray) => {...} —
+    //     the Q0605 SKIP materialised (the B258 «covered by the parent»).
+    let traverse = |element: u64, specifity: usize, path_array: &mut Vec<String>| {
+        // JS: let currentElement = element; if (!isValidNode(currentElement)) { return; }
+        let mut current_element = element;
+        if !is_valid_node(current_element) {
+            return;
+        }
+        // JS: pathArray.push(nthChild(currentElement)); (:653)
+        path_array.push(nth_child(current_element));
+        // JS: pathArray.push(getIdentification(currentElement, specifity)); (:654)
+        path_array.push(get_identification(current_element, specifity));
+        // JS: if (currentElement && currentElement.parentNode) { (:656 —
+        //     the per-site parent read 1: the truthy check; the Rust &&
+        //     SHORT-CIRCUITS exactly like the JS && — read 2 only when
+        //     current_element != 0).
+        if current_element != 0 && get_parent_node(current_element) != 0 {
+            // JS: pathArray.push(" > "); (:657)
+            path_array.push(PATH_SEPARATOR.to_string());
+            // JS: pathArray.push(getIdentification(currentElement.parentNode, 0));
+            //     (:658 — per-site parent read 2)
+            path_array.push(get_identification(get_parent_node(current_element), 0));
+            // JS: const tempBuild = build(pathArray); (:659 — the CONST
+            //     build: the Q0606 DONE callee through the seam; the
+            //     loop RE-QUERIES the SAME string — probe U8b).
+            let temp_build = build(path_array);
+            // JS: while (tempBuild && document.querySelectorAll(tempBuild).length > 1
+            //     && isValidNode(currentElement.parentNode)) { (:661-665 —
+            //     the per-site parent read per iteration; the qsa count
+            //     seam mirrors the NodeList .length).
+            while !temp_build.is_empty()
+                && query_selector_all_count(document, &temp_build) > 1
+                && is_valid_node(get_parent_node(current_element))
+            {
+                // JS: currentElement = currentElement.parentNode; (:666 — read)
+                current_element = get_parent_node(current_element);
+                // JS: pathArray.push(" > "); (:667)
+                path_array.push(PATH_SEPARATOR.to_string());
+                // JS: pathArray.push(nthChild(currentElement.parentNode)); (:668 — read)
+                path_array.push(nth_child(get_parent_node(current_element)));
+                // JS: pathArray.push(getIdentification(currentElement.parentNode, 0));
+                //     (:669 — read)
+                path_array.push(get_identification(get_parent_node(current_element), 0));
+            }
+        }
+    };
+    // JS: if (!isValidNode(selectedElement)) { return null; } (:733 — the HEAD GUARD).
+    if !is_valid_node(selected_element) {
+        return None;
+    }
+    // JS: let path = []; (:599)
+    let mut path: Vec<String> = Vec::new();
+    // JS: switch (relatedValueIndex) — the default FALLS THROUGH to case 0
+    //     (`default: case 0:` :740-741); an UNKNOWN index hits default too.
+    match related_value_index {
+        // JS: case 1: Getting the exact parent element (:744-749).
+        1 => {
+            // JS: if (!isValidNode(selectedElement.parentNode)) { return null; }
+            //     (:745 — per-site parent read 1).
+            if !is_valid_node(get_parent_node(selected_element)) {
+                return None;
+            }
+            // JS: traverse(selectedElement.parentNode, 0, path); (:748 — read 2).
+            traverse(get_parent_node(selected_element), 0, &mut path);
+        }
+        // JS: case 2: Getting the type of selected element with same exact parent
+        //     (:750-757).
+        2 => {
+            path.push(get_identification(selected_element, 2));
+            // JS: if (isValidNode(selectedElement.parentNode)) { (:753 — read 1)
+            if is_valid_node(get_parent_node(selected_element)) {
+                // JS: path.push(" > "); (:754)
+                path.push(PATH_SEPARATOR.to_string());
+                // JS: path.push(getIdentification(selectedElement.parentNode, 0));
+                //     (:755 — read 2; the leading-separator quirk family — probe U9b)
+                path.push(get_identification(get_parent_node(selected_element), 0));
+            }
+        }
+        // JS: case 3: Getting the same type of selected element with same parent type
+        //     (:758-765).
+        3 => {
+            path.push(get_identification(selected_element, 2));
+            // JS: if (isValidNode(selectedElement.parentNode)) { (:761 — read 1)
+            if is_valid_node(get_parent_node(selected_element)) {
+                // JS: path.push(" > "); (:762)
+                path.push(PATH_SEPARATOR.to_string());
+                // JS: path.push(getIdentification(selectedElement.parentNode, 2));
+                //     (:763 — read 2 — the specifity 2, NOT 0!)
+                path.push(get_identification(get_parent_node(selected_element), 2));
+            }
+        }
+        // JS: case 4: Getting the same type of selected element (:766-769).
+        4 => {
+            path.push(get_identification(selected_element, 2));
+        }
+        // JS: case 5: Getting the same type of the parent (:770-776).
+        5 => {
+            // JS: if (!isValidNode(selectedElement.parentNode)) { return null; }
+            //     (:772 — read 1)
+            if !is_valid_node(get_parent_node(selected_element)) {
+                return None;
+            }
+            // JS: path.push(getIdentification(selectedElement.parentNode, 2));
+            //     (:775 — read 2)
+            path.push(get_identification(get_parent_node(selected_element), 2));
+        }
+        // JS: case 6: Get any element with same parent (:777-786).
+        6 => {
+            // JS: if (!isValidNode(selectedElement.parentNode)) { return null; }
+            //     (:779 — read 1)
+            if !is_valid_node(get_parent_node(selected_element)) {
+                return None;
+            }
+            // JS: path.push("*"); (:783)
+            path.push(PATH_WILD_CARD.to_string());
+            // JS: path.push(" > "); (:784)
+            path.push(PATH_SEPARATOR.to_string());
+            // JS: traverse(selectedElement.parentNode, 0, path); (:785 — read 2).
+            traverse(get_parent_node(selected_element), 0, &mut path);
+        }
+        // JS: case 7: Getting elements with similar classes (:787-790).
+        7 => {
+            // JS: path.push(getIdentification(selectedElement, 1)); (:789 —
+            //     the specifity 1: id yes, classes no).
+            path.push(get_identification(selected_element, 1));
+        }
+        // JS: default: case 0: return findBestExactSelector(selectedElement,
+        //     document); (:740-742) — the Q0607 DONE callee through the
+        //     BARE seam (the 2-arg JS call shape; the host wires the
+        //     lambda supply — the integration-phase concern).
+        _ => {
+            return find_best_exact_selector(selected_element, document);
+        }
+    }
+    // JS: return build(path); (:793) — the Q0606 DONE callee through the
+    //     seam (the reversed-join; the result may be "" — probe U9 family).
+    Some(build(&path))
+}

@@ -122,12 +122,13 @@
 | Q0579 | markup | ZenSelectorComponent:180 | R1-голова | B258 решение |
 | Q0587 | tearDown | ZenSelectorComponent:329 | коллизия | sim 0.13 < 0.60 (B079-tail ложный flip) |
 | Q0548 | clear | ZenBoostsManager:462 | стаб R3 | B258 решение |
-| Q0602 | isValidNode | ZenSelectorComponent:604 | lambda-кластер | getSelectionPath (B258) |
-| Q0603 | nthChild | ZenSelectorComponent:615 | lambda-кластер | getSelectionPath (B258) |
-| Q0604 | getIdentification | ZenSelectorComponent:634 | lambda-кластер | getSelectionPath (B258) |
+| Q0601 | cssescape | ZenSelectorComponent:601 | R1 lambda-хвост | CSS.escape — host-side браузерная API (FFI); покрыт швом css_escape порта get_selection_path (B306) |
+| Q0602 | isValidNode | ZenSelectorComponent:604 | lambda-кластер | материализован инлайн в порту get_selection_path (B306; B258-решение) |
+| Q0603 | nthChild | ZenSelectorComponent:615 | lambda-кластер | материализован инлайн в порту get_selection_path (B306; B258-решение) |
+| Q0604 | getIdentification | ZenSelectorComponent:634 | lambda-кластер | материализован инлайн в порту get_selection_path (B306; B258-решение) |
 | Q0580 | fragment | ZenSelectorComponent:205 | fragment | B258 решение |
 | Q0643 | fragment | ZenZapDissolve:551 | fragment | B258 решение |
-| Q0605 | traverse | ZenSelectorComponent:647 | traverse | B258 решение |
+| Q0605 | traverse | ZenSelectorComponent:647 | traverse | материализован инлайн в порту get_selection_path (B306; B258 решение) |
 | Q0682 | forEach | ZenBoostsChild:366 | attribution | порт sweep_set_unhide_attribute (B303); canonical-name-collision forEach ×43; sim 0.31 < 0.60; R4 требует canonical for_each в импортах — name-miss (Q0587/Q0454 прецедент: строка остаётся NS) |
 | Q0684 | forEach | ZenBoostsChild:376 | attribution | порт sweep_remove_unhide_attributes (B303); sim 0.41 < 0.60 — тот же механизм |
 | Q0685 | forEach | ZenBoostsChild:377 | attribution | порт sweep_remove_unhide_per_selector (B303); sim 0.29 < 0.60 — тот же механизм |

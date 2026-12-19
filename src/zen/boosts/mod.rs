@@ -105,11 +105,11 @@ pub use manager_ops::{
 // precedent chain).
 pub use parent_ops::set_zap_bar_visible;
 pub use selector_ops::{
-    cancel_select, clamp, find_best_exact_selector, get_selection, handle_click, handle_mouse_move,
-    handle_page_change, handle_select, hide_hover_div, hide_selector_component, remove_highlight,
-    reset_hover_div, set_selector_component_position, set_state, show_highlight, show_hover_div,
-    show_selector_component, update_highlight, update_path_text_field, STATE_SELECTED,
-    STATE_SELECTING,
+    cancel_select, clamp, find_best_exact_selector, get_selection, get_selection_path,
+    handle_click, handle_mouse_move, handle_page_change, handle_select, hide_hover_div,
+    hide_selector_component, remove_highlight, reset_hover_div, set_selector_component_position,
+    set_state, show_highlight, show_hover_div, show_selector_component, update_highlight,
+    update_path_text_field, STATE_SELECTED, STATE_SELECTING,
 };
 // (NOTE — B169: `get_element_by_id` is NOT re-exported at the boosts
 // level from NEITHER `selector_ops` NOR `zap_dissolve` — both modules
