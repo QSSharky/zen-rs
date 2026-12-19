@@ -12,11 +12,13 @@ pub mod zen_window_sync_handlers;
 // collision as Q2099 below (canonical
 // `zen::sessionstore::zen_session_manager::log`).
 pub use zen_session_manager::{
-    backup_folder_path, data, data_without_cloning, debounce_regeneration, filter_unpinned_tabs,
-    is_better_tab_data, is_blank_tab_data, on_restoring_closed_window, set_data,
+    backup_folder_path, collect_tabs_data, collect_used_tabs_from_windows, data,
+    data_without_cloning, debounce_regeneration, filter_unpinned_tabs, is_better_tab_data,
+    is_blank_tab_data, is_window_saveable, on_restoring_closed_window, set_data,
     should_collect_tab, should_restore_from_crash, should_restore_only_pinned,
-    sidebar_without_cloning, store_file_path, SidebarDataTypeError, SidebarDataValue, TabDataParts,
-    WindowDataParts, WindowGroupParts, WindowTabParts, ZenSessionManager, ZenSidebarObject,
+    sidebar_without_cloning, store_file_path, CollectedTabParts, SidebarDataParts,
+    SidebarDataTypeError, SidebarDataValue, StateWindowParts, TabDataParts, WindowDataParts,
+    WindowGroupParts, WindowSaveableProbe, WindowTabParts, ZenSessionManager, ZenSidebarObject,
     ZenSidebarState,
 };
 pub use zen_window_sync::{

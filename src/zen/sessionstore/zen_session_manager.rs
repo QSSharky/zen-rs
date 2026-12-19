@@ -478,3 +478,201 @@ pub fn filter_unpinned_tabs(win_data: &mut WindowDataParts) {
         groups.retain(|group| group.pinned);
     }
 }
+
+// --- B353: save/collect flow trio (Q2077/Q2088/Q2089) ---
+
+/// Clean-room carrier for the window-state object the saveability
+/// predicate reads (`ZenSessionManager.sys.mjs:585-592`, Q2077).
+/// Host-extracted: the three flags are the JS truthiness of `isPopup`
+/// (:587), `isTaskbarTab` (:588) and `isZenUnsynced` (:589) — falsy
+/// includes `0` and `""` — and `spaces_len` is the `?.length` read of
+/// `spaces` (:591): `None` is the nullish short-circuit (the optional
+/// chain answers undefined and `!!undefined` is false), `Some(len)`
+/// the array length. Non-array truthy `spaces` values are out of
+/// domain: the save flow's window data carries the space list or
+/// nullish. B351 `SkipProcessingProbe` precedent (host-extracted
+/// flags, truthiness resolved host-side).
+#[derive(Clone, Debug)]
+pub struct WindowSaveableProbe {
+    pub is_popup: bool,
+    pub is_taskbar_tab: bool,
+    pub is_zen_unsynced: bool,
+    pub spaces_len: Option<usize>,
+}
+
+/// Clean-room port: saveability decision for one window-state object
+/// (`isWindowSaveable`, `ZenSessionManager.sys.mjs:585-592`, Q2077).
+/// The four legs AND left-to-right (:587-591): the three flag
+/// negations, then `!!aWinData.spaces?.length` — the optional chain
+/// short-circuits nullish `spaces` to undefined and the double
+/// negation turns length `0` into false (the :590 comment
+/// "Still starting up or already tearing down" documents the leg:
+/// the space list must be non-empty while the window lives). The
+/// consumer `saveState` (name-only — the B348 lesson) filters the
+/// window list with it before the collect chain runs. Quirks pinned
+/// by probe b353_probe.js (34/34, pins W1-W10).
+#[must_use]
+pub fn is_window_saveable(win_data: &WindowSaveableProbe) -> bool {
+    // JS :587-591 — the four legs AND left-to-right; short-circuit
+    // order preserved (the legs are pure reads, but the mirror keeps
+    // the original evaluation order).
+    !win_data.is_popup // JS: !aWinData.isPopup (:587)
+        && !win_data.is_taskbar_tab // JS: && !aWinData.isTaskbarTab (:588)
+        && !win_data.is_zen_unsynced // JS: && !aWinData.isZenUnsynced (:589)
+        // JS: !!aWinData.spaces?.length (:591) — None is the nullish
+        // short-circuit (!!undefined); Some(0) is the empty list.
+        && win_data.spaces_len.is_some_and(|len| len != 0)
+}
+
+/// Clean-room carrier for one collected tab of the save-flow
+/// grouping (`ZenSessionManager.sys.mjs:814-831`, Q2088). Two reads
+/// of the SAME tab object folded into two members (the B351
+/// `WorkspacesProbe` precedent): `zen_sync_id` is the RAW `zenSyncId`
+/// value serving as the Map key (:825/:827 — `None` is the undefined
+/// key; the empty string is a DISTINCT key from undefined, matching
+/// the Map's SameValueZero equality), and `parts` feeds the
+/// already-ported siblings `should_collect_tab` (Q2085) and
+/// `is_better_tab_data` (Q2087) — the composition the original
+/// performs at :822/:826 (name-only — the B348 lesson). The String
+/// id shape follows the `new_tab_sync_id` port (ZenWindowSync, Q2103
+/// — the sync-id template yields strings).
+#[derive(Clone, Debug)]
+pub struct CollectedTabParts {
+    pub zen_sync_id: Option<String>,
+    pub parts: TabDataParts,
+}
+
+/// Clean-room carrier for one window-state object of the save flow
+/// (`aStateWindows`, `ZenSessionManager.sys.mjs:814-848`, Q2088/Q2089).
+/// `tabs` models `window.tabs || []` (:821): `None` is the falsy leg
+/// (undefined/null tabs — the empty iteration); the elements are
+/// `Option` because the original's `!tabData` guard (:822) skips
+/// missing elements — the faithful leg the Q2085 None carrier
+/// exists for. The four opaque `u64` handles are the firstWindow
+/// field reads of Q2089 (:844-847 — folders/splitViewData/groups/
+/// spaces): the unit passes them through WITHOUT reading members
+/// (the B350 `SpeedTextArgs` opaque precedent; the `ZenSidebarState`
+/// identity-tag precedent); `None` is the absent-field (undefined)
+/// leg.
+#[derive(Clone, Debug)]
+pub struct StateWindowParts {
+    pub tabs: Option<Vec<Option<CollectedTabParts>>>,
+    pub folders: Option<u64>,
+    pub split_view_data: Option<u64>,
+    pub groups: Option<u64>,
+    pub spaces: Option<u64>,
+}
+
+/// Clean-room port: the sync-id grouping of the collect flow
+/// (`collectUsedTabsFromWindows`, `ZenSessionManager.sys.mjs:814-831`,
+/// Q2088). The Map (:815) groups by `zenSyncId` — JS Maps keep the
+/// FIRST-insertion order and `set` on an existing key replaces the
+/// value WITHOUT moving the position (:826-828), so the model is a
+/// keys-vec plus a values-vec with position-preserving replacement.
+/// The falsy-tabs leg (:821) iterates nothing; the undefined key
+/// collides with every other undefined-key tab (probe C8/C9); the
+/// cross-window dedup by sync id is the :817-820 comment's intent
+/// (probe C10). Composition: `should_collect_tab` (Q2085) then
+/// `is_better_tab_data` (Q2087) — name-only (the B348 lesson).
+/// Quirks pinned by probe b353_probe.js (34/34, pins C1-C13).
+#[must_use]
+pub fn collect_used_tabs_from_windows(
+    state_windows: &[StateWindowParts],
+) -> Vec<CollectedTabParts> {
+    // JS: const tabIdRelationMap = new Map(); (:815) — the keys
+    // mirror the Map key order; the values mirror insertion order.
+    let mut keys: Vec<Option<String>> = Vec::new();
+    let mut kept: Vec<CollectedTabParts> = Vec::new();
+    for window in state_windows {
+        // JS: for (const tabData of window.tabs || []) (:821) — the
+        // falsy-tabs leg iterates nothing.
+        let tabs: &[Option<CollectedTabParts>] = window.tabs.as_deref().unwrap_or(&[]);
+        for tab_entry in tabs {
+            // JS: the missing-element leg of the :822 guard skips
+            // first (the Q2085 None carrier).
+            let Some(tab_data) = tab_entry else {
+                continue;
+            };
+            // JS: if (!this.#shouldCollectTab(tabData)) { continue; }
+            // (:822-824) — name-only sibling (Q2085).
+            if !should_collect_tab(Some(&tab_data.parts)) {
+                continue;
+            }
+            // JS: const kept = tabIdRelationMap.get(tabData.zenSyncId);
+            // (:825) — the position scan stands in for the Map get;
+            // the undefined key (None) equals only None.
+            match keys.iter().position(|key| *key == tab_data.zen_sync_id) {
+                // JS: if (!kept || this.#isBetterTabData(tabData, kept))
+                // { tabIdRelationMap.set(tabData.zenSyncId, tabData); }
+                // (:826-828) — the replacement KEEPS the
+                // first-insertion position (probe C7).
+                Some(pos) => {
+                    if is_better_tab_data(&tab_data.parts, &kept[pos].parts) {
+                        kept[pos] = tab_data.clone();
+                    }
+                }
+                None => {
+                    keys.push(tab_data.zen_sync_id.clone());
+                    kept.push(tab_data.clone());
+                }
+            }
+        }
+    }
+    // JS: return Array.from(tabIdRelationMap.values()); (:830) — the
+    // insertion order rides out as the vec order.
+    kept
+}
+
+/// Clean-room carrier for the sidebar-data object Q2089 populates
+/// (`sidebarData`, `ZenSessionManager.sys.mjs:840-848`). Written-state:
+/// the port mutates the carrier in place (the B325/B352 setter
+/// precedent) — and the PARTIAL WRITE is observable: the tabs leg
+/// assigns BEFORE the firstWindow reads (:841 before :844-847), so a
+/// throwing call (empty windows) leaves `tabs` assigned and the four
+/// fields at their PREVIOUS values (probe T2b/T7).
+#[derive(Clone, Debug)]
+pub struct SidebarDataParts {
+    pub tabs: Vec<CollectedTabParts>,
+    pub folders: Option<u64>,
+    pub split_view_data: Option<u64>,
+    pub groups: Option<u64>,
+    pub spaces: Option<u64>,
+}
+
+/// Clean-room port: the tabs-and-first-window wiring of the save
+/// flow (`collectTabsData`, `ZenSessionManager.sys.mjs:840-848`,
+/// Q2089). The tabs leg composes the Q2088 port internally (:841 —
+/// the B175 affinity); then `aStateWindows[0]` (:843) feeds the four
+/// field assignments (:844-847). The EMPTY windows array makes
+/// `firstWindow` undefined and the `firstWindow.folders` read THROWS
+/// (TypeError) — AFTER the tabs assignment (the partial write, probe
+/// T2/T2b); the Err unit stands for that throw leg (the B352
+/// Result-seam precedent). Only the FIRST window is read for the four
+/// fields (probe T5). Quirks pinned by probe b353_probe.js (34/34,
+/// pins T1-T8). The unit Err is the mission's throw-seam shape (the
+/// B352 Result-seam precedent): a custom Error type would diverge
+/// from the JS TypeError modeling, hence the allow.
+#[allow(clippy::result_unit_err)] // JS throw leg = unit Err (B352 precedent)
+pub fn collect_tabs_data(
+    sidebar_data: &mut SidebarDataParts,
+    state_windows: &[StateWindowParts],
+) -> Result<(), ()> {
+    // JS: sidebarData.tabs = this.#collectUsedTabsFromWindows(aStateWindows); (:841)
+    sidebar_data.tabs = collect_used_tabs_from_windows(state_windows);
+    // JS: let firstWindow = aStateWindows[0]; (:843) — the empty
+    // array yields undefined.
+    let Some(first_window) = state_windows.first() else {
+        // JS: TypeError at the :844 read — the tabs assignment above
+        // already landed (the partial write, probe T2b).
+        return Err(());
+    };
+    // JS: sidebarData.folders = firstWindow.folders; (:844)
+    sidebar_data.folders = first_window.folders;
+    // JS: sidebarData.splitViewData = firstWindow.splitViewData; (:845)
+    sidebar_data.split_view_data = first_window.split_view_data;
+    // JS: sidebarData.groups = firstWindow.groups; (:846)
+    sidebar_data.groups = first_window.groups;
+    // JS: sidebarData.spaces = firstWindow.spaces; (:847)
+    sidebar_data.spaces = first_window.spaces;
+    Ok(())
+}
