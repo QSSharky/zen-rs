@@ -6,6 +6,7 @@
 pub mod lib;
 pub mod route_for_selected;
 pub mod routing_callbacks;
+pub mod routing_ops;
 pub mod routing_predicates;
 pub mod tests;
 
@@ -17,5 +18,8 @@ pub use route_for_selected::{
 pub use routing_callbacks::{
     on_add_selected_to_routing, on_after_add_tab, route_startup_tab, should_defer_tab_selection,
     should_redirect_navigation, update_tab_close_count_state,
+};
+pub use routing_ops::{
+    get_empty_route, get_route, normalize_url, open_space_routing_settings, RouteRecord,
 };
 pub use routing_predicates::{is_displaying_workspace, is_space_route};

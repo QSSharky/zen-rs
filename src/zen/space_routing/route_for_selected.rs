@@ -19,8 +19,8 @@
 //! / `updateRoute` / `saveRoutes` are DONE rows with their own
 //! ports — this port models only the data THIS function builds plus
 //! the recorded calls; `openSpaceRoutingSettings(parentWindow)`
-//! (NOT_STARTED) becomes a recorded call with the parent-window
-//! passthrough.
+//! (ported in B342 — routing_ops.rs) becomes a recorded call with
+//! the parent-window passthrough.
 //!
 //! PINNED QUIRK (byte-verified, 2026-12-16): the JS multi-tab arm
 //! does `domain.replaceAll(".", "\.")` — but the replacement literal
@@ -41,7 +41,7 @@ pub struct AddRouteForSelectedInput {
     /// extraction is a caller seam — order preserved)
     pub selected_hosts: Vec<String>,
     /// the `openSpaceRoutingSettings(parentWindow)` passthrough
-    /// (NOT_STARTED seam — recorded, not interpreted)
+    /// (Q2372 — B342-ported; here recorded, not interpreted)
     pub parent_window: String,
 }
 
