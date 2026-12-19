@@ -16,6 +16,16 @@ pub use zen_library::{
     toggle_customizing, AdoptedButtons, SpringConfig, SpringControls, ZenLibrary,
 };
 
+// NOTE (B377 — the dup-gate forced split): the B377 dense-4 ports
+// live in their OWN module library_ops (ops-конвенция B359/
+// B360/B375/B376) — NOT in zen_library.rs, because the tell_section
+// impl-stub (zen_library.rs:74) shares the canonical name with the
+// Q1391 free-fn port and check-duplicates scans same-file (the
+// toggle_tab_hidden precedent: impl method + free fn in DIFFERENT
+// files — no same-file duplicate).
+pub mod library_ops;
+pub use library_ops::{restore_window_buttons, stop_swipe, tell_section, update_mounted_sections};
+
 pub mod zen_library_utils;
 pub use zen_library_utils::{
     blocked_text, can_draw_thumbnail, can_retry, content_type_of, download_string, extension_of,
