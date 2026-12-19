@@ -71,21 +71,21 @@ impl ZenSidebarObject {
     }
 }
 
-/// Clean-room port: `dataWithoutCloning` getter (`dataWithoutCloning`, `ZenSessionManager.sys.mjs:72-74`, Q1444)
+/// Clean-room port: `dataWithoutCloning` getter (`dataWithoutCloning`, `ZenSessionManager.sys.mjs:72-74`, Q2056)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn data_without_cloning(sidebar_object: &ZenSidebarObject) -> ZenSidebarState {
     sidebar_object.sidebar
 }
 
-/// Clean-room port: `sidebarWithoutCloning` getter (`sidebarWithoutCloning`, `ZenSessionManager.sys.mjs:471-473`, Q1460)
+/// Clean-room port: `sidebarWithoutCloning` getter (`sidebarWithoutCloning`, `ZenSessionManager.sys.mjs:471-473`, Q2072)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn sidebar_without_cloning(sidebar_object: &ZenSidebarObject) -> ZenSidebarState {
     data_without_cloning(sidebar_object)
 }
 
-/// Clean-room port: `data` getter (`data`, `ZenSessionManager.sys.mjs:68-70`, Q1443). Original observation
+/// Clean-room port: `data` getter (`data`, `ZenSessionManager.sys.mjs:68-70`, Q2055). Original observation
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn data(
@@ -95,7 +95,7 @@ pub fn data(
     clone_into(sidebar_object.sidebar)
 }
 
-/// Clean-room port: The `data` setter's input domain (`nsZenSidebarObject` `set data`, `ZenSessionManager.sys.mjs:76-81`, Q1445)
+/// Clean-room port: The `data` setter's input domain (`nsZenSidebarObject` `set data`, `ZenSessionManager.sys.mjs:76-81`, Q2057)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SidebarDataValue {
@@ -123,7 +123,7 @@ impl SidebarDataTypeError {
     }
 }
 
-/// Clean-room port: `data` setter (`data`, `ZenSessionManager.sys.mjs:76-81`, Q1445). Original observation
+/// Clean-room port: `data` setter (`data`, `ZenSessionManager.sys.mjs:76-81`, Q2057). Original observation
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn set_data(
     sidebar_object: &mut ZenSidebarObject,

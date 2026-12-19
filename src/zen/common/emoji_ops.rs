@@ -7,7 +7,7 @@
 /// Fixed prefix of the selectable-icon URL template (observed constant).
 const SELECTABLE_ICON_PREFIX: &str = "chrome://browser/skin/zen-icons/selectable/";
 
-/// Clean-room `getSVGURL(icon)`. Original `src/zen/common/emojis/ZenEmojiPicker.mjs:301-303` (Q0707)
+/// Clean-room `getSVGURL(icon)`. Original `src/zen/common/emojis/ZenEmojiPicker.mjs:301-303` (Q0726)
 /// details: archive/FINDINGS_batches_B033.md.
 #[must_use]
 pub fn get_svgurl(icon: &str) -> String {
@@ -29,7 +29,7 @@ pub struct EmojiPickerState {
     pub emojis: Option<u64>,
 }
 
-/// Clean-room `clearEmojis()`. Original `src/zen/common/emojis/ZenEmojiPicker.mjs:138-140` (Q0699)
+/// Clean-room `clearEmojis()`. Original `src/zen/common/emojis/ZenEmojiPicker.mjs:138-140` (Q0717)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn clear_emojis(state: EmojiPickerState) -> EmojiPickerState {

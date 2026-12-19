@@ -32,7 +32,7 @@ pub struct DragOverSplit {
     pub can_drop: bool,
 }
 
-/// Clean-room port: Split-drop readiness (`_splitDropReady`, `ZenDragAndDrop.js:909-911`, Q0873)
+/// Clean-room port: Split-drop readiness (`_splitDropReady`, `ZenDragAndDrop.js:909-911`, Q1051)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn split_drop_ready(drag_over_split: &DragOverSplit) -> bool {
@@ -57,7 +57,7 @@ pub struct DraggedElement {
     pub screen_y: i32,
 }
 
-/// Clean-room port: Place string of an element (`_placeOf`, `ZenDragAndDrop.js:1192-1194`, Q0879)
+/// Clean-room port: Place string of an element (`_placeOf`, `ZenDragAndDrop.js:1192-1194`, Q1061)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn place_of(element: &DraggedElement) -> String {
@@ -72,7 +72,7 @@ pub enum ZenDragAndDropMoveTogetherDisposition {
     Suppressed,
 }
 
-/// Clean-room port: `_moveTogetherSelectedTabs` (`ZenDragAndDrop.js:1597-1599`, Q0887). Original observation
+/// Clean-room port: `_moveTogetherSelectedTabs` (`ZenDragAndDrop.js:1597-1599`, Q1075). Original observation
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn move_together_selected_tabs() -> ZenDragAndDropMoveTogetherDisposition {
@@ -100,7 +100,7 @@ pub struct TabBrowserTabs {
     pub has_attribute: fn(&str) -> bool,
 }
 
-/// Clean-room port: Moving-tab state probe (`isMovingTab`, `ZenDragAndDrop.js:673-675`, Q1001)
+/// Clean-room port: Moving-tab state probe (`isMovingTab`, `ZenDragAndDrop.js:673-675`, Q1038)
 /// details: archive/FUNCTIONS_modules_B036.md.
 #[must_use]
 pub fn is_moving_tab(tabbrowser_tabs: TabBrowserTabs) -> bool {

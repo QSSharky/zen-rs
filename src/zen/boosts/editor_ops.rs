@@ -14,12 +14,12 @@ use super::manager_ops::EmptyBoostEntry;
 /// no FFI fabricated.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct OpenerThemePicker {
-    /// Clean-room port: The observed leaf `isDarkMode`. Type `bool` recorded as inference: naming convention plus the sibling canonical position Q1637
+    /// Clean-room port: The observed leaf `isDarkMode`. Type `bool` recorded as inference: naming convention
     /// details: archive/FINDINGS_early_per_function.md.
     pub is_dark_mode: bool,
 }
 
-/// Clean-room `get isDarkMode()` of the boosts editor. Original `src/zen/boosts/ZenBoostsEditor.mjs:66-68` (Q0441,Q1637)
+/// Clean-room `get isDarkMode()` of the boosts editor. Original `src/zen/boosts/ZenBoostsEditor.mjs:66-68` (Q0449)
 /// details: archive/FINDINGS_early_per_function.md.
 #[must_use]
 pub fn is_dark_mode(opener_theme_picker: &OpenerThemePicker) -> bool {

@@ -20,14 +20,14 @@ pub struct ZapOverlay {
     pub mode: String,
 }
 
-/// Clean-room `get mode()` of `ZapOverlay`. Original `src/zen/boosts/ZenZapOverlayChild.sys.mjs:51-53` (Q0636)
+/// Clean-room `get mode()` of `ZapOverlay`. Original `src/zen/boosts/ZenZapOverlayChild.sys.mjs:51-53` (Q0646)
 /// details: archive/FINDINGS_batches_B033.md.
 #[must_use]
 pub fn mode(state: &ZapOverlay) -> &str {
     &state.mode
 }
 
-/// Clean-room `handleSelectComponentSelect(cssSelector)`. Original `src/zen/boosts/ZenZapOverlayChild.sys.mjs:99-101` (Q0639,Q0641,Q0643,Q0656)
+/// Clean-room `handleSelectComponentSelect(cssSelector)`. Original `src/zen/boosts/ZenZapOverlayChild.sys.mjs:99-101` (Q0649,Q0641,Q0643,Q0656)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn handle_select_component_select(
     state: &ZapOverlay,
@@ -37,7 +37,7 @@ pub fn handle_select_component_select(
     handle_zap(css_selector, &state.mode);
 }
 
-/// Clean-room `cancelZap()`. Original `src/zen/boosts/ZenZapOverlayChild.sys.mjs:156-158` (Q0577,Q0643)
+/// Clean-room `cancelZap()`. Original `src/zen/boosts/ZenZapOverlayChild.sys.mjs:156-158` (Q0653,Q0643)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn cancel_zap(set_state: impl FnOnce(&str)) {
     set_state(STATE_SELECTING);

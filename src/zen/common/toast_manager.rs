@@ -73,7 +73,7 @@ impl ToastTimeoutStore {
     }
 }
 
-/// Clean-room port: Schedule the auto-hide of a toast (`scheduleHide`, `ZenToasts.mjs:109-112`, Q0760)
+/// Clean-room port: Schedule the auto-hide of a toast (`scheduleHide`, `ZenToasts.mjs:109-112`, Q0782)
 /// details: archive/FUNCTIONS_modules_B034.md.
 pub fn schedule_hide(
     store: &mut ToastTimeoutStore,

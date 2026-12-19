@@ -31,14 +31,14 @@
 
 use crate::zen::common::NavToolbox;
 
-/// Clean-room port: Sidebar (`sidebar`, `ZenCompactMode.mjs:202-204`, Q0814). `get sidebar() { return gNavToolbox; }` — an identity forwarder of the
+/// Clean-room port: Sidebar (`sidebar`, `ZenCompactMode.mjs:202-204`, Q0962). `get sidebar() { return gNavToolbox; }` — an identity forwarder of the
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn sidebar(gnav_toolbox: NavToolbox) -> NavToolbox {
     gnav_toolbox
 }
 
-/// Clean-room port: Cached sidebar side (`sidebarIsOnRight`, `ZenCompactMode.mjs:192-200`, Q0813)
+/// Clean-room port: Cached sidebar side (`sidebarIsOnRight`, `ZenCompactMode.mjs:192-200`, Q0961)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn sidebar_is_on_right(
     cache: &mut Option<bool>,
@@ -52,7 +52,7 @@ pub fn sidebar_is_on_right(
     value
 }
 
-/// Clean-room port: `_updateSidebarIsOnRight` (`_updateSidebarIsOnRight`, `ZenCompactMode.mjs:596-600`, Q0832)
+/// Clean-room port: `_updateSidebarIsOnRight` (`_updateSidebarIsOnRight`, `ZenCompactMode.mjs:596-600`, Q0980)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn update_sidebar_is_on_right(
     cache: &mut Option<bool>,
@@ -69,7 +69,7 @@ pub fn update_sidebar_is_on_right(
 /// constant so the unit's literal and its observation share one source.
 pub const ZEN_USER_SHOW_ATTR: &str = "zen-user-show";
 
-/// Clean-room port: Toggle the sidebar's user-show attribute (`toggleSidebar`, `ZenCompactMode.mjs:602-604`, Q0833)
+/// Clean-room port: Toggle the sidebar's user-show attribute (`toggleSidebar`, `ZenCompactMode.mjs:602-604`, Q0981)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn toggle_sidebar(toolbox: NavToolbox, toggle_attribute: impl FnOnce(NavToolbox, &str)) {
     toggle_attribute(toolbox, ZEN_USER_SHOW_ATTR);

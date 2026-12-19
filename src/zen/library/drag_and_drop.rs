@@ -101,7 +101,7 @@ impl ZenLibraryDragAndDrop {
     }
 }
 
-/// Clean-room port: Landing support (`get landingSupported()`, `src/zen/library/ZenLibraryDragAndDrop.mjs:206-208`, Q1081)
+/// Clean-room port: Landing support (`get landingSupported()`, `src/zen/library/ZenLibraryDragAndDrop.mjs:206-208`, Q1405)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn landing_supported(platform: &str, reduce_motion: bool) -> bool {

@@ -20,7 +20,7 @@ pub struct ContentHandlerLink {
     pub triggering_principal: u64,
 }
 
-/// Clean-room `linkData(link)`. Original `src/zen/common/actors/ZenContentHandlerParent.sys.mjs:59-61` (Q0690)
+/// Clean-room `linkData(link)`. Original `src/zen/common/actors/ZenContentHandlerParent.sys.mjs:59-61` (Q0708)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn link_data(input: ContentHandlerLink) -> ContentHandlerLink {

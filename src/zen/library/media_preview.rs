@@ -33,7 +33,7 @@ pub struct MediaPreviewRoot {
     pub is_connected: bool,
 }
 
-/// Clean-room port: Whether the preview is open (`get isOpen()`, `src/zen/library/ZenLibraryMediaPreview.mjs:58-60`, Q1083)
+/// Clean-room port: Whether the preview is open (`get isOpen()`, `src/zen/library/ZenLibraryMediaPreview.mjs:58-60`, Q1411)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn is_open(root: Option<MediaPreviewRoot>) -> bool {
@@ -52,7 +52,7 @@ pub struct MediaPreviewItem {
     pub identity: u64,
 }
 
-/// Clean-room port: The selected item (`get item()`, `src/zen/library/ZenLibraryMediaPreview.mjs:62-64`, Q1084)
+/// Clean-room port: The selected item (`get item()`, `src/zen/library/ZenLibraryMediaPreview.mjs:62-64`, Q1412)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn item(items: &[MediaPreviewItem], index: i64) -> Option<&MediaPreviewItem> {
@@ -89,7 +89,7 @@ fn with_offset(frame: &Keyframe, offset: f64) -> Keyframe {
     out
 }
 
-/// Clean-room port: The `fadeOut` keyframe shaper (`src/zen/library/ZenLibraryMediaPreview.mjs:276-283`, Q1399) — a
+/// Clean-room port: The `fadeOut` keyframe shaper (`src/zen/library/ZenLibraryMediaPreview.mjs:276-283`, Q1426) — a
 /// details: archive/FUNCTIONS_modules_B040.md.
 #[must_use]
 pub fn fade_out(arriving: &[Keyframe], opening: bool) -> Vec<Keyframe> {

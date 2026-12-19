@@ -146,7 +146,7 @@ pub struct FolderElement {
     pub parent_element: Option<Box<FolderElement>>,
 }
 
-/// Clean-room port: `group` getter (`group`, `ZenFolder.mjs:103-108`, Q0891). Original observation
+/// Clean-room port: `group` getter (`group`, `ZenFolder.mjs:103-108`, Q1089). Original observation
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn group(
@@ -183,7 +183,7 @@ pub struct FolderIcon {
     pub identity: u64,
 }
 
-/// Clean-room port: `icon` getter (`icon`, `ZenFolder.mjs:94-96`, Q0890). Original observation
+/// Clean-room port: `icon` getter (`icon`, `ZenFolder.mjs:94-96`, Q1088). Original observation
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn icon(
@@ -193,7 +193,7 @@ pub fn icon(
     query_selector(folder, ".tab-group-folder-icon")
 }
 
-/// Clean-room port: `childActiveGroups` getter (`childActiveGroups`, `ZenFolder.mjs:129-136`, Q0894)
+/// Clean-room port: `childActiveGroups` getter (`childActiveGroups`, `ZenFolder.mjs:129-136`, Q1092)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn child_active_groups(
@@ -223,7 +223,7 @@ pub struct FolderEvent {
     pub identity: u64,
 }
 
-/// Clean-room port: Unload all tabs of the folder (`unloadAllTabs`, `ZenFolder.mjs:261-263`, Q0906)
+/// Clean-room port: Unload all tabs of the folder (`unloadAllTabs`, `ZenFolder.mjs:261-263`, Q1104)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn unload_all_tabs(
     folder: ZenFolderHandle,
@@ -233,14 +233,14 @@ pub fn unload_all_tabs(
     unload_all_active_tabs(folder, event, true);
 }
 
-/// Clean-room `get collapsedMarginOffset()` (`ZenFolders.mjs:1820-1822`, Q0955)
+/// Clean-room `get collapsedMarginOffset()` (`ZenFolders.mjs:1820-1822`, Q1184)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn collapsed_margin_offset() -> i32 {
     4
 }
 
-/// Clean-room `collapseAllFolders()` (`ZenFolders.mjs:2396-2398`, Q0967). Original observation (the doc comment `:2394-2395`: "Collapses every
+/// Clean-room `collapseAllFolders()` (`ZenFolders.mjs:2396-2398`, Q1199). Original observation (the doc comment `:2394-2395`: "Collapses every
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn collapse_all_folders(
     manager: &ZenFoldersManager,
@@ -249,7 +249,7 @@ pub fn collapse_all_folders(
     set_all_folders_collapsed(manager, true);
 }
 
-/// Clean-room `expandAllFolders()` (`ZenFolders.mjs:2403-2405`, Q0968). Original observation (the doc comment `:2401-2402`: "Expands every
+/// Clean-room `expandAllFolders()` (`ZenFolders.mjs:2403-2405`, Q1200). Original observation (the doc comment `:2401-2402`: "Expands every
 /// details: archive/FUNCTIONS_modules_B053.md.
 pub fn expand_all_folders(
     manager: &ZenFoldersManager,

@@ -46,7 +46,7 @@ pub fn ease_in_out_quad(t: f64) -> f64 {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ArcAnimationElement;
 
-/// Clean-room `cleanArcAnimation(element)`. Original `src/zen/downloads/ZenDownloadAnimation.mjs:356-358` (Q0984)
+/// Clean-room `cleanArcAnimation(element)`. Original `src/zen/downloads/ZenDownloadAnimation.mjs:356-358` (Q1015)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn clean_arc_animation(
     element: &ArcAnimationElement,

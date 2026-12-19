@@ -11,7 +11,7 @@ pub fn mix1(a: f64, b: f64, t: f64) -> f64 {
     a + (b - a) * t
 }
 
-/// Clean-room `hash1` (GLSL shader helper). Original `src/zen/boosts/ZenZapDissolve.sys.mjs:47` (Q0609)
+/// Clean-room `hash1` (GLSL shader helper). Original `src/zen/boosts/ZenZapDissolve.sys.mjs:47` (Q0619)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn hash1(n: f64) -> f64 {
@@ -19,7 +19,7 @@ pub fn hash1(n: f64) -> f64 {
     scaled - scaled.floor()
 }
 
-/// Clean-room `hash2` (GLSL shader helper). Original `src/zen/boosts/ZenZapDissolve.sys.mjs:48` (Q0610)
+/// Clean-room `hash2` (GLSL shader helper). Original `src/zen/boosts/ZenZapDissolve.sys.mjs:48` (Q0620)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn hash2(px: f64, py: f64) -> f64 {
@@ -28,7 +28,7 @@ pub fn hash2(px: f64, py: f64) -> f64 {
     scaled - scaled.floor()
 }
 
-/// Clean-room `hash3` (GLSL shader helper). Original `src/zen/boosts/ZenZapDissolve.sys.mjs:49-51` (Q0611)
+/// Clean-room `hash3` (GLSL shader helper). Original `src/zen/boosts/ZenZapDissolve.sys.mjs:49-51` (Q0621)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn hash3(px: f64, py: f64, offset: f64) -> f64 {

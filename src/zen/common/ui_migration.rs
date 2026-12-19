@@ -21,7 +21,7 @@
 /// The observed migration ceiling (`ZenUIMigration.sys.mjs:19`).
 pub const MIGRATION_VERSION: i32 = 9;
 
-/// Clean-room port: Clear the migration variables (`clearVariables`, `ZenUIMigration.sys.mjs:53-55`, Q0774)
+/// Clean-room port: Clear the migration variables (`clearVariables`, `ZenUIMigration.sys.mjs:53-55`, Q0919)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn clear_variables(migration_version: &mut i32) {
     *migration_version = MIGRATION_VERSION;

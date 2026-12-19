@@ -56,7 +56,7 @@ fn js_min(x: f64, y: f64) -> f64 {
     }
 }
 
-/// Clean-room `clamp(x, min, max)`. Original `src/zen/boosts/ZenSelectorComponent.sys.mjs:566-568` (Q0558,Q1245,Q1268,Q1374)
+/// Clean-room `clamp(x, min, max)`. Original `src/zen/boosts/ZenSelectorComponent.sys.mjs:566-568` (Q0598,Q1245,Q1268,Q1374)
 /// details: archive/FINDINGS_early_per_function.md.
 #[must_use]
 pub fn clamp(x: f64, min: f64, max: f64) -> f64 {

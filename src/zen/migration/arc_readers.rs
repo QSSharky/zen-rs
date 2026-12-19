@@ -56,7 +56,7 @@ pub struct ArcCustomProfile {
     pub directory_basename: Option<String>,
 }
 
-/// Clean-room `arcProfileId(marker)`. Original `src/zen/migration/ZenMigrationUtils.sys.mjs:112-117` (Q1882)
+/// Clean-room `arcProfileId(marker)`. Original `src/zen/migration/ZenMigrationUtils.sys.mjs:112-117` (Q1960)
 /// details: archive/FINDINGS_batches_B033.md.
 pub fn arc_profile_id(marker: &ArcProfileMarker) -> String {
     match marker
@@ -86,7 +86,7 @@ pub struct ArcSpace {
     pub id: String,
 }
 
-/// Clean-room `arcSpaceTitle(space, index)`. Original `src/zen/migration/ZenMigrationUtils.sys.mjs:119-124` (Q1883)
+/// Clean-room `arcSpaceTitle(space, index)`. Original `src/zen/migration/ZenMigrationUtils.sys.mjs:119-124` (Q1961)
 /// details: FUNCTIONS.md (arc_space_title).
 pub fn arc_space_title(space: &ArcSpace, index: usize) -> String {
     if let Some(title) = space.title.as_deref() {
@@ -138,7 +138,7 @@ pub struct ArcSpaceIconSource {
     pub custom_info: Option<ArcCustomInfo>,
 }
 
-/// Clean-room `arcSpaceIcon(space)`. Original `src/zen/migration/ZenMigrationUtils.sys.mjs:126-137` (Q1884)
+/// Clean-room `arcSpaceIcon(space)`. Original `src/zen/migration/ZenMigrationUtils.sys.mjs:126-137` (Q1962)
 /// details: FUNCTIONS.md (arc_space_icon).
 pub fn arc_space_icon(space: &ArcSpaceIconSource) -> Option<String> {
     let icon_type = space

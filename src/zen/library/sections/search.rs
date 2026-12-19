@@ -106,7 +106,7 @@ pub struct FilterGroup {
     pub options: Vec<FilterOption>,
 }
 
-/// Clean-room port: The base-class `get filterGroups()` getter (`src/zen/library/sections/ZenLibrarySearchSection.mjs:69`, Q1630)
+/// Clean-room port: The base-class `get filterGroups()` getter (`src/zen/library/sections/ZenLibrarySearchSection.mjs:69`, Q1659)
 /// details: archive/FUNCTIONS_modules_B041.md.
 #[must_use]
 pub fn filter_groups() -> Vec<FilterGroup> {
@@ -115,7 +115,7 @@ pub fn filter_groups() -> Vec<FilterGroup> {
 
 // --- Q1631: renderItems (ZenLibrarySearchSection.mjs:73) ---
 
-/// Clean-room port: The base-class `renderItems()` method (`src/zen/library/sections/ZenLibrarySearchSection.mjs:73`, Q1631)
+/// Clean-room port: The base-class `renderItems()` method (`src/zen/library/sections/ZenLibrarySearchSection.mjs:73`, Q1660)
 /// details: archive/FUNCTIONS_modules_B041.md.
 #[must_use]
 pub fn render_items() -> Option<String> {
@@ -124,7 +124,7 @@ pub fn render_items() -> Option<String> {
 
 // --- Q1635: isFilterActive (ZenLibrarySearchSection.mjs:81) ---
 
-/// Clean-room port: The base-class `isFilterActive(groupId, optionId)` method (`src/zen/library/sections/ZenLibrarySearchSection.mjs:81-83`, Q1635)
+/// Clean-room port: The base-class `isFilterActive(groupId, optionId)` method (`src/zen/library/sections/ZenLibrarySearchSection.mjs:81-83`, Q1664)
 /// details: archive/FUNCTIONS_modules_B042.md.
 #[must_use]
 pub fn is_filter_active(
@@ -137,7 +137,7 @@ pub fn is_filter_active(
 
 // --- Q1644: renderPanel (ZenLibrarySearchSection.mjs:217) ---
 
-/// Clean-room port: The base-class `renderPanel()` method (`src/zen/library/sections/ZenLibrarySearchSection.mjs:217-219`, Q1644)
+/// Clean-room port: The base-class `renderPanel()` method (`src/zen/library/sections/ZenLibrarySearchSection.mjs:217-219`, Q1673)
 /// details: archive/FUNCTIONS_modules_B042.md.
 #[must_use]
 pub fn render_panel(render_filter_panel: impl Fn() -> String) -> String {
@@ -146,7 +146,7 @@ pub fn render_panel(render_filter_panel: impl Fn() -> String) -> String {
 
 // --- Q1645: renderFooter (ZenLibrarySearchSection.mjs:221) ---
 
-/// Clean-room port: The base-class `renderFooter()` method (`src/zen/library/sections/ZenLibrarySearchSection.mjs:221-223`, Q1645)
+/// Clean-room port: The base-class `renderFooter()` method (`src/zen/library/sections/ZenLibrarySearchSection.mjs:221-223`, Q1674)
 /// details: archive/FUNCTIONS_modules_B042.md.
 #[must_use]
 pub fn render_footer() -> Option<String> {

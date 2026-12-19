@@ -25,7 +25,7 @@ pub enum AdBlockerState {
     Addon,
 }
 
-/// Clean-room `skip()` of the block-ads welcome card (`src/zen/welcome/ZenWelcome.mjs:789-791`, Q3046)
+/// Clean-room `skip()` of the block-ads welcome card (`src/zen/welcome/ZenWelcome.mjs:789-791`, Q3185)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn skip(ad_blocker: AdBlockerState) -> bool {
     matches!(ad_blocker, AdBlockerState::Null)

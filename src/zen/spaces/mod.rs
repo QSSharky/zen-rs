@@ -145,7 +145,7 @@ pub use theme_structure::{
 };
 // `theme_values::is_dark_mode` is deliberately NOT flat-re-exported: the
 // name already exists in `zen::boosts::editor_ops` (a different original,
-// `ZenBoostsEditor.mjs:66`, Q0441/Q1637) and `zen/mod.rs` glob-re-exports
+// `ZenBoostsEditor.mjs:66`, Q0449) and `zen/mod.rs` glob-re-exports
 // both modules — a flat re-export would make the glob pair ambiguous
 // (+1 warning vs the pinned baseline). Canonical path (B079 `store_path`
 // precedent): `zen::spaces::theme_values::is_dark_mode`.

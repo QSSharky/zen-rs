@@ -23,25 +23,25 @@ impl LiveFolderProviderError {
     }
 }
 
-/// Clean-room port: `fetchItems()` (`fetchItems`, `ZenLiveFolder.sys.mjs:21-23`, Q1794). Original observation
+/// Clean-room port: `fetchItems()` (`fetchItems`, `ZenLiveFolder.sys.mjs:21-23`, Q1825). Original observation
 /// details: archive/FUNCTIONS_modules_B046.md.
 pub fn fetch_items() -> Result<(), LiveFolderProviderError> {
     Err(LiveFolderProviderError)
 }
 
-/// Clean-room port: `getMetadata()` (`getMetadata`, `ZenLiveFolder.sys.mjs:25-27`, Q1795). Original observation
+/// Clean-room port: `getMetadata()` (`getMetadata`, `ZenLiveFolder.sys.mjs:25-27`, Q1826). Original observation
 /// details: archive/FUNCTIONS_modules_B046.md.
 pub fn get_metadata() -> Result<(), LiveFolderProviderError> {
     Err(LiveFolderProviderError)
 }
 
-/// Clean-room port: `get options()` (`options`, `ZenLiveFolder.sys.mjs:86-88`, Q1800). Original observation
+/// Clean-room port: `get options()` (`options`, `ZenLiveFolder.sys.mjs:86-88`, Q1831). Original observation
 /// details: archive/FUNCTIONS_modules_B046.md.
 pub fn options() -> Vec<()> {
     Vec::new()
 }
 
-/// Clean-room port of `requestSave()` (`requestSave`, `ZenLiveFolder.sys.mjs:121-123`, Q1803)
+/// Clean-room port of `requestSave()` (`requestSave`, `ZenLiveFolder.sys.mjs:121-123`, Q1834)
 /// details: archive/FUNCTIONS_modules_B045.md.
 pub fn request_save(manager: &ZenLiveFoldersManager) {
     manager.save_state();

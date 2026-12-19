@@ -67,7 +67,7 @@ pub fn on_positionstate_change(event: u64, update_position_state: impl FnOnce(u6
     update_position_state(event);
 }
 
-/// Clean-room port of the supported-keys listener adapter (`onSupportedKeysChange`, `ZenMediaController.sys.mjs:143-145` (Q1769,Q1904,Q1914)
+/// Clean-room port of the supported-keys listener adapter (`onSupportedKeysChange`, `ZenMediaController.sys.mjs:143-145` (Q1904,Q1904,Q1914)
 /// details: archive/FUNCTIONS_modules_B045.md.
 pub fn on_supported_keys_change(update_supported_keys: impl FnOnce()) {
     update_supported_keys();

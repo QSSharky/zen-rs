@@ -31,7 +31,7 @@ impl ZenLibraryBoostsSection {
 
 // --- Q1449: searchPlaceholderL10nId (ZenLibraryBoostsSection.mjs:57) ---
 
-/// Clean-room port: Search-placeholder l10n id (`searchPlaceholderL10nId`, `src/zen/library/sections/ZenLibraryBoostsSection.mjs:57-59` (Q1449,Q1468,Q1473,Q1533,Q1540,Q1565,Q1591,Q1597,Q1618)
+/// Clean-room port: Search-placeholder l10n id (`searchPlaceholderL10nId`, `src/zen/library/sections/ZenLibraryBoostsSection.mjs:57-59` (Q1512,Q1468,Q1473,Q1533,Q1540,Q1565,Q1591,Q1597,Q1618)
 /// details: archive/FUNCTIONS_modules_B036.md.
 #[must_use]
 pub fn search_placeholder_l10n_id() -> String {
@@ -56,7 +56,7 @@ pub struct BoostKeyParts {
     pub id: String,
 }
 
-/// Clean-room port: The `boostKey` key function (`src/zen/library/sections/ZenLibraryBoostsSection.mjs:16`, Q1480)
+/// Clean-room port: The `boostKey` key function (`src/zen/library/sections/ZenLibraryBoostsSection.mjs:16`, Q1508)
 /// details: archive/FUNCTIONS_modules_B040.md.
 #[must_use]
 pub fn boost_key(boost: &BoostKeyParts) -> String {

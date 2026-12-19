@@ -125,7 +125,7 @@ pub struct VisitKeyParts {
     pub date_ms: i64,
 }
 
-/// Clean-room port: The `visitKey` key function (`src/zen/library/sections/ZenLibraryHistorySection.mjs:51`, Q1556)
+/// Clean-room port: The `visitKey` key function (`src/zen/library/sections/ZenLibraryHistorySection.mjs:51`, Q1584)
 /// details: archive/FUNCTIONS_modules_B040.md.
 #[must_use]
 pub fn visit_key(visit: &VisitKeyParts) -> String {

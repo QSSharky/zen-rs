@@ -27,13 +27,13 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PopupElement;
 
-/// Clean-room `addPopupTrackingAttribute(element)`. Original `src/zen/common/modules/ZenUIManager.mjs:427-429` (Q0778)
+/// Clean-room `addPopupTrackingAttribute(element)`. Original `src/zen/common/modules/ZenUIManager.mjs:427-429` (Q0801)
 /// details: archive/FINDINGS_batches_B033.md.
 pub fn add_popup_tracking_attribute(element: &PopupElement, add: impl FnOnce(&PopupElement)) {
     add(element);
 }
 
-/// Clean-room `removePopupTrackingAttribute(element)`. Original `src/zen/common/modules/ZenUIManager.mjs:431-433` (Q0685)
+/// Clean-room `removePopupTrackingAttribute(element)`. Original `src/zen/common/modules/ZenUIManager.mjs:431-433` (Q0802)
 /// details: archive/FINDINGS_batches_B006-B015.md.
 pub fn remove_popup_tracking_attribute(element: &PopupElement, remove: impl FnOnce(&PopupElement)) {
     remove(element);

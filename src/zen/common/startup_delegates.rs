@@ -35,7 +35,7 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SweepAnimationPromise;
 
-/// Clean-room `playWindowSweepAnimation()`. Original `src/zen/common/modules/ZenStartup.mjs:231-233` (Q0665,Q0703,Q2106)
+/// Clean-room `playWindowSweepAnimation()`. Original `src/zen/common/modules/ZenStartup.mjs:231-233` (Q0775,Q0703,Q2106)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn play_window_sweep_animation(

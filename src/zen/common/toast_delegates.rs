@@ -45,7 +45,7 @@ pub struct ToastShowOptions;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ToastShowPromise;
 
-/// Clean-room `showToast(messageId, options = {})`. Original `src/zen/common/modules/ZenUIManager.mjs:312-314` (Q0679)
+/// Clean-room `showToast(messageId, options = {})`. Original `src/zen/common/modules/ZenUIManager.mjs:312-314` (Q0794)
 /// details: archive/FINDINGS_batches_B006-B015.md.
 pub fn show_toast(
     message_id: &str,
@@ -55,7 +55,7 @@ pub fn show_toast(
     show(message_id, options)
 }
 
-/// Clean-room `hideToast(messageId)`. Original `src/zen/common/modules/ZenUIManager.mjs:322-324` (Q0772)
+/// Clean-room `hideToast(messageId)`. Original `src/zen/common/modules/ZenUIManager.mjs:322-324` (Q0795)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn hide_toast(message_id: &str, hide: impl FnOnce(&str)) {
     hide(message_id);

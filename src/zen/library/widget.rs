@@ -167,7 +167,7 @@ pub struct DownloadOpenState {
     pub launch_when_succeeded: bool,
 }
 
-/// Clean-room port: Open-when-done predicate (`opensWhenDone`, `ZenLibraryWidget.sys.mjs:336-338`, Q1417)
+/// Clean-room port: Open-when-done predicate (`opensWhenDone`, `ZenLibraryWidget.sys.mjs:336-338`, Q1478)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn opens_when_done(download: DownloadOpenState) -> bool {
@@ -191,7 +191,7 @@ pub struct LazyLibraryUtils {
     pub join_download_status: fn(&[&str]) -> String,
 }
 
-/// Clean-room port: Status joiner (`joinStatus`, `ZenLibraryWidget.sys.mjs:595-597`, Q1437)
+/// Clean-room port: Status joiner (`joinStatus`, `ZenLibraryWidget.sys.mjs:595-597`, Q1499)
 /// details: archive/FUNCTIONS_modules_B036.md.
 #[must_use]
 pub fn join_status(utils: LazyLibraryUtils, parts: &[&str]) -> String {

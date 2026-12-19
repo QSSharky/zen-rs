@@ -109,7 +109,7 @@ pub struct ZapSelectorAddPayload<'a> {
     pub mode: &'a str,
 }
 
-/// Clean-room `addZapSelector(selector, mode = "zap")`. Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:326-334` (Q0656,Q0665)
+/// Clean-room `addZapSelector(selector, mode = "zap")`. Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:326-334` (Q0678,Q0665)
 /// details: archive/FUNCTIONS_modules_B033.md.
 pub fn add_zap_selector(
     selector: &str,

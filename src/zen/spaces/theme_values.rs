@@ -16,7 +16,7 @@
 //!
 //! CANON-COLLISION RECIPE (B079 `store_path` precedent): `is_dark_mode`
 //! already exists in `zen::boosts::editor_ops` (a DIFFERENT original,
-//! `ZenBoostsEditor.mjs:66`, Q0441/Q1637). This port is therefore NOT
+//! `ZenBoostsEditor.mjs:66`, Q0449). This port is therefore NOT
 //! flat-re-exported through `spaces/mod.rs` (a flat re-export would make
 //! the `zen/mod.rs` glob pair ambiguous, +1 warning vs the pinned 119
 //! baseline); its canonical path is the module-qualified

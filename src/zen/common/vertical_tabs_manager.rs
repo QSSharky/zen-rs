@@ -32,14 +32,14 @@ pub struct NavToolbox {
     pub identity: u64,
 }
 
-/// Clean-room port: Navigator toolbox (`navigatorToolbox`, `ZenVerticalTabsManager.mjs:51-53`, Q0706)
+/// Clean-room port: Navigator toolbox (`navigatorToolbox`, `ZenVerticalTabsManager.mjs:51-53`, Q0831)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn navigator_toolbox(gnav_toolbox: NavToolbox) -> NavToolbox {
     gnav_toolbox
 }
 
-/// Clean-room port: Sidebar-expansion toggle (`toggleExpand`, `ZenVerticalTabsManager.mjs:45-49`, Q0705)
+/// Clean-room port: Sidebar-expansion toggle (`toggleExpand`, `ZenVerticalTabsManager.mjs:45-49`, Q0830)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn toggle_expand(get_expanded: impl FnOnce() -> bool, mut set_pref: impl FnMut(&str, bool)) {
     let new_val = !get_expanded();
@@ -60,7 +60,7 @@ pub struct URLBar {
     pub identity: u64,
 }
 
-/// Clean-room port: Rebuild the URL bar menus (`rebuildURLBarMenus`, `ZenVerticalTabsManager.mjs:668-670`, Q0725)
+/// Clean-room port: Rebuild the URL bar menus (`rebuildURLBarMenus`, `ZenVerticalTabsManager.mjs:668-670`, Q0850)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn rebuild_urlbar_menus(urlbar: URLBar, update_placeholder: impl FnOnce(URLBar)) {
     update_placeholder(urlbar);

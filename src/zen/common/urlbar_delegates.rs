@@ -49,7 +49,7 @@ pub fn revert_urlbar(revert: impl FnOnce()) {
     revert();
 }
 
-/// Clean-room `onUrlbarOpen()`. Original `src/zen/common/modules/ZenUIManager.mjs:630-632` (Q0694)
+/// Clean-room `onUrlbarOpen()`. Original `src/zen/common/modules/ZenUIManager.mjs:630-632` (Q0814)
 /// details: archive/FINDINGS_batches_B006-B015.md.
 pub fn on_urlbar_open(on_urlbar_open: impl FnOnce()) {
     on_urlbar_open();
@@ -103,7 +103,7 @@ pub struct CloseToken;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct UrlbarClosedEvent;
 
-/// Clean-room `matchesCloseToken(closeToken, event)`. Original `src/zen/common/modules/ZenUIManager.mjs:618-620` (Q0691,Q2106)
+/// Clean-room `matchesCloseToken(closeToken, event)`. Original `src/zen/common/modules/ZenUIManager.mjs:618-620` (Q0811,Q2106)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn matches_close_token(
     close_token: &CloseToken,

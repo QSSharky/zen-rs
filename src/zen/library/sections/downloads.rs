@@ -54,7 +54,7 @@ pub struct TabMenuEntry {
     pub command: TabMenuCommand,
 }
 
-/// Clean-room port: Tab-menu descriptor (`tabMenu`, `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:91-93` (Q1001,Q1466,Q1550,Q1563)
+/// Clean-room port: Tab-menu descriptor (`tabMenu`, `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:91-93` (Q1529,Q1466,Q1550,Q1563)
 /// details: archive/FUNCTIONS_modules_B036.md.
 #[must_use]
 pub fn tab_menu() -> Vec<TabMenuEntry> {
@@ -66,7 +66,7 @@ pub fn tab_menu() -> Vec<TabMenuEntry> {
 
 // --- Q1469: filterTitleL10nId (ZenLibraryDownloadsSection.mjs:108) ---
 
-/// Clean-room port: Filter-title l10n id (`filterTitleL10nId`, `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:108-110` (Q1449,Q1469,Q1534,Q1566,Q1592)
+/// Clean-room port: Filter-title l10n id (`filterTitleL10nId`, `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:108-110` (Q1532,Q1469,Q1534,Q1566,Q1592)
 /// details: archive/FUNCTIONS_modules_B036.md.
 #[must_use]
 pub fn filter_title_l10n_id() -> String {
@@ -101,7 +101,7 @@ pub struct DownloadFileState {
     pub target: DownloadTargetState,
 }
 
-/// Clean-room port: Has-file predicate (`hasFile`, `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:213-215` (Q1414,Q1483)
+/// Clean-room port: Has-file predicate (`hasFile`, `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:213-215` (Q1546,Q1483)
 /// details: archive/FUNCTIONS_modules_B037.md.
 #[must_use]
 pub fn has_file(download: DownloadFileState) -> bool {
@@ -134,7 +134,7 @@ pub struct LazyDownloadsFileType {
     pub file_group_of: fn(&str) -> Option<String>,
 }
 
-/// Clean-room port: File-type projection (`fileType`, `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:246-248` (Q1387,Q1482,Q1487)
+/// Clean-room port: File-type projection (`fileType`, `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:246-248` (Q1550,Q1482,Q1487)
 /// details: archive/FUNCTIONS_modules_B037.md.
 #[must_use]
 pub fn file_type(deps: LazyDownloadsFileType, download: &DownloadRow) -> Option<String> {

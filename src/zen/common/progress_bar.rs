@@ -34,13 +34,13 @@ pub struct WebProgress {
     pub identity: u64,
 }
 
-/// Clean-room port: Progress state-change entry point (`onStateChange`, `ZenProgressBar.sys.mjs:20-22`, Q0785)
+/// Clean-room port: Progress state-change entry point (`onStateChange`, `ZenProgressBar.sys.mjs:20-22`, Q0931)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn on_state_change(progress: WebProgress, check_browser_progress: impl FnOnce(WebProgress)) {
     check_browser_progress(progress);
 }
 
-/// Clean-room port: Location-change entry point (`onLocationChange`, `ZenProgressBar.sys.mjs:24-26`, Q0786)
+/// Clean-room port: Location-change entry point (`onLocationChange`, `ZenProgressBar.sys.mjs:24-26`, Q0932)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn on_location_change(progress: WebProgress, check_browser_progress: impl FnOnce(WebProgress)) {
     check_browser_progress(progress);

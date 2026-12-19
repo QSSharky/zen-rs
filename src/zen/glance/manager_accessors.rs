@@ -84,35 +84,35 @@ pub struct GlanceCloseOptions {
     pub on_tab_close: bool,
 }
 
-/// Clean-room port: Detached glance browser (`detachedBrowser`, `ZenGlanceManager.mjs:69-71`, Q0972)
+/// Clean-room port: Detached glance browser (`detachedBrowser`, `ZenGlanceManager.mjs:69-71`, Q1206)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn detached_browser(host: Option<DetachedGlanceHost>) -> Option<GlanceNode> {
     host.map(|detached| detached.browser)
 }
 
-/// Clean-room port: Current glance browser (`currentBrowser`, `ZenGlanceManager.mjs:266-268`, Q0976)
+/// Clean-room port: Current glance browser (`currentBrowser`, `ZenGlanceManager.mjs:266-268`, Q1214)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn current_browser(entry: Option<GlanceEntry>) -> Option<GlanceNode> {
     entry.map(|glance| glance.browser)
 }
 
-/// Clean-room port: Current glance tab (`currentTab`, `ZenGlanceManager.mjs:275-277`, Q0977)
+/// Clean-room port: Current glance tab (`currentTab`, `ZenGlanceManager.mjs:275-277`, Q1215)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn current_tab(entry: Option<GlanceEntry>) -> Option<GlanceNode> {
     entry.map(|glance| glance.tab)
 }
 
-/// Clean-room port: Current glance parent tab (`currentParentTab`, `ZenGlanceManager.mjs:284-286`, Q0978)
+/// Clean-room port: Current glance parent tab (`currentParentTab`, `ZenGlanceManager.mjs:284-286`, Q1216)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn current_parent_tab(entry: Option<GlanceEntry>) -> Option<GlanceNode> {
     entry.map(|glance| glance.parent_tab)
 }
 
-/// Clean-room port: Command-set dispatcher (`handleMainCommandSet`, `ZenGlanceManager.mjs:245-259`, Q0975)
+/// Clean-room port: Command-set dispatcher (`handleMainCommandSet`, `ZenGlanceManager.mjs:245-259`, Q1213)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 pub fn handle_main_command_set(
     command_id: &str,
@@ -139,7 +139,7 @@ pub fn handle_main_command_set(
     }
 }
 
-/// Clean-room port: Focused glance tab (`getFocusedTab`, `ZenGlanceManager.mjs:2010-2012`, Q1006)
+/// Clean-room port: Focused glance tab (`getFocusedTab`, `ZenGlanceManager.mjs:2010-2012`, Q1293)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn get_focused_tab(entry: Option<GlanceEntry>, a_dir: f64) -> Option<GlanceNode> {
@@ -150,7 +150,7 @@ pub fn get_focused_tab(entry: Option<GlanceEntry>, a_dir: f64) -> Option<GlanceN
     }
 }
 
-/// Clean-room port: Tab or its glance child (`getTabOrGlanceChild`, `ZenGlanceManager.mjs:2084-2086`, Q1009)
+/// Clean-room port: Tab or its glance child (`getTabOrGlanceChild`, `ZenGlanceManager.mjs:2084-2086`, Q1297)
 /// details: archive/FUNCTIONS_modules_early_B005-B027.md.
 #[must_use]
 pub fn get_tab_or_glance_child(
@@ -291,7 +291,7 @@ pub struct GlancePositionRecord {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StoreOriginalPositionError;
 
-/// Clean-room port: Store the glance's original position (`storeOriginalPosition`, `ZenGlanceManager.mjs:696-698`, Q1181)
+/// Clean-room port: Store the glance's original position (`storeOriginalPosition`, `ZenGlanceManager.mjs:696-698`, Q1237)
 /// details: archive/FUNCTIONS_modules_B035.md.
 pub fn store_original_position(
     entry: Option<&mut GlancePositionRecord>,

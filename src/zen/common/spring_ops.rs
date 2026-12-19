@@ -31,7 +31,7 @@ pub struct SpringProgressSample {
     pub duration: f64,
 }
 
-/// Clean-room port: The visual duration for a spring that has to end on time (`springVisualDuration`, `ZenUIManager.mjs:234-237`, Q0768)
+/// Clean-room port: The visual duration for a spring that has to end on time (`springVisualDuration`, `ZenUIManager.mjs:234-237`, Q0791)
 /// details: archive/FUNCTIONS_modules_B034.md.
 pub fn spring_visual_duration(
     duration: f64,

@@ -55,7 +55,7 @@ impl ZenLiveFoldersManager {
     }
 }
 
-/// Clean-room port of `getFolder(id)` (`getFolder`, `ZenLiveFoldersManager.sys.mjs:201-203`, Q1817)
+/// Clean-room port of `getFolder(id)` (`getFolder`, `ZenLiveFoldersManager.sys.mjs:201-203`, Q1848)
 /// details: archive/FUNCTIONS_modules_B045.md.
 pub fn get_folder<'a>(
     live_folders: &'a HashMap<String, LiveFolder>,
@@ -64,7 +64,7 @@ pub fn get_folder<'a>(
     live_folders.get(id)
 }
 
-/// Clean-room port of `makeCompositeId(folderId, itemId)` (`makeCompositeId`, `ZenLiveFoldersManager.sys.mjs:606-608`, Q1827)
+/// Clean-room port of `makeCompositeId(folderId, itemId)` (`makeCompositeId`, `ZenLiveFoldersManager.sys.mjs:606-608`, Q1860)
 /// details: archive/FUNCTIONS_modules_B047.md.
 pub fn make_composite_id(folder_id: &str, item_id: &str) -> String {
     format!("{folder_id}:{item_id}")
