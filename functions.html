@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1210</span> <span class="badge pending">NOT_STARTED 1623</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1217</span> <span class="badge pending">NOT_STARTED 1616</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -699,13 +699,13 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1033</td><td>bounds</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:329</td><td>329</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1034</td><td>endEdge</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:351</td><td>351</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1035</td><td>getTabShift</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:396</td><td>396</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1036</td><td>greatestOverlap</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:456</td><td>456</td><td>medium</td><td>-</td></tr>
+<tr><td>Q1036</td><td>greatestOverlap</td><td><span class="badge done">DONE</span></td><td>zen/drag-and-drop:456</td><td>456</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1037</td><td>getOverlappedElement</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:493</td><td>493</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1038</td><td>isMovingTab</td><td><span class="badge done">DONE</span></td><td>zen/drag-and-drop:673</td><td>673</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1039</td><td>dragShiftableItems</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:677</td><td>677</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1040</td><td>handle_dragover</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:704</td><td>704</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1041</td><td>shouldSwitchSpace</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:713</td><td>713</td><td>complex</td><td>-</td></tr>
-<tr><td>Q1042</td><td>clearSpaceSwitchTimer</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:737</td><td>737</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1042</td><td>clearSpaceSwitchTimer</td><td><span class="badge done">DONE</span></td><td>zen/drag-and-drop:737</td><td>737</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1043</td><td>onSpaceChanged</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:744</td><td>744</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1044</td><td>_recolorDragImage</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:760</td><td>760</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1045</td><td>_refreshDragImage</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:789</td><td>789</td><td>easy</td><td>-</td></tr>
@@ -718,14 +718,14 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1052</td><td>_handle_tabDragOverToSplit</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:913</td><td>913</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1053</td><td>createFakeTabSplit</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1005</td><td>1005</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1054</td><td>_clearDragOverSplit</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1028</td><td>1028</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1055</td><td>handle_windowDragEnter</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1043</td><td>1043</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1055</td><td>handle_windowDragEnter</td><td><span class="badge done">DONE</span></td><td>zen/drag-and-drop:1043</td><td>1043</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1056</td><td>previewExtraDragImage</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1062</td><td>1062</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1057</td><td>restoreExtraDragImage</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1086</td><td>1086</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1058</td><td>handle_windowDragLeave</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1097</td><td>1097</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1059</td><td>handle_drop</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1147</td><td>1147</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1060</td><td>draggedElements</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1184</td><td>1184</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1061</td><td>_placeOf</td><td><span class="badge done">DONE</span></td><td>zen/drag-and-drop:1192</td><td>1192</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1062</td><td>landDragImage</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1205</td><td>1205</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1062</td><td>landDragImage</td><td><span class="badge done">DONE</span></td><td>zen/drag-and-drop:1205</td><td>1205</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1063</td><td>_landDragImageOnElements</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1222</td><td>1222</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1064</td><td>handle_dropSwitchSpace</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1255</td><td>1255</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1065</td><td>_handle_dropCreateSplit</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1288</td><td>1288</td><td>medium</td><td>-</td></tr>
@@ -736,12 +736,12 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1070</td><td>handle_dragend</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1475</td><td>1475</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1071</td><td>applyDragOverBackground</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1533</td><td>1533</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1072</td><td>removeDragOverBackground</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1557</td><td>1557</td><td>medium</td><td>-</td></tr>
-<tr><td>Q1073</td><td>clearDragOverVisuals</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1568</td><td>1568</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1073</td><td>clearDragOverVisuals</td><td><span class="badge done">DONE</span></td><td>zen/drag-and-drop:1568</td><td>1568</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1074</td><td>canDropIntoFolder</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1576</td><td>1576</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1075</td><td>_moveTogetherSelectedTabs</td><td><span class="badge done">DONE</span></td><td>zen/drag-and-drop:1597</td><td>1597</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1076</td><td>applyDragoverIndicator</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1602</td><td>1602</td><td>complex</td><td>-</td></tr>
-<tr><td>Q1077</td><td>getDragImageOffset</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1772</td><td>1772</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1078</td><td>countEssentialColumns</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1801</td><td>1801</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1077</td><td>getDragImageOffset</td><td><span class="badge done">DONE</span></td><td>zen/drag-and-drop:1772</td><td>1772</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1078</td><td>countEssentialColumns</td><td><span class="badge done">DONE</span></td><td>zen/drag-and-drop:1801</td><td>1801</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1079</td><td>animateVerticalPinnedGridDragOver</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:1817</td><td>1817</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1080</td><td>getTabShift</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:2006</td><td>2006</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1081</td><td>maybeClearVerticalPinnedGridDragOver</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/drag-and-drop:2106</td><td>2106</td><td>medium</td><td>-</td></tr>
