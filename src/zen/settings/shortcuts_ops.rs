@@ -139,3 +139,83 @@ pub fn open_extension_shortcuts<W>(
         open_addons_mgr(win, "addons://shortcuts/shortcuts");
     }
 }
+
+// --- B381: Q2276 shortcutKeys (ZenSettingsShortcuts.mjs:410) ---
+
+/// Original `kModifierSymbols` (`src/zen/settings/sections/ZenSettingsShortcuts.mjs:24`):
+/// the four macOS modifier glyphs the no-plus path peels off the
+/// front of a shortcut. Ported VERBATIM — the source rides \u escapes
+/// (ASCII source bytes; the links_ops kModifierNames precedent), the
+/// RUNTIME value is the original codepoints (U+2303 U+2325 U+21E7
+/// U+2318 — all BMP, so the JS UTF-16 code-unit indexing and the Rust
+/// char indexing agree on this set).
+pub const K_MODIFIER_SYMBOLS: &str = "\u{2303}\u{2325}\u{21e7}\u{2318}";
+
+/// Clean-room port: the shortcut-string splitter
+/// (`static shortcutKeys(shortcut)`,
+/// `src/zen/settings/sections/ZenSettingsShortcuts.mjs:410-430`,
+/// Q2276 — size 21; POOL-FILTER RECONSIDERATION batch — the clean
+/// size 1..20 pool is exhausted (B380 verdict #3), this is the
+/// simplest PURE body in the size>20 clean-reason tier): the falsy
+/// guard (:411-413 — "" → []); the PLUS path (:414-421 — includes
+/// "+" AND length > 1: split on "+", the trailing-"" special case,
+/// filter out empty parts); the NO-PLUS path (:422-429 — peel the
+/// leading modifier GLYPHS one char at a time while the remainder is
+/// longer than 1, then the remainder as the last key). A static
+/// method WITHOUT struct-state → plain fn (the B360 convention);
+/// CALLER :459 (`ZenSettingsShortcuts.shortcutKeys(row?.dataset.shortcut)`
+/// — the host extracts the dataset string). QUIRKS (recorded, NOT
+/// fixed): (1) TRAILING-PLUS LOSS — when the last part is "" the
+/// splice(-2, 2, "+") deletes the LAST TWO parts and inserts "+":
+/// the part BEFORE the trailing "" is ALWAYS lost ("a+" → ["+"],
+/// "ctrl+delete+" → ["ctrl", "+"]; probes P5/P11/P12 — a two-element
+/// array starts the splice at 0 and drops BOTH); (2) "+" ALONE takes
+/// the no-plus path (length 1 fails the gate) → ["+"] (P3); (3) the
+/// length > 1 gates: JS counts UTF-16 units, Rust chars — EQUIVALENT
+/// here (a string containing "+" has ≥ 2 units/chars unless it IS
+/// "+", where both gates fail; an astral first char never matches the
+/// BMP glyph set — the loop outcome agrees; probes P10/P11);
+/// (4) filter truthiness — only the EMPTY string is falsy; (5)
+/// `parts.at(-1) == ""` — the loose == on strings is plain equality
+/// (None models undefined; undefined == "" is FALSE — is_some_and
+/// matches; unreachable: a "+"-containing split yields ≥ 2 parts);
+/// (6) the JS splice start-clamp at 0 is `saturating_sub(2)`. Probe
+/// b381_probe.js 14/14 ALL PASS (pins P1-P14).
+#[must_use]
+pub fn shortcut_keys(shortcut: &str) -> Vec<String> {
+    // JS :411-413 — if (!shortcut) { return []; }
+    if shortcut.is_empty() {
+        return Vec::new();
+    }
+    // JS :414 — if (shortcut.includes("+") && shortcut.length > 1) {
+    if shortcut.contains('+') && shortcut.chars().count() > 1 {
+        // JS :416 — const parts = shortcut.split("+");
+        let mut parts: Vec<String> = shortcut.split('+').map(str::to_string).collect();
+        // JS :417-419 — if (parts.at(-1) == "") { parts.splice(-2, 2, "+"); }
+        if parts.last().is_some_and(|p| p.is_empty()) {
+            // JS splice(-2, 2, "+") — delete the LAST 2, insert "+" at
+            // len-2 (the JS start-clamp at 0 is saturating_sub).
+            let start = parts.len().saturating_sub(2);
+            parts.truncate(start);
+            parts.insert(start, "+".to_string());
+        }
+        // JS :420 — return parts.filter(part => part); — truthiness:
+        // only the EMPTY string is falsy.
+        return parts.into_iter().filter(|p| !p.is_empty()).collect();
+    }
+    // JS :422-427 — const keys = []; let rest = shortcut; while
+    // (rest.length > 1 && kModifierSymbols.includes(rest[0])) {
+    // keys.push(rest[0]); rest = rest.slice(1); }
+    let mut keys: Vec<String> = Vec::new();
+    let rest_chars: Vec<char> = shortcut.chars().collect();
+    let mut i = 0;
+    while rest_chars.len() - i > 1 && K_MODIFIER_SYMBOLS.contains(rest_chars[i]) {
+        keys.push(rest_chars[i].to_string());
+        i += 1;
+    }
+    // JS :428 — keys.push(rest); — the remainder (possibly the whole
+    // string; an astral first char: JS peels the lone HIGH surrogate
+    // but the loop never runs — the RESULT is identical, quirk 3).
+    keys.push(rest_chars[i..].iter().collect());
+    keys
+}

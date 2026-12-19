@@ -28,4 +28,6 @@ pub use shortcuts_ops::open_extension_shortcuts;
 pub use shortcuts_ops::refresh_shortcut_row;
 pub use shortcuts_ops::remove_shortcut;
 pub use shortcuts_ops::reset_shortcut;
+pub use shortcuts_ops::shortcut_keys;
+pub use shortcuts_ops::K_MODIFIER_SYMBOLS;
 pub use window_ops::{commit, CommittedValue};
