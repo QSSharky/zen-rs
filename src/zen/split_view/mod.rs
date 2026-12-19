@@ -598,6 +598,86 @@ pub fn calculate_hover_side(
     "center"
 }
 
+/// Clean-room port: the split-view drop-side classifier
+/// (`_calculateDropSide(event, panelsRect)`,
+/// `src/zen/split-view/ZenViewSplitter.mjs:288-325`, Q2820 — size
+/// 38; POOL-FILTER RECONSIDERATION #4 batch — B384 step-0 triage of
+/// the ZenViewSplitter size>20 tier: getSplitters Q2866 (Map
+/// mutation + createSplitter DOM generation), useTabsToSplit Q2852
+/// (gBrowser.duplicateTab FFI + in-place mutation), _getSplitView-
+/// Group Q2880 (gBrowser.addTabGroup FFI + DOM attrs) REJECTED): the
+/// PURE geometry — the pointer (clientX, clientY) against the panels
+/// rect with the quarter-width/height bands: the four edges
+/// (left/right/top/bottom — the array ORDER is the tie-break) each
+/// carry dist (the pointer-to-edge distance) + threshold (a quarter
+/// of the rect width/height); the walk keeps the SMALLEST dist among
+/// the edges with `dist < threshold`; the answer is the winning side
+/// or null. CARRIER (the `calculate_hover_side` Q2832 HOUSE precedent
+/// — the sibling side-classifier): the DOMRect 4-tuple (left, top,
+/// width, height); right = left + width / bottom = top + height
+/// DERIVED (the DOMRect relation — the caller :379 builds the rect via
+/// getBoundingClientRect(), so the relation holds; the probe mirror
+/// constructs the same way). The host state (event.clientX/clientY +
+/// the rect) rides as PARAMETERS (the B308 host-state precedent).
+/// NAMING: the leading underscore is DROPPED (the split_view house
+/// convention — `_oppositeSide` -> `opposite_side`; canonical_name
+/// strips it anyway — the B378 mirror). QUIRKS (probe b384_probe.js
+/// 12/12 — Node v24 host-language reimplementation): (1) the check is
+/// the closest-edge walk with the STRICT < on BOTH the threshold AND
+/// the min-dist — an edge exactly ON its threshold is EXCLUDED (probe
+/// P9); (2) TIES go to the FIRST edge in array order (left, right,
+/// top, bottom — the strict < on the min-dist — probe P6/P10);
+/// (3) NEGATIVE distances (the pointer OUTSIDE the rect) PASS the
+/// threshold check (negative < positive) AND < Infinity — the
+/// outside point COUNTS (probe P7); (4) for outside points the walk
+/// picks the SMALLEST dist = the MOST NEGATIVE = the FURTHEST-
+/// OUTSIDE edge, NOT the nearest (probe P8 — the quirk; UNREACHABLE
+/// in practice: the caller :382-388 guards the 10px margin BEFORE the
+/// call); (5) the literals "left"/"right"/"top"/"bottom" are VERBATIM
+/// (the B115 precedent); (6) null (no edge qualifies) -> None (the
+/// B258 loose-guard convention folds null+undefined into None); (7)
+/// the fractional-input domain rides the f64 arithmetic (probe P11).
+#[must_use]
+pub fn calculate_drop_side(
+    client_x: f64,
+    client_y: f64,
+    panels_rect: (f64, f64, f64, f64),
+) -> Option<&'static str> {
+    // JS: const { width, height } = panelsRect; — the DOMRect 4-tuple
+    //     (left, top, width, height — the calculate_hover_side
+    //     convention); the derived bounds (the DOMRect relation):
+    let (rect_left, rect_top, rect_width, rect_height) = panels_rect;
+    let rect_right = rect_left + rect_width;
+    let rect_bottom = rect_top + rect_height;
+    // JS: const quarterWidth = width / 4; const quarterHeight =
+    //     height / 4;
+    let quarter_width = rect_width / 4.0;
+    let quarter_height = rect_height / 4.0;
+    // JS: const edges = [ {side:"left", dist, threshold}, {right},
+    //     {top}, {bottom} ]; — the array ORDER is the tie-break (the
+    //     strict < on the min-dist keeps the FIRST of equal dists).
+    let edges: [(&'static str, f64, f64); 4] = [
+        ("left", client_x - rect_left, quarter_width),
+        ("right", rect_right - client_x, quarter_width),
+        ("top", client_y - rect_top, quarter_height),
+        ("bottom", rect_bottom - client_y, quarter_height),
+    ];
+    // JS: let closestEdge = null; let minDist = Infinity;
+    let mut closest_edge: Option<&'static str> = None;
+    let mut min_dist = f64::INFINITY;
+    // JS: for (const edge of edges) { if (edge.dist < edge.threshold
+    //     && edge.dist < minDist) { minDist = edge.dist;
+    //     closestEdge = edge; } }
+    for (side, dist, threshold) in edges {
+        if dist < threshold && dist < min_dist {
+            min_dist = dist;
+            closest_edge = Some(side);
+        }
+    }
+    // JS: return closestEdge ? closestEdge.side : null;
+    closest_edge
+}
+
 /// Clean-room port: the context-menu split-view share action
 /// (`contextShareSplitView()`, `src/zen/split-view/
 /// ZenViewSplitter.mjs:1296-1301`, Q2847 — size 6, SYNC, dom=no
