@@ -102,7 +102,12 @@ fn behavioral_domain_reference() {
         let (expected_res, expected_add) = ref_if(memo, context, window, flag);
         let log = RefCell::new(Vec::<String>::new());
         let res = run_if(9, Some(3), memo, context, window, flag, &log);
-        assert_eq!(res, expected_res, "case {:?}", (memo, context, window, flag));
+        assert_eq!(
+            res,
+            expected_res,
+            "case {:?}",
+            (memo, context, window, flag)
+        );
         assert_eq!(log.borrow().contains(&"add:9".to_string()), expected_add);
     }
 }
@@ -119,7 +124,11 @@ fn edge_chain_shortcircuit() {
     let log6 = RefCell::new(Vec::<String>::new());
     let res6 = run_if(9, Some(3), false, Some(30), None, true, &log6);
     assert!(!res6);
-    assert_eq!(*log6.borrow(), vec!["has:9", "get:3", "chrome:30"], "no flag/add");
+    assert_eq!(
+        *log6.borrow(),
+        vec!["has:9", "get:3", "chrome:30"],
+        "no flag/add"
+    );
 
     let log7 = RefCell::new(Vec::<String>::new());
     let res7 = run_if(9, Some(3), false, Some(30), Some(40), false, &log7);
@@ -164,7 +173,11 @@ fn purity_1000_calls() {
         let res = run_if(i, Some(3), true, None, None, false, &log);
         assert!(res);
     }
-    let adds = log.borrow().iter().filter(|entry| entry.starts_with("add:")).count();
+    let adds = log
+        .borrow()
+        .iter()
+        .filter(|entry| entry.starts_with("add:"))
+        .count();
     assert_eq!(adds, 0);
     assert_eq!(log.borrow().len(), 1000, "one has-log per call");
 }

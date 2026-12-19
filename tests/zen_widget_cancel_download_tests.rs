@@ -16,11 +16,7 @@ use rewritten_rust::zen::library::sections::downloads::cancel_download as sectio
 use rewritten_rust::zen::library::widget::cancel_download;
 use std::cell::RefCell;
 
-fn run_cancel(
-    download: u64,
-    stopped: bool,
-    log: &RefCell<Vec<String>>,
-) {
+fn run_cancel(download: u64, stopped: bool, log: &RefCell<Vec<String>>) {
     cancel_download(
         download,
         stopped,
@@ -104,7 +100,12 @@ fn behavioral_domain_reference() {
         // The guard path leaves the log EMPTY (the legs never run);
         // the pass path matches the five-leg reference.
         if download == 0 || stopped {
-            assert!(log.borrow().is_empty(), "guard {:?} {:?}", download, stopped);
+            assert!(
+                log.borrow().is_empty(),
+                "guard {:?} {:?}",
+                download,
+                stopped
+            );
         } else {
             assert_eq!(*log.borrow(), expected);
         }
@@ -187,7 +188,13 @@ fn family_contrast_section_twin() {
     );
     assert_eq!(
         *section_log.borrow(),
-        vec!["s-cancel:0", "s-noop:51", "s-remove:0", "s-console:52", "s-refresh:52"],
+        vec![
+            "s-cancel:0",
+            "s-noop:51",
+            "s-remove:0",
+            "s-console:52",
+            "s-refresh:52"
+        ],
         "section: NO guard — legs run"
     );
 }

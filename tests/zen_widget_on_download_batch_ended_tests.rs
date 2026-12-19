@@ -50,17 +50,9 @@ fn unit_main_behavior() {
 #[test]
 fn unit_total_flip_matrix() {
     // BE2/BE3/BE4: EVERY initial combo lands on (false, true).
-    let combos = [
-        (false, false),
-        (false, true),
-        (true, false),
-        (true, true),
-    ];
+    let combos = [(false, false), (false, true), (true, false), (true, true)];
     for (in_batch, loaded) in combos {
-        let res = run_batch_ended(
-            BatchEndState { in_batch, loaded },
-            &|| {},
-        );
+        let res = run_batch_ended(BatchEndState { in_batch, loaded }, &|| {});
         assert_eq!(res.in_batch, false, "combo ({}, {})", in_batch, loaded);
         assert_eq!(res.loaded, true, "combo ({}, {})", in_batch, loaded);
     }
@@ -73,10 +65,7 @@ fn behavioral_domain_reference() {
     let expected = ref_batch_ended();
     for in_batch in [false, true] {
         for loaded in [false, true] {
-            let res = run_batch_ended(
-                BatchEndState { in_batch, loaded },
-                &|| {},
-            );
+            let res = run_batch_ended(BatchEndState { in_batch, loaded }, &|| {});
             assert_eq!(res.in_batch, expected.in_batch);
             assert_eq!(res.loaded, expected.loaded);
         }

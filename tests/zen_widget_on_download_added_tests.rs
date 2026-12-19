@@ -75,13 +75,9 @@ fn unit_guard_shortcircuit() {
     // DA1: guard TRUE -> the state UNTOUCHED (all fields) and the
     // update SKIPPED (the early return).
     let updates = RefCell::new(0u32);
-    let res = run_added(
-        state_with(&[1, 2], true, false),
-        9,
-        None,
-        |_| true,
-        &|| *updates.borrow_mut() += 1,
-    );
+    let res = run_added(state_with(&[1, 2], true, false), 9, None, |_| true, &|| {
+        *updates.borrow_mut() += 1
+    });
     assert_eq!(res.downloads, vec![1, 2]);
     assert_eq!(res.loaded, true);
     assert_eq!(res.recent_new_download, false);
@@ -108,7 +104,12 @@ fn behavioral_domain_reference() {
             |_| false,
             &|| {},
         );
-        assert_eq!(res.downloads, expected, "case {:?}", (list, download, insert_before));
+        assert_eq!(
+            res.downloads,
+            expected,
+            "case {:?}",
+            (list, download, insert_before)
+        );
     }
 }
 
@@ -154,29 +155,11 @@ fn edge_insert_found_vs_absent() {
 fn edge_loaded_gate() {
     // DA6/DA7: loaded TRUE writes the flag; loaded FALSE leaves
     // it UNTOUCHED (both a true and a false initial value).
-    let written = run_added(
-        state_with(&[], true, false),
-        9,
-        None,
-        |_| false,
-        &|| {},
-    );
+    let written = run_added(state_with(&[], true, false), 9, None, |_| false, &|| {});
     assert_eq!(written.recent_new_download, true);
-    let kept_true = run_added(
-        state_with(&[], false, true),
-        9,
-        None,
-        |_| false,
-        &|| {},
-    );
+    let kept_true = run_added(state_with(&[], false, true), 9, None, |_| false, &|| {});
     assert_eq!(kept_true.recent_new_download, true);
-    let kept_false = run_added(
-        state_with(&[], false, false),
-        9,
-        None,
-        |_| false,
-        &|| {},
-    );
+    let kept_false = run_added(state_with(&[], false, false), 9, None, |_| false, &|| {});
     assert_eq!(kept_false.recent_new_download, false);
 }
 
@@ -185,13 +168,9 @@ fn unit_order_legs() {
     // DA8/DA10: the list op FIRST, then the flag write, then the
     // update — the EXACT leg order.
     let log = RefCell::new(Vec::<String>::new());
-    run_added(
-        state_with(&[], true, false),
-        9,
-        None,
-        |_| false,
-        &|| log.borrow_mut().push("update".to_string()),
-    );
+    run_added(state_with(&[], true, false), 9, None, |_| false, &|| {
+        log.borrow_mut().push("update".to_string())
+    });
     // The list/flag legs are not directly observable — the update
     // lands EXACTLY ONCE and AFTER the guard; the flag write is
     // witnessed via the result (edge_loaded_gate).
@@ -244,13 +223,9 @@ fn chain_witness_guard_seam() {
         )
     };
     let updates = RefCell::new(0u32);
-    let res = run_added(
-        state_with(&[1], false, false),
-        9,
-        None,
-        guard,
-        &|| *updates.borrow_mut() += 1,
-    );
+    let res = run_added(state_with(&[1], false, false), 9, None, guard, &|| {
+        *updates.borrow_mut() += 1
+    });
     assert_eq!(res.downloads, vec![1], "guard true -> untouched");
     assert_eq!(*updates.borrow(), 0);
     assert_eq!(
