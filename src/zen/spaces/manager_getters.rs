@@ -1387,3 +1387,75 @@ pub fn all_pinned_containers(
         containers
     }
 }
+
+/// Clean-room `#deleteWorkspaceOwnedTabs(workspaceID)`
+/// (`src/zen/spaces/ZenSpaceManager.mjs:1765-1775`, Q2714 — size 11,
+/// SYNC, dom=no ffi=no). The leading-`#` private marker DROPS in the
+/// Rust name (the B171 / Q2757 `#updateAllTabsContainers` ->
+/// `update_all_tabs_containers` precedent — the `_`-preservation is
+/// for the JS `_`-pseudo-private family only). The body FILTERS the
+/// stored tabs by the three-operand `&&` predicate (the workspace-id
+/// `===` match, the essential skip, the empty-tab-without-group skip)
+/// and hands the result to `gBrowser.removeTabs` — ONE UNCONDITIONAL
+/// call. The attribute-name literals live IN the port (the seam
+/// receives them — the `tabbox_children_without_empty` :51-65 B115
+/// selector-template precedent). QUIRKS (probe b312_probe.js 22/22 —
+/// Node v24 host-language reimplementation): (1) the `&&` CHAIN
+/// SHORT-CIRCUITS per operand — a workspace mismatch skips BOTH
+/// hasAttribute reads AND the group read (probe P2); (2) `===` is
+/// STRICT — a null attribute value NEVER equals the string id
+/// (probe P3); (3) the essential skip (cond2 false) means cond3 is
+/// never evaluated — the empty-tab read and the group read are
+/// skipped (probe P4); (4) an empty tab WITH a group is KEPT (cond3
+/// `true && !truthy` = false — probe P6), an empty tab WITHOUT a
+/// group is excluded (probe P5); (5) a non-empty tab never reaches
+/// the group read (the cond3 first operand short-circuits — probe
+/// P7); (6) the collection order = the `allStoredTabs` iteration
+/// order (probe P8/P14); (7) `removeTabs` is called EXACTLY ONCE,
+/// UNCONDITIONALLY — even for an EMPTY filtered list or an empty
+/// input (probe P9/P15); the options object
+/// `{ closeWindowWithLastTab: false }` rides VERBATIM — the port
+/// seam receives the tab slice only, the literal lives in the
+/// host wiring (probe P1b); (8) `allStoredTabs` is read ONCE (the
+/// cached getter :3477 — host-extract; the B309 static-getter
+/// precedent); (9) falsy workspace ids ("") ride WITHOUT any guard
+/// (probe P13) — the host contract supplies the id. The `tab.group`
+/// read is a JS PROPERTY (truthiness), not an attribute — the
+/// `has_group` seam mirrors it (the LOOSE-guard convention folds
+/// undefined into false, B258 precedent).
+// The JS form `X && !Y && !(A && !B)` is kept VERBATIM — the De
+// Morgan rewrite would be read-order-equivalent but changes the
+// expression shape (the short-circuit pins live in the tests —
+// the tabs_popup.rs:268 precedent).
+#[allow(clippy::nonminimal_bool)]
+pub fn delete_workspace_owned_tabs(
+    all_stored_tabs: &[u64],
+    workspace_id: &str,
+    get_attribute: impl Fn(u64, &str) -> Option<String>,
+    has_attribute: impl Fn(u64, &str) -> bool,
+    has_group: impl Fn(u64) -> bool,
+    remove_tabs: impl FnOnce(&[u64]),
+) {
+    // JS: const tabs = this.allStoredTabs.filter(
+    //       tab =>
+    //         tab.getAttribute("zen-workspace-id") === workspaceID &&
+    //         !tab.hasAttribute("zen-essential") &&
+    //         !(tab.hasAttribute("zen-empty-tab") && !tab.group)
+    //     );
+    let tabs: Vec<u64> = all_stored_tabs
+        .iter()
+        .copied()
+        .filter(|tab| {
+            // JS: the attribute names — VERBATIM (B115 precedent);
+            //     `===` STRICT — None never equals Some(id) (P3);
+            //     the `&&` chain short-circuits per operand (P2/P4).
+            get_attribute(*tab, "zen-workspace-id").as_deref() == Some(workspace_id)
+                && !has_attribute(*tab, "zen-essential")
+                && !(has_attribute(*tab, "zen-empty-tab") && !has_group(*tab))
+        })
+        .collect();
+    // JS: gBrowser.removeTabs(tabs, { closeWindowWithLastTab: false });
+    //     — ONE UNCONDITIONAL call (P9/P15); the options literal is
+    //     host-side (the seam receives the slice — probe P1b).
+    remove_tabs(&tabs);
+}
