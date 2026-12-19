@@ -6,6 +6,7 @@
 pub mod client_ops;
 pub mod lib;
 pub mod serialize_ops;
+pub mod share_ops;
 pub mod style_ops;
 pub mod tests;
 
@@ -19,6 +20,7 @@ pub use serialize_ops::{
     GradientColorPosition, SerializeItemsInput, SerializedFolder, SerializedGradientColor,
     SerializedSplitGroup, SerializedTab, SerializedTheme, ShareItem, SplitGroupTab,
 };
+pub use share_ops::{import_gradient_color, share_folder, share_split_view, show_create_error};
 pub use style_ops::{
     clear_host_tab_subtitle, ensure_styles, parse_css_color, set_host_tab_subtitle,
 };
