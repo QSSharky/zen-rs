@@ -1565,3 +1565,85 @@ pub fn unload_all_other_workspaces(
     // await rides on the seam — the B366/B369 precedent).
     explicit_unload_tabs(&tabs);
 }
+
+// --- B382: Q2778 isBookmarkInAnotherWorkspace (ZenSpaceManager.mjs:3451) ---
+
+/// Clean-room port: the bookmark-workspace membership check
+/// (`isBookmarkInAnotherWorkspace(bookmark)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:3451-3474`, Q2778 — size 24;
+/// POOL-FILTER RECONSIDERATION #2 batch — B382 step-0 triage of the
+/// ZenSpaceManager size>20 tier (13 entries): clearAnyZombieTabs
+/// (async + gBrowser FFI) and fixTabPositions (DOM _index/_pPos
+/// mutation + gBrowser) REJECTED, this is the PURE logic body):
+/// the falsy-guard fast path (:3452-3454 — `!this.
+/// _workspaceBookmarksCache?.bookmarks` → false) is modelled by the
+/// host passing an EMPTY entries slice — the guard path and the
+/// empty-loop path both return false (observable equivalence; note
+/// the private-window path sets `bookmarks: []` (:851) which is
+/// TRUTHY in JS — an array is always truthy — so the guard does NOT
+/// fire there, and the loop over [] returns false anyway). The loop
+/// (:3460-3470) walks `Object.entries(cache.bookmarks)` — the cache
+/// shape is a PLAIN object `{workspace_uuid: [guid strings]}`
+/// (ZenSpaceBookmarksStorage.js:201-208 — GROUP_CONCAT split(",")):
+/// a guid found in a list sets isInActiveWorkspace when the key
+/// equals the active workspace (:3464-3465), isInOtherWorkspace
+/// otherwise (:3467); the answer is `isInOther && !isInActive`
+/// (:3473). NO SEAMS — all inputs host-extracted: bookmark.bookmark-
+/// Guid (Option — undefined never matches a string guid), this.
+/// activeWorkspace (Option — a nullish active makes EVERY match
+/// count as "other": string key === nullish is FALSE, probe P8),
+/// the entries slice. CALLERS: engine/browser/components/places/
+/// content/browserPlacesViews.js:366/:1111 (gZenWorkspaces.
+/// isBookmarkInAnotherWorkspace(child)). QUIRKS (recorded, NOT
+/// fixed): (1) NO EARLY BREAK — the loop scans ALL entries (the
+/// result depends only on the two flags; ORDER-INDEPENDENT — probe
+/// P11; Object.entries key order reorders integer-like keys first,
+/// but workspace UUIDs are non-integer → insertion order — moot for
+/// the result); (2) the return is a boolean FLAG, not a count — a
+/// guid duplicated inside one list still sets the flag once
+/// (probe P9); (3) `bookmarkGuids.includes(bookmarkGuid)` is
+/// SameValueZero on strings — None (undefined) NEVER matches a
+/// string guid (probe P7); (4) strict `===` on the uuid comparison —
+/// string vs nullish is FALSE (probe P8); (5) the leading-`#`
+/// convention does NOT apply (public method — the B171 precedent);
+/// (6) a method WITHOUT struct-state beyond the two host-extracted
+/// reads → plain fn (the B360 convention). Probe b382_probe.js 12/12
+/// ALL PASS (pins P1-P12).
+#[must_use]
+pub fn is_bookmark_in_another_workspace(
+    bookmark_guid: Option<&str>,
+    active_workspace_uuid: Option<&str>,
+    entries: &[(String, Vec<String>)],
+) -> bool {
+    // JS :3457-3458 — let isInActiveWorkspace = false; let isInOtherWorkspace = false;
+    let mut is_in_active = false;
+    let mut is_in_other = false;
+    // JS :3460-3462 — for (const [workspaceUuid, bookmarkGuids] of
+    // Object.entries(this._workspaceBookmarksCache.bookmarks)) {
+    for (workspace_uuid, bookmark_guids) in entries {
+        // JS :3463 — if (bookmarkGuids.includes(bookmarkGuid)) {
+        // — SameValueZero on strings; undefined never matches.
+        let contains = bookmark_guids.iter().any(|guid| match bookmark_guid {
+            Some(b) => guid == b,
+            None => false,
+        });
+        if contains {
+            // JS :3464 — if (workspaceUuid === activeWorkspaceUuid) {
+            // — strict equality; a nullish active is never equal.
+            let is_active = match active_workspace_uuid {
+                Some(a) => workspace_uuid.as_str() == a,
+                None => false,
+            };
+            if is_active {
+                // JS :3465 — isInActiveWorkspace = true;
+                is_in_active = true;
+            } else {
+                // JS :3467 — isInOtherWorkspace = true;
+                is_in_other = true;
+            }
+        }
+    }
+    // JS :3472-3473 — Return true only if the bookmark is in another
+    // workspace and not in the active one.
+    is_in_other && !is_in_active
+}
