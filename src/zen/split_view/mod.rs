@@ -572,3 +572,48 @@ pub fn calculate_hover_side(
     // JS: return "center";
     "center"
 }
+
+/// Clean-room port: the context-menu split-view share action
+/// (`contextShareSplitView()`, `src/zen/split-view/
+/// ZenViewSplitter.mjs:1296-1301`, Q2847 — size 6, SYNC, dom=no
+/// ffi=no): `const group = TabContextMenu.contextTab?.group;
+/// if (group?.hasAttribute("split-view-group")) {
+/// gZenShareManager.shareSplitView(group); }`. The FIRST `?.` chain
+/// (`TabContextMenu.contextTab?.group`) resolves HOST-SIDE — the
+/// Q2768 `context_share_workspace` precedent (the
+/// `#contextMenuData?.` optional chain rides as a resolved
+/// Option; None = the context tab or its group is absent). The
+/// SECOND `?.` chain (`group?.hasAttribute(...)`) is the GUARD —
+/// the port keeps it: a null/undefined group skips the attribute
+/// read WITHOUT calling it (the short-circuit mirror; the B310/B311
+/// `and_then` family logic, expressed as the `if let` + guard pair
+/// — the B252 guard-then-leg shape). The attribute literal
+/// `"split-view-group"` lives IN the port (the B115 selector-
+/// template precedent); the `gZenShareManager.shareSplitView` leg
+/// rides host-side (the Q2768 shareSpace precedent — the seam
+/// receives the resolved group handle). QUIRKS (probe
+/// b314_probe.js 13/13 — Node v24 host-language reimplementation,
+/// FIRST run): (1) the group handle rides VERBATIM into the share
+/// leg (probe P1/P8); (2) the share call happens AT MOST ONCE —
+/// there is no loop (probe P7); (3) the attribute read is called
+/// EXACTLY ONCE when the group is present (probe P6); (4) the
+/// literal is passed EXACTLY (probe P5); (5) the null/undefined
+/// group short-circuits BOTH legs (probe P3/P4/P10).
+pub fn context_share_split_view(
+    context_group: Option<u64>,
+    has_attribute: impl FnOnce(u64, &str) -> bool,
+    share_split_view: impl FnOnce(u64),
+) {
+    // JS: const group = TabContextMenu.contextTab?.group; — chain 1
+    //     host-resolved (None = the context tab or its group absent).
+    // JS: if (group?.hasAttribute("split-view-group")) {
+    //     — chain 2 short-circuits: None skips BOTH legs (P3/P4).
+    if let Some(group) = context_group {
+        // JS: the attribute literal — VERBATIM (B115 precedent).
+        if has_attribute(group, "split-view-group") {
+            // JS: gZenShareManager.shareSplitView(group); — the
+            //     handle rides VERBATIM (P1); AT MOST ONE call (P7).
+            share_split_view(group);
+        }
+    }
+}
