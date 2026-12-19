@@ -906,3 +906,185 @@ pub fn get_color_from_position(
 #[cfg(test)]
 #[path = "gradient_generator_branch_tests.rs"]
 mod gradient_generator_branch_tests;
+
+// B371: the CONNECTED GRAIN TREE (ONE module ZenGradientGenerator):
+// Q2481 update_noise (:1882-1897) DIRECTLY calls set_grain_layer
+// Q2482 (:1899-1919 — the :1893 call), which lexically NESTS the
+// strength closure Q2483 (:1911-1915 — the :1911 nesting). The
+// lazy-getter legs are the DONE Q2490/Q2491 ports
+// (browser_background_element / toolbar_background_element —
+// INTERNAL delegation, the B367 precedent). Appended at the end
+// of the file (zero line shift). Clean-room ports; no original
+// code copied. Probe: /tmp/opencode/b371_probe.js (26/26).
+
+/// Written-state carrier for `updateNoise` (the dedup-guard
+/// fields — the `#lastNoiseTexture` / `#lastNoiseTextureType`
+/// host fields, initialized null host-side; `None` = the JS
+/// null — the guard `texture === null` is false for the string
+/// textures the host passes).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoiseState {
+    /// JS — the `#lastNoiseTexture` field (the previous texture).
+    pub last_noise_texture: Option<String>,
+    /// JS — the `#lastNoiseTextureType` field (the previous
+    /// texture type).
+    pub last_noise_texture_type: Option<String>,
+}
+
+/// Clean-room port: the grain-strength reader
+/// (`const strength = slot => ...`,
+/// `src/zen/spaces/ZenGradientGenerator.mjs:1911-1915`, Q2483 —
+/// the NESTED closure inside set_grain_layer, lexically nested):
+/// the VERBATIM template «--zen-grainy-background-opacity{slot}»
+/// (:1913 — the BASE name + the slot suffix; the "" slot yields
+/// the base name) -> the `element.style.getPropertyValue` seam
+/// (the JS DOM semantics: the ABSENT property answers "" — NOT
+/// null; the raw String rides) -> the `parseFloat` seam (the
+/// JS-global FFI — host-side; the hex/exponent/Infinity
+/// semantics are non-trivial, recorded) -> the JS `|| 0`
+/// collapse (:1915 — NaN AND ±0 are falsy -> 0.0; the fidelity:
+/// `-0 || 0` answers +0 — the Rust `parsed == 0.0` leg covers
+/// -0.0). Probe b371_probe.js 26/26 (pins S1-S7).
+#[must_use]
+pub fn strength(
+    slot: &str,
+    element: u64,
+    get_property_value: impl Fn(u64, &str) -> String,
+    parse_float: impl Fn(&str) -> f64,
+) -> f64 {
+    // JS :1913 — `--zen-grainy-background-opacity${slot}` — VERBATIM.
+    let raw = get_property_value(element, &format!("--zen-grainy-background-opacity{slot}"));
+    // JS :1912-1914 — parseFloat(...) — the FFI seam (the host
+    // runs the JS-faithful parser; NaN on failure).
+    let parsed = parse_float(&raw);
+    // JS :1915 — `|| 0` — the falsy collapse (NaN/±0 -> 0.0;
+    // -0 || 0 -> +0 — the == 0.0 leg covers -0.0).
+    if parsed.is_nan() || parsed == 0.0 {
+        0.0
+    } else {
+        parsed
+    }
+}
+
+/// Clean-room port: the grain-layer writer
+/// (`setGrainLayer(element, texture, textureType = kDefaultTexture,
+/// { old = false } = {})`,
+/// `src/zen/spaces/ZenGradientGenerator.mjs:1899-1919`, Q2482 —
+/// size 16): the suffix (:1905 — VERBATIM «-old» / "") -> the
+/// texture attribute (:1906 — «zen-grain-texture{suffix}») ->
+/// the style property (:1907-1910 — «--zen-grainy-background-
+/// opacity{suffix}») -> the NESTED strength delegation x2
+/// (:1916-1917 — strength("") > 0 || strength("-old") > 0 — the
+/// JS || SHORT-CIRCUITS: the -old leg fires only when the base
+/// leg is <= 0; the Rust || preserves the short-circuit — the
+/// seam call order is witnessed, probe G6/G7) -> the show
+/// attribute (:1917-1920 — VERBATIM «zen-show-grainy-background»
+/// with «true»/«false»). The JS defaults (textureType =
+/// kDefaultTexture «grain» / { old = false } :1902) are
+/// host-resolved (the «grain» literal recorded VERBATIM — the
+/// Rust K_GRAIN_DEFAULT is a DIFFERENT constant, the 10/16
+/// opacity, NOT the name). The () return mirrors the JS (DOM ops
+/// only). Probe b371_probe.js 26/26 (pins G1-G8).
+#[allow(clippy::too_many_arguments)] // 8 flat seams+inputs (the family convention; precedent: zen/spaces/overlay_math.rs:265)
+pub fn set_grain_layer(
+    element: u64,
+    texture: &str,
+    texture_type: &str,
+    old: bool,
+    set_attribute: impl Fn(u64, &str, &str),
+    style_set_property: impl Fn(u64, &str, &str),
+    get_property_value: impl Fn(u64, &str) -> String,
+    parse_float: impl Fn(&str) -> f64,
+) {
+    // JS :1905 — const suffix = old ? "-old" : ""; — VERBATIM.
+    let suffix = if old { "-old" } else { "" };
+    // JS :1906 — element.setAttribute(`zen-grain-texture${suffix}`, textureType);
+    set_attribute(element, &format!("zen-grain-texture{suffix}"), texture_type);
+    // JS :1907-1910 — element.style.setProperty(`--zen-grainy-background-opacity${suffix}`, texture);
+    style_set_property(
+        element,
+        &format!("--zen-grainy-background-opacity{suffix}"),
+        texture,
+    );
+    // JS :1916-1917 — strength("") > 0 || strength("-old") > 0 —
+    // the NESTED strength delegation (Q2483, this batch —
+    // INTERNAL, the B367 precedent; the VERBATIM "" / "-old"
+    // slots; the Rust || SHORT-CIRCUITS like the JS — the -old
+    // leg fires only when the base leg is <= 0).
+    let base = strength("", element, &get_property_value, &parse_float);
+    let show = base > 0.0 || strength("-old", element, &get_property_value, &parse_float) > 0.0;
+    // JS :1917-1920 — element.setAttribute("zen-show-grainy-background",
+    // ... ? "true" : "false"); — VERBATIM literals.
+    set_attribute(
+        element,
+        "zen-show-grainy-background",
+        if show { "true" } else { "false" },
+    );
+}
+
+/// Clean-room port: the noise-texture updater
+/// (`updateNoise(texture, textureType = kDefaultTexture)`,
+/// `src/zen/spaces/ZenGradientGenerator.mjs:1882-1897`, Q2481 —
+/// size 16): the dedup guard (:1883-1887 — texture ===
+/// lastNoiseTexture && textureType === lastNoiseTextureType ->
+/// EARLY return, NO seams fire) -> the field writes (:1889-1891
+/// — the written state; the JS default textureType =
+/// kDefaultTexture «grain» is host-resolved — recorded
+/// VERBATIM) -> the loop (:1892-1896 — the array order:
+/// lazy.browserBackgroundElement FIRST, then
+/// lazy.toolbarBackgroundElement — the DONE Q2490/Q2491 legs,
+/// INTERNAL delegation, the B367 precedent) -> setGrainLayer x2
+/// (:1893 — INTERNAL delegation, this batch; old=false — the
+/// :1902 default). The written-state return mirrors the field
+/// writes (the EmojiPickerState precedent, emoji_ops.rs). Probe
+/// b371_probe.js 26/26 (pins U1-U9, W1-W2).
+#[allow(clippy::too_many_arguments)] // 9 flat seams+inputs (the family convention; precedent: zen/spaces/overlay_math.rs:265)
+#[must_use]
+pub fn update_noise(
+    texture: &str,
+    texture_type: &str,
+    state: NoiseState,
+    get_browser_background: impl FnOnce() -> u64,
+    get_toolbar_background: impl FnOnce() -> u64,
+    set_attribute: impl Fn(u64, &str, &str),
+    style_set_property: impl Fn(u64, &str, &str),
+    get_property_value: impl Fn(u64, &str) -> String,
+    parse_float: impl Fn(&str) -> f64,
+) -> NoiseState {
+    // JS :1883-1887 — the dedup guard (BOTH legs — the && is
+    // faithful: a partial match proceeds — probe U7/U9).
+    if state.last_noise_texture.as_deref() == Some(texture)
+        && state.last_noise_texture_type.as_deref() == Some(texture_type)
+    {
+        return state;
+    }
+    // JS :1889-1891 — this.#lastNoiseTexture = texture;
+    // this.#lastNoiseTextureType = textureType; — the written
+    // state (constructed BEFORE the loop — the JS write order).
+    let next = NoiseState {
+        last_noise_texture: Some(texture.to_string()),
+        last_noise_texture_type: Some(texture_type.to_string()),
+    };
+    // JS :1892-1896 — for (const element of
+    // [lazy.browserBackgroundElement, lazy.toolbarBackgroundElement])
+    // — the DONE lazy-getter legs (INTERNAL delegation, the B367
+    // precedent; the array order: browser FIRST — probe U4).
+    let browser = browser_background_element(get_browser_background);
+    let toolbar = toolbar_background_element(get_toolbar_background);
+    for element in [browser, toolbar] {
+        // JS :1893 — this.setGrainLayer(element, texture, textureType);
+        // — the INTERNAL delegation (this batch; old=false — the
+        // :1902 default — probe U6).
+        set_grain_layer(
+            element,
+            texture,
+            texture_type,
+            false,
+            &set_attribute,
+            &style_set_property,
+            &get_property_value,
+            &parse_float,
+        );
+    }
+    next
+}
