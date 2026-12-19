@@ -372,3 +372,176 @@ pub fn covers_window_buttons(
     // getter seam NEVER runs.
     library_on_right && !is_compact_mode()
 }
+
+// --- B323: the ZenLibrary lifecycle cluster (Q1365/Q1366/Q1372/
+//     Q1381/Q1385/Q1386/Q1388 — ZenLibrary.mjs; the static and
+//     instance lifecycle hooks around the swipe/open state; the
+//     async body — the B205/B257 host-resolved-seam convention;
+//     the try/finally body — the welcome_ops Result-seam
+//     precedent).
+
+/// Clean-room port: `static close()` (Q1365 — `src/zen/library/
+/// ZenLibrary.mjs:622-627`, size 6): the instance-guarded close
+/// — the getInstance hop is host-side (the singleton
+/// querySelector plumbing); the resolved instance rides as
+/// `Option<u64>` (the handle domain — None = null); the JS
+/// `if (lib)` TRUTHINESS guard: None AND Some(0) are BOTH falsy
+/// — the animate leg fires ONLY for a non-zero handle (the B320
+/// DA4 `Some(h) if h != 0` guard precedent); the fired value is
+/// EXACTLY +0 (the animateProgress target — the progress domain
+/// f64). QUIRKS (probe b323_probe.js 54/54): null silent
+/// (CL1a), non-zero fires once with +0 (CL2a/CL2b), handle 0
+/// FALSY silent (CL3a). Legs: 0-1 (probe CL1-CL4 witnesses).
+pub fn close(instance: Option<u64>, animate_progress: impl FnOnce(f64)) {
+    // JS: let lib = this.getInstance();
+    //     if (lib) { this.animateProgress(0); }
+    match instance {
+        Some(handle) if handle != 0 => animate_progress(0.0),
+        _ => {}
+    }
+}
+
+/// Clean-room port: `static readySwipeOpenLibrary()` (Q1366 —
+/// `src/zen/library/ZenLibrary.mjs:635-646`, size 12): the swipe
+/// readiness predicate — FIVE host-extracted reads (the
+/// getWorkspaces array, the getActiveWorkspaceFromCache handle,
+/// the isAvailable bool, the libraryOnRight static-getter bool,
+/// the shouldSwipeEdgeActions bool — the manager_getters.rs
+/// precedent). The core is the indexOf sentinel comparison:
+/// `spaces.indexOf(current) === (libraryOnRight ? spaces.length - 1
+/// : 0)` — the absent handle yields -1 (the position map_or
+/// -1), the RIGHT-side target is `len - 1` in the SIGNED domain
+/// (isize — the JS number domain): an EMPTY array with the right
+/// side yields target -1 which the absent-handle -1 EQUALS — the
+/// predicate is TRUE before the && chain (probe RS4a — the
+/// quirk); the left-side target is 0 (RS4b). The && chain:
+/// equality THEN libraryEnabled THEN shouldSwipeEdgeActions
+/// (strict booleans). Legs: 0 (pure predicate — the reads are
+/// host-extracted; probe RS1-RS7 witnesses).
+#[must_use]
+pub fn ready_swipe_open_library(
+    spaces: Vec<u64>,
+    current: u64,
+    library_on_right: bool,
+    library_enabled: bool,
+    should_swipe_edge_actions: bool,
+) -> bool {
+    // JS: const spaces = gZenWorkspaces.getWorkspaces();
+    //     const current = gZenWorkspaces.getActiveWorkspaceFromCache();
+    let index = spaces
+        .iter()
+        .position(|&space| space == current)
+        .map_or(-1, |position| position as isize);
+    // JS: (libraryOnRight ? spaces.length - 1 : 0) — the SIGNED
+    // number domain: len 0 minus 1 is -1 (no underflow).
+    let target = if library_on_right {
+        spaces.len() as isize - 1
+    } else {
+        0
+    };
+    // JS: spaces.indexOf(current) === (...) && libraryEnabled &&
+    //     gZenWorkspaces.shouldSwipeEdgeActions
+    index == target && library_enabled && should_swipe_edge_actions
+}
+
+/// Clean-room port: `static swipeAnimationEnd()` (Q1372 —
+/// `src/zen/library/ZenLibrary.mjs:779-782`, size 4): the
+/// cancel-animation completion hook — the getInstance hop is
+/// host-side; the UNCONDITIONAL `lib.#endSwipeAction()`
+/// delegation rides as the seam (the handle passes through
+/// verbatim). QUIRKS (probe b323_probe.js 54/54): NO guard — a
+/// null instance would be a JS TypeError (the crash is NOT
+/// portable — panic! FORBIDDEN — the port fires the leg
+/// unconditionally; the handle domain is total); handle 0 ALSO
+/// fires (SE2a — the falsy-handle mirror). Legs: 1 (probe
+/// SE1-SE3 witnesses).
+pub fn swipe_animation_end(instance: u64, end_swipe_action: impl FnOnce(u64)) {
+    // JS: const lib = this.getInstance();
+    //     lib.#endSwipeAction();
+    end_swipe_action(instance);
+}
+
+/// Clean-room port: `async #focusActiveSection()` (Q1381 —
+/// `src/zen/library/ZenLibrary.mjs:908-912`, size 5): the
+/// post-mount focus hook — the `await this.updateComplete` is
+/// the B205/B257 HOST-RESOLVED seam (the await resolves
+/// host-side; the leg fires synchronously in the port); then the
+/// in-family `#tellSection("onLibraryOpened")` leg — the hook
+/// string is VERBATIM. QUIRKS (probe b323_probe.js 54/54): the
+/// order update-then-tell (FS1a); the hook literal exactly
+/// "onLibraryOpened" (FS2a); both legs EVERY call (FS3a).
+/// Legs: 2 (probe FS1-FS4 witnesses).
+pub fn focus_active_section(update_complete: impl FnOnce(), tell_section: impl FnOnce(&str)) {
+    // JS: await this.updateComplete; — host-resolved (B205/B257).
+    update_complete();
+    // JS: this.#tellSection("onLibraryOpened");
+    tell_section("onLibraryOpened");
+}
+
+/// Clean-room port: `onTabOpen()` (Q1385 — `src/zen/library/
+/// ZenLibrary.mjs:975-979`, size 5): the tab-open guard — the
+/// double bool guard `this.#isOpen && !this.#keepingOpen` (both
+/// fields host-extracted) gates the STATIC `ZenLibrary.
+/// animateProgress(0)` call (the seam — value EXACTLY +0).
+/// QUEUE-COLLISION NOTE: onTabOpen has the ZenFolders
+/// counterpart (Q1126 — folders/tab_event_handlers.rs:163 —
+/// name-only per the B138 lesson) AND the ZenWindowSync
+/// counterpart (Q2143); the test citation + import-path
+/// affinity (zen::library::zen_library — 3 segments vs 1)
+/// confirms THIS row ONLY. QUIRKS (probe b323_probe.js 54/54):
+/// closed silent (OT2a), keeping-open silent (OT3a), the guard
+/// opens ONLY for open+not-keeping (OT1a). Legs: 0-1 (probe
+/// OT1-OT4 witnesses).
+pub fn on_tab_open(is_open: bool, keeping_open: bool, animate_progress: impl FnOnce(f64)) {
+    // JS: if (this.#isOpen && !this.#keepingOpen) {
+    //       ZenLibrary.animateProgress(0);
+    //     }
+    if is_open && !keeping_open {
+        animate_progress(0.0);
+    }
+}
+
+/// Clean-room port: `keepOpenWhile(openTab)` (Q1386 —
+/// `src/zen/library/ZenLibrary.mjs:990-997`, size 8): the
+/// try/FINALLY wrapper — the `#keepingOpen` state write rides
+/// `&mut bool` (the zen_window_sync.rs init precedent); the
+/// write TRUE happens FIRST (KW3a), the openTab leg returns
+/// Result<(), String> (the welcome_ops throw-seam precedent —
+/// panic! FORBIDDEN), the finally RESET runs UNCONDITIONALLY
+/// after the leg (throw OR success — KW2b) and the leg result
+/// PROPAGATES (KW2a). QUIRKS (probe b323_probe.js 54/54):
+/// keeping-open TRUE DURING the leg (KW1b — the lesson-80
+/// E0502 constraint keeps the observation out-test-side), false
+/// AFTER (KW1c); the throw resets too (KW2b). Legs: 1 (probe
+/// KW1-KW4 witnesses).
+pub fn keep_open_while(
+    keeping_open: &mut bool,
+    open_tab: impl FnOnce() -> Result<(), String>,
+) -> Result<(), String> {
+    // JS: this.#keepingOpen = true;
+    *keeping_open = true;
+    // JS: try { openTab(); } finally { this.#keepingOpen = false; }
+    let result = open_tab();
+    *keeping_open = false;
+    result
+}
+
+/// Clean-room port: `firstUpdated()` (Q1388 — `src/zen/library/
+/// ZenLibrary.mjs:1026-1031`, size 6): the lifecycle hook — the
+/// `super.firstUpdated` TRUTHINESS gate (the optional super —
+/// None = absent, the lesson-48 `Option<impl FnOnce()>` mirror)
+/// THEN the `#buildFooterButtons()` leg (the seam). QUIRKS
+/// (probe b323_probe.js 54/54): the order super-then-build
+/// (FU1a); an ABSENT super still builds (FU2a); build EXACTLY
+/// once per call (FU3a). Legs: 1-2 (probe FU1-FU4 witnesses).
+pub fn first_updated(
+    super_first_updated: Option<impl FnOnce()>,
+    build_footer_buttons: impl FnOnce(),
+) {
+    // JS: if (super.firstUpdated) { super.firstUpdated(); }
+    if let Some(hook) = super_first_updated {
+        hook();
+    }
+    // JS: this.#buildFooterButtons();
+    build_footer_buttons();
+}
