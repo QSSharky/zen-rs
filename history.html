@@ -51,8 +51,8 @@ svg { max-width:100%; height:auto; }
 <line x1="64" y1="36.3" x2="860" y2="36.3" stroke="#30363d"/>
 <text x="8" y="40.3" fill="#8b949e" font-size="11">3,000</text>
 <polyline points="64.0,20.0 177.7,20.0 291.4,20.0 405.1,20.0 518.9,20.0 632.6,20.0 746.3,49.1 860.0,49.1" fill="none" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="6 5"/>
-<polygon points="64.0,201.5 177.7,236.1 291.4,235.8 405.1,235.8 518.9,225.1 632.6,194.4 746.3,177.6 860.0,162.6 860.0,266 64.0,266" fill="#2ea043" opacity="0.22"/>
-<polyline points="64.0,201.5 177.7,236.1 291.4,235.8 405.1,235.8 518.9,225.1 632.6,194.4 746.3,177.6 860.0,162.6" fill="none" stroke="#3fb950" stroke-width="2"/>
+<polygon points="64.0,201.5 177.7,236.1 291.4,235.8 405.1,235.8 518.9,225.1 632.6,194.4 746.3,177.6 860.0,162.4 860.0,266 64.0,266" fill="#2ea043" opacity="0.22"/>
+<polyline points="64.0,201.5 177.7,236.1 291.4,235.8 405.1,235.8 518.9,225.1 632.6,194.4 746.3,177.6 860.0,162.4" fill="none" stroke="#3fb950" stroke-width="2"/>
 <circle cx="64.0" cy="201.5" r="3" fill="#3fb950"/>
 <circle cx="177.7" cy="236.1" r="3" fill="#3fb950"/>
 <circle cx="291.4" cy="235.8" r="3" fill="#3fb950"/>
@@ -60,7 +60,7 @@ svg { max-width:100%; height:auto; }
 <circle cx="518.9" cy="225.1" r="3" fill="#3fb950"/>
 <circle cx="632.6" cy="194.4" r="3" fill="#3fb950"/>
 <circle cx="746.3" cy="177.6" r="3" fill="#3fb950"/>
-<circle cx="860.0" cy="162.6" r="3" fill="#3fb950"/>
+<circle cx="860.0" cy="162.4" r="3" fill="#3fb950"/>
 <text x="64.0" y="288" fill="#8b949e" font-size="10" text-anchor="middle">12.12</text>
 <text x="177.7" y="288" fill="#8b949e" font-size="10" text-anchor="middle">13.12</text>
 <text x="291.4" y="288" fill="#8b949e" font-size="10" text-anchor="middle">14.12</text>
@@ -70,7 +70,7 @@ svg { max-width:100%; height:auto; }
 <text x="746.3" y="288" fill="#8b949e" font-size="10" text-anchor="middle">18.12</text>
 <text x="860.0" y="288" fill="#8b949e" font-size="10" text-anchor="middle">19.12</text>
 <text x="870" y="53.1" fill="#8b949e" font-size="11">Declared 2,833</text>
-<text x="870" y="178.6" fill="#3fb950" font-size="12" font-weight="bold">Implemented 1,351 (47.69%)</text>
+<text x="870" y="178.4" fill="#3fb950" font-size="12" font-weight="bold">Implemented 1,353 (47.76%)</text>
 <rect class="hit" x="64.0" y="20" width="113.7" height="246" fill="transparent" data-tip="<b>2026-12-12</b> — B059 · Function queue<br>Implemented 842 of 3,213 declared (26.21%)"/>
 <rect class="hit" x="120.9" y="20" width="113.7" height="246" fill="transparent" data-tip="<b>2026-12-13</b> — B077 · Function queue<br>Implemented 391 of 3,213 declared (12.17%)"/>
 <rect class="hit" x="234.6" y="20" width="113.7" height="246" fill="transparent" data-tip="<b>2026-12-14</b> — B078 · Function queue<br>Implemented 395 of 3,213 declared (12.29%)"/>
@@ -78,7 +78,7 @@ svg { max-width:100%; height:auto; }
 <rect class="hit" x="462.0" y="20" width="113.7" height="246" fill="transparent" data-tip="<b>2026-12-16</b> — B081 · Function queue<br>Implemented 534 of 3,213 declared (16.62%)"/>
 <rect class="hit" x="575.7" y="20" width="113.7" height="246" fill="transparent" data-tip="<b>2026-12-17</b> — B081 · Function queue<br>Implemented 935 of 3,213 declared (29.10%)"/>
 <rect class="hit" x="689.4" y="20" width="113.7" height="246" fill="transparent" data-tip="<b>2026-12-18</b> — B305 · Function queue<br>Implemented 1,155 of 2,833 declared (40.77%)"/>
-<rect class="hit" x="746.3" y="20" width="113.7" height="246" fill="transparent" data-tip="<b>2026-12-19</b> — B368 · Function queue<br>Implemented 1,351 of 2,833 declared (47.69%)"/>
+<rect class="hit" x="746.3" y="20" width="113.7" height="246" fill="transparent" data-tip="<b>2026-12-19</b> — B369 · Function queue<br>Implemented 1,353 of 2,833 declared (47.76%)"/>
 </svg>
 <p class="dim">Hover the chart: date, implemented vs declared, percent. One point per day (end-of-day state); the drop on 13.12 is an audit correction and the declared drop on 18.12 is the zen/@types exclusion — see the notes.</p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
@@ -103,7 +103,7 @@ svg { max-width:100%; height:auto; }
 <rect x="422.2" y="66.4" width="79.6" height="26.8" fill="#388bfd"/>
 <rect x="535.9" y="16.0" width="79.6" height="77.2" fill="#388bfd"/>
 <rect x="649.6" y="50.8" width="79.6" height="42.3" fill="#388bfd"/>
-<rect x="763.3" y="55.5" width="79.6" height="37.7" fill="#388bfd"/>
+<rect x="763.3" y="55.1" width="79.6" height="38.1" fill="#388bfd"/>
 <text x="120.9" y="200" fill="#8b949e" font-size="10" text-anchor="middle">13.12</text>
 <text x="234.6" y="200" fill="#8b949e" font-size="10" text-anchor="middle">14.12</text>
 <text x="348.3" y="200" fill="#8b949e" font-size="10" text-anchor="middle">15.12</text>
@@ -111,15 +111,15 @@ svg { max-width:100%; height:auto; }
 <text x="575.7" y="200" fill="#8b949e" font-size="10" text-anchor="middle">17.12</text>
 <text x="689.4" y="200" fill="#8b949e" font-size="10" text-anchor="middle">18.12</text>
 <text x="803.1" y="200" fill="#8b949e" font-size="10" text-anchor="middle">19.12</text>
-<text x="870" y="97.0" fill="#ffffff" font-size="12" font-weight="bold">Last 7 days +509</text>
-<text x="870" y="115.0" fill="#8b949e" font-size="11">Last day +196 · 8 active days</text>
+<text x="870" y="97.0" fill="#ffffff" font-size="12" font-weight="bold">Last 7 days +511</text>
+<text x="870" y="115.0" fill="#8b949e" font-size="11">Last day +198 · 8 active days</text>
 <rect class="hit" x="64.0" y="16" width="113.7" height="164" fill="transparent" data-tip="<b>2026-12-13</b><br>-451 implemented<br>391 of 3,213 (12.17%)"/>
 <rect class="hit" x="177.7" y="16" width="113.7" height="164" fill="transparent" data-tip="<b>2026-12-14</b><br>+4 implemented<br>395 of 3,213 (12.29%)"/>
 <rect class="hit" x="291.4" y="16" width="113.7" height="164" fill="transparent" data-tip="<b>2026-12-15</b><br>+0 implemented<br>395 of 3,213 (12.29%)"/>
 <rect class="hit" x="405.1" y="16" width="113.7" height="164" fill="transparent" data-tip="<b>2026-12-16</b><br>+139 implemented<br>534 of 3,213 (16.62%)"/>
 <rect class="hit" x="518.9" y="16" width="113.7" height="164" fill="transparent" data-tip="<b>2026-12-17</b><br>+401 implemented<br>935 of 3,213 (29.10%)"/>
 <rect class="hit" x="632.6" y="16" width="113.7" height="164" fill="transparent" data-tip="<b>2026-12-18</b><br>+220 implemented<br>1,155 of 2,833 (40.77%)"/>
-<rect class="hit" x="746.3" y="16" width="113.7" height="164" fill="transparent" data-tip="<b>2026-12-19</b><br>+196 implemented<br>1,351 of 2,833 (47.69%)"/>
+<rect class="hit" x="746.3" y="16" width="113.7" height="164" fill="transparent" data-tip="<b>2026-12-19</b><br>+198 implemented<br>1,353 of 2,833 (47.76%)"/>
 </svg>
 <p class="dim">Hover a bar: functions implemented that day. The first logged day is the reference point (no bar); negative bars are audit corrections — see the note.</p>
 <h2>Snapshots</h2><table><thead><tr><th>date</th><th>batch</th><th>progress</th><th>done</th><th>total</th></tr></thead><tbody>
@@ -130,7 +130,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>16.12.2026</td><td>B081</td><td>16.6%</td><td>534</td><td>3213</td></tr>
 <tr><td>17.12.2026</td><td>B081</td><td>29.1%</td><td>935</td><td>3213</td></tr>
 <tr><td>18.12.2026</td><td>B305</td><td>40.8%</td><td>1155</td><td>2833</td></tr>
-<tr><td>19.12.2026</td><td>B368</td><td>47.7%</td><td>1351</td><td>2833</td></tr>
+<tr><td>19.12.2026</td><td>B369</td><td>47.8%</td><td>1353</td><td>2833</td></tr>
 </tbody></table>
 <p class="dim">One snapshot per day; the log grows with every active day.</p>
 <div id="tip"></div>
