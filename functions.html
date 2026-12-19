@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1259</span> <span class="badge pending">NOT_STARTED 1574</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1261</span> <span class="badge pending">NOT_STARTED 1572</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -2085,8 +2085,8 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2419</td><td>hslToRgb</td><td><span class="badge done">DONE</span></td><td>zen/spaces:680</td><td>680</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2420</td><td>rgbToHsl</td><td><span class="badge done">DONE</span></td><td>zen/spaces:697</td><td>697</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2421</td><td>hueToRgb</td><td><span class="badge done">DONE</span></td><td>zen/spaces:719</td><td>719</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2422</td><td>calculateInitialPosition</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:738</td><td>738</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2423</td><td>getColorFromPosition</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:759</td><td>759</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2422</td><td>calculateInitialPosition</td><td><span class="badge done">DONE</span></td><td>zen/spaces:738</td><td>738</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2423</td><td>getColorFromPosition</td><td><span class="badge done">DONE</span></td><td>zen/spaces:759</td><td>759</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2424</td><td>hsbToRgb</td><td><span class="badge done">DONE</span></td><td>zen/spaces:806</td><td>806</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2425</td><td>getJSONPos</td><td><span class="badge done">DONE</span></td><td>zen/spaces:822</td><td>822</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2426</td><td>createDot</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:827</td><td>827</td><td>medium</td><td>-</td></tr>
