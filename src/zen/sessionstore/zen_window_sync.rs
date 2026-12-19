@@ -773,3 +773,98 @@ pub fn with_tab_swap_in_flight<R>(
     delete_inflight(tab_id);
     result
 }
+
+// --- B354: ZenWindowSync event/window pair (Q2110/Q2130) ---
+
+/// Clean-room port: the synchronous event DISPATCH core
+/// (`#handleNextEventInternal(aEvent)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:468-474`, Q2110 —
+/// size 7): the handler name is the PORT-OWNED template
+/// `on_{type}` (:469) + the typeof-function existence check
+/// (:470 — the host seam asks about the CONSTRUCTED name; the
+/// port NEVER inspects the method table) + the throw leg (:471 —
+/// the VERBATIM «No handler for event type: » message with the
+/// event type interpolated — canon #32, the Q1121 handle_event
+/// precedent, src/zen/folders/tab_event_handlers.rs) + the
+/// `return this[handler](aEvent)` call (:473 — the handler
+/// result PROPAGATES as-is: the port does NOT truthiness-check
+/// it — probe D6: 0/null/"" ride through). The event handle
+/// travels VERBATIM into the dispatch seam (the method receives
+/// the SAME event — the Q1121 precedent). The leading-`#`
+/// convention is DROPPED (B171). Quirks pinned by probe
+/// b354_probe.js (25/25, pins D1-D10).
+pub fn handle_next_event_internal<R>(
+    event_type: &str,
+    event: u64,
+    handler_exists: impl FnOnce(&str) -> bool,
+    dispatch: impl FnOnce(&str, u64) -> R,
+) -> Result<R, String> {
+    // JS: const handler = `on_${aEvent.type}`; (:469) — the
+    // template is the PORT'S (canon #32): pinned through the
+    // seam arguments (probe D2/D8 — the existence seam AND the
+    // dispatch seam BOTH receive the CONSTRUCTED name).
+    let handler_name = format!("on_{event_type}");
+    // JS: if (typeof this[handler] !== "function") { (:470) —
+    // the existence check PRECEDES the call (probe D4: the throw
+    // leg NEVER dispatches).
+    if !handler_exists(&handler_name) {
+        // JS: throw new Error(`No handler for event type:
+        // ${aEvent.type}`); (:471) — the message is the PORT'S
+        // (canon #32): the VERBATIM prefix + the event type
+        // (probe D3/D10 — the empty-type edge).
+        return Err(format!("No handler for event type: {event_type}"));
+    }
+    // JS: return this[handler](aEvent); (:473) — the result
+    // PROPAGATES (generic R; the falsy results ride through —
+    // probe D6; the dispatch fires EXACTLY ONCE — probe D9).
+    Ok(dispatch(&handler_name, event))
+}
+
+/// Clean-room port: the all-windows tab lookup
+/// (`#getActiveTabFromOtherWindows(aWindow, aTabId, filter)`,
+/// `src/zen/sessionstore/ZenWindowSync.sys.mjs:1127-1139`, Q2130 —
+/// size 9): the COMPOSITION with the ALREADY-PORTED
+/// run_on_all_windows (Q2104 — the B175 affinity / the B353
+/// collect-composition precedent): the identity short-circuit
+/// (the SAME-object leg — the probe W2/W12 witness: the
+/// identity-skipped window is NEVER asked the closing read) +
+/// the `_zenClosingWindow` read + the TRUTHY early return + the
+/// null fallback all ride the sibling. The callback leg does the
+/// item lookup (the getItemFromWindow seam — the host wires it
+/// to the real get_item_from_window port: the falsy id guard is
+/// the sibling's — probe W11 chain witness) + the filter check.
+/// The DEFAULT filter `tab => tab?._zenContentsVisible` (:1130
+/// — the `?.` short-circuit and the truthiness are HOST-SIDE;
+/// the seam receives the POSSIBLY-ABSENT item). The KEY EDGE
+/// (:1135-1137): a filter-TRUE on the MISSING item returns the
+/// item itself (undefined — FALSY): the loop CONTINUES (the
+/// truthy early return never fires on undefined — probe W6).
+/// The leading-`#` convention is DROPPED (B171). Quirks pinned
+/// by probe b354_probe.js (25/25, pins W1-W13).
+pub fn get_active_tab_from_other_windows<T: PartialEq, R>(
+    browser_windows: &[T],
+    a_window: &T,
+    is_closing: impl FnMut(&T) -> bool,
+    a_tab_id: Option<&str>,
+    mut get_item: impl FnMut(&T, Option<&str>) -> Option<R>,
+    mut filter: impl FnMut(&Option<R>) -> bool,
+) -> Option<R> {
+    // JS: return this.#runOnAllWindows(aWindow, win => { ... });
+    // (:1132) — the composition with the Q2104 port (name-only
+    // in the mirror comment — the B348 lesson).
+    run_on_all_windows(browser_windows, a_window, is_closing, |win| {
+        // JS: const tab = this.getItemFromWindow(win, aTabId);
+        // (:1134) — the lookup seam; the id travels VERBATIM on
+        // EVERY iteration (probe W7).
+        let tab = get_item(win, a_tab_id);
+        // JS: if (filter(tab)) { return tab; } (:1135-1136) —
+        // the filter receives the POSSIBLY-ABSENT item; a
+        // filter-TRUE on undefined returns undefined (FALSY) —
+        // the loop CONTINUES (probe W6).
+        if filter(&tab) {
+            return tab;
+        }
+        // JS: return undefined; (:1137) — the falsy leg.
+        None
+    })
+}
