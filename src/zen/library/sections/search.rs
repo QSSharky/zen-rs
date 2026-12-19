@@ -247,3 +247,219 @@ pub fn filter_title_l10n_id() -> String {
     // JS: return "";
     String::new()
 }
+
+// --- B344: the filter template family (decision 6 — QUESTIONS.md:205) ---
+//
+// Solution 6 (resolved 2026-12-17): the lit-html template = data-contract —
+// the render port builds the port-owned descriptor (tag/attrs/children; the
+// dynamic part-bindings — `?active` / `?disabled` / `@click` — ride as
+// recorded data, the HOST wires lit-html). The descriptor type `RenderNode`
+// is the B343 anchor (downloads.rs:1079 — the FIRST tag/attrs/children
+// descriptor in the repo), REUSED here (the sibling-module reference — the
+// family shares one descriptor shape). The filter click bindings are
+// search-specific (the toggle target / the panel-open intent).
+
+use crate::zen::library::sections::downloads::RenderNode;
+
+/// The filter-family `@click` binding (decision 6: part-binding via the
+/// seam — the opaque recorded intent; the HOST wires lit-html + the real
+/// port). Variant (a) — the chip toggle: the host looks up the group by
+/// `group_id` and calls `toggle_filter` (Q1670 — the in-family port).
+/// Variant (b) — the top-button panel-open: the host sets
+/// `filtersOpen = true` (a plain host-side write — no in-family port).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FilterClickBinding {
+    /// The chip toggle — the download-style opaque target pair (the
+    /// B238 handle precedent — the strings ride VERBATIM).
+    Toggle {
+        /// The group id (VERBATIM — the key half).
+        group_id: String,
+        /// The option id (VERBATIM — the key half).
+        option_id: String,
+    },
+    /// The top-button open — `filtersOpen = true` (host writes).
+    OpenPanel,
+}
+
+/// A filter-chip render result: the descriptor tree + the recorded
+/// `?active` / `?disabled` boolean part-bindings + the `@click` binding
+/// (renderFilterOption — Q1671).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FilterChipRender {
+    /// The descriptor tree (the button + the conditional img/span children).
+    pub node: RenderNode,
+    /// The `?active` binding value (the `isFilterActive(group.id,
+    /// option.id)` result — host-extracted; the B236 truthiness family).
+    pub active: bool,
+    /// The `?disabled` binding value (`option.disabled` coerced —
+    /// undefined/false map to false host-side).
+    pub disabled: bool,
+    /// The recorded `@click` binding (the toggle target).
+    pub click: FilterClickBinding,
+}
+
+/// A top-button render result: the descriptor tree + the recorded
+/// `@click` binding (renderTopButton — Q1672). `None` when there are no
+/// filter groups (the JS `null` branch).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TopButtonRender {
+    /// The descriptor tree (the button + the img/span children).
+    pub node: RenderNode,
+    /// The recorded `@click` binding (always `OpenPanel`).
+    pub click: FilterClickBinding,
+}
+
+/// Clean-room port: the filter toggle (`#toggleFilter(group, optionId)` —
+/// `src/zen/library/sections/ZenLibrarySearchSection.mjs:161`, Q1670 —
+/// size 16, SYNC, PRIVATE): a WRITTEN-STATE pure transition (the
+/// «return NEW state» convention) — the port takes the CURRENT active set
+/// and returns the NEW one (the host writes it back). The key format
+/// `${group.id}:${optionId}` (the colon VERBATIM — the B227 precedent).
+/// The QUIRK (probe TF4): `wasActive` is captured BEFORE the exclusive
+/// loop — an exclusive group whose clicked option was active ENDS with the
+/// whole group cleared (the key is NOT re-added). Legs IN ORDER:
+/// `request_update()` (the lit FFI — the seam) → `on_filters_changed()`
+/// (the in-family Q1662 leg — the recorded-call seam, B232/B243). The
+/// leading-`#` dropped (B171). Probe b344_probe.js TF1-TF7.
+pub fn toggle_filter(
+    active: &std::collections::HashSet<String>,
+    group: &FilterGroup,
+    option_id: &str,
+    request_update: impl FnOnce(),
+    on_filters_changed: impl FnOnce(),
+) -> std::collections::HashSet<String> {
+    // JS: const key = `${group.id}:${optionId}`;
+    let key = format!("{}:{}", group.id, option_id);
+    // JS: const wasActive = this.activeFilters.has(key); — captured BEFORE
+    // the exclusive loop (the QUIRK — probe TF4).
+    let was_active = active.contains(&key);
+    // The pure transition: the NEW set (the host writes it back).
+    let mut next = active.clone();
+    // JS: if (group.exclusive) { for (const option of group.options) {
+    //     this.activeFilters.delete(`${group.id}:${option.id}`); } }
+    if group.exclusive.unwrap_or(false) {
+        for option in &group.options {
+            next.remove(&format!("{}:{}", group.id, option.id));
+        }
+    }
+    // JS: if (wasActive) { this.activeFilters.delete(key); } else {
+    //     this.activeFilters.add(key); }
+    if was_active {
+        next.remove(&key);
+    } else {
+        next.insert(key);
+    }
+    // JS: this.requestUpdate(); — the lit FFI (the seam).
+    request_update();
+    // JS: this.onFiltersChanged(); — the in-family Q1662 leg (the seam).
+    on_filters_changed();
+    next
+}
+
+/// Clean-room port: the filter-chip template (`#renderFilterOption(group,
+/// option)` — `src/zen/library/sections/ZenLibrarySearchSection.mjs:178`,
+/// Q1671 — size 17, SYNC, PRIVATE): the button (class VERBATIM — the B227
+/// precedent) with the `?active` / `?disabled` boolean part-bindings
+/// (recorded — the host wires them) + the `@click` toggle binding (the
+/// target pair — the host calls `toggle_filter`). The children:
+/// (a) `when(option.icon, () => html\`<img src=.. alt="" />\`)` — the img
+/// ONLY when the icon is TRUTHY (the JS empty-string-is-FALSY — probe FC6);
+/// (b) the l10nId ternary — `option.l10nId` TRUTHY → the span with
+/// `data-l10n-id` (NO text child); else → the span carrying the label
+/// TEXT. `is_active` rides as the host-extracted bool (the
+/// `isFilterActive` Q1664 result — the caller-owned-cache convention). The
+/// leading-`#` dropped (B171). Probe b344_probe.js FC1-FC9.
+#[must_use]
+pub fn render_filter_option(
+    group_id: &str,
+    option: &FilterOption,
+    is_active: bool,
+) -> FilterChipRender {
+    let mut children: Vec<RenderNode> = Vec::new();
+    // JS: ${when(option.icon, () => html`<img src=${option.icon} alt="" />`)}
+    // — the JS truthiness (the empty string is FALSY — probe FC6).
+    if let Some(icon) = &option.icon {
+        if !icon.is_empty() {
+            children.push(RenderNode::Element {
+                tag: "img",
+                attrs: vec![("src", icon.clone()), ("alt", String::new())],
+                children: vec![],
+            });
+        }
+    }
+    // JS: ${option.l10nId ? html`<span data-l10n-id=${option.l10nId}></span>`
+    //     : html`<span>${option.label}</span>`} — the l10nId truthiness.
+    match &option.l10n_id {
+        Some(l10n_id) if !l10n_id.is_empty() => children.push(RenderNode::Element {
+            tag: "span",
+            attrs: vec![("data-l10n-id", l10n_id.clone())],
+            children: vec![],
+        }),
+        _ => children.push(RenderNode::Element {
+            tag: "span",
+            attrs: vec![],
+            children: vec![RenderNode::Text(option.label.clone().unwrap_or_default())],
+        }),
+    }
+    FilterChipRender {
+        node: RenderNode::Element {
+            tag: "button",
+            attrs: vec![("class", "zen-library-filter-chip".to_string())],
+            children,
+        },
+        active: is_active,
+        disabled: option.disabled.unwrap_or(false),
+        click: FilterClickBinding::Toggle {
+            group_id: group_id.to_string(),
+            option_id: option.id.clone(),
+        },
+    }
+}
+
+/// Clean-room port: the top-button template (`renderTopButton()` —
+/// `src/zen/library/sections/ZenLibrarySearchSection.mjs:196`, Q1672 —
+/// size 20, SYNC, PUBLIC): the NULL branch — `!this.filterGroups.length` →
+/// `null` (the host-extracted `has_groups` bool — the B236 truthiness
+/// family); else the button (class VERBATIM) + the img (src/draggable/alt
+/// literals VERBATIM — `draggable="false"` is the STRING — probe TB3) + the
+/// span (`data-l10n-id="library-filter-button"` VERBATIM) + the `@click`
+/// open binding (the host sets `filtersOpen = true`). The leading-`#` is
+/// absent (a public method). Probe b344_probe.js TB1-TB7.
+#[must_use]
+pub fn render_top_button(has_groups: bool) -> Option<TopButtonRender> {
+    // JS: if (!this.filterGroups.length) { return null; }
+    if !has_groups {
+        return None;
+    }
+    // JS: return html`<button class="zen-library-filter-button"
+    //     @click=${() => { this.filtersOpen = true; }}><img
+    //     src="chrome://browser/skin/zen-icons/circle-bars-filter.svg"
+    //     draggable="false" alt="" /><span
+    //     data-l10n-id="library-filter-button"></span></button>`;
+    Some(TopButtonRender {
+        node: RenderNode::Element {
+            tag: "button",
+            attrs: vec![("class", "zen-library-filter-button".to_string())],
+            children: vec![
+                RenderNode::Element {
+                    tag: "img",
+                    attrs: vec![
+                        (
+                            "src",
+                            "chrome://browser/skin/zen-icons/circle-bars-filter.svg".to_string(),
+                        ),
+                        ("draggable", "false".to_string()),
+                        ("alt", String::new()),
+                    ],
+                    children: vec![],
+                },
+                RenderNode::Element {
+                    tag: "span",
+                    attrs: vec![("data-l10n-id", "library-filter-button".to_string())],
+                    children: vec![],
+                },
+            ],
+        },
+        click: FilterClickBinding::OpenPanel,
+    })
+}
