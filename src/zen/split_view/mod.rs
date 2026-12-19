@@ -469,3 +469,106 @@ pub fn flush_style(get_computed_transition_property: impl FnOnce() -> String) ->
     // forwards the property string.
     get_computed_transition_property()
 }
+
+/// Clean-room port: the side mirror (`_oppositeSide(side)` — the
+/// leading-`_` convention DROPPED, the B171/B202 module precedent
+/// (`_swapField` -> `swap_field` Q2835) — `src/zen/split-view/
+/// ZenViewSplitter.mjs:990-999`, Q2831 — size 10, SYNC, dom=no
+/// ffi=no). The PURE lookup over the VERBATIM `OPPOSITE_SIDES` map
+/// (the B308 MODIFIERS/LINK_ACTIONS constants-verbatim precedent):
+/// the map is CONSTRUCTED PER CALL in JS — the Rust `const` array
+/// is observationally identical (the string values are immutable).
+/// QUIRKS (probe b313_probe.js 33/33 — Node v24 host-language
+/// reimplementation, pairs with `calculate_hover_side`): (1) the
+/// four sides map to their mirrors (top<->bottom, left<->right —
+/// probe O1); (2) an UNKNOWN side yields JS `undefined` — the Rust
+/// `Option<&'static str>` None (the LOOSE-guard convention folds
+/// null+undefined into None, B258 precedent; "center" — the
+/// calculateHoverSide fallback — is the realistic unknown, probe
+/// O2); (3) the keys are CASE-SENSITIVE JS object properties
+/// (probe O3); (4) PROTOTYPE keys ("toString"/"constructor" —
+/// the object literal inherits Object.prototype) yield the
+/// INHERITED values in JS, NOT undefined (probe O4 records the JS
+/// truth) — OUTSIDE the port domain: the realistic `side` input is
+/// a calculateHoverSide output (the five literals left/right/top/
+/// bottom/center); the divergence is RECORDED, not modelled
+/// (the quirks-not-fixed rule).
+pub fn opposite_side(side: &str) -> Option<&'static str> {
+    // JS: const OPPOSITE_SIDES = { top: "bottom", bottom: "top",
+    //     left: "right", right: "left" }; — VERBATIM (key order
+    //     irrelevant: the keys are unique).
+    const OPPOSITE_SIDES: [(&str, &str); 4] = [
+        ("top", "bottom"),
+        ("bottom", "top"),
+        ("left", "right"),
+        ("right", "left"),
+    ];
+    // JS: return OPPOSITE_SIDES[side]; — the lookup; a missing key
+    //     yields undefined -> None.
+    OPPOSITE_SIDES
+        .iter()
+        .find(|(key, _)| *key == side)
+        .map(|(_, value)| *value)
+}
+
+/// Clean-room port: the hover-side classifier (`calculateHoverSide
+/// (x, y, elementRect)` — `src/zen/split-view/ZenViewSplitter.mjs:
+/// 1001-1018`, Q2832 — size 19, SYNC, dom=no ffi=no). The PURE
+/// geometry: the pointer (x, y) against the element rect with the
+/// `_edgeHoverSize` percentage band — the host state rides as a
+/// PARAMETER (the B308 ACCEL host-state precedent). The rect is
+/// the DOMRect 4-tuple (left, top, width, height — the convention);
+/// right = left + width / bottom = top + height are DERIVED (the
+/// DOMRect relation — the probe mirror constructs the same way, so
+/// the f64 round-trip `(right - left)` matches the JS operand-for-
+/// operand). QUIRKS (probe b313_probe.js 33/33 — Node v24
+/// host-language reimplementation): (1) the check ORDER left ->
+/// right -> top -> bottom -> center (probe H5/H6: an x-hit wins
+/// over a y-hit); (2) the <= vs > ASYMMETRY — the left/top bounds
+/// are INCLUSIVE (`x <= left + h`), the right/bottom bounds are
+/// STRICT (`x > right - h`) — a point exactly ON the right bound
+/// is NOT "right" (probe H3/H4); (3) the band size scales by
+/// `edge / 100` (probe H7: edge=20 doubles the band; H8: edge=0
+/// collapses it — only the exact edges match); (4) the fallback
+/// is the "center" literal (probe H2); (5) the literals
+/// "left"/"right"/"top"/"bottom"/"center" are VERBATIM; (6) the
+/// fractional-input domain rides the f64 arithmetic (probe H11).
+/// The SIBLING of `opposite_side` — the same drop-zone resize flow
+/// (`ZenViewSplitter.mjs:941-955`: the hover side feeds
+/// `_oppositeSide`).
+pub fn calculate_hover_side(
+    x: f64,
+    y: f64,
+    element_rect: (f64, f64, f64, f64),
+    edge_hover_size: f64,
+) -> &'static str {
+    // JS: elementRect — the DOMRect 4-tuple (left, top, width,
+    //     height — the convention); the derived bounds:
+    let (rect_left, rect_top, rect_width, rect_height) = element_rect;
+    let rect_right = rect_left + rect_width;
+    let rect_bottom = rect_top + rect_height;
+    // JS: const hPixelHoverSize = ((elementRect.right -
+    //     elementRect.left) * this._edgeHoverSize) / 100;
+    let h_pixel_hover_size = ((rect_right - rect_left) * edge_hover_size) / 100.0;
+    // JS: const vPixelHoverSize = ((elementRect.bottom -
+    //     elementRect.top) * this._edgeHoverSize) / 100;
+    let v_pixel_hover_size = ((rect_bottom - rect_top) * edge_hover_size) / 100.0;
+    // JS: if (x <= elementRect.left + hPixelHoverSize) { return "left"; }
+    if x <= rect_left + h_pixel_hover_size {
+        return "left";
+    }
+    // JS: if (x > elementRect.right - hPixelHoverSize) { return "right"; }
+    if x > rect_right - h_pixel_hover_size {
+        return "right";
+    }
+    // JS: if (y <= elementRect.top + vPixelHoverSize) { return "top"; }
+    if y <= rect_top + v_pixel_hover_size {
+        return "top";
+    }
+    // JS: if (y > elementRect.bottom - vPixelHoverSize) { return "bottom"; }
+    if y > rect_bottom - v_pixel_hover_size {
+        return "bottom";
+    }
+    // JS: return "center";
+    "center"
+}

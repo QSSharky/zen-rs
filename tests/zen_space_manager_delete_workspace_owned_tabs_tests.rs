@@ -96,7 +96,13 @@ fn unit_workspace_mismatch_skips_further_reads() {
     // P2: the `&&` chain short-circuits — a workspace mismatch
     // skips BOTH hasAttribute reads AND the group read.
     let mut seeds = Specs::new();
-    seeds.insert(1, TabSpec::new(Some("u2")).with_essential().with_empty().with_group());
+    seeds.insert(
+        1,
+        TabSpec::new(Some("u2"))
+            .with_essential()
+            .with_empty()
+            .with_group(),
+    );
     let essential_calls = RefCell::new(0usize);
     let empty_calls = RefCell::new(0usize);
     let group_calls = RefCell::new(0usize);
