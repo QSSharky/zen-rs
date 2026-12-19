@@ -23,6 +23,7 @@ pub mod toast_delegates;
 pub mod toast_manager;
 pub mod ui_migration;
 pub mod ui_migration_set;
+pub mod ui_text;
 pub mod urlbar_delegates;
 pub mod vertical_tabs_manager;
 
@@ -96,6 +97,15 @@ pub use ui_migration::{clear_variables, MIGRATION_VERSION};
 // `common::ui_migration::migration_version` /
 // `common::ui_migration_set::migration_version` — exactly what the
 // test binaries and the audit attribution use.)
+// (NOTE — B378: `create_valid_xultext` (Q0820) is collision-free
+// and IS re-exported at the common level — unlike `migration_version`
+// above, its canonical name is unique across the repo. NAMING QUIRK:
+// the audit `canonical_name("createValidXULText")` = `create_valid_xultext`
+// (the `([a-z0-9])([A-Z])` split does NOT break the XUL+Text acronym
+// boundary — L→T are both upper — so «XULText» stays «xultext»; the
+// port name mirrors that canonical form, NOT the prettier
+// `create_valid_xul_text`).)
+pub use ui_text::create_valid_xultext;
 pub use urlbar_delegates::{
     enable_commands_mode, generate_uuidv4, get_open_uilink_where, handle_new_tab, is_owner,
     matches_close_token, on_urlbar_close, on_urlbar_open, revert_urlbar, CloseToken,
