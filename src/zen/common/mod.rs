@@ -31,7 +31,9 @@ pub use actual_window_buttons::{
     actual_window_buttons, WindowButtons, ACTUAL_WINDOW_BUTTONS_OVERFLOWS,
     NAV_BAR_TITLEBAR_BUTTONBOX_CONTAINER_SELECTOR, TITLEBAR_BUTTONBOX_CONTAINER_SELECTOR,
 };
-pub use content_handler::{link_data, ContentHandlerLink};
+pub use content_handler::{
+    action_for_event, link_data, modifiers_match, ContentHandlerLink, EventModifiers,
+};
 pub use dom_features::{ZenDOMOperatedFeature, ZenPreloadedFeature};
 pub use emoji_ops::{
     clear_emojis, emoji_list, filter, get_svgurl, search_input, svg_list, EmojiPickerState,
