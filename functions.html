@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1243</span> <span class="badge pending">NOT_STARTED 1590</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1245</span> <span class="badge pending">NOT_STARTED 1588</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1976,12 +1976,12 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2310</td><td>displayName</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/share:142</td><td>142</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2311</td><td>confirmShare</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/share:148</td><td>148</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2312</td><td>showCreateError</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/share:176</td><td>176</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2313</td><td>serializeItems</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/share:194</td><td>194</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2313</td><td>serializeItems</td><td><span class="badge done">DONE</span></td><td>zen/share:194</td><td>194</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2314</td><td>serializeFolder</td><td><span class="badge done">DONE</span></td><td>zen/share:233</td><td>233</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2315</td><td>serializeTab</td><td><span class="badge done">DONE</span></td><td>zen/share:241</td><td>241</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2316</td><td>serializeIcon</td><td><span class="badge done">DONE</span></td><td>zen/share:261</td><td>261</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2317</td><td>serializeTheme</td><td><span class="badge done">DONE</span></td><td>zen/share:274</td><td>274</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2318</td><td>serializeGradientColor</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/share:287</td><td>287</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2318</td><td>serializeGradientColor</td><td><span class="badge done">DONE</span></td><td>zen/share:287</td><td>287</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2319</td><td>parseCssColor</td><td><span class="badge done">DONE</span></td><td>zen/share:323</td><td>323</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2320</td><td>ensureStyles</td><td><span class="badge done">DONE</span></td><td>zen/share:342</td><td>342</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2321</td><td>setHostTabSubtitle</td><td><span class="badge done">DONE</span></td><td>zen/share:353</td><td>353</td><td>medium</td><td>-</td></tr>
