@@ -66,8 +66,13 @@ pub use popup_tracking::{
     add_popup_tracking_attribute, remove_popup_tracking_attribute, PopupElement,
 };
 pub use progress_bar::{on_location_change, on_state_change, WebProgress};
+// B369: map (Q0790 — the animateSpring nested lerp callback) lives
+// in spring_ops but is NOT common-level re-exported — a `map` is
+// already re-exported from folders (callbacks_ops Q1146) via the
+// zen glob; module-path access only, the B161/B145/B150 precedent.
 pub use spring_ops::{
-    spring_progress, spring_visual_duration, SpringProgressFull, SpringProgressSample,
+    animate_spring, spring_progress, spring_visual_duration, AnimatedElement, SpringAnimateParams,
+    SpringProgressFull, SpringProgressSample,
 };
 pub use startup_delegates::{play_window_sweep_animation, SweepAnimationPromise};
 pub use tabs_toolbar::{

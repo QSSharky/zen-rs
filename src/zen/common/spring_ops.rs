@@ -16,6 +16,8 @@
 //! number}` is recorded from the `springProgress` JSDoc (`:239-248`) for
 //! future positions. No DOM, no FFI, no command execution, no panic.
 
+use std::collections::HashMap;
+
 /// Carrier for one `springProgress` sample — only the consumed field.
 ///
 /// Observation: `springVisualDuration` reads exactly one field of the
@@ -211,3 +213,140 @@ pub fn spring_progress(duration: f64, bounce: f64) -> SpringProgressFull {
 /// The damping floor (VERBATIM literal — `ZenUIManager.mjs:250`:
 /// `Math.max(0.05, ...)` — the `dampingRatio` clamp floor).
 const SPRING_DAMPING_FLOOR: f64 = 0.05;
+
+// B369: the NESTED-CALL pair (ONE module ZenUIManager): Q0789
+// animate_spring (:201) CONTAINS the map arrow Q0790 (:213)
+// lexically — the nested delegation. The springProgress leg is
+// the DONE Q0792 port (spring_progress — INTERNAL delegation,
+// the B367 precedent); elementAnimate (Q0788, size 54 async
+// transform-merging) STAYS NOT_STARTED as a seam (the
+// closure-injection precedent — the timer-seam shape above).
+// Appended at the end of the file (zero line shift — the module
+// pattern). Clean-room ports; no original code copied. Probe:
+// /tmp/opencode/b369_probe.js (17/17).
+
+/// Opaque carrier for the animated element handle.
+///
+/// Observation: `animateSpring(element, ...)` forwards `element`
+/// verbatim to `elementAnimate`; the port never inspects it —
+/// an opaque type marker only (the TimerHandle/ToastHideCallback
+/// precedent — the forward is witnessed by the seam call, not
+/// by value comparison; recorded limitation).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AnimatedElement;
+
+/// The `elementAnimate` params object (VERBATIM shape
+/// `ZenUIManager.mjs:218-222`: `{duration: settleDuration, delay,
+/// fill, easing: "linear"}` — the easing literal is fixed by the
+/// call site; the other three ride as the resolved values).
+#[derive(Debug, Clone, PartialEq)]
+pub struct SpringAnimateParams {
+    /// JS :219 — duration: settleDuration (the springProgress
+    /// duration leg — the ported spring_progress returns it).
+    pub duration: f64,
+    /// JS :220 — delay (the resolved default 0 — host-side).
+    pub delay: f64,
+    /// JS :220 — fill (the resolved default "none" — host-side).
+    pub fill: String,
+    /// JS :221 — easing: "linear" (VERBATIM — fixed by the call
+    /// site; not a parameter).
+    pub easing: &'static str,
+}
+
+/// Clean-room port: the progress-sample lerp callback
+/// (`p => {...}`, `src/zen/common/modules/ZenUIManager.mjs:213-217`,
+/// Q0790 — size 4, NESTED inside animate_spring — the nested
+/// delegation): the value `from + (to - from) * p` (:214 —
+/// VERBATIM) -> the clamp branch `Math.min(1, Math.max(0, value))`
+/// (:215 — VERBATIM 0/1 — the f64 clamp function per the
+/// clippy manual_clamp directive; the clamp function PROPAGATES
+/// NaN exactly like the JS Math composition — the manual max/min
+/// form WOULD have diverged: the Rust f64 max/min IGNORE NaN,
+/// answering 0.0 where the JS answers NaN; recorded). The clamp
+/// flag is the per-property `property === "opacity"` check at
+/// the call site. Probe b369_probe.js 17/17 (pins M1-M7).
+#[must_use]
+pub fn map(p: f64, from: f64, to: f64, clamp: bool) -> f64 {
+    // JS :214 — const value = from + (to - from) * p; — VERBATIM.
+    let value = from + (to - from) * p;
+    // JS :215 — return clamp ? Math.min(1, Math.max(0, value)) :
+    // value; — the f64 clamp (0.0/1.0 VERBATIM; NaN-propagating
+    // like the JS composition — the doc records the equivalence).
+    if clamp {
+        value.clamp(0.0, 1.0)
+    } else {
+        value
+    }
+}
+
+/// Clean-room port: the spring animation sampler
+/// (`animateSpring(element, keyframes, {duration, bounce = 0,
+/// delay = 0, fill = "none"})`,
+/// `src/zen/common/modules/ZenUIManager.mjs:201-222`, Q0789 —
+/// size 20): the springProgress delegation (:207-210 — INTERNAL
+/// delegation to the DONE spring_progress port, the B367
+/// precedent — destructured progress + settle_duration) -> the
+/// sampled map (:211) -> the entries loop (:212 — the
+/// keyframes pairs are host-extracted; a JS object maps to the
+/// HashMap — duplicate properties overwrite, the faithful
+/// last-wins semantics) -> the per-property clamp check (:213 —
+/// VERBATIM "opacity") -> the NESTED map delegation (:214-217 —
+/// ported in this batch, INTERNAL, the B367 precedent) -> the
+/// elementAnimate seam (:218-222 — Q0788 NOT_STARTED size 54
+/// async; the VERBATIM params {duration: settle_duration, delay,
+/// fill, easing: "linear"}). The () return mirrors the JS
+/// promise riding host-side (the B366 settle precedent). The
+/// JS defaults (bounce = 0, delay = 0, fill = "none" — VERBATIM)
+/// are host-resolved at the seam. Probe b369_probe.js 17/17
+/// (pins A1-A8, W1-W2).
+pub fn animate_spring(
+    element: AnimatedElement,
+    keyframes: &[(String, (f64, f64))],
+    duration: f64,
+    bounce: f64,
+    delay: f64,
+    fill: &str,
+    element_animate: impl FnOnce(AnimatedElement, HashMap<String, Vec<f64>>, SpringAnimateParams),
+) {
+    // JS :207-210 — const { progress, duration: settleDuration } =
+    // this.springProgress(duration, bounce); — the INTERNAL
+    // delegation to the DONE spring_progress port (Q0792).
+    let SpringProgressFull {
+        progress,
+        duration: settle_duration,
+    } = spring_progress(duration, bounce);
+    // JS :211 — const sampled = {}; — the JS object maps to the
+    // HashMap (last-wins on duplicate properties — faithful).
+    let mut sampled: HashMap<String, Vec<f64>> = HashMap::new();
+    // JS :212 — for (const [property, [from, to]] of
+    // Object.entries(keyframes)) { — the pairs are host-extracted.
+    for (property, (from, to)) in keyframes {
+        // JS :213 — const clamp = property === "opacity"; —
+        // VERBATIM "opacity".
+        let clamp = property == "opacity";
+        // JS :214-217 — sampled[property] = progress.map(p => {...});
+        // — the NESTED map delegation (this batch — INTERNAL, the
+        // B367 precedent).
+        sampled.insert(
+            property.clone(),
+            progress
+                .iter()
+                .map(|p| map(*p, *from, *to, clamp))
+                .collect(),
+        );
+    }
+    // JS :218-222 — return this.elementAnimate(element, sampled,
+    // {duration: settleDuration, delay, fill, easing: "linear"});
+    // — the seam (Q0788 NOT_STARTED); the easing is VERBATIM
+    // "linear" (:221); the JS promise rides host-side.
+    element_animate(
+        element,
+        sampled,
+        SpringAnimateParams {
+            duration: settle_duration,
+            delay,
+            fill: fill.to_string(),
+            easing: "linear",
+        },
+    );
+}
