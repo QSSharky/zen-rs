@@ -4,6 +4,13 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod accent_color;
+// (NOTE — B322: the add_swipe module is NOT glob-re-exported here:
+// its `library_on_right` port collides with the zen::library glob
+// name zen_library.rs:122 — the two-glob ambiguity would break the
+// EXISTING consumers (the B317 lesson-79 mechanism; the B320/B321
+// own-module precedent). The full path is the reached one:
+// zen::spaces::add_swipe::*)
+pub mod add_swipe;
 pub mod change_listeners;
 pub mod collapsible_pins;
 pub mod color_compositing;
