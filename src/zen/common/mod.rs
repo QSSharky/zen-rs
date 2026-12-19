@@ -76,7 +76,10 @@ pub use tabs_toolbar::{
 };
 pub use theme_modifier::{element_separation, ZEN_MAX_ELEMENT_SEPARATION};
 pub use toast_delegates::{hide_toast, show_toast, ToastShowOptions, ToastShowPromise};
-pub use toast_manager::{schedule_hide, TimerHandle, ToastHideCallback, ToastTimeoutStore};
+pub use toast_manager::{
+    clear_timer, hide, schedule_hide, toast_container, TimerHandle, ToastHideCallback,
+    ToastTimeoutStore,
+};
 pub use ui_migration::{clear_variables, MIGRATION_VERSION};
 // (NOTE — B173: `migration_version` (Q0916 getter — `ui_migration`)
 // AND the Q0917 setter (`ui_migration_set`) are NOT re-exported at
