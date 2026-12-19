@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1174</span> <span class="badge pending">NOT_STARTED 1659</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1176</span> <span class="badge pending">NOT_STARTED 1657</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1365,8 +1365,8 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1699</td><td>onLibraryClosing</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:258</td><td>258</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1700</td><td>onEscape</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:265</td><td>265</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1701</td><td>closeForm</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:273</td><td>273</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1702</td><td>draftIsValid</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:287</td><td>287</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1703</td><td>saveDraft</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:303</td><td>303</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1702</td><td>draftIsValid</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:287</td><td>287</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1703</td><td>saveDraft</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:303</td><td>303</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1704</td><td>removeRoute</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:319</td><td>319</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1705</td><td>setDefaultExternal</td><td><span class="badge done">DONE</span></td><td>zen/library/sections:331</td><td>331</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1706</td><td>renderTopButton</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library/sections:339</td><td>339</td><td>easy</td><td>-</td></tr>
