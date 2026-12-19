@@ -13,6 +13,13 @@ pub mod utils;
 // DONE space_routing `normalize_url` (Q2369 — NAME-ONLY collision);
 // the B355 non-flat precedent (rss_provider `options`): access via
 // `zen::migration::utils::normalize_url`.
+// B397: the SAME family continues — `convert` (Q1972) +
+// `bookmark_children_to_items` (Q1979 — decision B6, morning review
+// 2026-12-20): the TWO normalize_url CONSUMERS — collision-FREE
+// names, but the family stays ONE access route:
+// `zen::migration::utils::<fn>` (no flat re-export — the migration
+// family is module-path across the board: arc_readers/lib/
+// profile_migrators/utils all plain `pub mod`).
 
 pub use arc_readers::{
     arc_color, arc_profile_id, arc_space_icon, arc_space_theme, arc_space_title, color_brightness,
