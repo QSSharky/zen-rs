@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1261</span> <span class="badge pending">NOT_STARTED 1572</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1265</span> <span class="badge pending">NOT_STARTED 1568</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1123,7 +1123,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1457</td><td>format</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:329</td><td>329</td><td>medium</td><td>-</td></tr>
 <tr><td>Q1458</td><td>speedText</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:340</td><td>340</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1459</td><td>transferText</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:355</td><td>355</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1460</td><td>isFromLittleWindow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:45</td><td>45</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1460</td><td>isFromLittleWindow</td><td><span class="badge done">DONE</span></td><td>zen/library:45</td><td>45</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1461</td><td>isPrivate</td><td><span class="badge done">DONE</span></td><td>zen/library:99</td><td>99</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1462</td><td>markDownloadsSeen</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:103</td><td>103</td><td>complex</td><td>-</td></tr>
 <tr><td>Q1463</td><td>destroy</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:116</td><td>116</td><td>medium</td><td>-</td></tr>
@@ -1140,7 +1140,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1474</td><td>addEventListener</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:271</td><td>271</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1475</td><td>hasFile</td><td><span class="badge done">DONE</span></td><td>zen/library:290</td><td>290</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1476</td><td>rowAction</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:301</td><td>301</td><td>complex</td><td>-</td></tr>
-<tr><td>Q1477</td><td>cancelDownload</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:321</td><td>321</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1477</td><td>cancelDownload</td><td><span class="badge done">DONE</span></td><td>zen/library:321</td><td>321</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1478</td><td>opensWhenDone</td><td><span class="badge done">DONE</span></td><td>zen/library:336</td><td>336</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1479</td><td>toggleOpenWhenDone</td><td><span class="badge done">DONE</span></td><td>zen/library:346</td><td>346</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1480</td><td>openDownload</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:352</td><td>352</td><td>medium</td><td>-</td></tr>
@@ -1151,8 +1151,8 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q1485</td><td>badgeDownload</td><td><span class="badge done">DONE</span></td><td>zen/library:468</td><td>468</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1486</td><td>updateBadgeShowing</td><td><span class="badge done">DONE</span></td><td>zen/library:475</td><td>475</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1487</td><td>onDownloadBatchStarting</td><td><span class="badge done">DONE</span></td><td>zen/library:484</td><td>484</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1488</td><td>onDownloadBatchEnded</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:488</td><td>488</td><td>easy</td><td>-</td></tr>
-<tr><td>Q1489</td><td>onDownloadAdded</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:494</td><td>494</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1488</td><td>onDownloadBatchEnded</td><td><span class="badge done">DONE</span></td><td>zen/library:488</td><td>488</td><td>easy</td><td>-</td></tr>
+<tr><td>Q1489</td><td>onDownloadAdded</td><td><span class="badge done">DONE</span></td><td>zen/library:494</td><td>494</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1490</td><td>onDownloadChanged</td><td><span class="badge done">DONE</span></td><td>zen/library:510</td><td>510</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1491</td><td>onDownloadRemoved</td><td><span class="badge done">DONE</span></td><td>zen/library:514</td><td>514</td><td>easy</td><td>-</td></tr>
 <tr><td>Q1492</td><td>update</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/library:525</td><td>525</td><td>easy</td><td>-</td></tr>
