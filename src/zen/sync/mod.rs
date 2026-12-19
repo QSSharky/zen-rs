@@ -15,7 +15,16 @@ pub use engine_ops::{
     sync_priority, tracker_obj, version,
 };
 pub use store_ops::{change_item_id, SyncStoreOpDisposition};
-pub use tracker_ops::{track_remaining_changes, SyncTrackerOpDisposition};
+pub use tracker_ops::{
+    ignore_all, set_ignore_all, track_remaining_changes, SyncTrackerOpDisposition,
+    SIDEBAR_COLLECTED_TOPIC,
+};
+// `tracker_ops::observe` is deliberately NOT flat re-exported: its
+// canonical name collides with the mods module's flat re-export
+// (`observe` from marketplace — `src/zen/mod.rs` globs both modules)
+// — canonical path only (`zen::sync::tracker_ops::observe`; the
+// B089 `invalidate` / B109 `calculate_distance` precedent, the
+// glance/mod.rs comment).
 // pub use applier::{Removal, IncomingSyncData, LayoutData};
 
 use crate::zen::sync::model::ZenSpacesSyncModel;

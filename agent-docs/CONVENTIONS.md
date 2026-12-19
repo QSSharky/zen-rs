@@ -151,6 +151,7 @@
 | Q0569 | exportBoost | on_font_change | editor_ops.rs | порт exportBoost |
 | Q0580 | fragment | handle_page_change | selector_ops.rs | см. SKIP-реестр (fragment) |
 | Q0634 | loadTexture | dissolve (Q0639) | zap_dissolve.rs | порт Q0634 |
+| Q2949 | invalidate (шов «invalidate: impl FnOnce()») | observe | tracker_ops.rs | порт invalidate — строка canonical-name-collision (B060-страж; голова Q2497 DONE) |
 
 Закрытые (хроника):
 
