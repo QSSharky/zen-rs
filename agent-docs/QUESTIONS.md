@@ -20,7 +20,7 @@ default, допущение явно фиксируется в доках/код
 
 ---
 
-Открытых вопросов: 2 (B349 — формы-решения с уже действующими консервативными default'ами; блоки ниже счётчика, в секцию «Закрытые» после утреннего разбора).
+Открытых вопросов: 3 (B349×2 + B350×1 — формы-решения с уже действующими консервативными default'ами; блоки ниже счётчика, в секцию «Закрытые» после утреннего разбора).
 
 
 ## [2026-12-19 20:50, B349] Форма входа sanitize_mod_name: Option<&str> vs &str (null-кварк «aName?.»)
@@ -32,8 +32,14 @@ default, допущение явно фиксируется в доках/код
 ## [2026-12-19 20:50, B349] compose_mod_api_url — порт БЕЗ шва (PURE template)
 - Контекст: оригинал `src/zen/mods/ZenMods.mjs:321-324` (Q2015) — чистый URL-шаблон без FFI/lazy-зависимостей; соседи по lib.rs (style_sheet_path/mods_root_path/mods_data_file) несут join-шов, потому что оригиналы вызывают PathUtils.join.
 - Выбранный default: `compose_mod_api_url(mod_id: &str) -> String` — шов не нужен (нет host-вызова внутри); URL VERBATIM (B227), mod_id rides RAW (КВАРК без encodeURIComponent — пин CA2).
-- Что нужно для решения: ничего — прецедент B227-verbatimочевиден; запись для полноты журнала форм-решений.
+- Что нужно для решения: ничего — прецедент B227-verbatim очевиден; запись для полноты журнала форм-решений.
 - Альтернативы: шов «format: impl FnOnce(&str) -> String» — искусственная индирекция без оригинального вызова.
+
+## [2026-12-19 21:05, B350] Формы-решения триады ZenLibraryUtils «download status» (4 пункта)
+- Контекст: триада Q1451 joinDownloadStatus (:219) + Q1453 canRetry (:239) + Q1458 speedText (:340) — у каждой формы-развилка; консервативные default'ы уже действуют (zen_library_utils.rs, баннер «B350 family»).
+- Выбранный default: (1) `join_download_status(parts, fmt) -> Option<String>` — reduce БЕЗ seed в JS бросает TypeError на пустом массиве; порт моделирует ногу через None (panic запрещён — проба J4); (2) dedicated-шов `format_download_string: &dyn Fn(&str, &str, &str)` (id, start, end) — сосед download_string (Q1104) несёт opaque `DownloadStringArgs(u64)`, который НЕ может нести строки `{start, end}` — композиция невозможна; ключ «downloads-status-separator» VERBATIM внутри порта; (3) `SpeedTextArgs { rate: u64, unit: u64 }` — opaque pass-through пара (прецедент DownloadStringArgs/ContentHandlerLink — юнит НЕ читает членов; хост-шов заполняет своим представлением); ключ «library-downloads-speed» VERBATIM; speed rides convert-шов РОВНО ОДИН раз; (4) carrier can_retry `CanRetryDownload` переиспользует `BlockedDownloadError` (тот же host-объект error) + in-crate композиция is_blocked (Q1106) — третья нога роутит через reputation-verdict (CHAIN-WITNESS пин).
+- Что нужно для решения: утреннее подтверждение четырёх форм (или указание иной формы — блоки 1-4 выше).
+- Альтернативы: (1) unwrap_or_default/«» вместо None — потеря TypeError-ноги (ложная DONE-семантика); (2) композиция с download_string — невозможна (opaque u64-арги); (3) SpeedTextArgs со String-полями — юнит начал бы читать членов (отход от opaque-прецедента); (4) дублирование логики is_blocked внутри can_retry — потеря композиции (DRY + B175-affinity).
 
 
 ## Закрытые

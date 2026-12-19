@@ -267,3 +267,151 @@ pub fn can_draw_thumbnail(
     let content_type = content_type_of(file_name, mime_lookup, cache);
     content_type.starts_with("image/") && !NOT_DRAWN.contains(&content_type.as_str())
 }
+
+// --- B350: the ZenLibraryUtils «download status» trio (Q1451/Q1453/Q1458) ---
+
+// --- Q1451: joinDownloadStatus (ZenLibraryUtils.sys.mjs:219) ---
+
+/// Clean-room port: the status joiner (`joinDownloadStatus`,
+/// `src/zen/library/ZenLibraryUtils.sys.mjs:219-225`, Q1451 — size
+/// 7): `parts.filter(Boolean).reduce((start, end) =>
+/// downloadString("downloads-status-separator", { start, end }))`
+/// with NO seed. QUIRKS (all pinned by probe b350_probe.js (27/27),
+/// none fixed): (1) filter(Boolean) is TRUTHINESS — the empty part
+/// "" drops, but a whitespace part SURVIVES (no trim — probe J5);
+/// (2) the reduce has NO seed — an all-empty (or empty) parts
+/// array THROWS the reduce TypeError in JS; the port models the
+/// leg as `None` (panic forbidden — FINDINGS record; probe J4);
+/// (3) the fold runs LEFT-to-right — the accumulated value rides
+/// as the NEXT start (probe J1/J7); (4) a single surviving part
+/// rides AS-IS — the seam runs ZERO times (probe J2); (5) the
+/// separator key "downloads-status-separator" rides VERBATIM
+/// inside the port. The seam is DEDICATED (`&dyn Fn(&str, &str,
+/// &str)` — id, start, end): the `download_string` Q1104 sibling
+/// carries the opaque `DownloadStringArgs(u64)` that cannot carry
+/// the `{ start, end }` STRINGS — the composition is impossible
+/// (QUESTIONS.md record).
+#[must_use]
+pub fn join_download_status(
+    parts: &[&str],
+    format_download_string: &dyn Fn(&str, &str, &str) -> String,
+) -> Option<String> {
+    // JS: parts.filter(Boolean) — the falsy parts (the empty
+    // string; the parts ride as strings — probe J3/J5) drop.
+    let kept: Vec<&str> = parts
+        .iter()
+        .copied()
+        .filter(|part| !part.is_empty())
+        .collect();
+    let mut kept = kept.into_iter();
+    // JS quirk: reduce WITHOUT a seed THROWS the TypeError on an
+    // empty array — the None leg models it (`?` rides the
+    // function's own Option; panic forbidden).
+    let first = kept.next()?;
+    // JS: .reduce((start, end) => downloadString("downloads-status-
+    // separator", { start, end })) — the fold rides LEFT-to-right,
+    // the key VERBATIM (probe J1/J7).
+    let mut start = first.to_string();
+    for end in kept {
+        start = format_download_string("downloads-status-separator", &start, end);
+    }
+    Some(start)
+}
+
+// --- Q1453: canRetry (ZenLibraryUtils.sys.mjs:239) ---
+
+/// Carrier for the retry predicate: the four host-extracted legs —
+/// the `stopped`, `succeeded`, `canceled` booleans and the `error`
+/// member folded into `Option` (the `!!` leg below reads ONLY the
+/// PRESENCE — the member value is irrelevant, probe R5). The error
+/// carrier reuses `BlockedDownloadError` (the same host object —
+/// QUESTIONS.md record).
+#[derive(Clone, Copy)]
+pub struct CanRetryDownload {
+    pub stopped: bool,
+    pub succeeded: bool,
+    pub error: Option<BlockedDownloadError>,
+    pub canceled: bool,
+}
+
+/// Clean-room port: the retry predicate (`canRetry`,
+/// `src/zen/library/ZenLibraryUtils.sys.mjs:239-246`, Q1453 — size
+/// 8): the four-leg conjunction `stopped && !succeeded &&
+/// !isBlocked(download) && (canceled || !!error)`. The third leg
+/// COMPOSES the in-crate `is_blocked` (Q1106 sibling, same module
+/// — the file_group_of/media_kind_of composition precedent): the
+/// carrier error folds into the `BlockedDownload` shape. QUIRKS
+/// (all pinned by probe b350_probe.js (27/27), none fixed): (1)
+/// `!!error` is a PRESENCE check — an error with
+/// `because=false` STILL counts as "has error" (probe R5/R7);
+/// (2) the JS `&&` short-circuit order rides verbatim as the Rust
+/// `&&` order; (3) a blocked download NEVER retries (probe R2).
+#[must_use]
+pub fn can_retry(download: CanRetryDownload) -> bool {
+    // JS: return (download.stopped && !download.succeeded &&
+    //     !isBlocked(download) && (download.canceled || !!download.error));
+    download.stopped
+        && !download.succeeded
+        && !is_blocked(BlockedDownload {
+            error: download.error,
+        })
+        && (download.canceled || download.error.is_some())
+}
+
+// --- Q1458: speedText (ZenLibraryUtils.sys.mjs:340) ---
+
+/// Opaque pass-through handle for the converted rate/unit pair
+/// (the `DownloadStringArgs` precedent — the unit reads no members;
+/// the host seams fill them with their own representation of the
+/// converted pair).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SpeedTextArgs {
+    pub rate: u64,
+    pub unit: u64,
+}
+
+/// Carrier for the speed formatter: the `stopped` flag and the
+/// `speed` number (f64 — the NaN guard leg below needs the exact
+/// JS comparison semantics).
+#[derive(Clone, Copy)]
+pub struct SpeedTextDownload {
+    pub stopped: bool,
+    pub speed: f64,
+}
+
+/// Clean-room port: the download-speed text (`speedText`,
+/// `src/zen/library/ZenLibraryUtils.sys.mjs:340-346`, Q1458 — size
+/// 7): the guard `stopped || !(speed > 0)` answers the empty
+/// string, then the pair converts ONCE and formats with the
+/// verbatim key "library-downloads-speed". The original is
+/// module-PRIVATE (no `export` — the B171 plain-fn precedent).
+/// QUIRKS (all pinned by probe b350_probe.js (27/27), none fixed):
+/// (1) the double negation `!(speed > 0)` rides NaN THROUGH the
+/// guard — NaN > 0 is false => !false => "" (probe S5; the
+/// `<= 0.0` rewriting would BREAK the leg on NaN — recorded);
+/// (2) the guard answers BEFORE any seam runs (probe S2/S3/S4 —
+/// convert ZERO times); (3) the smallest positive speed passes
+/// (0.5 — probe S6); (4) the speed rides the convert seam EXACTLY
+/// ONCE (probe S1b).
+#[must_use]
+pub fn speed_text(
+    download: SpeedTextDownload,
+    convert_byte_units: impl FnOnce(f64) -> SpeedTextArgs,
+    format_value_sync: &dyn Fn(&str, Option<SpeedTextArgs>) -> String,
+) -> String {
+    // JS: if (download.stopped || !(download.speed > 0)) { return ""; }
+    // The comparison result (false for NaN) rides through the
+    // negation — the double negation IS the NaN leg (probe S5); a
+    // `<= 0.0` rewriting would BREAK it on NaN (recorded).
+    let has_speed = download.speed > 0.0;
+    if download.stopped || !has_speed {
+        return String::new();
+    }
+    // JS: const [rate, unit] =
+    //     lazy.DownloadUtils.convertByteUnits(download.speed);
+    let args = convert_byte_units(download.speed);
+    // JS: return lazy.l10n.formatValueSync("library-downloads-speed",
+    //     { rate, unit }); — the key VERBATIM, the pair rides as the
+    // opaque handle (the unit reads no members).
+    format_value_sync("library-downloads-speed", Some(args))
+}
