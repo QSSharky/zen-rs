@@ -308,3 +308,113 @@ pub fn set_default_external(
     // JS: this.requestUpdate();
     request_update();
 }
+
+// --- Q1702: draftIsValid (ZenLibrarySpaceRoutingSection.mjs:287) ---
+
+/// Clean-room port: the draft validator getter (`#draftIsValid()` —
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:287-301`,
+/// Q1702 — size 15): the THREE-step validity chain — (1) the
+/// `this.draft?.reference.trim()` read: the `?.` chain RESOLVES as
+/// the Option carrier (None = the draft absent — JS undefined is
+/// falsy → FALSE without ANY further read); (2) the trim-guard —
+/// an EMPTY (or whitespace-only — the Rust `trim` == the JS
+/// `String.prototype.trim` whitespace family) reference is falsy →
+/// FALSE; (3) the matchType branch — anything but the VERBATIM
+/// "regex" literal answers TRUE (the RegExp is NEVER constructed);
+/// only "regex" reaches the try/catch — the construction rides as
+/// a Result seam (the welcome_ops.rs try/catch precedent — the
+/// host-side closure does `new RegExp`; the port mirrors OK → true
+/// / Err → false). QUIRKS (probe b318_probe.js 23/23 — Node v24
+/// host-language reimplementation): the null draft skips the
+/// regex leg (probe V1); the empty/whitespace reference skips it
+/// too (V2/V3); the non-regex matchType short-circuits TRUE
+/// (V4); the pattern rides TRIMMED into the construction (V7);
+/// the construction fires EXACTLY ONCE and only on the regex
+/// branch (V5). Legs: 0-1 (the guard path) / 2 (the regex path)
+/// (probe V1-V8 witnesses).
+pub fn draft_is_valid(
+    draft: Option<&Draft>,
+    regex_construct: impl FnOnce(&str) -> Result<(), String>,
+) -> bool {
+    // JS: const reference = this.draft?.reference.trim(); — the
+    //     `?.` chain: None (the draft absent) -> undefined -> falsy.
+    let (reference, match_type) = match draft {
+        None => return false,
+        Some(d) => (d.reference.trim(), d.match_type.as_str()),
+    };
+    // JS: if (!reference) { return false; }
+    if reference.is_empty() {
+        return false;
+    }
+    // JS: if (this.draft.matchType !== "regex") { return true; }
+    if match_type != "regex" {
+        return true;
+    }
+    // JS: try { void new RegExp(reference); return true; }
+    //     catch { return false; } — the construction host-side.
+    match regex_construct(reference) {
+        Ok(()) => true,
+        Err(_) => false,
+    }
+}
+
+// --- Q1703: saveDraft (ZenLibrarySpaceRoutingSection.mjs:303) ---
+
+/// Clean-room port: the draft saver (`#saveDraft()`,
+/// `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:303-314`,
+/// Q1703 — size 12): the guard + the FIVE-leg tail — (0) the
+/// `!this.#draftIsValid` guard: the in-family Q1702 getter rides
+/// as a seam (consumer-ports-take-seams — the host wires it);
+/// invalid → ZERO legs (early return); (1) the `??` COALESCENCE on
+/// the id — `this.draft.id ?? manager.createNewRoute().id`: None
+/// (JS null — NOT 0: `??` fires ONLY on null/undefined, so a
+/// Some(0) id rides VERBATIM) → the create leg fires and its
+/// result is the id; (2) the spread route build — `{ ...this.draft,
+/// id, reference: this.draft.reference.trim() }`: the matchType +
+/// openIn fields ride VERBATIM (the spread copy), the reference is
+/// REPLACED by the trimmed one (the override key wins); (3) the
+/// updateRoute leg; (4) the saveRoutes leg (EXACTLY ONCE);
+/// (5) the `#closeForm()` in-family Q1701 leg + (6) the `#load()`
+/// Q1688 leg — both via seams, both ALWAYS on the valid path, in
+/// that order. QUIRKS (probe b318_probe.js 23/23): the guard path
+/// runs NO legs (probe S1); the present id skips the create leg
+/// (S2); the null id fires it EXACTLY ONCE (S3); the trimmed
+/// reference replaces the raw one (S4); the order is
+/// update -> save -> close -> load (S6). Legs: 0 (guard) / 4-5
+/// (valid path) (probe S1-S8 witnesses).
+#[allow(clippy::too_many_arguments)]
+pub fn save_draft(
+    draft: &Draft,
+    draft_valid: impl FnOnce() -> bool,
+    create_new_route: impl FnOnce() -> u64,
+    update_route: impl FnOnce(u64, &str, &str, &str),
+    save_routes: impl FnOnce(),
+    close_form: impl FnOnce(),
+    load_routes: impl FnOnce(),
+) {
+    // JS: if (!this.#draftIsValid) { return; } — the in-family
+    //     Q1702 getter via seam (the host wires it).
+    if !draft_valid() {
+        return;
+    }
+    // JS: const id = this.draft.id ?? manager.createNewRoute().id;
+    //     — the `??` COALESCENCE: ONLY null/undefined fire the
+    //     create leg (a Some(0) id rides VERBATIM).
+    let id = match draft.id {
+        Some(id) => id,
+        None => create_new_route(),
+    };
+    // JS: const route = { ...this.draft, id,
+    //     reference: this.draft.reference.trim() }; — the spread
+    //     copies matchType + openIn VERBATIM; the reference
+    //     override REPLACES with the trimmed value.
+    let reference = draft.reference.trim();
+    // JS: manager.updateRoute(route);
+    update_route(id, &draft.match_type, reference, &draft.open_in);
+    // JS: manager.saveRoutes();
+    save_routes();
+    // JS: this.#closeForm(); — the in-family Q1701 leg.
+    close_form();
+    // JS: this.#load(); — the Q1688 leg.
+    load_routes();
+}
