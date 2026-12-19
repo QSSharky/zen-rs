@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1186</span> <span class="badge pending">NOT_STARTED 1647</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1198</span> <span class="badge pending">NOT_STARTED 1635</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -2228,25 +2228,25 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2562</td><td>checkPinsExistence</td><td><span class="badge done">DONE</span></td><td>zen/spaces:719</td><td>719</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2563</td><td>clearThemeStyles</td><td><span class="badge done">DONE</span></td><td>zen/spaces:731</td><td>731</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2564</td><td>openMoveTabsToWorkspacePanel</td><td><span class="badge done">DONE</span></td><td>zen/spaces:738</td><td>738</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2565</td><td>easeInOut</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:32</td><td>32</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2565</td><td>easeInOut</td><td><span class="badge done">DONE</span></td><td>zen/spaces:32</td><td>32</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2566</td><td>progress</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:37</td><td>37</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2567</td><td>tabsOnRight</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:76</td><td>76</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2568</td><td>progress</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:80</td><td>80</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2569</td><td>libraryOnRight</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:84</td><td>84</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2567</td><td>tabsOnRight</td><td><span class="badge done">DONE</span></td><td>zen/spaces:76</td><td>76</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2568</td><td>progress</td><td><span class="badge done">DONE</span></td><td>zen/spaces:80</td><td>80</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2569</td><td>libraryOnRight</td><td><span class="badge done">DONE</span></td><td>zen/spaces:84</td><td>84</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2570</td><td>readySwipeAddSpace</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:94</td><td>94</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2571</td><td>swipeReset</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:112</td><td>112</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2572</td><td>startSwipe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:122</td><td>122</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2573</td><td>endSwipe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:130</td><td>130</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2574</td><td>rubberBand</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:144</td><td>144</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2575</td><td>swipeProgress</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:162</td><td>162</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2576</td><td>onSwipeAnimationEnd</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:197</td><td>197</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2577</td><td>afterSwipeAction</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:202</td><td>202</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2571</td><td>swipeReset</td><td><span class="badge done">DONE</span></td><td>zen/spaces:112</td><td>112</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2572</td><td>startSwipe</td><td><span class="badge done">DONE</span></td><td>zen/spaces:122</td><td>122</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2573</td><td>endSwipe</td><td><span class="badge done">DONE</span></td><td>zen/spaces:130</td><td>130</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2574</td><td>rubberBand</td><td><span class="badge done">DONE</span></td><td>zen/spaces:144</td><td>144</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2575</td><td>swipeProgress</td><td><span class="badge done">DONE</span></td><td>zen/spaces:162</td><td>162</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2576</td><td>onSwipeAnimationEnd</td><td><span class="badge done">DONE</span></td><td>zen/spaces:197</td><td>197</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2577</td><td>afterSwipeAction</td><td><span class="badge done">DONE</span></td><td>zen/spaces:202</td><td>202</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2578</td><td>hideNextSpaceChild</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:212</td><td>212</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2579</td><td>hideDuringSwipe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:230</td><td>230</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2580</td><td>restoreNextSpaceChild</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:235</td><td>235</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2581</td><td>addElement</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:242</td><td>242</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2582</td><td>buildProgressRing</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:278</td><td>278</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2583</td><td>destroyElement</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:292</td><td>292</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2583</td><td>destroyElement</td><td><span class="badge done">DONE</span></td><td>zen/spaces:292</td><td>292</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2584</td><td>init</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:9</td><td>9</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2585</td><td>_isSchemaCurrent</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:40</td><td>40</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2586</td><td>_ensureTable</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:56</td><td>56</td><td>medium</td><td>-</td></tr>
