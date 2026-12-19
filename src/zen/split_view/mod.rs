@@ -37,6 +37,13 @@ pub struct ZenViewSplitter {
     /// `null` — `ZenViewSplitter.mjs:85`; set by `onTabSelect`,
     /// cleared by `handleTabClose`). B329.
     pub last_opened_tab: Option<String>,
+    /// Clean-room mirror of original `_canDrop` (NO field
+    /// initializer — undefined until the first write at
+    /// `ZenViewSplitter.mjs:417`/`:531`; cleared at `:578`/`:2189`;
+    /// `delete this._canDrop` at `:2166` — EVERY falsy state
+    /// (undefined/false/deleted) collapses to `false` at every
+    /// read site :194/:364/:537). B374.
+    pub can_drop: bool,
 }
 
 impl ZenViewSplitter {
@@ -51,6 +58,7 @@ impl ZenViewSplitter {
             max_tabs: 4,
             split_view_tabs: std::collections::HashSet::new(),
             last_opened_tab: None,
+            can_drop: false,
         }
     }
 
@@ -1211,5 +1219,134 @@ pub fn update_split_view(splitter: &mut ZenViewSplitter, tab: &str) -> SplitView
         deactivation: None,
         disabled_tab_rearrange_view: true,
         activation: Some(activation),
+    }
+}
+
+impl ZenViewSplitter {
+    /// Clean-room port: `handleTabBrowserDiscarded`
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:175-185`, Q2816 —
+    /// size 11): the group guard (:177 — `tab.group?
+    /// .hasAttribute("split-view-group")`; the optional-chaining
+    /// collapse is host-side: an absent group answers false —
+    /// the B372 host-resolution anchor) -> the WHOLE-list
+    /// explicitUnloadTabs FFI call (:178 — the B372 unload seam
+    /// shape, but `Fn` NOT `FnOnce`: the 1+N call pattern — the
+    /// whole list PLUS one per glance tab; the ffi=no queue
+    /// flag is the systemic lie — the Q2714 precedent) -> the per-glance loop (:179-183 — one
+    /// seam call PER glance tab, each a SINGLE-element list;
+    /// falsy glanceTab skips — the host collapses
+    /// undefined/null to None). The `async` keyword (:175) has
+    /// NO await inside — the port is a plain fn; the await
+    /// rides on the seam IF the host wraps it (the B366/B369
+    /// precedent). The body reads NO `this.*` — the
+    /// impl-method shape rides per the B329 class-method
+    /// convention (the W1 witness). Probe b374_probe.js 33/33
+    /// (pins D1-D8, W1).
+    pub fn handle_tab_browser_discarded(
+        &mut self,
+        has_split_view_group: bool,
+        group_tabs: &[String],
+        get_glance_tab: impl Fn(&str) -> Option<String>,
+        explicit_unload_tabs: impl Fn(&[String]),
+    ) {
+        // JS :177 — if (tab.group?.hasAttribute("split-view-group"))
+        if has_split_view_group {
+            // JS :178 — gBrowser.explicitUnloadTabs(tab.group.tabs)
+            // — the whole list rides as-is (the B372
+            // caller-owned-list anchor shape).
+            explicit_unload_tabs(group_tabs);
+            // JS :179-183 — for (const t of tab.group.tabs) {
+            // if (t.glanceTab) { gBrowser.explicitUnloadTabs(
+            // [t.glanceTab]); } } — the per-glance wrap.
+            for tab in group_tabs {
+                if let Some(glance) = get_glance_tab(tab) {
+                    explicit_unload_tabs(&[glance]);
+                }
+            }
+        }
+    }
+
+    /// Clean-room port: `onTabSelect`
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:192-201`, Q2817 —
+    /// size 10): the EARLY return (:194-196 — `previousTab ===
+    /// gBrowser.selectedTab && this._canDrop` — BOTH operands;
+    /// the String-id equality mirrors the JS object identity
+    /// under unique ids; `selectedTab` rides host-extracted —
+    /// the gBrowser global) -> the write-guard (:197-199 —
+    /// `previousTab &&` the truthy leg +
+    /// `!previousTab.hasAttribute("zen-empty-tab")` — the name
+    /// VERBATIM, B115; the write :198 — `this._lastOpenedTab =
+    /// previousTab` rides as the struct field, the B329 mirror)
+    /// -> onLocationChange (:200 — `event.target.linkedBrowser`
+    /// host-extracted; the Q2850 NS seam, the host wires it —
+    /// ALWAYS on the non-early path). The `_canDrop` field
+    /// (NO initializer — the undefined->falsy collapse; the B374
+    /// struct mirror). Probe b374_probe.js 33/33 (pins T1-T7,
+    /// W2).
+    pub fn on_tab_select(
+        &mut self,
+        previous_tab: Option<&str>,
+        selected_tab: &str,
+        has_attribute: impl Fn(&str, &str) -> bool,
+        linked_browser: &str,
+        on_location_change: impl FnOnce(&str),
+    ) {
+        // JS :194-196 — if (previousTab === gBrowser.selectedTab
+        // && this._canDrop) { return; } — the guard needs BOTH
+        // (the T2/T6 witnesses); None never equals Some(id)
+        // (the B372 Q2714 P3 strict-equality shape).
+        if previous_tab == Some(selected_tab) && self.can_drop {
+            return;
+        }
+        // JS :197-199 — if (previousTab &&
+        // !previousTab.hasAttribute("zen-empty-tab")) {
+        // this._lastOpenedTab = previousTab; } — the falsy
+        // previousTab skips the write (the T3 witness) but NOT
+        // the location leg.
+        if let Some(previous) = previous_tab {
+            if !has_attribute(previous, "zen-empty-tab") {
+                self.last_opened_tab = Some(previous.to_owned());
+            }
+        }
+        // JS :200 — this.onLocationChange(event.target
+        // .linkedBrowser); — the delegation seam (the Q2850 NS
+        // callee — the host wires the DONE port when it lands).
+        on_location_change(linked_browser);
+    }
+
+    /// Clean-room port: `onAfterWorkspaceSessionRestore`
+    /// (`src/zen/split-view/ZenViewSplitter.mjs:2543-2552`, Q2886 —
+    /// size 10): the guard (:2544-2547 — `gBrowser.selectedTab
+    /// .group?.hasAttribute("split-view-group") &&
+    /// !gBrowser.selectedTab.pinned` — BOTH gBrowser-global legs
+    /// ride host-extracted: the optional-chaining collapse +
+    /// the `.pinned` read; the B372 host-resolution anchor) ->
+    /// the UNCONDITIONAL write inside the guard (:2549 —
+    /// `this.currentView = -1`; even when already -1 — the R5
+    /// idempotence witness; the struct mirror `current_view` —
+    /// the -1 = none-active semantics) -> onLocationChange
+    /// (:2550 — `gBrowser.selectedTab.linkedBrowser`
+    /// host-extracted; the Q2850 NS seam). Probe b374_probe.js
+    /// 33/33 (pins R1-R6).
+    pub fn on_after_workspace_session_restore(
+        &mut self,
+        has_split_view_group: bool,
+        selected_tab_pinned: bool,
+        linked_browser: &str,
+        on_location_change: impl FnOnce(&str),
+    ) {
+        // JS :2544-2547 — if (gBrowser.selectedTab.group?
+        // .hasAttribute("split-view-group") &&
+        // !gBrowser.selectedTab.pinned) { — the && chain
+        // short-circuits per operand (the R3 witness).
+        if has_split_view_group && !selected_tab_pinned {
+            // JS :2549 — this.currentView = -1; — the
+            // «Activate all browsers in the split view» comment
+            // (:2548) is recorded, not mirrored.
+            self.current_view = -1;
+            // JS :2550 — this.onLocationChange(gBrowser
+            // .selectedTab.linkedBrowser);
+            on_location_change(linked_browser);
+        }
     }
 }
