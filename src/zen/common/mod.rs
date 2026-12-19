@@ -64,7 +64,9 @@ pub use popup_tracking::{
     add_popup_tracking_attribute, remove_popup_tracking_attribute, PopupElement,
 };
 pub use progress_bar::{on_location_change, on_state_change, WebProgress};
-pub use spring_ops::{spring_visual_duration, SpringProgressSample};
+pub use spring_ops::{
+    spring_progress, spring_visual_duration, SpringProgressFull, SpringProgressSample,
+};
 pub use startup_delegates::{play_window_sweep_animation, SweepAnimationPromise};
 pub use tabs_toolbar::{
     update_tabs_toolbar, TabsToolbarInput, TabsToolbarUpdate, FLOATING_URLBAR_MAX_WIDTH,
