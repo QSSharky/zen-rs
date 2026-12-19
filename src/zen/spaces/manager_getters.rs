@@ -1459,3 +1459,109 @@ pub fn delete_workspace_owned_tabs(
     //     host-side (the seam receives the slice — probe P1b).
     remove_tabs(&tabs);
 }
+
+// B372: the unload MIRROR-PAIR (ONE module ZenSpaceManager): Q2715
+// unload_workspace (:1777-1797) and Q2716 unload_all_other_workspaces
+// (:1798-1810) — the ===/!== MIRROR legs (:1783 vs :1803) over the
+// SAME filter shape (3 negative attributes VERBATIM) + the SAME
+// gBrowser.explicitUnloadTabs FFI. The DONE anchor Q2714
+// delete_workspace_owned_tabs (:1765 — above, the SAME filter
+// shape — the design precedent). Appended at the end of the file
+// (zero line shift). Clean-room ports; no original code copied.
+// Probe: /tmp/opencode/b372_probe.js (16/16).
+
+/// Clean-room port: the workspace-tab unloader
+/// (`async unloadWorkspace()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1777-1797`, Q2715 — size
+/// 20): the filter (:1781-1786 — getAttribute «zen-workspace-id»
+/// === workspace_id STRICT (null === id is false — the anchor Q2714
+/// .as_deref()==Some style) && !«zen-empty-tab» &&
+/// !«zen-essential» && !«pending» — VERBATIM names, the order
+/// :1783-1785) -> the EARLY return on empty (:1789-1791 — NO log,
+/// NO FFI) -> the log delegation (:1793 — «Unloading workspace»
+/// VERBATIM + the workspace_id; the DONE Q2635 log port above —
+/// INTERNAL delegation, the B367 precedent) -> explicit_unload_tabs
+/// (:1795 — the gBrowser.explicitUnloadTabs FFI seam; the JS await
+/// rides on the seam — the B366/B369 precedent). The workspace_id
+/// resolution (#contextMenuData?.workspaceId || activeWorkspace
+/// :1779-1780 — the || falsy collapse) is host-side (the resolved
+/// id rides in — the anchor Q2714 precedent). allStoredTabs is
+/// caller-owned (the NS Q2779 getter — the host passes the tab
+/// list — the anchor shape). Probe b372_probe.js 16/16 (pins
+/// W1-W7).
+pub fn unload_workspace(
+    all_stored_tabs: &[u64],
+    workspace_id: &str,
+    get_attribute: impl Fn(u64, &str) -> Option<String>,
+    has_attribute: impl Fn(u64, &str) -> bool,
+    explicit_unload_tabs: impl FnOnce(&[u64]),
+    can_debug: bool,
+    emit_log: impl FnOnce(Vec<String>),
+) {
+    // JS :1781-1786 — the filter (the attribute names — VERBATIM,
+    // B115 precedent; `===` STRICT — None never equals Some(id),
+    // the anchor Q2714 P3; the `&&` chain short-circuits per
+    // operand — probe W6).
+    let tabs: Vec<u64> = all_stored_tabs
+        .iter()
+        .copied()
+        .filter(|tab| {
+            get_attribute(*tab, "zen-workspace-id").as_deref() == Some(workspace_id)
+                && !has_attribute(*tab, "zen-empty-tab")
+                && !has_attribute(*tab, "zen-essential")
+                && !has_attribute(*tab, "pending")
+        })
+        .collect();
+    // JS :1789-1791 — if (tabsToUnload.length === 0) { return; } —
+    // the EARLY return: NO log, NO FFI (probe W4).
+    if tabs.is_empty() {
+        return;
+    }
+    // JS :1793 — this.log("Unloading workspace", workspaceId); —
+    // the INTERNAL delegation to the DONE Q2635 log port (above;
+    // the «Unloading workspace» literal VERBATIM; can_debug +
+    // emit — the log-port host legs).
+    log(can_debug, &["Unloading workspace", workspace_id], emit_log);
+    // JS :1795 — await gBrowser.explicitUnloadTabs(tabsToUnload);
+    // — the FFI seam (the await rides on the seam — the B366/B369
+    // precedent; the original «TODO: unit test this» comment is
+    // recorded, not mirrored).
+    explicit_unload_tabs(&tabs);
+}
+
+/// Clean-room port: the OTHER-workspaces unloader
+/// (`async unloadAllOtherWorkspaces()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1798-1810`, Q2716 — size
+/// 14): the MIRROR !== leg (:1803 — null !== id is TRUE: a tab
+/// WITHOUT the attribute PASSES the filter — faithful) + the SAME
+/// 3 negative attributes (VERBATIM) -> the UNCONDITIONAL FFI call
+/// (:1810 — NO early return: the empty list STILL calls the seam —
+/// the W4 contrast) -> NO log leg. () return. The workspace_id
+/// resolution + the caller-owned tab list — the unload_workspace
+/// doc (same wiring). Probe b372_probe.js 16/16 (pins O1-O7,
+/// X1-X2).
+pub fn unload_all_other_workspaces(
+    all_stored_tabs: &[u64],
+    workspace_id: &str,
+    get_attribute: impl Fn(u64, &str) -> Option<String>,
+    has_attribute: impl Fn(u64, &str) -> bool,
+    explicit_unload_tabs: impl FnOnce(&[u64]),
+) {
+    // JS :1801-1806 — the MIRROR filter (None != Some(id) — the
+    // no-attribute tab passes; probe O1; the && chain
+    // short-circuits — probe O6).
+    let tabs: Vec<u64> = all_stored_tabs
+        .iter()
+        .copied()
+        .filter(|tab| {
+            get_attribute(*tab, "zen-workspace-id").as_deref() != Some(workspace_id)
+                && !has_attribute(*tab, "zen-empty-tab")
+                && !has_attribute(*tab, "zen-essential")
+                && !has_attribute(*tab, "pending")
+        })
+        .collect();
+    // JS :1810 — await gBrowser.explicitUnloadTabs(tabsToUnload);
+    // — UNCONDITIONAL (the empty list still calls — probe O3; the
+    // await rides on the seam — the B366/B369 precedent).
+    explicit_unload_tabs(&tabs);
+}
