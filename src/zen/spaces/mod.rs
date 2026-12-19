@@ -60,9 +60,10 @@ pub use gradient_alpha::{
 };
 pub use gradient_generator::{
     add_color_to_custom_list, add_custom_color, browser_background_element, cycle_texture,
-    get_accent_color_for_ui, handle_dark_mode_change, on_texture_wrapper_click,
-    on_texture_wrapper_wheel, reset_custom_color_list, toolbar_background_element, AddCustomColor,
-    CustomColorListItem, TextureCycleState, TextureMovedState, TextureWheelState, K_GRAIN_DEFAULT,
+    get_accent_color_for_ui, handle_dark_mode_change, on_texture_handler_mouse_down,
+    on_texture_mouse_move, on_texture_mouse_up, on_texture_wrapper_click, on_texture_wrapper_wheel,
+    reset_custom_color_list, toolbar_background_element, AddCustomColor, CustomColorListItem,
+    TextureCycleState, TextureMovedState, TexturePointerState, TextureWheelState, K_GRAIN_DEFAULT,
     K_TEXTURES,
 };
 pub use gradient_pipeline::{get_gradient, K_CUSTOM_GRADIENT_ANGLE};

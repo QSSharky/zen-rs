@@ -4,6 +4,9 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 
+use super::color_compositing::js_round;
+use super::theme_structure::K_DEFAULT_TEXTURE;
+
 /// Clean-room `getAccentColorForUI(accentColor, isDarkMode)` without DOM/`this`. Original `ZenGradientGenerator.mjs`
 /// details: FUNCTIONS.md (get_accent_color_for_ui).
 #[must_use]
@@ -495,6 +498,201 @@ pub fn cycle_texture(
     // consumer via seam.
     update_current_workspace();
     next
+}
+
+// ---------------------------------------------------------------------------
+// B336 (2026-12-19): the mouse-trio — #onTextureHandlerMouseDown
+// (:593-600, Q2414), #onTextureMouseMove (:602-635, Q2415) and
+// #onTextureMouseUp (:637-643, Q2416) — ZenGradientGenerator.
+// Cohesion: the DOWN handler REGISTERS the move/up listeners (the
+// add pair), the UP handler REMOVES them (the remove pair — the
+// same two VERBATIM event literals, the symmetric add/remove edge);
+// the MOVE handler is the payload BETWEEN them and shares the
+// texture members with the B335 hub (currentTexture/currentTextureType)
+// + the _textureMoved drag flag. The bound-identity members
+// (_onTextureMouseMove/_onTextureMouseUp — the bind lines :596-597
+// and the nulling :641-642) are HOST-SIDE (no port trace — the
+// B037 member-selection precedent). Clean-room; no original code
+// copied.
+// ---------------------------------------------------------------------------
+
+// --- Q2414: onTextureHandlerMouseDown (ZenGradientGenerator.mjs:593) ---
+
+/// Clean-room port: the texture-handler press-down registrar
+/// (`#onTextureHandlerMouseDown(event)`,
+/// `src/zen/spaces/ZenGradientGenerator.mjs:593-600`, Q2414 —
+/// size 8): the `_textureMoved = false` reset (the TOTAL flip —
+/// probe MD1/MD4), the `event.preventDefault()` leg, then the TWO
+/// VERBATIM document-listener registrations ("mousemove" FIRST,
+/// "mouseup" SECOND — probe MD2/MD3). The TWO bind lines (`:596-597`
+/// — `this._onTextureMouseMove = this.onTextureMouseMove.bind(this)`
+/// and the up sibling) are HOST-SIDE (the bound-identity members;
+/// the port carries no function values). The listener seam is ONE
+/// FnMut (the two calls — the B221 mut-declaration lesson). The
+/// state carrier is the B335 TextureMovedState (the SAME single
+/// member). The leading-`#` private convention is DROPPED (the
+/// B171 precedent). Pins from probe b336_probe.js 30/30 (Node
+/// host-language reimplementation; NOT original-code runs).
+pub fn on_texture_handler_mouse_down(
+    state: TextureMovedState,
+    prevent_default: impl FnOnce(),
+    mut add_document_listener: impl FnMut(&str),
+) -> TextureMovedState {
+    // JS :594 — this._textureMoved = false; — the TOTAL flip.
+    let mut next = state;
+    next.texture_moved = false;
+    // JS :595 — event.preventDefault();
+    prevent_default();
+    // JS :598 — document.addEventListener("mousemove", ...); — the
+    // VERBATIM event literal (the :596-597 binds are host-side).
+    add_document_listener("mousemove");
+    // JS :599 — document.addEventListener("mouseup", ...);
+    add_document_listener("mouseup");
+    next
+}
+
+// --- Q2415: onTextureMouseMove (ZenGradientGenerator.mjs:602) ---
+
+/// The move-path state carrier: the THREE members
+/// `#onTextureMouseMove` reads/writes — `_textureMoved` (`:603`
+/// write — the drag flag), `currentTexture` (`:614` read / `:615`
+/// -`:625` write — the grain-opacity number) and `currentTextureType`
+/// (`:627` read / `:628` write — the texture id; the `Option<String>`
+/// carrier models the JS undefined member — the `=== "none"`
+/// comparison answers false for it, probe MM8). The set is DISTINCT
+/// from the B335 TextureCycleState (the hub pair only — the B037
+/// member-selection precedent). Pure transition: the incoming slot
+/// is NOT mutated — the answer is a NEW state.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TexturePointerState {
+    /// The `_textureMoved` member (`:603`).
+    pub texture_moved: bool,
+    /// The `currentTexture` member (`:614`/`:615`/`:618`/`:621`/
+    /// `:623`/`:625`).
+    pub current_texture: f64,
+    /// The `currentTextureType` member (`:627`/`:628`); None = the
+    /// JS undefined member.
+    pub current_texture_type: Option<String>,
+}
+
+/// Clean-room port: the texture-pointer move handler
+/// (`#onTextureMouseMove(event)`,
+/// `src/zen/spaces/ZenGradientGenerator.mjs:602-635`, Q2415 —
+/// size 34): the `_textureMoved = true` write on EVERY call (probe
+/// MM11), the `event.preventDefault()` leg, then the ANGLE pipeline —
+/// the wrapper query + bounds read (`:605-608`) are HOST-SIDE (the
+/// getElementById id literal
+/// "PanelUI-zen-gradient-generator-texture-wrapper" and the
+/// windowUtils FFI resolve to the DOMRect 4-tuple the port receives
+/// as INPUT — the split_view B308 precedent); `Math.atan2` rides the
+/// IEEE/C semantics (y FIRST, x SECOND); the degrees conversion
+/// `(rotation * 180) / Math.PI + 90`; the negative wrap `+= 360`
+/// (STRICT `<` — MM3); the `/360` normalisation; the 16-button
+/// quantisation `Math.round(x * 16) / 16` (the HOUSE js_round —
+/// color_compositing, the Math.round bit-for-bit helper, the
+/// history reuse precedent); the top-button wrap `=== 1 -> 0`
+/// (reachable via degrees in (-90, 0) — MM5); the none-type gate
+/// `> 0 && type === "none"` -> kDefaultTexture (the REUSED
+/// theme_structure constant — the SAME original `:29` literal; the
+/// wrapped 0 skips the gate — MM5/MM7); and the CHANGE legs —
+/// `previousTexture !== currentTexture` fires updateCurrentWorkspace
+/// FIRST and playHapticFeedback SECOND (the REVERSE order of the
+/// B335 hub — MM1). The `!==` strict comparison: NaN !== NaN is
+/// TRUE (the legs fire — MM6); +0/-0 compare equal (the house
+/// f64 semantics match). The NaN input path is host-resolved (the
+/// DOM clientX/clientY fields are numbers — the domain documented).
+/// The leading-`#` private convention is DROPPED (the B171
+/// precedent). Pins from probe b336_probe.js 30/30 (Node
+/// host-language reimplementation; NOT original-code runs).
+pub fn on_texture_mouse_move(
+    state: TexturePointerState,
+    client_x: f64,
+    client_y: f64,
+    wrapper_rect: (f64, f64, f64, f64),
+    prevent_default: impl FnOnce(),
+    update_current_workspace: impl FnOnce(),
+    play_haptic_feedback: impl FnOnce(),
+) -> TexturePointerState {
+    // JS :603 — this._textureMoved = true; — EVERY call.
+    let mut next = state;
+    next.texture_moved = true;
+    // JS :604 — event.preventDefault();
+    prevent_default();
+    // JS :605-608 — the wrapper getElementById + the
+    // getBoundsWithoutFlushing read: HOST-SIDE (the id literal and
+    // the FFI resolve to the DOMRect 4-tuple input).
+    let (left, top, width, height) = wrapper_rect;
+    // JS :610-613 — const rotation = Math.atan2(y, x): the IEEE/C
+    // atan2 semantics ride (y FIRST, x SECOND — the JS order).
+    let rotation = (client_y - top - height / 2.0).atan2(client_x - left - width / 2.0);
+    // JS :614 — const previousTexture = this.currentTexture;
+    let previous_texture = next.current_texture;
+    // JS :615 — this.currentTexture = (rotation * 180) /
+    // Math.PI + 90; — the expression VERBATIM.
+    next.current_texture = (rotation * 180.0) / std::f64::consts::PI + 90.0;
+    // JS :617-619 — if (this.currentTexture < 0) {
+    // this.currentTexture += 360; } — the STRICT `<`.
+    if next.current_texture < 0.0 {
+        next.current_texture += 360.0;
+    }
+    // JS :621 — this.currentTexture /= 360;
+    next.current_texture /= 360.0;
+    // JS :623 — this.currentTexture = Math.round(this
+    // .currentTexture * 16) / 16; — the 16-button quantisation
+    // (the house js_round — Math.round bit-for-bit).
+    next.current_texture = js_round(next.current_texture * 16.0) / 16.0;
+    // JS :624-626 — if (this.currentTexture === 1) {
+    // this.currentTexture = 0; } — the top-button wrap.
+    if next.current_texture == 1.0 {
+        next.current_texture = 0.0;
+    }
+    // JS :627-629 — if (this.currentTexture > 0 && this
+    // .currentTextureType === "none") { this.currentTextureType =
+    // kDefaultTexture; } — the gate reads the JUST-computed opacity
+    // (the wrapped 0 fails `> 0` — MM5); the type constant is the
+    // REUSED theme_structure K_DEFAULT_TEXTURE (the SAME original
+    // `:29` literal).
+    if next.current_texture > 0.0 && next.current_texture_type.as_deref() == Some("none") {
+        next.current_texture_type = Some(K_DEFAULT_TEXTURE.to_string());
+    }
+    // JS :630-634 — if (previousTexture !== this.currentTexture) {
+    // this.updateCurrentWorkspace(); Services.zen.playHapticFeedback(); }
+    // — the legs fire on CHANGE ONLY; the order is UPDATE FIRST,
+    // HAPTIC SECOND (the REVERSE of the B335 hub); the eslint
+    // comment at `:632` is a host-side artifact (no port trace).
+    if previous_texture != next.current_texture {
+        update_current_workspace();
+        play_haptic_feedback();
+    }
+    next
+}
+
+// --- Q2416: onTextureMouseUp (ZenGradientGenerator.mjs:637) ---
+
+/// Clean-room port: the texture-pointer press-up unregistrar
+/// (`#onTextureMouseUp(event)`,
+/// `src/zen/spaces/ZenGradientGenerator.mjs:637-643`, Q2416 —
+/// size 7): the `event.preventDefault()` leg FIRST, then the TWO
+/// VERBATIM document-listener REMOVALS ("mousemove" FIRST, "mouseup"
+/// SECOND — probe MU1/MU2). The bound-identity members are NULLed
+/// host-side (`:641-642` — no port trace). NO port-side state at
+/// all (the function is a pure leg runner — the setup_observers
+/// void-seam precedent). The listener seam is ONE FnMut (the two
+/// calls — the B221 mut-declaration lesson). The leading-`#`
+/// private convention is DROPPED (the B171 precedent). Pins from
+/// probe b336_probe.js 30/30 (Node host-language reimplementation;
+/// NOT original-code runs).
+pub fn on_texture_mouse_up(
+    prevent_default: impl FnOnce(),
+    mut remove_document_listener: impl FnMut(&str),
+) {
+    // JS :638 — event.preventDefault();
+    prevent_default();
+    // JS :639 — document.removeEventListener("mousemove", ...);
+    // (the :641-642 nulling is host-side).
+    remove_document_listener("mousemove");
+    // JS :640 — document.removeEventListener("mouseup", ...);
+    remove_document_listener("mouseup");
 }
 
 #[cfg(test)]
