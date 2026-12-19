@@ -109,3 +109,45 @@ pub fn on_library_opened(super_opened: impl FnOnce(), load_routes: impl FnOnce()
     // JS: this.#load();
     load_routes();
 }
+
+// --- Q1699: onLibraryClosing (ZenLibrarySpaceRoutingSection.mjs:258) ---
+
+/// Clean-room port: the library-closing hook (`onLibraryClosing()`
+/// — `src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:258-263`,
+/// Q1699 — size 6): the OPTIONAL super call (`super.onLibraryClosing?.()`
+/// — the base class MAY NOT define the method: None = absent ->
+/// the leg is SKIPPED (the B312 `Option<impl FnOnce()>` optional-
+/// call mirror, lesson 48); Some -> the call fires FIRST) + the
+/// THREE UNCONDITIONAL legs — the in-family Q1698
+/// `cancel_draft_timer` leg via seam + the `filtersOpen = false`
+/// write (the w-seam — the Q1701 close_form `write_filters_open`
+/// precedent; the FALSE literal rides port-side) + the
+/// `draft = null` nullify (the Q1698 nullify-seam precedent).
+/// QUIRKS (probe b319_probe.js 7/7 — Node v24 host-language
+/// reimplementation, FIRST run): the absent super skips ONLY the
+/// super leg (probe C2/C3 — the other three legs STILL run); the
+/// write leg receives the VERBATIM false (C4); all three
+/// unconditional legs fire EXACTLY ONCE in both super branches
+/// (C5); the super fires EXACTLY ONCE when present (C6). This
+/// completes the SIX-hook lifecycle family (Q1682/Q1683/
+/// Q1686/Q1687/Q1699/Q1700 — the B317 trio + disconnector + this
+/// hook + the DONE onEscape). Legs: 3 (absent super) / 4
+/// (present super) (probe C1-C7 witnesses).
+pub fn on_library_closing(
+    super_closing: Option<impl FnOnce()>,
+    cancel_draft_timer: impl FnOnce(),
+    write_filters_open: impl FnOnce(bool),
+    nullify_draft: impl FnOnce(),
+) {
+    // JS: super.onLibraryClosing?.(); — the OPTIONAL super call:
+    //     None (the base class lacks the method) skips the leg.
+    if let Some(super_call) = super_closing {
+        super_call();
+    }
+    // JS: this.#cancelDraftTimer(); — the in-family Q1698 leg.
+    cancel_draft_timer();
+    // JS: this.filtersOpen = false; — the w-seam (Q1701 precedent).
+    write_filters_open(false);
+    // JS: this.draft = null; — the nullify seam (Q1698 precedent).
+    nullify_draft();
+}
