@@ -20,7 +20,8 @@ pub use routing_callbacks::{
     should_redirect_navigation, update_tab_close_count_state,
 };
 pub use routing_ops::{
-    get_empty_route, get_route, normalize_url, open_space_routing_settings, RouteRecord,
+    get_empty_route, get_route, is_route_matching, normalize_url, open_space_routing_settings,
+    route_uri, RouteRecord,
 };
 pub use routing_predicates::{
     is_displaying_workspace, is_space_route, should_skip_processing, should_use_route_container,
