@@ -161,3 +161,113 @@ pub fn backup_folder_path(profile_dir: &str, join: impl FnOnce(&str, &str) -> St
 pub fn debounce_regeneration(arm: impl FnOnce()) {
     arm()
 }
+
+// --- B326: tab-data predicate trio (Q2085/Q2086/Q2087) ---
+
+/// Clean-room carrier for the collected tab-data object the trio
+/// consumes (`ZenSessionManager.sys.mjs:766-812`, Q2085/Q2086/Q2087).
+/// Host-extracted: every field the original reads in truthiness or
+/// `==`-string position is pre-resolved here, so the three ports stay
+/// pure boolean/string logic. Extraction contract, pinned by probe
+/// b326_probe.js (32/32): (1) the four `bool`s are the JS truthiness
+/// of `zenIsEmpty` (:767), `groupId` (:767), `zenSyncId` (:771, `!!`)
+/// and `splitViewId` (:790-791, `!`) — falsy includes `0` and `""`
+/// (probe `blank:about-home-split0`); (2) `entry_urls` mirrors the
+/// `entries` array's `.url` fields in order (:781/:786): a missing or
+/// falsy `entries` is the empty vec (the `|| []` at :781), and an
+/// entry without a string `url` is `None` — every `==` against the
+/// four literal URLs then fails identically (probe
+/// `blank:url-undef`); (3) `zen_is_active_tab` is the truthiness of
+/// `_zenIsActiveTab` (:811, `!!`). Non-array `entries` and non-object
+/// entries are out of domain: collected session data always carries an
+/// array of entry objects (the original throws on a `null` entry at
+/// `entries[0].url`).
+#[derive(Clone, Debug)]
+pub struct TabDataParts {
+    pub zen_is_empty: bool,
+    pub group_id: bool,
+    pub zen_sync_id: bool,
+    pub split_view_id: bool,
+    pub entry_urls: Vec<Option<String>>,
+    pub zen_is_active_tab: bool,
+}
+
+/// Clean-room port: collect-keep decision for one tab (`shouldCollectTab`,
+/// `ZenSessionManager.sys.mjs:766-772`, Q2085). The guard `!tabData ||
+/// (zenIsEmpty && !groupId)` (:767) PRECEDES the gh-12152 line, so an
+/// empty tab without a group is never collected even when it carries a
+/// sync id (probe `collect:empty-guard`). A truthy `zenSyncId` then
+/// short-circuits the blank check (gh-12152 comment :770, probe
+/// `collect:notempty-syncid`); otherwise the tab must be non-blank per
+/// `isBlankTabData`. The `Option` carries the original's `!tabData`
+/// undefined/null leg — the consumer `:822` feeds it array elements
+/// that may be missing. Quirks pinned by probe b326_probe.js (32/32).
+#[must_use]
+pub fn should_collect_tab(tab_data: Option<&TabDataParts>) -> bool {
+    let Some(tab_data) = tab_data else {
+        return false;
+    };
+    if tab_data.zen_is_empty && !tab_data.group_id {
+        return false;
+    }
+    // See gh-12152.
+    tab_data.zen_sync_id || !is_blank_tab_data(tab_data)
+}
+
+/// Clean-room port: stand-in tab probe (`isBlankTabData`,
+/// `ZenSessionManager.sys.mjs:780-796`, Q2086). Empty `entries` is
+/// blank BEFORE any url check (`!entries.length`, :783); the url
+/// inspection runs ONLY for exactly one entry (`entries.length === 1`
+/// STRICT at :784 — two or more entries are never blank even when the
+/// first url is a stand-in, probe `blank:two-entries`). Within the
+/// single entry, `about:blank` and `about:privatebrowsing` are blank
+/// regardless of the split view, while `about:home` and `about:newtab`
+/// require a falsy `splitViewId` (:789-792; probe
+/// `blank:about-home-split`). A missing url (`None`) fails every `==`
+/// comparison, so such an entry is NOT blank (probe
+/// `blank:url-undef`). The original's `const aTabState = aTabData`
+/// (:787) is an identity alias — `splitViewId` is read off the same
+/// object. The comparisons are case-sensitive string equalities.
+/// Quirks pinned by probe b326_probe.js (32/32).
+#[must_use]
+pub fn is_blank_tab_data(tab_data: &TabDataParts) -> bool {
+    let entry_urls = &tab_data.entry_urls;
+    if entry_urls.is_empty() {
+        return true;
+    }
+    if entry_urls.len() != 1 {
+        return false;
+    }
+    // Exactly one entry is guaranteed here; its url may be missing.
+    match entry_urls[0].as_deref() {
+        None => false,
+        Some(entry_url) => {
+            entry_url == "about:blank"
+                || (entry_url == "about:home" && !tab_data.split_view_id)
+                || (entry_url == "about:newtab" && !tab_data.split_view_id)
+                || entry_url == "about:privatebrowsing"
+        }
+    }
+}
+
+/// Clean-room port: keep-the-better-copy decision (`isBetterTabData`,
+/// `ZenSessionManager.sys.mjs:805-812`, Q2087; the gh-14004 comment
+/// sits at :806). A blankness MISMATCH dominates everything: the
+/// non-blank copy wins (`!candidateIsBlank`, :809) — a blank but
+/// active candidate loses to a non-blank kept copy (probe
+/// `better:candidate-blank-kept-nonblank`). With equal blankness only
+/// the CANDIDATE's `_zenIsActiveTab` decides (:811); the kept copy's
+/// own active flag is never read (probe `better:kept-flag-irrelevant`).
+/// Both arguments are non-null at the consumer `:826` — the `!kept`
+/// guard plus the `shouldCollectTab` filter at :822 exclude missing
+/// data first — hence the plain references. Quirks pinned by probe
+/// b326_probe.js (32/32).
+#[must_use]
+pub fn is_better_tab_data(candidate: &TabDataParts, kept: &TabDataParts) -> bool {
+    // See gh-14004.
+    let candidate_is_blank = is_blank_tab_data(candidate);
+    if candidate_is_blank != is_blank_tab_data(kept) {
+        return !candidate_is_blank;
+    }
+    candidate.zen_is_active_tab
+}

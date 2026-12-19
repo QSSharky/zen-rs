@@ -8,9 +8,10 @@ pub mod zen_window_sync;
 pub mod zen_window_sync_handlers;
 
 pub use zen_session_manager::{
-    backup_folder_path, data, data_without_cloning, debounce_regeneration, set_data,
-    sidebar_without_cloning, store_file_path, SidebarDataTypeError, SidebarDataValue,
-    ZenSessionManager, ZenSidebarObject, ZenSidebarState,
+    backup_folder_path, data, data_without_cloning, debounce_regeneration, is_better_tab_data,
+    is_blank_tab_data, set_data, should_collect_tab, sidebar_without_cloning, store_file_path,
+    SidebarDataTypeError, SidebarDataValue, TabDataParts, ZenSessionManager, ZenSidebarObject,
+    ZenSidebarState,
 };
 pub use zen_window_sync::{
     add_sync_handler, browser_windows_list, enqueue_swap, first_synced_window,
