@@ -15,6 +15,13 @@
 // --- вызов: Q2346 передаёт массив табов, а не извлечённые хосты).
 // --- Leading-`#` снят у приватных (B171).
 
+// --- B392: the onBeforeAddTab pre-router (Q2347) composes the DONE
+// --- sibling ports (should_skip_processing Q2366 + route_uri Q2369
+// --- B391) — the sibling-module imports (the wave_path.rs:20 house
+// --- precedent).
+use super::routing_ops::{route_uri, RouteRecord};
+use super::routing_predicates::{should_skip_processing, SkipProcessingProbe, SKIP_TYPE_NONE};
+
 /// Clean-room port: the tab-close count updater
 /// (`#updateTabCloseCountState(event)` —
 /// `src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:65`,
@@ -67,6 +74,170 @@ pub fn on_add_selected_to_routing(
     // JS: this.addRouteForSelected(tabs, window); — the Q2381
     // DONE delegation (the seam carries the array + the window).
     add_route_for_selected(tabs, window);
+}
+
+// --- B392 EXTENSION: the onBeforeAddTab pre-router (Q2347 — the
+// --- addTab pre-router composing the two DONE sibling ports).
+// --- Inserted AFTER on_add_selected_to_routing (JS `:78`) and BEFORE
+// --- route_startup_tab (JS `:201`) — the original line order `:78` <
+// --- `:95` < `:201` (the B389 section-order precedent).
+
+/// Clean-room port: the workspace-lookup product of the addTab
+/// pre-router — the `win.gZenWorkspaces.getWorkspaceFromId` FFI
+/// result (`src/zen/space-routing/ZenSpaceRoutingManager.sys.
+/// mjs:119-120`: the `targetWorkspace` reads at `:123`/`:125` are
+/// `containerTabId` + `name`). DOMAIN (RECORDED — QUESTIONS B392):
+/// the containerTabId NUMBER domain rides `u64` (the house
+/// SpaceData.container_tab_id domain — sync/model.rs:304); the `name`
+/// String domain rides the house SpaceData.name (the absent/non-string
+/// name leg is UNREPRESENTABLE — host-conducted; the realistic domain:
+/// the workspace always carries a name).
+#[derive(Clone, Debug, PartialEq)]
+pub struct WorkspaceRouteTarget {
+    /// JS `:123` — `userContextId = targetWorkspace.containerTabId;`
+    /// (the NUMBER containerTabId domain — test deepEqual witness).
+    pub container_tab_id: u64,
+    /// JS `:125` — `targetWorkspaceName = targetWorkspace.name;`
+    pub name: String,
+}
+
+/// Clean-room port: the addTab pre-router result carrier — the five
+/// JS result members (`:93` docstring + BOTH returns `:105-111`/
+/// `:130-136`): `shouldEarlyExit` (the DEAD-FALSE quirk — BOTH
+/// returns carry `false`), `userContextId` (null until the workspace
+/// is found), `isRouteFound`, `targetRoute` (null in the skip branch;
+/// the resolved route string otherwise) and `targetWorkspaceName`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct OnBeforeAddTabResult {
+    /// JS `:106`/`:131` — `shouldEarlyExit: false;` — ALWAYS false
+    /// (the DEAD-FALSE quirk — the `:88` docstring «can be used to
+    /// stop the tab» suggests otherwise; RECORDED, NOT fixed).
+    pub should_early_exit: bool,
+    /// JS `:96`/`:123` — `userContextId` (null / containerTabId).
+    pub user_context_id: Option<u64>,
+    /// JS `:97`/`:124` — `isRouteFound` (false / true).
+    pub is_route_found: bool,
+    /// JS `:98`/`:114` — `targetRoute` (null / the resolved route).
+    pub target_route: Option<String>,
+    /// JS `:99`/`:125` — `targetWorkspaceName` (null / name).
+    pub target_workspace_name: Option<String>,
+}
+
+/// Clean-room port: the addTab pre-router (`onBeforeAddTab(uriString,
+/// options, win)` — `src/zen/space-routing/ZenSpaceRoutingManager.sys.
+/// mjs:95-137`, Q2347 — size 43, SYNC, PUBLIC method — B360 plain-fn):
+/// the tab-creation pre-router that composes TWO DONE sibling ports
+/// (the skip classifier `should_skip_processing` Q2366 + the route
+/// resolver `route_uri` Q2369 — B391) and the `win.gZenWorkspaces.
+/// getWorkspaceFromId` FFI lookup (UNPORTED — the B223 seam
+/// precedent). The real caller: engine Tabbrowser.sys.mjs:4051
+/// (`addTab` — the result feeds the `shouldEarlyExit`/`isRouteFound`/
+/// `userContextId` reads; name-only citation). DOMAIN (RECORDED —
+/// QUESTIONS B392): (1) `uri_string: Option<&str>` — the pass-through
+/// to `route_uri` (the B391 domain: the undefined-leg rides None ->
+/// the predicate gate-1 false; the non-string typeof leg is
+/// UNREPRESENTABLE — the callers pass string or undefined only);
+/// (2) `probe: SkipProcessingProbe` (Copy) — the host-extract of the
+/// options members + `win.gZenStartup.isReady`; `probe.from_external`
+/// is REUSED for the `route_uri` call (the SAME `options.fromExternal`
+/// JS member — `:114` routeUri reads it); (3) `routes` +
+/// `default_external_route` — the host-extracted `this.getAllRoutes()`
+/// / `this.getDefaultExternalRoute()` reads (the B360 convention);
+/// (4) the seam `log_error: impl Fn(String)` threads into `route_uri`
+/// (the regex catch leg — the B352/B391 precedent; `Fn` NOT `FnOnce`
+/// — route_uri's LOOP calls it N times); (5) the seam
+/// `get_workspace_from_id: impl FnOnce(&str) -> Option<WorkspaceRouteTarget>`
+/// — the FFI leg (exactly 0-or-1 calls — the default switch arm; the
+/// FnOnce single-call house shape). QUIRKS (probe b392_probe.js 13/13
+/// — Node host-language reimplementation): (1) the SKIP branch
+/// returns the ALL-DEFAULTS result BEFORE routeUri (probes P1/P2/P7 —
+/// the routes DO contain a matching route); (2) the
+/// `most-recent-space` switch case BREAKS — the lookup NEVER fires
+/// (probe P3 — the lookup-call witness); (3) the matched route +
+/// FOUND workspace -> the three reads (probe P4 — the lookup argument
+/// = the route openIn id, NOT the uriString — probe P13); (4) the
+/// matched route + MISSING workspace -> the targetRoute STAYS set
+/// (probe P5); (5) the external default rides the lookup (probe P6);
+/// (6) the DEAD-FALSE shouldEarlyExit in BOTH returns (probe P12 —
+/// RECORDED, NOT fixed); (7) the loose `!=` at `:102` — both sides
+/// are ALWAYS strings (no coercion domain — the strict Rust `!=` is
+/// identical).
+#[must_use]
+pub fn on_before_add_tab(
+    uri_string: Option<&str>,
+    probe: SkipProcessingProbe,
+    routes: &[RouteRecord],
+    default_external_route: &str,
+    log_error: impl Fn(String),
+    get_workspace_from_id: impl FnOnce(&str) -> Option<WorkspaceRouteTarget>,
+) -> OnBeforeAddTabResult {
+    // JS :96-99 — let userContextId = null; let isRouteFound = false;
+    //     let targetRoute = null; let targetWorkspaceName = null; — the
+    //     four defaults (the JS mutation at `:114` rides the `route`
+    //     binding below; the early return moves the None out).
+    let mut user_context_id: Option<u64> = None;
+    let mut is_route_found = false;
+    let target_route: Option<String> = None;
+    let mut target_workspace_name: Option<String> = None;
+
+    // JS :101-112 — if (this.#shouldSkipProcessing(options, win) !=
+    //     nsZenSpaceRoutingManager.SKIP_TYPE.NONE) { return {
+    //     shouldEarlyExit: false, userContextId, isRouteFound,
+    //     targetRoute, targetWorkspaceName }; } — the ALL-DEFAULTS
+    //     early return BEFORE routeUri (the loose `!=` — both sides
+    //     are ALWAYS strings; the DONE Q2366 port direct call).
+    if should_skip_processing(probe) != SKIP_TYPE_NONE {
+        return OnBeforeAddTabResult {
+            should_early_exit: false,
+            user_context_id,
+            is_route_found,
+            target_route,
+            target_workspace_name,
+        };
+    }
+
+    // JS :114 — targetRoute = this.routeUri(uriString, options); — the
+    //     DONE Q2369 port direct call (the host-extracted routes +
+    //     default; the log_error seam re-borrow; probe.from_external
+    //     = the SAME options.fromExternal member).
+    let route = route_uri(
+        uri_string,
+        routes,
+        probe.from_external,
+        default_external_route,
+        &log_error,
+    );
+
+    // JS :115-128 — switch (targetRoute) { case "most-recent-space":
+    //     break; default: { const targetWorkspace = win.gZenWorkspaces.
+    //     getWorkspaceFromId(targetRoute); if (targetWorkspace) { ... } } }
+    //     — the case BREAKS (the do-nothing arm); the DEFAULT arm does
+    //     the ONE FFI lookup (the seam).
+    const MOST_RECENT_SPACE_ROUTE: &str = "most-recent-space";
+    if route != MOST_RECENT_SPACE_ROUTE {
+        // JS :122-126 — if (targetWorkspace) { userContextId =
+        //     targetWorkspace.containerTabId; isRouteFound = true;
+        //     targetWorkspaceName = targetWorkspace.name; } — the
+        //     JS if WITHOUT else (the seam's None leg = the implicit
+        //     no-op: the three reads stay default; the targetRoute
+        //     STAYS set — probe P5).
+        if let Some(workspace) = get_workspace_from_id(&route) {
+            user_context_id = Some(workspace.container_tab_id);
+            is_route_found = true;
+            target_workspace_name = Some(workspace.name);
+        }
+    }
+
+    // JS :130-136 — return { shouldEarlyExit: false, userContextId,
+    //     isRouteFound, targetRoute, targetWorkspaceName }; — the
+    //     shouldEarlyExit STILL false (the DEAD-FALSE quirk).
+    OnBeforeAddTabResult {
+        should_early_exit: false,
+        user_context_id,
+        is_route_found,
+        target_route: Some(route),
+        target_workspace_name,
+    }
 }
 
 /// Clean-room port: the startup tab router

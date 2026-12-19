@@ -16,8 +16,9 @@ pub use route_for_selected::{
     add_route_for_selected, AddRouteForSelectedInput, AddRouteForSelectedUpdate,
 };
 pub use routing_callbacks::{
-    on_add_selected_to_routing, on_after_add_tab, route_startup_tab, should_defer_tab_selection,
-    should_redirect_navigation, update_tab_close_count_state,
+    on_add_selected_to_routing, on_after_add_tab, on_before_add_tab, route_startup_tab,
+    should_defer_tab_selection, should_redirect_navigation, update_tab_close_count_state,
+    OnBeforeAddTabResult, WorkspaceRouteTarget,
 };
 pub use routing_ops::{
     get_empty_route, get_route, is_route_matching, normalize_url, open_space_routing_settings,
