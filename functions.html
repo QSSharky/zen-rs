@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1334</span> <span class="badge pending">NOT_STARTED 1499</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1336</span> <span class="badge pending">NOT_STARTED 1497</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1838,7 +1838,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2172</td><td>value</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings:42</td><td>42</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2173</td><td>value</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings:54</td><td>54</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2174</td><td>render</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings:72</td><td>72</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2175</td><td>commit</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings:93</td><td>93</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2175</td><td>commit</td><td><span class="badge done">DONE</span></td><td>zen/settings:93</td><td>93</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2176</td><td>destroy</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings:147</td><td>147</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2177</td><td>observe</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings:158</td><td>158</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2178</td><td>watchTopics</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/settings:174</td><td>174</td><td>complex</td><td>-</td></tr>
@@ -2457,7 +2457,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2791</td><td>fixTabInsertLocation</td><td><span class="badge done">DONE</span></td><td>zen/spaces:3750</td><td>3750</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2792</td><td>updateOverflowingTabs</td><td><span class="badge done">DONE</span></td><td>zen/spaces:3766</td><td>3766</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2793</td><td>handleTabCloseWindow</td><td><span class="badge done">DONE</span></td><td>zen/spaces:3781</td><td>3781</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2794</td><td>applySwipeThreshold</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:62</td><td>62</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2794</td><td>applySwipeThreshold</td><td><span class="badge done">DONE</span></td><td>zen/spaces:62</td><td>62</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2795</td><td>stripWidth</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:73</td><td>73</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2796</td><td>attachWorkspaceSwipeGestures</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:79</td><td>79</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2797</td><td>detachWorkspaceSwipeGestures</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:85</td><td>85</td><td>medium</td><td>-</td></tr>
