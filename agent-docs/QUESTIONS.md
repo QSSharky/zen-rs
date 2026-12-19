@@ -20,7 +20,20 @@ default, допущение явно фиксируется в доках/код
 
 ---
 
-Открытых вопросов: 0 (все записи закрыты; ранние B197–B243 — пакетом 2026-12-18 11:55 question-tool-раундом из 7 вопросов, поздние — автономными консервативными default'ами непрерывного режима; решения и исходные тексты блоков — в секции «Закрытые»).
+Открытых вопросов: 2 (B349 — формы-решения с уже действующими консервативными default'ами; блоки ниже счётчика, в секцию «Закрытые» после утреннего разбора).
+
+
+## [2026-12-19 20:50, B349] Форма входа sanitize_mod_name: Option<&str> vs &str (null-кварк «aName?.»)
+- Контекст: оригинал `src/zen/mods/ZenMods.mjs:407-410` (Q2019) — `theme-${aName?.replaceAll(...)?.replaceAll(...)}`; optional-chaining «?.» — observable-поведение: null/undefined short-circuit'ит обе ноги + template stringifies «undefined» => «theme-undefined». Реальные коллсайты (:184, zen-settings.js:325) передают строки, но «?.» существует намеренно.
+- Выбранный default: `sanitize_mod_name(a_name: Option<&str>) -> String` — None-нога вербатит JS-кварк «theme-undefined» (пин SN4 в zen_mods_sanitize_mod_name_tests.rs); фиделити observable-поведения приоритетнее формы шва.
+- Что нужно для решения: подтвердить утром (или указать предпочтительную форму).
+- Альтернативы: `&str` — потеря null-пути (хост передал бы «» => «theme-», НЕ эквивалент «theme-undefined»); marketplace-шим build_mods_list («sanitize_mod_name: impl Fn(&str) -> String», marketplace.rs:478) будет wired хостом с Option->String адаптером в интеграционной фазе.
+
+## [2026-12-19 20:50, B349] compose_mod_api_url — порт БЕЗ шва (PURE template)
+- Контекст: оригинал `src/zen/mods/ZenMods.mjs:321-324` (Q2015) — чистый URL-шаблон без FFI/lazy-зависимостей; соседи по lib.rs (style_sheet_path/mods_root_path/mods_data_file) несут join-шов, потому что оригиналы вызывают PathUtils.join.
+- Выбранный default: `compose_mod_api_url(mod_id: &str) -> String` — шов не нужен (нет host-вызова внутри); URL VERBATIM (B227), mod_id rides RAW (КВАРК без encodeURIComponent — пин CA2).
+- Что нужно для решения: ничего — прецедент B227-verbatimочевиден; запись для полноты журнала форм-решений.
+- Альтернативы: шов «format: impl FnOnce(&str) -> String» — искусственная индирекция без оригинального вызова.
 
 
 ## Закрытые

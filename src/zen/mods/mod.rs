@@ -11,8 +11,8 @@ pub mod marketplace_parent;
 pub mod tests;
 
 pub use lib::{
-    get_stylesheet_path_for_mod, handle_disable_mods, mods_data_file, mods_root_path,
-    style_sheet_path, update_pref, ZenMods,
+    compose_mod_api_url, get_stylesheet_path_for_mod, handle_disable_mods, mods_data_file,
+    mods_root_path, sanitize_mod_name, style_sheet_path, update_pref, ZenMods,
 };
 // (NOTE — B242: the twin canonical names `enable_mod`/`disable_mod`
 // in lifecycle.rs are NOT re-exported at the mods level —

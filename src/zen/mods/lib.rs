@@ -131,3 +131,83 @@ pub fn mods_root_path(profile_dir: &str, join: impl FnOnce(&str, &str, &str) -> 
 pub fn mods_data_file(profile_dir: &str, join: impl FnOnce(&str, &str) -> String) -> String {
     join(profile_dir, "zen-themes.json")
 }
+
+// --- B349: the ZenMods «mod-theme naming» pair ---
+//
+// DENSE-CLUSTER POLICY MINIMUM — the largest connected clean group of
+// ONE module (src/zen/mods): the mod → theme naming/formatting
+// utilities composeModApiUrl (Q2015, call-site :682 download-flow) +
+// sanitizeModName (Q2019, call-sites :184 + the settings consumer).
+// The private/public method conventions are DROPPED by the port
+// (plain functions — the B171/B344 precedent). The regex statics ride
+// the history.rs precedent (static LazyLock<Regex> + expect); the
+// patterns ride VERBATIM (the mission regex convention — the regex
+// crate `replace_all` subsumes the JS `/g` flag).
+
+use regex::Regex;
+use std::sync::LazyLock;
+
+// JS: const WHITESPACE_RE = /\s/g;   (ZenMods.mjs:11)
+static WHITESPACE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\s").expect("statically valid whitespace pattern"));
+
+// JS: const NON_NAME_RE = /[^A-Za-z_-]+/g;   (ZenMods.mjs:12)
+static NON_NAME_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"[^A-Za-z_-]+").expect("statically valid non-name pattern"));
+
+// --- Q2015: composeModApiUrl (ZenMods.mjs:321) ---
+
+/// Clean-room port: the mod theme-store URL builder
+/// (`composeModApiUrl`, `src/zen/mods/ZenMods.mjs:321-324`, Q2015 —
+/// size 4): the PURE template — the URL rides VERBATIM (the B227
+/// literal precedent). The private `#` convention is DROPPED (a plain
+/// function — the B171 precedent). QUIRK: `mod_id` rides RAW — NO
+/// encodeURIComponent (spaces/slashes/Cyrillic ride as-is — probe
+/// CA2/CA4; the empty id yields the DOUBLE-SLASH segment — probe
+/// CA3). The original comment ("keeping theme here as it would
+/// require changes to CI to change the name") pins the intentional
+/// "theme" path segments — FINDINGS, not fixed. PURE — no seams
+/// (probe CA5/CA6/CA7).
+#[must_use]
+pub fn compose_mod_api_url(mod_id: &str) -> String {
+    // JS: return `https://zen-browser.github.io/theme-store/themes/${modId}/theme.json`;
+    format!("https://zen-browser.github.io/theme-store/themes/{mod_id}/theme.json")
+}
+
+// --- Q2019: sanitizeModName (ZenMods.mjs:407) ---
+
+/// Clean-room port: the mod-name sanitizer (`sanitizeModName`,
+/// `src/zen/mods/ZenMods.mjs:407-410`, Q2019 — size 4): the two-hop
+/// replaceAll chain — WHITESPACE_RE (/\s/g) to "-", then NON_NAME_RE
+/// (/[^A-Za-z_-]+/g) to "" — the patterns ride VERBATIM (the
+/// history.rs static precedent; `replace_all` subsumes the `/g`
+/// flag). QUIRKS (all pinned, none fixed): (1) the
+/// OPTIONAL-CHAINING leg — `aName?.` short-circuits on null/
+/// undefined and the template stringifies `undefined` — the None
+/// leg answers "theme-undefined" (probe SN4; the Option<&str>
+/// shape models the faithful observable behavior — the QUESTIONS.md
+/// record); (2) the prefix is "theme-" NOT "mod-" (the original
+/// comment: backwards compatibility — FINDINGS); (3) CASE
+/// PRESERVED — no toLowerCase (probe SN1); (4) DIGITS ARE STRIPPED
+/// (NON_NAME_RE excludes 0-9 — probe SN2/SN11); (5) hyphen +
+/// underscore SURVIVE (the allowed class — probe SN3/SN10); (6) a
+/// CONSECUTIVE special run collapses to ONE removal (the `+`
+/// quantifier — probe SN8). PURE over the input (probe SN11).
+#[must_use]
+pub fn sanitize_mod_name(a_name: Option<&str>) -> String {
+    // JS: return `theme-${aName?.replaceAll(WHITESPACE_RE, "-")?.replaceAll(NON_NAME_RE, "")}`;
+    let Some(a_name) = a_name else {
+        // JS quirk: `aName?.` short-circuits on null/undefined and
+        // the template stringifies `undefined` => "theme-undefined".
+        return "theme-undefined".to_string();
+    };
+    // JS: aName.replaceAll(WHITESPACE_RE, "-") — every whitespace
+    // char becomes a hyphen (probe SN6).
+    let spaced = WHITESPACE_RE.replace_all(a_name, "-");
+    // JS: .replaceAll(NON_NAME_RE, "") — everything outside
+    // [A-Za-z_-] strips (runs collapse — the `+` quantifier).
+    let cleaned = NON_NAME_RE.replace_all(&spaced, "");
+    // JS: `theme-${...}` — the "theme-" prefix, NOT "mod-"
+    // (backwards compatibility — the original comment).
+    format!("theme-{cleaned}")
+}
