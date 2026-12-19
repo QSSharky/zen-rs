@@ -6,6 +6,7 @@
 pub mod lib;
 pub mod links_ops;
 pub mod mods_update;
+pub mod shortcuts_ops;
 pub mod tests;
 pub mod window_ops;
 
@@ -23,4 +24,8 @@ pub use lib::ZenSettingsWindow;
 pub use links_ops::on_pane_shown;
 pub use links_ops::trigger_display;
 pub use mods_update::trigger_build_update_without_rebuild;
+pub use shortcuts_ops::open_extension_shortcuts;
+pub use shortcuts_ops::refresh_shortcut_row;
+pub use shortcuts_ops::remove_shortcut;
+pub use shortcuts_ops::reset_shortcut;
 pub use window_ops::{commit, CommittedValue};
