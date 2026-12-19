@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1226</span> <span class="badge pending">NOT_STARTED 1607</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1231</span> <span class="badge pending">NOT_STARTED 1602</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1722,15 +1722,15 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2056</td><td>dataWithoutCloning</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:72</td><td>72</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2057</td><td>data</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:76</td><td>76</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2058</td><td>init</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:102</td><td>102</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2059</td><td>log</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:123</td><td>123</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2059</td><td>log</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:123</td><td>123</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2060</td><td>storeFilePath</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:130</td><td>130</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2061</td><td>backupFolderPath</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:134</td><td>134</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2062</td><td>getBackupRecoveryOrder</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:138</td><td>138</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2063</td><td>getDataFromDBForMigration</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:162</td><td>162</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2064</td><td>readDataFromFile</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:251</td><td>251</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2065</td><td>readFile</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:285</td><td>285</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2066</td><td>shouldRestoreOnlyPinned</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:318</td><td>318</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2067</td><td>shouldRestoreFromCrash</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:342</td><td>342</td><td>complex</td><td>-</td></tr>
+<tr><td>Q2066</td><td>shouldRestoreOnlyPinned</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:318</td><td>318</td><td>complex</td><td>-</td></tr>
+<tr><td>Q2067</td><td>shouldRestoreFromCrash</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:342</td><td>342</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2068</td><td>onFileRead</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:356</td><td>356</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2069</td><td>filter</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:384</td><td>384</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2070</td><td>onCrashCheckpoints</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:425</td><td>425</td><td>complex</td><td>-</td></tr>
@@ -1738,8 +1738,8 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2072</td><td>sidebarWithoutCloning</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:471</td><td>471</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2073</td><td>sidebar</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:475</td><td>475</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2074</td><td>runStateMigration</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:487</td><td>487</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2075</td><td>onRestoringClosedWindow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:560</td><td>560</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2076</td><td>filterUnpinnedTabs</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:574</td><td>574</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2075</td><td>onRestoringClosedWindow</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:560</td><td>560</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2076</td><td>filterUnpinnedTabs</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:574</td><td>574</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2077</td><td>isWindowSaveable</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:585</td><td>585</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2078</td><td>saveState</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:603</td><td>603</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2079</td><td>getSidebarData</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:642</td><td>642</td><td>easy</td><td>-</td></tr>
