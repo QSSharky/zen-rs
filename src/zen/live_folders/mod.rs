@@ -8,7 +8,8 @@ pub mod live_folder;
 pub mod tests;
 
 pub use lib::{
-    get_folder, make_composite_id, store_path, LiveFolder, LiveFolderState, TabsState,
-    ZenLiveFoldersManager,
+    apply_default_state_values, get_folder, make_composite_id, read_state_from_disk, store_path,
+    write_state_to_disk, FolderStateValues, LiveFolder, LiveFolderState, TabsState,
+    ZenLiveFoldersManager, DEFAULT_FETCH_INTERVAL,
 };
 pub use live_folder::*;
