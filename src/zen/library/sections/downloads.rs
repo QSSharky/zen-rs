@@ -1057,3 +1057,294 @@ pub fn copy_file(download: u64, load_context: u64, seams: CopyFileSeams) {
     // the ambient constant are host-side.
     (seams.set_clipboard_data)(transferable);
 }
+
+// --- B343: the render* template family (decision 6 — QUESTIONS.md:205) ---
+//
+// Solution 6 (resolved 2026-12-17, carried into B343): the lit-html
+// template = data-contract — the render port builds the port-owned
+// descriptor (tag/attrs/children; the part-bindings ride the seams as
+// opaque handles — the Draft B243 port-owned precedent); the HOST wires
+// lit-html. The FIRST tag/attrs/children descriptor in the repo — this
+// family anchors it. The download target rides as the opaque u64 handle
+// (the B238 route-handle precedent); the real ports behind the hooks are
+// in-module (cancel_download Q1565 / show_in_folder Q1561 /
+// opens_when_done Q1562).
+
+/// Port-owned descriptor node (decision 6): the template tree as data —
+/// the HOST wires lit-html (the port never builds DOM). `Element`
+/// carries the tag + the attrs in INSERTION order (the template
+/// attribute order — the mirror keeps it) + the children; `Text` is an
+/// interpolation result riding verbatim.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum RenderNode {
+    /// Element: tag + attrs (name, value — insertion order) + children.
+    Element {
+        /// The tag name (VERBATIM — the B227 constant precedent).
+        tag: &'static str,
+        /// The attrs in template order; the values are the interpolated
+        /// strings (the static literals VERBATIM).
+        attrs: Vec<(&'static str, String)>,
+        /// The children in template order (empty for a void element).
+        children: Vec<RenderNode>,
+    },
+    /// A text node — the interpolation result (rides verbatim).
+    Text(String),
+}
+
+/// Recorded `@click` binding (decision 6: part-binding via the seam —
+/// the opaque handle; the HOST wires lit-html + the real port). The
+/// handler body records its legs IN ORDER: `[event.stopPropagation(),
+/// hook(download)]` (both button templates — :683-686 / :702-705).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ClickBinding {
+    /// Leg 1 — `event.stopPropagation()` (the event object is host-side;
+    /// recorded as the always-true leg).
+    pub stop_propagation: bool,
+    /// Leg 2 — the hook target: the download handle rides VERBATIM (the
+    /// B238 opaque u64; the host wires `cancel_download` (Q1565) /
+    /// `show_in_folder` (Q1561)).
+    pub hook_target: u64,
+}
+
+/// A toolbar-button render result: the descriptor tree + the recorded
+/// `@click` binding (the two button templates of the family —
+/// renderCancelButton / renderShowButton).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ButtonRender {
+    /// The descriptor tree (the toolbarbutton + the img child).
+    pub node: RenderNode,
+    /// The recorded click binding (leg order pinned).
+    pub click: ClickBinding,
+}
+
+/// The SHOW_IN_FOLDER_ICON constant (:46-49) — the platform conditional
+/// (`AppConstants.platform === "macosx"`): the port carries BOTH
+/// VERBATIM literals (the B227/B308 precedent) + the platform rides as
+/// the host-extracted `is_macos` bool (the AppConstants FFI is
+/// host-side). Variant (a) — the macOS icon.
+pub const SHOW_IN_FOLDER_ICON_MACOS: &str = "chrome://browser/skin/zen-icons/search-glass.svg";
+/// Variant (b) — the other-platform icon.
+pub const SHOW_IN_FOLDER_ICON_OTHER: &str = "chrome://browser/skin/zen-icons/folder.svg";
+
+/// Clean-room port: the row subtitle template (`#renderSubtitle(download)`
+/// — `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:634-654`,
+/// Q1577 — size 21, SYNC, PRIVATE): the statusNode branch —
+/// `opensWhenDone(download)` TRUE → the l10n span (class + data-l10n-id
+/// VERBATIM, NO text child); FALSE → the text span carrying
+/// `statusText(download)` (the NS Q1560 leg — the recorded-call seam,
+/// B232); then the root span (class VERBATIM) with the TWO children in
+/// template order: the statusNode + the url span carrying
+/// `formatUrl(download.source.url)` (the NS Q1548 leg — the seam takes
+/// the host-extracted `source_url`; the url string is the recorded
+/// argument — the host-extract convention). The in-family `opensWhenDone`
+/// (Q1562 — the real port) rides as the recorded-call seam (the B243
+/// in-family-leg precedent). The legs IN ORDER: opens_when_done (always)
+/// → status_text (FALSE branch ONLY) → format_url (always). Decision 6:
+/// the port builds the port-owned descriptor; the host wires lit-html.
+/// The leading-`#` dropped (B171). Probe b343_probe.js RS1-RS6.
+#[must_use]
+pub fn render_subtitle(
+    download: u64,
+    source_url: &str,
+    opens_when_done: impl FnOnce(u64) -> bool,
+    status_text: impl FnOnce(u64) -> String,
+    format_url: impl FnOnce(&str) -> String,
+) -> RenderNode {
+    // JS: if (this.#opensWhenDone(download)) { statusNode = html`<span
+    //     class="zen-library-download-status"
+    //     data-l10n-id="library-downloads-open-when-done"></span>`; }
+    // — the in-family leg (Q1562) via the recorded-call seam (B243).
+    let status_node = if opens_when_done(download) {
+        RenderNode::Element {
+            tag: "span",
+            attrs: vec![
+                ("class", "zen-library-download-status".to_string()),
+                (
+                    "data-l10n-id",
+                    "library-downloads-open-when-done".to_string(),
+                ),
+            ],
+            children: vec![],
+        }
+    } else {
+        // JS: statusNode = html`<span class="zen-library-download-status"
+        //     >${this.#statusText(download)}</span>`; — the NS Q1560 leg.
+        RenderNode::Element {
+            tag: "span",
+            attrs: vec![("class", "zen-library-download-status".to_string())],
+            children: vec![RenderNode::Text(status_text(download))],
+        }
+    };
+    // JS: return html`<span class="zen-library-row-subtitle">${statusNode}
+    //     <span class="zen-library-download-url"
+    //       >${this.#formatUrl(download.source.url)}</span></span>`;
+    RenderNode::Element {
+        tag: "span",
+        attrs: vec![("class", "zen-library-row-subtitle".to_string())],
+        children: vec![
+            status_node,
+            RenderNode::Element {
+                tag: "span",
+                attrs: vec![("class", "zen-library-download-url".to_string())],
+                children: vec![RenderNode::Text(format_url(source_url))],
+            },
+        ],
+    }
+}
+
+/// Clean-room port: the progress-ring template (`#renderProgressRing(download)`
+/// — `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:662-676`,
+/// Q1578 — size 16, SYNC, PRIVATE): the dash arithmetic —
+/// `download.hasProgress ? Math.round(download.progress) : 25` — the
+/// host-extracted pair (the download fields ride as params — the
+/// host-extract convention); then the STATIC svg tree (the class/
+/// viewBox/cx/cy/r/pathLength literals VERBATIM — the B227 precedent)
+/// with the `style="stroke-dasharray: {dash} 100"` interpolation. DASH
+/// QUIRK (the language divergence — the B342 trim-divergence precedent:
+/// mirror via the Rust set + QUIRK note): JS `Math.round` breaks halves
+/// toward +Infinity (Math.round(-0.5) = -0 → String "0";
+/// Math.round(-1.5) = -1); the Rust `.round()` breaks away-from-zero
+/// (-0.5 → -1, -1.5 → -2) — the divergence at NEGATIVE halves only
+/// (progress is non-negative in practice — probe RP3/RP4 pin both
+/// sides). The interpolation formats the f64 as JS `String(integer)`
+/// ("50" not "50.0"; NaN → "NaN" — the Rust Display mirrors). The
+/// leading-`#` dropped (B171). Probe b343_probe.js RP1-RP8.
+#[must_use]
+pub fn render_progress_ring(has_progress: bool, progress: f64) -> RenderNode {
+    // JS: const dash = download.hasProgress ? Math.round(download.progress) : 25;
+    // — the DASH QUIRK (the Rust .round() set — the note above).
+    let dash = if has_progress { progress.round() } else { 25.0 };
+    // JS: return html`<svg class="zen-library-row-progress" viewBox="0 0 32 32">
+    //     <circle class="zen-library-row-progress-track" cx="16" cy="16" r="14" />
+    //     <circle class="zen-library-row-progress-arc" cx="16" cy="16" r="14"
+    //       pathLength="100" style="stroke-dasharray: ${dash} 100" /></svg>`;
+    RenderNode::Element {
+        tag: "svg",
+        attrs: vec![
+            ("class", "zen-library-row-progress".to_string()),
+            ("viewBox", "0 0 32 32".to_string()),
+        ],
+        children: vec![
+            RenderNode::Element {
+                tag: "circle",
+                attrs: vec![
+                    ("class", "zen-library-row-progress-track".to_string()),
+                    ("cx", "16".to_string()),
+                    ("cy", "16".to_string()),
+                    ("r", "14".to_string()),
+                ],
+                children: vec![],
+            },
+            RenderNode::Element {
+                tag: "circle",
+                attrs: vec![
+                    ("class", "zen-library-row-progress-arc".to_string()),
+                    ("cx", "16".to_string()),
+                    ("cy", "16".to_string()),
+                    ("r", "14".to_string()),
+                    ("pathLength", "100".to_string()),
+                    ("style", format!("stroke-dasharray: {} 100", dash)),
+                ],
+                children: vec![],
+            },
+        ],
+    }
+}
+
+/// Clean-room port: the cancel-button template (`#renderCancelButton(download)`
+/// — `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:679-696`,
+/// Q1579 — size 18, SYNC, PRIVATE): the toolbarbutton (class +
+/// data-l10n-id VERBATIM — the B227 precedent) + the img child (class/
+/// src close.svg/alt-empty VERBATIM) + the recorded `@click` binding —
+/// the handler legs IN ORDER: `[event.stopPropagation(),
+/// cancelDownload(download)]` (the real port Q1565 — the host wires it;
+/// the target rides as the opaque u64 handle — the B238 precedent;
+/// decision 6 part-binding via the seam). The leading-`#` dropped
+/// (B171). Probe b343_probe.js RC1-RC4.
+#[must_use]
+pub fn render_cancel_button(download: u64) -> ButtonRender {
+    // JS: return html`<toolbarbutton class="toolbarbutton-1"
+    //     data-l10n-id="library-downloads-cancel-button"
+    //     @click=${event => { event.stopPropagation();
+    //       this.#cancelDownload(download); }}><img
+    //     class="toolbarbutton-icon"
+    //     src="chrome://browser/skin/zen-icons/close.svg" alt="" /></toolbarbutton>`;
+    ButtonRender {
+        node: RenderNode::Element {
+            tag: "toolbarbutton",
+            attrs: vec![
+                ("class", "toolbarbutton-1".to_string()),
+                (
+                    "data-l10n-id",
+                    "library-downloads-cancel-button".to_string(),
+                ),
+            ],
+            children: vec![RenderNode::Element {
+                tag: "img",
+                attrs: vec![
+                    ("class", "toolbarbutton-icon".to_string()),
+                    (
+                        "src",
+                        "chrome://browser/skin/zen-icons/close.svg".to_string(),
+                    ),
+                    ("alt", String::new()),
+                ],
+                children: vec![],
+            }],
+        },
+        click: ClickBinding {
+            stop_propagation: true,
+            hook_target: download,
+        },
+    }
+}
+
+/// Clean-room port: the show-button template (`#renderShowButton(download)`
+/// — `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:698-711`,
+/// Q1580 — size 14, SYNC, PRIVATE): the toolbarbutton (class +
+/// data-l10n-id VERBATIM) + the img child (class/alt-empty VERBATIM;
+/// the src rides the SHOW_IN_FOLDER_ICON platform conditional — :46-49:
+/// macOS → search-glass.svg, other → folder.svg; the AppConstants
+/// platform FFI rides as the host-extracted `is_macos` bool; BOTH
+/// literals port-side VERBATIM — the B227/B308 precedent) + the
+/// recorded `@click` binding (legs IN ORDER: `[event.stopPropagation(),
+/// showInFolder(download)]` — the real port Q1561 — the host wires it;
+/// the opaque u64 handle — B238). The leading-`#` dropped (B171).
+/// Probe b343_probe.js RB1-RB6.
+#[must_use]
+pub fn render_show_button(download: u64, is_macos: bool) -> ButtonRender {
+    // JS: src=${SHOW_IN_FOLDER_ICON} — the platform conditional (:46-49).
+    let icon = if is_macos {
+        SHOW_IN_FOLDER_ICON_MACOS
+    } else {
+        SHOW_IN_FOLDER_ICON_OTHER
+    };
+    // JS: return html`<toolbarbutton class="toolbarbutton-1"
+    //     data-l10n-id="library-downloads-show-button"
+    //     @click=${event => { event.stopPropagation();
+    //       this.#showInFolder(download); }}><img
+    //     class="toolbarbutton-icon" src=${SHOW_IN_FOLDER_ICON}
+    //     alt="" /></toolbarbutton>`;
+    ButtonRender {
+        node: RenderNode::Element {
+            tag: "toolbarbutton",
+            attrs: vec![
+                ("class", "toolbarbutton-1".to_string()),
+                ("data-l10n-id", "library-downloads-show-button".to_string()),
+            ],
+            children: vec![RenderNode::Element {
+                tag: "img",
+                attrs: vec![
+                    ("class", "toolbarbutton-icon".to_string()),
+                    ("src", icon.to_string()),
+                    ("alt", String::new()),
+                ],
+                children: vec![],
+            }],
+        },
+        click: ClickBinding {
+            stop_propagation: true,
+            hook_target: download,
+        },
+    }
+}
