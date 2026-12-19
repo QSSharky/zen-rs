@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1314</span> <span class="badge pending">NOT_STARTED 1519</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1317</span> <span class="badge pending">NOT_STARTED 1516</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -1740,7 +1740,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2074</td><td>runStateMigration</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:487</td><td>487</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2075</td><td>onRestoringClosedWindow</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:560</td><td>560</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2076</td><td>filterUnpinnedTabs</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:574</td><td>574</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2077</td><td>isWindowSaveable</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:585</td><td>585</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2077</td><td>isWindowSaveable</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:585</td><td>585</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2078</td><td>saveState</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:603</td><td>603</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2079</td><td>getSidebarData</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:642</td><td>642</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2080</td><td>debounceRegeneration</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:651</td><td>651</td><td>easy</td><td>-</td></tr>
@@ -1751,8 +1751,8 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2085</td><td>shouldCollectTab</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:766</td><td>766</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2086</td><td>isBlankTabData</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:780</td><td>780</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2087</td><td>isBetterTabData</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:805</td><td>805</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2088</td><td>collectUsedTabsFromWindows</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:814</td><td>814</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2089</td><td>collectTabsData</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:840</td><td>840</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2088</td><td>collectUsedTabsFromWindows</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:814</td><td>814</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2089</td><td>collectTabsData</td><td><span class="badge done">DONE</span></td><td>zen/sessionstore:840</td><td>840</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2090</td><td>restoreWindowData</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:857</td><td>857</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2091</td><td>restoreNewWindow</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:915</td><td>915</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2092</td><td>refreshRestoredTabsState</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/sessionstore:997</td><td>997</td><td>complex</td><td>-</td></tr>
