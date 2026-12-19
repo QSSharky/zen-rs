@@ -131,3 +131,75 @@ pub fn current_browser(get_most_recent_window: impl FnOnce(&str) -> Option<u64>)
     // JS: return Services.wm.getMostRecentWindow("navigator:browser");
     get_most_recent_window("navigator:browser")
 }
+
+// --- Q0734: forEachWindowSync (ZenCommonUtils.mjs:67) ---
+
+/// Carrier for the window read — the OBSERVED read-shape of the
+/// `browser` object inside the Q0734 body: `browser.closed` (:70) is
+/// the ONLY member the ported body itself reads. The callback receives
+/// the carrier BY REFERENCE — JS passes the WHOLE window object to the
+/// callback; the callback-side reads are host-bridge business and the
+/// carrier grows with demand (the per-site read-shape lesson, B306
+/// Q0607 precedent). Derived `Copy` so tests compare without lifetime
+/// plumbing (ContentHandlerLink / EventModifiers precedent).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WindowCarrier {
+    pub closed: bool,
+}
+
+/// Clean-room port: the synchronous window iteration (`forEachWindowSync`,
+/// `src/zen/common/modules/ZenCommonUtils.mjs:67-78`, Q0734 — size 12,
+/// SYNC, dom=no ffi=no, easy). The class method reads NO `this` (it
+/// iterates the STATIC `nsZenMultiWindowFeature.browsers` getter) —
+/// the free function is the faithful mirror (the detached-call probe
+/// P10 pins that the body never touches the receiver). The static
+/// getter (:31-33 — `Services.wm.getEnumerator("navigator:browser")`)
+/// is HOST STATE: `for...of` evaluates the iterable expression ONCE
+/// per loop entry, so the items arrive as the slice parameter
+/// (host-extract; the Q0728 port owns the getter itself).
+/// QUIRKS (probe b309_probe.js 30/30 — Node host-language
+/// reimplementation): (1) `continue` sits INSIDE the per-iteration
+/// `try` (:71) with NO `finally` — the closed skip simply proceeds to
+/// the next window (probe P2/P9); (2) the `try` is PER-ITERATION —
+/// a throwing callback is caught (:74-76), logged via `console.error`,
+/// and the loop CONTINUES with the next window (probe P4/P15); (3)
+/// `console.error(e)` receives the THROWN VALUE VERBATIM — string,
+/// object, null, undefined alike (probe P5); the Rust seam carries
+/// the value as `String` (the applier/shortcuts throw-seam precedent)
+/// — the host closure stringifies whatever it throws; (4) `if
+/// (browser.closed)` is JS TRUTHINESS (:70) — falsy values (0, "",
+/// null, undefined) count as NOT closed and the callback RUNS; the
+/// carrier `closed: bool` carries the host-side truthiness conversion
+/// (probe P6 pins the JS side); (5) the callback's RETURN value is
+/// ignored — only a throw is observed (probe P7); (6) `console.error`
+/// fires ONLY on a throw — never on normal iterations (probe P8);
+/// (7) the closed read happens BEFORE the callback (probe P12) — a
+/// closed window never reaches the callback, so a throwing callback
+/// is unreachable for it (probe P14); (8) the JS function returns
+/// undefined — the Rust `()` mirrors that. The mock `foreach_window_sync`
+/// method on the scaffold struct ABOVE stays UNTOUCHED (the Q0728
+/// mock-precedent note :96-99 — the names differ, both live side by
+/// side); the async twin Q0733 `forEachWindow` (:54) is the standing
+/// B269 async-class deferral.
+pub fn for_each_window_sync(
+    browsers: &[WindowCarrier],
+    mut callback: impl FnMut(&WindowCarrier) -> Result<(), String>,
+    mut console_error: impl FnMut(&str),
+) {
+    // JS: for (const browser of nsZenMultiWindowFeature.browsers) {
+    //     try { if (browser.closed) { continue; } callback(browser); }
+    //     catch (e) { console.error(e); } }
+    for browser in browsers {
+        // JS: if (browser.closed) { continue; } — the closed skip.
+        if browser.closed {
+            continue;
+        }
+        // JS: callback(browser); — Ok = normal return, Err(e) = the
+        //     throw riding the String seam.
+        if let Err(e) = callback(browser) {
+            // JS: catch (e) { console.error(e); } — the thrown value
+            //     logs VERBATIM and the loop continues.
+            console_error(&e);
+        }
+    }
+}

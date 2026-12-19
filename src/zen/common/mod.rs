@@ -49,7 +49,7 @@ pub use initialized_promise::{
 // Q0754 port is reached via the full module path
 // `common::initialized_promise::init` — exactly what the test
 // binary and the audit attribution use.)
-pub use multi_window::{browsers, ZenMultiWindowFeature};
+pub use multi_window::{browsers, for_each_window_sync, WindowCarrier, ZenMultiWindowFeature};
 // (NOTE — B170: `current_browser` is NOT re-exported at the common
 // level — the glance module already exports a same-named function
 // (a DIFFERENT unit) and a level re-export would fire the

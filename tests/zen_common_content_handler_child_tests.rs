@@ -39,48 +39,128 @@ fn table_pref(p: &str, _def: &str) -> String {
 fn unit_exact_and_mismatch() {
     // P1: exact match; an event key true OUTSIDE the wanted set fails;
     // a wanted member false in the event fails (both directions).
-    assert!(modifiers_match(&ev(true, false, true, false), "ctrl+shift", "ctrl"));
-    assert!(!modifiers_match(&ev(true, true, true, false), "ctrl+shift", "ctrl"));
-    assert!(!modifiers_match(&ev(true, false, false, false), "ctrl+shift", "ctrl"));
+    assert!(modifiers_match(
+        &ev(true, false, true, false),
+        "ctrl+shift",
+        "ctrl"
+    ));
+    assert!(!modifiers_match(
+        &ev(true, true, true, false),
+        "ctrl+shift",
+        "ctrl"
+    ));
+    assert!(!modifiers_match(
+        &ev(true, false, false, false),
+        "ctrl+shift",
+        "ctrl"
+    ));
     // P1b: the accel value does not matter when absent from the pref.
-    assert!(modifiers_match(&ev(true, false, true, false), "ctrl+shift", "meta"));
+    assert!(modifiers_match(
+        &ev(true, false, true, false),
+        "ctrl+shift",
+        "meta"
+    ));
 }
 
 #[test]
 fn unit_single_modifiers() {
     // P2: single-modifier prefs in both truth states.
-    assert!(modifiers_match(&ev(true, false, false, false), "ctrl", "ctrl"));
-    assert!(!modifiers_match(&ev(false, false, false, false), "ctrl", "ctrl"));
-    assert!(modifiers_match(&ev(false, false, false, true), "meta", "ctrl"));
+    assert!(modifiers_match(
+        &ev(true, false, false, false),
+        "ctrl",
+        "ctrl"
+    ));
+    assert!(!modifiers_match(
+        &ev(false, false, false, false),
+        "ctrl",
+        "ctrl"
+    ));
+    assert!(modifiers_match(
+        &ev(false, false, false, true),
+        "meta",
+        "ctrl"
+    ));
 }
 
 #[test]
 fn unit_accel_substitution_both_platforms() {
     // P3: "accel" -> the host accel param (macosx "meta" / other "ctrl").
-    assert!(modifiers_match(&ev(true, false, false, false), "accel", "ctrl"));
-    assert!(!modifiers_match(&ev(false, false, false, true), "accel", "ctrl"));
-    assert!(modifiers_match(&ev(false, false, false, true), "accel", "meta"));
-    assert!(!modifiers_match(&ev(true, false, false, false), "accel", "meta"));
+    assert!(modifiers_match(
+        &ev(true, false, false, false),
+        "accel",
+        "ctrl"
+    ));
+    assert!(!modifiers_match(
+        &ev(false, false, false, true),
+        "accel",
+        "ctrl"
+    ));
+    assert!(modifiers_match(
+        &ev(false, false, false, true),
+        "accel",
+        "meta"
+    ));
+    assert!(!modifiers_match(
+        &ev(true, false, false, false),
+        "accel",
+        "meta"
+    ));
     // P3e: accel inside a combination.
-    assert!(modifiers_match(&ev(true, false, true, false), "accel+shift", "ctrl"));
+    assert!(modifiers_match(
+        &ev(true, false, true, false),
+        "accel+shift",
+        "ctrl"
+    ));
 }
 
 #[test]
 fn unit_normalization_trim_lower_accel() {
     // P4/P16: trim + lowercase per token BEFORE the accel substitution.
-    assert!(modifiers_match(&ev(true, false, false, false), "  CTRL ", "ctrl"));
-    assert!(modifiers_match(&ev(false, false, false, true), "ACCEL", "meta"));
-    assert!(modifiers_match(&ev(true, false, true, false), " Shift +CTRL", "ctrl"));
-    assert!(modifiers_match(&ev(false, false, false, true), " META ", "ctrl"));
-    assert!(modifiers_match(&ev(false, false, false, true), " accel ", "meta"));
+    assert!(modifiers_match(
+        &ev(true, false, false, false),
+        "  CTRL ",
+        "ctrl"
+    ));
+    assert!(modifiers_match(
+        &ev(false, false, false, true),
+        "ACCEL",
+        "meta"
+    ));
+    assert!(modifiers_match(
+        &ev(true, false, true, false),
+        " Shift +CTRL",
+        "ctrl"
+    ));
+    assert!(modifiers_match(
+        &ev(false, false, false, true),
+        " META ",
+        "ctrl"
+    ));
+    assert!(modifiers_match(
+        &ev(false, false, false, true),
+        " accel ",
+        "meta"
+    ));
 }
 
 #[test]
 fn unit_set_dedup() {
     // P5: Set semantics — "ctrl+ctrl" collapses to one member.
-    assert!(modifiers_match(&ev(true, false, false, false), "ctrl+ctrl", "ctrl"));
-    assert!(!modifiers_match(&ev(false, false, false, false), "ctrl+ctrl", "ctrl"));
-    assert!(modifiers_match(&ev(true, true, false, false), "ctrl+ctrl+alt", "ctrl"));
+    assert!(modifiers_match(
+        &ev(true, false, false, false),
+        "ctrl+ctrl",
+        "ctrl"
+    ));
+    assert!(!modifiers_match(
+        &ev(false, false, false, false),
+        "ctrl+ctrl",
+        "ctrl"
+    ));
+    assert!(modifiers_match(
+        &ev(true, true, false, false),
+        "ctrl+ctrl+alt",
+        "ctrl"
+    ));
 }
 
 #[test]
@@ -96,34 +176,78 @@ fn unit_invalid_tokens() {
     // P7/P8/P17: any token outside MODIFIERS fails the whole pref —
     // "++", trailing "+", unknown names, a compound host accel value.
     assert!(!modifiers_match(&ev(true, true, true, true), "++", "ctrl"));
-    assert!(!modifiers_match(&ev(true, false, false, false), "ctrl+", "ctrl"));
-    assert!(!modifiers_match(&ev(true, false, false, false), "ctrl+foo", "ctrl"));
-    assert!(!modifiers_match(&ev(true, false, false, false), "hyper", "ctrl"));
-    assert!(!modifiers_match(&ev(true, false, false, false), "accel", "turbo"));
-    assert!(!modifiers_match(&ev(true, true, false, false), "accel", "ctrl+alt"));
+    assert!(!modifiers_match(
+        &ev(true, false, false, false),
+        "ctrl+",
+        "ctrl"
+    ));
+    assert!(!modifiers_match(
+        &ev(true, false, false, false),
+        "ctrl+foo",
+        "ctrl"
+    ));
+    assert!(!modifiers_match(
+        &ev(true, false, false, false),
+        "hyper",
+        "ctrl"
+    ));
+    assert!(!modifiers_match(
+        &ev(true, false, false, false),
+        "accel",
+        "turbo"
+    ));
+    assert!(!modifiers_match(
+        &ev(true, true, false, false),
+        "accel",
+        "ctrl+alt"
+    ));
 }
 
 #[test]
 fn unit_all_four_order_irrelevant() {
     // P9: all four modifiers; the pref token order is irrelevant (Set).
-    assert!(modifiers_match(&ev(true, true, true, true), "ctrl+alt+shift+meta", "ctrl"));
-    assert!(!modifiers_match(&ev(true, true, true, false), "ctrl+alt+shift+meta", "ctrl"));
-    assert!(modifiers_match(&ev(true, true, true, true), "meta+shift+alt+ctrl", "ctrl"));
+    assert!(modifiers_match(
+        &ev(true, true, true, true),
+        "ctrl+alt+shift+meta",
+        "ctrl"
+    ));
+    assert!(!modifiers_match(
+        &ev(true, true, true, false),
+        "ctrl+alt+shift+meta",
+        "ctrl"
+    ));
+    assert!(modifiers_match(
+        &ev(true, true, true, true),
+        "meta+shift+alt+ctrl",
+        "ctrl"
+    ));
 }
 
 #[test]
 fn unit_exact_match_both_directions() {
     // P10: an event key true outside wanted fails; a wanted member false
     // in the event fails.
-    assert!(!modifiers_match(&ev(true, true, false, false), "ctrl", "ctrl"));
-    assert!(!modifiers_match(&ev(true, false, false, false), "ctrl+alt", "ctrl"));
+    assert!(!modifiers_match(
+        &ev(true, true, false, false),
+        "ctrl",
+        "ctrl"
+    ));
+    assert!(!modifiers_match(
+        &ev(true, false, false, false),
+        "ctrl+alt",
+        "ctrl"
+    ));
 }
 
 #[test]
 fn unit_purity_x1000() {
     // P15a: the predicate is PURE — 1000 identical invocations.
     for _ in 0..1000 {
-        assert!(modifiers_match(&ev(true, false, true, false), "ctrl+shift", "ctrl"));
+        assert!(modifiers_match(
+            &ev(true, false, true, false),
+            "ctrl+shift",
+            "ctrl"
+        ));
     }
 }
 
@@ -159,7 +283,13 @@ fn unit_second_match_two_calls() {
         table_pref(p, d)
     };
     let r = action_for_event(&ev(false, false, true, false), "ctrl", seam);
-    assert_eq!(r, Some(("ZenContentHandler:OpenSplit", "zen.splitView.link-activation-method")));
+    assert_eq!(
+        r,
+        Some((
+            "ZenContentHandler:OpenSplit",
+            "zen.splitView.link-activation-method"
+        ))
+    );
     assert_eq!(*calls.borrow(), 2);
 }
 
