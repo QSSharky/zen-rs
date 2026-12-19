@@ -104,3 +104,19 @@ pub use library::*;
 // binary and the audit attribution use exactly that path — the
 // B175 affinity plan).
 pub use share::enabled;
+
+// NOTE (B347 — the B176 glob-shadow precedent ONE LEVEL UP AGAIN):
+// the media-section render-chain port `render` (Q1629 — the static
+// section template) reaches this level through the
+// library→sections→media glob chain and COLLIDES with
+// `boosts::render` (zap_bar_ops.rs:290 — the pre-existing sole
+// provider) — the explicit binding below SHADOWS both globs for this
+// name: the baseline export surface is UNCHANGED (`zen::render`
+// stays boosts::render) and the ambiguous-glob warning stays away.
+// The media port is reached via its FULL module path (the test
+// binary zen_library_sections_media_render_tests.rs and the audit
+// attribution use exactly that path — the B175 affinity plan).
+// NOTE: the sections-level globs do NOT collide for this name (the
+// sections' `boosts` sibling carries no module-level `render` —
+// verified at design time); the collision is CRATE-level only.
+pub use boosts::render;

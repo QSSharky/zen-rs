@@ -103,5 +103,26 @@ pub use search::on_filters_changed;
 // zen_library_sections_history_render_items_tests.rs and the
 // audit attribution use exactly that path). The siblings render_
 // group_header / render_empty (Q1624/Q1625) are UNIQUE names —
-// they ride the history glob as usual.)
+// they ride the history glob as usual. B347 ADDITION: the media
+// render_items override (Q1652 — the four-branch items template:
+// opt-in seam + loading/empty/grid divs) JOINS this collision set
+// (the SAME convention — the binding stays the search base stub,
+// the override is reached via its FULL module path; the test binary
+// zen_library_sections_media_render_items_tests.rs and the audit
+// attribution use exactly that path).)
 pub use search::render_items;
+// (NOTE — B347: the media filter_groups override (Q1632 — the
+// folder-group builder with the enabled/scanned<2 guard, the
+// FilterGroup/FilterOption carrier reuse) joins the base-stub name
+// already in search (Q1659 — the base-class getter returning the
+// empty Vec). The SAME explicit-shadow convention as B174/B189/
+// B190/B346 — the binding stays search::filter_groups (the base
+// stub — the PRE-EXISTING resolution the existing binary
+// zen_library_filter_groups_tests.rs imports; the baseline export
+// surface is UNCHANGED); the override is reached via its FULL
+// module path (the test binary
+// zen_library_sections_media_filter_groups_tests.rs and the audit
+// attribution use exactly that path). The sibling filter_groups
+// overrides (downloads Q1533, history Q1599) are NOT started yet —
+// they will join this set when ported.)
+pub use search::filter_groups;
