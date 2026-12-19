@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="766" viewBox="0 0 1200 766" font-family="ui-monospace,Menlo,Consolas,monospace">
 <rect width="1200" height="766" fill="#0d1117"/>
 <defs><pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#21262d"/><line x1="0" y1="0" x2="0" y2="6" stroke="#30363d" stroke-width="2"/></pattern></defs>
-<text x="10" y="30" fill="#ffffff" font-size="20" font-weight="bold">Function queue: 45.50% (1289/2833)</text>
+<text x="10" y="30" fill="#ffffff" font-size="20" font-weight="bold">Function queue: 45.61% (1292/2833)</text>
 <text x="10" y="50" fill="#8b949e" font-size="12">green = DONE · hatched = NOT_STARTED · cell area = functions per module · small modules in the grid below</text>
 <text x="10" y="65" fill="#d29922" font-size="10.5">Note: the DONE drop on 13.12 is an audit correction (false DONE rows revoked), not a regression.</text>
 <g>
@@ -172,11 +172,11 @@
 <text x="212.7" y="682.0" fill="#ffffff" font-size="9">zen/space-routing · 20/45</text>
 </g>
 <g>
-<title>zen/migration: 10/43 done (23.3%)</title>
+<title>zen/migration: 13/43 done (30.2%)</title>
 <rect x="405.3" y="664.0" width="191.7" height="26" fill="#21262d" stroke="#30363d"/>
-<rect x="405.3" y="664.0" width="44.6" height="26" fill="#2ea043" opacity="0.55"/>
+<rect x="405.3" y="664.0" width="57.9" height="26" fill="#2ea043" opacity="0.55"/>
 <rect x="405.3" y="664.0" width="191.7" height="26" fill="none" stroke="#3d444d"/>
-<text x="410.3" y="682.0" fill="#ffffff" font-size="9">zen/migration · 10/43</text>
+<text x="410.3" y="682.0" fill="#ffffff" font-size="9">zen/migration · 13/43</text>
 </g>
 <g>
 <title>zen/mods: 11/40 done (27.5%)</title>
