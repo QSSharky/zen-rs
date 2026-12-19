@@ -36,7 +36,8 @@ pub use content_handler::{
 };
 pub use dom_features::{ZenDOMOperatedFeature, ZenPreloadedFeature};
 pub use emoji_ops::{
-    clear_emojis, emoji_list, filter, get_svgurl, search_input, svg_list, EmojiPickerState,
+    clear_emojis, emoji_list, filter, get_svgurl, search_input, select_emoji, set_allow_none,
+    svg_list, EmojiPanel, EmojiPickerState, SelectEmojiState,
 };
 pub use event_listeners::{add_event_listener, add_listener, EventListener, EventListenerOptions};
 pub use initialized_promise::{
