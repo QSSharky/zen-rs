@@ -415,3 +415,153 @@ pub fn speed_text(
     // opaque handle (the unit reads no members).
     format_value_sync("library-downloads-speed", Some(args))
 }
+
+// --- B357: the ZenLibraryUtils «download text» PAIR (Q1449+Q1459 —
+//     ZenLibraryUtils.sys.mjs; the continuation of the established
+//     download-strings family — the B350 trio precedent (Q1451/
+//     Q1453/Q1458); the B356 failure_text consumer named blockedText
+//     as its host-seam source — this batch ports the producer).
+
+// --- Q1449: blockedText (ZenLibraryUtils.sys.mjs:189) ---
+
+/// Clean-room port: the blocked-download text selector (`blockedText`,
+/// `src/zen/library/ZenLibraryUtils.sys.mjs:189-200`, Q1449 — size
+/// 12): the switch TREE over `download.error?.reputationCheckVerdict`
+/// (:190) — the `?.` nullish hop folds into the `Option` seam (a
+/// nullish verdict NEVER equals a u32 constant — the default leg,
+/// probe B5/B10); the three CASE legs (:191-196) compare the verdict
+/// against the Gecko constants `lazy.Downloads.Error.BLOCK_VERDICT_
+/// UNCOMMON` / `_INSECURE` / `_POTENTIALLY_UNWANTED` — the constant
+/// VALUES are HOST-INJECTED (the B178 precedent: the port owns the
+/// comparison chain and its ORDER — JS switch top-to-bottom, first
+/// match wins, probe B6 — never the values, probe B12); the DEFAULT
+/// leg (:197-198) answers the malware id. The localized lookup rides
+/// the HOST closure (the module sibling `downloadString` Q1104 — the
+/// seam is DEDICATED `impl FnOnce(&str) -> String`: the ids are plain
+/// strings with NO `DownloadStringArgs` shape — the B356
+/// failure_text precedent for the same id-only call shape; the
+/// Q1104 composition alternative is RECORDED in QUESTIONS.md); the
+/// VERBATIM ids are port-owned. Probe b357_probe.js 29/29 (pins
+/// B1-B12).
+#[must_use]
+pub fn blocked_text(
+    reputation_check_verdict: Option<u32>,
+    block_verdict_uncommon: u32,
+    block_verdict_insecure: u32,
+    block_verdict_potentially_unwanted: u32,
+    download_string: impl FnOnce(&str) -> String,
+) -> String {
+    // JS :191-192 — case BLOCK_VERDICT_UNCOMMON (first in the
+    // switch order — probe B6).
+    if reputation_check_verdict == Some(block_verdict_uncommon) {
+        // JS :192 — "downloads-blocked-uncommon".
+        return download_string("downloads-blocked-uncommon");
+    }
+    // JS :193-194 — case BLOCK_VERDICT_INSECURE.
+    if reputation_check_verdict == Some(block_verdict_insecure) {
+        // JS :194 — "downloads-blocked-potentially-insecure".
+        return download_string("downloads-blocked-potentially-insecure");
+    }
+    // JS :195-196 — case BLOCK_VERDICT_POTENTIALLY_UNWANTED.
+    if reputation_check_verdict == Some(block_verdict_potentially_unwanted) {
+        // JS :196 — "downloads-blocked-potentially-unwanted".
+        return download_string("downloads-blocked-potentially-unwanted");
+    }
+    // JS :197-198 — default: "downloads-blocked-malware".
+    download_string("downloads-blocked-malware")
+}
+
+// --- Q1459: transferText (ZenLibraryUtils.sys.mjs:355) ---
+
+/// Carrier for one `convertByteUnits` answer: the JS `[value, unit]`
+/// pair — BOTH strings: the `Number`-to-string semantics of the JS
+/// template interpolation ride the HOST (the Rust `f64` Display
+/// would DIVERGE from the JS `String(Number)` at edge values —
+/// QUESTIONS.md record); the port owns the TEMPLATES that consume
+/// them. The `DownloadStringArgs`/`SpeedTextArgs` opaque precedent —
+/// but this carrier IS read by the port (templates + the unit
+/// ternary), so it carries real strings.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ConvertedBytes {
+    pub value: String,
+    pub unit: String,
+}
+
+/// Joins the parts the way the original `.filter(Boolean).join(SEP)`
+/// does (:361, :371): the falsy parts — the EMPTY strings — drop
+/// (whitespace SURVIVES — no trim — the B350 J5 precedent); the
+/// VERBATIM separator is SPACE + U+00B7 (MIDDLE DOT) + SPACE, the
+/// escape form ` \u{00B7} ` (the JS literal bytes 20 C2 B7 20 —
+/// probe-verified; the ASCII-source rule keeps the escape).
+fn join_filter_boolean(parts: &[String]) -> String {
+    parts
+        .iter()
+        .filter(|part| !part.is_empty())
+        .cloned()
+        .collect::<Vec<String>>()
+        .join(" \u{00B7} ")
+}
+
+/// Clean-room port: the transfer text assembly (`transferText`,
+/// `src/zen/library/ZenLibraryUtils.sys.mjs:355-372`, Q1459 — size
+/// 18): the convert(currentBytes) leg (:356-358) ALWAYS runs; the
+/// speed ternary (:359) calls the rate closure ONLY when speed; the
+/// no-progress EARLY return (:360-362) joins the current-text part
+/// with the rate; the progress leg (:363-369) converts the total
+/// bytes and picks the unit-equality template — STRICT `===` on the
+/// unit strings (case-sensitive — probe T11), the two VERBATIM
+/// templates with their EXACT space/slash placements (probe T12);
+/// the left-text closure (:370) runs ONLY in the progress leg (the
+/// sibling `timeLeftText` Q1456 is NOT ported yet — it rides the
+/// host seam; QUESTIONS.md record). The byte conversion + the
+/// Number-to-string semantics ride the HOST closure (the
+/// `ConvertedBytes` carrier); the `speed = false` options-default
+/// (:355 destructuring) is HOST-resolved (the seam is a plain bool).
+/// The `download` object itself never nullishes at the observed
+/// positions (every call site passes one — recorded). QUIRKS pinned
+/// by probe b357_probe.js (29/29), none fixed: pins T1-T14.
+#[must_use]
+pub fn transfer_text(
+    current_bytes: u64,
+    total_bytes: u64,
+    has_progress: bool,
+    speed: bool,
+    convert_byte_units: impl Fn(u64) -> ConvertedBytes,
+    speed_text: impl FnOnce() -> String,
+    time_left_text: impl FnOnce() -> String,
+) -> String {
+    // JS :356-358 — const [current, currentUnit] =
+    //     lazy.DownloadUtils.convertByteUnits(download.currentBytes);
+    let current = convert_byte_units(current_bytes);
+    // JS :359 — const rate = speed ? speedText(download) : ""; —
+    // the closure runs ONLY on the speed leg (probe T7). The
+    // parameter name shadows the Q1458 sibling fn item INSIDE this
+    // body only — legal Rust, the B356 failure_text precedent.
+    let rate = if speed { speed_text() } else { String::new() };
+    // JS :360-362 — the no-progress early return: the current-text
+    // part + the rate (the empty rate DROPS — probe T1/T10).
+    if !has_progress {
+        return join_filter_boolean(&[format!("{} {}", current.value, current.unit), rate]);
+    }
+    // JS :363-365 — const [total, totalUnit] =
+    //     lazy.DownloadUtils.convertByteUnits(download.totalBytes);
+    // (the SECOND convert call — progress leg ONLY, probe T6).
+    let total = convert_byte_units(total_bytes);
+    // JS :366-369 — the unit-equality ternary (STRICT ===, probe
+    // T11): the same-unit template has the slash WITHOUT spaces;
+    // the split template keeps the unit next to the current value.
+    let transfer = if current.unit == total.unit {
+        format!("{}/{} {}", current.value, total.value, total.unit)
+    } else {
+        format!(
+            "{} {}/{} {}",
+            current.value, current.unit, total.value, total.unit
+        )
+    };
+    // JS :370 — const left = timeLeftText(download); — progress
+    // leg ONLY (probe T8).
+    let left = time_left_text();
+    // JS :371 — return [transfer, rate, left].filter(Boolean)
+    //     .join(SEP); — the SEP literal stays escape-form below.
+    join_filter_boolean(&[transfer, rate, left])
+}

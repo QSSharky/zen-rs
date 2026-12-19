@@ -18,10 +18,11 @@ pub use zen_library::{
 
 pub mod zen_library_utils;
 pub use zen_library_utils::{
-    can_draw_thumbnail, can_retry, content_type_of, download_string, extension_of, file_group_of,
-    is_blocked, is_library_copy, join_download_status, media_kind_of, speed_text, BlockedDownload,
-    BlockedDownloadError, CanRetryDownload, DownloadStringArgs, LibraryCopyTarget, SpeedTextArgs,
-    SpeedTextDownload, ZenLibraryUtils, LIBRARY_COPY_ATTRIBUTE,
+    blocked_text, can_draw_thumbnail, can_retry, content_type_of, download_string, extension_of,
+    file_group_of, is_blocked, is_library_copy, join_download_status, media_kind_of, speed_text,
+    transfer_text, BlockedDownload, BlockedDownloadError, CanRetryDownload, ConvertedBytes,
+    DownloadStringArgs, LibraryCopyTarget, SpeedTextArgs, SpeedTextDownload, ZenLibraryUtils,
+    LIBRARY_COPY_ATTRIBUTE,
 };
 
 pub mod sections;
