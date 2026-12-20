@@ -134,6 +134,7 @@
 | Q0685 | forEach | ZenBoostsChild:377 | attribution | порт sweep_remove_unhide_per_selector (B303); sim 0.29 < 0.60 — тот же механизм |
 | Q0691 | forEach | ZenBoostsParent:38 | lifecycle-stab | constructor actor-lifecycle (super + bind + addObserver — host-side); B258 lifecycle-stab класс (Q0609/Q0610 прецедент) |
 | Q0693 | forEach | ZenBoostsParent:47 | R1 lambda-хвост | покрыт портом did_destroy (B304 — лупа инлайн; Q0454/Q0660 прецедент) |
+| Q2493 | forEachWindowSync | ZenGradientGenerator:2004 | R1 lambda-хвост (call-site) | call-site артефакт: атрибутированная «функция» = лямбда-хвост внутри onWorkspaceChange (Q2492 NS, complex s303); реальное определение forEachWindowSync = Q0734 DONE (for_each_window_sync multi_window.rs:184); sim 0.10 < 0.60; attribution unconfirmed; B400-решение (кандидат B309; B12) |
 
 Отклонённые КОМПОЗИЦИИ (не скипы — не предлагать без нового аргумента):
 - ShareDialog init-пара Q0425/Q0426 — отклонена ДВАЖДЫ (async×2 + NS×2);
@@ -371,3 +372,7 @@ write-swift (миссия на Rust), фронтенд / дизайн-скилл
   не содержит utils.rs и новых home-файлов — проверять при смене homes.
 - Правило прогноза cp (урок B395): ПЕРЕД портом проверять УНИКАЛЬНОСТЬ имени —
   collision-name порт даёт +0 к cp; прогноз «+1 к cp» верен только для уникальных имён.
+- Урок бакетов cp (B399): прогноз различает БАКЕТЫ — direct сравнивает ТОЧНЫЕ строки
+  пулов, norm сравнивает canonical_name (camelCase JS-имя против snake_case Rust-имени
+  уходит в NORM-бакет): уникальные snake_case-порты дают Rust +1 и NORM +1, но direct +0
+  (compute_visible B399: Rust 1602→1603, direct плоский, norm 1368→1369, remaining 1275→1274).
