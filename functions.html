@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1436</span> <span class="badge pending">NOT_STARTED 1397</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1441</span> <span class="badge pending">NOT_STARTED 1392</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -336,17 +336,17 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0670</td><td>toggleZapMode</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:215</td><td>215</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0671</td><td>isZapModeEnabled</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:242</td><td>242</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0672</td><td>hasZapEntries</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:254</td><td>254</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0673</td><td>matchingFocusSelectors</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:271</td><td>271</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0673</td><td>matchingFocusSelectors</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:271</td><td>271</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0674</td><td>filter</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:273</td><td>273</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0675</td><td>startZappingOverlay</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:282</td><td>282</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0676</td><td>startPickingOverlay</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:299</td><td>299</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0675</td><td>startZappingOverlay</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:282</td><td>282</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0676</td><td>startPickingOverlay</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:299</td><td>299</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0677</td><td>onPickerSelection</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:318</td><td>318</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0678</td><td>addZapSelector</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:326</td><td>326</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0679</td><td>clearZapSelectors</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:340</td><td>340</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0680</td><td>removeZapSelector</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:355</td><td>355</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0681</td><td>tempShowZappedElement</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:365</td><td>365</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0681</td><td>tempShowZappedElement</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:365</td><td>365</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0682</td><td>forEach</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:366</td><td>366</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0683</td><td>tempHideZappedElement</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:375</td><td>375</td><td>medium</td><td>-</td></tr>
+<tr><td>Q0683</td><td>tempHideZappedElement</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:375</td><td>375</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0684</td><td>forEach</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:376</td><td>376</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0685</td><td>forEach</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/boosts/actors:377</td><td>377</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0686</td><td>disableZapMode</td><td><span class="badge done">DONE</span></td><td>zen/boosts/actors:385</td><td>385</td><td>medium</td><td>-</td></tr>
