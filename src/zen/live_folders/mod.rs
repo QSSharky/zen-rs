@@ -21,6 +21,11 @@ pub use live_folder::*;
 // zen::live_folders glob level with the live_folder stub `options`
 // (Q1831 — the on_tab_ungrouped non-flat precedent); access via
 // `rss_provider::options`.
+// B398: the THIRD `options` — the GithubLiveFolder getter
+// (Q1881 — decision B7, morning review 2026-12-20): NON-FLAT
+// across the board (the glob-collision trio Q1831/Q1893/Q1881) —
+// access via `github_provider::options` (no flat re-export — the
+// B355 precedent extended).
 pub use rss_provider::{
     build_item_limit_options, build_radio_option, build_time_range_options, serialize,
     LiveFolderOption, RadioOption, RssSerializedState, SettingsOption,
