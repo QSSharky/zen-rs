@@ -527,6 +527,138 @@ pub fn when_cutoff(active_when_days: Option<f64>, now_ms: f64) -> f64 {
     }
 }
 
+// --- B399: computeVisible (decision B5 — QUESTIONS.md:877;
+// --- ZenLibraryDownloadsSection.mjs:259) ---
+
+/// Clean-room port: the downloads-visibility core
+/// (`#computeVisible()` —
+/// `src/zen/library/sections/ZenLibraryDownloadsSection.mjs:259-279`,
+/// Q1553 — size 21, SYNC, PRIVATE method — the leading-`#` marker
+/// DROPS, B171 precedent): the REVERSE-order filter walk (newest
+/// first) with the THREE guards + the limit cap. DECISION B5
+/// (утренний разбор 2026-12-20 — QUESTIONS.md:877): host-extract
+/// пары — (1) the TWO zero-arity DONE sibling ports ride as BARE
+/// seams (`impl FnOnce()`: the active_types Q1551 port downloads.rs:148
+/// and the when_cutoff Q1552 port downloads.rs:522 — the CONVENTIONS
+/// §2 same-module DONE-call convention — EXACTLY ONE call each,
+/// BEFORE the loop); (2) the per-download legs ride the host-wired
+/// `&dyn Fn` closures (the B397 multi-call house pattern) —
+/// file_type (the Q1550 DONE port downloads.rs:140 adapter) +
+/// end_time (the `download.endTime` member extraction — the
+/// matches_query source_url-parameter precedent: the member reads
+/// ride the host adapters) + matches_query (the Q1549 DONE port
+/// downloads_lifecycle.rs:271 adapter); (3) the downloads list =
+/// the GENERIC OPAQUE pass-through (the B350 SpeedTextArgs
+/// precedent — the port NEVER inspects the element: forward into
+/// the seams + push into the result; `D: Clone` — the Rust-
+/// ownership model of the JS reference push, RECORDED);
+/// (4) search_query rides `&str` — the falsy "" = the JS
+/// undefined/"" falsy legs (the host maps undefined/null -> "").
+/// DOMAIN (RECORDED): (a) the cutoff TRUTHINESS — the JS
+/// `cutoff &&` leg: 0.0/-0.0/NaN FALSY (the guard inactive),
+/// ±Infinity/negative TRUTHY (the when_cutoff port f64 edge model
+/// — its doc: «NaN falsy, ±Infinity truthy»; the Rust form
+/// `cutoff != 0.0 && !cutoff.is_nan()` — the -0.0 == 0.0 equality
+/// covers the -0.0 falsy leg); (b) the endTime comparison
+/// `!(end >= cutoff)` — the NaN endTime -> comparison false ->
+/// SKIP; the host maps the undefined endTime -> NaN (the
+/// comparison false -> SKIP — the JS undefined leg); (c) the
+/// limit — usize (the JS PAGE_SIZE growth domain — the host).
+/// QUIRKS (probe b399_probe.js 15/15 — Node host-language
+/// reimplementation): (1) the REVERSE iteration — the visible
+/// list = newest-first (CV1); (2) the && SHORT-CIRCUIT legs —
+/// types empty -> the file_type seam NEVER runs (CV2); cutoff
+/// falsy -> the end_time seam NEVER runs (CV12b); (3) the query
+/// guard — the empty query -> the matches_query seam NEVER runs
+/// (CV9); (4) the per-download seam call ORDER: file_type ->
+/// end_time -> matches_query (CV12); (5) the limit PUSH-THEN-
+/// CHECK quirk (CV11: limit 0/-1 -> ONE item — the break fires
+/// AFTER the first push; 1 -> 1; 2 -> 2; VERBATIM >= comparison);
+/// (6) the BARE seams run EXACTLY ONCE each even for the EMPTY
+/// list (CV13 — they precede the loop); (7) the fileType None leg
+/// with types non-empty -> SKIP (CV4 — the JS includes(undefined) =
+/// false). The real caller (name-only citation — B348): the
+/// section render leg (the #visible cache — :137-140 pagination).
+#[allow(clippy::too_many_arguments)]
+// JS mirror: the `!(end >= cutoff)` negated comparison is the VERBATIM
+// JS shape (`!(download.endTime >= cutoff)` — :268); rewriting to
+// `end < cutoff` would BREAK the NaN leg (QUIRK: NaN endTime must
+// SKIP — JS `NaN >= cutoff` = false -> `!false` = continue; Rust
+// `NaN < cutoff` = false would PASS). Point-allow house rule
+// (CONVENTIONS §2 — the too_many_arguments B090/B398 pattern).
+#[allow(clippy::neg_cmp_op_on_partial_ord)]
+#[must_use]
+pub fn compute_visible<D: Clone>(
+    downloads: &[D],
+    limit: usize,
+    search_query: &str,
+    active_types: impl FnOnce() -> Vec<String>,
+    when_cutoff: impl FnOnce() -> f64,
+    file_type: &dyn Fn(&D) -> Option<String>,
+    end_time: &dyn Fn(&D) -> f64,
+    matches_query: &dyn Fn(&D) -> bool,
+) -> Vec<D> {
+    // JS: const visible = [];
+    let mut visible: Vec<D> = Vec::new();
+    // JS: const types = this.#activeTypes(); — the BARE seam (the
+    //     DONE active_types Q1551 port; EXACTLY ONE call).
+    let types = active_types();
+    // JS: const cutoff = this.#whenCutoff(); — the BARE seam (the
+    //     DONE when_cutoff Q1552 port; EXACTLY ONE call).
+    let cutoff = when_cutoff();
+    // JS: for (let i = this.#downloads.length - 1; i >= 0; i--) —
+    //     the REVERSE iteration (newest first — probe CV1).
+    for i in (0..downloads.len()).rev() {
+        let download = &downloads[i];
+        // JS: if (types.length && !types.includes(this.#fileType(download)))
+        //     { continue; } — the && SHORT-CIRCUIT: types empty ->
+        //     the file_type seam NEVER runs (probe CV2).
+        if !types.is_empty() {
+            // JS: this.#fileType(download) — ONE call per download.
+            let file_type_value = file_type(download);
+            // JS: !types.includes(...) — the None leg: the JS
+            //     includes(undefined) = false -> SKIP (probe CV4).
+            if !types
+                .iter()
+                .any(|t| file_type_value.as_deref() == Some(t.as_str()))
+            {
+                continue;
+            }
+        }
+        // JS: if (cutoff && !(download.endTime >= cutoff)) {
+        //     continue; } — the && SHORT-CIRCUIT: cutoff falsy
+        //     (0.0/-0.0/NaN) -> the end_time seam NEVER runs
+        //     (probe CV12b); the JS f64 truthiness rides the
+        //     `!= 0.0 && !is_nan()` form (the domain note (a)).
+        if cutoff != 0.0 && !cutoff.is_nan() {
+            // JS: download.endTime — the host-extracted member
+            //     (the undefined -> NaN mapping — the domain note (b)).
+            let end = end_time(download);
+            // JS: !(end >= cutoff) — the NaN endTime -> comparison
+            //     false -> !false -> SKIP (the JS undefined leg).
+            if !(end >= cutoff) {
+                continue;
+            }
+        }
+        // JS: if (!this.searchQuery || this.#matchesQuery(download)) {
+        // — the || SHORT-CIRCUIT: the empty query -> the
+        //   matches_query seam NEVER runs (probe CV9).
+        if search_query.is_empty() || matches_query(download) {
+            // JS: visible.push(download); — the reference push =
+            //     the Rust clone model (D: Clone — RECORDED).
+            visible.push(download.clone());
+            // JS: if (visible.length >= this.#limit) { break; } —
+            //     the PUSH-THEN-CHECK order: limit=0 answers ONE
+            //     item (probe CV11 — QUIRK).
+            if visible.len() >= limit {
+                break;
+            }
+        }
+    }
+    // JS: return visible;
+    visible
+}
+
 // --- Q1558: joinStatus (ZenLibraryDownloadsSection.mjs:316) ---
 
 /// Carrier for the download-list-section lazy module-import surface
