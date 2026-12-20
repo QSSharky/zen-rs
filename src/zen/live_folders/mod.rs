@@ -6,6 +6,7 @@
 pub mod github_provider;
 pub mod lib;
 pub mod live_folder;
+pub mod manager_ops;
 pub mod rss_provider;
 pub mod tests;
 
@@ -16,6 +17,14 @@ pub use lib::{
     ZenLiveFoldersManager, DEFAULT_FETCH_INTERVAL,
 };
 pub use live_folder::*;
+// B401 manager-триада: `handle_event` (Q1843) is NON-FLAT — the
+// name collides repo-wide (the canonical path
+// zen::live_folders::manager_ops::handle_event — the B167/B179
+// pattern); `on_command` (Q1844) / `delete_folder` (Q1853) /
+// `save_state` (Q1864) plus the `SaveStateRecord` carrier are
+// flat (unique repo-wide — the lib.rs `save_state` stub METHOD
+// does not collide: methods are not in the glob namespace).
+pub use manager_ops::{delete_folder, on_command, save_state, SaveStateRecord};
 // B355 RSS-provider family: four names flat re-exported (unique
 // repo-wide); `options` (Q1893) is NOT flat — it collides at the
 // zen::live_folders glob level with the live_folder stub `options`

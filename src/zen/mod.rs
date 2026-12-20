@@ -120,3 +120,20 @@ pub use share::enabled;
 // sections' `boosts` sibling carries no module-level `render` —
 // verified at design time); the collision is CRATE-level only.
 pub use boosts::render;
+
+// NOTE (B401 — the B176/B347 glob-shadow precedent ONE LEVEL UP
+// AGAIN): the live_folders manager-триаж module `manager_ops`
+// (B401 — handle_event/on_command/delete_folder/save_state + the
+// SaveStateRecord carrier) reaches this level through the
+// live_folders glob and COLLIDES with `boosts::manager_ops` (the
+// PRE-EXISTING module of the same NAME — the collision is the
+// MODULE NAME in the type namespace, not a function name; the
+// flat-name collision-check at design time did not cover it) —
+// the explicit binding below SHADOWS both globs for this name:
+// the baseline export surface is UNCHANGED (`zen::manager_ops`
+// stays boosts::manager_ops) and the ambiguous-glob warning stays
+// away (the warning count is pinned — the boosts store_path note).
+// The live_folders manager_ops is reached via its FULL module path
+// (`zen::live_folders::manager_ops::handle_event` — the test binary
+// and the audit attribution use exactly that path).
+pub use boosts::manager_ops;

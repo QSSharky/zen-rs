@@ -27,9 +27,15 @@ pub struct LiveFolderState {
     pub last_error_id: Option<String>,
 }
 
+/// The JS `tabsState.push({itemId, label})` entry
+/// (`ZenLiveFoldersManager.sys.mjs:660-663`) — B401: the `label`
+/// rides `Option` because the JS `getAttribute("zen-show-sublabel")`
+/// returns null for an absent attribute, which `String` does not
+/// represent (probe SS7 pin — the null must survive, not become "").
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TabsState {
     pub item_id: String,
-    pub label: String,
+    pub label: Option<String>,
 }
 
 impl ZenLiveFoldersManager {
