@@ -4,10 +4,19 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 
-use super::color_compositing::js_round;
-use super::color_outputs::hsb_to_rgb;
+use super::accent_color::get_native_accent_color;
+use super::color_compositing::{blend_colors, composite_over_underlay, contrast_ratio, js_round};
+use super::color_outputs::{hsb_to_rgb, title_colors, toolbar_text_styles, K_TEXT_OPACITY};
+use super::gradient_alpha::layer_alpha;
+use super::gradient_pipeline::get_gradient;
 use super::overlay_math::{js_max, js_min};
-use super::theme_structure::K_DEFAULT_TEXTURE;
+use super::paint_pipeline::js_number_to_string;
+use super::theme_structure::{
+    get_most_dominant_color, get_primary_color, GradientColor, GradientColorValue,
+    K_DEFAULT_TEXTURE,
+};
+use super::theme_values::underlay;
+use std::collections::HashMap;
 
 /// Clean-room `getAccentColorForUI(accentColor, isDarkMode)` without DOM/`this`. Original `ZenGradientGenerator.mjs`
 /// details: FUNCTIONS.md (get_accent_color_for_ui).
@@ -1087,4 +1096,531 @@ pub fn update_noise(
         );
     }
     next
+}
+
+// ===================================================================
+// B409: the GRADIENT-COMPUTATION tail — the connected triple of the
+// ZenGradientGenerator family (the QUESTIONS standing note «complex —
+// 1-2 per session»): Q2479 shouldBeDarkMode (:1844-1865), Q2514
+// #gradientSignature (:2550-2557), Q2515 getGradientForWorkspace
+// (:2559-2615). The leg calls fire the DONE ports DIRECTLY (the B406
+// same-module precedent): get_gradient (gradient_pipeline),
+// get_most_dominant_color (theme_structure), get_native_accent_color
+// (accent_color), get_accent_color_for_ui (THIS module),
+// toolbar_text_styles/title_colors (color_outputs), blend_colors/
+// composite_over_underlay/contrast_ratio (color_compositing),
+// layer_alpha (gradient_alpha), underlay (theme_values). Probe witness:
+// /tmp/opencode/b409_probe.js (31/31 ALL PASS — C1-C7/T1-T7/D0-D14).
+// ===================================================================
+
+/// JS `parseFloat` string semantics (probe C4): the input is trimmed
+/// (both ends — the spec StrWhiteSpace); the StringNonLiteralParsing
+/// ±Infinity literals parse to ±Infinity (V8/spec — probe C4); otherwise
+/// the optional sign + decimal digits + optional fraction + optional
+/// exponent as the LONGEST valid prefix ("2px" → 2, ".5" → 0.5, "1." →
+/// 1, "1e2x" → 100, "1e" → 1 — the incomplete exponent is dropped); no
+/// digits at all → None (the NaN case the `|| 0` caller collapses). Rust
+/// `parse::<f64>` mirrors the numeric outcomes: overflow → Ok(±inf)
+/// ("1e999"), underflow → Ok(0) ("1e-999") — both match the JS values.
+fn js_parse_float_prefix(s: &str) -> Option<f64> {
+    let t = s.trim();
+    if t == "Infinity" || t == "+Infinity" {
+        return Some(f64::INFINITY);
+    }
+    if t == "-Infinity" {
+        return Some(f64::NEG_INFINITY);
+    }
+    let b = t.as_bytes();
+    let mut i = 0;
+    if i < b.len() && (b[i] == b'+' || b[i] == b'-') {
+        i += 1;
+    }
+    let int_start = i;
+    while i < b.len() && b[i].is_ascii_digit() {
+        i += 1;
+    }
+    let mut has_digits = i > int_start;
+    if i < b.len() && b[i] == b'.' {
+        i += 1;
+        let frac_start = i;
+        while i < b.len() && b[i].is_ascii_digit() {
+            i += 1;
+        }
+        has_digits |= i > frac_start;
+    }
+    if !has_digits {
+        return None;
+    }
+    if i < b.len() && (b[i] == b'e' || b[i] == b'E') {
+        let mut j = i + 1;
+        if j < b.len() && (b[j] == b'+' || b[j] == b'-') {
+            j += 1;
+        }
+        let exp_start = j;
+        while j < b.len() && b[j].is_ascii_digit() {
+            j += 1;
+        }
+        if j > exp_start {
+            i = j;
+        }
+    }
+    t[..i].parse::<f64>().ok()
+}
+
+/// Clean-room `shouldBeDarkMode(accentColor)`
+/// (`ZenGradientGenerator.mjs:1844`, Q2479): the dark-mode decision for
+/// a dominant accent — the use-system-colors pref early-return, the
+/// transparent/composited background choice, the dark-mode-bias text
+/// blend, and the STRICT `darkContrast > lightContrast` comparison
+/// (probe C5 — equal contrasts → false). Probe C1-C7 + the TABLE rows.
+/// SEAMS: `use_system_colors` ← `Services.prefs.getBoolPref
+/// ("zen.theme.use-system-colors")` (the FFI head — the B308 seam
+/// convention); `is_dark_mode` ← `this.isDarkMode` (the getter :346 —
+/// the host composes: isPrivateWindow/windowSchemeType/media);
+/// `can_be_transparent` ← `this.canBeTransparent` (the getter :1501 —
+/// B085); `dark_mode_bias` ← the pref string `zen.theme.dark-mode-bias`
+/// (the :277-281 lazy getter, default "0.5" — the host reads);
+/// `layer_intensity` ← `this.layerIntensity` (the :1523 `layerAlpha`
+/// default-parameter leg). The DONE legs fire DIRECTLY:
+/// `composite_over_underlay` (alpha ← `layer_alpha(layer_intensity)` —
+/// the :1551 one-arg default), `underlay(is_dark_mode)` (the :1545
+/// getter), `title_colors`, `blend_colors`, `contrast_ratio`.
+#[must_use]
+pub fn should_be_dark_mode(
+    accent_color: [f64; 3],
+    use_system_colors: bool,
+    is_dark_mode: bool,
+    can_be_transparent: bool,
+    dark_mode_bias: &str,
+    layer_intensity: f64,
+) -> bool {
+    // JS :1845-1847: if (Services.prefs.getBoolPref("zen.theme.use-system-colors")) {
+    //     return this.isDarkMode;
+    // }
+    if use_system_colors {
+        return is_dark_mode;
+    }
+    // JS :1849-1851: const bg = this.canBeTransparent ? accentColor
+    //     : this.compositeOverUnderlay(accentColor);
+    // — the one-arg call takes the :1551 default `alpha = this.layerAlpha`
+    // (the :1523 getter over layer_intensity); the underlay ← the :1545
+    // getter (is_dark_mode).
+    let bg = if can_be_transparent {
+        accent_color
+    } else {
+        composite_over_underlay(
+            accent_color,
+            layer_alpha(layer_intensity),
+            underlay(is_dark_mode),
+        )
+    };
+    // JS :1852: const titles = this.titleColors(accentColor);
+    let titles = title_colors(accent_color);
+    // JS :1853: const bias = this.canBeTransparent
+    //     ? parseFloat(this.darkModeBias) || 0 : 0;
+    // — the `|| 0` collapses NaN/±0 to 0 (probe C4): the filter mirrors
+    // the falsy branch exactly (None → 0; ±0 → 0; ±Infinity kept).
+    let bias = if can_be_transparent {
+        js_parse_float_prefix(dark_mode_bias)
+            .filter(|v| *v != 0.0)
+            .unwrap_or(0.0)
+    } else {
+        0.0
+    };
+    // JS :1854-1859: const darkText = this.blendColors(titles.dark, bg,
+    //     kTextOpacity * 100);
+    //     const lightText = this.blendColors(titles.light, bg,
+    //     (kTextOpacity - bias) * 100);
+    let dark_text = blend_colors(titles.dark, bg, K_TEXT_OPACITY * 100.0);
+    let light_text = blend_colors(titles.light, bg, (K_TEXT_OPACITY - bias) * 100.0);
+    // JS :1861-1864: const darkContrast = this.contrastRatio(bg, darkText);
+    //     const lightContrast = this.contrastRatio(bg, lightText);
+    //     return darkContrast > lightContrast;   — STRICT (probe C5)
+    contrast_ratio(bg, dark_text) > contrast_ratio(bg, light_text)
+}
+
+/// Clean-room `#gradientSignature(theme)` (`ZenGradientGenerator.mjs:2550`,
+/// Q2514): the cache-invalidation signature — `JSON.stringify` of the
+/// [theme, isDarkMode, accent-or-null] triple. Probe T1-T7.
+/// SEAMS: `theme_json` ← `JSON.stringify(theme)` HOST-side — the theme is
+/// an open host record and the key order is the host insertion order
+/// (probe T6 pins it; the port cannot reconstruct it losslessly — the
+/// B408 opaque-fact precedent); `colors_len` ← `(theme.gradientColors ??
+/// []).length` (the :2551 nullish collapses into the caller-provided
+/// length — the facts contract); `native_accent` ←
+/// `this.getNativeAccentColor()` (the DONE leg — the caller wires the
+/// cache+facts; called ONLY when colors is empty — probe T2 pins the
+/// laziness AND the cache-write side effect). The accent triple
+/// serializes through the house `js_number_to_string` (probe T5 floats).
+#[must_use]
+pub fn gradient_signature(
+    theme_json: &str,
+    colors_len: usize,
+    is_dark_mode: bool,
+    native_accent: &dyn Fn() -> [f64; 3],
+) -> String {
+    // JS :2551: const colors = theme.gradientColors ?? [];
+    // JS :2552-2556: return JSON.stringify([
+    //     theme,
+    //     this.isDarkMode,
+    //     colors.length ? null : this.getNativeAccentColor(),
+    // ]);
+    // JSON.stringify of an array emits NO separator spaces (probe T1-T7
+    // strings — real V8 output); the triple and the accent triple are
+    // both comma-joined bare.
+    let accent = if colors_len == 0 {
+        let [r, g, b] = native_accent();
+        format!(
+            "[{},{},{}]",
+            js_number_to_string(r),
+            js_number_to_string(g),
+            js_number_to_string(b)
+        )
+    } else {
+        "null".to_string()
+    };
+    format!("[{},{},{}]", theme_json, is_dark_mode, accent)
+}
+
+/// The JS truthiness of the cached gradient value (:2566
+/// `!cachedData.gradient`): None (undefined) → falsy; `Css("")` → falsy
+/// (the empty string); everything else (non-empty Css, any Rgb) → truthy.
+/// Probe D4/D12 pin the cache-hit consequence.
+fn gradient_value_is_js_falsy(v: &Option<GradientColorValue>) -> bool {
+    match v {
+        None => true,
+        Some(GradientColorValue::Css(s)) => s.is_empty(),
+        Some(GradientColorValue::Rgb(_)) => false,
+    }
+}
+
+/// The workspace-theme facts for `getGradientForWorkspace` — the typed
+/// fields the port reads plus `raw_json` (the opaque host serialization
+/// for the Q2514 signature — probe T6 order pin). The `theme ?? {}`
+/// collapse (:2561/:2573): an ABSENT theme == the host provides the
+/// defaults facts (empty colors + `raw_json` "{}" — probe D10).
+pub struct WorkspaceThemeFacts<'a> {
+    pub gradient_colors: &'a [GradientColor],
+    pub opacity: Option<f64>,
+    pub lightness: Option<f64>,
+    pub texture: Option<f64>,
+    pub texture_type: Option<&'a str>,
+    pub raw_json: &'a str,
+}
+
+/// The `workspace` facts (:2560/:2561) — the uuid + the optional theme.
+pub struct WorkspaceGradientFacts<'a> {
+    pub uuid: &'a str,
+    pub theme: Option<&'a WorkspaceThemeFacts<'a>>,
+}
+
+/// The generator-state facts the Q2515 body and its legs read:
+/// `is_dark_mode` ← the :346 getter (host-composed); `is_legacy_version`
+/// ← `getIntPref("zen.theme.gradient-legacy-version", 1) === 0` (:216-217
+/// — the host pref read); `can_be_transparent` ← the :1501 getter (B085);
+/// `layer_intensity` ← the `layer_alpha`/`get_gradient` leg;
+/// `allow_transparency_on_sidebar` ← the :181 pref; `platform` ←
+/// `AppConstants.platform`; `dark_mode_bias`/`use_system_colors` ← the
+/// Q2479 pref legs; `accent_color_pref`/`color_to_rgba` ← the
+/// `get_native_accent_color` seams (the B093/B094 `InspectorUtils` shape).
+pub struct GradientGenFacts<'a> {
+    pub is_dark_mode: bool,
+    pub is_legacy_version: bool,
+    pub can_be_transparent: bool,
+    pub layer_intensity: f64,
+    pub allow_transparency_on_sidebar: bool,
+    pub platform: &'a str,
+    pub dark_mode_bias: &'a str,
+    pub use_system_colors: bool,
+    pub accent_color_pref: &'a str,
+    pub color_to_rgba: &'a dyn Fn(&str) -> Option<[f64; 3]>,
+}
+
+/// The mutable generator-state carrier — the fields Q2515 saves/sets/
+/// restores (:2570-2576/:2611-2613) plus the two caches. QUIRK (probe
+/// D0): the original `#gradientsCache = new Map()` (:192) is accessed by
+/// BRACKET (:2562/:2600/:2614) — bracket-on-Map lands on own-properties,
+/// the Map wrapper is decorative; the Rust `HashMap` models the EFFECTIVE
+/// key-value behavior (the uuid keys, no iteration in Q2515).
+pub struct GradientCacheCarrier {
+    pub gradients_cache: HashMap<String, GradientCacheEntry>,
+    pub current_opacity: f64,
+    pub current_lightness: f64,
+    pub use_algo: String,
+    pub native_accent_cache: Option<[f64; 3]>,
+}
+
+impl GradientCacheCarrier {
+    /// The class-field defaults: `currentOpacity = 0.5` (:172),
+    /// `useAlgo = ""` (:175), `#currentLightness = 50` (:179),
+    /// `#nativeAccentColorCache = null` (:195); the cache starts empty.
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            gradients_cache: HashMap::new(),
+            current_opacity: 0.5,
+            current_lightness: 50.0,
+            use_algo: String::new(),
+            native_accent_cache: None,
+        }
+    }
+}
+
+// The B407 MouseDownState precedent (a `new()` carrier ships a `Default`),
+// but MANUAL — not derived: the f64 fields carry the JS defaults (0.5 /
+// 50, :172/:179), which differ from Rust's `Default` (0.0); the derive
+// would silently zero them. Delegating to `new()` keeps the two in lockstep.
+impl Default for GradientCacheCarrier {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// The `paletteStyles` object (:2596-2599) — the spread of
+/// `toolbarTextStyles` (the `--toolbox-textcolor` rgba string — the DONE
+/// leg returns the VALUE; the original wraps it in the one-key object)
+/// plus `--zen-primary-color`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PaletteStyles {
+    pub toolbox_textcolor: String,
+    pub zen_primary_color: String,
+}
+
+/// One `#gradientsCache` entry (:2600-2610) — the cached per-workspace
+/// gradient record. QUIRK (probe D13): the original returns the SAME
+/// object (identity); the port returns a value clone (the facts-in
+/// carrier model — no reference identity across the FFI boundary).
+#[derive(Debug, Clone, PartialEq)]
+pub struct GradientCacheEntry {
+    pub signature: String,
+    pub gradient: Option<GradientColorValue>,
+    pub toolbar_gradient: Option<GradientColorValue>,
+    pub grain: f64,
+    pub grain_texture: String,
+    pub is_dark_mode: bool,
+    pub is_explicit_mode: bool,
+    pub primary_color: String,
+    pub palette_styles: PaletteStyles,
+}
+
+/// Clean-room `getGradientForWorkspace(workspace, { getGradient = true })`
+/// (`ZenGradientGenerator.mjs:2559`, Q2515): the per-workspace gradient
+/// cache orchestrator — the signature check, the state save/set/restore
+/// around the gradient computation, the dominant/native-accent fallback,
+/// the explicit dark-mode decision, the palette assembly, and the cache
+/// write. Probe D1-D14. SEAMS: `get_gradient_flag` ← the destructured
+/// `{ getGradient = true }` default (the caller passes true — the
+/// `for_toolbar` precedent); the `theme ?? {}` collapse into the optional
+/// theme facts (probe D10). QUIRK (the :2595 leg): the DONE
+/// `get_accent_color_for_ui` domain is `[u8; 3]` — the fractional
+/// dominant triples round (`js_round`) into it, while the original passes
+/// the floats AS-IS to the rgb() template (the probe pins the integer
+/// path — the divergence is recorded, NOT fixed).
+#[must_use]
+pub fn get_gradient_for_workspace(
+    workspace: &WorkspaceGradientFacts,
+    get_gradient_flag: bool,
+    gen: &GradientGenFacts,
+    state: &mut GradientCacheCarrier,
+) -> GradientCacheEntry {
+    // JS :2560: const uuid = workspace.uuid;
+    let uuid = workspace.uuid;
+    // JS :2561: const signature = this.#gradientSignature(workspace.theme ?? {});
+    let theme = workspace.theme;
+    let colors: &[GradientColor] = theme.map_or(&[], |t| t.gradient_colors);
+    let theme_json = theme.map_or("{}", |t| t.raw_json);
+    // JS :2555 (inside #gradientSignature): `colors.length ? null :
+    // this.getNativeAccentColor()` — the accent leg fires ONLY on the
+    // empty-colors case. The DONE resolver legs take `&dyn Fn`
+    // (immutable), but computing through `state.native_accent_cache`
+    // needs `&mut` (an FnMut closure — E0525). The port resolves each
+    // leg's laziness AHEAD of the call with the leg's own JS condition
+    // and shares the memoized value through a stateless closure: the
+    // accent is computed EXACTLY when JS computes it (no extra
+    // `color_to_rgba` seam call), and the memoized value is identical at
+    // every site.
+    let sig_accent = if colors.is_empty() {
+        Some(get_native_accent_color(
+            &mut state.native_accent_cache,
+            gen.is_dark_mode,
+            gen.allow_transparency_on_sidebar,
+            gen.accent_color_pref,
+            gen.color_to_rgba,
+        ))
+    } else {
+        None
+    };
+    let sig_resolver =
+        || sig_accent.expect("JS :2555: the accent is computed exactly when colors is empty");
+    let signature = gradient_signature(theme_json, colors.len(), gen.is_dark_mode, &sig_resolver);
+    // JS :2562-2569: let cachedData = this.#gradientsCache[uuid];
+    //     if (cachedData && cachedData.signature === signature &&
+    //         !(getGradient && !cachedData.gradient)) {
+    //         return cachedData;
+    //     }
+    if let Some(cached) = state.gradients_cache.get(uuid) {
+        if cached.signature == signature
+            && !(get_gradient_flag && gradient_value_is_js_falsy(&cached.gradient))
+        {
+            return cached.clone();
+        }
+    }
+    // JS :2570-2572: const previousOpacity = this.currentOpacity;
+    //     const previousLightness = this.#currentLightness;
+    //     const previousAlgo = this.useAlgo;
+    let previous_opacity = state.current_opacity;
+    let previous_lightness = state.current_lightness;
+    let previous_algo = state.use_algo.clone();
+    // JS :2573-2576: const theme = workspace.theme ?? {};
+    //     const colors = theme.gradientColors ?? [];
+    //     this.currentOpacity = theme.opacity ?? 0.5;
+    //     this.#currentLightness = theme.lightness ?? 50;
+    state.current_opacity = theme.and_then(|t| t.opacity).unwrap_or(0.5);
+    state.current_lightness = theme.and_then(|t| t.lightness).unwrap_or(50.0);
+    // JS :2577-2582: let gradient; let toolbarGradient;
+    //     if (getGradient) {
+    //         gradient = this.getGradient(colors);
+    //         toolbarGradient = this.getGradient(colors, true);
+    //     }
+    let mut gradient = None;
+    let mut toolbar_gradient = None;
+    if get_gradient_flag {
+        gradient = Some(get_gradient(
+            colors,
+            false,
+            &mut state.use_algo,
+            &mut state.current_lightness,
+            gen.allow_transparency_on_sidebar,
+            gen.can_be_transparent,
+            gen.is_dark_mode,
+            gen.platform,
+            gen.layer_intensity,
+            underlay(gen.is_dark_mode),
+            gen.color_to_rgba,
+        ));
+        toolbar_gradient = Some(get_gradient(
+            colors,
+            true,
+            &mut state.use_algo,
+            &mut state.current_lightness,
+            gen.allow_transparency_on_sidebar,
+            gen.can_be_transparent,
+            gen.is_dark_mode,
+            gen.platform,
+            gen.layer_intensity,
+            underlay(gen.is_dark_mode),
+            gen.color_to_rgba,
+        ));
+    }
+    // JS :2583-2587: let dominantColor = this.getMostDominantColor(colors);
+    //     const isDefaultTheme = !dominantColor;
+    //     if (isDefaultTheme) {
+    //         dominantColor = this.getNativeAccentColor();
+    //     }
+    // — the accent leg inside getMostDominantColor fires ONLY when the
+    // primary is a Css string (:1981 getPrimaryColor); resolve it ahead
+    // (the PURE DONE leg — find+index, no side effects) so the accent
+    // stays lazy (the FnMut/E0525 seam — see the signature leg above).
+    // QUIRK (recorded): the pre-check calls get_primary_color once and
+    // get_most_dominant_color calls it again internally — the double
+    // pure call vs the single JS call is output-identical.
+    let dominant_accent = if matches!(get_primary_color(colors), Some(GradientColorValue::Css(_))) {
+        Some(get_native_accent_color(
+            &mut state.native_accent_cache,
+            gen.is_dark_mode,
+            gen.allow_transparency_on_sidebar,
+            gen.accent_color_pref,
+            gen.color_to_rgba,
+        ))
+    } else {
+        None
+    };
+    let dominant_resolver = || {
+        dominant_accent.expect("JS :2583: the accent is computed exactly when the primary is Css")
+    };
+    let mut dominant = get_most_dominant_color(colors, &dominant_resolver);
+    let is_default_theme = dominant.is_none();
+    if is_default_theme {
+        // JS :2586: the default-theme path — a DIRECT accent call. The
+        // default-theme case is colors-empty (primary None → dominant
+        // None), where sig_accent already warmed the memoized cache, so
+        // this is a cache hit (identical value, no extra seam call).
+        dominant = Some(get_native_accent_color(
+            &mut state.native_accent_cache,
+            gen.is_dark_mode,
+            gen.allow_transparency_on_sidebar,
+            gen.accent_color_pref,
+            gen.color_to_rgba,
+        ));
+    }
+    // JS :2588-2594: let isDarkMode = this.isDarkMode;
+    //     let isExplicitMode = false;
+    //     if (!isDefaultTheme && !this.isLegacyVersion) {
+    //         isDarkMode = this.shouldBeDarkMode(dominantColor);
+    //         isExplicitMode = true;
+    //     }
+    let mut is_dark_mode = gen.is_dark_mode;
+    let mut is_explicit_mode = false;
+    if !is_default_theme && !gen.is_legacy_version {
+        is_dark_mode = should_be_dark_mode(
+            dominant.expect("JS :2584-2587: !isDefaultTheme implies a Some dominant"),
+            gen.use_system_colors,
+            gen.is_dark_mode,
+            gen.can_be_transparent,
+            gen.dark_mode_bias,
+            gen.layer_intensity,
+        );
+        is_explicit_mode = true;
+    }
+    let dominant_color = dominant.expect("JS :2585-2587: the default path always yields Some");
+    // JS :2595: const primaryColor = this.getAccentColorForUI(dominantColor, isDarkMode);
+    // — the [u8; 3] domain quirk (see the fn doc): js_round into the DONE
+    // leg (the saturating `as u8` keeps the range contract).
+    let primary_color = get_accent_color_for_ui(
+        [
+            js_round(dominant_color[0]) as u8,
+            js_round(dominant_color[1]) as u8,
+            js_round(dominant_color[2]) as u8,
+        ],
+        is_dark_mode,
+        gen.is_dark_mode,
+    );
+    // JS :2596-2599: const paletteStyles = {
+    //     ...this.toolbarTextStyles(dominantColor, isDarkMode),
+    //     "--zen-primary-color": primaryColor,
+    // };
+    let palette_styles = PaletteStyles {
+        toolbox_textcolor: toolbar_text_styles(dominant_color, is_dark_mode),
+        zen_primary_color: primary_color.clone(),
+    };
+    // JS :2600-2610: this.#gradientsCache[uuid] = { signature, gradient,
+    //     toolbarGradient, grain: theme.texture ?? 0,
+    //     grainTexture: theme.textureType ?? kDefaultTexture,
+    //     isDarkMode, isExplicitMode, primaryColor, paletteStyles };
+    let entry = GradientCacheEntry {
+        signature,
+        gradient,
+        toolbar_gradient,
+        grain: theme.and_then(|t| t.texture).unwrap_or(0.0),
+        grain_texture: theme
+            .and_then(|t| t.texture_type)
+            .unwrap_or(K_DEFAULT_TEXTURE)
+            .to_string(),
+        is_dark_mode,
+        is_explicit_mode,
+        primary_color: primary_color.clone(),
+        palette_styles,
+    };
+    state
+        .gradients_cache
+        .insert(uuid.to_string(), entry.clone());
+    // JS :2611-2613: this.currentOpacity = previousOpacity;
+    //     this.#currentLightness = previousLightness;
+    //     this.useAlgo = previousAlgo;
+    state.current_opacity = previous_opacity;
+    state.current_lightness = previous_lightness;
+    state.use_algo = previous_algo;
+    // JS :2614: return this.#gradientsCache[uuid]; — the identity quirk
+    // (probe D13): the port returns the value clone.
+    entry
 }
