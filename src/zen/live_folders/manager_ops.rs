@@ -5,7 +5,9 @@
 // Changed: clean-room Rust rewrite; no original code copied.
 use std::collections::{HashMap, HashSet};
 
-use super::lib::{LiveFolder, TabsState};
+use super::lib::{
+    apply_default_state_values, get_folder, FolderStateValues, LiveFolder, TabsState,
+};
 
 // ---------------------------------------------------------------------------
 // B401 (2026-12-20): ZenLiveFoldersManager-триада —
@@ -363,4 +365,294 @@ pub fn save_state(
     // opaque handle»). `soon` rides host-resolved (the `= true`
     // default parameter — the W7 precedent).
     write_state_to_disk(data, soon);
+}
+
+// ---------------------------------------------------------------------------
+// B410 (2026-12-21): ZenLiveFoldersManager event-tail + sync-data пара —
+// observe / #onActionButtonClick / #onTabGroupRemoved /
+// getSyncableFolderData / adoptSyncedFolder
+// (ZenLiveFoldersManager.sys.mjs:101-112 / :185-190 / :192-197 /
+// :212-221 / :230-247). Clean-room; no original code copied.
+// Дом — хвост THIS файла (B401-триада выше). Прецеденты: DIRECT-вызовы
+// DONE-ног (get_folder Q1848 / apply_default_state_values Q1857 —
+// чистые value-вычисления, B405 _should_show_tab / B409 get_gradient
+// прецедент); side-effect DONE-вызовы (delete_folder Q1853 / save_state
+// Q1864) — dispatch-/BARE-шов (B255/B267 + THIS-файл save_state →
+// write_state_to_disk). Probe: /tmp/opencode/b410_probe.js (32/32).
+// ---------------------------------------------------------------------------
+
+/// Syncable-state carrier (Q1849 `getSyncableFolderData`) — the TWO
+/// keys the JS `delete` removes (`state.lastFetched` /
+/// `state.lastErrorId`). `None` = the key is ABSENT (after the
+/// deletes the envelope ALWAYS carries None/None — the probe S2/S3
+/// pins). The OTHER duck-typed keys (interval/options/repos/url...)
+/// ride HOST-SIDE (the B331 FolderStateValues precedent — the flat
+/// carrier keeps only the keys the JS function touches; the
+/// `:217` spread-copy is value-preserving for them).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SyncableState {
+    /// JS `state.lastFetched` (fetch timestamp — deleted → None).
+    pub last_fetched: Option<u64>,
+    /// JS `state.lastErrorId` (error id — deleted → None).
+    pub last_error_id: Option<String>,
+}
+
+/// The `{ type, state }` envelope (Q1849 `:220`) — the sync payload
+/// consumed by `adoptSyncedFolder` on ANOTHER device (the
+/// round-trip pair; probe S2 type-pin: the static class type rides
+/// VERBATIM).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SyncableEnvelope {
+    /// JS `liveFolder.constructor.type` — the provider-class STATIC
+    /// (probe S2b: "github"/"rss" — the host seam reads it off the
+    /// found folder; the Rust `LiveFolder.type_` instance field is
+    /// NOT the same JS read).
+    pub folder_type: String,
+    /// The syncable state (the two keys deleted; the rest host-side).
+    pub state: SyncableState,
+}
+
+/// Clean-room port: `observe(_subject, topic, _data)`
+/// (`src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:101-112`,
+/// Q1842 — size 12): the observer body — `switch (topic)` over ONE
+/// case `"wake_notification"` (sleep-wake: re-schedule every fetch)
+/// and NO DEFAULT — an unknown topic silently passes (probe O2:
+/// `"other-topic"`/`""`/`"Wake_Notification"` → 0 calls; the case
+/// string is VERBATIM, case-sensitive). `_subject`/`_data` are
+/// UNUSED by the body (probe O5 — host-side); the switch
+/// discriminant rides as `topic` (host-extract). The iteration
+/// calls `stop()` THEN `start()` per folder (the `:106-107` order —
+/// probe O1 adjacency pin); both are ZenLiveFolder item-side
+/// methods NOT_STARTED (Q1829 stop / Q1828 start) → host-wired
+/// functional seams. QUIRK: `HashMap` iteration order is NOT the
+/// JS `Map.values()` insertion order (the save_state
+/// NONDETERMINISTIC precedent — recorded, NOT fixed); the
+/// per-folder stop→start adjacency IS preserved (probe O1).
+/// NON-FLAT export: the `observe` name collides repo-wide (7
+/// definitions — boosts/marketplace/glance/sync/tracker precedents) — the
+/// canonical path is `zen::live_folders::manager_ops::observe`
+/// (the B401 handle_event pattern).
+pub fn observe(
+    topic: &str,
+    live_folders: &HashMap<String, LiveFolder>,
+    stop_folder: &dyn Fn(&LiveFolder),
+    start_folder: &dyn Fn(&LiveFolder),
+) {
+    // JS :102 — switch (topic) — ONE case, NO default: unknown
+    // topics silently pass (probe O2).
+    if topic == "wake_notification" {
+        // JS :105 — for (const liveFolder of this.liveFolders.values())
+        // — the map VALUES in JS-insertion order; the Rust HashMap
+        // order diverges (QUIRK above — the save_state precedent).
+        for live_folder in live_folders.values() {
+            // JS :106 — liveFolder.stop() — Q1829 seam.
+            stop_folder(live_folder);
+            // JS :107 — liveFolder.start() — Q1828 seam; the
+            // stop→start order per folder is FIXED (probe O1).
+            start_folder(live_folder);
+        }
+    }
+    // JS :109 — break (the switch exit — the Rust if-block end IS
+    // the exit; no fall-through exists).
+}
+
+/// Clean-room port: `#onActionButtonClick(event)`
+/// (`src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:185-190`,
+/// Q1846 — size 6): the action-button dispatcher — the leading-`#`
+/// private convention DROPPED (B171). The event is host-side DOM:
+/// the two `getAttribute` reads ride as facts (action_attr =
+/// `event.target.getAttribute("live-folder-action")`, l10n_attr =
+/// `event.target.getAttribute("data-l10n-id")` — `null` when the
+/// attribute is absent, probe A2/A3). The folder lookup is the
+/// DIRECT `get_folder` call (Q1848 DONE — the pure value lookup,
+/// the B405/B409 precedent); a `null` id short-circuits (JS
+/// `Map.get(null)` → undefined → the `?.` skips the dispatch,
+/// probe A3/A4). The callee `onActionButtonClick` is the
+/// ZenLiveFolder item-side method Q1833 NOT_STARTED → host-wired
+/// functional seam carrying the folder + the l10n attribute.
+/// QUIRK (facts-in contract): the JS `?.` short-circuit means the
+/// l10n attribute is read ONLY when the folder is found (probe
+/// A6: 0 reads on the miss path) — the host pre-extracts BOTH
+/// attributes (`getAttribute` is pure — no observable divergence;
+/// the B408 on_mousedown facts-in precedent).
+pub fn on_action_button_click(
+    action_attr: Option<&str>,
+    l10n_attr: Option<&str>,
+    live_folders: &HashMap<String, LiveFolder>,
+    on_action_button_click: &dyn Fn(&LiveFolder, Option<&str>),
+) {
+    // JS :186-187 — const liveFolderId =
+    // event.target.getAttribute("live-folder-action");
+    // this.getFolder(liveFolderId) — the null id → None leg mirrors
+    // Map.get(null) → undefined (probe A3).
+    let live_folder = action_attr.and_then(|id| get_folder(live_folders, id));
+    // JS :187-189 — ?.onActionButtonClick(
+    // event.target.getAttribute("data-l10n-id"));
+    // — the `?.` short-circuit: NO dispatch on a nullish folder
+    // (probe A4/A6); the l10n attribute rides as the fact (the
+    // QUIRK above).
+    if let Some(live_folder) = live_folder {
+        on_action_button_click(live_folder, l10n_attr);
+    }
+}
+
+/// Clean-room port: `#onTabGroupRemoved(event)`
+/// (`src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:192-197`,
+/// Q1847 — size 6): the tab-group-removal gate — the leading-`#`
+/// private convention DROPPED (B171). The event is host-side DOM:
+/// `tabGroup.isLiveFolder` (the truthy gate `:194` — probe G3:
+/// ANY truthy value dispatches, NOT strict `=== true`; the
+/// facts-in contract host-extracts it to `bool`) and `tabGroup.id`
+/// (VERBATIM forwarded — the empty id included, probe G4). The
+/// callee `deleteFolder(tabGroup.id, false)` is Q1853 DONE in
+/// THIS module — but the call is side-effectful with an 8-arg
+/// fan-out (dismissed_items + 4 seams) → the B406/B407 dispatch-
+/// seam precedent (NOT a direct call); the `false` second
+/// argument rides HOST-RESOLVED at wiring time (the delete_folder
+/// doc: «the `= true` default is host-resolved» — here the call
+/// site passes `false` VERBATIM, probe G1/G4 pin).
+pub fn on_tab_group_removed(
+    is_live_folder: bool,
+    tab_group_id: &str,
+    delete_folder: impl FnOnce(&str),
+) {
+    // JS :194 — if (tabGroup.isLiveFolder) — the TRUTHY gate
+    // (probe G3: truthy non-boolean dispatches; falsy 0/""/null/
+    // undefined/NaN do NOT).
+    if is_live_folder {
+        // JS :195 — this.deleteFolder(tabGroup.id, false);
+        // — the dispatch seam (the `false` literal host-resolved).
+        delete_folder(tab_group_id);
+    }
+}
+
+/// Clean-room port: `getSyncableFolderData(id)`
+/// (`src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:212-221`,
+/// Q1849 — size 10): the sync-export leg — `liveFolders.get(id)`
+/// DIRECT map access (`:213` uses `this.liveFolders.get`, NOT
+/// `this.getFolder` — the delete_folder `:402` same pattern); the
+/// falsy gate `!liveFolder` → `None` (the Rust Option mirror — an
+/// object is always truthy, probe S1). The `:217` spread-copy
+/// `{ ...liveFolder.serialize().state }` rides as the OWNED
+/// carrier from the `serialize_state` seam (the provider-specific
+/// `serialize()` method — Q1884 Github NOT_STARTED / Q1898 Rss
+/// DONE — host-wired; the ORIGINAL state object is NOT mutated,
+/// probe S4). The two `delete` operations (`:218-219`) set the
+/// carrier keys to `None` (absence; probe S2/S3 — the no-op leg
+/// when the keys are already absent). The `:220` envelope reads
+/// `liveFolder.constructor.type` (the class STATIC — the
+/// `constructor_type` seam; the Rust `type_` instance field is a
+/// DIFFERENT JS read) AFTER the deletes (the `:220` position —
+/// probe S5 order pin: serialize BEFORE the type read).
+/// Round-trip: the envelope is the `adoptSyncedFolder` input on
+/// another device (probe D4/D5 pair).
+pub fn get_syncable_folder_data(
+    live_folders: &HashMap<String, LiveFolder>,
+    id: &str,
+    serialize_state: &dyn Fn(&LiveFolder) -> SyncableState,
+    constructor_type: &dyn Fn(&LiveFolder) -> String,
+) -> Option<SyncableEnvelope> {
+    // JS :213-216 — const liveFolder = this.liveFolders.get(id);
+    // if (!liveFolder) { return null; } — the `?` mirrors the
+    // falsy gate (the clippy question_mark form; the Option
+    // return carries None).
+    let live_folder = live_folders.get(id)?;
+    // JS :217 — const state = { ...liveFolder.serialize().state };
+    // — the spread-copy: the seam returns the OWNED carrier (the
+    // original host object untouched — probe S4); the foreign
+    // duck-typed keys ride host-side (the carrier doc).
+    let mut state = serialize_state(live_folder);
+    // JS :218-219 — delete state.lastFetched;
+    // delete state.lastErrorId;
+    // — delete = key ABSENCE → None (probe S2/S3).
+    state.last_fetched = None;
+    state.last_error_id = None;
+    // JS :220 — return { type: liveFolder.constructor.type, state };
+    // — the static class type AFTER the deletes (probe S5).
+    let folder_type = constructor_type(live_folder);
+    Some(SyncableEnvelope { folder_type, state })
+}
+
+/// Clean-room port: `adoptSyncedFolder(id, { type, state } = {})`
+/// (`src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:230-247`,
+/// Q1850 — size 18): the sync-import leg — the async twin of
+/// `getSyncableFolderData` (the round-trip pair). The
+/// `await this.stateRestored.promise` (`:231`) is HOST-SIDE
+/// (the B205/B257 host-resolved-seam convention — the promise is
+/// NOT modeled; B406 async-стёрт precedent: the host resolves the
+/// sync barrier BEFORE the call). The `= {}` default
+/// destructuring: config absent → BOTH keys undefined — the
+/// facts-in contract carries two separate Options
+/// (`provider_type`/`state`); config `null` THROWS in the JS
+/// (destructuring null — a host-contract violation, NOT
+/// representable; documented). The `:232-234` has-gate fires
+/// BEFORE the registry read (probe D7 order). The `registry.get`
+/// (`:235`) returns the provider CLASS — an opaque u64 handle
+/// (None mirrors undefined — probe D2); the `!ProviderClass || !state`
+/// falsy gate (`:236-238` — the state domain is object-or-absent:
+/// None gates, Some(anything) — INCLUDING the empty carrier —
+/// passes, probe D10). The `:239-243` construction: the `{ ...state }`
+/// spread is the carrier CLONE (the ORIGINAL untouched — probe
+/// D6) fed through `apply_default_state_values` (Q1857 DONE — the
+/// DIRECT pure value call, the B405/B409 precedent; the `||=`
+/// FALSY quirks are THAT port's domain) and the
+/// `construct_provider` seam builds the folder (the ctor facts
+/// `{ id, state, manager }` — the `manager: this` rides
+/// host-side). The `:244-246` tail: insert (set) BEFORE start
+/// (probe D8 — the start seam receives the INSERTED folder),
+/// then `saveState()` — Q1864 DONE but side-effectful → the
+/// BARE dispatch seam (the B255/B267 + THIS-file delete_folder →
+/// save_state precedent; the 9-arg fan-out rides host-side).
+#[allow(clippy::too_many_arguments)]
+pub fn adopt_synced_folder(
+    id: &str,
+    provider_type: Option<&str>,
+    state: Option<FolderStateValues>,
+    live_folders: &mut HashMap<String, LiveFolder>,
+    registry_get: &dyn Fn(Option<&str>) -> Option<u64>,
+    construct_provider: &dyn Fn(u64, &str, &FolderStateValues) -> LiveFolder,
+    start_provider: &dyn Fn(&LiveFolder),
+    save_state: impl FnOnce(),
+) {
+    // JS :231 — await this.stateRestored.promise — host-side
+    // (the convention above; the port body starts AFTER the
+    // barrier).
+    // JS :232-234 — if (this.liveFolders.has(id)) { return; }
+    if live_folders.contains_key(id) {
+        return;
+    }
+    // JS :235 — const ProviderClass = this.registry.get(type);
+    // — type undefined → Map.get(undefined) → undefined (probe
+    // D4; the host wires None → None).
+    let provider_class = registry_get(provider_type);
+    // JS :236-238 — if (!ProviderClass || !state) { return; }
+    // — the falsy gate: None mirrors undefined (the object domain).
+    let (Some(provider_class), Some(state)) = (provider_class, state) else {
+        return;
+    };
+    // JS :240-241 — state: this.#applyDefaultStateValues({ ...state })
+    // — the spread-copy is the carrier CLONE (the ORIGINAL
+    // untouched — probe D6); Q1857 DONE direct call (the pure
+    // value transformation — the B405/B409 precedent).
+    let mut ctor_state = state.clone();
+    apply_default_state_values(&mut ctor_state);
+    // JS :239/242-243 — const liveFolder = new ProviderClass({
+    // id, state, manager: this }); — the constructor dispatch
+    // (the class handle + the ctor facts; `manager: this` rides
+    // host-side in the wired closure).
+    let live_folder = construct_provider(provider_class, id, &ctor_state);
+    // JS :244 — this.liveFolders.set(id, liveFolder);
+    live_folders.insert(id.to_string(), live_folder);
+    // JS :245 — liveFolder.start(); — Q1828 seam; the get-after-
+    // insert CANNOT miss (the just-inserted key — the if-let
+    // mirror avoids expect/panic); the set→start order is FIXED
+    // (probe D8).
+    if let Some(live_folder) = live_folders.get(id) {
+        start_provider(live_folder);
+    }
+    // JS :246 — this.saveState(); — the BARE dispatch seam
+    // (Q1864 DONE side-effectful — the B255/B267 precedent; the
+    // parameter name shadows the module fn — the delete_folder
+    // save_state same pattern).
+    save_state();
 }

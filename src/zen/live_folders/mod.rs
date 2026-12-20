@@ -24,7 +24,19 @@ pub use live_folder::*;
 // `save_state` (Q1864) plus the `SaveStateRecord` carrier are
 // flat (unique repo-wide — the lib.rs `save_state` stub METHOD
 // does not collide: methods are not in the glob namespace).
-pub use manager_ops::{delete_folder, on_command, save_state, SaveStateRecord};
+// B410 event-tail + sync-data пара: `observe` (Q1842) is NON-FLAT
+// — the name collides repo-wide (7 definitions: boosts (4),
+// marketplace, glance, sync, tracker — the B401 handle_event
+// pattern; canonical path zen::live_folders::manager_ops::observe);
+// `on_action_button_click` (Q1846) / `on_tab_group_removed` (Q1847
+// — the sessionstore namesake is a METHOD, not in the glob
+// namespace) / `get_syncable_folder_data` (Q1849) /
+// `adopt_synced_folder` (Q1850) plus the `SyncableState` /
+// `SyncableEnvelope` carriers are flat (unique repo-wide).
+pub use manager_ops::{
+    adopt_synced_folder, delete_folder, get_syncable_folder_data, on_action_button_click,
+    on_command, on_tab_group_removed, save_state, SaveStateRecord, SyncableEnvelope, SyncableState,
+};
 // B355 RSS-provider family: four names flat re-exported (unique
 // repo-wide); `options` (Q1893) is NOT flat — it collides at the
 // zen::live_folders glob level with the live_folder stub `options`
