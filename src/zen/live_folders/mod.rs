@@ -33,6 +33,17 @@ pub use live_folder::*;
 // namespace) / `get_syncable_folder_data` (Q1849) /
 // `adopt_synced_folder` (Q1850) plus the `SyncableState` /
 // `SyncableEnvelope` carriers are flat (unique repo-wide).
+// B411 item-tail + charset-пара (live_folder.rs, через глоб выше):
+// `refresh` (Q1827) / `stop` (Q1829) / `fetch_live_folder` (Q1830) /
+// `sniff_charset` (Q1836) / `normalize_and_validate_encoding_label`
+// (Q1837) plus the `LiveFolderItems` carrier are flat (unique
+// repo-wide); the item-side `on_action_button_click` (Q1833 — the
+// l10n-attribute dispatcher) is NON-FLAT — the FLAT name is OWNED by
+// the B410 manager-side port (the explicit re-export below shadows
+// the live_folder glob — the B355/B398 glob-collision precedent);
+// canonical item-side path:
+// zen::live_folders::live_folder::on_action_button_click (the B401
+// handle_event / B410 observe pattern).
 pub use manager_ops::{
     adopt_synced_folder, delete_folder, get_syncable_folder_data, on_action_button_click,
     on_command, on_tab_group_removed, save_state, SaveStateRecord, SyncableEnvelope, SyncableState,

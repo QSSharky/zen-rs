@@ -48,16 +48,11 @@ fn run(
     log: &Rc<RefCell<Vec<String>>>,
 ) {
     let log_dispatch = Rc::clone(log);
-    on_action_button_click(
-        action,
-        l10n,
-        map,
-        &|f: &LiveFolder, l: Option<&str>| {
-            log_dispatch
-                .borrow_mut()
-                .push(format!("abc:{}:{}", f.id, l.unwrap_or("<null>")));
-        },
-    );
+    on_action_button_click(action, l10n, map, &|f: &LiveFolder, l: Option<&str>| {
+        log_dispatch
+            .borrow_mut()
+            .push(format!("abc:{}:{}", f.id, l.unwrap_or("<null>")));
+    });
 }
 
 #[test]
@@ -146,7 +141,10 @@ fn purity_repeated_calls_identical() {
     let map = map_with(&["f1"]);
     run(Some("f1"), Some("x"), &map, &log);
     run(Some("f1"), Some("x"), &map, &log);
-    assert_eq!(*log.borrow(), vec!["abc:f1:x".to_string(), "abc:f1:x".to_string()]);
+    assert_eq!(
+        *log.borrow(),
+        vec!["abc:f1:x".to_string(), "abc:f1:x".to_string()]
+    );
 }
 
 #[test]

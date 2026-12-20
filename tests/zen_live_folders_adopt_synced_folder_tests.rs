@@ -114,7 +114,12 @@ fn unit_has_gate_early_return() {
     // BEFORE the registry read (D1/D7 — registry 0 calls).
     let h = Harness::new();
     let mut map = map_with(&["dup"]);
-    h.run("dup", Some("rss"), Some(FolderStateValues::default()), &mut map);
+    h.run(
+        "dup",
+        Some("rss"),
+        Some(FolderStateValues::default()),
+        &mut map,
+    );
     assert!(h.log.borrow().is_empty());
     assert_eq!(map.len(), 1);
     assert!(h.ctor_states.borrow().is_empty());
@@ -126,7 +131,12 @@ fn unit_registry_missing_returns() {
     // ctor-gate; 0 constructs, map unchanged (D2).
     let h = Harness::new();
     let mut map = map_with(&[]);
-    h.run("new1", Some("unknown"), Some(FolderStateValues::default()), &mut map);
+    h.run(
+        "new1",
+        Some("unknown"),
+        Some(FolderStateValues::default()),
+        &mut map,
+    );
     assert_eq!(*h.log.borrow(), vec!["reg:unknown".to_owned()]);
     assert_eq!(map.len(), 0);
 }
@@ -228,7 +238,12 @@ fn edge_empty_state_passes_gate() {
     // carrier) passes the gate → the construction fires.
     let h = Harness::new();
     let mut map = map_with(&[]);
-    h.run("f7", Some("rss"), Some(FolderStateValues::default()), &mut map);
+    h.run(
+        "f7",
+        Some("rss"),
+        Some(FolderStateValues::default()),
+        &mut map,
+    );
     assert_eq!(map.len(), 1);
     assert!(h.log.borrow().contains(&"ctor:7:f7".to_owned()));
 }
@@ -239,7 +254,12 @@ fn behavioral_start_receives_inserted_folder() {
     // the INSERTED folder (D8 — the id matches the map key).
     let h = Harness::new();
     let mut map = map_with(&[]);
-    h.run("f5", Some("rss"), Some(FolderStateValues::default()), &mut map);
+    h.run(
+        "f5",
+        Some("rss"),
+        Some(FolderStateValues::default()),
+        &mut map,
+    );
     assert!(map.contains_key("f5"));
     let start_entry = h
         .log
@@ -256,7 +276,12 @@ fn behavioral_save_state_is_last() {
     // JS :246 — saveState() closes the body (D9 — the log tail).
     let h = Harness::new();
     let mut map = map_with(&[]);
-    h.run("f6", Some("rss"), Some(FolderStateValues::default()), &mut map);
+    h.run(
+        "f6",
+        Some("rss"),
+        Some(FolderStateValues::default()),
+        &mut map,
+    );
     let log = h.log.borrow();
     assert_eq!(log.last().map(String::as_str), Some("save-state"));
 }
@@ -267,8 +292,18 @@ fn purity_second_call_has_gated() {
     // first call inserted it — D1 leg): ctor stays ×1.
     let h = Harness::new();
     let mut map = map_with(&[]);
-    h.run("f1", Some("rss"), Some(FolderStateValues::default()), &mut map);
-    h.run("f1", Some("rss"), Some(FolderStateValues::default()), &mut map);
+    h.run(
+        "f1",
+        Some("rss"),
+        Some(FolderStateValues::default()),
+        &mut map,
+    );
+    h.run(
+        "f1",
+        Some("rss"),
+        Some(FolderStateValues::default()),
+        &mut map,
+    );
     assert_eq!(h.ctor_states.borrow().len(), 1);
     assert_eq!(map.len(), 1);
 }
@@ -279,7 +314,12 @@ fn security_id_verbatim_key() {
     // contract): a spaced id lands as the exact map key.
     let h = Harness::new();
     let mut map = map_with(&[]);
-    h.run(" spaced ", Some("rss"), Some(FolderStateValues::default()), &mut map);
+    h.run(
+        " spaced ",
+        Some("rss"),
+        Some(FolderStateValues::default()),
+        &mut map,
+    );
     assert!(map.contains_key(" spaced "));
     assert_eq!(map.len(), 1);
 }

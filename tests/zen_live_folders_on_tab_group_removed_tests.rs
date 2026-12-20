@@ -87,7 +87,10 @@ fn purity_repeated_calls_identical() {
     run(true, "a", &log);
     run(false, "b", &log);
     run(true, "a", &log);
-    assert_eq!(*log.borrow(), vec!["del:a".to_string(), "del:a".to_string()]);
+    assert_eq!(
+        *log.borrow(),
+        vec!["del:a".to_string(), "del:a".to_string()]
+    );
 }
 
 #[test]

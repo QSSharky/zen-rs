@@ -58,9 +58,7 @@ fn run(
         map,
         id,
         &|_f: &LiveFolder| {
-            log_serialize
-                .borrow_mut()
-                .push("serialize".to_owned());
+            log_serialize.borrow_mut().push("serialize".to_owned());
             SyncableState {
                 last_fetched: Some(555),
                 last_error_id: Some("err-1".to_owned()),
@@ -139,7 +137,10 @@ fn behavioral_seam_order_serialize_before_type() {
     let log = Rc::new(RefCell::new(Vec::new()));
     let map = map_with(&[("f1", "rss")]);
     let _ = run(&map, "f1", &log);
-    assert_eq!(*log.borrow(), vec!["serialize".to_owned(), "type".to_owned()]);
+    assert_eq!(
+        *log.borrow(),
+        vec!["serialize".to_owned(), "type".to_owned()]
+    );
 }
 
 #[test]

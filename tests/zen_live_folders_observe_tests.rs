@@ -61,7 +61,10 @@ fn unit_wake_notification_stop_before_start_single() {
     let log = Rc::new(RefCell::new(Vec::new()));
     let map = map_with(&["solo"]);
     run("wake_notification", &map, &log);
-    assert_eq!(*log.borrow(), vec!["stop:solo".to_string(), "start:solo".to_string()]);
+    assert_eq!(
+        *log.borrow(),
+        vec!["stop:solo".to_string(), "start:solo".to_string()]
+    );
 }
 
 #[test]
@@ -95,7 +98,12 @@ fn edge_unknown_topic_silent() {
     // (O2: "other-topic"/""/"Wake_Notification" → 0 calls).
     let log = Rc::new(RefCell::new(Vec::new()));
     let map = map_with(&["a"]);
-    for topic in ["other-topic", "", "Wake_Notification", "wake_notification_x"] {
+    for topic in [
+        "other-topic",
+        "",
+        "Wake_Notification",
+        "wake_notification_x",
+    ] {
         run(topic, &map, &log);
     }
     assert!(log.borrow().is_empty());
@@ -132,7 +140,10 @@ fn unit_seam_call_counts() {
     run("wake_notification", &map, &log);
     let entries = log.borrow();
     assert_eq!(entries.iter().filter(|e| e.starts_with("stop:")).count(), 3);
-    assert_eq!(entries.iter().filter(|e| e.starts_with("start:")).count(), 3);
+    assert_eq!(
+        entries.iter().filter(|e| e.starts_with("start:")).count(),
+        3
+    );
 }
 
 #[test]
