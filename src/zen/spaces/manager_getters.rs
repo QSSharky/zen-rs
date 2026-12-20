@@ -2547,3 +2547,463 @@ pub fn prepare_new_workspace(
         select_empty_tab();
     }
 }
+
+/// Clean-room carrier: the workspace-change options object
+/// (`{ onInit, alwaysChange, whileScrolling }` — the
+/// `#performWorkspaceChange` destructuring at
+/// `ZenSpaceManager.mjs:2019-2021`; every observed tail element is
+/// ONE such object — :962 `{ onInit: true }`, :1978
+/// `{ alwaysChange: true }`, the rest pass NO tail — the VARIADIC
+/// `...args` models as a slice; the JS destructures ONLY the first
+/// element (the extra elements are ignored — QUIRK recorded, the
+/// B404 probe CW6). The B403 `EmptyTabOptions` precedent: the port
+/// BUILDS the object and the seam receives it (the B115/B118
+/// literal precedent). NAMING DIVERGENCE from the Q2724 tail
+/// convention (`&[u64]` opaque handles): Q2726's call sites :962
+/// and :1978 PASS real options objects — the structured carrier
+/// wins for faithfulness (Q2725 builds `{ alwaysChange: true }`
+/// VERBATIM); the host adapts the Q2724 seam at integration.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WorkspaceChangeOptions {
+    pub on_init: bool,
+    pub always_change: bool,
+    pub while_scrolling: bool,
+}
+
+/// Clean-room port: the workspace switcher (`changeWorkspace(workspace,
+/// ...args)`, `src/zen/spaces/ZenSpaceManager.mjs:1984-2006`, Q2726 —
+/// size 23): the `workspaceEnabled` gate returns the input UNCHANGED
+/// (probe CW1 — zero side effects); the enabled leg: `finishSwitchAnimations()`
+/// (the Q2727 DONE port — the DIRECT call; the context animation list is
+/// a host-side snapshot — the port doc at :896 names this port the
+/// consumer), `await this.#currentSpaceSwitchContext.promise` +
+/// `Promise.withResolvers` + the context reset (HOST-SIDE — the
+/// sequential-chain convention, the `observer_function` Q2633 precedent),
+/// `#inChangingWorkspace = true`, the try-leg (`log` + the awaited
+/// `#performWorkspaceChange` + `updateWorkspacesChangeContextMenu`), the
+/// catch-leg (`console.error("gZenWorkspaces: Error changing workspace",
+/// e)` — probe CW3/CW4), `#inChangingWorkspace = false`, `resolve()`
+/// (HOST-SIDE), `return workspace` (the passthrough — BOTH the gate leg
+/// and the tail leg return the input — probe CW1/CW2). The `log` seam
+/// mirrors the call-site shape `("Changing workspace to",
+/// workspace?.uuid)` — the uuid leg is `None` for the undefined
+/// workspace (probe CW5 — NO workspace gate; the optional chaining
+/// yields undefined). The perform/update seams return `Result` (the
+/// JS throw legs — the manager_getters.rs:392 `load_workspaces`
+/// Result-seam precedent); a perform rejection SKIPS the update call
+/// (probe CW3). The `set_in_changing_workspace` seam is `FnMut` —
+/// EXACTLY TWO calls on the enabled leg (true then false — probe CW8),
+/// ZERO on the gate leg. QUIRKS (recorded, NOT fixed): (1) the log
+/// call sits INSIDE the JS try but `console.debug` is non-throwing —
+/// the port models log as an infallible seam; (2) the tail is EMPTY
+/// at :1583/:2894/:2974/:3175/:3247 — the options objects at :962
+/// and :1978 are host-built handles; (3) the context reset + `resolve()`
+/// ordering relative to the port body is host-owned (the awaits).
+/// The 10-argument fan-out — the B090 / tracker_ops.rs:91
+/// `#[allow(clippy::too_many_arguments)]` precedent. Probes
+/// b404_probe.js CW1-CW9.
+#[allow(clippy::too_many_arguments)]
+pub fn change_workspace(
+    workspace: Option<Workspace>,
+    workspace_enabled: bool,
+    args: &[WorkspaceChangeOptions],
+    animations: &[u64],
+    complete_animation: impl Fn(u64),
+    mut set_in_changing_workspace: impl FnMut(bool),
+    log: impl FnOnce(&str, Option<&str>),
+    perform_workspace_change: impl FnOnce(
+        Option<&Workspace>,
+        &[WorkspaceChangeOptions],
+    ) -> Result<(), String>,
+    update_workspaces_change_context_menu: impl FnOnce() -> Result<(), String>,
+    log_error: impl FnOnce(&str, String),
+) -> Option<Workspace> {
+    // JS :1985-1987 — if (!this.workspaceEnabled) { return workspace; }
+    if !workspace_enabled {
+        return workspace;
+    }
+    // JS :1988 — this.finishSwitchAnimations();
+    finish_switch_animations(animations, complete_animation);
+    // JS :1989 — await this.#currentSpaceSwitchContext.promise;
+    // JS :1990-1994 — Promise.withResolvers + context reset — HOST-SIDE.
+    // JS :1995 — this.#inChangingWorkspace = true;
+    set_in_changing_workspace(true);
+    // JS :1996-2003 — try { ... } catch (e) { console.error(...); }
+    // JS :1997 — this.log("Changing workspace to", workspace?.uuid);
+    let ws_uuid = workspace.as_ref().map(|w| w.uuid.as_str());
+    log("Changing workspace to", ws_uuid);
+    // JS :1998 — await this.#performWorkspaceChange(workspace, ...args);
+    // (the Q2730 NS row — the seam; the Result models the JS throw.)
+    // JS :1999 — this.updateWorkspacesChangeContextMenu();
+    // (the Q2753 NS row — the seam.)
+    match perform_workspace_change(workspace.as_ref(), args) {
+        Ok(()) => {
+            if let Err(e) = update_workspaces_change_context_menu() {
+                // JS :2001 — console.error("gZenWorkspaces: Error changing workspace", e);
+                log_error("gZenWorkspaces: Error changing workspace", e);
+            }
+        }
+        Err(e) => {
+            // JS :2001 — console.error("gZenWorkspaces: Error changing workspace", e);
+            log_error("gZenWorkspaces: Error changing workspace", e);
+        }
+    }
+    // JS :2004 — this.#inChangingWorkspace = false;
+    set_in_changing_workspace(false);
+    // JS :2005 — resolve(); — HOST-SIDE.
+    // JS :2006 — return workspace;
+    workspace
+}
+
+/// Clean-room port: the CLI workspace switcher
+/// (`changeWorkspaceFromCommandLine(workspaceMatch)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1958-1982`, Q2725 — size 25):
+/// the EARLY resolve (`resolveWorkspaceFromCLIString` — the Q2680 DONE
+/// port behind an opaque `FnMut` seam — the family convention: the
+/// second resolve call at :1970-1971 makes it MULTI-CALL — the
+/// welcome_ops precedent), `movedEarly = !!early && early.uuid !==
+/// this.activeWorkspace` (probe CLI1), the early `activeWorkspace`
+/// write through the VALIDATING setter (`:740-754` — unknown uuid
+/// falls back to `spaces[0]?.uuid || ""`, same value no-ops,
+/// `privateWindowOrDisabled` skips the prefs write — HOST-SIDE, the
+/// seam carries the intent), `await this.promiseInitialized`
+/// (HOST-SIDE — between the write and the re-resolve), the lazy
+/// `early ?? resolve(...)` re-resolve (probe CLI3/CLI5 — the second
+/// call fires ONLY when early is null), the null gate (:1972-1974),
+/// then the TWO switch legs: `movedEarly` → `changeWorkspace(workspace,
+/// { alwaysChange: true })` — the options object built VERBATIM
+/// (probe CLI1/CLI6); ELSE `workspace.uuid !== this.activeWorkspace` →
+/// `changeWorkspaceWithID(workspace.uuid)` — fire-and-forget (probe
+/// CLI3). KEY STRUCTURAL FACT (probe CLI6/CLI8 — the probe corrected
+/// the initial pin): the else-if leg is reachable ONLY when
+/// `movedEarly` is false — which for a non-null early means
+/// `early.uuid === activeWorkspace` (then the else-if compares the
+/// SAME value → false → no call); so `changeWorkspaceWithID` fires
+/// ONLY via the re-resolve leg with a differing uuid. The read2
+/// comparison uses the INPUT `active_workspace` — no write happened
+/// on that leg (probe CLI8). QUIRKS (recorded, NOT fixed): (1) the
+/// comment at :1959-1962 — the early write exists so the destination
+/// is active before the first await; (2) no return value — undefined
+/// on every leg; (3) the `await promiseInitialized` ordering is
+/// host-owned. NAMING: the `change_workspace` /
+/// `change_workspace_with_id` seam parameters SHADOW the same-named
+/// free fns — the `_should_show_tab` Q2747/B387 precedent (the ports
+/// never call the free fns; the seams are the JS delegates).
+pub fn change_workspace_from_command_line(
+    workspace_match: &str,
+    active_workspace: &str,
+    mut resolve_workspace_from_clistring: impl FnMut(&str) -> Option<CliWorkspaceCandidate>,
+    set_active_workspace: impl FnOnce(&str),
+    change_workspace: impl FnOnce(Option<CliWorkspaceCandidate>, &[WorkspaceChangeOptions]),
+    change_workspace_with_id: impl FnOnce(&str),
+) {
+    // JS :1963 — const early = this.resolveWorkspaceFromCLIString(workspaceMatch);
+    let early = resolve_workspace_from_clistring(workspace_match);
+    // JS :1964 — const movedEarly = !!early && early.uuid !== this.activeWorkspace;
+    let moved_early = early.as_ref().is_some_and(|w| w.uuid != active_workspace);
+    // JS :1965-1967 — if (movedEarly) { this.activeWorkspace = early.uuid; }
+    if moved_early {
+        if let Some(w) = early.as_ref() {
+            set_active_workspace(&w.uuid);
+        }
+    }
+    // JS :1969 — await this.promiseInitialized; — HOST-SIDE.
+    // JS :1970-1971 — const workspace = early ?? this.resolveWorkspaceFromCLIString(workspaceMatch);
+    let workspace = match early {
+        Some(w) => Some(w),
+        None => resolve_workspace_from_clistring(workspace_match),
+    };
+    // JS :1972-1974 — if (!workspace) { return; }
+    let workspace = match workspace {
+        Some(w) => w,
+        None => return,
+    };
+    // JS :1975-1981 — the two switch legs (movedEarly FIRST).
+    if moved_early {
+        // JS :1977 — await this.changeWorkspace(workspace, { alwaysChange: true });
+        change_workspace(
+            Some(workspace),
+            &[WorkspaceChangeOptions {
+                on_init: false,
+                always_change: true,
+                while_scrolling: false,
+            }],
+        );
+    } else if workspace.uuid != active_workspace {
+        // JS :1980 — await this.changeWorkspaceWithID(workspace.uuid);
+        change_workspace_with_id(&workspace.uuid);
+    }
+    // (no return statement — undefined on every leg.)
+}
+
+/// Clean-room carrier: one tab's position input for `fix_tab_positions`
+/// — the `id` handle, the `group_chain` (the tab's group walk,
+/// INNERMOST-FIRST: `chain[0]` = `tab.group`, `chain[n-1]` = the
+/// outermost — the host flattens the DOM `.group` walk; the JS
+/// recursion discovers the chain dynamically), and the
+/// `zen-empty-tab` attribute presence (`hasAttribute`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TabPositionInput {
+    pub id: u64,
+    pub group_chain: Vec<u64>,
+    pub zen_empty_tab: bool,
+}
+
+/// Clean-room carrier: one tab's computed positions — `index` (the
+/// `_index` assignment, ALWAYS made — `tPos++`) and `p_pos` (the
+/// `_pPos` assignment — `None` when the `zen-empty-tab` attribute is
+/// present; the JS leaves the property UNTOUCHED then).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TabPositionResult {
+    pub tab_id: u64,
+    pub index: i64,
+    pub p_pos: Option<i64>,
+}
+
+/// Clean-room carrier: one group's computed `_pPos` assignment
+/// (first-encounter wins; the order = the assignment order across
+/// the whole loop — the host applies them in order).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct GroupPositionResult {
+    pub group_id: u64,
+    pub p_pos: i64,
+}
+
+/// Clean-room carrier: the `fix_tab_positions` outcome — the tab
+/// assignments (in tab order) + the group assignments (in
+/// assignment order).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FixTabPositionsOutcome {
+    pub tabs: Vec<TabPositionResult>,
+    pub groups: Vec<GroupPositionResult>,
+}
+
+/// Clean-room port: the folder-recursion helper (`recurseFolder(tab)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:2115-2123`, Q2733 — size 9 —
+/// the NESTED arrow inside `#fixTabPositions`; the queue row is
+/// UNIQUE — the named free-fn port flips it, the Q0602-Q0605
+/// lambda-cluster SKIP precedent NOT needed). The JS recursion is
+/// POST-ORDER: `recurseFolder(X)` first recurses into `X.group`,
+/// THEN assigns `X.group._pPos` — for a tab's chain `[G, H]`
+/// (G = the direct group, H = G.group) the H assignment happens in
+/// the `recurseFolder(G)` frame FIRST, the G assignment in the
+/// `recurseFolder(tab)` frame SECOND — OUTERMOST FIRST (probe RF1:
+/// chain `[10, 20, 30]` assigns I=30, H=20, G=10). The port models
+/// the host-flattened chain: iterate it in REVERSE (outermost
+/// first); `used_groups` + `p_pos` are the closure state passed
+/// explicitly (`&mut` — the shared-across-tabs semantics: first
+/// encounter wins, probe RF2; the continuation, probe RF3). The
+/// assignment VALUE is the pre-increment `pPos` (`_pPos = pPos++`).
+/// QUIRKS (recorded, NOT fixed): (1) the chain flattening is a
+/// host-side DOM walk (the JS recursion discovers it per level);
+/// (2) the group `_pPos` writes are host-applied from the returned
+/// assignments (the JS mutates the group objects in place).
+pub fn recurse_folder(
+    chain: &[u64],
+    used_groups: &mut Vec<u64>,
+    p_pos: &mut i64,
+) -> Vec<GroupPositionResult> {
+    let mut assignments: Vec<GroupPositionResult> = Vec::new();
+    // JS :2116-2122 — the post-order walk, outermost first.
+    for id in chain.iter().rev() {
+        // JS :2118 — if (!usedGroups.has(tab.group.id)) {
+        if !used_groups.contains(id) {
+            // JS :2119 — usedGroups.add(tab.group.id);
+            used_groups.push(*id);
+            // JS :2120 — tab.group._pPos = pPos++;
+            assignments.push(GroupPositionResult {
+                group_id: *id,
+                p_pos: *p_pos,
+            });
+            *p_pos += 1;
+        }
+    }
+    assignments
+}
+
+/// Clean-room port: the tab-position fixer (`#fixTabPositions()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:2105-2131`, Q2732 — size 27 —
+/// the PRIVATE method; the issue-10157 comment at :2106 recorded):
+/// the `tabContainer` presence gate fires `_invalidateCachedTabs()`
+/// BEFORE the positions (probe FP1/FP2 — the seam + the bool gate);
+/// `gBrowser.tabs` is the host-side snapshot (the parameter); the
+/// shared state — `usedGroups` Set + `tPos`/`pPos` counters —
+/// spans the WHOLE loop; per tab: `recurseFolder(tab)` (the Q2733
+/// port — the group assignments flow into the outcome FIRST), then
+/// `_index = tPos++` (EVERY tab — probe FP9), then `_pPos = pPos++`
+/// ONLY for the non-`zen-empty-tab` tabs (probe FP4/FP5). The
+/// interleaving (groups consume `pPos` BEFORE the tab's own `_pPos`
+/// — probe FP8) and the mixed multi-tab order (probe FP10) are
+/// pinned. The value-out convention (the B403 precedent): the
+/// assignments are RETURNED (the host applies them to the live tab
+/// objects) — NO `&mut` carrier. QUIRKS (recorded, NOT fixed): (1)
+/// `_index` is used for the session store, not for folders (the
+/// :2113 comment); (2) the `usedGroups` Set membership is a
+/// `Vec::contains` scan (order-independent — behaviourally equal);
+/// (3) the group `_pPos` assignment order across tabs follows the
+/// tab order (probe FP10). The `t_pos` counter mirrors the JS
+/// `tab._index = tPos++` post-increment VERBATIM (the increment is
+/// interleaved with the group recursion — NOT a plain iteration
+/// index) — the selector_ops.rs:784
+/// `#[allow(clippy::explicit_counter_loop)]` precedent.
+#[allow(clippy::explicit_counter_loop)]
+pub fn fix_tab_positions(
+    tabs: &[TabPositionInput],
+    has_tab_container: bool,
+    invalidate_cached_tabs: impl FnOnce(),
+) -> FixTabPositionsOutcome {
+    // JS :2107-2109 — if (this.tabContainer) { this.tabContainer._invalidateCachedTabs(); }
+    if has_tab_container {
+        invalidate_cached_tabs();
+    }
+    // JS :2111 — const tabs = gBrowser.tabs; — HOST-SIDE snapshot.
+    // JS :2112 — const usedGroups = new Set();
+    let mut used_groups: Vec<u64> = Vec::new();
+    // JS :2113 — let tPos = 0; // _index is used for the session store
+    // JS :2114 — let pPos = 0; // _pPos is used for the pinned tabs manager
+    let mut t_pos: i64 = 0;
+    let mut p_pos: i64 = 0;
+    let mut tab_results: Vec<TabPositionResult> = Vec::new();
+    let mut group_results: Vec<GroupPositionResult> = Vec::new();
+    for tab in tabs {
+        // JS :2124 — recurseFolder(tab);
+        group_results.extend(recurse_folder(
+            &tab.group_chain,
+            &mut used_groups,
+            &mut p_pos,
+        ));
+        // JS :2125 — tab._index = tPos++;
+        let index = t_pos;
+        t_pos += 1;
+        // JS :2126-2128 — if (!tab.hasAttribute("zen-empty-tab")) {
+        //                    tab._pPos = pPos++;
+        //                  }
+        let p = if tab.zen_empty_tab {
+            None
+        } else {
+            let v = p_pos;
+            p_pos += 1;
+            Some(v)
+        };
+        tab_results.push(TabPositionResult {
+            tab_id: tab.id,
+            index,
+            p_pos: p,
+        });
+    }
+    FixTabPositionsOutcome {
+        tabs: tab_results,
+        groups: group_results,
+    }
+}
+
+/// Clean-room carrier: one tab's selection facts for
+/// `on_before_tab_select` — the `handle` (the tab identity for the
+/// glance seam), the `zen-workspace-id` attribute value (`None` =
+/// the attribute MISSING — `getAttribute` returns null), and the
+/// `zen-empty-tab` / `zen-essential` attribute presences
+/// (`hasAttribute`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TabSelectFacts {
+    pub handle: u64,
+    pub zen_workspace_id: Option<String>,
+    pub has_zen_empty_tab: bool,
+    pub has_zen_essential: bool,
+}
+
+/// Clean-room port: the pre-selection workspace guard
+/// (`onBeforeTabSelect(aTab)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:2607-2626`, Q2746 — size 20):
+/// the gate `#inChangingWorkspace || !aTab` → false (probe BS1/BS2 —
+/// the `!aTab` falsy leg covers null/undefined); the `tabSpace`
+/// TRUTHINESS gate — the `""` attribute value is FALSY, behaving
+/// like a missing attribute (probe BS4 — QUIRK); the strict
+/// `tabSpace !== this.activeWorkspace` comparison (probe BS5); the
+/// `zen-empty-tab` / `zen-essential` exclusions (probe BS6/BS7);
+/// then the side-effect triple in JS order: the glance call
+/// (`gZenGlanceManager.getTabOrGlanceParent` — the Q1296 DONE port
+/// is cross-module with an incompatible Tab type — the opaque
+/// `FnOnce(u64) -> u64` handle seam; probe BS9), the
+/// `lastSelectedWorkspaceTabs[tabSpace] = <glance>` map write (the
+/// `remember_last_selected` seam — the property is host state, 0
+/// queue rows; the seam keeps the JS ORDER inside the port — the
+/// write precedes the switch call), the `changeWorkspaceWithID(tabSpace)`
+/// fire-and-forget (probe BS8/BS10 — the exact string); the return
+/// value `true` (probe BS8) / `false` (all gate legs). QUIRKS
+/// (recorded, NOT fixed): (1) the `""` truthiness quirk; (2) the
+/// `changeWorkspaceWithID` call is NOT awaited (fire-and-forget —
+/// the async prefix `getWorkspaceFromId` runs synchronously); (3)
+/// the comment at :2609-2611 — the checks are skipped mid-switch.
+pub fn on_before_tab_select(
+    in_changing_workspace: bool,
+    a_tab: Option<&TabSelectFacts>,
+    active_workspace: &str,
+    get_tab_or_glance_parent: impl FnOnce(u64) -> u64,
+    remember_last_selected: impl FnOnce(&str, u64),
+    change_workspace_with_id: impl FnOnce(&str),
+) -> bool {
+    // JS :2608-2612 — if (this.#inChangingWorkspace || !aTab) { return false; }
+    let tab = match a_tab {
+        Some(t) if !in_changing_workspace => t,
+        _ => return false,
+    };
+    // JS :2613 — const tabSpace = aTab.getAttribute("zen-workspace-id");
+    // JS :2614-2618 — if (tabSpace && tabSpace !== this.activeWorkspace &&
+    //                   !aTab.hasAttribute("zen-empty-tab") &&
+    //                   !aTab.hasAttribute("zen-essential")) {
+    // (the `tabSpace &&` TRUTHINESS — the "" value is falsy, probe BS4.)
+    let space = match tab.zen_workspace_id.as_deref() {
+        Some(s)
+            if !s.is_empty()
+                && s != active_workspace
+                && !tab.has_zen_empty_tab
+                && !tab.has_zen_essential =>
+        {
+            s
+        }
+        _ => return false,
+    };
+    // JS :2619-2620 — this.lastSelectedWorkspaceTabs[tabSpace] =
+    //                   gZenGlanceManager.getTabOrGlanceParent(aTab);
+    let glance = get_tab_or_glance_parent(tab.handle);
+    remember_last_selected(space, glance);
+    // JS :2621 — this.changeWorkspaceWithID(tabSpace); — fire-and-forget.
+    change_workspace_with_id(space);
+    // JS :2622 — return true;
+    true
+}
+
+/// Clean-room port: the keyboard workspace switcher
+/// (`shortcutSwitchTo(index)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:3441-3449`, Q2777 — size 9):
+/// `getWorkspaces()` is the host-side snapshot (the parameter — the
+/// B403 live-collection convention); the bounds guard
+/// `index >= workspaces.length || index < 0` → early return (probe
+/// SS2/SS3/SS4 — the house guard pattern at manager_getters.rs:1822
+/// checks the negative leg FIRST so the `as usize` cast is
+/// clippy-safe — the `||` commutativity keeps the semantics); the
+/// switch leg `await this.changeWorkspace(workspaceToSwitch)` — NO
+/// tail args at this call site (the empty slice; probe SS1/SS5 —
+/// the exact element) — the result DISCARDED (the JS returns
+/// undefined on BOTH legs — probe SS7). QUIRKS (recorded, NOT
+/// fixed): (1) the NaN quirk — a JS `NaN` index passes BOTH
+/// comparisons (`NaN >= len` and `NaN < 0` are false) →
+/// `workspaces[NaN]` = undefined → `changeWorkspace(undefined)`
+/// (probe SS6 — a witness; UNREACHABLE from the shortcut source,
+/// the port models `i64`); (2) the comment at :3443 — the index may
+/// be out of bounds, in which case nothing happens.
+pub fn shortcut_switch_to<W>(
+    index: i64,
+    workspaces: &[W],
+    change_workspace: impl FnOnce(&W, &[WorkspaceChangeOptions]),
+) {
+    // JS :3442 — const workspaces = this.getWorkspaces(); — HOST snapshot.
+    // JS :3444-3446 — if (index >= workspaces.length || index < 0) { return; }
+    if index < 0 || index as usize >= workspaces.len() {
+        return;
+    }
+    // JS :3448 — const workspaceToSwitch = workspaces[index];
+    // JS :3449 — await this.changeWorkspace(workspaceToSwitch);
+    change_workspace(&workspaces[index as usize], &[]);
+    // (no return statement — undefined on both legs.)
+}
