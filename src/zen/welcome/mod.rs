@@ -16,7 +16,8 @@ pub use startup::{
 };
 pub use welcome_ops::{
     back, back_button, buttons_container, clear_browser_elements, clone_engine, content,
-    content_container, current_page, get_default_engine, get_engine_by_name, get_engines,
-    get_motion, init_specific_engine, next, parse_xul, set_default_engine, skip, text_container,
-    AdBlockerState, ClonedEngine, EngineFields,
+    content_container, create_option, current_page, get_default_engine, get_engine_by_name,
+    get_engines, get_motion, init_specific_engine, next, parse_xul, set_default_engine, skip,
+    text_container, AdBlockerState, ClonedEngine, EngineFields, OptionArgs, OptionNode,
+    OptionRender,
 };

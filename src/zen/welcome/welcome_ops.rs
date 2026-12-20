@@ -442,3 +442,171 @@ pub fn set_default_engine(cloned: &ClonedEngine, set_default: impl FnOnce(u64)) 
     // );
     set_default(cloned.original_engine);
 }
+
+// ---------------------------------------------------------------------------
+// B414 (2026-12-21): createOption (ZenWelcome.mjs:151-176, Q3143 — size
+// 26, SYNC, nested private fn). Clean-room; no original code copied.
+// ---------------------------------------------------------------------------
+
+/// Input carrier for [`create_option`] — the destructured
+/// `{ id, group, checked, l10n, text, extra }` parameter (`:151`).
+/// The OPTIONAL legs mirror the JS `undefined` domain with `None`
+/// (the B330 `EngineFields` precedent). Probe b414_probe.js CO1-CO10.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OptionArgs<'a> {
+    /// JS key `"id"` — VERBATIM (rides into the label `for` attr AND
+    /// the input `id` prop — both legs, probe CO1/CO2).
+    pub id: &'a str,
+    /// JS key `"group"` — VERBATIM (the input `name` prop).
+    pub group: &'a str,
+    /// JS key `"checked"` — the `!!checked` coercion input; `None`
+    /// mirrors `undefined` (the FALSY leg — `!!undefined` is `false`,
+    /// probe CO2).
+    pub checked: Option<bool>,
+    /// JS key `"l10n"` — the `if (l10n)` truthiness input. `None`
+    /// mirrors `undefined`/absent; the EMPTY string is FALSY TOO (the
+    /// JS string truthiness — the B344 FC6 family; probe CO7).
+    pub l10n: Option<&'a str>,
+    /// JS key `"text"` — the `textContent = text` leg value; `None`
+    /// mirrors `undefined` (the unreachable-domain QUIRK — the port
+    /// records the empty string, the B344 `unwrap_or_default`
+    /// precedent; the DOM-side stringification of `undefined` is
+    /// HOST-side business — probe CO9).
+    pub text: Option<&'a str>,
+    /// JS key `"extra"` — the appended child; the OPAQUE host-built
+    /// handle (the `createIconWrapper`/`iconWrapper` element — the
+    /// B238 u64 precedent; an element is ALWAYS truthy, so the
+    /// presence IS the leg); `None` mirrors `undefined`/`null` (the
+    /// falsy leg — probe CO4/CO5).
+    pub extra: Option<u64>,
+}
+
+/// One recorded node of the [`create_option`] label tree (decision 6 —
+/// the downloads.rs `RenderNode` form, welcome-local): the port
+/// RECORDS the element tree as data; the HOST wires the real DOM
+/// (the port never builds DOM).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OptionNode {
+    /// Element: tag + attrs (name, value — INSERTION order, the JS
+    /// assignment order — the mirror keeps it) + children.
+    Element {
+        /// The tag name (VERBATIM — the B227 constant precedent).
+        tag: &'static str,
+        /// The attrs in assignment order; the values are the
+        /// interpolated strings (the static literals VERBATIM).
+        attrs: Vec<(&'static str, String)>,
+        /// The children in append order (empty for a leaf).
+        children: Vec<OptionNode>,
+    },
+    /// The recorded `extra` child — the OPAQUE host-built handle (the
+    /// `if (extra)` truthy leg; the B238 u64 precedent).
+    Extra(u64),
+    /// The recorded `textContent` leg — the DOM `el.textContent = text`
+    /// REPLACES the children with ONE text node, so the child-model is
+    /// the equivalent (the B343 `RenderNode::Text` precedent).
+    Text(String),
+}
+
+/// The [`create_option`] result — the label tree + the recorded
+/// `input.checked` property leg. `checked` rides as the SIBLING FIELD
+/// (the B344 `disabled` precedent): `checked` is NOT a reflected
+/// attribute (the dirty flag), so the tree carries the input element
+/// and the carrier carries the coerced boolean.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OptionRender {
+    /// The label descriptor tree (the whole structure).
+    pub node: OptionNode,
+    /// The `input.checked = !!checked` coerced truthiness (the
+    /// `unwrap_or(false)` — probe CO2/CO3).
+    pub checked: bool,
+}
+
+/// Clean-room port: the welcome-page option builder (`createOption`,
+/// `src/zen/welcome/ZenWelcome.mjs:151-176`, Q3143 — size 26, SYNC,
+/// nested private fn). Builds the `label` tree: the label (class
+/// VERBATIM + the `for` attr) with the children IN APPEND ORDER
+/// `[input, radio-span, (extra), label-span]` (probe CO4/CO5). The
+/// legs: (1) the input PROPS `type`/`id`/`name` (reflected — they ride
+/// as attrs; the assignment ORDER is the mirror) + the `checked`
+/// PROP (the dirty flag — the sibling field, the B344 `disabled`
+/// precedent); (2) the radio span (class VERBATIM
+/// `"zen-welcome-option-radio no-squircles"`); (3) the `extra` child
+/// ONLY when TRUTHY (the opaque handle — the B238 u64); (4) the label
+/// span (class VERBATIM `"zen-welcome-option-label"`) with the l10n
+/// leg (`document.l10n.setAttributes` — recorded as the `data-l10n-id`
+/// attr, the B344 declarative-form precedent — setAttributes SETS
+/// exactly that attribute) when `l10n` is TRUTHY (the EMPTY string is
+/// FALSY — the B344 FC6 family), else the `textContent = text` leg
+/// (the `None` → empty QUIRK, probe CO9). Probe b414_probe.js CO1-CO10.
+#[must_use]
+pub fn create_option(args: &OptionArgs<'_>) -> OptionRender {
+    // JS :152-154 — const label = document.createElement("label");
+    //     label.className = "zen-welcome-option";
+    //     label.setAttribute("for", id);
+    // (the label attrs are assembled at the return — :175.)
+    let mut children: Vec<OptionNode> = Vec::new();
+    // JS :155-159 — const input = document.createElement("input");
+    //     input.type = "radio";
+    //     input.id = id;
+    //     input.name = group;
+    //     input.checked = !!checked;   (the !! — the sibling field)
+    let checked = args.checked.unwrap_or(false);
+    children.push(OptionNode::Element {
+        tag: "input",
+        attrs: vec![
+            ("type", "radio".to_string()),
+            ("id", args.id.to_string()),
+            ("name", args.group.to_string()),
+        ],
+        children: vec![],
+    });
+    // JS :161-163 — const radio = document.createElement("span");
+    //     radio.className = "zen-welcome-option-radio no-squircles";
+    //     label.appendChild(radio);
+    children.push(OptionNode::Element {
+        tag: "span",
+        attrs: vec![("class", "zen-welcome-option-radio no-squircles".to_string())],
+        children: vec![],
+    });
+    // JS :164-166 — if (extra) { label.appendChild(extra); }
+    // (the element truthiness — the presence IS the leg.)
+    if let Some(handle) = args.extra {
+        children.push(OptionNode::Extra(handle));
+    }
+    // JS :167-173 — const labelText = document.createElement("span");
+    //     labelText.className = "zen-welcome-option-label";
+    //     if (l10n) {
+    //       document.l10n.setAttributes(labelText, l10n);
+    //     } else {
+    //       labelText.textContent = text;
+    //     }
+    match args.l10n {
+        // The JS string truthiness — the EMPTY string is FALSY (the
+        // B344 FC6 family — probe CO7).
+        Some(l10n) if !l10n.is_empty() => children.push(OptionNode::Element {
+            tag: "span",
+            attrs: vec![
+                ("class", "zen-welcome-option-label".to_string()),
+                ("data-l10n-id", l10n.to_string()),
+            ],
+            children: vec![],
+        }),
+        _ => children.push(OptionNode::Element {
+            tag: "span",
+            attrs: vec![("class", "zen-welcome-option-label".to_string())],
+            children: vec![OptionNode::Text(args.text.unwrap_or_default().to_string())],
+        }),
+    }
+    // JS :174-175 — label.appendChild(labelText); return label;
+    OptionRender {
+        node: OptionNode::Element {
+            tag: "label",
+            attrs: vec![
+                ("class", "zen-welcome-option".to_string()),
+                ("for", args.id.to_string()),
+            ],
+            children,
+        },
+        checked,
+    }
+}

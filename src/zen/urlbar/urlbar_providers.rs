@@ -370,3 +370,123 @@ pub fn label_for(
     // JS: return label;
     label
 }
+
+// ---------------------------------------------------------------------------
+// B414 (2026-12-21): getViewUpdate (ZenUBSidebarProvider.sys.mjs:166-184,
+// Q3117 — size 19, SYNC, PUBLIC method). Clean-room; no original code
+// copied.
+// ---------------------------------------------------------------------------
+
+/// Input carrier for [`get_view_update`] — the `result.payload` fields
+/// (:168-181). The port receives the EXTRACTED strings (the JS object
+/// would carry `undefined` through verbatim — the extraction is
+/// HOST-side business). Probe b414_probe.js VU1-VU9.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ViewUpdatePayload<'a> {
+    /// JS key `"icon"` — VERBATIM (the `img` src).
+    pub icon: &'a str,
+    /// JS key `"titleL10n"` — VERBATIM (the l10n id for the title).
+    pub title_l10n: &'a str,
+    /// JS key `"path"` — VERBATIM (the folder path text).
+    pub path: &'a str,
+    /// JS key `"userIcon"` — VERBATIM (the user-icon src).
+    pub user_icon: &'a str,
+}
+
+/// One recorded attribute value — the JS `attributes` object leg
+/// carries BOTH the string values (`src`, `dir`) AND the boolean
+/// `hidden` truthiness (:177/:181), so the value is tagged.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AttrValue {
+    /// The string value (rides VERBATIM).
+    Text(String),
+    /// The boolean value — the `!string` JS truthiness result
+    /// (the B236 family; the EMPTY string is FALSY — probe VU6/VU8).
+    Bool(bool),
+}
+
+/// One recorded part of the view update — the `textContent` leg + the
+/// `attributes` object (INSERTION order — the JS literal order — the
+/// mirror keeps it). `text_content` is `None` when the part carries
+/// NO textContent key (icon/userIcon — probe VU2/VU7).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ViewPart {
+    /// The `textContent` leg (the format-leg result or the verbatim
+    /// path; `None` = the key is absent).
+    pub text_content: Option<String>,
+    /// The `attributes` object in literal order (name, value).
+    pub attributes: Vec<(&'static str, AttrValue)>,
+}
+
+/// The [`get_view_update`] result — the four parts IN THE JS KEY ORDER
+/// `icon, titleStrong, path, userIcon` (:167-183 — the struct field
+/// order mirrors it; probe VU1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ViewUpdate {
+    /// JS key `"icon"` — VERBATIM.
+    pub icon: ViewPart,
+    /// JS key `"titleStrong"` — VERBATIM.
+    pub title_strong: ViewPart,
+    /// JS key `"path"` — VERBATIM.
+    pub path: ViewPart,
+    /// JS key `"userIcon"` — VERBATIM.
+    pub user_icon: ViewPart,
+}
+
+/// Clean-room port: the sidebar-result view update (`getViewUpdate`,
+/// `src/zen/urlbar/ZenUBSidebarProvider.sys.mjs:166-184`, Q3117 — size
+/// 19, SYNC, PUBLIC method). A PURE literal-builder: the four parts
+/// with their `textContent` + `attributes` legs. Leg (1) — icon: the
+/// `src` attr ONLY (NO textContent key). Leg (2) — titleStrong: the
+/// `textContent` = [`format_value_sync`] on `titleL10n` (the AMBIENT
+/// cross-file `formatValueSync` — `ZenUBGlobalActions.sys.mjs:347` —
+/// composed IN-CRATE, the [`label_for`] precedent; the seam rides
+/// through BOTH hops VERBATIM) + the `dir: "ltr"` attr. Leg (3) —
+/// path: the `textContent` = the verbatim path + the `dir: "ltr"` +
+/// the `hidden: !path` TRUTHINESS (the EMPTY string is FALSY — the
+/// B236 family; probe VU6). Leg (4) — userIcon: the `src` + the
+/// `hidden: !userIcon` truthiness (probe VU8). The format-leg result
+/// rides VERBATIM even when EMPTY (the leg is NOT re-checked — probe
+/// VU9). Probe b414_probe.js VU1-VU9.
+#[must_use]
+pub fn get_view_update(
+    payload: &ViewUpdatePayload<'_>,
+    l10n_format: impl FnOnce(&str) -> String,
+) -> ViewUpdate {
+    // JS :167 — return { icon: { attributes: { src: result.payload.icon } },
+    ViewUpdate {
+        icon: ViewPart {
+            text_content: None,
+            attributes: vec![("src", AttrValue::Text(payload.icon.to_string()))],
+        },
+        // JS :169-172 — titleStrong: { textContent: formatValueSync(
+        //     result.payload.titleL10n), attributes: { dir: "ltr" } },
+        title_strong: ViewPart {
+            text_content: Some(format_value_sync(payload.title_l10n, l10n_format)),
+            attributes: vec![("dir", AttrValue::Text("ltr".to_string()))],
+        },
+        // JS :173-176 — path: { textContent: result.payload.path,
+        //     attributes: { dir: "ltr", hidden: !result.payload.path } },
+        path: ViewPart {
+            text_content: Some(payload.path.to_string()),
+            attributes: vec![
+                ("dir", AttrValue::Text("ltr".to_string())),
+                // The JS string truthiness — !"" is true, so the
+                // hidden leg rides the EMPTY check DIRECTLY (the B236
+                // family; probe VU6).
+                ("hidden", AttrValue::Bool(payload.path.is_empty())),
+            ],
+        },
+        // JS :177-182 — userIcon: { attributes: { src: ...,
+        //     hidden: !result.payload.userIcon } },
+        user_icon: ViewPart {
+            text_content: None,
+            attributes: vec![
+                ("src", AttrValue::Text(payload.user_icon.to_string())),
+                // The JS string truthiness — !"" is true (B236 family;
+                // probe VU8).
+                ("hidden", AttrValue::Bool(payload.user_icon.is_empty())),
+            ],
+        },
+    }
+}
