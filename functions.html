@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1417</span> <span class="badge pending">NOT_STARTED 1416</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1423</span> <span class="badge pending">NOT_STARTED 1410</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -2301,7 +2301,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2635</td><td>log</td><td><span class="badge done">DONE</span></td><td>zen/spaces:219</td><td>219</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2636</td><td>afterLoadInit</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:226</td><td>226</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2637</td><td>selectEmptyTab</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:240</td><td>240</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2638</td><td>initializeEmptyTab</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:276</td><td>276</td><td>complex</td><td>-</td></tr>
+<tr><td>Q2638</td><td>initializeEmptyTab</td><td><span class="badge done">DONE</span></td><td>zen/spaces:276</td><td>276</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2639</td><td>activeWorkspaceStrip</td><td><span class="badge done">DONE</span></td><td>zen/spaces:295</td><td>295</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2640</td><td>pinnedTabsContainer</td><td><span class="badge done">DONE</span></td><td>zen/spaces:302</td><td>302</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2641</td><td>activeWorkspaceIndicator</td><td><span class="badge done">DONE</span></td><td>zen/spaces:309</td><td>309</td><td>easy</td><td>-</td></tr>
@@ -2325,7 +2325,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2659</td><td>beginSessionRestoreFragments</td><td><span class="badge done">DONE</span></td><td>zen/spaces:555</td><td>555</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2660</td><td>getSessionRestoreFragment</td><td><span class="badge done">DONE</span></td><td>zen/spaces:565</td><td>565</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2661</td><td>flushSessionRestoreFragments</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:579</td><td>579</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2662</td><td>sessionRestoreContainer</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:598</td><td>598</td><td>complex</td><td>-</td></tr>
+<tr><td>Q2662</td><td>sessionRestoreContainer</td><td><span class="badge done">DONE</span></td><td>zen/spaces:598</td><td>598</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2663</td><td>sessionRestoreAnchor</td><td><span class="badge done">DONE</span></td><td>zen/spaces:613</td><td>613</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2664</td><td>initializeWorkspaceNavigation</td><td><span class="badge done">DONE</span></td><td>zen/spaces:624</td><td>624</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2665</td><td>setupAppCommandHandlers</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:629</td><td>629</td><td>medium</td><td>-</td></tr>
@@ -2346,7 +2346,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2680</td><td>resolveWorkspaceFromCLIString</td><td><span class="badge done">DONE</span></td><td>zen/spaces:806</td><td>806</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2681</td><td>getWorkspaces</td><td><span class="badge done">DONE</span></td><td>zen/spaces:824</td><td>824</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2682</td><td>getWorkspacesForSessionStore</td><td><span class="badge done">DONE</span></td><td>zen/spaces:834</td><td>834</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2683</td><td>initializeWorkspaceBookmarks</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:848</td><td>848</td><td>medium</td><td>-</td></tr>
+<tr><td>Q2683</td><td>initializeWorkspaceBookmarks</td><td><span class="badge done">DONE</span></td><td>zen/spaces:848</td><td>848</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2684</td><td>restoreWorkspacesFromSessionStore</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:869</td><td>869</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2685</td><td>initializeWorkspaces</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:933</td><td>933</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2686</td><td>onWindowRestored</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:950</td><td>950</td><td>medium</td><td>-</td></tr>
@@ -2367,13 +2367,13 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2701</td><td>isWorkspaceActive</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1523</td><td>1523</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2702</td><td>getActiveWorkspace</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1527</td><td>1527</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2703</td><td>workspaceHasIcon</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1531</td><td>1531</td><td>easy</td><td>-</td></tr>
-<tr><td>Q2704</td><td>getWorkspaceIcon</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:1535</td><td>1535</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2704</td><td>getWorkspaceIcon</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1535</td><td>1535</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2705</td><td>shouldShowContainers</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1549</td><td>1549</td><td>complex</td><td>-</td></tr>
 <tr><td>Q2706</td><td>propagateWorkspaceData</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:1556</td><td>1556</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2707</td><td>propagateWorkspaces</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:1568</td><td>1568</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2708</td><td>reorderWorkspace</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1633</td><td>1633</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2709</td><td>openWorkspaceCreation</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:1670</td><td>1670</td><td>medium</td><td>-</td></tr>
-<tr><td>Q2710</td><td>unpinnedTabsInWorkspace</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:1706</td><td>1706</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2710</td><td>unpinnedTabsInWorkspace</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1706</td><td>1706</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2711</td><td>getClosableTabs</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:1722</td><td>1722</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2712</td><td>filter</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:1723</td><td>1723</td><td>medium</td><td>-</td></tr>
 <tr><td>Q2713</td><td>deleteAllUnpinnedTabsInWorkspace</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:1750</td><td>1750</td><td>medium</td><td>-</td></tr>
@@ -2384,7 +2384,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q2718</td><td>settleAdoptedTabs</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1845</td><td>1845</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2719</td><td>moveTabToWorkspace</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1855</td><td>1855</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2720</td><td>moveTabsToWorkspace</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:1859</td><td>1859</td><td>complex</td><td>-</td></tr>
-<tr><td>Q2721</td><td>prepareNewWorkspace</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/spaces:1914</td><td>1914</td><td>easy</td><td>-</td></tr>
+<tr><td>Q2721</td><td>prepareNewWorkspace</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1914</td><td>1914</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2722</td><td>addChangeListeners</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1932</td><td>1932</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2723</td><td>removeChangeListeners</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1944</td><td>1944</td><td>easy</td><td>-</td></tr>
 <tr><td>Q2724</td><td>changeWorkspaceWithID</td><td><span class="badge done">DONE</span></td><td>zen/spaces:1953</td><td>1953</td><td>easy</td><td>-</td></tr>
