@@ -10,6 +10,7 @@ pub mod manager_ops;
 pub mod parent_ops;
 pub mod selector_ops;
 pub mod share_dialog;
+pub mod share_dialog_lifecycle;
 pub mod zap_bar_ops;
 pub mod zap_dissolve;
 pub mod zap_overlay_ops;
@@ -132,6 +133,22 @@ pub use share_dialog::{
     signature_mouse_down, signature_mouse_move, signature_mouse_up, update_pane_button_style,
     DragDispatchDisposition, DragPointerEvent, PanState, SerializedSignature, ShareBoostData,
     ShareBoostEntry, ShareDialogBoost, SignaturePath, SignaturePoint, SignatureState,
+};
+// NOTE — B402: share_dialog_lifecycle::init (Q0423) follows the B290
+// rule ONE STEP FURTHER: the canonical name `init` is NOT flat
+// re-exported AND the module itself is SEPARATE from share_dialog.rs —
+// the pre-existing `share_dialog::init` (Q0417) already carries the
+// name in that module (two `pub fn init` in one module would be E0428),
+// and the zen-level flat `init` rides zen::mods::marketplace (the
+// B245/B155/B121-B172 precedent chain). The canonical path is
+// zen::boosts::share_dialog_lifecycle::init. The OTHER FIVE canonical
+// names of the module (init_icon/init_captured_site/
+// init_screenshot_framing/scale/on_share_pressed — Q0425/Q0426/Q0428/
+// Q0429/Q0433) are repo-wide UNIQUE (fn + type space checked at design
+// time) and ride the flat re-export below.
+pub use share_dialog_lifecycle::{
+    init_captured_site, init_icon, init_screenshot_framing, on_share_pressed, scale,
+    FramingDisposition, FramingEvent, FramingOutcome, ShareRequest, SharedBoostPayload,
 };
 pub use zap_bar_ops::{
     close_find_bar, on_hover, on_unhover, render, send, will_update, ZapBarHoverPayload,
