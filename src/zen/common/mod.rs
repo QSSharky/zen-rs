@@ -33,7 +33,9 @@ pub use actual_window_buttons::{
     NAV_BAR_TITLEBAR_BUTTONBOX_CONTAINER_SELECTOR, TITLEBAR_BUTTONBOX_CONTAINER_SELECTOR,
 };
 pub use content_handler::{
-    action_for_event, link_data, modifiers_match, ContentHandlerLink, EventModifiers,
+    action_for_event, get_target_from_event, link_data, modifiers_match, on_keydown, on_mousedown,
+    send_click_data_to_parent, ClickRect, ClickTarget, CloseGlancePayload, ContentHandlerLink,
+    EventModifiers, MouseDownFacts, MouseDownState, RecordLinkClickDataPayload,
 };
 pub use dom_features::{ZenDOMOperatedFeature, ZenPreloadedFeature};
 pub use emoji_ops::{
