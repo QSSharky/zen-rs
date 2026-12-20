@@ -39,7 +39,7 @@ svg { max-width:100%; height:auto; }
 </style></head><body><div class="wrap">
 <h1>Functions registry</h1>
 <div class="nav"><a href="index.html">Dashboard</a><a href="history.html">History</a></div>
-<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1461</span> <span class="badge pending">NOT_STARTED 1372</span></p>
+<p>Every portable function in the original sources: <b>2833</b> queue items — <span class="badge done">DONE 1463</span> <span class="badge pending">NOT_STARTED 1370</span></p>
 <p class="note"><b>Note:</b> the sharp drop on 13.12 is an <b>audit correction</b> (revoked false DONE rows: name collisions, stub/mock placeholders), not a regression — no real ported code was removed.</p>
 <p class="note"><b>Note:</b> the drop of the declared total on 18.12 (3213 to 2833) is the zen/@types scope change: 380 ambient .d.ts declarations (Gecko host API signatures, no bodies — not portable, not rewrite units) were excluded from the queue by user decision (2026-12-18) — not a regression; no ported code or backlog work was removed.</p>
 <input id="q" placeholder="filter by name or module..." style="width:320px"><select id="st"><option value="">all statuses</option><option value="DONE">DONE</option><option value="NOT_STARTED">NOT_STARTED</option></select><span id="count"></span>
@@ -390,7 +390,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0724</td><td>selectEmoji</td><td><span class="badge done">DONE</span></td><td>zen/common/emojis:247</td><td>247</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0725</td><td>open</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/emojis:266</td><td>266</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0726</td><td>getSVGURL</td><td><span class="badge done">DONE</span></td><td>zen/common/emojis:301</td><td>301</td><td>easy</td><td>-</td></tr>
-<tr><td>Q0727</td><td>currentOperatingSystem</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/modules:12</td><td>12</td><td>complex</td><td>-</td></tr>
+<tr><td>Q0727</td><td>currentOperatingSystem</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:12</td><td>12</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0728</td><td>browsers</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:31</td><td>31</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0729</td><td>currentBrowser</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:35</td><td>35</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0730</td><td>isActiveWindow</td><td><span class="badge done">DONE</span></td><td>zen/common/modules:39</td><td>39</td><td>medium</td><td>-</td></tr>
@@ -541,7 +541,7 @@ svg { max-width:100%; height:auto; }
 <tr><td>Q0875</td><td>registerToolbarNodes</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/sys:352</td><td>352</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0876</td><td>log</td><td><span class="badge done">DONE</span></td><td>zen/common/sys:10</td><td>10</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0877</td><td>withTimeout</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/sys:14</td><td>14</td><td>medium</td><td>-</td></tr>
-<tr><td>Q0878</td><td>trainingPages</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/sys:24</td><td>24</td><td>complex</td><td>-</td></tr>
+<tr><td>Q0878</td><td>trainingPages</td><td><span class="badge done">DONE</span></td><td>zen/common/sys:24</td><td>24</td><td>complex</td><td>-</td></tr>
 <tr><td>Q0879</td><td>accent</td><td><span class="badge done">DONE</span></td><td>zen/common/sys:63</td><td>63</td><td>easy</td><td>-</td></tr>
 <tr><td>Q0880</td><td>onWindowReady</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/sys:81</td><td>81</td><td>medium</td><td>-</td></tr>
 <tr><td>Q0881</td><td>_takeOverOnQuit</td><td><span class="badge pending">NOT_STARTED</span></td><td>zen/common/sys:93</td><td>93</td><td>medium</td><td>-</td></tr>
