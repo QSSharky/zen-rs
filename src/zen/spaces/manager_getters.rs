@@ -3007,3 +3007,271 @@ pub fn shortcut_switch_to<W>(
     change_workspace(&workspaces[index as usize], &[]);
     // (no return statement — undefined on both legs.)
 }
+
+/// Clean-room port: the current-workspace tab-visibility wrapper
+/// (`#shouldShowTabInCurrentWorkspace(tab)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:2597-2605`, Q2745 — size 9):
+/// the cached-workspace lookup (`this.getActiveWorkspaceFromCache()`
+/// — the Q2678 DONE chain, :794) + the DELEGATE to `_shouldShowTab`
+/// (the Q2747 DONE port at :2036 — the DIRECT call, the same house;
+/// the change_workspace Q2726 → finish_switch_animations Q2727
+/// precedent). The four delegate arguments: `tab` (the u64 handle),
+/// the `currentWorkspace.uuid` + `currentWorkspace.containerTabId`
+/// facts (HOST-extracted parameters — the B403 snapshot convention)
+/// and `this.getWorkspaces()` (the HOST snapshot — the Q2747 B387
+/// collapse: the `workspaces.some(w => w.containerTabId ===
+/// parseInt(tabContextId, 10))` membership leg reads ONLY the
+/// containerTabId values — the `&[i64]` carrier). The `async`
+/// wrapper — the host owns the await (the Q2724 precedent). QUIRKS
+/// (recorded, NOT fixed): (1) the JS `currentWorkspace.uuid` on a
+/// MISSING cached workspace THROWS (getWorkspaceFromId answers
+/// undefined — the :794 chain) — the throw rides host-side; the port
+/// receives the extracted facts (the observed caller :1075 is the
+/// guarded startup path); (2) the argument ORDER mirrors the delegate
+/// signature exactly — the first arguments carry the current-
+/// workspace facts. Probe b405_probe.js SW1-SW6.
+#[allow(clippy::too_many_arguments)]
+#[must_use]
+pub fn should_show_tab_in_current_workspace(
+    tab: u64,
+    workspace_uuid: &str,
+    container_id: Option<&str>,
+    is_essential: bool,
+    tab_workspace_id: Option<&str>,
+    tab_context_id: Option<&str>,
+    is_glance_tab: bool,
+    is_closing: bool,
+    container_specific_essentials: bool,
+    container_tab_ids: &[i64],
+    move_tab_to_workspace: impl FnOnce(u64, &str),
+) -> bool {
+    // JS :2598 — const currentWorkspace = this.getActiveWorkspaceFromCache();
+    // — HOST-SIDE (the facts arrive as workspace_uuid/container_id).
+    // JS :2599-2604 — return this._shouldShowTab(tab,
+    //     currentWorkspace.uuid, currentWorkspace.containerTabId,
+    //     this.getWorkspaces()); — the DIRECT delegate call.
+    _should_show_tab(
+        tab,
+        workspace_uuid,
+        container_id,
+        is_essential,
+        tab_workspace_id,
+        tab_context_id,
+        is_glance_tab,
+        is_closing,
+        container_specific_essentials,
+        container_tab_ids,
+        move_tab_to_workspace,
+    )
+}
+
+/// Clean-room port: the keyboard workspace shortcut
+/// (`changeWorkspaceShortcut(offset = 1, whileScrolling = false,
+/// disableWrap = false)`, `src/zen/spaces/ZenSpaceManager.mjs:3324-3346`,
+/// Q2771 — size 19): the active-workspace index lookup + the WRAP/CLAMP
+/// target math + the `changeWorkspace(nextWorkspace, { whileScrolling })`
+/// leg — the answer PASSES THROUGH (R generic — the change_workspace_
+/// with_id Q2724 precedent; `async`/`await` models as the sequential
+/// chain — the host owns the await). The default parameters (offset = 1,
+/// whileScrolling = false, disableWrap = false): the port takes them as
+/// TOTAL inputs (the B192 lesson-4 totality precedent — the host
+/// applies the defaults). The `workspaces.indexOf(activeWorkspace)`
+/// (:3333) COLLAPSES into ONE first-match uuid position (the
+/// reorder_workspace B385 precedent — the object identity is
+/// unrepresentable with the opaque entry; getActiveWorkspace() is
+/// getWorkspaceFromId(this.activeWorkspace) = find-by-uuid, so the
+/// position-by-uuid is observationally identical — the duplicate-uuid
+/// FIRST wins; the ghost id → -1, probe CS9). The index math runs in
+/// the i64 domain (the offset CAN be negative — :3334). QUIRKS
+/// (recorded, NOT fixed): (1) the JS `%` keeps the DIVIDEND's sign —
+/// a big negative offset stays NEGATIVE after the wrap →
+/// `workspaces[negative]` = undefined (probe CS10 — the port answers
+/// None); (2) the wrap leg with len == 0 — `(t + 0) % 0` = NaN →
+/// `workspaces[NaN]` = undefined (probe CS11 — the port answers
+/// None; the clamp leg lands on 0 → also undefined); (3) the extreme
+/// offsets beyond the i64 domain — the JS float domain RECORDED the
+/// divergence, not modelled (the shortcut_switch_to Q2777 NaN
+/// precedent — the observed callers pass small integers). Probe
+/// b405_probe.js CS1-CS13.
+pub fn change_workspace_shortcut<R>(
+    offset: i64,
+    while_scrolling: bool,
+    disable_wrap: bool,
+    workspaces: &[Workspace],
+    active_workspace_id: Option<&str>,
+    should_wrap_around_navigation: bool,
+    change_workspace: impl FnOnce(Option<&Workspace>, &[WorkspaceChangeOptions]) -> R,
+) -> R {
+    // JS :3330 — let workspaces = this.getWorkspaces(); — HOST snapshot.
+    // JS :3331-3333 — let activeWorkspace = this.getActiveWorkspace();
+    //     let workspaceIndex = workspaces.indexOf(activeWorkspace); —
+    //     the COLLAPSE (the reorder_workspace B385 precedent).
+    let workspace_index = active_workspace_id
+        .and_then(|id| workspaces.iter().position(|w| w.uuid == id))
+        .map_or(-1, |index| index as i64);
+    // JS :3335 — let targetIndex = workspaceIndex + offset; — the
+    // offset CAN be negative (:3334 — "note: offset can be negative").
+    let target_index = workspace_index + offset;
+    // JS :3336-3342 — the WRAP leg vs the CLAMP leg.
+    let len = workspaces.len();
+    let next_workspace = if should_wrap_around_navigation && !disable_wrap {
+        // JS :3338 — targetIndex = (targetIndex + workspaces.length) %
+        //     workspaces.length — the JS % keeps the DIVIDEND's sign
+        //     (probe CS10); len == 0 → NaN → undefined (probe CS11).
+        if len == 0 {
+            None
+        } else {
+            let wrapped = (target_index + len as i64) % len as i64;
+            if wrapped < 0 {
+                None
+            } else {
+                workspaces.get(wrapped as usize)
+            }
+        }
+    } else {
+        // JS :3341 — targetIndex = Math.max(0, Math.min(workspaces.length
+        //     - 1, targetIndex)) — the clamp; len == 0 → min(-1, t) <= -1
+        //     → max(0, .) = 0 → workspaces[0] = undefined (probe CS11).
+        if len == 0 {
+            None
+        } else {
+            workspaces.get(target_index.clamp(0, len as i64 - 1) as usize)
+        }
+    };
+    // JS :3345 — return await this.changeWorkspace(nextWorkspace,
+    //     { whileScrolling }); — the B115/B118 literal precedent: the
+    //     port BUILDS the options object ({ whileScrolling } — the
+    //     other two fields ABSENT → falsy false); the answer
+    //     passes through (R generic — the Q2724 precedent).
+    let options = [WorkspaceChangeOptions {
+        on_init: false,
+        always_change: false,
+        while_scrolling,
+    }];
+    change_workspace(next_workspace, &options)
+}
+
+/// Host-extracted shape of ONE child of a container for the
+/// `#tabsInContainers` walk (`ZenSpaceManager.mjs:3522-3536`).
+/// HOST-extracted: `element` = the child tab facts (the Q2710
+/// WorkspaceTabFacts carrier — the Q2780 consumer chain), `is_tab` =
+/// `gBrowser.isTab(child)`, `is_tab_group` = `gBrowser.isTabGroup
+/// (child)`, `group_tabs` = `child.tabs` (the group legs — empty for
+/// non-groups; the DOM reads ride host-side).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TabsInContainersChild {
+    pub element: WorkspaceTabFacts,
+    pub is_tab: bool,
+    pub is_tab_group: bool,
+    pub group_tabs: Vec<WorkspaceTabFacts>,
+}
+
+/// Clean-room port: the containers-tab collector (`#tabsInContainers
+/// (containers)`, `src/zen/spaces/ZenSpaceManager.mjs:3522-3536`,
+/// Q2780 — size 15): the CONTAINER-MAJOR nested walk — each
+/// container's children in order; a tab child (`gBrowser.isTab`) is
+/// pushed via `#pushTabAndGlance` (the Q2781 NS delegate — the SEAM,
+/// the glance logic rides host-side); ELSE a tab-group child
+/// (`gBrowser.isTabGroup`) has its `tab.tabs` walked DIRECTLY (NO
+/// isTab re-check per group tab — probe TC2); otherwise the child is
+/// SKIPPED (probe TC3 — both predicates false). The result is a NEW
+/// array (probe TC10); the push seam sees the GROWING list (probe
+/// TC9). QUIRKS (recorded, NOT fixed): (1) the None container slots —
+/// the Q2710 seam forwards them; the JS `container.children` on
+/// undefined THROWS — the host must supply real containers (the
+/// Q2710 doc quirk 1); (2) the `#`-private convention is DROPPED
+/// (B171); (3) the container handles are host-side — the port walks
+/// the extracted children. Probe b405_probe.js TC1-TC10.
+#[must_use]
+pub fn tabs_in_containers(
+    containers: &[Vec<TabsInContainersChild>],
+    push_tab_and_glance: impl Fn(&mut Vec<WorkspaceTabFacts>, &WorkspaceTabFacts),
+) -> Vec<WorkspaceTabFacts> {
+    // JS :3523 — const tabs = [];
+    let mut tabs: Vec<WorkspaceTabFacts> = Vec::new();
+    // JS :3524-3534 — the nested walk (container-major).
+    for container in containers {
+        // JS :3525 — for (const tab of container.children) — the
+        //     children are HOST-extracted (the DOM read rides
+        //     host-side; the container handles stay host-side).
+        for child in container {
+            // JS :3526-3527 — if (gBrowser.isTab(tab)) { this.
+            //     #pushTabAndGlance(tabs, tab); }
+            if child.is_tab {
+                push_tab_and_glance(&mut tabs, &child.element);
+            // JS :3528-3531 — else if (gBrowser.isTabGroup(tab)) {
+            //     for (const groupTab of tab.tabs) { this.
+            //     #pushTabAndGlance(tabs, groupTab); } } — the group
+            //     tabs walk WITHOUT an isTab re-check (probe TC2).
+            } else if child.is_tab_group {
+                for group_tab in &child.group_tabs {
+                    push_tab_and_glance(&mut tabs, group_tab);
+                }
+            }
+        }
+    }
+    // JS :3535 — return tabs;
+    tabs
+}
+
+/// Clean-room port: the used-browsers getter (`get allUsedBrowsers()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:3575-3587`, Q2783 — size 13):
+/// the NOT-initialized gate returns `gBrowser.browsers`; the
+/// initialized leg collects the TRUTHY `tab.linkedBrowser` values over
+/// `this.allStoredTabs` (the Q2779 NS getter — the HOST snapshot).
+/// QUIRKS (recorded, NOT fixed): (1) the IDENTITY leg — the JS
+/// returns the `gBrowser.browsers` ARRAY BY REFERENCE; the observed
+/// consumers ONLY iterate (URILoadingHelper.sys.mjs:1033, the
+/// TabStateFlusher / SessionStore / PictureInPicture patch sites) —
+/// the port CLONES (the workspace_has_icon B118 fold precedent —
+/// content-equivalent for every observed consumer; probe AB1);
+/// (2) the stored tabs collapse to their linkedBrowser values (the
+/// HOST extracts — None = null/undefined FALSY, the truthy gate; the
+/// observed values are browser elements or null — probe AB3);
+/// (3) the initialized leg is a NEW array (probe AB7). Probe
+/// b405_probe.js AB1-AB8.
+#[must_use]
+pub fn all_used_browsers(
+    has_initialized_tabs_strip: bool,
+    g_browser_browsers: &[u64],
+    all_stored_tabs: &[Option<u64>],
+) -> Vec<u64> {
+    // JS :3576-3578 — if (!this._hasInitializedTabsStrip) { return
+    //     gBrowser.browsers; } — the IDENTITY fold (quirk 1).
+    if !has_initialized_tabs_strip {
+        return g_browser_browsers.to_vec();
+    }
+    // JS :3579-3585 — const browsers = []; for (const tab of
+    //     this.allStoredTabs) { const browser = tab.linkedBrowser;
+    //     if (browser) { browsers.push(browser); } } — the truthy
+    //     filter (quirk 2) preserves the source ORDER (probe AB4).
+    all_stored_tabs
+        .iter()
+        .filter_map(|browser| *browser)
+        .collect()
+}
+
+/// Clean-room port: the browser-switch wrapper (`switchIfNeeded
+/// (browser)`, `src/zen/spaces/ZenSpaceManager.mjs:3603-3606`, Q2786 —
+/// size 4): resolve the tab via `gBrowser.getTabForBrowser(browser)`
+/// then `await this.switchTabIfNeeded(tab)` (the Q2787 DONE port —
+/// tab_switch.rs:109 — the SEAM: the SwitchTabInput fan-out rides the
+/// host wiring). The tab handles are opaque u64 (the _should_show_tab
+/// convention — the media get_tab_for_browser Option<u64> precedent).
+/// QUIRKS (recorded, NOT fixed): (1) a NULL tab is forwarded AS-IS
+/// (probe SI6 — the guard lives INSIDE switchTabIfNeeded, not here);
+/// (2) the switchTabIfNeeded answer is DISCARDED (NO return — probe
+/// SI7 — the JS has no return statement); (3) the `async`/`await` —
+/// the host owns the await (the Q2724 precedent). Probe b405_probe.js
+/// SI1-SI7.
+pub fn switch_if_needed(
+    browser: u64,
+    get_tab_for_browser: impl FnOnce(u64) -> Option<u64>,
+    switch_tab_if_needed: impl FnOnce(Option<u64>),
+) {
+    // JS :3604 — const tab = gBrowser.getTabForBrowser(browser);
+    let tab = get_tab_for_browser(browser);
+    // JS :3605 — await this.switchTabIfNeeded(tab); — the answer
+    // discarded (quirk 2).
+    switch_tab_if_needed(tab);
+}
