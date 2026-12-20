@@ -2113,3 +2113,437 @@ pub fn _should_show_tab(
         ws_id == workspace_uuid
     }
 }
+
+// --- B403: ZenSpaceManager medium cluster — BATCH of 6 (the B401/B402
+//     precedent): Q2638 initializeEmptyTab + Q2662 sessionRestoreContainer +
+//     Q2683 initializeWorkspaceBookmarks + Q2704 getWorkspaceIcon +
+//     Q2710 unpinnedTabsInWorkspace + Q2721 prepareNewWorkspace.
+//     House = manager_getters.rs (the B385/B386/B387 extension precedent).
+//     Probe b403_probe.js 89/89 ALL PASS (pins I1-I7, II1-II9, III1-III8,
+//     IV1-IV12, V1-V9, VI1-VI10).
+
+/// Carrier of one `gBrowser.tabs` candidate for the empty-tab scan
+/// (`ZenSpaceManager.mjs:277-283`). HOST-extracted facts: the
+/// `hasAttribute("zen-empty-tab")` presence (the attribute name is
+/// VERBATIM — the DOM read rides host-side) and `pinned`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EmptyTabCandidate {
+    pub id: u64,
+    pub has_zen_empty_tab: bool,
+    pub pinned: bool,
+}
+
+/// The `addTrustedTab` options object (`:286-293`) — ALL six members
+/// VERBATIM; the port BUILDS the object and the seam receives it (the
+/// B115/B118 literal precedent).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EmptyTabOptions {
+    pub in_background: bool,
+    pub user_context_id: i64,
+    pub for_zen_empty_tab: bool,
+    pub skip_animation: bool,
+    pub skip_background_notify: bool,
+    pub bulk_ordered_open: bool,
+}
+
+/// Clean-room port: the empty-tab initializer (`#initializeEmptyTab()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:276-293`, Q2638 — size 18): the
+/// SCAN for an existing session-store empty tab (the
+/// `hasAttribute("zen-empty-tab") && !pinned` gate — the && SHORT-CIRCUIT:
+/// a tab WITHOUT the attribute is NEVER consulted for pinned, probe I6) +
+/// the VERBATIM log `"Found existing empty tab from session store!"`
+/// (:280) + the FIRST match WINS (the loop RETURNS at the match — the
+/// tabs after it are NOT visited, probe I7b) + the CREATION fallback
+/// `gBrowser.addTrustedTab("about:blank", {...})` (:285-293 — the url
+/// and the six options VERBATIM). The outcome is the CHOSEN tab
+/// identity — the found tab's id OR the addTrustedTab result (BOTH legs
+/// assign `this._emptyTab`, :282/:285 — the assignment itself is
+/// host-side; the port returns the identity — the B386 data-first
+/// convention). The `#`-private convention is DROPPED (B171). QUIRKS
+/// (recorded, NOT fixed): (1) the scan is over the SNAPSHOT slice — the
+/// live `gBrowser.tabs` collection is host-side (the B387 minimal-reads
+/// precedent); (2) `hasAttribute` PRESENCE vs value — any value
+/// (including "") passes (probe I1a); (3) the creation path does NOT
+/// log (probe I3b). Probe b403_probe.js pins I1-I7.
+#[must_use]
+pub fn initialize_empty_tab(
+    tabs: &[EmptyTabCandidate],
+    log: impl FnOnce(&str),
+    add_trusted_tab: impl FnOnce(&str, EmptyTabOptions) -> u64,
+) -> u64 {
+    // JS :277-283 — for (const tab of gBrowser.tabs) { if (tab.
+    //     hasAttribute("zen-empty-tab") && !tab.pinned) { ... return; } }
+    for tab in tabs {
+        // JS :279 — the && SHORT-CIRCUIT: pinned is read ONLY when the
+        // attribute is present (probe I6).
+        if tab.has_zen_empty_tab && !tab.pinned {
+            // JS :280 — the VERBATIM log message.
+            log("Found existing empty tab from session store!");
+            // JS :281-282 — this._emptyTab = tab; return; — the identity
+            // of the FOUND tab (the assignment rides host-side).
+            return tab.id;
+        }
+    }
+    // JS :285-293 — this._emptyTab = gBrowser.addTrustedTab("about:blank",
+    //     { ...six VERBATIM options }); — the creation fallback.
+    add_trusted_tab(
+        "about:blank",
+        EmptyTabOptions {
+            in_background: true,
+            user_context_id: 0,
+            for_zen_empty_tab: true,
+            skip_animation: true,
+            skip_background_notify: true,
+            bulk_ordered_open: true,
+        },
+    )
+}
+
+/// Carrier of one session-store tab-data record (the `ZenSpaceManager.
+/// mjs:560-564` JSDoc — "Session store data of the tab"): the four
+/// observed members. HOST-extracted: `zen_essential` truthiness (any
+/// truthy value) and `pinned` truthiness; `user_context_id` and
+/// `zen_workspace` stay RAW (Option — the undefined legs pass through
+/// to the delegates unchanged).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SessionTabData {
+    pub zen_essential: bool,
+    pub user_context_id: Option<i64>,
+    pub zen_workspace: Option<String>,
+    pub pinned: bool,
+}
+
+/// The container pair of one workspace element — the `.pinnedTabsContainer`
+/// / `.tabsContainer` property reads (`:604-610`). Option models the
+/// falsy legs (undefined/null — the JS `!spaceElement?.tabsContainer`
+/// falsy check; the host maps falsy to None — a DOM element id is never
+/// 0).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SpaceContainers {
+    pub pinned_tabs_container: Option<u64>,
+    pub tabs_container: Option<u64>,
+}
+
+/// Clean-room port: the session-restore container resolver
+/// (`#sessionRestoreContainer(aTabData)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:598-611`, Q2662 — size 14): the
+/// ESSENTIAL gate FIRST (:599-601 — `aTabData.zenEssential` →
+/// `getEssentialsSection(aTabData.userContextId)`, the userContextId
+/// passed AS-IS — the parseInt-||-0 quirk inside the Q2649 NS delegate
+/// is host-side; probe II1b); the element lookup
+/// `workspaceElement(aTabData.zenWorkspace)` (:602 — the undefined
+/// workspace passes through, probe II8b); the FALLBACK gate (:603-606 —
+/// `!spaceElement?.tabsContainer`: the element MISSING **or** the
+/// tabsContainer FALSY both fall back to `activeWorkspaceElement`);
+/// the PINNED ternary (:608-610 — pinned → pinnedTabsContainer, else
+/// tabsContainer). The `#`-private convention is DROPPED (B171). QUIRKS
+/// (recorded, NOT fixed): (1) the fallback condition checks ONLY
+/// tabsContainer — a truthy tabsContainer + pinned with a FALSY
+/// pinnedTabsContainer passes undefined through with NO re-check and NO
+/// fallback (probe II6); (2) a NULL active fallback element makes the
+/// JS throw a TypeError on the property read — the port is TOTAL (None,
+/// no panic — probe II9); (3) the getEssentialsSection delegate CREATES
+/// a fallback hbox when the section is missing (:392-395 — host-side;
+/// the seam's Option models the total contract). Probe b403_probe.js
+/// pins II1-II9.
+#[must_use]
+pub fn session_restore_container(
+    tab_data: &SessionTabData,
+    get_essentials_section: impl FnOnce(Option<i64>) -> Option<u64>,
+    workspace_containers: impl FnOnce(Option<&str>) -> Option<SpaceContainers>,
+    active_containers: impl FnOnce() -> Option<SpaceContainers>,
+) -> Option<u64> {
+    // JS :599-601 — if (aTabData.zenEssential) { return this.
+    //     getEssentialsSection(aTabData.userContextId); } — the
+    //     ESSENTIAL gate FIRST (short-circuits the whole element path,
+    //     probe II1c).
+    if tab_data.zen_essential {
+        return get_essentials_section(tab_data.user_context_id);
+    }
+    // JS :602-606 — let spaceElement = this.workspaceElement(aTabData.
+    //     zenWorkspace); if (!spaceElement?.tabsContainer) { spaceElement =
+    //     this.activeWorkspaceElement; } — the MISSING-or-FALSY fallback.
+    let containers = match workspace_containers(tab_data.zen_workspace.as_deref()) {
+        Some(c) if c.tabs_container.is_some() => Some(c),
+        _ => active_containers(),
+    };
+    // JS :608-610 — return aTabData.pinned ? spaceElement.pinnedTabsContainer
+    //     : spaceElement.tabsContainer;
+    let Some(c) = containers else {
+        // QUIRK (probe II9): a null active element THROWS in the JS
+        // (TypeError on the property read) — the port returns None
+        // (TOTAL, no panic — the lib prohibition).
+        return None;
+    };
+    if tab_data.pinned {
+        c.pinned_tabs_container
+    } else {
+        c.tabs_container
+    }
+}
+
+/// The bookmarks-cache record — the `{ bookmarks, lastChangeTimestamp }`
+/// object (`:850-853`/:866). The `bookmarks` field is the B382 HOUSE
+/// convention: the entries pairs `Vec<(uuid, guids)>` (the plain-object
+/// shape `{workspace_uuid: [guid strings]}` — ZenSpaceBookmarksStorage.
+/// js:201-208 GROUP_CONCAT split(","); the is_bookmark_in_another_
+/// workspace Q2778 precedent). QUIRK: the private-window path writes an
+/// empty ARRAY `[]` (:851) while the fetch path writes the OBJECT map —
+/// the two JS shapes collapse into the empty-vs-filled slice (an empty
+/// slice iterates identically — the B382 guard analysis).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WorkspaceBookmarksCache {
+    pub bookmarks: Vec<(String, Vec<String>)>,
+    pub last_change_timestamp: i64,
+}
+
+/// The three legs of the bookmarks-cache initializer — the cache-write
+/// the port models (the JS function returns undefined on ALL legs; the
+/// outcome carries WHAT was written — the testable side effect).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum BookmarksInitOutcome {
+    /// privateWindowOrDisabled — cache := { bookmarks: [],
+    /// lastChangeTimestamp: 0 } (:850-854 — the ARRAY shape, the B382
+    /// quirk note).
+    PrivateWindowEmpty,
+    /// The cache is ALREADY present — no write (:856-859; the cache
+    /// object is ALWAYS truthy — probe III6).
+    AlreadyCached,
+    /// Fetched — cache := { bookmarks, lastChangeTimestamp } (:861-866).
+    Fetched(WorkspaceBookmarksCache),
+}
+
+/// Clean-room port: the bookmarks-cache initializer
+/// (`async #initializeWorkspaceBookmarks()`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:848-867`, Q2683 — size 20): the
+/// GATE ORDER — privateWindowOrDisabled FIRST (:849, probe III7a — it
+/// wins even when a cache is present, III7), then the cache-presence
+/// check (:856); the fetch `Promise.all([getBookmarkGuidsByWorkspace(),
+/// getLastChangeTimestamp()])` (:861-864) — BOTH seams are started
+/// BEFORE the await resolves, in ARGUMENT order (guids FIRST, ts
+/// SECOND — probe III4a/b; the async/await models as the sequential
+/// chain — the observer_function Q2633 precedent: the seams are
+/// synchronous, the host owns the await; the Rust struct fields
+/// evaluate in written order — guids FIRST). The DONE
+/// private_window_or_disabled getter (Q2671) is a HOST-side VALUE
+/// (the B386 host-extract convention). The `#`-private convention is
+/// DROPPED (B171). QUIRKS (recorded, NOT fixed): (1) the [] vs {}
+/// bookmarks shape (the carrier doc — the B382 collapse); (2) the
+/// entries slice preserves the seam's ORDER (no sorting quirk — the
+/// GROUP BY result order is host-side); (3) the timestamp is a raw
+/// passthrough — the parseInt-||-0 in getLastChangeTimestamp is
+/// host-side (probe III8: 0 stays 0); (4) the cache-presence leg does
+/// NOT touch the seams (probe III2b). Probe b403_probe.js pins
+/// III1-III8.
+#[must_use]
+pub fn initialize_workspace_bookmarks(
+    private_window_or_disabled: bool,
+    cached: bool,
+    get_bookmark_guids: impl FnOnce() -> Vec<(String, Vec<String>)>,
+    get_last_change_timestamp: impl FnOnce() -> i64,
+) -> BookmarksInitOutcome {
+    // JS :849-854 — if (this.privateWindowOrDisabled) { this.
+    //     _workspaceBookmarksCache = { bookmarks: [], lastChangeTimestamp: 0 };
+    //     return; } — the FIRST gate.
+    if private_window_or_disabled {
+        return BookmarksInitOutcome::PrivateWindowEmpty;
+    }
+    // JS :856-859 — if (this._workspaceBookmarksCache) { return; } —
+    //     the presence check (the cache object is always truthy).
+    if cached {
+        return BookmarksInitOutcome::AlreadyCached;
+    }
+    // JS :861-866 — const [bookmarks, lastChangeTimestamp] = await
+    //     Promise.all([...]); this._workspaceBookmarksCache = {...};
+    //     — the fetch; the fields evaluate in written order (guids
+    //     FIRST — the Promise.all argument order, probe III4a).
+    BookmarksInitOutcome::Fetched(WorkspaceBookmarksCache {
+        bookmarks: get_bookmark_guids(),
+        last_change_timestamp: get_last_change_timestamp(),
+    })
+}
+
+/// Carrier of one workspace record for the icon getter — the two
+/// observed members (`:1535-1547`). HOST-extracted; `icon` stays RAW
+/// (the "" vs undefined legs differ — the DONE workspace_has_icon Q2703
+/// gate `icon && icon !== ""`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WorkspaceIconInput {
+    pub icon: Option<String>,
+    pub name: String,
+}
+
+/// Clean-room port: the workspace-icon getter (`getWorkspaceIcon(workspace)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1535-1547`, Q2704 — size 13): the
+/// DONE workspace_has_icon gate FIRST (:1536-1538 — the DIRECT call,
+/// same module; icon "0" is TRUTHY in JS → passthrough, probe IV9 — the
+/// gate models `icon && icon !== ""` only); the TRY leg (:1539-1543 —
+/// `lazy.graphemes.segment(name).containing().segment.toUpperCase()` —
+/// the FIRST GRAPHEME uppercased; the Intl.Segmenter `containing()`
+/// API returns the segment at index 0; the segmentation rides the
+/// HOST — the B356 shorten_space_name precedent; None = the leg THREW);
+/// the CATCH leg (:1544-1546 — `Array.from(name)[0]?.toUpperCase()` —
+/// the first CODE POINT, optional-chained: an empty name yields
+/// undefined). QUIRKS (recorded, NOT fixed): (1) GRAPHEME vs CODE-POINT
+/// divergence — a decomposed e + U+0301 name: the try leg returns the
+/// whole grapheme uppercased (E + U+0301 — the combining char passes
+/// toUpperCase), the catch leg ONE code point (E — probe IV4b);
+/// (2) the Rust `char::to_uppercase` was VERIFIED equivalent to the JS
+/// `String.prototype.toUpperCase` on the witness set (the Math-Alpha
+/// IDENTITY set U+1D44E/U+1D465 — both engines identity, probe IV12;
+/// sharp-s U+00DF → SS multi-char; Greek U+03C9 → U+03A9, probe IV11;
+/// Deseret U+10428 → U+10400, probe IV8 — rustc cross-check, no
+/// divergence); (3) the empty name
+/// yields undefined on BOTH legs (probe IV6/IV6b); (4) the
+/// `lazy.graphemes` lazy getter (:24 — `new Intl.Segmenter()`,
+/// granularity default grapheme) is host-side. The public `get`
+/// convention is KEPT (the B171 precedent covers the `#`-drop only —
+/// this is a public method). Probe b403_probe.js pins IV1-IV12.
+#[must_use]
+pub fn get_workspace_icon(
+    workspace: &WorkspaceIconInput,
+    grapheme_segment_upper: impl FnOnce(&str) -> Option<String>,
+) -> Option<String> {
+    // JS :1536-1538 — if (this.workspaceHasIcon(workspace)) { return
+    //     workspace.icon; } — the DONE Q2703 gate (direct call — the
+    //     icon field is what the gate reads).
+    if workspace_has_icon(workspace.icon.as_deref()) {
+        return workspace.icon.clone();
+    }
+    // JS :1539-1543 — try { return lazy.graphemes.segment(workspace.name)
+    //     .containing().segment.toUpperCase(); } — the FIRST-GRAPHEME
+    //     leg; the seam returns None when the leg throws.
+    if let Some(segment) = grapheme_segment_upper(&workspace.name) {
+        return Some(segment);
+    }
+    // JS :1544-1546 — catch { return Array.from(workspace.name)[0]
+    //     ?.toUpperCase(); } — the FIRST-CODE-POINT leg; Array.from
+    //     iterates CODE POINTS (Rust chars()), the ?. yields None on
+    //     the empty name.
+    workspace
+        .name
+        .chars()
+        .next()
+        .map(|ch| ch.to_uppercase().collect::<String>())
+}
+
+/// Carrier of one stored-tab fact for the unpinned filter
+/// (`ZenSpaceManager.mjs:1716-1719` — the filter predicate reads).
+/// HOST-extracted: `zen_workspace_id` = the `getAttribute("zen-workspace-id")`
+/// value (None = absent — the attribute name is VERBATIM, the DOM read
+/// rides host-side), `visible`, `pinned`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WorkspaceTabFacts {
+    pub id: u64,
+    pub zen_workspace_id: Option<String>,
+    pub visible: bool,
+    pub pinned: bool,
+}
+
+/// Clean-room port: the unpinned-tabs filter (`#unpinnedTabsInWorkspace(workspaceID)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1706-1720`, Q2710 — size 15): the
+/// SOURCE selection — the workspace element present → `#tabsInContainers
+/// ([pinnedTabsContainer, tabsContainer])` (the Q2780 NS delegate seam
+/// — the array ORDER: PINNED FIRST, probe V1a; element null → the
+/// `allStoredTabs` getter — the Q2779 NS seam) + the THREE-predicate
+/// filter (:1715-1719 — the STRICT `===` on the attribute value vs
+/// workspaceID: null NEVER matches, probe V6; `visible` must be true;
+/// `!pinned`). The result is the tab IDENTITIES (Vec<u64>) — the B387
+/// data-first convention; Array.filter preserves the source ORDER. The
+/// `#`-private convention is DROPPED (B171). QUIRKS (recorded, NOT
+/// fixed): (1) the falsy-container legs — a None container slot passes
+/// into the Q2780 seam as-is (the JS `container.children` on undefined
+/// THROWS — the host must supply real containers; the port forwards);
+/// (2) the strict-equality "" edge — workspaceID "" matches a tab whose
+/// attribute value is "" (probe V9 — no special-casing); (3) the
+/// allStoredTabs leg fires ONLY when the element is null (probe V2b —
+/// the Q2780 seam is NOT called then). Probe b403_probe.js pins V1-V9.
+#[must_use]
+pub fn unpinned_tabs_in_workspace(
+    workspace_id: &str,
+    workspace_containers: impl FnOnce(&str) -> Option<SpaceContainers>,
+    tabs_in_containers: impl FnOnce(&[Option<u64>]) -> Vec<WorkspaceTabFacts>,
+    all_stored_tabs: impl FnOnce() -> Vec<WorkspaceTabFacts>,
+) -> Vec<u64> {
+    // JS :1707-1714 — const workspaceElement = this.workspaceElement
+    //     (workspaceID); const tabs = workspaceElement ? this.
+    //     #tabsInContainers([workspaceElement.pinnedTabsContainer,
+    //     workspaceElement.tabsContainer]) : this.allStoredTabs;
+    let tabs = match workspace_containers(workspace_id) {
+        Some(c) => tabs_in_containers(&[c.pinned_tabs_container, c.tabs_container]),
+        None => all_stored_tabs(),
+    };
+    // JS :1715-1719 — return tabs.filter(tab => tab.getAttribute
+    //     ("zen-workspace-id") === workspaceID && tab.visible && !tab.pinned);
+    tabs.into_iter()
+        .filter(|tab| {
+            tab.zen_workspace_id.as_deref() == Some(workspace_id) && tab.visible && !tab.pinned
+        })
+        .map(|tab| tab.id)
+        .collect()
+}
+
+/// Carrier of one `gBrowser.tabs` candidate for the new-workspace move
+/// (`ZenSpaceManager.mjs:1915-1922`). HOST-extracted facts:
+/// `has_workspace_id` = the `hasAttribute("zen-workspace-id")` presence
+/// (the attribute name VERBATIM — the DOM read rides host-side),
+/// `pinned`, `zen_essential` = the `getAttribute("zen-essential") ===
+/// "true"` STRING comparison (the host extracts the bool — the B382
+/// host-extract convention; an absent attribute is null, and null ===
+/// "true" is FALSE, probe VI9).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TabMoveCandidate {
+    pub id: u64,
+    pub has_workspace_id: bool,
+    pub pinned: bool,
+    pub zen_essential: bool,
+}
+
+/// Clean-room port: the new-workspace tab mover (`#prepareNewWorkspace(space)`,
+/// `src/zen/spaces/ZenSpaceManager.mjs:1914-1930`, Q2721 — size 17): the
+/// SCAN over `gBrowser.tabs` — the THREE-predicate gate (:1918-1922 —
+/// `!tab.hasAttribute("zen-workspace-id") && !tab.pinned && !isEssential`
+/// — the && chain; the essential leg is the `getAttribute("zen-essential")
+/// === "true"` STRING comparison, host-extracted); each qualifier is
+/// MOVED via `this.moveTabToWorkspace(tab, space.uuid)` (the uuid
+/// VERBATIM — probe VI8) and COUNTED; the `tabCount === 0` leg
+/// (:1925-1928 — EXACTLY zero, NOT <=) calls `this.selectEmptyTab()`
+/// (the Q2637 NS delegate — the default argument newTabTarget=null is
+/// host-side). NO RETURN — the JS statement (the B360/D2 convention;
+/// the tabCount is host-observable through the move seam). The
+/// `#`-private convention is DROPPED (B171). QUIRKS (recorded, NOT
+/// fixed): (1) the move seam is FnMut — the JS calls the delegate PER
+/// qualifying tab inside the loop (the _should_show_tab Q2747 B387 seam
+/// precedent — that call site fires at most ONCE, hence FnOnce there);
+/// (2) the snapshot slice — the live collection is host-side;
+/// (3) selectEmptyTab fires EXACTLY at tabCount === 0 (probe VI7/VI10 —
+/// not per-tab, not <= 0); (4) the essential leg compares the STRING
+/// "true" — "false"/any other value is NOT essential (probe VI3).
+/// Probe b403_probe.js pins VI1-VI10.
+pub fn prepare_new_workspace(
+    space_uuid: &str,
+    tabs: &[TabMoveCandidate],
+    mut move_tab_to_workspace: impl FnMut(u64, &str),
+    select_empty_tab: impl FnOnce(),
+) {
+    // JS :1915-1924 — let tabCount = 0; for (let tab of gBrowser.tabs)
+    //     { const isEssential = tab.getAttribute("zen-essential") === "true";
+    //     if (!tab.hasAttribute("zen-workspace-id") && !tab.pinned &&
+    //     !isEssential) { this.moveTabToWorkspace(tab, space.uuid);
+    //     tabCount++; } }
+    let mut tab_count = 0usize;
+    for tab in tabs {
+        // JS :1918-1922 — the && chain; the essential leg is the
+        // === "true" STRING comparison (host-extracted bool).
+        if !tab.has_workspace_id && !tab.pinned && !tab.zen_essential {
+            // JS :1920 — this.moveTabToWorkspace(tab, space.uuid);
+            move_tab_to_workspace(tab.id, space_uuid);
+            // JS :1921 — tabCount++;
+            tab_count += 1;
+        }
+    }
+    // JS :1925-1928 — if (tabCount === 0) { this.selectEmptyTab(); }
+    if tab_count == 0 {
+        select_empty_tab();
+    }
+}
