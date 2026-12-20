@@ -845,3 +845,181 @@ pub fn sweep_remove_unhide_per_selector(
         remove_attribute(element, ZEN_ZAP_UNHIDE_ATTRIBUTE);
     }
 }
+
+// --- Q0670: toggleZapMode (ZenBoostsChild.sys.mjs:215) ---
+
+/// The observed mode literal `"focus"` (VERBATIM —
+/// `ZenBoostsChild.sys.mjs:145` the caller ternary
+/// `message.data?.mode === "focus" ? "focus" : "zap"`, :226 the
+/// toggle compare, :229 the `clearZapSelectors("focus", ...)` call,
+/// :261 the hasZapEntries compare; the `#zapMode` field comment
+/// :19 — the mode is `"zap"` or `"focus"`).
+const MODE_FOCUS: &str = "focus";
+
+/// The observed mode literal `"zap"` (VERBATIM —
+/// `ZenBoostsChild.sys.mjs:258` the hasZapEntries compare; the
+/// `#zapMode` default :20 — `"zap"`; the STATES.ZAP value :24
+/// coincides, but THIS observation is the MODE compare, not a
+/// state compare).
+const MODE_ZAP: &str = "zap";
+
+/// The fixed notify topic of the zap-list update (observed
+/// constant, `ZenBoostsChild.sys.mjs:230` — the sibling
+/// `zap-state-update` topic rides the existing
+/// `ZAP_STATE_UPDATE_TOPIC` const).
+const ZAP_LIST_UPDATE_TOPIC: &str = "zap-list-update";
+
+/// Clean-room `#toggleZapMode(mode)` — the `#` prefix DROPS
+/// (B171). Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:
+/// 215-236` (Q0670 — size 22): the zap-mode toggle state machine.
+/// ASYNC-ERASURE: the single `await this.#matchingFocusSelectors()`
+/// (:227) rides HOST-SIDE — the seam returns the resolved list.
+/// The state facts `#currentState` (:216/:222 compares) +
+/// `#zapMode` (:217 compare) ride as ARGUMENTS (the seams WRITE
+/// them host-side — the did_destroy Q0662 facts-in precedent).
+/// The observed caller (:145) pins the mode via the ternary — the
+/// None leg is UNREACHABLE from the observed caller (QUIRK —
+/// mirrored anyway: the mode rides AS-IS into the overlay seam;
+/// the `mode = "zap"` default lives INSIDE startZappingOverlay
+/// Q0675, NOT here). The overlay call is NOT awaited
+/// (fire-and-forget — the host owns the await; QUIRK). QUIRKS
+/// (probe b406_probe.js T1-T10): (1) the sameMode compare (:217)
+/// happens BEFORE the disable call (:218) — the disable runs EVEN
+/// on the sameMode leg (T1/T8); (2) the PICKER state (:222
+/// else-if) — early exit, ZERO legs (T6); (3) the clear-path
+/// (:228-232) SKIPS the overlay start (T3/T7); (4) the NO-ARG
+/// matching call — the Q0673 `selectors = null` default +
+/// `?? refetch` leg live SEAM-SIDE (T3 pin: the refetch feeds
+/// the list); (5) NO return (undefined on every leg). The 8-arg
+/// fan-out rides `#[allow(clippy::too_many_arguments)]` (the
+/// tracker_ops.rs:91 house precedent — the did_destroy/
+/// disable_zap_mode seam family).
+#[allow(clippy::too_many_arguments)]
+pub fn toggle_zap_mode(
+    mode: Option<&str>,
+    current_state: &str,
+    zap_mode: &str,
+    disable_zap_mode_dispatch: impl FnOnce(),
+    matching_focus_selectors: impl FnOnce() -> Vec<String>,
+    clear_zap_selectors_dispatch: impl FnOnce(Vec<String>),
+    send_notify_dispatch: impl Fn(&str),
+    start_zapping_overlay: impl FnOnce(Option<&str>),
+) {
+    // JS: if (this.#currentState === ZenBoostsChild.STATES.ZAP) {
+    if current_state == ZAP_STATE {
+        // JS: const sameMode = this.#zapMode === mode;
+        // — the compare BEFORE the disable (QUIRK 1 — T1/T8).
+        let same_mode = mode == Some(zap_mode);
+        // JS: this.disableZapMode();
+        // — the Q0686 DONE sibling rides as the OPAQUE dispatch
+        //   seam (the did_destroy Q0662 precedent — its own
+        //   fan-out stays host-side).
+        disable_zap_mode_dispatch();
+        // JS: if (sameMode) { return; }
+        if same_mode {
+            return;
+        }
+    // JS: } else if (this.#currentState !== ZenBoostsChild.STATES.NONE) {
+    } else if current_state != NONE_STATE {
+        // JS: return; — the PICKER state (QUIRK 2 — T6): ZERO legs.
+        return;
+    }
+    // JS: if (mode === "focus") {
+    if mode == Some(MODE_FOCUS) {
+        // JS: const matching = await this.#matchingFocusSelectors();
+        // — the NO-ARG call (QUIRK 4): the Q0673 default + refetch
+        //   leg live seam-side; the await is HOST-side.
+        let matching = matching_focus_selectors();
+        // JS: if (matching.length) {
+        if !matching.is_empty() {
+            // JS: this.clearZapSelectors("focus", matching);
+            // — the "focus" literal is the port-side VERBATIM const
+            //   (call site :229); the Q0679 DONE sibling rides as
+            //   the opaque dispatch seam.
+            clear_zap_selectors_dispatch(matching);
+            // JS: this.sendNotify("zap-list-update");
+            // — the Q0690 DONE sibling rides as the MULTI-CALLABLE
+            //   seam (0-or-2 calls — both topics or neither; the
+            //   sweep_remove_unhide_attributes Fn precedent).
+            send_notify_dispatch(ZAP_LIST_UPDATE_TOPIC);
+            // JS: this.sendNotify("zap-state-update");
+            send_notify_dispatch(ZAP_STATE_UPDATE_TOPIC);
+            // JS: return; — the clear-path SKIPS the overlay
+            //   (QUIRK 3 — T3/T7).
+            return;
+        }
+    }
+    // JS: this.#startZappingOverlay(mode);
+    // — the mode rides AS-IS (the None passthrough T9 — the
+    //   `mode = "zap"` default is INSIDE startZappingOverlay
+    //   Q0675, NOT ported yet — the seam/host owns it); the
+    //   promise is NOT awaited (fire-and-forget — QUIRK).
+    start_zapping_overlay(mode);
+}
+
+// --- Q0672: hasZapEntries (ZenBoostsChild.sys.mjs:254) ---
+
+/// Host-extracted facts for the awaited `getZapSelectors()` result
+/// (the promise resolves HOST-SIDE — async erasure; the Q0669 DONE
+/// port returns the opaque u64 handle, the host resolves +
+/// extracts). The port reads ONE observed field (`zapSelectors` —
+/// :256); the whole object rides VERBATIM into the
+/// `#matchingFocusSelectors` seam (:257), whose NOT-ported body
+/// (Q0673) reads `focusSelectors`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ZapSelectorsFacts<'a> {
+    /// Observed field `zapSelectors` — the array; its length drives
+    /// the `!!selectors?.zapSelectors.length` truthiness (`zapAny` —
+    /// :256; `!!0` = false, `!!n>0` = true). QUIRK: the optional
+    /// chain is on `selectors` ONLY — a non-null `selectors` with a
+    /// MISSING `zapSelectors` field THROWS TypeError (:256 — probe
+    /// H8); the host supplies well-formed facts (the add-port
+    /// payload :328-333 always carries the array) — the throw is
+    /// host-side, NOT mirrored.
+    pub zap_selectors: &'a [&'a str],
+}
+
+/// Clean-room `#hasZapEntries(mode)` — the `#` prefix DROPS
+/// (B171). Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:
+/// 254-265` (Q0672 — size 12): the zap/focus entries presence
+/// check (the JSDoc :250-253 — «Focus entries only count when they
+/// match on this page»). ASYNC-ERASURE: BOTH awaits
+/// (`getZapSelectors` :255, `matchingFocusSelectors` :257) ride
+/// HOST-SIDE — the seams return the resolved values. The observed
+/// caller (:157) passes `message.data?.mode` — undefined rides
+/// None (the fallback leg). The mode compares are STRICT string
+/// equality. QUIRKS (probe b406_probe.js H1-H10): (1) the mode
+/// GATE selects the leg — the OTHER fact is IGNORED on the gated
+/// legs (H2/H10: no fallback); (2) the null selectors ride through
+/// to the seam — the Q0673 `?? refetch` leg (re-fetch) lives
+/// seam-side (H5/H6); (3) the `zapSelectors`-missing throw is
+/// host-side (the carrier doc).
+pub fn has_zap_entries(
+    mode: Option<&str>,
+    selectors: Option<&ZapSelectorsFacts>,
+    matching_focus_selectors: impl FnOnce(Option<&ZapSelectorsFacts>) -> Vec<String>,
+) -> bool {
+    // JS: const selectors = await this.getZapSelectors();
+    // — the awaited result rides as the HOST-extracted facts (the
+    //   null/undefined result — the Q0669 falsy-guard leg — rides
+    //   None).
+    // JS: const zapAny = !!selectors?.zapSelectors.length;
+    let zap_any = selectors.is_some_and(|s| !s.zap_selectors.is_empty());
+    // JS: const focusAny = !!(await this.#matchingFocusSelectors(selectors)).length;
+    // — the await is HOST-side; the selectors object rides VERBATIM
+    //   into the seam (H7 pin); the Q0673 `?? refetch` leg lives
+    //   seam-side (H5/H6 pins).
+    let focus_any = !matching_focus_selectors(selectors).is_empty();
+    // JS: if (mode === "zap") { return zapAny; }
+    if mode == Some(MODE_ZAP) {
+        return zap_any;
+    }
+    // JS: if (mode === "focus") { return focusAny; }
+    // — the GATE selects the leg (QUIRK 1 — H2/H10).
+    if mode == Some(MODE_FOCUS) {
+        return focus_any;
+    }
+    // JS: return zapAny || focusAny;
+    // — the FALLBACK leg (None/other mode — H3/H4).
+    zap_any || focus_any
+}
