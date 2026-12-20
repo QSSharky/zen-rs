@@ -23,11 +23,13 @@ mod tests {
 pub use child_ops::{
     add_event_listeners, add_zap_selector, clear_zap_selectors, did_destroy, disable_picker_mode,
     disable_zap_mode, get_zap_selectors, handle_zap_bar_message, handle_zap_event, has_zap_entries,
-    host_without_port, is_zap_mode_enabled, on_picker_selection, remove_event_listeners,
-    remove_zap_selector, send_notify, send_to_zap_bar, send_zap_bar_update,
-    sweep_remove_unhide_attributes, sweep_remove_unhide_per_selector, sweep_set_unhide_attribute,
-    toggle_zap_mode, NotifyPayload, ZapBarEntry, ZapBarStatePayload, ZapBarUpdatePayload, ZapEvent,
-    ZapSelectorAddPayload, ZapSelectorClearPayload, ZapSelectorRemovePayload, ZapSelectorsFacts,
+    host_without_port, is_zap_mode_enabled, matching_focus_selectors, on_picker_selection,
+    remove_event_listeners, remove_zap_selector, send_notify, send_to_zap_bar, send_zap_bar_update,
+    start_picking_overlay, start_zapping_overlay, sweep_remove_unhide_attributes,
+    sweep_remove_unhide_per_selector, sweep_set_unhide_attribute, temp_hide_zapped_element,
+    temp_show_zapped_element, toggle_zap_mode, NotifyPayload, ZapBarEntry, ZapBarStatePayload,
+    ZapBarUpdatePayload, ZapEvent, ZapSelectorAddPayload, ZapSelectorClearPayload,
+    ZapSelectorRemovePayload, ZapSelectorsFacts,
 };
 pub use editor_ops::{
     add_picker_observer, append_code, common_fonts, delete_boost, disable_all_pickers,

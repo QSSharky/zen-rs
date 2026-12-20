@@ -1023,3 +1023,269 @@ pub fn has_zap_entries(
     // — the FALLBACK leg (None/other mode — H3/H4).
     zap_any || focus_any
 }
+
+// --- B407: the child-cluster async-class tail (Q0673/Q0675/Q0676/
+// --- Q0681/Q0683) — the cluster CLOSED except the rejected rows
+// --- (Q0666/Q0674 collisions) + the SKIP-registered forEach lines
+// --- (Q0682/Q0684/Q0685 — B303 attribution).
+
+// --- Q0673: matchingFocusSelectors (ZenBoostsChild.sys.mjs:271) ---
+
+/// Clean-room `#matchingFocusSelectors(selectors = null)` — the `#`
+/// prefix DROPS (B171). Original `src/zen/boosts/actors/
+/// ZenBoostsChild.sys.mjs:271-280` (Q0673 — size 10): the focus
+/// selector matcher — filters the `focusSelectors` list down to the
+/// selectors matching on THIS page (the JSDoc :269 «The focus
+/// selectors with a match on this page» — the B406 has_zap_entries
+/// focus-leg witness). ASYNC-ERASURE: the single await (`getZap
+/// Selectors` :272) rides HOST-SIDE (the B205/B257 host-resolved-seam
+/// convention — the `?? refetch` leg + the `data?.focusSelectors ??
+/// []` extraction are host-side; the port observes the RESOLVED
+/// focus list). The per-selector `document.querySelector` match leg
+/// is the seam (the B303 sweep query_selector_all precedent — the
+/// document is HOST-SIDE). QUIRKS (probe b407_probe.js M1-M8):
+/// (1) the `?? []` COLLAPSE — a null data (refetch null — M4) AND a
+/// missing/empty `focusSelectors` (M5/M8) both yield the EMPTY
+/// result with ZERO query legs; (2) the try/catch CONVERGENCE — a
+/// thrown invalid selector (M3) becomes false, observationally
+/// IDENTICAL to the null-query leg (`!!null` = false): the seam is
+/// TOTAL, the throw is HOST-side (the B406 ZapSelectorsFacts
+/// carrier-doc precedent); (3) the order PRESERVES — the filter keeps
+/// the list order (M1); (4) NO return legs beyond the filtered list
+/// (the async keyword is decorative — no internal await).
+pub fn matching_focus_selectors(
+    focus_selectors: Option<&[&str]>,
+    query_selector_match: impl Fn(&str) -> bool,
+) -> Vec<String> {
+    // JS: const data = selectors ?? (await this.getZapSelectors());
+    // — the await + the `?? refetch` leg ride HOST-SIDE; the port
+    //   observes the resolved focus list (None = null data / missing
+    //   field — the B406 has_zap_entries host-extraction precedent).
+    // JS: return (data?.focusSelectors ?? []).filter(selector => {
+    let focus: &[&str] = match focus_selectors {
+        Some(list) => list,
+        // — the `?? []` collapse is PORT-side (QUIRK 1 — M4/M5/M8).
+        None => &[],
+    };
+    // JS: try { return !!this.document.querySelector(selector); }
+    //     catch { return false; }
+    // — the match seam (QUIRK 2: the throw convergence is HOST-side;
+    //   the document query is HOST-side — the sweep precedent).
+    focus
+        .iter()
+        .filter(|selector| query_selector_match(selector))
+        .map(|selector| (*selector).to_string())
+        .collect()
+}
+
+// --- Q0675: startZappingOverlay (ZenBoostsChild.sys.mjs:282) ---
+
+/// Clean-room `#startZappingOverlay(mode = "zap")` — the `#` prefix
+/// DROPS (B171). Original `src/zen/boosts/actors/ZenBoostsChild.sys.
+/// mjs:282-297` (Q0675 — size 16): the zap-overlay starter — the ZAP
+/// state guard + the state/mode writes + the conditional zap-bar
+/// message + the overlay construction + the listener registration +
+/// the notify. ASYNC-ERASURE: NO await inside the body (the async
+/// keyword is decorative — the resolved promise; the B205/B257
+/// convention). The `lazy.ZapOverlay` component construction +
+/// `initialize()` ride HOST-SIDE (the actor-world construction — the
+/// B406 start_zapping_overlay SEAM predecessor: the mode rode AS-IS;
+/// now the seam materializes as the opaque dispatch). QUIRKS (probe
+/// b407_probe.js Z1-Z10): (1) the guard is `=== STATES.ZAP` ONLY —
+/// the «picker» state TAKES the full path (Z3 — the state-machine
+/// quirk, the disable_picker U5c analogue mirrored); (2) the guard
+/// leg — ZERO legs, NO writes, returns None (Z1); (3) the mode
+/// default «zap» RESOLVES BEFORE the :289 gate — the None leg FIRES
+/// the zap-bar leg (Z4 — the DEFAULT_ZAP_MODE B301 precedent); (4)
+/// the gate is STRICT `===` — «ZAP»/«»/«focus2» SKIP the zap-bar leg
+/// (Z5-Z7); (5) the `#zapMode = mode` write (:287) is HOST-SIDE —
+/// the resolved mode rides VERBATIM into the construction dispatch
+/// (the disable_zap_mode `#overlay = null` HOST-side precedent);
+/// (6) the JS returns NO value (undefined) — the written-state
+/// signal Some(«zap»)/None (the B251/B287 family convention — the
+/// disable_zap_mode precedent).
+pub fn start_zapping_overlay(
+    current_state: &str,
+    mode: Option<&str>,
+    send_to_zap_bar_dispatch: impl FnOnce(&str, ZapBarStatePayload),
+    start_overlay_dispatch: impl FnOnce(&str),
+    add_event_listeners_dispatch: impl FnOnce(),
+    send_notify_dispatch: impl FnOnce(&str),
+) -> Option<&'static str> {
+    // JS: mode = "zap" — the default PARAMETER (resolved before the
+    //     body — QUIRK 3: the None leg hits the :289 gate AS «zap» —
+    //     the B301 DEFAULT_ZAP_MODE precedent).
+    let mode = mode.unwrap_or(DEFAULT_ZAP_MODE);
+    // JS: if (this.#currentState === ZenBoostsChild.STATES.ZAP) {
+    //         return;
+    //     }
+    if current_state == ZAP_STATE {
+        // The guard — ZERO legs, NO writes (QUIRK 1/2 — Z1/Z3).
+        return None;
+    }
+    // JS: this.#currentState = ZenBoostsChild.STATES.ZAP; — the
+    //     written state rides the RETURN (QUIRK 6). JS:
+    //     this.#zapMode = mode; — HOST-side write (QUIRK 5); the
+    //     resolved mode rides VERBATIM into the construction dispatch.
+    // JS: if (mode === "zap") {
+    //         this.#sendToZapBar("ZenBoost:ZapBarState", { visible: true });
+    //     } — the Q0688 DONE send_to_zap_bar sibling rides as the
+    //     opaque dispatch (the disable_zap_mode :628 precedent).
+    if mode == MODE_ZAP {
+        send_to_zap_bar_dispatch(ZAP_BAR_STATE_MESSAGE, ZapBarStatePayload { visible: true });
+    }
+    // JS: this.#overlay = new lazy.ZapOverlay(this.document, this, mode);
+    //     this.#overlay.initialize(); — HOST-side construction (the
+    //     B406 seam predecessor — the resolved mode rides AS-IS).
+    start_overlay_dispatch(mode);
+    // JS: this.#addEventListeners(); — the Q0664 DONE sibling rides
+    //     as the opaque dispatch (the B406 toggle disable/clear
+    //     precedent — its own loops stay DONE-side).
+    add_event_listeners_dispatch();
+    // JS: this.sendNotify("zap-state-update"); — the Q0690 DONE
+    //     sibling rides as the opaque dispatch (the single-ARG shape
+    //     — the B406 toggle send_notify_dispatch precedent).
+    send_notify_dispatch(ZAP_STATE_UPDATE_TOPIC);
+    // The written state (B251/B287 precedent).
+    Some(ZAP_STATE)
+}
+
+// --- Q0676: startPickingOverlay (ZenBoostsChild.sys.mjs:299) ---
+
+/// The fixed notify msg of the picker start (observed constant,
+/// `ZenBoostsChild.sys.mjs:315`: `"onenable"` — the ONDISABLE_MSG
+/// :644 twin pair).
+const ONENABLE_MSG: &str = "onenable";
+
+/// The picker state literal of the child state machine (observed
+/// constant, `ZenBoostsChild.sys.mjs:25` STATES.PICKER — the
+/// ZAP_STATE :147 / NONE_STATE :560 triplet).
+const PICKER_STATE: &str = "picker";
+
+/// Clean-room `#startPickingOverlay()` — the `#` prefix DROPS (B171).
+/// Original `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:299-316`
+/// (Q0676 — size 18): the selector-picker overlay starter — the
+/// PICKER guard + the state write + the SelectorComponent
+/// construction + the listener registration + the notify. The TWIN
+/// of start_zapping_overlay MINUS the mode/zap-bar legs (the B302
+/// add/remove_event_listeners twin-pair precedent). ASYNC-ERASURE:
+/// NO await inside the body. The `lazy.SelectorComponent`
+/// construction + the `onPickerSelection.bind(this)` +
+/// `initialize()` ride HOST-SIDE (the Q0677 DONE on_picker_selection
+/// sibling — the host wires the binding). QUIRKS (probe
+/// b407_probe.js P1-P8): (1) the guard is `=== STATES.PICKER` ONLY —
+/// «zap»/«none» TAKE the full path (P2/P3); (2) the guard leg —
+/// ZERO legs, NO writes (P1/P8); (3) the `#zapMode` is NOT written
+/// (the Q0675 differential — P6); (4) the notify carries the
+/// EXPLICIT «onenable» msg (the disable_picker «ondisable» pair —
+/// the B302 U5f family); (5) the component ids `[]` — «No
+/// additional IDs needed» (:308 comment) — HOST-side; (6) the JS
+/// returns NO value — the written-state signal Some(«picker»)/None
+/// (the family convention — QUIRK 6 of start_zapping_overlay).
+pub fn start_picking_overlay(
+    current_state: &str,
+    start_picker_dispatch: impl FnOnce(),
+    add_event_listeners_dispatch: impl FnOnce(),
+    send_notify_dispatch: impl FnOnce(&str, Option<&str>),
+) -> Option<&'static str> {
+    // JS: if (this.#currentState === ZenBoostsChild.STATES.PICKER) {
+    //         return;
+    //     }
+    if current_state == PICKER_STATE {
+        // The guard — ZERO legs, NO writes (QUIRK 1/2 — P1/P8).
+        return None;
+    }
+    // JS: this.#currentState = ZenBoostsChild.STATES.PICKER; — the
+    //     written state rides the RETURN. JS: this.#overlay =
+    //     new lazy.SelectorComponent(this.document, this, [],
+    //     this.onPickerSelection.bind(this)); this.#overlay
+    //     .initialize(); — HOST-side construction (the bind + the
+    //     ids [] are HOST-side — QUIRK 5).
+    start_picker_dispatch();
+    // JS: this.#addEventListeners(); — the Q0664 DONE sibling (the
+    //     Q0675 leg identical).
+    add_event_listeners_dispatch();
+    // JS: this.sendNotify("selector-picker-state-update", "onenable");
+    // — the two-ARG shape (the disable_picker_mode :683 precedent).
+    send_notify_dispatch(SELECTOR_PICKER_STATE_UPDATE_TOPIC, Some(ONENABLE_MSG));
+    // The written state (B251/B287 precedent).
+    Some(PICKER_STATE)
+}
+
+// --- Q0681: tempShowZappedElement (ZenBoostsChild.sys.mjs:365) ---
+
+/// Clean-room `tempShowZappedElement(selector)` (original
+/// `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:365-373`, Q0681 —
+/// size 9): the temporary reveal — the unhide-attribute sweep + the
+/// dedup list push. The sweep leg (:366-368 — the forEach line
+/// attributed to the Q0682 SKIP row) is the B303 DONE sibling
+/// `sweep_set_unhide_attribute` riding as the OPAQUE dispatch seam
+/// (the B406 toggle DONE-sibling precedent — its query/set legs stay
+/// HOST-SIDE). The `#zappedElementsTempShown` list rides as the
+/// MUTABLE state carrier (the share_dialog.rs:111 `state: &mut`
+/// precedent — «the state transitions are modeled»; the B303 sweep
+/// received the list READ-ONLY — the write differential).
+/// ASYNC-ERASURE: NO await inside the body. QUIRKS (probe
+/// b407_probe.js S1-S8): (1) the sweep leg is UNCONDITIONAL — it
+/// runs EVEN when the push is gated (the includes-gate guards the
+/// PUSH only, :370 — S3); (2) the dedup — a repeated selector adds
+/// NO duplicate entry (S3/S8); (3) the order: sweep BEFORE the push
+/// gate (S4); (4) zero elements — ONE query, ZERO sets, the push
+/// STILL runs (S6); (5) the selector rides VERBATIM including «»
+/// (S5); (6) the JS returns NO value (undefined — S7).
+pub fn temp_show_zapped_element(
+    selector: &str,
+    zapped_elements_temp_shown: &mut Vec<String>,
+    set_unhide_dispatch: impl FnOnce(&str),
+) {
+    // JS: this.document.querySelectorAll(selector).forEach(element => {
+    //         element.setAttribute("zen-zap-unhide", "true");
+    //     }); — the Q0682-attributed DONE sweep sibling (QUIRK 1:
+    //     UNGATED — S3).
+    set_unhide_dispatch(selector);
+    // JS: if (!this.#zappedElementsTempShown.includes(selector)) {
+    //         this.#zappedElementsTempShown.push(selector);
+    //     } — the state transition modeled port-side (QUIRK 2).
+    if !zapped_elements_temp_shown.iter().any(|s| s == selector) {
+        zapped_elements_temp_shown.push(selector.to_string());
+    }
+}
+
+// --- Q0683: tempHideZappedElement (ZenBoostsChild.sys.mjs:375) ---
+
+/// Clean-room `tempHideZappedElement()` (original
+/// `src/zen/boosts/actors/ZenBoostsChild.sys.mjs:375-383`, Q0683 —
+/// size 9): the temporary hide — the nested unhide-attribute sweep
+/// (the Q0684/Q0685-attributed SKIP rows — the B303 DONE sibling
+/// `sweep_remove_unhide_attributes` riding as the OPAQUE dispatch;
+/// the list rides VERBATIM) + the UNCONDITIONAL reset. The list
+/// rides as the MUTABLE state carrier (the temp_show_zapped_element
+/// twin — the share_dialog.rs:111 precedent). ASYNC-ERASURE: NO
+/// await inside the body. QUIRKS (probe b407_probe.js H1-H8):
+/// (1) the reset `#zappedElementsTempShown = []` (:382) is
+/// UNCONDITIONAL (H3); (2) the order: the sweep legs see the FULL
+/// list snapshot BEFORE the reset (H5); (3) the empty list — ZERO
+/// query legs (the B303 U3 sweep-side quirk) + the reset no-op (H4);
+/// (4) the removeAttribute is ONE-ARG (no value — the B303
+/// set-side differential — the sweep owns it, H2); (5) the JS
+/// returns NO value (undefined — H8).
+pub fn temp_hide_zapped_element(
+    zapped_elements_temp_shown: &mut Vec<String>,
+    hide_dispatch: impl FnOnce(&[&str]),
+) {
+    // JS: this.#zappedElementsTempShown.forEach(selector => {
+    //         this.document.querySelectorAll(selector).forEach(element => {
+    //             element.removeAttribute("zen-zap-unhide");
+    //         });
+    //     }); — the Q0684/Q0685-attributed DONE nested sweep sibling
+    //     (the list rides VERBATIM — QUIRK 2/3).
+    hide_dispatch(
+        &zapped_elements_temp_shown
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+    );
+    // JS: this.#zappedElementsTempShown = []; — the UNCONDITIONAL
+    //     reset (QUIRK 1).
+    zapped_elements_temp_shown.clear();
+}
