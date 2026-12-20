@@ -203,3 +203,44 @@ pub fn for_each_window_sync(
         }
     }
 }
+
+/// Clean-room port: `get currentOperatingSystem()`
+/// (`src/zen/common/modules/ZenCommonUtils.mjs:12-15`, Q0727 — size
+/// 4; the object `window.gZenOperatingSystemCommonUtils` :5-16 — NOT
+/// the nsZenMultiWindowFeature class; the FILE-level home mapping is
+/// the B309 precedent — the ZenCommonUtils.mjs ports live in this
+/// file, and the queue-head adjacency Q0727/Q0728 mirrors the source
+/// order :12/:31). The `Services.appinfo.OS` read (:13) rides the
+/// HOST seam — the port never touches Services, the OS id rides as a
+/// parameter (the trigger_display/B360 precedent: the platform check
+/// is host-conducted). The map `kZenOSToSmallName` (:6-10) is the
+/// PORT-OWNED local constant (the B359 MAX_CACHE_ENTRIES / B360
+/// kModifierNames precedent — a local const, not a Gecko value); the
+/// three entries ride VERBATIM. The getter is a STATIC member — the
+/// static convention is DROPPED (B171 — free fn). QUIRK (probe O7 —
+/// the B360 trigger_display prototype class): the JS map is a PLAIN
+/// object literal — the lookup reaches the Object.prototype chain:
+/// "toString"/"constructor"/"__proto__" answer the prototype VALUES
+/// (functions/constructors), NOT undefined; the port's guard is
+/// OWN-KEYS membership → None for those; the divergence is RECORDED
+/// not fixed (an unrealistic domain for an OS id). The lookup is
+/// CASE-SENSITIVE (the exact object-key match — probe O5); the value
+/// answers VERBATIM (identity — no transform).
+#[must_use]
+pub fn current_operating_system(os: &str) -> Option<&'static str> {
+    // JS :6-10 — kZenOSToSmallName (the port-owned constant; the
+    // entries VERBATIM).
+    const K_ZEN_OS_TO_SMALL_NAME: [(&str, &str); 3] = [
+        ("WINNT", "windows"),
+        ("Darwin", "macos"),
+        ("Linux", "linux"),
+    ];
+    // JS :14 — this.kZenOSToSmallName[os] — the exact-key lookup
+    // (case-sensitive; the unknown key answers undefined — the Rust
+    // None; the own-keys guard vs the prototype chain — the fn-doc
+    // quirk).
+    K_ZEN_OS_TO_SMALL_NAME
+        .iter()
+        .find(|(key, _)| *key == os)
+        .map(|(_, value)| *value)
+}

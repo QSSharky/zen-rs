@@ -53,7 +53,9 @@ pub use initialized_promise::{
 // Q0754 port is reached via the full module path
 // `common::initialized_promise::init` — exactly what the test
 // binary and the audit attribution use.)
-pub use multi_window::{browsers, for_each_window_sync, WindowCarrier, ZenMultiWindowFeature};
+pub use multi_window::{
+    browsers, current_operating_system, for_each_window_sync, WindowCarrier, ZenMultiWindowFeature,
+};
 // (NOTE — B170: `current_browser` is NOT re-exported at the common
 // level — the glance module already exports a same-named function
 // (a DIFFERENT unit) and a level re-export would fire the
@@ -64,7 +66,8 @@ pub use multi_window::{browsers, for_each_window_sync, WindowCarrier, ZenMultiWi
 // re-exported.)
 pub use pgo_training::{
     accent, boost, clear_boost, command, enter_compact_mode, leave_compact_mode, log, now, page,
-    toggle_compact_mode, top_browsing_context, ZenBoostsState, BOOST_ACCENTS, PGO_LOG_PREFIX,
+    toggle_compact_mode, top_browsing_context, training_pages, ZenBoostsState, BOOST_ACCENTS,
+    PGO_LOG_PREFIX,
 };
 pub use popup_tracking::{
     add_popup_tracking_attribute, remove_popup_tracking_attribute, PopupElement,

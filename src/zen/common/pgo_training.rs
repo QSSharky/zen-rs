@@ -268,3 +268,45 @@ pub fn boost(
     settle(6);
     Some(written)
 }
+
+/// Clean-room port: `trainingPages()`
+/// (`src/zen/common/sys/ZenPGOTraining.sys.mjs:24-30`, Q0878 — size
+/// 7): the PGO training URL list — the ENV read rides the HOST seam
+/// (`Services.env.get("ZEN_PGO_UI_TRAINING_URLS")` — the gecko env
+/// read; the host passes the raw value, the port never touches
+/// Services — the trigger_display/B360 host-seam precedent; the env
+/// name literal is host-side knowledge, documented here VERBATIM).
+/// The port owns the PIPELINE (:26-29): `.split(",")` → per-element
+/// `.map(url => url.trim())` → `.filter(url => url)` — the JS truthy
+/// predicate: the empty string is the ONLY falsy string ("0" SURVIVES
+/// — probe T9); the order and the duplicates are kept (NO dedup —
+/// probe T10). Family context: the B342 cluster record
+/// (FINDINGS «ZenPGOTraining async+лямбды+await-в-цикле») covers the
+/// RUNNER family (the B269 standing-async class: withTimeout/settle/
+/// finish/run/runStep/steps/frame/document — all triaged REJECTED
+/// this session); `trainingPages` is a SYNC module-level NAMED
+/// function — that rationale does not cover this body (triaged
+/// individually: pure string pipeline). Same-file DONE anchors: Q0876
+/// `log` + Q0879 `accent` (the early family). QUIRK (probe T11 — the
+/// B342 trim-divergence class): the JS trim set trims ZWNBSP
+/// (U+FEFF) but NOT NEL (U+0085); the Rust `.trim()` mirror is the
+/// OPPOSITE on these two (FEFF stays, NEL goes) — the port mirrors
+/// via Rust `.trim()`, the divergence is RECORDED not fixed. QUIRK
+/// (unguarded env read): the original has NO guard — an unset env var
+/// answers null (or throws, gecko-build-dependent) and `.split` then
+/// throws a TypeError; the host-dependent behavior rides host-side
+/// (the port receives the present value — `&str`).
+#[must_use]
+pub fn training_pages(raw: &str) -> Vec<String> {
+    // JS :26 — Services.env.get(...).split(",") — the comma split
+    // (the raw value rides the host seam; the port owns the chain).
+    raw.split(',')
+        // JS :27 — .map(url => url.trim()) — the per-element trim
+        // (the B342 divergence class: Rust .trim() vs the JS trim set
+        // on U+FEFF/U+0085 — recorded in the fn doc).
+        .map(|url| url.trim().to_owned())
+        // JS :28 — .filter(url => url) — the truthy predicate: only
+        // the empty string is falsy ("0" survives — probe T9).
+        .filter(|url| !url.is_empty())
+        .collect()
+}
