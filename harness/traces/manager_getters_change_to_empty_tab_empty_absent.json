@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_change_to_empty_tab_empty_absent",
+  "port": "manager_getters_change_to_empty_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3194-3201 (Q2764 — the NO-empty-tab cell: the read answers FALSE (the literal «zen-empty-tab» VERBATIM — the leg carries it) → BOTH writes carry FALSE (the literal «zen-has-empty-tab» VERBATIM x2 — the legs carry it; the shared value rides); NO short-circuit — all three legs fire; void → null)",
+  "facts": {},
+  "call": {
+    "attribute_answer": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_attribute:zen-empty-tab",
+      "toggle_sidebar_attribute:zen-has-empty-tab:false",
+      "set_document_element_attribute:zen-has-empty-tab:false"
+    ]
+  }
+}

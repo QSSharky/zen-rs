@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_handle_tab_before_remove_pass",
+  "port": "manager_getters_handle_tab_before_remove",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1312-1319 (Q2694 — the PASS: both guard operands true → the chain runs: getElementById(«cmd_closeWindow») (VERBATIM id — the leg carries it) answers the handle and doCommand fires ON IT (the leg carries the handle); void → null)",
+  "facts": {},
+  "call": {
+    "workspace_enabled": true,
+    "is_closing_window": true,
+    "element_answer": 42
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:cmd_closeWindow",
+      "do_command:42"
+    ]
+  }
+}

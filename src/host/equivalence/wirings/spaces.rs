@@ -3075,6 +3075,166 @@ pub(in crate::host::equivalence) fn wire_manager_getters_set_animating_backgroun
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 7 (INTEGRATION-66):
+// --- the tab-behaviour gates cluster of the ZenSpaceManager.mjs
+// --- family — Q2751 fixCtrlTabBehavior + Q2694
+// --- handleTabBeforeRemove + Q2764 changeToEmptyTab + Q2770
+// --- findTabToBlur. The slices 8+ stay for the family tail
+// --- (containers / the remaining ports). ---
+
+/// The Q2751 fixCtrlTabBehavior wiring — the ctrl-tab fixer:
+/// the ambient ctrlTab module's TWO FFI legs — `ctrlTab.uninit()`
+/// FIRST, `ctrlTab.readPref()` SECOND (probe P4 witness: the leg
+/// sequence pins the walk; the source comment «Intentionally keep
+/// it as async!» marks the ASYNCNESS as the call-site wrapper's
+/// business — the legs themselves are plain synchronous calls).
+/// The legs fire bare (the module is ambient). NO return (D2).
+/// Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_fix_ctrl_tab_behavior(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::fix_ctrl_tab_behavior(
+        || {
+            legs.borrow_mut().push(String::from("uninit"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("read_pref"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2694 handleTabBeforeRemove wiring — the before-remove
+/// tab handler: the guard `!workspaceEnabled || !_isClosingWindow`
+/// — when it trips the early return fires and the getElementById
+/// and doCommand seams NEVER run (probe P1 witness); the
+/// VERBATIM id «cmd_closeWindow» lives in the port (the leg
+/// carries the forwarded id); the null-chain edge becomes the
+/// Option guard (None → doCommand skipped — the host
+/// guarantees presence; documented wiring; no panic). NO return
+/// (D2). Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_handle_tab_before_remove(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace_enabled: bool = serde_json::from_value(spec.call["workspace_enabled"].clone())
+        .expect("the handle_tab_before_remove traces carry the enabled fact");
+    let is_closing_window: bool = serde_json::from_value(spec.call["is_closing_window"].clone())
+        .expect("the handle_tab_before_remove traces carry the window fact");
+    let element_answer: Option<u64> = match &spec.call["element_answer"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the handle_tab_before_remove traces carry the element answer"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::handle_tab_before_remove(
+        workspace_enabled,
+        is_closing_window,
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            element_answer
+        },
+        |element| {
+            legs.borrow_mut().push(format!("do_command:{element}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2764 changeToEmptyTab wiring — the empty-tab flag
+/// setter: the read `selectedTab.hasAttribute("zen-empty-tab")`
+/// (the VERBATIM literal — the leg carries it) answers isEmpty;
+/// BOTH writes carry the SHARED value (the literal «zen-
+/// has-empty-tab» VERBATIM x2 — the legs carry it; the read →
+/// sidebar-toggle → documentElement-set ORDER pins the walk); NO
+/// short-circuit — all three legs fire. NO return (D2). Result:
+/// null.
+pub(in crate::host::equivalence) fn wire_manager_getters_change_to_empty_tab(
+    spec: &TraceSpec,
+) -> Verdict {
+    let attribute_answer: bool = serde_json::from_value(spec.call["attribute_answer"].clone())
+        .expect("the change_to_empty_tab traces carry the attribute answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::change_to_empty_tab(
+        |name| {
+            legs.borrow_mut().push(format!("has_attribute:{name}"));
+            attribute_answer
+        },
+        |name, value| {
+            legs.borrow_mut()
+                .push(format!("toggle_sidebar_attribute:{name}:{value}"));
+        },
+        |name, value| {
+            legs.borrow_mut()
+                .push(format!("set_document_element_attribute:{name}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2770 findTabToBlur wiring — the blur-target finder: the
+/// chain `(!tab || !shouldChange(tab) || !tabs.includes(tab)) &&
+/// emptyTab` — the || SHORT-CIRCUITS at the first truthy leg (the
+/// absent tab alone satisfies it — ZERO legs); the falsy right
+/// operand keeps the ORIGINAL tab; the answer is the empty tab
+/// (Some) or the original tab. Result: the handle or null.
+pub(in crate::host::equivalence) fn wire_manager_getters_find_tab_to_blur(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tab: Option<u64> = match &spec.call["tab"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the find_tab_to_blur traces carry the tab handle"),
+        ),
+    };
+    let should_change_answer: bool =
+        serde_json::from_value(spec.call["should_change_answer"].clone())
+            .expect("the find_tab_to_blur traces carry the should_change answer");
+    let tabs_contains_answer: bool =
+        serde_json::from_value(spec.call["tabs_contains_answer"].clone())
+            .expect("the find_tab_to_blur traces carry the tabs_contains answer");
+    let empty_tab: Option<u64> = match &spec.call["empty_tab"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the find_tab_to_blur traces carry the empty tab handle"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::find_tab_to_blur(
+        tab,
+        |handle| {
+            legs.borrow_mut().push(format!("should_change:{handle}"));
+            should_change_answer
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("tabs_contains:{handle}"));
+            tabs_contains_answer
+        },
+        empty_tab,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

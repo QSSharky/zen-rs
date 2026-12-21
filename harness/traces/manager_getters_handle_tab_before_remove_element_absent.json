@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_handle_tab_before_remove_element_absent",
+  "port": "manager_getters_handle_tab_before_remove",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1312-1319 (Q2694 — the ABSENT element: the guard passes (both fields true); the getElementById leg fires (the VERBATIM id rides) and answers None — the Option guard SKIPS doCommand (the null-chain edge, no panic — documented wiring); void → null)",
+  "facts": {},
+  "call": {
+    "workspace_enabled": true,
+    "is_closing_window": true,
+    "element_answer": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:cmd_closeWindow"
+    ]
+  }
+}

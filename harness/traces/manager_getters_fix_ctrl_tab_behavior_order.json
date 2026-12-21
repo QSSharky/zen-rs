@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_getters_fix_ctrl_tab_behavior_order",
+  "port": "manager_getters_fix_ctrl_tab_behavior",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2823-2826 (Q2751 — the ORDER witness: uninit FIRST, readPref SECOND (probe P4 — the leg sequence pins the walk); the ambient ctrlTab module legs fire bare; the source comment «Intentionally keep it as async!» marks the ASYNCNESS as the call-site wrapper's business; void → null)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "uninit",
+      "read_pref"
+    ]
+  }
+}

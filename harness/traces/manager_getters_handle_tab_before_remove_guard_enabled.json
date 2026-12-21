@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_handle_tab_before_remove_guard_enabled",
+  "port": "manager_getters_handle_tab_before_remove",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1312-1319 (Q2694 — the guard trips on the workspace state: workspaceEnabled FALSE (the || FIRST operand) → the early return; ZERO legs (probe P1))",
+  "facts": {},
+  "call": {
+    "workspace_enabled": false,
+    "is_closing_window": true,
+    "element_answer": 42
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

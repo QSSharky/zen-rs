@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_change_to_empty_tab_empty_present",
+  "port": "manager_getters_change_to_empty_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3194-3201 (Q2764 — the empty-tab cell: the read answers TRUE → BOTH writes carry TRUE (the shared value); the leg ORDER pins the read → sidebar-toggle → documentElement-set walk); void → null)",
+  "facts": {},
+  "call": {
+    "attribute_answer": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_attribute:zen-empty-tab",
+      "toggle_sidebar_attribute:zen-has-empty-tab:true",
+      "set_document_element_attribute:zen-has-empty-tab:true"
+    ]
+  }
+}

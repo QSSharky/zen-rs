@@ -1620,6 +1620,45 @@ match (2/2).
 
 Восемнадцать трасс — все hand-fixture; бин 820->838.
 
+## Срез 40 (INTEGRATION-66): manager_getters — слайс 7 семьи ZenSpaceManager.mjs (гейты поведения табов, кластер Q2694/Q2751/Q2764/Q2770)
+
+Слайс 7 семьи ZenSpaceManager.mjs — кластер гейтов поведения
+табов: Q2751 fixCtrlTabBehavior (:2823-2826) + Q2694
+handleTabBeforeRemove (:1312-1319) + Q2764 changeToEmptyTab
+(:3194-3201) + Q2770 findTabToBlur (:3314-3321). Слайсы 8+ —
+хвост семьи (containers / остальные порты).
+
+Квирки записаны (НЕ починены): fix_ctrl_tab_behavior — два
+FFI-шва ambient-модуля ctrlTab: uninit ПЕРВЫЙ, readPref
+ВТОРОЙ (свидетель порядка P4 — последовательность ног пинит
+обход; асинхронность — дело обёртки вызова, сами вызовы-швы
+синхронны); handle_tab_before_remove — гейт
+«!workspaceEnabled || !_isClosingWindow»: при срабатывании
+ранний выход — швы getElementById + doCommand НЕ стреляют
+(свидетель P1 — ноль ног); id «cmd_closeWindow» VERBATIM в
+порту (нога несёт forwarded id); null-цепь стала Option-
+гейтом (None → doCommand пропускается — хост гарантирует
+присутствие; документированная проводка; без паники);
+change_to_empty_tab — чтение «zen-empty-tab» (VERBATIM) →
+ОБЕ записи «zen-has-empty-tab» (VERBATIM x2) с ОБЩИМ
+значением; порядок ног пинит обход read → sidebar-toggle →
+documentElement-set; БЕЗ короткого замыкания — все три
+вызова-шва стреляют; find_tab_to_blur — цепь «(!tab ||
+!shouldChange || !contains) && emptyTab»: || короткое
+замыкание на первом истинном звене (отсутствующий таб сам
+по себе удовлетворяет — ноль ног); ложный правый операнд
+сохраняет ИСХОДНЫЙ таб.
+
+Наблюдаемое: результат (u64-хендл или null) + legs (ctrlTab-
+ноги босые; element-нога несёт VERBATIM id; do_command-нога —
+хендл; attribute-ноги — VERBATIM-литералы; should_change /
+tabs_contains-ноги — хендл таба). Маршрут: hand-fixture;
+свидетели — серии проб (P1 / P4) в doc-комментариях портов;
+целевой прогон ДО документов — ноль расхождений
+(дисциплина b49): 851/851 match (2/2).
+
+Тринадцать трасс — все hand-fixture; бин 838->851.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1751,6 +1790,8 @@ match (2/2).
 | manager_getters_can_collect_session_restore_fragments_strip_uninitialized | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
 | manager_getters_cancel_swipe_animation_cache_hit | manager_getters_cancel_swipe_animation | hand-fixture | match |
 | manager_getters_cancel_swipe_animation_cache_miss | manager_getters_cancel_swipe_animation | hand-fixture | match |
+| manager_getters_change_to_empty_tab_empty_absent | manager_getters_change_to_empty_tab | hand-fixture | match |
+| manager_getters_change_to_empty_tab_empty_present | manager_getters_change_to_empty_tab | hand-fixture | match |
 | manager_getters_change_workspace_with_id_hit_no_args | manager_getters_change_workspace_with_id | hand-fixture | match |
 | manager_getters_change_workspace_with_id_hit_with_args | manager_getters_change_workspace_with_id | hand-fixture | match |
 | manager_getters_change_workspace_with_id_miss_pass_through | manager_getters_change_workspace_with_id | hand-fixture | match |
@@ -1759,8 +1800,15 @@ match (2/2).
 | manager_getters_current_window_is_syncing_flag_unsynced | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_private | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_unsynced_attr | manager_getters_current_window_is_syncing | hand-fixture | match |
+| manager_getters_find_tab_to_blur_absent_tab_with_empty | manager_getters_find_tab_to_blur | hand-fixture | match |
+| manager_getters_find_tab_to_blur_absent_tab_without_empty | manager_getters_find_tab_to_blur | hand-fixture | match |
+| manager_getters_find_tab_to_blur_should_change_false | manager_getters_find_tab_to_blur | hand-fixture | match |
+| manager_getters_find_tab_to_blur_should_change_false_no_empty | manager_getters_find_tab_to_blur | hand-fixture | match |
+| manager_getters_find_tab_to_blur_tab_in_tabs | manager_getters_find_tab_to_blur | hand-fixture | match |
+| manager_getters_find_tab_to_blur_tab_not_in_tabs | manager_getters_find_tab_to_blur | hand-fixture | match |
 | manager_getters_finish_switch_animations_empty | manager_getters_finish_switch_animations | hand-fixture | match |
 | manager_getters_finish_switch_animations_two | manager_getters_finish_switch_animations | hand-fixture | match |
+| manager_getters_fix_ctrl_tab_behavior_order | manager_getters_fix_ctrl_tab_behavior | hand-fixture | match |
 | manager_getters_get_active_workspace_cache_hit | manager_getters_get_active_workspace | hand-fixture | match |
 | manager_getters_get_active_workspace_cache_null | manager_getters_get_active_workspace | hand-fixture | match |
 | manager_getters_get_current_essentials_container_full_chain | manager_getters_get_current_essentials_container | hand-fixture | match |
@@ -1786,6 +1834,10 @@ match (2/2).
 | manager_getters_get_workspaces_for_session_store_element_absent | manager_getters_get_workspaces_for_session_store | hand-fixture | match |
 | manager_getters_get_workspaces_for_session_store_empty_cache | manager_getters_get_workspaces_for_session_store | hand-fixture | match |
 | manager_getters_get_workspaces_lie_to_me | manager_getters_get_workspaces | hand-fixture | match |
+| manager_getters_handle_tab_before_remove_element_absent | manager_getters_handle_tab_before_remove | hand-fixture | match |
+| manager_getters_handle_tab_before_remove_guard_closing | manager_getters_handle_tab_before_remove | hand-fixture | match |
+| manager_getters_handle_tab_before_remove_guard_enabled | manager_getters_handle_tab_before_remove | hand-fixture | match |
+| manager_getters_handle_tab_before_remove_pass | manager_getters_handle_tab_before_remove | hand-fixture | match |
 | manager_getters_hovering_sidebar_attribute_absent | manager_getters_hovering_sidebar | hand-fixture | match |
 | manager_getters_hovering_sidebar_attribute_present | manager_getters_hovering_sidebar | hand-fixture | match |
 | manager_getters_initialize_empty_tab_creation_fallback | manager_getters_initialize_empty_tab | hand-fixture | match |
@@ -2461,4 +2513,4 @@ match (2/2).
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 838; divergence 0; unsupported 0; total 838
+summary: match 851; divergence 0; unsupported 0; total 851

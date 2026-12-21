@@ -343,6 +343,16 @@ fn recorded_traces_all_match() {
     // carries the VERBATIM «pending»; the toggle leg carries
     // element + VERBATIM «animating-background» + the shared
     // value; the expected side is verified against the
+    // ZenSpaceManager.mjs bodies and the port mirrors) + the
+    // INTEGRATION-66 manager-getters fixture legs x13 —
+    // the ZenSpaceManager.mjs tab-behaviour gates cluster
+    // (fix_ctrl_tab_behavior x1 + handle_tab_before_remove x4 +
+    // change_to_empty_tab x2 + find_tab_to_blur x6 — the ctrlTab
+    // FFI legs fire bare (the order pins the witness); the
+    // element leg carries the VERBATIM «cmd_closeWindow» id; the
+    // attribute legs carry the VERBATIM literals; the
+    // should_change / tabs_contains legs carry the tab handle;
+    // the expected side is verified against the
     // ZenSpaceManager.mjs bodies and the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
@@ -366,8 +376,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        838,
-        "the recorded slice covers eight hundred thirty-eight scenarios"
+        851,
+        "the recorded slice covers eight hundred fifty-one scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -390,7 +400,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 838; divergence 0; unsupported 0; total 838"),
+        report.contains("summary: match 851; divergence 0; unsupported 0; total 851"),
         "the summary counts: {report}"
     );
     for spec in &specs {

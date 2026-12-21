@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_handle_tab_before_remove_guard_closing",
+  "port": "manager_getters_handle_tab_before_remove",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1312-1319 (Q2694 — the guard trips on the window state: workspaceEnabled true BUT _isClosingWindow FALSE → the early return; the getElementById + doCommand seams NEVER run (probe P1 witness: ZERO legs))",
+  "facts": {},
+  "call": {
+    "workspace_enabled": true,
+    "is_closing_window": false,
+    "element_answer": 42
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

@@ -114,14 +114,16 @@ use wirings::{
     wire_library_ops_tell_section, wire_library_ops_update_mounted_sections, wire_linear_to_srgb,
     wire_luminance, wire_manager_getters_begin_session_restore_fragments,
     wire_manager_getters_can_collect_session_restore_fragments,
-    wire_manager_getters_cancel_swipe_animation, wire_manager_getters_change_workspace_with_id,
-    wire_manager_getters_current_window_is_syncing, wire_manager_getters_finish_switch_animations,
-    wire_manager_getters_get_active_workspace,
+    wire_manager_getters_cancel_swipe_animation, wire_manager_getters_change_to_empty_tab,
+    wire_manager_getters_change_workspace_with_id, wire_manager_getters_current_window_is_syncing,
+    wire_manager_getters_find_tab_to_blur, wire_manager_getters_finish_switch_animations,
+    wire_manager_getters_fix_ctrl_tab_behavior, wire_manager_getters_get_active_workspace,
     wire_manager_getters_get_current_essentials_container,
     wire_manager_getters_get_current_space_container_id, wire_manager_getters_get_folder_root,
     wire_manager_getters_get_session_restore_fragment, wire_manager_getters_get_workspace_from_id,
     wire_manager_getters_get_workspace_icon, wire_manager_getters_get_workspaces,
-    wire_manager_getters_get_workspaces_for_session_store, wire_manager_getters_hovering_sidebar,
+    wire_manager_getters_get_workspaces_for_session_store,
+    wire_manager_getters_handle_tab_before_remove, wire_manager_getters_hovering_sidebar,
     wire_manager_getters_initialize_empty_tab,
     wire_manager_getters_initialize_workspace_navigation,
     wire_manager_getters_is_changing_workspace, wire_manager_getters_is_private_window,
@@ -544,6 +546,12 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "manager_getters_set_animating_background" => {
             wire_manager_getters_set_animating_background(spec)
         }
+        "manager_getters_fix_ctrl_tab_behavior" => wire_manager_getters_fix_ctrl_tab_behavior(spec),
+        "manager_getters_handle_tab_before_remove" => {
+            wire_manager_getters_handle_tab_before_remove(spec)
+        }
+        "manager_getters_change_to_empty_tab" => wire_manager_getters_change_to_empty_tab(spec),
+        "manager_getters_find_tab_to_blur" => wire_manager_getters_find_tab_to_blur(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

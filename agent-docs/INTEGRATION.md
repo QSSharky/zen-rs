@@ -3313,9 +3313,50 @@ NOT_STARTED 1364 — флипы отсутствуют. Урок 31: re-export-
 правки use-блока grep -c нового имени (=1 в КАЖДОМ файле)
 до компиляции.
 
-Дальше — INTEGRATION-66: слайс 7 семьи ZenSpaceManager
-(гейты поведения табов manager_getters.rs: fix_ctrl_tab_behavior /
-handle_tab_before_remove / change_to_empty_tab / find_tab_to_blur).
+Слой 4 — слайс manager_getters 7 (2026-12-21, INTEGRATION-66):
+кластер Q2694/Q2751/Q2764/Q2770 семьи ZenSpaceManager.mjs
+(гейты поведения табов) — ЧЕТЫРЕ порта (fix_ctrl_tab_behavior /
+handle_tab_before_remove / change_to_empty_tab /
+find_tab_to_blur; :2823-2826, :1312-1319, :3194-3201,
+:3314-3321); хвост семьи (31 порт: containers / остальные) —
+следующие слайсы. Wirings-файл spaces.rs (MANAGER-GETTERS
+слайс 7); тринадцать трасс hand-fixture; бин 838->851;
+dispatch-арм 302.
+
+СРЕЗ: fix_ctrl_tab_behavior x1 — два FFI-шва ambient-модуля
+ctrlTab: uninit ПЕРВЫЙ, readPref ВТОРОЙ (P4 — последовательность
+ног пинит обход; вызовы-швы синхронны — асинхронность дело
+обёртки); handle_tab_before_remove x4 — гейт
+«!workspaceEnabled || !_isClosingWindow»: при срабатывании
+ранний выход — швы getElementById и doCommand НЕ стреляют
+(P1 — ноль ног); id «cmd_closeWindow» VERBATIM в порту;
+null-цепь → Option-гейт (None → doCommand пропускается — без
+паники); change_to_empty_tab x2 — чтение «zen-empty-tab» →
+ОБЕ записи «zen-has-empty-tab» (VERBATIM x2) с ОБЩИМ
+значением; БЕЗ короткого замыкания; find_tab_to_blur x6 —
+цепь «(!tab || !shouldChange || !contains) && emptyTab»: ||
+короткое замыкание на первом истинном звене (отсутствующий
+таб — ноль ног); ложный правый операнд сохраняет ИСХОДНЫЙ таб.
+
+Наблюдаемое: результат (u64-хендл или null) + legs (ctrlTab-
+ноги босые; element-нога несёт VERBATIM id; attribute-ноги —
+VERBATIM-литералы; should_change / tabs_contains-ноги —
+хендл таба). Свидетели: серии проб (P1 / P4) в doc-комментариях
+портов. Урок 33 (усиление канона): doc-строка, начинающаяся
+с «+», становится Markdown-списком — clippy поймал
+(«doc list item without indentation»; quick-гейт 196 != 192);
+ПРАВИЛО: doc-строки не начинаются символами + / - / * / >
+(канонное правило — grep перед clippy). Сьёт прогнан ДО doc-правки —
+целевой бин перезапущен ПОСЛЕ правки (851/851); comment-only
+правка на прочие бины не влияет. Съёт: 11970/0 — дельта к b65
+нулевая; бинов 1432 (без изменений). cp — свежий замер
+86.14% (2287 из 2655; плюс 4 имён wires слайса). Очередь:
+DONE 1469 / NOT_STARTED 1364 — флипы отсутствуют.
+
+Дальше — INTEGRATION-67: слайс 8 семьи ZenSpaceManager
+(containers manager_getters.rs: pinned_tab_count /
+all_pinned_containers / update_all_tabs_containers /
+_fix_indicators_names).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_getters_find_tab_to_blur_tab_in_tabs",
+  "port": "manager_getters_find_tab_to_blur",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3314-3321 (Q2770 — the tab IN the list: the chain is FALSE (shouldChange true AND contains true) → the empty tab is NOT needed; the ORIGINAL tab RIDES; BOTH legs fire in order)",
+  "facts": {},
+  "call": {
+    "tab": 5,
+    "should_change_answer": true,
+    "tabs_contains_answer": true,
+    "empty_tab": 7
+  },
+  "expected": {
+    "result": 5,
+    "legs": [
+      "should_change:5",
+      "tabs_contains:5"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_find_tab_to_blur_should_change_false_no_empty",
+  "port": "manager_getters_find_tab_to_blur",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3314-3321 (Q2770 — the SHOULD-NOT-CHANGE tab WITHOUT the empty tab: the chain truthy BUT the right operand falsy → the ORIGINAL tab (5) RIDES; ONE leg)",
+  "facts": {},
+  "call": {
+    "tab": 5,
+    "should_change_answer": false,
+    "tabs_contains_answer": true,
+    "empty_tab": null
+  },
+  "expected": {
+    "result": 5,
+    "legs": [
+      "should_change:5"
+    ]
+  }
+}
