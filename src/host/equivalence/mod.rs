@@ -164,8 +164,11 @@ use wirings::{
     wire_manager_getters_unload_workspace, wire_manager_getters_unpinned_tabs_in_workspace,
     wire_manager_getters_update_all_tabs_containers, wire_manager_getters_workspace_element,
     wire_manager_getters_workspace_enabled, wire_manager_getters_workspace_has_icon,
-    wire_manager_lifecycle_configure_glance_elements, wire_manager_lifecycle_configure_new_tab,
+    wire_manager_lifecycle_add_element_preview, wire_manager_lifecycle_configure_glance_elements,
+    wire_manager_lifecycle_configure_new_tab, wire_manager_lifecycle_create_glance_preview_element,
+    wire_manager_lifecycle_create_new_overlay_buttons, wire_manager_lifecycle_create_tab_options,
     wire_manager_lifecycle_fill_overlay, wire_manager_lifecycle_finish_opening_glance,
+    wire_manager_lifecycle_handle_element_preview,
     wire_manager_lifecycle_handle_zen_folder_pinning,
     wire_manager_lifecycle_handle_zen_folder_pinning_for_split, wire_manager_lifecycle_init,
     wire_manager_lifecycle_observe, wire_manager_lifecycle_on_fullscreen_entered,
@@ -723,6 +726,17 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         }
         "manager_lifecycle_open_glance_for_tab" => wire_manager_lifecycle_open_glance_for_tab(spec),
         "manager_lifecycle_setup_preferences" => wire_manager_lifecycle_setup_preferences(spec),
+        "manager_lifecycle_add_element_preview" => wire_manager_lifecycle_add_element_preview(spec),
+        "manager_lifecycle_create_glance_preview_element" => {
+            wire_manager_lifecycle_create_glance_preview_element(spec)
+        }
+        "manager_lifecycle_create_new_overlay_buttons" => {
+            wire_manager_lifecycle_create_new_overlay_buttons(spec)
+        }
+        "manager_lifecycle_create_tab_options" => wire_manager_lifecycle_create_tab_options(spec),
+        "manager_lifecycle_handle_element_preview" => {
+            wire_manager_lifecycle_handle_element_preview(spec)
+        }
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

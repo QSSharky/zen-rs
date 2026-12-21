@@ -2337,6 +2337,49 @@ hand-fixture; тела пяти JS-портов сверены с оригина
 
 Шесть трасс — все hand-fixture; бин 1142->1148.
 
+## Срез 56 (INTEGRATION-82): manager_lifecycle — слайс 8 семьи ZenGlanceManager.mjs (B222: фабрика превью, парные стражи, клонер оверлея, билдер опций таба; кластер Q1238/Q1239/Q1265/Q1225/Q1221)
+
+Восьмой слайс той же семьи: кластер B222 мега-модуля
+manager_lifecycle несёт ПЯТЬ портов (Q1238
+createGlancePreviewElement, Q1239 handleElementPreview,
+Q1265 addElementPreview, Q1225 createNewOverlayButtons,
+Q1221 createTabOptions). ВСЕ пять портов НЕ-void — хендлы
+едут в результатах (PARENT / IMAGE / CONTAINER / кортеж).
+
+Квирки записаны (НЕ починены): фабрика превью — ПЯТЬ ног
+(проба P1): createXULElement «image» + setAttribute «src» +
+createElement «div» + classAdd «zen-glance-element-preview»,
+затем appendChild — все VERBATIM; квирк eslint no-shadow
+(затенение parent) НЕ наблюдаем — FINDINGS;
+handleElementPreview — ДВЕ ячейки (проба P2): страж
+!elementData ПЕРВЫЙ (absent → null + НОЛЬ ног — отсутствие
+и есть свидетель), затем фабрика-делегат + prepend +
+map-set elementImageData (три ноги на present-пути);
+addElementPreview — JS-TRUTHINESS страж (falsy-углы
+null/undefined/""/0 → None на хост-стороне — НОЛЬ ног;
+урок truthiness B218) + ДВЕ ноги; БЕЗ map set — ПАРНОЕ
+РАЗЛИЧИЕ против handleElementPreview (FINDINGS);
+createNewOverlayButtons — ЧЕТЫРЕ ноги (проба P4):
+getElementById «zen-glance-sidebar-template» +
+querySelector «.zen-glance-sidebar-container» +
+importNode deep=true + style.opacity 0 (f64-ноль
+рендерится как «0»); createTabOptions — ОДНА нога (проба
+P5): getAttribute «usercontextid» + || fallback в ПУСТУЮ
+СТРОКУ (литерал принадлежит порту) + восемь-полевой
+кортеж в JS-порядке полей (все литералы port-owned;
+triggeringPrincipal — хост value flow).
+
+Резолв цепей template.content и glances-map — на
+хост-стороне (цепи резолвятся внутри хоста).
+
+Наблюдаемое: хендлы в результатах; zero-leg стражи —
+свидетели. Маршрут: hand-fixture; восемь JS-трасс выверены
+против оригинала (оракул read-only — диапазоны едут в
+js_origin трасс). Целевой прогон без расхождений
+(дисциплина b49): 1156/1156 match (2/2).
+
+Восемь трасс — все hand-fixture; бин 1148->1156.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2825,13 +2868,21 @@ hand-fixture; тела пяти JS-портов сверены с оригина
 | manager_getters_workspace_has_icon_empty_string | manager_getters_workspace_has_icon | hand-fixture | match |
 | manager_getters_workspace_has_icon_none | manager_getters_workspace_has_icon | hand-fixture | match |
 | manager_getters_workspace_has_icon_present | manager_getters_workspace_has_icon | hand-fixture | match |
+| manager_lifecycle_add_element_preview_falsy | manager_lifecycle_add_element_preview | hand-fixture | match |
+| manager_lifecycle_add_element_preview_truthy | manager_lifecycle_add_element_preview | hand-fixture | match |
 | manager_lifecycle_configure_glance_elements_sequence | manager_lifecycle_configure_glance_elements | hand-fixture | match |
 | manager_lifecycle_configure_new_tab_guard_absent | manager_lifecycle_configure_new_tab | hand-fixture | match |
 | manager_lifecycle_configure_new_tab_guard_present | manager_lifecycle_configure_new_tab | hand-fixture | match |
+| manager_lifecycle_create_glance_preview_element_sequence | manager_lifecycle_create_glance_preview_element | hand-fixture | match |
+| manager_lifecycle_create_new_overlay_buttons_sequence | manager_lifecycle_create_new_overlay_buttons | hand-fixture | match |
+| manager_lifecycle_create_tab_options_attribute_absent | manager_lifecycle_create_tab_options | hand-fixture | match |
+| manager_lifecycle_create_tab_options_attribute_present | manager_lifecycle_create_tab_options | hand-fixture | match |
 | manager_lifecycle_fill_overlay_all_present | manager_lifecycle_fill_overlay | hand-fixture | match |
 | manager_lifecycle_fill_overlay_mixed | manager_lifecycle_fill_overlay | hand-fixture | match |
 | manager_lifecycle_fill_overlay_null_witness | manager_lifecycle_fill_overlay | hand-fixture | match |
 | manager_lifecycle_finish_opening_glance_sequence | manager_lifecycle_finish_opening_glance | hand-fixture | match |
+| manager_lifecycle_handle_element_preview_guard_absent | manager_lifecycle_handle_element_preview | hand-fixture | match |
+| manager_lifecycle_handle_element_preview_present | manager_lifecycle_handle_element_preview | hand-fixture | match |
 | manager_lifecycle_handle_zen_folder_pinning_for_split_match | manager_lifecycle_handle_zen_folder_pinning_for_split | hand-fixture | match |
 | manager_lifecycle_handle_zen_folder_pinning_for_split_null_parent | manager_lifecycle_handle_zen_folder_pinning_for_split | hand-fixture | match |
 | manager_lifecycle_handle_zen_folder_pinning_for_split_pref_false | manager_lifecycle_handle_zen_folder_pinning_for_split | hand-fixture | match |
@@ -3488,4 +3539,4 @@ hand-fixture; тела пяти JS-портов сверены с оригина
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1148; divergence 0; unsupported 0; total 1148
+summary: match 1156; divergence 0; unsupported 0; total 1156

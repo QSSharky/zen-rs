@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_lifecycle_add_element_preview_truthy",
+  "port": "manager_lifecycle_add_element_preview",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1359-1366 (Q1265 — #addElementPreview(elementImageData): the JS-TRUTHINESS guard (the falsy corners null/undefined/empty-string/0 map to None on the host side — ZERO legs + null — the B218 truthiness lesson) + the factory delegation + the prepend — 2 legs on the truthy path. NOTE: NO glances-map set — the PAIR difference vs handleElementPreview (FINDINGS). The leading-# dropped (B171); the TRUTHY cell: the image data present (33) — the TWO legs fire and the image handle (44) rides the result (NO map set — the pair difference)",
+  "facts": {},
+  "call": {
+    "element_image_data": 33,
+    "browser_wrapper": 22,
+    "create_preview_result": 44
+  },
+  "expected": {
+    "result": 44,
+    "legs": [
+      "create_preview:33",
+      "prepend:22:44"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_lifecycle_handle_element_preview_present",
+  "port": "manager_lifecycle_handle_element_preview",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:717-728 (Q1239 — #handleElementPreview(data): the !elementData GUARD first (None — the seams NEVER called — ZERO legs + null); the createGlancePreviewElement factory delegation + the browserWrapper prepend + the glances-map elementImageData field set (the host resolves the map get internally) + the image return — 3 legs on the present path (probe P2). The leading-# dropped (B171); the PRESENT cell (probe P2): the elementData present (33) — the THREE legs fire and the image handle (44) rides the result",
+  "facts": {},
+  "call": {
+    "element_data": 33,
+    "browser_wrapper": 22,
+    "current_glance_id": 11,
+    "create_preview_result": 44
+  },
+  "expected": {
+    "result": 44,
+    "legs": [
+      "create_preview:33",
+      "prepend:22:44",
+      "set_element_image_data:11:33"
+    ]
+  }
+}

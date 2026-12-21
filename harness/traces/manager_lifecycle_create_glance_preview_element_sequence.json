@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_lifecycle_create_glance_preview_element_sequence",
+  "port": "manager_lifecycle_create_glance_preview_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:700-709 (Q1238 — #createGlancePreviewElement(src): the FIVE legs (probe P1): the XUL «image» element + the «src» attribute + the «div» parent with the «zen-glance-element-preview» class + the appendChild — ALL VERBATIM; the return value is the PARENT handle. The eslint no-shadow quirk (the parent shadowing) is NOT observable — FINDINGS note. The leading-# dropped (B171); the SEQUENCE cell: the five legs pin the fixed order (src 33 / image 44 / parent 55 — the handles are injected)",
+  "facts": {},
+  "call": {
+    "src": 33,
+    "xul_image": 44,
+    "div_parent": 55
+  },
+  "expected": {
+    "result": 55,
+    "legs": [
+      "create_xul_element:image",
+      "set_attribute:44:src:33",
+      "create_element:div",
+      "class_add:55:zen-glance-element-preview",
+      "append_child:55:44"
+    ]
+  }
+}

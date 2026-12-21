@@ -4088,15 +4088,62 @@ accessors 15 + lifecycle 20 + сеттер 1); остаток —
 lifecycle (40). Двенадцать NOT_STARTED-позиций семьи
 остаются на месте; очередь не тронута (это слой 5).
 
-Дальше — INTEGRATION-82: слайс 8 семьи ZenGlanceManager —
-кластер B222 мега-модуля manager_lifecycle (ПЯТЬ НЕ-void
-портов: Q1238 createGlancePreviewElement — пять ног +
-PARENT-хендл, Q1239 handleElementPreview — страж + три
-ноги, Q1265 addElementPreview — truthiness + две ноги (БЕЗ
-map set — парное различие), Q1225 createNewOverlayButtons
-— четыре ноги + CONTAINER-хендл, Q1221 createTabOptions —
-одна нога + восемь-полевой кортеж с || fallback в пустую
-строку).
+Слой 4 — слайс 8 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-82): восьмой слайс семьи — кластер B222
+мега-модуля manager_lifecycle: Q1238
+createGlancePreviewElement + Q1239 handleElementPreview +
+Q1265 addElementPreview + Q1225 createNewOverlayButtons +
+Q1221 createTabOptions — ПЯТЬ портов, ВСЕ НЕ-void (хендлы
+едут в результатах). Восемь трасс hand-fixture; бин
+1148->1156; dispatch-арм 382 (серийный счётчик;
+named-армов 383 — постоянный сдвиг на минус один записан,
+не починен).
+
+Срез: create_glance_preview_element x1 — ПЯТЬ ног в
+фиксированном порядке (проба P1): createXULElement
+«image» + setAttribute «src» + createElement «div» +
+classAdd «zen-glance-element-preview» + appendChild — все
+VERBATIM; результат — PARENT-хендл; квирк eslint no-shadow
+не наблюдаем (FINDINGS); handle_element_preview x2 — страж
+!elementData ПЕРВЫЙ (absent → null + НОЛЬ ног — свидетель;
+проба P2 две ячейки), затем фабрика-делегат + prepend +
+map-set elementImageData — три ноги; результат — IMAGE;
+add_element_preview x2 — JS-TRUTHINESS страж (falsy-углы →
+None на хост-стороне — НОЛЬ ног; урок truthiness B218) +
+две ноги; БЕЗ map set — ПАРНОЕ РАЗЛИЧИЕ против
+handle_element_preview (FINDINGS);
+create_new_overlay_buttons x1 — ЧЕТЫРЕ ноги (проба P4):
+getElementById «zen-glance-sidebar-template» +
+querySelector «.zen-glance-sidebar-container» + importNode
+deep=true + style.opacity 0 (f64-ноль рендерится как
+«0»); результат — CONTAINER; create_tab_options x2 — ОДНА
+нога (getAttribute «usercontextid») + || fallback в
+пустую строку (литерал принадлежит порту) +
+восемь-полевой кортеж в JS-порядке полей (проба P5).
+
+Наблюдаемое: хендлы в результатах; zero-leg стражи —
+свидетели. Свидетели: P1-P5 — doc-комментарии портов плюс
+js_origin трасс. Дельта cp — ровно пять имён (2371+5=2376 —
+пять wires, хелперов ноль; struct-имена мимо счёта cp,
+урок 36). Перед документами целевой прогон дал ноль
+расхождений с первого же прохода (b49-дисциплина):
+1156/1156 match (2/2). Сьёт — 11970/0; дельта к b81
+нулевая; 1432 бинов на месте. Замер cp — 89.49% (2376 от
+2655). Очередь при этом: DONE 1469 / NOT_STARTED 1364 —
+счётчики на месте; файл пересобран парой аудитов —
+md5 b99f227d (сдвиг лишь Rust-нумерации строк); флипов
+ноль. Покрытие семьи: 49 из 84 pub fn (easing 2 + spring
+6 + accessors 15 + lifecycle 25 + сеттер 1); остаток —
+lifecycle (35). Позиции семьи с статусом NOT_STARTED —
+двенадцать, неподвижны; очередь не тронута (слой 5).
+
+Дальше — INTEGRATION-83: слайс 9 семьи ZenGlanceManager —
+кластер B223 мега-модуля manager_lifecycle (Q1205
+setupEventListeners — три window-события + click-листнер;
+Q1219 onUnload — страж OPTIONAL-цепочки 2/N ног; Q1230
+isGlanceLoadAllowed — BOOL-результат + guard-ячейки без
+ног; Q1234 prepareGlanceAnimation — пять ног; Q1236
+setupGlancePositioning — f64-арифметика top/left в ногах).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

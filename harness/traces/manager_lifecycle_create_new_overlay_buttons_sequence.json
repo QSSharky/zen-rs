@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_lifecycle_create_new_overlay_buttons_sequence",
+  "port": "manager_lifecycle_create_new_overlay_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:431-439 (Q1225 — #createNewOverlayButtons(): the FOUR legs (probe P4): the getElementById on the VERBATIM template id «zen-glance-sidebar-template» + the querySelector on the VERBATIM selector «.zen-glance-sidebar-container» (the host resolves the template.content chain internally) + the importNode deep=true (VERBATIM) + the style.opacity 0 (VERBATIM numeric) — the return value is the CONTAINER handle. The leading-# dropped (B171); the SEQUENCE cell: the four legs pin the fixed order (template 55 / content 66 / container 77 — the handles are injected)",
+  "facts": {},
+  "call": {
+    "template": 55,
+    "content": 66,
+    "container": 77
+  },
+  "expected": {
+    "result": 77,
+    "legs": [
+      "get_element_by_id:zen-glance-sidebar-template",
+      "query_selector:55:.zen-glance-sidebar-container",
+      "import_node:66:true",
+      "set_opacity:77:0"
+    ]
+  }
+}

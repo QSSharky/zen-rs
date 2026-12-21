@@ -1,0 +1,27 @@
+{
+  "scenario": "manager_lifecycle_create_tab_options_attribute_absent",
+  "port": "manager_lifecycle_create_tab_options",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:367-378 (Q1221 — #createTabOptions(currentTab, data): the ONE leg (probe P5): the getAttribute «usercontextid» (VERBATIM attr) + the || empty-string fallback (the None maps to the empty string — the port owns the literal) + the EIGHT-field options tuple in the JS field order (skipBackgroundNotify true / insertTab true / skipLoad false / skipAnimation true / ownerTab / triggeringPrincipal — the host value flow / skipRoute true — ALL literals port-owned). The leading-# dropped (B171); the ABSENT-ATTRIBUTE cell (probe P5): the getAttribute answers None — the || fallback yields the EMPTY STRING (tab 33 / principal 22 — injected)",
+  "facts": {},
+  "call": {
+    "current_tab": 33,
+    "triggering_principal": 22,
+    "user_context_id": null
+  },
+  "expected": {
+    "result": [
+      "",
+      true,
+      true,
+      false,
+      true,
+      33,
+      22,
+      true
+    ],
+    "legs": [
+      "get_attribute:33:usercontextid"
+    ]
+  }
+}

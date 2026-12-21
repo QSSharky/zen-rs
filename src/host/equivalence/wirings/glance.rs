@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-7 of the
+//! The GLANCE family wirings — slices 1-8 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -39,6 +39,14 @@
 //! glance-elements class sequencer, the tab-open delegation
 //! (the None-url shape) and the opening finisher (seven
 //! legs in the fixed order).
+//! Slice 8: the B222 element-preview family (Q1238 /
+//! Q1239 / Q1265 / Q1225 / Q1221) — five NON-void ports:
+//! the preview factory (the PARENT handle), the guard pair
+//! (the !elementData and the JS-truthiness variants — the
+//! ZERO-leg witnesses; the pair difference: the map set),
+//! the overlay cloner (the CONTAINER handle) and the
+//! tab-options builder (the || empty-string fallback +
+//! the eight-field tuple).
 //! The PURE ports carry NO legs (the absence IS the witness);
 //! the seam ports record the fired legs in order (the
 //! name:value colon convention).
@@ -75,11 +83,13 @@ use crate::zen::glance::manager_accessors::{
 };
 use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
 use crate::zen::glance::manager_lifecycle::{
-    configure_glance_elements, configure_new_tab, fill_overlay, finish_opening_glance,
-    handle_zen_folder_pinning, handle_zen_folder_pinning_for_split, init, observe,
-    on_fullscreen_entered, on_overlay_click, on_tab_close, open_glance_for_tab,
-    prepare_glance_for_closing, prepare_tab_for_full_open, register_glance, reset_glance_state,
-    set_animation_state, set_glance_states, setup_observers, setup_preferences,
+    add_element_preview, configure_glance_elements, configure_new_tab,
+    create_glance_preview_element, create_new_overlay_buttons, create_tab_options, fill_overlay,
+    finish_opening_glance, handle_element_preview, handle_zen_folder_pinning,
+    handle_zen_folder_pinning_for_split, init, observe, on_fullscreen_entered, on_overlay_click,
+    on_tab_close, open_glance_for_tab, prepare_glance_for_closing, prepare_tab_for_full_open,
+    register_glance, reset_glance_state, set_animation_state, set_glance_states, setup_observers,
+    setup_preferences,
 };
 use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
@@ -1421,6 +1431,242 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_finish_opening_glance
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ---------------------------------------------------------------- slice 8
+// The B222 element-preview family (Q1238 / Q1239 / Q1265 /
+// Q1225 / Q1221). ALL FIVE ports are NON-void — the handles
+// ride the results; the guards witness the ZERO-leg corners
+// (the !elementData and the JS-truthiness variants — the
+// pair difference: the map set, FINDINGS).
+
+/// The Q1238 createGlancePreviewElement wiring — the
+/// FIVE legs in the FIXED order (probe P1): the XUL
+/// «image» + the «src» attribute + the «div» parent + the
+/// class + the appendChild (ALL VERBATIM); the result is
+/// the PARENT handle.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_create_glance_preview_element(
+    spec: &TraceSpec,
+) -> Verdict {
+    let src: u64 = serde_json::from_value(spec.call["src"].clone())
+        .expect("the create_glance_preview_element trace carries the src");
+    let xul_image: u64 = serde_json::from_value(spec.call["xul_image"].clone())
+        .expect("the create_glance_preview_element trace carries the XUL image");
+    let div_parent: u64 = serde_json::from_value(spec.call["div_parent"].clone())
+        .expect("the create_glance_preview_element trace carries the div parent");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let parent = create_glance_preview_element(
+        src,
+        |tag| {
+            legs.borrow_mut().push(format!("create_xul_element:{tag}"));
+            xul_image
+        },
+        |element, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{element}:{attr}:{value}"));
+        },
+        |tag| {
+            legs.borrow_mut().push(format!("create_element:{tag}"));
+            div_parent
+        },
+        |element, class| {
+            legs.borrow_mut()
+                .push(format!("class_add:{element}:{class}"));
+        },
+        |parent_element, child| {
+            legs.borrow_mut()
+                .push(format!("append_child:{parent_element}:{child}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(parent)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1239 handleElementPreview wiring — the
+/// !elementData GUARD first (the absent cell — ZERO legs +
+/// null; probe P2 the two cells), then the factory
+/// delegation + the prepend + the map set — THREE legs on
+/// the present path; the result is the IMAGE handle.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_handle_element_preview(
+    spec: &TraceSpec,
+) -> Verdict {
+    let element_data: Option<u64> = serde_json::from_value(spec.call["element_data"].clone())
+        .expect("the handle_element_preview trace carries the element data or null");
+    let browser_wrapper: u64 = serde_json::from_value(spec.call["browser_wrapper"].clone())
+        .expect("the handle_element_preview trace carries the browser wrapper");
+    let current_glance_id: u64 = serde_json::from_value(spec.call["current_glance_id"].clone())
+        .expect("the handle_element_preview trace carries the current glance id");
+    // The factory answer rides ONLY the present cell (the
+    // guard-absent cell never calls the seam).
+    let create_preview_result: Option<u64> = match spec.call.get("create_preview_result") {
+        Some(value) => serde_json::from_value(value.clone())
+            .expect("the handle_element_preview trace carries the factory answer"),
+        None => None,
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = handle_element_preview(
+        element_data,
+        browser_wrapper,
+        current_glance_id,
+        |data| {
+            legs.borrow_mut().push(format!("create_preview:{data}"));
+            create_preview_result.expect("the present cell carries the factory answer")
+        },
+        |wrapper, image| {
+            legs.borrow_mut().push(format!("prepend:{wrapper}:{image}"));
+        },
+        |gid, data| {
+            legs.borrow_mut()
+                .push(format!("set_element_image_data:{gid}:{data}"));
+        },
+    );
+    let answer_json = match answer {
+        Some(image) => serde_json::json!(image),
+        None => Value::Null,
+    };
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, answer_json),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1265 addElementPreview wiring — the JS-TRUTHINESS
+/// guard (the falsy cell — ZERO legs + null; probe P3 the
+/// two cells), then the factory delegation + the prepend —
+/// TWO legs on the truthy path; NO map set (the PAIR
+/// difference vs handleElementPreview — FINDINGS); the
+/// result is the IMAGE handle.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_add_element_preview(
+    spec: &TraceSpec,
+) -> Verdict {
+    let element_image_data: Option<u64> =
+        serde_json::from_value(spec.call["element_image_data"].clone())
+            .expect("the add_element_preview trace carries the image data or null");
+    let browser_wrapper: u64 = serde_json::from_value(spec.call["browser_wrapper"].clone())
+        .expect("the add_element_preview trace carries the browser wrapper");
+    // The factory answer rides ONLY the truthy cell.
+    let create_preview_result: Option<u64> = match spec.call.get("create_preview_result") {
+        Some(value) => serde_json::from_value(value.clone())
+            .expect("the add_element_preview trace carries the factory answer"),
+        None => None,
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = add_element_preview(
+        element_image_data,
+        browser_wrapper,
+        |data| {
+            legs.borrow_mut().push(format!("create_preview:{data}"));
+            create_preview_result.expect("the truthy cell carries the factory answer")
+        },
+        |wrapper, image| {
+            legs.borrow_mut().push(format!("prepend:{wrapper}:{image}"));
+        },
+    );
+    let answer_json = match answer {
+        Some(image) => serde_json::json!(image),
+        None => Value::Null,
+    };
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, answer_json),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1225 createNewOverlayButtons wiring — the FOUR
+/// legs in the FIXED order (probe P4): the getElementById
+/// on the VERBATIM template id + the querySelector on the
+/// VERBATIM selector + the importNode deep=true + the
+/// style.opacity 0 (the f64 0 renders as «0»); the result
+/// is the CONTAINER handle.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_create_new_overlay_buttons(
+    spec: &TraceSpec,
+) -> Verdict {
+    let template: u64 = serde_json::from_value(spec.call["template"].clone())
+        .expect("the create_new_overlay_buttons trace carries the template");
+    let content: u64 = serde_json::from_value(spec.call["content"].clone())
+        .expect("the create_new_overlay_buttons trace carries the content");
+    let container: u64 = serde_json::from_value(spec.call["container"].clone())
+        .expect("the create_new_overlay_buttons trace carries the container");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = create_new_overlay_buttons(
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            template
+        },
+        |element, selector| {
+            legs.borrow_mut()
+                .push(format!("query_selector:{element}:{selector}"));
+            content
+        },
+        |node, deep| {
+            legs.borrow_mut().push(format!("import_node:{node}:{deep}"));
+            container
+        },
+        |element, opacity| {
+            legs.borrow_mut()
+                .push(format!("set_opacity:{element}:{opacity}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1221 createTabOptions wiring — the ONE leg (probe
+/// P5): the getAttribute «usercontextid» + the || ""
+/// fallback (the port owns the literal; null rides the
+/// trace as the absent answer) + the EIGHT-field options
+/// tuple in the JS field order (the literals port-owned).
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_create_tab_options(
+    spec: &TraceSpec,
+) -> Verdict {
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the create_tab_options trace carries the current tab");
+    let triggering_principal: u64 =
+        serde_json::from_value(spec.call["triggering_principal"].clone())
+            .expect("the create_tab_options trace carries the triggering principal");
+    let user_context_id: Option<String> =
+        serde_json::from_value(spec.call["user_context_id"].clone())
+            .expect("the create_tab_options trace carries the attribute answer or null");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let (
+        head,
+        skip_background_notify,
+        insert_tab,
+        skip_load,
+        skip_animation,
+        owner_tab,
+        principal,
+        skip_route,
+    ) = create_tab_options(current_tab, triggering_principal, |tab, attr| {
+        legs.borrow_mut()
+            .push(format!("get_attribute:{tab}:{attr}"));
+        user_context_id.clone()
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!([
+                head,
+                skip_background_notify,
+                insert_tab,
+                skip_load,
+                skip_animation,
+                owner_tab,
+                principal,
+                skip_route
+            ]),
+        ),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }
