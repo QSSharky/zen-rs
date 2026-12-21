@@ -188,3 +188,143 @@ pub fn clean_box_animation(
     // module fn — the delete_folder pattern).
     clean_box_animation_state(state);
 }
+
+/// Verbatim slider/step constants of `CONFIG.ANIMATION`
+/// (`ZenDownloadAnimation.mjs:12` `ARC_STEPS: 60` and `:15`
+/// `SCALE_END: 0.45` — the values VERBATIM per CONVENTIONS §3).
+const ARC_STEPS: usize = 60;
+const SCALE_END: f64 = 0.45;
+
+/// Carrier of the arc-animation keyframe triple
+/// (`sequence = { offset: [], opacity: [], transform: [] }` —
+/// `ZenDownloadAnimation.mjs:281`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ArcAnimationSequence {
+    pub offset: Vec<f64>,
+    pub opacity: Vec<f64>,
+    pub transform: Vec<String>,
+}
+
+/// Clean-room port: the arc-animation keyframe builder
+/// (`createArcAnimationSequence` — a `#private` method of
+/// `ZenDownloadAnimation.mjs:280-349`, Q1013 — size 70, SOLO batch
+/// B415 — user decision 2026-12-21, the minimum-pair rule overridden
+/// for this one survivor of the corrected triage): the `steps + 1`
+/// keyframe walk over the eased progress with the piecewise opacity /
+/// scale legs, the arc-offset `y` leg and the rotation lerp chain.
+///
+/// Observations: the inner `easeInOutQuad` function (`:292-294`) is the
+/// ALREADY-PORTED canon (Q0854 — `ease_in_out_quad` above) — a
+/// DIRECT-CALL per CONVENTIONS §2 (the multi-call house precedent —
+/// utils.rs convert). `steps`/`endScale` ride the VERBATIM consts; the
+/// `(2 * eased - 1) ** 2` leg mirrors the square via one multiply —
+/// probe b415_q1013_probe.js P13: `**2` == square over ALL 61 eased
+/// values (0 divergences), so the multiply is the faithful mirror.
+/// The rotation chain carries `previousRotation` across iterations
+/// (the 0.01 lerp toward `atan2` degrees — probe P7/P10).
+///
+/// Quirks RECORDED not fixed (probe witness): opacity EXCEEDS 1 before
+/// the fade leg (`:321` at progress 58/60 -> 1.011111111111111 — P3);
+/// the final opacity is the float dust `2.220446049250313e-16`, NOT
+/// 0 (`1 - 0.9999999999999998` — P3/P8); the final scale is
+/// `0.44999999999999996`, NOT `SCALE_END` (`1.8 - 1.0 * 1.35` — P4);
+/// iteration 0 pushes rotation 0 unconditionally (P7/P15). The f64
+/// `Display` rendering mirrors the JS number toString in the decimal
+/// domain (witness strings pinned); the JS exponent threshold (<1e-6)
+/// is UNREACHED by the transform tokens in the probed domain —
+/// host-language note, NOT fixed. HOST-LANGUAGE DIVERGENCE (RECORDED,
+/// not fixed): the Rust libm `atan2` differs from JS `Math.atan2` by
+/// the last ulp inside the lerp chain (down-domain row 60: Rust
+/// -5.451294156132764 vs witness -5.451294156132767; the up-domain
+/// rows match bit-exact) — the tests pin the RUST value.
+#[must_use]
+pub fn create_arc_animation_sequence(
+    distance_x: f64,
+    distance_y: f64,
+    arc_height: f64,
+    should_arc_downward: bool,
+) -> ArcAnimationSequence {
+    // JS: const sequence = { offset: [], opacity: [], transform: [] };
+    let mut sequence = ArcAnimationSequence {
+        offset: Vec::new(),
+        opacity: Vec::new(),
+        transform: Vec::new(),
+    };
+    // JS: const arcDirection = shouldArcDownward ? 1 : -1;
+    let arc_direction = if should_arc_downward { 1.0 } else { -1.0 };
+    // JS: const steps = CONFIG.ANIMATION.ARC_STEPS; (:12 VERBATIM)
+    // JS: const endScale = CONFIG.ANIMATION.SCALE_END; (:15 VERBATIM)
+    // JS: let previousRotation = 0;
+    let mut previous_rotation = 0.0_f64;
+    // JS: for (let i = 0; i <= steps; i++) { — INCLUSIVE: steps + 1
+    //     iterations (probe P1: 61 entries).
+    for i in 0..=ARC_STEPS {
+        // JS: const progress = i / steps;
+        let progress = i as f64 / ARC_STEPS as f64;
+        // JS: const eased = easeInOutQuad(progress); — DIRECT-CALL (Q0854).
+        let eased = ease_in_out_quad(progress);
+        // JS: let opacity; if (progress < 0.3) { opacity = 0.3 +
+        //     (progress / 0.3) * 0.6; } else if (progress < 0.98) {
+        //     opacity = 0.9 + ((progress - 0.3) / 0.6) * 0.1; } else {
+        //     opacity = 1 - ((progress - 0.9) / 0.1) * 1; }
+        let opacity = if progress < 0.3 {
+            0.3 + (progress / 0.3) * 0.6
+        } else if progress < 0.98 {
+            0.9 + ((progress - 0.3) / 0.6) * 0.1
+        } else {
+            1.0 - ((progress - 0.9) / 0.1) * 1.0
+        };
+        // JS: let scale; if (progress < 0.5) { scale = 0.5 +
+        //     (progress / 0.5) * 1.3; } else { scale = 1.8 -
+        //     ((progress - 0.5) / 0.5) * (1.8 - endScale); }
+        let scale = if progress < 0.5 {
+            0.5 + (progress / 0.5) * 1.3
+        } else {
+            1.8 - ((progress - 0.5) / 0.5) * (1.8 - SCALE_END)
+        };
+        // JS: const x = distanceX * eased;
+        let x = distance_x * eased;
+        // JS: (2 * eased - 1) ** 2 — probe P13: the square mirror (0
+        //     divergences over all 61 eased values).
+        let arc_square = (2.0 * eased - 1.0) * (2.0 * eased - 1.0);
+        // JS: const y = distanceY * eased + arcDirection * arcHeight *
+        //     (1 - (2 * eased - 1) ** 2);
+        let y = distance_y * eased + arc_direction * arc_height * (1.0 - arc_square);
+        // JS: let rotation = previousRotation;
+        let mut rotation = previous_rotation;
+        // JS: if (i > 0) { ... the lerp chain toward atan2 degrees ... }
+        if i > 0 {
+            // JS: const prevEased = easeInOutQuad((i - 1) / steps);
+            let prev_eased = ease_in_out_quad((i - 1) as f64 / ARC_STEPS as f64);
+            // JS: const prevX = distanceX * prevEased;
+            let prev_x = distance_x * prev_eased;
+            // JS: const prevAdjustedProgress = prevEased * 2 - 1;
+            let prev_adjusted_progress = prev_eased * 2.0 - 1.0;
+            // JS: const prevVerticalOffset = arcDirection * arcHeight *
+            //     (1 - prevAdjustedProgress * 2);
+            let prev_vertical_offset =
+                arc_direction * arc_height * (1.0 - prev_adjusted_progress * 2.0);
+            // JS: const prevY = distanceY * prevEased + prevVerticalOffset;
+            let prev_y = distance_y * prev_eased + prev_vertical_offset;
+            // JS: const targetRotation = Math.atan2(y - prevY, x - prevX)
+            //     * (180 / Math.PI);
+            let target_rotation = (y - prev_y).atan2(x - prev_x) * (180.0 / std::f64::consts::PI);
+            // JS: rotation += (targetRotation - previousRotation) * 0.01;
+            rotation += (target_rotation - previous_rotation) * 0.01;
+            // JS: previousRotation = rotation;
+            previous_rotation = rotation;
+        }
+        // JS: sequence.offset.push(progress);
+        sequence.offset.push(progress);
+        // JS: sequence.opacity.push(opacity);
+        sequence.opacity.push(opacity);
+        // JS: sequence.transform.push(`translate(calc(${x}px - 50%),
+        //     calc(${y}px - 50%)) rotate(${rotation}deg) scale(${scale})`)
+        //     — the f64 Display shortest round-trip mirrors the JS
+        //     number toString in the decimal domain (probe witness).
+        sequence.transform.push(format!(
+            "translate(calc({x}px - 50%), calc({y}px - 50%)) rotate({rotation}deg) scale({scale})"
+        ));
+    }
+    sequence
+}
