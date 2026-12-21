@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_lifecycle_set_glance_states_sequence",
+  "port": "manager_lifecycle_set_glance_states",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1497-1505 (Q1271 — #setGlanceStates(): the SEVEN legs in the FIXED order (probe P1 — the order witness): the TWO parent linkedBrowser flags (zenModeActive then docShellIsActive — the host seam resolves linkedBrowser internally), the TWO browser flags (same pair), the «zen-glance-selected» attr set (VERBATIM attr + VERBATIM true), the fillOverlay delegation (the B218 sibling shape — the CURRENT browser handle), and the _visuallySelected leg on the PARENT tab (VERBATIM true). The leading-# dropped (B171); the SEQUENCE cell: the seven legs fire in the pinned order (parent 11 / browser 22 — the handles are injected)",
+  "facts": {},
+  "call": {
+    "parent_tab": 11,
+    "browser": 22
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_parent_flag:11:zenModeActive:true",
+      "set_parent_flag:11:docShellIsActive:true",
+      "set_browser_flag:22:zenModeActive:true",
+      "set_browser_flag:22:docShellIsActive:true",
+      "set_attribute:22:zen-glance-selected:true",
+      "fill_overlay:22",
+      "set_visually_selected:11:true"
+    ]
+  }
+}

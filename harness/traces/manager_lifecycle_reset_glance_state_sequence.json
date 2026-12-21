@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_lifecycle_reset_glance_state_sequence",
+  "port": "manager_lifecycle_reset_glance_state",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1454-1459 (Q1268 — #resetGlanceState(setNewID): the FOUR legs (probe P2): the «glance-id» attr removal (VERBATIM attr literal), the deleteGlance of the OLD id (the pre-store value), the NEW-id store, and the duringOpening clear (VERBATIM false). The SINGULAR form — the PLURAL #resetGlanceStates (:1563, Q1274) is a SEPARATE queue row (not this port). The leading-# dropped (B171); the SEQUENCE cell: the four legs pin the full order — the removal of the parent tab (11), the delete of the OLD id (33), the store of the NEW id (44), the clear",
+  "facts": {},
+  "call": {
+    "parent_tab": 11,
+    "current_glance_id": 33,
+    "set_new_id": 44
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_attribute:11:glance-id",
+      "delete_glance:33",
+      "set_glance_id:44",
+      "set_during_opening:false"
+    ]
+  }
+}

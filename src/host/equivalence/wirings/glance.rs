@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-4 of the
+//! The GLANCE family wirings — slices 1-5 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -21,6 +21,12 @@
 //! Q1232). All six ports are VOID — the null result convention;
 //! the setter carries NO seams (the mutation rides the
 //! field_final wrapper — the shared spaces.rs helper).
+//! Slice 5: the Q1278 lifecycle cluster (Q1258 / Q1268 /
+//! Q1271 / Q1277 / Q1278) — five MORE void ports: the three
+//! sequencers (seven / four / five legs in the fixed orders)
+//! and the two event filters (the strict-equality guards;
+//! the falsy-browser guard yields ZERO legs — the equality
+//! never runs).
 //! The PURE ports carry NO legs (the absence IS the witness);
 //! the seam ports record the fired legs in order (the
 //! name:value colon convention).
@@ -57,7 +63,9 @@ use crate::zen::glance::manager_accessors::{
 };
 use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
 use crate::zen::glance::manager_lifecycle::{
-    init, observe, on_overlay_click, register_glance, set_animation_state,
+    init, observe, on_fullscreen_entered, on_overlay_click, on_tab_close,
+    prepare_glance_for_closing, register_glance, reset_glance_state, set_animation_state,
+    set_glance_states,
 };
 use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
@@ -851,6 +859,170 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_set_animation_state(
         |flag| legs.borrow_mut().push(format!("set_animating_open:{flag}")),
         |flag| legs.borrow_mut().push(format!("set_animating:{flag}")),
     );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ---------------------------------------------------------------- slice 5
+// The Q1278 lifecycle cluster (Q1258 / Q1268 / Q1271 /
+// Q1277 / Q1278). ALL FIVE ports are VOID — the null result
+// convention; the sequencers record their fixed leg orders,
+// the event filters witness the guards through the ABSENCE
+// of legs.
+
+/// The Q1271 setGlanceStates wiring — the SEVEN legs in the
+/// FIXED order (probe P1): the TWO parent linkedBrowser
+/// flags, the TWO browser flags, the «zen-glance-selected»
+/// attr, the fillOverlay delegation, the _visuallySelected
+/// leg on the parent. Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_set_glance_states(
+    spec: &TraceSpec,
+) -> Verdict {
+    let parent_tab: u64 = serde_json::from_value(spec.call["parent_tab"].clone())
+        .expect("the set_glance_states trace carries the parent tab");
+    let browser: u64 = serde_json::from_value(spec.call["browser"].clone())
+        .expect("the set_glance_states trace carries the browser");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    set_glance_states(
+        parent_tab,
+        browser,
+        |tab, flag, value| {
+            legs.borrow_mut()
+                .push(format!("set_parent_flag:{tab}:{flag}:{value}"));
+        },
+        |tab, flag, value| {
+            legs.borrow_mut()
+                .push(format!("set_browser_flag:{tab}:{flag}:{value}"));
+        },
+        |tab, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{tab}:{attr}:{value}"));
+        },
+        |tab| legs.borrow_mut().push(format!("fill_overlay:{tab}")),
+        |tab, value| {
+            legs.borrow_mut()
+                .push(format!("set_visually_selected:{tab}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1268 resetGlanceState wiring — the FOUR legs: the
+/// «glance-id» attr removal, the deleteGlance of the OLD id,
+/// the NEW-id store, the duringOpening clear (probe P2). The
+/// SINGULAR form — the PLURAL #resetGlanceStates is a
+/// SEPARATE queue row. Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_reset_glance_state(
+    spec: &TraceSpec,
+) -> Verdict {
+    let parent_tab: u64 = serde_json::from_value(spec.call["parent_tab"].clone())
+        .expect("the reset_glance_state trace carries the parent tab");
+    let current_glance_id: u64 = serde_json::from_value(spec.call["current_glance_id"].clone())
+        .expect("the reset_glance_state trace carries the current glance id");
+    let set_new_id: u64 = serde_json::from_value(spec.call["set_new_id"].clone())
+        .expect("the reset_glance_state trace carries the new id");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    reset_glance_state(
+        parent_tab,
+        current_glance_id,
+        set_new_id,
+        |tab, attr| {
+            legs.borrow_mut()
+                .push(format!("remove_attribute:{tab}:{attr}"));
+        },
+        |gid| legs.borrow_mut().push(format!("delete_glance:{gid}")),
+        |gid| legs.borrow_mut().push(format!("set_glance_id:{gid}")),
+        |flag| legs.borrow_mut().push(format!("set_during_opening:{flag}")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1258 prepareGlanceForClosing wiring — the FIVE legs:
+/// the display leg FIRST («Critical: This line must not be
+/// touched» — the VERBATIM «none»), the «glance-closing» /
+/// «fade-out» attrs, the pointerEvents style, the
+/// quickCloseGlance delegation with the VERBATIM option pair
+/// (probe P3). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_prepare_glance_for_closing(
+    spec: &TraceSpec,
+) -> Verdict {
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the prepare_glance_for_closing trace carries the current tab");
+    let overlay: u64 = serde_json::from_value(spec.call["overlay"].clone())
+        .expect("the prepare_glance_for_closing trace carries the overlay");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    prepare_glance_for_closing(
+        current_tab,
+        overlay,
+        |tab, prop, value| {
+            legs.borrow_mut()
+                .push(format!("set_style:{tab}:{prop}:{value}"));
+        },
+        |tab, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{tab}:{attr}:{value}"));
+        },
+        |just_animate_parent, clear_id| {
+            legs.borrow_mut().push(format!(
+                "quick_close_glance:{just_animate_parent}:{clear_id}"
+            ));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1277 onTabClose wiring — the STRICT target reference
+/// equality (probe P4); the gate opens the closeGlance
+/// delegation with the VERBATIM {onTabClose: true} literal.
+/// Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_on_tab_close(
+    spec: &TraceSpec,
+) -> Verdict {
+    let event_target: u64 = serde_json::from_value(spec.call["event_target"].clone())
+        .expect("the on_tab_close trace carries the event target");
+    let parent_tab: u64 = serde_json::from_value(spec.call["parent_tab"].clone())
+        .expect("the on_tab_close trace carries the parent tab");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    on_tab_close(event_target, parent_tab, |flag| {
+        legs.borrow_mut().push(format!("close_glance:{flag}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1278 onFullscreenEntered wiring — the browser-FALSY
+/// guard FIRST (None — ZERO legs, the equality NEVER runs),
+/// then the STRICT target equality, then the fullyOpenGlance
+/// delegation (probe P5). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_on_fullscreen_entered(
+    spec: &TraceSpec,
+) -> Verdict {
+    let event_target: u64 = serde_json::from_value(spec.call["event_target"].clone())
+        .expect("the on_fullscreen_entered trace carries the event target");
+    let browser: Option<u64> = serde_json::from_value(spec.call["browser"].clone())
+        .expect("the on_fullscreen_entered trace carries the browser handle or null");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    on_fullscreen_entered(event_target, browser, || {
+        legs.borrow_mut().push("fully_open_glance".to_string());
+    });
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),

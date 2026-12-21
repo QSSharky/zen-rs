@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_lifecycle_on_fullscreen_entered_browser_absent",
+  "port": "manager_lifecycle_on_fullscreen_entered",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1667-1677 (Q1278 — onFullscreenEntered(event): the browser-FALSY guard FIRST (None — ZERO legs, the equality NEVER runs; probe P5 witnesses — the B215 optional-chain shape), then the STRICT target equality against the browser, then the fullyOpenGlance delegation. The PUBLIC method (no #; the host binds it at :59); the ABSENT-BROWSER cell: the falsy guard shuts the port — the equality never runs, NO leg fires",
+  "facts": {},
+  "call": {
+    "event_target": 99,
+    "browser": null
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

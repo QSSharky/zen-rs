@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_lifecycle_on_tab_close_target_match",
+  "port": "manager_lifecycle_on_tab_close",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1656-1660 (Q1277 — onTabClose(event): the STRICT target reference equality against the parent tab (probe P4 witnesses — the B217 on_end sibling shape); the gate opens the closeGlance({onTabClose: true}) delegation — the VERBATIM option literal (the port owns it). The PUBLIC method (no # — the B117 event-handler shape; the host binds it at :55); the MATCH cell: the target equals the parent tab (77) — the close leg fires with the VERBATIM witness",
+  "facts": {},
+  "call": {
+    "event_target": 77,
+    "parent_tab": 77
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "close_glance:true"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_lifecycle_prepare_glance_for_closing_sequence",
+  "port": "manager_lifecycle_prepare_glance_for_closing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1208-1215 (Q1258 — #prepareGlanceForClosing(): the FIVE legs (probe P3): the display leg FIRST — the original carries the «Critical: This line must not be touched» comment line above it (the VERBATIM «none» value); the «glance-closing» attr on the tab + the «fade-out» attr on the overlay (both VERBATIM true); the pointerEvents style on the overlay (VERBATIM «none»); and the quickCloseGlance delegation with the VERBATIM option pair {justAnimateParent: true, clearID: false} — the port owns the literals, the seam carries them. The leading-# dropped (B171); the SEQUENCE cell: the five legs fire in the pinned order (tab 11 / overlay 55 — the handles are injected; the display leg leads)",
+  "facts": {},
+  "call": {
+    "current_tab": 11,
+    "overlay": 55
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_style:11:display:none",
+      "set_attribute:11:glance-closing:true",
+      "set_attribute:55:fade-out:true",
+      "set_style:55:pointerEvents:none",
+      "quick_close_glance:true:false"
+    ]
+  }
+}

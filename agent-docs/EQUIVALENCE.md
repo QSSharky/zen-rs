@@ -2188,6 +2188,60 @@ b49): 1123/1123 match (2/2).
 
 Двенадцать трасс — все hand-fixture; бин 1111->1123.
 
+## Срез 53 (INTEGRATION-79): manager_lifecycle — слайс 5 семьи ZenGlanceManager.mjs (кластер Q1278: секвенсоры состояний и фильтры событий, кластер Q1258/Q1268/Q1271/Q1277/Q1278)
+
+Пятый слайс семьи ZenGlanceManager — кластер Q1278
+мега-модуля manager_lifecycle: ПЯТЬ портов (Q1271
+setGlanceStates, Q1268 resetGlanceState, Q1258
+prepareGlanceForClosing, Q1277 onTabClose, Q1278
+onFullscreenEntered). ВСЕ пять портов VOID — секвенсоры
+возвращают undefined по форме тела; фильтры — event-
+обработчики без резольвата (конвенция null-результата).
+
+Квирки записаны (НЕ починены): setGlanceStates — СЕМЬ ног в
+ФИКСИРОВАННОМ порядке: два parent-флага linkedBrowser
+(zenModeActive затем docShellIsActive), два browser-флага
+(та же пара), атрибут «zen-glance-selected» (VERBATIM attr +
+VERBATIM true), делегат fillOverlay (B218 sibling shape —
+хендл ТЕКУЩЕГО браузера), нога _visuallySelected на
+РОДИТЕЛЬСКОМ табе (VERBATIM true) — проба P1;
+resetGlanceState — ЧЕТЫРЕ ноги: снятие атрибута «glance-id»
+(VERBATIM литерал), deleteGlance СТАРОГО id (значение ДО
+записи), запись НОВОГО id, обнуление duringOpening
+(VERBATIM false) — проба P2; ЕДИНСТВЕННАЯ форма —
+множественная #resetGlanceStates (:1563, Q1274) ОТДЕЛЬНАЯ
+строка очереди (НЕ этот порт); prepareGlanceForClosing —
+ПЯТЬ ног: display-нога ПЕРВАЯ («Critical: This line must
+not be touched» — комментарийная строка оригинала;
+VERBATIM «none»), атрибуты «glance-closing» (таб) и
+«fade-out» (оверлей), стиль pointerEvents (VERBATIM
+«none»), делегат quickCloseGlance с VERBATIM парой опций
+{justAnimateParent: true, clearID: false} — проба P3;
+onTabClose — СТРОГОЕ равенство цели с родительским табом
+(B217 on_end sibling shape), ворота открывают closeGlance с
+VERBATIM {onTabClose: true} — пробы P4;
+onFullscreenEntered — FALSY-страж браузера ПЕРВЫЙ (None —
+НОЛЬ ног, равенство НЕ запускается; B215 optional-chain
+shape), затем СТРОГОЕ равенство цели и делегат
+fullyOpenGlance — пробы P5; оба PUBLIC-метода (без # — B117
+event-handler shape; хост биндит их на :55 и :59).
+
+Резолв linkedBrowser — хост-сторона (parent-ноги
+секвенсора состояний получают хендл таба — шов резолвит
+браузер внутренне).
+
+Наблюдаемое: пять void-портов — null + ноги; legs
+секвенсоров пишутся в фиксированном порядке (соглашение
+name:value); у фильтров отсутствие ноги — свидетель (ворота
+на месте); display-нога секвенсора закрытия ПЕРВАЯ
+(порядок — свидетель). Маршрут: hand-fixture; тела пяти
+JS-портов сверены с оригиналом (read-only оракул —
+диапазоны в js_origin трасс).
+Целевой прогон — ноль расхождений (дисциплина b49):
+1131/1131 match (2/2).
+
+Восемь трасс — все hand-fixture; бин 1123->1131.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2680,12 +2734,20 @@ b49): 1123/1123 match (2/2).
 | manager_lifecycle_observe_case_sensitivity | manager_lifecycle_observe | hand-fixture | match |
 | manager_lifecycle_observe_other_topic | manager_lifecycle_observe | hand-fixture | match |
 | manager_lifecycle_observe_quit_topic | manager_lifecycle_observe | hand-fixture | match |
+| manager_lifecycle_on_fullscreen_entered_browser_absent | manager_lifecycle_on_fullscreen_entered | hand-fixture | match |
+| manager_lifecycle_on_fullscreen_entered_target_match | manager_lifecycle_on_fullscreen_entered | hand-fixture | match |
+| manager_lifecycle_on_fullscreen_entered_target_mismatch | manager_lifecycle_on_fullscreen_entered | hand-fixture | match |
 | manager_lifecycle_on_overlay_click_both_true | manager_lifecycle_on_overlay_click | hand-fixture | match |
 | manager_lifecycle_on_overlay_click_not_overlay | manager_lifecycle_on_overlay_click | hand-fixture | match |
 | manager_lifecycle_on_overlay_click_wrapper_click | manager_lifecycle_on_overlay_click | hand-fixture | match |
+| manager_lifecycle_on_tab_close_target_match | manager_lifecycle_on_tab_close | hand-fixture | match |
+| manager_lifecycle_on_tab_close_target_mismatch | manager_lifecycle_on_tab_close | hand-fixture | match |
+| manager_lifecycle_prepare_glance_for_closing_sequence | manager_lifecycle_prepare_glance_for_closing | hand-fixture | match |
 | manager_lifecycle_register_glance_sequence | manager_lifecycle_register_glance | hand-fixture | match |
+| manager_lifecycle_reset_glance_state_sequence | manager_lifecycle_reset_glance_state | hand-fixture | match |
 | manager_lifecycle_set_animation_state_false | manager_lifecycle_set_animation_state | hand-fixture | match |
 | manager_lifecycle_set_animation_state_true | manager_lifecycle_set_animation_state | hand-fixture | match |
+| manager_lifecycle_set_glance_states_sequence | manager_lifecycle_set_glance_states | hand-fixture | match |
 | manager_link_click_set_last_link_click_data_initial | manager_link_click_set_last_link_click_data | hand-fixture | match |
 | manager_link_click_set_last_link_click_data_injected | manager_link_click_set_last_link_click_data | hand-fixture | match |
 | manager_spring_calculate_distance_345 | manager_spring_calculate_distance | hand-fixture | match |
@@ -3314,4 +3376,4 @@ b49): 1123/1123 match (2/2).
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1123; divergence 0; unsupported 0; total 1123
+summary: match 1131; divergence 0; unsupported 0; total 1131
