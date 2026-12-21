@@ -1,0 +1,30 @@
+{
+  "scenario": "manager_lifecycle_finalize_glance_closing_tab_close_no_id",
+  "port": "manager_lifecycle_finalize_glance_closing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1375-1402 (Q1266 — #finalizeGlanceClosing(setNewID, resolve, onTabClose): the browserWrapper removeAttribute «animate» + the GUARD corner (!currentParentTab → closingGlance=false write + 2 legs + early return) + the quickCloseGlance {clearID: false} VERBATIM delegation (B228) + the overlay display «none» + the «fade-out» removal + the DUPLICATE «animate» removal (the QUIRK — NOT fixed) + the cleanupGlanceElements Q1267 delegation + the resetGlanceState B213 delegation + the setAnimationState B225 delegation + the closingGlance=false write + the quickOpenGlance conditional (STRING TRUTHINESS) + the resolve tail — TAB-CLOSE-NO-ID cell (probe P1): onTabClose true — the quickCloseGlance leg SKIPPED; currentGlanceID absent — the quickOpenGlance leg SKIPPED — 9 legs)",
+  "facts": {},
+  "call": {
+    "set_new_id": 33,
+    "browser_wrapper": 44,
+    "overlay": 55,
+    "current_tab": 66,
+    "on_tab_close": true,
+    "parent_tab_present": true,
+    "current_glance_id_present": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_attribute:44:animate",
+      "set_display:55:none",
+      "remove_attribute:55:fade-out",
+      "remove_attribute:44:animate",
+      "cleanup_glance_elements:66",
+      "reset_glance_state:33",
+      "set_animation_state:false",
+      "set_closing_glance_false",
+      "resolve"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "scenario": "manager_lifecycle_split_glance_right_sidebar_reduce_motion",
+  "port": "manager_lifecycle_split_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:2017-2043 (Q1294 — async splitGlance(): the STRING TRUTHINESS guard (!currentGlanceID — null OR «» → 0 legs + early return) + the handleZenFolderPinningForSplit B225 delegation + the AWAIT fullyOpenGlance {forSplit: true} ORDERED seam (B224 pattern) + the splitTabs leg (the TWO in-port ternaries — the tab order swap + the index 0/1 + the VERBATIM «vsep») + the optional-chaining closest «.browserSidebarContainer» + the !gReduceMotion && container guard + animateBrowserDrop — RIGHT-SIDEBAR-REDUCE-MOTION cell (probe P3): the right ternary (the tab order [current, parent] + the index 0) + reduceMotion true — the closest leg SKIPS (no linked browser) + animate SKIPS — 3 legs; the #currentTab/#currentParentTab/gZenVerticalTabsManager._prefsRightSide/gReduceMotion reads host-side)",
+  "facts": {},
+  "call": {
+    "current_tab": 66,
+    "parent_tab": 88,
+    "current_glance_id": "glance-7",
+    "is_right_sidebar": true,
+    "reduce_motion": true,
+    "linked_browser": null,
+    "closest_result": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "handle_zen_folder_pinning_for_split:88",
+      "fully_open_glance:true",
+      "split_tabs:66:88:vsep:0"
+    ]
+  }
+}

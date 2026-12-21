@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_lifecycle_finalize_glance_closing_guard_corner",
+  "port": "manager_lifecycle_finalize_glance_closing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1375-1402 (Q1266 — #finalizeGlanceClosing(setNewID, resolve, onTabClose): the browserWrapper removeAttribute «animate» + the GUARD corner (!currentParentTab → closingGlance=false write + 2 legs + early return) + the quickCloseGlance {clearID: false} VERBATIM delegation (B228) + the overlay display «none» + the «fade-out» removal + the DUPLICATE «animate» removal (the QUIRK — NOT fixed) + the cleanupGlanceElements Q1267 delegation + the resetGlanceState B213 delegation + the setAnimationState B225 delegation + the closingGlance=false write + the quickOpenGlance conditional (STRING TRUTHINESS) + the resolve tail — GUARD-CORNER cell (probe P1): parentTab absent — the closingGlance=false write + the early return — 2 legs)",
+  "facts": {},
+  "call": {
+    "set_new_id": 33,
+    "browser_wrapper": 44,
+    "overlay": 55,
+    "current_tab": 66,
+    "on_tab_close": true,
+    "parent_tab_present": false,
+    "current_glance_id_present": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_attribute:44:animate",
+      "set_closing_glance_false"
+    ]
+  }
+}

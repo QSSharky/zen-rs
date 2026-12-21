@@ -178,8 +178,8 @@ use wirings::{
     wire_manager_lifecycle_create_glance_preview_element,
     wire_manager_lifecycle_create_new_overlay_buttons, wire_manager_lifecycle_create_tab_options,
     wire_manager_lifecycle_delete_glance, wire_manager_lifecycle_fill_overlay,
-    wire_manager_lifecycle_finalize_glance_opening, wire_manager_lifecycle_finish_opening_glance,
-    wire_manager_lifecycle_get_element_preview_data,
+    wire_manager_lifecycle_finalize_glance_closing, wire_manager_lifecycle_finalize_glance_opening,
+    wire_manager_lifecycle_finish_opening_glance, wire_manager_lifecycle_get_element_preview_data,
     wire_manager_lifecycle_handle_confirmation_timeout,
     wire_manager_lifecycle_handle_element_preview,
     wire_manager_lifecycle_handle_zen_folder_pinning,
@@ -191,15 +191,16 @@ use wirings::{
     wire_manager_lifecycle_observe, wire_manager_lifecycle_on_fullscreen_entered,
     wire_manager_lifecycle_on_location_change_open_glance, wire_manager_lifecycle_on_overlay_click,
     wire_manager_lifecycle_on_tab_close, wire_manager_lifecycle_on_unload,
-    wire_manager_lifecycle_open_glance_for_bookmark, wire_manager_lifecycle_open_glance_for_tab,
-    wire_manager_lifecycle_prepare_glance_animation,
+    wire_manager_lifecycle_open_glance_for_bookmark, wire_manager_lifecycle_open_glance_for_search,
+    wire_manager_lifecycle_open_glance_for_tab, wire_manager_lifecycle_prepare_glance_animation,
     wire_manager_lifecycle_prepare_glance_for_closing,
     wire_manager_lifecycle_prepare_tab_for_full_open, wire_manager_lifecycle_quick_close_glance,
     wire_manager_lifecycle_quick_open_glance, wire_manager_lifecycle_register_glance,
-    wire_manager_lifecycle_reset_glance_state, wire_manager_lifecycle_set_animation_state,
-    wire_manager_lifecycle_set_glance_states, wire_manager_lifecycle_setup_event_listeners,
-    wire_manager_lifecycle_setup_glance_positioning, wire_manager_lifecycle_setup_observers,
-    wire_manager_lifecycle_setup_preferences, wire_manager_lifecycle_should_open_tab_in_glance,
+    wire_manager_lifecycle_reset_glance_state, wire_manager_lifecycle_reset_glance_states,
+    wire_manager_lifecycle_set_animation_state, wire_manager_lifecycle_set_glance_states,
+    wire_manager_lifecycle_setup_event_listeners, wire_manager_lifecycle_setup_glance_positioning,
+    wire_manager_lifecycle_setup_observers, wire_manager_lifecycle_setup_preferences,
+    wire_manager_lifecycle_should_open_tab_in_glance, wire_manager_lifecycle_split_glance,
     wire_manager_lifecycle_tab_domains_differ, wire_manager_link_click_set_last_link_click_data,
     wire_manager_spring_calculate_distance, wire_manager_spring_opening_spring,
     wire_manager_spring_opening_visual_duration, wire_manager_spring_sample_at,
@@ -835,6 +836,14 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         }
         "manager_lifecycle_get_element_preview_data" => {
             wire_manager_lifecycle_get_element_preview_data(spec)
+        }
+        "manager_lifecycle_finalize_glance_closing" => {
+            wire_manager_lifecycle_finalize_glance_closing(spec)
+        }
+        "manager_lifecycle_reset_glance_states" => wire_manager_lifecycle_reset_glance_states(spec),
+        "manager_lifecycle_split_glance" => wire_manager_lifecycle_split_glance(spec),
+        "manager_lifecycle_open_glance_for_search" => {
+            wire_manager_lifecycle_open_glance_for_search(spec)
         }
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)

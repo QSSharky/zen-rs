@@ -1,0 +1,25 @@
+{
+  "scenario": "manager_lifecycle_open_glance_for_search_fallback_half",
+  "port": "manager_lifecycle_open_glance_for_search",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:2165-2186 (Q1301 — #openGlanceForSearch(currentTab, parentTab): the getBoundsWithoutFlushing(gBrowser.tabbox) bounds leg (the B226 quadruple convention — only width/height used) + the IN-PORT fallback arithmetic (_lastClickPosition || {clientX: width / 2, clientY: height / 2} — IEEE 754 /2 exact) + the openGlance delegation + the port-owned literals (url undefined — None form; width 0; height 0 — FINDINGS quirk; triggeringPrincipal getSystemPrincipal host-side) — 2 legs (FALLBACK-HALF cell (probe P4): _lastClickPosition absent — the IN-PORT IEEE 754 /2 fallback (300/2 = 150; 200/2 = 100 — exact) — 2 legs; the _lastClickPosition read + the gBrowser.tabbox chain host-side)",
+  "facts": {},
+  "call": {
+    "current_tab": 66,
+    "parent_tab": 88,
+    "tabbox": 44,
+    "principal": 22,
+    "rect_top": 10.0,
+    "rect_left": 20.0,
+    "rect_width": 300.0,
+    "rect_height": 200.0,
+    "last_click": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_bounds_without_flushing:44",
+      "open_glance:null:150:100:0:0:22:66:88"
+    ]
+  }
+}

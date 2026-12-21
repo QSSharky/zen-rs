@@ -1,0 +1,30 @@
+{
+  "scenario": "manager_lifecycle_reset_glance_states_split_view_present",
+  "port": "manager_lifecycle_reset_glance_states",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1563-1596 (Q1274 — #resetGlanceStates(closeCurrentTab, closeParentTab, parentHasBrowser, browserContainer): the SHORT-CIRCUIT guard 1 (parentHasBrowser && !hasAttribute «split-view» — the attr leg ONLY when parentHasBrowser) + the inner closeParentTab classList-remove + the UNCONDITIONAL zenModeActive write + the always currentBrowser zenModeActive + the closeParent && parentHasBrowser docShell + the closeCurrentTab THREE-write block + the !visuallySelected && closeParentTab write + the final «zen-glance-selected» removal — SPLIT-VIEW-PRESENT cell (probe P2): the attr leg rides but the guard 1 stays OUT (the attr present — !true); closeParentTab true + !visuallySelected — 5 legs; the #currentParentTab/#currentBrowser/#overlay/#currentTab chain reads host-side)",
+  "facts": {},
+  "call": {
+    "browser_container": 77,
+    "parent_tab": 88,
+    "parent_browser": 99,
+    "current_browser": 110,
+    "overlay": 55,
+    "current_tab": 66,
+    "close_current_tab": false,
+    "close_parent_tab": true,
+    "parent_has_browser": true,
+    "visually_selected": false,
+    "split_view_present": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_attribute:88:split-view",
+      "set_zen_mode_active:110:false",
+      "set_doc_shell_active:99:false",
+      "set_visually_selected:88:false",
+      "remove_attribute:110:zen-glance-selected"
+    ]
+  }
+}

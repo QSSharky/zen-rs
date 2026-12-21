@@ -2752,6 +2752,53 @@ b49): 1219/1219 match (2/2).
 
 Четыре трассы, все hand-fixture; бин 1215->1219.
 
+## Срез 64 (INTEGRATION-90): семья ZenGlanceManager.mjs слайс 16 — manager_lifecycle, кластер B230 closing-finalizer + states-reset + split + search-open (финализатор закрытия гланса, сброс состояний, сплиттер, лаунчер поиска; Q1266/Q1274/Q1294/Q1301)
+
+Шестнадцатый слайс закрывает кластер B230 мега-модуля
+manager_lifecycle: ЧЕТЫРЕ порта (Q1266 finalizeGlanceClosing,
+Q1274 resetGlanceStates, Q1294 splitGlance, Q1301
+openGlanceForSearch) — все void (null-результат + ноги).
+
+Квирки записаны (НЕ починены): finalizeGlanceClosing —
+DUPLICATE «animate» removal (строка ноги едет ДВАЖДЫ —
+browserWrapper снимает «animate» до стража и после
+overlay-ног) + GUARD corner (отсутствующий parent-tab:
+запись closingGlance=false + ранний возврат — 2 ноги) +
+quickCloseGlance {clearID: false} VERBATIM (B228
+DONE-sibling делегация) + quickOpenGlance за STRING
+TRUTHINESS стражем (currentGlanceID — null или «» falsy);
+resetGlanceStates — SHORT-CIRCUIT guard 1 (нога
+has_attribute едет ТОЛЬКО при parentHasBrowser —
+«split-view» VERBATIM) + UNCONDITIONAL zenModeActive
+запись currentBrowser + closeCurrentTab THREE-write блок;
+splitGlance — AWAIT fullyOpenGlance {forSplit: true}
+ORDERED шов (B224 паттерн — порт sync, хост навешивает
+реальный await) + ДВА in-port ternary (обмен порядка табов +
+индекс 0/1 + «vsep» VERBATIM) + optional-chaining
+closest «.browserSidebarContainer» + !gReduceMotion &&
+container страж; openGlanceForSearch — IN-PORT fallback
+арифметика (_lastClickPosition || пара /2 — IEEE 754
+точно; хранёная позиция едет вербатим) + литералы,
+принадлежащие порту (url undefined — None «null» форма
+ноги; width 0; height 0 — FINDINGS квирк; principal
+host-resolved).
+
+Ключи call-спека читаются жадно — полный набор во всех
+ячейках (прецедент b87/b88/b89); хендлы табов, браузеров и
+контейнеров, квадратет границ и пара последней клика —
+инъекция из трассы.
+
+Наблюдаемое — void несёт null + ноги в фиксированном
+порядке; ячейки с малым числом ног (GUARD corner — 2,
+EMPTY-STRING — 0) — свидетели стражей. Пробы P1-P4
+закреплены: доки портов + js_origin трасс. Тела
+JS-методов сверены с оригиналом (оракул read-only;
+диапазоны: :1375-1402, :1563-1596, :2017-2043,
+:2165-2186). Целевой прогон — ноль дивергенций
+(дисциплина b49): 1234/1234 match (2/2).
+
+Пятнадцать трасс, все hand-fixture; бин 1219->1234.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3272,6 +3319,10 @@ b49): 1219/1219 match (2/2).
 | manager_lifecycle_fill_overlay_all_present | manager_lifecycle_fill_overlay | hand-fixture | match |
 | manager_lifecycle_fill_overlay_mixed | manager_lifecycle_fill_overlay | hand-fixture | match |
 | manager_lifecycle_fill_overlay_null_witness | manager_lifecycle_fill_overlay | hand-fixture | match |
+| manager_lifecycle_finalize_glance_closing_guard_corner | manager_lifecycle_finalize_glance_closing | hand-fixture | match |
+| manager_lifecycle_finalize_glance_closing_quick_close_with_id | manager_lifecycle_finalize_glance_closing | hand-fixture | match |
+| manager_lifecycle_finalize_glance_closing_tab_close_no_id | manager_lifecycle_finalize_glance_closing | hand-fixture | match |
+| manager_lifecycle_finalize_glance_closing_tab_close_with_id | manager_lifecycle_finalize_glance_closing | hand-fixture | match |
 | manager_lifecycle_finalize_glance_opening_image_data_absent | manager_lifecycle_finalize_glance_opening | hand-fixture | match |
 | manager_lifecycle_finalize_glance_opening_image_data_present | manager_lifecycle_finalize_glance_opening | hand-fixture | match |
 | manager_lifecycle_finish_opening_glance_sequence | manager_lifecycle_finish_opening_glance | hand-fixture | match |
@@ -3320,6 +3371,8 @@ b49): 1219/1219 match (2/2).
 | manager_lifecycle_on_unload_unload_cell | manager_lifecycle_on_unload | hand-fixture | match |
 | manager_lifecycle_open_glance_for_bookmark_guard | manager_lifecycle_open_glance_for_bookmark | hand-fixture | match |
 | manager_lifecycle_open_glance_for_bookmark_pass | manager_lifecycle_open_glance_for_bookmark | hand-fixture | match |
+| manager_lifecycle_open_glance_for_search_fallback_half | manager_lifecycle_open_glance_for_search | hand-fixture | match |
+| manager_lifecycle_open_glance_for_search_stored_position | manager_lifecycle_open_glance_for_search | hand-fixture | match |
 | manager_lifecycle_open_glance_for_tab_sequence | manager_lifecycle_open_glance_for_tab | hand-fixture | match |
 | manager_lifecycle_prepare_glance_animation_sequence | manager_lifecycle_prepare_glance_animation | hand-fixture | match |
 | manager_lifecycle_prepare_glance_for_closing_sequence | manager_lifecycle_prepare_glance_for_closing | hand-fixture | match |
@@ -3331,6 +3384,11 @@ b49): 1219/1219 match (2/2).
 | manager_lifecycle_quick_open_glance_pass | manager_lifecycle_quick_open_glance | hand-fixture | match |
 | manager_lifecycle_register_glance_sequence | manager_lifecycle_register_glance | hand-fixture | match |
 | manager_lifecycle_reset_glance_state_sequence | manager_lifecycle_reset_glance_state | hand-fixture | match |
+| manager_lifecycle_reset_glance_states_full_pass | manager_lifecycle_reset_glance_states | hand-fixture | match |
+| manager_lifecycle_reset_glance_states_guard_entered | manager_lifecycle_reset_glance_states | hand-fixture | match |
+| manager_lifecycle_reset_glance_states_minimal | manager_lifecycle_reset_glance_states | hand-fixture | match |
+| manager_lifecycle_reset_glance_states_parent_close_current | manager_lifecycle_reset_glance_states | hand-fixture | match |
+| manager_lifecycle_reset_glance_states_split_view_present | manager_lifecycle_reset_glance_states | hand-fixture | match |
 | manager_lifecycle_set_animation_state_false | manager_lifecycle_set_animation_state | hand-fixture | match |
 | manager_lifecycle_set_animation_state_true | manager_lifecycle_set_animation_state | hand-fixture | match |
 | manager_lifecycle_set_glance_states_sequence | manager_lifecycle_set_glance_states | hand-fixture | match |
@@ -3342,6 +3400,10 @@ b49): 1219/1219 match (2/2).
 | manager_lifecycle_should_open_tab_in_glance_full_pass_true | manager_lifecycle_should_open_tab_in_glance | hand-fixture | match |
 | manager_lifecycle_should_open_tab_in_glance_glance_id | manager_lifecycle_should_open_tab_in_glance | hand-fixture | match |
 | manager_lifecycle_should_open_tab_in_glance_owner_absent | manager_lifecycle_should_open_tab_in_glance | hand-fixture | match |
+| manager_lifecycle_split_glance_empty_id_guard | manager_lifecycle_split_glance | hand-fixture | match |
+| manager_lifecycle_split_glance_full_pass | manager_lifecycle_split_glance | hand-fixture | match |
+| manager_lifecycle_split_glance_left_sidebar_no_browser | manager_lifecycle_split_glance | hand-fixture | match |
+| manager_lifecycle_split_glance_right_sidebar_reduce_motion | manager_lifecycle_split_glance | hand-fixture | match |
 | manager_lifecycle_tab_domains_differ_about_prefix | manager_lifecycle_tab_domains_differ | hand-fixture | match |
 | manager_lifecycle_tab_domains_differ_hosts_differ | manager_lifecycle_tab_domains_differ | hand-fixture | match |
 | manager_lifecycle_tab_domains_differ_invalid_url | manager_lifecycle_tab_domains_differ | hand-fixture | match |
@@ -3974,4 +4036,4 @@ b49): 1219/1219 match (2/2).
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1219; divergence 0; unsupported 0; total 1219
+summary: match 1234; divergence 0; unsupported 0; total 1234

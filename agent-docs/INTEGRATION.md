@@ -4555,10 +4555,72 @@ wire-именами; флипа нет. Покрытие семьи — 79 pub f
 порт вне маркеров. Двенадцать позиций семьи ждут слоя 5;
 очередь без движения (метка NOT_STARTED не тронута).
 
-Дальше — INTEGRATION-90: слайс 16 семьи ZenGlanceManager —
-кластер B230 мега-модуля manager_lifecycle (Q1266/
-Q1274/Q1294/Q1301 — ЧЕТЫРЕ порта; размеры 28/29/27/22;
-splitGlance ASYNC — промис-обёртка, medium форма).
+Слой 4 — слайс 16 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-90): кластер B230 закрыт слайсом 16: Q1266
+finalize_glance_closing + Q1274 reset_glance_states +
+Q1294 split_glance + Q1301 open_glance_for_search — ЧЕТЫРЕ
+порта (все void). Пятнадцать трасс hand-fixture; бин
+1219->1234; dispatch-арм 416 (серийный счётчик; named-армов
+417 — сдвиг минус-один постоянный; отражён в журнале
+батчей, починке не подлежит).
+
+Срез: finalize_glance_closing x4 — DUPLICATE «animate»
+removal (строка ноги едет дважды — browserWrapper снимает
+«animate» до стража и после overlay-ног) + GUARD corner
+(отсутствующий parent-tab: closingGlance=false + ранний
+возврат) + quickCloseGlance {clearID: false} VERBATIM
+(B228 DONE-sibling) + STRING TRUTHINESS страж
+currentGlanceID перед quickOpenGlance + resolve-хвост —
+2/9/10/11 ноги (проба P1, четыре ячейки); void;
+reset_glance_states x5 — SHORT-CIRCUIT guard 1 (нога
+has_attribute только при parentHasBrowser — «split-view»
+VERBATIM) + UNCONDITIONAL zenModeActive currentBrowser +
+closeCurrentTab THREE-write блок + финальное снятие
+«zen-glance-selected» — 2/5/6/8/10 ноги (проба P2, пять
+ячеек); void;
+split_glance x4 — STRING TRUTHINESS страж (ячейка
+пустой строки — «» falsy, 0 ног + ранний возврат) +
+handleZenFolderPinningForSplit делегация + AWAIT
+fullyOpenGlance {forSplit: true} ORDERED шов (B224 —
+порт sync, хост навешивает await) + splitTabs с двумя
+in-port ternary (порядок табов + индекс 0/1 + «vsep»
+VERBATIM) + optional-chaining closest
+«.browserSidebarContainer» + !gReduceMotion && container
+страж + animateBrowserDrop — 0/3/4/5 ноги (проба P3,
+четыре ячейки); void;
+open_glance_for_search x2 — getBoundsWithoutFlushing
+(квадрет B226 — используются width/height) + IN-PORT
+fallback (_lastClickPosition || пара /2 — IEEE 754 точно;
+хранёная позиция едет вербатим) + openGlance с
+порт-литералами (url undefined — None «null» форма;
+width 0; height 0 — FINDINGS квирк) — 2 ноги (проба P4,
+две ячейки); void.
+
+Наблюдаемое — void несёт null + ноги в фиксированном
+порядке; ячейки-свидетели стражей (GUARD corner — 2
+ноги, EMPTY-STRING — ноль) несут отпечаток раннего
+возврата. Пробы P1-P4 закреплены в доках портов; js_origin
+трассы цитируют диапазоны оригиналов (оракул read-only).
+cp-числитель вырос на четыре имени (2406+4=2410 — четыре
+wires; хелперов ноль; struct-имена для счёта cp невидимы —
+урок 36). Целевой прогон: 1234/1234 match (2/2) — первая
+попытка чиста (дисциплина b49). Сьёт — 11970/0 (дельта к
+b89 нулевая); бинов 1432 — на месте. Замер cp — 90.77%
+(2410 от 2655) — отметка девяносто — пятый раз подряд.
+Очередь: DONE 1469, NOT_STARTED 1364 — статусы на месте;
+регенерация дала md5 1d4c76c4 — движение нумерацией строк
+и четырьмя wire-именами; флипов ноль. Покрытие семьи —
+83 pub fn из 84 (spring 6; easing 2; accessors 15;
+lifecycle 59; сеттер 1); остаток — единственный порт
+close_glance Q1253 вне маркеров (ждёт слайс 17).
+Двенадцать семейных позиций ждут слой 5 — метка
+очереди не тронута.
+
+Дальше — INTEGRATION-91: слайс 17 семьи ZenGlanceManager —
+порт close_glance Q1253 (:2568 мега-модуля
+manager_lifecycle; размер 39; THREE-GUARD cascade +
+TWO-way branch + шесть DONE-callees) — покрытие семьи
+84/84 после слайса.
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

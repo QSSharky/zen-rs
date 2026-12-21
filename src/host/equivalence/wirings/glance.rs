@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-15 of the
+//! The GLANCE family wirings — slices 1-16 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -100,17 +100,18 @@ use crate::zen::glance::manager_lifecycle::{
     animate_sidebar_buttons, configure_glance_elements, configure_new_tab, create_browser_element,
     create_closing_data_from_original_position, create_detached_host,
     create_glance_data_from_bookmark, create_glance_preview_element, create_new_overlay_buttons,
-    create_tab_options, delete_glance, fill_overlay, finalize_glance_opening,
-    finish_opening_glance, get_element_preview_data, handle_confirmation_timeout,
-    handle_element_preview, handle_zen_folder_pinning, handle_zen_folder_pinning_for_split,
-    image_bitmap_to_object_url, init, insert_into_context_menu, is_activation_key_pressed,
-    is_glance_load_allowed, manage_tab_close, observe, on_fullscreen_entered,
-    on_location_change_open_glance, on_overlay_click, on_tab_close, on_unload,
-    open_glance_for_bookmark, open_glance_for_tab, prepare_glance_animation,
-    prepare_glance_for_closing, prepare_tab_for_full_open, quick_close_glance, quick_open_glance,
-    register_glance, reset_glance_state, set_animation_state, set_glance_states,
-    setup_event_listeners, setup_glance_positioning, setup_observers, setup_preferences,
-    should_open_tab_in_glance, tab_domains_differ,
+    create_tab_options, delete_glance, fill_overlay, finalize_glance_closing,
+    finalize_glance_opening, finish_opening_glance, get_element_preview_data,
+    handle_confirmation_timeout, handle_element_preview, handle_zen_folder_pinning,
+    handle_zen_folder_pinning_for_split, image_bitmap_to_object_url, init,
+    insert_into_context_menu, is_activation_key_pressed, is_glance_load_allowed, manage_tab_close,
+    observe, on_fullscreen_entered, on_location_change_open_glance, on_overlay_click, on_tab_close,
+    on_unload, open_glance_for_bookmark, open_glance_for_search, open_glance_for_tab,
+    prepare_glance_animation, prepare_glance_for_closing, prepare_tab_for_full_open,
+    quick_close_glance, quick_open_glance, register_glance, reset_glance_state,
+    reset_glance_states, set_animation_state, set_glance_states, setup_event_listeners,
+    setup_glance_positioning, setup_observers, setup_preferences, should_open_tab_in_glance,
+    split_glance, tab_domains_differ,
 };
 use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
@@ -3219,6 +3220,291 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_get_element_preview_d
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1266 finalizeGlanceClosing wiring — the FIRST «animate»
+/// removal + the GUARD corner (the absent parent tab: the
+/// closingGlance=false write + the early return — 2 legs) + the
+/// quickCloseGlance {clearID: false} VERBATIM delegation (the
+/// B228 sibling) + the overlay display «none» + the «fade-out»
+/// removal + the DUPLICATE «animate» removal QUIRK (the leg
+/// string rides TWICE — NOT fixed) + the cleanupGlanceElements
+/// Q1267 delegation + the resetGlanceState B213 delegation + the
+/// setAnimationState B225 delegation + the closingGlance=false
+/// write + the quickOpenGlance STRING TRUTHINESS guard + the
+/// resolve tail — 2/9/10/11 legs (probe P1 witnesses). Void
+/// result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_finalize_glance_closing(
+    spec: &TraceSpec,
+) -> Verdict {
+    let set_new_id: u64 = serde_json::from_value(spec.call["set_new_id"].clone())
+        .expect("the finalize_glance_closing trace carries the set new id");
+    let on_tab_close: bool = serde_json::from_value(spec.call["on_tab_close"].clone())
+        .expect("the finalize_glance_closing trace carries the on tab close flag");
+    let parent_tab_present: bool = serde_json::from_value(spec.call["parent_tab_present"].clone())
+        .expect("the finalize_glance_closing trace carries the parent tab presence");
+    let current_glance_id_present: bool =
+        serde_json::from_value(spec.call["current_glance_id_present"].clone())
+            .expect("the finalize_glance_closing trace carries the glance id presence");
+    let browser_wrapper: u64 = serde_json::from_value(spec.call["browser_wrapper"].clone())
+        .expect("the finalize_glance_closing trace carries the browser wrapper");
+    let overlay: u64 = serde_json::from_value(spec.call["overlay"].clone())
+        .expect("the finalize_glance_closing trace carries the overlay");
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the finalize_glance_closing trace carries the current tab");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    finalize_glance_closing(
+        set_new_id,
+        on_tab_close,
+        parent_tab_present,
+        current_glance_id_present,
+        browser_wrapper,
+        overlay,
+        current_tab,
+        |handle, attr| {
+            legs.borrow_mut()
+                .push(format!("remove_attribute:{handle}:{attr}"));
+        },
+        || {
+            legs.borrow_mut()
+                .push("set_closing_glance_false".to_string());
+        },
+        |flag| {
+            legs.borrow_mut().push(format!("quick_close_glance:{flag}"));
+        },
+        |handle, value| {
+            legs.borrow_mut()
+                .push(format!("set_display:{handle}:{value}"));
+        },
+        |tab| {
+            legs.borrow_mut()
+                .push(format!("cleanup_glance_elements:{tab}"));
+        },
+        |id| {
+            legs.borrow_mut().push(format!("reset_glance_state:{id}"));
+        },
+        |flag| {
+            legs.borrow_mut()
+                .push(format!("set_animation_state:{flag}"));
+        },
+        || {
+            legs.borrow_mut().push("quick_open_glance".to_string());
+        },
+        || {
+            legs.borrow_mut().push("resolve".to_string());
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1274 resetGlanceStates wiring — the SHORT-CIRCUIT guard 1
+/// (the attr leg ONLY when parentHasBrowser — the «split-view»
+/// VERBATIM) + the inner closeParentTab classList-remove + the
+/// UNCONDITIONAL currentBrowser zenModeActive + the closeParent
+/// && parentHasBrowser docShell + the closeCurrentTab THREE-write
+/// block + the !visuallySelected && closeParentTab write + the
+/// final «zen-glance-selected» removal — 2/5/6/8/10 legs (probe
+/// P2 witnesses). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_reset_glance_states(
+    spec: &TraceSpec,
+) -> Verdict {
+    let close_current_tab: bool = serde_json::from_value(spec.call["close_current_tab"].clone())
+        .expect("the reset_glance_states trace carries the close current tab flag");
+    let close_parent_tab: bool = serde_json::from_value(spec.call["close_parent_tab"].clone())
+        .expect("the reset_glance_states trace carries the close parent tab flag");
+    let parent_has_browser: bool = serde_json::from_value(spec.call["parent_has_browser"].clone())
+        .expect("the reset_glance_states trace carries the parent browser presence");
+    let visually_selected: bool = serde_json::from_value(spec.call["visually_selected"].clone())
+        .expect("the reset_glance_states trace carries the visually selected flag");
+    let split_view_present: bool = serde_json::from_value(spec.call["split_view_present"].clone())
+        .expect("the reset_glance_states trace carries the split view presence");
+    let browser_container: u64 = serde_json::from_value(spec.call["browser_container"].clone())
+        .expect("the reset_glance_states trace carries the browser container");
+    let parent_tab: u64 = serde_json::from_value(spec.call["parent_tab"].clone())
+        .expect("the reset_glance_states trace carries the parent tab");
+    let parent_browser: u64 = serde_json::from_value(spec.call["parent_browser"].clone())
+        .expect("the reset_glance_states trace carries the parent browser");
+    let current_browser: u64 = serde_json::from_value(spec.call["current_browser"].clone())
+        .expect("the reset_glance_states trace carries the current browser");
+    let overlay: u64 = serde_json::from_value(spec.call["overlay"].clone())
+        .expect("the reset_glance_states trace carries the overlay");
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the reset_glance_states trace carries the current tab");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    reset_glance_states(
+        close_current_tab,
+        close_parent_tab,
+        parent_has_browser,
+        visually_selected,
+        browser_container,
+        parent_tab,
+        parent_browser,
+        current_browser,
+        overlay,
+        current_tab,
+        |tab, attr| {
+            legs.borrow_mut()
+                .push(format!("has_attribute:{tab}:{attr}"));
+            split_view_present
+        },
+        |handle, class| {
+            legs.borrow_mut()
+                .push(format!("class_list_remove:{handle}:{class}"));
+        },
+        |handle, flag| {
+            legs.borrow_mut()
+                .push(format!("set_zen_mode_active:{handle}:{flag}"));
+        },
+        |handle, flag| {
+            legs.borrow_mut()
+                .push(format!("set_doc_shell_active:{handle}:{flag}"));
+        },
+        |handle, flag| {
+            legs.borrow_mut()
+                .push(format!("set_tab_selected:{handle}:{flag}"));
+        },
+        |handle, flag| {
+            legs.borrow_mut()
+                .push(format!("set_visually_selected:{handle}:{flag}"));
+        },
+        |handle, attr| {
+            legs.borrow_mut()
+                .push(format!("remove_attribute:{handle}:{attr}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1294 splitGlance wiring — the STRING TRUTHINESS guard
+/// (the EMPTY-STRING cell: «» falsy — the B218/B225 lesson; 0
+/// legs + the early return) + the handleZenFolderPinningForSplit
+/// B225 delegation + the AWAIT fullyOpenGlance {forSplit: true}
+/// ORDERED seam (the B224 pattern — the port is sync, the host
+/// wires the real await) + the splitTabs leg with the TWO
+/// in-port ternaries (the tab order swap + the index 0/1 + the
+/// VERBATIM «vsep») + the optional-chaining closest
+/// «.browserSidebarContainer» + the !gReduceMotion && container
+/// guard + animateBrowserDrop — 0/3/4/5 legs (probe P3
+/// witnesses). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_split_glance(
+    spec: &TraceSpec,
+) -> Verdict {
+    let current_glance_id: Option<String> =
+        serde_json::from_value(spec.call["current_glance_id"].clone())
+            .expect("the split_glance trace carries the glance id");
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the split_glance trace carries the current tab");
+    let parent_tab: u64 = serde_json::from_value(spec.call["parent_tab"].clone())
+        .expect("the split_glance trace carries the parent tab");
+    let is_right_sidebar: bool = serde_json::from_value(spec.call["is_right_sidebar"].clone())
+        .expect("the split_glance trace carries the right sidebar flag");
+    let reduce_motion: bool = serde_json::from_value(spec.call["reduce_motion"].clone())
+        .expect("the split_glance trace carries the reduce motion flag");
+    let linked_browser: Option<u64> = serde_json::from_value(spec.call["linked_browser"].clone())
+        .expect("the split_glance trace carries the linked browser");
+    let closest_result: Option<u64> = serde_json::from_value(spec.call["closest_result"].clone())
+        .expect("the split_glance trace carries the closest result");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    split_glance(
+        current_glance_id.as_deref(),
+        current_tab,
+        parent_tab,
+        is_right_sidebar,
+        reduce_motion,
+        linked_browser,
+        |tab| {
+            legs.borrow_mut()
+                .push(format!("handle_zen_folder_pinning_for_split:{tab}"));
+        },
+        |flag| {
+            legs.borrow_mut().push(format!("fully_open_glance:{flag}"));
+        },
+        |first, second, sep, index| {
+            legs.borrow_mut()
+                .push(format!("split_tabs:{first}:{second}:{sep}:{index}"));
+        },
+        |browser, class| {
+            legs.borrow_mut().push(format!("closest:{browser}:{class}"));
+            closest_result
+        },
+        |handle| {
+            legs.borrow_mut()
+                .push(format!("animate_browser_drop:{handle}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1301 openGlanceForSearch wiring — the
+/// getBoundsWithoutFlushing(gBrowser.tabbox) bounds leg (the
+/// B226 quadruple convention — only width/height used) + the
+/// IN-PORT fallback arithmetic (_lastClickPosition || the IEEE
+/// 754 /2 pair — exact; the stored position flows verbatim) +
+/// the openGlance delegation with the port-owned literals (url
+/// undefined — the None «null» leg form; width 0; height 0 —
+/// the FINDINGS quirk; the principal host-resolved) — 2 legs
+/// (probe P4 witnesses). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_open_glance_for_search(
+    spec: &TraceSpec,
+) -> Verdict {
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the open_glance_for_search trace carries the current tab");
+    let parent_tab: u64 = serde_json::from_value(spec.call["parent_tab"].clone())
+        .expect("the open_glance_for_search trace carries the parent tab");
+    let tabbox: u64 = serde_json::from_value(spec.call["tabbox"].clone())
+        .expect("the open_glance_for_search trace carries the tabbox");
+    let principal: u64 = serde_json::from_value(spec.call["principal"].clone())
+        .expect("the open_glance_for_search trace carries the principal");
+    let rect_top: f64 = serde_json::from_value(spec.call["rect_top"].clone())
+        .expect("the open_glance_for_search trace carries the rect top");
+    let rect_left: f64 = serde_json::from_value(spec.call["rect_left"].clone())
+        .expect("the open_glance_for_search trace carries the rect left");
+    let rect_width: f64 = serde_json::from_value(spec.call["rect_width"].clone())
+        .expect("the open_glance_for_search trace carries the rect width");
+    let rect_height: f64 = serde_json::from_value(spec.call["rect_height"].clone())
+        .expect("the open_glance_for_search trace carries the rect height");
+    let last_click_position: Option<(f64, f64)> =
+        serde_json::from_value(spec.call["last_click"].clone())
+            .expect("the open_glance_for_search trace carries the last click position");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    open_glance_for_search(
+        current_tab,
+        parent_tab,
+        tabbox,
+        principal,
+        last_click_position,
+        |tab| {
+            legs.borrow_mut()
+                .push(format!("get_bounds_without_flushing:{tab}"));
+            (rect_top, rect_left, rect_width, rect_height)
+        },
+        |url, cx, cy, w, h, principal_arg, cur, par| {
+            let url_field = match url {
+                Some(handle) => handle.to_string(),
+                None => "null".to_string(),
+            };
+            legs.borrow_mut().push(format!(
+                "open_glance:{url_field}:{cx}:{cy}:{w}:{h}:{principal_arg}:{cur}:{par}"
+            ));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_lifecycle_split_glance_empty_id_guard",
+  "port": "manager_lifecycle_split_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:2017-2043 (Q1294 — async splitGlance(): the STRING TRUTHINESS guard (!currentGlanceID — null OR «» → 0 legs + early return) + the handleZenFolderPinningForSplit B225 delegation + the AWAIT fullyOpenGlance {forSplit: true} ORDERED seam (B224 pattern) + the splitTabs leg (the TWO in-port ternaries — the tab order swap + the index 0/1 + the VERBATIM «vsep») + the optional-chaining closest «.browserSidebarContainer» + the !gReduceMotion && container guard + animateBrowserDrop — EMPTY-ID-GUARD cell (probe P3): currentGlanceID is the EMPTY STRING — «» falsy (the B218/B225 lesson) — 0 legs + the early return; the #currentTab/#currentParentTab/gZenVerticalTabsManager._prefsRightSide/gReduceMotion reads host-side)",
+  "facts": {},
+  "call": {
+    "current_tab": 66,
+    "parent_tab": 88,
+    "current_glance_id": "",
+    "is_right_sidebar": false,
+    "reduce_motion": false,
+    "linked_browser": 99,
+    "closest_result": 77
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}
