@@ -530,6 +530,52 @@ E0061 x11 — пропущенные () вызова шва-замыкания �
 (audit x2 стабилен). Suite ожидание: 11859/0, bins 1425 (новый
 бина host_console_log_tests).
 
+Слой 3 timer-группа 6 (2026-12-21, INTEGRATION-15):
+`src/host/timer_log.rs` — `TimerLog` = RefCell<TimerState>
+БАНДЛ (actions + next_handle — два поля -> бандл по judo
+INTEGRATION-9; handle-счётчик monotonic — clock-прецедент
+«canceled ids never reused»; clear() сбрасывает ОБА — fresh-run).
+СВЯЗЬ с clock-семьёй (family 1): clock = детерминированный fire-
+движок (VirtualClock); ЭТА группа = лог РЕГИСТРАЦИЙ/ОТМЕН —
+layer-4 оракул-трек фиксирует ПОСЛЕДОВАТЕЛЬНОСТЬ вызовов
+requestAnimationFrame/setTimeout/cancelAnimationFrame/
+clearTimeout; замыкания остаются host-side (Box<dyn FnOnce()>
+не логируется — fire = clock-семья/harness). TimerAction:
+RequestAnimationFrame{takes_timestamp, handle} /
+CancelAnimationFrame{handle} / CancelAnimationFrameOnWindow
+{window, raf_id: Option<u64>} / SetTimeout{delay: f64} /
+ClearTimeout{handle: Option<u64>} / ClearTypedTimer (unit).
+СЛИЯНИЯ по JS-методу (console-прецедент): set_timeout (u64
+delay-only — JS number-домен, коэрция «as f64» — u64->f64
+lossy, From-импланта НЕТ; boxed+f64; set_timeout_close —
+win.setTimeout ТОТ ЖЕ метод; typed (ToastHideCallback,f64)
+-> TimerHandle — pub unit-маркеры host-constructible —
+library.rs импорт zen-типов прецедент) -> ОДИН SetTimeout;
+отложенные литералы (CLOSE_DELAY_MS 200 widget.rs:28,
+SUCCESS_CLOSE_MS) ride ПОРТ. cancel x2 РАЗНЫЙ СМЫСЛ: (u64) —
+window host-captured (zap_dissolve:681/:723 truthiness-гард);
+(u64, Option<u64>) — window-параметр (Q0644 T-vs-R asymmetry),
+raf_id AS-IS null-allowed (probes T4/T5). clear x3 цели: ()
+host-captured (widget:417, spaces:69) / (u64) handle /
+(TimerHandle) typed-маркер; GENERIC Fn(&T) marketplace:126 —
+typed-домен ЗАПИСАН. 11 швов. + 'static-констракты
+(share_dialog_lifecycle:736) — host-wiring territory (Rc-
+collector прецедент INTEGRATION-12) — ЗАПИСАНО.
+Тесты: host_timer_log_tests 11/11 (raf plain+ts, cancel x2 +
+null-allowed T5, delay-коэрция 200u64->200.0 + 12.5 verbatim,
+boxed+close merge, clear x3, typed round-trip, handle
+monotonic, order, E2E schedule_close — clear-then-set + 200.0
+VERBATIM, E2E schedule_hide — store-witness timeouts[«m1»]=
+TimerHandle + clear-нога ПЕРВАЯ JS :101-102, clear_log_and_
+counter). Фиксы по пути: E0277 x2 — f64::from(u64) НЕ
+существует (lossy-конверсия -> «as f64») + f64 НЕ Eq (NaN —
+PartialEq-only derive, float-dust прецедент). QUEUE: 0 флипов
+(DONE 1469); +17/-1 inventory (13 новых timer_log-функций —
+все 13 имён проверены поштучно + шапка/счётчики) —
+легитимный tool-вывод; колонки НЕ менялись (осцилляций нет).
+md5 0a787446 (audit x2 стабилен). Suite ожидание: 11870/0,
+bins 1426 (новый бина host_timer_log_tests).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

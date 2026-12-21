@@ -32,9 +32,10 @@
 //! INTEGRATION-7), the layer-3 DOM groups 1-3 — the element/
 //! attribute facts, the write styles and the event legs
 //! (`dom_facts`, INTEGRATION-10/11/12), the layer-3 pref group
-//! 4 — the boolean-pref ambient (`pref_facts`, INTEGRATION-13)
-//! and the layer-3 console group 5 — the console write log
-//! (`console_log`, INTEGRATION-14).
+//! 4 — the boolean-pref ambient (`pref_facts`, INTEGRATION-13),
+//! the layer-3 console group 5 — the console write log
+//! (`console_log`, INTEGRATION-14) and the layer-3 timer group 6
+//! — the timer registration log (`timer_log`, INTEGRATION-15).
 
 pub mod clock;
 pub mod clock_handle;
@@ -47,3 +48,4 @@ pub mod migration_items;
 pub mod pref_facts;
 pub mod spaces;
 pub mod tail_seams;
+pub mod timer_log;

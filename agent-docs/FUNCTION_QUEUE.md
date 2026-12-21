@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2254 rewritten-rust occurrences (1901 unique names, superset of `compare_progress.py` `Rust=1790).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2270 rewritten-rust occurrences (1912 unique names, superset of `compare_progress.py` `Rust=1801).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -3062,6 +3062,22 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | record_parse_url | record_parse_url | rewritten-rust/src/host/tail_seams.rs | 198 | 6 | - |
 | parse_url_seam | parse_url_seam | rewritten-rust/src/host/tail_seams.rs | 212 | 3 | - |
 | facts_clear | facts_clear | rewritten-rust/src/host/tail_seams.rs | 220 | 3 | - |
+| new | new | rewritten-rust/src/host/timer_log.rs | 151 | 3 | - |
+| request_animation_frame_seam | request_animation_frame_seam | rewritten-rust/src/host/timer_log.rs | 161 | 9 | - |
+| request_animation_frame_ts_seam | request_animation_frame_ts_seam | rewritten-rust/src/host/timer_log.rs | 176 | 10 | - |
+| cancel_animation_frame_seam | cancel_animation_frame_seam | rewritten-rust/src/host/timer_log.rs | 193 | 3 | - |
+| cancel_animation_frame_on_window_seam | cancel_animation_frame_on_window_seam | rewritten-rust/src/host/timer_log.rs | 202 | 5 | - |
+| set_timeout_delay_seam | set_timeout_delay_seam | rewritten-rust/src/host/timer_log.rs | 214 | 7 | - |
+| set_timeout_seam | set_timeout_seam | rewritten-rust/src/host/timer_log.rs | 227 | 3 | - |
+| set_timeout_close_seam | set_timeout_close_seam | rewritten-rust/src/host/timer_log.rs | 238 | 3 | - |
+| set_timeout_typed_seam | set_timeout_typed_seam | rewritten-rust/src/host/timer_log.rs | 249 | 6 | - |
+| clear_timeout_seam | clear_timeout_seam | rewritten-rust/src/host/timer_log.rs | 261 | 3 | - |
+| clear_timeout_handle_seam | clear_timeout_handle_seam | rewritten-rust/src/host/timer_log.rs | 270 | 7 | - |
+| clear_timeout_typed_seam | clear_timeout_typed_seam | rewritten-rust/src/host/timer_log.rs | 283 | 3 | - |
+| actions | actions | rewritten-rust/src/host/timer_log.rs | 290 | 3 | actions |
+| clear | clear | rewritten-rust/src/host/timer_log.rs | 297 | 3 | clear |
+| push_action | push_action | rewritten-rust/src/host/timer_log.rs | 301 | 3 | - |
+| next_handle | next_handle | rewritten-rust/src/host/timer_log.rs | 305 | 6 | - |
 | main | main | rewritten-rust/src/main.rs | 11 | 7 | main |
 | getEligiblePipVideoCount | get_eligible_pip_video_count | rewritten-rust/src/toolkit/components/pictureinpicture/mod.rs | 11 | 3 | - |
 | get_markup | get_markup | rewritten-rust/src/toolkit/components/ui_component.rs | 7 | 0 | - |
