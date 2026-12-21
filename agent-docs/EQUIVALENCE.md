@@ -2996,6 +2996,53 @@ read-only). Свидетели пробы b95 (12/12 hand + 6 digest
 через hashlib-кросс-чек генератора) несутся в js_origin
 трасс. Путь записи — hand-fixture.
 
+## Срез 70 (INTEGRATION-96): семья ZenSpacesSync слайс 5 — GUID-чтение-кластер + void-свидетельства ZenSpacesSyncModel (Q2950 guidForContextId + Q2952 contextIdForGuid + Q2953 ensureBuiltinContainer + Q2954 registerContainerGuid + Q2955 forgetContainerGuid)
+
+Пятый слайс семьи ZenSpacesSync: ТРИ read-порта (zero-leg
+форма — expected несёт только result) + ДВА void-порта
+(свидетельства — чтения context id до и после шага). Форма
+адаптера та же, что в слайсе 4: ввод фактов (identities-
+массив через call-поле в pub-поле mock-сервиса); путь
+инстанса — NON-EXISTENT (данные по умолчанию); контейнерная
+карта пуста (нет файла) — builtin-ветка guid (id <= 4 —
+константы VERBATIM) несёт ячейки; Uuid-ветка (id > 4 +
+create) недетерминирована — ячейки её избегают, проба
+бросает исключение при достижении (записано).
+
+НОВАЯ форма wire — sibling pre-state: ячейка removes для
+forget несёт call-ключ pre_register_id (wire сначала
+регистрает отображение соседним портом, затем читает context
+id до и после — удаление засвидетельствовано парой
+before/after; записано). save_data void-портов — тихий no-op
+на плохом пути (записано). Create-путь ensure (состояние
+отсутствующей identity) недостижим на стороне порта (mock-
+fallback никогда не None) — ячейки несут identity-present
+факты; проба бросает исключение при достижении create-пути.
+
+Записаны квирки (НЕ починены): mock get_public_identity_from_id
+fallback (deletion-branch недостижима); поиск identity в JS-
+пробе — строгий find (семаантика реального сервиса), fallback
+Rust-стороны — те же факты с двух сторон; «builtin-1x» — NaN
+на JS-стороне, ошибка парсинга на Rust-стороне, обе null;
+контейнерный поиск в context_id_for_guid побеждает builtin-
+ветку (shadow-ячейка — карта перебивает builtin-резолв);
+Void-свидетельства — единственная наблюдаемая домена через
+pub-чтения, мутации data за их пределах.
+
+Двадцать две ячейки (4 guid + 7 context + 5 ensure + 3
+register + 3 forget); бин 1334->1356. Прогон целевого
+теста: 1356/1356 match (2/2), запуск первый; quick-гейт
+также чист — патч не дал компиляционных дефектов. Сверка
+JS-тел с оригиналом: диапазоны :220-248 / :250-258 /
+:260-285 / :295-320 / :328-331 / :333-349; оракул
+read-only.
+Свидетели пробы b96 (22/22 hand — криптографии в слайсе нет,
+слоты отложенных ячеек не нужны; кросс-чек каждого expected —
+независимый python в генераторе) несутся в js_origin трасс.
+Путь записи — hand-fixture. Покрытие семьи: 21 из 55
+DONE-портов замкнуты; остаток 34 — материал следующих
+слайсов.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -4130,6 +4177,13 @@ read-only). Свидетели пробы b95 (12/12 hand + 6 digest
 | sync_model_canonical_json_integer_like_keys | sync_model_canonical_json | hand-fixture | match |
 | sync_model_canonical_json_nested | sync_model_canonical_json | hand-fixture | match |
 | sync_model_canonical_json_sorted_keys | sync_model_canonical_json | hand-fixture | match |
+| sync_model_context_id_for_guid_bad_suffix | sync_model_context_id_for_guid | hand-fixture | match |
+| sync_model_context_id_for_guid_builtin_five | sync_model_context_id_for_guid | hand-fixture | match |
+| sync_model_context_id_for_guid_builtin_four | sync_model_context_id_for_guid | hand-fixture | match |
+| sync_model_context_id_for_guid_builtin_one | sync_model_context_id_for_guid | hand-fixture | match |
+| sync_model_context_id_for_guid_builtin_zero | sync_model_context_id_for_guid | hand-fixture | match |
+| sync_model_context_id_for_guid_empty | sync_model_context_id_for_guid | hand-fixture | match |
+| sync_model_context_id_for_guid_random | sync_model_context_id_for_guid | hand-fixture | match |
 | sync_model_current_stamp_absent_chain | sync_model_current_stamp | hand-fixture | match |
 | sync_model_current_stamp_large | sync_model_current_stamp | hand-fixture | match |
 | sync_model_current_stamp_one | sync_model_current_stamp | hand-fixture | match |
@@ -4143,10 +4197,22 @@ read-only). Свидетели пробы b95 (12/12 hand + 6 digest
 | sync_model_digest_all_multi | sync_model_digest_all | hand-fixture | match |
 | sync_model_digest_all_one_builtin | sync_model_digest_all | hand-fixture | match |
 | sync_model_digest_all_zero_id_skipped | sync_model_digest_all | hand-fixture | match |
+| sync_model_ensure_builtin_container_five | sync_model_ensure_builtin_container | hand-fixture | match |
+| sync_model_ensure_builtin_container_one | sync_model_ensure_builtin_container | hand-fixture | match |
+| sync_model_ensure_builtin_container_random | sync_model_ensure_builtin_container | hand-fixture | match |
+| sync_model_ensure_builtin_container_three | sync_model_ensure_builtin_container | hand-fixture | match |
+| sync_model_ensure_builtin_container_zero | sync_model_ensure_builtin_container | hand-fixture | match |
+| sync_model_forget_container_guid_noop_builtin | sync_model_forget_container_guid | hand-fixture | match |
+| sync_model_forget_container_guid_noop_unknown | sync_model_forget_container_guid | hand-fixture | match |
+| sync_model_forget_container_guid_removes_registered | sync_model_forget_container_guid | hand-fixture | match |
 | sync_model_get_all_record_ids_empty | sync_model_get_all_record_ids | hand-fixture | match |
 | sync_model_get_all_record_ids_mixed_skips | sync_model_get_all_record_ids | hand-fixture | match |
 | sync_model_get_all_record_ids_multi | sync_model_get_all_record_ids | hand-fixture | match |
 | sync_model_get_all_record_ids_one | sync_model_get_all_record_ids | hand-fixture | match |
+| sync_model_guid_for_context_id_five_no_create | sync_model_guid_for_context_id | hand-fixture | match |
+| sync_model_guid_for_context_id_four_create_builtin | sync_model_guid_for_context_id | hand-fixture | match |
+| sync_model_guid_for_context_id_one_builtin | sync_model_guid_for_context_id | hand-fixture | match |
+| sync_model_guid_for_context_id_zero_id | sync_model_guid_for_context_id | hand-fixture | match |
 | sync_model_is_syncable_tab_essential | sync_model_is_syncable_tab | hand-fixture | match |
 | sync_model_is_syncable_tab_material_gate | sync_model_is_syncable_tab | hand-fixture | match |
 | sync_model_is_syncable_tab_normal_tabs_flag | sync_model_is_syncable_tab | hand-fixture | match |
@@ -4171,6 +4237,9 @@ read-only). Свидетели пробы b95 (12/12 hand + 6 digest
 | sync_model_record_digest_layout_null | sync_model_record_digest | hand-fixture | match |
 | sync_model_record_digest_space | sync_model_record_digest | hand-fixture | match |
 | sync_model_record_digest_tab_empty | sync_model_record_digest | hand-fixture | match |
+| sync_model_register_container_guid_custom | sync_model_register_container_guid | hand-fixture | match |
+| sync_model_register_container_guid_empty_guid | sync_model_register_container_guid | hand-fixture | match |
+| sync_model_register_container_guid_shadow_builtin | sync_model_register_container_guid | hand-fixture | match |
 | sync_model_sidebar_ready_absent_chain | sync_model_sidebar_ready | hand-fixture | match |
 | sync_model_sidebar_ready_large | sync_model_sidebar_ready | hand-fixture | match |
 | sync_model_sidebar_ready_one | sync_model_sidebar_ready | hand-fixture | match |
@@ -4333,4 +4402,4 @@ read-only). Свидетели пробы b95 (12/12 hand + 6 digest
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1334; divergence 0; unsupported 0; total 1334
+summary: match 1356; divergence 0; unsupported 0; total 1356

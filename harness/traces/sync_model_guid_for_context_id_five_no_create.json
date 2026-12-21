@@ -1,0 +1,22 @@
+{
+  "scenario": "sync_model_guid_for_context_id_five_no_create",
+  "port": "sync_model_guid_for_context_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:220-248 (Q2950 — guidForContextId: the id 0 gate; the identity find (the STRICT find in the probe — the Rust mock fallback always returns Some, b95 lesson — the cells carry the identity-present facts); the builtin branch id <= BUILTIN_CONTAINER_MAX -> 'builtin-{id}' (constants VERBATIM); create=false past the builtin range -> null; the Uuid branch (id > max + create) is NON-deterministic — avoided by the cells and the probe throws if reached (RECORDED); the deletion branch (identity absent + a containers entry) is unreachable in the mock; the result string|null",
+  "facts": {},
+  "call": {
+    "user_context_id": 5,
+    "create": false,
+    "identities": [
+      {
+        "user_context_id": 5,
+        "name": "Ext",
+        "icon": "chrome://icon/e",
+        "color": "red"
+      }
+    ]
+  },
+  "expected": {
+    "result": null
+  }
+}

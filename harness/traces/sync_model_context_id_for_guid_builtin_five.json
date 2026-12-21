@@ -1,0 +1,14 @@
+{
+  "scenario": "sync_model_context_id_for_guid_builtin_five",
+  "port": "sync_model_context_id_for_guid",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:260-285 (Q2952 — contextIdForGuid: the empty-guid gate; the containers scan (the map is empty — no file) with the identity check; the builtin branch via builtinIdForGuid :250-258 (the suffix parse; 'builtin-1x' — NaN on the JS side, a parse error on the Rust side, both null); the deletion branch unreachable in the mock; the result id|null",
+  "facts": {},
+  "call": {
+    "guid": "builtin-5",
+    "identities": []
+  },
+  "expected": {
+    "result": null
+  }
+}

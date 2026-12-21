@@ -1,0 +1,26 @@
+{
+  "scenario": "sync_model_forget_container_guid_removes_registered",
+  "port": "sync_model_forget_container_guid",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:333-349 (Q2955 — forgetContainerGuid: the synthesizedContainers check (always empty — no file) + the containers scan with the first-match break + the changed-gated saveSoon; VOID port — the witness rides the before/after contextIdForGuid legs; the REMOVES cell carries a sibling pre-state (the wire registers the mapping first — the call key pre_register_id drives it, RECORDED as the new wire form)) the result null + legs",
+  "facts": {},
+  "call": {
+    "guid": "custom-1",
+    "pre_register_id": 7,
+    "identities": [
+      {
+        "user_context_id": 7,
+        "name": "Custom",
+        "icon": "chrome://icon/c",
+        "color": "teal"
+      }
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "before:7",
+      "after:null"
+    ]
+  }
+}

@@ -408,3 +408,207 @@ pub(in crate::host::equivalence) fn wire_sync_model_project_record(spec: &TraceS
         compare_legs(spec.expected.legs.as_ref(), &[]),
     ]))
 }
+
+/// The leg value form for the GUID-cluster witnesses (the
+/// number or the null literal — the «name:value» leg shape).
+fn guid_leg(value: Option<u64>) -> String {
+    match value {
+        Some(number) => number.to_string(),
+        None => "null".to_string(),
+    }
+}
+
+/// The Q2950 guidForContextId wiring — the id 0 gate; the
+/// identity find (the cells carry the identity-present facts
+/// — the mock fallback never None); the builtin branch
+/// id <= BUILTIN_CONTAINER_MAX (constants VERBATIM); the
+/// Uuid branch (id > max + create) is NON-deterministic —
+/// avoided by the cells (RECORDED). The model instance lives
+/// on a NON-EXISTENT path (the data default). PURE in-cell —
+/// the zero-leg form; the result string|null.
+pub(in crate::host::equivalence) fn wire_sync_model_guid_for_context_id(
+    spec: &TraceSpec,
+) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the guid_for_context_id trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b96-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let user_context_id: u64 = serde_json::from_value(spec.call["user_context_id"].clone())
+        .expect("the guid_for_context_id trace carries the user_context_id");
+    let create: bool = serde_json::from_value(spec.call["create"].clone())
+        .expect("the guid_for_context_id trace carries the create flag");
+    let answer = model.guid_for_context_id(user_context_id, create);
+    let actual = match answer {
+        Some(guid) => serde_json::json!(guid),
+        None => serde_json::Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2952 contextIdForGuid wiring — the empty-guid gate;
+/// the containers scan (the map is empty — no file); the
+/// builtin branch via builtin_id_for_guid (the suffix parse
+/// — 'builtin-1x' parses on neither side); the deletion
+/// branch unreachable in the mock (the fallback). The model
+/// instance lives on a NON-EXISTENT path. PURE in-cell — the
+/// zero-leg form; the result id|null.
+pub(in crate::host::equivalence) fn wire_sync_model_context_id_for_guid(
+    spec: &TraceSpec,
+) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the context_id_for_guid trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b96-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let guid: String = serde_json::from_value(spec.call["guid"].clone())
+        .expect("the context_id_for_guid trace carries the guid");
+    let answer = model.context_id_for_guid(&guid);
+    let actual = match answer {
+        Some(id) => serde_json::json!(id),
+        None => serde_json::Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2953 ensureBuiltinContainer wiring — the early
+/// context_id_for_guid hit for the builtin ids 1-4 (the
+/// identity present); the non-builtin and out-of-range guids
+/// resolve null before any create. The CREATE path (the
+/// identity-absent state) is unreachable on the port side
+/// (the mock fallback — RECORDED). The model instance lives
+/// on a NON-EXISTENT path. PURE in-cell — the zero-leg form;
+/// the result id|null.
+pub(in crate::host::equivalence) fn wire_sync_model_ensure_builtin_container(
+    spec: &TraceSpec,
+) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the ensure_builtin_container trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b96-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let guid: String = serde_json::from_value(spec.call["guid"].clone())
+        .expect("the ensure_builtin_container trace carries the guid");
+    let answer = model.ensure_builtin_container(&guid);
+    let actual = match answer {
+        Some(id) => serde_json::json!(id),
+        None => serde_json::Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2954 registerContainerGuid wiring — VOID port: the
+/// containers mutation + the silent no-op save (the bad path
+/// — RECORDED); the witness rides the post-read
+/// context_id_for_guid leg (the «after:» form — the map
+/// lookup beats the builtin branch; the empty-guid gate
+/// dominates). The model instance lives on a NON-EXISTENT
+/// path; the result null + legs.
+pub(in crate::host::equivalence) fn wire_sync_model_register_container_guid(
+    spec: &TraceSpec,
+) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the register_container_guid trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b96-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let guid: String = serde_json::from_value(spec.call["guid"].clone())
+        .expect("the register_container_guid trace carries the guid");
+    let user_context_id: u64 = serde_json::from_value(spec.call["user_context_id"].clone())
+        .expect("the register_container_guid trace carries the user_context_id");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    model.register_container_guid(&guid, user_context_id);
+    let after = model.context_id_for_guid(&guid);
+    legs.borrow_mut().push(format!("after:{}", guid_leg(after)));
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2955 forgetContainerGuid wiring — VOID port: the
+/// synthesized map is always empty (no file); the containers
+/// scan with the first-match break; the changed-gated silent
+/// save. The witness rides the before/after legs (the context
+/// id read after each step); the REMOVES cell carries the
+/// sibling pre-state (the call key pre_register_id — the new
+/// wire form, RECORDED). The model instance lives on a
+/// NON-EXISTENT path; the result null + legs.
+pub(in crate::host::equivalence) fn wire_sync_model_forget_container_guid(
+    spec: &TraceSpec,
+) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the forget_container_guid trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b96-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let guid: String = serde_json::from_value(spec.call["guid"].clone())
+        .expect("the forget_container_guid trace carries the guid");
+    let pre_register_id: Option<u64> = serde_json::from_value(spec.call["pre_register_id"].clone())
+        .expect("the forget_container_guid trace carries the pre_register_id");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    if let Some(pre_id) = pre_register_id {
+        model.register_container_guid(&guid, pre_id);
+    }
+    let before = model.context_id_for_guid(&guid);
+    legs.borrow_mut()
+        .push(format!("before:{}", guid_leg(before)));
+    model.forget_container_guid(&guid);
+    let after = model.context_id_for_guid(&guid);
+    legs.borrow_mut().push(format!("after:{}", guid_leg(after)));
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}

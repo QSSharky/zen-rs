@@ -1,0 +1,14 @@
+{
+  "scenario": "sync_model_ensure_builtin_container_five",
+  "port": "sync_model_ensure_builtin_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:295-320 (Q2953 — ensureBuiltinContainer: the early contextIdForGuid hit for the builtin ids 1-4 (the identity present — the early return); the non-builtin and out-of-range guids -> null before any create; the CREATE path (identity-absent state: preset label + mock create + register + synthesizedContainers + syncLog) is unreachable on the port side (the mock fallback never None — RECORDED); the probe throws if the create path is reached; the result id|null",
+  "facts": {},
+  "call": {
+    "guid": "builtin-5",
+    "identities": []
+  },
+  "expected": {
+    "result": null
+  }
+}

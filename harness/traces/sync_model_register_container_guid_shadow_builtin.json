@@ -1,0 +1,25 @@
+{
+  "scenario": "sync_model_register_container_guid_shadow_builtin",
+  "port": "sync_model_register_container_guid",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:328-331 (Q2954 — registerContainerGuid: the containers map mutation + saveSoon (a silent no-op on the bad path — RECORDED); VOID port — the witness rides the post-read contextIdForGuid leg (the 'after:' form); the identity-present facts keep the strict find faithful) the result null + legs",
+  "facts": {},
+  "call": {
+    "guid": "builtin-2",
+    "user_context_id": 5,
+    "identities": [
+      {
+        "user_context_id": 5,
+        "name": "Ext",
+        "icon": "chrome://icon/e",
+        "color": "red"
+      }
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "after:5"
+    ]
+  }
+}
