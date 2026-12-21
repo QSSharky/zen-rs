@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_cancel_swipe_animation_cache_hit",
+  "port": "manager_getters_cancel_swipe_animation",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2014-2016 (Q2729 — the cache hit: the active-workspace handle (30) rides to the animate-tabs seam WITH the VERBATIM cancel-direction literal true (the ONLY argument — probe P2; the leg carries handle AND literal); void → null)",
+  "facts": {},
+  "call": {
+    "cache_answer": 30
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_active_workspace_from_cache",
+      "animate_tabs:30:true"
+    ]
+  }
+}

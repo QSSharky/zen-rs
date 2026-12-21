@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_is_private_window_true",
+  "port": "manager_getters_is_private_window",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:774-776 (Q2674 — the private window: the same single fire; TRUE passes through (probe P1))",
+  "facts": {},
+  "call": {
+    "is_window_private_answer": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "is_window_private"
+    ]
+  }
+}

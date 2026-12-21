@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_finish_switch_animations_empty",
+  "port": "manager_getters_finish_switch_animations",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2008-2012 (Q2727 — the EMPTY animations list: forEach over [] — ZERO legs; the method returns undefined → null)",
+  "facts": {},
+  "call": {
+    "animations": []
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

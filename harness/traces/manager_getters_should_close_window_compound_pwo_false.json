@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_should_close_window_compound_pwo_false",
+  "port": "manager_getters_should_close_window",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1220-1226 (Q2691 — the compound-false cell: the third leg's first operand (privateWindowOrDisabled) FALSE → the compound is false → FALSE; the pref leg fired (the second leg read happened))",
+  "facts": {},
+  "call": {
+    "window_toolbar_visible": true,
+    "pref_answer": false,
+    "private_window_or_disabled": false,
+    "is_private_window": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "get_bool_pref:browser.tabs.closeWindowWithLastTab"
+    ]
+  }
+}

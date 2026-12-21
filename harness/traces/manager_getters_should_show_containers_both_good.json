@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_should_show_containers_both_good",
+  "port": "manager_getters_should_show_containers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1549-1554 (Q2705 — the both-good cell: the sync state AND the pref «privacy.userContext.ui.enabled» (VERBATIM — the leg carries the key) → TRUE)",
+  "facts": {},
+  "call": {
+    "current_window_is_syncing": true,
+    "pref_answer": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "get_bool_pref:privacy.userContext.ui.enabled"
+    ]
+  }
+}

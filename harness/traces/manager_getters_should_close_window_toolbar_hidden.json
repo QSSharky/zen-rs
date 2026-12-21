@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_should_close_window_toolbar_hidden",
+  "port": "manager_getters_should_close_window",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1220-1226 (Q2691 — the hidden-toolbar cell: the FIRST leg (NOT visible) answers TRUE → the disjunction TRUE; the pref seam NEVER fires — ZERO reads (probe P5 — the absent leg is the witness))",
+  "facts": {},
+  "call": {
+    "window_toolbar_visible": false,
+    "pref_answer": false,
+    "private_window_or_disabled": false,
+    "is_private_window": false
+  },
+  "expected": {
+    "result": true,
+    "legs": []
+  }
+}

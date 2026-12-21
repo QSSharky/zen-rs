@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_should_close_window_pref_true",
+  "port": "manager_getters_should_close_window",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1220-1226 (Q2691 — the pref-TRUE cell: «browser.tabs.closeWindowWithLastTab» (VERBATIM — the leg carries the key) answers TRUE → the disjunction TRUE; the compound leg is NEVER built (probe P5 — left-to-right short-circuit))",
+  "facts": {},
+  "call": {
+    "window_toolbar_visible": true,
+    "pref_answer": true,
+    "private_window_or_disabled": false,
+    "is_private_window": false
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "get_bool_pref:browser.tabs.closeWindowWithLastTab"
+    ]
+  }
+}

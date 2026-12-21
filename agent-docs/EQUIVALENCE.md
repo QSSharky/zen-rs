@@ -1532,6 +1532,49 @@ crate::zen::spaces::Workspace (приватный re-import порта —
 
 Двадцать семь трасс — все hand-fixture; бин 779->806.
 
+## Срез 38 (INTEGRATION-64): manager_getters — слайс 6 семьи ZenSpaceManager.mjs (оконные гейты + анимации, кластер Q2674/Q2691/Q2705/Q2727/Q2729)
+
+Слайс 6 семьи ZenSpaceManager.mjs — кластер оконных гейтов и
+анимаций: Q2674 isPrivateWindow (:774-776) + Q2691
+shouldCloseWindow (:1220-1226) + Q2705 shouldShowContainers
+(:1549-1554) + Q2727 finishSwitchAnimations (:2008-2012) +
+Q2729 _cancelSwipeAnimation (:2014-2016). Слайсы 7+ — хвост
+семьи (lifecycle / containers / остальные порты).
+
+Квирки записаны (НЕ починены): is_private_window — ОДИН FFI-шов
+на вызов (PrivateBrowsingUtils.isWindowPrivate(window); аргумент
+window на хосте — нога босая; ответ проходит неизменённо —
+проба P1); should_close_window — ТРЁХНОГАЯ дизъюнкция с
+коротким замыканием слева направо (проба P5: истинная нога
+блокирует остаток — pref НЕ читается при скрытом тулбаре (0
+чтений); compound-нога не строится при истинном pref); pref-
+ключ VERBATIM — нога несёт его; compound-нога композит
+Q2676/Q2674-значений (host-входы — bool-домен портов);
+should_show_containers — && -конъюнкция Q2675-состояния и pref
+«privacy.userContext.ui.enabled» (ключ VERBATIM в порту — нога
+несёт forwarded-ключ — прецедент B115/B118);
+finish_switch_animations — forEach: complete() на каждый
+элемент ПОРЯДОК (последовательность ног пинит обход; пустой
+список — НОЛЬ ног; метод возвращает undefined → null — void-
+прецедент); _cancel_swipe_animation — ОДИН диспатч
+#animateTabs(getActiveWorkspaceFromCache(), true): хендл кэша
+(None — нет кэшированного воркспейса, проба P2) + VERBATIM
+литерал направления отмены true (ЕДИНСТВЕННЫЙ аргумент —
+безусловно; нога несёт хендл или «null» И литерал); NO return
+(D2 — JS-оператор).
+
+Наблюдаемое: результат (bool / null) + legs (pref-нога несёт
+VERBATIM-ключ; FFI-нога босая; animation-нога несёт хендл;
+animate-tabs-нога несёт хендл кэша (или «null») И литерал).
+Канон имён портов: подчёркивание _cancel_swipe_animation
+СОХРАНЕНО портом (_hovering_sidebar Q2666 — прецедент; wire-
+имя без подчёркивания). Маршрут: hand-fixture — свидетели:
+серии проб (P1 / P2 / P4 / P5) в doc-комментариях портов;
+целевой прогон ПЕРЕД документами — ноль расхождений
+(дисциплина b49): 820/820 match (2/2).
+
+Четырнадцать трасс — все hand-fixture; бин 806->820.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1661,11 +1704,15 @@ crate::zen::spaces::Workspace (приватный re-import порта —
 | manager_getters_can_collect_session_restore_fragments_both_good | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
 | manager_getters_can_collect_session_restore_fragments_container_absent | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
 | manager_getters_can_collect_session_restore_fragments_strip_uninitialized | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
+| manager_getters_cancel_swipe_animation_cache_hit | manager_getters_cancel_swipe_animation | hand-fixture | match |
+| manager_getters_cancel_swipe_animation_cache_miss | manager_getters_cancel_swipe_animation | hand-fixture | match |
 | manager_getters_current_window_is_syncing_all_good | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_flag_case_strict | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_flag_unsynced | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_private | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_unsynced_attr | manager_getters_current_window_is_syncing | hand-fixture | match |
+| manager_getters_finish_switch_animations_empty | manager_getters_finish_switch_animations | hand-fixture | match |
+| manager_getters_finish_switch_animations_two | manager_getters_finish_switch_animations | hand-fixture | match |
 | manager_getters_get_active_workspace_cache_hit | manager_getters_get_active_workspace | hand-fixture | match |
 | manager_getters_get_active_workspace_cache_null | manager_getters_get_active_workspace | hand-fixture | match |
 | manager_getters_get_current_essentials_container_full_chain | manager_getters_get_current_essentials_container | hand-fixture | match |
@@ -1700,6 +1747,8 @@ crate::zen::spaces::Workspace (приватный re-import порта —
 | manager_getters_initialize_workspace_navigation_two_legs | manager_getters_initialize_workspace_navigation | hand-fixture | match |
 | manager_getters_is_changing_workspace_false | manager_getters_is_changing_workspace | hand-fixture | match |
 | manager_getters_is_changing_workspace_true | manager_getters_is_changing_workspace | hand-fixture | match |
+| manager_getters_is_private_window_false | manager_getters_is_private_window | hand-fixture | match |
+| manager_getters_is_private_window_true | manager_getters_is_private_window | hand-fixture | match |
 | manager_getters_is_workspace_active_match | manager_getters_is_workspace_active | hand-fixture | match |
 | manager_getters_is_workspace_active_mismatch | manager_getters_is_workspace_active | hand-fixture | match |
 | manager_getters_is_workspace_active_undefined_uuid | manager_getters_is_workspace_active | hand-fixture | match |
@@ -1734,6 +1783,14 @@ crate::zen::spaces::Workspace (приватный re-import порта —
 | manager_getters_should_animate_essentials_both_false | manager_getters_should_animate_essentials | hand-fixture | match |
 | manager_getters_should_animate_essentials_id_truthy | manager_getters_should_animate_essentials | hand-fixture | match |
 | manager_getters_should_animate_essentials_pref_true | manager_getters_should_animate_essentials | hand-fixture | match |
+| manager_getters_should_close_window_all_good | manager_getters_should_close_window | hand-fixture | match |
+| manager_getters_should_close_window_compound_leg | manager_getters_should_close_window | hand-fixture | match |
+| manager_getters_should_close_window_compound_pwo_false | manager_getters_should_close_window | hand-fixture | match |
+| manager_getters_should_close_window_pref_true | manager_getters_should_close_window | hand-fixture | match |
+| manager_getters_should_close_window_toolbar_hidden | manager_getters_should_close_window | hand-fixture | match |
+| manager_getters_should_show_containers_both_good | manager_getters_should_show_containers | hand-fixture | match |
+| manager_getters_should_show_containers_pref_false | manager_getters_should_show_containers | hand-fixture | match |
+| manager_getters_should_show_containers_syncing_false | manager_getters_should_show_containers | hand-fixture | match |
 | manager_getters_space_container_id_none | manager_getters_space_container_id | hand-fixture | match |
 | manager_getters_space_container_id_number | manager_getters_space_container_id | hand-fixture | match |
 | manager_getters_space_container_id_zero | manager_getters_space_container_id | hand-fixture | match |
@@ -2341,4 +2398,4 @@ crate::zen::spaces::Workspace (приватный re-import порта —
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 806; divergence 0; unsupported 0; total 806
+summary: match 820; divergence 0; unsupported 0; total 820

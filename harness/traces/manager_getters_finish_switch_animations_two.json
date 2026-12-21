@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_getters_finish_switch_animations_two",
+  "port": "manager_getters_finish_switch_animations",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2008-2012 (Q2727 — the TWO animations: complete() per element IN ORDER (the leg sequence pins the forEach walk); void → null)",
+  "facts": {},
+  "call": {
+    "animations": [
+      10,
+      11
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "complete:10",
+      "complete:11"
+    ]
+  }
+}

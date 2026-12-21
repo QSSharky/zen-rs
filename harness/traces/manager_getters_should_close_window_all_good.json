@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_should_close_window_all_good",
+  "port": "manager_getters_should_close_window",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1220-1226 (Q2691 — the all-good cell: toolbar visible + pref false + the compound leg (pwo true BUT private TRUE — the && second operand fails) → FALSE)",
+  "facts": {},
+  "call": {
+    "window_toolbar_visible": true,
+    "pref_answer": false,
+    "private_window_or_disabled": true,
+    "is_private_window": true
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "get_bool_pref:browser.tabs.closeWindowWithLastTab"
+    ]
+  }
+}

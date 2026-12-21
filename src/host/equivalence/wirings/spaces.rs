@@ -2706,6 +2706,160 @@ pub(in crate::host::equivalence) fn wire_manager_getters_get_workspace_icon(
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 6 (INTEGRATION-64):
+// --- the window-gates + animations cluster of the ZenSpaceManager.
+// --- mjs family — Q2705 shouldShowContainers + Q2674
+// --- isPrivateWindow + Q2691 shouldCloseWindow + Q2727
+// --- finishSwitchAnimations + Q2729 _cancelSwipeAnimation. The
+// --- slices 7+ stay for the family tail (lifecycle / containers /
+// --- the remaining ports). ---
+
+/// The Q2705 shouldShowContainers wiring — the containers gate:
+/// the Q2675 sync-state getter AND the pref
+/// «privacy.userContext.ui.enabled» (the key VERBATIM and lives IN
+/// the port — the seam receives it and the leg carries the
+/// forwarded key — the B115/B118 literal precedent); the &&
+/// SHORT-CIRCUITS (a not-syncing window NEVER reads the pref).
+/// Result: the bool.
+pub(in crate::host::equivalence) fn wire_manager_getters_should_show_containers(
+    spec: &TraceSpec,
+) -> Verdict {
+    let current_window_is_syncing: bool =
+        serde_json::from_value(spec.call["current_window_is_syncing"].clone())
+            .expect("the should_show_containers traces carry the sync fact");
+    let pref_answer: bool = serde_json::from_value(spec.call["pref_answer"].clone())
+        .expect("the should_show_containers traces carry the pref answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::should_show_containers(current_window_is_syncing, |key| {
+        legs.borrow_mut().push(format!("get_bool_pref:{key}"));
+        pref_answer
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2674 isPrivateWindow wiring — the FFI delegation:
+/// PrivateBrowsingUtils.isWindowPrivate(window) — EXACTLY ONE call
+/// per invocation; the answer passes through unchanged (probe P1 —
+/// the bare leg fires; the window argument is host-side). Result:
+/// the bool.
+pub(in crate::host::equivalence) fn wire_manager_getters_is_private_window(
+    spec: &TraceSpec,
+) -> Verdict {
+    let is_window_private_answer: bool =
+        serde_json::from_value(spec.call["is_window_private_answer"].clone())
+            .expect("the is_private_window traces carry the FFI answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::is_private_window(|| {
+        legs.borrow_mut().push(String::from("is_window_private"));
+        is_window_private_answer
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2691 shouldCloseWindow wiring — the THREE-leg disjunction
+/// `!window.toolbar.visible || getBoolPref("browser.tabs."
+/// "closeWindowWithLastTab") || (privateWindowOrDisabled &&
+/// !isPrivateWindow)`: SHORT-CIRCUIT left-to-right (probe P5 — a
+/// true leg blocks the rest: the pref is NEVER read when the
+/// toolbar is hidden (ZERO reads); the compound leg is never built
+/// when the pref is true); the pref key VERBATIM — the leg carries
+/// it. Result: the bool.
+pub(in crate::host::equivalence) fn wire_manager_getters_should_close_window(
+    spec: &TraceSpec,
+) -> Verdict {
+    let window_toolbar_visible: bool =
+        serde_json::from_value(spec.call["window_toolbar_visible"].clone())
+            .expect("the should_close_window traces carry the toolbar fact");
+    let pref_answer: bool = serde_json::from_value(spec.call["pref_answer"].clone())
+        .expect("the should_close_window traces carry the pref answer");
+    let private_window_or_disabled: bool =
+        serde_json::from_value(spec.call["private_window_or_disabled"].clone())
+            .expect("the should_close_window traces carry the pwo fact");
+    let is_private_window: bool = serde_json::from_value(spec.call["is_private_window"].clone())
+        .expect("the should_close_window traces carry the privacy fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::should_close_window(
+        window_toolbar_visible,
+        |key| {
+            legs.borrow_mut().push(format!("get_bool_pref:{key}"));
+            pref_answer
+        },
+        private_window_or_disabled,
+        is_private_window,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2727 finishSwitchAnimations wiring — the forEach:
+/// complete() per animation IN ORDER (the leg sequence pins the
+/// walk); an empty list yields ZERO legs. The method returns
+/// undefined → null (void precedent). Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_finish_switch_animations(
+    spec: &TraceSpec,
+) -> Verdict {
+    let animations: Vec<u64> = serde_json::from_value(spec.call["animations"].clone())
+        .expect("the finish_switch_animations traces carry the animations table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::finish_switch_animations(&animations, |handle| {
+        legs.borrow_mut().push(format!("complete:{handle}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2729 _cancelSwipeAnimation wiring — the ONE dispatch:
+/// `#animateTabs(getActiveWorkspaceFromCache(), true)` — the
+/// active-workspace handle (the Q2678 chain — None = no cached
+/// workspace, probe P2) + the VERBATIM cancel-direction literal
+/// `true` (the ONLY argument — unconditional; the leg carries the
+/// handle (or «null») AND the literal). NO return (the JS
+/// statement). Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_cancel_swipe_animation(
+    spec: &TraceSpec,
+) -> Verdict {
+    let cache_answer: Option<u64> = match &spec.call["cache_answer"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the cancel_swipe_animation traces carry the cache answer"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::_cancel_swipe_animation(
+        || {
+            legs.borrow_mut()
+                .push(String::from("get_active_workspace_from_cache"));
+            cache_answer
+        },
+        |handle, direction| {
+            legs.borrow_mut().push(match handle {
+                Some(value) => format!("animate_tabs:{value}:{direction}"),
+                None => format!("animate_tabs:null:{direction}"),
+            });
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

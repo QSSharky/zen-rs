@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_cancel_swipe_animation_cache_miss",
+  "port": "manager_getters_cancel_swipe_animation",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2014-2016 (Q2729 — the cache miss: no cached workspace (None — probe P2) rides to the seam; the literal true is UNCONDITIONAL (the leg carries «null» + true); void → null)",
+  "facts": {},
+  "call": {
+    "cache_answer": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_active_workspace_from_cache",
+      "animate_tabs:null:true"
+    ]
+  }
+}

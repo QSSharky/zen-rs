@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_getters_should_show_containers_syncing_false",
+  "port": "manager_getters_should_show_containers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1549-1554 (Q2705 — the not-syncing cell: && SHORT-CIRCUITS at the FIRST operand — the pref seam NEVER fires (the absent leg is the witness))",
+  "facts": {},
+  "call": {
+    "current_window_is_syncing": false,
+    "pref_answer": true
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

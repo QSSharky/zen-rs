@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_should_show_containers_pref_false",
+  "port": "manager_getters_should_show_containers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1549-1554 (Q2705 — the pref-false cell: the leg fires (the sync state passed) and answers FALSE → the conjunction FALSE)",
+  "facts": {},
+  "call": {
+    "current_window_is_syncing": true,
+    "pref_answer": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "get_bool_pref:privacy.userContext.ui.enabled"
+    ]
+  }
+}

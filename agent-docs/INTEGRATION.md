@@ -3225,11 +3225,50 @@ doc-комментариях портов. Прогон цели ПЕРЕД до
 2655; плюс 8 имён wires слайса). Очередь: DONE 1469 /
 NOT_STARTED 1364 — флипы отсутствуют.
 
-Дальше — INTEGRATION-64: слайс 6 семьи ZenSpaceManager
-(оконные гейты и анимации manager_getters.rs:
-is_private_window / should_show_containers /
-should_close_window / finish_switch_animations /
-_cancel_swipe_animation).
+Слой 4 — слайс manager_getters 6 (2026-12-21, INTEGRATION-64):
+кластер Q2674/Q2691/Q2705/Q2727/Q2729 семьи ZenSpaceManager.mjs
+(оконные гейты + анимации) — ПЯТЬ портов (is_private_window /
+should_close_window / should_show_containers /
+finish_switch_animations / _cancel_swipe_animation; :774-776,
+:1220-1226, :1549-1554, :2008-2012, :2014-2016); хвост семьи
+(40 портов: lifecycle / containers / остальные) — слайсы
+последующие. Wirings-файл spaces.rs (MANAGER-GETTERS слайс 6);
+четырнадцать трасс hand-fixture; бин 806->820; dispatch-арм 293.
+
+СРЕЗ: is_private_window x2 — ОДИН FFI-шов на вызов (босая нога;
+ответ проходит неизменённо — P1) + should_close_window x5 —
+трёхногая дизъюнкция с коротким замыканием (P5: истинная нога
+блокирует остаток — pref НЕ читается при скрытом тулбаре;
+compound-нога не строится при истинном pref); pref-ключ
+VERBATIM — нога несёт его + should_show_containers x3 — &&
+-конъюнкция Q2675-состояния и pref «privacy.userContext.ui.
+enabled» (ключ VERBATIM в порту — нога несёт forwarded-ключ) +
+finish_switch_animations x2 — forEach: complete() на каждый
+элемент ПОРЯДОК (пустой список — ноль ног; void → null) +
+_cancel_swipe_animation x2 — один диспатч
+#animateTabs(getActiveWorkspaceFromCache(), true): хендл кэша
+(или «null» — P2) + VERBATIM-литерал true (безусловно); NO
+return (D2).
+
+Наблюдаемое: результат (bool / null) + legs (pref-нога несёт
+VERBATIM-ключ; FFI-нога босая; animation-нога несёт хендл;
+animate-tabs-нога несёт хендл кэша (или «null») И литерал).
+Канон имён: подчёркивание _cancel_swipe_animation СОХРАНЕНО
+портом (_hovering_sidebar Q2666 — прецедент; wire-имя без
+подчёркивания). Свидетели: серии проб (P1 / P2 / P4 / P5) в
+doc-комментариях портов. Целевой прогон ПЕРЕД документами —
+ноль расхождений (дисциплина b49): 820/820 match (2/2). Съёт:
+11970/0 — дельта к b63 нулевая; бинов 1432 (без изменений).
+cp — свежий замер 85.80% (2278 из 2655; плюс 5 имён wires
+слайса). Очередь: DONE 1469 / NOT_STARTED 1364 — флипы
+отсутствуют. Урок 29: хвост EQUIVALENCE-записи «прогон цели
+ПЕРЕД документами — расхождений ноль» побайтово коллидировал
+с хвостом Среза 37 — dup-гейт поймал; переупаковка хвоста
+(«целевой прогон ПЕРЕД документами — ноль расхождений»).
+
+Дальше — INTEGRATION-65: слайс 6b семьи ZenSpaceManager (хвост
+оконно-анимационного кластера manager_getters.rs: change_workspace_with_id /
+settle_adopted_tabs / move_tab_to_workspace).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
