@@ -42,7 +42,9 @@
 //! log (`app_log`, INTEGRATION-19/20), the layer-3 query domain
 //! — the actor-transport query facts + fire log (`query_facts`,
 //! INTEGRATION-21) and the layer-3 geometry domain — the
-//! rects/heights read tables (`geometry_facts`, INTEGRATION-22).
+//! rects/heights read tables (`geometry_facts`, INTEGRATION-22)
+//! and the layer-3 structure domain — the structure/flags read
+//! tables (`structure_facts`, INTEGRATION-23).
 
 pub mod app_log;
 pub mod clock;
@@ -58,5 +60,6 @@ pub mod observer_log;
 pub mod pref_facts;
 pub mod query_facts;
 pub mod spaces;
+pub mod structure_facts;
 pub mod tail_seams;
 pub mod timer_log;

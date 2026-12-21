@@ -884,11 +884,73 @@ QUEUE: 0 флипов (DONE 1469); +12/-1 inventory (11 fn + summary —
 поштучно) — легитимный tool-вывод; колонки НЕ менялись. md5
 b43d4949 (audit x2 стабилен). Suite ожидание: 11915/0, bins 1430
 (новый бин host_geometry_facts_tests).
-Дальше: INTEGRATION-23 — структура-чтения (get_parent_element /
-get_group / get_tab_group / get_tab_for_browser / get_is_zen_folder
-/ get_collapsed / is_tab_group_label — ~35 форм, census в
-scratchpad; 'static-швы — RECORD, host-wiring territory); после
-слоя 3 — thermo-nuclear-ревью границы слоя.
+Слой 3 структура-домен (2026-12-21, INTEGRATION-23 — структура/
+флаги-чтения, НОВЫЙ файл src/host/structure_facts.rs + НОВЫЙ
+тест-бин): СКОУП-ПРОВЕРКА — все владельцы DONE: 59
+владелец-портов occurrences / 38 owner-портов:
+get_parent_element x7 (folders_ops: normalize_group_items / map /
+collect_group_items / reveal_folder + zen_folder: reset_button /
+connected_callback + essentials_promo: remove), get_group x11 +
+get_tab_group x13 (folders-семья — .group-чтения),
+get_tab_for_browser x6 (close_find_bar + on_focus / on_mute +
+set_host_tab_subtitle / clear_host_tab_subtitle +
+switch_if_needed), get_is_zen_folder x9 + get_collapsed x8 +
+is_tab_group_label x4 (флаги-домен). MERGE-by-JS-method:
+get_group и get_tab_group — ОБА JS .group property reads →
+ОДНА таблица groups (22 Option-формы + 1 u64-форма —
+change_folder_to_space host-contract: a folder's tab always has
+a group). Остальные домены: get_parent_element = parentElement
+(the ?.-chain — null models None); get_tab_for_browser =
+gBrowser.getTabForBrowser (()-форма — AMBIENT receiver
+this.browser); get_is_zen_folder = group.isZenFolder (undefined
+models None — B145: undefined equals falsy); get_collapsed =
+group.collapsed; is_tab_group_label = gBrowser.isTabGroupLabel
+(the {true, false} contract domain). + 'static-швы — RECORD,
+НЕ обслуживаются: init_move_tab_to_folder (zen_folder.rs)
+get_tab_group + get_target_group + 'static (the 29-flat-seams
+порт) — host-wiring territory (Rc-collector прецедент). STYLE:
+ОДИН fact-table тип StructureFacts (reads only, без лога) —
+7 таблиц: parents + groups + browser_tabs + ambient_browser_tab
++ is_zen_folders + collapsed_flags + tab_group_labels.
+Miss-домены CONVERGE: unrecorded handle → None (Option-формы) /
+0 (u64-декомпозиции — absent-handle convention) / false (bool-
+формы — undefined equals falsy); miss = trace-gap. Recorders
+&mut self (sealed), re-record REPLACES. Швы (10):
+parent_element_seam u64 / parent_element_option_seam /
+group_seam Option x22 / group_handle_seam u64 /
+tab_for_browser_seam / tab_for_browser_ambient_seam /
+is_zen_folder_seam bool / is_zen_folder_option_seam /
+collapsed_seam / tab_group_label_seam — impl Fn-замыкания
+удовлетворяют FnMut/FnOnce-портам. УРОК (новый, E0308):
+таблица с Option-значениями → .get().copied() даёт
+Option<Option<T>> → швы-декомпозиции требуют .copied().flatten()
+(miss и recorded-None конвергируют — доктрина). Тесты:
+host_structure_facts_tests НОВЫЙ БИН +9 = 9/9 (unit x6 — 7
+таблиц + miss + re-record REPLACES; END-TO-END x3:
+normalize_group_items Q1169 — ТРИ домена в одном порту (label
+probe + .group + parentElement) + TWO-PASS order (filter
+COMPLETES before map — probe P8) + arm PRIORITY (isTabGroup
+первая) + optional-chain нога (probe P7);
+is_inside_collapsed_subfolder Q1192 — 5 ног: split-view
+MAPPING (tab.group.group — 90 collapsed SKIPPED) + P14 guard
+(target's OWN collapsed NEVER read) + EARLY true + top false +
+absent group; depth Q1135 — 4 ноги: chain walk + optional-chain
+(NO read на absent owner — B138) + non-zen break + undefined
+equals falsy). УРОК (новый, E0597): Ref-temporary в block-tail
+tuple — reads.borrow().clone() внутри tuple-tail выражения →
+snapshot отдельным let. Гейты: quick FAILS=0 ПЕРВЫЙ прогон
+(list-маркеры 0 исправленным паттерном; разорванных
+идентификаторов нет); audit x2 queue A==B (f7e82ff6);
+net/dup/originals/deps/progress FAILS=0; deepscan docs+files OK.
+QUEUE: 0 флипов (DONE 1469); +19/-1 inventory (18 новых fn —
+10 швов + 7 recorders + new() + summary-строка) — легитимный
+tool-вывод; колонки НЕ менялись. md5 f7e82ff6 (audit x2
+стабилен). Suite ожидание: 11924/0, bins 1431 (новый бин
+host_structure_facts_tests).
+Дальше: после закрытия батча — thermo-nuclear-ревью src/host/
+на границе слоя 3; затем слой 4 (equivalence-харнес —
+playwright-cli тресы на headless Firefox, построчное сравнение
+Rust-vs-JS, дивергенции записываются НЕ чинятся).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2334 rewritten-rust occurrences (1963 unique names, superset of `compare_progress.py` `Rust=1852).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2352 rewritten-rust occurrences (1980 unique names, superset of `compare_progress.py` `Rust=1869).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -3112,6 +3112,24 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | new | new | rewritten-rust/src/host/spaces.rs | 439 | 3 | - |
 | set_timeout_seam | set_timeout_seam | rewritten-rust/src/host/spaces.rs | 446 | 5 | - |
 | scheduled | scheduled | rewritten-rust/src/host/spaces.rs | 454 | 3 | - |
+| new | new | rewritten-rust/src/host/structure_facts.rs | 92 | 3 | - |
+| record_parent | record_parent | rewritten-rust/src/host/structure_facts.rs | 99 | 3 | - |
+| record_group | record_group | rewritten-rust/src/host/structure_facts.rs | 107 | 3 | - |
+| record_browser_tab | record_browser_tab | rewritten-rust/src/host/structure_facts.rs | 113 | 3 | - |
+| record_ambient_browser_tab | record_ambient_browser_tab | rewritten-rust/src/host/structure_facts.rs | 120 | 3 | - |
+| record_is_zen_folder | record_is_zen_folder | rewritten-rust/src/host/structure_facts.rs | 127 | 3 | - |
+| record_collapsed | record_collapsed | rewritten-rust/src/host/structure_facts.rs | 133 | 3 | - |
+| record_tab_group_label | record_tab_group_label | rewritten-rust/src/host/structure_facts.rs | 140 | 3 | - |
+| parent_element_seam | parent_element_seam | rewritten-rust/src/host/structure_facts.rs | 152 | 6 | - |
+| parent_element_option_seam | parent_element_option_seam | rewritten-rust/src/host/structure_facts.rs | 165 | 3 | - |
+| group_seam | group_seam | rewritten-rust/src/host/structure_facts.rs | 184 | 3 | - |
+| group_handle_seam | group_handle_seam | rewritten-rust/src/host/structure_facts.rs | 195 | 6 | - |
+| tab_for_browser_seam | tab_for_browser_seam | rewritten-rust/src/host/structure_facts.rs | 207 | 3 | - |
+| tab_for_browser_ambient_seam | tab_for_browser_ambient_seam | rewritten-rust/src/host/structure_facts.rs | 217 | 3 | - |
+| is_zen_folder_seam | is_zen_folder_seam | rewritten-rust/src/host/structure_facts.rs | 230 | 6 | - |
+| is_zen_folder_option_seam | is_zen_folder_option_seam | rewritten-rust/src/host/structure_facts.rs | 243 | 3 | - |
+| collapsed_seam | collapsed_seam | rewritten-rust/src/host/structure_facts.rs | 255 | 3 | - |
+| tab_group_label_seam | tab_group_label_seam | rewritten-rust/src/host/structure_facts.rs | 266 | 3 | - |
 | new | new | rewritten-rust/src/host/tail_seams.rs | 92 | 3 | - |
 | commit_seam | commit_seam | rewritten-rust/src/host/tail_seams.rs | 100 | 3 | - |
 | check_seam | check_seam | rewritten-rust/src/host/tail_seams.rs | 108 | 3 | - |
