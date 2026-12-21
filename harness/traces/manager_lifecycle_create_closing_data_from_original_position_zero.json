@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_lifecycle_create_closing_data_from_original_position_zero",
+  "port": "manager_lifecycle_create_closing_data_from_original_position",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1338-1352 (Q1264 — #createClosingDataFromOriginalPosition(originalPosition): the parseFloat(x) || 0 TRUTHINESS mirrors (the host performs the JS-faithful parseFloat; 0/-0/NaN falsy → 0 — the NaN corner stays host-side, FINDINGS note) + the clientX = left - width / 2 / clientY = top - height / 2 arithmetic + the return tuple (the JS field order: clientX, clientY, width, height) — PURE f64, ZERO legs (the B221 precedent). PRIVATE method (the leading-# dropped — B171); the ZERO cell (probe P4): every value falsy (0) — the || 0 mirror keeps zero",
+  "facts": {},
+  "call": {
+    "top": 0.0,
+    "left": 0.0,
+    "width": 0.0,
+    "height": 0.0
+  },
+  "expected": {
+    "result": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "legs": []
+  }
+}

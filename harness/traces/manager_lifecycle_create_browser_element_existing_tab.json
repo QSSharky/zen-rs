@@ -1,0 +1,27 @@
+{
+  "scenario": "manager_lifecycle_create_browser_element_existing_tab",
+  "port": "manager_lifecycle_create_browser_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:343-358 (Q1220 — #createBrowserElement(data, currentTab, existingTab = null): the createTabOptions (B222 delegation) + generateUuidv4 + the _selected = true field write + the existingTab ?? gBrowser.addTab(Services.io.newURI(url).spec, newTabOptions) ??-branch — the EXISTING-TAB cell short-circuits BOTH the newURI and the addTab legs (the absence IS the witness) — 6 legs (probe P2) + the configureNewTab (B221 delegation) + registerGlance + the gBrowser.selectedTab = newTab write; the return this.#currentBrowser field read (host-injected). PRIVATE method (the leading-# dropped — B171); the EXISTING-TAB cell (probe P2): existingTab present — the reuse path",
+  "facts": {},
+  "call": {
+    "url": "https://example.com/glance",
+    "current_tab": 33,
+    "data": 44,
+    "existing_tab": 55,
+    "current_browser": 99,
+    "tab_options": 66,
+    "generated_uuid": 77
+  },
+  "expected": {
+    "result": 99,
+    "legs": [
+      "create_tab_options:33:44",
+      "generate_uuid:77",
+      "set_tab_selected:33:true",
+      "configure_new_tab:55:33:77",
+      "register_glance:55:33:77",
+      "select_tab:55"
+    ]
+  }
+}

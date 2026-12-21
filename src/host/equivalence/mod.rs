@@ -164,14 +164,19 @@ use wirings::{
     wire_manager_getters_unload_workspace, wire_manager_getters_unpinned_tabs_in_workspace,
     wire_manager_getters_update_all_tabs_containers, wire_manager_getters_workspace_element,
     wire_manager_getters_workspace_enabled, wire_manager_getters_workspace_has_icon,
-    wire_manager_lifecycle_add_element_preview, wire_manager_lifecycle_configure_glance_elements,
-    wire_manager_lifecycle_configure_new_tab, wire_manager_lifecycle_create_glance_preview_element,
+    wire_manager_lifecycle_add_element_preview, wire_manager_lifecycle_animate_sidebar_buttons,
+    wire_manager_lifecycle_configure_glance_elements, wire_manager_lifecycle_configure_new_tab,
+    wire_manager_lifecycle_create_browser_element,
+    wire_manager_lifecycle_create_closing_data_from_original_position,
+    wire_manager_lifecycle_create_detached_host,
+    wire_manager_lifecycle_create_glance_preview_element,
     wire_manager_lifecycle_create_new_overlay_buttons, wire_manager_lifecycle_create_tab_options,
     wire_manager_lifecycle_delete_glance, wire_manager_lifecycle_fill_overlay,
     wire_manager_lifecycle_finish_opening_glance, wire_manager_lifecycle_handle_element_preview,
     wire_manager_lifecycle_handle_zen_folder_pinning,
     wire_manager_lifecycle_handle_zen_folder_pinning_for_split,
     wire_manager_lifecycle_image_bitmap_to_object_url, wire_manager_lifecycle_init,
+    wire_manager_lifecycle_is_activation_key_pressed,
     wire_manager_lifecycle_is_glance_load_allowed, wire_manager_lifecycle_observe,
     wire_manager_lifecycle_on_fullscreen_entered,
     wire_manager_lifecycle_on_location_change_open_glance, wire_manager_lifecycle_on_overlay_click,
@@ -767,6 +772,21 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "manager_lifecycle_quick_open_glance" => wire_manager_lifecycle_quick_open_glance(spec),
         "manager_lifecycle_should_open_tab_in_glance" => {
             wire_manager_lifecycle_should_open_tab_in_glance(spec)
+        }
+        "manager_lifecycle_create_detached_host" => {
+            wire_manager_lifecycle_create_detached_host(spec)
+        }
+        "manager_lifecycle_create_browser_element" => {
+            wire_manager_lifecycle_create_browser_element(spec)
+        }
+        "manager_lifecycle_animate_sidebar_buttons" => {
+            wire_manager_lifecycle_animate_sidebar_buttons(spec)
+        }
+        "manager_lifecycle_create_closing_data_from_original_position" => {
+            wire_manager_lifecycle_create_closing_data_from_original_position(spec)
+        }
+        "manager_lifecycle_is_activation_key_pressed" => {
+            wire_manager_lifecycle_is_activation_key_pressed(spec)
         }
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)

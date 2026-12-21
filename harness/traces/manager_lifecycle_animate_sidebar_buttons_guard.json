@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_lifecycle_animate_sidebar_buttons_guard",
+  "port": "manager_lifecycle_animate_sidebar_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1222-1235 (Q1259 — #animateSidebarButtons(sidebarButtons): the TRUTHINESS guard — None → ZERO legs (the B218 lesson); the pass path rides the pointerEvents «none» write + the animateSpring VERBATIM pair (the keyframe {opacity: [1, 0]} + the options triple {duration: 120, bounce: 0.25, fill: «forwards»}) + the .then registration (the remove() body is host-wired async — FINDINGS quirk) — 3 legs; void result. PRIVATE method (the leading-# dropped — B171); the GUARD cell (probe P3): the buttons element absent — ZERO legs (the absence IS the witness)",
+  "facts": {},
+  "call": {
+    "sidebar_buttons": null
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

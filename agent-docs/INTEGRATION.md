@@ -4249,14 +4249,71 @@ easing 2, spring 6, accessors 15, lifecycle 35, сеттер 1;
 остаток — lifecycle (25). Позиции семьи с меткой
 NOT_STARTED — двенадцать, без движения; очередь не тронута (слой 5).
 
-Дальше — INTEGRATION-85: слайс 11 семьи ZenGlanceManager —
-B225-кластер мега-модуля (Q1207 createDetachedHost —
-порт-собственная XUL-константа + ПЯТЬ ног; Q1220
-createBrowserElement — ??-ветка existingTab 6/8 ног; Q1259
-animateSidebarButtons — TRUTHINESS-страж 0/3 ног; Q1264
-createClosingDataFromOriginalPosition — PURE f64 4-ка
-в JS-порядке полей; Q1291 isActivationKeyPressed — PURE
-bool + валидация модификаторов).
+Слой 4 — слайс 11 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-85): кластер B225 закрыт слайсом 11: Q1207
+create_detached_host + Q1220 create_browser_element + Q1259
+animate_sidebar_buttons + Q1264
+create_closing_data_from_original_position + Q1291
+is_activation_key_pressed — ПЯТЬ портов (ДВА хендла +
+void + f64-4ка + BOOL-результат). Одиннадцать трасс
+hand-fixture; бин 1176->1187; dispatch-арм 397 (серийный
+счётчик; named-армов 398 — минус-один сдвиг постоянный,
+записан, не чинится).
+
+Срез: create_detached_host x1 — ПЯТЬ ног (проба P1):
+parse_xul — VERBATIM-шаблон порт-собственный (константа
+ZEN_GLANCE_DETACHED_XUL — нога несёт литерал, сверен
+байт-в-байт; чтение .firstElementChild — хост-сторона) +
+query_selector backdrop + add_event_listener «click»
+(лямбда closeDetachedGlance — хост-провод, sibling B224) +
+get_element_by_id wrapper + append_child — результат
+хендл хоста; create_browser_element x2 — ??-ветка (проба
+P2): create_tab_options (делегат B222) + generate_uuid +
+set_tab_selected true VERBATIM + ??-ветка — existingTab
+коротко замыкает ДВЕ ноги new_uri/add_tab (6 ног;
+отсутствие — свидетель; ключи resolved_uri/added_tab
+читаются через get().map с начала — урок b84 применён без
+повторного прогона), None ведёт new_uri + add_tab (8 ног)
++ configure_new_tab (делегат B221) + register_glance +
+select_tab — результат current_browser;
+animate_sidebar_buttons x2 — TRUTHINESS-страж (None →
+НОЛЬ ног — урок B218; ключ spring_promise опционален
+через get().map) + set_pointer_events «none» +
+animate_spring квинтуплет VERBATIM + promise_then — 0/3
+ноги, void; create_closing_data_from_original_position x2
+— PURE f64, НОЛЬ ног (проба P4): зеркало || 0 (0/-0/NaN →
+0; угол NaN — хост-сторона — FINDINGS) + арифметика в
+JS-порядке полей — результат кортеж 4-ка;
+is_activation_key_pressed x4 — PURE bool, НОЛЬ ног (проба
+P5): подстановка accel macosx/linux + угол валидации
+(нелегальный ключ → false) + дедуп trim/case + every-
+match — результат BOOL.
+
+Наблюдаемое — два хендла едут результатом; void несёт
+null + ноги; f64-4ка и BOOL — результаты; zero-leg стражи
+и PURE-порта — свидетели. Пробы P1-P5 зафиксированы в
+доках портов и в js_origin трасс; cp-сдвиг — ровно пять
+имён (2386+5=2391 — пять wires, хелперов ноль;
+struct-имена мимо счёта cp, урок 36). Целевой прогон чист
+с первого запуска: 1187/1187 match (2/2), дивергенций
+ноль (дисциплина b49). Сьёт — 11970/0; дельта к b84
+нулевая; бинов по-прежнему 1432. Замер cp — 90.06% (2391
+от 2655) — отметка девяносто пройдена. Статусы очереди те
+же: DONE 1469 против NOT_STARTED 1364; аудит
+перегенерировал файл — md5 a7be3904 (движение — Rust-
+нумерация строк плюс пять новых wire-имён); флип не
+зафиксирован. Покрытие семьи: 64 pub fn из 84 (easing 2,
+spring 6, accessors 15, lifecycle 40, сеттер 1); остаток —
+lifecycle (20 = 19 кластерных B226-B230 + один порт вне
+маркеров). Метка NOT_STARTED держится на двенадцати
+позициях семьи; очередь осталась нетронутой (слой 5).
+
+Дальше — INTEGRATION-86: слайс 12 семьи ZenGlanceManager —
+кластер B226 мега-модуля manager_lifecycle
+(command/finalizer-семья: Q1212/Q1251/Q1256/Q1290/Q1292 —
+ПЯТЬ портов; onSearchSelectCommand DEFERRED — имя занято
+lib.rs mock-методом; FINALIZER batch-квирк + мёртвый
+browserElement-параметр — в FINDINGS).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

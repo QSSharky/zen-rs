@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_lifecycle_create_detached_host_sequence",
+  "port": "manager_lifecycle_create_detached_host",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:73-87 (Q1207 — #createDetachedHost(): the parseXULToFragment(XUL) leg — the VERBATIM template the port owns (the .firstElementChild property read is host-side — the host passes the resolved handle) + the querySelector «.zen-glance-detached-backdrop» + the «click» addEventListener (the closeDetachedGlance lambda body — B224 sibling, host-wired) + the getElementById «zen-main-app-wrapper» + the appendChild(host) — 5 legs (probe P1); the return value IS the host handle. PRIVATE method (the leading-# dropped — B171); the FULL-PASS cell (probe P1): the linear factory — every leg fires, result = host",
+  "facts": {},
+  "call": {
+    "detached_host": 33,
+    "parse_answer": 44,
+    "backdrop": 55,
+    "wrapper": 66
+  },
+  "expected": {
+    "result": 33,
+    "legs": [
+      "parse_xul_to_fragment:\n      <html:div id=\"zen-glance-detached\">\n        <html:div class=\"zen-glance-detached-backdrop\"/>\n        <html:div class=\"browserContainer\">\n          <html:div class=\"browserStack\"/>\n        </html:div>\n      </html:div>\n    ",
+      "query_selector:33:.zen-glance-detached-backdrop",
+      "add_event_listener:55:click",
+      "get_element_by_id:zen-main-app-wrapper",
+      "append_child:66:33"
+    ]
+  }
+}

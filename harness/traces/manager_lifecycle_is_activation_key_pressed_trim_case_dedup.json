@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_lifecycle_is_activation_key_pressed_trim_case_dedup",
+  "port": "manager_lifecycle_is_activation_key_pressed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1963-1976 (Q1291 — #isActivationKeyPressed(event, activationMethod): the platform ternary («macosx» → «meta», else «ctrl» — VERBATIM) + the split(+)/trim/toLowerCase + the «accel» substitution + the Set insertion-order dedup + the modifiers validation («ctrl»/«alt»/«shift»/«meta» VERBATIM — illegal → false) + the every-match (the event flags are host-resolved booleans — the undefined loose-equality corner stays host-side, FINDINGS quirk) — PURE bool, ZERO legs. PRIVATE method (the leading-# dropped — B171); the TRIM-CASE-DEDUP cell (probe P5): « Ctrl +CTRL » normalizes to one ctrl — ctrl pressed — true",
+  "facts": {},
+  "call": {
+    "platform": "linux",
+    "activation_method": " Ctrl +CTRL ",
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "meta": false
+  },
+  "expected": {
+    "result": true,
+    "legs": []
+  }
+}

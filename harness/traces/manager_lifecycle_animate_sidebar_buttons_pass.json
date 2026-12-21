@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_lifecycle_animate_sidebar_buttons_pass",
+  "port": "manager_lifecycle_animate_sidebar_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1222-1235 (Q1259 — #animateSidebarButtons(sidebarButtons): the TRUTHINESS guard — None → ZERO legs (the B218 lesson); the pass path rides the pointerEvents «none» write + the animateSpring VERBATIM pair (the keyframe {opacity: [1, 0]} + the options triple {duration: 120, bounce: 0.25, fill: «forwards»}) + the .then registration (the remove() body is host-wired async — FINDINGS quirk) — 3 legs; void result. PRIVATE method (the leading-# dropped — B171); the PASS cell (probe P3): the buttons element present — 3 legs",
+  "facts": {},
+  "call": {
+    "sidebar_buttons": 33,
+    "spring_promise": 44
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_pointer_events:33:none",
+      "animate_spring:33:1:0:120:0.25:forwards",
+      "promise_then:44"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "scenario": "manager_lifecycle_create_browser_element_new_tab",
+  "port": "manager_lifecycle_create_browser_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:343-358 (Q1220 — #createBrowserElement(data, currentTab, existingTab = null): the createTabOptions (B222 delegation) + generateUuidv4 + the _selected = true field write + the existingTab ?? gBrowser.addTab(Services.io.newURI(url).spec, newTabOptions) ??-branch — the NEW-TAB cell rides the uri pair (the .spec property read is host-side — the host wires it) + the configureNewTab (B221 delegation) + registerGlance + the gBrowser.selectedTab = newTab write — 8 legs (probe P2); the return this.#currentBrowser field read (host-injected). PRIVATE method (the leading-# dropped — B171); the NEW-TAB cell (probe P2): existingTab null — the full path",
+  "facts": {},
+  "call": {
+    "url": "https://example.com/glance",
+    "current_tab": 33,
+    "data": 44,
+    "existing_tab": null,
+    "current_browser": 99,
+    "tab_options": 66,
+    "generated_uuid": 77,
+    "resolved_uri": 88,
+    "added_tab": 55
+  },
+  "expected": {
+    "result": 99,
+    "legs": [
+      "create_tab_options:33:44",
+      "generate_uuid:77",
+      "set_tab_selected:33:true",
+      "new_uri:https://example.com/glance",
+      "add_tab:88:66",
+      "configure_new_tab:55:33:77",
+      "register_glance:55:33:77",
+      "select_tab:55"
+    ]
+  }
+}

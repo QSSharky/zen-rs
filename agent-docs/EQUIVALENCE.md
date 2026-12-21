@@ -2481,6 +2481,61 @@ zero-leg стражи — свидетели. Маршрут: hand-fixture; те
 
 Трасс одиннадцать, все hand-fixture; бин 1165->1176.
 
+## Срез 59 (INTEGRATION-85): manager_lifecycle — B225 кластер create/animate/predicate мега-модуля (фабрика detached-хоста, создатель таба, аниматор сайдбара, закрывающие данные, предикат клавиши активации; Q1207/Q1220/Q1259/Q1264/Q1291)
+
+Одиннадцатый слайс закрывает кластер B225 мега-модуля
+manager_lifecycle: ПЯТЬ портов (Q1207 createDetachedHost,
+Q1220 createBrowserElement, Q1259 animateSidebarButtons,
+Q1264 createClosingDataFromOriginalPosition, Q1291
+isActivationKeyPressed) — два хендла результата + один
+void-порт + f64-4ка + BOOL (итого пять доменов результата).
+
+Квирки записаны (НЕ починены): createDetachedHost — ПЯТЬ ног
+(проба P1): parseXULToFragment — VERBATIM-шаблон порт
+собственный (константа ZEN_GLANCE_DETACHED_XUL; чтение
+.firstElementChild — хост-сторона) + querySelector
+«zen-glance-detached-backdrop» + addEventListener «click»
+(лямбда closeDetachedGlance — хост-провод, sibling B224) +
+getElementById «zen-main-app-wrapper» + appendChild(host);
+результат — хендл хоста; createBrowserElement — ??-ветка
+(проба P2, две ячейки): createTabOptions (делегат B222) +
+generateUuidv4 + _selected = true VERBATIM + ??-ветка —
+existingTab коротко замыкает ДВЕ ноги newURI/addTab (6 ног;
+отсутствие — свидетель), None ведёт new_uri + add_tab (8
+ног) + configureNewTab (делегат B221) + registerGlance +
+gBrowser.selectedTab = newTab; результат — currentBrowser
+(хост-инъекция); animateSidebarButtons — TRUTHINESS-страж
+(None → НОЛЬ ног — урок B218; проба P3) + pointerEvents
+«none» VERBATIM + animateSpring VERBATIM-квинтуплет
+(кейфрейм {opacity: [1, 0]} + опции {duration: 120, bounce:
+0.25, fill: «forwards»}) + .then (тело remove() —
+хост-провод асинхронно — FINDINGS-квирк) — 0/3 ноги; void;
+createClosingDataFromOriginalPosition — PURE f64, НОЛЬ ног
+(проба P4): зеркало TRUTHINESS parseFloat(x) || 0 (0/-0/NaN
+→ 0; угол NaN — хост-сторона — FINDINGS) + clientX = left -
+width / 2 + clientY = top - height / 2 + кортеж в JS-порядке
+полей; isActivationKeyPressed — PURE bool, НОЛЬ ног (проба
+P5, четыре ячейки): платформенный ternary «macosx» → «meta»
+/ иначе «ctrl» VERBATIM + split(+)/trim/toLowerCase +
+подстановка «accel» + дедуп Set insertion-order + валидация
+модификаторов (нелегальный → false) + every-match (угол
+loose-equality undefined — хост-сторона — FINDINGS).
+
+Хост-сторона: ключи resolved_uri/added_tab (создатель таба)
+и spring_promise (аниматор) читаются wire через spec.call.get
+— ячейки стража/повтора их не несут (урок b84 применён с
+начала — прогон чист с первого запуска).
+
+Наблюдаемое: два хендла едут результатом (хендл хоста +
+currentBrowser); void несёт null + ноги; f64-4ка и BOOL —
+результаты; zero-leg стражи и PURE-порта — свидетели.
+Маршрут — hand-fixture; JS-тела сверены с оригиналом
+(оракул read-only — диапазоны: :73-87, :343-358, :1222-1235,
+:1338-1352, :1963-1976 в js_origin трасс). Целевой прогон
+дивергенций не принёс (дисциплина b49): 1187/1187 match (2/2).
+
+Одиннадцать трасс, все hand-fixture; бин 1176->1187.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2971,9 +3026,16 @@ zero-leg стражи — свидетели. Маршрут: hand-fixture; те
 | manager_getters_workspace_has_icon_present | manager_getters_workspace_has_icon | hand-fixture | match |
 | manager_lifecycle_add_element_preview_falsy | manager_lifecycle_add_element_preview | hand-fixture | match |
 | manager_lifecycle_add_element_preview_truthy | manager_lifecycle_add_element_preview | hand-fixture | match |
+| manager_lifecycle_animate_sidebar_buttons_guard | manager_lifecycle_animate_sidebar_buttons | hand-fixture | match |
+| manager_lifecycle_animate_sidebar_buttons_pass | manager_lifecycle_animate_sidebar_buttons | hand-fixture | match |
 | manager_lifecycle_configure_glance_elements_sequence | manager_lifecycle_configure_glance_elements | hand-fixture | match |
 | manager_lifecycle_configure_new_tab_guard_absent | manager_lifecycle_configure_new_tab | hand-fixture | match |
 | manager_lifecycle_configure_new_tab_guard_present | manager_lifecycle_configure_new_tab | hand-fixture | match |
+| manager_lifecycle_create_browser_element_existing_tab | manager_lifecycle_create_browser_element | hand-fixture | match |
+| manager_lifecycle_create_browser_element_new_tab | manager_lifecycle_create_browser_element | hand-fixture | match |
+| manager_lifecycle_create_closing_data_from_original_position_pass | manager_lifecycle_create_closing_data_from_original_position | hand-fixture | match |
+| manager_lifecycle_create_closing_data_from_original_position_zero | manager_lifecycle_create_closing_data_from_original_position | hand-fixture | match |
+| manager_lifecycle_create_detached_host_sequence | manager_lifecycle_create_detached_host | hand-fixture | match |
 | manager_lifecycle_create_glance_preview_element_sequence | manager_lifecycle_create_glance_preview_element | hand-fixture | match |
 | manager_lifecycle_create_new_overlay_buttons_sequence | manager_lifecycle_create_new_overlay_buttons | hand-fixture | match |
 | manager_lifecycle_create_tab_options_attribute_absent | manager_lifecycle_create_tab_options | hand-fixture | match |
@@ -2994,6 +3056,10 @@ zero-leg стражи — свидетели. Маршрут: hand-fixture; те
 | manager_lifecycle_handle_zen_folder_pinning_pref_false | manager_lifecycle_handle_zen_folder_pinning | hand-fixture | match |
 | manager_lifecycle_image_bitmap_to_object_url_sequence | manager_lifecycle_image_bitmap_to_object_url | hand-fixture | match |
 | manager_lifecycle_init_sequence | manager_lifecycle_init | hand-fixture | match |
+| manager_lifecycle_is_activation_key_pressed_invalid_key | manager_lifecycle_is_activation_key_pressed | hand-fixture | match |
+| manager_lifecycle_is_activation_key_pressed_linux_accel | manager_lifecycle_is_activation_key_pressed | hand-fixture | match |
+| manager_lifecycle_is_activation_key_pressed_macosx_accel | manager_lifecycle_is_activation_key_pressed | hand-fixture | match |
+| manager_lifecycle_is_activation_key_pressed_trim_case_dedup | manager_lifecycle_is_activation_key_pressed | hand-fixture | match |
 | manager_lifecycle_is_glance_load_allowed_err | manager_lifecycle_is_glance_load_allowed | hand-fixture | match |
 | manager_lifecycle_is_glance_load_allowed_guard_absent | manager_lifecycle_is_glance_load_allowed | hand-fixture | match |
 | manager_lifecycle_is_glance_load_allowed_ok | manager_lifecycle_is_glance_load_allowed | hand-fixture | match |
@@ -3660,4 +3726,4 @@ zero-leg стражи — свидетели. Маршрут: hand-fixture; те
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1176; divergence 0; unsupported 0; total 1176
+summary: match 1187; divergence 0; unsupported 0; total 1187

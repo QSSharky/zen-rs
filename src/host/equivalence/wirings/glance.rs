@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-10 of the
+//! The GLANCE family wirings — slices 1-11 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -95,15 +95,17 @@ use crate::zen::glance::manager_accessors::{
 };
 use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
 use crate::zen::glance::manager_lifecycle::{
-    add_element_preview, configure_glance_elements, configure_new_tab,
+    add_element_preview, animate_sidebar_buttons, configure_glance_elements, configure_new_tab,
+    create_browser_element, create_closing_data_from_original_position, create_detached_host,
     create_glance_preview_element, create_new_overlay_buttons, create_tab_options, delete_glance,
     fill_overlay, finish_opening_glance, handle_element_preview, handle_zen_folder_pinning,
-    handle_zen_folder_pinning_for_split, image_bitmap_to_object_url, init, is_glance_load_allowed,
-    observe, on_fullscreen_entered, on_location_change_open_glance, on_overlay_click, on_tab_close,
-    on_unload, open_glance_for_tab, prepare_glance_animation, prepare_glance_for_closing,
-    prepare_tab_for_full_open, quick_open_glance, register_glance, reset_glance_state,
-    set_animation_state, set_glance_states, setup_event_listeners, setup_glance_positioning,
-    setup_observers, setup_preferences, should_open_tab_in_glance,
+    handle_zen_folder_pinning_for_split, image_bitmap_to_object_url, init,
+    is_activation_key_pressed, is_glance_load_allowed, observe, on_fullscreen_entered,
+    on_location_change_open_glance, on_overlay_click, on_tab_close, on_unload, open_glance_for_tab,
+    prepare_glance_animation, prepare_glance_for_closing, prepare_tab_for_full_open,
+    quick_open_glance, register_glance, reset_glance_state, set_animation_state, set_glance_states,
+    setup_event_listeners, setup_glance_positioning, setup_observers, setup_preferences,
+    should_open_tab_in_glance,
 };
 use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
@@ -2114,6 +2116,231 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_should_open_tab_in_gl
         },
     );
     let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1207 createDetachedHost wiring — the VERBATIM XUL
+/// template leg (the port-owned constant — the leg carries the
+/// literal — the welcome precedent), the backdrop query, the
+/// «click» registration (the closeDetachedGlance lambda body is
+/// host-wired — B224 sibling), the wrapper query and the host
+/// append — 5 legs (probe P1); the result IS the host handle.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_create_detached_host(
+    spec: &TraceSpec,
+) -> Verdict {
+    let detached_host: u64 = serde_json::from_value(spec.call["detached_host"].clone())
+        .expect("the create_detached_host trace carries the host handle");
+    let parse_answer: u64 = serde_json::from_value(spec.call["parse_answer"].clone())
+        .expect("the create_detached_host trace carries the fragment answer");
+    let backdrop: u64 = serde_json::from_value(spec.call["backdrop"].clone())
+        .expect("the create_detached_host trace carries the backdrop handle");
+    let wrapper: u64 = serde_json::from_value(spec.call["wrapper"].clone())
+        .expect("the create_detached_host trace carries the wrapper handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let host = create_detached_host(
+        detached_host,
+        |xul| {
+            legs.borrow_mut()
+                .push(format!("parse_xul_to_fragment:{xul}"));
+            parse_answer
+        },
+        |query_host, selector| {
+            legs.borrow_mut()
+                .push(format!("query_selector:{query_host}:{selector}"));
+            backdrop
+        },
+        |element, event| {
+            legs.borrow_mut()
+                .push(format!("add_event_listener:{element}:{event}"));
+        },
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            wrapper
+        },
+        |parent, child| {
+            legs.borrow_mut()
+                .push(format!("append_child:{parent}:{child}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(host)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1220 createBrowserElement wiring — the ??-branch
+/// witness (probe P2 the two cells): the existing tab
+/// short-circuits BOTH the newURI and the addTab legs (6 legs
+/// on the reuse cell — the absence IS the witness); the
+/// new-tab cell rides 8 legs with the injected uri and tab
+/// handles. The result IS the currentBrowser field read
+/// (host-injected).
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_create_browser_element(
+    spec: &TraceSpec,
+) -> Verdict {
+    let url: String = serde_json::from_value(spec.call["url"].clone())
+        .expect("the create_browser_element trace carries the url");
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the create_browser_element trace carries the current tab");
+    let data: u64 = serde_json::from_value(spec.call["data"].clone())
+        .expect("the create_browser_element trace carries the data handle");
+    let existing_tab: Option<u64> = serde_json::from_value(spec.call["existing_tab"].clone())
+        .expect("the create_browser_element trace carries the existing tab or null");
+    let current_browser: u64 = serde_json::from_value(spec.call["current_browser"].clone())
+        .expect("the create_browser_element trace carries the current browser");
+    let tab_options: u64 = serde_json::from_value(spec.call["tab_options"].clone())
+        .expect("the create_browser_element trace carries the tab options handle");
+    let generated_uuid: u64 = serde_json::from_value(spec.call["generated_uuid"].clone())
+        .expect("the create_browser_element trace carries the generated uuid");
+    // the b84 precedent: the reuse cell carries NO uri/add answers —
+    // the ??-branch short-circuits BOTH legs (the absence IS the witness).
+    let resolved_uri: Option<u64> = spec.call.get("resolved_uri").map(|value| {
+        serde_json::from_value(value.clone())
+            .expect("the create_browser_element trace carries the resolved uri")
+    });
+    let added_tab: Option<u64> = spec.call.get("added_tab").map(|value| {
+        serde_json::from_value(value.clone())
+            .expect("the create_browser_element trace carries the added tab")
+    });
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let browser = create_browser_element(
+        &url,
+        current_tab,
+        data,
+        existing_tab,
+        current_browser,
+        |current, data_handle| {
+            legs.borrow_mut()
+                .push(format!("create_tab_options:{current}:{data_handle}"));
+            tab_options
+        },
+        || {
+            legs.borrow_mut()
+                .push(format!("generate_uuid:{generated_uuid}"));
+            generated_uuid
+        },
+        |current, selected| {
+            legs.borrow_mut()
+                .push(format!("set_tab_selected:{current}:{selected}"));
+        },
+        |new_uri| {
+            legs.borrow_mut().push(format!("new_uri:{new_uri}"));
+            resolved_uri.expect("the new_uri callback only fires in the present cell")
+        },
+        |uri, options| {
+            legs.borrow_mut().push(format!("add_tab:{uri}:{options}"));
+            added_tab.expect("the add_tab callback only fires in the present cell")
+        },
+        |new_tab, current, uuid| {
+            legs.borrow_mut()
+                .push(format!("configure_new_tab:{new_tab}:{current}:{uuid}"));
+        },
+        |new_tab, current, uuid| {
+            legs.borrow_mut()
+                .push(format!("register_glance:{new_tab}:{current}:{uuid}"));
+        },
+        |new_tab| {
+            legs.borrow_mut().push(format!("select_tab:{new_tab}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(browser)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1259 animateSidebarButtons wiring — the TRUTHINESS
+/// guard (None → ZERO legs — the B218 lesson; probe P3 the two
+/// cells), the «none» pointer-events write, the animateSpring
+/// VERBATIM quintuple and the then-registration (the remove()
+/// body is host-wired async — FINDINGS quirk). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_animate_sidebar_buttons(
+    spec: &TraceSpec,
+) -> Verdict {
+    let sidebar_buttons: Option<u64> = serde_json::from_value(spec.call["sidebar_buttons"].clone())
+        .expect("the animate_sidebar_buttons trace carries the buttons or null");
+    // the b84 precedent: the guard cell carries NO promise answer —
+    // the promise leg only fires on the pass cell.
+    let spring_promise: Option<u64> = spec.call.get("spring_promise").map(|value| {
+        serde_json::from_value(value.clone())
+            .expect("the animate_sidebar_buttons trace carries the spring promise")
+    });
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    animate_sidebar_buttons(
+        sidebar_buttons,
+        |buttons, value| {
+            legs.borrow_mut()
+                .push(format!("set_pointer_events:{buttons}:{value}"));
+        },
+        |buttons, from, to, duration, bounce, fill| {
+            legs.borrow_mut().push(format!(
+                "animate_spring:{buttons}:{from}:{to}:{duration}:{bounce}:{fill}"
+            ));
+            spring_promise.expect("the animate_spring callback only fires in the present cell")
+        },
+        |promise| {
+            legs.borrow_mut().push(format!("promise_then:{promise}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1264 createClosingDataFromOriginalPosition wiring —
+/// PURE f64 (ZERO legs — probe P4 the two cells): the pass cell
+/// pins the JS field order (the clientX/clientY tuple); the
+/// zero cell witnesses the || 0 TRUTHINESS mirror (the NaN
+/// corner stays host-side — FINDINGS note). The result IS the
+/// tuple 4-pack.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_create_closing_data_from_original_position(
+    spec: &TraceSpec,
+) -> Verdict {
+    let top: f64 = serde_json::from_value(spec.call["top"].clone())
+        .expect("the create_closing_data trace carries the top value");
+    let left: f64 = serde_json::from_value(spec.call["left"].clone())
+        .expect("the create_closing_data trace carries the left value");
+    let width: f64 = serde_json::from_value(spec.call["width"].clone())
+        .expect("the create_closing_data trace carries the width value");
+    let height: f64 = serde_json::from_value(spec.call["height"].clone())
+        .expect("the create_closing_data trace carries the height value");
+    let answer = create_closing_data_from_original_position(top, left, width, height);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1291 isActivationKeyPressed wiring — PURE bool (ZERO
+/// legs — probe P5 the four cells): the macosx/linux accel
+/// substitution, the validation corner (the illegal key →
+/// false), the trim/case/dedup chain and the every-match. The
+/// result IS the predicate answer.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_is_activation_key_pressed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let platform: String = serde_json::from_value(spec.call["platform"].clone())
+        .expect("the is_activation_key_pressed trace carries the platform");
+    let activation_method: String = serde_json::from_value(spec.call["activation_method"].clone())
+        .expect("the is_activation_key_pressed trace carries the activation method");
+    let ctrl: bool = serde_json::from_value(spec.call["ctrl"].clone())
+        .expect("the is_activation_key_pressed trace carries the ctrl flag");
+    let alt: bool = serde_json::from_value(spec.call["alt"].clone())
+        .expect("the is_activation_key_pressed trace carries the alt flag");
+    let shift: bool = serde_json::from_value(spec.call["shift"].clone())
+        .expect("the is_activation_key_pressed trace carries the shift flag");
+    let meta: bool = serde_json::from_value(spec.call["meta"].clone())
+        .expect("the is_activation_key_pressed trace carries the meta flag");
+    let answer = is_activation_key_pressed(&platform, &activation_method, ctrl, alt, shift, meta);
+    let observed: Vec<String> = Vec::new();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(answer)),
         compare_legs(spec.expected.legs.as_ref(), &observed),
