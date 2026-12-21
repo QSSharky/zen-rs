@@ -15,7 +15,8 @@
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::sync::model::{
     applied_stamp_now, builtin_id_for_guid, canonical_json, current_stamp, record_digest,
-    sidebar_ready, sorted_clone, sync_log, syncable_icon_url, TabData, ZenSpacesSyncModel,
+    sidebar_ready, sorted_clone, sync_log, syncable_icon_url, Identity, TabData,
+    ZenSpacesSyncModel,
 };
 
 /// The Q2942 syncableIconUrl wiring — the falsy guard (the JS
@@ -276,6 +277,129 @@ pub(in crate::host::equivalence) fn wire_sync_model_tab_identity(spec: &TraceSpe
             "url": identity.url,
             "title": identity.title,
             "icon": identity.icon,
+        }),
+        None => serde_json::Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2973 digestAll wiring — the projection machine over
+/// the MOCK sidebar (empty Default — the containers ride the
+/// injected identities ONLY; the machine paths are no-ops on
+/// the empty facts — verified in the bodies). The identity
+/// injection rides the pub identities field (the mock
+/// service — the cells push directly; the Uuid branch is
+/// avoided). The digests are computed port-side
+/// (record_digest). PURE — the zero-leg form; the result map
+/// (the BTreeMap order).
+pub(in crate::host::equivalence) fn wire_sync_model_digest_all(spec: &TraceSpec) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the digest_all trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b95-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let answer = model.digest_all();
+    let actual = serde_json::to_value(answer).expect("the digest map serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2974 getAllRecordIds wiring — the same projections
+/// fact, the keys-only view ({guid: true}). The injection
+/// rides the pub identities field. PURE — the zero-leg form;
+/// the result map.
+pub(in crate::host::equivalence) fn wire_sync_model_get_all_record_ids(
+    spec: &TraceSpec,
+) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the get_all_record_ids trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b95-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let answer = model.get_all_record_ids();
+    let actual = serde_json::to_value(answer).expect("the id map serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2975 itemExists wiring — the same projections fact,
+/// the membership view. The injection rides the pub
+/// identities field. PURE — the zero-leg form; the result
+/// bool.
+pub(in crate::host::equivalence) fn wire_sync_model_item_exists(spec: &TraceSpec) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the item_exists trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b95-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let id: String = serde_json::from_value(spec.call["id"].clone())
+        .expect("the item_exists trace carries the id");
+    let answer = model.item_exists(&id);
+    let actual = serde_json::json!(answer);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2976 projectRecord wiring — the same projections
+/// fact, the record view (the get ?? null). The kind rides
+/// as_str ('container' — the serde variant name differs; the
+/// wire renders the canonical form, RECORDED). The injection
+/// rides the pub identities field. PURE — the zero-leg form;
+/// the null result convention.
+pub(in crate::host::equivalence) fn wire_sync_model_project_record(spec: &TraceSpec) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the project_record trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b95-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let id: String = serde_json::from_value(spec.call["id"].clone())
+        .expect("the project_record trace carries the id");
+    let answer = model.project_record(&id);
+    let actual = match answer {
+        Some(projection) => serde_json::json!({
+            "kind": projection.kind.as_str(),
+            "data": projection.data,
         }),
         None => serde_json::Value::Null,
     };

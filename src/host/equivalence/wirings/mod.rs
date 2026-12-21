@@ -217,10 +217,12 @@ pub(super) use spaces::{
 };
 pub(super) use sync::{
     wire_sync_model_applied_stamp_now, wire_sync_model_builtin_id_for_guid,
-    wire_sync_model_canonical_json, wire_sync_model_current_stamp, wire_sync_model_is_syncable_tab,
-    wire_sync_model_is_tab_record_material, wire_sync_model_record_digest,
-    wire_sync_model_sidebar_ready, wire_sync_model_sorted_clone, wire_sync_model_sync_log,
-    wire_sync_model_syncable_icon_url, wire_sync_model_tab_identity,
+    wire_sync_model_canonical_json, wire_sync_model_current_stamp, wire_sync_model_digest_all,
+    wire_sync_model_get_all_record_ids, wire_sync_model_is_syncable_tab,
+    wire_sync_model_is_tab_record_material, wire_sync_model_item_exists,
+    wire_sync_model_project_record, wire_sync_model_record_digest, wire_sync_model_sidebar_ready,
+    wire_sync_model_sorted_clone, wire_sync_model_sync_log, wire_sync_model_syncable_icon_url,
+    wire_sync_model_tab_identity,
 };
 pub(super) use widget::{
     wire_widget_attach_library, wire_widget_badge_download, wire_widget_cancel_download,

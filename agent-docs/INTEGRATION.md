@@ -4841,11 +4841,69 @@ Q2917/Q2918/Q2939/Q2940 — кандидаты следующих слайсов
 Свидетели пробы b94 (30/30) несутся в js_origin трасс.
 Путь записи — hand-fixture.
 
-Дальше — INTEGRATION-95: слайс 4 семьи ZenSpacesSync —
-record-аксессоры (Q2973 digest_all, Q2974 get_all_record_ids,
-Q2975 item_exists, Q2976 project_record — над
-projections-фактом с инъекцией identities в pub-поле
-модели; JS-оригиналы те же файлы).
+Слой 4 — слайс 4 семьи ZenSpacesSync (2026-12-22,
+INTEGRATION-95): record-аксессорный кластер
+ZenSpacesSyncModel.sys.mjs — digestAll Q2973 +
+getAllRecordIds Q2974 + itemExists Q2975 + projectRecord
+Q2976. ЧЕТЫРЕ pub-порта над projections-машиной (zero-leg
+форма — expected несёт только result). Форма адаптера —
+ВВОД ФАКТОВ: identities-массив едет call-полем, wire
+толкает их в pub-поле contextual_identity_service.identities
+(mock-сервис); путь инстанса — NON-EXISTENT (данные по
+умолчанию). MOCK-sidebar пуст — машина даёт ТОЛЬКО
+контейнерные записи (пути сверены по телам); guid-ветка
+builtin (id <= 4 — константы VERBATIM); Uuid-ветка
+недетерминирована — ячейки её избегают (записано). Wire-код
+записан в продолжение sync.rs; четыре dispatch-арма (434
+named; серийный счётчик 433). Семья ОТКРЫТА (остаток 39
+портов).
+
+Срез: mock get_public_identity_from_id никогда не
+возвращает None (fallback-ветка) — deletion-branch
+недостижим в mock (записано; ячейки несут присутствующие
+identities); icon/color if-empty в project_containers —
+no-op (обе ветви идентичны); digestAll-кэш JS-side против
+port-side пересчёта — наблюдаемо идентично; serde-имя
+варианта 'Container' против as_str 'container' — wire
+рендерит канонную форму; recordDigest — XPCOM-хэш в пробе
+заменён node crypto, кросс-чек каждого digest —
+независимый hashlib в генераторе (урок слайса 1); пустое
+name — falsy-гейт JS == is_empty Rust.
+
+Восемнадцать ячеек (6 digest + 4 ids + 4 exists + 4
+record); бин 1316->1334. Целевой прогон 1334/1334 match
+(2/2) — чист с первой попытки; quick-гейт тоже первый
+(патч без compile-дефектов); сьёт — 11970/0 (дельта к
+b94 нулевая); пул бинов 1432 (трассы — данные).
+cp-числитель
+добавил четыре wire-имени (2423+4=2427); замер 91.41% —
+отметка девяносто одна выдержана десятый раз подряд.
+Статусы очереди: DONE 1469, NOT_STARTED 1364 —
+регенерация дала md5 50581da3 — сдвиг строк и четыре
+новых wire-имени; флипов ноль. dispatch-реестр: 434
+named-армов (серийный 433 — сдвиг минус-один прежний);
+use-блок — 434 имени (430+4).
+
+Покрытие семьи: 16 из 55 DONE-портов замкнуты; остаток —
+GUID-позиции Q2950/Q2952-Q2955 (data-Mutex, save_data,
+Uuid-ветка), internals projection-машины Q2959-Q2971
+(приватная зона, замыкания), трекинг изменений
+Q2978-Q2981 (early-return на mock-sidebar + save_data в
+mark/note), ops Q2895-Q2914, applier Q2917/Q2918/Q2939/Q2940
+— материал слайсов.
+
+Оракул-сверка оригиналов (диапазоны :784-797 / :799-805 /
+:807-809 / :811-813 + конвейер :648-675 / :220-248 /
+:100-143; оракул read-only). Свидетели пробы b95 (12/12
+hand + 6 digest через hashlib-кросс-чек генератора)
+несутся в js_origin трасс. Путь записи — hand-fixture.
+
+Дальше — INTEGRATION-96: слайс 5 семьи ZenSpacesSync —
+трекинг изменений (Q2978 compute_changed_ids + Q2979
+has_pending_changes — early-return на mock-sidebar:
+всегда пусто/false, SystemTime недостижим; Q2980
+mark_uploaded + Q2981 note_applied — save_data-файл,
+temp-file форма — новый формат wire).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

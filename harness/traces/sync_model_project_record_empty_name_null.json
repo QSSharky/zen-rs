@@ -1,0 +1,21 @@
+{
+  "scenario": "sync_model_project_record_empty_name_null",
+  "port": "sync_model_project_record",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:811-813 (Q2976 — projectRecord: the projections().get(id) ?? null; the kind rides as_str ('container' — the serde variant name 'Container' differs — the wire renders the canonical form, RECORDED); the data {guid, name, icon||'', color||''}; the empty name skips the record; the null result convention)",
+  "facts": {},
+  "call": {
+    "identities": [
+      {
+        "user_context_id": 1,
+        "name": "",
+        "icon": "",
+        "color": ""
+      }
+    ],
+    "id": "builtin-1"
+  },
+  "expected": {
+    "result": null
+  }
+}

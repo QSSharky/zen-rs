@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_model_digest_all_empty",
+  "port": "sync_model_digest_all",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:784-797 (Q2973 — digestAll: the #projections() over the MOCK sidebar (empty Default — the projection machine yields the container records ONLY: collect_held_ids / project_spaces / folders / tabs / splits / layout are no-ops on the empty facts — verified in the bodies); the #digestCache identity check is JS-side (a fresh model per wire call — the cache never fires; observably identical — RECORDED); the digests ride recordDigest('container', data) (:135-143 — the XPCOM crypto hash stands in for node crypto in the probe; the generator cross-checks with hashlib — slice 1 lesson); the identity injection rides the pub identities field (the mock service :88-162; the cells push directly; the Uuid branch id > BUILTIN_CONTAINER_MAX is NON-deterministic — avoided); the Uuid/deletion mock accommodations RECORDED; the result map)",
+  "facts": {},
+  "call": {
+    "identities": []
+  },
+  "expected": {
+    "result": {}
+  }
+}

@@ -608,6 +608,16 @@ fn recorded_traces_all_match() {
     // NON-EXISTENT path (the data default) — the expected side
     // is verified against the ZenSpacesSyncModel.sys.mjs
     // bodies and the port mirrors) +
+    // the INTEGRATION-95
+    // sync fixture x18 — the fourth slice of the ZenSpacesSync
+    // family (the record-accessor cluster over the projections
+    // fact: digestAll Q2973 + getAllRecordIds Q2974 +
+    // itemExists Q2975 + projectRecord Q2976 — the identity
+    // injection rides the pub identities field, the builtin
+    // guid branch carries the cells; the digest cross-check
+    // rides the generator hashlib — the expected side is
+    // verified against the ZenSpacesSyncModel.sys.mjs bodies
+    // and the port mirrors) +
     // the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
@@ -631,8 +641,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1316,
-        "the recorded slice covers one thousand three hundred sixteen scenarios"
+        1334,
+        "the recorded slice covers one thousand three hundred thirty-four scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -655,7 +665,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1316; divergence 0; unsupported 0; total 1316"),
+        report.contains("summary: match 1334; divergence 0; unsupported 0; total 1334"),
         "the summary counts: {report}"
     );
     for spec in &specs {

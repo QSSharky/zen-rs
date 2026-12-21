@@ -2954,6 +2954,48 @@ identity); бин 1286->1316. Целевой прогон: 1316/1316 match
 b94 (30/30) несутся в js_origin трасс. Путь записи —
 hand-fixture.
 
+## Срез 69 (INTEGRATION-95): семья ZenSpacesSync слайс 4 — record-аксессорный кластер ZenSpacesSyncModel (Q2973 digestAll + Q2974 getAllRecordIds + Q2975 itemExists + Q2976 projectRecord)
+
+Четвёртый слайс семьи ZenSpacesSync: ЧЕТЫРЕ pub-порта над
+projections-машиной (zero-leg форма). Форма адаптера —
+ИНЪЕКЦИЯ ФАКТОВ: identities-массив едет call-полем, wire
+толкает их в pub-поле contextual_identity_service.identities
+(mock-сервис); путь инстанса модели — NON-EXISTENT (данные
+по умолчанию). MOCK-sidebar пуст (Default) —
+projection-машина даёт ТОЛЬКО контейнерные записи (пути
+collect_held_ids/spaces/folders/tabs/splits/layout — no-op на
+пустых фактах, тела сверены); guid-ветка builtin (id <= 4 —
+константы VERBATIM); Uuid-ветка (id > 4 + create)
+недетерминирована — ячейки её избегают (записано).
+Wire-код записан в продолжение sync.rs; новые
+dispatch-арма: четыре (434 named; серийный счётчик 433).
+Семья ОТКРЫТА (остаток 39 портов).
+
+Записаны квирки (НЕ починены): mock
+get_public_identity_from_id никогда не возвращает None
+(fallback-ветка) — deletion-branch guid_for_context_id
+(identity отсутствует + запись containers) в mock
+недостижима; ячейки несут присутствующие identities;
+icon/color if-empty в project_containers — no-op (обе
+ветви идентичны); digestAll-кэш JS-side (identity-сравнение
+карт) против port-side пересчёта — наблюдаемо идентично;
+serde-имя варианта RecordKind ('Container') расходится с
+as_str ('container') — wire рендерит канонную форму;
+recordDigest — XPCOM-хэш в JS-пробе заменён node crypto,
+кросс-чек каждого digest — независимый hashlib в
+генераторе (урок слайса 1); пустое name — falsy-гейт JS
+== is_empty Rust.
+
+Восемнадцать ячеек (6 digest + 4 ids + 4 exists + 4
+record); бин 1316->1334. Целевой прогон: 1334/1334 match
+(2/2) — чист с первой попытки (quick-гейт тоже с первой —
+патч без compile-дефектов). JS-тела сверены с оригиналом
+(диапазоны :784-797 / :799-805 / :807-809 / :811-813 +
+конвейер :648-675 / :220-248 / :100-143; оракул
+read-only). Свидетели пробы b95 (12/12 hand + 6 digest
+через hashlib-кросс-чек генератора) несутся в js_origin
+трасс. Путь записи — hand-fixture.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -4095,6 +4137,16 @@ hand-fixture.
 | sync_model_current_stamp_resolver_once_none | sync_model_current_stamp | hand-fixture | match |
 | sync_model_current_stamp_value | sync_model_current_stamp | hand-fixture | match |
 | sync_model_current_stamp_zero | sync_model_current_stamp | hand-fixture | match |
+| sync_model_digest_all_empty | sync_model_digest_all | hand-fixture | match |
+| sync_model_digest_all_empty_name_skipped | sync_model_digest_all | hand-fixture | match |
+| sync_model_digest_all_falsy_icon_color | sync_model_digest_all | hand-fixture | match |
+| sync_model_digest_all_multi | sync_model_digest_all | hand-fixture | match |
+| sync_model_digest_all_one_builtin | sync_model_digest_all | hand-fixture | match |
+| sync_model_digest_all_zero_id_skipped | sync_model_digest_all | hand-fixture | match |
+| sync_model_get_all_record_ids_empty | sync_model_get_all_record_ids | hand-fixture | match |
+| sync_model_get_all_record_ids_mixed_skips | sync_model_get_all_record_ids | hand-fixture | match |
+| sync_model_get_all_record_ids_multi | sync_model_get_all_record_ids | hand-fixture | match |
+| sync_model_get_all_record_ids_one | sync_model_get_all_record_ids | hand-fixture | match |
 | sync_model_is_syncable_tab_essential | sync_model_is_syncable_tab | hand-fixture | match |
 | sync_model_is_syncable_tab_material_gate | sync_model_is_syncable_tab | hand-fixture | match |
 | sync_model_is_syncable_tab_normal_tabs_flag | sync_model_is_syncable_tab | hand-fixture | match |
@@ -4108,6 +4160,14 @@ hand-fixture.
 | sync_model_is_tab_record_material_is_empty | sync_model_is_tab_record_material | hand-fixture | match |
 | sync_model_is_tab_record_material_is_glance | sync_model_is_tab_record_material | hand-fixture | match |
 | sync_model_is_tab_record_material_live_folder | sync_model_is_tab_record_material | hand-fixture | match |
+| sync_model_item_exists_absent_false | sync_model_item_exists | hand-fixture | match |
+| sync_model_item_exists_empty_false | sync_model_item_exists | hand-fixture | match |
+| sync_model_item_exists_non_guid_false | sync_model_item_exists | hand-fixture | match |
+| sync_model_item_exists_present_true | sync_model_item_exists | hand-fixture | match |
+| sync_model_project_record_absent_null | sync_model_project_record | hand-fixture | match |
+| sync_model_project_record_empty_name_null | sync_model_project_record | hand-fixture | match |
+| sync_model_project_record_falsy_icon_color | sync_model_project_record | hand-fixture | match |
+| sync_model_project_record_present | sync_model_project_record | hand-fixture | match |
 | sync_model_record_digest_layout_null | sync_model_record_digest | hand-fixture | match |
 | sync_model_record_digest_space | sync_model_record_digest | hand-fixture | match |
 | sync_model_record_digest_tab_empty | sync_model_record_digest | hand-fixture | match |
@@ -4273,4 +4333,4 @@ hand-fixture.
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1316; divergence 0; unsupported 0; total 1316
+summary: match 1334; divergence 0; unsupported 0; total 1334

@@ -1,0 +1,34 @@
+{
+  "scenario": "sync_model_get_all_record_ids_mixed_skips",
+  "port": "sync_model_get_all_record_ids",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:799-805 (Q2974 — getAllRecordIds: the projections().keys() -> {id: true} object; the empty-sidebar machine yields the container guids only (the injected identities, the builtin guid branch id <= BUILTIN_CONTAINER_MAX — constants VERBATIM); the zero id and the empty name skip; the result map)",
+  "facts": {},
+  "call": {
+    "identities": [
+      {
+        "user_context_id": 0,
+        "name": "Z",
+        "icon": "chrome://z",
+        "color": "red"
+      },
+      {
+        "user_context_id": 1,
+        "name": "",
+        "icon": "",
+        "color": ""
+      },
+      {
+        "user_context_id": 2,
+        "name": "Ok",
+        "icon": "chrome://o",
+        "color": "green"
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "builtin-2": true
+    }
+  }
+}

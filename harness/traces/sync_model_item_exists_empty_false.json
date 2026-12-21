@@ -1,0 +1,14 @@
+{
+  "scenario": "sync_model_item_exists_empty_false",
+  "port": "sync_model_item_exists",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:807-809 (Q2975 — itemExists: the projections().has(id); the injected identities + the builtin guid branch; the zero id -> the guid null -> absent; a non-guid id misses; the result bool)",
+  "facts": {},
+  "call": {
+    "identities": [],
+    "id": "builtin-1"
+  },
+  "expected": {
+    "result": false
+  }
+}
