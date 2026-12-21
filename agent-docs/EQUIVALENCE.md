@@ -1226,8 +1226,52 @@ copy_folder_icon ожидали real_query_icon-ногу с real-icon
 
 Двадцать восемь трасс — все hand-fixture; бин 641->669.
 
+## Срез 31 (INTEGRATION-57): DragAndDrop — хвост семьи ZenLibraryDragAndDrop
+
+Хвост семьи ZenLibraryDragAndDrop.mjs — два DONE-порта
+очереди (остальные строки NOT_STARTED — слой 5):
+_targetForDrop Q1394 (:19-21) + landingSupported Q1405
+(:206-208). Wirings-файл — library.rs (семья library —
+DRAG-AND-DROP слайс); MOCKED-метод target_for_drop скаффолда
+(drag_and_drop.rs) — НЕ цель трассы (строка очереди
+NOT_STARTED — «stub-body» R3-аннотация; мок НЕ тронут —
+прецедент urlbar_close.rs).
+
+Квирки записаны (НЕ починены): пробы T1/T3/T4 — ответ шва
+побеждает при наличии, элемент форвардится VERBATIM, fallback
+ШВА не ретраит (ровно одна нога); проба T6 — пин ?? vs ||:
+falsy-но ПРИСУТСТВУЮЩИЙ ответ (Some(0)) проходит сквозь
+(с «||» упал бы в fallback); Q1405 — строгое равенство
+«macosx» (VERBATIM; near-case «MacOSX» не матчит) + NOT
+reduceMotion + && -короткозамыкание (ambient-чтения
+AppConstants.platform / gReduceMotion инъектированы хостом).
+
+Наблюдаемое: результат (u64-цель / bool-landing) + legs-
+последовательность у target_for_drop (нога real_element_for
+несёт форварднутый элемент); PURE landingSupported — только
+результат. Маршрут: hand-fixture — скаффолд-мок за section-
+членом (Box<dyn ZenLibrarySection> — хоп realElementFor
+путешествует инъектированным швом); свидетели: пробы
+b166_probe.js T1-T7, P-T (doc-комментарии портов несут их);
+landingSupported — early-batch архив (проба не записана).
+
+Целевой прогон ДО документов: НОЛЬ дивергенций с первого
+прохода (ожидаемая сторона сверена с телами JS до генерации):
+678/678 match (2/2).
+
+Девять трасс — все hand-fixture; бин 669->678.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
+| drag_and_drop_landing_supported_empty_platform | drag_and_drop_landing_supported | hand-fixture | match |
+| drag_and_drop_landing_supported_macosx_motion_ok | drag_and_drop_landing_supported | hand-fixture | match |
+| drag_and_drop_landing_supported_macosx_reduce_motion | drag_and_drop_landing_supported | hand-fixture | match |
+| drag_and_drop_landing_supported_near_case | drag_and_drop_landing_supported | hand-fixture | match |
+| drag_and_drop_landing_supported_other_platform | drag_and_drop_landing_supported | hand-fixture | match |
+| drag_and_drop_target_for_drop_element_forwarded | drag_and_drop_target_for_drop | hand-fixture | match |
+| drag_and_drop_target_for_drop_falsy_zero_passes | drag_and_drop_target_for_drop | hand-fixture | match |
+| drag_and_drop_target_for_drop_null_fallback | drag_and_drop_target_for_drop | hand-fixture | match |
+| drag_and_drop_target_for_drop_seam_answer_wins | drag_and_drop_target_for_drop | hand-fixture | match |
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
 | folders_can_drop_absent_target_quirk | can_drop_element | oracle | match |
 | folders_can_drop_folder_allow | can_drop_element | oracle | match |
@@ -1898,4 +1942,4 @@ copy_folder_icon ожидали real_query_icon-ногу с real-icon
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 669; divergence 0; unsupported 0; total 669
+summary: match 678; divergence 0; unsupported 0; total 678

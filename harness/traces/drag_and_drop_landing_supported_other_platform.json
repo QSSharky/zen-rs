@@ -1,0 +1,14 @@
+{
+  "scenario": "drag_and_drop_landing_supported_other_platform",
+  "port": "drag_and_drop_landing_supported",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryDragAndDrop.mjs:206-208 (Q1405 — the other platform («linux»): the STRICT equality with «macosx» fails → FALSE (the && short-circuit — the reduce-motion fact never matters)",
+  "facts": {},
+  "call": {
+    "platform": "linux",
+    "reduce_motion": false
+  },
+  "expected": {
+    "result": false
+  }
+}

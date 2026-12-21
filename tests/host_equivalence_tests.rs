@@ -253,8 +253,15 @@ fn recorded_traces_all_match() {
     // [[id, left, top], ...]); the fill_groups shift leg carries
     // the drained pair — the seam carries no arguments; the
     // expected side is verified against the
-    // ZenLibrarySpacesSection.mjs bodies and the port mirrors)
-    // + the oracle
+    // ZenLibrarySpacesSection.mjs bodies and the port mirrors);
+    // INTEGRATION-57: the DragAndDrop slice
+    // x9 fixture legs — the ZenLibraryDragAndDrop.mjs family
+    // tail (the TWO DONE ports): _targetForDrop Q1394 x4 +
+    // landingSupported Q1405 x5 (the result + `legs` observables
+    // — the ?? vs || pin rides the falsy-zero trace; the PURE
+    // landingSupported carries the result alone; the expected
+    // side is verified against the ZenLibraryDragAndDrop.mjs
+    // bodies and the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -277,8 +284,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        669,
-        "the recorded slice covers six hundred sixty-nine scenarios"
+        678,
+        "the recorded slice covers six hundred seventy-eight scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -301,7 +308,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 669; divergence 0; unsupported 0; total 669"),
+        report.contains("summary: match 678; divergence 0; unsupported 0; total 678"),
         "the summary counts: {report}"
     );
     for spec in &specs {

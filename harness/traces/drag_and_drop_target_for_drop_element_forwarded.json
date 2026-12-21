@@ -1,0 +1,17 @@
+{
+  "scenario": "drag_and_drop_target_for_drop_element_forwarded",
+  "port": "drag_and_drop_target_for_drop",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryDragAndDrop.mjs:19-21 (Q1394 — the element forwards VERBATIM to the seam (the leg carries 999 — probe T3 witness); the answer 1 wins)",
+  "facts": {},
+  "call": {
+    "element": 999,
+    "seam_answer": 1
+  },
+  "expected": {
+    "result": 1,
+    "legs": [
+      "real_element_for:999"
+    ]
+  }
+}

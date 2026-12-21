@@ -94,7 +94,8 @@ use wirings::{
     wire_downloads_render_show_button, wire_downloads_render_subtitle,
     wire_downloads_schedule_update, wire_downloads_search_placeholder_l10n_id,
     wire_downloads_show_in_folder, wire_downloads_tab_menu, wire_downloads_toggle_open_when_done,
-    wire_downloads_when_cutoff, wire_editing_workspace_id, wire_format_time,
+    wire_downloads_when_cutoff, wire_drag_and_drop_landing_supported,
+    wire_drag_and_drop_target_for_drop, wire_editing_workspace_id, wire_format_time,
     wire_get_color_harmony_type, wire_get_native_accent_color, wire_handle_panel_close,
     wire_handle_panel_open, wire_hex_to_rgb, wire_history_active_days_old,
     wire_history_active_sort, wire_history_count_visits, wire_history_filter_title_l10n_id,
@@ -422,6 +423,8 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "spaces_section_row_positions" => wire_spaces_section_row_positions(spec),
         "spaces_section_animate_rows" => wire_spaces_section_animate_rows(spec),
         "spaces_section_copy_folder_icon" => wire_spaces_section_copy_folder_icon(spec),
+        "drag_and_drop_target_for_drop" => wire_drag_and_drop_target_for_drop(spec),
+        "drag_and_drop_landing_supported" => wire_drag_and_drop_landing_supported(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

@@ -1,0 +1,17 @@
+{
+  "scenario": "drag_and_drop_target_for_drop_seam_answer_wins",
+  "port": "drag_and_drop_target_for_drop",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryDragAndDrop.mjs:19-21 (Q1394 — the seam's answer WINS when present: realElementFor(10) answers 20 → the result IS 20 — probe T1 witness; the seam leg carries the forwarded element)",
+  "facts": {},
+  "call": {
+    "element": 10,
+    "seam_answer": 20
+  },
+  "expected": {
+    "result": 20,
+    "legs": [
+      "real_element_for:10"
+    ]
+  }
+}

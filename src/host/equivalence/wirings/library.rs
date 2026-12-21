@@ -109,6 +109,7 @@
 //! verified against the ZenLibrary.mjs bodies and the port
 //! mirrors).
 
+use crate::zen::library::drag_and_drop;
 use crate::zen::library::lazy_getter_app_content as lazy_app_content;
 use crate::zen::library::lazy_getter_toast_container as lazy_toast_container;
 use crate::zen::library::library_ops;
@@ -1699,6 +1700,61 @@ pub(in crate::host::equivalence) fn wire_lazy_getter_toast_container(spec: &Trac
         compare_result(&spec.expected.result, serde_json::json!(answer)),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
+}
+
+// --- The LIBRARY family — DRAG-AND-DROP slice (INTEGRATION-57):
+// --- the ZenLibraryDragAndDrop.mjs family tail — the TWO DONE
+// --- ports (Q1394 _targetForDrop + Q1405 landingSupported; the
+// --- rest of the queue rows stay NOT_STARTED — layer 5). The
+// --- scaffold's MOCKED target_for_drop method (drag_and_drop.rs —
+// --- the queue row stays NOT_STARTED, the «stub-body» R3
+// --- annotation; the mock LEFT UNTOUCHED — the urlbar_close.rs
+// --- precedent) is NOT the trace target — the free function in
+// --- target_for_drop.rs is. ---
+
+/// The Q1394 _targetForDrop wiring — the NULLISH coalescing
+/// `??`: the seam's answer WINS when present (Some(x) → x —
+/// probe T1); the ABSENT answer (null → None) falls back to the
+/// ELEMENT itself (probe T2) and the fallback NEVER retries (the
+/// seam fires EXACTLY ONCE — probe T4); the falsy-but-present
+/// answer (Some(0)) PASSES THROUGH (the ?? vs || pin — probe T6);
+/// the element forwards VERBATIM to the seam (probe T3).
+pub(in crate::host::equivalence) fn wire_drag_and_drop_target_for_drop(
+    spec: &TraceSpec,
+) -> Verdict {
+    let element: u64 = serde_json::from_value(spec.call["element"].clone())
+        .expect("the drag_and_drop_target_for_drop traces carry the element handle");
+    let answer: Option<u64> = serde_json::from_value(spec.call["seam_answer"].clone())
+        .expect("the drag_and_drop_target_for_drop traces carry the seam answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = crate::zen::library::target_for_drop::target_for_drop(element, |handle| {
+        legs.borrow_mut().push(format!("real_element_for:{handle}"));
+        answer
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1405 landingSupported wiring — the PURE getter: the
+/// STRICT platform equality «macosx» (VERBATIM — the case
+/// matters; the near-case «MacOSX» does NOT match) && the NOT
+/// reduceMotion (the ambient AppConstants.platform /
+/// gReduceMotion reads are host-injected — the pure shape).
+/// PURE.
+pub(in crate::host::equivalence) fn wire_drag_and_drop_landing_supported(
+    spec: &TraceSpec,
+) -> Verdict {
+    let platform: String = serde_json::from_value(spec.call["platform"].clone())
+        .expect("the drag_and_drop_landing_supported traces carry the platform fact");
+    let reduce_motion: bool = serde_json::from_value(spec.call["reduce_motion"].clone())
+        .expect("the drag_and_drop_landing_supported traces carry the reduce-motion fact");
+    pure_verdict(
+        spec,
+        serde_json::json!(drag_and_drop::landing_supported(&platform, reduce_motion)),
+    )
 }
 
 #[cfg(test)]

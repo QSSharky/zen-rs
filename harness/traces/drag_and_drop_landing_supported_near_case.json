@@ -1,0 +1,14 @@
+{
+  "scenario": "drag_and_drop_landing_supported_near_case",
+  "port": "drag_and_drop_landing_supported",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryDragAndDrop.mjs:206-208 (Q1405 — the near-case «MacOSX» (capital letters): the STRICT === compare does NOT match (the literal «macosx» is VERBATIM port-side) → FALSE",
+  "facts": {},
+  "call": {
+    "platform": "MacOSX",
+    "reduce_motion": false
+  },
+  "expected": {
+    "result": false
+  }
+}

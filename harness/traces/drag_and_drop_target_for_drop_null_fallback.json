@@ -1,0 +1,17 @@
+{
+  "scenario": "drag_and_drop_target_for_drop_null_fallback",
+  "port": "drag_and_drop_target_for_drop",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryDragAndDrop.mjs:19-21 (Q1394 — the ABSENT answer (null → None): the ?? coalescing falls back to the ELEMENT itself (10); the fallback NEVER retries — the seam fires EXACTLY ONCE (one leg on the fallback path — probe T2/T4 witnesses)",
+  "facts": {},
+  "call": {
+    "element": 10,
+    "seam_answer": null
+  },
+  "expected": {
+    "result": 10,
+    "legs": [
+      "real_element_for:10"
+    ]
+  }
+}

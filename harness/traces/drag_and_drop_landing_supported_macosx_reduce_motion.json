@@ -1,0 +1,14 @@
+{
+  "scenario": "drag_and_drop_landing_supported_macosx_reduce_motion",
+  "port": "drag_and_drop_landing_supported",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryDragAndDrop.mjs:206-208 (Q1405 — the macosx platform WITH the reduce-motion flag: the NOT reduceMotion fails → FALSE (the && compound)",
+  "facts": {},
+  "call": {
+    "platform": "macosx",
+    "reduce_motion": true
+  },
+  "expected": {
+    "result": false
+  }
+}

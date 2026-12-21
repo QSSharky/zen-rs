@@ -24,6 +24,7 @@ pub(super) use folders::{
     wire_style_cleanup, wire_update_folder_icon,
 };
 pub(super) use library::{
+    wire_drag_and_drop_landing_supported, wire_drag_and_drop_target_for_drop,
     wire_lazy_getter_app_content, wire_lazy_getter_toast_container,
     wire_library_ops_restore_window_buttons, wire_library_ops_stop_swipe,
     wire_library_ops_tell_section, wire_library_ops_update_mounted_sections,

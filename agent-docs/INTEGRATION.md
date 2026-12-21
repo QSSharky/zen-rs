@@ -2940,6 +2940,37 @@ target_for_drop.rs); затем проверить покрытие add_swipe.rs
 (Q1349/Q1369) семьёй spaces; после — следующая семья
 каталога слоя 4 (INTEGRATION.md §2).
 
+Слой 4 — слайс DragAndDrop (2026-12-21, INTEGRATION-57):
+хвост семьи ZenLibraryDragAndDrop.mjs — два DONE-порта
+очереди (_targetForDrop Q1394 + landingSupported Q1405;
+остальные строки NOT_STARTED — слой 5); wirings-файл
+library.rs (семья library — DRAG-AND-DROP слайс); девять
+трасс hand-fixture; бин 669->678; dispatch-арм 245. MOCKED-
+метод скаффолда target_for_drop (drag_and_drop.rs) — НЕ цель
+трассы (строка очереди NOT_STARTED — «stub-body» R3; мок
+оставлен нетронутым — прецедент urlbar_close.rs).
+
+СРЕЗ: _targetForDrop Q1394 x4 — ?? -коалесинг nullish (ответ
+шва побеждает при наличии; fallback — ровно одна нога, без
+ретрая; falsy-но присутствующий Some(0) проходит сквозь —
+пин ?? vs ||; элемент форвардится VERBATIM) + landingSupported
+Q1405 x5 — PURE-геттер (строгое равенство «macosx» VERBATIM,
+near-case «MacOSX» не матчит; NOT reduceMotion; &&
+-короткозамыкание; ambient-чтения host-injected).
+
+Целевой прогон ДО документов — НОЛЬ дивергенций с первого
+прохода (дисциплина b49 — ожидаемая сторона сверена с телами
+JS до генерации): 678/678 match. Сьёт: итог
+11970/0 — дельта 0 к b56; бинов 1432 (прироста нет). cp —
+свежий замер:
+83.99% (2230 из 2655; плюс 2 уникальных имени wires
+слайса). Очередь без флипов — DONE 1469, NOT_STARTED 1364,
+итого 2833.
+
+Дальше — INTEGRATION-58: проверить покрытие add_swipe.rs
+(Q1349 libraryOnRight + Q1369 rubberBand) семьёй spaces;
+затем — следующая семья каталога слоя 4 (INTEGRATION.md §2).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

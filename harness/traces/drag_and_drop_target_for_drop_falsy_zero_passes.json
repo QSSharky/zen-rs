@@ -1,0 +1,17 @@
+{
+  "scenario": "drag_and_drop_target_for_drop_falsy_zero_passes",
+  "port": "drag_and_drop_target_for_drop",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryDragAndDrop.mjs:19-21 (Q1394 — the ?? vs || PIN: the falsy-but-PRESENT answer (Some(0)) PASSES THROUGH (the result IS 0 — NOT the element fallback; «||» would have fallen back — probe T6 witness)",
+  "facts": {},
+  "call": {
+    "element": 10,
+    "seam_answer": 0
+  },
+  "expected": {
+    "result": 0,
+    "legs": [
+      "real_element_for:10"
+    ]
+  }
+}
