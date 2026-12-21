@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_resolve_system_accent_falsy",
+  "port": "resolve_system_accent_color",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2332 #resolveSystemAccentColor (Q2498); B093 R2 pin (R3 undefined converges \u2014 the seam boundary collapses both falsies)",
+  "facts": {
+    "color_to_rgba": {
+      "AccentColor": null
+    }
+  },
+  "call": {},
+  "expected": {
+    "result": [
+      0,
+      0,
+      0
+    ]
+  }
+}

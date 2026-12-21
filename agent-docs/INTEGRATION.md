@@ -1398,6 +1398,63 @@ equivalence/mod.rs (док + 6 dispatch-веток) и wirings/mod.rs + 8
 layer-4) + при желании slice методов класса hsb_to_rgb /
 hex_to_rgb.
 
+Слой 4 — spaces-семья: нативный акцент (2026-12-21,
+INTEGRATION-32):
+ТРЕТИЙ срез spaces-семьи. ПЕРВЫЙ ADAPTER-SERVED wiring: движок
+впервые потребляет слой-2 адаптер — ColorFacts (src/host/spaces.rs,
+FACT-RESOLVER) подаёт записанные oracle-ответы color_to_rgba как
+seam-замыкания, которые берут порты (resolve_system_accent_color
+Q2498 + get_native_accent_color Q2340; форма швов из call-site
+порта — &dyn Fn(&str) -> Option<[f64;3]> + &mut-кэш +
+resolved-булевы/pref, конвенции B083/B085).
+МАРШРУТ ЗАПИСИ — РЕАЛЬНЫЙ КОНСТРУКТОР (НОВАЯ техника):
+getNativeAccentColor читает приватное поле #nativeAccentColorCache
+— у Object.create-инстанса приватные поля НЕ установлены
+(TypeError-домен), поэтому ноги исполняются на
+new nsZenThemePicker() (super() пуст + shim observer-plumbing +
+ранний возврат gZenWorkspaces). Платформенные факты — на стороне
+зонда: моки getStringPref (pref + VERBATIM-лог имён) +
+InspectorUtils.colorToRGBA (ответ + seam-call-лог) + getBoolPref
+(acrylic-нога — до конструкции, класс-филд читает при
+инициализации); isDarkMode-геттер (:346) затенён data-свойством
+(Object.defineProperty — plain-assignment на аксессор no-op, урок
+батч-30).
+ТРАССЫ: 9 сценариев — 6 oracle-ног (E2 dark: result [55,29,16] +
+cache_final [137,73,41] — квирк E2d: кэш берёт PRE-dark триплет,
+результат dark-blend p=40 от кэша; E2 light p=50: [203,163,145];
+E3 hex: [255,136,0] + resolve=0; E5 falsy: [2,2,2] + кэш [5,5,5];
+E2a allow: rgb-равно dark-ноге — opacity срезается; E1/W1 hit:
+ноль seam-вызовов + spread-копия кэша) + 3 fixture (B093 R1/R2/R4
+— приватный #route без oracle; R2/R3 конвергируют на границе шва;
+R4-квирк неотличим от fallback).
+СХЕМА: домен Facts.color_to_rgba (таблица по ИМЕНИ цвета, None =
+falsy — граница шва B093) + observable Expected.cache_final
+(состояние кэша после вызова). Shim-расширение семьи: Services.obs
++ prefs.addObserver/removeObserver noops + getStringPref default.
+БИН: 68→77 сценариев + summary-pin (match 77). Сьёт: 11944/0
+(+2 inline accent к базе 11942), bins 1432 (новый бин-файл НЕ
+добавлен — временный b32_report удалён до сьёта).
+ДОКУМЕНТЫ: EQUIVALENCE.md — раздел «Срез 6» + таблица 77 строк;
+README harness/record/ — секция «Запись методов с приватными
+полями (реальный конструктор)» + freshness-фикс шага 4
+(wirings/<family>.rs — устарело с split батч-30). Fusion-фиксы:
+слитое слово в «Срез 6» приведено к кириллице (поймано пресканом
+до deepscan); символ «идентично» (U+2261) заменён на «=» в 4
+новых местах (вне safe-набора — поймано deepscan --files).
+Гейты: чейн замкнут безотказно — fmt впереди (урок 21), check
+120, clippy 192, eq_op 2, audit-двойник stdout/queue A==B (md5
+21609e2a), net, dup, originals 0/0, deps, progress 72.24%,
+именной бин host_equivalence_tests; deepscan docs+files — новых
+символов нет.
+QUEUE: статусы на месте — DONE 1469 / NOT_STARTED 1364 из 2833
+(флипов НОЛЬ); inventory-сдвиг +37/-32 — перенумерация строк
+equivalence-поддерева (док + 2 dispatch-ветки) + 5 НОВЫХ функций
+(2 wire_* + helper color_facts_from_spec + 2 inline-теста);
+регенерация аудитом, вручную НЕ трогал.
+Дальше — INTEGRATION-33: color_outputs-семья (hsb_to_rgb /
+hex_to_rgb — методы класса, Object.create-маршрут: чистые методы)
++ theme-порт color_to_rgb Q2462 (адаптерный to_rgb-шов ColorFacts).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

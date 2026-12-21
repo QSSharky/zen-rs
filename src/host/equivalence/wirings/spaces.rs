@@ -4,20 +4,27 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The SPACES family wirings — TWO slices of `ZenGradientGenerator.mjs`:
+//! The SPACES family wirings — THREE slices of `ZenGradientGenerator.mjs`:
 //! the colour-compositing slice (INTEGRATION-30): luminance Q2472,
 //! contrast_ratio Q2474, blend_colors Q2475, composite_over_underlay
-//! Q2456; and the colour-conversions slice (INTEGRATION-31): the
+//! Q2456; the colour-conversions slice (INTEGRATION-31): the
 //! sRGB/linear/Oklab transfer pair to_linear Q2389 + to_gamma Q2390,
 //! the 0-255 channel pair srgb_to_linear Q2391 + linear_to_srgb
 //! Q2392, and the Oklab round-trip rgb_to_oklab Q2393 + oklab_to_rgb
-//! Q2394. ALL are PURE ports (every operand rides the call — no
-//! seam, no state read), so the seam-free wiring shape applies (the
-//! format_relative_time precedent). The composite_exact Q2457 port
-//! is DEFERRED: the original is the PRIVATE #compositeExact (the
-//! only caller :1636 rides the DOM #paintAlpha path — the oracle
-//! route stays closed; a fixture slice may follow).
+//! Q2394; and the accent slice (INTEGRATION-32): resolve_system_accent_color
+//! Q2498 + get_native_accent_color Q2340 — the FIRST ADAPTER-SERVED
+//! wirings (the ColorFacts FACT-RESOLVER, src/host/spaces.rs, serves
+//! the recorded color_to_rgba answers as the seam closures the ports
+//! take). The compositing + conversion ports are PURE (every operand
+//! rides the call — no seam, no state read), so the seam-free wiring
+//! shape applies (the format_relative_time precedent). The
+//! composite_exact Q2457 port is DEFERRED: the original is the
+//! PRIVATE #compositeExact (the only caller :1636 rides the DOM
+//! #paintAlpha path — the oracle route stays closed; a fixture slice
+//! may follow).
 
+use crate::host::spaces::ColorFacts;
+use crate::zen::spaces::accent_color::{get_native_accent_color, resolve_system_accent_color};
 use crate::zen::spaces::color_compositing::{
     blend_colors, composite_over_underlay, contrast_ratio, luminance,
 };
@@ -181,6 +188,74 @@ pub(in crate::host::equivalence) fn wire_oklab_to_rgb(spec: &TraceSpec) -> Verdi
     )]))
 }
 
+/// The ColorFacts adapter fed from the trace facts (the accent
+/// family — the FACT-RESOLVER serving: the recorded oracle
+/// answers become the seam closure the port takes; the UNRECORDED
+/// name converges to None — the adapter MISS domain, lesson 18).
+fn color_facts_from_spec(spec: &TraceSpec) -> ColorFacts {
+    let mut facts = ColorFacts::new();
+    for (name, rgba) in &spec.facts.color_to_rgba {
+        facts.record_rgba(name, *rgba);
+    }
+    facts
+}
+
+/// The resolve_system_accent_color wiring (Q2498): the system
+/// accent resolver — the seam receives the colour NAME "AccentColor"
+/// VERBATIM (the port literal; the `document` argument is ambient
+/// caller-side state — the B082 precedent); the observable is the
+/// result triple ONLY. The falsy fallback (`!rgba` → [0,0,0]) lives
+/// AT the seam boundary (None = the JS null/undefined — the B093
+/// convention).
+pub(in crate::host::equivalence) fn wire_resolve_system_accent_color(spec: &TraceSpec) -> Verdict {
+    let facts = color_facts_from_spec(spec);
+    let actual = json_f64_array(resolve_system_accent_color(&facts.color_to_rgba_seam()));
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        actual,
+    )]))
+}
+
+/// The get_native_accent_color wiring (Q2340): the public accent
+/// accessor — the cache field rides the call (the trace seeds
+/// `cache_initial`; null = the `null` field start — the B089
+/// convention), the resolved caller-side facts ride the call (the
+/// B083/B085 convention), the color_to_rgba answers ride the facts
+/// (the ColorFacts adapter). The observables: the result triple +
+/// the FINAL cache state (the cache_final observable — the E2d
+/// quirk witness: the cache takes the PRE-dark triple while the
+/// result is the dark blend of it).
+pub(in crate::host::equivalence) fn wire_get_native_accent_color(spec: &TraceSpec) -> Verdict {
+    let facts = color_facts_from_spec(spec);
+    let cache_initial: Option<[f64; 3]> =
+        serde_json::from_value(spec.call["cache_initial"].clone())
+            .expect("the get_native_accent_color trace carries the cache_initial operand");
+    let is_dark_mode: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the get_native_accent_color trace carries the is_dark_mode operand");
+    let allow_transparency: bool =
+        serde_json::from_value(spec.call["allow_transparency_on_sidebar"].clone())
+            .expect("the get_native_accent_color trace carries the allow operand");
+    let accent_color_pref: String = serde_json::from_value(spec.call["accent_color_pref"].clone())
+        .expect("the get_native_accent_color trace carries the accent_color_pref operand");
+    let mut cache = cache_initial;
+    let result = get_native_accent_color(
+        &mut cache,
+        is_dark_mode,
+        allow_transparency,
+        &accent_color_pref,
+        &facts.color_to_rgba_seam(),
+    );
+    let cache_delta = match spec.expected.cache_final {
+        None => None,
+        Some(exp) if cache == Some(exp) => None,
+        Some(exp) => Some(format!("cache_final: expected {exp:?} got {cache:?}")),
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, json_f64_array(result)),
+        cache_delta,
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
@@ -265,5 +340,56 @@ mod tests {
             other => format!("{other:?}"),
         };
         assert!(detail.contains("result: expected"), "the delta: {detail}");
+    }
+
+    #[test]
+    fn engine_spaces_accent_match_verdict() {
+        // The resolve_system_accent_color fixture leg (the B093 R1
+        // pin shape): the Some-answer passthrough — the seam
+        // receives the NAME "AccentColor" VERBATIM; the ColorFacts
+        // adapter serves the recorded answer (the FACT-RESOLVER
+        // pattern — INTEGRATION-32).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_accent",
+            "port": "resolve_system_accent_color",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {"color_to_rgba": {"AccentColor": [10, 20, 30]}},
+            "call": {},
+            "expected": {"result": [10, 20, 30]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_spaces_accent_cache_divergence_verdict() {
+        // The get_native_accent_color hex leg with the WRONG
+        // cache_final — the engine RECORDS the cache delta (the
+        // cache_final observable — the E2d witness shape; it does
+        // not fail the run).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_accent_div",
+            "port": "get_native_accent_color",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {
+                "cache_initial": null,
+                "is_dark_mode": false,
+                "allow_transparency_on_sidebar": false,
+                "accent_color_pref": "#ff8800"
+            },
+            "expected": {"result": [255, 136, 0], "cache_final": [1, 2, 3]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        let detail = match run_spec(&spec) {
+            Verdict::Divergence { detail } => detail,
+            other => format!("{other:?}"),
+        };
+        assert!(
+            detail.contains("cache_final: expected"),
+            "the delta: {detail}"
+        );
     }
 }

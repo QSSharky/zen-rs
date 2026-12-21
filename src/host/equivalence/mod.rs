@@ -32,7 +32,11 @@
 //! the SAME family's colour-conversion slice (INTEGRATION-31)
 //! adds to_linear Q2389 + to_gamma Q2390 + srgb_to_linear
 //! Q2391 + linear_to_srgb Q2392 + rgb_to_oklab Q2393 +
-//! oklab_to_rgb Q2394. An
+//! oklab_to_rgb Q2394; the accent slice (INTEGRATION-32) adds
+//! resolve_system_accent_color Q2498 + get_native_accent_color
+//! Q2340 — the FIRST adapter-served wirings (the ColorFacts
+//! FACT-RESOLVER, src/host/spaces.rs serves the recorded
+//! color_to_rgba answers as the seam closures). An
 //! UNWIRED port yields the Unsupported verdict — an authoring gap,
 //! NOT a divergence, NOT a panic.
 //!
@@ -57,8 +61,9 @@ use std::path::Path;
 
 use wirings::{
     wire_blend_colors, wire_can_drop, wire_composite_over_underlay, wire_contrast_ratio,
-    wire_depth, wire_format_time, wire_is_inside, wire_linear_to_srgb, wire_luminance,
-    wire_normalize, wire_oklab_to_rgb, wire_rgb_to_oklab, wire_srgb_to_linear, wire_style_cleanup,
+    wire_depth, wire_format_time, wire_get_native_accent_color, wire_is_inside,
+    wire_linear_to_srgb, wire_luminance, wire_normalize, wire_oklab_to_rgb,
+    wire_resolve_system_accent_color, wire_rgb_to_oklab, wire_srgb_to_linear, wire_style_cleanup,
     wire_to_gamma, wire_to_linear, wire_update_folder_icon,
 };
 
@@ -84,6 +89,8 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "linear_to_srgb" => wire_linear_to_srgb(spec),
         "rgb_to_oklab" => wire_rgb_to_oklab(spec),
         "oklab_to_rgb" => wire_oklab_to_rgb(spec),
+        "resolve_system_accent_color" => wire_resolve_system_accent_color(spec),
+        "get_native_accent_color" => wire_get_native_accent_color(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

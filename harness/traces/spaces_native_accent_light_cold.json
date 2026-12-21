@@ -1,0 +1,33 @@
+{
+  "scenario": "spaces_native_accent_light_cold",
+  "port": "get_native_accent_color",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2340 getNativeAccentColor (Q2340); E2 pin (the light leg p=50)",
+  "facts": {
+    "color_to_rgba": {
+      "AccentColor": [
+        165,
+        85,
+        45
+      ]
+    }
+  },
+  "call": {
+    "cache_initial": null,
+    "is_dark_mode": false,
+    "allow_transparency_on_sidebar": false,
+    "accent_color_pref": "AccentColor"
+  },
+  "expected": {
+    "result": [
+      203,
+      163,
+      145
+    ],
+    "cache_final": [
+      203,
+      163,
+      145
+    ]
+  }
+}

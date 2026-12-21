@@ -130,6 +130,36 @@ cbrt) ОПРОВЕРГНУТ реальным прогоном Rust: порт с
 побитово на всех трёх каналах. round_trip_red исключён: композиция
 ДВУХ портов, не порт реестра.
 
+## Срез 6 (INTEGRATION-32): spaces-семья — нативный акцент
+
+Девять сценариев — ТРЕТИЙ срез spaces-семьи; ПЕРВЫЙ
+adapter-served wiring (ColorFacts FACT-RESOLVER, src/host/spaces.rs
+подаёт записанные oracle-ответы color_to_rgba как seam-замыкания,
+которые берут порты). МАРШРУТ записи — runner + РЕАЛЬНЫЙ
+конструктор (НОВАЯ техника): getNativeAccentColor читает
+приватное поле #nativeAccentColorCache — у Object.create-инстанса
+приватные поля НЕ установлены (TypeError), поэтому ноги исполняются
+на new nsZenThemePicker() (super() пуст + shim observer-plumbing +
+ранний возврат gZenWorkspaces). Платформенные факты — на стороне
+зонда: моки getStringPref (pref + VERBATIM-лог имён) +
+InspectorUtils.colorToRGBA (ответ + seam-call-лог — E1-свидетельство:
+ноль вызовов на cache-hit) + getBoolPref (acrylic-нога — до
+конструкции, класс-филд читает его при инициализации); isDarkMode-
+геттер (:346) затенён data-свойством (Object.defineProperty).
+Порты: get_native_accent_color Q2340 x6 oracle-ног — E2 dark
+(result [55,29,16] + cache_final [137,73,41] — квирк E2d: кэш берёт
+PRE-dark триплет, результат — dark-blend p=40 от кэша) + E2 light
+p=50 ([203,163,145]) + E3 hex ([255,136,0], resolve=0) + E5 falsy
+([2,2,2], кэш [5,5,5]) + E2a allow (rgb-равно dark-ноге — opacity
+срезается) + E1/W1 hit (ноль seam-вызовов + spread-копия кэша);
+resolve_system_accent_color Q2498 x3 fixture-ног (B093 R1/R2/R4 —
+приватный #route без oracle; R2/R3 конвергируют на границе шва,
+R4-квирк неотличим от fallback). Схема трасс расширена: домен
+Facts.color_to_rgba (таблица по ИМЕНИ цвета) + observable
+Expected.cache_final (состояние кэша после вызова). Shim-расширение
+семьи: Services.obs + prefs.addObserver/removeObserver noops +
+getStringPref default.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -184,9 +214,18 @@ cbrt) ОПРОВЕРГНУТ реальным прогоном Rust: порт с
 | spaces_luminance_gray128 | luminance | oracle | match |
 | spaces_luminance_red | luminance | oracle | match |
 | spaces_luminance_white | luminance | oracle | match |
+| spaces_native_accent_allow_transparency | get_native_accent_color | oracle | match |
+| spaces_native_accent_cache_hit_light | get_native_accent_color | oracle | match |
+| spaces_native_accent_dark_cold | get_native_accent_color | oracle | match |
+| spaces_native_accent_falsy_resolve | get_native_accent_color | oracle | match |
+| spaces_native_accent_hex_cold | get_native_accent_color | oracle | match |
+| spaces_native_accent_light_cold | get_native_accent_color | oracle | match |
 | spaces_oklab_to_rgb_black | oklab_to_rgb | oracle | match |
 | spaces_oklab_to_rgb_pure_l | oklab_to_rgb | oracle | match |
 | spaces_oklab_to_rgb_white | oklab_to_rgb | oracle | match |
+| spaces_resolve_system_accent_falsy | resolve_system_accent_color | hand-fixture | match |
+| spaces_resolve_system_accent_passthrough | resolve_system_accent_color | hand-fixture | match |
+| spaces_resolve_system_accent_truthy_zero | resolve_system_accent_color | hand-fixture | match |
 | spaces_rgb_to_oklab_black | rgb_to_oklab | oracle | match |
 | spaces_rgb_to_oklab_red | rgb_to_oklab | oracle | match |
 | spaces_rgb_to_oklab_white | rgb_to_oklab | oracle | match |
@@ -203,4 +242,4 @@ cbrt) ОПРОВЕРГНУТ реальным прогоном Rust: порт с
 | spaces_to_linear_one | to_linear | oracle | match |
 | spaces_to_linear_zero | to_linear | oracle | match |
 
-summary: match 68; divergence 0; unsupported 0; total 68
+summary: match 77; divergence 0; unsupported 0; total 77

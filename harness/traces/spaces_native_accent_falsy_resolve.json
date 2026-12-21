@@ -1,0 +1,29 @@
+{
+  "scenario": "spaces_native_accent_falsy_resolve",
+  "port": "get_native_accent_color",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2340 getNativeAccentColor (Q2340); E5 pin (the resolve falsy seam)",
+  "facts": {
+    "color_to_rgba": {
+      "AccentColor": null
+    }
+  },
+  "call": {
+    "cache_initial": null,
+    "is_dark_mode": true,
+    "allow_transparency_on_sidebar": false,
+    "accent_color_pref": "AccentColor"
+  },
+  "expected": {
+    "result": [
+      2,
+      2,
+      2
+    ],
+    "cache_final": [
+      5,
+      5,
+      5
+    ]
+  }
+}

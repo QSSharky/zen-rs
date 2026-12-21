@@ -1,0 +1,23 @@
+{
+  "scenario": "spaces_resolve_system_accent_truthy_zero",
+  "port": "resolve_system_accent_color",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2332 #resolveSystemAccentColor (Q2498); B093 R4 pin (documented quirk \u2014 the truthy zero-channel object is output-indistinguishable from the fallback, NOT a second branch)",
+  "facts": {
+    "color_to_rgba": {
+      "AccentColor": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "call": {},
+  "expected": {
+    "result": [
+      0,
+      0,
+      0
+    ]
+  }
+}

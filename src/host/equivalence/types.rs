@@ -85,6 +85,15 @@ pub struct Facts {
     /// The `item.firstChild` answers (the tab-group arm).
     #[serde(default)]
     pub first_child: BTreeMap<u64, u64>,
+    /// The `InspectorUtils.colorToRGBA` answers (the accent-family
+    /// FFI seam — INTEGRATION-32): each colour NAME keys the table
+    /// (the VERBATIM first argument the port passes — "AccentColor");
+    /// None = the recorded falsy (the JS null/undefined — the
+    /// `!rgba` check lives AT the seam boundary, the B093
+    /// convention). An UNRECORDED name yields None — the adapter
+    /// MISS domain (the ColorFacts convention).
+    #[serde(default)]
+    pub color_to_rgba: BTreeMap<String, Option<[f64; 3]>>,
 }
 
 /// One recorded `hasAttribute(handle, literal)` answer.
@@ -121,6 +130,14 @@ pub struct Expected {
     /// literals ride the trace; None = not part of the observable).
     #[serde(default)]
     pub sets: Option<Vec<(u64, String, String)>>,
+    /// The expected FINAL mutable-field state (the accent-cache
+    /// family — INTEGRATION-32): the triple the port leaves the
+    /// `#nativeAccentColorCache` field in after the call (None =
+    /// the cache state is not part of the scenario's observable).
+    /// The E2d quirk rides this observable: the cache takes the
+    /// PRE-dark triple while the result is the dark blend of it.
+    #[serde(default)]
+    pub cache_final: Option<[f64; 3]>,
 }
 
 /// The engine verdict for one scenario. The Divergence carries

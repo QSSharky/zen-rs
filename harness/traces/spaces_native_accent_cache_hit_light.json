@@ -1,0 +1,37 @@
+{
+  "scenario": "spaces_native_accent_cache_hit_light",
+  "port": "get_native_accent_color",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2340 getNativeAccentColor (Q2340); E1/W1 pins (the probe warms the cache via the dark AccentColor call \u2014 the recorded leg is the light hit, zero seam calls)",
+  "facts": {
+    "color_to_rgba": {
+      "AccentColor": [
+        165,
+        85,
+        45
+      ]
+    }
+  },
+  "call": {
+    "cache_initial": [
+      137,
+      73,
+      41
+    ],
+    "is_dark_mode": false,
+    "allow_transparency_on_sidebar": false,
+    "accent_color_pref": "AccentColor"
+  },
+  "expected": {
+    "result": [
+      137,
+      73,
+      41
+    ],
+    "cache_final": [
+      137,
+      73,
+      41
+    ]
+  }
+}

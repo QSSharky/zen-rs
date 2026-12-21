@@ -30,22 +30,25 @@ fn traces_dir() -> PathBuf {
 
 #[test]
 fn recorded_traces_all_match() {
-    // The recorded slice: sixty-eight scenarios — the fixture ten
+    // The recorded slice: seventy-seven scenarios — the fixture thirteen
     // (the folders family: depth Q1135 x4 legs, normalize_group_items
-    // Q1169, is_inside_collapsed_subfolder Q1192 x5 legs) + the
-    // oracle fifty-eight (INTEGRATION-26: style_cleanup Q1202 +
+    // Q1169, is_inside_collapsed_subfolder Q1192 x5 legs; INTEGRATION-32:
+    // resolve_system_accent_color Q2498 x3 fixture legs — the B093
+    // pin witnesses, the private # route has no oracle) + the
+    // oracle sixty-four (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
     // Q1158 x5 legs; INTEGRATION-30: the spaces colour-compositing
     // slice x16 legs; INTEGRATION-31: the spaces colour-conversions
-    // slice x21 legs). Every scenario MATCHES the pinned observable
-    // — a divergence class would mean the wiring drifted from the
-    // port semantics.
+    // slice x21 legs; INTEGRATION-32: the spaces native-accent
+    // slice x6 oracle legs).
+    // Every scenario MATCHES the pinned observable — a divergence
+    // class would mean the wiring drifted from the port semantics.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        68,
-        "the recorded slice covers sixty-eight scenarios"
+        77,
+        "the recorded slice covers seventy-seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -68,7 +71,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 68; divergence 0; unsupported 0; total 68"),
+        report.contains("summary: match 77; divergence 0; unsupported 0; total 77"),
         "the summary counts: {report}"
     );
     for spec in &specs {

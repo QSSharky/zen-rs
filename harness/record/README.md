@@ -53,6 +53,22 @@ ABSOLUTE — у blob-base нет пути). Стаб Date.now — на кажд�
 не representable; квирк остаётся зафиксирован тестами порта.
 Пример: probes/format_relative_time.js.
 
+## Запись методов с приватными полями (реальный конструктор)
+
+Методы, читающие приватные поля класса (#nativeAccentColorCache),
+НЕ запускаются на Object.create(prototype) — у такого инстанса
+приватные поля НЕ установлены (TypeError-домен). Нога исполняется
+на РЕАЛЬНОМ конструкторе (new nsZenThemePicker()): super() пуст,
+регистрация observer'ов едет через shim-plumbing (Services.obs +
+prefs.addObserver noops — расширение shims.js батч-32),
+gZenWorkspaces-шим берёт ранний возврат конструктора. Платформенные
+факты — на стороне зонда (моки getStringPref /
+InspectorUtils.colorToRGBA / getBoolPref); геттеры затеняются
+data-свойствами инстанса (Object.defineProperty — plain-assignment
+на аксессор — no-op sloppy mode, урок батч-30). Shim-расширение
+семьи: Services.obs + prefs.addObserver/removeObserver noops +
+getStringPref default. Пример: probes/spaces_native_accent.js.
+
 ## Расширение на новую семью
 
 1. Шимы: расширить shims.js нужными globals (новая семья чистит
@@ -60,6 +76,6 @@ ABSOLUTE — у blob-base нет пути). Стаб Date.now — на кажд�
 2. Зонд: probes/<family>_<probe>.js (моки-факты + вызов + JSON).
 3. Трассы: harness/traces/<family>_<scenario>.json (source=oracle).
 4. Wiring: новый arm в equivalence/mod.rs + тело в
-   equivalence/wirings.rs — форма швов из
+   equivalence/wirings/<family>.rs — форма швов из
    call-site порта (урок INTEGRATION-6), MISS-домены конвергируют
    с конвенцией адаптеров (урок 18).

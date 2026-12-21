@@ -1,0 +1,33 @@
+{
+  "scenario": "spaces_native_accent_allow_transparency",
+  "port": "get_native_accent_color",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2340 getNativeAccentColor (Q2340); E2a pin (the opacity element sliced OFF)",
+  "facts": {
+    "color_to_rgba": {
+      "AccentColor": [
+        165,
+        85,
+        45
+      ]
+    }
+  },
+  "call": {
+    "cache_initial": null,
+    "is_dark_mode": true,
+    "allow_transparency_on_sidebar": true,
+    "accent_color_pref": "AccentColor"
+  },
+  "expected": {
+    "result": [
+      55,
+      29,
+      16
+    ],
+    "cache_final": [
+      137,
+      73,
+      41
+    ]
+  }
+}

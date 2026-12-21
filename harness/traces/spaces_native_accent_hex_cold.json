@@ -1,0 +1,25 @@
+{
+  "scenario": "spaces_native_accent_hex_cold",
+  "port": "get_native_accent_color",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2340 getNativeAccentColor (Q2340); E3 pin (the hex branch \u2014 resolve=0)",
+  "facts": {},
+  "call": {
+    "cache_initial": null,
+    "is_dark_mode": false,
+    "allow_transparency_on_sidebar": false,
+    "accent_color_pref": "#ff8800"
+  },
+  "expected": {
+    "result": [
+      255,
+      136,
+      0
+    ],
+    "cache_final": [
+      255,
+      136,
+      0
+    ]
+  }
+}

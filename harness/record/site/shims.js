@@ -31,6 +31,18 @@
       getIntPref: (name, fallback) => fallback,
       getBoolPref: (name, fallback) => (fallback === undefined ? false : fallback),
       getCharPref: (name, fallback) => (fallback === undefined ? "" : fallback),
+      // The accent family (INTEGRATION-32): the traced pref value
+      // rides the probe side; the default keeps an unmocked read
+      // clean (the getCharPref domain — the empty string).
+      getStringPref: (name) => "",
+      // Observer plumbing (the #initNativeAccentColorInvalidation
+      // registration — construction-time ambient, INTEGRATION-32).
+      addObserver: () => {},
+      removeObserver: () => {},
+    },
+    obs: {
+      addObserver: () => {},
+      removeObserver: () => {},
     },
     scriptSecurityManager: { getSystemPrincipal: () => null },
   };
