@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_downloads_schedule_suppressed",
+  "port": "downloads_schedule_update",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:181-185 (Q1542); probe P2 suppression leg — in_batch TRUE -> the guard SUPPRESSES the dispatch: ZERO recorder actions (the batch-in-flight window)",
+  "facts": {},
+  "call": {
+    "state": {
+      "in_batch": true
+    }
+  },
+  "expected": {
+    "result": null,
+    "seam_calls": 0
+  }
+}

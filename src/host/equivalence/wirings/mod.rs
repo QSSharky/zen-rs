@@ -5,18 +5,26 @@
 // Changed: clean-room integration-phase code; no original code copied.
 
 //! The wiring bodies of the equivalence engine — the per-port seam
-//! decompositions live in the FAMILY modules (`folders`, `spaces` —
-//! ONE file per family, the review-27 watch plan); this module keeps
-//! the shared delta machinery (the compare helpers + the merge + the
-//! verdict collapse) and re-exports the wiring entries for the
-//! registry dispatch.
+//! decompositions live in the FAMILY modules (`folders`,
+//! `library_sections`, `spaces` — ONE file per family, the review-27
+//! watch plan); this module keeps the shared delta machinery (the
+//! compare helpers + the merge + the verdict collapse) and
+//! re-exports the wiring entries for the registry dispatch.
 
 mod folders;
+mod library_sections;
 mod spaces;
 
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,
     wire_style_cleanup, wire_update_folder_icon,
+};
+pub(super) use library_sections::{
+    wire_boosts_on_search_changed, wire_downloads_on_download_batch_ended,
+    wire_downloads_on_download_changed, wire_downloads_on_filters_changed,
+    wire_downloads_on_search_changed, wire_downloads_schedule_update,
+    wire_history_on_search_changed, wire_history_reset_and_fetch, wire_media_on_filters_changed,
+    wire_space_routing_on_search_changed,
 };
 pub(super) use spaces::{
     wire_blend_colors, wire_color_harmonies, wire_color_to_rgb, wire_composite_over_underlay,

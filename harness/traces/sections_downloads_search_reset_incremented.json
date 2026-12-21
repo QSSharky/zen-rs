@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_downloads_search_reset_incremented",
+  "port": "downloads_on_search_changed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:126-129 (Q1534); probe P2 witness — from an INCREMENTED limit (200, past the page size) back to 100: the reset is TOTAL, NOT the scrolled-to-end increment",
+  "facts": {},
+  "call": {
+    "state": {
+      "limit": 200
+    }
+  },
+  "expected": {
+    "result": {
+      "limit": 100
+    },
+    "seam_calls": 1
+  }
+}

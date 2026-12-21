@@ -1,0 +1,12 @@
+{
+  "scenario": "sections_space_routing_dispatch",
+  "port": "space_routing_on_search_changed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:76-78 (Q1685); the IDENTICAL-SHAPE twin of the boosts handler (probe P1 twin distinctness — its own binary); ONE dispatch, null result",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "seam_calls": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "scenario": "sections_downloads_batch_ended_flips",
+  "port": "downloads_on_download_batch_ended",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:150-154 (Q1538); probe P1 — from in_batch TRUE: BOTH TOTAL flips (#inBatch false + #loaded true) THEN ONE requestUpdate; the incoming slot UNTOUCHED (D1 pure transition)",
+  "facts": {},
+  "call": {
+    "state": {
+      "in_batch": true,
+      "loaded": false
+    }
+  },
+  "expected": {
+    "result": {
+      "in_batch": false,
+      "loaded": true
+    },
+    "seam_calls": 1
+  }
+}

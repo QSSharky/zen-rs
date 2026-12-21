@@ -332,6 +332,40 @@ left») РАСХОДИТСЯ с кодом (numDots === 1) — записано,
 null x1); бин 142->154 (+2 inline-теста: gate-1 remove +
 dead-leg). Shim-расширений не потребовалось.
 
+## Срез 13 (INTEGRATION-39): library/sections-семья — dispatch-хендлеры
+
+Пятнадцать сценариев — ПЕРВЫЙ срез вне spaces-семьи;
+dispatch-группа library/sections каталога §2 (5 файлов): десять
+портов — boosts Q1513, space-routing Q1685, media Q1633, квинтет
+downloads Q1540/Q1534/Q1535/Q1538/Q1542 и пара history
+Q1602/Q1605. Форма observable: переход состояния плюс счётчик
+действий SectionRecorder (поле seam_calls — форма акцент-среза);
+dispatch-only ноги отвечают null (JS-выражение вычисляется в
+undefined — прецедент B177 D2).
+
+МАРШРУТ: FIXTURE — хендлеры опираются на внутренности Lit-
+элементов (requestUpdate и приватные #-члены), браузерный зонд
+до них не достаёт; секционные префиксы в port-ключах
+разводят коллизии on_search_changed/on_filters_changed
+(по четыре хендлера — разные бинарники). Ожидаемые значения
+сверены по оригиналам (read-only oracle-роль):
+ZenLibraryBoostsSection.mjs :61-63,
+ZenLibrarySpaceRoutingSection.mjs :76-78,
+ZenLibraryMediaSection.mjs :128-130, ZenLibraryDownloadsSection.mjs
+:126-134/:150-154/:166-168/:181-185, ZenLibraryHistorySection.mjs
+:328-330/:359-363; PAGE_SIZE = 100 (ZenLibrarySearchSection.mjs:10).
+
+СВИДЕТЕЛИ: probe P2 — тотальный reset лимита (от 50 и от
+инкрементированного 200 — НЕ scrolled-to-end инкремент); L1
+body-twin (Q1535 зеркалит Q1534 — два хука, одно тело); P1
+комбинации both-flips (in_batch true→false и false→false);
+guard-подавление (in_batch true → НОЛЬ действий); P4
+идемпотентность history-сброса плюс FETCH-шов (recorder
+считает действия). Адаптерный слой 2 подаёт швы
+(SectionRecorder — FACT-RESOLVER-паттерн, прецедент акцент-
+среза). Пятнадцать трасс — все hand-fixture; бин 154->169
+(+2 inline-теста: guard-подавление + history reset-fetch).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -367,6 +401,21 @@ dead-leg). Shim-расширений не потребовалось.
 | folders_update_icon_collapsed_active | update_folder_icon | oracle | match |
 | folders_update_icon_explicit_state | update_folder_icon | oracle | match |
 | folders_update_icon_no_svg | update_folder_icon | oracle | match |
+| sections_boosts_dispatch | boosts_on_search_changed | hand-fixture | match |
+| sections_downloads_batch_ended_flips | downloads_on_download_batch_ended | hand-fixture | match |
+| sections_downloads_batch_ended_idempotent | downloads_on_download_batch_ended | hand-fixture | match |
+| sections_downloads_changed_dispatch | downloads_on_download_changed | hand-fixture | match |
+| sections_downloads_filters_reset_incremented | downloads_on_filters_changed | hand-fixture | match |
+| sections_downloads_filters_reset_twin | downloads_on_filters_changed | hand-fixture | match |
+| sections_downloads_schedule_allowed | downloads_schedule_update | hand-fixture | match |
+| sections_downloads_schedule_suppressed | downloads_schedule_update | hand-fixture | match |
+| sections_downloads_search_reset_from_50 | downloads_on_search_changed | hand-fixture | match |
+| sections_downloads_search_reset_incremented | downloads_on_search_changed | hand-fixture | match |
+| sections_history_delegation | history_on_search_changed | hand-fixture | match |
+| sections_history_reset_fetch | history_reset_and_fetch | hand-fixture | match |
+| sections_history_reset_idempotent | history_reset_and_fetch | hand-fixture | match |
+| sections_media_dispatch | media_on_filters_changed | hand-fixture | match |
+| sections_space_routing_dispatch | space_routing_on_search_changed | hand-fixture | match |
 | spaces_blend_half | blend_colors | oracle | match |
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
@@ -491,4 +540,4 @@ dead-leg). Shim-расширений не потребовалось.
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 154; divergence 0; unsupported 0; total 154
+summary: match 169; divergence 0; unsupported 0; total 169

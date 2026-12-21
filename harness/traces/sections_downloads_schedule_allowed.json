@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_downloads_schedule_allowed",
+  "port": "downloads_schedule_update",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:181-185 (Q1542); probe P2 pass leg — in_batch FALSE -> ONE requestUpdate dispatch",
+  "facts": {},
+  "call": {
+    "state": {
+      "in_batch": false
+    }
+  },
+  "expected": {
+    "result": null,
+    "seam_calls": 1
+  }
+}

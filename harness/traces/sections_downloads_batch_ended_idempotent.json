@@ -1,0 +1,20 @@
+{
+  "scenario": "sections_downloads_batch_ended_idempotent",
+  "port": "downloads_on_download_batch_ended",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:150-154 (Q1538); probe P1 second combo — from in_batch FALSE + loaded FALSE: the in_batch flip is idempotent (false -> false), the loaded flip fires, ONE dispatch",
+  "facts": {},
+  "call": {
+    "state": {
+      "in_batch": false,
+      "loaded": false
+    }
+  },
+  "expected": {
+    "result": {
+      "in_batch": false,
+      "loaded": true
+    },
+    "seam_calls": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "scenario": "sections_media_dispatch",
+  "port": "media_on_filters_changed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:128-130 (Q1633); the dispatch-only variant of the on_filters_changed collision set (base hook Q1662 / downloads limit-reset Q1535 / this media variant / history complex override Q1603 recorded); ONE dispatch, null result",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "seam_calls": 1
+  }
+}

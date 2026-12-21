@@ -1,0 +1,12 @@
+{
+  "scenario": "sections_boosts_dispatch",
+  "port": "boosts_on_search_changed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryBoostsSection.mjs:61-63 (Q1513); the ONE-dispatch witness (probe P1): the JS expression this.requestUpdate() evaluates to undefined -> the result leg is the JSON null; the recorder counts ONE request_update action",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "seam_calls": 1
+  }
+}

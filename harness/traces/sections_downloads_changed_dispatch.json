@@ -1,0 +1,12 @@
+{
+  "scenario": "sections_downloads_changed_dispatch",
+  "port": "downloads_on_download_changed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:166-168 (Q1540); the ONE #scheduleUpdate delegation per change event (probe D2 — undefined -> null result); the guard internals belong to the Q1542 wire (this position injects the seam)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "seam_calls": 1
+  }
+}

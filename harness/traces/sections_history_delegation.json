@@ -1,0 +1,12 @@
+{
+  "scenario": "sections_history_delegation",
+  "port": "history_on_search_changed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:328-330 (Q1602); the ONE #resetAndFetch delegation dispatch (probe P3 — undefined -> null result); the reset internals belong to the Q1605 wire (the delegation target is host-injected)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "seam_calls": 1
+  }
+}

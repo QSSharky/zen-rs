@@ -1801,6 +1801,60 @@ A==B (очередь md5 bdf7704b), сеть, дубли 0 (урок 25 собл
 файлов каталога §2) — первая вне-spaces семья слоя 4; затем
 library (3 швовых файла).
 
+Слой 4 — library/sections-семья: dispatch-хендлеры (2026-12-21, INTEGRATION-39):
+Первой срез вне spaces — dispatch-группа каталога §2 (5
+файлов): десять портов — boosts Q1513 + space-routing Q1685 +
+media Q1633 (dispatch-only), квинтет downloads
+Q1540/Q1534/Q1535/Q1538/Q1542 и пара history Q1602/Q1605.
+Форма observable: переход состояния плюс счётчик действий
+SectionRecorder (поле seam_calls — форма акцент-среза);
+dispatch-only ноги отвечают null (JS-выражение вычисляется в
+undefined — прецедент B177 D2).
+
+МАРШРУТ: FIXTURE — хендлеры опираются на внутренности Lit-
+элементов (requestUpdate, приватные #-члены), браузерный зонд
+до них не достаёт. Port-ключи с секционными префиксами
+(boosts_ / space_routing_ / media_ / downloads_ / history_)
+разводят коллизии on_search_changed/on_filters_changed (по
+четыре хендлера — разные бинарники). Ожидаемые значения
+сверены по оригиналам (read-only): ZenLibraryBoostsSection.mjs
+:61-63, ZenLibrarySpaceRoutingSection.mjs :76-78,
+ZenLibraryMediaSection.mjs :128-130, ZenLibraryDownloadsSection.mjs
+:126-134/:150-154/:166-168/:181-185, ZenLibraryHistorySection.mjs
+:328-330/:359-363; PAGE_SIZE = 100 (ZenLibrarySearchSection.mjs:10).
+
+СВИДЕТЕЛИ: P2 тотальный reset лимита (от 50 и от 200 — НЕ
+инкремент scrolled-to-end); L1 body-twin (Q1535 зеркалит
+Q1534); P1 комбинации both-flips; guard-подавление (in_batch
+true → НОЛЬ действий); P4 идемпотентность плюс FETCH-шов.
+Адаптерный слой 2 подаёт швы (SectionRecorder — FACT-
+RESOLVER-паттерн). Новый wire-файл wirings/library_sections.rs
+(один файл на семью): десять wires + два локальных хелпера
+(seam_count_delta + dispatch_verdict/state_verdict).
+
+Трассы: 15 hand-fixture (dispatch-only x5 + limit-reset x4 +
+batch-end x2 + guard x2 + history x2). БИН 154->169
+(+2 inline: guard-подавление + history reset-fetch). Сьёт:
+11958/0 (+2 inline к базе 11956), bins 1432 (b39_report
+удалён до сьёта). cp 72.24%; очередь md5 13b6c102 —
+inventory +33/-18 (новый файл + wire-строки + перенумерация),
+статусы не тронуты: DONE 1469 / NS 1364 из 2833.
+
+ДОКУМЕНТЫ: EQUIVALENCE.md — «Срез 13» и таблица 169 строк
+(построчная сверка capture с документом: 170/170 строк
+совпало (урок 24); README в harness/record/ без правок —
+fixture-маршрут).
+
+Ворота батча: quick, check 120, clippy 192, eq_op 2, парный
+аудит A==B (очередь md5 13b6c102), сеть, дубли 0 (урок 25:
+эта запись опережает текущий чейн-прогон), оригиналы 0/0 —
+зависимости; прогресс 72.24%; именной бин host_equivalence_tests
+2/2 (169/169 match); deepscan docs+files — новых символов нет.
+
+Дальше — INTEGRATION-40: остаток library/sections-семьи
+(не-dispatch порты: route-форма, render-цепочка, data-хелперы)
+либо library-семья (3 швовых файла) — выбор по скану остатка.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

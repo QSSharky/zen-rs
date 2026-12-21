@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_downloads_filters_reset_incremented",
+  "port": "downloads_on_filters_changed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:131-134 (Q1535); the twin from an incremented limit — the TOTAL reset mirrors the search-changed leg (L1)",
+  "facts": {},
+  "call": {
+    "state": {
+      "limit": 200
+    }
+  },
+  "expected": {
+    "result": {
+      "limit": 100
+    },
+    "seam_calls": 1
+  }
+}
