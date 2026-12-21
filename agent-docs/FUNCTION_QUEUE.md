@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2646 rewritten-rust occurrences (2270 unique names, superset of `compare_progress.py` `Rust=2159).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2665 rewritten-rust occurrences (2285 unique names, superset of `compare_progress.py` `Rust=2174).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -1241,7 +1241,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | Q1584 | visitKey | DONE | src/zen/library/sections/ZenLibraryHistorySection.mjs | 51 | mjs | 1 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/library/sections/history.rs:131 | rewritten-rust/src/zen/library/sections/history.rs:131 | measured | canonical-name-match; equivalence unverified | deps;equivalence | audit_functions.py | body-sim=0.49 | FQ-audit-2026-12-07 | unknown |
 | Q1585 | confirmClear | NOT_STARTED | src/zen/library/sections/ZenLibraryHistorySection.mjs | 65 | mjs | 23 | yes | yes | no | no | unknown | unit+edge+behavioral+security | medium | complex | no | - | 572 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q1586 | clearHistory | NOT_STARTED | src/zen/library/sections/ZenLibraryHistorySection.mjs | 95 | mjs | 19 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | 496 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
-| Q1587 | tabLabel | NOT_STARTED | src/zen/library/sections/ZenLibraryHistorySection.mjs | 119 | mjs | 5 | no | yes | no | no | unknown | unit+edge+behavioral+security | medium | complex | no | - | 554 | - | - | measured | declaration-only; trait declaration without impl body (R3) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
+| Q1587 | tabLabel | NOT_STARTED | src/zen/library/sections/ZenLibraryHistorySection.mjs | 119 | mjs | 5 | no | yes | no | no | unknown | unit+edge+behavioral+security | medium | complex | no | - | 554 | - | - | measured | stub-body; counterparts are mocked/no-op/trivial stubs (R3) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q1588 | render | NOT_STARTED | src/zen/library/sections/ZenLibraryHistorySection.mjs | 125 | mjs | 9 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | 480 | - | - | measured | canonical-name-collision; body-sim=0.68; unique winner is another original; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q1589 | connectedCallback | NOT_STARTED | src/zen/library/sections/ZenLibraryHistorySection.mjs | 158 | mjs | 7 | no | yes | no | no | unknown | unit+edge+behavioral+security | medium | complex | no | - | 556 | - | - | measured | canonical-name-collision; best body-sim=0.26 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q1590 | disconnectedCallback | NOT_STARTED | src/zen/library/sections/ZenLibraryHistorySection.mjs | 166 | mjs | 11 | no | yes | no | no | unknown | unit+edge+behavioral+security | medium | complex | no | - | 562 | - | - | measured | canonical-name-collision; best body-sim=0.40 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
@@ -2755,7 +2755,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | Q3098 | isNotEmptyTab | NOT_STARTED | src/zen/urlbar/ZenUBGlobalActions.sys.mjs | 32 | mjs | 3 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 1264 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q3099 | formatValueSync | DONE | src/zen/urlbar/ZenUBGlobalActions.sys.mjs | 347 | mjs | 3 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/urlbar/urlbar_providers.rs:319 | rewritten-rust/src/zen/urlbar/urlbar_providers.rs:319 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
 | Q3100 | labelFor | DONE | src/zen/urlbar/ZenUBGlobalActions.sys.mjs | 359 | mjs | 10 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/urlbar/urlbar_providers.rs:349 | rewritten-rust/src/zen/urlbar/urlbar_providers.rs:349 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
-| Q3101 | label | NOT_STARTED | src/zen/urlbar/ZenUBGlobalActions.sys.mjs | 384 | mjs | 3 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | 1249 | - | - | measured | declaration-only; trait declaration without impl body (R3) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
+| Q3101 | label | NOT_STARTED | src/zen/urlbar/ZenUBGlobalActions.sys.mjs | 384 | mjs | 3 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | 1249 | - | - | measured | stub-body; counterparts are mocked/no-op/trivial stubs (R3) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q3102 | registerZenUrlbarProviders | DONE | src/zen/urlbar/ZenUBProvider.sys.mjs | 15 | mjs | 10 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/urlbar/urlbar_providers.rs:46 | rewritten-rust/src/zen/urlbar/urlbar_providers.rs:46 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
 | Q3103 | addDataToLazy | DONE | src/zen/urlbar/ZenUBResultsLearner.sys.mjs | 15 | mjs | 5 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/urlbar/urlbar_providers.rs:95 | rewritten-rust/src/zen/urlbar/urlbar_providers.rs:95 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
 | Q3104 | database | DONE | src/zen/urlbar/ZenUBResultsLearner.sys.mjs | 51 | mjs | 3 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/urlbar/results_learner.rs:46 | rewritten-rust/src/zen/urlbar/results_learner.rs:46 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
@@ -2847,7 +2847,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | Q3190 | commit | NOT_STARTED | src/zen/welcome/ZenWelcome.mjs | 877 | mjs | 7 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 1326 | - | - | measured | canonical-name-collision; best body-sim=0.19 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q3191 | render | NOT_STARTED | src/zen/welcome/ZenWelcome.mjs | 890 | mjs | 18 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 1337 | - | - | measured | canonical-name-collision; body-sim=0.21; unique winner is another original; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q3192 | commit | NOT_STARTED | src/zen/welcome/ZenWelcome.mjs | 908 | mjs | 8 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 1328 | - | - | measured | canonical-name-collision; best body-sim=0.26 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
-| Q3193 | render | DONE | src/zen/welcome/ZenWelcome.mjs | 922 | mjs | 1 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/boosts/zap_bar_ops.rs:290 | rewritten-rust/src/zen/boosts/zap_bar_ops.rs:290 | measured | empty-original-mirror; name match; original body carries no tokens (R2) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
+| Q3193 | render | DONE | src/zen/welcome/ZenWelcome.mjs | 922 | mjs | 1 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/host/equivalence/wirings/library.rs:752 | rewritten-rust/src/host/equivalence/wirings/library.rs:752 | measured | empty-original-mirror; name match; original body carries no tokens (R2) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
 | Q3194 | animateInitialStage | NOT_STARTED | src/zen/welcome/ZenWelcome.mjs | 927 | mjs | 60 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 1353 | - | - | measured | stub-body; counterparts are mocked/no-op/trivial stubs (R3) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q3195 | lockWindowSize | DONE | src/zen/welcome/ZenWelcome.mjs | 995 | mjs | 7 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | - | rewritten-rust/src/zen/welcome/startup.rs:250 | rewritten-rust/src/zen/welcome/startup.rs:250 | measured | test-citation; test cites this file:line and imports the name (R4; import-path affinity) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
 | Q3196 | unlockWindowSize | DONE | src/zen/welcome/ZenWelcome.mjs | 1003 | mjs | 6 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | - | rewritten-rust/src/zen/welcome/lib.rs:93 | rewritten-rust/src/zen/welcome/lib.rs:93 | measured | canonical-name-match; equivalence unverified | deps;equivalence | audit_functions.py | body-sim=0.54 | FQ-audit-2026-12-07 | unknown |
@@ -2956,15 +2956,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | actions | actions | rewritten-rust/src/host/dom_facts.rs | 711 | 3 | actions |
 | clear | clear | rewritten-rust/src/host/dom_facts.rs | 716 | 3 | clear |
 | push_action | push_action | rewritten-rust/src/host/dom_facts.rs | 720 | 3 | - |
-| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 147 | 184 | - |
-| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 335 | 16 | - |
-| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 355 | 11 | - |
-| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 373 | 15 | - |
-| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 390 | 3 | - |
-| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 395 | 12 | - |
-| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 409 | 13 | - |
-| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 424 | 10 | - |
-| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 436 | 8 | - |
+| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 154 | 199 | - |
+| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 357 | 16 | - |
+| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 377 | 11 | - |
+| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 395 | 15 | - |
+| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 412 | 3 | - |
+| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 417 | 12 | - |
+| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 431 | 13 | - |
+| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 446 | 10 | - |
+| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 458 | 8 | - |
 | format_report | format_report | rewritten-rust/src/host/equivalence/report.rs | 20 | 37 | - |
 | wire_normalize | wire_normalize | rewritten-rust/src/host/equivalence/wirings/folders.rs | 33 | 42 | - |
 | wire_depth | wire_depth | rewritten-rust/src/host/equivalence/wirings/folders.rs | 80 | 23 | - |
@@ -2983,30 +2983,49 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | update_icon_spec | update_icon_spec | rewritten-rust/src/host/equivalence/wirings/folders.rs | 371 | 16 | - |
 | engine_icon_sets_match_verdict | engine_icon_sets_match_verdict | rewritten-rust/src/host/equivalence/wirings/folders.rs | 389 | 9 | - |
 | engine_icon_sets_divergence_verdict | engine_icon_sets_divergence_verdict | rewritten-rust/src/host/equivalence/wirings/folders.rs | 400 | 16 | - |
-| pure_verdict | pure_verdict | rewritten-rust/src/host/equivalence/wirings/library.rs | 61 | 6 | - |
-| parse_mime_table | parse_mime_table | rewritten-rust/src/host/equivalence/wirings/library.rs | 71 | 3 | - |
-| parse_error_carrier | parse_error_carrier | rewritten-rust/src/host/equivalence/wirings/library.rs | 77 | 10 | - |
-| recorded_has_attribute | recorded_has_attribute | rewritten-rust/src/host/equivalence/wirings/library.rs | 102 | 4 | - |
-| wire_utils_is_library_copy | wire_utils_is_library_copy | rewritten-rust/src/host/equivalence/wirings/library.rs | 118 | 29 | - |
-| wire_utils_download_string | wire_utils_download_string | rewritten-rust/src/host/equivalence/wirings/library.rs | 157 | 27 | - |
-| wire_utils_is_blocked | wire_utils_is_blocked | rewritten-rust/src/host/equivalence/wirings/library.rs | 191 | 5 | - |
-| wire_utils_extension_of | wire_utils_extension_of | rewritten-rust/src/host/equivalence/wirings/library.rs | 203 | 6 | - |
-| wire_utils_content_type_of | wire_utils_content_type_of | rewritten-rust/src/host/equivalence/wirings/library.rs | 219 | 22 | - |
-| wire_utils_media_kind_of | wire_utils_media_kind_of | rewritten-rust/src/host/equivalence/wirings/library.rs | 252 | 22 | - |
-| wire_utils_file_group_of | wire_utils_file_group_of | rewritten-rust/src/host/equivalence/wirings/library.rs | 283 | 22 | - |
-| wire_utils_can_draw_thumbnail | wire_utils_can_draw_thumbnail | rewritten-rust/src/host/equivalence/wirings/library.rs | 313 | 22 | - |
-| wire_utils_blocked_text | wire_utils_blocked_text | rewritten-rust/src/host/equivalence/wirings/library.rs | 347 | 28 | - |
-| wire_utils_join_download_status | wire_utils_join_download_status | rewritten-rust/src/host/equivalence/wirings/library.rs | 390 | 28 | - |
-| wire_utils_can_retry | wire_utils_can_retry | rewritten-rust/src/host/equivalence/wirings/library.rs | 428 | 16 | - |
-| wire_utils_speed_text | wire_utils_speed_text | rewritten-rust/src/host/equivalence/wirings/library.rs | 457 | 30 | - |
-| wire_utils_transfer_text | wire_utils_transfer_text | rewritten-rust/src/host/equivalence/wirings/library.rs | 502 | 54 | - |
-| wire_media_preview_is_open | wire_media_preview_is_open | rewritten-rust/src/host/equivalence/wirings/library.rs | 565 | 11 | - |
-| wire_media_preview_item | wire_media_preview_item | rewritten-rust/src/host/equivalence/wirings/library.rs | 584 | 19 | - |
-| wire_media_preview_fade_out | wire_media_preview_fade_out | rewritten-rust/src/host/equivalence/wirings/library.rs | 614 | 12 | - |
-| wire_media_preview_step | wire_media_preview_step | rewritten-rust/src/host/equivalence/wirings/library.rs | 635 | 28 | - |
-| wire_media_preview_relative_date | wire_media_preview_relative_date | rewritten-rust/src/host/equivalence/wirings/library.rs | 673 | 19 | - |
-| engine_utils_can_draw_thumbnail_exact_set_verdict | engine_utils_can_draw_thumbnail_exact_set_verdict | rewritten-rust/src/host/equivalence/wirings/library.rs | 698 | 17 | - |
-| engine_utils_extension_of_backslash_verdict | engine_utils_extension_of_backslash_verdict | rewritten-rust/src/host/equivalence/wirings/library.rs | 717 | 16 | - |
+| pure_verdict | pure_verdict | rewritten-rust/src/host/equivalence/wirings/library.rs | 91 | 6 | - |
+| parse_mime_table | parse_mime_table | rewritten-rust/src/host/equivalence/wirings/library.rs | 101 | 3 | - |
+| parse_error_carrier | parse_error_carrier | rewritten-rust/src/host/equivalence/wirings/library.rs | 107 | 10 | - |
+| recorded_has_attribute | recorded_has_attribute | rewritten-rust/src/host/equivalence/wirings/library.rs | 132 | 4 | - |
+| wire_utils_is_library_copy | wire_utils_is_library_copy | rewritten-rust/src/host/equivalence/wirings/library.rs | 148 | 29 | - |
+| wire_utils_download_string | wire_utils_download_string | rewritten-rust/src/host/equivalence/wirings/library.rs | 187 | 27 | - |
+| wire_utils_is_blocked | wire_utils_is_blocked | rewritten-rust/src/host/equivalence/wirings/library.rs | 221 | 5 | - |
+| wire_utils_extension_of | wire_utils_extension_of | rewritten-rust/src/host/equivalence/wirings/library.rs | 233 | 6 | - |
+| wire_utils_content_type_of | wire_utils_content_type_of | rewritten-rust/src/host/equivalence/wirings/library.rs | 249 | 22 | - |
+| wire_utils_media_kind_of | wire_utils_media_kind_of | rewritten-rust/src/host/equivalence/wirings/library.rs | 282 | 22 | - |
+| wire_utils_file_group_of | wire_utils_file_group_of | rewritten-rust/src/host/equivalence/wirings/library.rs | 313 | 22 | - |
+| wire_utils_can_draw_thumbnail | wire_utils_can_draw_thumbnail | rewritten-rust/src/host/equivalence/wirings/library.rs | 343 | 22 | - |
+| wire_utils_blocked_text | wire_utils_blocked_text | rewritten-rust/src/host/equivalence/wirings/library.rs | 377 | 28 | - |
+| wire_utils_join_download_status | wire_utils_join_download_status | rewritten-rust/src/host/equivalence/wirings/library.rs | 420 | 28 | - |
+| wire_utils_can_retry | wire_utils_can_retry | rewritten-rust/src/host/equivalence/wirings/library.rs | 458 | 16 | - |
+| wire_utils_speed_text | wire_utils_speed_text | rewritten-rust/src/host/equivalence/wirings/library.rs | 487 | 30 | - |
+| wire_utils_transfer_text | wire_utils_transfer_text | rewritten-rust/src/host/equivalence/wirings/library.rs | 532 | 54 | - |
+| wire_media_preview_is_open | wire_media_preview_is_open | rewritten-rust/src/host/equivalence/wirings/library.rs | 595 | 11 | - |
+| wire_media_preview_item | wire_media_preview_item | rewritten-rust/src/host/equivalence/wirings/library.rs | 614 | 19 | - |
+| wire_media_preview_fade_out | wire_media_preview_fade_out | rewritten-rust/src/host/equivalence/wirings/library.rs | 644 | 12 | - |
+| wire_media_preview_step | wire_media_preview_step | rewritten-rust/src/host/equivalence/wirings/library.rs | 665 | 28 | - |
+| wire_media_preview_relative_date | wire_media_preview_relative_date | rewritten-rust/src/host/equivalence/wirings/library.rs | 703 | 19 | - |
+| id | id | rewritten-rust/src/host/equivalence/wirings/library.rs | 740 | 4 | - |
+| label | label | rewritten-rust/src/host/equivalence/wirings/library.rs | 744 | 4 | label |
+| tab_label | tab_label | rewritten-rust/src/host/equivalence/wirings/library.rs | 748 | 4 | tab_label |
+| render | render | rewritten-rust/src/host/equivalence/wirings/library.rs | 752 | 4 | render |
+| wire_zen_library_active_section | wire_zen_library_active_section | rewritten-rust/src/host/equivalence/wirings/library.rs | 765 | 18 | - |
+| wire_zen_library_active_tab | wire_zen_library_active_tab | rewritten-rust/src/host/equivalence/wirings/library.rs | 788 | 7 | - |
+| wire_zen_library_library_progress | wire_zen_library_library_progress | rewritten-rust/src/host/equivalence/wirings/library.rs | 804 | 24 | - |
+| wire_zen_library_library_on_right | wire_zen_library_library_on_right | rewritten-rust/src/host/equivalence/wirings/library.rs | 839 | 22 | - |
+| wire_zen_library_open_progress | wire_zen_library_open_progress | rewritten-rust/src/host/equivalence/wirings/library.rs | 868 | 10 | - |
+| wire_zen_library_has_adopted_buttons | wire_zen_library_has_adopted_buttons | rewritten-rust/src/host/equivalence/wirings/library.rs | 886 | 18 | - |
+| wire_zen_library_create_render_root | wire_zen_library_create_render_root | rewritten-rust/src/host/equivalence/wirings/library.rs | 912 | 8 | - |
+| wire_zen_library_is_library_open | wire_zen_library_is_library_open | rewritten-rust/src/host/equivalence/wirings/library.rs | 930 | 22 | - |
+| wire_zen_library_is_library_slightly_open | wire_zen_library_is_library_slightly_open | rewritten-rust/src/host/equivalence/wirings/library.rs | 961 | 24 | - |
+| wire_zen_library_hidden_tabs | wire_zen_library_hidden_tabs | rewritten-rust/src/host/equivalence/wirings/library.rs | 994 | 15 | - |
+| wire_zen_library_rail_sections | wire_zen_library_rail_sections | rewritten-rust/src/host/equivalence/wirings/library.rs | 1017 | 26 | - |
+| wire_zen_library_toggle_customizing | wire_zen_library_toggle_customizing | rewritten-rust/src/host/equivalence/wirings/library.rs | 1051 | 30 | - |
+| wire_zen_library_is_hidden | wire_zen_library_is_hidden | rewritten-rust/src/host/equivalence/wirings/library.rs | 1088 | 20 | - |
+| wire_zen_library_is_compact_mode | wire_zen_library_is_compact_mode | rewritten-rust/src/host/equivalence/wirings/library.rs | 1116 | 23 | - |
+| wire_zen_library_covers_window_buttons | wire_zen_library_covers_window_buttons | rewritten-rust/src/host/equivalence/wirings/library.rs | 1146 | 20 | - |
+| engine_utils_can_draw_thumbnail_exact_set_verdict | engine_utils_can_draw_thumbnail_exact_set_verdict | rewritten-rust/src/host/equivalence/wirings/library.rs | 1174 | 17 | - |
+| engine_utils_extension_of_backslash_verdict | engine_utils_extension_of_backslash_verdict | rewritten-rust/src/host/equivalence/wirings/library.rs | 1193 | 16 | - |
 | seam_count_delta | seam_count_delta | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 174 | 7 | - |
 | dispatch_verdict | dispatch_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 186 | 7 | - |
 | state_verdict | state_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 197 | 7 | - |
@@ -3130,15 +3149,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | engine_sections_media_shown_inert_folder_verdict | engine_sections_media_shown_inert_folder_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 2781 | 28 | - |
 | engine_sections_downloads_render_progress_ring_negative_half_verdict | engine_sections_downloads_render_progress_ring_negative_half_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 2811 | 37 | - |
 | engine_sections_history_render_visits_preepoch_key_verdict | engine_sections_history_render_visits_preepoch_key_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 2850 | 21 | - |
-| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 103 | 7 | - |
-| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 114 | 7 | - |
-| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 125 | 7 | - |
-| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 136 | 7 | - |
-| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 150 | 7 | - |
-| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 164 | 8 | - |
-| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 176 | 6 | - |
-| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 193 | 7 | - |
-| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 203 | 3 | - |
+| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 110 | 7 | - |
+| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 121 | 7 | - |
+| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 132 | 7 | - |
+| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 143 | 7 | - |
+| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 157 | 7 | - |
+| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 171 | 8 | - |
+| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 183 | 6 | - |
+| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 200 | 7 | - |
+| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 210 | 3 | - |
 | pure_verdict | pure_verdict | rewritten-rust/src/host/equivalence/wirings/search.rs | 44 | 6 | - |
 | click_json | click_json | rewritten-rust/src/host/equivalence/wirings/search.rs | 54 | 11 | - |
 | chip_render_json | chip_render_json | rewritten-rust/src/host/equivalence/wirings/search.rs | 69 | 8 | - |
@@ -6079,7 +6098,7 @@ NOT STARTED sorted by keys `module(directory under src/, alphabetical)→rewrite
 | 551 | Q1708 | renderForm | src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:376 | 65 | no | no | no | - | canonical-name-miss; absence not proven |
 | 552 | Q1622 | renderVisit | src/zen/library/sections/ZenLibraryHistorySection.mjs:660 | 71 | no | no | no | - | canonical-name-miss; absence not proven |
 | 553 | Q1582 | renderDownload | src/zen/library/sections/ZenLibraryDownloadsSection.mjs:732 | 74 | yes | no | no | - | canonical-name-miss; absence not proven |
-| 554 | Q1587 | tabLabel | src/zen/library/sections/ZenLibraryHistorySection.mjs:119 | 5 | no | yes | no | - | declaration-only; trait declaration without impl body (R3) |
+| 554 | Q1587 | tabLabel | src/zen/library/sections/ZenLibraryHistorySection.mjs:119 | 5 | no | yes | no | - | stub-body; counterparts are mocked/no-op/trivial stubs (R3) |
 | 555 | Q1510 | connectedCallback | src/zen/library/sections/ZenLibraryBoostsSection.mjs:39 | 6 | no | yes | no | - | canonical-name-collision; best body-sim=0.34 < 0.60; attribution unconfirmed |
 | 556 | Q1589 | connectedCallback | src/zen/library/sections/ZenLibraryHistorySection.mjs:158 | 7 | no | yes | no | - | canonical-name-collision; best body-sim=0.26 < 0.60; attribution unconfirmed |
 | 557 | Q1594 | hostOf | src/zen/library/sections/ZenLibraryHistorySection.mjs:232 | 7 | no | yes | no | - | canonical-name-miss; absence not proven |
@@ -6774,7 +6793,7 @@ NOT STARTED sorted by keys `module(directory under src/, alphabetical)→rewrite
 | 1246 | Q3041 | loadZenTokens | src/zen/tokens/tokens.mjs:34 | 44 | no | no | no | - | canonical-name-miss; absence not proven |
 | 1247 | Q3069 | filter | src/zen/urlbar/ZenSiteDataPanel.sys.mjs:510 | 3 | no | no | yes | - | canonical-name-collision; best body-sim=0.16 < 0.60; attribution unconfirmed |
 | 1248 | Q3083 | type | src/zen/urlbar/ZenUBActionsProvider.sys.mjs:150 | 3 | no | no | yes | - | canonical-name-miss; absence not proven |
-| 1249 | Q3101 | label | src/zen/urlbar/ZenUBGlobalActions.sys.mjs:384 | 3 | no | no | yes | - | declaration-only; trait declaration without impl body (R3) |
+| 1249 | Q3101 | label | src/zen/urlbar/ZenUBGlobalActions.sys.mjs:384 | 3 | no | no | yes | - | stub-body; counterparts are mocked/no-op/trivial stubs (R3) |
 | 1250 | Q3110 | name | src/zen/urlbar/ZenUBSidebarProvider.sys.mjs:26 | 3 | no | no | yes | - | canonical-name-collision; body-sim=0.65 >= 0.60; unique winner cites another original file; attribution unconfirmed (R4 cross-file guard, B190) |
 | 1251 | Q3111 | type | src/zen/urlbar/ZenUBSidebarProvider.sys.mjs:33 | 3 | no | no | yes | - | canonical-name-miss; absence not proven |
 | 1252 | Q3122 | isOwner | src/zen/urlbar/ZenUrlbarController.mjs:70 | 3 | no | no | yes | - | canonical-name-collision; body-sim=0.80 >= 0.60; unique winner cites another original file; attribution unconfirmed (R4 cross-file guard, B190) |

@@ -1,0 +1,13 @@
+{
+  "scenario": "zen_library_create_render_root_default",
+  "port": "zen_library_create_render_root",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:845-847 (Q1377; the FILE marker says Q1067 but the QUEUE canon says Q1377 \u2014 the recorded discrepancy class (the Q1067 row is the ZenDragAndDrop.js animateElement, NOT_STARTED)); the IDENTITY return this \u2014 the observable is the carrier id (the default witness)",
+  "facts": {},
+  "call": {
+    "library_id": "zen-library"
+  },
+  "expected": {
+    "result": "zen-library"
+  }
+}

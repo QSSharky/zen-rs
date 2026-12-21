@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_is_hidden_hide",
+  "port": "zen_library_is_hidden",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:210-213 (Q1342); the HIDE leg \u2014 the same order rides the negation",
+  "facts": {},
+  "call": {
+    "hidden": true,
+    "value": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "request_update"
+    ]
+  }
+}

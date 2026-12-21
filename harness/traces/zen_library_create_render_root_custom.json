@@ -1,0 +1,13 @@
+{
+  "scenario": "zen_library_create_render_root_custom",
+  "port": "zen_library_create_render_root",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:845-847 (Q1377; the FILE marker says Q1067 but the QUEUE canon says Q1377 \u2014 the recorded discrepancy class (the Q1067 row is the ZenDragAndDrop.js animateElement, NOT_STARTED)); the second witness \u2014 the identity self-return",
+  "facts": {},
+  "call": {
+    "library_id": "custom-root"
+  },
+  "expected": {
+    "result": "custom-root"
+  }
+}

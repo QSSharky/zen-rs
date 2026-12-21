@@ -1,0 +1,16 @@
+{
+  "scenario": "zen_library_rail_sections_empty",
+  "port": "zen_library_rail_sections",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:137-142 (Q1333); the EMPTY-slice leg \u2014 no legs at all",
+  "facts": {},
+  "call": {
+    "customizing": false,
+    "sections": [],
+    "hidden": []
+  },
+  "expected": {
+    "result": [],
+    "legs": []
+  }
+}

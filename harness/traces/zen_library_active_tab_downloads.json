@@ -1,0 +1,13 @@
+{
+  "scenario": "zen_library_active_tab_downloads",
+  "port": "zen_library_active_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:225-227 (Q1344; the port doc cites FUNCTIONS.md \u2014 no FILE marker); the plain field read; the setter (js:215 \u2014 the QUEUE Q1343 row) is NOT_STARTED",
+  "facts": {},
+  "call": {
+    "active_tab": "downloads"
+  },
+  "expected": {
+    "result": "downloads"
+  }
+}

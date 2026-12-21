@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_is_library_open_true",
+  "port": "zen_library_is_library_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:181-184 (Q1336; the B188 marker matches); the PRESENT-true leg \u2014 the #isOpen field read (probe IO1)",
+  "facts": {},
+  "call": {
+    "instance_present": true,
+    "is_open_answer": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "is_open"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_active_section_hit",
+  "port": "zen_library_active_section",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:229-231 (Q1345; the FILE marker says Q1047 but the QUEUE canon says Q1345 \u2014 the recorded discrepancy class (the Q1047 row is the ZenDragAndDrop.js handle_spaceIconDragOver, NOT_STARTED)); the plain map lookup this.zenLibrarySections[this.activeTab] \u2014 the hit answers the section id (the stub witness)",
+  "facts": {},
+  "call": {
+    "active_tab": "downloads",
+    "sections": [
+      "downloads",
+      "history"
+    ]
+  },
+  "expected": {
+    "result": "downloads"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scenario": "zen_library_covers_window_buttons_styled_right_not_compact",
+  "port": "zen_library_covers_window_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:319-324 (Q1351); the STYLED-RIGHT leg \u2014 the compact seam runs and answers false (covers true)",
+  "facts": {},
+  "call": {
+    "is_windows_styled_buttons": true,
+    "library_on_right": true,
+    "is_compact_answer": false
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "is_compact_mode"
+    ]
+  }
+}

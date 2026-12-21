@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_is_library_open_false",
+  "port": "zen_library_is_library_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:181-184 (Q1336; the B188 marker matches); the PRESENT-false leg \u2014 Some(false) rides the false (THE asymmetry pin: false here vs None absent)",
+  "facts": {},
+  "call": {
+    "instance_present": true,
+    "is_open_answer": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "is_open"
+    ]
+  }
+}

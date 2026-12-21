@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_is_library_slightly_open_zero",
+  "port": "zen_library_is_library_slightly_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:186-189 (Q1337; the B188 marker matches); the ZERO leg \u2014 0.0 > 0.001 is false (probe SO2)",
+  "facts": {},
+  "call": {
+    "instance_present": true,
+    "open_progress_answer": 0.0
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "open_progress"
+    ]
+  }
+}

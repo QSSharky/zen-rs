@@ -1,0 +1,18 @@
+{
+  "scenario": "zen_library_toggle_customizing_on_button",
+  "port": "zen_library_toggle_customizing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:144-150 (Q1334; the B171 private #member); the ON-flip leg \u2014 the flip happens FIRST (probe P3 order witness), the element toggle with the VERBATIM \u00abcustomizing\u00bb literal, then the button leg with the VERBATIM \u00abchecked\u00bb (both see the NEW value)",
+  "facts": {},
+  "call": {
+    "customizing": false,
+    "customize_button": 77
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "toggle_attribute:customizing|true",
+      "button_toggle:77|checked|true"
+    ]
+  }
+}

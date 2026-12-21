@@ -1,0 +1,19 @@
+{
+  "scenario": "zen_library_hidden_tabs_trim_filter",
+  "port": "zen_library_hidden_tabs",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:126-134 (Q1332); the TRIM-FILTER leg \u2014 the per-part trim + the falsy-filter (the empty string after trim is the only falsy one; probe P1)",
+  "facts": {},
+  "call": {
+    "pref_answer": " a , , b "
+  },
+  "expected": {
+    "result": [
+      "a",
+      "b"
+    ],
+    "legs": [
+      "get_string_pref:zen.library.hidden-tabs|"
+    ]
+  }
+}

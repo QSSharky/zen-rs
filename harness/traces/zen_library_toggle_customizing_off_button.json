@@ -1,0 +1,18 @@
+{
+  "scenario": "zen_library_toggle_customizing_off_button",
+  "port": "zen_library_toggle_customizing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:144-150 (Q1334); the OFF-flip leg \u2014 the negation rides both toggles",
+  "facts": {},
+  "call": {
+    "customizing": true,
+    "customize_button": 77
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "toggle_attribute:customizing|false",
+      "button_toggle:77|checked|false"
+    ]
+  }
+}

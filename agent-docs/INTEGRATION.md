@@ -2618,11 +2618,91 @@ b344 TF1-TF7 + FC1-FC9 + TB1-TB7, пин L2.
 новых хелпера). Статусы очереди без движений (DONE 1469 /
 NS 1364 из 2833).
 
-Дальше — INTEGRATION-52: остатки library-каталога —
-ZenLibrary.mjs (32 DONE — zen_library.rs/library_ops.rs/
-lazy-геттеры/toggle_tab_hidden.rs) либо SpacesSection
-(39 DONE — spaces.rs 41 pub fn + spaces_lifecycle.rs)
-либо DragAndDrop (2 DONE) — выбор по скану швов тел.
+Слой 4 — ZenLibrary.mjs, слайс A (2026-12-21, INTEGRATION-52):
+семья главного элемента library — пятнадцать
+аксессор/state-портов; слайс wirings-файла library.rs
+(library-каталог — прецедент utils b45 + media_preview
+b48); сорок три трассы hand-fixture; бин 473->516; 189
+dispatch-арм.
+
+СРЕЗ: читатели carrier-а (activeSection Q1345 — map-lookup
+со стаб-свидетелем trait-карты + activeTab Q1344 +
+openProgress Q1346 + hasAdoptedButtons Q1348 — presence-
+тест + createRenderRoot Q1377 — identity self-return) +
+статическая четвёрка геттеров (isLibraryOpen Q1336 +
+isLibrarySlightlyOpen Q1337 + libraryProgress Q1338 +
+libraryOnRight Q1339 — шаблон instance-Option + шов
+читателя поля; АСИММЕТРИЯ ОТСУТСТВИЯ: None против
+принудительного false; порог 0.001 строгий) + конвейер
+скрытых табов hiddenTabs Q1332 (split-trim-filter-dedup,
+VERBATIM-имя префа) + фильтр рельса railSections Q1333
+(||-шорткат убивает ПРАВУЮ часть предиката ЦЕЛИКОМ) +
+переключатель toggleCustomizing Q1334 (flip ПЕРВЫЙ +
+опциональная нога кнопки) + сеттер isHidden Q1342
+(requestUpdate ПЕРВЫЙ) + цепочка isCompactMode Q1350
+(&& и || шорткаты) + ветка coversWindowButtons Q1351
+(&&-шорткат перед швом компактности).
+
+КОД: wirings/library.rs — пятнадцать wires + StubSection
+(хост-свидетель trait-карты carrier-а — паттерн
+tests/zen_library_active_section_tests.rs); десять портов
+со швами — ЛОКАЛЬНЫЙ RefCell-лог (прецедент b47); пять
+PURE. Регистрация: use-блок library + импорт + 15 арм.
+
+РАСХОЖДЕНИЯ ЗАПИСАНЫ: ранние маркеры файла
+Q1040/Q1041/Q1047/Q1048/Q1050/Q1067 — строки
+ZenDragAndDrop.js NOT_STARTED против канона очереди
+Q1338/Q1339/Q1345/Q1346/Q1348/Q1377 (класс b45);
+сеттеры activeTab/openProgress (Q1343/Q1347) —
+NOT_STARTED (слой 5); инстанс-твин libraryOnRight js:304
+(Q1349) и rubberBand js:705 (Q1369) живут в
+spaces/add_swipe.rs — вне слайса.
+
+УРОК (третье подтверждение b46/b49): целевой прогон ДО
+документов поймал ДВЕ дивергенции ОЖИДАЕМОЙ стороны —
+(1) guard-трассы covers_window_buttons без инертного факта
+ответа шва (wire парсит безусловно — прецедент b50:
+факты на всех трассах); (2) ||-шорткат rail_sections
+убивает ОБЕ ноги (id-нога — аргумент hidden_contains).
+Обе правки — в генераторе, до документов.
+
+УРОК 2 (аудит-ловушка гейтов): host trait-witness стаб
+(StubSection) без маркера «// Mocked» поймал ФИКТИВНЫЙ
+флип очереди — аудит сканирует src/ как текст и сматчил
+метод `label` стаба с очередную строку Q3101
+(ZenUBGlobalActions.sys.mjs:384, NS) → DONE + сдвинул
+sort-колонку 116 NS-строк (нумерация позиций среди
+NOT_STARTED — флип выбивает строку из пула). Лечение —
+маркер «// Mocked» в телах всех четырёх методов
+(прецедент little_window lib.rs): stub_marked →
+безусловное исключение из real_matches → NS stub-body
+(R3). Фикс — до чейна; sort-колонка восстановлена
+побайтово, статусы 1469/1364. Остаточный шум записан:
+Q3193 render — R2-путь (empty-original) игнорирует
+маркер, статус DONE стабилен, переехала атрибуция
+(zap_bar_ops.rs → library.rs); note-ши Q1587/Q3101
+(declaration-only → stub-body — стаб теперь существует
+и помечен).
+
+Оригиналы сверены (oracle-роль read-only): :126-150 +
+:181-197 + :210-235 + :300-324 + :845-847. Свидетели:
+пробы b188 IO/SO, пробы P1-P6, ранний архив B005-B027.
+Целевой прогон: НОЛЬ дивергенций после правок генератора
+(2/2, 516/516 match). Сьёт: итог 11970/0 — дельта 0 к b51;
+бинов 1432 (новых тест-бинов нет). cp —
+СВЕЖИЙ замер 81.88% (2174/2655; +15 уникальных имён —
+пятнадцать wires). Статусы очереди без движений (DONE
+1469 / NS 1364 из 2833).
+
+Дальше — INTEGRATION-53: ZenLibrary.mjs слайс B —
+пятнадцать портов (animate Q1364 / close Q1365 /
+readySwipeOpenLibrary Q1366 / swipeAnimationEnd Q1372 /
+focusActiveSection Q1381 / onTabOpen Q1385 /
+keepOpenWhile Q1386 / firstUpdated Q1388 + library_ops
+restoreWindowButtons Q1356 / stopSwipe Q1371 /
+tellSection Q1391 / updateMountedSections Q1392 +
+toggleTabHidden Q1335 + defineLazyGetter Q1329/Q1330 —
+два lazy-геттера).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

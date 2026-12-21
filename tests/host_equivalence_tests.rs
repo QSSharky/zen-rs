@@ -184,7 +184,22 @@ fn recorded_traces_all_match() {
     // reused); the R2 empty-original-mirror class rides the
     // three empty-base hooks; the expected side is verified
     // against the ZenLibrarySearchSection.mjs bodies and the
-    // port mirrors) + the oracle
+    // port mirrors); INTEGRATION-52: the ZenLibrary.mjs slice A
+    // x43 fixture legs — the library main-element family:
+    // activeSection Q1345 x2 + activeTab Q1344 x2 +
+    // libraryProgress Q1338 x2 + libraryOnRight Q1339 x2 +
+    // openProgress Q1346 x2 + hasAdoptedButtons Q1348 x2 +
+    // createRenderRoot Q1377 x2 + isLibraryOpen Q1336 x3 +
+    // isLibrarySlightlyOpen Q1337 x4 + hiddenTabs Q1332 x4 +
+    // railSections Q1333 x4 + toggleCustomizing Q1334 x3 +
+    // isHidden Q1342 x2 + isCompactMode Q1350 x4 +
+    // coversWindowButtons Q1351 x5 (the result + `legs`
+    // observables — the early FILE markers Q1040/Q1041/
+    // Q1047/Q1048/Q1050/Q1067 ride the ZenDragAndDrop.js
+    // NOT_STARTED rows vs QUEUE-canon Q1338/Q1339/Q1345/
+    // Q1346/Q1348/Q1377 recorded (the b45 class reused);
+    // the expected side is verified against the
+    // ZenLibrary.mjs bodies and the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -207,8 +222,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        473,
-        "the recorded slice covers four hundred seventy-three scenarios"
+        516,
+        "the recorded slice covers five hundred sixteen scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -231,7 +246,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 473; divergence 0; unsupported 0; total 473"),
+        report.contains("summary: match 516; divergence 0; unsupported 0; total 516"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,32 @@
+{
+  "scenario": "zen_library_rail_sections_filter",
+  "port": "zen_library_rail_sections",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:137-142 (Q1333; the B171 private #member); the FILTER leg \u2014 the hidden set (the Q1332 result host-wired into hidden_contains) prunes the slice; the per-section legs witness the order (probe P2)",
+  "facts": {},
+  "call": {
+    "customizing": false,
+    "sections": [
+      "a",
+      "b",
+      "c"
+    ],
+    "hidden": [
+      "b"
+    ]
+  },
+  "expected": {
+    "result": [
+      "a",
+      "c"
+    ],
+    "legs": [
+      "section_id:a",
+      "hidden_has:a",
+      "section_id:b",
+      "hidden_has:b",
+      "section_id:c",
+      "hidden_has:c"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_is_hidden_show",
+  "port": "zen_library_is_hidden",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:210-213 (Q1342; the marker matches); the SHOW leg \u2014 the requestUpdate() seam runs FIRST (probe P4 order witness), then the hidden field takes the value",
+  "facts": {},
+  "call": {
+    "hidden": false,
+    "value": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "request_update"
+    ]
+  }
+}

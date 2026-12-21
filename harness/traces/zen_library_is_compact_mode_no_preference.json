@@ -1,0 +1,16 @@
+{
+  "scenario": "zen_library_is_compact_mode_no_preference",
+  "port": "zen_library_is_compact_mode",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:308-314 (Q1350; the B171 private #member); the NO-PREFERENCE leg \u2014 the && SHORT-CIRCUITS (the prefs NEVER read \u2014 probe P5 witness)",
+  "facts": {},
+  "call": {
+    "manager_preference": false,
+    "hide_tabbar_answer": false,
+    "single_toolbar_answer": false
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

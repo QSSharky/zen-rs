@@ -1,0 +1,23 @@
+{
+  "scenario": "zen_library_rail_sections_all_hidden",
+  "port": "zen_library_rail_sections",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:137-142 (Q1333); the ALL-HIDDEN leg \u2014 the single section prunes to the empty slice",
+  "facts": {},
+  "call": {
+    "customizing": false,
+    "sections": [
+      "a"
+    ],
+    "hidden": [
+      "a"
+    ]
+  },
+  "expected": {
+    "result": [],
+    "legs": [
+      "section_id:a",
+      "hidden_has:a"
+    ]
+  }
+}

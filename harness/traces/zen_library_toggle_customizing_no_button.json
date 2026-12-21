@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_toggle_customizing_no_button",
+  "port": "zen_library_toggle_customizing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:144-150 (Q1334); the NO-BUTTON leg \u2014 the optional button leg NEVER runs (None = null; probe P3)",
+  "facts": {},
+  "call": {
+    "customizing": false,
+    "customize_button": null
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "toggle_attribute:customizing|true"
+    ]
+  }
+}

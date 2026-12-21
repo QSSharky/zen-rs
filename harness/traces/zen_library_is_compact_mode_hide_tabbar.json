@@ -1,0 +1,18 @@
+{
+  "scenario": "zen_library_is_compact_mode_hide_tabbar",
+  "port": "zen_library_is_compact_mode",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:308-314 (Q1350); the HIDE-TABBAR leg \u2014 the || SHORT-CIRCUITS (single-toolbar NEVER read \u2014 probe P5 witness); both pref-name literals VERBATIM",
+  "facts": {},
+  "call": {
+    "manager_preference": true,
+    "hide_tabbar_answer": true,
+    "single_toolbar_answer": false
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "get_bool_pref:zen.view.compact.hide-tabbar"
+    ]
+  }
+}

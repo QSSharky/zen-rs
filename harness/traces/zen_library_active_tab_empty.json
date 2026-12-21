@@ -1,0 +1,13 @@
+{
+  "scenario": "zen_library_active_tab_empty",
+  "port": "zen_library_active_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:225-227 (Q1344); the EMPTY-tab leg \u2014 the init value rides the read",
+  "facts": {},
+  "call": {
+    "active_tab": ""
+  },
+  "expected": {
+    "result": ""
+  }
+}

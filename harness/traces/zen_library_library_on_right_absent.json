@@ -1,0 +1,15 @@
+{
+  "scenario": "zen_library_library_on_right_absent",
+  "port": "zen_library_library_on_right",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:195-197 (Q1339; the FILE marker says Q1041 but the QUEUE canon says Q1339 \u2014 the recorded discrepancy class (the Q1041 row is the ZenDragAndDrop.js shouldSwitchSpace, NOT_STARTED)); the ABSENT leg \u2014 the `?.` PROPAGATES the absence (None)",
+  "facts": {},
+  "call": {
+    "instance_present": false,
+    "on_right_answer": false
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

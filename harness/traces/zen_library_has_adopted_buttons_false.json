@@ -1,0 +1,13 @@
+{
+  "scenario": "zen_library_has_adopted_buttons_false",
+  "port": "zen_library_has_adopted_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:300-302 (Q1348; the FILE marker says Q1050 but the QUEUE canon says Q1348 \u2014 the recorded discrepancy class (the Q1050 row is the ZenDragAndDrop.js _placeDropIndicator, NOT_STARTED)); the ABSENT leg \u2014 the null init",
+  "facts": {},
+  "call": {
+    "adopted_present": false
+  },
+  "expected": {
+    "result": false
+  }
+}

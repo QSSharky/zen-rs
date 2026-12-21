@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_is_library_slightly_open_above",
+  "port": "zen_library_is_library_slightly_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:186-189 (Q1337; the B188 marker matches); the ABOVE-threshold leg \u2014 0.5 > 0.001 (probe SO1)",
+  "facts": {},
+  "call": {
+    "instance_present": true,
+    "open_progress_answer": 0.5
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "open_progress"
+    ]
+  }
+}

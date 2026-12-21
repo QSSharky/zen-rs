@@ -30,6 +30,13 @@ pub(super) use library::{
     wire_utils_download_string, wire_utils_extension_of, wire_utils_file_group_of,
     wire_utils_is_blocked, wire_utils_is_library_copy, wire_utils_join_download_status,
     wire_utils_media_kind_of, wire_utils_speed_text, wire_utils_transfer_text,
+    wire_zen_library_active_section, wire_zen_library_active_tab,
+    wire_zen_library_covers_window_buttons, wire_zen_library_create_render_root,
+    wire_zen_library_has_adopted_buttons, wire_zen_library_hidden_tabs,
+    wire_zen_library_is_compact_mode, wire_zen_library_is_hidden, wire_zen_library_is_library_open,
+    wire_zen_library_is_library_slightly_open, wire_zen_library_library_on_right,
+    wire_zen_library_library_progress, wire_zen_library_open_progress,
+    wire_zen_library_rail_sections, wire_zen_library_toggle_customizing,
 };
 pub(super) use library_sections::{
     wire_boosts_boost_key, wire_boosts_on_row_click, wire_boosts_on_search_changed,

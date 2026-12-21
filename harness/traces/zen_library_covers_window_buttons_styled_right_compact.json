@@ -1,0 +1,18 @@
+{
+  "scenario": "zen_library_covers_window_buttons_styled_right_compact",
+  "port": "zen_library_covers_window_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:319-324 (Q1351); the STYLED-RIGHT-COMPACT leg \u2014 the compact answer true rides the negation (covers false)",
+  "facts": {},
+  "call": {
+    "is_windows_styled_buttons": true,
+    "library_on_right": true,
+    "is_compact_answer": true
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "is_compact_mode"
+    ]
+  }
+}

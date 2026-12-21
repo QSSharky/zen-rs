@@ -914,6 +914,62 @@ b344 TF1-TF7 + FC1-FC9 + TB1-TB7, архивы.
 
 Тридцать трасс — все hand-fixture; бин 443->473.
 
+## Срез 26 (INTEGRATION-52): ZenLibrary.mjs — слайс A, пятнадцать аксессор/state-портов
+
+Первый слайс семьи главного элемента library — пятнадцать
+портов zen_library.rs (wirings-файл library.rs — слайс
+library-каталога по прецеденту utils b45 + media_preview
+b48): читатели carrier-а (activeSection Q1345 — map-lookup
+со стаб-свидетелем trait-карты + activeTab Q1344 +
+openProgress Q1346 + hasAdoptedButtons Q1348 — presence-тест
++ createRenderRoot Q1377 — identity self-return) +
+статическая четвёрка геттеров (isLibraryOpen Q1336 +
+isLibrarySlightlyOpen Q1337 + libraryProgress Q1338 +
+libraryOnRight Q1339 — шаблон instance-Option +
+field-reader-шов; АСИММЕТРИЯ ОТСУТСТВИЯ: None у
+isLibraryOpen против принудительного false у
+isLibrarySlightlyOpen — UNDEFINED проходит через сравнение;
+порог 0.001 строгий — ровно 0.001 даёт false) + конвейер
+скрытых табов hiddenTabs Q1332 (split-trim-filter-dedup,
+VERBATIM-имя префа) + фильтр рельсовых секций railSections
+Q1333 (||-шорткат убивает ПРАВУЮ часть предиката ЦЕЛИКОМ —
+нога id не срабатывает тоже) + переключатель кастомизации
+toggleCustomizing Q1334 (flip ПЕРВЫЙ + опциональная нога
+кнопки) + сеттер isHidden Q1342 (requestUpdate ПЕРВЫЙ) +
+цепочка компактного режима isCompactMode Q1350 (&& и ||
+шорткаты) + ветка coversWindowButtons Q1351 (&&-шорткат
+перед швом компактности).
+
+Расхождения записаны: ранние маркеры файла
+Q1040/Q1041/Q1047/Q1048/Q1050/Q1067 — строки
+ZenDragAndDrop.js NOT_STARTED против канона очереди
+Q1338/Q1339/Q1345/Q1346/Q1348/Q1377 (класс b45);
+сеттеры activeTab/openProgress (Q1343/Q1347) — NOT_STARTED
+(слой 5); инстанс-твин libraryOnRight js:304 (Q1349) и
+rubberBand js:705 (Q1369) живут в spaces/add_swipe.rs —
+вне этого слайса.
+
+Наблюдаемое: результат и legs на швах (десять портов со
+швами; пять PURE — читатели carrier-а); post-call состояние
+проецируется у переключателя и сеттера; стаб-секция —
+хост-свидетель trait-карты carrier-а. Маршрут:
+hand-fixture — приватные #members за Lit-элементом;
+браузерная проба сюда недостижима. Ожидаемая сторона
+сверена с телами ZenLibrary.mjs (:126-150 + :181-197 +
+:210-235 + :300-324 + :845-847) и зеркалами портов.
+Свидетели: пробы b188 IO/SO, пробы P1-P6, ранний архив
+B005-B027.
+
+УРОК прогона (третье подтверждение b46/b49): целевой прогон
+ДО документов поймал ДВЕ дивергенции ОЖИДАЕМОЙ стороны —
+(1) guard-трассы covers_window_buttons без инертного факта
+compact-ответа (wire парсит безусловно — прецедент b50:
+факты на всех трассах); (2) ||-шорткат rail_sections
+убивает ОБЕ ноги (id-нога — аргумент hidden_contains).
+Обе правки — в генераторе, до документов.
+
+Сорок три трассы — все hand-fixture; бин 473->516.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
@@ -1389,5 +1445,48 @@ b344 TF1-TF7 + FC1-FC9 + TB1-TB7, архивы.
 | widget_schedule_close_once | widget_schedule_close | hand-fixture | match |
 | widget_on_download_batch_starting_flip | widget_on_download_batch_starting | hand-fixture | match |
 | widget_on_download_batch_starting_idempotent | widget_on_download_batch_starting | hand-fixture | match |
+| zen_library_active_section_hit | zen_library_active_section | hand-fixture | match |
+| zen_library_active_section_miss | zen_library_active_section | hand-fixture | match |
+| zen_library_active_tab_downloads | zen_library_active_tab | hand-fixture | match |
+| zen_library_active_tab_empty | zen_library_active_tab | hand-fixture | match |
+| zen_library_covers_window_buttons_not_styled_left | zen_library_covers_window_buttons | hand-fixture | match |
+| zen_library_covers_window_buttons_not_styled_right | zen_library_covers_window_buttons | hand-fixture | match |
+| zen_library_covers_window_buttons_styled_left | zen_library_covers_window_buttons | hand-fixture | match |
+| zen_library_covers_window_buttons_styled_right_compact | zen_library_covers_window_buttons | hand-fixture | match |
+| zen_library_covers_window_buttons_styled_right_not_compact | zen_library_covers_window_buttons | hand-fixture | match |
+| zen_library_create_render_root_custom | zen_library_create_render_root | hand-fixture | match |
+| zen_library_create_render_root_default | zen_library_create_render_root | hand-fixture | match |
+| zen_library_has_adopted_buttons_false | zen_library_has_adopted_buttons | hand-fixture | match |
+| zen_library_has_adopted_buttons_true | zen_library_has_adopted_buttons | hand-fixture | match |
+| zen_library_hidden_tabs_dedup | zen_library_hidden_tabs | hand-fixture | match |
+| zen_library_hidden_tabs_empty | zen_library_hidden_tabs | hand-fixture | match |
+| zen_library_hidden_tabs_plain | zen_library_hidden_tabs | hand-fixture | match |
+| zen_library_hidden_tabs_trim_filter | zen_library_hidden_tabs | hand-fixture | match |
+| zen_library_is_compact_mode_hide_tabbar | zen_library_is_compact_mode | hand-fixture | match |
+| zen_library_is_compact_mode_no_preference | zen_library_is_compact_mode | hand-fixture | match |
+| zen_library_is_compact_mode_none | zen_library_is_compact_mode | hand-fixture | match |
+| zen_library_is_compact_mode_single_toolbar | zen_library_is_compact_mode | hand-fixture | match |
+| zen_library_is_hidden_hide | zen_library_is_hidden | hand-fixture | match |
+| zen_library_is_hidden_show | zen_library_is_hidden | hand-fixture | match |
+| zen_library_is_library_open_absent | zen_library_is_library_open | hand-fixture | match |
+| zen_library_is_library_open_false | zen_library_is_library_open | hand-fixture | match |
+| zen_library_is_library_open_true | zen_library_is_library_open | hand-fixture | match |
+| zen_library_is_library_slightly_open_above | zen_library_is_library_slightly_open | hand-fixture | match |
+| zen_library_is_library_slightly_open_absent | zen_library_is_library_slightly_open | hand-fixture | match |
+| zen_library_is_library_slightly_open_threshold | zen_library_is_library_slightly_open | hand-fixture | match |
+| zen_library_is_library_slightly_open_zero | zen_library_is_library_slightly_open | hand-fixture | match |
+| zen_library_library_on_right_absent | zen_library_library_on_right | hand-fixture | match |
+| zen_library_library_on_right_present | zen_library_library_on_right | hand-fixture | match |
+| zen_library_library_progress_absent | zen_library_library_progress | hand-fixture | match |
+| zen_library_library_progress_present | zen_library_library_progress | hand-fixture | match |
+| zen_library_open_progress_half | zen_library_open_progress | hand-fixture | match |
+| zen_library_open_progress_zero | zen_library_open_progress | hand-fixture | match |
+| zen_library_rail_sections_all_hidden | zen_library_rail_sections | hand-fixture | match |
+| zen_library_rail_sections_customizing | zen_library_rail_sections | hand-fixture | match |
+| zen_library_rail_sections_empty | zen_library_rail_sections | hand-fixture | match |
+| zen_library_rail_sections_filter | zen_library_rail_sections | hand-fixture | match |
+| zen_library_toggle_customizing_no_button | zen_library_toggle_customizing | hand-fixture | match |
+| zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
+| zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 473; divergence 0; unsupported 0; total 473
+summary: match 516; divergence 0; unsupported 0; total 516

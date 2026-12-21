@@ -1,0 +1,19 @@
+{
+  "scenario": "zen_library_is_compact_mode_none",
+  "port": "zen_library_is_compact_mode",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:308-314 (Q1350); the NONE leg \u2014 both prefs false",
+  "facts": {},
+  "call": {
+    "manager_preference": true,
+    "hide_tabbar_answer": false,
+    "single_toolbar_answer": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "get_bool_pref:zen.view.compact.hide-tabbar",
+      "get_bool_pref:zen.view.use-single-toolbar"
+    ]
+  }
+}

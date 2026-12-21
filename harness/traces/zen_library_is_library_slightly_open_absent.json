@@ -1,0 +1,15 @@
+{
+  "scenario": "zen_library_is_library_slightly_open_absent",
+  "port": "zen_library_is_library_slightly_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:186-189 (Q1337; the B188 marker matches); the ABSENT leg \u2014 UNDEFINED coerces through the > comparison to FALSE (THE asymmetry with is_library_open \u2014 probe SO3/AS1)",
+  "facts": {},
+  "call": {
+    "instance_present": false,
+    "open_progress_answer": 0.0
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

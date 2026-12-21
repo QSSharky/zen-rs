@@ -1,0 +1,13 @@
+{
+  "scenario": "zen_library_open_progress_half",
+  "port": "zen_library_open_progress",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:233-235 (Q1346; the FILE marker says Q1048 but the QUEUE canon says Q1346 \u2014 the recorded discrepancy class (the Q1048 row is the ZenDragAndDrop.js _targetForDrop, NOT_STARTED)); the plain private-field read; the setter body (js:237-298 \u2014 the QUEUE Q1347 row) is NOT_STARTED",
+  "facts": {},
+  "call": {
+    "progress": 0.5
+  },
+  "expected": {
+    "result": 0.5
+  }
+}

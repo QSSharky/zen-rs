@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_library_on_right_present",
+  "port": "zen_library_library_on_right",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:195-197 (Q1339; the FILE marker says Q1041 but the QUEUE canon says Q1339 \u2014 the recorded discrepancy class (the Q1041 row is the ZenDragAndDrop.js shouldSwitchSpace, NOT_STARTED)); the PRESENT leg \u2014 the ambient #libraryOnRight read (the host-extracted bool \u2014 the carrier carries no such field); the INSTANCE-side twin (js:304 \u2014 Q1349) rides spaces/add_swipe.rs, NOT this slice",
+  "facts": {},
+  "call": {
+    "instance_present": true,
+    "on_right_answer": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "on_right"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "scenario": "zen_library_is_library_open_absent",
+  "port": "zen_library_is_library_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:181-184 (Q1336; the B188 marker matches); the ABSENT leg \u2014 the `?.` chain PROPAGATES the absence: a null instance yields UNDEFINED (None), NOT Some(false) (probe IO2/AS1)",
+  "facts": {},
+  "call": {
+    "instance_present": false,
+    "is_open_answer": false
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

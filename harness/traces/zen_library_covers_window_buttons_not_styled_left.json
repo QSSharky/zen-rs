@@ -1,0 +1,16 @@
+{
+  "scenario": "zen_library_covers_window_buttons_not_styled_left",
+  "port": "zen_library_covers_window_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:319-324 (Q1351); the NOT-styled LEFT leg \u2014 the negation flips to true",
+  "facts": {},
+  "call": {
+    "is_windows_styled_buttons": false,
+    "library_on_right": false,
+    "is_compact_answer": false
+  },
+  "expected": {
+    "result": true,
+    "legs": []
+  }
+}

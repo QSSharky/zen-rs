@@ -1,0 +1,15 @@
+{
+  "scenario": "zen_library_library_progress_absent",
+  "port": "zen_library_library_progress",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:191-193 (Q1338; the FILE marker says Q1040 but the QUEUE canon says Q1338 \u2014 the recorded discrepancy class (the Q1040 row is the ZenDragAndDrop.js handle_dragover, NOT_STARTED)); the ABSENT leg \u2014 the `?.` PROPAGATES the absence (None, NOT Some(0) \u2014 the field value is never invented)",
+  "facts": {},
+  "call": {
+    "instance_present": false,
+    "open_progress_answer": 0.0
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

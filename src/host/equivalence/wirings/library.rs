@@ -47,8 +47,38 @@
 //! probe cannot reach them; the slice rides the SAME hand-
 //! fixture route (the expected side verified against the
 //! ZenLibraryMediaPreview.mjs bodies and the port mirrors).
+//!
+//! The ZEN-LIBRARY slice A (INTEGRATION-52): the fifteen
+//! ZenLibrary.mjs accessor/state ports of zen_library.rs —
+//! the carrier readers (activeSection Q1345 + activeTab
+//! Q1344 + openProgress Q1346 + hasAdoptedButtons Q1348 +
+//! createRenderRoot Q1377; the FILE markers say
+//! Q1047/Q1040/Q1048/Q1050/Q1067 but the QUEUE canon says
+//! Q1345/Q1338/Q1346/Q1348/Q1377 — the recorded discrepancy
+//! class REUSED: the early markers ride the ZenDragAndDrop.js
+//! NOT_STARTED rows) + the static-getter quartet
+//! (isLibraryOpen Q1336 + isLibrarySlightlyOpen Q1337 +
+//! libraryProgress Q1338 + libraryOnRight Q1339 — the
+//! instance-Option + field-reader-seam template; the
+//! ABSENCE asymmetry: None for isLibraryOpen versus the
+//! coerced false for isLibrarySlightlyOpen) + the
+//! hidden-tabs pipeline (Q1332; the split-trim-filter-dedup
+//! chain) + the rail-sections filter (Q1333; the ||
+//! short-circuit witness) + the customizing toggle (Q1334;
+//! the flip-first order + the optional button leg) + the
+//! isHidden setter (Q1342; the requestUpdate-first order) +
+//! the compact-mode chain (Q1350; the && / ||
+//! short-circuits) + the covers-window-buttons branch
+//! (Q1351). The observable: the result projection + the
+//! `legs` sequence where a seam fires (the utils-slice
+//! convention reused); the PURE-shape ports carry the result
+//! alone. The ZenLibrary units are private #members behind
+//! the Lit element — the hand-fixture route (the expected
+//! side verified against the ZenLibrary.mjs bodies and the
+//! port mirrors).
 
 use crate::zen::library::media_preview;
+use crate::zen::library::zen_library;
 use crate::zen::library::zen_library_utils as utils;
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
@@ -683,6 +713,452 @@ pub(in crate::host::equivalence) fn wire_media_preview_relative_date(spec: &Trac
             .push(format!("relative_day_format:{value}|{unit}"));
         format_answer.clone()
     });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --- The ZEN-LIBRARY slice A (INTEGRATION-52): the fifteen
+//     ZenLibrary.mjs accessor/state ports ---
+
+/// The wire-local section stub (the tests/zen_library_active_section_tests.rs
+/// TestSection pattern — the host-side witness for the
+/// carrier's trait-object map; integration code — the
+/// lib-crate untouched). The trait methods carry the «// Mocked»
+/// marker (the audit R3 stub signal — the little_window lib.rs
+/// precedent): the methods exist only to satisfy the trait, and
+/// the marker keeps the audit's stub filter in charge of the
+/// section-method names (label/render/tabLabel rows stay
+/// NOT_STARTED — the host-side witness is NOT a port).
+struct StubSection {
+    tag: String,
+}
+
+impl zen_library::ZenLibrarySection for StubSection {
+    fn id(&self) -> String {
+        // Mocked — the trait witness; the wire reads id alone.
+        self.tag.clone()
+    }
+    fn label(&self) -> String {
+        // Mocked — the wire never calls label.
+        self.tag.clone()
+    }
+    fn tab_label(&self) -> Option<String> {
+        // Mocked — the wire never calls tab_label.
+        None
+    }
+    fn render(&self, _library: &zen_library::ZenLibrary) -> String {
+        // Mocked — the wire never calls render.
+        self.tag.clone()
+    }
+}
+
+/// The Q1345 activeSection wiring (the FILE marker says Q1047
+/// but the QUEUE canon says Q1345 — the recorded discrepancy
+/// class: the Q1047 row is the ZenDragAndDrop.js
+/// handle_spaceIconDragOver, NOT_STARTED): the plain map
+/// lookup `this.zenLibrarySections[this.activeTab]` — the
+/// carrier rides the stub-section witness (the hit answers
+/// the section id; the miss rides the null). PURE.
+pub(in crate::host::equivalence) fn wire_zen_library_active_section(spec: &TraceSpec) -> Verdict {
+    let active_tab: String = serde_json::from_value(spec.call["active_tab"].clone())
+        .expect("the zen_library_active_section traces carry the active_tab operand");
+    let section_tags: Vec<String> = serde_json::from_value(spec.call["sections"].clone())
+        .expect("the zen_library_active_section traces carry the sections list");
+    let mut library = zen_library::ZenLibrary::new();
+    library.active_tab = active_tab;
+    for tag in &section_tags {
+        library.zen_library_sections.insert(
+            (*tag).to_string(),
+            Box::new(StubSection {
+                tag: (*tag).to_string(),
+            }),
+        );
+    }
+    let result = zen_library::active_section(&library).map(|section| section.id());
+    pure_verdict(spec, serde_json::json!(result))
+}
+
+/// The Q1344 activeTab wiring (the port doc cites FUNCTIONS.md —
+/// no FILE marker; the QUEUE canon Q1344): the plain field
+/// read (the setter js:215 — the QUEUE Q1343 row — is
+/// NOT_STARTED; the slice covers the getter row only). PURE.
+pub(in crate::host::equivalence) fn wire_zen_library_active_tab(spec: &TraceSpec) -> Verdict {
+    let active_tab: String = serde_json::from_value(spec.call["active_tab"].clone())
+        .expect("the zen_library_active_tab traces carry the active_tab operand");
+    let mut library = zen_library::ZenLibrary::new();
+    library.active_tab = active_tab;
+    pure_verdict(spec, serde_json::json!(zen_library::active_tab(&library)))
+}
+
+/// The Q1338 libraryProgress wiring (the FILE marker says Q1040
+/// but the QUEUE canon says Q1338 — the recorded discrepancy
+/// class: the Q1040 row is the ZenDragAndDrop.js handle_dragover,
+/// NOT_STARTED): the static-getter template — the instance
+/// Option + the field-reader seam (`this.getInstance()?.openProgress`
+/// — the `?.` PROPAGATES the absence: the null instance yields
+/// UNDEFINED = None, NOT Some(0)); the seam reads the carrier
+/// progress field (the real port member).
+pub(in crate::host::equivalence) fn wire_zen_library_library_progress(spec: &TraceSpec) -> Verdict {
+    let instance_present: bool = serde_json::from_value(spec.call["instance_present"].clone())
+        .expect("the zen_library_library_progress traces carry the instance fact");
+    let open_progress_answer: f64 =
+        serde_json::from_value(spec.call["open_progress_answer"].clone())
+            .expect("the zen_library_library_progress traces carry the progress answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let mut library = zen_library::ZenLibrary::new();
+    library.progress = open_progress_answer;
+    let instance = if instance_present {
+        Some(&library)
+    } else {
+        None
+    };
+    let result = zen_library::library_progress(instance, |library| {
+        legs.borrow_mut().push(String::from("open_progress"));
+        library.progress
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1339 libraryOnRight wiring (the FILE marker says Q1041
+/// but the QUEUE canon says Q1339 — the recorded discrepancy
+/// class: the Q1041 row is the ZenDragAndDrop.js shouldSwitchSpace,
+/// NOT_STARTED): the static-getter template — the ambient
+/// `#libraryOnRight` read (the gZenVerticalTabsManager
+/// preference — a host-extracted bool, the carrier carries no
+/// such field) through the field-reader seam; the `?.`
+/// PROPAGATES the absence. The INSTANCE-side twin (js:304 —
+/// the QUEUE Q1349 row) rides the spaces/add_swipe.rs port —
+/// NOT in this slice.
+pub(in crate::host::equivalence) fn wire_zen_library_library_on_right(spec: &TraceSpec) -> Verdict {
+    let instance_present: bool = serde_json::from_value(spec.call["instance_present"].clone())
+        .expect("the zen_library_library_on_right traces carry the instance fact");
+    let on_right_answer: bool = serde_json::from_value(spec.call["on_right_answer"].clone())
+        .expect("the zen_library_library_on_right traces carry the answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let library = zen_library::ZenLibrary::new();
+    let instance = if instance_present {
+        Some(&library)
+    } else {
+        None
+    };
+    let result = zen_library::library_on_right(instance, |_library| {
+        legs.borrow_mut().push(String::from("on_right"));
+        on_right_answer
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1346 openProgress wiring (the FILE marker says Q1048 but
+/// the QUEUE canon says Q1346 — the recorded discrepancy class:
+/// the Q1048 row is the ZenDragAndDrop.js _targetForDrop,
+/// NOT_STARTED): the plain private-field read. PURE. (The
+/// setter body :237-298 — the QUEUE Q1347 row — is
+/// NOT_STARTED; the getter row only.)
+pub(in crate::host::equivalence) fn wire_zen_library_open_progress(spec: &TraceSpec) -> Verdict {
+    let progress: f64 = serde_json::from_value(spec.call["progress"].clone())
+        .expect("the zen_library_open_progress traces carry the progress operand");
+    let mut library = zen_library::ZenLibrary::new();
+    library.progress = progress;
+    pure_verdict(
+        spec,
+        serde_json::json!(zen_library::open_progress(&library)),
+    )
+}
+
+/// The Q1348 hasAdoptedButtons wiring (the FILE marker says
+/// Q1050 but the QUEUE canon says Q1348 — the recorded
+/// discrepancy class: the Q1050 row is the ZenDragAndDrop.js
+/// _placeDropIndicator, NOT_STARTED): the presence test
+/// `this.#originalButtonsNextSibling !== null` — the carrier
+/// rides the AdoptedButtons witness (the members are identity
+/// stand-ins — NO member is read by the port). PURE.
+pub(in crate::host::equivalence) fn wire_zen_library_has_adopted_buttons(
+    spec: &TraceSpec,
+) -> Verdict {
+    let adopted_present: bool = serde_json::from_value(spec.call["adopted_present"].clone())
+        .expect("the zen_library_has_adopted_buttons traces carry the presence fact");
+    let mut library = zen_library::ZenLibrary::new();
+    library.original_buttons_next_sibling = if adopted_present {
+        Some(zen_library::AdoptedButtons {
+            is_next: Some(11),
+            sibling: Some(12),
+            clone: 13,
+        })
+    } else {
+        None
+    };
+    pure_verdict(
+        spec,
+        serde_json::json!(zen_library::has_adopted_buttons(&library)),
+    )
+}
+
+/// The Q1377 createRenderRoot wiring (the FILE marker says Q1067
+/// but the QUEUE canon says Q1377 — the recorded discrepancy
+/// class: the Q1067 row is the ZenDragAndDrop.js animateElement,
+/// NOT_STARTED): the IDENTITY `return this;` — the observable
+/// is the carrier id (the witness of the self-return). PURE.
+pub(in crate::host::equivalence) fn wire_zen_library_create_render_root(
+    spec: &TraceSpec,
+) -> Verdict {
+    let library_id: String = serde_json::from_value(spec.call["library_id"].clone())
+        .expect("the zen_library_create_render_root traces carry the id operand");
+    let mut library = zen_library::ZenLibrary::new();
+    library.id = library_id;
+    let root = zen_library::create_render_root(&library);
+    pure_verdict(spec, serde_json::json!(root.id))
+}
+
+/// The Q1336 isLibraryOpen wiring (the B188 marker MATCHES):
+/// the open-state reader — the instance Option + the
+/// field-reader seam (`lib?.#isOpen` — the `?.` chain
+/// PROPAGATES the absence: a null instance yields UNDEFINED =
+/// None, NOT Some(false)); the #isOpen field rides the trace
+/// answer (the carrier carries no such field — the early-batch
+/// struct KEPT UNTOUCHED). Probe b188 IO1-IO3/AS1.
+pub(in crate::host::equivalence) fn wire_zen_library_is_library_open(spec: &TraceSpec) -> Verdict {
+    let instance_present: bool = serde_json::from_value(spec.call["instance_present"].clone())
+        .expect("the zen_library_is_library_open traces carry the instance fact");
+    let is_open_answer: bool = serde_json::from_value(spec.call["is_open_answer"].clone())
+        .expect("the zen_library_is_library_open traces carry the answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let library = zen_library::ZenLibrary::new();
+    let instance = if instance_present {
+        Some(&library)
+    } else {
+        None
+    };
+    let result = zen_library::is_library_open(instance, |_library| {
+        legs.borrow_mut().push(String::from("is_open"));
+        is_open_answer
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1337 isLibrarySlightlyOpen wiring (the B188 marker
+/// MATCHES): the HOMOGENEOUS pair member — the SAME template
+/// but the answer is the COMPARISON RESULT (`lib?.openProgress >
+/// 0.001`): a null instance yields UNDEFINED which the `>`
+/// comparison COERCES to false (THE asymmetry with
+/// is_library_open — absent → false here, None there); the
+/// threshold 0.001 is STRICT (exactly 0.001 → FALSE —
+/// probe P-T2). Probe b188 SO1-SO4/AS1.
+pub(in crate::host::equivalence) fn wire_zen_library_is_library_slightly_open(
+    spec: &TraceSpec,
+) -> Verdict {
+    let instance_present: bool = serde_json::from_value(spec.call["instance_present"].clone())
+        .expect("the zen_library_is_library_slightly_open traces carry the instance fact");
+    let open_progress_answer: f64 =
+        serde_json::from_value(spec.call["open_progress_answer"].clone())
+            .expect("the zen_library_is_library_slightly_open traces carry the progress answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let mut library = zen_library::ZenLibrary::new();
+    library.progress = open_progress_answer;
+    let instance = if instance_present {
+        Some(&library)
+    } else {
+        None
+    };
+    let result = zen_library::is_library_slightly_open(instance, |library| {
+        legs.borrow_mut().push(String::from("open_progress"));
+        library.progress
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1332 hiddenTabs wiring (the B171 private #member — the
+/// marker matches): the prefs pipeline — the VERBATIM pref-name
+/// literal «zen.library.hidden-tabs» + the «» default (both
+/// ride the leg witness) → comma-split → per-part trim →
+/// falsy-filter → the Set dedup (insertion order — the first
+/// occurrence wins; probe P1). Probe P1.
+pub(in crate::host::equivalence) fn wire_zen_library_hidden_tabs(spec: &TraceSpec) -> Verdict {
+    let pref_answer: String = serde_json::from_value(spec.call["pref_answer"].clone())
+        .expect("the zen_library_hidden_tabs traces carry the pref answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = zen_library::hidden_tabs(|pref, default| {
+        legs.borrow_mut()
+            .push(format!("get_string_pref:{pref}|{default}"));
+        pref_answer.clone()
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1333 railSections wiring (the B171 private #member —
+/// the marker matches): the hidden set rides the Q1332 result
+/// (the host-wired hidden_contains seam); the filter predicate
+/// `customizing || !hidden.has(id)` SHORT-CIRCUITS in order —
+/// customizing true means the hidden leg NEVER runs (probe P2
+/// witness: the hidden_has leg stays absent); the per-section
+/// id leg witnesses the slice order. Probe P2.
+pub(in crate::host::equivalence) fn wire_zen_library_rail_sections(spec: &TraceSpec) -> Verdict {
+    let customizing: bool = serde_json::from_value(spec.call["customizing"].clone())
+        .expect("the zen_library_rail_sections traces carry the customizing fact");
+    let sections: Vec<String> = serde_json::from_value(spec.call["sections"].clone())
+        .expect("the zen_library_rail_sections traces carry the sections list");
+    let hidden: Vec<String> = serde_json::from_value(spec.call["hidden"].clone())
+        .expect("the zen_library_rail_sections traces carry the hidden list");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = zen_library::rail_sections(
+        &sections,
+        customizing,
+        |section| {
+            legs.borrow_mut().push(format!("section_id:{section}"));
+            section.as_str()
+        },
+        |id| {
+            legs.borrow_mut().push(format!("hidden_has:{id}"));
+            hidden.iter().any(|hidden_id| hidden_id.as_str() == id)
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1334 toggleCustomizing wiring (the B171 private #member
+/// — the marker matches): the FLIP happens FIRST (probe P3
+/// order witness), then the element toggleAttribute with the
+/// VERBATIM «customizing» literal, then the OPTIONAL button leg
+/// (None = null — the seam NEVER runs) with the VERBATIM
+/// «checked» literal; both toggles see the NEW value. The
+/// result projects the post-call customizing state. Probe P3.
+pub(in crate::host::equivalence) fn wire_zen_library_toggle_customizing(
+    spec: &TraceSpec,
+) -> Verdict {
+    let customizing: bool = serde_json::from_value(spec.call["customizing"].clone())
+        .expect("the zen_library_toggle_customizing traces carry the customizing member");
+    let customize_button: Option<u64> = match &spec.call["customize_button"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the zen_library_toggle_customizing traces carry the button member"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let mut customizing = customizing;
+    zen_library::toggle_customizing(
+        &mut customizing,
+        |attribute, showing| {
+            legs.borrow_mut()
+                .push(format!("toggle_attribute:{attribute}|{showing}"));
+        },
+        customize_button,
+        |button, attribute, showing| {
+            legs.borrow_mut()
+                .push(format!("button_toggle:{button}|{attribute}|{showing}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(customizing)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1342 isHidden wiring (the marker matches): the SETTER-
+/// ONLY property — the `requestUpdate()` seam runs FIRST (probe
+/// P4 order witness), then the `hidden` field takes the value.
+/// The result projects the post-call hidden state. Probe P4.
+pub(in crate::host::equivalence) fn wire_zen_library_is_hidden(spec: &TraceSpec) -> Verdict {
+    let hidden: bool = serde_json::from_value(spec.call["hidden"].clone())
+        .expect("the zen_library_is_hidden traces carry the hidden member");
+    let value: bool = serde_json::from_value(spec.call["value"].clone())
+        .expect("the zen_library_is_hidden traces carry the value operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let mut hidden = hidden;
+    zen_library::is_hidden(
+        &mut hidden,
+        || {
+            legs.borrow_mut().push(String::from("request_update"));
+        },
+        value,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(hidden)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1350 isCompactMode wiring (the B171 private #member —
+/// the marker matches): the ambient manager read + the TWO
+/// VERBATIM pref-name literals («zen.view.compact.hide-tabbar»
+/// / «zen.view.use-single-toolbar»); the && SHORT-CIRCUITS
+/// (preference false → the prefs NEVER read) and the ||
+/// SHORT-CIRCUITS (hide-tabbar true → single-toolbar NEVER
+/// read — probe P5 witnesses). Probe P5.
+pub(in crate::host::equivalence) fn wire_zen_library_is_compact_mode(spec: &TraceSpec) -> Verdict {
+    let manager_preference: bool = serde_json::from_value(spec.call["manager_preference"].clone())
+        .expect("the zen_library_is_compact_mode traces carry the preference fact");
+    let hide_tabbar_answer: bool = serde_json::from_value(spec.call["hide_tabbar_answer"].clone())
+        .expect("the zen_library_is_compact_mode traces carry the hide-tabbar answer");
+    let single_toolbar_answer: bool =
+        serde_json::from_value(spec.call["single_toolbar_answer"].clone())
+            .expect("the zen_library_is_compact_mode traces carry the single-toolbar answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = zen_library::is_compact_mode(manager_preference, |pref| {
+        legs.borrow_mut().push(format!("get_bool_pref:{pref}"));
+        if pref == "zen.view.compact.hide-tabbar" {
+            hide_tabbar_answer
+        } else {
+            single_toolbar_answer
+        }
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1351 coversWindowButtons wiring (the B171 private
+/// #member — the marker matches): the BRANCH on the ambient
+/// `isWindowsStyledButtons` read — the first branch returns
+/// the negated library-on-right (the seam NEVER runs); the
+/// second leg's && SHORT-CIRCUITS (library_on_right false →
+/// the compact seam NEVER runs — probe P6 witness). Probe P6.
+pub(in crate::host::equivalence) fn wire_zen_library_covers_window_buttons(
+    spec: &TraceSpec,
+) -> Verdict {
+    let is_windows_styled_buttons: bool =
+        serde_json::from_value(spec.call["is_windows_styled_buttons"].clone())
+            .expect("the zen_library_covers_window_buttons traces carry the styled fact");
+    let library_on_right: bool = serde_json::from_value(spec.call["library_on_right"].clone())
+        .expect("the zen_library_covers_window_buttons traces carry the on-right fact");
+    let is_compact_answer: bool = serde_json::from_value(spec.call["is_compact_answer"].clone())
+        .expect("the zen_library_covers_window_buttons traces carry the compact answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result =
+        zen_library::covers_window_buttons(is_windows_styled_buttons, library_on_right, || {
+            legs.borrow_mut().push(String::from("is_compact_mode"));
+            is_compact_answer
+        });
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(result)),

@@ -1,0 +1,16 @@
+{
+  "scenario": "zen_library_covers_window_buttons_styled_left",
+  "port": "zen_library_covers_window_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:319-324 (Q1351); the STYLED-LEFT leg \u2014 the && SHORT-CIRCUITS (library_on_right false \u2192 the compact seam NEVER runs \u2014 probe P6 witness)",
+  "facts": {},
+  "call": {
+    "is_windows_styled_buttons": true,
+    "library_on_right": false,
+    "is_compact_answer": false
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

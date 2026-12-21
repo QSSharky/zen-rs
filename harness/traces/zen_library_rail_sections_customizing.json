@@ -1,0 +1,24 @@
+{
+  "scenario": "zen_library_rail_sections_customizing",
+  "port": "zen_library_rail_sections",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:137-142 (Q1333); the CUSTOMIZING leg \u2014 the || SHORT-CIRCUITS kills the WHOLE predicate right side: the section_id leg is an ARGUMENT of hidden_contains, so it NEVER runs either (the legs stay EMPTY \u2014 probe P2 witness extends to the id seam)",
+  "facts": {},
+  "call": {
+    "customizing": true,
+    "sections": [
+      "a",
+      "b"
+    ],
+    "hidden": [
+      "a"
+    ]
+  },
+  "expected": {
+    "result": [
+      "a",
+      "b"
+    ],
+    "legs": []
+  }
+}
