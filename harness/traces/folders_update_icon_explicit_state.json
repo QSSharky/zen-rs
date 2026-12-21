@@ -1,0 +1,16 @@
+{
+  "scenario": "folders_update_icon_explicit_state",
+  "port": "update_folder_icon",
+  "source": "oracle",
+  "js_origin": "src/zen/folders/ZenFolders.mjs:1092 updateFolderIcon (Q1158) P4 explicit verbatim",
+  "facts": {
+    "collapsed": {"31": true},
+    "svgs": {"31": 41},
+    "attrs": [{"handle": 31, "literal": "has-active", "value": true}]
+  },
+  "call": {"group": 31, "state": "open"},
+  "expected": {
+    "result": [],
+    "sets": [[41, "state", "open"], [41, "active", "true"]]
+  }
+}

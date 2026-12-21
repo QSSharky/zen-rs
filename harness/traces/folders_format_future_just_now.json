@@ -1,0 +1,9 @@
+{
+  "scenario": "folders_format_future_just_now",
+  "port": "format_relative_time",
+  "source": "oracle",
+  "js_origin": "src/zen/folders/ZenFolders.mjs:7 formatRelativeTime (Q1110)",
+  "facts": {},
+  "call": {"now_ms": 1700000000000, "timestamp": 1700000005000},
+  "expected": {"result": "Just now"}
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "folders_update_icon_auto_collapsed",
+  "port": "update_folder_icon",
+  "source": "oracle",
+  "js_origin": "src/zen/folders/ZenFolders.mjs:1092 updateFolderIcon (Q1158)",
+  "facts": {
+    "collapsed": {"31": true},
+    "svgs": {"31": 41},
+    "attrs": [{"handle": 31, "literal": "has-active", "value": false}]
+  },
+  "call": {"group": 31, "state": "auto"},
+  "expected": {
+    "result": [],
+    "sets": [[41, "state", "close"], [41, "active", "false"]]
+  }
+}

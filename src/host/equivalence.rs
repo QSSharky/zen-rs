@@ -22,10 +22,12 @@
 //! The wiring registry is per PORT (the trace `port` field): the
 //! fixture slice covers the folders family (depth Q1135,
 //! normalize_group_items Q1169, is_inside_collapsed_subfolder
-//! Q1192); the ORACLE slice (INTEGRATION-26 — the headless-Firefox
-//! recording, harness/record/) adds style_cleanup Q1202 and
-//! can_drop_element Q1144. An UNWIRED port yields the Unsupported
-//! verdict — an authoring gap, NOT a divergence, NOT a panic.
+//! Q1192); the ORACLE slices (the headless-Firefox recording,
+//! harness/record/) add style_cleanup Q1202 + can_drop_element
+//! Q1144 (INTEGRATION-26) and format_relative_time Q1110 +
+//! update_folder_icon Q1158 (INTEGRATION-28). An UNWIRED port
+//! yields the Unsupported verdict — an authoring gap, NOT a
+//! divergence, NOT a panic.
 //!
 //! The trace files live in `harness/traces/` (one JSON scenario
 //! per file); the report table rides `format_report` (the
@@ -39,7 +41,8 @@ use serde_json::Value;
 
 use super::structure_facts::StructureFacts;
 use crate::zen::folders::{
-    can_drop_element, depth, is_inside_collapsed_subfolder, normalize_group_items, style_cleanup,
+    can_drop_element, depth, format_relative_time, is_inside_collapsed_subfolder,
+    normalize_group_items, style_cleanup, update_folder_icon,
 };
 
 /// One recorded trace scenario — the unit the engine runs. The
@@ -83,6 +86,11 @@ pub struct Facts {
     /// None = the ABSENT level, the NaN-quirk domain of P4e).
     #[serde(default)]
     pub levels: BTreeMap<u64, Option<i32>>,
+    /// The `querySelector("svg")` answers (the updateFolderIcon
+    /// svg-lookup seam — None = the ABSENT svg, the P1 dead-return
+    /// domain).
+    #[serde(default)]
+    pub svgs: BTreeMap<u64, Option<u64>>,
     /// The `parentElement` reads (the Option form).
     #[serde(default)]
     pub parents: BTreeMap<u64, Option<u64>>,
@@ -137,6 +145,11 @@ pub struct Expected {
     /// names ride the trace; None = not part of the observable).
     #[serde(default)]
     pub pairs: Option<Vec<(u64, String)>>,
+    /// The expected (handle, name, value) attribute-set sequence —
+    /// the updateFolderIcon-style observables (the VERBATIM value
+    /// literals ride the trace; None = not part of the observable).
+    #[serde(default)]
+    pub sets: Option<Vec<(u64, String, String)>>,
 }
 
 /// The engine verdict for one scenario. The Divergence carries
@@ -204,6 +217,20 @@ fn compare_pairs(
         None => None,
         Some(exp) if exp == actual => None,
         Some(exp) => Some(format!("pairs: expected {exp:?} got {actual:?}")),
+    }
+}
+
+/// The attribute-set comparison — None on equality (or when the
+/// scenario does not carry the sets observable), the delta
+/// string otherwise.
+fn compare_sets(
+    expected: Option<&Vec<(u64, String, String)>>,
+    actual: &[(u64, String, String)],
+) -> Option<String> {
+    match expected {
+        None => None,
+        Some(exp) if exp == actual => None,
+        Some(exp) => Some(format!("sets: expected {exp:?} got {actual:?}")),
     }
 }
 
@@ -402,6 +429,72 @@ fn wire_can_drop(spec: &TraceSpec) -> Verdict {
     ]))
 }
 
+/// The format_relative_time wiring (Q1110): the PURE port — both
+/// operands ride the call (the original reads Date.now() at call
+/// time — the trace pins the stubbed clock), NO facts and NO seams
+/// (the first seam-free wiring). The observable is the result
+/// string ONLY. The NaN/Infinity legs are NOT trace-representable
+/// (the JSON format carries no NaN) — the quirk stays pinned by
+/// the port tests (the format_time.rs fidelity model).
+fn wire_format_time(spec: &TraceSpec) -> Verdict {
+    let now_ms: f64 = serde_json::from_value(spec.call["now_ms"].clone())
+        .expect("the format_time trace carries the now_ms operand");
+    let timestamp: f64 = serde_json::from_value(spec.call["timestamp"].clone())
+        .expect("the format_time trace carries the timestamp operand");
+    let actual = serde_json::to_value(format_relative_time(now_ms, timestamp))
+        .expect("the String serializes");
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        actual,
+    )]))
+}
+
+/// The update_folder_icon wiring (Q1158): the facts fill the
+/// collapsed table + the svgs lookup (the querySelector seam —
+/// None = the ABSENT svg, the P1 dead-return domain); the attrs
+/// probe answers the has-active read; the set_attribute seam
+/// RECORDS the (handle, name, value) triples in the VERBATIM call
+/// order (the observable). The result is the DEAD [] return on
+/// BOTH paths (the P1 JS contract).
+fn wire_update_folder_icon(spec: &TraceSpec) -> Verdict {
+    let mut facts = StructureFacts::new();
+    for (handle, collapsed) in &spec.facts.collapsed {
+        facts.record_collapsed(*handle, *collapsed);
+    }
+    let svgs = &spec.facts.svgs;
+    let query_selector_svg = |handle: u64| svgs.get(&handle).copied().flatten();
+    let attrs = &spec.facts.attrs;
+    let has_attribute = |handle: u64, literal: &str| {
+        attrs
+            .iter()
+            .any(|a| a.handle == handle && a.literal == literal && a.value)
+    };
+    let group: u64 = serde_json::from_value(spec.call["group"].clone())
+        .expect("the update_folder_icon trace carries the group handle");
+    let state: String = serde_json::from_value(spec.call["state"].clone())
+        .expect("the update_folder_icon trace carries the state literal");
+    let observed = std::cell::RefCell::new(Vec::<(u64, String, String)>::new());
+    let set_attribute = |handle: u64, name: &str, value: &str| {
+        observed
+            .borrow_mut()
+            .push((handle, name.to_string(), value.to_string()));
+    };
+    let result = update_folder_icon(
+        group,
+        &state,
+        query_selector_svg,
+        facts.collapsed_seam(),
+        has_attribute,
+        set_attribute,
+    );
+    let observed = observed.borrow().clone();
+    let actual = serde_json::to_value(result).expect("the u64 vec serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_sets(spec.expected.sets.as_ref(), &observed),
+    ]))
+}
+
 /// Run ONE spec through the wiring registry (the port field keys
 /// the registry; an unwired port yields Unsupported).
 #[must_use]
@@ -412,6 +505,8 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "is_inside_collapsed_subfolder" => wire_is_inside(spec),
         "style_cleanup" => wire_style_cleanup(spec),
         "can_drop_element" => wire_can_drop(spec),
+        "format_relative_time" => wire_format_time(spec),
+        "update_folder_icon" => wire_update_folder_icon(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },
@@ -634,5 +729,89 @@ mod tests {
         });
         let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
         assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    /// A minimal format_relative_time spec (the minutes leg — the
+    /// pure-port witness: no facts, no seams).
+    fn format_time_spec(result_expected: &str) -> TraceSpec {
+        let raw = serde_json::json!({
+            "scenario": "inline_format_time",
+            "port": "format_relative_time",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"now_ms": 1700000000000.0_f64, "timestamp": 1699999700000.0_f64},
+            "expected": {"result": result_expected}
+        });
+        serde_json::from_value(raw).expect("the inline spec parses")
+    }
+
+    #[test]
+    fn engine_format_time_match_verdict() {
+        // The minutes leg (300 s — the pure-port witness; the
+        // trace carries the stubbed clock operands).
+        assert_eq!(run_spec(&format_time_spec("5 minutes ago")), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_format_time_divergence_verdict() {
+        // The WRONG expected string — the engine RECORDS the
+        // delta (the pure-port observable).
+        let detail = match run_spec(&format_time_spec("5 minute ago")) {
+            Verdict::Divergence { detail } => detail,
+            other => format!("{other:?}"),
+        };
+        assert!(
+            detail.contains("result: expected \"5 minute ago\" got \"5 minutes ago\""),
+            "the delta detail: {detail}"
+        );
+    }
+
+    /// A minimal update_folder_icon spec (the auto-collapsed leg —
+    /// the sets-observable witness).
+    fn update_icon_spec(sets_expected: Vec<(u64, String, String)>) -> TraceSpec {
+        let raw = serde_json::json!({
+            "scenario": "inline_update_icon",
+            "port": "update_folder_icon",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {
+                "collapsed": {"31": true},
+                "svgs": {"31": 41},
+                "attrs": [{"handle": 31, "literal": "has-active", "value": false}]
+            },
+            "call": {"group": 31, "state": "auto"},
+            "expected": {"result": [], "sets": sets_expected}
+        });
+        serde_json::from_value(raw).expect("the inline spec parses")
+    }
+
+    #[test]
+    fn engine_icon_sets_match_verdict() {
+        // The auto-collapsed leg (close + false — the full
+        // VERBATIM set sequence).
+        let sets = vec![
+            (41u64, "state".to_string(), "close".to_string()),
+            (41u64, "active".to_string(), "false".to_string()),
+        ];
+        assert_eq!(run_spec(&update_icon_spec(sets)), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_icon_sets_divergence_verdict() {
+        // The SWAPPED expected sequence — the engine RECORDS the
+        // set-sequence delta.
+        let sets = vec![
+            (41u64, "active".to_string(), "false".to_string()),
+            (41u64, "state".to_string(), "close".to_string()),
+        ];
+        let detail = match run_spec(&update_icon_spec(sets)) {
+            Verdict::Divergence { detail } => detail,
+            other => format!("{other:?}"),
+        };
+        assert!(
+            detail.contains("sets: expected"),
+            "the sets delta: {detail}"
+        );
     }
 }

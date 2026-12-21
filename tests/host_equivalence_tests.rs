@@ -30,18 +30,20 @@ fn traces_dir() -> PathBuf {
 
 #[test]
 fn recorded_traces_all_match() {
-    // The recorded slice: sixteen scenarios — the fixture ten
+    // The recorded slice: thirty-one scenarios — the fixture ten
     // (the folders family: depth Q1135 x4 legs, normalize_group_items
     // Q1169, is_inside_collapsed_subfolder Q1192 x5 legs) + the
-    // oracle six (INTEGRATION-26: style_cleanup Q1202 +
-    // can_drop_element Q1144 x5 legs). Every scenario MATCHES the
-    // pinned observable — a divergence class would mean the wiring
-    // drifted from the port semantics.
+    // oracle twenty-one (INTEGRATION-26: style_cleanup Q1202 +
+    // can_drop_element Q1144 x5 legs; INTEGRATION-28:
+    // format_relative_time Q1110 x10 legs + update_folder_icon
+    // Q1158 x5 legs). Every scenario MATCHES the pinned observable
+    // — a divergence class would mean the wiring drifted from the
+    // port semantics.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        16,
-        "the recorded slice covers sixteen scenarios"
+        31,
+        "the recorded slice covers thirty-one scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -64,7 +66,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 16; divergence 0; unsupported 0; total 16"),
+        report.contains("summary: match 31; divergence 0; unsupported 0; total 31"),
         "the summary counts: {report}"
     );
     for spec in &specs {

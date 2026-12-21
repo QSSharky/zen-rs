@@ -1161,6 +1161,63 @@ format_relative_time через публичный путь; приватные 
 top-level неэкспортированные функции зонду недоступны — fixture-
 путь или обход через публичный вызов).
 
+Слой 4 — oracle-срез 3: pure-функция + icon-observable
+(2026-12-21, INTEGRATION-28):
+Порты среза: format_relative_time Q1110 (format_time.rs) —
+ПЕРВЫЙ seam-free wiring (оба операнда now_ms/timestamp едут в
+call; observable — только результат; Date.now оригинала
+заменяется стабом в зонде) + update_folder_icon Q1158
+(icon_ops.rs) — triple-setAttribute observable (домены facts
+collapsed + svgs + attrs; dead [] результат на обоих путях —
+P1 JS-контракт).
+Движок: Facts + svgs-домен (ответы querySelector("svg") —
+None = ABSENT svg, P1 dead-return); Expected + sets-observable
+(Vec<(u64, String, String)>) + compare_sets; реестр — 7
+портов; inline +4 (format match/divergence + icon sets
+match/divergence) = 12.
+Зонды: (1) extraction-техника для top-level функций — текст
+модуля VERBATIM (fetch /zen-mod/) + ОДНА строка export
+(binding-reachability — код исполняется без изменений) +
+blob-ре-импорт (спецификаторы в ABSOLUTE — у blob-base нет
+пути); (2) public-вызов updateFolderIcon с моками group/svg
+(setAttribute пишет triples в VERBATIM-порядке). Date.now-стаб
+по каждой ноге. Оба зонда errors: [].
+Записанные значения (oracle-дисциплина — ИЗ вывода зондов, не
+выведены): format 10 ног (Just now / 1 minute ago / 5 minutes /
+3 hours / 1 day / 5 days / 2 months / 12 months / future →
+Just now; границы 59s/60s/24h; singular-формы) + icon 5 ног
+(auto-collapsed close/false / auto-open open/false /
+collapsed+has-active true — P5 обе условия / explicit-state
+VERBATIM — P4 / no-svg dead [] — P1).
+Формат-лимит: JSON не несёт NaN/Infinity — format-ноги такого
+класса не representable (квирк пинен тестами порта —
+зафиксировано в README + док-строке wiring).
+15 трасс записаны из вывода зондов; бин — 31 сценарий
+(10 fixture + 21 oracle), summary-пин «match 31; divergence
+0; unsupported 0; total 31». Прогон 14/14 (12 inline + 2
+бина) — первый, без переправок. EQUIVALENCE.md: раздел
+«Срез 3» + таблица 31 строка — сгенерирована скриптом из
+фактических JSON-трасс (не вручную); README harness/record/
+пополнён extraction-paragraph. Опечатка зонда (24*3640000/
+3600000 вместо 24*3600000 в ноге day_singular_24h) поймана
+чтением зонда до прогона.
+Гейты: чейн первый прогон fails=0 — quick / check 120 /
+clippy 192 / eq_op 2 / audit x2 stdout A==B / queue A==B
+(md5 0051e84e) / net / originals / deps / progress / dup —
+все PASS; deepscan docs+files чисто (CJK 0, Greek 0,
+combining 0). Сьёт фоновый shell-прогон: passed=11938
+failed=0, bins=1432 (ровно ожидание: +4 inline теста к
+базовой линии). QUEUE: флипов НУЛЬ (DONE 1469 / NOT_STARTED
+1364 от 2833); inventory сдвиг +34/-25 (новые wiring/
+compare-функции реестра + line-numbers — легитимный
+tool-вывод).
+WATCH (план ревью-27): 817 строк движка; триггер
+декомпозиции (~850 строк или вторая семья) достигается
+СЛЕДУЮЩИМ wiring-батчем — spaces-семья (вторая семья по
+каталогу §2) → INTEGRATION-29 = split в поддерево
+equivalence/ (mod + types + wirings/<family> + report) до
+накопления второй семьи в одном файле.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -1,0 +1,11 @@
+{
+  "scenario": "folders_update_icon_no_svg",
+  "port": "update_folder_icon",
+  "source": "oracle",
+  "js_origin": "src/zen/folders/ZenFolders.mjs:1092 updateFolderIcon (Q1158) P1 dead return",
+  "facts": {
+    "svgs": {"31": null}
+  },
+  "call": {"group": 31, "state": "auto"},
+  "expected": {"result": [], "sets": []}
+}
