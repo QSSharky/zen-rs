@@ -164,6 +164,9 @@ use wirings::{
     wire_manager_getters_unload_workspace, wire_manager_getters_unpinned_tabs_in_workspace,
     wire_manager_getters_update_all_tabs_containers, wire_manager_getters_workspace_element,
     wire_manager_getters_workspace_enabled, wire_manager_getters_workspace_has_icon,
+    wire_manager_lifecycle_init, wire_manager_lifecycle_observe,
+    wire_manager_lifecycle_on_overlay_click, wire_manager_lifecycle_register_glance,
+    wire_manager_lifecycle_set_animation_state, wire_manager_link_click_set_last_link_click_data,
     wire_manager_spring_calculate_distance, wire_manager_spring_opening_spring,
     wire_manager_spring_opening_visual_duration, wire_manager_spring_sample_at,
     wire_manager_spring_settling, wire_manager_spring_soften_settle, wire_media_enable,
@@ -677,6 +680,14 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "manager_accessors_is_valid_glance_url" => wire_manager_accessors_is_valid_glance_url(spec),
         "manager_accessors_is_glance_enabled_for_search" => {
             wire_manager_accessors_is_glance_enabled_for_search(spec)
+        }
+        "manager_lifecycle_init" => wire_manager_lifecycle_init(spec),
+        "manager_lifecycle_on_overlay_click" => wire_manager_lifecycle_on_overlay_click(spec),
+        "manager_lifecycle_observe" => wire_manager_lifecycle_observe(spec),
+        "manager_lifecycle_register_glance" => wire_manager_lifecycle_register_glance(spec),
+        "manager_lifecycle_set_animation_state" => wire_manager_lifecycle_set_animation_state(spec),
+        "manager_link_click_set_last_link_click_data" => {
+            wire_manager_link_click_set_last_link_click_data(spec)
         }
         other => Verdict::Unsupported {
             port: other.to_string(),

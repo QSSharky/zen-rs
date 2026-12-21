@@ -2132,6 +2132,62 @@ pref-имя) в doc-комментариях портов.
 
 Сорок две трассы — все hand-fixture; бин 1069->1111.
 
+## Срез 52 (INTEGRATION-78): manager_link_click_set + manager_lifecycle — слайс 4 семьи ZenGlanceManager.mjs (сеттер lastLinkClickData и первый lifecycle-кластер, кластер Q1204/Q1217/Q1218/Q1223/Q1228/Q1232)
+
+Четвёртый слайс семьи ZenGlanceManager — сеттер lastLinkClickData
+(Q1228, модуль manager_link_click_set) плюс ПЕРВЫЙ кластер
+мега-модуля manager_lifecycle: пять портов (Q1204 init,
+Q1217 onOverlayClick, Q1218 observe, Q1223 registerGlance,
+Q1232 setAnimationState). Каноническое имя last_link_click_data
+живёт В ДВУХ модулях (аудит-контракт B173/B169 — зафиксирован
+в порт-доке сеттера): модуль-сеттер и модуль-геттер
+manager_accessors; поле wire-реестра носит модульно-префиксное
+имя (геттер-поле уже занято слайсом 3).
+
+Все шесть портов — VOID (конвенция null-результата: JS
+присваивающее выражение вычисляется в undefined — проба S5 для
+сеттера; секвенсоры setup возвращают undefined по форме тела).
+Сеттер НЕ несёт швов — его мутация наблюдается через обёртку
+field_final (прецедент spaces.rs — хелпер общий).
+
+Квирки записаны (НЕ починены): init — четыре приватных
+setup-ноги в ФИКСИРОВАННОМ порядке setupEventListeners,
+setupPreferences, setupObservers, insertIntoContextMenu
+(пробы P1a/P1b — ровно четыре ноги на вызов, стражей нет);
+onOverlayClick — АСИММЕТРИЯ чтений: первое читает event.target
+строго РАВНЫМ overlay, второе — event.originalTarget строго
+НЕ равным contentWrapper (проба P2c: клик НА обёртке даёт
+false); observe — СТРОГОЕ равенство с VERBATIM-литералом
+топика (проба P3d — регистрозависимо);
+ПАРАМЕТР subject МЁРТВЫЙ — в теле НЕ читается (квирк
+записан — смоделированный порт параметра subject НЕ несёт);
+registerGlance — linkedBrowser читается у НОВОГО таба (проба
+P4b — НЕ у текущего), map-set ПРЕДШЕСТВУЕТ записи
+currentGlanceID (проба P4c); setAnimationState — ДВОЙНАЯ
+запись одного и того же значения в обе анимационные ноги в
+фиксированном порядке [animatingOpen, _animating] (пробы
+P5c/P5d).
+
+Резолв linked-browser — хост-сторона: шов получает хендл
+нового таба и возвращает ВНЕДРЁННЫЙ хендл браузера (значения
+внедрённые, не фабриковались и не пересчитывались).
+
+Float-конвенция прежняя (целые f64 — JSON INT): в слайсе
+только пинированные нули Initial-ячейки сеттера.
+
+Наблюдаемое: void-порты — null + ноги; legs шов-портов пишутся
+в порядке вызова (соглашение name:value); отсутствие ноги —
+свидетель (страж на месте); сеттер — поле записи после
+мутации (field_final-обёртка). Маршрут: hand-fixture;
+свидетели — пробы P1a/P1b/P2c/P3d/P4b/P4c/P5c/P5d и
+S1/S2/S4/S5 (doc-комментарии портов и js_origin трасс);
+тела шести JS-портов сверены с оригиналом (read-only
+оракул — диапазоны в js_origin трасс).
+Прогон до документов — без единого расхождения (дисциплина
+b49): 1123/1123 match (2/2).
+
+Двенадцать трасс — все hand-fixture; бин 1111->1123.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2620,6 +2676,18 @@ pref-имя) в doc-комментариях портов.
 | manager_getters_workspace_has_icon_empty_string | manager_getters_workspace_has_icon | hand-fixture | match |
 | manager_getters_workspace_has_icon_none | manager_getters_workspace_has_icon | hand-fixture | match |
 | manager_getters_workspace_has_icon_present | manager_getters_workspace_has_icon | hand-fixture | match |
+| manager_lifecycle_init_sequence | manager_lifecycle_init | hand-fixture | match |
+| manager_lifecycle_observe_case_sensitivity | manager_lifecycle_observe | hand-fixture | match |
+| manager_lifecycle_observe_other_topic | manager_lifecycle_observe | hand-fixture | match |
+| manager_lifecycle_observe_quit_topic | manager_lifecycle_observe | hand-fixture | match |
+| manager_lifecycle_on_overlay_click_both_true | manager_lifecycle_on_overlay_click | hand-fixture | match |
+| manager_lifecycle_on_overlay_click_not_overlay | manager_lifecycle_on_overlay_click | hand-fixture | match |
+| manager_lifecycle_on_overlay_click_wrapper_click | manager_lifecycle_on_overlay_click | hand-fixture | match |
+| manager_lifecycle_register_glance_sequence | manager_lifecycle_register_glance | hand-fixture | match |
+| manager_lifecycle_set_animation_state_false | manager_lifecycle_set_animation_state | hand-fixture | match |
+| manager_lifecycle_set_animation_state_true | manager_lifecycle_set_animation_state | hand-fixture | match |
+| manager_link_click_set_last_link_click_data_initial | manager_link_click_set_last_link_click_data | hand-fixture | match |
+| manager_link_click_set_last_link_click_data_injected | manager_link_click_set_last_link_click_data | hand-fixture | match |
 | manager_spring_calculate_distance_345 | manager_spring_calculate_distance | hand-fixture | match |
 | manager_spring_calculate_distance_fractional | manager_spring_calculate_distance | hand-fixture | match |
 | manager_spring_calculate_distance_negative_symmetry | manager_spring_calculate_distance | hand-fixture | match |
@@ -3246,4 +3314,4 @@ pref-имя) в doc-комментариях портов.
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1111; divergence 0; unsupported 0; total 1111
+summary: match 1123; divergence 0; unsupported 0; total 1123

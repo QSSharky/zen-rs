@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_lifecycle_init_sequence",
+  "port": "manager_lifecycle_init",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:47-52 (Q1204 — init(): the bootstrap sequencer — FOUR private setup legs in the FIXED order setupEventListeners -> setupPreferences -> setupObservers -> insertIntoContextMenu (probe P1a — the order witness); exactly four legs per call (probe P1b — no guards); void result — the sequencer returns undefined by its shape); the SEQUENCE cell: the four legs fire in the pinned order (the leg order IS the witness)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "setup_event_listeners",
+      "setup_preferences",
+      "setup_observers",
+      "insert_into_context_menu"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_lifecycle_on_overlay_click_both_true",
+  "port": "manager_lifecycle_on_overlay_click",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:293-300 (Q1217 — onOverlayClick(event): the TWO boolean reads are caller-side event decompositions — the ASYMMETRY recorded: the first is event.target === this.overlay (EQUALITY), the second is event.originalTarget !== this.contentWrapper (INEQUALITY — probe P2c: a click ON the content wrapper yields false); the && gates the close; the {onTabClose: true} payload is the port's identity — the seam receives the VERBATIM true); the BOTH-TRUE cell: both reads true — the && gate OPENS — the close seam fires with the VERBATIM options witness",
+  "facts": {},
+  "call": {
+    "is_overlay_click": true,
+    "is_not_content_click": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "close_glance:on_tab_close=true"
+    ]
+  }
+}

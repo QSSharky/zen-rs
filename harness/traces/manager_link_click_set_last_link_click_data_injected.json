@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_link_click_set_last_link_click_data_injected",
+  "port": "manager_link_click_set_last_link_click_data",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:502-504 (Q1228 — set lastLinkClickData(data): the single-slot host-state write VERBATIM (probes S1/S2 — last-write-wins, one slot, no queue, no accumulation; probe S4 — the per-instance slot; probe S5 — the JS assignment expression evaluates to undefined — the null result convention). The canonical name last_link_click_data lives in TWO modules (the B173/B169 audit contract recorded in the port doc): this setter and the getter direction in manager_accessors.rs (Q1229) — the wire-registry port field rides the MODULE-PREFIXED name (the getter field is already taken by slice 3). NO seams — the mutation is observed via the field_final wrapper (the spaces.rs precedent — the shared helper); the setter-side test cites its own row line only; the INJECTED cell: the setter writes the injected payload over the initial one — the field_final observes the opaque identity tag (last-write-wins witness)",
+  "facts": {},
+  "call": {
+    "data": {
+      "injected": 5
+    }
+  },
+  "expected": {
+    "result": null,
+    "field_final": {
+      "value": {
+        "injected": 5
+      }
+    }
+  }
+}

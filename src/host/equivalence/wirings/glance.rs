@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-3 of the
+//! The GLANCE family wirings — slices 1-4 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -15,6 +15,12 @@
 //! the state accessors and the command-set dispatcher (Q1206 /
 //! Q1213 / Q1214 / Q1215 / Q1216 / Q1229 / Q1237 / Q1252 /
 //! Q1254 / Q1255 / Q1273 / Q1281 / Q1293 / Q1297 / Q1300).
+//! Slice 4: the link-click SETTER (Q1228 — the canonical name
+//! lives in TWO modules, the B173/B169 audit contract) and the
+//! FIRST lifecycle cluster (Q1204 / Q1217 / Q1218 / Q1223 /
+//! Q1232). All six ports are VOID — the null result convention;
+//! the setter carries NO seams (the mutation rides the
+//! field_final wrapper — the shared spaces.rs helper).
 //! The PURE ports carry NO legs (the absence IS the witness);
 //! the seam ports record the fired legs in order (the
 //! name:value colon convention).
@@ -47,9 +53,13 @@ use crate::zen::glance::manager_accessors::{
     handle_main_command_set, is_glance_enabled_for_search, is_valid_glance_url,
     last_link_click_data, remove_parent_background, store_original_position, DetachedGlanceHost,
     GlanceEntry, GlanceNode, GlanceOriginalPosition, GlancePositionRecord, LastLinkClickDataStore,
-    LinkClickDataPayload,
+    LinkClickDataInitial, LinkClickDataPayload,
 };
 use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
+use crate::zen::glance::manager_lifecycle::{
+    init, observe, on_overlay_click, register_glance, set_animation_state,
+};
+use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
     calculate_distance, opening_spring, opening_visual_duration, sample_at, settling,
     soften_settle, SpringSample,
@@ -659,6 +669,191 @@ pub(in crate::host::equivalence) fn wire_manager_accessors_is_glance_enabled_for
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Bool(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ---------------------------------------------------------------- slice 4
+// The link-click SETTER (Q1228) and the FIRST lifecycle cluster
+// (Q1204 / Q1217 / Q1218 / Q1223 / Q1232). ALL SIX ports are
+// VOID — the null result convention; the setter carries NO
+// seams (its mutation rides the field_final wrapper — the
+// shared spaces.rs helper).
+
+/// Render a link-click payload (Initial — the camelCase pinned
+/// zeros; Injected — the opaque identity tag — the slice-3
+/// getter convention mirrored).
+fn render_link_click_payload(payload: LinkClickDataPayload) -> Value {
+    match payload {
+        LinkClickDataPayload::Initial(data) => serde_json::json!({
+            "clientX": json_f64(data.client_x),
+            "clientY": json_f64(data.client_y),
+            "height": json_f64(data.height),
+            "width": json_f64(data.width),
+        }),
+        LinkClickDataPayload::Injected(identity) => serde_json::json!({"injected": identity}),
+    }
+}
+
+/// Parse the payload carrier of the link-click setter trace
+/// ("initial" marker — the pinned zeros; {"injected": N} —
+/// the opaque tag; last-write-wins).
+fn parse_link_click_payload(value: &Value) -> LinkClickDataPayload {
+    if matches!(value, Value::String(marker) if marker == "initial") {
+        LinkClickDataPayload::Initial(LinkClickDataInitial {
+            client_x: 0.0,
+            client_y: 0.0,
+            height: 0.0,
+            width: 0.0,
+        })
+    } else {
+        let injected: u64 = serde_json::from_value(value["injected"].clone())
+            .expect("the link-click setter trace carries the initial marker or an injected object");
+        LinkClickDataPayload::Injected(injected)
+    }
+}
+
+/// The Q1228 setter wiring — the single-slot host-state write
+/// VERBATIM (probes S1/S2/S4/S5); the canonical name lives in
+/// TWO modules (the B173/B169 audit contract) — the wire-
+/// registry port field rides the MODULE-PREFIXED name. NO
+/// seams — the mutation rides the field_final wrapper (the
+/// shared spaces.rs helper). Void result.
+pub(in crate::host::equivalence) fn wire_manager_link_click_set_last_link_click_data(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut store = LastLinkClickDataStore::new();
+    let data = parse_link_click_payload(&spec.call["data"]);
+    set_last_link_click_data(&mut store, data);
+    let actual = render_link_click_payload(store.value);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        field_final_delta(spec.expected.field_final.as_ref(), actual),
+    ]))
+}
+
+/// The Q1204 init wiring — the bootstrap sequencer: FOUR
+/// private setup legs in the FIXED order (probe P1a); exactly
+/// four legs per call (probe P1b — no guards). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_init(spec: &TraceSpec) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    init(
+        || legs.borrow_mut().push("setup_event_listeners".to_string()),
+        || legs.borrow_mut().push("setup_preferences".to_string()),
+        || legs.borrow_mut().push("setup_observers".to_string()),
+        || {
+            legs.borrow_mut()
+                .push("insert_into_context_menu".to_string())
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1217 onOverlayClick wiring — the TWO boolean reads
+/// are caller-side event decompositions; the ASYMMETRY
+/// recorded (the first read EQUALITY, the second INEQUALITY —
+/// probe P2c); the && gates the close; the seam receives the
+/// VERBATIM true. Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_on_overlay_click(
+    spec: &TraceSpec,
+) -> Verdict {
+    let is_overlay_click: bool = serde_json::from_value(spec.call["is_overlay_click"].clone())
+        .expect("the on_overlay_click trace carries the overlay read");
+    let is_not_content_click: bool =
+        serde_json::from_value(spec.call["is_not_content_click"].clone())
+            .expect("the on_overlay_click trace carries the content read");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    on_overlay_click(is_overlay_click, is_not_content_click, |flag| {
+        legs.borrow_mut()
+            .push(format!("close_glance:on_tab_close={flag}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1218 observe wiring — the STRICT === comparison
+/// against the VERBATIM topic (probe P3d: case-sensitive);
+/// the subject parameter is DEAD (the quirk recorded — the
+/// modeled port carries no subject). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_observe(spec: &TraceSpec) -> Verdict {
+    let topic: String = serde_json::from_value(spec.call["topic"].clone())
+        .expect("the observe trace carries the topic");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    observe(&topic, || legs.borrow_mut().push("on_unload".to_string()));
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1223 registerGlance wiring — the map entry legs pin
+/// the full order: the linked-browser read of the NEW tab
+/// (probe P4b), the map-set (glance, tab, parent, browser),
+/// then the current-id write (probe P4c — the set PRECEDES
+/// the write). The linked-browser resolution is host-side.
+/// Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_register_glance(
+    spec: &TraceSpec,
+) -> Verdict {
+    let new_tab: u64 = serde_json::from_value(spec.call["new_tab"].clone())
+        .expect("the register_glance trace carries the new tab");
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the register_glance trace carries the current tab");
+    let glance_id: u64 = serde_json::from_value(spec.call["glance_id"].clone())
+        .expect("the register_glance trace carries the glance id");
+    let browser: u64 = serde_json::from_value(spec.call["linked_browser"].clone())
+        .expect("the register_glance trace carries the injected browser handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    register_glance(
+        new_tab,
+        current_tab,
+        glance_id,
+        |tab| {
+            legs.borrow_mut().push(format!("linked_browser_of:{tab}"));
+            browser
+        },
+        |gid, tab, parent, br| {
+            legs.borrow_mut()
+                .push(format!("map_set:{gid}:{tab}:{parent}:{br}"));
+        },
+        |gid| {
+            legs.borrow_mut()
+                .push(format!("set_current_glance_id:{gid}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1232 setAnimationState wiring — the dual animation-flag
+/// write: BOTH seams receive the SAME value (probe P5c) in
+/// the FIXED order [animatingOpen, _animating] (probe P5d).
+/// Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_set_animation_state(
+    spec: &TraceSpec,
+) -> Verdict {
+    let is_animating: bool = serde_json::from_value(spec.call["is_animating"].clone())
+        .expect("the set_animation_state trace carries the flag");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    set_animation_state(
+        is_animating,
+        |flag| legs.borrow_mut().push(format!("set_animating_open:{flag}")),
+        |flag| legs.borrow_mut().push(format!("set_animating:{flag}")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

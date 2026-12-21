@@ -34,9 +34,12 @@ pub(super) use glance::{
     wire_manager_accessors_is_valid_glance_url, wire_manager_accessors_last_link_click_data,
     wire_manager_accessors_remove_parent_background,
     wire_manager_accessors_store_original_position, wire_manager_easing_ease_out_cubic,
-    wire_manager_easing_spring_ease, wire_manager_spring_calculate_distance,
-    wire_manager_spring_opening_spring, wire_manager_spring_opening_visual_duration,
-    wire_manager_spring_sample_at, wire_manager_spring_settling, wire_manager_spring_soften_settle,
+    wire_manager_easing_spring_ease, wire_manager_lifecycle_init, wire_manager_lifecycle_observe,
+    wire_manager_lifecycle_on_overlay_click, wire_manager_lifecycle_register_glance,
+    wire_manager_lifecycle_set_animation_state, wire_manager_link_click_set_last_link_click_data,
+    wire_manager_spring_calculate_distance, wire_manager_spring_opening_spring,
+    wire_manager_spring_opening_visual_duration, wire_manager_spring_sample_at,
+    wire_manager_spring_settling, wire_manager_spring_soften_settle,
 };
 pub(super) use library::{
     wire_drag_and_drop_landing_supported, wire_drag_and_drop_target_for_drop,

@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_lifecycle_observe_other_topic",
+  "port": "manager_lifecycle_observe",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:308-312 (Q1218 — observe(subject, topic): the STRICT === comparison against the VERBATIM topic literal \"quit-application-requested\" (probe P3d: case-sensitive) gates the onUnload leg. QUIRK recorded (NOT fixed): the subject parameter is DEAD — never read in the body; the modeled port carries NO subject parameter (the dead weight stays host-side)); the OTHER-TOPIC cell: a different topic — no leg fires (the absence IS the witness)",
+  "facts": {},
+  "call": {
+    "topic": "some-other-topic"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

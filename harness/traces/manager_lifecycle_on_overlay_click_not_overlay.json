@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_lifecycle_on_overlay_click_not_overlay",
+  "port": "manager_lifecycle_on_overlay_click",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:293-300 (Q1217 — onOverlayClick(event): the TWO boolean reads are caller-side event decompositions — the ASYMMETRY recorded: the first is event.target === this.overlay (EQUALITY), the second is event.originalTarget !== this.contentWrapper (INEQUALITY — probe P2c: a click ON the content wrapper yields false); the && gates the close; the {onTabClose: true} payload is the port's identity — the seam receives the VERBATIM true); the NOT-OVERLAY cell: the first read false — the && gate short-circuits on the FIRST leg — the close seam never fires",
+  "facts": {},
+  "call": {
+    "is_overlay_click": false,
+    "is_not_content_click": true
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

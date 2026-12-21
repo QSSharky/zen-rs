@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_lifecycle_set_animation_state_true",
+  "port": "manager_lifecycle_set_animation_state",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:602-605 (Q1232 — #setAnimationState(isAnimating): the dual animation-flag write — BOTH fields receive the SAME value (probe P5c) in the FIXED order [animatingOpen, _animating] (probe P5d — the distinct field names are the host's; the seams mirror them one-to-one)); the TRUE cell: both seams receive true in the fixed order (the P5c same-value witness)",
+  "facts": {},
+  "call": {
+    "is_animating": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_animating_open:true",
+      "set_animating:true"
+    ]
+  }
+}

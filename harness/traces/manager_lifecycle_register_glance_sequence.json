@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_lifecycle_register_glance_sequence",
+  "port": "manager_lifecycle_register_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:405-412 (Q1223 — #registerGlance(newTab, currentTab, glanceId): the map entry {tab: newTab, parentTab: currentTab, browser: newTab.linkedBrowser} (probe P4b: the linked-browser read comes from the NEW tab — NOT the current one) set under the glance id, THEN this.#currentGlanceID = glanceId (probe P4c — the set PRECEDES the current-id write); the entry fields travel through the map-set seam as (glance_id, tab, parent_tab, browser); the linked-browser RESOLUTION is host-side (the seam receives the new-tab handle and returns the injected browser handle)); the SEQUENCE cell: the legs pin the full order — the linked-browser read of the NEW tab (handle 11 — NOT the current tab 22, the P4b witness), the map-set (glance 33, tab 11, parent 22, browser 44), then the current-id write (the P4c order witness)",
+  "facts": {},
+  "call": {
+    "new_tab": 11,
+    "current_tab": 22,
+    "glance_id": 33,
+    "linked_browser": 44
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "linked_browser_of:11",
+      "map_set:33:11:22:44",
+      "set_current_glance_id:33"
+    ]
+  }
+}
