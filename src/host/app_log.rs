@@ -5,12 +5,13 @@
 // Changed: clean-room integration-phase code; no original code copied.
 
 //! Integration phase LAYER 3, GROUP 10 — the APP action log
-//! adapter (INTEGRATION-19): the app-domain call markers — the
-//! boost-editor trailing legs, the tab-container cache invalidation
-//! and the notify dispatch. The group series continues (the
-//! observer group 9 precedent — Services.obs); this file is the
-//! SEPARATE domain file (the ConsoleLog / ObserverLog precedents —
-//! the app actions are NOT the DOM).
+//! adapter (INTEGRATION-19 + the INTEGRATION-20 extension): the
+//! app-domain call markers — the boost-editor trailing legs, the
+//! tab-container cache invalidation, the notify dispatch and the
+//! popup opener. The group series continues (the observer group 9
+//! precedent — Services.obs); this file is the SEPARATE domain
+//! file (the ConsoleLog / ObserverLog precedents — the app actions
+//! are NOT the DOM).
 //!
 //! The app legs ride the ports as `impl Fn` seams (the census
 //! class — INTEGRATION.md §4); the shapes are VERIFIED at the
@@ -24,7 +25,15 @@
 //! on_TabSelect Q1125 (folders/zen_folder.rs:913) +
 //! fixTabPositions Q2732 (spaces/manager_getters.rs:2850), the
 //! sendNotifyDispatch seam owners onPickerSelection Q0677 /
-//! sendNotify Q0690 (boosts/child_ops.rs:40) — ALL DONE).
+//! sendNotify Q0690 (boosts/child_ops.rs:40), the openPopup seam
+//! owners openActions Q1750 (library/sections/spaces.rs:278) +
+//! onProfileCommand Q2611 (spaces/space_creation.rs:144) +
+//! onActionsCommand Q2541 / openMoveTabsToWorkspacePanel Q2564
+//! (spaces/space_element.rs:843/:1773) + onRightPaneButtonClick
+//! Q0445 (boosts/share_dialog.rs:321) + onBoostInfoButtonPressed
+//! Q0421 (boosts/share_dialog.rs:432) + openAdvancedColorOptions
+//! Q0490 (boosts/editor_ops.rs:441) + onNameTextClick Q0511
+//! (boosts/editor_ops.rs:3713) — ALL DONE).
 //!
 //! The MERGE by JS method (the console/timer precedents — the port
 //! names may differ, the SAME JS method logs the SAME action):
@@ -41,6 +50,16 @@
 //! the TWO-arg shape carries the msg, the ONE-arg shape is the
 //! B224 bare form (the JS default `msg = null` -> the logged data
 //! rides None — the add_event_listener bare precedent).
+//! `open_popup` ALL SEVEN port shapes are the SAME
+//! `PanelMultiView.openPopup(...)` method call — the receiver
+//! explicitness (the first-u64 argument vs the host-captured
+//! `this.$` receiver) and the numeric-type decompositions (the i32
+//! vs u64 offset literals) are PORT-SIDE artifacts; the ONE
+//! OpenPopup action keeps the shape distinctions via the Options
+//! (a None field = the port shape CARRIES NO SUCH ARGUMENT — the
+//! JS method signature has defaults); the x/y offsets coerce to
+//! i64 (the timer «as f64» coercion precedent — the JS number
+//! domain).
 //!
 //! The shapes (VERIFIED at the call sites):
 //!
@@ -69,13 +88,21 @@
 //! SELECTOR_PICKER_PICKED_TOPIC constant; the msg/data Option
 //! rides as-given).
 //!
+//! `open_popup` — the SEVEN port shapes (the INTEGRATION-20
+//! extension): the openActions 8-arg form (receiver + ALL args) /
+//! the onProfileCommand 2-arg MINIMAL form / the onActionsCommand
+//! 3-arg form / the openMoveTabsToWorkspacePanel 6-arg form / the
+//! onRightPaneButtonClick 4-arg form / the SHARED
+//! onBoostInfoButtonPressed + onNameTextClick 7-arg form / the
+//! openAdvancedColorOptions 5-arg form — each seam maps its
+//! port-shape args into the ONE OpenPopup action (the
+//! receiver/offset/flag Options preserve the shape distinctions).
+//!
 //! RECORDED, not served (the separate domains — the module-doc
 //! class): the `join` / `path_join` (&str, &str) -> String utility
 //! legs (the store_path / store_file_path fact-resolver class — the
 //! host wiring decides the native path join; NOT an action log);
-//! the SEVEN heterogeneous `open_popup` shapes (the
-//! PanelMultiView.openPopup decompositions — the per-shape design
-//! pending); the `send_query` mixed domain (the TYPED payloads —
+//! the `send_query` mixed domain (the TYPED payloads —
 //! ToggleZapModePayload / ZapSelectorAddPayload /
 //! ZapSelectorRemovePayload / ZapSelectorClearPayload — plus the
 //! primitive forms, the typed class of the generic-error shapes).
@@ -111,6 +138,29 @@ pub enum AppAction {
     SendNotifyDispatch {
         method: String,
         data: Option<String>,
+    },
+    /// The `PanelMultiView.openPopup(...)` leg (the GROUP 10
+    /// extension — INTEGRATION-20; the SEVEN port shapes MERGE by
+    /// the JS method: the receiver explicitness (the first-u64
+    /// argument vs the host-captured `this.$` receiver) and the
+    /// numeric-type decompositions (the i32 vs u64 offset literals)
+    /// are PORT-SIDE artifacts — the ONE action keeps the shape
+    /// distinctions via the Options (a None field = the port shape
+    /// CARRIES NO SUCH ARGUMENT). The x/y offsets ride i64 (the
+    /// timer «as f64» coercion precedent — the JS number domain;
+    /// the observed offset literals are integer pixels; the u64/i32
+    /// casts are value-preserving for the observed literals). The
+    /// field naming follows the on_name_text_click port doc (the
+    /// isContextMenu / attributesOverride flags).
+    OpenPopup {
+        receiver: Option<u64>,
+        anchor: u64,
+        position: String,
+        x: Option<i64>,
+        y: Option<i64>,
+        context_menu: Option<bool>,
+        attributes_override: Option<bool>,
+        event: Option<u64>,
     },
 }
 
@@ -193,6 +243,160 @@ impl AppLog {
             self.push_action(AppAction::SendNotifyDispatch {
                 method: method.to_string(),
                 data: None,
+            })
+        }
+    }
+
+    /// The `open_popup` seam — the openActions shape (the
+    /// `impl FnOnce(u64, u64, &str, u64, u64, bool, bool, u64)` —
+    /// library/sections/spaces.rs:278 Q1750 openActions; the
+    /// receiver EXPLICIT (the menu handle) + ALL SEVEN arguments
+    /// ride; the offsets cast u64 -> i64 value-preserving).
+    #[must_use = "the seam closure"]
+    pub fn open_popup_actions_seam(
+        &self,
+    ) -> impl Fn(u64, u64, &str, u64, u64, bool, bool, u64) + '_ {
+        |receiver, anchor, position, x, y, context_menu, attributes_override, event| {
+            self.push_action(AppAction::OpenPopup {
+                receiver: Some(receiver),
+                anchor,
+                position: position.to_string(),
+                x: Some(x as i64),
+                y: Some(y as i64),
+                context_menu: Some(context_menu),
+                attributes_override: Some(attributes_override),
+                event: Some(event),
+            })
+        }
+    }
+
+    /// The `open_popup` seam — the onProfileCommand shape (the
+    /// `impl FnOnce(u64, &str)` MINIMAL form —
+    /// spaces/space_creation.rs:144 Q2611 onProfileCommand; the
+    /// receiver HOST-captured (`this.profilesPopup`) rides None —
+    /// NO other argument rides (the Options all None — the port
+    /// shape carries NO such argument)).
+    #[must_use = "the seam closure"]
+    pub fn open_popup_profiles_seam(&self) -> impl Fn(u64, &str) + '_ {
+        |anchor, position| {
+            self.push_action(AppAction::OpenPopup {
+                receiver: None,
+                anchor,
+                position: position.to_string(),
+                x: None,
+                y: None,
+                context_menu: None,
+                attributes_override: None,
+                event: None,
+            })
+        }
+    }
+
+    /// The `open_popup` seam — the onActionsCommand shape (the
+    /// `impl FnOnce(u64, u64, &str)` — spaces/space_element.rs:843
+    /// Q2541 onActionsCommand; the receiver EXPLICIT (the popup
+    /// handle); NO offsets/flags/event ride (the Options None)).
+    #[must_use = "the seam closure"]
+    pub fn open_popup_more_actions_seam(&self) -> impl Fn(u64, u64, &str) + '_ {
+        |receiver, anchor, position| {
+            self.push_action(AppAction::OpenPopup {
+                receiver: Some(receiver),
+                anchor,
+                position: position.to_string(),
+                x: None,
+                y: None,
+                context_menu: None,
+                attributes_override: None,
+                event: None,
+            })
+        }
+    }
+
+    /// The `open_popup` seam — the openMoveTabsToWorkspacePanel
+    /// shape (the `impl FnOnce(u64, u64, &str, i32, i32, bool)` —
+    /// spaces/space_element.rs:1773 Q2564
+    /// openMoveTabsToWorkspacePanel; the receiver EXPLICIT (the
+    /// popup handle); the offsets cast i32 -> i64; NO
+    /// attributesOverride/event ride).
+    #[must_use = "the seam closure"]
+    pub fn open_popup_move_tabs_seam(&self) -> impl Fn(u64, u64, &str, i32, i32, bool) + '_ {
+        |receiver, anchor, position, x, y, context_menu| {
+            self.push_action(AppAction::OpenPopup {
+                receiver: Some(receiver),
+                anchor,
+                position: position.to_string(),
+                x: Some(x as i64),
+                y: Some(y as i64),
+                context_menu: Some(context_menu),
+                attributes_override: None,
+                event: None,
+            })
+        }
+    }
+
+    /// The `open_popup` seam — the onRightPaneButtonClick shape
+    /// (the `impl FnOnce(u64, &str, i32, i32)` —
+    /// boosts/share_dialog.rs:321 Q0445 onRightPaneButtonClick;
+    /// the receiver HOST-captured (`this.$("#zbs-screenshot-menu")`)
+    /// rides None; the offsets i32 -> i64).
+    #[must_use = "the seam closure"]
+    pub fn open_popup_screenshot_seam(&self) -> impl Fn(u64, &str, i32, i32) + '_ {
+        |anchor, position, x, y| {
+            self.push_action(AppAction::OpenPopup {
+                receiver: None,
+                anchor,
+                position: position.to_string(),
+                x: Some(x as i64),
+                y: Some(y as i64),
+                context_menu: None,
+                attributes_override: None,
+                event: None,
+            })
+        }
+    }
+
+    /// The `open_popup` seam — the onBoostInfoButtonPressed /
+    /// onNameTextClick SHARED shape (the
+    /// `impl FnOnce(u64, &str, i32, i32, bool, bool, u64)` —
+    /// boosts/share_dialog.rs:432 Q0421 onBoostInfoButtonPressed +
+    /// boosts/editor_ops.rs:3713 Q0511 onNameTextClick — the SAME
+    /// seven-argument form; ONE seam serves BOTH owners; the
+    /// receiver HOST-captured rides None; the offsets i32 -> i64).
+    #[must_use = "the seam closure"]
+    pub fn open_popup_receive_info_seam(
+        &self,
+    ) -> impl Fn(u64, &str, i32, i32, bool, bool, u64) + '_ {
+        |anchor, position, x, y, context_menu, attributes_override, event| {
+            self.push_action(AppAction::OpenPopup {
+                receiver: None,
+                anchor,
+                position: position.to_string(),
+                x: Some(x as i64),
+                y: Some(y as i64),
+                context_menu: Some(context_menu),
+                attributes_override: Some(attributes_override),
+                event: Some(event),
+            })
+        }
+    }
+
+    /// The `open_popup` seam — the openAdvancedColorOptions shape
+    /// (the `impl FnOnce(u64, u64, &str, u64, u64)` —
+    /// boosts/editor_ops.rs:441 Q0490 openAdvancedColorOptions;
+    /// the receiver EXPLICIT (the panel handle); the offsets cast
+    /// u64 -> i64; NO flags/event ride).
+    #[must_use = "the seam closure"]
+    pub fn open_popup_advanced_color_seam(&self) -> impl Fn(u64, u64, &str, u64, u64) + '_ {
+        |receiver, anchor, position, x, y| {
+            self.push_action(AppAction::OpenPopup {
+                receiver: Some(receiver),
+                anchor,
+                position: position.to_string(),
+                x: Some(x as i64),
+                y: Some(y as i64),
+                context_menu: None,
+                attributes_override: None,
+                event: None,
             })
         }
     }

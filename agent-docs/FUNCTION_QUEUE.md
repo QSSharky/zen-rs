@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2304 rewritten-rust occurrences (1938 unique names, superset of `compare_progress.py` `Rust=1827).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2311 rewritten-rust occurrences (1945 unique names, superset of `compare_progress.py` `Rust=1834).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -2876,16 +2876,23 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | is_tab | is_tab | rewritten-rust/src/browser/base.rs | 25 | 3 | is_tab |
 | is_tab_group | is_tab_group | rewritten-rust/src/browser/base.rs | 28 | 3 | - |
 | get_active_workspace_from_cache | get_active_workspace_from_cache | rewritten-rust/src/browser/base.rs | 34 | 3 | get_active_workspace_from_cache |
-| new | new | rewritten-rust/src/host/app_log.rs | 128 | 3 | - |
-| update_current_boost_seam | update_current_boost_seam | rewritten-rust/src/host/app_log.rs | 136 | 3 | - |
-| update_button_toggle_visuals_seam | update_button_toggle_visuals_seam | rewritten-rust/src/host/app_log.rs | 144 | 3 | - |
-| invalidate_cached_tabs_seam | invalidate_cached_tabs_seam | rewritten-rust/src/host/app_log.rs | 154 | 3 | - |
-| invalidate_cached_tabs_handle_seam | invalidate_cached_tabs_handle_seam | rewritten-rust/src/host/app_log.rs | 164 | 7 | - |
-| send_notify_dispatch_seam | send_notify_dispatch_seam | rewritten-rust/src/host/app_log.rs | 177 | 8 | - |
-| send_notify_dispatch_bare_seam | send_notify_dispatch_bare_seam | rewritten-rust/src/host/app_log.rs | 191 | 8 | - |
-| actions | actions | rewritten-rust/src/host/app_log.rs | 203 | 3 | actions |
-| clear | clear | rewritten-rust/src/host/app_log.rs | 208 | 3 | clear |
-| push_action | push_action | rewritten-rust/src/host/app_log.rs | 212 | 3 | - |
+| new | new | rewritten-rust/src/host/app_log.rs | 178 | 3 | - |
+| update_current_boost_seam | update_current_boost_seam | rewritten-rust/src/host/app_log.rs | 186 | 3 | - |
+| update_button_toggle_visuals_seam | update_button_toggle_visuals_seam | rewritten-rust/src/host/app_log.rs | 194 | 3 | - |
+| invalidate_cached_tabs_seam | invalidate_cached_tabs_seam | rewritten-rust/src/host/app_log.rs | 204 | 3 | - |
+| invalidate_cached_tabs_handle_seam | invalidate_cached_tabs_handle_seam | rewritten-rust/src/host/app_log.rs | 214 | 7 | - |
+| send_notify_dispatch_seam | send_notify_dispatch_seam | rewritten-rust/src/host/app_log.rs | 227 | 8 | - |
+| send_notify_dispatch_bare_seam | send_notify_dispatch_bare_seam | rewritten-rust/src/host/app_log.rs | 241 | 8 | - |
+| open_popup_actions_seam | open_popup_actions_seam | rewritten-rust/src/host/app_log.rs | 256 | 14 | - |
+| open_popup_profiles_seam | open_popup_profiles_seam | rewritten-rust/src/host/app_log.rs | 280 | 14 | - |
+| open_popup_more_actions_seam | open_popup_more_actions_seam | rewritten-rust/src/host/app_log.rs | 300 | 14 | - |
+| open_popup_move_tabs_seam | open_popup_move_tabs_seam | rewritten-rust/src/host/app_log.rs | 322 | 14 | - |
+| open_popup_screenshot_seam | open_popup_screenshot_seam | rewritten-rust/src/host/app_log.rs | 343 | 14 | - |
+| open_popup_receive_info_seam | open_popup_receive_info_seam | rewritten-rust/src/host/app_log.rs | 366 | 14 | - |
+| open_popup_advanced_color_seam | open_popup_advanced_color_seam | rewritten-rust/src/host/app_log.rs | 389 | 14 | - |
+| actions | actions | rewritten-rust/src/host/app_log.rs | 407 | 3 | actions |
+| clear | clear | rewritten-rust/src/host/app_log.rs | 412 | 3 | clear |
+| push_action | push_action | rewritten-rust/src/host/app_log.rs | 416 | 3 | - |
 | fmt | fmt | rewritten-rust/src/host/clock.rs | 55 | 8 | - |
 | new | new | rewritten-rust/src/host/clock.rs | 68 | 3 | - |
 | handle | handle | rewritten-rust/src/host/clock.rs | 79 | 5 | - |

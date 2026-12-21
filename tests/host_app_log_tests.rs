@@ -15,7 +15,9 @@
 // comparison is the authority).
 
 use rewritten_rust::host::app_log::{AppAction, AppLog};
-use rewritten_rust::zen::boosts::on_toggle_invert;
+use rewritten_rust::zen::boosts::{on_toggle_invert, open_advanced_color_options};
+use rewritten_rust::zen::library::open_actions;
+use rewritten_rust::zen::spaces::on_profile_command;
 
 // --- A. THE MARKERS + THE MERGES ----------------------------------------------
 
@@ -174,5 +176,201 @@ fn on_toggle_invert_end_to_end() {
             AppAction::UpdateCurrentBoost,
         ],
         "SIX markers — the pairs in the JS order x3 legs"
+    );
+}
+
+// --- D. THE OPENPOPUP MERGE (the INTEGRATION-20 extension) ---------------------
+
+#[test]
+fn open_popup_all_seven_shapes_merge() {
+    // The MERGE by the JS method: ALL SEVEN port shapes are the
+    // SAME PanelMultiView.openPopup(...) call — the ONE OpenPopup
+    // action keeps the shape distinctions via the Options (a None
+    // field = the port shape CARRIES NO SUCH ARGUMENT); the x/y
+    // offsets coerce to i64 (the observed literals are integer
+    // pixels — the u64/i32 casts value-preserving).
+    let log = AppLog::new();
+    log.open_popup_actions_seam()(77, 88, "after_end", 0, 0, true, false, 99);
+    log.open_popup_profiles_seam()(10, "after_start");
+    log.open_popup_more_actions_seam()(20, 30, "after_start");
+    log.open_popup_move_tabs_seam()(40, 50, "after_start", 0, 0, true);
+    log.open_popup_screenshot_seam()(60, "after_end", 0, 4);
+    log.open_popup_receive_info_seam()(70, "bottomcenter topcenter", 0, 0, true, false, 80);
+    log.open_popup_advanced_color_seam()(90, 100, "bottomcenter topcenter", 0, 2);
+    assert_eq!(
+        log.actions(),
+        vec![
+            AppAction::OpenPopup {
+                receiver: Some(77),
+                anchor: 88,
+                position: "after_end".to_owned(),
+                x: Some(0),
+                y: Some(0),
+                context_menu: Some(true),
+                attributes_override: Some(false),
+                event: Some(99),
+            },
+            AppAction::OpenPopup {
+                receiver: None,
+                anchor: 10,
+                position: "after_start".to_owned(),
+                x: None,
+                y: None,
+                context_menu: None,
+                attributes_override: None,
+                event: None,
+            },
+            AppAction::OpenPopup {
+                receiver: Some(20),
+                anchor: 30,
+                position: "after_start".to_owned(),
+                x: None,
+                y: None,
+                context_menu: None,
+                attributes_override: None,
+                event: None,
+            },
+            AppAction::OpenPopup {
+                receiver: Some(40),
+                anchor: 50,
+                position: "after_start".to_owned(),
+                x: Some(0),
+                y: Some(0),
+                context_menu: Some(true),
+                attributes_override: None,
+                event: None,
+            },
+            AppAction::OpenPopup {
+                receiver: None,
+                anchor: 60,
+                position: "after_end".to_owned(),
+                x: Some(0),
+                y: Some(4),
+                context_menu: None,
+                attributes_override: None,
+                event: None,
+            },
+            AppAction::OpenPopup {
+                receiver: None,
+                anchor: 70,
+                position: "bottomcenter topcenter".to_owned(),
+                x: Some(0),
+                y: Some(0),
+                context_menu: Some(true),
+                attributes_override: Some(false),
+                event: Some(80),
+            },
+            AppAction::OpenPopup {
+                receiver: Some(90),
+                anchor: 100,
+                position: "bottomcenter topcenter".to_owned(),
+                x: Some(0),
+                y: Some(2),
+                context_menu: None,
+                attributes_override: None,
+                event: None,
+            },
+        ],
+        "SEVEN shapes -> SEVEN actions; the distinctions preserved"
+    );
+}
+
+#[test]
+fn open_actions_end_to_end() {
+    // The END-TO-END composition (library/sections/spaces.rs:278 —
+    // open_actions, Q1750 DONE): the TWO legs — the get leg (the
+    // menu id literal VERBATIM «zenWorkspaceMoreActions»,
+    // camelCase) + the openPopup leg with ALL SEVEN arguments (the
+    // receiver = the get result; the placement «after_end»; the
+    // offsets 0/0; the flags isContextMenu=true /
+    // attributesOverride=false; the event handle).
+    let log = AppLog::new();
+    let ids = std::cell::RefCell::new(Vec::new());
+    open_actions(
+        88,
+        99,
+        |id| {
+            ids.borrow_mut().push(id.to_owned());
+            77
+        },
+        log.open_popup_actions_seam(),
+    );
+    assert_eq!(*ids.borrow(), vec!["zenWorkspaceMoreActions".to_owned()]);
+    assert_eq!(
+        log.actions(),
+        vec![AppAction::OpenPopup {
+            receiver: Some(77),
+            anchor: 88,
+            position: "after_end".to_owned(),
+            x: Some(0),
+            y: Some(0),
+            context_menu: Some(true),
+            attributes_override: Some(false),
+            event: Some(99),
+        }],
+        "the receiver = the get leg result; ALL SEVEN args ride"
+    );
+}
+
+#[test]
+fn open_advanced_color_options_end_to_end() {
+    // The END-TO-END composition (boosts/editor_ops.rs:441 —
+    // open_advanced_color_options, Q0490 DONE): the TWO legs —
+    // the get leg (the panel id literal VERBATIM, five segments,
+    // hyphenated) + the openPopup leg (the receiver EXPLICIT —
+    // the panel handle; the placement «bottomcenter topcenter» +
+    // the offsets 0/2).
+    let log = AppLog::new();
+    let ids = std::cell::RefCell::new(Vec::new());
+    open_advanced_color_options(
+        55,
+        |id| {
+            ids.borrow_mut().push(id.to_owned());
+            66
+        },
+        log.open_popup_advanced_color_seam(),
+    );
+    assert_eq!(
+        *ids.borrow(),
+        vec!["zen-boost-advanced-color-options-panel".to_owned()]
+    );
+    assert_eq!(
+        log.actions(),
+        vec![AppAction::OpenPopup {
+            receiver: Some(66),
+            anchor: 55,
+            position: "bottomcenter topcenter".to_owned(),
+            x: Some(0),
+            y: Some(2),
+            context_menu: None,
+            attributes_override: None,
+            event: None,
+        }],
+        "the receiver = the get leg result; the offsets 0/2"
+    );
+}
+
+#[test]
+fn on_profile_command_end_to_end() {
+    // The END-TO-END composition (spaces/space_creation.rs:144 —
+    // on_profile_command, Q2611 DONE): the MINIMAL 2-arg port —
+    // the position literal VERBATIM «after_start»; the receiver
+    // HOST-captured (this.profilesPopup) -> the logged receiver
+    // None.
+    let log = AppLog::new();
+    on_profile_command(10, log.open_popup_profiles_seam());
+    assert_eq!(
+        log.actions(),
+        vec![AppAction::OpenPopup {
+            receiver: None,
+            anchor: 10,
+            position: "after_start".to_owned(),
+            x: None,
+            y: None,
+            context_menu: None,
+            attributes_override: None,
+            event: None,
+        }],
+        "the MINIMAL form — the receiver None"
     );
 }

@@ -741,10 +741,52 @@ doc-строка. QUEUE: 0 флипов (DONE 1469); +11/-1 inventory (6 шво�
 + общие fn — поштучно) — легитимный tool-вывод; колонки НЕ
 менялись (осцилляций нет). md5 ea05b5ca (audit x2 стабилен).
 Suite ожидание: 11894/0, bins 1428 (новый бин host_app_log_tests).
-Дальше: INTEGRATION-20 — open_popup (7 форм) + send_query
-примитивы; INTEGRATION-21 — геометрия/структура-чтения (~20 швов,
-census в scratchpad); после слоя 3 — thermo-nuclear-ревью границы
-слоя.
+
+Слой 3 app-группа 10 продление (2026-12-21, INTEGRATION-20 —
+openPopup, продление src/host/app_log.rs + ТОТ ЖЕ тест-бин):
+СКОУП-ПРОВЕРКА — все 8 владельцев DONE: openActions Q1750
+(library/sections/spaces.rs:278), onProfileCommand Q2611
+(spaces/space_creation.rs:144), onActionsCommand Q2541 /
+openMoveTabsToWorkspacePanel Q2564 (spaces/space_element.rs
+:843/:1773), onRightPaneButtonClick Q0445 (boosts/share_dialog.rs
+:321), onBoostInfoButtonPressed Q0421 (boosts/share_dialog.rs
+:432), openAdvancedColorOptions Q0490 (boosts/editor_ops.rs:441),
+onNameTextClick Q0511 (boosts/editor_ops.rs:3713). MERGE по
+JS-методу: ВСЕ 7 форм порта — ОДИН вызов
+PanelMultiView.openPopup(...): явность receiver (первый
+u64 vs host-captured this.$) и numeric-типы decompositions (i32 vs
+u64 offsets) — PORT-side артефакты; ОДИН OpenPopup action
+сохраняет различия форм через Options (None-поле = порт-форма НЕ
+несёт этот аргумент — у JS-метода дефолты); x/y коэрция в i64
+(timer «as f64» прецедент — JS number-домен, observed-литералы
+целые пиксели). Variant OpenPopup {receiver: Option<u64>, anchor,
+position: String, x/y: Option<i64>, context_menu /
+attributes_override: Option<bool>, event: Option<u64>} — имена
+полей по port-doc on_name_text_click (isContextMenu /
+attributesOverride). Швы (7, по одному на форму порта):
+open_popup_actions_seam (8 арг) / open_popup_profiles_seam (2
+арг MINIMAL) / open_popup_more_actions_seam (3 арг) /
+open_popup_move_tabs_seam (6 арг) / open_popup_screenshot_seam
+(4 арг) / open_popup_receive_info_seam (7 арг — SHARED
+onBoostInfoButtonPressed + onNameTextClick, ОДИН шов на двух
+владельцев) / open_popup_advanced_color_seam (5 арг). Тесты:
+host_app_log_tests ТОТ ЖЕ БИН +4 = 9/9 ПЕРВЫЙ ПРОГОН (merge x7
+полный vec, END-TO-END open_actions Q1750 2-leg — литерал
+«zenWorkspaceMoreActions» + все 7 арг, open_advanced_color_options
+Q0490 2-leg — литерал «zen-boost-advanced-color-options-panel» +
+оффсеты 0/2, on_profile_command Q2611 MINIMAL — receiver None).
+Гейты: quick FAILS=0 (ПЕРВЫЙ прогон поймал list-маркер «+» в
+начале doc-строки + 3 clippy doc_lazy_continuation — переписана
+строка; pre-quick grep-пречек маркер поймал); audit x2 queue A==B
+(381a7bfa); net/dup/originals/deps/progress FAILS=0; deepscan
+docs+files OK. QUEUE: 0 флипов (DONE 1469); +18/-11 inventory (7
+швов + summary 2304->2311 + сдвиг строк — поштучно) — легитимный
+tool-вывод; колонки НЕ менялись. md5 381a7bfa (audit x2 стабилен).
+Suite ожидание: 11898/0, bins 1428 (ТОТ ЖЕ бин host_app_log_tests).
+Дальше: INTEGRATION-21 — send_query примитивы (fact-resolver:
+возврат = записанные ответы; typed-payloads RECORDED);
+INTEGRATION-22 — геометрия/структура-чтения (~20 швов, census в
+scratchpad); после слоя 3 — thermo-nuclear-ревью границы слоя.
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
