@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_getters_change_workspace_with_id_hit_with_args",
+  "port": "manager_getters_change_workspace_with_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1953-1956 (Q2724 — the HIT WITH extra args: the variadic tail rides ALONG to the switch leg (the leg carries the joined handles 7,8); the answer passes through unchanged)",
+  "facts": {},
+  "call": {
+    "workspace_id": "ws-2",
+    "args": [
+      7,
+      8
+    ],
+    "lookup_answer": 43,
+    "switch_answer": "done"
+  },
+  "expected": {
+    "result": "done",
+    "legs": [
+      "get_workspace_from_id:ws-2",
+      "change_workspace:43:(7,8)"
+    ]
+  }
+}

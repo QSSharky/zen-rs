@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_should_change_to_tab_not_pinned_closing",
+  "port": "manager_getters_should_change_to_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2593-2595 (Q2744 — the not-pinned CLOSING tab: the && SHORT-CIRCUITS at pinned (falsy — probe P1 witness: the attribute seam NEVER runs); !(false) = true; the second operand !closing (TRUE) fails → FALSE)",
+  "facts": {},
+  "call": {
+    "pinned": false,
+    "closing": true,
+    "attribute_answer": true
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

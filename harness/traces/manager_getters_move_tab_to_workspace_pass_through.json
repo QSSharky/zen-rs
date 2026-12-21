@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_move_tab_to_workspace_pass_through",
+  "port": "manager_getters_move_tab_to_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1855-1857 (Q2719 — the pass-through pin: the answer FALSE rides through unchanged (the R generic carries NO assumption — a second value proves the delegation is total); the id «» (the activeWorkspace field — :3599, the initial «» at :63) passes VERBATIM)",
+  "facts": {},
+  "call": {
+    "tab": 6,
+    "workspace_id": "",
+    "answer": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "move_tabs_to_workspace:[6]:"
+    ]
+  }
+}

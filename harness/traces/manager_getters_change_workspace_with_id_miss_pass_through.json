@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_getters_change_workspace_with_id_miss_pass_through",
+  "port": "manager_getters_change_workspace_with_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1953-1956 (Q2724 — the MISS: the lookup answers undefined (id-not-found — probe P3) and the value FLOWS THROUGH UNCHANGED (the leg carries «null»); the switch leg still fires ONCE with the empty tail)",
+  "facts": {},
+  "call": {
+    "workspace_id": "ws-9",
+    "args": [],
+    "lookup_answer": null,
+    "switch_answer": "fallback"
+  },
+  "expected": {
+    "result": "fallback",
+    "legs": [
+      "get_workspace_from_id:ws-9",
+      "change_workspace:null:(empty)"
+    ]
+  }
+}

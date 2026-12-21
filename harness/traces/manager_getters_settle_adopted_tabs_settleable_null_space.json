@@ -1,0 +1,35 @@
+{
+  "scenario": "manager_getters_settle_adopted_tabs_settleable_null_space",
+  "port": "manager_getters_settle_adopted_tabs",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1845-1853 (Q2718 — the SETTLEABLE pair with the NULL spaceId: the default «aSpaceId = null» (:1822 — probe P2) rides through to the adopt dispatch as «null»; the gate passes (connected + NOT closing))",
+  "facts": {},
+  "call": {
+    "adopted": [
+      [
+        10,
+        null
+      ]
+    ],
+    "connected": [
+      [
+        10,
+        true
+      ]
+    ],
+    "closing": [
+      [
+        10,
+        false
+      ]
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "is_connected:10",
+      "is_closing:10",
+      "adopt_tab_into_space:10:null"
+    ]
+  }
+}

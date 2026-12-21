@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_getters_set_animating_background_animating_false",
+  "port": "manager_getters_set_animating_background",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2157-2165 (Q2735 — the OFF pass: the SAME three elements (the JS list: browserBackgroundElement / toolbarBackgroundElement / gNavToolbox — host-side getters; the handles represent them) get toggleAttribute with the SHARED value FALSE; the attribute literal VERBATIM in every leg; void → null)",
+  "facts": {},
+  "call": {
+    "animating": false,
+    "elements": [
+      10,
+      20,
+      30
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "toggle_attribute:10:animating-background:false",
+      "toggle_attribute:20:animating-background:false",
+      "toggle_attribute:30:animating-background:false"
+    ]
+  }
+}

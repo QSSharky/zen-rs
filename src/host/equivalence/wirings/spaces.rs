@@ -2860,6 +2860,221 @@ pub(in crate::host::equivalence) fn wire_manager_getters_cancel_swipe_animation(
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 6b (INTEGRATION-65):
+// --- the lifecycle-entry + tab-move cluster of the
+// --- ZenSpaceManager.mjs family — Q2724 changeWorkspaceWithID +
+// --- Q2718 settleAdoptedTabs + Q2719 moveTabToWorkspace + Q2744
+// --- _shouldChangeToTab + Q2735 setAnimatingBackground. The
+// --- slices 7+ stay for the family tail (containers / the
+// --- remaining ports). ---
+
+/// The Q2724 changeWorkspaceWithId wiring — the TWO-LEG chain:
+/// the lookup leg (getWorkspaceFromId — the leg carries the id)
+/// then the switch leg (changeWorkspace — the answer passes
+/// through — R generic; the `get_current_essentials_container<R>`
+/// precedent). The variadic TAIL: forwarded as-is — the leg
+/// carries the workspace value (or «null» — the id-not-found
+/// case, probe P3: the value FLOWS THROUGH UNCHANGED) AND the
+/// args form («(empty)» or the joined handles — the recorded call
+/// sites pass no args). `async`/`await` models as the sequential
+/// chain — the seam is synchronous (the `observer_function`
+/// precedent). Result: the switch answer.
+pub(in crate::host::equivalence) fn wire_manager_getters_change_workspace_with_id(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace_id: String = serde_json::from_value(spec.call["workspace_id"].clone())
+        .expect("the change_workspace_with_id traces carry the workspace id");
+    let args: Vec<u64> = serde_json::from_value(spec.call["args"].clone())
+        .expect("the change_workspace_with_id traces carry the args tail");
+    let lookup_answer: Option<u64> = match &spec.call["lookup_answer"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the change_workspace_with_id traces carry the lookup answer"),
+        ),
+    };
+    let switch_answer: String = serde_json::from_value(spec.call["switch_answer"].clone())
+        .expect("the change_workspace_with_id traces carry the switch answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::change_workspace_with_id(
+        &workspace_id,
+        &args,
+        |id| {
+            legs.borrow_mut()
+                .push(format!("get_workspace_from_id:{id}"));
+            lookup_answer
+        },
+        |workspace, tail| {
+            let value = match workspace {
+                Some(handle) => handle.to_string(),
+                None => String::from("null"),
+            };
+            let args_form = if tail.is_empty() {
+                String::from("(empty)")
+            } else {
+                format!(
+                    "({})",
+                    tail.iter()
+                        .map(|handle| handle.to_string())
+                        .collect::<Vec<_>>()
+                        .join(",")
+                )
+            };
+            legs.borrow_mut()
+                .push(format!("change_workspace:{value}:{args_form}"));
+            switch_answer.clone()
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2718 settleAdoptedTabs wiring — the snapshot-then-RESET
+/// body: the field reset happens BEFORE the loop (mem::take — the
+/// exact one-step model; the iteration runs over the SNAPSHOT: a
+/// field mutation during the loop does NOT extend it — probe P2
+/// witness). Per pair `(tab, spaceId)`: the predicate
+/// `tab.isConnected && !tab.closing` — TWO host-side reads with
+/// the SHORT-CIRCUIT in the port (the disconnected tab NEVER
+/// reads `closing` — probe P2); the settleable pair delegates to
+/// the adopt seam with the spaceId PASSED THROUGH unchanged (the
+/// «aSpaceId = null» default at :1822 — probe P2; the leg
+/// carries «null»). NO return (D2 — the JS statement). Result:
+/// null.
+pub(in crate::host::equivalence) fn wire_manager_getters_settle_adopted_tabs(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut adopted: Vec<(u64, Option<String>)> =
+        serde_json::from_value(spec.call["adopted"].clone())
+            .expect("the settle_adopted_tabs traces carry the adopted pairs table");
+    let connected: std::collections::BTreeMap<u64, bool> =
+        serde_json::from_value::<Vec<(u64, bool)>>(spec.call["connected"].clone())
+            .expect("the settle_adopted_tabs traces carry the connected table")
+            .into_iter()
+            .collect();
+    let closing: std::collections::BTreeMap<u64, bool> =
+        serde_json::from_value::<Vec<(u64, bool)>>(spec.call["closing"].clone())
+            .expect("the settle_adopted_tabs traces carry the closing table")
+            .into_iter()
+            .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::settle_adopted_tabs(
+        &mut adopted,
+        |tab| {
+            legs.borrow_mut().push(format!("is_connected:{tab}"));
+            connected.get(&tab).copied().unwrap_or(false)
+        },
+        |tab| {
+            legs.borrow_mut().push(format!("is_closing:{tab}"));
+            closing.get(&tab).copied().unwrap_or(false)
+        },
+        |tab, space_id| {
+            legs.borrow_mut().push(format!(
+                "adopt_tab_into_space:{tab}:{}",
+                space_id.as_deref().unwrap_or("null")
+            ));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2719 moveTabToWorkspace wiring — the PURE delegation with
+/// the single-element wrap: the seam receives EXACTLY `[tab]`
+/// (length 1 — probe P3 witness; the leg carries the array
+/// contents AND the id VERBATIM); the answer passes through (the
+/// R generic — the Q2724 precedent; the callee Q2720 returns
+/// `true` at :1911, but the port models NO assumption). Result:
+/// the pass-through answer.
+pub(in crate::host::equivalence) fn wire_manager_getters_move_tab_to_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tab: u64 = serde_json::from_value(spec.call["tab"].clone())
+        .expect("the move_tab_to_workspace traces carry the tab handle");
+    let workspace_id: String = serde_json::from_value(spec.call["workspace_id"].clone())
+        .expect("the move_tab_to_workspace traces carry the workspace id");
+    let answer: bool = serde_json::from_value(spec.call["answer"].clone())
+        .expect("the move_tab_to_workspace traces carry the pass-through answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let observed_answer = manager_getters::move_tab_to_workspace(tab, &workspace_id, |tabs, id| {
+        legs.borrow_mut().push(format!(
+            "move_tabs_to_workspace:[{}]:{id}",
+            tabs.iter()
+                .map(|handle| handle.to_string())
+                .collect::<Vec<_>>()
+                .join(",")
+        ));
+        answer
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(observed_answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2744 _shouldChangeToTab wiring — the tab-change gate
+/// `!(aTab?.pinned && aTab?.hasAttribute("pending")) &&
+/// !aTab?.closing`: the optional chains resolve HOST-side (an
+/// absent tab makes every leg falsy — documented wiring), so the
+/// port carries the boolean core: the `&&` SHORT-CIRCUIT (pinned
+/// falsy → the attribute seam NEVER runs — probe P1 witness) +
+/// the VERBATIM attribute name `pending` in the seam call. PURE.
+/// Result: the bool.
+pub(in crate::host::equivalence) fn wire_manager_getters_should_change_to_tab(
+    spec: &TraceSpec,
+) -> Verdict {
+    let pinned: bool = serde_json::from_value(spec.call["pinned"].clone())
+        .expect("the should_change_to_tab traces carry the pinned fact");
+    let closing: bool = serde_json::from_value(spec.call["closing"].clone())
+        .expect("the should_change_to_tab traces carry the closing fact");
+    let attribute_answer: bool = serde_json::from_value(spec.call["attribute_answer"].clone())
+        .expect("the should_change_to_tab traces carry the attribute answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::_should_change_to_tab(pinned, closing, |name| {
+        legs.borrow_mut().push(format!("has_attribute:{name}"));
+        attribute_answer
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2735 setAnimatingBackground wiring — the flag setter: the
+/// for-walk over the three elements (the JS list:
+/// browserBackgroundElement / toolbarBackgroundElement /
+/// gNavToolbox — host-side getters; the handles represent them)
+/// gives EVERY element ONE `toggleAttribute` dispatch with the
+/// SHARED value; the attribute literal «animating-background»
+/// VERBATIM (the leg carries element + literal + value — the
+/// sequence pins the walk). NO return (D2). Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_set_animating_background(
+    spec: &TraceSpec,
+) -> Verdict {
+    let animating: bool = serde_json::from_value(spec.call["animating"].clone())
+        .expect("the set_animating_background traces carry the animating fact");
+    let elements: Vec<u64> = serde_json::from_value(spec.call["elements"].clone())
+        .expect("the set_animating_background traces carry the elements table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::set_animating_background(animating, &elements, |element, name, value| {
+        legs.borrow_mut()
+            .push(format!("toggle_attribute:{element}:{name}:{value}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

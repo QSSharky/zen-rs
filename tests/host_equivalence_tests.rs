@@ -330,7 +330,20 @@ fn recorded_traces_all_match() {
     // carries the handle; the animate-tabs leg carries the cache
     // handle AND the VERBATIM cancel-direction literal; the
     // expected side is verified against the ZenSpaceManager.mjs
-    // bodies and the port mirrors) + the oracle
+    // bodies and the port mirrors) + the
+    // INTEGRATION-65 manager-getters fixture legs x18 —
+    // the ZenSpaceManager.mjs lifecycle-entry + tab-move cluster
+    // (change_workspace_with_id x3 + settle_adopted_tabs x5 +
+    // move_tab_to_workspace x2 + should_change_to_tab x5 +
+    // set_animating_background x3 — the lookup leg carries the
+    // id and the switch leg the workspace value AND the args
+    // form; the settle legs carry the tab (is_connected /
+    // is_closing) and tab+spaceId (adopt); the move leg carries
+    // the single-element array AND the id; the attribute leg
+    // carries the VERBATIM «pending»; the toggle leg carries
+    // element + VERBATIM «animating-background» + the shared
+    // value; the expected side is verified against the
+    // ZenSpaceManager.mjs bodies and the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -353,8 +366,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        820,
-        "the recorded slice covers eight hundred twenty scenarios"
+        838,
+        "the recorded slice covers eight hundred thirty-eight scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -377,7 +390,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 820; divergence 0; unsupported 0; total 820"),
+        report.contains("summary: match 838; divergence 0; unsupported 0; total 838"),
         "the summary counts: {report}"
     );
     for spec in &specs {

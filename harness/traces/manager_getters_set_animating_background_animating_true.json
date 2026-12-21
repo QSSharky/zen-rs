@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_getters_set_animating_background_animating_true",
+  "port": "manager_getters_set_animating_background",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2157-2165 (Q2735 — the ON pass: the three elements in LIST ORDER (the leg sequence pins the for-walk) get toggleAttribute with the SHARED value TRUE; the attribute literal VERBATIM; void → null)",
+  "facts": {},
+  "call": {
+    "animating": true,
+    "elements": [
+      10,
+      20,
+      30
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "toggle_attribute:10:animating-background:true",
+      "toggle_attribute:20:animating-background:true",
+      "toggle_attribute:30:animating-background:true"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_should_change_to_tab_pinned_pending",
+  "port": "manager_getters_should_change_to_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2593-2595 (Q2744 — the pinned PENDING tab: the attribute read answers TRUE → !(true && true) = false; the first operand FALSE short-circuits the second → FALSE (closing irrelevant))",
+  "facts": {},
+  "call": {
+    "pinned": true,
+    "closing": false,
+    "attribute_answer": true
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "has_attribute:pending"
+    ]
+  }
+}

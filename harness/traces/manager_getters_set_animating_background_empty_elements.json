@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_getters_set_animating_background_empty_elements",
+  "port": "manager_getters_set_animating_background",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2157-2165 (Q2735 — the EMPTY element list: the for-walk runs ZERO times → ZERO legs (the total-port witness); void → null)",
+  "facts": {},
+  "call": {
+    "animating": true,
+    "elements": []
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

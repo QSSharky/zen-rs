@@ -1575,6 +1575,51 @@ animate-tabs-нога несёт хендл кэша (или «null») И лит
 
 Четырнадцать трасс — все hand-fixture; бин 806->820.
 
+## Срез 39 (INTEGRATION-65): manager_getters — слайс 6b семьи ZenSpaceManager.mjs (lifecycle-вход + перенос табов + гейты, кластер Q2718/Q2719/Q2724/Q2735/Q2744)
+
+Слайс 6b семьи ZenSpaceManager.mjs — кластер lifecycle-входа и
+переноса табов: Q2724 changeWorkspaceWithID (:1953-1956) +
+Q2718 settleAdoptedTabs (:1845-1853) + Q2719 moveTabToWorkspace
+(:1855-1857) + Q2744 _shouldChangeToTab (:2593-2595) + Q2735
+setAnimatingBackground (:2157-2165). Слайсы 7+ — хвост семьи
+(containers / остальные порты).
+
+Квирки записаны (НЕ починены): change_workspace_with_id —
+двухногий чейн lookup→switch: variadic-хвост ПЕРЕДАЁТСЯ как
+есть (нога несёт значение воркспейса (или «null» —
+id-not-found, P3: значение течёт СКВОЗЬ БЕЗ ИЗМЕНЕНИЙ) и
+форму аргументов); async/await — как последовательная цепь
+(шов синхронный — хост владеет await); settle_adopted_tabs —
+snapshot-then-RESET (mem::take — одношаговая модель; итерация
+по СНИМКУ — мутация поля в цикле НЕ продлевает его, P2);
+предикат isConnected && !closing — два host-чтения с
+коротким замыканием (отсоединённый таб НЕ читает closing,
+P2); spaceId течёт БЕЗ ИЗМЕНЕНИЙ («aSpaceId = null» по
+умолчанию :1822 — P2); move_tab_to_workspace — ЧИСТОЕ
+делегирование с одноэлементной обёрткой (шов получает РОВНО
+[tab] — свидетель длины P3; id VERBATIM; ответ течёт через
+R-generic — БЕЗ допущений); _should_change_to_tab — ядро без
+optional-цепей (host-резолв; && короткое замыкание —
+attribute-шов НЕ стреляет при pinned falsy, P1; литерал
+«pending» VERBATIM в вызове шва); setAnimatingBackground —
+обход трёх элементов ПОРЯДКУ (литерал «animating-background»
+VERBATIM в каждой ноге; значение ОБЩЕЕ; NO return — D2).
+
+Наблюдаемое: результат (строка / bool / null) + legs
+(lookup-нога несёт id; switch-нога — значение и форму
+аргументов; settle-ноги — таб (is_connected / is_closing) и
+таб+spaceId (adopt); move-нога — одноэлементный массив и id;
+attribute-нога — VERBATIM «pending»; toggle-нога — элемент +
+литерал + значение). Подчёркивание _should_change_to_tab
+СОХРАНЕНО портом (модульный прецедент _hovering_sidebar /
+_cancel_swipe_animation); wire-имя без подчёркивания.
+Маршрут: hand-fixture; свидетели — серии проб (P1 / P2 / P3)
+в doc-комментариях портов; целевой прогон выполнен ДО
+документов — расхождений ноль (дисциплина b49): 838/838
+match (2/2).
+
+Восемнадцать трасс — все hand-fixture; бин 820->838.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1706,6 +1751,9 @@ animate-tabs-нога несёт хендл кэша (или «null») И лит
 | manager_getters_can_collect_session_restore_fragments_strip_uninitialized | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
 | manager_getters_cancel_swipe_animation_cache_hit | manager_getters_cancel_swipe_animation | hand-fixture | match |
 | manager_getters_cancel_swipe_animation_cache_miss | manager_getters_cancel_swipe_animation | hand-fixture | match |
+| manager_getters_change_workspace_with_id_hit_no_args | manager_getters_change_workspace_with_id | hand-fixture | match |
+| manager_getters_change_workspace_with_id_hit_with_args | manager_getters_change_workspace_with_id | hand-fixture | match |
+| manager_getters_change_workspace_with_id_miss_pass_through | manager_getters_change_workspace_with_id | hand-fixture | match |
 | manager_getters_current_window_is_syncing_all_good | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_flag_case_strict | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_flag_unsynced | manager_getters_current_window_is_syncing | hand-fixture | match |
@@ -1755,6 +1803,8 @@ animate-tabs-нога несёт хендл кэша (или «null») И лит
 | manager_getters_log_disabled_silence | manager_getters_log | hand-fixture | match |
 | manager_getters_log_enabled_empty_args | manager_getters_log | hand-fixture | match |
 | manager_getters_log_enabled_with_args | manager_getters_log | hand-fixture | match |
+| manager_getters_move_tab_to_workspace_delegation | manager_getters_move_tab_to_workspace | hand-fixture | match |
+| manager_getters_move_tab_to_workspace_pass_through | manager_getters_move_tab_to_workspace | hand-fixture | match |
 | manager_getters_observer_function_chain_order | manager_getters_observer_function | hand-fixture | match |
 | manager_getters_pinned_tabs_container_active | manager_getters_pinned_tabs_container | hand-fixture | match |
 | manager_getters_pinned_tabs_container_active_null | manager_getters_pinned_tabs_container | hand-fixture | match |
@@ -1780,9 +1830,22 @@ animate-tabs-нога несёт хендл кэша (или «null») И лит
 | manager_getters_session_restore_container_null_active_quirk | manager_getters_session_restore_container | hand-fixture | match |
 | manager_getters_session_restore_container_pinned_path | manager_getters_session_restore_container | hand-fixture | match |
 | manager_getters_session_restore_container_tabs_path | manager_getters_session_restore_container | hand-fixture | match |
+| manager_getters_set_animating_background_animating_false | manager_getters_set_animating_background | hand-fixture | match |
+| manager_getters_set_animating_background_animating_true | manager_getters_set_animating_background | hand-fixture | match |
+| manager_getters_set_animating_background_empty_elements | manager_getters_set_animating_background | hand-fixture | match |
+| manager_getters_settle_adopted_tabs_closing_no_adopt | manager_getters_settle_adopted_tabs | hand-fixture | match |
+| manager_getters_settle_adopted_tabs_disconnected_short_circuit | manager_getters_settle_adopted_tabs | hand-fixture | match |
+| manager_getters_settle_adopted_tabs_empty | manager_getters_settle_adopted_tabs | hand-fixture | match |
+| manager_getters_settle_adopted_tabs_settleable_null_space | manager_getters_settle_adopted_tabs | hand-fixture | match |
+| manager_getters_settle_adopted_tabs_settleable_with_space | manager_getters_settle_adopted_tabs | hand-fixture | match |
 | manager_getters_should_animate_essentials_both_false | manager_getters_should_animate_essentials | hand-fixture | match |
 | manager_getters_should_animate_essentials_id_truthy | manager_getters_should_animate_essentials | hand-fixture | match |
 | manager_getters_should_animate_essentials_pref_true | manager_getters_should_animate_essentials | hand-fixture | match |
+| manager_getters_should_change_to_tab_not_pinned_closing | manager_getters_should_change_to_tab | hand-fixture | match |
+| manager_getters_should_change_to_tab_not_pinned_not_closing | manager_getters_should_change_to_tab | hand-fixture | match |
+| manager_getters_should_change_to_tab_pinned_not_pending | manager_getters_should_change_to_tab | hand-fixture | match |
+| manager_getters_should_change_to_tab_pinned_pending | manager_getters_should_change_to_tab | hand-fixture | match |
+| manager_getters_should_change_to_tab_pinned_pending_closing | manager_getters_should_change_to_tab | hand-fixture | match |
 | manager_getters_should_close_window_all_good | manager_getters_should_close_window | hand-fixture | match |
 | manager_getters_should_close_window_compound_leg | manager_getters_should_close_window | hand-fixture | match |
 | manager_getters_should_close_window_compound_pwo_false | manager_getters_should_close_window | hand-fixture | match |
@@ -2398,4 +2461,4 @@ animate-tabs-нога несёт хендл кэша (или «null») И лит
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 820; divergence 0; unsupported 0; total 820
+summary: match 838; divergence 0; unsupported 0; total 838

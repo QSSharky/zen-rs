@@ -3266,9 +3266,56 @@ cp — свежий замер 85.80% (2278 из 2655; плюс 5 имён wires
 с хвостом Среза 37 — dup-гейт поймал; переупаковка хвоста
 («целевой прогон ПЕРЕД документами — ноль расхождений»).
 
-Дальше — INTEGRATION-65: слайс 6b семьи ZenSpaceManager (хвост
-оконно-анимационного кластера manager_getters.rs: change_workspace_with_id /
-settle_adopted_tabs / move_tab_to_workspace).
+Слой 4 — слайс manager_getters 6b (2026-12-21, INTEGRATION-65):
+кластер Q2718/Q2719/Q2724/Q2735/Q2744 семьи ZenSpaceManager.mjs
+(lifecycle-вход + перенос табов + гейты) — ПЯТЬ портов
+(change_workspace_with_id / settle_adopted_tabs /
+move_tab_to_workspace / _should_change_to_tab /
+set_animating_background; :1953-1956, :1845-1853, :1855-1857,
+:2593-2595, :2157-2165); хвост семьи (35 портов: containers /
+остальные) — слайсы последующие. Wirings-файл spaces.rs
+(MANAGER-GETTERS слайс 6b); восемнадцать трасс hand-fixture;
+бин 820->838; dispatch-арм 298.
+
+СРЕЗ: change_workspace_with_id x3 — двухногий чейн
+lookup→switch (variadic-хвост передаётся как есть; нога несёт
+значение воркспейса (или «null» — P3: значение течёт СКВОЗЬ
+БЕЗ ИЗМЕНЕНИЙ) и форму аргументов) + settle_adopted_tabs x5 —
+snapshot-then-RESET (mem::take; итерация по СНИМКУ — P2);
+предикат isConnected && !closing с коротким замыканием
+(отсоединённый таб НЕ читает closing); spaceId течёт БЕЗ
+ИЗМЕНЕНИЙ (:1822 — P2) + move_tab_to_workspace x2 — чистое
+делегирование с одноэлементной обёрткой (РОВНО [tab] —
+свидетель длины P3; ответ течёт через R-generic без
+допущений) + _should_change_to_tab x5 — ядро без optional-
+цепей (host-резолв; && короткое замыкание — attribute-шов НЕ
+стреляет при pinned falsy, P1; литерал «pending» VERBATIM) +
+set_animating_background x3 — обход трёх элементов ПОРЯДКУ
+(литерал «animating-background» VERBATIM; значение ОБЩЕЕ; NO
+return — D2).
+
+Наблюдаемое: результат (строка / bool / null) + legs
+(lookup-нога несёт id; switch-нога — значение и форму
+аргументов; settle-ноги — таб и таб+spaceId; move-нога —
+одноэлементный массив и id; attribute-нога — VERBATIM
+«pending»; toggle-нога — элемент + литерал + значение).
+Подчёркивание _should_change_to_tab СОХРАНЕНО портом
+(модульный прецедент _hovering_sidebar / _cancel_swipe_animation);
+wire-имя без подчёркивания. Свидетели: серии проб (P1 / P2 /
+P3) в doc-комментариях портов. Целевой прогон ПЕРЕД
+документами — ноль расхождений (дисциплина b49): 838/838
+match (2/2). Съёт: 11970/0 — дельта к b64 нулевая; бинов
+1432 (без изменений). cp — свежий замер 85.99% (2283 из
+2655; плюс 5 имён wires слайса). Очередь: DONE 1469 /
+NOT_STARTED 1364 — флипы отсутствуют. Урок 31: re-export-
+блок потерял settle_adopted_tabs (пропуск при перезаписи
+сегмента — поймал компилятор, E0425) — ПРАВИЛО: после
+правки use-блока grep -c нового имени (=1 в КАЖДОМ файле)
+до компиляции.
+
+Дальше — INTEGRATION-66: слайс 7 семьи ZenSpaceManager
+(гейты поведения табов manager_getters.rs: fix_ctrl_tab_behavior /
+handle_tab_before_remove / change_to_empty_tab / find_tab_to_blur).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

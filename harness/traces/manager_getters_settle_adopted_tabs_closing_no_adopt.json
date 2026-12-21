@@ -1,0 +1,34 @@
+{
+  "scenario": "manager_getters_settle_adopted_tabs_closing_no_adopt",
+  "port": "manager_getters_settle_adopted_tabs",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1845-1853 (Q2718 — the CLOSING tab: isConnected TRUE then closing TRUE (the second read HAPPENS — the compound gate fails) → NO adopt dispatch; the legs pin the two property reads in order)",
+  "facts": {},
+  "call": {
+    "adopted": [
+      [
+        12,
+        "ws-2"
+      ]
+    ],
+    "connected": [
+      [
+        12,
+        true
+      ]
+    ],
+    "closing": [
+      [
+        12,
+        true
+      ]
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "is_connected:12",
+      "is_closing:12"
+    ]
+  }
+}

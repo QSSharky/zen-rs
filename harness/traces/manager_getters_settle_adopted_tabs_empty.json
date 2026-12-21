@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_settle_adopted_tabs_empty",
+  "port": "manager_getters_settle_adopted_tabs",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1845-1853 (Q2718 — the EMPTY list: the snapshot-then-RESET body iterates ZERO pairs → ZERO legs; the field reset (mem::take — the one-step model) happens BEFORE the loop; void → null)",
+  "facts": {},
+  "call": {
+    "adopted": [],
+    "connected": [],
+    "closing": []
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}
