@@ -1,0 +1,31 @@
+{
+  "scenario": "manager_getters_get_workspaces_for_session_store_element_absent",
+  "port": "manager_getters_get_workspaces_for_session_store",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:834-846 (Q2682 — the ABSENT element: the flag seam answers None (the falsy «if (element)» leg) → the property stays ABSENT (None — probe P5a/P5b); the leg STILL fires (the lookup happened — the answer is the None))",
+  "facts": {},
+  "call": {
+    "spaces": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      }
+    ],
+    "collapsed_flags": {
+      "ws-1": null
+    }
+  },
+  "expected": {
+    "result": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0,
+        "has_collapsed_pinned_tabs": null
+      }
+    ],
+    "legs": [
+      "load_spaces",
+      "element_collapsed_flag:ws-1"
+    ]
+  }
+}

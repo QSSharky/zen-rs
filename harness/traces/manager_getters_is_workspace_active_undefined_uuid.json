@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_is_workspace_active_undefined_uuid",
+  "port": "manager_getters_is_workspace_active",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1523-1525 (Q2701 — the undefined uuid: the STRICT comparison against undefined fails (is_some_and — the None leg answers FALSE without reading the field))",
+  "facts": {},
+  "call": {
+    "workspace_uuid": null,
+    "active_workspace": "ws-1"
+  },
+  "expected": {
+    "result": false
+  }
+}

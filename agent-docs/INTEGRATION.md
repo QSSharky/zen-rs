@@ -3184,6 +3184,53 @@ NOT_STARTED 1364 — без движений (ноль флипов).
 Q2679 / resolve_workspace_from_clistring /
 get_workspaces_for_session_store и соседи).
 
+Слой 4 — слайс manager_getters 5 (2026-12-21, INTEGRATION-63):
+кластер Q2679-Q2704 семьи ZenSpaceManager.mjs (workspace-
+лупаки + активный воркспейс + иконки) — ВОСЕМЬ портов
+(Q2679/Q2680/Q2681/Q2682/Q2701/Q2702/Q2703/Q2704; :798-804,
+:806-822, :824-832, :834-846, :1523-1525, :1527-1529,
+:1531-1533, :1535-1547); хвост семьи (45 портов: lifecycle /
+containers / остальные) — слайсы последующие. Wirings-файл
+spaces.rs (MANAGER-GETTERS слайс 5); двадцать семь трасс
+hand-fixture; бин 779->806; dispatch-арм 288.
+
+СРЕЗ: get_workspace_from_id x4 — loader-шов ОДИН раз в
+try/catch; find СТРОГОЕ === (P3c); undefined/catch-ноги →
+None (P3b/P3d/P3e) + resolve_workspace_from_clistring x6 —
+falsy-гейт пустой строки (P4a; loader НЕ стреляет); lieToMe
+через шов (P4h); двухногий find: uuid СТРОГО ИЛИ name
+case-folding (P4b-P4e) + get_workspaces x2 — lieToMe-шов vs
+spread-копия кэша (to_vec — без ноги) +
+get_workspaces_for_session_store x3 — spread-копии (P5f) +
+augmentation только при элементе (ABSENT-свойство P5a/P5b;
+P6d); порядок P5d; пустой кэш → [] (P5e) + is_workspace_active
+x3 — СТРОГОЕ сравнение uuid (undefined-uuid → false) +
+get_active_workspace x2 — чистое делегирование кэшу (P2) +
+workspace_has_icon x3 — && -конъюнкция (пустая строка = НЕТ
+иконки) + get_workspace_icon x4 — гейт Q2703 ПЕРВЫЙ;
+first-grapheme нога; catch-нога — первый кодовый пункт
+(?. на пустом имени — None).
+
+Наблюдаемое: результат (pair-таблица/bool/u64/строка/null) +
+legs (loader-ноги — ОДИН выстрел; resolve-нога несёт lieToMe;
+element-нога — uuid; grapheme-нога — имя). Носители:
+WorkspacePair / CliCandidatePair / SessionStoreRowPair
+(порт read-only — typo guard). Канон Workspace —
+crate::zen::spaces::Workspace (приватный re-import — E0603).
+Свидетели: серии проб (P2-P6 / P3 / P4 / IV1-IV12) в
+doc-комментариях портов. Прогон цели ПЕРЕД документами —
+расхождений ноль (дисциплина b49): 806/806 match (2/2).
+Съёт: 11970/0 — дельта к b62 нулевая; бинов
+1432 (без изменений). cp — свежий замер 85.61% (2273 из
+2655; плюс 8 имён wires слайса). Очередь: DONE 1469 /
+NOT_STARTED 1364 — флипы отсутствуют.
+
+Дальше — INTEGRATION-64: слайс 6 семьи ZenSpaceManager
+(оконные гейты и анимации manager_getters.rs:
+is_private_window / should_show_containers /
+should_close_window / finish_switch_animations /
+_cancel_swipe_animation).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

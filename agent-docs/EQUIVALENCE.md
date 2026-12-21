@@ -1473,6 +1473,65 @@ doc-комментариях портов; прогон цели ПЕРЕД до
 
 Четырнадцать трасс — все hand-fixture; бин 765->779.
 
+## Срез 37 (INTEGRATION-63): manager_getters — слайс 5 семьи ZenSpaceManager.mjs (workspace-лупаки + активный воркспейс + иконки, кластер Q2679-Q2704)
+
+Слайс 5 семьи ZenSpaceManager.mjs — кластер Q2679-Q2704:
+Q2679 getWorkspaceFromId (:798-804) + Q2680
+resolveWorkspaceFromCLIString (:806-822) + Q2681 getWorkspaces
+(:824-832) + Q2682 getWorkspacesForSessionStore (:834-846) +
+Q2701 isWorkspaceActive (:1523-1525) + Q2702 getActiveWorkspace
+(:1527-1529) + Q2703 workspaceHasIcon (:1531-1533) + Q2704
+getWorkspaceIcon (:1535-1547). Слайсы 6+ — хвост семьи
+(lifecycle / containers / остальные порты).
+
+Квирки записаны (НЕ починены): get_workspace_from_id — loader
+шов стреляет ОДИН раз в try/catch (свидетель ноги); find —
+СТРОГОЕ === (P3c — регистр); no-match-нога undefined (Array.find)
+и catch-нога null — обе falsy, свёрнуты в None (P3b/P3d/P3e);
+resolve_workspace_from_clistring — falsy-гейт: для строки
+единственное falsy — пустая строка (P4a — loader НЕ стреляет,
+отсутствие ноги свидетель); lieToMe ПЕРЕДАЁТСЯ loader-шву
+(P4h — нога несёт флаг); двухногий find: uuid СТРОГО (P4b) ИЛИ
+name
+с двухсторонним case-folding (P4c/P4d; имя без uuid падает на
+uuid-ногу — P4e); «|| null» и catch — None (P4f/P4g);
+get_workspaces — lieToMe путь: импорт ZenSessionStore +
+getClonedSpaces (шов — нога; URL импорта на хосте), иначе
+spread-копия кэша (to_vec порта — БЕЗ ноги);
+get_workspaces_for_session_store — loader-шов ОДИН раз; на
+каждый space spread-копия (оригинал не тронут — P5f) + lookup
+элемента по uuid (нога несёт uuid) + AUGMENTATION только при
+наличии элемента (None — свойство остаётся ABSENT, P5a/P5b;
+факт Q2534 — P6d); порядок итераций сохранён (P5d); пустой
+кэш → [] (P5e); is_workspace_active — СТРОГОЕ сравнение uuid
+(undefined-uuid падает — is_some_and, поле не читается);
+get_active_workspace — ЧИСТОЕ делегирование кэшу (ответ
+проходит неизменённо — включая undefined/null, P2);
+workspace_has_icon — && -конъюнкция: undefined falsy →
+короткое замыкание; пустая строка truthy но второй операнд
+падает («» = НЕТ иконки); get_workspace_icon — гейт Q2703
+ПЕРВЫЙ (иконка как есть — grapheme-шов НЕ стреляет); иначе
+FIRST-GRAPHEME нога (шов несёт имя воркспейса; None при
+броске) и CATCH-нога Array.from(name)[0]?.toUpperCase() —
+первый кодовый пункт (Rust chars(); ?. на пустом имени —
+None).
+
+Наблюдаемое: результат (pair-таблица / bool / u64 / строка /
+null) + legs (loader-ноги — ОДИН выстрел на вызов; resolve-
+нога несёт lieToMe; element-нога — uuid; grapheme-нога — имя;
+cache-шов босой). Носители: плоские пары WorkspacePair /
+CliCandidatePair / SessionStoreRowPair (порт-структуры без
+serde-derive — модуль read-only; wire пересобирает;
+отсутствующий ключ = ОШИБКА — typo guard). Канон Workspace —
+crate::zen::spaces::Workspace (приватный re-import порта —
+компиляторский пин E0603). Маршрут: hand-fixture — свидетели:
+серии проб
+(P2-P6 / P3 / P4 / IV1-IV12) в doc-комментариях портов;
+прогон цели ПЕРЕД документами — расхождений ноль
+(дисциплина b49): 806/806 match (2/2).
+
+Двадцать семь трасс — все hand-fixture; бин 779->806.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1607,6 +1666,8 @@ doc-комментариях портов; прогон цели ПЕРЕД до
 | manager_getters_current_window_is_syncing_flag_unsynced | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_private | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_unsynced_attr | manager_getters_current_window_is_syncing | hand-fixture | match |
+| manager_getters_get_active_workspace_cache_hit | manager_getters_get_active_workspace | hand-fixture | match |
+| manager_getters_get_active_workspace_cache_null | manager_getters_get_active_workspace | hand-fixture | match |
 | manager_getters_get_current_essentials_container_full_chain | manager_getters_get_current_essentials_container | hand-fixture | match |
 | manager_getters_get_current_essentials_container_null_container | manager_getters_get_current_essentials_container | hand-fixture | match |
 | manager_getters_get_current_space_container_id_cache_miss | manager_getters_get_current_space_container_id | hand-fixture | match |
@@ -1617,6 +1678,19 @@ doc-комментариях портов; прогон цели ПЕРЕД до
 | manager_getters_get_folder_root_no_group | manager_getters_get_folder_root | hand-fixture | match |
 | manager_getters_get_session_restore_fragment_hit | manager_getters_get_session_restore_fragment | hand-fixture | match |
 | manager_getters_get_session_restore_fragment_miss | manager_getters_get_session_restore_fragment | hand-fixture | match |
+| manager_getters_get_workspace_from_id_case_strict | manager_getters_get_workspace_from_id | hand-fixture | match |
+| manager_getters_get_workspace_from_id_catch_leg | manager_getters_get_workspace_from_id | hand-fixture | match |
+| manager_getters_get_workspace_from_id_match | manager_getters_get_workspace_from_id | hand-fixture | match |
+| manager_getters_get_workspace_from_id_no_match | manager_getters_get_workspace_from_id | hand-fixture | match |
+| manager_getters_get_workspace_icon_empty_name_no_icon | manager_getters_get_workspace_icon | hand-fixture | match |
+| manager_getters_get_workspace_icon_grapheme_leg | manager_getters_get_workspace_icon | hand-fixture | match |
+| manager_getters_get_workspace_icon_has_icon | manager_getters_get_workspace_icon | hand-fixture | match |
+| manager_getters_get_workspace_icon_thrown_grapheme_leg | manager_getters_get_workspace_icon | hand-fixture | match |
+| manager_getters_get_workspaces_cache_copy | manager_getters_get_workspaces | hand-fixture | match |
+| manager_getters_get_workspaces_for_session_store_augmented | manager_getters_get_workspaces_for_session_store | hand-fixture | match |
+| manager_getters_get_workspaces_for_session_store_element_absent | manager_getters_get_workspaces_for_session_store | hand-fixture | match |
+| manager_getters_get_workspaces_for_session_store_empty_cache | manager_getters_get_workspaces_for_session_store | hand-fixture | match |
+| manager_getters_get_workspaces_lie_to_me | manager_getters_get_workspaces | hand-fixture | match |
 | manager_getters_hovering_sidebar_attribute_absent | manager_getters_hovering_sidebar | hand-fixture | match |
 | manager_getters_hovering_sidebar_attribute_present | manager_getters_hovering_sidebar | hand-fixture | match |
 | manager_getters_initialize_empty_tab_creation_fallback | manager_getters_initialize_empty_tab | hand-fixture | match |
@@ -1626,6 +1700,9 @@ doc-комментариях портов; прогон цели ПЕРЕД до
 | manager_getters_initialize_workspace_navigation_two_legs | manager_getters_initialize_workspace_navigation | hand-fixture | match |
 | manager_getters_is_changing_workspace_false | manager_getters_is_changing_workspace | hand-fixture | match |
 | manager_getters_is_changing_workspace_true | manager_getters_is_changing_workspace | hand-fixture | match |
+| manager_getters_is_workspace_active_match | manager_getters_is_workspace_active | hand-fixture | match |
+| manager_getters_is_workspace_active_mismatch | manager_getters_is_workspace_active | hand-fixture | match |
+| manager_getters_is_workspace_active_undefined_uuid | manager_getters_is_workspace_active | hand-fixture | match |
 | manager_getters_log_disabled_silence | manager_getters_log | hand-fixture | match |
 | manager_getters_log_enabled_empty_args | manager_getters_log | hand-fixture | match |
 | manager_getters_log_enabled_with_args | manager_getters_log | hand-fixture | match |
@@ -1638,6 +1715,12 @@ doc-комментариях портов; прогон цели ПЕРЕД до
 | manager_getters_private_window_or_disabled_both_good | manager_getters_private_window_or_disabled | hand-fixture | match |
 | manager_getters_private_window_or_disabled_disabled | manager_getters_private_window_or_disabled | hand-fixture | match |
 | manager_getters_private_window_or_disabled_syncing | manager_getters_private_window_or_disabled | hand-fixture | match |
+| manager_getters_resolve_workspace_from_clistring_catch_leg | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
+| manager_getters_resolve_workspace_from_clistring_empty_value | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
+| manager_getters_resolve_workspace_from_clistring_name_case_folded | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
+| manager_getters_resolve_workspace_from_clistring_nameless_uuid_leg | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
+| manager_getters_resolve_workspace_from_clistring_no_match | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
+| manager_getters_resolve_workspace_from_clistring_uuid_strict | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
 | manager_getters_session_restore_anchor_empty_container | manager_getters_session_restore_anchor | hand-fixture | match |
 | manager_getters_session_restore_anchor_essentials_null | manager_getters_session_restore_anchor | hand-fixture | match |
 | manager_getters_session_restore_anchor_normal_first_child | manager_getters_session_restore_anchor | hand-fixture | match |
@@ -1666,6 +1749,9 @@ doc-комментариях портов; прогон цели ПЕРЕД до
 | manager_getters_workspace_enabled_disabled_and_closed | manager_getters_workspace_enabled | hand-fixture | match |
 | manager_getters_workspace_enabled_enabled_open | manager_getters_workspace_enabled | hand-fixture | match |
 | manager_getters_workspace_enabled_window_closed | manager_getters_workspace_enabled | hand-fixture | match |
+| manager_getters_workspace_has_icon_empty_string | manager_getters_workspace_has_icon | hand-fixture | match |
+| manager_getters_workspace_has_icon_none | manager_getters_workspace_has_icon | hand-fixture | match |
+| manager_getters_workspace_has_icon_present | manager_getters_workspace_has_icon | hand-fixture | match |
 | media_preview_is_open_absent_root | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_disconnected | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_connected | media_preview_is_open | hand-fixture | match |
@@ -2255,4 +2341,4 @@ doc-комментариях портов; прогон цели ПЕРЕД до
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 779; divergence 0; unsupported 0; total 779
+summary: match 806; divergence 0; unsupported 0; total 806

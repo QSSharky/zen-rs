@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_getters_workspace_has_icon_empty_string",
+  "port": "manager_getters_workspace_has_icon",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1531-1533 (Q2703 — the empty-string leg: the icon IS truthy BUT «» !== «» fails the second operand (the && conjunction — the empty string means NO icon) → FALSE)",
+  "facts": {},
+  "call": {
+    "icon": ""
+  },
+  "expected": {
+    "result": false
+  }
+}

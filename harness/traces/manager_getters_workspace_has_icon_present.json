@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_getters_workspace_has_icon_present",
+  "port": "manager_getters_workspace_has_icon",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1531-1533 (Q2703 — the present icon: truthy AND non-empty → TRUE)",
+  "facts": {},
+  "call": {
+    "icon": "icon.svg"
+  },
+  "expected": {
+    "result": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_get_workspace_icon_empty_name_no_icon",
+  "port": "manager_getters_get_workspace_icon",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1535-1547 (Q2704 — the EMPTY name without icon: the first-code-point leg «Array.from(«»)[0]» answers undefined (the «?.» — the null result); the grapheme seam fired and answered None (the throw leg))",
+  "facts": {},
+  "call": {
+    "icon": null,
+    "name": "",
+    "grapheme_answer": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "grapheme_segment_upper:"
+    ]
+  }
+}

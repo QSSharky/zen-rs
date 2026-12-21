@@ -1,0 +1,33 @@
+{
+  "scenario": "manager_getters_get_workspaces_lie_to_me",
+  "port": "manager_getters_get_workspaces",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:824-832 (Q2681 — the lieToMe path: the ZenSessionStore import + getClonedSpaces() (the seam — the leg fires; the cache NEVER read); the import URL is host-side)",
+  "facts": {},
+  "call": {
+    "lie_to_me": true,
+    "cloned_spaces": [
+      {
+        "uuid": "ws-2",
+        "container_tab_id": 5
+      }
+    ],
+    "workspace_cache": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      }
+    ]
+  },
+  "expected": {
+    "result": [
+      {
+        "uuid": "ws-2",
+        "container_tab_id": 5
+      }
+    ],
+    "legs": [
+      "get_cloned_spaces"
+    ]
+  }
+}

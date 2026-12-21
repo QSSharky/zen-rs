@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_get_workspace_from_id_catch_leg",
+  "port": "manager_getters_get_workspace_from_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:798-804 (Q2679 — the CATCH leg: the loader throws → null (falsy, folded into None — probe P3d/P3e); the seam fires ONCE (the try/catch wraps the call))",
+  "facts": {},
+  "call": {
+    "id": "ws-1",
+    "load_throws": true,
+    "workspaces": []
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "load_workspaces"
+    ]
+  }
+}

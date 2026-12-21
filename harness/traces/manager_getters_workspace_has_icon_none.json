@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_getters_workspace_has_icon_none",
+  "port": "manager_getters_workspace_has_icon",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1531-1533 (Q2703 — the undefined icon: falsy → the && SHORT-CIRCUITS at the first operand → FALSE)",
+  "facts": {},
+  "call": {
+    "icon": null
+  },
+  "expected": {
+    "result": false
+  }
+}

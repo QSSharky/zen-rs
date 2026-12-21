@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_get_active_workspace_cache_null",
+  "port": "manager_getters_get_active_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1527-1529 (Q2702 — the null cache: the undefined/null answer passes through too (probe P2 — the delegation is total; the leg fires once))",
+  "facts": {},
+  "call": {
+    "cache_answer": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_active_workspace_from_cache"
+    ]
+  }
+}

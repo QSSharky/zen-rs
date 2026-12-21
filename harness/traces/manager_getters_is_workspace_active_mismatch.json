@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_is_workspace_active_mismatch",
+  "port": "manager_getters_is_workspace_active",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1523-1525 (Q2701 — the mismatch: «ws-2» !== «ws-1» (STRICT ===) → FALSE)",
+  "facts": {},
+  "call": {
+    "workspace_uuid": "ws-2",
+    "active_workspace": "ws-1"
+  },
+  "expected": {
+    "result": false
+  }
+}

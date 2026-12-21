@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_getters_resolve_workspace_from_clistring_empty_value",
+  "port": "manager_getters_resolve_workspace_from_clistring",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:806-822 (Q2680 — the falsy-value guard: for a string the ONLY falsy value is «» (probe P4a) → null; the loader NEVER fires (the absent leg is the witness))",
+  "facts": {},
+  "call": {
+    "value": "",
+    "lie_to_me": false,
+    "load_throws": false,
+    "candidates": [
+      {
+        "uuid": "ws-1",
+        "name": "Home"
+      }
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

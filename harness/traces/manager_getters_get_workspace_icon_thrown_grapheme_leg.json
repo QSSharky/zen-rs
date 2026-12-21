@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_get_workspace_icon_thrown_grapheme_leg",
+  "port": "manager_getters_get_workspace_icon",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1535-1547 (Q2704 — the CATCH leg: the grapheme segment throws (the seam answers None) → Array.from(name)[0] .toUpperCase() — the first CODE POINT «h» → «H»)",
+  "facts": {},
+  "call": {
+    "icon": null,
+    "name": "home",
+    "grapheme_answer": null
+  },
+  "expected": {
+    "result": "H",
+    "legs": [
+      "grapheme_segment_upper:home"
+    ]
+  }
+}

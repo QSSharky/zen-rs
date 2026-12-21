@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_get_workspaces_for_session_store_empty_cache",
+  "port": "manager_getters_get_workspaces_for_session_store",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:834-846 (Q2682 — the EMPTY cache: zero spaces → [] (probe P5e); the loader seam fires once; ZERO element-flag legs — the loop never runs)",
+  "facts": {},
+  "call": {
+    "spaces": [],
+    "collapsed_flags": {}
+  },
+  "expected": {
+    "result": [],
+    "legs": [
+      "load_spaces"
+    ]
+  }
+}

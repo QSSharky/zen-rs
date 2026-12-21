@@ -1,0 +1,27 @@
+{
+  "scenario": "manager_getters_get_workspace_from_id_case_strict",
+  "port": "manager_getters_get_workspace_from_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:798-804 (Q2679 — the case-STRICT pin: «WS-2» !== «ws-2» (STRICT === equality — probe P3c); the no-match leg yields undefined (Array.find) folded into null)",
+  "facts": {},
+  "call": {
+    "id": "WS-2",
+    "load_throws": false,
+    "workspaces": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      },
+      {
+        "uuid": "ws-2",
+        "container_tab_id": 5
+      }
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "load_workspaces"
+    ]
+  }
+}

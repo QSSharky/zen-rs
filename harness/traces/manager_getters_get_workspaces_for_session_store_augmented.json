@@ -1,0 +1,42 @@
+{
+  "scenario": "manager_getters_get_workspaces_for_session_store_augmented",
+  "port": "manager_getters_get_workspaces_for_session_store",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:834-846 (Q2682 — the AUGMENTED rows: both elements exist → hasCollapsedPinnedTabs carries the element fact (true/false — the Q2534 getter fact, probe P6d); the spread copy leaves the original untouched (P5f); iteration ORDER preserved (P5d))",
+  "facts": {},
+  "call": {
+    "spaces": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      },
+      {
+        "uuid": "ws-2",
+        "container_tab_id": 5
+      }
+    ],
+    "collapsed_flags": {
+      "ws-1": true,
+      "ws-2": false
+    }
+  },
+  "expected": {
+    "result": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0,
+        "has_collapsed_pinned_tabs": true
+      },
+      {
+        "uuid": "ws-2",
+        "container_tab_id": 5,
+        "has_collapsed_pinned_tabs": false
+      }
+    ],
+    "legs": [
+      "load_spaces",
+      "element_collapsed_flag:ws-1",
+      "element_collapsed_flag:ws-2"
+    ]
+  }
+}

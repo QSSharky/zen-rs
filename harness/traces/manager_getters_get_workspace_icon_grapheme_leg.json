@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_get_workspace_icon_grapheme_leg",
+  "port": "manager_getters_get_workspace_icon",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1535-1547 (Q2704 — the FIRST-GRAPHEME leg: the icon gate fails (None icon) → lazy.graphemes.segment(name).containing().segment.toUpperCase() answers «Д» (the leg carries the workspace name))",
+  "facts": {},
+  "call": {
+    "icon": null,
+    "name": "дом",
+    "grapheme_answer": "Д"
+  },
+  "expected": {
+    "result": "Д",
+    "legs": [
+      "grapheme_segment_upper:дом"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "scenario": "manager_getters_get_workspace_from_id_match",
+  "port": "manager_getters_get_workspace_from_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:798-804 (Q2679 — the MATCH: find answers the workspace record (the STRICT uuid leg passes); the row rides the flat pair shape (the port struct carries NO serde derives))",
+  "facts": {},
+  "call": {
+    "id": "ws-2",
+    "load_throws": false,
+    "workspaces": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      },
+      {
+        "uuid": "ws-2",
+        "container_tab_id": 5
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "uuid": "ws-2",
+      "container_tab_id": 5
+    },
+    "legs": [
+      "load_workspaces"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "scenario": "manager_getters_resolve_workspace_from_clistring_uuid_strict",
+  "port": "manager_getters_resolve_workspace_from_clistring",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:806-822 (Q2680 — the UUID leg: «ws-1» === «ws-1» STRICT (probe P4b); the lieToMe flag PASSES THROUGH to the loader (probe P4h — the leg carries it))",
+  "facts": {},
+  "call": {
+    "value": "ws-1",
+    "lie_to_me": true,
+    "load_throws": false,
+    "candidates": [
+      {
+        "uuid": "ws-1",
+        "name": "Home"
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "uuid": "ws-1",
+      "name": "Home"
+    },
+    "legs": [
+      "load_workspaces:true"
+    ]
+  }
+}

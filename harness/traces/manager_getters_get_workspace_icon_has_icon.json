@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_get_workspace_icon_has_icon",
+  "port": "manager_getters_get_workspace_icon",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1535-1547 (Q2704 — the icon gate: workspaceHasIcon passes (present non-empty icon) → the icon rides AS-IS; the grapheme seam NEVER fires (the absent leg is the witness))",
+  "facts": {},
+  "call": {
+    "icon": "icon.svg",
+    "name": "дом",
+    "grapheme_answer": "Д"
+  },
+  "expected": {
+    "result": "icon.svg",
+    "legs": []
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "scenario": "manager_getters_resolve_workspace_from_clistring_nameless_uuid_leg",
+  "port": "manager_getters_resolve_workspace_from_clistring",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:806-822 (Q2680 — the uuid-less candidate: the «?.» fails the name leg (probe P4e) → the candidate falls to the uuid leg; «ws-2» matches STRICT)",
+  "facts": {},
+  "call": {
+    "value": "ws-2",
+    "lie_to_me": false,
+    "load_throws": false,
+    "candidates": [
+      {
+        "uuid": "ws-2",
+        "name": null
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "uuid": "ws-2",
+      "name": null
+    },
+    "legs": [
+      "load_workspaces:false"
+    ]
+  }
+}

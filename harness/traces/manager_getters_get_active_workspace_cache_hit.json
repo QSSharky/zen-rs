@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_get_active_workspace_cache_hit",
+  "port": "manager_getters_get_active_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1527-1529 (Q2702 — the PURE delegation: the cache answer passes through unchanged (handle 30 — the leg carries the single fire))",
+  "facts": {},
+  "call": {
+    "cache_answer": 30
+  },
+  "expected": {
+    "result": 30,
+    "legs": [
+      "get_active_workspace_from_cache"
+    ]
+  }
+}

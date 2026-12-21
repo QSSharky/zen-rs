@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_is_workspace_active_match",
+  "port": "manager_getters_is_workspace_active",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1523-1525 (Q2701 — the match: «ws-1» === «ws-1» → TRUE)",
+  "facts": {},
+  "call": {
+    "workspace_uuid": "ws-1",
+    "active_workspace": "ws-1"
+  },
+  "expected": {
+    "result": true
+  }
+}

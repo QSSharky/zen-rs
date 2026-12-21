@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_resolve_workspace_from_clistring_catch_leg",
+  "port": "manager_getters_resolve_workspace_from_clistring",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:806-822 (Q2680 — the CATCH leg: the loader throws → null (probe P4g — falsy leg folded); the seam fires ONCE with the lieToMe flag (P4h))",
+  "facts": {},
+  "call": {
+    "value": "ws-1",
+    "lie_to_me": true,
+    "load_throws": true,
+    "candidates": []
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "load_workspaces:true"
+    ]
+  }
+}

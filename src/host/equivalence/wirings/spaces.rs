@@ -1867,11 +1867,11 @@ pub(in crate::host::equivalence) fn wire_manager_getters_workspace_element(
     let id_value: Option<String> = serde_json::from_value(spec.call["workspace_id"].clone())
         .expect("the manager_getters_workspace_element traces carry the id value");
     let workspace_id = if is_string {
-        manager_getters::WorkspaceIdInput::Id(
+        crate::zen::spaces::WorkspaceIdInput::Id(
             id_value.expect("the string-kind workspace element traces carry the id value"),
         )
     } else {
-        manager_getters::WorkspaceIdInput::ObjectUuid(id_value)
+        crate::zen::spaces::WorkspaceIdInput::ObjectUuid(id_value)
     };
     let element_answer: Option<u64> = match &spec.call["element_answer"] {
         Value::Null => None,
@@ -2354,6 +2354,351 @@ pub(in crate::host::equivalence) fn wire_manager_getters_initialize_empty_tab(
             created_tab
         },
     );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --- The SPACES family — MANAGER-GETTERS slice 5 (INTEGRATION-63):
+// --- the workspace-lookups + active-workspace + icon cluster of
+// --- the ZenSpaceManager.mjs family (the Q2679-Q2704 run) — Q2679
+// --- getWorkspaceFromId + Q2680 resolveWorkspaceFromCLIString +
+// --- Q2681 getWorkspaces + Q2682 getWorkspacesForSessionStore +
+// --- Q2701 isWorkspaceActive + Q2702 getActiveWorkspace + Q2703
+// --- workspaceHasIcon + Q2704 getWorkspaceIcon. The slices 6+ stay
+// --- for the family tail (lifecycle / containers / the remaining
+// --- ports). ---
+
+/// The workspace pair shape of the slice-5 wiring carriers — the
+/// port structs carry NO serde derives (the port module is
+/// read-only); the wire parses/serializes the local pairs (missing
+/// keys are an ERROR — the fixture typo guard).
+#[derive(serde::Deserialize, serde::Serialize)]
+struct WorkspacePair {
+    uuid: String,
+    container_tab_id: usize,
+}
+
+/// The CLI-candidate pair shape of the Q2680 wiring carrier (the
+/// WorkspacePair precedent — read-only port module).
+#[derive(serde::Deserialize, serde::Serialize)]
+struct CliCandidatePair {
+    uuid: String,
+    name: Option<String>,
+}
+
+/// The session-store row shape of the Q2682 wiring carrier
+/// (Serialize-only — the OUTPUT side; the input rows ride the
+/// WorkspacePair).
+#[derive(serde::Serialize)]
+struct SessionStoreRowPair {
+    uuid: String,
+    container_tab_id: usize,
+    has_collapsed_pinned_tabs: Option<bool>,
+}
+
+/// The Q2679 getWorkspaceFromId wiring — the lookup by uuid: the
+/// loader seam (getWorkspaces) fires ONCE inside the try/catch (the
+/// leg witness); the find predicate is STRICT === equality (probe
+/// P3c — case-sensitive); the no-match leg yields undefined
+/// (Array.find) and the catch leg yields null — both falsy, folded
+/// into None (probe P3b/P3d/P3e). Result: the workspace pair or
+/// null.
+pub(in crate::host::equivalence) fn wire_manager_getters_get_workspace_from_id(
+    spec: &TraceSpec,
+) -> Verdict {
+    let id: String = serde_json::from_value(spec.call["id"].clone())
+        .expect("the get_workspace_from_id traces carry the id");
+    let load_throws: bool = serde_json::from_value(spec.call["load_throws"].clone())
+        .expect("the get_workspace_from_id traces carry the thrown-state fact");
+    let pairs: Vec<WorkspacePair> = serde_json::from_value(spec.call["workspaces"].clone())
+        .expect("the get_workspace_from_id traces carry the workspaces table");
+    let workspaces: Vec<crate::zen::spaces::Workspace> = pairs
+        .into_iter()
+        .map(|pair| crate::zen::spaces::Workspace {
+            uuid: pair.uuid,
+            container_tab_id: pair.container_tab_id,
+        })
+        .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::get_workspace_from_id(&id, || {
+        legs.borrow_mut().push(String::from("load_workspaces"));
+        if load_throws {
+            Err(())
+        } else {
+            Ok(workspaces)
+        }
+    });
+    let observed = legs.borrow().clone();
+    let answer_json = answer.map(|workspace| WorkspacePair {
+        uuid: workspace.uuid,
+        container_tab_id: workspace.container_tab_id,
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer_json)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2680 resolveWorkspaceFromCLIString wiring — the CLI-string
+/// resolution: the falsy-value guard (for a string the ONLY falsy
+/// value is «» — probe P4a; the loader NEVER fires); then inside
+/// try/catch the loader with the lieToMe flag PASSED THROUGH (probe
+/// P4h — the leg carries it) and the TWO-LEG find: uuid STRICT (P4b)
+/// OR name case-folded BOTH sides (P4c/P4d; a uuid-less name falls
+/// to the uuid leg — P4e); the no-match «|| null» and the catch leg
+/// fold into None (P4f/P4g). Result: the candidate pair or null.
+pub(in crate::host::equivalence) fn wire_manager_getters_resolve_workspace_from_clistring(
+    spec: &TraceSpec,
+) -> Verdict {
+    let value: String = serde_json::from_value(spec.call["value"].clone())
+        .expect("the resolve_workspace_from_clistring traces carry the value");
+    let lie_to_me: bool = serde_json::from_value(spec.call["lie_to_me"].clone())
+        .expect("the resolve_workspace_from_clistring traces carry the lieToMe fact");
+    let load_throws: bool = serde_json::from_value(spec.call["load_throws"].clone())
+        .expect("the resolve_workspace_from_clistring traces carry the thrown-state fact");
+    let pairs: Vec<CliCandidatePair> = serde_json::from_value(spec.call["candidates"].clone())
+        .expect("the resolve_workspace_from_clistring traces carry the candidates table");
+    let candidates: Vec<manager_getters::CliWorkspaceCandidate> = pairs
+        .into_iter()
+        .map(|pair| manager_getters::CliWorkspaceCandidate {
+            uuid: pair.uuid,
+            name: pair.name,
+        })
+        .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::resolve_workspace_from_clistring(&value, lie_to_me, |lie| {
+        legs.borrow_mut().push(format!("load_workspaces:{lie}"));
+        if load_throws {
+            Err(())
+        } else {
+            Ok(candidates)
+        }
+    });
+    let observed = legs.borrow().clone();
+    let answer_json = answer.map(|candidate| CliCandidatePair {
+        uuid: candidate.uuid,
+        name: candidate.name,
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer_json)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2681 getWorkspaces wiring — the cache accessor: lieToMe
+/// true → the ZenSessionStore import + getClonedSpaces() (the seam
+/// — the leg fires; the import URL is host-side); false → the
+/// spread copy [...this._workspaceCache] — the port's own to_vec
+/// (NO leg — the copy is the port's substance). Result: the
+/// workspace table.
+pub(in crate::host::equivalence) fn wire_manager_getters_get_workspaces(
+    spec: &TraceSpec,
+) -> Verdict {
+    let lie_to_me: bool = serde_json::from_value(spec.call["lie_to_me"].clone())
+        .expect("the get_workspaces traces carry the lieToMe fact");
+    let to_workspace = |pair: WorkspacePair| crate::zen::spaces::Workspace {
+        uuid: pair.uuid,
+        container_tab_id: pair.container_tab_id,
+    };
+    let cloned: Vec<crate::zen::spaces::Workspace> =
+        serde_json::from_value::<Vec<WorkspacePair>>(spec.call["cloned_spaces"].clone())
+            .expect("the get_workspaces traces carry the cloned spaces table")
+            .into_iter()
+            .map(to_workspace)
+            .collect();
+    let cache: Vec<crate::zen::spaces::Workspace> =
+        serde_json::from_value::<Vec<WorkspacePair>>(spec.call["workspace_cache"].clone())
+            .expect("the get_workspaces traces carry the workspace cache table")
+            .into_iter()
+            .map(to_workspace)
+            .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::get_workspaces(
+        lie_to_me,
+        || {
+            legs.borrow_mut().push(String::from("get_cloned_spaces"));
+            cloned
+        },
+        &cache,
+    );
+    let observed = legs.borrow().clone();
+    let answer_json: Vec<WorkspacePair> = answer
+        .into_iter()
+        .map(|workspace| WorkspacePair {
+            uuid: workspace.uuid,
+            container_tab_id: workspace.container_tab_id,
+        })
+        .collect();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer_json)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2682 getWorkspacesForSessionStore wiring — the
+/// session-store serialization: the loader seam fires ONCE (the
+/// getWorkspaces delegation — the leg witness); per space the
+/// SPREAD COPY (the original untouched — probe P5f) + the element
+/// lookup by uuid (the leg carries it) + WHEN the element exists
+/// the hasCollapsedPinnedTabs augmentation (the Q2534 getter fact —
+/// probe P6d; None = the property stays ABSENT — probe P5a/P5b);
+/// iteration ORDER preserved (P5d); an empty cache yields []
+/// (P5e). Result: the row table.
+pub(in crate::host::equivalence) fn wire_manager_getters_get_workspaces_for_session_store(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspaces: Vec<crate::zen::spaces::Workspace> =
+        serde_json::from_value::<Vec<WorkspacePair>>(spec.call["spaces"].clone())
+            .expect("the get_workspaces_for_session_store traces carry the spaces table")
+            .into_iter()
+            .map(|pair| crate::zen::spaces::Workspace {
+                uuid: pair.uuid,
+                container_tab_id: pair.container_tab_id,
+            })
+            .collect();
+    let collapsed_flags: std::collections::BTreeMap<String, Option<bool>> =
+        serde_json::from_value(spec.call["collapsed_flags"].clone())
+            .expect("the get_workspaces_for_session_store traces carry the flags table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::get_workspaces_for_session_store(
+        || {
+            legs.borrow_mut().push(String::from("load_spaces"));
+            workspaces
+        },
+        |uuid| {
+            legs.borrow_mut()
+                .push(format!("element_collapsed_flag:{uuid}"));
+            collapsed_flags.get(uuid).copied().flatten()
+        },
+    );
+    let observed = legs.borrow().clone();
+    let answer_json: Vec<SessionStoreRowPair> = answer
+        .into_iter()
+        .map(|row| SessionStoreRowPair {
+            uuid: row.uuid,
+            container_tab_id: row.container_tab_id,
+            has_collapsed_pinned_tabs: row.has_collapsed_pinned_tabs,
+        })
+        .collect();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer_json)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2701 isWorkspaceActive wiring — the STRICT uuid comparison
+/// `workspace.uuid === this.activeWorkspace`: the undefined uuid
+/// fails the comparison (is_some_and — the None leg answers FALSE
+/// without reading the field). PURE. Result: the bool.
+pub(in crate::host::equivalence) fn wire_manager_getters_is_workspace_active(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace_uuid: Option<String> = match &spec.call["workspace_uuid"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the is_workspace_active traces carry the workspace uuid"),
+        ),
+    };
+    let active_workspace: String = serde_json::from_value(spec.call["active_workspace"].clone())
+        .expect("the is_workspace_active traces carry the active workspace");
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(manager_getters::is_workspace_active(
+            workspace_uuid.as_deref(),
+            &active_workspace,
+        )),
+    )]))
+}
+
+/// The Q2702 getActiveWorkspace wiring — the PURE delegation to the
+/// Q2678 cache lookup: the answer passes through unchanged (the
+/// undefined/null cache answers included — probe P2); the leg
+/// carries the single fire. Result: the handle or null.
+pub(in crate::host::equivalence) fn wire_manager_getters_get_active_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let cache_answer: Option<u64> = match &spec.call["cache_answer"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the get_active_workspace traces carry the cache answer"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::get_active_workspace(|| {
+        legs.borrow_mut()
+            .push(String::from("get_active_workspace_from_cache"));
+        cache_answer
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2703 workspaceHasIcon wiring — the icon-presence predicate
+/// `workspace.icon && workspace.icon !== ""`: the undefined icon
+/// falsy → the && SHORT-CIRCUITS; the empty string truthy BUT the
+/// second operand fails (the empty string means NO icon). PURE.
+/// Result: the bool.
+pub(in crate::host::equivalence) fn wire_manager_getters_workspace_has_icon(
+    spec: &TraceSpec,
+) -> Verdict {
+    let icon: Option<String> = match &spec.call["icon"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the workspace_has_icon traces carry the icon"),
+        ),
+    };
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(manager_getters::workspace_has_icon(icon.as_deref())),
+    )]))
+}
+
+/// The Q2704 getWorkspaceIcon wiring — the icon getter: the Q2703
+/// gate first (a present non-empty icon rides AS-IS — the grapheme
+/// seam NEVER fires); otherwise the FIRST-GRAPHEME leg (the seam —
+/// the leg carries the workspace name; it answers None when the
+/// leg throws) and the CATCH leg Array.from(name)[0]?.toUpperCase()
+/// — the first CODE POINT (Rust chars(); the «?.» yields None on
+/// the empty name). Probes IV1-IV12. Result: the icon string or
+/// null.
+pub(in crate::host::equivalence) fn wire_manager_getters_get_workspace_icon(
+    spec: &TraceSpec,
+) -> Verdict {
+    let icon: Option<String> = match &spec.call["icon"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the get_workspace_icon traces carry the icon"),
+        ),
+    };
+    let name: String = serde_json::from_value(spec.call["name"].clone())
+        .expect("the get_workspace_icon traces carry the workspace name");
+    let grapheme_answer: Option<String> = match &spec.call["grapheme_answer"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the get_workspace_icon traces carry the grapheme answer"),
+        ),
+    };
+    let workspace = crate::zen::spaces::WorkspaceIconInput {
+        icon: icon.clone(),
+        name: name.clone(),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::get_workspace_icon(&workspace, |workspace_name| {
+        legs.borrow_mut()
+            .push(format!("grapheme_segment_upper:{workspace_name}"));
+        grapheme_answer
+    });
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(answer)),
