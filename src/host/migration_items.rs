@@ -36,9 +36,6 @@
 //!   carry arrays; the divergence domain is recorded here, not
 //!   fixed.
 
-use std::collections::hash_map::Entry;
-use std::collections::HashMap;
-
 use serde_json::Value;
 
 use crate::zen::migration::utils::{convert, ConvertEntry, ConvertItem};
@@ -170,13 +167,19 @@ fn js_truthy(v: &Value) -> bool {
     }
 }
 
-/// The host-side items-Map for the childrenOf seam: insertion-ordered
-/// ids + an id index (the Map.set duplicate semantics — last value
-/// wins, first position kept).
+/// The host-side items-list for the childrenOf seam: ONE Vec in
+/// insertion order IS the storage — the JS Map.set duplicate
+/// semantics (last value wins, first position kept) fall out of
+/// replace-in-place, and there is NO index collection to keep in
+/// sync. Linear lookup is the harness-scale choice: traces carry
+/// hundreds of items, and the equivalence contract is the
+/// OBSERVABLE output (order + values), not lookup complexity.
+/// (thermo-nuclear review 2026-12-21: the previous order+HashMap
+/// dual structure was rearranged complexity — one collection is the
+/// simpler model.)
 #[derive(Debug, Default)]
 pub struct MigrationItems {
-    order: Vec<String>,
-    by_id: HashMap<String, HostItem>,
+    items: Vec<HostItem>,
 }
 
 impl MigrationItems {
@@ -203,34 +206,34 @@ impl MigrationItems {
         out
     }
 
-    /// Map.set: a duplicate id replaces the value, keeps the first
-    /// insertion position.
+    /// Map.set: a duplicate id REPLACES the value in place (the
+    /// first position is kept); a fresh id appends.
     fn set(&mut self, id: String, item: HostItem) {
-        match self.by_id.entry(id.clone()) {
-            Entry::Occupied(mut e) => {
-                e.insert(item);
-            }
-            Entry::Vacant(e) => {
-                e.insert(item);
-                self.order.push(id);
-            }
+        match self.items.iter().position(|i| i.id == id) {
+            Some(pos) => self.items[pos] = item,
+            None => self.items.push(item),
         }
+    }
+
+    /// The id lookup (the `items.get(id)` legs of the JS original).
+    fn find(&self, id: &str) -> Option<&HostItem> {
+        self.items.iter().find(|i| i.id == id)
     }
 
     /// The number of ingested items.
     #[must_use]
     pub fn len(&self) -> usize {
-        self.by_id.len()
+        self.items.len()
     }
 
     /// Whether no item survived the ingest filter.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.by_id.is_empty()
+        self.items.is_empty()
     }
 
     /// The childrenOf seam body (the :318-329 two-leg lookup):
-    /// leg 1 = parent.childrenIds mapped through the map (missing
+    /// leg 1 = parent.childrenIds mapped through the items (missing
     /// ids filtered); leg 2 (fallback when leg 1 yields NOTHING) =
     /// all items with parentID === parentId in insertion order.
     #[must_use]
@@ -239,24 +242,23 @@ impl MigrationItems {
         //   let children = parent?.childrenIds?.map(id =>
         //   items.get(id)).filter(Boolean);
         let mut children: Vec<ConvertItem> = Vec::new();
-        if let Some(parent) = self.by_id.get(parent_id) {
+        if let Some(parent) = self.find(parent_id) {
             for cid in &parent.children_ids {
-                if let Some(item) = self.by_id.get(cid) {
+                if let Some(item) = self.find(cid) {
                     children.push(item.to_convert_item());
                 }
             }
         }
         // Leg 2: if (!children?.length) { children =
         //   [...items.values()].filter(item => item.parentID ===
-        //   parentId); }
+        //   parentId); } — the Vec order IS the values() order.
         if children.is_empty() {
-            for id in &self.order {
-                if let Some(item) = self.by_id.get(id) {
-                    if item.parent_id.as_deref() == Some(parent_id) {
-                        children.push(item.to_convert_item());
-                    }
-                }
-            }
+            children = self
+                .items
+                .iter()
+                .filter(|i| i.parent_id.as_deref() == Some(parent_id))
+                .map(|i| i.to_convert_item())
+                .collect();
         }
         children
     }
