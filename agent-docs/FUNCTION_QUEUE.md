@@ -1867,7 +1867,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | Q2210 | focus | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 43 | mjs | 4 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | 825 | - | - | measured | canonical-name-collision; best body-sim=0.42 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q2211 | isActive | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 48 | mjs | 3 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 836 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q2212 | words | DONE | src/zen/settings/sections/ZenSettingsFilter.mjs | 52 | mjs | 3 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/settings/lib.rs:137 | rewritten-rust/src/zen/settings/lib.rs:137 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
-| Q2213 | clear | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 56 | mjs | 9 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 845 | - | - | measured | canonical-name-collision; best body-sim=0.25 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
+| Q2213 | clear | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 56 | mjs | 9 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 845 | - | - | measured | canonical-name-collision; best body-sim=0.21 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q2214 | onInput | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 66 | mjs | 23 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 862 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q2215 | panes | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 90 | mjs | 5 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 840 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q2216 | filter | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 96 | mjs | 24 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 863 | - | - | measured | canonical-name-collision; best body-sim=0.18 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
@@ -2928,38 +2928,38 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | end_time_of | end_time_of | rewritten-rust/src/host/library_sections.rs | 280 | 3 | - |
 | source_url_of | source_url_of | rewritten-rust/src/host/library_sections.rs | 287 | 3 | - |
 | file_type_seam | file_type_seam | rewritten-rust/src/host/library_sections.rs | 299 | 3 | - |
-| new | new | rewritten-rust/src/host/live_folders.rs | 101 | 3 | - |
-| record_folder_for | record_folder_for | rewritten-rust/src/host/live_folders.rs | 110 | 5 | - |
-| record_tabs | record_tabs | rewritten-rust/src/host/live_folders.rs | 119 | 3 | - |
-| record_attribute | record_attribute | rewritten-rust/src/host/live_folders.rs | 128 | 5 | - |
-| record_serialized | record_serialized | rewritten-rust/src/host/live_folders.rs | 138 | 5 | - |
-| record_syncable_state | record_syncable_state | rewritten-rust/src/host/live_folders.rs | 148 | 5 | - |
-| record_constructor_type | record_constructor_type | rewritten-rust/src/host/live_folders.rs | 157 | 5 | - |
-| record_registry | record_registry | rewritten-rust/src/host/live_folders.rs | 167 | 5 | - |
-| record_constructed_provider | record_constructed_provider | rewritten-rust/src/host/live_folders.rs | 181 | 5 | - |
-| stop_folder_seam | stop_folder_seam | rewritten-rust/src/host/live_folders.rs | 194 | 7 | - |
-| start_folder_seam | start_folder_seam | rewritten-rust/src/host/live_folders.rs | 207 | 7 | - |
-| button_click_seam | button_click_seam | rewritten-rust/src/host/live_folders.rs | 220 | 8 | - |
-| get_folder_for_live_folder_seam | get_folder_for_live_folder_seam | rewritten-rust/src/host/live_folders.rs | 235 | 3 | - |
-| get_tabs_seam | get_tabs_seam | rewritten-rust/src/host/live_folders.rs | 243 | 9 | - |
-| get_attribute_seam | get_attribute_seam | rewritten-rust/src/host/live_folders.rs | 259 | 8 | - |
-| serialize_seam | serialize_seam | rewritten-rust/src/host/live_folders.rs | 272 | 9 | - |
-| serialize_state_seam | serialize_state_seam | rewritten-rust/src/host/live_folders.rs | 288 | 9 | - |
-| constructor_type_seam | constructor_type_seam | rewritten-rust/src/host/live_folders.rs | 303 | 9 | - |
-| registry_get_seam | registry_get_seam | rewritten-rust/src/host/live_folders.rs | 319 | 8 | - |
-| construct_provider_seam | construct_provider_seam | rewritten-rust/src/host/live_folders.rs | 338 | 23 | - |
-| disarm_seam | disarm_seam | rewritten-rust/src/host/live_folders.rs | 370 | 3 | - |
-| actions | actions | rewritten-rust/src/host/live_folders.rs | 379 | 3 | actions |
-| disarms | disarms | rewritten-rust/src/host/live_folders.rs | 385 | 3 | - |
-| last_ctor_state | last_ctor_state | rewritten-rust/src/host/live_folders.rs | 392 | 3 | - |
-| clear | clear | rewritten-rust/src/host/live_folders.rs | 399 | 13 | clear |
-| push_action | push_action | rewritten-rust/src/host/live_folders.rs | 413 | 3 | - |
-| new | new | rewritten-rust/src/host/live_folders.rs | 433 | 3 | - |
-| record_validate | record_validate | rewritten-rust/src/host/live_folders.rs | 441 | 4 | - |
-| record_decode_head | record_decode_head | rewritten-rust/src/host/live_folders.rs | 450 | 3 | - |
-| validate_seam | validate_seam | rewritten-rust/src/host/live_folders.rs | 461 | 3 | - |
-| decode_head_seam | decode_head_seam | rewritten-rust/src/host/live_folders.rs | 469 | 3 | - |
-| facts_clear | facts_clear | rewritten-rust/src/host/live_folders.rs | 477 | 4 | - |
+| new | new | rewritten-rust/src/host/live_folders.rs | 113 | 3 | - |
+| record_folder_for | record_folder_for | rewritten-rust/src/host/live_folders.rs | 122 | 6 | - |
+| record_tabs | record_tabs | rewritten-rust/src/host/live_folders.rs | 132 | 3 | - |
+| record_attribute | record_attribute | rewritten-rust/src/host/live_folders.rs | 141 | 6 | - |
+| record_serialized | record_serialized | rewritten-rust/src/host/live_folders.rs | 152 | 6 | - |
+| record_syncable_state | record_syncable_state | rewritten-rust/src/host/live_folders.rs | 163 | 6 | - |
+| record_constructor_type | record_constructor_type | rewritten-rust/src/host/live_folders.rs | 173 | 6 | - |
+| record_registry | record_registry | rewritten-rust/src/host/live_folders.rs | 184 | 6 | - |
+| record_constructed_provider | record_constructed_provider | rewritten-rust/src/host/live_folders.rs | 199 | 6 | - |
+| stop_folder_seam | stop_folder_seam | rewritten-rust/src/host/live_folders.rs | 213 | 7 | - |
+| start_folder_seam | start_folder_seam | rewritten-rust/src/host/live_folders.rs | 226 | 7 | - |
+| button_click_seam | button_click_seam | rewritten-rust/src/host/live_folders.rs | 239 | 8 | - |
+| get_folder_for_live_folder_seam | get_folder_for_live_folder_seam | rewritten-rust/src/host/live_folders.rs | 254 | 3 | - |
+| get_tabs_seam | get_tabs_seam | rewritten-rust/src/host/live_folders.rs | 262 | 10 | - |
+| get_attribute_seam | get_attribute_seam | rewritten-rust/src/host/live_folders.rs | 279 | 9 | - |
+| serialize_seam | serialize_seam | rewritten-rust/src/host/live_folders.rs | 293 | 10 | - |
+| serialize_state_seam | serialize_state_seam | rewritten-rust/src/host/live_folders.rs | 310 | 10 | - |
+| constructor_type_seam | constructor_type_seam | rewritten-rust/src/host/live_folders.rs | 326 | 10 | - |
+| registry_get_seam | registry_get_seam | rewritten-rust/src/host/live_folders.rs | 343 | 9 | - |
+| construct_provider_seam | construct_provider_seam | rewritten-rust/src/host/live_folders.rs | 363 | 24 | - |
+| disarm_seam | disarm_seam | rewritten-rust/src/host/live_folders.rs | 396 | 3 | - |
+| actions | actions | rewritten-rust/src/host/live_folders.rs | 405 | 3 | actions |
+| disarms | disarms | rewritten-rust/src/host/live_folders.rs | 411 | 3 | - |
+| last_ctor_state | last_ctor_state | rewritten-rust/src/host/live_folders.rs | 418 | 3 | - |
+| clear | clear | rewritten-rust/src/host/live_folders.rs | 424 | 5 | clear |
+| push_action | push_action | rewritten-rust/src/host/live_folders.rs | 430 | 3 | - |
+| new | new | rewritten-rust/src/host/live_folders.rs | 450 | 3 | - |
+| record_validate | record_validate | rewritten-rust/src/host/live_folders.rs | 458 | 4 | - |
+| record_decode_head | record_decode_head | rewritten-rust/src/host/live_folders.rs | 467 | 3 | - |
+| validate_seam | validate_seam | rewritten-rust/src/host/live_folders.rs | 478 | 3 | - |
+| decode_head_seam | decode_head_seam | rewritten-rust/src/host/live_folders.rs | 486 | 3 | - |
+| facts_clear | facts_clear | rewritten-rust/src/host/live_folders.rs | 494 | 4 | - |
 | extract | extract | rewritten-rust/src/host/migration_items.rs | 80 | 60 | - |
 | to_convert_item | to_convert_item | rewritten-rust/src/host/migration_items.rs | 144 | 11 | - |
 | js_truthy | js_truthy | rewritten-rust/src/host/migration_items.rs | 159 | 10 | - |
@@ -5934,7 +5934,7 @@ NOT STARTED sorted by keys `module(directory under src/, alphabetical)→rewrite
 | 842 | Q2220 | textOf | src/zen/settings/sections/ZenSettingsFilter.mjs:158 | 6 | yes | no | no | - | canonical-name-miss; absence not proven |
 | 843 | Q2204 | clearContainerDrag | src/zen/settings/sections/ZenSettingsContainers.mjs:122 | 7 | yes | no | no | - | canonical-name-miss; absence not proven |
 | 844 | Q2268 | setShortcutsMessage | src/zen/settings/sections/ZenSettingsShortcuts.mjs:240 | 7 | yes | no | no | - | canonical-name-miss; absence not proven |
-| 845 | Q2213 | clear | src/zen/settings/sections/ZenSettingsFilter.mjs:56 | 9 | yes | no | no | - | canonical-name-collision; best body-sim=0.25 < 0.60; attribution unconfirmed |
+| 845 | Q2213 | clear | src/zen/settings/sections/ZenSettingsFilter.mjs:56 | 9 | yes | no | no | - | canonical-name-collision; best body-sim=0.21 < 0.60; attribution unconfirmed |
 | 846 | Q2235 | withBrowserSync | src/zen/settings/sections/ZenSettingsGeneral.mjs:304 | 9 | yes | no | no | - | canonical-name-miss; absence not proven |
 | 847 | Q2281 | stopRecording | src/zen/settings/sections/ZenSettingsShortcuts.mjs:510 | 9 | yes | no | no | - | canonical-name-miss; absence not proven |
 | 848 | Q2203 | containerDropTarget | src/zen/settings/sections/ZenSettingsContainers.mjs:110 | 11 | yes | no | no | - | canonical-name-miss; absence not proven |

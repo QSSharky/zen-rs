@@ -75,23 +75,35 @@ pub enum FolderAction {
     ButtonClick { id: String, l10n: Option<String> },
 }
 
-/// The live-folders host ambient: the action log, the fact tables
-/// and the disarm counter (one RefCell bundle — every seam closure
+/// The nine fact tables + the ctor-state witness as ONE bundle (the
+/// layer-boundary thermo-nuclear review judo — INTEGRATION-9: the
+/// module doc already claimed "one RefCell bundle"; eleven separate
+/// RefCells were eleven moving pieces and `clear` eleven lines).
+/// Every value type is Debug (the ambient derives it).
+#[derive(Debug, Default)]
+struct FolderTables {
+    folder_for: BTreeMap<String, u64>,
+    tabs: BTreeMap<u64, Vec<u64>>,
+    attribute: BTreeMap<(u64, String), String>,
+    serialized: BTreeMap<String, u64>,
+    syncable_state: BTreeMap<String, SyncableState>,
+    ctor_type: BTreeMap<String, String>,
+    registry: BTreeMap<Option<String>, u64>,
+    constructed: BTreeMap<(u64, String), String>,
+    last_ctor_state: Option<FolderStateValues>,
+}
+
+/// The live-folders host ambient: the action log, the disarm counter
+/// and the bundled fact tables (three RefCells — every seam closure
 /// stays `Fn` (the seam types) while recording; the B415 clock-
-/// handle pattern).
+/// handle pattern; the borrows are SEQUENTIAL — a seam closure
+/// finishes before the next record/observe call, no nested-borrow
+/// path).
 #[derive(Debug, Default)]
 pub struct FolderAmbient {
     actions: RefCell<Vec<FolderAction>>,
     disarms: RefCell<usize>,
-    folder_for: RefCell<BTreeMap<String, u64>>,
-    tabs: RefCell<BTreeMap<u64, Vec<u64>>>,
-    attribute: RefCell<BTreeMap<(u64, String), String>>,
-    serialized: RefCell<BTreeMap<String, u64>>,
-    syncable_state: RefCell<BTreeMap<String, SyncableState>>,
-    ctor_type: RefCell<BTreeMap<String, String>>,
-    registry: RefCell<BTreeMap<Option<String>, u64>>,
-    constructed: RefCell<BTreeMap<(u64, String), String>>,
-    last_ctor_state: RefCell<Option<FolderStateValues>>,
+    tables: RefCell<FolderTables>,
 }
 
 impl FolderAmbient {
@@ -108,8 +120,9 @@ impl FolderAmbient {
     /// save_state leg — the live-folder id -> the browser folder
     /// handle; Q1859 NOT_STARTED reads ONLY the id).
     pub fn record_folder_for(&self, live_folder_id: &str, folder_handle: u64) {
-        self.folder_for
+        self.tables
             .borrow_mut()
+            .folder_for
             .insert(live_folder_id.to_string(), folder_handle);
     }
 
@@ -117,7 +130,7 @@ impl FolderAmbient {
     /// the tab handles ride the seam; the DOM collection is host
     /// domain).
     pub fn record_tabs(&self, folder_handle: u64, tabs: Vec<u64>) {
-        self.tabs.borrow_mut().insert(folder_handle, tabs);
+        self.tables.borrow_mut().tabs.insert(folder_handle, tabs);
     }
 
     /// Record the oracle `tab.getAttribute(name)` answer (the Q1864
@@ -126,8 +139,9 @@ impl FolderAmbient {
     /// ABSENCE of the key — the SS7 pin: the null must survive as
     /// None, never become "").
     pub fn record_attribute(&self, tab: u64, name: &str, value: &str) {
-        self.attribute
+        self.tables
             .borrow_mut()
+            .attribute
             .insert((tab, name.to_string()), value.to_string());
     }
 
@@ -136,8 +150,9 @@ impl FolderAmbient {
     /// «the data rides as an opaque handle»; keyed by the live-
     /// folder id the loop iterates).
     pub fn record_serialized(&self, live_folder_id: &str, data: u64) {
-        self.serialized
+        self.tables
             .borrow_mut()
+            .serialized
             .insert(live_folder_id.to_string(), data);
     }
 
@@ -146,8 +161,9 @@ impl FolderAmbient {
     /// spread-copy carrier; the port deletes the two keys itself —
     /// the recorded value is the PRE-delete state, the S4 pin).
     pub fn record_syncable_state(&self, live_folder_id: &str, state: SyncableState) {
-        self.syncable_state
+        self.tables
             .borrow_mut()
+            .syncable_state
             .insert(live_folder_id.to_string(), state);
     }
 
@@ -155,8 +171,9 @@ impl FolderAmbient {
     /// Q1849 leg — the CLASS-STATIC read, NOT the instance `type_`
     /// field; the S2b/S5 pins).
     pub fn record_constructor_type(&self, live_folder_id: &str, type_: &str) {
-        self.ctor_type
+        self.tables
             .borrow_mut()
+            .ctor_type
             .insert(live_folder_id.to_string(), type_.to_string());
     }
 
@@ -165,8 +182,9 @@ impl FolderAmbient {
     /// JS undefined — the D2/D4 pins; the key domain: the type
     /// string OR the undefined leg).
     pub fn record_registry(&self, provider_type: Option<&str>, class: u64) {
-        self.registry
+        self.tables
             .borrow_mut()
+            .registry
             .insert(provider_type.map(str::to_owned), class);
     }
 
@@ -179,8 +197,9 @@ impl FolderAmbient {
     /// RECONSTRUCTS the folder from the recorded type —
     /// RECORDED: the identity IS the observable at this layer).
     pub fn record_constructed_provider(&self, class: u64, folder_id: &str, folder_type: &str) {
-        self.constructed
+        self.tables
             .borrow_mut()
+            .constructed
             .insert((class, folder_id.to_string()), folder_type.to_string());
     }
 
@@ -233,7 +252,7 @@ impl FolderAmbient {
     /// seam fires ZERO times).
     #[must_use = "the seam closure"]
     pub fn get_folder_for_live_folder_seam(&self) -> impl Fn(&str) -> Option<u64> + '_ {
-        |live_folder_id| self.folder_for.borrow().get(live_folder_id).copied()
+        |live_folder_id| self.tables.borrow().folder_for.get(live_folder_id).copied()
     }
 
     /// The Q1864 save_state `get_tabs` seam (the folder tab
@@ -242,8 +261,9 @@ impl FolderAmbient {
     #[must_use = "the seam closure"]
     pub fn get_tabs_seam(&self) -> impl Fn(u64) -> Vec<u64> + '_ {
         |folder_handle| {
-            self.tabs
+            self.tables
                 .borrow()
+                .tabs
                 .get(&folder_handle)
                 .cloned()
                 .unwrap_or_default()
@@ -258,8 +278,9 @@ impl FolderAmbient {
     #[must_use = "the seam closure"]
     pub fn get_attribute_seam(&self) -> impl Fn(u64, &str) -> Option<String> + '_ {
         |tab, name| {
-            self.attribute
+            self.tables
                 .borrow()
+                .attribute
                 .get(&(tab, name.to_string()))
                 .cloned()
         }
@@ -271,8 +292,9 @@ impl FolderAmbient {
     #[must_use = "the seam closure"]
     pub fn serialize_seam(&self) -> impl Fn(&LiveFolder) -> u64 + '_ {
         |folder| {
-            self.serialized
+            self.tables
                 .borrow()
+                .serialized
                 .get(&folder.id)
                 .copied()
                 .unwrap_or(0)
@@ -287,8 +309,9 @@ impl FolderAmbient {
     #[must_use = "the seam closure"]
     pub fn serialize_state_seam(&self) -> impl Fn(&LiveFolder) -> SyncableState + '_ {
         |folder| {
-            self.syncable_state
+            self.tables
                 .borrow()
+                .syncable_state
                 .get(&folder.id)
                 .cloned()
                 .unwrap_or_default()
@@ -302,8 +325,9 @@ impl FolderAmbient {
     #[must_use = "the seam closure"]
     pub fn constructor_type_seam(&self) -> impl Fn(&LiveFolder) -> String + '_ {
         |folder| {
-            self.ctor_type
+            self.tables
                 .borrow()
+                .ctor_type
                 .get(&folder.id)
                 .cloned()
                 .unwrap_or_default()
@@ -318,8 +342,9 @@ impl FolderAmbient {
     #[must_use = "the seam closure"]
     pub fn registry_get_seam(&self) -> impl Fn(Option<&str>) -> Option<u64> + '_ {
         |provider_type| {
-            self.registry
+            self.tables
                 .borrow()
+                .registry
                 .get(&provider_type.map(str::to_owned))
                 .copied()
         }
@@ -339,10 +364,11 @@ impl FolderAmbient {
         &self,
     ) -> impl Fn(u64, &str, &FolderStateValues) -> LiveFolder + '_ {
         |class, id, state| {
-            *self.last_ctor_state.borrow_mut() = Some(state.clone());
+            self.tables.borrow_mut().last_ctor_state = Some(state.clone());
             let type_ = self
-                .constructed
+                .tables
                 .borrow()
+                .constructed
                 .get(&(class, id.to_string()))
                 .cloned()
                 .unwrap_or_default();
@@ -390,24 +416,15 @@ impl FolderAmbient {
     /// (the D6 witness — a snapshot clone).
     #[must_use]
     pub fn last_ctor_state(&self) -> Option<FolderStateValues> {
-        self.last_ctor_state.borrow().clone()
+        self.tables.borrow().last_ctor_state.clone()
     }
 
-    /// Reset the ambient to a fresh state (every table, the log,
-    /// the counter AND the ctor-state witness — the next run
-    /// starts empty).
+    /// Reset the ambient to a fresh state (the log, the counter and
+    /// the WHOLE bundled table set — the next run starts empty).
     pub fn clear(&self) {
         self.actions.borrow_mut().clear();
         *self.disarms.borrow_mut() = 0;
-        self.folder_for.borrow_mut().clear();
-        self.tabs.borrow_mut().clear();
-        self.attribute.borrow_mut().clear();
-        self.serialized.borrow_mut().clear();
-        self.syncable_state.borrow_mut().clear();
-        self.ctor_type.borrow_mut().clear();
-        self.registry.borrow_mut().clear();
-        self.constructed.borrow_mut().clear();
-        *self.last_ctor_state.borrow_mut() = None;
+        *self.tables.borrow_mut() = FolderTables::default();
     }
 
     fn push_action(&self, action: FolderAction) {

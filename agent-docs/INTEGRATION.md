@@ -335,6 +335,38 @@ clock_handle.rs +5 записей — легитимный tool-вывод. md5 
   доменный срез (send_query/focus_opener_window/etc. повторяются
   меж портами) даёт группу адаптеров на семью вместо per-param.
 
+Граница слоя THERMO-NUCLEAR-РЕВЬЮ src/host/ (2026-12-21,
+INTEGRATION-9; CONVENTIONS §14-дисциплина; ПОРТИРОВАННЫЙ lib-crate
+src/zen/ НЕ тронут — структура зафиксирована канонами):
+прочитан весь src/host/ (2268 строк, 9 файлов). НАЙДЕНО и
+ИСПРАВЛЕНО: (1) FolderAmbient — doc-расхождение «one RefCell
+bundle» vs 11 отдельных RefCell (11 moving parts, clear() = 11
+строк дублирования) -> JUDO: 9 таблиц + ctor-witness собраны в
+RefCell<FolderTables> (3 RefCell: actions/disarms/tables; clear()
+= 3 строки; публичный API НЕ изменился — 16/16 тестов зелёные
+сразу); E0614 по пути (прецедент: `*` применился к полю Option
+вместо RefMut — field assignment через DerefMut без `*`); (2)
+mod.rs — висячая фраза «carrier/BARE fact extraction» висела на
+tail_seams (принадлежит migration_items HostItem::extract) —
+приписана правильному семейству. ПРОЧИТАНО и ПРИНЯТО БЕЗ ПРАВОК:
+пять action-логгеров (SectionRecorder/ActionRecorder/
+DispatchLog/WidgetAmbient/FolderAmbient) структурно схожи, НО
+каждый со своим enum-доменом — доменная когезия, не
+дублирование (общий generic-логгер добавил бы делегирование без
+выгоды); TotalF64 — единственное вхождение; bind-first в advance
+(clock) + bind-first в construct_provider_seam; PanelTimer
+f64->u64 truncation — записанный RECORDED-домен; все файлы
+< 1k строк; spaghetti-условных не найдено (все special-cases с
+JS-зеркалами и pin-ссылками).
+QUEUE: 0 флипов (DONE 1469); Q2213 body-sim 0.25->0.21 —
+осцилляция УЖЕ ЗАПИСАННОГО домена (audit перезамерил clear-
+кандидата: тело FolderAmbient::clear изменилось бандлом; статус
+NOT_STARTED, attribution unconfirmed — не флип; домен записан
+INTEGRATION-6); 32 inventory-строки live_folders.rs —
+перенумерация (структура сдвинула строки). md5 04ff22e0 (audit
+x2 стабилен). Suite: 11824/0, bins 1422 (дельта-0 — рефакторинг
+внутренний, тесты те же).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

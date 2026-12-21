@@ -18,18 +18,18 @@
 //!
 //! Adapter families mirror the layer-1 seam catalog (`INTEGRATION.md`
 //! §2): timer legs (`clock` + the `clock_handle` self-reschedule
-//! handle — family 1, INTEGRATION-8), closure seams over migration items
-//! (`migration_items` — the B6 host-side `children_of`), the
-//! ZenGradientGenerator fact-resolvers + action recorder + panel
+//! handle — family 1, INTEGRATION-8), closure seams over migration
+//! items + the carrier/BARE host-extract from trace JSON values
+//! (`migration_items` — the B6 host-side `children_of`, family 2),
+//! the ZenGradientGenerator fact-resolvers + action recorder + panel
 //! timer (`spaces` — family 3, INTEGRATION-3), the library-sections
 //! dispatch recorder + date/download fact resolvers
 //! (`library_sections` — family 4, INTEGRATION-4), the widget
 //! ambient + l10n format facts (`library` — family 5,
 //! INTEGRATION-5), the live-folders action log + charset facts
-//! (`live_folders` — family 6, INTEGRATION-6), the catalog-tail
+//! (`live_folders` — family 6, INTEGRATION-6) and the catalog-tail
 //! dispatch log + URL facts (`tail_seams` — family 7,
-//! INTEGRATION-7), and the
-//! carrier/BARE fact extraction from trace JSON values.
+//! INTEGRATION-7).
 
 pub mod clock;
 pub mod clock_handle;
