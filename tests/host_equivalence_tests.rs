@@ -11,7 +11,7 @@
 // the subtree modules (the dispatch + report-shape tests in
 // mod.rs, the wiring witnesses in wirings.rs);
 // THIS bin witnesses the RECORDED slice END-TO-END: the traces
-// load -> the wiring registry runs the folders ports -> every
+// load -> the wiring registry runs the folders + spaces ports -> every
 // scenario MATCHES -> the report table covers every row. The
 // slice mixes BOTH sources: the hand-fixture witnesses
 // (INTEGRATION-25) and the ORACLE recordings (INTEGRATION-26 —
@@ -30,21 +30,22 @@ fn traces_dir() -> PathBuf {
 
 #[test]
 fn recorded_traces_all_match() {
-    // The recorded slice: forty-seven scenarios — the fixture ten
+    // The recorded slice: sixty-eight scenarios — the fixture ten
     // (the folders family: depth Q1135 x4 legs, normalize_group_items
     // Q1169, is_inside_collapsed_subfolder Q1192 x5 legs) + the
-    // oracle thirty-seven (INTEGRATION-26: style_cleanup Q1202 +
+    // oracle fifty-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
     // Q1158 x5 legs; INTEGRATION-30: the spaces colour-compositing
-    // slice x16 legs). Every scenario MATCHES the pinned observable
+    // slice x16 legs; INTEGRATION-31: the spaces colour-conversions
+    // slice x21 legs). Every scenario MATCHES the pinned observable
     // — a divergence class would mean the wiring drifted from the
     // port semantics.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        47,
-        "the recorded slice covers forty-seven scenarios"
+        68,
+        "the recorded slice covers sixty-eight scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -67,7 +68,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 47; divergence 0; unsupported 0; total 47"),
+        report.contains("summary: match 68; divergence 0; unsupported 0; total 68"),
         "the summary counts: {report}"
     );
     for spec in &specs {

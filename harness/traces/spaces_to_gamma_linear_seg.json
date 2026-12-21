@@ -1,0 +1,13 @@
+{
+  "scenario": "spaces_to_gamma_linear_seg",
+  "port": "to_gamma",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:50 toGamma (Q2390)",
+  "facts": {},
+  "call": {
+    "c": 0.001
+  },
+  "expected": {
+    "result": 0.012920000000000001
+  }
+}

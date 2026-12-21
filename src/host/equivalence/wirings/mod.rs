@@ -19,7 +19,9 @@ pub(super) use folders::{
     wire_style_cleanup, wire_update_folder_icon,
 };
 pub(super) use spaces::{
-    wire_blend_colors, wire_composite_over_underlay, wire_contrast_ratio, wire_luminance,
+    wire_blend_colors, wire_composite_over_underlay, wire_contrast_ratio, wire_linear_to_srgb,
+    wire_luminance, wire_oklab_to_rgb, wire_rgb_to_oklab, wire_srgb_to_linear, wire_to_gamma,
+    wire_to_linear,
 };
 
 pub(super) use super::{TraceSpec, Verdict};

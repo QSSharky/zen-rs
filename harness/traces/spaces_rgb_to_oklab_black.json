@@ -1,0 +1,21 @@
+{
+  "scenario": "spaces_rgb_to_oklab_black",
+  "port": "rgb_to_oklab",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:65 rgbToOklab (Q2393)",
+  "facts": {},
+  "call": {
+    "color": [
+      0,
+      0,
+      0
+    ]
+  },
+  "expected": {
+    "result": [
+      0,
+      0,
+      0
+    ]
+  }
+}

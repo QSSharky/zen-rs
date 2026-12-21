@@ -28,7 +28,11 @@
 //! update_folder_icon Q1158 (INTEGRATION-28); the SPACES family
 //! slice (INTEGRATION-30 — the SECOND family) adds the
 //! colour-compositing ports luminance Q2472 + contrast_ratio
-//! Q2474 + blend_colors Q2475 + composite_over_underlay Q2456. An
+//! Q2474 + blend_colors Q2475 + composite_over_underlay Q2456;
+//! the SAME family's colour-conversion slice (INTEGRATION-31)
+//! adds to_linear Q2389 + to_gamma Q2390 + srgb_to_linear
+//! Q2391 + linear_to_srgb Q2392 + rgb_to_oklab Q2393 +
+//! oklab_to_rgb Q2394. An
 //! UNWIRED port yields the Unsupported verdict — an authoring gap,
 //! NOT a divergence, NOT a panic.
 //!
@@ -53,8 +57,9 @@ use std::path::Path;
 
 use wirings::{
     wire_blend_colors, wire_can_drop, wire_composite_over_underlay, wire_contrast_ratio,
-    wire_depth, wire_format_time, wire_is_inside, wire_luminance, wire_normalize,
-    wire_style_cleanup, wire_update_folder_icon,
+    wire_depth, wire_format_time, wire_is_inside, wire_linear_to_srgb, wire_luminance,
+    wire_normalize, wire_oklab_to_rgb, wire_rgb_to_oklab, wire_srgb_to_linear, wire_style_cleanup,
+    wire_to_gamma, wire_to_linear, wire_update_folder_icon,
 };
 
 /// Run ONE spec through the wiring registry (the port field keys
@@ -73,6 +78,12 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "contrast_ratio" => wire_contrast_ratio(spec),
         "blend_colors" => wire_blend_colors(spec),
         "composite_over_underlay" => wire_composite_over_underlay(spec),
+        "to_linear" => wire_to_linear(spec),
+        "to_gamma" => wire_to_gamma(spec),
+        "srgb_to_linear" => wire_srgb_to_linear(spec),
+        "linear_to_srgb" => wire_linear_to_srgb(spec),
+        "rgb_to_oklab" => wire_rgb_to_oklab(spec),
+        "oklab_to_rgb" => wire_oklab_to_rgb(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

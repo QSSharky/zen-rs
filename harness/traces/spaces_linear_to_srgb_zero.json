@@ -1,0 +1,13 @@
+{
+  "scenario": "spaces_linear_to_srgb_zero",
+  "port": "linear_to_srgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:61 linearToSrgb (Q2392)",
+  "facts": {},
+  "call": {
+    "c": 0
+  },
+  "expected": {
+    "result": 0
+  }
+}

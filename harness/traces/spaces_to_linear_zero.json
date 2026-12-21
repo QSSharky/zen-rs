@@ -1,0 +1,13 @@
+{
+  "scenario": "spaces_to_linear_zero",
+  "port": "to_linear",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:43 toLinear (Q2389)",
+  "facts": {},
+  "call": {
+    "c": 0
+  },
+  "expected": {
+    "result": 0
+  }
+}

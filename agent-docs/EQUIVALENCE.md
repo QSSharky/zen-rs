@@ -108,6 +108,28 @@ composite_exact Q2457 ОТЛОЖЕН: оригинал — приватный #c
 (:1558; единственный вызов :1636 — DOM-путь #paintAlpha;
 oracle-маршрут закрыт; возможен fixture-срез).
 
+## Срез 5 (INTEGRATION-31): spaces-семья — конверсии цвета
+
+Двадцать один сценарий — ВТОРОЙ срез spaces-семьи (конверсии);
+запись извлечение-маршрутом: fetch /zen-mod/ZenGradientGenerator.mjs
++ абсолютные спецификаторы + ОДНА export-строка + blob-import
+(прецедент format_relative_time, INTEGRATION-28); 22 ноги записаны,
+21 в трассах. Порты: toLinear Q2389 (0 / 1 / нижняя граница 0.04 /
+0.5 / отрицательный -0.3) + toGamma Q2390 (0 / 1 — квирк
+0.9999999999999999 записан ВЕРБАТИМ / линейный сегмент 0.001 / 0.5) +
+srgbToLinear Q2391 (0 / 128 / 255) + linearToSrgb Q2392 (0 / 0.5 /
+1 — каскад квирка 254.99999999999997) + rgbToOklab Q2393 (black /
+white — f64-пыль матрицы и cbrt записана ВЕРБАТИМ / red) +
+oklabToRgb Q2394 (black / чистый L 0.5 / white — каскад квирка).
+НАЙДЕНА И ЗАКРЫТА ЛОЖНАЯ ДИВЕРГЕНЦИЯ: парсер serde_json 1.0.157 по
+умолчанию LOSSY — лексема 0.9999999999999999 парсилась ВВЕРХ до 1.0
+(и ещё пять ног off-by-1-ulp); включена фича float_roundtrip
+(без зависимостей — Cargo.lock не меняется) → 68/68 побитово.
+Прогноз C-libm-прокси (red-нога rgbToOklab дивергирует на ulp
+cbrt) ОПРОВЕРГНУТ реальным прогоном Rust: порт совпал с JS
+побитово на всех трёх каналах. round_trip_red исключён: композиция
+ДВУХ портов, не порт реестра.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -155,9 +177,30 @@ oracle-маршрут закрыт; возможен fixture-срез).
 | spaces_contrast_red_green | contrast_ratio | oracle | match |
 | spaces_contrast_white_black | contrast_ratio | oracle | match |
 | spaces_contrast_white_white | contrast_ratio | oracle | match |
+| spaces_linear_to_srgb_half | linear_to_srgb | oracle | match |
+| spaces_linear_to_srgb_one | linear_to_srgb | oracle | match |
+| spaces_linear_to_srgb_zero | linear_to_srgb | oracle | match |
 | spaces_luminance_black | luminance | oracle | match |
 | spaces_luminance_gray128 | luminance | oracle | match |
 | spaces_luminance_red | luminance | oracle | match |
 | spaces_luminance_white | luminance | oracle | match |
+| spaces_oklab_to_rgb_black | oklab_to_rgb | oracle | match |
+| spaces_oklab_to_rgb_pure_l | oklab_to_rgb | oracle | match |
+| spaces_oklab_to_rgb_white | oklab_to_rgb | oracle | match |
+| spaces_rgb_to_oklab_black | rgb_to_oklab | oracle | match |
+| spaces_rgb_to_oklab_red | rgb_to_oklab | oracle | match |
+| spaces_rgb_to_oklab_white | rgb_to_oklab | oracle | match |
+| spaces_srgb_to_linear_128 | srgb_to_linear | oracle | match |
+| spaces_srgb_to_linear_255 | srgb_to_linear | oracle | match |
+| spaces_srgb_to_linear_zero | srgb_to_linear | oracle | match |
+| spaces_to_gamma_half | to_gamma | oracle | match |
+| spaces_to_gamma_linear_seg | to_gamma | oracle | match |
+| spaces_to_gamma_one | to_gamma | oracle | match |
+| spaces_to_gamma_zero | to_gamma | oracle | match |
+| spaces_to_linear_half | to_linear | oracle | match |
+| spaces_to_linear_low_boundary | to_linear | oracle | match |
+| spaces_to_linear_negative | to_linear | oracle | match |
+| spaces_to_linear_one | to_linear | oracle | match |
+| spaces_to_linear_zero | to_linear | oracle | match |
 
-summary: match 47; divergence 0; unsupported 0; total 47
+summary: match 68; divergence 0; unsupported 0; total 68

@@ -1341,6 +1341,63 @@ json_f64/json_f64_array + 4 spaces wire_* + 2 spaces теста.
 портов) + при желании fixture-срез composite_exact Q2457
 (oracle-маршрут к приватному #compositeExact закрыт).
 
+Слой 4 — spaces-семья: конверсии цвета (2026-12-21,
+INTEGRATION-31):
+ВТОРОЙ срез spaces-семьи. Шесть PURE-портов color_conversions.rs
+заведены в wiring-реестр: to_linear Q2389 + to_gamma Q2390 +
+srgb_to_linear Q2391 + linear_to_srgb Q2392 + rgb_to_oklab Q2393
++ oklab_to_rgb Q2394 — все операнды едут через call (seam-free
+форма; прецедент format_relative_time). Уточнение скоупа:
+hsb_to_rgb / hex_to_rgb (color_outputs) — методы класса
+(отдельный срез); accent-семья — INTEGRATION-32 (адаптерный шов
+color_to_rgba, host/spaces.rs документирован под layer-4).
+ПРОБА (extraction-маршрут): fetch /zen-mod/ZenGradientGenerator.mjs
++ абсолютные спецификаторы + ОДНА export-строка + blob-import
+(прецедент format_relative_time, INTEGRATION-28); 22 ноги
+записаны, 21 в трассах. round_trip_red исключён: композиция ДВУХ
+портов, не порт реестра.
+ГЛАВНАЯ НАХОДКА — ЛОЖНЫЕ ДИВЕРГЕНЦИИ LOSSY-ПАРСЕРА: парсер
+serde_json 1.0.157 по умолчанию lossy — лексема
+0.9999999999999999 (квирк one-leg to_gamma) парсилась ВВЕРХ до
+1.0, плюс пять ног off-by-1-ulp (0.012920000000000001 /
+0.21586050011389926 / 187.51603067837462 / 99.08607905681527 /
+0.22486306106597398) — шесть ног показывали дивергенцию, тогда
+как Rust-порт побитово совпадал с JS-оракул (диагноз:
+std str::parse корректно округлён == JS; расходился ЧИТАТЕЛЬ
+трасс). Починка: фича float_roundtrip (пустой список фич — новых
+crate нет, Cargo.lock не меняется, deps-гейт PASS). Это НЕ
+починка порта: значение оракла никогда не ставилось под вопрос —
+верность читателя.
+C-libm-прокси-прогноз ОПРОВЕРГНУТ: red-нога rgb_to_oklab
+предсказывалась дивергентной на ulp cbrt (каналы 0 и 2), а
+реальный Rust-прогон дал побитовое совпадение с JS на всех трёх
+каналах — нога в трассах (divergence-prose не нужна).
+БИН: 47→68 сценариев + summary-pin (match 68). Сьёт: 11942/0
+(+2 inline-конверсии к базе 11940), bins 1432 (новый бин-файл НЕ
+добавлен — временные b31_diag/b31_report удалены до сьёта).
+ДОКУМЕНТЫ: EQUIVALENCE.md — раздел «Срез 5» + таблица 68 строк;
+equivalence/mod.rs docs — фраза про конверсионный срез; README
+harness/record/ без изменений (extraction-маршрут задокументирован
+в батч-28). Поддерево equivalence/: mod 205 + types 157 + report
+56 + wirings 809 = 1227 строк. Fusion-фикс: слитое
+латинско-кириллическое слово в разделе «Срез 5» приведено к чисто
+кириллическому написанию (поймано пресканом до deepscan).
+Чейн врат: всё PASS одним заходом — fmt до врат (урок 21), check
+120 = baseline, clippy lib-summary 192 + eq_op 2, audit-дубль
+stdout и очереди A==B (md5 5162e8eb), net-пара, dup-пара,
+originals 0/0, deps-пара, progress 72.24%, именной бин
+host_equivalence_tests; deepscan docs+files — CJK/Greek/combining
+по-прежнему нули.
+Очередь (tool-managed): статусы не двигались — DONE 1469 /
+NOT_STARTED 1364 от 2833; inventory +32/-24 — перенумерация строк
+equivalence/mod.rs (док + 6 dispatch-веток) и wirings/mod.rs + 8
+НОВЫХ функций (6 wire_* + 2 inline-теста), заголовок 2393→2401;
+регенерирована аудитом, вручную НЕ трогал.
+Дальше — INTEGRATION-32: accent-семья через адаптерный шов
+(color_to_rgba; host/spaces.rs FACT-RESOLVER документирован под
+layer-4) + при желании slice методов класса hsb_to_rgb /
+hex_to_rgb.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —
