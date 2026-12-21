@@ -3980,13 +3980,66 @@ accessors 15 + lifecycle 10 + сеттер 1); остаток —
 lifecycle (50). NOT_STARTED-позиции семьи — двенадцать;
 очередь не тронута (слой 5).
 
-Дальше — INTEGRATION-80: слайс 6 семьи ZenGlanceManager —
-кластер Q1295 мега-модуля manager_lifecycle (пять портов:
-Q1211 setupObservers — два legs, Q1224 fillOverlay —
-ЕДИНСТВЕННЫЙ не-void порт слайса (три closest-запроса,
-три-кортеж полей), пара Q1287/Q1295 handleZenFolderPinning
-(identical bodies — источник цепи: поле vs параметр),
-Q1288 prepareTabForFullOpen — девять ног).
+Слой 4 — слайс 6 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-80): шестой слайс семьи — кластер Q1295 мега-
+модуля manager_lifecycle: Q1211 setupObservers +
+Q1224 fillOverlay + Q1287 handleZenFolderPinning +
+Q1288 prepareTabForFullOpen + Q1295
+handleZenFolderPinningForSplit — ПЯТЬ портов; ЧЕТЫРЕ VOID
+(конвенция null-результата), единственное исключение —
+fillOverlay с три-кортежем трёх полей (хост-сторона полей).
+Одиннадцать трасс hand-fixture; бин 1131->1142; dispatch-арм
+372 (серийный счётчик; named-армов 373 — постоянный
+сдвиг на минус один записан, не починен).
+
+Срез: setup_observers x1 — ДВЕ ноги в фиксированном порядке
+(проба P1): app-наблюдатель на VERBATIM-топике
+«quit-application-requested» + window-слушатель «unload» с
+VERBATIM {once: true}; fill_overlay x3 — ЕДИНСТВЕННЫЙ
+не-void порт слайса (проба P2): три closest-запроса с
+VERBATIM-селекторами («browserSidebarContainer» /
+«browserContainer» / «browserStack») — присваивания
+БЕЗУСЛОВНЫЕ: null-ответ есть значение (ячейки all-present /
+mixed / null-witness — три трассы);
+handle_zen_folder_pinning x3 — источник цепи ПОЛЕ (проба
+P3): OPTIONAL-цепь (None — шов НЕ вызывается вовсе) +
+VERBATIM-преф «zen.folders.owned-tabs-in-folder» +
+&& left-to-right короткое замыкание + pinTab ТЕКУЩЕГО таба
+(НЕ родителя — инвариант пары): ячейки match / null-parent /
+pref-false (3/1/2 ноги);
+handle_zen_folder_pinning_for_split x3 — IDENTICAL-тело пары,
+источник цепи ПАРАМЕТР parentTab (проба P5; цель пиннинга
+остаётся ТЕКУЩИМ табом); prepare_tab_for_full_open x1 —
+ДЕВЯТЬ ног в фиксированном порядке (проба P4): снятие
+«zen-glance-tab», clearContainerStyles обёртки, «glance-id»
+×2 (таб + родитель), selectedTab, closest linkedBrowser
+родителя, снятие класса «zen-glance-background»,
+_visuallySelected false, TabStateFlusher.flush linked-
+браузера ТЕКУЩЕГО таба (НЕ родителя).
+
+Наблюдаемое: четыре void-порта — null + ноги; fill_overlay —
+три-кортеж + три ноги; отсутствие ноги — свидетель
+(короткое замыкание ворот). Свидетели: пробы P1-P5 в
+doc-комментариях портов и js_origin трасс. cp-дельта ровно
+пять имён (2361+5=2366 — пять wires, хелперов ноль;
+struct-имена cp не считает, урок 36). Целевой прогон до
+документов — без единого расхождения (дисциплина b49):
+1142/1142 match (2/2). Сьёт: 11970/0 — дельта к b79
+нулевая; бинов 1432 — стабильно. cp — новый замер 89.11%
+(2366 из 2655). Очередь: DONE 1469 / NOT_STARTED 1364 —
+статусы прежние; регенерация очереди аудитом — md5 d1d2240d
+(номера строк Rust), флипов ноль. Покрытие семьи: 39 из 84
+pub fn (easing 2 + spring 6 + accessors 15 + lifecycle 15 +
+сеттер 1); остаток — lifecycle (45). NOT_STARTED-позиции
+семьи — двенадцать; очередь не тронута (слой 5).
+
+Дальше — INTEGRATION-81: слайс 7 семьи ZenGlanceManager —
+кластер B221 мега-модуля manager_lifecycle (пять портов:
+Q1210 setupPreferences — одна нога с ТРЕМЯ VERBATIM-
+литералами, Q1222 configureNewTab — 6/7 ног со стражем
+zenDefaultUserContextId, Q1270 configureGlanceElements —
+шесть ног, Q1284 openGlanceForTab — одна нога с формой
+{url: undefined}, Q1285 finishOpeningGlance — семь ног).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

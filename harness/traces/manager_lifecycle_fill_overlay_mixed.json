@@ -1,0 +1,27 @@
+{
+  "scenario": "manager_lifecycle_fill_overlay_mixed",
+  "port": "manager_lifecycle_fill_overlay",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:419-423 (Q1224 — fillOverlay(browser): the THREE closest() queries with the VERBATIM selectors («browserSidebarContainer» / «browserContainer» / «browserStack») — the assignments are UNCONDITIONAL: a null result IS a value (probe P2 null witness); the return tuple is the host-side field store (overlay / browserWrapper / contentWrapper). PUBLIC method — the B219 set_glance_states sibling (the fill_overlay delegation); the MIXED cell: the middle query answers null while the outer two answer (33 / 55) — the null rides the tuple as a value",
+  "facts": {},
+  "call": {
+    "browser": 22,
+    "closest_results": {
+      ".browserSidebarContainer": 33,
+      ".browserContainer": null,
+      ".browserStack": 55
+    }
+  },
+  "expected": {
+    "result": [
+      33,
+      null,
+      55
+    ],
+    "legs": [
+      "closest:22:.browserSidebarContainer",
+      "closest:22:.browserContainer",
+      "closest:22:.browserStack"
+    ]
+  }
+}

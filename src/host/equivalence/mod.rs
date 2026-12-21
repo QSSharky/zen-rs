@@ -164,11 +164,14 @@ use wirings::{
     wire_manager_getters_unload_workspace, wire_manager_getters_unpinned_tabs_in_workspace,
     wire_manager_getters_update_all_tabs_containers, wire_manager_getters_workspace_element,
     wire_manager_getters_workspace_enabled, wire_manager_getters_workspace_has_icon,
-    wire_manager_lifecycle_init, wire_manager_lifecycle_observe,
-    wire_manager_lifecycle_on_fullscreen_entered, wire_manager_lifecycle_on_overlay_click,
-    wire_manager_lifecycle_on_tab_close, wire_manager_lifecycle_prepare_glance_for_closing,
-    wire_manager_lifecycle_register_glance, wire_manager_lifecycle_reset_glance_state,
-    wire_manager_lifecycle_set_animation_state, wire_manager_lifecycle_set_glance_states,
+    wire_manager_lifecycle_fill_overlay, wire_manager_lifecycle_handle_zen_folder_pinning,
+    wire_manager_lifecycle_handle_zen_folder_pinning_for_split, wire_manager_lifecycle_init,
+    wire_manager_lifecycle_observe, wire_manager_lifecycle_on_fullscreen_entered,
+    wire_manager_lifecycle_on_overlay_click, wire_manager_lifecycle_on_tab_close,
+    wire_manager_lifecycle_prepare_glance_for_closing,
+    wire_manager_lifecycle_prepare_tab_for_full_open, wire_manager_lifecycle_register_glance,
+    wire_manager_lifecycle_reset_glance_state, wire_manager_lifecycle_set_animation_state,
+    wire_manager_lifecycle_set_glance_states, wire_manager_lifecycle_setup_observers,
     wire_manager_link_click_set_last_link_click_data, wire_manager_spring_calculate_distance,
     wire_manager_spring_opening_spring, wire_manager_spring_opening_visual_duration,
     wire_manager_spring_sample_at, wire_manager_spring_settling, wire_manager_spring_soften_settle,
@@ -698,6 +701,17 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         }
         "manager_lifecycle_reset_glance_state" => wire_manager_lifecycle_reset_glance_state(spec),
         "manager_lifecycle_set_glance_states" => wire_manager_lifecycle_set_glance_states(spec),
+        "manager_lifecycle_fill_overlay" => wire_manager_lifecycle_fill_overlay(spec),
+        "manager_lifecycle_handle_zen_folder_pinning" => {
+            wire_manager_lifecycle_handle_zen_folder_pinning(spec)
+        }
+        "manager_lifecycle_handle_zen_folder_pinning_for_split" => {
+            wire_manager_lifecycle_handle_zen_folder_pinning_for_split(spec)
+        }
+        "manager_lifecycle_prepare_tab_for_full_open" => {
+            wire_manager_lifecycle_prepare_tab_for_full_open(spec)
+        }
+        "manager_lifecycle_setup_observers" => wire_manager_lifecycle_setup_observers(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

@@ -1,0 +1,28 @@
+{
+  "scenario": "manager_lifecycle_prepare_tab_for_full_open_sequence",
+  "port": "manager_lifecycle_prepare_tab_for_full_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1894-1906 (Q1288 — #prepareTabForFullOpen(): the NINE legs (probe P4): the «zen-glance-tab» removal (VERBATIM attr) + the clearContainerStyles of the browserWrapper (the B219-family sibling) + the «glance-id» removals ×2 (the CURRENT tab + the PARENT tab — both VERBATIM) + the selectedTab set + the parent linkedBrowser closest on the VERBATIM «.browserSidebarContainer» selector + the class removal on the VERBATIM «zen-glance-background» class + the _visuallySelected false (VERBATIM) + the TabStateFlusher flush of the CURRENT tab's linkedBrowser (NOT the parent's). The leading-# dropped (B171); the SEQUENCE cell: the nine legs pin the full order (tab 33 / parent 11 / wrapper 22 / linked browser 66 / sidebar 55 — the handles are injected)",
+  "facts": {},
+  "call": {
+    "current_tab": 33,
+    "current_parent_tab": 11,
+    "browser_wrapper": 22,
+    "current_tab_linked_browser": 66,
+    "closest_sidebar_result": 55
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_attribute:33:zen-glance-tab",
+      "clear_container_styles:22",
+      "remove_attribute:33:glance-id",
+      "remove_attribute:11:glance-id",
+      "set_selected_tab:33",
+      "closest_sidebar:11:.browserSidebarContainer",
+      "remove_class:55:zen-glance-background",
+      "set_visually_selected:11:false",
+      "flush_tab_state:66"
+    ]
+  }
+}

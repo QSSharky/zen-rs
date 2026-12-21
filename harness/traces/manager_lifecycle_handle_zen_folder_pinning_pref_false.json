@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_lifecycle_handle_zen_folder_pinning_pref_false",
+  "port": "manager_lifecycle_handle_zen_folder_pinning",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1881-1889 (Q1287 — #handleZenFolderPinning(): the OPTIONAL parentTab chain (None — the isZenFolder seam NEVER called — the B215 optional-chain shape, probe P3 null-parent witness) + the getBoolPref on the VERBATIM «zen.folders.owned-tabs-in-folder» literal + the && left-to-right short-circuit + the pinTab of the CURRENT tab (NOT the parent — the pair invariant). The chain source is the FIELD (this.#currentParentTab). The leading-# dropped (B171); the PREF-FALSE cell: the folder flag true but the pref false — the && short-circuits BEFORE the flag check; the pin stays shut (the absence IS the witness)",
+  "facts": {},
+  "call": {
+    "current_parent_tab": 11,
+    "current_tab": 33,
+    "is_zen_folder": true,
+    "get_bool_pref": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "is_zen_folder:11",
+      "get_bool_pref:zen.folders.owned-tabs-in-folder"
+    ]
+  }
+}

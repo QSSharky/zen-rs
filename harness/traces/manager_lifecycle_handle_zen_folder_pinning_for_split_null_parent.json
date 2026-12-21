@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_lifecycle_handle_zen_folder_pinning_for_split_null_parent",
+  "port": "manager_lifecycle_handle_zen_folder_pinning_for_split",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:2050-2058 (Q1295 — #handleZenFolderPinningForSplit(parentTab): the PINNING PAIR sibling — the body is IDENTICAL to the field variant but the chain source is the PARAMETER parentTab (None — the isZenFolder seam NEVER called — probe P5 null-parent witness); the pin target remains the CURRENT tab (the pair invariant — NOT the parentTab parameter). The leading-# dropped (B171); the NULL-PARENT cell (probe P5): the parameter chain yields None — the isZenFolder seam NEVER fires; the pref leg alone witnesses the short-circuit (&& false, no pin)",
+  "facts": {},
+  "call": {
+    "parent_tab": null,
+    "current_tab": 33,
+    "is_zen_folder": true,
+    "get_bool_pref": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_bool_pref:zen.folders.owned-tabs-in-folder"
+    ]
+  }
+}

@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-5 of the
+//! The GLANCE family wirings — slices 1-6 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -26,7 +26,12 @@
 //! sequencers (seven / four / five legs in the fixed orders)
 //! and the two event filters (the strict-equality guards;
 //! the falsy-browser guard yields ZERO legs — the equality
-//! never runs).
+//! never runs). Slice 6: the Q1295 lifecycle cluster
+//! (Q1211 / Q1224 / Q1287 / Q1288 / Q1295) — the observer
+//! setup, the overlay fill (the ONLY non-void port — the
+//! three-field tuple), the IDENTICAL-BODY pinning pair (the
+//! chain source: the FIELD vs the PARAMETER) and the
+//! full-open preparation (nine legs in the fixed order).
 //! The PURE ports carry NO legs (the absence IS the witness);
 //! the seam ports record the fired legs in order (the
 //! name:value colon convention).
@@ -63,9 +68,10 @@ use crate::zen::glance::manager_accessors::{
 };
 use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
 use crate::zen::glance::manager_lifecycle::{
-    init, observe, on_fullscreen_entered, on_overlay_click, on_tab_close,
-    prepare_glance_for_closing, register_glance, reset_glance_state, set_animation_state,
-    set_glance_states,
+    fill_overlay, handle_zen_folder_pinning, handle_zen_folder_pinning_for_split, init, observe,
+    on_fullscreen_entered, on_overlay_click, on_tab_close, prepare_glance_for_closing,
+    prepare_tab_for_full_open, register_glance, reset_glance_state, set_animation_state,
+    set_glance_states, setup_observers,
 };
 use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
@@ -1023,6 +1029,198 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_on_fullscreen_entered
     on_fullscreen_entered(event_target, browser, || {
         legs.borrow_mut().push("fully_open_glance".to_string());
     });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ---------------------------------------------------------------- slice 6
+// The Q1295 lifecycle cluster (Q1211 / Q1224 / Q1287 /
+// Q1288 / Q1295). FOUR ports are VOID; ONE (fill_overlay)
+// carries the THREE-field tuple result; the pinning pair
+// witnesses the chain-source difference (the FIELD vs the
+// PARAMETER) through identical leg shapes.
+
+/// The Q1211 setupObservers wiring — the TWO legs in the
+/// FIXED order (probe P1): the app-observer on the VERBATIM
+/// topic + the unload listener with the VERBATIM once option.
+/// Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_setup_observers(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    setup_observers(
+        |topic| legs.borrow_mut().push(format!("add_observer:{topic}")),
+        |event, once| {
+            legs.borrow_mut()
+                .push(format!("add_unload_listener:{event}:{once}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1224 fillOverlay wiring — the THREE closest legs with
+/// the VERBATIM selectors (the port owns them); the
+/// assignments are UNCONDITIONAL — the null answers ride the
+/// legs AND the tuple (probe P2 null witness). The result is
+/// the THREE-field tuple (the host-side field store).
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_fill_overlay(
+    spec: &TraceSpec,
+) -> Verdict {
+    let browser: u64 = serde_json::from_value(spec.call["browser"].clone())
+        .expect("the fill_overlay trace carries the browser");
+    let closest_results: std::collections::BTreeMap<String, Option<u64>> =
+        serde_json::from_value(spec.call["closest_results"].clone())
+            .expect("the fill_overlay trace carries the closest-results table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let (overlay, browser_wrapper, content_wrapper) = fill_overlay(browser, |tab, selector| {
+        legs.borrow_mut().push(format!("closest:{tab}:{selector}"));
+        closest_results
+            .get(selector)
+            .cloned()
+            .expect("the fill_overlay trace records every selector's answer")
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!([overlay, browser_wrapper, content_wrapper]),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1287 handleZenFolderPinning wiring — the FIELD chain
+/// source (probe P3): the optional parent chain (None — the
+/// seam NEVER called), the pref leg, the && left-to-right
+/// short-circuit, the pin of the CURRENT tab (NOT the parent —
+/// the pair invariant). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_handle_zen_folder_pinning(
+    spec: &TraceSpec,
+) -> Verdict {
+    let current_parent_tab: Option<u64> =
+        serde_json::from_value(spec.call["current_parent_tab"].clone())
+            .expect("the handle_zen_folder_pinning trace carries the parent tab or null");
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the handle_zen_folder_pinning trace carries the current tab");
+    let is_zen_folder: bool = serde_json::from_value(spec.call["is_zen_folder"].clone())
+        .expect("the handle_zen_folder_pinning trace carries the folder flag");
+    let get_bool_pref: bool = serde_json::from_value(spec.call["get_bool_pref"].clone())
+        .expect("the handle_zen_folder_pinning trace carries the pref answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    handle_zen_folder_pinning(
+        current_parent_tab,
+        current_tab,
+        |tab| {
+            legs.borrow_mut().push(format!("is_zen_folder:{tab}"));
+            is_zen_folder
+        },
+        |pref| {
+            legs.borrow_mut().push(format!("get_bool_pref:{pref}"));
+            get_bool_pref
+        },
+        |tab| legs.borrow_mut().push(format!("pin_tab:{tab}")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1288 prepareTabForFullOpen wiring — the NINE legs in
+/// the FIXED order (probe P4): the «zen-glance-tab» removal +
+/// the clearContainerStyles + the «glance-id» removals ×2 +
+/// the selectedTab set + the sidebar closest + the class
+/// removal + the _visuallySelected false + the TabStateFlusher
+/// flush of the CURRENT tab's linkedBrowser. Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_prepare_tab_for_full_open(
+    spec: &TraceSpec,
+) -> Verdict {
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the prepare_tab_for_full_open trace carries the current tab");
+    let current_parent_tab: u64 = serde_json::from_value(spec.call["current_parent_tab"].clone())
+        .expect("the prepare_tab_for_full_open trace carries the parent tab");
+    let browser_wrapper: u64 = serde_json::from_value(spec.call["browser_wrapper"].clone())
+        .expect("the prepare_tab_for_full_open trace carries the browser wrapper");
+    let current_tab_linked_browser: u64 =
+        serde_json::from_value(spec.call["current_tab_linked_browser"].clone())
+            .expect("the prepare_tab_for_full_open trace carries the linked browser");
+    let closest_sidebar_result: u64 =
+        serde_json::from_value(spec.call["closest_sidebar_result"].clone())
+            .expect("the prepare_tab_for_full_open trace carries the sidebar answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    prepare_tab_for_full_open(
+        current_tab,
+        current_parent_tab,
+        browser_wrapper,
+        current_tab_linked_browser,
+        |tab, attr| {
+            legs.borrow_mut()
+                .push(format!("remove_attribute:{tab}:{attr}"));
+        },
+        |wrapper| {
+            legs.borrow_mut()
+                .push(format!("clear_container_styles:{wrapper}"));
+        },
+        |tab| legs.borrow_mut().push(format!("set_selected_tab:{tab}")),
+        |tab, selector| {
+            legs.borrow_mut()
+                .push(format!("closest_sidebar:{tab}:{selector}"));
+            closest_sidebar_result
+        },
+        |element, class| {
+            legs.borrow_mut()
+                .push(format!("remove_class:{element}:{class}"));
+        },
+        |tab, value| {
+            legs.borrow_mut()
+                .push(format!("set_visually_selected:{tab}:{value}"));
+        },
+        |browser| legs.borrow_mut().push(format!("flush_tab_state:{browser}")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1295 handleZenFolderPinningForSplit wiring — the
+/// PINNING PAIR sibling (probe P5): the IDENTICAL body with
+/// the PARAMETER chain source (the pin target remains the
+/// CURRENT tab — the pair invariant). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_handle_zen_folder_pinning_for_split(
+    spec: &TraceSpec,
+) -> Verdict {
+    let parent_tab: Option<u64> = serde_json::from_value(spec.call["parent_tab"].clone())
+        .expect("the handle_zen_folder_pinning_for_split trace carries the parent tab or null");
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the handle_zen_folder_pinning_for_split trace carries the current tab");
+    let is_zen_folder: bool = serde_json::from_value(spec.call["is_zen_folder"].clone())
+        .expect("the handle_zen_folder_pinning_for_split trace carries the folder flag");
+    let get_bool_pref: bool = serde_json::from_value(spec.call["get_bool_pref"].clone())
+        .expect("the handle_zen_folder_pinning_for_split trace carries the pref answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    handle_zen_folder_pinning_for_split(
+        parent_tab,
+        current_tab,
+        |tab| {
+            legs.borrow_mut().push(format!("is_zen_folder:{tab}"));
+            is_zen_folder
+        },
+        |pref| {
+            legs.borrow_mut().push(format!("get_bool_pref:{pref}"));
+            get_bool_pref
+        },
+        |tab| legs.borrow_mut().push(format!("pin_tab:{tab}")),
+    );
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),

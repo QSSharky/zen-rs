@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_lifecycle_setup_observers_sequence",
+  "port": "manager_lifecycle_setup_observers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:217-220 (Q1211 — #setupObservers(): the TWO legs (probe P1): the app-observer on the VERBATIM «quit-application-requested» topic and the window listener on the VERBATIM «unload» event with the VERBATIM {once: true} option. The leading-# dropped (B171); the SEQUENCE cell: the two legs fire in the pinned order (the port owns the literals; the seams carry them)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "add_observer:quit-application-requested",
+      "add_unload_listener:unload:true"
+    ]
+  }
+}
