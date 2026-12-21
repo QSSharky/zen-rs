@@ -492,6 +492,44 @@ pref_facts-функций — все 8 имён проверены поштуч�
 Suite ожидание: 11852/0, bins 1424 (новый бин
 host_pref_facts_tests).
 
+Слой 3 console-группа 5 (2026-12-21, INTEGRATION-14):
+`src/host/console_log.rs` — `ConsoleLog` = RefCell write-лог
+(стиль ElementLog — ОДНО поле, бандл не нужен). JS
+console.error ВАРИАТИВЕН — порт-формы фиксируют арность на
+call-site, а ИМЁНА портов РАЗНЫЯ (log_error / console_error) при
+ОДНОМ JS-методе: лог СЛИВАЕТ их по арности (observable = arg-
+последовательность, НЕ порт-имя). ConsoleAction::Error{args:
+Vec<String>} + Warn{args: Vec<String>} (console.warn — ОТДЕЛЬНЫЙ
+JS-метод; 2 порта: zap_dissolve.rs:1200, zap_overlay_ops.rs:193).
+Шесть швов (формы из call-site, смысл из JS-зеркал):
+log_error_seam Fn(String) — catch-нога console.error(e)
+(welcome_ops.rs:275 — P5c error travels AS DATA; +6 файлов того
+же домена); log_error_pair_seam Fn(&str,String) — (manager_
+getters.rs:2619 «gZenWorkspaces: Error changing workspace»,
+share_dialog_lifecycle.rs x2); log_error_triple_seam
+Fn(&str,&str,String) — (shortcuts.rs:560 default_binding_of —
+L10N_ERROR_PREFIX + l10n_id + e); console_error_seam Fn(&str) —
+(multi_window.rs thrown-value, manager_ops.rs x7 guard,
+zap_dissolve.rs:947 «WebGL is not supported.»);
+console_error_pair_seam Fn(&str,&str) — (zap_dissolve.rs:347/
+:1143 shader-сообщения). GENERIC (&str,&E) share_ops.rs:149 —
+typed-error домен (класс prevent_default) — ЗАПИСАН, не
+обслуживается (хост-обвязка строкофит). Аргументы VERBATIM в
+порядке вызова — литералы PORT-OWNED.
+Тесты: host_console_log_tests 7/7 (single verbatim P5c, pair+
+triple арности, СЛИЯНИЕ log_error==console_error (тот же JS
+метод), warn separate, order, END-TO-END init_specific_engine
+P2b — engines [11,22,33], clone Err на 22 «clone boom» VERBATIM
+как data, push [111,133], цикл CONTINUES; clear). Фиксы по пути:
+E0061 x11 — пропущенные () вызова шва-замыкания в тестах
+(log.X_SEAM(арг) -> log.X_SEAM()(арг); 10 + 1) + MPL-заголовок
+(дублирующиеся строки -> канон). QUEUE: 0 флипов (DONE 1469);
++11/-1 inventory (9 новых console_log-функций — все 9 имён
+проверены поштучно + шапка) — легитимный tool-вывод; колонки НЕ
+менялись (body-sим-осцилляции в этом прогоне нет). md5 6372285d
+(audit x2 стабилен). Suite ожидание: 11859/0, bins 1425 (новый
+бина host_console_log_tests).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —
