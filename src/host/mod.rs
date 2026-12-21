@@ -29,13 +29,16 @@
 //! INTEGRATION-5), the live-folders action log + charset facts
 //! (`live_folders` — family 6, INTEGRATION-6), the catalog-tail
 //! dispatch log + URL facts (`tail_seams` — family 7,
-//! INTEGRATION-7), the layer-3 DOM groups 1-3 — the element/
-//! attribute facts, the write styles and the event legs
-//! (`dom_facts`, INTEGRATION-10/11/12), the layer-3 pref group
-//! 4 — the boolean-pref ambient (`pref_facts`, INTEGRATION-13),
-//! the layer-3 console group 5 — the console write log
-//! (`console_log`, INTEGRATION-14) and the layer-3 timer group 6
-//! — the timer registration log (`timer_log`, INTEGRATION-15).
+//! INTEGRATION-7), the layer-3 DOM groups 1-3 and 7-8 — the
+//! element/attribute facts, the write styles, the event legs and
+//! the query/remove long-tails (`dom_facts`, INTEGRATION-10/11/12/
+//! 16/17), the layer-3 pref group 4 — the boolean-pref ambient
+//! (`pref_facts`, INTEGRATION-13), the layer-3 console group 5 —
+//! the console write log (`console_log`, INTEGRATION-14), the
+//! layer-3 timer group 6 — the timer registration log
+//! (`timer_log`, INTEGRATION-15) and the layer-3 observer group 9
+//! — the Services.obs add/notify/remove log (`observer_log`,
+//! INTEGRATION-18).
 
 pub mod clock;
 pub mod clock_handle;
@@ -45,6 +48,7 @@ pub mod library;
 pub mod library_sections;
 pub mod live_folders;
 pub mod migration_items;
+pub mod observer_log;
 pub mod pref_facts;
 pub mod spaces;
 pub mod tail_seams;

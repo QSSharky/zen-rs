@@ -656,6 +656,58 @@ tool-вывод; колонки НЕ менялись (осцилляций не
 (audit x2 стабилен). Suite ожидание: 11883/0, bins 1426 (тесты в
 СУЩЕСТВУЮЩЕМ бине — нового бина нет).
 
+Слой 3 observer-группа 9 (2026-12-21, INTEGRATION-18 — Services.obs
+домен, НОВЫЙ файл src/host/observer_log.rs + НОВЫЙ тест-бин):
+СКОУП-ПРОВЕРКА — все порты DONE: Q2097 init / Q2098 uninit
+(zen_window_sync), Q1717 connectedCallback / Q1718
+disconnectedCallback (spaces_lifecycle), Q1219 onUnload +
+setupObservers (manager_lifecycle), Q0662 didDestroy (parent_ops),
+Q0455 killOtherEditorInstances / Q0550 notify (manager_ops), Q0453
+uninit / Q0478 addPickerObserver / Q0479 removePickerObserver
+(editor_ops), Q2490 handleDarkModeChange (gradient_generator);
+boosts update_boost / make/toggle_boost_active_for_domain владельцы
+— НЕ швы (композиция Q0550 порта напрямую — JS this.notify()).
+ObserverLog = RefCell Vec ObserverAction (ConsoleLog прецедент —
+ОДИН field, бандл не нужен). Actions (3): AddObserver /
+NotifyObservers / RemoveObserver — поля {subject: Option<u64>,
+topic: String}; JS Services.obs.addObserver / notifyObservers /
+removeObserver. Швы (6) — subject/capture-form пары x3:
+add_observer_seam (u64,&str) -> Some (connected_callback Q1717),
+add_observer_bare_seam (&str) -> None (init Q2097 FnMut,
+setup_observers Q1219, add_picker_observer Q0478 — JS
+addObserver(this, topic)), notify_observers_option_seam
+(Option<u64>,&str) — subject rides AS GIVEN (kill_other Q0455,
+notify Q0550, update_boost, disable_all_pickers FnMut-bound),
+notify_observers_bare_seam (&str) -> None (handle_dark_mode_change
+Q2490 — JS notifyObservers(null, topic)), remove_observer_seam
+(u64,&str) -> Some (uninit Q0453 — self-handle x6 legs probe H3,
+did_destroy Q0662, disconnected_callback Q1718),
+remove_observer_bare_seam (&str) -> None (uninit Q2098 FnMut,
+on_unload Q1219, remove_picker_observer Q0479 — B171
+capture-форма, FINDINGS-recorded alternative editor_ops.rs:4112). MERGE
+по JS-методу: пары converge в ОДИН action (console/timer
+прецеденты); (&str)-форма = B224 bare precedent (subject None).
+RECORDED не обслуживаются: ResizeObserver DOM-ноги (observe /
+resize_observe / disconnect_observer — space_element.rs, ДРУГАЯ
+DOM-подсистема), TYPED new_observer(Box<dyn Fn(&[u64])+'static>,
+u64, f64) -> u64, app observer-lifecycle (add_prefs_observer /
+remove_prefs_observer marketplace ()-ноги, setup_observers /
+set_observer app, group-8 app-домены). mod.rs: observer_log
+зарегистрирован + doc-строка (группы 7-8 пополнены в упоминании
+dom_facts). Тесты: host_observer_log_tests НОВЫЙ БИН +6 = 6/6
+ПЕРВЫЙ ПРОГОН (merge-пары x3, Option-subject rides, clear,
+END-TO-END init+uninit 4-leg — fresh init: flag TRUE + OBSERVING
+VERBATIM x2 («browser-window-before-show»,
+«sessionstore-windows-restored»), re-init GUARD (no loop), uninit: flag FALSE + те же
+топики тем же порядком, uninit GUARD; probe P2 witness). QUEUE: 0 флипов (DONE 1469);
++11/-1 inventory (6 швов + общие fn — поштучно) — легитимный
+tool-вывод; колонки НЕ менялись (осцилляций нет). md5 07a6b344
+(audit x2 стабилен). Suite ожидание: 11889/0, bins 1427 (новый
+бина host_observer_log_tests). Дальше: INTEGRATION-19 — app-домены
+группа 10 (геометрия/структура-чтения + update_current_boost /
+send_query / open_popup / join / invalidate_cached_tabs /
+send_notify_dispatch — пре-скан в scratchpad).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —
