@@ -526,7 +526,7 @@ E0061 x11 — пропущенные () вызова шва-замыкания �
 (дублирующиеся строки -> канон). QUEUE: 0 флипов (DONE 1469);
 +11/-1 inventory (9 новых console_log-функций — все 9 имён
 проверены поштучно + шапка) — легитимный tool-вывод; колонки НЕ
-менялись (body-sим-осцилляции в этом прогоне нет). md5 6372285d
+менялись (body-sim-осцилляции в этом прогоне нет). md5 6372285d
 (audit x2 стабилен). Suite ожидание: 11859/0, bins 1425 (новый
 бина host_console_log_tests).
 
@@ -703,10 +703,48 @@ VERBATIM x2 («browser-window-before-show»,
 +11/-1 inventory (6 швов + общие fn — поштучно) — легитимный
 tool-вывод; колонки НЕ менялись (осцилляций нет). md5 07a6b344
 (audit x2 стабилен). Suite ожидание: 11889/0, bins 1427 (новый
-бина host_observer_log_tests). Дальше: INTEGRATION-19 — app-домены
-группа 10 (геометрия/структура-чтения + update_current_boost /
-send_query / open_popup / join / invalidate_cached_tabs /
-send_notify_dispatch — пре-скан в scratchpad).
+бина host_observer_log_tests).
+
+Слой 3 app-группа 10 (2026-12-21, INTEGRATION-19 — app action log,
+НОВЫЙ файл src/host/app_log.rs + НОВЫЙ тест-бин): СКОУП-ПРОВЕРКА —
+все владельцы DONE: updateCurrentBoost Q0509 /
+updateButtonToggleVisuals Q0503 (boosts/editor_ops.rs — 12/7
+marker-владельцев), invalidate_cached_tabs шов-владельцы
+finishOpeningGlance Q1285 / finalizeGlanceOpening Q1251 /
+handleTabPin Q1149 / handleTabUnpin Q1150 / on_TabSelect Q1125 /
+fixTabPositions Q2732, sendNotifyDispatch владельцы
+onPickerSelection Q0677 / sendNotify Q0690 (boosts/child_ops.rs
+:40). AppLog = RefCell Vec AppAction (ConsoleLog/ObserverLog
+прецедент — ОДИН field, бандл не нужен). Actions (4):
+UpdateCurrentBoost / UpdateButtonToggleVisuals (ЧИСТЫЕ маркеры
+x12/x7 — JS-trailing-ноги this.updateCurrentBoost() /
+this.updateButtonToggleVisuals()) + InvalidateCachedTabs {handle:
+Option<u64>} + SendNotifyDispatch {method, data: Option<String>}.
+Швы (6): маркеры x2 () + invalidate x2 (MERGE — ОДИН JS-метод
+gBrowser.tabContainer._invalidateCachedTabs(): ()-форма receiver
+host-captured -> None, (u64)-форма handle EXPLICIT -> Some —
+receiver CONTEXT, не аргумент вызова; JS-метод БЕЗ аргументов) +
+notify x2 (MERGE — ОДИН JS-метод this.sendNotify(method, msg =
+null): TWO-arg форма msg rides, ONE-arg bare-форма -> data None =
+B224 bare-прецедент). RECORDED не обслуживаются: join/path_join
+(&str,&str)->String x5 (fact-resolver класс — host-wiring native
+path join, не action-log), open_popup 7 ГЕТЕРОГЕННЫХ форм
+(PanelMultiView.openPopup декомпозиции — индивид-дизайн),
+send_query typed-payloads x5 (ToggleZapModePayload /
+ZapSelectorAdd/Remove/ClearPayload) + примитивные формы. Тесты:
+host_app_log_tests НОВЫЙ БИН +5 = 5/5 ПЕРВЫЙ ПРОГОН (маркеры
+order, invalidate merge None/Some, notify merge bare->None,
+clear, END-TO-END on_toggle_invert Q0500 3-leg — tuple-негация +
+conditional flag WRITE/KEEP/DEFAULT-true + 6 маркеров в JS
+trailing-leg порядке x3 legs). mod.rs: app_log зарегистрирован +
+doc-строка. QUEUE: 0 флипов (DONE 1469); +11/-1 inventory (6 швов
++ общие fn — поштучно) — легитимный tool-вывод; колонки НЕ
+менялись (осцилляций нет). md5 ea05b5ca (audit x2 стабилен).
+Suite ожидание: 11894/0, bins 1428 (новый бин host_app_log_tests).
+Дальше: INTEGRATION-20 — open_popup (7 форм) + send_query
+примитивы; INTEGRATION-21 — геометрия/структура-чтения (~20 швов,
+census в scratchpad); после слоя 3 — thermo-nuclear-ревью границы
+слоя.
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

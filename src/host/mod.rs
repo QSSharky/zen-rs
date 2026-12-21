@@ -36,10 +36,12 @@
 //! (`pref_facts`, INTEGRATION-13), the layer-3 console group 5 —
 //! the console write log (`console_log`, INTEGRATION-14), the
 //! layer-3 timer group 6 — the timer registration log
-//! (`timer_log`, INTEGRATION-15) and the layer-3 observer group 9
-//! — the Services.obs add/notify/remove log (`observer_log`,
-//! INTEGRATION-18).
+//! (`timer_log`, INTEGRATION-15), the layer-3 observer group 9 —
+//! the Services.obs add/notify/remove log (`observer_log`,
+//! INTEGRATION-18) and the layer-3 app group 10 — the app action
+//! log (`app_log`, INTEGRATION-19).
 
+pub mod app_log;
 pub mod clock;
 pub mod clock_handle;
 pub mod console_log;
