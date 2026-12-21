@@ -1,0 +1,37 @@
+{
+  "scenario": "manager_getters_fix_tab_positions_group_interleave_before_tab",
+  "port": "manager_getters_fix_tab_positions",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2105-2131 (Q2732 — the tab-position fixer: the tabContainer presence gate fires _invalidateCachedTabs BEFORE the positions (FP1/FP2); tPos/pPos counters span the WHOLE loop; per tab: the group recursion FIRST (the assignments flow in), then _index = tPos++ (EVERY tab — FP9), then _pPos = pPos++ ONLY for the non-empty tabs (FP4/FP5); the groups consume pPos BEFORE the tab's own (FP8); the mixed multi-tab order (FP10); issue #10157); the GROUP-INTERLEAVE cell (FP8): the group recursion consumes pPos 0 BEFORE the tab's own _pPos (the tab takes 1 — the interleaving IS the witness)",
+  "facts": {},
+  "call": {
+    "tabs": [
+      {
+        "id": 21,
+        "group_chain": [
+          10
+        ],
+        "zen_empty_tab": false
+      }
+    ],
+    "has_tab_container": false
+  },
+  "expected": {
+    "result": {
+      "tabs": [
+        {
+          "tab_id": 21,
+          "index": 0,
+          "p_pos": 1
+        }
+      ],
+      "groups": [
+        {
+          "group_id": 10,
+          "p_pos": 0
+        }
+      ]
+    },
+    "legs": []
+  }
+}

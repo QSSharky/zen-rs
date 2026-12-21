@@ -1851,6 +1851,47 @@ set_in_changing_workspace — boolean; log/log_error — VERBATIM-
 
 Двадцать четыре трассы — все hand-fixture; бин 929->953.
 
+## Срез 46 (INTEGRATION-72): manager_getters — слайс 13 семьи ZenSpaceManager.mjs (tab-уровень, кластер Q2732/Q2733/Q2746/Q2783)
+
+Tab-уровень слайса 13 — Q2732 fixTabPositions (:2105-2131),
+Q2733 recurseFolder (:2115-2123 — вложенная стрелка внутри
+фиксатора позиций), Q2746 onBeforeTabSelect (:2607-2626) и
+Q2783 allUsedBrowsers (:3575-3587 — геттер). Остаток семьи
+покрывают слайсы 14 и далее.
+
+Квирки записаны (НЕ починены): fix_tab_positions — гейт
+tabContainer стреляет ДО позиций (FP1/FP2); _index получает
+КАЖДЫЙ таб (FP9); _pPos — ТОЛЬКО не-empty табы (FP4/FP5);
+группы потребляют pPos ДО собственного _pPos таба (FP8);
+порядок назначений групп следует порядку табов (FP10).
+recurse_folder — REVERSE-обход цепочки (снаружи ПЕРВЫМИ — RF1:
+цепочка [10, 20, 30] назначает 30, 20, 10); побеждает первое
+вхождение (RF2); состояние продолжения едет через вызов (RF3);
+значение назначения — pre-increment pPos. on_before_tab_select
+— значение «» space ведёт себя как FALSY (BS4 — поведение
+отсутствующего атрибута); строгое сравнение (BS5); два
+исключения атрибутов (BS6/BS7); триплет эффектов в JS-порядке:
+glance-вызов, запись карты, fire-and-forget switch
+(BS8/BS9/BS10). all_used_browsers — IDENTITY-нога геттера:
+порт клонирует таблицу (контентно эквивалентно для всех
+наблюдаемых потребителей — AB1); falsy-фильтр linkedBrowser
+(AB3); порядок источника сохранён (AB4); новый массив (AB7).
+
+Наблюдаемое: результат (outcome-объект у фиксатора позиций —
+таблицы tabs и groups; массив назначений у recurse_folder;
+bool-решение у выбора таба; таблица браузеров у геттера) + legs
+(invalidate — голая нога гейта контейнера; glance — хендл таба;
+remember — space и glance-ответ; switch — ТОЧНАЯ строка space).
+Маршрут: hand-fixture; свидетели — серии проб (пины FP1-FP10 /
+RF1-RF3 / BS1-BS10 / AB1-AB7) в doc-комментариях портов.
+Первичный целевой прогон поймал ОДНУ ошибку ожидаемой стороны —
+арифметика pPos фикстуры FP10 (JS-трасса подтвердила порт;
+фикстура исправлена ДО документов — порт не тронут); финальный
+прогон — расхождение нулевое (дисциплина b49): 974/974 match
+(2/2).
+
+Двадцать одна трасса — все hand-fixture; бин 953->974.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1980,6 +2021,10 @@ set_in_changing_workspace — boolean; log/log_error — VERBATIM-
 | manager_getters_all_pinned_containers_both_present | manager_getters_all_pinned_containers | hand-fixture | match |
 | manager_getters_all_pinned_containers_element_absent_skips_container | manager_getters_all_pinned_containers | hand-fixture | match |
 | manager_getters_all_pinned_containers_empty_workspaces_null_fallback | manager_getters_all_pinned_containers | hand-fixture | match |
+| manager_getters_all_used_browsers_initialized_empty | manager_getters_all_used_browsers | hand-fixture | match |
+| manager_getters_all_used_browsers_source_order_preserved | manager_getters_all_used_browsers | hand-fixture | match |
+| manager_getters_all_used_browsers_truthy_filter_order | manager_getters_all_used_browsers | hand-fixture | match |
+| manager_getters_all_used_browsers_uninitialized_identity | manager_getters_all_used_browsers | hand-fixture | match |
 | manager_getters_begin_session_restore_fragments_fresh_map | manager_getters_begin_session_restore_fragments | hand-fixture | match |
 | manager_getters_can_collect_session_restore_fragments_both_good | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
 | manager_getters_can_collect_session_restore_fragments_container_absent | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
@@ -2042,6 +2087,12 @@ set_in_changing_workspace — boolean; log/log_error — VERBATIM-
 | manager_getters_fix_indicators_names_empty_workspaces | manager_getters_fix_indicators_names | hand-fixture | match |
 | manager_getters_fix_indicators_names_indicator_absent | manager_getters_fix_indicators_names | hand-fixture | match |
 | manager_getters_fix_indicators_names_with_indicator | manager_getters_fix_indicators_names | hand-fixture | match |
+| manager_getters_fix_tab_positions_container_gate_absent_silent | manager_getters_fix_tab_positions | hand-fixture | match |
+| manager_getters_fix_tab_positions_container_gate_fires_invalidate | manager_getters_fix_tab_positions | hand-fixture | match |
+| manager_getters_fix_tab_positions_empty_tab_skips_ppos | manager_getters_fix_tab_positions | hand-fixture | match |
+| manager_getters_fix_tab_positions_group_interleave_before_tab | manager_getters_fix_tab_positions | hand-fixture | match |
+| manager_getters_fix_tab_positions_index_always_assigned | manager_getters_fix_tab_positions | hand-fixture | match |
+| manager_getters_fix_tab_positions_multi_tab_mixed_order | manager_getters_fix_tab_positions | hand-fixture | match |
 | manager_getters_get_active_workspace_cache_hit | manager_getters_get_active_workspace | hand-fixture | match |
 | manager_getters_get_active_workspace_cache_null | manager_getters_get_active_workspace | hand-fixture | match |
 | manager_getters_get_current_essentials_container_full_chain | manager_getters_get_current_essentials_container | hand-fixture | match |
@@ -2095,6 +2146,13 @@ set_in_changing_workspace — boolean; log/log_error — VERBATIM-
 | manager_getters_move_tab_to_workspace_delegation | manager_getters_move_tab_to_workspace | hand-fixture | match |
 | manager_getters_move_tab_to_workspace_pass_through | manager_getters_move_tab_to_workspace | hand-fixture | match |
 | manager_getters_observer_function_chain_order | manager_getters_observer_function | hand-fixture | match |
+| manager_getters_on_before_tab_select_empty_space_falsy | manager_getters_on_before_tab_select | hand-fixture | match |
+| manager_getters_on_before_tab_select_empty_tab_excluded | manager_getters_on_before_tab_select | hand-fixture | match |
+| manager_getters_on_before_tab_select_essential_excluded | manager_getters_on_before_tab_select | hand-fixture | match |
+| manager_getters_on_before_tab_select_happy_path_triple | manager_getters_on_before_tab_select | hand-fixture | match |
+| manager_getters_on_before_tab_select_in_changing_guard | manager_getters_on_before_tab_select | hand-fixture | match |
+| manager_getters_on_before_tab_select_null_tab_guard | manager_getters_on_before_tab_select | hand-fixture | match |
+| manager_getters_on_before_tab_select_same_workspace_no_call | manager_getters_on_before_tab_select | hand-fixture | match |
 | manager_getters_pinned_tab_count_empty_container | manager_getters_pinned_tab_count | hand-fixture | match |
 | manager_getters_pinned_tab_count_single_child | manager_getters_pinned_tab_count | hand-fixture | match |
 | manager_getters_pinned_tab_count_three_children | manager_getters_pinned_tab_count | hand-fixture | match |
@@ -2106,6 +2164,10 @@ set_in_changing_workspace — boolean; log/log_error — VERBATIM-
 | manager_getters_private_window_or_disabled_both_good | manager_getters_private_window_or_disabled | hand-fixture | match |
 | manager_getters_private_window_or_disabled_disabled | manager_getters_private_window_or_disabled | hand-fixture | match |
 | manager_getters_private_window_or_disabled_syncing | manager_getters_private_window_or_disabled | hand-fixture | match |
+| manager_getters_recurse_folder_continuation_state | manager_getters_recurse_folder | hand-fixture | match |
+| manager_getters_recurse_folder_empty_chain_no_assignments | manager_getters_recurse_folder | hand-fixture | match |
+| manager_getters_recurse_folder_outermost_first_chain | manager_getters_recurse_folder | hand-fixture | match |
+| manager_getters_recurse_folder_used_group_skipped | manager_getters_recurse_folder | hand-fixture | match |
 | manager_getters_resolve_workspace_from_clistring_catch_leg | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
 | manager_getters_resolve_workspace_from_clistring_empty_value | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
 | manager_getters_resolve_workspace_from_clistring_name_case_folded | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
@@ -2807,4 +2869,4 @@ set_in_changing_workspace — boolean; log/log_error — VERBATIM-
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 953; divergence 0; unsupported 0; total 953
+summary: match 974; divergence 0; unsupported 0; total 974

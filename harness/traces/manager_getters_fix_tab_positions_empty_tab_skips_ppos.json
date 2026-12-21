@@ -1,0 +1,40 @@
+{
+  "scenario": "manager_getters_fix_tab_positions_empty_tab_skips_ppos",
+  "port": "manager_getters_fix_tab_positions",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2105-2131 (Q2732 — the tab-position fixer: the tabContainer presence gate fires _invalidateCachedTabs BEFORE the positions (FP1/FP2); tPos/pPos counters span the WHOLE loop; per tab: the group recursion FIRST (the assignments flow in), then _index = tPos++ (EVERY tab — FP9), then _pPos = pPos++ ONLY for the non-empty tabs (FP4/FP5); the groups consume pPos BEFORE the tab's own (FP8); the mixed multi-tab order (FP10); issue #10157); the EMPTY-TAB cell (FP4/FP5): the empty-tab tab receives the index BUT the pPos assignment is SKIPPED (the property stays UNTOUCHED — p_pos null); the second tab consumes pPos 0",
+  "facts": {},
+  "call": {
+    "tabs": [
+      {
+        "id": 21,
+        "group_chain": [],
+        "zen_empty_tab": true
+      },
+      {
+        "id": 22,
+        "group_chain": [],
+        "zen_empty_tab": false
+      }
+    ],
+    "has_tab_container": false
+  },
+  "expected": {
+    "result": {
+      "tabs": [
+        {
+          "tab_id": 21,
+          "index": 0,
+          "p_pos": null
+        },
+        {
+          "tab_id": 22,
+          "index": 1,
+          "p_pos": 0
+        }
+      ],
+      "groups": []
+    },
+    "legs": []
+  }
+}

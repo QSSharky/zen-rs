@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_getters_all_used_browsers_truthy_filter_order",
+  "port": "manager_getters_all_used_browsers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3575-3587 (Q2783 — the allUsedBrowsers getter: the NOT-initialized gate returns gBrowser.browsers (the IDENTITY leg — the port CLONES, AB1); the initialized leg collects the TRUTHY linkedBrowser values over allStoredTabs (the falsy gate, AB3; the source ORDER preserved — AB4; the NEW array — AB7)); the TRUTHY-FILTER cell (AB3): the null linkedBrowser values are FALSY → dropped; the survivors ride in source order",
+  "facts": {},
+  "call": {
+    "has_initialized_tabs_strip": true,
+    "g_browser_browsers": [],
+    "all_stored_tabs": [
+      7,
+      null,
+      9
+    ]
+  },
+  "expected": {
+    "result": [
+      7,
+      9
+    ],
+    "legs": []
+  }
+}

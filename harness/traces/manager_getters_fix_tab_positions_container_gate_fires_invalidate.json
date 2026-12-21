@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_getters_fix_tab_positions_container_gate_fires_invalidate",
+  "port": "manager_getters_fix_tab_positions",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2105-2131 (Q2732 — the tab-position fixer: the tabContainer presence gate fires _invalidateCachedTabs BEFORE the positions (FP1/FP2); tPos/pPos counters span the WHOLE loop; per tab: the group recursion FIRST (the assignments flow in), then _index = tPos++ (EVERY tab — FP9), then _pPos = pPos++ ONLY for the non-empty tabs (FP4/FP5); the groups consume pPos BEFORE the tab's own (FP8); the mixed multi-tab order (FP10); issue #10157); the GATE-PRESENT cell (FP1): the tabContainer fact TRUE → the invalidate leg fires FIRST (the bare leg); the empty tabs table yields the empty outcome",
+  "facts": {},
+  "call": {
+    "tabs": [],
+    "has_tab_container": true
+  },
+  "expected": {
+    "result": {
+      "tabs": [],
+      "groups": []
+    },
+    "legs": [
+      "invalidate_cached_tabs"
+    ]
+  }
+}

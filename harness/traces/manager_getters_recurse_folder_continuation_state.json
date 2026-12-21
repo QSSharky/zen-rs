@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_getters_recurse_folder_continuation_state",
+  "port": "manager_getters_recurse_folder",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2115-2123 (Q2733 — the NESTED arrow inside #fixTabPositions: the POST-ORDER walk — the JS recursion discovers the chain dynamically; the port models the host-flattened chain iterated in REVERSE (outermost FIRST — RF1: chain [10, 20, 30] assigns 30, 20, 10); the first-encounter wins (RF2); the continuation state (RF3); the assignment VALUE is the pre-increment pPos); the CONTINUATION cell (RF3): the pPos counter starts at 5 (the shared state spans the loop) — the assignment carries 5",
+  "facts": {},
+  "call": {
+    "chain": [
+      10
+    ],
+    "used_groups": [],
+    "p_pos": 5
+  },
+  "expected": {
+    "result": [
+      {
+        "group_id": 10,
+        "p_pos": 5
+      }
+    ],
+    "legs": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_getters_all_used_browsers_source_order_preserved",
+  "port": "manager_getters_all_used_browsers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3575-3587 (Q2783 — the allUsedBrowsers getter: the NOT-initialized gate returns gBrowser.browsers (the IDENTITY leg — the port CLONES, AB1); the initialized leg collects the TRUTHY linkedBrowser values over allStoredTabs (the falsy gate, AB3; the source ORDER preserved — AB4; the NEW array — AB7)); the SOURCE-ORDER cell (AB4): the collection preserves the allStoredTabs order (NOT sorted — the iteration order IS the witness)",
+  "facts": {},
+  "call": {
+    "has_initialized_tabs_strip": true,
+    "g_browser_browsers": [],
+    "all_stored_tabs": [
+      9,
+      7
+    ]
+  },
+  "expected": {
+    "result": [
+      9,
+      7
+    ],
+    "legs": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_getters_all_used_browsers_uninitialized_identity",
+  "port": "manager_getters_all_used_browsers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3575-3587 (Q2783 — the allUsedBrowsers getter: the NOT-initialized gate returns gBrowser.browsers (the IDENTITY leg — the port CLONES, AB1); the initialized leg collects the TRUTHY linkedBrowser values over allStoredTabs (the falsy gate, AB3; the source ORDER preserved — AB4; the NEW array — AB7)); the UNINITIALIZED cell (AB1): the gate TRUE → the gBrowser.browsers table rides AS-IS (the port clones — content-equal for every observed consumer)",
+  "facts": {},
+  "call": {
+    "has_initialized_tabs_strip": false,
+    "g_browser_browsers": [
+      7,
+      8
+    ],
+    "all_stored_tabs": []
+  },
+  "expected": {
+    "result": [
+      7,
+      8
+    ],
+    "legs": []
+  }
+}

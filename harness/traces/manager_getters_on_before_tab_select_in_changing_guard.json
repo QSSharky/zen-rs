@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_getters_on_before_tab_select_in_changing_guard",
+  "port": "manager_getters_on_before_tab_select",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2607-2626 (Q2746 — the pre-selection guard: the #inChangingWorkspace || !aTab gate → false (BS1/BS2); the tabSpace TRUTHINESS — the «» value is FALSY, behaving like a missing attribute (BS4 — QUIRK); the strict !== comparison (BS5); the zen-empty-tab / zen-essential exclusions (BS6/BS7); the side-effect triple in JS order: the glance call, the map write, the fire-and-forget switch (BS8/BS9/BS10); the return true/false); the IN-CHANGING cell (BS1): the first || operand TRUE → false; ZERO legs (the absence IS the witness)",
+  "facts": {},
+  "call": {
+    "in_changing_workspace": true,
+    "a_tab": {
+      "handle": 21,
+      "zen_workspace_id": "ws-2",
+      "has_zen_empty_tab": false,
+      "has_zen_essential": false
+    },
+    "active_workspace": "ws-1",
+    "glance_answer": 31
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

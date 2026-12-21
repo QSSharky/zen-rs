@@ -4445,6 +4445,189 @@ pub(in crate::host::equivalence) fn wire_manager_getters_switch_if_needed(
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 13 (INTEGRATION-72):
+// --- the tab-level cluster of the ZenSpaceManager.mjs family —
+// --- Q2732 fixTabPositions + Q2733 recurseFolder (the NESTED
+// --- arrow) + Q2746 onBeforeTabSelect + Q2783 allUsedBrowsers
+// --- (the getter). The slices 14+ stay for the family tail (the
+// --- remaining ports). ---
+
+/// The tab-position input pair — the Q2732 carrier (the
+/// TabPositionInput port struct rebuild — the WorkspacePair
+/// precedent; a missing key is an ERROR — the fixture typo guard).
+#[derive(serde::Deserialize)]
+struct TabPositionInputPair {
+    id: u64,
+    group_chain: Vec<u64>,
+    zen_empty_tab: bool,
+}
+
+/// The tab-select facts pair — the Q2746 carrier (the
+/// TabSelectFacts port struct rebuild — the TabPositionInputPair
+/// precedent).
+#[derive(serde::Deserialize)]
+struct TabSelectFactsPair {
+    handle: u64,
+    zen_workspace_id: Option<String>,
+    has_zen_empty_tab: bool,
+    has_zen_essential: bool,
+}
+
+/// The Q2732 fixTabPositions wiring — the tab-position fixer: the
+/// tabContainer presence gate fires the BARE invalidate leg FIRST
+/// (FP1/FP2); the counters span the whole loop; the group
+/// assignments flow in BEFORE the tab's own _pPos (FP8); the
+/// empty-tab tabs skip the pPos assignment (FP4/FP5 — the p_pos
+/// null); the mixed multi-tab order pins the group assignment
+/// order (FP10). Result: the outcome object (tabs + groups).
+pub(in crate::host::equivalence) fn wire_manager_getters_fix_tab_positions(
+    spec: &TraceSpec,
+) -> Verdict {
+    let pairs: Vec<TabPositionInputPair> = serde_json::from_value(spec.call["tabs"].clone())
+        .expect("the fix_tab_positions traces carry the tab table");
+    let has_tab_container: bool = serde_json::from_value(spec.call["has_tab_container"].clone())
+        .expect("the fix_tab_positions traces carry the container fact");
+    let tabs: Vec<manager_getters::TabPositionInput> = pairs
+        .iter()
+        .map(|pair| manager_getters::TabPositionInput {
+            id: pair.id,
+            group_chain: pair.group_chain.clone(),
+            zen_empty_tab: pair.zen_empty_tab,
+        })
+        .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::fix_tab_positions(&tabs, has_tab_container, || {
+        legs.borrow_mut()
+            .push(String::from("invalidate_cached_tabs"));
+    });
+    let observed = legs.borrow().clone();
+    let answer_json = serde_json::json!({
+        "tabs": answer.tabs.iter().map(|row| serde_json::json!({
+            "tab_id": row.tab_id,
+            "index": row.index,
+            "p_pos": row.p_pos,
+        })).collect::<Vec<Value>>(),
+        "groups": answer.groups.iter().map(|row| serde_json::json!({
+            "group_id": row.group_id,
+            "p_pos": row.p_pos,
+        })).collect::<Vec<Value>>(),
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, answer_json),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2733 recurseFolder wiring — the NESTED arrow of the
+/// position fixer, modelled with the host-flattened chain: the
+/// REVERSE walk (outermost FIRST — RF1); the first-encounter
+/// wins (RF2); the continuation state rides the call (RF3). The
+/// mutated state is the fixture's own (the wire owns it — the
+/// assignments carry the counter progression). NO legs (pure
+/// read). Result: the assignments array.
+pub(in crate::host::equivalence) fn wire_manager_getters_recurse_folder(
+    spec: &TraceSpec,
+) -> Verdict {
+    let chain: Vec<u64> = serde_json::from_value(spec.call["chain"].clone())
+        .expect("the recurse_folder traces carry the chain");
+    let mut used_groups: Vec<u64> = serde_json::from_value(spec.call["used_groups"].clone())
+        .expect("the recurse_folder traces carry the used-groups table");
+    let mut p_pos: i64 = serde_json::from_value(spec.call["p_pos"].clone())
+        .expect("the recurse_folder traces carry the pPos counter");
+    let assignments = manager_getters::recurse_folder(&chain, &mut used_groups, &mut p_pos);
+    let answer_json = serde_json::json!(assignments
+        .iter()
+        .map(|row| serde_json::json!({
+            "group_id": row.group_id,
+            "p_pos": row.p_pos,
+        }))
+        .collect::<Vec<Value>>());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, answer_json),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2746 onBeforeTabSelect wiring — the pre-selection guard:
+/// the #inChangingWorkspace || !aTab gate → false (BS1/BS2); the
+/// «» space value is FALSY (BS4 — QUIRK); the strict comparison
+/// (BS5) + the two attribute exclusions (BS6/BS7) leave ZERO legs
+/// (the absence IS the witness); the happy path fires the triple
+/// in the JS order: the glance leg (the tab handle), the remember
+/// leg (the space AND the glance answer) and the switch leg (the
+/// EXACT space string — BS8/BS9/BS10). Result: the bool decision.
+pub(in crate::host::equivalence) fn wire_manager_getters_on_before_tab_select(
+    spec: &TraceSpec,
+) -> Verdict {
+    let in_changing_workspace: bool =
+        serde_json::from_value(spec.call["in_changing_workspace"].clone())
+            .expect("the on_before_tab_select traces carry the changing fact");
+    let tab: Option<TabSelectFactsPair> = match &spec.call["a_tab"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the on_before_tab_select traces carry the tab facts"),
+        ),
+    };
+    let active_workspace: String = serde_json::from_value(spec.call["active_workspace"].clone())
+        .expect("the on_before_tab_select traces carry the active workspace");
+    let glance_answer: u64 = serde_json::from_value(spec.call["glance_answer"].clone())
+        .expect("the on_before_tab_select traces carry the glance answer");
+    let tab_port = tab.as_ref().map(|pair| manager_getters::TabSelectFacts {
+        handle: pair.handle,
+        zen_workspace_id: pair.zen_workspace_id.clone(),
+        has_zen_empty_tab: pair.has_zen_empty_tab,
+        has_zen_essential: pair.has_zen_essential,
+    });
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::on_before_tab_select(
+        in_changing_workspace,
+        tab_port.as_ref(),
+        &active_workspace,
+        |handle| {
+            legs.borrow_mut()
+                .push(format!("get_tab_or_glance_parent:{handle}"));
+            glance_answer
+        },
+        |space, glance| {
+            legs.borrow_mut()
+                .push(format!("remember_last_selected:{space}:{glance}"));
+        },
+        |space| {
+            legs.borrow_mut()
+                .push(format!("change_workspace_with_id:{space}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2783 allUsedBrowsers wiring — the getter: the
+/// NOT-initialized gate rides the gBrowser.browsers table AS-IS
+/// (the port clones — AB1); the initialized leg collects the
+/// TRUTHY linkedBrowser values (the falsy gate — AB3; the source
+/// ORDER preserved — AB4). NO legs (pure read). Result: the
+/// browsers array.
+pub(in crate::host::equivalence) fn wire_manager_getters_all_used_browsers(
+    spec: &TraceSpec,
+) -> Verdict {
+    let has_initialized: bool =
+        serde_json::from_value(spec.call["has_initialized_tabs_strip"].clone())
+            .expect("the all_used_browsers traces carry the initialized fact");
+    let browsers: Vec<u64> = serde_json::from_value(spec.call["g_browser_browsers"].clone())
+        .expect("the all_used_browsers traces carry the gBrowser.browsers table");
+    let stored: Vec<Option<u64>> = serde_json::from_value(spec.call["all_stored_tabs"].clone())
+        .expect("the all_used_browsers traces carry the stored-tab table");
+    let answer = manager_getters::all_used_browsers(has_initialized, &browsers, &stored);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

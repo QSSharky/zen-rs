@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_recurse_folder_empty_chain_no_assignments",
+  "port": "manager_getters_recurse_folder",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2115-2123 (Q2733 — the NESTED arrow inside #fixTabPositions: the POST-ORDER walk — the JS recursion discovers the chain dynamically; the port models the host-flattened chain iterated in REVERSE (outermost FIRST — RF1: chain [10, 20, 30] assigns 30, 20, 10); the first-encounter wins (RF2); the continuation state (RF3); the assignment VALUE is the pre-increment pPos); the EMPTY-CHAIN cell: the group-free tab — the walk runs ZERO times; the empty assignments array rides",
+  "facts": {},
+  "call": {
+    "chain": [],
+    "used_groups": [],
+    "p_pos": 0
+  },
+  "expected": {
+    "result": [],
+    "legs": []
+  }
+}
