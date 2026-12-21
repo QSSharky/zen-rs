@@ -1,0 +1,29 @@
+{
+  "scenario": "sections_search_toggle_exclusive_clear_quirk",
+  "port": "search_toggle_filter",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:161-176 (Q1670); the TF4 QUIRK leg \u2014 wasActive is captured BEFORE the exclusive loop: an exclusive group whose clicked option was active ENDS with the whole group cleared (the key is NOT re-added; probe TF4)",
+  "facts": {},
+  "call": {
+    "active": [
+      "when:today"
+    ],
+    "group": {
+      "id": "when",
+      "exclusive": true,
+      "options": [
+        "today",
+        "week",
+        "month"
+      ]
+    },
+    "option_id": "today"
+  },
+  "expected": {
+    "result": [],
+    "legs": [
+      "request_update",
+      "on_filters_changed"
+    ]
+  }
+}

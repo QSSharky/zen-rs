@@ -15,6 +15,7 @@
 mod folders;
 mod library;
 mod library_sections;
+mod search;
 mod spaces;
 mod widget;
 
@@ -61,6 +62,14 @@ pub(super) use library_sections::{
     wire_space_routing_save_draft, wire_space_routing_search_placeholder_l10n_id,
     wire_space_routing_set_default_external, wire_space_routing_space,
     wire_space_routing_space_name, wire_space_routing_start_new_route,
+};
+pub(super) use search::{
+    wire_search_active_when_days, wire_search_filter_groups, wire_search_filter_title_l10n_id,
+    wire_search_is_filter_active, wire_search_on_filters_changed,
+    wire_search_on_list_scrolled_to_end, wire_search_on_search_changed,
+    wire_search_placeholder_l10n_id, wire_search_render_filter_option, wire_search_render_footer,
+    wire_search_render_items, wire_search_render_panel, wire_search_render_top_button,
+    wire_search_toggle_filter, wire_search_when_filter_group,
 };
 pub(super) use spaces::{
     wire_blend_colors, wire_color_harmonies, wire_color_to_rgb, wire_composite_over_underlay,

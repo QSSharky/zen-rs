@@ -1,0 +1,29 @@
+{
+  "scenario": "sections_search_toggle_exclusive_first_add",
+  "port": "search_toggle_filter",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:161-176 (Q1670); the EXCLUSIVE-FIRST-ADD leg \u2014 the loop runs over the empty group, then the add fires (probe TF3)",
+  "facts": {},
+  "call": {
+    "active": [],
+    "group": {
+      "id": "when",
+      "exclusive": true,
+      "options": [
+        "today",
+        "week",
+        "month"
+      ]
+    },
+    "option_id": "today"
+  },
+  "expected": {
+    "result": [
+      "when:today"
+    ],
+    "legs": [
+      "request_update",
+      "on_filters_changed"
+    ]
+  }
+}

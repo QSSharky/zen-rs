@@ -1,0 +1,28 @@
+{
+  "scenario": "sections_search_toggle_remove",
+  "port": "search_toggle_filter",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:161-176 (Q1670); the REMOVE leg \u2014 wasActive true rides the delete branch (probe TF2)",
+  "facts": {},
+  "call": {
+    "active": [
+      "g1:o1"
+    ],
+    "group": {
+      "id": "g1",
+      "exclusive": false,
+      "options": [
+        "o1",
+        "o2"
+      ]
+    },
+    "option_id": "o1"
+  },
+  "expected": {
+    "result": [],
+    "legs": [
+      "request_update",
+      "on_filters_changed"
+    ]
+  }
+}

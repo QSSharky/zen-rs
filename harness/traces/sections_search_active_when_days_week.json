@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_search_active_when_days_week",
+  "port": "search_active_when_days",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:89-96 (Q1665); the SECOND-hit leg \u2014 the \u00abtoday\u00bb miss then the \u00abweek\u00bb hit stops the walk",
+  "facts": {},
+  "call": {
+    "active_ids": [
+      "week"
+    ]
+  },
+  "expected": {
+    "result": 7,
+    "legs": [
+      "is_filter_active:when|today",
+      "is_filter_active:when|week"
+    ]
+  }
+}

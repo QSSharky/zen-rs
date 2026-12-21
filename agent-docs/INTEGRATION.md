@@ -2564,10 +2564,65 @@ onDestroyed; шорткат weakset-hit (нога add не срабатывае�
 host_equivalence_tests 2/2; deepscan docs+files+все
 тридцать четыре трассы — чист.
 
-Дальше — INTEGRATION-51: скан очереди на DONE-юниты без
-wire-строки за пределами library-каталога (следующая семья
-слоя 4); widget-семья закрыта по всем DONE-канонам этим
-батчем.
+Слой 4 — search-секция, первый слайс search-семьи
+(2026-12-21, INTEGRATION-51): НОВЫЙ wirings-файл
+search.rs (прецедент widget b49) — пятнадцать портов
+ZenLibrarySearchSection.mjs; тридцать трасс hand-fixture;
+бин 443->473; 174 dispatch-арма.
+
+СРЕЗ: билдер группы «when» Q1655 x2 (VERBATIM-передача
+titleL10nId) + пара пустых плейсхолдеров Q1657/Q1658 +
+пустой список Q1659 + нулевые renderItems Q1660 + три
+пустых-базовых хука Q1661/Q1662/Q1663 (класс R2
+empty-original-mirror) + читатель членства Q1664 x3
+(двоеточие VERBATIM) + обход when-дней Q1665 x4 (первый
+хит останавливает; префикс группы caller-owned) +
+переключатель Q1670 x5 (квирк TF4 — wasActive снимается
+ДО цикла эксклюзивной зачистки) + билдер чипа Q1671 x4
+(falsy-иконка без img-ребёнка) + билдер верхней кнопки
+Q1672 x2 (null-ветка + VERBATIM-литералы draggable
+«false» — СТРОКА) + форвард панели Q1673 x2 + null-подвал
+Q1674.
+
+КОД: wirings/search.rs — пятнадцать wires + четыре
+хелпера (pure_verdict — семейная копия по прецеденту
+widget; click_json + chip_render_json + render_node_json —
+копии помощников library_sections для проекции decision-6
+дескриптора). Швы: три порта со швами (active_when_days —
+предикат членства; toggle_filter — две closure-ноги;
+render_panel — форвард) — все generic-форма → ЛОКАЛЬНЫЙ
+RefCell-лог (прецедент b47 ГЛАВНЫЙ ПРИЁМ); одиннадцать
+PURE-портов. Проекции: filter_groups → длина (тип без
+serde); множество toggle → отсортированный массив
+(HashSet недетерминирован); чип/кнопка → дерево
+дескриптора (RenderNode); хуки → имя варианта маркера.
+Регистрация: wirings/mod.rs (mod + use-блок — search перед
+spaces) + equivalence/mod.rs (импорт алфавитно перед
+space_routing; 15 арм после widget-блока).
+
+РАСХОЖДЕНИЯ ЗАПИСАНЫ: маркеры заголовков файла
+Q1630/Q1631/Q1635/Q1644/Q1645 — строки media-секции
+(Q1630/Q1631/Q1635 DONE, Q1644/Q1645 NOT_STARTED) против
+канона очереди Q1659/Q1660/Q1664/Q1673/Q1674 (класс b45);
+три хука — R2 пустые тела (маркер NoBaseBehavior —
+Rust-модель базы).
+
+Оригиналы сверены (oracle-роль read-only): :19-29 +
+:51-57 + :69-96 + :161-223. Свидетели: пробы b166 W1-W7,
+b344 TF1-TF7 + FC1-FC9 + TB1-TB7, пин L2.
+
+Целевой прогон: НОЛЬ дивергенций (2/2, 473/473 match).
+Фоновый сьёт — итог 11970/0, бинов 1432. cp — СВЕЖИЙ
+замер 81.32%
+(2159/2655; +17 уникальных имён — пятнадцать wires + два
+новых хелпера). Статусы очереди без движений (DONE 1469 /
+NS 1364 из 2833).
+
+Дальше — INTEGRATION-52: остатки library-каталога —
+ZenLibrary.mjs (32 DONE — zen_library.rs/library_ops.rs/
+lazy-геттеры/toggle_tab_hidden.rs) либо SpacesSection
+(39 DONE — spaces.rs 41 pub fn + spaces_lifecycle.rs)
+либо DragAndDrop (2 DONE) — выбор по скану швов тел.
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

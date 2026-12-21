@@ -1,0 +1,13 @@
+{
+  "scenario": "sections_search_top_button_null",
+  "port": "search_render_top_button",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:196-215 (Q1672); the NULL branch \u2014 no filter groups (the host-extracted has_groups false; probe TB1)",
+  "facts": {},
+  "call": {
+    "has_groups": false
+  },
+  "expected": {
+    "result": null
+  }
+}

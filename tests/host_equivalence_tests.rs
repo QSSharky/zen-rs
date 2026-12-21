@@ -168,7 +168,23 @@ fn recorded_traces_all_match() {
     // attribution oddity (the :203 note — the canon occupied by
     // the downloads-section twin) recorded; the expected side is
     // verified against the ZenLibraryWidget.sys.mjs bodies and
-    // the port mirrors) + the oracle
+    // the port mirrors); INTEGRATION-51: the search-section
+    // slice x30 fixture legs — the search-section family:
+    // whenFilterGroup Q1655 x2 + searchPlaceholderL10nId Q1657
+    // x1 + filterTitleL10nId Q1658 x1 + filterGroups Q1659 x1 +
+    // renderItems Q1660 x1 + onSearchChanged Q1661 x1 +
+    // onFiltersChanged Q1662 x1 + onListScrolledToEnd Q1663 x1 +
+    // isFilterActive Q1664 x3 + activeWhenDays Q1665 x4 +
+    // toggleFilter Q1670 x5 + renderFilterOption Q1671 x4 +
+    // renderTopButton Q1672 x2 + renderPanel Q1673 x2 +
+    // renderFooter Q1674 x1 (the result + `legs` observables —
+    // the FILE-header markers Q1630/Q1631/Q1635/Q1644/Q1645
+    // point at the MEDIA-section rows vs QUEUE-canon
+    // Q1659/Q1660/Q1664/Q1673/Q1674 recorded (the b45 class
+    // reused); the R2 empty-original-mirror class rides the
+    // three empty-base hooks; the expected side is verified
+    // against the ZenLibrarySearchSection.mjs bodies and the
+    // port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -191,8 +207,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        443,
-        "the recorded slice covers four hundred forty-three scenarios"
+        473,
+        "the recorded slice covers four hundred seventy-three scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -215,7 +231,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 443; divergence 0; unsupported 0; total 443"),
+        report.contains("summary: match 473; divergence 0; unsupported 0; total 473"),
         "the summary counts: {report}"
     );
     for spec in &specs {

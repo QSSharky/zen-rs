@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_search_filter_groups_empty",
+  "port": "search_filter_groups",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:69-71 (Q1659; the FILE header marker says Q1630 but the QUEUE canon says Q1659 \u2014 the recorded discrepancy class (the Q1630 row is the MEDIA placeholder)); the base-class empty list \u2014 the LENGTH is the complete observable (the port-owned type carries no serde)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": 0
+  }
+}

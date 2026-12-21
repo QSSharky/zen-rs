@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_search_active_when_days_today",
+  "port": "search_active_when_days",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:89-96 (Q1665); the FIRST-hit leg \u2014 the walk STOPS at the \u00abtoday\u00bb hit (the JS for + return); the \u00abwhen\u00bb group prefix is caller-owned (the B236 convention \u2014 the leg witnesses the full pair)",
+  "facts": {},
+  "call": {
+    "active_ids": [
+      "today"
+    ]
+  },
+  "expected": {
+    "result": 1,
+    "legs": [
+      "is_filter_active:when|today"
+    ]
+  }
+}

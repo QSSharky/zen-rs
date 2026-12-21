@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_search_on_list_scrolled_to_end",
+  "port": "search_on_list_scrolled_to_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:79 (Q1663); the R2 empty-original-mirror class \u2014 the original body IS empty (the undefined answer); the port models the base-class hook with the disposition marker; the wire projects the marker as the observable",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": "NoBaseBehavior"
+  }
+}

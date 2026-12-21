@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_search_panel_empty",
+  "port": "search_render_panel",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:217-219 (Q1673; the FILE header marker says Q1644 but the QUEUE canon says Q1673 \u2014 the recorded discrepancy class (the Q1644 row is the MEDIA context-menu, NOT_STARTED)); the EMPTY-answer leg \u2014 the falsy-domain fold (the forward carries the empty string untouched)",
+  "facts": {},
+  "call": {
+    "panel_answer": ""
+  },
+  "expected": {
+    "result": "",
+    "legs": [
+      "render_filter_panel"
+    ]
+  }
+}

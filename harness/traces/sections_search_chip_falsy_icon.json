@@ -1,0 +1,55 @@
+{
+  "scenario": "sections_search_chip_falsy_icon",
+  "port": "search_render_filter_option",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:178-194 (Q1671; the B171 private #member); the FALSY-ICON leg \u2014 the empty-string icon is FALSY (the JS when fold \u2014 probe FC6): NO img child; the l10nId rides the data-l10n-id span (NO text child)",
+  "facts": {},
+  "call": {
+    "group_id": "when",
+    "option": {
+      "id": "today",
+      "l10n_id": "library-filter-today",
+      "label": null,
+      "icon": "",
+      "disabled": true
+    },
+    "is_active": false
+  },
+  "expected": {
+    "result": {
+      "node": {
+        "Element": {
+          "tag": "button",
+          "attrs": [
+            [
+              "class",
+              "zen-library-filter-chip"
+            ]
+          ],
+          "children": [
+            {
+              "Element": {
+                "tag": "span",
+                "attrs": [
+                  [
+                    "data-l10n-id",
+                    "library-filter-today"
+                  ]
+                ],
+                "children": []
+              }
+            }
+          ]
+        }
+      },
+      "active": false,
+      "disabled": true,
+      "click": {
+        "Toggle": {
+          "group_id": "when",
+          "option_id": "today"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "scenario": "sections_search_chip_label_only",
+  "port": "search_render_filter_option",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:178-194 (Q1671; the B171 private #member); the LABEL-ONLY leg \u2014 the absent icon skips the img; the absent l10nId rides the label text (probe FC3)",
+  "facts": {},
+  "call": {
+    "group_id": "g1",
+    "option": {
+      "id": "o1",
+      "l10n_id": null,
+      "label": "Week",
+      "icon": null,
+      "disabled": null
+    },
+    "is_active": true
+  },
+  "expected": {
+    "result": {
+      "node": {
+        "Element": {
+          "tag": "button",
+          "attrs": [
+            [
+              "class",
+              "zen-library-filter-chip"
+            ]
+          ],
+          "children": [
+            {
+              "Element": {
+                "tag": "span",
+                "attrs": [],
+                "children": [
+                  {
+                    "Text": "Week"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "active": true,
+      "disabled": false,
+      "click": {
+        "Toggle": {
+          "group_id": "g1",
+          "option_id": "o1"
+        }
+      }
+    }
+  }
+}

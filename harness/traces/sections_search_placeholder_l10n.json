@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_search_placeholder_l10n",
+  "port": "search_placeholder_l10n_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:51-53 (Q1657); the EMPTY literal \u2014 the body IS \u00ab\u00bb (probe L2 pin); the third of the THREE pairwise-DISTINCT same-name placeholders (downloads Q1531 + media Q1630)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": ""
+  }
+}

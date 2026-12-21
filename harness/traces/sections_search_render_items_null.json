@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_search_render_items_null",
+  "port": "search_render_items",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:73-75 (Q1660; the FILE header marker says Q1631 but the QUEUE canon says Q1660 \u2014 the recorded discrepancy class (the Q1631 row is the MEDIA filter-title)); the base-class null answer",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null
+  }
+}

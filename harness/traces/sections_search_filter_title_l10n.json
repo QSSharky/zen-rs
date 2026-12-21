@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_search_filter_title_l10n",
+  "port": "search_filter_title_l10n_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:55-57 (Q1658); the EMPTY literal \u2014 the body IS \u00ab\u00bb; the sections-level glob re-export stays shadow-bound (the B174 precedent)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": ""
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "scenario": "sections_search_when_filter_group_title",
+  "port": "search_when_filter_group",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:19-29 (Q1655; the canon matches the QUEUE row); the builder \u2014 the port-owned \u00abwhen\u00bb id + the TRUE exclusive + the VERBATIM titleL10nId forward + the options walk the WHEN_DAYS insertion order (probe W1-W7)",
+  "facts": {},
+  "call": {
+    "title_l10n_id": "library-search-when-title"
+  },
+  "expected": {
+    "result": {
+      "id": "when",
+      "title_l10n_id": "library-search-when-title",
+      "exclusive": true,
+      "options": [
+        {
+          "id": "today",
+          "l10n_id": "library-filter-today"
+        },
+        {
+          "id": "week",
+          "l10n_id": "library-filter-week"
+        },
+        {
+          "id": "month",
+          "l10n_id": "library-filter-month"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "scenario": "sections_search_top_button_full",
+  "port": "search_render_top_button",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:196-215 (Q1672); the FULL build \u2014 the button (class VERBATIM) + the img (the src/draggable/alt literals VERBATIM \u2014 the draggable false is the STRING \u2014 probe TB3) + the span (data-l10n-id VERBATIM) + the OpenPanel click binding",
+  "facts": {},
+  "call": {
+    "has_groups": true
+  },
+  "expected": {
+    "result": {
+      "node": {
+        "Element": {
+          "tag": "button",
+          "attrs": [
+            [
+              "class",
+              "zen-library-filter-button"
+            ]
+          ],
+          "children": [
+            {
+              "Element": {
+                "tag": "img",
+                "attrs": [
+                  [
+                    "src",
+                    "chrome://browser/skin/zen-icons/circle-bars-filter.svg"
+                  ],
+                  [
+                    "draggable",
+                    "false"
+                  ],
+                  [
+                    "alt",
+                    ""
+                  ]
+                ],
+                "children": []
+              }
+            },
+            {
+              "Element": {
+                "tag": "span",
+                "attrs": [
+                  [
+                    "data-l10n-id",
+                    "library-filter-button"
+                  ]
+                ],
+                "children": []
+              }
+            }
+          ]
+        }
+      },
+      "click": {
+        "OpenPanel": null
+      }
+    }
+  }
+}

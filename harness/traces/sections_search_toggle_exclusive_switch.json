@@ -1,0 +1,31 @@
+{
+  "scenario": "sections_search_toggle_exclusive_switch",
+  "port": "search_toggle_filter",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:161-176 (Q1670); the EXCLUSIVE-SWITCH leg \u2014 the loop clears the group, then the clicked option adds (probe TF5)",
+  "facts": {},
+  "call": {
+    "active": [
+      "when:today"
+    ],
+    "group": {
+      "id": "when",
+      "exclusive": true,
+      "options": [
+        "today",
+        "week",
+        "month"
+      ]
+    },
+    "option_id": "week"
+  },
+  "expected": {
+    "result": [
+      "when:week"
+    ],
+    "legs": [
+      "request_update",
+      "on_filters_changed"
+    ]
+  }
+}

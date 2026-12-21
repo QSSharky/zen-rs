@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_search_active_when_days_none",
+  "port": "search_active_when_days",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:89-96 (Q1665); the NULL leg \u2014 no option active (the JS return null)",
+  "facts": {},
+  "call": {
+    "active_ids": []
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "is_filter_active:when|today",
+      "is_filter_active:when|week",
+      "is_filter_active:when|month"
+    ]
+  }
+}

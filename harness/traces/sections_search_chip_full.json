@@ -1,0 +1,70 @@
+{
+  "scenario": "sections_search_chip_full",
+  "port": "search_render_filter_option",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:178-194 (Q1671; the B171 private #member); the FULL leg \u2014 the truthy icon rides the img child + the label rides the span text (probe FC1)",
+  "facts": {},
+  "call": {
+    "group_id": "when",
+    "option": {
+      "id": "today",
+      "l10n_id": null,
+      "label": "Today",
+      "icon": "zen-icon.png",
+      "disabled": false
+    },
+    "is_active": true
+  },
+  "expected": {
+    "result": {
+      "node": {
+        "Element": {
+          "tag": "button",
+          "attrs": [
+            [
+              "class",
+              "zen-library-filter-chip"
+            ]
+          ],
+          "children": [
+            {
+              "Element": {
+                "tag": "img",
+                "attrs": [
+                  [
+                    "src",
+                    "zen-icon.png"
+                  ],
+                  [
+                    "alt",
+                    ""
+                  ]
+                ],
+                "children": []
+              }
+            },
+            {
+              "Element": {
+                "tag": "span",
+                "attrs": [],
+                "children": [
+                  {
+                    "Text": "Today"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "active": true,
+      "disabled": false,
+      "click": {
+        "Toggle": {
+          "group_id": "when",
+          "option_id": "today"
+        }
+      }
+    }
+  }
+}

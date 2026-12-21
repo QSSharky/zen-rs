@@ -1,0 +1,31 @@
+{
+  "scenario": "sections_search_when_filter_group_inert",
+  "port": "search_when_filter_group",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:19-29 (Q1655); the INERT-payload leg \u2014 the builder STORES, never evaluates (probe W7): the empty title passes through untouched",
+  "facts": {},
+  "call": {
+    "title_l10n_id": ""
+  },
+  "expected": {
+    "result": {
+      "id": "when",
+      "title_l10n_id": "",
+      "exclusive": true,
+      "options": [
+        {
+          "id": "today",
+          "l10n_id": "library-filter-today"
+        },
+        {
+          "id": "week",
+          "l10n_id": "library-filter-week"
+        },
+        {
+          "id": "month",
+          "l10n_id": "library-filter-month"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_search_is_filter_active_miss",
+  "port": "search_is_filter_active",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:81-83 (Q1664; the FILE header marker says Q1635 but the QUEUE canon says Q1664 \u2014 the recorded discrepancy class (the Q1635 row is the MEDIA enabled)); the MISS leg \u2014 the key absent from the set",
+  "facts": {},
+  "call": {
+    "active_filters": [
+      "when:today"
+    ],
+    "group_id": "when",
+    "option_id": "week"
+  },
+  "expected": {
+    "result": false
+  }
+}

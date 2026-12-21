@@ -1,0 +1,54 @@
+{
+  "scenario": "sections_search_chip_no_label",
+  "port": "search_render_filter_option",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:178-194 (Q1671; the B171 private #member); the NO-LABEL leg \u2014 the absent label folds to the EMPTY text child (the port unwrap_or_default)",
+  "facts": {},
+  "call": {
+    "group_id": "g1",
+    "option": {
+      "id": "o2",
+      "l10n_id": null,
+      "label": null,
+      "icon": null,
+      "disabled": null
+    },
+    "is_active": false
+  },
+  "expected": {
+    "result": {
+      "node": {
+        "Element": {
+          "tag": "button",
+          "attrs": [
+            [
+              "class",
+              "zen-library-filter-chip"
+            ]
+          ],
+          "children": [
+            {
+              "Element": {
+                "tag": "span",
+                "attrs": [],
+                "children": [
+                  {
+                    "Text": ""
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "active": false,
+      "disabled": false,
+      "click": {
+        "Toggle": {
+          "group_id": "g1",
+          "option_id": "o2"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "scenario": "sections_search_toggle_add",
+  "port": "search_toggle_filter",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:161-176 (Q1670; the B171 private #member); the ADD leg \u2014 the null-exclusive trace pins the falsy fold (the port unwrap_or \u2014 the JS undefined-is-falsy); the legs IN ORDER (probe TF1)",
+  "facts": {},
+  "call": {
+    "active": [],
+    "group": {
+      "id": "g1",
+      "exclusive": null,
+      "options": [
+        "o1",
+        "o2"
+      ]
+    },
+    "option_id": "o1"
+  },
+  "expected": {
+    "result": [
+      "g1:o1"
+    ],
+    "legs": [
+      "request_update",
+      "on_filters_changed"
+    ]
+  }
+}

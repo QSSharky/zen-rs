@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_search_footer_null",
+  "port": "search_render_footer",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySearchSection.mjs:221-223 (Q1674; the FILE header marker says Q1645 but the QUEUE canon says Q1674 \u2014 the recorded discrepancy class (the Q1645 row is the MEDIA item-click, NOT_STARTED)); the base-class null answer",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null
+  }
+}

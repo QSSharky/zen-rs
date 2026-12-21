@@ -872,6 +872,48 @@ onDestroyed; шорткат weakset-hit (нога add НЕ срабатывае�
 
 Тридцать четыре трассы — все hand-fixture; бин 409->443.
 
+## Срез 25 (INTEGRATION-51): search-секция — первый слайс search-семьи, пятнадцать портов
+
+Первый слайс search-семьи (library-каталог, секции):
+пятнадцать портов ZenLibrarySearchSection.mjs — билдер
+группы «when» Q1655 (VERBATIM-передача titleL10nId; маркер
+файла совпадает с каноном), пара ПУСТЫХ плейсхолдеров
+Q1657/Q1658 (тела — «»; третий из трёх попарно РАЗЛИЧНЫХ
+одноимённых геттеров), пустой список фильтров Q1659 +
+нулевые renderItems Q1660, ТРИ пустых-базовых хука
+Q1661/Q1662/Q1663 (класс R2 empty-original-mirror — порт
+моделирует их маркером disposition), читатель членства
+Q1664 (ключ через двоеточие VERBATIM), обход when-дней
+Q1665 (остановка на первом хите; префикс группы —
+caller-owned), эксклюзивный переключатель Q1670 с квирком
+TF4 (wasActive снимается ДО цикла — активная опция
+эксклюзивной группы гасит группу целиком), билдер чипа
+Q1671 (falsy-иконка — без img-ребёнка; l10nId-тернарник),
+билдер верхней кнопки Q1672 (null-ветка + VERBATIM-
+литералы), форвард панели Q1673 и Q1674 renderFooter
+(null-ответ).
+
+Расхождения записаны: маркеры заголовков файла
+Q1630/Q1631/Q1635/Q1644/Q1645 указывают на строки
+media-секции (Q1630/Q1631/Q1635 DONE, Q1644/Q1645
+NOT_STARTED) против канона очереди Q1659/Q1660/Q1664/
+Q1673/Q1674 (класс b45); R2 empty-original-mirror — три
+хука с пустыми телами (маркер — Rust-модель).
+
+Наблюдаемое: результат и legs на швах (активный обход,
+переключатель, форвард панели); PURE-порты несут один
+результат (одиннадцать из пятнадцати). Пустой список Q1659
+проецируется длиной (тип порта без serde); множество
+toggle проецируется отсортированным (порядок HashSet не
+детерминирован). Маршрут: hand-fixture — приватные
+#members за Lit-элементом; браузерная проба сюда
+недостижима. Ожидаемая сторона сверена с телами
+ZenLibrarySearchSection.mjs (:19-29 + :51-57 + :69-96 +
+:161-223) и зеркалами портов. Свидетели: пробы b166 W1-W7 /
+b344 TF1-TF7 + FC1-FC9 + TB1-TB7, архивы.
+
+Тридцать трасс — все hand-fixture; бин 443->473.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
@@ -1107,6 +1149,36 @@ onDestroyed; шорткат weakset-hit (нога add НЕ срабатывае�
 | sections_media_shown_inert_folder | media_shown | hand-fixture | match |
 | sections_media_shown_inert_query | media_shown | hand-fixture | match |
 | sections_media_shown_query_leg | media_shown | hand-fixture | match |
+| sections_search_active_when_days_month | search_active_when_days | hand-fixture | match |
+| sections_search_active_when_days_none | search_active_when_days | hand-fixture | match |
+| sections_search_active_when_days_today | search_active_when_days | hand-fixture | match |
+| sections_search_active_when_days_week | search_active_when_days | hand-fixture | match |
+| sections_search_chip_falsy_icon | search_render_filter_option | hand-fixture | match |
+| sections_search_chip_full | search_render_filter_option | hand-fixture | match |
+| sections_search_chip_label_only | search_render_filter_option | hand-fixture | match |
+| sections_search_chip_no_label | search_render_filter_option | hand-fixture | match |
+| sections_search_filter_groups_empty | search_filter_groups | hand-fixture | match |
+| sections_search_filter_title_l10n | search_filter_title_l10n_id | hand-fixture | match |
+| sections_search_footer_null | search_render_footer | hand-fixture | match |
+| sections_search_is_filter_active_empty | search_is_filter_active | hand-fixture | match |
+| sections_search_is_filter_active_hit | search_is_filter_active | hand-fixture | match |
+| sections_search_is_filter_active_miss | search_is_filter_active | hand-fixture | match |
+| sections_search_on_filters_changed | search_on_filters_changed | hand-fixture | match |
+| sections_search_on_list_scrolled_to_end | search_on_list_scrolled_to_end | hand-fixture | match |
+| sections_search_on_search_changed | search_on_search_changed | hand-fixture | match |
+| sections_search_panel_empty | search_render_panel | hand-fixture | match |
+| sections_search_panel_forward | search_render_panel | hand-fixture | match |
+| sections_search_placeholder_l10n | search_placeholder_l10n_id | hand-fixture | match |
+| sections_search_render_items_null | search_render_items | hand-fixture | match |
+| sections_search_toggle_add | search_toggle_filter | hand-fixture | match |
+| sections_search_toggle_exclusive_clear_quirk | search_toggle_filter | hand-fixture | match |
+| sections_search_toggle_exclusive_first_add | search_toggle_filter | hand-fixture | match |
+| sections_search_toggle_exclusive_switch | search_toggle_filter | hand-fixture | match |
+| sections_search_toggle_remove | search_toggle_filter | hand-fixture | match |
+| sections_search_top_button_full | search_render_top_button | hand-fixture | match |
+| sections_search_top_button_null | search_render_top_button | hand-fixture | match |
+| sections_search_when_filter_group_inert | search_when_filter_group | hand-fixture | match |
+| sections_search_when_filter_group_title | search_when_filter_group | hand-fixture | match |
 | sections_space_routing_cancel_draft_timer_handle | space_routing_cancel_draft_timer | hand-fixture | match |
 | sections_space_routing_cancel_draft_timer_null | space_routing_cancel_draft_timer | hand-fixture | match |
 | sections_space_routing_close_form | space_routing_close_form | hand-fixture | match |
@@ -1318,4 +1390,4 @@ onDestroyed; шорткат weakset-hit (нога add НЕ срабатывае�
 | widget_on_download_batch_starting_flip | widget_on_download_batch_starting | hand-fixture | match |
 | widget_on_download_batch_starting_idempotent | widget_on_download_batch_starting | hand-fixture | match |
 
-summary: match 443; divergence 0; unsupported 0; total 443
+summary: match 473; divergence 0; unsupported 0; total 473
