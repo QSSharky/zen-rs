@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_downloads_has_file_deleted",
+  "port": "downloads_has_file",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:213-215 (Q1546); the deleted-conjunct leg — deleted TRUE negates the chain (succeeded && exists true, deleted kills it)",
+  "facts": {},
+  "call": {
+    "download": {
+      "succeeded": true,
+      "deleted": true,
+      "target": {
+        "exists": true
+      }
+    }
+  },
+  "expected": {
+    "result": false
+  }
+}

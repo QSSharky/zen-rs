@@ -1,0 +1,23 @@
+{
+  "scenario": "sections_space_routing_space_name_hit",
+  "port": "space_routing_space_name",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:114-116 (Q1691); the name HIT — `space(openIn)?.name ?? \"\"` answers the carried name",
+  "facts": {},
+  "call": {
+    "open_in": "ws-2",
+    "spaces": [
+      {
+        "uuid": "ws-1",
+        "name": "Alpha"
+      },
+      {
+        "uuid": "ws-2",
+        "name": "Beta"
+      }
+    ]
+  },
+  "expected": {
+    "result": "Beta"
+  }
+}

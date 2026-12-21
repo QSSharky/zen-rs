@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_downloads_search_placeholder_l10n",
+  "port": "downloads_search_placeholder_l10n_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:104-106 (Q1531); the ZERO-SEAM literal getter — the ODD literal out of the set («places-search-downloads» — the B168 six-placeholder lesson)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": "places-search-downloads"
+  }
+}

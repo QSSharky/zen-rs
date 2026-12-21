@@ -1917,6 +1917,61 @@ host_equivalence_tests 2/2 (194/194 match); deepscan docs+files
 space_routing + не-dispatch порты media/downloads) либо
 library-семья (3 швовых файла) — выбор по скану остатка.
 
+Слой 4 — cross-section срез (2026-12-21, INTEGRATION-41):
+Третий срез library/sections-семьи — CROSS-группа четырёх
+секций (14 портов): l10n-литеральная SIX-четвёрка (Q1512 boosts +
+Q1684 space-routing searchPlaceholder + Q1630/Q1631 media +
+Q1531/Q1532 downloads), шаблонный ключ Q1508 boostKey,
+guard-хендлер Q1516 onRowClick, пара поиска space-routing
+(Q1690 space + Q1691 spaceName) и downloads-предикаты (Q1546
+hasFile + Q1556 isMissing + Q1557 isPending + Q1537
+onDownloadBatchStarting). Observable: результат в одиночку
+(ZERO-SEAM порты — форма folders-семьи); нога onRowClick
+ДОПОЛНИТЕЛЬНО едет на READS observable (edit-нога пишет
+row-handle, toggle-нога молчит — probe R7); нога
+onDownloadBatchStarting несёт seam_calls 0 (probe AS —
+свидетель ОТСУТСТВИЯ dispatch, контрастная сестра Q1538).
+
+Оригиналы сверены (read-only oracle-роль): boosts :16 + :57-59 +
+:100-106; space-routing :72-74 + :105-107 + :114-116; media
+:104-106 + :108-110; downloads :104-106 + :108-110 + :213-215 +
+:308-310 + :312-314 + :146-148.
+
+СВИДЕТЕЛИ: попарная РАЗЛИЧимость l10n-литералов (четыре
+placeholder + два filter-title — odd «places-search-downloads»
+вне library-префикса, урок B168); template-literal boostKey
+(строковая форма domain/id — какое бы id ни хранилось); строгий
+uuid match (find ?? null) + nullish-цепочка spaceName (absent
+space ИЛИ null name — обе ноги -> пустая строка);
+трёх-конъюнкт цепочка hasFile (порядок операндов сохранён);
+disjunct-формы isMissing/isPending (первый disjunct
+short-circuit'ит второй — операнд-изоляция); TOTAL-флип in_batch
+(false→true И true→true — идемпотентен) с нулевым счётчиком
+recorder-действий.
+
+Трассы: 24 hand-fixture (l10n x6 + boostKey x2 + rowClick x2 +
+space/spaceName x5 + предикаты x7 + batchStarting x2). БИН
+194->218 (+2 inline — reads-observable row-click и
+операнд-изоляция isPending). Сьёт: ожидание 11962/0 (+2 inline к
+базе 11960), bins 1432 (временный dump-бин удалён до сьёта).
+cp 72.24%; очередь — статусы не тронуты (аудит-прогон чейна).
+
+ДОКУМЕНТЫ: EQUIVALENCE.md — «Срез 15» и таблица 218 строк
+(построчная сверка capture с документом: 218/218 строк сошлись —
+урок 24). README в harness/record/ не тронут — fixture-маршрут.
+
+Борд гейтов: quick, парный аудит A==B, сеть, дубли (запись
+размещена до прогона чейна — урок 25), оригиналы 0/0 —
+зависимости; прогресс; поимённый бин host_equivalence_tests 2/2
+(218/218 match); deepscan docs+files — новых символов нет.
+
+Дальше — INTEGRATION-42: остаток library/sections-семьи —
+render-цепочка history (Q1594 renderVisits + Q1624
+renderGroupHeader + Q1625 renderEmpty + Q1626 renderItems —
+RenderNode-дескрипторы, decision 6) + route-форма space_routing
+(:133-:386: 9 seam-портов с Draft-карриером) либо library-семья
+(3 швовых файла) — выбор по скану остатка.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

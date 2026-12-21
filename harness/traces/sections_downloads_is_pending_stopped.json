@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_downloads_is_pending_stopped",
+  "port": "downloads_is_pending",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:312-314 (Q1557); the stopped leg — stopped && canceled but NO partial data -> FALSE (the hasPartialData conjunct kills the second disjunct)",
+  "facts": {},
+  "call": {
+    "download": {
+      "stopped": true,
+      "canceled": true,
+      "has_partial_data": false
+    }
+  },
+  "expected": {
+    "result": false
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_media_filter_title_l10n",
+  "port": "media_filter_title_l10n_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:108-110 (Q1631); the ZERO-SEAM literal getter — DISTINCT from the downloads same-named port (probe L3 family)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": "library-media-filter-title"
+  }
+}

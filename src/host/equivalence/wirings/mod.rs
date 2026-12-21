@@ -20,15 +20,22 @@ pub(super) use folders::{
     wire_style_cleanup, wire_update_folder_icon,
 };
 pub(super) use library_sections::{
-    wire_boosts_on_search_changed, wire_downloads_on_download_batch_ended,
+    wire_boosts_boost_key, wire_boosts_on_row_click, wire_boosts_on_search_changed,
+    wire_boosts_search_placeholder_l10n_id, wire_downloads_filter_title_l10n_id,
+    wire_downloads_has_file, wire_downloads_is_missing, wire_downloads_is_pending,
+    wire_downloads_on_download_batch_ended, wire_downloads_on_download_batch_starting,
     wire_downloads_on_download_changed, wire_downloads_on_filters_changed,
-    wire_downloads_on_search_changed, wire_downloads_schedule_update, wire_history_active_days_old,
+    wire_downloads_on_search_changed, wire_downloads_schedule_update,
+    wire_downloads_search_placeholder_l10n_id, wire_history_active_days_old,
     wire_history_active_sort, wire_history_count_visits, wire_history_filter_title_l10n_id,
     wire_history_format_day, wire_history_format_url, wire_history_on_list_scrolled_to_end,
     wire_history_on_search_changed, wire_history_reset_and_fetch,
     wire_history_search_placeholder_l10n_id, wire_history_showing_closed, wire_history_tabs_by_day,
     wire_history_visit_key, wire_history_without_closed_id, wire_history_without_url,
-    wire_media_on_filters_changed, wire_space_routing_on_search_changed,
+    wire_media_filter_title_l10n_id, wire_media_on_filters_changed,
+    wire_media_search_placeholder_l10n_id, wire_space_routing_on_search_changed,
+    wire_space_routing_search_placeholder_l10n_id, wire_space_routing_space,
+    wire_space_routing_space_name,
 };
 pub(super) use spaces::{
     wire_blend_colors, wire_color_harmonies, wire_color_to_rgb, wire_composite_over_underlay,

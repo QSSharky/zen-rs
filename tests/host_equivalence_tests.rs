@@ -30,7 +30,7 @@ fn traces_dir() -> PathBuf {
 
 #[test]
 fn recorded_traces_all_match() {
-    // The recorded slice: one hundred ninety-four scenarios — the fixture ninety-six
+    // The recorded slice: two hundred eighteen scenarios — the fixture one hundred twenty
     // (the folders family: depth Q1135 x4 legs, normalize_group_items
     // Q1169, is_inside_collapsed_subfolder Q1192 x5 legs; INTEGRATION-32:
     // resolve_system_accent_color Q2498 x3 fixture legs — the B093
@@ -69,7 +69,16 @@ fn recorded_traces_all_match() {
     // formatUrl Q1620 x3 + visitKey Q1584 + onListScrolledToEnd
     // Q1604 x3 + formatDay Q1619 x2 + tabsByDay Q1607 x2 (the
     // private # route is not probe-reachable — the B244 fixture
-    // precedent) + the oracle
+    // precedent); INTEGRATION-41: the cross-section l10n +
+    // helpers slice x24 fixture legs — the l10n literal SIX-tet
+    // (boosts Q1512 + space-routing Q1684 + media Q1630/Q1631 +
+    // downloads Q1531/Q1532 — the FOURTH-placeholder + odd
+    // «places-search-downloads» witnesses) + boostKey Q1508 x2 +
+    // onRowClick Q1516 x2 (the reads witness) + space Q1690 x2 +
+    // spaceName Q1691 x3 + hasFile Q1546 x2 + isMissing Q1556 x2 +
+    // isPending Q1557 x3 + onDownloadBatchStarting Q1537 x2 (the
+    // probe AS no-dispatch witness) — the private # route is not
+    // probe-reachable (the section-prefix port keys) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -92,8 +101,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        194,
-        "the recorded slice covers one hundred ninety-four scenarios"
+        218,
+        "the recorded slice covers two hundred eighteen scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -116,7 +125,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 194; divergence 0; unsupported 0; total 194"),
+        report.contains("summary: match 218; divergence 0; unsupported 0; total 218"),
         "the summary counts: {report}"
     );
     for spec in &specs {

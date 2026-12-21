@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_boosts_boost_key_empty_id",
+  "port": "boosts_boost_key",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryBoostsSection.mjs:16 (Q1508); the empty-id leg — the template literal rides whatever `id` holds in string form (the recorded domain — no numeric assumption fabricated)",
+  "facts": {},
+  "call": {
+    "boost": {
+      "domain": "example",
+      "id": ""
+    }
+  },
+  "expected": {
+    "result": "example/"
+  }
+}

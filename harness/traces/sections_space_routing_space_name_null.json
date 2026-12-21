@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_space_routing_space_name_null",
+  "port": "space_routing_space_name",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:114-116 (Q1691); the nullish-name leg — the space EXISTS but its name member is null (the :115 nullish chain) -> the EMPTY string",
+  "facts": {},
+  "call": {
+    "open_in": "ws-1",
+    "spaces": [
+      {
+        "uuid": "ws-1",
+        "name": null
+      }
+    ]
+  },
+  "expected": {
+    "result": ""
+  }
+}

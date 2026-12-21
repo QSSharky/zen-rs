@@ -405,6 +405,47 @@ guard-пара onListScrolledToEnd (exhausted / no-query — лимит
 sharp-s (U+00DF) → SS (probe F9) и undefined-аргумент
 withoutClosedId (домен строгого равенства)).
 
+## Срез 15 (INTEGRATION-41): cross-section срез — l10n-литералы + чистые хелперы
+
+Двадцать четыре сценария — ТРЕТИЙ срез library/sections-семьи;
+CROSS-группа четырёх секций: l10n-литеральная SIX-четвёрка (Q1512
+boosts searchPlaceholderL10nId + Q1684 space-routing
+searchPlaceholderL10nId + Q1630/Q1631 media searchPlaceholder/
+filterTitle + Q1531/Q1532 downloads searchPlaceholder/filterTitle),
+шаблонный ключ (Q1508 boostKey), guard-хендлер (Q1516 onRowClick),
+поиск-пара space-routing (Q1690 space + Q1691 spaceName) и
+downloads-предикаты (Q1546 hasFile + Q1556 isMissing + Q1557
+isPending + Q1537 onDownloadBatchStarting). Форма observable:
+результат в одиночку (ZERO-SEAM — форма folders-семьи); нога
+onRowClick ДОПОЛНИТЕЛЬНО едет на READS observable (edit-нога
+пишет row-handle, toggle-нога молчит — probe R7); нога
+onDownloadBatchStarting несёт seam_calls 0 (probe AS — свидетель
+ОТСУТСТВИЯ dispatch, контрастная сестра Q1538).
+
+МАРШРУТ: FIXTURE — геттеры/хендлеры опираются на внутренности
+Lit-элемента (приватные #-члены requestUpdate), браузерный зонд
+до них не достаёт; section-префиксы в port-ключах разводят
+четыре одноимённых search_placeholder_l10n_id + два
+filter_title_l10n_id (попарно РАЗЛИЧные бинарники — probe L2/L3,
+урок B168). Ожидаемые значения сверены по оригиналу (read-only
+oracle-роль): boosts :16 boostKey + :57-59 l10n + :100-106
+onRowClick; space-routing :72-74 l10n + :105-107 space +
+:114-116 spaceName; media :104-106 + :108-110; downloads
+:104-106 + :108-110 + :213-215 + :308-310 + :312-314 + :146-148.
+
+СВИДЕТЕЛИ: попарная РАЗЛИЧимость литералов (четыре placeholder +
+два filter-title — odd «places-search-downloads» вне
+library-префикса); template-literal нога boostKey (domain/id —
+какое бы id ни хранилось, строковая форма едет); строгий uuid
+match space (find ?? null) + nullish-цепочка spaceName (absent
+space ИЛИ null name — обе ноги -> пустая строка); трёх-конъюнкт
+цепочка hasFile (порядок операндов сохранён); disjunct-формы
+isMissing/isPending (первый disjunct short-circuit'ит второй —
+операнд-изоляция); TOTAL-флип in_batch (false->true И true->true —
+идемпотентен) с нулевым счётчиком recorder-действий. Двадцать
+четыре трассы — все hand-fixture; бин 194->218 (+2 inline-теста —
+reads-observable row-click и operand-изоляция isPending).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -440,14 +481,30 @@ withoutClosedId (домен строгого равенства)).
 | folders_update_icon_collapsed_active | update_folder_icon | oracle | match |
 | folders_update_icon_explicit_state | update_folder_icon | oracle | match |
 | folders_update_icon_no_svg | update_folder_icon | oracle | match |
+| sections_boosts_boost_key | boosts_boost_key | hand-fixture | match |
+| sections_boosts_boost_key_empty_id | boosts_boost_key | hand-fixture | match |
 | sections_boosts_dispatch | boosts_on_search_changed | hand-fixture | match |
+| sections_boosts_row_click_disabled | boosts_on_row_click | hand-fixture | match |
+| sections_boosts_row_click_enabled | boosts_on_row_click | hand-fixture | match |
+| sections_boosts_search_placeholder_l10n | boosts_search_placeholder_l10n_id | hand-fixture | match |
 | sections_downloads_batch_ended_flips | downloads_on_download_batch_ended | hand-fixture | match |
 | sections_downloads_batch_ended_idempotent | downloads_on_download_batch_ended | hand-fixture | match |
+| sections_downloads_batch_starting_flip | downloads_on_download_batch_starting | hand-fixture | match |
+| sections_downloads_batch_starting_idempotent | downloads_on_download_batch_starting | hand-fixture | match |
 | sections_downloads_changed_dispatch | downloads_on_download_changed | hand-fixture | match |
+| sections_downloads_filter_title_l10n | downloads_filter_title_l10n_id | hand-fixture | match |
 | sections_downloads_filters_reset_incremented | downloads_on_filters_changed | hand-fixture | match |
 | sections_downloads_filters_reset_twin | downloads_on_filters_changed | hand-fixture | match |
+| sections_downloads_has_file_deleted | downloads_has_file | hand-fixture | match |
+| sections_downloads_has_file_true | downloads_has_file | hand-fixture | match |
+| sections_downloads_is_missing_clean | downloads_is_missing | hand-fixture | match |
+| sections_downloads_is_missing_conjunction | downloads_is_missing | hand-fixture | match |
+| sections_downloads_is_pending_canceled_partial | downloads_is_pending | hand-fixture | match |
+| sections_downloads_is_pending_running | downloads_is_pending | hand-fixture | match |
+| sections_downloads_is_pending_stopped | downloads_is_pending | hand-fixture | match |
 | sections_downloads_schedule_allowed | downloads_schedule_update | hand-fixture | match |
 | sections_downloads_schedule_suppressed | downloads_schedule_update | hand-fixture | match |
+| sections_downloads_search_placeholder_l10n | downloads_search_placeholder_l10n_id | hand-fixture | match |
 | sections_downloads_search_reset_from_50 | downloads_on_search_changed | hand-fixture | match |
 | sections_downloads_search_reset_incremented | downloads_on_search_changed | hand-fixture | match |
 | sections_history_active_days_default | history_active_days_old | hand-fixture | match |
@@ -479,7 +536,15 @@ withoutClosedId (домен строгого равенства)).
 | sections_history_without_url_flat | history_without_url | hand-fixture | match |
 | sections_history_without_url_grouped | history_without_url | hand-fixture | match |
 | sections_media_dispatch | media_on_filters_changed | hand-fixture | match |
+| sections_media_filter_title_l10n | media_filter_title_l10n_id | hand-fixture | match |
+| sections_media_search_placeholder_l10n | media_search_placeholder_l10n_id | hand-fixture | match |
 | sections_space_routing_dispatch | space_routing_on_search_changed | hand-fixture | match |
+| sections_space_routing_search_placeholder_l10n | space_routing_search_placeholder_l10n_id | hand-fixture | match |
+| sections_space_routing_space_hit | space_routing_space | hand-fixture | match |
+| sections_space_routing_space_miss | space_routing_space | hand-fixture | match |
+| sections_space_routing_space_name_hit | space_routing_space_name | hand-fixture | match |
+| sections_space_routing_space_name_miss | space_routing_space_name | hand-fixture | match |
+| sections_space_routing_space_name_null | space_routing_space_name | hand-fixture | match |
 | spaces_blend_half | blend_colors | oracle | match |
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
@@ -604,4 +669,4 @@ withoutClosedId (домен строгого равенства)).
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 194; divergence 0; unsupported 0; total 194
+summary: match 218; divergence 0; unsupported 0; total 218

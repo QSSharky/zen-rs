@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_downloads_has_file_true",
+  "port": "downloads_has_file",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:213-215 (Q1546); the all-true leg — succeeded && !deleted && target.exists (the THREE-conjunct chain, operand order preserved)",
+  "facts": {},
+  "call": {
+    "download": {
+      "succeeded": true,
+      "deleted": false,
+      "target": {
+        "exists": true
+      }
+    }
+  },
+  "expected": {
+    "result": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "scenario": "sections_boosts_row_click_disabled",
+  "port": "boosts_on_row_click",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryBoostsSection.mjs:100-106 (Q1516); the disabled leg (probe R7) — the TOGGLE seam carries NO row (`#toggle(boost)` reads no row); the reads sequence stays EMPTY",
+  "facts": {},
+  "call": {
+    "enabled": false,
+    "row": 42
+  },
+  "expected": {
+    "result": null,
+    "reads": []
+  }
+}

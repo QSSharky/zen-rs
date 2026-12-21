@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_boosts_search_placeholder_l10n",
+  "port": "boosts_search_placeholder_l10n_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryBoostsSection.mjs:57-59 (Q1512); the ZERO-SEAM literal getter — the FIRST of the FOUR same-name placeholders (probe L2 — the canonical name shadow-bound to the boosts module)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": "library-boosts-search-placeholder"
+  }
+}

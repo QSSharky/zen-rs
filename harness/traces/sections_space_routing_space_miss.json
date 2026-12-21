@@ -1,0 +1,23 @@
+{
+  "scenario": "sections_space_routing_space_miss",
+  "port": "space_routing_space",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:105-107 (Q1690); the find MISS — `?? null` answers the JSON null (no candidate carries the uuid)",
+  "facts": {},
+  "call": {
+    "open_in": "ws-9",
+    "spaces": [
+      {
+        "uuid": "ws-1",
+        "name": "Alpha"
+      },
+      {
+        "uuid": "ws-2",
+        "name": "Beta"
+      }
+    ]
+  },
+  "expected": {
+    "result": null
+  }
+}

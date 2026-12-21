@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_downloads_batch_starting_idempotent",
+  "port": "downloads_on_download_batch_starting",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:146-148 (Q1537); probe D1 second combo — from in_batch TRUE (true -> true — idempotent), seam_calls 0 (probe AS)",
+  "facts": {},
+  "call": {
+    "state": {
+      "in_batch": true
+    }
+  },
+  "expected": {
+    "result": {
+      "in_batch": true
+    },
+    "seam_calls": 0
+  }
+}

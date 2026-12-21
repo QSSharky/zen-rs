@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_boosts_row_click_enabled",
+  "port": "boosts_on_row_click",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryBoostsSection.mjs:100-106 (Q1516); the enabled leg (probe R4) — the EDIT seam carries the row handle (the reads observable records it — 42); EXACTLY ONE branch per call",
+  "facts": {},
+  "call": {
+    "enabled": true,
+    "row": 42
+  },
+  "expected": {
+    "result": null,
+    "reads": [
+      42
+    ]
+  }
+}

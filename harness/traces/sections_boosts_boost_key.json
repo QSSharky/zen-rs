@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_boosts_boost_key",
+  "port": "boosts_boost_key",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryBoostsSection.mjs:16 (Q1508); the template literal `${boost.domain}/${boost.id}` — the string key contract",
+  "facts": {},
+  "call": {
+    "boost": {
+      "domain": "github",
+      "id": "zen-browser"
+    }
+  },
+  "expected": {
+    "result": "github/zen-browser"
+  }
+}

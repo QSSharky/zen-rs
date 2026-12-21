@@ -1,0 +1,26 @@
+{
+  "scenario": "sections_space_routing_space_hit",
+  "port": "space_routing_space",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:105-107 (Q1690); the find HIT — the strict uuid match (candidate.uuid === openIn) answers the FOUND carrier's projection",
+  "facts": {},
+  "call": {
+    "open_in": "ws-2",
+    "spaces": [
+      {
+        "uuid": "ws-1",
+        "name": "Alpha"
+      },
+      {
+        "uuid": "ws-2",
+        "name": "Beta"
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "uuid": "ws-2",
+      "name": "Beta"
+    }
+  }
+}

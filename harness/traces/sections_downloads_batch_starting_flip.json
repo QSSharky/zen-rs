@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_downloads_batch_starting_flip",
+  "port": "downloads_on_download_batch_starting",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:146-148 (Q1537); probe D1 — the TOTAL flip from in_batch FALSE (false -> true), NO loaded write, NO dispatch (probe AS — the Q1538 batch-ended contrast sibling: the ending handler dispatches, the starting one does NOT); seam_calls 0",
+  "facts": {},
+  "call": {
+    "state": {
+      "in_batch": false
+    }
+  },
+  "expected": {
+    "result": {
+      "in_batch": true
+    },
+    "seam_calls": 0
+  }
+}

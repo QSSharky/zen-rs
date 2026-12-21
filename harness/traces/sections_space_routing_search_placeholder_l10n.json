@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_space_routing_search_placeholder_l10n",
+  "port": "space_routing_search_placeholder_l10n_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:72-74 (Q1684); the ZERO-SEAM literal getter — the FOURTH of the FOUR same-name placeholders (probe L2 distinctness)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": "library-space-routing-search-placeholder"
+  }
+}

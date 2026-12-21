@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_downloads_is_missing_clean",
+  "port": "downloads_is_missing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:308-310 (Q1556); the clean leg — neither disjunct fires (deleted false, the conjunction false)",
+  "facts": {},
+  "call": {
+    "download": {
+      "succeeded": true,
+      "deleted": false,
+      "target": {
+        "exists": true
+      }
+    }
+  },
+  "expected": {
+    "result": false
+  }
+}

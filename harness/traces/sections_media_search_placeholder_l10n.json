@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_media_search_placeholder_l10n",
+  "port": "media_search_placeholder_l10n_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:104-106 (Q1630); the ZERO-SEAM literal getter — the THIRD of the THREE pairwise-DISTINCT placeholders (probe L3 — the B168 lesson)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": "library-media-search-placeholder"
+  }
+}

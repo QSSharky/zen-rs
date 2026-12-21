@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_downloads_filter_title_l10n",
+  "port": "downloads_filter_title_l10n_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:108-110 (Q1532); the ZERO-SEAM literal getter — the downloads filter-title literal",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": "library-downloads-filter-title"
+  }
+}

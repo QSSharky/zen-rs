@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_downloads_is_pending_running",
+  "port": "downloads_is_pending",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:312-314 (Q1557); the first-disjunct leg — NOT stopped -> TRUE (the !stopped disjunct short-circuits the conjunction)",
+  "facts": {},
+  "call": {
+    "download": {
+      "stopped": false,
+      "canceled": false,
+      "has_partial_data": false
+    }
+  },
+  "expected": {
+    "result": true
+  }
+}

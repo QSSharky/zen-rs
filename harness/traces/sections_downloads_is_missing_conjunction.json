@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_downloads_is_missing_conjunction",
+  "port": "downloads_is_missing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:308-310 (Q1556); the conjunction leg — deleted FALSE but succeeded && !target.exists (the has-file negation, split across the two member domains)",
+  "facts": {},
+  "call": {
+    "download": {
+      "succeeded": true,
+      "deleted": false,
+      "target": {
+        "exists": false
+      }
+    }
+  },
+  "expected": {
+    "result": true
+  }
+}

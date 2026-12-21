@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The LIBRARY/SECTIONS family wirings — TWO slices (the family
+//! The LIBRARY/SECTIONS family wirings — THREE slices (the family
 //! ships ONE wire file).
 //!
 //! The DISPATCH slice (INTEGRATION-39): the section-handler ports
@@ -35,14 +35,29 @@
 //! counts the per-tab seam firings (probe P7 — the seam_calls
 //! observable).
 //!
-//! FIXTURE route (both slices): the handlers ride the Lit-element
-//! internals (requestUpdate / the private #members) and the data
-//! helpers the private #members — the browser probe cannot reach
-//! them; the expected side is verified against the originals
-//! (read-only oracle role: the ZenLibrary*Section.mjs bodies) and
-//! the port mirrors. The dispatch-only legs answer the JSON null
-//! (the JS expression evaluates to undefined — the B177 D2
-//! precedent); the seam_calls observable counts the recorder
+//! The CROSS-SLICE (INTEGRATION-41): the l10n literal set + the
+//! pure cross-section helpers — boosts (Q1512
+//! searchPlaceholderL10nId + Q1508 boostKey + Q1516 onRowClick),
+//! space-routing (Q1684 searchPlaceholderL10nId + Q1690 space +
+//! Q1691 spaceName), media (Q1630 searchPlaceholderL10nId + Q1631
+//! filterTitleL10nId), downloads (Q1531 searchPlaceholderL10nId +
+//! Q1532 filterTitleL10nId + Q1546 hasFile + Q1556 isMissing +
+//! Q1557 isPending + Q1537 onDownloadBatchStarting). The l10n
+//! legs witness the pairwise-DISTINCT literal set (probe L2/L3 —
+//! the FOURTH-placeholder family + the odd «places-search-downloads»
+//! literal); the guard leg rides the reads observable (onRowClick —
+//! the edit leg carries the row handle, the toggle leg carries
+//! NONE — probe R7); the batch-starting leg pins the TOTAL flip
+//! WITHOUT a dispatch (probe AS — the Q1538 contrast sibling).
+//!
+//! FIXTURE route (all three slices): the handlers ride the
+//! Lit-element internals (requestUpdate / the private #members)
+//! and the data helpers the private #members — the browser probe
+//! cannot reach them; the expected side is verified against the
+//! originals (read-only oracle role: the ZenLibrary*Section.mjs
+//! bodies) and the port mirrors. The dispatch-only legs answer the
+//! JSON null (the JS expression evaluates to undefined — the B177
+//! D2 precedent); the seam_calls observable counts the recorder
 //! actions (the accent-slice shape); the state legs pin the TOTAL
 //! transitions (the B177 D1 pure-transition precedent — the
 //! incoming slot is never mutated).
@@ -54,7 +69,7 @@ use crate::zen::library::sections::history;
 use crate::zen::library::sections::media;
 use crate::zen::library::sections::space_routing;
 
-use super::{compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{compare_reads, compare_result, merge_details, verdict, TraceSpec, Verdict};
 
 use serde_json::Value;
 
@@ -601,6 +616,274 @@ pub(in crate::host::equivalence) fn wire_history_tabs_by_day(spec: &TraceSpec) -
     verdict(detail)
 }
 
+// =====================================================================
+// The CROSS-SLICE (INTEGRATION-41) — the l10n literal set + the
+// pure cross-section helpers (boosts/space-routing/media/downloads).
+// Port keys carry the SECTION prefix (the collision convention —
+// the four search_placeholder_l10n_id ports + the two
+// filter_title_l10n_id ports are pairwise-DISTINCT binaries, probe
+// L2/L3 — the B168 lesson).
+// =====================================================================
+
+/// The boosts-section search-placeholder l10n wiring (Q1512 —
+/// ZenLibraryBoostsSection.mjs:57-59): the ZERO-SEAM literal getter
+/// — «library-boosts-search-placeholder» (port-owned VERBATIM; the
+/// FIRST of the FOUR same-name placeholders — probe L2). PURE.
+pub(in crate::host::equivalence) fn wire_boosts_search_placeholder_l10n_id(
+    spec: &TraceSpec,
+) -> Verdict {
+    pure_verdict(
+        spec,
+        serde_json::json!(boosts::search_placeholder_l10n_id()),
+    )
+}
+
+/// The boosts-section boost-key wiring (Q1508 —
+/// ZenLibraryBoostsSection.mjs:16): the template literal
+/// `${boost.domain}/${boost.id}` — the string key contract (whatever
+/// `id` holds, its string form rides — recorded). PURE.
+pub(in crate::host::equivalence) fn wire_boosts_boost_key(spec: &TraceSpec) -> Verdict {
+    let boost = boosts::BoostKeyParts {
+        domain: spec.call["boost"]["domain"]
+            .as_str()
+            .expect("the boosts_boost_key trace carries the boost domain")
+            .to_string(),
+        id: spec.call["boost"]["id"]
+            .as_str()
+            .expect("the boosts_boost_key trace carries the boost id")
+            .to_string(),
+    };
+    pure_verdict(spec, serde_json::json!(boosts::boost_key(&boost)))
+}
+
+/// The boosts-section row-click wiring (Q1516 —
+/// ZenLibraryBoostsSection.mjs:100-106): the truthy-enabled guard —
+/// the EDIT leg carries the row handle (the reads observable
+/// records it), the TOGGLE leg carries NONE (probe R7 — the
+/// `#toggle(boost)` reads no row); EXACTLY ONE branch per call
+/// (probe R4). The row rides GENERIC (u64 — the DOM handle stays
+/// host-side); the result is the JSON null (the JS method returns
+/// undefined — the B177 D2 precedent).
+pub(in crate::host::equivalence) fn wire_boosts_on_row_click(spec: &TraceSpec) -> Verdict {
+    let enabled: bool = serde_json::from_value(spec.call["enabled"].clone())
+        .expect("the boosts_on_row_click trace carries the enabled operand");
+    let row: u64 = serde_json::from_value(spec.call["row"].clone())
+        .expect("the boosts_on_row_click trace carries the row handle");
+    let reads = std::cell::RefCell::new(Vec::<u64>::new());
+    let edit = |handle: u64| reads.borrow_mut().push(handle);
+    let toggle = || {};
+    boosts::on_row_click(enabled, row, edit, toggle);
+    let observed = reads.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_reads(spec.expected.reads.as_ref(), &observed),
+    ]))
+}
+
+/// The space-routing-section search-placeholder l10n wiring (Q1684
+/// — ZenLibrarySpaceRoutingSection.mjs:72-74): the ZERO-SEAM
+/// literal getter — «library-space-routing-search-placeholder»
+/// (the FOURTH of the FOUR same-name placeholders — probe L2; the
+/// canonical name stays shadow-bound to the boosts module — the
+/// full module path is the reached one). PURE.
+pub(in crate::host::equivalence) fn wire_space_routing_search_placeholder_l10n_id(
+    spec: &TraceSpec,
+) -> Verdict {
+    pure_verdict(
+        spec,
+        serde_json::json!(space_routing::search_placeholder_l10n_id()),
+    )
+}
+
+/// Parse a RoutingSpaceParts carrier — {uuid, name} (name rides
+/// null/absent as None — the nullish chain domain, :115).
+fn parse_routing_space(raw: &Value) -> space_routing::RoutingSpaceParts {
+    space_routing::RoutingSpaceParts {
+        uuid: raw["uuid"]
+            .as_str()
+            .expect("the space_routing traces carry the space uuid")
+            .to_string(),
+        name: raw["name"].as_str().map(str::to_string),
+    }
+}
+
+/// Parse the spaces table — the array of RoutingSpaceParts
+/// projections (the section's #spaces member domain).
+fn parse_routing_spaces(raw: &Value) -> Vec<space_routing::RoutingSpaceParts> {
+    raw.as_array()
+        .expect("the space_routing traces ride JSON arrays")
+        .iter()
+        .map(parse_routing_space)
+        .collect()
+}
+
+/// Render a RoutingSpaceParts carrier back to the trace projection.
+fn routing_space_json(space: &space_routing::RoutingSpaceParts) -> Value {
+    serde_json::json!({"uuid": space.uuid, "name": space.name})
+}
+
+/// The space-routing-section space lookup wiring (Q1690 —
+/// ZenLibrarySpaceRoutingSection.mjs:105-107):
+/// `this.#spaces.find(candidate => candidate.uuid === openIn) ??
+/// null` — the STRICT uuid match, the null fallback (the answer is
+/// the FOUND carrier's projection — the minimal-carrier convention).
+/// PURE.
+pub(in crate::host::equivalence) fn wire_space_routing_space(spec: &TraceSpec) -> Verdict {
+    let open_in: String = serde_json::from_value(spec.call["open_in"].clone())
+        .expect("the space_routing_space trace carries the open_in operand");
+    let spaces = parse_routing_spaces(&spec.call["spaces"]);
+    let found = space_routing::space(&open_in, &spaces);
+    let actual = match found {
+        Some(space) => routing_space_json(space),
+        None => Value::Null,
+    };
+    pure_verdict(spec, actual)
+}
+
+/// The space-routing-section space-name wiring (Q1691 —
+/// ZenLibrarySpaceRoutingSection.mjs:114-116):
+/// `this.#space(openIn)?.name ?? ""` — the lookup + the nullish
+/// chain (the ABSENT space OR the null name BOTH answer the EMPTY
+/// string — the ?? fallback). PURE.
+pub(in crate::host::equivalence) fn wire_space_routing_space_name(spec: &TraceSpec) -> Verdict {
+    let open_in: String = serde_json::from_value(spec.call["open_in"].clone())
+        .expect("the space_routing_space_name trace carries the open_in operand");
+    let spaces = parse_routing_spaces(&spec.call["spaces"]);
+    let actual = serde_json::json!(space_routing::space_name(&open_in, &spaces));
+    pure_verdict(spec, actual)
+}
+
+/// The media-section search-placeholder l10n wiring (Q1630 —
+/// ZenLibraryMediaSection.mjs:104-106): the ZERO-SEAM literal
+/// getter — «library-media-search-placeholder» (the THIRD of the
+/// THREE pairwise-DISTINCT placeholders — probe L3; the B168
+/// lesson). PURE.
+pub(in crate::host::equivalence) fn wire_media_search_placeholder_l10n_id(
+    spec: &TraceSpec,
+) -> Verdict {
+    pure_verdict(spec, serde_json::json!(media::search_placeholder_l10n_id()))
+}
+
+/// The media-section filter-title l10n wiring (Q1631 —
+/// ZenLibraryMediaSection.mjs:108-110): the ZERO-SEAM literal
+/// getter — «library-media-filter-title» (DISTINCT from the
+/// downloads same-named port — probe L3 family). PURE.
+pub(in crate::host::equivalence) fn wire_media_filter_title_l10n_id(spec: &TraceSpec) -> Verdict {
+    pure_verdict(spec, serde_json::json!(media::filter_title_l10n_id()))
+}
+
+/// The downloads-section search-placeholder l10n wiring (Q1531 —
+/// ZenLibraryDownloadsSection.mjs:104-106): the ZERO-SEAM literal
+/// getter — «places-search-downloads» — the ODD literal out of the
+/// set (the B168 six-placeholder lesson). PURE.
+pub(in crate::host::equivalence) fn wire_downloads_search_placeholder_l10n_id(
+    spec: &TraceSpec,
+) -> Verdict {
+    pure_verdict(
+        spec,
+        serde_json::json!(downloads::search_placeholder_l10n_id()),
+    )
+}
+
+/// The downloads-section filter-title l10n wiring (Q1532 —
+/// ZenLibraryDownloadsSection.mjs:108-110): the ZERO-SEAM literal
+/// getter — «library-downloads-filter-title». PURE.
+pub(in crate::host::equivalence) fn wire_downloads_filter_title_l10n_id(
+    spec: &TraceSpec,
+) -> Verdict {
+    pure_verdict(spec, serde_json::json!(downloads::filter_title_l10n_id()))
+}
+
+/// Parse a DownloadFileState carrier — {succeeded, deleted,
+/// target: {exists}} (the #hasFile/#isMissing member-selection
+/// surface — the B035 DownloadOpenState precedent; the carriers
+/// lack Deserialize — the manual-construction precedent).
+fn parse_download_file_state(raw: &Value) -> downloads::DownloadFileState {
+    downloads::DownloadFileState {
+        succeeded: raw["succeeded"]
+            .as_bool()
+            .expect("the downloads file traces carry the succeeded operand"),
+        deleted: raw["deleted"]
+            .as_bool()
+            .expect("the downloads file traces carry the deleted operand"),
+        target: downloads::DownloadTargetState {
+            exists: raw["target"]["exists"]
+                .as_bool()
+                .expect("the downloads file traces carry the target.exists operand"),
+        },
+    }
+}
+
+/// The downloads-section has-file wiring (Q1546 —
+/// ZenLibraryDownloadsSection.mjs:213-215):
+/// `download.succeeded && !download.deleted &&
+/// download.target.exists` — the THREE-conjunct chain (the
+/// short-circuit operand order preserved — neither operand carries
+/// an observed side effect). PURE.
+pub(in crate::host::equivalence) fn wire_downloads_has_file(spec: &TraceSpec) -> Verdict {
+    let download = parse_download_file_state(&spec.call["download"]);
+    let actual = serde_json::json!(downloads::has_file(download));
+    pure_verdict(spec, actual)
+}
+
+/// The downloads-section is-missing wiring (Q1556 —
+/// ZenLibraryDownloadsSection.mjs:308-310):
+/// `download.deleted || (download.succeeded &&
+/// !download.target.exists)` — the DISJUNCTION of the deleted flag
+/// and the succeeded-but-absent conjunction (the has-file
+/// negation, split across the two member domains). PURE.
+pub(in crate::host::equivalence) fn wire_downloads_is_missing(spec: &TraceSpec) -> Verdict {
+    let download = parse_download_file_state(&spec.call["download"]);
+    let actual = serde_json::json!(downloads::is_missing(download));
+    pure_verdict(spec, actual)
+}
+
+/// The downloads-section is-pending wiring (Q1557 —
+/// ZenLibraryDownloadsSection.mjs:312-314):
+/// `!download.stopped || (download.canceled &&
+/// download.hasPartialData)` — the NOT-stopped disjunct OR the
+/// canceled-with-partial-data conjunction. PURE.
+pub(in crate::host::equivalence) fn wire_downloads_is_pending(spec: &TraceSpec) -> Verdict {
+    let download = downloads::DownloadProgressState {
+        stopped: spec.call["download"]["stopped"]
+            .as_bool()
+            .expect("the downloads_is_pending trace carries the stopped operand"),
+        canceled: spec.call["download"]["canceled"]
+            .as_bool()
+            .expect("the downloads_is_pending trace carries the canceled operand"),
+        has_partial_data: spec.call["download"]["has_partial_data"]
+            .as_bool()
+            .expect("the downloads_is_pending trace carries the has_partial_data operand"),
+    };
+    let actual = serde_json::json!(downloads::is_pending(download));
+    pure_verdict(spec, actual)
+}
+
+/// The downloads-section batch-starting wiring (Q1537 —
+/// ZenLibraryDownloadsSection.mjs:146-148): `this.#inBatch =
+/// true;` — the TOTAL flip (probe D1: false→true AND true→true —
+/// idempotent), NO loaded write, NO dispatch (probe AS — the
+/// Q1538 batch-ended contrast sibling: the ending handler
+/// dispatches, the starting one does NOT). The B177 D1 pure
+/// transition — the incoming slot is NOT mutated. PURE.
+pub(in crate::host::equivalence) fn wire_downloads_on_download_batch_starting(
+    spec: &TraceSpec,
+) -> Verdict {
+    let in_batch: bool = serde_json::from_value(spec.call["state"]["in_batch"].clone()).expect(
+        "the downloads_on_download_batch_starting trace carries the state.in_batch operand",
+    );
+    let recorder = SectionRecorder::new();
+    let next = downloads::on_download_batch_starting(downloads::DownloadsBatchState { in_batch });
+    let actual = serde_json::json!({"in_batch": next.in_batch});
+    // The recorder witnesses the ABSENCE of a dispatch (probe AS —
+    // the ZERO-action count rides the observable).
+    let detail = merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        seam_count_delta(spec.expected.seam_calls, recorder.actions().len() as u32),
+    ]);
+    verdict(detail)
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
@@ -693,6 +976,46 @@ mod tests {
             "expected": {"result": [[{"day": 1700000000000_i64}, [
                 {"url": "https://b.example/", "closed_id": 5}
             ]]]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_sections_row_click_enabled_verdict() {
+        // The Q1516 enabled leg (probe R4/R7): the EDIT seam
+        // carries the row handle (the reads observable records
+        // it — 7); the toggle leg stays silent (it reads NO row).
+        let raw = serde_json::json!({
+            "scenario": "inline_sections_row_click_enabled",
+            "port": "boosts_on_row_click",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"enabled": true, "row": 7},
+            "expected": {"result": null, "reads": [7]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_sections_is_pending_running_verdict() {
+        // The Q1557 first-disjunct leg: NOT stopped -> TRUE with
+        // every other member false (the !stopped disjunct
+        // short-circuits the conjunction — the operand isolation).
+        let raw = serde_json::json!({
+            "scenario": "inline_sections_is_pending_running",
+            "port": "downloads_is_pending",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"download": {
+                "stopped": false,
+                "canceled": false,
+                "has_partial_data": false
+            }},
+            "expected": {"result": true}
         });
         let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
         assert_eq!(run_spec(&spec), Verdict::Match);
