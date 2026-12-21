@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_get_current_space_container_id_cache_miss",
+  "port": "manager_getters_get_current_space_container_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:433-435 (Q2651 — the cache miss: getActiveWorkspaceFromCache answers null → the field seam NEVER fires (the and_then SKIP — the absent leg is the witness — probe P5c) → the Q2650 fallback 0)",
+  "facts": {},
+  "call": {
+    "active_workspace": null,
+    "container_tab_id": 42
+  },
+  "expected": {
+    "result": 0,
+    "legs": [
+      "get_active_workspace_from_cache"
+    ]
+  }
+}

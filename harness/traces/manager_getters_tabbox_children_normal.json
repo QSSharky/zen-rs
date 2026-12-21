@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_getters_tabbox_children_normal",
+  "port": "manager_getters_tabbox_children",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:320-322 (Q2643 — the normal path: the strip children copy as a PLAIN array (Array.from) — the elements ride VERBATIM in order)",
+  "facts": {},
+  "call": {
+    "strip_children": [
+      10,
+      11,
+      12
+    ]
+  },
+  "expected": {
+    "result": [
+      10,
+      11,
+      12
+    ]
+  }
+}

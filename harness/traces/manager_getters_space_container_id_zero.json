@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_getters_space_container_id_zero",
+  "port": "manager_getters_space_container_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:427-431 (Q2650 — zero IS a number: returned AS-IS (probe P4e witness — the fallback path and the value path coincide at 0)",
+  "facts": {},
+  "call": {
+    "container_tab_id": 0
+  },
+  "expected": {
+    "result": 0
+  }
+}

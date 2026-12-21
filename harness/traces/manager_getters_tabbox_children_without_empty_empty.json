@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_getters_tabbox_children_without_empty_empty",
+  "port": "manager_getters_tabbox_children_without_empty",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:324-328 (Q2644 — the empty input: the filter of [] is [] — ZERO attribute legs fire (the family chain: the input IS the Q2643 getter output — probe P7a)",
+  "facts": {},
+  "call": {
+    "children": [],
+    "attribute_hits": []
+  },
+  "expected": {
+    "result": [],
+    "legs": []
+  }
+}

@@ -112,7 +112,11 @@ use wirings::{
     wire_is_inside, wire_is_mica, wire_lazy_getter_app_content, wire_lazy_getter_toast_container,
     wire_library_ops_restore_window_buttons, wire_library_ops_stop_swipe,
     wire_library_ops_tell_section, wire_library_ops_update_mounted_sections, wire_linear_to_srgb,
-    wire_luminance, wire_media_enable, wire_media_enabled, wire_media_filter_groups,
+    wire_luminance, wire_manager_getters_get_current_essentials_container,
+    wire_manager_getters_get_current_space_container_id,
+    wire_manager_getters_should_animate_essentials, wire_manager_getters_space_container_id,
+    wire_manager_getters_tabbox_children, wire_manager_getters_tabbox_children_without_empty,
+    wire_media_enable, wire_media_enabled, wire_media_filter_groups,
     wire_media_filter_title_l10n_id, wire_media_kind_for, wire_media_on_filters_changed,
     wire_media_preview_fade_out, wire_media_preview_is_open, wire_media_preview_item,
     wire_media_preview_relative_date, wire_media_preview_step, wire_media_query, wire_media_render,
@@ -441,6 +445,20 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "add_swipe_on_swipe_animation_end" => wire_add_swipe_on_swipe_animation_end(spec),
         "add_swipe_after_swipe_action" => wire_add_swipe_after_swipe_action(spec),
         "add_swipe_destroy_element" => wire_add_swipe_destroy_element(spec),
+        "manager_getters_tabbox_children" => wire_manager_getters_tabbox_children(spec),
+        "manager_getters_tabbox_children_without_empty" => {
+            wire_manager_getters_tabbox_children_without_empty(spec)
+        }
+        "manager_getters_should_animate_essentials" => {
+            wire_manager_getters_should_animate_essentials(spec)
+        }
+        "manager_getters_space_container_id" => wire_manager_getters_space_container_id(spec),
+        "manager_getters_get_current_space_container_id" => {
+            wire_manager_getters_get_current_space_container_id(spec)
+        }
+        "manager_getters_get_current_essentials_container" => {
+            wire_manager_getters_get_current_essentials_container(spec)
+        }
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

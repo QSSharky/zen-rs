@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_get_current_space_container_id_full_chain",
+  "port": "manager_getters_get_current_space_container_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:433-435 (Q2651 — the full chain: workspace 30 → field 42 → the Q2650 guard passes → the result IS 42 (probe P5a witness — the composition is the entire body)",
+  "facts": {},
+  "call": {
+    "active_workspace": 30,
+    "container_tab_id": 42
+  },
+  "expected": {
+    "result": 42,
+    "legs": [
+      "get_active_workspace_from_cache",
+      "workspace_container_tab_id:30"
+    ]
+  }
+}

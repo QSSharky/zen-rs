@@ -1306,6 +1306,50 @@ b49 — ожидаемая сторона сверена с телами JS до
 
 Тридцать три трассы — все hand-fixture; бин 678->711.
 
+## Срез 33 (INTEGRATION-59): manager_getters — слайс 1 семьи ZenSpaceManager.mjs (B118-кластер)
+
+Слайс 1 семьи ZenSpaceManager.mjs — B118-ядро аксессоров:
+Q2643 tabboxChildren (:320-322) + Q2644
+tabboxChildrenWithoutEmpty (:324-328) + Q2645
+shouldAnimateEssentials (:330-332) + Q2650 spaceContainerId
+(:427-431) + Q2651 getCurrentSpaceContainerId (:433-435) +
+Q2653 getCurrentEssentialsContainer (:479-481). Хвост семьи
+(state-геттеры, workspace-лупаки, lifecycle & session-restore
+порты manager_getters.rs — 76 портов всего) — слайсы
+ПОСЛЕДУЮЩИЕ. Wirings-файл — spaces.rs (MANAGER-GETTERS
+слайс); путь zen::spaces::manager_getters::* (коллизия имени
+с zen::library glob — урок 79).
+
+Квирки записаны (НЕ починены): tabbox_children —
+optional-цепочка strip (null → undefined children → «|| []»
+пустой массив — P1a/P1b; пустая коллекция — truthy-объект —
+P1d); tabbox_children_without_empty — литерал «zen-empty-tab»
+ЖИВЁТ В ПОРТУ (шов получает его — нога несёт форварднутое
+имя — VERBATIM-пин; P115-прецедент), фильтр — удаление БЕЗ
+перестановки (P2a-P2d), вход — выход Q2643 (цепочка P7a);
+should_animate_essentials — || -короткозамыкание (P3e —
+второй операнд не читается при true-префе), !!-truthiness
+(null / пустая строка → 0 — P3c/P3d); space_container_id — typeof-guard:
+nullish/отсутствующее поле/НЕ-число (строка «5» — P4d;
+Option-носитель сворачивает в None) → 0, ноль — ЧИСЛО
+(P4e — путь fallback и путь значения совпадают);
+get_current_space_container_id — шов поля стреляет ТОЛЬКО
+при наличии workspace (and_then SKIP — отсутствие ноги —
+свидетель, P5c); get_current_essentials_container — секция
+СОЗДАЁТ отсутствующий элемент (результат НИКОГДА не null —
+P6c), generic R инстанцирован как u64-хендл.
+
+Наблюдаемое: результат (массив / bool / u64 / хендл секции) +
+legs-последовательность у шовных портов (нога атрибута несёт
+handle И имя; кэш-шов — без аргумента; field-нога несёт
+хендл workspace; section-нога несёт резолвнутый id).
+Маршрут: hand-fixture — свидетели: серия проб B118 (P1-P7) в
+doc-комментариях портов. Прогон цели до документов —
+расхождений ноль (дисциплина b49 — ожидаемая сторона сверена
+с телами JS до генерации): 727/727 match (2/2).
+
+Шестнадцать трасс — все hand-fixture; бин 711->727.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1431,6 +1475,22 @@ b49 — ожидаемая сторона сверена с телами JS до
 | library_utils_transfer_text_no_progress_speed | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_same_unit | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_split_unit | utils_transfer_text | hand-fixture | match |
+| manager_getters_get_current_essentials_container_full_chain | manager_getters_get_current_essentials_container | hand-fixture | match |
+| manager_getters_get_current_essentials_container_null_container | manager_getters_get_current_essentials_container | hand-fixture | match |
+| manager_getters_get_current_space_container_id_cache_miss | manager_getters_get_current_space_container_id | hand-fixture | match |
+| manager_getters_get_current_space_container_id_field_miss | manager_getters_get_current_space_container_id | hand-fixture | match |
+| manager_getters_get_current_space_container_id_full_chain | manager_getters_get_current_space_container_id | hand-fixture | match |
+| manager_getters_should_animate_essentials_both_false | manager_getters_should_animate_essentials | hand-fixture | match |
+| manager_getters_should_animate_essentials_id_truthy | manager_getters_should_animate_essentials | hand-fixture | match |
+| manager_getters_should_animate_essentials_pref_true | manager_getters_should_animate_essentials | hand-fixture | match |
+| manager_getters_space_container_id_none | manager_getters_space_container_id | hand-fixture | match |
+| manager_getters_space_container_id_number | manager_getters_space_container_id | hand-fixture | match |
+| manager_getters_space_container_id_zero | manager_getters_space_container_id | hand-fixture | match |
+| manager_getters_tabbox_children_empty_collection | manager_getters_tabbox_children | hand-fixture | match |
+| manager_getters_tabbox_children_normal | manager_getters_tabbox_children | hand-fixture | match |
+| manager_getters_tabbox_children_null_strip | manager_getters_tabbox_children | hand-fixture | match |
+| manager_getters_tabbox_children_without_empty_empty | manager_getters_tabbox_children_without_empty | hand-fixture | match |
+| manager_getters_tabbox_children_without_empty_mixed | manager_getters_tabbox_children_without_empty | hand-fixture | match |
 | media_preview_is_open_absent_root | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_disconnected | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_connected | media_preview_is_open | hand-fixture | match |
@@ -2020,4 +2080,4 @@ b49 — ожидаемая сторона сверена с телами JS до
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 711; divergence 0; unsupported 0; total 711
+summary: match 727; divergence 0; unsupported 0; total 727

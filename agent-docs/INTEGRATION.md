@@ -3012,6 +3012,46 @@ NOT_STARTED 1364, итого 2833 (ноль флипов).
 Дальше — INTEGRATION-59: следующая семья каталога слоя 4
 (INTEGRATION.md §2).
 
+Слой 4 — слайс manager_getters 1 (2026-12-21, INTEGRATION-59):
+начало семьи ZenSpaceManager.mjs (91 DONE-порт — крупнейшая
+непокрытая; spaces по каталогу §2 не исчерпан); слайс 1 =
+B118-ядро аксессоров — шесть портов (Q2643/Q2644/Q2645/
+Q2650/Q2651/Q2653; :320-332, :427-435, :479-481); хвост
+семьи (70 портов: state-геттеры, workspace-лупаки, lifecycle
+& session-restore) — слайсы последующие. Wirings-файл
+spaces.rs (MANAGER-GETTERS слайс); шестнадцать трасс
+hand-fixture; бин 711->727; dispatch-арм 263.
+
+СРЕЗ: tabbox_children x3 — optional-цепочка strip (null →
+«|| []» — P1a/P1b; пустая коллекция truthy — P1d; копия
+массива VERBATIM) + tabbox_children_without_empty x2 —
+фильтр «zen-empty-tab» (литерал живёт в порту; нога несёт
+имя — VERBATIM-пин; удаление без перестановки P2a-P2d;
+цепочка P7a) + should_animate_essentials x3 — || -гейт
+(P3e короткое замыкание; !!-truthiness P3c/P3d) +
+space_container_id x3 — typeof-guard (P4d НЕ-число → 0;
+P4e ноль — число, пути совпадают) + get_current_space_container_id
+x3 — шов поля лишь при workspace (and_then SKIP — отсутствие
+ноги свидетель P5c) + get_current_essentials_container x2 —
+делегирование Q2651→Q2650→секция (P6c — результат секции
+никогда не null; generic R = u64-хендл).
+
+Наблюдаемое: результат (массив/bool/u64/хендл) + legs
+(атрибут-нога несёт handle И имя; section-нога — резолвнутый
+id). Свидетели: серия проб B118 (P1-P7) в doc-комментариях
+портов. Прогон цели до документов: расхождений ноль
+(дисциплина b49) — 727/727 match (2/2). Сьёт: итог
+11970/0 — дельта 0 к b58; бинов 1432 (прироста нет). cp —
+свежий замер 84.67% (2248 из 2655; плюс 6 уникальных имён
+wires слайса). Статусы очереди без движений: DONE 1469 /
+NOT_STARTED 1364, итого 2833 (ноль флипов).
+
+Дальше — INTEGRATION-60: слайс 2 семьи ZenSpaceManager
+(state-геттеры manager_getters.rs: is_changing_workspace /
+current_window_is_syncing / workspace_enabled /
+pinned_tabs_container / workspace_element / private_window_or_disabled
+— B119/B122-кластер).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

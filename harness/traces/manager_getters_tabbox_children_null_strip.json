@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_getters_tabbox_children_null_strip",
+  "port": "manager_getters_tabbox_children",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:320-322 (Q2643 — the OPTIONAL-CHAINING fallback: a null/undefined strip yields undefined children and the || [] turns it into the EMPTY array (probe P1a/P1b witness; the carrier carries null = no strip)",
+  "facts": {},
+  "call": {
+    "strip_children": null
+  },
+  "expected": {
+    "result": []
+  }
+}

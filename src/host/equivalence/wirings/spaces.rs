@@ -74,6 +74,7 @@ use crate::zen::spaces::color_conversions::{
     linear_to_srgb, oklab_to_rgb, rgb_to_oklab, srgb_to_linear, to_gamma, to_linear,
 };
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
+use crate::zen::spaces::manager_getters;
 use crate::zen::spaces::media_queries::{is_mica, media_query, MediaQueryList};
 use crate::zen::spaces::picker_actions::{
     editing_workspace_id, handle_panel_close, handle_panel_open, invalidate,
@@ -1470,6 +1471,217 @@ pub(in crate::host::equivalence) fn wire_add_swipe_destroy_element(spec: &TraceS
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --- The SPACES family — MANAGER-GETTERS slice 1 (INTEGRATION-59):
+// --- the ZenSpaceManager.mjs accessor cluster (the B118 core —
+// --- the tabbox children getters, the essentials animation gate,
+// --- the container-id chain and the essentials-section delegation:
+// --- Q2643 tabboxChildren + Q2644 tabboxChildrenWithoutEmpty +
+// --- Q2645 shouldAnimateEssentials + Q2650 spaceContainerId +
+// --- Q2651 getCurrentSpaceContainerId + Q2653
+// --- getCurrentEssentialsContainer). The family tail (the state
+// --- getters, the workspace lookups, the lifecycle &
+// --- session-restore ports of manager_getters.rs) stays for the
+// --- LATER slices of the family. The port module path is
+// --- zen::spaces::manager_getters::* (the canonical name COLLIDES
+// --- with the zen::library glob — lesson 79; the log port carries
+// --- the B121 handle_event precedent). ---
+
+/// The Q2643 tabboxChildren wiring — the OPTIONAL-CHAINING
+/// fallback: a null/undefined strip yields undefined children and
+/// the `|| []` turns it into the EMPTY array (probe P1a/P1b); an
+/// EMPTY children collection is still an object (truthy) —
+/// Array.from of it is [] (P1d); the normal path copies the strip
+/// children as a plain array. Result: the array (the elements ride
+/// VERBATIM). PURE (the carrier is the host-extracted table).
+pub(in crate::host::equivalence) fn wire_manager_getters_tabbox_children(
+    spec: &TraceSpec,
+) -> Verdict {
+    let strip_children: Option<Vec<u64>> =
+        match &spec.call["strip_children"] {
+            Value::Null => None,
+            other => Some(serde_json::from_value(other.clone()).expect(
+                "the manager_getters_tabbox_children traces carry the strip children table",
+            )),
+        };
+    let answer = match &strip_children {
+        Some(children) => manager_getters::tabbox_children(Some(children.as_slice())),
+        None => manager_getters::tabbox_children(None),
+    };
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(answer),
+    )]))
+}
+
+/// The Q2644 tabboxChildrenWithoutEmpty wiring — the strip
+/// children FILTERED by the VERBATIM "zen-empty-tab" attribute (the
+/// attribute-name literal lives IN the port — the seam receives it,
+/// the B115 selector-template precedent; the leg carries the
+/// forwarded name — the VERBATIM pin). The input IS the Q2643
+/// getter's output (the family chain — probe P7a); the filter
+/// semantics: removal WITHOUT reordering (probe P2a-P2d).
+pub(in crate::host::equivalence) fn wire_manager_getters_tabbox_children_without_empty(
+    spec: &TraceSpec,
+) -> Verdict {
+    let children: Vec<u64> = serde_json::from_value(spec.call["children"].clone()).expect(
+        "the manager_getters_tabbox_children_without_empty traces carry the children table",
+    );
+    let attribute_hits: Vec<u64> = serde_json::from_value(spec.call["attribute_hits"].clone())
+        .expect(
+            "the manager_getters_tabbox_children_without_empty traces carry the attribute hits",
+        );
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::tabbox_children_without_empty(&children, |handle, name| {
+        legs.borrow_mut()
+            .push(format!("child_has_attribute:{handle}:{name}"));
+        attribute_hits.contains(&handle)
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2645 shouldAnimateEssentials wiring — the `||` gate: the
+/// bool pref OR the !!truthiness of creatingWorkspaceId (null/""
+/// falsy → 0, a uuid handle → non-zero — probe P3c/P3d); the ||
+/// SHORT-CIRCUITS (P3e — the second operand never read when the
+/// pref is true; the short-circuit rides the host-extracted facts —
+/// the result alone pins the cells). PURE.
+pub(in crate::host::equivalence) fn wire_manager_getters_should_animate_essentials(
+    spec: &TraceSpec,
+) -> Verdict {
+    let container_specific_essentials: bool =
+        serde_json::from_value(spec.call["container_specific_essentials"].clone())
+            .expect("the manager_getters_should_animate_essentials traces carry the pref fact");
+    let creating_workspace_id: u64 =
+        serde_json::from_value(spec.call["creating_workspace_id"].clone())
+            .expect("the manager_getters_should_animate_essentials traces carry the workspace id");
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(manager_getters::should_animate_essentials(
+            container_specific_essentials,
+            creating_workspace_id,
+        )),
+    )]))
+}
+
+/// The Q2650 spaceContainerId wiring — the TYPE GUARD is the body:
+/// a null/undefined workspace (optional chaining), a missing field,
+/// or a NON-number containerTabId (e.g. the string "5" — probe
+/// P4d; the Option carrier folds them onto None) all yield 0; a
+/// number yields ITSELF — including 0 (P4e: 0 is a number — the
+/// fallback path and the value path coincide). PURE.
+pub(in crate::host::equivalence) fn wire_manager_getters_space_container_id(
+    spec: &TraceSpec,
+) -> Verdict {
+    let container_tab_id: Option<u64> = match &spec.call["container_tab_id"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the manager_getters_space_container_id traces carry the container tab id"),
+        ),
+    };
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(manager_getters::space_container_id(container_tab_id)),
+    )]))
+}
+
+/// The Q2651 getCurrentSpaceContainerId wiring — the delegation
+/// chain: the cache lookup (workspace or null — seam A) feeds the
+/// field read (seam B — fires ONLY when the workspace is present;
+/// the and_then SKIP is the leg witness) and the Q2650 port closes
+/// the chain (the composition is the function's entire body —
+/// probe P5a/P5b/P5c). Result: the u64 container id.
+pub(in crate::host::equivalence) fn wire_manager_getters_get_current_space_container_id(
+    spec: &TraceSpec,
+) -> Verdict {
+    let active_workspace: Option<u64> = match &spec.call["active_workspace"] {
+        Value::Null => None,
+        other => Some(serde_json::from_value(other.clone()).expect(
+            "the manager_getters_get_current_space_container_id traces carry the active workspace",
+        )),
+    };
+    let container_tab_id: Option<u64> = match &spec.call["container_tab_id"] {
+        Value::Null => None,
+        other => Some(serde_json::from_value(other.clone()).expect(
+            "the manager_getters_get_current_space_container_id traces carry the container tab id",
+        )),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::get_current_space_container_id(
+        || {
+            legs.borrow_mut()
+                .push(String::from("get_active_workspace_from_cache"));
+            active_workspace
+        },
+        |workspace| {
+            legs.borrow_mut()
+                .push(format!("workspace_container_tab_id:{workspace}"));
+            container_tab_id
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2653 getCurrentEssentialsContainer wiring — the delegation
+/// chain over the Q2651 port (which chains Q2650): the section
+/// lookup seam receives the resolved container id (the leg carries
+/// it) and its answer passes through unchanged (getEssentialsSection
+/// CREATES a missing element — the result is NEVER null — probe
+/// P6c); the wire instantiates the generic R as the u64 handle (the
+/// host picks the representation). Result: the section answer.
+pub(in crate::host::equivalence) fn wire_manager_getters_get_current_essentials_container(
+    spec: &TraceSpec,
+) -> Verdict {
+    let active_workspace: Option<u64> = match &spec.call["active_workspace"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the manager_getters_get_current_essentials_container traces carry the active workspace"),
+        ),
+    };
+    let container_tab_id: Option<u64> = match &spec.call["container_tab_id"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the manager_getters_get_current_essentials_container traces carry the container tab id"),
+        ),
+    };
+    let section_answer: u64 = serde_json::from_value(spec.call["section_answer"].clone()).expect(
+        "the manager_getters_get_current_essentials_container traces carry the section answer",
+    );
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::get_current_essentials_container(
+        || {
+            legs.borrow_mut()
+                .push(String::from("get_active_workspace_from_cache"));
+            active_workspace
+        },
+        |workspace| {
+            legs.borrow_mut()
+                .push(format!("workspace_container_tab_id:{workspace}"));
+            container_tab_id
+        },
+        |id| {
+            legs.borrow_mut()
+                .push(format!("get_essentials_section:{id}"));
+            section_answer
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

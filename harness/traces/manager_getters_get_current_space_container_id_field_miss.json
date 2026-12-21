@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_get_current_space_container_id_field_miss",
+  "port": "manager_getters_get_current_space_container_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:433-435 (Q2651 — the workspace present but the field answer null → the Q2650 fallback 0 (probe P5b witness; both seams fire — the legs carry the forwarded workspace handle)",
+  "facts": {},
+  "call": {
+    "active_workspace": 30,
+    "container_tab_id": null
+  },
+  "expected": {
+    "result": 0,
+    "legs": [
+      "get_active_workspace_from_cache",
+      "workspace_container_tab_id:30"
+    ]
+  }
+}

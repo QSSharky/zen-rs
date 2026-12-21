@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_should_animate_essentials_pref_true",
+  "port": "manager_getters_should_animate_essentials",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:330-332 (Q2645 — the pref-true cell: || SHORT-CIRCUITS (probe P3e — the second operand never read when the pref is true; the carrier fact is 0 — the result alone pins the cell)",
+  "facts": {},
+  "call": {
+    "container_specific_essentials": true,
+    "creating_workspace_id": 0
+  },
+  "expected": {
+    "result": true
+  }
+}

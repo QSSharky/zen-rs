@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_get_current_essentials_container_null_container",
+  "port": "manager_getters_get_current_essentials_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:479-481 (Q2653 — the cache miss: the Q2651 chain falls to 0 → the section leg receives id 0 (the leg carries it — the composition pin Q2650 → Q2651 → Q2653); the answer passes through)",
+  "facts": {},
+  "call": {
+    "active_workspace": null,
+    "container_tab_id": 42,
+    "section_answer": 77
+  },
+  "expected": {
+    "result": 77,
+    "legs": [
+      "get_active_workspace_from_cache",
+      "get_essentials_section:0"
+    ]
+  }
+}

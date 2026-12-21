@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_getters_get_current_essentials_container_full_chain",
+  "port": "manager_getters_get_current_essentials_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:479-481 (Q2653 — the full chain over Q2651 (which chains Q2650): container 42 → getEssentialsSection(42) — the section leg carries the resolved id; the answer passes through unchanged (the section CREATES a missing element — NEVER null — probe P6c)",
+  "facts": {},
+  "call": {
+    "active_workspace": 30,
+    "container_tab_id": 42,
+    "section_answer": 99
+  },
+  "expected": {
+    "result": 99,
+    "legs": [
+      "get_active_workspace_from_cache",
+      "workspace_container_tab_id:30",
+      "get_essentials_section:42"
+    ]
+  }
+}

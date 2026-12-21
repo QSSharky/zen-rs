@@ -272,8 +272,16 @@ fn recorded_traces_all_match() {
     // on_swipe_animation_end x1 + after_swipe_action x2 +
     // destroy_element x2 — the state legs pin the TOTAL
     // transitions; the expected side is verified against the
-    // ZenSpaceAddSwipe.mjs bodies and the port mirrors) + the
-    // oracle
+    // ZenSpaceAddSwipe.mjs bodies and the port mirrors)
+    // + the INTEGRATION-59 manager-getters fixture legs x16 —
+    // the ZenSpaceManager.mjs accessor cluster (the B118 core:
+    // tabbox_children x3 + tabbox_children_without_empty x2 +
+    // should_animate_essentials x3 + space_container_id x3 +
+    // get_current_space_container_id x3 + get_current_essentials_container
+    // x2 — the attribute leg carries the VERBATIM name; the
+    // and_then SKIP is the absent-leg witness; the expected
+    // side is verified against the ZenSpaceManager.mjs bodies
+    // and the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -296,8 +304,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        711,
-        "the recorded slice covers seven hundred eleven scenarios"
+        727,
+        "the recorded slice covers seven hundred twenty-seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -320,7 +328,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 711; divergence 0; unsupported 0; total 711"),
+        report.contains("summary: match 727; divergence 0; unsupported 0; total 727"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_getters_tabbox_children_empty_collection",
+  "port": "manager_getters_tabbox_children",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:320-322 (Q2643 — an EMPTY children collection is still an object (truthy) — Array.from of it is [] (probe P1d witness; the carrier carries the empty table)",
+  "facts": {},
+  "call": {
+    "strip_children": []
+  },
+  "expected": {
+    "result": []
+  }
+}

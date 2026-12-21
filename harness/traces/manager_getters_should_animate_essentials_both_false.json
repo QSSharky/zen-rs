@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_should_animate_essentials_both_false",
+  "port": "manager_getters_should_animate_essentials",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:330-332 (Q2645 — the both-false cell: the pref false AND the id 0 (null / empty-string falsy — probe P3c) → FALSE)",
+  "facts": {},
+  "call": {
+    "container_specific_essentials": false,
+    "creating_workspace_id": 0
+  },
+  "expected": {
+    "result": false
+  }
+}

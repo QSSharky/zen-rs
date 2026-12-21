@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_should_animate_essentials_id_truthy",
+  "port": "manager_getters_should_animate_essentials",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:330-332 (Q2645 — the id-truthy cell: a uuid handle (non-zero — probe P3d) with the pref false → TRUE (the || second operand)",
+  "facts": {},
+  "call": {
+    "container_specific_essentials": false,
+    "creating_workspace_id": 42
+  },
+  "expected": {
+    "result": true
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "scenario": "manager_getters_tabbox_children_without_empty_mixed",
+  "port": "manager_getters_tabbox_children_without_empty",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:324-328 (Q2644 — the filter removes the attributed child WITHOUT reordering (probe P2a-P2d witnesses; the attribute-name literal «zen-empty-tab» lives IN the port — the leg carries the forwarded handle AND name — the VERBATIM pin; the family chain input — P7a)",
+  "facts": {},
+  "call": {
+    "children": [
+      10,
+      11,
+      12,
+      13
+    ],
+    "attribute_hits": [
+      11
+    ]
+  },
+  "expected": {
+    "result": [
+      10,
+      12,
+      13
+    ],
+    "legs": [
+      "child_has_attribute:10:zen-empty-tab",
+      "child_has_attribute:11:zen-empty-tab",
+      "child_has_attribute:12:zen-empty-tab",
+      "child_has_attribute:13:zen-empty-tab"
+    ]
+  }
+}

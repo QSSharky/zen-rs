@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_getters_space_container_id_none",
+  "port": "manager_getters_space_container_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:427-431 (Q2650 — the nullish workspace / missing field / NON-number containerTabId (e.g. the string «5» — probe P4d; the Option carrier folds them onto None) all yield 0 — the typeof-guard fallback)",
+  "facts": {},
+  "call": {
+    "container_tab_id": null
+  },
+  "expected": {
+    "result": 0
+  }
+}

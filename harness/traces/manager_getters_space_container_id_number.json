@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_getters_space_container_id_number",
+  "port": "manager_getters_space_container_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:427-431 (Q2650 — a number containerTabId yields ITSELF — the guard passes)",
+  "facts": {},
+  "call": {
+    "container_tab_id": 42
+  },
+  "expected": {
+    "result": 42
+  }
+}
