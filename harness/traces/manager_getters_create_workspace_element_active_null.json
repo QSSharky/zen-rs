@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_create_workspace_element_active_null",
+  "port": "manager_getters_create_workspace_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:483-490 (Q2654 — the element creation: createXULElement with the VERBATIM tag; the id assignment; the active = true ONLY under the STRICT comparison — on a mismatch or a null active the attribute stays ABSENT (NOT false); «\"\" === \"\"» IS a match; the NULL active workspace: None never equals the string uuid — the active attribute stays ABSENT (P1d — the null/undefined edge)",
+  "facts": {},
+  "call": {
+    "workspace_uuid": "ws-1",
+    "active_workspace": null
+  },
+  "expected": {
+    "result": 42,
+    "legs": [
+      "create_xul_element:zen-workspace",
+      "set_id:42:ws-1"
+    ]
+  }
+}

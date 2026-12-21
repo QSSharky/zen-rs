@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_getters_create_workspace_tabs_section_tabs_null_default",
+  "port": "manager_getters_create_workspace_tabs_section",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:492-499 (Q2655 — the effect ORDER is pinned (P2a: create → getById → append → organize → checkPins); the element via the Q2654 family member (P6a — the id/active legs apply); the selector takes the id WITHOUT the hash (P2b — contrast the Q2543 querySelector); the tabs = [] DEFAULT parameter (P2c)); the NULL tabs (JS undefined): the DEFAULT [] rides the organize leg (P2c — the port's unwrap_or); the leg carries the empty bracket form",
+  "facts": {},
+  "call": {
+    "workspace_uuid": "ws-1",
+    "active_workspace": null,
+    "tabs": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "create_xul_element:zen-workspace",
+      "set_id:42:ws-1",
+      "get_arrowscrollbox:tabbrowser-arrowscrollbox",
+      "append_child:31:42",
+      "organize_tabs:ws-1:42:[]",
+      "check_pins_existence:42"
+    ]
+  }
+}

@@ -3427,9 +3427,47 @@ E0277 (нужна пара ((K1, K2), V)) — map-шаг перед collect.
 имени wires слайса). Очередь: DONE 1469 / NOT_STARTED 1364 —
 движений статусов ноль.
 
-Дальше — INTEGRATION-69: слайс 10 семьи ZenSpaceManager
-(element-генерация manager_getters.rs: create_workspace_element /
-create_workspace_tabs_section / handle_initial_tab).
+Слой 4 — слайс manager_getters 10 (2026-12-21, INTEGRATION-69):
+кластер Q2654/Q2655/Q2689 семьи ZenSpaceManager.mjs
+(element-генерация) — ТРИ порта (create_workspace_element /
+create_workspace_tabs_section / handle_initial_tab; :483-490,
+:492-499, :1175-1186); хвост семьи
+(20 портов: показ табов / прочие) — покроют последующие
+слайсы. Wirings-файл spaces.rs (MANAGER-GETTERS слайс 10);
+двенадцать трасс hand-fixture; бин 891->903; dispatch-арм 313.
+
+СРЕЗ: create_workspace_element x4 — тег «zen-workspace»
+VERBATIM (P1a); active = true ТОЛЬКО под строгим сравнением
+(P1b); при несовпадении или null active атрибут ОТСУТСТВУЕТ, а
+не false (P1c/P1d); пара пустых строк — совпадение (P1e) +
+create_workspace_tabs_section x4 — порядок эффектов запинен
+(P2a: create → getById → append → organize → checkPins);
+селектор без решётки (P2b — контраст с Q2543); tabs = []
+по умолчанию (P2c — null-нога вне скоупа, шов тотальный по
+контракту) + handle_initial_tab x4 — дизъюнктивный гейт
+(P5a/P5b — отсутствие ног и есть свидетель); пустая нога
+помечает и хранит (P5c); НЕпустая нога — поле получает ложное
+значение как есть (P5d/P5e); очистка :1014 — отдельная строка
+(P6d).
+
+Наблюдаемое: результат (хендл-обёртки у element-генерации;
+null у двух void-портов) + legs (нога create_xul_element несёт
+VERBATIM-тег; set_id — обёртку и uuid; get_arrowscrollbox —
+VERBATIM-селектор; organize_tabs — uuid, обёртку и скобочную
+форму табов; set_very_possibly_empty — таб и ложное значение).
+Свидетели: серии проб (пины P1a-P1e / P2a-P2c / P5a-P5e /
+P6a-P6c) в doc-комментариях портов. Премортион-скан (урок
+32) поймал коллизию строки с хвостом Среза 42 — переупаковка
+«расхождение нулевое» ДО записи. Съёт: 11970/0 — дельта к b68
+нулевая; бинов 1432 —
+без изменений. cp — новый замер
+86.55% (2298 из 2655; плюс три имени wires слайса). Очередь:
+DONE 1469 / NOT_STARTED 1364 (движений ноль).
+
+Дальше — INTEGRATION-70: слайс 11 семьи ZenSpaceManager
+(показ табов manager_getters.rs: _should_show_tab /
+should_show_tab_in_current_workspace / tabs_in_containers /
+unpinned_tabs_in_workspace).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

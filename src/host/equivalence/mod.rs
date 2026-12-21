@@ -116,7 +116,9 @@ use wirings::{
     wire_manager_getters_begin_session_restore_fragments,
     wire_manager_getters_can_collect_session_restore_fragments,
     wire_manager_getters_cancel_swipe_animation, wire_manager_getters_change_to_empty_tab,
-    wire_manager_getters_change_workspace_with_id, wire_manager_getters_current_window_is_syncing,
+    wire_manager_getters_change_workspace_with_id, wire_manager_getters_create_workspace_element,
+    wire_manager_getters_create_workspace_tabs_section,
+    wire_manager_getters_current_window_is_syncing,
     wire_manager_getters_delete_workspace_owned_tabs, wire_manager_getters_find_tab_to_blur,
     wire_manager_getters_finish_switch_animations, wire_manager_getters_fix_ctrl_tab_behavior,
     wire_manager_getters_fix_indicators_names, wire_manager_getters_get_active_workspace,
@@ -124,7 +126,7 @@ use wirings::{
     wire_manager_getters_get_current_space_container_id, wire_manager_getters_get_folder_root,
     wire_manager_getters_get_session_restore_fragment, wire_manager_getters_get_workspace_from_id,
     wire_manager_getters_get_workspace_icon, wire_manager_getters_get_workspaces,
-    wire_manager_getters_get_workspaces_for_session_store,
+    wire_manager_getters_get_workspaces_for_session_store, wire_manager_getters_handle_initial_tab,
     wire_manager_getters_handle_tab_before_remove, wire_manager_getters_hovering_sidebar,
     wire_manager_getters_initialize_empty_tab,
     wire_manager_getters_initialize_workspace_navigation,
@@ -571,6 +573,13 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
             wire_manager_getters_unload_all_other_workspaces(spec)
         }
         "manager_getters_save_workspace" => wire_manager_getters_save_workspace(spec),
+        "manager_getters_create_workspace_element" => {
+            wire_manager_getters_create_workspace_element(spec)
+        }
+        "manager_getters_create_workspace_tabs_section" => {
+            wire_manager_getters_create_workspace_tabs_section(spec)
+        }
+        "manager_getters_handle_initial_tab" => wire_manager_getters_handle_initial_tab(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

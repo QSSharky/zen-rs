@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_handle_initial_tab_testing_guard_early_return",
+  "port": "manager_getters_handle_initial_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1175-1186 (Q2689 — the DISJUNCTION guard (testingEnabled || !workspaceEnabled → early return — P5a/P5b); the isEmpty leg marks _markedForReplacement + stores _tabToRemoveForEmpty (P5c); the else leg stores _initialTab and sets _veryPossiblyEmpty = isEmpty — THE QUIRK: inside the else leg isEmpty is FALSY, so the field receives the falsy value as-is (P5d/P5e)); the TESTING guard (P5a): the || first leg TRUE → the early return — ZERO store legs (the absence IS the witness)",
+  "facts": {},
+  "call": {
+    "tab": 21,
+    "is_empty": false,
+    "testing_enabled": true,
+    "workspace_enabled": true
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

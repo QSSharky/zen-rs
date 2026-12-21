@@ -1736,6 +1736,43 @@ propagate-нога без аргументов). Маршрут: hand-fixture;
 
 Двадцать семь трасс — все hand-fixture; бин 864->891.
 
+## Срез 43 (INTEGRATION-69): manager_getters — слайс 10 семьи ZenSpaceManager.mjs (element-генерация, кластер Q2654/Q2655/Q2689)
+
+Кластер element-генерации слайса 10 — Q2654
+createWorkspaceElement (:483-490), Q2655 createWorkspaceTabsSection
+(:492-499) и Q2689 handleInitialTab (:1175-1186). Остаток
+семьи покрывают слайсы 11 и далее.
+
+Квирки записаны (НЕ починены): create_workspace_element — тег
+«zen-workspace» VERBATIM (P1a); id-присвоение (P1a); active =
+true ТОЛЬКО под строгим сравнением с activeWorkspace (P1b); при
+несовпадении или null active атрибут остаётся ОТСУТСТВУЮЩИМ, а
+не false (P1c/P1d); пара пустых строк «» === «» — это
+совпадение (P1e). create_workspace_tabs_section — порядок
+эффектов запинен (P2a: create → getById → append → organize →
+checkPins); делегирование Q2654 (P6a — id/active-ноги
+применимы); селектор принимает id БЕЗ решётки (P2b — контраст
+с Q2543 querySelector); параметр tabs = [] по умолчанию
+(P2c — null-нога getElementById вне скоупа — шов тотальный по
+контракту). handle_initial_tab — дизъюнктивный гейт
+testingEnabled || !workspaceEnabled (P5a/P5b — отсутствие ног
+и есть свидетель); пустая нога помечает и хранит (P5c);
+НЕпустая нога — КВИРК: поле _veryPossiblyEmpty принимает
+ложное значение как есть (P5d/P5e); очистка (:1014 — отдельная
+строка) удаляет оба поля позже (P6d).
+
+Наблюдаемое: результат (хендл-обёртки у create_workspace_element;
+null у двух void-портов) + legs (нога create_xul_element несёт
+VERBATIM-тег; set_id — обёртку и uuid; get_arrowscrollbox —
+VERBATIM-селектор; organize_tabs — uuid, обёртку и скобочную
+форму табов; set_very_possibly_empty — таб и ложное значение).
+Маршрут: hand-fixture; свидетели — серии проб (пины P1a-P1e /
+P2a-P2c / P5a-P5e / P6a-P6c) в doc-комментариях портов;
+целевой прогон ПЕРЕД документами — расхождение нулевое
+(дисциплина b49): 903/903 match (2/2).
+
+Двенадцать трасс — все hand-fixture; бин 891->903.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1876,6 +1913,14 @@ propagate-нога без аргументов). Маршрут: hand-fixture;
 | manager_getters_change_workspace_with_id_hit_no_args | manager_getters_change_workspace_with_id | hand-fixture | match |
 | manager_getters_change_workspace_with_id_hit_with_args | manager_getters_change_workspace_with_id | hand-fixture | match |
 | manager_getters_change_workspace_with_id_miss_pass_through | manager_getters_change_workspace_with_id | hand-fixture | match |
+| manager_getters_create_workspace_element_active_match | manager_getters_create_workspace_element | hand-fixture | match |
+| manager_getters_create_workspace_element_active_mismatch | manager_getters_create_workspace_element | hand-fixture | match |
+| manager_getters_create_workspace_element_active_null | manager_getters_create_workspace_element | hand-fixture | match |
+| manager_getters_create_workspace_element_empty_string_match | manager_getters_create_workspace_element | hand-fixture | match |
+| manager_getters_create_workspace_tabs_section_active_match_with_tabs | manager_getters_create_workspace_tabs_section | hand-fixture | match |
+| manager_getters_create_workspace_tabs_section_active_mismatch | manager_getters_create_workspace_tabs_section | hand-fixture | match |
+| manager_getters_create_workspace_tabs_section_active_null | manager_getters_create_workspace_tabs_section | hand-fixture | match |
+| manager_getters_create_workspace_tabs_section_tabs_null_default | manager_getters_create_workspace_tabs_section | hand-fixture | match |
 | manager_getters_current_window_is_syncing_all_good | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_flag_case_strict | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_flag_unsynced | manager_getters_current_window_is_syncing | hand-fixture | match |
@@ -1927,6 +1972,10 @@ propagate-нога без аргументов). Маршрут: hand-fixture;
 | manager_getters_get_workspaces_for_session_store_element_absent | manager_getters_get_workspaces_for_session_store | hand-fixture | match |
 | manager_getters_get_workspaces_for_session_store_empty_cache | manager_getters_get_workspaces_for_session_store | hand-fixture | match |
 | manager_getters_get_workspaces_lie_to_me | manager_getters_get_workspaces | hand-fixture | match |
+| manager_getters_handle_initial_tab_disabled_guard_early_return | manager_getters_handle_initial_tab | hand-fixture | match |
+| manager_getters_handle_initial_tab_empty_leg_marks | manager_getters_handle_initial_tab | hand-fixture | match |
+| manager_getters_handle_initial_tab_nonempty_leg_stores_false | manager_getters_handle_initial_tab | hand-fixture | match |
+| manager_getters_handle_initial_tab_testing_guard_early_return | manager_getters_handle_initial_tab | hand-fixture | match |
 | manager_getters_handle_tab_before_remove_element_absent | manager_getters_handle_tab_before_remove | hand-fixture | match |
 | manager_getters_handle_tab_before_remove_guard_closing | manager_getters_handle_tab_before_remove | hand-fixture | match |
 | manager_getters_handle_tab_before_remove_guard_enabled | manager_getters_handle_tab_before_remove | hand-fixture | match |
@@ -2630,4 +2679,4 @@ propagate-нога без аргументов). Маршрут: hand-fixture;
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 891; divergence 0; unsupported 0; total 891
+summary: match 903; divergence 0; unsupported 0; total 903

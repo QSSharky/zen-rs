@@ -3665,6 +3665,174 @@ pub(in crate::host::equivalence) fn wire_manager_getters_save_workspace(
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 10 (INTEGRATION-69):
+// --- the element-generation cluster of the ZenSpaceManager.mjs
+// --- family — Q2654 createWorkspaceElement + Q2655
+// --- createWorkspaceTabsSection + Q2689 handleInitialTab. The
+// --- slices 11+ stay for the family tail (the remaining ports). ---
+
+/// The Q2654 createWorkspaceElement wiring — the workspace
+/// element creation: the create_xul_element leg carries the
+/// VERBATIM tag (probe P1a); the set_id leg carries the wrapper
+/// handle AND the uuid; the set_active leg fires ONLY under the
+/// STRICT comparison (P1b — on a mismatch or a null active the
+/// attribute stays ABSENT, NOT false — P1c/P1d; the «» === «»
+/// pair IS a match — P1e). The wire mints the wrapper handle
+/// (42 — the fixture pins it). Result: the wrapper handle.
+pub(in crate::host::equivalence) fn wire_manager_getters_create_workspace_element(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace_uuid: String = serde_json::from_value(spec.call["workspace_uuid"].clone())
+        .expect("the create_workspace_element traces carry the workspace uuid");
+    let active_workspace: Option<String> = serde_json::from_value(
+        spec.call["active_workspace"].clone(),
+    )
+    .expect("the create_workspace_element traces carry the active workspace (null = absent)");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::create_workspace_element(
+        &workspace_uuid,
+        active_workspace.as_deref(),
+        |tag| {
+            legs.borrow_mut().push(format!("create_xul_element:{tag}"));
+            42
+        },
+        |wrapper, uuid| {
+            legs.borrow_mut().push(format!("set_id:{wrapper}:{uuid}"));
+        },
+        |wrapper| {
+            legs.borrow_mut().push(format!("set_active:{wrapper}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2655 createWorkspaceTabsSection wiring — the tabs-section
+/// creation: the delegated element creation (the P6a id/active
+/// legs apply); the get_arrowscrollbox leg carries the VERBATIM
+/// selector WITHOUT the hash (P2b — contrast the Q2543
+/// querySelector); the append_child leg carries the box AND the
+/// wrapper; the organize_tabs leg carries the uuid, the wrapper
+/// AND the bracket tab form (the NULL tabs ride the DEFAULT []
+/// — P2c); the check_pins_existence leg closes the P2a order.
+/// The wire mints the wrapper handle (42) and the box handle
+/// (31). NO return (D2). Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_create_workspace_tabs_section(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace_uuid: String = serde_json::from_value(spec.call["workspace_uuid"].clone())
+        .expect("the create_workspace_tabs_section traces carry the workspace uuid");
+    let active_workspace: Option<String> = serde_json::from_value(
+        spec.call["active_workspace"].clone(),
+    )
+    .expect("the create_workspace_tabs_section traces carry the active workspace (null = absent)");
+    let tabs: Option<Vec<u64>> = serde_json::from_value(spec.call["tabs"].clone()).expect(
+        "the create_workspace_tabs_section traces carry the tabs table (null = the default)",
+    );
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::create_workspace_tabs_section(
+        &workspace_uuid,
+        active_workspace.as_deref(),
+        tabs.as_deref(),
+        |tag| {
+            legs.borrow_mut().push(format!("create_xul_element:{tag}"));
+            42
+        },
+        |wrapper, uuid| {
+            legs.borrow_mut().push(format!("set_id:{wrapper}:{uuid}"));
+        },
+        |wrapper| {
+            legs.borrow_mut().push(format!("set_active:{wrapper}"));
+        },
+        |selector| {
+            legs.borrow_mut()
+                .push(format!("get_arrowscrollbox:{selector}"));
+            31
+        },
+        |box_handle, wrapper| {
+            legs.borrow_mut()
+                .push(format!("append_child:{box_handle}:{wrapper}"));
+        },
+        |uuid, wrapper, tab_slice| {
+            legs.borrow_mut().push(format!(
+                "organize_tabs:{uuid}:{wrapper}:{}",
+                if tab_slice.is_empty() {
+                    String::from("[]")
+                } else {
+                    format!(
+                        "[{}]",
+                        tab_slice
+                            .iter()
+                            .map(|handle| handle.to_string())
+                            .collect::<Vec<_>>()
+                            .join(",")
+                    )
+                }
+            ));
+        },
+        |wrapper| {
+            legs.borrow_mut()
+                .push(format!("check_pins_existence:{wrapper}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2689 handleInitialTab wiring — the initial-tab marking:
+/// the DISJUNCTION guard (testingEnabled || !workspaceEnabled →
+/// the early return — the ABSENCE of every store leg IS the
+/// witness — P5a/P5b); the isEmpty leg fires the mark + the
+/// store (P5c); the else leg fires the store + the property
+/// write — the leg carries the FALSY value as-is (the P5d/P5e
+/// quirk — the field receives the falsy value). NO return (D2).
+/// Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_handle_initial_tab(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tab: u64 = serde_json::from_value(spec.call["tab"].clone())
+        .expect("the handle_initial_tab traces carry the tab handle");
+    let is_empty: bool = serde_json::from_value(spec.call["is_empty"].clone())
+        .expect("the handle_initial_tab traces carry the empty fact");
+    let testing_enabled: bool = serde_json::from_value(spec.call["testing_enabled"].clone())
+        .expect("the handle_initial_tab traces carry the testing fact");
+    let workspace_enabled: bool = serde_json::from_value(spec.call["workspace_enabled"].clone())
+        .expect("the handle_initial_tab traces carry the workspace fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::handle_initial_tab(
+        tab,
+        is_empty,
+        testing_enabled,
+        workspace_enabled,
+        |handle| {
+            legs.borrow_mut()
+                .push(format!("mark_for_replacement:{handle}"));
+        },
+        |handle| {
+            legs.borrow_mut()
+                .push(format!("set_tab_to_remove_for_empty:{handle}"));
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("set_initial_tab:{handle}"));
+        },
+        |handle, value| {
+            legs.borrow_mut()
+                .push(format!("set_very_possibly_empty:{handle}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

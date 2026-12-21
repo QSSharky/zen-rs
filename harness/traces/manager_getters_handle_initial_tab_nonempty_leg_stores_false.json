@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_getters_handle_initial_tab_nonempty_leg_stores_false",
+  "port": "manager_getters_handle_initial_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1175-1186 (Q2689 — the DISJUNCTION guard (testingEnabled || !workspaceEnabled → early return — P5a/P5b); the isEmpty leg marks _markedForReplacement + stores _tabToRemoveForEmpty (P5c); the else leg stores _initialTab and sets _veryPossiblyEmpty = isEmpty — THE QUIRK: inside the else leg isEmpty is FALSY, so the field receives the falsy value as-is (P5d/P5e)); the NON-EMPTY leg (P5d/P5e — THE QUIRK): the store + the property write fire; the _veryPossiblyEmpty leg carries the FALSY value as-is (the field receives false — the port's bool domain collapses it)",
+  "facts": {},
+  "call": {
+    "tab": 21,
+    "is_empty": false,
+    "testing_enabled": false,
+    "workspace_enabled": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_initial_tab:21",
+      "set_very_possibly_empty:21:false"
+    ]
+  }
+}

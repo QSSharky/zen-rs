@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_create_workspace_element_empty_string_match",
+  "port": "manager_getters_create_workspace_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:483-490 (Q2654 — the element creation: createXULElement with the VERBATIM tag; the id assignment; the active = true ONLY under the STRICT comparison — on a mismatch or a null active the attribute stays ABSENT (NOT false); «\"\" === \"\"» IS a match; the EMPTY-STRING match: «\"\" === \"\"» IS a match — the set_active leg FIRES (P1e — the falsy-pair edge; the strict comparison does not skip falsy)",
+  "facts": {},
+  "call": {
+    "workspace_uuid": "",
+    "active_workspace": ""
+  },
+  "expected": {
+    "result": 42,
+    "legs": [
+      "create_xul_element:zen-workspace",
+      "set_id:42:",
+      "set_active:42"
+    ]
+  }
+}
