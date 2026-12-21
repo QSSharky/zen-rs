@@ -1,0 +1,21 @@
+{
+  "scenario": "widget_is_from_little_window_weakset_hit",
+  "port": "widget_is_from_little_window",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:45-55 (Q1460; the doc marker matches); the WEAKSET-HIT leg \u2014 the short-circuit answers true and the add leg does NOT fire (the membership already recorded)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "source_browsing_context_id": null,
+    "weakset_has_answer": true,
+    "context_answer": null,
+    "top_chrome_window_answer": null,
+    "little_window_flag_answer": false
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "weakset_has:7"
+    ]
+  }
+}

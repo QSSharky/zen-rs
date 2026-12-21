@@ -1,0 +1,19 @@
+{
+  "scenario": "widget_toggle_open_when_done_from_false",
+  "port": "widget_toggle_open_when_done",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:346-350 (Q1479); the false-start leg \u2014 the NEGATION rides BOTH writes (the readback of the just-written value \u2014 the SAME bool) and the update_list leg fires LAST",
+  "facts": {},
+  "call": {
+    "launch_when_succeeded": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "read_launch_when_succeeded",
+      "write_launch_when_succeeded:true",
+      "write_launched_from_panel:true",
+      "update_list"
+    ]
+  }
+}

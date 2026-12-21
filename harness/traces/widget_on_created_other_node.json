@@ -1,0 +1,17 @@
+{
+  "scenario": "widget_on_created_other_node",
+  "port": "widget_on_created",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:783-785 (Q1504; the FILE marker says Q1128 but the QUEUE canon says Q1504 \u2014 the recorded discrepancy class); the second node \u2014 the same shape with different operands (the carrier projection witnesses both members)",
+  "facts": {},
+  "call": {
+    "owner_document": 9,
+    "identity": 11
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set:9|11"
+    ]
+  }
+}

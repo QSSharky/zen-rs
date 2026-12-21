@@ -1,0 +1,19 @@
+{
+  "scenario": "widget_on_destroyed_present",
+  "port": "widget_on_destroyed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:787-790 (Q1505; the :203 marker block); the stack-present leg \u2014 destroy fires BETWEEN the get and the delete legs; the delete is UNCONDITIONAL",
+  "facts": {},
+  "call": {
+    "document": 7,
+    "stack_answer": 42
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "stacks_get:7",
+      "destroy:42",
+      "stacks_delete:7"
+    ]
+  }
+}

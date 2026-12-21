@@ -1,0 +1,19 @@
+{
+  "scenario": "widget_toggle_open_when_done_from_true",
+  "port": "widget_toggle_open_when_done",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:346-350 (Q1479); the true-start leg \u2014 the negation rides false through both writes",
+  "facts": {},
+  "call": {
+    "launch_when_succeeded": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "read_launch_when_succeeded",
+      "write_launch_when_succeeded:false",
+      "write_launched_from_panel:false",
+      "update_list"
+    ]
+  }
+}

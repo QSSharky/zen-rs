@@ -1,0 +1,29 @@
+{
+  "scenario": "widget_on_download_added_push",
+  "port": "widget_on_download_added",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:494-508 (Q1489); the push leg \u2014 the falsy insertBefore domain (None) rides the index -1 (the push branch); the not-loaded flag keeps the recent member",
+  "facts": {},
+  "call": {
+    "downloads": [
+      1
+    ],
+    "download": 2,
+    "insert_before": null,
+    "loaded": false,
+    "recent_new_download": false,
+    "little_window": false
+  },
+  "expected": {
+    "result": {
+      "downloads": [
+        1,
+        2
+      ],
+      "recent_new_download": false
+    },
+    "legs": [
+      "update"
+    ]
+  }
+}

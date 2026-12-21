@@ -1,0 +1,20 @@
+{
+  "scenario": "widget_preview_url_hit",
+  "port": "widget_preview_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:580-586 (Q1497; the B208 marker block); the HIT leg \u2014 the thumbnail guard passes and the recorded toFileURI answers (both legs witness the path argument)",
+  "facts": {},
+  "call": {
+    "succeeded": true,
+    "target_path": "/home/u/a.png",
+    "can_draw_answer": true,
+    "to_file_uri_answer": "file:///home/u/a.png"
+  },
+  "expected": {
+    "result": "file:///home/u/a.png",
+    "legs": [
+      "can_draw_thumbnail:/home/u/a.png",
+      "to_file_uri:/home/u/a.png"
+    ]
+  }
+}

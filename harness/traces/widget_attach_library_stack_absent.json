@@ -1,0 +1,18 @@
+{
+  "scenario": "widget_attach_library_stack_absent",
+  "port": "widget_attach_library",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:792-794 (Q1506; the FILE marker says Q1130 but the QUEUE canon says Q1506 \u2014 the recorded discrepancy class; the small class-method canon js:542 (the QUEUE Q1493 row) is the DEFERRED twin (the :203 note)); the stack-absent leg \u2014 the `?.` skips the dispatch (only the get leg rides)",
+  "facts": {},
+  "call": {
+    "owner_document": 7,
+    "identity": 42,
+    "stack_answer": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get:7"
+    ]
+  }
+}

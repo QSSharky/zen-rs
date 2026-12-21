@@ -2498,12 +2498,76 @@ family-local pure_verdict уникального счёта не добавля�
 host_equivalence_tests 2/2; deepscan docs+files+все-27-
 трассам — чист.
 
-Дальше — INTEGRATION-50: widget-слайс B (ACTION-хвост —
-около 12 юнитов: семь швов isFromLittleWindow + on_created/
-on_destroyed/attach/detach/on_download_changed/removed/added/
-update_badge_showing/toggle_open_when_done/preview_url/
-cancel_download + атрибуционная oddity on_download_batch_ended
-Q1488 — заметка :203 файла).
+Слой 4 — widget-семья, слайс B (2026-12-21, INTEGRATION-50):
+ACTION-хвост widget-семьи — тринадцать портов; ВТОРОЙ слайс
+wirings-файла widget.rs. ПОСЛЕ ЭТОГО БАТЧА ВСЕ DONE-каноны
+widget-семьи покрыты wire-строками (семья закрыта по всем DONE-канонам):
+двенадцать слайса A (ключи widget_*) + тринадцать слайса B +
+два занятых твина (hasFile/isPending — ключи downloads_has_file/
+downloads_is_pending семьи library_sections).
+
+СРЕЗ: ACTION-хвост — Q1504 onCreated + Q1505 onDestroyed +
+Q1506 attachLibrary + Q1507 detachLibrary + Q1490
+onDownloadChanged + Q1491 onDownloadRemoved + Q1489
+onDownloadAdded + Q1486 updateBadgeShowing + Q1479
+toggleOpenWhenDone + Q1497 previewUrl + Q1460
+isFromLittleWindow (пять швов) + Q1477 cancelDownload (пять
+швов, B193-заметка promise-chain) + onDownloadBatchEnded
+(oddity Q1488).
+
+КОД: wirings/widget.rs — второй слайс (doc + 13 wires;
+ключи widget_*). Carrier-структуры вручную (LibraryWidgetNode/
+LibraryElement/BatchEndState/DownloadAddedState/
+DownloadRemovedState — прецедент batch-39). Сигнатурная
+ловушка: шов get attach/detach — &dyn Fn(u64) ->
+Option<DownloadStack> (НЕ u64) — компилятор поймал до
+документов. Швы: все 13 портов — ЛОКАЛЬНЫЙ RefCell-лог
+(generic/&dyn-форма — прецедент b47 ГЛАВНЫЙ ПРИЁМ);
+thread_local не потребовался (FN POINTER-форма только в
+слайсе A). wirings/mod.rs — реэкспорт 13 имён;
+equivalence/mod.rs — импорт + 13 dispatch-армов (159 всего).
+УРОК регистрации: пропуск имени в реэкспорт+импорт (два
+блоки) пойман компилятором E0425 до документов.
+
+РАСХОЖДЕНИЯ ЗАПИСАНЫ: маркеры файла Q1124/Q1128/Q1130/
+Q1131 против канона очереди Q1490/Q1504/Q1506/Q1507 (класс
+b45); атрибуционная oddity Q1488 (канон занят твин
+downloads-section js:150-154 / очередь Q1538 — заметка :203
+файла); DEFERRED класс-методные каноны js:542/547 (очередь
+Q1493/Q1494 — NOT_STARTED, слой 5). Маркеры остальных
+портов совпадают (Q1460/Q1486/Q1491/Q1497) либо отсутствуют
+(Q1479/Q1489); Q1477 записан в заметке B208 как DEFERRED
+(позиция очереди), порт существует и заведён.
+
+Оригиналы сверены (oracle-роль read-only): :45-55 + :321-329
++ :346-350 + :475-480 + :488-524 + :542-552 + :580-586 +
+:783-798. Свидетели: архивы, заметка B193, маркер-блок B208.
+Маршрут: hand-fixture — приватные #members за Lit-элементом;
+браузерная проба сюда недостижима.
+
+Observable: результат и legs на швах — конвенция library-
+семьи ПОВТОРНО; UNIT-порты отвечают null (дисциплина
+B177 D2 — восемь UNIT-портов слайса). Заслуживает внимания:
+домен falsy insertBefore (None и 0 — ветка push); ZERO-guard
+отмены (falsy-download — нулевой хендл); БЕЗУСЛОВНЫЙ delete
+onDestroyed; шорткат weakset-hit (нога add не срабатывает).
+Трассы: 34 hand-fixture; бин 409->443; пины обновлены —
+целевой прогон НОЛЬ дивергенций (2/2, 443/443 match).
+Сьёт — итог 11970/0 (+0 inline), бинов 1432. cp —
+СВЕЖИЙ замер 80.68% (2142/2655; +13 уникальных имён —
+тринадцать wires). md5 очереди фиксируется прогоном аудита;
+статусы без движений (DONE 1469 / NS 1364 из 2833, ноль
+флипов).
+
+Борд гейтов батча: quick, парный аудит A==B, сеть, дубли,
+оригиналы, зависимости, прогресс 80.68%; именной бин
+host_equivalence_tests 2/2; deepscan docs+files+все
+тридцать четыре трассы — чист.
+
+Дальше — INTEGRATION-51: скан очереди на DONE-юниты без
+wire-строки за пределами library-каталога (следующая семья
+слоя 4); widget-семья закрыта по всем DONE-канонам этим
+батчем.
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

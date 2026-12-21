@@ -1,0 +1,17 @@
+{
+  "scenario": "widget_update_badge_showing_pending",
+  "port": "widget_update_badge_showing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:475-480 (Q1486; the :203 marker block); the pending leg \u2014 the isPending member alone pulls the true",
+  "facts": {},
+  "call": {
+    "is_pending": true,
+    "recent_new_download": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "toggle_attribute:zen-library-badge|true"
+    ]
+  }
+}

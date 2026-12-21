@@ -1,0 +1,18 @@
+{
+  "scenario": "widget_on_destroyed_absent",
+  "port": "widget_on_destroyed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:787-790 (Q1505; the :203 marker block); the stack-absent leg \u2014 the `?.` skips the destroy but the delete STILL fires (the map entry goes away regardless)",
+  "facts": {},
+  "call": {
+    "document": 7,
+    "stack_answer": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "stacks_get:7",
+      "stacks_delete:7"
+    ]
+  }
+}

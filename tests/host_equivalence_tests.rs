@@ -154,6 +154,20 @@ fn recorded_traces_all_match() {
     // Q1417/Q1437 vs QUEUE-canon Q1464/Q1465/Q1487/Q1478/Q1499
     // recorded (the b45 class reused); the expected side is
     // verified against the ZenLibraryWidget.sys.mjs bodies and
+    // the port mirrors); INTEGRATION-50: the widget slice B x34
+    // fixture legs — the widget ACTION tail: onCreated Q1504 x2
+    // + onDestroyed Q1505 x2 + attachLibrary Q1506 x2 +
+    // detachLibrary Q1507 x2 + onDownloadChanged Q1490 x1 +
+    // onDownloadRemoved Q1491 x3 + onDownloadAdded Q1489 x4 +
+    // updateBadgeShowing Q1486 x3 + toggleOpenWhenDone Q1479 x2
+    // + previewUrl Q1497 x4 + isFromLittleWindow Q1460 x4 +
+    // cancelDownload Q1477 x3 + onDownloadBatchEnded x2 (the
+    // result + `legs` observables — the marker discrepancies
+    // Q1124/Q1128/Q1130/Q1131 vs QUEUE-canon Q1490/Q1504/
+    // Q1506/Q1507 recorded (the b45 class reused); the Q1488
+    // attribution oddity (the :203 note — the canon occupied by
+    // the downloads-section twin) recorded; the expected side is
+    // verified against the ZenLibraryWidget.sys.mjs bodies and
     // the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
@@ -177,8 +191,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        409,
-        "the recorded slice covers four hundred nine scenarios"
+        443,
+        "the recorded slice covers four hundred forty-three scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -201,7 +215,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 409; divergence 0; unsupported 0; total 409"),
+        report.contains("summary: match 443; divergence 0; unsupported 0; total 443"),
         "the summary counts: {report}"
     );
     for spec in &specs {

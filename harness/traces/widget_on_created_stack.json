@@ -1,0 +1,17 @@
+{
+  "scenario": "widget_on_created_stack",
+  "port": "widget_on_created",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:783-785 (Q1504; the FILE marker says Q1128 but the QUEUE canon says Q1504 \u2014 the recorded discrepancy class); the set leg \u2014 the stacks.set of the node's ownerDocument + the new ZenLibrary DownloadStack(node); the seam witnesses the (document, stack) pair; the UNIT port answers null",
+  "facts": {},
+  "call": {
+    "owner_document": 7,
+    "identity": 42
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set:7|42"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "widget_preview_url_not_succeeded",
+  "port": "widget_preview_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:580-586 (Q1497; the B208 marker block); the NOT-succeeded leg \u2014 the guard skips BOTH seams (the null answer; no legs)",
+  "facts": {},
+  "call": {
+    "succeeded": false,
+    "target_path": "/home/u/a.png",
+    "can_draw_answer": true,
+    "to_file_uri_answer": "file:///home/u/a.png"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

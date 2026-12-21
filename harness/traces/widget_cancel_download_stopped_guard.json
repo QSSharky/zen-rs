@@ -1,0 +1,18 @@
+{
+  "scenario": "widget_cancel_download_stopped_guard",
+  "port": "widget_cancel_download",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:321-329 (Q1477; the B208 note records the DEFERRED queue position \u2014 the promise-chain seam model, the B193 threshold, THREE defensible designs; the port chose ONE and the wiring mirrors the port); the STOPPED guard \u2014 the already-stopped download returns without legs",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "stopped": true,
+    "cancel_answer": 11,
+    "remove_partial_answer": 22,
+    "catch_console_answer": 33
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

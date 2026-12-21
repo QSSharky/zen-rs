@@ -1,0 +1,28 @@
+{
+  "scenario": "widget_on_download_removed_hit",
+  "port": "widget_on_download_removed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:514-524 (Q1491; the B208 marker block); the hit leg \u2014 the indexOf-remove splices the handle out; the trailing update() fires; the result projects as the written state",
+  "facts": {},
+  "call": {
+    "downloads": [
+      1,
+      2,
+      3
+    ],
+    "download": 2,
+    "recent_new_download": true
+  },
+  "expected": {
+    "result": {
+      "downloads": [
+        1,
+        3
+      ],
+      "recent_new_download": true
+    },
+    "legs": [
+      "update"
+    ]
+  }
+}

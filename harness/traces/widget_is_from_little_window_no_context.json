@@ -1,0 +1,22 @@
+{
+  "scenario": "widget_is_from_little_window_no_context",
+  "port": "widget_is_from_little_window",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:45-55 (Q1460; the doc marker matches); the NO-context leg \u2014 the absent context skips the chrome-window hops (the falsy fold); the context_id rides the unwrap_or(0) of the absent source member (the JS ?? 0 fold \u2014 the ZERO leg witnesses it)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "source_browsing_context_id": null,
+    "weakset_has_answer": false,
+    "context_answer": null,
+    "top_chrome_window_answer": null,
+    "little_window_flag_answer": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "weakset_has:7",
+      "context_get:0"
+    ]
+  }
+}

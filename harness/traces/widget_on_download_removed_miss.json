@@ -1,0 +1,27 @@
+{
+  "scenario": "widget_on_download_removed_miss",
+  "port": "widget_on_download_removed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:514-524 (Q1491; the B208 marker block); the miss leg \u2014 the indexOf miss leaves the list UNTOUCHED (the !== -1 guard)",
+  "facts": {},
+  "call": {
+    "downloads": [
+      1,
+      2
+    ],
+    "download": 9,
+    "recent_new_download": true
+  },
+  "expected": {
+    "result": {
+      "downloads": [
+        1,
+        2
+      ],
+      "recent_new_download": true
+    },
+    "legs": [
+      "update"
+    ]
+  }
+}

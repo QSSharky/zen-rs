@@ -1,0 +1,17 @@
+{
+  "scenario": "widget_preview_url_empty_path",
+  "port": "widget_preview_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:580-586 (Q1497; the B208 marker block); the EMPTY-path leg \u2014 the falsy-path fold skips BOTH seams (the null answer; no legs)",
+  "facts": {},
+  "call": {
+    "succeeded": true,
+    "target_path": "",
+    "can_draw_answer": true,
+    "to_file_uri_answer": "unused"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

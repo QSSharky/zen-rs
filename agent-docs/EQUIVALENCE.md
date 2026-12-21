@@ -817,6 +817,61 @@ handles — at(-1) даёт undefined и коалесцирует в null;
 
 Двадцать семь трасс — все hand-fixture; бин 382->409.
 
+## Срез 24 (INTEGRATION-50): widget-семья, слайс B — ACTION-хвост widget.rs, тринадцать портов
+
+Второй слайс widget-семьи (слайс A — двенадцать портов, срез
+23): ACTION-хвост из тринадцати портов — пара регистрации
+стеков onCreated Q1504 / onDestroyed Q1505 (маркер файла Q1128
+против канона очереди Q1504 — класс b45; опциональная нога
+destroy плюс БЕЗУСЛОВНЫЙ delete — запись карты уходит
+независимо от стека), опциональный диспатч attachLibrary
+Q1506 / detachLibrary Q1507 (маркеры файла Q1130/Q1131 против
+канона Q1506/Q1507; малые класс-методные каноны js:542/js:547
+— твин DEFERRED (заметка :203 файла)), голый апдейт
+onDownloadChanged Q1490 (маркер файла Q1124), удаление с
+пустым-фолдом onDownloadRemoved Q1491 (последнее удаление
+гасит флаг recent-new), добавление с швом-фильтром little-window и флагами
+onDownloadAdded Q1489 (домен falsy insertBefore — ветка push;
+флаг loaded тянет запись recent-new), бейдж с ||-цепочкой
+updateBadgeShowing Q1486 (VERBATIM-атрибут
+«zen-library-badge»), переключатель с двойной записью
+toggleOpenWhenDone Q1479 (негация читается обратно в обе
+записи), превью с двумя швами-фильтрами previewUrl Q1497,
+цепочка little-window isFromLittleWindow Q1460 (пять швов +
+шорткат weakset-hit; фолд context_id — ?? 0), отмена с
+пятишвовной цепочкой cancelDownload Q1477 (заметка B193 —
+promise-chain модель, порт выбрал ОДИН дизайн) и конец
+батча onDownloadBatchEnded (атрибуционная oddity Q1488 —
+канон занят твин downloads-section, js:150-154 / очередь
+Q1538 — заметка :203 файла).
+
+Наблюдаемое: результат и legs на швах — конвенция
+library-семьи ПОВТОРНО; UNIT-порты отвечают null
+(дисциплина B177 D2). Маршрут: hand-fixture — за Lit-
+элементом стоят приватные #members, браузерная проба
+недостижима; ожидаемая сторона сверена с телами
+ZenLibraryWidget.sys.mjs (:45-55 + :321-329 + :346-350 +
+:475-480 + :488-524 + :580-586 + :783-798) и зеркалами
+портов. Свидетели: архивы, заметка B193, маркер-блок B208.
+
+Расхождения записаны: маркеры файла Q1124/Q1128/Q1130/
+Q1131 против канона очереди Q1490/Q1504/Q1506/Q1507 (класс
+b45); атрибуционная oddity Q1488 (канон занят твин
+downloads-section — заметка :203); DEFERRED класс-методные
+каноны js:542/547 (очередь Q1493/Q1494 — NOT_STARTED, слой
+5). Маркеры остальных портов совпадают с каноном очереди
+(Q1460/Q1486/Q1491/Q1497) либо отсутствуют (Q1479/Q1489 —
+документ цитирует канон); Q1477 записан в заметке B208 как
+DEFERRED (позиция очереди), порт существует и заведён.
+
+Заслуживает внимания: домен falsy insertBefore (None и 0 —
+ветка push; фолд порты по истинности аргумента); ZERO-guard отмены
+(домен falsy-download — нулевой хендл); БЕЗУСЛОВНЫЙ delete
+onDestroyed; шорткат weakset-hit (нога add НЕ срабатывает —
+членство уже записано).
+
+Тридцать четыре трассы — все hand-fixture; бин 409->443.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
@@ -1201,6 +1256,40 @@ handles — at(-1) даёт undefined и коалесцирует в null;
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
+| widget_on_created_stack | widget_on_created | hand-fixture | match |
+| widget_on_created_other_node | widget_on_created | hand-fixture | match |
+| widget_on_destroyed_present | widget_on_destroyed | hand-fixture | match |
+| widget_on_destroyed_absent | widget_on_destroyed | hand-fixture | match |
+| widget_attach_library_stack_present | widget_attach_library | hand-fixture | match |
+| widget_attach_library_stack_absent | widget_attach_library | hand-fixture | match |
+| widget_detach_library_stack_present | widget_detach_library | hand-fixture | match |
+| widget_detach_library_stack_absent | widget_detach_library | hand-fixture | match |
+| widget_on_download_changed_update | widget_on_download_changed | hand-fixture | match |
+| widget_on_download_removed_hit | widget_on_download_removed | hand-fixture | match |
+| widget_on_download_removed_miss | widget_on_download_removed | hand-fixture | match |
+| widget_on_download_removed_empty_after | widget_on_download_removed | hand-fixture | match |
+| widget_on_download_added_guard | widget_on_download_added | hand-fixture | match |
+| widget_on_download_added_push | widget_on_download_added | hand-fixture | match |
+| widget_on_download_added_insert_hit | widget_on_download_added | hand-fixture | match |
+| widget_on_download_added_falsy_insert | widget_on_download_added | hand-fixture | match |
+| widget_update_badge_showing_hidden | widget_update_badge_showing | hand-fixture | match |
+| widget_update_badge_showing_pending | widget_update_badge_showing | hand-fixture | match |
+| widget_update_badge_showing_recent | widget_update_badge_showing | hand-fixture | match |
+| widget_toggle_open_when_done_from_false | widget_toggle_open_when_done | hand-fixture | match |
+| widget_toggle_open_when_done_from_true | widget_toggle_open_when_done | hand-fixture | match |
+| widget_preview_url_not_succeeded | widget_preview_url | hand-fixture | match |
+| widget_preview_url_empty_path | widget_preview_url | hand-fixture | match |
+| widget_preview_url_no_thumb | widget_preview_url | hand-fixture | match |
+| widget_preview_url_hit | widget_preview_url | hand-fixture | match |
+| widget_is_from_little_window_weakset_hit | widget_is_from_little_window | hand-fixture | match |
+| widget_is_from_little_window_no_context | widget_is_from_little_window | hand-fixture | match |
+| widget_is_from_little_window_little | widget_is_from_little_window | hand-fixture | match |
+| widget_is_from_little_window_not_little | widget_is_from_little_window | hand-fixture | match |
+| widget_cancel_download_zero_guard | widget_cancel_download | hand-fixture | match |
+| widget_cancel_download_stopped_guard | widget_cancel_download | hand-fixture | match |
+| widget_cancel_download_full_chain | widget_cancel_download | hand-fixture | match |
+| widget_on_download_batch_ended_flip | widget_on_download_batch_ended | hand-fixture | match |
+| widget_on_download_batch_ended_idempotent | widget_on_download_batch_ended | hand-fixture | match |
 | widget_window_passthrough | widget_window | hand-fixture | match |
 | widget_foot_buttons_passthrough | widget_foot_buttons | hand-fixture | match |
 | widget_is_private_true | widget_is_private | hand-fixture | match |
@@ -1229,4 +1318,4 @@ handles — at(-1) даёт undefined и коалесцирует в null;
 | widget_on_download_batch_starting_flip | widget_on_download_batch_starting | hand-fixture | match |
 | widget_on_download_batch_starting_idempotent | widget_on_download_batch_starting | hand-fixture | match |
 
-summary: match 409; divergence 0; unsupported 0; total 409
+summary: match 443; divergence 0; unsupported 0; total 443

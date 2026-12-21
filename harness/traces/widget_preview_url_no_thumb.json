@@ -1,0 +1,19 @@
+{
+  "scenario": "widget_preview_url_no_thumb",
+  "port": "widget_preview_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:580-586 (Q1497; the B208 marker block); the NO-thumbnail leg \u2014 the guard skips the URI seam (the can_draw leg rides alone)",
+  "facts": {},
+  "call": {
+    "succeeded": true,
+    "target_path": "/home/u/a.png",
+    "can_draw_answer": false,
+    "to_file_uri_answer": "unused"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "can_draw_thumbnail:/home/u/a.png"
+    ]
+  }
+}

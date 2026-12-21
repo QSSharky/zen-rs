@@ -1,0 +1,25 @@
+{
+  "scenario": "widget_is_from_little_window_little",
+  "port": "widget_is_from_little_window",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:45-55 (Q1460; the doc marker matches); the LITTLE-window leg \u2014 the full chain fires and the add leg witnesses the weakset write (the answer true)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "source_browsing_context_id": 3,
+    "weakset_has_answer": false,
+    "context_answer": 5,
+    "top_chrome_window_answer": 9,
+    "little_window_flag_answer": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "weakset_has:7",
+      "context_get:3",
+      "top_chrome_window:5",
+      "little_window_flag:9",
+      "weakset_add:7"
+    ]
+  }
+}

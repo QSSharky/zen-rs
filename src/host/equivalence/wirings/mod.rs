@@ -74,10 +74,15 @@ pub(super) use spaces::{
     wire_workspace_being_edited,
 };
 pub(super) use widget::{
-    wire_widget_badge_download, wire_widget_downloads_list_wrapper, wire_widget_file_name,
-    wire_widget_foot_buttons, wire_widget_icon_url, wire_widget_is_private,
-    wire_widget_join_status, wire_widget_on_download_batch_starting, wire_widget_opens_when_done,
-    wire_widget_parse, wire_widget_schedule_close, wire_widget_window,
+    wire_widget_attach_library, wire_widget_badge_download, wire_widget_cancel_download,
+    wire_widget_detach_library, wire_widget_downloads_list_wrapper, wire_widget_file_name,
+    wire_widget_foot_buttons, wire_widget_icon_url, wire_widget_is_from_little_window,
+    wire_widget_is_private, wire_widget_join_status, wire_widget_on_created,
+    wire_widget_on_destroyed, wire_widget_on_download_added, wire_widget_on_download_batch_ended,
+    wire_widget_on_download_batch_starting, wire_widget_on_download_changed,
+    wire_widget_on_download_removed, wire_widget_opens_when_done, wire_widget_parse,
+    wire_widget_preview_url, wire_widget_schedule_close, wire_widget_toggle_open_when_done,
+    wire_widget_update_badge_showing, wire_widget_window,
 };
 
 pub(super) use super::{FieldFinal, TraceSpec, Verdict, WorkspaceFact};

@@ -1,0 +1,19 @@
+{
+  "scenario": "widget_detach_library_stack_present",
+  "port": "widget_detach_library",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:796-798 (Q1507; the FILE marker says Q1131 but the QUEUE canon says Q1507 \u2014 the recorded discrepancy class; the small class-method canon js:547 (the QUEUE Q1494 row) is the DEFERRED twin (the :203 note)); the stack-present leg \u2014 the dispatch fires with the (stack, library) pair",
+  "facts": {},
+  "call": {
+    "owner_document": 7,
+    "identity": 42,
+    "stack_answer": 42
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get:7",
+      "dispatch:42|42"
+    ]
+  }
+}

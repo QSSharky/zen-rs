@@ -1,0 +1,23 @@
+{
+  "scenario": "widget_on_download_removed_empty_after",
+  "port": "widget_on_download_removed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:514-524 (Q1491; the B208 marker block); the EMPTY-after leg \u2014 the last removal clears the recent-new flag (!length fold)",
+  "facts": {},
+  "call": {
+    "downloads": [
+      5
+    ],
+    "download": 5,
+    "recent_new_download": true
+  },
+  "expected": {
+    "result": {
+      "downloads": [],
+      "recent_new_download": false
+    },
+    "legs": [
+      "update"
+    ]
+  }
+}

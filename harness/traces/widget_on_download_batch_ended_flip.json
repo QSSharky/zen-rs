@@ -1,0 +1,20 @@
+{
+  "scenario": "widget_on_download_batch_ended_flip",
+  "port": "widget_on_download_batch_ended",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:488-492 (the :203 NOTE records the attribution oddity \u2014 the canon occupied by the downloads-section twin (js:150-154 \u2014 the QUEUE Q1538 row); the widget port mirrors the js:488-492 body); the flip leg \u2014 the batch flag clears, the loaded flag sets and the update() leg fires; the result projects as the written state",
+  "facts": {},
+  "call": {
+    "in_batch": true,
+    "loaded": false
+  },
+  "expected": {
+    "result": {
+      "in_batch": false,
+      "loaded": true
+    },
+    "legs": [
+      "update"
+    ]
+  }
+}

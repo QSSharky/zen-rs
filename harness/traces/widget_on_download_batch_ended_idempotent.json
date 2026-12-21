@@ -1,0 +1,20 @@
+{
+  "scenario": "widget_on_download_batch_ended_idempotent",
+  "port": "widget_on_download_batch_ended",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:488-492 (the :203 NOTE records the attribution oddity \u2014 the canon occupied by the downloads-section twin (js:150-154 \u2014 the QUEUE Q1538 row); the widget port mirrors the js:488-492 body); the idempotent leg \u2014 the repeat write rides the same answers plus the update leg",
+  "facts": {},
+  "call": {
+    "in_batch": false,
+    "loaded": true
+  },
+  "expected": {
+    "result": {
+      "in_batch": false,
+      "loaded": true
+    },
+    "legs": [
+      "update"
+    ]
+  }
+}

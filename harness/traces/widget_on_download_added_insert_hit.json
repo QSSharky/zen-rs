@@ -1,0 +1,31 @@
+{
+  "scenario": "widget_on_download_added_insert_hit",
+  "port": "widget_on_download_added",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:494-508 (Q1489); the INSERT-HIT leg \u2014 the insertBefore member found at index 1 (the splice branch); the loaded flag pulls the recent-new write",
+  "facts": {},
+  "call": {
+    "downloads": [
+      1,
+      3
+    ],
+    "download": 2,
+    "insert_before": 3,
+    "loaded": true,
+    "recent_new_download": false,
+    "little_window": false
+  },
+  "expected": {
+    "result": {
+      "downloads": [
+        1,
+        2,
+        3
+      ],
+      "recent_new_download": true
+    },
+    "legs": [
+      "update"
+    ]
+  }
+}

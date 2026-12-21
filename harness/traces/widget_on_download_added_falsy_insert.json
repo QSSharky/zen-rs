@@ -1,0 +1,29 @@
+{
+  "scenario": "widget_on_download_added_falsy_insert",
+  "port": "widget_on_download_added",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:494-508 (Q1489); the FALSY-insert leg \u2014 insertBefore 0 rides the truthiness fold (the falsy domain \u2014 the port models it as the push branch, same as None)",
+  "facts": {},
+  "call": {
+    "downloads": [
+      1
+    ],
+    "download": 2,
+    "insert_before": 0,
+    "loaded": false,
+    "recent_new_download": false,
+    "little_window": false
+  },
+  "expected": {
+    "result": {
+      "downloads": [
+        1,
+        2
+      ],
+      "recent_new_download": false
+    },
+    "legs": [
+      "update"
+    ]
+  }
+}
