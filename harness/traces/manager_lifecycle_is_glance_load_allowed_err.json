@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_lifecycle_is_glance_load_allowed_err",
+  "port": "manager_lifecycle_is_glance_load_allowed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:521-534 (Q1230 — #isGlanceLoadAllowed(data): the url/principal GUARD (non-string or empty url → false; the 0-falsy principal — the B218 truthiness lesson) + the try/catch checkLoadURIStrWithPrincipal seam (Err → false; Ok → true). The data ?? {} destructuring quirk is the host None mapping (FINDINGS). The leading-# dropped (B171); the ERR cell (probe P3): the check seam throws (the host catches → Err; ONE leg) and the result is false",
+  "facts": {},
+  "call": {
+    "url": "https://example.com/b",
+    "triggering_principal": 22,
+    "check_ok": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "check_load_uri:22:https://example.com/b"
+    ]
+  }
+}

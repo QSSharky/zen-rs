@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_lifecycle_on_unload_else_cell",
+  "port": "manager_lifecycle_on_unload",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:320-332 (Q1219 — onUnload(event): the event-type OPTIONAL-chain GUARD — «unload» → the removeObserver «quit-application-requested» (the VERBATIM topic) + the glances clear pair; the else → the removeTab loop with the VERBATIM {animate: false} option per glance. The comment quirks (the cancellable quit request; the vetoed close) are paraphrased, not quoted. PUBLIC method; the ELSE cell (probe P2): the type is «select» — the LOOP fires per glance (TWO tabs — the ordered list rides the call; the animate false is the leg text)",
+  "facts": {},
+  "call": {
+    "event_type": "select",
+    "glance_tabs": [
+      77,
+      88
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_tab:77:false",
+      "remove_tab:88:false"
+    ]
+  }
+}

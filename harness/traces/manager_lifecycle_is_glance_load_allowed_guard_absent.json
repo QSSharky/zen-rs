@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_lifecycle_is_glance_load_allowed_guard_absent",
+  "port": "manager_lifecycle_is_glance_load_allowed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:521-534 (Q1230 — #isGlanceLoadAllowed(data): the url/principal GUARD (non-string or empty url → false; the 0-falsy principal — the B218 truthiness lesson) + the try/catch checkLoadURIStrWithPrincipal seam (Err → false; Ok → true). The data ?? {} destructuring quirk is the host None mapping (FINDINGS). The leading-# dropped (B171); the GUARD-ABSENT cell (probe P3): the url is None — the check seam NEVER called (ZERO legs) and the result is false",
+  "facts": {},
+  "call": {
+    "url": null,
+    "triggering_principal": 22,
+    "check_ok": true
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

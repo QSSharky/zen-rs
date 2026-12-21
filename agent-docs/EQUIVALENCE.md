@@ -2380,6 +2380,52 @@ js_origin трасс). Целевой прогон без расхождений
 
 Восемь трасс — все hand-fixture; бин 1148->1156.
 
+## Срез 57 (INTEGRATION-83): manager_lifecycle — слайс 9 семьи ZenGlanceManager.mjs (B223: обвязка листнеров, страж выгрузки, допуск загрузки, подготовка анимации, позиционирование; Q1205/Q1219/Q1230/Q1234/Q1236)
+
+Девятый слайс доводит мега-модуль manager_lifecycle
+кластером B223: ПЯТЬ портов (Q1205 setupEventListeners,
+Q1219 onUnload, Q1230 isGlanceLoadAllowed, Q1234
+prepareGlanceAnimation, Q1236 setupGlancePositioning).
+ЧЕТЫРЕ void-порта + ОДИН BOOL-результат (страж допуска
+загрузки).
+
+Квирки записаны (НЕ починены): setupEventListeners — ПЯТЬ
+ног (проба P1): три window-листнера VERBATIM (двоеточие
+внутри «MozDOMFullscreen:Entered» — часть литерала) +
+getElementById «tabbrowser-tabpanels» + document-
+листнер «click»; onUnload — страж OPTIONAL-цепочки
+(проба P2, три ячейки): «unload» → removeObserver
+«quit-application-requested» + clear-пара glances (две
+ноги); иначе — цикл removeTab с VERBATIM {animate:
+false}; событие None → ветка иначе; пустые glances → НОЛЬ
+ног (свидетель); квирки комментариев (отменяемый quit-
+запрос; vetoed close) — пересказ, не цитата; метод
+PUBLIC; isGlanceLoadAllowed — BOOL (проба P3, три
+ячейки): страж url (None/пустая строка → false + НОЛЬ
+ног); principal 0 — falsy (урок truthiness B218); шов
+checkLoadURIStrWithPrincipal Ok → true / Err → false (одна
+нога); квирк деструктуризации data ?? {} — None-отображение
+хоста (FINDINGS); prepareGlanceAnimation — ПЯТЬ ног (проба
+P4): quickOpenGlance + фабрика-делегат + appendChild +
+animateOverlayButtons + setupGlancePositioning;
+setupGlancePositioning — ЧЕТЫРЕ ноги с f64-арифметикой
+(проба P5): top = clientY + height/2 и left = clientX +
+width/2 (IEEE 754-зеркало Number-операций JS) + снятие
+«fade-out» + установка «animate» true + storeOriginalPosition
+(вычисленная пара + сырые размеры в тексте ноги) +
+overflow «visible»; квирк eslint no-shadow — FINDINGS.
+
+Резолв цепей window/document и glances-map — хост-сторона.
+
+Наблюдаемое — четыре void-порта (null + ноги), BOOL едет
+результатом стража; zero-leg стражи — свидетели.
+Маршрут: hand-fixture; тела JS сверены с оригиналом
+(оракул read-only — диапазоны: :54-62, :320-332, :521-534,
+:640-647, :678-689 в js_origin трасс). Целевой прогон без
+расхождений (дисциплина b49): 1165/1165 match (2/2).
+
+Девять трасс — все hand-fixture; бин 1156->1165.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2890,6 +2936,9 @@ js_origin трасс). Целевой прогон без расхождений
 | manager_lifecycle_handle_zen_folder_pinning_null_parent | manager_lifecycle_handle_zen_folder_pinning | hand-fixture | match |
 | manager_lifecycle_handle_zen_folder_pinning_pref_false | manager_lifecycle_handle_zen_folder_pinning | hand-fixture | match |
 | manager_lifecycle_init_sequence | manager_lifecycle_init | hand-fixture | match |
+| manager_lifecycle_is_glance_load_allowed_err | manager_lifecycle_is_glance_load_allowed | hand-fixture | match |
+| manager_lifecycle_is_glance_load_allowed_guard_absent | manager_lifecycle_is_glance_load_allowed | hand-fixture | match |
+| manager_lifecycle_is_glance_load_allowed_ok | manager_lifecycle_is_glance_load_allowed | hand-fixture | match |
 | manager_lifecycle_observe_case_sensitivity | manager_lifecycle_observe | hand-fixture | match |
 | manager_lifecycle_observe_other_topic | manager_lifecycle_observe | hand-fixture | match |
 | manager_lifecycle_observe_quit_topic | manager_lifecycle_observe | hand-fixture | match |
@@ -2901,7 +2950,11 @@ js_origin трасс). Целевой прогон без расхождений
 | manager_lifecycle_on_overlay_click_wrapper_click | manager_lifecycle_on_overlay_click | hand-fixture | match |
 | manager_lifecycle_on_tab_close_target_match | manager_lifecycle_on_tab_close | hand-fixture | match |
 | manager_lifecycle_on_tab_close_target_mismatch | manager_lifecycle_on_tab_close | hand-fixture | match |
+| manager_lifecycle_on_unload_else_cell | manager_lifecycle_on_unload | hand-fixture | match |
+| manager_lifecycle_on_unload_empty_glances | manager_lifecycle_on_unload | hand-fixture | match |
+| manager_lifecycle_on_unload_unload_cell | manager_lifecycle_on_unload | hand-fixture | match |
 | manager_lifecycle_open_glance_for_tab_sequence | manager_lifecycle_open_glance_for_tab | hand-fixture | match |
+| manager_lifecycle_prepare_glance_animation_sequence | manager_lifecycle_prepare_glance_animation | hand-fixture | match |
 | manager_lifecycle_prepare_glance_for_closing_sequence | manager_lifecycle_prepare_glance_for_closing | hand-fixture | match |
 | manager_lifecycle_prepare_tab_for_full_open_sequence | manager_lifecycle_prepare_tab_for_full_open | hand-fixture | match |
 | manager_lifecycle_register_glance_sequence | manager_lifecycle_register_glance | hand-fixture | match |
@@ -2909,6 +2962,8 @@ js_origin трасс). Целевой прогон без расхождений
 | manager_lifecycle_set_animation_state_false | manager_lifecycle_set_animation_state | hand-fixture | match |
 | manager_lifecycle_set_animation_state_true | manager_lifecycle_set_animation_state | hand-fixture | match |
 | manager_lifecycle_set_glance_states_sequence | manager_lifecycle_set_glance_states | hand-fixture | match |
+| manager_lifecycle_setup_event_listeners_sequence | manager_lifecycle_setup_event_listeners | hand-fixture | match |
+| manager_lifecycle_setup_glance_positioning_arithmetic | manager_lifecycle_setup_glance_positioning | hand-fixture | match |
 | manager_lifecycle_setup_observers_sequence | manager_lifecycle_setup_observers | hand-fixture | match |
 | manager_lifecycle_setup_preferences_sequence | manager_lifecycle_setup_preferences | hand-fixture | match |
 | manager_link_click_set_last_link_click_data_initial | manager_link_click_set_last_link_click_data | hand-fixture | match |
@@ -3539,4 +3594,4 @@ js_origin трасс). Целевой прогон без расхождений
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1156; divergence 0; unsupported 0; total 1156
+summary: match 1165; divergence 0; unsupported 0; total 1165

@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_lifecycle_setup_event_listeners_sequence",
+  "port": "manager_lifecycle_setup_event_listeners",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:54-62 (Q1205 — #setupEventListeners(): the FIVE legs (probe P1): the THREE window listeners (VERBATIM events incl. the colon inside MozDOMFullscreen:Entered) + the getElementById on the VERBATIM «tabbrowser-tabpanels» + the «click» document listener. The leading-# dropped (B171); the SEQUENCE cell: the five legs pin the fixed order (panels 55 — injected)",
+  "facts": {},
+  "call": {
+    "panels": 55
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "add_window_listener:TabClose",
+      "add_window_listener:TabSelect",
+      "add_window_listener:MozDOMFullscreen:Entered",
+      "get_element_by_id:tabbrowser-tabpanels",
+      "add_document_listener:55:click"
+    ]
+  }
+}

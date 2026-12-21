@@ -4137,13 +4137,65 @@ md5 b99f227d (сдвиг лишь Rust-нумерации строк); флип�
 lifecycle (35). Позиции семьи с статусом NOT_STARTED —
 двенадцать, неподвижны; очередь не тронута (слой 5).
 
-Дальше — INTEGRATION-83: слайс 9 семьи ZenGlanceManager —
-кластер B223 мега-модуля manager_lifecycle (Q1205
-setupEventListeners — три window-события + click-листнер;
-Q1219 onUnload — страж OPTIONAL-цепочки 2/N ног; Q1230
-isGlanceLoadAllowed — BOOL-результат + guard-ячейки без
-ног; Q1234 prepareGlanceAnimation — пять ног; Q1236
-setupGlancePositioning — f64-арифметика top/left в ногах).
+Слой 4 — слайс 9 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-83): кластер B223 мега-модуля закрыт слайсом 9:
+Q1205 setupEventListeners + Q1219 onUnload + Q1230
+isGlanceLoadAllowed + Q1234 prepareGlanceAnimation + Q1236
+setupGlancePositioning — ПЯТЬ портов (ЧЕТЫРЕ void + один
+BOOL-результат). Девять трасс hand-fixture; бин
+1156->1165; dispatch-арм 387 (серийный счётчик;
+named-армов 388 — расхождение на минус один постоянное,
+записано, не чинится).
+
+Срез: setup_event_listeners x1 — ПЯТЬ ног в фиксированном
+порядке (проба P1): три window-листнера VERBATIM (двоеточие
+в «MozDOMFullscreen:Entered» — часть литерала) +
+getElementById «tabbrowser-tabpanels» + document-листнер
+«click»; on_unload x3 — страж OPTIONAL-цепочки (проба P2,
+три ячейки): «unload» → removeObserver «quit-application-
+requested» + clear-пара glances (две ноги); иначе — цикл
+removeTab с VERBATIM {animate: false}; событие None →
+ветка иначе; пустые glances → НОЛЬ ног (свидетель); метод
+PUBLIC; is_glance_load_allowed x3 — BOOL (проба P3): страж
+url (None/пустая → false + НОЛЬ ног); principal 0 — falsy
+(урок truthiness B218); шов checkLoadURI Ok → true / Err →
+false (одна нога); деструктуризация data ?? {} —
+None-отображение хоста (FINDINGS); prepare_glance_animation
+x1 — ПЯТЬ ног (проба P4): quickOpenGlance +
+фабрика-делегат + appendChild + animateOverlayButtons +
+setupGlancePositioning; setup_glance_positioning x1 —
+ЧЕТЫРЕ ноги с f64-арифметикой (проба P5): top = clientY +
+height/2, left = clientX + width/2 (IEEE 754-зеркало
+Number-операций JS) + снятие «fade-out» + установка
+«animate» true + storeOriginalPosition + overflow
+«visible»; eslint no-shadow — FINDINGS.
+
+Наблюдаемое — четыре void-порта дают null + ноги; BOOL едет
+результатом стража; zero-leg стражи — свидетели.
+Свидетели — P1-P5 в doc-комментариях портов и в js_origin
+трасс. cp-сдвиг — пять имён wires (2376+5=2381; хелперов
+ноль; struct-имена мимо счёта, урок 36). Целевой прогон
+перед документами — ноль расхождений с первого прохода
+(b49): 1165/1165 match (2/2). Сьёт дал 11970/0 — дельта к
+b82 отсутствует; бинов по-прежнему 1432. Замер cp —
+89.68% (2381 от 2655). Очередь при этом держит DONE 1469
+против NOT_STARTED 1364; аудиты пересобрали файл — md5
+49dc8bfe, движется только Rust-нумерация строк, флип не
+зафиксирован. Покрытие семьи: 54 pub fn из 84 (easing — 2,
+spring — 6, accessors — 15, lifecycle — 30, сеттер — 1);
+остаток — lifecycle (30). Двенадцать позиций семьи несут
+статус NOT_STARTED — неподвижны; очередь не тронута
+(слой 5).
+
+Дальше — INTEGRATION-84: слайс 10 семьи ZenGlanceManager —
+B224-кластер мега-модуля manager_lifecycle (Q1260
+imageBitmapToObjectURL — async-шов convertToBlob +
+close-after-await квирк; Q1261 deleteGlance — deleter-страж
+!entry 1/2 ног; Q1269 quickOpenGlance — флаг-пара с
+IMPORTANT-порядком states-before-configure; Q1275
+onLocationChangeOpenGlance — OPTIONAL-цепочка prevTab
+1/4 ног; Q1282 shouldOpenTabInGlance — SIX-conjunct
+&&-цепочка с BOOL-результатом).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-8 of the
+//! The GLANCE family wirings — slices 1-9 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -47,6 +47,11 @@
 //! the overlay cloner (the CONTAINER handle) and the
 //! tab-options builder (the || empty-string fallback +
 //! the eight-field tuple).
+//! Slice 9: the B223 listener/event family (Q1205 / Q1219 /
+//! Q1230 / Q1234 / Q1236) — the listener wiring, the
+//! unload teardown guard (the 2/N cells), the load-allowance
+//! guard (the BOOL result), the animation preparator and
+//! the positioning setup (the f64 arithmetic pins).
 //! The PURE ports carry NO legs (the absence IS the witness);
 //! the seam ports record the fired legs in order (the
 //! name:value colon convention).
@@ -86,10 +91,11 @@ use crate::zen::glance::manager_lifecycle::{
     add_element_preview, configure_glance_elements, configure_new_tab,
     create_glance_preview_element, create_new_overlay_buttons, create_tab_options, fill_overlay,
     finish_opening_glance, handle_element_preview, handle_zen_folder_pinning,
-    handle_zen_folder_pinning_for_split, init, observe, on_fullscreen_entered, on_overlay_click,
-    on_tab_close, open_glance_for_tab, prepare_glance_for_closing, prepare_tab_for_full_open,
-    register_glance, reset_glance_state, set_animation_state, set_glance_states, setup_observers,
-    setup_preferences,
+    handle_zen_folder_pinning_for_split, init, is_glance_load_allowed, observe,
+    on_fullscreen_entered, on_overlay_click, on_tab_close, on_unload, open_glance_for_tab,
+    prepare_glance_animation, prepare_glance_for_closing, prepare_tab_for_full_open,
+    register_glance, reset_glance_state, set_animation_state, set_glance_states,
+    setup_event_listeners, setup_glance_positioning, setup_observers, setup_preferences,
 };
 use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
@@ -1667,6 +1673,202 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_create_tab_options(
                 skip_route
             ]),
         ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ---------------------------------------------------------------- slice 9
+// The B223 listener/event family (Q1205 / Q1219 / Q1230 /
+// Q1234 / Q1236). The guards witness the ZERO-leg corners
+// (the unload empty cell; the load guard cells); the BOOL
+// result rides the load-allowance guard.
+
+/// The Q1205 setupEventListeners wiring — the FIVE legs in
+/// the FIXED order (probe P1): the THREE window listeners
+/// (VERBATIM events incl. the colon) + the getElementById +
+/// the «click» document listener. Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_setup_event_listeners(
+    spec: &TraceSpec,
+) -> Verdict {
+    let panels: u64 = serde_json::from_value(spec.call["panels"].clone())
+        .expect("the setup_event_listeners trace carries the panels");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    setup_event_listeners(
+        |event| {
+            legs.borrow_mut()
+                .push(format!("add_window_listener:{event}"));
+        },
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            panels
+        },
+        |element, event| {
+            legs.borrow_mut()
+                .push(format!("add_document_listener:{element}:{event}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1219 onUnload wiring — the event-type OPTIONAL-chain
+/// GUARD (the unload pair / the removeTab loop / the
+/// empty-glances zero legs — probe P2 the three cells; the
+/// None event maps to the ELSE branch). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_on_unload(spec: &TraceSpec) -> Verdict {
+    let event_type: Option<String> = serde_json::from_value(spec.call["event_type"].clone())
+        .expect("the on_unload trace carries the event type or null");
+    let glance_tabs: Vec<u64> = serde_json::from_value(spec.call["glance_tabs"].clone())
+        .expect("the on_unload trace carries the ordered tab list");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    on_unload(
+        event_type.as_deref(),
+        &glance_tabs,
+        |topic| {
+            legs.borrow_mut().push(format!("remove_observer:{topic}"));
+        },
+        || {
+            legs.borrow_mut().push("clear_glances".to_string());
+        },
+        |tab, animate| {
+            legs.borrow_mut()
+                .push(format!("remove_tab:{tab}:{animate}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1230 isGlanceLoadAllowed wiring — the url/principal
+/// GUARD (ZERO legs on the guard cells) + the check seam
+/// (Err → false; Ok → true; probe P3 the three cells). The
+/// result is the BOOL.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_is_glance_load_allowed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let url: Option<String> = serde_json::from_value(spec.call["url"].clone())
+        .expect("the is_glance_load_allowed trace carries the url or null");
+    let triggering_principal: u64 =
+        serde_json::from_value(spec.call["triggering_principal"].clone())
+            .expect("the is_glance_load_allowed trace carries the principal");
+    let check_ok: bool = serde_json::from_value(spec.call["check_ok"].clone())
+        .expect("the is_glance_load_allowed trace carries the check answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = is_glance_load_allowed(url.as_deref(), triggering_principal, |principal, uri| {
+        legs.borrow_mut()
+            .push(format!("check_load_uri:{principal}:{uri}"));
+        if check_ok {
+            Ok(())
+        } else {
+            Err(())
+        }
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1234 prepareGlanceAnimation wiring — the FIVE legs
+/// in the FIXED order (probe P4): the quickOpenGlance + the
+/// factory delegation + the appendChild + the animate + the
+/// positioning sibling. Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_prepare_glance_animation(
+    spec: &TraceSpec,
+) -> Verdict {
+    let browser_wrapper: u64 = serde_json::from_value(spec.call["browser_wrapper"].clone())
+        .expect("the prepare_glance_animation trace carries the browser wrapper");
+    let create_buttons_result: u64 =
+        serde_json::from_value(spec.call["create_buttons_result"].clone())
+            .expect("the prepare_glance_animation trace carries the factory answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    prepare_glance_animation(
+        browser_wrapper,
+        || {
+            legs.borrow_mut().push("quick_open_glance".to_string());
+        },
+        || {
+            legs.borrow_mut().push(format!(
+                "create_new_overlay_buttons:{create_buttons_result}"
+            ));
+            create_buttons_result
+        },
+        |wrapper, buttons| {
+            legs.borrow_mut()
+                .push(format!("append_child:{wrapper}:{buttons}"));
+        },
+        |buttons| {
+            legs.borrow_mut()
+                .push(format!("animate_overlay_buttons:{buttons}"));
+        },
+        || {
+            legs.borrow_mut()
+                .push("setup_glance_positioning".to_string());
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1236 setupGlancePositioning wiring — the FOUR legs
+/// in the FIXED order (probe P5): the f64 arithmetic (top /
+/// left computed; the raw dims ride the leg text) + the
+/// «fade-out» removal + the «animate» set + the overflow
+/// «visible». Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_setup_glance_positioning(
+    spec: &TraceSpec,
+) -> Verdict {
+    let client_x: f64 = serde_json::from_value(spec.call["client_x"].clone())
+        .expect("the setup_glance_positioning trace carries the client X");
+    let client_y: f64 = serde_json::from_value(spec.call["client_y"].clone())
+        .expect("the setup_glance_positioning trace carries the client Y");
+    let width: f64 = serde_json::from_value(spec.call["width"].clone())
+        .expect("the setup_glance_positioning trace carries the width");
+    let height: f64 = serde_json::from_value(spec.call["height"].clone())
+        .expect("the setup_glance_positioning trace carries the height");
+    let overlay: u64 = serde_json::from_value(spec.call["overlay"].clone())
+        .expect("the setup_glance_positioning trace carries the overlay");
+    let browser_wrapper: u64 = serde_json::from_value(spec.call["browser_wrapper"].clone())
+        .expect("the setup_glance_positioning trace carries the browser wrapper");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    setup_glance_positioning(
+        client_x,
+        client_y,
+        width,
+        height,
+        overlay,
+        browser_wrapper,
+        |element, attr| {
+            legs.borrow_mut()
+                .push(format!("remove_attribute:{element}:{attr}"));
+        },
+        |element, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{element}:{attr}:{value}"));
+        },
+        |top, left, raw_width, raw_height| {
+            legs.borrow_mut().push(format!(
+                "store_original_position:{top}:{left}:{raw_width}:{raw_height}"
+            ));
+        },
+        |element, value| {
+            legs.borrow_mut()
+                .push(format!("set_overflow:{element}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

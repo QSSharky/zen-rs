@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_lifecycle_on_unload_empty_glances",
+  "port": "manager_lifecycle_on_unload",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:320-332 (Q1219 — onUnload(event): the event-type OPTIONAL-chain GUARD — «unload» → the removeObserver «quit-application-requested» (the VERBATIM topic) + the glances clear pair; the else → the removeTab loop with the VERBATIM {animate: false} option per glance. The comment quirks (the cancellable quit request; the vetoed close) are paraphrased, not quoted. PUBLIC method; the EMPTY cell (probe P2): the event is None (the OPTIONAL chain maps to the ELSE branch) AND the glance list is empty — ZERO legs (the absence IS the witness)",
+  "facts": {},
+  "call": {
+    "event_type": null,
+    "glance_tabs": []
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "scenario": "manager_lifecycle_setup_glance_positioning_arithmetic",
+  "port": "manager_lifecycle_setup_glance_positioning",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:678-689 (Q1236 — #setupGlancePositioning(data): the f64 arithmetic (top = clientY + height/2; left = clientX + width/2 — the IEEE 754 mirrors the JS Number ops) + the «fade-out» removeAttribute + the «animate» true setAttribute + the storeOriginalPosition pair + the «visible» overflow — 4 legs (probe P5 arithmetic pins). The eslint no-shadow quirk (the top/left shadowing) is NOT observable — FINDINGS. The leading-# dropped (B171); the ARITHMETIC cell (probe P5): client 100.5/200.25, dims 30/40 — top 220.25 + left 115.5 pin the f64 format (the raw dims ride as 30/40 — the Number-to-string mirror)",
+  "facts": {},
+  "call": {
+    "client_x": 100.5,
+    "client_y": 200.25,
+    "width": 30.0,
+    "height": 40.0,
+    "overlay": 33,
+    "browser_wrapper": 55
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_attribute:33:fade-out",
+      "set_attribute:55:animate:true",
+      "store_original_position:220.25:115.5:30:40",
+      "set_overflow:33:visible"
+    ]
+  }
+}

@@ -498,7 +498,15 @@ fn recorded_traces_all_match() {
     // (the map set) recorded in FINDINGS; the overlay cloner and
     // the tab-options builder carry handles and the eight-field
     // tuple; the expected side is verified against the
-    // ZenGlanceManager.mjs bodies and the port mirrors) + the oracle
+    // ZenGlanceManager.mjs bodies and the port mirrors) + the INTEGRATION-83 glance fixture legs
+    // x9 — the ninth slice of the ZenGlanceManager.mjs family
+    // (the B223 cluster: the listener wiring pins the three window
+    // events; the unload guard witnesses the 2/N cells including the
+    // empty-glances zero legs; the load-allowance guard rides the
+    // BOOL result; the animation preparator and the positioning
+    // setup pin the fixed leg orders with the f64 arithmetic; the
+    // expected side is verified against the ZenGlanceManager.mjs
+    // bodies and the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -521,8 +529,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1156,
-        "the recorded slice covers one thousand one hundred fifty-six scenarios"
+        1165,
+        "the recorded slice covers one thousand one hundred sixty-five scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -545,7 +553,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1156; divergence 0; unsupported 0; total 1156"),
+        report.contains("summary: match 1165; divergence 0; unsupported 0; total 1165"),
         "the summary counts: {report}"
     );
     for spec in &specs {

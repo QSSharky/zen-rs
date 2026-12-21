@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_lifecycle_prepare_glance_animation_sequence",
+  "port": "manager_lifecycle_prepare_glance_animation",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:640-647 (Q1234 — #prepareGlanceAnimation(data): the FIVE legs (probe P4): the quickOpenGlance + the B222 createNewOverlayButtons factory delegation + the browserWrapper appendChild + the animateOverlayButtons + the setupGlancePositioning sibling (the data flow is host-side). The leading-# dropped (B171); the SEQUENCE cell: the five legs pin the fixed order (wrapper 22 / buttons 44 — injected)",
+  "facts": {},
+  "call": {
+    "browser_wrapper": 22,
+    "create_buttons_result": 44
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "quick_open_glance",
+      "create_new_overlay_buttons:44",
+      "append_child:22:44",
+      "animate_overlay_buttons:44",
+      "setup_glance_positioning"
+    ]
+  }
+}
