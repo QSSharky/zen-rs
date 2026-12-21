@@ -1,0 +1,14 @@
+{
+  "scenario": "sections_downloads_when_cutoff_seven_days",
+  "port": "downloads_when_cutoff",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:254-257 (Q1552; the FILE marker matches); the JS truthiness on the day count (probe P4); the clock rides as an INPUT (the B110 format_relative_time precedent \u2014 the original reads Date.now() at call time); MS_PER_DAY is the ported search constant; the f64 result rides the json_f64 normalization (the integral lexical form); the truthy-positive leg \u2014 the cutoff arithmetic (the reachable getter value 7 \u2014 WHEN_DAYS, exact below the f64 model)",
+  "facts": {},
+  "call": {
+    "active_when_days": 7.0,
+    "now_ms": 1735000000000.0
+  },
+  "expected": {
+    "result": 1734395200000
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_downloads_file_normal_path",
+  "port": "downloads_file",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:217-218 (Q1547; the FILE marker matches); the constructor seam receives the target path VERBATIM (probe D3 \u2014 no normalization, no trimming, no case change); EXACTLY ONE construction per call; the handle rides back (the generic H instantiates as the recorded u64 \u2014 the B172 opaque precedent)",
+  "facts": {},
+  "call": {
+    "path": "/home/sharky/Downloads/report.pdf",
+    "handle": 7
+  },
+  "expected": {
+    "result": 7,
+    "legs": [
+      "new_file:/home/sharky/Downloads/report.pdf"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_downloads_on_list_scrolled_to_end_saturating",
+  "port": "downloads_on_list_scrolled_to_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:136-142 (Q1536; the attribution oddity RECORDED \u2014 the QUEUE points the base hook search.rs:73, the b40 Q1604 precedent wires the section-specific port downloads.rs:27); the saturating-add edge \u2014 the growth branch at the CEILING (visible == limit == the usize MAX): saturating_add keeps the limit at MAX while the growth bool stays TRUE (the port answers the branch unconditionally \u2014 the usize carrier domain vs the JS double domain modeling boundary RECORDED; the tests pin RUST values)",
+  "facts": {},
+  "call": {
+    "visible_count": 18446744073709551615,
+    "limit": 18446744073709551615,
+    "page_size": 100
+  },
+  "expected": {
+    "result": [
+      18446744073709551615,
+      true
+    ]
+  }
+}

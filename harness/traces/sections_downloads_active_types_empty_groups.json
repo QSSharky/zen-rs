@@ -1,0 +1,15 @@
+{
+  "scenario": "sections_downloads_active_types_empty_groups",
+  "port": "downloads_active_types",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:250-252 (Q1551; the FILE marker says Q1488 but the QUEUE canon says Q1551 (Q1488 in the queue is onDownloadBatchEnded, widget.rs) \u2014 the recorded discrepancy class); the empty FILE_GROUPS leg \u2014 the filter runs ZERO times (the empty answers table witnesses it); the result is the empty array",
+  "facts": {},
+  "call": {
+    "file_groups": [],
+    "answers": {}
+  },
+  "expected": {
+    "result": [],
+    "legs": []
+  }
+}

@@ -2231,6 +2231,82 @@ record/ без правок — fixture-маршрут сохранён (мод�
 (media_preview.rs + widget.rs — хвост каталога §2) — выбор по
 скану остатка.
 
+Слой 4 — downloads-хвост, срез A (2026-12-21, INTEGRATION-46):
+седьмой срез sections-семьи — PURE-половина хвоста.
+
+ВЫБОР (скан остатка): downloads-хвост (17 портов) разрезан
+надвое — настоящий срез несёт PURE-половину (8 единиц без
+action-хвоста): Q1529 tabMenu + Q1536 onListScrolledToEnd +
+Q1547 file + Q1550 fileType + Q1551 activeTypes + Q1552
+whenCutoff + Q1558 joinStatus + Q1562 opensWhenDone.
+Остаток — 9 портов (Q1561/Q1563/Q1565/Q1566/Q1567/Q1568/
+Q1569/Q1571/Q1572) — следующий батч. Остаток library-семьи
+(media_preview.rs + widget.rs) не тронут — хвост нарезан
+первым (готовый список из 17 портов записи INTEGRATION-44).
+
+КОД: library_sections.rs — седьмой слайс (doc SIX→SEVEN +
+абзац DOWNLOADS-TAIL): 8 wires + 3 записанных шва
+(recorded_file_name / recorded_file_group_of /
+recorded_join_download_status) + проекция tab_menu_json + 4
+thread-local ячейки (DL_FT_NAME / DL_FT_GROUP / DL_JOIN_ANSWER
+/ DL_LOG — const-инициализация, прецедент b45). Шов fileType
+несёт ДВА fn-pointer (строка OPAQUE — value-injection
+прецедент B005-B012); делегат joinStatus witnessed variadic
+части verbatim; шов activeTypes получает аргументы в порядке
+вызова порта («type» первым — см. УРОКИ). wirings/mod.rs —
+реэкспорт 8 имён; equivalence/mod.rs — импорт + 8 dispatch-
+армов (120 всего).
+
+РАСХОЖДЕНИЯ ЗАПИСАНЫ: Q1536 — атрибуционный oddity (очередь
+указывает базовый хук search.rs:73; прецедент b40 Q1604
+провязывает секционный порт downloads.rs:27 — очередь канон);
+FILE-маркеры Q1466/Q1487/Q1488 против канона очереди
+Q1529/Q1550/Q1551 (Q1466 в очереди — downloadsListWrapper,
+Q1488 — onDownloadBatchEnded; widget.rs).
+
+Оригиналы сверены (oracle-роль read-only): :91-93 + :136-142 +
+:217-218 + :246-248 + :250-252 + :254-257 + :316-318 +
+:409-411. Свидетели: проба D3 (file verbatim), P4
+(whenCutoff truthiness), P1/P2 (joinStatus/opensWhenDone),
+архивы B036/B037/B038. Маршрут: hand-fixture — ожидаемая
+сторона сверена с телами ZenLibraryDownloadsSection.mjs и
+зеркалами портов.
+
+Observable: проекция результата + legs-последовательность на
+шивах (та же конвенция, что срезы 18-19); PURE-shape
+(tabMenu/лимитер/opensWhenDone/whenCutoff) — результат один.
+Трассы: 19 hand-fixture; бин 311->330; пины обновлены (2/2,
+330/330 match — целевой прогон ДО документов: обе
+дивергенции пойманы пинами). Сьёт: итог 11970/0 (+0
+inline — трассовый бин покрыт именным тестом), bins 1432. cp
+— СВЕЖИЙ замер 79.17% (2102/2655; +12 функций от батча —
+wires + швы + хелпер).
+
+УРОКИ: (1) порядок параметров closure сверять с вызовом порта
+— порт activeTypes зовёт шов как ("type", id), привязка была
+перевёрнута (|id, kind|) — lookup по «type» запаниковал
+(исправлено на |kind, id|); (2) край насыщения ДОЛЖЕН реально
+доходить до saturating-ветки — трасса несла visible=20 <
+usize::MAX и падала в ранний возврат (край построен как
+visible == limit == MAX; growth-bool остаётся TRUE — порт
+отвечает ветке безусловно); обе дивергенции пойманы целевым
+пином ДО документов (дисциплина отработала); (3) запись
+SEAM LIMIT: fn-pointer-сигнатура joinStatus не несёт throw-
+ногу — TypeError всех-пустых частей на этой позиции
+непредставим (свидетель остаётся на стороне порта).
+
+Гейт-чейн: quick (check/clippy/eq_op), парный аудит A==B
+(ноль флипов), сеть, дубли 0, оригиналы 0/0, зависимости,
+прогресс 79.17%; именной бин host_equivalence_tests 2/2
+(330/330 match); deepscan docs+files+все-19-трасс — чист.
+
+Дальше — INTEGRATION-47: downloads-хвост, срез B (9 портов —
+Q1561 showInFolder + Q1563 toggleOpenWhenDone + Q1565
+cancelDownload + Q1566 openDownload + Q1567 copyFile + Q1568
+hideDownload + Q1569 deleteDownloadFile + Q1571
+isActionEnabled + Q1572 doAction) — action-хвост с швами
+recorder (прецедент адаптеров слоя 2).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

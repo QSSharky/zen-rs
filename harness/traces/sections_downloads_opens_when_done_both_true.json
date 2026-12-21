@@ -1,0 +1,14 @@
+{
+  "scenario": "sections_downloads_opens_when_done_both_true",
+  "port": "downloads_opens_when_done",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:409-411 (Q1562; the FILE marker matches; the widget-side twin Q1417 is a separate position); the probe P2 truth table row; the `!!` projection on the observed bool member is the identity (the B014 precedent) \u2014 stopped false + launch true -> true (the conjunction leg)",
+  "facts": {},
+  "call": {
+    "stopped": false,
+    "launch_when_succeeded": true
+  },
+  "expected": {
+    "result": true
+  }
+}

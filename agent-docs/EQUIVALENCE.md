@@ -617,6 +617,59 @@ time_left).
 Тридцать две трассы — все hand-fixture; бин 279->311 (+2
 inline — exact-set-пин и backslash-путь).
 
+## Срез 20 (INTEGRATION-46): downloads-хвост — PURE-половина (восьмёрка)
+
+Семнадцать портов downloads-хвоста разрезаны надвое: настоящий
+срез несёт PURE-половину — восемь единиц без action-хвоста.
+Канон очереди: Q1529 tabMenu (СТАТИЧЕСКИЙ дескриптор — одна
+запись, VERBATIM-литерал l10n «library-downloads-clear-all»,
+opaque-хендл команды проецируется ПУСТЫМ объектом — rides
+presence); Q1536 onListScrolledToEnd (лимитер — visible <
+limit держит лимит с ранним выходом, visible >= limit растёт
+на размер страницы + growth-bool; usize-насыщение пинит край —
+граница моделирования JS-double против usize-носителя
+записана); Q1547 file (конструкторный шов получает путь
+VERBATIM — probe D3: без нормализации, пустой путь
+включительно; ровно ОДНА конструкция на вызов); Q1550
+fileType (цепочка ДВУХ fn-pointer швов — ответ #fileName из
+thread-scoped ячейки, нога fileGroupOf witnessed
+VERBATIM-именем в leg; null-ответ несёт фолд `?? undefined`
+как JSON null); Q1551 activeTypes (фильтр над ИНЪЕКЦИОННЫМ
+FILE_GROUPS — оригинал читает модульный импорт; первый
+аргумент «type» VERBATIM внутри порта; leg witnessed пару на
+каждую группу по порядку); Q1552 whenCutoff (JS-truthiness на
+числе дней — probe P4: null/0/-0/NaN FALSY дают ноль, ЛЮБОЕ
+иное значение TRUTHY ведёт к арифметике cutoff; часы — ВХОД
+(прецедент B110 format_relative_time); f64-результат несёт
+json_f64-нормализацию); Q1558 joinStatus (variadic-части
+уходят делегату VERBATIM — probe P1: ровно ОДИН вызов
+делегата на invocation; throw-нога всех-пустых частей —
+записанный SEAM LIMIT, fn-pointer-сигнатура не несёт throw);
+Q1562 opensWhenDone (конъюнкция отрицанного stopped и
+двойного-отрицания launchWhenSucceeded — probe P2 truth
+table; widget-двойник Q1417 — отдельная позиция).
+
+Расхождения записаны: Q1536 — атрибуционный oddity (очередь
+указывает базовый хук search.rs:73, прецедент b40 Q1604
+провязывает секционный порт downloads.rs:27); FILE-маркеры
+Q1466/Q1487/Q1488 против канона очереди Q1529/Q1550/Q1551 —
+класс записанных расхождений (очередь канон, файлы lib-crate
+не трогаются).
+
+Наблюдаемое: проекция результата плюс legs-последовательность
+там, где срабатывают швы (та же конвенция, что в срезах 18 и
+19); PURE-shape-порты (tabMenu, лимитер, opensWhenDone,
+whenCutoff) несут результат один. Маршрут: hand-fixture —
+ожидаемая сторона сверена с телами ZenLibraryDownloadsSection.mjs
+(:91-93 + :136-142 + :217-218 + :246-248 + :250-252 +
+:254-257 + :316-318 + :409-411) и зеркалами портов.
+Свидетели проб: D3 (file), P4 (whenCutoff), P1/P2
+(joinStatus/opensWhenDone), архивы B036/B037/B038. Вторая
+половина хвоста — девять портов (Q1561/Q1563/Q1565/Q1566/
+Q1567/Q1568/Q1569/Q1571/Q1572) — следующий батч.
+
+Девятнадцать трасс — все hand-fixture; бин 311->330.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
@@ -688,11 +741,17 @@ inline — exact-set-пин и backslash-путь).
 | sections_boosts_row_click_disabled | boosts_on_row_click | hand-fixture | match |
 | sections_boosts_row_click_enabled | boosts_on_row_click | hand-fixture | match |
 | sections_boosts_search_placeholder_l10n | boosts_search_placeholder_l10n_id | hand-fixture | match |
+| sections_downloads_active_types_empty_groups | downloads_active_types | hand-fixture | match |
+| sections_downloads_active_types_mixed | downloads_active_types | hand-fixture | match |
 | sections_downloads_batch_ended_flips | downloads_on_download_batch_ended | hand-fixture | match |
 | sections_downloads_batch_ended_idempotent | downloads_on_download_batch_ended | hand-fixture | match |
 | sections_downloads_batch_starting_flip | downloads_on_download_batch_starting | hand-fixture | match |
 | sections_downloads_batch_starting_idempotent | downloads_on_download_batch_starting | hand-fixture | match |
 | sections_downloads_changed_dispatch | downloads_on_download_changed | hand-fixture | match |
+| sections_downloads_file_empty_path | downloads_file | hand-fixture | match |
+| sections_downloads_file_normal_path | downloads_file | hand-fixture | match |
+| sections_downloads_file_type_null_group | downloads_file_type | hand-fixture | match |
+| sections_downloads_file_type_string_group | downloads_file_type | hand-fixture | match |
 | sections_downloads_filter_title_l10n | downloads_filter_title_l10n_id | hand-fixture | match |
 | sections_downloads_filters_reset_incremented | downloads_on_filters_changed | hand-fixture | match |
 | sections_downloads_filters_reset_twin | downloads_on_filters_changed | hand-fixture | match |
@@ -703,6 +762,14 @@ inline — exact-set-пин и backslash-путь).
 | sections_downloads_is_pending_canceled_partial | downloads_is_pending | hand-fixture | match |
 | sections_downloads_is_pending_running | downloads_is_pending | hand-fixture | match |
 | sections_downloads_is_pending_stopped | downloads_is_pending | hand-fixture | match |
+| sections_downloads_join_status_single_part | downloads_join_status | hand-fixture | match |
+| sections_downloads_join_status_two_parts | downloads_join_status | hand-fixture | match |
+| sections_downloads_on_list_scrolled_to_end_at_limit | downloads_on_list_scrolled_to_end | hand-fixture | match |
+| sections_downloads_on_list_scrolled_to_end_below_limit | downloads_on_list_scrolled_to_end | hand-fixture | match |
+| sections_downloads_on_list_scrolled_to_end_saturating | downloads_on_list_scrolled_to_end | hand-fixture | match |
+| sections_downloads_opens_when_done_both_true | downloads_opens_when_done | hand-fixture | match |
+| sections_downloads_opens_when_done_no_launch | downloads_opens_when_done | hand-fixture | match |
+| sections_downloads_opens_when_done_stopped | downloads_opens_when_done | hand-fixture | match |
 | sections_downloads_render_cancel_button | downloads_render_cancel_button | hand-fixture | match |
 | sections_downloads_render_progress_ring_default | downloads_render_progress_ring | hand-fixture | match |
 | sections_downloads_render_progress_ring_exact | downloads_render_progress_ring | hand-fixture | match |
@@ -716,6 +783,11 @@ inline — exact-set-пин и backslash-путь).
 | sections_downloads_search_placeholder_l10n | downloads_search_placeholder_l10n_id | hand-fixture | match |
 | sections_downloads_search_reset_from_50 | downloads_on_search_changed | hand-fixture | match |
 | sections_downloads_search_reset_incremented | downloads_on_search_changed | hand-fixture | match |
+| sections_downloads_tab_menu_static | downloads_tab_menu | hand-fixture | match |
+| sections_downloads_when_cutoff_negative_days | downloads_when_cutoff | hand-fixture | match |
+| sections_downloads_when_cutoff_null_days | downloads_when_cutoff | hand-fixture | match |
+| sections_downloads_when_cutoff_seven_days | downloads_when_cutoff | hand-fixture | match |
+| sections_downloads_when_cutoff_zero_days | downloads_when_cutoff | hand-fixture | match |
 | sections_history_active_days_default | history_active_days_old | hand-fixture | match |
 | sections_history_active_days_set | history_active_days_old | hand-fixture | match |
 | sections_history_active_sort_fallback | history_active_sort | hand-fixture | match |
@@ -931,4 +1003,4 @@ inline — exact-set-пин и backslash-путь).
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 311; divergence 0; unsupported 0; total 311
+summary: match 330; divergence 0; unsupported 0; total 330

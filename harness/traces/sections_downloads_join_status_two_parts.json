@@ -1,0 +1,20 @@
+{
+  "scenario": "sections_downloads_join_status_two_parts",
+  "port": "downloads_join_status",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:316-318 (Q1558; the FILE marker matches; the widget-side twin Q1437 is a separate position); the variadic parts pass to the delegate VERBATIM (probe P1 \u2014 EXACTLY ONE delegate call per invocation; the answer passes back); the fn-pointer seam rides the thread-scoped cell (the b45 precedent); the all-empty-parts throw leg is the recorded SEAM LIMIT (the fn-pointer signature carries no throw leg); the two-part leg \u2014 the delegate receives the parts pair, the leg string witnesses the pipe join",
+  "facts": {},
+  "call": {
+    "parts": [
+      "Start",
+      "End"
+    ],
+    "answer": "Start to End"
+  },
+  "expected": {
+    "result": "Start to End",
+    "legs": [
+      "join_download_status:Start|End"
+    ]
+  }
+}

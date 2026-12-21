@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_downloads_on_list_scrolled_to_end_at_limit",
+  "port": "downloads_on_list_scrolled_to_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:136-142 (Q1536; the attribution oddity RECORDED \u2014 the QUEUE points the base hook search.rs:73, the b40 Q1604 precedent wires the section-specific port downloads.rs:27); the growth leg \u2014 visible >= limit grows by the page size (the original's requestUpdate() dispatch rides as the growth bool \u2014 the B177 D1 pure-transition precedent)",
+  "facts": {},
+  "call": {
+    "visible_count": 10,
+    "limit": 10,
+    "page_size": 100
+  },
+  "expected": {
+    "result": [
+      110,
+      true
+    ]
+  }
+}

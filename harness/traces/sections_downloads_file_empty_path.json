@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_downloads_file_empty_path",
+  "port": "downloads_file",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:217-218 (Q1547; the FILE marker matches); the EMPTY path leg (probe D3 \u2014 VERBATIM, no normalization; the leg string carries the empty tail); the construction still runs EXACTLY ONCE",
+  "facts": {},
+  "call": {
+    "path": "",
+    "handle": 9
+  },
+  "expected": {
+    "result": 9,
+    "legs": [
+      "new_file:"
+    ]
+  }
+}

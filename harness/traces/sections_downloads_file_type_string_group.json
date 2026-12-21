@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_downloads_file_type_string_group",
+  "port": "downloads_file_type",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:246-248 (Q1550; the FILE marker says Q1487 but the QUEUE canon says Q1550 \u2014 the recorded discrepancy class); the projection chains the TWO fn-pointer seams \u2014 the #fileName leg (the recorded answer; the row OPAQUE \u2014 value-injection precedent B005-B012) then the fileGroupOf leg (the VERBATIM name in the leg); the thread-scoped cells carry the recorded answers (the b45 precedent)",
+  "facts": {},
+  "call": {
+    "name_answer": "Photo.PNG",
+    "group_answer": "images"
+  },
+  "expected": {
+    "result": "images",
+    "legs": [
+      "file_name",
+      "file_group_of:Photo.PNG"
+    ]
+  }
+}

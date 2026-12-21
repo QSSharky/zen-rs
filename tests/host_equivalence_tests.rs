@@ -111,6 +111,16 @@ fn recorded_traces_all_match() {
     // probe-reachable in principle, but the slice rides the
     // hand-fixture route — the oracle role stays read-only, the
     // expected side is verified against the ZenLibraryUtils.sys.mjs
+    // bodies and the port mirrors); INTEGRATION-46: the
+    // downloads-tail slice A x19 fixture legs — the PURE half of
+    // the tail: tabMenu Q1529 x1 + onListScrolledToEnd Q1536 x3 +
+    // file Q1547 x2 + fileType Q1550 x2 + activeTypes Q1551 x2 +
+    // whenCutoff Q1552 x4 + joinStatus Q1558 x2 + opensWhenDone
+    // Q1562 x3 (the result + `legs` observables — the
+    // thread-scoped cells carry the fn-pointer seam answers; the
+    // Q1536 attribution oddity + the FILE-marker Q1466/Q1487/
+    // Q1488 vs QUEUE-canon discrepancies recorded; the expected
+    // side is verified against the ZenLibraryDownloadsSection.mjs
     // bodies and the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
@@ -134,8 +144,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        311,
-        "the recorded slice covers three hundred eleven scenarios"
+        330,
+        "the recorded slice covers three hundred thirty scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -158,7 +168,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 311; divergence 0; unsupported 0; total 311"),
+        report.contains("summary: match 330; divergence 0; unsupported 0; total 330"),
         "the summary counts: {report}"
     );
     for spec in &specs {

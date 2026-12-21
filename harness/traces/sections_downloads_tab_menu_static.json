@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_downloads_tab_menu_static",
+  "port": "downloads_tab_menu",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:91-93 (Q1529; the FILE marker says Q1466 but the QUEUE canon says Q1529 (Q1466 in the queue is downloadsListWrapper, widget.rs) \u2014 the recorded discrepancy class); the STATIC descriptor \u2014 the single entry with the VERBATIM l10n id; the opaque command handle (the module-local clearDownloads target) projects as the EMPTY object (the B172 opaque precedent \u2014 the PRESENCE rides)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": [
+      {
+        "l10n_id": "library-downloads-clear-all",
+        "command": {}
+      }
+    ]
+  }
+}

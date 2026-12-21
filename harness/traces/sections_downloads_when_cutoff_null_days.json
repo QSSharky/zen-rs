@@ -1,0 +1,14 @@
+{
+  "scenario": "sections_downloads_when_cutoff_null_days",
+  "port": "downloads_when_cutoff",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:254-257 (Q1552; the FILE marker matches); the JS truthiness on the day count (probe P4); the clock rides as an INPUT (the B110 format_relative_time precedent \u2014 the original reads Date.now() at call time); MS_PER_DAY is the ported search constant; the f64 result rides the json_f64 normalization (the integral lexical form); the null leg \u2014 FALSY (the 0 answer, ZERO arithmetic)",
+  "facts": {},
+  "call": {
+    "active_when_days": null,
+    "now_ms": 1735000000000.0
+  },
+  "expected": {
+    "result": 0
+  }
+}

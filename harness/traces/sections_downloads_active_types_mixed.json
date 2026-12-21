@@ -1,0 +1,30 @@
+{
+  "scenario": "sections_downloads_active_types_mixed",
+  "port": "downloads_active_types",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:250-252 (Q1551; the FILE marker says Q1488 but the QUEUE canon says Q1551 (Q1488 in the queue is onDownloadBatchEnded, widget.rs) \u2014 the recorded discrepancy class); the filter over the INJECTED FILE_GROUPS list (the value injection \u2014 the original reads the module-level import); the FIRST argument \u00abtype\u00bb rides VERBATIM inside the port; the leg witnesses the pair per group, in order (the seam fires for EVERY group \u2014 the filter semantics)",
+  "facts": {},
+  "call": {
+    "file_groups": [
+      "zip",
+      "rar",
+      "exe"
+    ],
+    "answers": {
+      "zip": true,
+      "rar": false,
+      "exe": true
+    }
+  },
+  "expected": {
+    "result": [
+      "zip",
+      "exe"
+    ],
+    "legs": [
+      "is_filter_active:type:zip",
+      "is_filter_active:type:rar",
+      "is_filter_active:type:exe"
+    ]
+  }
+}

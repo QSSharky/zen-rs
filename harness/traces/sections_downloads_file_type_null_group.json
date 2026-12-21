@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_downloads_file_type_null_group",
+  "port": "downloads_file_type",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:246-248 (Q1550; the FILE marker says Q1487 but the QUEUE canon says Q1550 \u2014 the recorded discrepancy class); the null-answer leg \u2014 the original's `?? undefined` fold rides as the JSON null (the B177 D2 precedent); the legs still witness BOTH seam firings",
+  "facts": {},
+  "call": {
+    "name_answer": "movie.mkv",
+    "group_answer": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "file_name",
+      "file_group_of:movie.mkv"
+    ]
+  }
+}

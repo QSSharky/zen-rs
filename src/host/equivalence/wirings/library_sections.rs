@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The LIBRARY/SECTIONS family wirings — SIX slices (the family
+//! The LIBRARY/SECTIONS family wirings — SEVEN slices (the family
 //! ships ONE wire file).
 //!
 //! The DISPATCH slice (INTEGRATION-39): the section-handler ports
@@ -93,7 +93,27 @@
 //! button_render_json + render_items_content_json) + the `legs`
 //! call-tree sequence where the seams fire.
 //!
-//! FIXTURE route (all six slices): the handlers ride the
+//! The DOWNLOADS-TAIL slice (INTEGRATION-46, slice A — the PURE
+//! half of the tail): the tab-menu descriptor (Q1529 tab_menu),
+//! the scrolled-to-end limiter (Q1536 — the attribution oddity
+//! RECORDED: the QUEUE points the base hook search.rs, the b40
+//! Q1604 precedent wires the section-specific port), the file
+//! constructor (Q1547 file — the VERBATIM path leg, probe D3),
+//! the file-type projection (Q1550 file_type — the TWO fn-pointer
+//! seams ride the thread-scoped cells), the active-types filter
+//! (Q1551 active_types — the «type» first argument VERBATIM),
+//! the when-cutoff arithmetic (Q1552 when_cutoff — the JS
+//! truthiness on the day count, probe P4), the status joiner
+//! (Q1558 join_status — the fn-pointer delegate seam, the
+//! variadic parts VERBATIM, probe P1) and the open-when-done
+//! predicate (Q1562 opens_when_done — the probe P2 truth table).
+//! The observable: the result projection + the `legs` sequence
+//! where the seams fire; the PURE-shape ports carry the result
+//! alone. Slice B (the action quintuplet + the toggle/cancel/
+//! open/copy/hide/delete/isActionEnabled/doAction remainder) —
+//! the next batch.
+//!
+//! FIXTURE route (all seven slices): the handlers ride the
 //! Lit-element internals (requestUpdate / the private #members)
 //! and the data helpers the private #members — the browser probe
 //! cannot reach them; the expected side is verified against the
@@ -114,7 +134,8 @@ use crate::zen::library::sections::search;
 use crate::zen::library::sections::space_routing;
 
 use super::{
-    compare_legs, compare_reads, compare_result, merge_details, verdict, TraceSpec, Verdict,
+    compare_legs, compare_reads, compare_result, json_f64, merge_details, verdict, TraceSpec,
+    Verdict,
 };
 
 use serde_json::Value;
@@ -1843,6 +1864,267 @@ pub(in crate::host::equivalence) fn wire_downloads_render_show_button(spec: &Tra
         .expect("the downloads_render_show_button traces carry the is_macos operand");
     let button = downloads::render_show_button(download, is_macos);
     pure_verdict(spec, button_render_json(&button))
+}
+
+// --- The DOWNLOADS-TAIL slice (INTEGRATION-46, slice A) ---
+
+thread_local! {
+    /// The recorded #fileName answer (the fn-pointer carrier
+    /// shape forbids capture — the thread-scoped cell rides it;
+    /// the b45 library.rs precedent, cargo-test threads isolate).
+    static DL_FT_NAME: std::cell::RefCell<String> =
+        const { std::cell::RefCell::new(String::new()) };
+    /// The recorded fileGroupOf answer — None rides the null leg.
+    static DL_FT_GROUP: std::cell::RefCell<Option<String>> =
+        const { std::cell::RefCell::new(None) };
+    /// The recorded joinDownloadStatus delegate answer.
+    static DL_JOIN_ANSWER: std::cell::RefCell<String> =
+        const { std::cell::RefCell::new(String::new()) };
+    /// The ambient leg log (the RefCell precedent — thread-scoped).
+    static DL_LOG: std::cell::RefCell<Vec<String>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The recorded #fileName seam — the row is OPAQUE at this
+/// position (the unit carrier — the member surface belongs to
+/// the seam side; the value-injection precedent B005-B012); the
+/// leg witnesses the firing, the recorded answer rides back.
+fn recorded_file_name(_row: &downloads::DownloadRow) -> String {
+    DL_LOG.with(|log| log.borrow_mut().push(String::from("file_name")));
+    DL_FT_NAME.with(|cell| cell.borrow().clone())
+}
+
+/// The recorded fileGroupOf seam — the leg witnesses the
+/// VERBATIM name argument; the null answer rides the null leg
+/// (the original's `?? undefined` — the Q1550 fold).
+fn recorded_file_group_of(name: &str) -> Option<String> {
+    DL_LOG.with(|log| log.borrow_mut().push(format!("file_group_of:{name}")));
+    DL_FT_GROUP.with(|cell| cell.borrow().clone())
+}
+
+/// The recorded joinDownloadStatus delegate seam — the leg
+/// witnesses the variadic parts VERBATIM (the pipe join; probe
+/// P1 — the delegate receives the parts EXACTLY); the recorded
+/// answer rides back. SEAM LIMIT (recorded): the fn-pointer
+/// signature carries NO throw leg — the all-empty-parts reduce
+/// TypeError of the delegate (the Q1451 sibling) is not
+/// representable at this position; the probe witness stays on
+/// the port side.
+fn recorded_join_download_status(parts: &[&str]) -> String {
+    DL_LOG.with(|log| {
+        log.borrow_mut()
+            .push(format!("join_download_status:{}", parts.join("|")))
+    });
+    DL_JOIN_ANSWER.with(|cell| cell.borrow().clone())
+}
+
+/// The tab-menu projection — the entry fields ride as the object
+/// literal; the opaque command handle projects as the EMPTY
+/// object (its member surface belongs to the FFI side — the
+/// B172 opaque precedent; the PRESENCE rides).
+fn tab_menu_json(entries: &[downloads::TabMenuEntry]) -> Value {
+    Value::Array(
+        entries
+            .iter()
+            .map(|entry| {
+                serde_json::json!({
+                    "l10n_id": entry.l10n_id,
+                    "command": {},
+                })
+            })
+            .collect(),
+    )
+}
+
+/// The Q1529 tab_menu wiring (the FILE marker says Q1466 but the
+/// QUEUE canon says Q1529 — Q1466 in the queue is
+/// downloadsListWrapper (widget.rs); the recorded discrepancy
+/// class): the STATIC descriptor — the single entry with the
+/// VERBATIM l10n id «library-downloads-clear-all» + the opaque
+/// command handle (the module-local clearDownloads target — the
+/// handle carries no observable members). PURE (probe
+/// witnesses: B036 archive).
+pub(in crate::host::equivalence) fn wire_downloads_tab_menu(spec: &TraceSpec) -> Verdict {
+    pure_verdict(spec, tab_menu_json(&downloads::tab_menu()))
+}
+
+/// The Q1536 downloads_on_list_scrolled_to_end wiring (the
+/// attribution oddity RECORDED: the QUEUE points the base hook
+/// search.rs:73 — the b40 Q1604 precedent wires the
+/// section-specific port, downloads.rs:27): the limiter —
+/// visible < limit keeps the limit (the original returns early,
+/// NO growth + NO dispatch); visible >= limit grows by the page
+/// size (the saturating add — the usize MAX edge pins the
+/// saturation; the original's requestUpdate() dispatch rides as
+/// the growth bool — the B177 D1 pure-transition precedent).
+/// PURE.
+pub(in crate::host::equivalence) fn wire_downloads_on_list_scrolled_to_end(
+    spec: &TraceSpec,
+) -> Verdict {
+    let visible_count: usize = serde_json::from_value(spec.call["visible_count"].clone())
+        .expect("the downloads_on_list_scrolled_to_end traces carry the visible_count operand");
+    let limit: usize = serde_json::from_value(spec.call["limit"].clone())
+        .expect("the downloads_on_list_scrolled_to_end traces carry the limit operand");
+    let page_size: usize = serde_json::from_value(spec.call["page_size"].clone())
+        .expect("the downloads_on_list_scrolled_to_end traces carry the page_size operand");
+    let (new_limit, grew) =
+        downloads::downloads_on_list_scrolled_to_end(visible_count, limit, page_size);
+    pure_verdict(spec, serde_json::json!([new_limit, grew]))
+}
+
+/// The Q1547 file wiring (the FILE marker matches the QUEUE
+/// canon): the constructor seam receives the target path
+/// VERBATIM (probe D3 — no normalization, no trimming, no case
+/// change; the empty path included); EXACTLY ONE construction
+/// per call; the constructed handle rides back (the generic H
+/// instantiates as the recorded u64 handle — the B172 opaque
+/// precedent). The leg string witnesses the VERBATIM path.
+pub(in crate::host::equivalence) fn wire_downloads_file(spec: &TraceSpec) -> Verdict {
+    let path: String = serde_json::from_value(spec.call["path"].clone())
+        .expect("the downloads_file traces carry the path operand");
+    let handle: u64 = serde_json::from_value(spec.call["handle"].clone())
+        .expect("the downloads_file traces carry the handle fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = downloads::file(
+        |called| {
+            legs.borrow_mut().push(format!("new_file:{called}"));
+            handle
+        },
+        downloads::DownloadPathRow {
+            target: downloads::DownloadTargetPath { path },
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1550 file_type wiring (the FILE marker says Q1487 but
+/// the QUEUE canon says Q1550 — the recorded discrepancy class):
+/// the projection chains the TWO fn-pointer seams — the #fileName
+/// leg (the recorded answer; the row is OPAQUE at this position)
+/// then the fileGroupOf leg (the VERBATIM name argument in the
+/// leg; the null answer rides the `?? undefined` fold — the
+/// original's undefined rides as the JSON null). The thread-scoped
+/// cells carry the recorded answers (the b45 precedent).
+pub(in crate::host::equivalence) fn wire_downloads_file_type(spec: &TraceSpec) -> Verdict {
+    let name_answer: String = serde_json::from_value(spec.call["name_answer"].clone())
+        .expect("the downloads_file_type traces carry the name_answer fact");
+    let group_answer: Option<String> = serde_json::from_value(spec.call["group_answer"].clone())
+        .expect("the downloads_file_type traces carry the group_answer fact");
+    DL_FT_NAME.with(|cell| *cell.borrow_mut() = name_answer);
+    DL_FT_GROUP.with(|cell| *cell.borrow_mut() = group_answer);
+    DL_LOG.with(|log| log.borrow_mut().clear());
+    let deps = downloads::LazyDownloadsFileType {
+        file_name: recorded_file_name,
+        file_group_of: recorded_file_group_of,
+    };
+    let result = downloads::file_type(deps, &downloads::DownloadRow);
+    let observed = DL_LOG.with(|log| log.borrow().clone());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1551 active_types wiring (the FILE marker says Q1488 but
+/// the QUEUE canon says Q1551 — Q1488 in the queue is
+/// onDownloadBatchEnded (widget.rs); the recorded discrepancy
+/// class): the filter over the injected FILE_GROUPS list (the
+/// value injection — the original reads the module-level import)
+/// with the isFilterActive seam — the FIRST argument «type»
+/// rides VERBATIM inside the port (probe L-class witness); the
+/// leg string witnesses the pair per group, in order.
+pub(in crate::host::equivalence) fn wire_downloads_active_types(spec: &TraceSpec) -> Verdict {
+    let groups: Vec<String> = serde_json::from_value(spec.call["file_groups"].clone())
+        .expect("the downloads_active_types traces carry the file_groups array");
+    let answers: std::collections::BTreeMap<String, bool> =
+        serde_json::from_value(spec.call["answers"].clone())
+            .expect("the downloads_active_types traces carry the answers table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = downloads::active_types(&groups, |kind, id| {
+        legs.borrow_mut()
+            .push(format!("is_filter_active:{kind}:{id}"));
+        *answers
+            .get(id)
+            .expect("the downloads_active_types traces record every consulted group")
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1552 when_cutoff wiring (the FILE marker matches the
+/// QUEUE canon): the JS truthiness on the day count —
+/// null/0/-0/NaN are FALSY (the 0 answer), ANY other value
+/// TRUTHY (the cutoff arithmetic; probe P4); the clock rides as
+/// an INPUT (the B110 format_relative_time precedent — the
+/// original reads Date.now() at call time); MS_PER_DAY is the
+/// ported search::MS_PER_DAY constant (the original imports it).
+/// The f64 result rides the json_f64 normalization (the integral
+/// lexical form — the JS Number-to-String mirror); the
+/// ±Infinity legs stay unrepresentable (the trace format carries
+/// no Infinity — the format_time precedent; probe P4 documents
+/// them port-side).
+pub(in crate::host::equivalence) fn wire_downloads_when_cutoff(spec: &TraceSpec) -> Verdict {
+    let days: Option<f64> = serde_json::from_value(spec.call["active_when_days"].clone())
+        .expect("the downloads_when_cutoff traces carry the active_when_days operand");
+    let now_ms: f64 = serde_json::from_value(spec.call["now_ms"].clone())
+        .expect("the downloads_when_cutoff traces carry the now_ms operand");
+    let result = downloads::when_cutoff(days, now_ms);
+    pure_verdict(spec, json_f64(result))
+}
+
+/// The Q1558 join_status wiring (the FILE marker matches the
+/// QUEUE canon; the widget-side byte-identical twin Q1437 is a
+/// separate position — the Q1437 precedent): the variadic parts
+/// pass to the delegate VERBATIM (probe P1 — EXACTLY ONE delegate
+/// call per invocation; the answer passes back); the fn-pointer
+/// seam rides the thread-scoped cell (the b45 precedent); the
+/// all-empty-parts throw leg is the recorded SEAM LIMIT (the
+/// fn-pointer signature carries no throw leg).
+pub(in crate::host::equivalence) fn wire_downloads_join_status(spec: &TraceSpec) -> Verdict {
+    let parts: Vec<String> = serde_json::from_value(spec.call["parts"].clone())
+        .expect("the downloads_join_status traces carry the parts array");
+    let answer: String = serde_json::from_value(spec.call["answer"].clone())
+        .expect("the downloads_join_status traces carry the answer fact");
+    DL_JOIN_ANSWER.with(|cell| *cell.borrow_mut() = answer);
+    DL_LOG.with(|log| log.borrow_mut().clear());
+    let join = downloads::LazyDownloadsJoinStatus {
+        join_download_status: recorded_join_download_status,
+    };
+    let part_refs: Vec<&str> = parts.iter().map(String::as_str).collect();
+    let result = downloads::join_status(join, &part_refs);
+    let observed = DL_LOG.with(|log| log.borrow().clone());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1562 opens_when_done wiring (the FILE marker matches the
+/// QUEUE canon; the widget-side byte-identical twin Q1417 is a
+/// separate position): the conjunction of the negated stopped
+/// and the double-negated launchWhenSucceeded (the `!!`
+/// projection on the observed bool member is the identity — the
+/// B014 precedent); the probe P2 truth table (t/t -> true;
+/// t/f -> false; f/t -> false; f/f -> false). PURE. The
+/// widget-side carrier is DISTINCT (separate file — recorded).
+pub(in crate::host::equivalence) fn wire_downloads_opens_when_done(spec: &TraceSpec) -> Verdict {
+    let stopped: bool = serde_json::from_value(spec.call["stopped"].clone())
+        .expect("the downloads_opens_when_done traces carry the stopped operand");
+    let launch_when_succeeded: bool =
+        serde_json::from_value(spec.call["launch_when_succeeded"].clone())
+            .expect("the downloads_opens_when_done traces carry the launch_when_succeeded operand");
+    let result = downloads::opens_when_done(downloads::DownloadsOpenState {
+        stopped,
+        launch_when_succeeded,
+    });
+    pure_verdict(spec, serde_json::json!(result))
 }
 
 #[cfg(test)]
