@@ -1,0 +1,14 @@
+{
+  "scenario": "spaces_toolbar_base_dark_transparent",
+  "port": "get_toolbar_modified_base",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1483 getToolbarModifiedBase (Q2447); the CSS string `rgba(r, g, b, opacity)` (:1485) \u2014 dark + transparency -> \"rgba(23, 23, 26, 0.6)\" (the JS Number->String rendering: 0.6 stays fractional)",
+  "facts": {},
+  "call": {
+    "allow_transparency_on_sidebar": true,
+    "is_dark_mode": true
+  },
+  "expected": {
+    "result": "rgba(23, 23, 26, 0.6)"
+  }
+}

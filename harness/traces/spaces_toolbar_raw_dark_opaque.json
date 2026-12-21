@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_toolbar_raw_dark_opaque",
+  "port": "get_toolbar_modified_base_raw",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1478 getToolbarModifiedBaseRaw (Q2446); dark + no transparency -> [23, 23, 26, 1] (opacity 1 \u2014 the integer lexical form)",
+  "facts": {},
+  "call": {
+    "allow_transparency_on_sidebar": false,
+    "is_dark_mode": true
+  },
+  "expected": {
+    "result": [
+      23,
+      23,
+      26,
+      1
+    ]
+  }
+}

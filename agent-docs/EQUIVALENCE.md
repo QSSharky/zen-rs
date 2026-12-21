@@ -265,6 +265,32 @@ ActionRecorder-последовательность — полный ренде�
 вариантов (render_actions) + field_final (свидетель P5) + delays.
 Shim-расширений НЕ потребовалось (кит батч-35 достаточен).
 
+## Срез 11 (INTEGRATION-37): spaces-семья — theme-values (хвост)
+
+Пятнадцать сценариев — ВОСЬМОЙ срез spaces-семьи; хвост
+theme_values: is_dark_mode Q2402 x5 + color_harmonies Q2403 +
+themed_colors Q2444 + get_toolbar_modified_base_raw Q2446 x4 +
+get_toolbar_modified_base Q2447 x2 + underlay Q2455 x2. Все шесть
+портов ЧИСТЫЕ (каждый operand — seam-параметр вызова; приватные
+члены оригинала — isPrivateWindow / windowSchemeType / #mediaQuery
+/ #allowTransparencyOnSidebar — вынесены порт-сигнатурой в
+параметры) → FIXTURE-маршрут (прецедент color_to_rgb / media_query
+для приватных зависимостей). Ожидаемые значения ВЕРИФИЦИРОВАНЫ по
+оригиналу (read-only oracle-роль): isDarkMode :346-358 (private-
+guard даёт true; switch case 0 → true, case 1 → false, пустой
+default пробрасывается к media-query), colorHarmonies :360-369
+(статическая таблица из шести записей), themedColors :1463-1465
+(копия [...colors]), getToolbarModifiedBaseRaw :1478-1481
+(opacity 0.6 / 1; тёмные и светлые базы), getToolbarModifiedBase
+:1483-1486 (шаблон rgba, rendering JS Number→String), underlay
+:1545-1547 (замороженные константы). Свидетели: strict-equality
+JS-switch (case 0 / case 1 / default-проброс), rendering JS
+Number→String (1 → "1" без дробного хвоста, 0.6 → "0.6"),
+integer-lexical формы каналов (json_f64: 23 → 23). Shim-
+расширений не потребовалось. get_color_harmony_type Q2432
+(quirk-rich внутренняя функция calculateCompliments) — отложена
+в батч-38.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -304,6 +330,7 @@ Shim-расширений НЕ потребовалось (кит батч-35 д
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
 | spaces_blend_zero | blend_colors | oracle | match |
+| spaces_color_harmonies_table | color_harmonies | hand-fixture | match |
 | spaces_color_to_rgb_css_falsy | color_to_rgb | hand-fixture | match |
 | spaces_color_to_rgb_css_hit | color_to_rgb | hand-fixture | match |
 | spaces_color_to_rgb_custom_irrelevant | color_to_rgb | hand-fixture | match |
@@ -347,6 +374,11 @@ Shim-расширений НЕ потребовалось (кит батч-35 д
 | spaces_invalidate_gradient_cache_notify | invalidate_gradient_cache | oracle | match |
 | spaces_invalidate_idempotent | invalidate | hand-fixture | match |
 | spaces_invalidate_refetch | invalidate | oracle | match |
+| spaces_is_dark_mode_case_one | is_dark_mode | hand-fixture | match |
+| spaces_is_dark_mode_case_zero | is_dark_mode | hand-fixture | match |
+| spaces_is_dark_mode_default_match | is_dark_mode | hand-fixture | match |
+| spaces_is_dark_mode_default_nomatch | is_dark_mode | hand-fixture | match |
+| spaces_is_dark_mode_private_guard | is_dark_mode | hand-fixture | match |
 | spaces_is_mica_false_cold | is_mica | oracle | match |
 | spaces_is_mica_hit | is_mica | oracle | match |
 | spaces_is_mica_true_cold | is_mica | oracle | match |
@@ -383,6 +415,7 @@ Shim-расширений НЕ потребовалось (кит батч-35 д
 | spaces_srgb_to_linear_128 | srgb_to_linear | oracle | match |
 | spaces_srgb_to_linear_255 | srgb_to_linear | oracle | match |
 | spaces_srgb_to_linear_zero | srgb_to_linear | oracle | match |
+| spaces_themed_colors_copy | themed_colors | hand-fixture | match |
 | spaces_to_gamma_half | to_gamma | oracle | match |
 | spaces_to_gamma_linear_seg | to_gamma | oracle | match |
 | spaces_to_gamma_one | to_gamma | oracle | match |
@@ -392,9 +425,17 @@ Shim-расширений НЕ потребовалось (кит батч-35 д
 | spaces_to_linear_negative | to_linear | oracle | match |
 | spaces_to_linear_one | to_linear | oracle | match |
 | spaces_to_linear_zero | to_linear | oracle | match |
+| spaces_toolbar_base_dark_transparent | get_toolbar_modified_base | hand-fixture | match |
+| spaces_toolbar_base_light_opaque | get_toolbar_modified_base | hand-fixture | match |
+| spaces_toolbar_raw_dark_opaque | get_toolbar_modified_base_raw | hand-fixture | match |
+| spaces_toolbar_raw_dark_transparent | get_toolbar_modified_base_raw | hand-fixture | match |
+| spaces_toolbar_raw_light_opaque | get_toolbar_modified_base_raw | hand-fixture | match |
+| spaces_toolbar_raw_light_transparent | get_toolbar_modified_base_raw | hand-fixture | match |
+| spaces_underlay_dark | underlay | hand-fixture | match |
+| spaces_underlay_light | underlay | hand-fixture | match |
 | spaces_workspace_being_edited_both_null | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 127; divergence 0; unsupported 0; total 127
+summary: match 142; divergence 0; unsupported 0; total 142

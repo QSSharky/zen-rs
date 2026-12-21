@@ -1,0 +1,15 @@
+{
+  "scenario": "spaces_is_dark_mode_case_zero",
+  "port": "is_dark_mode",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:346 isDarkMode (Q2402); switch case 0 (:351) returns dark TRUE \u2014 the media-query line is NOT consulted (prefers_dark_matches false is irrelevant)",
+  "facts": {},
+  "call": {
+    "is_private_window": false,
+    "window_scheme_type": 0,
+    "prefers_dark_matches": false
+  },
+  "expected": {
+    "result": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_toolbar_raw_dark_transparent",
+  "port": "get_toolbar_modified_base_raw",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1478 getToolbarModifiedBaseRaw (Q2446); dark + transparency -> [23, 23, 26, 0.6] (the integer channels take the integer lexical form, 0.6 stays fractional)",
+  "facts": {},
+  "call": {
+    "allow_transparency_on_sidebar": true,
+    "is_dark_mode": true
+  },
+  "expected": {
+    "result": [
+      23,
+      23,
+      26,
+      0.6
+    ]
+  }
+}

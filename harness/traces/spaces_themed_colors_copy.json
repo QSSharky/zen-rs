@@ -1,0 +1,21 @@
+{
+  "scenario": "spaces_themed_colors_copy",
+  "port": "themed_colors",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1463 themedColors (Q2444); the shallow copy `[...colors]` (:1465) \u2014 a fresh array with the elements; the generic port instantiates T with i32 for the trace (the copy observable is type-agnostic; the element-SHARING pointer identity is NOT JSON-representable \u2014 the fixture pins the copied ARRAY)",
+  "facts": {},
+  "call": {
+    "colors": [
+      7,
+      8,
+      9
+    ]
+  },
+  "expected": {
+    "result": [
+      7,
+      8,
+      9
+    ]
+  }
+}

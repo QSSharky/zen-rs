@@ -1690,6 +1690,65 @@ toolbar-хвосты ZenGradientGenerator); затем — прочие §2-се
 (library/sections — 5 швов, library — 3) в порядке
 practical-кампейна.
 
+Слой 4 — spaces-семья: theme-values (2026-12-21, INTEGRATION-37):
+Хвост theme_values — шесть ЧИСТЫХ портов: is_dark_mode Q2402,
+color_harmonies Q2403, themed_colors Q2444,
+get_toolbar_modified_base_raw Q2446, get_toolbar_modified_base
+Q2447, underlay Q2455. Приватные члены оригинала (isPrivateWindow
+/ windowSchemeType / #mediaQuery / #allowTransparencyOnSidebar)
+вынесены порт-сигнатурой в seam-параметры → каждый operand едет
+в call → FIXTURE-маршрут (прецедент color_to_rgb / media_query
+для приватных зависимостей; prober не потребовался). Ожидаемые
+значения сверены по оригиналу (read-only oracle-роль): isDarkMode
+:346-358 (private-guard → true; switch case 0 → true, case 1 →
+false, пустой default пробрасывается к media-query.matches),
+colorHarmonies :360-369 (статическая таблица шести записей),
+themedColors :1463-1465 (копия [...colors]),
+getToolbarModifiedBaseRaw :1478-1481 (opacity 0.6/1; тёмная
+[23,23,26] / светлая [240,240,244] база), getToolbarModifiedBase
+:1483-1486 (шаблон rgba + JS Number→String), underlay :1545-1547
+(замороженные [19,19,19] / [255,255,255]).
+
+СВИДЕТЕЛИ ног: strict-equality JS-switch (guard / case 0 / case 1
+/ default-проброс match+nomatch — 5 ног is_dark_mode); rendering
+JS Number→String в toolbar-base (1 → "1" без дробного хвоста,
+0.6 → "0.6" — Rust f64 Display совпадает для всего набора
+значений); integer-lexical формы каналов toolbar-raw (json_f64:
+23 → 23, 1 → 1 — четыре комбинации dark/light × transparency).
+Пятнадцать трасс — ВСЕ hand-fixture (is_dark_mode x5 +
+color_harmonies + themed_colors + toolbar_raw x4 + toolbar_base
+x2 + underlay x2). БИН 127->142 (+2 inline-теста: is_dark_mode
+guard + toolbar raw dark). generic themed_colors instantiates T
+i32 (копия type-agnostic; element-sharing pointer-identity НЕ
+JSON-представима — пинится массив).
+
+СЬЁТ: 11954/0 (+2 inline theme-теста к базе 11952 батч-36), bins
+1432 (временный b37_report удалён до сьёта). cp 72.24%; queue
+md5 c617b0f6 — inventory +80/-72 (шесть wire-строк + два
+inline-теста + перенумерация), статусы не тронуты: DONE 1469 /
+NS 1364 из 2833.
+
+ДОКУМЕНТЫ: EQUIVALENCE.md — раздел «Срез 11» + таблица 142 строк
+(построчная сверка capture с документом: 143/143 строк совпало —
+урок 24). README harness/record/ — без правок (fixture-маршрут,
+проба не потребовалась).
+
+ГЕЙТЫ: первый quick-прогон поймал 9 doc-list warnings (урок 23
+повтор: doc-строка «+ the opacity renderings» в theme_values-
+описании модуля — lint на КАЖДОЙ строке-продолжении, clippy 201
+против 192) — перефраз на запятые/and, clippy вернулся на 192.
+fmt впереди (урок 21), check 120, clippy 192, eq_op 2, аудит-
+двойник A==B (очередь md5 c617b0f6), сеть, дубли 0 (пара батч-
+34/35 перефразирована в батч-36 — урок 25 соблюдён: запись выше
+написана ДО этого чейн-прогона), оригиналы 0/0, зависимости,
+прогресс 72.24%, именной бин host_equivalence_tests 2/2 (142/
+142 match); deepscan docs+files — новых символов нет.
+
+Дальше — INTEGRATION-38: get_color_harmony_type Q2432 (quirk-rich
+внутренняя функция calculateCompliments — crash-leg, dead-leg, -1
+leg, identical add/update arms, comment/code mismatch — 7 квирков
+порт-фазы); затем — прочие §2-семьи каталога.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

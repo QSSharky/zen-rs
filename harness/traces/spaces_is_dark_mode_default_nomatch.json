@@ -1,0 +1,15 @@
+{
+  "scenario": "spaces_is_dark_mode_default_nomatch",
+  "port": "is_dark_mode",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:346 isDarkMode (Q2402); the default fall-through (:357) with prefers_dark_matches false -> light FALSE (scheme 2 matches no case)",
+  "facts": {},
+  "call": {
+    "is_private_window": false,
+    "window_scheme_type": 2,
+    "prefers_dark_matches": false
+  },
+  "expected": {
+    "result": false
+  }
+}

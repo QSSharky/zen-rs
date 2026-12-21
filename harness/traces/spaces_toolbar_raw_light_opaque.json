@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_toolbar_raw_light_opaque",
+  "port": "get_toolbar_modified_base_raw",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1478 getToolbarModifiedBaseRaw (Q2446); light + no transparency -> [240, 240, 244, 1]",
+  "facts": {},
+  "call": {
+    "allow_transparency_on_sidebar": false,
+    "is_dark_mode": false
+  },
+  "expected": {
+    "result": [
+      240,
+      240,
+      244,
+      1
+    ]
+  }
+}

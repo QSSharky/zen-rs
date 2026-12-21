@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The SPACES family wirings — SEVEN slices of `ZenGradientGenerator.mjs`:
+//! The SPACES family wirings — EIGHT slices of `ZenGradientGenerator.mjs`:
 //! the colour-compositing slice (INTEGRATION-30): luminance Q2472,
 //! contrast_ratio Q2474, blend_colors Q2475, composite_over_underlay
 //! Q2456; the colour-conversions slice (INTEGRATION-31): the
@@ -38,7 +38,17 @@
 //! handle_panel_open Q2510 + handle_panel_close Q2509 +
 //! recalculate_dots Q2503 + open_theme_picker_for_workspace Q2506
 //! — the ActionRecorder observable sequences + the PanelTimer
-//! delays + the P5 falsiness quirk witness.
+//! delays + the P5 falsiness quirk witness. and the theme-values
+//! slice (INTEGRATION-37): is_dark_mode Q2402 + color_harmonies
+//! Q2403 + themed_colors Q2444 + get_toolbar_modified_base_raw
+//! Q2446 + get_toolbar_modified_base Q2447 + underlay Q2455 — the
+//! PURE static-value/toolbar/underlay ports (every operand rides
+//! the call — the seam-free shape; the JS switch strict-equality
+//! and Number->String edges are pinned by the port-phase Node
+//! probes, the fixture legs cover the guard, the case, the
+//! fall-through, and the opacity renderings). The harmony picker
+//! get_color_harmony_type Q2432 is DEFERRED (the quirk-rich inner
+//! fn of calculateCompliments — its own slice).
 //! The compositing + conversion + converter ports are PURE (every operand
 //! rides the call — no seam, no state read), so the seam-free wiring
 //! shape applies (the format_relative_time precedent). The
@@ -65,6 +75,10 @@ use crate::zen::spaces::picker_actions::{
     workspace_being_edited,
 };
 use crate::zen::spaces::theme_structure::{color_to_rgb, GradientColor, GradientColorValue};
+use crate::zen::spaces::theme_values::{
+    color_harmonies, get_toolbar_modified_base, get_toolbar_modified_base_raw, is_dark_mode,
+    themed_colors, underlay,
+};
 use crate::zen::spaces::Workspace;
 
 use serde::Deserialize;
@@ -990,6 +1004,120 @@ pub(in crate::host::equivalence) fn wire_open_theme_picker_for_workspace(
     ]))
 }
 
+/// The is_dark_mode wiring (Q2402): the dark-mode decision — the
+/// three seam parameters (is_private_window, window_scheme_type,
+/// prefers_dark_matches) ride the call, the result is the bool.
+/// The JS switch strict-equality edges (-0 matches case 0, NaN
+/// matches no case) are pinned by the port-phase Node probes (the
+/// JSON trace carries no NaN — the format_time precedent); the
+/// fixture legs cover the private guard + case-0 + case-1 + the
+/// default fall-through (match + no-match).
+pub(in crate::host::equivalence) fn wire_is_dark_mode(spec: &TraceSpec) -> Verdict {
+    let is_private_window: bool = serde_json::from_value(spec.call["is_private_window"].clone())
+        .expect("the is_dark_mode trace carries the is_private_window operand");
+    let window_scheme_type: f64 = serde_json::from_value(spec.call["window_scheme_type"].clone())
+        .expect("the is_dark_mode trace carries the window_scheme_type operand");
+    let prefers_dark_matches: bool =
+        serde_json::from_value(spec.call["prefers_dark_matches"].clone())
+            .expect("the is_dark_mode trace carries the prefers_dark_matches operand");
+    let actual = is_dark_mode(is_private_window, window_scheme_type, prefers_dark_matches);
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(actual),
+    )]))
+}
+
+/// The color_harmonies wiring (Q2403): the static harmony table —
+/// no operands, the result is the six-entry table. The render
+/// mirrors the port domain (harmony_type + angles; the original
+/// `type` key is the keyword-adjacent-name adaptation, data
+/// verbatim).
+pub(in crate::host::equivalence) fn wire_color_harmonies(spec: &TraceSpec) -> Verdict {
+    let harmonies = color_harmonies();
+    let rendered: Vec<Value> = harmonies
+        .iter()
+        .map(|h| {
+            let angles = Value::Array(h.angles.iter().map(|&a| Value::from(a)).collect());
+            serde_json::json!({
+                "harmony_type": h.harmony_type,
+                "angles": angles,
+            })
+        })
+        .collect();
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        Value::Array(rendered),
+    )]))
+}
+
+/// The themed_colors wiring (Q2444): the shallow copy — the
+/// generic port instantiates T with i32 for the trace (the copy
+/// observable is type-agnostic; the element-SHARING pointer
+/// identity is NOT JSON-representable — the fixture pins the
+/// copied ARRAY, the documented JS `[...colors]` semantics).
+pub(in crate::host::equivalence) fn wire_themed_colors(spec: &TraceSpec) -> Verdict {
+    let colors: Vec<i32> = serde_json::from_value(spec.call["colors"].clone())
+        .expect("the themed_colors trace carries the colors operand");
+    let copied: Vec<&i32> = themed_colors(&colors);
+    let rendered: Vec<Value> = copied.into_iter().map(|x| Value::from(*x)).collect();
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        Value::Array(rendered),
+    )]))
+}
+
+/// The get_toolbar_modified_base_raw wiring (Q2446): the
+/// [r, g, b, opacity] array — the two bool seams ride the call,
+/// the result renders via json_f64 element-wise (the integer-
+/// valued doubles take the integer lexical form: 23 -> 23, 1 -> 1;
+/// 0.6 stays fractional — the json_f64_array shape widened to four).
+pub(in crate::host::equivalence) fn wire_toolbar_modified_base_raw(spec: &TraceSpec) -> Verdict {
+    let allow_transparency: bool =
+        serde_json::from_value(spec.call["allow_transparency_on_sidebar"].clone())
+            .expect("the toolbar_raw trace carries the allow_transparency_on_sidebar operand");
+    let is_dark: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the toolbar_raw trace carries the is_dark_mode operand");
+    let base = get_toolbar_modified_base_raw(allow_transparency, is_dark);
+    let actual = Value::Array(base.iter().copied().map(json_f64).collect());
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        actual,
+    )]))
+}
+
+/// The get_toolbar_modified_base wiring (Q2447): the CSS string
+/// `rgba(r, g, b, opacity)` — the JS Number->String rendering
+/// (integer-valued doubles WITHOUT a fraction: 1 -> "1", 0.6 ->
+/// "0.6"; the Rust f64 Display matches for the whole value set).
+pub(in crate::host::equivalence) fn wire_toolbar_modified_base(spec: &TraceSpec) -> Verdict {
+    let allow_transparency: bool =
+        serde_json::from_value(spec.call["allow_transparency_on_sidebar"].clone())
+            .expect("the toolbar trace carries the allow_transparency_on_sidebar operand");
+    let is_dark: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the toolbar trace carries the is_dark_mode operand");
+    let s = get_toolbar_modified_base(allow_transparency, is_dark);
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        Value::String(s),
+    )]))
+}
+
+/// The underlay wiring (Q2455): the frozen dark/light backdrop
+/// constant — the is_dark_mode bool rides the call, the result is
+/// the [i32; 3] array (the original returns the Object.freeze-d
+/// constant itself; the port returns the value — the observable
+/// data is identical, no mutation can ever alias).
+pub(in crate::host::equivalence) fn wire_underlay(spec: &TraceSpec) -> Verdict {
+    let is_dark: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the underlay trace carries the is_dark_mode operand");
+    let u = underlay(is_dark);
+    let actual = Value::Array(u.iter().map(|&x| Value::from(x)).collect());
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        actual,
+    )]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
@@ -1317,6 +1445,42 @@ mod tests {
                 "result": [{"action": "uninit_theme_picker"}],
                 "field_final": {"value": ""}
             }
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_spaces_theme_is_dark_mode_guard_verdict() {
+        // The is_dark_mode guard leg (the Q2402 pin): the private
+        // window returns dark REGARDLESS of the scheme/media seams
+        // (the :347 guard wins over the switch + the fall-through).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_theme_is_dark_guard",
+            "port": "is_dark_mode",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"is_private_window": true, "window_scheme_type": 2, "prefers_dark_matches": false},
+            "expected": {"result": true}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_spaces_theme_toolbar_raw_dark_verdict() {
+        // The toolbar raw leg (the Q2446 pin): dark + transparency
+        // -> [23, 23, 26, 0.6] — the integer channels take the
+        // integer lexical form, 0.6 stays fractional.
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_theme_toolbar_raw_dark",
+            "port": "get_toolbar_modified_base_raw",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"allow_transparency_on_sidebar": true, "is_dark_mode": true},
+            "expected": {"result": [23, 23, 26, 0.6]}
         });
         let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
         assert_eq!(run_spec(&spec), Verdict::Match);

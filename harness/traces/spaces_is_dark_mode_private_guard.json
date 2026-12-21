@@ -1,0 +1,15 @@
+{
+  "scenario": "spaces_is_dark_mode_private_guard",
+  "port": "is_dark_mode",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:346 isDarkMode (Q2402); the private-window guard (:347) returns dark TRUE regardless of the scheme/media seams \u2014 the guard wins over the switch + the fall-through",
+  "facts": {},
+  "call": {
+    "is_private_window": true,
+    "window_scheme_type": 2,
+    "prefers_dark_matches": false
+  },
+  "expected": {
+    "result": true
+  }
+}

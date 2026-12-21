@@ -1,0 +1,17 @@
+{
+  "scenario": "spaces_underlay_light",
+  "port": "underlay",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1545 underlay (Q2455); light -> the kLightUnderlay constant [255, 255, 255] (:1546)",
+  "facts": {},
+  "call": {
+    "is_dark_mode": false
+  },
+  "expected": {
+    "result": [
+      255,
+      255,
+      255
+    ]
+  }
+}

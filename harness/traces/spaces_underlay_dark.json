@@ -1,0 +1,17 @@
+{
+  "scenario": "spaces_underlay_dark",
+  "port": "underlay",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1545 underlay (Q2455); dark -> the kDarkUnderlay constant [19, 19, 19] (:1546, the Object.freeze-d :25 constant)",
+  "facts": {},
+  "call": {
+    "is_dark_mode": true
+  },
+  "expected": {
+    "result": [
+      19,
+      19,
+      19
+    ]
+  }
+}

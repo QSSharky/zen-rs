@@ -1,0 +1,14 @@
+{
+  "scenario": "spaces_toolbar_base_light_opaque",
+  "port": "get_toolbar_modified_base",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1483 getToolbarModifiedBase (Q2447); light + no transparency -> \"rgba(240, 240, 244, 1)\" (opacity 1 renders WITHOUT a fraction \u2014 the JS Number->String edge the Rust f64 Display matches)",
+  "facts": {},
+  "call": {
+    "allow_transparency_on_sidebar": false,
+    "is_dark_mode": false
+  },
+  "expected": {
+    "result": "rgba(240, 240, 244, 1)"
+  }
+}

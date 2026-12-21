@@ -1,0 +1,49 @@
+{
+  "scenario": "spaces_color_harmonies_table",
+  "port": "color_harmonies",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:360 colorHarmonies (Q2403); the static six-entry table (:360-369) \u2014 data verbatim (the original `type` key is the keyword-adjacent-name adaptation harmony_type); the port returns a fresh Vec per call (same observable: independent per call, equal data)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": [
+      {
+        "harmony_type": "complementary",
+        "angles": [
+          180
+        ]
+      },
+      {
+        "harmony_type": "singleAnalogous",
+        "angles": [
+          310
+        ]
+      },
+      {
+        "harmony_type": "splitComplementary",
+        "angles": [
+          150,
+          210
+        ]
+      },
+      {
+        "harmony_type": "analogous",
+        "angles": [
+          50,
+          310
+        ]
+      },
+      {
+        "harmony_type": "triadic",
+        "angles": [
+          120,
+          240
+        ]
+      },
+      {
+        "harmony_type": "floating",
+        "angles": []
+      }
+    ]
+  }
+}
