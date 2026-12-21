@@ -1,0 +1,18 @@
+{
+  "scenario": "spaces_is_mica_false_cold",
+  "port": "is_mica",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1497 get isMica (Q2449); the cold FALSE leg (the matches extraction \u2014 both variants pinned)",
+  "facts": {
+    "media_matches": {
+      "(-moz-windows-mica)": false
+    }
+  },
+  "call": {
+    "cache_initial": null
+  },
+  "expected": {
+    "result": false,
+    "seam_calls": 1
+  }
+}

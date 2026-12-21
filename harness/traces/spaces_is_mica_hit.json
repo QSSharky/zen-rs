@@ -1,0 +1,16 @@
+{
+  "scenario": "spaces_is_mica_hit",
+  "port": "is_mica",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1497 get isMica (Q2449); the cache-HIT leg (the probe warms the cache via the first isMica call \u2014 the recorded leg is the SECOND call: the EMPTY facts table is the MISS witness \u2014 a seam firing would answer false; the recorded true + zero seam calls prove the HIT; counts [1,1] probe-side)",
+  "facts": {},
+  "call": {
+    "cache_initial": {
+      "(-moz-windows-mica)": true
+    }
+  },
+  "expected": {
+    "result": true,
+    "seam_calls": 0
+  }
+}

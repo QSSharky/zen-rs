@@ -63,7 +63,8 @@ ABSOLUTE — у blob-base нет пути). Стаб Date.now — на кажд�
 prefs.addObserver noops — расширение shims.js батч-32),
 gZenWorkspaces-шим берёт ранний возврат конструктора. Платформенные
 факты — на стороне зонда (моки getStringPref /
-InspectorUtils.colorToRGBA / getBoolPref); геттеры затеняются
+InspectorUtils.colorToRGBA / getBoolPref / matchMedia — ответ +
+VERBATIM-лог + счётчик вызовов); геттеры затеняются
 data-свойствами инстанса (Object.defineProperty — plain-assignment
 на аксессор — no-op sloppy mode, урок батч-30). Shim-расширение
 семьи: Services.obs + prefs.addObserver/removeObserver noops +

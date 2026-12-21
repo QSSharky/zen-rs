@@ -187,6 +187,30 @@ passthrough — шов НЕ консалтится (пустая facts-табл�
 массив = Rgb + is_custom C5-свидетельство); TraceColorEntry
 deny_unknown_fields — только читаемые портом поля.
 
+## Срез 8 (INTEGRATION-34): spaces-семья — media-запросы
+
+Семь сценариев — ПЯТЫЙ срез spaces-семьи; ТРЕТИЙ adapter-served
+wiring (MediaFacts FACT-RESOLVER, src/host/spaces.rs, подаёт
+записанные matchMedia-ответы как шов-замыкания). Порты: is_mica
+Q2449 x3 oracle-ног — МАРШРУТ real-constructor (прецедент батч-32:
+геттер читает приватное поле #mediaQueries :192 — у Object.create-
+инстанса приватные поля НЕ установлены; мок window.matchMedia на
+стороне зонда: ответ + VERBATIM-лог запросов + счётчик вызовов;
+E1-свидетельство машинно проверено: cold-нога = 1 вызов, hit-нога
+= 0 — счётчик НЕ растёт на втором вызове геттера на тёплом
+инстансе) + media_query Q2448 x4 fixture-ног (B089 — приватный
+#mediaQuery :1488 НЕ probe-reachable: cold-miss INSERT, HIT без
+новых вызовов, empty-string запрос СОЗДАЁТ список (guard тестирует
+LIST, не query), re-hit после другого запроса). НОВЫЕ observable
+схемы: Facts.media_matches (домен MediaFacts: запрос -> matches-
+снимок; unrecorded -> false MISS-домен — hit-ноги используют его
+как свидетельство: unrecorded-запрос + recorded-true результат =
+шов НЕ сработал) + Expected.seam_calls (машинно-проверяемый счётчик
+вызовов шва — E1-тип; в accent-срезе счётчики писались только
+probe-side) + Expected.cache_map_final (состояние media-кэша —
+query -> matches; домен triple-кэша остаётся cache_final — два
+домена кэшей НЕ смешиваются). Shim-расширений НЕ потребовалось.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -256,6 +280,9 @@ deny_unknown_fields — только читаемые портом поля.
 | spaces_hsb_tiny_negative | hsb_to_rgb | oracle | match |
 | spaces_hsb_wrap_360 | hsb_to_rgb | oracle | match |
 | spaces_hsb_wrap_450 | hsb_to_rgb | oracle | match |
+| spaces_is_mica_false_cold | is_mica | oracle | match |
+| spaces_is_mica_hit | is_mica | oracle | match |
+| spaces_is_mica_true_cold | is_mica | oracle | match |
 | spaces_linear_to_srgb_half | linear_to_srgb | oracle | match |
 | spaces_linear_to_srgb_one | linear_to_srgb | oracle | match |
 | spaces_linear_to_srgb_zero | linear_to_srgb | oracle | match |
@@ -263,6 +290,10 @@ deny_unknown_fields — только читаемые портом поля.
 | spaces_luminance_gray128 | luminance | oracle | match |
 | spaces_luminance_red | luminance | oracle | match |
 | spaces_luminance_white | luminance | oracle | match |
+| spaces_media_query_cold_miss | media_query | hand-fixture | match |
+| spaces_media_query_empty_query | media_query | hand-fixture | match |
+| spaces_media_query_hit | media_query | hand-fixture | match |
+| spaces_media_query_rehit_after_other | media_query | hand-fixture | match |
 | spaces_native_accent_allow_transparency | get_native_accent_color | oracle | match |
 | spaces_native_accent_cache_hit_light | get_native_accent_color | oracle | match |
 | spaces_native_accent_dark_cold | get_native_accent_color | oracle | match |
@@ -291,4 +322,4 @@ deny_unknown_fields — только читаемые портом поля.
 | spaces_to_linear_one | to_linear | oracle | match |
 | spaces_to_linear_zero | to_linear | oracle | match |
 
-summary: match 99; divergence 0; unsupported 0; total 99
+summary: match 106; divergence 0; unsupported 0; total 106

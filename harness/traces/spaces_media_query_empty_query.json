@@ -1,0 +1,24 @@
+{
+  "scenario": "spaces_media_query_empty_query",
+  "port": "media_query",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1488 #mediaQuery (Q2448); the B089 empty-string pin \u2014 the empty query CREATES a list too (the `!list` guard tests the LIST, not the query)",
+  "facts": {
+    "media_matches": {
+      "": true
+    }
+  },
+  "call": {
+    "query": "",
+    "cache_initial": null
+  },
+  "expected": {
+    "result": {
+      "matches": true
+    },
+    "cache_map_final": {
+      "": true
+    },
+    "seam_calls": 1
+  }
+}

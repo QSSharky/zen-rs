@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The SPACES family wirings — FOUR slices of `ZenGradientGenerator.mjs`:
+//! The SPACES family wirings — FIVE slices of `ZenGradientGenerator.mjs`:
 //! the colour-compositing slice (INTEGRATION-30): luminance Q2472,
 //! contrast_ratio Q2474, blend_colors Q2475, composite_over_underlay
 //! Q2456; the colour-conversions slice (INTEGRATION-31): the
@@ -19,8 +19,15 @@
 //! (INTEGRATION-33): hsb_to_rgb Q2424 + hex_to_rgb Q2485 (the PURE
 //! converters — the seam-free shape) + color_to_rgb Q2462 (the
 //! SECOND adapter-served wiring — the ColorFacts serves the recorded
-//! color_to_rgba answers into the typeof-c discriminator seam). The
-//! compositing + conversion + converter ports are PURE (every operand
+//! color_to_rgba answers into the typeof-c discriminator seam); and
+//! the media-query slice (INTEGRATION-34): media_query Q2448 +
+//! is_mica Q2449 — the THIRD adapter-served wiring (the MediaFacts
+//! FACT-RESOLVER serves the recorded matchMedia answers as the seam
+//! closure; the is_mica getter ORACLE-routes on the REAL constructor
+//! — the #mediaQueries class field (:192) needs the constructor
+//! installation, the batch-32 precedent; the private #mediaQuery
+//! route stays closed — the custom-query legs are B089 fixtures).
+//! The compositing + conversion + converter ports are PURE (every operand
 //! rides the call — no seam, no state read), so the seam-free wiring
 //! shape applies (the format_relative_time precedent). The
 //! composite_exact Q2457 port is DEFERRED: the original is the
@@ -28,7 +35,7 @@
 //! #paintAlpha path — the oracle route stays closed; a fixture slice
 //! may follow).
 
-use crate::host::spaces::ColorFacts;
+use crate::host::spaces::{ColorFacts, MediaFacts};
 use crate::zen::spaces::accent_color::{get_native_accent_color, resolve_system_accent_color};
 use crate::zen::spaces::color_compositing::{
     blend_colors, composite_over_underlay, contrast_ratio, luminance,
@@ -37,9 +44,13 @@ use crate::zen::spaces::color_conversions::{
     linear_to_srgb, oklab_to_rgb, rgb_to_oklab, srgb_to_linear, to_gamma, to_linear,
 };
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
+use crate::zen::spaces::media_queries::{is_mica, media_query, MediaQueryList};
 use crate::zen::spaces::theme_structure::{color_to_rgb, GradientColor, GradientColorValue};
 
 use serde::Deserialize;
+use serde_json::Value;
+
+use std::collections::{BTreeMap, HashMap};
 
 use super::{compare_result, json_f64, json_f64_array, merge_details, verdict, TraceSpec, Verdict};
 
@@ -365,6 +376,135 @@ pub(in crate::host::equivalence) fn wire_color_to_rgb(spec: &TraceSpec) -> Verdi
     )]))
 }
 
+/// The MediaFacts adapter fed from the trace facts (the media-query
+/// family — the FACT-RESOLVER serving: the recorded matchMedia
+/// answers become the seam closure the ports take; the UNRECORDED
+/// query converges to matches: false — the adapter MISS domain,
+/// lesson 18; the HIT-witness legs exploit it).
+fn media_facts_from_spec(spec: &TraceSpec) -> MediaFacts {
+    let mut facts = MediaFacts::new();
+    for (query, matches) in &spec.facts.media_matches {
+        facts.record_matches(query, *matches);
+    }
+    facts
+}
+
+/// The cache seeding from the trace `cache_initial` operand (the
+/// media-cache domain — query -> matches snapshot; null = the empty
+/// cache — the B089 null convention). The HashMap mirror of the JS
+/// `#mediaQueries` Map (the port's own domain — the JS Map insertion
+/// order is unobservable: every consumer only gets/sets).
+fn parse_media_cache(cache_initial: &Value) -> HashMap<String, MediaQueryList> {
+    let mut cache = HashMap::new();
+    if let Some(obj) = cache_initial.as_object() {
+        for (query, value) in obj {
+            let matches = value
+                .as_bool()
+                .expect("the media cache entries are bool matches snapshots");
+            cache.insert(query.clone(), MediaQueryList { matches });
+        }
+    }
+    cache
+}
+
+/// The counting seam wrapper — the E1-type machine-checked witness
+/// (INTEGRATION-34): the returned closure delegates to the
+/// MediaFacts seam AND bumps the counter the wiring compares
+/// against `expected.seam_calls` (the accent slice recorded the
+/// counts probe-side only — this makes the HIT/MISS witness
+/// mechanical). The counter rides a Cell (interior mutability — an
+/// `Fn` closure cannot mutate a captured `&mut`).
+fn counting_seam<'a>(
+    facts: &'a MediaFacts,
+    seam_calls: &'a std::cell::Cell<u32>,
+) -> impl Fn(&str) -> MediaQueryList + 'a {
+    let seam = facts.match_media_seam();
+    move |q: &str| {
+        seam_calls.set(seam_calls.get() + 1);
+        seam(q)
+    }
+}
+
+/// The seam-call delta (None = match or not an observable).
+fn seam_calls_delta(expected: Option<u32>, actual: u32) -> Option<String> {
+    match expected {
+        None => None,
+        Some(exp) if exp == actual => None,
+        Some(exp) => Some(format!("seam_calls: expected {exp} got {actual}")),
+    }
+}
+
+/// The media-cache-map delta (None = match or not an observable —
+/// the query -> matches snapshot compared structurally; the
+/// BTreeMap render is deterministic).
+fn cache_map_delta(
+    expected: Option<&BTreeMap<String, bool>>,
+    actual: &BTreeMap<String, bool>,
+) -> Option<String> {
+    match expected {
+        None => None,
+        Some(exp) if exp == actual => None,
+        Some(exp) => Some(format!("cache_map_final: expected {exp:?} got {actual:?}")),
+    }
+}
+
+/// The is_mica wiring (Q2449): the THIRD adapter-served wiring —
+/// the MediaFacts FACT-RESOLVER serves the recorded matchMedia
+/// answers; the cache seeds from the call (null = the empty
+/// `#mediaQueries` Map start — the B089 convention); the observable
+/// is the extracted matches bool + the seam-call count (the HIT
+/// witness: the unrecorded-query MISS domain answers false, so a
+/// recorded-true RESULT on a warm cache proves the seam never
+/// fired). The VERBATIM query "(-moz-windows-mica)" is the port's
+/// own literal (K_MICA_QUERY — an unrecorded VERBATIM would MISS).
+pub(in crate::host::equivalence) fn wire_is_mica(spec: &TraceSpec) -> Verdict {
+    let facts = media_facts_from_spec(spec);
+    let cache_initial: Value = spec
+        .call
+        .get("cache_initial")
+        .cloned()
+        .expect("the is_mica trace carries the cache_initial operand");
+    let mut cache = parse_media_cache(&cache_initial);
+    let seam_calls = std::cell::Cell::new(0u32);
+    let actual = is_mica(&mut cache, &counting_seam(&facts, &seam_calls));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(actual)),
+        seam_calls_delta(spec.expected.seam_calls, seam_calls.get()),
+    ]))
+}
+
+/// The media_query wiring (Q2448): the cache wrapper — the query
+/// rides the call (the private # route is oracle-closed; the
+/// custom-query legs are B089 fixtures: the empty-string query
+/// CREATES a list — the `!list` guard tests the LIST, not the
+/// query). The observables: the result list (the matches snapshot
+/// — the seam-limit shape: the port returns BY VALUE) + the FINAL
+/// cache map (the cold-miss INSERT vs the HIT no-change witness) +
+/// the seam-call count.
+pub(in crate::host::equivalence) fn wire_media_query(spec: &TraceSpec) -> Verdict {
+    let facts = media_facts_from_spec(spec);
+    let query: String = serde_json::from_value(spec.call["query"].clone())
+        .expect("the media_query trace carries the query operand");
+    let cache_initial: Value = spec
+        .call
+        .get("cache_initial")
+        .cloned()
+        .expect("the media_query trace carries the cache_initial operand");
+    let mut cache = parse_media_cache(&cache_initial);
+    let seam_calls = std::cell::Cell::new(0u32);
+    let list = media_query(&mut cache, &counting_seam(&facts, &seam_calls), &query);
+    let actual_map: BTreeMap<String, bool> =
+        cache.into_iter().map(|(q, l)| (q, l.matches)).collect();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!({ "matches": list.matches }),
+        ),
+        cache_map_delta(spec.expected.cache_map_final.as_ref(), &actual_map),
+        seam_calls_delta(spec.expected.seam_calls, seam_calls.get()),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
@@ -543,5 +683,59 @@ mod tests {
             other => format!("{other:?}"),
         };
         assert!(detail.contains("result: expected"), "the delta: {detail}");
+    }
+
+    #[test]
+    fn engine_spaces_media_match_verdict() {
+        // The is_mica cache-HIT leg shape (the B097/W1 precedent —
+        // the MISS-witness): the warm cache carries the recorded
+        // true while the facts table is EMPTY — had the port fired
+        // the seam, the adapter MISS domain would answer false; the
+        // recorded true result + the zero seam-call count witness
+        // the HIT (the E1-type machine-checked shape —
+        // INTEGRATION-34).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_media",
+            "port": "is_mica",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"cache_initial": {"(-moz-windows-mica)": true}},
+            "expected": {"result": true, "seam_calls": 0}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_spaces_media_seam_calls_divergence_verdict() {
+        // The media_query cold-miss leg with the WRONG seam_calls
+        // — the engine RECORDS the delta (the E1-type witness is
+        // machine-checked; it does not fail the run).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_media_div",
+            "port": "media_query",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {"media_matches": {"(-moz-windows-mica)": true}},
+            "call": {
+                "query": "(-moz-windows-mica)",
+                "cache_initial": null
+            },
+            "expected": {
+                "result": {"matches": true},
+                "cache_map_final": {"(-moz-windows-mica)": true},
+                "seam_calls": 9
+            }
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        let detail = match run_spec(&spec) {
+            Verdict::Divergence { detail } => detail,
+            other => format!("{other:?}"),
+        };
+        assert!(
+            detail.contains("seam_calls: expected"),
+            "the delta: {detail}"
+        );
     }
 }

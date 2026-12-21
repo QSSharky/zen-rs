@@ -1,0 +1,18 @@
+{
+  "scenario": "spaces_is_mica_true_cold",
+  "port": "is_mica",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1497 get isMica (Q2449); the cold TRUE leg \u2014 matchMedia fires exactly once, the query VERBATIM (-moz-windows-mica)",
+  "facts": {
+    "media_matches": {
+      "(-moz-windows-mica)": true
+    }
+  },
+  "call": {
+    "cache_initial": null
+  },
+  "expected": {
+    "result": true,
+    "seam_calls": 1
+  }
+}

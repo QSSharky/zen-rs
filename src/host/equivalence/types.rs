@@ -94,6 +94,17 @@ pub struct Facts {
     /// MISS domain (the ColorFacts convention).
     #[serde(default)]
     pub color_to_rgba: BTreeMap<String, Option<[f64; 3]>>,
+    /// The `window.matchMedia` answers (the media-query family —
+    /// INTEGRATION-34, the MediaFacts domain): each VERBATIM query
+    /// string keys the table (the "(-moz-windows-mica)" domain);
+    /// the value is the matches SNAPSHOT (the port snapshots at
+    /// cache-insertion — the documented seam limit). An UNRECORDED
+    /// query yields matches: false — the adapter MISS domain
+    /// (lesson 18; the HIT-witness legs exploit it: a cache-hit
+    /// that returns the RECORDED true proves the seam never fired —
+    /// a MISS would answer false).
+    #[serde(default)]
+    pub media_matches: BTreeMap<String, bool>,
 }
 
 /// One recorded `hasAttribute(handle, literal)` answer.
@@ -138,6 +149,20 @@ pub struct Expected {
     /// PRE-dark triple while the result is the dark blend of it.
     #[serde(default)]
     pub cache_final: Option<[f64; 3]>,
+    /// The expected FINAL media-cache state (the media-query family
+    /// — INTEGRATION-34): the query -> matches snapshot table after
+    /// the call (None = the cache state is not part of the
+    /// observable; the accent TRIPLE observable stays `cache_final`
+    /// — the two cache domains never mix).
+    #[serde(default)]
+    pub cache_map_final: Option<BTreeMap<String, bool>>,
+    /// The expected seam-call count (the E1-type machine-checked
+    /// witness — INTEGRATION-34): how many times the port fired the
+    /// platform seam (None = the count is not part of the
+    /// observable; the accent slice recorded the counts probe-side
+    /// only — this field makes the HIT/MISS witness mechanical).
+    #[serde(default)]
+    pub seam_calls: Option<u32>,
 }
 
 /// The engine verdict for one scenario. The Divergence carries

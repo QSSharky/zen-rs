@@ -1512,6 +1512,60 @@ inline-теста) и перенумерация строк equivalence-подд
 (media_queries — MediaFacts match_media-шов; picker_actions —
 WorkspaceFacts/ActionRecorder-наблюдаемые).
 
+Слой 4 — spaces-семья: media-запросы (2026-12-21, INTEGRATION-34):
+ПЯТЫЙ срез spaces-семьи. ТРЕТИЙ adapter-served wiring: MediaFacts
+(src/host/spaces.rs, FACT-RESOLVER) подаёт записанные matchMedia-
+ответы в швы портов как seam-замыкания (media_query Q2448 +
+is_mica Q2449; форма шва из call-site порта — cache + match_media
++ query). is_mica-геттер oracle-пригоден — публичный геттер
+прототипа; приватный #mediaQuery (:1488) НЕ probe-reachable —
+произвольные запросы покрыты fixture-срезом (пины B089).
+МАРШРУТ записи: real-constructor (прецедент батч-32 — isMica-геттер
+читает приватное поле #mediaQueries :192; у Object.create
+приватных полей нет) + мок window.matchMedia на стороне зонда
+(ответ + VERBATIM-лог запросов + счётчик вызовов). E1-свидетельство
+МАШИННО проверено: cold-нога = 1 вызов matchMedia, hit-нога = 0 —
+счётчик НЕ растёт на втором вызове геттера на тёплом инстансе
+(запись зонда: counts [1,1]).
+ТРАССЫ: 7 сценариев — 3 oracle (is_mica: cold true/false + hit с
+ПУСТОЙ facts-таблицей как MISS-свидетель: unrecorded-запрос +
+recorded-true результат = шов НЕ сработал) + 4 fixture
+(media_query B089: cold-miss INSERT, HIT без новых вызовов,
+empty-string запрос СОЗДАЁТ список — guard тестирует LIST, не
+query, re-hit после другого запроса).
+НОВЫЕ observable СХЕМЫ: Facts.media_matches (домен MediaFacts:
+запрос -> matches-снимок; unrecorded -> false MISS-домен — hit-
+ноги используют его как свидетельство) + Expected.seam_calls
+(машинно-проверяемый счётчик вызовов шва — E1-тип; в accent-срезе
+счётчики писались только probe-side) + Expected.cache_map_final
+(состояние media-кэша — query -> matches; домен triple-кэша
+остаётся cache_final — два домена кэшей НЕ смешиваются). Shim-
+расширений НЕ потребовалось (ноги закрыты shim-plumbing батч-32).
+БИН: 99->106 сценариев + summary-pin (match 106). Сьёт: 11948/0
+(+2 inline media к базе 11946), bins 1432 (новый бин-файл НЕ
+добавлен — временный b34_report удалён до сьёта).
+ДОКУМЕНТЫ: EQUIVALENCE.md — раздел «Срез 8» + таблица 106 строк
+(построчный diff захвата против документа — строки IDENTICAL;
+урок 24 применён); README harness/record/ — freshness-правка секции
+real-constructor (моки-факты: добавлен matchMedia).
+Гейты: полный чейн без единого FAIL — fmt впереди (урок 21);
+check 120 и clippy 192 на baseline (doc-блоки написаны без
+line-start «+» сразу — урок 23 отработал); eq_op 2; аудит-пара
+stdout/queue A==B (очередь md5 8636c421); сеть, дубли, оригиналы
+0/0, зависимости, прогресс 72.24%, именной бин 2/2; deepscan
+docs+files — новых символов нет.
+Очередь: статусы не сдвинулись — DONE 1469 / NOT_STARTED 1364 из
+2833 (ноль флипов); inventory +51/-42 — 9 НОВЫХ функций (2 wire_*
++ 5 хелперов + 2 inline-теста) и перенумерация строк
+equivalence-поддерева; регенерация аудит-тулом, вручную НЕ трогал.
+Дальше — INTEGRATION-35: picker_actions-семья (9 портов): простое
+state-projection подмножество (invalidate Q2497,
+editing_workspace_id Q2504, workspace_being_edited Q2505,
+invalidate_gradient_cache Q2513 — fixture B089/B092) + handler-
+подмножество (handle_panel_open/close, recalculate_dots,
+open_theme_picker_for_workspace — observable-последовательности
+ActionRecorder).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

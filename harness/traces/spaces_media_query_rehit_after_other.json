@@ -1,0 +1,24 @@
+{
+  "scenario": "spaces_media_query_rehit_after_other",
+  "port": "media_query",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1488 #mediaQuery (Q2448); the B089 re-hit pin \u2014 a re-hit after ANOTHER query still hits the cache (the second entry rides the warmed cache; the call answers the first entry, zero seam calls)",
+  "facts": {},
+  "call": {
+    "query": "(-moz-windows-mica)",
+    "cache_initial": {
+      "(-moz-windows-mica)": true,
+      "(prefers-color-scheme: dark)": false
+    }
+  },
+  "expected": {
+    "result": {
+      "matches": true
+    },
+    "cache_map_final": {
+      "(-moz-windows-mica)": true,
+      "(prefers-color-scheme: dark)": false
+    },
+    "seam_calls": 0
+  }
+}

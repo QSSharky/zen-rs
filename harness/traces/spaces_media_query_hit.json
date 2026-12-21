@@ -1,0 +1,22 @@
+{
+  "scenario": "spaces_media_query_hit",
+  "port": "media_query",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1488 #mediaQuery (Q2448); the B089 HIT pin \u2014 a HIT fires NO new matchMedia call (the empty facts table is the MISS witness: a seam firing would answer false; the cached true + zero seam calls prove the HIT; the cache stays unchanged)",
+  "facts": {},
+  "call": {
+    "query": "(-moz-windows-mica)",
+    "cache_initial": {
+      "(-moz-windows-mica)": true
+    }
+  },
+  "expected": {
+    "result": {
+      "matches": true
+    },
+    "cache_map_final": {
+      "(-moz-windows-mica)": true
+    },
+    "seam_calls": 0
+  }
+}

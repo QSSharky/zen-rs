@@ -1,0 +1,24 @@
+{
+  "scenario": "spaces_media_query_cold_miss",
+  "port": "media_query",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1488 #mediaQuery (Q2448); the B089 cold-miss pin \u2014 matchMedia fires once, the list INSERTS into the cache (the cache_map_final INSERT witness)",
+  "facts": {
+    "media_matches": {
+      "(-moz-windows-mica)": true
+    }
+  },
+  "call": {
+    "query": "(-moz-windows-mica)",
+    "cache_initial": null
+  },
+  "expected": {
+    "result": {
+      "matches": true
+    },
+    "cache_map_final": {
+      "(-moz-windows-mica)": true
+    },
+    "seam_calls": 1
+  }
+}

@@ -30,28 +30,32 @@ fn traces_dir() -> PathBuf {
 
 #[test]
 fn recorded_traces_all_match() {
-    // The recorded slice: ninety-nine scenarios — the fixture eighteen
+    // The recorded slice: one hundred six scenarios — the fixture twenty-two
     // (the folders family: depth Q1135 x4 legs, normalize_group_items
     // Q1169, is_inside_collapsed_subfolder Q1192 x5 legs; INTEGRATION-32:
     // resolve_system_accent_color Q2498 x3 fixture legs — the B093
     // pin witnesses, the private # route has no oracle; INTEGRATION-33:
     // color_to_rgb Q2462 x5 fixture legs — the B094 C-pin witnesses,
     // the private # route closed via the getGradient -> #colorStop
-    // DOM path) + the oracle eighty-one (INTEGRATION-26: style_cleanup
-    // Q1202 + can_drop_element Q1144 x5 legs; INTEGRATION-28:
-    // format_relative_time Q1110 x10 legs + update_folder_icon
-    // Q1158 x5 legs; INTEGRATION-30: the spaces colour-compositing
-    // slice x16 legs; INTEGRATION-31: the spaces colour-conversions
-    // slice x21 legs; INTEGRATION-32: the spaces native-accent
-    // slice x6 oracle legs; INTEGRATION-33: the spaces colour-outputs
-    // slice x11 hsb_to_rgb + x6 hex_to_rgb oracle legs).
+    // DOM path; INTEGRATION-34: media_query Q2448 x4 fixture legs —
+    // the B089 pin witnesses, the private #mediaQuery route is not
+    // probe-reachable) + the oracle eighty-four (INTEGRATION-26:
+    // style_cleanup Q1202 + can_drop_element Q1144 x5 legs;
+    // INTEGRATION-28: format_relative_time Q1110 x10 legs +
+    // update_folder_icon Q1158 x5 legs; INTEGRATION-30: the spaces
+    // colour-compositing slice x16 legs; INTEGRATION-31: the spaces
+    // colour-conversions slice x21 legs; INTEGRATION-32: the spaces
+    // native-accent slice x6 oracle legs; INTEGRATION-33: the spaces
+    // colour-outputs slice x11 hsb_to_rgb + x6 hex_to_rgb oracle
+    // legs; INTEGRATION-34: the spaces media-query slice x3 is_mica
+    // oracle legs — the REAL-constructor route).
     // Every scenario MATCHES the pinned observable — a divergence
     // class would mean the wiring drifted from the port semantics.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        99,
-        "the recorded slice covers ninety-nine scenarios"
+        106,
+        "the recorded slice covers one hundred six scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -74,7 +78,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 99; divergence 0; unsupported 0; total 99"),
+        report.contains("summary: match 106; divergence 0; unsupported 0; total 106"),
         "the summary counts: {report}"
     );
     for spec in &specs {
