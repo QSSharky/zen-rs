@@ -2872,6 +2872,45 @@ match (2/2) — чист с первого запуска. JS-тела свер�
 Свидетели — пробы C4/C5/C6 — закреплены в доках портов
 и js_origin трасс. Маршрут: hand-fixture.
 
+## Срез 67 (INTEGRATION-93): семья ZenSpacesSync слайс 2 — closure-шов кластер B333 ZenSpacesSyncModel (Q2941 syncLog + Q2946 currentStamp + Q2947 appliedStampNow + Q2977 sidebarReady)
+
+Второй слайс семьи ZenSpacesSync: кластер B333 — ЧЕТЫРЕ
+closure-шов порта (sortedClone Q2943 — пятый член кластера —
+ЗАКРЫТ слайсом 1). Форма: resolved-факт входит через
+call-поле трассы (чтение жадное); срабатывания швов едут
+ногами — «resolve» (свидетель EXACTLY-ONCE срабатывания),
+«clear» (свидетель Map-очистки skew-окна), «gen:<value>»
+(письмо gen — written-state конвенция, ПОСЛЕ clear-ноги —
+порядок :176-177). Wire-кодинг — в продолжение
+wirings/sync.rs (файл семьи — один); новые dispatch-арма:
+четыре (426 named; серийный счётчик 425). Семья ОТКРЫТА
+(остаток 47 портов).
+
+Записаны квирки (НЕ починены): syncLog — FFI-гейт
+lazy.syncDebug host-resolved + VERBATIM «ZenSpacesSync: »
+префикс (format! placeholder потребляет только message —
+скобки/кавыки literal payload) + rest-args едут host-side в
+шве лога; гейт short-circuit'ит ДО лога (L2) + пустое
+message держит хвостовой пробел (L3) + unicode без
+transform (L5) + формат-спецсимволы literal (L6);
+currentStamp — цепь lazy.ZenSessionStore host-resolved (шов
+несёт resolved Option<u64>) + «|| 0» FALSY port-side: NaN
+даёт 0 (в u64-домене NaN нет — host отображает в None,
+результат идентичен — S5); appliedStampNow — skew-window
+reset (clear ПЕРЕД записью gen — :176-177) + gen —
+caller-owned &mut state (multi-call lifecycle A3/A5
+фолдится в gen-состояние, которое несёт трасса);
+sidebarReady — цепь host-resolved (resolved Option<usize>) +
+«!!» truthiness port-side + !!0 false (R2).
+
+Двадцать семь ячеек (7 log + 7 stamp + 6 applied + 7
+ready); бин 1259->1286. Целевой прогон: 1286/1286 match
+(2/2) — чист с первой попытки. JS-тела сверены с
+оригиналом (диапазоны :38-43 / :165-167 / :173-180 /
+:820-822; оракул read-only). Свидетели проб L/S/A/R (проба
+b333 — 42/42) закреплены в доках портов; js_origin трассы
+несут их. Маршрут: hand-fixture.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3987,18 +4026,45 @@ match (2/2) — чист с первого запуска. JS-тела свер�
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
+| sync_model_applied_stamp_now_equal | sync_model_applied_stamp_now | hand-fixture | match |
+| sync_model_applied_stamp_now_large | sync_model_applied_stamp_now | hand-fixture | match |
+| sync_model_applied_stamp_now_resolver_once | sync_model_applied_stamp_now | hand-fixture | match |
+| sync_model_applied_stamp_now_skew | sync_model_applied_stamp_now | hand-fixture | match |
+| sync_model_applied_stamp_now_window_closed | sync_model_applied_stamp_now | hand-fixture | match |
+| sync_model_applied_stamp_now_zero_gen | sync_model_applied_stamp_now | hand-fixture | match |
 | sync_model_canonical_json_array_order | sync_model_canonical_json | hand-fixture | match |
 | sync_model_canonical_json_empty_object | sync_model_canonical_json | hand-fixture | match |
 | sync_model_canonical_json_integer_like_keys | sync_model_canonical_json | hand-fixture | match |
 | sync_model_canonical_json_nested | sync_model_canonical_json | hand-fixture | match |
 | sync_model_canonical_json_sorted_keys | sync_model_canonical_json | hand-fixture | match |
+| sync_model_current_stamp_absent_chain | sync_model_current_stamp | hand-fixture | match |
+| sync_model_current_stamp_large | sync_model_current_stamp | hand-fixture | match |
+| sync_model_current_stamp_one | sync_model_current_stamp | hand-fixture | match |
+| sync_model_current_stamp_resolver_once | sync_model_current_stamp | hand-fixture | match |
+| sync_model_current_stamp_resolver_once_none | sync_model_current_stamp | hand-fixture | match |
+| sync_model_current_stamp_value | sync_model_current_stamp | hand-fixture | match |
+| sync_model_current_stamp_zero | sync_model_current_stamp | hand-fixture | match |
 | sync_model_record_digest_layout_null | sync_model_record_digest | hand-fixture | match |
 | sync_model_record_digest_space | sync_model_record_digest | hand-fixture | match |
 | sync_model_record_digest_tab_empty | sync_model_record_digest | hand-fixture | match |
+| sync_model_sidebar_ready_absent_chain | sync_model_sidebar_ready | hand-fixture | match |
+| sync_model_sidebar_ready_large | sync_model_sidebar_ready | hand-fixture | match |
+| sync_model_sidebar_ready_one | sync_model_sidebar_ready | hand-fixture | match |
+| sync_model_sidebar_ready_positive | sync_model_sidebar_ready | hand-fixture | match |
+| sync_model_sidebar_ready_resolver_once | sync_model_sidebar_ready | hand-fixture | match |
+| sync_model_sidebar_ready_resolver_once_none | sync_model_sidebar_ready | hand-fixture | match |
+| sync_model_sidebar_ready_zero | sync_model_sidebar_ready | hand-fixture | match |
 | sync_model_sorted_clone_array_order | sync_model_sorted_clone | hand-fixture | match |
 | sync_model_sorted_clone_nested_object | sync_model_sorted_clone | hand-fixture | match |
 | sync_model_sorted_clone_null_leaf | sync_model_sorted_clone | hand-fixture | match |
 | sync_model_sorted_clone_scalar | sync_model_sorted_clone | hand-fixture | match |
+| sync_model_sync_log_debug_off | sync_model_sync_log | hand-fixture | match |
+| sync_model_sync_log_debug_on | sync_model_sync_log | hand-fixture | match |
+| sync_model_sync_log_empty_message | sync_model_sync_log | hand-fixture | match |
+| sync_model_sync_log_seam_once | sync_model_sync_log | hand-fixture | match |
+| sync_model_sync_log_special_chars | sync_model_sync_log | hand-fixture | match |
+| sync_model_sync_log_unicode | sync_model_sync_log | hand-fixture | match |
+| sync_model_sync_log_verbatim | sync_model_sync_log | hand-fixture | match |
 | sync_model_syncable_icon_url_chrome_local | sync_model_syncable_icon_url | hand-fixture | match |
 | sync_model_syncable_icon_url_empty | sync_model_syncable_icon_url | hand-fixture | match |
 | sync_model_syncable_icon_url_moz_remote_data | sync_model_syncable_icon_url | hand-fixture | match |
@@ -4134,4 +4200,4 @@ match (2/2) — чист с первого запуска. JS-тела свер�
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1259; divergence 0; unsupported 0; total 1259
+summary: match 1286; divergence 0; unsupported 0; total 1286

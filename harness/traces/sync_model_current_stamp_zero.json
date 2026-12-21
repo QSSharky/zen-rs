@@ -1,0 +1,16 @@
+{
+  "scenario": "sync_model_current_stamp_zero",
+  "port": "sync_model_current_stamp",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:165-167 (Q2946 — currentStamp: the lazy.ZenSessionStore.getSidebarData()?.lastCollected || 0 read — the store chain (the lazy FFI + the double optional chain) is HOST-RESOLVED (the seam carries the resolved Option<u64>; None = the sidebar data or the field absent) + the || 0 FALSY guard is port-side; QUIRKS (probe b333_probe.js 42/42): undefined/null -> 0 (S2/S3) + 0 -> 0 (the falsy || 0 is value-wise a no-op — S4) + the resolver fires EXACTLY ONCE (S6/S7 — the resolve leg) — ZERO cell (S3/S4): 0 -> 0 (the falsy || 0 is value-wise a no-op))",
+  "facts": {},
+  "call": {
+    "sidebar_last_collected": 0
+  },
+  "expected": {
+    "result": 0,
+    "legs": [
+      "resolve"
+    ]
+  }
+}

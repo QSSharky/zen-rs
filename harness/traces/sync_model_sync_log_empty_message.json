@@ -1,0 +1,17 @@
+{
+  "scenario": "sync_model_sync_log_empty_message",
+  "port": "sync_model_sync_log",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:38-43 (Q2941 — syncLog: the lazy.syncDebug FFI gate is HOST-RESOLVED (the port takes the resolved bool) + the VERBATIM «ZenSpacesSync: » template prefix (:41 — the format! placeholder consumes only the message; the braces/quotes are literal payload) + the ...args rest-passthrough rides HOST-SIDE inside the log seam; QUIRKS (probe b333_probe.js 42/42 — Node host-language reimplementation): the gate short-circuits BEFORE the log (L2 — the seam never fires when debug is off) + the empty message keeps the trailing space (L3 — VERBATIM) + unicode rides untouched (L5) — EMPTY-MESSAGE cell (L3): the trailing space keeps (the VERBATIM prefix is not trimmed))",
+  "facts": {},
+  "call": {
+    "sync_debug": true,
+    "message": ""
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "ZenSpacesSync: "
+    ]
+  }
+}

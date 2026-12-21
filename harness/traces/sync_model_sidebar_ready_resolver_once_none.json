@@ -1,0 +1,16 @@
+{
+  "scenario": "sync_model_sidebar_ready_resolver_once_none",
+  "port": "sync_model_sidebar_ready",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:820-822 (Q2977 — sidebarReady: the !!lazy.ZenSessionStore.getSidebarData()?.spaces?.length truthiness — the store chain (the lazy FFI + the double optional chain to the array length) is HOST-RESOLVED (the seam carries the resolved Option<usize>; None = the sidebar data or the spaces absent) + the !! truthiness is port-side; QUIRKS (probe b333_probe.js 42/42): 0 -> false (!!0 — the empty spaces array — R2) + the chain absence -> false (R3) + any positive length -> true (R1/R4/R6) + the resolver fires EXACTLY ONCE (R5/R6 — the resolve leg) — RESOLVER-ONCE-NONE cell (R6): the resolver fires EXACTLY ONCE on the None path too)",
+  "facts": {},
+  "call": {
+    "spaces_length": null
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "resolve"
+    ]
+  }
+}

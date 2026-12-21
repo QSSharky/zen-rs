@@ -4719,10 +4719,65 @@ JS-тела сверены с оригиналом (диапазон :83-164; о
 read-only). Свидетели проб C4/C5/C6 закреплены в доках
 портов и js_origin трасс. Маршрут записи — hand-fixture.
 
-Дальше — INTEGRATION-93: слайс 2 семьи ZenSpacesSync —
-остаток семьи (51 DONE-порт; JS-оригиналы те же три
-файла: ZenSpacesSyncModel / ZenSpacesSyncApplier /
-ZenSpacesSync).
+Слой 4 — слайс 2 семьи ZenSpacesSync (2026-12-22,
+INTEGRATION-93): closure-шов кластер B333
+ZenSpacesSyncModel.sys.mjs — syncLog Q2941 +
+currentStamp Q2946 + appliedStampNow Q2947 +
+sidebarReady Q2977 (sortedClone Q2943 — пятый член
+кластера — закрыт слайсом 1). ЧЕТЫРЕ closure-шов порта
+(resolved-факт входит через call-поля трасс; срабатывания
+швов едут ногами). Wire-кодинг — продолжение
+wirings/sync.rs (один файл на семью); четыре dispatch-
+арма (426 named; серийный счётчик 425). Семья ОТКРЫТА
+(остаток 47 портов).
+
+Срез: syncLog — FFI-гейт lazy.syncDebug host-resolved +
+VERBATIM «ZenSpacesSync: » префикс (format! placeholder
+потребляет только message — скобки/кавыки literal
+payload) + rest-args едут host-side в шве лога; гейт
+short-circuit'ит ДО лога (L2) + пустое message держит
+хвостовой пробел (L3) + unicode без transform (L5) +
+формат-спецсимволы literal (L6) — VOID-порт (результат
+null); ноги несут payload шва. currentStamp — цепь
+lazy.ZenSessionStore host-resolved (шов несёт resolved
+Option<u64>) + «|| 0» FALSY port-side + NaN даёт 0 (в
+u64-домене NaN нет — host отображает в None, результат
+идентичен — S5); нога resolve — свидетель EXACTLY-ONCE
+(S6/S7). appliedStampNow — skew-window reset (clear ПЕРЕД
+записью gen — :176-177) + gen — caller-owned &mut state
+(written-state конвенция едет ногой gen:<value>;
+multi-call lifecycle A3/A5 фолдится в gen-состояние,
+которое несёт трасса). sidebarReady — цепь host-resolved
+(resolved Option<usize>) + «!!» truthiness port-side +
+!!0 false (R2).
+
+Двадцать семь ячеек (7 log + 7 stamp + 6 applied + 7
+ready); бин 1259->1286. Целевой прогон 1286/1286 match
+(2/2) — чист с первой попытки; сьёт — 11970/0; дельта к
+b92 нулевая (трассы данных не плодят тест-функций); пул
+бинов 1432. cp-числитель добавил четыре
+wire-имени (2415+4=2419); замер 91.11% — отметка
+девяносто выдержана восьмой раз подряд. Метки очереди:
+DONE 1469, NOT_STARTED 1364; регенерация дала md5
+67280fa1 — движение нумерацией и четырьмя wire-именами;
+флипов ноль. dispatch-реестр: 426 named-армов (серийный
+425 — сдвиг прежний); use-блок — 426 имени (422+4).
+
+Покрытие семьи: 8 из 55 DONE-портов замкнуты; остаток —
+projection-кластер Q2962-Q2971, GUID-позиции Q2950-Q2955,
+record-аксессоры Q2973-Q2976, трекинг изменений
+Q2978-Q2981, ops-позиции Q2895-Q2914 и applier-кластер
+Q2917/Q2918/Q2939/Q2940 — материал следующих слайсов.
+
+JS-тела сверены с оригиналом (диапазоны :38-43 / :165-167 /
+:173-180 / :820-822; оракул read-only). Свидетели проб
+L/S/A/R (проба b333 — 42/42) закреплены в доках портов;
+трассы несут их. Маршрут записи — hand-fixture.
+
+Дальше — INTEGRATION-94: слайс 3 семьи ZenSpacesSync —
+record-аксессоры и трекинг изменений (Q2973/Q2974/Q2975/
+Q2976 + Q2978/Q2979/Q2980/Q2981 — 8 портов над
+projections-фактом; JS-оригиналы те же три файла).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

@@ -13,7 +13,10 @@
 //! compare).
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
-use crate::zen::sync::model::{canonical_json, record_digest, sorted_clone, syncable_icon_url};
+use crate::zen::sync::model::{
+    applied_stamp_now, canonical_json, current_stamp, record_digest, sidebar_ready, sorted_clone,
+    sync_log, syncable_icon_url,
+};
 
 /// The Q2942 syncableIconUrl wiring — the falsy guard (the JS
 /// `!icon || typeof icon !== "string"` — the typeof check is
@@ -85,5 +88,109 @@ pub(in crate::host::equivalence) fn wire_sync_model_record_digest(spec: &TraceSp
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, actual),
         compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2941 syncLog wiring — the lazy.syncDebug FFI gate
+/// (HOST-RESOLVED — the trace carries the resolved bool) +
+/// the VERBATIM «ZenSpacesSync: » template prefix (the
+/// format! placeholder consumes only the message; the
+/// braces/quotes are literal payload); the ...args
+/// rest-passthrough rides HOST-SIDE inside the log seam.
+/// VOID port — the null result convention; the legs carry
+/// the seam payload (the formatted string).
+pub(in crate::host::equivalence) fn wire_sync_model_sync_log(spec: &TraceSpec) -> Verdict {
+    let sync_debug: bool = serde_json::from_value(spec.call["sync_debug"].clone())
+        .expect("the sync_log trace carries the sync_debug flag");
+    let message: String = serde_json::from_value(spec.call["message"].clone())
+        .expect("the sync_log trace carries the message");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    sync_log(sync_debug, &message, |text| legs.borrow_mut().push(text));
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2946 currentStamp wiring — the
+/// lazy.ZenSessionStore.getSidebarData()?.lastCollected || 0
+/// read (the store chain is HOST-RESOLVED — the seam carries
+/// the resolved Option<u64>; None = the sidebar data or the
+/// field absent; the || 0 FALSY guard is port-side). The
+/// resolve leg witnesses the EXACTLY-ONCE resolver firing
+/// (S6/S7). Result: the u64 stamp.
+pub(in crate::host::equivalence) fn wire_sync_model_current_stamp(spec: &TraceSpec) -> Verdict {
+    let resolved: Option<u64> = serde_json::from_value(spec.call["sidebar_last_collected"].clone())
+        .expect("the current_stamp trace carries the sidebar_last_collected fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = current_stamp(|| {
+        legs.borrow_mut().push("resolve".to_string());
+        resolved
+    });
+    let actual = serde_json::json!(answer);
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2947 appliedStampNow wiring — the projection-generation
+/// read with the skew-window reset (const stamp =
+/// this.#currentStamp(); if (stamp !== this.#appliedStampGen)
+/// { clear(); gen = stamp; } return stamp;). The stamp seam
+/// carries the resolved stamp (the resolve leg); the clear
+/// seam witnesses the Map clear (the clear leg); the gen
+/// scalar is the caller-owned &mut state — the written-state
+/// convention rides the gen:<value> leg (AFTER the clear leg —
+/// the :176-177 order). Result: the u64 stamp.
+pub(in crate::host::equivalence) fn wire_sync_model_applied_stamp_now(spec: &TraceSpec) -> Verdict {
+    let stamp_seed: u64 = serde_json::from_value(spec.call["stamp"].clone())
+        .expect("the applied_stamp_now trace carries the stamp fact");
+    let mut gen: u64 = serde_json::from_value(spec.call["applied_stamp_gen"].clone())
+        .expect("the applied_stamp_now trace carries the applied_stamp_gen state");
+    let gen_initial = gen;
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = applied_stamp_now(
+        || {
+            legs.borrow_mut().push("resolve".to_string());
+            stamp_seed
+        },
+        &mut gen,
+        || legs.borrow_mut().push("clear".to_string()),
+    );
+    // the written-state witness — the gen write (:177) rides
+    // the leg AFTER the clear leg (the :176-177 order).
+    if gen != gen_initial {
+        legs.borrow_mut().push(format!("gen:{gen}"));
+    }
+    let actual = serde_json::json!(answer);
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2977 sidebarReady wiring — the
+/// !!lazy.ZenSessionStore.getSidebarData()?.spaces?.length
+/// truthiness (the store chain is HOST-RESOLVED — the seam
+/// carries the resolved Option<usize>; the !! truthiness is
+/// port-side). The resolve leg witnesses the EXACTLY-ONCE
+/// resolver firing (R5/R6). Result: the bool.
+pub(in crate::host::equivalence) fn wire_sync_model_sidebar_ready(spec: &TraceSpec) -> Verdict {
+    let resolved: Option<usize> = serde_json::from_value(spec.call["spaces_length"].clone())
+        .expect("the sidebar_ready trace carries the spaces_length fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = sidebar_ready(|| {
+        legs.borrow_mut().push("resolve".to_string());
+        resolved
+    });
+    let actual = serde_json::json!(answer);
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

@@ -241,10 +241,12 @@ use wirings::{
     wire_spaces_section_shift_cards, wire_spaces_section_space_of, wire_spaces_section_update_drag,
     wire_spaces_section_update_library_width, wire_spaces_section_update_scroll_borders,
     wire_spaces_section_updated, wire_srgb_to_linear, wire_style_cleanup,
-    wire_sync_model_canonical_json, wire_sync_model_record_digest, wire_sync_model_sorted_clone,
-    wire_sync_model_syncable_icon_url, wire_themed_colors, wire_to_gamma, wire_to_linear,
-    wire_toggle_tab_hidden, wire_toolbar_modified_base, wire_toolbar_modified_base_raw,
-    wire_underlay, wire_update_folder_icon, wire_utils_blocked_text, wire_utils_can_draw_thumbnail,
+    wire_sync_model_applied_stamp_now, wire_sync_model_canonical_json,
+    wire_sync_model_current_stamp, wire_sync_model_record_digest, wire_sync_model_sidebar_ready,
+    wire_sync_model_sorted_clone, wire_sync_model_sync_log, wire_sync_model_syncable_icon_url,
+    wire_themed_colors, wire_to_gamma, wire_to_linear, wire_toggle_tab_hidden,
+    wire_toolbar_modified_base, wire_toolbar_modified_base_raw, wire_underlay,
+    wire_update_folder_icon, wire_utils_blocked_text, wire_utils_can_draw_thumbnail,
     wire_utils_can_retry, wire_utils_content_type_of, wire_utils_download_string,
     wire_utils_extension_of, wire_utils_file_group_of, wire_utils_is_blocked,
     wire_utils_is_library_copy, wire_utils_join_download_status, wire_utils_media_kind_of,
@@ -852,6 +854,10 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "sync_model_record_digest" => wire_sync_model_record_digest(spec),
         "sync_model_sorted_clone" => wire_sync_model_sorted_clone(spec),
         "sync_model_syncable_icon_url" => wire_sync_model_syncable_icon_url(spec),
+        "sync_model_applied_stamp_now" => wire_sync_model_applied_stamp_now(spec),
+        "sync_model_current_stamp" => wire_sync_model_current_stamp(spec),
+        "sync_model_sidebar_ready" => wire_sync_model_sidebar_ready(spec),
+        "sync_model_sync_log" => wire_sync_model_sync_log(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

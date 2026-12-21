@@ -1,0 +1,19 @@
+{
+  "scenario": "sync_model_applied_stamp_now_large",
+  "port": "sync_model_applied_stamp_now",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:173-180 (Q2947 — appliedStampNow: the projection-generation read with the skew-window reset — const stamp = this.#currentStamp(); if (stamp !== this.#appliedStampGen) { this.#appliedStamp.clear(); this.#appliedStampGen = stamp; } return stamp; — the in-cluster delegation (currentStamp) rides the stamp seam (the resolve leg); the #appliedStamp Map clear rides the clear seam (the clear leg); the #appliedStampGen scalar is the caller-owned &mut state (the written-state convention — the wire records the gen write as the gen:<value> leg, AFTER the clear leg — the :176-177 order); QUIRKS (probe b333_probe.js 42/42): equal stamp -> NO clear (A1) + skew -> clear THEN write (A2) + the gen persists across calls (A5 — the multi-call lifecycle folds into the gen state the trace carries) + the stamp resolver fires EXACTLY ONCE per call (A4) — LARGE cell (the u64 domain): u64::MAX rides VERBATIM + the skew reset writes the gen leg)",
+  "facts": {},
+  "call": {
+    "stamp": 18446744073709551615,
+    "applied_stamp_gen": 1
+  },
+  "expected": {
+    "result": 18446744073709551615,
+    "legs": [
+      "resolve",
+      "clear",
+      "gen:18446744073709551615"
+    ]
+  }
+}
