@@ -1112,6 +1112,55 @@ equivalence.rs: compare_pairs / wire_style_cleanup / wire_can_drop
 командной строке, убивает собственный shell (SIGTERM 143 дважды) —
 разделять вызовы либо bracket-trick.
 
+Слой 4 — thermo-nuclear-ревью движка + oracle-инфры (2026-12-21,
+INTEGRATION-27):
+Ревью-скоуп (скилл thermo-nuclear-code-quality-review, прочитан
+напрямую): src/host/equivalence.rs 648 строк — прочитан ЦЕЛИКОМ
+(post-fmt, три чанка); tests/host_equivalence_tests.rs 76 строк;
+harness/record/ 363 строки (proxy_server.py 93 + shims.js 75 +
+runner.html 17 + probes 28/30 + README 50 — содержимое сессии
+свежее); EQUIVALENCE.md. Механика — чисто: 0 panic/unreachable/
+unwrap (lib-путь), 0 TODO, 0 list-markers (урок 1), max-indent 16
+(≤20), 648 < 1k (правило 1), mod.rs-регистрация (строки 48-49/56).
+Структурный анализ: wiring-реестр пер-порт (5 arm — линейный
+диспетч, это и есть модель); пер-доменные циклы fills — явная
+boring-документация «порт читает вот это»; граница call — Value +
+expect-per-wiring (явный отказ при тип-мисматче); отчёт —
+data-driven из rows. JUDO-поиск: HOF над wiring-скелетом
+ОТКЛОНЁН — сигнатуры швов гетерогенны, generic-механизм был бы
+«магией», скрывающей data-shape (правило 4).
+ВЕРДИКТ: ПРИНЯТО С 2 МИКРО-ПРАВКАМИ (применены, behavior-
+identical, 10/10 green после рефактора): (1) verdict()-хелпер —
+пять wiring-хвостов «match detail { None => Match, Some =>
+Divergence }» → единая форма verdict(merge_details(...)) (648→638
+строк; при long-tail-масштабе повторение росло бы линейно); (2)
+bin-комментарий — enumeration inline-свидетелей дополнен
+pairs/can-drop (было 5 из 8).
+DECLINED (с обоснованием): fill_facts-консолидация — пер-доменные
+циклы явная документация чтений порта, дрейф ловит сам харнес
+(вердикт Divergence); строгость call-типов — silent-None
+проанализирован (опечатка ключа ловится сравнением, кроме
+семантически избыточных ног); proxy-collision-warning — латентно,
+гармонизация при расширении семьи (README уже пишет про
+расширение).
+ПЛАН ДЕКОМПОЗИЦИИ (watch): триггер ~850 строк или вторая семья →
+поддерево equivalence/ (mod + types + wirings/<family> + report);
+сейчас 638 строк — преждевременно.
+Гейты: первый прогон fails=0 — quick (fmt впереди чейна, урок 21
+соблюдён), check 120, clippy 192, eq_op 2, audit x2 stdout A==B +
+queue A==B (md5 cde23422), net / originals / deps / progress / dup
+— все PASS. deepscan docs+files — чисто. Сьёт (фоновый shell
+прогон): passed=11934 failed=0, bins=1432 — рефактор
+behavior-identical, счётчики не изменились. QUEUE: флипов НУЛЬ
+(DONE 1469 / NOT_STARTED 1364 от 2833); inventory сдвиг (+21/-20 —
+line-numbers equivalence.rs + verdict() fn — легитимный tool-
+вывод; столбцы целы).
+Дальше — слой 4 продолжается: следующий wiring+oracle срез
+(кандидаты public-методов: updateFolderIcon / revealFolder /
+format_relative_time через публичный путь; приватные #-методы и
+top-level неэкспортированные функции зонду недоступны — fixture-
+путь или обход через публичный вызов).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

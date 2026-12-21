@@ -219,6 +219,16 @@ fn merge_details(parts: Vec<Option<String>>) -> Option<String> {
     }
 }
 
+/// The detail-to-verdict collapse — None = MATCH; Some = the
+/// RECORDED divergence (the engine never fails the run). The
+/// wiring tails share this ONE shape.
+fn verdict(detail: Option<String>) -> Verdict {
+    match detail {
+        None => Verdict::Match,
+        Some(d) => Verdict::Divergence { detail: d },
+    }
+}
+
 /// The normalize_group_items wiring (Q1169): the facts fill the
 /// structure tables + the attribute/is-tab-group/first-child
 /// closures; the port runs with the seam decompositions the port
@@ -261,14 +271,10 @@ fn wire_normalize(spec: &TraceSpec) -> Verdict {
         facts.parent_element_seam(),
     );
     let actual = serde_json::to_value(result).expect("the u64 vec serializes");
-    let detail = merge_details(vec![
+    verdict(merge_details(vec![
         compare_result(&spec.expected.result, actual),
         compare_reads(spec.expected.reads.as_ref(), &[]),
-    ]);
-    match detail {
-        None => Verdict::Match,
-        Some(d) => Verdict::Divergence { detail: d },
-    }
+    ]))
 }
 
 /// The depth wiring (Q1135): the facts fill the groups + the
@@ -293,14 +299,10 @@ fn wire_depth(spec: &TraceSpec) -> Verdict {
     let level = depth(group, facts.group_seam(), zen_read);
     let observed = reads.borrow().clone();
     let actual = serde_json::to_value(level).expect("the u32 serializes");
-    let detail = merge_details(vec![
+    verdict(merge_details(vec![
         compare_result(&spec.expected.result, actual),
         compare_reads(spec.expected.reads.as_ref(), &observed),
-    ]);
-    match detail {
-        None => Verdict::Match,
-        Some(d) => Verdict::Divergence { detail: d },
-    }
+    ]))
 }
 
 /// The is_inside_collapsed_subfolder wiring (Q1192): the facts
@@ -340,14 +342,10 @@ fn wire_is_inside(spec: &TraceSpec) -> Verdict {
     );
     let observed = reads.borrow().clone();
     let actual = serde_json::to_value(result).expect("the bool serializes");
-    let detail = merge_details(vec![
+    verdict(merge_details(vec![
         compare_result(&spec.expected.result, actual),
         compare_reads(spec.expected.reads.as_ref(), &observed),
-    ]);
-    match detail {
-        None => Verdict::Match,
-        Some(d) => Verdict::Divergence { detail: d },
-    }
+    ]))
 }
 
 /// The style_cleanup wiring (Q1202): the items ride the call; the
@@ -364,14 +362,10 @@ fn wire_style_cleanup(spec: &TraceSpec) -> Verdict {
     };
     style_cleanup(&items, remove_property);
     let observed = observed.borrow().clone();
-    let detail = merge_details(vec![
+    verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
         compare_pairs(spec.expected.pairs.as_ref(), &observed),
-    ]);
-    match detail {
-        None => Verdict::Match,
-        Some(d) => Verdict::Divergence { detail: d },
-    }
+    ]))
 }
 
 /// The can_drop_element wiring (Q1144): the facts fill the
@@ -402,14 +396,10 @@ fn wire_can_drop(spec: &TraceSpec) -> Verdict {
         max_subfolders,
     );
     let actual = serde_json::to_value(result).expect("the bool serializes");
-    let detail = merge_details(vec![
+    verdict(merge_details(vec![
         compare_result(&spec.expected.result, actual),
         compare_reads(spec.expected.reads.as_ref(), &[]),
-    ]);
-    match detail {
-        None => Verdict::Match,
-        Some(d) => Verdict::Divergence { detail: d },
-    }
+    ]))
 }
 
 /// Run ONE spec through the wiring registry (the port field keys
