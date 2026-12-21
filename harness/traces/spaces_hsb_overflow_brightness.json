@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_hsb_overflow_brightness",
+  "port": "hsb_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:806 hsbToRgb (Q2424); the NO-CLAMP quirk (brightness > 1 -> 510)",
+  "facts": {},
+  "call": {
+    "hue": 0,
+    "saturation": 1,
+    "brightness": 2
+  },
+  "expected": {
+    "result": [
+      510,
+      0,
+      0
+    ]
+  }
+}

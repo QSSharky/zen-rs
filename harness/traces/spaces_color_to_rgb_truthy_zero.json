@@ -1,0 +1,28 @@
+{
+  "scenario": "spaces_color_to_rgb_truthy_zero",
+  "port": "color_to_rgb",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1621 #colorToRGB (Q2462); B094 C6 quirk (a truthy zero-channel result takes the object path -> [0,0,0], output-indistinguishable from the fallback \u2014 NOT a second branch)",
+  "facts": {
+    "color_to_rgba": {
+      "BlackColor": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "call": {
+    "color": {
+      "c": "BlackColor",
+      "is_custom": false
+    }
+  },
+  "expected": {
+    "result": [
+      0,
+      0,
+      0
+    ]
+  }
+}

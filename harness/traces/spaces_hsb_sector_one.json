@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_hsb_sector_one",
+  "port": "hsb_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:806 hsbToRgb (Q2424); the sector-1 leg (x = 1/60 -> 4.25 -> 4)",
+  "facts": {},
+  "call": {
+    "hue": 1,
+    "saturation": 1,
+    "brightness": 1
+  },
+  "expected": {
+    "result": [
+      255,
+      4,
+      0
+    ]
+  }
+}

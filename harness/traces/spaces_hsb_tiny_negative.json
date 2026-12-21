@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_hsb_tiny_negative",
+  "port": "hsb_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:806 hsbToRgb (Q2424); the -1e-16 absorption (360 - 1e-16 rounds to 360.0, ulp(360) ~ 5.7e-14)",
+  "facts": {},
+  "call": {
+    "hue": -1e-16,
+    "saturation": 1,
+    "brightness": 1
+  },
+  "expected": {
+    "result": [
+      255,
+      0,
+      0
+    ]
+  }
+}

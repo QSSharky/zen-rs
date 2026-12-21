@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_hsb_negative_tie",
+  "port": "hsb_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:806 hsbToRgb (Q2424); the tie -127.5 rounds toward +inf (-127)",
+  "facts": {},
+  "call": {
+    "hue": -30,
+    "saturation": 1,
+    "brightness": 1
+  },
+  "expected": {
+    "result": [
+      255,
+      0,
+      -127
+    ]
+  }
+}

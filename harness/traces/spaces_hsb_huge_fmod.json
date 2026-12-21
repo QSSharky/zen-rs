@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_hsb_huge_fmod",
+  "port": "hsb_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:806 hsbToRgb (Q2424); the IEEE-deterministic fmod at 1e308 (identical bits in V8 and Rust)",
+  "facts": {},
+  "call": {
+    "hue": 1e+308,
+    "saturation": 1,
+    "brightness": 1
+  },
+  "expected": {
+    "result": [
+      0,
+      0,
+      255
+    ]
+  }
+}

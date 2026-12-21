@@ -1,0 +1,17 @@
+{
+  "scenario": "spaces_hex_prefix_quirk",
+  "port": "hex_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1932 hexToRgb (Q2485); the longest-prefix parseInt inside components ('1g' -> 1)",
+  "facts": {},
+  "call": {
+    "hex": "#1g2345"
+  },
+  "expected": {
+    "result": [
+      1,
+      35,
+      69
+    ]
+  }
+}

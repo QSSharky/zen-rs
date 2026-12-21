@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_hsb_wrap_450",
+  "port": "hsb_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:806 hsbToRgb (Q2424); the sector from the normalised 90, x from the raw 450 (7.5 % 2 = 1.5)",
+  "facts": {},
+  "call": {
+    "hue": 450,
+    "saturation": 1,
+    "brightness": 1
+  },
+  "expected": {
+    "result": [
+      128,
+      255,
+      0
+    ]
+  }
+}

@@ -4,18 +4,23 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The SPACES family wirings — THREE slices of `ZenGradientGenerator.mjs`:
+//! The SPACES family wirings — FOUR slices of `ZenGradientGenerator.mjs`:
 //! the colour-compositing slice (INTEGRATION-30): luminance Q2472,
 //! contrast_ratio Q2474, blend_colors Q2475, composite_over_underlay
 //! Q2456; the colour-conversions slice (INTEGRATION-31): the
 //! sRGB/linear/Oklab transfer pair to_linear Q2389 + to_gamma Q2390,
 //! the 0-255 channel pair srgb_to_linear Q2391 + linear_to_srgb
 //! Q2392, and the Oklab round-trip rgb_to_oklab Q2393 + oklab_to_rgb
-//! Q2394; and the accent slice (INTEGRATION-32): resolve_system_accent_color
+//! Q2394; the accent slice (INTEGRATION-32): resolve_system_accent_color
 //! Q2498 + get_native_accent_color Q2340 — the FIRST ADAPTER-SERVED
 //! wirings (the ColorFacts FACT-RESOLVER, src/host/spaces.rs, serves
 //! the recorded color_to_rgba answers as the seam closures the ports
-//! take). The compositing + conversion ports are PURE (every operand
+//! take); and the colour-outputs + theme-structure slice
+//! (INTEGRATION-33): hsb_to_rgb Q2424 + hex_to_rgb Q2485 (the PURE
+//! converters — the seam-free shape) + color_to_rgb Q2462 (the
+//! SECOND adapter-served wiring — the ColorFacts serves the recorded
+//! color_to_rgba answers into the typeof-c discriminator seam). The
+//! compositing + conversion + converter ports are PURE (every operand
 //! rides the call — no seam, no state read), so the seam-free wiring
 //! shape applies (the format_relative_time precedent). The
 //! composite_exact Q2457 port is DEFERRED: the original is the
@@ -31,8 +36,42 @@ use crate::zen::spaces::color_compositing::{
 use crate::zen::spaces::color_conversions::{
     linear_to_srgb, oklab_to_rgb, rgb_to_oklab, srgb_to_linear, to_gamma, to_linear,
 };
+use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
+use crate::zen::spaces::theme_structure::{color_to_rgb, GradientColor, GradientColorValue};
+
+use serde::Deserialize;
 
 use super::{compare_result, json_f64, json_f64_array, merge_details, verdict, TraceSpec, Verdict};
+
+/// The trace-side shape of ONE gradient-colour entry (the B088
+/// minimal schema) — ONLY the fields the color_to_rgb port READS
+/// ride the trace: `c` (the Css/Rgb union — untagged: a JSON
+/// string deserializes the Css variant, an array the Rgb variant;
+/// the typeof-c discriminator of the port) and `is_custom` (the
+/// C5 quirk witness — isCustom does NOT branch the port, the
+/// default false for legs that omit it; the remaining schema
+/// fields — is_primary/algorithm/lightness — the port never
+/// reads, the wiring fills them with the neutral defaults).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TraceColorEntry {
+    /// The colour value union (string = Css, array = Rgb).
+    c: TraceColorValue,
+    /// The isCustom flag (the C5 witness — irrelevant to the port).
+    #[serde(default)]
+    is_custom: bool,
+}
+
+/// The untagged `c` union — the JSON string/array discrimination
+/// mirroring the JS `typeof color.c !== "string"` check.
+#[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum TraceColorValue {
+    /// The CSS colour string (the custom-colour domain).
+    Css(String),
+    /// The RGB triple (the standard-colour domain).
+    Rgb([f64; 3]),
+}
 
 /// The luminance wiring (Q2472): the PURE port — the rgb array
 /// rides the call, the observable is the result number ONLY (the
@@ -256,6 +295,76 @@ pub(in crate::host::equivalence) fn wire_get_native_accent_color(spec: &TraceSpe
     ]))
 }
 
+/// The hsb_to_rgb wiring (Q2424): the PURE HSB converter — the
+/// three operands ride the call (the method reads NO state: the
+/// Object.create oracle route applies); the observable is the
+/// rounded channel array. The NEGATIVE-HUE raw-fmod quirk legs
+/// ride the trace expected side VERBATIM (the oracle discipline —
+/// the raw-hue `x` vs the normalised sector disagree); the
+/// NaN-hue seam legs stay UNREPRESENTABLE (the trace format
+/// carries no NaN — the format_time precedent; the port pins
+/// them).
+pub(in crate::host::equivalence) fn wire_hsb_to_rgb(spec: &TraceSpec) -> Verdict {
+    let hue: f64 = serde_json::from_value(spec.call["hue"].clone())
+        .expect("the hsb_to_rgb trace carries the hue operand");
+    let saturation: f64 = serde_json::from_value(spec.call["saturation"].clone())
+        .expect("the hsb_to_rgb trace carries the saturation operand");
+    let brightness: f64 = serde_json::from_value(spec.call["brightness"].clone())
+        .expect("the hsb_to_rgb trace carries the brightness operand");
+    let actual = json_f64_array(hsb_to_rgb(hue, saturation, brightness));
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        actual,
+    )]))
+}
+
+/// The hex_to_rgb wiring (Q2485): the PURE hex converter — the
+/// hex string rides the call VERBATIM (the leading `#` + the
+/// case + the length quirks are the port's own; the method reads
+/// NO state). The observable is the channel array; the
+/// parseInt-inside-components NaN legs stay UNREPRESENTABLE (the
+/// trace format carries no NaN; the port pins them).
+pub(in crate::host::equivalence) fn wire_hex_to_rgb(spec: &TraceSpec) -> Verdict {
+    let hex: String = serde_json::from_value(spec.call["hex"].clone())
+        .expect("the hex_to_rgb trace carries the hex operand");
+    let actual = json_f64_array(hex_to_rgb(&hex));
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        actual,
+    )]))
+}
+
+/// The color_to_rgb wiring (Q2462): the typeof-c discriminator —
+/// the SECOND adapter-served wiring (the ColorFacts FACT-RESOLVER
+/// serves the recorded color_to_rgba answers into the FFI seam;
+/// the Rgb-triple passthrough NEVER consults the seam — the C1
+/// witness: an empty facts table + a triple leg proves it). The
+/// color entry rides the call (the c union + the is_custom C5
+/// witness); the observable is the result triple ONLY (the
+/// `document` argument is ambient caller-side state — the B082
+/// precedent; the falsy fallback + the truthy-zero C6 quirk live
+/// AT the seam boundary / in the result domain).
+pub(in crate::host::equivalence) fn wire_color_to_rgb(spec: &TraceSpec) -> Verdict {
+    let facts = color_facts_from_spec(spec);
+    let entry: TraceColorEntry = serde_json::from_value(spec.call["color"].clone())
+        .expect("the color_to_rgb trace carries the color entry");
+    let color = GradientColor {
+        c: match entry.c {
+            TraceColorValue::Css(s) => GradientColorValue::Css(s),
+            TraceColorValue::Rgb(rgb) => GradientColorValue::Rgb(rgb),
+        },
+        is_primary: false,
+        is_custom: entry.is_custom,
+        algorithm: String::new(),
+        lightness: 0.0,
+    };
+    let actual = json_f64_array(color_to_rgb(&color, &facts.color_to_rgba_seam()));
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        actual,
+    )]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
@@ -391,5 +500,48 @@ mod tests {
             detail.contains("cache_final: expected"),
             "the delta: {detail}"
         );
+    }
+
+    #[test]
+    fn engine_spaces_color_outputs_match_verdict() {
+        // The hsb_to_rgb negative-hue leg (the B087 RAW-fmod quirk:
+        // (-90, 1, 1) -> [-382, 0, 255] — the raw-hue `x` = -1.5
+        // with NO clamp while the sector normalises; the pin rides
+        // the trace VERBATIM — the wiring witnesses the parse +
+        // the pure call shape).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_color_outputs",
+            "port": "hsb_to_rgb",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"hue": -90, "saturation": 1, "brightness": 1},
+            "expected": {"result": [-382, 0, 255]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_spaces_color_to_rgb_divergence_verdict() {
+        // The color_to_rgb falsy leg (the B094 C3 pin shape) with
+        // the WRONG expected — the engine RECORDS the delta (it
+        // does not fail the run). The ColorFacts adapter serves
+        // the recorded null (the falsy seam boundary).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_color_to_rgb_div",
+            "port": "color_to_rgb",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {"color_to_rgba": {"MissingColor": null}},
+            "call": {"color": {"c": "MissingColor", "is_custom": false}},
+            "expected": {"result": [1, 2, 3]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        let detail = match run_spec(&spec) {
+            Verdict::Divergence { detail } => detail,
+            other => format!("{other:?}"),
+        };
+        assert!(detail.contains("result: expected"), "the delta: {detail}");
     }
 }

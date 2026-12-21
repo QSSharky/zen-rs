@@ -1455,6 +1455,63 @@ equivalence-поддерева (док + 2 dispatch-ветки) + 5 НОВЫХ �
 hex_to_rgb — методы класса, Object.create-маршрут: чистые методы)
 + theme-порт color_to_rgb Q2462 (адаптерный to_rgb-шов ColorFacts).
 
+Слой 4 — spaces-семья: цветовые выводы + структура темы (2026-12-21,
+INTEGRATION-33):
+ЧЕТВЁРТЫЙ срез spaces-семьи. ВТОРОЙ adapter-served wiring: ColorFacts
+(src/host/spaces.rs, FACT-RESOLVER) подаёт записанные color_to_rgba-
+ответы в шов typeof-c дискриминатора порта color_to_rgb Q2462 (Rgb-
+triple passthrough шов НЕ консалтится — C1-свидетельство: пустая
+facts-таблица + triple-нога). Порты: hsb_to_rgb Q2424 + hex_to_rgb
+Q2485 — чистые конвертеры (seam-free форма: каждый операнд едет в
+call); color_to_rgb Q2462 — fixture-срез (приватный #route закрыт:
+публичный getGradient едет через #colorStop -> DOM #paintAlpha,
+прецедент батч-30; B094 C1-C6 ноги-свидетельства: C5-квирк isCustom
+НЕ ветвится — typeof-c единственная ветка; C6-квирк truthy
+zero-channel неотличим от fallback — НЕ вторая ветка).
+МАРШРУТ записи: Object.create(prototype) — прецедент compositing
+(hsbToRgb :806 + hexToRgb :1932 не читают состояние конструктора,
+приватных полей нет).
+ТРАССЫ: 22 сценария — 17 oracle-ног (11 hsb: RAW-fmod квирк
+(-90,1,1) -> [-382,0,255] — x по сырому hue без клампа против
+нормализованного sector; тай -127.5 -> -127 к +inf; no-clamp
+overflow (0,2,1) -> [255,-255,-255] и (0,1,2) -> [510,0,0];
+абсорбция -1e-16 в 360.0 (ulp ~ 5.7e-14); IEEE-детерминированный
+fmod на 1e308; 6 hex: 3-digit expansion #F80 -> FF8800,
+case-insensitive, odd-length хвост, longest-prefix parseInt '1g' ->
+1) + 5 fixture-ног. Все 17 oracle-ног совпали с пинами B087/B094
+побитово (errors:[]). NaN-ноги (B087 seam + hex falsy-компоненты)
+в записи НЕ representable — формат трасс не несёт NaN (прецедент
+format_time); порты их пинят.
+СХЕМА: TraceColorEntry (c-union untagged: JSON-строка = Css-вариант,
+массив = Rgb-вариант + is_custom C5-свидетельство;
+deny_unknown_fields — только читаемые портом поля, остальные с
+нейтральными дефолтами). Shim-расширений НЕ потребовалось
+(Object.create-ноги).
+БИН: 77->99 сценариев + summary-pin (match 99). Сьёт: 11946/0
+(+2 inline color-outputs к базе 11944), bins 1432 (новый бин-файл
+НЕ добавлен — временный b33_report удалён до сьёта).
+ДОКУМЕНТЫ: EQUIVALENCE.md — раздел «Срез 7» + таблица 99 строк
+(пересобрана после построчной сверки: diff захвата против документа
+поймал съеденную последнюю строку данных — sed-захват не несёт
+пустой строки перед summary, срез хвоста должен это учитывать).
+ПРОЦЕСС-УРОК: doc-строка, начинающаяся с «+», = markdown-list-item
+-> clippy «doc list item without indentation» x5 — пик 197 пойман
+quick-гейтом ДО коммита (фикс: переформулировка, line-start «+»
+убран).
+Врата: всё PASS одним заходом — fmt первым (урок 21); check 120 и
+clippy 192 на baseline (пик 197 пойман quick-гейтом до коммита —
+doc-фикс); eq_op 2; аудит-двойник stdout/queue A==B (queue md5
+d87036c7); net, dup, originals 0/0, deps, прогресс 72.24%; именной
+бин host_equivalence_tests 2/2; deepscan docs+files — новых
+символов нет (CJK/Greek/combining нули).
+QUEUE: статусы не двигались — DONE 1469 / NOT_STARTED 1364 из 2833
+(флипов НОЛЬ); inventory +34/-29 — 5 НОВЫХ функций (3 wire_* + 2
+inline-теста) и перенумерация строк equivalence-поддерева; очередь
+регенерирована аудит-тулом, вручную НЕ трогал.
+Дальше — INTEGRATION-34: хвост spaces-семьи по каталогу §2
+(media_queries — MediaFacts match_media-шов; picker_actions —
+WorkspaceFacts/ActionRecorder-наблюдаемые).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

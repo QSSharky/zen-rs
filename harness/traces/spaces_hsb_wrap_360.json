@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_hsb_wrap_360",
+  "port": "hsb_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:806 hsbToRgb (Q2424); the wrap absorption (360 normalises to 0)",
+  "facts": {},
+  "call": {
+    "hue": 360,
+    "saturation": 1,
+    "brightness": 1
+  },
+  "expected": {
+    "result": [
+      255,
+      0,
+      0
+    ]
+  }
+}

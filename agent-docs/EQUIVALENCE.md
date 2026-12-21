@@ -160,6 +160,33 @@ Expected.cache_final (состояние кэша после вызова). Shim
 семьи: Services.obs + prefs.addObserver/removeObserver noops +
 getStringPref default.
 
+## Срез 7 (INTEGRATION-33): spaces-семья — цветовые выводы + структура темы
+
+Двадцать два сценария — ЧЕТВЁРТЫЙ срез spaces-семьи; ВТОРОЙ
+adapter-served wiring (ColorFacts FACT-RESOLVER подаёт записанные
+color_to_rgba-ответы в шов typeof-c дискриминатора). Порты:
+hsb_to_rgb Q2424 x11 oracle-ног (Object.create-маршрут — прецедент
+compositing: метод ЧИСТЫЙ, не читает состояние конструктора; ноги
+кавергов RAW-fmod вербатим: (-90,1,1) -> [-382,0,255] — x по сырому
+hue без клампа против нормализованного sector; тай -127.5 -> -127 к
++inf; no-clamp overflow (0,2,1) -> [255,-255,-255] и (0,1,2) ->
+[510,0,0]; абсорбция -1e-16 в 360.0 (ulp ~ 5.7e-14); IEEE-детерминированный
+fmod на 1e308) + hex_to_rgb Q2485 x6 oracle-ног (3-digit expansion
+#F80 -> FF8800; case-insensitive; odd-length хвост; longest-prefix
+parseInt '1g' -> 1) + color_to_rgb Q2462 x5 fixture-ног (B094
+C1-C6 — приватный #route закрыт: публичный getGradient едет через
+#colorStop -> DOM #paintAlpha, прецедент батч-30; C1 triple
+passthrough — шов НЕ консалтится (пустая facts-таблица + triple-нога
+— свидетельство); C2/C4 Css-строка hitting seam VERBATIM; C3 falsy
+-> [0,0,0] fallback на границе шва; C5-квирк: isCustom НЕ ветвится
+(typeof-c — единственная ветка); C6-квирк: truthy zero-channel
+результат неотличим от fallback — НЕ вторая ветка). NaN-ноги
+(B087 seam + hex falsy-компоненты) в записи НЕ representable —
+формат трасс не несёт NaN (прецедент format_time); порты их пинят.
+Схема call: color-запись B088 (c-union untagged: строка = Css,
+массив = Rgb + is_custom C5-свидетельство); TraceColorEntry
+deny_unknown_fields — только читаемые портом поля.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -199,6 +226,11 @@ getStringPref default.
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
 | spaces_blend_zero | blend_colors | oracle | match |
+| spaces_color_to_rgb_css_falsy | color_to_rgb | hand-fixture | match |
+| spaces_color_to_rgb_css_hit | color_to_rgb | hand-fixture | match |
+| spaces_color_to_rgb_custom_irrelevant | color_to_rgb | hand-fixture | match |
+| spaces_color_to_rgb_triple_passthrough | color_to_rgb | hand-fixture | match |
+| spaces_color_to_rgb_truthy_zero | color_to_rgb | hand-fixture | match |
 | spaces_composite_alpha_one | composite_over_underlay | oracle | match |
 | spaces_composite_alpha_zero | composite_over_underlay | oracle | match |
 | spaces_composite_default_alpha | composite_over_underlay | oracle | match |
@@ -207,6 +239,23 @@ getStringPref default.
 | spaces_contrast_red_green | contrast_ratio | oracle | match |
 | spaces_contrast_white_black | contrast_ratio | oracle | match |
 | spaces_contrast_white_white | contrast_ratio | oracle | match |
+| spaces_hex_mixed_case | hex_to_rgb | oracle | match |
+| spaces_hex_no_prefix | hex_to_rgb | oracle | match |
+| spaces_hex_odd_five | hex_to_rgb | oracle | match |
+| spaces_hex_prefix_quirk | hex_to_rgb | oracle | match |
+| spaces_hex_six | hex_to_rgb | oracle | match |
+| spaces_hex_three_upper | hex_to_rgb | oracle | match |
+| spaces_hsb_huge_fmod | hsb_to_rgb | oracle | match |
+| spaces_hsb_negative_hue | hsb_to_rgb | oracle | match |
+| spaces_hsb_negative_tie | hsb_to_rgb | oracle | match |
+| spaces_hsb_overflow_brightness | hsb_to_rgb | oracle | match |
+| spaces_hsb_overflow_saturation | hsb_to_rgb | oracle | match |
+| spaces_hsb_red | hsb_to_rgb | oracle | match |
+| spaces_hsb_round_tie | hsb_to_rgb | oracle | match |
+| spaces_hsb_sector_one | hsb_to_rgb | oracle | match |
+| spaces_hsb_tiny_negative | hsb_to_rgb | oracle | match |
+| spaces_hsb_wrap_360 | hsb_to_rgb | oracle | match |
+| spaces_hsb_wrap_450 | hsb_to_rgb | oracle | match |
 | spaces_linear_to_srgb_half | linear_to_srgb | oracle | match |
 | spaces_linear_to_srgb_one | linear_to_srgb | oracle | match |
 | spaces_linear_to_srgb_zero | linear_to_srgb | oracle | match |
@@ -242,4 +291,4 @@ getStringPref default.
 | spaces_to_linear_one | to_linear | oracle | match |
 | spaces_to_linear_zero | to_linear | oracle | match |
 
-summary: match 77; divergence 0; unsupported 0; total 77
+summary: match 99; divergence 0; unsupported 0; total 99

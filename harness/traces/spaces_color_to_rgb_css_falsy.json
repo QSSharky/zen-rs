@@ -1,0 +1,24 @@
+{
+  "scenario": "spaces_color_to_rgb_css_falsy",
+  "port": "color_to_rgb",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1621 #colorToRGB (Q2462); B094 C3 pin (the falsy seam answer -> the [0,0,0] fallback \u2014 the `rgba ?` check lives AT the seam boundary)",
+  "facts": {
+    "color_to_rgba": {
+      "MissingColor": null
+    }
+  },
+  "call": {
+    "color": {
+      "c": "MissingColor",
+      "is_custom": false
+    }
+  },
+  "expected": {
+    "result": [
+      0,
+      0,
+      0
+    ]
+  }
+}

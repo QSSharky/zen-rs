@@ -1,0 +1,17 @@
+{
+  "scenario": "spaces_hex_mixed_case",
+  "port": "hex_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1932 hexToRgb (Q2485); the mixed-case digits",
+  "facts": {},
+  "call": {
+    "hex": "#AbCdEf"
+  },
+  "expected": {
+    "result": [
+      171,
+      205,
+      239
+    ]
+  }
+}

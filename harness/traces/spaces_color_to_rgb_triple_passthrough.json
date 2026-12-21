@@ -1,0 +1,23 @@
+{
+  "scenario": "spaces_color_to_rgb_triple_passthrough",
+  "port": "color_to_rgb",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1621 #colorToRGB (Q2462); B094 C1 pin (the Rgb triple passthrough \u2014 the seam is NEVER consulted: the empty facts table + the triple leg witness it)",
+  "facts": {},
+  "call": {
+    "color": {
+      "c": [
+        10,
+        20,
+        30
+      ]
+    }
+  },
+  "expected": {
+    "result": [
+      10,
+      20,
+      30
+    ]
+  }
+}

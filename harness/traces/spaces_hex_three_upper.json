@@ -1,0 +1,17 @@
+{
+  "scenario": "spaces_hex_three_upper",
+  "port": "hex_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1932 hexToRgb (Q2485); the 3-digit expansion (FF8800) + case-insensitive digits",
+  "facts": {},
+  "call": {
+    "hex": "#F80"
+  },
+  "expected": {
+    "result": [
+      255,
+      136,
+      0
+    ]
+  }
+}

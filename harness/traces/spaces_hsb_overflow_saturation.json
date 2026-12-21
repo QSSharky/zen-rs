@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_hsb_overflow_saturation",
+  "port": "hsb_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:806 hsbToRgb (Q2424); the NO-CLAMP quirk (c = 2 -> negative channels)",
+  "facts": {},
+  "call": {
+    "hue": 0,
+    "saturation": 2,
+    "brightness": 1
+  },
+  "expected": {
+    "result": [
+      255,
+      -255,
+      -255
+    ]
+  }
+}

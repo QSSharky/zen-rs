@@ -1,0 +1,17 @@
+{
+  "scenario": "spaces_hex_no_prefix",
+  "port": "hex_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1932 hexToRgb (Q2485); the no-# prefix works",
+  "facts": {},
+  "call": {
+    "hex": "ff8800"
+  },
+  "expected": {
+    "result": [
+      255,
+      136,
+      0
+    ]
+  }
+}

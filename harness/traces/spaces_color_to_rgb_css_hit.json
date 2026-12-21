@@ -1,0 +1,28 @@
+{
+  "scenario": "spaces_color_to_rgb_css_hit",
+  "port": "color_to_rgb",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1621 #colorToRGB (Q2462); B094 C2/C4 pins (the Css string hits the seam VERBATIM \u2014 an unrecorded key would MISS to the [0,0,0] fallback)",
+  "facts": {
+    "color_to_rgba": {
+      "AccentColor": [
+        165,
+        85,
+        45
+      ]
+    }
+  },
+  "call": {
+    "color": {
+      "c": "AccentColor",
+      "is_custom": false
+    }
+  },
+  "expected": {
+    "result": [
+      165,
+      85,
+      45
+    ]
+  }
+}

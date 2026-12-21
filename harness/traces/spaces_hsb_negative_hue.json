@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_hsb_negative_hue",
+  "port": "hsb_to_rgb",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:806 hsbToRgb (Q2424); the RAW-fmod quirk \u2014 x uses the raw hue (-1.5, NO clamp) while the sector normalises",
+  "facts": {},
+  "call": {
+    "hue": -90,
+    "saturation": 1,
+    "brightness": 1
+  },
+  "expected": {
+    "result": [
+      -382,
+      0,
+      255
+    ]
+  }
+}

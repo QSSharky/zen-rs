@@ -1,0 +1,28 @@
+{
+  "scenario": "spaces_color_to_rgb_custom_irrelevant",
+  "port": "color_to_rgb",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1621 #colorToRGB (Q2462); B094 C5 quirk (isCustom is IRRELEVANT here \u2014 the typeof-c check is the ONLY branch; a custom Css colour still goes through the FFI seam)",
+  "facts": {
+    "color_to_rgba": {
+      "AccentColor": [
+        165,
+        85,
+        45
+      ]
+    }
+  },
+  "call": {
+    "color": {
+      "c": "AccentColor",
+      "is_custom": true
+    }
+  },
+  "expected": {
+    "result": [
+      165,
+      85,
+      45
+    ]
+  }
+}
