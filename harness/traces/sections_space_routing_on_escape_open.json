@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_space_routing_on_escape_open",
+  "port": "space_routing_on_escape",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:265-271 (Q1700); the open form -> the in-family close leg + RETURN TRUE (the JS bool rides the result)",
+  "facts": {},
+  "call": {
+    "filters_open": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "close_form"
+    ]
+  }
+}

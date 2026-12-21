@@ -1,0 +1,15 @@
+{
+  "scenario": "sections_space_routing_draft_is_valid_null",
+  "port": "space_routing_draft_is_valid",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:287-301 (Q1702); the absent draft (probe V1) — the ?. chain resolves to undefined -> falsy -> FALSE WITHOUT ANY further read (the regex leg is SKIPPED)",
+  "facts": {},
+  "call": {
+    "draft": null,
+    "regex_ok": true
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

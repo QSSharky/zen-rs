@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_space_routing_set_default_external",
+  "port": "space_routing_set_default_external",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:331-335 (Q1705); the THREE no-guard legs — the manager default-external leg (the route_type RIDES VERBATIM — probe S2/S6), the saveRoutes leg (EXACTLY ONCE — probe S4; the SHARED flow with the Q1704 pair), the requestUpdate leg (always last)",
+  "facts": {},
+  "call": {
+    "route_type": "search"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_default_external_route:search",
+      "save_routes",
+      "request_update"
+    ]
+  }
+}

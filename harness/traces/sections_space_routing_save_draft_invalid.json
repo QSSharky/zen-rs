@@ -1,0 +1,21 @@
+{
+  "scenario": "sections_space_routing_save_draft_invalid",
+  "port": "space_routing_save_draft",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:303-314 (Q1703); the guard leg (probe S1) — the recorded draft_valid fact FALSE -> ZERO legs (the early return runs NO create/update/save/close/load leg)",
+  "facts": {},
+  "call": {
+    "draft": {
+      "id": null,
+      "reference": "",
+      "match_type": "contains",
+      "open_in": "most-recent-space"
+    },
+    "draft_valid": false,
+    "created_route_id": 7
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

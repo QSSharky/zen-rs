@@ -1,0 +1,22 @@
+{
+  "scenario": "sections_space_routing_draft_is_valid_regex_err",
+  "port": "space_routing_draft_is_valid",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:287-301 (Q1702); the regex leg with the FAILED host answer (the try/catch Err domain) — the construction fires ONCE (the leg string witnesses the raw pattern) -> FALSE",
+  "facts": {},
+  "call": {
+    "draft": {
+      "id": null,
+      "reference": "[",
+      "match_type": "regex",
+      "open_in": "most-recent-space"
+    },
+    "regex_ok": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "regex_construct:["
+    ]
+  }
+}

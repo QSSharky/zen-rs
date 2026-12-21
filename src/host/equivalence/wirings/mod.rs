@@ -33,9 +33,13 @@ pub(super) use library_sections::{
     wire_history_search_placeholder_l10n_id, wire_history_showing_closed, wire_history_tabs_by_day,
     wire_history_visit_key, wire_history_without_closed_id, wire_history_without_url,
     wire_media_filter_title_l10n_id, wire_media_on_filters_changed,
-    wire_media_search_placeholder_l10n_id, wire_space_routing_on_search_changed,
-    wire_space_routing_search_placeholder_l10n_id, wire_space_routing_space,
-    wire_space_routing_space_name,
+    wire_media_search_placeholder_l10n_id, wire_space_routing_cancel_draft_timer,
+    wire_space_routing_close_form, wire_space_routing_draft_is_valid,
+    wire_space_routing_edit_route, wire_space_routing_on_escape,
+    wire_space_routing_on_search_changed, wire_space_routing_remove_route,
+    wire_space_routing_save_draft, wire_space_routing_search_placeholder_l10n_id,
+    wire_space_routing_set_default_external, wire_space_routing_space,
+    wire_space_routing_space_name, wire_space_routing_start_new_route,
 };
 pub(super) use spaces::{
     wire_blend_colors, wire_color_harmonies, wire_color_to_rgb, wire_composite_over_underlay,
@@ -71,6 +75,17 @@ fn compare_reads(expected: Option<&Vec<u64>>, actual: &[u64]) -> Option<String> 
         None => None,
         Some(exp) if exp == actual => None,
         Some(exp) => Some(format!("reads: expected {exp:?} got {actual:?}")),
+    }
+}
+
+/// The leg-sequence comparison — None on equality (or when the
+/// scenario does not carry the legs observable), the delta string
+/// otherwise (the route-form family observable — INTEGRATION-42).
+fn compare_legs(expected: Option<&Vec<String>>, actual: &[String]) -> Option<String> {
+    match expected {
+        None => None,
+        Some(exp) if exp == actual => None,
+        Some(exp) => Some(format!("legs: expected {exp:?} got {actual:?}")),
     }
 }
 

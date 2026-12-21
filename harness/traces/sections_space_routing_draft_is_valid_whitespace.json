@@ -1,0 +1,20 @@
+{
+  "scenario": "sections_space_routing_draft_is_valid_whitespace",
+  "port": "space_routing_draft_is_valid",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:287-301 (Q1702); the whitespace-only reference (probe V3 — the Rust trim == the JS trim whitespace family) -> FALSE even on the regex matchType (the construction is NEVER reached)",
+  "facts": {},
+  "call": {
+    "draft": {
+      "id": null,
+      "reference": "   ",
+      "match_type": "regex",
+      "open_in": "most-recent-space"
+    },
+    "regex_ok": true
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

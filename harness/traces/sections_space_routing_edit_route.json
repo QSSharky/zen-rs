@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_space_routing_edit_route",
+  "port": "space_routing_edit_route",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:245-249 (Q1697); the THREE legs — the cancel leg, the draft write as the SPREAD COPY (the route rides the leg as an OPAQUE u64 handle — the B238 precedent; the spread itself is host-side), the filtersOpen=true write",
+  "facts": {},
+  "call": {
+    "route": 7
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "cancel_draft_timer",
+      "write_draft_spread:7",
+      "write_filters_open:true"
+    ]
+  }
+}

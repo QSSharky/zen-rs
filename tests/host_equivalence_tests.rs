@@ -30,7 +30,7 @@ fn traces_dir() -> PathBuf {
 
 #[test]
 fn recorded_traces_all_match() {
-    // The recorded slice: two hundred eighteen scenarios — the fixture one hundred twenty
+    // The recorded slice: two hundred thirty-seven scenarios — the fixture one hundred thirty-nine
     // (the folders family: depth Q1135 x4 legs, normalize_group_items
     // Q1169, is_inside_collapsed_subfolder Q1192 x5 legs; INTEGRATION-32:
     // resolve_system_accent_color Q2498 x3 fixture legs — the B093
@@ -78,7 +78,14 @@ fn recorded_traces_all_match() {
     // spaceName Q1691 x3 + hasFile Q1546 x2 + isMissing Q1556 x2 +
     // isPending Q1557 x3 + onDownloadBatchStarting Q1537 x2 (the
     // probe AS no-dispatch witness) — the private # route is not
-    // probe-reachable (the section-prefix port keys) + the oracle
+    // probe-reachable (the section-prefix port keys);
+    // INTEGRATION-42: the route-form slice x19 fixture legs —
+    // startNewRoute Q1696 + editRoute Q1697 + cancelDraftTimer
+    // Q1698 x2 + onEscape Q1700 x2 + closeForm Q1701 +
+    // removeRoute Q1704 x2 + setDefaultExternal Q1705 +
+    // draftIsValid Q1702 x6 + saveDraft Q1703 x3 (the LEG
+    // sequence observable — the `legs` Expected field; the
+    // private # route is not probe-reachable) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -101,8 +108,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        218,
-        "the recorded slice covers two hundred eighteen scenarios"
+        237,
+        "the recorded slice covers two hundred thirty-seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -125,7 +132,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 218; divergence 0; unsupported 0; total 218"),
+        report.contains("summary: match 237; divergence 0; unsupported 0; total 237"),
         "the summary counts: {report}"
     );
     for spec in &specs {

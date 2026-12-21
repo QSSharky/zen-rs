@@ -1,0 +1,15 @@
+{
+  "scenario": "sections_space_routing_close_form",
+  "port": "space_routing_close_form",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:273-281 (Q1701); the TWO legs — the filtersOpen=false write + the timer leg (the port-owned VERBATIM PANEL_FADE_MS 300 delay RIDES the leg string; the callback body is host-side async timing — the B239 convention)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "write_filters_open:false",
+      "set_timer:300"
+    ]
+  }
+}

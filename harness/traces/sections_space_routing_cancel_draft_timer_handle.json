@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_space_routing_cancel_draft_timer_handle",
+  "port": "space_routing_cancel_draft_timer",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:251-256 (Q1698); the present handle -> the clear leg (the handle RIDES VERBATIM — 5) + the nullify leg",
+  "facts": {},
+  "call": {
+    "draft_timer": 5
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "clear_timer:5",
+      "nullify_timer"
+    ]
+  }
+}

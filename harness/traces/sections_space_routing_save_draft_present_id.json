@@ -1,0 +1,26 @@
+{
+  "scenario": "sections_space_routing_save_draft_present_id",
+  "port": "space_routing_save_draft",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:303-314 (Q1703); the present-id leg (probe S2/S4/S6) — the create leg is SKIPPED (the ?? fires ONLY on null/undefined); the trimmed reference REPLACES the raw one in the update_route tuple; the order is update -> save -> close -> load",
+  "facts": {},
+  "call": {
+    "draft": {
+      "id": 7,
+      "reference": "  zen  ",
+      "match_type": "contains",
+      "open_in": "most-recent-space"
+    },
+    "draft_valid": true,
+    "created_route_id": 9
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "update_route:[7,\"contains\",\"zen\",\"most-recent-space\"]",
+      "save_routes",
+      "close_form",
+      "load_routes"
+    ]
+  }
+}

@@ -1972,6 +1972,65 @@ RenderNode-дескрипторы, decision 6) + route-форма space_routing
 (:133-:386: 9 seam-портов с Draft-карриером) либо library-семья
 (3 швовых файла) — выбор по скану остатка.
 
+Слой 4 — route-форма slice (2026-12-21, INTEGRATION-42):
+Четвёртый срез library/sections-семьи — route-form группа
+ZenLibrarySpaceRoutingSection.mjs (:133-:386), 9 портов:
+открыватели формы (Q1696 start_new_route + Q1697 edit_route),
+сниматель таймера черновика (Q1698 cancel_draft_timer), пара
+escape/close (Q1700 on_escape + Q1701 close_form), удалитель
+(Q1704 remove_route), установщик default-external (Q1705
+set_default_external), валидатор (Q1702 draft_is_valid) и
+сохранитель (Q1703 save_draft). Observable: LEG-
+последовательность — поле `legs` модели Expected (НОВЫЙ домен —
+семейное расширение по прецеденту delays/field_final/
+cache_map_final); строковое соглашение «leg_name:value» живёт в
+доках wires; void-порты несут JSON null, bool-порты — JS-возврат.
+compare_legs-хелпер — в wirings/mod.rs (рядом с compare_reads/
+pairs/sets).
+
+Оригиналы сверены (read-only oracle-роль): :229-237 + :245-249 +
+:251-256 + :265-271 + :273-281 + :319-326 + :331-335 + :287-301 +
+:303-314.
+
+СВИДЕТЕЛИ: DATA-контракт черновика (порт-owned литералы —
+JSON-проекция в leg-строке); opaque-handle spread;
+truthiness-guard таймера (null -> 0 legs); guard-пара onEscape
+(закрытая -> false + 0 legs); VERBATIM-задержка 300 в leg-строке;
+STRICT === guard removeRoute (undefined никогда не равен строке —
+probe R3); трёхногий no-guard набор (route_type VERBATIM);
+трёхступенчатая цепочка валидатора (absent/empty/whitespace ->
+false; non-regex -> true short-circuit; regex leg — TRIMMED-
+паттерн V7 + ровно одно срабатывание V5 + Err-домен); сохранитель
+(guard -> 0 legs; present id пропускает create; null id — create
+РОВНО ОДИН РАЗ; trimmed reference ЗАМЕЩЯЕТ raw; порядок
+update/save/close/load).
+
+Трассы: 19 hand-fixture (открыватели x2 + таймер x2 + escape x2 +
+close x1 + remove x2 + default-external x1 + валидатор x6 +
+сохранитель x3). БИН 218->237 (+2 inline — STRICT-match leg и
+TRIMMED-паттерн). Сьёт: ожидание 11964/0 (+2 inline к базе
+11962), bins 1432 (временный dump-бин удалён до сьёта).
+cp 72.24%; очередь md5 — после аудит-прогона чейна; статусы без
+движений.
+
+ДОКУМЕНТЫ: EQUIVALENCE.md — «Срез 16» и таблица 237 строк
+(построчная сверка capture с документом: 237/237 строк совпали).
+README в harness/record/ без правок — fixture-маршрут сохранён.
+
+Борд гейтов: quick, парный аудит A==B, сеть, дубли (запись стоит
+перед прогоном чейна — урок 25), оригиналы 0/0 — зависимости;
+прогресс; поимённый бин host_equivalence_tests 2/2 (237/237
+match); deepscan docs+files+все-19-трасс — чист.
+
+Дальше — INTEGRATION-43: остаток library/sections-семьи —
+media-группа (Q1627 kindFor + Q1632 filterGroups + Q1635/Q1636
+enabled-пара + Q1651 #shown + Q1652 renderItems + Q1629 render)
+либо downloads-хвост (16 портов: tabMenu/fileType/fileName/
+whenCutoff/joinStatus/opensWhenDone/showInFolder/
+toggleOpenWhenDone/cancelDownload/openDownload/
+deleteDownloadFile/isActionEnabled/doAction/copyFile/hideDownload/
+file) либо render-цепочка history — выбор по скану остатка.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -227,6 +227,13 @@ pub struct Expected {
     /// lexical form (json_f64).
     #[serde(default)]
     pub delays: Option<Vec<f64>>,
+    /// The expected LEG sequence (the route-form family —
+    /// INTEGRATION-42): the fired seam legs WITH their recorded
+    /// values, IN ORDER (the per-port leg-string shape rides the
+    /// wiring docs — «leg_name» or «leg_name:value»; None = the
+    /// legs are not part of the scenario's observable).
+    #[serde(default)]
+    pub legs: Option<Vec<String>>,
 }
 
 /// The engine verdict for one scenario. The Divergence carries

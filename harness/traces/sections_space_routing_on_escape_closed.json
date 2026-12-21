@@ -1,0 +1,14 @@
+{
+  "scenario": "sections_space_routing_on_escape_closed",
+  "port": "space_routing_on_escape",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:265-271 (Q1700); the !filtersOpen guard -> RETURN FALSE with ZERO legs (the close leg never fires)",
+  "facts": {},
+  "call": {
+    "filters_open": false
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

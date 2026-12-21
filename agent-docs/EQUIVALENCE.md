@@ -446,6 +446,48 @@ isMissing/isPending (первый disjunct short-circuit'ит второй —
 четыре трассы — все hand-fixture; бин 194->218 (+2 inline-теста —
 reads-observable row-click и operand-изоляция isPending).
 
+## Срез 16 (INTEGRATION-42): route-форма space_routing — leg-последовательности
+
+Девятнадцать сценариев — ЧЕТВЁРТЫЙ срез library/sections-семьи;
+route-form группа ZenLibrarySpaceRoutingSection.mjs (:133-:386):
+открыватели формы (Q1696 startNewRoute + Q1697 editRoute),
+сниматель таймера (Q1698 cancelDraftTimer), пара escape/close
+(Q1700 onEscape + Q1701 closeForm), удалитель маршрута (Q1704
+removeRoute), установщик default-external (Q1705
+setDefaultExternal), валидатор черновика (Q1702 draftIsValid) и
+сохранитель (Q1703 saveDraft). Форма observable: LEG-
+последовательность — сработавшие швы С их записанными значениями,
+по порядку (поле `legs` модели Expected — ЕДИНАЯ форма среза;
+строковое соглашение «leg_name:value» живёт в доках wires);
+void-порты отвечают JSON null (прецедент B177 D2), bool-порты
+несут JS-возврат.
+
+МАРШРУТ: FIXTURE — хендлеры формы опираются на внутренности
+Lit-элемента (приватные #-члены), браузерный зонд до них не
+достаёт. Ожидаемые значения сверены по оригиналу (read-only
+oracle-роль): :229-237 + :245-249 + :251-256 + :265-271 +
+:273-281 + :319-326 + :331-335 + :287-301 + :303-314.
+
+СВИДЕТЕЛИ: DATA-контракт черновика Q1696 (порт-owned литералы —
+JSON-проекция едет в leg-строке); opaque-handle spread Q1697;
+truthiness-guard таймера Q1698 (null -> 0 legs, handle -> clear +
+nullify); guard-пара onEscape (закрытая форма -> false + 0 legs,
+открытая -> close + true); VERBATIM-задержка PANEL_FADE_MS 300 в
+leg-строке closeForm; STRICT === guard removeRoute (undefined
+НИКОГДА не равен строковому id — probe R3; match -> 4 legs,
+guard -> 3); трёхногий no-guard набор setDefaultExternal (route_type
+VERBATIM); трёхступенчатая цепочка draftIsValid (absent draft ->
+false без чтений V1; empty/whitespace -> false V2/V3; non-regex ->
+true short-circuit V4; regex leg: TRIMMED-паттерн в конструкции V7
++ ровно одно срабатывание V5 + Err-домен); saveDraft (guard -> 0
+legs S1; present id пропускает create S2; null id срабатывает
+create РОВНО ОДИН РАЗ S3; trimmed reference ЗАМЕЩЯЕТ raw S4;
+порядок update -> save -> close -> load S6).
+
+Девятнадцать трасс — все hand-fixture; бин 218->237 (+2
+inline-теста — STRICT-match leg removeRoute и TRIMMED-паттерн
+draftIsValid).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -538,13 +580,32 @@ reads-observable row-click и operand-изоляция isPending).
 | sections_media_dispatch | media_on_filters_changed | hand-fixture | match |
 | sections_media_filter_title_l10n | media_filter_title_l10n_id | hand-fixture | match |
 | sections_media_search_placeholder_l10n | media_search_placeholder_l10n_id | hand-fixture | match |
+| sections_space_routing_cancel_draft_timer_handle | space_routing_cancel_draft_timer | hand-fixture | match |
+| sections_space_routing_cancel_draft_timer_null | space_routing_cancel_draft_timer | hand-fixture | match |
+| sections_space_routing_close_form | space_routing_close_form | hand-fixture | match |
 | sections_space_routing_dispatch | space_routing_on_search_changed | hand-fixture | match |
+| sections_space_routing_draft_is_valid_empty | space_routing_draft_is_valid | hand-fixture | match |
+| sections_space_routing_draft_is_valid_non_regex | space_routing_draft_is_valid | hand-fixture | match |
+| sections_space_routing_draft_is_valid_null | space_routing_draft_is_valid | hand-fixture | match |
+| sections_space_routing_draft_is_valid_regex_err | space_routing_draft_is_valid | hand-fixture | match |
+| sections_space_routing_draft_is_valid_regex_ok | space_routing_draft_is_valid | hand-fixture | match |
+| sections_space_routing_draft_is_valid_whitespace | space_routing_draft_is_valid | hand-fixture | match |
+| sections_space_routing_edit_route | space_routing_edit_route | hand-fixture | match |
+| sections_space_routing_on_escape_closed | space_routing_on_escape | hand-fixture | match |
+| sections_space_routing_on_escape_open | space_routing_on_escape | hand-fixture | match |
+| sections_space_routing_remove_route_match | space_routing_remove_route | hand-fixture | match |
+| sections_space_routing_remove_route_undefined_guard | space_routing_remove_route | hand-fixture | match |
+| sections_space_routing_save_draft_invalid | space_routing_save_draft | hand-fixture | match |
+| sections_space_routing_save_draft_null_id | space_routing_save_draft | hand-fixture | match |
+| sections_space_routing_save_draft_present_id | space_routing_save_draft | hand-fixture | match |
 | sections_space_routing_search_placeholder_l10n | space_routing_search_placeholder_l10n_id | hand-fixture | match |
+| sections_space_routing_set_default_external | space_routing_set_default_external | hand-fixture | match |
 | sections_space_routing_space_hit | space_routing_space | hand-fixture | match |
 | sections_space_routing_space_miss | space_routing_space | hand-fixture | match |
 | sections_space_routing_space_name_hit | space_routing_space_name | hand-fixture | match |
 | sections_space_routing_space_name_miss | space_routing_space_name | hand-fixture | match |
 | sections_space_routing_space_name_null | space_routing_space_name | hand-fixture | match |
+| sections_space_routing_start_new_route | space_routing_start_new_route | hand-fixture | match |
 | spaces_blend_half | blend_colors | oracle | match |
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
@@ -669,4 +730,4 @@ reads-observable row-click и operand-изоляция isPending).
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 218; divergence 0; unsupported 0; total 218
+summary: match 237; divergence 0; unsupported 0; total 237

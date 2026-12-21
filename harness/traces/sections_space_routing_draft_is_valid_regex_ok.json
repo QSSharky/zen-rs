@@ -1,0 +1,22 @@
+{
+  "scenario": "sections_space_routing_draft_is_valid_regex_ok",
+  "port": "space_routing_draft_is_valid",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:287-301 (Q1702); the regex leg with the OK host answer (probe V5/V7) — the pattern RIDES TRIMMED into the construction (the leg string carries the trimmed form) and the construction fires EXACTLY ONCE -> TRUE",
+  "facts": {},
+  "call": {
+    "draft": {
+      "id": null,
+      "reference": "  [a-z]+  ",
+      "match_type": "regex",
+      "open_in": "most-recent-space"
+    },
+    "regex_ok": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "regex_construct:[a-z]+"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_space_routing_start_new_route",
+  "port": "space_routing_start_new_route",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:229-237 (Q1696); the THREE legs — the in-family cancel leg, the draft write (the PORT-OWNED DATA contract {id: null, reference: \"\", matchType: \"contains\", openIn: MOST_RECENT_SPACE} — the leg string carries the JSON projection), the filtersOpen=true write",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "cancel_draft_timer",
+      "write_draft:{\"id\":null,\"match_type\":\"contains\",\"open_in\":\"most-recent-space\",\"reference\":\"\"}",
+      "write_filters_open:true"
+    ]
+  }
+}

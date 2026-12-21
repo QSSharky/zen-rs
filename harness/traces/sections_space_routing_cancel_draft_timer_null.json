@@ -1,0 +1,14 @@
+{
+  "scenario": "sections_space_routing_cancel_draft_timer_null",
+  "port": "space_routing_cancel_draft_timer",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:251-256 (Q1698); the null handle (the JS null — falsy) -> the truthiness guard skips BOTH legs -> the EMPTY leg sequence",
+  "facts": {},
+  "call": {
+    "draft_timer": null
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

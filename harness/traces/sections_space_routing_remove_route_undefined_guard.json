@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_space_routing_remove_route_undefined_guard",
+  "port": "space_routing_remove_route",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:319-326 (Q1704); the GUARD leg — the draft id is ABSENT (the undefined domain — probe R3: undefined NEVER equals the string id) -> the close leg stays silent -> THREE legs (remove/save/load; the load ALWAYS last)",
+  "facts": {},
+  "call": {
+    "route_id": "r-1",
+    "draft_id": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "manager_remove_route:r-1",
+      "save_routes",
+      "load_routes"
+    ]
+  }
+}

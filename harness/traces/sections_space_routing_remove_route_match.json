@@ -1,0 +1,20 @@
+{
+  "scenario": "sections_space_routing_remove_route_match",
+  "port": "space_routing_remove_route",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:319-326 (Q1704); the MATCH leg — the draft id EQUALS the route id (the STRICT === comparison) -> the guarded close leg fires -> FOUR legs (the load leg ALWAYS last, EXACTLY ONCE in both branches — probe R5/R8)",
+  "facts": {},
+  "call": {
+    "route_id": "r-1",
+    "draft_id": "r-1"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "manager_remove_route:r-1",
+      "save_routes",
+      "close_form",
+      "load_routes"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "scenario": "sections_space_routing_draft_is_valid_non_regex",
+  "port": "space_routing_draft_is_valid",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpaceRoutingSection.mjs:287-301 (Q1702); the non-regex matchType (probe V4) — anything but the VERBATIM \"regex\" literal short-circuits TRUE (the RegExp is NEVER constructed — zero legs)",
+  "facts": {},
+  "call": {
+    "draft": {
+      "id": null,
+      "reference": "zen",
+      "match_type": "contains",
+      "open_in": "most-recent-space"
+    },
+    "regex_ok": true
+  },
+  "expected": {
+    "result": true,
+    "legs": []
+  }
+}

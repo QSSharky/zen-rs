@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The LIBRARY/SECTIONS family wirings — THREE slices (the family
+//! The LIBRARY/SECTIONS family wirings — FOUR slices (the family
 //! ships ONE wire file).
 //!
 //! The DISPATCH slice (INTEGRATION-39): the section-handler ports
@@ -50,7 +50,21 @@
 //! NONE — probe R7); the batch-starting leg pins the TOTAL flip
 //! WITHOUT a dispatch (probe AS — the Q1538 contrast sibling).
 //!
-//! FIXTURE route (all three slices): the handlers ride the
+//! The ROUTE-FORM slice (INTEGRATION-42): the nine space_routing
+//! route-form ports (:133-:386) — the form openers (Q1696
+//! start_new_route + Q1697 edit_route), the timer canceller
+//! (Q1698 cancel_draft_timer), the escape/close pair (Q1700
+//! on_escape + Q1701 close_form), the route remover (Q1704
+//! remove_route), the default-external setter (Q1705
+//! set_default_external), the validator (Q1702 draft_is_valid)
+//! and the saver (Q1703 save_draft). The observable: the LEG
+//! sequence — the fired seams WITH their recorded values, in
+//! order (the `legs` Expected field — this slice's ONE shape;
+//! the «leg_name:value» leg-string convention rides the wiring
+//! docs); the void ports answer the JSON null (the B177 D2
+//! precedent), the bool ports carry the JS return.
+//!
+//! FIXTURE route (all four slices): the handlers ride the
 //! Lit-element internals (requestUpdate / the private #members)
 //! and the data helpers the private #members — the browser probe
 //! cannot reach them; the expected side is verified against the
@@ -69,7 +83,9 @@ use crate::zen::library::sections::history;
 use crate::zen::library::sections::media;
 use crate::zen::library::sections::space_routing;
 
-use super::{compare_reads, compare_result, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_legs, compare_reads, compare_result, merge_details, verdict, TraceSpec, Verdict,
+};
 
 use serde_json::Value;
 
@@ -884,6 +900,283 @@ pub(in crate::host::equivalence) fn wire_downloads_on_download_batch_starting(
     verdict(detail)
 }
 
+// =====================================================================
+// The ROUTE-FORM slice (INTEGRATION-42) — the nine space_routing
+// route-form ports (:133-:386): the form openers, the timer
+// canceller, the escape/close pair, the route remover, the
+// default-external setter, the validator and the saver. The
+// observable: the LEG sequence (the fired seams WITH their
+// recorded values, in order — the `legs` Expected field, this
+// slice's ONE shape) plus the port RETURN (the JS bool for
+// on_escape/draft_is_valid; the JSON null for the void ports —
+// the B177 D2 precedent).
+// =====================================================================
+
+/// The route-form observable tail — the result comparison plus the
+/// leg-sequence comparison (the ONE observable shape of the slice).
+fn route_form_verdict(spec: &TraceSpec, actual: Value, observed: &[String]) -> Verdict {
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), observed),
+    ]))
+}
+
+/// Render a Draft carrier to its trace JSON projection (the sorted
+/// keys — the serde BTreeMap convention): the DATA contract witness
+/// legs carry it (Q1696/Q1702/Q1703).
+fn draft_json(draft: &space_routing::Draft) -> Value {
+    serde_json::json!({
+        "id": draft.id,
+        "reference": draft.reference,
+        "match_type": draft.match_type,
+        "open_in": draft.open_in,
+    })
+}
+
+/// Parse a Draft carrier — {id, reference, match_type, open_in}
+/// (id rides an integer or the null/absent form — None = the JS
+/// null domain; the carriers lack Deserialize — the batch-39
+/// manual-construction precedent).
+fn parse_draft(raw: &Value) -> space_routing::Draft {
+    space_routing::Draft {
+        id: raw["id"].as_u64(),
+        reference: raw["reference"]
+            .as_str()
+            .expect("the space_routing route-form traces carry the draft reference")
+            .to_string(),
+        match_type: raw["match_type"]
+            .as_str()
+            .expect("the space_routing route-form traces carry the draft match_type")
+            .to_string(),
+        open_in: raw["open_in"]
+            .as_str()
+            .expect("the space_routing route-form traces carry the draft open_in")
+            .to_string(),
+    }
+}
+
+/// The space-routing start-new-route wiring (Q1696 —
+/// ZenLibrarySpaceRoutingSection.mjs:229-237): THREE legs — the
+/// in-family cancel leg, the draft write (the PORT-OWNED DATA
+/// contract `{id: null, reference: "", matchType: "contains",
+/// openIn: MOST_RECENT_SPACE}` — the leg string carries the JSON
+/// projection), the filtersOpen=true write (probe b243 P2).
+pub(in crate::host::equivalence) fn wire_space_routing_start_new_route(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    space_routing::start_new_route(
+        || legs.borrow_mut().push(String::from("cancel_draft_timer")),
+        |draft| {
+            legs.borrow_mut()
+                .push(format!("write_draft:{}", draft_json(draft)))
+        },
+        |open| legs.borrow_mut().push(format!("write_filters_open:{open}")),
+    );
+    let observed = legs.borrow().clone();
+    route_form_verdict(spec, Value::Null, &observed)
+}
+
+/// The space-routing edit-route wiring (Q1697 —
+/// ZenLibrarySpaceRoutingSection.mjs:245-249): THREE legs — the
+/// in-family cancel leg, the draft write as the SPREAD COPY (the
+/// route rides the leg as an OPAQUE u64 handle — the B238
+/// precedent; the spread itself is host-side), the
+/// filtersOpen=true write (probe b243 P3).
+pub(in crate::host::equivalence) fn wire_space_routing_edit_route(spec: &TraceSpec) -> Verdict {
+    let route: u64 = serde_json::from_value(spec.call["route"].clone())
+        .expect("the space_routing_edit_route trace carries the route handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    space_routing::edit_route(
+        route,
+        || legs.borrow_mut().push(String::from("cancel_draft_timer")),
+        |handle| {
+            legs.borrow_mut()
+                .push(format!("write_draft_spread:{handle}"))
+        },
+        |open| legs.borrow_mut().push(format!("write_filters_open:{open}")),
+    );
+    let observed = legs.borrow().clone();
+    route_form_verdict(spec, Value::Null, &observed)
+}
+
+/// The space-routing cancel-draft-timer wiring (Q1698 —
+/// ZenLibrarySpaceRoutingSection.mjs:251-256): the truthiness
+/// guard — None (the JS null — falsy) answers ZERO legs; a Some
+/// handle answers the clear leg (the handle RIDES VERBATIM) + the
+/// nullify leg (probe b243 P1). The Some(0) edge is recorded in
+/// the port docs (JS ids start at 1 — unreachable host-side).
+pub(in crate::host::equivalence) fn wire_space_routing_cancel_draft_timer(
+    spec: &TraceSpec,
+) -> Verdict {
+    let draft_timer: Option<u64> = serde_json::from_value(spec.call["draft_timer"].clone())
+        .expect("the space_routing_cancel_draft_timer trace carries the draft_timer operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    space_routing::cancel_draft_timer(
+        draft_timer,
+        |handle| legs.borrow_mut().push(format!("clear_timer:{handle}")),
+        || legs.borrow_mut().push(String::from("nullify_timer")),
+    );
+    let observed = legs.borrow().clone();
+    route_form_verdict(spec, Value::Null, &observed)
+}
+
+/// The space-routing on-escape wiring (Q1700 —
+/// ZenLibrarySpaceRoutingSection.mjs:265-271): the `!filtersOpen`
+/// guard answers FALSE with ZERO legs; the open form answers the
+/// in-family close leg + TRUE (probe b243 P4). The RETURN carries
+/// the JS bool.
+pub(in crate::host::equivalence) fn wire_space_routing_on_escape(spec: &TraceSpec) -> Verdict {
+    let filters_open: bool = serde_json::from_value(spec.call["filters_open"].clone())
+        .expect("the space_routing_on_escape trace carries the filters_open operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let closed = space_routing::on_escape(filters_open, || {
+        legs.borrow_mut().push(String::from("close_form"))
+    });
+    let observed = legs.borrow().clone();
+    let actual = serde_json::json!(closed);
+    route_form_verdict(spec, actual, &observed)
+}
+
+/// The space-routing close-form wiring (Q1701 —
+/// ZenLibrarySpaceRoutingSection.mjs:273-281): TWO legs — the
+/// filtersOpen=false write + the timer leg (the port-owned
+/// VERBATIM PANEL_FADE_MS = 300 delay RIDES the leg string; the
+/// callback body — `#draftTimer = null` + the conditional
+/// `draft = null` — is host-side async timing, the B239
+/// convention; probe b243 P5).
+pub(in crate::host::equivalence) fn wire_space_routing_close_form(spec: &TraceSpec) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    space_routing::close_form(
+        |open| legs.borrow_mut().push(format!("write_filters_open:{open}")),
+        |delay| legs.borrow_mut().push(format!("set_timer:{delay}")),
+    );
+    let observed = legs.borrow().clone();
+    route_form_verdict(spec, Value::Null, &observed)
+}
+
+/// The space-routing remove-route wiring (Q1704 —
+/// ZenLibrarySpaceRoutingSection.mjs:319-326): FOUR legs in order —
+/// the manager remove (the route_id RIDES VERBATIM), the saveRoutes
+/// leg (EXACTLY ONCE — probe R5), the GUARDED close leg (the
+/// `this.draft?.id === route.id` STRICT comparison — None = the
+/// undefined domain, which never equals the string id — probe R3)
+/// and the load leg (ALWAYS last, EXACTLY ONCE in both branches —
+/// probe b316 R1-R8).
+pub(in crate::host::equivalence) fn wire_space_routing_remove_route(spec: &TraceSpec) -> Verdict {
+    let route_id: String = serde_json::from_value(spec.call["route_id"].clone())
+        .expect("the space_routing_remove_route trace carries the route_id operand");
+    let draft_id: Option<String> = serde_json::from_value(spec.call["draft_id"].clone())
+        .expect("the space_routing_remove_route trace carries the draft_id operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    space_routing::remove_route(
+        &route_id,
+        draft_id.as_deref(),
+        |id| legs.borrow_mut().push(format!("manager_remove_route:{id}")),
+        || legs.borrow_mut().push(String::from("save_routes")),
+        || legs.borrow_mut().push(String::from("close_form")),
+        || legs.borrow_mut().push(String::from("load_routes")),
+    );
+    let observed = legs.borrow().clone();
+    route_form_verdict(spec, Value::Null, &observed)
+}
+
+/// The space-routing set-default-external wiring (Q1705 —
+/// ZenLibrarySpaceRoutingSection.mjs:331-335): THREE legs in order,
+/// NO guards — the manager default-external leg (the route_type
+/// RIDES VERBATIM, probe S2/S6), the saveRoutes leg (EXACTLY ONCE —
+/// probe S4; the SHARED flow with the Q1704 pair) and the
+/// requestUpdate leg (always last — probe b316 S1-S6).
+pub(in crate::host::equivalence) fn wire_space_routing_set_default_external(
+    spec: &TraceSpec,
+) -> Verdict {
+    let route_type: String = serde_json::from_value(spec.call["route_type"].clone())
+        .expect("the space_routing_set_default_external trace carries the route_type operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    space_routing::set_default_external(
+        &route_type,
+        |rt| {
+            legs.borrow_mut()
+                .push(format!("set_default_external_route:{rt}"))
+        },
+        || legs.borrow_mut().push(String::from("save_routes")),
+        || legs.borrow_mut().push(String::from("request_update")),
+    );
+    let observed = legs.borrow().clone();
+    route_form_verdict(spec, Value::Null, &observed)
+}
+
+/// The space-routing draft-is-valid wiring (Q1702 —
+/// ZenLibrarySpaceRoutingSection.mjs:287-301): the THREE-step
+/// validity chain — the `?.` chain (None = the draft absent ->
+/// FALSE without ANY further read — probe V1), the trim-guard
+/// (empty/whitespace reference falsy -> FALSE — V2/V3), the
+/// matchType branch (anything but the VERBATIM "regex" literal
+/// short-circuits TRUE — V4); only "regex" reaches the try/catch —
+/// the construction rides the Result seam (the recorded host
+/// answer — the `regex_ok` fact), the TRIMMED pattern RIDES the
+/// leg string (V7 — the construction fires EXACTLY ONCE, V5). The
+/// RETURN carries the JS bool.
+pub(in crate::host::equivalence) fn wire_space_routing_draft_is_valid(spec: &TraceSpec) -> Verdict {
+    let draft = match spec.call["draft"].as_null() {
+        Some(()) => None,
+        None => Some(parse_draft(&spec.call["draft"])),
+    };
+    let regex_ok: bool = serde_json::from_value(spec.call["regex_ok"].clone())
+        .expect("the space_routing_draft_is_valid trace carries the regex_ok fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let valid = space_routing::draft_is_valid(draft.as_ref(), |pattern| {
+        legs.borrow_mut().push(format!("regex_construct:{pattern}"));
+        if regex_ok {
+            Ok(())
+        } else {
+            Err(String::from("the recorded host RegExp construction failed"))
+        }
+    });
+    let observed = legs.borrow().clone();
+    let actual = serde_json::json!(valid);
+    route_form_verdict(spec, actual, &observed)
+}
+
+/// The space-routing save-draft wiring (Q1703 —
+/// ZenLibrarySpaceRoutingSection.mjs:303-314): the `!#draftIsValid`
+/// guard (the in-family getter RIDES the recorded `draft_valid`
+/// fact — invalid -> ZERO legs, probe S1); the `??` COALESCENCE on
+/// the id (None fires the create leg EXACTLY ONCE — S3; a present
+/// id SKIPS it — S2; Some(0) would ride VERBATIM — `??` fires ONLY
+/// on null/undefined); the spread route build (the trimmed
+/// reference REPLACES the raw one — S4); then the update/save/
+/// close/load order (S6). The update_route leg string carries the
+/// JSON tuple [id, match_type, trimmed_reference, open_in].
+pub(in crate::host::equivalence) fn wire_space_routing_save_draft(spec: &TraceSpec) -> Verdict {
+    let draft = parse_draft(&spec.call["draft"]);
+    let draft_valid: bool = serde_json::from_value(spec.call["draft_valid"].clone())
+        .expect("the space_routing_save_draft trace carries the draft_valid fact");
+    let created_id: u64 = spec.call["created_route_id"]
+        .as_u64()
+        .expect("the space_routing_save_draft traces carry the created_route_id fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    space_routing::save_draft(
+        &draft,
+        || draft_valid,
+        || {
+            legs.borrow_mut().push(String::from("create_new_route"));
+            created_id
+        },
+        |id, match_type, reference, open_in| {
+            legs.borrow_mut().push(format!(
+                "update_route:{}",
+                serde_json::json!([id, match_type, reference, open_in])
+            ));
+        },
+        || legs.borrow_mut().push(String::from("save_routes")),
+        || legs.borrow_mut().push(String::from("close_form")),
+        || legs.borrow_mut().push(String::from("load_routes")),
+    );
+    let observed = legs.borrow().clone();
+    route_form_verdict(spec, Value::Null, &observed)
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
@@ -1016,6 +1309,54 @@ mod tests {
                 "has_partial_data": false
             }},
             "expected": {"result": true}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_sections_route_form_remove_match_verdict() {
+        // The Q1704 STRICT-match leg (probe R3 domain): the
+        // draft id EQUALS the route id -> the guarded close leg
+        // fires -> FOUR legs (remove/save/close/load — the
+        // load leg ALWAYS last, EXACTLY ONCE).
+        let raw = serde_json::json!({
+            "scenario": "inline_sections_route_form_remove_match",
+            "port": "space_routing_remove_route",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"route_id": "r-1", "draft_id": "r-1"},
+            "expected": {"result": null, "legs": [
+                "manager_remove_route:r-1",
+                "save_routes",
+                "close_form",
+                "load_routes"
+            ]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_sections_route_form_draft_regex_trim_verdict() {
+        // The Q1702 regex leg (probe V7): the pattern RIDES
+        // TRIMMED into the construction (the leg string carries
+        // the trimmed form) and the construction fires EXACTLY
+        // ONCE (V5) — the host answer OK -> TRUE.
+        let raw = serde_json::json!({
+            "scenario": "inline_sections_route_form_draft_regex_trim",
+            "port": "space_routing_draft_is_valid",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {
+                "draft": {"id": null, "reference": "  [a-z]+  ",
+                          "match_type": "regex",
+                          "open_in": "most-recent-space"},
+                "regex_ok": true
+            },
+            "expected": {"result": true, "legs": ["regex_construct:[a-z]+"]}
         });
         let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
         assert_eq!(run_spec(&spec), Verdict::Match);
