@@ -1,0 +1,32 @@
+{
+  "scenario": "manager_getters_fix_indicators_names_indicator_absent",
+  "port": "manager_getters_fix_indicators_names",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2336-2343 (Q2740 — the element WITHOUT indicator: the element seam answers the handle (42); the indicator read runs (the leg carries it) and answers None → the update rides the null indicator (UNCONDITIONAL — P13); void → null)",
+  "facts": {},
+  "call": {
+    "workspaces": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      }
+    ],
+    "element_answers": {
+      "ws-1": 42
+    },
+    "indicator_answers": [
+      [
+        42,
+        null
+      ]
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "workspace_element:ws-1",
+      "indicator_of:42",
+      "update_workspace_indicator:ws-1:null"
+    ]
+  }
+}

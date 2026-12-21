@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_getters_pinned_tab_count_three_children",
+  "port": "manager_getters_pinned_tab_count",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3589-3591 (Q2784 — the normal cell: length 3 → 2 (the arithmetic is the port's substance); PURE — zero legs)",
+  "facts": {},
+  "call": {
+    "children_length": 3
+  },
+  "expected": {
+    "result": 2
+  }
+}

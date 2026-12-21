@@ -1,0 +1,46 @@
+{
+  "scenario": "manager_getters_all_pinned_containers_both_present",
+  "port": "manager_getters_all_pinned_containers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3014-3025 (Q2758 — the BOTH-present cell: two workspaces with elements AND containers → the collected list [10, 20] in walk order; the fallback NEVER needed)",
+  "facts": {},
+  "call": {
+    "workspaces": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      },
+      {
+        "uuid": "ws-2",
+        "container_tab_id": 5
+      }
+    ],
+    "element_answers": {
+      "ws-1": 42,
+      "ws-2": 43
+    },
+    "container_answers": [
+      [
+        42,
+        10
+      ],
+      [
+        43,
+        20
+      ]
+    ],
+    "pinned_tabs_container": 30
+  },
+  "expected": {
+    "result": [
+      10,
+      20
+    ],
+    "legs": [
+      "workspace_element:ws-1",
+      "pinned_tabs_container_of:42",
+      "workspace_element:ws-2",
+      "pinned_tabs_container_of:43"
+    ]
+  }
+}

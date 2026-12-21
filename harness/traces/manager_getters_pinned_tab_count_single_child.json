@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_getters_pinned_tab_count_single_child",
+  "port": "manager_getters_pinned_tab_count",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3589-3591 (Q2784 — the single child: length 1 → 0 (the minus-one cancels the only child — the empty-pinned-strip cell); PURE — zero legs)",
+  "facts": {},
+  "call": {
+    "children_length": 1
+  },
+  "expected": {
+    "result": 0
+  }
+}

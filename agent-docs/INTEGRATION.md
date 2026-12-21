@@ -3353,10 +3353,42 @@ VERBATIM-литералы; should_change / tabs_contains-ноги —
 86.14% (2287 из 2655; плюс 4 имён wires слайса). Очередь:
 DONE 1469 / NOT_STARTED 1364 — флипы отсутствуют.
 
-Дальше — INTEGRATION-67: слайс 8 семьи ZenSpaceManager
-(containers manager_getters.rs: pinned_tab_count /
-all_pinned_containers / update_all_tabs_containers /
-_fix_indicators_names).
+Слой 4 — слайс manager_getters 8 (2026-12-21, INTEGRATION-67):
+кластер Q2740/Q2757/Q2758/Q2784 семьи ZenSpaceManager.mjs
+(containers) — ЧЕТЫРЕ порта (pinned_tab_count /
+update_all_tabs_containers / _fix_indicators_names /
+all_pinned_containers; :3589-3591, :3007-3012, :2336-2343,
+:3014-3025); хвост семьи (27 портов: element-генерация /
+остальные) — очередь слайдов продолжает. Wirings-файл
+spaces.rs (MANAGER-GETTERS слайс 8); тринадцать трасс
+hand-fixture; бин 851->864; dispatch-арм 306.
+
+СРЕЗ: pinned_tab_count x3 — арифметика «- 1» суть порта (0 →
+-1, P3 — домен JS NUMBER; i64 вместо usize; ЧИСТО — ноль ног)
++ update_all_tabs_containers x2 — шов onPinnedTabsResize
+получает РЕШЕННЫЙ срез (нога несёт скобочную форму и флаг
+анимации); { target }-обёртки на хосте + _fix_indicators_names
+x4 — на каждый воркспейс: элемент-шов (нога несёт uuid) →
+«?.»-чтение индикатора (and_then — замыкание на None, P2/P3)
+→ update БЕЗУСЛОВНО (P13 — нога несёт uuid и индикатор или
+«null») + all_pinned_containers x4 — TRUTHINESS-пропуск
+(отсутствующий контейнер не пушится); and_then-замыкание на
+None (P2); пустой список → БЕЗУСЛОВНЫЙ fallback — значение
+поля едет VERBATIM (включая null — P6/P7).
+
+Наблюдаемое: результат (i64 / таблица контейнеров / null) +
+legs (resize-нога — срез и флаг; element-нога — uuid;
+indicator / container-ноги — хендл элемента; update-нога —
+uuid и индикатор). Свидетели: серии проб (P2 / P3 / P6 / P7 /
+P13) в doc-комментариях портов. Съёт: 11970/0 — дельта к b66
+нулевая; бинов 1432 — без изменений. cp — новый замер
+86.29% (2291 из 2655; плюс 4 имени wires слайса). Очередь:
+DONE 1469 / NOT_STARTED 1364 — флипов ноль.
+
+Дальше — INTEGRATION-68: слайс 9 семьи ZenSpaceManager
+(lifecycle воркспейсов manager_getters.rs: unload_workspace /
+unload_all_other_workspaces / delete_workspace_owned_tabs /
+save_workspace).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_getters_update_all_tabs_containers_animated",
+  "port": "manager_getters_update_all_tabs_containers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3007-3012 (Q2757 — the ANIMATED resize: the resolved container slice rides to the onPinnedTabsResize seam (the leg carries the bracket form + the animation flag); the { target } wrappers resolve host-side; void → null)",
+  "facts": {},
+  "call": {
+    "containers": [
+      10,
+      20
+    ],
+    "for_animation": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "on_pinned_tabs_resize:[10,20]:true"
+    ]
+  }
+}

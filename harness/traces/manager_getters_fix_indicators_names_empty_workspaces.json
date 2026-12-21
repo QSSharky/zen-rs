@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_fix_indicators_names_empty_workspaces",
+  "port": "manager_getters_fix_indicators_names",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2336-2343 (Q2740 — the EMPTY workspaces list: the for-walk runs ZERO times → ZERO legs; void → null)",
+  "facts": {},
+  "call": {
+    "workspaces": [],
+    "element_answers": {},
+    "indicator_answers": []
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

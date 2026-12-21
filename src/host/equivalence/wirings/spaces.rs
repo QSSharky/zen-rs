@@ -3235,6 +3235,172 @@ pub(in crate::host::equivalence) fn wire_manager_getters_find_tab_to_blur(
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 8 (INTEGRATION-67):
+// --- the containers cluster of the ZenSpaceManager.mjs family —
+// --- Q2784 pinnedTabCount + Q2757 updateAllTabsContainers + Q2740
+// --- _fixIndicatorsNames + Q2758 allPinnedContainers. The slices
+// --- 9+ stay for the family tail (the remaining ports). ---
+
+/// The Q2784 pinnedTabCount wiring — the container children
+/// getter: `pinnedTabsContainer.children.length - 1` — the
+/// children length is the host-side read (the container resolves
+/// host-side); the port carries the `- 1` arithmetic: the JS
+/// NUMBER domain keeps the negative edge (length 0 → -1 — probe
+/// P3; NOT usize — the i64 output models the JS number). PURE —
+/// zero legs. Result: the i64 count.
+pub(in crate::host::equivalence) fn wire_manager_getters_pinned_tab_count(
+    spec: &TraceSpec,
+) -> Verdict {
+    let children_length: usize = serde_json::from_value(spec.call["children_length"].clone())
+        .expect("the pinned_tab_count traces carry the children length");
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(manager_getters::pinned_tab_count(children_length)),
+    )]))
+}
+
+/// The Q2757 updateAllTabsContainers wiring — the resize
+/// dispatch: `onPinnedTabsResize(#allPinnedContainers().map(c =>
+/// ({ target: c })), forAnimation)` — the #allPinnedContainers
+/// read AND the per-container `{ target }` wrappers resolve
+/// HOST-side (the port receives the resolved slice — the leg
+/// carries the bracket form AND the animation flag). NO return
+/// (D2). Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_update_all_tabs_containers(
+    spec: &TraceSpec,
+) -> Verdict {
+    let containers: Vec<u64> = serde_json::from_value(spec.call["containers"].clone())
+        .expect("the update_all_tabs_containers traces carry the containers table");
+    let for_animation: bool = serde_json::from_value(spec.call["for_animation"].clone())
+        .expect("the update_all_tabs_containers traces carry the animation fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::update_all_tabs_containers(&containers, for_animation, |slice, animation| {
+        legs.borrow_mut().push(format!(
+            "on_pinned_tabs_resize:[{}]:{animation}",
+            slice
+                .iter()
+                .map(|handle| handle.to_string())
+                .collect::<Vec<_>>()
+                .join(",")
+        ));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2740 _fixIndicatorsNames wiring — the indicator refresh:
+/// per workspace the element seam (the Q2647 family — the leg
+/// carries the uuid) then the `?.` indicator read (and_then —
+/// SHORT-CIRCUITS on None: the indicator seam NEVER runs for an
+/// absent element — probe P2/P3); the UPDATE is UNCONDITIONAL
+/// (probe P13 — the leg carries the uuid AND the indicator or
+/// «null»). NO return (D2). Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_fix_indicators_names(
+    spec: &TraceSpec,
+) -> Verdict {
+    let pairs: Vec<WorkspacePair> = serde_json::from_value(spec.call["workspaces"].clone())
+        .expect("the fix_indicators_names traces carry the workspaces table");
+    let workspaces: Vec<crate::zen::spaces::Workspace> = pairs
+        .into_iter()
+        .map(|pair| crate::zen::spaces::Workspace {
+            uuid: pair.uuid,
+            container_tab_id: pair.container_tab_id,
+        })
+        .collect();
+    let element_answers: std::collections::BTreeMap<String, Option<u64>> =
+        serde_json::from_value(spec.call["element_answers"].clone())
+            .expect("the fix_indicators_names traces carry the element table");
+    let indicator_answers: std::collections::BTreeMap<u64, Option<u64>> =
+        serde_json::from_value::<Vec<(u64, Option<u64>)>>(spec.call["indicator_answers"].clone())
+            .expect("the fix_indicators_names traces carry the indicator table")
+            .into_iter()
+            .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::_fix_indicators_names(
+        &workspaces,
+        |uuid| {
+            legs.borrow_mut().push(format!("workspace_element:{uuid}"));
+            element_answers.get(uuid).copied().flatten()
+        },
+        |element| {
+            legs.borrow_mut().push(format!("indicator_of:{element}"));
+            indicator_answers.get(&element).copied().flatten()
+        },
+        |workspace, indicator| {
+            legs.borrow_mut().push(format!(
+                "update_workspace_indicator:{}:{}",
+                workspace.uuid,
+                indicator
+                    .map(|handle| handle.to_string())
+                    .unwrap_or_else(|| String::from("null"))
+            ));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2758 allPinnedContainers wiring — the container
+/// collector: per workspace the element seam (the leg carries the
+/// uuid) then the `?.` pinnedTabsContainer read (and_then —
+/// SHORT-CIRCUITS on None — probe P2); the TRUTHINESS skip (an
+/// absent container is NOT pushed); the EMPTY list yields the
+/// UNCONDITIONAL fallback — the field value rides VERBATIM
+/// (null INCLUDED — probe P6/P7). Result: the container table.
+pub(in crate::host::equivalence) fn wire_manager_getters_all_pinned_containers(
+    spec: &TraceSpec,
+) -> Verdict {
+    let pairs: Vec<WorkspacePair> = serde_json::from_value(spec.call["workspaces"].clone())
+        .expect("the all_pinned_containers traces carry the workspaces table");
+    let workspaces: Vec<crate::zen::spaces::Workspace> = pairs
+        .into_iter()
+        .map(|pair| crate::zen::spaces::Workspace {
+            uuid: pair.uuid,
+            container_tab_id: pair.container_tab_id,
+        })
+        .collect();
+    let element_answers: std::collections::BTreeMap<String, Option<u64>> =
+        serde_json::from_value(spec.call["element_answers"].clone())
+            .expect("the all_pinned_containers traces carry the element table");
+    let container_answers: std::collections::BTreeMap<u64, Option<u64>> =
+        serde_json::from_value::<Vec<(u64, Option<u64>)>>(spec.call["container_answers"].clone())
+            .expect("the all_pinned_containers traces carry the container table")
+            .into_iter()
+            .collect();
+    let pinned_tabs_container: Option<u64> = match &spec.call["pinned_tabs_container"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the all_pinned_containers traces carry the fallback handle"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::all_pinned_containers(
+        &workspaces,
+        |uuid| {
+            legs.borrow_mut().push(format!("workspace_element:{uuid}"));
+            element_answers.get(uuid).copied().flatten()
+        },
+        |element| {
+            legs.borrow_mut()
+                .push(format!("pinned_tabs_container_of:{element}"));
+            container_answers.get(&element).copied().flatten()
+        },
+        pinned_tabs_container,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_update_all_tabs_containers_empty_plain",
+  "port": "manager_getters_update_all_tabs_containers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3007-3012 (Q2757 — the EMPTY plain pass: the empty slice + forAnimation FALSE ride to the seam (the leg carries «[]» + false — the TOTAL domain); void → null)",
+  "facts": {},
+  "call": {
+    "containers": [],
+    "for_animation": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "on_pinned_tabs_resize:[]:false"
+    ]
+  }
+}

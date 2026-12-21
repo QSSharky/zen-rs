@@ -1,0 +1,28 @@
+{
+  "scenario": "manager_getters_all_pinned_containers_element_absent_skips_container",
+  "port": "manager_getters_all_pinned_containers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3014-3025 (Q2758 — the ABSENT element: the element seam answers None → the container read SHORT-CIRCUITS (and_then — probe P2; the container seam NEVER runs); the list stays EMPTY → the fallback (30) rides)",
+  "facts": {},
+  "call": {
+    "workspaces": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      }
+    ],
+    "element_answers": {
+      "ws-1": null
+    },
+    "container_answers": [],
+    "pinned_tabs_container": 30
+  },
+  "expected": {
+    "result": [
+      30
+    ],
+    "legs": [
+      "workspace_element:ws-1"
+    ]
+  }
+}

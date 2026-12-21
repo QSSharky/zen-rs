@@ -1659,6 +1659,40 @@ tabs_contains-ноги — хендл таба). Маршрут: hand-fixture;
 
 Тринадцать трасс — все hand-fixture; бин 838->851.
 
+## Срез 41 (INTEGRATION-67): manager_getters — слайс 8 семьи ZenSpaceManager.mjs (containers, кластер Q2740/Q2757/Q2758/Q2784)
+
+Слайс 8 семьи ZenSpaceManager.mjs — кластер контейнеров:
+Q2784 pinnedTabCount (:3589-3591) + Q2757
+updateAllTabsContainers (:3007-3012) + Q2740 _fixIndicatorsNames
+(:2336-2343) + Q2758 allPinnedContainers (:3014-3025).
+Слайсы 9+ — хвост семьи (остальные порты).
+
+Квирки записаны (НЕ починены): pinned_tab_count — арифметика
+«- 1» суть порта: длина 0 → -1 (P3 — домен JS NUMBER
+держит отрицательный край; i64, НЕ usize); ЧИСТО — ноль ног;
+update_all_tabs_containers — шов onPinnedTabsResize получает
+РЕШЕННЫЙ срез (нога несёт скобочную форму и флаг
+анимации); { target }-обёртки и чтение #allPinnedContainers —
+на хосте; _fix_indicators_names — на каждый воркспейс:
+элемент-шов (нога несёт uuid) → «?.»-чтение индикатора
+(and_then — КОРОТКОЕ ЗАМЫКАНИЕ на None: шов индикатора НЕ
+стреляет при отсутствующем элементе, P2/P3) → UPDATE
+БЕЗУСЛОВНО (P13 — нога несёт uuid и индикатор или «null»);
+all_pinned_containers — TRUTHINESS-пропуск (отсутствующий
+контейнер НЕ пушится); «?.»-чтение контейнера — and_then-
+замыкание на None (P2); пустой список → БЕЗУСЛОВНЫЙ fallback
+— значение поля едет VERBATIM (включая null — P6/P7).
+
+Наблюдаемое: результат (i64 / таблица контейнеров / null) +
+legs (resize-нога — срез и флаг; element-нога — uuid;
+indicator / container-ноги — хендл элемента; update-нога —
+uuid и индикатор). Маршрут: hand-fixture; свидетели — серии
+проб (P2 / P3 / P6 / P7 / P13) в doc-комментариях портов;
+целевой прогон ПЕРЕД документами — расхождений ноль
+(дисциплина b49): 864/864 match (2/2).
+
+Тринадцать трасс — все hand-fixture; бин 851->864.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1784,6 +1818,10 @@ tabs_contains-ноги — хендл таба). Маршрут: hand-fixture;
 | library_utils_transfer_text_no_progress_speed | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_same_unit | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_split_unit | utils_transfer_text | hand-fixture | match |
+| manager_getters_all_pinned_containers_all_missing_fallback | manager_getters_all_pinned_containers | hand-fixture | match |
+| manager_getters_all_pinned_containers_both_present | manager_getters_all_pinned_containers | hand-fixture | match |
+| manager_getters_all_pinned_containers_element_absent_skips_container | manager_getters_all_pinned_containers | hand-fixture | match |
+| manager_getters_all_pinned_containers_empty_workspaces_null_fallback | manager_getters_all_pinned_containers | hand-fixture | match |
 | manager_getters_begin_session_restore_fragments_fresh_map | manager_getters_begin_session_restore_fragments | hand-fixture | match |
 | manager_getters_can_collect_session_restore_fragments_both_good | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
 | manager_getters_can_collect_session_restore_fragments_container_absent | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
@@ -1809,6 +1847,10 @@ tabs_contains-ноги — хендл таба). Маршрут: hand-fixture;
 | manager_getters_finish_switch_animations_empty | manager_getters_finish_switch_animations | hand-fixture | match |
 | manager_getters_finish_switch_animations_two | manager_getters_finish_switch_animations | hand-fixture | match |
 | manager_getters_fix_ctrl_tab_behavior_order | manager_getters_fix_ctrl_tab_behavior | hand-fixture | match |
+| manager_getters_fix_indicators_names_element_absent | manager_getters_fix_indicators_names | hand-fixture | match |
+| manager_getters_fix_indicators_names_empty_workspaces | manager_getters_fix_indicators_names | hand-fixture | match |
+| manager_getters_fix_indicators_names_indicator_absent | manager_getters_fix_indicators_names | hand-fixture | match |
+| manager_getters_fix_indicators_names_with_indicator | manager_getters_fix_indicators_names | hand-fixture | match |
 | manager_getters_get_active_workspace_cache_hit | manager_getters_get_active_workspace | hand-fixture | match |
 | manager_getters_get_active_workspace_cache_null | manager_getters_get_active_workspace | hand-fixture | match |
 | manager_getters_get_current_essentials_container_full_chain | manager_getters_get_current_essentials_container | hand-fixture | match |
@@ -1858,6 +1900,9 @@ tabs_contains-ноги — хендл таба). Маршрут: hand-fixture;
 | manager_getters_move_tab_to_workspace_delegation | manager_getters_move_tab_to_workspace | hand-fixture | match |
 | manager_getters_move_tab_to_workspace_pass_through | manager_getters_move_tab_to_workspace | hand-fixture | match |
 | manager_getters_observer_function_chain_order | manager_getters_observer_function | hand-fixture | match |
+| manager_getters_pinned_tab_count_empty_container | manager_getters_pinned_tab_count | hand-fixture | match |
+| manager_getters_pinned_tab_count_single_child | manager_getters_pinned_tab_count | hand-fixture | match |
+| manager_getters_pinned_tab_count_three_children | manager_getters_pinned_tab_count | hand-fixture | match |
 | manager_getters_pinned_tabs_container_active | manager_getters_pinned_tabs_container | hand-fixture | match |
 | manager_getters_pinned_tabs_container_active_null | manager_getters_pinned_tabs_container | hand-fixture | match |
 | manager_getters_pinned_tabs_container_fallback_disabled | manager_getters_pinned_tabs_container | hand-fixture | match |
@@ -1914,6 +1959,8 @@ tabs_contains-ноги — хендл таба). Маршрут: hand-fixture;
 | manager_getters_tabbox_children_null_strip | manager_getters_tabbox_children | hand-fixture | match |
 | manager_getters_tabbox_children_without_empty_empty | manager_getters_tabbox_children_without_empty | hand-fixture | match |
 | manager_getters_tabbox_children_without_empty_mixed | manager_getters_tabbox_children_without_empty | hand-fixture | match |
+| manager_getters_update_all_tabs_containers_animated | manager_getters_update_all_tabs_containers | hand-fixture | match |
+| manager_getters_update_all_tabs_containers_empty_plain | manager_getters_update_all_tabs_containers | hand-fixture | match |
 | manager_getters_workspace_element_object_uuid | manager_getters_workspace_element | hand-fixture | match |
 | manager_getters_workspace_element_object_uuid_none | manager_getters_workspace_element | hand-fixture | match |
 | manager_getters_workspace_element_string_id | manager_getters_workspace_element | hand-fixture | match |
@@ -2513,4 +2560,4 @@ tabs_contains-ноги — хендл таба). Маршрут: hand-fixture;
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 851; divergence 0; unsupported 0; total 851
+summary: match 864; divergence 0; unsupported 0; total 864

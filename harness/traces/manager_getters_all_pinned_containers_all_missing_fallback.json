@@ -1,0 +1,34 @@
+{
+  "scenario": "manager_getters_all_pinned_containers_all_missing_fallback",
+  "port": "manager_getters_all_pinned_containers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3014-3025 (Q2758 — the TRUTHINESS skip: the element exists (42) BUT the container read answers None → the push is SKIPPED; the list stays EMPTY → the UNCONDITIONAL fallback (30) rides; the legs pin both reads)",
+  "facts": {},
+  "call": {
+    "workspaces": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      }
+    ],
+    "element_answers": {
+      "ws-1": 42
+    },
+    "container_answers": [
+      [
+        42,
+        null
+      ]
+    ],
+    "pinned_tabs_container": 30
+  },
+  "expected": {
+    "result": [
+      30
+    ],
+    "legs": [
+      "workspace_element:ws-1",
+      "pinned_tabs_container_of:42"
+    ]
+  }
+}

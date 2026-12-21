@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_getters_pinned_tab_count_empty_container",
+  "port": "manager_getters_pinned_tab_count",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3589-3591 (Q2784 — the MINUS-ONE edge: children.length 0 → -1 (probe P3 — the JS NUMBER domain keeps the negative edge; the port's i64 models it; NOT usize); PURE — zero legs)",
+  "facts": {},
+  "call": {
+    "children_length": 0
+  },
+  "expected": {
+    "result": -1
+  }
+}
