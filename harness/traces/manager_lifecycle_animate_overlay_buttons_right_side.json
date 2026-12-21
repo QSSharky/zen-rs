@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_lifecycle_animate_overlay_buttons_right_side",
+  "port": "manager_lifecycle_animate_overlay_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:447-465 (Q1226 — #animateOverlayButtons(container): the xOffset platform-тернар (_prefsRightSide → 20 else -20 VERBATIM; the flag is a host-side field-read) + the animateSpring (the keyframe pairs {opacity: [0, 1]} + {x: [xOffset, 0]} + the options pair {duration: 200, delay: #GLANCE_ANIMATION_DURATION - 200} — the delay arithmetic in-port; the seam carries the literals as args) + the .then registration (the opacity-reset body is host-wired async — FINDINGS quirk) — 2 legs (probe P1 witnesses); void result. PRIVATE method (the leading-# dropped — B171); the RIGHT-SIDE cell (probe P1): _prefsRightSide true — xOffset +20",
+  "facts": {},
+  "call": {
+    "container": 33,
+    "prefs_right_side": true,
+    "animation_duration": 400.0,
+    "promise_handle": 55
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "animate_spring:33:0:1:20:0:200:200",
+      "promise_then:55"
+    ]
+  }
+}

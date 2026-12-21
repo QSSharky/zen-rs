@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-12 of the
+//! The GLANCE family wirings — slices 1-13 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -95,8 +95,10 @@ use crate::zen::glance::manager_accessors::{
 };
 use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
 use crate::zen::glance::manager_lifecycle::{
-    add_element_preview, animate_sidebar_buttons, configure_glance_elements, configure_new_tab,
-    create_browser_element, create_closing_data_from_original_position, create_detached_host,
+    add_element_preview, animate_glance_closing, animate_overlay_buttons,
+    animate_parent_background, animate_parent_background_close, animate_sidebar_buttons,
+    configure_glance_elements, configure_new_tab, create_browser_element,
+    create_closing_data_from_original_position, create_detached_host,
     create_glance_data_from_bookmark, create_glance_preview_element, create_new_overlay_buttons,
     create_tab_options, delete_glance, fill_overlay, finalize_glance_opening,
     finish_opening_glance, handle_confirmation_timeout, handle_element_preview,
@@ -2624,6 +2626,214 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_create_glance_data_fr
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1226 animateOverlayButtons wiring — the xOffset
+/// platform-тернар (+20 / -20 VERBATIM — probe P1 the two
+/// cells) + the animateSpring quadruple (the keyframe pairs
+/// {opacity: [0, 1]} + {x: [xOffset, 0]} + the options
+/// {duration: 200, delay: field - 200} — the seam carries
+/// the literals as args) + the promise_then registration
+/// (the opacity-reset body is host-wired async — FINDINGS
+/// quirk). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_animate_overlay_buttons(
+    spec: &TraceSpec,
+) -> Verdict {
+    let container: u64 = serde_json::from_value(spec.call["container"].clone())
+        .expect("the animate_overlay_buttons trace carries the container handle");
+    let prefs_right_side: bool = serde_json::from_value(spec.call["prefs_right_side"].clone())
+        .expect("the animate_overlay_buttons trace carries the platform flag");
+    let animation_duration: f64 = serde_json::from_value(spec.call["animation_duration"].clone())
+        .expect("the animate_overlay_buttons trace carries the duration");
+    let promise_handle: u64 = serde_json::from_value(spec.call["promise_handle"].clone())
+        .expect("the animate_overlay_buttons trace carries the promise handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    animate_overlay_buttons(
+        container,
+        prefs_right_side,
+        animation_duration,
+        |element, from, to, x_from, x_to, duration, delay| {
+            legs.borrow_mut().push(format!(
+                "animate_spring:{element}:{from}:{to}:{x_from}:{x_to}:{duration}:{delay}"
+            ));
+            promise_handle
+        },
+        |promise| {
+            legs.borrow_mut().push(format!("promise_then:{promise}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1235 animateParentBackground wiring — the closest
+/// «.browserSidebarContainer» (VERBATIM class) + the
+/// transform scale-template (the port-owned constant 0.97
+/// — the «scale(0.97)» string) + the opacity 0.3 + the
+/// animateSpring THREE-pair spring (probe P2 witnesses).
+/// Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_animate_parent_background(
+    spec: &TraceSpec,
+) -> Verdict {
+    let linked_browser: u64 = serde_json::from_value(spec.call["linked_browser"].clone())
+        .expect("the animate_parent_background trace carries the linked browser");
+    let opening_visual_duration: f64 =
+        serde_json::from_value(spec.call["opening_visual_duration"].clone())
+            .expect("the animate_parent_background trace carries the duration");
+    let container_handle: u64 = serde_json::from_value(spec.call["container_handle"].clone())
+        .expect("the animate_parent_background trace carries the container handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    animate_parent_background(
+        linked_browser,
+        opening_visual_duration,
+        |browser, class| {
+            legs.borrow_mut().push(format!("closest:{browser}:{class}"));
+            container_handle
+        },
+        |element, value| {
+            legs.borrow_mut()
+                .push(format!("set_style_transform:{element}:{value}"));
+        },
+        |element, value| {
+            legs.borrow_mut()
+                .push(format!("set_style_opacity:{element}:{value}"));
+        },
+        |element, sx_from, sx_to, sy_from, sy_to, op_from, op_to, duration, bounce| {
+            legs.borrow_mut().push(format!(
+                "animate_spring:{element}:{sx_from}:{sx_to}:{sy_from}:{sy_to}:{op_from}:{op_to}:{duration}:{bounce}"
+            ));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1257 animateGlanceClosing wiring — the
+/// closingGlance GUARD (true → ZERO legs + null) + the
+/// TWO field writes + the moveTabAfter + the openTab
+/// BRANCH (onTabClose && tabs.length === 1 — STRICT — → 4
+/// legs + null) + the THREE delegations + the
+/// executeClosingAnimation RETURN (probe P3 the three
+/// cells: 0/4/7 legs). The result IS the Option<u64>
+/// (None → null).
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_animate_glance_closing(
+    spec: &TraceSpec,
+) -> Verdict {
+    let closing_glance: bool = serde_json::from_value(spec.call["closing_glance"].clone())
+        .expect("the animate_glance_closing trace carries the guard flag");
+    let on_tab_close: bool = serde_json::from_value(spec.call["on_tab_close"].clone())
+        .expect("the animate_glance_closing trace carries the tab-close flag");
+    let tabs_length: usize = serde_json::from_value(spec.call["tabs_length"].clone())
+        .expect("the animate_glance_closing trace carries the tabs length");
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the animate_glance_closing trace carries the current tab");
+    let current_parent_tab: u64 = serde_json::from_value(spec.call["current_parent_tab"].clone())
+        .expect("the animate_glance_closing trace carries the parent tab");
+    let browser_sidebar_container: u64 =
+        serde_json::from_value(spec.call["browser_sidebar_container"].clone())
+            .expect("the animate_glance_closing trace carries the sidebar container");
+    let sidebar_buttons: u64 = serde_json::from_value(spec.call["sidebar_buttons"].clone())
+        .expect("the animate_glance_closing trace carries the sidebar buttons");
+    let set_new_id: String = serde_json::from_value(spec.call["set_new_id"].clone())
+        .expect("the animate_glance_closing trace carries the new id");
+    let promise_handle: u64 = serde_json::from_value(spec.call["promise_handle"].clone())
+        .expect("the animate_glance_closing trace carries the promise handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = animate_glance_closing(
+        closing_glance,
+        on_tab_close,
+        tabs_length,
+        current_tab,
+        current_parent_tab,
+        browser_sidebar_container,
+        sidebar_buttons,
+        &set_new_id,
+        |value| {
+            legs.borrow_mut()
+                .push(format!("set_closing_glance:{value}"));
+        },
+        |value| {
+            legs.borrow_mut().push(format!("set_animating:{value}"));
+        },
+        |tab, parent| {
+            legs.borrow_mut()
+                .push(format!("move_tab_after:{tab}:{parent}"));
+        },
+        || {
+            legs.borrow_mut().push("open_tab".to_string());
+        },
+        || {
+            legs.borrow_mut()
+                .push("prepare_glance_for_closing".to_string());
+        },
+        |buttons| {
+            legs.borrow_mut()
+                .push(format!("animate_sidebar_buttons:{buttons}"));
+        },
+        |container| {
+            legs.borrow_mut()
+                .push(format!("animate_parent_background_close:{container}"));
+        },
+        |new_id, close_flag| {
+            legs.borrow_mut()
+                .push(format!("execute_closing_animation:{new_id}:{close_flag}"));
+            promise_handle
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1262 animateParentBackgroundClose wiring — the
+/// animateSpring REVERSED pairs (0.97 → 1) + the division
+/// by 1.5 (in-port, IEEE 754) + the promise_then + the
+/// LAST synchronous opacity write (the quirk: it runs
+/// BEFORE the then-callback — FINDINGS). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_animate_parent_background_close(
+    spec: &TraceSpec,
+) -> Verdict {
+    let browser_sidebar_container: u64 =
+        serde_json::from_value(spec.call["browser_sidebar_container"].clone())
+            .expect("the animate_parent_background_close trace carries the container");
+    let browser_wrapper: u64 = serde_json::from_value(spec.call["browser_wrapper"].clone())
+        .expect("the animate_parent_background_close trace carries the wrapper");
+    let animation_duration: f64 = serde_json::from_value(spec.call["animation_duration"].clone())
+        .expect("the animate_parent_background_close trace carries the duration");
+    let promise_handle: u64 = serde_json::from_value(spec.call["promise_handle"].clone())
+        .expect("the animate_parent_background_close trace carries the promise handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    animate_parent_background_close(
+        browser_sidebar_container,
+        browser_wrapper,
+        animation_duration,
+        |element, sx_from, sx_to, sy_from, sy_to, op_from, op_to, duration| {
+            legs.borrow_mut().push(format!(
+                "animate_spring:{element}:{sx_from}:{sx_to}:{sy_from}:{sy_to}:{op_from}:{op_to}:{duration}"
+            ));
+            promise_handle
+        },
+        |promise| {
+            legs.borrow_mut().push(format!("promise_then:{promise}"));
+        },
+        |element, value| {
+            legs.borrow_mut()
+                .push(format!("set_style_opacity:{element}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

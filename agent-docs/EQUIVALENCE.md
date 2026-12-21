@@ -2595,6 +2595,60 @@ target).
 
 Девять трасс, все hand-fixture; бин 1187->1196.
 
+## Срез 61 (INTEGRATION-87): семья ZenGlanceManager.mjs слайс 13 — manager_lifecycle, кластер B227 animate (аниматор оверлей-кнопок, аниматор родительского фона, аниматор закрытия, аниматор закрытия фона; Q1226/Q1235/Q1257/Q1262)
+
+Тринадцатый слайс закрывает кластер B227 мега-модуля
+manager_lifecycle: ЧЕТЫРЕ порта (Q1226 animateOverlayButtons,
+Q1235 animateParentBackground, Q1257 animateGlanceClosing,
+Q1262 animateParentBackgroundClose) — ТРИ void + результат
+Option<u64>.
+
+Квирки записаны (НЕ починены): animateOverlayButtons —
+xOffset платформенный тернар (+20 / -20 VERBATIM — проба
+P1, две ячейки) + animateSpring-квадруплет ({opacity: [0, 1]}
+и {x: [xOffset, 0]} и опции {duration: 200, delay: поле -
+200} — литералы порт-собственные, шов несёт их аргументами) и
+регистрация .then (тело opacity-reset хост-провод асинхронно
+— FINDINGS) — ДВЕ ноги; void; animateParentBackground —
+closest «.browserSidebarContainer» (VERBATIM-класс) +
+transform scale-шаблон (порт-собственная константа 0.97 —
+строка «scale(0.97)», прецедент B225) + opacity 0.3 +
+animateSpring-пружина ТРИ Пары ({scaleX: [1, 0.97]} и
+{scaleY: [1, 0.97]} и {opacity: [1, 0.3]} + опции
+{duration: #openingVisualDuration, bounce: 0.2}) — ЧЕТЫРЕ
+ноги (проба P2); void; animateGlanceClosing — страж
+closingGlance (true → НОЛЬ ног + None) + ДВЕ записи полей +
+moveTabAfter + ветка openTab (onTabClose && tabs.length === 1
+— STRICT — ЧЕТЫРЕ ноги + None) + ТРИ делегации
+(prepareGlanceForClosing sibling B223-очереди,
+animateSidebarButtons порт B225, animateParentBackgroundClose
+sibling B227) + возврат executeClosingAnimation — 0/4/7 ног
+(проба P3, три ячейки); результат Option<u64> (None → null);
+animateParentBackgroundClose — animateSpring ПЕРЕВЕРНУТЫЕ
+пары ({scaleX: [0.97, 1]} и {scaleY: [0.97, 1]} и
+{opacity: [0.3, 1]} + опции {duration: поле / 1.5} — деление
+в порту, IEEE 754) + регистрация .then (тело
+clearContainerStyles хост-провод асинхронно — FINDINGS) +
+browserWrapper.style.opacity = 1 ПОСЛЕДНИМ (синхронная запись
+идёт до then-колбэка — FINDINGS-квирк) — ТРИ ноги (проба
+P4); void. Порт-собственные константы:
+ZEN_GLANCE_BACKGROUND_SCALE = 0.97 (:9) и ZEN_GLANCE_OPEN_BOUNCE
+= 0.2 (:10) — VERBATIM (прецедент B225).
+
+Хост-сторона: 4-ки ключей и хендлы инъектируются; ячейки
+стража несут полный набор ключей (wire читает жадно).
+
+Наблюдаемое — три void несут null и ноги; Option<u64> —
+результат (ячейки стража и ветки — null, ячейка прохода —
+хендл промиса); zero-leg страж — свидетель. Маршрут —
+hand-fixture; JS-тела вычитаны из оригинала (оракул
+read-only; диапазоны: :447-465, :652-670, :1178-1203,
+:1267-1285 и константы :9-10 зафиксированы в js_origin
+трасс). Целевой прогон — расхождений ноль (дисциплина
+b49): 1203/1203 match (2/2).
+
+Семь трасс, все hand-fixture; бин 1196->1203.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3085,6 +3139,13 @@ target).
 | manager_getters_workspace_has_icon_present | manager_getters_workspace_has_icon | hand-fixture | match |
 | manager_lifecycle_add_element_preview_falsy | manager_lifecycle_add_element_preview | hand-fixture | match |
 | manager_lifecycle_add_element_preview_truthy | manager_lifecycle_add_element_preview | hand-fixture | match |
+| manager_lifecycle_animate_glance_closing_guard | manager_lifecycle_animate_glance_closing | hand-fixture | match |
+| manager_lifecycle_animate_glance_closing_open_tab_branch | manager_lifecycle_animate_glance_closing | hand-fixture | match |
+| manager_lifecycle_animate_glance_closing_pass | manager_lifecycle_animate_glance_closing | hand-fixture | match |
+| manager_lifecycle_animate_overlay_buttons_left_side | manager_lifecycle_animate_overlay_buttons | hand-fixture | match |
+| manager_lifecycle_animate_overlay_buttons_right_side | manager_lifecycle_animate_overlay_buttons | hand-fixture | match |
+| manager_lifecycle_animate_parent_background_close_pass | manager_lifecycle_animate_parent_background_close | hand-fixture | match |
+| manager_lifecycle_animate_parent_background_pass | manager_lifecycle_animate_parent_background | hand-fixture | match |
 | manager_lifecycle_animate_sidebar_buttons_guard | manager_lifecycle_animate_sidebar_buttons | hand-fixture | match |
 | manager_lifecycle_animate_sidebar_buttons_pass | manager_lifecycle_animate_sidebar_buttons | hand-fixture | match |
 | manager_lifecycle_configure_glance_elements_sequence | manager_lifecycle_configure_glance_elements | hand-fixture | match |
@@ -3794,4 +3855,4 @@ target).
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1196; divergence 0; unsupported 0; total 1196
+summary: match 1203; divergence 0; unsupported 0; total 1203

@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_lifecycle_animate_parent_background_close_pass",
+  "port": "manager_lifecycle_animate_parent_background_close",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1267-1285 (Q1262 — #animateParentBackgroundClose(browserSidebarContainer): the animateSpring (the REVERSED keyframe pairs {scaleX: [0.97, 1]} + {scaleY: [0.97, 1]} + {opacity: [0.3, 1]} + the options {duration: #GLANCE_ANIMATION_DURATION / 1.5} — the division in-port, IEEE 754) + the .then registration (the clearContainerStyles body is host-wired async — FINDINGS quirk) + the browserWrapper.style.opacity = 1 LAST (the synchronous write runs BEFORE the then-callback fires — FINDINGS quirk) — 3 legs (probe P4 witnesses); void result. PRIVATE method (the leading-# dropped — B171)",
+  "facts": {},
+  "call": {
+    "browser_sidebar_container": 33,
+    "browser_wrapper": 44,
+    "animation_duration": 300.0,
+    "promise_handle": 55
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "animate_spring:33:0.97:1:0.97:1:0.3:1:200",
+      "promise_then:55",
+      "set_style_opacity:44:1"
+    ]
+  }
+}

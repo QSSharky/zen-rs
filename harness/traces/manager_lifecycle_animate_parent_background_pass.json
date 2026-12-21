@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_lifecycle_animate_parent_background_pass",
+  "port": "manager_lifecycle_animate_parent_background",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:652-670 (Q1235 — #animateParentBackground(): the closest «.browserSidebarContainer» (VERBATIM class) + the transform scale-template (the port-owned VERBATIM constant 0.97 — the «scale(0.97)» string, the B225 precedent) + the opacity 0.3 + the animateSpring (the THREE keyframe pairs {scaleX: [1, 0.97]} + {scaleY: [1, 0.97]} + {opacity: [1, 0.3]} + the options pair {duration: #openingVisualDuration, bounce: 0.2} — the getter is host-side computed — the f64 parameter) — 4 legs (probe P2 witnesses); void result. PRIVATE method (the leading-# dropped — B171); the #currentParentTab.linkedBrowser chain is host-side",
+  "facts": {},
+  "call": {
+    "linked_browser": 44,
+    "opening_visual_duration": 300.0,
+    "container_handle": 33
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "closest:44:.browserSidebarContainer",
+      "set_style_transform:33:scale(0.97)",
+      "set_style_opacity:33:0.3",
+      "animate_spring:33:1:0.97:1:0.97:1:0.3:300:0.2"
+    ]
+  }
+}

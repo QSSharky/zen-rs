@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_lifecycle_animate_glance_closing_guard",
+  "port": "manager_lifecycle_animate_glance_closing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1178-1203 (Q1257 — #animateGlanceClosing(onTabClose, browserSidebarContainer, sidebarButtons, setNewID): the closingGlance GUARD (true → ZERO legs + None; the field-read is host-side) + the TWO field writes (closingGlance + _animating — true) + the moveTabAfter + the openTab BRANCH (onTabClose && tabs.length === 1 — STRICT — → 4 legs + None) + the prepareGlanceForClosing (B223-queued sibling) + animateSidebarButtons (B225 port) + animateParentBackgroundClose (B227 sibling) delegations + the executeClosingAnimation delegation RETURN (the promise handle) — 0/4/7 legs (probe P3 witnesses); the result IS the Option<u64> (None → null). PRIVATE method (the leading-# dropped — B171); the field-reads + the gBrowser global are host-side; the GUARD cell (probe P3): closingGlance true — the early return — 0 legs + null",
+  "facts": {},
+  "call": {
+    "closing_glance": true,
+    "on_tab_close": false,
+    "tabs_length": 3,
+    "current_tab": 77,
+    "current_parent_tab": 66,
+    "browser_sidebar_container": 44,
+    "sidebar_buttons": 33,
+    "set_new_id": "new-id-42",
+    "promise_handle": 55
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

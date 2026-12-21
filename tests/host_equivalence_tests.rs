@@ -533,7 +533,16 @@ fn recorded_traces_all_match() {
     // opener pins the B225 predicate delegation; the bookmark
     // data creator carries the negative arithmetic with the
     // tuple; the expected side is verified against the
-    // ZenGlanceManager.mjs bodies and the port mirrors) + the oracle
+    // ZenGlanceManager.mjs bodies and the port mirrors) + the INTEGRATION-87
+    // glance fixture legs x7 — the thirteenth slice of the
+    // ZenGlanceManager.mjs family (the B227 animate cluster: the
+    // overlay-buttons animator witnesses the xOffset platform-тернар
+    // through the two cells; the parent background pins the closest
+    // and the scale template; the closing animator rides the guard,
+    // the open-tab branch and the full pass; the background-close
+    // pins the reversed pairs with the division; the expected side
+    // is verified against the ZenGlanceManager.mjs bodies and the
+    // port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -556,8 +565,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1196,
-        "the recorded slice covers one thousand one hundred ninety-six scenarios"
+        1203,
+        "the recorded slice covers one thousand two hundred three scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -580,7 +589,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1196; divergence 0; unsupported 0; total 1196"),
+        report.contains("summary: match 1203; divergence 0; unsupported 0; total 1203"),
         "the summary counts: {report}"
     );
     for spec in &specs {

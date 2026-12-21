@@ -4375,9 +4375,72 @@ e99288a5 (движение — Rust-нумерация строк и пять wi
 порт вне маркеров). Двенадцать позиций семьи держат метку
 NOT_STARTED; очередь не шевельнулась (слой 5).
 
-Дальше — INTEGRATION-87: слайс 13 семьи ZenGlanceManager —
-кластер B227 мега-модуля manager_lifecycle (Q1226/
-Q1235/Q1257/Q1262 — ЧЕТЫРЕ порта; размеры 19/20/21/19).
+Слой 4 — семья ZenGlanceManager, слайс 13 (2026-12-22,
+INTEGRATION-87): кластер B227 закрыт слайсом 13: Q1226
+animate_overlay_buttons + Q1235 animate_parent_background +
+Q1257 animate_glance_closing + Q1262
+animate_parent_background_close — ЧЕТЫРЕ порта (ТРИ void +
+результат Option<u64>). Семь трасс hand-fixture; бин
+1196->1203; dispatch-арм 406 (серийный счётчик; named-армов
+407 — сдвиг минус-один постоянный (записан; не чинится)).
+
+Срез: animate_overlay_buttons x2 — xOffset платформенный
+тернар (+20 / -20 VERBATIM — проба P1, две ячейки) +
+animateSpring-квадруплет ({opacity: [0, 1]} + {x: [xOffset,
+0]} + {duration: 200, delay: поле - 200} — литералы
+порт-собственные, шов несёт их аргументами; арифметика
+delay в порту) + регистрация .then (тело opacity-reset
+хост-провод асинхронно — FINDINGS) — ДВЕ ноги; void;
+animate_parent_background x1 — closest
+«.browserSidebarContainer» (VERBATIM-класс) + transform
+scale-шаблон (порт-собственная константа 0.97 — строка
+«scale(0.97)» — прецедент B225) + opacity 0.3 +
+animateSpring-пружина ТРИ пары ({scaleX: [1, 0.97]} +
+{scaleY: [1, 0.97]} + {opacity: [1, 0.3]} + {duration:
+поле, bounce: 0.2}) — ЧЕТЫРЕ ноги (проба P2); void;
+animate_glance_closing x3 — страж closingGlance (true →
+НОЛЬ ног + None) + ДВЕ записи полей + moveTabAfter + ветка
+openTab (onTabClose && tabs.length === 1 — STRICT — ЧЕТЫРЕ
+ноги + None) + ТРИ делегации (prepareGlanceForClosing
+sibling B223-очереди, animateSidebarButtons порт B225,
+animateParentBackgroundClose sibling B227) + возврат
+executeClosingAnimation — 0/4/7 ног (проба P3, три ячейки);
+результат Option<u64> (None → null);
+animate_parent_background_close x1 — animateSpring
+ПЕРЕВЕРНУТЫЕ пары ({scaleX: [0.97, 1]} + {scaleY: [0.97, 1]} +
+{opacity: [0.3, 1]} + {duration: поле / 1.5} — деление в
+порту, IEEE 754) + регистрация .then (тело
+clearContainerStyles хост-провод асинхронно — FINDINGS) +
+browserWrapper.style.opacity = 1 ПОСЛЕДНИМ (синхронная
+запись идёт до then-колбэка — FINDINGS-квирк) — ТРИ ноги
+(проба P4); void. Порт-собственные константы:
+ZEN_GLANCE_BACKGROUND_SCALE = 0.97 (:9) и
+ZEN_GLANCE_OPEN_BOUNCE = 0.2 (:10) — VERBATIM (прецедент
+B225).
+
+Наблюдаемое — три void несут null + ноги; Option<u64> —
+результат (ячейки стража и ветки — null, ячейка прохода —
+хендл промиса); zero-leg страж — свидетель. Пробы P1-P4
+закреплены в доках портов и в js_origin трасс; cp-числитель
+вырос ровно на четыре имени (2396+4=2400 — четыре wires;
+хелперов ноль; struct-имена счёт cp мимо — урок 36).
+Прогон целевой — чист с первого запуска: 1203/1203 match
+(2/2); расхождение нулевое (дисциплина b49). Сьёт —
+11970/0; дельта к b86 нулевая; бинов без изменений — 1432.
+Замер cp — 90.40% (2400 от 2655) — отметка девяносто
+удержана вновь. Статусы очереди: DONE 1469, NOT_STARTED
+1364 — без движения; аудит-регенерация — md5 bf8e4267
+(движение — Rust-нумерация строк и четыре wire-имени);
+флипа нет. Покрытие семьи достигло 73 pub fn из 84: spring
+6, easing 2, accessors 15, lifecycle 49, сеттер 1; остаток
+— lifecycle (11 = 10 кластерных B228-B230 + один порт вне
+маркеров). Метку NOT_STARTED держат двенадцать позиций
+семьи; очередь без движения (слой 5).
+
+Дальше — INTEGRATION-88: слайс 14 семьи ZenGlanceManager —
+кластер B228 мега-модуля manager_lifecycle (Q1272/
+Q1279/Q1280/Q1289 — ЧЕТЫРЕ порта; размеры 21/23/23/22;
+tabDomainsDiffer host-wired).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

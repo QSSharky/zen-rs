@@ -164,7 +164,11 @@ use wirings::{
     wire_manager_getters_unload_workspace, wire_manager_getters_unpinned_tabs_in_workspace,
     wire_manager_getters_update_all_tabs_containers, wire_manager_getters_workspace_element,
     wire_manager_getters_workspace_enabled, wire_manager_getters_workspace_has_icon,
-    wire_manager_lifecycle_add_element_preview, wire_manager_lifecycle_animate_sidebar_buttons,
+    wire_manager_lifecycle_add_element_preview, wire_manager_lifecycle_animate_glance_closing,
+    wire_manager_lifecycle_animate_overlay_buttons,
+    wire_manager_lifecycle_animate_parent_background,
+    wire_manager_lifecycle_animate_parent_background_close,
+    wire_manager_lifecycle_animate_sidebar_buttons,
     wire_manager_lifecycle_configure_glance_elements, wire_manager_lifecycle_configure_new_tab,
     wire_manager_lifecycle_create_browser_element,
     wire_manager_lifecycle_create_closing_data_from_original_position,
@@ -807,6 +811,18 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         }
         "manager_lifecycle_create_glance_data_from_bookmark" => {
             wire_manager_lifecycle_create_glance_data_from_bookmark(spec)
+        }
+        "manager_lifecycle_animate_glance_closing" => {
+            wire_manager_lifecycle_animate_glance_closing(spec)
+        }
+        "manager_lifecycle_animate_overlay_buttons" => {
+            wire_manager_lifecycle_animate_overlay_buttons(spec)
+        }
+        "manager_lifecycle_animate_parent_background" => {
+            wire_manager_lifecycle_animate_parent_background(spec)
+        }
+        "manager_lifecycle_animate_parent_background_close" => {
+            wire_manager_lifecycle_animate_parent_background_close(spec)
         }
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
