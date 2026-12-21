@@ -1,0 +1,20 @@
+{
+  "scenario": "sections_downloads_copy_file_guard_false",
+  "port": "downloads_copy_file",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:452-467 (Q1567; the FILE marker matches the QUEUE canon); the hasFile guard leg \u2014 the FALSE answer rides the EARLY RETURN (ONE leg; the clipboard chain stays silent)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "load_context": 900,
+    "has_file_answer": false,
+    "transferable_handle": 31,
+    "file_answer": 1234
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_file:7"
+    ]
+  }
+}

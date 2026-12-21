@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_downloads_action_unknown_noop",
+  "port": "downloads_do_action",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:526-554 (Q1572; the FILE marker matches the QUEUE canon); the NO-default fall-through \u2014 the unknown action rides ZERO legs (the original's switch has no default arm; the call is a silent no-op)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "window": 900,
+    "cancel_answer": 11,
+    "start_answer": 22,
+    "action": "bogus"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

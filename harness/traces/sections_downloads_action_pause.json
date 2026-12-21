@@ -1,0 +1,21 @@
+{
+  "scenario": "sections_downloads_action_pause",
+  "port": "downloads_do_action",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:526-554 (Q1572; the FILE marker matches the QUEUE canon); the pause case \u2014 the cancel leg THEN the shared console catch (the B239 chain modeling)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "window": 900,
+    "cancel_answer": 11,
+    "start_answer": 22,
+    "action": "pause"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "cancel:7",
+      "catch_console:11"
+    ]
+  }
+}

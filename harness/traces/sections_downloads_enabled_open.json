@@ -1,0 +1,23 @@
+{
+  "scenario": "sections_downloads_enabled_open",
+  "port": "downloads_is_action_enabled",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:501-524 (Q1571; the FILE marker matches the QUEUE canon); the open case \u2014 the open/copy/show fall-through group rides the hasFile seam (the leg per firing)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "has_partial_data": false,
+    "error": false,
+    "stopped": false,
+    "is_data_uri_cleared": false,
+    "has_file_answer": true,
+    "is_blocked_answer": false,
+    "action": "open"
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "has_file:7"
+    ]
+  }
+}

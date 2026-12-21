@@ -1,0 +1,20 @@
+{
+  "scenario": "sections_downloads_show_in_folder_happy",
+  "port": "downloads_show_in_folder",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:395-400 (Q1561; the FILE marker matches the QUEUE canon); the happy path \u2014 the file leg BEFORE the show leg (the argument order \u2014 the returned handle flows into the show seam)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "has_file_answer": true,
+    "file_answer": 1234
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_file:7",
+      "file:7",
+      "show_downloaded_file:1234"
+    ]
+  }
+}

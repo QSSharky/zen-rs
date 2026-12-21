@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_downloads_hide_err_discarded",
+  "port": "downloads_hide_download",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:469-471 (Q1568; the FILE marker says Q1505 but the QUEUE canon says Q1568 (the js line :469 matches) \u2014 the recorded discrepancy class); the err variant \u2014 the delete seam answers Err with the recorded error; the DISCARD erases the error domain (the SAME observable as the ok variant: ONE leg, the null result \u2014 the discard equivalence)",
+  "facts": {},
+  "call": {
+    "discard_err": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "delete_download"
+    ]
+  }
+}

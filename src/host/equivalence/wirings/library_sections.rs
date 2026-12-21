@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The LIBRARY/SECTIONS family wirings — SEVEN slices (the family
+//! The LIBRARY/SECTIONS family wirings — EIGHT slices (the family
 //! ships ONE wire file).
 //!
 //! The DISPATCH slice (INTEGRATION-39): the section-handler ports
@@ -109,11 +109,38 @@
 //! predicate (Q1562 opens_when_done — the probe P2 truth table).
 //! The observable: the result projection + the `legs` sequence
 //! where the seams fire; the PURE-shape ports carry the result
-//! alone. Slice B (the action quintuplet + the toggle/cancel/
-//! open/copy/hide/delete/isActionEnabled/doAction remainder) —
-//! the next batch.
+//! alone.
 //!
-//! FIXTURE route (all seven slices): the handlers ride the
+//! The DOWNLOADS-TAIL slice B (INTEGRATION-47 — the ACTION half
+//! of the tail, slice A's companion): the nine action ports —
+//! the folder reveal (Q1561 show_in_folder — the hasFile guard
+//! leg + the file-then-show order), the open-when-done toggle
+//! (Q1563 — the negation + the readback of the just-written
+//! value + the dispatch last), the cancel chain (Q1565 — the
+//! empty catch + the console catch + the finally refresh, the
+//! B239 chain modeling), the tab open (Q1566 — the «tab»
+//! literal VERBATIM inside the port), the clipboard copy
+//! (Q1567 — the VERBATIM contract id + the FILE_MIME constant
+//! twice + the file leg BEFORE the set leg), the hide discard
+//! (Q1568 — the Result discard rides `let _ =`; the FILE marker
+//! says Q1505 but the QUEUE canon says Q1568 — the recorded
+//! discrepancy class, the js line :469 matches), the file
+//! deletion (Q1569 — the plain flag read), the enabled gate
+//! (Q1571 — the eight-case switch + the open/copy/show
+//! fall-through group + the || short-circuit chain) and the
+//! action dispatch (Q1572 — the nine exclusive cases + the
+//! NO-default fall-through: the unknown action rides ZERO
+//! legs). The carrier forms split: the seven generic-seam ports
+//! ride the LOCAL RefCell leg log (the b46 wire_downloads_file
+//! precedent); the two struct-carrier ports (Q1567/Q1572) ride
+//! the THREAD-SCOPED cells — their `Box<dyn FnOnce>` fields
+//! carry the 'static bound and forbid reference capture (the
+//! b45 fn-pointer precedent extended to the boxed form). The
+//! observable: the legs sequence (the unit ports) or the result
+//! plus the legs (the gate); the recorded answers ride the
+//! facts.
+//!
+//! FIXTURE route (all eight slices): the handlers ride the
 //! Lit-element internals (requestUpdate / the private #members)
 //! and the data helpers the private #members — the browser probe
 //! cannot reach them; the expected side is verified against the
@@ -2125,6 +2152,424 @@ pub(in crate::host::equivalence) fn wire_downloads_opens_when_done(spec: &TraceS
         launch_when_succeeded,
     });
     pure_verdict(spec, serde_json::json!(result))
+}
+
+// --- The DOWNLOADS-TAIL slice B (INTEGRATION-47) ---
+
+thread_local! {
+    /// The do_action leg log — the struct carrier's boxed seams
+    /// forbid reference capture (the 'static bound); the
+    /// thread-scoped cell rides it (the b45/b46 precedent).
+    static DL_ACT_LOG: std::cell::RefCell<Vec<String>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+    /// The copy_file leg log — the same boxed-seam shape.
+    static DL_COPY_LOG: std::cell::RefCell<Vec<String>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The Q1561 show_in_folder wiring (the FILE marker matches the
+/// QUEUE canon): the hasFile guard leg FIRST (the false answer
+/// rides the EARLY RETURN — zero further legs); the file leg
+/// BEFORE the show leg (the argument order — the returned handle
+/// flows into the show seam). UNIT (the result rides null — the
+/// JS void expression; the B177 D2 precedent).
+pub(in crate::host::equivalence) fn wire_downloads_show_in_folder(spec: &TraceSpec) -> Verdict {
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_show_in_folder traces carry the download handle");
+    let has_file_answer: bool = serde_json::from_value(spec.call["has_file_answer"].clone())
+        .expect("the downloads_show_in_folder traces carry the has_file_answer fact");
+    let file_answer: u64 = serde_json::from_value(spec.call["file_answer"].clone())
+        .expect("the downloads_show_in_folder traces carry the file_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    downloads::show_in_folder(
+        download,
+        |called| {
+            legs.borrow_mut().push(format!("has_file:{called}"));
+            has_file_answer
+        },
+        |called| {
+            legs.borrow_mut().push(format!("file:{called}"));
+            file_answer
+        },
+        |handle| {
+            legs.borrow_mut()
+                .push(format!("show_downloaded_file:{handle}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1563 toggle_open_when_done wiring (the FILE marker
+/// matches the QUEUE canon): the negation of the read value; the
+/// panel write receives the JUST-WRITTEN bool (the readback —
+/// the SAME value rides both write legs); requestUpdate LAST.
+/// UNIT.
+pub(in crate::host::equivalence) fn wire_downloads_toggle_open_when_done(
+    spec: &TraceSpec,
+) -> Verdict {
+    let read_answer: bool = serde_json::from_value(spec.call["read_answer"].clone())
+        .expect("the downloads_toggle_open_when_done traces carry the read_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    downloads::toggle_open_when_done(
+        || {
+            legs.borrow_mut()
+                .push(String::from("read_launch_when_succeeded"));
+            read_answer
+        },
+        |value| {
+            legs.borrow_mut()
+                .push(format!("write_launch_when_succeeded:{value}"));
+        },
+        |value| {
+            legs.borrow_mut()
+                .push(format!("write_launched_from_panel:{value}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("request_update"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1565 cancel_download wiring (the FILE marker matches the
+/// QUEUE canon): the two-catch chain — the EMPTY catch after
+/// cancel (the result discards), the console catch after
+/// removePartialData, the finally refresh LAST (the B239 chain
+/// modeling — each leg witnesses the handle the previous seam
+/// returned). UNIT.
+pub(in crate::host::equivalence) fn wire_downloads_cancel_download(spec: &TraceSpec) -> Verdict {
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_cancel_download traces carry the download handle");
+    let cancel_answer: u64 = serde_json::from_value(spec.call["cancel_answer"].clone())
+        .expect("the downloads_cancel_download traces carry the cancel_answer fact");
+    let remove_answer: u64 = serde_json::from_value(spec.call["remove_answer"].clone())
+        .expect("the downloads_cancel_download traces carry the remove_answer fact");
+    let catch_answer: u64 = serde_json::from_value(spec.call["catch_answer"].clone())
+        .expect("the downloads_cancel_download traces carry the catch_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    downloads::cancel_download(
+        download,
+        |called| {
+            legs.borrow_mut().push(format!("cancel:{called}"));
+            cancel_answer
+        },
+        |cancelled| {
+            legs.borrow_mut().push(format!("catch_noop:{cancelled}"));
+        },
+        |called| {
+            legs.borrow_mut().push(format!("remove_partial:{called}"));
+            remove_answer
+        },
+        |removed| {
+            legs.borrow_mut().push(format!("catch_console:{removed}"));
+            catch_answer
+        },
+        |chained| {
+            legs.borrow_mut()
+                .push(format!("finally_target_refresh:{chained}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1566 open_download wiring (the FILE marker matches the
+/// QUEUE canon): the hasFile guard leg; the open seam receives
+/// the «tab» literal VERBATIM (the port carries it — the leg
+/// witnesses the pair). UNIT.
+pub(in crate::host::equivalence) fn wire_downloads_open_download(spec: &TraceSpec) -> Verdict {
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_open_download traces carry the download handle");
+    let has_file_answer: bool = serde_json::from_value(spec.call["has_file_answer"].clone())
+        .expect("the downloads_open_download traces carry the has_file_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    downloads::open_download(
+        download,
+        |called| {
+            legs.borrow_mut().push(format!("has_file:{called}"));
+            has_file_answer
+        },
+        |called, where_arg| {
+            legs.borrow_mut()
+                .push(format!("open_download:{called}|{where_arg}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1569 delete_download_file wiring (the FILE marker
+/// matches the QUEUE canon): the deleteFiles leg receives the
+/// flag as a PLAIN read (the value injection — the original
+/// reads the lazy import at call time); the console catch rides
+/// the pending handle. UNIT.
+pub(in crate::host::equivalence) fn wire_downloads_delete_download_file(
+    spec: &TraceSpec,
+) -> Verdict {
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_delete_download_file traces carry the download handle");
+    let clear_history_on_delete: bool =
+        serde_json::from_value(spec.call["clear_history_on_delete"].clone())
+            .expect("the downloads_delete_download_file traces carry the flag operand");
+    let pending_answer: u64 = serde_json::from_value(spec.call["pending_answer"].clone())
+        .expect("the downloads_delete_download_file traces carry the pending_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    downloads::delete_download_file(
+        download,
+        clear_history_on_delete,
+        |called, flag| {
+            legs.borrow_mut()
+                .push(format!("delete_download_files:{called}|{flag}"));
+            pending_answer
+        },
+        |pending| {
+            legs.borrow_mut().push(format!("catch_console:{pending}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1568 hide_download wiring (the FILE marker says Q1505
+/// but the QUEUE canon says Q1568 — the js line :469 matches;
+/// the recorded discrepancy class): the generic delete seam; the
+/// Result DISCARDS (the port's `let _ =` — the ok and the err
+/// variants ride the SAME observable: ONE leg, the null result).
+/// E instantiates as String (the wire-side choice — the discard
+/// erases the error domain). UNIT.
+pub(in crate::host::equivalence) fn wire_downloads_hide_download(spec: &TraceSpec) -> Verdict {
+    let discard_err: bool = serde_json::from_value(spec.call["discard_err"].clone())
+        .expect("the downloads_hide_download traces carry the discard_err operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    downloads::hide_download(&downloads::DownloadRow, |_| {
+        legs.borrow_mut().push(String::from("delete_download"));
+        if discard_err {
+            Err(String::from("recorded"))
+        } else {
+            Ok(())
+        }
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1571 is_action_enabled wiring (the FILE marker matches
+/// the QUEUE canon): the eight-case gate — the pause/resume/
+/// copy-link/default cases ride the STATE alone (ZERO legs); the
+/// open/copy/show fall-through group and the unblock case ride
+/// the SEAMS (the leg per firing); the delete case rides the ||
+/// short-circuit chain (the has_file leg fires; the chain stops
+/// at the first TRUE). The result is the bool projection.
+pub(in crate::host::equivalence) fn wire_downloads_is_action_enabled(spec: &TraceSpec) -> Verdict {
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_is_action_enabled traces carry the download handle");
+    let action: String = serde_json::from_value(spec.call["action"].clone())
+        .expect("the downloads_is_action_enabled traces carry the action operand");
+    let has_partial_data: bool = serde_json::from_value(spec.call["has_partial_data"].clone())
+        .expect("the downloads_is_action_enabled traces carry the has_partial_data operand");
+    let error: bool = serde_json::from_value(spec.call["error"].clone())
+        .expect("the downloads_is_action_enabled traces carry the error operand");
+    let stopped: bool = serde_json::from_value(spec.call["stopped"].clone())
+        .expect("the downloads_is_action_enabled traces carry the stopped operand");
+    let is_data_uri_cleared: bool =
+        serde_json::from_value(spec.call["is_data_uri_cleared"].clone())
+            .expect("the downloads_is_action_enabled traces carry the is_data_uri_cleared operand");
+    let has_file_answer: bool = serde_json::from_value(spec.call["has_file_answer"].clone())
+        .expect("the downloads_is_action_enabled traces carry the has_file_answer fact");
+    let is_blocked_answer: bool = serde_json::from_value(spec.call["is_blocked_answer"].clone())
+        .expect("the downloads_is_action_enabled traces carry the is_blocked_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let state = downloads::DownloadsActionEnabledState {
+        has_partial_data,
+        error,
+        stopped,
+        source: downloads::DownloadSourceUriState {
+            is_data_uri_cleared,
+        },
+    };
+    let result = downloads::is_action_enabled(
+        &action,
+        download,
+        state,
+        |called| {
+            legs.borrow_mut().push(format!("has_file:{called}"));
+            has_file_answer
+        },
+        |called| {
+            legs.borrow_mut().push(format!("is_blocked:{called}"));
+            is_blocked_answer
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1572 do_action wiring (the FILE marker matches the
+/// QUEUE canon): the nine exclusive cases + the NO-default
+/// fall-through (the unknown action rides ZERO legs — the
+/// original's switch has no default arm). The pause/resume cases
+/// ride the TWO-leg chains (the action seam THEN the shared
+/// console catch — the B239 modeling); the unblock case carries
+/// the download + window handle pair. The boxed seams forbid
+/// reference capture ('static) — the thread-scoped cell rides
+/// the log. UNIT.
+pub(in crate::host::equivalence) fn wire_downloads_do_action(spec: &TraceSpec) -> Verdict {
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_do_action traces carry the download handle");
+    let window: u64 = serde_json::from_value(spec.call["window"].clone())
+        .expect("the downloads_do_action traces carry the window handle");
+    let action: String = serde_json::from_value(spec.call["action"].clone())
+        .expect("the downloads_do_action traces carry the action operand");
+    let cancel_answer: u64 = serde_json::from_value(spec.call["cancel_answer"].clone())
+        .expect("the downloads_do_action traces carry the cancel_answer fact");
+    let start_answer: u64 = serde_json::from_value(spec.call["start_answer"].clone())
+        .expect("the downloads_do_action traces carry the start_answer fact");
+    DL_ACT_LOG.with(|log| log.borrow_mut().clear());
+    let seams = downloads::DoActionSeams {
+        open_download: Box::new(|called| {
+            DL_ACT_LOG.with(|log| log.borrow_mut().push(format!("open_download:{called}")));
+        }),
+        copy_file: Box::new(|called| {
+            DL_ACT_LOG.with(|log| log.borrow_mut().push(format!("copy_file:{called}")));
+        }),
+        copy_download_link: Box::new(|called| {
+            DL_ACT_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("copy_download_link:{called}"))
+            });
+        }),
+        show_in_folder: Box::new(|called| {
+            DL_ACT_LOG.with(|log| log.borrow_mut().push(format!("show_in_folder:{called}")));
+        }),
+        cancel: Box::new(move |called| {
+            DL_ACT_LOG.with(|log| log.borrow_mut().push(format!("cancel:{called}")));
+            cancel_answer
+        }),
+        catch_console: Box::new(|called| {
+            DL_ACT_LOG.with(|log| log.borrow_mut().push(format!("catch_console:{called}")));
+        }),
+        start: Box::new(move |called| {
+            DL_ACT_LOG.with(|log| log.borrow_mut().push(format!("start:{called}")));
+            start_answer
+        }),
+        confirm_unblock: Box::new(|called, win| {
+            DL_ACT_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("confirm_unblock:{called}|{win}"))
+            });
+        }),
+        hide_download: Box::new(|called| {
+            DL_ACT_LOG.with(|log| log.borrow_mut().push(format!("hide_download:{called}")));
+        }),
+        delete_download_file: Box::new(|called| {
+            DL_ACT_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("delete_download_file:{called}"))
+            });
+        }),
+    };
+    downloads::do_action(&action, download, window, seams);
+    let observed = DL_ACT_LOG.with(|log| log.borrow().clone());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1567 copy_file wiring (the FILE marker matches the
+/// QUEUE canon): the hasFile guard (the false answer rides the
+/// EARLY RETURN — ONE leg); the happy path chains SIX seams —
+/// the VERBATIM contract id «@mozilla.org/widget/transferable;1»
+/// (the port carries it; the leg witnesses it), the init with
+/// the host-resolved load context, the addDataFlavor with the
+/// ported FILE_MIME constant, the file leg BEFORE the
+/// setTransferData leg (the argument order), the clipboard set
+/// (the null slot + the ambient constant ride host-side). The
+/// boxed seams forbid reference capture — the thread-scoped cell
+/// rides the log. UNIT.
+pub(in crate::host::equivalence) fn wire_downloads_copy_file(spec: &TraceSpec) -> Verdict {
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_copy_file traces carry the download handle");
+    let load_context: u64 = serde_json::from_value(spec.call["load_context"].clone())
+        .expect("the downloads_copy_file traces carry the load_context handle");
+    let has_file_answer: bool = serde_json::from_value(spec.call["has_file_answer"].clone())
+        .expect("the downloads_copy_file traces carry the has_file_answer fact");
+    let transferable_handle: u64 = serde_json::from_value(spec.call["transferable_handle"].clone())
+        .expect("the downloads_copy_file traces carry the transferable_handle fact");
+    let file_answer: u64 = serde_json::from_value(spec.call["file_answer"].clone())
+        .expect("the downloads_copy_file traces carry the file_answer fact");
+    DL_COPY_LOG.with(|log| log.borrow_mut().clear());
+    let seams = downloads::CopyFileSeams {
+        has_file: Box::new(move |called| {
+            DL_COPY_LOG.with(|log| log.borrow_mut().push(format!("has_file:{called}")));
+            has_file_answer
+        }),
+        create_transferable: Box::new(move |contract| {
+            DL_COPY_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("create_transferable:{contract}"))
+            });
+            transferable_handle
+        }),
+        init_transferable: Box::new(move |transferable, context| {
+            DL_COPY_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("init_transferable:{transferable}|{context}"))
+            });
+        }),
+        add_data_flavor: Box::new(move |transferable, mime| {
+            DL_COPY_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("add_data_flavor:{transferable}|{mime}"))
+            });
+        }),
+        file: Box::new(move |called| {
+            DL_COPY_LOG.with(|log| log.borrow_mut().push(format!("file:{called}")));
+            file_answer
+        }),
+        set_transfer_data: Box::new(move |transferable, mime, file_handle| {
+            DL_COPY_LOG.with(|log| {
+                log.borrow_mut().push(format!(
+                    "set_transfer_data:{transferable}|{mime}|{file_handle}"
+                ))
+            });
+        }),
+        set_clipboard_data: Box::new(move |transferable| {
+            DL_COPY_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("set_clipboard_data:{transferable}"))
+            });
+        }),
+    };
+    downloads::copy_file(download, load_context, seams);
+    let observed = DL_COPY_LOG.with(|log| log.borrow().clone());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
 }
 
 #[cfg(test)]

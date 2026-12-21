@@ -1,0 +1,23 @@
+{
+  "scenario": "sections_downloads_cancel_full_chain",
+  "port": "downloads_cancel_download",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:437-443 (Q1565; the FILE marker matches the QUEUE canon); the full chain \u2014 the EMPTY catch after cancel (the result discards), the console catch after removePartialData, the finally refresh LAST (the B239 chain modeling \u2014 each leg witnesses the handle the previous seam returned)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "cancel_answer": 11,
+    "remove_answer": 22,
+    "catch_answer": 33
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "cancel:7",
+      "catch_noop:11",
+      "remove_partial:7",
+      "catch_console:22",
+      "finally_target_refresh:33"
+    ]
+  }
+}

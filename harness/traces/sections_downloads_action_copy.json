@@ -1,0 +1,20 @@
+{
+  "scenario": "sections_downloads_action_copy",
+  "port": "downloads_do_action",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:526-554 (Q1572; the FILE marker matches the QUEUE canon); the copy case \u2014 the in-cluster Q1567 leg",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "window": 900,
+    "cancel_answer": 11,
+    "start_answer": 22,
+    "action": "copy"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "copy_file:7"
+    ]
+  }
+}

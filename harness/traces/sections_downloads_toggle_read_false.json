@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_downloads_toggle_read_false",
+  "port": "downloads_toggle_open_when_done",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:419-423 (Q1563; the FILE marker matches the QUEUE canon); the read-false leg \u2014 the negation flips to TRUE; the readback mirrors it",
+  "facts": {},
+  "call": {
+    "read_answer": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "read_launch_when_succeeded",
+      "write_launch_when_succeeded:true",
+      "write_launched_from_panel:true",
+      "request_update"
+    ]
+  }
+}

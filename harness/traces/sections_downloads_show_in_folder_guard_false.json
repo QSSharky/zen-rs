@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_downloads_show_in_folder_guard_false",
+  "port": "downloads_show_in_folder",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:395-400 (Q1561; the FILE marker matches the QUEUE canon); the hasFile guard leg \u2014 the FALSE answer rides the EARLY RETURN (ONE leg; the file and show seams stay silent)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "has_file_answer": false,
+    "file_answer": 99
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_file:7"
+    ]
+  }
+}

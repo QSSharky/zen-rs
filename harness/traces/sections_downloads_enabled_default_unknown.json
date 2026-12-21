@@ -1,0 +1,21 @@
+{
+  "scenario": "sections_downloads_enabled_default_unknown",
+  "port": "downloads_is_action_enabled",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:501-524 (Q1571; the FILE marker matches the QUEUE canon); the default arm \u2014 \u00abhide\u00bb is a valid doAction case but NOT an enabled-gate case: the default rides TRUE (ZERO legs)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "has_partial_data": false,
+    "error": false,
+    "stopped": false,
+    "is_data_uri_cleared": false,
+    "has_file_answer": false,
+    "is_blocked_answer": false,
+    "action": "hide"
+  },
+  "expected": {
+    "result": true,
+    "legs": []
+  }
+}

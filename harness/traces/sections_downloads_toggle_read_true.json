@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_downloads_toggle_read_true",
+  "port": "downloads_toggle_open_when_done",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:419-423 (Q1563; the FILE marker matches the QUEUE canon); the read-true leg \u2014 the negation flips to FALSE; the panel write receives the JUST-WRITTEN bool (the readback \u2014 the SAME value); requestUpdate LAST",
+  "facts": {},
+  "call": {
+    "read_answer": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "read_launch_when_succeeded",
+      "write_launch_when_succeeded:false",
+      "write_launched_from_panel:false",
+      "request_update"
+    ]
+  }
+}

@@ -670,6 +670,53 @@ Q1567/Q1568/Q1569/Q1571/Q1572) — следующий батч.
 
 Девятнадцать трасс — все hand-fixture; бин 311->330.
 
+## Срез 21 (INTEGRATION-47): downloads-хвост — ACTION-половина (девятка)
+
+Компаньон среза A — action-половина 17-портового хвоста (9
+единиц): Q1561 showInFolder (guard hasFile — ложный ответ даёт
+ранний выход; нога file прежде ноги show); Q1563
+toggleOpenWhenDone (отрицание прочитанного значения; панельная
+запись получает записанный только что bool — readback;
+requestUpdate последним); Q1565 cancelDownload (двух-catch
+цепочка: пустой catch после cancel, консольный catch после
+removePartialData, finally-рефреш последним — модель
+цепочки B239); Q1566 openDownload (guard + open-шов получает
+литерал «tab» VERBATIM); Q1567 copyFile (шестичленная цепочка:
+VERBATIM contract-id «@mozilla.org/widget/transferable;1»,
+init с host-resolved load context, addDataFlavor с порт-
+константой FILE_MIME, нога file прежде setTransferData,
+clipboard-set — null-слот и ambient-константа host-side);
+Q1568 hideDownload (discard Result через `let _ =` — ok- и
+err-варианты несут одно и то же observable); Q1569 deleteDownloadFile
+(флаг — простое чтение; консольный catch несёт pending-
+хендл); Q1571 isActionEnabled (восьмикейсовый гейт:
+pause/resume/copy-link/default на состоянии одних — НОЛЬ
+ног; fall-through-группа open/copy/show и unblock через швы;
+delete — ||-цепочка с коротким замыканием); Q1572 doAction
+(девять эксклюзивных кейсов + NO-default fall-through —
+неизвестное действие даёт НОЛЬ ног).
+
+Формы carrier разведены: семь портов с generic-шивами несут
+ЛОКАЛЬНЫЙ RefCell-лог (прецедент b46); два порта со struct-
+carrier (Q1567/Q1572) несут THREAD-SCOPED ячейки — поля
+`Box<dyn FnOnce>` несут 'static-ограничение и запрещают
+заимствование (прецедент b45, расширенный на boxed-форму).
+
+Расхождение записано: Q1568 — FILE-маркер гласит Q1505, канон
+очереди Q1568 (js-строка :469 совпадает). Остальные восемь
+портов — маркеры совпадают с очередью.
+
+Наблюдаемое: legs-последовательность (unit-порты — результат
+несёт null, JS void-выражение, прецедент B177 D2) либо
+результат плюс legs (гейт Q1571). Маршрут: hand-fixture —
+ожидаемая сторона сверена с телами
+ZenLibraryDownloadsSection.mjs (:395-400 + :419-423 + :437-443
++ :445-449 + :452-467 + :469-471 + :473-478 + :501-524 +
+:526-554) и зеркалами портов. Свидетели: архивы модулей
+B036/B037/B038.
+
+Тридцать две трассы — все hand-fixture; бин 330->362.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
@@ -783,7 +830,39 @@ Q1567/Q1568/Q1569/Q1571/Q1572) — следующий батч.
 | sections_downloads_search_placeholder_l10n | downloads_search_placeholder_l10n_id | hand-fixture | match |
 | sections_downloads_search_reset_from_50 | downloads_on_search_changed | hand-fixture | match |
 | sections_downloads_search_reset_incremented | downloads_on_search_changed | hand-fixture | match |
+| sections_downloads_show_in_folder_guard_false | downloads_show_in_folder | hand-fixture | match |
+| sections_downloads_show_in_folder_happy | downloads_show_in_folder | hand-fixture | match |
 | sections_downloads_tab_menu_static | downloads_tab_menu | hand-fixture | match |
+| sections_downloads_toggle_read_true | downloads_toggle_open_when_done | hand-fixture | match |
+| sections_downloads_toggle_read_false | downloads_toggle_open_when_done | hand-fixture | match |
+| sections_downloads_cancel_full_chain | downloads_cancel_download | hand-fixture | match |
+| sections_downloads_open_guard_false | downloads_open_download | hand-fixture | match |
+| sections_downloads_open_happy | downloads_open_download | hand-fixture | match |
+| sections_downloads_delete_flag_true | downloads_delete_download_file | hand-fixture | match |
+| sections_downloads_delete_flag_false | downloads_delete_download_file | hand-fixture | match |
+| sections_downloads_hide_ok_variant | downloads_hide_download | hand-fixture | match |
+| sections_downloads_hide_err_discarded | downloads_hide_download | hand-fixture | match |
+| sections_downloads_enabled_pause | downloads_is_action_enabled | hand-fixture | match |
+| sections_downloads_enabled_resume | downloads_is_action_enabled | hand-fixture | match |
+| sections_downloads_enabled_open | downloads_is_action_enabled | hand-fixture | match |
+| sections_downloads_enabled_copy_link | downloads_is_action_enabled | hand-fixture | match |
+| sections_downloads_enabled_unblock | downloads_is_action_enabled | hand-fixture | match |
+| sections_downloads_enabled_delete_short_circuit | downloads_is_action_enabled | hand-fixture | match |
+| sections_downloads_enabled_delete_false_chain | downloads_is_action_enabled | hand-fixture | match |
+| sections_downloads_enabled_default_unknown | downloads_is_action_enabled | hand-fixture | match |
+| sections_downloads_action_open | downloads_do_action | hand-fixture | match |
+| sections_downloads_action_copy | downloads_do_action | hand-fixture | match |
+| sections_downloads_action_copy_link | downloads_do_action | hand-fixture | match |
+| sections_downloads_action_show | downloads_do_action | hand-fixture | match |
+| sections_downloads_action_pause | downloads_do_action | hand-fixture | match |
+| sections_downloads_action_resume | downloads_do_action | hand-fixture | match |
+| sections_downloads_action_unblock | downloads_do_action | hand-fixture | match |
+| sections_downloads_action_hide | downloads_do_action | hand-fixture | match |
+| sections_downloads_action_delete | downloads_do_action | hand-fixture | match |
+| sections_downloads_action_unknown_noop | downloads_do_action | hand-fixture | match |
+| sections_downloads_copy_file_guard_false | downloads_copy_file | hand-fixture | match |
+| sections_downloads_copy_file_happy | downloads_copy_file | hand-fixture | match |
+| sections_downloads_copy_file_alt_handles | downloads_copy_file | hand-fixture | match |
 | sections_downloads_when_cutoff_negative_days | downloads_when_cutoff | hand-fixture | match |
 | sections_downloads_when_cutoff_null_days | downloads_when_cutoff | hand-fixture | match |
 | sections_downloads_when_cutoff_seven_days | downloads_when_cutoff | hand-fixture | match |
@@ -1003,4 +1082,4 @@ Q1567/Q1568/Q1569/Q1571/Q1572) — следующий батч.
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 330; divergence 0; unsupported 0; total 330
+summary: match 362; divergence 0; unsupported 0; total 362

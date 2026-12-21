@@ -121,7 +121,19 @@ fn recorded_traces_all_match() {
     // Q1536 attribution oddity + the FILE-marker Q1466/Q1487/
     // Q1488 vs QUEUE-canon discrepancies recorded; the expected
     // side is verified against the ZenLibraryDownloadsSection.mjs
-    // bodies and the port mirrors) + the oracle
+    // bodies and the port mirrors); INTEGRATION-47: the
+    // downloads-tail slice B x32 fixture legs — the ACTION half
+    // of the tail: showInFolder Q1561 x2 + toggleOpenWhenDone
+    // Q1563 x2 + cancelDownload Q1565 x1 + openDownload Q1566 x2
+    // + deleteDownloadFile Q1569 x2 + hideDownload Q1568 x2 +
+    // isActionEnabled Q1571 x8 + doAction Q1572 x10 + copyFile
+    // Q1567 x3 (the legs observables — the thread-scoped cells
+    // carry the boxed-seam logs for the struct carriers Q1567/
+    // Q1572 ('static bound forbids reference capture); the
+    // Q1568 FILE-marker Q1505 vs QUEUE-canon Q1568 discrepancy
+    // recorded; the expected side is verified against the
+    // ZenLibraryDownloadsSection.mjs bodies and the port
+    // mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -144,8 +156,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        330,
-        "the recorded slice covers three hundred thirty scenarios"
+        362,
+        "the recorded slice covers three hundred sixty-two scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -168,7 +180,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 330; divergence 0; unsupported 0; total 330"),
+        report.contains("summary: match 362; divergence 0; unsupported 0; total 362"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,23 @@
+{
+  "scenario": "sections_downloads_enabled_delete_short_circuit",
+  "port": "downloads_is_action_enabled",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:501-524 (Q1571; the FILE marker matches the QUEUE canon); the delete case \u2014 the || short-circuit chain stops at the first TRUE (the has_file leg fires; the state reads stay leg-less)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "has_partial_data": false,
+    "error": false,
+    "stopped": true,
+    "is_data_uri_cleared": false,
+    "has_file_answer": true,
+    "is_blocked_answer": false,
+    "action": "delete"
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "has_file:7"
+    ]
+  }
+}

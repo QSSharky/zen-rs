@@ -1,0 +1,26 @@
+{
+  "scenario": "sections_downloads_copy_file_happy",
+  "port": "downloads_copy_file",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:452-467 (Q1567; the FILE marker matches the QUEUE canon); the happy path \u2014 the VERBATIM contract id \u00ab@mozilla.org/widget/transferable;1\u00bb (the port carries it; the leg witnesses it), the init with the host-resolved load context, the addDataFlavor with the ported FILE_MIME constant, the file leg BEFORE the setTransferData leg (the argument order), the clipboard set (the null slot + the ambient constant ride host-side)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "load_context": 900,
+    "has_file_answer": true,
+    "transferable_handle": 31,
+    "file_answer": 1234
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_file:7",
+      "create_transferable:@mozilla.org/widget/transferable;1",
+      "init_transferable:31|900",
+      "add_data_flavor:31|application/x-moz-file",
+      "file:7",
+      "set_transfer_data:31|application/x-moz-file|1234",
+      "set_clipboard_data:31"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_downloads_open_happy",
+  "port": "downloads_open_download",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:445-449 (Q1566; the FILE marker matches the QUEUE canon); the happy path \u2014 the open seam receives the \u00abtab\u00bb literal VERBATIM (the port carries it; the leg witnesses the pair)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "has_file_answer": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_file:7",
+      "open_download:7|tab"
+    ]
+  }
+}

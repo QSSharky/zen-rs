@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_downloads_delete_flag_false",
+  "port": "downloads_delete_download_file",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:473-478 (Q1569; the FILE marker matches the QUEUE canon); the flag-false leg \u2014 the same chain rides the falsy flag value",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "clear_history_on_delete": false,
+    "pending_answer": 55
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "delete_download_files:7|false",
+      "catch_console:55"
+    ]
+  }
+}

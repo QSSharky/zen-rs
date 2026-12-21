@@ -1,0 +1,26 @@
+{
+  "scenario": "sections_downloads_copy_file_alt_handles",
+  "port": "downloads_copy_file",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:452-467 (Q1567; the FILE marker matches the QUEUE canon); the alternative-handles leg \u2014 the same six-seam chain with distinct handles (the VERBATIM literals ride UNCHANGED \u2014 the contract id and FILE_MIME are constants, not handles)",
+  "facts": {},
+  "call": {
+    "download": 42,
+    "load_context": 3,
+    "has_file_answer": true,
+    "transferable_handle": 77,
+    "file_answer": 88
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_file:42",
+      "create_transferable:@mozilla.org/widget/transferable;1",
+      "init_transferable:77|3",
+      "add_data_flavor:77|application/x-moz-file",
+      "file:42",
+      "set_transfer_data:77|application/x-moz-file|88",
+      "set_clipboard_data:77"
+    ]
+  }
+}

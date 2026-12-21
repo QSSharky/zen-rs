@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_downloads_delete_flag_true",
+  "port": "downloads_delete_download_file",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:473-478 (Q1569; the FILE marker matches the QUEUE canon); the flag-true leg \u2014 the deleteFiles seam receives the flag as a PLAIN read (the value injection \u2014 the original reads the lazy import at call time); the console catch rides the pending handle",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "clear_history_on_delete": true,
+    "pending_answer": 55
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "delete_download_files:7|true",
+      "catch_console:55"
+    ]
+  }
+}
