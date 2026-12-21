@@ -1,0 +1,16 @@
+{
+  "scenario": "spaces_invalidate_idempotent",
+  "port": "invalidate",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2314 invalidate (Q2497); the B089 idempotency pin \u2014 the null-in leg IS the second-invalidation state (the closure re-nulls, no crash)",
+  "facts": {},
+  "call": {
+    "cache_initial": null
+  },
+  "expected": {
+    "result": null,
+    "field_final": {
+      "value": null
+    }
+  }
+}

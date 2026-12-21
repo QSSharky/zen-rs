@@ -1,0 +1,30 @@
+{
+  "scenario": "spaces_invalidate_gradient_cache_existing_key",
+  "port": "invalidate_gradient_cache",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2545 invalidateGradientCache (Q2513); the B092 I1 pin \u2014 an existing key is REMOVED (the cache value is opaque \u2014 the port is GENERIC over it, the B088 Theme<T> precedent)",
+  "facts": {},
+  "call": {
+    "uuid": "w-1",
+    "cache_initial": {
+      "w-1": {
+        "signature": "sig-w-1"
+      },
+      "w-2": {
+        "signature": "sig-w-2"
+      }
+    }
+  },
+  "expected": {
+    "result": [
+      "w-1"
+    ],
+    "field_final": {
+      "value": {
+        "w-2": {
+          "signature": "sig-w-2"
+        }
+      }
+    }
+  }
+}

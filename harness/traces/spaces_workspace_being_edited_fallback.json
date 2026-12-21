@@ -1,0 +1,22 @@
+{
+  "scenario": "spaces_workspace_being_edited_fallback",
+  "port": "workspace_being_edited",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2408 get workspaceBeingEdited (Q2505); the probe leg C \u2014 from_id(null) misses, the active fallback fires exactly once (probe counts [null]/1; the seam_calls 2 = the from_id seam call + the active call)",
+  "facts": {
+    "active_workspace": {
+      "uuid": "w-active",
+      "container_tab_id": 7
+    }
+  },
+  "call": {
+    "initial": null
+  },
+  "expected": {
+    "result": {
+      "uuid": "w-active",
+      "container_tab_id": 7
+    },
+    "seam_calls": 2
+  }
+}

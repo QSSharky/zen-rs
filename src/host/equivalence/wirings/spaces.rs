@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The SPACES family wirings — FIVE slices of `ZenGradientGenerator.mjs`:
+//! The SPACES family wirings — SIX slices of `ZenGradientGenerator.mjs`:
 //! the colour-compositing slice (INTEGRATION-30): luminance Q2472,
 //! contrast_ratio Q2474, blend_colors Q2475, composite_over_underlay
 //! Q2456; the colour-conversions slice (INTEGRATION-31): the
@@ -26,7 +26,17 @@
 //! closure; the is_mica getter ORACLE-routes on the REAL constructor
 //! — the #mediaQueries class field (:192) needs the constructor
 //! installation, the batch-32 precedent; the private #mediaQuery
-//! route stays closed — the custom-query legs are B089 fixtures).
+//! route stays closed — the custom-query legs are B089 fixtures);
+//! and the picker-actions STATE slice (INTEGRATION-35): invalidate
+//! Q2497 + editing_workspace_id Q2504 + workspace_being_edited
+//! Q2505 + invalidate_gradient_cache Q2513 — the caller-owned
+//! field observables (the `FieldFinal` wrapper carries the value
+//! EXPLICITLY — null-vs-absent distinguished at the wrapper level)
+//! plus the workspace_being_edited `??`-chain LAZINESS witness (the
+//! seam-call count: a from_id HIT fires the active seam ZERO
+//! times). The HANDLER subset (handle_panel_open/close,
+//! recalculate_dots, open_theme_picker_for_workspace — the
+//! ActionRecorder observable sequences) follows as its own slice.
 //! The compositing + conversion + converter ports are PURE (every operand
 //! rides the call — no seam, no state read), so the seam-free wiring
 //! shape applies (the format_relative_time precedent). The
@@ -35,7 +45,7 @@
 //! #paintAlpha path — the oracle route stays closed; a fixture slice
 //! may follow).
 
-use crate::host::spaces::{ColorFacts, MediaFacts};
+use crate::host::spaces::{Action, ActionRecorder, ColorFacts, MediaFacts, WorkspaceFacts};
 use crate::zen::spaces::accent_color::{get_native_accent_color, resolve_system_accent_color};
 use crate::zen::spaces::color_compositing::{
     blend_colors, composite_over_underlay, contrast_ratio, luminance,
@@ -45,14 +55,21 @@ use crate::zen::spaces::color_conversions::{
 };
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
 use crate::zen::spaces::media_queries::{is_mica, media_query, MediaQueryList};
+use crate::zen::spaces::picker_actions::{
+    editing_workspace_id, invalidate, invalidate_gradient_cache, workspace_being_edited,
+};
 use crate::zen::spaces::theme_structure::{color_to_rgb, GradientColor, GradientColorValue};
+use crate::zen::spaces::Workspace;
 
 use serde::Deserialize;
 use serde_json::Value;
 
 use std::collections::{BTreeMap, HashMap};
 
-use super::{compare_result, json_f64, json_f64_array, merge_details, verdict, TraceSpec, Verdict};
+use super::{
+    compare_result, json_f64, json_f64_array, merge_details, verdict, FieldFinal, TraceSpec,
+    Verdict,
+};
 
 /// The trace-side shape of ONE gradient-colour entry (the B088
 /// minimal schema) — ONLY the fields the color_to_rgb port READS
@@ -505,6 +522,200 @@ pub(in crate::host::equivalence) fn wire_media_query(spec: &TraceSpec) -> Verdic
     ]))
 }
 
+/// The WorkspaceFacts adapter fed from the trace facts (the
+/// workspace_being_edited family — the FACT-RESOLVER serving: the
+/// recorded workspaces + the active workspace become the seam
+/// closures; an UNRECORDED id lookup misses (None — the adapter
+/// MISS domain, lesson 18 — the fallback leg fires the active seam
+/// exactly once, the seam-call witness).
+fn workspace_facts_from_spec(spec: &TraceSpec) -> WorkspaceFacts {
+    let mut facts = WorkspaceFacts::new();
+    for fact in spec.facts.workspaces.values() {
+        facts.record_workspace(Workspace {
+            uuid: fact.uuid.clone(),
+            container_tab_id: fact.container_tab_id,
+        });
+    }
+    if let Some(active) = &spec.facts.active_workspace {
+        facts.set_active(Workspace {
+            uuid: active.uuid.clone(),
+            container_tab_id: active.container_tab_id,
+        });
+    }
+    facts
+}
+
+/// The Workspace render (the trace shape: uuid + container_tab_id —
+/// the B089 owned-value convention; the JSON object equality is
+/// key-order-free — compare_result compares serde_json Values).
+fn render_workspace(workspace: &Workspace) -> Value {
+    serde_json::json!({
+        "uuid": workspace.uuid,
+        "container_tab_id": workspace.container_tab_id,
+    })
+}
+
+/// The field_final delta (None = match or not an observable — the
+/// FieldFinal wrapper carries the value EXPLICITLY: the ABSENT
+/// field is not an observable, the PRESENT null value IS — the
+/// invalidate Q2497 witness).
+fn field_final_delta(expected: Option<&FieldFinal>, actual: Value) -> Option<String> {
+    match expected {
+        None => None,
+        Some(exp) if exp.value == actual => None,
+        Some(exp) => Some(format!(
+            "field_final: expected {:?} got {actual}",
+            exp.value
+        )),
+    }
+}
+
+/// The value-map parse from the trace `cache_initial` operand (the
+/// invalidate_gradient_cache domain — the bracket-property table;
+/// null = the empty map — the B089 null convention). The V = Value
+/// instantiation: the cache entries are arbitrary JSON (the port is
+/// GENERIC over the value — the B088 Theme<T> precedent).
+fn parse_value_map(cache_initial: &Value) -> HashMap<String, Value> {
+    let mut map = HashMap::new();
+    if let Some(obj) = cache_initial.as_object() {
+        for (key, value) in obj {
+            map.insert(key.clone(), value.clone());
+        }
+    }
+    map
+}
+
+/// The rendered notify uuids (the GradientCacheChanged actions —
+/// the seam fires with the VERBATIM uuid arg). An UNRENDERED
+/// variant is an authoring gap (the batch-35 wiring fires ONLY the
+/// gradient-cache seam — a future handler slice extends this
+/// renderer before its wires land; the marker text keeps the delta
+/// visible instead of crashing — the harness records, it does not
+/// panic).
+fn render_notified_uuids(actions: &[Action]) -> Vec<String> {
+    actions
+        .iter()
+        .map(|action| match action {
+            Action::GradientCacheChanged { uuid } => uuid.clone(),
+            other => format!("unrendered-action:{other:?}"),
+        })
+        .collect()
+}
+
+/// The invalidate wiring (Q2497): the arrow-const callback body —
+/// the `#nativeAccentColorCache` field goes NULL (the port takes
+/// the caller-owned field as `&mut`; the trace `cache_initial`
+/// seeds it — the B089 null convention). The observables: the
+/// result (the JS closure returns undefined — the JSON null
+/// convention) + the FINAL field state (the field_final wrapper —
+/// the PRESENT null IS the witness; DOUBLE invalidation is
+/// idempotent — the null-in leg IS the second-invalidation state).
+pub(in crate::host::equivalence) fn wire_invalidate(spec: &TraceSpec) -> Verdict {
+    let cache_initial: Option<[f64; 3]> = serde_json::from_value(
+        spec.call
+            .get("cache_initial")
+            .cloned()
+            .expect("the invalidate trace carries the cache_initial operand"),
+    )
+    .expect("the invalidate cache_initial is a triple or null");
+    let mut cache = cache_initial;
+    invalidate(&mut cache);
+    let actual = cache.map_or(Value::Null, json_f64_array);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        field_final_delta(spec.expected.field_final.as_ref(), actual),
+    ]))
+}
+
+/// The editing_workspace_id wiring (Q2504): the PURE projection —
+/// the getter returns the `#editingWorkspaceId` field AS-IS (the
+/// projection does NOT filter: an empty string passes through;
+/// JS falsiness lives at the CONSUMERS — the B092 E-pin
+/// convention). The call `initial` seeds the field (null = the
+/// field default — the :2402 installation). The observable: the
+/// projected value (null = None).
+pub(in crate::host::equivalence) fn wire_editing_workspace_id(spec: &TraceSpec) -> Verdict {
+    let initial: Option<String> = serde_json::from_value(spec.call["initial"].clone())
+        .expect("the editing_workspace_id trace carries the initial operand");
+    let actual = editing_workspace_id(&initial).map_or(Value::Null, |id| Value::String(id.clone()));
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        actual,
+    )]))
+}
+
+/// The workspace_being_edited wiring (Q2505): the `??`-chain —
+/// from_id(hit) wins, ELSE the active fallback (the LAZINESS:
+/// `or_else` — a from_id HIT fires the active seam ZERO times;
+/// the seam_calls witness is the machine-checked form). The call
+/// `initial` seeds the `#editingWorkspaceId` field (null = the
+/// :2402 default — the oracle legs route there); the facts ride
+/// the WorkspaceFacts domain (the recorded lookup table + the
+/// active workspace). The observables: the result (the Workspace
+/// render or null) + the seam-call count (HIT = 1, fallback = 2).
+pub(in crate::host::equivalence) fn wire_workspace_being_edited(spec: &TraceSpec) -> Verdict {
+    let facts = workspace_facts_from_spec(spec);
+    let initial: Option<String> = serde_json::from_value(spec.call["initial"].clone())
+        .expect("the workspace_being_edited trace carries the initial operand");
+    let seam_calls = std::cell::Cell::new(0u32);
+    let from_id = facts.from_id_seam();
+    let active = facts.active_seam();
+    let counting_from_id = |id: Option<&str>| {
+        seam_calls.set(seam_calls.get() + 1);
+        from_id(id)
+    };
+    let counting_active = || {
+        seam_calls.set(seam_calls.get() + 1);
+        active()
+    };
+    let result = workspace_being_edited(&initial, &counting_from_id, &counting_active);
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            result.map_or(Value::Null, |w| render_workspace(&w)),
+        ),
+        seam_calls_delta(spec.expected.seam_calls, seam_calls.get()),
+    ]))
+}
+
+/// The invalidate_gradient_cache wiring (Q2513): the bracket-delete
+/// and the unconditional notify (the `?.` element-existence check
+/// lives at the SEAM boundary — the caller encodes it; the
+/// DIVERGENCE RISK is recorded in the port docs, NOT fixed). The
+/// call `uuid` is the VERBATIM arg; `cache_initial` seeds the
+/// bracket-property table (null = the empty map). The
+/// observables: the result = the recorded notify uuid SEQUENCE
+/// (the seam fires with the VERBATIM uuid REGARDLESS of key
+/// presence — the I-pin convention) + the field_final = the FINAL
+/// cache map (the existing-key REMOVE vs the absent-key no-op
+/// witness; the HashMap mirror of the bracket semantics — the
+/// port-docs quirk domain).
+pub(in crate::host::equivalence) fn wire_invalidate_gradient_cache(spec: &TraceSpec) -> Verdict {
+    let uuid: String = serde_json::from_value(spec.call["uuid"].clone())
+        .expect("the invalidate_gradient_cache trace carries the uuid operand");
+    let cache_initial: Value = spec
+        .call
+        .get("cache_initial")
+        .cloned()
+        .expect("the invalidate_gradient_cache trace carries the cache_initial operand");
+    let mut cache = parse_value_map(&cache_initial);
+    let recorder = ActionRecorder::new();
+    invalidate_gradient_cache(
+        &mut cache,
+        &uuid,
+        &recorder.on_gradient_cache_changed_seam(),
+    );
+    let actual_map: BTreeMap<String, Value> = cache.into_iter().collect();
+    let notified = serde_json::json!(render_notified_uuids(&recorder.actions()));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, notified),
+        field_final_delta(
+            spec.expected.field_final.as_ref(),
+            serde_json::json!(actual_map),
+        ),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
@@ -735,6 +946,59 @@ mod tests {
         };
         assert!(
             detail.contains("seam_calls: expected"),
+            "the delta: {detail}"
+        );
+    }
+
+    #[test]
+    fn engine_spaces_picker_wbe_hit_lazy_verdict() {
+        // The workspace_being_edited HIT-lazy leg shape (the B092
+        // W1 precedent — the LAZINESS witness): the from_id HIT
+        // fires the active seam ZERO times (the `or_else` short-
+        // circuit) — the recorded seam_calls 1 pins it
+        // mechanically (a fallback firing would answer 2).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_picker_wbe",
+            "port": "workspace_being_edited",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {
+                "workspaces": {
+                    "uuid-1": {"uuid": "uuid-1", "container_tab_id": 7}
+                }
+            },
+            "call": {"initial": "uuid-1"},
+            "expected": {
+                "result": {"uuid": "uuid-1", "container_tab_id": 7},
+                "seam_calls": 1
+            }
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_spaces_picker_field_final_divergence_verdict() {
+        // The invalidate leg with the WRONG field_final — the
+        // engine RECORDS the delta (the wrapper distinguishes the
+        // PRESENT null value from the ABSENT field; a wrong
+        // expected triple is a divergence, not a crash).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_picker_div",
+            "port": "invalidate",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"cache_initial": [255.0, 0.0, 0.0]},
+            "expected": {"result": null, "field_final": {"value": [1.0, 2.0, 3.0]}}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        let detail = match run_spec(&spec) {
+            Verdict::Divergence { detail } => detail,
+            other => format!("{other:?}"),
+        };
+        assert!(
+            detail.contains("field_final: expected"),
             "the delta: {detail}"
         );
     }

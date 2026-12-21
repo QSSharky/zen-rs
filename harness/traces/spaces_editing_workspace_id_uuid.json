@@ -1,0 +1,13 @@
+{
+  "scenario": "spaces_editing_workspace_id_uuid",
+  "port": "editing_workspace_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2404 get editingWorkspaceId (Q2504); the B092 E1 pin \u2014 \"uuid-1\" projects VERBATIM (the field writer :2423 rides the panel/popup path \u2014 the fixture seeds the field directly)",
+  "facts": {},
+  "call": {
+    "initial": "uuid-1"
+  },
+  "expected": {
+    "result": "uuid-1"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_invalidate_gradient_cache_notify",
+  "port": "invalidate_gradient_cache",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2545 invalidateGradientCache (Q2513); the probe leg E \u2014 the notify log VERBATIM + the empty cache (no crash); the ?. element guard (leg F: no element \u2014 the callback NEVER fires) + the double-call order (leg G) are caller-side/probe-side witnesses \u2014 the port seam fires unconditionally (the recorded DIVERGENCE RISK)",
+  "facts": {},
+  "call": {
+    "uuid": "w-1",
+    "cache_initial": null
+  },
+  "expected": {
+    "result": [
+      "w-1"
+    ],
+    "field_final": {
+      "value": {}
+    }
+  }
+}

@@ -1566,6 +1566,68 @@ invalidate_gradient_cache Q2513 — fixture B089/B092) + handler-
 open_theme_picker_for_workspace — observable-последовательности
 ActionRecorder).
 
+Слой 4 — spaces-семья: picker-state (2026-12-21, INTEGRATION-35):
+ШЕСТОЙ срез spaces-семьи — состояние caller-owned полей
+picker_actions: invalidate Q2497 + editing_workspace_id Q2504 +
+workspace_being_edited Q2505 + invalidate_gradient_cache Q2513.
+Observable-схемы: result + field_final (FieldFinal-обёртка —
+значение ЯВНО: отсутствие поля = не observable, ПРЕЗЕНТНОЕ
+null-значение = поле обнулилось — свидетель invalidate;
+nested-Option-амбивалити null-vs-absent через serde неразрешима —
+поэтому обёртка) + seam_calls (ленивость ??-цепи: from_id HIT =
+active-шов ноль разов) + workspace-домен фактов
+(Facts.workspaces / active_workspace — таблица lookup + активный
+workspace; unrecorded id — MISS-домен, fallback-нога срабатывает
+ровно один раз).
+МАРШРУТ записи: observer-log shim (расширение батч-35:
+Services.obs + prefs.addObserver ЗАПИСЫВАЮТ колбэки в __zenObsLog
+— арроу-конст invalidate :2314 достаётся из лога и исполняется;
+refetch-свидетель: счётчик getStringPref [1,2,3] — инвалидация
+обнуляет кэш между вызовами getNativeAccentColor; двойная
+инвалидация идемпотентна) + real-constructor (дефолт поля :2402 —
+ноги editing_workspace_id/workspace_being_edited на null-дефолте;
+igc notify-лог VERBATIM + ?. element guard). Shim-расширения:
+запись observer-колбэков + notifyObservers +
+PrivateBrowsingUtils.isWindowPrivate (false-домен — нога
+invalidate доходит до isDarkMode через getNativeAccentColor
+:2357).
+ТРАССЫ: 12 сценариев — 5 oracle (invalidate refetch;
+editing_workspace_id null-дефолт; workspace_being_edited x2 —
+??-цепь fallback + both-null; igc notify) + 7 fixture (пины
+B089/B092: идемпотентность invalidate, uuid/empty-проекция,
+HIT-ленивость seam_calls 1, miss-fallback, existing-key REMOVE,
+absent-key no-op). ?. guard (нога F) + порядок двойного вызова
+(нога G) — caller-side/probe-side свидетели: порт-шов срабатывает
+безусловно (записанный DIVERGENCE RISK в доках порта).
+БИН: 106->118 сценариев + summary-pin (match 118). Сьёт: 11950/0
+(прирост +2 — inline picker-тесты к базе 11948), bins 1432
+(временный b35_report удалён до сьёта).
+ДОКУМЕНТЫ: EQUIVALENCE.md — раздел «Срез 9» + таблица 118 строк
+(построчный diff захвата против документа — строки IDENTICAL;
+урок 24); README harness/record/ — секция real-constructor
+(observer-лог + PrivateBrowsingUtils + примеры проб).
+Гейты: цепочка прошла после единственной правки — clippy поднял
+214 против 192: две doc-строки на «+» (урок 23 в новой форме —
+lint срабатывает на КАЖДОЙ строке-продолжении list-item, одна
+такая строка даёт до 11 предупреждений) + op_ref в guard сравнения
+field_final; перестановка формулировок + правка guard — все
+метрики на baseline. fmt впереди (урок 21), check 120, clippy 192,
+eq_op 2, аудит-двойник stdout/queue A==B (очередь md5 a2d13d9d),
+сеть, дубли, оригиналы 0/0, зависимости, прогресс 72.24%,
+именной бин 2/2; deepscan docs+files — новых символов нет.
+Очередь: флипов нет — DONE 1469 / NOT_STARTED 1364 из 2833;
+inventory-сдвиг +62/-51: одиннадцать новых функций (четыре
+wire_*, пять хелперов, два inline-теста) плюс перенумерация
+equivalence-поддерева; очередь пересобрана аудит-тулом (руками не
+касался).
+Дальше — INTEGRATION-36: handler-подмножество picker_actions:
+handle_panel_open Q2510 / handle_panel_close Q2509 (ActionRecorder
+последовательности + PanelTimer 200ms), recalculate_dots Q2503
+(create_dot-шов, VERBATIM true), open_theme_picker_for_workspace
+Q2506 (state-write + onWorkspaceChange + removeAttribute +
+openPopup — порядок P5). WorkspaceFacts-адаптер и все handler-
+швы ActionRecorder слоя 3 уже готовы.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

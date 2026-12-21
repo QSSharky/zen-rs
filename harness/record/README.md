@@ -60,15 +60,22 @@ ABSOLUTE — у blob-base нет пути). Стаб Date.now — на кажд�
 приватные поля НЕ установлены (TypeError-домен). Нога исполняется
 на РЕАЛЬНОМ конструкторе (new nsZenThemePicker()): super() пуст,
 регистрация observer'ов едет через shim-plumbing (Services.obs +
-prefs.addObserver noops — расширение shims.js батч-32),
+prefs.addObserver — батч-35 расширение: колбэки ЗАПИСЫВАЮТСЯ в
+__zenObsLog, нога invalidate Q2497 достаёт свой замыкание из лога
+и исполняет его; до батч-35 — noops),
 gZenWorkspaces-шим берёт ранний возврат конструктора. Платформенные
 факты — на стороне зонда (моки getStringPref /
-InspectorUtils.colorToRGBA / getBoolPref / matchMedia — ответ +
-VERBATIM-лог + счётчик вызовов); геттеры затеняются
+InspectorUtils.colorToRGBA / getBoolPref / matchMedia /
+gZenWorkspaces.workspaceElement — ответ + VERBATIM-лог + счётчик
+вызовов); геттеры затеняются
 data-свойствами инстанса (Object.defineProperty — plain-assignment
-на аксессор — no-op sloppy mode, урок батч-30). Shim-расширение
-семьи: Services.obs + prefs.addObserver/removeObserver noops +
-getStringPref default. Пример: probes/spaces_native_accent.js.
+на аксессор — no-op sloppy mode, урок батч-30). Shim-расширения
+семьи: Services.obs + prefs.addObserver/removeObserver +
+getStringPref default (батч-32); запись observer-колбэков в
+__zenObsLog + notifyObservers + PrivateBrowsingUtils.isWindowPrivate
+(false-домен — нога invalidate доходит до isDarkMode :2357)
+(батч-35). Примеры:
+probes/spaces_native_accent.js, probes/spaces_picker_state.js.
 
 ## Расширение на новую семью
 

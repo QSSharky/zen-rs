@@ -1,0 +1,13 @@
+{
+  "scenario": "spaces_editing_workspace_id_null",
+  "port": "editing_workspace_id",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2404 get editingWorkspaceId (Q2504); the probe leg B \u2014 the :2402 field default (null \u2014 the projection answers None; the real-constructor route)",
+  "facts": {},
+  "call": {
+    "initial": null
+  },
+  "expected": {
+    "result": null
+  }
+}

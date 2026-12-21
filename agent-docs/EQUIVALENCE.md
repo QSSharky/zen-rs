@@ -211,6 +211,37 @@ probe-side) + Expected.cache_map_final (состояние media-кэша —
 query -> matches; домен triple-кэша остаётся cache_final — два
 домена кэшей НЕ смешиваются). Shim-расширений НЕ потребовалось.
 
+## Срез 9 (INTEGRATION-35): spaces-семья — picker-state
+
+Двенадцать сценариев — ШЕСТОЙ срез spaces-семьи; состояние
+caller-owned полей picker_actions: invalidate Q2497 +
+editing_workspace_id Q2504 + workspace_being_edited Q2505 +
+invalidate_gradient_cache Q2513. Порты: 5 oracle-ног (invalidate —
+МАРШРУТ observer-лога: shim батч-35 ЗАПИСЫВАЕТ arrow-const
+замыкание #initNativeAccentColorInvalidation в __zenObsLog, нога
+достаёт его и исполняет; refetch-свидетель: счётчик getStringPref
+[1,2,3] — инвалидация обнуляет кэш между вызовами
+getNativeAccentColor; editing_workspace_id — дефолт поля :2402
+(null); workspace_being_edited x2 — ??-цепь на null-дефолте:
+fallback срабатывает ровно один раз (счётчик [null]/1);
+invalidate_gradient_cache — notify-лог VERBATIM + пустой кэш) +
+7 fixture-ног (пины B089/B092: идемпотентность invalidate,
+uuid/empty-проекция, HIT-ленивость ??-цепи (seam_calls 1 —
+active-шов ноль разов), miss-fallback, existing-key REMOVE,
+absent-key no-op). НОВЫЕ observable схемы: FieldFinal-обёртка
+expected.field_final (значение ЯВНО: отсутствие поля = не
+observable, ПРЕЗЕНТНОЕ null-значение = поле обнулилось —
+свидетель invalidate) + Facts.workspaces / active_workspace (домен
+WorkspaceFacts: таблица lookup + активный workspace; unrecorded id —
+MISS-домен, fallback-нога срабатывает ровно один раз —
+seam-свидетель). Shim-расширения батч-35: запись
+observer-колбэков в __zenObsLog + notifyObservers +
+PrivateBrowsingUtils.isWindowPrivate (false-домен — нога
+invalidate доходит до isDarkMode через getNativeAccentColor
+:2357). ?. element guard (нога F) + порядок двойного вызова (нога
+G) — caller-side / probe-side свидетели (порт-шов срабатывает
+безусловно — записанный DIVERGENCE RISK).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -263,6 +294,9 @@ query -> matches; домен triple-кэша остаётся cache_final — д
 | spaces_contrast_red_green | contrast_ratio | oracle | match |
 | spaces_contrast_white_black | contrast_ratio | oracle | match |
 | spaces_contrast_white_white | contrast_ratio | oracle | match |
+| spaces_editing_workspace_id_empty | editing_workspace_id | hand-fixture | match |
+| spaces_editing_workspace_id_null | editing_workspace_id | oracle | match |
+| spaces_editing_workspace_id_uuid | editing_workspace_id | hand-fixture | match |
 | spaces_hex_mixed_case | hex_to_rgb | oracle | match |
 | spaces_hex_no_prefix | hex_to_rgb | oracle | match |
 | spaces_hex_odd_five | hex_to_rgb | oracle | match |
@@ -280,6 +314,11 @@ query -> matches; домен triple-кэша остаётся cache_final — д
 | spaces_hsb_tiny_negative | hsb_to_rgb | oracle | match |
 | spaces_hsb_wrap_360 | hsb_to_rgb | oracle | match |
 | spaces_hsb_wrap_450 | hsb_to_rgb | oracle | match |
+| spaces_invalidate_gradient_cache_absent_key | invalidate_gradient_cache | hand-fixture | match |
+| spaces_invalidate_gradient_cache_existing_key | invalidate_gradient_cache | hand-fixture | match |
+| spaces_invalidate_gradient_cache_notify | invalidate_gradient_cache | oracle | match |
+| spaces_invalidate_idempotent | invalidate | hand-fixture | match |
+| spaces_invalidate_refetch | invalidate | oracle | match |
 | spaces_is_mica_false_cold | is_mica | oracle | match |
 | spaces_is_mica_hit | is_mica | oracle | match |
 | spaces_is_mica_true_cold | is_mica | oracle | match |
@@ -321,5 +360,9 @@ query -> matches; домен triple-кэша остаётся cache_final — д
 | spaces_to_linear_negative | to_linear | oracle | match |
 | spaces_to_linear_one | to_linear | oracle | match |
 | spaces_to_linear_zero | to_linear | oracle | match |
+| spaces_workspace_being_edited_both_null | workspace_being_edited | oracle | match |
+| spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
+| spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
+| spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 106; divergence 0; unsupported 0; total 106
+summary: match 118; divergence 0; unsupported 0; total 118

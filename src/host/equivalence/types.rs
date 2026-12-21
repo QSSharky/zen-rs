@@ -105,6 +105,35 @@ pub struct Facts {
     /// a MISS would answer false).
     #[serde(default)]
     pub media_matches: BTreeMap<String, bool>,
+    /// The ambient workspace table (the workspace_being_edited
+    /// family — INTEGRATION-35, the WorkspaceFacts domain): the
+    /// recorded workspaces keyed by their uuid (the lookup table
+    /// `getWorkspaceFromId` serves) + the recorded active
+    /// workspace (the `??`-chain fallback `getActiveWorkspace`
+    /// serves). An UNRECORDED id lookup misses (None — the
+    /// adapter MISS domain, lesson 18; the fallback leg exploits
+    /// it: the miss fires the active seam exactly once — the
+    /// seam-call witness).
+    #[serde(default)]
+    pub workspaces: BTreeMap<String, WorkspaceFact>,
+    /// The recorded active workspace (None = no active workspace —
+    /// the both-miss leg answers None).
+    #[serde(default)]
+    pub active_workspace: Option<WorkspaceFact>,
+}
+
+/// One recorded ambient workspace (the workspace_being_edited
+/// family — INTEGRATION-35): the port's `Workspace` value
+/// (spaces/mod.rs — uuid + container_tab_id) in trace shape. The
+/// seam hands out an OWNED value (the JS object-reference
+/// convention — the B089 owned-value precedent).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WorkspaceFact {
+    /// The workspace uuid (the lookup key + the passthrough field).
+    pub uuid: String,
+    /// The container tab id (the passthrough field).
+    pub container_tab_id: usize,
 }
 
 /// One recorded `hasAttribute(handle, literal)` answer.
@@ -117,6 +146,23 @@ pub struct AttrFact {
     pub literal: String,
     /// The recorded answer.
     pub value: bool,
+}
+
+/// The expected FINAL state of a caller-owned field (the
+/// picker-actions family — INTEGRATION-35): the wrapper carries
+/// the value EXPLICITLY — the field ABSENT = the state is not
+/// part of the scenario's observable; the wrapper PRESENT = the
+/// value rides it (null = the field went NULL — the invalidate
+/// Q2497 witness; an array = the triple or the remaining-keys
+/// list; a string = the editing-workspace uuid). The per-port
+/// value shape is documented on the wiring. (The nested-Option
+/// ambiguity — `Option<Option<T>>` cannot tell an ABSENT field
+/// from a NULL one through serde — is why the wrapper exists.)
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FieldFinal {
+    /// The final value (JSON-shaped).
+    pub value: Value,
 }
 
 /// The expected observable side of a scenario: the result value
@@ -163,6 +209,14 @@ pub struct Expected {
     /// only — this field makes the HIT/MISS witness mechanical).
     #[serde(default)]
     pub seam_calls: Option<u32>,
+    /// The expected FINAL caller-field state (the picker-actions
+    /// family — INTEGRATION-35): the `FieldFinal` wrapper (the
+    /// null-vs-absent distinction lives at the wrapper level — an
+    /// ABSENT field = not an observable, a PRESENT field with a
+    /// null value = the field went NULL). The per-port value shape
+    /// rides the wiring docs.
+    #[serde(default)]
+    pub field_final: Option<FieldFinal>,
 }
 
 /// The engine verdict for one scenario. The Divergence carries

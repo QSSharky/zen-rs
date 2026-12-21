@@ -1,0 +1,22 @@
+{
+  "scenario": "spaces_workspace_being_edited_miss_fallback",
+  "port": "workspace_being_edited",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2408 get workspaceBeingEdited (Q2505); the B092 W3 pin \u2014 an unrecorded id lookup MISSES (the adapter MISS domain), the fallback fires exactly once (seam_calls 2)",
+  "facts": {
+    "active_workspace": {
+      "uuid": "w-active",
+      "container_tab_id": 7
+    }
+  },
+  "call": {
+    "initial": "uuid-x"
+  },
+  "expected": {
+    "result": {
+      "uuid": "w-active",
+      "container_tab_id": 7
+    },
+    "seam_calls": 2
+  }
+}

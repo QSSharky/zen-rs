@@ -1,0 +1,14 @@
+{
+  "scenario": "spaces_workspace_being_edited_both_null",
+  "port": "workspace_being_edited",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2408 get workspaceBeingEdited (Q2505); the probe leg D \u2014 BOTH null: the ??-chain answers null; the fallback still fired exactly once",
+  "facts": {},
+  "call": {
+    "initial": null
+  },
+  "expected": {
+    "result": null,
+    "seam_calls": 2
+  }
+}

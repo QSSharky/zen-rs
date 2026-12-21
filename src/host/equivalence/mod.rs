@@ -44,7 +44,12 @@
 //! media-query slice (INTEGRATION-34) adds media_query Q2448 +
 //! is_mica Q2449 (the THIRD adapter-served wiring — the MediaFacts
 //! FACT-RESOLVER; the is_mica getter oracle-routes on the REAL
-//! constructor, the private #mediaQuery legs are B089 fixtures). An
+//! constructor, the private #mediaQuery legs are B089 fixtures);
+//! the picker-actions STATE slice (INTEGRATION-35) adds invalidate
+//! Q2497 + editing_workspace_id Q2504 + workspace_being_edited
+//! Q2505 + invalidate_gradient_cache Q2513 (the caller-owned
+//! field observables — the FieldFinal wrapper; the `??`-chain
+//! LAZINESS witness rides seam_calls). An
 //! UNWIRED port yields the Unsupported verdict — an authoring gap,
 //! NOT a divergence, NOT a panic.
 //!
@@ -63,17 +68,18 @@ mod types;
 mod wirings;
 
 pub use report::format_report;
-pub use types::{AttrFact, Expected, Facts, Row, TraceSpec, Verdict};
+pub use types::{AttrFact, Expected, Facts, FieldFinal, Row, TraceSpec, Verdict, WorkspaceFact};
 
 use std::path::Path;
 
 use wirings::{
     wire_blend_colors, wire_can_drop, wire_color_to_rgb, wire_composite_over_underlay,
-    wire_contrast_ratio, wire_depth, wire_format_time, wire_get_native_accent_color,
-    wire_hex_to_rgb, wire_hsb_to_rgb, wire_is_inside, wire_is_mica, wire_linear_to_srgb,
+    wire_contrast_ratio, wire_depth, wire_editing_workspace_id, wire_format_time,
+    wire_get_native_accent_color, wire_hex_to_rgb, wire_hsb_to_rgb, wire_invalidate,
+    wire_invalidate_gradient_cache, wire_is_inside, wire_is_mica, wire_linear_to_srgb,
     wire_luminance, wire_media_query, wire_normalize, wire_oklab_to_rgb,
     wire_resolve_system_accent_color, wire_rgb_to_oklab, wire_srgb_to_linear, wire_style_cleanup,
-    wire_to_gamma, wire_to_linear, wire_update_folder_icon,
+    wire_to_gamma, wire_to_linear, wire_update_folder_icon, wire_workspace_being_edited,
 };
 
 /// Run ONE spec through the wiring registry (the port field keys
@@ -105,6 +111,10 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "color_to_rgb" => wire_color_to_rgb(spec),
         "is_mica" => wire_is_mica(spec),
         "media_query" => wire_media_query(spec),
+        "invalidate" => wire_invalidate(spec),
+        "editing_workspace_id" => wire_editing_workspace_id(spec),
+        "workspace_being_edited" => wire_workspace_being_edited(spec),
+        "invalidate_gradient_cache" => wire_invalidate_gradient_cache(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

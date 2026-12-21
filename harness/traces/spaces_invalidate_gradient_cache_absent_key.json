@@ -1,0 +1,27 @@
+{
+  "scenario": "spaces_invalidate_gradient_cache_absent_key",
+  "port": "invalidate_gradient_cache",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2545 invalidateGradientCache (Q2513); the B092 I2 pin \u2014 an absent key is a no-op (the cache stays unchanged); the notify fires REGARDLESS of key presence",
+  "facts": {},
+  "call": {
+    "uuid": "w-9",
+    "cache_initial": {
+      "w-2": {
+        "signature": "sig-w-2"
+      }
+    }
+  },
+  "expected": {
+    "result": [
+      "w-9"
+    ],
+    "field_final": {
+      "value": {
+        "w-2": {
+          "signature": "sig-w-2"
+        }
+      }
+    }
+  }
+}

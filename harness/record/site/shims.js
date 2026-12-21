@@ -23,6 +23,14 @@
   }
   window.__zenOracleShims = true;
 
+  // The observer log (the batch-35 extension): the
+  // #initNativeAccentColorInvalidation registrations RECORDED
+  // here (instead of dropped) — the invalidate Q2497 closure
+  // becomes probe-reachable (the legs grab it from the log and
+  // fire it; the families that do not read the log keep the old
+  // no-op domain — recording is a superset).
+  window.__zenObsLog = [];
+
   window.gZenWorkspaces = { privateWindowOrDisabled: true, allTabGroups: [] };
 
   window.Services = {
@@ -36,13 +44,22 @@
       // clean (the getCharPref domain — the empty string).
       getStringPref: (name) => "",
       // Observer plumbing (the #initNativeAccentColorInvalidation
-      // registration — construction-time ambient, INTEGRATION-32).
-      addObserver: () => {},
+      // registration — construction-time ambient, INTEGRATION-32;
+      // the RECORDING extension — INTEGRATION-35, see above).
+      addObserver: (name, cb) => {
+        window.__zenObsLog.push({ kind: "prefs", name: name, cb: cb });
+      },
       removeObserver: () => {},
     },
     obs: {
-      addObserver: () => {},
+      addObserver: (cb, topic) => {
+        window.__zenObsLog.push({ kind: "obs", topic: topic, cb: cb });
+      },
       removeObserver: () => {},
+      // The zen-theme-change notifier (:288) — kept alive for the
+      // handler families (nothing reads it yet; the shims never
+      // feed traced values).
+      notifyObservers: () => {},
     },
     scriptSecurityManager: { getSystemPrincipal: () => null },
   };
@@ -52,6 +69,15 @@
     createInstance: () => ({}),
     getService: () => ({}),
   };
+
+  // The private-window probe (:342 — the isPrivateWindow getter
+  // reads it; the batch-35 extension — the invalidate Q2497 leg
+  // reaches isDarkMode through getNativeAccentColor :2357). The
+  // false domain: the traced legs run non-private (the probe
+  // mocks the matchMedia answer side; a future family can
+  // replace the global before construction — the getter reads
+  // it at access time).
+  window.PrivateBrowsingUtils = { isWindowPrivate: () => false };
 
   window.ChromeUtils = {
     defineESModuleGetters: (obj, map) => {

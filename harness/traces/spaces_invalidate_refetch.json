@@ -1,0 +1,20 @@
+{
+  "scenario": "spaces_invalidate_refetch",
+  "port": "invalidate",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2314 invalidate (Q2497); the probe leg A \u2014 the warm cache [255,0,0] (the RAW hexToRgb(\"#ff0000\") triple \u2014 the cache holds the PRE-dark value); the refetch witness: getStringPref counts [1,2,3] \u2014 the invalidation nulls the cache between the getNativeAccentColor calls; DOUBLE invalidation idempotent",
+  "facts": {},
+  "call": {
+    "cache_initial": [
+      255.0,
+      0.0,
+      0.0
+    ]
+  },
+  "expected": {
+    "result": null,
+    "field_final": {
+      "value": null
+    }
+  }
+}

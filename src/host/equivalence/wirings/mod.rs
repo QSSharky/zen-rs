@@ -20,13 +20,14 @@ pub(super) use folders::{
 };
 pub(super) use spaces::{
     wire_blend_colors, wire_color_to_rgb, wire_composite_over_underlay, wire_contrast_ratio,
-    wire_get_native_accent_color, wire_hex_to_rgb, wire_hsb_to_rgb, wire_is_mica,
-    wire_linear_to_srgb, wire_luminance, wire_media_query, wire_oklab_to_rgb,
-    wire_resolve_system_accent_color, wire_rgb_to_oklab, wire_srgb_to_linear, wire_to_gamma,
-    wire_to_linear,
+    wire_editing_workspace_id, wire_get_native_accent_color, wire_hex_to_rgb, wire_hsb_to_rgb,
+    wire_invalidate, wire_invalidate_gradient_cache, wire_is_mica, wire_linear_to_srgb,
+    wire_luminance, wire_media_query, wire_oklab_to_rgb, wire_resolve_system_accent_color,
+    wire_rgb_to_oklab, wire_srgb_to_linear, wire_to_gamma, wire_to_linear,
+    wire_workspace_being_edited,
 };
 
-pub(super) use super::{TraceSpec, Verdict};
+pub(super) use super::{FieldFinal, TraceSpec, Verdict};
 
 use serde_json::Value;
 
