@@ -4033,13 +4033,70 @@ pub fn (easing 2 + spring 6 + accessors 15 + lifecycle 15 +
 сеттер 1); остаток — lifecycle (45). NOT_STARTED-позиции
 семьи — двенадцать; очередь не тронута (слой 5).
 
-Дальше — INTEGRATION-81: слайс 7 семьи ZenGlanceManager —
-кластер B221 мега-модуля manager_lifecycle (пять портов:
-Q1210 setupPreferences — одна нога с ТРЕМЯ VERBATIM-
-литералами, Q1222 configureNewTab — 6/7 ног со стражем
-zenDefaultUserContextId, Q1270 configureGlanceElements —
-шесть ног, Q1284 openGlanceForTab — одна нога с формой
-{url: undefined}, Q1285 finishOpeningGlance — семь ног).
+Слой 4 — слайс 7 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-81): седьмой слайс семьи — кластер B221 мега-
+модуля manager_lifecycle: Q1210 setupPreferences +
+Q1222 configureNewTab + Q1270 configureGlanceElements +
+Q1284 openGlanceForTab + Q1285 finishOpeningGlance — ПЯТЬ
+портов, ВСЕ VOID (конвенция null-результата). Шесть трасс
+hand-fixture; бин 1142->1148; dispatch-арм 377 (серийный
+счётчик; named-армов 378 — постоянный сдвиг на минус один
+записан, не починен).
+
+Срез: setup_preferences x1 — ОДНА нога, несущая все четыре
+аргумента шва (проба P1): defineLazyPreferenceGetter с
+ТРЕМЯ VERBATIM-литералами (имя константы
+«SHOULD_OPEN_EXTERNAL_TABS_IN_GLANCE» + путь префа
+«zen.glance.open-essential-external-links» + дефолт
+false); configure_new_tab x2 — 6/7 ног (проба P2): страж
+hasAttribute «zenDefaultUserContextId» ПЕРВЫЙ (в ячейке
+absent нога условной установки отсутствует — свидетель),
+затем querySelector «.tab-content» + appendChild +
+setAttribute-трио; значения — СТРОКИ («true» и decimal
+id); configure_glance_elements x1 — ШЕСТЬ ног в
+фиксированном порядке (проба P3): closest
+«.browserSidebarContainer» + class add «zen-glance-
+background» + remove «zen-glance-overlay» + add
+«deck-selected» (контейнер) + add «deck-selected»
+(оверлей) + add «zen-glance-overlay» (оверлей) — все
+VERBATIM; open_glance_for_tab x1 — ОДНА нога (проба P4):
+делегат openGlance в VERBATIM-форме {url: undefined} —
+None-url едет в ногу текстом как null; квирк комментария
+об отсутствии triggeringPrincipal записан (пересказ, не
+цитата); finish_opening_glance x1 — СЕМЬ ног в
+фиксированном порядке (проба P5): _invalidateCachedTabs +
+updateTabsContainers + снятие «zen-glance-overlay» +
+clearContainerStyles + animatingFullOpen false +
+closeGlance с VERBATIM-парой {noAnimation: true,
+skipPermitUnload: true} + deleteGlance ТЕКУЩЕГО id;
+чтение поля currentGlanceID — хост value flow, наблюдаемой
+ноги НЕТ.
+
+Наблюдаемое: все пять портов void — null + ноги; отсутствие
+ноги — свидетель (страж остаётся закрытым). Свидетели —
+пробы P1-P5: doc-комментарии портов + js_origin трасс.
+cp-дельта ровно пять имён (2366+5=2371 — пять wires,
+хелперов ноль; struct-имена cp мимо кассы, урок 36).
+Целевой прогон до документов — число расхождений нулевое
+(дисциплина b49): 1148/1148 match (2/2). Сьёт: 11970/0 —
+дельта к b80 нулевая; бин-счёт 1432 держится. cp — новый
+замер 89.30% (2371 из 2655). Очередь: DONE 1469 /
+NOT_STARTED 1364 — счётчики те же; регенерация парой
+аудитов дала md5 7e3df56d — расхождение только в
+Rust-нумерации строк, флипов ноль. Покрытие семьи: 44 из 84 pub fn (easing 2 + spring 6 +
+accessors 15 + lifecycle 20 + сеттер 1); остаток —
+lifecycle (40). Двенадцать NOT_STARTED-позиций семьи
+остаются на месте; очередь не тронута (это слой 5).
+
+Дальше — INTEGRATION-82: слайс 8 семьи ZenGlanceManager —
+кластер B222 мега-модуля manager_lifecycle (ПЯТЬ НЕ-void
+портов: Q1238 createGlancePreviewElement — пять ног +
+PARENT-хендл, Q1239 handleElementPreview — страж + три
+ноги, Q1265 addElementPreview — truthiness + две ноги (БЕЗ
+map set — парное различие), Q1225 createNewOverlayButtons
+— четыре ноги + CONTAINER-хендл, Q1221 createTabOptions —
+одна нога + восемь-полевой кортеж с || fallback в пустую
+строку).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

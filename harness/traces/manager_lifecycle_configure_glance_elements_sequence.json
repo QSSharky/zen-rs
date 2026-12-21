@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_lifecycle_configure_glance_elements_sequence",
+  "port": "manager_lifecycle_configure_glance_elements",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1481-1492 (Q1270 — #configureGlanceElements(): the SIX legs (probe P3): the closest «.browserSidebarContainer» chain (the host resolves linkedBrowser.closest internally) + the classList add «zen-glance-background» + remove «zen-glance-overlay» + add «deck-selected» (container) + add «deck-selected» (overlay) + add «zen-glance-overlay» (overlay) — ALL VERBATIM. The leading-# dropped (B171); the SEQUENCE cell: the six legs pin the fixed order (parent 11 / overlay 22 / container 33 — the handles are injected)",
+  "facts": {},
+  "call": {
+    "parent_tab": 11,
+    "overlay": 22,
+    "closest_sidebar_result": 33
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "closest_sidebar:11:.browserSidebarContainer",
+      "class_add:33:zen-glance-background",
+      "class_remove:33:zen-glance-overlay",
+      "class_add:33:deck-selected",
+      "class_add:22:deck-selected",
+      "class_add:22:zen-glance-overlay"
+    ]
+  }
+}

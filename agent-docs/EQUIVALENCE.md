@@ -2289,6 +2289,54 @@ P5; цель пиннинга остаётся ТЕКУЩИМ табом).
 
 Одиннадцать трасс — все hand-fixture; бин 1131->1142.
 
+## Срез 55 (INTEGRATION-81): manager_lifecycle — слайс 7 семьи ZenGlanceManager.mjs (кластер B221: ленивый преф, конфигуратор нового таба, настройка элементов glance, делегат открытия таба, финиш открытия; кластер Q1210/Q1222/Q1270/Q1284/Q1285)
+
+Седьмой слайс семьи ZenGlanceManager — кластер B221
+мега-модуля manager_lifecycle: ПЯТЬ портов (Q1210
+setupPreferences, Q1222 configureNewTab, Q1270
+configureGlanceElements, Q1284 openGlanceForTab, Q1285
+finishOpeningGlance). ВСЕ пять портов VOID — конвенция
+null-результата.
+
+Квирки записаны (НЕ починены): setupPreferences — ОДНА нога,
+несущая все четыре аргумента шва (проба P1):
+defineLazyPreferenceGetter с ТРЕМЯ VERBATIM-литералами
+(имя константы «SHOULD_OPEN_EXTERNAL_TABS_IN_GLANCE» + путь
+префа «zen.glance.open-essential-external-links» + дефолт
+false); configureNewTab — 6/7 ног (проба P2): страж
+hasAttribute «zenDefaultUserContextId» ПЕРВЫЙ (условная
+установка; в ячейке absent нога отсутствует — свидетель),
+затем querySelector «.tab-content» + appendChild +
+setAttribute-трио; значения — СТРОКИ («true» и decimal id);
+configureGlanceElements — ШЕСТЬ ног в фиксированном порядке
+(проба P3): closest «.browserSidebarContainer» + class add
+«zen-glance-background» + remove «zen-glance-overlay» + add
+«deck-selected» (контейнер) + add «deck-selected» (оверлей),
+add «zen-glance-overlay» (оверлей) — все VERBATIM;
+openGlanceForTab — ОДНА нога (проба P4): делегат openGlance
+в VERBATIM-форме {url: undefined} — None-url едет в ногу
+текстом как null; квирк комментария об отсутствии
+triggeringPrincipal записан (пересказ, не цитата);
+finishOpeningGlance — СЕМЬ ног в фиксированном порядке
+(проба P5): _invalidateCachedTabs + updateTabsContainers +
+снятие «zen-glance-overlay» + clearContainerStyles +
+animatingFullOpen false + closeGlance с VERBATIM-парой
+{noAnimation: true, skipPermitUnload: true} + deleteGlance
+ТЕКУЩЕГО id; чтение поля currentGlanceID — хост value flow,
+наблюдаемой ноги НЕТ.
+
+Резолв цепочек querySelector/linkedBrowser — хост-сторона
+(хост резолвит цепи внутренне).
+
+Наблюдаемое: все пять портов void — null + ноги; отсутствие
+ноги — свидетель (страж остаётся закрытым). Маршрут:
+hand-fixture; тела пяти JS-портов сверены с оригиналом
+(read-only оракул — диапазоны в js_origin трасс).
+Целевой прогон без расхождений (дисциплина b49):
+1148/1148 match (2/2).
+
+Шесть трасс — все hand-fixture; бин 1142->1148.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2777,9 +2825,13 @@ P5; цель пиннинга остаётся ТЕКУЩИМ табом).
 | manager_getters_workspace_has_icon_empty_string | manager_getters_workspace_has_icon | hand-fixture | match |
 | manager_getters_workspace_has_icon_none | manager_getters_workspace_has_icon | hand-fixture | match |
 | manager_getters_workspace_has_icon_present | manager_getters_workspace_has_icon | hand-fixture | match |
+| manager_lifecycle_configure_glance_elements_sequence | manager_lifecycle_configure_glance_elements | hand-fixture | match |
+| manager_lifecycle_configure_new_tab_guard_absent | manager_lifecycle_configure_new_tab | hand-fixture | match |
+| manager_lifecycle_configure_new_tab_guard_present | manager_lifecycle_configure_new_tab | hand-fixture | match |
 | manager_lifecycle_fill_overlay_all_present | manager_lifecycle_fill_overlay | hand-fixture | match |
 | manager_lifecycle_fill_overlay_mixed | manager_lifecycle_fill_overlay | hand-fixture | match |
 | manager_lifecycle_fill_overlay_null_witness | manager_lifecycle_fill_overlay | hand-fixture | match |
+| manager_lifecycle_finish_opening_glance_sequence | manager_lifecycle_finish_opening_glance | hand-fixture | match |
 | manager_lifecycle_handle_zen_folder_pinning_for_split_match | manager_lifecycle_handle_zen_folder_pinning_for_split | hand-fixture | match |
 | manager_lifecycle_handle_zen_folder_pinning_for_split_null_parent | manager_lifecycle_handle_zen_folder_pinning_for_split | hand-fixture | match |
 | manager_lifecycle_handle_zen_folder_pinning_for_split_pref_false | manager_lifecycle_handle_zen_folder_pinning_for_split | hand-fixture | match |
@@ -2798,6 +2850,7 @@ P5; цель пиннинга остаётся ТЕКУЩИМ табом).
 | manager_lifecycle_on_overlay_click_wrapper_click | manager_lifecycle_on_overlay_click | hand-fixture | match |
 | manager_lifecycle_on_tab_close_target_match | manager_lifecycle_on_tab_close | hand-fixture | match |
 | manager_lifecycle_on_tab_close_target_mismatch | manager_lifecycle_on_tab_close | hand-fixture | match |
+| manager_lifecycle_open_glance_for_tab_sequence | manager_lifecycle_open_glance_for_tab | hand-fixture | match |
 | manager_lifecycle_prepare_glance_for_closing_sequence | manager_lifecycle_prepare_glance_for_closing | hand-fixture | match |
 | manager_lifecycle_prepare_tab_for_full_open_sequence | manager_lifecycle_prepare_tab_for_full_open | hand-fixture | match |
 | manager_lifecycle_register_glance_sequence | manager_lifecycle_register_glance | hand-fixture | match |
@@ -2806,6 +2859,7 @@ P5; цель пиннинга остаётся ТЕКУЩИМ табом).
 | manager_lifecycle_set_animation_state_true | manager_lifecycle_set_animation_state | hand-fixture | match |
 | manager_lifecycle_set_glance_states_sequence | manager_lifecycle_set_glance_states | hand-fixture | match |
 | manager_lifecycle_setup_observers_sequence | manager_lifecycle_setup_observers | hand-fixture | match |
+| manager_lifecycle_setup_preferences_sequence | manager_lifecycle_setup_preferences | hand-fixture | match |
 | manager_link_click_set_last_link_click_data_initial | manager_link_click_set_last_link_click_data | hand-fixture | match |
 | manager_link_click_set_last_link_click_data_injected | manager_link_click_set_last_link_click_data | hand-fixture | match |
 | manager_spring_calculate_distance_345 | manager_spring_calculate_distance | hand-fixture | match |
@@ -3434,4 +3488,4 @@ P5; цель пиннинга остаётся ТЕКУЩИМ табом).
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1142; divergence 0; unsupported 0; total 1142
+summary: match 1148; divergence 0; unsupported 0; total 1148

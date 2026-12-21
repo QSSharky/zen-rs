@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-6 of the
+//! The GLANCE family wirings — slices 1-7 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -32,6 +32,13 @@
 //! three-field tuple), the IDENTICAL-BODY pinning pair (the
 //! chain source: the FIELD vs the PARAMETER) and the
 //! full-open preparation (nine legs in the fixed order).
+//! Slice 7: the B221 lifecycle cluster (Q1210 / Q1222 /
+//! Q1270 / Q1284 / Q1285) — five MORE void ports: the
+//! lazy-pref setup, the new-tab configurator (the
+//! conditional set behind the hasAttribute guard), the
+//! glance-elements class sequencer, the tab-open delegation
+//! (the None-url shape) and the opening finisher (seven
+//! legs in the fixed order).
 //! The PURE ports carry NO legs (the absence IS the witness);
 //! the seam ports record the fired legs in order (the
 //! name:value colon convention).
@@ -68,10 +75,11 @@ use crate::zen::glance::manager_accessors::{
 };
 use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
 use crate::zen::glance::manager_lifecycle::{
-    fill_overlay, handle_zen_folder_pinning, handle_zen_folder_pinning_for_split, init, observe,
-    on_fullscreen_entered, on_overlay_click, on_tab_close, prepare_glance_for_closing,
-    prepare_tab_for_full_open, register_glance, reset_glance_state, set_animation_state,
-    set_glance_states, setup_observers,
+    configure_glance_elements, configure_new_tab, fill_overlay, finish_opening_glance,
+    handle_zen_folder_pinning, handle_zen_folder_pinning_for_split, init, observe,
+    on_fullscreen_entered, on_overlay_click, on_tab_close, open_glance_for_tab,
+    prepare_glance_for_closing, prepare_tab_for_full_open, register_glance, reset_glance_state,
+    set_animation_state, set_glance_states, setup_observers, setup_preferences,
 };
 use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
@@ -1220,6 +1228,195 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_handle_zen_folder_pin
             get_bool_pref
         },
         |tab| legs.borrow_mut().push(format!("pin_tab:{tab}")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ---------------------------------------------------------------- slice 7
+// The B221 lifecycle cluster (Q1210 / Q1222 / Q1270 /
+// Q1284 / Q1285). ALL FIVE ports are VOID — the null result
+// convention; the configureNewTab guard witnesses the
+// ABSENCE of the conditional set (the guard-absent cell).
+
+/// The Q1210 setupPreferences wiring — the ONE leg riding all
+/// four seam arguments (probe P1): the THREE VERBATIM literals
+/// (the constant name + the pref path + the false default —
+/// the port owns them). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_setup_preferences(
+    spec: &TraceSpec,
+) -> Verdict {
+    let lazy_pref: u64 = serde_json::from_value(spec.call["lazy_pref"].clone())
+        .expect("the setup_preferences trace carries the lazy pref");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    setup_preferences(lazy_pref, |handle, name, path, default| {
+        legs.borrow_mut().push(format!(
+            "define_lazy_preference_getter:{handle}:{name}:{path}:{default}"
+        ));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1222 configureNewTab wiring — the hasAttribute GUARD
+/// first (the conditional set; probe P2 the two cells), then
+/// the «.tab-content» query + the appendChild + the
+/// setAttribute trio (the STRING values — «true» and the
+/// decimal id). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_configure_new_tab(
+    spec: &TraceSpec,
+) -> Verdict {
+    let new_tab: u64 = serde_json::from_value(spec.call["new_tab"].clone())
+        .expect("the configure_new_tab trace carries the new tab");
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the configure_new_tab trace carries the current tab");
+    let glance_id: u64 = serde_json::from_value(spec.call["glance_id"].clone())
+        .expect("the configure_new_tab trace carries the glance id");
+    let has_zen_default: bool = serde_json::from_value(spec.call["has_zen_default"].clone())
+        .expect("the configure_new_tab trace carries the guard answer");
+    let query_content_result: u64 =
+        serde_json::from_value(spec.call["query_content_result"].clone())
+            .expect("the configure_new_tab trace carries the content answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    configure_new_tab(
+        new_tab,
+        current_tab,
+        glance_id,
+        |tab, attr| {
+            legs.borrow_mut()
+                .push(format!("has_attribute:{tab}:{attr}"));
+            has_zen_default
+        },
+        |tab, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{tab}:{attr}:{value}"));
+        },
+        |tab, selector| {
+            legs.borrow_mut()
+                .push(format!("query_content:{tab}:{selector}"));
+            query_content_result
+        },
+        |content, tab| {
+            legs.borrow_mut()
+                .push(format!("append_child:{content}:{tab}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1270 configureGlanceElements wiring — the SIX legs in
+/// the FIXED order (probe P3): the closest chain + the class
+/// add/remove sequencer (ALL VERBATIM classes). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_configure_glance_elements(
+    spec: &TraceSpec,
+) -> Verdict {
+    let parent_tab: u64 = serde_json::from_value(spec.call["parent_tab"].clone())
+        .expect("the configure_glance_elements trace carries the parent tab");
+    let overlay: u64 = serde_json::from_value(spec.call["overlay"].clone())
+        .expect("the configure_glance_elements trace carries the overlay");
+    let closest_sidebar_result: u64 =
+        serde_json::from_value(spec.call["closest_sidebar_result"].clone())
+            .expect("the configure_glance_elements trace carries the container answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    configure_glance_elements(
+        parent_tab,
+        overlay,
+        |tab, selector| {
+            legs.borrow_mut()
+                .push(format!("closest_sidebar:{tab}:{selector}"));
+            closest_sidebar_result
+        },
+        |element, class| {
+            legs.borrow_mut()
+                .push(format!("class_add:{element}:{class}"));
+        },
+        |element, class| {
+            legs.borrow_mut()
+                .push(format!("class_remove:{element}:{class}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1284 openGlanceForTab wiring — the ONE leg (probe
+/// P4): the openGlance delegation with the VERBATIM None-url
+/// shape (the port owns it; the null rides the leg text).
+/// Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_open_glance_for_tab(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tab: u64 = serde_json::from_value(spec.call["tab"].clone())
+        .expect("the open_glance_for_tab trace carries the tab");
+    let tab_owner: u64 = serde_json::from_value(spec.call["tab_owner"].clone())
+        .expect("the open_glance_for_tab trace carries the tab owner");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    open_glance_for_tab(tab, tab_owner, |url, opened_tab, owner| {
+        let url_field = match url {
+            Some(handle) => handle.to_string(),
+            None => "null".to_string(),
+        };
+        legs.borrow_mut()
+            .push(format!("open_glance:{url_field}:{opened_tab}:{owner}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1285 finishOpeningGlance wiring — the SEVEN legs in
+/// the FIXED order (probe P5): the cache invalidation + the
+/// containers update + the class removal + the style clear +
+/// the animatingFullOpen false + the closeGlance VERBATIM
+/// pair + the deleteGlance of the CURRENT id. Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_finish_opening_glance(
+    spec: &TraceSpec,
+) -> Verdict {
+    let overlay: u64 = serde_json::from_value(spec.call["overlay"].clone())
+        .expect("the finish_opening_glance trace carries the overlay");
+    let browser_wrapper: u64 = serde_json::from_value(spec.call["browser_wrapper"].clone())
+        .expect("the finish_opening_glance trace carries the browser wrapper");
+    let current_glance_id: u64 = serde_json::from_value(spec.call["current_glance_id"].clone())
+        .expect("the finish_opening_glance trace carries the current glance id");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    finish_opening_glance(
+        overlay,
+        browser_wrapper,
+        current_glance_id,
+        || legs.borrow_mut().push("invalidate_cached_tabs".to_string()),
+        || legs.borrow_mut().push("update_tabs_containers".to_string()),
+        |element, class| {
+            legs.borrow_mut()
+                .push(format!("class_remove:{element}:{class}"));
+        },
+        |wrapper| {
+            legs.borrow_mut()
+                .push(format!("clear_container_styles:{wrapper}"));
+        },
+        |value| {
+            legs.borrow_mut()
+                .push(format!("set_animating_full_open:{value}"));
+        },
+        |no_animation, skip_permit| {
+            legs.borrow_mut()
+                .push(format!("close_glance:{no_animation}:{skip_permit}"));
+        },
+        |gid| legs.borrow_mut().push(format!("delete_glance:{gid}")),
     );
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![

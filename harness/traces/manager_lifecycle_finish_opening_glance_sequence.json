@@ -1,0 +1,24 @@
+{
+  "scenario": "manager_lifecycle_finish_opening_glance_sequence",
+  "port": "manager_lifecycle_finish_opening_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1814-1823 (Q1285 — finishOpeningGlance(): the SEVEN legs (probe P5): the _invalidateCachedTabs + the updateTabsContainers + the «zen-glance-overlay» class removal + the clearContainerStyles + the animatingFullOpen false (VERBATIM) + the closeGlance with the VERBATIM option pair {noAnimation: true, skipPermitUnload: true} + the deleteGlance of the CURRENT id. The currentGlanceID field read is a host-side value flow — NO observable leg. PUBLIC method; the SEQUENCE cell: the seven legs pin the fixed order (overlay 22 / wrapper 55 / current id 44 — the handles are injected)",
+  "facts": {},
+  "call": {
+    "overlay": 22,
+    "browser_wrapper": 55,
+    "current_glance_id": 44
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "invalidate_cached_tabs",
+      "update_tabs_containers",
+      "class_remove:22:zen-glance-overlay",
+      "clear_container_styles:55",
+      "set_animating_full_open:false",
+      "close_glance:true:true",
+      "delete_glance:44"
+    ]
+  }
+}

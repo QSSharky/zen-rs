@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_lifecycle_open_glance_for_tab_sequence",
+  "port": "manager_lifecycle_open_glance_for_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1800-1809 (Q1284 — #openGlanceForTab(tab): the ONE leg (probe P4): the openGlance delegation with the VERBATIM {url: undefined} shape (the None url; the port owns the shape) + the tab + the tab.owner. The comment quirk about the absent triggeringPrincipal documents the ABSENT option (paraphrased, not quoted). The leading-# dropped (B171); the SEQUENCE cell: the single leg carries the None url as the null first argument (tab 33 / owner 11 — injected)",
+  "facts": {},
+  "call": {
+    "tab": 33,
+    "tab_owner": 11
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "open_glance:null:33:11"
+    ]
+  }
+}

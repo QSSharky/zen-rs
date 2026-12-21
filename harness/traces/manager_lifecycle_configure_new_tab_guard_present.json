@@ -1,0 +1,26 @@
+{
+  "scenario": "manager_lifecycle_configure_new_tab_guard_present",
+  "port": "manager_lifecycle_configure_new_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:387-396 (Q1222 — #configureNewTab(newTab, currentTab, glanceId): the zenDefaultUserContextId hasAttribute GUARD first (the conditional set — the VERBATIM attr literal ×2) + the «.tab-content» querySelector + the appendChild + the setAttribute trio (zen-glance-tab + glance-id ×2 owners — the STRING values: «true» and the decimal id). The leading-# dropped (B171); the GUARD-PRESENT cell (probe P2): the attribute exists — the SEVEN legs fire (the conditional set included)",
+  "facts": {},
+  "call": {
+    "new_tab": 33,
+    "current_tab": 11,
+    "glance_id": 44,
+    "has_zen_default": true,
+    "query_content_result": 55
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_attribute:11:zenDefaultUserContextId",
+      "set_attribute:33:zenDefaultUserContextId:true",
+      "query_content:11:.tab-content",
+      "append_child:55:33",
+      "set_attribute:33:zen-glance-tab:true",
+      "set_attribute:33:glance-id:44",
+      "set_attribute:11:glance-id:44"
+    ]
+  }
+}

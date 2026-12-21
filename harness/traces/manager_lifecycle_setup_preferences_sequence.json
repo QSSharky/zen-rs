@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_lifecycle_setup_preferences_sequence",
+  "port": "manager_lifecycle_setup_preferences",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:208-215 (Q1210 — #setupPreferences(): the ONE leg (probe P1): the XPCOMUtils.defineLazyPreferenceGetter with the THREE VERBATIM literals (the JS constant name SHOULD_OPEN_EXTERNAL_TABS_IN_GLANCE + the pref path zen.glance.open-essential-external-links + the false default — the port owns them; the seam carries them). The leading-# dropped (B171); the SEQUENCE cell: the single leg rides all four seam arguments (the lazy-pref handle 11 is injected)",
+  "facts": {},
+  "call": {
+    "lazy_pref": 11
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "define_lazy_preference_getter:11:SHOULD_OPEN_EXTERNAL_TABS_IN_GLANCE:zen.glance.open-essential-external-links:false"
+    ]
+  }
+}
