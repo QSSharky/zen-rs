@@ -124,10 +124,47 @@ ActionRecorder::push и Q3068 Set <- migration_items.rs:211 `fn set` —
 (каскад -1/-2/-3); inference-заметки 13 (collision-ноты: clear×2 и пр.).
 В equivalence-отчёте (слой 4) эти 3 строки ЗАПИСАТЬ как host-adapter /
 coincidental-name matches — НЕ порты. Queue md5 5572684a (audit x2 стабилен).
-Backlog слоя 2 (непрерывно): library/sections (5), library (3),
+Backlog слоя 2 (непрерывно): library (3),
 live_folders (2), welcome/migration/little_window/common/about (по 1);
 carrier-факты и BARE-флаги по модулям; clock self-reschedule-хендл
 (для time-ordered сценариев; panel-flow покрыт PanelTimer).
+Закрыто: spaces (INTEGRATION-3), library/sections (INTEGRATION-4).
+
+Слой 2 семья LIBRARY/SECTIONS (2026-12-21, INTEGRATION-4, непрерывный режим /goal):
+`src/host/library_sections.rs` — 17 `&dyn Fn` швов в 5 файлах секций
+(каталог §2 — файловый счётчик); FACT-RESOLVER-паттерн (прецедент семьи 3):
+- A. `SectionRecorder` — dispatch-наблюдаемое: request_update-шов (7
+  call-site: boosts.rs:80 Q1513, space_routing.rs:89 Q1685, media.rs:122
+  Q1633, downloads.rs:332/:366/:410/:440 Q1534/Q1535/Q1538/Q1542) +
+  fetch-шов (history.rs:218 Q1605 — #fetch-член Q1610); последовательность+
+  счётчик = наблюдаемое (B177 D2 / B189 ONE-dispatch пины); CHAIN-композиция
+  — witness-side (Q1540 thunk = schedule_update(state, request_update_seam());
+  Q1602 thunk = reset_and_fetch(state, fetch_seam()) — state отбрасывается,
+  RECORDED: JS-сайты вычисляют ради эффекта, host держит канон-state);
+- B. `DateFacts` — date-швы: start_of_day (placesQuery FFI — format_day
+  history.rs:485 + tabs_by_day :557), relative_day_format + date_format
+  (l10n lazy.format — :486-487, "day" unit-домен RELATIVE_DAY_UNIT :444);
+  неизвестный вход -> 0/"" (RECORDED); BTreeMap-ключ — TotalF64-обёртка
+  (f64 НЕ Ord — total_cmp-домен, урок: E0277);
+- C. `DownloadFacts` + `file_type_seam` — downloads data-швы: file_name-нога
+  для Q1549 matches_query (FnOnce(u64)->String shape — downloads_lifecycle.rs:271),
+  Q1550 file_type wiring на deps-карьере (downloads.rs:140 — DownloadRow —
+  пустой placeholder-юнит, члены ride host), end_time_of (miss -> NaN —
+  документированная undefined-нога SKIP) / source_url_of (miss -> None);
+  &D-форменные end_time/matches_query замыкания — member-extraction harness-
+  side (RECORDED — compute_visible downloads.rs:591 opaque passthrough, B350).
+Тесты: host_library_sections_tests 20 (witness-пины: Q1513/Q1685 P1,
+Q1633 P3, Q1534 D1 total-reset, Q1535 L1 body-twin, Q1538 P1 both-flips,
+Q1540 D2, Q1542 P2 guard, Q1602 P3 делегирование, Q1605 P4 идемпотентность,
+Q1549 MQ4/MQ5, format_day F-ноги, tabs_by_day b380 P1-P10). Clippy-фикс:
+doc_lazy_continuation x29 — строка mod-doc начиналась с «+ » после отступа
+(markdown-bullet -> список с lazy-продолжениями) — перефразировано;
+baseline 192 сохранён. Уроки: (1) f64 не Ord — BTreeMap-ключ через
+total_cmp-обёртку; (2) строки doc-комментариев не должны начинаться с
+list-маркера (-, +, *, digit+) после отступа.
+QUEUE: новых флипов НЕТ (DONE остаётся 1469); атрибуция Q2960 сменилась
+spaces.rs:322 -> library_sections.rs:129 (два fn push — walk-order; обе —
+coincidental-кандидаты, записаны выше). md5 7a1a29c2 (audit x2 стабилен).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

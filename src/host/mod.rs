@@ -20,9 +20,12 @@
 //! §2): timer legs (`clock`), closure seams over migration items
 //! (`migration_items` — the B6 host-side `children_of`), the
 //! ZenGradientGenerator fact-resolvers + action recorder + panel
-//! timer (`spaces` — family 3, INTEGRATION-3), and the carrier/BARE
-//! fact extraction from trace JSON values.
+//! timer (`spaces` — family 3, INTEGRATION-3), the library-sections
+//! dispatch recorder + date/download fact resolvers
+//! (`library_sections` — family 4, INTEGRATION-4), and the
+//! carrier/BARE fact extraction from trace JSON values.
 
 pub mod clock;
+pub mod library_sections;
 pub mod migration_items;
 pub mod spaces;

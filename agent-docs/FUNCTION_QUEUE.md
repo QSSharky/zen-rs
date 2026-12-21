@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2119 rewritten-rust occurrences (1807 unique names, superset of `compare_progress.py` `Rust=1696).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2141 rewritten-rust occurrences (1823 unique names, superset of `compare_progress.py` `Rust=1712).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -2614,7 +2614,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | Q2957 | isSyncableTab | DONE | src/zen/sync/ZenSpacesSyncModel.sys.mjs | 364 | mjs | 6 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/sync/model.rs:613 | rewritten-rust/src/zen/sync/model.rs:613 | measured | canonical-name-match; equivalence unverified | deps;equivalence | audit_functions.py | body-sim=0.89 | FQ-audit-2026-12-07 | unknown |
 | Q2958 | tabIdentity | DONE | src/zen/sync/ZenSpacesSyncModel.sys.mjs | 371 | mjs | 34 | no | no | no | no | unknown | unit+edge+behavioral+security | low | medium | no | - | - | rewritten-rust/src/zen/sync/model.rs:927 | rewritten-rust/src/zen/sync/model.rs:927 | measured | canonical-name-match; equivalence unverified | deps;equivalence | audit_functions.py | body-sim=0.66 | FQ-audit-2026-12-07 | unknown |
 | Q2959 | childSequence | DONE | src/zen/sync/ZenSpacesSyncModel.sys.mjs | 414 | mjs | 55 | no | no | no | no | unknown | unit+edge+behavioral+security | low | medium | no | - | - | rewritten-rust/src/zen/sync/model.rs:820 | rewritten-rust/src/zen/sync/model.rs:820 | measured | canonical-name-match; equivalence unverified | deps;equivalence | audit_functions.py | body-sim=0.64 | FQ-audit-2026-12-07 | unknown |
-| Q2960 | push | DONE | src/zen/sync/ZenSpacesSyncModel.sys.mjs | 417 | mjs | 6 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/host/spaces.rs:322 | rewritten-rust/src/host/spaces.rs:322 | measured | canonical-name-match; equivalence unverified | deps;equivalence | audit_functions.py | body-sim=0.36 | FQ-audit-2026-12-07 | unknown |
+| Q2960 | push | DONE | src/zen/sync/ZenSpacesSyncModel.sys.mjs | 417 | mjs | 6 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/host/library_sections.rs:129 | rewritten-rust/src/host/library_sections.rs:129 | measured | canonical-name-match; equivalence unverified | deps;equivalence | audit_functions.py | body-sim=0.36 | FQ-audit-2026-12-07 | unknown |
 | Q2961 | scopeChildFolder | DONE | src/zen/sync/ZenSpacesSyncModel.sys.mjs | 479 | mjs | 17 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/sync/model.rs:894 | rewritten-rust/src/zen/sync/model.rs:894 | measured | canonical-name-match; equivalence unverified | deps;equivalence | audit_functions.py | body-sim=0.63 | FQ-audit-2026-12-07 | unknown |
 | Q2962 | projectionContext | DONE | src/zen/sync/ZenSpacesSyncModel.sys.mjs | 504 | mjs | 54 | no | no | no | no | unknown | unit+edge+behavioral+security | low | medium | no | - | - | rewritten-rust/src/zen/sync/model.rs:984 | rewritten-rust/src/zen/sync/model.rs:984 | measured | canonical-name-match; equivalence unverified | deps;equivalence | audit_functions.py | body-sim=0.70 | FQ-audit-2026-12-07 | unknown |
 | Q2963 | folderOf | DONE | src/zen/sync/ZenSpacesSyncModel.sys.mjs | 536 | mjs | 9 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/sync/model.rs:1195 | rewritten-rust/src/zen/sync/model.rs:1195 | measured | canonical-name-match; equivalence unverified | deps;equivalence | audit_functions.py | body-sim=0.51 | FQ-audit-2026-12-07 | unknown |
@@ -2883,6 +2883,28 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | schedule | schedule | rewritten-rust/src/host/clock.rs | 61 | 6 | - |
 | cancel | cancel | rewritten-rust/src/host/clock.rs | 70 | 3 | cancel |
 | advance | advance | rewritten-rust/src/host/clock.rs | 80 | 17 | - |
+| eq | eq | rewritten-rust/src/host/library_sections.rs | 68 | 3 | - |
+| partial_cmp | partial_cmp | rewritten-rust/src/host/library_sections.rs | 76 | 3 | - |
+| cmp | cmp | rewritten-rust/src/host/library_sections.rs | 82 | 3 | - |
+| new | new | rewritten-rust/src/host/library_sections.rs | 114 | 3 | - |
+| actions | actions | rewritten-rust/src/host/library_sections.rs | 120 | 3 | actions |
+| clear | clear | rewritten-rust/src/host/library_sections.rs | 125 | 3 | clear |
+| push | push | rewritten-rust/src/host/library_sections.rs | 129 | 3 | push |
+| request_update_seam | request_update_seam | rewritten-rust/src/host/library_sections.rs | 136 | 3 | - |
+| fetch_seam | fetch_seam | rewritten-rust/src/host/library_sections.rs | 143 | 3 | - |
+| new | new | rewritten-rust/src/host/library_sections.rs | 164 | 3 | - |
+| record_start_of_day | record_start_of_day | rewritten-rust/src/host/library_sections.rs | 171 | 3 | - |
+| record_relative_day_format | record_relative_day_format | rewritten-rust/src/host/library_sections.rs | 179 | 4 | - |
+| record_date_format | record_date_format | rewritten-rust/src/host/library_sections.rs | 185 | 3 | - |
+| start_of_day_seam | start_of_day_seam | rewritten-rust/src/host/library_sections.rs | 194 | 3 | - |
+| relative_day_format_seam | relative_day_format_seam | rewritten-rust/src/host/library_sections.rs | 203 | 8 | - |
+| date_format_seam | date_format_seam | rewritten-rust/src/host/library_sections.rs | 215 | 3 | - |
+| new | new | rewritten-rust/src/host/library_sections.rs | 251 | 3 | - |
+| record_download | record_download | rewritten-rust/src/host/library_sections.rs | 256 | 3 | - |
+| file_name_seam | file_name_seam | rewritten-rust/src/host/library_sections.rs | 266 | 8 | - |
+| end_time_of | end_time_of | rewritten-rust/src/host/library_sections.rs | 280 | 3 | - |
+| source_url_of | source_url_of | rewritten-rust/src/host/library_sections.rs | 287 | 3 | - |
+| file_type_seam | file_type_seam | rewritten-rust/src/host/library_sections.rs | 299 | 3 | - |
 | extract | extract | rewritten-rust/src/host/migration_items.rs | 80 | 60 | - |
 | to_convert_item | to_convert_item | rewritten-rust/src/host/migration_items.rs | 144 | 11 | - |
 | js_truthy | js_truthy | rewritten-rust/src/host/migration_items.rs | 159 | 10 | - |
