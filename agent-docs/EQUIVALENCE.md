@@ -2911,6 +2911,49 @@ ready); бин 1259->1286. Целевой прогон: 1286/1286 match
 b333 — 42/42) закреплены в доках портов; js_origin трассы
 несут их. Маршрут: hand-fixture.
 
+## Срез 68 (INTEGRATION-94): семья ZenSpacesSync слайс 3 — pure-предикат кластер ZenSpacesSyncModel (Q2951 builtinIdForGuid + Q2956 isTabRecordMaterial + Q2957 isSyncableTab + Q2958 tabIdentity)
+
+Третий слайс семьи ZenSpacesSync: ЧЕТЫРЕ PURE-порта над
+трассовыми фактами (zero-leg форма — expected несёт только
+result). Новизна слайса — ПЕРВЫЙ типизированный struct в
+трассах: TabData едет ПОЛНОЙ ячейкой (serde-структа не
+несёт field-defaults, lib заморожен — нейтральные заполнители
+false/0/[] едут и в JS-пробу, и в трассу — оракул видит
+те же факты). Модельный инстанс живёт на NON-EXISTENT пути
+(данные по умолчанию — предикаты состояния модели не
+читают; флаг sync_normal_tabs едет через pub-поле под
+Q2957). Wire-кодинг — продолжение wirings/sync.rs; новые
+dispatch-арма: четыре (430 named; серийный счётчик 429).
+Семья ОТКРЫТА (остаток 43 порта).
+
+Записаны квирки (НЕ починены): Q2951 — typeof-гейт
+TYPE-SYSTEM-side (домен &str); пустой остаток Number('') = 0
+ломает >0; хвостовой мусор Number('12abc') = NaN;
+десятичные/переполнение ломают parse-side; Q2956 — JS читает
+camel-поля нативно, port-геттеры сливают snake||camel
+(dual-form accommodation — snake-only ячейка далась бы
+дивергенцией: ЗАПИСАНО, исключено); null-гейт tabData
+TYPE-SYSTEM-side; пустой zenSyncId falsy == !is_empty;
+Q2957 — lazy.syncNormalTabs HOST-RESOLVED через pub-поле
+модели; Q2958 — index 0-falsy едет через entries.length
+(последняя запись); title ??= nullish против port-side
+is_empty() — дивергентный край (initial-title '' при
+установленном entry-title) ЗАПИСАН, исключён — ячейка
+pinned_blank_initial несёт NON-nullish замороженный title
+(обе стороны держат его); initial-геттер сливает три формы
+поля; fallback entries[index]||entries[0]; icon-цепь
+static?image:(initial?.image||image) + syncableIconUrl
+(ветка moz-remote-image избежана — XPCOM).
+
+Тридцать ячеек (8 guid + 7 material + 6 syncable + 9
+identity); бин 1286->1316. Целевой прогон: 1316/1316 match
+(2/2) — чисто после двух правок на этапах патча (E0594 mut
+на wire и лид «+» в doc-комментарии — до прогонов). JS-тела
+сверены с оригиналом (диапазоны :250-258 / :354-362 /
+:364-369 / :371-404; оракул read-only). Свидетели пробы
+b94 (30/30) несутся в js_origin трасс. Путь записи —
+hand-fixture.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -4032,6 +4075,14 @@ b333 — 42/42) закреплены в доках портов; js_origin тр�
 | sync_model_applied_stamp_now_skew | sync_model_applied_stamp_now | hand-fixture | match |
 | sync_model_applied_stamp_now_window_closed | sync_model_applied_stamp_now | hand-fixture | match |
 | sync_model_applied_stamp_now_zero_gen | sync_model_applied_stamp_now | hand-fixture | match |
+| sync_model_builtin_id_for_guid_empty | sync_model_builtin_id_for_guid | hand-fixture | match |
+| sync_model_builtin_id_for_guid_empty_rest | sync_model_builtin_id_for_guid | hand-fixture | match |
+| sync_model_builtin_id_for_guid_max | sync_model_builtin_id_for_guid | hand-fixture | match |
+| sync_model_builtin_id_for_guid_no_prefix | sync_model_builtin_id_for_guid | hand-fixture | match |
+| sync_model_builtin_id_for_guid_one | sync_model_builtin_id_for_guid | hand-fixture | match |
+| sync_model_builtin_id_for_guid_over_max | sync_model_builtin_id_for_guid | hand-fixture | match |
+| sync_model_builtin_id_for_guid_trailing_garbage | sync_model_builtin_id_for_guid | hand-fixture | match |
+| sync_model_builtin_id_for_guid_zero | sync_model_builtin_id_for_guid | hand-fixture | match |
 | sync_model_canonical_json_array_order | sync_model_canonical_json | hand-fixture | match |
 | sync_model_canonical_json_empty_object | sync_model_canonical_json | hand-fixture | match |
 | sync_model_canonical_json_integer_like_keys | sync_model_canonical_json | hand-fixture | match |
@@ -4044,6 +4095,19 @@ b333 — 42/42) закреплены в доках портов; js_origin тр�
 | sync_model_current_stamp_resolver_once_none | sync_model_current_stamp | hand-fixture | match |
 | sync_model_current_stamp_value | sync_model_current_stamp | hand-fixture | match |
 | sync_model_current_stamp_zero | sync_model_current_stamp | hand-fixture | match |
+| sync_model_is_syncable_tab_essential | sync_model_is_syncable_tab | hand-fixture | match |
+| sync_model_is_syncable_tab_material_gate | sync_model_is_syncable_tab | hand-fixture | match |
+| sync_model_is_syncable_tab_normal_tabs_flag | sync_model_is_syncable_tab | hand-fixture | match |
+| sync_model_is_syncable_tab_pinned | sync_model_is_syncable_tab | hand-fixture | match |
+| sync_model_is_syncable_tab_pinned_and_essential | sync_model_is_syncable_tab | hand-fixture | match |
+| sync_model_is_syncable_tab_plain_rejected | sync_model_is_syncable_tab | hand-fixture | match |
+| sync_model_is_tab_record_material_dual_forms | sync_model_is_tab_record_material | hand-fixture | match |
+| sync_model_is_tab_record_material_full | sync_model_is_tab_record_material | hand-fixture | match |
+| sync_model_is_tab_record_material_id_absent | sync_model_is_tab_record_material | hand-fixture | match |
+| sync_model_is_tab_record_material_id_empty | sync_model_is_tab_record_material | hand-fixture | match |
+| sync_model_is_tab_record_material_is_empty | sync_model_is_tab_record_material | hand-fixture | match |
+| sync_model_is_tab_record_material_is_glance | sync_model_is_tab_record_material | hand-fixture | match |
+| sync_model_is_tab_record_material_live_folder | sync_model_is_tab_record_material | hand-fixture | match |
 | sync_model_record_digest_layout_null | sync_model_record_digest | hand-fixture | match |
 | sync_model_record_digest_space | sync_model_record_digest | hand-fixture | match |
 | sync_model_record_digest_tab_empty | sync_model_record_digest | hand-fixture | match |
@@ -4070,6 +4134,15 @@ b333 — 42/42) закреплены в доках портов; js_origin тр�
 | sync_model_syncable_icon_url_moz_remote_data | sync_model_syncable_icon_url | hand-fixture | match |
 | sync_model_syncable_icon_url_moz_remote_https | sync_model_syncable_icon_url | hand-fixture | match |
 | sync_model_syncable_icon_url_no_url_param | sync_model_syncable_icon_url | hand-fixture | match |
+| sync_model_tab_identity_all_blank_null | sync_model_tab_identity | hand-fixture | match |
+| sync_model_tab_identity_entries_fallback | sync_model_tab_identity | hand-fixture | match |
+| sync_model_tab_identity_essential_frozen_resource | sync_model_tab_identity | hand-fixture | match |
+| sync_model_tab_identity_index_zero_last | sync_model_tab_identity | hand-fixture | match |
+| sync_model_tab_identity_initial_image_fallback | sync_model_tab_identity | hand-fixture | match |
+| sync_model_tab_identity_pinned_blank_initial | sync_model_tab_identity | hand-fixture | match |
+| sync_model_tab_identity_pinned_frozen | sync_model_tab_identity | hand-fixture | match |
+| sync_model_tab_identity_remote_icon_dropped | sync_model_tab_identity | hand-fixture | match |
+| sync_model_tab_identity_static_icon | sync_model_tab_identity | hand-fixture | match |
 | toggle_tab_hidden_fixup | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_guard | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_hide | toggle_tab_hidden | hand-fixture | match |
@@ -4200,4 +4273,4 @@ b333 — 42/42) закреплены в доках портов; js_origin тр�
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1286; divergence 0; unsupported 0; total 1286
+summary: match 1316; divergence 0; unsupported 0; total 1316

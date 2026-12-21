@@ -1,0 +1,42 @@
+{
+  "scenario": "sync_model_tab_identity_index_zero_last",
+  "port": "sync_model_tab_identity",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:371-404 (Q2958 — tabIdentity: the pinned/essential freeze reads _zenPinnedInitialState (the port getter merges the three field forms — accommodation); the index 0-falsy rides entries.length (the index_zero_last cell — the last entry); the entries[index]||entries[0] fallback; the title ??= nullish vs the port is_empty() — the divergent edge (an initial title '' with a set entry title) RECORDED, excluded — the pinned_blank_initial cell rides the NON-nullish frozen title (both sides keep it); the icon chain static?image:(initial?.image||image) + syncableIconUrl :83-98 (the moz-remote-image branch avoided — XPCOM); the blank url returns null (the all_blank_null cell); the FULL-cell form (the neutral fills ride the JS probe too))",
+  "facts": {},
+  "call": {
+    "tab_data": {
+      "entries": [
+        {
+          "url": "https://a",
+          "title": "A"
+        },
+        {
+          "url": "https://b",
+          "title": "B"
+        }
+      ],
+      "index": 0,
+      "zenIsEmpty": false,
+      "zenIsGlance": false,
+      "pinned": false,
+      "zenEssential": false,
+      "zenHasStaticIcon": false,
+      "zenDefaultUserContextId": false,
+      "zen_is_empty": false,
+      "zen_is_glance": false,
+      "zen_essential": false,
+      "zen_has_static_icon": false,
+      "zen_default_user_context_id": false,
+      "userContextId": 0,
+      "user_context_id": 0
+    }
+  },
+  "expected": {
+    "result": {
+      "url": "https://b",
+      "title": "B",
+      "icon": ""
+    }
+  }
+}

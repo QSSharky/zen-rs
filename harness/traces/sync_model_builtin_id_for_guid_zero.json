@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_model_builtin_id_for_guid_zero",
+  "port": "sync_model_builtin_id_for_guid",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:250-258 (Q2951 — builtinIdForGuid: the typeof-string guard is TYPE-SYSTEM-side (the Rust &str domain — N/A); the prefix gate + the Number(rest) + the isSafeInteger + the >0 and <=BUILTIN_CONTAINER_MAX (4) range — constants VERBATIM; QUIRKS (probe b94 — 30/30): empty rest Number('') = 0 fails >0; trailing garbage Number('12abc') = NaN; decimals/overflow fail the parse side; the null result convention)",
+  "facts": {},
+  "call": {
+    "guid": "builtin-0"
+  },
+  "expected": {
+    "result": null
+  }
+}

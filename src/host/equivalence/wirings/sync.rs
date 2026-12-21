@@ -14,8 +14,8 @@
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::sync::model::{
-    applied_stamp_now, canonical_json, current_stamp, record_digest, sidebar_ready, sorted_clone,
-    sync_log, syncable_icon_url,
+    applied_stamp_now, builtin_id_for_guid, canonical_json, current_stamp, record_digest,
+    sidebar_ready, sorted_clone, sync_log, syncable_icon_url, TabData, ZenSpacesSyncModel,
 };
 
 /// The Q2942 syncableIconUrl wiring — the falsy guard (the JS
@@ -192,5 +192,95 @@ pub(in crate::host::equivalence) fn wire_sync_model_sidebar_ready(spec: &TraceSp
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, actual),
         compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2951 builtinIdForGuid wiring — the FREE port mirror
+/// (the &self method delegates to it): the prefix gate + the
+/// parse + the >0 and <=BUILTIN_CONTAINER_MAX range (the
+/// constants VERBATIM); the typeof-string guard is
+/// TYPE-SYSTEM-side (the &str domain). PURE — the zero-leg
+/// form; the null result convention.
+pub(in crate::host::equivalence) fn wire_sync_model_builtin_id_for_guid(
+    spec: &TraceSpec,
+) -> Verdict {
+    let guid: String = serde_json::from_value(spec.call["guid"].clone())
+        .expect("the builtin_id_for_guid trace carries the guid");
+    let answer = builtin_id_for_guid(&guid);
+    let actual = match answer {
+        Some(id) => serde_json::json!(id),
+        None => serde_json::Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2956 isTabRecordMaterial wiring — the material gate
+/// over the tab_data fact (the camel-native cells; the port
+/// getters merge the dual forms — the matching-forms
+/// accommodation, RECORDED). The model instance is
+/// constructed over a NON-EXISTENT path (the data default —
+/// the predicate reads no state beyond the tab_data
+/// argument). PURE — the zero-leg form.
+pub(in crate::host::equivalence) fn wire_sync_model_is_tab_record_material(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tab_data: TabData = serde_json::from_value(spec.call["tab_data"].clone())
+        .expect("the is_tab_record_material trace carries the tab_data");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b94-trace.json");
+    let answer = model.is_tab_record_material(&tab_data);
+    let actual = serde_json::json!(answer);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2957 isSyncableTab wiring — the material gate + the
+/// pinned/essential/sync-normal-tabs disjunction. The
+/// lazy.syncNormalTabs ambient is HOST-RESOLVED — the
+/// sync_normal_tabs fact rides the pub model field. The
+/// model instance is constructed over a NON-EXISTENT path
+/// (the data default). PURE — the zero-leg form.
+pub(in crate::host::equivalence) fn wire_sync_model_is_syncable_tab(spec: &TraceSpec) -> Verdict {
+    let tab_data: TabData = serde_json::from_value(spec.call["tab_data"].clone())
+        .expect("the is_syncable_tab trace carries the tab_data");
+    let sync_normal_tabs: bool = serde_json::from_value(spec.call["sync_normal_tabs"].clone())
+        .expect("the is_syncable_tab trace carries the sync_normal_tabs flag");
+    let mut model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b94-trace.json");
+    model.sync_normal_tabs = sync_normal_tabs;
+    let answer = model.is_syncable_tab(&tab_data);
+    let actual = serde_json::json!(answer);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2958 tabIdentity wiring — the pinned/essential freeze
+/// plus the entries fallback plus the icon chain (the
+/// syncableIconUrl rides inside the port). The TabIdentity
+/// struct has no serde derive — the JSON rides the manual
+/// field form. The model instance is constructed over a
+/// NON-EXISTENT path (the data default). PURE — the zero-leg
+/// form; the null result convention.
+pub(in crate::host::equivalence) fn wire_sync_model_tab_identity(spec: &TraceSpec) -> Verdict {
+    let tab_data: TabData = serde_json::from_value(spec.call["tab_data"].clone())
+        .expect("the tab_identity trace carries the tab_data");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b94-trace.json");
+    let answer = model.tab_identity(&tab_data);
+    let actual = match answer {
+        Some(identity) => serde_json::json!({
+            "url": identity.url,
+            "title": identity.title,
+            "icon": identity.icon,
+        }),
+        None => serde_json::Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
     ]))
 }

@@ -4774,10 +4774,78 @@ JS-тела сверены с оригиналом (диапазоны :38-43 / 
 L/S/A/R (проба b333 — 42/42) закреплены в доках портов;
 трассы несут их. Маршрут записи — hand-fixture.
 
-Дальше — INTEGRATION-94: слайс 3 семьи ZenSpacesSync —
-record-аксессоры и трекинг изменений (Q2973/Q2974/Q2975/
-Q2976 + Q2978/Q2979/Q2980/Q2981 — 8 портов над
-projections-фактом; JS-оригиналы те же три файла).
+Слой 4 — слайс 3 семьи ZenSpacesSync (2026-12-22,
+INTEGRATION-94): pure-предикат кластер
+ZenSpacesSyncModel.sys.mjs — builtinIdForGuid Q2951 +
+isTabRecordMaterial Q2956 + isSyncableTab Q2957 +
+tabIdentity Q2958. ЧЕТЫРЕ PURE-порта над трассовыми
+фактами (zero-leg форма — expected несёт только result).
+План b93-указателя (record-аксессоры) отодвинут:
+mock-sidebar + SystemTime + projections-машина — тяжёлая
+зона; вместо них закрыт самый чистый приводимый набор.
+Новизна слайса — ПЕРВЫЙ типизированный struct в трассах:
+TabData едет полной ячейкой (serde-структа не несёт
+field-defaults, lib заморожен — нейтральные заполнители
+false/0/[] едут и в JS-пробу, и в трассу). Модельный
+инстанс живёт на NON-EXISTENT пути (данные по умолчанию —
+предикаты состояния модели не читают; флаг sync_normal_tabs
+едет через pub-поле под Q2957). Wire-кодинг — продолжение
+wirings/sync.rs; четыре dispatch-арма (430 named;
+серийный счётчик 429). Семья ОТКРЫТА (остаток 43 порта).
+
+Срез: Q2951 — typeof-гейт TYPE-SYSTEM-side (домен &str);
+пустой остаток Number('') = 0 ломает >0; хвостовой мусор
+Number('12abc') = NaN; десятичные/переполнение ломают
+parse-side; конвенция null-результата. Q2956 — JS читает
+camel-поля нативно, port-геттеры сливают snake||camel
+(dual-form accommodation — snake-only ячейка дала бы
+дивергенцию: ЗАПИСАНО, исключено); null-гейт tabData
+TYPE-SYSTEM-side; пустой zenSyncId falsy == !is_empty;
+ячейка dual_forms — свидетель слияния совпадающих форм.
+Q2957 — lazy.syncNormalTabs HOST-RESOLVED через pub-поле
+модели; material-гейт срабатывает первым. Q2958 — index
+0-falsy едет через entries.length (последняя запись);
+title ??= nullish против port-side is_empty() —
+дивергентный край (initial-title '' при установленном
+entry-title) ЗАПИСАН, исключён — ячейка
+pinned_blank_initial несёт NON-nullish замороженный title
+(обе стороны держат его); initial-геттер сливает три формы
+поля; fallback entries[index]||entries[0]; icon-цепь
+static?image:(initial?.image||image) + syncableIconUrl
+(ветка moz-remote-image избежана — XPCOM).
+
+Тридцать ячеек (8 guid + 7 material + 6 syncable + 9
+identity); бин 1286->1316. Целевой прогон 1316/1316 match
+(2/2) — чисто после двух правок этапа патча (E0594 mut на
+wire и лид «+» в doc-комментарии — до прогонов); сьёт —
+11970/0; дельта к b93 нулевая (трассы не плодят тест-
+функций); пул бинов 1432. cp-числитель добавил
+четыре wire-имени (2419+4=2423); замер 91.26% — отметка
+девяносто одна выдержана девятый раз подряд. Метки
+очереди: DONE 1469, NOT_STARTED 1364 — регенерация дала
+md5 55db31ac — движение сдвигом строк и четырьмя новыми
+wire-именами; флипов ноль. dispatch-реестр: 430 named-армов (серийный
+429 — сдвиг минус-один прежний); use-блок — 430 имени
+(426+4).
+
+Покрытие семьи: 12 из 55 DONE-портов замкнуты; остаток —
+GUID-кластер Q2950/Q2952-Q2955 (data-Mutex + save_data +
+Uuid-ветка), projection-внутренности Q2959-Q2971
+(приватная зона + замыкания), record-аксессоры
+Q2973-Q2976, трекинг изменений Q2978-Q2981 (mock-sidebar
+и SystemTime), ops-кластер Q2895-Q2914 и applier
+Q2917/Q2918/Q2939/Q2940 — кандидаты следующих слайсов.
+
+Оригиналы сверены с оракулом (диапазоны :250-258 /
+:354-362 / :364-369 / :371-404; оракул read-only).
+Свидетели пробы b94 (30/30) несутся в js_origin трасс.
+Путь записи — hand-fixture.
+
+Дальше — INTEGRATION-95: слайс 4 семьи ZenSpacesSync —
+record-аксессоры (Q2973 digest_all, Q2974 get_all_record_ids,
+Q2975 item_exists, Q2976 project_record — над
+projections-фактом с инъекцией identities в pub-поле
+модели; JS-оригиналы те же файлы).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

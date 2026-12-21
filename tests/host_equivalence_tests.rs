@@ -597,6 +597,17 @@ fn recorded_traces_all_match() {
     // legs; the gen write witness rides the gen:<value> leg —
     // the expected side is verified against the
     // ZenSpacesSyncModel.sys.mjs bodies and the port mirrors) +
+    // the INTEGRATION-94
+    // sync fixture x30 — the third slice of the ZenSpacesSync
+    // family (the pure-predicate cluster: builtinIdForGuid
+    // Q2951 + isTabRecordMaterial Q2956 + isSyncableTab Q2957 +
+    // tabIdentity Q2958 — ALL FOUR PURE over the trace facts,
+    // the zero-leg form; the dual-form accommodation and the
+    // title ??= divergent edge are RECORDED — the cells ride
+    // the matching domain; the model instance rides a
+    // NON-EXISTENT path (the data default) — the expected side
+    // is verified against the ZenSpacesSyncModel.sys.mjs
+    // bodies and the port mirrors) +
     // the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
@@ -620,8 +631,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1286,
-        "the recorded slice covers one thousand two hundred eighty-six scenarios"
+        1316,
+        "the recorded slice covers one thousand three hundred sixteen scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -644,7 +655,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1286; divergence 0; unsupported 0; total 1286"),
+        report.contains("summary: match 1316; divergence 0; unsupported 0; total 1316"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,30 @@
+{
+  "scenario": "sync_model_is_tab_record_material_is_empty",
+  "port": "sync_model_is_tab_record_material",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:354-362 (Q2956 — isTabRecordMaterial: the tabData && null guard is TYPE-SYSTEM-side (the trace always carries the object); the JS reads the camel fields natively — the cells ride the camel domain; the port getters merge snake||camel (the dual-form accommodation — a snake-only cell would diverge: RECORDED, excluded); the dual_forms cell witnesses the matching-forms merge; empty zenSyncId falsy == !is_empty; the FULL-cell form (the serde struct has no field defaults — lib frozen — the neutral fills ride the JS probe too); the result bool)",
+  "facts": {},
+  "call": {
+    "tab_data": {
+      "zenSyncId": "sync-1",
+      "zenIsEmpty": true,
+      "zenIsGlance": false,
+      "pinned": false,
+      "zenEssential": false,
+      "zenHasStaticIcon": false,
+      "zenDefaultUserContextId": false,
+      "zen_is_empty": false,
+      "zen_is_glance": false,
+      "zen_essential": false,
+      "zen_has_static_icon": false,
+      "zen_default_user_context_id": false,
+      "userContextId": 0,
+      "user_context_id": 0,
+      "entries": [],
+      "index": 0
+    }
+  },
+  "expected": {
+    "result": false
+  }
+}

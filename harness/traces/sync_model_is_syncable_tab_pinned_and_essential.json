@@ -1,0 +1,31 @@
+{
+  "scenario": "sync_model_is_syncable_tab_pinned_and_essential",
+  "port": "sync_model_is_syncable_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:364-369 (Q2957 — isSyncableTab: the material gate fires first (the material_gate cell); lazy.syncNormalTabs is HOST-RESOLVED — the sync_normal_tabs fact rides the pub model field; !!pinned/!!zenEssential truthiness == the bool domain; the FULL-cell form (the neutral fills ride the JS probe too); the result bool)",
+  "facts": {},
+  "call": {
+    "tab_data": {
+      "zenSyncId": "s6",
+      "pinned": true,
+      "zenEssential": true,
+      "zenIsEmpty": false,
+      "zenIsGlance": false,
+      "zenHasStaticIcon": false,
+      "zenDefaultUserContextId": false,
+      "zen_is_empty": false,
+      "zen_is_glance": false,
+      "zen_essential": false,
+      "zen_has_static_icon": false,
+      "zen_default_user_context_id": false,
+      "userContextId": 0,
+      "user_context_id": 0,
+      "entries": [],
+      "index": 0
+    },
+    "sync_normal_tabs": false
+  },
+  "expected": {
+    "result": true
+  }
+}
