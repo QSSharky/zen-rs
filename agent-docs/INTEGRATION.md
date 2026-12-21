@@ -428,6 +428,40 @@ E-фиксов не было. QUEUE: 0 флипов (DONE 1469); +23/-17 invento
 tool-вывод, все 6 имён проверены в очереди. md5 56c3b710 (audit
 x2 стабилен). Suite ожидание: 11842/0, bins 1423.
 
+Слой 3 DOM-группа 3 (2026-12-21, INTEGRATION-12 — СОБЫТИЯ):
+продление dom_facts.rs — 2 новых action-варианта + 4 шва:
+- AddEventListener{target, name, listener: Option<u64>} — ДВЕ
+  формы: THREE-arg (u64,&str,u64) target/name/LISTENER-handle
+  (zen_folder.rs:842/:845 — JS addEventListener(name, this));
+  TWO-arg (u64,&str) — listener host-wired lambda (manager_
+  lifecycle.rs:1203/:1458 — B224 close-detached; logged
+  listener None);
+- DispatchEvent{handle, event_type, bubbles} — (u64,&str,bool)
+  (manager_lifecycle.rs:1511/:1540 — «GlanceOpen», true);
+  no-handle (&str)-форма marketplace.rs:71/:329 — ЗАПИСАНА как
+  отдельный домен;
+- set_attribute_flag_seam (u64,&str,bool) — ОБНАРУЖЕНО на
+  пре-скане: manager_lifecycle.rs x5 — JS «setAttribute("has-
+  finished-animation", true)» VERBATIM bool -> ТОТ ЖЕ
+  SetAttribute action с JS DOM String()-коэрцией («true»/
+  «false» — DOM-семантика зеркалена, НЕ квирк-фикс);
+- typed-event prevent_default формы (about/update_ops.rs Fn(&mut
+  E); sections/spaces.rs FnOnce()) — слой 3 core event-object
+  домен, ЗАПИСАН в отдельную группу позже.
+Тесты: host_dom_facts_tests +4 = 22/22 (listener-handles + bare
+B224, dispatch bubbles, flag-коэрция true/false, END-TO-END
+init_event_listeners — 10 args: 11 window-вызовов VERBATIM ORDER
++ bind ONCE (тот же handle 1005 к ОБЕМ element-регистрациям) +
+promise_initialized_then Box-каптур + B150 FIRE-нога (dragstart
+при fire — registered-not-run до fire); 'static-констракт
+container-шва = test-local collector (harness-роль)). Фиксы по
+пути: E0716 (actions()-временный -> bind-first, класс E0597/B408)
++ стаб-несогласованность (bind_cancel_popup_timer |_m| 2000 ->
+|manager| manager+2000 — ожидание 2005). QUEUE: 0 флипов (DONE
+1469); +27/-23 inventory (4 новых шва — все проверены поштучно +
+перенумерации + шапка) — легитимный tool-вывод. md5 2b96c3a7
+(audit x2 стабилен). Suite ожидание: 11846/0, bins 1423.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -62,6 +62,30 @@
 //! space_element.rs:701 `set_property: impl FnMut(&str, &str)`)
 //! are the SEPARATE key domains — RECORDED, not served here.
 //!
+//! DOM GROUP 3 (INTEGRATION-12 — the EVENT legs):
+//! `add_event_listener: impl Fn(u64, &str, u64)` — the target,
+//! the event name and the LISTENER handle (folders/zen_folder.rs:
+//! 842/:845 — the JS `window.addEventListener("TabGrouped",
+//! this)` domain) AND the TWO-arg shape `impl Fn(u64, &str)` —
+//! the listener is the HOST-WIRED lambda (glance/
+//! manager_lifecycle.rs:1203/:1458 — the B224 close-detached
+//! delegation; the logged listener rides None);
+//! `dispatch_event: impl Fn(u64, &str, bool)` — the handle, the
+//! event type and the bubbles flag (manager_lifecycle.rs:1511/
+//! :1540 — `dispatch_event(current_tab, "GlanceOpen", true)`);
+//! the no-handle `impl FnOnce(&str)` shape (mods/marketplace.rs:
+//! 71/:329) is the SEPARATE domain — RECORDED, not served. The
+//! typed-event `prevent_default` shapes (about/update_ops.rs:76/
+//! :198 — `Fn(&mut E)`; library/sections/spaces.rs:904,
+//! gradient_generator.rs:549 — `FnOnce()`) are the layer-3-core
+//! event-object domain — RECORDED for a later group.
+//! The set_attribute BOOL form (manager_lifecycle.rs:136/:204/
+//! :930/:1507/:1561 — the JS `setAttribute("has-finished-
+//! animation", true)` VERBATIM bool) rides
+//! `set_attribute_flag_seam` -> the SAME SetAttribute action with
+//! the JS DOM String() coercion ("true"/"false" — the DOM
+//! semantics mirrored, NOT a quirk fixed).
+//!
 //! The STYLE SPLIT follows the family canon (the E0599 lesson —
 //! never mix the two styles within one type): `ElementFacts` =
 //! plain BTreeMap tables + `&mut self` recorders (the facts are
@@ -207,6 +231,21 @@ pub enum ElementAction {
         name: String,
         value: String,
     },
+    /// The `target.addEventListener(name, listener)` leg (the
+    /// GROUP 3 domain — the listener handle rides; `None` = the
+    /// B224 host-wired lambda shape, the TWO-arg port domain).
+    AddEventListener {
+        target: u64,
+        name: String,
+        listener: Option<u64>,
+    },
+    /// The `element.dispatchEvent(new CustomEvent(type,
+    /// {bubbles}))` leg (the bubbles flag rides).
+    DispatchEvent {
+        handle: u64,
+        event_type: String,
+        bubbles: bool,
+    },
 }
 
 /// The element-write ambient log (the RefCell — every seam closure
@@ -320,6 +359,70 @@ impl ElementLog {
                 handle,
                 name: name.to_string(),
                 value,
+            })
+        }
+    }
+
+    /// The `add_event_listener` seam — the THREE-arg shape
+    /// (`impl Fn(u64, &str, u64)`; folders/zen_folder.rs:842/
+    /// :845 — the target, the event name and the LISTENER handle;
+    /// the JS `addEventListener(name, this)` domain).
+    #[must_use = "the seam closure"]
+    pub fn add_event_listener_seam(&self) -> impl Fn(u64, &str, u64) + '_ {
+        |target, name, listener| {
+            self.push_action(ElementAction::AddEventListener {
+                target,
+                name: name.to_string(),
+                listener: Some(listener),
+            })
+        }
+    }
+
+    /// The `add_event_listener` seam — the TWO-arg shape
+    /// (`impl Fn(u64, &str)`; glance/manager_lifecycle.rs:1203/
+    /// :1458 — the listener is the HOST-WIRED lambda, the B224
+    /// close-detached delegation; the logged listener rides
+    /// None).
+    #[must_use = "the seam closure"]
+    pub fn add_event_listener_bare_seam(&self) -> impl Fn(u64, &str) + '_ {
+        |target, name| {
+            self.push_action(ElementAction::AddEventListener {
+                target,
+                name: name.to_string(),
+                listener: None,
+            })
+        }
+    }
+
+    /// The `dispatch_event` seam (the `impl Fn(u64, &str, bool)`
+    /// shape — the handle, the event type and the bubbles flag;
+    /// manager_lifecycle.rs:1511/:1540).
+    #[must_use = "the seam closure"]
+    pub fn dispatch_event_seam(&self) -> impl Fn(u64, &str, bool) + '_ {
+        |handle, event_type, bubbles| {
+            self.push_action(ElementAction::DispatchEvent {
+                handle,
+                event_type: event_type.to_string(),
+                bubbles,
+            })
+        }
+    }
+
+    /// The `set_attribute` seam — the BOOL form
+    /// (`impl Fn(u64, &str, bool)`; glance/manager_lifecycle.rs:
+    /// 136/:204/:930/:1507/:1561 — the JS `setAttribute(name,
+    /// true)` VERBATIM bool). The logged value rides the JS DOM
+    /// String() coercion ("true"/"false") — the DOM semantics
+    /// mirrored, NOT a quirk fixed; the SAME SetAttribute action
+    /// as the Option-value shape.
+    #[must_use = "the seam closure"]
+    pub fn set_attribute_flag_seam(&self) -> impl Fn(u64, &str, bool) + '_ {
+        |handle, name, on| {
+            let coerced = if on { "true" } else { "false" };
+            self.push_action(ElementAction::SetAttribute {
+                handle,
+                name: name.to_string(),
+                value: Some(coerced.to_owned()),
             })
         }
     }

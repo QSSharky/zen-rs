@@ -304,6 +304,191 @@ fn mixed_write_order_is_the_observable() {
     ));
 }
 
+// --- B3. DOM GROUP 3 (the event legs) ---------------------------------------
+
+#[test]
+fn add_event_listener_handles_and_bare() {
+    // The TWO shapes: the THREE-arg leg (the listener handle
+    // rides — Some) and the TWO-arg B224 leg (the host-wired
+    // lambda — the logged listener rides None).
+    let log = ElementLog::new();
+    log.add_event_listener_seam()(5, "TabGrouped", 5);
+    log.add_event_listener_bare_seam()(9, "click");
+    assert_eq!(
+        log.actions(),
+        vec![
+            ElementAction::AddEventListener {
+                target: 5,
+                name: "TabGrouped".to_owned(),
+                listener: Some(5),
+            },
+            ElementAction::AddEventListener {
+                target: 9,
+                name: "click".to_owned(),
+                listener: None,
+            },
+        ],
+        "the listener handle rides; the B224 leg None"
+    );
+}
+
+#[test]
+fn dispatch_event_bubbles_log() {
+    // The bubbles flag rides (manager_lifecycle.rs:1540 —
+    // dispatch_event(current_tab, "GlanceOpen", true)).
+    let log = ElementLog::new();
+    log.dispatch_event_seam()(7, "GlanceOpen", true);
+    assert_eq!(
+        log.actions(),
+        vec![ElementAction::DispatchEvent {
+            handle: 7,
+            event_type: "GlanceOpen".to_owned(),
+            bubbles: true,
+        }],
+        "the handle + type + bubbles"
+    );
+}
+
+#[test]
+fn set_attribute_flag_coercion() {
+    // The BOOL form coerces through the JS DOM String()
+    // semantics ("true"/"false") — the SAME SetAttribute action
+    // as the Option-value shape (the DOM semantics mirrored,
+    // NOT a quirk fixed).
+    let log = ElementLog::new();
+    log.set_attribute_flag_seam()(3, "has-finished-animation", true);
+    log.set_attribute_flag_seam()(3, "off-flag", false);
+    assert_eq!(
+        log.actions(),
+        vec![
+            ElementAction::SetAttribute {
+                handle: 3,
+                name: "has-finished-animation".to_owned(),
+                value: Some("true".to_owned()),
+            },
+            ElementAction::SetAttribute {
+                handle: 3,
+                name: "off-flag".to_owned(),
+                value: Some("false".to_owned()),
+            },
+        ],
+        "the String() coercion rides the SAME action"
+    );
+}
+
+#[test]
+fn init_event_listeners_end_to_end() {
+    // The ELEVEN-call witness (folders/zen_folder.rs:841 —
+    // init_event_listeners, the 10-arg too-many precedent): the
+    // window legs ride the ElementLog seam in the VERBATIM
+    // ORDER; the bind ONCE leg — the SAME bound handle travels
+    // to BOTH element registrations; the promise_initialized_
+    // then leg REGISTERS the boxed closure (the B150 convention
+    // — the body runs ONLY at FIRE time: the bind + the
+    // container read + the dragstart registration happen THEN).
+    // The 'static constraint on the container leg (the port
+    // requires Fn + 'static) makes it a test-local collector —
+    // the harness role; the log keeps the 13 immediate legs.
+    use rewritten_rust::zen::folders::init_event_listeners;
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    let log = ElementLog::new();
+    let window_seam = log.add_event_listener_seam();
+    let element_seam = log.add_event_listener_seam();
+    let fired = Rc::new(RefCell::new(Vec::<(u64, String, u64)>::new()));
+    let mut deferred: Option<Box<dyn FnOnce()>> = None;
+    {
+        let f = Rc::clone(&fired);
+        init_event_listeners(
+            5,
+            window_seam,
+            |manager| manager + 1000,
+            |id| match id {
+                "zen-context-menu-new-folder" => 10,
+                "zen-context-menu-new-folder-toolbar" => 11,
+                _ => 0,
+            },
+            element_seam,
+            |_manager| {},
+            |boxed| deferred = Some(boxed),
+            |manager| manager + 2000,
+            || 3000,
+            move |target: u64, name: &str, listener: u64| {
+                f.borrow_mut().push((target, name.to_owned(), listener));
+            },
+        );
+    }
+    assert_eq!(
+        log.actions().len(),
+        13,
+        "the 11 window + 2 element legs registered"
+    );
+    assert!(
+        matches!(
+            log.actions().first(),
+            Some(ElementAction::AddEventListener {
+                target: 5,
+                name,
+                listener: Some(5),
+            }) if name == "TabGrouped"
+        ),
+        "the FIRST window leg — VERBATIM"
+    );
+    let actions = log.actions();
+    let names: Vec<&str> = actions
+        .iter()
+        .take(11)
+        .filter_map(|a| match a {
+            ElementAction::AddEventListener { name, .. } => Some(name.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        names,
+        vec![
+            "TabGrouped",
+            "TabUngrouped",
+            "TabGroupCreate",
+            "TabPinned",
+            "TabUnpinned",
+            "TabGroupExpand",
+            "TabGroupCollapse",
+            "FolderGrouped",
+            "FolderUngrouped",
+            "TabSelect",
+            "TabOpen",
+        ],
+        "the ELEVEN literals VERBATIM, IN ORDER"
+    );
+    assert_eq!(
+        &log.actions()[11..],
+        &[
+            ElementAction::AddEventListener {
+                target: 10,
+                name: "command".to_owned(),
+                listener: Some(1005),
+            },
+            ElementAction::AddEventListener {
+                target: 11,
+                name: "command".to_owned(),
+                listener: Some(1005),
+            },
+        ],
+        "the bind ONCE — the SAME bound handle to BOTH elements"
+    );
+    assert!(fired.borrow().is_empty(), "the B150 — registered, NOT run");
+    // The FIRE leg (the host fires the promise):
+    if let Some(f) = deferred.take() {
+        f();
+    }
+    assert_eq!(
+        *fired.borrow(),
+        vec![(3000, "dragstart".to_owned(), 2005)],
+        "the FIRE-time registration — the bind + the container read"
+    );
+}
+
 // --- C. THE END-TO-END COMPOSITIONS -----------------------------------------
 
 #[test]
