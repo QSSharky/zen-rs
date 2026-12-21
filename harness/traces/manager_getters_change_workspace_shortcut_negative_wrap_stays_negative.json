@@ -1,0 +1,35 @@
+{
+  "scenario": "manager_getters_change_workspace_shortcut_negative_wrap_stays_negative",
+  "port": "manager_getters_change_workspace_shortcut",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3324-3346 (Q2771 — the shortcut math: the indexOf COLLAPSE (the first-match uuid position — the ghost -1, CS9); the WRAP leg (the JS % keeps the DIVIDEND's sign — CS10) vs the CLAMP leg (Math.max/min); len 0 → NaN/undefined → «null» (CS11); the options {whileScrolling} BUILT VERBATIM; the answer PASSES THROUGH); the NEGATIVE-WRAP cell (CS10 — THE QUIRK): the JS % keeps the DIVIDEND's sign — the wrapped index stays NEGATIVE → workspaces[negative] = undefined → the change leg carries «null»",
+  "facts": {},
+  "call": {
+    "offset": -5,
+    "while_scrolling": false,
+    "disable_wrap": false,
+    "workspaces": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      },
+      {
+        "uuid": "ws-2",
+        "container_tab_id": 0
+      },
+      {
+        "uuid": "ws-3",
+        "container_tab_id": 0
+      }
+    ],
+    "active_workspace_id": "ws-1",
+    "should_wrap_around_navigation": true,
+    "switch_answer": "answer-1"
+  },
+  "expected": {
+    "result": "answer-1",
+    "legs": [
+      "change_workspace:null:[false,false,false]"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "scenario": "manager_getters_change_workspace_null_workspace_logs_null_uuid",
+  "port": "manager_getters_change_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1984-2006 (Q2726 — the workspace switcher: the workspaceEnabled gate returns the input UNCHANGED (CW1 — zero side effects); the enabled leg: finishSwitchAnimations (the Q2727 port), the context reset + resolve (HOST-side), the inChangingWorkspace pair (EXACTLY TWO — CW8), the try-leg (log + the awaited perform + the update), the catch-leg (the VERBATIM console.error message — CW3/CW4), the passthrough return (CW2)); the NULL-workspace cell (CW5 — NO workspace gate): the optional chaining yields undefined; the log leg carries «null»; the perform leg carries «null»; the result null",
+  "facts": {},
+  "call": {
+    "workspace": null,
+    "workspace_enabled": true,
+    "args": [],
+    "animations": [],
+    "perform_throws": false,
+    "perform_error": "",
+    "update_throws": false,
+    "update_error": ""
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_in_changing_workspace:true",
+      "log:Changing workspace to|null",
+      "perform_workspace_change:null:[]",
+      "update_workspaces_change_context_menu",
+      "set_in_changing_workspace:false"
+    ]
+  }
+}

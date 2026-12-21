@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_switch_if_needed_tab_present",
+  "port": "manager_getters_switch_if_needed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3603-3606 (Q2786 — the browser-switch wrapper: the getTabForBrowser resolve + the switchTabIfNeeded await; the NULL tab forwards AS-IS (SI6 — the guard lives inside the callee); the answer DISCARDED (SI7)); the PRESENT cell (SI1/SI7): the tab resolves → both legs fire; the switch answer DISCARDED (the result null)",
+  "facts": {},
+  "call": {
+    "browser": 7,
+    "tab": 21
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_tab_for_browser:7",
+      "switch_tab_if_needed:21"
+    ]
+  }
+}

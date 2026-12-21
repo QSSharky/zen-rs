@@ -4093,6 +4093,358 @@ pub(in crate::host::equivalence) fn wire_manager_getters_tabs_in_containers(
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 12 (INTEGRATION-71):
+// --- the workspace-switching cluster of the ZenSpaceManager.mjs
+// --- family — Q2726 changeWorkspace + Q2725
+// --- changeWorkspaceFromCommandLine + Q2777 shortcutSwitchTo +
+// --- Q2771 changeWorkspaceShortcut + Q2786 switchIfNeeded. The
+// --- slices 13+ stay for the family tail (the remaining ports). ---
+
+/// The workspace-change options pair — the Q2726/Q2725/Q2771/Q2777
+/// carrier (the WorkspacePair precedent — the port module is
+/// read-only; a missing key is an ERROR — the fixture typo guard).
+#[derive(serde::Deserialize)]
+struct ChangeOptionsPair {
+    on_init: bool,
+    always_change: bool,
+    while_scrolling: bool,
+}
+
+/// The options bracket form of the switch seams — one option =
+/// [on_init,always_change,while_scrolling]; several options join
+/// with «;»; the empty tail rides «[]» (the Q2724 args-form
+/// precedent — the VERBATIM call-site shapes).
+fn workspace_change_options_form(options: &[manager_getters::WorkspaceChangeOptions]) -> String {
+    if options.is_empty() {
+        return String::from("[]");
+    }
+    options
+        .iter()
+        .map(|option| {
+            format!(
+                "[{},{},{}]",
+                option.on_init, option.always_change, option.while_scrolling
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(";")
+}
+
+/// The Q2726 changeWorkspace wiring — the workspace switcher: the
+/// DISABLED gate returns the input UNCHANGED with ZERO seam legs
+/// (CW1 — the absence IS the witness); the enabled leg fires the
+/// animation legs FIRST (finishSwitchAnimations — the Q2727 port),
+/// then the inChangingWorkspace pair (EXACTLY TWO — CW8), then the
+/// log/perform/update chain; a perform rejection SKIPS the update
+/// leg (CW3); an update rejection fires the log_error leg after it
+/// (CW4); the log_error leg carries the VERBATIM message; the
+/// variadic slice passes THROUGH as-is (CW6); the answer is the
+/// input passthrough (CW2/CW5). Result: the workspace pair or null.
+pub(in crate::host::equivalence) fn wire_manager_getters_change_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace: Option<WorkspacePair> = match &spec.call["workspace"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the change_workspace traces carry the workspace pair"),
+        ),
+    };
+    let workspace_enabled: bool = serde_json::from_value(spec.call["workspace_enabled"].clone())
+        .expect("the change_workspace traces carry the enabled fact");
+    let args: Vec<ChangeOptionsPair> = serde_json::from_value(spec.call["args"].clone())
+        .expect("the change_workspace traces carry the args tail");
+    let animations: Vec<u64> = serde_json::from_value(spec.call["animations"].clone())
+        .expect("the change_workspace traces carry the animation table");
+    let perform_throws: bool = serde_json::from_value(spec.call["perform_throws"].clone())
+        .expect("the change_workspace traces carry the perform-state fact");
+    let perform_error: String = serde_json::from_value(spec.call["perform_error"].clone())
+        .expect("the change_workspace traces carry the perform error");
+    let update_throws: bool = serde_json::from_value(spec.call["update_throws"].clone())
+        .expect("the change_workspace traces carry the update-state fact");
+    let update_error: String = serde_json::from_value(spec.call["update_error"].clone())
+        .expect("the change_workspace traces carry the update error");
+    let workspace_port = workspace
+        .as_ref()
+        .map(|pair| crate::zen::spaces::Workspace {
+            uuid: pair.uuid.clone(),
+            container_tab_id: pair.container_tab_id,
+        });
+    let args_port: Vec<manager_getters::WorkspaceChangeOptions> = args
+        .iter()
+        .map(|pair| manager_getters::WorkspaceChangeOptions {
+            on_init: pair.on_init,
+            always_change: pair.always_change,
+            while_scrolling: pair.while_scrolling,
+        })
+        .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::change_workspace(
+        workspace_port,
+        workspace_enabled,
+        &args_port,
+        &animations,
+        |handle| {
+            legs.borrow_mut()
+                .push(format!("complete_animation:{handle}"));
+        },
+        |value| {
+            legs.borrow_mut()
+                .push(format!("set_in_changing_workspace:{value}"));
+        },
+        |message, uuid| {
+            legs.borrow_mut()
+                .push(format!("log:{message}|{}", uuid.unwrap_or("null")));
+        },
+        |candidate, options| {
+            let value = match candidate {
+                Some(workspace) => workspace.uuid.as_str(),
+                None => "null",
+            };
+            legs.borrow_mut().push(format!(
+                "perform_workspace_change:{value}:{}",
+                workspace_change_options_form(options)
+            ));
+            if perform_throws {
+                Err(perform_error.clone())
+            } else {
+                Ok(())
+            }
+        },
+        || {
+            legs.borrow_mut()
+                .push(String::from("update_workspaces_change_context_menu"));
+            if update_throws {
+                Err(update_error.clone())
+            } else {
+                Ok(())
+            }
+        },
+        |message, error| {
+            legs.borrow_mut()
+                .push(format!("log_error:{message}|{error}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    let answer_json = answer.map(|workspace| WorkspacePair {
+        uuid: workspace.uuid,
+        container_tab_id: workspace.container_tab_id,
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer_json)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2725 changeWorkspaceFromCommandLine wiring — the CLI
+/// switcher: the resolve seam is MULTI-CALL (the leg sequence ×2
+/// pins it — the second call fires ONLY when early is null, the ??
+/// short-circuit); the movedEarly leg fires set_active_workspace +
+/// the change_workspace leg with the VERBATIM {alwaysChange:true}
+/// options form (CLI1/CLI6); the else-if leg fires
+/// change_workspace_with_id ONLY via the re-resolve path with a
+/// differing uuid (CLI3); the null gate leaves ZERO switch legs
+/// (CLI4 — the absence IS the witness). NO return (D2). Result:
+/// null.
+pub(in crate::host::equivalence) fn wire_manager_getters_change_workspace_from_command_line(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace_match: String = serde_json::from_value(spec.call["workspace_match"].clone())
+        .expect("the change_workspace_from_command_line traces carry the match string");
+    let active_workspace: String = serde_json::from_value(spec.call["active_workspace"].clone())
+        .expect("the change_workspace_from_command_line traces carry the active workspace");
+    let early: Option<CliCandidatePair> = match &spec.call["early"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the change_workspace_from_command_line traces carry the early candidate"),
+        ),
+    };
+    let late: Option<CliCandidatePair> = match &spec.call["late"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the change_workspace_from_command_line traces carry the late candidate"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let resolve_calls = std::cell::RefCell::new(0usize);
+    manager_getters::change_workspace_from_command_line(
+        &workspace_match,
+        &active_workspace,
+        |match_string| {
+            legs.borrow_mut()
+                .push(format!("resolve_workspace_from_clistring:{match_string}"));
+            let call_index = *resolve_calls.borrow();
+            *resolve_calls.borrow_mut() += 1;
+            let pair = if call_index == 0 {
+                early.as_ref()
+            } else {
+                late.as_ref()
+            };
+            pair.map(|candidate| manager_getters::CliWorkspaceCandidate {
+                uuid: candidate.uuid.clone(),
+                name: candidate.name.clone(),
+            })
+        },
+        |uuid| {
+            legs.borrow_mut()
+                .push(format!("set_active_workspace:{uuid}"));
+        },
+        |candidate, options| {
+            let value = match candidate.as_ref() {
+                Some(candidate) => candidate.uuid.as_str(),
+                None => "null",
+            };
+            legs.borrow_mut().push(format!(
+                "change_workspace:{value}:{}",
+                workspace_change_options_form(options)
+            ));
+        },
+        |uuid| {
+            legs.borrow_mut()
+                .push(format!("change_workspace_with_id:{uuid}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2777 shortcutSwitchTo wiring — the keyboard switcher: the
+/// bounds guard (the negative leg FIRST — the house clippy-safe
+/// order) leaves ZERO legs on the early return (SS2/SS3 — the
+/// absence IS the witness); the switch leg carries the exact pair
+/// uuid AND the «(empty)» tail form (SS1/SS5 — the NO-tail call
+/// site). NO return (D2 — SS7: the result discarded on BOTH legs).
+/// Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_shortcut_switch_to(
+    spec: &TraceSpec,
+) -> Verdict {
+    let index: i64 = serde_json::from_value(spec.call["index"].clone())
+        .expect("the shortcut_switch_to traces carry the index");
+    let pairs: Vec<WorkspacePair> = serde_json::from_value(spec.call["workspaces"].clone())
+        .expect("the shortcut_switch_to traces carry the workspaces table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::shortcut_switch_to(index, &pairs, |pair, _options| {
+        legs.borrow_mut()
+            .push(format!("change_workspace:{}:(empty)", pair.uuid));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2771 changeWorkspaceShortcut wiring — the shortcut math:
+/// the ghost active uuid collapses to -1 (CS9); the WRAP leg keeps
+/// the JS % sign quirk (a negative wrap → «null», CS10); the len-0
+/// leg → «null» (CS11); the CLAMP leg (wrap disabled OR
+/// disableWrap — the && gate) lands on len-1 (CS2/CS3); the
+/// options form pins the {whileScrolling} input passthrough; the
+/// answer PASSES THROUGH (the switch_answer fixture). Result: the
+/// switch answer.
+pub(in crate::host::equivalence) fn wire_manager_getters_change_workspace_shortcut(
+    spec: &TraceSpec,
+) -> Verdict {
+    let offset: i64 = serde_json::from_value(spec.call["offset"].clone())
+        .expect("the change_workspace_shortcut traces carry the offset");
+    let while_scrolling: bool = serde_json::from_value(spec.call["while_scrolling"].clone())
+        .expect("the change_workspace_shortcut traces carry the scrolling fact");
+    let disable_wrap: bool = serde_json::from_value(spec.call["disable_wrap"].clone())
+        .expect("the change_workspace_shortcut traces carry the disable fact");
+    let pairs: Vec<WorkspacePair> = serde_json::from_value(spec.call["workspaces"].clone())
+        .expect("the change_workspace_shortcut traces carry the workspaces table");
+    let active_workspace_id: Option<String> = match &spec.call["active_workspace_id"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the change_workspace_shortcut traces carry the active uuid"),
+        ),
+    };
+    let should_wrap: bool =
+        serde_json::from_value(spec.call["should_wrap_around_navigation"].clone())
+            .expect("the change_workspace_shortcut traces carry the wrap fact");
+    let switch_answer: String = serde_json::from_value(spec.call["switch_answer"].clone())
+        .expect("the change_workspace_shortcut traces carry the switch answer");
+    let workspaces: Vec<crate::zen::spaces::Workspace> = pairs
+        .iter()
+        .map(|pair| crate::zen::spaces::Workspace {
+            uuid: pair.uuid.clone(),
+            container_tab_id: pair.container_tab_id,
+        })
+        .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::change_workspace_shortcut(
+        offset,
+        while_scrolling,
+        disable_wrap,
+        &workspaces,
+        active_workspace_id.as_deref(),
+        should_wrap,
+        |candidate, options| {
+            let value = match candidate {
+                Some(workspace) => workspace.uuid.as_str(),
+                None => "null",
+            };
+            legs.borrow_mut().push(format!(
+                "change_workspace:{value}:{}",
+                workspace_change_options_form(options)
+            ));
+            switch_answer.clone()
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2786 switchIfNeeded wiring — the browser-switch wrapper:
+/// the resolve leg carries the browser handle; the switch leg
+/// carries the tab (or «null» — the NULL forwards AS-IS, SI6: the
+/// guard lives inside switchTabIfNeeded, NOT here); the answer is
+/// DISCARDED (SI7). NO return (D2). Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_switch_if_needed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let browser: u64 = serde_json::from_value(spec.call["browser"].clone())
+        .expect("the switch_if_needed traces carry the browser handle");
+    let tab: Option<u64> = match &spec.call["tab"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the switch_if_needed traces carry the tab answer"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::switch_if_needed(
+        browser,
+        |handle| {
+            legs.borrow_mut()
+                .push(format!("get_tab_for_browser:{handle}"));
+            tab
+        },
+        |resolved| {
+            let value = match resolved {
+                Some(handle) => handle.to_string(),
+                None => String::from("null"),
+            };
+            legs.borrow_mut()
+                .push(format!("switch_tab_if_needed:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

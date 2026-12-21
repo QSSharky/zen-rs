@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_switch_if_needed_second_handles",
+  "port": "manager_getters_switch_if_needed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3603-3606 (Q2786 — the browser-switch wrapper: the getTabForBrowser resolve + the switchTabIfNeeded await; the NULL tab forwards AS-IS (SI6 — the guard lives inside the callee); the answer DISCARDED (SI7)); the SECOND-HANDLES cell: a different browser/tab handle pair — the leg sequence pins the forwarding shape",
+  "facts": {},
+  "call": {
+    "browser": 9,
+    "tab": 22
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_tab_for_browser:9",
+      "switch_tab_if_needed:22"
+    ]
+  }
+}

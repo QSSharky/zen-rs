@@ -1,0 +1,36 @@
+{
+  "scenario": "manager_getters_change_workspace_perform_rejection_skips_update",
+  "port": "manager_getters_change_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1984-2006 (Q2726 — the workspace switcher: the workspaceEnabled gate returns the input UNCHANGED (CW1 — zero side effects); the enabled leg: finishSwitchAnimations (the Q2727 port), the context reset + resolve (HOST-side), the inChangingWorkspace pair (EXACTLY TWO — CW8), the try-leg (log + the awaited perform + the update), the catch-leg (the VERBATIM console.error message — CW3/CW4), the passthrough return (CW2)); the PERFORM-rejection cell (CW3): the perform seam Err → the update leg SKIPPED (the absence IS the witness); the log_error leg carries the VERBATIM message + the error",
+  "facts": {},
+  "call": {
+    "workspace": {
+      "uuid": "ws-1",
+      "container_tab_id": 0
+    },
+    "workspace_enabled": true,
+    "args": [],
+    "animations": [
+      5
+    ],
+    "perform_throws": true,
+    "perform_error": "boom",
+    "update_throws": false,
+    "update_error": ""
+  },
+  "expected": {
+    "result": {
+      "uuid": "ws-1",
+      "container_tab_id": 0
+    },
+    "legs": [
+      "complete_animation:5",
+      "set_in_changing_workspace:true",
+      "log:Changing workspace to|ws-1",
+      "perform_workspace_change:ws-1:[]",
+      "log_error:gZenWorkspaces: Error changing workspace|boom",
+      "set_in_changing_workspace:false"
+    ]
+  }
+}

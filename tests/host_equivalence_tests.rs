@@ -396,7 +396,20 @@ fn recorded_traces_all_match() {
     // bracket form (a null handle rides VERBATIM); the
     // push_tab_and_glance leg carries the pushed fact id; the
     // expected side is verified against the ZenSpaceManager.mjs
-    // bodies and the port mirrors) + the oracle
+    // bodies and the port
+    // mirrors) + the
+    // INTEGRATION-71 manager-getters fixture legs x24 —
+    // the ZenSpaceManager.mjs workspace-switching cluster
+    // (change_workspace x6 + change_workspace_from_command_line
+    // x5 + shortcut_switch_to x4 + change_workspace_shortcut x6
+    // + switch_if_needed x3 — the complete_animation leg carries
+    // the handle; the set_in_changing_workspace leg carries the
+    // boolean; the log and log_error legs carry the VERBATIM
+    // message joined with «|»; the options legs carry the bracket
+    // form; the resolve leg sequence ×2 pins the multi-call; the
+    // switch legs carry «(empty)» tails; the expected side is
+    // verified against the ZenSpaceManager.mjs bodies and the
+    // port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -419,8 +432,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        929,
-        "the recorded slice covers nine hundred twenty-nine scenarios"
+        953,
+        "the recorded slice covers nine hundred fifty-three scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -443,7 +456,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 929; divergence 0; unsupported 0; total 929"),
+        report.contains("summary: match 953; divergence 0; unsupported 0; total 953"),
         "the summary counts: {report}"
     );
     for spec in &specs {

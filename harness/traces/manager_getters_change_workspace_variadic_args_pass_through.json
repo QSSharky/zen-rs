@@ -1,0 +1,44 @@
+{
+  "scenario": "manager_getters_change_workspace_variadic_args_pass_through",
+  "port": "manager_getters_change_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1984-2006 (Q2726 — the workspace switcher: the workspaceEnabled gate returns the input UNCHANGED (CW1 — zero side effects); the enabled leg: finishSwitchAnimations (the Q2727 port), the context reset + resolve (HOST-side), the inChangingWorkspace pair (EXACTLY TWO — CW8), the try-leg (log + the awaited perform + the update), the catch-leg (the VERBATIM console.error message — CW3/CW4), the passthrough return (CW2)); the VARIADIC-tail cell (CW6): the slice passes THROUGH as-is — the perform leg carries BOTH option forms joined (the JS destructures ONLY the first element inside the perform callee — the quirk recorded host-side)",
+  "facts": {},
+  "call": {
+    "workspace": {
+      "uuid": "ws-1",
+      "container_tab_id": 0
+    },
+    "workspace_enabled": true,
+    "args": [
+      {
+        "on_init": true,
+        "always_change": false,
+        "while_scrolling": false
+      },
+      {
+        "on_init": false,
+        "always_change": false,
+        "while_scrolling": true
+      }
+    ],
+    "animations": [],
+    "perform_throws": false,
+    "perform_error": "",
+    "update_throws": false,
+    "update_error": ""
+  },
+  "expected": {
+    "result": {
+      "uuid": "ws-1",
+      "container_tab_id": 0
+    },
+    "legs": [
+      "set_in_changing_workspace:true",
+      "log:Changing workspace to|ws-1",
+      "perform_workspace_change:ws-1:[true,false,false];[false,false,true]",
+      "update_workspaces_change_context_menu",
+      "set_in_changing_workspace:false"
+    ]
+  }
+}

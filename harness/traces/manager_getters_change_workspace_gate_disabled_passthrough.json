@@ -1,0 +1,27 @@
+{
+  "scenario": "manager_getters_change_workspace_gate_disabled_passthrough",
+  "port": "manager_getters_change_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1984-2006 (Q2726 — the workspace switcher: the workspaceEnabled gate returns the input UNCHANGED (CW1 — zero side effects); the enabled leg: finishSwitchAnimations (the Q2727 port), the context reset + resolve (HOST-side), the inChangingWorkspace pair (EXACTLY TWO — CW8), the try-leg (log + the awaited perform + the update), the catch-leg (the VERBATIM console.error message — CW3/CW4), the passthrough return (CW2)); the DISABLED gate cell (CW1): the gate TRUE → the input returns UNCHANGED — ZERO seam legs (the absence IS the witness); the result rides the input pair",
+  "facts": {},
+  "call": {
+    "workspace": {
+      "uuid": "ws-1",
+      "container_tab_id": 0
+    },
+    "workspace_enabled": false,
+    "args": [],
+    "animations": [],
+    "perform_throws": false,
+    "perform_error": "",
+    "update_throws": false,
+    "update_error": ""
+  },
+  "expected": {
+    "result": {
+      "uuid": "ws-1",
+      "container_tab_id": 0
+    },
+    "legs": []
+  }
+}

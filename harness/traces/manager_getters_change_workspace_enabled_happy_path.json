@@ -1,0 +1,38 @@
+{
+  "scenario": "manager_getters_change_workspace_enabled_happy_path",
+  "port": "manager_getters_change_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1984-2006 (Q2726 — the workspace switcher: the workspaceEnabled gate returns the input UNCHANGED (CW1 — zero side effects); the enabled leg: finishSwitchAnimations (the Q2727 port), the context reset + resolve (HOST-side), the inChangingWorkspace pair (EXACTLY TWO — CW8), the try-leg (log + the awaited perform + the update), the catch-leg (the VERBATIM console.error message — CW3/CW4), the passthrough return (CW2)); the ENABLED happy-path cell (CW2/CW8): the animation legs fire FIRST (finishSwitchAnimations), then the inChangingWorkspace pair (EXACTLY TWO — true then false); the log/perform/update order; the result = the input passthrough",
+  "facts": {},
+  "call": {
+    "workspace": {
+      "uuid": "ws-1",
+      "container_tab_id": 0
+    },
+    "workspace_enabled": true,
+    "args": [],
+    "animations": [
+      5,
+      6
+    ],
+    "perform_throws": false,
+    "perform_error": "",
+    "update_throws": false,
+    "update_error": ""
+  },
+  "expected": {
+    "result": {
+      "uuid": "ws-1",
+      "container_tab_id": 0
+    },
+    "legs": [
+      "complete_animation:5",
+      "complete_animation:6",
+      "set_in_changing_workspace:true",
+      "log:Changing workspace to|ws-1",
+      "perform_workspace_change:ws-1:[]",
+      "update_workspaces_change_context_menu",
+      "set_in_changing_workspace:false"
+    ]
+  }
+}

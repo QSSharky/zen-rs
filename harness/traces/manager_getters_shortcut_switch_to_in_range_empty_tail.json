@@ -1,0 +1,30 @@
+{
+  "scenario": "manager_getters_shortcut_switch_to_in_range_empty_tail",
+  "port": "manager_getters_shortcut_switch_to",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3441-3449 (Q2777 — the keyboard switcher: the bounds guard (the || — the port checks the negative leg FIRST, clippy-safe); the switch leg with NO tail args (the empty slice — SS1/SS5); the result DISCARDED on BOTH legs (SS7)); the IN-RANGE cell (SS1): the exact element at the index rides the switch leg; the tail form «(empty)» pins the NO-tail call site",
+  "facts": {},
+  "call": {
+    "index": 1,
+    "workspaces": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      },
+      {
+        "uuid": "ws-2",
+        "container_tab_id": 0
+      },
+      {
+        "uuid": "ws-3",
+        "container_tab_id": 0
+      }
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "change_workspace:ws-2:(empty)"
+    ]
+  }
+}

@@ -1811,6 +1811,46 @@ hand-fixture; свидетели — серии проб (пины P1-P12 / V1a 
 
 Двадцать шесть трасс — все hand-fixture; бин 903->929.
 
+## Срез 45 (INTEGRATION-71): manager_getters — слайс 12 семьи ZenSpaceManager.mjs (смена воркспейсов, кластер Q2726/Q2725/Q2777/Q2771/Q2786)
+
+Кластер смены воркспейсов слайса 12 — Q2726 changeWorkspace
+(:1984-2006), Q2725 changeWorkspaceFromCommandLine (:1958-1982),
+Q2777 shortcutSwitchTo (:3441-3449), Q2771
+changeWorkspaceShortcut (:3324-3346) и Q2786 switchIfNeeded
+(:3603-3606). Остаток семьи покрывают слайсы 13 и далее.
+
+Квирки записаны (НЕ починены): change_workspace — гейт
+workspaceEnabled возвращает вход БЕЗ ИЗМЕНЕНИЙ и без ног (CW1);
+inChangingWorkspace РОВНО дважды (CW8); отказ perform пропускает
+ногу update (CW3); log_error несёт VERBATIM-сообщение (CW4);
+вариативный срез проходит как есть (CW6 — JS деструктурирует
+ТОЛЬКО первый элемент внутри perform-callee).
+change_workspace_from_command_line — второй resolve стреляет
+ТОЛЬКО когда early null (короткое замыкание ?? — CLI3/CLI5);
+movedEarly → {alwaysChange:true} VERBATIM (CLI1/CLI6);
+change_workspace_with_id стреляет ТОЛЬКО через путь re-resolve с
+иным uuid (CLI3). shortcut_switch_to — гейт границ: negative-нога
+проверяется ПЕРВОЙ (домашний паттерн); хвост switch-ноги
+«(empty)» (SS1/SS5). change_workspace_shortcut — ghost indexOf -1 (CS9);
+JS % сохраняет знак делимого — отрицательный wrap → «null»
+(CS10 — КВИРК); len 0 → «null» (CS11); {whileScrolling} строится
+VERBATIM; ответ проходит насквозь. switch_if_needed — null-таб
+едет как есть (SI6 — гейт внутри switchTabIfNeeded); ответ
+отброшен (SI7).
+
+Наблюдаемое: результат (хендл-пара passthrough у
+change_workspace; ответ switch у change_workspace_shortcut; null
+у трёх void-портов) + legs (complete_animation — хендл;
+set_in_changing_workspace — boolean; log/log_error — VERBATIM-
+сообщение через «|»-join; perform/change_workspace — uuid и
+скобочная форма опций; resolve — последовательность ×2; switch-
+ноги — хвост «(empty)»). Маршрут: hand-fixture; свидетели —
+серии проб (пины CW1-CW9 / CLI / SS / CS / SI) в doc-комментариях
+портов; целевой прогон ПЕРЕД документами — расхождение нулевое
+(дисциплина b49): 953/953 match (2/2).
+
+Двадцать четыре трассы — все hand-fixture; бин 929->953.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1948,6 +1988,23 @@ hand-fixture; свидетели — серии проб (пины P1-P12 / V1a 
 | manager_getters_cancel_swipe_animation_cache_miss | manager_getters_cancel_swipe_animation | hand-fixture | match |
 | manager_getters_change_to_empty_tab_empty_absent | manager_getters_change_to_empty_tab | hand-fixture | match |
 | manager_getters_change_to_empty_tab_empty_present | manager_getters_change_to_empty_tab | hand-fixture | match |
+| manager_getters_change_workspace_enabled_happy_path | manager_getters_change_workspace | hand-fixture | match |
+| manager_getters_change_workspace_from_command_line_double_null_gate | manager_getters_change_workspace_from_command_line | hand-fixture | match |
+| manager_getters_change_workspace_from_command_line_early_equals_active_no_call | manager_getters_change_workspace_from_command_line | hand-fixture | match |
+| manager_getters_change_workspace_from_command_line_moved_early_always_change | manager_getters_change_workspace_from_command_line | hand-fixture | match |
+| manager_getters_change_workspace_from_command_line_re_resolve_equals_active_no_call | manager_getters_change_workspace_from_command_line | hand-fixture | match |
+| manager_getters_change_workspace_from_command_line_re_resolve_with_id | manager_getters_change_workspace_from_command_line | hand-fixture | match |
+| manager_getters_change_workspace_gate_disabled_passthrough | manager_getters_change_workspace | hand-fixture | match |
+| manager_getters_change_workspace_null_workspace_logs_null_uuid | manager_getters_change_workspace | hand-fixture | match |
+| manager_getters_change_workspace_perform_rejection_skips_update | manager_getters_change_workspace | hand-fixture | match |
+| manager_getters_change_workspace_shortcut_clamp_tail | manager_getters_change_workspace_shortcut | hand-fixture | match |
+| manager_getters_change_workspace_shortcut_disable_wrap_forces_clamp | manager_getters_change_workspace_shortcut | hand-fixture | match |
+| manager_getters_change_workspace_shortcut_empty_list_null | manager_getters_change_workspace_shortcut | hand-fixture | match |
+| manager_getters_change_workspace_shortcut_ghost_active_index_minus_one | manager_getters_change_workspace_shortcut | hand-fixture | match |
+| manager_getters_change_workspace_shortcut_negative_wrap_stays_negative | manager_getters_change_workspace_shortcut | hand-fixture | match |
+| manager_getters_change_workspace_shortcut_wrap_forward | manager_getters_change_workspace_shortcut | hand-fixture | match |
+| manager_getters_change_workspace_update_rejection_logs_error | manager_getters_change_workspace | hand-fixture | match |
+| manager_getters_change_workspace_variadic_args_pass_through | manager_getters_change_workspace | hand-fixture | match |
 | manager_getters_change_workspace_with_id_hit_no_args | manager_getters_change_workspace_with_id | hand-fixture | match |
 | manager_getters_change_workspace_with_id_hit_with_args | manager_getters_change_workspace_with_id | hand-fixture | match |
 | manager_getters_change_workspace_with_id_miss_pass_through | manager_getters_change_workspace_with_id | hand-fixture | match |
@@ -2081,6 +2138,10 @@ hand-fixture; свидетели — серии проб (пины P1-P12 / V1a 
 | manager_getters_settle_adopted_tabs_empty | manager_getters_settle_adopted_tabs | hand-fixture | match |
 | manager_getters_settle_adopted_tabs_settleable_null_space | manager_getters_settle_adopted_tabs | hand-fixture | match |
 | manager_getters_settle_adopted_tabs_settleable_with_space | manager_getters_settle_adopted_tabs | hand-fixture | match |
+| manager_getters_shortcut_switch_to_first_element | manager_getters_shortcut_switch_to | hand-fixture | match |
+| manager_getters_shortcut_switch_to_in_range_empty_tail | manager_getters_shortcut_switch_to | hand-fixture | match |
+| manager_getters_shortcut_switch_to_index_past_end_guard | manager_getters_shortcut_switch_to | hand-fixture | match |
+| manager_getters_shortcut_switch_to_negative_index_guard | manager_getters_shortcut_switch_to | hand-fixture | match |
 | manager_getters_should_animate_essentials_both_false | manager_getters_should_animate_essentials | hand-fixture | match |
 | manager_getters_should_animate_essentials_id_truthy | manager_getters_should_animate_essentials | hand-fixture | match |
 | manager_getters_should_animate_essentials_pref_true | manager_getters_should_animate_essentials | hand-fixture | match |
@@ -2118,6 +2179,9 @@ hand-fixture; свидетели — серии проб (пины P1-P12 / V1a 
 | manager_getters_space_container_id_none | manager_getters_space_container_id | hand-fixture | match |
 | manager_getters_space_container_id_number | manager_getters_space_container_id | hand-fixture | match |
 | manager_getters_space_container_id_zero | manager_getters_space_container_id | hand-fixture | match |
+| manager_getters_switch_if_needed_null_tab_forwarded_as_is | manager_getters_switch_if_needed | hand-fixture | match |
+| manager_getters_switch_if_needed_second_handles | manager_getters_switch_if_needed | hand-fixture | match |
+| manager_getters_switch_if_needed_tab_present | manager_getters_switch_if_needed | hand-fixture | match |
 | manager_getters_tabbox_children_empty_collection | manager_getters_tabbox_children | hand-fixture | match |
 | manager_getters_tabbox_children_normal | manager_getters_tabbox_children | hand-fixture | match |
 | manager_getters_tabbox_children_null_strip | manager_getters_tabbox_children | hand-fixture | match |
@@ -2743,4 +2807,4 @@ hand-fixture; свидетели — серии проб (пины P1-P12 / V1a 
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 929; divergence 0; unsupported 0; total 929
+summary: match 953; divergence 0; unsupported 0; total 953

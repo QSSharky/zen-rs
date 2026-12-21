@@ -3507,10 +3507,51 @@ TabFactsPair / SpaceContainersPair / TabsInContainersChildPair
 имени wires слайса и один хелпер). Очередь: DONE 1469 /
 NOT_STARTED 1364 — сдвиг очереди отсутствует.
 
-Дальше — INTEGRATION-71: слайс 12 семьи ZenSpaceManager
-(смена воркспейсов manager_getters.rs: change_workspace /
-change_workspace_from_command_line / change_workspace_shortcut /
-shortcut_switch_to / switch_if_needed).
+Слой 4 — слайс manager_getters 12 (2026-12-22, INTEGRATION-71):
+кластер Q2726/Q2725/Q2777/Q2771/Q2786 семьи ZenSpaceManager.mjs
+(смена воркспейсов) — ПЯТЬ порта (change_workspace /
+change_workspace_from_command_line / shortcut_switch_to /
+change_workspace_shortcut / switch_if_needed; :1984-2006,
+:1958-1982, :3441-3449, :3324-3346, :3603-3606); хвост семьи
+(11 портов: позиции / выбор / закладки / прочее) — покроют
+последующие слайсы. Wirings-файл spaces.rs (MANAGER-GETTERS
+слайс 12); двадцать четыре трассы hand-fixture; бин 929->953;
+dispatch-арм 322.
+
+СРЕЗ: change_workspace x6 — гейт workspaceEnabled возвращает вход
+БЕЗ ИЗМЕНЕНИЙ и без ног (CW1); inChangingWorkspace РОВНО дважды
+(CW8); отказ perform пропускает ногу update (CW3); log_error несёт
+VERBATIM-сообщение (CW4); вариативный срез проходит как есть
+(CW6) + change_workspace_from_command_line x5 — второй resolve
+стреляет ТОЛЬКО когда early null (короткое замыкание ?? —
+CLI3/CLI5); movedEarly → {alwaysChange:true} VERBATIM (CLI1/CLI6);
+change_workspace_with_id — только через путь re-resolve с иным
+uuid (CLI3) + shortcut_switch_to x4 — гейт границ с negative-ногой
+первым (домашний паттерн); хвост switch-ноги «(empty)» (SS1/SS5) +
+change_workspace_shortcut x6 — ghost indexOf -1 (CS9); JS %
+сохраняет знак делимого — отрицательный wrap → «null» (CS10 —
+КВИРК); len 0 → «null» (CS11); {whileScrolling} строится VERBATIM +
+switch_if_needed x3 — null-таб едет как есть (SI6 — гейт внутри
+switchTabIfNeeded); ответ отброшен (SI7).
+
+Наблюдаемое: результат (хендл-пара passthrough у change_workspace;
+ответ switch у change_workspace_shortcut; null у трёх void-портов)
+и legs (complete_animation — хендл; set_in_changing_workspace —
+boolean; log/log_error — VERBATIM-сообщение через «|»-join;
+perform/change_workspace — uuid и скобочная форма опций; resolve —
+последовательность ×2; switch-ноги — хвост «(empty)»). Свидетели:
+серии проб (пины CW1-CW9 / CLI / SS / CS / SI) в doc-комментариях
+портов. Носители: ChangeOptionsPair (пара опций — пропуск ключа
+есть ERROR) + хелпер workspace_change_options_form (единственная
+свободная функция слайса; урок 36 — cp считает ВСЕ имена
+функций). Съёт: 11970/0 — дельта к b70 нулевая; бинов 1432 —
+стабильно. cp — новый замер 86.97% (2309 из 2655; плюс пять имён
+wires слайса и один хелпер). Очередь: DONE 1469 / NOT_STARTED
+1364 — очередь устойчива, движений нуль.
+
+Дальше — INTEGRATION-72: слайс 13 семьи ZenSpaceManager
+(tab-уровень manager_getters.rs: fix_tab_positions /
+recurse_folder / on_before_tab_select / all_used_browsers).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

@@ -1,0 +1,24 @@
+{
+  "scenario": "manager_getters_change_workspace_from_command_line_moved_early_always_change",
+  "port": "manager_getters_change_workspace_from_command_line",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1958-1982 (Q2725 — the CLI switcher: the EARLY resolve + movedEarly (the !! guard + the uuid compare — CLI1); the early activeWorkspace write through the VALIDATING setter (HOST-side); the lazy ?? re-resolve (the second call ONLY when early is null — CLI3/CLI5); the null gate (:1972-1974); the TWO switch legs: movedEarly → {alwaysChange:true} VERBATIM (CLI6) ELSE the uuid-differ → changeWorkspaceWithID fire-and-forget (CLI3)); the MOVED-EARLY cell (CLI1/CLI6): early present + uuid differs → the set_active_workspace leg + the change_workspace leg with the VERBATIM {alwaysChange:true} options form; the SECOND resolve NEVER fires (the ?? short-circuit)",
+  "facts": {},
+  "call": {
+    "workspace_match": "ws-2",
+    "active_workspace": "ws-1",
+    "early": {
+      "uuid": "ws-2",
+      "name": null
+    },
+    "late": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "resolve_workspace_from_clistring:ws-2",
+      "set_active_workspace:ws-2",
+      "change_workspace:ws-2:[false,true,false]"
+    ]
+  }
+}

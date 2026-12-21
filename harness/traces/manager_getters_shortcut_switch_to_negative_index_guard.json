@@ -1,0 +1,24 @@
+{
+  "scenario": "manager_getters_shortcut_switch_to_negative_index_guard",
+  "port": "manager_getters_shortcut_switch_to",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3441-3449 (Q2777 — the keyboard switcher: the bounds guard (the || — the port checks the negative leg FIRST, clippy-safe); the switch leg with NO tail args (the empty slice — SS1/SS5); the result DISCARDED on BOTH legs (SS7)); the NEGATIVE guard cell (SS3): index < 0 → the early return — ZERO legs (the guard order: the house pattern checks the negative leg FIRST)",
+  "facts": {},
+  "call": {
+    "index": -1,
+    "workspaces": [
+      {
+        "uuid": "ws-1",
+        "container_tab_id": 0
+      },
+      {
+        "uuid": "ws-2",
+        "container_tab_id": 0
+      }
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}
