@@ -18,8 +18,11 @@
 //!
 //! Adapter families mirror the layer-1 seam catalog (`INTEGRATION.md`
 //! §2): timer legs (`clock`), closure seams over migration items
-//! (`migration_items` — the B6 host-side `children_of`), and the
-//! carrier/BARE fact extraction from trace JSON values.
+//! (`migration_items` — the B6 host-side `children_of`), the
+//! ZenGradientGenerator fact-resolvers + action recorder + panel
+//! timer (`spaces` — family 3, INTEGRATION-3), and the carrier/BARE
+//! fact extraction from trace JSON values.
 
 pub mod clock;
 pub mod migration_items;
+pub mod spaces;

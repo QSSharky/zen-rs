@@ -83,11 +83,53 @@ live_folders 2, welcome 1, migration 1, little_window 1, common 1, about 1.
   ("https:", utils.rs:27) — зафиксировано в тест-комментарии.
 
 Тесты: host_clock_tests 12 + host_migration_items_tests 12 = 24.
-Backlog слоя 2 (следующие сессии): семьи closure-шивов spaces (6),
-library/sections (5), library (3), live_folders (2), welcome/
-migration/little_window/common/about (по 1) + carrier-факты и
-BARE-флаги по модулям; хендл-планировщика для single-pass-лег-тестов
-clock (внутриколбэк schedule требует &mut-хендл).
 
-Пауза по режиму 4. Продолжение = команда пользователя (слой 2
-backlog или слой 3).
+Слой 2 семья SPACES (2026-12-21, INTEGRATION-3, непрерывный режим /goal):
+`src/host/spaces.rs` — FACT-RESOLVER-паттерн (адаптеры подают ЗАПИСАННЫЕ
+факты оракула как швы-замыкания; неизвестный факт -> None/false —
+записанное упрощение, пропуск трассы ловит layer-4 oracle-сравнение):
+- A. `ColorFacts` — шов `color_to_rgba` (4 call-site: accent_color.rs:35/:92,
+  theme_structure.rs:258, gradient_pipeline.rs:114) + wiring `to_rgb`
+  (прецедент theme_structure.rs:251: DONE color_to_rgb Q2462 + FFI-факты);
+- B. `NativeAccent` — резолвер `native_accent` (2 call-site:
+  theme_structure.rs:178, gradient_generator.rs:1260): DIRECT-CALL
+  get_native_accent_color (DONE B097) + picker_actions::invalidate
+  (DONE Q2497); кэш #nativeAccentColorCache ПРИНАДЛЕЖИТ адаптеру
+  (RefCell — паттерн хендла B415; шов-замыкание остаётся Fn);
+- C. `MediaFacts` — шов `match_media` (media_queries.rs:56/:76);
+- D. `WorkspaceFacts` — ambient-шов gZenWorkspaces (picker_actions.rs:132/
+  :184-185); direct-форма: expect-with-msg при отсутствии факта — домен
+  JS TypeError (ambient-контракт :119-122);
+- E. `ActionRecorder` — DOM-action-шов (созданная последовательность =
+  наблюдаемое для equivalence-отчёта; 10 фабрик швов, VERBATIM-аргументы);
+- F. `PanelTimer` — шов `set_timeout` (порт не моделирует async-часы —
+  "firing is the caller's seam" :76; запись delay + ручной fire из
+  ActionRecorder; f64->u64 truncation — записанное упрощение).
+Тесты: host_spaces_tests 17 (wiring end-to-end: адаптер-факты -> DONE-порт
+-> наблюдаемое; chain-witness через DONE-порты blend_colors/B083/B087;
+пины проб b089/b092/b093/b094/b096/b097 — из док-комментариев портов,
+probe-файлы удалены из /tmp). Clippy-фиксы кода адаптеров: must_use-сообщения
+на фабриках швов (15) + explicit_auto_deref (2) — baseline 192 сохранён.
+DUP-ФИКС (гейт dup: per-file уникальность canonical-имён `fn NAME`):
+bare `seam`×4 + `record`×2 в spaces.rs -> префиксованные имена (паттерн
+ActionRecorder): color_to_rgba_seam / match_media_seam / native_accent_seam
+/ set_timeout_seam / record_rgba / record_matches — Total duplicates: 0.
+QUEUE (tool-managed вывод audit; вручную НЕ трогать — канон): 3 флипа
+NOT_STARTED->DONE по канон-именным совпадениям с host-кодом: Q1971
+childrenOf <- src/host/migration_items.rs:240 (children_of — B6 host-side
+адаптер INTEGRATION-1 — ИСТИННОЕ совпадение); Q2960 push <- spaces.rs
+ActionRecorder::push и Q3068 Set <- migration_items.rs:211 `fn set` —
+СЛУЧАЙНЫЕ канон-совпадения (уникальное оригинальное имя + имя в Rust =
+подтверждение каскада). DONE 1466->1469; sort-перенумерация 685 строк
+(каскад -1/-2/-3); inference-заметки 13 (collision-ноты: clear×2 и пр.).
+В equivalence-отчёте (слой 4) эти 3 строки ЗАПИСАТЬ как host-adapter /
+coincidental-name matches — НЕ порты. Queue md5 5572684a (audit x2 стабилен).
+Backlog слоя 2 (непрерывно): library/sections (5), library (3),
+live_folders (2), welcome/migration/little_window/common/about (по 1);
+carrier-факты и BARE-флаги по модулям; clock self-reschedule-хендл
+(для time-ordered сценариев; panel-flow покрыт PanelTimer).
+
+Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
+«стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
+INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —
+гейты + batch_close-коммит + короткая строка статуса.
