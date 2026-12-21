@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_accessors_handle_main_command_set_close_detached",
+  "port": "manager_accessors_handle_main_command_set",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:245-259 (Q1213 — handleMainCommandSet: the commandHandlers table with the TWO VERBATIM ids; cmd_zenGlanceClose branches on the #detached truthiness — closeDetached GLANCE vs closeGlance with the VERBATIM {onTabClose: true} options; the UNKNOWN id SKIPS the call (the `if (handler)` guard — undefined handler); void result); the CLOSE-DETACHED cell: the id cmd_zenGlanceClose with the host PRESENT — the closeDetachedGlance seam fires (the options carrier never runs)",
+  "facts": {},
+  "call": {
+    "command_id": "cmd_zenGlanceClose",
+    "detached": {
+      "browser": {
+        "identity": 9
+      }
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "close_detached_glance"
+    ]
+  }
+}

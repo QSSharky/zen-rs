@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_accessors_store_original_position_write",
+  "port": "manager_accessors_store_original_position",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:696-698 (Q1237 — #storeOriginalPosition(position): the DIRECT dereference of the map lookup result (NO ?. guard) — a MISS yields undefined and the property assignment THROWS a TypeError; the engine-generated message is NOT observed in source — the port models the typed error, the harness renders the tag {\"error\": \"store_original_position\"} (the convention recorded); the HIT side assigns the whole object — the member set is not modeled (the carrier precedent)); the WRITE cell: the entry HIT — the assignment lands (the field_final wrapper observes the FINAL member state: the identity 7 object; the JS method returns undefined — the null result convention)",
+  "facts": {},
+  "call": {
+    "entry": {},
+    "position": {
+      "identity": 7
+    }
+  },
+  "expected": {
+    "result": null,
+    "field_final": {
+      "value": {
+        "identity": 7
+      }
+    }
+  }
+}

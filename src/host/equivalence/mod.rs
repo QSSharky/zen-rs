@@ -112,9 +112,18 @@ use wirings::{
     wire_is_inside, wire_is_mica, wire_lazy_getter_app_content, wire_lazy_getter_toast_container,
     wire_library_ops_restore_window_buttons, wire_library_ops_stop_swipe,
     wire_library_ops_tell_section, wire_library_ops_update_mounted_sections, wire_linear_to_srgb,
-    wire_luminance, wire_manager_easing_ease_out_cubic, wire_manager_easing_spring_ease,
-    wire_manager_getters_all_pinned_containers, wire_manager_getters_all_used_browsers,
-    wire_manager_getters_begin_session_restore_fragments,
+    wire_luminance, wire_manager_accessors_can_close_glance,
+    wire_manager_accessors_check_permit_unload, wire_manager_accessors_clear_container_styles,
+    wire_manager_accessors_current_browser, wire_manager_accessors_current_parent_tab,
+    wire_manager_accessors_current_tab, wire_manager_accessors_detached_browser,
+    wire_manager_accessors_get_focused_tab, wire_manager_accessors_get_tab_or_glance_child,
+    wire_manager_accessors_handle_main_command_set,
+    wire_manager_accessors_is_glance_enabled_for_search,
+    wire_manager_accessors_is_valid_glance_url, wire_manager_accessors_last_link_click_data,
+    wire_manager_accessors_remove_parent_background,
+    wire_manager_accessors_store_original_position, wire_manager_easing_ease_out_cubic,
+    wire_manager_easing_spring_ease, wire_manager_getters_all_pinned_containers,
+    wire_manager_getters_all_used_browsers, wire_manager_getters_begin_session_restore_fragments,
     wire_manager_getters_can_collect_session_restore_fragments,
     wire_manager_getters_cancel_swipe_animation, wire_manager_getters_change_to_empty_tab,
     wire_manager_getters_change_workspace, wire_manager_getters_change_workspace_from_command_line,
@@ -640,6 +649,35 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "manager_spring_sample_at" => wire_manager_spring_sample_at(spec),
         "manager_spring_settling" => wire_manager_spring_settling(spec),
         "manager_spring_soften_settle" => wire_manager_spring_soften_settle(spec),
+        "manager_accessors_detached_browser" => wire_manager_accessors_detached_browser(spec),
+        "manager_accessors_current_browser" => wire_manager_accessors_current_browser(spec),
+        "manager_accessors_current_tab" => wire_manager_accessors_current_tab(spec),
+        "manager_accessors_current_parent_tab" => wire_manager_accessors_current_parent_tab(spec),
+        "manager_accessors_handle_main_command_set" => {
+            wire_manager_accessors_handle_main_command_set(spec)
+        }
+        "manager_accessors_get_focused_tab" => wire_manager_accessors_get_focused_tab(spec),
+        "manager_accessors_get_tab_or_glance_child" => {
+            wire_manager_accessors_get_tab_or_glance_child(spec)
+        }
+        "manager_accessors_last_link_click_data" => {
+            wire_manager_accessors_last_link_click_data(spec)
+        }
+        "manager_accessors_store_original_position" => {
+            wire_manager_accessors_store_original_position(spec)
+        }
+        "manager_accessors_can_close_glance" => wire_manager_accessors_can_close_glance(spec),
+        "manager_accessors_check_permit_unload" => wire_manager_accessors_check_permit_unload(spec),
+        "manager_accessors_clear_container_styles" => {
+            wire_manager_accessors_clear_container_styles(spec)
+        }
+        "manager_accessors_remove_parent_background" => {
+            wire_manager_accessors_remove_parent_background(spec)
+        }
+        "manager_accessors_is_valid_glance_url" => wire_manager_accessors_is_valid_glance_url(spec),
+        "manager_accessors_is_glance_enabled_for_search" => {
+            wire_manager_accessors_is_glance_enabled_for_search(spec)
+        }
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

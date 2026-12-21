@@ -25,10 +25,18 @@ pub(super) use folders::{
     wire_style_cleanup, wire_update_folder_icon,
 };
 pub(super) use glance::{
-    wire_manager_easing_ease_out_cubic, wire_manager_easing_spring_ease,
-    wire_manager_spring_calculate_distance, wire_manager_spring_opening_spring,
-    wire_manager_spring_opening_visual_duration, wire_manager_spring_sample_at,
-    wire_manager_spring_settling, wire_manager_spring_soften_settle,
+    wire_manager_accessors_can_close_glance, wire_manager_accessors_check_permit_unload,
+    wire_manager_accessors_clear_container_styles, wire_manager_accessors_current_browser,
+    wire_manager_accessors_current_parent_tab, wire_manager_accessors_current_tab,
+    wire_manager_accessors_detached_browser, wire_manager_accessors_get_focused_tab,
+    wire_manager_accessors_get_tab_or_glance_child, wire_manager_accessors_handle_main_command_set,
+    wire_manager_accessors_is_glance_enabled_for_search,
+    wire_manager_accessors_is_valid_glance_url, wire_manager_accessors_last_link_click_data,
+    wire_manager_accessors_remove_parent_background,
+    wire_manager_accessors_store_original_position, wire_manager_easing_ease_out_cubic,
+    wire_manager_easing_spring_ease, wire_manager_spring_calculate_distance,
+    wire_manager_spring_opening_spring, wire_manager_spring_opening_visual_duration,
+    wire_manager_spring_sample_at, wire_manager_spring_settling, wire_manager_spring_soften_settle,
 };
 pub(super) use library::{
     wire_drag_and_drop_landing_supported, wire_drag_and_drop_target_for_drop,

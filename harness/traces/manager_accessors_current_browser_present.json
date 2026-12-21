@@ -1,0 +1,25 @@
+{
+  "scenario": "manager_accessors_current_browser_present",
+  "port": "manager_accessors_current_browser",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:266-268 (Q1214 — #currentBrowser: `this.#glances.get(this.#currentGlanceID)?.browser` — the map lookup with the optional chaining; a MISS yields undefined — the carrier model folds null/undefined into None (recorded); the ENTRY is the injected host value — the construction site #registerGlance (:405-412) always assigns ALL THREE members); the PRESENT cell: the entry hit — the browser member (identity 11)",
+  "facts": {},
+  "call": {
+    "entry": {
+      "browser": {
+        "identity": 11
+      },
+      "tab": {
+        "identity": 22
+      },
+      "parent_tab": {
+        "identity": 33
+      }
+    }
+  },
+  "expected": {
+    "result": {
+      "identity": 11
+    }
+  }
+}

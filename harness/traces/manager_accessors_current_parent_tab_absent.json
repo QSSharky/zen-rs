@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_accessors_current_parent_tab_absent",
+  "port": "manager_accessors_current_parent_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:284-286 (Q1216 — #currentParentTab: the same lookup reading the `parentTab` member); the ABSENT cell: the lookup MISSES — the answer null",
+  "facts": {},
+  "call": {
+    "entry": null
+  },
+  "expected": {
+    "result": null
+  }
+}

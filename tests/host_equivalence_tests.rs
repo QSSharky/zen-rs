@@ -455,7 +455,15 @@ fn recorded_traces_all_match() {
     // and (ovd, 0.2) SECOND inside opening_spring; the settle-replay
     // expected side is the step-by-step mirror of the port
     // arithmetic; the degenerate early-return cells ride the
-    // identity guard) + the oracle
+    // identity guard) + the INTEGRATION-77 glance fixture legs
+    // x42 — the third slice of the ZenGlanceManager.mjs family
+    // (the manager_accessors cluster: the state accessors and
+    // the command-set dispatcher — the GlanceNode identity
+    // carriers ride the fixture; the store_original_position
+    // ERR side rides the typed-error tag — the engine message
+    // NOT observed in source; the expected side is verified
+    // against the ZenGlanceManager.mjs bodies and the port
+    // mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -478,8 +486,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1069,
-        "the recorded slice covers one thousand sixty-nine scenarios"
+        1111,
+        "the recorded slice covers one thousand one hundred eleven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -502,7 +510,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1069; divergence 0; unsupported 0; total 1069"),
+        report.contains("summary: match 1111; divergence 0; unsupported 0; total 1111"),
         "the summary counts: {report}"
     );
     for spec in &specs {

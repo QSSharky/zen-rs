@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_accessors_last_link_click_data_injected",
+  "port": "manager_accessors_last_link_click_data",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:511-513 (Q1229 — get lastLinkClickData(): the pure field read; the field is NEVER nullish — the initial value at :34 is the pinned-shape object {clientX: 0, clientY: 0, height: 0, width: 0}; the setter (:502-504) writes the injected payload — the modeled unit reads no members, so the injected side rides the opaque identity tag (model-level — recorded); the SETTER direction lives in manager_link_click_set.rs under the SAME canonical name); the INJECTED cell: the store carries a setter-written payload — the pass-through render rides the opaque identity tag",
+  "facts": {},
+  "call": {
+    "field": {
+      "injected": 5
+    }
+  },
+  "expected": {
+    "result": {
+      "injected": 5
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_accessors_get_tab_or_glance_child_tab_absent",
+  "port": "manager_accessors_get_tab_or_glance_child",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:2084-2086 (Q1297 — getTabOrGlanceChild(tab): `tab?.glanceTab || tab` — the optional chaining SHORT-CIRCUITS on a nullish tab (the lookup seam NEVER runs); the || chain falls back to the tab itself when the glance child is falsy (undefined/null) — the and_then/or mirror); the TAB-ABSENT cell: the tab NULLISH — the optional chaining short-circuits: the lookup seam NEVER runs (the absence of the leg IS the witness) and the answer is null",
+  "facts": {},
+  "call": {
+    "tab": null,
+    "glance_tab": {
+      "identity": 77
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_accessors_detached_browser_absent",
+  "port": "manager_accessors_detached_browser",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:69-71 (Q1206 — detachedBrowser: the getter `this.#detached?.browser ?? null` — the ?? tail FOLDS undefined into null; the carrier model draws no null-vs-undefined distinction (recorded); the host object is the injected value — the :136-143 assignment site, reset at :204); the ABSENT cell: the field is null (:67 initial) — the answer null",
+  "facts": {},
+  "call": {
+    "host": null
+  },
+  "expected": {
+    "result": null
+  }
+}

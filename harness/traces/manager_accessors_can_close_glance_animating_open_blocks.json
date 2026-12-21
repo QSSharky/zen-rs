@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_accessors_can_close_glance_animating_open_blocks",
+  "port": "manager_accessors_can_close_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1123-1130 (Q1254 — #canCloseGlance(onTabClose): `return !((this._animating && !onTabClose) || !this.#currentBrowser || (this.animatingOpen && !onTabClose) || this.#duringOpening)` — the blocked-legs || chain over FOUR manager fields (all host inputs — no seams); the port carries the NEGATION of the chain; the currentBrowser carrier is Option<u64> — the value NEVER read, only the presence (the || leg); the onTabClose flag SKIPS the two animating legs); the ANIMATING-OPEN-BLOCKS cell: animatingOpen true WITHOUT onTabClose — the third leg blocks",
+  "facts": {},
+  "call": {
+    "animating": false,
+    "current_browser": 1,
+    "animating_open": true,
+    "during_opening": false,
+    "on_tab_close": false
+  },
+  "expected": {
+    "result": false
+  }
+}

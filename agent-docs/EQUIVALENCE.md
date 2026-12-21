@@ -2074,6 +2074,64 @@ P4 ранние выходы / P5 точные массивы полного п�
 
 Семнадцать трасс — все hand-fixture; бин 1052->1069.
 
+## Срез 51 (INTEGRATION-77): manager_accessors — слайс 3 семьи ZenGlanceManager.mjs (стейт-аксессоры и диспетчер команд-сета, кластер Q1206/Q1213/Q1214/Q1215/Q1216/Q1229/Q1237/Q1252/Q1254/Q1255/Q1273/Q1281/Q1293/Q1297/Q1300)
+
+Третий слайс семьи ZenGlanceManager — кластер manager_accessors:
+15 портов (Q1206 detachedBrowser, Q1213 handleMainCommandSet,
+Q1214/Q1215/Q1216 currentBrowser/currentTab/currentParentTab,
+Q1229 get lastLinkClickData, Q1237 storeOriginalPosition,
+Q1252 clearContainerStyles, Q1254 canCloseGlance,
+Q1255 checkPermitUnload, Q1273 removeParentBackground,
+Q1281 isValidGlanceUrl, Q1293 getFocusedTab,
+Q1297 getTabOrGlanceChild, Q1300 isGlanceEnabledForSearch).
+Носители (GlanceNode identity-теги, члены GlanceEntry,
+DetachedGlanceHost) — ВНЕДРЁННЫЕ хост-значения; null и
+undefined сворачиваются в null (модель носителей не различает
+их — записано).
+
+Квирки записаны (НЕ починены): detachedBrowser — хвост ??
+сворачивает undefined в null; handleMainCommandSet — таблица
+двух VERBATIM-идентификаторов, CLOSE-ветка по truthiness
+detached, НЕИЗВЕСТНЫЙ идентификатор ПРОПУСКАЕТ вызов (страж
+`if (handler)`); getFocusedTab — граница: aDir < 0 —
+родитель, ВСЁ остальное (ноль включительно) — текущий таб;
+getTabOrGlanceChild — optional chaining КОРОТКОЗАМЫКАЕТ на
+nullish табе (шов поиска НЕ запускается — отсутствие ноги и
+есть свидетель), || откатывается к табу; storeOriginalPosition
+— ПРЯМАЯ разыменовка БЕЗ ?. стража: промах даёт TypeError;
+движковое сообщение в исходнике НЕ наблюдается — харнес
+рендерит typed-error-тег {"error": "store_original_position"}
+(конвенция записана в js_origin трасс); ERR-сторона записи
+наблюдает ПОСЛЕДНЕЕ состояние члена записи через обёртку
+field_final (прецедент spaces.rs — хелпер общий, изменение
+видимости); canCloseGlance — отрицание цепи || из четырёх
+полей manager (currentBrowser — только наличие, значение НЕ
+читается; onTabClose ПРОПУСКАЕТ две animating-ноги);
+isValidGlanceUrl — «http» ПРЕФИКС «https» — первая нога уже
+совпадает с https-URL (вторая нога избыточна, но верна
+оригиналу — проба P5); isGlanceEnabledForSearch — VERBATIM-
+имя pref + VERBATIM default true в шве (нога пинит
+аргументы, резолв едет в результат).
+
+Float-конвенция дома прежняя: целые f64 — JSON INT;
+дробные значения несут полную точность (IEEE round-trip).
+
+Наблюдаемое: носители — {"identity": N} или null;
+handleMainCommandSet / clearContainerStyles /
+removeParentBackground — void (null + ноги); canCloseGlance /
+getFocusedTab / isValidGlanceUrl — bool либо носитель;
+lastLinkClickData — объект-нолик (Initial — pinned-нули
+camelCase-членами; Injected — opaque identity-тег); legs:
+шов-порты пишут ноги в порядке (соглашение name:value);
+PURE-порты — НОЛЬ ног (отсутствие и есть свидетель).
+Маршрут: hand-fixture; свидетели — серии проб (P3 порядок
+read/remove/write, P4 страж guard, P5 префикс http, P6
+pref-имя) в doc-комментариях портов.
+Целевой прогон до документов — без единого расхождения
+(дисциплина b49): 1111/1111 match (2/2).
+
+Сорок две трассы — все hand-fixture; бин 1069->1111.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2199,6 +2257,48 @@ P4 ранние выходы / P5 точные массивы полного п�
 | library_utils_transfer_text_no_progress_speed | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_same_unit | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_split_unit | utils_transfer_text | hand-fixture | match |
+| manager_accessors_can_close_glance_animating_blocks | manager_accessors_can_close_glance | hand-fixture | match |
+| manager_accessors_can_close_glance_animating_on_tab_close | manager_accessors_can_close_glance | hand-fixture | match |
+| manager_accessors_can_close_glance_animating_open_blocks | manager_accessors_can_close_glance | hand-fixture | match |
+| manager_accessors_can_close_glance_clear | manager_accessors_can_close_glance | hand-fixture | match |
+| manager_accessors_can_close_glance_during_opening | manager_accessors_can_close_glance | hand-fixture | match |
+| manager_accessors_can_close_glance_no_browser | manager_accessors_can_close_glance | hand-fixture | match |
+| manager_accessors_check_permit_unload_denied | manager_accessors_check_permit_unload | hand-fixture | match |
+| manager_accessors_check_permit_unload_permitted | manager_accessors_check_permit_unload | hand-fixture | match |
+| manager_accessors_clear_container_styles_inset_10px | manager_accessors_clear_container_styles | hand-fixture | match |
+| manager_accessors_clear_container_styles_inset_empty | manager_accessors_clear_container_styles | hand-fixture | match |
+| manager_accessors_current_browser_absent | manager_accessors_current_browser | hand-fixture | match |
+| manager_accessors_current_browser_present | manager_accessors_current_browser | hand-fixture | match |
+| manager_accessors_current_parent_tab_absent | manager_accessors_current_parent_tab | hand-fixture | match |
+| manager_accessors_current_parent_tab_present | manager_accessors_current_parent_tab | hand-fixture | match |
+| manager_accessors_current_tab_absent | manager_accessors_current_tab | hand-fixture | match |
+| manager_accessors_current_tab_present | manager_accessors_current_tab | hand-fixture | match |
+| manager_accessors_detached_browser_absent | manager_accessors_detached_browser | hand-fixture | match |
+| manager_accessors_detached_browser_present | manager_accessors_detached_browser | hand-fixture | match |
+| manager_accessors_get_focused_tab_absent_entry | manager_accessors_get_focused_tab | hand-fixture | match |
+| manager_accessors_get_focused_tab_negative_dir | manager_accessors_get_focused_tab | hand-fixture | match |
+| manager_accessors_get_focused_tab_positive_dir | manager_accessors_get_focused_tab | hand-fixture | match |
+| manager_accessors_get_focused_tab_zero_dir | manager_accessors_get_focused_tab | hand-fixture | match |
+| manager_accessors_get_tab_or_glance_child_glance_absent | manager_accessors_get_tab_or_glance_child | hand-fixture | match |
+| manager_accessors_get_tab_or_glance_child_glance_wins | manager_accessors_get_tab_or_glance_child | hand-fixture | match |
+| manager_accessors_get_tab_or_glance_child_tab_absent | manager_accessors_get_tab_or_glance_child | hand-fixture | match |
+| manager_accessors_handle_main_command_set_close_detached | manager_accessors_handle_main_command_set | hand-fixture | match |
+| manager_accessors_handle_main_command_set_close_glance | manager_accessors_handle_main_command_set | hand-fixture | match |
+| manager_accessors_handle_main_command_set_split | manager_accessors_handle_main_command_set | hand-fixture | match |
+| manager_accessors_handle_main_command_set_unknown_id | manager_accessors_handle_main_command_set | hand-fixture | match |
+| manager_accessors_is_glance_enabled_for_search_disabled | manager_accessors_is_glance_enabled_for_search | hand-fixture | match |
+| manager_accessors_is_glance_enabled_for_search_enabled | manager_accessors_is_glance_enabled_for_search | hand-fixture | match |
+| manager_accessors_is_valid_glance_url_empty | manager_accessors_is_valid_glance_url | hand-fixture | match |
+| manager_accessors_is_valid_glance_url_file | manager_accessors_is_valid_glance_url | hand-fixture | match |
+| manager_accessors_is_valid_glance_url_ftp | manager_accessors_is_valid_glance_url | hand-fixture | match |
+| manager_accessors_is_valid_glance_url_http | manager_accessors_is_valid_glance_url | hand-fixture | match |
+| manager_accessors_is_valid_glance_url_https | manager_accessors_is_valid_glance_url | hand-fixture | match |
+| manager_accessors_last_link_click_data_initial | manager_accessors_last_link_click_data | hand-fixture | match |
+| manager_accessors_last_link_click_data_injected | manager_accessors_last_link_click_data | hand-fixture | match |
+| manager_accessors_remove_parent_background_guard_off | manager_accessors_remove_parent_background | hand-fixture | match |
+| manager_accessors_remove_parent_background_guard_on | manager_accessors_remove_parent_background | hand-fixture | match |
+| manager_accessors_store_original_position_miss_throws | manager_accessors_store_original_position | hand-fixture | match |
+| manager_accessors_store_original_position_write | manager_accessors_store_original_position | hand-fixture | match |
 | manager_easing_ease_out_cubic_t_half | manager_easing_ease_out_cubic | hand-fixture | match |
 | manager_easing_ease_out_cubic_t_one | manager_easing_ease_out_cubic | hand-fixture | match |
 | manager_easing_ease_out_cubic_t_quarter | manager_easing_ease_out_cubic | hand-fixture | match |
@@ -3146,4 +3246,4 @@ P4 ранние выходы / P5 точные массивы полного п�
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1069; divergence 0; unsupported 0; total 1069
+summary: match 1111; divergence 0; unsupported 0; total 1111

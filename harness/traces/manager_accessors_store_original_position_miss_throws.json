@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_accessors_store_original_position_miss_throws",
+  "port": "manager_accessors_store_original_position",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:696-698 (Q1237 — #storeOriginalPosition(position): the DIRECT dereference of the map lookup result (NO ?. guard) — a MISS yields undefined and the property assignment THROWS a TypeError; the engine-generated message is NOT observed in source — the port models the typed error, the harness renders the tag {\"error\": \"store_original_position\"} (the convention recorded); the HIT side assigns the whole object — the member set is not modeled (the carrier precedent)); the MISS cell: the entry ABSENT — the TypeError side; the typed-error tag rides as the result (the engine message NOT fabricated)",
+  "facts": {},
+  "call": {
+    "entry": null,
+    "position": {
+      "identity": 7
+    }
+  },
+  "expected": {
+    "result": {
+      "error": "store_original_position"
+    }
+  }
+}

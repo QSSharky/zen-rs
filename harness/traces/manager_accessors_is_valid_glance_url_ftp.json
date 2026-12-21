@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_accessors_is_valid_glance_url_ftp",
+  "port": "manager_accessors_is_valid_glance_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1746-1749 (Q1281 — #isValidGlanceUrl(urlSpec): the || chain with the THREE VERBATIM scheme literals (http / https / file); NOTE (the probe P5): \"http\" is a PREFIX of \"https\" — the first leg ALREADY matches https URLs (the second leg is redundant but faithful to the original); a pure string predicate — no seams); the FTP cell: no literal matches (false)",
+  "facts": {},
+  "call": {
+    "url_spec": "ftp://example.com"
+  },
+  "expected": {
+    "result": false
+  }
+}

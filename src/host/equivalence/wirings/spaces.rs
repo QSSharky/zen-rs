@@ -585,8 +585,10 @@ fn render_workspace(workspace: &Workspace) -> Value {
 /// The field_final delta (None = match or not an observable — the
 /// FieldFinal wrapper carries the value EXPLICITLY: the ABSENT
 /// field is not an observable, the PRESENT null value IS — the
-/// invalidate Q2497 witness).
-fn field_final_delta(expected: Option<&FieldFinal>, actual: Value) -> Option<String> {
+/// invalidate Q2497 witness). Shared with the glance wirings
+/// (slice 3 — the store_original_position mutation observable;
+/// the visibility-only change).
+pub(super) fn field_final_delta(expected: Option<&FieldFinal>, actual: Value) -> Option<String> {
     match expected {
         None => None,
         Some(exp) if exp.value == actual => None,

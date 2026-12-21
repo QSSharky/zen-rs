@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_accessors_current_tab_absent",
+  "port": "manager_accessors_current_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:275-277 (Q1215 — #currentTab: the same lookup reading the `tab` member; the entry carrier always rides all three members — the getter reads ONE); the ABSENT cell: the lookup MISSES — the answer null",
+  "facts": {},
+  "call": {
+    "entry": null
+  },
+  "expected": {
+    "result": null
+  }
+}

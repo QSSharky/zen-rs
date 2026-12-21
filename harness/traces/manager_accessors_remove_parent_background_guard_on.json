@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_accessors_remove_parent_background_guard_on",
+  "port": "manager_accessors_remove_parent_background",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1549-1552 (Q1273 — #removeParentBackground(parentHasBrowser, browserContainer): the guard SHORT-CIRCUITS (guard false — the classList seam NEVER runs, the probe P4 witness); the VERBATIM class name \"zen-glance-background\" (hyphenated) lives in the port; void result); the GUARD-ON cell: parentHasBrowser true — the classList seam fires with the VERBATIM class name",
+  "facts": {},
+  "call": {
+    "parent_has_browser": true,
+    "browser_container": 3
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "class_list_remove:zen-glance-background"
+    ]
+  }
+}

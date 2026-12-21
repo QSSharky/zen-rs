@@ -1,0 +1,26 @@
+{
+  "scenario": "manager_accessors_get_focused_tab_negative_dir",
+  "port": "manager_accessors_get_focused_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:2010-2012 (Q1293 — getFocusedTab(aDir): `aDir < 0 ? this.#currentParentTab : this.#currentTab` — the NEGATIVE direction reads the parent tab, EVERYTHING ELSE (zero included) reads the current tab; the getters themselves may yield undefined — the carrier model folds null/undefined into None); the NEGATIVE cell: aDir -1 — the parent tab (identity 33)",
+  "facts": {},
+  "call": {
+    "entry": {
+      "browser": {
+        "identity": 11
+      },
+      "tab": {
+        "identity": 22
+      },
+      "parent_tab": {
+        "identity": 33
+      }
+    },
+    "a_dir": -1
+  },
+  "expected": {
+    "result": {
+      "identity": 33
+    }
+  }
+}

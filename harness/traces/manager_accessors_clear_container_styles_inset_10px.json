@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_accessors_clear_container_styles_inset_10px",
+  "port": "manager_accessors_clear_container_styles",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1054-1058 (Q1252 — #clearContainerStyles(container): the read of container.style.inset FIRST (the probe P3 order witness: read -> remove -> write); then the VERBATIM attribute name \"style\" (the removeAttribute leg); then the inset RESTORED to the read value — the same string flows back; void result); the INSET-10PX cell: the read returns \"inset: 10px\" — the legs pin the ORDER (read_inset -> remove_attribute:style -> write_inset with the SAME value)",
+  "facts": {},
+  "call": {
+    "container": 3,
+    "inset": "inset: 10px"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "read_inset",
+      "remove_attribute:style",
+      "write_inset:inset: 10px"
+    ]
+  }
+}

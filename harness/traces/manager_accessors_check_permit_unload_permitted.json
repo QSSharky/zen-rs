@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_accessors_check_permit_unload_permitted",
+  "port": "manager_accessors_check_permit_unload",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1137-1139 (Q1255 — #checkPermitUnload(): `const { permitUnload } = this.#currentBrowser.permitUnload(); return permitUnload;` — the FFI call AND the destructuring resolve host-side; the seam IS the resolved permitUnload field — the documented forwarding; the leg records the fired call); the PERMITTED cell: the resolved field true — the answer true",
+  "facts": {},
+  "call": {
+    "permit": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "permit_unload"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_accessors_get_tab_or_glance_child_glance_wins",
+  "port": "manager_accessors_get_tab_or_glance_child",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:2084-2086 (Q1297 — getTabOrGlanceChild(tab): `tab?.glanceTab || tab` — the optional chaining SHORT-CIRCUITS on a nullish tab (the lookup seam NEVER runs); the || chain falls back to the tab itself when the glance child is falsy (undefined/null) — the and_then/or mirror); the GLANCE-WINS cell: the tab PRESENT and the glance child PRESENT — the glance child wins (identity 77); the lookup seam fires",
+  "facts": {},
+  "call": {
+    "tab": {
+      "identity": 55
+    },
+    "glance_tab": {
+      "identity": 77
+    }
+  },
+  "expected": {
+    "result": {
+      "identity": 77
+    },
+    "legs": [
+      "glance_tab_of"
+    ]
+  }
+}

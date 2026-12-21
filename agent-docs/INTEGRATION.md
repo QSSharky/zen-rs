@@ -3797,11 +3797,82 @@ Rust).
 перенос формулы rate, начинавшийся со «*» (урок 33) —
 перенумеровано ДО close.
 
-Дальше — INTEGRATION-77: слайс 3 семьи ZenGlanceManager —
-кластер manager_accessors (15 pub fn: геттеры текущего
-таба/браузера/родителя, предикаты can_close_glance /
-check_permit_unload / is_valid_glance_url /
-is_glance_enabled_for_search, стейт-аксессоры).
+Слой 4 — слайс 3 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-77): ТРЕТИЙ слайс семьи — кластер стейт-аксессоров
+и диспетчера команд-сета: Q1206 detachedBrowser + Q1213
+handleMainCommandSet + Q1214/Q1215/Q1216
+currentBrowser/currentTab/currentParentTab + Q1229 get
+lastLinkClickData + Q1237 storeOriginalPosition +
+Q1252 clearContainerStyles + Q1254 canCloseGlance +
+Q1255 checkPermitUnload + Q1273 removeParentBackground +
+Q1281 isValidGlanceUrl + Q1293 getFocusedTab +
+Q1297 getTabOrGlanceChild + Q1300 isGlanceEnabledForSearch
+(manager_accessors) — ПЯТНАДЦАТЬ портов. Носители (GlanceNode
+identity-теги, члены GlanceEntry, DetachedGlanceHost) —
+ВНЕДРЁННЫЕ хост-значения; null и undefined сворачиваются в
+null (модель носителей не различает их — записано). Сорок две
+трассы hand-fixture; бин 1069->1111; dispatch-арм 356.
+
+Срез: detached_browser x2 — геттер `#detached?.browser ??
+null` (хвост ?? сворачивает undefined в null); current_browser /
+current_tab / current_parent_tab x2 каждый — map-lookup с
+optional chaining (ПРОМАХ сворачивается в null);
+handle_main_command_set x4 — таблица ДВУХ VERBATIM-
+идентификаторов, CLOSE-ветка по truthiness detached
+(closeDetached vs closeGlance с VERBATIM {onTabClose: true}),
+НЕИЗВЕСТНЫЙ идентификатор ПРОПУСКАЕТ вызов (страж
+`if (handler)` — отсутствие ноги и есть свидетель);
+get_focused_tab x4 — граница: aDir < 0 — родительский таб,
+ВСЁ остальное (ноль включительно) — текущий таб;
+get_tab_or_glance_child x3 — optional chaining КОРОТКОЗАМЫКАЕТ
+на nullish табе (шов поиска НЕ запускается), || откатывается
+к табу; last_link_click_data x2 — чистое чтение поля
+(Initial — pinned-нули camelCase-членами; Injected — opaque
+identity-тег); store_original_position x2 — ПРЯМАЯ
+разыменовка БЕЗ ?. стража: промах даёт TypeError (движковое
+сообщение в исходнике НЕ наблюдается — харнес рендерит
+typed-error-тег {"error": "store_original_position"},
+конвенция записана в js_origin трасс); запись наблюдает
+ПОСЛЕДНЕЕ состояние члена через обёртку field_final (прецедент
+spaces.rs — хелпер общий, изменение видимости);
+can_close_glance x6 — отрицание цепи || из четырёх полей
+manager (currentBrowser — только наличие, значение НЕ
+читается; onTabClose ПРОПУСКАЕТ две animating-ноги);
+check_permit_unload x2 — шов ЕСТЬ резолвнутое поле
+permitUnload (FFI-вызов и деструктуризация — хост-сторона);
+clear_container_styles x2 — проба P3: порядок
+read -> remove -> write (атрибут «style» VERBATIM; inset
+восстанавливается ПРОЧТЕННЫМ значением);
+remove_parent_background x2 — страж
+КОРОТКОЗАМЫКАЕТ (guard false — шов НЕ запускается; класс
+«zen-glance-background» VERBATIM); is_valid_glance_url x5 —
+«http» ПРЕФИКС «https» — первая нога уже совпадает с
+https-URL (вторая нога избыточна, но верна оригиналу — проба
+P5); is_glance_enabled_for_search x2 — VERBATIM-имя pref +
+VERBATIM default true в шве (нога пинит аргументы, резолв
+едет в результат — проба P6).
+
+Наблюдаемое: носители — {"identity": N} или null; void-порты
+(null + ноги); legs шов-портов в порядке вызова (соглашение
+name:value); PURE-порты — НОЛЬ ног (отсутствие и есть
+свидетель). Float-конвенция дома та же: целые f64 — JSON INT.
+Свидетели: серии проб (P3 порядок / P4 страж / P5 префикс /
+P6 pref-имя) в doc-комментариях портов. Носители — пять
+приватных parse/render-хелперов (identity-теги, члены записи,
+detached-хост); cp-дельта ровно двадцать имён (2328+20=2348 —
+struct-имена cp не считает, урок 36; приватные хелперы
+считаются). Целевой прогон до документов — без единой
+дивергенции (дисциплина b49): 1111/1111 match (2/2). Сьёт:
+11970/0 — дельта к b76 нулевая; бинов 1432 — стабильно. cp —
+новый замер 88.44% (2348 из 2655). Очередь: DONE 1469 /
+NOT_STARTED 1364 — статусы не сдвинулись; файл
+очереди обновлён аудитом автоматически (md5 e5131bd3->
+4e75660a — номера строк Rust, флипов ноль).
+
+Дальше — INTEGRATION-78: слайс 4 семьи ZenGlanceManager —
+сеттер lastLinkClickData (manager_link_click_set, Q1228 —
+одноимённый канон с геттером Q1229) и начало мега-модуля
+manager_lifecycle (60 pub fn — вероятно, несколько слайсов).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

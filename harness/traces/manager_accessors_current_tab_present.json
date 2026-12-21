@@ -1,0 +1,25 @@
+{
+  "scenario": "manager_accessors_current_tab_present",
+  "port": "manager_accessors_current_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:275-277 (Q1215 — #currentTab: the same lookup reading the `tab` member; the entry carrier always rides all three members — the getter reads ONE); the PRESENT cell: the entry hit — the tab member (identity 22)",
+  "facts": {},
+  "call": {
+    "entry": {
+      "browser": {
+        "identity": 11
+      },
+      "tab": {
+        "identity": 22
+      },
+      "parent_tab": {
+        "identity": 33
+      }
+    }
+  },
+  "expected": {
+    "result": {
+      "identity": 22
+    }
+  }
+}

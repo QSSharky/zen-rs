@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_accessors_handle_main_command_set_split",
+  "port": "manager_accessors_handle_main_command_set",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:245-259 (Q1213 — handleMainCommandSet: the commandHandlers table with the TWO VERBATIM ids; cmd_zenGlanceClose branches on the #detached truthiness — closeDetached GLANCE vs closeGlance with the VERBATIM {onTabClose: true} options; the UNKNOWN id SKIPS the call (the `if (handler)` guard — undefined handler); void result); the SPLIT cell: the id cmd_zenGlanceSplit — the splitGlance seam fires",
+  "facts": {},
+  "call": {
+    "command_id": "cmd_zenGlanceSplit",
+    "detached": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "split_glance"
+    ]
+  }
+}
