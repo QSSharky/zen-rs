@@ -39,7 +39,7 @@ pub(super) use glance::{
     wire_manager_lifecycle_animate_glance_opening, wire_manager_lifecycle_animate_overlay_buttons,
     wire_manager_lifecycle_animate_parent_background,
     wire_manager_lifecycle_animate_parent_background_close,
-    wire_manager_lifecycle_animate_sidebar_buttons,
+    wire_manager_lifecycle_animate_sidebar_buttons, wire_manager_lifecycle_close_glance,
     wire_manager_lifecycle_configure_glance_elements, wire_manager_lifecycle_configure_new_tab,
     wire_manager_lifecycle_create_browser_element,
     wire_manager_lifecycle_create_closing_data_from_original_position,

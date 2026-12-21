@@ -2799,6 +2799,44 @@ JS-методов сверены с оригиналом (оракул read-only
 
 Пятнадцать трасс, все hand-fixture; бин 1219->1234.
 
+## Срез 65 (INTEGRATION-91): семья ZenGlanceManager.mjs слайс 17 — ЗАКРЫТИЕ семьи: порт close_glance Q1253 (единственный pub fn вне кластерных маркеров; покрытие 84/84)
+
+Семнадцатый слайс закрывает семью ZenGlanceManager.mjs
+полностью: порт closeGlance (Rust-зеркало
+manager_lifecycle.rs :2568, размер 39; JS-тело
+:1071-1115). Результат — Option<u64> (promise-хендл
+закрывающей анимации; None = JS undefined), НЕ void.
+
+Квирки записаны (НЕ починены): THREE-GUARD cascade —
+любой страж (canCloseGlance -> checkPermitUnload под
+стражем skipPermitUnload -> handleConfirmationTimeout)
+уводит управление до removeAttribute-ноги;
+HOST-RESOLVED OPTIONAL CHAIN (параметр
+browserSidebarContainer — два уровня ?. неразличимы в
+сигнатуре; null-контейнер едет вербатим в
+clearContainerStyles — TypeError-путь FINDINGS);
+quickCloseGlance {closeCurrentTab: false} — литерал
+принадлежит порту; строки «has-finished-animation» и
+«animate» VERBATIM.
+
+Восемь ячеек (пробы H2-H8; 38 ног суммарно): guard-1 —
+1 нога; guard-2 — 2; skip-permitUnload SHORT-CIRCUIT
+(нога check не едет — && цепь) плюс guard-3 — 3; полный
+проход стражей — 4; IMMEDIATE-ветка noAnimation — 7 ног
+(Some и null-контейнер); animated-делегация — 7 ног
+(promise-хендл Some и undefined None). Ключей 12 на
+ячейку — чтение жадное.
+
+Свидетели стражей закреплены в доках порта и в js_origin
+трасс. JS-тело сверено с оригиналом (оракул read-only).
+Целевой прогон: 1242/1242 match (2/2) — первая попытка
+чиста.
+
+Восемь трасс, hand-fixture; бин 1234->1242. Покрытие
+семьи: 84 pub fn из 84 — ZenGlanceManager закрыт
+полностью; двенадцать семейных позиций остаются на слой
+5 (очередь не тронута).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3301,6 +3339,14 @@ JS-методов сверены с оригиналом (оракул read-only
 | manager_lifecycle_animate_parent_background_pass | manager_lifecycle_animate_parent_background | hand-fixture | match |
 | manager_lifecycle_animate_sidebar_buttons_guard | manager_lifecycle_animate_sidebar_buttons | hand-fixture | match |
 | manager_lifecycle_animate_sidebar_buttons_pass | manager_lifecycle_animate_sidebar_buttons | hand-fixture | match |
+| manager_lifecycle_close_glance_animated_null_return | manager_lifecycle_close_glance | hand-fixture | match |
+| manager_lifecycle_close_glance_animated_path | manager_lifecycle_close_glance | hand-fixture | match |
+| manager_lifecycle_close_glance_guard1_reject | manager_lifecycle_close_glance | hand-fixture | match |
+| manager_lifecycle_close_glance_guard2_reject | manager_lifecycle_close_glance | hand-fixture | match |
+| manager_lifecycle_close_glance_guard3_reject | manager_lifecycle_close_glance | hand-fixture | match |
+| manager_lifecycle_close_glance_no_animation | manager_lifecycle_close_glance | hand-fixture | match |
+| manager_lifecycle_close_glance_no_animation_null_container | manager_lifecycle_close_glance | hand-fixture | match |
+| manager_lifecycle_close_glance_skip_short_circuit | manager_lifecycle_close_glance | hand-fixture | match |
 | manager_lifecycle_configure_glance_elements_sequence | manager_lifecycle_configure_glance_elements | hand-fixture | match |
 | manager_lifecycle_configure_new_tab_guard_absent | manager_lifecycle_configure_new_tab | hand-fixture | match |
 | manager_lifecycle_configure_new_tab_guard_present | manager_lifecycle_configure_new_tab | hand-fixture | match |
@@ -4036,4 +4082,4 @@ JS-методов сверены с оригиналом (оракул read-only
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1234; divergence 0; unsupported 0; total 1234
+summary: match 1242; divergence 0; unsupported 0; total 1242

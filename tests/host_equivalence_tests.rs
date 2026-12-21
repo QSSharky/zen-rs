@@ -570,6 +570,16 @@ fn recorded_traces_all_match() {
     // guard and the two in-port ternaries; the search launcher
     // pins the IEEE 754 /2 fallback — the expected side is
     // verified against the ZenGlanceManager.mjs bodies and the
+    // port mirrors) + the INTEGRATION-91
+    // glance fixture legs x8 — the seventeenth slice of the
+    // ZenGlanceManager.mjs family (the close_glance Q1253
+    // port — the LAST port of the family: the THREE-GUARD
+    // cascade witnesses the H-shapes through the eight cells;
+    // the skipPermitUnload SHORT-CIRCUIT and the
+    // null-container QUIRK forwarding ride the guard cells;
+    // the animated delegation pins the promise handle and the
+    // JS undefined return — the expected side is verified
+    // against the ZenGlanceManager.mjs bodies and the
     // port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
@@ -593,8 +603,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1234,
-        "the recorded slice covers one thousand two hundred thirty-four scenarios"
+        1242,
+        "the recorded slice covers one thousand two hundred forty-two scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -617,7 +627,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1234; divergence 0; unsupported 0; total 1234"),
+        report.contains("summary: match 1242; divergence 0; unsupported 0; total 1242"),
         "the summary counts: {report}"
     );
     for spec in &specs {

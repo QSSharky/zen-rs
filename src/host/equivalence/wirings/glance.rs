@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-16 of the
+//! The GLANCE family wirings — slices 1-17 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -97,8 +97,8 @@ use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
 use crate::zen::glance::manager_lifecycle::{
     add_element_preview, animate_full_open, animate_glance_closing, animate_glance_opening,
     animate_overlay_buttons, animate_parent_background, animate_parent_background_close,
-    animate_sidebar_buttons, configure_glance_elements, configure_new_tab, create_browser_element,
-    create_closing_data_from_original_position, create_detached_host,
+    animate_sidebar_buttons, close_glance, configure_glance_elements, configure_new_tab,
+    create_browser_element, create_closing_data_from_original_position, create_detached_host,
     create_glance_data_from_bookmark, create_glance_preview_element, create_new_overlay_buttons,
     create_tab_options, delete_glance, fill_overlay, finalize_glance_closing,
     finalize_glance_opening, finish_opening_glance, get_element_preview_data,
@@ -3505,6 +3505,130 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_open_glance_for_searc
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1253 closeGlance wiring — the THREE-GUARD cascade
+/// (canCloseGlance -> the skipPermitUnload-gated
+/// checkPermitUnload -> handleConfirmationTimeout — ANY guard
+/// short-circuits with the JS undefined BEFORE the
+/// removeAttribute leg) + the HOST-RESOLVED OPTIONAL CHAIN
+/// (the browserSidebarContainer parameter — the TWO ?.
+/// levels are INDISTINGUISHABLE) + the querySelector
+/// «.zen-glance-sidebar-container» VERBATIM + the
+/// removeAttribute «has-finished-animation» + the
+/// noAnimation IMMEDIATE branch (clearContainerStyles +
+/// quickCloseGlance {closeCurrentTab: false} PORT-OWNED
+/// literal; the null-container TypeError path — the FINDINGS
+/// quirk, NOT fixed) + the setAttribute «animate» true + the
+/// animateGlanceClosing delegation RETURN (the Option<u64>
+/// promise handle — None = the JS undefined of the early
+/// animator paths — probe H8) — 1/2/3/4/7 legs (probe cells
+/// H2-H8).
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_close_glance(
+    spec: &TraceSpec,
+) -> Verdict {
+    let no_animation: bool = serde_json::from_value(spec.call["no_animation"].clone())
+        .expect("the close_glance trace carries the no animation flag");
+    let on_tab_close: bool = serde_json::from_value(spec.call["on_tab_close"].clone())
+        .expect("the close_glance trace carries the on tab close flag");
+    let set_new_id: Option<String> = serde_json::from_value(spec.call["set_new_id"].clone())
+        .expect("the close_glance trace carries the set new id");
+    let has_focused: bool = serde_json::from_value(spec.call["has_focused"].clone())
+        .expect("the close_glance trace carries the has focused flag");
+    let skip_permit_unload: bool = serde_json::from_value(spec.call["skip_permit_unload"].clone())
+        .expect("the close_glance trace carries the skip permit unload flag");
+    let browser_wrapper: u64 = serde_json::from_value(spec.call["browser_wrapper"].clone())
+        .expect("the close_glance trace carries the browser wrapper");
+    let browser_sidebar_container: Option<u64> =
+        serde_json::from_value(spec.call["browser_sidebar_container"].clone())
+            .expect("the close_glance trace carries the sidebar container");
+    let can_close_result: bool = serde_json::from_value(spec.call["can_close_result"].clone())
+        .expect("the close_glance trace carries the can close result");
+    let check_permit_result: bool =
+        serde_json::from_value(spec.call["check_permit_result"].clone())
+            .expect("the close_glance trace carries the check permit result");
+    let sidebar_buttons: Option<u64> = serde_json::from_value(spec.call["sidebar_buttons"].clone())
+        .expect("the close_glance trace carries the sidebar buttons");
+    let confirmation_timeout: bool =
+        serde_json::from_value(spec.call["confirmation_timeout"].clone())
+            .expect("the close_glance trace carries the confirmation timeout");
+    let animate_handle: Option<u64> = serde_json::from_value(spec.call["animate_handle"].clone())
+        .expect("the close_glance trace carries the animate handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = close_glance(
+        no_animation,
+        on_tab_close,
+        set_new_id.as_deref(),
+        has_focused,
+        skip_permit_unload,
+        browser_wrapper,
+        browser_sidebar_container,
+        |flag| {
+            legs.borrow_mut().push(format!("can_close_glance:{flag}"));
+            can_close_result
+        },
+        || {
+            legs.borrow_mut().push("check_permit_unload".to_string());
+            check_permit_result
+        },
+        |wrapper, class| {
+            legs.borrow_mut()
+                .push(format!("query_selector:{wrapper}:{class}"));
+            sidebar_buttons
+        },
+        |ot, hf, sidebar| {
+            let sidebar_field = match sidebar {
+                Some(handle) => handle.to_string(),
+                None => "null".to_string(),
+            };
+            legs.borrow_mut().push(format!(
+                "handle_confirmation_timeout:{ot}:{hf}:{sidebar_field}"
+            ));
+            confirmation_timeout
+        },
+        |wrapper, attr| {
+            legs.borrow_mut()
+                .push(format!("remove_attribute:{wrapper}:{attr}"));
+        },
+        |container| {
+            let container_field = match container {
+                Some(handle) => handle.to_string(),
+                None => "null".to_string(),
+            };
+            legs.borrow_mut()
+                .push(format!("clear_container_styles:{container_field}"));
+        },
+        |flag| {
+            legs.borrow_mut().push(format!("quick_close_glance:{flag}"));
+        },
+        |wrapper, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{wrapper}:{attr}:{value}"));
+        },
+        |ot, container, sidebar, snewid| {
+            let container_field = match container {
+                Some(handle) => handle.to_string(),
+                None => "null".to_string(),
+            };
+            let sidebar_field = match sidebar {
+                Some(handle) => handle.to_string(),
+                None => "null".to_string(),
+            };
+            let snewid_field = match snewid {
+                Some(id) => id.to_string(),
+                None => "null".to_string(),
+            };
+            legs.borrow_mut().push(format!(
+                "animate_glance_closing:{ot}:{container_field}:{sidebar_field}:{snewid_field}"
+            ));
+            animate_handle
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

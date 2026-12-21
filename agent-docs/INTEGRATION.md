@@ -4616,11 +4616,59 @@ close_glance Q1253 вне маркеров (ждёт слайс 17).
 Двенадцать семейных позиций ждут слой 5 — метка
 очереди не тронута.
 
-Дальше — INTEGRATION-91: слайс 17 семьи ZenGlanceManager —
-порт close_glance Q1253 (:2568 мега-модуля
-manager_lifecycle; размер 39; THREE-GUARD cascade +
-TWO-way branch + шесть DONE-callees) — покрытие семьи
-84/84 после слайса.
+Слой 4 — слайс 17 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-91): ЗАКРЫТИЕ семьи — порт close_glance Q1253
+(мега-модуль manager_lifecycle :2568, размер 39) —
+единственный pub fn вне кластерных маркеров; покрытие
+семьи 84/84. Результат — Option<u64> (promise-хендл
+закрывающей анимации; None = undefined JS), НЕ void.
+Восемь трасс hand-fixture; бин 1234->1242.
+
+Срез: close_glance — THREE-GUARD cascade (canCloseGlance ->
+checkPermitUnload под стражем skipPermitUnload ->
+handleConfirmationTimeout; любой страж уводит управление
+undefined-ом ДО removeAttribute-ноги) + TWO-way branch
+(noAnimation -> IMMEDIATE-ветка: clearContainerStyles +
+quickCloseGlance {closeCurrentTab: false} + undefined;
+анимированная ветка: setAttribute «animate» true +
+RETURN делегации animateGlanceClosing — промис-хендл).
+HOST-RESOLVED OPTIONAL CHAIN: параметр
+browserSidebarContainer — два уровня ?. неразличимы в
+сигнатуре; null-контейнер едет вербатим в
+clearContainerStyles — TypeError-путь FINDINGS, НЕ
+починен. Квирки: skipPermitUnload SHORT-CIRCUIT (нога
+check не едет — && цепь обрывает страж-2) + querySelector
+«.zen-glance-sidebar-container» VERBATIM +
+removeAttribute «has-finished-animation» VERBATIM +
+литерал {closeCurrentTab: false} принадлежит порту.
+Ноги 1/2/3/4/7/7/7/7 — пробы H2-H8, восемь ячеек, 38 ног
+суммарно; 12 ключей на ячейку — жадное чтение (прецедент
+семьи).
+
+Целевой прогон 1242/1242 match (2/2) — чист с первого
+запуска. Полный сьёт — 11970/0; дельта к b90 нулевая
+(трассы не плодят тест-функций); пул бинов 1432 не
+шевельнулся. cp-числитель добавил одно wire-имя
+(2410+1=2411); замер 90.81% — отметка девяносто не
+дрогнула шестой раз подряд. Очередь: DONE 1469,
+NOT_STARTED 1364 — обе метки на месте; регенерация дала md5
+4f9a07c3 — сдвиг нумерацией и одним wire-именем; флипов
+нет. dispatch-реестр: 418 named-армов (серийный 417 —
+сдвиг прежний); use-блок — 60 имён (59+1).
+
+Покрытие семьи достигло 84/84 pub fn — ZenGlanceManager
+закрыт полностью (spring 6; easing 2; accessors 15;
+lifecycle 60; сеттер 1). Остаток очереди — двенадцать
+семейных позиций — относится к слою 5; метка не тронута.
+
+Тело JS сверено с оригиналом (диапазон :1071-1115; оракул
+read-only). Свидетели стражей закреплены в доках порта и
+js_origin трасс. Маршрут: hand-fixture.
+
+Дальше — INTEGRATION-92: слайс 1 семьи ZenSpacesSync —
+sync-модуль (applier + model + engine_ops; 55 DONE-портов
+очереди; JS-оригиналы ZenSpacesSyncApplier /
+ZenSpacesSyncModel / ZenSpacesSync).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

@@ -1,0 +1,30 @@
+{
+  "scenario": "manager_lifecycle_close_glance_guard3_reject",
+  "port": "manager_lifecycle_close_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1071-1115 (Q1253 — closeGlance({noAnimation, onTabClose, setNewID, hasFocused, skipPermitUnload}): the THREE-GUARD cascade (canCloseGlance -> the skipPermitUnload-gated checkPermitUnload -> handleConfirmationTimeout — ANY guard short-circuits with the JS undefined BEFORE the removeAttribute leg) + the HOST-RESOLVED OPTIONAL CHAIN (the browserSidebarContainer parameter — the TWO ?. levels are INDISTINGUISHABLE) + the querySelector «.zen-glance-sidebar-container» VERBATIM + the removeAttribute «has-finished-animation» VERBATIM + the noAnimation IMMEDIATE branch (clearContainerStyles + quickCloseGlance {closeCurrentTab: false} + undefined; the null-container TypeError path is the FINDINGS quirk — NOT fixed) + the setAttribute «animate» true + the animateGlanceClosing delegation RETURN (the Option<u64> promise handle — None = the JS undefined — probe H8) — GUARD-3-REJECT cell (probe H4 full): the FULL guard path (check true, confirmationTimeout true, hasFocused true) — 4 legs)",
+  "facts": {},
+  "call": {
+    "no_animation": false,
+    "on_tab_close": true,
+    "set_new_id": null,
+    "has_focused": true,
+    "skip_permit_unload": false,
+    "browser_wrapper": 44,
+    "browser_sidebar_container": 77,
+    "can_close_result": true,
+    "check_permit_result": true,
+    "sidebar_buttons": 88,
+    "confirmation_timeout": true,
+    "animate_handle": 99
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "can_close_glance:true",
+      "check_permit_unload",
+      "query_selector:44:.zen-glance-sidebar-container",
+      "handle_confirmation_timeout:true:true:88"
+    ]
+  }
+}
