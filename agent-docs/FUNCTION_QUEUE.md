@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2204 rewritten-rust occurrences (1871 unique names, superset of `compare_progress.py` `Rust=1760).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2210 rewritten-rust occurrences (1872 unique names, superset of `compare_progress.py` `Rust=1761).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -2876,13 +2876,19 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | is_tab | is_tab | rewritten-rust/src/browser/base.rs | 25 | 3 | is_tab |
 | is_tab_group | is_tab_group | rewritten-rust/src/browser/base.rs | 28 | 3 | - |
 | get_active_workspace_from_cache | get_active_workspace_from_cache | rewritten-rust/src/browser/base.rs | 34 | 3 | get_active_workspace_from_cache |
-| fmt | fmt | rewritten-rust/src/host/clock.rs | 31 | 7 | - |
-| new | new | rewritten-rust/src/host/clock.rs | 43 | 3 | - |
-| now | now | rewritten-rust/src/host/clock.rs | 49 | 3 | now |
-| pending_len | pending_len | rewritten-rust/src/host/clock.rs | 55 | 3 | - |
-| schedule | schedule | rewritten-rust/src/host/clock.rs | 61 | 6 | - |
-| cancel | cancel | rewritten-rust/src/host/clock.rs | 70 | 3 | cancel |
-| advance | advance | rewritten-rust/src/host/clock.rs | 80 | 17 | - |
+| fmt | fmt | rewritten-rust/src/host/clock.rs | 55 | 8 | - |
+| new | new | rewritten-rust/src/host/clock.rs | 68 | 3 | - |
+| handle | handle | rewritten-rust/src/host/clock.rs | 79 | 5 | - |
+| now | now | rewritten-rust/src/host/clock.rs | 87 | 3 | now |
+| pending_len | pending_len | rewritten-rust/src/host/clock.rs | 93 | 3 | - |
+| schedule | schedule | rewritten-rust/src/host/clock.rs | 99 | 3 | - |
+| cancel | cancel | rewritten-rust/src/host/clock.rs | 105 | 3 | cancel |
+| advance | advance | rewritten-rust/src/host/clock.rs | 116 | 25 | - |
+| fmt | fmt | rewritten-rust/src/host/clock_handle.rs | 40 | 8 | - |
+| schedule | schedule | rewritten-rust/src/host/clock_handle.rs | 53 | 11 | - |
+| cancel | cancel | rewritten-rust/src/host/clock_handle.rs | 67 | 6 | cancel |
+| now | now | rewritten-rust/src/host/clock_handle.rs | 76 | 3 | now |
+| pending_len | pending_len | rewritten-rust/src/host/clock_handle.rs | 82 | 3 | - |
 | new | new | rewritten-rust/src/host/library.rs | 89 | 3 | - |
 | record_stack | record_stack | rewritten-rust/src/host/library.rs | 95 | 3 | - |
 | update_seam | update_seam | rewritten-rust/src/host/library.rs | 104 | 3 | - |

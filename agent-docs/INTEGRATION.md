@@ -124,8 +124,8 @@ ActionRecorder::push и Q3068 Set <- migration_items.rs:211 `fn set` —
 (каскад -1/-2/-3); inference-заметки 13 (collision-ноты: clear×2 и пр.).
 В equivalence-отчёте (слой 4) эти 3 строки ЗАПИСАТЬ как host-adapter /
 coincidental-name matches — НЕ порты. Queue md5 5572684a (audit x2 стабилен).
-Backlog слоя 2 (непрерывно): carrier-факты и BARE-флаги по модулям;
-clock self-reschedule-хендл (для time-ordered сценариев; panel-flow покрыт PanelTimer).
+Backlog слоя 2 (непрерывно): carrier-факты и BARE-флаги по модулям
+(clock self-reschedule-хендл закрыт — INTEGRATION-8).
 Закрыто: spaces (INTEGRATION-3), library/sections (INTEGRATION-4),
 library (INTEGRATION-5), live_folders (INTEGRATION-6), хвост каталога (INTEGRATION-7)
 — ВСЕ 21 файл &dyn Fn каталога §2 покрыт адаптерами.
@@ -279,6 +279,61 @@ QUEUE: 0 флипов (DONE 1469); inventory +9 host-функций tail_seams
 (2190->2204 occurrences, 1863->1871 unique) — легитимный tool-вывод.
 md5 b2832851 (audit x2 стабилен). ЗАКРЫТИЕ &dyn Fn КАТАЛОГА: все 21
 файл (6+5+3+2+1+1+1+1+1) покрыт адаптерами семей 3-7.
+
+Слой 2 семья CLOCK SELF-RESCHEDULE HANDLE (2026-12-21, INTEGRATION-8):
+`src/host/clock.rs` переписан на Rc<RefCell<ClockState>> ядро (now /
+next_id / pending); `src/host/clock_handle.rs` — ClockHandle (Clone,
+Rc-shared): schedule/cancel/now/pending_len (&self — швам достаточно).
+Публичный &mut API VirtualClock — тонкие делегаты (сигнатуры БЕЗ
+изменений — committed-тесты не сломаны). СЕМАНТИКА: handle.now
+зеркалит часы; id-домен ОБЩИЙ (monotonic через оба входа);
+single-pass — reschedule (любой delay, incl. 0) lands at текущий now
+и НЕ due в том же advance (due-set собирается ДО первого запуска).
+УРОКИ: (1) RefCell-ловушка advance() — borrow-guard в if-let живёт до
+конца блока, вложенный borrow_mut через handle -> PANIC; ФИКС
+bind-first (`let entry = ...remove_entry(&key); if let Some(...) =
+entry { f(); }` — guard падает в конце let); (2) dup-гейт: handle
+ЗЕРКАЛИТ метод-домен clock (schedule/cancel/now/pending_len) —
+per-file канон нарушен -> ФИКС выносом ClockHandle в отдельный
+модуль (переименование сломало бы shared-domain семантику, которую
+пинят тесты); поля ClockState pub(crate) + inner ClockHandle
+pub(crate) (соседние модули); (3) E0502 — fire_at вычисляется ДО
+insert (Deref-mutable borrow insert-вызова конфликтует с immutable
+чтением поля в том же выражении).
+Тесты: host_clock_tests +6 handle_* (self-reschedule chain, delay-0
+not-due-same-pass, cancel-sibling-изнутри, handle.now sync, id
+monotonic shared, three-step time-ordered chain); 18/18; NOTE в
+тестах обновлён (хендл существует). Pre-quick grep-пречек
+list-маркеров — doc-lint НЕТ.
+QUEUE: 0 флипов (DONE 1469); inventory +6 occurrences (2204->2210,
+unique 1871->1872 — `handle`), строки clock.rs перенумерованы +
+clock_handle.rs +5 записей — легитимный tool-вывод. md5 72e71141
+(audit x2 стабилен). Suite ожидание: 11824/0, bins 1422 (новый
+бина нет — тесты в существующем файле).
+
+Слой 2 CARRIER/BARE CENSUS (закрытие backlog-пункта, 2026-12-21):
+- Carrier-структуры: 480 pub struct в src/zen/; 19 уже упомянуты в
+  src/host/ адаптерах (fact-таблицы семей 3-7: DownloadStack,
+  FolderStateValues, MediaFacts-домены, TabsState, SyncableState…).
+- 16 &mut carrier-сайтов классифицированы: (a) pointer-flow state —
+  8 сайтов (boosts/zap_bar_ops x3, boosts/share_dialog x2,
+  common/content_handler, sync/model x2 internal) = МАТЕРИАЛ СЛОЯ 3;
+  (b) downloads/download_animation x3 — покрыт clock-семьёй
+  (clear_timeout-шов); (c) spaces/manager_getters +
+  live_folders/lib — territory семей 3/6; (d) port-owned state —
+  gradient_generator (мемо-кэш; факты fact-resolver-формы),
+  common/pgo_training x2 (written-state observable B361 — адаптер не
+  нужен, harness читает записанное состояние после прогона).
+- ВЫВОД: host-supply carrier-адаптеров в слое 2 НЕ осталось —
+  backlog-пункт закрыт census'ом.
+- КАТАЛОГ-КОРРЕКЦИЯ (важно для слоя 3): census v1 считал ТОЛЬКО
+  &dyn Fn (85 параметров/21 файл); полный класс замыканий-параметров
+  (impl Fn/impl FnOnce) = 2764 параметров в 104 файлах (top:
+  editor_ops 268, glance/manager_lifecycle 224, folders_ops 139,
+  library/sections/spaces 136, marketplace 132…). Это класс
+  «inline-коллбэки получают host-контекст» из плана слоя 3 —
+  доменный срез (send_query/focus_opener_window/etc. повторяются
+  меж портами) даёт группу адаптеров на семью вместо per-param.
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

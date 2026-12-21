@@ -12,9 +12,35 @@
 //! The harness feed needs a DETERMINISTIC clock: no wall time, no
 //! threads, fire order = (fire_at, insertion) — the JS setTimeout
 //! same-delay order is the insertion order.
+//!
+//! The SELF-RESCHEDULE handle (INTEGRATION-8): the scheduled
+//! closures reach the clock through a `handle()` clone (the JS
+//! setTimeout-self pattern — the layer-4 time-ordered scenarios;
+//! the family-1 NOTE in the tests anticipated exactly this). The
+//! handle SHARES the state (the monotonic id domain continues
+//! across both entries; the now mirrors) and the single-pass leg
+//! holds: a reschedule — any delay, INCLUDING 0 — is NOT due in
+//! the advance that ran the scheduling callback.
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::fmt;
+use std::rc::Rc;
+
+use crate::host::clock_handle::ClockHandle;
+
+/// The clock state (the shared core behind the `&mut` API and the
+/// self-reschedule handle — the Rc<RefCell> bundle; `Box<dyn
+/// FnOnce()>` callbacks are not `Debug` — the manual impls below
+/// print the counters). The handle module (`clock_handle`) imports
+/// it — the per-file fn-uniqueness dup canon keeps the two types
+/// (and their mirrored method domains) in SEPARATE files.
+#[derive(Default)]
+pub(crate) struct ClockState {
+    pub(crate) now: u64,
+    pub(crate) next_id: u64,
+    pub(crate) pending: BTreeMap<(u64, u64), Box<dyn FnOnce()>>,
+}
 
 /// A deterministic virtual clock: schedule/cancel/advance with the
 /// JS setTimeout ordering semantics (fire_at first, insertion order
@@ -22,17 +48,16 @@ use std::fmt;
 /// callbacks are not `Debug` — the manual impl prints the counters.
 #[derive(Default)]
 pub struct VirtualClock {
-    now: u64,
-    next_id: u64,
-    pending: BTreeMap<(u64, u64), Box<dyn FnOnce()>>,
+    inner: Rc<RefCell<ClockState>>,
 }
 
 impl fmt::Debug for VirtualClock {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let state = self.inner.borrow();
         f.debug_struct("VirtualClock")
-            .field("now", &self.now)
-            .field("next_id", &self.next_id)
-            .field("pending_len", &self.pending.len())
+            .field("now", &state.now)
+            .field("next_id", &state.next_id)
+            .field("pending_len", &state.pending.len())
             .finish()
     }
 }
@@ -44,50 +69,69 @@ impl VirtualClock {
         Self::default()
     }
 
+    /// The self-reschedule HANDLE: a Clone-able shared handle the
+    /// scheduled closures capture (the JS setTimeout-self pattern —
+    /// the layer-4 harness feed for the time-ordered scenarios).
+    /// The handle shares the clock state: its schedule ids continue
+    /// the clock counter (monotonic across BOTH entries) and its
+    /// schedules land at the CURRENT now.
+    #[must_use]
+    pub fn handle(&self) -> ClockHandle {
+        ClockHandle {
+            inner: Rc::clone(&self.inner),
+        }
+    }
+
     /// The current virtual time.
     #[must_use]
     pub fn now(&self) -> u64 {
-        self.now
+        self.inner.borrow().now
     }
 
     /// The number of scheduled (uncancelled, not-yet-fired) callbacks.
     #[must_use]
     pub fn pending_len(&self) -> usize {
-        self.pending.len()
+        self.inner.borrow().pending.len()
     }
 
     /// Schedule `f` at `now + delay`; returns the callback id (the
     /// `clear_timeout` argument domain — monotonically increasing).
     pub fn schedule(&mut self, delay: u64, f: impl FnOnce() + 'static) -> u64 {
-        let id = self.next_id;
-        self.next_id += 1;
-        self.pending.insert((self.now + delay, id), Box::new(f));
-        id
+        self.handle().schedule(delay, f)
     }
 
     /// Cancel the callback with `id` (a no-op once fired or absent —
     /// the JS clearTimeout-on-unknown-id leg).
     pub fn cancel(&mut self, id: u64) {
-        self.pending.retain(|&(_, cid), _| cid != id);
+        self.handle().cancel(id)
     }
 
     /// Advance the clock by `dt`, running every due callback in
     /// (fire_at, insertion) order; returns how many ran. The due set
     /// is collected BEFORE the first callback runs — callbacks
-    /// scheduled by a running callback land at the NEW now and are
-    /// NOT due in this advance (the single-pass leg; a delay-0
-    /// reschedule runs on the next `advance`).
+    /// scheduled by a running callback (through a HANDLE — the
+    /// self-reschedule leg) land at the NEW now and are NOT due in
+    /// this advance (the single-pass leg; a delay-0 reschedule runs
+    /// on the next `advance`).
     pub fn advance(&mut self, dt: u64) -> usize {
-        self.now += dt;
-        let target = self.now;
-        let due: Vec<(u64, u64)> = self
-            .pending
-            .range(..=(target, u64::MAX))
-            .map(|(&k, _)| k)
-            .collect();
+        self.inner.borrow_mut().now += dt;
+        let target = self.now();
+        let due: Vec<(u64, u64)> = {
+            let state = self.inner.borrow();
+            state
+                .pending
+                .range(..=(target, u64::MAX))
+                .map(|(&k, _)| k)
+                .collect()
+        };
         let mut ran = 0;
         for key in due {
-            if let Some((_, f)) = self.pending.remove_entry(&key) {
+            // BIND-FIRST (the RefCell trap — INTEGRATION-8): the
+            // borrow guard dies at the end of the let statement, so
+            // f() may re-enter through a handle (the nested
+            // borrow_mut) WITHOUT panicking.
+            let entry = self.inner.borrow_mut().pending.remove_entry(&key);
+            if let Some((_, f)) = entry {
                 f();
                 ran += 1;
             }

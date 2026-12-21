@@ -17,7 +17,8 @@
 //! (the queue flips only in the porting phase; B415 closed it).
 //!
 //! Adapter families mirror the layer-1 seam catalog (`INTEGRATION.md`
-//! §2): timer legs (`clock`), closure seams over migration items
+//! §2): timer legs (`clock` + the `clock_handle` self-reschedule
+//! handle — family 1, INTEGRATION-8), closure seams over migration items
 //! (`migration_items` — the B6 host-side `children_of`), the
 //! ZenGradientGenerator fact-resolvers + action recorder + panel
 //! timer (`spaces` — family 3, INTEGRATION-3), the library-sections
@@ -31,6 +32,7 @@
 //! carrier/BARE fact extraction from trace JSON values.
 
 pub mod clock;
+pub mod clock_handle;
 pub mod library;
 pub mod library_sections;
 pub mod live_folders;
