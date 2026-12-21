@@ -1,0 +1,28 @@
+{
+  "scenario": "media_preview_fade_out_opening_passthrough",
+  "port": "media_preview_fade_out",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:276-283 (Q1426; the module doc marker says Q1399 but the QUEUE canon says Q1426 \u2014 the recorded discrepancy class); the opening leg \u2014 the pass-through short-circuit (the arriving array rides UNTOUCHED \u2014 no offset keys)",
+  "facts": {},
+  "call": {
+    "arriving": [
+      {
+        "opacity": 0.0
+      },
+      {
+        "opacity": 1.0
+      }
+    ],
+    "opening": true
+  },
+  "expected": {
+    "result": [
+      {
+        "opacity": 0.0
+      },
+      {
+        "opacity": 1.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scenario": "media_preview_relative_date_week_past",
+  "port": "media_preview_relative_date",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:449-455 (Q1433; the B379 marker matches); the the week-past leg \u2014 ten days back: the negative count passes the ABS threshold; the week round of -10/7 lands on -1 (floor of -1.428 \u2014 the ties-up mirror)",
+  "facts": {},
+  "call": {
+    "modified": 1734136000000,
+    "now_ms": 1735000000000,
+    "format_answer": "1 week ago"
+  },
+  "expected": {
+    "result": "1 week ago",
+    "legs": [
+      "relative_day_format:-1|week"
+    ]
+  }
+}

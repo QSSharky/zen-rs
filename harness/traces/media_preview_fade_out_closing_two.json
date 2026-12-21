@@ -1,0 +1,34 @@
+{
+  "scenario": "media_preview_fade_out_closing_two",
+  "port": "media_preview_fade_out",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:276-283 (Q1426; the module doc marker says Q1399 but the QUEUE canon says Q1426 \u2014 the recorded discrepancy class); the closing leg \u2014 THREE keyframes: the LAST frame at offset 0 (at(-1) \u2014 the reversed first), the FIRST frame at CHROME_OUT 0.25 and the FIRST frame at offset 1; the spread order overrides any injected offset member",
+  "facts": {},
+  "call": {
+    "arriving": [
+      {
+        "opacity": 0.0
+      },
+      {
+        "opacity": 1.0
+      }
+    ],
+    "opening": false
+  },
+  "expected": {
+    "result": [
+      {
+        "opacity": 1.0,
+        "offset": 0.0
+      },
+      {
+        "opacity": 0.0,
+        "offset": 0.25
+      },
+      {
+        "opacity": 0.0,
+        "offset": 1.0
+      }
+    ]
+  }
+}

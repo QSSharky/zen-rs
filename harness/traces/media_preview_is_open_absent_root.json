@@ -1,0 +1,13 @@
+{
+  "scenario": "media_preview_is_open_absent_root",
+  "port": "media_preview_is_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:58-60 (Q1411; the module doc marker says Q1083 but the QUEUE canon says Q1411 \u2014 the recorded discrepancy class (the b45 trio class reused)); the ABSENT root leg \u2014 the init/reset state (null at :43/:230/:246); the optional chain yields undefined, the double negation folds to FALSE",
+  "facts": {},
+  "call": {
+    "root": null
+  },
+  "expected": {
+    "result": false
+  }
+}

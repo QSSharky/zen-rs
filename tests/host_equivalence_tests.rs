@@ -133,7 +133,16 @@ fn recorded_traces_all_match() {
     // Q1568 FILE-marker Q1505 vs QUEUE-canon Q1568 discrepancy
     // recorded; the expected side is verified against the
     // ZenLibraryDownloadsSection.mjs bodies and the port
-    // mirrors) + the oracle
+    // mirrors); INTEGRATION-48: the media-preview slice x20
+    // fixture legs — the media_preview family: is_open Q1411 x3 +
+    // item Q1412 x3 + fade_out Q1426 x4 + step Q1429 x5 +
+    // relative_date Q1433 x5 (the result + `legs` observables —
+    // the marker discrepancies Q1083/Q1084/Q1399 vs QUEUE
+    // Q1411/Q1412/Q1426 recorded (the b45 class reused); the
+    // ties-up Math.round witness pulls 6.5 days into the WEEK
+    // path; the expected side is verified against the
+    // ZenLibraryMediaPreview.mjs bodies and the port mirrors)
+    // + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -156,8 +165,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        362,
-        "the recorded slice covers three hundred sixty-two scenarios"
+        382,
+        "the recorded slice covers three hundred eighty-two scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -180,7 +189,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 362; divergence 0; unsupported 0; total 362"),
+        report.contains("summary: match 382; divergence 0; unsupported 0; total 382"),
         "the summary counts: {report}"
     );
     for spec in &specs {

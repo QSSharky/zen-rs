@@ -1,0 +1,16 @@
+{
+  "scenario": "media_preview_step_reject_above",
+  "port": "media_preview_step",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:357-365 (Q1429; the B364 marker matches); the reject-above leg \u2014 next beyond the length skips BOTH legs (the probe S4 witness)",
+  "facts": {},
+  "call": {
+    "delta": 4,
+    "index": 2,
+    "items_len": 5
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

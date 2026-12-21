@@ -1,0 +1,18 @@
+{
+  "scenario": "media_preview_relative_date_ties_up_threshold",
+  "port": "media_preview_relative_date",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:449-455 (Q1433; the B379 marker matches); the the TIES-UP witness \u2014 six and a half days: Math.round(6.5) = 7 (the half-up quirk) and the |days| >= 7 threshold pulls the WEEK path with the argument 1 (the boundary case the day count alone would miss)",
+  "facts": {},
+  "call": {
+    "modified": 1735561600000,
+    "now_ms": 1735000000000,
+    "format_answer": "in 1 week"
+  },
+  "expected": {
+    "result": "in 1 week",
+    "legs": [
+      "relative_day_format:1|week"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "scenario": "media_preview_fade_out_closing_empty",
+  "port": "media_preview_fade_out",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:276-283 (Q1426; the module doc marker says Q1399 but the QUEUE canon says Q1426 \u2014 the recorded discrepancy class); the empty-arriving leg \u2014 the original spreads undefined (at(-1)/[0] misses) which coalesces to the EMPTY object; the port's unwrap_or_default mirrors it (the three offset-only frames)",
+  "facts": {},
+  "call": {
+    "arriving": [],
+    "opening": false
+  },
+  "expected": {
+    "result": [
+      {
+        "offset": 0.0
+      },
+      {
+        "offset": 0.25
+      },
+      {
+        "offset": 1.0
+      }
+    ]
+  }
+}

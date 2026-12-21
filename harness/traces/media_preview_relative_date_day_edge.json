@@ -1,0 +1,18 @@
+{
+  "scenario": "media_preview_relative_date_day_edge",
+  "port": "media_preview_relative_date",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:449-455 (Q1433; the B379 marker matches); the the day-edge witness \u2014 six and four-tenths days: Math.round(6.4) = 6 keeps the DAY path (the round lands BELOW the threshold; the seam witnesses the raw 6)",
+  "facts": {},
+  "call": {
+    "modified": 1735552960000,
+    "now_ms": 1735000000000,
+    "format_answer": "6 days from now"
+  },
+  "expected": {
+    "result": "6 days from now",
+    "legs": [
+      "relative_day_format:6|day"
+    ]
+  }
+}

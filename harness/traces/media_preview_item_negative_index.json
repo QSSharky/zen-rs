@@ -1,0 +1,18 @@
+{
+  "scenario": "media_preview_item_negative_index",
+  "port": "media_preview_item",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:62-64 (Q1412; the module doc marker says Q1084 but the QUEUE canon says Q1412 \u2014 the recorded discrepancy class); the negative-index leg \u2014 the port's try_from failure rides the same null (the JS domain folds #items[-1] to undefined \u2014 the coalescing answers identically); the init state -1 (:49) witnesses the domain",
+  "facts": {},
+  "call": {
+    "items": [
+      {
+        "identity": 11
+      }
+    ],
+    "index": -1
+  },
+  "expected": {
+    "result": null
+  }
+}

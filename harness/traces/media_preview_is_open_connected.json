@@ -1,0 +1,15 @@
+{
+  "scenario": "media_preview_is_open_connected",
+  "port": "media_preview_is_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:58-60 (Q1411; the module doc marker says Q1083 but the QUEUE canon says Q1411 \u2014 the recorded discrepancy class (the b45 trio class reused)); the connected leg \u2014 the built root (:155 assignment); TRUE through the fold",
+  "facts": {},
+  "call": {
+    "root": {
+      "is_connected": true
+    }
+  },
+  "expected": {
+    "result": true
+  }
+}

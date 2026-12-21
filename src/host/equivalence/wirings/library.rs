@@ -28,7 +28,27 @@
 //! witnesses: probe b327 (58/58 — the file-type chain), probe
 //! b350 (27/27 — the status trio), probe b357 (29/29 — the text
 //! pair), the early-batch probes (B005-B027 archive).
+//!
+//! The MEDIA-PREVIEW slice (INTEGRATION-48): the five
+//! media_preview.rs ports — the open-state fold (Q1411
+//! is_open; the module doc marker says Q1083 but the QUEUE canon
+//! says Q1411 — the recorded discrepancy class REUSED from the
+//! utils trio) + the item indexing (Q1412 item; the marker says
+//! Q1084) + the keyframe shaping (Q1426 fade_out; the marker
+//! says Q1399; the CHROME_OUT constant 0.25 rides VERBATIM) +
+//! the stepper (Q1429 step — the B364 marker matches) + the
+//! relative-date formatter (Q1433 relative_date — the B379
+//! marker matches; the MS_PER_DAY constant rides the sections
+//! import VERBATIM). The observable: the result projection +
+//! the `legs` sequence where a seam fires (the utils-slice
+//! convention reused); the PURE-shape ports (is_open/item/
+//! fade_out) carry the result alone. The media-preview units
+//! are private #members behind the Lit element — the browser
+//! probe cannot reach them; the slice rides the SAME hand-
+//! fixture route (the expected side verified against the
+//! ZenLibraryMediaPreview.mjs bodies and the port mirrors).
 
+use crate::zen::library::media_preview;
 use crate::zen::library::zen_library_utils as utils;
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
@@ -527,6 +547,142 @@ pub(in crate::host::equivalence) fn wire_utils_transfer_text(spec: &TraceSpec) -
             left_answer.clone()
         },
     );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --- The MEDIA-PREVIEW slice (INTEGRATION-48) ---
+
+/// The Q1411 is_open wiring (the module doc marker says Q1083
+/// but the QUEUE canon says Q1411 — the recorded discrepancy
+/// class): the optional-chain read folded through the double
+/// negation — the ABSENT root (the init/reset state) rides the
+/// FALSE answer; the present root carries the injected member.
+/// PURE (the result alone).
+pub(in crate::host::equivalence) fn wire_media_preview_is_open(spec: &TraceSpec) -> Verdict {
+    let root: Option<media_preview::MediaPreviewRoot> = match &spec.call["root"] {
+        Value::Null => None,
+        other => Some(media_preview::MediaPreviewRoot {
+            is_connected: serde_json::from_value(other["is_connected"].clone())
+                .expect("the media_preview_is_open traces carry the is_connected member"),
+        }),
+    };
+    let result = media_preview::is_open(root);
+    pure_verdict(spec, serde_json::json!(result))
+}
+
+/// The Q1412 item wiring (the module doc marker says Q1084 but
+/// the QUEUE canon says Q1412 — the recorded discrepancy class):
+/// the injected index into the injected items list — the miss
+/// coalesces to null (the original's `?? null`); the NEGATIVE
+/// index rides the try_from failure (the JS domain folds it to
+/// undefined — the coalescing answers null identically). The
+/// carrier projects as the identity object. PURE.
+pub(in crate::host::equivalence) fn wire_media_preview_item(spec: &TraceSpec) -> Verdict {
+    let items_raw: Vec<Value> = serde_json::from_value(spec.call["items"].clone())
+        .expect("the media_preview_item traces carry the items array");
+    let items: Vec<media_preview::MediaPreviewItem> = items_raw
+        .iter()
+        .map(|entry| media_preview::MediaPreviewItem {
+            identity: serde_json::from_value(entry["identity"].clone())
+                .expect("the media_preview_item traces carry the identity members"),
+        })
+        .collect();
+    let index: i64 = serde_json::from_value(spec.call["index"].clone())
+        .expect("the media_preview_item traces carry the index operand");
+    let result = media_preview::item(&items, index);
+    let projected = match result {
+        Some(entry) => serde_json::json!({"identity": entry.identity}),
+        None => serde_json::json!(null),
+    };
+    pure_verdict(spec, projected)
+}
+
+/// The Q1426 fade_out wiring (the module doc marker says Q1399
+/// but the QUEUE canon says Q1426 — the recorded discrepancy
+/// class): the opening flag short-circuits to the pass-through
+/// (the arriving array rides UNTOUCHED — no offset keys); the
+/// closing path builds THREE keyframes — the LAST frame at
+/// offset 0, the FIRST frame at CHROME_OUT (0.25) and the FIRST
+/// frame at offset 1 (the original's spread order: the offset
+/// key overrides any injected member of its name); the EMPTY
+/// arriving rides the default maps (the original's undefined
+/// spread coalesces to the empty object). PURE.
+pub(in crate::host::equivalence) fn wire_media_preview_fade_out(spec: &TraceSpec) -> Verdict {
+    let arriving: Vec<media_preview::Keyframe> =
+        serde_json::from_value(spec.call["arriving"].clone())
+            .expect("the media_preview_fade_out traces carry the arriving array");
+    let opening: bool = serde_json::from_value(spec.call["opening"].clone())
+        .expect("the media_preview_fade_out traces carry the opening operand");
+    let result = media_preview::fade_out(&arriving, opening);
+    pure_verdict(
+        spec,
+        serde_json::to_value(result).expect("the keyframe vector projects to JSON"),
+    )
+}
+
+/// The Q1429 step wiring (the B364 marker MATCHES the QUEUE
+/// canon): the reject skips BOTH legs (the probe S3/S4/S10
+/// witnesses — the boundary next == items_len rides the REJECT:
+/// the exclusive upper bound); the accept path fires the
+/// thumb_for leg THEN the show leg (the original order) and the
+/// WRITTEN state answers Some(next). The i32 operand domain vs
+/// the JS double domain — the modeling boundary RECORDED (the
+/// overflow never rides the traces).
+pub(in crate::host::equivalence) fn wire_media_preview_step(spec: &TraceSpec) -> Verdict {
+    let delta: i32 = serde_json::from_value(spec.call["delta"].clone())
+        .expect("the media_preview_step traces carry the delta operand");
+    let index: i32 = serde_json::from_value(spec.call["index"].clone())
+        .expect("the media_preview_step traces carry the index operand");
+    let items_len: usize = serde_json::from_value(spec.call["items_len"].clone())
+        .expect("the media_preview_step traces carry the items_len operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = media_preview::step(
+        delta,
+        index,
+        items_len,
+        || {
+            legs.borrow_mut().push(String::from("thumb_for"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("show"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::to_value(result).expect("the i32 option projects to JSON"),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1433 relative_date wiring (the B379 marker MATCHES the
+/// QUEUE canon): the day count rides the js_round mirror of
+/// Math.round (the ties-up quirk — 6.5 rounds to 7 and the
+/// |days| >= 7 threshold pulls it into the WEEK path); the week
+/// argument is the SECOND Math.round over days/7; the clock
+/// rides as an INPUT (the B110 format_relative_time precedent);
+/// the format seam witnesses the (value, unit) pair — the f64
+/// Display lexical form (the integral values ride the bare
+/// integers).
+pub(in crate::host::equivalence) fn wire_media_preview_relative_date(spec: &TraceSpec) -> Verdict {
+    let modified: i64 = serde_json::from_value(spec.call["modified"].clone())
+        .expect("the media_preview_relative_date traces carry the modified operand");
+    let now_ms: i64 = serde_json::from_value(spec.call["now_ms"].clone())
+        .expect("the media_preview_relative_date traces carry the now_ms operand");
+    let format_answer: String = serde_json::from_value(spec.call["format_answer"].clone())
+        .expect("the media_preview_relative_date traces carry the format_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = media_preview::relative_date(modified, now_ms, &|value, unit| {
+        legs.borrow_mut()
+            .push(format!("relative_day_format:{value}|{unit}"));
+        format_answer.clone()
+    });
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(result)),

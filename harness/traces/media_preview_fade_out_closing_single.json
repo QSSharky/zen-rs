@@ -1,0 +1,31 @@
+{
+  "scenario": "media_preview_fade_out_closing_single",
+  "port": "media_preview_fade_out",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:276-283 (Q1426; the module doc marker says Q1399 but the QUEUE canon says Q1426 \u2014 the recorded discrepancy class); the single-frame leg \u2014 first == last (at(-1) and [0] coincide); the three offsets ride the same carrier",
+  "facts": {},
+  "call": {
+    "arriving": [
+      {
+        "opacity": 0.5
+      }
+    ],
+    "opening": false
+  },
+  "expected": {
+    "result": [
+      {
+        "opacity": 0.5,
+        "offset": 0.0
+      },
+      {
+        "opacity": 0.5,
+        "offset": 0.25
+      },
+      {
+        "opacity": 0.5,
+        "offset": 1.0
+      }
+    ]
+  }
+}

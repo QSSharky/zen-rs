@@ -1,0 +1,18 @@
+{
+  "scenario": "media_preview_item_out_of_range",
+  "port": "media_preview_item",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:62-64 (Q1412; the module doc marker says Q1084 but the QUEUE canon says Q1412 \u2014 the recorded discrepancy class); the miss leg \u2014 the index beyond the length; JS reads undefined, the `?? null` coalescing answers null",
+  "facts": {},
+  "call": {
+    "items": [
+      {
+        "identity": 11
+      }
+    ],
+    "index": 5
+  },
+  "expected": {
+    "result": null
+  }
+}

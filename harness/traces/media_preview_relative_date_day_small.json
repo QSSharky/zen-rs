@@ -1,0 +1,18 @@
+{
+  "scenario": "media_preview_relative_date_day_small",
+  "port": "media_preview_relative_date",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:449-455 (Q1433; the B379 marker matches); the the day leg \u2014 three days back: |days| < 7 keeps the DAY path; the raw count rides the seam (the f64 Display drops the integral fraction)",
+  "facts": {},
+  "call": {
+    "modified": 1734740800000,
+    "now_ms": 1735000000000,
+    "format_answer": "3 days ago"
+  },
+  "expected": {
+    "result": "3 days ago",
+    "legs": [
+      "relative_day_format:-3|day"
+    ]
+  }
+}

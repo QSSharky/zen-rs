@@ -1,0 +1,19 @@
+{
+  "scenario": "media_preview_step_accept_positive",
+  "port": "media_preview_step",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:357-365 (Q1429; the B364 marker matches); the accept leg \u2014 the written state answers Some(next) (the written-state convention); the legs ride the ORIGINAL order: thumb_for THEN show (the probe witnesses)",
+  "facts": {},
+  "call": {
+    "delta": 1,
+    "index": 2,
+    "items_len": 5
+  },
+  "expected": {
+    "result": 3,
+    "legs": [
+      "thumb_for",
+      "show"
+    ]
+  }
+}

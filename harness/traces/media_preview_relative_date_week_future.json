@@ -1,0 +1,18 @@
+{
+  "scenario": "media_preview_relative_date_week_future",
+  "port": "media_preview_relative_date",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryMediaPreview.mjs:449-455 (Q1433; the B379 marker matches); the the week-future leg \u2014 ten days ahead: |days| >= 7 pulls the WEEK path; the week argument is the SECOND round over days/7 (1.4285714285714286 rounds to 1); the f64 Display lexical form rides the leg",
+  "facts": {},
+  "call": {
+    "modified": 1735864000000,
+    "now_ms": 1735000000000,
+    "format_answer": "in 1 week"
+  },
+  "expected": {
+    "result": "in 1 week",
+    "legs": [
+      "relative_day_format:1|week"
+    ]
+  }
+}

@@ -717,6 +717,48 @@ B036/B037/B038.
 
 Тридцать две трассы — все hand-fixture; бин 330->362.
 
+## Срез 22 (INTEGRATION-48): media_preview-семья — пять портов library-файла
+
+Второй слайс library-семьи (файл library.rs несут два слайса):
+пять портов media_preview.rs — свёртка open-state (Q1411
+is_open: отсутствующий root даёт FALSE; модульный doc-маркер
+Q1083 против канона очереди Q1411 — класс расхождения b45
+повторно); индексация item (Q1412 item: промах коалесцируется
+в null через `?? null`; отрицательный индекс падает в
+try_from-фейл — тот же домен null; маркер Q1084); формовка
+keyframe (Q1426 fade_out: opening — passthrough; closing —
+три кадра: LAST на offset 0, FIRST на CHROME_OUT 0.25 и FIRST
+на offset 1, порядок spread переопределяет offset-член;
+пустой arriving падает в default-карты — undefined-spread
+коалесцирует в пустой объект; маркер Q1399); шажок степпера
+(Q1429 step: reject пропускает ОБЕ ноги — граница
+next == items_len есть REJECT (исключающая верхняя граница);
+accept — ноги thumb_for затем show в исходном порядке,
+записанное состояние отвечает Some(next); маркер B364
+совпадает); форматтер относительной даты (Q1433
+relative_date: js_round — зеркало Math.round с округлением
+вверх — 6.5 суток дают 7 и порог |days| >= 7 тянет в WEEK
+путь; недельный аргумент — второй round над days/7; часы —
+INPUT; MS_PER_DAY — из sections-импорта VERBATIM; маркер
+B379 совпадает).
+
+Расхождения записаны: маркеры Q1083/Q1084/Q1399 против
+канона очереди Q1411/Q1412/Q1426 — модульный doc-заголовок
+несёт старые позиции очереди. Остальные два порта (B364/B379)
+— маркеры совпадают.
+
+Наблюдаемое: результат плюс legs на швах — конвенция utils-
+слайса ПОВТОРНО; PURE-shape (is_open/item/fade_out) несут
+результат один. Маршрут:
+hand-fixture — за Lit-элементом стоят приватные #members,
+браузерная проба недостижима; ожидаемая сторона сверена с
+телами ZenLibraryMediaPreview.mjs (:58-60 + :62-64 +
+:276-283 + :357-365 + :449-455) и зеркалами портов.
+Свидетели: пробы S3/S4/S10 (step-reject), заметки B021
+(#-line blanking quirk), архивы.
+
+Двадцать трасс — все hand-fixture; бин 362->382.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
@@ -782,6 +824,26 @@ B036/B037/B038.
 | library_utils_transfer_text_no_progress_speed | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_same_unit | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_split_unit | utils_transfer_text | hand-fixture | match |
+| media_preview_is_open_absent_root | media_preview_is_open | hand-fixture | match |
+| media_preview_is_open_disconnected | media_preview_is_open | hand-fixture | match |
+| media_preview_is_open_connected | media_preview_is_open | hand-fixture | match |
+| media_preview_item_hit | media_preview_item | hand-fixture | match |
+| media_preview_item_out_of_range | media_preview_item | hand-fixture | match |
+| media_preview_item_negative_index | media_preview_item | hand-fixture | match |
+| media_preview_fade_out_opening_passthrough | media_preview_fade_out | hand-fixture | match |
+| media_preview_fade_out_closing_two | media_preview_fade_out | hand-fixture | match |
+| media_preview_fade_out_closing_single | media_preview_fade_out | hand-fixture | match |
+| media_preview_fade_out_closing_empty | media_preview_fade_out | hand-fixture | match |
+| media_preview_step_accept_positive | media_preview_step | hand-fixture | match |
+| media_preview_step_accept_negative | media_preview_step | hand-fixture | match |
+| media_preview_step_reject_below | media_preview_step | hand-fixture | match |
+| media_preview_step_reject_above | media_preview_step | hand-fixture | match |
+| media_preview_step_reject_boundary | media_preview_step | hand-fixture | match |
+| media_preview_relative_date_week_future | media_preview_relative_date | hand-fixture | match |
+| media_preview_relative_date_week_past | media_preview_relative_date | hand-fixture | match |
+| media_preview_relative_date_day_small | media_preview_relative_date | hand-fixture | match |
+| media_preview_relative_date_ties_up_threshold | media_preview_relative_date | hand-fixture | match |
+| media_preview_relative_date_day_edge | media_preview_relative_date | hand-fixture | match |
 | sections_boosts_boost_key | boosts_boost_key | hand-fixture | match |
 | sections_boosts_boost_key_empty_id | boosts_boost_key | hand-fixture | match |
 | sections_boosts_dispatch | boosts_on_search_changed | hand-fixture | match |
@@ -1082,4 +1144,4 @@ B036/B037/B038.
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 362; divergence 0; unsupported 0; total 362
+summary: match 382; divergence 0; unsupported 0; total 382
