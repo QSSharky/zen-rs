@@ -1,0 +1,42 @@
+{
+  "scenario": "manager_getters_reorder_workspace_noop_move_skips_propagate",
+  "port": "manager_getters_reorder_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1633-1668 (Q2708 — reorderWorkspace: the GUARD-FIRST private leg (NO mutation, NO propagate); find-by-uuid + indexOf COLLAPSE into ONE first-match index; the bounds check against the ORIGINAL length BEFORE the removal — newPosition == len-1 is VALID and appends at the END; the splice remove + the insert into the SHRUNK list; the ORDER-CHANGED guard — a no-op move (cur == new) skips BOTH the cache write and the propagate; the propagate fires EXACTLY ONCE, AFTER the mutation; the console.warn x3 branches DOCUMENTED, not modelled); the NO-OP cell (P7/P9): ws-b moves to ITS OWN index (1) — the mutation is net-zero (content-identical) → the guard skips BOTH the cache write AND the propagate; ZERO legs; the field_final rides the initial order",
+  "facts": {},
+  "call": {
+    "id": "ws-b",
+    "new_position": 1,
+    "private_window_or_disabled": false,
+    "workspaces_initial": [
+      [
+        "ws-a",
+        1
+      ],
+      [
+        "ws-b",
+        2
+      ],
+      [
+        "ws-c",
+        3
+      ],
+      [
+        "ws-d",
+        4
+      ]
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [],
+    "field_final": {
+      "value": [
+        "ws-a",
+        "ws-b",
+        "ws-c",
+        "ws-d"
+      ]
+    }
+  }
+}

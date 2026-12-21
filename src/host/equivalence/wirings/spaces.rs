@@ -4628,6 +4628,165 @@ pub(in crate::host::equivalence) fn wire_manager_getters_all_used_browsers(
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 14 (INTEGRATION-73):
+// --- the order/context cluster of the ZenSpaceManager.mjs family —
+// --- Q2768 contextShareWorkspace + Q2708 reorderWorkspace +
+// --- Q2775 getContextIdIfNeeded (PURE) + Q2785
+// --- reorganizeTabsAfterWelcome. The slice 15 stays for the family
+// --- tail (the bookmarks/preparation ports). ---
+
+/// The Q2768 contextShareWorkspace wiring — the context-menu share
+/// action: the `||` TRUTHINESS fallback (None AND the empty string
+/// fall back to the active workspace; a TRUTHY id wins INCLUDING
+/// the «0» string — the JS falsiness quirk); the share seam
+/// receives the RESOLVED id. Result: null (void port); legs: the
+/// share leg carries the resolved id.
+pub(in crate::host::equivalence) fn wire_manager_getters_context_share_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let context_menu_workspace_id: Option<String> =
+        serde_json::from_value(spec.call["context_menu_workspace_id"].clone())
+            .expect("the context_share_workspace traces carry the context-menu id");
+    let active_workspace: String = serde_json::from_value(spec.call["active_workspace"].clone())
+        .expect("the context_share_workspace traces carry the active workspace");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::context_share_workspace(
+        context_menu_workspace_id,
+        &active_workspace,
+        |resolved| {
+            legs.borrow_mut().push(format!("share_space:{resolved}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2775 getContextIdIfNeeded wiring — the addTab context-id
+/// resolver: PURE (NO legs — the absence IS the witness); the four
+/// gates + the unique-match force block; the result rides the
+/// TRIPLE [userContextId, bool, workspaceId|null] (the JSON array —
+/// the JS destructure shape at Tabbrowser.sys.mjs:4065). Result:
+/// the triple.
+pub(in crate::host::equivalence) fn wire_manager_getters_get_context_id_if_needed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let user_context_id: Option<i64> = serde_json::from_value(spec.call["user_context_id"].clone())
+        .expect("the get_context_id_if_needed traces carry the user_context_id");
+    let from_external: bool = serde_json::from_value(spec.call["from_external"].clone())
+        .expect("the get_context_id_if_needed traces carry the from_external");
+    let is_addon: bool = serde_json::from_value(spec.call["is_addon_principal"].clone())
+        .expect("the get_context_id_if_needed traces carry the addon principal fact");
+    let workspace_enabled: bool = serde_json::from_value(spec.call["workspace_enabled"].clone())
+        .expect("the get_context_id_if_needed traces carry the workspace_enabled fact");
+    let should_force: bool =
+        serde_json::from_value(spec.call["should_force_container_tabs"].clone())
+            .expect("the get_context_id_if_needed traces carry the should_force fact");
+    let workspaces: Vec<(String, i64)> = serde_json::from_value(spec.call["workspaces"].clone())
+        .expect("the get_context_id_if_needed traces carry the workspaces table");
+    let active_uuid: Option<String> =
+        serde_json::from_value(spec.call["active_workspace_uuid"].clone())
+            .expect("the get_context_id_if_needed traces carry the active uuid");
+    let active_ctid: Option<i64> =
+        serde_json::from_value(spec.call["active_container_tab_id"].clone())
+            .expect("the get_context_id_if_needed traces carry the active container tab id");
+    let answer = manager_getters::get_context_id_if_needed(
+        user_context_id,
+        from_external,
+        is_addon,
+        workspace_enabled,
+        should_force,
+        &workspaces,
+        active_uuid.as_deref(),
+        active_ctid,
+    );
+    let answer_json = serde_json::json!([answer.0, answer.1, answer.2]);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, answer_json),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2708 reorderWorkspace wiring — the workspace-cache reorder:
+/// the GUARD-FIRST leg (the private flag returns with NO mutation,
+/// NO propagate — P1); the find-by-uuid COLLAPSE + the bounds check
+/// against the ORIGINAL length + the splice-move; the ORDER-CHANGED
+/// guard (a no-op move skips BOTH the cache write and the propagate
+/// — P7/P9); the propagate fires EXACTLY ONCE, AFTER the mutation
+/// (P10/P12). Result: null (void port — the JS async method returns
+/// undefined); the field_final = the FINAL workspace uuid order
+/// (the caller-owned cache IS the observed field); legs: the
+/// propagate leg (bare).
+pub(in crate::host::equivalence) fn wire_manager_getters_reorder_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let id: String = serde_json::from_value(spec.call["id"].clone())
+        .expect("the reorder_workspace traces carry the id");
+    let new_position: i64 = serde_json::from_value(spec.call["new_position"].clone())
+        .expect("the reorder_workspace traces carry the new_position");
+    let private_window_or_disabled: bool =
+        serde_json::from_value(spec.call["private_window_or_disabled"].clone())
+            .expect("the reorder_workspace traces carry the private flag");
+    let mut workspaces: Vec<(String, Value)> =
+        serde_json::from_value(spec.call["workspaces_initial"].clone())
+            .expect("the reorder_workspace traces carry the workspaces table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::reorder_workspace(
+        &id,
+        new_position,
+        private_window_or_disabled,
+        &mut workspaces,
+        || {
+            legs.borrow_mut()
+                .push(String::from("propagate_workspace_data"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    let final_order: Vec<&str> = workspaces.iter().map(|(uuid, _)| uuid.as_str()).collect();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+        field_final_delta(
+            spec.expected.field_final.as_ref(),
+            serde_json::json!(final_order),
+        ),
+    ]))
+}
+
+/// The Q2785 reorganizeTabsAfterWelcome wiring — the post-welcome
+/// reorganizer: the isTab FILTER runs per child BEFORE the move (the
+/// non-tab children NEVER move — the P5 witness; the filter precedes
+/// the move — no shifting); every moved tab receives the SAME
+/// active workspace. Result: null (void port); legs: one move leg
+/// per moved tab, in slice order.
+pub(in crate::host::equivalence) fn wire_manager_getters_reorganize_tabs_after_welcome(
+    spec: &TraceSpec,
+) -> Verdict {
+    let children: Vec<u64> = serde_json::from_value(spec.call["children"].clone())
+        .expect("the reorganize_tabs_after_welcome traces carry the children table");
+    let non_tabs: Vec<u64> = serde_json::from_value(spec.call["non_tabs"].clone())
+        .expect("the reorganize_tabs_after_welcome traces carry the non-tabs table");
+    let active_workspace: u64 = serde_json::from_value(spec.call["active_workspace"].clone())
+        .expect("the reorganize_tabs_after_welcome traces carry the active workspace");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::reorganize_tabs_after_welcome(
+        &children,
+        |child| !non_tabs.contains(&child),
+        active_workspace,
+        |child, workspace| {
+            legs.borrow_mut()
+                .push(format!("move_tab_to_workspace:{child}:{workspace}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

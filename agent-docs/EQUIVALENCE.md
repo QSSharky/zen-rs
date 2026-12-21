@@ -1892,6 +1892,47 @@ RF1-RF3 / BS1-BS10 / AB1-AB7) в doc-комментариях портов.
 
 Двадцать одна трасса — все hand-fixture; бин 953->974.
 
+## Срез 47 (INTEGRATION-73): manager_getters — слайс 14 семьи ZenSpaceManager.mjs (порядок/контекст, кластер Q2768/Q2708/Q2775/Q2785)
+
+Кластер порядок/контекст слайса 14 — Q2768 contextShareWorkspace
+(:3293-3296), Q2708 reorderWorkspace (:1633-1668), Q2775
+getContextIdIfNeeded (:3381-3425 — PURE) и Q2785
+reorganizeTabsAfterWelcome (:3593-3600). Остаток семьи (3 порта:
+закладки/подготовка) покрывают слайс 15 и далее.
+
+Квирки записаны (НЕ починены): context_share_workspace — ||
+возвращается на FALSY (None И пустая строка — НЕ ??); «0» —
+TRUTHY и побеждает. reorder_workspace — гейт private
+возвращает БЕЗ мутации и без propagate (P1); границы
+проверяются ПРОТИВ исходной длины ДО удаления — newPosition ==
+len-1 валиден и добавляет в конец (P5); no-op перемещение
+(cur == new) пропускает И запись кэша, И propagate (P7/P9);
+propagate стреляет РОВНО один раз ПОСЛЕ мутации (P10/P12);
+ветки console.warn x3 задокументированы, НЕ смоделированы.
+get_context_id_if_needed — G1 отдаёт uc КАК ПРОШЁЛ (P1); G2
+отдаёт uc NULL — так решает сам гейт (P2), определённый uc
+пропускает (P3); force-блок: строгий === фильтр, ровно ОДНО
+совпадение (P6/P7), A1-сравнение — равный активному падает
+дальше (P5), отсутствующий актив сворачивается в РАЗНОЕ (P12 —
+нога крэша); G3 — строгое !== на домене Option (определённый
+uc против nullish активного ctid — ВСЕГДА разное, P10); R1
+отвечает АКТИВНЫМ uc (P11). reorganize_tabs_after_welcome —
+фильтр isTab выполняется для каждого ребёнка ДО перемещения
+(P5); каждый перемещённый таб получает ОДИНАКОВЫЙ активный
+воркспейс.
+
+Наблюдаемое: результат (null у трёх void-портов; триплет
+[uc, bool, workspaceId|null] у резолвера) + legs (share —
+разрешённый id; move — ребёнок и общий воркспейс; propagate —
+голая нога) + field_final (финальный порядок uuid у
+reorder_workspace — вызываемая сторона кэш И есть наблюдаемое
+поле). Маршрут: hand-fixture; свидетели — серии проб (пины
+P1-P12 на порт) в doc-комментариях портов. Целевой прогон
+ПЕРЕД документами — расхождение нулевое (дисциплина b49):
+1000/1000 match (2/2).
+
+Двадцать шесть трасс — все hand-fixture; бин 974->1000.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2053,6 +2094,10 @@ RF1-RF3 / BS1-BS10 / AB1-AB7) в doc-комментариях портов.
 | manager_getters_change_workspace_with_id_hit_no_args | manager_getters_change_workspace_with_id | hand-fixture | match |
 | manager_getters_change_workspace_with_id_hit_with_args | manager_getters_change_workspace_with_id | hand-fixture | match |
 | manager_getters_change_workspace_with_id_miss_pass_through | manager_getters_change_workspace_with_id | hand-fixture | match |
+| manager_getters_context_share_workspace_empty_string_falls_back | manager_getters_context_share_workspace | hand-fixture | match |
+| manager_getters_context_share_workspace_menu_id_wins | manager_getters_context_share_workspace | hand-fixture | match |
+| manager_getters_context_share_workspace_none_falls_back_to_active | manager_getters_context_share_workspace | hand-fixture | match |
+| manager_getters_context_share_workspace_zero_string_truthy_wins | manager_getters_context_share_workspace | hand-fixture | match |
 | manager_getters_create_workspace_element_active_match | manager_getters_create_workspace_element | hand-fixture | match |
 | manager_getters_create_workspace_element_active_mismatch | manager_getters_create_workspace_element | hand-fixture | match |
 | manager_getters_create_workspace_element_active_null | manager_getters_create_workspace_element | hand-fixture | match |
@@ -2095,6 +2140,17 @@ RF1-RF3 / BS1-BS10 / AB1-AB7) в doc-комментариях портов.
 | manager_getters_fix_tab_positions_multi_tab_mixed_order | manager_getters_fix_tab_positions | hand-fixture | match |
 | manager_getters_get_active_workspace_cache_hit | manager_getters_get_active_workspace | hand-fixture | match |
 | manager_getters_get_active_workspace_cache_null | manager_getters_get_active_workspace | hand-fixture | match |
+| manager_getters_get_context_id_if_needed_addon_gate_defined_uc_skips | manager_getters_get_context_id_if_needed | hand-fixture | match |
+| manager_getters_get_context_id_if_needed_addon_gate_null_uc | manager_getters_get_context_id_if_needed | hand-fixture | match |
+| manager_getters_get_context_id_if_needed_disabled_gate_passthrough | manager_getters_get_context_id_if_needed | hand-fixture | match |
+| manager_getters_get_context_id_if_needed_force_none_active_folds_different | manager_getters_get_context_id_if_needed | hand-fixture | match |
+| manager_getters_get_context_id_if_needed_force_two_matches_skip | manager_getters_get_context_id_if_needed | hand-fixture | match |
+| manager_getters_get_context_id_if_needed_force_unique_but_equal_active | manager_getters_get_context_id_if_needed | hand-fixture | match |
+| manager_getters_get_context_id_if_needed_force_unique_match_differs | manager_getters_get_context_id_if_needed | hand-fixture | match |
+| manager_getters_get_context_id_if_needed_force_zero_matches_skip | manager_getters_get_context_id_if_needed | hand-fixture | match |
+| manager_getters_get_context_id_if_needed_from_external_skips_both | manager_getters_get_context_id_if_needed | hand-fixture | match |
+| manager_getters_get_context_id_if_needed_third_gate_equal_active | manager_getters_get_context_id_if_needed | hand-fixture | match |
+| manager_getters_get_context_id_if_needed_third_gate_nullish_active_differs | manager_getters_get_context_id_if_needed | hand-fixture | match |
 | manager_getters_get_current_essentials_container_full_chain | manager_getters_get_current_essentials_container | hand-fixture | match |
 | manager_getters_get_current_essentials_container_null_container | manager_getters_get_current_essentials_container | hand-fixture | match |
 | manager_getters_get_current_space_container_id_cache_miss | manager_getters_get_current_space_container_id | hand-fixture | match |
@@ -2168,6 +2224,17 @@ RF1-RF3 / BS1-BS10 / AB1-AB7) в doc-комментариях портов.
 | manager_getters_recurse_folder_empty_chain_no_assignments | manager_getters_recurse_folder | hand-fixture | match |
 | manager_getters_recurse_folder_outermost_first_chain | manager_getters_recurse_folder | hand-fixture | match |
 | manager_getters_recurse_folder_used_group_skipped | manager_getters_recurse_folder | hand-fixture | match |
+| manager_getters_reorder_workspace_append_at_last_position | manager_getters_reorder_workspace | hand-fixture | match |
+| manager_getters_reorder_workspace_bounds_at_length_rejected | manager_getters_reorder_workspace | hand-fixture | match |
+| manager_getters_reorder_workspace_move_forward_propagates | manager_getters_reorder_workspace | hand-fixture | match |
+| manager_getters_reorder_workspace_negative_position_rejected | manager_getters_reorder_workspace | hand-fixture | match |
+| manager_getters_reorder_workspace_noop_move_skips_propagate | manager_getters_reorder_workspace | hand-fixture | match |
+| manager_getters_reorder_workspace_private_gate_no_mutation | manager_getters_reorder_workspace | hand-fixture | match |
+| manager_getters_reorder_workspace_unknown_id_no_mutation | manager_getters_reorder_workspace | hand-fixture | match |
+| manager_getters_reorganize_tabs_after_welcome_all_tabs_move_in_order | manager_getters_reorganize_tabs_after_welcome | hand-fixture | match |
+| manager_getters_reorganize_tabs_after_welcome_empty_children_zero_moves | manager_getters_reorganize_tabs_after_welcome | hand-fixture | match |
+| manager_getters_reorganize_tabs_after_welcome_leading_non_tab_skipped | manager_getters_reorganize_tabs_after_welcome | hand-fixture | match |
+| manager_getters_reorganize_tabs_after_welcome_middle_non_tab_skipped | manager_getters_reorganize_tabs_after_welcome | hand-fixture | match |
 | manager_getters_resolve_workspace_from_clistring_catch_leg | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
 | manager_getters_resolve_workspace_from_clistring_empty_value | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
 | manager_getters_resolve_workspace_from_clistring_name_case_folded | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
@@ -2869,4 +2936,4 @@ RF1-RF3 / BS1-BS10 / AB1-AB7) в doc-комментариях портов.
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 974; divergence 0; unsupported 0; total 974
+summary: match 1000; divergence 0; unsupported 0; total 1000

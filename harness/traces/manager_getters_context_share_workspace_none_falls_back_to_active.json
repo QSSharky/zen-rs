@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_context_share_workspace_none_falls_back_to_active",
+  "port": "manager_getters_context_share_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3293-3296 (Q2768 — contextShareWorkspace: the || TRUTHINESS fallback — None AND the empty string fall back to the active workspace; a TRUTHY id wins INCLUDING the «0» string — the JS falsiness quirk; the share seam receives the RESOLVED id); the NONE-FALLBACK cell: the absent context-menu id (None) is FALSY → the ACTIVE workspace wins; the share leg carries «ws-1»",
+  "facts": {},
+  "call": {
+    "context_menu_workspace_id": null,
+    "active_workspace": "ws-1"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "share_space:ws-1"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "scenario": "manager_getters_get_context_id_if_needed_force_unique_match_differs",
+  "port": "manager_getters_get_context_id_if_needed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3381-3425 (Q2775 — getContextIdIfNeeded: PURE; the four gates — G1 disabled (the uc rides AS-PASSED), G2 addon-principal + undefined uc (the uc NULL BY the gate), the force block (shouldForce + the uc DEFINED + !fromExternal; the STRICT === filter; the EXACTLY-ONE match count; the A1 comparison vs the active uuid — the EQUAL-active falls through, the None-active folds to DIFFERENT), G3 (the strict !== on the Option domain — the defined uc vs the nullish active is ALWAYS different); R1 answers the ACTIVE uc; the result rides the TRIPLE [uc, bool, workspaceId|null]); the FORCE-UNIQUE cell (P8/P9 + the A1 leg): shouldForce ON, the uc DEFINED (7), !fromExternal; the STRICT filter finds EXACTLY ws-a (ctid 7; ws-b carries 8); the unique match DIFFERS from the active (ws-b) → the triple [7, true, ws-a]",
+  "facts": {},
+  "call": {
+    "user_context_id": 7,
+    "from_external": false,
+    "is_addon_principal": false,
+    "workspace_enabled": true,
+    "should_force_container_tabs": true,
+    "workspaces": [
+      [
+        "ws-a",
+        7
+      ],
+      [
+        "ws-b",
+        8
+      ]
+    ],
+    "active_workspace_uuid": "ws-b",
+    "active_container_tab_id": 8
+  },
+  "expected": {
+    "result": [
+      7,
+      true,
+      "ws-a"
+    ]
+  }
+}

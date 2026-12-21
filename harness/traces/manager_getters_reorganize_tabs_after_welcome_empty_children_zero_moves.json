@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_reorganize_tabs_after_welcome_empty_children_zero_moves",
+  "port": "manager_getters_reorganize_tabs_after_welcome",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3593-3600 (Q2785 — reorganizeTabsAfterWelcome: the children read is host-side; the isTab FILTER runs per child BEFORE the move — ONLY tabs pass (the P5 witness); every moved tab receives the SAME active workspace; the slice order preserved); the EMPTY-CHILDREN cell: the empty children table → the loop runs ZERO times; ZERO legs (the absence IS the witness)",
+  "facts": {},
+  "call": {
+    "children": [],
+    "non_tabs": [],
+    "active_workspace": 1
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

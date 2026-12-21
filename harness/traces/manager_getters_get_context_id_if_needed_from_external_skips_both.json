@@ -1,0 +1,29 @@
+{
+  "scenario": "manager_getters_get_context_id_if_needed_from_external_skips_both",
+  "port": "manager_getters_get_context_id_if_needed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3381-3425 (Q2775 — getContextIdIfNeeded: PURE; the four gates — G1 disabled (the uc rides AS-PASSED), G2 addon-principal + undefined uc (the uc NULL BY the gate), the force block (shouldForce + the uc DEFINED + !fromExternal; the STRICT === filter; the EXACTLY-ONE match count; the A1 comparison vs the active uuid — the EQUAL-active falls through, the None-active folds to DIFFERENT), G3 (the strict !== on the Option domain — the defined uc vs the nullish active is ALWAYS different); R1 answers the ACTIVE uc; the result rides the TRIPLE [uc, bool, workspaceId|null]); the FROM-EXTERNAL cell: fromExternal TRUE skips BOTH the force block (!fromExternal) AND G3 (fromExternal !== true) → R1 answers the ACTIVE uc (8); the triple [8, true, null]",
+  "facts": {},
+  "call": {
+    "user_context_id": 7,
+    "from_external": true,
+    "is_addon_principal": false,
+    "workspace_enabled": true,
+    "should_force_container_tabs": true,
+    "workspaces": [
+      [
+        "ws-b",
+        8
+      ]
+    ],
+    "active_workspace_uuid": "ws-b",
+    "active_container_tab_id": 8
+  },
+  "expected": {
+    "result": [
+      8,
+      true,
+      null
+    ]
+  }
+}
