@@ -27,7 +27,7 @@ use rewritten_rust::host::dom_facts::{ElementAction, ElementFacts, ElementLog};
 use rewritten_rust::zen::sessionstore::zen_window_sync::{
     maybe_flush_tab_state, FlushTabStateOutcome,
 };
-use rewritten_rust::zen::welcome::text_container;
+use rewritten_rust::zen::welcome::{clear_browser_elements, text_container};
 
 // --- A. THE READ TABLES ----------------------------------------------------
 
@@ -196,6 +196,114 @@ fn log_clear_resets() {
     assert!(log.actions().is_empty());
 }
 
+// --- B2. DOM GROUP 2 (the write styles) -------------------------------------
+
+#[test]
+fn style_display_log_verbatim() {
+    // The owned-value leg: the "none" literal rides the PORT
+    // VERBATIM (welcome_ops.rs:102 — clear_browser_elements).
+    let log = ElementLog::new();
+    log.set_style_display_seam()(5, "none".to_owned());
+    assert_eq!(
+        log.actions(),
+        vec![ElementAction::SetStyleDisplay {
+            handle: 5,
+            value: "none".to_owned(),
+        }],
+        "the owned value rides VERBATIM"
+    );
+}
+
+#[test]
+fn toggle_attribute_log_both_directions() {
+    // The bool rides: on=true (add) and on=false (remove) legs.
+    let log = ElementLog::new();
+    let seam = log.toggle_attribute_seam();
+    seam(3, "open", true);
+    seam(3, "open", false);
+    assert_eq!(
+        log.actions(),
+        vec![
+            ElementAction::ToggleAttribute {
+                handle: 3,
+                name: "open".to_owned(),
+                on: true,
+            },
+            ElementAction::ToggleAttribute {
+                handle: 3,
+                name: "open".to_owned(),
+                on: false,
+            },
+        ],
+        "the both-directions legs"
+    );
+}
+
+#[test]
+fn class_list_add_and_property_logs() {
+    // The class + the property legs (the VERBATIM names).
+    let log = ElementLog::new();
+    log.class_list_add_seam()(4, "zen-active");
+    log.set_property_seam()(4, "role", "button".to_owned());
+    assert_eq!(
+        log.actions(),
+        vec![
+            ElementAction::ClassListAdd {
+                handle: 4,
+                class: "zen-active".to_owned(),
+            },
+            ElementAction::SetProperty {
+                handle: 4,
+                name: "role".to_owned(),
+                value: "button".to_owned(),
+            },
+        ],
+        "the class + property legs"
+    );
+}
+
+#[test]
+fn text_content_both_shapes_same_action() {
+    // The TWO argument domains (owned String / borrowed &str) log
+    // the SAME action — the shape difference is the PORT side,
+    // the observable is the text.
+    let log = ElementLog::new();
+    log.set_text_content_seam()(6, "owned".to_owned());
+    log.set_text_content_ref_seam()(7, "borrowed");
+    assert_eq!(
+        log.actions(),
+        vec![
+            ElementAction::SetTextContent {
+                handle: 6,
+                text: "owned".to_owned(),
+            },
+            ElementAction::SetTextContent {
+                handle: 7,
+                text: "borrowed".to_owned(),
+            },
+        ],
+        "the same logged action from both shapes"
+    );
+}
+
+#[test]
+fn mixed_write_order_is_the_observable() {
+    // The ORDER across the action types (the layer-4 report
+    // compares the sequence).
+    let log = ElementLog::new();
+    log.set_style_display_seam()(1, "none".to_owned());
+    log.toggle_attribute_seam()(1, "pending", true);
+    log.class_list_add_seam()(2, "x");
+    assert!(matches!(
+        log.actions().as_slice(),
+        [
+            ElementAction::SetStyleDisplay { .. },
+            ElementAction::ToggleAttribute { .. },
+            ElementAction::ClassListAdd { .. },
+        ]
+    ));
+}
+
 // --- C. THE END-TO-END COMPOSITIONS -----------------------------------------
 
 #[test]
@@ -235,5 +343,45 @@ fn maybe_flush_tab_state_three_leg_composition() {
         outcome2,
         FlushTabStateOutcome::Flushed(556),
         "the absent attribute -> the flush leg"
+    );
+}
+
+#[test]
+fn clear_browser_elements_four_leg_composition() {
+    // The FOUR-leg composition (welcome_ops.rs:97 —
+    // clearBrowserElements): the get_element_by_id leg IS the
+    // adapter (the VERBATIM "browser" id, the P1a pin); the
+    // get_children/get_element_id legs are the harness role
+    // (the DOM collection domain); the ignore_list is the
+    // HOST-SIDE param data (the P6a/P6b pins — the port pins the
+    // guard STRUCTURE, the contents ride the param); the
+    // set_style_display leg IS the adapter log (the "none"
+    // VERBATIM, the P1d pin).
+    let mut facts = ElementFacts::new();
+    facts.record_element_id("browser", 100);
+    let log = ElementLog::new();
+    clear_browser_elements(
+        facts.get_element_by_id_seam(),
+        |_browser| vec![11u64, 12, 13],
+        |element| match element {
+            12 => "keep-me".to_owned(),
+            _ => format!("el-{element}"),
+        },
+        &["keep-me".to_owned()],
+        log.set_style_display_seam(),
+    );
+    assert_eq!(
+        log.actions(),
+        vec![
+            ElementAction::SetStyleDisplay {
+                handle: 11,
+                value: "none".to_owned(),
+            },
+            ElementAction::SetStyleDisplay {
+                handle: 13,
+                value: "none".to_owned(),
+            },
+        ],
+        "the ignored child 12 SKIPPED; the rest hidden in order"
     );
 }

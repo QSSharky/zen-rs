@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2226 rewritten-rust occurrences (1880 unique names, superset of `compare_progress.py` `Rust=1769).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2232 rewritten-rust occurrences (1886 unique names, superset of `compare_progress.py` `Rust=1775).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -2889,22 +2889,28 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | cancel | cancel | rewritten-rust/src/host/clock_handle.rs | 67 | 6 | cancel |
 | now | now | rewritten-rust/src/host/clock_handle.rs | 76 | 3 | now |
 | pending_len | pending_len | rewritten-rust/src/host/clock_handle.rs | 82 | 3 | - |
-| new | new | rewritten-rust/src/host/dom_facts.rs | 73 | 3 | - |
-| record_element_id | record_element_id | rewritten-rust/src/host/dom_facts.rs | 79 | 3 | - |
-| record_created_element | record_created_element | rewritten-rust/src/host/dom_facts.rs | 85 | 3 | - |
-| record_attribute | record_attribute | rewritten-rust/src/host/dom_facts.rs | 94 | 11 | - |
-| get_element_by_id_seam | get_element_by_id_seam | rewritten-rust/src/host/dom_facts.rs | 111 | 3 | - |
-| create_element_seam | create_element_seam | rewritten-rust/src/host/dom_facts.rs | 118 | 3 | - |
-| has_attribute_seam | has_attribute_seam | rewritten-rust/src/host/dom_facts.rs | 127 | 3 | - |
-| get_attribute_seam | get_attribute_seam | rewritten-rust/src/host/dom_facts.rs | 136 | 3 | - |
-| facts_clear | facts_clear | rewritten-rust/src/host/dom_facts.rs | 144 | 5 | - |
-| new | new | rewritten-rust/src/host/dom_facts.rs | 184 | 3 | - |
-| set_attribute_seam | set_attribute_seam | rewritten-rust/src/host/dom_facts.rs | 191 | 9 | - |
-| remove_attribute_seam | remove_attribute_seam | rewritten-rust/src/host/dom_facts.rs | 204 | 8 | - |
-| append_child_seam | append_child_seam | rewritten-rust/src/host/dom_facts.rs | 216 | 3 | - |
-| actions | actions | rewritten-rust/src/host/dom_facts.rs | 223 | 3 | actions |
-| clear | clear | rewritten-rust/src/host/dom_facts.rs | 228 | 3 | clear |
-| push_action | push_action | rewritten-rust/src/host/dom_facts.rs | 232 | 3 | - |
+| new | new | rewritten-rust/src/host/dom_facts.rs | 95 | 3 | - |
+| record_element_id | record_element_id | rewritten-rust/src/host/dom_facts.rs | 101 | 3 | - |
+| record_created_element | record_created_element | rewritten-rust/src/host/dom_facts.rs | 107 | 3 | - |
+| record_attribute | record_attribute | rewritten-rust/src/host/dom_facts.rs | 116 | 11 | - |
+| get_element_by_id_seam | get_element_by_id_seam | rewritten-rust/src/host/dom_facts.rs | 133 | 3 | - |
+| create_element_seam | create_element_seam | rewritten-rust/src/host/dom_facts.rs | 140 | 3 | - |
+| has_attribute_seam | has_attribute_seam | rewritten-rust/src/host/dom_facts.rs | 149 | 3 | - |
+| get_attribute_seam | get_attribute_seam | rewritten-rust/src/host/dom_facts.rs | 158 | 3 | - |
+| facts_clear | facts_clear | rewritten-rust/src/host/dom_facts.rs | 166 | 5 | - |
+| new | new | rewritten-rust/src/host/dom_facts.rs | 223 | 3 | - |
+| set_attribute_seam | set_attribute_seam | rewritten-rust/src/host/dom_facts.rs | 230 | 9 | - |
+| remove_attribute_seam | remove_attribute_seam | rewritten-rust/src/host/dom_facts.rs | 243 | 8 | - |
+| append_child_seam | append_child_seam | rewritten-rust/src/host/dom_facts.rs | 255 | 3 | - |
+| set_style_display_seam | set_style_display_seam | rewritten-rust/src/host/dom_facts.rs | 262 | 3 | - |
+| toggle_attribute_seam | toggle_attribute_seam | rewritten-rust/src/host/dom_facts.rs | 270 | 9 | - |
+| class_list_add_seam | class_list_add_seam | rewritten-rust/src/host/dom_facts.rs | 283 | 8 | - |
+| set_text_content_seam | set_text_content_seam | rewritten-rust/src/host/dom_facts.rs | 296 | 3 | - |
+| set_text_content_ref_seam | set_text_content_ref_seam | rewritten-rust/src/host/dom_facts.rs | 304 | 8 | - |
+| set_property_seam | set_property_seam | rewritten-rust/src/host/dom_facts.rs | 317 | 9 | - |
+| actions | actions | rewritten-rust/src/host/dom_facts.rs | 330 | 3 | actions |
+| clear | clear | rewritten-rust/src/host/dom_facts.rs | 335 | 3 | clear |
+| push_action | push_action | rewritten-rust/src/host/dom_facts.rs | 339 | 3 | - |
 | new | new | rewritten-rust/src/host/library.rs | 89 | 3 | - |
 | record_stack | record_stack | rewritten-rust/src/host/library.rs | 95 | 3 | - |
 | update_seam | update_seam | rewritten-rust/src/host/library.rs | 104 | 3 | - |

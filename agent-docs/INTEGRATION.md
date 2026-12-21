@@ -402,6 +402,32 @@ Pre-quick grep-пречек поймал 5 `//! -` bullet-строк в module d
 (audit x2 стабилен). Suite ожидание: 11836/0, bins 1423 (новый
 бина host_dom_facts_tests).
 
+Слой 3 DOM-группа 2 (2026-12-21, INTEGRATION-11): продление
+`ElementLog` в dom_facts.rs — write-стили (формы из call-site,
+прецедент INTEGRATION-10): set_style_display impl FnMut(u64,
+String) OWNED-value (welcome_ops.rs:102, editor_ops.rs:1788/
+:1837/:1995 — «none» VERBATIM); toggle_attribute (u64,&str,bool)
+(media/lib.rs:93, sections/spaces.rs:690); class_list_add
+(u64,&str) (essentials_promo.rs:57, zen_folder.rs:1032);
+set_text_content ДВЕ формы (owned impl Fn(u64,String) —
+media/lib.rs:197, space_element.rs:1661; borrowed impl Fn(u64,
+&str) — share_dialog.rs:1150 — ОДИН logged action, два
+аргумент-домена); set_property (u64,&str,String)
+(sections/spaces.rs:1216, space_element.rs:1026/:1139).
+ROOT-домены (zen_library.rs:294 toggle (&str,bool) БЕЗ хендла;
+space_element.rs:701 set_property (&str,&str)) — ЗАПИСАНЫ как
+отдельные домены, не обслуживаются здесь. Тесты:
+host_dom_facts_tests +6 = 18/18 (style verbatim, toggle
+both-directions, class+property, text both shapes same action,
+mixed order, FOUR-LEG композиция clear_browser_elements —
+get_element_by_id «browser» (P1a) + get_children/get_element_id
+стабы (harness-роль) + ignore_list param-data (P6a/P6b — порт
+пинит guard-структуру) + set_style_display-лог (P1d «none»));
+E-фиксов не было. QUEUE: 0 флипов (DONE 1469); +23/-17 inventory
+(6 новых seam-функций + 17 перенумераций + шапка) — легитимный
+tool-вывод, все 6 имён проверены в очереди. md5 56c3b710 (audit
+x2 стабилен). Suite ожидание: 11842/0, bins 1423.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

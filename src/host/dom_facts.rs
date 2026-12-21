@@ -45,6 +45,23 @@
 //! `append_child: impl Fn(u64, u64)` (manager_getters.rs:583,
 //! glance/manager_lifecycle.rs:475 — the parent/child handles).
 //!
+//! DOM GROUP 2 (INTEGRATION-11 — the same ElementLog, the write
+//! styles): `set_style_display: impl FnMut(u64, String)`
+//! (welcome_ops.rs:102, boosts/editor_ops.rs:1788/:1837/:1995 —
+//! the OWNED value), `toggle_attribute: impl Fn(u64, &str, bool)`
+//! (media/lib.rs:93, library/sections/spaces.rs:690),
+//! `class_list_add: impl Fn(u64, &str)` (tabs/essentials_promo.rs:
+//! 57, folders/zen_folder.rs:1032), `set_text_content: impl
+//! Fn(u64, String)` (media/lib.rs:197, space_element.rs:1661) +
+//! the BORROWED shape `impl Fn(u64, &str)` (boosts/share_dialog.rs:
+//! 1150 — the same logged action, two argument domains) and
+//! `set_property: impl Fn(u64, &str, String)`
+//! (library/sections/spaces.rs:1216, space_element.rs:1026/
+//! :1139). The ROOT-domain variants (zen_library.rs:294
+//! `toggle_attribute: impl FnOnce(&str, bool)` — NO handle;
+//! space_element.rs:701 `set_property: impl FnMut(&str, &str)`)
+//! are the SEPARATE key domains — RECORDED, not served here.
+//!
 //! The STYLE SPLIT follows the family canon (the E0599 lesson —
 //! never mix the two styles within one type): `ElementFacts` =
 //! plain BTreeMap tables + `&mut self` recorders (the facts are
@@ -173,6 +190,23 @@ pub enum ElementAction {
     RemoveAttribute { handle: u64, name: String },
     /// The `parent.appendChild(child)` leg (the handles ride).
     AppendChild { parent: u64, child: u64 },
+    /// The `element.style.display = value` leg (the OWNED value —
+    /// the "none" literal rides the PORT VERBATIM).
+    SetStyleDisplay { handle: u64, value: String },
+    /// The `element.toggleAttribute(name, on)` leg (the bool
+    /// rides).
+    ToggleAttribute { handle: u64, name: String, on: bool },
+    /// The `element.classList.add(className)` leg.
+    ClassListAdd { handle: u64, class: String },
+    /// The `element.textContent = text` leg (BOTH argument shapes
+    /// log the SAME action — the owned and the borrowed domains).
+    SetTextContent { handle: u64, text: String },
+    /// The `element.setProperty(name, value)` leg.
+    SetProperty {
+        handle: u64,
+        name: String,
+        value: String,
+    },
 }
 
 /// The element-write ambient log (the RefCell — every seam closure
@@ -220,6 +254,74 @@ impl ElementLog {
     #[must_use = "the seam closure"]
     pub fn append_child_seam(&self) -> impl Fn(u64, u64) + '_ {
         |parent, child| self.push_action(ElementAction::AppendChild { parent, child })
+    }
+
+    /// The `set_style_display` seam (the `impl FnMut(u64, String)`
+    /// shape — the OWNED value; welcome_ops.rs:102).
+    #[must_use = "the seam closure"]
+    pub fn set_style_display_seam(&self) -> impl Fn(u64, String) + '_ {
+        |handle, value| self.push_action(ElementAction::SetStyleDisplay { handle, value })
+    }
+
+    /// The `toggle_attribute` seam (the `impl Fn(u64, &str, bool)`
+    /// shape — the handle domain; the ROOT variant is the separate
+    /// domain, RECORDED in the module doc).
+    #[must_use = "the seam closure"]
+    pub fn toggle_attribute_seam(&self) -> impl Fn(u64, &str, bool) + '_ {
+        |handle, name, on| {
+            self.push_action(ElementAction::ToggleAttribute {
+                handle,
+                name: name.to_string(),
+                on,
+            })
+        }
+    }
+
+    /// The `class_list_add` seam (the `impl Fn(u64, &str)` shape —
+    /// the handle + the class name VERBATIM).
+    #[must_use = "the seam closure"]
+    pub fn class_list_add_seam(&self) -> impl Fn(u64, &str) + '_ {
+        |handle, class| {
+            self.push_action(ElementAction::ClassListAdd {
+                handle,
+                class: class.to_string(),
+            })
+        }
+    }
+
+    /// The `set_text_content` seam — the OWNED shape
+    /// (`impl FnOnce(u64, String)`; media/lib.rs:197,
+    /// space_element.rs:1661).
+    #[must_use = "the seam closure"]
+    pub fn set_text_content_seam(&self) -> impl Fn(u64, String) + '_ {
+        |handle, text| self.push_action(ElementAction::SetTextContent { handle, text })
+    }
+
+    /// The `set_text_content` seam — the BORROWED shape
+    /// (`impl FnMut(u64, &str)`; boosts/share_dialog.rs:1150 —
+    /// the SAME logged action, the borrowed argument domain).
+    #[must_use = "the seam closure"]
+    pub fn set_text_content_ref_seam(&self) -> impl Fn(u64, &str) + '_ {
+        |handle, text| {
+            self.push_action(ElementAction::SetTextContent {
+                handle,
+                text: text.to_string(),
+            })
+        }
+    }
+
+    /// The `set_property` seam (the `impl Fn(u64, &str, String)`
+    /// shape — the handle domain; the two-string ROOT variant is
+    /// the separate domain, RECORDED in the module doc).
+    #[must_use = "the seam closure"]
+    pub fn set_property_seam(&self) -> impl Fn(u64, &str, String) + '_ {
+        |handle, name, value| {
+            self.push_action(ElementAction::SetProperty {
+                handle,
+                name: name.to_string(),
+                value,
+            })
+        }
     }
 
     /// The recorded action sequence (a snapshot clone — the ORDER
