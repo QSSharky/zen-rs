@@ -124,12 +124,11 @@ ActionRecorder::push и Q3068 Set <- migration_items.rs:211 `fn set` —
 (каскад -1/-2/-3); inference-заметки 13 (collision-ноты: clear×2 и пр.).
 В equivalence-отчёте (слой 4) эти 3 строки ЗАПИСАТЬ как host-adapter /
 coincidental-name matches — НЕ порты. Queue md5 5572684a (audit x2 стабилен).
-Backlog слоя 2 (непрерывно): live_folders (2),
-welcome/migration/little_window/common/about (по 1);
+Backlog слоя 2 (непрерывно): welcome/migration/little_window/common/about (по 1);
 carrier-факты и BARE-флаги по модулям; clock self-reschedule-хендл
 (для time-ordered сценариев; panel-flow покрыт PanelTimer).
 Закрыто: spaces (INTEGRATION-3), library/sections (INTEGRATION-4),
-library (INTEGRATION-5).
+library (INTEGRATION-5), live_folders (INTEGRATION-6).
 
 Слой 2 семья LIBRARY/SECTIONS (2026-12-21, INTEGRATION-4, непрерывный режим /goal):
 `src/host/library_sections.rs` — 17 `&dyn Fn` швов в 5 файлах секций
@@ -203,6 +202,51 @@ Clippy-фикс: doc_lazy_continuation x24 — строка 21 mod-doc начи�
 QUEUE: 0 флипов (DONE 1469); Q0548/Q2213 («clear») body-sim
 0.30->0.38 / 0.07->0.21 — появился WidgetAmbient::clear-кандидат, обе
 < 0.60 (NS целы, attribution unconfirmed). md5 d8620b8e (audit x2 стабилен).
+
+Слой 2 семья LIVE_FOLDERS (2026-12-21, INTEGRATION-6, непрерывный режим /goal):
+`src/host/live_folders.rs` — 15 `&dyn Fn` швов в 2 файлах (каталог §2:
+live_folder.rs 4, manager_ops.rs 11); FACT-RESOLVER-паттерн (прецеденты
+семей 3-5):
+- A. `FolderAmbient` — manager-амбиент (manager_ops.rs): лог действий
+  (Stop/Start/ButtonClick — id = ключ, порядок = наблюдаемое: O1
+  stop→start-adjacency wake_notification, D8 set→start adopt) + fact-таблицы
+  save_state-фан-аута (folder_for/tabs/attribute/serialize — SS4/SS6/SS7
+  пины; attribute miss -> None = JS getAttribute null — SS7: null
+  выживает, НЕ "") + sync-пара (serialize_state/constructor_type — S2-S5;
+  CLASS-STATIC-чтение, НЕ instance type_-поле) + adopt-registry триада
+  (registry_get/construct_provider/start_provider — D2/D6/D8/D10 пины);
+  LiveFolder БЕЗ Clone-derive (ported-crate канон) -> construct_provider-
+  шов РЕКОНСТРУИРУЕТ folder из записи (class, id) -> type_ (id = ВТОРОЙ
+  аргумент шва — ctor-факты `{ id, state, manager }`; урок: первичная
+  ключевка (class, provider_type) дала Start { id: "" } в тесте);
+  last_ctor_state — D6-witness (порт-side spread-clone прогоняет
+  apply_default_state_values Q1857 ДО шва — полученные значения = witness);
+  item-side disarm-счётчик (stop Q1829 null-gate — B410-counterpart);
+- B. `EncodingFacts` — item-side charset-резолверы (live_folder.rs):
+  validate (label -> Option<.encoding> VERBATIM; recorded-null И miss оба
+  -> None — идентичное downstream-поведение) + decode_head (8KB head-
+  slice -> String, miss -> ""). Стиль: FolderAmbient = RefCell (амбиент
+  мутируется швами во время прогона), EncodingFacts = plain BTreeMap +
+  &mut self рекордеры (факты запечатаны после записи — семьи 4-5 прецедент).
+Тесты: host_live_folders_tests 16 (witness-пины: S1/S2 stop-gate,
+N1-N3 normalize, C1-C3 BOM-приоритет + length-gates, C4/C7 charset
+before http-equiv, C10/C11 header/default, SS4 abort + SS6 falsy item-id
++ SS7 null-sublabel + soon-флаг, O1 adjacency + O2 silent, A3/A4/A6
+click, S2-S5 syncable + S4 таблица не мутируется, D2/D7 gates + D8
+insert→start + D6 ctor-state + D10 empty-carrier).
+Clippy-фикс: doc_lazy_continuation x2 — строка 79 struct-doc начиналась
+с «+ » после отступа (ТРЕТИЙ случай урока — grep-пречек ^(//!|///)\s*[-+*]
+обязателен ДО quick). Dup-фикс: `clear` x2 в одном файле (FolderAmbient +
+EncodingFacts) -> EncodingFacts::clear переименован в facts_clear
+(INTEGRATION-3 precedent).
+QUEUE: 0 флипов (DONE 1469); Q2213 («clear») body-sim 0.21->0.25 —
+drift clear-кандидата (FolderAmbient::clear — единственный host-clear
+после dup-фикса), < 0.60 (NS цел). md5 c09be9ac (audit x2 стабилен).
+Уроки: (1) второй аргумент construct_provider-шва = ID (ctor-факты
+{ id, state, manager }), НЕ provider_type — домен ключа (class, id);
+(2) &mut self рекордеры фактов конфликтуют с живым швом (E0502) — записи
+собираются ДО создания швов; (3) E0599 — не мешать RefCell и plain
+стиль в одном типе.
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

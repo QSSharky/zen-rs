@@ -23,11 +23,14 @@
 //! timer (`spaces` — family 3, INTEGRATION-3), the library-sections
 //! dispatch recorder + date/download fact resolvers
 //! (`library_sections` — family 4, INTEGRATION-4), the widget
-//! ambient + l10n format facts (`library` — family 5, INTEGRATION-5),
-//! and the carrier/BARE fact extraction from trace JSON values.
+//! ambient + l10n format facts (`library` — family 5,
+//! INTEGRATION-5), the live-folders action log + charset facts
+//! (`live_folders` — family 6, INTEGRATION-6), and the
+//! carrier/BARE fact extraction from trace JSON values.
 
 pub mod clock;
 pub mod library;
 pub mod library_sections;
+pub mod live_folders;
 pub mod migration_items;
 pub mod spaces;
