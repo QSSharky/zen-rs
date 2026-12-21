@@ -828,10 +828,67 @@ mod.rs: query_facts зарегистрирован + doc-строка (app_log-�
 +13/-1 inventory (12 fn + summary — поштучно) — легитимный
 tool-вывод; колонки НЕ менялись. md5 a68b49e1 (audit x2 стабилен).
 Suite ожидание: 11907/0, bins 1429 (новый бин host_query_facts_tests).
-Дальше: INTEGRATION-22 — геометрия/структура-чтения
-(get_bounding_rect/get_parent_element/get_bounds_without_flushing/
-get_group/get_tab_for_browser — ~20 швов, census в scratchpad);
-после слоя 3 — thermo-nuclear-ревью границы слоя.
+
+Слой 3 geometry-домен (2026-12-21, INTEGRATION-22 — геометрия-чтения,
+НОВЫЙ файл src/host/geometry_facts.rs + НОВЫЙ тест-бин):
+СКОУП-ПРОВЕРКА — все владельцы геометрии DONE: getBoundingClientRect
+owners beginTabLanding Q1745 (library/sections/spaces.rs:335 —
+PAIR-форма (width, height)) + updateCircleRadius Q0495 /
+setSecondaryDotPos Q0494 / updateAllVisuals Q0521 / updateDot
+Q0493 / setDotPos Q0492 / shuffleBoost Q0517 (boosts/editor_ops.rs)
++ handleMouseMove Q0596 / showHighlight Q0584 (boosts/selector_ops.rs
+— FULL-форма (left, top, width, height) x6 + FnMut OPTION-форма
+x1); getBoundsWithoutFlushing owners anchorScrollToTab Q2553 /
+showScrollToTab Q2553 (spaces/space_element.rs — AMBIENT ()-pair
+форма; show_scroll_to_tab прокидывает шов через Q2553 direct
+chain) + openGlanceForSearch Q1301 (glance/manager_lifecycle.rs
+:2507 — FULL B226-quadruple) + measureCollapsedShift Q1178 /
+calculateHeightShift Q1179 / animateGroupMove Q1196 /
+styleCleanup Q1202 (folders/folders_ops.rs — HEIGHT extract x4).
+TUPLE-ORDERS по port docs VERBATIM (порт-side decompositions —
+ОДИН JS-метод, РАЗНЫЕ декомпозиции по семьям; НЕ унифицированы):
+bounding FULL = DOMRect (left, top, width, height) (probe C4
+quirk: cx берёт rect.WIDTH только); bounding PAIR = (width,
+height) (truthiness guard: ZERO falsy -> None); bounds FULL =
+B226-quadruple (top, left, width, height) — порядок ОТЛИЧАЕТСЯ
+от bounding FULL; bounds AMBIENT pair = (top, bottom) (receiver
+this host-captured). STYLE: ОДИН fact-table тип GeometryFacts
+(reads only, без лога; dom_facts separate-tables прецедент —
+каждая декомпозиция своя таблица: bounding_rects +
+bounds_heights + bounds_rects + bounds_this_pair). Miss-домены
+CONVERGE (zero rect / 0.0 / (0,0) / None OPTION — null-element
+нога probe S3; miss = trace-gap). f64-домен — float-dust
+территория (libm-ulp прецедент — записанные значения едут
+as-given; тесты пинят RUST-значения). Швы (6):
+bounding_rect_seam FULL / bounding_rect_pair_seam PAIR (extract
+2/3) / bounding_rect_option_seam OPTION (Fn замыкание
+удовлетворяет FnMut-bound) / bounds_height_seam HEIGHT /
+bounds_rect_seam B226 FULL / bounds_this_pair_seam AMBIENT.
+Тесты: host_geometry_facts_tests НОВЫЙ БИН +8 = 8/8 ПЕРВЫЙ
+ПРОГОН (6 unit — таблицы + miss + re-record REPLACES; END-TO-END
+x2: begin_tab_landing Q1745 4 legs — leg order (landing+refresh
+FIRST) + (width,height) truthiness + ZERO falsy + NaN
+self-comparison + copy short-circuit (rect НЕ читается),
+calculate_height_shift Q1179 3 legs — INVERTED QUIRK (non-empty
+selection -> 0.0, ZERO reads) + container height + separator
+subtraction (ТОТ ЖЕ шов, второй handle)). mod.rs: geometry_facts
+зарегистрирован + doc-строка. Гейты: quick FAILS=0 — ПЕРВЫЙ
+прогон поймал 4 list-маркера «- » в module-doc tuple-order
+секции + индентную «/// + »-строку в record-доке (clippy
+doc_lazy_continuation) — переписано в prose; УРОК: пречек-
+паттерн «^» не ловит индентные строки — исправлен на
+«^[[:space:]]*». audit x2 queue A==B (b43d4949 — md5 сдвинулся
+из-за line-номера док-правки, колонки НЕ менялись);
+net/dup/originals/deps/progress FAILS=0; deepscan docs+files OK.
+QUEUE: 0 флипов (DONE 1469); +12/-1 inventory (11 fn + summary —
+поштучно) — легитимный tool-вывод; колонки НЕ менялись. md5
+b43d4949 (audit x2 стабилен). Suite ожидание: 11915/0, bins 1430
+(новый бин host_geometry_facts_tests).
+Дальше: INTEGRATION-23 — структура-чтения (get_parent_element /
+get_group / get_tab_group / get_tab_for_browser / get_is_zen_folder
+/ get_collapsed / is_tab_group_label — ~35 форм, census в
+scratchpad; 'static-швы — RECORD, host-wiring territory); после
+слоя 3 — thermo-nuclear-ревью границы слоя.
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
