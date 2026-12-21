@@ -1,0 +1,27 @@
+{
+  "scenario": "sections_media_render_items_grid",
+  "port": "media_render_items",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:436-455 (Q1652); branch (4) — the grid div (probe IT4: class ONLY «zen-library-media-grid», void — the #fillGrid fill is host-side; shown_len 3)",
+  "facts": {},
+  "call": {
+    "enabled": true,
+    "loading": false,
+    "shown_len": 3
+  },
+  "expected": {
+    "result": {
+      "Element": {
+        "tag": "div",
+        "attrs": [
+          [
+            "class",
+            "zen-library-media-grid"
+          ]
+        ],
+        "children": []
+      }
+    },
+    "legs": []
+  }
+}

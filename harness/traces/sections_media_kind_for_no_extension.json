@@ -1,0 +1,15 @@
+{
+  "scenario": "sections_media_kind_for_no_extension",
+  "port": "media_kind_for",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:44-53 (Q1627); the no-extension name (probe KF6 + the content_type_of !extension guard — the name NEVER reaches the mime seam; the leg sequence stays EMPTY) -> null kind -> null",
+  "facts": {},
+  "call": {
+    "file_name": "notes",
+    "mime": null
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

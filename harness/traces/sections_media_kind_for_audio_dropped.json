@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_media_kind_for_audio_dropped",
+  "port": "media_kind_for",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:44-53 (Q1627); the QUIRK leg (probe KF4) — «audio» is DROPPED: the grid shows only video/image/file, so the audio kind answers null (canDrawThumbnail is NEVER consulted — probe KF5 lazy-eval)",
+  "facts": {},
+  "call": {
+    "file_name": "song.mp3",
+    "mime": "audio/mpeg"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "mime_lookup:mp3"
+    ]
+  }
+}

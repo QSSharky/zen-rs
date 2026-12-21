@@ -1,0 +1,31 @@
+{
+  "scenario": "sections_media_render_items_loading",
+  "port": "media_render_items",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:436-455 (Q1652); branch (2) — the loading div (probe IT2/IT5: BOTH attrs in template order — class «zen-library-empty» + data-l10n-id «library-media-loading»)",
+  "facts": {},
+  "call": {
+    "enabled": true,
+    "loading": true,
+    "shown_len": 0
+  },
+  "expected": {
+    "result": {
+      "Element": {
+        "tag": "div",
+        "attrs": [
+          [
+            "class",
+            "zen-library-empty"
+          ],
+          [
+            "data-l10n-id",
+            "library-media-loading"
+          ]
+        ],
+        "children": []
+      }
+    },
+    "legs": []
+  }
+}

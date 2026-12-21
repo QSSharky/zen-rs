@@ -1,0 +1,20 @@
+{
+  "scenario": "sections_media_filter_groups_single_folder",
+  "port": "media_filter_groups",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:112-126 (Q1632); the QUIRK guard (probe FG2/FG3) — a scan of ONE folder does NOT reach the length 2 -> NO groups (the filename seam never fires)",
+  "facts": {},
+  "call": {
+    "enabled": true,
+    "scanned": [
+      "/home/sharky/pics"
+    ],
+    "filenames": {
+      "/home/sharky/pics": "pics"
+    }
+  },
+  "expected": {
+    "result": [],
+    "legs": []
+  }
+}

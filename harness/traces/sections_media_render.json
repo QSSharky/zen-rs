@@ -1,0 +1,31 @@
+{
+  "scenario": "sections_media_render",
+  "port": "media_render",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:94-102 (Q1629); the ONE element «zen-library-media-section» with the TWO STATIC attrs in TEMPLATE order (class FIRST «zen-library-section», data-section SECOND «media» — probe R1/R2/R6) + the void children (probe R3); the `.library` PROPERTY binding rides as the recorded library_id (probe R4/R5 — the binding NEVER rides as an attr)",
+  "facts": {},
+  "call": {
+    "library_id": "lib-1"
+  },
+  "expected": {
+    "result": {
+      "node": {
+        "Element": {
+          "tag": "zen-library-media-section",
+          "attrs": [
+            [
+              "class",
+              "zen-library-section"
+            ],
+            [
+              "data-section",
+              "media"
+            ]
+          ],
+          "children": []
+        }
+      },
+      "library_id": "lib-1"
+    }
+  }
+}

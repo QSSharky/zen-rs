@@ -1,0 +1,14 @@
+{
+  "scenario": "sections_media_enable",
+  "port": "media_enable",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:151-153 (Q1636); the setter hop — the SAME shared key literal (the B173 PREF_NAME-sharing precedent — one source) with the value true VERBATIM (probe E3 — no arguments, NO return: the JSON null — the B177 D2 precedent; the round-trip enable->enabled answers true — probe E4)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_bool_pref:zen.library.media.enabled|true"
+    ]
+  }
+}

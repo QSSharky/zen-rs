@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The LIBRARY/SECTIONS family wirings — FOUR slices (the family
+//! The LIBRARY/SECTIONS family wirings — FIVE slices (the family
 //! ships ONE wire file).
 //!
 //! The DISPATCH slice (INTEGRATION-39): the section-handler ports
@@ -64,7 +64,21 @@
 //! docs); the void ports answer the JSON null (the B177 D2
 //! precedent), the bool ports carry the JS return.
 //!
-//! FIXTURE route (all four slices): the handlers ride the
+//! The MEDIA slice (INTEGRATION-43): the seven media-section ports
+//! outside the l10n pair — the grid-kind classifier (Q1627
+//! kind_for — the DONE-util composition + the mime seam + the
+//! caller-owned cache), the section template (Q1629 render — the
+//! RenderNode descriptor tree + the `.library` binding identity),
+//! the filter-groups getter (Q1632 filter_groups — the guard chain
+//! plus the filename seam), the enabled pref pair (Q1635/Q1636 — the
+//! SHARED key literal), the shown-items getter (Q1651 shown — the
+//! folder filter + the query legs) and the items template (Q1652
+//! render_items — the FOUR-branch template + the opt-in seam). The
+//! observable: the result projection (+ the `legs` sequence where a
+//! seam fires — the route-form field, reused); the PURE-shape ports
+//! carry the result alone.
+//!
+//! FIXTURE route (all five slices): the handlers ride the
 //! Lit-element internals (requestUpdate / the private #members)
 //! and the data helpers the private #members — the browser probe
 //! cannot reach them; the expected side is verified against the
@@ -81,6 +95,7 @@ use crate::zen::library::sections::boosts;
 use crate::zen::library::sections::downloads;
 use crate::zen::library::sections::history;
 use crate::zen::library::sections::media;
+use crate::zen::library::sections::search;
 use crate::zen::library::sections::space_routing;
 
 use super::{
@@ -1177,6 +1192,300 @@ pub(in crate::host::equivalence) fn wire_space_routing_save_draft(spec: &TraceSp
     route_form_verdict(spec, Value::Null, &observed)
 }
 
+// =====================================================================
+// The MEDIA slice (INTEGRATION-43) — the seven media-section ports
+// outside the l10n pair: the grid-kind classifier (Q1627
+// kind_for — the DONE-util composition + the mime seam + the
+// caller-owned cache), the section template (Q1629 render — the
+// RenderNode descriptor tree + the `.library` binding identity),
+// the filter-groups getter (Q1632 filter_groups — the guard chain
+// + the folder group + the filename seam), the enabled pref pair
+// (Q1635 getter + Q1636 setter — the SHARED key literal), the
+// shown-items getter (Q1651 shown — the folder filter + the
+// query legs) and the items template (Q1652 render_items — the
+// FOUR-branch template + the opt-in seam). The observable: the
+// result projection (+ the `legs` sequence where a seam fires —
+// the route-form field, reused) — the PURE-shape ports carry the
+// result alone.
+// =====================================================================
+
+/// Render a RenderNode descriptor tree to its trace JSON projection
+/// (the Element/Text variant shapes — the attrs ride as
+/// [name, value] pairs in template order; the decision-6 descriptor
+/// convention — the HOST wires lit-html, the trace records the
+/// tree as data).
+fn render_node_json(node: &downloads::RenderNode) -> Value {
+    match node {
+        downloads::RenderNode::Element {
+            tag,
+            attrs,
+            children,
+        } => serde_json::json!({
+            "Element": {
+                "tag": tag,
+                "attrs": attrs
+                    .iter()
+                    .map(|(name, value)| serde_json::json!([name, value]))
+                    .collect::<Vec<Value>>(),
+                "children": children
+                    .iter()
+                    .map(render_node_json)
+                    .collect::<Vec<Value>>(),
+            }
+        }),
+        downloads::RenderNode::Text(text) => serde_json::json!({"Text": text}),
+    }
+}
+
+/// The media kind-for wiring (Q1627 — ZenLibraryMediaSection.mjs:44-53):
+/// the THREE-leg classifier — video passes through VERBATIM (probe
+/// KF1); the image leg splits on the canDrawThumbnail conjunction
+/// (drawable -> «image», NOT drawable -> «file» — probe KF2/KF3;
+/// the «audio» DROPPED quirk answers null — KF4); the mime seam
+/// answers the recorded table (the port calls it with the EXTENSION
+/// — the leg string witnesses the VERBATIM argument); the cache is
+/// caller-owned (the wiring owns it per call — the B040-era
+/// convention; the image-leg re-lookup rides the cache, so the seam
+/// fires EXACTLY ONCE per classified file). The no-extension name
+/// never reaches the seam (the !extension guard — probe
+/// ct:no-ext-calls; the leg sequence stays EMPTY).
+pub(in crate::host::equivalence) fn wire_media_kind_for(spec: &TraceSpec) -> Verdict {
+    let file_name: Option<String> = serde_json::from_value(spec.call["file_name"].clone())
+        .expect("the media_kind_for trace carries the file_name operand");
+    let mime: Option<String> = serde_json::from_value(spec.call["mime"].clone())
+        .expect("the media_kind_for trace carries the mime fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let mut cache = std::collections::HashMap::new();
+    let kind = media::kind_for(
+        file_name.as_deref(),
+        |arg| {
+            legs.borrow_mut().push(format!("mime_lookup:{arg}"));
+            mime.clone()
+        },
+        &mut cache,
+    );
+    let observed = legs.borrow().clone();
+    let actual = serde_json::json!(kind);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The media render wiring (Q1629 — ZenLibraryMediaSection.mjs:94-102):
+/// the ONE element «zen-library-media-section» with the TWO STATIC
+/// attrs in TEMPLATE order (class FIRST — «zen-library-section»,
+/// data-section SECOND — «media»; both literals VERBATIM — probe
+/// R1/R2/R6) + the void children (probe R3); the `.library`
+/// PROPERTY binding (:99) rides as the recorded `library_id` (the
+/// B238 opaque-identity precedent — probe R4/R5; the binding NEVER
+/// rides as an attr). The ZenLibrary carrier is constructed
+/// host-side (the port reads ONLY the id — the remaining fields
+/// stay at their empty domain; the render port is PURE over the
+/// input).
+pub(in crate::host::equivalence) fn wire_media_render(spec: &TraceSpec) -> Verdict {
+    let library_id: String = serde_json::from_value(spec.call["library_id"].clone())
+        .expect("the media_render trace carries the library_id operand");
+    let library = crate::zen::library::ZenLibrary {
+        id: library_id.clone(),
+        active_tab: String::new(),
+        hidden_tabs: std::collections::HashSet::new(),
+        customizing: false,
+        mounted_sections: Vec::new(),
+        zen_library_sections: std::collections::HashMap::new(),
+        progress: 0.0,
+        original_buttons_next_sibling: None,
+    };
+    let rendered = media::render(&library);
+    let actual = serde_json::json!({
+        "node": render_node_json(&rendered.node),
+        "library_id": rendered.library_id,
+    });
+    pure_verdict(spec, actual)
+}
+
+/// The media filter-groups wiring (Q1632 — ZenLibraryMediaSection.mjs:112-126):
+/// the guard chain (`!enabled || scanned.length < 2` — the QUIRK: a
+/// scan of ONE folder answers NO groups — probe FG2/FG3) then the
+/// ONE folder group (id «folder» + titleL10nId «library-media-
+/// filter-folders» VERBATIM — probe FG4; the options map each
+/// scanned path to {id: path VERBATIM, label: the filename seam} —
+/// probe FG5; the JS object carries NO `exclusive` key — undefined
+/// rides as null — probe FG6). The filename seam answers the
+/// recorded table (one call per path — the leg sequence witnesses
+/// the map shape).
+pub(in crate::host::equivalence) fn wire_media_filter_groups(spec: &TraceSpec) -> Verdict {
+    let enabled: bool = serde_json::from_value(spec.call["enabled"].clone())
+        .expect("the media_filter_groups trace carries the enabled operand");
+    let scanned: Vec<String> = serde_json::from_value(spec.call["scanned"].clone())
+        .expect("the media_filter_groups trace carries the scanned array");
+    let filenames: std::collections::BTreeMap<String, String> =
+        serde_json::from_value(spec.call["filenames"].clone())
+            .expect("the media_filter_groups trace carries the filenames table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let groups = media::filter_groups(enabled, &scanned, |path| {
+        legs.borrow_mut().push(format!("filename_of:{path}"));
+        filenames
+            .get(path)
+            .expect("the media_filter_groups traces record every scanned path")
+            .clone()
+    });
+    let observed = legs.borrow().clone();
+    let actual = serde_json::json!(groups.iter().map(filter_group_json).collect::<Vec<Value>>());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// Render a FilterGroup carrier to its trace JSON projection (the
+/// B344 carrier-reuse convention — the field names ride the port
+/// shape; the optionals ride null when undefined).
+fn filter_group_json(group: &search::FilterGroup) -> Value {
+    serde_json::json!({
+        "id": group.id,
+        "title_l10n_id": group.title_l10n_id,
+        "exclusive": group.exclusive,
+        "options": group.options.iter().map(|option| serde_json::json!({
+            "id": option.id,
+            "l10n_id": option.l10n_id,
+            "label": option.label,
+            "icon": option.icon,
+            "disabled": option.disabled,
+        })).collect::<Vec<Value>>(),
+    })
+}
+
+/// The media enabled-getter wiring (Q1635 — ZenLibraryMediaSection.mjs:147-149):
+/// ONE hop — `Services.prefs.getBoolPref(ENABLED_PREF, false)`; the
+/// dotted key + the default `false` are PORT-OWNED literals (probe
+/// E1/E5 — the B173 PREF_NAME-sharing precedent with the Q1636
+/// setter direction); the host answer passes back VERBATIM (probe
+/// E2 — no coercion, no clamping — the recorded `pref_answer` fact
+/// IS the result). The leg string witnesses the key + default pair.
+pub(in crate::host::equivalence) fn wire_media_enabled(spec: &TraceSpec) -> Verdict {
+    let pref_answer: bool = serde_json::from_value(spec.call["pref_answer"].clone())
+        .expect("the media_enabled trace carries the pref_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = media::enabled(|key, default| {
+        legs.borrow_mut()
+            .push(format!("get_bool_pref:{key}|{default}"));
+        pref_answer
+    });
+    let observed = legs.borrow().clone();
+    let actual = serde_json::json!(answer);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The media enable-setter wiring (Q1636 — ZenLibraryMediaSection.mjs:151-153):
+/// ONE hop — `Services.prefs.setBoolPref(ENABLED_PREF, true)`; the
+/// SAME shared key literal (the module-private const — one source,
+/// structural sharing) with the value `true` VERBATIM (probe E3 —
+/// no arguments, NO return: the JS expression evaluates to
+/// undefined; the round-trip enable->enabled answers true — probe
+/// E4). The result is the JSON null (the B177 D2 precedent).
+pub(in crate::host::equivalence) fn wire_media_enable(spec: &TraceSpec) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    media::enable(|key, value| {
+        legs.borrow_mut()
+            .push(format!("set_bool_pref:{key}|{value}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// Parse a MediaItem carrier — {name, folder} (the minimal items
+/// carrier — the B021/B040 precedent; the producers stay
+/// host-side).
+fn parse_media_item(raw: &Value) -> media::MediaItem {
+    media::MediaItem {
+        name: raw["name"]
+            .as_str()
+            .expect("the media_shown traces carry the item name")
+            .to_string(),
+        folder: raw["folder"]
+            .as_str()
+            .expect("the media_shown traces carry the item folder")
+            .to_string(),
+    }
+}
+
+/// Render a MediaItem carrier back to its trace projection.
+fn media_item_json(item: &media::MediaItem) -> Value {
+    serde_json::json!({"name": item.name, "folder": item.folder})
+}
+
+/// The media shown-items wiring (Q1651 — ZenLibraryMediaSection.mjs:424-434):
+/// leg (1) — the folders list: the scanned paths WITH an active
+/// folder filter (the DONE base port isFilterActive composed
+/// DIRECTLY in-crate — NOT a seam; the active-filter keys ride the
+/// «group:option» compound form); leg (2) — the query (trim +
+/// lowercase — host-extracted); leg (3) — the BOTH pass-through
+/// filter legs: `!folders.length` passes the folder leg (the QUIRK:
+/// an active filter for a NON-scanned folder leaves folders EMPTY ->
+/// the leg is INERT — probe SH4) and `!query` passes the name leg
+/// (whitespace-only query trims to "" -> inert — probe SH5); the
+/// name match is the case-insensitive SUBSTRING (probe SH3).
+pub(in crate::host::equivalence) fn wire_media_shown(spec: &TraceSpec) -> Verdict {
+    let scanned: Vec<String> = serde_json::from_value(spec.call["scanned"].clone())
+        .expect("the media_shown trace carries the scanned array");
+    let items: Vec<media::MediaItem> = spec.call["items"]
+        .as_array()
+        .expect("the media_shown traces ride the items array")
+        .iter()
+        .map(parse_media_item)
+        .collect();
+    let search_query: String = serde_json::from_value(spec.call["search_query"].clone())
+        .expect("the media_shown trace carries the search_query operand");
+    let active_filters: std::collections::HashSet<String> =
+        serde_json::from_value(spec.call["active_filters"].clone())
+            .expect("the media_shown trace carries the active_filters array");
+    let shown = media::shown(&scanned, &items, &search_query, &active_filters);
+    let actual = serde_json::json!(shown.iter().map(media_item_json).collect::<Vec<Value>>());
+    pure_verdict(spec, actual)
+}
+
+/// The media render-items wiring (Q1652 — ZenLibraryMediaSection.mjs:436-455):
+/// the FOUR-branch items template — branch (1) the opt-in leg (the
+/// `#renderOptIn()` sibling rides as the seam — Q1654 NOT ported,
+/// the B346 render_empty leg precedent; the branch fires FIRST —
+/// probe IT1/IT6; the seam answer is the recorded marker node);
+/// branch (2) the loading div (BOTH attrs in template order — probe
+/// IT2/IT5); branch (3) the empty div (the SAME class — probe IT3);
+/// branch (4) the grid div (class ONLY, void — the `#fillGrid`
+/// fill is host-side; probe IT4). The RETURN is ONE RenderNode
+/// ALWAYS (CONTRAST the history Q1626 render_items whose JS yields
+/// null|html|repeat-array — here NO Option is needed).
+pub(in crate::host::equivalence) fn wire_media_render_items(spec: &TraceSpec) -> Verdict {
+    let enabled: bool = serde_json::from_value(spec.call["enabled"].clone())
+        .expect("the media_render_items trace carries the enabled operand");
+    let loading: bool = serde_json::from_value(spec.call["loading"].clone())
+        .expect("the media_render_items trace carries the loading operand");
+    let shown_len: usize = serde_json::from_value(spec.call["shown_len"].clone())
+        .expect("the media_render_items trace carries the shown_len operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let node = media::render_items(enabled, loading, shown_len, || {
+        legs.borrow_mut().push(String::from("render_opt_in"));
+        downloads::RenderNode::Element {
+            tag: "div",
+            attrs: vec![("data-render-opt-in", String::from("recorded"))],
+            children: Vec::new(),
+        }
+    });
+    let observed = legs.borrow().clone();
+    let actual = render_node_json(&node);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
@@ -1357,6 +1666,56 @@ mod tests {
                 "regex_ok": true
             },
             "expected": {"result": true, "legs": ["regex_construct:[a-z]+"]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_sections_media_kind_for_not_drawn_verdict() {
+        // The Q1627 image-leg split (probe KF3): the svg type is
+        // in the verbatim NOT_DRAWN set -> canDrawThumbnail FALSE
+        // -> «file» (the thumbnail-ineligible leg); the seam
+        // fired ONCE with the EXTENSION argument (the cache
+        // absorbs the re-lookup).
+        let raw = serde_json::json!({
+            "scenario": "inline_sections_media_kind_for_not_drawn",
+            "port": "media_kind_for",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"file_name": "logo.svg", "mime": "image/svg+xml"},
+            "expected": {"result": "file", "legs": ["mime_lookup:svg"]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_sections_media_shown_inert_folder_verdict() {
+        // The Q1651 folder-leg QUIRK (probe SH4): the active
+        // filter names a NON-scanned folder -> the folders list
+        // stays EMPTY -> the `!folders.length` leg passes EVERY
+        // item (the filter is inert, not restrictive).
+        let raw = serde_json::json!({
+            "scenario": "inline_sections_media_shown_inert_folder",
+            "port": "media_shown",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {
+                "scanned": ["/a"],
+                "items": [
+                    {"name": "x.png", "folder": "/a"},
+                    {"name": "y.png", "folder": "/b"}
+                ],
+                "search_query": "",
+                "active_filters": ["folder:/c"]
+            },
+            "expected": {"result": [
+                {"name": "x.png", "folder": "/a"},
+                {"name": "y.png", "folder": "/b"}
+            ]}
         });
         let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
         assert_eq!(run_spec(&spec), Verdict::Match);

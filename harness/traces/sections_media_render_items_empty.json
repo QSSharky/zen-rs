@@ -1,0 +1,31 @@
+{
+  "scenario": "sections_media_render_items_empty",
+  "port": "media_render_items",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:436-455 (Q1652); branch (3) — the empty div (probe IT3: the SAME class + «library-media-empty» — shown_len 0)",
+  "facts": {},
+  "call": {
+    "enabled": true,
+    "loading": false,
+    "shown_len": 0
+  },
+  "expected": {
+    "result": {
+      "Element": {
+        "tag": "div",
+        "attrs": [
+          [
+            "class",
+            "zen-library-empty"
+          ],
+          [
+            "data-l10n-id",
+            "library-media-empty"
+          ]
+        ],
+        "children": []
+      }
+    },
+    "legs": []
+  }
+}

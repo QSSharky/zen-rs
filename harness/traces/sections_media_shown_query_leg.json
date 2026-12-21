@@ -1,0 +1,33 @@
+{
+  "scenario": "sections_media_shown_query_leg",
+  "port": "media_shown",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:424-434 (Q1651); the query leg (probe SH3) — the case-insensitive SUBSTRING match: the query «PNG» lowercases to «png», the name «Photo.PNG» lowercases to «photo.png» and CONTAINS it -> kept; «notes.txt» drops",
+  "facts": {},
+  "call": {
+    "scanned": [
+      "/a",
+      "/b"
+    ],
+    "items": [
+      {
+        "name": "Photo.PNG",
+        "folder": "/a"
+      },
+      {
+        "name": "notes.txt",
+        "folder": "/b"
+      }
+    ],
+    "search_query": "PNG",
+    "active_filters": []
+  },
+  "expected": {
+    "result": [
+      {
+        "name": "Photo.PNG",
+        "folder": "/a"
+      }
+    ]
+  }
+}

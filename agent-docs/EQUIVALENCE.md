@@ -488,6 +488,48 @@ create РОВНО ОДИН РАЗ S3; trimmed reference ЗАМЕЩЯЕТ raw S4;
 inline-теста — STRICT-match leg removeRoute и TRIMMED-паттерн
 draftIsValid).
 
+## Срез 17 (INTEGRATION-43): media-группа — классификатор/шаблоны/pref-пара
+
+Двадцать сценариев — ПЯТЫЙ срез library/sections-семьи;
+media-группа ZenLibraryMediaSection.mjs вне l10n-пары:
+классификатор сетки (Q1627 kindFor), шаблон секции (Q1629
+render), геттер filter-групп (Q1632 filterGroups), pref-пара
+включённости (Q1635 get #enabled + Q1636 #enable), геттер
+показанных элементов (Q1651 #shown) и шаблон элементов
+(Q1652 renderItems). Форма observable: проекция результата +
+последовательность `legs` там, где срабатывает шов (поле
+route-form, ПОВТОРНО ИСПОЛЬЗУЕМОЕ); PURE-shape порты несут
+результат в одиночку.
+
+МАРШРУТ: FIXTURE — геттеры/хендлеры опираются на приватные
+#-члены внутренностей Lit-элемента; браузерный зонд до них не
+достаёт; ожидаемые значения сверены по оригиналу (read-only
+oracle-роль): :44-53 + :94-102 + :112-126 + :147-149 + :151-153 +
+:424-434 + :436-455.
+
+СВИДЕТЕЛИ: kindFor — video-нога VERBATIM (probe KF1), image-нога
+с split по canDrawThumbnail (drawable -> «image» / NOT_DRAWN ->
+«file» — KF2/KF3), QUIRK «audio» DROPPED -> null (KF4/KF5
+lazy-eval), no-extension имя НЕ достаёт до mime-шва (leg-строка
+ПУСТА — guard !extension); render — два STATIC attr'а в
+TEMPLATE-порядке + `.library` binding как записанная identity
+(R4/R5 — binding НИКОГДА не attr); filterGroups — guard-цепочка
+один-папочный скан -> NO groups (FG2/FG3), один folder-group с
+VERBATIM-литералами + filename-шов по одному вызову на путь
+(FG5), exclusive undefined -> null (FG6); pref-пара — общий
+key-литерал «zen.library.media.enabled» + default false / value
+true в leg-строках (E1-E5), host-ответ VERBATIM (E2); shown —
+folder-нога (compound-ключи «group:option»), INERT-ноги обоих
+фильтров (SH4 non-scanned folder -> folders EMPTY -> пропуск
+всего; SH5 whitespace-query -> "" -> пропуск имён),
+case-insensitive SUBSTRING (SH3); renderItems — FOUR-branch
+порядок (opt-in ПЕРВЫЙ — IT1/IT6 marker-node шва, loading/empty
+div'ы с attrs в template-порядке IT2/IT3/IT5, grid div class
+ONLY — IT4).
+
+Двадцать трасс — все hand-fixture; бин 237->257 (+2
+inline-теста — NOT_DRAWN-leg классификатора и inert-folder quirk).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -578,8 +620,28 @@ draftIsValid).
 | sections_history_without_url_flat | history_without_url | hand-fixture | match |
 | sections_history_without_url_grouped | history_without_url | hand-fixture | match |
 | sections_media_dispatch | media_on_filters_changed | hand-fixture | match |
+| sections_media_enable | media_enable | hand-fixture | match |
+| sections_media_enabled_false | media_enabled | hand-fixture | match |
+| sections_media_enabled_true | media_enabled | hand-fixture | match |
+| sections_media_filter_groups_disabled | media_filter_groups | hand-fixture | match |
+| sections_media_filter_groups_full | media_filter_groups | hand-fixture | match |
+| sections_media_filter_groups_single_folder | media_filter_groups | hand-fixture | match |
 | sections_media_filter_title_l10n | media_filter_title_l10n_id | hand-fixture | match |
+| sections_media_kind_for_audio_dropped | media_kind_for | hand-fixture | match |
+| sections_media_kind_for_image | media_kind_for | hand-fixture | match |
+| sections_media_kind_for_no_extension | media_kind_for | hand-fixture | match |
+| sections_media_kind_for_not_drawn | media_kind_for | hand-fixture | match |
+| sections_media_kind_for_video | media_kind_for | hand-fixture | match |
+| sections_media_render | media_render | hand-fixture | match |
+| sections_media_render_items_empty | media_render_items | hand-fixture | match |
+| sections_media_render_items_grid | media_render_items | hand-fixture | match |
+| sections_media_render_items_loading | media_render_items | hand-fixture | match |
+| sections_media_render_items_opt_in | media_render_items | hand-fixture | match |
 | sections_media_search_placeholder_l10n | media_search_placeholder_l10n_id | hand-fixture | match |
+| sections_media_shown_folder_leg | media_shown | hand-fixture | match |
+| sections_media_shown_inert_folder | media_shown | hand-fixture | match |
+| sections_media_shown_inert_query | media_shown | hand-fixture | match |
+| sections_media_shown_query_leg | media_shown | hand-fixture | match |
 | sections_space_routing_cancel_draft_timer_handle | space_routing_cancel_draft_timer | hand-fixture | match |
 | sections_space_routing_cancel_draft_timer_null | space_routing_cancel_draft_timer | hand-fixture | match |
 | sections_space_routing_close_form | space_routing_close_form | hand-fixture | match |
@@ -730,4 +792,4 @@ draftIsValid).
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 237; divergence 0; unsupported 0; total 237
+summary: match 257; divergence 0; unsupported 0; total 257

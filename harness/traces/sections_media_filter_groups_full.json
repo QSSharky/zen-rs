@@ -1,0 +1,47 @@
+{
+  "scenario": "sections_media_filter_groups_full",
+  "port": "media_filter_groups",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:112-126 (Q1632); the full leg — enabled + TWO scanned folders -> the ONE group (id «folder» + titleL10nId «library-media-filter-folders» VERBATIM — probe FG4; the options map each path to {id: path VERBATIM, label: the filename seam} — probe FG5; no `exclusive` key — undefined rides null — probe FG6); the filename seam fires ONCE per path (the map shape)",
+  "facts": {},
+  "call": {
+    "enabled": true,
+    "scanned": [
+      "/home/sharky/pics",
+      "/home/sharky/docs"
+    ],
+    "filenames": {
+      "/home/sharky/pics": "pics",
+      "/home/sharky/docs": "docs"
+    }
+  },
+  "expected": {
+    "result": [
+      {
+        "id": "folder",
+        "title_l10n_id": "library-media-filter-folders",
+        "exclusive": null,
+        "options": [
+          {
+            "id": "/home/sharky/pics",
+            "l10n_id": null,
+            "label": "pics",
+            "icon": null,
+            "disabled": null
+          },
+          {
+            "id": "/home/sharky/docs",
+            "l10n_id": null,
+            "label": "docs",
+            "icon": null,
+            "disabled": null
+          }
+        ]
+      }
+    ],
+    "legs": [
+      "filename_of:/home/sharky/pics",
+      "filename_of:/home/sharky/docs"
+    ]
+  }
+}

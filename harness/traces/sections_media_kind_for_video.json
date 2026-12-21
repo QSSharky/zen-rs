@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_media_kind_for_video",
+  "port": "media_kind_for",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:44-53 (Q1627); the video leg — the kind passes through VERBATIM (probe KF1); the mime seam fired ONCE with the EXTENSION argument (the leg string witnesses it)",
+  "facts": {},
+  "call": {
+    "file_name": "clip.mp4",
+    "mime": "video/mp4"
+  },
+  "expected": {
+    "result": "video",
+    "legs": [
+      "mime_lookup:mp4"
+    ]
+  }
+}

@@ -30,7 +30,7 @@ fn traces_dir() -> PathBuf {
 
 #[test]
 fn recorded_traces_all_match() {
-    // The recorded slice: two hundred thirty-seven scenarios — the fixture one hundred thirty-nine
+    // The recorded slice: two hundred fifty-seven scenarios — the fixture one hundred fifty-nine
     // (the folders family: depth Q1135 x4 legs, normalize_group_items
     // Q1169, is_inside_collapsed_subfolder Q1192 x5 legs; INTEGRATION-32:
     // resolve_system_accent_color Q2498 x3 fixture legs — the B093
@@ -85,7 +85,12 @@ fn recorded_traces_all_match() {
     // removeRoute Q1704 x2 + setDefaultExternal Q1705 +
     // draftIsValid Q1702 x6 + saveDraft Q1703 x3 (the LEG
     // sequence observable — the `legs` Expected field; the
-    // private # route is not probe-reachable) + the oracle
+    // private # route is not probe-reachable);
+    // INTEGRATION-43: the media slice x20 fixture legs — kindFor
+    // Q1627 x5 + render Q1629 + filterGroups Q1632 x3 + enabled
+    // pair Q1635/Q1636 x3 + shown Q1651 x4 + renderItems Q1652 x4
+    // (the result projection + the reused `legs` seam sequence —
+    // the private # route is not probe-reachable) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -108,8 +113,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        237,
-        "the recorded slice covers two hundred thirty-seven scenarios"
+        257,
+        "the recorded slice covers two hundred fifty-seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -132,7 +137,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 237; divergence 0; unsupported 0; total 237"),
+        report.contains("summary: match 257; divergence 0; unsupported 0; total 257"),
         "the summary counts: {report}"
     );
     for spec in &specs {

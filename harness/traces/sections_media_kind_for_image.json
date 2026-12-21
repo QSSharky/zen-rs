@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_media_kind_for_image",
+  "port": "media_kind_for",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:44-53 (Q1627); the image leg with the DRAWABLE type (probe KF2 — canDrawThumbnail TRUE -> «image»); the image-leg re-lookup rides the caller-owned cache, so the seam fires EXACTLY ONCE",
+  "facts": {},
+  "call": {
+    "file_name": "photo.png",
+    "mime": "image/png"
+  },
+  "expected": {
+    "result": "image",
+    "legs": [
+      "mime_lookup:png"
+    ]
+  }
+}

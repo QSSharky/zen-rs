@@ -1,0 +1,36 @@
+{
+  "scenario": "sections_media_shown_inert_query",
+  "port": "media_shown",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:424-434 (Q1651); the query-leg QUIRK (probe SH5) — a whitespace-only query trims to \"\" -> the `!query` leg passes EVERY name (the query is inert, not restrictive)",
+  "facts": {},
+  "call": {
+    "scanned": [
+      "/a"
+    ],
+    "items": [
+      {
+        "name": "x.png",
+        "folder": "/a"
+      },
+      {
+        "name": "notes.txt",
+        "folder": "/b"
+      }
+    ],
+    "search_query": "   ",
+    "active_filters": []
+  },
+  "expected": {
+    "result": [
+      {
+        "name": "x.png",
+        "folder": "/a"
+      },
+      {
+        "name": "notes.txt",
+        "folder": "/b"
+      }
+    ]
+  }
+}

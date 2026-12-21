@@ -1,0 +1,35 @@
+{
+  "scenario": "sections_media_shown_folder_leg",
+  "port": "media_shown",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:424-434 (Q1651); the folder-filter leg — the active filter «folder:/a» keeps ONLY the /a item (the isFilterActive base port composed DIRECTLY in-crate — NOT a seam; the active-filter keys ride the «group:option» compound form)",
+  "facts": {},
+  "call": {
+    "scanned": [
+      "/a",
+      "/b"
+    ],
+    "items": [
+      {
+        "name": "x.png",
+        "folder": "/a"
+      },
+      {
+        "name": "y.png",
+        "folder": "/b"
+      }
+    ],
+    "search_query": "",
+    "active_filters": [
+      "folder:/a"
+    ]
+  },
+  "expected": {
+    "result": [
+      {
+        "name": "x.png",
+        "folder": "/a"
+      }
+    ]
+  }
+}

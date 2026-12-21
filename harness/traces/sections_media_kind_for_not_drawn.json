@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_media_kind_for_not_drawn",
+  "port": "media_kind_for",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:44-53 (Q1627); the image leg with the NOT_DRAWN type (probe KF3 — the svg is in the verbatim refused set -> canDrawThumbnail FALSE -> «file», the thumbnail-ineligible leg)",
+  "facts": {},
+  "call": {
+    "file_name": "logo.svg",
+    "mime": "image/svg+xml"
+  },
+  "expected": {
+    "result": "file",
+    "legs": [
+      "mime_lookup:svg"
+    ]
+  }
+}

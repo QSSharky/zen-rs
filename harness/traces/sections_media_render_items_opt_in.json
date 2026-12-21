@@ -1,0 +1,29 @@
+{
+  "scenario": "sections_media_render_items_opt_in",
+  "port": "media_render_items",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:436-455 (Q1652); branch (1) — the opt-in leg (probe IT1/IT6: the branch fires FIRST); the #renderOptIn() sibling rides as the seam (Q1654 NOT ported — the B346 render_empty leg precedent); the seam answer is the recorded marker node",
+  "facts": {},
+  "call": {
+    "enabled": false,
+    "loading": false,
+    "shown_len": 0
+  },
+  "expected": {
+    "result": {
+      "Element": {
+        "tag": "div",
+        "attrs": [
+          [
+            "data-render-opt-in",
+            "recorded"
+          ]
+        ],
+        "children": []
+      }
+    },
+    "legs": [
+      "render_opt_in"
+    ]
+  }
+}

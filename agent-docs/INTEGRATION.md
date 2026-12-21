@@ -2031,6 +2031,69 @@ toggleOpenWhenDone/cancelDownload/openDownload/
 deleteDownloadFile/isActionEnabled/doAction/copyFile/hideDownload/
 file) либо render-цепочка history — выбор по скану остатка.
 
+Слой 4 — media-срез (2026-12-21, INTEGRATION-43):
+Пятый срез library/sections-семьи — media-группа
+ZenLibraryMediaSection.mjs вне l10n-пары, 7 портов: Q1627
+kind_for (классификатор сетки — композ DONE-утилит media_kind_of +
+can_draw_thumbnail + mime-шов + caller-owned кэш), Q1629 render
+(шаблон секции — дерево RenderNode-дескрипторов + identity
+`.library` binding), Q1632 filter_groups (геттер — guard-цепочка +
+folder-группа + filename-шов), pref-пара Q1635 enabled + Q1636
+enable (ОБЩИЙ key-литерал «zen.library.media.enabled»), Q1651
+shown (folder-фильтр + query-ноги, обе pass-through-квирки) и
+Q1652 render_items (FOUR-branch шаблон + opt-in-шов).
+Observable: проекция результата + `legs`-последовательность там,
+где срабатывает шов (поле route-form, ПОВТОРНО ИСПОЛЬЗУЕМОЕ —
+впервые после introduкции батча-42); PURE-shape порты несут
+результат в одиночку. RenderNode-проекции (render_node_json +
+filter_group_json + media_item_json) — ПЕРВЫЕ в харнесе
+дескрипторные деревья (decision 6 — HOST wires lit-html, трасса
+пишет дерево как данные).
+
+Оригиналы сверены (oracle-роль read-only): :44-53 + :94-102 +
+:112-126 + :147-149 + :151-153 + :424-434 + :436-455.
+
+Набор свидетелей: video-нога VERBATIM (KF1); image-split по
+canDrawThumbnail (drawable -> «image» / NOT_DRAWN-множество ->
+«file» — KF2/KF3); QUIRK «audio» DROPPED -> null (KF4/KF5 —
+lazy-eval: canDrawThumbnail НЕ consulted); no-extension имя НЕ
+достаёт до mime-шва (leg-строка ПУСТА — guard !extension);
+два STATIC attr'а в TEMPLATE-порядке + binding identity (R1-R6);
+один-папочный скан -> NO groups (FG2/FG3) + filename-шов по
+одному вызову на путь (FG5) + exclusive undefined -> null (FG6);
+pref-пара — key + default false / value true в leg-строках
+(E1-E5), host-ответ VERBATIM (E2); shown — compound-ключи
+«group:option», INERT-ноги (SH4/SH5), case-insensitive SUBSTRING
+(SH3); renderItems — FOUR-branch порядок (opt-in ПЕРВЫЙ — IT1/IT6
+marker-node шва; loading/empty div'ы IT2/IT3/IT5; grid class ONLY
+— IT4).
+
+Трассы: 20 hand-fixture (классификатор x5 + render x1 +
+filter-groups x3 + pref-пара x3 + shown x4 + render-items x4).
+БИН 237->257 (+2 inline — NOT_DRAWN-leg классификатора и
+inert-folder quirk). Сьёт: ожидание 11966/0 (+2 inline к базе
+11964), bins 1432 (временный dump-бин удалён до сьёта).
+cp держится 72.24%; очередь md5 — фиксируется аудитом; статусы
+без движений.
+
+ДОКУМЕНТЫ: EQUIVALENCE.md — «Срез 17» и таблица 257 строк
+(построчная сверка capture с документом: 257/257 строк совпали).
+README в record/ без изменений — fixture-маршрут сохранён.
+
+Борд гейтов: quick, парный аудит A==B, сеть, дубли (запись опережает
+прогон чейна — урок 25), оригиналы 0/0 — зависимости;
+прогресс; поимённый бин host_equivalence_tests 2/2 (257/257
+match); deepscan docs+files+все-20-трасс — чист.
+
+Дальше — INTEGRATION-44: downloads-хвост (16 портов: Q1466
+tabMenu + Q1487 fileType + Q1545 fileName + Q1552 whenCutoff +
+Q1558 joinStatus + Q1562 opensWhenDone + Q1561 showInFolder +
+Q1563 toggleOpenWhenDone + Q1565 cancelDownload + Q1566
+openDownload + Q1569 deleteDownloadFile + Q1571 isActionEnabled +
+Q1572 doAction + Q1567 copyFile + Q1505 hideDownload + Q1547
+file) либо render-цепочка history (Q1594/Q1624/Q1625/Q1626 —
+RenderNode-дескрипторы) — выбор по скану остатка.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

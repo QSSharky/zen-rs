@@ -1,0 +1,22 @@
+{
+  "scenario": "sections_media_filter_groups_disabled",
+  "port": "media_filter_groups",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:112-126 (Q1632); the disabled guard — `!this.#enabled` answers NO groups regardless of the scan length (the enabled operand rides host-extracted — the Q1635 getter composes host-side)",
+  "facts": {},
+  "call": {
+    "enabled": false,
+    "scanned": [
+      "/home/sharky/pics",
+      "/home/sharky/docs"
+    ],
+    "filenames": {
+      "/home/sharky/pics": "pics",
+      "/home/sharky/docs": "docs"
+    }
+  },
+  "expected": {
+    "result": [],
+    "legs": []
+  }
+}

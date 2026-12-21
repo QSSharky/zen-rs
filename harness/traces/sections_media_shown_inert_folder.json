@@ -1,0 +1,38 @@
+{
+  "scenario": "sections_media_shown_inert_folder",
+  "port": "media_shown",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:424-434 (Q1651); the folder-leg QUIRK (probe SH4) — the active filter names a NON-scanned folder -> the folders list stays EMPTY -> the `!folders.length` leg passes EVERY item (the filter is inert, not restrictive)",
+  "facts": {},
+  "call": {
+    "scanned": [
+      "/a"
+    ],
+    "items": [
+      {
+        "name": "x.png",
+        "folder": "/a"
+      },
+      {
+        "name": "y.png",
+        "folder": "/b"
+      }
+    ],
+    "search_query": "",
+    "active_filters": [
+      "folder:/c"
+    ]
+  },
+  "expected": {
+    "result": [
+      {
+        "name": "x.png",
+        "folder": "/a"
+      },
+      {
+        "name": "y.png",
+        "folder": "/b"
+      }
+    ]
+  }
+}

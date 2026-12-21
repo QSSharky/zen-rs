@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_media_enabled_false",
+  "port": "media_enabled",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryMediaSection.mjs:147-149 (Q1635); the false host answer — VERBATIM pass-back (probe E2); the port-owned key + default pair rides the leg string unchanged",
+  "facts": {},
+  "call": {
+    "pref_answer": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "get_bool_pref:zen.library.media.enabled|false"
+    ]
+  }
+}
