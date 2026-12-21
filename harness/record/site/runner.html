@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this
+     file, You can obtain one at http://mozilla.org/MPL/2.0/.
+     Changed: clean-room integration-phase tooling; no original code copied. -->
+<html>
+<head><meta charset="utf-8"><title>zen oracle recorder</title></head>
+<body>
+<script src="/shims.js"></script>
+<script type="module">
+  // The module family rides the query (default: the folders family).
+  const mod = new URLSearchParams(location.search).get("mod") || "ZenFolders.mjs";
+  await import("/zen-mod/" + mod);
+  window.__moduleLoaded = true;
+</script>
+</body>
+</html>

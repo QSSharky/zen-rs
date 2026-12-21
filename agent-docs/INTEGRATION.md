@@ -1061,6 +1061,57 @@ QUEUE: 0 флипов (DONE 1469/NOT_STARTED 1364, всего 2833);
 трасс оригиналов (chrome://-маршрутизация + шимы ChromeUtils/
 Services + запись фактов на headless Firefox).
 
+Слой 4 — ORACLE-срез: запись трасс оригиналов на headless Firefox
+(2026-12-21, INTEGRATION-26):
+СПАЙК подтвердил end-to-end путь: Firefox 162.0 (playwright build
+v1588 — CLI ждал 1588, скачанный v1589 ушёл мимо; install-browser
+firefox починил) + ambient-шимы (Services.prefs /
+ChromeUtils.defineESModuleGetters / defineLazyGetter / Cc / Ci /
+gZenWorkspaces / gBrowser) классическим скриптом ДО модуля —
+оригинальный ESM грузится VERBATIM, errors: [] на обоих зондах.
+ПРОДУКТИВИЗАЦИЯ — harness/record/: proxy_server.py раздаёт site/ +
+/zen-mod/<Name> (оригиналы read-only; переприсваивание
+chrome://browser/content/zen-components/ → /zen-mod/ — уровень
+резолвинга; jar.inc.mn-маппинг по имени файла, индекс 1275 имён);
+site/shims.js — шимы НЕ кормят трассируемые значения (unshimmed
+ES-getter бросает при доступе); site/runner.html — страница записи
+(?mod=<Name>.mjs); probes/*.js — run-code зонды (моки-факты +
+вызов + JSON); README.md — пайплайн и расширение на семью.
+Продакшн-прогон воспроизвёл спайк-значения побаточно.
+- Движок: Facts + домен levels (.group.level — Option<i32>, None =
+  ABSENT level — NaN-квирк P4e); Expected + observable pairs
+  ((handle, property) — VERBATIM-имена свойств едут в трассе);
+  compare_pairs; wiring-реестр +2 arm: wire_style_cleanup (Q1202 —
+  items из call, remove_property-шим пишет пары в VERBATIM-порядке,
+  результат = JSON null) и wire_can_drop (Q1144 — isZenFolder через
+  StructureFacts-рекордер, level — прямое замыкание по таблице
+  фактов (attrs-прецедент), max едет в call (host pref read — P6c);
+  швы FnOnce — порядок чтения структурный). Реестр — 5 портов.
+- Тесты: inline +3 (pairs match / pairs divergence / can_drop
+  block) = 8 inline; бин: fixture_traces_all_match переименован в
+  recorded_traces_all_match (16 сценариев), summary-пин
+  «match 16 ... total 16» — 10/10 ПЕРВЫЙ ПРОГОН.
+- 6 ORACLE-трасс (source=oracle): folders_style_cleanup_order
+  (порядок removal-пар opacity / height / min-height) +
+  folders_can_drop_* x5 ног (inclusive-boundary block / allow /
+  falsy element / absent-target квирк P4e — ЗАПИСАН НЕ починен /
+  absent element). 16/16 трасс валидны (сценарий == stem).
+- agent-docs/EQUIVALENCE.md: таблица 16 строк (fixture 10 +
+  oracle 6), summary match 16; дивергенция 0; unsupported 0.
+Гейты ПЕРВЫЙ прогон — fails=0: quick (fmt применён ДО чейна —
+урок 21 соблюдён), check 120, clippy 192, eq_op 2, audit x2
+stdout A==B + queue A==B (md5 ea0f56dd), net / originals / deps /
+progress / dup — все PASS. deepscan (docs+files) — чисто.
+Полный сьёт (фон shell background:true): passed=11934 failed=0,
+bins=1432 (+3 inline — ожидание точное). QUEUE: флипов НЕТ (DONE
+1469 / NOT_STARTED 1364 от 2833); +24/-17 inventory (7 новых fn в
+equivalence.rs: compare_pairs / wire_style_cleanup / wire_can_drop
+/ style_cleanup_spec + 3 inline-теста; плюс сдвиг line-numbers
+существующих fn — легитимный tool-вывод; столбцы не тронуты).
+Урок (22): pkill -f с паттерном, который ВСТРЕЧАЕТСЯ в той же
+командной строке, убивает собственный shell (SIGTERM 143 дважды) —
+разделять вызовы либо bracket-trick.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

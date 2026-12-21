@@ -20,10 +20,12 @@
 //! recording on headless Firefox — the decision-2 oracle role).
 //!
 //! The wiring registry is per PORT (the trace `port` field): the
-//! first slice covers the folders family (depth Q1135,
+//! fixture slice covers the folders family (depth Q1135,
 //! normalize_group_items Q1169, is_inside_collapsed_subfolder
-//! Q1192). An UNWIRED port yields the Unsupported verdict — an
-//! authoring gap, NOT a divergence, NOT a panic.
+//! Q1192); the ORACLE slice (INTEGRATION-26 — the headless-Firefox
+//! recording, harness/record/) adds style_cleanup Q1202 and
+//! can_drop_element Q1144. An UNWIRED port yields the Unsupported
+//! verdict — an authoring gap, NOT a divergence, NOT a panic.
 //!
 //! The trace files live in `harness/traces/` (one JSON scenario
 //! per file); the report table rides `format_report` (the
@@ -36,7 +38,9 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use super::structure_facts::StructureFacts;
-use crate::zen::folders::{depth, is_inside_collapsed_subfolder, normalize_group_items};
+use crate::zen::folders::{
+    can_drop_element, depth, is_inside_collapsed_subfolder, normalize_group_items, style_cleanup,
+};
 
 /// One recorded trace scenario — the unit the engine runs. The
 /// `facts` fill the adapter tables; the `call` carries the port
@@ -63,10 +67,11 @@ pub struct TraceSpec {
 }
 
 /// The recorded fact tables — the layer-3 structure domains plus
-/// the attribute/is-tab-group/first-child facts the folders ports
-/// read. An UNRECORDED key converges to the adapter MISS domain
-/// (None / 0 / false — the recorded convention); every domain is
-/// OPTIONAL (a scenario records only what its port reads).
+/// the attribute/is-tab-group/first-child/level facts the folders
+/// ports read. An UNRECORDED key converges to the adapter MISS
+/// domain (None / 0 / false — the recorded convention); every
+/// domain is OPTIONAL (a scenario records only what its port
+/// reads).
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Facts {
@@ -74,6 +79,10 @@ pub struct Facts {
     /// tab.group and the folder.group decompositions).
     #[serde(default)]
     pub groups: BTreeMap<u64, Option<u64>>,
+    /// The `.group.level` reads (the canDropElement level seam —
+    /// None = the ABSENT level, the NaN-quirk domain of P4e).
+    #[serde(default)]
+    pub levels: BTreeMap<u64, Option<i32>>,
     /// The `parentElement` reads (the Option form).
     #[serde(default)]
     pub parents: BTreeMap<u64, Option<u64>>,
@@ -123,6 +132,11 @@ pub struct Expected {
     /// part of the scenario's observable).
     #[serde(default)]
     pub reads: Option<Vec<u64>>,
+    /// The expected (handle, property) removal sequence — the
+    /// styleCleanup-style observables (the VERBATIM property
+    /// names ride the trace; None = not part of the observable).
+    #[serde(default)]
+    pub pairs: Option<Vec<(u64, String)>>,
 }
 
 /// The engine verdict for one scenario. The Divergence carries
@@ -176,6 +190,20 @@ fn compare_reads(expected: Option<&Vec<u64>>, actual: &[u64]) -> Option<String> 
         None => None,
         Some(exp) if exp == actual => None,
         Some(exp) => Some(format!("reads: expected {exp:?} got {actual:?}")),
+    }
+}
+
+/// The removal-pair comparison — None on equality (or when the
+/// scenario does not carry the pairs observable), the delta
+/// string otherwise.
+fn compare_pairs(
+    expected: Option<&Vec<(u64, String)>>,
+    actual: &[(u64, String)],
+) -> Option<String> {
+    match expected {
+        None => None,
+        Some(exp) if exp == actual => None,
+        Some(exp) => Some(format!("pairs: expected {exp:?} got {actual:?}")),
     }
 }
 
@@ -322,6 +350,68 @@ fn wire_is_inside(spec: &TraceSpec) -> Verdict {
     }
 }
 
+/// The style_cleanup wiring (Q1202): the items ride the call; the
+/// remove_property seam RECORDS the (handle, property) pairs in
+/// the VERBATIM call order (the observable — the property names
+/// are part of the witness). The port returns NOTHING — the
+/// result observable is JSON null.
+fn wire_style_cleanup(spec: &TraceSpec) -> Verdict {
+    let items: Vec<u64> = serde_json::from_value(spec.call["items"].clone())
+        .expect("the style_cleanup trace carries the items array");
+    let observed = std::cell::RefCell::new(Vec::<(u64, String)>::new());
+    let remove_property = |handle: u64, property: &str| {
+        observed.borrow_mut().push((handle, property.to_string()));
+    };
+    style_cleanup(&items, remove_property);
+    let observed = observed.borrow().clone();
+    let detail = merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_pairs(spec.expected.pairs.as_ref(), &observed),
+    ]);
+    match detail {
+        None => Verdict::Match,
+        Some(d) => Verdict::Divergence { detail: d },
+    }
+}
+
+/// The can_drop_element wiring (Q1144): the facts fill the
+/// isZenFolder table (the StructureFacts recorder); the level
+/// seam reads the levels table DIRECTLY (the attrs-precedent
+/// closure — no recorder exists for the level domain); max
+/// rides the CALL (the host pref read — P6c). The observable is
+/// the RESULT (the seams are FnOnce — the read order is
+/// structural, no loop witness).
+fn wire_can_drop(spec: &TraceSpec) -> Verdict {
+    let mut facts = StructureFacts::new();
+    for (handle, zen) in &spec.facts.is_zen_folders {
+        facts.record_is_zen_folder(*handle, *zen);
+    }
+    let levels = &spec.facts.levels;
+    let get_group_level = |handle: u64| levels.get(&handle).copied().flatten();
+    let element: Option<u64> = serde_json::from_value(spec.call["element"].clone())
+        .expect("the can_drop trace carries the element field");
+    let target_element: Option<u64> = serde_json::from_value(spec.call["target_element"].clone())
+        .expect("the can_drop trace carries the target_element field");
+    let max_subfolders: i32 = serde_json::from_value(spec.call["max_subfolders"].clone())
+        .expect("the can_drop trace carries the max_subfolders pref");
+    let result = can_drop_element(
+        element,
+        target_element,
+        facts.is_zen_folder_option_seam(),
+        get_group_level,
+        max_subfolders,
+    );
+    let actual = serde_json::to_value(result).expect("the bool serializes");
+    let detail = merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_reads(spec.expected.reads.as_ref(), &[]),
+    ]);
+    match detail {
+        None => Verdict::Match,
+        Some(d) => Verdict::Divergence { detail: d },
+    }
+}
+
 /// Run ONE spec through the wiring registry (the port field keys
 /// the registry; an unwired port yields Unsupported).
 #[must_use]
@@ -330,6 +420,8 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "normalize_group_items" => wire_normalize(spec),
         "depth" => wire_depth(spec),
         "is_inside_collapsed_subfolder" => wire_is_inside(spec),
+        "style_cleanup" => wire_style_cleanup(spec),
+        "can_drop_element" => wire_can_drop(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },
@@ -490,5 +582,67 @@ mod tests {
         assert!(report.contains("| scenario | port | source | verdict |"));
         assert!(report.contains("| inline_depth | depth | hand-fixture | match |"));
         assert!(report.contains("summary: match 1; divergence 0; unsupported 0; total 1"));
+    }
+
+    /// A minimal style_cleanup spec (the two-item walk — the
+    /// pairs machinery runs on the oracle-witness shape).
+    fn style_cleanup_spec(pairs_expected: Vec<(u64, String)>) -> TraceSpec {
+        let raw = serde_json::json!({
+            "scenario": "inline_style_cleanup",
+            "port": "style_cleanup",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"items": [11, 12]},
+            "expected": {"result": null, "pairs": pairs_expected}
+        });
+        serde_json::from_value(raw).expect("the inline spec parses")
+    }
+
+    #[test]
+    fn engine_pairs_match_verdict() {
+        // The full VERBATIM removal sequence (the oracle witness —
+        // opacity / height / min-height per item).
+        let pairs = vec![
+            (11u64, "opacity".to_string()),
+            (11u64, "height".to_string()),
+            (11u64, "min-height".to_string()),
+            (12u64, "opacity".to_string()),
+            (12u64, "height".to_string()),
+            (12u64, "min-height".to_string()),
+        ];
+        assert_eq!(run_spec(&style_cleanup_spec(pairs)), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_pairs_divergence_verdict() {
+        // The TRUNCATED expected pairs — the engine RECORDS the
+        // pair-sequence delta (it does not fail the run).
+        let pairs = vec![(11u64, "opacity".to_string())];
+        let detail = match run_spec(&style_cleanup_spec(pairs)) {
+            Verdict::Divergence { detail } => detail,
+            other => format!("{other:?}"),
+        };
+        assert!(
+            detail.contains("pairs: expected [(11, \"opacity\")] got"),
+            "the pairs delta: {detail}"
+        );
+    }
+
+    #[test]
+    fn engine_can_drop_block_verdict() {
+        // The inclusive-boundary leg (level+1 == max blocks) —
+        // the oracle-witness shape (the max rides the call).
+        let raw = serde_json::json!({
+            "scenario": "inline_can_drop",
+            "port": "can_drop_element",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {"is_zen_folders": {"21": true}, "levels": {"90": 4}},
+            "call": {"element": 21, "target_element": 90, "max_subfolders": 5},
+            "expected": {"result": false}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
     }
 }

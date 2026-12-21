@@ -1,0 +1,75 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room integration-phase tooling; no original code copied.
+
+// Ambient shims for the ORACLE recording (layer 4) — the HOST-side
+// globals the original chrome modules read at LOAD time (the
+// class-field Services.prefs reads, the ChromeUtils.defineESModuleGetters
+// / defineLazyGetter calls, the gZenWorkspaces init guard). Loaded as
+// a CLASSIC script before the module script (classic runs first;
+// modules are deferred), so the shims are in place before the module
+// graph evaluates.
+//
+// The shims NEVER feed traced values: the traced facts ride the
+// probe side (the page.evaluate mocks); the shims only keep the
+// module graph ALIVE. An unshimmed ES getter throws on ACCESS (a
+// clean failure instead of a silent wrong value). Per-family
+// extension — extend as new families need more globals (the README).
+(function installZenOracleShims() {
+  if (window.__zenOracleShims) {
+    return;
+  }
+  window.__zenOracleShims = true;
+
+  window.gZenWorkspaces = { privateWindowOrDisabled: true, allTabGroups: [] };
+
+  window.Services = {
+    appinfo: { OS: "Linux" },
+    prefs: {
+      getIntPref: (name, fallback) => fallback,
+      getBoolPref: (name, fallback) => (fallback === undefined ? false : fallback),
+      getCharPref: (name, fallback) => (fallback === undefined ? "" : fallback),
+    },
+    scriptSecurityManager: { getSystemPrincipal: () => null },
+  };
+
+  window.Ci = new Proxy({}, { get: (_target, key) => "stub-iface:" + String(key) });
+  window.Cc = {
+    createInstance: () => ({}),
+    getService: () => ({}),
+  };
+
+  window.ChromeUtils = {
+    defineESModuleGetters: (obj, map) => {
+      for (const [name, url] of Object.entries(map)) {
+        Object.defineProperty(obj, name, {
+          configurable: true,
+          get() {
+            throw new Error("oracle-shim: unshimmed ES getter " + name + " (" + url + ")");
+          },
+        });
+      }
+    },
+    defineLazyGetter: (obj, name, getter) => {
+      let defined = false;
+      Object.defineProperty(obj, name, {
+        configurable: true,
+        get() {
+          if (!defined) {
+            const value = getter();
+            defined = true;
+            Object.defineProperty(obj, name, { value, configurable: true });
+          }
+          return obj[name];
+        },
+      });
+    },
+  };
+
+  window.gBrowser = {
+    isTabGroup: () => false,
+    isTabGroupLabel: () => false,
+  };
+})();

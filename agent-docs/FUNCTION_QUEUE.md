@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2368 rewritten-rust occurrences (1996 unique names, superset of `compare_progress.py` `Rust=1885).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2375 rewritten-rust occurrences (2003 unique names, superset of `compare_progress.py` `Rust=1892).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -2956,22 +2956,29 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | actions | actions | rewritten-rust/src/host/dom_facts.rs | 711 | 3 | actions |
 | clear | clear | rewritten-rust/src/host/dom_facts.rs | 716 | 3 | clear |
 | push_action | push_action | rewritten-rust/src/host/dom_facts.rs | 720 | 3 | - |
-| compare_result | compare_result | rewritten-rust/src/host/equivalence.rs | 163 | 7 | - |
-| compare_reads | compare_reads | rewritten-rust/src/host/equivalence.rs | 174 | 7 | - |
-| merge_details | merge_details | rewritten-rust/src/host/equivalence.rs | 185 | 8 | - |
-| wire_normalize | wire_normalize | rewritten-rust/src/host/equivalence.rs | 199 | 46 | - |
-| wire_depth | wire_depth | rewritten-rust/src/host/equivalence.rs | 250 | 27 | - |
-| wire_is_inside | wire_is_inside | rewritten-rust/src/host/equivalence.rs | 282 | 42 | - |
-| run_spec | run_spec | rewritten-rust/src/host/equivalence.rs | 328 | 10 | - |
-| load_traces | load_traces | rewritten-rust/src/host/equivalence.rs | 342 | 16 | - |
-| run_all | run_all | rewritten-rust/src/host/equivalence.rs | 362 | 11 | - |
-| format_report | format_report | rewritten-rust/src/host/equivalence.rs | 379 | 37 | - |
-| depth_spec | depth_spec | rewritten-rust/src/host/equivalence.rs | 423 | 15 | - |
-| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence.rs | 440 | 3 | - |
-| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence.rs | 445 | 12 | - |
-| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence.rs | 459 | 13 | - |
-| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence.rs | 474 | 10 | - |
-| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence.rs | 486 | 8 | - |
+| compare_result | compare_result | rewritten-rust/src/host/equivalence.rs | 177 | 7 | - |
+| compare_reads | compare_reads | rewritten-rust/src/host/equivalence.rs | 188 | 7 | - |
+| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence.rs | 199 | 7 | - |
+| merge_details | merge_details | rewritten-rust/src/host/equivalence.rs | 213 | 8 | - |
+| wire_normalize | wire_normalize | rewritten-rust/src/host/equivalence.rs | 227 | 46 | - |
+| wire_depth | wire_depth | rewritten-rust/src/host/equivalence.rs | 278 | 27 | - |
+| wire_is_inside | wire_is_inside | rewritten-rust/src/host/equivalence.rs | 310 | 42 | - |
+| wire_style_cleanup | wire_style_cleanup | rewritten-rust/src/host/equivalence.rs | 358 | 18 | - |
+| wire_can_drop | wire_can_drop | rewritten-rust/src/host/equivalence.rs | 384 | 30 | - |
+| run_spec | run_spec | rewritten-rust/src/host/equivalence.rs | 418 | 12 | - |
+| load_traces | load_traces | rewritten-rust/src/host/equivalence.rs | 434 | 16 | - |
+| run_all | run_all | rewritten-rust/src/host/equivalence.rs | 454 | 11 | - |
+| format_report | format_report | rewritten-rust/src/host/equivalence.rs | 471 | 37 | - |
+| depth_spec | depth_spec | rewritten-rust/src/host/equivalence.rs | 515 | 15 | - |
+| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence.rs | 532 | 3 | - |
+| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence.rs | 537 | 12 | - |
+| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence.rs | 551 | 13 | - |
+| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence.rs | 566 | 10 | - |
+| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence.rs | 578 | 8 | - |
+| style_cleanup_spec | style_cleanup_spec | rewritten-rust/src/host/equivalence.rs | 589 | 12 | - |
+| engine_pairs_match_verdict | engine_pairs_match_verdict | rewritten-rust/src/host/equivalence.rs | 603 | 13 | - |
+| engine_pairs_divergence_verdict | engine_pairs_divergence_verdict | rewritten-rust/src/host/equivalence.rs | 618 | 13 | - |
+| engine_can_drop_block_verdict | engine_can_drop_block_verdict | rewritten-rust/src/host/equivalence.rs | 633 | 15 | - |
 | new | new | rewritten-rust/src/host/geometry_facts.rs | 92 | 3 | - |
 | record_bounding_rect | record_bounding_rect | rewritten-rust/src/host/geometry_facts.rs | 99 | 4 | - |
 | record_bounds_height | record_bounds_height | rewritten-rust/src/host/geometry_facts.rs | 113 | 3 | - |

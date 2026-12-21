@@ -9,12 +9,12 @@
 // (src/host/equivalence.rs): the trace-driven port comparison.
 // The engine witnesses live in the module itself (the inline
 // match/divergence/read-delta/unsupported/report-shape tests);
-// THIS bin witnesses the FIXTURE slice END-TO-END: the recorded
-// traces load -> the wiring registry runs the folders ports ->
-// every scenario MATCHES -> the report table covers every row.
-// The oracle-source traces (the headless-Firefox recording — the
-// decision-2 oracle role) join the same directory and the same
-// registry in the later layer-4 batches.
+// THIS bin witnesses the RECORDED slice END-TO-END: the traces
+// load -> the wiring registry runs the folders ports -> every
+// scenario MATCHES -> the report table covers every row. The
+// slice mixes BOTH sources: the hand-fixture witnesses
+// (INTEGRATION-25) and the ORACLE recordings (INTEGRATION-26 —
+// the headless-Firefox recording, harness/record/).
 
 use std::path::PathBuf;
 
@@ -28,15 +28,20 @@ fn traces_dir() -> PathBuf {
 }
 
 #[test]
-fn fixture_traces_all_match() {
-    // The FIRST slice: ten scenarios (the folders family — depth
-    // Q1135 x4 legs, normalize_group_items Q1169,
-    // is_inside_collapsed_subfolder Q1192 x5 legs). Every fixture
-    // MATCHES the pinned RUST observable (the INTEGRATION-23 e2e
-    // witnesses are the fixture source — the divergence class
-    // would mean the wiring drifted from the port semantics).
+fn recorded_traces_all_match() {
+    // The recorded slice: sixteen scenarios — the fixture ten
+    // (the folders family: depth Q1135 x4 legs, normalize_group_items
+    // Q1169, is_inside_collapsed_subfolder Q1192 x5 legs) + the
+    // oracle six (INTEGRATION-26: style_cleanup Q1202 +
+    // can_drop_element Q1144 x5 legs). Every scenario MATCHES the
+    // pinned observable — a divergence class would mean the wiring
+    // drifted from the port semantics.
     let specs = load_traces(&traces_dir());
-    assert_eq!(specs.len(), 10, "the first slice covers ten scenarios");
+    assert_eq!(
+        specs.len(),
+        16,
+        "the recorded slice covers sixteen scenarios"
+    );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
         .iter()
@@ -45,7 +50,7 @@ fn fixture_traces_all_match() {
         .collect();
     assert!(
         diverged.is_empty(),
-        "every fixture scenario matches (drifted: {diverged:?})"
+        "every recorded scenario matches (drifted: {diverged:?})"
     );
 }
 
@@ -58,7 +63,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 10; divergence 0; unsupported 0; total 10"),
+        report.contains("summary: match 16; divergence 0; unsupported 0; total 16"),
         "the summary counts: {report}"
     );
     for spec in &specs {

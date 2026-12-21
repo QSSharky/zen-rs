@@ -1,0 +1,11 @@
+{
+  "scenario": "folders_can_drop_absent_element",
+  "port": "can_drop_element",
+  "source": "oracle",
+  "js_origin": "src/zen/folders/ZenFolders.mjs:737 canDropElement (Q1144)",
+  "facts": {
+    "levels": {"90": 4}
+  },
+  "call": {"element": null, "target_element": 90, "max_subfolders": 5},
+  "expected": {"result": true}
+}

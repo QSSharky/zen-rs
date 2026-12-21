@@ -1,0 +1,11 @@
+{
+  "scenario": "folders_can_drop_absent_target_quirk",
+  "port": "can_drop_element",
+  "source": "oracle",
+  "js_origin": "src/zen/folders/ZenFolders.mjs:737 canDropElement (Q1144) P4e quirk",
+  "facts": {
+    "is_zen_folders": {"24": true}
+  },
+  "call": {"element": 24, "target_element": null, "max_subfolders": 5},
+  "expected": {"result": true}
+}

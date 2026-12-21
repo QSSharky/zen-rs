@@ -1,0 +1,19 @@
+{
+  "scenario": "folders_style_cleanup_order",
+  "port": "style_cleanup",
+  "source": "oracle",
+  "js_origin": "src/zen/folders/ZenFolders.mjs:2425 styleCleanup (Q1202)",
+  "facts": {},
+  "call": {"items": [11, 12]},
+  "expected": {
+    "result": null,
+    "pairs": [
+      [11, "opacity"],
+      [11, "height"],
+      [11, "min-height"],
+      [12, "opacity"],
+      [12, "height"],
+      [12, "min-height"]
+    ]
+  }
+}
