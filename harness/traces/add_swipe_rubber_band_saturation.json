@@ -1,0 +1,15 @@
+{
+  "scenario": "add_swipe_rubber_band_saturation",
+  "port": "add_swipe_rubber_band",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:144-153 (Q2574 — the saturation: rb(1e6, 100, 0.55) answers EXACTLY 100 (exp(-5500) underflows to 0 → the dimension value itself — probe RB6a witness)",
+  "facts": {},
+  "call": {
+    "offset": 1000000.0,
+    "dimension": 100.0,
+    "constant": 0.55
+  },
+  "expected": {
+    "result": 100
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "scenario": "add_swipe_rubber_band_negative_offset",
+  "port": "add_swipe_rubber_band",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:144-153 (Q2574 — the negative offset: the sign leg is an EXACT negation (Math.sign(-10) = -1 multiplication — probe RB3a witness; the magnitude EQUALS the positive twin)",
+  "facts": {},
+  "call": {
+    "offset": -10.0,
+    "dimension": 100.0,
+    "constant": 0.55
+  },
+  "expected": {
+    "result": -5.351485204651619
+  }
+}

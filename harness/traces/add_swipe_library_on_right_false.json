@@ -1,0 +1,13 @@
+{
+  "scenario": "add_swipe_library_on_right_false",
+  "port": "add_swipe_library_on_right",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:84-86 (Q2569 — the FALSE fact passes through — probe LR1)",
+  "facts": {},
+  "call": {
+    "library_on_right": false
+  },
+  "expected": {
+    "result": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "scenario": "add_swipe_on_swipe_animation_end_legs",
+  "port": "add_swipe_on_swipe_animation_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:197-200 (Q2576 — the TWO legs in order: the setter write (+0) THEN the in-family afterSwipeAction leg (probe OE1a order; OE2a both legs fire EVERY call — NO guard; contrast swipeReset)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_progress:0",
+      "after_swipe_action"
+    ]
+  }
+}

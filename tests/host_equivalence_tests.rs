@@ -261,7 +261,19 @@ fn recorded_traces_all_match() {
     // — the ?? vs || pin rides the falsy-zero trace; the PURE
     // landingSupported carries the result alone; the expected
     // side is verified against the ZenLibraryDragAndDrop.mjs
-    // bodies and the port mirrors) + the oracle
+    // bodies and the port mirrors) + the INTEGRATION-58
+    // add-swipe fixture legs x33 — the ZenSpaceAddSwipe.mjs
+    // family (the TWELVE DONE ports): the PURE quintet
+    // (ease_in_out x5 + tabs_on_right x2 + progress x2 +
+    // library_on_right x2 + rubber_band x7 — the float legs ride
+    // the Rust Display form; the signed-zero and NaN exits stay
+    // probe-pinned) + the seam septet (swipe_reset x3 +
+    // start_swipe x1 + end_swipe x1 + swipe_progress x5 +
+    // on_swipe_animation_end x1 + after_swipe_action x2 +
+    // destroy_element x2 — the state legs pin the TOTAL
+    // transitions; the expected side is verified against the
+    // ZenSpaceAddSwipe.mjs bodies and the port mirrors) + the
+    // oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -284,8 +296,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        678,
-        "the recorded slice covers six hundred seventy-eight scenarios"
+        711,
+        "the recorded slice covers seven hundred eleven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -308,7 +320,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 678; divergence 0; unsupported 0; total 678"),
+        report.contains("summary: match 711; divergence 0; unsupported 0; total 711"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,15 @@
+{
+  "scenario": "add_swipe_rubber_band_zero_negative",
+  "port": "add_swipe_rubber_band",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:144-153 (Q2574 — negative zero RIDES the guard: -0 === 0 is true → the LITERAL 0 (the formula NEVER runs — probe RB1 witness; the call carries the -0.0 lexical form)",
+  "facts": {},
+  "call": {
+    "offset": -0.0,
+    "dimension": 100.0,
+    "constant": 0.55
+  },
+  "expected": {
+    "result": 0
+  }
+}

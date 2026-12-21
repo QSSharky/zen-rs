@@ -1,0 +1,22 @@
+{
+  "scenario": "add_swipe_destroy_element_zero_handles",
+  "port": "add_swipe_destroy_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:292-299 (Q2583 — the zero handles pass through UNGUARDED (NO optional chaining in the original — probe DE2a witness; the null case is UNREACHABLE via the afterSwipeAction ongoing-guard — startSwipe ran addElement first)",
+  "facts": {},
+  "call": {
+    "element": 0,
+    "background_gradient": 0
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "element_remove:0",
+      "gradient_remove:0",
+      "nullify_element",
+      "nullify_progress_badge",
+      "nullify_progress_arc",
+      "nullify_background_gradient"
+    ]
+  }
+}

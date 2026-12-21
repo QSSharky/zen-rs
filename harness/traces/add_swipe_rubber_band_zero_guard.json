@@ -1,0 +1,15 @@
+{
+  "scenario": "add_swipe_rubber_band_zero_guard",
+  "port": "add_swipe_rubber_band",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:144-153 (Q2574 — the ZERO guard: offset === 0 answers the LITERAL 0 (the formula NEVER runs — probe RB1 witness; the TWIN Q1369 (ZenLibrary.mjs:705) shares the VERBATIM body — attribution-only)",
+  "facts": {},
+  "call": {
+    "offset": 0.0,
+    "dimension": 100.0,
+    "constant": 0.55
+  },
+  "expected": {
+    "result": 0
+  }
+}

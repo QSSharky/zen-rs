@@ -1,0 +1,18 @@
+{
+  "scenario": "add_swipe_swipe_progress_below",
+  "port": "add_swipe_swipe_progress",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:162-191 (Q2575 — the below-zero branch: translation -1.0 / SUCCESS_THRESHOLD 0.8 (VERBATIM static :24) = -1.25 < 0 → the in-family rubberBand via the seam (the wire calls the REAL port function; the VERBATIM DAMPING_DIMENSION 0.2 / RUBBER_BAND_CONSTANT 0.08 ride the forwarded args) + the 0 + prefix (VERBATIM port-side) + the setter write — probe SP1 witness; the leg floats ride the Rust Display form (same-machine libm — bit-identical expected side)",
+  "facts": {},
+  "call": {
+    "gesture_amount": -1.0,
+    "library_on_right": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "rubber_band:-1.25:0.2:0.08",
+      "set_progress:-0.07869386805747332"
+    ]
+  }
+}

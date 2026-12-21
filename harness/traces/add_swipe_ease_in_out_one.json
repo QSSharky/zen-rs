@@ -1,0 +1,13 @@
+{
+  "scenario": "add_swipe_ease_in_out_one",
+  "port": "add_swipe_ease_in_out",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:32-35 (Q2565 — the x=1 exit: cos(PI) = -1 exactly → -(-1-1)/2 = 1 EXACTLY — probe EI2 witness)",
+  "facts": {},
+  "call": {
+    "x": 1.0
+  },
+  "expected": {
+    "result": 1
+  }
+}

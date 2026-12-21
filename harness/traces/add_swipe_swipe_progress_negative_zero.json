@@ -1,0 +1,17 @@
+{
+  "scenario": "add_swipe_swipe_progress_negative_zero",
+  "port": "add_swipe_swipe_progress",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:162-191 (Q2575 — negative zero does NOT take the lower branch: translation -0.0 → delta -0.0; -0 < 0 is FALSE → the ELSE passthrough keeps the -0 (probe SP4a Object.is witness; the leg carries the Rust Display -0 form — the JS oracle would print 0; the NaN rider SP5a is UNREPRESENTABLE)",
+  "facts": {},
+  "call": {
+    "gesture_amount": 0.0,
+    "library_on_right": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_progress:-0"
+    ]
+  }
+}

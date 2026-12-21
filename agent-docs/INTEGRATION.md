@@ -2971,6 +2971,47 @@ JS до генерации): 678/678 match. Сьёт: итог
 (Q1349 libraryOnRight + Q1369 rubberBand) семьёй spaces;
 затем — следующая семья каталога слоя 4 (INTEGRATION.md §2).
 
+Слой 4 — слайс add_swipe (2026-12-21, INTEGRATION-58):
+семья ZenSpaceAddSwipe.mjs — двенадцать DONE-портов очереди
+(Q2565/Q2567/Q2568/Q2569/Q2571/Q2572/Q2573/Q2574/Q2575/
+Q2576/Q2577/Q2583; NOT_STARTED Q2566/Q2570/Q2578-Q2582 —
+слой 5); wirings-файл spaces.rs (ADD-SWIPE слайс);
+тридцать три трассы hand-fixture; бин 678->711;
+dispatch-арм 257. ТВИН-строки Q1349 (ZenLibrary.mjs:304) /
+Q1369 (ZenLibrary.mjs:705) — attribution-only: тела
+VERBATIM-идентичны (DUP-гейт запрещает ре-порт; прецедент
+B321 Q1555) — отдельных трасс нет.
+
+СРЕЗ: PURE-квинтет (ease_in_out x5 — clamp+cosine, -0-выход
+EI1a, ответ 0.49999999999999994 (EI5a) / tabs_on_right x2 +
+library_on_right x2 — pass-through геттеры / progress x2 —
+голое чтение, clamp отсутствует / rubber_band x7 — zero-guard
+RB1 (-0 едет под guard), default=explicit RB2a, sign —
+точное отрицание RB3a, насыщение ровно 100 RB6a) +
+seam-септет (swipe_reset x3 — строгий != 0, SR3a: -0 НЕ
+срабатывает / start_swipe x1 — четыре операции SS1, дедупа
+нет SS2a / end_swipe x1 — порядок ES1a / swipe_progress x5 —
+SP1-SP6: -0 берёт ELSE-ветку SP4a, граница delta=1 — ELSE
+SP6a, 0.8/0.2/0.08 VERBATIM / on_swipe_animation_end x1 —
+OE1a / after_swipe_action x2 — AF1a guard (ноль ног), AF2a
+запись ДО ног / destroy_element x2 — DE1a remove прежде
+nullify, DE2a 0-хендлы проходят безусловно).
+
+State-ноги — хвостовой лексикон (TOTAL-переход; B177 D1);
+float-ноги в форме Rust Display (same-machine libm —
+ожидаемая сторона bit-идентична); -0/NaN непредставимы в
+формате трасс — пины юнит-сторона пробы b322 (57/57).
+
+Целевой прогон до документов — дивергенций ноль
+(дисциплина b49): 711/711 match (2/2). Сьёт: итог
+11970/0 — дельта 0 к b57; бинов 1432 (прироста нет). cp —
+свежий замер 84.44% (2242 из 2655; плюс 12 уникальных имён
+wires слайса). Статусы очереди без движений: DONE 1469 /
+NOT_STARTED 1364, итого 2833 (ноль флипов).
+
+Дальше — INTEGRATION-59: следующая семья каталога слоя 4
+(INTEGRATION.md §2).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -1,0 +1,17 @@
+{
+  "scenario": "add_swipe_swipe_progress_else_one",
+  "port": "add_swipe_swipe_progress",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:162-191 (Q2575 — the delta=1 BOUNDARY is the ELSE branch (NOT > 1 — probe SP6a witness): translation 0.8 / 0.8 = 1.0 → the raw delta passthrough, NO rubberBand leg)",
+  "facts": {},
+  "call": {
+    "gesture_amount": 0.8,
+    "library_on_right": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_progress:1"
+    ]
+  }
+}

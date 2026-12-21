@@ -1,0 +1,18 @@
+{
+  "scenario": "add_swipe_swipe_progress_flip",
+  "port": "add_swipe_swipe_progress",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:162-191 (Q2575 — the translation sign flip: libraryOnRight FALSE → translation = -gestureAmount (gesture 1.0 → -1.0; the same delta -1.25 as the below twin — probe SP3 witness; the side getter read rides host-extracted)",
+  "facts": {},
+  "call": {
+    "gesture_amount": 1.0,
+    "library_on_right": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "rubber_band:-1.25:0.2:0.08",
+      "set_progress:-0.07869386805747332"
+    ]
+  }
+}

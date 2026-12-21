@@ -1261,8 +1261,86 @@ landingSupported — early-batch архив (проба не записана).
 
 Девять трасс — все hand-fixture; бин 669->678.
 
+## Срез 32 (INTEGRATION-58): add_swipe — семья ZenSpaceAddSwipe.mjs (двенадцать портов)
+
+Семья ZenSpaceAddSwipe.mjs — двенадцать DONE-портов
+очереди (Q2565/Q2567/Q2568/Q2569/Q2571/Q2572/Q2573/Q2574/
+Q2575/Q2576/Q2577/Q2583; NOT_STARTED-строки Q2566/Q2570/
+Q2578-Q2582 — слой 5). ТВИН-строки Q1349 libraryOnRight
+(ZenLibrary.mjs:304) + Q1369 rubberBand (ZenLibrary.mjs:705) —
+attribution-only: VERBATIM-идентичные тела (FUTURE-NOTE
+порта; DUP-гейт запрещает ре-порт; прецедент B321 Q1555) —
+отдельных трасс НЕТ. Wirings-файл — spaces.rs (ADD-SWIPE
+слайс); порт-модуль НЕ glob-re-exported (коллизия имени —
+урок 79): путь zen::spaces::add_swipe::*.
+
+Квирки записаны (НЕ починены): ease_in_out — выход x=0
+отрицательный ноль (EI1a) + ответ 0.49999999999999994 на
+x=0.5 (НЕ ровно 0.5 — EI5a; cos(PI/2) неточен); rubber_band — -0 едет под
+guard (-0 === 0 — RB1), default-константа равна explicit
+0.55 ТОЧНО (RB2a), sign-нога точное отрицание (RB3a),
+насыщение rb(1e6,100,0.55) = ровно 100 (RB6a — exp
+underflow); swipe_reset — строгий != 0 (SR3a: -0 НЕ
+срабатывает; SR4a: NaN срабатывает — не представим);
+swipe_progress — -0 delta берёт ELSE-ветку (SP4a), граница
+delta=1 — ELSE (SP6a), SUCCESS_THRESHOLD 0.8 /
+DAMPING_DIMENSION 0.2 / RUBBER_BAND_CONSTANT 0.08 VERBATIM;
+after_swipe_action — guard AF1a (ноль ног), запись состояния
+ДО ног (AF2a); destroy_element — remove БЕЗ условий (DE2a:
+0-хендл проходит), remove ПРЕЖДЕ nullify (DE1a).
+
+Наблюдаемое: PURE-порты — только результат (json_f64
+нормализация: целые — integer-лексическая форма); seam-порты
+— результат null (B177 D2) + legs-последовательность (ноги
+несут форварднутые аргументы; float-ноги в форме Rust
+Display — same-machine libm bit-идентичны); state-порты —
+хвостовая state-нога (TOTAL-переход — лексикон B177 D1;
+in-leg visibility AF2a — проба b322). -0/NaN-выходы
+непредставимы в формате трасс (прецедент format_time) —
+пины в пробе b322 (57/57, Node v24; серии EI/TB/PR/LR/RB/
+SR/SS/ES/SP/OE/AF/DE в doc-комментариях портов).
+
+Целевой прогон до документов: дивергенций НОЛЬ (дисциплина
+b49 — ожидаемая сторона сверена с телами JS до генерации):
+711/711 match (2/2).
+
+Тридцать три трассы — все hand-fixture; бин 678->711.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
+| add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
+| add_swipe_after_swipe_action_ongoing | add_swipe_after_swipe_action | hand-fixture | match |
+| add_swipe_destroy_element_normal | add_swipe_destroy_element | hand-fixture | match |
+| add_swipe_destroy_element_zero_handles | add_swipe_destroy_element | hand-fixture | match |
+| add_swipe_ease_in_out_above | add_swipe_ease_in_out | hand-fixture | match |
+| add_swipe_ease_in_out_below | add_swipe_ease_in_out | hand-fixture | match |
+| add_swipe_ease_in_out_half | add_swipe_ease_in_out | hand-fixture | match |
+| add_swipe_ease_in_out_one | add_swipe_ease_in_out | hand-fixture | match |
+| add_swipe_ease_in_out_zero | add_swipe_ease_in_out | hand-fixture | match |
+| add_swipe_end_swipe_legs | add_swipe_end_swipe | hand-fixture | match |
+| add_swipe_library_on_right_false | add_swipe_library_on_right | hand-fixture | match |
+| add_swipe_library_on_right_true | add_swipe_library_on_right | hand-fixture | match |
+| add_swipe_on_swipe_animation_end_legs | add_swipe_on_swipe_animation_end | hand-fixture | match |
+| add_swipe_progress_negative | add_swipe_progress | hand-fixture | match |
+| add_swipe_progress_passthrough | add_swipe_progress | hand-fixture | match |
+| add_swipe_rubber_band_default_constant | add_swipe_rubber_band | hand-fixture | match |
+| add_swipe_rubber_band_dimension_guard | add_swipe_rubber_band | hand-fixture | match |
+| add_swipe_rubber_band_explicit_constant | add_swipe_rubber_band | hand-fixture | match |
+| add_swipe_rubber_band_negative_offset | add_swipe_rubber_band | hand-fixture | match |
+| add_swipe_rubber_band_saturation | add_swipe_rubber_band | hand-fixture | match |
+| add_swipe_rubber_band_zero_guard | add_swipe_rubber_band | hand-fixture | match |
+| add_swipe_rubber_band_zero_negative | add_swipe_rubber_band | hand-fixture | match |
+| add_swipe_start_swipe_legs | add_swipe_start_swipe | hand-fixture | match |
+| add_swipe_swipe_progress_above | add_swipe_swipe_progress | hand-fixture | match |
+| add_swipe_swipe_progress_below | add_swipe_swipe_progress | hand-fixture | match |
+| add_swipe_swipe_progress_else_one | add_swipe_swipe_progress | hand-fixture | match |
+| add_swipe_swipe_progress_flip | add_swipe_swipe_progress | hand-fixture | match |
+| add_swipe_swipe_progress_negative_zero | add_swipe_swipe_progress | hand-fixture | match |
+| add_swipe_swipe_reset_negative_zero_guard | add_swipe_swipe_reset | hand-fixture | match |
+| add_swipe_swipe_reset_nonzero | add_swipe_swipe_reset | hand-fixture | match |
+| add_swipe_swipe_reset_zero_guard | add_swipe_swipe_reset | hand-fixture | match |
+| add_swipe_tabs_on_right_false | add_swipe_tabs_on_right | hand-fixture | match |
+| add_swipe_tabs_on_right_true | add_swipe_tabs_on_right | hand-fixture | match |
 | drag_and_drop_landing_supported_empty_platform | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_motion_ok | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_reduce_motion | drag_and_drop_landing_supported | hand-fixture | match |
@@ -1942,4 +2020,4 @@ landingSupported — early-batch архив (проба не записана).
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 678; divergence 0; unsupported 0; total 678
+summary: match 711; divergence 0; unsupported 0; total 711

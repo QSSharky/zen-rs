@@ -1,0 +1,16 @@
+{
+  "scenario": "add_swipe_after_swipe_action_guard_off",
+  "port": "add_swipe_after_swipe_action",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:202-210 (Q2577 — the ONGOING guard: swipeOngoing false → the EARLY return — ALL legs skipped (probe AF1a witness — zero seam calls; the state leg pins the TOTAL: still false)",
+  "facts": {},
+  "call": {
+    "swipe_ongoing": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "swipe_ongoing:false"
+    ]
+  }
+}

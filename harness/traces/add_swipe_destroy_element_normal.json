@@ -1,0 +1,22 @@
+{
+  "scenario": "add_swipe_destroy_element_normal",
+  "port": "add_swipe_destroy_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:292-299 (Q2583 — the SIX legs in order: the TWO UNCONDITIONAL removes (the handles ride VERBATIM — probe DE1a order witness) THEN the FOUR nullify writes (probe DE3a each fires EXACTLY once)",
+  "facts": {},
+  "call": {
+    "element": 20,
+    "background_gradient": 410
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "element_remove:20",
+      "gradient_remove:410",
+      "nullify_element",
+      "nullify_progress_badge",
+      "nullify_progress_arc",
+      "nullify_background_gradient"
+    ]
+  }
+}

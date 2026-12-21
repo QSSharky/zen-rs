@@ -1,0 +1,14 @@
+{
+  "scenario": "add_swipe_swipe_reset_negative_zero_guard",
+  "port": "add_swipe_swipe_reset",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:112-117 (Q2571 — negative zero does NOT fire: the guard is a STRICT != 0 and -0 != 0 is FALSE (probe SR3a witness — zero calls; the NaN fire SR4a is UNREPRESENTABLE in the trace format)",
+  "facts": {},
+  "call": {
+    "progress_val": -0.0
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

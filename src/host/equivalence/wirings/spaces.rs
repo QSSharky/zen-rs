@@ -66,6 +66,7 @@ use crate::host::spaces::{
     Action, ActionRecorder, ColorFacts, MediaFacts, PanelTimer, WorkspaceFacts,
 };
 use crate::zen::spaces::accent_color::{get_native_accent_color, resolve_system_accent_color};
+use crate::zen::spaces::add_swipe;
 use crate::zen::spaces::color_compositing::{
     blend_colors, composite_over_underlay, contrast_ratio, luminance,
 };
@@ -92,8 +93,8 @@ use serde_json::Value;
 use std::collections::{BTreeMap, HashMap};
 
 use super::{
-    compare_result, json_f64, json_f64_array, merge_details, verdict, FieldFinal, TraceSpec,
-    Verdict, WorkspaceFact,
+    compare_legs, compare_result, json_f64, json_f64_array, merge_details, verdict, FieldFinal,
+    TraceSpec, Verdict, WorkspaceFact,
 };
 
 /// The trace-side shape of ONE gradient-colour entry (the B088
@@ -1165,6 +1166,312 @@ pub(in crate::host::equivalence) fn wire_get_color_harmony_type(spec: &TraceSpec
         &spec.expected.result,
         actual,
     )]))
+}
+
+// --- The SPACES family — ADD-SWIPE slice (INTEGRATION-58): the
+// --- ZenSpaceAddSwipe.mjs family — the TWELVE DONE ports of the
+// --- queue (Q2565 easeInOut + Q2567 tabsOnRight + Q2568 progress +
+// --- Q2569 libraryOnRight + Q2571 swipeReset + Q2572 startSwipe +
+// --- Q2573 endSwipe + Q2574 rubberBand + Q2575 swipeProgress +
+// --- Q2576 onSwipeAnimationEnd + Q2577 afterSwipeAction +
+// --- Q2583 destroyElement; the NOT_STARTED rows Q2566/Q2570/
+// --- Q2578-Q2582 stay layer 5). The TWIN rows Q1349 libraryOnRight
+// --- (ZenLibrary.mjs:304) + Q1369 rubberBand (ZenLibrary.mjs:705)
+// --- are attribution-only (the VERBATIM-IDENTICAL bodies — the
+// --- port-module FUTURE-NOTE; the DUP gate forbids a re-port) —
+// --- NO separate traces (the B321 Q1555 shared-port precedent).
+// --- The port module is NOT glob-re-exported (the name collision —
+// --- lesson 79) — the FULL path zen::spaces::add_swipe::* is
+// --- reached. The state-writing ports (startSwipe/afterSwipeAction)
+// --- carry the state leg — the TOTAL transition pinned after the
+// --- seam legs (the B177 D1 pure-transition vocabulary); the
+// --- in-leg state visibility (AF2a) lives in probe b322. ---
+
+/// The Q2565 easeInOut wiring — the PURE cosine curve: the clamp
+/// `min(max(x, 0), 1)` THEN `-(cos(PI*x) - 1)/2`. The signed-zero
+/// exit (x=0 answers NEGATIVE zero — probe EI1a) rides the
+/// json_f64 normalization (the trace format carries no -0 — the
+/// integer-lexical form); the NaN exit (EI3) is UNREPRESENTABLE
+/// (the format_time precedent — the probe pins it unit-side).
+/// PURE.
+pub(in crate::host::equivalence) fn wire_add_swipe_ease_in_out(spec: &TraceSpec) -> Verdict {
+    let x: f64 = serde_json::from_value(spec.call["x"].clone())
+        .expect("the add_swipe_ease_in_out traces carry the x operand");
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        json_f64(add_swipe::ease_in_out(x)),
+    )]))
+}
+
+/// The Q2567 tabsOnRight wiring — the PURE getter pass-through
+/// (the bare `gZenVerticalTabsManager._prefsRightSide` read —
+/// probe TB1). The TWIN Q1349 (ZenLibrary.mjs:304) shares the
+/// VERBATIM body — attribution-only, no separate trace. PURE.
+pub(in crate::host::equivalence) fn wire_add_swipe_tabs_on_right(spec: &TraceSpec) -> Verdict {
+    let prefs_right_side: bool = serde_json::from_value(spec.call["prefs_right_side"].clone())
+        .expect("the add_swipe_tabs_on_right traces carry the manager fact");
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(add_swipe::tabs_on_right(prefs_right_side)),
+    )]))
+}
+
+/// The Q2568 progress wiring — the PURE getter pass-through (the
+/// bare `#progressVal` read — probe PR1: NO clamp here, the clamp
+/// lives in easeInOut). PURE.
+pub(in crate::host::equivalence) fn wire_add_swipe_progress(spec: &TraceSpec) -> Verdict {
+    let progress_val: f64 = serde_json::from_value(spec.call["progress_val"].clone())
+        .expect("the add_swipe_progress traces carry the progress fact");
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        json_f64(add_swipe::progress(progress_val)),
+    )]))
+}
+
+/// The Q2569 libraryOnRight wiring — the PURE delegation getter
+/// pass-through (the `lazy.ZenLibrary.libraryOnRight` static-chain
+/// read resolved host-side — probe LR1). The TWIN Q1349
+/// (ZenLibrary.mjs:304) shares the VERBATIM body. PURE.
+pub(in crate::host::equivalence) fn wire_add_swipe_library_on_right(spec: &TraceSpec) -> Verdict {
+    let library_on_right: bool = serde_json::from_value(spec.call["library_on_right"].clone())
+        .expect("the add_swipe_library_on_right traces carry the library fact");
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(add_swipe::library_on_right(library_on_right)),
+    )]))
+}
+
+/// The Q2574 rubberBand wiring — the PURE damper: the ZERO guard
+/// (`offset === 0 || dimension === 0` — the literal 0; negative
+/// zero rides the guard — probe RB1) THEN the damped formula. The
+/// DEFAULT constant rides as the trace null (None → 0.55 EXACTLY
+/// equals the explicit — probe RB2a); the sign leg is the EXACT
+/// negation (RB3a); the saturation rb(1e6, 100, 0.55) answers
+/// EXACTLY 100 (exp underflow — RB6a); the NaN passthrough (RB5)
+/// is UNREPRESENTABLE (the probe pins it unit-side). The TWIN
+/// Q1369 (ZenLibrary.mjs:705) shares the VERBATIM body. PURE.
+pub(in crate::host::equivalence) fn wire_add_swipe_rubber_band(spec: &TraceSpec) -> Verdict {
+    let offset: f64 = serde_json::from_value(spec.call["offset"].clone())
+        .expect("the add_swipe_rubber_band traces carry the offset operand");
+    let dimension: f64 = serde_json::from_value(spec.call["dimension"].clone())
+        .expect("the add_swipe_rubber_band traces carry the dimension operand");
+    let constant: Option<f64> = serde_json::from_value(spec.call["constant"].clone())
+        .expect("the add_swipe_rubber_band traces carry the constant member");
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        json_f64(add_swipe::rubber_band(offset, dimension, constant)),
+    )]))
+}
+
+/// The Q2571 swipeReset wiring — the GUARDED reset: the STRICT
+/// `!= 0` getter read gates the pair (a NON-zero progress writes
+/// the setter — value exactly +0 — THEN fires the in-family
+/// afterSwipeAction leg; probe SR1/SR2). Negative zero does NOT
+/// fire (`-0 != 0` is false — probe SR3a); the NaN fire (SR4a) is
+/// UNREPRESENTABLE. Result null (the JS void).
+pub(in crate::host::equivalence) fn wire_add_swipe_swipe_reset(spec: &TraceSpec) -> Verdict {
+    let progress_val: f64 = serde_json::from_value(spec.call["progress_val"].clone())
+        .expect("the add_swipe_swipe_reset traces carry the progress fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    add_swipe::swipe_reset(
+        progress_val,
+        |value| {
+            legs.borrow_mut().push(format!("set_progress:{value}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("after_swipe_action"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2572 startSwipe wiring — the FOUR operations in order:
+/// the addElement DOM leg + the setter write (+0) + the STATE
+/// write + the hideNextSpaceChild DOM leg (probe SS1). The port
+/// has NO dedup (SS2a — the addElement internal guard is
+/// host-side); the state leg pins the TOTAL transition (ongoing
+/// true after). Result null (the JS void).
+pub(in crate::host::equivalence) fn wire_add_swipe_start_swipe(spec: &TraceSpec) -> Verdict {
+    let swipe_ongoing: bool = serde_json::from_value(spec.call["swipe_ongoing"].clone())
+        .expect("the add_swipe_start_swipe traces carry the swipe_ongoing state");
+    let mut ongoing = swipe_ongoing;
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    add_swipe::start_swipe(
+        || {
+            legs.borrow_mut().push(String::from("add_element"));
+        },
+        |value| {
+            legs.borrow_mut().push(format!("set_progress:{value}"));
+        },
+        &mut ongoing,
+        || {
+            legs.borrow_mut()
+                .push(String::from("hide_next_space_child"));
+        },
+    );
+    legs.borrow_mut().push(format!("swipe_ongoing:{ongoing}"));
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2573 endSwipe wiring — the TWO legs in order: the setter
+/// write (+0) THEN the gZenWorkspaces.openWorkspaceCreation
+/// global-manager leg (probe ES1a order; ES2 the +0 value). NO
+/// guard. Result null (the JS void).
+pub(in crate::host::equivalence) fn wire_add_swipe_end_swipe(spec: &TraceSpec) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    add_swipe::end_swipe(
+        |value| {
+            legs.borrow_mut().push(format!("set_progress:{value}"));
+        },
+        || {
+            legs.borrow_mut()
+                .push(String::from("open_workspace_creation"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2575 swipeProgress wiring — the gesture computer: the
+/// translation sign flip (the libraryOnRight getter read — the
+/// host-extracted bool) + the VERBATIM SUCCESS_THRESHOLD 0.8
+/// division + the THREE-branch damping (the in-family rubberBand
+/// rides as the seam — the wire calls the REAL port function and
+/// logs the forwarded arguments; the VERBATIM DAMPING_DIMENSION
+/// 0.2 / RUBBER_BAND_CONSTANT 0.08) + the setter write (probe
+/// SP1-SP7). Negative zero takes the ELSE branch (`-0 < 0` is
+/// false — probe SP4a; the leg carries the Rust Display "-0"
+/// form); the delta=1 boundary is the ELSE branch (SP6a); the NaN
+/// rider (SP5a) is UNREPRESENTABLE. Result null (the JS void).
+pub(in crate::host::equivalence) fn wire_add_swipe_swipe_progress(spec: &TraceSpec) -> Verdict {
+    let gesture_amount: f64 = serde_json::from_value(spec.call["gesture_amount"].clone())
+        .expect("the add_swipe_swipe_progress traces carry the gesture operand");
+    let library_on_right: bool = serde_json::from_value(spec.call["library_on_right"].clone())
+        .expect("the add_swipe_swipe_progress traces carry the library fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    add_swipe::swipe_progress(
+        gesture_amount,
+        library_on_right,
+        |offset, dimension, constant| {
+            legs.borrow_mut()
+                .push(format!("rubber_band:{offset}:{dimension}:{constant}"));
+            add_swipe::rubber_band(offset, dimension, Some(constant))
+        },
+        |value| {
+            legs.borrow_mut().push(format!("set_progress:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2576 onSwipeAnimationEnd wiring — the TWO legs in order:
+/// the setter write (+0) THEN the in-family afterSwipeAction leg
+/// (probe OE1a order; OE2a the every-call chain). NO guard.
+/// Result null (the JS void).
+pub(in crate::host::equivalence) fn wire_add_swipe_on_swipe_animation_end(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    add_swipe::on_swipe_animation_end(
+        |value| {
+            legs.borrow_mut().push(format!("set_progress:{value}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("after_swipe_action"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2577 afterSwipeAction wiring — the ONGOING guard (the
+/// `!swipeOngoing` early return — probe AF1a: the guard skips ALL
+/// legs) + the STATE write (the port-internal `&mut bool` — the
+/// write lands BEFORE the legs; the in-leg visibility AF2a lives
+/// in probe b322) + the destroyElement and restoreNextSpaceChild
+/// legs (probe AF3). The state leg pins the TOTAL transition.
+/// Result null (the JS void).
+pub(in crate::host::equivalence) fn wire_add_swipe_after_swipe_action(spec: &TraceSpec) -> Verdict {
+    let swipe_ongoing: bool = serde_json::from_value(spec.call["swipe_ongoing"].clone())
+        .expect("the add_swipe_after_swipe_action traces carry the swipe_ongoing state");
+    let mut ongoing = swipe_ongoing;
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    add_swipe::after_swipe_action(
+        &mut ongoing,
+        || {
+            legs.borrow_mut().push(String::from("destroy_element"));
+        },
+        || {
+            legs.borrow_mut()
+                .push(String::from("restore_next_space_child"));
+        },
+    );
+    legs.borrow_mut().push(format!("swipe_ongoing:{ongoing}"));
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2583 destroyElement wiring — the TWO UNCONDITIONAL remove
+/// legs (the handles ride VERBATIM — probe DE2a: the 0 handle
+/// passes through unguarded) THEN the FOUR nullify writes (probe
+/// DE1a order; DE3a the exactly-once each). Result null (the JS
+/// void).
+pub(in crate::host::equivalence) fn wire_add_swipe_destroy_element(spec: &TraceSpec) -> Verdict {
+    let element: u64 = serde_json::from_value(spec.call["element"].clone())
+        .expect("the add_swipe_destroy_element traces carry the element handle");
+    let background_gradient: u64 = serde_json::from_value(spec.call["background_gradient"].clone())
+        .expect("the add_swipe_destroy_element traces carry the gradient handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    add_swipe::destroy_element(
+        element,
+        background_gradient,
+        |handle| {
+            legs.borrow_mut().push(format!("element_remove:{handle}"));
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("gradient_remove:{handle}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("nullify_element"));
+        },
+        || {
+            legs.borrow_mut()
+                .push(String::from("nullify_progress_badge"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("nullify_progress_arc"));
+        },
+        || {
+            legs.borrow_mut()
+                .push(String::from("nullify_background_gradient"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
 }
 
 #[cfg(test)]

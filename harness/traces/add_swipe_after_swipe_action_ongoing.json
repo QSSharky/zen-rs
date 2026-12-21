@@ -1,0 +1,18 @@
+{
+  "scenario": "add_swipe_after_swipe_action_ongoing",
+  "port": "add_swipe_after_swipe_action",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:202-210 (Q2577 — the ongoing path: the STATE write (false) lands BEFORE the legs (probe AF2a — the in-leg visibility lives in probe b322) + the destroyElement and restoreNextSpaceChild legs in order (probe AF3; AF4a a second call with the state re-true fires again — the port does not persist)",
+  "facts": {},
+  "call": {
+    "swipe_ongoing": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "destroy_element",
+      "restore_next_space_child",
+      "swipe_ongoing:false"
+    ]
+  }
+}

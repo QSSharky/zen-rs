@@ -1,0 +1,14 @@
+{
+  "scenario": "add_swipe_swipe_reset_zero_guard",
+  "port": "add_swipe_swipe_reset",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:112-117 (Q2571 — the zero progress: the guard skips BOTH legs (probe SR1 witness — zero calls)",
+  "facts": {},
+  "call": {
+    "progress_val": 0.0
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

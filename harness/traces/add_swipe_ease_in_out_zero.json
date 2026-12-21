@@ -1,0 +1,13 @@
+{
+  "scenario": "add_swipe_ease_in_out_zero",
+  "port": "add_swipe_ease_in_out",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:32-35 (Q2565 — the x=0 exit: -(cos(0)-1)/2 = -0/2 = NEGATIVE zero (probe EI1a Object.is witness); the trace format carries no -0 — the json_f64 normalization takes the integer-lexical form; the signed-zero pin lives in probe b322 unit-side)",
+  "facts": {},
+  "call": {
+    "x": 0.0
+  },
+  "expected": {
+    "result": 0
+  }
+}

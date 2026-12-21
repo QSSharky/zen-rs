@@ -1,0 +1,13 @@
+{
+  "scenario": "add_swipe_ease_in_out_half",
+  "port": "add_swipe_ease_in_out",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:32-35 (Q2565 — the x=0.5 exit: cos(PI/2) is INEXACT (6.123e-17, not 0) → the answer is 0.49999999999999994, NOT exactly 0.5 (probe EI5a witness; the inexactness rides the same-machine libm cos)",
+  "facts": {},
+  "call": {
+    "x": 0.5
+  },
+  "expected": {
+    "result": 0.49999999999999994
+  }
+}

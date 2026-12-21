@@ -1,0 +1,13 @@
+{
+  "scenario": "add_swipe_ease_in_out_below",
+  "port": "add_swipe_ease_in_out",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:32-35 (Q2565 — the lower clamp: x=-1 clamps to 0 → the NEGATIVE-zero exit (the x=0 twin — probe EI6 clamp witness; the -0 rides the integer normalization)",
+  "facts": {},
+  "call": {
+    "x": -1.0
+  },
+  "expected": {
+    "result": 0
+  }
+}

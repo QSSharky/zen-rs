@@ -1,0 +1,15 @@
+{
+  "scenario": "add_swipe_end_swipe_legs",
+  "port": "add_swipe_end_swipe",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:130-133 (Q2573 — the TWO legs in order: the setter write (value exactly +0 — probe ES2 witness) THEN the gZenWorkspaces.openWorkspaceCreation global-manager leg (probe ES1a order; NO guard — the reset fires unconditionally)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_progress:0",
+      "open_workspace_creation"
+    ]
+  }
+}

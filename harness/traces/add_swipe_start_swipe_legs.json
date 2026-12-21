@@ -1,0 +1,19 @@
+{
+  "scenario": "add_swipe_start_swipe_legs",
+  "port": "add_swipe_start_swipe",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:122-128 (Q2572 — the FOUR operations in order: the addElement DOM leg + the setter write (+0) + the STATE write + the hideNextSpaceChild DOM leg (probe SS1a order; SS1b the state visible after; SS2a the port has NO dedup — the addElement internal guard is host-side); the state leg pins the TOTAL transition (the trailing vocabulary)",
+  "facts": {},
+  "call": {
+    "swipe_ongoing": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "add_element",
+      "set_progress:0",
+      "hide_next_space_child",
+      "swipe_ongoing:true"
+    ]
+  }
+}

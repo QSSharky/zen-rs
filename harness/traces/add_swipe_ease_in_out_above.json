@@ -1,0 +1,13 @@
+{
+  "scenario": "add_swipe_ease_in_out_above",
+  "port": "add_swipe_ease_in_out",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:32-35 (Q2565 — the upper clamp: x=2 clamps to 1 → the SAME answer as the x=1 exit (probe EI6 clamp witness)",
+  "facts": {},
+  "call": {
+    "x": 2.0
+  },
+  "expected": {
+    "result": 1
+  }
+}

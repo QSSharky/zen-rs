@@ -1,0 +1,13 @@
+{
+  "scenario": "add_swipe_progress_negative",
+  "port": "add_swipe_progress",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:80-82 (Q2568 — the negative passthrough: -1.0 rides UNCHANGED (probe PR1 -1.0-style witness; the signed-zero and NaN passthroughs are UNREPRESENTABLE — probe-pinned)",
+  "facts": {},
+  "call": {
+    "progress_val": -1.0
+  },
+  "expected": {
+    "result": -1
+  }
+}

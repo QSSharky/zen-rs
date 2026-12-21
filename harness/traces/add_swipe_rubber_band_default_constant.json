@@ -1,0 +1,15 @@
+{
+  "scenario": "add_swipe_rubber_band_default_constant",
+  "port": "add_swipe_rubber_band",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:144-153 (Q2574 — the DEFAULT constant (the trace null = the undefined argument): None → 0.55 — and the default EQUALS the explicit 0.55 EXACTLY (probe RB2a witness; the same expected value as the explicit twin)",
+  "facts": {},
+  "call": {
+    "offset": 10.0,
+    "dimension": 100.0,
+    "constant": null
+  },
+  "expected": {
+    "result": 5.351485204651619
+  }
+}

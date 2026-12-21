@@ -1,0 +1,13 @@
+{
+  "scenario": "add_swipe_progress_passthrough",
+  "port": "add_swipe_progress",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:80-82 (Q2568 — the bare #progressVal read passes the value through UNCHANGED — probe PR1 witness; NO clamp here — the clamp lives in easeInOut)",
+  "facts": {},
+  "call": {
+    "progress_val": 0.5
+  },
+  "expected": {
+    "result": 0.5
+  }
+}

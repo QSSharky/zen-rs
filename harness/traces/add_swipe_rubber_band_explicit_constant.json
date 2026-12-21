@@ -1,0 +1,15 @@
+{
+  "scenario": "add_swipe_rubber_band_explicit_constant",
+  "port": "add_swipe_rubber_band",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceAddSwipe.mjs:144-153 (Q2574 — the EXPLICIT 0.55 constant: the same answer as the default twin EXACTLY (probe RB2a; the RB2 pair pins the default-equals-explicit identity)",
+  "facts": {},
+  "call": {
+    "offset": 10.0,
+    "dimension": 100.0,
+    "constant": 0.55
+  },
+  "expected": {
+    "result": 5.351485204651619
+  }
+}
