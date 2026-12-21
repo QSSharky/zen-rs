@@ -1,0 +1,16 @@
+{
+  "scenario": "spaces_harmony_type_unknown_action_fallthrough",
+  "port": "get_color_harmony_type",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1019 getColorHarmonyType (Q2432); the unknown-action fall-through (probes P1-P7): gate-1 finds the selected harmony but the inner remove/add/update ifs ALL fail — the control flows past gate 1 into gate 2, where the same unknown action fails again -> the final null (:1062)",
+  "facts": {},
+  "call": {
+    "num_dots": 2,
+    "dots_len": 2,
+    "use_harmony": "complementary",
+    "action": "bogus"
+  },
+  "expected": {
+    "result": null
+  }
+}

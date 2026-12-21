@@ -47,8 +47,13 @@
 //! and Number->String edges are pinned by the port-phase Node
 //! probes, the fixture legs cover the guard, the case, the
 //! fall-through, and the opacity renderings). The harmony picker
-//! get_color_harmony_type Q2432 is DEFERRED (the quirk-rich inner
-//! fn of calculateCompliments — its own slice).
+//! get_color_harmony_type Q2432 (INTEGRATION-38) closes the slice —
+//! the quirk-rich inner fn of calculateCompliments (the strict-gate
+//! fall-through, the crash-leg fold, the dead analogous
+//! reassignment, the -1 arithmetic leg, the identical add/update
+//! arms, the fresh floating literal, the comment/code mismatch —
+//! the port-phase b393 probes 14/14 pin the quirks; the fixture
+//! legs witness them).
 //! The compositing + conversion + converter ports are PURE (every operand
 //! rides the call — no seam, no state read), so the seam-free wiring
 //! shape applies (the format_relative_time precedent). The
@@ -76,8 +81,8 @@ use crate::zen::spaces::picker_actions::{
 };
 use crate::zen::spaces::theme_structure::{color_to_rgb, GradientColor, GradientColorValue};
 use crate::zen::spaces::theme_values::{
-    color_harmonies, get_toolbar_modified_base, get_toolbar_modified_base_raw, is_dark_mode,
-    themed_colors, underlay,
+    color_harmonies, get_color_harmony_type, get_toolbar_modified_base,
+    get_toolbar_modified_base_raw, is_dark_mode, themed_colors, underlay,
 };
 use crate::zen::spaces::Workspace;
 
@@ -1118,6 +1123,50 @@ pub(in crate::host::equivalence) fn wire_underlay(spec: &TraceSpec) -> Verdict {
     )]))
 }
 
+/// The get_color_harmony_type wiring (Q2432): the color-harmony
+/// picker — the INNER fn of calculateCompliments (the JS closure
+/// captured useHarmony/action + this.colorHarmonies; the port takes
+/// every dependency as a parameter seam — num_dots is the caller's
+/// `dots.length ± 1` arithmetic, dots_len the minimal
+/// observable-reads carrier). All operands ride the call; the
+/// result renders the Option<ColorHarmony> — Some -> the
+/// {harmony_type, angles} object (the keyword-adjacent-name
+/// adaptation, data verbatim), None -> null (the JS null leg + the
+/// find-undefined legs + the crash-leg fold: the JS `harmony.type`
+/// on the undefined find-result THROWS, the port answers None — the
+/// A1 B386 fold precedent). The quirk legs (the strict-gate
+/// fall-through, the -1 arithmetic, the dead analogous
+/// reassignment, the identical add/update arms, the fresh floating
+/// literal, the comment/code mismatch) are pinned by the
+/// port-phase Node probes (b393 14/14); the inner fn is NOT
+/// probe-reachable from the browser (a closure inside
+/// calculateCompliments) — the FIXTURE route (the color_to_rgb /
+/// media_query precedent for the private/unreachable dependencies).
+pub(in crate::host::equivalence) fn wire_get_color_harmony_type(spec: &TraceSpec) -> Verdict {
+    let num_dots: i64 = serde_json::from_value(spec.call["num_dots"].clone())
+        .expect("the harmony_type trace carries the num_dots operand");
+    let dots_len: usize = serde_json::from_value(spec.call["dots_len"].clone())
+        .expect("the harmony_type trace carries the dots_len operand");
+    let use_harmony: String = serde_json::from_value(spec.call["use_harmony"].clone())
+        .expect("the harmony_type trace carries the use_harmony operand");
+    let action: String = serde_json::from_value(spec.call["action"].clone())
+        .expect("the harmony_type trace carries the action operand");
+    let actual = match get_color_harmony_type(num_dots, dots_len, &use_harmony, &action) {
+        Some(harmony) => {
+            let angles = Value::Array(harmony.angles.iter().map(|&a| Value::from(a)).collect());
+            serde_json::json!({
+                "harmony_type": harmony.harmony_type,
+                "angles": angles,
+            })
+        }
+        None => Value::Null,
+    };
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        actual,
+    )]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
@@ -1481,6 +1530,45 @@ mod tests {
             "facts": {},
             "call": {"allow_transparency_on_sidebar": true, "is_dark_mode": true},
             "expected": {"result": [23, 23, 26, 0.6]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_spaces_harmony_gate1_remove_verdict() {
+        // The gate-1 remove leg (the Q2432 witness): complementary
+        // selected ([180] — 1 angle) -> the find target is
+        // angles.length - 1 = 0 -> the FIRST zero-angle entry is
+        // floating (the :1028-1031 find-by-minus-one semantics).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_harmony_gate1_remove",
+            "port": "get_color_harmony_type",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"num_dots": 2, "dots_len": 2, "use_harmony": "complementary", "action": "remove"},
+            "expected": {"result": {"harmony_type": "floating", "angles": []}}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_spaces_harmony_dead_leg_verdict() {
+        // The dead-leg witness (the Q2432 quirk 3): gate-2 remove
+        // with numDots=1 — the find-first-match returns
+        // complementary (the FIRST one-angle entry), so the
+        // analogous reassignment at :1051-1052 is UNREACHABLE with
+        // the static table (analogous sits fourth, two angles).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_harmony_dead_leg",
+            "port": "get_color_harmony_type",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"num_dots": 1, "dots_len": 1, "use_harmony": "", "action": "remove"},
+            "expected": {"result": {"harmony_type": "complementary", "angles": [180]}}
         });
         let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
         assert_eq!(run_spec(&spec), Verdict::Match);

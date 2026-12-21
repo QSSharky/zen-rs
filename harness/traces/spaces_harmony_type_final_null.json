@@ -1,0 +1,16 @@
+{
+  "scenario": "spaces_harmony_type_final_null",
+  "port": "get_color_harmony_type",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1019 getColorHarmonyType (Q2432); the final null (:1062): the empty useHarmony gate skips gate 1, the unknown action fails every gate-2 if -> null",
+  "facts": {},
+  "call": {
+    "num_dots": 2,
+    "dots_len": 2,
+    "use_harmony": "",
+    "action": "bogus"
+  },
+  "expected": {
+    "result": null
+  }
+}

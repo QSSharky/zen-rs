@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_harmony_type_remove_minus_one_target",
+  "port": "get_color_harmony_type",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1019 getColorHarmonyType (Q2432); gate-1 remove (:1026-1031): complementary selected ([180] — 1 angle) -> the find target is angles.length - 1 = 0 -> the FIRST zero-angle entry is floating (the minus-one arithmetic leg — i64 in the port avoids the usize underflow)",
+  "facts": {},
+  "call": {
+    "num_dots": 2,
+    "dots_len": 2,
+    "use_harmony": "complementary",
+    "action": "remove"
+  },
+  "expected": {
+    "result": {
+      "harmony_type": "floating",
+      "angles": []
+    }
+  }
+}

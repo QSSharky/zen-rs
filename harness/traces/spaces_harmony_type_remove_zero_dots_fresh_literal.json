@@ -1,0 +1,19 @@
+{
+  "scenario": "spaces_harmony_type_remove_zero_dots_fresh_literal",
+  "port": "get_color_harmony_type",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1019 getColorHarmonyType (Q2432); gate-1 remove with dots.length === 0 (:1032-1033): the FRESH literal { type: \"floating\", angles: [] } — data-equal to the table entry (probe P5; the JSON observable pins the data, the freshness is the port-side comment witness)",
+  "facts": {},
+  "call": {
+    "num_dots": 0,
+    "dots_len": 0,
+    "use_harmony": "triadic",
+    "action": "remove"
+  },
+  "expected": {
+    "result": {
+      "harmony_type": "floating",
+      "angles": []
+    }
+  }
+}

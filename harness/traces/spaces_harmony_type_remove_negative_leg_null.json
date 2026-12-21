@@ -1,0 +1,16 @@
+{
+  "scenario": "spaces_harmony_type_remove_negative_leg_null",
+  "port": "get_color_harmony_type",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1019 getColorHarmonyType (Q2432); the -1 leg (probe P6): floating selected (angles [] — 0) -> the find target is 0 - 1 = -1 -> NO table entry has -1 angles -> the find returns undefined -> the JS yields undefined (the port None)",
+  "facts": {},
+  "call": {
+    "num_dots": 2,
+    "dots_len": 2,
+    "use_harmony": "floating",
+    "action": "remove"
+  },
+  "expected": {
+    "result": null
+  }
+}

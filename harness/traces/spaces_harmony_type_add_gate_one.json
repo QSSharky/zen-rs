@@ -1,0 +1,22 @@
+{
+  "scenario": "spaces_harmony_type_add_gate_one",
+  "port": "get_color_harmony_type",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1019 getColorHarmonyType (Q2432); gate-1 add (:1035-1039): complementary selected (1 angle) -> the find target is 1 + 1 = 2 -> the FIRST two-angle entry is splitComplementary (table order: splitComplementary sits before analogous and triadic)",
+  "facts": {},
+  "call": {
+    "num_dots": 2,
+    "dots_len": 2,
+    "use_harmony": "complementary",
+    "action": "add"
+  },
+  "expected": {
+    "result": {
+      "harmony_type": "splitComplementary",
+      "angles": [
+        150,
+        210
+      ]
+    }
+  }
+}

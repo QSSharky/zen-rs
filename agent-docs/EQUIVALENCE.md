@@ -291,6 +291,47 @@ integer-lexical формы каналов (json_f64: 23 → 23). Shim-
 (quirk-rich внутренняя функция calculateCompliments) — отложена
 в батч-38.
 
+## Срез 12 (INTEGRATION-38): spaces-семья — harmony-picker (финал)
+
+Двенадцать сценариев — девятый срез spaces-семьи; последний в
+модуле theme_values: get_color_harmony_type Q2432. Внутренняя
+функция getColorHarmonyType (:1019-1063) вложена в
+calculateCompliments (:1011) — JS-замыкание с захватом
+useHarmony/action и this.colorHarmonies; порт-сигнатура выносит
+все зависимости параметрами: num_dots несёт арифметику
+вызывающей стороны (dots.length ± 1; i64 защищает -1 ногу от
+usize-андерфлоу), dots_len — минимальный носитель чтений (порт
+читает лишь dots.length !== 0 на :1026).
+
+МАРШРУТ: FIXTURE. Внутреннее замыкание браузерным зондом
+недостижимо (его вызывал бы только body calculateCompliments —
+Q2431 s126 dom=yes, отдельная сессия); прецедент color_to_rgb /
+media_query для непрямых зависимостей. Ожидаемые значения
+сверены по телу :1019-1063 и таблице :360-369 оригинала
+(read-only) либо по зеркалу порта (theme_values.rs :143-253);
+квирки — конденсат порт-фазовых проб b393_probe.js (14/14 ног).
+
+СВИДЕТЕЛИ ног: (1) неизвестное действие проваливается через обе
+ветки — gate-1 находит selected, внутренние if не срабатывают,
+gate-2 повторяет провал, итог null (:1062); (2) неизвестное имя
+гармонии («rainbow») — selected undefined, gate-1 проскакивает,
+gate-2 add возвращает splitComplementary; (3) -1 нога: floating
+selected (ноль углов) даёт цель -1, совпадений нет, итог null;
+(4) свежий floating-литерал при dots_len=0 (:1033) — данные
+равны табличной записи; (5) dead-leg: find-first-match при
+numDots=1 возвращает complementary, переприсваивание analogous
+(:1051-1052) статической таблицей НЕДОСТИЖИМО; (6) crash-нога:
+numDots=7 — find undefined, JS-доступ harmony.type БРОСАЕТ
+TypeError, порт складывает в None (прецедент A1 B386); (7)
+идентичные ветви add/update (:1056-1060) — два одинаковых тела,
+сохранены как в оригинале. Комментарий :1049-1050 («2 dots
+left») РАСХОДИТСЯ с кодом (numDots === 1) — записано, НЕ
+исправлено.
+
+Все 12 трасс hand-fixture (gate-1 x7 + gate-2 x4 + итоговый
+null x1); бин 142->154 (+2 inline-теста: gate-1 remove +
+dead-leg). Shim-расширений не потребовалось.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -352,6 +393,18 @@ integer-lexical формы каналов (json_f64: 23 → 23). Shim-
 | spaces_handle_panel_close_updated | handle_panel_close | oracle | match |
 | spaces_handle_panel_close_whitespace_field | handle_panel_close | oracle | match |
 | spaces_handle_panel_open_sequence | handle_panel_open | oracle | match |
+| spaces_harmony_type_add_gate_one | get_color_harmony_type | hand-fixture | match |
+| spaces_harmony_type_final_null | get_color_harmony_type | hand-fixture | match |
+| spaces_harmony_type_gate2_add | get_color_harmony_type | hand-fixture | match |
+| spaces_harmony_type_gate2_remove_crash_fold | get_color_harmony_type | hand-fixture | match |
+| spaces_harmony_type_gate2_remove_dead_leg | get_color_harmony_type | hand-fixture | match |
+| spaces_harmony_type_gate2_update_identical_arm | get_color_harmony_type | hand-fixture | match |
+| spaces_harmony_type_remove_minus_one_target | get_color_harmony_type | hand-fixture | match |
+| spaces_harmony_type_remove_negative_leg_null | get_color_harmony_type | hand-fixture | match |
+| spaces_harmony_type_remove_zero_dots_fresh_literal | get_color_harmony_type | hand-fixture | match |
+| spaces_harmony_type_unknown_action_fallthrough | get_color_harmony_type | hand-fixture | match |
+| spaces_harmony_type_unknown_harmony_gate_two | get_color_harmony_type | hand-fixture | match |
+| spaces_harmony_type_update_gate_one | get_color_harmony_type | hand-fixture | match |
 | spaces_hex_mixed_case | hex_to_rgb | oracle | match |
 | spaces_hex_no_prefix | hex_to_rgb | oracle | match |
 | spaces_hex_odd_five | hex_to_rgb | oracle | match |
@@ -438,4 +491,4 @@ integer-lexical формы каналов (json_f64: 23 → 23). Shim-
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 142; divergence 0; unsupported 0; total 142
+summary: match 154; divergence 0; unsupported 0; total 154

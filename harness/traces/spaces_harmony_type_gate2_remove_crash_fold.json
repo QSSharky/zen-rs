@@ -1,0 +1,16 @@
+{
+  "scenario": "spaces_harmony_type_gate2_remove_crash_fold",
+  "port": "get_color_harmony_type",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1019 getColorHarmonyType (Q2432); the crash-leg fold (probe P12 — the A1 B386 precedent): numDots=7 matches no table angle-count -> the find returns undefined -> the JS `harmony.type` access at :1051 THROWS TypeError; the PORT answers None (the fold — the observable is the None, the throw stays recorded)",
+  "facts": {},
+  "call": {
+    "num_dots": 7,
+    "dots_len": 7,
+    "use_harmony": "",
+    "action": "remove"
+  },
+  "expected": {
+    "result": null
+  }
+}

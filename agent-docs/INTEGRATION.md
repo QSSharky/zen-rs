@@ -1749,6 +1749,58 @@ fmt впереди (урок 21), check 120, clippy 192, eq_op 2, аудит-
 leg, identical add/update arms, comment/code mismatch — 7 квирков
 порт-фазы); затем — прочие §2-семьи каталога.
 
+Слой 4 — spaces-семья: harmony-picker, финал (2026-12-21, INTEGRATION-38):
+Последний порт theme_values — get_color_harmony_type Q2432:
+внутренняя функция calculateCompliments (:1011), тело :1019-1063.
+JS-устройство: замыкание захватывает useHarmony/action плюс
+this.colorHarmonies; порт-сигнатура переносит всё в параметры —
+num_dots (i64, арифметика вызывающей стороны dots.length ± 1,
+i64 прикрывает -1 ногу от usize-андерфлоу), dots_len (usize,
+минимальный носитель: читается только dots.length !== 0 на
+:1026), use_harmony, action. Возврат — Option<ColorHarmony>:
+Some рендерится объектом {harmony_type, angles}, None — null
+(JS-null, find-undefined, складка crash-ноги).
+
+МАРШРУТ: FIXTURE — замыкание браузерным зондом не берётся (его
+вызывал бы только body calculateCompliments; Q2431 s126 dom=yes
+оставлен на отдельную сессию). Прецедент: color_to_rgb /
+media_query. Ожидаемая сторона сверена с originals-телом
+:1019-1063 и таблицей :360-369 (read-only) либо с зеркалом
+порта theme_values.rs :143-253.
+
+КОНДЕНСАТ КВИРКОВ из проб b393 (14/14 порт-фазы): unknown
+действие — двойной провал обеих ветвей до final-null; unknown
+имя гармонии — selected undefined, gate-1 проскакивает; -1 цель
+от floating-selected; свежий floating-литерал при dots_len=0;
+dead-leg переприсваивания analogous (find-first-match при
+numDots=1 отдаёт complementary); crash-нога (undefined.type в JS
+бросает TypeError — порт складывает в None, A1 B386);
+идентичные add/update ветви. Комментарий :1049 («2 dots left»)
+против кода numDots === 1 — записан, не исправлен.
+
+Трассы: 12 hand-fixture (gate-1 x7, gate-2 x4, final-null x1).
+БИН 142->154 (+2 inline: gate-1 remove и dead-leg). СЬЁТ:
+11956/0 (+2 inline к базе 11954), bins 1432 (временный
+b38_report удалён до сьёта). cp 72.24%; очередь md5 bdf7704b —
+inventory +75/-72 (wire-строка + два inline-теста +
+перенумерация), статусы не тронуты: DONE 1469 / NS 1364 из
+2833.
+
+ДОКУМЕНТЫ: EQUIVALENCE.md — «Срез 12» и таблица 154 строк
+(построчная сверка capture с документом: 155/155 строк
+совпало — урок 24). README harness/record/ — без правок
+(fixture-маршрут, проба не нужна).
+
+ГЕЙТЫ: quick, check 120, clippy 192, eq_op 2, аудит-двойник
+A==B (очередь md5 bdf7704b), сеть, дубли 0 (урок 25 соблюдён:
+эта запись написана до данного чейн-прогона), оригиналы 0/0,
+зависимости, прогресс 72.24%, именной бин host_equivalence_tests
+2/2 (154/154 match); deepscan docs+files — новых символов нет.
+
+Дальше — INTEGRATION-39: library/sections-семья (5 швовых
+файлов каталога §2) — первая вне-spaces семья слоя 4; затем
+library (3 швовых файла).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

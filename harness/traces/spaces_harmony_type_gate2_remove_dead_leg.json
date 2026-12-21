@@ -1,0 +1,21 @@
+{
+  "scenario": "spaces_harmony_type_gate2_remove_dead_leg",
+  "port": "get_color_harmony_type",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1019 getColorHarmonyType (Q2432); the dead-leg witness (probes P10/P11): gate-2 remove with numDots=1 (:1048) — the find-first-match returns complementary (the FIRST one-angle entry), so the analogous reassignment (:1051-1052) is UNREACHABLE with the static table (analogous sits fourth with two angles — find-by-count never returns it first). The comment at :1049-1050 («2 dots left») MISMATCHES the code (numDots === 1) — recorded, not fixed (quirk 7)",
+  "facts": {},
+  "call": {
+    "num_dots": 1,
+    "dots_len": 1,
+    "use_harmony": "",
+    "action": "remove"
+  },
+  "expected": {
+    "result": {
+      "harmony_type": "complementary",
+      "angles": [
+        180
+      ]
+    }
+  }
+}
