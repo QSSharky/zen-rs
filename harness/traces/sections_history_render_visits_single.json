@@ -1,0 +1,29 @@
+{
+  "scenario": "sections_history_render_visits_single",
+  "port": "history_render_visits",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:732-734 (Q1623); the single-visit list — one pair + one seam firing (the repeat of one)",
+  "facts": {},
+  "call": {
+    "visits": [
+      {
+        "guid": "g1",
+        "date_ms": 1704067200000
+      }
+    ],
+    "renders": {
+      "g1": "Mozilla"
+    }
+  },
+  "expected": {
+    "result": [
+      [
+        "g1-1704067200000",
+        "Mozilla"
+      ]
+    ],
+    "legs": [
+      "render_visit:g1"
+    ]
+  }
+}

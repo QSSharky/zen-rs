@@ -1,0 +1,86 @@
+{
+  "scenario": "sections_downloads_render_progress_ring_exact",
+  "port": "downloads_render_progress_ring",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:662-676 (Q1578); the exact value — 66.0 stays 66 (the Display quirk: 66.0 → «66»; probe RP6-RP8 pin the format side)",
+  "facts": {},
+  "call": {
+    "has_progress": true,
+    "progress": 66.0
+  },
+  "expected": {
+    "result": {
+      "Element": {
+        "tag": "svg",
+        "attrs": [
+          [
+            "class",
+            "zen-library-row-progress"
+          ],
+          [
+            "viewBox",
+            "0 0 32 32"
+          ]
+        ],
+        "children": [
+          {
+            "Element": {
+              "tag": "circle",
+              "attrs": [
+                [
+                  "class",
+                  "zen-library-row-progress-track"
+                ],
+                [
+                  "cx",
+                  "16"
+                ],
+                [
+                  "cy",
+                  "16"
+                ],
+                [
+                  "r",
+                  "14"
+                ]
+              ],
+              "children": []
+            }
+          },
+          {
+            "Element": {
+              "tag": "circle",
+              "attrs": [
+                [
+                  "class",
+                  "zen-library-row-progress-arc"
+                ],
+                [
+                  "cx",
+                  "16"
+                ],
+                [
+                  "cy",
+                  "16"
+                ],
+                [
+                  "r",
+                  "14"
+                ],
+                [
+                  "pathLength",
+                  "100"
+                ],
+                [
+                  "style",
+                  "stroke-dasharray: 66 100"
+                ]
+              ],
+              "children": []
+            }
+          }
+        ]
+      }
+    }
+  }
+}

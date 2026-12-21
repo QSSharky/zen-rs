@@ -1,0 +1,28 @@
+{
+  "scenario": "sections_history_render_empty_plain",
+  "port": "history_render_empty",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:745-756 (Q1625); the plain mode — «library-history-empty»; the SAME attr order + the void div",
+  "facts": {},
+  "call": {
+    "showing_closed": false
+  },
+  "expected": {
+    "result": {
+      "Element": {
+        "tag": "div",
+        "attrs": [
+          [
+            "class",
+            "zen-library-empty"
+          ],
+          [
+            "data-l10n-id",
+            "library-history-empty"
+          ]
+        ],
+        "children": []
+      }
+    }
+  }
+}

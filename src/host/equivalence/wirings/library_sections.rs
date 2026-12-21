@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The LIBRARY/SECTIONS family wirings — FIVE slices (the family
+//! The LIBRARY/SECTIONS family wirings — SIX slices (the family
 //! ships ONE wire file).
 //!
 //! The DISPATCH slice (INTEGRATION-39): the section-handler ports
@@ -78,7 +78,22 @@
 //! seam fires — the route-form field, reused); the PURE-shape ports
 //! carry the result alone.
 //!
-//! FIXTURE route (all five slices): the handlers ride the
+//! The RENDER-DESCRIPTOR slice (INTEGRATION-44): the decision-6
+//! template family across TWO sections — the history chain (Q1623
+//! render_visits — the B040 String-pair shape + the render_visit
+//! seam; Q1624 render_group_header — the Day/Site key dispatch plus
+//! the format_day seam; Q1625 render_empty — the PURE l10n pair;
+//! Q1626 render_items — the Flat/Grouped guards plus the THREE
+//! in-family seams) and the downloads quartet (Q1577 render_subtitle
+//! — the opens/status/url leg chain; Q1578 render_progress_ring —
+//! the DASH arithmetic with the round() divergence QUIRK; Q1579
+//! render_cancel_button + Q1580 render_show_button — the ButtonRender
+//! node plus the recorded click binding). The observable: the
+//! descriptor-tree projections (render_node_json reused; NEW
+//! button_render_json + render_items_content_json) + the `legs`
+//! call-tree sequence where the seams fire.
+//!
+//! FIXTURE route (all six slices): the handlers ride the
 //! Lit-element internals (requestUpdate / the private #members)
 //! and the data helpers the private #members — the browser probe
 //! cannot reach them; the expected side is verified against the
@@ -1486,6 +1501,350 @@ pub(in crate::host::equivalence) fn wire_media_render_items(spec: &TraceSpec) ->
     ]))
 }
 
+// =====================================================================
+// The RENDER-DESCRIPTOR slice (INTEGRATION-44) — the decision-6
+// template family across TWO sections: the history render chain
+// (Q1623 render_visits + Q1624 render_group_header + Q1625
+// render_empty + Q1626 render_items) and the downloads quartet
+// (Q1577 render_subtitle + Q1578 render_progress_ring + Q1579
+// render_cancel_button + Q1580 render_show_button). The observable:
+// the descriptor-tree projections (the batch-43 render_node_json
+// REUSED; the button/click + content shapes NEW) + the `legs`
+// call-tree sequence where the seams fire.
+// =====================================================================
+
+/// Project a ButtonRender carrier — the node tree plus the recorded
+/// click binding (the leg order pinned: stopPropagation FIRST, the
+/// hook target SECOND — the B238 opaque handle rides verbatim).
+fn button_render_json(button: &downloads::ButtonRender) -> Value {
+    serde_json::json!({
+        "node": render_node_json(&button.node),
+        "click": {
+            "stop_propagation": button.click.stop_propagation,
+            "hook_target": button.click.hook_target,
+        },
+    })
+}
+
+/// Project the render_items content — the THREE JS shapes as data:
+/// null (the falsy-state guard), One (a single template result) or
+/// Many (the repeat array — insertion order preserved).
+fn render_items_content_json(content: &Option<history::RenderItemsContent>) -> Value {
+    match content {
+        None => Value::Null,
+        Some(history::RenderItemsContent::One(node)) => {
+            serde_json::json!({"One": render_node_json(node)})
+        }
+        Some(history::RenderItemsContent::Many(nodes)) => serde_json::json!({
+            "Many": nodes.iter().map(render_node_json).collect::<Vec<Value>>(),
+        }),
+    }
+}
+
+/// Parse a VisitKeyParts carrier — {guid, date_ms} (the minimal
+/// B040-era visit shape: the two members the render legs read; the
+/// signed epoch-ms — pre-epoch dates ride negative).
+fn parse_visit_key_parts(raw: &Value) -> history::VisitKeyParts {
+    history::VisitKeyParts {
+        guid: raw["guid"]
+            .as_str()
+            .expect("the render traces carry the visit guid")
+            .to_string(),
+        date_ms: raw["date_ms"]
+            .as_i64()
+            .expect("the render traces carry the epoch-ms date"),
+    }
+}
+
+/// The leg-string form of a group key — «day:value» / «site:value»
+/// (the «leg_name:value» convention; the nested colon keeps the key
+/// shape readable inside the leg sequence).
+fn visits_key_repr(key: &history::VisitsKey) -> String {
+    match key {
+        history::VisitsKey::Day(day) => format!("day:{day}"),
+        history::VisitsKey::Site(site) => format!("site:{site}"),
+    }
+}
+
+/// Parse the RenderVisits container — null (the falsy-state guard)
+/// or the Flat/Grouped producer shapes (the grouped pairs ride
+/// [key, visits] in INSERTION order — the JS Map semantics).
+fn parse_render_visits(raw: &Value) -> Option<history::RenderVisits> {
+    if raw.is_null() {
+        return None;
+    }
+    if let Some(flat) = raw.get("Flat") {
+        return Some(history::RenderVisits::Flat(
+            flat.as_array()
+                .expect("the Flat shape rides an array")
+                .iter()
+                .map(parse_visit_key_parts)
+                .collect(),
+        ));
+    }
+    let grouped = raw
+        .get("Grouped")
+        .expect("the visits container rides null, Flat or Grouped");
+    Some(history::RenderVisits::Grouped(
+        grouped
+            .as_array()
+            .expect("the Grouped shape rides an array")
+            .iter()
+            .map(|pair| {
+                (
+                    parse_visits_key(&pair[0]),
+                    pair[1]
+                        .as_array()
+                        .expect("each group rides a visits array")
+                        .iter()
+                        .map(parse_visit_key_parts)
+                        .collect(),
+                )
+            })
+            .collect(),
+    ))
+}
+
+/// The history render_visits wiring (Q1623 — ZenLibraryHistorySection.mjs:732-734;
+/// the FILE marker says Q1594 but the QUEUE canon says Q1623 — the
+/// recorded discrepancy class, the queue is canon): the B040-era
+/// String-pair shape — each visit maps to (visit_key(visit),
+/// render_visit(visit)); the key composes in-module (the DONE
+/// visit_key port — NOT a seam), the render_visit seam answers the
+/// recorded table (one firing per visit, IN ORDER — the repeat
+/// shape of the original). The result rides as [key, rendered]
+/// pairs; the pre-epoch negative date stringifies with the DOUBLE
+/// DASH (the inline pin).
+pub(in crate::host::equivalence) fn wire_history_render_visits(spec: &TraceSpec) -> Verdict {
+    let visits: Vec<history::VisitKeyParts> = spec.call["visits"]
+        .as_array()
+        .expect("the history_render_visits traces ride the visits array")
+        .iter()
+        .map(parse_visit_key_parts)
+        .collect();
+    let renders: std::collections::BTreeMap<String, String> =
+        serde_json::from_value(spec.call["renders"].clone())
+            .expect("the history_render_visits traces carry the renders table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let pairs = history::render_visits(&visits, |visit| {
+        legs.borrow_mut()
+            .push(format!("render_visit:{}", visit.guid));
+        renders
+            .get(&visit.guid)
+            .expect("the history_render_visits traces record every visit guid")
+            .clone()
+    });
+    let observed = legs.borrow().clone();
+    let actual = serde_json::json!(pairs
+        .iter()
+        .map(|(key, rendered)| serde_json::json!([key, rendered]))
+        .collect::<Vec<Value>>());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The history render_group_header wiring (Q1624 — ZenLibraryHistorySection.mjs:736-743):
+/// the THREE-leg key dispatch — the typeof-number TYPE dispatch fires
+/// FIRST (0 and NaN are typeof number → the format_day leg, NOT the
+/// falsy leg — probe GH4/GH7; the Day(0) trace pins it); the TRUTHY
+/// string rides verbatim as Text (GH2); the FALSY "" → the l10n
+/// «other» header (B236 — GH3). ONE seam: format_day (FnOnce — at
+/// most ONE firing, the Day leg ONLY; the recorded label answer).
+pub(in crate::host::equivalence) fn wire_history_render_group_header(spec: &TraceSpec) -> Verdict {
+    let key = parse_visits_key(&spec.call["key"]);
+    let day_label: String = serde_json::from_value(spec.call["day_label"].clone())
+        .expect("the history_render_group_header traces carry the day_label fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let node = history::render_group_header(&key, |day| {
+        legs.borrow_mut().push(format!("format_day:{day}"));
+        day_label.clone()
+    });
+    let observed = legs.borrow().clone();
+    let actual = render_node_json(&node);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The history render_empty wiring (Q1625 — ZenLibraryHistorySection.mjs:745-756):
+/// the PURE l10n pair — «library-history-closed-empty» (closed
+/// mode) vs «library-history-empty» (plain), both VERBATIM
+/// (the B227/B308 precedent); the attrs ride in TEMPLATE order
+/// (class FIRST, data-l10n-id SECOND — probe EM4); the div is VOID
+/// (EM5). The showing_closed bool is host-extracted (the getter
+/// Q1596 composes host-side — the B344 has_groups precedent).
+pub(in crate::host::equivalence) fn wire_history_render_empty(spec: &TraceSpec) -> Verdict {
+    let showing_closed: bool = serde_json::from_value(spec.call["showing_closed"].clone())
+        .expect("the history_render_empty traces carry the showing_closed operand");
+    let node = history::render_empty(showing_closed);
+    pure_verdict(spec, render_node_json(&node))
+}
+
+/// The history render_items wiring (Q1626 — ZenLibraryHistorySection.mjs:758-782):
+/// the guard chain — null state → None (IT1/IT2); the Flat shape:
+/// empty → the render_empty leg, else ONE div.zen-library-group
+/// carrying the flattened visits; the Grouped shape: the .size QUIRK
+/// counts ENTRIES — a one-entry Map with an EMPTY group is NOT empty
+/// (IT8 — the repeat runs, the group div carries the header + ZERO
+/// visits); else the repeat — ONE div per group in INSERTION order
+/// (IT6/IT7), children = [header, ...visits] (IT10/IT11). THREE
+/// in-family seams (the B243/B343 recorded-call precedent):
+/// render_empty (FnOnce — at most ONE firing), render_group_header
+/// plus render_visits (PER GROUP — the leg tree records the call
+/// order; the visit children are Text nodes of the recorded answers
+/// — the decision-6 call-shape contract; the repeat keys ride
+/// host-side — the lit diffing never in the DOM).
+pub(in crate::host::equivalence) fn wire_history_render_items(spec: &TraceSpec) -> Verdict {
+    let visits = parse_render_visits(&spec.call["visits"]);
+    let showing_closed: bool = serde_json::from_value(spec.call["showing_closed"].clone())
+        .expect("the history_render_items traces carry the showing_closed operand");
+    let renders: std::collections::BTreeMap<String, String> =
+        serde_json::from_value(spec.call["renders"].clone())
+            .expect("the history_render_items traces carry the renders table");
+    let day_label: String = serde_json::from_value(spec.call["day_label"].clone())
+        .expect("the history_render_items traces carry the day_label fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let content = history::render_items(
+        visits.as_ref(),
+        || {
+            legs.borrow_mut().push(String::from("render_empty"));
+            history::render_empty(showing_closed)
+        },
+        |key| {
+            legs.borrow_mut()
+                .push(format!("render_group_header:{}", visits_key_repr(key)));
+            history::render_group_header(key, |day| {
+                legs.borrow_mut().push(format!("format_day:{day}"));
+                day_label.clone()
+            })
+        },
+        |list| {
+            legs.borrow_mut()
+                .push(format!("render_visits:{}", list.len()));
+            list.iter()
+                .map(|visit| {
+                    legs.borrow_mut()
+                        .push(format!("render_visit:{}", visit.guid));
+                    downloads::RenderNode::Text(
+                        renders
+                            .get(&visit.guid)
+                            .expect("the history_render_items traces record every visit guid")
+                            .clone(),
+                    )
+                })
+                .collect()
+        },
+    );
+    let observed = legs.borrow().clone();
+    let actual = render_items_content_json(&content);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The downloads render_subtitle wiring (Q1577 — ZenLibraryDownloadsSection.mjs:634-654):
+/// the leg chain IN ORDER — opens_when_done (ALWAYS — the in-family
+/// Q1562 port rides as the recorded-call seam, the B243 precedent);
+/// status_text (the FALSE branch ONLY — the NS Q1560 leg);
+/// format_url (ALWAYS — the NS Q1548 leg, the seam takes the
+/// host-extracted source_url argument). The TRUE branch carries the
+/// l10n span WITHOUT a text child; the FALSE branch the text span
+/// (probe RS1-RS6). The three answers are recorded facts (the
+/// FACT-RESOLVER pattern — the ports behind the hooks are unwired /
+/// unported, the host serves the oracle answers).
+pub(in crate::host::equivalence) fn wire_downloads_render_subtitle(spec: &TraceSpec) -> Verdict {
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_render_subtitle traces carry the download handle");
+    let source_url: String = serde_json::from_value(spec.call["source_url"].clone())
+        .expect("the downloads_render_subtitle traces carry the source_url operand");
+    let opens_answer: bool = serde_json::from_value(spec.call["opens_when_done"].clone())
+        .expect("the downloads_render_subtitle traces carry the opens_when_done fact");
+    let status_answer: String = serde_json::from_value(spec.call["status_text"].clone())
+        .expect("the downloads_render_subtitle traces carry the status_text fact");
+    let format_answer: String = serde_json::from_value(spec.call["format_url"].clone())
+        .expect("the downloads_render_subtitle traces carry the format_url fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let node = downloads::render_subtitle(
+        download,
+        &source_url,
+        |_| {
+            legs.borrow_mut()
+                .push(format!("opens_when_done:{download}"));
+            opens_answer
+        },
+        |_| {
+            legs.borrow_mut().push(format!("status_text:{download}"));
+            status_answer.clone()
+        },
+        |_| {
+            legs.borrow_mut().push(format!("format_url:{source_url}"));
+            format_answer.clone()
+        },
+    );
+    let observed = legs.borrow().clone();
+    let actual = render_node_json(&node);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The downloads render_progress_ring wiring (Q1578 — ZenLibraryDownloadsSection.mjs:662-676):
+/// the DASH arithmetic — hasProgress ? round(progress) : 25 (the
+/// host-extracted pair); the DASH QUIRK: JS Math.round breaks halves
+/// toward +Infinity, the Rust .round() breaks away-from-zero — the
+/// divergence at NEGATIVE halves only (the inline pin records the
+/// RUST value; progress is non-negative in practice — probe
+/// RP3/RP4 pin both sides). The interpolation formats the f64 via
+/// the Rust Display (50 not «50.0» — mirrors the JS Number→String).
+/// PURE — no seams (probe RP1-RP8).
+pub(in crate::host::equivalence) fn wire_downloads_render_progress_ring(
+    spec: &TraceSpec,
+) -> Verdict {
+    let has_progress: bool = serde_json::from_value(spec.call["has_progress"].clone())
+        .expect("the downloads_render_progress_ring traces carry the has_progress operand");
+    let progress: f64 = serde_json::from_value(spec.call["progress"].clone())
+        .expect("the downloads_render_progress_ring traces carry the progress operand");
+    let node = downloads::render_progress_ring(has_progress, progress);
+    pure_verdict(spec, render_node_json(&node))
+}
+
+/// The downloads render_cancel_button wiring (Q1579 — ZenLibraryDownloadsSection.mjs:679-696):
+/// the toolbarbutton (class + data-l10n-id VERBATIM) + the img child
+/// (class/src close.svg/alt-empty VERBATIM) + the RECORDED click
+/// binding — the legs IN ORDER [event.stopPropagation(),
+/// cancelDownload(download)] (the Q1565 port — the host wires it;
+/// the target rides the opaque u64 handle — the B238 precedent).
+/// PURE — the binding is DATA, not a fired seam (probe RC1-RC4).
+pub(in crate::host::equivalence) fn wire_downloads_render_cancel_button(
+    spec: &TraceSpec,
+) -> Verdict {
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_render_cancel_button traces carry the download handle");
+    let button = downloads::render_cancel_button(download);
+    pure_verdict(spec, button_render_json(&button))
+}
+
+/// The downloads render_show_button wiring (Q1580 — ZenLibraryDownloadsSection.mjs:698-711
+/// with the SHOW_IN_FOLDER_ICON conditional :46-49): the platform
+/// branch — macOS → search-glass.svg, other → folder.svg (BOTH
+/// literals VERBATIM — the B227/B308 precedent; the AppConstants
+/// FFI rides as the host-extracted is_macos bool) + the recorded
+/// click binding (the Q1561 port — the host wires it). PURE (probe
+/// RB1-RB6).
+pub(in crate::host::equivalence) fn wire_downloads_render_show_button(spec: &TraceSpec) -> Verdict {
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_render_show_button traces carry the download handle");
+    let is_macos: bool = serde_json::from_value(spec.call["is_macos"].clone())
+        .expect("the downloads_render_show_button traces carry the is_macos operand");
+    let button = downloads::render_show_button(download, is_macos);
+    pure_verdict(spec, button_render_json(&button))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
@@ -1716,6 +2075,68 @@ mod tests {
                 {"name": "x.png", "folder": "/a"},
                 {"name": "y.png", "folder": "/b"}
             ]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_sections_downloads_render_progress_ring_negative_half_verdict() {
+        // The DASH QUIRK divergence pin (probe RP3/RP4 — the RUST
+        // side): JS Math.round(-0.5) = -0 → String «0»; the Rust
+        // .round() breaks away-from-zero → -1 → the style reads
+        // «stroke-dasharray: -1 100». The test pins the RUST value
+        // (the host divergence is recorded, NOT fixed); progress is
+        // non-negative in practice.
+        let raw = serde_json::json!({
+            "scenario": "inline_sections_downloads_render_progress_ring_negative_half",
+            "port": "downloads_render_progress_ring",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"has_progress": true, "progress": -0.5},
+            "expected": {"result": {
+                "Element": {
+                    "tag": "svg",
+                    "attrs": [["class", "zen-library-row-progress"],
+                              ["viewBox", "0 0 32 32"]],
+                    "children": [
+                        {"Element": {"tag": "circle",
+                            "attrs": [["class", "zen-library-row-progress-track"],
+                                      ["cx", "16"], ["cy", "16"], ["r", "14"]],
+                            "children": []}},
+                        {"Element": {"tag": "circle",
+                            "attrs": [["class", "zen-library-row-progress-arc"],
+                                      ["cx", "16"], ["cy", "16"], ["r", "14"],
+                                      ["pathLength", "100"],
+                                      ["style", "stroke-dasharray: -1 100"]],
+                            "children": []}}
+                    ]
+                }
+            }}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_sections_history_render_visits_preepoch_key_verdict() {
+        // The visit_key template-literal stringification with a
+        // NEGATIVE epoch-ms (the pre-epoch date — the carrier is
+        // signed): «g1--500» — the DOUBLE DASH rides verbatim
+        // (format!("{}-{}", guid, date_ms)).
+        let raw = serde_json::json!({
+            "scenario": "inline_sections_history_render_visits_preepoch_key",
+            "port": "history_render_visits",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {
+                "visits": [{"guid": "g1", "date_ms": -500_i64}],
+                "renders": {"g1": "Pre-epoch visit"}
+            },
+            "expected": {"result": [["g1--500", "Pre-epoch visit"]],
+                         "legs": ["render_visit:g1"]}
         });
         let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
         assert_eq!(run_spec(&spec), Verdict::Match);

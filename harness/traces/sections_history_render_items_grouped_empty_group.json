@@ -1,0 +1,57 @@
+{
+  "scenario": "sections_history_render_items_grouped_empty_group",
+  "port": "history_render_items",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:758-782 (Q1626); the .size QUIRK (probe IT8) — the Map .size counts ENTRIES: a one-entry Map with an EMPTY group is NOT empty -> the repeat branch runs; the group div carries the header + ZERO visits (the render_visits:0 leg, no render_visit legs)",
+  "facts": {},
+  "call": {
+    "visits": {
+      "Grouped": [
+        [
+          {
+            "day": 5
+          },
+          []
+        ]
+      ]
+    },
+    "showing_closed": false,
+    "renders": {},
+    "day_label": "Day five"
+  },
+  "expected": {
+    "result": {
+      "Many": [
+        {
+          "Element": {
+            "tag": "div",
+            "attrs": [
+              [
+                "class",
+                "zen-library-group"
+              ]
+            ],
+            "children": [
+              {
+                "Element": {
+                  "tag": "h3",
+                  "attrs": [],
+                  "children": [
+                    {
+                      "Text": "Day five"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "legs": [
+      "render_group_header:day:5",
+      "format_day:5",
+      "render_visits:0"
+    ]
+  }
+}

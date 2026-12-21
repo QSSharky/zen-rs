@@ -1,0 +1,28 @@
+{
+  "scenario": "sections_history_render_group_header_site_empty",
+  "port": "history_render_group_header",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:736-743 (Q1624); leg (3) — the FALSY key: \"\" is FALSY (B236 — probe GH3) -> the l10n «other» header, attr VERBATIM, no children; the seam NEVER fires",
+  "facts": {},
+  "call": {
+    "key": {
+      "site": ""
+    },
+    "day_label": "unused"
+  },
+  "expected": {
+    "result": {
+      "Element": {
+        "tag": "h3",
+        "attrs": [
+          [
+            "data-l10n-id",
+            "library-history-site-other"
+          ]
+        ],
+        "children": []
+      }
+    },
+    "legs": []
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "scenario": "sections_downloads_render_progress_ring_rounded",
+  "port": "downloads_render_progress_ring",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:662-676 (Q1578); the rounding leg — 50.4 rounds to 50 (probe RP5); the interpolation formats the f64 via the Rust Display (50 NOT «50.0» — mirrors the JS Number→String)",
+  "facts": {},
+  "call": {
+    "has_progress": true,
+    "progress": 50.4
+  },
+  "expected": {
+    "result": {
+      "Element": {
+        "tag": "svg",
+        "attrs": [
+          [
+            "class",
+            "zen-library-row-progress"
+          ],
+          [
+            "viewBox",
+            "0 0 32 32"
+          ]
+        ],
+        "children": [
+          {
+            "Element": {
+              "tag": "circle",
+              "attrs": [
+                [
+                  "class",
+                  "zen-library-row-progress-track"
+                ],
+                [
+                  "cx",
+                  "16"
+                ],
+                [
+                  "cy",
+                  "16"
+                ],
+                [
+                  "r",
+                  "14"
+                ]
+              ],
+              "children": []
+            }
+          },
+          {
+            "Element": {
+              "tag": "circle",
+              "attrs": [
+                [
+                  "class",
+                  "zen-library-row-progress-arc"
+                ],
+                [
+                  "cx",
+                  "16"
+                ],
+                [
+                  "cy",
+                  "16"
+                ],
+                [
+                  "r",
+                  "14"
+                ],
+                [
+                  "pathLength",
+                  "100"
+                ],
+                [
+                  "style",
+                  "stroke-dasharray: 50 100"
+                ]
+              ],
+              "children": []
+            }
+          }
+        ]
+      }
+    }
+  }
+}

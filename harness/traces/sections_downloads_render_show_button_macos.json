@@ -1,0 +1,56 @@
+{
+  "scenario": "sections_downloads_render_show_button_macos",
+  "port": "downloads_render_show_button",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:698-711 + the icon conditional :46-49 (Q1580); the macOS branch — search-glass.svg (BOTH literals VERBATIM — the B227/B308 precedent; the AppConstants FFI rides as the host-extracted is_macos bool); the click binding targets the Q1561 port (probe RB1-RB4)",
+  "facts": {},
+  "call": {
+    "download": 11,
+    "is_macos": true
+  },
+  "expected": {
+    "result": {
+      "node": {
+        "Element": {
+          "tag": "toolbarbutton",
+          "attrs": [
+            [
+              "class",
+              "toolbarbutton-1"
+            ],
+            [
+              "data-l10n-id",
+              "library-downloads-show-button"
+            ]
+          ],
+          "children": [
+            {
+              "Element": {
+                "tag": "img",
+                "attrs": [
+                  [
+                    "class",
+                    "toolbarbutton-icon"
+                  ],
+                  [
+                    "src",
+                    "chrome://browser/skin/zen-icons/search-glass.svg"
+                  ],
+                  [
+                    "alt",
+                    ""
+                  ]
+                ],
+                "children": []
+              }
+            }
+          ]
+        }
+      },
+      "click": {
+        "stop_propagation": true,
+        "hook_target": 11
+      }
+    }
+  }
+}

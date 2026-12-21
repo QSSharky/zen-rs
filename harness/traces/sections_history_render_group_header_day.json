@@ -1,0 +1,29 @@
+{
+  "scenario": "sections_history_render_group_header_day",
+  "port": "history_render_group_header",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:736-743 (Q1624); leg (1) — typeof number: the day label via the formatDay seam (the ONE firing, FnOnce); the h3 carries the Text child (attrs EMPTY)",
+  "facts": {},
+  "call": {
+    "key": {
+      "day": 1704067200000
+    },
+    "day_label": "December 21"
+  },
+  "expected": {
+    "result": {
+      "Element": {
+        "tag": "h3",
+        "attrs": [],
+        "children": [
+          {
+            "Text": "December 21"
+          }
+        ]
+      }
+    },
+    "legs": [
+      "format_day:1704067200000"
+    ]
+  }
+}

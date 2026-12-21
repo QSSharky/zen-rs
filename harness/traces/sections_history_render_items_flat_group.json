@@ -1,0 +1,55 @@
+{
+  "scenario": "sections_history_render_items_flat_group",
+  "port": "history_render_items",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:758-782 (Q1626); the flat leg (probe IT3/IT4) — ONE div.zen-library-group carrying the flattened renderVisits result; the leg tree: render_visits:N + render_visit per visit (the visit children are Text nodes of the recorded answers — the decision-6 call-shape contract)",
+  "facts": {},
+  "call": {
+    "visits": {
+      "Flat": [
+        {
+          "guid": "g1",
+          "date_ms": 100
+        },
+        {
+          "guid": "g2",
+          "date_ms": 200
+        }
+      ]
+    },
+    "showing_closed": false,
+    "renders": {
+      "g1": "One",
+      "g2": "Two"
+    },
+    "day_label": "unused"
+  },
+  "expected": {
+    "result": {
+      "One": {
+        "Element": {
+          "tag": "div",
+          "attrs": [
+            [
+              "class",
+              "zen-library-group"
+            ]
+          ],
+          "children": [
+            {
+              "Text": "One"
+            },
+            {
+              "Text": "Two"
+            }
+          ]
+        }
+      }
+    },
+    "legs": [
+      "render_visits:2",
+      "render_visit:g1",
+      "render_visit:g2"
+    ]
+  }
+}

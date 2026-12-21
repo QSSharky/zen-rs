@@ -1,0 +1,55 @@
+{
+  "scenario": "sections_downloads_render_cancel_button",
+  "port": "downloads_render_cancel_button",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:679-696 (Q1579); the toolbarbutton (class + data-l10n-id VERBATIM) + the img child (class/src close.svg/alt-empty VERBATIM) + the RECORDED click binding — the legs IN ORDER [event.stopPropagation(), cancelDownload(download)] (the Q1565 port — the host wires it; the opaque u64 handle — the B238 precedent); the binding is DATA, not a fired seam (probe RC1-RC4)",
+  "facts": {},
+  "call": {
+    "download": 42
+  },
+  "expected": {
+    "result": {
+      "node": {
+        "Element": {
+          "tag": "toolbarbutton",
+          "attrs": [
+            [
+              "class",
+              "toolbarbutton-1"
+            ],
+            [
+              "data-l10n-id",
+              "library-downloads-cancel-button"
+            ]
+          ],
+          "children": [
+            {
+              "Element": {
+                "tag": "img",
+                "attrs": [
+                  [
+                    "class",
+                    "toolbarbutton-icon"
+                  ],
+                  [
+                    "src",
+                    "chrome://browser/skin/zen-icons/close.svg"
+                  ],
+                  [
+                    "alt",
+                    ""
+                  ]
+                ],
+                "children": []
+              }
+            }
+          ]
+        }
+      },
+      "click": {
+        "stop_propagation": true,
+        "hook_target": 42
+      }
+    }
+  }
+}

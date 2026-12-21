@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_history_render_items_null",
+  "port": "history_render_items",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:758-782 (Q1626); guard (1) — the falsy state -> null (probe IT1/IT2); the port answers Option::None -> the JSON null; NO seam fires (the leg sequence stays EMPTY)",
+  "facts": {},
+  "call": {
+    "visits": null,
+    "showing_closed": false,
+    "renders": {},
+    "day_label": "unused"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

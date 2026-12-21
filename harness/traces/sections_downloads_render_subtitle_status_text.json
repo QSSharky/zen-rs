@@ -1,0 +1,66 @@
+{
+  "scenario": "sections_downloads_render_subtitle_status_text",
+  "port": "downloads_render_subtitle",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:634-654 (Q1577); the FALSE branch — the text span carrying statusText (the NS Q1560 leg); the leg chain pins the THREE-leg order: opens_when_done -> status_text -> format_url (probe RS)",
+  "facts": {},
+  "call": {
+    "download": 9,
+    "source_url": "https://example.org/doc",
+    "opens_when_done": false,
+    "status_text": "Completed",
+    "format_url": "example.org/doc"
+  },
+  "expected": {
+    "result": {
+      "Element": {
+        "tag": "span",
+        "attrs": [
+          [
+            "class",
+            "zen-library-row-subtitle"
+          ]
+        ],
+        "children": [
+          {
+            "Element": {
+              "tag": "span",
+              "attrs": [
+                [
+                  "class",
+                  "zen-library-download-status"
+                ]
+              ],
+              "children": [
+                {
+                  "Text": "Completed"
+                }
+              ]
+            }
+          },
+          {
+            "Element": {
+              "tag": "span",
+              "attrs": [
+                [
+                  "class",
+                  "zen-library-download-url"
+                ]
+              ],
+              "children": [
+                {
+                  "Text": "example.org/doc"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "legs": [
+      "opens_when_done:9",
+      "status_text:9",
+      "format_url:https://example.org/doc"
+    ]
+  }
+}

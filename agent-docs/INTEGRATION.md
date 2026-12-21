@@ -2094,6 +2094,68 @@ Q1572 doAction + Q1567 copyFile + Q1505 hideDownload + Q1547
 file) либо render-цепочка history (Q1594/Q1624/Q1625/Q1626 —
 RenderNode-дескрипторы) — выбор по скану остатка.
 
+Слой 4 — render-дескрипторный срез (2026-12-21,
+INTEGRATION-44):
+Шестой срез library/sections — decision-6 семейство шаблонов
+через ДВЕ секции: цепочка history (Q1623 render_visits — пара
+(ключ, рендер) на визит + render_visit-шов; Q1624
+render_group_header — Day/Site-диспетч по ТИПУ ключа +
+format_day-шов; Q1625 render_empty — PURE l10n-пара; Q1626
+render_items — Flat/Grouped guard-цепочка + THREE in-family
+шва + RenderItemsContent One/Many) и quartet downloads (Q1577
+render_subtitle — нога opens/status/format; Q1578
+render_progress_ring — DASH-арифметика с round()-дивергенцией;
+Q1579 render_cancel_button + Q1580 render_show_button —
+ButtonRender node + записанная click-привязка). FILE-маркер
+history.rs гласит Q1594 для renderVisits — канон очереди Q1623
+(класс расхождений записан, очередь — канон).
+Observable: проекции дескрипторных деревьев (render_node_json
+ПОВТОРНО ИСПОЛЬЗОВАН из среза-17; button_render_json +
+render_items_content_json — НОВЫЕ) + legs-дерево вызовов там,
+где срабатывают швы (кнопки — привязка как ДАННЫЕ, не шов).
+
+Оригиналы выверены (oracle-роль read-only): :732-734 +
+:736-743 + :745-756 + :758-782 + :634-654 + :662-676 +
+:679-696 + :698-711 + :46-49.
+Свидетели: GH2-GH7 (typeof-диспетч ПЕРВЫЙ — Day(0) ->
+formatDay, НЕ falsy); EM4/EM5 (порядок attrs + void); IT1-IT11
+(guards + .size QUIRK ENTRIES + insertion-order +
+[header, ...visits]); RS1-RS6 (порядок ног opens -> status
+FALSE-only -> format); RP1-RP8 (dash 25 default + rounding +
+Display «66»; negative-half дивергенция ЗАПИСАНА — inline-пин
+RUST-значения); RC1-RC4/RB1-RB6 (кнопки + click + платформенный
+conditional иконки).
+
+Трассы: 22 hand-fixture (renderVisits x3 + renderGroupHeader
+x4 + renderEmpty x2 + renderItems x5 + renderSubtitle x2 +
+renderProgressRing x3 + renderCancelButton x1 + renderShowButton
+x2). БИН 257->279 (+2 inline — negative-half dash RUST-пин и
+pre-epoch double-dash ключа визита). Сьёт: ожидание 11968/0
+(+2 inline к 11966), bins 1432 (временный dump-бин удалён
+заранее). cp держится 72.24%; md5 очереди фиксируется прогоном
+аудита; статусы без движений (DONE 1469 / NS 1364 из 2833).
+
+ДОКУМЕНТЫ: EQUIVALENCE.md — «Срез 18» и таблица 279 строк
+(построчная сверка capture: 279/279). README record/ без
+правок — fixture-маршрут сохранён.
+
+Чейн гейтов: quick (базы check/clippy/eq_op), парный аудит
+A==B (ноль флипов), сеть, дубли (запись опередила прогон —
+урок 25; первая строка гейт-абзаца переупакована — урок 20),
+оригиналы 0/0, зависимости, прогресс; именной бин
+host_equivalence_tests 2/2 (279/279 match); deepscan
+docs+files+все-22-трассы — чист.
+
+Дальше — INTEGRATION-45: downloads-хвост (17 портов: Q1529
+tabMenu + Q1536 onListScrolledToEnd + Q1547 file + Q1550
+fileType + Q1551 activeTypes + Q1552 whenCutoff + Q1558
+joinStatus + Q1561 showInFolder + Q1562 opensWhenDone + Q1563
+toggleOpenWhenDone + Q1565 cancelDownload + Q1566 openDownload
++ Q1567 copyFile + Q1568 hideDownload + Q1569 deleteDownloadFile
++ Q1571 isActionEnabled + Q1572 doAction) либо library-семья
+(media_preview.rs/widget.rs/zen_library_utils.rs — 13 швов по
+каталогу §2) — выбор по скану остатка.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

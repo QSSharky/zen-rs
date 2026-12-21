@@ -1,0 +1,15 @@
+{
+  "scenario": "sections_history_render_visits_empty",
+  "port": "history_render_visits",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:732-734 (Q1623); the empty list — the repeat of zero: no pairs, NO seam firing (the leg sequence stays EMPTY)",
+  "facts": {},
+  "call": {
+    "visits": [],
+    "renders": {}
+  },
+  "expected": {
+    "result": [],
+    "legs": []
+  }
+}

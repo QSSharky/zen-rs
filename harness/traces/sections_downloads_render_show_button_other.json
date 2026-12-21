@@ -1,0 +1,56 @@
+{
+  "scenario": "sections_downloads_render_show_button_other",
+  "port": "downloads_render_show_button",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:698-711 + the icon conditional :46-49 (Q1580); the other-platform branch — folder.svg (probe RB5/RB6); the SAME button shape + the click binding",
+  "facts": {},
+  "call": {
+    "download": 11,
+    "is_macos": false
+  },
+  "expected": {
+    "result": {
+      "node": {
+        "Element": {
+          "tag": "toolbarbutton",
+          "attrs": [
+            [
+              "class",
+              "toolbarbutton-1"
+            ],
+            [
+              "data-l10n-id",
+              "library-downloads-show-button"
+            ]
+          ],
+          "children": [
+            {
+              "Element": {
+                "tag": "img",
+                "attrs": [
+                  [
+                    "class",
+                    "toolbarbutton-icon"
+                  ],
+                  [
+                    "src",
+                    "chrome://browser/skin/zen-icons/folder.svg"
+                  ],
+                  [
+                    "alt",
+                    ""
+                  ]
+                ],
+                "children": []
+              }
+            }
+          ]
+        }
+      },
+      "click": {
+        "stop_propagation": true,
+        "hook_target": 11
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "scenario": "sections_downloads_render_subtitle_open_when_done",
+  "port": "downloads_render_subtitle",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:634-654 (Q1577); the TRUE branch — the l10n span (class + data-l10n-id VERBATIM, NO text child); the leg chain IN ORDER: opens_when_done (ALWAYS — the in-family Q1562 port rides as the recorded-call seam, the B243 precedent) + format_url (ALWAYS — the NS Q1548 leg, the host-extracted source_url argument); status_text NEVER fires (the FALSE branch ONLY — probe RS1-RS6)",
+  "facts": {},
+  "call": {
+    "download": 7,
+    "source_url": "https://example.com/file",
+    "opens_when_done": true,
+    "status_text": "unused",
+    "format_url": "example.com/file"
+  },
+  "expected": {
+    "result": {
+      "Element": {
+        "tag": "span",
+        "attrs": [
+          [
+            "class",
+            "zen-library-row-subtitle"
+          ]
+        ],
+        "children": [
+          {
+            "Element": {
+              "tag": "span",
+              "attrs": [
+                [
+                  "class",
+                  "zen-library-download-status"
+                ],
+                [
+                  "data-l10n-id",
+                  "library-downloads-open-when-done"
+                ]
+              ],
+              "children": []
+            }
+          },
+          {
+            "Element": {
+              "tag": "span",
+              "attrs": [
+                [
+                  "class",
+                  "zen-library-download-url"
+                ]
+              ],
+              "children": [
+                {
+                  "Text": "example.com/file"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "legs": [
+      "opens_when_done:7",
+      "format_url:https://example.com/file"
+    ]
+  }
+}

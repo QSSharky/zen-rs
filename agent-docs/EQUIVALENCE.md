@@ -530,6 +530,50 @@ ONLY — IT4).
 Двадцать трасс — все hand-fixture; бин 237->257 (+2
 inline-теста — NOT_DRAWN-leg классификатора и inert-folder quirk).
 
+## Срез 18 (INTEGRATION-44): render-дескрипторы — история + downloads
+
+Двадцать два сценария — ШЕСТОЙ срез library/sections-семьи;
+decision-6 семейство шаблонов через ДВЕ секции: цепочка history
+(Q1623 renderVisits — пара (ключ, рендер) на визит; Q1624
+renderGroupHeader — диспетч по типу ключа Day/Site; Q1625
+renderEmpty — PURE l10n-пара; Q1626 renderItems — guard-цепочка
+Flat/Grouped + repeat) и quartet downloads (Q1577 renderSubtitle
+— нога opens/status/url; Q1578 renderProgressRing — DASH
+арифметика; Q1579 renderCancelButton + Q1580 renderShowButton —
+ButtonRender node + записанная click-привязка). Форма
+observable: проекции дескрипторных деревьев (render_node_json
+ПОВТОРНО ИСПОЛЬЗОВАН из среза-17; button_render_json +
+render_items_content_json — НОВЫЕ) + `legs`-последовательность
+дерева вызовов там, где срабатывают швы.
+
+FILE-маркер history.rs для renderVisits гласит Q1594, канон
+очереди — Q1623 (расхождение записано; класс «file-маркер !=
+queue-id» уже знаком по showingClosed/formatUrl/visitKey).
+
+МАРШРУТ: FIXTURE — приватные #методы Lit-элемента закрыты для
+зонда; ожидаемые значения выверены по телам оригиналов
+(read-only oracle-роль): :732-734 + :736-743 + :745-756 +
+:758-782 + :634-654 + :662-676 + :679-696 + :698-711 + :46-49.
+
+СВИДЕТЕЛИ: renderGroupHeader — typeof-number диспетч ПЕРВЫЙ
+(Day(0) -> formatDay нога, НЕ falsy — GH4/GH7), truthy-строка
+VERBATIM (GH2), falsy "" -> l10n «other» (B236 — GH3);
+renderEmpty — attrs в TEMPLATE-порядке (EM4) + void div (EM5);
+renderItems — null-guard (IT1/IT2), flat-нога (IT3/IT4), .size
+QUIRK считает ENTRIES — одна пустая группа НЕ пуста (IT8),
+insertion-order repeat (IT6/IT7/IT11), children = [header,
+...visits] (IT9/IT10); renderSubtitle — порядок ног opens ->
+status (FALSE-only) -> format (RS1-RS6); renderProgressRing —
+dash 25 default (RP1/RP2), rounding (RP5), Display-формат
+«66» не «66.0» (RP6-RP8), negative-half дивергенция Math.round
+vs .round() ЗАПИСАНА не починена (inline-пин RUST-значения);
+кнопки — click-привязка как ДАННЫЕ не шов (RC1-RC4/RB1-RB6) +
+платформенный conditional иконки (:46-49).
+
+Двадцать две трассы — все hand-fixture; бин 257->279 (+2
+inline — negative-half dash RUST-пин и pre-epoch double-dash
+ключа визита).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -586,6 +630,14 @@ inline-теста — NOT_DRAWN-leg классификатора и inert-folder
 | sections_downloads_is_pending_canceled_partial | downloads_is_pending | hand-fixture | match |
 | sections_downloads_is_pending_running | downloads_is_pending | hand-fixture | match |
 | sections_downloads_is_pending_stopped | downloads_is_pending | hand-fixture | match |
+| sections_downloads_render_cancel_button | downloads_render_cancel_button | hand-fixture | match |
+| sections_downloads_render_progress_ring_default | downloads_render_progress_ring | hand-fixture | match |
+| sections_downloads_render_progress_ring_exact | downloads_render_progress_ring | hand-fixture | match |
+| sections_downloads_render_progress_ring_rounded | downloads_render_progress_ring | hand-fixture | match |
+| sections_downloads_render_show_button_macos | downloads_render_show_button | hand-fixture | match |
+| sections_downloads_render_show_button_other | downloads_render_show_button | hand-fixture | match |
+| sections_downloads_render_subtitle_open_when_done | downloads_render_subtitle | hand-fixture | match |
+| sections_downloads_render_subtitle_status_text | downloads_render_subtitle | hand-fixture | match |
 | sections_downloads_schedule_allowed | downloads_schedule_update | hand-fixture | match |
 | sections_downloads_schedule_suppressed | downloads_schedule_update | hand-fixture | match |
 | sections_downloads_search_placeholder_l10n | downloads_search_placeholder_l10n_id | hand-fixture | match |
@@ -604,6 +656,20 @@ inline-теста — NOT_DRAWN-leg классификатора и inert-folder
 | sections_history_format_url_plain | history_format_url | hand-fixture | match |
 | sections_history_format_url_scheme_only | history_format_url | hand-fixture | match |
 | sections_history_format_url_scheme_trailing | history_format_url | hand-fixture | match |
+| sections_history_render_empty_closed | history_render_empty | hand-fixture | match |
+| sections_history_render_empty_plain | history_render_empty | hand-fixture | match |
+| sections_history_render_group_header_day | history_render_group_header | hand-fixture | match |
+| sections_history_render_group_header_day_zero | history_render_group_header | hand-fixture | match |
+| sections_history_render_group_header_site | history_render_group_header | hand-fixture | match |
+| sections_history_render_group_header_site_empty | history_render_group_header | hand-fixture | match |
+| sections_history_render_items_flat_empty | history_render_items | hand-fixture | match |
+| sections_history_render_items_flat_group | history_render_items | hand-fixture | match |
+| sections_history_render_items_grouped_empty_group | history_render_items | hand-fixture | match |
+| sections_history_render_items_grouped_two | history_render_items | hand-fixture | match |
+| sections_history_render_items_null | history_render_items | hand-fixture | match |
+| sections_history_render_visits_empty | history_render_visits | hand-fixture | match |
+| sections_history_render_visits_flat_two | history_render_visits | hand-fixture | match |
+| sections_history_render_visits_single | history_render_visits | hand-fixture | match |
 | sections_history_reset_fetch | history_reset_and_fetch | hand-fixture | match |
 | sections_history_reset_idempotent | history_reset_and_fetch | hand-fixture | match |
 | sections_history_scrolled_exhausted | history_on_list_scrolled_to_end | hand-fixture | match |
@@ -792,4 +858,4 @@ inline-теста — NOT_DRAWN-leg классификатора и inert-folder
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 257; divergence 0; unsupported 0; total 257
+summary: match 279; divergence 0; unsupported 0; total 279

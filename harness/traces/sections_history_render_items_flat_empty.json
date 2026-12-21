@@ -1,0 +1,38 @@
+{
+  "scenario": "sections_history_render_items_flat_empty",
+  "port": "history_render_items",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:758-782 (Q1626); guard (2) — the Array shape with the empty list -> renderEmpty (the length truthiness, B236); the render_empty seam fires ONCE (FnOnce — at most ONE call per invocation)",
+  "facts": {},
+  "call": {
+    "visits": {
+      "Flat": []
+    },
+    "showing_closed": false,
+    "renders": {},
+    "day_label": "unused"
+  },
+  "expected": {
+    "result": {
+      "One": {
+        "Element": {
+          "tag": "div",
+          "attrs": [
+            [
+              "class",
+              "zen-library-empty"
+            ],
+            [
+              "data-l10n-id",
+              "library-history-empty"
+            ]
+          ],
+          "children": []
+        }
+      }
+    },
+    "legs": [
+      "render_empty"
+    ]
+  }
+}

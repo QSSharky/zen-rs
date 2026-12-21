@@ -1,0 +1,110 @@
+{
+  "scenario": "sections_history_render_items_grouped_two",
+  "port": "history_render_items",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:758-782 (Q1626); the Map leg (probe IT6/IT7/IT11) — ONE div per group in INSERTION order; children = [header, ...visits] (the « » whitespace between the interpolations is NOT modelled — the B343 rule, probe IT9); the leg tree records the call order: header leg + the nested format_day, then the visits leg + the per-visit legs (probe IT10 — each group list EXACTLY)",
+  "facts": {},
+  "call": {
+    "visits": {
+      "Grouped": [
+        [
+          {
+            "day": 1704067200000
+          },
+          [
+            {
+              "guid": "g1",
+              "date_ms": 100
+            }
+          ]
+        ],
+        [
+          {
+            "site": "music"
+          },
+          [
+            {
+              "guid": "g2",
+              "date_ms": 200
+            }
+          ]
+        ]
+      ]
+    },
+    "showing_closed": false,
+    "renders": {
+      "g1": "One",
+      "g2": "Two"
+    },
+    "day_label": "December 21"
+  },
+  "expected": {
+    "result": {
+      "Many": [
+        {
+          "Element": {
+            "tag": "div",
+            "attrs": [
+              [
+                "class",
+                "zen-library-group"
+              ]
+            ],
+            "children": [
+              {
+                "Element": {
+                  "tag": "h3",
+                  "attrs": [],
+                  "children": [
+                    {
+                      "Text": "December 21"
+                    }
+                  ]
+                }
+              },
+              {
+                "Text": "One"
+              }
+            ]
+          }
+        },
+        {
+          "Element": {
+            "tag": "div",
+            "attrs": [
+              [
+                "class",
+                "zen-library-group"
+              ]
+            ],
+            "children": [
+              {
+                "Element": {
+                  "tag": "h3",
+                  "attrs": [],
+                  "children": [
+                    {
+                      "Text": "music"
+                    }
+                  ]
+                }
+              },
+              {
+                "Text": "Two"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "legs": [
+      "render_group_header:day:1704067200000",
+      "format_day:1704067200000",
+      "render_visits:1",
+      "render_visit:g1",
+      "render_group_header:site:music",
+      "render_visits:1",
+      "render_visit:g2"
+    ]
+  }
+}
