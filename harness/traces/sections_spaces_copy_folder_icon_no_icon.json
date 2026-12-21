@@ -1,0 +1,29 @@
+{
+  "scenario": "sections_spaces_copy_folder_icon_no_icon",
+  "port": "spaces_section_copy_folder_icon",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:599-610 (Q1742 — the copy has NO icon: the BOTH-icons guard fails BUT the real legs STILL ran before the guard (the get is unconditional — probe P3 no-icon witness)",
+  "facts": {},
+  "call": {
+    "copy": 10,
+    "icon_answer": null,
+    "real_answer": 30,
+    "real_icon_answer": 40,
+    "children_list": [
+      41,
+      42
+    ],
+    "clones": {
+      "41": 410,
+      "42": 420
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_icon:10:.tab-group-folder-icon",
+      "real_elements_get:10",
+      "real_query_icon:30:.tab-group-folder-icon"
+    ]
+  }
+}

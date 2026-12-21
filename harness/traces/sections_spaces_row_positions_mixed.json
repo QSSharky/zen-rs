@@ -1,0 +1,62 @@
+{
+  "scenario": "sections_spaces_row_positions_mixed",
+  "port": "spaces_section_row_positions",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:480-494 (Q1738 — the MIXED rows: row 10 has the own id (the closest seam NEVER called — the || short-circuit); row 11 has none (the closest answers 101); row 12 has neither (the truthiness guard skips it — NO rect leg — probe P1 witnesses); the f64 pairs ride the json_f64 normalization (10.5/20.25 keep their tails, 30/40 do not)",
+  "facts": {},
+  "call": {
+    "rows": [
+      10,
+      11,
+      12
+    ],
+    "row_ids": {
+      "10": 100,
+      "11": null,
+      "12": null
+    },
+    "closest_ids": {
+      "10": 100,
+      "11": 101,
+      "12": null
+    },
+    "rects": {
+      "10": [
+        10.5,
+        20.25
+      ],
+      "11": [
+        30,
+        40
+      ],
+      "12": [
+        0,
+        0
+      ]
+    }
+  },
+  "expected": {
+    "result": [
+      [
+        100,
+        10.5,
+        20.25
+      ],
+      [
+        101,
+        30,
+        40
+      ]
+    ],
+    "legs": [
+      "query_rows:tab, .tab-group-label-container",
+      "row_id:10",
+      "get_rect:10",
+      "row_id:11",
+      "closest_id:11:[id]",
+      "get_rect:11",
+      "row_id:12",
+      "closest_id:12:[id]"
+    ]
+  }
+}

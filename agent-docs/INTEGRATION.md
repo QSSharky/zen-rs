@@ -2890,6 +2890,56 @@ animateRows Q1739 + copyFolderIcon Q1742); затем
 DragAndDrop (2 DONE); проверить покрытие add_swipe.rs
 (Q1349/Q1369) семьёй spaces.
 
+Слой 4 — SpacesSection, слайс C (2026-12-21, INTEGRATION-56):
+хвост семьи ZenLibrarySpacesSection — восемь портов
+кластеров B217/B218 (width/sizing-квартет + fill-пайплайн);
+wirings-файл тот же library_sections.rs (девятый слайс семьи
+library/sections); двадцать восемь трасс hand-fixture; бин
+641->669; dispatch-арм 243. Семья закрыта: 16 + 15 + 8 = 39
+портов (spaces.rs 37 pub fn + spaces_lifecycle.rs 2).
+
+СРЕЗ: width/sizing-квартет (updateLibraryWidth Q1727 —
+optional library-цепочка + list-запрос ДО guard + тройной
+guard + строгое property-равенство + шаблон «{sum}px»;
+markResizing Q1728 — хендл host-injected, optional-цепочки
+ЗДЕСЬ нет + константа SIZING_FALLBACK_MS 600; done Q1729 +
+onEnd Q1730 — GENERIC-имена done/onEnd, строгая
+reference-эквивалентность цели + литерал «width» + &&
+-короткозамыкание) + fill-пайплайн (fillGroups Q1737 —
+shift-шов БЕЗ аргументов (нога несёт извлечённую пару) +
+copyFolderIcon-делегат ДО цикла детей + class-фильтр
+port-side; rowPositions Q1738 — ||-короткозамыкание id-
+цепочки + falsy-guard пропускает строку; animateRows Q1739 —
+ambient-guard gReduceMotion + before.get MISS-домен + JS-
+truthiness dx/dy + литералы 180/«ease-out»; copyFolderIcon
+Q1742 — realElements-get БЕЗУСЛОВНЫЙ + guard обоих иконок
+ПОСЛЕ real-ног + пустой хвост replaceChildren).
+
+УРОК (b49-дисциплина — ТРИ дивергенции первого прохода,
+сторона фикстуры, НЕ порт): legs-трассы copy_folder_icon
+ожидали real_query_icon-ногу с real-icon хендлом (40), а
+порт (как JS — realElements.get(copy)?.querySelector)
+вызывает шов с элементом из get (30); порт прав. ПРАВИЛО:
+query-шов optional-цепочки вызывается с хендлом из
+предшестующего get — НЕ с результатом самого запроса.
+
+Оригиналы сверены (oracle-роль, read-only): :286-302 +
+:309-324 + :461-471 + :480-494 + :500-522 + :599-610.
+Свидетели — пробы P1-P4 порт-батча B217/B218 (doc-
+комментарии портов несут их). Целевой прогон: три
+дивергенции первого прохода (фикстуры — исправлены), после
+правки — ноль (2/2, 669/669 match). Сьёт: итог
+11970/0 — дельта 0 к b55; бинов 1432. cp — свежий замер:
+83.92% (2228 из 2655; плюс 8 уникальных имён wires
+слайса). Очередь без флипов: DONE 1469, NOT_STARTED 1364
+(всего 2833).
+
+Дальше — INTEGRATION-57: семья DragAndDrop (2 DONE:
+landing_supported в drag_and_drop.rs + target_for_drop в
+target_for_drop.rs); затем проверить покрытие add_swipe.rs
+(Q1349/Q1369) семьёй spaces; после — следующая семья
+каталога слоя 4 (INTEGRATION.md §2).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

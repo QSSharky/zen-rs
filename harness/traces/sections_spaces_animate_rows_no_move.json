@@ -1,0 +1,40 @@
+{
+  "scenario": "sections_spaces_animate_rows_no_move",
+  "port": "spaces_section_animate_rows",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:500-522 (Q1739 — the UNMOVED row (dx 0, dy 0 — the JS truthiness `if (dx || dy)` is FALSY for 0): NO animate leg; the rect IS read (the old exists — probe P2 order witness)",
+  "facts": {},
+  "call": {
+    "reduce_motion": false,
+    "rows": [
+      10
+    ],
+    "row_ids": {
+      "10": 100
+    },
+    "closest_ids": {
+      "10": 100
+    },
+    "before": {
+      "100": [
+        50,
+        60
+      ]
+    },
+    "rects": {
+      "10": [
+        50,
+        60
+      ]
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_rows:tab, .tab-group-label-container",
+      "row_id:10",
+      "before_get:100",
+      "get_rect:10"
+    ]
+  }
+}

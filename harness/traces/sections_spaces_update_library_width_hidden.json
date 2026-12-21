@@ -1,0 +1,24 @@
+{
+  "scenario": "sections_spaces_update_library_width_hidden",
+  "port": "spaces_section_update_library_width",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:286-302 (Q1727 — the hidden flag: the triple guard's THIRD condition fires (side/list present) — 2 legs — probe P1)",
+  "facts": {},
+  "call": {
+    "library": 20,
+    "hidden": true,
+    "side_answer": 30,
+    "list_answer": 40,
+    "side_width": 150,
+    "cards_width": 120,
+    "plus_width": 50,
+    "property_answer": "300px"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_side:20:#zen-library-side",
+      "query_list:.zen-library-spaces"
+    ]
+  }
+}

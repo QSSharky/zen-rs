@@ -1,0 +1,30 @@
+{
+  "scenario": "sections_spaces_update_library_width_property_near_miss",
+  "port": "spaces_section_update_library_width",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:286-302 (Q1727 — the near-miss property («320PX» != «320px» — the compare is STRICT, case matters): the FULL 8-leg path runs — probe P1 near-miss witness)",
+  "facts": {},
+  "call": {
+    "library": 20,
+    "hidden": false,
+    "side_answer": 30,
+    "list_answer": 40,
+    "side_width": 150,
+    "cards_width": 120,
+    "plus_width": 50,
+    "property_answer": "320PX"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_side:20:#zen-library-side",
+      "query_list:.zen-library-spaces",
+      "bounds_width:30",
+      "cards_width:40",
+      "plus_button_width",
+      "get_property:20:--zen-library-content-width",
+      "set_property:20:--zen-library-content-width:320px",
+      "mark_resizing"
+    ]
+  }
+}

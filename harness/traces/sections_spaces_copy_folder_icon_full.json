@@ -1,0 +1,33 @@
+{
+  "scenario": "sections_spaces_copy_folder_icon_full",
+  "port": "spaces_section_copy_folder_icon",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:599-610 (Q1742 — the FULL path: the icon query + the realElements get (RUNS unconditionally) + the real-icon query + the children spread + the deep clone per child (the order preserved) + the replaceChildren (the «|»-joined clone list); the selector «.tab-group-folder-icon» VERBATIM rides the leg text — probe P3 witness)",
+  "facts": {},
+  "call": {
+    "copy": 10,
+    "icon_answer": 20,
+    "real_answer": 30,
+    "real_icon_answer": 40,
+    "children_list": [
+      41,
+      42
+    ],
+    "clones": {
+      "41": 410,
+      "42": 420
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_icon:10:.tab-group-folder-icon",
+      "real_elements_get:10",
+      "real_query_icon:30:.tab-group-folder-icon",
+      "children:40",
+      "clone_node:41",
+      "clone_node:42",
+      "replace_children:20:410|420"
+    ]
+  }
+}

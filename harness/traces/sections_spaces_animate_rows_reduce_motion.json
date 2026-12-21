@@ -1,0 +1,28 @@
+{
+  "scenario": "sections_spaces_animate_rows_reduce_motion",
+  "port": "spaces_section_animate_rows",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:500-522 (Q1739 — the ambient gReduceMotion guard: TRUE → ZERO legs (the rows are NEVER queried — probe P2 reduce witness); the ambient read is host-injected)",
+  "facts": {},
+  "call": {
+    "reduce_motion": true,
+    "rows": [
+      10
+    ],
+    "row_ids": {
+      "10": 100
+    },
+    "closest_ids": {},
+    "before": {},
+    "rects": {
+      "10": [
+        50,
+        60
+      ]
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

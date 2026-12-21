@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_spaces_on_end_target_mismatch",
+  "port": "spaces_section_on_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:318-322 (Q1730 — the target mismatch (51 != 50): the && short-circuit → SILENT, zero legs — probe P4)",
+  "facts": {},
+  "call": {
+    "event_target": 51,
+    "library": 50,
+    "property_name": "width"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

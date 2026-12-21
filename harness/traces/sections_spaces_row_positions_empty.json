@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_spaces_row_positions_empty",
+  "port": "spaces_section_row_positions",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:480-494 (Q1738 — the EMPTY strip: the query leg runs, the loop produces nothing → the empty result list — probe P1; the selector «tab, .tab-group-label-container» VERBATIM rides the leg text)",
+  "facts": {},
+  "call": {
+    "rows": [],
+    "row_ids": {},
+    "closest_ids": {},
+    "rects": {}
+  },
+  "expected": {
+    "result": [],
+    "legs": [
+      "query_rows:tab, .tab-group-label-container"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_spaces_mark_resizing_full",
+  "port": "spaces_section_mark_resizing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:309-324 (Q1728 — the FULL 4-leg order: the «sizing»/«true» attr pair, the timer clear, the «transitionend» listener and the SIZING_FALLBACK_MS 600 schedule (the VERBATIM constant :21); the library handle is HOST-INJECTED — NO optional chain here (unlike the update sibling); the done/onEnd closures ride the Q1729/Q1730 ports — probe P2 witness)",
+  "facts": {},
+  "call": {
+    "library": 50
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_attr:50:sizing:true",
+      "clear_timer",
+      "add_listener:50:transitionend",
+      "schedule_timer:600"
+    ]
+  }
+}

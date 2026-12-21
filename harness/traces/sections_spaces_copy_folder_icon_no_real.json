@@ -1,0 +1,28 @@
+{
+  "scenario": "sections_spaces_copy_folder_icon_no_real",
+  "port": "spaces_section_copy_folder_icon",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:599-610 (Q1742 — the realElements get misses (the Map.get undefined): the OPTIONAL ?.querySelector leg is NEVER called (the get-None short-circuit — probe P3 no-real witness)",
+  "facts": {},
+  "call": {
+    "copy": 10,
+    "icon_answer": 20,
+    "real_answer": null,
+    "real_icon_answer": 40,
+    "children_list": [
+      41,
+      42
+    ],
+    "clones": {
+      "41": 410,
+      "42": 420
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_icon:10:.tab-group-folder-icon",
+      "real_elements_get:10"
+    ]
+  }
+}

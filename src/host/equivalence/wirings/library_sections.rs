@@ -3968,6 +3968,436 @@ pub(in crate::host::equivalence) fn wire_spaces_section_on_pointer_up(spec: &Tra
     ]))
 }
 
+// --- The SPACES-SECTION slice (INTEGRATION-56) — slice C of the
+// --- ZenLibrarySpacesSection family: the EIGHT remaining ports of
+// --- the B217/B218 clusters (the width/sizing quartet; the fill
+// --- pipeline). The family is COMPLETE after this slice. ---
+
+/// The Q1727 updateLibraryWidth wiring — the OPTIONAL library
+/// chain («#zen-library-side» VERBATIM — None → the side seam is
+/// NEVER called) + the list query BEFORE the guard + the TRIPLE
+/// guard (the left-to-right short-circuit) + the «{sum}px»
+/// template (the left-to-right f64 sum — the Rust Display form) +
+/// the STRICT getPropertyValue equality guard
+/// («--zen-library-content-width» VERBATIM — the near-case
+/// «320PX» does NOT match — probe P1 witness) + the
+/// markResizing delegation — 8 legs on the full path.
+pub(in crate::host::equivalence) fn wire_spaces_section_update_library_width(
+    spec: &TraceSpec,
+) -> Verdict {
+    let library: Option<u64> = serde_json::from_value(spec.call["library"].clone())
+        .expect("the spaces_section_update_library_width traces carry the library fact");
+    let hidden: bool = serde_json::from_value(spec.call["hidden"].clone())
+        .expect("the spaces_section_update_library_width traces carry the hidden fact");
+    let side_answer: Option<u64> = serde_json::from_value(spec.call["side_answer"].clone())
+        .expect("the spaces_section_update_library_width traces carry the side answer");
+    let list_answer: Option<u64> = serde_json::from_value(spec.call["list_answer"].clone())
+        .expect("the spaces_section_update_library_width traces carry the list answer");
+    let side_width: f64 = serde_json::from_value(spec.call["side_width"].clone())
+        .expect("the spaces_section_update_library_width traces carry the side width");
+    let cards_width: f64 = serde_json::from_value(spec.call["cards_width"].clone())
+        .expect("the spaces_section_update_library_width traces carry the cards width");
+    let plus_width: f64 = serde_json::from_value(spec.call["plus_width"].clone())
+        .expect("the spaces_section_update_library_width traces carry the plus width");
+    let property_answer: String = serde_json::from_value(spec.call["property_answer"].clone())
+        .expect("the spaces_section_update_library_width traces carry the property answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::update_library_width(
+        library,
+        hidden,
+        |handle, selector| {
+            legs.borrow_mut()
+                .push(format!("query_side:{handle}:{selector}"));
+            side_answer
+        },
+        |selector| {
+            legs.borrow_mut().push(format!("query_list:{selector}"));
+            list_answer
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("bounds_width:{handle}"));
+            side_width
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("cards_width:{handle}"));
+            cards_width
+        },
+        || {
+            legs.borrow_mut().push(String::from("plus_button_width"));
+            plus_width
+        },
+        |handle, prop| {
+            legs.borrow_mut()
+                .push(format!("get_property:{handle}:{prop}"));
+            property_answer
+        },
+        |handle, prop, value| {
+            legs.borrow_mut()
+                .push(format!("set_property:{handle}:{prop}:{value}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("mark_resizing"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1728 markResizing wiring — the library handle
+/// (host-injected — NO optional chain HERE, unlike the update
+/// sibling) + the FOUR-leg order: the «sizing»/«true» attr pair,
+/// the timer clear, the «transitionend» listener and the
+/// SIZING_FALLBACK_MS 600 timer schedule (the VERBATIM constant;
+/// the done/onEnd closures ride the Q1729/Q1730 ports — probe
+/// P2 witness).
+pub(in crate::host::equivalence) fn wire_spaces_section_mark_resizing(spec: &TraceSpec) -> Verdict {
+    let library: u64 = serde_json::from_value(spec.call["library"].clone())
+        .expect("the spaces_section_mark_resizing traces carry the library handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::mark_resizing(
+        library,
+        |handle, name, value| {
+            legs.borrow_mut()
+                .push(format!("set_attr:{handle}:{name}:{value}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("clear_timer"));
+        },
+        |handle, event| {
+            legs.borrow_mut()
+                .push(format!("add_listener:{handle}:{event}"));
+        },
+        |ms| {
+            legs.borrow_mut().push(format!("schedule_timer:{ms}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1729 done wiring — the sizing-finisher closure (the
+/// GENERIC canon name — collision-free at B217 time): the timer
+/// clear + the «sizing» attr removal + the «transitionend»
+/// listener removal — 3 legs, no branches (probe P3 witness).
+pub(in crate::host::equivalence) fn wire_spaces_section_done(spec: &TraceSpec) -> Verdict {
+    let library: u64 = serde_json::from_value(spec.call["library"].clone())
+        .expect("the spaces_section_done traces carry the library handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::done(
+        library,
+        || {
+            legs.borrow_mut().push(String::from("clear_timer"));
+        },
+        |handle, name| {
+            legs.borrow_mut()
+                .push(format!("remove_attr:{handle}:{name}"));
+        },
+        |handle, event| {
+            legs.borrow_mut()
+                .push(format!("remove_listener:{handle}:{event}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1730 onEnd wiring — the transitionend filter closure
+/// (the GENERIC canon name): the STRICT target reference equality,
+/// the «width» property-name literal and the && short-circuit —
+/// 0/1 legs (the target/property mismatches and the near-case
+/// «Width» all SILENT — probe P4 witnesses).
+pub(in crate::host::equivalence) fn wire_spaces_section_on_end(spec: &TraceSpec) -> Verdict {
+    let event_target: u64 = serde_json::from_value(spec.call["event_target"].clone())
+        .expect("the spaces_section_on_end traces carry the event target handle");
+    let library: u64 = serde_json::from_value(spec.call["library"].clone())
+        .expect("the spaces_section_on_end traces carry the library handle");
+    let property_name: String = serde_json::from_value(spec.call["property_name"].clone())
+        .expect("the spaces_section_on_end traces carry the property name");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::on_end(event_target, library, &property_name, || {
+        legs.borrow_mut().push(String::from("done"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1737 fillGroups wiring — the while-shift DRAIN loop over
+/// the pending pairs: the shift seam carries NO arguments — the
+/// leg carries the drained pair (the observable payload of the
+/// drain — the copy:inner handles), the Q1742 copyFolderIcon
+/// delegation fires BEFORE the children loop, the «zen-tab-group-
+/// start» class filter is VERBATIM port-side (the literal rides
+/// the leg text) and the appendCopy delegation covers every
+/// non-start child in order. The empty pending list → ZERO legs
+/// (probe P4 witness).
+pub(in crate::host::equivalence) fn wire_spaces_section_fill_groups(spec: &TraceSpec) -> Verdict {
+    let pending: Vec<(u64, u64)> = serde_json::from_value(spec.call["pending"].clone())
+        .expect("the spaces_section_fill_groups traces carry the pending pairs");
+    let inner_children: std::collections::BTreeMap<String, Vec<u64>> =
+        serde_json::from_value(spec.call["inner_children"].clone())
+            .expect("the spaces_section_fill_groups traces carry the inner-children table");
+    let class_answers: std::collections::BTreeMap<String, bool> =
+        serde_json::from_value(spec.call["class_answers"].clone())
+            .expect("the spaces_section_fill_groups traces carry the class-answers table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let pending = std::cell::RefCell::new(pending.into_iter());
+    spaces::fill_groups(
+        || {
+            let pair = pending.borrow_mut().next();
+            if let Some((copy, inner)) = &pair {
+                legs.borrow_mut()
+                    .push(format!("shift_pending:{copy}:{inner}"));
+            }
+            pair
+        },
+        |copy| {
+            legs.borrow_mut().push(format!("copy_folder_icon:{copy}"));
+        },
+        |inner| {
+            legs.borrow_mut().push(format!("inner_children:{inner}"));
+            inner_children
+                .get(&inner.to_string())
+                .cloned()
+                .expect("the spaces_section_fill_groups traces record every inner's children")
+        },
+        |child, class| {
+            legs.borrow_mut()
+                .push(format!("class_contains:{child}:{class}"));
+            class_answers
+                .get(&child.to_string())
+                .copied()
+                .expect("the spaces_section_fill_groups traces record every child's class answer")
+        },
+        |copy, child| {
+            legs.borrow_mut()
+                .push(format!("append_copy:{copy}:{child}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1738 rowPositions wiring — the «tab, .tab-group-label-
+/// container» VERBATIM query + the id-chain `row.id ||
+/// row.closest("[id]")?.id` (the || short-circuit — the closest
+/// seam is NEVER called when the own id is present — probe P1
+/// row-1 witness) + the truthiness guard (None = falsy) + the
+/// rect + the position push. The answer tables are REQUIRED per
+/// row (the fixture typo guard — the attribute reads always
+/// answer in JS; None encodes the falsy answer). The result: the
+/// [[id, left, top], ...] list with the json_f64 normalization.
+pub(in crate::host::equivalence) fn wire_spaces_section_row_positions(spec: &TraceSpec) -> Verdict {
+    let rows: Vec<u64> = serde_json::from_value(spec.call["rows"].clone())
+        .expect("the spaces_section_row_positions traces carry the rows list");
+    let row_ids: std::collections::BTreeMap<String, Option<u64>> =
+        serde_json::from_value(spec.call["row_ids"].clone())
+            .expect("the spaces_section_row_positions traces carry the row-ids table");
+    let closest_ids: std::collections::BTreeMap<String, Option<u64>> =
+        serde_json::from_value(spec.call["closest_ids"].clone())
+            .expect("the spaces_section_row_positions traces carry the closest-ids table");
+    let rects: std::collections::BTreeMap<String, (f64, f64)> =
+        serde_json::from_value(spec.call["rects"].clone())
+            .expect("the spaces_section_row_positions traces carry the rects table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = spaces::row_positions(
+        |selector| {
+            legs.borrow_mut().push(format!("query_rows:{selector}"));
+            rows.clone()
+        },
+        |row| {
+            legs.borrow_mut().push(format!("row_id:{row}"));
+            row_ids
+                .get(&row.to_string())
+                .cloned()
+                .expect("the spaces_section_row_positions traces record every row's id answer")
+        },
+        |row, selector| {
+            legs.borrow_mut()
+                .push(format!("closest_id:{row}:{selector}"));
+            closest_ids
+                .get(&row.to_string())
+                .cloned()
+                .expect("the spaces_section_row_positions traces record every row's closest answer")
+        },
+        |row| {
+            legs.borrow_mut().push(format!("get_rect:{row}"));
+            rects
+                .get(&row.to_string())
+                .copied()
+                .expect("the spaces_section_row_positions traces record every row's rect")
+        },
+    );
+    let observed = legs.borrow().clone();
+    let positions: Vec<serde_json::Value> = result
+        .iter()
+        .map(|(id, left, top)| serde_json::json!([id, json_f64(*left), json_f64(*top)]))
+        .collect();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(positions)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1739 animateRows wiring — the ambient gReduceMotion guard
+/// (ZERO legs — probe P2 reduce witness) + the id-chain (the ||
+/// short-circuit) + the before.get MISS domain (the unrecorded id
+/// converges to None — the JS Map.get undefined semantics) + the
+/// falsy-old guard BEFORE the rect (the rect is NEVER fetched
+/// without an old — probe P2 miss witness) + the JS TRUTHINESS
+/// dx/dy (0/-0/NaN all FALSY — the NaN domain stays
+/// unrepresentable in the trace format — the json_f64
+/// convention) + the elementAnimate with the VERBATIM 180 +
+/// «ease-out» literals (they ride the leg text).
+pub(in crate::host::equivalence) fn wire_spaces_section_animate_rows(spec: &TraceSpec) -> Verdict {
+    let reduce_motion: bool = serde_json::from_value(spec.call["reduce_motion"].clone())
+        .expect("the spaces_section_animate_rows traces carry the reduce-motion fact");
+    let rows: Vec<u64> = serde_json::from_value(spec.call["rows"].clone())
+        .expect("the spaces_section_animate_rows traces carry the rows list");
+    let row_ids: std::collections::BTreeMap<String, Option<u64>> =
+        serde_json::from_value(spec.call["row_ids"].clone())
+            .expect("the spaces_section_animate_rows traces carry the row-ids table");
+    let closest_ids: std::collections::BTreeMap<String, Option<u64>> =
+        serde_json::from_value(spec.call["closest_ids"].clone())
+            .expect("the spaces_section_animate_rows traces carry the closest-ids table");
+    let before: std::collections::BTreeMap<String, Option<(f64, f64)>> =
+        serde_json::from_value(spec.call["before"].clone())
+            .expect("the spaces_section_animate_rows traces carry the before table");
+    let rects: std::collections::BTreeMap<String, (f64, f64)> =
+        serde_json::from_value(spec.call["rects"].clone())
+            .expect("the spaces_section_animate_rows traces carry the rects table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::animate_rows(
+        reduce_motion,
+        |selector| {
+            legs.borrow_mut().push(format!("query_rows:{selector}"));
+            rows.clone()
+        },
+        |row| {
+            legs.borrow_mut().push(format!("row_id:{row}"));
+            row_ids
+                .get(&row.to_string())
+                .cloned()
+                .expect("the spaces_section_animate_rows traces record every row's id answer")
+        },
+        |row, selector| {
+            legs.borrow_mut()
+                .push(format!("closest_id:{row}:{selector}"));
+            closest_ids
+                .get(&row.to_string())
+                .cloned()
+                .expect("the spaces_section_animate_rows traces record every row's closest answer")
+        },
+        |id| {
+            legs.borrow_mut().push(format!("before_get:{id}"));
+            before.get(&id.to_string()).cloned().flatten()
+        },
+        |row| {
+            legs.borrow_mut().push(format!("get_rect:{row}"));
+            rects
+                .get(&row.to_string())
+                .copied()
+                .expect("the spaces_section_animate_rows traces record every row's rect")
+        },
+        |row, dx, dy, duration, easing| {
+            legs.borrow_mut()
+                .push(format!("animate:{row}:{dx}:{dy}:{duration}:{easing}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1742 copyFolderIcon wiring — the icon query + the
+/// OPTIONAL realElements chain (the get RUNS unconditionally —
+/// probe P3 no-real witness: the real_query leg is NEVER called
+/// on a get miss) + the BOTH-icons guard (the real legs STILL ran
+/// before the guard — probe P3 no-icon witness) + the children
+/// spread + the deep clone per child (the order preserved) + the
+/// replaceChildren (the empty-children corner — the «|»-joined
+/// clone list rides an EMPTY tail). The clones table is REQUIRED
+/// per child (the fixture typo guard — the cloneNode always
+/// answers in JS).
+pub(in crate::host::equivalence) fn wire_spaces_section_copy_folder_icon(
+    spec: &TraceSpec,
+) -> Verdict {
+    let copy: u64 = serde_json::from_value(spec.call["copy"].clone())
+        .expect("the spaces_section_copy_folder_icon traces carry the copy handle");
+    let icon_answer: Option<u64> = serde_json::from_value(spec.call["icon_answer"].clone())
+        .expect("the spaces_section_copy_folder_icon traces carry the icon answer");
+    let real_answer: Option<u64> = serde_json::from_value(spec.call["real_answer"].clone())
+        .expect("the spaces_section_copy_folder_icon traces carry the real answer");
+    let real_icon_answer: Option<u64> =
+        serde_json::from_value(spec.call["real_icon_answer"].clone())
+            .expect("the spaces_section_copy_folder_icon traces carry the real-icon answer");
+    let children_list: Vec<u64> = serde_json::from_value(spec.call["children_list"].clone())
+        .expect("the spaces_section_copy_folder_icon traces carry the children list");
+    let clones: std::collections::BTreeMap<String, u64> =
+        serde_json::from_value(spec.call["clones"].clone())
+            .expect("the spaces_section_copy_folder_icon traces carry the clones table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::copy_folder_icon(
+        copy,
+        |handle, selector| {
+            legs.borrow_mut()
+                .push(format!("query_icon:{handle}:{selector}"));
+            icon_answer
+        },
+        |handle| {
+            legs.borrow_mut()
+                .push(format!("real_elements_get:{handle}"));
+            real_answer
+        },
+        |handle, selector| {
+            legs.borrow_mut()
+                .push(format!("real_query_icon:{handle}:{selector}"));
+            real_icon_answer
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("children:{handle}"));
+            children_list
+        },
+        |child| {
+            legs.borrow_mut().push(format!("clone_node:{child}"));
+            clones
+                .get(&child.to_string())
+                .copied()
+                .expect("the spaces_section_copy_folder_icon traces record every child's clone")
+        },
+        |handle, clone_list| {
+            let text = clone_list
+                .iter()
+                .map(|clone| clone.to_string())
+                .collect::<Vec<String>>()
+                .join("|");
+            legs.borrow_mut()
+                .push(format!("replace_children:{handle}:{text}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

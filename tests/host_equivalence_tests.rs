@@ -241,7 +241,20 @@ fn recorded_traces_all_match() {
     // take the Rust Display form, the integral values never
     // carry the .0 tail — the JS toString corner; the expected
     // side is verified against the ZenLibrarySpacesSection.mjs
-    // bodies and the port mirrors) + the oracle
+    // bodies and the port mirrors);
+    // INTEGRATION-56: the SpacesSection slice C
+    // x28 fixture legs — the width/sizing quartet + the fill
+    // pipeline (the family's tail — B217/B218):
+    // updateLibraryWidth Q1727 x7 + markResizing Q1728 x1 +
+    // done Q1729 x1 + onEnd Q1730 x4 + fillGroups Q1737 x3 +
+    // rowPositions Q1738 x3 + animateRows Q1739 x5 +
+    // copyFolderIcon Q1742 x4 (the result + `legs` observables —
+    // the f64 pairs ride the json_f64 normalization (rowPositions
+    // [[id, left, top], ...]); the fill_groups shift leg carries
+    // the drained pair — the seam carries no arguments; the
+    // expected side is verified against the
+    // ZenLibrarySpacesSection.mjs bodies and the port mirrors)
+    // + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -264,8 +277,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        641,
-        "the recorded slice covers six hundred forty-one scenarios"
+        669,
+        "the recorded slice covers six hundred sixty-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -288,7 +301,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 641; divergence 0; unsupported 0; total 641"),
+        report.contains("summary: match 669; divergence 0; unsupported 0; total 669"),
         "the summary counts: {report}"
     );
     for spec in &specs {

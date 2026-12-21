@@ -1,0 +1,36 @@
+{
+  "scenario": "sections_spaces_fill_groups_single_group_mixed",
+  "port": "spaces_section_fill_groups",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:461-471 (Q1737 — the single drained pair: the shift leg carries the pair (the seam carries NO arguments — the payload rides the leg), the copyFolderIcon delegation FIRES BEFORE the children loop, the «zen-tab-group-start» class filter VERBATIM port-side (child 21 — not a start → append; child 22 — a start → skip — probe P4)",
+  "facts": {},
+  "call": {
+    "pending": [
+      [
+        10,
+        20
+      ]
+    ],
+    "inner_children": {
+      "20": [
+        21,
+        22
+      ]
+    },
+    "class_answers": {
+      "21": false,
+      "22": true
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "shift_pending:10:20",
+      "copy_folder_icon:10",
+      "inner_children:20",
+      "class_contains:21:zen-tab-group-start",
+      "append_copy:10:21",
+      "class_contains:22:zen-tab-group-start"
+    ]
+  }
+}

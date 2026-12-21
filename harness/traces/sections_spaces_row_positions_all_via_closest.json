@@ -1,0 +1,54 @@
+{
+  "scenario": "sections_spaces_row_positions_all_via_closest",
+  "port": "spaces_section_row_positions",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:480-494 (Q1738 — the rows WITHOUT own ids: every row rides the closest seam (the «[id]» selector VERBATIM in the leg text); both ids land → both rects read",
+  "facts": {},
+  "call": {
+    "rows": [
+      20,
+      21
+    ],
+    "row_ids": {
+      "20": null,
+      "21": null
+    },
+    "closest_ids": {
+      "20": 200,
+      "21": 201
+    },
+    "rects": {
+      "20": [
+        1,
+        2
+      ],
+      "21": [
+        3,
+        4
+      ]
+    }
+  },
+  "expected": {
+    "result": [
+      [
+        200,
+        1,
+        2
+      ],
+      [
+        201,
+        3,
+        4
+      ]
+    ],
+    "legs": [
+      "query_rows:tab, .tab-group-label-container",
+      "row_id:20",
+      "closest_id:20:[id]",
+      "get_rect:20",
+      "row_id:21",
+      "closest_id:21:[id]",
+      "get_rect:21"
+    ]
+  }
+}

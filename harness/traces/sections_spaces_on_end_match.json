@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_spaces_on_end_match",
+  "port": "spaces_section_on_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:318-322 (Q1730 — the STRICT target reference equality + the «width» property-name literal BOTH pass → the done delegation fires — 1 leg — probe P4 witness)",
+  "facts": {},
+  "call": {
+    "event_target": 50,
+    "library": 50,
+    "property_name": "width"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "done"
+    ]
+  }
+}

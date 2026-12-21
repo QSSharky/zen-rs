@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_spaces_on_end_property_mismatch",
+  "port": "spaces_section_on_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:318-322 (Q1730 — the property mismatch (the target matches): SILENT — probe P4)",
+  "facts": {},
+  "call": {
+    "event_target": 50,
+    "library": 50,
+    "property_name": "height"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

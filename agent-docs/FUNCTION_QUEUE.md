@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2711 rewritten-rust occurrences (2331 unique names, superset of `compare_progress.py` `Rust=2220).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2719 rewritten-rust occurrences (2339 unique names, superset of `compare_progress.py` `Rust=2228).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -2956,15 +2956,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | actions | actions | rewritten-rust/src/host/dom_facts.rs | 711 | 3 | actions |
 | clear | clear | rewritten-rust/src/host/dom_facts.rs | 716 | 3 | clear |
 | push_action | push_action | rewritten-rust/src/host/dom_facts.rs | 720 | 3 | - |
-| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 175 | 245 | - |
-| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 424 | 16 | - |
-| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 444 | 11 | - |
-| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 462 | 15 | - |
-| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 479 | 3 | - |
-| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 484 | 12 | - |
-| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 498 | 13 | - |
-| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 513 | 10 | - |
-| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 525 | 8 | - |
+| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 177 | 253 | - |
+| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 434 | 16 | - |
+| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 454 | 11 | - |
+| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 472 | 15 | - |
+| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 489 | 3 | - |
+| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 494 | 12 | - |
+| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 508 | 13 | - |
+| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 523 | 10 | - |
+| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 535 | 8 | - |
 | format_report | format_report | rewritten-rust/src/host/equivalence/report.rs | 20 | 37 | - |
 | wire_normalize | wire_normalize | rewritten-rust/src/host/equivalence/wirings/folders.rs | 33 | 42 | - |
 | wire_depth | wire_depth | rewritten-rust/src/host/equivalence/wirings/folders.rs | 80 | 23 | - |
@@ -3183,27 +3183,35 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | wire_spaces_section_auto_scroll | wire_spaces_section_auto_scroll | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 3792 | 47 | - |
 | wire_spaces_section_shift_cards | wire_spaces_section_shift_cards | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 3846 | 27 | - |
 | wire_spaces_section_on_pointer_up | wire_spaces_section_on_pointer_up | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 3886 | 84 | - |
-| engine_sections_guard_suppressed_verdict | engine_sections_guard_suppressed_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 3976 | 16 | - |
-| engine_sections_history_reset_fetch_verdict | engine_sections_history_reset_fetch_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 3994 | 17 | - |
-| engine_sections_format_day_capitalize_verdict | engine_sections_format_day_capitalize_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4013 | 25 | - |
-| engine_sections_without_closed_id_undefined_verdict | engine_sections_without_closed_id_undefined_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4040 | 27 | - |
-| engine_sections_row_click_enabled_verdict | engine_sections_row_click_enabled_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4069 | 16 | - |
-| engine_sections_is_pending_running_verdict | engine_sections_is_pending_running_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4087 | 20 | - |
-| engine_sections_route_form_remove_match_verdict | engine_sections_route_form_remove_match_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4109 | 22 | - |
-| engine_sections_route_form_draft_regex_trim_verdict | engine_sections_route_form_draft_regex_trim_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4133 | 22 | - |
-| engine_sections_media_kind_for_not_drawn_verdict | engine_sections_media_kind_for_not_drawn_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4157 | 18 | - |
-| engine_sections_media_shown_inert_folder_verdict | engine_sections_media_shown_inert_folder_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4177 | 28 | - |
-| engine_sections_downloads_render_progress_ring_negative_half_verdict | engine_sections_downloads_render_progress_ring_negative_half_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4207 | 37 | - |
-| engine_sections_history_render_visits_preepoch_key_verdict | engine_sections_history_render_visits_preepoch_key_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4246 | 21 | - |
-| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 131 | 7 | - |
-| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 142 | 7 | - |
-| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 153 | 7 | - |
-| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 164 | 7 | - |
-| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 178 | 7 | - |
-| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 192 | 8 | - |
-| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 204 | 6 | - |
-| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 221 | 7 | - |
-| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 231 | 3 | - |
+| wire_spaces_section_update_library_width | wire_spaces_section_update_library_width | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 3985 | 61 | - |
+| wire_spaces_section_mark_resizing | wire_spaces_section_mark_resizing | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4056 | 27 | - |
+| wire_spaces_section_done | wire_spaces_section_done | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4088 | 24 | - |
+| wire_spaces_section_on_end | wire_spaces_section_on_end | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4118 | 17 | - |
+| wire_spaces_section_fill_groups | wire_spaces_section_fill_groups | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4145 | 49 | - |
+| wire_spaces_section_row_positions | wire_spaces_section_row_positions | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4204 | 51 | - |
+| wire_spaces_section_animate_rows | wire_spaces_section_animate_rows | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4266 | 61 | - |
+| wire_spaces_section_copy_folder_icon | wire_spaces_section_copy_folder_icon | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4338 | 60 | - |
+| engine_sections_guard_suppressed_verdict | engine_sections_guard_suppressed_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4406 | 16 | - |
+| engine_sections_history_reset_fetch_verdict | engine_sections_history_reset_fetch_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4424 | 17 | - |
+| engine_sections_format_day_capitalize_verdict | engine_sections_format_day_capitalize_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4443 | 25 | - |
+| engine_sections_without_closed_id_undefined_verdict | engine_sections_without_closed_id_undefined_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4470 | 27 | - |
+| engine_sections_row_click_enabled_verdict | engine_sections_row_click_enabled_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4499 | 16 | - |
+| engine_sections_is_pending_running_verdict | engine_sections_is_pending_running_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4517 | 20 | - |
+| engine_sections_route_form_remove_match_verdict | engine_sections_route_form_remove_match_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4539 | 22 | - |
+| engine_sections_route_form_draft_regex_trim_verdict | engine_sections_route_form_draft_regex_trim_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4563 | 22 | - |
+| engine_sections_media_kind_for_not_drawn_verdict | engine_sections_media_kind_for_not_drawn_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4587 | 18 | - |
+| engine_sections_media_shown_inert_folder_verdict | engine_sections_media_shown_inert_folder_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4607 | 28 | - |
+| engine_sections_downloads_render_progress_ring_negative_half_verdict | engine_sections_downloads_render_progress_ring_negative_half_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4637 | 37 | - |
+| engine_sections_history_render_visits_preepoch_key_verdict | engine_sections_history_render_visits_preepoch_key_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4676 | 21 | - |
+| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 134 | 7 | - |
+| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 145 | 7 | - |
+| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 156 | 7 | - |
+| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 167 | 7 | - |
+| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 181 | 7 | - |
+| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 195 | 8 | - |
+| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 207 | 6 | - |
+| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 224 | 7 | - |
+| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 234 | 3 | - |
 | pure_verdict | pure_verdict | rewritten-rust/src/host/equivalence/wirings/search.rs | 44 | 6 | - |
 | click_json | click_json | rewritten-rust/src/host/equivalence/wirings/search.rs | 54 | 11 | - |
 | chip_render_json | chip_render_json | rewritten-rust/src/host/equivalence/wirings/search.rs | 69 | 8 | - |

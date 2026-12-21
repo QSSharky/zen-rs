@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_spaces_on_end_near_case",
+  "port": "spaces_section_on_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:318-322 (Q1730 — the near-case «Width» (capital W): the STRICT compare does NOT match → SILENT — probe P4 near-case witness)",
+  "facts": {},
+  "call": {
+    "event_target": 50,
+    "library": 50,
+    "property_name": "Width"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

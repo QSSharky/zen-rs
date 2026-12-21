@@ -1171,6 +1171,61 @@ left/right_edge_step ожидали молчания updateDrag — перепу
 
 Пятьдесят шесть трасс — все hand-fixture; бин 585->641.
 
+## Срез 30 (INTEGRATION-56): SpacesSection — слайс C, восемь портов (закрытие семьи)
+
+Хвост семьи ZenLibrarySpacesSection — оставшиеся восемь
+портов кластеров B217/B218 (wirings-файл тот же
+library_sections.rs — девятый слайс семьи library/sections):
+width/sizing-квартет (updateLibraryWidth Q1727 + markResizing
+Q1728 + done Q1729 + onEnd Q1730) и fill-пайплайн (fillGroups
+Q1737 + rowPositions Q1738 + animateRows Q1739 + copyFolderIcon
+Q1742). Семья закрыта этим слайсом (16 + 15 + 8 = 39 портов —
+spaces.rs 37 pub fn + spaces_lifecycle.rs 2).
+
+Квирки записаны (НЕ починены): P1 — optional library-цепочка
+у updateLibraryWidth (None — side-шов НЕ вызывается) + list-
+запрос ДО guard + тройной guard + строгое property-равенство
+(«320PX» не матчит «320px»); Q1728 — хендл инъектируется хостом,
+optional-цепочки ЗДЕСЬ нет (в отличие от update-сестры),
+константа SIZING_FALLBACK_MS 600 port-side; Q1729/Q1730 —
+GENERIC-имена done/onEnd (camel-split-канон — одиночные слова,
+коллизий нет на момент B217); строгая reference-эквивалентность
+цели + литерал «width» + && -короткозамыкание (near-case
+«Width» — молчание); P4 — shift-шов у fillGroups БЕЗ аргументов
+— нога несёт извлечённую пару (payload дренажа наблюдаем),
+copyFolderIcon-делегат ДО цикла детей, class-фильтр
+«zen-tab-group-start» port-side; P1 — ||-короткозамыкание
+id-цепочки у rowPositions (свой id — closest-шов НЕ вызван),
+falsy-guard пропускает строку без rect-ноги; P2 — ambient-
+guard gReduceMotion у animateRows (ноль ног), before.get —
+MISS-домен (незаписанный id — None, falsy-guard ДО rect),
+JS-truthiness dx/dy (0/-0/NaN — falsy), литералы 180/«ease-out»
+port-side; P3 — realElements-get у copyFolderIcon БЕЗУСЛОВНЫЙ
+(get-miss — ?.querySelector-нога НЕ вызывается), guard обоих
+иконок ПОСЛЕ real-ног, пустой хвост replaceChildren в
+empty-children углу.
+
+Наблюдаемое: legs-последовательности с VERBATIM-литералами
+в тексте ног (списки через «|», None — «null», f64-ноги — в
+форме Rust Display: целые значения без хвоста .0, угол JS
+toString) + результат ([[id, left, top], ...] у rowPositions
+через json_f64-нормализацию — 10.5/20.25 сохраняют хвосты,
+30/40 — нет). Маршрут: hand-fixture — юниты скрыты приватными
+#members Lit-элемента (браузерная проба сюда недостижима);
+ожидание сверено по телам ZenLibrarySpacesSection.mjs
+(:286-302 + :309-324 + :461-471 + :480-494 + :500-522 +
+:599-610) и зеркалам портов. Свидетели — пробы P1-P4
+порт-батча B217/B218 (несёт doc-комментарий порта).
+
+Целевой прогон ДО документов — ТРИ дивергенции первого
+прохода, ВСЕ на стороне фикстуры, НЕ порт: legs-трассы
+copy_folder_icon ожидали real_query_icon-ногу с real-icon
+хендлом (40), тогда как порт (как JS — realElements.get(copy)
+?.querySelector) вызывает шов с элементом из get (30); порт
+прав; после правки — 669/669 match (2/2).
+
+Двадцать восемь трасс — все hand-fixture; бин 641->669.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
@@ -1483,6 +1538,11 @@ left/right_edge_step ожидали молчания updateDrag — перепу
 | sections_spaces_active_cards_case_sensitive | spaces_section_active_cards | hand-fixture | match |
 | sections_spaces_active_cards_matches | spaces_section_active_cards | hand-fixture | match |
 | sections_spaces_active_cards_no_match | spaces_section_active_cards | hand-fixture | match |
+| sections_spaces_animate_rows_before_miss | spaces_section_animate_rows | hand-fixture | match |
+| sections_spaces_animate_rows_moved_x | spaces_section_animate_rows | hand-fixture | match |
+| sections_spaces_animate_rows_no_id | spaces_section_animate_rows | hand-fixture | match |
+| sections_spaces_animate_rows_no_move | spaces_section_animate_rows | hand-fixture | match |
+| sections_spaces_animate_rows_reduce_motion | spaces_section_animate_rows | hand-fixture | match |
 | sections_spaces_auto_scroll_center_no_step | spaces_section_auto_scroll | hand-fixture | match |
 | sections_spaces_auto_scroll_full_clamp_silent | spaces_section_auto_scroll | hand-fixture | match |
 | sections_spaces_auto_scroll_left_edge_clamped | spaces_section_auto_scroll | hand-fixture | match |
@@ -1502,12 +1562,25 @@ left/right_edge_step ожидали молчания updateDrag — перепу
 | sections_spaces_commit_rename_equal | spaces_section_commit_rename | hand-fixture | match |
 | sections_spaces_commit_rename_guard_mismatch | spaces_section_commit_rename | hand-fixture | match |
 | sections_spaces_connected_callback_registers | spaces_section_connected_callback | hand-fixture | match |
+| sections_spaces_copy_folder_icon_empty_children | spaces_section_copy_folder_icon | hand-fixture | match |
+| sections_spaces_copy_folder_icon_full | spaces_section_copy_folder_icon | hand-fixture | match |
+| sections_spaces_copy_folder_icon_no_icon | spaces_section_copy_folder_icon | hand-fixture | match |
+| sections_spaces_copy_folder_icon_no_real | spaces_section_copy_folder_icon | hand-fixture | match |
 | sections_spaces_copy_for_tab_first_card | spaces_section_copy_for_tab | hand-fixture | match |
 | sections_spaces_copy_for_tab_no_match | spaces_section_copy_for_tab | hand-fixture | match |
 | sections_spaces_copy_for_tab_second_card | spaces_section_copy_for_tab | hand-fixture | match |
 | sections_spaces_disconnected_callback_with_library | spaces_section_disconnected_callback | hand-fixture | match |
 | sections_spaces_disconnected_callback_without_library | spaces_section_disconnected_callback | hand-fixture | match |
+| sections_spaces_done_full | spaces_section_done | hand-fixture | match |
+| sections_spaces_fill_groups_empty | spaces_section_fill_groups | hand-fixture | match |
+| sections_spaces_fill_groups_single_group_mixed | spaces_section_fill_groups | hand-fixture | match |
+| sections_spaces_fill_groups_two_groups | spaces_section_fill_groups | hand-fixture | match |
 | sections_spaces_list_selector_witness | spaces_section_list | hand-fixture | match |
+| sections_spaces_mark_resizing_full | spaces_section_mark_resizing | hand-fixture | match |
+| sections_spaces_on_end_match | spaces_section_on_end | hand-fixture | match |
+| sections_spaces_on_end_near_case | spaces_section_on_end | hand-fixture | match |
+| sections_spaces_on_end_property_mismatch | spaces_section_on_end | hand-fixture | match |
+| sections_spaces_on_end_target_mismatch | spaces_section_on_end | hand-fixture | match |
 | sections_spaces_on_hidden_with_library | spaces_section_on_hidden | hand-fixture | match |
 | sections_spaces_on_hidden_without_library | spaces_section_on_hidden | hand-fixture | match |
 | sections_spaces_on_library_closing_with_observer | spaces_section_on_library_closing | hand-fixture | match |
@@ -1544,6 +1617,9 @@ left/right_edge_step ожидали молчания updateDrag — перепу
 | sections_spaces_refresh_strips_with_uuids | spaces_section_refresh_strips | hand-fixture | match |
 | sections_spaces_rename_ids_copy_only | spaces_section_rename_ids | hand-fixture | match |
 | sections_spaces_rename_ids_full_path | spaces_section_rename_ids | hand-fixture | match |
+| sections_spaces_row_positions_all_via_closest | spaces_section_row_positions | hand-fixture | match |
+| sections_spaces_row_positions_empty | spaces_section_row_positions | hand-fixture | match |
+| sections_spaces_row_positions_mixed | spaces_section_row_positions | hand-fixture | match |
 | sections_spaces_shift_cards_all_remove | spaces_section_shift_cards | hand-fixture | match |
 | sections_spaces_shift_cards_drag_left | spaces_section_shift_cards | hand-fixture | match |
 | sections_spaces_shift_cards_drag_right | spaces_section_shift_cards | hand-fixture | match |
@@ -1554,6 +1630,13 @@ left/right_edge_step ожидали молчания updateDrag — перепу
 | sections_spaces_update_drag_out_of_range | spaces_section_update_drag | hand-fixture | match |
 | sections_spaces_update_drag_shift_left | spaces_section_update_drag | hand-fixture | match |
 | sections_spaces_update_drag_shift_right | spaces_section_update_drag | hand-fixture | match |
+| sections_spaces_update_library_width_full_path | spaces_section_update_library_width | hand-fixture | match |
+| sections_spaces_update_library_width_hidden | spaces_section_update_library_width | hand-fixture | match |
+| sections_spaces_update_library_width_null_library | spaces_section_update_library_width | hand-fixture | match |
+| sections_spaces_update_library_width_null_list | spaces_section_update_library_width | hand-fixture | match |
+| sections_spaces_update_library_width_null_side | spaces_section_update_library_width | hand-fixture | match |
+| sections_spaces_update_library_width_property_equal | spaces_section_update_library_width | hand-fixture | match |
+| sections_spaces_update_library_width_property_near_miss | spaces_section_update_library_width | hand-fixture | match |
 | sections_spaces_update_scroll_borders_mid_scroll | spaces_section_update_scroll_borders | hand-fixture | match |
 | sections_spaces_update_scroll_borders_no_overflow | spaces_section_update_scroll_borders | hand-fixture | match |
 | sections_spaces_update_scroll_borders_null_body | spaces_section_update_scroll_borders | hand-fixture | match |
@@ -1815,4 +1898,4 @@ left/right_edge_step ожидали молчания updateDrag — перепу
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 641; divergence 0; unsupported 0; total 641
+summary: match 669; divergence 0; unsupported 0; total 669

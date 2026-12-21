@@ -1,0 +1,46 @@
+{
+  "scenario": "sections_spaces_fill_groups_two_groups",
+  "port": "spaces_section_fill_groups",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:461-471 (Q1737 — the TWO drained pairs in order: the drain continues while the list is non-empty (both groups have only non-start children)",
+  "facts": {},
+  "call": {
+    "pending": [
+      [
+        10,
+        20
+      ],
+      [
+        11,
+        30
+      ]
+    ],
+    "inner_children": {
+      "20": [
+        21
+      ],
+      "30": [
+        31
+      ]
+    },
+    "class_answers": {
+      "21": false,
+      "31": false
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "shift_pending:10:20",
+      "copy_folder_icon:10",
+      "inner_children:20",
+      "class_contains:21:zen-tab-group-start",
+      "append_copy:10:21",
+      "shift_pending:11:30",
+      "copy_folder_icon:11",
+      "inner_children:30",
+      "class_contains:31:zen-tab-group-start",
+      "append_copy:11:31"
+    ]
+  }
+}

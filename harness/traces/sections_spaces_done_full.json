@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_spaces_done_full",
+  "port": "spaces_section_done",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:313-317 (Q1729 — the sizing-finisher closure (the GENERIC canon name — collision-free at B217 time): the timer clear + the «sizing» attr removal + the «transitionend» listener removal — 3 legs, no branches — probe P3 witness)",
+  "facts": {},
+  "call": {
+    "library": 50
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "clear_timer",
+      "remove_attr:50:sizing",
+      "remove_listener:50:transitionend"
+    ]
+  }
+}

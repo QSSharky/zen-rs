@@ -1,0 +1,41 @@
+{
+  "scenario": "sections_spaces_animate_rows_moved_x",
+  "port": "spaces_section_animate_rows",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:500-522 (Q1739 — the MOVED row (dx 20 — truthy): the animate leg carries the Rust Display forms (20/0) + the VERBATIM 180 duration + «ease-out» easing literals; the left-to-right subtraction (old - rect — probe P2)",
+  "facts": {},
+  "call": {
+    "reduce_motion": false,
+    "rows": [
+      10
+    ],
+    "row_ids": {
+      "10": 100
+    },
+    "closest_ids": {
+      "10": 100
+    },
+    "before": {
+      "100": [
+        100,
+        50
+      ]
+    },
+    "rects": {
+      "10": [
+        80,
+        50
+      ]
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_rows:tab, .tab-group-label-container",
+      "row_id:10",
+      "before_get:100",
+      "get_rect:10",
+      "animate:10:20:0:180:ease-out"
+    ]
+  }
+}

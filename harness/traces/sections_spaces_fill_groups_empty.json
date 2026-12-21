@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_spaces_fill_groups_empty",
+  "port": "spaces_section_fill_groups",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:461-471 (Q1737 — the EMPTY pending list: the shift seam answers None on the FIRST call → ZERO legs (the drain loop never enters — probe P4 empty witness)",
+  "facts": {},
+  "call": {
+    "pending": [],
+    "inner_children": {},
+    "class_answers": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}
