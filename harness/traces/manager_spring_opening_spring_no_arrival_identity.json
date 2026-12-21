@@ -1,0 +1,34 @@
+{
+  "scenario": "manager_spring_opening_spring_no_arrival_identity",
+  "port": "manager_spring_opening_spring",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:919-928 (Q1245 — openingSpring: the private method; the seam springProgress is called TWICE per invocation — probe P7a pins the sequence [[1000, 0.2], [ovd, 0.2]]: FIRST inside the springVisualDuration of the openingVisualDuration getter, SECOND direct with the getter result; at the FIRST call only the duration field is consumed (the duration-only adapter — the progress field of the first sample is IGNORED); the result {progress: softenSettle(spring.progress), duration: spring.duration} — the duration is a raw passthrough, the progress rides the settle replay); the NO-ARRIVAL-IDENTITY cell: the second sample progress [0, 0.3, 0.7] — no value >= 1 → arrival = -1 → the guard → UNCHANGED; the ovd leg: 800 / (125/1000) = 6400 (the dyadic ratio 0.125 — EXACT); the duration passthrough 900",
+  "facts": {},
+  "call": {
+    "glance_animation_duration": 800,
+    "first_progress": [
+      0
+    ],
+    "first_duration": 125,
+    "second_progress": [
+      0,
+      0.3,
+      0.7
+    ],
+    "second_duration": 900
+  },
+  "expected": {
+    "result": {
+      "progress": [
+        0,
+        0.3,
+        0.7
+      ],
+      "duration": 900
+    },
+    "legs": [
+      "spring_progress:1000:0.2",
+      "spring_progress:6400:0.2"
+    ]
+  }
+}

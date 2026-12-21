@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_spring_opening_visual_duration_ratio_three_quarters",
+  "port": "manager_spring_opening_visual_duration",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:907-912 (Q1244 — openingVisualDuration: the private getter delegating to the ALREADY ported springVisualDuration (Q0791, spring_ops.rs) with the VERBATIM GLANCE_OPEN_BOUNCE 0.2; the seam springProgress is called ONCE with (1000, 0.2); the duration divided by the settle ratio (sample.duration / 1000) — probe P6: the ratio 0.5 DOUBLES the duration, the ratio 1 leaves it unchanged; the animation duration is the pref-driven field parameter — host state); the RATIO-THREE-QUARTERS cell: 1500 / (750/1000) = 1500 / 0.75 = 2000 (the dyadic ratio — EXACT)",
+  "facts": {},
+  "call": {
+    "glance_animation_duration": 1500,
+    "sample_duration": 750
+  },
+  "expected": {
+    "result": 2000,
+    "legs": [
+      "spring_progress:1000:0.2"
+    ]
+  }
+}

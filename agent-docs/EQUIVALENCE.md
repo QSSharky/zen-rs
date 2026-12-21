@@ -2019,6 +2019,61 @@ PURE (отсутствие и есть свидетель). Маршрут: hand
 
 Тридцать пять трасс — все hand-fixture; бин 1017->1052.
 
+## Срез 50 (INTEGRATION-76): manager_spring — слайс 2 семьи ZenGlanceManager.mjs (швы-продюсеры, кластер Q1244/Q1245/Q1246)
+
+Второй слайс семьи ZenGlanceManager — швы-продюсеры в
+manager_spring: Q1244 openingVisualDuration (:907-912,
+приватный геттер), Q1245 openingSpring (:919-928, приватный
+метод) и Q1246 softenSettle (:938-975, приватный метод).
+Шов springProgress — ВНЕДРЁННОЕ хост-состояние: выборки
+пружины едут через фикстуру, никогда не фабрикуются wire-ом.
+
+Квирки записаны (НЕ починены): openingVisualDuration —
+приватный геттер над УЖЕ портированным springVisualDuration
+(Q0791, spring_ops.rs) с VERBATIM GLANCE_OPEN_BOUNCE 0.2;
+шов вызывается ОДИН раз с (1000, 0.2); результат — деление
+animation duration на settle ratio (sample duration / 1000)
+— проба P6: ratio 0.5 УДВАИВАЕТ длительность, ratio 1
+оставляет неизменной; анимационная длительность — поле под
+управлением pref (состояние хоста). openingSpring — шов
+springProgress вызывается ДВАЖДЫ за один прогон: проба P7a
+пинит последовательность [[1000, 0.2], [ovd, 0.2]] — ПЕРВЫЙ
+вызов внутри геттера openingVisualDuration (адаптер
+duration-only — progress первого семпла ОТБРАСЫВАЕТСЯ),
+ВТОРОЙ — напрямую с результатом геттера; результат
+{progress: softenSettle(spring progress), duration:
+spring duration} — длительность передаётся как есть,
+прогресс едет через settle-replay. softenSettle —
+VERBATIM-константы внутри метода stretch 2.2 / overshoot
+0.5 / blend 0.35; arrival = findIndex(value >= 1) — -1 при
+отсутствии; страж раннего выхода arrival <= 0 || arrival
+>= last возвращает прогресс БЕЗ ИЗМЕНЕНИЙ; blend = max(1,
+arrival * 0.35); rate = 1 + (1/2.2 - 1) * settling(head)
+ограничен в [0.4545, 1] — строго растёт, цикл завершается
+на last; ternary overshoot value > 1 ? 1 + (value - 1) *
+overshoot : value (NaN > 1 — ложь, ветка else); NaN >= 1 —
+ложь (зеркало findIndex пропускает NaN — проба P8d);
+softened[last] = 1 ПРИНУДИТЕЛЬНО в конце.
+
+Float-конвенция дома та же: целые f64 едут как JSON INT;
+дробные значения — полной точностью (IEEE round-trip).
+
+Наблюдаемое: openingVisualDuration — float-ответ
+(арифметика отношения; дидические длительности фикстур
+точны); openingSpring — объект {progress: массив, duration:
+число}; softenSettle — массив той же длины, последний
+элемент принудительно 1. Legs: openingVisualDuration — ОДИН
+шов-вызов; openingSpring — ДВА шов-вызова (свидетель
+последовательности P7a); softenSettle — НОЛЬ (PURE —
+отсутствие и есть свидетель). Маршрут: hand-fixture;
+свидетели — серии проб (P6 ratio / P7a последовательность /
+P4 ранние выходы / P5 точные массивы полного прогона / P8d
+домен NaN) в doc-комментариях портов.
+Целевой прогон до документов — без единой дивергенции
+(дисциплина b49): 1069/1069 match (2/2).
+
+Семнадцать трасс — все hand-fixture; бин 1052->1069.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2471,6 +2526,15 @@ PURE (отсутствие и есть свидетель). Маршрут: hand
 | manager_spring_calculate_distance_offset | manager_spring_calculate_distance | hand-fixture | match |
 | manager_spring_calculate_distance_sqrt_two | manager_spring_calculate_distance | hand-fixture | match |
 | manager_spring_calculate_distance_zero | manager_spring_calculate_distance | hand-fixture | match |
+| manager_spring_opening_spring_identity_at_last | manager_spring_opening_spring | hand-fixture | match |
+| manager_spring_opening_spring_identity_zero_arrival | manager_spring_opening_spring | hand-fixture | match |
+| manager_spring_opening_spring_no_arrival_identity | manager_spring_opening_spring | hand-fixture | match |
+| manager_spring_opening_spring_overshoot_full_run | manager_spring_opening_spring | hand-fixture | match |
+| manager_spring_opening_visual_duration_ratio_half | manager_spring_opening_visual_duration | hand-fixture | match |
+| manager_spring_opening_visual_duration_ratio_one | manager_spring_opening_visual_duration | hand-fixture | match |
+| manager_spring_opening_visual_duration_ratio_one_eighth | manager_spring_opening_visual_duration | hand-fixture | match |
+| manager_spring_opening_visual_duration_ratio_one_quarter | manager_spring_opening_visual_duration | hand-fixture | match |
+| manager_spring_opening_visual_duration_ratio_three_quarters | manager_spring_opening_visual_duration | hand-fixture | match |
 | manager_spring_sample_at_beyond_last | manager_spring_sample_at | hand-fixture | match |
 | manager_spring_sample_at_exact_index | manager_spring_sample_at | hand-fixture | match |
 | manager_spring_sample_at_last_index | manager_spring_sample_at | hand-fixture | match |
@@ -2485,6 +2549,14 @@ PURE (отсутствие и есть свидетель). Маршрут: hand
 | manager_spring_settling_below_ramp | manager_spring_settling | hand-fixture | match |
 | manager_spring_settling_nan_position | manager_spring_settling | hand-fixture | match |
 | manager_spring_settling_quarter_ramp | manager_spring_settling | hand-fixture | match |
+| manager_spring_soften_settle_empty | manager_spring_soften_settle | hand-fixture | match |
+| manager_spring_soften_settle_full_run | manager_spring_soften_settle | hand-fixture | match |
+| manager_spring_soften_settle_full_run_overshoot | manager_spring_soften_settle | hand-fixture | match |
+| manager_spring_soften_settle_identity_at_last | manager_spring_soften_settle | hand-fixture | match |
+| manager_spring_soften_settle_identity_no_arrival | manager_spring_soften_settle | hand-fixture | match |
+| manager_spring_soften_settle_identity_single | manager_spring_soften_settle | hand-fixture | match |
+| manager_spring_soften_settle_identity_zero_arrival | manager_spring_soften_settle | hand-fixture | match |
+| manager_spring_soften_settle_long_arrival | manager_spring_soften_settle | hand-fixture | match |
 | media_preview_is_open_absent_root | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_disconnected | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_connected | media_preview_is_open | hand-fixture | match |
@@ -3074,4 +3146,4 @@ PURE (отсутствие и есть свидетель). Маршрут: hand
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1052; divergence 0; unsupported 0; total 1052
+summary: match 1069; divergence 0; unsupported 0; total 1069

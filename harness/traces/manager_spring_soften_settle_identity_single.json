@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_spring_soften_settle_identity_single",
+  "port": "manager_spring_soften_settle",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:938-975 (Q1246 — softenSettle: the settle replay with the VERBATIM in-method constants stretch 2.2 / overshoot 0.5 / blend 0.35; arrival = findIndex(value >= 1) — -1 when absent; the EARLY-RETURN guard arrival <= 0 || arrival >= last returns the progress UNCHANGED; blend = max(1, arrival * 0.35); the positions loop with rate = 1 + (1/2.2 - 1) * settling(head) bounded in [0.4545, 1] (strictly increasing — the loop terminates at last); the sampling loop with sampleAt linear interpolation; the overshoot ternary value > 1 ? 1 + (value - 1) * overshoot : value (NaN > 1 is false — the else branch); softened[last] = 1 FORCED at the end); the SINGLE cell: one value 0.5 → last = 0.0; arrival = -1 → the guard → the array UNCHANGED",
+  "facts": {},
+  "call": {
+    "progress": [
+      0.5
+    ]
+  },
+  "expected": {
+    "result": [
+      0.5
+    ]
+  }
+}

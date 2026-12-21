@@ -1,0 +1,36 @@
+{
+  "scenario": "manager_spring_opening_spring_overshoot_full_run",
+  "port": "manager_spring_opening_spring",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:919-928 (Q1245 — openingSpring: the private method; the seam springProgress is called TWICE per invocation — probe P7a pins the sequence [[1000, 0.2], [ovd, 0.2]]: FIRST inside the springVisualDuration of the openingVisualDuration getter, SECOND direct with the getter result; at the FIRST call only the duration field is consumed (the duration-only adapter — the progress field of the first sample is IGNORED); the result {progress: softenSettle(spring.progress), duration: spring.duration} — the duration is a raw passthrough, the progress rides the settle replay); the OVERSHOOT-FULL-RUN cell: the second sample progress [0, 0.5, 1.5, 1.0] — the soften_settle FULL-RUN with the overshoot branch (the step-by-step mirror — lesson 39); the ovd leg: 1000 / (250/1000) = 4000; the duration passthrough 500",
+  "facts": {},
+  "call": {
+    "glance_animation_duration": 1000,
+    "first_progress": [
+      0
+    ],
+    "first_duration": 250,
+    "second_progress": [
+      0,
+      0.5,
+      1.5,
+      1.0
+    ],
+    "second_duration": 500
+  },
+  "expected": {
+    "result": {
+      "progress": [
+        0,
+        0.8333333333333333,
+        1.1500195839351863,
+        1
+      ],
+      "duration": 500
+    },
+    "legs": [
+      "spring_progress:1000:0.2",
+      "spring_progress:4000:0.2"
+    ]
+  }
+}

@@ -25,8 +25,12 @@
 
 use serde_json::Value;
 
+use crate::zen::common::spring_ops::SpringProgressSample;
 use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
-use crate::zen::glance::manager_spring::{calculate_distance, sample_at, settling};
+use crate::zen::glance::manager_spring::{
+    calculate_distance, opening_spring, opening_visual_duration, sample_at, settling,
+    soften_settle, SpringSample,
+};
 
 use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
 
@@ -137,6 +141,102 @@ pub(in crate::host::equivalence) fn wire_manager_spring_calculate_distance(
             &spec.expected.result,
             json_f64(calculate_distance(start_x, start_y, end_x, end_y)),
         ),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q1244 opening_visual_duration wiring — the private
+/// getter over the ALREADY ported springVisualDuration seam
+/// (Q0791): the springProgress closure is called ONCE with
+/// (1000, 0.2) — the VERBATIM GLANCE_OPEN_BOUNCE; the leg
+/// records the call (name:duration:bounce — the Rust Display
+/// float form); the result is the RATIO arithmetic
+/// (duration / (sample duration / 1000) — the dyadic fixture
+/// durations keep it EXACT). Legs: the seam call.
+pub(in crate::host::equivalence) fn wire_manager_spring_opening_visual_duration(
+    spec: &TraceSpec,
+) -> Verdict {
+    let glance_animation_duration: f64 =
+        serde_json::from_value(spec.call["glance_animation_duration"].clone())
+            .expect("the opening_visual_duration trace carries the animation duration");
+    let sample_duration: f64 = serde_json::from_value(spec.call["sample_duration"].clone())
+        .expect("the opening_visual_duration trace carries the sample duration");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = opening_visual_duration(glance_animation_duration, |d, b| {
+        legs.borrow_mut().push(format!("spring_progress:{d}:{b}"));
+        SpringProgressSample {
+            duration: sample_duration,
+        }
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, json_f64(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1245 opening_spring wiring — the private method over
+/// the springProgress seam: the closure is called TWICE per
+/// invocation (the P7a sequence — (1000, 0.2) FIRST inside
+/// the openingVisualDuration getter, (ovd, 0.2) SECOND
+/// direct); the legs record BOTH calls in order; the first
+/// sample's progress is IGNORED (the duration-only adapter
+/// consumes .duration); the result render carries the
+/// softened progress + the passthrough duration.
+pub(in crate::host::equivalence) fn wire_manager_spring_opening_spring(
+    spec: &TraceSpec,
+) -> Verdict {
+    let glance_animation_duration: f64 =
+        serde_json::from_value(spec.call["glance_animation_duration"].clone())
+            .expect("the opening_spring trace carries the animation duration");
+    let first_progress: Vec<f64> = serde_json::from_value(spec.call["first_progress"].clone())
+        .expect("the opening_spring trace carries the first sample progress");
+    let first_duration: f64 = serde_json::from_value(spec.call["first_duration"].clone())
+        .expect("the opening_spring trace carries the first sample duration");
+    let second_progress: Vec<f64> = serde_json::from_value(spec.call["second_progress"].clone())
+        .expect("the opening_spring trace carries the second sample progress");
+    let second_duration: f64 = serde_json::from_value(spec.call["second_duration"].clone())
+        .expect("the opening_spring trace carries the second sample duration");
+    let counter = std::cell::RefCell::new(0usize);
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = opening_spring(glance_animation_duration, |d, b| {
+        let idx = *counter.borrow();
+        *counter.borrow_mut() += 1;
+        legs.borrow_mut().push(format!("spring_progress:{d}:{b}"));
+        let (progress, duration) = if idx == 0 {
+            (&first_progress, first_duration)
+        } else {
+            (&second_progress, second_duration)
+        };
+        SpringSample {
+            progress: progress.clone(),
+            duration,
+        }
+    });
+    let observed = legs.borrow().clone();
+    let answer_json = serde_json::json!({
+        "progress": answer.progress.iter().map(|&v| json_f64(v)).collect::<Vec<Value>>(),
+        "duration": json_f64(answer.duration),
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, answer_json),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1246 soften_settle wiring — the settle replay: PURE
+/// (NO legs — the absence IS the witness); the samples ride
+/// the call (injected host state); the expected side for the
+/// full-run cells is the step-by-step mirror (lesson 39);
+/// the result render: the json_f64 array (the last element
+/// FORCED to 1).
+pub(in crate::host::equivalence) fn wire_manager_spring_soften_settle(spec: &TraceSpec) -> Verdict {
+    let progress: Vec<f64> = serde_json::from_value(spec.call["progress"].clone())
+        .expect("the soften_settle trace carries the progress samples");
+    let answer = soften_settle(progress);
+    let rendered = Value::Array(answer.iter().map(|&v| json_f64(v)).collect::<Vec<Value>>());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, rendered),
         compare_legs(spec.expected.legs.as_ref(), &[]),
     ]))
 }
