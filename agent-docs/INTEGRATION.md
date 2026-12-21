@@ -1218,6 +1218,54 @@ WATCH (план ревью-27): 817 строк движка; триггер
 equivalence/ (mod + types + wirings/<family> + report) до
 накопления второй семьи в одном файле.
 
+Слой 4 — split движка в поддерево equivalence/ (2026-12-21,
+INTEGRATION-29):
+WATCH-ПЛАН РЕВЬЮ-27 ИСПОЛНЕН: 817 строк одного файла + вторая
+семья на подходе → структура перенесена в поддерево
+src/host/equivalence/ (четыре файла): mod.rs 185 (док + pub use
+re-exports + run_spec/load_traces/run_all + dispatch-тесты 5),
+types.rs 157 (serde-модель: TraceSpec/Facts/AttrFact/Expected/
+Row/Verdict), wirings.rs 485 (compare×4 + merge_details +
+verdict + 7 wire_* pub(super) + wiring-тесты 7), report.rs 56
+(format_report). Максимум файла 485 — все далеко от порогов.
+КОД ПЕРЕНЕСЁН ДОСЛОВНО: verbatim-проверка (скрипт-сравнение
+блоков с git HEAD) — все 24 блока присутствуют, тела
+идентичны; единственное расхождение — намеренное pub(super) в
+сигнатурах wire_* (граница видимости для dispatch в mod.rs —
+родитель видит pub(super)-items детей).
+РАСПРЕДЕЛЕНИЕ ТЕСТОВ: dispatch-свидетели (match/divergence/
+reads/unsupported) + report-shape → mod.rs; wiring-свидетели
+(pairs×2/can_drop/format_time×2/icon-sets×2) → wirings.rs —
+свидетели живут рядом с тем, что тестируют. Итого те же 12
+inline (5+7); бин не менялся по коду (API через pub use
+сохранён: format_report/load_traces/run_all/Verdict) — только
+комментарий-ссылка.
+ССЫЛКИ ОБНОВЛЕНЫ: tests-бин (путь + распределение свидетелей),
+EQUIVALENCE.md ×2 (раздел Движок + watch-строка → структура
+поддерева), README harness/record/ ×2 (движок + «новый arm в
+equivalence/mod.rs + тело в wirings.rs»). Регистрация
+src/host/mod.rs НЕ менялась (pub mod equivalence; резолвится в
+каталог). Опечатка док-строки (RECORGIZED → RECORDED) поймана
+при записи mod.rs.
+Гейты: чейн первый прогон fails=0 — quick (fmt впереди чейна —
+урок 21) / check 120 / clippy 192 / eq_op 2 / audit x2 stdout
+A==B / queue A==B (md5 76a797a8) / net / originals / deps /
+progress / dup PASS; deepscan docs+files чисто. Сьёт фоновый
+прогон: 11938/0, bins 1432 — split behavior-identical,
+счётчики не изменились (тестов те же 12 inline + 2 бина).
+QUEUE: флипов НУЛЬ (DONE 1469 / NOT_STARTED 1364 от 2833);
+inventory-сдвиг +33/-33 — ЧИСТО перенос путей: equivalence.rs
+33 строки → mod.rs 9 + wirings.rs 23 + report.rs 1 (один-к-
+одному, счётчики функций не изменились).
+Дальше — INTEGRATION-30: spaces-семья (вторая семья по каталогу
+§2): чистые color-математические порты ZenGradientGenerator
+(color_compositing ×5 + конверсии; oracle — extraction + export
+класса + Object.create(prototype), state-reads → явные
+аргументы — прецедент P6c) + accent family через адаптерный
+шов color_to_rgba (host/spaces.rs документирован под layer-4
+запись); wirings разбивается на wirings/folders.rs +
+wirings/spaces.rs.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

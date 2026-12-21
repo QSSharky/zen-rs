@@ -6,10 +6,10 @@
 #![forbid(unsafe_code)]
 
 // Integration-phase LAYER 4 tests — the equivalence engine
-// (src/host/equivalence.rs): the trace-driven port comparison.
-// The engine witnesses live in the module itself (the inline
-// match/divergence/read-delta/pairs/can-drop/unsupported/
-// report-shape tests);
+// (src/host/equivalence/ — the INTEGRATION-29 subtree): the
+// trace-driven port comparison. The engine witnesses live in
+// the subtree modules (the dispatch + report-shape tests in
+// mod.rs, the wiring witnesses in wirings.rs);
 // THIS bin witnesses the RECORDED slice END-TO-END: the traces
 // load -> the wiring registry runs the folders ports -> every
 // scenario MATCHES -> the report table covers every row. The

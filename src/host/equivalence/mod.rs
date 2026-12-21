@@ -1,0 +1,185 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room integration-phase code; no original code copied.
+
+//! Integration phase LAYER 4 — the equivalence engine (INTEGRATION-25).
+//! The engine drives the DONE ports over RECORDED traces: the trace
+//! facts FILL the host adapters (the layer-2/3 families), the wiring
+//! registry calls the port with the seam decompositions the port
+//! takes (the shapes VERIFIED at the call sites — the
+//! INTEGRATION-6 lesson), and the engine COMPARES the port-side
+//! observable (the result value + the seam-read sequence) against
+//! the trace's expected side. A DIVERGENCE IS RECORDED, NOT FIXED
+//! (the goal canon — the host-divergence precedent: libm ulp,
+//! float dust; the tests pin the RUST values, the report records
+//! the delta). The trace SOURCE rides the spec: «hand-fixture»
+//! (the witness-derived first slice — the INTEGRATION-23 e2e
+//! witnesses are the fixture source) or «oracle» (the layer-4
+//! recording on headless Firefox — the decision-2 oracle role).
+//!
+//! The wiring registry is per PORT (the trace `port` field): the
+//! fixture slice covers the folders family (depth Q1135,
+//! normalize_group_items Q1169, is_inside_collapsed_subfolder
+//! Q1192); the ORACLE slices (the headless-Firefox recording,
+//! harness/record/) add style_cleanup Q1202 + can_drop_element
+//! Q1144 (INTEGRATION-26) and format_relative_time Q1110 +
+//! update_folder_icon Q1158 (INTEGRATION-28). An UNWIRED port
+//! yields the Unsupported verdict — an authoring gap, NOT a
+//! divergence, NOT a panic.
+//!
+//! The SUBTREE layout (INTEGRATION-29 — the review-27 watch plan):
+//! `types` (the serde trace model), `wirings` (the per-port seam
+//! decompositions — ONE file per FAMILY once a second family
+//! lands), `report` (the table formatter); this module keeps the
+//! registry dispatch + the trace loading + the row building.
+//! The trace files live in `harness/traces/` (one JSON scenario
+//! per file); the report table rides `format_report` (the
+//! equivalence-report artifact — `agent-docs/EQUIVALENCE.md`).
+
+mod report;
+mod types;
+mod wirings;
+
+pub use report::format_report;
+pub use types::{AttrFact, Expected, Facts, Row, TraceSpec, Verdict};
+
+use std::path::Path;
+
+use wirings::{
+    wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,
+    wire_style_cleanup, wire_update_folder_icon,
+};
+
+/// Run ONE spec through the wiring registry (the port field keys
+/// the registry; an unwired port yields Unsupported).
+#[must_use]
+pub fn run_spec(spec: &TraceSpec) -> Verdict {
+    match spec.port.as_str() {
+        "normalize_group_items" => wire_normalize(spec),
+        "depth" => wire_depth(spec),
+        "is_inside_collapsed_subfolder" => wire_is_inside(spec),
+        "style_cleanup" => wire_style_cleanup(spec),
+        "can_drop_element" => wire_can_drop(spec),
+        "format_relative_time" => wire_format_time(spec),
+        "update_folder_icon" => wire_update_folder_icon(spec),
+        other => Verdict::Unsupported {
+            port: other.to_string(),
+        },
+    }
+}
+
+/// Load the trace files from a directory (the `*.json` files,
+/// sorted by path — the deterministic row order).
+#[must_use]
+pub fn load_traces(dir: &Path) -> Vec<TraceSpec> {
+    let mut files: Vec<std::path::PathBuf> = std::fs::read_dir(dir)
+        .expect("the traces directory exists")
+        .filter_map(|entry| entry.ok())
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "json"))
+        .collect();
+    files.sort();
+    files
+        .iter()
+        .map(|path| {
+            let raw = std::fs::read_to_string(path).expect("the trace file reads");
+            serde_json::from_str(&raw).expect("the trace JSON parses")
+        })
+        .collect()
+}
+
+/// Run every spec — the report rows (the scenario order rides the
+/// trace-file sort).
+#[must_use]
+pub fn run_all(specs: &[TraceSpec]) -> Vec<Row> {
+    specs
+        .iter()
+        .map(|spec| Row {
+            scenario: spec.scenario.clone(),
+            port: spec.port.clone(),
+            source: spec.source.clone(),
+            verdict: run_spec(spec),
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A minimal depth spec (the chain walk — the inline witness
+    /// the report machinery runs on).
+    fn depth_spec(result_expected: u32) -> TraceSpec {
+        let raw = serde_json::json!({
+            "scenario": "inline_depth",
+            "port": "depth",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {
+                "groups": {"10": 20, "20": 30, "30": null},
+                "is_zen_folders": {"20": true, "30": true}
+            },
+            "call": {"group": 10},
+            "expected": {"result": result_expected, "reads": [20, 30]}
+        });
+        serde_json::from_value(raw).expect("the inline spec parses")
+    }
+
+    #[test]
+    fn engine_match_verdict() {
+        assert_eq!(run_spec(&depth_spec(2)), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_divergence_verdict() {
+        // The WRONG expected result — the engine RECORDS the
+        // divergence (it does not fail the run).
+        let detail = match run_spec(&depth_spec(99)) {
+            Verdict::Divergence { detail } => detail,
+            other => format!("{other:?}"),
+        };
+        assert!(
+            detail.contains("result: expected 99 got 2"),
+            "the delta detail: {detail}"
+        );
+    }
+
+    #[test]
+    fn engine_reads_divergence_verdict() {
+        // The WRONG expected reads — the read-sequence delta.
+        let mut spec = depth_spec(2);
+        spec.expected.reads = Some(vec![20]);
+        let detail = match run_spec(&spec) {
+            Verdict::Divergence { detail } => detail,
+            other => format!("{other:?}"),
+        };
+        assert!(
+            detail.contains("reads: expected [20] got [20, 30]"),
+            "the reads delta: {detail}"
+        );
+    }
+
+    #[test]
+    fn engine_unsupported_verdict() {
+        let mut spec = depth_spec(2);
+        spec.port = "not_wired_yet".to_string();
+        assert_eq!(
+            run_spec(&spec),
+            Verdict::Unsupported {
+                port: "not_wired_yet".to_string()
+            }
+        );
+    }
+
+    #[test]
+    fn report_format_shape() {
+        let spec = depth_spec(2);
+        let rows = run_all(&[spec]);
+        let report = format_report(&rows);
+        assert!(report.contains("| scenario | port | source | verdict |"));
+        assert!(report.contains("| inline_depth | depth | hand-fixture | match |"));
+        assert!(report.contains("summary: match 1; divergence 0; unsupported 0; total 1"));
+    }
+}

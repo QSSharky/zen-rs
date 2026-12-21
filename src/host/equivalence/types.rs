@@ -1,0 +1,157 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room integration-phase code; no original code copied.
+
+//! The trace DATA MODEL (the serde shape of one scenario): the
+//! fact tables, the call arguments, the expected observable side
+//! and the engine verdict enum. deny_unknown_fields catches trace
+//! typos at LOAD time; every facts domain is OPTIONAL (a scenario
+//! records only what its port reads — the unrecorded keys converge
+//! to the adapter MISS domain: None / 0 / false).
+
+use std::collections::BTreeMap;
+
+use serde::Deserialize;
+use serde_json::Value;
+
+/// One recorded trace scenario — the unit the engine runs. The
+/// `facts` fill the adapter tables; the `call` carries the port
+/// arguments (the VERBATIM literals ride the trace); the
+/// `expected` carries the observable side the port MUST produce
+/// (the result value + the optional seam-read sequence).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TraceSpec {
+    /// The scenario name (the trace-file identity).
+    pub scenario: String,
+    /// The port name the wiring registry keys on.
+    pub port: String,
+    /// The trace source: «hand-fixture» or «oracle».
+    pub source: String,
+    /// The JS origin citation (file:line — the traceability).
+    pub js_origin: String,
+    /// The recorded fact tables (the domains the port reads).
+    pub facts: Facts,
+    /// The port call arguments (port-specific shape).
+    pub call: Value,
+    /// The expected observable side.
+    pub expected: Expected,
+}
+
+/// The recorded fact tables — the layer-3 structure domains plus
+/// the attribute/is-tab-group/first-child/level facts the folders
+/// ports read. An UNRECORDED key converges to the adapter MISS
+/// domain (None / 0 / false — the recorded convention); every
+/// domain is OPTIONAL (a scenario records only what its port
+/// reads).
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Facts {
+    /// The `.group` property reads (the MERGE table — both the
+    /// tab.group and the folder.group decompositions).
+    #[serde(default)]
+    pub groups: BTreeMap<u64, Option<u64>>,
+    /// The `.group.level` reads (the canDropElement level seam —
+    /// None = the ABSENT level, the NaN-quirk domain of P4e).
+    #[serde(default)]
+    pub levels: BTreeMap<u64, Option<i32>>,
+    /// The `querySelector("svg")` answers (the updateFolderIcon
+    /// svg-lookup seam — None = the ABSENT svg, the P1 dead-return
+    /// domain).
+    #[serde(default)]
+    pub svgs: BTreeMap<u64, Option<u64>>,
+    /// The `parentElement` reads (the Option form).
+    #[serde(default)]
+    pub parents: BTreeMap<u64, Option<u64>>,
+    /// The `gBrowser.isTabGroupLabel` probe answers.
+    #[serde(default)]
+    pub tab_group_labels: BTreeMap<u64, bool>,
+    /// The `group.isZenFolder` flag reads (the undefined form
+    /// rides None — the B145 convention).
+    #[serde(default)]
+    pub is_zen_folders: BTreeMap<u64, Option<bool>>,
+    /// The `group.collapsed` flag reads.
+    #[serde(default)]
+    pub collapsed: BTreeMap<u64, bool>,
+    /// The `element.hasAttribute(literal)` probes (the handle +
+    /// the VERBATIM literal pair).
+    #[serde(default)]
+    pub attrs: Vec<AttrFact>,
+    /// The `gBrowser.isTabGroup` probe answers.
+    #[serde(default)]
+    pub is_tab_group: BTreeMap<u64, bool>,
+    /// The `item.firstChild` answers (the tab-group arm).
+    #[serde(default)]
+    pub first_child: BTreeMap<u64, u64>,
+}
+
+/// One recorded `hasAttribute(handle, literal)` answer.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AttrFact {
+    /// The element handle the probe reads.
+    pub handle: u64,
+    /// The VERBATIM attribute literal.
+    pub literal: String,
+    /// The recorded answer.
+    pub value: bool,
+}
+
+/// The expected observable side of a scenario: the result value
+/// (the port's return, JSON-shaped) + the optional seam-read
+/// sequence (the probe-log witness — the read handles in order).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Expected {
+    /// The expected result value (JSON-shaped).
+    pub result: Value,
+    /// The expected seam-read sequence (None = the reads are not
+    /// part of the scenario's observable).
+    #[serde(default)]
+    pub reads: Option<Vec<u64>>,
+    /// The expected (handle, property) removal sequence — the
+    /// styleCleanup-style observables (the VERBATIM property
+    /// names ride the trace; None = not part of the observable).
+    #[serde(default)]
+    pub pairs: Option<Vec<(u64, String)>>,
+    /// The expected (handle, name, value) attribute-set sequence —
+    /// the updateFolderIcon-style observables (the VERBATIM value
+    /// literals ride the trace; None = not part of the observable).
+    #[serde(default)]
+    pub sets: Option<Vec<(u64, String, String)>>,
+}
+
+/// The engine verdict for one scenario. The Divergence carries
+/// the expected-vs-actual detail — RECORDED, NOT fixed; the
+/// Unsupported verdict marks an authoring gap (the wiring
+/// registry does not cover the port yet).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Verdict {
+    /// The port-side observable MATCHES the expected side.
+    Match,
+    /// The observable DIVERGES — the detail rides the delta.
+    Divergence {
+        /// The expected-vs-actual detail.
+        detail: String,
+    },
+    /// The wiring registry does not cover the port yet.
+    Unsupported {
+        /// The port name.
+        port: String,
+    },
+}
+
+/// One report row — the scenario identity + the verdict.
+#[derive(Debug, Clone)]
+pub struct Row {
+    /// The scenario name.
+    pub scenario: String,
+    /// The port name.
+    pub port: String,
+    /// The trace source («hand-fixture» / «oracle»).
+    pub source: String,
+    /// The engine verdict.
+    pub verdict: Verdict,
+}

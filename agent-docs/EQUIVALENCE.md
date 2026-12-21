@@ -7,8 +7,9 @@ headless Firefox ИСКЛЮЧИТЕЛЬНО как оракул эквивале
 
 ## Движок
 
-`src/host/equivalence.rs` (INTEGRATION-25; oracle-срезы —
-INTEGRATION-26/28; ревью — INTEGRATION-27) — trace-driven прогон
+`src/host/equivalence/` — поддерево (INTEGRATION-25 движок;
+INTEGRATION-26/28 oracle-срезы; INTEGRATION-27 ревью; INTEGRATION-29
+split: mod + types + wirings + report) — trace-driven прогон
 портированных ядер: трасса (`harness/traces/*.json`, один сценарий
 на файл) заполняет fact-таблицы адаптеров слоя 2/3; wiring-реестр
 вызывает порт с декомпозициями швов, проверенными в call-site
@@ -23,9 +24,10 @@ authoring-gap, не дивергенция).
 или «oracle») / js_origin (цитата файла оригинала) / facts (домены
 чтений; MISS-домены конвергируют с конвенцией адаптеров) / call
 (аргументы — VERBATIM литералы едут в трассе) / expected (result +
-reads / pairs / sets). Реестр — 7 портов folders-семьи; watch-план
-декомпозиции: ~850 строк или вторая семья → поддерево equivalence/
-(ревью-вердикт INTEGRATION-27).
+reads / pairs / sets). Реестр — 7 портов folders-семьи; поддерево equivalence/ —
+INTEGRATION-29 (ревью-вердикт 27): mod (dispatch + load + rows) +
+types (serde-модель) + wirings (швы пер-порт; вторая семья →
+wirings/<family>.rs) + report (таблица).
 
 ## Запись oracle-трасс
 

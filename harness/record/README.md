@@ -5,7 +5,7 @@
 ИСКЛЮЧИТЕЛЬНО как оракул эквивалентности; код портов не копируется.
 Записанные факты/результаты превращаются в трассы
 `harness/traces/*.json` (source = «oracle») — тот же движок
-(`src/host/equivalence.rs`), тот же wiring-реестр, тот же отчёт
+(`src/host/equivalence/` — поддерево), тот же wiring-реестр, тот же отчёт
 (`agent-docs/EQUIVALENCE.md`).
 
 Пререквизиты: playwright-cli (npm -g) + browser build
@@ -56,6 +56,7 @@ ABSOLUTE — у blob-base нет пути). Стаб Date.now — на кажд�
    свои top-level зависимости).
 2. Зонд: probes/<family>_<probe>.js (моки-факты + вызов + JSON).
 3. Трассы: harness/traces/<family>_<scenario>.json (source=oracle).
-4. Wiring: новый arm в src/host/equivalence.rs — форма швов из
+4. Wiring: новый arm в equivalence/mod.rs + тело в
+   equivalence/wirings.rs — форма швов из
    call-site порта (урок INTEGRATION-6), MISS-домены конвергируют
    с конвенцией адаптеров (урок 18).
