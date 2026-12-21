@@ -366,6 +366,45 @@ guard-подавление (in_batch true → НОЛЬ действий); P4
 среза). Пятнадцать трасс — все hand-fixture; бин 154->169
 (+2 inline-теста: guard-подавление + history reset-fetch).
 
+## Срез 14 (INTEGRATION-40): history DATA-срез — контейнеры/геттеры/литералы
+
+Двадцать пять сценариев — ВТОРОЙ срез library/sections-семьи;
+DATA-группа ZenLibraryHistorySection.mjs: кластер B244 (Q1611
+countVisits + Q1617 withoutClosedId + Q1618 withoutUrl + Q1619
+formatDay), группировка B380 (Q1607 tabsByDay), геттер-трио
+(Q1600 activeDaysOld + Q1601 activeSort + Q1596 showingClosed),
+l10n-литералы (Q1598 filterTitleL10nId + Q1597
+searchPlaceholderL10nId), строковые хелперы (Q1620 formatUrl +
+Q1584 visitKey) и свидетель прокрутки (Q1604 onListScrolledToEnd).
+Форма observable: результат в одиночку (ZERO-SEAM порты — форма
+folders-семьи); швовые порты подают записанные факты через
+closure-швы (FACT-RESOLVER-паттерн — незаписанный ключ → false/0,
+домен MISS адаптера); нога tabsByDay ДОПОЛНИТЕЛЬНО считает
+срабатывания шва на каждый таб (probe P7 — seam_calls).
+
+МАРШРУТ: FIXTURE — хелперы опираются на приватные #-члены,
+браузерный зонд до них не достаёт; префикс history_ в port-ключах
+разводит одноимённые l10n-порты соседних секций (probe L3).
+Ожидаемые значения сверены по оригиналу (read-only oracle-роль):
+countVisits :500-510, withoutClosedId :601-611, withoutUrl
+:612-625, геттеры :320-326, l10n :280-286, formatUrl :637-639,
+visitKey :51, onListScrolledToEnd :351-357, formatDay :626-636,
+tabsByDay :412-424.
+
+СВИДЕТЕЛИ: домен MISS (пустая таблица filter_answers → «date»
+fallback; unrecorded id → false); VERBATIM-пара («source»,
+«closed») в ключах таблицы; обе regex-ноги formatUrl (scheme +
+trailing + no-match); граница leg'ов formatDay (days_ago 2
+relative / 10 absolute — probe F3/F4) + capitalize-хвост
+(letter-first «december» → «December»); INSERTION-order
+группировки tabsByDay (первое вхождение, НЕ сортировка — probe
+P5/P6) + append существующего ключа + помесячный счёт шва;
+guard-пара onListScrolledToEnd (exhausted / no-query — лимит
+НЕ тронут) + PASS-нога (100 → 200 + fetch). Двадцать пять трасс
+— все hand-fixture; бин 169->194 (+2 inline-теста — capitalize
+sharp-s (U+00DF) → SS (probe F9) и undefined-аргумент
+withoutClosedId (домен строгого равенства)).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -411,9 +450,34 @@ guard-подавление (in_batch true → НОЛЬ действий); P4
 | sections_downloads_schedule_suppressed | downloads_schedule_update | hand-fixture | match |
 | sections_downloads_search_reset_from_50 | downloads_on_search_changed | hand-fixture | match |
 | sections_downloads_search_reset_incremented | downloads_on_search_changed | hand-fixture | match |
+| sections_history_active_days_default | history_active_days_old | hand-fixture | match |
+| sections_history_active_days_set | history_active_days_old | hand-fixture | match |
+| sections_history_active_sort_fallback | history_active_sort | hand-fixture | match |
+| sections_history_active_sort_hit | history_active_sort | hand-fixture | match |
+| sections_history_count_flat | history_count_visits | hand-fixture | match |
+| sections_history_count_grouped | history_count_visits | hand-fixture | match |
 | sections_history_delegation | history_on_search_changed | hand-fixture | match |
+| sections_history_filter_title_l10n | history_filter_title_l10n_id | hand-fixture | match |
+| sections_history_format_day_absolute | history_format_day | hand-fixture | match |
+| sections_history_format_day_relative | history_format_day | hand-fixture | match |
+| sections_history_format_url_plain | history_format_url | hand-fixture | match |
+| sections_history_format_url_scheme_only | history_format_url | hand-fixture | match |
+| sections_history_format_url_scheme_trailing | history_format_url | hand-fixture | match |
 | sections_history_reset_fetch | history_reset_and_fetch | hand-fixture | match |
 | sections_history_reset_idempotent | history_reset_and_fetch | hand-fixture | match |
+| sections_history_scrolled_exhausted | history_on_list_scrolled_to_end | hand-fixture | match |
+| sections_history_scrolled_increment | history_on_list_scrolled_to_end | hand-fixture | match |
+| sections_history_scrolled_no_query | history_on_list_scrolled_to_end | hand-fixture | match |
+| sections_history_search_placeholder_l10n | history_search_placeholder_l10n_id | hand-fixture | match |
+| sections_history_showing_closed_false | history_showing_closed | hand-fixture | match |
+| sections_history_showing_closed_true | history_showing_closed | hand-fixture | match |
+| sections_history_tabs_by_day_order | history_tabs_by_day | hand-fixture | match |
+| sections_history_tabs_by_day_single | history_tabs_by_day | hand-fixture | match |
+| sections_history_visit_key | history_visit_key | hand-fixture | match |
+| sections_history_without_closed_id_drop | history_without_closed_id | hand-fixture | match |
+| sections_history_without_closed_id_keep_all | history_without_closed_id | hand-fixture | match |
+| sections_history_without_url_flat | history_without_url | hand-fixture | match |
+| sections_history_without_url_grouped | history_without_url | hand-fixture | match |
 | sections_media_dispatch | media_on_filters_changed | hand-fixture | match |
 | sections_space_routing_dispatch | space_routing_on_search_changed | hand-fixture | match |
 | spaces_blend_half | blend_colors | oracle | match |
@@ -540,4 +604,4 @@ guard-подавление (in_batch true → НОЛЬ действий); P4
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 169; divergence 0; unsupported 0; total 169
+summary: match 194; divergence 0; unsupported 0; total 194

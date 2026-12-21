@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_history_format_day_relative",
+  "port": "history_format_day",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:626-636 (Q1619); the RELATIVE leg — days_ago = (1700000000000 - 1699827200000) / 86400000 = 2 <= 6 (probe F3 boundary) -> relativeDayFormat.format(-2, «day») (the recorded output); the capitalize tail is identity for the digit-first label",
+  "facts": {},
+  "call": {
+    "day": 1699827200000,
+    "now_ms": 1700000000000,
+    "start_of_day_ms": 1700000000000,
+    "relative_output": "2 days ago"
+  },
+  "expected": {
+    "result": "2 days ago"
+  }
+}

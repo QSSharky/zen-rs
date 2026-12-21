@@ -1,0 +1,46 @@
+{
+  "scenario": "sections_history_without_closed_id_keep_all",
+  "port": "history_without_closed_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:601-611 (Q1617); the keep-all leg — no tab matches the argument (closedId 99 absent from the domain)",
+  "facts": {},
+  "call": {
+    "groups": [
+      [
+        {
+          "day": 1700000000000
+        },
+        [
+          {
+            "url": "https://a.example/",
+            "closed_id": 10
+          },
+          {
+            "url": "https://b.example/",
+            "closed_id": 11
+          }
+        ]
+      ]
+    ],
+    "closed_id": 99
+  },
+  "expected": {
+    "result": [
+      [
+        {
+          "day": 1700000000000
+        },
+        [
+          {
+            "url": "https://a.example/",
+            "closed_id": 10
+          },
+          {
+            "url": "https://b.example/",
+            "closed_id": 11
+          }
+        ]
+      ]
+    ]
+  }
+}

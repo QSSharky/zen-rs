@@ -1,0 +1,13 @@
+{
+  "scenario": "sections_history_active_days_set",
+  "port": "history_active_days_old",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:320-322 (Q1600); the ?? HIT leg — the carried value rides verbatim (30)",
+  "facts": {},
+  "call": {
+    "active_when_days": 30
+  },
+  "expected": {
+    "result": 30
+  }
+}

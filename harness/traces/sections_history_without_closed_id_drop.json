@@ -1,0 +1,53 @@
+{
+  "scenario": "sections_history_without_closed_id_drop",
+  "port": "history_without_closed_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:601-611 (Q1617); the STRICT !== drop (tab.closedId !== closedId) + the EMPTIED-GROUP drop (if (left.length) — 0 -> FALSY -> skip; the github group empties)",
+  "facts": {},
+  "call": {
+    "groups": [
+      [
+        {
+          "day": 1700000000000
+        },
+        [
+          {
+            "url": "https://a.example/",
+            "closed_id": 10
+          },
+          {
+            "url": "https://b.example/",
+            "closed_id": 11
+          }
+        ]
+      ],
+      [
+        {
+          "site": "github"
+        },
+        [
+          {
+            "url": "https://g.example/",
+            "closed_id": 10
+          }
+        ]
+      ]
+    ],
+    "closed_id": 10
+  },
+  "expected": {
+    "result": [
+      [
+        {
+          "day": 1700000000000
+        },
+        [
+          {
+            "url": "https://b.example/",
+            "closed_id": 11
+          }
+        ]
+      ]
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_history_scrolled_exhausted",
+  "port": "history_on_list_scrolled_to_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:351-357 (Q1604); the exhausted GUARD — early return, the limit UNCHANGED, no fetch dispatch (the history override of the base hook)",
+  "facts": {},
+  "call": {
+    "exhausted": true,
+    "has_places_query": true,
+    "limit": 100,
+    "page_size": 100
+  },
+  "expected": {
+    "result": {
+      "limit": 100,
+      "fetched": false
+    }
+  }
+}

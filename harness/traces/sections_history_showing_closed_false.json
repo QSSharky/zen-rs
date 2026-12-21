@@ -1,0 +1,15 @@
+{
+  "scenario": "sections_history_showing_closed_false",
+  "port": "history_showing_closed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:276-278 (Q1596); the FALSE leg — the recorded table answers false (the plain mode)",
+  "facts": {},
+  "call": {
+    "filter_answers": {
+      "source|closed": false
+    }
+  },
+  "expected": {
+    "result": false
+  }
+}

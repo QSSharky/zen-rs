@@ -1,0 +1,13 @@
+{
+  "scenario": "sections_history_format_url_scheme_trailing",
+  "port": "history_format_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:637-639 (Q1620); BOTH regex legs — the scheme-prefix strip (^https?://(www\\.)?) eats scheme+www, the trailing-slash strip (/\\/$/) eats the final slash",
+  "facts": {},
+  "call": {
+    "url": "https://www.example.com/"
+  },
+  "expected": {
+    "result": "example.com"
+  }
+}

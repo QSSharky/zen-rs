@@ -1,0 +1,13 @@
+{
+  "scenario": "sections_history_format_url_plain",
+  "port": "history_format_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:637-639 (Q1620); the no-match leg — neither regex fires (no scheme prefix, no trailing slash -> verbatim)",
+  "facts": {},
+  "call": {
+    "url": "example.com/path"
+  },
+  "expected": {
+    "result": "example.com/path"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "scenario": "sections_history_active_sort_fallback",
+  "port": "history_active_sort",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:324-326 (Q1601); the ?? fallback leg — EVERY id MISSes (the empty table -> all false) -> «date» rides",
+  "facts": {},
+  "call": {
+    "filter_answers": {}
+  },
+  "expected": {
+    "result": "date"
+  }
+}

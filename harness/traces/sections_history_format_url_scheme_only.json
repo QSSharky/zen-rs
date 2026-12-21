@@ -1,0 +1,13 @@
+{
+  "scenario": "sections_history_format_url_scheme_only",
+  "port": "history_format_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:637-639 (Q1620); the scheme leg only — no trailing slash (http scheme — the ? optional group)",
+  "facts": {},
+  "call": {
+    "url": "http://example.com"
+  },
+  "expected": {
+    "result": "example.com"
+  }
+}

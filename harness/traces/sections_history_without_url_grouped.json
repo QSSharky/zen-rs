@@ -1,0 +1,53 @@
+{
+  "scenario": "sections_history_without_url_grouped",
+  "port": "history_without_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:612-625 (Q1618); the GROUPED leg — new Map() rebuild + the emptied-group drop (the shape KEPT — probe U6; the github group empties)",
+  "facts": {},
+  "call": {
+    "container": [
+      [
+        {
+          "day": 1700000000000
+        },
+        [
+          {
+            "url": "https://a.example/",
+            "closed_id": 1
+          },
+          {
+            "url": "https://b.example/",
+            "closed_id": 2
+          }
+        ]
+      ],
+      [
+        {
+          "site": "github"
+        },
+        [
+          {
+            "url": "https://a.example/",
+            "closed_id": 3
+          }
+        ]
+      ]
+    ],
+    "url": "https://a.example/"
+  },
+  "expected": {
+    "result": [
+      [
+        {
+          "day": 1700000000000
+        },
+        [
+          {
+            "url": "https://b.example/",
+            "closed_id": 2
+          }
+        ]
+      ]
+    ]
+  }
+}

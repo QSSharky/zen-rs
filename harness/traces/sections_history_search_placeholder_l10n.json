@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_history_search_placeholder_l10n",
+  "port": "history_search_placeholder_l10n_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:280-282 (Q1597); the ZERO-SEAM literal getter — the six-placeholder set member (pairwise-distinct literals — probe L3)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": "library-history-search-placeholder"
+  }
+}

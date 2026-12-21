@@ -1855,6 +1855,68 @@ fixture-маршрут).
 (не-dispatch порты: route-форма, render-цепочка, data-хелперы)
 либо library-семья (3 швовых файла) — выбор по скану остатка.
 
+Слой 4 — history DATA-срез (2026-12-21, INTEGRATION-40):
+Второй срез library/sections-семьи — DATA-группа
+ZenLibraryHistorySection.mjs (13 портов): кластер B244 (Q1611
+countVisits + Q1617 withoutClosedId + Q1618 withoutUrl + Q1619
+formatDay), группировка B380 (Q1607 tabsByDay), геттер-трио
+(Q1600 activeDaysOld + Q1601 activeSort + Q1596 showingClosed),
+l10n-литералы (Q1598 filterTitleL10nId + Q1597
+searchPlaceholderL10nId), строковые хелперы (Q1620 formatUrl +
+Q1584 visitKey) и свидетель прокрутки (Q1604 onListScrolledToEnd).
+Форма observable: результат в одиночку (ZERO-SEAM порты — форма
+folders-семьи); швовые порты подают записанные факты через
+closure-швы (FACT-RESOLVER — незаписанный ключ → false/0, домен
+MISS адаптера); нога tabsByDay ДОПОЛНИТЕЛЬНО пинит счётчик
+срабатываний шва на каждый таб (probe P7 — seam_calls).
+
+МАРШРУТ: FIXTURE — хелперы опираются на приватные #-члены,
+браузерный зонд до них не достаёт. Префикс history_ в port-ключах
+разводит одноимённые l10n-порты соседних секций (семейство probe
+L3). Ожидаемые значения сверены по оригиналу (read-only
+oracle-роль): countVisits :500-510, withoutClosedId :601-611,
+withoutUrl :612-625, геттеры :320-326, l10n :280-286, formatUrl
+:637-639, visitKey :51, onListScrolledToEnd :351-357, formatDay
+:626-636, tabsByDay :412-424.
+
+СВИДЕТЕЛИ: домен MISS (пустая таблица filter_answers → «date»
+fallback; unrecorded id → false); VERBATIM-пара («source»,
+«closed») в ключах таблицы; обе regex-ноги formatUrl (scheme +
+trailing + no-match); граница leg'ов formatDay (days_ago 2
+relative / 10 absolute — probe F3/F4) + capitalize-хвост
+(«december» → «December»); INSERTION-order группировки
+tabsByDay (первое вхождение, НЕ сортировка — probe P5/P6) +
+append существующего ключа; guard-пара onListScrolledToEnd
+(exhausted / no-query — лимит НЕ тронут) + PASS-нога (100 → 200
++ fetch). Карриеры конструируются вручную (у B244-карриеров нет
+Deserialize — прецедент батч-39): парсеры/рендереры проекции
+контейнеров {url, closed_id} (null = домен undefined).
+
+Трассы: 25 hand-fixture (контейнеры x6 + геттеры x4 + l10n x2 +
+строки x4 + прокрутка x3 + formatDay x2 + tabsByDay x2). БИН
+169->194 (+2 inline — capitalize sharp-s (U+00DF) → SS (probe F9) и
+undefined-аргумент withoutClosedId (домен строгого равенства)).
+Сьёт: 11960/0 (+2 inline к базе 11958), bins 1432 (b40_report
+удалён до сьёта). cp 72.24%; очередь md5 8acae815 — inventory
++58/-33 (wire-строки + перенумерация), статусы не тронуты:
+DONE 1469 / NS 1364 из 2833.
+
+ДОКУМЕНТЫ: EQUIVALENCE.md — «Срез 14» и таблица 194 строк
+(построчная сверка capture с документом: 195/195 строк сошлись
+— урок 24). README в harness/record/ не тронут — fixture-маршрут.
+
+Борд гейтов: quick (check 120, clippy 192, eq_op 2), парный
+аудит A==B (очередь md5 8acae815), сеть, дубли (эта запись
+пишется РАНЬШЕ данного чейн-прогона — урок 25), оригиналы 0/0 —
+зависимости; прогресс 72.24%; поимённый бин
+host_equivalence_tests 2/2 (194/194 match); deepscan docs+files
+— новых символов нет.
+
+Дальше — INTEGRATION-41: остаток library/sections-семьи
+(render-цепочка history Q1594/Q1624/Q1625/Q1626 + route-форма
+space_routing + не-dispatch порты media/downloads) либо
+library-семья (3 швовых файла) — выбор по скану остатка.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

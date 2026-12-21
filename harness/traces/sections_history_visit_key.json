@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_history_visit_key",
+  "port": "history_visit_key",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:51 (Q1584); the template literal `${visit.guid}-${visit.date.getTime()}` — the string key contract (guid-date epoch-ms)",
+  "facts": {},
+  "call": {
+    "visit": {
+      "guid": "abc-123",
+      "date_ms": 1700000000000
+    }
+  },
+  "expected": {
+    "result": "abc-123-1700000000000"
+  }
+}

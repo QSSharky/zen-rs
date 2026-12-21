@@ -1,0 +1,36 @@
+{
+  "scenario": "sections_history_without_url_flat",
+  "port": "history_without_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:612-625 (Q1618); the FLAT leg — filter returns an Array (the shape KEPT — probe U5; the forgetVisit non-closed branch)",
+  "facts": {},
+  "call": {
+    "container": [
+      {
+        "url": "https://a.example/",
+        "closed_id": null
+      },
+      {
+        "url": "https://b.example/",
+        "closed_id": 5
+      },
+      {
+        "url": "https://c.example/",
+        "closed_id": null
+      }
+    ],
+    "url": "https://b.example/"
+  },
+  "expected": {
+    "result": [
+      {
+        "url": "https://a.example/",
+        "closed_id": null
+      },
+      {
+        "url": "https://c.example/",
+        "closed_id": null
+      }
+    ]
+  }
+}

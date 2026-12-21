@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_history_scrolled_no_query",
+  "port": "history_on_list_scrolled_to_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:351-357 (Q1604); the no-places-query GUARD — early return, the limit UNCHANGED (the !#placesQuery leg)",
+  "facts": {},
+  "call": {
+    "exhausted": false,
+    "has_places_query": false,
+    "limit": 100,
+    "page_size": 100
+  },
+  "expected": {
+    "result": {
+      "limit": 100,
+      "fetched": false
+    }
+  }
+}

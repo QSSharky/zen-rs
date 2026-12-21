@@ -1,0 +1,11 @@
+{
+  "scenario": "sections_history_filter_title_l10n",
+  "port": "history_filter_title_l10n_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:284-286 (Q1598); the ZERO-SEAM literal getter — the body IS the literal (probe L1); DISTINCT from the downloads same-named port (probe L3 family)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": "library-history-filter-title"
+  }
+}

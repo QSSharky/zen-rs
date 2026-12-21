@@ -1,0 +1,15 @@
+{
+  "scenario": "sections_history_active_sort_hit",
+  "port": "history_active_sort",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:324-326 (Q1601); the find HIT — SORT_OPTIONS order (date/site/mostvisited/lastvisited — :47); isFilterActive(«sort», id) answers via the recorded table (date MISSes -> false — the adapter MISS convention; site HITs -> true -> the FIRST match wins)",
+  "facts": {},
+  "call": {
+    "filter_answers": {
+      "site": true
+    }
+  },
+  "expected": {
+    "result": "site"
+  }
+}

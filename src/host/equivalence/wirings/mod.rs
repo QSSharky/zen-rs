@@ -22,9 +22,13 @@ pub(super) use folders::{
 pub(super) use library_sections::{
     wire_boosts_on_search_changed, wire_downloads_on_download_batch_ended,
     wire_downloads_on_download_changed, wire_downloads_on_filters_changed,
-    wire_downloads_on_search_changed, wire_downloads_schedule_update,
-    wire_history_on_search_changed, wire_history_reset_and_fetch, wire_media_on_filters_changed,
-    wire_space_routing_on_search_changed,
+    wire_downloads_on_search_changed, wire_downloads_schedule_update, wire_history_active_days_old,
+    wire_history_active_sort, wire_history_count_visits, wire_history_filter_title_l10n_id,
+    wire_history_format_day, wire_history_format_url, wire_history_on_list_scrolled_to_end,
+    wire_history_on_search_changed, wire_history_reset_and_fetch,
+    wire_history_search_placeholder_l10n_id, wire_history_showing_closed, wire_history_tabs_by_day,
+    wire_history_visit_key, wire_history_without_closed_id, wire_history_without_url,
+    wire_media_on_filters_changed, wire_space_routing_on_search_changed,
 };
 pub(super) use spaces::{
     wire_blend_colors, wire_color_harmonies, wire_color_to_rgb, wire_composite_over_underlay,

@@ -1,0 +1,40 @@
+{
+  "scenario": "sections_history_count_grouped",
+  "port": "history_count_visits",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:500-510 (Q1611); the GROUPED branch — the SUMMED group lengths (visits.values() — insertion order irrelevant to a sum; the tabsByDay/tabsBySite producers)",
+  "facts": {},
+  "call": {
+    "container": [
+      [
+        {
+          "day": 1700000000000
+        },
+        [
+          {
+            "url": "https://a.example/",
+            "closed_id": 1
+          },
+          {
+            "url": "https://b.example/",
+            "closed_id": 2
+          }
+        ]
+      ],
+      [
+        {
+          "site": "github"
+        },
+        [
+          {
+            "url": "https://g.example/",
+            "closed_id": 3
+          }
+        ]
+      ]
+    ]
+  },
+  "expected": {
+    "result": 3
+  }
+}

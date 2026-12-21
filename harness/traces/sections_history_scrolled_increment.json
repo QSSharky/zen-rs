@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_history_scrolled_increment",
+  "port": "history_on_list_scrolled_to_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:351-357 (Q1604); the PASS leg — #limit += PAGE_SIZE (100 -> 200) THEN #fetch() (the pure-witness tuple: limit + the fetch flag; page_size rides VERBATIM — the ported PAGE_SIZE = 100, search :61)",
+  "facts": {},
+  "call": {
+    "exhausted": false,
+    "has_places_query": true,
+    "limit": 100,
+    "page_size": 100
+  },
+  "expected": {
+    "result": {
+      "limit": 200,
+      "fetched": true
+    }
+  }
+}

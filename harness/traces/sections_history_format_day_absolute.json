@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_history_format_day_absolute",
+  "port": "history_format_day",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:626-636 (Q1619); the ABSOLUTE leg — days_ago = 10 > 6 (probe F4) -> dateFormat.format(day) (the recorded output); the capitalize tail upper-cases the letter-first label (probe F9 family)",
+  "facts": {},
+  "call": {
+    "day": 1699136000000,
+    "now_ms": 1700000000000,
+    "start_of_day_ms": 1700000000000,
+    "date_output": "december 5, 2023"
+  },
+  "expected": {
+    "result": "December 5, 2023"
+  }
+}

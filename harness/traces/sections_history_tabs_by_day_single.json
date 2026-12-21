@@ -1,0 +1,29 @@
+{
+  "scenario": "sections_history_tabs_by_day_single",
+  "port": "history_tabs_by_day",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:412-424 (Q1607); the single-tab leg — the new-key group creation (:420 — the byDay.set leg); ONE seam firing",
+  "facts": {},
+  "call": {
+    "tabs": [
+      [
+        7,
+        500
+      ]
+    ],
+    "start_of_day_answers": {
+      "500": 42
+    }
+  },
+  "expected": {
+    "result": [
+      [
+        42,
+        [
+          7
+        ]
+      ]
+    ],
+    "seam_calls": 1
+  }
+}

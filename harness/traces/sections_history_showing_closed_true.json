@@ -1,0 +1,15 @@
+{
+  "scenario": "sections_history_showing_closed_true",
+  "port": "history_showing_closed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:276-278 (Q1596); the isFilterActive(«source», «closed») HIT — the recorded table answers true (the closed mode)",
+  "facts": {},
+  "call": {
+    "filter_answers": {
+      "source|closed": true
+    }
+  },
+  "expected": {
+    "result": true
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "scenario": "sections_history_active_days_default",
+  "port": "history_active_days_old",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibraryHistorySection.mjs:320-322 (Q1600); the ?? fallback — activeWhenDays ABSENT (null) -> HISTORY_DAYS_OLD 120 (the ported constant, :46)",
+  "facts": {},
+  "call": {
+    "active_when_days": null
+  },
+  "expected": {
+    "result": 120
+  }
+}
