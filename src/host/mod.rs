@@ -39,7 +39,9 @@
 //! (`timer_log`, INTEGRATION-15), the layer-3 observer group 9 —
 //! the Services.obs add/notify/remove log (`observer_log`,
 //! INTEGRATION-18) and the layer-3 app group 10 — the app action
-//! log (`app_log`, INTEGRATION-19).
+//! log (`app_log`, INTEGRATION-19/20) and the layer-3 query domain
+//! — the actor-transport query facts + fire log (`query_facts`,
+//! INTEGRATION-21).
 
 pub mod app_log;
 pub mod clock;
@@ -52,6 +54,7 @@ pub mod live_folders;
 pub mod migration_items;
 pub mod observer_log;
 pub mod pref_facts;
+pub mod query_facts;
 pub mod spaces;
 pub mod tail_seams;
 pub mod timer_log;

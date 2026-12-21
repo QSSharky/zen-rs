@@ -783,10 +783,55 @@ docs+files OK. QUEUE: 0 флипов (DONE 1469); +18/-11 inventory (7
 швов + summary 2304->2311 + сдвиг строк — поштучно) — легитимный
 tool-вывод; колонки НЕ менялись. md5 381a7bfa (audit x2 стабилен).
 Suite ожидание: 11898/0, bins 1428 (ТОТ ЖЕ бин host_app_log_tests).
-Дальше: INTEGRATION-21 — send_query примитивы (fact-resolver:
-возврат = записанные ответы; typed-payloads RECORDED);
-INTEGRATION-22 — геометрия/структура-чтения (~20 швов, census в
-scratchpad); после слоя 3 — thermo-nuclear-ревью границы слоя.
+
+Слой 3 query-домен (2026-12-21, INTEGRATION-21 — sendQuery, НОВЫЙ
+файл src/host/query_facts.rs + НОВЫЙ тест-бин): СКОУП-ПРОВЕРКА —
+все владельцы примитивов DONE: onInspectorButtonPressed Q0475
+(boosts/editor_ops.rs:31 — ()-форма; JS-литерал
+«ZenBoost:OpenInspector» записан в FINDINGS, но в порт НЕ едет —
+closure-injection precedent), onPickerButtonPressed Q0472
+(boosts/editor_ops.rs:81 — (&str)-форма;
+PICKER_MODE_TOGGLE_QUERY «ZenBoost:TogglePickerMode» едет в порт),
+onUpdatePickerButtonVisual Q0477 (:307 — (&str)->bool),
+onUpdateZapButtonVisual Q0476 (:1287 — (str,str)->bool FnMut),
+getZapSelectors Q0669 (boosts/child_ops.rs:436 — (str,str)->u64).
+MIXED census делится по RETURN: fire-and-forget формы ()/(&str) —
+QueryLog (RefCell log стиль — ConsoleLog/ObserverLog/AppLog
+прецедент); answered формы — QueryFacts (BTreeMap fact table —
+ElementFacts прецедент). ДВА ТИПА в ОДНОМ файле (dom_facts.rs
+прецедент — урок E0599: не смешивать в ОДНОМ типе). MERGE по
+JS-методу: ()-форма и (&str)-форма — ОДИН fire-and-forget
+dispatch: один QueryFired {topic: Option<String>} action —
+()-форма -> topic None (ЗАПИСАННЫЙ trace-gap: порт без литерала,
+JS-литерал в FINDINGS — layer-4 оракул покажет, дивергенция
+записывается, не чинится). Fact-таблицы (3): mode_enabled
+(topic -> bool) + zap_modes ((topic, mode) -> bool) +
+zap_selectors ((topic, domain) -> u64 handle); miss-домены
+CONVERGE (false/false/0 — null-handle конвенция; miss = trace-gap).
+Швы (5): mode_enabled_seam / zap_mode_seam (Fn замыкание
+удовлетворяет FnMut-bound порта) / zap_selectors_seam +
+send_query_seam (&str) / send_query_bare_seam (). Typed-payloads
+x5 RECORDED не обслуживаются (onZapButtonPressed Q0470 /
+onFocusButtonPressed Q0471 — ToggleZapModePayload;
+addZapSelector Q0678 / clearZapSelectors Q0679 / removeZapSelector
+Q0680 — ZapSelector*Payload). Тесты: host_query_facts_tests НОВЫЙ
+БИН +9 = 9/9 ПЕРВЫЙ ПРОГОН (3 fact-таблицы + miss + re-record
+REPLACES, log merge None/Some + clear, END-TO-END x5:
+on_update_picker_button_visual Q0477 3-нога — «true»/«false»
+STRING-домен probe P2 + re-record нога, on_update_zap_button_visual
+Q0476 MODE-цикл x2 запроса + || truthiness + MISS-нога,
+get_zap_selectors Q0669 handle passthrough + falsy-guard x2
+zero-query-legs, on_inspector_button_pressed Q0475 bare fire,
+on_picker_button_pressed Q0472 topic VERBATIM + focus-нога).
+mod.rs: query_facts зарегистрирован + doc-строка (app_log-строка
+обновлена на INTEGRATION-19/20). QUEUE: 0 флипов (DONE 1469);
++13/-1 inventory (12 fn + summary — поштучно) — легитимный
+tool-вывод; колонки НЕ менялись. md5 a68b49e1 (audit x2 стабилен).
+Suite ожидание: 11907/0, bins 1429 (новый бин host_query_facts_tests).
+Дальше: INTEGRATION-22 — геометрия/структура-чтения
+(get_bounding_rect/get_parent_element/get_bounds_without_flushing/
+get_group/get_tab_for_browser — ~20 швов, census в scratchpad);
+после слоя 3 — thermo-nuclear-ревью границы слоя.
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

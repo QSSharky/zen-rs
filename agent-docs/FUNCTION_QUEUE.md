@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2311 rewritten-rust occurrences (1945 unique names, superset of `compare_progress.py` `Rust=1834).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2323 rewritten-rust occurrences (1953 unique names, superset of `compare_progress.py` `Rust=1842).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -3055,6 +3055,18 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | values | values | rewritten-rust/src/host/pref_facts.rs | 147 | 3 | - |
 | actions | actions | rewritten-rust/src/host/pref_facts.rs | 154 | 3 | actions |
 | clear | clear | rewritten-rust/src/host/pref_facts.rs | 160 | 3 | clear |
+| new | new | rewritten-rust/src/host/query_facts.rs | 113 | 3 | - |
+| record_mode_enabled | record_mode_enabled | rewritten-rust/src/host/query_facts.rs | 119 | 3 | - |
+| record_zap_mode | record_zap_mode | rewritten-rust/src/host/query_facts.rs | 125 | 4 | - |
+| record_zap_selectors | record_zap_selectors | rewritten-rust/src/host/query_facts.rs | 133 | 4 | - |
+| mode_enabled_seam | mode_enabled_seam | rewritten-rust/src/host/query_facts.rs | 143 | 3 | - |
+| zap_mode_seam | zap_mode_seam | rewritten-rust/src/host/query_facts.rs | 153 | 8 | - |
+| zap_selectors_seam | zap_selectors_seam | rewritten-rust/src/host/query_facts.rs | 168 | 8 | - |
+| new | new | rewritten-rust/src/host/query_facts.rs | 204 | 3 | - |
+| send_query_seam | send_query_seam | rewritten-rust/src/host/query_facts.rs | 213 | 7 | - |
+| send_query_bare_seam | send_query_bare_seam | rewritten-rust/src/host/query_facts.rs | 228 | 7 | - |
+| actions | actions | rewritten-rust/src/host/query_facts.rs | 239 | 3 | actions |
+| clear | clear | rewritten-rust/src/host/query_facts.rs | 244 | 3 | clear |
 | new | new | rewritten-rust/src/host/spaces.rs | 60 | 3 | - |
 | record_rgba | record_rgba | rewritten-rust/src/host/spaces.rs | 67 | 3 | - |
 | color_to_rgba_seam | color_to_rgba_seam | rewritten-rust/src/host/spaces.rs | 77 | 3 | - |
