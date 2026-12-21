@@ -1,0 +1,9 @@
+{
+  "scenario": "spaces_contrast_red_green",
+  "port": "contrast_ratio",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1759 contrastRatio (Q2474)",
+  "facts": {},
+  "call": {"rgb1": [255, 0, 0], "rgb2": [0, 255, 0]},
+  "expected": {"result": 2.9139375476009137}
+}

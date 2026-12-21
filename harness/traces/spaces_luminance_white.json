@@ -1,0 +1,9 @@
+{
+  "scenario": "spaces_luminance_white",
+  "port": "luminance",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1749 luminance (Q2472)",
+  "facts": {},
+  "call": {"rgb": [255, 255, 255]},
+  "expected": {"result": 1}
+}

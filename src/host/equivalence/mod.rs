@@ -25,15 +25,19 @@
 //! Q1192); the ORACLE slices (the headless-Firefox recording,
 //! harness/record/) add style_cleanup Q1202 + can_drop_element
 //! Q1144 (INTEGRATION-26) and format_relative_time Q1110 +
-//! update_folder_icon Q1158 (INTEGRATION-28). An UNWIRED port
-//! yields the Unsupported verdict — an authoring gap, NOT a
-//! divergence, NOT a panic.
+//! update_folder_icon Q1158 (INTEGRATION-28); the SPACES family
+//! slice (INTEGRATION-30 — the SECOND family) adds the
+//! colour-compositing ports luminance Q2472 + contrast_ratio
+//! Q2474 + blend_colors Q2475 + composite_over_underlay Q2456. An
+//! UNWIRED port yields the Unsupported verdict — an authoring gap,
+//! NOT a divergence, NOT a panic.
 //!
 //! The SUBTREE layout (INTEGRATION-29 — the review-27 watch plan):
-//! `types` (the serde trace model), `wirings` (the per-port seam
-//! decompositions — ONE file per FAMILY once a second family
-//! lands), `report` (the table formatter); this module keeps the
-//! registry dispatch + the trace loading + the row building.
+//! `types` (the serde trace model), `wirings/` (the per-port seam
+//! decompositions — ONE file per FAMILY: folders + spaces,
+//! INTEGRATION-30), `report` (the table formatter); this module
+//! keeps the registry dispatch + the trace loading + the row
+//! building.
 //! The trace files live in `harness/traces/` (one JSON scenario
 //! per file); the report table rides `format_report` (the
 //! equivalence-report artifact — `agent-docs/EQUIVALENCE.md`).
@@ -48,7 +52,8 @@ pub use types::{AttrFact, Expected, Facts, Row, TraceSpec, Verdict};
 use std::path::Path;
 
 use wirings::{
-    wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,
+    wire_blend_colors, wire_can_drop, wire_composite_over_underlay, wire_contrast_ratio,
+    wire_depth, wire_format_time, wire_is_inside, wire_luminance, wire_normalize,
     wire_style_cleanup, wire_update_folder_icon,
 };
 
@@ -64,6 +69,10 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "can_drop_element" => wire_can_drop(spec),
         "format_relative_time" => wire_format_time(spec),
         "update_folder_icon" => wire_update_folder_icon(spec),
+        "luminance" => wire_luminance(spec),
+        "contrast_ratio" => wire_contrast_ratio(spec),
+        "blend_colors" => wire_blend_colors(spec),
+        "composite_over_underlay" => wire_composite_over_underlay(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

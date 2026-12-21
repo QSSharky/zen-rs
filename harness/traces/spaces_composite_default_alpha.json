@@ -1,0 +1,9 @@
+{
+  "scenario": "spaces_composite_default_alpha",
+  "port": "composite_over_underlay",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1551 compositeOverUnderlay (Q2456) default alpha B082; state resolved at call P6c",
+  "facts": {},
+  "call": {"rgb": [73, 80, 90], "alpha": 0.5, "underlay": [10, 20, 30]},
+  "expected": {"result": [42, 50, 60]}
+}

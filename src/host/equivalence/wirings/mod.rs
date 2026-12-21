@@ -1,0 +1,122 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room integration-phase code; no original code copied.
+
+//! The wiring bodies of the equivalence engine — the per-port seam
+//! decompositions live in the FAMILY modules (`folders`, `spaces` —
+//! ONE file per family, the review-27 watch plan); this module keeps
+//! the shared delta machinery (the compare helpers + the merge + the
+//! verdict collapse) and re-exports the wiring entries for the
+//! registry dispatch.
+
+mod folders;
+mod spaces;
+
+pub(super) use folders::{
+    wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,
+    wire_style_cleanup, wire_update_folder_icon,
+};
+pub(super) use spaces::{
+    wire_blend_colors, wire_composite_over_underlay, wire_contrast_ratio, wire_luminance,
+};
+
+pub(super) use super::{TraceSpec, Verdict};
+
+use serde_json::Value;
+
+/// The result comparison — None on equality, the delta string
+/// otherwise (the JSON values compare structurally).
+fn compare_result(expected: &Value, actual: Value) -> Option<String> {
+    if actual == *expected {
+        None
+    } else {
+        Some(format!("result: expected {expected} got {actual}"))
+    }
+}
+
+/// The seam-read comparison — None on equality (or when the
+/// scenario does not carry the reads observable), the delta
+/// string otherwise.
+fn compare_reads(expected: Option<&Vec<u64>>, actual: &[u64]) -> Option<String> {
+    match expected {
+        None => None,
+        Some(exp) if exp == actual => None,
+        Some(exp) => Some(format!("reads: expected {exp:?} got {actual:?}")),
+    }
+}
+
+/// The removal-pair comparison — None on equality (or when the
+/// scenario does not carry the pairs observable), the delta
+/// string otherwise.
+fn compare_pairs(
+    expected: Option<&Vec<(u64, String)>>,
+    actual: &[(u64, String)],
+) -> Option<String> {
+    match expected {
+        None => None,
+        Some(exp) if exp == actual => None,
+        Some(exp) => Some(format!("pairs: expected {exp:?} got {actual:?}")),
+    }
+}
+
+/// The attribute-set comparison — None on equality (or when the
+/// scenario does not carry the sets observable), the delta
+/// string otherwise.
+fn compare_sets(
+    expected: Option<&Vec<(u64, String, String)>>,
+    actual: &[(u64, String, String)],
+) -> Option<String> {
+    match expected {
+        None => None,
+        Some(exp) if exp == actual => None,
+        Some(exp) => Some(format!("sets: expected {exp:?} got {actual:?}")),
+    }
+}
+
+/// The deltas joined into ONE divergence detail (None when BOTH
+/// observables match — the empty parts are filtered, the join
+/// never leads with a separator).
+fn merge_details(parts: Vec<Option<String>>) -> Option<String> {
+    let parts: Vec<String> = parts.into_iter().flatten().collect();
+    if parts.is_empty() {
+        None
+    } else {
+        Some(parts.join("; "))
+    }
+}
+
+/// The detail-to-verdict collapse — None = MATCH; Some = the
+/// RECORDED divergence (the engine never fails the run). The
+/// wiring tails share this ONE shape.
+fn verdict(detail: Option<String>) -> Verdict {
+    match detail {
+        None => Verdict::Match,
+        Some(d) => Verdict::Divergence { detail: d },
+    }
+}
+
+/// The f64-to-JSON normalization — integral floats take the
+/// INTEGER lexical form: the browser records `JSON.stringify(1)`
+/// as `1` (the JS never writes the `.0` tail), while serde_json
+/// serializes `1.0_f64` as `1.0` — and serde_json's Value
+/// equality is lexical (int-vs-float). The normalization aligns
+/// the Rust serialization with the JS record — the JSON number
+/// is the SAME number (the lexing is a serialization convention,
+/// NOT a value difference). The NaN/Infinity legs stay
+/// unrepresentable (the trace format carries no NaN — the
+/// format_time precedent).
+fn json_f64(x: f64) -> Value {
+    if x.is_finite() && x.fract() == 0.0 && x.abs() <= 9.2e18 {
+        Value::from(x as i64)
+    } else {
+        Value::from(x)
+    }
+}
+
+/// The f64-array normalization (the json_f64 element-wise — the
+/// blend/composite channel arrays).
+fn json_f64_array(a: [f64; 3]) -> Value {
+    Value::Array(a.map(json_f64).to_vec())
+}

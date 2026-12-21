@@ -20,8 +20,9 @@
    файла).
 2. Браузер: `playwright-cli open --browser=firefox`.
 3. Зонд: `playwright-cli run-code --filename=./probes/<probe>.js` —
-   run-code файл: goto runner.html?mod=<Family>.mjs → wait gZen* →
-   page.evaluate (моки-факты) → JSON-результат в stdout.
+   run-code файл: goto runner.html?mod=<Family>.mjs → wait
+   глобалов (gZen* либо window.__mod — namespace экспортированных
+   классов) → page.evaluate (моки-факты) → JSON-результат в stdout.
 4. Конвертация: результат зонда → трасса JSON (один сценарий на
    файл; scenario = имя файла без расширения; js_origin — цитата
    оригинала file:line + Q-id; VERBATIM-литералы; дивергенции
@@ -35,7 +36,9 @@
   кормят трассируемые значения — только держат граф модулей живым;
   unshimmed ES-getter бросает при доступе.
 - site/runner.html — страница записи (?mod=<Name>.mjs; шимы +
-  динамический import оригинала).
+  динамический import оригинала; namespace → window.__mod —
+  контракт INTEGRATION-30: экспортированные классы без
+  собственных глобалов, например nsZenThemePicker).
 - probes/*.js — run-code зонды (по одному на порт-семью; моки-
   факты + вызов + JSON-результат).
 

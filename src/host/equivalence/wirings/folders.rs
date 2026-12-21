@@ -4,14 +4,13 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The wiring bodies — the per-port seam decompositions (the
-//! shapes VERIFIED at the port call sites — the INTEGRATION-6
-//! lesson): each `wire_*` fills the fact tables from the trace,
-//! builds the closures the port takes, RECORDS the port-side
-//! observable (the seam sequence / removal pairs / attribute
-//! sets) and collapses the deltas into the verdict. ONE file per
-//! FAMILY once a second family lands (the review-27 watch plan —
-//! today: the folders family, seven ports).
+//! The FOLDERS family wirings — the seven ZenFolders ports (depth
+//! Q1135, normalize_group_items Q1169, is_inside_collapsed_subfolder
+//! Q1192, style_cleanup Q1202, can_drop_element Q1144,
+//! format_relative_time Q1110, update_folder_icon Q1158): the seam
+//! decompositions VERIFIED at the port call sites (the
+//! INTEGRATION-6 lesson); the shared delta machinery rides the
+//! wirings root.
 
 use serde_json::Value;
 
@@ -21,85 +20,17 @@ use crate::zen::folders::{
     normalize_group_items, style_cleanup, update_folder_icon,
 };
 
-use super::{TraceSpec, Verdict};
-
-/// The result comparison — None on equality, the delta string
-/// otherwise (the JSON values compare structurally).
-fn compare_result(expected: &Value, actual: Value) -> Option<String> {
-    if actual == *expected {
-        None
-    } else {
-        Some(format!("result: expected {expected} got {actual}"))
-    }
-}
-
-/// The seam-read comparison — None on equality (or when the
-/// scenario does not carry the reads observable), the delta
-/// string otherwise.
-fn compare_reads(expected: Option<&Vec<u64>>, actual: &[u64]) -> Option<String> {
-    match expected {
-        None => None,
-        Some(exp) if exp == actual => None,
-        Some(exp) => Some(format!("reads: expected {exp:?} got {actual:?}")),
-    }
-}
-
-/// The removal-pair comparison — None on equality (or when the
-/// scenario does not carry the pairs observable), the delta
-/// string otherwise.
-fn compare_pairs(
-    expected: Option<&Vec<(u64, String)>>,
-    actual: &[(u64, String)],
-) -> Option<String> {
-    match expected {
-        None => None,
-        Some(exp) if exp == actual => None,
-        Some(exp) => Some(format!("pairs: expected {exp:?} got {actual:?}")),
-    }
-}
-
-/// The attribute-set comparison — None on equality (or when the
-/// scenario does not carry the sets observable), the delta
-/// string otherwise.
-fn compare_sets(
-    expected: Option<&Vec<(u64, String, String)>>,
-    actual: &[(u64, String, String)],
-) -> Option<String> {
-    match expected {
-        None => None,
-        Some(exp) if exp == actual => None,
-        Some(exp) => Some(format!("sets: expected {exp:?} got {actual:?}")),
-    }
-}
-
-/// The deltas joined into ONE divergence detail (None when BOTH
-/// observables match — the empty parts are filtered, the join
-/// never leads with a separator).
-fn merge_details(parts: Vec<Option<String>>) -> Option<String> {
-    let parts: Vec<String> = parts.into_iter().flatten().collect();
-    if parts.is_empty() {
-        None
-    } else {
-        Some(parts.join("; "))
-    }
-}
-
-/// The detail-to-verdict collapse — None = MATCH; Some = the
-/// RECORDED divergence (the engine never fails the run). The
-/// wiring tails share this ONE shape.
-fn verdict(detail: Option<String>) -> Verdict {
-    match detail {
-        None => Verdict::Match,
-        Some(d) => Verdict::Divergence { detail: d },
-    }
-}
+use super::{
+    compare_pairs, compare_reads, compare_result, compare_sets, merge_details, verdict, TraceSpec,
+    Verdict,
+};
 
 /// The normalize_group_items wiring (Q1169): the facts fill the
 /// structure tables + the attribute/is-tab-group/first-child
 /// closures; the port runs with the seam decompositions the port
 /// takes (the label probe + the .group read + the parentElement
 /// read — the THREE structural domains in ONE port).
-pub(super) fn wire_normalize(spec: &TraceSpec) -> Verdict {
+pub(in crate::host::equivalence) fn wire_normalize(spec: &TraceSpec) -> Verdict {
     let mut facts = StructureFacts::new();
     for (handle, group) in &spec.facts.groups {
         facts.record_group(*handle, *group);
@@ -146,7 +77,7 @@ pub(super) fn wire_normalize(spec: &TraceSpec) -> Verdict {
 /// isZenFolder tables; the logging closure records the
 /// condition-read sequence (the optional-chain witness — the
 /// reads fire per DEFINED owner).
-pub(super) fn wire_depth(spec: &TraceSpec) -> Verdict {
+pub(in crate::host::equivalence) fn wire_depth(spec: &TraceSpec) -> Verdict {
     let mut facts = StructureFacts::new();
     for (handle, group) in &spec.facts.groups {
         facts.record_group(*handle, *group);
@@ -174,7 +105,7 @@ pub(super) fn wire_depth(spec: &TraceSpec) -> Verdict {
 /// fill the groups + the collapsed tables + the attribute probe;
 /// the logging closure records the collapsed-read sequence (the
 /// early-stop + the guard witnesses).
-pub(super) fn wire_is_inside(spec: &TraceSpec) -> Verdict {
+pub(in crate::host::equivalence) fn wire_is_inside(spec: &TraceSpec) -> Verdict {
     let mut facts = StructureFacts::new();
     for (handle, group) in &spec.facts.groups {
         facts.record_group(*handle, *group);
@@ -218,7 +149,7 @@ pub(super) fn wire_is_inside(spec: &TraceSpec) -> Verdict {
 /// the VERBATIM call order (the observable — the property names
 /// are part of the witness). The port returns NOTHING — the
 /// result observable is JSON null.
-pub(super) fn wire_style_cleanup(spec: &TraceSpec) -> Verdict {
+pub(in crate::host::equivalence) fn wire_style_cleanup(spec: &TraceSpec) -> Verdict {
     let items: Vec<u64> = serde_json::from_value(spec.call["items"].clone())
         .expect("the style_cleanup trace carries the items array");
     let observed = std::cell::RefCell::new(Vec::<(u64, String)>::new());
@@ -240,7 +171,7 @@ pub(super) fn wire_style_cleanup(spec: &TraceSpec) -> Verdict {
 /// rides the CALL (the host pref read — P6c). The observable is
 /// the RESULT (the seams are FnOnce — the read order is
 /// structural, no loop witness).
-pub(super) fn wire_can_drop(spec: &TraceSpec) -> Verdict {
+pub(in crate::host::equivalence) fn wire_can_drop(spec: &TraceSpec) -> Verdict {
     let mut facts = StructureFacts::new();
     for (handle, zen) in &spec.facts.is_zen_folders {
         facts.record_is_zen_folder(*handle, *zen);
@@ -274,7 +205,7 @@ pub(super) fn wire_can_drop(spec: &TraceSpec) -> Verdict {
 /// string ONLY. The NaN/Infinity legs are NOT trace-representable
 /// (the JSON format carries no NaN) — the quirk stays pinned by
 /// the port tests (the format_time.rs fidelity model).
-pub(super) fn wire_format_time(spec: &TraceSpec) -> Verdict {
+pub(in crate::host::equivalence) fn wire_format_time(spec: &TraceSpec) -> Verdict {
     let now_ms: f64 = serde_json::from_value(spec.call["now_ms"].clone())
         .expect("the format_time trace carries the now_ms operand");
     let timestamp: f64 = serde_json::from_value(spec.call["timestamp"].clone())
@@ -294,7 +225,7 @@ pub(super) fn wire_format_time(spec: &TraceSpec) -> Verdict {
 /// RECORDS the (handle, name, value) triples in the VERBATIM call
 /// order (the observable). The result is the DEAD [] return on
 /// BOTH paths (the P1 JS contract).
-pub(super) fn wire_update_folder_icon(spec: &TraceSpec) -> Verdict {
+pub(in crate::host::equivalence) fn wire_update_folder_icon(spec: &TraceSpec) -> Verdict {
     let mut facts = StructureFacts::new();
     for (handle, collapsed) in &spec.facts.collapsed {
         facts.record_collapsed(*handle, *collapsed);
@@ -335,7 +266,7 @@ pub(super) fn wire_update_folder_icon(spec: &TraceSpec) -> Verdict {
 
 #[cfg(test)]
 mod tests {
-    use super::super::{run_spec, TraceSpec, Verdict};
+    use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
 
     /// A minimal style_cleanup spec (the two-item walk — the
     /// pairs machinery runs on the oracle-witness shape).

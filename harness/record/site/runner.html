@@ -9,8 +9,10 @@
 <script src="/shims.js"></script>
 <script type="module">
   // The module family rides the query (default: the folders family).
+  // The NAMESPACE rides window.__mod (the exported-class families —
+  // e.g. nsZenThemePicker — have no ambient global of their own).
   const mod = new URLSearchParams(location.search).get("mod") || "ZenFolders.mjs";
-  await import("/zen-mod/" + mod);
+  window.__mod = await import("/zen-mod/" + mod);
   window.__moduleLoaded = true;
 </script>
 </body>

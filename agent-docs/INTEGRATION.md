@@ -1266,6 +1266,81 @@ inventory-сдвиг +33/-33 — ЧИСТО перенос путей: equivalen
 запись); wirings разбивается на wirings/folders.rs +
 wirings/spaces.rs.
 
+Слой 4 — spaces-семья: colour-compositing срез (2026-12-21,
+INTEGRATION-30):
+ВТОРАЯ семья по каталогу §2 (после folders). Четыре oracle-порта
+заведены в wiring-реестр: luminance Q2472 + contrast_ratio Q2474 +
+blend_colors Q2475 + composite_over_underlay Q2456 — все PURE
+(state-reads alpha/underlay едут через CALL — разрешение P6c/B082/
+B083 call-site), поэтому seam-free форма wiring (прецедент
+format_relative_time Q1110). composite_exact Q2457 ОТЛОЖЕН:
+оригинал — приватный #compositeExact (:1558), единственный вызов
+:1636 идёт DOM-путём #paintAlpha — oracle-маршрут закрыт (возможен
+fixture-срез позже).
+SPLIT ИСПОЛНЕН (watch-план ревью-27 / батч-29): wirings.rs 485
+разбит на wirings/{mod,folders,spaces}.rs — mod.rs 122 (общая
+механика delta: compare x4 + merge_details + verdict + новая
+json_f64/json_f64_array-нормализация + re-exports), folders.rs 416
+(7 wire_* + 7 тестов-свидетелей), spaces.rs 134 (4 wire_* + 2
+теста). Максимум файла 416 — далеко от порогов. Итого поддерево
+equivalence/: mod 194 + types 157 + report 56 + wirings 672 =
+1079 строк.
+НОВАЯ НОРМАЛИЗАЦИЯ json_f64: целые f64 пишутся в INTEGER-
+лексической форме. Поймано ПЕРВЫМ прогоном
+engine_spaces_match_verdict (нога luminance white: браузер пишет
+JSON.stringify(1) как «1», serde_json сериализует 1.0_f64 как
+«1.0» — равенство Value у serde_json ЛЕКСИЧЕСКОЕ int-vs-float).
+Нормализация align-ит Rust-сериализацию с JS-записью — JSON-число
+ТО ЖЕ САМОЕ (лексинг = конвенция сериализации, НЕ разница
+значений); NaN/Infinity-ноги остаются невыразимыми в JSON (формат
+трассы их не несёт — прецедент format_time).
+УРОК ВИДИМОСТИ (E0364): re-export pub(super)-item'а требует,
+чтобы сам item обладал видимостью не ниже цели re-export;
+pub(super) внутри folders/spaces.rs (= «видим в wirings»)
+недостаточен для re-export в equivalence. Починено точной
+границей pub(in crate::host::equivalence) на всех wire_*.
+ПРОБА (runner-маршрут): window.__mod.nsZenThemePicker +
+Object.create(prototype) (чистые методы конструктор не трогают) +
+АКССЕСОРЫ прототипа (get layerAlpha :1523 / get underlay :1545)
+затеняются data-свойствами инстанса (Object.defineProperty).
+ПЕРВЫЙ вызов пробы упал: присваивание instance-field аксессору —
+no-op (sloppy mode), вызов this.layerAlpha запускает getter →
+lazy.MAX_OPACITY → document.getElementById(...).max по null-
+элементу. Resolved-значения едут в CALL (P6c). 16 трасс:
+luminance x4 (black=0 / white=1 ровно / red=0.2126 / gray128) +
+contrast x4 (white-black=21 / white-white=1 / red-green /
+black-black=1) + blend x4 (эндпоинты 0%/100% + tie 50%: 127.5→128
++ tie 25%: 32.5→33) + composite x4 (default alpha B082 / 0 / 1 /
+explicit 0.25; tie 41.5→42). js_round — ties toward +∞ (семантика
+JS Math.round). FLOAT-ноги: powf == Math.pow побитово (gray128
+0.21586050011389923, red_green 2.9139375476009137) — float-пыли
+НУЛЬ.
+БИН: 31→47 сценариев + summary-pin (match 47). Сьёт: 11940/0
+(+2 inline spaces к базовой линии 11938), bins 1432 (новый
+бин-файл НЕ добавлен — spaces-тесты inline в lib + существующий
+host_equivalence_tests).
+ДОКУМЕНТЫ: EQUIVALENCE.md — раздел «Срез 4» + таблица 47 строк +
+note про отложенный composite_exact; README harness/record/ —
+runner-контракт __mod x2 (namespace экспортированных классов без
+собственных глобалов). FUSION-ФИКС: слитное «в»+«INTEGER» в
+EQUIVALENCE.md разделено пробелом (поймано пресканом до deepscan).
+Ворота: механический чейн с первого захода без единого FAIL — fmt
+впереди чейна (урок 21), check 120, clippy 192, eq_op 2,
+audit-дубль stdout A==B, queue-дубль A==B (md5 740c5cbe), net,
+originals, deps, progress, dup — все PASS; deepscan docs+files
+чист (CJK/Greek/combining по нулям, новых символов нет).
+Статус очереди: флипов статуса НУЛЬ — DONE 1469 /
+NOT_STARTED 1364 от 2833 (счётчики идентичны батч-29);
+inventory-сдвиг +41/-33 — легитимный tool-вывод регенерации:
+перенос путей wirings.rs → wirings/{mod,folders}.rs +
+перенумерация строк equivalence/mod.rs (док-строки + 4
+dispatch-ветки сдвинули line-numbers) + новые функции
+json_f64/json_f64_array + 4 spaces wire_* + 2 spaces теста.
+Очередь регенерирована аудитом (tool-managed, вручную НЕ трогал).
+Дальше — INTEGRATION-31: конверсии цвета (color_conversions, ~10
+портов) + при желании fixture-срез composite_exact Q2457
+(oracle-маршрут к приватному #compositeExact закрыт).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

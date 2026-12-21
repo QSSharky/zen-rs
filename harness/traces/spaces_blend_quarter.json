@@ -1,0 +1,9 @@
+{
+  "scenario": "spaces_blend_quarter",
+  "port": "blend_colors",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1767 blendColors (Q2475)",
+  "facts": {},
+  "call": {"rgb1": [10, 20, 30], "rgb2": [40, 50, 60], "percentage": 25},
+  "expected": {"result": [33, 43, 53]}
+}
