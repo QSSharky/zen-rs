@@ -1,0 +1,13 @@
+{
+  "scenario": "spaces_recalculate_dots_empty",
+  "port": "recalculate_dots",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2396 recalculateDots (Q2503); the probe leg RD2 \u2014 the empty array: zero calls (no crash)",
+  "facts": {},
+  "call": {
+    "colors": []
+  },
+  "expected": {
+    "result": []
+  }
+}

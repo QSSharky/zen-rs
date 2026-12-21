@@ -242,6 +242,29 @@ invalidate доходит до isDarkMode через getNativeAccentColor
 G) — caller-side / probe-side свидетели (порт-шов срабатывает
 безусловно — записанный DIVERGENCE RISK).
 
+## Срез 10 (INTEGRATION-36): spaces-семья — handler-хендлеры
+
+Девять сценариев — СЕДЬМОЙ срез spaces-семьи; handler-подмножество
+picker_actions: recalculate_dots Q2503 + handle_panel_open
+Q2510 + handle_panel_close Q2509 + open_theme_picker_for_workspace
+Q2506. Все четыре метода публичные — МАРШРУТ записи
+real-constructor с instance-моками (createDot / initThemePicker /
+uninitThemePicker / updateCurrentWorkspace / onWorkspaceChange /
+panel затеняются instance-assignment; window.PanelMultiView —
+bare identifier, ES-импорта нет; fake-timer: shadow
+window.setTimeout + ручной fire — паттерн port-тестов). Все 9 ног
+oracle. Свидетели: P5-квирк — id «» есть JS-falsy, close-блок
+пропускается, поле ВЫЖИВАЕТ (геттер читает его обратно); P10 —
+пробельный id truthy; P7 — пустой uuid НЕ фильтруется; P2 —
+идентичность workspace в change-шве; порядок close P6/P7
+(update(false) then uninit then setAttribute then workspaceChanged);
+порядок open P5 (state then change then removeAttribute then
+openPopup); литерал 200 VERBATIM (K_PANEL_OPEN_DELAY_MS —
+observable PanelTimer: НОВОЕ поле Expected.delays). Observable
+ActionRecorder-последовательность — полный рендерер десяти
+вариантов (render_actions) + field_final (свидетель P5) + delays.
+Shim-расширений НЕ потребовалось (кит батч-35 достаточен).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | scenario | port | source | verdict |
@@ -297,6 +320,11 @@ G) — caller-side / probe-side свидетели (порт-шов срабат
 | spaces_editing_workspace_id_empty | editing_workspace_id | hand-fixture | match |
 | spaces_editing_workspace_id_null | editing_workspace_id | oracle | match |
 | spaces_editing_workspace_id_uuid | editing_workspace_id | hand-fixture | match |
+| spaces_handle_panel_close_defaults | handle_panel_close | oracle | match |
+| spaces_handle_panel_close_empty_field | handle_panel_close | oracle | match |
+| spaces_handle_panel_close_updated | handle_panel_close | oracle | match |
+| spaces_handle_panel_close_whitespace_field | handle_panel_close | oracle | match |
+| spaces_handle_panel_open_sequence | handle_panel_open | oracle | match |
 | spaces_hex_mixed_case | hex_to_rgb | oracle | match |
 | spaces_hex_no_prefix | hex_to_rgb | oracle | match |
 | spaces_hex_odd_five | hex_to_rgb | oracle | match |
@@ -342,6 +370,10 @@ G) — caller-side / probe-side свидетели (порт-шов срабат
 | spaces_oklab_to_rgb_black | oklab_to_rgb | oracle | match |
 | spaces_oklab_to_rgb_pure_l | oklab_to_rgb | oracle | match |
 | spaces_oklab_to_rgb_white | oklab_to_rgb | oracle | match |
+| spaces_open_theme_picker_empty_uuid | open_theme_picker_for_workspace | oracle | match |
+| spaces_open_theme_picker_sequence | open_theme_picker_for_workspace | oracle | match |
+| spaces_recalculate_dots_empty | recalculate_dots | oracle | match |
+| spaces_recalculate_dots_two | recalculate_dots | oracle | match |
 | spaces_resolve_system_accent_falsy | resolve_system_accent_color | hand-fixture | match |
 | spaces_resolve_system_accent_passthrough | resolve_system_accent_color | hand-fixture | match |
 | spaces_resolve_system_accent_truthy_zero | resolve_system_accent_color | hand-fixture | match |
@@ -365,4 +397,4 @@ G) — caller-side / probe-side свидетели (порт-шов срабат
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 118; divergence 0; unsupported 0; total 118
+summary: match 127; divergence 0; unsupported 0; total 127

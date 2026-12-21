@@ -1,0 +1,35 @@
+{
+  "scenario": "spaces_open_theme_picker_empty_uuid",
+  "port": "open_theme_picker_for_workspace",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2422 openThemePickerForWorkspace (Q2506); the probe leg PO3 \u2014 the P7 pin: the empty uuid is NOT filtered \u2014 the write takes \"\" verbatim (the field reads \"\" back; the JS-null leg P8 is ambient-contract-side: the Rust Workspace.uuid: String cannot represent null)",
+  "facts": {},
+  "call": {
+    "workspace": {
+      "uuid": "",
+      "container_tab_id": 3
+    }
+  },
+  "expected": {
+    "result": [
+      {
+        "action": "workspace_changed",
+        "workspace": {
+          "uuid": "",
+          "container_tab_id": 3
+        }
+      },
+      {
+        "action": "panel_remove_attribute",
+        "name": "hidepopovertail"
+      },
+      {
+        "action": "open_popup",
+        "position": "bottomleft topleft"
+      }
+    ],
+    "field_final": {
+      "value": ""
+    }
+  }
+}

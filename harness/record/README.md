@@ -75,7 +75,9 @@ getStringPref default (батч-32); запись observer-колбэков в
 __zenObsLog + notifyObservers + PrivateBrowsingUtils.isWindowPrivate
 (false-домен — нога invalidate доходит до isDarkMode :2357)
 (батч-35). Примеры:
-probes/spaces_native_accent.js, probes/spaces_picker_state.js.
+probes/spaces_native_accent.js, probes/spaces_picker_state.js,
+probes/spaces_picker_handlers.js (handler-кит: instance-моки
+методов + fake-timer + window.PanelMultiView — батч-36).
 
 ## Расширение на новую семью
 

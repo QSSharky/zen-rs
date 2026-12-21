@@ -30,7 +30,7 @@ fn traces_dir() -> PathBuf {
 
 #[test]
 fn recorded_traces_all_match() {
-    // The recorded slice: one hundred eighteen scenarios — the fixture twenty-nine
+    // The recorded slice: one hundred twenty-seven scenarios — the fixture twenty-nine
     // (the folders family: depth Q1135 x4 legs, normalize_group_items
     // Q1169, is_inside_collapsed_subfolder Q1192 x5 legs; INTEGRATION-32:
     // resolve_system_accent_color Q2498 x3 fixture legs — the B093
@@ -43,7 +43,7 @@ fn recorded_traces_all_match() {
     // legs — invalidate Q2497 + editing_workspace_id Q2504 x2 +
     // workspace_being_edited Q2505 x2 + invalidate_gradient_cache
     // Q2513 x2, the B089/B092 pin witnesses) + the oracle
-    // eighty-nine (INTEGRATION-26: style_cleanup Q1202 +
+    // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
     // Q1158 x5 legs; INTEGRATION-30: the spaces colour-compositing
@@ -55,14 +55,18 @@ fn recorded_traces_all_match() {
     // spaces picker-STATE slice x5 oracle legs — invalidate Q2497 +
     // editing_workspace_id Q2504 + workspace_being_edited Q2505 x2 +
     // invalidate_gradient_cache Q2513 — the observer-log +
-    // real-constructor routes).
+    // real-constructor routes; INTEGRATION-36: the spaces
+    // picker-HANDLER slice x9 oracle legs — recalculate_dots Q2503 x2
+    // + handle_panel_open Q2510 + handle_panel_close Q2509 x4 +
+    // open_theme_picker_for_workspace Q2506 x2 — the ActionRecorder
+    // sequences + the fake-timer + the P5/P7/P10 quirk witnesses).
     // Every scenario MATCHES the pinned observable — a divergence
     // class would mean the wiring drifted from the port semantics.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        118,
-        "the recorded slice covers one hundred eighteen scenarios"
+        127,
+        "the recorded slice covers one hundred twenty-seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -85,7 +89,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 118; divergence 0; unsupported 0; total 118"),
+        report.contains("summary: match 127; divergence 0; unsupported 0; total 127"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,38 @@
+{
+  "scenario": "spaces_handle_panel_close_whitespace_field",
+  "port": "handle_panel_close",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2489 handlePanelClose (Q2509); the probe leg PC4 \u2014 the P10 pin: the whitespace id \" \" is TRUTHY \u2014 the block FIRES (the field goes null; the setAttribute + onWorkspaceChange sequence rides)",
+  "facts": {
+    "active_workspace": {
+      "uuid": "w-active",
+      "container_tab_id": 7
+    }
+  },
+  "call": {
+    "updated": false,
+    "initial": " "
+  },
+  "expected": {
+    "result": [
+      {
+        "action": "uninit_theme_picker"
+      },
+      {
+        "action": "panel_set_attribute",
+        "name": "hidepopovertail",
+        "value": "true"
+      },
+      {
+        "action": "workspace_changed",
+        "workspace": {
+          "uuid": "w-active",
+          "container_tab_id": 7
+        }
+      }
+    ],
+    "field_final": {
+      "value": null
+    }
+  }
+}

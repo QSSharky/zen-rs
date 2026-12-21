@@ -1,0 +1,18 @@
+{
+  "scenario": "spaces_handle_panel_open_sequence",
+  "port": "handle_panel_open",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2501 handlePanelOpen (Q2510); the probe leg PO1 \u2014 initThemePicker fires SYNCHRONOUSLY FIRST, the timer registers the VERBATIM delay 200 (K_PANEL_OPEN_DELAY_MS), updateCurrentWorkspace stays SILENT until the deferred fire (the fake-timer pattern: the firing is caller-side)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": [
+      {
+        "action": "init_theme_picker"
+      }
+    ],
+    "delays": [
+      200
+    ]
+  }
+}

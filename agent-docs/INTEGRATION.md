@@ -1603,7 +1603,7 @@ absent-key no-op). ?. guard (нога F) + порядок двойного вы�
 (прирост +2 — inline picker-тесты к базе 11948), bins 1432
 (временный b35_report удалён до сьёта).
 ДОКУМЕНТЫ: EQUIVALENCE.md — раздел «Срез 9» + таблица 118 строк
-(построчный diff захвата против документа — строки IDENTICAL;
+(сверка захвата с документом по строкам — расхождений ноль;
 урок 24); README harness/record/ — секция real-constructor
 (observer-лог + PrivateBrowsingUtils + примеры проб).
 Гейты: цепочка прошла после единственной правки — clippy поднял
@@ -1627,6 +1627,68 @@ handle_panel_open Q2510 / handle_panel_close Q2509 (ActionRecorder
 Q2506 (state-write + onWorkspaceChange + removeAttribute +
 openPopup — порядок P5). WorkspaceFacts-адаптер и все handler-
 швы ActionRecorder слоя 3 уже готовы.
+
+Слой 4 — spaces-семья: picker-handler (2026-12-21, INTEGRATION-36):
+Четыре публичных метода picker_actions — recalculate_dots Q2503
+(:2396), handle_panel_open Q2510 (:2501), handle_panel_close Q2509
+(:2489), open_theme_picker_for_workspace Q2506 (:2422). Все четыре
+PUBLIC — МАРШРУТ real-constructor (прецедент батч-32): plain-
+методы и свойства затеняются instance-assignment (createDot /
+initThemePicker / uninitThemePicker / updateCurrentWorkspace /
+onWorkspaceChange / panel), часы подделываются fake-timer-паттерном
+(shadow window.setTimeout + запись + ручной fire + restore),
+window.PanelMultiView ставится как bare identifier (ES-импорта нет,
+:385/:2426 — глобальное имя; подмена window-свойством СРАБОТАЛА —
+нога PO2 прошла с пустым errors-массивом). Геттер
+#editingWorkspaceId публичный — поле читается напрямую (свидетель
+P5-квирка).
+
+НАБЛЮДАЕМЫЕ: новый тип observable — Expected.delays (PanelTimer:
+задержка 200 VERBATIM, K_PANEL_OPEN_DELAY_MS; вызов отложенного
+callback-а — caller-side, записанное упрощение port-docs);
+render_actions — полный рендерер десяти вариантов Action (create_dot
+несёт GradientColor: c-юнион string=Css/array=Rgb через локальную
+структуру TraceGradientColor — порт serde-derive не несёт);
+field_final — свидетель P5. СВИДЕТЕЛИ ног: P5-квирк — id «»
+JS-FALSY, close-блок пропускается, поле ВЫЖИВАЕТ (наивный is_some()
+перезаписал бы его); P10 — пробельный id TRUTHY, блок срабатывает;
+P7 — пустой uuid НЕ фильтруется (запись берёт «» дословно); P2 —
+идентичность workspace в change-шве; порядок close — update(false)
+затем uninit затем setAttribute затем workspaceChanged; порядок
+open — state затем change затем removeAttribute затем openPopup
+(position «bottomleft topleft» VERBATIM). Девять трасс — ВСЕ
+oracle (ноги RD1/RD2 + PO1 + PC1-PC4 + PO2/PO3). БИН 118->127
+(+2 inline-теста: open-последовательность + P5-квирк).
+
+СЬЁТ: 11952/0 (+2 inline handler-теста к базе 11950 батч-35),
+bins 1432 (временный b36_report удалён до сьёта). cp 72.24%;
+queue md5 c711f489 — tool-managed регенерация audit (+72/-62 —
+inventory-перестроение строк equivalence-хелперов, статусы не
+тронуты: DONE 1469 / NS 1364 из 2833).
+
+ДОКУМЕНТЫ: EQUIVALENCE.md — раздел «Срез 10» + таблица 127 строк
+(построчная сверка capture с документом: 128/128 строк совпало —
+урок 24 в силе); README harness/record/ — пример handler-кита
+(spaces_picker_handlers.js: instance-моки + fake-timer +
+window.PanelMultiView). Shim-расширений не потребовалось — кит
+батч-35 достаточен.
+
+ГЕЙТЫ: первый quick-прогон поймал два момента — deepscan:
+запрещённый символ U+2261 (знак тождества) в новом doc-комментарии
+(перефраз: «missing counts as false»); clippy 194 против 192 —
+redundant_closure x2 (map_or: замыкание |id| Value::String(id)
+заменено function-item Value::String). DUP поймал дословный
+повтор md-строки в §4-записях (батчи 34 и 35: пара вошла в дерево
+записью батч-35, которая была написана после финального прогона
+чейна — чейн того батча пару не видел): строка батч-35
+перефразирована. УРОК 25: §4-запись ПИСАТЬ ДО финального прогона
+гейт-чейна — dup сверяет КАЖДУЮ неструктурную md-строку репо,
+урок 20 получает механическое принуждение.
+
+Дальше — INTEGRATION-37: остаток spaces-семьи (theme_values /
+toolbar-хвосты ZenGradientGenerator); затем — прочие §2-семьи
+(library/sections — 5 швов, library — 3) в порядке
+practical-кампейна.
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

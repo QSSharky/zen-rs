@@ -1,0 +1,21 @@
+{
+  "scenario": "spaces_handle_panel_close_defaults",
+  "port": "handle_panel_close",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2489 handlePanelClose (Q2509); the probe leg PC1 \u2014 the defaults: updated undefined (falsy \u2014 the update seam SKIPPED), the field null (the block SKIPPED): uninitThemePicker fires UNCONDITIONALLY (second statement, :2493)",
+  "facts": {},
+  "call": {
+    "updated": false,
+    "initial": null
+  },
+  "expected": {
+    "result": [
+      {
+        "action": "uninit_theme_picker"
+      }
+    ],
+    "field_final": {
+      "value": null
+    }
+  }
+}

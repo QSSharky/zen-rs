@@ -217,6 +217,16 @@ pub struct Expected {
     /// rides the wiring docs.
     #[serde(default)]
     pub field_final: Option<FieldFinal>,
+    /// The expected RECORDED timer delays (the PanelTimer domain —
+    /// INTEGRATION-36): the scheduled `setTimeout` delays the port
+    /// passed through the seam VERBATIM (the handle_panel_open
+    /// Q2510 observable — the callback firing is caller-side). The
+    /// adapter truncates the f64 delay to u64 (the trace delays are
+    /// integers — 200.0 is exact; the port-docs RECORDED
+    /// simplification); the wiring compares through the integer
+    /// lexical form (json_f64).
+    #[serde(default)]
+    pub delays: Option<Vec<f64>>,
 }
 
 /// The engine verdict for one scenario. The Divergence carries

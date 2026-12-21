@@ -1,0 +1,59 @@
+{
+  "scenario": "spaces_recalculate_dots_two",
+  "port": "recalculate_dots",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2396 recalculateDots (Q2503); the probe leg RD1 \u2014 the call-count 2, the ORDER preserved, the second argument VERBATIM true (the colors pass through unchanged \u2014 the JS camelCase record side maps to the port snake_case domain)",
+  "facts": {},
+  "call": {
+    "colors": [
+      {
+        "c": "red",
+        "is_primary": true,
+        "is_custom": false,
+        "algorithm": "linear",
+        "lightness": 50
+      },
+      {
+        "c": [
+          255,
+          0,
+          0
+        ],
+        "is_primary": false,
+        "is_custom": true,
+        "algorithm": "sine",
+        "lightness": 33.5
+      }
+    ]
+  },
+  "expected": {
+    "result": [
+      {
+        "action": "create_dot",
+        "color": {
+          "c": "red",
+          "is_primary": true,
+          "is_custom": false,
+          "algorithm": "linear",
+          "lightness": 50
+        },
+        "from_workspace": true
+      },
+      {
+        "action": "create_dot",
+        "color": {
+          "c": [
+            255,
+            0,
+            0
+          ],
+          "is_primary": false,
+          "is_custom": true,
+          "algorithm": "sine",
+          "lightness": 33.5
+        },
+        "from_workspace": true
+      }
+    ]
+  }
+}

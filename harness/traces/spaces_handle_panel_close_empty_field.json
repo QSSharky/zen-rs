@@ -1,0 +1,21 @@
+{
+  "scenario": "spaces_handle_panel_close_empty_field",
+  "port": "handle_panel_close",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2489 handlePanelClose (Q2509); the probe leg PC3 \u2014 the P5 QUIRK witness: the \"\" id is JS-FALSY \u2014 the block SKIPS and the field SURVIVES (the getter reads \"\" back; a naive is_some() would overwrite it \u2014 the B092 falsiness-at-the-CONSUMERS contract, this function IS such a consumer :2494)",
+  "facts": {},
+  "call": {
+    "updated": false,
+    "initial": ""
+  },
+  "expected": {
+    "result": [
+      {
+        "action": "uninit_theme_picker"
+      }
+    ],
+    "field_final": {
+      "value": ""
+    }
+  }
+}

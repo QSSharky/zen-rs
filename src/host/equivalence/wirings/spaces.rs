@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The SPACES family wirings — SIX slices of `ZenGradientGenerator.mjs`:
+//! The SPACES family wirings — SEVEN slices of `ZenGradientGenerator.mjs`:
 //! the colour-compositing slice (INTEGRATION-30): luminance Q2472,
 //! contrast_ratio Q2474, blend_colors Q2475, composite_over_underlay
 //! Q2456; the colour-conversions slice (INTEGRATION-31): the
@@ -34,9 +34,11 @@
 //! EXPLICITLY — null-vs-absent distinguished at the wrapper level)
 //! plus the workspace_being_edited `??`-chain LAZINESS witness (the
 //! seam-call count: a from_id HIT fires the active seam ZERO
-//! times). The HANDLER subset (handle_panel_open/close,
-//! recalculate_dots, open_theme_picker_for_workspace — the
-//! ActionRecorder observable sequences) follows as its own slice.
+//! times). The HANDLER subset lands with INTEGRATION-36:
+//! handle_panel_open Q2510 + handle_panel_close Q2509 +
+//! recalculate_dots Q2503 + open_theme_picker_for_workspace Q2506
+//! — the ActionRecorder observable sequences + the PanelTimer
+//! delays + the P5 falsiness quirk witness.
 //! The compositing + conversion + converter ports are PURE (every operand
 //! rides the call — no seam, no state read), so the seam-free wiring
 //! shape applies (the format_relative_time precedent). The
@@ -45,7 +47,9 @@
 //! #paintAlpha path — the oracle route stays closed; a fixture slice
 //! may follow).
 
-use crate::host::spaces::{Action, ActionRecorder, ColorFacts, MediaFacts, WorkspaceFacts};
+use crate::host::spaces::{
+    Action, ActionRecorder, ColorFacts, MediaFacts, PanelTimer, WorkspaceFacts,
+};
 use crate::zen::spaces::accent_color::{get_native_accent_color, resolve_system_accent_color};
 use crate::zen::spaces::color_compositing::{
     blend_colors, composite_over_underlay, contrast_ratio, luminance,
@@ -56,7 +60,9 @@ use crate::zen::spaces::color_conversions::{
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
 use crate::zen::spaces::media_queries::{is_mica, media_query, MediaQueryList};
 use crate::zen::spaces::picker_actions::{
-    editing_workspace_id, invalidate, invalidate_gradient_cache, workspace_being_edited,
+    editing_workspace_id, handle_panel_close, handle_panel_open, invalidate,
+    invalidate_gradient_cache, open_theme_picker_for_workspace, recalculate_dots,
+    workspace_being_edited,
 };
 use crate::zen::spaces::theme_structure::{color_to_rgb, GradientColor, GradientColorValue};
 use crate::zen::spaces::Workspace;
@@ -68,7 +74,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use super::{
     compare_result, json_f64, json_f64_array, merge_details, verdict, FieldFinal, TraceSpec,
-    Verdict,
+    Verdict, WorkspaceFact,
 };
 
 /// The trace-side shape of ONE gradient-colour entry (the B088
@@ -716,6 +722,274 @@ pub(in crate::host::equivalence) fn wire_invalidate_gradient_cache(spec: &TraceS
     ]))
 }
 
+/// The trace-shape gradient colour (the recalculate_dots call
+/// operand — INTEGRATION-36): the port's `GradientColor` in JSON
+/// form (the snake_case port domain; the `c` union rides the
+/// batch-33 TraceColorValue discrimination — string = Css, array =
+/// Rgb). The port struct carries NO serde derives (the lib-crate
+/// discipline) — the local entry converts.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TraceGradientColor {
+    /// The colour value union (string = Css, array = Rgb).
+    c: TraceColorValue,
+    /// The isPrimary flag (the find-predicate domain — missing
+    /// counts as false; the trace provides it EXPLICITLY).
+    is_primary: bool,
+    /// The isCustom flag (the getSingleRGBColor discriminator).
+    is_custom: bool,
+    /// The algorithm literal (the B095 schema-growth field).
+    algorithm: String,
+    /// The lightness number (the B095 schema-growth field).
+    lightness: f64,
+}
+
+impl TraceGradientColor {
+    /// The port-domain conversion.
+    fn to_port(&self) -> GradientColor {
+        GradientColor {
+            c: match &self.c {
+                TraceColorValue::Css(s) => GradientColorValue::Css(s.clone()),
+                TraceColorValue::Rgb(t) => GradientColorValue::Rgb(*t),
+            },
+            is_primary: self.is_primary,
+            is_custom: self.is_custom,
+            algorithm: self.algorithm.clone(),
+            lightness: self.lightness,
+        }
+    }
+}
+
+/// The GradientColor render (the Action::CreateDot observable —
+/// the snake_case port domain; the `c` union: string = Css, array =
+/// Rgb — the batch-33 discrimination mirrored; the lightness rides
+/// json_f64 — the integer lexical form).
+fn render_gradient_color(color: &GradientColor) -> Value {
+    let c = match &color.c {
+        GradientColorValue::Css(s) => Value::String(s.clone()),
+        GradientColorValue::Rgb(t) => json_f64_array(*t),
+    };
+    serde_json::json!({
+        "c": c,
+        "is_primary": color.is_primary,
+        "is_custom": color.is_custom,
+        "algorithm": color.algorithm,
+        "lightness": json_f64(color.lightness),
+    })
+}
+
+/// The recorded-sequence render (the ActionRecorder observable —
+/// the action ORDER + the VERBATIM args; INTEGRATION-36): every
+/// wired variant maps to its action name + args. The batch-35
+/// GradientCacheChanged leg keeps its own single-seam renderer
+/// (the notify uuids); this full renderer serves the HANDLER
+/// wires (a future family extends the match before its wires
+/// land — the marker text keeps the delta visible instead of
+/// crashing).
+fn render_actions(actions: &[Action]) -> Vec<Value> {
+    actions
+        .iter()
+        .map(|action| match action {
+            Action::CreateDot {
+                color,
+                from_workspace,
+            } => serde_json::json!({
+                "action": "create_dot",
+                "color": render_gradient_color(color),
+                "from_workspace": from_workspace,
+            }),
+            Action::InitThemePicker => serde_json::json!({
+                "action": "init_theme_picker"
+            }),
+            Action::UninitThemePicker => serde_json::json!({
+                "action": "uninit_theme_picker"
+            }),
+            Action::UpdateCurrentWorkspaceOpen => serde_json::json!({
+                "action": "update_current_workspace_open"
+            }),
+            Action::UpdateCurrentWorkspace { skip_save } => serde_json::json!({
+                "action": "update_current_workspace",
+                "skip_save": skip_save,
+            }),
+            Action::PanelSetAttribute { name, value } => serde_json::json!({
+                "action": "panel_set_attribute",
+                "name": name,
+                "value": value,
+            }),
+            Action::PanelRemoveAttribute { name } => serde_json::json!({
+                "action": "panel_remove_attribute",
+                "name": name,
+            }),
+            Action::OpenPopup { position } => serde_json::json!({
+                "action": "open_popup",
+                "position": position,
+            }),
+            Action::WorkspaceChanged { workspace } => serde_json::json!({
+                "action": "workspace_changed",
+                "workspace": render_workspace(workspace),
+            }),
+            Action::GradientCacheChanged { uuid } => serde_json::json!({
+                "action": "gradient_cache_changed",
+                "uuid": uuid,
+            }),
+        })
+        .collect()
+}
+
+/// The delays delta (None = match or not an observable — the
+/// PanelTimer domain; the adapter truncates the f64 delay to u64
+/// — the trace delays are integers, the comparison rides the
+/// integer lexical form via json_f64).
+fn delays_delta(expected: Option<&[f64]>, actual: &[u64]) -> Option<String> {
+    match expected {
+        None => None,
+        Some(exp)
+            if exp.len() == actual.len()
+                && exp
+                    .iter()
+                    .zip(actual)
+                    .all(|(e, a)| json_f64(*e) == serde_json::json!(*a)) =>
+        {
+            None
+        }
+        Some(exp) => Some(format!("delays: expected {exp:?} got {actual:?}")),
+    }
+}
+
+/// The recalculate_dots wiring (Q2503): the dot-list rebuild loop —
+/// `for (const color of colors) { this.createDot(color, true); }`
+/// — the call rides the colours (the port-domain form; the port
+/// PASSES them through unchanged — the shape is irrelevant to the
+/// loop), the observable is the recorded CreateDot SEQUENCE (the
+/// call-count + the ORDER + the VERBATIM `true` second argument —
+/// the B089 pin convention; the empty array → zero actions). The
+/// JS `for..of` THROWS on null/undefined (the recorded DIVERGENCE —
+/// the Rust slice seam collapses those to `&[]`; out of domain).
+pub(in crate::host::equivalence) fn wire_recalculate_dots(spec: &TraceSpec) -> Verdict {
+    let colors: Vec<TraceGradientColor> = serde_json::from_value(spec.call["colors"].clone())
+        .expect("the recalculate_dots trace carries the colors operand");
+    let recorder = ActionRecorder::new();
+    recalculate_dots(
+        &colors
+            .iter()
+            .map(TraceGradientColor::to_port)
+            .collect::<Vec<_>>(),
+        &recorder.create_dot_seam(),
+    );
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(render_actions(&recorder.actions())),
+    )]))
+}
+
+/// The handle_panel_open wiring (Q2510): `initThemePicker()`
+/// SYNCHRONOUSLY FIRST, then the timer registers with the VERBATIM
+/// delay 200 (K_PANEL_OPEN_DELAY_MS); `updateCurrentWorkspace` does
+/// NOT fire synchronously — only when the timer fires (the firing
+/// is caller-side — the port-docs contract). The observables: the
+/// recorded sequence ([init_theme_picker] ONLY — the deferred
+/// seam stays silent) + the recorded delays.
+pub(in crate::host::equivalence) fn wire_handle_panel_open(spec: &TraceSpec) -> Verdict {
+    let recorder = ActionRecorder::new();
+    let timer = PanelTimer::new();
+    handle_panel_open(
+        &recorder.init_theme_picker_seam(),
+        &recorder.update_open_seam(),
+        &timer.set_timeout_seam(),
+    );
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!(render_actions(&recorder.actions())),
+        ),
+        delays_delta(spec.expected.delays.as_deref(), &timer.scheduled()),
+    ]))
+}
+
+/// The handle_panel_close wiring (Q2509): the updated-truthy leg
+/// (`updateCurrentWorkspace(false)` — the `false` literal VERBATIM
+/// through the seam ARGS), the UNCONDITIONAL uninitThemePicker
+/// (second statement), then the JS-TRUTHINESS block on the
+/// editing-workspace id (null/"" falsy — the block SKIPPED and the
+/// field NOT overwritten — the P5 quirk; any non-empty string
+/// TRUTHY — the P10 whitespace pin): the null-write →
+/// setAttribute("hidepopovertail", "true") → getActiveWorkspace →
+/// onWorkspaceChange sequence. The call `updated` seeds the
+/// dynamic prop, `initial` seeds the caller-owned field. The
+/// observables: the recorded sequence (the ORDER + the VERBATIM
+/// literals) + the field_final (the P5 witness: "" SURVIVES — a
+/// naive is_some() would overwrite it) + the seam-call witness
+/// rides the sequence (the active seam fires INSIDE the block —
+/// its absence proves the skip).
+pub(in crate::host::equivalence) fn wire_handle_panel_close(spec: &TraceSpec) -> Verdict {
+    let updated: bool = serde_json::from_value(spec.call["updated"].clone())
+        .expect("the handle_panel_close trace carries the updated operand");
+    let initial: Option<String> = serde_json::from_value(spec.call["initial"].clone())
+        .expect("the handle_panel_close trace carries the initial operand");
+    let facts = workspace_facts_from_spec(spec);
+    let mut editing_workspace_id = initial;
+    let recorder = ActionRecorder::new();
+    handle_panel_close(
+        updated,
+        &mut editing_workspace_id,
+        &recorder.update_bool_seam(),
+        &recorder.uninit_theme_picker_seam(),
+        &recorder.panel_set_attribute_seam(),
+        &facts.active_direct_seam(),
+        &recorder.on_workspace_change_seam(),
+    );
+    let actual_field = editing_workspace_id.map_or(Value::Null, Value::String);
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!(render_actions(&recorder.actions())),
+        ),
+        field_final_delta(spec.expected.field_final.as_ref(), actual_field),
+    ]))
+}
+
+/// The open_theme_picker_for_workspace wiring (Q2506): the state
+/// write takes the uuid VERBATIM (the P1 "w-1" leg; the P7 empty
+/// uuid NOT filtered — Some("")), then the call ORDER state →
+/// change → removeAttribute → openPopup (the P5 pin); the position
+/// literal "bottomleft topleft" passes through the seam ARGS
+/// verbatim. The Workspace value rides the call (the uuid + the
+/// container_tab_id — the P8 ambient contract keeps the uuid a
+/// string: the Rust `Workspace.uuid: String` cannot represent the
+/// JS null, the write is always Some). The observables: the
+/// recorded sequence + the field_final (the written uuid).
+pub(in crate::host::equivalence) fn wire_open_theme_picker_for_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    // The WorkspaceFact reuse: the trace shape IS the port's
+    // Workspace in JSON form (uuid + container_tab_id — the
+    // identical domain; the call operand rides the same struct the
+    // facts domain uses).
+    let fact: WorkspaceFact = serde_json::from_value(spec.call["workspace"].clone())
+        .expect("the open_theme_picker_for_workspace trace carries the workspace operand");
+    let workspace = Workspace {
+        uuid: fact.uuid,
+        container_tab_id: fact.container_tab_id,
+    };
+    let mut editing_workspace_id = None;
+    let recorder = ActionRecorder::new();
+    open_theme_picker_for_workspace(
+        &mut editing_workspace_id,
+        &workspace,
+        &recorder.on_workspace_change_seam(),
+        &recorder.panel_remove_attribute_seam(),
+        &recorder.open_popup_seam(),
+    );
+    let actual_field = editing_workspace_id.map_or(Value::Null, Value::String);
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!(render_actions(&recorder.actions())),
+        ),
+        field_final_delta(spec.expected.field_final.as_ref(), actual_field),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
@@ -1001,5 +1275,50 @@ mod tests {
             detail.contains("field_final: expected"),
             "the delta: {detail}"
         );
+    }
+
+    #[test]
+    fn engine_spaces_handler_open_sequence_verdict() {
+        // The handle_panel_open leg shape (the Q2510 pin): the
+        // init seam fires SYNCHRONOUSLY, the timer registers the
+        // VERBATIM 200 delay, the update seam stays SILENT (the
+        // deferred firing is caller-side — the recorded sequence
+        // proves it mechanically).
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_handler_open",
+            "port": "handle_panel_open",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {},
+            "expected": {
+                "result": [{"action": "init_theme_picker"}],
+                "delays": [200.0]
+            }
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_spaces_handler_close_falsy_quirk_verdict() {
+        // The handle_panel_close P5 quirk witness: the "" id is
+        // JS-FALSY — the block SKIPS and the field SURVIVES (a
+        // naive is_some() would overwrite it); the recorded
+        // sequence carries ONLY the unconditional uninit.
+        let raw = serde_json::json!({
+            "scenario": "inline_spaces_handler_close_p5",
+            "port": "handle_panel_close",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"updated": false, "initial": ""},
+            "expected": {
+                "result": [{"action": "uninit_theme_picker"}],
+                "field_final": {"value": ""}
+            }
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
     }
 }

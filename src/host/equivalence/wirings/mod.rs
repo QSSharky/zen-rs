@@ -20,14 +20,15 @@ pub(super) use folders::{
 };
 pub(super) use spaces::{
     wire_blend_colors, wire_color_to_rgb, wire_composite_over_underlay, wire_contrast_ratio,
-    wire_editing_workspace_id, wire_get_native_accent_color, wire_hex_to_rgb, wire_hsb_to_rgb,
-    wire_invalidate, wire_invalidate_gradient_cache, wire_is_mica, wire_linear_to_srgb,
-    wire_luminance, wire_media_query, wire_oklab_to_rgb, wire_resolve_system_accent_color,
-    wire_rgb_to_oklab, wire_srgb_to_linear, wire_to_gamma, wire_to_linear,
-    wire_workspace_being_edited,
+    wire_editing_workspace_id, wire_get_native_accent_color, wire_handle_panel_close,
+    wire_handle_panel_open, wire_hex_to_rgb, wire_hsb_to_rgb, wire_invalidate,
+    wire_invalidate_gradient_cache, wire_is_mica, wire_linear_to_srgb, wire_luminance,
+    wire_media_query, wire_oklab_to_rgb, wire_open_theme_picker_for_workspace,
+    wire_recalculate_dots, wire_resolve_system_accent_color, wire_rgb_to_oklab,
+    wire_srgb_to_linear, wire_to_gamma, wire_to_linear, wire_workspace_being_edited,
 };
 
-pub(super) use super::{FieldFinal, TraceSpec, Verdict};
+pub(super) use super::{FieldFinal, TraceSpec, Verdict, WorkspaceFact};
 
 use serde_json::Value;
 

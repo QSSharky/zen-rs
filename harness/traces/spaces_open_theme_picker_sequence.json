@@ -1,0 +1,35 @@
+{
+  "scenario": "spaces_open_theme_picker_sequence",
+  "port": "open_theme_picker_for_workspace",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2422 openThemePickerForWorkspace (Q2506); the probe leg PO2 \u2014 the state write takes the uuid VERBATIM, the call ORDER state -> change -> removeAttribute -> openPopup (the P5 pin; the probe records the popup options VERBATIM: position \"bottomleft topleft\" + triggerEvent); the P2 identity: the change seam receives the SAME workspace; the field reads \"w-1\" back",
+  "facts": {},
+  "call": {
+    "workspace": {
+      "uuid": "w-1",
+      "container_tab_id": 3
+    }
+  },
+  "expected": {
+    "result": [
+      {
+        "action": "workspace_changed",
+        "workspace": {
+          "uuid": "w-1",
+          "container_tab_id": 3
+        }
+      },
+      {
+        "action": "panel_remove_attribute",
+        "name": "hidepopovertail"
+      },
+      {
+        "action": "open_popup",
+        "position": "bottomleft topleft"
+      }
+    ],
+    "field_final": {
+      "value": "w-1"
+    }
+  }
+}

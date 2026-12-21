@@ -1,0 +1,42 @@
+{
+  "scenario": "spaces_handle_panel_close_updated",
+  "port": "handle_panel_close",
+  "source": "oracle",
+  "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2489 handlePanelClose (Q2509); the probe leg PC2 \u2014 updated TRUE: updateCurrentWorkspace(false) \u2014 the false literal VERBATIM through the seam ARGS \u2014 then uninit, then the block (the field non-empty): the null-write -> setAttribute(\"hidepopovertail\", \"true\") -> getActiveWorkspace -> onWorkspaceChange sequence (the P6/P7 order); the field goes null; the AMBIENT CONTRACT: the active workspace EXISTS at panel-close",
+  "facts": {
+    "active_workspace": {
+      "uuid": "w-active",
+      "container_tab_id": 7
+    }
+  },
+  "call": {
+    "updated": true,
+    "initial": "uuid-1"
+  },
+  "expected": {
+    "result": [
+      {
+        "action": "update_current_workspace",
+        "skip_save": false
+      },
+      {
+        "action": "uninit_theme_picker"
+      },
+      {
+        "action": "panel_set_attribute",
+        "name": "hidepopovertail",
+        "value": "true"
+      },
+      {
+        "action": "workspace_changed",
+        "workspace": {
+          "uuid": "w-active",
+          "container_tab_id": 7
+        }
+      }
+    ],
+    "field_final": {
+      "value": null
+    }
+  }
+}
