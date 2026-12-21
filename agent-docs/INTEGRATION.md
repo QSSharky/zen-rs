@@ -462,6 +462,36 @@ container-шва = test-local collector (harness-роль)). Фиксы по
 перенумерации + шапка) — легитимный tool-вывод. md5 2b96c3a7
 (audit x2 стабилен). Suite ожидание: 11846/0, bins 1423.
 
+Слой 3 pref-группа 4 (2026-12-21, INTEGRATION-13):
+`src/host/pref_facts.rs` — Services.prefs boolean-домен:
+`PrefAmbient` = ОДИН RefCell-бандл (PrefState{values BTreeMap<
+String,bool>, actions Vec<PrefAction>} — INTEGRATION-9 judo;
+прецедент WidgetAmbient: set пишет таблицу LIVE + логирует).
+ФОРМЫ из call-site портов (урок INTEGRATION-6): get_bool_pref
+(&str)->bool (library/zen_library.rs:809/:792/:838, media.rs:64)
+— miss->false RECORDED (JS no-default-нога THROWS; порт-форма
+отвечает bool); get_bool_pref (&str,bool)->bool (media.rs:62
+enabled, :513) — miss->CALLER default (JS getBoolPref(name,
+default) семантика — default-аргумент на стороне ПОРТА);
+set_bool_pref (&str,bool) доминанта (zen_library.rs:77/:74/:37;
+'static-варианты :514/:210 — тот же домен) — запись LIVE (JS
+prefs Map семантика — последующий get HITS) + лог
+SetBoolPref{name,value} (name VERBATIM — ключевые литералы на
+стороне ПОРТА, напр. «zen.library.media.enabled»).
+Тесты: host_pref_facts_tests 6/6 (hit/miss, default-leg hit
+приоритет, live-write+лог, порядок, END-TO-END media round-trip
+probe E4 — enable->enabled над ТЕМ ЖЕ ключом, fresh ambient ->
+default false; clear) — 6/6 с первого прогона, E-фиксов не было.
+QUEUE: 0 флипов (DONE 1469); +15/-7 inventory (8 новых
+pref_facts-функций — все 8 имён проверены поштучно +
+перезамер body-sim трёх attribution-строк Q2201/Q2243/Q2250
+(0.15->0.16 / 0.24->0.30 / 0.08->0.11) — осцилляция УЖЕ
+ЗАПИСАННОГО домена (статус NOT_STARTED, attribution unconfirmed
+— не флип; класс Q2213 INTEGRATION-9) + шапка/счётчики) —
+легитимный tool-вывод. md5 42324a92 (audit x2 стабилен).
+Suite ожидание: 11852/0, bins 1424 (новый бин
+host_pref_facts_tests).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —
