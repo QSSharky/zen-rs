@@ -141,8 +141,20 @@ fn recorded_traces_all_match() {
     // Q1411/Q1412/Q1426 recorded (the b45 class reused); the
     // ties-up Math.round witness pulls 6.5 days into the WEEK
     // path; the expected side is verified against the
-    // ZenLibraryMediaPreview.mjs bodies and the port mirrors)
-    // + the oracle
+    // ZenLibraryMediaPreview.mjs bodies and the port mirrors);
+    // INTEGRATION-49: the widget slice A x27 fixture legs — the
+    // widget family: window Q1464 x1 + footButtons Q1465 x1 +
+    // isPrivate Q1461 x2 + downloadsListWrapper Q1466 x2 + parse
+    // Q1467 x2 + opensWhenDone Q1478 x3 + joinStatus Q1499 x3 +
+    // iconUrl Q1500 x3 + fileName Q1496 x3 + badgeDownload Q1485
+    // x4 + scheduleClose Q1469 x1 + onDownloadBatchStarting Q1487
+    // x2 (the result + `legs` observables — the thread-scoped
+    // cells carry the fn-pointer seam for joinStatus (the b45
+    // precedent); the marker discrepancies Q1115/Q1116/Q1121/
+    // Q1417/Q1437 vs QUEUE-canon Q1464/Q1465/Q1487/Q1478/Q1499
+    // recorded (the b45 class reused); the expected side is
+    // verified against the ZenLibraryWidget.sys.mjs bodies and
+    // the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -165,8 +177,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        382,
-        "the recorded slice covers three hundred eighty-two scenarios"
+        409,
+        "the recorded slice covers four hundred nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -189,7 +201,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 382; divergence 0; unsupported 0; total 382"),
+        report.contains("summary: match 409; divergence 0; unsupported 0; total 409"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -123,7 +123,11 @@ use wirings::{
     wire_utils_can_retry, wire_utils_content_type_of, wire_utils_download_string,
     wire_utils_extension_of, wire_utils_file_group_of, wire_utils_is_blocked,
     wire_utils_is_library_copy, wire_utils_join_download_status, wire_utils_media_kind_of,
-    wire_utils_speed_text, wire_utils_transfer_text, wire_workspace_being_edited,
+    wire_utils_speed_text, wire_utils_transfer_text, wire_widget_badge_download,
+    wire_widget_downloads_list_wrapper, wire_widget_file_name, wire_widget_foot_buttons,
+    wire_widget_icon_url, wire_widget_is_private, wire_widget_join_status,
+    wire_widget_on_download_batch_starting, wire_widget_opens_when_done, wire_widget_parse,
+    wire_widget_schedule_close, wire_widget_window, wire_workspace_being_edited,
 };
 
 /// Run ONE spec through the wiring registry (the port field keys
@@ -268,6 +272,18 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "utils_can_retry" => wire_utils_can_retry(spec),
         "utils_speed_text" => wire_utils_speed_text(spec),
         "utils_transfer_text" => wire_utils_transfer_text(spec),
+        "widget_window" => wire_widget_window(spec),
+        "widget_foot_buttons" => wire_widget_foot_buttons(spec),
+        "widget_is_private" => wire_widget_is_private(spec),
+        "widget_downloads_list_wrapper" => wire_widget_downloads_list_wrapper(spec),
+        "widget_parse" => wire_widget_parse(spec),
+        "widget_opens_when_done" => wire_widget_opens_when_done(spec),
+        "widget_join_status" => wire_widget_join_status(spec),
+        "widget_icon_url" => wire_widget_icon_url(spec),
+        "widget_file_name" => wire_widget_file_name(spec),
+        "widget_badge_download" => wire_widget_badge_download(spec),
+        "widget_schedule_close" => wire_widget_schedule_close(spec),
+        "widget_on_download_batch_starting" => wire_widget_on_download_batch_starting(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

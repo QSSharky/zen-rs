@@ -1,0 +1,14 @@
+{
+  "scenario": "widget_icon_url_unknown",
+  "port": "widget_icon_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:599-605 (Q1500); the empty-path leg \u2014 the VERBATIM fallback \u00abmoz-icon://.unknown?size=32\u00bb rides (the falsy-branch fold models as the empty-string test)",
+  "facts": {},
+  "call": {
+    "target_path": "",
+    "succeeded": false
+  },
+  "expected": {
+    "result": "moz-icon://.unknown?size=32"
+  }
+}

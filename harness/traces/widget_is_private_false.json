@@ -1,0 +1,16 @@
+{
+  "scenario": "widget_is_private_false",
+  "port": "widget_is_private",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:99-101 (Q1461); the FALSE leg \u2014 the forward answers the recorded fact",
+  "facts": {},
+  "call": {
+    "is_window_private": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "is_window_private"
+    ]
+  }
+}

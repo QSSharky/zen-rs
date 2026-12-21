@@ -1,0 +1,23 @@
+{
+  "scenario": "widget_badge_download_none_pending",
+  "port": "widget_badge_download",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:468-473 (Q1485); the none-pending leg \u2014 the findLast miss falls back to the LAST handle (the at(-1) branch); the full reverse walk rides the legs",
+  "facts": {},
+  "call": {
+    "handles": [
+      1,
+      2,
+      3
+    ],
+    "pending_handles": []
+  },
+  "expected": {
+    "result": 3,
+    "legs": [
+      "is_pending:3",
+      "is_pending:2",
+      "is_pending:1"
+    ]
+  }
+}

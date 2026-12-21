@@ -1,0 +1,16 @@
+{
+  "scenario": "widget_file_name_empty_path",
+  "port": "widget_file_name",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:570-574 (Q1496); the empty-path leg \u2014 the falsy branch SKIPS the seam (no legs) and the source url rides as the answer",
+  "facts": {},
+  "call": {
+    "target_path": "",
+    "source_url": "https://e.example/x",
+    "filename_answer": "unused"
+  },
+  "expected": {
+    "result": "https://e.example/x",
+    "legs": []
+  }
+}

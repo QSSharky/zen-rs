@@ -1,0 +1,14 @@
+{
+  "scenario": "widget_opens_when_done_no_request",
+  "port": "widget_opens_when_done",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:336-338 (Q1478; the FILE marker says Q1417 but the QUEUE canon says Q1478 \u2014 Q1417 is the media-preview \u00abopen\u00bb row; the recorded discrepancy class); the unrequested leg \u2014 the launch member rides FALSE through the fold",
+  "facts": {},
+  "call": {
+    "stopped": false,
+    "launch_when_succeeded": false
+  },
+  "expected": {
+    "result": false
+  }
+}

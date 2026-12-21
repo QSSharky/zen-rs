@@ -1,0 +1,16 @@
+{
+  "scenario": "widget_downloads_list_wrapper_miss",
+  "port": "widget_downloads_list_wrapper",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:131-135 (Q1466); the MISS leg \u2014 the null result forwards as None (the getElementById miss domain)",
+  "facts": {},
+  "call": {
+    "element_answer": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:TabsToolbar-customization-target"
+    ]
+  }
+}

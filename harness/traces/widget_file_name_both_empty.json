@@ -1,0 +1,16 @@
+{
+  "scenario": "widget_file_name_both_empty",
+  "port": "widget_file_name",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:570-574 (Q1496); the both-empty domain edge \u2014 the empty source url rides as the empty answer (no seam)",
+  "facts": {},
+  "call": {
+    "target_path": "",
+    "source_url": "",
+    "filename_answer": "unused"
+  },
+  "expected": {
+    "result": "",
+    "legs": []
+  }
+}

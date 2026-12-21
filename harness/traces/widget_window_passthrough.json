@@ -1,0 +1,13 @@
+{
+  "scenario": "widget_window_passthrough",
+  "port": "widget_window",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:123-125 (Q1464; the FILE marker says Q1115 but the QUEUE canon says Q1464 \u2014 the recorded discrepancy class (the b45 class reused)); the accessor folds the button carrier's documentGlobal member \u2014 the newtype projects as the bare number",
+  "facts": {},
+  "call": {
+    "document_global": 7
+  },
+  "expected": {
+    "result": 7
+  }
+}

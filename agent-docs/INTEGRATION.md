@@ -2428,9 +2428,82 @@ Deserialize — ручная сборка (прецедент batch-39 повт�
 host_equivalence_tests 382/382 match; deepscan
 docs+files+все-20-трасс — чист.
 
-Дальше — INTEGRATION-49: остаток widget.rs (21 юнит очереди —
-Q1460-Q1555; порт-файл 28 pub fn, часть несут чужие Q-id) —
-выбор слайса по скану швов.
+Слой 4 — widget-семья, слайс A (2026-12-21, INTEGRATION-49):
+первый слайс widget-семьи — НОВЫЙ wirings-файл widget.rs
+(конвенция ONE-wirings-file-per-family).
+
+СРЕЗ: хвост widget.rs выбран сканом; слайс A — двенадцать
+PURE/один-шов юнитов: Q1464 window + Q1465 footButtons +
+Q1461 isPrivate + Q1466 downloadsListWrapper + Q1467 parse +
+Q1478 opensWhenDone + Q1499 joinStatus + Q1500 iconUrl +
+Q1496 fileName + Q1485 badgeDownload + Q1469 scheduleClose +
+Q1487 onDownloadBatchStarting. ACTION-хвост (isFromLittleWindow
+Q1460 с семью швами + onCreated Q1504 / onDestroyed Q1505 /
+attachLibrary Q1506 / detachLibrary Q1507 / onDownloadChanged
+Q1490 / onDownloadRemoved Q1491 / onDownloadAdded Q1489 /
+updateBadgeShowing Q1486 / toggleOpenWhenDone Q1479 /
+previewUrl Q1497 / cancelDownload Q1477 + атрибуционная
+oddity onDownloadBatchEnded Q1488 — заметка :203 файла) —
+слайс B.
+
+КОД: wirings/widget.rs — НОВЫЙ файл семьи (doc + 12 wires;
+port-ключи widget_* — секционно-квалифицированный префикс —
+урок b45). Carrier-структуры строятся вручную (LibraryButton/
+LibraryList/DownloadOpenState/DownloadBatchState —
+Deserialize отсутствует, прецедент batch-39). Швы:
+is_private/downloads_list_wrapper/parse/file_name/
+badge_download/schedule_close — ЛОКАЛЬНЫЙ RefCell-лог
+(generic-форма — прецедент b47 ГЛАВНЫЙ ПРИЁМ); join_status —
+FN POINTER (форма carrier запрещает захват → thread-scoped
+JOIN_ANSWER/JOIN_LOG ячейки — прецедент b45 ПОВТОРНО).
+wirings/mod.rs — mod widget + реэкспорт 12 имён;
+equivalence/mod.rs — импорт + 12 dispatch-армов (146 всего).
+
+РАСХОЖДЕНИЯ ЗАПИСАНЫ: маркеры файла Q1115/Q1116/Q1121/
+Q1417/Q1437 против канона очереди Q1464/Q1465/Q1487/
+Q1478/Q1499 — заголовки несут старые позиции очереди (класс
+b45); коллизии Q1417/Q1437 с строками media-preview (Q1417
+«open» и Q1437 «reveal» — обе NOT_STARTED). Маркеры семи
+портов совпадают (Q1461/Q1466/Q1467/Q1469/Q1485/Q1496/
+Q1500).
+
+Оригиналы сверены (oracle-роль read-only): :99-101 + :123-129
++ :131-139 + :158-166 + :336-338 + :468-473 + :484-486 +
+:570-574 + :595-605 + CLOSE_DELAY_MS :28. Свидетели: архивы,
+форма шва B201, класс verbatim B227. Маршрут: hand-fixture —
+за Lit-элементом приватные #members, браузерная проба
+недостижима.
+
+Observable: результат плюс legs на швах (конвенция library-
+семьи ПОВТОРНО); PURE-порты несут результат один. Заслуживает
+внимания: findLast пикера бейджа СТОПИТСЯ на первом попадании
+обратного обхода — дивергенция трейса all-pending (три ноги
+вместо одной) поймана ЦЕЛЕВЫМ прогоном ДО вставки таблиц и
+исправлена в генераторе (урок b46 подтверждён); домен пустого
+handles — at(-1) даёт undefined и коалесцирует в null;
+краевые домены пустых parts и пустого markup — голый
+разделитель. Трассы: 27 hand-fixture; бин 382->409; пины
+обновлены — целевой прогон поймал одну дивергенцию ДО
+документов (после правки генератора: 2/2, 409/409 match).
+Сьёт: итог 11970/0 (+0 inline), число бинов 1432. cp —
+СВЕЖИЙ замер 80.19% (2129/2655; +13 уникальных имён —
+двенадцать wires + recorded_join_status; третья копия
+family-local pure_verdict уникального счёта не добавляет —
+счётчик имён HashSet). md5 очереди фиксируется прогоном
+аудита; статусы без движений (DONE 1469 / NS 1364 из 2833,
+ноль флипов).
+
+Гейты батча: quick, парный аудит A==B, сеть, дубли,
+оригиналы, зависимости, прогресс 80.19%; именной бин
+host_equivalence_tests 2/2; deepscan docs+files+все-27-
+трассам — чист.
+
+Дальше — INTEGRATION-50: widget-слайс B (ACTION-хвост —
+около 12 юнитов: семь швов isFromLittleWindow + on_created/
+on_destroyed/attach/detach/on_download_changed/removed/added/
+update_badge_showing/toggle_open_when_done/preview_url/
+cancel_download + атрибуционная oddity on_download_batch_ended
+Q1488 — заметка :203 файла).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

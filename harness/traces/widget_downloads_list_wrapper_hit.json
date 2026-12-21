@@ -1,0 +1,16 @@
+{
+  "scenario": "widget_downloads_list_wrapper_hit",
+  "port": "widget_downloads_list_wrapper",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:131-135 (Q1466); the HIT leg \u2014 the VERBATIM element id \u00abTabsToolbar-customization-target\u00bb rides the leg (the B227 witness class \u2014 the id reaches the seam)",
+  "facts": {},
+  "call": {
+    "element_answer": 42
+  },
+  "expected": {
+    "result": 42,
+    "legs": [
+      "get_element_by_id:TabsToolbar-customization-target"
+    ]
+  }
+}

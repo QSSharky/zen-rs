@@ -1,0 +1,14 @@
+{
+  "scenario": "widget_icon_url_progress",
+  "port": "widget_icon_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:599-605 (Q1500); the in-progress leg \u2014 the empty suffix branch rides (no state member)",
+  "facts": {},
+  "call": {
+    "target_path": "/home/u/x.zip",
+    "succeeded": false
+  },
+  "expected": {
+    "result": "moz-icon:///home/u/x.zip?size=32"
+  }
+}

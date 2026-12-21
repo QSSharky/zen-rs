@@ -1,0 +1,14 @@
+{
+  "scenario": "widget_opens_when_done_stopped",
+  "port": "widget_opens_when_done",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:336-338 (Q1478; the FILE marker says Q1417 but the QUEUE canon says Q1478 \u2014 Q1417 is the media-preview \u00abopen\u00bb row; the recorded discrepancy class); the stopped leg \u2014 the negation short-circuits the fold to FALSE",
+  "facts": {},
+  "call": {
+    "stopped": true,
+    "launch_when_succeeded": true
+  },
+  "expected": {
+    "result": false
+  }
+}

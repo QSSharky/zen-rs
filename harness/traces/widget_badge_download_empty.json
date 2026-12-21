@@ -1,0 +1,15 @@
+{
+  "scenario": "widget_badge_download_empty",
+  "port": "widget_badge_download",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:468-473 (Q1485); the EMPTY-handles domain edge \u2014 findLast misses and at(-1) on empty yields undefined (the coalescing answers null; no seam fires)",
+  "facts": {},
+  "call": {
+    "handles": [],
+    "pending_handles": []
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

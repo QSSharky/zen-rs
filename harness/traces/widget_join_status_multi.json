@@ -1,0 +1,20 @@
+{
+  "scenario": "widget_join_status_multi",
+  "port": "widget_join_status",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:595-597 (Q1499; the FILE marker says Q1437 but the QUEUE canon says Q1499 \u2014 Q1437 is the media-preview \u00abreveal\u00bb row; the recorded discrepancy class); the multi-part leg \u2014 the leg witnesses the parts sequence (the \u00aba|b\u00bb separator class)",
+  "facts": {},
+  "call": {
+    "parts": [
+      "download",
+      "failed"
+    ],
+    "join_answer": "Download failed"
+  },
+  "expected": {
+    "result": "Download failed",
+    "legs": [
+      "join_download_status:download|failed"
+    ]
+  }
+}

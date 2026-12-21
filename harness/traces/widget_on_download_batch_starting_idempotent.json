@@ -1,0 +1,15 @@
+{
+  "scenario": "widget_on_download_batch_starting_idempotent",
+  "port": "widget_on_download_batch_starting",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:484-486 (Q1487; the FILE marker says Q1121 but the QUEUE canon says Q1487 \u2014 the recorded discrepancy class); the idempotent leg \u2014 the repeat write rides the same true answer",
+  "facts": {},
+  "call": {
+    "in_batch": true
+  },
+  "expected": {
+    "result": {
+      "in_batch": true
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "scenario": "widget_schedule_close_once",
+  "port": "widget_schedule_close",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:158-166 (Q1469); the single-call leg \u2014 the clear-then-set order (clearTimeout BEFORE setTimeout) and the CLOSE_DELAY_MS constant 200 rides VERBATIM (the :28 constant \u2014 the leg witnesses the delay argument); the UNIT port answers null (the B177 D2 discipline)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "clear_timeout",
+      "set_timeout:200"
+    ]
+  }
+}

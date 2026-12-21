@@ -1,0 +1,24 @@
+{
+  "scenario": "widget_badge_download_middle_pending",
+  "port": "widget_badge_download",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:468-473 (Q1485); the middle-pending leg \u2014 the reverse walk stops at handle 2 (the findLast winner)",
+  "facts": {},
+  "call": {
+    "handles": [
+      1,
+      2,
+      3
+    ],
+    "pending_handles": [
+      2
+    ]
+  },
+  "expected": {
+    "result": 2,
+    "legs": [
+      "is_pending:3",
+      "is_pending:2"
+    ]
+  }
+}

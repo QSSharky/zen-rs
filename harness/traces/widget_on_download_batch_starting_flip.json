@@ -1,0 +1,15 @@
+{
+  "scenario": "widget_on_download_batch_starting_flip",
+  "port": "widget_on_download_batch_starting",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:484-486 (Q1487; the FILE marker says Q1121 but the QUEUE canon says Q1487 \u2014 the recorded discrepancy class); the flip leg \u2014 the batch flag writes true (the result projects as the state object)",
+  "facts": {},
+  "call": {
+    "in_batch": false
+  },
+  "expected": {
+    "result": {
+      "in_batch": true
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "widget_is_private_true",
+  "port": "widget_is_private",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:99-101 (Q1461); the TRUE leg \u2014 the lazy-module + window resolution is host-side (the seam IS the resolved bool \u2014 the B201 shape); the port forwards",
+  "facts": {},
+  "call": {
+    "is_window_private": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "is_window_private"
+    ]
+  }
+}

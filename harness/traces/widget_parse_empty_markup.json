@@ -1,0 +1,17 @@
+{
+  "scenario": "widget_parse_empty_markup",
+  "port": "widget_parse",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:137-139 (Q1467); the EMPTY-markup domain edge \u2014 the leg rides the bare separator (the honest rest-spread witness)",
+  "facts": {},
+  "call": {
+    "markup": "",
+    "parse_answer": 0
+  },
+  "expected": {
+    "result": 0,
+    "legs": [
+      "parse_xul_to_fragment:"
+    ]
+  }
+}

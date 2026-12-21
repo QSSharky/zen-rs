@@ -1,0 +1,17 @@
+{
+  "scenario": "widget_parse_fragment",
+  "port": "widget_parse",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:137-139 (Q1467); the fragment leg \u2014 the MozXULElement resolution is host-side; the leg witnesses the markup argument",
+  "facts": {},
+  "call": {
+    "markup": "<vbox/>",
+    "parse_answer": 5
+  },
+  "expected": {
+    "result": 5,
+    "legs": [
+      "parse_xul_to_fragment:<vbox/>"
+    ]
+  }
+}

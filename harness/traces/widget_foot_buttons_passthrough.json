@@ -1,0 +1,13 @@
+{
+  "scenario": "widget_foot_buttons_passthrough",
+  "port": "widget_foot_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:127-129 (Q1465; the FILE marker says Q1116 but the QUEUE canon says Q1465 \u2014 the recorded discrepancy class); the accessor folds the list carrier's parentElement member \u2014 the newtype projects as the bare number",
+  "facts": {},
+  "call": {
+    "parent_element": 9
+  },
+  "expected": {
+    "result": 9
+  }
+}

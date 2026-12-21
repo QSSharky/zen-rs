@@ -1,0 +1,14 @@
+{
+  "scenario": "widget_opens_when_done_running",
+  "port": "widget_opens_when_done",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:336-338 (Q1478; the FILE marker says Q1417 but the QUEUE canon says Q1478 \u2014 Q1417 is the media-preview \u00abopen\u00bb row; the recorded discrepancy class); the running+requested leg \u2014 !stopped && !!launchWhenSucceeded folds TRUE (the double negation on the launch member rides the bool domain)",
+  "facts": {},
+  "call": {
+    "stopped": false,
+    "launch_when_succeeded": true
+  },
+  "expected": {
+    "result": true
+  }
+}

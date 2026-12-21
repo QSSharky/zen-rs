@@ -759,6 +759,64 @@ hand-fixture — за Lit-элементом стоят приватные #memb
 
 Двадцать трасс — все hand-fixture; бин 362->382.
 
+## Срез 23 (INTEGRATION-49): widget-семья, слайс A — двенадцать портов widget.rs
+
+Первый слайс widget-семьи (НОВЫЙ wirings-файл widget.rs —
+конвенция ONE-wirings-file-per-family): двенадцать портов
+ZenLibraryWidget.sys.mjs — пара аксессоров (Q1464 window +
+Q1465 footButtons; маркеры файла Q1115/Q1116 против канона
+очереди Q1464/Q1465 — класс записанных расхождений b45
+ПОВТОРНО), частный ридер приватного окна (Q1461 isPrivate:
+lazy-модуль и разрешение окна — хост-сторона, шов отвечает
+разрешённый bool), геттер обёртки списка загрузок (Q1466:
+VERBATIM-идентификатор элемента
+«TabsToolbar-customization-target» едет в леге), разбор
+XUL-фрагмента (Q1467), свёртка open-state (Q1478
+opensWhenDone: маркер файла Q1417 против канона очереди
+Q1478 — Q1417 есть строка media-preview «open»; коллизия
+маркера записана), джойнер статусов (Q1499 joinStatus:
+маркер файла Q1437 против канона очереди Q1499 — Q1437 есть
+строка media-preview «reveal»; шов — FN POINTER (форма
+carrier запрещает захват — thread-scoped ячейки, прецедент
+b45 ПОВТОРНО)), форматтер иконок (Q1500 iconUrl: VERBATIM-
+литералы «moz-icon://.unknown?size=32» и «&state=normal»),
+пикер имени файла (Q1496 fileName: пустой путь пропускает
+шов — falsy-ветка), пикер бейджа (Q1485 badgeDownload:
+свёртка findLast-then-at(-1) — обратный обход с остановом на
+первом попадании), планировщик закрытия (Q1469 scheduleClose:
+порядок clear-then-set и константа CLOSE_DELAY_MS 200 едет
+VERBATIM из :28) и флип начала батча (Q1487: маркер файла
+Q1121 против канона очереди Q1487).
+
+Наблюдаемое: результат плюс legs на швах (конвенция
+library-семьи ПОВТОРНО); PURE-порты (window/foot_buttons/
+opens_when_done/icon_url/on_download_batch_starting) несут
+только результат. Маршрут: hand-fixture — за Lit-элементом
+стоят приватные #members, браузерная проба недостижима;
+ожидаемая сторона сверена с телами ZenLibraryWidget.sys.mjs
+(:99-101 + :123-129 + :131-139 + :158-166 + :336-338 +
+:468-473 + :484-486 + :570-574 + :595-605) и зеркалами
+портов. Свидетели: архивы, форма шва B201, класс verbatim
+B227.
+
+Расхождения записаны: маркеры файла Q1115/Q1116/Q1121/
+Q1417/Q1437 против канона очереди Q1464/Q1465/Q1487/
+Q1478/Q1499 — заголовки несут старые позиции очереди
+(класс b45); коллизии Q1417/Q1437 с строками media-preview
+(Q1417 «open» и Q1437 «reveal» — обе NOT_STARTED) записаны.
+Маркеры семи портов совпадают (Q1461/Q1466/Q1467/Q1469/
+Q1485/Q1496/Q1500).
+
+Заслуживает внимания: findLast пикера бейджа СТОПИТСЯ на
+первом попадании обратного обхода (трейс all-pending несёт
+одну ногу — дивергенция поймана целевым прогоном ДО
+вставки таблиц и исправлена в генераторе); домен пустого
+handles — at(-1) даёт undefined и коалесцирует в null;
+краевые домены пустых parts и пустого markup едут с голым
+разделителем (честные свидетели rest-spread).
+
+Двадцать семь трасс — все hand-fixture; бин 382->409.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
@@ -1143,5 +1201,32 @@ hand-fixture — за Lit-элементом стоят приватные #memb
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
+| widget_window_passthrough | widget_window | hand-fixture | match |
+| widget_foot_buttons_passthrough | widget_foot_buttons | hand-fixture | match |
+| widget_is_private_true | widget_is_private | hand-fixture | match |
+| widget_is_private_false | widget_is_private | hand-fixture | match |
+| widget_downloads_list_wrapper_hit | widget_downloads_list_wrapper | hand-fixture | match |
+| widget_downloads_list_wrapper_miss | widget_downloads_list_wrapper | hand-fixture | match |
+| widget_parse_fragment | widget_parse | hand-fixture | match |
+| widget_parse_empty_markup | widget_parse | hand-fixture | match |
+| widget_opens_when_done_running | widget_opens_when_done | hand-fixture | match |
+| widget_opens_when_done_stopped | widget_opens_when_done | hand-fixture | match |
+| widget_opens_when_done_no_request | widget_opens_when_done | hand-fixture | match |
+| widget_join_status_single | widget_join_status | hand-fixture | match |
+| widget_join_status_multi | widget_join_status | hand-fixture | match |
+| widget_join_status_empty | widget_join_status | hand-fixture | match |
+| widget_icon_url_unknown | widget_icon_url | hand-fixture | match |
+| widget_icon_url_normal | widget_icon_url | hand-fixture | match |
+| widget_icon_url_progress | widget_icon_url | hand-fixture | match |
+| widget_file_name_path | widget_file_name | hand-fixture | match |
+| widget_file_name_empty_path | widget_file_name | hand-fixture | match |
+| widget_file_name_both_empty | widget_file_name | hand-fixture | match |
+| widget_badge_download_last_pending | widget_badge_download | hand-fixture | match |
+| widget_badge_download_middle_pending | widget_badge_download | hand-fixture | match |
+| widget_badge_download_none_pending | widget_badge_download | hand-fixture | match |
+| widget_badge_download_empty | widget_badge_download | hand-fixture | match |
+| widget_schedule_close_once | widget_schedule_close | hand-fixture | match |
+| widget_on_download_batch_starting_flip | widget_on_download_batch_starting | hand-fixture | match |
+| widget_on_download_batch_starting_idempotent | widget_on_download_batch_starting | hand-fixture | match |
 
-summary: match 382; divergence 0; unsupported 0; total 382
+summary: match 409; divergence 0; unsupported 0; total 409

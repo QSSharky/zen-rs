@@ -1,0 +1,25 @@
+{
+  "scenario": "widget_badge_download_last_pending",
+  "port": "widget_badge_download",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:468-473 (Q1485); the all-pending leg \u2014 the REVERSE walk (the rev order witnesses the findLast semantics: the walk starts at the LAST handle and STOPS at the first hit \u2014 handle 3 answers immediately, one leg)",
+  "facts": {},
+  "call": {
+    "handles": [
+      1,
+      2,
+      3
+    ],
+    "pending_handles": [
+      1,
+      2,
+      3
+    ]
+  },
+  "expected": {
+    "result": 3,
+    "legs": [
+      "is_pending:3"
+    ]
+  }
+}

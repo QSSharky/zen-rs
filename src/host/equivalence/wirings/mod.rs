@@ -16,6 +16,7 @@ mod folders;
 mod library;
 mod library_sections;
 mod spaces;
+mod widget;
 
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,
@@ -71,6 +72,12 @@ pub(super) use spaces::{
     wire_rgb_to_oklab, wire_srgb_to_linear, wire_themed_colors, wire_to_gamma, wire_to_linear,
     wire_toolbar_modified_base, wire_toolbar_modified_base_raw, wire_underlay,
     wire_workspace_being_edited,
+};
+pub(super) use widget::{
+    wire_widget_badge_download, wire_widget_downloads_list_wrapper, wire_widget_file_name,
+    wire_widget_foot_buttons, wire_widget_icon_url, wire_widget_is_private,
+    wire_widget_join_status, wire_widget_on_download_batch_starting, wire_widget_opens_when_done,
+    wire_widget_parse, wire_widget_schedule_close, wire_widget_window,
 };
 
 pub(super) use super::{FieldFinal, TraceSpec, Verdict, WorkspaceFact};

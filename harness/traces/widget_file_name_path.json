@@ -1,0 +1,18 @@
+{
+  "scenario": "widget_file_name_path",
+  "port": "widget_file_name",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:570-574 (Q1496); the path leg \u2014 the PathUtils.filename resolution is host-side (the seam answers the basename); the leg witnesses the path argument",
+  "facts": {},
+  "call": {
+    "target_path": "/home/u/a.txt",
+    "source_url": "https://e.example/x",
+    "filename_answer": "a.txt"
+  },
+  "expected": {
+    "result": "a.txt",
+    "legs": [
+      "filename:/home/u/a.txt"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "widget_join_status_empty",
+  "port": "widget_join_status",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:595-597 (Q1499; the FILE marker says Q1437 but the QUEUE canon says Q1499 \u2014 Q1437 is the media-preview \u00abreveal\u00bb row; the recorded discrepancy class); the EMPTY-parts domain edge \u2014 the rest spread with no arguments rides the bare separator (the honest witness)",
+  "facts": {},
+  "call": {
+    "parts": [],
+    "join_answer": ""
+  },
+  "expected": {
+    "result": "",
+    "legs": [
+      "join_download_status:"
+    ]
+  }
+}

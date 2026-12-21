@@ -1,0 +1,14 @@
+{
+  "scenario": "widget_icon_url_normal",
+  "port": "widget_icon_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryWidget.sys.mjs:599-605 (Q1500); the succeeded leg \u2014 the VERBATIM suffix \u00ab&state=normal\u00bb rides the format string",
+  "facts": {},
+  "call": {
+    "target_path": "/home/u/x.zip",
+    "succeeded": true
+  },
+  "expected": {
+    "result": "moz-icon:///home/u/x.zip?size=32&state=normal"
+  }
+}
