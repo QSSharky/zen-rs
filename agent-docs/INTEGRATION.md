@@ -124,11 +124,11 @@ ActionRecorder::push и Q3068 Set <- migration_items.rs:211 `fn set` —
 (каскад -1/-2/-3); inference-заметки 13 (collision-ноты: clear×2 и пр.).
 В equivalence-отчёте (слой 4) эти 3 строки ЗАПИСАТЬ как host-adapter /
 coincidental-name matches — НЕ порты. Queue md5 5572684a (audit x2 стабилен).
-Backlog слоя 2 (непрерывно): welcome/migration/little_window/common/about (по 1);
-carrier-факты и BARE-флаги по модулям; clock self-reschedule-хендл
-(для time-ordered сценариев; panel-flow покрыт PanelTimer).
+Backlog слоя 2 (непрерывно): carrier-факты и BARE-флаги по модулям;
+clock self-reschedule-хендл (для time-ordered сценариев; panel-flow покрыт PanelTimer).
 Закрыто: spaces (INTEGRATION-3), library/sections (INTEGRATION-4),
-library (INTEGRATION-5), live_folders (INTEGRATION-6).
+library (INTEGRATION-5), live_folders (INTEGRATION-6), хвост каталога (INTEGRATION-7)
+— ВСЕ 21 файл &dyn Fn каталога §2 покрыт адаптерами.
 
 Слой 2 семья LIBRARY/SECTIONS (2026-12-21, INTEGRATION-4, непрерывный режим /goal):
 `src/host/library_sections.rs` — 17 `&dyn Fn` швов в 5 файлах секций
@@ -247,6 +247,38 @@ drift clear-кандидата (FolderAmbient::clear — единственны�
 (2) &mut self рекордеры фактов конфликтуют с живым швом (E0502) — записи
 собираются ДО создания швов; (3) E0599 — не мешать RefCell и plain
 стиль в одном типе.
+
+Слой 2 семья CATALOG TAIL (2026-12-21, INTEGRATION-7, непрерывный режим /goal):
+`src/host/tail_seams.rs` — хвост каталога §2: 5 файлов (welcome_ops.rs
+1 сайт, migration/utils.rs 2 сайта — children_of несёт семья 2 (B6),
+little_window/chrome.rs 1, common/emoji_ops.rs 2 (EmojiCallback-алиас),
+about/update_ops.rs 2); FACT-RESOLVER-паттерн (прецеденты семей 3-6):
+- A. `DispatchLog` — лог tail-dispatch: TailAction (Commit{page,content} —
+  welcome next DOUBLE ?. chain currentPage?.commit?.(content); Check /
+  StartDownload — about null-gates #updater?.check() / ?.allow();
+  EmojiSelect / EmojiResolve{emoji} — picker ?.-legs с RESOLVED-значением;
+  SetValue{url,store,name,value} — XULStore width→height loop-order);
+- B. `UrlFacts` — migration parse_url-резолвер (recorded (protocol, href)-
+  пары; miss И recorded-null -> None — normalize_url `?` skip-leg;
+  scheme-гейт rides PORT — VERBATIM IMPORTABLE_SCHEMES с двоеточиями
+  ["http:","https:","file:","ftp:"]).
+Тесты: host_tail_seams_tests 12 (witness-пины: next P3e/P6b (+1
+арифметика, negative-index -> None page, независимость двух ?.-legs),
+about null-gates, select_emoji :256-257/:259-261 + SVG-guard
+(chrome://-фильтр DROP, converter ONCE — P12-прецедент), little_window
+R2 (42.5->43, -2.5->-2 — асимметрия half-up toward +∞) + integral
+String() (no decimal point), migration P5/P11/CV5/CV6 + None-input
+нога; CROSS-FAMILY: семья-2 MigrationItems::convert_with + семья-7
+UrlFacts — convert Q1972 walker). 12/12 после одного фикса: CV5 —
+renamed появляется ТОЛЬКО как true (item.title != savedTitle -> ключ
+APPEARS; первичная expectation false — порт был прав, допущение нет).
+Pre-quick grep-пречек list-маркеров — новых doc-lint НЕТ (урок
+INTEGRATION-6 применён). Dup: facts_clear домен-префикс (прецедент
+INTEGRATION-6 — clear x2 в файле).
+QUEUE: 0 флипов (DONE 1469); inventory +9 host-функций tail_seams
+(2190->2204 occurrences, 1863->1871 unique) — легитимный tool-вывод.
+md5 b2832851 (audit x2 стабилен). ЗАКРЫТИЕ &dyn Fn КАТАЛОГА: все 21
+файл (6+5+3+2+1+1+1+1+1) покрыт адаптерами семей 3-7.
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
