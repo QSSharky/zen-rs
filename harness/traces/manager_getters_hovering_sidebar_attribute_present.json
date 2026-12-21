@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_hovering_sidebar_attribute_present",
+  "port": "manager_getters_hovering_sidebar",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:644-646 (Q2666 — the present attribute: the same leg; the read answers TRUE (probe P5a/P5b — the pure boolean))",
+  "facts": {},
+  "call": {
+    "has_attribute_answer": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "has_attribute:zen-has-implicit-hover"
+    ]
+  }
+}

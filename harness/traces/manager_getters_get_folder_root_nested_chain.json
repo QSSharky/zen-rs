@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_getters_get_folder_root_nested_chain",
+  "port": "manager_getters_get_folder_root",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:510-516 (Q2657 — the NESTED chain: 10 → 20 → 30; 30 has NO group → root 30; every hop fires the seam (the leg sequence pins the walk))",
+  "facts": {},
+  "call": {
+    "tab": 10,
+    "groups": {
+      "10": 20,
+      "20": 30,
+      "30": null
+    }
+  },
+  "expected": {
+    "result": 30,
+    "legs": [
+      "group_of:10",
+      "group_of:20",
+      "group_of:30"
+    ]
+  }
+}

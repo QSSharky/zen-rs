@@ -300,7 +300,17 @@ fn recorded_traces_all_match() {
     // null-active QUIRK pins the TOTAL None; Q2661 flush is
     // NOT_STARTED — outside the slice; the expected side is
     // verified against the ZenSpaceManager.mjs bodies and the
-    // port mirrors) + the oracle
+    // port mirrors) + the INTEGRATION-62 manager-getters
+    // fixture legs x14 — the ZenSpaceManager.mjs
+    // navigation/lifecycle cluster (get_folder_root x3 +
+    // initialize_workspace_navigation x1 + hovering_sidebar x2 +
+    // observer_function x1 + log x3 + initialize_empty_tab x4 —
+    // the navigation and observer legs fire bare in FIXED order;
+    // the console leg carries the joined payload; the
+    // addTrustedTab leg carries the url AND the six VERBATIM
+    // option values; the expected side is verified against the
+    // ZenSpaceManager.mjs bodies and the port mirrors) + the
+    // oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -323,8 +333,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        765,
-        "the recorded slice covers seven hundred sixty-five scenarios"
+        779,
+        "the recorded slice covers seven hundred seventy-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -347,7 +357,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 765; divergence 0; unsupported 0; total 765"),
+        report.contains("summary: match 779; divergence 0; unsupported 0; total 779"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -2146,6 +2146,221 @@ pub(in crate::host::equivalence) fn wire_manager_getters_session_restore_anchor(
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 4 (INTEGRATION-62):
+// --- the navigation/lifecycle cluster of the ZenSpaceManager.mjs
+// --- family — Q2657 getFolderRoot + Q2664 initializeWorkspace-
+// --- Navigation + Q2666 _hoveringSidebar + Q2633 observerFunction
+// --- + Q2635 log + Q2638 initializeEmptyTab. The slices 5+ stay
+// --- for the family tail (workspace-lookups / element creation /
+// --- the remaining ports). ---
+
+/// The Q2657 getFolderRoot wiring — the folder-group chain walk:
+/// `let root = tab?.group; while (root?.group) { root = root?.group; }
+/// return root || tab;`. The group seam answers from the RECORDED
+/// table (an UNRECORDED key converges to None — the adapter MISS
+/// domain, the Map.get undefined semantics — the library_sections
+/// precedent; the fixture records every queried handle); the leg
+/// carries the queried handle (the sequence pins the walk). The
+/// result: the root handle (the tab ITSELF when no group — the
+/// falsy-root fallback leg).
+pub(in crate::host::equivalence) fn wire_manager_getters_get_folder_root(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tab: u64 = serde_json::from_value(spec.call["tab"].clone())
+        .expect("the get_folder_root traces carry the tab handle");
+    let groups: std::collections::BTreeMap<String, Option<u64>> =
+        serde_json::from_value(spec.call["groups"].clone())
+            .expect("the get_folder_root traces carry the groups table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::get_folder_root(tab, |handle| {
+        legs.borrow_mut().push(format!("group_of:{handle}"));
+        groups.get(&handle.to_string()).and_then(|answer| *answer)
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2664 initializeWorkspaceNavigation wiring — the navigation
+/// bootstrap sequencer: TWO legs in FIXED order (probe P4a —
+/// setupAppCommandHandlers then setupSidebarHandlers); exactly two
+/// legs per call, NO guards (P4b). The method returns undefined →
+/// the wire compares null (the swipe_reset void precedent).
+/// Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_initialize_workspace_navigation(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::initialize_workspace_navigation(
+        || {
+            legs.borrow_mut()
+                .push(String::from("setup_app_command_handlers"));
+        },
+        || {
+            legs.borrow_mut()
+                .push(String::from("setup_sidebar_handlers"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2666 _hoveringSidebar wiring — the sidebar hover probe:
+/// `gNavToolbox.hasAttribute("zen-has-implicit-hover")`. The
+/// attribute-name literal is VERBATIM and lives IN the port — the
+/// seam receives it and the leg carries the forwarded name (the
+/// B115/B118 literal precedent); the read is a pure boolean
+/// (probe P5a/P5b). Result: the bool.
+pub(in crate::host::equivalence) fn wire_manager_getters_hovering_sidebar(
+    spec: &TraceSpec,
+) -> Verdict {
+    let has_attribute_answer: bool =
+        serde_json::from_value(spec.call["has_attribute_answer"].clone())
+            .expect("the hovering_sidebar traces carry the attribute answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::_hovering_sidebar(|name| {
+        legs.borrow_mut().push(format!("has_attribute:{name}"));
+        has_attribute_answer
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2633 observerFunction wiring — the bookmarks-update
+/// closure (registered for the «workspace-bookmarks-updated»
+/// observer topic — the registration rides host-side): the THREE
+/// steps in EXACT order — delete the cache, re-initialize the
+/// bookmarks, invalidate the containers (probe P1a/P1b); the
+/// async/await models as the sequential chain (the host owns the
+/// await). The closure returns undefined → null (void precedent).
+/// Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_observer_function(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::observer_function(
+        || {
+            legs.borrow_mut()
+                .push(String::from("delete_bookmarks_cache"));
+        },
+        || {
+            legs.borrow_mut()
+                .push(String::from("initialize_workspace_bookmarks"));
+        },
+        || {
+            legs.borrow_mut()
+                .push(String::from("invalidate_bookmark_containers"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2635 log wiring — the debug logger: the #canDebug guard;
+/// when enabled, console.debug fires with the VERBATIM prefix
+/// «[gZenWorkspaces]:» (trailing colon) followed by the SPREAD
+/// args in order (probe P2a-P2e: disabled → SILENCE — the absent
+/// leg is the witness; empty args → prefix only). The console is
+/// the host seam — the leg carries the joined payload (the «|»
+/// separator is the fixture convention — no «|» inside the
+/// fixture args). The method returns undefined → null. Result:
+/// null.
+pub(in crate::host::equivalence) fn wire_manager_getters_log(spec: &TraceSpec) -> Verdict {
+    let can_debug: bool = serde_json::from_value(spec.call["can_debug"].clone())
+        .expect("the manager_getters_log traces carry the debug fact");
+    let args: Vec<String> = serde_json::from_value(spec.call["args"].clone())
+        .expect("the manager_getters_log traces carry the args table");
+    let arg_refs: Vec<&str> = args.iter().map(String::as_str).collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::log(can_debug, &arg_refs, |payload| {
+        legs.borrow_mut()
+            .push(format!("console_debug:{}", payload.join("|")));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The local empty-tab candidate shape of the Q2638 wiring
+/// carrier — the port struct carries NO Deserialize derive (the
+/// port module is read-only); the wire parses the local pair and
+/// rebuilds the struct (missing keys are an ERROR — the fixture
+/// typo guard).
+#[derive(serde::Deserialize)]
+struct EmptyTabCandidatePair {
+    id: u64,
+    has_zen_empty_tab: bool,
+    pinned: bool,
+}
+
+/// The Q2638 initializeEmptyTab wiring — the scan for an existing
+/// session-store empty tab: the «zen-empty-tab» attribute gate +
+/// the !pinned gate (the && SHORT-CIRCUIT — a tab WITHOUT the
+/// attribute is NEVER consulted for pinned, probe I6) + the
+/// VERBATIM log «Found existing empty tab from session store!» +
+/// the FIRST match WINS (the loop RETURNS — the tabs after it are
+/// NOT visited, probe I7b); the CREATION fallback passes the url
+/// «about:blank» + the six VERBATIM options (the port BUILDS the
+/// object — the leg carries the url AND all six option values in
+/// port-build order — the B115/B118 literal precedent; the
+/// creation path does NOT log — probe I3b). The result: the
+/// CHOSEN tab identity (the found tab's id OR the addTrustedTab
+/// answer — both legs assign this._emptyTab host-side; the
+/// B386 data-first convention).
+pub(in crate::host::equivalence) fn wire_manager_getters_initialize_empty_tab(
+    spec: &TraceSpec,
+) -> Verdict {
+    let pairs: Vec<EmptyTabCandidatePair> = serde_json::from_value(spec.call["tabs"].clone())
+        .expect("the initialize_empty_tab traces carry the tabs table");
+    let tabs: Vec<manager_getters::EmptyTabCandidate> = pairs
+        .into_iter()
+        .map(|pair| manager_getters::EmptyTabCandidate {
+            id: pair.id,
+            has_zen_empty_tab: pair.has_zen_empty_tab,
+            pinned: pair.pinned,
+        })
+        .collect();
+    let created_tab: u64 = serde_json::from_value(spec.call["created_tab"].clone())
+        .expect("the initialize_empty_tab traces carry the created tab answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::initialize_empty_tab(
+        &tabs,
+        |message| {
+            legs.borrow_mut().push(format!("log:{message}"));
+        },
+        |url, options| {
+            legs.borrow_mut().push(format!(
+                "add_trusted_tab:{url}:{}:{}:{}:{}:{}:{}",
+                options.in_background,
+                options.user_context_id,
+                options.for_zen_empty_tab,
+                options.skip_animation,
+                options.skip_background_notify,
+                options.bulk_ordered_open,
+            ));
+            created_tab
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

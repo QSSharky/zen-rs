@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_getters_log_enabled_with_args",
+  "port": "manager_getters_log",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:219-224 (Q2635 — the enabled call: console.debug fires with the VERBATIM prefix «[gZenWorkspaces]:» (trailing colon) followed by the SPREAD args in order (probe P2b-P2d — the leg carries the joined payload; the «|» separator is the fixture convention — no «|» inside the args))",
+  "facts": {},
+  "call": {
+    "can_debug": true,
+    "args": [
+      "Found",
+      "existing"
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "console_debug:[gZenWorkspaces]:|Found|existing"
+    ]
+  }
+}

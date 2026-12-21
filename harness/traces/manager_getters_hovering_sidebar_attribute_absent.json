@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_hovering_sidebar_attribute_absent",
+  "port": "manager_getters_hovering_sidebar",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:644-646 (Q2666 — the absent attribute: the leg carries the VERBATIM «zen-has-implicit-hover» name (the literal pin — the B115/B118 precedent); the read answers FALSE)",
+  "facts": {},
+  "call": {
+    "has_attribute_answer": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "has_attribute:zen-has-implicit-hover"
+    ]
+  }
+}

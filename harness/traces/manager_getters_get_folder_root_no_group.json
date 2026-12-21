@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_get_folder_root_no_group",
+  "port": "manager_getters_get_folder_root",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:510-516 (Q2657 — the NO-GROUP tab: root stays nullish; the while NEVER enters; root || tab falls back to the tab ITSELF (10 — the falsy-root leg))",
+  "facts": {},
+  "call": {
+    "tab": 10,
+    "groups": {
+      "10": null
+    }
+  },
+  "expected": {
+    "result": 10,
+    "legs": [
+      "group_of:10"
+    ]
+  }
+}

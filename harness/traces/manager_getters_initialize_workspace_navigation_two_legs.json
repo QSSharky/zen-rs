@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_getters_initialize_workspace_navigation_two_legs",
+  "port": "manager_getters_initialize_workspace_navigation",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:624-627 (Q2664 — the navigation bootstrap: TWO legs in FIXED order — setupAppCommandHandlers then setupSidebarHandlers (probe P4a); exactly two legs per call, NO guards (P4b); the method returns undefined → null)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "setup_app_command_handlers",
+      "setup_sidebar_handlers"
+    ]
+  }
+}

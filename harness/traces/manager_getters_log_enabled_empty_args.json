@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_log_enabled_empty_args",
+  "port": "manager_getters_log",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:219-224 (Q2635 — the empty-args call: the prefix ONLY (probe P2e — the spread of zero args; the leg carries the bare prefix))",
+  "facts": {},
+  "call": {
+    "can_debug": true,
+    "args": []
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "console_debug:[gZenWorkspaces]:"
+    ]
+  }
+}

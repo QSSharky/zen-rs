@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_initialize_empty_tab_creation_fallback",
+  "port": "manager_getters_initialize_empty_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:276-293 (Q2638 — the CREATION fallback: no scan match → gBrowser.addTrustedTab(«about:blank», six VERBATIM options — the leg carries the url AND all six option values in port-build order); the creation path does NOT log (probe I3b — the absent log leg is the witness); the result IS the addTrustedTab answer (both legs assign this._emptyTab)",
+  "facts": {},
+  "call": {
+    "tabs": [],
+    "created_tab": 99
+  },
+  "expected": {
+    "result": 99,
+    "legs": [
+      "add_trusted_tab:about:blank:true:0:true:true:true:true"
+    ]
+  }
+}

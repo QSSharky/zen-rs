@@ -1428,6 +1428,51 @@ doc-комментариях портов. Прогон цели до докум
 
 Шестнадцать трасс — все hand-fixture; бин 749->765.
 
+## Срез 36 (INTEGRATION-62): manager_getters — слайс 4 семьи ZenSpaceManager.mjs (navigation/lifecycle-кластер)
+
+Слайс 4 семьи ZenSpaceManager.mjs — navigation/lifecycle-
+кластер: Q2657 getFolderRoot (:510-516) + Q2664
+initializeWorkspaceNavigation (:624-627) + Q2666
+_hoveringSidebar (:644-646) + Q2633 observerFunction (:183-187)
++ Q2635 log (:219-224) + Q2638 initializeEmptyTab (:276-293).
+Слайсы 5+ — хвост семьи (workspace-лупаки / element creation /
+остальные порты).
+
+Квирки записаны (НЕ починены): get_folder_root — цепочный
+обход group (root || tab — fallback на сам таб при falsy root;
+нога несёт запрошенный хендл — последовательность пинит обход);
+initialize_workspace_navigation — РОВНО две ноги в ФИКСИРОВАННОМ
+порядке, БЕЗ гейтов (P4a/P4b; void → null); _hovering_sidebar —
+литерал «zen-has-implicit-hover» VERBATIM живёт в порту, нога
+несёт форварднутое имя (B115/B118 прецедент); observer_function
+— ТРИ шага в ТОЧНОМ порядке (P1a/P1b; async/await смоделирован
+как последовательная цепь — await на хосте); log — префикс
+«[gZenWorkspaces]:» VERBATIM (хвостовое двоеточие) + spread в
+порядке (P2a-P2e: disabled → МОЛЧАНИЕ — отсутствие ноги
+свидетель; пустые аргументы — только префикс); console-нога
+несёт склеенный payload (разделитель «|» — конвенция фикстур);
+initialize_empty_tab — && -короткое замыкание (таб БЕЗ атрибута
+никогда не читается на pinned — I6), ПЕРВОЕ совпадение побеждает
+(цикл RETURNS — последующие таб-кандидаты не посещаются —
+I7b), литерал лога «Found existing empty tab from session
+store!» VERBATIM, creation-путь НЕ логирует (I3b), шесть
+опций addTrustedTab VERBATIM (нога несёт url и все шесть
+значений в порядке построения порта).
+
+Наблюдаемое: результат (u64-хендл / bool / null) + legs
+(navigation/observer-ноги босые в фиксированном порядке;
+атрибут-нога несёт VERBATIM имя; console-нога — склеенный
+payload; addTrustedTab-нога — url + шесть опций). Носители:
+EmptyTabCandidatePair-хелпер (порт read-only — Deserialize-
+derive отсутствует; отсутствующий ключ = ОШИБКА — typo guard);
+таблица groups — UNRECORDED-ключ конвергирует в None (домен
+промаха адаптера — прецедент library_sections). Маршрут:
+hand-fixture — свидетели: серии проб (P1-P2 / I1-I7 / P4-P5) в
+doc-комментариях портов; прогон цели ПЕРЕД документами —
+расхождений ноль (дисциплина b49): 779/779 match (2/2).
+
+Четырнадцать трасс — все hand-fixture; бин 765->779.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1567,10 +1612,24 @@ doc-комментариях портов. Прогон цели до докум
 | manager_getters_get_current_space_container_id_cache_miss | manager_getters_get_current_space_container_id | hand-fixture | match |
 | manager_getters_get_current_space_container_id_field_miss | manager_getters_get_current_space_container_id | hand-fixture | match |
 | manager_getters_get_current_space_container_id_full_chain | manager_getters_get_current_space_container_id | hand-fixture | match |
+| manager_getters_get_folder_root_group_hop | manager_getters_get_folder_root | hand-fixture | match |
+| manager_getters_get_folder_root_nested_chain | manager_getters_get_folder_root | hand-fixture | match |
+| manager_getters_get_folder_root_no_group | manager_getters_get_folder_root | hand-fixture | match |
 | manager_getters_get_session_restore_fragment_hit | manager_getters_get_session_restore_fragment | hand-fixture | match |
 | manager_getters_get_session_restore_fragment_miss | manager_getters_get_session_restore_fragment | hand-fixture | match |
+| manager_getters_hovering_sidebar_attribute_absent | manager_getters_hovering_sidebar | hand-fixture | match |
+| manager_getters_hovering_sidebar_attribute_present | manager_getters_hovering_sidebar | hand-fixture | match |
+| manager_getters_initialize_empty_tab_creation_fallback | manager_getters_initialize_empty_tab | hand-fixture | match |
+| manager_getters_initialize_empty_tab_first_match_wins | manager_getters_initialize_empty_tab | hand-fixture | match |
+| manager_getters_initialize_empty_tab_no_match_scan | manager_getters_initialize_empty_tab | hand-fixture | match |
+| manager_getters_initialize_empty_tab_pinned_skipped | manager_getters_initialize_empty_tab | hand-fixture | match |
+| manager_getters_initialize_workspace_navigation_two_legs | manager_getters_initialize_workspace_navigation | hand-fixture | match |
 | manager_getters_is_changing_workspace_false | manager_getters_is_changing_workspace | hand-fixture | match |
 | manager_getters_is_changing_workspace_true | manager_getters_is_changing_workspace | hand-fixture | match |
+| manager_getters_log_disabled_silence | manager_getters_log | hand-fixture | match |
+| manager_getters_log_enabled_empty_args | manager_getters_log | hand-fixture | match |
+| manager_getters_log_enabled_with_args | manager_getters_log | hand-fixture | match |
+| manager_getters_observer_function_chain_order | manager_getters_observer_function | hand-fixture | match |
 | manager_getters_pinned_tabs_container_active | manager_getters_pinned_tabs_container | hand-fixture | match |
 | manager_getters_pinned_tabs_container_active_null | manager_getters_pinned_tabs_container | hand-fixture | match |
 | manager_getters_pinned_tabs_container_fallback_disabled | manager_getters_pinned_tabs_container | hand-fixture | match |
@@ -2196,4 +2255,4 @@ doc-комментариях портов. Прогон цели до докум
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 765; divergence 0; unsupported 0; total 765
+summary: match 779; divergence 0; unsupported 0; total 779

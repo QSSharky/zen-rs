@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_observer_function_chain_order",
+  "port": "manager_getters_observer_function",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:183-187 (Q2633 — the bookmarks-update closure: the THREE steps in EXACT order — delete the cache, re-initialize the bookmarks, invalidate the containers (probe P1a/P1b); the async/await models as the sequential chain (the host owns the await); the closure returns undefined → null)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "delete_bookmarks_cache",
+      "initialize_workspace_bookmarks",
+      "invalidate_bookmark_containers"
+    ]
+  }
+}

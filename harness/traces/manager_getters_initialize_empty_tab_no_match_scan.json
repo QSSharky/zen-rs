@@ -1,0 +1,28 @@
+{
+  "scenario": "manager_getters_initialize_empty_tab_no_match_scan",
+  "port": "manager_getters_initialize_empty_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:276-293 (Q2638 — the NO-MATCH scan: tab 10 lacks the attribute (the && short-circuit — pinned NEVER read, I6); tab 11 HAS it BUT is pinned (the second operand blocks) → the scan ends WITHOUT a match → the creation fallback; the absent log leg (I3b))",
+  "facts": {},
+  "call": {
+    "tabs": [
+      {
+        "id": 10,
+        "has_zen_empty_tab": false,
+        "pinned": false
+      },
+      {
+        "id": 11,
+        "has_zen_empty_tab": true,
+        "pinned": true
+      }
+    ],
+    "created_tab": 98
+  },
+  "expected": {
+    "result": 98,
+    "legs": [
+      "add_trusted_tab:about:blank:true:0:true:true:true:true"
+    ]
+  }
+}

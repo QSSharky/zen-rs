@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_log_disabled_silence",
+  "port": "manager_getters_log",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:219-224 (Q2635 — the disabled guard: #canDebug false → SILENCE — the emit seam NEVER fires (probe P2a — the absent leg is the witness); the method returns undefined → null)",
+  "facts": {},
+  "call": {
+    "can_debug": false,
+    "args": [
+      "Found",
+      "existing"
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

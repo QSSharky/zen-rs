@@ -1,0 +1,33 @@
+{
+  "scenario": "manager_getters_initialize_empty_tab_first_match_wins",
+  "port": "manager_getters_initialize_empty_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:276-293 (Q2638 — the FIRST match WINS: tab 10 lacks the attribute (the && SHORT-CIRCUITS — pinned NEVER read for it, probe I6); tab 11 matches → the VERBATIM log + the loop RETURNS (tab 12 — the second attributed tab — is NEVER visited, probe I7b); the result IS the found tab's id)",
+  "facts": {},
+  "call": {
+    "tabs": [
+      {
+        "id": 10,
+        "has_zen_empty_tab": false,
+        "pinned": false
+      },
+      {
+        "id": 11,
+        "has_zen_empty_tab": true,
+        "pinned": false
+      },
+      {
+        "id": 12,
+        "has_zen_empty_tab": true,
+        "pinned": false
+      }
+    ],
+    "created_tab": 97
+  },
+  "expected": {
+    "result": 11,
+    "legs": [
+      "log:Found existing empty tab from session store!"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "scenario": "manager_getters_initialize_empty_tab_pinned_skipped",
+  "port": "manager_getters_initialize_empty_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:276-293 (Q2638 — the PINNED skip: tab 10 HAS the attribute BUT is pinned (the && second operand blocks — the pinned read DOES fire here, I6 contrast); the scan continues to tab 11 → the match; the result IS 11)",
+  "facts": {},
+  "call": {
+    "tabs": [
+      {
+        "id": 10,
+        "has_zen_empty_tab": true,
+        "pinned": true
+      },
+      {
+        "id": 11,
+        "has_zen_empty_tab": true,
+        "pinned": false
+      }
+    ],
+    "created_tab": 96
+  },
+  "expected": {
+    "result": 11,
+    "legs": [
+      "log:Found existing empty tab from session store!"
+    ]
+  }
+}

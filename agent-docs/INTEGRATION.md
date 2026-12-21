@@ -3141,6 +3141,49 @@ initialize_workspace_navigation Q2664 / _hovering_sidebar
 Q2666 / observer_function Q2633 / log Q2635 + Q2637/Q2638
 initializeEmptyTab и хвост).
 
+Слой 4 — слайс manager_getters 4 (2026-12-21, INTEGRATION-62):
+navigation/lifecycle-кластер семьи ZenSpaceManager.mjs — ШЕСТЬ
+портов (Q2657/Q2664/Q2666/Q2633/Q2635/Q2638; :510-516,
+:624-627, :644-646, :183-187, :219-224, :276-293); хвост семьи
+(53 порта: workspace-лупаки / element creation / остальные) —
+слайсы последующие. Wirings-файл spaces.rs (MANAGER-GETTERS
+слайс 4); четырнадцать трасс hand-fixture; бин 765->779;
+dispatch-арм 280.
+
+СРЕЗ: get_folder_root x3 — цепочный обход group (root || tab —
+fallback на сам таб при falsy root; нога несёт запрошенный
+хендл) + initialize_workspace_navigation x1 — РОВНО две ноги в
+фиксированном порядке без гейтов (P4a/P4b; void → null) +
+_hovering_sidebar x2 — литерал «zen-has-implicit-hover»
+VERBATIM в порту, нога несёт имя (B115/B118) +
+observer_function x1 — ТРИ шага в точном порядке (P1a/P1b;
+async/await как последовательная цепь) + log x3 — префикс
+«[gZenWorkspaces]:» VERBATIM + spread в порядке (P2a-P2e:
+disabled → молчание — отсутствие ноги свидетель; пустые
+аргументы — только префикс) + initialize_empty_tab x4 —
+&& -короткое замыкание (I6), первое совпадение побеждает
+(I7b), литерал лога VERBATIM, creation-путь не логирует
+(I3b), шесть опций addTrustedTab VERBATIM (нога несёт url и
+все шесть значений).
+
+Наблюдаемое: результат (u64-хендл/bool/null) + legs
+(navigation/observer-ноги босые в фиксированном порядке;
+console-нога — склеенный payload). Носители:
+EmptyTabCandidatePair-хелпер (порт read-only — typo guard);
+таблица groups — UNRECORDED-ключ конвергирует в None (домен
+промаха адаптера). Свидетели: серии проб (P1-P2 / I1-I7 /
+P4-P5) в doc-комментариях портов. Прогон цели ПЕРЕД
+документами: расхождений ноль (дисциплина b49) — 779/779
+match (2/2). Сьёт: 11970/0 — расхождений с b61 нет; бинов
+1432 (те же). cp — свежий замер 85.31% (2265 из
+2655; плюс 6 имён wires слайса). Очередь: DONE 1469 /
+NOT_STARTED 1364 — без движений (ноль флипов).
+
+Дальше — INTEGRATION-63: слайс 5 семьи ZenSpaceManager
+(workspace-лупаки manager_getters.rs: get_workspace_from_id
+Q2679 / resolve_workspace_from_clistring /
+get_workspaces_for_session_store и соседи).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —
