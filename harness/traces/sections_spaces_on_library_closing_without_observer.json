@@ -1,0 +1,26 @@
+{
+  "scenario": "sections_spaces_on_library_closing_without_observer",
+  "port": "spaces_section_on_library_closing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:226-235 (Q1722 — the observer OPTIONAL CHAIN: None → the disconnect leg SKIPPED — probe P3 witness)",
+  "facts": {},
+  "call": {
+    "observer": null,
+    "cards": [
+      10
+    ],
+    "tabs": {
+      "10": 60
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "clear_cards_in_view",
+      "query_selector:10:.zen-library-space-tabs",
+      "replace_children:60",
+      "reset_pending_spaces",
+      "clear_refresh_timer"
+    ]
+  }
+}

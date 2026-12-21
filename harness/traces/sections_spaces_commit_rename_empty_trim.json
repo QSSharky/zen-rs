@@ -1,0 +1,22 @@
+{
+  "scenario": "sections_spaces_commit_rename_empty_trim",
+  "port": "spaces_section_commit_rename",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:833-843 (Q1752 — the whitespace-only input trims to the EMPTY string: the truthiness short-circuit → the name is NOT read; the renaming clear is UNCONDITIONAL — probe P1)",
+  "facts": {},
+  "call": {
+    "workspace": 8,
+    "renaming": 8,
+    "uuid_answer": 8,
+    "input_value": "   ",
+    "name_answer": "Old"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "read_uuid:8:8",
+      "read_input_value",
+      "clear_renaming"
+    ]
+  }
+}

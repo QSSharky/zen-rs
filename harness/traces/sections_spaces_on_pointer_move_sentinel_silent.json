@@ -1,0 +1,15 @@
+{
+  "scenario": "sections_spaces_on_pointer_move_sentinel_silent",
+  "port": "spaces_section_on_pointer_move",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:882-888 (Q1757 — the STRICT -1 sentinel: ONLY -1 is silent — probe P2; the write + the delegation never run)",
+  "facts": {},
+  "call": {
+    "client_x": 300,
+    "drag_index": -1
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

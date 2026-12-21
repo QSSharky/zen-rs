@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_spaces_on_pointer_move_minus_two_runs",
+  "port": "spaces_section_on_pointer_move",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:882-888 (Q1757 — the sentinel corner: -2 RUNS (the strict compare catches ONLY -1) — probe P2 witness)",
+  "facts": {},
+  "call": {
+    "client_x": 250,
+    "drag_index": -2
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "write_last_pointer_x:250",
+      "update_drag"
+    ]
+  }
+}

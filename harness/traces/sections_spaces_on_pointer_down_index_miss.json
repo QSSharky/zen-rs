@@ -1,0 +1,53 @@
+{
+  "scenario": "sections_spaces_on_pointer_down_index_miss",
+  "port": "spaces_section_on_pointer_down",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:853-880 (Q1754 — the closest card EXISTS but is NOT in the cards list: the indexOf gives -1 and the FULL path still runs (the -1 sentinel passes ALL cards in the slot-centers filter — probe P1 miss-slots-all witness; center 10 + 20/2 = 20; slots 0 + 20/2 = 10, 40 + 20/2 = 50)",
+  "facts": {},
+  "call": {
+    "button": 0,
+    "client_x": 300,
+    "pointer_id": 7,
+    "cards": [
+      10,
+      11
+    ],
+    "closest": 99,
+    "scroll_left": 0,
+    "bounds": {
+      "99": [
+        10,
+        20
+      ],
+      "10": [
+        0,
+        20
+      ],
+      "11": [
+        40,
+        20
+      ]
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "closest_card:.zen-library-space",
+      "write_drag_index:-1",
+      "write_drop_index:-1",
+      "write_drag_start_x:300",
+      "write_last_pointer_x:300",
+      "read_scroll_left:0",
+      "write_drag_start_scroll:0",
+      "bounds_of:99",
+      "write_drag_center_x:20",
+      "bounds_of:10",
+      "bounds_of:11",
+      "write_slot_centers:10|50",
+      "set_card_attr:99:dragging:true",
+      "set_pointer_capture:7",
+      "prevent_default",
+      "auto_scroll"
+    ]
+  }
+}

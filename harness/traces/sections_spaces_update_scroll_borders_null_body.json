@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_spaces_update_scroll_borders_null_body",
+  "port": "spaces_section_update_scroll_borders",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:356-366 (Q1733 — the NULL body: the falsy guard answers SILENT — the metrics are NOT read — probe P5)",
+  "facts": {},
+  "call": {
+    "body": null,
+    "metrics": [
+      102,
+      2,
+      5
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

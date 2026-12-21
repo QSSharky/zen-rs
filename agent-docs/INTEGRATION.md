@@ -2828,6 +2828,68 @@ B218 — вероятно два слайса); затем DragAndDrop (2 DONE);
 проверить покрытие add_swipe.rs (Q1349/Q1369) семьёй
 spaces.
 
+Слой 4 — SpacesSection, слайс B (2026-12-21, INTEGRATION-55):
+вторая половина семьи ZenLibrarySpacesSection — пятнадцать
+тяжёлых портов кластеров B213-B216; wirings-файл тот же
+library_sections.rs; пятьдесят шесть трасс hand-fixture;
+бин 585->641; dispatch-арм 235.
+
+СРЕЗ: пара tab-landing + хук закрытия + key-обработчик
+(beginTabLanding Q1745 — пятиногой порядок, ?-пропагация
+короткозамыкает + copyForTab Q1746 — вложенный цикл, первое
+совпадение побеждает + onLibraryClosing Q1722 —
+optional-chain обсервера + onRenameKeyDown Q1753 — строгие
+ключи, иной ключ молчит) + семья rename/drag/metrics
+(commitRename Q1752 — guard-first, очистка БЕЗУСЛОВНО, trim
+на стороне порта + onPointerMove Q1757 — строгий сентинел -1
++ plusButtonWidth Q1766 — оба запроса ДО guard, два
+fallback + cardsWidth Q1731 — padding-нога ДО empty-guard +
+updateScrollBorders Q1733 — falsy-body guard, top-тогл
+первый) + пара lifecycle/drag (updated Q1719 — activeCards
+ВНУТРИ fillStrips, проверка has() первой + updateDrag Q1758 —
+счёт СЛОТЫ ЛЕВЕЕ центра, равный индекс молчит) +
+drag-pointer семья (onPointerDown Q1754 — button-guard,
+null-card STOP после семи ног + autoScroll Q1759 — clamp
+capture: частичный стреляет, полный молчит + shiftCards
+Q1760 — пара -1/-1 снимает ВСЕ + onPointerUp Q1762 —
+cancelAnimationFrame БЕЗУСЛОВНО, await-точки линеаризованы
+швами). Оставшиеся восемь портов (B217 width/sizing + B218
+fill-пайплайн) — слайс C следующего батча.
+
+УРОК (b49-дисциплина — ПЯТЬ дивергенций первого прохода,
+сторона фикстуры, НЕ порт): (1-2) edge-трассы autoScroll
+ожидали молчания updateDrag — перепутана семантика ре-чтения
+(after != before = позиция ИЗМЕНИЛАСЬ → нога стреляет);
+(3-5) три трассы updateDrag инвертировали счёт слотов (по
+ошибке считались СЛОТЫ ПРАВЕЕ центра вместо ЛЕВЕЕ — строгий
+compare centerX > center). Порт прав во всех пяти; после
+правки добавлены два сценария на исправленные углы (полный
+clamp — молчание + shift_left) — 641/641 match. ПРАВИЛО:
+счёт «сколько слотов пройдено» (centerX > center) — это
+СЛОТЫ ЛЕВЕЕ (меньше центра), не правее; ре-чтение scrollLeft
+сравнивается с ПЕРВОНАЧАЛЬНЫМ before, а не со значением
+записи.
+
+Оригиналы сверены (oracle-роль read-only): :201-214 +
+:226-235 + :334-344 + :356-366 + :717-737 + :833-851 +
+:853-880 + :882-901 + :903-923 + :925-939 + :941-967 +
+:1085-1094. Свидетели: пробы P1-P4 порт-батча B213-B216
+(несут doc-комментарии портов). Целевой прогон: пять
+дивергенций первого прохода (фикстуры — исправлены), после
+правки — ноль (2/2, 641/641 match). Сьёт: итог
+11970/0 — дельта 0 к b54; бинов 1432. cp — свежий замер:
+83.62% (2220 из 2655; плюс 15 уникальных wires-имён
+слайса). Очередь без флипов: DONE 1469, NOT_STARTED 1364,
+всего 2833.
+
+Дальше — INTEGRATION-56: SpacesSection слайс C — восемь
+портов (width-квартет B217: updateLibraryWidth Q1727 +
+markResizing Q1728 + done Q1729 + onEnd Q1730 + fill-
+пайплайн B218: fillGroups Q1737 + rowPositions Q1738 +
+animateRows Q1739 + copyFolderIcon Q1742); затем
+DragAndDrop (2 DONE); проверить покрытие add_swipe.rs
+(Q1349/Q1369) семьёй spaces.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

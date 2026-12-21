@@ -1,0 +1,38 @@
+{
+  "scenario": "sections_spaces_copy_for_tab_second_card",
+  "port": "spaces_section_copy_for_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:728-737 (Q1746 — the match sits in the SECOND card: the outer loop advances past card 10's copies — probe P2 witness)",
+  "facts": {},
+  "call": {
+    "cards": [
+      10,
+      11
+    ],
+    "tab": 100,
+    "copies": {
+      "10": [
+        20,
+        21
+      ],
+      "11": [
+        30
+      ]
+    },
+    "real_elements": {
+      "20": 999,
+      "21": 988,
+      "30": 100
+    }
+  },
+  "expected": {
+    "result": 30,
+    "legs": [
+      "query_selector_all:10:.zen-library-space-tabs tab",
+      "real_element_for:20",
+      "real_element_for:21",
+      "query_selector_all:11:.zen-library-space-tabs tab",
+      "real_element_for:30"
+    ]
+  }
+}

@@ -227,7 +227,21 @@ fn recorded_traces_all_match() {
     // Q1736 vs the QUEUE canon Q1720/Q1743/Q1744/Q1767 — the
     // recorded b45 class; the expected side is verified against
     // the ZenLibrarySpacesSection.mjs bodies and the port
-    // mirrors) + the oracle
+    // mirrors);
+    // INTEGRATION-55: the SpacesSection slice B
+    // x56 fixture legs — the heavy half of the spaces section:
+    // beginTabLanding Q1745 x4 + copyForTab Q1746 x3 +
+    // onLibraryClosing Q1722 x3 + onRenameKeyDown Q1753 x3 +
+    // commitRename Q1752 x4 + onPointerMove Q1757 x3 +
+    // plusButtonWidth Q1766 x4 + cardsWidth Q1731 x3 +
+    // updateScrollBorders Q1733 x4 + updated Q1719 x4 +
+    // updateDrag Q1758 x4 + onPointerDown Q1754 x4 +
+    // autoScroll Q1759 x6 + shiftCards Q1760 x3 + onPointerUp
+    // Q1762 x4 (the result + `legs` observables — the f64 legs
+    // take the Rust Display form, the integral values never
+    // carry the .0 tail — the JS toString corner; the expected
+    // side is verified against the ZenLibrarySpacesSection.mjs
+    // bodies and the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -250,8 +264,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        585,
-        "the recorded slice covers five hundred eighty-five scenarios"
+        641,
+        "the recorded slice covers six hundred forty-one scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -274,7 +288,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 585; divergence 0; unsupported 0; total 585"),
+        report.contains("summary: match 641; divergence 0; unsupported 0; total 641"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,26 @@
+{
+  "scenario": "sections_spaces_begin_tab_landing_full",
+  "port": "spaces_section_begin_tab_landing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:717-726 (Q1745 — the full path: the landing flag + the refresh delegation + the copy lookup + the connected guard + the rect truthiness — all legs fire; the copy handle answers)",
+  "facts": {},
+  "call": {
+    "tab": 100,
+    "copy_answer": 200,
+    "connected": true,
+    "rect": [
+      120,
+      40
+    ]
+  },
+  "expected": {
+    "result": 200,
+    "legs": [
+      "set_landing:true",
+      "refresh_strips_now",
+      "copy_for_tab:100",
+      "is_connected:200",
+      "get_bounding_rect:200"
+    ]
+  }
+}

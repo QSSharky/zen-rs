@@ -1,0 +1,14 @@
+{
+  "scenario": "sections_spaces_on_rename_key_down_other_silent",
+  "port": "spaces_section_on_rename_key_down",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:845-851 (Q1753 — ANY other key → SILENT: neither the commit NOR the clear leg runs — probe P4)",
+  "facts": {},
+  "call": {
+    "key": "Tab"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

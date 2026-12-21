@@ -1,0 +1,32 @@
+{
+  "scenario": "sections_spaces_auto_scroll_left_edge_clamped",
+  "port": "spaces_section_auto_scroll",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:903-923 (Q1759 — the PARTIAL clamp: the scrollLeft write 5 - 12 = -7 clamps to 0 — the re-read DIFFERS from the write → the updateDrag leg fires (probe P2 clamp witness))",
+  "facts": {},
+  "call": {
+    "drag_index": 2,
+    "last_pointer_x": 10,
+    "list": 10,
+    "rect": [
+      0,
+      500
+    ],
+    "scroll_lefts": [
+      5,
+      0
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_list:.zen-library-spaces",
+      "bounds_of:10",
+      "read_scroll_left:5",
+      "write_scroll_left:-7",
+      "read_scroll_left:0",
+      "update_drag",
+      "schedule_frame"
+    ]
+  }
+}

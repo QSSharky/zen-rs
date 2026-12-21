@@ -1,0 +1,36 @@
+{
+  "scenario": "sections_spaces_on_pointer_up_cancel_type",
+  "port": "spaces_section_on_pointer_up",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:941-967 (Q1762 — the «pointercancel» type: the moved short-circuit fails at the event-type compare → NO reorder, NO await_update (the indices differ but the type silences the move — probe P4))",
+  "facts": {},
+  "call": {
+    "drag_index": 0,
+    "drop_index": 2,
+    "pointer_id": 7,
+    "event_type": "pointercancel",
+    "workspace_uuid": 8,
+    "scroll_frame": 90,
+    "cards": [
+      10
+    ],
+    "list": 15
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "release_pointer_capture:7",
+      "cancel_frame:90",
+      "write_scroll_frame_null",
+      "write_drag_index:-1",
+      "write_drop_index:-1",
+      "query_list:.zen-library-spaces",
+      "set_list_attr:15:no-transition:true",
+      "remove_card_attr:10:dragging",
+      "remove_card_attr:10:shift",
+      "write_card_translate:10:",
+      "await_frame",
+      "remove_list_attr:15:no-transition"
+    ]
+  }
+}

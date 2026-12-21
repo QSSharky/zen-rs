@@ -1,0 +1,25 @@
+{
+  "scenario": "sections_spaces_begin_tab_landing_not_connected",
+  "port": "spaces_section_begin_tab_landing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:717-726 (Q1745 — the copy found but NOT connected: the guard answers null BEFORE the rect read — probe P1)",
+  "facts": {},
+  "call": {
+    "tab": 100,
+    "copy_answer": 200,
+    "connected": false,
+    "rect": [
+      120,
+      40
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_landing:true",
+      "refresh_strips_now",
+      "copy_for_tab:100",
+      "is_connected:200"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "scenario": "sections_spaces_on_pointer_up_moved",
+  "port": "spaces_section_on_pointer_up",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:941-967 (Q1762 — the MOVED path (drop 2 != drag 0 + the «pointerup» type): the capture release + the UNCONDITIONAL cancelAnimationFrame + the frame-null write + the -1 resets + the «no-transition» attr + the reorder → await branch + the per-card 3-leg cleanup + the rAF-promise await + the attr removal — 17 legs — probe P4 witness; the literals «no-transition» / «dragging» / «shift» VERBATIM)",
+  "facts": {},
+  "call": {
+    "drag_index": 0,
+    "drop_index": 2,
+    "pointer_id": 7,
+    "event_type": "pointerup",
+    "workspace_uuid": 8,
+    "scroll_frame": 90,
+    "cards": [
+      10,
+      11
+    ],
+    "list": 15
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "release_pointer_capture:7",
+      "cancel_frame:90",
+      "write_scroll_frame_null",
+      "write_drag_index:-1",
+      "write_drop_index:-1",
+      "query_list:.zen-library-spaces",
+      "set_list_attr:15:no-transition:true",
+      "reorder_workspace:8:2",
+      "await_update",
+      "remove_card_attr:10:dragging",
+      "remove_card_attr:10:shift",
+      "write_card_translate:10:",
+      "remove_card_attr:11:dragging",
+      "remove_card_attr:11:shift",
+      "write_card_translate:11:",
+      "await_frame",
+      "remove_list_attr:15:no-transition"
+    ]
+  }
+}

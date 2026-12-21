@@ -1,0 +1,35 @@
+{
+  "scenario": "sections_spaces_cards_width_multi",
+  "port": "spaces_section_cards_width",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:334-344 (Q1731 — the multi-card sum: left(last) + width(last) - left(first) + padding (200 + 80 - 10 + 10 = 280); the left-to-right order is the probe P4 order witness)",
+  "facts": {},
+  "call": {
+    "list": 10,
+    "cards": [
+      20,
+      21,
+      22
+    ],
+    "padding": [
+      4,
+      6
+    ],
+    "offset_lefts": {
+      "22": 200,
+      "20": 10
+    },
+    "offset_widths": {
+      "22": 80
+    }
+  },
+  "expected": {
+    "result": 280,
+    "legs": [
+      "get_padding:10",
+      "offset_left:22",
+      "offset_width:22",
+      "offset_left:20"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "scenario": "sections_spaces_updated_renaming_not_changed",
+  "port": "spaces_section_updated",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:201-214 (Q1719 — the renaming property did NOT change: the has() check fails FIRST → the input branch never runs)",
+  "facts": {},
+  "call": {
+    "active_cards": [
+      7
+    ],
+    "cards": [
+      10
+    ],
+    "bodies": {
+      "10": 40
+    },
+    "renaming_changed": false,
+    "renaming": null,
+    "input": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "super_updated",
+      "active_cards",
+      "fill_strips:false:null:7",
+      "watch_cards",
+      "update_library_width",
+      "query_body:10:.zen-library-space-body",
+      "update_scroll_borders:40"
+    ]
+  }
+}

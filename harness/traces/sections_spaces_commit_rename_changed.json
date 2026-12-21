@@ -1,0 +1,25 @@
+{
+  "scenario": "sections_spaces_commit_rename_changed",
+  "port": "spaces_section_commit_rename",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:833-843 (Q1752 — the trimmed name DIFFERS: the write → save pair runs (the trim is PORT-side: the raw «  New Name  » arrives, the trimmed «New Name» rides the write leg)",
+  "facts": {},
+  "call": {
+    "workspace": 8,
+    "renaming": 8,
+    "uuid_answer": 8,
+    "input_value": "  New Name  ",
+    "name_answer": "Old"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "read_uuid:8:8",
+      "read_input_value",
+      "clear_renaming",
+      "read_name:8:Old",
+      "write_name:8:New Name",
+      "save_workspace:8"
+    ]
+  }
+}

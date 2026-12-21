@@ -1,0 +1,24 @@
+{
+  "scenario": "sections_spaces_plus_button_width_full",
+  "port": "spaces_section_plus_button_width",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:1085-1094 (Q1766 — the full path: the bounds width + the column gap sum (120 + 8 = 128); the bounds read runs on the BUTTON, the gap read on the LIST)",
+  "facts": {},
+  "call": {
+    "selector_answers": [
+      10,
+      11
+    ],
+    "width": 120,
+    "gap": 8
+  },
+  "expected": {
+    "result": 128,
+    "legs": [
+      "query_selector:.zen-library-spaces",
+      "query_selector:.zen-swipe-add-space-container",
+      "get_bounds_width:11",
+      "get_column_gap:10"
+    ]
+  }
+}

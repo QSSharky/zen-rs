@@ -1,0 +1,22 @@
+{
+  "scenario": "sections_spaces_plus_button_width_list_null",
+  "port": "spaces_section_plus_button_width",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:1085-1094 (Q1766 — the list query answers null: the guard returns the PLUS_BUTTON_WIDTH_PX 50 constant; BOTH queries run BEFORE the guard — probe P3; the literals «.zen-library-spaces» / «.zen-swipe-add-space-container» VERBATIM)",
+  "facts": {},
+  "call": {
+    "selector_answers": [
+      null,
+      11
+    ],
+    "width": 120,
+    "gap": 8
+  },
+  "expected": {
+    "result": 50,
+    "legs": [
+      "query_selector:.zen-library-spaces",
+      "query_selector:.zen-swipe-add-space-container"
+    ]
+  }
+}

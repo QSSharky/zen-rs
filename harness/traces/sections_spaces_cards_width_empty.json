@@ -1,0 +1,23 @@
+{
+  "scenario": "sections_spaces_cards_width_empty",
+  "port": "spaces_section_cards_width",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:334-344 (Q1731 — the EMPTY cards list: the padding leg runs BEFORE the guard and the guard returns the padding ALONE (4 + 6 = 10) — probe P4 witness)",
+  "facts": {},
+  "call": {
+    "list": 10,
+    "cards": [],
+    "padding": [
+      4,
+      6
+    ],
+    "offset_lefts": {},
+    "offset_widths": {}
+  },
+  "expected": {
+    "result": 10,
+    "legs": [
+      "get_padding:10"
+    ]
+  }
+}

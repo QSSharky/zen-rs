@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_spaces_on_pointer_move_runs",
+  "port": "spaces_section_on_pointer_move",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:882-888 (Q1757 — the active drag: the clientX write → the updateDrag delegation, in order)",
+  "facts": {},
+  "call": {
+    "client_x": 300,
+    "drag_index": 2
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "write_last_pointer_x:300",
+      "update_drag"
+    ]
+  }
+}

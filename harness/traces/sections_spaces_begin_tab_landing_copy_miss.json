@@ -1,0 +1,24 @@
+{
+  "scenario": "sections_spaces_begin_tab_landing_copy_miss",
+  "port": "spaces_section_begin_tab_landing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:717-726 (Q1745 — the copy lookup misses: the ? propagation SHORT-CIRCUITS — the connected/rect legs never run — probe P1)",
+  "facts": {},
+  "call": {
+    "tab": 100,
+    "copy_answer": null,
+    "connected": true,
+    "rect": [
+      1,
+      1
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_landing:true",
+      "refresh_strips_now",
+      "copy_for_tab:100"
+    ]
+  }
+}

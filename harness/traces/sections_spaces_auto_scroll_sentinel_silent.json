@@ -1,0 +1,21 @@
+{
+  "scenario": "sections_spaces_auto_scroll_sentinel_silent",
+  "port": "spaces_section_auto_scroll",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:903-923 (Q1759 — the STRICT -1 sentinel: silent before ANY seam — probe P2)",
+  "facts": {},
+  "call": {
+    "drag_index": -1,
+    "last_pointer_x": 10,
+    "list": 10,
+    "rect": [
+      0,
+      500
+    ],
+    "scroll_lefts": []
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

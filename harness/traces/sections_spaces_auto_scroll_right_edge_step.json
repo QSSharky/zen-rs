@@ -1,0 +1,32 @@
+{
+  "scenario": "sections_spaces_auto_scroll_right_edge_step",
+  "port": "spaces_section_auto_scroll",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:903-923 (Q1759 — the right edge (pointer 490 > 500 - 48 = 452): the step +12; the scrollLeft write 100 → 112 LANDS — the re-read DIFFERS from the before → the updateDrag leg fires)",
+  "facts": {},
+  "call": {
+    "drag_index": 2,
+    "last_pointer_x": 490,
+    "list": 10,
+    "rect": [
+      0,
+      500
+    ],
+    "scroll_lefts": [
+      100,
+      112
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_list:.zen-library-spaces",
+      "bounds_of:10",
+      "read_scroll_left:100",
+      "write_scroll_left:112",
+      "read_scroll_left:112",
+      "update_drag",
+      "schedule_frame"
+    ]
+  }
+}

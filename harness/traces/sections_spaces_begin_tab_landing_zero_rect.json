@@ -1,0 +1,26 @@
+{
+  "scenario": "sections_spaces_begin_tab_landing_zero_rect",
+  "port": "spaces_section_begin_tab_landing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:717-726 (Q1745 — the rect truthiness guard: ZERO width is falsy → null; the connected leg DID run — probe P1 corners)",
+  "facts": {},
+  "call": {
+    "tab": 100,
+    "copy_answer": 200,
+    "connected": true,
+    "rect": [
+      0,
+      40
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_landing:true",
+      "refresh_strips_now",
+      "copy_for_tab:100",
+      "is_connected:200",
+      "get_bounding_rect:200"
+    ]
+  }
+}

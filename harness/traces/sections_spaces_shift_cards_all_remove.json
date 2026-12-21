@@ -1,0 +1,22 @@
+{
+  "scenario": "sections_spaces_shift_cards_all_remove",
+  "port": "spaces_section_shift_cards",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:925-939 (Q1760 — the -1/-1 sentinel pair: BOTH boundary compares fail for every card → the empty string → ALL removes — probe P3 witness; the «shift» literal VERBATIM)",
+  "facts": {},
+  "call": {
+    "drag_index": -1,
+    "drop_index": -1,
+    "cards": [
+      10,
+      11
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_card_attr:10:shift",
+      "remove_card_attr:11:shift"
+    ]
+  }
+}

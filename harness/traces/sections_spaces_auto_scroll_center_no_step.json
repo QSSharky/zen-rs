@@ -1,0 +1,25 @@
+{
+  "scenario": "sections_spaces_auto_scroll_center_no_step",
+  "port": "spaces_section_auto_scroll",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:903-923 (Q1759 — the center position (250 between 48 and 452): NO step → the scroll legs skip; the 3-leg no-step path (probe P2 tail witness))",
+  "facts": {},
+  "call": {
+    "drag_index": 2,
+    "last_pointer_x": 250,
+    "list": 10,
+    "rect": [
+      0,
+      500
+    ],
+    "scroll_lefts": []
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_list:.zen-library-spaces",
+      "bounds_of:10",
+      "schedule_frame"
+    ]
+  }
+}

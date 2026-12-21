@@ -1,0 +1,24 @@
+{
+  "scenario": "sections_spaces_on_pointer_down_button_guard",
+  "port": "spaces_section_on_pointer_down",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:853-880 (Q1754 — the button guard: button 1 (middle) → SILENT, zero legs; the STRICT left-button compare — probe P1; the selector «.zen-library-space» VERBATIM)",
+  "facts": {},
+  "call": {
+    "button": 1,
+    "client_x": 300,
+    "pointer_id": 7,
+    "cards": [
+      10,
+      11,
+      12
+    ],
+    "closest": 11,
+    "scroll_left": 25,
+    "bounds": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

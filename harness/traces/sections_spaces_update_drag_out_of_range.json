@@ -1,0 +1,29 @@
+{
+  "scenario": "sections_spaces_update_drag_out_of_range",
+  "port": "spaces_section_update_drag",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:890-901 (Q1758 — the out-of-range drag index: the port reads the card via get() → the translate leg SKIPS defensively (the host invariant keeps the index in range on the real path); the center/guard legs still run (center 50 counts ZERO slots to its left — the index 0 != drop 1 → the write + the shift fire))",
+  "facts": {},
+  "call": {
+    "cards": [
+      10
+    ],
+    "scroll_left": 0,
+    "drag_start_scroll": 0,
+    "last_pointer_x": 50,
+    "drag_start_x": 50,
+    "drag_index": 5,
+    "drag_center_x": 50,
+    "slot_centers": [
+      100
+    ],
+    "drop_index": 1
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_drop_index:0",
+      "shift_cards:10"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "scenario": "sections_spaces_updated_body_null",
+  "port": "spaces_section_updated",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:201-214 (Q1719 — the card's body query answers null: the updateScrollBorders seam receives the None body (the falsy guard inside the sibling port silences it — the null projection rides the leg text)",
+  "facts": {},
+  "call": {
+    "active_cards": [
+      7
+    ],
+    "cards": [
+      10
+    ],
+    "bodies": {
+      "10": null
+    },
+    "renaming_changed": false,
+    "renaming": null,
+    "input": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "super_updated",
+      "active_cards",
+      "fill_strips:false:null:7",
+      "watch_cards",
+      "update_library_width",
+      "query_body:10:.zen-library-space-body",
+      "update_scroll_borders:null"
+    ]
+  }
+}

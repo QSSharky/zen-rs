@@ -1,0 +1,54 @@
+{
+  "scenario": "sections_spaces_on_pointer_down_full_path",
+  "port": "spaces_section_on_pointer_down",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:853-880 (Q1754 — the FULL 16-leg path: the closest lookup → the two index writes (card 11 at index 1) → the two clientX writes → the scrollLeft read+write → the card bounds + the center write (100 + 50/2 = 125) → the slot bounds (the index-1 card filters OUT of the slots: 10 and 12 remain → centers 25|225) → the «dragging» attr → the capture → the preventDefault → the autoScroll delegation — probe P1 witness)",
+  "facts": {},
+  "call": {
+    "button": 0,
+    "client_x": 300,
+    "pointer_id": 7,
+    "cards": [
+      10,
+      11,
+      12
+    ],
+    "closest": 11,
+    "scroll_left": 25,
+    "bounds": {
+      "11": [
+        100,
+        50
+      ],
+      "10": [
+        0,
+        50
+      ],
+      "12": [
+        200,
+        50
+      ]
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "closest_card:.zen-library-space",
+      "write_drag_index:1",
+      "write_drop_index:1",
+      "write_drag_start_x:300",
+      "write_last_pointer_x:300",
+      "read_scroll_left:25",
+      "write_drag_start_scroll:25",
+      "bounds_of:11",
+      "write_drag_center_x:125",
+      "bounds_of:10",
+      "bounds_of:12",
+      "write_slot_centers:25|225",
+      "set_card_attr:11:dragging:true",
+      "set_pointer_capture:7",
+      "prevent_default",
+      "auto_scroll"
+    ]
+  }
+}

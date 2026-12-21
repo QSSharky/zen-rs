@@ -1,0 +1,21 @@
+{
+  "scenario": "sections_spaces_on_library_closing_zero_cards",
+  "port": "spaces_section_on_library_closing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:226-235 (Q1722 — the cards list is EMPTY: the per-card loop produces no legs; the surrounding five legs still run in order)",
+  "facts": {},
+  "call": {
+    "observer": 50,
+    "cards": [],
+    "tabs": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "disconnect_observer:50",
+      "clear_cards_in_view",
+      "reset_pending_spaces",
+      "clear_refresh_timer"
+    ]
+  }
+}

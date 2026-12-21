@@ -1,0 +1,31 @@
+{
+  "scenario": "sections_spaces_auto_scroll_full_clamp_silent",
+  "port": "spaces_section_auto_scroll",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:903-923 (Q1759 — the FULL clamp: the scrollLeft write 0 - 12 = -12 clamps back to 0 — the re-read EQUALS the before (the position did NOT move) → the updateDrag leg stays SILENT (the clamp-capture corner — the partial clamp DOES fire — the sibling scenario proves it))",
+  "facts": {},
+  "call": {
+    "drag_index": 2,
+    "last_pointer_x": 10,
+    "list": 10,
+    "rect": [
+      0,
+      500
+    ],
+    "scroll_lefts": [
+      0,
+      0
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_list:.zen-library-spaces",
+      "bounds_of:10",
+      "read_scroll_left:0",
+      "write_scroll_left:-12",
+      "read_scroll_left:0",
+      "schedule_frame"
+    ]
+  }
+}

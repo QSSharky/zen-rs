@@ -1,0 +1,36 @@
+{
+  "scenario": "sections_spaces_on_pointer_up_null_frame_not_moved",
+  "port": "spaces_section_on_pointer_up",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:941-967 (Q1762 — the equal indices (not moved) + the NULL scroll frame: the cancelAnimationFrame STILL FIRES (the null handle is a DOM no-op but the CALL happens — the «null» leg text — probe P4 null/zero witness))",
+  "facts": {},
+  "call": {
+    "drag_index": 1,
+    "drop_index": 1,
+    "pointer_id": 7,
+    "event_type": "pointerup",
+    "workspace_uuid": 8,
+    "scroll_frame": null,
+    "cards": [
+      10
+    ],
+    "list": 15
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "release_pointer_capture:7",
+      "cancel_frame:null",
+      "write_scroll_frame_null",
+      "write_drag_index:-1",
+      "write_drop_index:-1",
+      "query_list:.zen-library-spaces",
+      "set_list_attr:15:no-transition:true",
+      "remove_card_attr:10:dragging",
+      "remove_card_attr:10:shift",
+      "write_card_translate:10:",
+      "await_frame",
+      "remove_list_attr:15:no-transition"
+    ]
+  }
+}

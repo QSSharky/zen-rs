@@ -1,0 +1,30 @@
+{
+  "scenario": "sections_spaces_update_drag_no_shift",
+  "port": "spaces_section_update_drag",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:890-901 (Q1758 — the equal-index corner: the centered card (travel 30 → center 80) counts ZERO slots to its LEFT (80 > 100 and 80 > 200 both fail) → the index lands 0 = drop_index → NEITHER the drop-index write NOR the shift leg — probe P4 silent corner; the translate template «30px 0» VERBATIM suffix)",
+  "facts": {},
+  "call": {
+    "cards": [
+      10,
+      11
+    ],
+    "scroll_left": 0,
+    "drag_start_scroll": 0,
+    "last_pointer_x": 80,
+    "drag_start_x": 50,
+    "drag_index": 0,
+    "drag_center_x": 50,
+    "slot_centers": [
+      100,
+      200
+    ],
+    "drop_index": 0
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_style_translate:10:30px 0"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "scenario": "sections_spaces_updated_full_renaming",
+  "port": "spaces_section_updated",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:201-214 (Q1719 — the FULL path with the renaming branch: super → activeCards → fillStrips(false, null, cards) → watchCards → updateLibraryWidth → the per-card body loop → the input focus+select pair; the literals «.zen-library-space-body» / «.zen-library-space-name-input» VERBATIM)",
+  "facts": {},
+  "call": {
+    "active_cards": [
+      7,
+      8
+    ],
+    "cards": [
+      10,
+      11
+    ],
+    "bodies": {
+      "10": 40,
+      "11": 41
+    },
+    "renaming_changed": true,
+    "renaming": 8,
+    "input": 50
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "super_updated",
+      "active_cards",
+      "fill_strips:false:null:7|8",
+      "watch_cards",
+      "update_library_width",
+      "query_body:10:.zen-library-space-body",
+      "update_scroll_borders:40",
+      "query_body:11:.zen-library-space-body",
+      "update_scroll_borders:41",
+      "query_input:.zen-library-space-name-input",
+      "focus_input:50",
+      "select_input:50"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "scenario": "sections_spaces_shift_cards_drag_right",
+  "port": "spaces_section_shift_cards",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:925-939 (Q1760 — drag 0 → drop 2: the cards AFTER the drag up to the drop shift «left» (drag < i <= drop); the drag card itself (i = drag) fails drag < i → remove)",
+  "facts": {},
+  "call": {
+    "drag_index": 0,
+    "drop_index": 2,
+    "cards": [
+      10,
+      11,
+      12
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_card_attr:10:shift",
+      "set_card_attr:11:shift:left",
+      "set_card_attr:12:shift:left"
+    ]
+  }
+}

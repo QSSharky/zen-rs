@@ -1,0 +1,31 @@
+{
+  "scenario": "sections_spaces_on_library_closing_with_observer",
+  "port": "spaces_section_on_library_closing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:226-235 (Q1722 — the full seven-leg order with the observer present: disconnect FIRST, the per-card query → replace pairs in order, the Set-reset + the timer bundle last — probe P3; the selector «.zen-library-space-tabs» VERBATIM)",
+  "facts": {},
+  "call": {
+    "observer": 50,
+    "cards": [
+      10,
+      11
+    ],
+    "tabs": {
+      "10": 60,
+      "11": 61
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "disconnect_observer:50",
+      "clear_cards_in_view",
+      "query_selector:10:.zen-library-space-tabs",
+      "replace_children:60",
+      "query_selector:11:.zen-library-space-tabs",
+      "replace_children:61",
+      "reset_pending_spaces",
+      "clear_refresh_timer"
+    ]
+  }
+}

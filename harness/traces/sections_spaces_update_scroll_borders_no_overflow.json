@@ -1,0 +1,23 @@
+{
+  "scenario": "sections_spaces_update_scroll_borders_no_overflow",
+  "port": "spaces_section_update_scroll_borders",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:356-366 (Q1733 — no overflow: max 0 → the bottom compound fails at max > 1 (FALSE); the top fails at scrollTop > 1 — both toggles false)",
+  "facts": {},
+  "call": {
+    "body": 30,
+    "metrics": [
+      50,
+      50,
+      0
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "read_metrics:30",
+      "toggle_attribute:30:scrolled-top:false",
+      "toggle_attribute:30:scrolled-bottom:false"
+    ]
+  }
+}

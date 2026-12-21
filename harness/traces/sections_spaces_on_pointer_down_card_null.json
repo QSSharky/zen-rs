@@ -1,0 +1,30 @@
+{
+  "scenario": "sections_spaces_on_pointer_down_card_null",
+  "port": "spaces_section_on_pointer_down",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:853-880 (Q1754 — the closest lookup answers null: the indexOf gives -1 (the null gives -1) and the port STOPS after the 7-leg prefix (JS throws at the bounds of null — the port returns, no panic — B193; probe P1 null witness))",
+  "facts": {},
+  "call": {
+    "button": 0,
+    "client_x": 300,
+    "pointer_id": 7,
+    "cards": [
+      10
+    ],
+    "closest": null,
+    "scroll_left": 25,
+    "bounds": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "closest_card:.zen-library-space",
+      "write_drag_index:-1",
+      "write_drop_index:-1",
+      "write_drag_start_x:300",
+      "write_last_pointer_x:300",
+      "read_scroll_left:25",
+      "write_drag_start_scroll:25"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "scenario": "sections_spaces_on_pointer_up_sentinel_silent",
+  "port": "spaces_section_on_pointer_up",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:941-967 (Q1762 — the STRICT -1 sentinel: silent before ANY seam — probe P4)",
+  "facts": {},
+  "call": {
+    "drag_index": -1,
+    "drop_index": -1,
+    "pointer_id": 7,
+    "event_type": "pointerup",
+    "workspace_uuid": 8,
+    "scroll_frame": null,
+    "cards": [
+      10
+    ],
+    "list": 15
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

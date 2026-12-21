@@ -1,0 +1,22 @@
+{
+  "scenario": "sections_spaces_plus_button_width_button_null",
+  "port": "spaces_section_plus_button_width",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:1085-1094 (Q1766 — the button query answers null: the guard mirrors the list-null case (the 50 constant); BOTH queries still ran — probe P3)",
+  "facts": {},
+  "call": {
+    "selector_answers": [
+      10,
+      null
+    ],
+    "width": 120,
+    "gap": 8
+  },
+  "expected": {
+    "result": 50,
+    "legs": [
+      "query_selector:.zen-library-spaces",
+      "query_selector:.zen-swipe-add-space-container"
+    ]
+  }
+}

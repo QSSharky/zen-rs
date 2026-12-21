@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_spaces_on_rename_key_down_escape",
+  "port": "spaces_section_on_rename_key_down",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:845-851 (Q1753 — the «Escape» key → the rename-clear leg — probe P4)",
+  "facts": {},
+  "call": {
+    "key": "Escape"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "clear_renaming"
+    ]
+  }
+}

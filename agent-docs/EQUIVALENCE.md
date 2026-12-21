@@ -1094,6 +1094,83 @@ active «a» против uuid «b» — strict-equality не матчит
 
 Двадцать шесть трасс — все hand-fixture; бин 559->585.
 
+## Срез 29 (INTEGRATION-55): SpacesSection — слайс B, пятнадцать тяжёлых портов
+
+Вторая семья ZenLibrarySpacesSection — тяжёлая половина
+кластеров B213-B216 (wirings-файл тот же library_sections.rs —
+девять слайсов семьи library/sections): пара tab-landing +
+хук закрытия библиотеки + key-обработчик переименования
+(beginTabLanding Q1745 + copyForTab Q1746 + onLibraryClosing
+Q1722 + onRenameKeyDown Q1753), семья rename/drag/metrics
+(commitRename Q1752 + onPointerMove Q1757 + plusButtonWidth
+Q1766 + cardsWidth Q1731 + updateScrollBorders Q1733), пара
+lifecycle/drag (updated Q1719 + updateDrag Q1758) и
+drag-pointer семья (onPointerDown Q1754 + autoScroll Q1759 +
+shiftCards Q1760 + onPointerUp Q1762). Оставшиеся восемь
+портов (width/sizing + fill-пайплайн — B217/B218) пойдут
+следующим слайсом.
+
+Квирки записаны (НЕ починены): P2 — вложенный цикл copyForTab
+(внешний порядок карт, ПЕРВОЕ совпадение побеждает); P3 —
+optional-chain обсервера у onLibraryClosing (None — нога
+disconnect пропускается); P4 — строгая ключ-эквивалентность
+у onRenameKeyDown («Enter»/«Escape» VERBATIM, любой иной
+ключ — молчание обеих ног); P1 — guard-first у commitRename
+(расхождение uuid → одна нога read), очистка renaming
+БЕЗУСЛОВНО перед guard, truthiness пустого имени после trim
+короткозамыкает, trim на стороне порта; P2 — строгий
+сентинел -1 у onPointerMove (-2 и 0 и 3 — все работают);
+P3 — ОБА запроса у plusButtonWidth ДО null-guard, два
+truthiness-fallback (ширина 0/NaN → константа 50; gap || 0);
+P4 — padding-нога у cardsWidth ДО empty-guard, порядок суммы
+left(last) → width(last) → left(first) → padding; P5 —
+falsy-body guard у updateScrollBorders (метрики НЕ читаются),
+top-тогл ПЕРВЫЙ, составное bottom-условие; in updated —
+порядок вычисления аргументов (activeCards ВНУТРИ fillStrips),
+проверка has() у renaming первой, optional-цепь input (None —
+ни focus, ни select); P4 — строгий счёт centerX > center у
+updateDrag считает СЛОТЫ ЛЕВЕЕ центра (равенство НЕ считается),
+равный индекс → ОБЕ ноги молчат, внедиапазонный индекс —
+защитный пропуск translate-ноги через get(); P1 — button-guard
+у onPointerDown (кнопки 1/2 — молчание), null-card STOP после
+семи префиксных ног (JS бросает на bounds null — порт возвращает,
+без паники), сентинел -1 пропускает ВСЕ карты в slot-centers;
+P2 — edge-арифметика у autoScroll (константы 48/12 port-side),
+clamp-capture: частичный clamp СТРЕЛЯЕТ updateDrag, полный
+clamp молчит, хвост rAF БЕЗУСЛОВНЫЙ; P3 — строгие граничные
+сравнения у shiftCards (-1/-1 → ВСЕ remove); P4 —
+cancelAnimationFrame у onPointerUp БЕЗУСЛОВНЫЙ (null-хендл —
+DOM no-op, но ВЫЗОВ происходит), moved = drop != drag &&
+тип «pointerup» (pointercancel — не moved), две await-точки
+JS линеаризованы швами.
+
+Наблюдаемое: legs-последовательности с VERBATIM-литералами в
+тексте ног (списки через «|», None — «null», f64-ноги в форме
+Rust Display — целые значения без хвоста .0, угол JS toString)
++ результат (f64-ответы через json_f64-нормализацию —
+plusButtonWidth / cardsWidth; Option-проекция в null —
+beginTabLanding / copyForTab). Маршрут: hand-fixture —
+приватные #members за Lit-элементом — браузерная
+проба сюда недостижима; ожидание сверено по телам
+ZenLibrarySpacesSection.mjs (:201-214 + :226-235 + :334-344 +
+:356-366 + :717-737 + :833-851 + :853-880 + :882-901 +
+:903-923 + :925-939 + :941-967 + :1085-1094) и зеркалами
+портов. Свидетели: пробы P1-P4 порт-батча B213-B216 —
+doc-комментарии портов несут их.
+
+Целевой прогон ДО документов — ПЯТЬ дивергенций первого
+прохода, ВСЕ на стороне фикстуры, НЕ порт: (1-2) трассы
+left/right_edge_step ожидали молчания updateDrag — перепутана
+семантика ре-чтения (сравнение after != before = «позиция
+ИЗМЕНИЛАСЬ» → нога стреляет); (3-5) три трассы updateDrag
+инвертировали счёт слотов (считались СЛОТЫ ПРАВЕЕ центра
+вместо ЛЕВЕЕ — строгий compare centerX > center). Порт прав
+во всех пяти; после правки добавлены два сценария на
+исправленные углы (полный clamp — молчание + shift_left) —
+641/641 match (2/2).
+
+Пятьдесят шесть трасс — все hand-fixture; бин 585->641.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
@@ -1406,18 +1483,59 @@ active «a» против uuid «b» — strict-equality не матчит
 | sections_spaces_active_cards_case_sensitive | spaces_section_active_cards | hand-fixture | match |
 | sections_spaces_active_cards_matches | spaces_section_active_cards | hand-fixture | match |
 | sections_spaces_active_cards_no_match | spaces_section_active_cards | hand-fixture | match |
+| sections_spaces_auto_scroll_center_no_step | spaces_section_auto_scroll | hand-fixture | match |
+| sections_spaces_auto_scroll_full_clamp_silent | spaces_section_auto_scroll | hand-fixture | match |
+| sections_spaces_auto_scroll_left_edge_clamped | spaces_section_auto_scroll | hand-fixture | match |
+| sections_spaces_auto_scroll_left_edge_step | spaces_section_auto_scroll | hand-fixture | match |
+| sections_spaces_auto_scroll_right_edge_step | spaces_section_auto_scroll | hand-fixture | match |
+| sections_spaces_auto_scroll_sentinel_silent | spaces_section_auto_scroll | hand-fixture | match |
+| sections_spaces_begin_tab_landing_copy_miss | spaces_section_begin_tab_landing | hand-fixture | match |
+| sections_spaces_begin_tab_landing_full | spaces_section_begin_tab_landing | hand-fixture | match |
+| sections_spaces_begin_tab_landing_not_connected | spaces_section_begin_tab_landing | hand-fixture | match |
+| sections_spaces_begin_tab_landing_zero_rect | spaces_section_begin_tab_landing | hand-fixture | match |
 | sections_spaces_cards_selector_witness | spaces_section_cards | hand-fixture | match |
+| sections_spaces_cards_width_empty | spaces_section_cards_width | hand-fixture | match |
+| sections_spaces_cards_width_multi | spaces_section_cards_width | hand-fixture | match |
+| sections_spaces_cards_width_single | spaces_section_cards_width | hand-fixture | match |
+| sections_spaces_commit_rename_changed | spaces_section_commit_rename | hand-fixture | match |
+| sections_spaces_commit_rename_empty_trim | spaces_section_commit_rename | hand-fixture | match |
+| sections_spaces_commit_rename_equal | spaces_section_commit_rename | hand-fixture | match |
+| sections_spaces_commit_rename_guard_mismatch | spaces_section_commit_rename | hand-fixture | match |
 | sections_spaces_connected_callback_registers | spaces_section_connected_callback | hand-fixture | match |
+| sections_spaces_copy_for_tab_first_card | spaces_section_copy_for_tab | hand-fixture | match |
+| sections_spaces_copy_for_tab_no_match | spaces_section_copy_for_tab | hand-fixture | match |
+| sections_spaces_copy_for_tab_second_card | spaces_section_copy_for_tab | hand-fixture | match |
 | sections_spaces_disconnected_callback_with_library | spaces_section_disconnected_callback | hand-fixture | match |
 | sections_spaces_disconnected_callback_without_library | spaces_section_disconnected_callback | hand-fixture | match |
 | sections_spaces_list_selector_witness | spaces_section_list | hand-fixture | match |
 | sections_spaces_on_hidden_with_library | spaces_section_on_hidden | hand-fixture | match |
 | sections_spaces_on_hidden_without_library | spaces_section_on_hidden | hand-fixture | match |
+| sections_spaces_on_library_closing_with_observer | spaces_section_on_library_closing | hand-fixture | match |
+| sections_spaces_on_library_closing_without_observer | spaces_section_on_library_closing | hand-fixture | match |
+| sections_spaces_on_library_closing_zero_cards | spaces_section_on_library_closing | hand-fixture | match |
 | sections_spaces_on_library_opening_fills_and_watches | spaces_section_on_library_opening | hand-fixture | match |
 | sections_spaces_on_plus_button_click_opens | spaces_section_on_plus_button_click | hand-fixture | match |
+| sections_spaces_on_pointer_down_button_guard | spaces_section_on_pointer_down | hand-fixture | match |
+| sections_spaces_on_pointer_down_card_null | spaces_section_on_pointer_down | hand-fixture | match |
+| sections_spaces_on_pointer_down_full_path | spaces_section_on_pointer_down | hand-fixture | match |
+| sections_spaces_on_pointer_down_index_miss | spaces_section_on_pointer_down | hand-fixture | match |
+| sections_spaces_on_pointer_move_minus_two_runs | spaces_section_on_pointer_move | hand-fixture | match |
+| sections_spaces_on_pointer_move_runs | spaces_section_on_pointer_move | hand-fixture | match |
+| sections_spaces_on_pointer_move_sentinel_silent | spaces_section_on_pointer_move | hand-fixture | match |
+| sections_spaces_on_pointer_up_cancel_type | spaces_section_on_pointer_up | hand-fixture | match |
+| sections_spaces_on_pointer_up_moved | spaces_section_on_pointer_up | hand-fixture | match |
+| sections_spaces_on_pointer_up_null_frame_not_moved | spaces_section_on_pointer_up | hand-fixture | match |
+| sections_spaces_on_pointer_up_sentinel_silent | spaces_section_on_pointer_up | hand-fixture | match |
+| sections_spaces_on_rename_key_down_enter | spaces_section_on_rename_key_down | hand-fixture | match |
+| sections_spaces_on_rename_key_down_escape | spaces_section_on_rename_key_down | hand-fixture | match |
+| sections_spaces_on_rename_key_down_other_silent | spaces_section_on_rename_key_down | hand-fixture | match |
 | sections_spaces_on_shown_delegates | spaces_section_on_shown | hand-fixture | match |
 | sections_spaces_open_actions_seven_args | spaces_section_open_actions | hand-fixture | match |
 | sections_spaces_open_theme_picker_forwards | spaces_section_open_theme_picker | hand-fixture | match |
+| sections_spaces_plus_button_width_button_null | spaces_section_plus_button_width | hand-fixture | match |
+| sections_spaces_plus_button_width_full | spaces_section_plus_button_width | hand-fixture | match |
+| sections_spaces_plus_button_width_list_null | spaces_section_plus_button_width | hand-fixture | match |
+| sections_spaces_plus_button_width_zero_width | spaces_section_plus_button_width | hand-fixture | match |
 | sections_spaces_real_element_for_hit | spaces_section_real_element_for | hand-fixture | match |
 | sections_spaces_real_element_for_miss | spaces_section_real_element_for | hand-fixture | match |
 | sections_spaces_refresh_strips_default_uuids | spaces_section_refresh_strips | hand-fixture | match |
@@ -1426,9 +1544,24 @@ active «a» против uuid «b» — strict-equality не матчит
 | sections_spaces_refresh_strips_with_uuids | spaces_section_refresh_strips | hand-fixture | match |
 | sections_spaces_rename_ids_copy_only | spaces_section_rename_ids | hand-fixture | match |
 | sections_spaces_rename_ids_full_path | spaces_section_rename_ids | hand-fixture | match |
+| sections_spaces_shift_cards_all_remove | spaces_section_shift_cards | hand-fixture | match |
+| sections_spaces_shift_cards_drag_left | spaces_section_shift_cards | hand-fixture | match |
+| sections_spaces_shift_cards_drag_right | spaces_section_shift_cards | hand-fixture | match |
 | sections_spaces_space_of_both_null | spaces_section_space_of | hand-fixture | match |
 | sections_spaces_space_of_closest_fallback | spaces_section_space_of | hand-fixture | match |
 | sections_spaces_space_of_direct_wins | spaces_section_space_of | hand-fixture | match |
+| sections_spaces_update_drag_no_shift | spaces_section_update_drag | hand-fixture | match |
+| sections_spaces_update_drag_out_of_range | spaces_section_update_drag | hand-fixture | match |
+| sections_spaces_update_drag_shift_left | spaces_section_update_drag | hand-fixture | match |
+| sections_spaces_update_drag_shift_right | spaces_section_update_drag | hand-fixture | match |
+| sections_spaces_update_scroll_borders_mid_scroll | spaces_section_update_scroll_borders | hand-fixture | match |
+| sections_spaces_update_scroll_borders_no_overflow | spaces_section_update_scroll_borders | hand-fixture | match |
+| sections_spaces_update_scroll_borders_null_body | spaces_section_update_scroll_borders | hand-fixture | match |
+| sections_spaces_update_scroll_borders_top_edge | spaces_section_update_scroll_borders | hand-fixture | match |
+| sections_spaces_updated_body_null | spaces_section_updated | hand-fixture | match |
+| sections_spaces_updated_full_renaming | spaces_section_updated | hand-fixture | match |
+| sections_spaces_updated_input_null | spaces_section_updated | hand-fixture | match |
+| sections_spaces_updated_renaming_not_changed | spaces_section_updated | hand-fixture | match |
 | spaces_blend_half | blend_colors | oracle | match |
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
@@ -1682,4 +1815,4 @@ active «a» против uuid «b» — strict-equality не матчит
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 585; divergence 0; unsupported 0; total 585
+summary: match 641; divergence 0; unsupported 0; total 641

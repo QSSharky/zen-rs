@@ -1,0 +1,32 @@
+{
+  "scenario": "sections_spaces_cards_width_single",
+  "port": "spaces_section_cards_width",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:334-344 (Q1731 — the single card: .at(-1) IS cards[0] (10 + 50 - 10 + 0 = 50); the first/last legs bind the SAME handle)",
+  "facts": {},
+  "call": {
+    "list": 10,
+    "cards": [
+      20
+    ],
+    "padding": [
+      0,
+      0
+    ],
+    "offset_lefts": {
+      "20": 10
+    },
+    "offset_widths": {
+      "20": 50
+    }
+  },
+  "expected": {
+    "result": 50,
+    "legs": [
+      "get_padding:10",
+      "offset_left:20",
+      "offset_width:20",
+      "offset_left:20"
+    ]
+  }
+}

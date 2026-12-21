@@ -1,0 +1,32 @@
+{
+  "scenario": "sections_spaces_auto_scroll_left_edge_step",
+  "port": "spaces_section_auto_scroll",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:903-923 (Q1759 — the left edge (pointer 10 < 0 + 48): the step -12; the scrollLeft write 100 → 88 LANDS — the re-read DIFFERS from the before (the position moved) → the updateDrag leg fires; the UNCONDITIONAL rAF schedule tail — probe P2; the SCROLL_EDGE_PX 48 / SCROLL_STEP_PX 12 constants are port-side)",
+  "facts": {},
+  "call": {
+    "drag_index": 2,
+    "last_pointer_x": 10,
+    "list": 10,
+    "rect": [
+      0,
+      500
+    ],
+    "scroll_lefts": [
+      100,
+      88
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_list:.zen-library-spaces",
+      "bounds_of:10",
+      "read_scroll_left:100",
+      "write_scroll_left:88",
+      "read_scroll_left:88",
+      "update_drag",
+      "schedule_frame"
+    ]
+  }
+}
