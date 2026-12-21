@@ -1,0 +1,24 @@
+{
+  "scenario": "manager_lifecycle_should_open_tab_in_glance_full_pass_true",
+  "port": "manager_lifecycle_should_open_tab_in_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1761-1774 (Q1282 — shouldOpenTabInGlance(tab, uri): the SIX-conjunct && chain — the leading truthy checks (host-resolved value flow, NO legs) + the «glance-id» hasAttribute leg + the B221 lazy-pref value (host flow, NO leg) + the linkedBrowser optional chain (the host maps None) + the tabDomainsDiffer leg — 0/1/2 legs with the && short-circuit (probe P5); the result IS the last conjunct. PUBLIC method; the FULL-PASS-TRUE cell (probe P5): every conjunct passes and the domains differ — the TWO legs fire and the result rides the last conjunct (true)",
+  "facts": {},
+  "call": {
+    "owner": 33,
+    "uri": 44,
+    "owner_present": true,
+    "owner_pinned": true,
+    "lazy_pref_enabled": true,
+    "is_app_tab": true,
+    "has_attribute_result": false,
+    "domains_differ": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "has_attribute:33:glance-id",
+      "tab_domains_differ:33:44"
+    ]
+  }
+}

@@ -167,37 +167,41 @@ use wirings::{
     wire_manager_lifecycle_add_element_preview, wire_manager_lifecycle_configure_glance_elements,
     wire_manager_lifecycle_configure_new_tab, wire_manager_lifecycle_create_glance_preview_element,
     wire_manager_lifecycle_create_new_overlay_buttons, wire_manager_lifecycle_create_tab_options,
-    wire_manager_lifecycle_fill_overlay, wire_manager_lifecycle_finish_opening_glance,
-    wire_manager_lifecycle_handle_element_preview,
+    wire_manager_lifecycle_delete_glance, wire_manager_lifecycle_fill_overlay,
+    wire_manager_lifecycle_finish_opening_glance, wire_manager_lifecycle_handle_element_preview,
     wire_manager_lifecycle_handle_zen_folder_pinning,
-    wire_manager_lifecycle_handle_zen_folder_pinning_for_split, wire_manager_lifecycle_init,
+    wire_manager_lifecycle_handle_zen_folder_pinning_for_split,
+    wire_manager_lifecycle_image_bitmap_to_object_url, wire_manager_lifecycle_init,
     wire_manager_lifecycle_is_glance_load_allowed, wire_manager_lifecycle_observe,
-    wire_manager_lifecycle_on_fullscreen_entered, wire_manager_lifecycle_on_overlay_click,
+    wire_manager_lifecycle_on_fullscreen_entered,
+    wire_manager_lifecycle_on_location_change_open_glance, wire_manager_lifecycle_on_overlay_click,
     wire_manager_lifecycle_on_tab_close, wire_manager_lifecycle_on_unload,
     wire_manager_lifecycle_open_glance_for_tab, wire_manager_lifecycle_prepare_glance_animation,
     wire_manager_lifecycle_prepare_glance_for_closing,
-    wire_manager_lifecycle_prepare_tab_for_full_open, wire_manager_lifecycle_register_glance,
-    wire_manager_lifecycle_reset_glance_state, wire_manager_lifecycle_set_animation_state,
-    wire_manager_lifecycle_set_glance_states, wire_manager_lifecycle_setup_event_listeners,
-    wire_manager_lifecycle_setup_glance_positioning, wire_manager_lifecycle_setup_observers,
-    wire_manager_lifecycle_setup_preferences, wire_manager_link_click_set_last_link_click_data,
-    wire_manager_spring_calculate_distance, wire_manager_spring_opening_spring,
-    wire_manager_spring_opening_visual_duration, wire_manager_spring_sample_at,
-    wire_manager_spring_settling, wire_manager_spring_soften_settle, wire_media_enable,
-    wire_media_enabled, wire_media_filter_groups, wire_media_filter_title_l10n_id,
-    wire_media_kind_for, wire_media_on_filters_changed, wire_media_preview_fade_out,
-    wire_media_preview_is_open, wire_media_preview_item, wire_media_preview_relative_date,
-    wire_media_preview_step, wire_media_query, wire_media_render, wire_media_render_items,
-    wire_media_search_placeholder_l10n_id, wire_media_shown, wire_normalize, wire_oklab_to_rgb,
-    wire_open_theme_picker_for_workspace, wire_recalculate_dots, wire_resolve_system_accent_color,
-    wire_rgb_to_oklab, wire_search_active_when_days, wire_search_filter_groups,
-    wire_search_filter_title_l10n_id, wire_search_is_filter_active, wire_search_on_filters_changed,
-    wire_search_on_list_scrolled_to_end, wire_search_on_search_changed,
-    wire_search_placeholder_l10n_id, wire_search_render_filter_option, wire_search_render_footer,
-    wire_search_render_items, wire_search_render_panel, wire_search_render_top_button,
-    wire_search_toggle_filter, wire_search_when_filter_group,
-    wire_space_routing_cancel_draft_timer, wire_space_routing_close_form,
-    wire_space_routing_draft_is_valid, wire_space_routing_edit_route, wire_space_routing_on_escape,
+    wire_manager_lifecycle_prepare_tab_for_full_open, wire_manager_lifecycle_quick_open_glance,
+    wire_manager_lifecycle_register_glance, wire_manager_lifecycle_reset_glance_state,
+    wire_manager_lifecycle_set_animation_state, wire_manager_lifecycle_set_glance_states,
+    wire_manager_lifecycle_setup_event_listeners, wire_manager_lifecycle_setup_glance_positioning,
+    wire_manager_lifecycle_setup_observers, wire_manager_lifecycle_setup_preferences,
+    wire_manager_lifecycle_should_open_tab_in_glance,
+    wire_manager_link_click_set_last_link_click_data, wire_manager_spring_calculate_distance,
+    wire_manager_spring_opening_spring, wire_manager_spring_opening_visual_duration,
+    wire_manager_spring_sample_at, wire_manager_spring_settling, wire_manager_spring_soften_settle,
+    wire_media_enable, wire_media_enabled, wire_media_filter_groups,
+    wire_media_filter_title_l10n_id, wire_media_kind_for, wire_media_on_filters_changed,
+    wire_media_preview_fade_out, wire_media_preview_is_open, wire_media_preview_item,
+    wire_media_preview_relative_date, wire_media_preview_step, wire_media_query, wire_media_render,
+    wire_media_render_items, wire_media_search_placeholder_l10n_id, wire_media_shown,
+    wire_normalize, wire_oklab_to_rgb, wire_open_theme_picker_for_workspace, wire_recalculate_dots,
+    wire_resolve_system_accent_color, wire_rgb_to_oklab, wire_search_active_when_days,
+    wire_search_filter_groups, wire_search_filter_title_l10n_id, wire_search_is_filter_active,
+    wire_search_on_filters_changed, wire_search_on_list_scrolled_to_end,
+    wire_search_on_search_changed, wire_search_placeholder_l10n_id,
+    wire_search_render_filter_option, wire_search_render_footer, wire_search_render_items,
+    wire_search_render_panel, wire_search_render_top_button, wire_search_toggle_filter,
+    wire_search_when_filter_group, wire_space_routing_cancel_draft_timer,
+    wire_space_routing_close_form, wire_space_routing_draft_is_valid,
+    wire_space_routing_edit_route, wire_space_routing_on_escape,
     wire_space_routing_on_search_changed, wire_space_routing_remove_route,
     wire_space_routing_save_draft, wire_space_routing_search_placeholder_l10n_id,
     wire_space_routing_set_default_external, wire_space_routing_space,
@@ -752,6 +756,17 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         }
         "manager_lifecycle_setup_glance_positioning" => {
             wire_manager_lifecycle_setup_glance_positioning(spec)
+        }
+        "manager_lifecycle_delete_glance" => wire_manager_lifecycle_delete_glance(spec),
+        "manager_lifecycle_image_bitmap_to_object_url" => {
+            wire_manager_lifecycle_image_bitmap_to_object_url(spec)
+        }
+        "manager_lifecycle_on_location_change_open_glance" => {
+            wire_manager_lifecycle_on_location_change_open_glance(spec)
+        }
+        "manager_lifecycle_quick_open_glance" => wire_manager_lifecycle_quick_open_glance(spec),
+        "manager_lifecycle_should_open_tab_in_glance" => {
+            wire_manager_lifecycle_should_open_tab_in_glance(spec)
         }
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)

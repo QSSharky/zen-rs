@@ -1,0 +1,27 @@
+{
+  "scenario": "manager_lifecycle_image_bitmap_to_object_url_sequence",
+  "port": "manager_lifecycle_image_bitmap_to_object_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1237-1248 (Q1260 — async #imageBitmapToObjectURL(imageBitmap): the SIX legs (probe P1): the OffscreenCanvas(width, height) + the getContext «2d» + the drawImage(bitmap, 0, 0) VERBATIM pair + the AWAIT convertToBlob {type: «image/png»} (the ORDERED seam — the sync port; the host wires the real await) + the closeImageBitmap AFTER the await (the ORDER quirk) + the URL.createObjectURL — the result is the URL handle. The comment quirks (the async re-encode rationale; the release contract via #deleteGlance) are paraphrased, not quoted. The leading-# dropped (B171); the SEQUENCE cell: the six legs pin the fixed order (bitmap 33 / canvas 44 / ctx 55 / blob 66 / url 77 — injected)",
+  "facts": {},
+  "call": {
+    "image_bitmap": 33,
+    "width": 40,
+    "height": 50,
+    "canvas": 44,
+    "ctx": 55,
+    "blob": 66,
+    "url": 77
+  },
+  "expected": {
+    "result": 77,
+    "legs": [
+      "create_offscreen_canvas:40:50",
+      "get_context:44:2d",
+      "draw_image:55:33:0:0",
+      "convert_to_blob:44:image/png",
+      "close_image_bitmap:33",
+      "create_object_url:66"
+    ]
+  }
+}

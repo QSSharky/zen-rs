@@ -1,0 +1,21 @@
+{
+  "scenario": "manager_lifecycle_should_open_tab_in_glance_owner_absent",
+  "port": "manager_lifecycle_should_open_tab_in_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1761-1774 (Q1282 — shouldOpenTabInGlance(tab, uri): the SIX-conjunct && chain — the leading truthy checks (host-resolved value flow, NO legs) + the «glance-id» hasAttribute leg + the B221 lazy-pref value (host flow, NO leg) + the linkedBrowser optional chain (the host maps None) + the tabDomainsDiffer leg — 0/1/2 legs with the && short-circuit (probe P5); the result IS the last conjunct. PUBLIC method; the OWNER-ABSENT cell (probe P5): the owner is missing — the chain short-circuits BEFORE any leg (ZERO legs) and the result is false",
+  "facts": {},
+  "call": {
+    "owner": 33,
+    "uri": 44,
+    "owner_present": false,
+    "owner_pinned": true,
+    "lazy_pref_enabled": true,
+    "is_app_tab": true,
+    "has_attribute_result": false,
+    "domains_differ": true
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

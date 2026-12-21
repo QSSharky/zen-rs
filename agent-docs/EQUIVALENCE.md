@@ -2426,6 +2426,61 @@ overflow «visible»; квирк eslint no-shadow — FINDINGS.
 
 Девять трасс — все hand-fixture; бин 1156->1165.
 
+## Срез 58 (INTEGRATION-84): manager_lifecycle — десятый слайс семьи ZenGlanceManager.mjs (B224: конвертер bitmap в URL, делитель glances, быстрый открыватель, открыватель по смене адреса, предикат таба; Q1260/Q1261/Q1269/Q1275/Q1282)
+
+Десятый слайс закрывает кластер B224 мега-модуля
+manager_lifecycle: ПЯТЬ портов (Q1260 imageBitmapToObjectURL,
+Q1261 deleteGlance, Q1269 quickOpenGlance, Q1275
+onLocationChangeOpenGlance, Q1282 shouldOpenTabInGlance) —
+ТРИ void-порта + один URL-хендл + один BOOL-результат
+(итого три домена результата: null, хендл, Bool).
+
+Квирки записаны (НЕ починены): imageBitmapToObjectURL —
+ШЕСТЬ ног (проба P1): OffscreenCanvas(width, height) +
+getContext «2d» + drawImage(bitmap, 0, 0) VERBATIM +
+ORDERED-шов await convertToBlob {type: «image/png»}
+(sync-порт; хост заводит реальный await) + closeImageBitmap
+ПОСЛЕ await (ORDER-квирк) + URL.createObjectURL —
+результат — URL-хендл; deleteGlance — страж !entry ПЕРВЫЙ
+(absent → НОЛЬ ног + null; проба P2 две ячейки) + glances
+delete + ??-цепочка elementData/elementImageData (хост
+резолвит) + typeof-string страж (хост отображает
+нестроковый угол в None) + URL.revokeObjectURL — 1/2 ноги;
+quickOpenGlance — страж !currentBrowser || duringOpening
+(0 ног; во время открытия угол ведёт СЕБЯ ТАК ЖЕ —
+записано) + флаг-пара с IMPORTANT-порядком (состояния
+glance ДО configure элемента — зависимость задокументирована
+в комментарии оригинала, пересказ, не цитата — FINDINGS) +
+сброс флага — 4 ноги на пропуск-пути; метод PUBLIC;
+onLocationChangeOpenGlance — страж !animatingOpen (0 ног) +
+делегат quickOpenGlance + OPTIONAL-цепочка prevTab (None →
+внутренние ноги SKIPPED — одноногий угол записан в
+js_origin) + docShellIsActive false VERBATIM + closest
+«.browserSidebarContainer» + class_remove «deck-selected» —
+1/4 ноги; shouldOpenTabInGlance — BOOL (проба P5, четыре
+ячейки): шесть конъюнктов && — ведущие truthy-проверки
+(host value flow, БЕЗ ног) + нога hasAttribute «glance-id» +
+значение lazy-pref B221 (host flow, БЕЗ ноги) + optional
+цепочка linkedBrowser (хост отображает None) + нога
+tabDomainsDiffer — 0/1/2 ноги с short-circuit; результат —
+последний конъюнкт; метод PUBLIC.
+
+Хост-сторона: ключ контейнера closest_sidebar_result
+ОПЦИОНАЛЕН в wire (guard-ячейка его не несёт — прецедент
+b82; первый целевой прогон упал на безусловном чтении —
+дефект харнесса, НЕ дивергенция трасс; повторный прогон
+чист).
+
+Наблюдаемое: URL-хендл едет результатом конвертера; BOOL —
+результатом предиката; три void-порта несут null + ноги;
+zero-leg стражи — свидетели. Маршрут: hand-fixture; тела JS
+сверены с оригиналом (оракул read-only — диапазоны:
+:1237-1248, :1250-1260, :1464-1476, :1603-1613, :1761-1774
+в js_origin трасс). Целевой прогон после правки wire —
+дивергенций ноль (дисциплина b49): 1176/1176 match (2/2).
+
+Трасс одиннадцать, все hand-fixture; бин 1165->1176.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2923,6 +2978,8 @@ overflow «visible»; квирк eslint no-shadow — FINDINGS.
 | manager_lifecycle_create_new_overlay_buttons_sequence | manager_lifecycle_create_new_overlay_buttons | hand-fixture | match |
 | manager_lifecycle_create_tab_options_attribute_absent | manager_lifecycle_create_tab_options | hand-fixture | match |
 | manager_lifecycle_create_tab_options_attribute_present | manager_lifecycle_create_tab_options | hand-fixture | match |
+| manager_lifecycle_delete_glance_absent | manager_lifecycle_delete_glance | hand-fixture | match |
+| manager_lifecycle_delete_glance_present_with_url | manager_lifecycle_delete_glance | hand-fixture | match |
 | manager_lifecycle_fill_overlay_all_present | manager_lifecycle_fill_overlay | hand-fixture | match |
 | manager_lifecycle_fill_overlay_mixed | manager_lifecycle_fill_overlay | hand-fixture | match |
 | manager_lifecycle_fill_overlay_null_witness | manager_lifecycle_fill_overlay | hand-fixture | match |
@@ -2935,6 +2992,7 @@ overflow «visible»; квирк eslint no-shadow — FINDINGS.
 | manager_lifecycle_handle_zen_folder_pinning_match | manager_lifecycle_handle_zen_folder_pinning | hand-fixture | match |
 | manager_lifecycle_handle_zen_folder_pinning_null_parent | manager_lifecycle_handle_zen_folder_pinning | hand-fixture | match |
 | manager_lifecycle_handle_zen_folder_pinning_pref_false | manager_lifecycle_handle_zen_folder_pinning | hand-fixture | match |
+| manager_lifecycle_image_bitmap_to_object_url_sequence | manager_lifecycle_image_bitmap_to_object_url | hand-fixture | match |
 | manager_lifecycle_init_sequence | manager_lifecycle_init | hand-fixture | match |
 | manager_lifecycle_is_glance_load_allowed_err | manager_lifecycle_is_glance_load_allowed | hand-fixture | match |
 | manager_lifecycle_is_glance_load_allowed_guard_absent | manager_lifecycle_is_glance_load_allowed | hand-fixture | match |
@@ -2945,6 +3003,8 @@ overflow «visible»; квирк eslint no-shadow — FINDINGS.
 | manager_lifecycle_on_fullscreen_entered_browser_absent | manager_lifecycle_on_fullscreen_entered | hand-fixture | match |
 | manager_lifecycle_on_fullscreen_entered_target_match | manager_lifecycle_on_fullscreen_entered | hand-fixture | match |
 | manager_lifecycle_on_fullscreen_entered_target_mismatch | manager_lifecycle_on_fullscreen_entered | hand-fixture | match |
+| manager_lifecycle_on_location_change_open_glance_animating | manager_lifecycle_on_location_change_open_glance | hand-fixture | match |
+| manager_lifecycle_on_location_change_open_glance_prev_present | manager_lifecycle_on_location_change_open_glance | hand-fixture | match |
 | manager_lifecycle_on_overlay_click_both_true | manager_lifecycle_on_overlay_click | hand-fixture | match |
 | manager_lifecycle_on_overlay_click_not_overlay | manager_lifecycle_on_overlay_click | hand-fixture | match |
 | manager_lifecycle_on_overlay_click_wrapper_click | manager_lifecycle_on_overlay_click | hand-fixture | match |
@@ -2957,6 +3017,8 @@ overflow «visible»; квирк eslint no-shadow — FINDINGS.
 | manager_lifecycle_prepare_glance_animation_sequence | manager_lifecycle_prepare_glance_animation | hand-fixture | match |
 | manager_lifecycle_prepare_glance_for_closing_sequence | manager_lifecycle_prepare_glance_for_closing | hand-fixture | match |
 | manager_lifecycle_prepare_tab_for_full_open_sequence | manager_lifecycle_prepare_tab_for_full_open | hand-fixture | match |
+| manager_lifecycle_quick_open_glance_guard | manager_lifecycle_quick_open_glance | hand-fixture | match |
+| manager_lifecycle_quick_open_glance_pass | manager_lifecycle_quick_open_glance | hand-fixture | match |
 | manager_lifecycle_register_glance_sequence | manager_lifecycle_register_glance | hand-fixture | match |
 | manager_lifecycle_reset_glance_state_sequence | manager_lifecycle_reset_glance_state | hand-fixture | match |
 | manager_lifecycle_set_animation_state_false | manager_lifecycle_set_animation_state | hand-fixture | match |
@@ -2966,6 +3028,10 @@ overflow «visible»; квирк eslint no-shadow — FINDINGS.
 | manager_lifecycle_setup_glance_positioning_arithmetic | manager_lifecycle_setup_glance_positioning | hand-fixture | match |
 | manager_lifecycle_setup_observers_sequence | manager_lifecycle_setup_observers | hand-fixture | match |
 | manager_lifecycle_setup_preferences_sequence | manager_lifecycle_setup_preferences | hand-fixture | match |
+| manager_lifecycle_should_open_tab_in_glance_full_pass_false | manager_lifecycle_should_open_tab_in_glance | hand-fixture | match |
+| manager_lifecycle_should_open_tab_in_glance_full_pass_true | manager_lifecycle_should_open_tab_in_glance | hand-fixture | match |
+| manager_lifecycle_should_open_tab_in_glance_glance_id | manager_lifecycle_should_open_tab_in_glance | hand-fixture | match |
+| manager_lifecycle_should_open_tab_in_glance_owner_absent | manager_lifecycle_should_open_tab_in_glance | hand-fixture | match |
 | manager_link_click_set_last_link_click_data_initial | manager_link_click_set_last_link_click_data | hand-fixture | match |
 | manager_link_click_set_last_link_click_data_injected | manager_link_click_set_last_link_click_data | hand-fixture | match |
 | manager_spring_calculate_distance_345 | manager_spring_calculate_distance | hand-fixture | match |
@@ -3594,4 +3660,4 @@ overflow «visible»; квирк eslint no-shadow — FINDINGS.
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1165; divergence 0; unsupported 0; total 1165
+summary: match 1176; divergence 0; unsupported 0; total 1176

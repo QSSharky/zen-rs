@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_lifecycle_on_location_change_open_glance_animating",
+  "port": "manager_lifecycle_on_location_change_open_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1603-1613 (Q1275 — #onLocationChangeOpenGlance(prevTab): the !animatingOpen GUARD (0 legs) + the quickOpenGlance delegation + the prevTab OPTIONAL chain (None → the inner legs SKIPPED — the one-leg corner recorded in the js_origin) + the docShellIsActive false VERBATIM + the closest «.browserSidebarContainer» + the «deck-selected» class_remove — 1/4 legs (probe P4). The leading-# dropped (B171); the ANIMATING cell (probe P4): the open is animating — ZERO legs (the absence IS the witness)",
+  "facts": {},
+  "call": {
+    "animating_open": true,
+    "prev_tab": 33
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

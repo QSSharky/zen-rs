@@ -4187,15 +4187,76 @@ spring — 6, accessors — 15, lifecycle — 30, сеттер — 1);
 статус NOT_STARTED — неподвижны; очередь не тронута
 (слой 5).
 
-Дальше — INTEGRATION-84: слайс 10 семьи ZenGlanceManager —
-B224-кластер мега-модуля manager_lifecycle (Q1260
-imageBitmapToObjectURL — async-шов convertToBlob +
-close-after-await квирк; Q1261 deleteGlance — deleter-страж
-!entry 1/2 ног; Q1269 quickOpenGlance — флаг-пара с
-IMPORTANT-порядком states-before-configure; Q1275
-onLocationChangeOpenGlance — OPTIONAL-цепочка prevTab
-1/4 ног; Q1282 shouldOpenTabInGlance — SIX-conjunct
-&&-цепочка с BOOL-результатом).
+Слой 4 — слайс 10 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-84): кластер B224 закрыт слайсом 10: Q1260
+imageBitmapToObjectURL + Q1261 deleteGlance + Q1269
+quickOpenGlance + Q1275 onLocationChangeOpenGlance + Q1282
+shouldOpenTabInGlance — ПЯТЬ портов (ТРИ void + URL-хендл +
+BOOL-результат). Одиннадцать трасс hand-fixture; бин
+1165->1176; dispatch-арм 392 (серийный счётчик;
+named-армов 393 — минус-один сдвиг постоянный, записан, не
+чинится).
+
+Срез: image_bitmap_to_object_url x1 — ШЕСТЬ ног в
+фиксированном порядке (проба P1): OffscreenCanvas(width,
+height) + getContext «2d» + drawImage(bitmap, 0, 0)
+VERBATIM + ORDERED-шов await convertToBlob {type:
+«image/png»} (sync-порт; хост заводит реальный await) +
+closeImageBitmap после await (ORDER-квирк) +
+URL.createObjectURL — результат URL-хендл; delete_glance x2
+— страж !entry ПЕРВЫЙ (absent → НОЛЬ ног + null; проба P2) +
+glances delete + ??-цепочка elementData/elementImageData
+(хост резолвит) + typeof-string страж (хост отображает
+нестроковый угол в None) + URL.revokeObjectURL — 1/2 ноги;
+quick_open_glance x2 — страж !currentBrowser ||
+duringOpening (0 ног; во время открытия угол ведёт себя
+так же — записано) + флаг-пара (IMPORTANT-порядок:
+состояния glance раньше configure элемента — зависимость в
+комментарии оригинала, пересказ, не цитата — FINDINGS) +
+сброс флага — 4 ноги на пропуск-пути; метод PUBLIC;
+on_location_change_open_glance x2 — страж !animatingOpen
+(0 ног) + делегат quickOpenGlance + OPTIONAL-цепочка
+prevTab (None → внутренние ноги SKIPPED — одноногий угол
+записан в js_origin) + docShellIsActive false VERBATIM +
+closest «.browserSidebarContainer» + class_remove
+«deck-selected» — 1/4 ноги; should_open_tab_in_glance x4 —
+BOOL (проба P5, четыре ячейки): шесть конъюнктов && —
+ведущие truthy-проверки (host value flow, БЕЗ ног) + нога
+hasAttribute «glance-id» + значение lazy-pref B221 (host
+flow, БЕЗ ноги) + optional-цепочка linkedBrowser (хост
+отображает None) + нога tabDomainsDiffer — 0/1/2 ноги с
+short-circuit; результат — последний конъюнкт; метод PUBLIC.
+
+Наблюдаемое — URL-хендл едет результатом конвертера; BOOL
+— результатом предиката; три void-порта несут null + ноги;
+zero-leg стражи — свидетели. Свидетели: пробы P1-P5 — в
+doc-комментариях портов и в js_origin трасс. cp-сдвиг —
+ровно пять имён (2381+5=2386 — пять wires, хелперов ноль;
+struct-имена мимо счёта cp, урок 36). Первый целевой
+прогон упал на безусловном чтении ключа в wire
+on_location_change (ключ контейнера отсутствует в
+guard-ячейке — дефект харнесса, НЕ дивергенция трасс);
+починен по прецеденту b82 (spec.call.get + map) — плюс два
+doc_lazy_continuation и один manual-map от clippy — всё
+починено, clippy вернулся к 192. Повторный прогон чист:
+1176/1176 match (2/2), дивергенций ноль (b49-дисциплина).
+Сьёт — 11970/0; дельта к b83 нулевая; бинов по-прежнему
+1432. Замер cp — 89.87% (2386 от 2655). Очередь держит
+статусы: DONE 1469 / NOT_STARTED 1364; аудиты перегенерировали
+очередь — md5 d79b47c7 (движение только в Rust-нумерации
+строк); флипов нет. Покрытие семьи: 59 pub fn из 84 —
+easing 2, spring 6, accessors 15, lifecycle 35, сеттер 1;
+остаток — lifecycle (25). Позиции семьи с меткой
+NOT_STARTED — двенадцать, без движения; очередь не тронута (слой 5).
+
+Дальше — INTEGRATION-85: слайс 11 семьи ZenGlanceManager —
+B225-кластер мега-модуля (Q1207 createDetachedHost —
+порт-собственная XUL-константа + ПЯТЬ ног; Q1220
+createBrowserElement — ??-ветка existingTab 6/8 ног; Q1259
+animateSidebarButtons — TRUTHINESS-страж 0/3 ног; Q1264
+createClosingDataFromOriginalPosition — PURE f64 4-ка
+в JS-порядке полей; Q1291 isActivationKeyPressed — PURE
+bool + валидация модификаторов).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-9 of the
+//! The GLANCE family wirings — slices 1-10 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -52,6 +52,13 @@
 //! unload teardown guard (the 2/N cells), the load-allowance
 //! guard (the BOOL result), the animation preparator and
 //! the positioning setup (the f64 arithmetic pins).
+//! Slice 10: the B224 open/delete lifecycle family (Q1260 /
+//! Q1261 / Q1269 / Q1275 / Q1282) — the async converter
+//! (the ORDERED await seam + the close-after-await quirk),
+//! the deleter guard pair, the quick-opener flag pair (the
+//! IMPORTANT order), the location opener (the optional
+//! chain) and the predicate (the SIX-conjunct && chain
+//! with the BOOL result).
 //! The PURE ports carry NO legs (the absence IS the witness);
 //! the seam ports record the fired legs in order (the
 //! name:value colon convention).
@@ -89,13 +96,14 @@ use crate::zen::glance::manager_accessors::{
 use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
 use crate::zen::glance::manager_lifecycle::{
     add_element_preview, configure_glance_elements, configure_new_tab,
-    create_glance_preview_element, create_new_overlay_buttons, create_tab_options, fill_overlay,
-    finish_opening_glance, handle_element_preview, handle_zen_folder_pinning,
-    handle_zen_folder_pinning_for_split, init, is_glance_load_allowed, observe,
-    on_fullscreen_entered, on_overlay_click, on_tab_close, on_unload, open_glance_for_tab,
-    prepare_glance_animation, prepare_glance_for_closing, prepare_tab_for_full_open,
-    register_glance, reset_glance_state, set_animation_state, set_glance_states,
-    setup_event_listeners, setup_glance_positioning, setup_observers, setup_preferences,
+    create_glance_preview_element, create_new_overlay_buttons, create_tab_options, delete_glance,
+    fill_overlay, finish_opening_glance, handle_element_preview, handle_zen_folder_pinning,
+    handle_zen_folder_pinning_for_split, image_bitmap_to_object_url, init, is_glance_load_allowed,
+    observe, on_fullscreen_entered, on_location_change_open_glance, on_overlay_click, on_tab_close,
+    on_unload, open_glance_for_tab, prepare_glance_animation, prepare_glance_for_closing,
+    prepare_tab_for_full_open, quick_open_glance, register_glance, reset_glance_state,
+    set_animation_state, set_glance_states, setup_event_listeners, setup_glance_positioning,
+    setup_observers, setup_preferences, should_open_tab_in_glance,
 };
 use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
@@ -1869,6 +1877,245 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_setup_glance_position
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --------------------------------------------------------------- slice 10
+// The B224 open/delete lifecycle family (Q1260 / Q1261 /
+// Q1269 / Q1275 / Q1282). The guards witness the ZERO-leg
+// corners; the predicate rides the BOOL result with the
+// && short-circuit.
+
+/// The Q1260 imageBitmapToObjectURL wiring — the SIX legs
+/// in the FIXED order (probe P1): the OffscreenCanvas +
+/// the getContext «2d» + the drawImage VERBATIM pair +
+/// the ORDERED await convertToBlob seam + the close
+/// AFTER the await (the order quirk) + the
+/// createObjectURL; the result is the URL handle.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_image_bitmap_to_object_url(
+    spec: &TraceSpec,
+) -> Verdict {
+    let image_bitmap: u64 = serde_json::from_value(spec.call["image_bitmap"].clone())
+        .expect("the image_bitmap_to_object_url trace carries the bitmap");
+    let width: u64 = serde_json::from_value(spec.call["width"].clone())
+        .expect("the image_bitmap_to_object_url trace carries the width");
+    let height: u64 = serde_json::from_value(spec.call["height"].clone())
+        .expect("the image_bitmap_to_object_url trace carries the height");
+    let canvas: u64 = serde_json::from_value(spec.call["canvas"].clone())
+        .expect("the image_bitmap_to_object_url trace carries the canvas");
+    let ctx_handle: u64 = serde_json::from_value(spec.call["ctx"].clone())
+        .expect("the image_bitmap_to_object_url trace carries the context");
+    let blob: u64 = serde_json::from_value(spec.call["blob"].clone())
+        .expect("the image_bitmap_to_object_url trace carries the blob");
+    let url: u64 = serde_json::from_value(spec.call["url"].clone())
+        .expect("the image_bitmap_to_object_url trace carries the url");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result_url = image_bitmap_to_object_url(
+        image_bitmap,
+        width,
+        height,
+        |raw_width, raw_height| {
+            legs.borrow_mut()
+                .push(format!("create_offscreen_canvas:{raw_width}:{raw_height}"));
+            canvas
+        },
+        |canvas_handle, context_type| {
+            legs.borrow_mut()
+                .push(format!("get_context:{canvas_handle}:{context_type}"));
+            ctx_handle
+        },
+        |context, bitmap, x, y| {
+            legs.borrow_mut()
+                .push(format!("draw_image:{context}:{bitmap}:{x}:{y}"));
+        },
+        |canvas_handle, mime| {
+            legs.borrow_mut()
+                .push(format!("convert_to_blob:{canvas_handle}:{mime}"));
+            blob
+        },
+        |bitmap| {
+            legs.borrow_mut()
+                .push(format!("close_image_bitmap:{bitmap}"));
+        },
+        |blob_handle| {
+            legs.borrow_mut()
+                .push(format!("create_object_url:{blob_handle}"));
+            url
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result_url)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1261 deleteGlance wiring — the !entry GUARD first
+/// (the absent cell — ZERO legs + null; probe P2), then
+/// the glances delete + the ??-chain string guard + the
+/// revokeObjectURL (the one-leg corner recorded in the
+/// js_origin). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_delete_glance(
+    spec: &TraceSpec,
+) -> Verdict {
+    let glance_id: u64 = serde_json::from_value(spec.call["glance_id"].clone())
+        .expect("the delete_glance trace carries the glance id");
+    let entry_present: bool = serde_json::from_value(spec.call["entry_present"].clone())
+        .expect("the delete_glance trace carries the entry answer");
+    let resolved_url: Option<u64> = serde_json::from_value(spec.call["resolved_url"].clone())
+        .expect("the delete_glance trace carries the resolved url or null");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    delete_glance(
+        glance_id,
+        entry_present,
+        resolved_url,
+        |gid| {
+            legs.borrow_mut().push(format!("delete_glance_entry:{gid}"));
+        },
+        |url| {
+            legs.borrow_mut().push(format!("revoke_object_url:{url}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1269 quickOpenGlance wiring — the guard (the
+/// browser None OR during-opening — ZERO legs; probe P3),
+/// then the flag pair with the IMPORTANT order (the
+/// states BEFORE the configure — the comment quirk
+/// paraphrased), then the flag reset — 4 legs on the
+/// pass path. Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_quick_open_glance(
+    spec: &TraceSpec,
+) -> Verdict {
+    let current_browser: Option<u64> = serde_json::from_value(spec.call["current_browser"].clone())
+        .expect("the quick_open_glance trace carries the browser or null");
+    let during_opening: bool = serde_json::from_value(spec.call["during_opening"].clone())
+        .expect("the quick_open_glance trace carries the opening flag");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    quick_open_glance(
+        current_browser,
+        during_opening,
+        |value| {
+            legs.borrow_mut()
+                .push(format!("set_during_opening:{value}"));
+        },
+        || {
+            legs.borrow_mut().push("set_glance_states".to_string());
+        },
+        || {
+            legs.borrow_mut()
+                .push("configure_glance_elements".to_string());
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1275 onLocationChangeOpenGlance wiring — the
+/// !animatingOpen GUARD (ZERO legs; probe P4) + the
+/// quickOpenGlance delegation + the prevTab OPTIONAL chain
+/// (the one-leg corner recorded in the js_origin) + the
+/// inner legs (the docShellIsActive false + the closest
+/// chain + the «deck-selected» removal). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_on_location_change_open_glance(
+    spec: &TraceSpec,
+) -> Verdict {
+    let animating_open: bool = serde_json::from_value(spec.call["animating_open"].clone())
+        .expect("the on_location_change_open_glance trace carries the animating flag");
+    let prev_tab: Option<u64> = serde_json::from_value(spec.call["prev_tab"].clone())
+        .expect("the on_location_change_open_glance trace carries the prev tab or null");
+    // the b82 precedent: the container answer is OPTIONAL — the guard
+    // cell (animating) carries NO such key (the closest() leg only
+    // fires inside the prevTab chain).
+    let closest_sidebar_result: Option<u64> =
+        spec.call.get("closest_sidebar_result").map(|value| {
+            serde_json::from_value(value.clone())
+                .expect("the on_location_change_open_glance trace carries the container answer")
+        });
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    on_location_change_open_glance(
+        animating_open,
+        prev_tab,
+        || {
+            legs.borrow_mut().push("quick_open_glance".to_string());
+        },
+        |tab, value| {
+            legs.borrow_mut()
+                .push(format!("set_doc_shell_is_active:{tab}:{value}"));
+        },
+        |tab, selector| {
+            legs.borrow_mut()
+                .push(format!("closest_sidebar:{tab}:{selector}"));
+            closest_sidebar_result.expect("the closest callback only fires in the present cell")
+        },
+        |element, class| {
+            legs.borrow_mut()
+                .push(format!("class_remove:{element}:{class}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1282 shouldOpenTabInGlance wiring — the SIX-conjunct
+/// && chain (probe P5 the four cells): the leading truthy
+/// checks are host value flow (NO legs); the «glance-id»
+/// hasAttribute leg + the tabDomainsDiffer leg ride the
+/// short-circuit; the result IS the last conjunct (BOOL).
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_should_open_tab_in_glance(
+    spec: &TraceSpec,
+) -> Verdict {
+    let owner: u64 = serde_json::from_value(spec.call["owner"].clone())
+        .expect("the should_open_tab_in_glance trace carries the owner");
+    let uri: u64 = serde_json::from_value(spec.call["uri"].clone())
+        .expect("the should_open_tab_in_glance trace carries the uri");
+    let owner_present: bool = serde_json::from_value(spec.call["owner_present"].clone())
+        .expect("the should_open_tab_in_glance trace carries the owner answer");
+    let owner_pinned: bool = serde_json::from_value(spec.call["owner_pinned"].clone())
+        .expect("the should_open_tab_in_glance trace carries the pinned answer");
+    let lazy_pref_enabled: bool = serde_json::from_value(spec.call["lazy_pref_enabled"].clone())
+        .expect("the should_open_tab_in_glance trace carries the lazy-pref value");
+    let is_app_tab: Option<bool> = serde_json::from_value(spec.call["is_app_tab"].clone())
+        .expect("the should_open_tab_in_glance trace carries the app-tab chain or null");
+    let has_attribute_result: bool =
+        serde_json::from_value(spec.call["has_attribute_result"].clone())
+            .expect("the should_open_tab_in_glance trace carries the attribute answer");
+    let domains_differ: bool = serde_json::from_value(spec.call["domains_differ"].clone())
+        .expect("the should_open_tab_in_glance trace carries the domains answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = should_open_tab_in_glance(
+        owner,
+        uri,
+        owner_present,
+        owner_pinned,
+        lazy_pref_enabled,
+        is_app_tab,
+        |element, attr| {
+            legs.borrow_mut()
+                .push(format!("has_attribute:{element}:{attr}"));
+            has_attribute_result
+        },
+        |owner_tab, owner_uri| {
+            legs.borrow_mut()
+                .push(format!("tab_domains_differ:{owner_tab}:{owner_uri}"));
+            domains_differ
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

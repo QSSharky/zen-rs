@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_lifecycle_quick_open_glance_guard",
+  "port": "manager_lifecycle_quick_open_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1464-1476 (Q1269 — quickOpenGlance(): the !currentBrowser || duringOpening GUARD (0 legs — the during-opening corner behaves the SAME, recorded in the js_origin) + the flag pair with the IMPORTANT order — the glance states BEFORE the element configure (the comment documents the dependency; paraphrased, not quoted — FINDINGS) + the flag reset — 4 legs on the pass path (probe P3). PUBLIC method; the GUARD cell (probe P3): the browser is None — ZERO legs (the absence IS the witness)",
+  "facts": {},
+  "call": {
+    "current_browser": null,
+    "during_opening": false
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

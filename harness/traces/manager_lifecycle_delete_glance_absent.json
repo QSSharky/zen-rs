@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_lifecycle_delete_glance_absent",
+  "port": "manager_lifecycle_delete_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1250-1260 (Q1261 — #deleteGlance(glanceID): the !entry GUARD first (absent → ZERO legs + null) + the glances delete + the elementData ?? elementImageData ??-chain + the typeof-string guard (the host maps the non-string/absent corners to None) + the URL.revokeObjectURL — 1/2 legs (probe P2; the one-leg corner: present entry WITHOUT a string url — recorded in the js_origin, the cell rides the two-leg witness). The leading-# dropped (B171); the ABSENT cell (probe P2): the entry is missing — ZERO legs (the absence IS the witness)",
+  "facts": {},
+  "call": {
+    "glance_id": 44,
+    "entry_present": false,
+    "resolved_url": null
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}
