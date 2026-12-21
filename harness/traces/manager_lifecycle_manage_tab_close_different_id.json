@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_lifecycle_manage_tab_close_different_id",
+  "port": "manager_lifecycle_manage_tab_close",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1685-1707 (Q1279 — manageTabClose: the «glance-id» ATTRIBUTE guard (absent → 1 leg + false) + the getAttribute leg + the currentGlanceID field write + the STRICT !== comparison + the ignoreClose guard (set + the RESET write + false) + the closeGlance VERBATIM delegation ({onTabClose: true, setNewID: isDifferent ? oldGlanceID : null} — the ternary in-port) + the !isDifferent return — DIFFERENT-ID cell (probe P2): the ternary Some(old) side + the return false — 4 legs)",
+  "facts": {},
+  "call": {
+    "tab": 12,
+    "current_glance_id": "old-id-9",
+    "ignore_close": false,
+    "has_glance_id": true,
+    "glance_id_attr": "new-id-77"
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "has_attribute:12:glance-id",
+      "get_attribute:12:glance-id:new-id-77",
+      "set_current_glance_id:new-id-77",
+      "close_glance:true:old-id-9"
+    ]
+  }
+}

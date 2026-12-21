@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_lifecycle_tab_domains_differ_hosts_differ",
+  "port": "manager_lifecycle_tab_domains_differ",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1716-1738 (Q1280 — tabDomainsDiffer: the !tab1 TRUTHINESS guard (→ true, 0 legs) + the «about:» startsWith prefix (→ true, 0 legs — pure in-port) + the isValidGlanceUrl B225-queued-sibling DELEGATION guard (→ false, 1 leg) + the Services.io.newURI(url1).host leg + the STRICT !== host comparison — HOSTS-DIFFER cell (probe P3): the newURI leg + the STRICT comparison → true — 2 legs; the try/catch → true mapping is host-wired (the Rust port cannot observe throws — FINDINGS quirk))",
+  "facts": {},
+  "call": {
+    "tab1_present": true,
+    "url1_spec": "https://github.com/zen-browser",
+    "url2_spec": "https://example.com/page",
+    "url2_host": "example.com",
+    "is_valid_glance_url": true,
+    "parsed_host": "github.com"
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "is_valid_glance_url:https://example.com/page",
+      "new_uri_host:https://github.com/zen-browser"
+    ]
+  }
+}

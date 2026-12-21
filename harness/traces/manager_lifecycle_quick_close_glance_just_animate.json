@@ -1,0 +1,25 @@
+{
+  "scenario": "manager_lifecycle_quick_close_glance_just_animate",
+  "port": "manager_lifecycle_quick_close_glance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1516-1541 (Q1272 — quickCloseGlance: the closest «.browserSidebarContainer» (VERBATIM class) + the UNCONDITIONAL removeParentBackground delegation (the parentHasBrowser guard is INSIDE the B225 DONE port) + the TWO-condition guard (!justAnimateParent && overlay TRUTHINESS → resetGlanceStates 4-arg delegation) + the conditional currentGlanceID-null write — JUST-ANIMATE cell (probe P1): the just-animate guard SKIPS the reset delegation + clear-id writes — 3 legs)",
+  "facts": {},
+  "call": {
+    "close_current_tab": true,
+    "close_parent_tab": true,
+    "just_animate_parent": true,
+    "clear_id": true,
+    "parent_has_browser": false,
+    "linked_browser": 44,
+    "overlay": 33,
+    "container_handle": 77
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "closest:44:.browserSidebarContainer",
+      "remove_parent_background:false:77",
+      "set_current_glance_id_null"
+    ]
+  }
+}

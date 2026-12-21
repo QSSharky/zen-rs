@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-13 of the
+//! The GLANCE family wirings — slices 1-14 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -95,7 +95,7 @@ use crate::zen::glance::manager_accessors::{
 };
 use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
 use crate::zen::glance::manager_lifecycle::{
-    add_element_preview, animate_glance_closing, animate_overlay_buttons,
+    add_element_preview, animate_full_open, animate_glance_closing, animate_overlay_buttons,
     animate_parent_background, animate_parent_background_close, animate_sidebar_buttons,
     configure_glance_elements, configure_new_tab, create_browser_element,
     create_closing_data_from_original_position, create_detached_host,
@@ -103,12 +103,13 @@ use crate::zen::glance::manager_lifecycle::{
     create_tab_options, delete_glance, fill_overlay, finalize_glance_opening,
     finish_opening_glance, handle_confirmation_timeout, handle_element_preview,
     handle_zen_folder_pinning, handle_zen_folder_pinning_for_split, image_bitmap_to_object_url,
-    init, insert_into_context_menu, is_activation_key_pressed, is_glance_load_allowed, observe,
-    on_fullscreen_entered, on_location_change_open_glance, on_overlay_click, on_tab_close,
-    on_unload, open_glance_for_bookmark, open_glance_for_tab, prepare_glance_animation,
-    prepare_glance_for_closing, prepare_tab_for_full_open, quick_open_glance, register_glance,
-    reset_glance_state, set_animation_state, set_glance_states, setup_event_listeners,
-    setup_glance_positioning, setup_observers, setup_preferences, should_open_tab_in_glance,
+    init, insert_into_context_menu, is_activation_key_pressed, is_glance_load_allowed,
+    manage_tab_close, observe, on_fullscreen_entered, on_location_change_open_glance,
+    on_overlay_click, on_tab_close, on_unload, open_glance_for_bookmark, open_glance_for_tab,
+    prepare_glance_animation, prepare_glance_for_closing, prepare_tab_for_full_open,
+    quick_close_glance, quick_open_glance, register_glance, reset_glance_state,
+    set_animation_state, set_glance_states, setup_event_listeners, setup_glance_positioning,
+    setup_observers, setup_preferences, should_open_tab_in_glance, tab_domains_differ,
 };
 use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
@@ -2829,6 +2830,234 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_animate_parent_backgr
         |element, value| {
             legs.borrow_mut()
                 .push(format!("set_style_opacity:{element}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1272 quickCloseGlance wiring — the closest
+/// «.browserSidebarContainer» (VERBATIM class) + the
+/// UNCONDITIONAL removeParentBackground delegation (the guard
+/// is INSIDE the B225 DONE port — the parentHasBrowser bool
+/// rides as the leg arg) + the TWO-condition guard
+/// (!justAnimateParent && overlay TRUTHINESS →
+/// resetGlanceStates 4-arg delegation) + the conditional
+/// currentGlanceID-null write — 2/3/4 legs (probe P1
+/// witnesses). Void result. The JS destructuring DEFAULTS
+/// (true/true/false/true) are host-resolved — the port takes
+/// the resolved bools.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_quick_close_glance(
+    spec: &TraceSpec,
+) -> Verdict {
+    let close_current_tab: bool = serde_json::from_value(spec.call["close_current_tab"].clone())
+        .expect("the quick_close_glance trace carries the close-current-tab flag");
+    let close_parent_tab: bool = serde_json::from_value(spec.call["close_parent_tab"].clone())
+        .expect("the quick_close_glance trace carries the close-parent-tab flag");
+    let just_animate_parent: bool =
+        serde_json::from_value(spec.call["just_animate_parent"].clone())
+            .expect("the quick_close_glance trace carries the just-animate flag");
+    let clear_id: bool = serde_json::from_value(spec.call["clear_id"].clone())
+        .expect("the quick_close_glance trace carries the clear-id flag");
+    let parent_has_browser: bool = serde_json::from_value(spec.call["parent_has_browser"].clone())
+        .expect("the quick_close_glance trace carries the parent-browser flag");
+    let linked_browser: u64 = serde_json::from_value(spec.call["linked_browser"].clone())
+        .expect("the quick_close_glance trace carries the linked browser");
+    let overlay: Option<u64> = serde_json::from_value(spec.call["overlay"].clone())
+        .expect("the quick_close_glance trace carries the overlay cell");
+    let container_handle: u64 = serde_json::from_value(spec.call["container_handle"].clone())
+        .expect("the quick_close_glance trace carries the container handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    quick_close_glance(
+        close_current_tab,
+        close_parent_tab,
+        just_animate_parent,
+        clear_id,
+        parent_has_browser,
+        linked_browser,
+        overlay,
+        |browser, class| {
+            legs.borrow_mut().push(format!("closest:{browser}:{class}"));
+            container_handle
+        },
+        |has_browser, container| {
+            legs.borrow_mut().push(format!(
+                "remove_parent_background:{has_browser}:{container}"
+            ));
+        },
+        |current_tab, parent_tab, has_browser, container| {
+            legs.borrow_mut().push(format!(
+                "reset_glance_states:{current_tab}:{parent_tab}:{has_browser}:{container}"
+            ));
+        },
+        || {
+            legs.borrow_mut()
+                .push("set_current_glance_id_null".to_string());
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1279 manageTabClose wiring — the «glance-id»
+/// ATTRIBUTE guard (absent → 1 leg + false) + the
+/// getAttribute leg + the currentGlanceID field write + the
+/// STRICT !== comparison + the ignoreClose guard (set + the
+/// RESET write + false) + the closeGlance VERBATIM delegation
+/// (the onTabClose true literal; the ternary in-port —
+/// Some(old) when different, None when same) + the
+/// !isDifferent return — 1/4/4 legs + the bool return (probe
+/// P2 witnesses).
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_manage_tab_close(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tab: u64 = serde_json::from_value(spec.call["tab"].clone())
+        .expect("the manage_tab_close trace carries the tab");
+    let current_glance_id: String = serde_json::from_value(spec.call["current_glance_id"].clone())
+        .expect("the manage_tab_close trace carries the current glance id");
+    let ignore_close: bool = serde_json::from_value(spec.call["ignore_close"].clone())
+        .expect("the manage_tab_close trace carries the ignore-close flag");
+    let has_glance_id: bool = serde_json::from_value(spec.call["has_glance_id"].clone())
+        .expect("the manage_tab_close trace carries the attribute answer");
+    let glance_id_attr: String = serde_json::from_value(spec.call["glance_id_attr"].clone())
+        .expect("the manage_tab_close trace carries the attribute value");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manage_tab_close(
+        tab,
+        &current_glance_id,
+        ignore_close,
+        |tab_handle, attr| {
+            legs.borrow_mut()
+                .push(format!("has_attribute:{tab_handle}:{attr}"));
+            has_glance_id
+        },
+        |tab_handle, attr| {
+            legs.borrow_mut().push(format!(
+                "get_attribute:{tab_handle}:{attr}:{glance_id_attr}"
+            ));
+            glance_id_attr
+        },
+        |value| {
+            legs.borrow_mut()
+                .push(format!("set_current_glance_id:{value}"));
+        },
+        || {
+            legs.borrow_mut().push("set_ignore_close_false".to_string());
+        },
+        |on_tab_close, set_new_id| {
+            let rendered = match set_new_id {
+                Some(value) => value.to_string(),
+                None => "null".to_string(),
+            };
+            legs.borrow_mut()
+                .push(format!("close_glance:{on_tab_close}:{rendered}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1280 tabDomainsDiffer wiring — the !tab1 TRUTHINESS
+/// guard (→ true, 0 legs) + the «about:» startsWith prefix (→
+/// true, 0 legs — pure in-port) + the isValidGlanceUrl
+/// B225-queued-sibling DELEGATION guard (→ false, 1 leg) +
+/// the Services.io.newURI(url1).host leg + the STRICT !==
+/// host comparison — 0/1/2 legs + the bool return (probe P3
+/// witnesses). The try/catch → true mapping is host-wired
+/// (the Rust port cannot observe throws — FINDINGS quirk).
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_tab_domains_differ(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tab1_present: bool = serde_json::from_value(spec.call["tab1_present"].clone())
+        .expect("the tab_domains_differ trace carries the tab presence");
+    let url1_spec: String = serde_json::from_value(spec.call["url1_spec"].clone())
+        .expect("the tab_domains_differ trace carries the url1 spec");
+    let url2_spec: String = serde_json::from_value(spec.call["url2_spec"].clone())
+        .expect("the tab_domains_differ trace carries the url2 spec");
+    let url2_host: String = serde_json::from_value(spec.call["url2_host"].clone())
+        .expect("the tab_domains_differ trace carries the url2 host");
+    let is_valid_glance_url: bool =
+        serde_json::from_value(spec.call["is_valid_glance_url"].clone())
+            .expect("the tab_domains_differ trace carries the validity answer");
+    let parsed_host: String = serde_json::from_value(spec.call["parsed_host"].clone())
+        .expect("the tab_domains_differ trace carries the parsed host");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = tab_domains_differ(
+        tab1_present,
+        &url1_spec,
+        &url2_spec,
+        &url2_host,
+        |url2| {
+            legs.borrow_mut()
+                .push(format!("is_valid_glance_url:{url2}"));
+            is_valid_glance_url
+        },
+        |url1| {
+            legs.borrow_mut().push(format!("new_uri_host:{url1}"));
+            parsed_host
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1289 animateFullOpen wiring — the TWO EARLY style
+/// writes (width «100%» + height «100%» — the
+/// flickering-avoidance comment quirk) + the elementAnimate
+/// ORDERED seam (the port-owned VERBATIM scale triple
+/// [1, 1.005, 1] + the options pair {duration: 250, easing:
+/// «ease-in-out»} — the seam carries the literals as args) +
+/// the FOUR style resets (the empty-string form) + the
+/// deactivateCurrentSplitView {removeDeckSelected: true}
+/// delegation — 8 legs (probe P4 witnesses). Void result;
+/// the async promise wrapper is host-side.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_animate_full_open(
+    spec: &TraceSpec,
+) -> Verdict {
+    let browser_wrapper: u64 = serde_json::from_value(spec.call["browser_wrapper"].clone())
+        .expect("the animate_full_open trace carries the browser wrapper");
+    let parent_element: u64 = serde_json::from_value(spec.call["parent_element"].clone())
+        .expect("the animate_full_open trace carries the parent element");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    animate_full_open(
+        browser_wrapper,
+        parent_element,
+        |element, value| {
+            legs.borrow_mut()
+                .push(format!("set_style_width:{element}:{value}"));
+        },
+        |element, value| {
+            legs.borrow_mut()
+                .push(format!("set_style_height:{element}:{value}"));
+        },
+        |element, sx, sy, third, duration, easing| {
+            legs.borrow_mut().push(format!(
+                "element_animate:{element}:{sx}:{sy}:{third}:{duration}:{easing}"
+            ));
+        },
+        |element, value| {
+            legs.borrow_mut()
+                .push(format!("set_style_scale:{element}:{value}"));
+        },
+        |element, value| {
+            legs.borrow_mut()
+                .push(format!("set_style_opacity:{element}:{value}"));
+        },
+        |remove_deck| {
+            legs.borrow_mut()
+                .push(format!("deactivate_current_split_view:{remove_deck}"));
         },
     );
     let observed = legs.borrow().clone();

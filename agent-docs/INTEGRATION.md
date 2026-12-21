@@ -4437,10 +4437,73 @@ B225).
 маркеров). Метку NOT_STARTED держат двенадцать позиций
 семьи; очередь без движения (слой 5).
 
-Дальше — INTEGRATION-88: слайс 14 семьи ZenGlanceManager —
-кластер B228 мега-модуля manager_lifecycle (Q1272/
-Q1279/Q1280/Q1289 — ЧЕТЫРЕ порта; размеры 21/23/23/22;
-tabDomainsDiffer host-wired).
+Слой 4 — слайс 14 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-88): кластер B228 закрыт слайсом 14: Q1272
+quick_close_glance + Q1279 manage_tab_close + Q1280
+tab_domains_differ + Q1289 animate_full_open — ЧЕТЫРЕ порта
+(ДВА void + ДВА bool-результата). Двенадцать трасс
+hand-fixture; бин 1203->1215; dispatch-арм 410 (серийный
+счётчик; named-армов 411 — сдвиг минус-один постоянный
+(записан; не чинится)).
+
+Срез: quick_close_glance x3 — формы стражей 2/3/4 (проба
+P1, три ячейки): closest-нога по VERBATIM-классу
+«.browserSidebarContainer» + БЕДУСЛОВНАЯ делегация
+removeParentBackground (страж parentHasBrowser внутри B225
+DONE порта — bool едет аргументом ноги) + двухусловный
+страж (!justAnimateParent && overlay TRUTHINESS →
+делегация resetGlanceStates из ЧЕТЫРЁХ аргументов) +
+условная запись currentGlanceID в null; void; дефолты
+деструктуризации JS (true/true/false/true) резолвятся
+хостом — порт принимает готовые bool;
+manage_tab_close x4 — страж АТРИБУТА «glance-id»
+(отсутствует → 1 нога + false) + нога getAttribute +
+запись поля currentGlanceID + СТРОГОЕ сравнение !== +
+страж ignoreClose (запись + СБРОС + false) + делегация
+closeGlance VERBATIM ({onTabClose: true, setNewID:
+isDifferent ? oldGlanceID : null} — тернар в порту) +
+возврат !isDifferent — 1/4/4 ноги (проба P2, четыре
+ячейки); bool; чтение поля currentGlanceID — хост-параметр;
+tab_domains_differ x4 — страж TRUTHINESS !tab1 (→ true,
+НОЛЬ ног) + префикс startsWith «about:» (→ true, НОЛЬ ног
+— чистый порт) + страж-делегация isValidGlanceUrl (→
+false, 1 нога) + нога Services.io.newURI(url1).host +
+СТРОГОЕ сравнение !== хостов — 0/1/2 ноги (проба P3,
+четыре ячейки); bool; отображение try/catch → true
+хост-провод (порт не может наблюдать броски — FINDINGS-
+квирк); animate_full_open x1 — ДВЕ РАНО стилистические
+записи (ширина и высота «100%» — комментарий-квирк о
+предотвращении мерцания) + ORDERED-шов elementAnimate
+(VERBATIM-тройка [1, 1.005, 1] + пара опций {duration:
+250, easing: «ease-in-out»} — шов несёт литералы
+аргументами) + ЧЕТЫРЕ сброса стилей (пустая строка) +
+делегация deactivateCurrentSplitView {removeDeckSelected:
+true} — ВОСЕМЬ ног (проба P4); void; async-обёртка промиса
+— хост-сторона.
+
+Наблюдаемое — два void несут null + ноги; два bool —
+результат (ячейки стражей по пробам); zero-leg стражи
+(таб отсутствует, префикс about) — свидетели. Пробы P1-P4
+закреплены в доках портов и js_origin трасс; cp-числитель
+подрос ровно на четыре имени (2400+4=2404 — четыре wires;
+хелперов ноль; struct-имена счёт cp обходит — урок 36).
+Прогон целевой чист с первого запуска: 1215/1215 match
+(2/2); дивергенций ноль (дисциплина b49). Сьёт —
+11970/0; дельта к b87 нулевая; бинов без изменений —
+1432. Замер cp — 90.55% (2404 от 2655) — отметка девяносто
+удержалась в третий раз подряд. Статусы очереди: DONE
+1469, NOT_STARTED 1364 — застыли; аудит-регенерация
+шевелила файл — md5 90326f3e (нумерация строк и четыре
+wire-имени); флипа нет. Покрытие семьи достигло 77 pub fn
+из 84: spring 6, easing 2, accessors 15, lifecycle 53,
+сеттер 1; остаток — lifecycle (7 = 6 кластерных B229-B230 плюс
+один порт вне маркеров). Метку NOT_STARTED держат
+двенадцать позиций семьи; очередь без движения (слой 5).
+
+Дальше — INTEGRATION-89: слайс 15 семьи ZenGlanceManager —
+кластер B229 мега-модуля manager_lifecycle (Q1233/Q1227 —
+ДВА порта; размеры 20/22; animateGlanceOpening отложен —
+async-Promise executor + await + Map-get, medium форма).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

@@ -1,0 +1,24 @@
+{
+  "scenario": "manager_lifecycle_animate_full_open_pass",
+  "port": "manager_lifecycle_animate_full_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1911-1932 (Q1289 — async #animateFullOpen: the TWO EARLY style writes (width «100%» + height «100%» — the flickering-avoidance comment quirk) + the AWAIT elementAnimate ORDERED seam (the VERBATIM scale triple [1, 1.005, 1] + the options pair {duration: 250, easing: «ease-in-out»} — the B224 async pattern; the port is sync, the host wires the real await) + the FOUR style resets (scale + opacity + width + height = «») + the deactivateCurrentSplitView {removeDeckSelected: true} delegation — 8 legs (probe P4); void result; the async promise wrapper is host-side)",
+  "facts": {},
+  "call": {
+    "browser_wrapper": 44,
+    "parent_element": 88
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_style_width:44:100%",
+      "set_style_height:44:100%",
+      "element_animate:88:1:1.005:1:250:ease-in-out",
+      "set_style_scale:44:",
+      "set_style_opacity:44:",
+      "set_style_width:44:",
+      "set_style_height:44:",
+      "deactivate_current_split_view:true"
+    ]
+  }
+}
