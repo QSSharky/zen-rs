@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_spring_calculate_distance_345",
+  "port": "manager_spring_calculate_distance",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:984-988 (Q1249 — calculateDistance: sqrt(dx^2 + dy^2) — the Euclidean distance; the position objects carry {x, y, width, height} at the caller but ONLY .x/.y are read here (the hash2/px-py convention — the parameters decompose to scalars); Math.sqrt is correctly rounded per ECMA-262 — the Rust sqrt matches bit-for-bit for the pinned domain; the CANONICAL NAME COLLIDES with the downloads method — the canonical path, NO flat re-export); the 3-4-5 cell: (0,0) → (3,4) → sqrt(9 + 16) = sqrt(25) = 5 (the EXACT witness)",
+  "facts": {},
+  "call": {
+    "start_x": 0,
+    "start_y": 0,
+    "end_x": 3,
+    "end_y": 4
+  },
+  "expected": {
+    "result": 5
+  }
+}

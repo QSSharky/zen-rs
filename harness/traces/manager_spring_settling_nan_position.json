@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_spring_settling_nan_position",
+  "port": "manager_spring_settling",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:948-954 (Q1247 — settling: the smoothstep t^2(3 − 2t) over the ramp [arrival − blend, arrival + blend]; t = min(1, max(0, (position − (arrival − blend)) / (2 * blend))); the captured arrival/blend become parameters (the in-file arrow function model); JS Math.min/max PROPAGATE NaN while Rust clamp would PANIC — the explicit NaN guard keeps the JS semantics); the NAN cell: the NaN position → raw NaN → the explicit guard (BEFORE the clamp — the Rust clamp would PANIC on NaN) → NaN propagates → the JS semantics; the NaN result rides null (the serde_json From<f64> convention)",
+  "facts": {},
+  "call": {
+    "position": null,
+    "arrival": 5.0,
+    "blend": 2.0
+  },
+  "expected": {
+    "result": null
+  }
+}

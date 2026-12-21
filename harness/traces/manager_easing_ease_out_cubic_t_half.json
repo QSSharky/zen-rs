@@ -1,0 +1,13 @@
+{
+  "scenario": "manager_easing_ease_out_cubic_t_half",
+  "port": "manager_easing_ease_out_cubic",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:856-858 (Q1242 — easeOutCubic: 1 - Math.pow(1 - t, 6) — the name says Cubic but the OBSERVED exponent is 6 (a sixth-power ease — the name is NOT fixed); powi(6) and libm pow can differ in the last ulp for non-exact bases (RECORDED in the port docs — the dyadic t inputs keep the arithmetic EXACT); the HALF cell: t=0.5 → 1 - 0.5^6 = 1 - 0.015625 = 0.984375 (EXACT dyadic)",
+  "facts": {},
+  "call": {
+    "t": 0.5
+  },
+  "expected": {
+    "result": 0.984375
+  }
+}

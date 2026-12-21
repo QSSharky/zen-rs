@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_spring_sample_at_out_of_range",
+  "port": "manager_spring_sample_at",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:961-965 (Q1248 — sampleAt: linear interpolation with the JS indexing semantics — values[low] + (values[high] − values[low]) * (index − low); low = floor(index); high = min(length − 1, low + 1); an out-of-range or NaN index yields undefined — the arithmetic consumer turns it into NaN (the js_index guard: NaN / negative / out-of-range → NaN)); the OUT-OF-RANGE cell: index 5 (the length 3) → the js_index guard (>= length) → NaN → rides null",
+  "facts": {},
+  "call": {
+    "values": [
+      0,
+      10,
+      20
+    ],
+    "index": 5
+  },
+  "expected": {
+    "result": null
+  }
+}

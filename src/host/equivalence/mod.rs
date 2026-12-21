@@ -112,8 +112,9 @@ use wirings::{
     wire_is_inside, wire_is_mica, wire_lazy_getter_app_content, wire_lazy_getter_toast_container,
     wire_library_ops_restore_window_buttons, wire_library_ops_stop_swipe,
     wire_library_ops_tell_section, wire_library_ops_update_mounted_sections, wire_linear_to_srgb,
-    wire_luminance, wire_manager_getters_all_pinned_containers,
-    wire_manager_getters_all_used_browsers, wire_manager_getters_begin_session_restore_fragments,
+    wire_luminance, wire_manager_easing_ease_out_cubic, wire_manager_easing_spring_ease,
+    wire_manager_getters_all_pinned_containers, wire_manager_getters_all_used_browsers,
+    wire_manager_getters_begin_session_restore_fragments,
     wire_manager_getters_can_collect_session_restore_fragments,
     wire_manager_getters_cancel_swipe_animation, wire_manager_getters_change_to_empty_tab,
     wire_manager_getters_change_workspace, wire_manager_getters_change_workspace_from_command_line,
@@ -154,7 +155,8 @@ use wirings::{
     wire_manager_getters_unload_workspace, wire_manager_getters_unpinned_tabs_in_workspace,
     wire_manager_getters_update_all_tabs_containers, wire_manager_getters_workspace_element,
     wire_manager_getters_workspace_enabled, wire_manager_getters_workspace_has_icon,
-    wire_media_enable, wire_media_enabled, wire_media_filter_groups,
+    wire_manager_spring_calculate_distance, wire_manager_spring_sample_at,
+    wire_manager_spring_settling, wire_media_enable, wire_media_enabled, wire_media_filter_groups,
     wire_media_filter_title_l10n_id, wire_media_kind_for, wire_media_on_filters_changed,
     wire_media_preview_fade_out, wire_media_preview_is_open, wire_media_preview_item,
     wire_media_preview_relative_date, wire_media_preview_step, wire_media_query, wire_media_render,
@@ -627,6 +629,11 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
             wire_manager_getters_initialize_workspace_bookmarks(spec)
         }
         "manager_getters_prepare_new_workspace" => wire_manager_getters_prepare_new_workspace(spec),
+        "manager_easing_ease_out_cubic" => wire_manager_easing_ease_out_cubic(spec),
+        "manager_easing_spring_ease" => wire_manager_easing_spring_ease(spec),
+        "manager_spring_calculate_distance" => wire_manager_spring_calculate_distance(spec),
+        "manager_spring_sample_at" => wire_manager_spring_sample_at(spec),
+        "manager_spring_settling" => wire_manager_spring_settling(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_easing_spring_ease_out_of_range",
+  "port": "manager_easing_spring_ease",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:861-863 (Q1243 — springEase: spring[Math.round(x * (spring.length - 1))] — the samples are the INJECTED host state (never fabricated); Math.round = floor(x + 0.5) (Math.round(-0.5) = -0.0 — index-equivalent to 0); an out-of-range or NaN index yields undefined (the port models None); the empty spring gives length - 1 = -1 WITHOUT a usize underflow); the OUT-OF-RANGE cell: x=1.5 → round(3.0) = 3 → the index >= length → undefined → None (null)",
+  "facts": {},
+  "call": {
+    "spring": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "x": 1.5
+  },
+  "expected": {
+    "result": null
+  }
+}

@@ -13,6 +13,7 @@
 //! dispatch.
 
 mod folders;
+mod glance;
 mod library;
 mod library_sections;
 mod search;
@@ -22,6 +23,11 @@ mod widget;
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,
     wire_style_cleanup, wire_update_folder_icon,
+};
+pub(super) use glance::{
+    wire_manager_easing_ease_out_cubic, wire_manager_easing_spring_ease,
+    wire_manager_spring_calculate_distance, wire_manager_spring_sample_at,
+    wire_manager_spring_settling,
 };
 pub(super) use library::{
     wire_drag_and_drop_landing_supported, wire_drag_and_drop_target_for_drop,

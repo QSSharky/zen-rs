@@ -1,0 +1,15 @@
+{
+  "scenario": "manager_spring_settling_above_ramp",
+  "port": "manager_spring_settling",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:948-954 (Q1247 — settling: the smoothstep t^2(3 − 2t) over the ramp [arrival − blend, arrival + blend]; t = min(1, max(0, (position − (arrival − blend)) / (2 * blend))); the captured arrival/blend become parameters (the in-file arrow function model); JS Math.min/max PROPAGATE NaN while Rust clamp would PANIC — the explicit NaN guard keeps the JS semantics); the ABOVE-RAMP cell: position > arrival + blend → raw > 1 → clamped to 1 → 1",
+  "facts": {},
+  "call": {
+    "position": 10.0,
+    "arrival": 5.0,
+    "blend": 2.0
+  },
+  "expected": {
+    "result": 1
+  }
+}

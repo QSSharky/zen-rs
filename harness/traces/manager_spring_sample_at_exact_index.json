@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_spring_sample_at_exact_index",
+  "port": "manager_spring_sample_at",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:961-965 (Q1248 — sampleAt: linear interpolation with the JS indexing semantics — values[low] + (values[high] − values[low]) * (index − low); low = floor(index); high = min(length − 1, low + 1); an out-of-range or NaN index yields undefined — the arithmetic consumer turns it into NaN (the js_index guard: NaN / negative / out-of-range → NaN)); the EXACT-INDEX cell: index 1 → low 1, high 2 → 10 + (20 − 10) * 0 = 10 (the integer weight)",
+  "facts": {},
+  "call": {
+    "values": [
+      0,
+      10,
+      20
+    ],
+    "index": 1
+  },
+  "expected": {
+    "result": 10
+  }
+}

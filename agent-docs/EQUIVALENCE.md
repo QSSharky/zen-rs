@@ -1968,6 +1968,57 @@ P1-P12 / III1-III8 / VI1-VI10) в doc-комментариях портов.
 
 Семнадцать трасс — все hand-fixture; бин 1000->1017.
 
+## Срез 49 (INTEGRATION-75): manager_easing + manager_spring — слайс 1 семьи ZenGlanceManager.mjs (PURE-кластер анимационной математики, кластер Q1242/Q1243/Q1247/Q1248/Q1249)
+
+Первый слайс новой мега-семьи ZenGlanceManager (крупнейшая
+непокрытая, 86 DONE портов) — PURE-кластер анимационной
+математики: Q1242 easeOutCubic (:856-858) и Q1243 springEase
+(:861-863) в manager_easing; Q1247 settling (:948-954), Q1248
+sampleAt (:961-965) и Q1249 calculateDistance (:984-988) в
+manager_spring. Семья ОТКРЫТА — слайс 2 (швы-продюсеры
+Q1244-Q1246) впереди.
+
+Квирки записаны (НЕ починены): easeOutCubic — имя говорит
+«Cubic», но НАБЛЮДЕННЫЙ показатель степени — 6 (степень
+шестого порядка; имя НЕ исправлено); powi(6) и libm pow могут
+расходиться в последнем ulp на неточных основаниях (записано).
+springEase — выборки пружины это ВНЕДРЁННОЕ хост-состояние
+(никогда не фабрикуется); Math.round = floor(x + 0.5)
+(Math.round(-0.5) = -0.0 — индексно эквивалентен 0); индекс
+вне диапазона или NaN дает undefined (порт моделирует None);
+пустая пружина дает length - 1 = -1 БЕЗ usize underflow.
+settling — сглаженная ступень t^2(3 − 2t) на рампе
+[arrival − blend, arrival + blend]; JS Math.min/max
+РАСПРОСТРАНЯЮТ NaN, тогда как Rust clamp ВЫЗВАЛ БЫ ПАНИКУ —
+явный NaN-гейт хранит JS-семантику. sampleAt — линейная
+интерполяция с JS-семантикой индексации; js-гейт (NaN /
+отрицательный / вне диапазона) дает NaN — арифметический
+потребитель превращает undefined в NaN. calculateDistance —
+евклидово расстояние sqrt(dx^2 + dy^2); читаются ТОЛЬКО .x/.y
+(hash2/px-py); КАНОНИЧЕСКОЕ имя КОНФЛИКТУЕТ с методом
+downloads — канонический путь, БЕЗ плоского ре-экспорта.
+
+Float-конвенция дома: целые f64-результаты едут как JSON INT;
+дробные — полной точностью (IEEE round-trip);
+NaN-результат едет null; NaN-ВХОД едет null (wire читает
+Option<f64> и подставляет f64::NAN при None).
+
+Наблюдение репозитория: порт-доки manager_easing.rs цитируют
+устаревшую нумерацию очереди (Q0987/Q0988 — до аудиторской
+перенумерации; текущая очередь говорит Q1242/Q1243) —
+lib-crate зафиксирован каноном, записано НЕ починено; трассы
+цитируют текущую очередь.
+
+Наблюдаемое: результат (float-ответ у пяти PURE-портов;
+springEase — выборка или null). Legs: НОЛЬ — все пять портов
+PURE (отсутствие и есть свидетель). Маршрут: hand-fixture;
+свидетели — серии проб (пины P1/P2/P3 пружинного кластера;
+пины easing) в doc-комментариях портов.
+Целевой прогон ПЕРЕД документами — дивергенций НОЛЬ
+(дисциплина b49): 1052/1052 match (2/2).
+
+Тридцать пять трасс — все hand-fixture; бин 1017->1052.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2093,6 +2144,21 @@ P1-P12 / III1-III8 / VI1-VI10) в doc-комментариях портов.
 | library_utils_transfer_text_no_progress_speed | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_same_unit | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_split_unit | utils_transfer_text | hand-fixture | match |
+| manager_easing_ease_out_cubic_t_half | manager_easing_ease_out_cubic | hand-fixture | match |
+| manager_easing_ease_out_cubic_t_one | manager_easing_ease_out_cubic | hand-fixture | match |
+| manager_easing_ease_out_cubic_t_quarter | manager_easing_ease_out_cubic | hand-fixture | match |
+| manager_easing_ease_out_cubic_t_three_quarters | manager_easing_ease_out_cubic | hand-fixture | match |
+| manager_easing_ease_out_cubic_t_zero | manager_easing_ease_out_cubic | hand-fixture | match |
+| manager_easing_spring_ease_empty_spring | manager_easing_spring_ease | hand-fixture | match |
+| manager_easing_spring_ease_midpoint | manager_easing_spring_ease | hand-fixture | match |
+| manager_easing_spring_ease_nan_x | manager_easing_spring_ease | hand-fixture | match |
+| manager_easing_spring_ease_negative_half_edge | manager_easing_spring_ease | hand-fixture | match |
+| manager_easing_spring_ease_negative_x | manager_easing_spring_ease | hand-fixture | match |
+| manager_easing_spring_ease_out_of_range | manager_easing_spring_ease | hand-fixture | match |
+| manager_easing_spring_ease_rounds_down | manager_easing_spring_ease | hand-fixture | match |
+| manager_easing_spring_ease_single_sample | manager_easing_spring_ease | hand-fixture | match |
+| manager_easing_spring_ease_x_one | manager_easing_spring_ease | hand-fixture | match |
+| manager_easing_spring_ease_x_zero | manager_easing_spring_ease | hand-fixture | match |
 | manager_getters_all_pinned_containers_all_missing_fallback | manager_getters_all_pinned_containers | hand-fixture | match |
 | manager_getters_all_pinned_containers_both_present | manager_getters_all_pinned_containers | hand-fixture | match |
 | manager_getters_all_pinned_containers_element_absent_skips_container | manager_getters_all_pinned_containers | hand-fixture | match |
@@ -2399,6 +2465,26 @@ P1-P12 / III1-III8 / VI1-VI10) в doc-комментариях портов.
 | manager_getters_workspace_has_icon_empty_string | manager_getters_workspace_has_icon | hand-fixture | match |
 | manager_getters_workspace_has_icon_none | manager_getters_workspace_has_icon | hand-fixture | match |
 | manager_getters_workspace_has_icon_present | manager_getters_workspace_has_icon | hand-fixture | match |
+| manager_spring_calculate_distance_345 | manager_spring_calculate_distance | hand-fixture | match |
+| manager_spring_calculate_distance_fractional | manager_spring_calculate_distance | hand-fixture | match |
+| manager_spring_calculate_distance_negative_symmetry | manager_spring_calculate_distance | hand-fixture | match |
+| manager_spring_calculate_distance_offset | manager_spring_calculate_distance | hand-fixture | match |
+| manager_spring_calculate_distance_sqrt_two | manager_spring_calculate_distance | hand-fixture | match |
+| manager_spring_calculate_distance_zero | manager_spring_calculate_distance | hand-fixture | match |
+| manager_spring_sample_at_beyond_last | manager_spring_sample_at | hand-fixture | match |
+| manager_spring_sample_at_exact_index | manager_spring_sample_at | hand-fixture | match |
+| manager_spring_sample_at_last_index | manager_spring_sample_at | hand-fixture | match |
+| manager_spring_sample_at_midpoint | manager_spring_sample_at | hand-fixture | match |
+| manager_spring_sample_at_nan_index | manager_spring_sample_at | hand-fixture | match |
+| manager_spring_sample_at_negative_index | manager_spring_sample_at | hand-fixture | match |
+| manager_spring_sample_at_out_of_range | manager_spring_sample_at | hand-fixture | match |
+| manager_spring_settling_above_ramp | manager_spring_settling | hand-fixture | match |
+| manager_spring_settling_at_arrival | manager_spring_settling | hand-fixture | match |
+| manager_spring_settling_at_ramp_end | manager_spring_settling | hand-fixture | match |
+| manager_spring_settling_at_ramp_start | manager_spring_settling | hand-fixture | match |
+| manager_spring_settling_below_ramp | manager_spring_settling | hand-fixture | match |
+| manager_spring_settling_nan_position | manager_spring_settling | hand-fixture | match |
+| manager_spring_settling_quarter_ramp | manager_spring_settling | hand-fixture | match |
 | media_preview_is_open_absent_root | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_disconnected | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_connected | media_preview_is_open | hand-fixture | match |
@@ -2988,4 +3074,4 @@ P1-P12 / III1-III8 / VI1-VI10) в doc-комментариях портов.
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1017; divergence 0; unsupported 0; total 1017
+summary: match 1052; divergence 0; unsupported 0; total 1052

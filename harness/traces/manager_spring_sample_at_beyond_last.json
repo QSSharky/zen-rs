@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_spring_sample_at_beyond_last",
+  "port": "manager_spring_sample_at",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:961-965 (Q1248 — sampleAt: linear interpolation with the JS indexing semantics — values[low] + (values[high] − values[low]) * (index − low); low = floor(index); high = min(length − 1, low + 1); an out-of-range or NaN index yields undefined — the arithmetic consumer turns it into NaN (the js_index guard: NaN / negative / out-of-range → NaN)); the BEYOND-LAST cell: index 1.5 on [0, 10] → low 1, high min(1, 2) = 1 → 10 + (10 − 10) * 0.5 = 10 (the high CLAMPS at length − 1)",
+  "facts": {},
+  "call": {
+    "values": [
+      0,
+      10
+    ],
+    "index": 1.5
+  },
+  "expected": {
+    "result": 10
+  }
+}
