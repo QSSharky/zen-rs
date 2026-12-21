@@ -86,6 +86,29 @@
 //! the JS DOM String() coercion ("true"/"false" — the DOM
 //! semantics mirrored, NOT a quirk fixed).
 //!
+//! DOM GROUP 7 (INTEGRATION-16 — the QUERY legs, the read-domain
+//! extension): `query_selector` / `query_selector_all` ride the
+//! ports as `impl Fn` seams; the QUERY table ((scope, selector) ->
+//! matched-handles IN DOM ORDER — the querySelectorAll semantics;
+//! scope None = the document ROOT, Some(handle) = the SCOPED
+//! element) serves the SEVEN shapes VERIFIED at the DONE-port call
+//! sites: the SCOPED + OPTION `impl Fn(u64, &str) -> Option<u64>`
+//! (sessionstore/zen_window_sync.rs:347 sync_tab_subtitle — Q2115
+//! DONE, share/style_ops.rs:171 set_host_tab_subtitle — Q2321
+//! DONE — the JS `el.querySelector(sel)` first-match-or-null, the
+//! VERBATIM selector «.zen-tab-sublabel» rides the PORT); the
+//! SCOPED null-handle `impl Fn(u64, &str) -> u64`; the ROOT
+//! OPTION/null-handle `impl Fn(&str) -> Option<u64>` / `-> u64`;
+//! the `query_selector_all` SCOPED/ROOT `-> Vec<u64>`; the COUNT
+//! `impl Fn(u64, &str) -> usize`. The MISS domains CONVERGE — the
+//! unrecorded pair reads the same as the recorded-empty one (the
+//! Option leg None, the null-handle leg 0, the all leg the EMPTY
+//! vec, the count leg 0; a miss is a trace gap). The TYPED
+//! `impl Fn(&FolderElement, &str) -> Option<FolderIcon>` and the
+//! GENERIC `impl Fn(&B, &str) -> B` shapes (folders/icon_ops.rs,
+//! marketplace.rs) are the TYPED domains (the same class as the
+//! generic-error shapes) — RECORDED, not served.
+//!
 //! The STYLE SPLIT follows the family canon (the E0599 lesson —
 //! never mix the two styles within one type): `ElementFacts` =
 //! plain BTreeMap tables + `&mut self` recorders (the facts are
@@ -102,15 +125,21 @@ use std::collections::BTreeMap;
 
 /// The recorded element/attribute facts: the id -> handle table (the
 /// `document.getElementById` domain), the created-tag -> handle table
-/// (the `document.createElement` domain) and the attribute table
+/// (the `document.createElement` domain), the attribute table
 /// (the (handle, name) -> value pairs — the key EXISTS = the
 /// attribute is PRESENT; the value "" is the empty-value attribute,
-/// the JS distinction from the ABSENT key).
+/// the JS distinction from the ABSENT key) and the QUERY table
+/// (the GROUP 7 domain — the (scope, selector) -> matched-handles
+/// pairs; scope None = the document root, Some(handle) = the
+/// scoped element; the value = the matches IN DOM ORDER — the
+/// querySelectorAll semantics; the single-selector legs read the
+/// FIRST match).
 #[derive(Debug, Clone, Default)]
 pub struct ElementFacts {
     by_id: BTreeMap<String, u64>,
     created: BTreeMap<String, u64>,
     attributes: BTreeMap<(u64, String), String>,
+    queries: BTreeMap<(Option<u64>, String), Vec<u64>>,
 }
 
 impl ElementFacts {
@@ -149,6 +178,20 @@ impl ElementFacts {
         }
     }
 
+    /// Record the oracle `querySelector`/`querySelectorAll` answer
+    /// for one (scope, selector) pair (the GROUP 7 domain): the
+    /// scope `None` = the document ROOT, `Some(handle)` = the
+    /// SCOPED element; the matches ride IN DOM ORDER (the
+    /// querySelectorAll semantics — the single-selector legs read
+    /// the FIRST). The selector rides VERBATIM (the literals —
+    /// «.zen-tab-sublabel» — are PORT-OWNED domains); the re-
+    /// record REPLACES. An EMPTY matches list = the JS no-match
+    /// leg (the miss domains CONVERGE — the unrecorded pair reads
+    /// the same as the recorded-empty one).
+    pub fn record_query(&mut self, scope: Option<u64>, selector: &str, matches: Vec<u64>) {
+        self.queries.insert((scope, selector.to_string()), matches);
+    }
+
     /// The `get_element_by_id` seam (the `impl FnOnce(&str) -> u64`
     /// shape — the VERBATIM ids ride the PORT). An UNKNOWN id yields
     /// 0 — the RECORDED default (the null-handle convention of the
@@ -183,6 +226,102 @@ impl ElementFacts {
         |handle, name| self.attributes.get(&(handle, name.to_string())).cloned()
     }
 
+    /// The `query_selector` seam — the SCOPED + OPTION shape
+    /// (`impl FnOnce(u64, &str) -> Option<u64>` — the dominant
+    /// shape; sessionstore/zen_window_sync.rs:347 sync_tab_subtitle,
+    /// share/style_ops.rs:171 set_host_tab_subtitle — the JS
+    /// `el.querySelector(sel)` first-match-or-null). An UNMATCHED
+    /// selector yields None — the JS null (the TRUTHINESS guard
+    /// leg; a miss is a trace gap).
+    #[must_use = "the seam closure"]
+    pub fn query_selector_option_seam(&self) -> impl Fn(u64, &str) -> Option<u64> + '_ {
+        |scope, selector| {
+            self.queries
+                .get(&(Some(scope), selector.to_string()))
+                .and_then(|m| m.first().copied())
+        }
+    }
+
+    /// The `query_selector` seam — the SCOPED + null-handle shape
+    /// (`impl Fn(u64, &str) -> u64`). An UNMATCHED selector yields
+    /// 0 — the null-handle convention (the same leg as
+    /// get_element_by_id).
+    #[must_use = "the seam closure"]
+    pub fn query_selector_seam(&self) -> impl Fn(u64, &str) -> u64 + '_ {
+        |scope, selector| {
+            self.queries
+                .get(&(Some(scope), selector.to_string()))
+                .and_then(|m| m.first().copied())
+                .unwrap_or(0)
+        }
+    }
+
+    /// The `query_selector` seam — the ROOT + OPTION shape
+    /// (`impl Fn(&str) -> Option<u64>` — the JS
+    /// `document.querySelector(sel)`). An UNMATCHED selector
+    /// yields None — RECORDED.
+    #[must_use = "the seam closure"]
+    pub fn query_selector_root_option_seam(&self) -> impl Fn(&str) -> Option<u64> + '_ {
+        |selector| {
+            self.queries
+                .get(&(None, selector.to_string()))
+                .and_then(|m| m.first().copied())
+        }
+    }
+
+    /// The `query_selector` seam — the ROOT + null-handle shape
+    /// (`impl Fn(&str) -> u64`). An UNMATCHED selector yields 0 —
+    /// RECORDED.
+    #[must_use = "the seam closure"]
+    pub fn query_selector_root_seam(&self) -> impl Fn(&str) -> u64 + '_ {
+        |selector| {
+            self.queries
+                .get(&(None, selector.to_string()))
+                .and_then(|m| m.first().copied())
+                .unwrap_or(0)
+        }
+    }
+
+    /// The `query_selector_all` seam — the SCOPED shape
+    /// (`impl Fn(u64, &str) -> Vec<u64>` — the JS
+    /// `el.querySelectorAll(sel)`; the matches ride IN DOM
+    /// ORDER). An UNMATCHED selector yields the EMPTY vec —
+    /// RECORDED.
+    #[must_use = "the seam closure"]
+    pub fn query_selector_all_seam(&self) -> impl Fn(u64, &str) -> Vec<u64> + '_ {
+        |scope, selector| {
+            self.queries
+                .get(&(Some(scope), selector.to_string()))
+                .cloned()
+                .unwrap_or_default()
+        }
+    }
+
+    /// The `query_selector_all` seam — the ROOT shape
+    /// (`impl Fn(&str) -> Vec<u64>`). An UNMATCHED selector yields
+    /// the EMPTY vec — RECORDED.
+    #[must_use = "the seam closure"]
+    pub fn query_selector_all_root_seam(&self) -> impl Fn(&str) -> Vec<u64> + '_ {
+        |selector| {
+            self.queries
+                .get(&(None, selector.to_string()))
+                .cloned()
+                .unwrap_or_default()
+        }
+    }
+
+    /// The `query_selector` COUNT shape (`impl Fn(u64, &str) ->
+    /// usize` — the match COUNT leg). An UNMATCHED selector yields
+    /// 0 — RECORDED.
+    #[must_use = "the seam closure"]
+    pub fn query_selector_count_seam(&self) -> impl Fn(u64, &str) -> usize + '_ {
+        |scope, selector| {
+            self.queries
+                .get(&(Some(scope), selector.to_string()))
+                .map_or(0, Vec::len)
+        }
+    }
+
     /// Reset the fact table (the next run starts empty). The
     /// domain-prefixed name: the per-file fn-uniqueness dup canon
     /// (the INTEGRATION-6/7 precedents — `clear` collides with the
@@ -191,6 +330,7 @@ impl ElementFacts {
         self.by_id.clear();
         self.created.clear();
         self.attributes.clear();
+        self.queries.clear();
     }
 }
 

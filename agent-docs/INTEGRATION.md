@@ -576,6 +576,42 @@ PartialEq-only derive, float-dust прецедент). QUEUE: 0 флипов
 md5 0a787446 (audit x2 стабилен). Suite ожидание: 11870/0,
 bins 1426 (новый бина host_timer_log_tests).
 
+Слой 3 DOM-группа 7 (2026-12-21, INTEGRATION-16 — QUERY-домен,
+продление ElementFacts в dom_facts.rs): скоуп-проверка перед
+батч-long-tail — call-site query_selector ВСЕ DONE-порты
+(sync_tab_subtitle Q2115, set_host_tab_subtitle Q2321,
+close_glance Q1256/1252/1272/1257 — домен в скоупе слоя 3, не
+слой 5). ElementFacts продлён 4-й таблицей `queries:
+BTreeMap<(Option<u64>, String), Vec<u64>>` — (scope, selector) ->
+matches IN DOM ORDER (querySelectorAll семантика; scope None =
+document ROOT, Some(handle) = SCOPED element; single-selector
+ноги читают ПЕРВОЕ совпадение). record_query(&mut) — re-record
+REPLACES; empty-matches = JS no-match нога (miss-домены
+CONVERGE — unrecorded == recorded-empty). Семь швов (формы из
+call-site, VERBATIM селекторы «.zen-tab-sublabel» на стороне
+ПОРТА): query_selector_option_seam (u64,&str)->Option<u64>
+(доминанта — scoped first-or-null, TRUTHINESS-guard нога),
+query_selector_seam (u64,&str)->u64 (null-handle 0),
+query_selector_root_option_seam/root_seam (&str)->Option<u64>/
+->u64, query_selector_all_seam/all_root_seam ->Vec<u64> (DOM
+order; miss->EMPTY vec), query_selector_count_seam (u64,&str)
+->usize (miss->0). TYPED (&FolderElement,&str)->Option<
+FolderIcon> + GENERIC (&B,&str)->B (icon_ops.rs, marketplace.rs)
+— typed-домены ЗАПИСАНЫ, не обслуживаются. facts_clear покрыл
+queries. Тесты: host_dom_facts_tests +8 = 30/30 (scoped
+option/null-handle, root x2, all DOM-order+miss, count, miss-
+converge+rerecord, clear, END-TO-END sync_tab_subtitle THREE-leg
+— HIT «My Tab» + TRUTHINESS-GUARD miss (skip) + FALLBACK empty
+sub_label->«zen-default-pinned»; get_attribute GROUP-1 шов +
+query_selector GROUP-7 шов + set_l10n_args стаб harness-роль;
+E0282 по пути — closure-параметры явный тип (u64,u64,&str,&str)).
+QUEUE: 0 флипов (DONE 1469); +35/-27 inventory (8 новых
+query-функций — все проверены поштучно + перенумерации + шапка)
+— легитимный tool-вывод; колонки НЕ менялись (осцилляций нет).
+md5 f48e2ee1 (audit x2 стабилен). Suite ожидание: 11878/0,
+bins 1426 (тесты в СУЩЕСТВУЮЩЕМ бине host_dom_facts_tests —
+нового бина нет).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

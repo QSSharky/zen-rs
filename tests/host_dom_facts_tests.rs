@@ -25,7 +25,7 @@
 
 use rewritten_rust::host::dom_facts::{ElementAction, ElementFacts, ElementLog};
 use rewritten_rust::zen::sessionstore::zen_window_sync::{
-    maybe_flush_tab_state, FlushTabStateOutcome,
+    maybe_flush_tab_state, sync_tab_subtitle, FlushTabStateOutcome,
 };
 use rewritten_rust::zen::welcome::{clear_browser_elements, text_container};
 
@@ -568,5 +568,218 @@ fn clear_browser_elements_four_leg_composition() {
             },
         ],
         "the ignored child 12 SKIPPED; the rest hidden in order"
+    );
+}
+
+// --- D. DOM GROUP 7 (the query legs) -----------------------------------------
+
+#[test]
+fn query_selector_scoped_option_hit_and_miss() {
+    // The SCOPED + OPTION shape (the dominant leg —
+    // zen_window_sync.rs:347 sync_tab_subtitle): the JS
+    // `el.querySelector(sel)` first-match-or-null. The VERBATIM
+    // selector «.zen-tab-sublabel» rides the PORT; the match
+    // handle rides the recorded table.
+    let mut facts = ElementFacts::new();
+    facts.record_query(Some(300), ".zen-tab-sublabel", vec![400, 401]);
+    let seam = facts.query_selector_option_seam();
+    assert_eq!(
+        seam(300, ".zen-tab-sublabel"),
+        Some(400),
+        "the FIRST match (DOM order)"
+    );
+    assert_eq!(
+        seam(300, ".zen-other"),
+        None,
+        "the UNMATCHED -> None (the JS null / TRUTHINESS guard)"
+    );
+}
+
+#[test]
+fn query_selector_scoped_null_handle() {
+    // The SCOPED null-handle shape: the UNMATCHED -> 0 (the
+    // null-handle convention — the same leg as get_element_by_id).
+    let mut facts = ElementFacts::new();
+    facts.record_query(Some(5), ".x", vec![7]);
+    let seam = facts.query_selector_seam();
+    assert_eq!(seam(5, ".x"), 7, "the hit");
+    assert_eq!(seam(5, ".missing"), 0, "the miss -> 0");
+}
+
+#[test]
+fn query_selector_root_shapes() {
+    // The ROOT shapes (document.querySelector — scope None): the
+    // OPTION leg (None on miss) + the null-handle leg (0).
+    let mut facts = ElementFacts::new();
+    facts.record_query(None, ".root", vec![9]);
+    assert_eq!(
+        facts.query_selector_root_option_seam()(".root"),
+        Some(9),
+        "the root hit"
+    );
+    assert_eq!(
+        facts.query_selector_root_option_seam()(".absent"),
+        None,
+        "the root miss -> None"
+    );
+    assert_eq!(
+        facts.query_selector_root_seam()(".root"),
+        9,
+        "the root null-handle hit"
+    );
+    assert_eq!(
+        facts.query_selector_root_seam()(".absent"),
+        0,
+        "the root miss -> 0"
+    );
+}
+
+#[test]
+fn query_selector_all_dom_order_and_miss() {
+    // The query_selector_all shapes: the matches ride IN DOM
+    // ORDER (the querySelectorAll semantics); the UNMATCHED ->
+    // the EMPTY vec. BOTH the scoped and the root legs.
+    let mut facts = ElementFacts::new();
+    facts.record_query(Some(2), ".items", vec![10, 11, 12]);
+    facts.record_query(None, ".root-items", vec![20, 21]);
+    assert_eq!(
+        facts.query_selector_all_seam()(2, ".items"),
+        vec![10, 11, 12],
+        "the scoped all — DOM order"
+    );
+    assert_eq!(
+        facts.query_selector_all_seam()(2, ".none"),
+        Vec::<u64>::new(),
+        "the scoped miss -> EMPTY vec"
+    );
+    assert_eq!(
+        facts.query_selector_all_root_seam()(".root-items"),
+        vec![20, 21],
+        "the root all"
+    );
+}
+
+#[test]
+fn query_selector_count_leg() {
+    // The COUNT shape (impl Fn(u64,&str)->usize): the match
+    // COUNT; the UNMATCHED -> 0.
+    let mut facts = ElementFacts::new();
+    facts.record_query(Some(1), ".many", vec![3, 4, 5]);
+    let seam = facts.query_selector_count_seam();
+    assert_eq!(seam(1, ".many"), 3, "the count");
+    assert_eq!(seam(1, ".none"), 0, "the miss -> 0");
+}
+
+#[test]
+fn query_miss_converges_and_rerecord_replaces() {
+    // The MISS domains CONVERGE — the unrecorded pair reads the
+    // SAME as the recorded-empty one (the all leg: empty vec; the
+    // single leg: None/0). The re-record REPLACES (the oracle
+    // re-answer).
+    let mut facts = ElementFacts::new();
+    // unrecorded vs recorded-empty CONVERGE:
+    assert_eq!(facts.query_selector_all_seam()(9, ".x"), Vec::<u64>::new());
+    facts.record_query(Some(9), ".x", vec![]);
+    assert_eq!(
+        facts.query_selector_all_seam()(9, ".x"),
+        Vec::<u64>::new(),
+        "the recorded-empty == unrecorded"
+    );
+    // the re-record REPLACES:
+    facts.record_query(Some(9), ".x", vec![1]);
+    facts.record_query(Some(9), ".x", vec![2, 3]);
+    assert_eq!(
+        facts.query_selector_all_seam()(9, ".x"),
+        vec![2, 3],
+        "the re-record REPLACES"
+    );
+}
+
+#[test]
+fn facts_clear_resets_queries() {
+    // The reset leg covers the queries table too.
+    let mut facts = ElementFacts::new();
+    facts.record_query(Some(1), ".x", vec![2]);
+    facts.record_element_id("a", 3);
+    facts.facts_clear();
+    assert_eq!(facts.query_selector_all_seam()(1, ".x"), Vec::<u64>::new());
+    assert_eq!(facts.get_element_by_id_seam()("a"), 0, "the by_id reset");
+}
+
+#[test]
+fn sync_tab_subtitle_end_to_end() {
+    // The END-TO-END composition (sessionstore/zen_window_sync.rs
+    // :342 — sync_tab_subtitle, Q2115 DONE): the get_attribute leg
+    // (GROUP 1) + the query_selector leg (GROUP 7) + the
+    // set_l10n_args stub (the harness role — the l10n domain). The
+    // VERBATIM literals ride the PORT («zen-show-sublabel»,
+    // «.zen-tab-sublabel», «tabSubtitle», «zen-default-pinned»).
+    // THREE legs: the HIT (sub_label present), the TRUTHINESS
+    // GUARD miss (no query match -> NO set_l10n_args), the
+    // FALLBACK (empty sub_label -> «zen-default-pinned»).
+    use std::cell::RefCell;
+    let l10n = RefCell::new(Vec::<(u64, u64, String, String)>::new());
+    let collect = |window: u64, target: u64, key: &str, value: &str| {
+        l10n.borrow_mut()
+            .push((window, target, key.to_owned(), value.to_owned()))
+    };
+
+    // LEG 1 — the HIT: sub_label «My Tab» + the query match.
+    let mut facts = ElementFacts::new();
+    facts.record_attribute(200, "zen-show-sublabel", Some("My Tab"));
+    facts.record_query(Some(300), ".zen-tab-sublabel", vec![400]);
+    sync_tab_subtitle(
+        100,
+        200,
+        300,
+        facts.get_attribute_seam(),
+        facts.query_selector_option_seam(),
+        collect,
+    );
+    assert_eq!(
+        *l10n.borrow(),
+        vec![(100, 400, "tabSubtitle".to_owned(), "My Tab".to_owned())],
+        "the HIT leg — the window + target + key + value"
+    );
+
+    // LEG 2 — the TRUTHINESS GUARD miss: NO query match -> the
+    // set_l10n_args leg is SKIPPED (the port never reaches it).
+    l10n.borrow_mut().clear();
+    let mut facts2 = ElementFacts::new();
+    facts2.record_attribute(200, "zen-show-sublabel", Some("x"));
+    // no record_query -> query_selector -> None -> guard skips.
+    sync_tab_subtitle(
+        100,
+        200,
+        300,
+        facts2.get_attribute_seam(),
+        facts2.query_selector_option_seam(),
+        collect,
+    );
+    assert!(l10n.borrow().is_empty(), "the TRUTHINESS GUARD — SKIPPED");
+
+    // LEG 3 — the FALLBACK: empty sub_label -> «zen-default-
+    // pinned» (the JS truthiness fallback).
+    l10n.borrow_mut().clear();
+    let mut facts3 = ElementFacts::new();
+    facts3.record_attribute(200, "zen-show-sublabel", Some(""));
+    facts3.record_query(Some(300), ".zen-tab-sublabel", vec![400]);
+    sync_tab_subtitle(
+        100,
+        200,
+        300,
+        facts3.get_attribute_seam(),
+        facts3.query_selector_option_seam(),
+        collect,
+    );
+    assert_eq!(
+        *l10n.borrow(),
+        vec![(
+            100,
+            400,
+            "tabSubtitle".to_owned(),
+            "zen-default-pinned".to_owned()
+        )],
+        "the FALLBACK — the empty sub_label -> the default"
     );
 }
