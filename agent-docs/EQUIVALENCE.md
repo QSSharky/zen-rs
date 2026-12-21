@@ -1933,6 +1933,41 @@ P1-P12 на порт) в doc-комментариях портов. Целево
 
 Двадцать шесть трасс — все hand-fixture; бин 974->1000.
 
+## Срез 48 (INTEGRATION-74): manager_getters — слайс 15 семьи ZenSpaceManager.mjs (хвост семьи: закладки/подготовка, кластер Q2778/Q2683/Q2721)
+
+Хвост семьи слайса 15 — Q2778 isBookmarkInAnotherWorkspace
+(:3451-3474 — PURE), Q2683 initializeWorkspaceBookmarks
+(:848-867) и Q2721 prepareNewWorkspace (:1914-1930). СЕМЬЯ
+ZenSpaceManager ЗАКРЫТА после этого слайса (11/11 портов).
+
+Квирки записаны (НЕ починены): is_bookmark_in_another_workspace
+— гейт и пустой цикл ОБА возвращают false (эквивалентность
+наблюдаемого B382; ARRAY-форма private-window В JS TRUTHY —
+гейт там НЕ стреляет); членство в АКТИВНОМ воркспейсе ОТМЕНЯЕТ
+чужое; None НИКОГДА не матчит строковый guid; nullish-актив
+никогда не равен (строковый ключ === nullish — FALSE); ответ —
+ФЛАГ, не счётчик. initialize_workspace_bookmarks — гейт
+private ПОБЕЖДАЕТ даже при наличии кэша (III7/III7a); нога
+присутствия кэша НЕ трогает швы (III2b); швы fetch стреляют в
+ПОРЯДКЕ аргументов (guids ПЕРВЫМ, ts ВТОРЫМ — III4a/b);
+timestamp — сырой passthrough (0 остаётся 0 — III8).
+prepare_new_workspace — гейт трёх предикатов (&&-цепь); каждый
+квалифицированный таб МОВИТСЯ и СЧИТАЕТСЯ; uuid VERBATIM
+(VI8); selectEmptyTab стреляет ПРИ tabCount === 0 РОВНО (не
+<= — VI7/VI10).
+
+Наблюдаемое: результат (bool-ответ у проверки членства;
+outcome-рендер у инициализатора — outcome несёт ЧТО записано;
+null у void-порта) + legs (fetch-швы — порядок
+аргументов; move-ноги — ребёнок и VERBATIM-uuid воркспейса;
+select-нога голая при нулевом счётчике; PURE-проверка без
+ног). Маршрут: hand-fixture; свидетели — серии проб (пины
+P1-P12 / III1-III8 / VI1-VI10) в doc-комментариях портов.
+Целевой прогон ПЕРЕД документами — расхождение нулевое
+(дисциплина b49): 1017/1017 match (2/2).
+
+Семнадцать трасс — все hand-fixture; бин 1000->1017.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2188,7 +2223,19 @@ P1-P12 на порт) в doc-комментариях портов. Целево
 | manager_getters_initialize_empty_tab_first_match_wins | manager_getters_initialize_empty_tab | hand-fixture | match |
 | manager_getters_initialize_empty_tab_no_match_scan | manager_getters_initialize_empty_tab | hand-fixture | match |
 | manager_getters_initialize_empty_tab_pinned_skipped | manager_getters_initialize_empty_tab | hand-fixture | match |
+| manager_getters_initialize_workspace_bookmarks_already_cached_no_seams | manager_getters_initialize_workspace_bookmarks | hand-fixture | match |
+| manager_getters_initialize_workspace_bookmarks_fetch_argument_order | manager_getters_initialize_workspace_bookmarks | hand-fixture | match |
+| manager_getters_initialize_workspace_bookmarks_fetch_empty_zero_timestamp | manager_getters_initialize_workspace_bookmarks | hand-fixture | match |
+| manager_getters_initialize_workspace_bookmarks_private_gate_wins_over_cache | manager_getters_initialize_workspace_bookmarks | hand-fixture | match |
 | manager_getters_initialize_workspace_navigation_two_legs | manager_getters_initialize_workspace_navigation | hand-fixture | match |
+| manager_getters_is_bookmark_in_another_workspace_active_only_false | manager_getters_is_bookmark_in_another_workspace | hand-fixture | match |
+| manager_getters_is_bookmark_in_another_workspace_both_cancels | manager_getters_is_bookmark_in_another_workspace | hand-fixture | match |
+| manager_getters_is_bookmark_in_another_workspace_duplicated_guid_once | manager_getters_is_bookmark_in_another_workspace | hand-fixture | match |
+| manager_getters_is_bookmark_in_another_workspace_empty_entries_false | manager_getters_is_bookmark_in_another_workspace | hand-fixture | match |
+| manager_getters_is_bookmark_in_another_workspace_no_match_false | manager_getters_is_bookmark_in_another_workspace | hand-fixture | match |
+| manager_getters_is_bookmark_in_another_workspace_none_guid_never_matches | manager_getters_is_bookmark_in_another_workspace | hand-fixture | match |
+| manager_getters_is_bookmark_in_another_workspace_nullish_active_counts_other | manager_getters_is_bookmark_in_another_workspace | hand-fixture | match |
+| manager_getters_is_bookmark_in_another_workspace_other_only_true | manager_getters_is_bookmark_in_another_workspace | hand-fixture | match |
 | manager_getters_is_changing_workspace_false | manager_getters_is_changing_workspace | hand-fixture | match |
 | manager_getters_is_changing_workspace_true | manager_getters_is_changing_workspace | hand-fixture | match |
 | manager_getters_is_private_window_false | manager_getters_is_private_window | hand-fixture | match |
@@ -2216,6 +2263,11 @@ P1-P12 на порт) в doc-комментариях портов. Целево
 | manager_getters_pinned_tabs_container_active_null | manager_getters_pinned_tabs_container | hand-fixture | match |
 | manager_getters_pinned_tabs_container_fallback_disabled | manager_getters_pinned_tabs_container | hand-fixture | match |
 | manager_getters_pinned_tabs_container_fallback_uninitialized | manager_getters_pinned_tabs_container | hand-fixture | match |
+| manager_getters_prepare_new_workspace_all_excluded_select_fires | manager_getters_prepare_new_workspace | hand-fixture | match |
+| manager_getters_prepare_new_workspace_all_tabs_move | manager_getters_prepare_new_workspace | hand-fixture | match |
+| manager_getters_prepare_new_workspace_empty_table_select_fires | manager_getters_prepare_new_workspace | hand-fixture | match |
+| manager_getters_prepare_new_workspace_mixed_exclusions | manager_getters_prepare_new_workspace | hand-fixture | match |
+| manager_getters_prepare_new_workspace_uuid_verbatim_single_move | manager_getters_prepare_new_workspace | hand-fixture | match |
 | manager_getters_private_window_or_disabled_both_bad | manager_getters_private_window_or_disabled | hand-fixture | match |
 | manager_getters_private_window_or_disabled_both_good | manager_getters_private_window_or_disabled | hand-fixture | match |
 | manager_getters_private_window_or_disabled_disabled | manager_getters_private_window_or_disabled | hand-fixture | match |
@@ -2936,4 +2988,4 @@ P1-P12 на порт) в doc-комментариях портов. Целево
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1000; divergence 0; unsupported 0; total 1000
+summary: match 1017; divergence 0; unsupported 0; total 1017

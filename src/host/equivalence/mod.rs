@@ -131,15 +131,16 @@ use wirings::{
     wire_manager_getters_get_workspace_icon, wire_manager_getters_get_workspaces,
     wire_manager_getters_get_workspaces_for_session_store, wire_manager_getters_handle_initial_tab,
     wire_manager_getters_handle_tab_before_remove, wire_manager_getters_hovering_sidebar,
-    wire_manager_getters_initialize_empty_tab,
+    wire_manager_getters_initialize_empty_tab, wire_manager_getters_initialize_workspace_bookmarks,
     wire_manager_getters_initialize_workspace_navigation,
+    wire_manager_getters_is_bookmark_in_another_workspace,
     wire_manager_getters_is_changing_workspace, wire_manager_getters_is_private_window,
     wire_manager_getters_is_workspace_active, wire_manager_getters_log,
     wire_manager_getters_move_tab_to_workspace, wire_manager_getters_observer_function,
     wire_manager_getters_on_before_tab_select, wire_manager_getters_pinned_tab_count,
-    wire_manager_getters_pinned_tabs_container, wire_manager_getters_private_window_or_disabled,
-    wire_manager_getters_recurse_folder, wire_manager_getters_reorder_workspace,
-    wire_manager_getters_reorganize_tabs_after_welcome,
+    wire_manager_getters_pinned_tabs_container, wire_manager_getters_prepare_new_workspace,
+    wire_manager_getters_private_window_or_disabled, wire_manager_getters_recurse_folder,
+    wire_manager_getters_reorder_workspace, wire_manager_getters_reorganize_tabs_after_welcome,
     wire_manager_getters_resolve_workspace_from_clistring, wire_manager_getters_save_workspace,
     wire_manager_getters_session_restore_anchor, wire_manager_getters_session_restore_container,
     wire_manager_getters_set_animating_background, wire_manager_getters_settle_adopted_tabs,
@@ -619,6 +620,13 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "manager_getters_reorganize_tabs_after_welcome" => {
             wire_manager_getters_reorganize_tabs_after_welcome(spec)
         }
+        "manager_getters_is_bookmark_in_another_workspace" => {
+            wire_manager_getters_is_bookmark_in_another_workspace(spec)
+        }
+        "manager_getters_initialize_workspace_bookmarks" => {
+            wire_manager_getters_initialize_workspace_bookmarks(spec)
+        }
+        "manager_getters_prepare_new_workspace" => wire_manager_getters_prepare_new_workspace(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

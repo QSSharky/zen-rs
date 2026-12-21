@@ -3646,12 +3646,51 @@ doc-комментариях портов. Носителей в слайсе Н
 2655). Очередь: DONE 1469 / NOT_STARTED 1364 — очередь
 инвариантна, сдвиг нуль.
 
-Дальше — INTEGRATION-74: слайс 15 семьи ZenSpaceManager
-(закладки и подготовка manager_getters.rs:
-is_bookmark_in_another_workspace /
-initialize_workspace_bookmarks / prepare_new_workspace —
-хвост семьи, три порта; после него семья ZenSpaceManager
-закрывается полностью).
+Слой 4 — слайс manager_getters 15 (2026-12-22, INTEGRATION-74):
+хвост семьи Q2778/Q2683/Q2721 ZenSpaceManager.mjs (закладки и
+подготовка — PURE-проверка членства, инициализатор кэша
+закладок и переносчик табов нового воркспейса) — ТРИ порта
+(is_bookmark_in_another_workspace /
+initialize_workspace_bookmarks / prepare_new_workspace;
+:3451-3474, :848-867, :1914-1930). ХВОСТ СЕМЬИ ИСЧЕРПАН —
+ZenSpaceManager (manager_getters.rs) ЗАКРЫТА полностью
+(слайсы 1-15). Wirings-файл spaces.rs (MANAGER-GETTERS
+слайс 15); семнадцать трасс hand-fixture; бин 1000->1017;
+dispatch-арм 333.
+
+СРЕЗ: is_bookmark_in_another_workspace x8 — гейт и пустой
+цикл ОБА возвращают false (эквивалентность наблюдаемого B382);
+членство в АКТИВНОМ воркспейсе ОТМЕНЯЕТ чужое; None НИКОГДА
+не матчит строковый guid (P7); nullish-актив никогда не равен
+(P8 — строковый ключ === nullish FALSE); ответ ФЛАГ, не
+счётчик (P9); NO EARLY BREAK (P11) +
+initialize_workspace_bookmarks x4 — гейт private ПОБЕЖДАЕТ
+даже при наличии кэша (III7/III7a); нога присутствия кэша НЕ
+трогает швы (III2b); швы fetch в ПОРЯДКЕ аргументов (guids
+ПЕРВЫМ, ts ВТОРЫМ — III4a/b); timestamp сырой passthrough
+(0 остаётся 0 — III8) + prepare_new_workspace x5 — гейт трёх
+предикатов (&&-цепь); uuid VERBATIM (VI8); selectEmptyTab при
+tabCount === 0 РОВНО, не <= (VI7/VI10).
+
+Наблюдаемое: результат (bool-ответ; outcome-рендер — outcome
+несёт ЧТО записано; null у void-порта) и legs (fetch-швы —
+порядок аргументов; move-ноги — ребёнок и VERBATIM-uuid;
+select-нога голая; PURE-проверка без ног). Свидетели: серии
+проб (пины P1-P12 / III1-III8 / VI1-VI10) в doc-комментариях
+портов. Носитель: TabMoveCandidatePair (rebuild-пара
+порт-структуры — пропуск ключа есть ERROR); свободных хелперов
+ноль — cp-дельта ровно три wire-имена (2317+3=2320 — struct
+имена cp не считает, урок 36). Целевой прогон — расхождение
+нулевое с первого прохода (дисциплина b49): 1017/1017 match
+(2/2). Съёт: 11970/0 — дельта к b73 нулевая; бинов 1432 —
+стабильно. cp — новый замер 87.38% (2320 из 2655). Очередь:
+DONE 1469 / NOT_STARTED 1364 — статусы без изменений, очередь
+не тронута.
+
+Дальше — INTEGRATION-75: скаут следующей мега-семьи
+(ZenGlanceManager — крупнейшая непокрытая, 86 портов) и
+первый слайс эквивалентного харнеса; семья ZenSpaceManager
+закрыта полностью (слайсы 1-15).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

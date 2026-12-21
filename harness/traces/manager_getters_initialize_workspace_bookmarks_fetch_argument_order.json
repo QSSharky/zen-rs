@@ -1,0 +1,52 @@
+{
+  "scenario": "manager_getters_initialize_workspace_bookmarks_fetch_argument_order",
+  "port": "manager_getters_initialize_workspace_bookmarks",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:848-867 (Q2683 — initializeWorkspaceBookmarks: the GATE ORDER — privateWindowOrDisabled FIRST (it WINS even when a cache is present — III7/III7a; the cache write {bookmarks: [], lastChangeTimestamp: 0} — the ARRAY shape, the B382 quirk); then the cache-presence check (the cache object is ALWAYS truthy — III6; the presence leg does NOT touch the seams — III2b); the fetch Promise.all — BOTH seams start BEFORE the await, in ARGUMENT order (guids FIRST, ts SECOND — III4a/b); the timestamp is a raw passthrough (0 stays 0 — III8)); the FETCH cell (III4a/b): no cache → BOTH seams fire in ARGUMENT ORDER (the guid seam FIRST, the timestamp seam SECOND); the outcome Fetched with the written cache (the bookmarks table + the timestamp)",
+  "facts": {},
+  "call": {
+    "private_window_or_disabled": false,
+    "cached": false,
+    "bookmarks": [
+      [
+        "ws-a",
+        [
+          "g1",
+          "g2"
+        ]
+      ],
+      [
+        "ws-b",
+        [
+          "g3"
+        ]
+      ]
+    ],
+    "last_change_timestamp": 12345
+  },
+  "expected": {
+    "result": {
+      "outcome": "fetched",
+      "bookmarks": [
+        [
+          "ws-a",
+          [
+            "g1",
+            "g2"
+          ]
+        ],
+        [
+          "ws-b",
+          [
+            "g3"
+          ]
+        ]
+      ],
+      "last_change_timestamp": 12345
+    },
+    "legs": [
+      "get_bookmark_guids",
+      "get_last_change_timestamp"
+    ]
+  }
+}

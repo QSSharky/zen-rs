@@ -1,0 +1,33 @@
+{
+  "scenario": "manager_getters_initialize_workspace_bookmarks_private_gate_wins_over_cache",
+  "port": "manager_getters_initialize_workspace_bookmarks",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:848-867 (Q2683 — initializeWorkspaceBookmarks: the GATE ORDER — privateWindowOrDisabled FIRST (it WINS even when a cache is present — III7/III7a; the cache write {bookmarks: [], lastChangeTimestamp: 0} — the ARRAY shape, the B382 quirk); then the cache-presence check (the cache object is ALWAYS truthy — III6; the presence leg does NOT touch the seams — III2b); the fetch Promise.all — BOTH seams start BEFORE the await, in ARGUMENT order (guids FIRST, ts SECOND — III4a/b); the timestamp is a raw passthrough (0 stays 0 — III8)); the PRIVATE-WINS cell (III7/III7a): the private flag TRUE AND a cache present → the private gate STILL wins; the outcome PrivateWindowEmpty; ZERO legs (the gate touches the seams ZERO times)",
+  "facts": {},
+  "call": {
+    "private_window_or_disabled": true,
+    "cached": true,
+    "bookmarks": [
+      [
+        "ws-a",
+        [
+          "g1",
+          "g2"
+        ]
+      ],
+      [
+        "ws-b",
+        [
+          "g3"
+        ]
+      ]
+    ],
+    "last_change_timestamp": 0
+  },
+  "expected": {
+    "result": {
+      "outcome": "private_window_empty"
+    },
+    "legs": []
+  }
+}

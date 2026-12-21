@@ -1,0 +1,24 @@
+{
+  "scenario": "manager_getters_prepare_new_workspace_uuid_verbatim_single_move",
+  "port": "manager_getters_prepare_new_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1914-1930 (Q2721 — prepareNewWorkspace: the SCAN over gBrowser.tabs — the THREE-predicate gate (!hasAttribute zen-workspace-id && !pinned && !isEssential — the && chain); the essential leg is the getAttribute zen-essential === true STRING comparison (host-extracted; an absent attribute is null, and null === true is FALSE — VI9); each qualifier is MOVED via moveTabToWorkspace(tab, space.uuid) — the uuid VERBATIM (VI8) — and COUNTED; the tabCount === 0 leg (EXACTLY zero, NOT <=) calls selectEmptyTab (VI7/VI10 — not per-tab, not <= 0); NO RETURN — the JS statement); the UUID-VERBATIM cell (VI8): ONE qualifying tab with a numeric-looking space uuid → the move leg carries the uuid VERBATIM («9»); the count is 1 → no select",
+  "facts": {},
+  "call": {
+    "space_uuid": "9",
+    "tabs": [
+      {
+        "id": 21,
+        "has_workspace_id": false,
+        "pinned": false,
+        "zen_essential": false
+      }
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "move_tab_to_workspace:21:9"
+    ]
+  }
+}

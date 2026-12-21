@@ -1,0 +1,30 @@
+{
+  "scenario": "manager_getters_prepare_new_workspace_all_excluded_select_fires",
+  "port": "manager_getters_prepare_new_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1914-1930 (Q2721 — prepareNewWorkspace: the SCAN over gBrowser.tabs — the THREE-predicate gate (!hasAttribute zen-workspace-id && !pinned && !isEssential — the && chain); the essential leg is the getAttribute zen-essential === true STRING comparison (host-extracted; an absent attribute is null, and null === true is FALSE — VI9); each qualifier is MOVED via moveTabToWorkspace(tab, space.uuid) — the uuid VERBATIM (VI8) — and COUNTED; the tabCount === 0 leg (EXACTLY zero, NOT <=) calls selectEmptyTab (VI7/VI10 — not per-tab, not <= 0); NO RETURN — the JS statement); the ALL-EXCLUDED cell (VI7): EVERY tab trips an exclusion → the count is EXACTLY zero → selectEmptyTab fires (the bare leg)",
+  "facts": {},
+  "call": {
+    "space_uuid": "ws-abc",
+    "tabs": [
+      {
+        "id": 22,
+        "has_workspace_id": true,
+        "pinned": false,
+        "zen_essential": false
+      },
+      {
+        "id": 23,
+        "has_workspace_id": false,
+        "pinned": true,
+        "zen_essential": false
+      }
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "select_empty_tab"
+    ]
+  }
+}

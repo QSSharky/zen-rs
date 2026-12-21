@@ -4787,6 +4787,146 @@ pub(in crate::host::equivalence) fn wire_manager_getters_reorganize_tabs_after_w
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 15 (INTEGRATION-74):
+// --- the family tail of the ZenSpaceManager.mjs family — Q2778
+// --- isBookmarkInAnotherWorkspace (PURE) + Q2683
+// --- initializeWorkspaceBookmarks + Q2721 prepareNewWorkspace.
+// --- The family CLOSES after this slice (11/11 ports). ---
+
+/// The tab-move candidate pair — the Q2721 carrier (the
+/// TabMoveCandidate port struct rebuild — the TabPositionInputPair
+/// precedent; a missing key is an ERROR — the fixture typo guard).
+#[derive(serde::Deserialize)]
+struct TabMoveCandidatePair {
+    id: u64,
+    has_workspace_id: bool,
+    pinned: bool,
+    zen_essential: bool,
+}
+
+/// The Q2778 isBookmarkInAnotherWorkspace wiring — the
+/// bookmark-workspace membership check: PURE (NO legs — the
+/// absence IS the witness); the two flags (the active membership
+/// CANCELS the other one); None NEVER matches a string guid; a
+/// nullish active is never equal. Result: the bool answer.
+pub(in crate::host::equivalence) fn wire_manager_getters_is_bookmark_in_another_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let bookmark_guid: Option<String> = serde_json::from_value(spec.call["bookmark_guid"].clone())
+        .expect("the is_bookmark traces carry the bookmark guid");
+    let active_workspace_uuid: Option<String> =
+        serde_json::from_value(spec.call["active_workspace_uuid"].clone())
+            .expect("the is_bookmark traces carry the active workspace uuid");
+    let entries: Vec<(String, Vec<String>)> = serde_json::from_value(spec.call["entries"].clone())
+        .expect("the is_bookmark traces carry the entries table");
+    let answer = manager_getters::is_bookmark_in_another_workspace(
+        bookmark_guid.as_deref(),
+        active_workspace_uuid.as_deref(),
+        &entries,
+    );
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2683 initializeWorkspaceBookmarks wiring — the
+/// bookmarks-cache initializer: the GATE ORDER (the private flag
+/// WINS even when a cache is present — III7/III7a; the
+/// cache-presence leg does NOT touch the seams — III2b); the
+/// fetch legs fire in ARGUMENT order (the guid seam FIRST, the
+/// timestamp seam SECOND — III4a/b); the timestamp is a raw
+/// passthrough (0 stays 0 — III8). Result: the outcome render
+/// (the outcome carries WHAT was written); legs: the fetch seams.
+pub(in crate::host::equivalence) fn wire_manager_getters_initialize_workspace_bookmarks(
+    spec: &TraceSpec,
+) -> Verdict {
+    let private_window_or_disabled: bool =
+        serde_json::from_value(spec.call["private_window_or_disabled"].clone())
+            .expect("the initialize_workspace_bookmarks traces carry the private flag");
+    let cached: bool = serde_json::from_value(spec.call["cached"].clone())
+        .expect("the initialize_workspace_bookmarks traces carry the cache fact");
+    let entries: Vec<(String, Vec<String>)> =
+        serde_json::from_value(spec.call["bookmarks"].clone())
+            .expect("the initialize_workspace_bookmarks traces carry the bookmarks table");
+    let ts: i64 = serde_json::from_value(spec.call["last_change_timestamp"].clone())
+        .expect("the initialize_workspace_bookmarks traces carry the timestamp");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::initialize_workspace_bookmarks(
+        private_window_or_disabled,
+        cached,
+        || {
+            legs.borrow_mut().push(String::from("get_bookmark_guids"));
+            entries.clone()
+        },
+        || {
+            legs.borrow_mut()
+                .push(String::from("get_last_change_timestamp"));
+            ts
+        },
+    );
+    let observed = legs.borrow().clone();
+    let answer_json = match answer {
+        manager_getters::BookmarksInitOutcome::PrivateWindowEmpty => {
+            serde_json::json!({"outcome": "private_window_empty"})
+        }
+        manager_getters::BookmarksInitOutcome::AlreadyCached => {
+            serde_json::json!({"outcome": "already_cached"})
+        }
+        manager_getters::BookmarksInitOutcome::Fetched(cache) => serde_json::json!({
+            "outcome": "fetched",
+            "bookmarks": cache.bookmarks.iter().map(|(uuid, guids)| serde_json::json!([uuid, guids])).collect::<Vec<Value>>(),
+            "last_change_timestamp": cache.last_change_timestamp,
+        }),
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, answer_json),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2721 prepareNewWorkspace wiring — the new-workspace tab
+/// mover: the THREE-predicate gate (!has_workspace_id && !pinned
+/// && !zen_essential — the && chain); each qualifier MOVES via
+/// the move leg (the space uuid VERBATIM — VI8) and COUNTS; the
+/// tabCount === 0 leg (EXACTLY zero, NOT <=) fires the bare
+/// select_empty_tab leg (VI7/VI10). Result: null (the JS
+/// statement — NO return).
+pub(in crate::host::equivalence) fn wire_manager_getters_prepare_new_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let space_uuid: String = serde_json::from_value(spec.call["space_uuid"].clone())
+        .expect("the prepare_new_workspace traces carry the space uuid");
+    let pairs: Vec<TabMoveCandidatePair> = serde_json::from_value(spec.call["tabs"].clone())
+        .expect("the prepare_new_workspace traces carry the tabs table");
+    let tabs: Vec<manager_getters::TabMoveCandidate> = pairs
+        .iter()
+        .map(|pair| manager_getters::TabMoveCandidate {
+            id: pair.id,
+            has_workspace_id: pair.has_workspace_id,
+            pinned: pair.pinned,
+            zen_essential: pair.zen_essential,
+        })
+        .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::prepare_new_workspace(
+        &space_uuid,
+        &tabs,
+        |child, space| {
+            legs.borrow_mut()
+                .push(format!("move_tab_to_workspace:{child}:{space}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("select_empty_tab"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

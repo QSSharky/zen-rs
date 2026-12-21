@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_getters_is_bookmark_in_another_workspace_nullish_active_counts_other",
+  "port": "manager_getters_is_bookmark_in_another_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3451-3474 (Q2778 — isBookmarkInAnotherWorkspace: PURE; the falsy-guard fast path (the guard and the empty-loop paths BOTH return false — the B382 analysis; the private-window ARRAY shape is TRUTHY in JS — the guard does NOT fire there); the loop walks Object.entries(cache.bookmarks) — a guid found in a list sets isInActiveWorkspace when the key EQUALS the active uuid, isInOtherWorkspace otherwise; the answer is isInOther && !isInActive; NO EARLY BREAK — the loop scans ALL entries; the answer is a FLAG, not a count; None NEVER matches a string guid; a nullish active is never equal (a string key === nullish is FALSE)); the NULLISH-ACTIVE cell (P8): the active workspace is NULLISH — a string key === nullish is FALSE → EVERY match counts as «other» → the answer TRUE",
+  "facts": {},
+  "call": {
+    "bookmark_guid": "g1",
+    "active_workspace_uuid": null,
+    "entries": [
+      [
+        "ws-b",
+        [
+          "g1"
+        ]
+      ]
+    ]
+  },
+  "expected": {
+    "result": true
+  }
+}
