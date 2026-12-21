@@ -18,6 +18,7 @@ mod library;
 mod library_sections;
 mod search;
 mod spaces;
+mod sync;
 mod widget;
 
 pub(super) use folders::{
@@ -213,6 +214,10 @@ pub(super) use spaces::{
     wire_srgb_to_linear, wire_themed_colors, wire_to_gamma, wire_to_linear,
     wire_toolbar_modified_base, wire_toolbar_modified_base_raw, wire_underlay,
     wire_workspace_being_edited,
+};
+pub(super) use sync::{
+    wire_sync_model_canonical_json, wire_sync_model_record_digest, wire_sync_model_sorted_clone,
+    wire_sync_model_syncable_icon_url,
 };
 pub(super) use widget::{
     wire_widget_attach_library, wire_widget_badge_download, wire_widget_cancel_download,

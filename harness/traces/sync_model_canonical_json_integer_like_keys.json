@@ -1,0 +1,16 @@
+{
+  "scenario": "sync_model_canonical_json_integer_like_keys",
+  "port": "sync_model_canonical_json",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:120-122 (Q2944 — canonicalJSON: JSON.stringify(sortedClone(value)) — the deterministic serialization with the recursively sorted keys; the STRING form makes the key order OBSERVABLE; the serde_json::to_string is compact — the same lexical form for the ASCII/integer domains — INTEGER-LIKE-KEYS QUIRK cell: the Rust BTreeMap sorts the BYTES lexicographic («10» < «2»); the JS engine renormalizes the integer-like keys to the NUMERIC ascending order at the stringify time («2» < «10») — the recorded divergence (the sortedClone docs note C14(4)), NOT fixed; the trace pins the RUST value)",
+  "facts": {},
+  "call": {
+    "value": {
+      "2": "a",
+      "10": "b"
+    }
+  },
+  "expected": {
+    "result": "{\"10\":\"b\",\"2\":\"a\"}"
+  }
+}

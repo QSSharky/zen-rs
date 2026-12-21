@@ -1,0 +1,20 @@
+{
+  "scenario": "sync_model_canonical_json_array_order",
+  "port": "sync_model_canonical_json",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:120-122 (Q2944 — canonicalJSON: JSON.stringify(sortedClone(value)) — the deterministic serialization with the recursively sorted keys; the STRING form makes the key order OBSERVABLE; the serde_json::to_string is compact — the same lexical form for the ASCII/integer domains — ARRAY-ORDER cell: the array ORDER rides the string (the inner objects sort))",
+  "facts": {},
+  "call": {
+    "value": [
+      {
+        "b": 1
+      },
+      {
+        "a": 2
+      }
+    ]
+  },
+  "expected": {
+    "result": "[{\"b\":1},{\"a\":2}]"
+  }
+}

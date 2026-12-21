@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_model_syncable_icon_url_chrome_local",
+  "port": "sync_model_syncable_icon_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:83-98 (Q2942 — syncableIconUrl: the falsy guard (!icon || typeof icon !== «string» -> «»; the typeof check is HOST-RESOLVED — the Rust domain is &str) + the moz-remote-image: branch (the JS goes via Services.io.newURI + URLSearchParams; the PORT rides a simple split on «url=» — the percent-decoding is NOT ported, the documented simplification) + LOCAL_ICON_PROTOCOLS (data:, chrome:, about:, resource:) VERBATIM — CHROME-LOCAL cell: chrome: rides LOCAL_ICON_PROTOCOLS — the passthrough VERBATIM)",
+  "facts": {},
+  "call": {
+    "icon": "chrome://browser/skin/logo.svg"
+  },
+  "expected": {
+    "result": "chrome://browser/skin/logo.svg"
+  }
+}

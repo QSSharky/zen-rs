@@ -4665,10 +4665,64 @@ lifecycle 60; сеттер 1). Остаток очереди — двенадц�
 read-only). Свидетели стражей закреплены в доках порта и
 js_origin трасс. Маршрут: hand-fixture.
 
-Дальше — INTEGRATION-92: слайс 1 семьи ZenSpacesSync —
-sync-модуль (applier + model + engine_ops; 55 DONE-портов
-очереди; JS-оригиналы ZenSpacesSyncApplier /
-ZenSpacesSyncModel / ZenSpacesSync).
+Слой 4 — слайс 1 семьи ZenSpacesSync (2026-12-22,
+INTEGRATION-92): canonical/digest кластер
+ZenSpacesSyncModel.sys.mjs — syncableIconUrl Q2942 +
+sortedClone Q2943 + canonicalJSON Q2944 + recordDigest
+Q2945. ЧЕТЫРЕ pure-порта (результаты String и Value —
+НЕ void) в форме ноль ног. Wire-кодинг — НОВЫЙ файл
+wirings/sync.rs (первый sync-wiring — один файл на
+семью); четыре dispatch-арма (422 named; серийный
+счётчик 421). Семья ОТКРЫТА (остаток 51 порт).
+
+Срез: syncableIconUrl — falsy-страж (JS !icon || typeof
+... — typeof-проверка HOST-RESOLVED, домен порта &str) +
+ветка moz-remote-image: (JS идёт через Services.io +
+URLSearchParams; порт — простой split по «url=» —
+percent-decoding НЕ портирован, документированное
+упрощение; unencoded вход совпадает на обеих сторонах) +
+LOCAL_ICON_PROTOCOLS (data:, chrome:, about:, resource:)
+VERBATIM; sortedClone — null-лист (страж value && typeof
+исключает null из object-ветки — проба C4) + порядок
+массива через map (проба C6) + undefined-домен
+host-resolved (Null едет — проба C5); canonicalJSON —
+порядок ключей НАБЛЮДАЕМ через строку (compact-форма
+serde совпадает с JS для ASCII/integer-доменов) + QUIRK
+integer-like keys (заметка C14(4)): Rust BTreeMap
+сортирует байты лексикографически («10» < «2»), JS-
+движок приводит integer-like ключи к numeric-порядку при
+stringify — дивергенция ЗАПИСАНА, трасса пинит RUST-
+значение; recordDigest — SHA-256 + base64 STANDARD
+(JS-сторона nsICryptoHash — тот же алгоритм; expected
+сверен hashlib-кросс-чеком).
+
+Семнадцать ячеек (5 icon + 4 clone + 5 canonical + 3
+digest); бин 1242->1259. Целевой прогон 1259/1259 match
+(2/2) — чист с первой попытки. Полный сьёт — 11970/0;
+дельта к b91 нулевая (трассы данных не плодят
+тест-функций); пул бинов 1432 на месте. cp-числитель
+добавил четыре wire-имени (2411+4=2415); замер 90.96% —
+отметка девяносто не дрогнула седьмой раз подряд.
+Метки очереди не шевельнулись: DONE 1469, NOT_STARTED
+1364; регенерация дала md5 4f9c1e73 — движение
+нумерацией и четырьмя wire-именами; флипов ноль.
+dispatch-реестр: 422 named-армов (серийный 421 — сдвиг
+прежний); use-блок — 422 имени (418+4).
+
+Покрытие семьи: 4 из 55 DONE-портов замкнуты; остаток —
+stamp-кластер Q2946/Q2947, GUID-кластер Q2950-Q2952,
+projection-кластер Q2962-Q2971, applier-кластер
+Q2917/Q2918/Q2939/Q2940 и ops-позиции Q2895-Q2914 —
+материал следующих слайсов; метки не тронуты.
+
+JS-тела сверены с оригиналом (диапазон :83-164; оракул
+read-only). Свидетели проб C4/C5/C6 закреплены в доках
+портов и js_origin трасс. Маршрут записи — hand-fixture.
+
+Дальше — INTEGRATION-93: слайс 2 семьи ZenSpacesSync —
+остаток семьи (51 DONE-порт; JS-оригиналы те же три
+файла: ZenSpacesSyncModel / ZenSpacesSyncApplier /
+ZenSpacesSync).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

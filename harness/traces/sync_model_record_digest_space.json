@@ -1,0 +1,17 @@
+{
+  "scenario": "sync_model_record_digest_space",
+  "port": "sync_model_record_digest",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:135-143 (Q2945 — recordDigest: the SHA-256 of canonicalJSON({kind, data}) -> base64 (the JS rides nsICryptoHash; the Rust rides sha2 + base64 STANDARD — the same algorithm); the payload keys sort (data < kind) — the expected side rides hashlib+base64 (the oracle cross-check) — SPACE cell: the payload {\"data\":{\"a\":2,\"b\":1},\"kind\":\"space\"} — the keys sort)",
+  "facts": {},
+  "call": {
+    "kind": "space",
+    "data": {
+      "b": 1,
+      "a": 2
+    }
+  },
+  "expected": {
+    "result": "IXStMwTzCgY/QCxZfpx3u5iPrHCULhxfLgGp2PIqX0M="
+  }
+}

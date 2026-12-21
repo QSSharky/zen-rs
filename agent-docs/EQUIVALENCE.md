@@ -2837,6 +2837,41 @@ quickCloseGlance {closeCurrentTab: false} — литерал
 полностью; двенадцать семейных позиций остаются на слой
 5 (очередь не тронута).
 
+## Срез 66 (INTEGRATION-92): семья ZenSpacesSync слайс 1 — canonical/digest кластер ZenSpacesSyncModel (Q2942 syncableIconUrl + Q2943 sortedClone + Q2944 canonicalJSON + Q2945 recordDigest)
+
+Первый слайс семьи ZenSpacesSync: ЧЕТЫРЕ pure-порта
+(результаты String и Value — НЕ void) в форме ноль ног
+(результат-only сравнение; пустой vec ног едет в compare).
+Wire-кодинг — НОВЫЙ файл wirings/sync.rs (первый
+sync-wiring — один файл на семью); четыре dispatch-арма
+(422 named; серийный счётчик 421). Семья ОТКРЫТА.
+
+Записаны квирки (НЕ починены): syncableIconUrl — простой
+split по «url=» вместо URLSearchParams (percent-decoding
+НЕ портирован — документированное упрощение; unencoded
+вход совпадает на обеих сторонах) + LOCAL_ICON_PROTOCOLS
+(data:, chrome:, about:, resource:) VERBATIM;
+sortedClone — null-лист (страж value && typeof исключает
+null из object-ветки — проба C4) + порядок массива
+(проба C6) + undefined-домен host-resolved (Null едет —
+проба C5); canonicalJSON — порядок ключей НАБЛЮДАЕМ
+через строку (compact-форма serde совпадает с JS для
+ASCII/integer-доменов) + QUIRK integer-like keys
+(заметка C14(4)): Rust BTreeMap сортирует байты
+лексикографически («10» < «2»), а JS-движок приводит
+integer-like ключи к numeric-порядку при stringify —
+дивергенция ЗАПИСАНА, трасса пинит RUST-значение;
+recordDigest — SHA-256 + base64 STANDARD (JS-сторона
+nsICryptoHash — тот же алгоритм; expected сверен
+hashlib-кросс-чеком).
+
+Семнадцать ячеек (5 icon + 4 clone + 5 canonical + 3
+digest); бин 1242->1259. Целевой прогон: 1259/1259
+match (2/2) — чист с первого запуска. JS-тела сверены
+с оригиналом (диапазон :83-164; оракул read-only).
+Свидетели — пробы C4/C5/C6 — закреплены в доках портов
+и js_origin трасс. Маршрут: hand-fixture.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3952,6 +3987,23 @@ quickCloseGlance {closeCurrentTab: false} — литерал
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
+| sync_model_canonical_json_array_order | sync_model_canonical_json | hand-fixture | match |
+| sync_model_canonical_json_empty_object | sync_model_canonical_json | hand-fixture | match |
+| sync_model_canonical_json_integer_like_keys | sync_model_canonical_json | hand-fixture | match |
+| sync_model_canonical_json_nested | sync_model_canonical_json | hand-fixture | match |
+| sync_model_canonical_json_sorted_keys | sync_model_canonical_json | hand-fixture | match |
+| sync_model_record_digest_layout_null | sync_model_record_digest | hand-fixture | match |
+| sync_model_record_digest_space | sync_model_record_digest | hand-fixture | match |
+| sync_model_record_digest_tab_empty | sync_model_record_digest | hand-fixture | match |
+| sync_model_sorted_clone_array_order | sync_model_sorted_clone | hand-fixture | match |
+| sync_model_sorted_clone_nested_object | sync_model_sorted_clone | hand-fixture | match |
+| sync_model_sorted_clone_null_leaf | sync_model_sorted_clone | hand-fixture | match |
+| sync_model_sorted_clone_scalar | sync_model_sorted_clone | hand-fixture | match |
+| sync_model_syncable_icon_url_chrome_local | sync_model_syncable_icon_url | hand-fixture | match |
+| sync_model_syncable_icon_url_empty | sync_model_syncable_icon_url | hand-fixture | match |
+| sync_model_syncable_icon_url_moz_remote_data | sync_model_syncable_icon_url | hand-fixture | match |
+| sync_model_syncable_icon_url_moz_remote_https | sync_model_syncable_icon_url | hand-fixture | match |
+| sync_model_syncable_icon_url_no_url_param | sync_model_syncable_icon_url | hand-fixture | match |
 | toggle_tab_hidden_fixup | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_guard | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_hide | toggle_tab_hidden | hand-fixture | match |
@@ -4082,4 +4134,4 @@ quickCloseGlance {closeCurrentTab: false} — литерал
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1242; divergence 0; unsupported 0; total 1242
+summary: match 1259; divergence 0; unsupported 0; total 1259

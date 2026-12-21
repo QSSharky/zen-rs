@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_model_canonical_json_empty_object",
+  "port": "sync_model_canonical_json",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:120-122 (Q2944 — canonicalJSON: JSON.stringify(sortedClone(value)) — the deterministic serialization with the recursively sorted keys; the STRING form makes the key order OBSERVABLE; the serde_json::to_string is compact — the same lexical form for the ASCII/integer domains — EMPTY-OBJECT cell: the {} -> «{}»)",
+  "facts": {},
+  "call": {
+    "value": {}
+  },
+  "expected": {
+    "result": "{}"
+  }
+}

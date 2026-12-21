@@ -1,0 +1,14 @@
+{
+  "scenario": "sync_model_record_digest_tab_empty",
+  "port": "sync_model_record_digest",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:135-143 (Q2945 — recordDigest: the SHA-256 of canonicalJSON({kind, data}) -> base64 (the JS rides nsICryptoHash; the Rust rides sha2 + base64 STANDARD — the same algorithm); the payload keys sort (data < kind) — the expected side rides hashlib+base64 (the oracle cross-check) — TAB-EMPTY cell: the empty-object data)",
+  "facts": {},
+  "call": {
+    "kind": "tab",
+    "data": {}
+  },
+  "expected": {
+    "result": "72aAcOqLVM5/hGLwjZ/q+PomujCfM7rFI5RDuzVkCEQ="
+  }
+}

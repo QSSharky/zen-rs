@@ -1,0 +1,25 @@
+{
+  "scenario": "sync_model_sorted_clone_nested_object",
+  "port": "sync_model_sorted_clone",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:100-118 (Q2943 — sortedClone: the Array branch keeps the ORDER via map (probe C6); the truthy-object branch sorts Object.keys().sort() + recurses; the leaf passthrough value === undefined ? null : value — the undefined domain is HOST-RESOLVED (the Rust domain has no undefined — Null rides, probe C5); the null guard (value && typeof) excludes null from the object branch (probe C4) — NESTED-OBJECT cell: the recursive key sort; the result compare is order-insensitive (the BTreeMap) — the order becomes observable via canonical_json)",
+  "facts": {},
+  "call": {
+    "value": {
+      "z": {
+        "y": 2,
+        "b": 3
+      },
+      "a": 1
+    }
+  },
+  "expected": {
+    "result": {
+      "a": 1,
+      "z": {
+        "b": 3,
+        "y": 2
+      }
+    }
+  }
+}

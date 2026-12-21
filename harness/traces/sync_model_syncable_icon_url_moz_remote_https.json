@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_model_syncable_icon_url_moz_remote_https",
+  "port": "sync_model_syncable_icon_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:83-98 (Q2942 — syncableIconUrl: the falsy guard (!icon || typeof icon !== «string» -> «»; the typeof check is HOST-RESOLVED — the Rust domain is &str) + the moz-remote-image: branch (the JS goes via Services.io.newURI + URLSearchParams; the PORT rides a simple split on «url=» — the percent-decoding is NOT ported, the documented simplification) + LOCAL_ICON_PROTOCOLS (data:, chrome:, about:, resource:) VERBATIM — MOZ-REMOTE-HTTPS cell: https: is NOT in LOCAL_ICON_PROTOCOLS — the remote url is rejected (the empty string))",
+  "facts": {},
+  "call": {
+    "icon": "moz-remote-image:x?url=https://remote/x.png"
+  },
+  "expected": {
+    "result": ""
+  }
+}
