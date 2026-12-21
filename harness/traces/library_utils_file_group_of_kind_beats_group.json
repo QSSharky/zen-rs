@@ -1,0 +1,19 @@
+{
+  "scenario": "library_utils_file_group_of_kind_beats_group",
+  "port": "utils_file_group_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:166-172 (Q1447); the priority pinned ADVERSARIALLY \u2014 a doc extension under an image/png content type answers \"images\" (the media kind wins + the word image alone PLURALIZES; video/audio keep the singular \u2014 probes fg:kind-beats-group / fg:image-plural)",
+  "facts": {},
+  "call": {
+    "file_name": "notes.docx",
+    "mime": {
+      "docx": "image/png"
+    }
+  },
+  "expected": {
+    "result": "images",
+    "legs": [
+      "mime_lookup:docx"
+    ]
+  }
+}

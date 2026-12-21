@@ -1,0 +1,19 @@
+{
+  "scenario": "library_utils_media_kind_of_fallback",
+  "port": "utils_media_kind_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:152-160 (Q1446); the EXTRA_KINDS fallback leg \u2014 the empty type matches NO startsWith prefix, the extension ogg answers \"audio\" (the table :49-52 \u2014 Ogg is reported as a container rather than as sound); the empty answer stands for the catch path (probe ct:throw-cached class)",
+  "facts": {},
+  "call": {
+    "file_name": "song.ogg",
+    "mime": {
+      "ogg": ""
+    }
+  },
+  "expected": {
+    "result": "audio",
+    "legs": [
+      "mime_lookup:ogg"
+    ]
+  }
+}

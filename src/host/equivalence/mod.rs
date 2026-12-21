@@ -112,7 +112,11 @@ use wirings::{
     wire_space_routing_space_name, wire_space_routing_start_new_route, wire_srgb_to_linear,
     wire_style_cleanup, wire_themed_colors, wire_to_gamma, wire_to_linear,
     wire_toolbar_modified_base, wire_toolbar_modified_base_raw, wire_underlay,
-    wire_update_folder_icon, wire_workspace_being_edited,
+    wire_update_folder_icon, wire_utils_blocked_text, wire_utils_can_draw_thumbnail,
+    wire_utils_can_retry, wire_utils_content_type_of, wire_utils_download_string,
+    wire_utils_extension_of, wire_utils_file_group_of, wire_utils_is_blocked,
+    wire_utils_is_library_copy, wire_utils_join_download_status, wire_utils_media_kind_of,
+    wire_utils_speed_text, wire_utils_transfer_text, wire_workspace_being_edited,
 };
 
 /// Run ONE spec through the wiring registry (the port field keys
@@ -222,6 +226,19 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "downloads_is_missing" => wire_downloads_is_missing(spec),
         "downloads_is_pending" => wire_downloads_is_pending(spec),
         "downloads_on_download_batch_starting" => wire_downloads_on_download_batch_starting(spec),
+        "utils_is_library_copy" => wire_utils_is_library_copy(spec),
+        "utils_download_string" => wire_utils_download_string(spec),
+        "utils_is_blocked" => wire_utils_is_blocked(spec),
+        "utils_extension_of" => wire_utils_extension_of(spec),
+        "utils_content_type_of" => wire_utils_content_type_of(spec),
+        "utils_media_kind_of" => wire_utils_media_kind_of(spec),
+        "utils_file_group_of" => wire_utils_file_group_of(spec),
+        "utils_can_draw_thumbnail" => wire_utils_can_draw_thumbnail(spec),
+        "utils_blocked_text" => wire_utils_blocked_text(spec),
+        "utils_join_download_status" => wire_utils_join_download_status(spec),
+        "utils_can_retry" => wire_utils_can_retry(spec),
+        "utils_speed_text" => wire_utils_speed_text(spec),
+        "utils_transfer_text" => wire_utils_transfer_text(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

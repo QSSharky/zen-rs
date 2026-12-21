@@ -1,0 +1,19 @@
+{
+  "scenario": "library_utils_media_kind_of_image_before_video",
+  "port": "utils_media_kind_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:152-160 (Q1446); the FIXED-order startsWith loop WINS over the EXTRA_KINDS fallback \u2014 an image/png type on x.mkv answers \"image\", never \"video\" (probe mk:image-before-video, b327)",
+  "facts": {},
+  "call": {
+    "file_name": "movie.mkv",
+    "mime": {
+      "mkv": "image/png"
+    }
+  },
+  "expected": {
+    "result": "image",
+    "legs": [
+      "mime_lookup:mkv"
+    ]
+  }
+}

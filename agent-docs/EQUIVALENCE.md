@@ -574,10 +574,51 @@ vs .round() ЗАПИСАНА не починена (inline-пин RUST-знач�
 inline — negative-half dash RUST-пин и pre-epoch double-dash
 ключа визита).
 
+## Срез 19 (INTEGRATION-45): library-utils-семья — цепочка/троица/пара
+
+Тридцать два сценария — ПЕРВЫЙ срез НОВОЙ семьи wirings-каталога
+(library.rs; zen_library_utils.rs, 13 портов): раннее троица
+(Q1443 isLibraryCopy — двойной nullish-guard, шов FN-POINTER
+(thread-scoped ячейки несут ответ + лог); Q1450 downloadString —
+PURE pass-through с opaque-handle; Q1452 isBlocked — VALUE-нога,
+НЕ presence) + B327 файловая цепочка (Q1444 extensionOf —
+STRICT dot > 0 + оба разделителя; Q1445 contentTypeOf — guard
+до шва + caller-owned cache; Q1446 mediaKindOf — startsWith-
+порядок ПЕРВЫЙ над EXTRA_KINDS; Q1447 fileGroupOf — kind
+побеждает группу + «image» ПЛЮРАЛИЗУЕТСЯ; Q1448
+canDrawThumbnail — EXACT-множество NOT_DRAWN) + B350 статус-
+троица (Q1451 joinDownloadStatus — filter-TRUE-truthiness +
+fold без seed (None-нога) + left-to-right; Q1453 canRetry —
+presence-нога + blocked-короткое замыкание; Q1458 speedText —
+guard до швов + NaN seam-limit) + B357 текстовая пара (Q1449
+blockedText — порядок switch + host-константы; Q1459
+transferText — два VERBATIM-шаблона + строгое равенство юнитов
++ SEP через MIDDLE DOT).
+
+FILE-маркеры ранней троицы гласят Q1097/Q1104/Q1106 — канон
+очереди Q1443/Q1450/Q1452 (класс расхождений записан; очередь
+канон, файлы lib-crate не трогаются).
+
+МАРШРУТ: FIXTURE — модульные экспорты в принципе
+probe-достижимы, но срез на hand-fixture-маршруте (oracle-роль
+read-only; ожидаемые значения выверены по телам оригиналов
+ZenLibraryUtils.sys.mjs и зеркалам портов).
+
+СВИДЕТЕЛИ: ext:dotfile/ext:trailing-dot/ext:dir-with-dot
+(b327 58/58); ct:no-ext-calls/ct:throw-cached;
+mk:image-before-video/fg:kind-beats-group/fg:image-plural;
+dt:not-drawn (EXACT-множество — inline-пин
+«image/svg+xml_extra» drawable); B5/B6/B10/B12 (порядок switch + константы
+host-injected); J1-J7 (fold + whitespace-survives + None-нога);
+R2/R5/R7 (presence + blocked); S1b-S6 (guard + NaN); T1-T14
+(шаблоны + порядок ног: convert -> speed -> convert ->
+time_left).
+
+Тридцать две трассы — все hand-fixture; бин 279->311 (+2
+inline — exact-set-пин и backslash-путь).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
-| scenario | port | source | verdict |
-|---|---|---|---|
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
 | folders_can_drop_absent_target_quirk | can_drop_element | oracle | match |
 | folders_can_drop_folder_allow | can_drop_element | oracle | match |
@@ -609,6 +650,38 @@ inline — negative-half dash RUST-пин и pre-epoch double-dash
 | folders_update_icon_collapsed_active | update_folder_icon | oracle | match |
 | folders_update_icon_explicit_state | update_folder_icon | oracle | match |
 | folders_update_icon_no_svg | update_folder_icon | oracle | match |
+| library_utils_blocked_text_null_verdict | utils_blocked_text | hand-fixture | match |
+| library_utils_blocked_text_order | utils_blocked_text | hand-fixture | match |
+| library_utils_blocked_text_unwanted | utils_blocked_text | hand-fixture | match |
+| library_utils_can_draw_thumbnail_png | utils_can_draw_thumbnail | hand-fixture | match |
+| library_utils_can_draw_thumbnail_svg | utils_can_draw_thumbnail | hand-fixture | match |
+| library_utils_can_retry_blocked | utils_can_retry | hand-fixture | match |
+| library_utils_can_retry_not_stopped | utils_can_retry | hand-fixture | match |
+| library_utils_can_retry_presence | utils_can_retry | hand-fixture | match |
+| library_utils_content_type_of_no_ext | utils_content_type_of | hand-fixture | match |
+| library_utils_content_type_of_pdf | utils_content_type_of | hand-fixture | match |
+| library_utils_download_string_args | utils_download_string | hand-fixture | match |
+| library_utils_download_string_no_args | utils_download_string | hand-fixture | match |
+| library_utils_extension_of_backslash | utils_extension_of | hand-fixture | match |
+| library_utils_extension_of_dotfile | utils_extension_of | hand-fixture | match |
+| library_utils_file_group_of_documents | utils_file_group_of | hand-fixture | match |
+| library_utils_file_group_of_kind_beats_group | utils_file_group_of | hand-fixture | match |
+| library_utils_is_blocked_because | utils_is_blocked | hand-fixture | match |
+| library_utils_is_blocked_error_null | utils_is_blocked | hand-fixture | match |
+| library_utils_is_library_copy_method_true | utils_is_library_copy | hand-fixture | match |
+| library_utils_is_library_copy_null_target | utils_is_library_copy | hand-fixture | match |
+| library_utils_join_all_empty | utils_join_download_status | hand-fixture | match |
+| library_utils_join_filter_fold | utils_join_download_status | hand-fixture | match |
+| library_utils_join_single_part | utils_join_download_status | hand-fixture | match |
+| library_utils_media_kind_of_fallback | utils_media_kind_of | hand-fixture | match |
+| library_utils_media_kind_of_image_before_video | utils_media_kind_of | hand-fixture | match |
+| library_utils_speed_text_normal | utils_speed_text | hand-fixture | match |
+| library_utils_speed_text_stopped | utils_speed_text | hand-fixture | match |
+| library_utils_speed_text_zero | utils_speed_text | hand-fixture | match |
+| library_utils_transfer_text_no_progress_nospeed | utils_transfer_text | hand-fixture | match |
+| library_utils_transfer_text_no_progress_speed | utils_transfer_text | hand-fixture | match |
+| library_utils_transfer_text_progress_same_unit | utils_transfer_text | hand-fixture | match |
+| library_utils_transfer_text_progress_split_unit | utils_transfer_text | hand-fixture | match |
 | sections_boosts_boost_key | boosts_boost_key | hand-fixture | match |
 | sections_boosts_boost_key_empty_id | boosts_boost_key | hand-fixture | match |
 | sections_boosts_dispatch | boosts_on_search_changed | hand-fixture | match |
@@ -858,4 +931,4 @@ inline — negative-half dash RUST-пин и pre-epoch double-dash
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
 
-summary: match 279; divergence 0; unsupported 0; total 279
+summary: match 311; divergence 0; unsupported 0; total 311

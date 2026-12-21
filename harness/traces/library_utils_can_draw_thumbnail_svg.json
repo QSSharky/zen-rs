@@ -1,0 +1,19 @@
+{
+  "scenario": "library_utils_can_draw_thumbnail_svg",
+  "port": "utils_can_draw_thumbnail",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:178-181 (Q1448); the NOT_DRAWN member leg \u2014 image/svg+xml is the FIRST set member (:100) -> false; the EXACT-set membership (not a prefix \u2014 the image/svg+xml_extra inline pin stays drawable, the exact-set class)",
+  "facts": {},
+  "call": {
+    "file_name": "icon.svg",
+    "mime": {
+      "svg": "image/svg+xml"
+    }
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "mime_lookup:svg"
+    ]
+  }
+}

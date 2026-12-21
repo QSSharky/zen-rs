@@ -1,0 +1,19 @@
+{
+  "scenario": "library_utils_file_group_of_documents",
+  "port": "utils_file_group_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:166-172 (Q1447); the GROUP fold fallback \u2014 epub is listed in the documents group (:37-42, the last-wins Map.set semantics mirrored by the reversed scan); the null mime answer stands for the throw the original catches (probe fg witness, b327)",
+  "facts": {},
+  "call": {
+    "file_name": "book.epub",
+    "mime": {
+      "epub": null
+    }
+  },
+  "expected": {
+    "result": "documents",
+    "legs": [
+      "mime_lookup:epub"
+    ]
+  }
+}

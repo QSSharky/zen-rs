@@ -6,18 +6,27 @@
 
 //! The wiring bodies of the equivalence engine — the per-port seam
 //! decompositions live in the FAMILY modules (`folders`,
-//! `library_sections`, `spaces` — ONE file per family, the review-27
-//! watch plan); this module keeps the shared delta machinery (the
-//! compare helpers + the merge + the verdict collapse) and
-//! re-exports the wiring entries for the registry dispatch.
+//! `library`, `library_sections`, `spaces` — ONE file per family,
+//! the review-27 watch plan); this module keeps the shared delta
+//! machinery (the compare helpers + the merge + the verdict
+//! collapse) and re-exports the wiring entries for the registry
+//! dispatch.
 
 mod folders;
+mod library;
 mod library_sections;
 mod spaces;
 
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,
     wire_style_cleanup, wire_update_folder_icon,
+};
+pub(super) use library::{
+    wire_utils_blocked_text, wire_utils_can_draw_thumbnail, wire_utils_can_retry,
+    wire_utils_content_type_of, wire_utils_download_string, wire_utils_extension_of,
+    wire_utils_file_group_of, wire_utils_is_blocked, wire_utils_is_library_copy,
+    wire_utils_join_download_status, wire_utils_media_kind_of, wire_utils_speed_text,
+    wire_utils_transfer_text,
 };
 pub(super) use library_sections::{
     wire_boosts_boost_key, wire_boosts_on_row_click, wire_boosts_on_search_changed,

@@ -1,0 +1,19 @@
+{
+  "scenario": "library_utils_content_type_of_pdf",
+  "port": "utils_content_type_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:130-145 (Q1445); the seam leg \u2014 the recorded mime answer rides VERBATIM; the leg string witnesses the VERBATIM extension argument; the caller-owned cache (B089 precedent) absorbs the repeat lookups WITHIN one call \u2014 the per-call cache is the modeling boundary (the module-level TYPE_BY_EXTENSION persists across calls in the original, recorded)",
+  "facts": {},
+  "call": {
+    "file_name": "report.pdf",
+    "mime": {
+      "pdf": "application/pdf"
+    }
+  },
+  "expected": {
+    "result": "application/pdf",
+    "legs": [
+      "mime_lookup:pdf"
+    ]
+  }
+}

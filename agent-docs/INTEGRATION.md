@@ -2156,6 +2156,81 @@ toggleOpenWhenDone + Q1565 cancelDownload + Q1566 openDownload
 (media_preview.rs/widget.rs/zen_library_utils.rs — 13 швов по
 каталогу §2) — выбор по скану остатка.
 
+Слой 4 — library-utils-семья (2026-12-21, INTEGRATION-45):
+ПЕРВЫЙ срез НОВОЙ семьи wirings-каталога — library.rs
+(zen_library_utils.rs, 13 портов — самая портовая семья на
+данный момент): раннее троица (Q1443 is_library_copy + Q1450
+download_string + Q1452 is_blocked; FILE-маркеры гласят
+Q1097/Q1104/Q1106, канон очереди — Q1443/Q1450/Q1452 — класс
+записанных расхождений, очередь канон, файлы lib-crate не
+трогаются) + B327 файловая цепочка (Q1444 extension_of +
+Q1445 content_type_of + Q1446 media_kind_of + Q1447
+file_group_of + Q1448 can_draw_thumbnail) + B350 статус-троица
+(Q1451 join_download_status + Q1453 can_retry + Q1458
+speed_text) + B357 текстовая пара (Q1449 blocked_text +
+Q1459 transfer_text).
+
+Выбор по скану остатка: utils-семья — НОЛЬ подключённых портов
+и свидетели уже задокументированы (проб b327 58/58 + b350
+27/27 + b357 29/29 + архив B005-B027); downloads-хвост
+(17 портов) отложен на следующий батч.
+
+Observable — проекция результата + `legs`-последовательность там,
+где срабатывают швы (конвенция library-sections ПОВТОРНО
+ИСПОЛЬЗОВАНА); PURE-shape порты (is_blocked/can_retry/
+extension_of) несут результат один. Шов is_library_copy — FN
+POINTER (форма carrier не допускает capture): ответ + лог
+едут thread-scoped ячейками (прецедент ambient-mutable RefCell,
+thread-scoped — потоки cargo-test их изолируют); строка ноги
+свидетельствует PORT-OWNED атрибут «zen-library-copy»
+(LIBRARY_COPY_ATTRIBUTE — класс B227 verbatim).
+
+Оригиналы выверены (oracle-роль read-only): :37-42 + :49-52 +
+:54-59 + :63 + :74-76 + :99-111 + :117-121 + :130-145 +
+:152-160 + :166-172 + :178-181 + :189-200 + :209-211 +
+:219-225 + :231-233 + :239-246 + :340-346 + :355-372.
+Свидетели: ext:dotfile/ext:trailing-dot/ext:dir-with-dot;
+ct:no-ext-calls/ct:throw-cached; mk:image-before-video/mk:no-
+ext; fg:image-plural/fg:video-not-plural/fg:kind-beats-group;
+dt:empty-type/dt:not-drawn (EXACT-множество — inline-пин
+«image/svg+xml_extra» drawable); J1-J7 (fold + truthiness +
+None-нога); R2/R5/R7 (presence + blocked); B5/B6/B10/B12
+(порядок + константы); S1b-S6 (guard + NaN seam-limit);
+T1-T14 (шаблоны + порядок ног).
+
+Трассы: 32 hand-fixture (isLibraryCopy x2 + downloadString x2 +
+isBlocked x2 + extensionOf x2 + contentTypeOf x2 + mediaKindOf
+x2 + fileGroupOf x2 + canDrawThumbnail x2 + blockedText x3 +
+joinDownloadStatus x3 + canRetry x3 + speedText x3 +
+transferText x4). БИН 279->311 (+2 inline — exact-set-пин
+«image/svg+xml_extra» + backslash-путь). Сьёт: 11970/0
+(+2 inline к 11968), bins 1432 (временный dump-бин удалён
+заранее). cp — СВЕЖИЙ замер 78.72% (2090/2655 функций Rust);
+worktree-верификация: состояние b44 = 2072 = 78.04% (+18 от
+настоящего батча), состояние b31 = 1918 = 72.24% — ЗАПИСЬ
+РАСХОЖДЕНИЯ: записи b32-b44 несли 72.24% ПЕРЕНОСОМ замера b31
+без перемера (верифицировано worktree-сканом) — записано,
+история НЕ переписывается; УРОК: cp перемерять КАЖДЫЙ батч.
+md5 очереди фиксируется прогоном аудита; статусы без движений
+(DONE 1469 / NS 1364 из 2833).
+
+ДОКУМЕНТЫ: EQUIVALENCE.md — «Срез 19» и таблица 311 строк
+(построчная сверка capture: 279 старых строк —
+подпоследовательность нового capture + 32 новых). README
+record/ без правок — fixture-маршрут сохранён (модульные
+экспорты в принципе probe-достижимы, но срез на hand-fixture-
+маршруте — oracle-роль read-only).
+
+Гейт-чейн: quick (базовые числа check/clippy/eq_op), парный
+аудит A==B (ноль флипов), сеть, дубли 0, оригиналы 0/0,
+зависимости, прогресс; именной бин host_equivalence_tests
+2/2 (311/311 match); deepscan docs+files+все-32-трассы — чист.
+
+Дальше — INTEGRATION-46: downloads-хвост (17 портов — список
+в записи INTEGRATION-44 выше) либо остаток library-семьи
+(media_preview.rs + widget.rs — хвост каталога §2) — выбор по
+скану остатка.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

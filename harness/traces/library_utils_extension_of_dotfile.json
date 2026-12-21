@@ -1,0 +1,13 @@
+{
+  "scenario": "library_utils_extension_of_dotfile",
+  "port": "utils_extension_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:117-121 (Q1444); the STRICT dot > 0 guard \u2014 a LEADING-dot name (.bashrc, dot at 0) has NO extension -> the empty string (probe ext:dotfile, b327 58/58)",
+  "facts": {},
+  "call": {
+    "file_name": ".bashrc"
+  },
+  "expected": {
+    "result": ""
+  }
+}

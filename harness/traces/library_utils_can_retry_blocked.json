@@ -1,0 +1,18 @@
+{
+  "scenario": "library_utils_can_retry_blocked",
+  "port": "utils_can_retry",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:239-246 (Q1453); the blocked leg \u2014 is_blocked TRUE (because=true) short-circuits the conjunction: a blocked download NEVER retries (probe R2); the JS && order rides verbatim",
+  "facts": {},
+  "call": {
+    "stopped": true,
+    "succeeded": false,
+    "error": {
+      "because": true
+    },
+    "canceled": true
+  },
+  "expected": {
+    "result": false
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scenario": "library_utils_speed_text_stopped",
+  "port": "utils_speed_text",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:340-346 (Q1458); the stopped guard \u2014 the guard answers BEFORE any seam runs (convert ZERO times, probes S2/S3/S4); the double negation !(speed > 0) would ride NaN through the guard too \u2014 the NaN leg is a documented SEAM LIMIT (the trace format carries no NaN, probe S5)",
+  "facts": {},
+  "call": {
+    "stopped": true,
+    "speed": 1024.0,
+    "rate": 1,
+    "unit": 2,
+    "format_answer": "1 KB/s"
+  },
+  "expected": {
+    "result": "",
+    "legs": []
+  }
+}

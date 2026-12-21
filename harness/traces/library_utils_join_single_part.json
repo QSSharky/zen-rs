@@ -1,0 +1,17 @@
+{
+  "scenario": "library_utils_join_single_part",
+  "port": "utils_join_download_status",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:219-225 (Q1451); the single surviving part rides AS-IS \u2014 the seam runs ZERO times, the empty answers sequence witnesses it (probe J2, b350 27/27)",
+  "facts": {},
+  "call": {
+    "parts": [
+      "Downloading"
+    ],
+    "separator_answers": []
+  },
+  "expected": {
+    "result": "Downloading",
+    "legs": []
+  }
+}

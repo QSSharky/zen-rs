@@ -1,0 +1,18 @@
+{
+  "scenario": "library_utils_join_all_empty",
+  "port": "utils_join_download_status",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:219-225 (Q1451); the all-empty parts \u2014 the reduce WITHOUT a seed THROWS the TypeError in JS; the port models the leg as None (panic forbidden \u2014 the FINDINGS record; probe J4)",
+  "facts": {},
+  "call": {
+    "parts": [
+      "",
+      ""
+    ],
+    "separator_answers": []
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

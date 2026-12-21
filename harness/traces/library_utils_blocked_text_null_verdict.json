@@ -1,0 +1,25 @@
+{
+  "scenario": "library_utils_blocked_text_null_verdict",
+  "port": "utils_blocked_text",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:189-200 (Q1449); the nullish verdict leg \u2014 the ?. hop folds to None; a nullish verdict NEVER equals a u32 constant -> the DEFAULT malware id (probes B5/B10, b357 29/29)",
+  "facts": {},
+  "call": {
+    "verdict": null,
+    "block_verdict_uncommon": 7,
+    "block_verdict_insecure": 8,
+    "block_verdict_potentially_unwanted": 9,
+    "ids": {
+      "downloads-blocked-uncommon": "Uncommon answer",
+      "downloads-blocked-potentially-insecure": "Insecure answer",
+      "downloads-blocked-potentially-unwanted": "Unwanted answer",
+      "downloads-blocked-malware": "Malware answer"
+    }
+  },
+  "expected": {
+    "result": "Malware answer",
+    "legs": [
+      "download_string:downloads-blocked-malware"
+    ]
+  }
+}

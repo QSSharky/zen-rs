@@ -1,0 +1,18 @@
+{
+  "scenario": "library_utils_download_string_no_args",
+  "port": "utils_download_string",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:209-211 (Q1450; the FILE marker says Q1104 but the QUEUE canon says Q1450 (Q1104 is unloadAllTabs, ZenFolder.mjs) \u2014 the recorded discrepancy class); the args-nullish leg \u2014 the opaque handle None rides, the leg string carries NO handle tail",
+  "facts": {},
+  "call": {
+    "id": "library-downloads-start-end",
+    "args": null,
+    "format_answer": "start-end-joined"
+  },
+  "expected": {
+    "result": "start-end-joined",
+    "legs": [
+      "format_value_sync:library-downloads-start-end"
+    ]
+  }
+}

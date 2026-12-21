@@ -1,0 +1,13 @@
+{
+  "scenario": "library_utils_is_blocked_error_null",
+  "port": "utils_is_blocked",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:231-233 (Q1452; the FILE marker says Q1106 but the QUEUE canon says Q1452 (Q1106 is on_click, ZenFolder.mjs) \u2014 the recorded discrepancy class); the nullish error \u2014 the ?. hop folds to None -> false, NO seam (the carrier input is the whole observable)",
+  "facts": {},
+  "call": {
+    "error": null
+  },
+  "expected": {
+    "result": false
+  }
+}

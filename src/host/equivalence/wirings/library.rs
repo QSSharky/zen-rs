@@ -1,0 +1,577 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room integration-phase code; no original code copied.
+
+//! The LIBRARY family wirings — ONE file per family (the
+//! review-27 watch plan). The UTILS slice (INTEGRATION-45): the
+//! thirteen zen_library_utils.rs ports — the early trio (Q1443
+//! is_library_copy + Q1450 download_string + Q1452 is_blocked; the
+//! FILE markers say Q1097/Q1104/Q1106 but the QUEUE canon says
+//! Q1443/Q1450/Q1452 — the recorded discrepancy class, the queue
+//! is canon) + the B327 file-type chain (Q1444 extension_of +
+//! Q1445 content_type_of + Q1446 media_kind_of + Q1447
+//! file_group_of + Q1448 can_draw_thumbnail) + the B350 status
+//! trio (Q1451 join_download_status + Q1453 can_retry + Q1458
+//! speed_text) + the B357 text pair (Q1449 blocked_text + Q1459
+//! transfer_text). The observable: the result projection + the
+//! `legs` sequence where a seam fires (the library-sections
+//! convention reused); the PURE-shape ports carry the result
+//! alone.
+//!
+//! FIXTURE route (this slice): the utils are module-level exports
+//! with NO Lit-element internals — the browser probe COULD reach
+//! them, but the traces are hand-fixture (the oracle role stays
+//! read-only: the expected side is verified against the
+//! ZenLibraryUtils.sys.mjs bodies and the port mirrors). The
+//! witnesses: probe b327 (58/58 — the file-type chain), probe
+//! b350 (27/27 — the status trio), probe b357 (29/29 — the text
+//! pair), the early-batch probes (B005-B027 archive).
+
+use crate::zen::library::zen_library_utils as utils;
+
+use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
+
+use serde_json::Value;
+
+/// The pure-result observable tail (the ZERO-SEAM ports: the
+/// guards, the string helpers, the carriers — the result alone,
+/// no seam observable; the library_sections family-local copy).
+fn pure_verdict(spec: &TraceSpec, actual: Value) -> Verdict {
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        actual,
+    )]))
+}
+
+/// The mime-fact table parse — {extension: answer | null}; the null
+/// answer stands for the THROW the original catches (the
+/// content_type_of :139-141 leg — probe ct:throw-cached).
+fn parse_mime_table(raw: &Value) -> std::collections::BTreeMap<String, Option<String>> {
+    serde_json::from_value(raw.clone()).expect("the utils traces carry the mime fact table")
+}
+
+/// Parse the error carrier — null (the `?.` nullish hop) or
+/// {because: bool} (the injected member).
+fn parse_error_carrier(raw: &Value) -> Option<utils::BlockedDownloadError> {
+    if raw.is_null() {
+        return None;
+    }
+    Some(utils::BlockedDownloadError {
+        because_blocked_by_reputation_check: raw["because"]
+            .as_bool()
+            .expect("the error carrier carries the because boolean"),
+    })
+}
+
+thread_local! {
+    /// The recorded hasAttribute answer (the fn-pointer carrier
+    /// shape forbids capture — the thread-scoped cell rides it;
+    /// cargo-test threads isolate the state, the set-then-call
+    /// sequence is same-thread).
+    static COPY_ANSWER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// The ambient leg log (the RefCell precedent — thread-scoped).
+    static COPY_LOG: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The recorded fn-pointer seam — reads the thread answer + logs
+/// the VERBATIM attribute argument (the leg string witnesses the
+/// LIBRARY_COPY_ATTRIBUTE literal «zen-library-copy», the B227
+/// class).
+fn recorded_has_attribute(attr: &str) -> bool {
+    COPY_LOG.with(|log| log.borrow_mut().push(format!("has_attribute:{attr}")));
+    COPY_ANSWER.with(|answer| answer.get())
+}
+
+/// The utils is_library_copy wiring (Q1443 — ZenLibraryUtils.sys.mjs:74-76;
+/// the FILE marker says Q1097 but the QUEUE canon says Q1443 —
+/// Q1097 is allItems (ZenFolder.mjs), discrepancy recorded): the
+/// double-nullish guard `!!target?.hasAttribute?.(ATTR)` — two hops
+/// (target nullish → false; method nullish → false) then the answer
+/// rides VERBATIM. The seam is a FN POINTER (the carrier shape —
+/// NO capture): the recorded answer + the leg log ride the
+/// thread-scoped cells (the ambient-mutable RefCell precedent,
+/// thread-scoped — cargo-test threads isolate them); the attribute
+/// literal is PORT-OWNED (LIBRARY_COPY_ATTRIBUTE — the B227
+/// verbatim class, witnessed by the leg string).
+pub(in crate::host::equivalence) fn wire_utils_is_library_copy(spec: &TraceSpec) -> Verdict {
+    let target_raw = &spec.call["target"];
+    // The answer is READ only when the method member EXISTS (the
+    // nullish legs never reach the fn — the cell default is
+    // unreachable through the guard).
+    if let Some(flag) = target_raw.get("has_attribute").and_then(Value::as_bool) {
+        COPY_ANSWER.with(|cell| cell.set(flag));
+    }
+    COPY_LOG.with(|log| log.borrow_mut().clear());
+    // The TWO nullish hops: target nullish → the carrier None;
+    // the method member rides the carrier's has_attribute None.
+    let target = if target_raw.is_null() {
+        None
+    } else if target_raw["has_attribute"].is_null() {
+        Some(utils::LibraryCopyTarget {
+            has_attribute: None,
+        })
+    } else {
+        Some(utils::LibraryCopyTarget {
+            has_attribute: Some(recorded_has_attribute),
+        })
+    };
+    let result = utils::is_library_copy(target);
+    let observed = COPY_LOG.with(|log| log.borrow().clone());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The utils download_string wiring (Q1450 — ZenLibraryUtils.sys.mjs:209-211;
+/// the FILE marker says Q1104 but the QUEUE canon says Q1450 —
+/// Q1104 is unloadAllTabs (ZenFolder.mjs), discrepancy recorded):
+/// the PURE pass-through `lazy.l10n.formatValueSync(id, args)` — the
+/// seam closure records the id (the leg string) + the opaque args
+/// handle when present; the recorded answer rides back VERBATIM.
+/// The args shape {start, end} is a SEPARATE queue position (the
+/// DownloadStringArgs(u64) opaque handle — the unit reads no
+/// members; the :223 call-site shape is recorded, not constructed).
+pub(in crate::host::equivalence) fn wire_utils_download_string(spec: &TraceSpec) -> Verdict {
+    let id: String = serde_json::from_value(spec.call["id"].clone())
+        .expect("the utils_download_string traces carry the id operand");
+    let args: Option<u64> = serde_json::from_value(spec.call["args"].clone())
+        .expect("the utils_download_string traces carry the args operand");
+    let answer: String = serde_json::from_value(spec.call["format_answer"].clone())
+        .expect("the utils_download_string traces carry the format_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = utils::download_string(
+        &|called_id, called_args| {
+            let args_tail = match called_args {
+                Some(handle) => format!("|{}", handle.0),
+                None => String::new(),
+            };
+            legs.borrow_mut()
+                .push(format!("format_value_sync:{called_id}{args_tail}"));
+            answer.clone()
+        },
+        &id,
+        args.map(utils::DownloadStringArgs),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The utils is_blocked wiring (Q1452 — ZenLibraryUtils.sys.mjs:231-233;
+/// the FILE marker says Q1106 but the QUEUE canon says Q1452 —
+/// Q1106 is on_click (ZenFolder.mjs), discrepancy recorded): the
+/// `!!download.error?.becauseBlockedByReputationCheck` — the `?.`
+/// hop folds into the Option carrier; NO seam (the carrier input is
+/// the whole observable — the PURE shape).
+pub(in crate::host::equivalence) fn wire_utils_is_blocked(spec: &TraceSpec) -> Verdict {
+    let error = parse_error_carrier(&spec.call["error"]);
+    let result = utils::is_blocked(utils::BlockedDownload { error });
+    pure_verdict(spec, serde_json::json!(result))
+}
+
+/// The utils extension_of wiring (Q1444 — ZenLibraryUtils.sys.mjs:117-121):
+/// the LAST path segment (BOTH separators — the split(/[/\\]/) pop)
+/// lowercased; the `dot > 0` guard is STRICT — a leading-dot name
+/// (.bashrc) has NO extension, a trailing dot slices to "" (probe
+/// ext:dotfile / ext:trailing-dot); the directory part never leaks
+/// (probe ext:dir-with-dot). PURE — no seams.
+pub(in crate::host::equivalence) fn wire_utils_extension_of(spec: &TraceSpec) -> Verdict {
+    let file_name: Option<String> = serde_json::from_value(spec.call["file_name"].clone())
+        .expect("the utils_extension_of traces carry the file_name operand");
+    let result = utils::extension_of(file_name.as_deref());
+    pure_verdict(spec, serde_json::json!(result))
+}
+
+/// The utils content_type_of wiring (Q1445 — ZenLibraryUtils.sys.mjs:130-145):
+/// the `!extension` guard answers "" BEFORE the mime seam runs
+/// (probe ct:no-ext-calls); the caller-owned cache (the B089
+/// precedent — the wiring owns it per call) absorbs the repeat
+/// lookups; the seam answer rides the recorded table (the null
+/// answer stands for the THROW the original catches — the catch
+/// path caches "" exactly like an empty answer, probe
+/// ct:throw-cached). The leg string witnesses the VERBATIM
+/// extension argument.
+pub(in crate::host::equivalence) fn wire_utils_content_type_of(spec: &TraceSpec) -> Verdict {
+    let file_name: Option<String> = serde_json::from_value(spec.call["file_name"].clone())
+        .expect("the utils_content_type_of traces carry the file_name operand");
+    let mime = parse_mime_table(&spec.call["mime"]);
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let mut cache = std::collections::HashMap::new();
+    let result = utils::content_type_of(
+        file_name.as_deref(),
+        |extension| {
+            legs.borrow_mut().push(format!("mime_lookup:{extension}"));
+            mime.get(extension)
+                .expect("the utils traces record every consulted extension")
+                .clone()
+        },
+        &mut cache,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The utils media_kind_of wiring (Q1446 — ZenLibraryUtils.sys.mjs:152-160):
+/// the FIXED-order startsWith loop (image, video, audio — a content
+/// type wins over the extension fallback even when the extension is
+/// listed in EXTRA_KINDS — probe mk:image-before-video) + the
+/// EXTRA_KINDS fallback re-deriving the extension through a SECOND
+/// extension_of call (mirrored faithfully — both calls pure); a
+/// name without a usable extension answers null (probe mk:no-ext —
+/// the type is "" and EXTRA_KINDS holds no "" key). The mime seam
+/// plus the caller-owned cache ride through content_type_of
+/// unchanged.
+pub(in crate::host::equivalence) fn wire_utils_media_kind_of(spec: &TraceSpec) -> Verdict {
+    let file_name: Option<String> = serde_json::from_value(spec.call["file_name"].clone())
+        .expect("the utils_media_kind_of traces carry the file_name operand");
+    let mime = parse_mime_table(&spec.call["mime"]);
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let mut cache = std::collections::HashMap::new();
+    let kind = utils::media_kind_of(
+        file_name.as_deref(),
+        |extension| {
+            legs.borrow_mut().push(format!("mime_lookup:{extension}"));
+            mime.get(extension)
+                .expect("the utils traces record every consulted extension")
+                .clone()
+        },
+        &mut cache,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(kind)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The utils file_group_of wiring (Q1447 — ZenLibraryUtils.sys.mjs:166-172):
+/// a media kind wins over the extension group and «image» alone is
+/// PLURALIZED to «images» (video/audio keep the singular kind —
+/// probe fg:image-plural / fg:video-not-plural); the priority is
+/// pinned adversarially (a doc extension under an image/png type
+/// answers «images», probe fg:kind-beats-group); the fallback is
+/// the VERBATIM GROUP_EXTENSIONS fold with last-wins Map.set
+/// semantics (the reversed scan — probe fg:no-dup-extensions).
+pub(in crate::host::equivalence) fn wire_utils_file_group_of(spec: &TraceSpec) -> Verdict {
+    let file_name: Option<String> = serde_json::from_value(spec.call["file_name"].clone())
+        .expect("the utils_file_group_of traces carry the file_name operand");
+    let mime = parse_mime_table(&spec.call["mime"]);
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let mut cache = std::collections::HashMap::new();
+    let group = utils::file_group_of(
+        file_name.as_deref(),
+        |extension| {
+            legs.borrow_mut().push(format!("mime_lookup:{extension}"));
+            mime.get(extension)
+                .expect("the utils traces record every consulted extension")
+                .clone()
+        },
+        &mut cache,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(group)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The utils can_draw_thumbnail wiring (Q1448 — ZenLibraryUtils.sys.mjs:178-181):
+/// the conjunction requires BOTH an «image/» content type AND
+/// absence from the VERBATIM NOT_DRAWN set (:99-111 — eleven
+/// members); an empty type fails the startsWith leg (probe
+/// dt:empty-type); the set membership is EXACT, not a prefix —
+/// «image/svg+xml_extra» stays drawable while every member does
+/// not (probe dt:not-drawn — the exact-set inline pin).
+pub(in crate::host::equivalence) fn wire_utils_can_draw_thumbnail(spec: &TraceSpec) -> Verdict {
+    let file_name: Option<String> = serde_json::from_value(spec.call["file_name"].clone())
+        .expect("the utils_can_draw_thumbnail traces carry the file_name operand");
+    let mime = parse_mime_table(&spec.call["mime"]);
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let mut cache = std::collections::HashMap::new();
+    let drawable = utils::can_draw_thumbnail(
+        file_name.as_deref(),
+        |extension| {
+            legs.borrow_mut().push(format!("mime_lookup:{extension}"));
+            mime.get(extension)
+                .expect("the utils traces record every consulted extension")
+                .clone()
+        },
+        &mut cache,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(drawable)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The utils blocked_text wiring (Q1449 — ZenLibraryUtils.sys.mjs:189-200):
+/// the switch TREE over the `?.`-folded verdict Option — a nullish
+/// verdict NEVER equals a u32 constant (the default leg, probe
+/// B5/B10); the three CASE legs compare against the HOST-INJECTED
+/// Gecko constants (the B178 precedent — the port owns the chain
+/// and its ORDER: JS switch top-to-bottom, first match wins, probe
+/// B6 — never the values, probe B12); the DEFAULT leg answers the
+/// malware id. The localized lookup rides the DEDICATED seam (the
+/// ids are plain strings with NO DownloadStringArgs shape — the
+/// B356 failure_text precedent; the Q1450 composition alternative
+/// is recorded in QUESTIONS.md); the VERBATIM ids are port-owned.
+pub(in crate::host::equivalence) fn wire_utils_blocked_text(spec: &TraceSpec) -> Verdict {
+    // The local name avoids shadowing the imported `verdict` fn —
+    // the shadow breaks the tail call (the E0618 class).
+    let check_verdict: Option<u32> = serde_json::from_value(spec.call["verdict"].clone())
+        .expect("the utils_blocked_text traces carry the verdict operand");
+    let uncommon: u32 = serde_json::from_value(spec.call["block_verdict_uncommon"].clone())
+        .expect("the utils_blocked_text traces carry the uncommon constant");
+    let insecure: u32 = serde_json::from_value(spec.call["block_verdict_insecure"].clone())
+        .expect("the utils_blocked_text traces carry the insecure constant");
+    let unwanted: u32 =
+        serde_json::from_value(spec.call["block_verdict_potentially_unwanted"].clone())
+            .expect("the utils_blocked_text traces carry the unwanted constant");
+    let ids: std::collections::BTreeMap<String, String> =
+        serde_json::from_value(spec.call["ids"].clone())
+            .expect("the utils_blocked_text traces carry the ids table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = utils::blocked_text(check_verdict, uncommon, insecure, unwanted, |id| {
+        legs.borrow_mut().push(format!("download_string:{id}"));
+        ids.get(id)
+            .expect("the utils_blocked_text traces record every consulted id")
+            .clone()
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The utils join_download_status wiring (Q1451 — ZenLibraryUtils.sys.mjs:219-225):
+/// the filter(Boolean) TRUTHINESS (the empty part drops, a
+/// whitespace part SURVIVES — no trim, probe J5) + the reduce with
+/// NO seed (an all-empty parts array THROWS the reduce TypeError in
+/// JS; the port models the leg as None — panic forbidden, probe J4)
+/// and the LEFT-to-right fold (the accumulated value rides as the
+/// NEXT start, probe J1/J7) + the single surviving part rides
+/// AS-IS (the seam runs ZERO times, probe J2). The separator key
+/// «downloads-status-separator» rides VERBATIM inside the port —
+/// the leg string witnesses it; the recorded answers ride as a
+/// SEQUENCE (one per fold step, call order). The seam is DEDICATED
+/// (the Q1450 sibling carries the opaque handle that cannot carry
+/// the {start, end} STRINGS — the composition is impossible, the
+/// QUESTIONS.md record).
+pub(in crate::host::equivalence) fn wire_utils_join_download_status(spec: &TraceSpec) -> Verdict {
+    let parts: Vec<String> = serde_json::from_value(spec.call["parts"].clone())
+        .expect("the utils_join_download_status traces carry the parts array");
+    let answers: Vec<String> = serde_json::from_value(spec.call["separator_answers"].clone())
+        .expect("the utils_join_download_status traces carry the separator_answers sequence");
+    let part_refs: Vec<&str> = parts.iter().map(String::as_str).collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let cursor = std::cell::RefCell::new(0usize);
+    let result = utils::join_download_status(&part_refs, &|id, start, end| {
+        legs.borrow_mut()
+            .push(format!("format_download_string:{id}|{start}|{end}"));
+        let index = {
+            let mut position = cursor.borrow_mut();
+            let current = *position;
+            *position += 1;
+            current
+        };
+        answers
+            .get(index)
+            .expect("the join traces record one answer per fold step")
+            .clone()
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The utils can_retry wiring (Q1453 — ZenLibraryUtils.sys.mjs:239-246):
+/// the four-leg conjunction (stopped AND NOT succeeded AND NOT
+/// is_blocked AND (canceled OR error PRESENCE)); the third leg
+/// COMPOSES the in-crate is_blocked (Q1452 sibling — the same
+/// module). The `!!error` leg is a PRESENCE check — an error with
+/// because=false STILL counts as "has error" (probe R5/R7); a
+/// blocked download NEVER retries (probe R2); the JS && short-circuit
+/// order rides verbatim. NO seam (the carrier input is the whole
+/// observable — the PURE shape).
+pub(in crate::host::equivalence) fn wire_utils_can_retry(spec: &TraceSpec) -> Verdict {
+    let stopped: bool = serde_json::from_value(spec.call["stopped"].clone())
+        .expect("the utils_can_retry traces carry the stopped operand");
+    let succeeded: bool = serde_json::from_value(spec.call["succeeded"].clone())
+        .expect("the utils_can_retry traces carry the succeeded operand");
+    let error = parse_error_carrier(&spec.call["error"]);
+    let canceled: bool = serde_json::from_value(spec.call["canceled"].clone())
+        .expect("the utils_can_retry traces carry the canceled operand");
+    let result = utils::can_retry(utils::CanRetryDownload {
+        stopped,
+        succeeded,
+        error,
+        canceled,
+    });
+    pure_verdict(spec, serde_json::json!(result))
+}
+
+/// The utils speed_text wiring (Q1458 — ZenLibraryUtils.sys.mjs:340-346):
+/// the guard (stopped OR NOT (speed > 0)) answers the EMPTY string
+/// BEFORE any seam runs (probe S2/S3/S4 — convert ZERO times); the
+/// double negation rides NaN THROUGH the guard (NaN > 0 is false →
+/// the negation flips it → "" — probe S5; a `<= 0.0` rewriting
+/// would BREAK the leg on NaN — recorded; the trace format carries
+/// no NaN, so the NaN leg is a documented SEAM LIMIT pinned by the
+/// probe). The pair converts ONCE (probe S1b — the speed rides the
+/// convert seam EXACTLY ONCE) + formats with the VERBATIM key
+/// «library-downloads-speed»; the smallest positive speed passes
+/// (0.5 — probe S6). The args ride the opaque SpeedTextArgs handle
+/// (the unit reads no members — the DownloadStringArgs precedent).
+pub(in crate::host::equivalence) fn wire_utils_speed_text(spec: &TraceSpec) -> Verdict {
+    let stopped: bool = serde_json::from_value(spec.call["stopped"].clone())
+        .expect("the utils_speed_text traces carry the stopped operand");
+    let speed: f64 = serde_json::from_value(spec.call["speed"].clone())
+        .expect("the utils_speed_text traces carry the speed operand");
+    let rate: u64 = serde_json::from_value(spec.call["rate"].clone())
+        .expect("the utils_speed_text traces carry the rate fact");
+    let unit: u64 = serde_json::from_value(spec.call["unit"].clone())
+        .expect("the utils_speed_text traces carry the unit fact");
+    let answer: String = serde_json::from_value(spec.call["format_answer"].clone())
+        .expect("the utils_speed_text traces carry the format_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = utils::speed_text(
+        utils::SpeedTextDownload { stopped, speed },
+        |converted| {
+            legs.borrow_mut()
+                .push(format!("convert_byte_units:{converted}"));
+            utils::SpeedTextArgs { rate, unit }
+        },
+        &|id, _args| {
+            legs.borrow_mut().push(format!("format_value_sync:{id}"));
+            answer.clone()
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The utils transfer_text wiring (Q1459 — ZenLibraryUtils.sys.mjs:355-372):
+/// the convert(currentBytes) leg ALWAYS runs; the speed ternary
+/// calls the rate closure ONLY when speed (probe T7); the
+/// no-progress EARLY return joins the current-text part with the
+/// rate (the empty rate DROPS — probe T1/T10); the progress leg
+/// converts the total bytes (the SECOND convert call — probe T6)
+/// and picks the unit-equality template — STRICT === on the unit
+/// strings, case-sensitive (probe T11); the two VERBATIM templates
+/// with their EXACT space/slash placements (probe T12); the
+/// left-text closure runs ONLY in the progress leg (probe T8 —
+/// the sibling timeLeftText Q1456 is NOT ported yet, it rides the
+/// host seam). The SEP literal is SPACE + U+00B7 (MIDDLE DOT) +
+/// SPACE (the escape form — the ASCII-source rule); the falsy
+/// parts drop, whitespace SURVIVES (the B350 J5 precedent).
+pub(in crate::host::equivalence) fn wire_utils_transfer_text(spec: &TraceSpec) -> Verdict {
+    let current_bytes: u64 = serde_json::from_value(spec.call["current_bytes"].clone())
+        .expect("the utils_transfer_text traces carry the current_bytes operand");
+    let total_bytes: u64 = serde_json::from_value(spec.call["total_bytes"].clone())
+        .expect("the utils_transfer_text traces carry the total_bytes operand");
+    let has_progress: bool = serde_json::from_value(spec.call["has_progress"].clone())
+        .expect("the utils_transfer_text traces carry the has_progress operand");
+    let speed: bool = serde_json::from_value(spec.call["speed"].clone())
+        .expect("the utils_transfer_text traces carry the speed operand");
+    let conversions: std::collections::BTreeMap<String, Value> =
+        serde_json::from_value(spec.call["conversions"].clone())
+            .expect("the utils_transfer_text traces carry the conversions table");
+    let speed_answer: String = serde_json::from_value(spec.call["speed_answer"].clone())
+        .expect("the utils_transfer_text traces carry the speed_answer fact");
+    let left_answer: String = serde_json::from_value(spec.call["left_answer"].clone())
+        .expect("the utils_transfer_text traces carry the left_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = utils::transfer_text(
+        current_bytes,
+        total_bytes,
+        has_progress,
+        speed,
+        |bytes| {
+            legs.borrow_mut()
+                .push(format!("convert_byte_units:{bytes}"));
+            let entry = conversions
+                .get(&bytes.to_string())
+                .expect("the transfer traces record every converted byte count");
+            utils::ConvertedBytes {
+                value: entry["value"]
+                    .as_str()
+                    .expect("the conversion entries carry the value string")
+                    .to_string(),
+                unit: entry["unit"]
+                    .as_str()
+                    .expect("the conversion entries carry the unit string")
+                    .to_string(),
+            }
+        },
+        || {
+            legs.borrow_mut().push(String::from("speed_text"));
+            speed_answer.clone()
+        },
+        || {
+            legs.borrow_mut().push(String::from("time_left_text"));
+            left_answer.clone()
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
+
+    #[test]
+    fn engine_utils_can_draw_thumbnail_exact_set_verdict() {
+        // The EXACT-set witness (probe dt:not-drawn): the NOT_DRAWN
+        // membership is NOT a prefix — «image/svg+xml_extra» is NOT
+        // a member (only «image/svg+xml» is) -> the type still
+        // starts with «image/» -> DRAWABLE true.
+        let raw = serde_json::json!({
+            "scenario": "inline_utils_can_draw_thumbnail_exact_set",
+            "port": "utils_can_draw_thumbnail",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"file_name": "weird.png", "mime": {"png": "image/svg+xml_extra"}},
+            "expected": {"result": true, "legs": ["mime_lookup:png"]}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+
+    #[test]
+    fn engine_utils_extension_of_backslash_verdict() {
+        // The BOTH-separators witness (the split(/[/\\]/) pop): the
+        // Windows-style path rides the backslash leg — the LAST
+        // segment wins, the directory part never leaks.
+        let raw = serde_json::json!({
+            "scenario": "inline_utils_extension_of_backslash",
+            "port": "utils_extension_of",
+            "source": "hand-fixture",
+            "js_origin": "inline witness",
+            "facts": {},
+            "call": {"file_name": "C:\\Users\\sharky\\Photo.PNG"},
+            "expected": {"result": "png"}
+        });
+        let spec: TraceSpec = serde_json::from_value(raw).expect("the inline spec parses");
+        assert_eq!(run_spec(&spec), Verdict::Match);
+    }
+}

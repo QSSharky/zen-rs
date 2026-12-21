@@ -1,0 +1,32 @@
+{
+  "scenario": "library_utils_transfer_text_no_progress_speed",
+  "port": "utils_transfer_text",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:355-372 (Q1459); the no-progress EARLY return with the rate \u2014 the convert(currentBytes) leg ALWAYS runs + the rate closure runs ONLY on the speed leg (probe T7); the join keeps both parts; the separator is SPACE + MIDDLE DOT + SPACE (the U+00B7 escape form \u2014 the ASCII-source rule; the trace file rides the JSON escape)",
+  "facts": {},
+  "call": {
+    "current_bytes": 5,
+    "total_bytes": 10,
+    "has_progress": false,
+    "speed": true,
+    "conversions": {
+      "5": {
+        "value": "5",
+        "unit": "MB"
+      },
+      "10": {
+        "value": "10",
+        "unit": "MB"
+      }
+    },
+    "speed_answer": "2 MB/s",
+    "left_answer": "3 min left"
+  },
+  "expected": {
+    "result": "5 MB \u00b7 2 MB/s",
+    "legs": [
+      "convert_byte_units:5",
+      "speed_text"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "library_utils_can_draw_thumbnail_png",
+  "port": "utils_can_draw_thumbnail",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:178-181 (Q1448); the drawable leg \u2014 an image/ content type ABSENT from the NOT_DRAWN set (:99-111) -> true (probe dt witness, b327)",
+  "facts": {},
+  "call": {
+    "file_name": "photo.png",
+    "mime": {
+      "png": "image/png"
+    }
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "mime_lookup:png"
+    ]
+  }
+}

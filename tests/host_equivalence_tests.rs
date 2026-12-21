@@ -97,7 +97,21 @@ fn recorded_traces_all_match() {
     // renderSubtitle Q1577 x2 + renderProgressRing Q1578 x3 +
     // renderCancelButton Q1579 + renderShowButton Q1580 x2 (the
     // descriptor-tree projections + the `legs` call-tree sequence —
-    // the private # route is not probe-reachable) + the oracle
+    // the private # route is not probe-reachable);
+    // INTEGRATION-45: the library-utils slice x32 fixture legs —
+    // the zen_library_utils family: isLibraryCopy Q1443 x2 +
+    // downloadString Q1450 x2 + isBlocked Q1452 x2 + extensionOf
+    // Q1444 x2 + contentTypeOf Q1445 x2 + mediaKindOf Q1446 x2 +
+    // fileGroupOf Q1447 x2 + canDrawThumbnail Q1448 x2 +
+    // blockedText Q1449 x3 + joinDownloadStatus Q1451 x3 +
+    // canRetry Q1453 x3 + speedText Q1458 x3 + transferText
+    // Q1459 x4 (the result + `legs` observables — the FILE-marker
+    // Q1097/Q1104/Q1106 vs QUEUE-canon Q1443/Q1450/Q1452
+    // discrepancy recorded; the module-level exports are
+    // probe-reachable in principle, but the slice rides the
+    // hand-fixture route — the oracle role stays read-only, the
+    // expected side is verified against the ZenLibraryUtils.sys.mjs
+    // bodies and the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -120,8 +134,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        279,
-        "the recorded slice covers two hundred seventy-nine scenarios"
+        311,
+        "the recorded slice covers three hundred eleven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -144,7 +158,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 279; divergence 0; unsupported 0; total 279"),
+        report.contains("summary: match 311; divergence 0; unsupported 0; total 311"),
         "the summary counts: {report}"
     );
     for spec in &specs {

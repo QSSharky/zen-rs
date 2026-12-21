@@ -1,0 +1,18 @@
+{
+  "scenario": "library_utils_is_library_copy_method_true",
+  "port": "utils_is_library_copy",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:74-76 (Q1443; the FILE marker says Q1097 but the QUEUE canon says Q1443 (Q1097 is allItems, ZenFolder.mjs) \u2014 the recorded discrepancy class); the second hop answered \u2014 the method EXISTS and answers true -> the answer rides VERBATIM; the leg string witnesses the PORT-OWNED attribute literal (LIBRARY_COPY_ATTRIBUTE \u2014 the B227 verbatim class)",
+  "facts": {},
+  "call": {
+    "target": {
+      "has_attribute": true
+    }
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "has_attribute:zen-library-copy"
+    ]
+  }
+}

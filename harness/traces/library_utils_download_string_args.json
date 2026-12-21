@@ -1,0 +1,18 @@
+{
+  "scenario": "library_utils_download_string_args",
+  "port": "utils_download_string",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:209-211 (Q1450; the FILE marker says Q1104 but the QUEUE canon says Q1450 (Q1104 is unloadAllTabs, ZenFolder.mjs) \u2014 the recorded discrepancy class); the pass-through with the args handle \u2014 the leg witnesses the VERBATIM id + the opaque handle tail; the :223 call-site shape is recorded, not constructed",
+  "facts": {},
+  "call": {
+    "id": "library-downloads-start-end",
+    "args": 7,
+    "format_answer": "start-end-joined"
+  },
+  "expected": {
+    "result": "start-end-joined",
+    "legs": [
+      "format_value_sync:library-downloads-start-end|7"
+    ]
+  }
+}

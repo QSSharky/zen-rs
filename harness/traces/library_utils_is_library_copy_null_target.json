@@ -1,0 +1,14 @@
+{
+  "scenario": "library_utils_is_library_copy_null_target",
+  "port": "utils_is_library_copy",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:74-76 (Q1443; the FILE marker says Q1097 but the QUEUE canon says Q1443 (Q1097 is allItems, ZenFolder.mjs) \u2014 the recorded discrepancy class); the FIRST nullish hop \u2014 target nullish -> the carrier None -> false, the recorded fn NEVER runs (ZERO legs)",
+  "facts": {},
+  "call": {
+    "target": null
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

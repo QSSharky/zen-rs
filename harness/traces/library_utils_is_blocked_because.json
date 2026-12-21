@@ -1,0 +1,15 @@
+{
+  "scenario": "library_utils_is_blocked_because",
+  "port": "utils_is_blocked",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:231-233 (Q1452; the FILE marker says Q1106 but the QUEUE canon says Q1452 (Q1106 is on_click, ZenFolder.mjs) \u2014 the recorded discrepancy class); the reputation-check verdict TRUE rides VERBATIM (the !! fold); the VALUE leg \u2014 not a presence check (the presence class belongs to canRetry Q1453, probe R5)",
+  "facts": {},
+  "call": {
+    "error": {
+      "because": true
+    }
+  },
+  "expected": {
+    "result": true
+  }
+}

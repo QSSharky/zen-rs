@@ -1,0 +1,21 @@
+{
+  "scenario": "library_utils_speed_text_normal",
+  "port": "utils_speed_text",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:340-346 (Q1458); the pass leg \u2014 the speed rides the convert seam EXACTLY ONCE (probe S1b) + the format with the VERBATIM key (library-downloads-speed); the f64 Display of 1024.0 is the INTEGER lexical form \"1024\" (the JS Number-to-String mirror); the args ride the opaque SpeedTextArgs handle (the unit reads no members)",
+  "facts": {},
+  "call": {
+    "stopped": false,
+    "speed": 1024.0,
+    "rate": 1,
+    "unit": 2,
+    "format_answer": "1 KB/s"
+  },
+  "expected": {
+    "result": "1 KB/s",
+    "legs": [
+      "convert_byte_units:1024",
+      "format_value_sync:library-downloads-speed"
+    ]
+  }
+}

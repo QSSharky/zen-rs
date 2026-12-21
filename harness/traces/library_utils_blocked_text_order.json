@@ -1,0 +1,25 @@
+{
+  "scenario": "library_utils_blocked_text_order",
+  "port": "utils_blocked_text",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:189-200 (Q1449); the switch ORDER witness \u2014 the uncommon and insecure constants are BOTH 7 (the host-injected values, the B178 precedent: the port owns the chain and its ORDER \u2014 JS switch top-to-bottom, FIRST match wins, probe B6); the verdict 7 answers the UNCOMMON id",
+  "facts": {},
+  "call": {
+    "verdict": 7,
+    "block_verdict_uncommon": 7,
+    "block_verdict_insecure": 7,
+    "block_verdict_potentially_unwanted": 8,
+    "ids": {
+      "downloads-blocked-uncommon": "Uncommon answer",
+      "downloads-blocked-potentially-insecure": "Insecure answer",
+      "downloads-blocked-potentially-unwanted": "Unwanted answer",
+      "downloads-blocked-malware": "Malware answer"
+    }
+  },
+  "expected": {
+    "result": "Uncommon answer",
+    "legs": [
+      "download_string:downloads-blocked-uncommon"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "scenario": "library_utils_extension_of_backslash",
+  "port": "utils_extension_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:117-121 (Q1444); the BOTH-separators leg \u2014 the split pop takes the LAST segment (a Windows-style path rides the backslash leg) and the UPPERCASE extension folds to lowercase (the directory part never leaks)",
+  "facts": {},
+  "call": {
+    "file_name": "C:\\Users\\sharky\\Photo.PNG"
+  },
+  "expected": {
+    "result": "png"
+  }
+}

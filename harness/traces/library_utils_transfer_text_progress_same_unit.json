@@ -1,0 +1,34 @@
+{
+  "scenario": "library_utils_transfer_text_progress_same_unit",
+  "port": "utils_transfer_text",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:355-372 (Q1459); the progress leg, SAME unit \u2014 the SECOND convert call (probe T6) + the STRICT === unit equality (case-sensitive, probe T11) picks the same-unit template (the slash WITHOUT spaces); the leg order: convert(current), speed_text, convert(total), time_left_text (probes T7/T8 \u2014 the sibling timeLeftText Q1456 is NOT ported yet, it rides the host seam)",
+  "facts": {},
+  "call": {
+    "current_bytes": 5,
+    "total_bytes": 10,
+    "has_progress": true,
+    "speed": true,
+    "conversions": {
+      "5": {
+        "value": "5",
+        "unit": "MB"
+      },
+      "10": {
+        "value": "10",
+        "unit": "MB"
+      }
+    },
+    "speed_answer": "2 MB/s",
+    "left_answer": "3 min left"
+  },
+  "expected": {
+    "result": "5/10 MB \u00b7 2 MB/s \u00b7 3 min left",
+    "legs": [
+      "convert_byte_units:5",
+      "speed_text",
+      "convert_byte_units:10",
+      "time_left_text"
+    ]
+  }
+}

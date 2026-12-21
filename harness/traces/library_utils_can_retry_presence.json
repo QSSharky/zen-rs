@@ -1,0 +1,18 @@
+{
+  "scenario": "library_utils_can_retry_presence",
+  "port": "utils_can_retry",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:239-246 (Q1453); the PRESENCE check \u2014 an error with because=false STILL counts as \"has error\" (the fourth leg canceled||!!error rides the error presence, probes R5/R7, b350); the error carrier reuses BlockedDownloadError (the same host object)",
+  "facts": {},
+  "call": {
+    "stopped": true,
+    "succeeded": false,
+    "error": {
+      "because": false
+    },
+    "canceled": false
+  },
+  "expected": {
+    "result": true
+  }
+}

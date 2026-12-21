@@ -1,0 +1,16 @@
+{
+  "scenario": "library_utils_can_retry_not_stopped",
+  "port": "utils_can_retry",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:239-246 (Q1453); the first leg \u2014 stopped=false short-circuits BEFORE the rest (the && order); NO seam (the carrier input is the whole observable \u2014 the PURE shape)",
+  "facts": {},
+  "call": {
+    "stopped": false,
+    "succeeded": false,
+    "error": null,
+    "canceled": true
+  },
+  "expected": {
+    "result": false
+  }
+}

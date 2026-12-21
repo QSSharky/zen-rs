@@ -1,0 +1,31 @@
+{
+  "scenario": "library_utils_transfer_text_no_progress_nospeed",
+  "port": "utils_transfer_text",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:355-372 (Q1459); the speed=false options-default \u2014 the rate closure NEVER runs (the leg log lacks speed_text); the EMPTY rate part DROPS in the filter(Boolean).join (probe T1/T10); the left-text closure does NOT run in the early return",
+  "facts": {},
+  "call": {
+    "current_bytes": 5,
+    "total_bytes": 10,
+    "has_progress": false,
+    "speed": false,
+    "conversions": {
+      "5": {
+        "value": "5",
+        "unit": "MB"
+      },
+      "10": {
+        "value": "10",
+        "unit": "MB"
+      }
+    },
+    "speed_answer": "2 MB/s",
+    "left_answer": "3 min left"
+  },
+  "expected": {
+    "result": "5 MB",
+    "legs": [
+      "convert_byte_units:5"
+    ]
+  }
+}

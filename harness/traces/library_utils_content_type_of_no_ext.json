@@ -1,0 +1,15 @@
+{
+  "scenario": "library_utils_content_type_of_no_ext",
+  "port": "utils_content_type_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:130-145 (Q1445); the !extension guard answers the empty string BEFORE the mime seam runs \u2014 ZERO legs (probe ct:no-ext-calls, b327)",
+  "facts": {},
+  "call": {
+    "file_name": "readme",
+    "mime": {}
+  },
+  "expected": {
+    "result": "",
+    "legs": []
+  }
+}

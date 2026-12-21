@@ -1,0 +1,26 @@
+{
+  "scenario": "library_utils_join_filter_fold",
+  "port": "utils_join_download_status",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibraryUtils.sys.mjs:219-225 (Q1451); the filter(Boolean) TRUTHINESS + the LEFT-to-right fold in ONE trace \u2014 the empty part DROPS, the whitespace part SURVIVES (no trim, probe J5); the fold: the start \"Start\" joins the blank (leg 1), then the ACCUMULATED answer A1 rides as the NEXT start (leg 2, probes J1/J7) \u2014 the recorded answers ride as a sequence, call order; the separator key rides VERBATIM inside the port",
+  "facts": {},
+  "call": {
+    "parts": [
+      "",
+      "Start",
+      " ",
+      "End"
+    ],
+    "separator_answers": [
+      "A1",
+      "A2"
+    ]
+  },
+  "expected": {
+    "result": "A2",
+    "legs": [
+      "format_download_string:downloads-status-separator|Start| ",
+      "format_download_string:downloads-status-separator|A1|End"
+    ]
+  }
+}
