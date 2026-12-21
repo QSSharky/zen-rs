@@ -165,7 +165,8 @@ use wirings::{
     wire_manager_getters_update_all_tabs_containers, wire_manager_getters_workspace_element,
     wire_manager_getters_workspace_enabled, wire_manager_getters_workspace_has_icon,
     wire_manager_lifecycle_add_element_preview, wire_manager_lifecycle_animate_full_open,
-    wire_manager_lifecycle_animate_glance_closing, wire_manager_lifecycle_animate_overlay_buttons,
+    wire_manager_lifecycle_animate_glance_closing, wire_manager_lifecycle_animate_glance_opening,
+    wire_manager_lifecycle_animate_overlay_buttons,
     wire_manager_lifecycle_animate_parent_background,
     wire_manager_lifecycle_animate_parent_background_close,
     wire_manager_lifecycle_animate_sidebar_buttons,
@@ -178,6 +179,7 @@ use wirings::{
     wire_manager_lifecycle_create_new_overlay_buttons, wire_manager_lifecycle_create_tab_options,
     wire_manager_lifecycle_delete_glance, wire_manager_lifecycle_fill_overlay,
     wire_manager_lifecycle_finalize_glance_opening, wire_manager_lifecycle_finish_opening_glance,
+    wire_manager_lifecycle_get_element_preview_data,
     wire_manager_lifecycle_handle_confirmation_timeout,
     wire_manager_lifecycle_handle_element_preview,
     wire_manager_lifecycle_handle_zen_folder_pinning,
@@ -828,6 +830,12 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "manager_lifecycle_manage_tab_close" => wire_manager_lifecycle_manage_tab_close(spec),
         "manager_lifecycle_quick_close_glance" => wire_manager_lifecycle_quick_close_glance(spec),
         "manager_lifecycle_tab_domains_differ" => wire_manager_lifecycle_tab_domains_differ(spec),
+        "manager_lifecycle_animate_glance_opening" => {
+            wire_manager_lifecycle_animate_glance_opening(spec)
+        }
+        "manager_lifecycle_get_element_preview_data" => {
+            wire_manager_lifecycle_get_element_preview_data(spec)
+        }
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

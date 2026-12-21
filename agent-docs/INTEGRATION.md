@@ -4500,10 +4500,65 @@ wire-имени); флипа нет. Покрытие семьи достигл�
 один порт вне маркеров). Метку NOT_STARTED держат
 двенадцать позиций семьи; очередь без движения (слой 5).
 
-Дальше — INTEGRATION-89: слайс 15 семьи ZenGlanceManager —
-кластер B229 мега-модуля manager_lifecycle (Q1233/Q1227 —
-ДВА порта; размеры 20/22; animateGlanceOpening отложен —
-async-Promise executor + await + Map-get, medium форма).
+Слой 4 — слайс 15 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-89): кластер B229 закрыт слайсом 15: Q1233
+animate_glance_opening + Q1227 get_element_preview_data —
+ДВА порта (void + u64-результат). Четыре трассы
+hand-fixture; бин 1215->1219; dispatch-арм 412 (серийный
+счётчик; named-армов 413 — сдвиг минус-один постоянный,
+отмечен в журнале батчей; не чинится).
+
+Срез: animate_glance_opening x2 — нога
+prepareGlanceAnimation ДО промиса (sync; quickOpenGlance,
+overlay-кнопки и positioning ВНУТРИ B213 DONE-порта) +
+async-executor тело (хост навешивает реальный промис —
+FIXME(cheffy) комментарий-квирк: колбэк ОБЯЗАН быть async) +
+onLocationChange (gZenViewSplitter делегация — pinned-tabs
+комментарий-квирк) + NUMERIC TRUTHINESS страж (data.width &&
+data.height — 0 falsy, NaN TRUTHY — f64 != 0.0 зеркало;
+урок B218/B225) с записью contentWrapper opacity = 0
+(opacity-animation guarantee комментарий-квирк) +
+getElementPreviewData ORDERED await швом + Map-get
+(#glances.get(#currentGlanceID)) + запись поля elementData +
+делегация executeGlanceAnimation с resolve-хендлом — 5/7
+ноги (проба P1, две ячейки: ноль ширины пропускает страж —
+5 ног; проход несёт 7); void;
+get_element_preview_data x2 — getBoundingClientRect-нога
+(цепь gBrowser.tabpanels — rect scroll-relative —
+комментарий-квирк) + in-port IEEE 754 арифметика (clientX /
+zoomLevel + rect.left; clientY / zoomLevel + rect.top;
+width / zoomLevel; height / zoomLevel) + DOMRect
+конструктор-шов + scale-произведение (zoomLevel *
+devicePixelRatio — «|| 1» fallback host-side) +
+drawSnapshot ПЕРВЫЙ ORDERED await («transparent» VERBATIM;
+undefined 4-й аргумент host-side) + imageBitmapToObjectURL
+ВТОРОЙ ORDERED await (B224 DONE-sibling делегация) +
+возврат URL-хендла — 4 ноги (проба P2, две ячейки: zoom
+2.0 и zoom 1.0 — IEEE-точно); u64-результат.
+
+Наблюдаемое — void несёт null + ноги; u64 — результат
+(URL-хендл); zero-guard ячейка — свидетель стража (5 ног;
+исходный elementData едет в запись поля). Пробы P1-P2
+закреплены в доках портов, и js_origin трассы их несут;
+cp-числитель вырос ровно на два имени (2404+2=2406 — две
+wires; хелперов ноль; struct-имена счёт cp минует — урок 36).
+Целевой прогон без дивергенций: 1219/1219 match (2/2) —
+дивергенций нет (дисциплина b49). Сьёт — 11970/0 —
+дельта к b88 нулевая; бинов 1432 — на месте. Замер cp —
+90.62% (2406 от 2655) — отметка девяносто держалась
+в четвёртый раз подряд. Очередь: DONE 1469,
+NOT_STARTED 1364 — статусы на месте; регенерация дала
+md5 53b5a034 — движение нумерацией строк и двумя
+wire-именами; флипа нет. Покрытие семьи — 79 pub fn из 84
+(spring 6; easing 2; accessors 15; lifecycle 55; сеттер 1);
+остаток — lifecycle: четыре кластерных B230 плюс один
+порт вне маркеров. Двенадцать позиций семьи ждут слоя 5;
+очередь без движения (метка NOT_STARTED не тронута).
+
+Дальше — INTEGRATION-90: слайс 16 семьи ZenGlanceManager —
+кластер B230 мега-модуля manager_lifecycle (Q1266/
+Q1274/Q1294/Q1301 — ЧЕТЫРЕ порта; размеры 28/29/27/22;
+splitGlance ASYNC — промис-обёртка, medium форма).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

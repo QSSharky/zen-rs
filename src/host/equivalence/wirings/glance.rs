@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-14 of the
+//! The GLANCE family wirings — slices 1-15 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -95,21 +95,22 @@ use crate::zen::glance::manager_accessors::{
 };
 use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
 use crate::zen::glance::manager_lifecycle::{
-    add_element_preview, animate_full_open, animate_glance_closing, animate_overlay_buttons,
-    animate_parent_background, animate_parent_background_close, animate_sidebar_buttons,
-    configure_glance_elements, configure_new_tab, create_browser_element,
+    add_element_preview, animate_full_open, animate_glance_closing, animate_glance_opening,
+    animate_overlay_buttons, animate_parent_background, animate_parent_background_close,
+    animate_sidebar_buttons, configure_glance_elements, configure_new_tab, create_browser_element,
     create_closing_data_from_original_position, create_detached_host,
     create_glance_data_from_bookmark, create_glance_preview_element, create_new_overlay_buttons,
     create_tab_options, delete_glance, fill_overlay, finalize_glance_opening,
-    finish_opening_glance, handle_confirmation_timeout, handle_element_preview,
-    handle_zen_folder_pinning, handle_zen_folder_pinning_for_split, image_bitmap_to_object_url,
-    init, insert_into_context_menu, is_activation_key_pressed, is_glance_load_allowed,
-    manage_tab_close, observe, on_fullscreen_entered, on_location_change_open_glance,
-    on_overlay_click, on_tab_close, on_unload, open_glance_for_bookmark, open_glance_for_tab,
-    prepare_glance_animation, prepare_glance_for_closing, prepare_tab_for_full_open,
-    quick_close_glance, quick_open_glance, register_glance, reset_glance_state,
-    set_animation_state, set_glance_states, setup_event_listeners, setup_glance_positioning,
-    setup_observers, setup_preferences, should_open_tab_in_glance, tab_domains_differ,
+    finish_opening_glance, get_element_preview_data, handle_confirmation_timeout,
+    handle_element_preview, handle_zen_folder_pinning, handle_zen_folder_pinning_for_split,
+    image_bitmap_to_object_url, init, insert_into_context_menu, is_activation_key_pressed,
+    is_glance_load_allowed, manage_tab_close, observe, on_fullscreen_entered,
+    on_location_change_open_glance, on_overlay_click, on_tab_close, on_unload,
+    open_glance_for_bookmark, open_glance_for_tab, prepare_glance_animation,
+    prepare_glance_for_closing, prepare_tab_for_full_open, quick_close_glance, quick_open_glance,
+    register_glance, reset_glance_state, set_animation_state, set_glance_states,
+    setup_event_listeners, setup_glance_positioning, setup_observers, setup_preferences,
+    should_open_tab_in_glance, tab_domains_differ,
 };
 use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
@@ -3063,6 +3064,161 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_animate_full_open(
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1233 animateGlanceOpening wiring — the prepareGlanceAnimation
+/// leg ДО промиса (sync) + the async executor body (the
+/// host навешивает реальный async-Promise executor — the
+/// FIXME(cheffy) comment quirk) + onLocationChange
+/// (gZenViewSplitter делегация — pinned-tabs comment quirk) +
+/// the NUMERIC TRUTHINESS guard (data.width && data.height
+/// — 0 falsy, NaN TRUTHY — the f64 != 0.0 mirror) with the
+/// contentWrapper opacity = 0 write + the getElementPreviewData
+/// ORDERED await швом + the Map-get (#glances.get(#currentGlanceID))
+/// and the elementData field write + the executeGlanceAnimation
+/// delegation with the resolve handle — 5/7 legs (probe P1
+/// witnesses). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_animate_glance_opening(
+    spec: &TraceSpec,
+) -> Verdict {
+    let data: u64 = serde_json::from_value(spec.call["data"].clone())
+        .expect("the animate_glance_opening trace carries the data handle");
+    let browser_element: u64 = serde_json::from_value(spec.call["browser_element"].clone())
+        .expect("the animate_glance_opening trace carries the browser element");
+    let current_glance_id: u64 = serde_json::from_value(spec.call["current_glance_id"].clone())
+        .expect("the animate_glance_opening trace carries the glance id");
+    let content_wrapper: u64 = serde_json::from_value(spec.call["content_wrapper"].clone())
+        .expect("the animate_glance_opening trace carries the content wrapper");
+    let data_width: f64 = serde_json::from_value(spec.call["data_width"].clone())
+        .expect("the animate_glance_opening trace carries the data width");
+    let data_height: f64 = serde_json::from_value(spec.call["data_height"].clone())
+        .expect("the animate_glance_opening trace carries the data height");
+    let data_element_data: u64 = serde_json::from_value(spec.call["data_element_data"].clone())
+        .expect("the animate_glance_opening trace carries the element data");
+    let resolve: u64 = serde_json::from_value(spec.call["resolve"].clone())
+        .expect("the animate_glance_opening trace carries the resolve handle");
+    let preview_data_handle: u64 = serde_json::from_value(spec.call["preview_data_handle"].clone())
+        .expect("the animate_glance_opening trace carries the preview data handle");
+    let glances_entry: u64 = serde_json::from_value(spec.call["glances_entry"].clone())
+        .expect("the animate_glance_opening trace carries the glances entry");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    animate_glance_opening(
+        data,
+        browser_element,
+        current_glance_id,
+        content_wrapper,
+        data_width,
+        data_height,
+        data_element_data,
+        resolve,
+        |value| {
+            legs.borrow_mut()
+                .push(format!("prepare_glance_animation:{value}"));
+        },
+        |element| {
+            legs.borrow_mut()
+                .push(format!("on_location_change:{element}"));
+        },
+        |wrapper, value| {
+            legs.borrow_mut()
+                .push(format!("set_opacity:{wrapper}:{value}"));
+        },
+        |value| {
+            legs.borrow_mut()
+                .push(format!("get_element_preview_data:{value}"));
+            preview_data_handle
+        },
+        |id| {
+            legs.borrow_mut().push(format!("glances_get:{id}"));
+            glances_entry
+        },
+        |entry, element_data| {
+            legs.borrow_mut()
+                .push(format!("set_entry_element_data:{entry}:{element_data}"));
+        },
+        |value, element, handle| {
+            legs.borrow_mut().push(format!(
+                "execute_glance_animation:{value}:{element}:{handle}"
+            ));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1227 getElementPreviewData wiring — the getBoundingClientRect
+/// leg (the gBrowser.tabpanels chain — the tabpanels-relative
+/// rect comment quirk) + the in-port IEEE 754 arithmetic
+/// (clientX / zoomLevel + rect.left; clientY / zoomLevel +
+/// rect.top; width / zoomLevel; height / zoomLevel) + the
+/// DOMRect constructor seam + the scale product (zoomLevel *
+/// devicePixelRatio — the «|| 1» fallback host-side) + the
+/// drawSnapshot FIRST ORDERED await (the «transparent»
+/// VERBATIM; the undefined 4th argument host-side) + the
+/// imageBitmapToObjectURL SECOND ORDERED await (the B224
+/// DONE-sibling delegation) + the return URL handle — 4 legs
+/// (probe P2 witnesses).
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_get_element_preview_data(
+    spec: &TraceSpec,
+) -> Verdict {
+    let client_x: f64 = serde_json::from_value(spec.call["client_x"].clone())
+        .expect("the get_element_preview_data trace carries the client x");
+    let client_y: f64 = serde_json::from_value(spec.call["client_y"].clone())
+        .expect("the get_element_preview_data trace carries the client y");
+    let width: f64 = serde_json::from_value(spec.call["width"].clone())
+        .expect("the get_element_preview_data trace carries the width");
+    let height: f64 = serde_json::from_value(spec.call["height"].clone())
+        .expect("the get_element_preview_data trace carries the height");
+    let zoom_level: f64 = serde_json::from_value(spec.call["zoom_level"].clone())
+        .expect("the get_element_preview_data trace carries the zoom level");
+    let device_pixel_ratio: f64 = serde_json::from_value(spec.call["device_pixel_ratio"].clone())
+        .expect("the get_element_preview_data trace carries the device pixel ratio");
+    let rect_left: f64 = serde_json::from_value(spec.call["rect_left"].clone())
+        .expect("the get_element_preview_data trace carries the rect left");
+    let rect_top: f64 = serde_json::from_value(spec.call["rect_top"].clone())
+        .expect("the get_element_preview_data trace carries the rect top");
+    let rect_handle: u64 = serde_json::from_value(spec.call["rect_handle"].clone())
+        .expect("the get_element_preview_data trace carries the rect handle");
+    let bitmap_handle: u64 = serde_json::from_value(spec.call["bitmap_handle"].clone())
+        .expect("the get_element_preview_data trace carries the bitmap handle");
+    let url_handle: u64 = serde_json::from_value(spec.call["url_handle"].clone())
+        .expect("the get_element_preview_data trace carries the url handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = get_element_preview_data(
+        client_x,
+        client_y,
+        width,
+        height,
+        zoom_level,
+        device_pixel_ratio,
+        || {
+            legs.borrow_mut().push("get_tab_panels_rect".to_string());
+            (rect_left, rect_top)
+        },
+        |x, y, w, h| {
+            legs.borrow_mut()
+                .push(format!("new_dom_rect:{x}:{y}:{w}:{h}"));
+            rect_handle
+        },
+        |rect, scale, format_arg| {
+            legs.borrow_mut()
+                .push(format!("draw_snapshot:{rect}:{scale}:{format_arg}"));
+            bitmap_handle
+        },
+        |bitmap| {
+            legs.borrow_mut()
+                .push(format!("image_bitmap_to_object_url:{bitmap}"));
+            url_handle
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

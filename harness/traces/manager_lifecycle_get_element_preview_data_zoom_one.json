@@ -1,0 +1,29 @@
+{
+  "scenario": "manager_lifecycle_get_element_preview_data_zoom_one",
+  "port": "manager_lifecycle_get_element_preview_data",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:474-495 (Q1227 — async #getElementPreviewData(data): the getBoundingClientRect leg (the gBrowser.tabpanels chain — the tabpanels-relative rect comment quirk — scroll relative) + the in-port IEEE 754 arithmetic (clientX / zoomLevel + rect.left; clientY / zoomLevel + rect.top; width / zoomLevel; height / zoomLevel) + the DOMRect constructor seam + the scale product (zoomLevel * devicePixelRatio — the «|| 1» fallback host-side) + the drawSnapshot FIRST ORDERED await (the «transparent» VERBATIM format; the undefined 4th argument host-side) + the imageBitmapToObjectURL SECOND ORDERED await (the B224 DONE-sibling delegation) + the return URL handle — 4 legs (probe P2); the zoomLevel + devicePixelRatio are host-resolved (#currentParentTab?.linkedBrowser.browsingContext.fullZoom || 1 chain))",
+  "facts": {},
+  "call": {
+    "client_x": 100.0,
+    "client_y": 50.0,
+    "width": 200.0,
+    "height": 150.0,
+    "zoom_level": 1.0,
+    "device_pixel_ratio": 1.0,
+    "rect_left": 10.0,
+    "rect_top": 5.0,
+    "rect_handle": 44,
+    "bitmap_handle": 66,
+    "url_handle": 55
+  },
+  "expected": {
+    "result": 55,
+    "legs": [
+      "get_tab_panels_rect",
+      "new_dom_rect:110:55:200:150",
+      "draw_snapshot:44:1:transparent",
+      "image_bitmap_to_object_url:66"
+    ]
+  }
+}

@@ -2704,6 +2704,54 @@ TRUTHINESS; ответы валидности и разобранный хост
 
 Двенадцать трасс, все hand-fixture; бин 1203->1215.
 
+## Срез 63 (INTEGRATION-89): семья ZenGlanceManager.mjs слайс 15 — manager_lifecycle, кластер B229 opening-executor + preview-data (аниматор открытия гланса, экстрактор данных предпросмотра элемента; Q1233/Q1227)
+
+Пятнадцатый слайс закрывает кластер B229 мега-модуля
+manager_lifecycle: ДВА порта (Q1233 animateGlanceOpening, Q1227
+getElementPreviewData) — void + u64-результат (URL-хендл).
+
+Квирки записаны (НЕ починены): animateGlanceOpening —
+prepareGlanceAnimation-нога ДО промиса (sync; quickOpenGlance,
+overlay-кнопки и positioning ВНУТРИ B213 DONE-порта) +
+async-executor тело (хост навешивает реальный промис —
+FIXME(cheffy) комментарий-квирк: колбэк ОБЯЗАН быть async) +
+onLocationChange (gZenViewSplitter делегация — pinned-tabs
+комментарий-квирк) + NUMERIC TRUTHINESS страж (data.width &&
+data.height — 0 falsy, NaN TRUTHY — f64 != 0.0 зеркало;
+урок B218/B225) с записью contentWrapper opacity = 0
+(opacity-animation guarantee комментарий-квирк) +
+getElementPreviewData ORDERED await швом + Map-get
+(#glances.get(#currentGlanceID)) + запись поля elementData +
+делегация executeGlanceAnimation с resolve-хендлом — 5/7
+ноги (проба P1, две ячейки); void; getElementPreviewData —
+getBoundingClientRect-нога (цепь gBrowser.tabpanels — rect
+scroll-relative — комментарий-квирк) + in-port IEEE 754
+арифметика (clientX / zoomLevel + rect.left; clientY /
+zoomLevel + rect.top; width / zoomLevel; height / zoomLevel),
+и DOMRect конструктор-шов, scale-произведение (zoomLevel *
+devicePixelRatio — «|| 1» fallback host-side) + drawSnapshot
+ПЕРВЫЙ ORDERED await («transparent» VERBATIM; undefined 4-й
+аргумент host-side) + imageBitmapToObjectURL ВТОРОЙ ORDERED
+await (B224 DONE-sibling делегация) + возврат URL-хендла —
+4 ноги (проба P2, две ячейки: zoom 2.0 и zoom 1.0 —
+IEEE-точно); u64-результат; zoomLevel + devicePixelRatio
+host-resolved (цепь fullZoom || 1).
+
+Wire читает ключи жадно — каждая ячейка несёт полный набор
+(прецедент b87/b88); хендлы preview-data / glances-entry /
+rect / bitmap / url и пара (rect_left, rect_top) —
+инъекция.
+
+Наблюдаемое — void несёт null + ноги; u64 — результат
+(URL-хендл); zero-guard ячейка — свидетель стража (5 ног;
+исходный elementData едет в запись поля). Пробы P1-P2
+закреплены в доках портов и js_origin трасс. JS-тела
+прочитаны в оригинале (оракул read-only; диапазоны: :614-633,
+:474-495). Прогон целевой — без дивергенций (дисциплина
+b49): 1219/1219 match (2/2).
+
+Четыре трассы, все hand-fixture; бин 1215->1219.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3198,6 +3246,8 @@ TRUTHINESS; ответы валидности и разобранный хост
 | manager_lifecycle_animate_glance_closing_guard | manager_lifecycle_animate_glance_closing | hand-fixture | match |
 | manager_lifecycle_animate_glance_closing_open_tab_branch | manager_lifecycle_animate_glance_closing | hand-fixture | match |
 | manager_lifecycle_animate_glance_closing_pass | manager_lifecycle_animate_glance_closing | hand-fixture | match |
+| manager_lifecycle_animate_glance_opening_preview_pass | manager_lifecycle_animate_glance_opening | hand-fixture | match |
+| manager_lifecycle_animate_glance_opening_zero_guard | manager_lifecycle_animate_glance_opening | hand-fixture | match |
 | manager_lifecycle_animate_overlay_buttons_left_side | manager_lifecycle_animate_overlay_buttons | hand-fixture | match |
 | manager_lifecycle_animate_overlay_buttons_right_side | manager_lifecycle_animate_overlay_buttons | hand-fixture | match |
 | manager_lifecycle_animate_parent_background_close_pass | manager_lifecycle_animate_parent_background_close | hand-fixture | match |
@@ -3225,6 +3275,8 @@ TRUTHINESS; ответы валидности и разобранный хост
 | manager_lifecycle_finalize_glance_opening_image_data_absent | manager_lifecycle_finalize_glance_opening | hand-fixture | match |
 | manager_lifecycle_finalize_glance_opening_image_data_present | manager_lifecycle_finalize_glance_opening | hand-fixture | match |
 | manager_lifecycle_finish_opening_glance_sequence | manager_lifecycle_finish_opening_glance | hand-fixture | match |
+| manager_lifecycle_get_element_preview_data_zoom_one | manager_lifecycle_get_element_preview_data | hand-fixture | match |
+| manager_lifecycle_get_element_preview_data_zoom_two | manager_lifecycle_get_element_preview_data | hand-fixture | match |
 | manager_lifecycle_handle_confirmation_timeout_existing_timeout | manager_lifecycle_handle_confirmation_timeout | hand-fixture | match |
 | manager_lifecycle_handle_confirmation_timeout_guard_false | manager_lifecycle_handle_confirmation_timeout | hand-fixture | match |
 | manager_lifecycle_handle_confirmation_timeout_pass | manager_lifecycle_handle_confirmation_timeout | hand-fixture | match |
@@ -3922,4 +3974,4 @@ TRUTHINESS; ответы валидности и разобранный хост
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1215; divergence 0; unsupported 0; total 1215
+summary: match 1219; divergence 0; unsupported 0; total 1219

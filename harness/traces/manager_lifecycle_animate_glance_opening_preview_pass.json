@@ -1,0 +1,31 @@
+{
+  "scenario": "manager_lifecycle_animate_glance_opening_preview_pass",
+  "port": "manager_lifecycle_animate_glance_opening",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:614-633 (Q1233 — #animateGlanceOpening(data, browserElement): the prepareGlanceAnimation leg ДО промиса (sync) + the async executor body (the FIXME(cheffy) comment quirk — the callback MUST be async) + onLocationChange (gZenViewSplitter делегация — pinned-tabs comment quirk) + the NUMERIC TRUTHINESS guard (data.width && data.height — 0 falsy, NaN TRUTHY — the f64 != 0.0 mirror) with the contentWrapper opacity = 0 write (the opacity-animation guarantee comment quirk) + the getElementPreviewData ORDERED await швом + the Map-get (#glances.get(#currentGlanceID)) + the elementData field write + the executeGlanceAnimation delegation with the resolve handle — PREVIEW-PASS cell (probe P1): width+height non-zero — the guard passes, the opacity write + the preview-data await ride — 7 legs)",
+  "facts": {},
+  "call": {
+    "data": 42,
+    "browser_element": 33,
+    "current_glance_id": 7,
+    "content_wrapper": 88,
+    "data_width": 200.0,
+    "data_height": 150.0,
+    "data_element_data": 99,
+    "resolve": 55,
+    "preview_data_handle": 77,
+    "glances_entry": 66
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "prepare_glance_animation:42",
+      "on_location_change:33",
+      "set_opacity:88:0",
+      "get_element_preview_data:42",
+      "glances_get:7",
+      "set_entry_element_data:66:77",
+      "execute_glance_animation:42:33:55"
+    ]
+  }
+}

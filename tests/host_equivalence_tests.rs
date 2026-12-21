@@ -551,6 +551,14 @@ fn recorded_traces_all_match() {
     // leg shapes; the full-open animator pins the eight-leg pass;
     // the expected side is verified against the
     // ZenGlanceManager.mjs bodies and the
+    // ZenGlanceManager.mjs bodies and the port mirrors) + the INTEGRATION-89
+    // glance fixture legs x4 — the fifteenth slice of the
+    // ZenGlanceManager.mjs family (the B229 opening-executor +
+    // preview-data pair: the opening animator rides the NUMERIC
+    // TRUTHINESS guard through the two cells; the preview-data
+    // extractor pins the IEEE 754 arithmetic through the two
+    // zoom cells; the expected side is verified against the
+    // ZenGlanceManager.mjs bodies and the
     // port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
@@ -574,8 +582,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1215,
-        "the recorded slice covers one thousand two hundred fifteen scenarios"
+        1219,
+        "the recorded slice covers one thousand two hundred nineteen scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -598,7 +606,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1215; divergence 0; unsupported 0; total 1215"),
+        report.contains("summary: match 1219; divergence 0; unsupported 0; total 1219"),
         "the summary counts: {report}"
     );
     for spec in &specs {
