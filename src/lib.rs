@@ -4,6 +4,7 @@
 //
 // Changed: clean-room Rust rewrite; no original code copied.
 pub mod browser;
+pub mod host;
 pub mod toolkit;
 pub mod tools;
 pub mod zen;

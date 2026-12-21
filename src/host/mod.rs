@@ -1,0 +1,25 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+//
+// Changed: clean-room integration-phase code; no original code copied.
+
+//! Integration phase LAYER 2 — the host-side adapter layer
+//! (decision 2026-12-21: headless-harness-first surface, layers 1-4,
+//! per-layer pauses — `agent-docs/INTEGRATION.md` §1).
+//!
+//! The ported lib-crate keeps every DOM/ambient/IO/timer leg OUTSIDE
+//! the ports as SEAMS (CONVENTIONS §2: `&dyn Fn` closures, carrier
+//! structs, BARE host-extract flags). This module is the host side:
+//! deterministic adapters that FILL those seams so the ports become
+//! callable end-to-end (layer-4 harness feed first, browser surface
+//! later). Adapters are integration code — they are NOT queue ports
+//! (the queue flips only in the porting phase; B415 closed it).
+//!
+//! Adapter families mirror the layer-1 seam catalog (`INTEGRATION.md`
+//! §2): timer legs (`clock`), closure seams over migration items
+//! (`migration_items` — the B6 host-side `children_of`), and the
+//! carrier/BARE fact extraction from trace JSON values.
+
+pub mod clock;
+pub mod migration_items;

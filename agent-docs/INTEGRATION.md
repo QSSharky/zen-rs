@@ -60,5 +60,34 @@ live_folders 2, welcome 1, migration 1, little_window 1, common 1, about 1.
 
 ## 4. Статус
 
-Слой 1: ЗАКРЫТ (каталог v1 в §2). Пауза по режиму 4. Продолжение = команда
-пользователя (слой 2: host-адаптеры по карте §2).
+Слой 1: ЗАКРЫТ (каталог v1 в §2).
+
+Слой 2 v1 (2026-12-21, INTEGRATION-1): модуль `src/host/` создан и
+подключён в lib.rs (`pub mod host;`). Готовы две семьи адаптеров из
+карты §2:
+- **clock** (класс 4 — timer-ноги): `VirtualClock` — детерминированные
+  виртуальные часы (schedule/cancel/advance, порядок JS setTimeout:
+  fire_at, затем вставка; single-pass advance); заполняет швы
+  `clear_timeout`-класса (прецедент download_animation.rs:121);
+- **migration_items** (класс 1 — closure-шивы, decision B6 host-side
+  `children_of`): `MigrationItems` — ingest записанного тресса
+  (pairs-array форма `container.items`, :73-82 + :313-316 ingest
+  filter), Map.set-семантика дублей (last value, first position),
+  двухногий childrenOf (:318-329: childrenIds-путь с Boolean-фильтром
+  -> fallback parentID === в insertion order), host-extract фактов
+  ConvertItem (falsy->"", non-string->None, data ?? {} fold — probe
+  CV10), `convert_with` — end-to-end проводка шва в порт Q1972.
+  RECORDED-упрощение: не-массивный childrenIds в JS выбросил бы
+  исключение — адаптер трактует как отсутствие (домен записан, не
+  починен). Тест-шивы: protocol-нога несёт WHATWG-домен с двоеточием
+  ("https:", utils.rs:27) — зафиксировано в тест-комментарии.
+
+Тесты: host_clock_tests 12 + host_migration_items_tests 12 = 24.
+Backlog слоя 2 (следующие сессии): семьи closure-шивов spaces (6),
+library/sections (5), library (3), live_folders (2), welcome/
+migration/little_window/common/about (по 1) + carrier-факты и
+BARE-флаги по модулям; хендл-планировщика для single-pass-лег-тестов
+clock (внутриколбэк schedule требует &mut-хендл).
+
+Пауза по режиму 4. Продолжение = команда пользователя (слой 2
+backlog или слой 3).
