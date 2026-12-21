@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_getters_unpinned_tabs_in_workspace_empty_source_empty_result",
+  "port": "manager_getters_unpinned_tabs_in_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1706-1720 (Q2710 — the SOURCE selection: the workspace element present → #tabsInContainers([pinnedTabsContainer, tabsContainer]) (the array ORDER: PINNED FIRST — V1a); element null → the allStoredTabs getter — the Q2779 NS seam) + the THREE-predicate filter (workspace-id === STRICT && visible && !pinned); the EMPTY-SOURCE cell: the containers seam answers the EMPTY list → the filter runs ZERO times → the result is empty; the legs still pin the source selection",
+  "facts": {},
+  "call": {
+    "workspace_id": "ws-1",
+    "containers": {
+      "pinned_tabs_container": 31,
+      "tabs_container": 32
+    },
+    "container_facts": [],
+    "all_stored_facts": []
+  },
+  "expected": {
+    "result": [],
+    "legs": [
+      "workspace_containers:ws-1",
+      "tabs_in_containers:[31,32]"
+    ]
+  }
+}

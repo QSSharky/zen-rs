@@ -1,0 +1,41 @@
+{
+  "scenario": "manager_getters_unpinned_tabs_in_workspace_element_absent_falls_back_all_stored",
+  "port": "manager_getters_unpinned_tabs_in_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1706-1720 (Q2710 — the SOURCE selection: the workspace element present → #tabsInContainers([pinnedTabsContainer, tabsContainer]) (the array ORDER: PINNED FIRST — V1a); element null → the allStoredTabs getter — the Q2779 NS seam) + the THREE-predicate filter (workspace-id === STRICT && visible && !pinned); the ELEMENT-ABSENT cell: the allStoredTabs getter leg fires; the filter drops the foreign-workspace tab AND the pinned tab — the survivor rides",
+  "facts": {},
+  "call": {
+    "workspace_id": "ws-1",
+    "containers": null,
+    "container_facts": [],
+    "all_stored_facts": [
+      {
+        "id": 21,
+        "zen_workspace_id": "ws-1",
+        "visible": true,
+        "pinned": false
+      },
+      {
+        "id": 22,
+        "zen_workspace_id": "ws-2",
+        "visible": true,
+        "pinned": false
+      },
+      {
+        "id": 23,
+        "zen_workspace_id": "ws-1",
+        "visible": true,
+        "pinned": true
+      }
+    ]
+  },
+  "expected": {
+    "result": [
+      21
+    ],
+    "legs": [
+      "workspace_containers:ws-1",
+      "all_stored_tabs"
+    ]
+  }
+}

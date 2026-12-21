@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_getters_unpinned_tabs_in_workspace_element_present_null_pinned_handle",
+  "port": "manager_getters_unpinned_tabs_in_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1706-1720 (Q2710 — the SOURCE selection: the workspace element present → #tabsInContainers([pinnedTabsContainer, tabsContainer]) (the array ORDER: PINNED FIRST — V1a); element null → the allStoredTabs getter — the Q2779 NS seam) + the THREE-predicate filter (workspace-id === STRICT && visible && !pinned); the NULL-PINNED-HANDLE cell: the absent pinnedTabsContainer handle rides VERBATIM into the leg (null INCLUDED — the b68 P6/P7 precedent); the source selection still fires",
+  "facts": {},
+  "call": {
+    "workspace_id": "ws-1",
+    "containers": {
+      "pinned_tabs_container": null,
+      "tabs_container": 32
+    },
+    "container_facts": [],
+    "all_stored_facts": []
+  },
+  "expected": {
+    "result": [],
+    "legs": [
+      "workspace_containers:ws-1",
+      "tabs_in_containers:[null,32]"
+    ]
+  }
+}

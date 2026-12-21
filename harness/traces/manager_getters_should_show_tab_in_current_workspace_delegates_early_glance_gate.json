@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_getters_should_show_tab_in_current_workspace_delegates_early_glance_gate",
+  "port": "manager_getters_should_show_tab_in_current_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2597-2605 (Q2745 — the ASYNC wrapper: the cache current-workspace read is HOST-side (the facts arrive as uuid/containerId); the DIRECT delegate call into _shouldShowTab with the getWorkspaces() snapshot); the delegation cell — GLANCE: the delegate's first gate fires through the wrapper — true, no seam",
+  "facts": {},
+  "call": {
+    "tab": 21,
+    "workspace_uuid": "ws-1",
+    "container_id": null,
+    "is_essential": false,
+    "tab_workspace_id": null,
+    "tab_context_id": null,
+    "is_glance_tab": true,
+    "is_closing": true,
+    "container_specific_essentials": false,
+    "container_tab_ids": []
+  },
+  "expected": {
+    "result": true,
+    "legs": []
+  }
+}

@@ -1773,6 +1773,44 @@ P2a-P2c / P5a-P5e / P6a-P6c) в doc-комментариях портов;
 
 Двенадцать трасс — все hand-fixture; бин 891->903.
 
+## Срез 44 (INTEGRATION-70): manager_getters — слайс 11 семьи ZenSpaceManager.mjs (показ табов, кластер Q2747/Q2745/Q2710/Q2780)
+
+Кластер показа табов слайса 11 — Q2747 _shouldShowTab
+(:2628-2674), Q2745 shouldShowTabInCurrentWorkspace (:2597-2605),
+Q2710 unpinnedTabsInWorkspace (:1706-1720) и Q2780
+tabsInContainers (:3522-3536). Остаток семьи покрывают
+слайсы 12 и далее.
+
+Квирки записаны (НЕ починены): _should_show_tab — гейт glance
+ПЕРВЫЙ (P1 — true даже во время closing); closing-гейт никогда
+не показывает (P2 — issue #10666); essential-нога:
+!containerSpecificEssentials показывает ВСЕ (P3), гейт
+containerId TRUTHY + нестрогое == (P4/P5), нога без контейнера:
+короткие замыкания «» и «0» (P6/P7) + членство some()/!some
+(P8/P9); нечисловой ctx → parse Err/NaN-нога → true (P10);
+falsy tab-workspace-id non-essential запускает шов и true
+(P11); строгое сравнение-несовпадение → false и БЕЗ шва
+(P12). should_show_tab_in_current_workspace — async-обёртка:
+чтение кэша HOST-сторона, ПРЯМОЙ делегат-вызов в Q2747.
+unpinned_tabs_in_workspace — элемент присутствует → seam
+контейнеров (порядок массива: PINNED FIRST — V1a); элемент
+null → геттер allStoredTabs (NS-шов Q2779) + фильтр трёх
+предикатов (СТРОГОЕ && visible && !pinned). tabs_in_containers
+— CONTAINER-MAJOR вложенный обход; обход группы БЕЗ повторной
+проверки isTab (TC2).
+
+Наблюдаемое: результат (bool-решение у пары показа; таблица
+выживших id у unpinned; таблица фактов у containers) + legs
+(move_tab_to_workspace — хендл таба и uuid;
+workspace_containers — id воркспейса; tabs_in_containers —
+скобочная форма хендлов; all_stored_tabs — голоя нога;
+push_tab_and_glance — id выпихнутого факта). Маршрут:
+hand-fixture; свидетели — серии проб (пины P1-P12 / V1a / TC2)
+в doc-комментариях портов; целевой прогон ПЕРЕД документами —
+расхождение нулевое (дисциплина b49): 929/929 match (2/2).
+
+Двадцать шесть трасс — все hand-fixture; бин 903->929.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -2059,6 +2097,24 @@ P2a-P2c / P5a-P5e / P6a-P6c) в doc-комментариях портов;
 | manager_getters_should_show_containers_both_good | manager_getters_should_show_containers | hand-fixture | match |
 | manager_getters_should_show_containers_pref_false | manager_getters_should_show_containers | hand-fixture | match |
 | manager_getters_should_show_containers_syncing_false | manager_getters_should_show_containers | hand-fixture | match |
+| manager_getters_should_show_tab_closing_never_shows | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_essential_container_match | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_essential_container_mismatch | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_essential_no_container_empty_ctx | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_essential_no_container_membership_hit | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_essential_no_container_membership_miss | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_essential_no_container_zero_ctx | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_essential_shows_all_when_not_specific | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_glance_gate_first_while_closing | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_in_current_workspace_delegates_early_glance_gate | manager_getters_should_show_tab_in_current_workspace | hand-fixture | match |
+| manager_getters_should_show_tab_in_current_workspace_delegates_match | manager_getters_should_show_tab_in_current_workspace | hand-fixture | match |
+| manager_getters_should_show_tab_in_current_workspace_delegates_mismatch | manager_getters_should_show_tab_in_current_workspace | hand-fixture | match |
+| manager_getters_should_show_tab_in_current_workspace_delegates_seam_cell | manager_getters_should_show_tab_in_current_workspace | hand-fixture | match |
+| manager_getters_should_show_tab_non_essential_falsy_ws_id_fires_seam | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_non_essential_match | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_non_essential_strict_mismatch | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_non_numeric_ctx_parse_err_true | manager_getters_should_show_tab | hand-fixture | match |
+| manager_getters_should_show_tab_null_ctx_defaults_to_zero | manager_getters_should_show_tab | hand-fixture | match |
 | manager_getters_space_container_id_none | manager_getters_space_container_id | hand-fixture | match |
 | manager_getters_space_container_id_number | manager_getters_space_container_id | hand-fixture | match |
 | manager_getters_space_container_id_zero | manager_getters_space_container_id | hand-fixture | match |
@@ -2067,6 +2123,10 @@ P2a-P2c / P5a-P5e / P6a-P6c) в doc-комментариях портов;
 | manager_getters_tabbox_children_null_strip | manager_getters_tabbox_children | hand-fixture | match |
 | manager_getters_tabbox_children_without_empty_empty | manager_getters_tabbox_children_without_empty | hand-fixture | match |
 | manager_getters_tabbox_children_without_empty_mixed | manager_getters_tabbox_children_without_empty | hand-fixture | match |
+| manager_getters_tabs_in_containers_container_major_order | manager_getters_tabs_in_containers | hand-fixture | match |
+| manager_getters_tabs_in_containers_neither_tab_nor_group_skipped | manager_getters_tabs_in_containers | hand-fixture | match |
+| manager_getters_tabs_in_containers_single_tab_child_pushed | manager_getters_tabs_in_containers | hand-fixture | match |
+| manager_getters_tabs_in_containers_tab_group_walk_without_recheck | manager_getters_tabs_in_containers | hand-fixture | match |
 | manager_getters_unload_all_other_workspaces_empty_input_still_calls | manager_getters_unload_all_other_workspaces | hand-fixture | match |
 | manager_getters_unload_all_other_workspaces_essential_short_circuits_pending | manager_getters_unload_all_other_workspaces | hand-fixture | match |
 | manager_getters_unload_all_other_workspaces_missing_attribute_passes_mirror | manager_getters_unload_all_other_workspaces | hand-fixture | match |
@@ -2078,6 +2138,10 @@ P2a-P2c / P5a-P5e / P6a-P6c) в doc-комментариях портов;
 | manager_getters_unload_workspace_logs_and_unloads_with_debug | manager_getters_unload_workspace | hand-fixture | match |
 | manager_getters_unload_workspace_mixed_drops_empty_keeps_regular | manager_getters_unload_workspace | hand-fixture | match |
 | manager_getters_unload_workspace_pending_drops_with_full_chain | manager_getters_unload_workspace | hand-fixture | match |
+| manager_getters_unpinned_tabs_in_workspace_element_absent_falls_back_all_stored | manager_getters_unpinned_tabs_in_workspace | hand-fixture | match |
+| manager_getters_unpinned_tabs_in_workspace_element_present_containers_pinned_first | manager_getters_unpinned_tabs_in_workspace | hand-fixture | match |
+| manager_getters_unpinned_tabs_in_workspace_element_present_null_pinned_handle | manager_getters_unpinned_tabs_in_workspace | hand-fixture | match |
+| manager_getters_unpinned_tabs_in_workspace_empty_source_empty_result | manager_getters_unpinned_tabs_in_workspace | hand-fixture | match |
 | manager_getters_update_all_tabs_containers_animated | manager_getters_update_all_tabs_containers | hand-fixture | match |
 | manager_getters_update_all_tabs_containers_empty_plain | manager_getters_update_all_tabs_containers | hand-fixture | match |
 | manager_getters_workspace_element_object_uuid | manager_getters_workspace_element | hand-fixture | match |
@@ -2679,4 +2743,4 @@ P2a-P2c / P5a-P5e / P6a-P6c) в doc-комментариях портов;
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 903; divergence 0; unsupported 0; total 903
+summary: match 929; divergence 0; unsupported 0; total 929

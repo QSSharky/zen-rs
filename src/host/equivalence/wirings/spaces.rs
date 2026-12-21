@@ -3833,6 +3833,266 @@ pub(in crate::host::equivalence) fn wire_manager_getters_handle_initial_tab(
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 11 (INTEGRATION-70):
+// --- the tab-visibility cluster of the ZenSpaceManager.mjs family —
+// --- Q2747 _shouldShowTab + Q2745 shouldShowTabInCurrentWorkspace +
+// --- Q2710 unpinnedTabsInWorkspace + Q2780 tabsInContainers. The
+// --- slices 12+ stay for the family tail (the remaining ports). ---
+
+/// The _shouldShowTab call-fact carrier — the Q2747/Q2745 shared
+/// call shape (the two ports take the SAME table; the wire-local
+/// struct keeps the fixture typo guard — a missing key is an
+/// ERROR, the WorkspacePair precedent).
+#[derive(serde::Deserialize)]
+struct ShouldShowTabCallFacts {
+    tab: u64,
+    workspace_uuid: String,
+    container_id: Option<String>,
+    is_essential: bool,
+    tab_workspace_id: Option<String>,
+    tab_context_id: Option<String>,
+    is_glance_tab: bool,
+    is_closing: bool,
+    container_specific_essentials: bool,
+    container_tab_ids: Vec<i64>,
+}
+
+/// The Q2747 _shouldShowTab wiring — the tab-visibility decision:
+/// the ONLY seam is move_tab_to_workspace (the DATA-FIRST leg
+/// carries the tab handle AND the uuid — the absence of the leg
+/// IS the no-seam witness, probe P11/P12); every other input is
+/// host-extracted (the DOM reads ride host-side). Result: the
+/// bool decision.
+pub(in crate::host::equivalence) fn wire_manager_getters_should_show_tab(
+    spec: &TraceSpec,
+) -> Verdict {
+    let facts: ShouldShowTabCallFacts = serde_json::from_value(spec.call.clone())
+        .expect("the _should_show_tab traces carry the call fact table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::_should_show_tab(
+        facts.tab,
+        &facts.workspace_uuid,
+        facts.container_id.as_deref(),
+        facts.is_essential,
+        facts.tab_workspace_id.as_deref(),
+        facts.tab_context_id.as_deref(),
+        facts.is_glance_tab,
+        facts.is_closing,
+        facts.container_specific_essentials,
+        &facts.container_tab_ids,
+        |handle, uuid| {
+            legs.borrow_mut()
+                .push(format!("move_tab_to_workspace:{handle}:{uuid}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2745 shouldShowTabInCurrentWorkspace wiring — the async
+/// wrapper: the cache current-workspace read is host-side (the
+/// facts arrive as uuid/containerId); the DIRECT delegate call
+/// into _shouldShowTab — the wire shape is the Q2747 twin (the
+/// same fact table, the same single seam). Result: the bool
+/// decision.
+pub(in crate::host::equivalence) fn wire_manager_getters_should_show_tab_in_current_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let facts: ShouldShowTabCallFacts = serde_json::from_value(spec.call.clone())
+        .expect("the should_show_tab_in_current_workspace traces carry the call fact table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::should_show_tab_in_current_workspace(
+        facts.tab,
+        &facts.workspace_uuid,
+        facts.container_id.as_deref(),
+        facts.is_essential,
+        facts.tab_workspace_id.as_deref(),
+        facts.tab_context_id.as_deref(),
+        facts.is_glance_tab,
+        facts.is_closing,
+        facts.container_specific_essentials,
+        &facts.container_tab_ids,
+        |handle, uuid| {
+            legs.borrow_mut()
+                .push(format!("move_tab_to_workspace:{handle}:{uuid}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The workspace-tab fact pair — the Q2710/Q2780 carrier (the
+/// WorkspaceTabFacts port struct carries NO Deserialize derive —
+/// the port module is read-only; the wire parses the local pair
+/// and rebuilds the struct — a missing key is an ERROR, the
+/// fixture typo guard).
+#[derive(serde::Deserialize)]
+struct TabFactsPair {
+    id: u64,
+    zen_workspace_id: Option<String>,
+    visible: bool,
+    pinned: bool,
+}
+
+/// The fact-pair → port-facts conversion (the TabFactsPair
+/// carrier — the b67 Workspace rebuild precedent).
+fn tab_facts_pair_to_port(pair: &TabFactsPair) -> manager_getters::WorkspaceTabFacts {
+    manager_getters::WorkspaceTabFacts {
+        id: pair.id,
+        zen_workspace_id: pair.zen_workspace_id.clone(),
+        visible: pair.visible,
+        pinned: pair.pinned,
+    }
+}
+
+/// The space-container pair — the Q2710 carrier (the
+/// SpaceContainers port struct rebuild — the TabFactsPair
+/// precedent).
+#[derive(serde::Deserialize)]
+struct SpaceContainersPair {
+    pinned_tabs_container: Option<u64>,
+    tabs_container: Option<u64>,
+}
+
+/// The Q2710 unpinnedTabsInWorkspace wiring — the source
+/// selection: the workspace_containers leg carries the workspace
+/// id; the PRESENT element rides the containers seam — the leg
+/// carries the bracket handle form (PINNED FIRST — V1a; a null
+/// handle rides VERBATIM); the ABSENT element rides the bare
+/// all_stored_tabs leg. The THREE-predicate filter is the
+/// port's own logic. Result: the survivor id table.
+pub(in crate::host::equivalence) fn wire_manager_getters_unpinned_tabs_in_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace_id: String = serde_json::from_value(spec.call["workspace_id"].clone())
+        .expect("the unpinned_tabs_in_workspace traces carry the workspace id");
+    let containers: Option<SpaceContainersPair> =
+        serde_json::from_value(spec.call["containers"].clone())
+            .expect("the unpinned_tabs_in_workspace traces carry the containers pair (null = the element absent)");
+    let container_facts: Vec<TabFactsPair> =
+        serde_json::from_value(spec.call["container_facts"].clone())
+            .expect("the unpinned_tabs_in_workspace traces carry the container fact table");
+    let all_stored_facts: Vec<TabFactsPair> =
+        serde_json::from_value(spec.call["all_stored_facts"].clone())
+            .expect("the unpinned_tabs_in_workspace traces carry the all-stored fact table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::unpinned_tabs_in_workspace(
+        &workspace_id,
+        |id| {
+            legs.borrow_mut().push(format!("workspace_containers:{id}"));
+            containers
+                .as_ref()
+                .map(|pair| manager_getters::SpaceContainers {
+                    pinned_tabs_container: pair.pinned_tabs_container,
+                    tabs_container: pair.tabs_container,
+                })
+        },
+        |handles| {
+            legs.borrow_mut().push(format!(
+                "tabs_in_containers:[{}]",
+                handles
+                    .iter()
+                    .map(|handle| match handle {
+                        Some(handle) => handle.to_string(),
+                        None => String::from("null"),
+                    })
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ));
+            container_facts.iter().map(tab_facts_pair_to_port).collect()
+        },
+        || {
+            legs.borrow_mut().push(String::from("all_stored_tabs"));
+            all_stored_facts
+                .iter()
+                .map(tab_facts_pair_to_port)
+                .collect()
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The containers-child pair — the Q2780 carrier (the
+/// TabsInContainersChild port struct rebuild — the TabFactsPair
+/// precedent).
+#[derive(serde::Deserialize)]
+struct TabsInContainersChildPair {
+    element: TabFactsPair,
+    is_tab: bool,
+    is_tab_group: bool,
+    group_tabs: Vec<TabFactsPair>,
+}
+
+/// The Q2780 tabsInContainers wiring — the container-major
+/// nested walk: the push_tab_and_glance leg carries the pushed
+/// fact id per call (the group walk has NO isTab re-check — TC2;
+/// the leg sequence pins it); the result carries the full
+/// collected fact table. Result: the fact table.
+pub(in crate::host::equivalence) fn wire_manager_getters_tabs_in_containers(
+    spec: &TraceSpec,
+) -> Verdict {
+    let containers: Vec<Vec<TabsInContainersChildPair>> =
+        serde_json::from_value(spec.call["containers"].clone())
+            .expect("the tabs_in_containers traces carry the containers table");
+    let children: Vec<Vec<manager_getters::TabsInContainersChild>> = containers
+        .iter()
+        .map(|container| {
+            container
+                .iter()
+                .map(|child| manager_getters::TabsInContainersChild {
+                    element: tab_facts_pair_to_port(&child.element),
+                    is_tab: child.is_tab,
+                    is_tab_group: child.is_tab_group,
+                    group_tabs: child
+                        .group_tabs
+                        .iter()
+                        .map(tab_facts_pair_to_port)
+                        .collect(),
+                })
+                .collect()
+        })
+        .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::tabs_in_containers(&children, |acc, fact| {
+        legs.borrow_mut()
+            .push(format!("push_tab_and_glance:{}", fact.id));
+        acc.push(manager_getters::WorkspaceTabFacts {
+            id: fact.id,
+            zen_workspace_id: fact.zen_workspace_id.clone(),
+            visible: fact.visible,
+            pinned: fact.pinned,
+        });
+    });
+    let observed = legs.borrow().clone();
+    let actual = Value::Array(
+        answer
+            .iter()
+            .map(|fact| {
+                serde_json::json!({
+                    "id": fact.id,
+                    "zen_workspace_id": fact.zen_workspace_id,
+                    "visible": fact.visible,
+                    "pinned": fact.pinned,
+                })
+            })
+            .collect(),
+    );
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

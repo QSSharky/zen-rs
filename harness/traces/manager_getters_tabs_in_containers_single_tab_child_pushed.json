@@ -1,0 +1,37 @@
+{
+  "scenario": "manager_getters_tabs_in_containers_single_tab_child_pushed",
+  "port": "manager_getters_tabs_in_containers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:3522-3536 (Q2780 — the CONTAINER-MAJOR nested walk: each container's children in order; the isTab child pushes via #pushTabAndGlance; the isTabGroup child walks the group tabs WITHOUT an isTab re-check (TC2); a neither-tab-nor-group child is skipped); the SINGLE-TAB cell: the isTab child pushes once — the leg pins the push, the result carries the full fact",
+  "facts": {},
+  "call": {
+    "containers": [
+      [
+        {
+          "element": {
+            "id": 11,
+            "zen_workspace_id": "ws-1",
+            "visible": true,
+            "pinned": false
+          },
+          "is_tab": true,
+          "is_tab_group": false,
+          "group_tabs": []
+        }
+      ]
+    ]
+  },
+  "expected": {
+    "result": [
+      {
+        "id": 11,
+        "zen_workspace_id": "ws-1",
+        "visible": true,
+        "pinned": false
+      }
+    ],
+    "legs": [
+      "push_tab_and_glance:11"
+    ]
+  }
+}

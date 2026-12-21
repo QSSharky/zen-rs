@@ -3464,10 +3464,53 @@ P6a-P6c) в doc-комментариях портов. Премортион-ск
 86.55% (2298 из 2655; плюс три имени wires слайса). Очередь:
 DONE 1469 / NOT_STARTED 1364 (движений ноль).
 
-Дальше — INTEGRATION-70: слайс 11 семьи ZenSpaceManager
-(показ табов manager_getters.rs: _should_show_tab /
-should_show_tab_in_current_workspace / tabs_in_containers /
-unpinned_tabs_in_workspace).
+Слой 4 — слайс manager_getters 11 (2026-12-21, INTEGRATION-70):
+кластер Q2747/Q2745/Q2710/Q2780 семьи ZenSpaceManager.mjs
+(показ табов) — ЧЕТЫРЕ порта (_should_show_tab /
+should_show_tab_in_current_workspace / unpinned_tabs_in_workspace /
+tabs_in_containers; :2628-2674, :2597-2605, :1706-1720, :3522-3536);
+хвост семьи (16 портов: смена воркспейсов / закладки / DOM) —
+покроют последующие слайсы. Wirings-файл spaces.rs
+(MANAGER-GETTERS слайс 11); двадцать шесть трасс hand-fixture;
+бин 903->929; dispatch-арм 317.
+
+СРЕЗ: _should_show_tab x14 — гейт glance ПЕРВЫЙ (P1 — true даже
+во время closing); closing-гейт никогда не показывает (P2 —
+issue #10666); essential-нога: !containerSpecificEssentials
+показывает ВСЕ (P3); гейт containerId TRUTHY + нестрогое ==
+(P4/P5); нога без контейнера: короткие замыкания «» и «0»
+(P6/P7) + членство some()/!some (P8/P9); нечисловой ctx →
+parse Err/NaN-нога → true (P10); falsy tab-workspace-id
+запускает шов и true (P11); несовпадение → false и БЕЗ шва
+(P12). should_show_tab_in_current_workspace x4 — async-обёртка:
+прямой делегат-вызов в Q2747 (чтение кэша HOST-сторона).
+unpinned_tabs_in_workspace x4 — элемент присутствует → seam
+контейнеров, порядок массива PINNED FIRST (V1a), null-хендл
+едет как есть; элемент null → геттер allStoredTabs (Q2779) +
+фильтр трёх предикатов (СТРОГОЕ && visible && !pinned).
+tabs_in_containers x4 — CONTAINER-MAJOR вложенный обход; обход
+группы БЕЗ повторной проверки isTab (TC2).
+
+Наблюдаемое: результат (bool-решение у пары показа; таблица
+выживших id у unpinned; таблица фактов у containers) + legs
+(move_tab_to_workspace — хендл таба и uuid; workspace_containers
+— id воркспейса; tabs_in_containers — скобочная форма хендлов;
+all_stored_tabs — голоя нога; push_tab_and_glance — id
+выпихнутого факта). Свидетели: серии проб (пины P1-P12 / V1a /
+TC2) в doc-комментариях портов. Носители: ShouldShowTabCallFacts
+(таблица фактов вызова — пропуск ключа есть ERROR) + пары
+TabFactsPair / SpaceContainersPair / TabsInContainersChildPair
+(портовые структуры без Deserialize — локальная пара и сборка);
+хелпер tab_facts_pair_to_port — единственная свободная функция
+слайса. Съёт: 11970/0 — дельта к b69 нулевая; бинов 1432 —
+стабильно. cp — новый замер 86.74% (2303 из 2655; плюс четыре
+имени wires слайса и один хелпер). Очередь: DONE 1469 /
+NOT_STARTED 1364 — сдвиг очереди отсутствует.
+
+Дальше — INTEGRATION-71: слайс 12 семьи ZenSpaceManager
+(смена воркспейсов manager_getters.rs: change_workspace /
+change_workspace_from_command_line / change_workspace_shortcut /
+shortcut_switch_to / switch_if_needed).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

@@ -140,9 +140,12 @@ use wirings::{
     wire_manager_getters_set_animating_background, wire_manager_getters_settle_adopted_tabs,
     wire_manager_getters_should_animate_essentials, wire_manager_getters_should_change_to_tab,
     wire_manager_getters_should_close_window, wire_manager_getters_should_show_containers,
+    wire_manager_getters_should_show_tab,
+    wire_manager_getters_should_show_tab_in_current_workspace,
     wire_manager_getters_space_container_id, wire_manager_getters_tabbox_children,
-    wire_manager_getters_tabbox_children_without_empty,
+    wire_manager_getters_tabbox_children_without_empty, wire_manager_getters_tabs_in_containers,
     wire_manager_getters_unload_all_other_workspaces, wire_manager_getters_unload_workspace,
+    wire_manager_getters_unpinned_tabs_in_workspace,
     wire_manager_getters_update_all_tabs_containers, wire_manager_getters_workspace_element,
     wire_manager_getters_workspace_enabled, wire_manager_getters_workspace_has_icon,
     wire_media_enable, wire_media_enabled, wire_media_filter_groups,
@@ -580,6 +583,14 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
             wire_manager_getters_create_workspace_tabs_section(spec)
         }
         "manager_getters_handle_initial_tab" => wire_manager_getters_handle_initial_tab(spec),
+        "manager_getters_should_show_tab" => wire_manager_getters_should_show_tab(spec),
+        "manager_getters_should_show_tab_in_current_workspace" => {
+            wire_manager_getters_should_show_tab_in_current_workspace(spec)
+        }
+        "manager_getters_tabs_in_containers" => wire_manager_getters_tabs_in_containers(spec),
+        "manager_getters_unpinned_tabs_in_workspace" => {
+            wire_manager_getters_unpinned_tabs_in_workspace(spec)
+        }
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

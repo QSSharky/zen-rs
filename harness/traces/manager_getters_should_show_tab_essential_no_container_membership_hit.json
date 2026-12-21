@@ -1,0 +1,26 @@
+{
+  "scenario": "manager_getters_should_show_tab_essential_no_container_membership_hit",
+  "port": "manager_getters_should_show_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:2628-2674 (Q2747 — the GLANCE gate FIRST (always true — even while closing — P1); the CLOSING gate never shows (issue #10666 — P2); the essential leg: !containerSpecificEssentials shows ALL (P3), the containerId TRUTHY gate + the loose == (P4/P5), the no-container leg: the «» and «0» short-circuits (P6/P7) + the some()/!some membership (P8/P9); the non-numeric ctx → the parse-Err/NaN leg → true (P10); the non-essential falsy tab-workspace-id gate fires the seam + true (P11); the strict compare mismatch → false + NO seam (P12)); the no-container + MEMBERSHIP-HIT cell: the ctx parses into the container ids → some() TRUE → !some → false (P9 — the essential hides)",
+  "facts": {},
+  "call": {
+    "tab": 21,
+    "workspace_uuid": "ws-1",
+    "container_id": null,
+    "is_essential": true,
+    "tab_workspace_id": null,
+    "tab_context_id": "8",
+    "is_glance_tab": false,
+    "is_closing": false,
+    "container_specific_essentials": true,
+    "container_tab_ids": [
+      8,
+      9
+    ]
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}
