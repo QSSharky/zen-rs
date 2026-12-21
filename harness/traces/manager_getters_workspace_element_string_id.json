@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_workspace_element_string_id",
+  "port": "manager_getters_workspace_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:338-343 (Q2647 — the string id passes through to the DOM read (probe P2a/P2b — the typeof guard keeps it; the leg carries the resolved string VERBATIM)",
+  "facts": {},
+  "call": {
+    "workspace_id_is_string": true,
+    "workspace_id": "ws-42",
+    "element_answer": 70
+  },
+  "expected": {
+    "result": 70,
+    "legs": [
+      "get_element_by_id:ws-42"
+    ]
+  }
+}

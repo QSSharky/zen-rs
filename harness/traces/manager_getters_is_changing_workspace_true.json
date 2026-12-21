@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_is_changing_workspace_true",
+  "port": "manager_getters_is_changing_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:755-757 (Q2672 — the true field read: the raw pass-through (probe P4a-P4c)",
+  "facts": {},
+  "call": {
+    "read_answer": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "read_in_changing_workspace"
+    ]
+  }
+}

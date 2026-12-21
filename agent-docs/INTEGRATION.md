@@ -3052,6 +3052,50 @@ current_window_is_syncing / workspace_enabled /
 pinned_tabs_container / workspace_element / private_window_or_disabled
 — B119/B122-кластер).
 
+Слой 4 — слайс manager_getters 2 (2026-12-21, INTEGRATION-60):
+B119/B122-кластер state-геттеров семьи ZenSpaceManager.mjs —
+шесть портов (Q2676/Q2672/Q2675/Q2677/Q2640/Q2647;
+:302-307, :338-343, :755-757, :778-784, :786-788,
+:790-792); хвост семьи (64 порта: session-restore,
+navigation, workspace-лупаки, element creation) — слайсы
+последующие. Wirings-файл spaces.rs (MANAGER-GETTERS слайс 2);
+двадцать две трассы hand-fixture; бин 727->749;
+dispatch-арм 269.
+
+СРЕЗ: private_window_or_disabled x4 — De Morgan-гейт
+(!shouldHaveWorkspaces || !currentWindowIsSyncing; ровно одна
+false-ячейка P6c) + is_changing_workspace x2 — голое чтение
+поля без валидации и кэша (P4a-P4c; шов босой) +
+current_window_is_syncing x5 — тройной && (атрибут
+«zen-unsynced-window» VERBATIM; флаг СТРОГО !== «unsynced» —
+undefined проходит P5e, «Unsynced» проходит P5g; NOT private
+P5d; короткое замыкание на первой ноге P5a) +
+workspace_enabled x4 — двойная конъюнкция (P6a-P6d; факт
+фичи SHARED с Q2676 — P7c) + pinned_tabs_container x4 —
+|| -гейт в getElementById с VERBATIM-ид «pinned-tabs-container»
+(P1e/P1f; активный путь — ?. без ноги, P1d) +
+workspace_element x3 — typeof-guard (строка проходит P2a/P2b;
+объект даёт .uuid P2c/P2d; undefined — null-аргумент DOM-шва;
+носитель плоская пара, wire пересобирает enum
+WorkspaceIdInput).
+
+Наблюдаемое: результат (bool/u64/Option-хендл) + legs
+(атрибут-нога несёт VERBATIM имя; field-шов босой;
+getElementById-нога несёт id/строку/литерал «null»; активный
+путь — ноль ног). Свидетели: серии проб B119/B122 (P1-P7) в
+doc-комментариях портов. Прогон цели до документов:
+расхождений ноль (дисциплина b49) — 749/749 match (2/2).
+Съёт: итог 11970/0 — дельта к b59 нулевая; бинов 1432
+(новых нет). cp — свежий замер 84.90% (2254 из 2655; плюс
+6 имён wires слайса). Очередь: DONE 1469 / NOT_STARTED 1364 —
+флипов нет.
+
+Дальше — INTEGRATION-61: слайс 3 семьи ZenSpaceManager
+(session-restore-кластер manager_getters.rs:
+can_collect_session_restore_fragments Q2658 /
+begin_session_restore_fragments Q2659 / Q2660-Q2663 +
+session_restore_container).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

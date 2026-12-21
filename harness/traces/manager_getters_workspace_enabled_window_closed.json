@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_workspace_enabled_window_closed",
+  "port": "manager_getters_workspace_enabled",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:790-792 (Q2677 — the closed-window cell: the second operand blocks (probe P6b)",
+  "facts": {},
+  "call": {
+    "should_have_workspaces": true,
+    "window_closed": true
+  },
+  "expected": {
+    "result": false
+  }
+}

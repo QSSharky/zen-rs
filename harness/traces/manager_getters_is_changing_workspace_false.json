@@ -1,0 +1,16 @@
+{
+  "scenario": "manager_getters_is_changing_workspace_false",
+  "port": "manager_getters_is_changing_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:755-757 (Q2672 — the false field read: the getter performs NO validation and NO caching (probe P4a-P4c — the write side owns the semantics); the field-read seam fires bare",
+  "facts": {},
+  "call": {
+    "read_answer": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "read_in_changing_workspace"
+    ]
+  }
+}

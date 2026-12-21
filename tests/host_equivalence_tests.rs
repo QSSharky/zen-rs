@@ -281,7 +281,16 @@ fn recorded_traces_all_match() {
     // x2 — the attribute leg carries the VERBATIM name; the
     // and_then SKIP is the absent-leg witness; the expected
     // side is verified against the ZenSpaceManager.mjs bodies
-    // and the port mirrors) + the oracle
+    // and the port mirrors) + the INTEGRATION-60 manager-getters
+    // fixture legs x22 — the ZenSpaceManager.mjs B119/B122
+    // state-getter cluster (private_window_or_disabled x4 +
+    // is_changing_workspace x2 + current_window_is_syncing x5 +
+    // workspace_enabled x4 + pinned_tabs_container x4 +
+    // workspace_element x3 — the attribute and getElementById
+    // legs carry the VERBATIM literals; the active path carries
+    // NO leg; the expected side is verified against the
+    // ZenSpaceManager.mjs bodies and the port mirrors) + the
+    // oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -304,8 +313,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        727,
-        "the recorded slice covers seven hundred twenty-seven scenarios"
+        749,
+        "the recorded slice covers seven hundred forty-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -328,7 +337,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 727; divergence 0; unsupported 0; total 727"),
+        report.contains("summary: match 749; divergence 0; unsupported 0; total 749"),
         "the summary counts: {report}"
     );
     for spec in &specs {

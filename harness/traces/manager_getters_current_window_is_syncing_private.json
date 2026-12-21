@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_current_window_is_syncing_private",
+  "port": "manager_getters_current_window_is_syncing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:778-784 (Q2675 — the private window: the THIRD leg blocks alone (probe P5d — the attribute and the flag good, isPrivateWindow true → FALSE)",
+  "facts": {},
+  "call": {
+    "has_attribute_answer": false,
+    "startup_sync_flag": null,
+    "is_private_window": true
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "has_attribute:zen-unsynced-window"
+    ]
+  }
+}

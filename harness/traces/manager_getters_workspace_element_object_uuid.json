@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_workspace_element_object_uuid",
+  "port": "manager_getters_workspace_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:338-343 (Q2647 — the non-string input: its .uuid rides to the DOM read (probe P2c — the ?. chain yields the uuid; the leg carries it)",
+  "facts": {},
+  "call": {
+    "workspace_id_is_string": false,
+    "workspace_id": "ws-7",
+    "element_answer": 71
+  },
+  "expected": {
+    "result": 71,
+    "legs": [
+      "get_element_by_id:ws-7"
+    ]
+  }
+}

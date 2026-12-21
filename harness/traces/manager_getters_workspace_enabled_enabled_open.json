@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_workspace_enabled_enabled_open",
+  "port": "manager_getters_workspace_enabled",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:790-792 (Q2677 — the enabled-open cell: the feature on AND the window open → TRUE (probe P6a)",
+  "facts": {},
+  "call": {
+    "should_have_workspaces": true,
+    "window_closed": false
+  },
+  "expected": {
+    "result": true
+  }
+}

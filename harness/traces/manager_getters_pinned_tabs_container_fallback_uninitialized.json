@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_pinned_tabs_container_fallback_uninitialized",
+  "port": "manager_getters_pinned_tabs_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:302-307 (Q2640 — the uninitialized fallback: the strip uninitialized fires the SAME leg (the || second operand — probe P1f)",
+  "facts": {},
+  "call": {
+    "workspace_enabled": true,
+    "has_initialized_tabs_strip": false,
+    "element_answer": 51,
+    "active_pinned_tabs_container": 60
+  },
+  "expected": {
+    "result": 51,
+    "legs": [
+      "get_element_by_id:pinned-tabs-container"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_pinned_tabs_container_active",
+  "port": "manager_getters_pinned_tabs_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:302-307 (Q2640 — the active path: the gate passes → the active workspace element's container (NO leg — the getElementById never fires)",
+  "facts": {},
+  "call": {
+    "workspace_enabled": true,
+    "has_initialized_tabs_strip": true,
+    "element_answer": 50,
+    "active_pinned_tabs_container": 60
+  },
+  "expected": {
+    "result": 60,
+    "legs": []
+  }
+}

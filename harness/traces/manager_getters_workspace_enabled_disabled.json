@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_workspace_enabled_disabled",
+  "port": "manager_getters_workspace_enabled",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:790-792 (Q2677 — the disabled-feature cell: the first operand blocks (probe P6c; the fact is SHARED with privateWindowOrDisabled — P7c)",
+  "facts": {},
+  "call": {
+    "should_have_workspaces": false,
+    "window_closed": false
+  },
+  "expected": {
+    "result": false
+  }
+}

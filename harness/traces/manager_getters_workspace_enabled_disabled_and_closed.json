@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_workspace_enabled_disabled_and_closed",
+  "port": "manager_getters_workspace_enabled",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:790-792 (Q2677 — the both-bad cell: both operands block (probe P6d)",
+  "facts": {},
+  "call": {
+    "should_have_workspaces": false,
+    "window_closed": true
+  },
+  "expected": {
+    "result": false
+  }
+}

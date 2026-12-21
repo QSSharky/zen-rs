@@ -1,0 +1,17 @@
+{
+  "scenario": "manager_getters_pinned_tabs_container_active_null",
+  "port": "manager_getters_pinned_tabs_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:302-307 (Q2640 — the optional-chaining undefined: no active element → the ?. answer is undefined → null (probe P1d; NO leg)",
+  "facts": {},
+  "call": {
+    "workspace_enabled": true,
+    "has_initialized_tabs_strip": true,
+    "element_answer": 50,
+    "active_pinned_tabs_container": null
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

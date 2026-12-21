@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_current_window_is_syncing_all_good",
+  "port": "manager_getters_current_window_is_syncing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:778-784 (Q2675 — the all-good cell: the attribute ABSENT + the undefined flag (undefined !== «unsynced» passes — probe P5e) + NOT private → TRUE; the attribute literal «zen-unsynced-window» is VERBATIM (the leg carries the forwarded name)",
+  "facts": {},
+  "call": {
+    "has_attribute_answer": false,
+    "startup_sync_flag": null,
+    "is_private_window": false
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "has_attribute:zen-unsynced-window"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_current_window_is_syncing_flag_unsynced",
+  "port": "manager_getters_current_window_is_syncing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:778-784 (Q2675 — the startup flag EQUALS «unsynced» (STRICT !== fails — probe P5b): the attribute leg fired, the conjunction answers FALSE",
+  "facts": {},
+  "call": {
+    "has_attribute_answer": false,
+    "startup_sync_flag": "unsynced",
+    "is_private_window": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "has_attribute:zen-unsynced-window"
+    ]
+  }
+}

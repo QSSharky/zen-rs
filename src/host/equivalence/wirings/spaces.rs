@@ -1686,6 +1686,215 @@ pub(in crate::host::equivalence) fn wire_manager_getters_get_current_essentials_
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 2 (INTEGRATION-60):
+// --- the B119/B122 state-getter cluster of the ZenSpaceManager.mjs
+// --- family — Q2676 privateWindowOrDisabled + Q2672
+// --- isChangingWorkspace + Q2675 currentWindowIsSyncing + Q2677
+// --- workspaceEnabled + Q2640 pinnedTabsContainer + Q2647
+// --- workspaceElement. The slices 3+ stay for the family tail
+// --- (session-restore / navigation / workspace-lookups / element
+// --- creation). ---
+
+/// The Q2676 privateWindowOrDisabled wiring — the
+/// negated-disjunction gate `!shouldHaveWorkspaces ||
+/// !currentWindowIsSyncing` (De Morgan-equivalent to !(a && b) —
+/// probe P6e); the truth table has EXACTLY ONE false cell (both
+/// operands good — probe P6c). The facts are host-extracted
+/// (the getter chains resolve host-side). PURE.
+pub(in crate::host::equivalence) fn wire_manager_getters_private_window_or_disabled(
+    spec: &TraceSpec,
+) -> Verdict {
+    let should_have_workspaces: bool =
+        serde_json::from_value(spec.call["should_have_workspaces"].clone())
+            .expect("the manager_getters_private_window_or_disabled traces carry the feature fact");
+    let current_window_is_syncing: bool =
+        serde_json::from_value(spec.call["current_window_is_syncing"].clone())
+            .expect("the manager_getters_private_window_or_disabled traces carry the syncing fact");
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(manager_getters::private_window_or_disabled(
+            should_have_workspaces,
+            current_window_is_syncing,
+        )),
+    )]))
+}
+
+/// The Q2672 isChangingWorkspace wiring — the raw field read
+/// pass-through: the getter performs NO validation and NO caching
+/// (the write side owns the semantics — probe P4a-P4c). The
+/// field-read seam fires bare (the leg witness). Result: the bool.
+pub(in crate::host::equivalence) fn wire_manager_getters_is_changing_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let read_answer: bool = serde_json::from_value(spec.call["read_answer"].clone())
+        .expect("the manager_getters_is_changing_workspace traces carry the field answer");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::is_changing_workspace(|| {
+        legs.borrow_mut()
+            .push(String::from("read_in_changing_workspace"));
+        read_answer
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2675 currentWindowIsSyncing wiring — the triple
+/// conjunction: NOT the «zen-unsynced-window» attribute (the
+/// literal VERBATIM — the leg carries the forwarded name) AND
+/// the startup flag STRICTLY different from «unsynced» (the
+/// undefined flag passes — probe P5e; the case-strict «Unsynced»
+/// passes — probe P5g) AND NOT private (probe P5d — each leg
+/// blocks alone). The && short-circuits at the FIRST leg
+/// (probe P5a — the later reads never matter). Result: the bool.
+pub(in crate::host::equivalence) fn wire_manager_getters_current_window_is_syncing(
+    spec: &TraceSpec,
+) -> Verdict {
+    let has_attribute_answer: bool = serde_json::from_value(
+        spec.call["has_attribute_answer"].clone(),
+    )
+    .expect("the manager_getters_current_window_is_syncing traces carry the attribute answer");
+    let startup_sync_flag: Option<String> = match &spec.call["startup_sync_flag"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the manager_getters_current_window_is_syncing traces carry the sync flag"),
+        ),
+    };
+    let is_private_window: bool = serde_json::from_value(spec.call["is_private_window"].clone())
+        .expect("the manager_getters_current_window_is_syncing traces carry the privacy fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::current_window_is_syncing(
+        |name| {
+            legs.borrow_mut().push(format!("has_attribute:{name}"));
+            has_attribute_answer
+        },
+        startup_sync_flag.as_deref(),
+        is_private_window,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2677 workspaceEnabled wiring — the double conjunction
+/// `shouldHaveWorkspaces && !window.closed` (probe P6a-P6d — a
+/// disabled feature OR a closed window blocks; the feature fact
+/// is SHARED with privateWindowOrDisabled — probe P7c). PURE.
+pub(in crate::host::equivalence) fn wire_manager_getters_workspace_enabled(
+    spec: &TraceSpec,
+) -> Verdict {
+    let should_have_workspaces: bool =
+        serde_json::from_value(spec.call["should_have_workspaces"].clone())
+            .expect("the manager_getters_workspace_enabled traces carry the feature fact");
+    let window_closed: bool = serde_json::from_value(spec.call["window_closed"].clone())
+        .expect("the manager_getters_workspace_enabled traces carry the window fact");
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(manager_getters::workspace_enabled(
+            should_have_workspaces,
+            window_closed,
+        )),
+    )]))
+}
+
+/// The Q2640 pinnedTabsContainer wiring — the gated fallback:
+/// when workspaces are DISABLED or the strip is UNINITIALIZED the
+/// `||` gate short-circuits (probe P1f) into the
+/// getElementById leg with the VERBATIM hyphenated id
+/// «pinned-tabs-container» (probe P1e — the leg carries it);
+/// otherwise the active workspace element's container rides the
+/// optional chain (undefined without an active element — probe
+/// P1d → null; NO leg on the active path). Result: the handle or
+/// null.
+pub(in crate::host::equivalence) fn wire_manager_getters_pinned_tabs_container(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace_enabled: bool = serde_json::from_value(spec.call["workspace_enabled"].clone())
+        .expect("the manager_getters_pinned_tabs_container traces carry the enabled fact");
+    let has_initialized_tabs_strip: bool =
+        serde_json::from_value(spec.call["has_initialized_tabs_strip"].clone())
+            .expect("the manager_getters_pinned_tabs_container traces carry the strip fact");
+    let element_answer: Option<u64> =
+        match &spec.call["element_answer"] {
+            Value::Null => None,
+            other => Some(serde_json::from_value(other.clone()).expect(
+                "the manager_getters_pinned_tabs_container traces carry the element answer",
+            )),
+        };
+    let active_pinned_tabs_container: Option<u64> =
+        match &spec.call["active_pinned_tabs_container"] {
+            Value::Null => None,
+            other => Some(serde_json::from_value(other.clone()).expect(
+                "the manager_getters_pinned_tabs_container traces carry the active container",
+            )),
+        };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::pinned_tabs_container(
+        workspace_enabled,
+        has_initialized_tabs_strip,
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            element_answer
+        },
+        active_pinned_tabs_container,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2647 workspaceElement wiring — the TYPEOF guard: a string
+/// id passes through to the DOM read (probe P2a/P2b); a non-string
+/// input contributes its .uuid (the `?.` chain — undefined
+/// possible — probe P2c/P2d); the resolved undefined reaches the
+/// seam as the null argument (the host maps it — the leg carries
+/// the literal «null»). The carrier is the FLAT pair
+/// (workspace_id_is_string + workspace_id) — the wire re-builds
+/// the WorkspaceIdInput enum (the port module is read-only).
+/// Result: the handle or null.
+pub(in crate::host::equivalence) fn wire_manager_getters_workspace_element(
+    spec: &TraceSpec,
+) -> Verdict {
+    let is_string: bool = serde_json::from_value(spec.call["workspace_id_is_string"].clone())
+        .expect("the manager_getters_workspace_element traces carry the id-kind fact");
+    let id_value: Option<String> = serde_json::from_value(spec.call["workspace_id"].clone())
+        .expect("the manager_getters_workspace_element traces carry the id value");
+    let workspace_id = if is_string {
+        manager_getters::WorkspaceIdInput::Id(
+            id_value.expect("the string-kind workspace element traces carry the id value"),
+        )
+    } else {
+        manager_getters::WorkspaceIdInput::ObjectUuid(id_value)
+    };
+    let element_answer: Option<u64> = match &spec.call["element_answer"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the manager_getters_workspace_element traces carry the element answer"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::workspace_element(workspace_id, |resolved| {
+        legs.borrow_mut().push(match &resolved {
+            Some(id) => format!("get_element_by_id:{id}"),
+            None => String::from("get_element_by_id:null"),
+        });
+        element_answer
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

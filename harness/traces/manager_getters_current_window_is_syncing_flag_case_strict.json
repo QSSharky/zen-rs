@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_current_window_is_syncing_flag_case_strict",
+  "port": "manager_getters_current_window_is_syncing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:778-784 (Q2675 — the case-STRICT pin: the flag «Unsynced» (capital U) !== «unsynced» PASSES (probe P5g — the string equality is case-sensitive)",
+  "facts": {},
+  "call": {
+    "has_attribute_answer": false,
+    "startup_sync_flag": "Unsynced",
+    "is_private_window": false
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "has_attribute:zen-unsynced-window"
+    ]
+  }
+}

@@ -1350,6 +1350,43 @@ doc-комментариях портов. Прогон цели до докум
 
 Шестнадцать трасс — все hand-fixture; бин 711->727.
 
+## Срез 34 (INTEGRATION-60): manager_getters — слайс 2 семьи ZenSpaceManager.mjs (B119/B122-кластер)
+
+Слайс 2 семьи ZenSpaceManager.mjs — B119/B122-кластер
+state-геттеров: Q2676 privateWindowOrDisabled (:786-788) +
+Q2672 isChangingWorkspace (:755-757) + Q2675
+currentWindowIsSyncing (:778-784) + Q2677 workspaceEnabled
+(:790-792) + Q2640 pinnedTabsContainer (:302-307) + Q2647
+workspaceElement (:338-343). Слайсы 3+ — хвост семьи
+(session-restore, navigation, workspace-лупаки, element
+creation и остальные).
+
+Квирки записаны (НЕ починены): private_window_or_disabled —
+ровно ОДНА false-ячейка таблицы истины (P6c; De Morgan —
+P6e); is_changing_workspace — голое чтение поля БЕЗ
+валидации/кэша (сторона записи владеет семантикой — P4a-P4c);
+current_window_is_syncing — тройной && (атрибут «zen-unsynced-
+window» VERBATIM + флаг СТРОГО !== «unsynced» (undefined
+проходит — P5e; «Unsynced» проходит — case-strict P5g) +
+NOT private); pinned_tabs_container — || -гейт коротко
+замыкает (P1f), id «pinned-tabs-container» VERBATIM (P1e),
+активный путь без ноги (?. — undefined → null, P1d);
+workspace_element — typeof-guard: строка проходит, объект
+даёт .uuid (?. — undefined возможен, P2c/P2d), резолвнутый
+undefined входит в DOM-шов как null-аргумент.
+
+Наблюдаемое: результат (bool / u64 / Option-хендл) + legs
+(атрибут-нога несёт VERBATIM имя; field-шов босой;
+getElementById-нога несёт VERBATIM id / строку / литерал
+«null»; активный путь — ноль ног). Носитель workspace_element
+— плоская пара workspace_id_is_string + workspace_id (wire
+пересобирает enum WorkspaceIdInput — порт-модуль read-only).
+Маршрут: hand-fixture — свидетели: серии проб B119/B122
+(P4-P7) в doc-комментариях портов. Прогон цели до документов:
+расхождений ноль (дисциплина b49) — 749/749 match (2/2).
+
+Двадцать две трассы — все hand-fixture; бин 727->749.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1475,11 +1512,26 @@ doc-комментариях портов. Прогон цели до докум
 | library_utils_transfer_text_no_progress_speed | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_same_unit | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_split_unit | utils_transfer_text | hand-fixture | match |
+| manager_getters_current_window_is_syncing_all_good | manager_getters_current_window_is_syncing | hand-fixture | match |
+| manager_getters_current_window_is_syncing_flag_case_strict | manager_getters_current_window_is_syncing | hand-fixture | match |
+| manager_getters_current_window_is_syncing_flag_unsynced | manager_getters_current_window_is_syncing | hand-fixture | match |
+| manager_getters_current_window_is_syncing_private | manager_getters_current_window_is_syncing | hand-fixture | match |
+| manager_getters_current_window_is_syncing_unsynced_attr | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_get_current_essentials_container_full_chain | manager_getters_get_current_essentials_container | hand-fixture | match |
 | manager_getters_get_current_essentials_container_null_container | manager_getters_get_current_essentials_container | hand-fixture | match |
 | manager_getters_get_current_space_container_id_cache_miss | manager_getters_get_current_space_container_id | hand-fixture | match |
 | manager_getters_get_current_space_container_id_field_miss | manager_getters_get_current_space_container_id | hand-fixture | match |
 | manager_getters_get_current_space_container_id_full_chain | manager_getters_get_current_space_container_id | hand-fixture | match |
+| manager_getters_is_changing_workspace_false | manager_getters_is_changing_workspace | hand-fixture | match |
+| manager_getters_is_changing_workspace_true | manager_getters_is_changing_workspace | hand-fixture | match |
+| manager_getters_pinned_tabs_container_active | manager_getters_pinned_tabs_container | hand-fixture | match |
+| manager_getters_pinned_tabs_container_active_null | manager_getters_pinned_tabs_container | hand-fixture | match |
+| manager_getters_pinned_tabs_container_fallback_disabled | manager_getters_pinned_tabs_container | hand-fixture | match |
+| manager_getters_pinned_tabs_container_fallback_uninitialized | manager_getters_pinned_tabs_container | hand-fixture | match |
+| manager_getters_private_window_or_disabled_both_bad | manager_getters_private_window_or_disabled | hand-fixture | match |
+| manager_getters_private_window_or_disabled_both_good | manager_getters_private_window_or_disabled | hand-fixture | match |
+| manager_getters_private_window_or_disabled_disabled | manager_getters_private_window_or_disabled | hand-fixture | match |
+| manager_getters_private_window_or_disabled_syncing | manager_getters_private_window_or_disabled | hand-fixture | match |
 | manager_getters_should_animate_essentials_both_false | manager_getters_should_animate_essentials | hand-fixture | match |
 | manager_getters_should_animate_essentials_id_truthy | manager_getters_should_animate_essentials | hand-fixture | match |
 | manager_getters_should_animate_essentials_pref_true | manager_getters_should_animate_essentials | hand-fixture | match |
@@ -1491,6 +1543,13 @@ doc-комментариях портов. Прогон цели до докум
 | manager_getters_tabbox_children_null_strip | manager_getters_tabbox_children | hand-fixture | match |
 | manager_getters_tabbox_children_without_empty_empty | manager_getters_tabbox_children_without_empty | hand-fixture | match |
 | manager_getters_tabbox_children_without_empty_mixed | manager_getters_tabbox_children_without_empty | hand-fixture | match |
+| manager_getters_workspace_element_object_uuid | manager_getters_workspace_element | hand-fixture | match |
+| manager_getters_workspace_element_object_uuid_none | manager_getters_workspace_element | hand-fixture | match |
+| manager_getters_workspace_element_string_id | manager_getters_workspace_element | hand-fixture | match |
+| manager_getters_workspace_enabled_disabled | manager_getters_workspace_enabled | hand-fixture | match |
+| manager_getters_workspace_enabled_disabled_and_closed | manager_getters_workspace_enabled | hand-fixture | match |
+| manager_getters_workspace_enabled_enabled_open | manager_getters_workspace_enabled | hand-fixture | match |
+| manager_getters_workspace_enabled_window_closed | manager_getters_workspace_enabled | hand-fixture | match |
 | media_preview_is_open_absent_root | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_disconnected | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_connected | media_preview_is_open | hand-fixture | match |
@@ -2080,4 +2139,4 @@ doc-комментариях портов. Прогон цели до докум
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 727; divergence 0; unsupported 0; total 727
+summary: match 749; divergence 0; unsupported 0; total 749

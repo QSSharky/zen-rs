@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_current_window_is_syncing_unsynced_attr",
+  "port": "manager_getters_current_window_is_syncing",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:778-784 (Q2675 — the unsynced attribute present: the && SHORT-CIRCUITS at the FIRST leg (probe P5a — the flag and the privacy reads never matter; the leg fires alone)",
+  "facts": {},
+  "call": {
+    "has_attribute_answer": true,
+    "startup_sync_flag": null,
+    "is_private_window": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "has_attribute:zen-unsynced-window"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_private_window_or_disabled_both_good",
+  "port": "manager_getters_private_window_or_disabled",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:786-788 (Q2676 — the both-good cell: the ONLY false cell of the truth table (probe P6c witness — both operands good → !true || !true = false)",
+  "facts": {},
+  "call": {
+    "should_have_workspaces": true,
+    "current_window_is_syncing": true
+  },
+  "expected": {
+    "result": false
+  }
+}

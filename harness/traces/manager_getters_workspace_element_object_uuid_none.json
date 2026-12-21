@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_workspace_element_object_uuid_none",
+  "port": "manager_getters_workspace_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:338-343 (Q2647 — the uuid-less object: the ?. chain yields undefined (probe P2d) — the resolved undefined reaches the DOM seam as the null argument (the host maps it) → the answer null",
+  "facts": {},
+  "call": {
+    "workspace_id_is_string": false,
+    "workspace_id": null,
+    "element_answer": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:null"
+    ]
+  }
+}
