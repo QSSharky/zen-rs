@@ -27,12 +27,14 @@
 //! (`library_sections` — family 4, INTEGRATION-4), the widget
 //! ambient + l10n format facts (`library` — family 5,
 //! INTEGRATION-5), the live-folders action log + charset facts
-//! (`live_folders` — family 6, INTEGRATION-6) and the catalog-tail
+//! (`live_folders` — family 6, INTEGRATION-6), the catalog-tail
 //! dispatch log + URL facts (`tail_seams` — family 7,
-//! INTEGRATION-7).
+//! INTEGRATION-7) and the layer-3 DOM group 1 — the element/
+//! attribute facts + the write log (`dom_facts`, INTEGRATION-10).
 
 pub mod clock;
 pub mod clock_handle;
+pub mod dom_facts;
 pub mod library;
 pub mod library_sections;
 pub mod live_folders;

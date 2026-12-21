@@ -367,6 +367,41 @@ INTEGRATION-6); 32 inventory-строки live_folders.rs —
 x2 стабилен). Suite: 11824/0, bins 1422 (дельта-0 — рефакторинг
 внутренний, тесты те же).
 
+Слой 3 DOM-группа 1 (2026-12-21, INTEGRATION-10):
+`src/host/dom_facts.rs` — первая доменная группа impl Fn-класса
+(каталог-коррекция: 2757 параметров/104 файлов; группы ВМЕСТО
+per-file). ФОРМЫ швов ПРОВЕРЕНЫ в call-site портах (урок
+INTEGRATION-6): get_element_by_id impl FnOnce(&str)->u64
+(welcome_ops.rs:45/:56/:66/:77 — VERBATIM ids), create_element
+(&str)->u64 (manager_lifecycle.rs:619), has_attribute
+(u64,&str)->bool (zen_window_sync.rs:463/:654,
+manager_getters.rs:53), get_attribute ->Option<String>
+(zen_window_sync.rs:346/:655, sections/spaces.rs:191), write-
+логи: set_attribute(u64,&str,Option<&str>) (:656 — Option rides,
+None=JS null), remove_attribute(u64,&str) (:657, spaces.rs:70,
+space_element.rs:423), append_child(u64,u64) (manager_getters.rs:
+583, manager_lifecycle.rs:475). A. `ElementFacts` — plain-таблицы
+(by_id / created / attributes (handle,name)->value; ключ EXISTS =
+attribute PRESENT — "" = empty-value attribute, JS-дистинкция от
+ABSENT); miss-домены: id/tag -> 0 (null-handle convention
+прецедент serialize_seam), has -> false, get -> None (SS7
+null-survives); record_attribute None-leg REMOVES key. B.
+`ElementLog` — RefCell write-лог (SetAttribute/RemoveAttribute/
+AppendChild; порядок = observable). STYLE SPLIT по канону семей
+(E0599 — не мешать стили в одном типе). Тесты:
+host_dom_facts_tests 12 (hit/miss x2, presence, empty-value
+PRESENT, null-survives, re-record-null removes, log verbatim +
+order, clear x2; END-TO-END: welcome text_container single-seam
++ maybe_flush_tab_state THREE-leg композиция — linked_browser/
+flush стабы = harness-роль, has_attribute = адаптер; E0382 по
+пути — FnOnce-шов перемещается, второй вызов = новый шов).
+Pre-quick grep-пречек поймал 5 `//! -` bullet-строк в module doc
+-> переписаны в семейный стиль (без маркеров) — канон 0/0
+соблюдён. QUEUE: 0 флипов (DONE 1469); +17 строк inventory
+(16 dom_facts + шапка) — легитимный tool-вывод. md5 4af388da
+(audit x2 стабилен). Suite ожидание: 11836/0, bins 1423 (новый
+бина host_dom_facts_tests).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —
