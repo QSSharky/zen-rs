@@ -27,6 +27,7 @@ use rewritten_rust::host::dom_facts::{ElementAction, ElementFacts, ElementLog};
 use rewritten_rust::zen::sessionstore::zen_window_sync::{
     maybe_flush_tab_state, sync_tab_subtitle, FlushTabStateOutcome,
 };
+use rewritten_rust::zen::spaces::add_swipe::destroy_element;
 use rewritten_rust::zen::welcome::{clear_browser_elements, text_container};
 
 // --- A. THE READ TABLES ----------------------------------------------------
@@ -781,5 +782,133 @@ fn sync_tab_subtitle_end_to_end() {
             "zen-default-pinned".to_owned()
         )],
         "the FALLBACK — the empty sub_label -> the default"
+    );
+}
+
+// --- E. DOM GROUP 8 (the remove/event long-tail legs) -------------------------
+
+#[test]
+fn class_list_remove_both_names_one_action() {
+    // The MERGE by JS method (the console precedent): the
+    // `class_list_remove` AND the `class_remove` port names are
+    // BOTH the `el.classList.remove(name)` leg -> the SAME
+    // ClassListRemove action; the ORDER is the observable.
+    let log = ElementLog::new();
+    log.class_list_remove_seam()(7, "zen-glance-background");
+    log.class_remove_seam()(9, "zen-glance-overlay");
+    assert_eq!(
+        log.actions(),
+        vec![
+            ElementAction::ClassListRemove {
+                handle: 7,
+                class: "zen-glance-background".to_owned(),
+            },
+            ElementAction::ClassListRemove {
+                handle: 9,
+                class: "zen-glance-overlay".to_owned(),
+            },
+        ],
+        "BOTH port names -> the SAME action, in call order"
+    );
+}
+
+#[test]
+fn element_remove_and_gradient_remove_merge() {
+    // The Node.remove() MERGE: element_remove + gradient_remove
+    // (destroy_element, Q2583) -> the SAME ElementRemove action.
+    let log = ElementLog::new();
+    log.element_remove_seam()(11);
+    log.gradient_remove_seam()(12);
+    assert_eq!(
+        log.actions(),
+        vec![
+            ElementAction::ElementRemove { handle: 11 },
+            ElementAction::ElementRemove { handle: 12 },
+        ],
+        "the TWO port names -> the SAME action"
+    );
+}
+
+#[test]
+fn remove_style_property_log_verbatim() {
+    // The style.removeProperty leg — the literals ride the PORT
+    // VERBATIM («overflow», «--zen-folder-indent»).
+    let log = ElementLog::new();
+    log.remove_style_property_seam()(3, "overflow");
+    log.remove_style_property_seam()(4, "--zen-folder-indent");
+    assert_eq!(
+        log.actions(),
+        vec![
+            ElementAction::RemoveStyleProperty {
+                handle: 3,
+                name: "overflow".to_owned(),
+            },
+            ElementAction::RemoveStyleProperty {
+                handle: 4,
+                name: "--zen-folder-indent".to_owned(),
+            },
+        ],
+        "the VERBATIM names"
+    );
+}
+
+#[test]
+fn remove_event_listener_log_verbatim() {
+    // The removeEventListener leg (folders_ops — the
+    // AddEventListener sibling; target + name logged, the
+    // listener is host-side).
+    let log = ElementLog::new();
+    log.remove_event_listener_seam()(21, "TabGroupAnimationComplete");
+    assert_eq!(
+        log.actions(),
+        vec![ElementAction::RemoveEventListener {
+            target: 21,
+            name: "TabGroupAnimationComplete".to_owned(),
+        }],
+        "the VERBATIM event name"
+    );
+}
+
+#[test]
+fn destroy_element_end_to_end() {
+    // The END-TO-END composition (spaces/add_swipe.rs:357 —
+    // destroy_element, Q2583 DONE): BOTH merge seams ride the
+    // SAME ElementLog + the FOUR nullify stubs (the harness role
+    // — the #field = null writes are host-side, NOT the DOM
+    // log). The observable: the ElementRemove ORDER (element
+    // FIRST, gradient SECOND — the JS order) + the nullify
+    // sequence AFTER the removes.
+    use std::cell::RefCell;
+    let nullified = RefCell::new(Vec::<&'static str>::new());
+    let mark = |which: &'static str| nullified.borrow_mut().push(which);
+
+    let log = ElementLog::new();
+    destroy_element(
+        31,
+        32,
+        log.element_remove_seam(),
+        log.gradient_remove_seam(),
+        || mark("element"),
+        || mark("progress_badge"),
+        || mark("progress_arc"),
+        || mark("background_gradient"),
+    );
+    assert_eq!(
+        log.actions(),
+        vec![
+            ElementAction::ElementRemove { handle: 31 },
+            ElementAction::ElementRemove { handle: 32 },
+        ],
+        "the element FIRST, the gradient SECOND (the JS order)"
+    );
+    assert_eq!(
+        *nullified.borrow(),
+        vec![
+            "element",
+            "progress_badge",
+            "progress_arc",
+            "background_gradient"
+        ],
+        "the nullify writes AFTER the removes"
     );
 }

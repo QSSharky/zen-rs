@@ -109,6 +109,47 @@
 //! marketplace.rs) are the TYPED domains (the same class as the
 //! generic-error shapes) — RECORDED, not served.
 //!
+//! DOM GROUP 8 (INTEGRATION-17 — the REMOVE/event long-tail legs):
+//! the classList.remove / Node.remove / style.removeProperty /
+//! removeEventListener legs MERGE by the JS method (the console
+//! and timer precedents — the port names may differ, the SAME JS
+//! method logs the SAME action): `class_list_remove` AND
+//! `class_remove` (glance/manager_lifecycle.rs:514/:569/:1094 —
+//! Q1270 configureGlanceElements DONE; split_view/mod.rs:467 —
+//! Q2872 DONE; boosts/share_dialog.rs:886 — Q0439 DONE) are BOTH
+//! the `el.classList.remove(name)` leg -> the ONE ClassListRemove
+//! action (the ClassListAdd sibling); `element_remove` AND
+//! `gradient_remove` (spaces/add_swipe.rs:357 destroy_element —
+//! Q2583 DONE — `this.#element.remove()` /
+//! `this.#backgroundGradient.remove()`) are BOTH the Node.remove()
+//! leg -> the ONE ElementRemove action; `remove_style_property`
+//! is the `el.style.removeProperty(name)` leg (the SetProperty
+//! sibling — the «overflow» / «--zen-folder-indent» literals ride
+//! the PORT VERBATIM); `remove_event_listener` (folders/
+//! folders_ops.rs — `folder.removeEventListener
+//! ("TabGroupAnimationComplete", listener)`, Q1138 DONE — the
+//! AddEventListener sibling; the logged fields are target + name,
+//! the listener is host-side). The boosts `add_listener(u64,
+//! &str, u64)` (editor_ops.rs/selector_ops.rs —
+//! `el.addEventListener(name, listener)`) is the SAME JS method
+//! as the group-3 `add_event_listener` -> the SAME
+//! AddEventListener action + the SAME seam (the `impl Fn`
+//! closure satisfies the port-side `impl FnMut` bound). The
+//! port-side `+ 'static` constraint on remove_event_listener =
+//! the host-wiring territory (the Rc-collector precedent); the
+//! adapter serves the BORROWED seam. RECORDED, not served (the
+//! typed/app domains): the TYPED listeners (ScrollToTabListener /
+//! PasteAndSearchListener / `Box<dyn FnMut()>` on `&B` targets;
+//! the `remove_event_listener(&str, bool)` typed shape), the
+//! dispatch PAYLOADS (CloseGlancePayload / Vec<String> / the ()
+//! dispatch legs) and the app domains (remove_highlight — the
+//! Q0479 DONE-port host-wire; mark_removed — the
+//! #pickerObserverAdded flag write; close_detached_glance — the
+//! B224; detach_shader — the WebGL Shader typed; remove_partial —
+//! the download data domain; manager_remove_route — the app
+//! manager; remove_picker_observer — the Q0479 host-wire;
+//! remove_event_listeners_dispatch — the app dispatch).
+//!
 //! The STYLE SPLIT follows the family canon (the E0599 lesson —
 //! never mix the two styles within one type): `ElementFacts` =
 //! plain BTreeMap tables + `&mut self` recorders (the facts are
@@ -362,6 +403,11 @@ pub enum ElementAction {
     ToggleAttribute { handle: u64, name: String, on: bool },
     /// The `element.classList.add(className)` leg.
     ClassListAdd { handle: u64, class: String },
+    /// The `element.classList.remove(className)` leg (the GROUP 8
+    /// domain — the ClassListAdd sibling; the `class_list_remove`
+    /// AND the `class_remove` port names MERGE by the JS method —
+    /// the SAME action).
+    ClassListRemove { handle: u64, class: String },
     /// The `element.textContent = text` leg (BOTH argument shapes
     /// log the SAME action — the owned and the borrowed domains).
     SetTextContent { handle: u64, text: String },
@@ -371,6 +417,10 @@ pub enum ElementAction {
         name: String,
         value: String,
     },
+    /// The `element.style.removeProperty(name)` leg (the GROUP 8
+    /// domain — the SetProperty sibling; the «overflow» /
+    /// «--zen-folder-indent» literals ride the PORT VERBATIM).
+    RemoveStyleProperty { handle: u64, name: String },
     /// The `target.addEventListener(name, listener)` leg (the
     /// GROUP 3 domain — the listener handle rides; `None` = the
     /// B224 host-wired lambda shape, the TWO-arg port domain).
@@ -379,6 +429,11 @@ pub enum ElementAction {
         name: String,
         listener: Option<u64>,
     },
+    /// The `target.removeEventListener(name, listener)` leg (the
+    /// GROUP 8 domain — the AddEventListener sibling; the
+    /// listener is host-side, the logged fields are target +
+    /// name).
+    RemoveEventListener { target: u64, name: String },
     /// The `element.dispatchEvent(new CustomEvent(type,
     /// {bubbles}))` leg (the bubbles flag rides).
     DispatchEvent {
@@ -386,6 +441,11 @@ pub enum ElementAction {
         event_type: String,
         bubbles: bool,
     },
+    /// The `element.remove()` Node.remove() leg (the GROUP 8
+    /// domain — the `element_remove` AND the `gradient_remove`
+    /// port names MERGE by the JS method — one handle each, the
+    /// SAME action).
+    ElementRemove { handle: u64 },
 }
 
 /// The element-write ambient log (the RefCell — every seam closure
@@ -468,6 +528,35 @@ impl ElementLog {
         }
     }
 
+    /// The `class_list_remove` seam (the `impl Fn(u64, &str)`
+    /// shape — glance/manager_lifecycle.rs:514/:569/:1094,
+    /// split_view/mod.rs:467 — the `el.classList.remove(name)`
+    /// leg; the class name rides VERBATIM).
+    #[must_use = "the seam closure"]
+    pub fn class_list_remove_seam(&self) -> impl Fn(u64, &str) + '_ {
+        |handle, class| {
+            self.push_action(ElementAction::ClassListRemove {
+                handle,
+                class: class.to_string(),
+            })
+        }
+    }
+
+    /// The `class_remove` seam — the SAME `classList.remove(name)`
+    /// JS method under the OTHER port name (glance/
+    /// manager_lifecycle.rs:514 — the parent container losing the
+    /// «zen-glance-overlay» class; the MERGE by JS method: the
+    /// SAME ClassListRemove action — the console precedent).
+    #[must_use = "the seam closure"]
+    pub fn class_remove_seam(&self) -> impl Fn(u64, &str) + '_ {
+        |handle, class| {
+            self.push_action(ElementAction::ClassListRemove {
+                handle,
+                class: class.to_string(),
+            })
+        }
+    }
+
     /// The `set_text_content` seam — the OWNED shape
     /// (`impl FnOnce(u64, String)`; media/lib.rs:197,
     /// space_element.rs:1661).
@@ -503,6 +592,20 @@ impl ElementLog {
         }
     }
 
+    /// The `remove_style_property` seam (the `impl Fn(u64, &str)`
+    /// shape — the `el.style.removeProperty(name)` leg; the
+    /// «overflow» / «--zen-folder-indent» literals ride the PORT
+    /// VERBATIM; the SetProperty sibling).
+    #[must_use = "the seam closure"]
+    pub fn remove_style_property_seam(&self) -> impl Fn(u64, &str) + '_ {
+        |handle, name| {
+            self.push_action(ElementAction::RemoveStyleProperty {
+                handle,
+                name: name.to_string(),
+            })
+        }
+    }
+
     /// The `add_event_listener` seam — the THREE-arg shape
     /// (`impl Fn(u64, &str, u64)`; folders/zen_folder.rs:842/
     /// :845 — the target, the event name and the LISTENER handle;
@@ -534,6 +637,23 @@ impl ElementLog {
         }
     }
 
+    /// The `remove_event_listener` seam (the `impl Fn(u64, &str)`
+    /// shape — folders/folders_ops.rs: the folder losing the
+    /// «TabGroupAnimationComplete» listener, Q1138 DONE; the
+    /// listener is host-side, the logged fields are target +
+    /// name — the AddEventListener sibling). The port-side
+    /// `+ 'static` constraint = the host-wiring territory (the
+    /// Rc-collector precedent); this serves the BORROWED seam.
+    #[must_use = "the seam closure"]
+    pub fn remove_event_listener_seam(&self) -> impl Fn(u64, &str) + '_ {
+        |target, name| {
+            self.push_action(ElementAction::RemoveEventListener {
+                target,
+                name: name.to_string(),
+            })
+        }
+    }
+
     /// The `dispatch_event` seam (the `impl Fn(u64, &str, bool)`
     /// shape — the handle, the event type and the bubbles flag;
     /// manager_lifecycle.rs:1511/:1540).
@@ -546,6 +666,24 @@ impl ElementLog {
                 bubbles,
             })
         }
+    }
+
+    /// The `element_remove` seam (the `impl FnOnce(u64)` shape —
+    /// spaces/add_swipe.rs:357 destroy_element, Q2583 DONE — the
+    /// `this.#element.remove()` leg; the `impl Fn` closure
+    /// satisfies the port-side `FnOnce` bound).
+    #[must_use = "the seam closure"]
+    pub fn element_remove_seam(&self) -> impl Fn(u64) + '_ {
+        |handle| self.push_action(ElementAction::ElementRemove { handle })
+    }
+
+    /// The `gradient_remove` seam — the SAME Node.remove() JS
+    /// method under the OTHER port name (destroy_element — the
+    /// background gradient element leaving the DOM; the MERGE by
+    /// JS method: the SAME ElementRemove action).
+    #[must_use = "the seam closure"]
+    pub fn gradient_remove_seam(&self) -> impl Fn(u64) + '_ {
+        |handle| self.push_action(ElementAction::ElementRemove { handle })
     }
 
     /// The `set_attribute` seam — the BOOL form

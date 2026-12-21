@@ -612,6 +612,50 @@ md5 f48e2ee1 (audit x2 стабилен). Suite ожидание: 11878/0,
 bins 1426 (тесты в СУЩЕСТВУЮЩЕМ бине host_dom_facts_tests —
 нового бина нет).
 
+Слой 3 DOM-группа 8 (2026-12-21, INTEGRATION-17 — REMOVE/событий
+long-tail, продление ElementLog в dom_facts.rs): скоуп-проверка —
+все домены обоснованы DONE-портами (class_remove/class_list_remove:
+Q1270 configureGlanceElements/Q2872 resetContainerStyle/Q0439
+resetSignature/Q0507 onFontChange; Node.remove: Q2583
+destroyElement; style.removeProperty: менеджер/folders-кластеры;
+removeEventListener: Q1138 finishedAnimating). NOT_STARTED
+call-site (Q0972/Q0976/Q2580) — в ТОЙ ЖЕ shape-семье, записаны.
+СЛИЯНИЕ по JS-методу (console/timer прецеденты): class_list_remove
++ class_remove = ОДИН JS-метод classList.remove -> ОДИН action
+ClassListRemove (2 шва); element_remove + gradient_remove =
+Node.remove() -> ОДИН action ElementRemove (2 шва); boosts
+add_listener(u64,&str,u64) = ТОТ ЖЕ JS-метод что add_event_listener
+группы 3 -> ТОТ ЖЕ action + ТОТ ЖЕ шов (impl Fn замыкание
+удовлетворяет port-side impl FnMut bound — слияние записано в
+module doc). Новые action: ClassListRemove{handle,class},
+ElementRemove{handle}, RemoveStyleProperty{handle,name}
+(«overflow»/«--zen-folder-indent» VERBATIM ride PORT),
+RemoveEventListener{target,name} (AddEventListener-брат; listener
+host-side). Швы: class_list_remove_seam, class_remove_seam,
+element_remove_seam, gradient_remove_seam,
+remove_style_property_seam, remove_event_listener_seam (BORROWED —
+port-side + 'static = host-wiring территория, Rc-collector
+прецедент). RECORDED не обслуживаются: typed-listeners
+(ScrollToTabListener,
+PasteAndSearchListener, Box/&B; remove_event_listener(&str,bool)),
+dispatch-payloads (CloseGlancePayload/Vec<String>/()-legs),
+app-домены (remove_highlight Q0479 host-wire, mark_removed —
+флаг-запись, close_detached_glance B224, detach_shader WebGL
+Shader, remove_partial data-domain, manager_remove_route
+app-manager, remove_picker_observer Q0479,
+remove_event_listeners_dispatch).
+Тесты: host_dom_facts_tests +5 = 35/35 ПЕРВЫЙ ПРОГОН (merge-пары
+x2, remove_style_property VERBATIM, remove_event_listener
+VERBATIM, END-TO-END destroy_element — BOTH merge-шва в ОДНОМ
+ElementLog + 4 nullify-стаба harness-роль; observable: порядок
+ElementRemove element-FIRST/gradient-SECOND и последовательность
+nullify-записей ПОСЛЕ removes).
+QUEUE: 0 флипов (DONE 1469); +41/-35 inventory (6 новых швов —
+все проверены поштучно + перенумерации + шапка) — легитимный
+tool-вывод; колонки НЕ менялись (осцилляций нет). md5 3e4b5c3e
+(audit x2 стабилен). Suite ожидание: 11883/0, bins 1426 (тесты в
+СУЩЕСТВУЮЩЕМ бине — нового бина нет).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —
