@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2141 rewritten-rust occurrences (1823 unique names, superset of `compare_progress.py` `Rust=1712).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2158 rewritten-rust occurrences (1836 unique names, superset of `compare_progress.py` `Rust=1725).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -202,7 +202,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | Q0545 | makeBoostActiveForDomain | DONE | src/zen/boosts/ZenBoostsManager.sys.mjs | 401 | mjs | 15 | no | yes | no | no | unknown | unit+edge+behavioral+security | medium | complex | no | - | - | rewritten-rust/src/zen/boosts/manager_ops.rs:2158 | rewritten-rust/src/zen/boosts/manager_ops.rs:2158 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | clean (mixed impls; others flagged) | FQ-audit-2026-12-07 | unknown |
 | Q0546 | toggleBoostActiveForDomain | DONE | src/zen/boosts/ZenBoostsManager.sys.mjs | 423 | mjs | 23 | no | yes | no | no | unknown | unit+edge+behavioral+security | medium | complex | no | - | - | rewritten-rust/src/zen/boosts/manager_ops.rs:2249 | rewritten-rust/src/zen/boosts/manager_ops.rs:2249 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
 | Q0547 | clearZapSelectorsForActive | DONE | src/zen/boosts/ZenBoostsManager.sys.mjs | 454 | mjs | 22 | no | no | no | no | unknown | unit+edge+behavioral+security | low | medium | no | - | - | rewritten-rust/src/zen/boosts/manager_ops.rs:1564 | rewritten-rust/src/zen/boosts/manager_ops.rs:1564 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
-| Q0548 | clear | NOT_STARTED | src/zen/boosts/ZenBoostsManager.sys.mjs | 462 | mjs | 5 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | 3 | - | - | measured | canonical-name-collision; best body-sim=0.30 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
+| Q0548 | clear | NOT_STARTED | src/zen/boosts/ZenBoostsManager.sys.mjs | 462 | mjs | 5 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | 3 | - | - | measured | canonical-name-collision; best body-sim=0.38 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q0549 | updateBoost | DONE | src/zen/boosts/ZenBoostsManager.sys.mjs | 482 | mjs | 9 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/boosts/manager_ops.rs:1122 | rewritten-rust/src/zen/boosts/manager_ops.rs:1122 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
 | Q0550 | notify | DONE | src/zen/boosts/ZenBoostsManager.sys.mjs | 495 | mjs | 3 | no | yes | no | no | unknown | unit+edge+behavioral+security | medium | complex | no | - | - | rewritten-rust/src/zen/boosts/manager_ops.rs:826 | rewritten-rust/src/zen/boosts/manager_ops.rs:826 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
 | Q0551 | saveBoostToStore | DONE | src/zen/boosts/ZenBoostsManager.sys.mjs | 504 | mjs | 8 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/boosts/manager_ops.rs:356 | rewritten-rust/src/zen/boosts/manager_ops.rs:356 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
@@ -1867,7 +1867,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | Q2210 | focus | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 43 | mjs | 4 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | 825 | - | - | measured | canonical-name-collision; best body-sim=0.42 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q2211 | isActive | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 48 | mjs | 3 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 836 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q2212 | words | DONE | src/zen/settings/sections/ZenSettingsFilter.mjs | 52 | mjs | 3 | no | no | no | no | unknown | unit+edge+behavioral+security | low | easy | yes | - | - | rewritten-rust/src/zen/settings/lib.rs:137 | rewritten-rust/src/zen/settings/lib.rs:137 | measured | test-citation; test cites this file:line and imports the name (R4) | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | unknown |
-| Q2213 | clear | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 56 | mjs | 9 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 845 | - | - | measured | canonical-name-collision; best body-sim=0.07 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
+| Q2213 | clear | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 56 | mjs | 9 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 845 | - | - | measured | canonical-name-collision; best body-sim=0.21 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q2214 | onInput | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 66 | mjs | 23 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 862 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q2215 | panes | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 90 | mjs | 5 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 840 | - | - | measured | canonical-name-miss; absence not proven | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
 | Q2216 | filter | NOT_STARTED | src/zen/settings/sections/ZenSettingsFilter.mjs | 96 | mjs | 24 | yes | no | no | no | unknown | unit+edge+behavioral+security | medium | medium | no | - | 863 | - | - | measured | canonical-name-collision; best body-sim=0.18 < 0.60; attribution unconfirmed | deps;equivalence | audit_functions.py | - | FQ-audit-2026-12-07 | - |
@@ -2883,6 +2883,23 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | schedule | schedule | rewritten-rust/src/host/clock.rs | 61 | 6 | - |
 | cancel | cancel | rewritten-rust/src/host/clock.rs | 70 | 3 | cancel |
 | advance | advance | rewritten-rust/src/host/clock.rs | 80 | 17 | - |
+| new | new | rewritten-rust/src/host/library.rs | 89 | 3 | - |
+| record_stack | record_stack | rewritten-rust/src/host/library.rs | 95 | 3 | - |
+| update_seam | update_seam | rewritten-rust/src/host/library.rs | 104 | 3 | - |
+| set_seam | set_seam | rewritten-rust/src/host/library.rs | 112 | 6 | - |
+| get_seam | get_seam | rewritten-rust/src/host/library.rs | 125 | 3 | - |
+| dispatch_seam | dispatch_seam | rewritten-rust/src/host/library.rs | 134 | 5 | - |
+| dispatches | dispatches | rewritten-rust/src/host/library.rs | 142 | 3 | - |
+| actions | actions | rewritten-rust/src/host/library.rs | 148 | 3 | actions |
+| clear | clear | rewritten-rust/src/host/library.rs | 154 | 5 | clear |
+| push_action | push_action | rewritten-rust/src/host/library.rs | 160 | 3 | - |
+| new | new | rewritten-rust/src/host/library.rs | 181 | 3 | - |
+| record_format_value | record_format_value | rewritten-rust/src/host/library.rs | 188 | 4 | - |
+| record_format_download_string | record_format_download_string | rewritten-rust/src/host/library.rs | 196 | 6 | - |
+| record_speed_format | record_speed_format | rewritten-rust/src/host/library.rs | 211 | 4 | - |
+| format_value_sync_seam | format_value_sync_seam | rewritten-rust/src/host/library.rs | 221 | 8 | - |
+| format_download_string_seam | format_download_string_seam | rewritten-rust/src/host/library.rs | 238 | 8 | - |
+| speed_format_value_seam | speed_format_value_seam | rewritten-rust/src/host/library.rs | 251 | 8 | - |
 | eq | eq | rewritten-rust/src/host/library_sections.rs | 68 | 3 | - |
 | partial_cmp | partial_cmp | rewritten-rust/src/host/library_sections.rs | 76 | 3 | - |
 | cmp | cmp | rewritten-rust/src/host/library_sections.rs | 82 | 3 | - |
@@ -5023,7 +5040,7 @@ NOT STARTED sorted by keys `module(directory under src/, alphabetical)→rewrite
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Q0660 | forEach | src/zen/boosts/ZenZapOverlayChild.sys.mjs:238 | 3 | no | no | yes | - | canonical-name-collision; best body-sim=0.23 < 0.60; attribution unconfirmed |
 | 2 | Q0539 | forEach | src/zen/boosts/ZenBoostsManager.sys.mjs:271 | 4 | no | no | yes | - | canonical-name-collision; best body-sim=0.19 < 0.60; attribution unconfirmed |
-| 3 | Q0548 | clear | src/zen/boosts/ZenBoostsManager.sys.mjs:462 | 5 | no | no | yes | - | canonical-name-collision; best body-sim=0.30 < 0.60; attribution unconfirmed |
+| 3 | Q0548 | clear | src/zen/boosts/ZenBoostsManager.sys.mjs:462 | 5 | no | no | yes | - | canonical-name-collision; best body-sim=0.38 < 0.60; attribution unconfirmed |
 | 4 | Q0608 | forEach | src/zen/boosts/ZenSelectorComponent.sys.mjs:723 | 6 | no | no | yes | - | canonical-name-collision; best body-sim=0.25 < 0.60; attribution unconfirmed |
 | 5 | Q0642 | markup | src/zen/boosts/ZenZapDissolve.sys.mjs:542 | 8 | no | no | yes | - | canonical-name-collision; best body-sim=0.11 < 0.60; attribution unconfirmed |
 | 6 | Q0570 | Promise | src/zen/boosts/ZenBoostsManager.sys.mjs:990 | 10 | no | no | yes | - | canonical-name-collision; best body-sim=0.22 < 0.60; attribution unconfirmed |
@@ -5865,7 +5882,7 @@ NOT STARTED sorted by keys `module(directory under src/, alphabetical)→rewrite
 | 842 | Q2220 | textOf | src/zen/settings/sections/ZenSettingsFilter.mjs:158 | 6 | yes | no | no | - | canonical-name-miss; absence not proven |
 | 843 | Q2204 | clearContainerDrag | src/zen/settings/sections/ZenSettingsContainers.mjs:122 | 7 | yes | no | no | - | canonical-name-miss; absence not proven |
 | 844 | Q2268 | setShortcutsMessage | src/zen/settings/sections/ZenSettingsShortcuts.mjs:240 | 7 | yes | no | no | - | canonical-name-miss; absence not proven |
-| 845 | Q2213 | clear | src/zen/settings/sections/ZenSettingsFilter.mjs:56 | 9 | yes | no | no | - | canonical-name-collision; best body-sim=0.07 < 0.60; attribution unconfirmed |
+| 845 | Q2213 | clear | src/zen/settings/sections/ZenSettingsFilter.mjs:56 | 9 | yes | no | no | - | canonical-name-collision; best body-sim=0.21 < 0.60; attribution unconfirmed |
 | 846 | Q2235 | withBrowserSync | src/zen/settings/sections/ZenSettingsGeneral.mjs:304 | 9 | yes | no | no | - | canonical-name-miss; absence not proven |
 | 847 | Q2281 | stopRecording | src/zen/settings/sections/ZenSettingsShortcuts.mjs:510 | 9 | yes | no | no | - | canonical-name-miss; absence not proven |
 | 848 | Q2203 | containerDropTarget | src/zen/settings/sections/ZenSettingsContainers.mjs:110 | 11 | yes | no | no | - | canonical-name-miss; absence not proven |

@@ -124,11 +124,12 @@ ActionRecorder::push и Q3068 Set <- migration_items.rs:211 `fn set` —
 (каскад -1/-2/-3); inference-заметки 13 (collision-ноты: clear×2 и пр.).
 В equivalence-отчёте (слой 4) эти 3 строки ЗАПИСАТЬ как host-adapter /
 coincidental-name matches — НЕ порты. Queue md5 5572684a (audit x2 стабилен).
-Backlog слоя 2 (непрерывно): library (3),
-live_folders (2), welcome/migration/little_window/common/about (по 1);
+Backlog слоя 2 (непрерывно): live_folders (2),
+welcome/migration/little_window/common/about (по 1);
 carrier-факты и BARE-флаги по модулям; clock self-reschedule-хендл
 (для time-ordered сценариев; panel-flow покрыт PanelTimer).
-Закрыто: spaces (INTEGRATION-3), library/sections (INTEGRATION-4).
+Закрыто: spaces (INTEGRATION-3), library/sections (INTEGRATION-4),
+library (INTEGRATION-5).
 
 Слой 2 семья LIBRARY/SECTIONS (2026-12-21, INTEGRATION-4, непрерывный режим /goal):
 `src/host/library_sections.rs` — 17 `&dyn Fn` швов в 5 файлах секций
@@ -165,6 +166,43 @@ list-маркера (-, +, *, digit+) после отступа.
 QUEUE: новых флипов НЕТ (DONE остаётся 1469); атрибуция Q2960 сменилась
 spaces.rs:322 -> library_sections.rs:129 (два fn push — walk-order; обе —
 coincidental-кандидаты, записаны выше). md5 7a1a29c2 (audit x2 стабилен).
+
+Слой 2 семья LIBRARY (2026-12-21, INTEGRATION-5, непрерывный режим /goal):
+`src/host/library.rs` — 13 `&dyn Fn` швов в 3 top-level файлах (каталог
+§2: widget.rs 9, zen_library_utils.rs 3, media_preview.rs 1);
+FACT-RESOLVER-паттерн (прецеденты семей 3-4):
+- A. `WidgetAmbient` — host-амбиент виджета (widget.rs): живой `stacks`
+  registry Map (set-запись Q1128 on_created + get-lookup Q1130/Q1131
+  attach/detach; miss -> None — `?.` optional-chain ЕСТЬ истинная
+  ambient-семантика (no-op на недостающем ключе), НЕ упрощение) +
+  счётчик `#update`-члена (4 update-шва: Q1490 :83, Q1491 :441,
+  batch-ended :664, on_download_added :717 — счётчик = последовательность,
+  B177 D2-прецедент) + лог dispatch-действий (Set/Dispatch — attach и
+  detach ДЕЙСТВИЯ не различают: порт решает, рекордер логирует вызов —
+  порядок = наблюдаемое);
+- B. `FormatFacts` — l10n-резолверы (zen_library_utils.rs): Q1104
+  download_string (opaque-handle ключ DownloadStringArgs(u64) — порт
+  членов НЕ читает, B350-прецедент), Q1451 join_download_status
+  DEDICATED separator-шов (id + start/end СТРОКИ-ключ;
+  "downloads-status-separator" rides порт VERBATIM), Q1458 speed_text
+  ((rate, unit)-pair ключ; "library-downloads-speed"); неизвестный вход
+  -> "" (RECORDED — l10n-пропуск = trace gap);
+- C. media_preview.rs `relative_date` :188 — ТА ЖЕ форма шва, что
+  DateFacts.relative_day_format семьи 4 ((f64, unit) -> String, "day"/
+  "week" inline-юниты, b379 R-пины) — CROSS-FAMILY reuse DateFacts
+  (факт-домен идентичен, трассы различаются).
+Тесты: host_library_tests 14 (witness-пины: Q1490 делегирование,
+Q1128 регистрация + live-table (get HITS), Q1130/Q1131 hit/miss ?.,
+BE1-BE6 both-flips + D1, Q1491 P4 splice/length-guard/unconditional,
+DA6-DA10 little-window guard + loaded-gate + update LAST, Q1104 handle-
+ноги, Q1451 J1-J7 (filter/J5-whitespace/J4-None/J2-zero-calls),
+Q1458 S2-S6 (guard ДО швов, NaN double-negation, 0.5 passes, convert
+ONCE), b379 R7/R10/R11 (day/week ноги, >= 7 на ABS, второй round)).
+Clippy-фикс: doc_lazy_continuation x24 — строка 21 mod-doc начиналась
+с «+ » после отступа (тот же урок INTEGRATION-4); baseline 192 сохранён.
+QUEUE: 0 флипов (DONE 1469); Q0548/Q2213 («clear») body-sim
+0.30->0.38 / 0.07->0.21 — появился WidgetAmbient::clear-кандидат, обе
+< 0.60 (NS целы, attribution unconfirmed). md5 d8620b8e (audit x2 стабилен).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

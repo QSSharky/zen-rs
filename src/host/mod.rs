@@ -22,10 +22,12 @@
 //! ZenGradientGenerator fact-resolvers + action recorder + panel
 //! timer (`spaces` — family 3, INTEGRATION-3), the library-sections
 //! dispatch recorder + date/download fact resolvers
-//! (`library_sections` — family 4, INTEGRATION-4), and the
-//! carrier/BARE fact extraction from trace JSON values.
+//! (`library_sections` — family 4, INTEGRATION-4), the widget
+//! ambient + l10n format facts (`library` — family 5, INTEGRATION-5),
+//! and the carrier/BARE fact extraction from trace JSON values.
 
 pub mod clock;
+pub mod library;
 pub mod library_sections;
 pub mod migration_items;
 pub mod spaces;
