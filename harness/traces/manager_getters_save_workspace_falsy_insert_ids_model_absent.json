@@ -1,0 +1,40 @@
+{
+  "scenario": "manager_getters_save_workspace_falsy_insert_ids_model_absent",
+  "port": "manager_getters_save_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1472-1500 (Q2699 — the guard-first leg (private → NO mutation, NO propagate — P1); the falsy gate on the insert ids (None AND «» both model absent — P7); the FOUR-branch priority: REPLACE-in-place FIRST, then insert-BEFORE, then insert-AFTER at after+1, then push; the propagate seam LAST, exactly once); the FALSY insert ids («» x2): the gate treats BOTH as absent (P7) → the uuid-absent path PUSHES",
+  "facts": {},
+  "call": {
+    "workspaces": [
+      [
+        "ws-1",
+        100
+      ]
+    ],
+    "workspace_data": {
+      "uuid": "ws-2",
+      "entry": 200
+    },
+    "insert_after_id": "",
+    "insert_before_id": "",
+    "private_window_or_disabled": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "propagate_workspace_data"
+    ],
+    "field_final": {
+      "value": [
+        [
+          "ws-1",
+          100
+        ],
+        [
+          "ws-2",
+          200
+        ]
+      ]
+    }
+  }
+}

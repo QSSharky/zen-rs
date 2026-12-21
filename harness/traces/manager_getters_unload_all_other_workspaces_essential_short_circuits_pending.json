@@ -1,0 +1,37 @@
+{
+  "scenario": "manager_getters_unload_all_other_workspaces_essential_short_circuits_pending",
+  "port": "manager_getters_unload_all_other_workspaces",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1798-1810 (Q2716 — the MIRROR «!==» leg over the SAME 3 negative attributes VERBATIM → the UNCONDITIONAL FFI call — NO early return: the empty list STILL calls (O3 — the W4 contrast); NO log leg); the OTHER-workspace ESSENTIAL tab: the mirror first leg PASSES (ws-2 !== ws-1), empty false, essential TRUE → the chain stops — the pending read NEVER runs (O6); the empty list STILL calls the seam (O3)",
+  "facts": {},
+  "call": {
+    "all_stored_tabs": [
+      11
+    ],
+    "workspace_id": "ws-1",
+    "ws_answers": {
+      "11": "ws-2"
+    },
+    "attr_answers": [
+      [
+        11,
+        "zen-empty-tab",
+        false
+      ],
+      [
+        11,
+        "zen-essential",
+        true
+      ]
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_attribute:11:zen-workspace-id",
+      "has_attribute:11:zen-empty-tab",
+      "has_attribute:11:zen-essential",
+      "explicit_unload_tabs:[]"
+    ]
+  }
+}

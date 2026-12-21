@@ -3385,10 +3385,51 @@ P13) в doc-комментариях портов. Съёт: 11970/0 — дел�
 86.29% (2291 из 2655; плюс 4 имени wires слайса). Очередь:
 DONE 1469 / NOT_STARTED 1364 — флипов ноль.
 
-Дальше — INTEGRATION-68: слайс 9 семьи ZenSpaceManager
-(lifecycle воркспейсов manager_getters.rs: unload_workspace /
-unload_all_other_workspaces / delete_workspace_owned_tabs /
-save_workspace).
+Слой 4 — слайс manager_getters 9 (2026-12-21, INTEGRATION-68):
+кластер Q2699/Q2714/Q2715/Q2716 семьи ZenSpaceManager.mjs
+(lifecycle воркспейсов) — ЧЕТЫРЕ порта (delete_workspace_owned_tabs /
+unload_workspace / unload_all_other_workspaces / save_workspace;
+:1765-1776, :1777-1797, :1798-1810, :1472-1500); хвост семьи
+(23 порта: element-генерация / прочие) — покроют последующие
+слайсы. Wirings-файл spaces.rs (MANAGER-GETTERS слайс 9);
+двадцать семь трасс hand-fixture; бин 864->891;
+dispatch-арм 310.
+
+СРЕЗ: delete_workspace_owned_tabs x8 — «&&»-цепь замыкается
+на операнде (P2: чужой workspace гасит ОБА hasAttribute-чтения
+и group-чтение; P4: essential гасит cond3); «===» строгий —
+None никогда не равен id (P3); пустой таб с group остаётся
+(P6), без group исключается (P5); removeTabs срабатывает
+РОВНО ОДИН раз БЕЗУСЛОВНО (P9/P15); литерал опций на хосте
+(P1b) + unload_workspace x6 — ранний выход при пустом
+отфильтрованном списке (W4: ни лога, ни FFI); лог-делегация
+внутренняя (порт Q2635 — гейт can_debug внутри порта) +
+unload_all_other_workspaces x5 — зеркало «!==» (O1: таб без
+атрибута проходит); FFI БЕЗУСЛОВНО (O3 — контраст W4); лог-ног
+нет + save_workspace x8 — охранная проверка ПЕРВАЯ (P1:
+private — ни мутации, ни propagate); falsy-гейт insert-ид
+(P7: None и «» — оба «отсутствуют»); приоритет четырёх ветвей
+(P6: замена сильнее insert-ид; P12: before сильнее after; P9:
+after за последним — добавление в хвост); propagate последний
+и РОВНО ОДИН раз (P10).
+
+Наблюдаемое: результат (null у void-портов; field_final —
+список пар [[uuid, entry], ...] у save) + legs (get / has-ноги
+несут хендл таба И VERBATIM-имя атрибута — порядок ног пинит
+замыкание «&&»; remove / explicit-unload-ноги — скобочная
+форма отфильтрованного среза; console_debug-нога — тело лога
+через «|»-join; propagate-нога без аргументов). Свидетели:
+серии проб (пины W/O/X и P) в doc-комментариях портов.
+УРОК 34 (кандидат): BTreeMap из трёхкомпонентного кортежа —
+E0277 (нужна пара ((K1, K2), V)) — map-шаг перед collect.
+Съёт: 11970/0 — дельта к b67 нулевая; бинов 1432 — без
+движений. cp — новый замер 86.44% (2295 из 2655; плюс четыре
+имени wires слайса). Очередь: DONE 1469 / NOT_STARTED 1364 —
+движений статусов ноль.
+
+Дальше — INTEGRATION-69: слайс 10 семьи ZenSpaceManager
+(element-генерация manager_getters.rs: create_workspace_element /
+create_workspace_tabs_section / handle_initial_tab).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

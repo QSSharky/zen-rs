@@ -3401,6 +3401,270 @@ pub(in crate::host::equivalence) fn wire_manager_getters_all_pinned_containers(
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 9 (INTEGRATION-68):
+// --- the lifecycle cluster of the ZenSpaceManager.mjs family —
+// --- Q2714 deleteWorkspaceOwnedTabs + Q2715 unloadWorkspace +
+// --- Q2716 unloadAllOtherWorkspaces + Q2699 saveWorkspace. The
+// --- slices 10+ stay for the family tail (the remaining ports). ---
+
+/// The Q2714 deleteWorkspaceOwnedTabs wiring — the owned-tab
+/// remover: per tab the VERBATIM attribute chain (the get / has
+/// legs carry the tab handle AND the VERBATIM attribute name —
+/// the && short-circuit per operand pins the leg sequence — the
+/// P2/P4 witnesses); the remove seam fires EXACTLY ONCE,
+/// UNCONDITIONALLY — the empty filtered list still rides (the
+/// bracket form; the options literal closeWindowWithLastTab:
+/// false lives HOST-side — probe P1b). NO return (D2). Result:
+/// null.
+pub(in crate::host::equivalence) fn wire_manager_getters_delete_workspace_owned_tabs(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tabs: Vec<u64> = serde_json::from_value(spec.call["all_stored_tabs"].clone())
+        .expect("the delete_workspace_owned_tabs traces carry the tab table");
+    let workspace_id: String = serde_json::from_value(spec.call["workspace_id"].clone())
+        .expect("the delete_workspace_owned_tabs traces carry the workspace id");
+    let ws_answers: std::collections::BTreeMap<u64, Option<String>> =
+        serde_json::from_value(spec.call["ws_answers"].clone())
+            .expect("the delete_workspace_owned_tabs traces carry the workspace answer table");
+    let attr_answers: std::collections::BTreeMap<(u64, String), bool> =
+        serde_json::from_value::<Vec<(u64, String, bool)>>(spec.call["attr_answers"].clone())
+            .expect("the delete_workspace_owned_tabs traces carry the attribute table")
+            .into_iter()
+            .map(|(tab, name, value)| ((tab, name), value))
+            .collect();
+    let group_answers: std::collections::BTreeMap<u64, bool> =
+        serde_json::from_value::<Vec<(u64, bool)>>(spec.call["group_answers"].clone())
+            .expect("the delete_workspace_owned_tabs traces carry the group table")
+            .into_iter()
+            .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::delete_workspace_owned_tabs(
+        &tabs,
+        &workspace_id,
+        |tab, name| {
+            legs.borrow_mut()
+                .push(format!("get_attribute:{tab}:{name}"));
+            ws_answers.get(&tab).cloned().flatten()
+        },
+        |tab, name| {
+            legs.borrow_mut()
+                .push(format!("has_attribute:{tab}:{name}"));
+            *attr_answers
+                .get(&(tab, name.to_string()))
+                .expect("the attribute table covers every read the port makes")
+        },
+        |tab| {
+            legs.borrow_mut().push(format!("has_group:{tab}"));
+            *group_answers
+                .get(&tab)
+                .expect("the group table covers every read the port makes")
+        },
+        |slice| {
+            legs.borrow_mut().push(format!(
+                "remove_tabs:[{}]",
+                slice
+                    .iter()
+                    .map(|handle| handle.to_string())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2715 unloadWorkspace wiring — the workspace-tab unloader:
+/// the MIRROR «===» filter over the 3 negative VERBATIM attributes
+/// (the leg order pins the &&-chain — W6); the EARLY return on an
+/// empty filtered list (W4 — the ABSENCE of the log and FFI legs
+/// IS the witness); the log delegation rides the Q2635 log port
+/// (the console leg carries the payload joined by «|» — the
+/// can_debug gate lives IN the port); the explicitUnloadTabs leg
+/// carries the bracket form of the survivor slice. NO return (D2).
+/// Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_unload_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tabs: Vec<u64> = serde_json::from_value(spec.call["all_stored_tabs"].clone())
+        .expect("the unload_workspace traces carry the tab table");
+    let workspace_id: String = serde_json::from_value(spec.call["workspace_id"].clone())
+        .expect("the unload_workspace traces carry the workspace id");
+    let ws_answers: std::collections::BTreeMap<u64, Option<String>> =
+        serde_json::from_value(spec.call["ws_answers"].clone())
+            .expect("the unload_workspace traces carry the workspace answer table");
+    let attr_answers: std::collections::BTreeMap<(u64, String), bool> =
+        serde_json::from_value::<Vec<(u64, String, bool)>>(spec.call["attr_answers"].clone())
+            .expect("the unload_workspace traces carry the attribute table")
+            .into_iter()
+            .map(|(tab, name, value)| ((tab, name), value))
+            .collect();
+    let can_debug: bool = serde_json::from_value(spec.call["can_debug"].clone())
+        .expect("the unload_workspace traces carry the debug fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::unload_workspace(
+        &tabs,
+        &workspace_id,
+        |tab, name| {
+            legs.borrow_mut()
+                .push(format!("get_attribute:{tab}:{name}"));
+            ws_answers.get(&tab).cloned().flatten()
+        },
+        |tab, name| {
+            legs.borrow_mut()
+                .push(format!("has_attribute:{tab}:{name}"));
+            *attr_answers
+                .get(&(tab, name.to_string()))
+                .expect("the attribute table covers every read the port makes")
+        },
+        |slice| {
+            legs.borrow_mut().push(format!(
+                "explicit_unload_tabs:[{}]",
+                slice
+                    .iter()
+                    .map(|handle| handle.to_string())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ));
+        },
+        can_debug,
+        |payload| {
+            legs.borrow_mut()
+                .push(format!("console_debug:{}", payload.join("|")));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2716 unloadAllOtherWorkspaces wiring — the OTHER-workspaces
+/// unloader: the MIRROR «!==» filter (the attribute-less tab PASSES
+/// — probe O1; the leg order pins the &&-chain — O6); the FFI call
+/// is UNCONDITIONAL — the empty list still rides (O3 — the W4
+/// contrast: the leg IS the witness); NO log leg. NO return (D2).
+/// Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_unload_all_other_workspaces(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tabs: Vec<u64> = serde_json::from_value(spec.call["all_stored_tabs"].clone())
+        .expect("the unload_all_other_workspaces traces carry the tab table");
+    let workspace_id: String = serde_json::from_value(spec.call["workspace_id"].clone())
+        .expect("the unload_all_other_workspaces traces carry the workspace id");
+    let ws_answers: std::collections::BTreeMap<u64, Option<String>> =
+        serde_json::from_value(spec.call["ws_answers"].clone())
+            .expect("the unload_all_other_workspaces traces carry the workspace answer table");
+    let attr_answers: std::collections::BTreeMap<(u64, String), bool> =
+        serde_json::from_value::<Vec<(u64, String, bool)>>(spec.call["attr_answers"].clone())
+            .expect("the unload_all_other_workspaces traces carry the attribute table")
+            .into_iter()
+            .map(|(tab, name, value)| ((tab, name), value))
+            .collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::unload_all_other_workspaces(
+        &tabs,
+        &workspace_id,
+        |tab, name| {
+            legs.borrow_mut()
+                .push(format!("get_attribute:{tab}:{name}"));
+            ws_answers.get(&tab).cloned().flatten()
+        },
+        |tab, name| {
+            legs.borrow_mut()
+                .push(format!("has_attribute:{tab}:{name}"));
+            *attr_answers
+                .get(&(tab, name.to_string()))
+                .expect("the attribute table covers every read the port makes")
+        },
+        |slice| {
+            legs.borrow_mut().push(format!(
+                "explicit_unload_tabs:[{}]",
+                slice
+                    .iter()
+                    .map(|handle| handle.to_string())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The local workspace-cache entry pair — the Q2699 save_workspace
+/// carrier (the B380/B383 precedent: the entry is OPAQUE to the
+/// port; the wire picks the concrete u64 instantiation — the
+/// fixture typo guard: a missing key is an ERROR).
+#[derive(serde::Deserialize)]
+struct WorkspaceEntryPair {
+    uuid: String,
+    entry: u64,
+}
+
+/// The Q2699 saveWorkspace wiring — the workspace-cache save with
+/// insert-position options: the GUARD-FIRST leg (private → NO
+/// mutation, NO propagate — P1; the ABSENT propagate leg IS the
+/// witness); the falsy gate on the insert ids (None AND the empty
+/// string both model absent — P7); the FOUR-branch priority
+/// (REPLACE-in-place FIRST, then insert-BEFORE, then insert-AFTER
+/// at after+1, then push — P6/P9/P12). The observables: the result
+/// (null — the port is void) + the FINAL caller-owned cache (the
+/// field_final wrapper — the invalidate Q2497 precedent; the value
+/// shape: the [[uuid, entry], ...] pair list) + the propagate leg
+/// (fires exactly once, only when the guard passed — P10). Result:
+/// null.
+pub(in crate::host::equivalence) fn wire_manager_getters_save_workspace(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace_data: WorkspaceEntryPair =
+        serde_json::from_value(spec.call["workspace_data"].clone())
+            .expect("the save_workspace traces carry the workspace data pair");
+    let insert_after_id: Option<String> =
+        serde_json::from_value(spec.call["insert_after_id"].clone())
+            .expect("the save_workspace traces carry the insert-after id (null = absent)");
+    let insert_before_id: Option<String> =
+        serde_json::from_value(spec.call["insert_before_id"].clone())
+            .expect("the save_workspace traces carry the insert-before id (null = absent)");
+    let private_window_or_disabled: bool =
+        serde_json::from_value(spec.call["private_window_or_disabled"].clone())
+            .expect("the save_workspace traces carry the private guard fact");
+    let mut workspaces: Vec<(String, u64)> =
+        serde_json::from_value(spec.call["workspaces"].clone())
+            .expect("the save_workspace traces carry the workspace cache");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::save_workspace(
+        (workspace_data.uuid, workspace_data.entry),
+        insert_after_id.as_deref(),
+        insert_before_id.as_deref(),
+        private_window_or_disabled,
+        &mut workspaces,
+        || {
+            legs.borrow_mut()
+                .push(String::from("propagate_workspace_data"));
+        },
+    );
+    let actual = Value::Array(
+        workspaces
+            .iter()
+            .map(|(uuid, entry)| serde_json::json!([uuid, entry]))
+            .collect(),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        field_final_delta(spec.expected.field_final.as_ref(), actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};

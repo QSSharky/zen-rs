@@ -1,0 +1,44 @@
+{
+  "scenario": "manager_getters_save_workspace_replace_beats_insert_ids",
+  "port": "manager_getters_save_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1472-1500 (Q2699 — the guard-first leg (private → NO mutation, NO propagate — P1); the falsy gate on the insert ids (None AND «» both model absent — P7); the FOUR-branch priority: REPLACE-in-place FIRST, then insert-BEFORE, then insert-AFTER at after+1, then push; the propagate seam LAST, exactly once); the uuid FOUND with the insert ids present: the index leg is the FIRST branch — REPLACE beats BOTH insert ids (P6)",
+  "facts": {},
+  "call": {
+    "workspaces": [
+      [
+        "ws-1",
+        100
+      ],
+      [
+        "ws-2",
+        200
+      ]
+    ],
+    "workspace_data": {
+      "uuid": "ws-1",
+      "entry": 111
+    },
+    "insert_after_id": null,
+    "insert_before_id": "ws-2",
+    "private_window_or_disabled": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "propagate_workspace_data"
+    ],
+    "field_final": {
+      "value": [
+        [
+          "ws-1",
+          111
+        ],
+        [
+          "ws-2",
+          200
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "scenario": "manager_getters_unload_all_other_workspaces_own_workspace_tab_dropped_unconditional_call",
+  "port": "manager_getters_unload_all_other_workspaces",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1798-1810 (Q2716 — the MIRROR «!==» leg over the SAME 3 negative attributes VERBATIM → the UNCONDITIONAL FFI call — NO early return: the empty list STILL calls (O3 — the W4 contrast); NO log leg); the OWN-workspace tab: the mirror first leg FAILS (ws-1 !== ws-1 is false) → ONE leg then the UNCONDITIONAL empty call (O3 — the W4 contrast: NO early return here)",
+  "facts": {},
+  "call": {
+    "all_stored_tabs": [
+      11
+    ],
+    "workspace_id": "ws-1",
+    "ws_answers": {
+      "11": "ws-1"
+    },
+    "attr_answers": []
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_attribute:11:zen-workspace-id",
+      "explicit_unload_tabs:[]"
+    ]
+  }
+}

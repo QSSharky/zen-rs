@@ -1,0 +1,44 @@
+{
+  "scenario": "manager_getters_delete_workspace_owned_tabs_empty_tab_with_group_kept",
+  "port": "manager_getters_delete_workspace_owned_tabs",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1765-1776 (Q2714 — the owned-tab filter: «zen-workspace-id» === STRICT && !«zen-essential» && !(!«zen-empty-tab» && !group); the removeTabs call EXACTLY ONCE, UNCONDITIONAL; the options literal host-side — P1b; the EMPTY tab WITH a group: cond3 «true && !true» = false → the tab is KEPT (P6); the group leg pins the read",
+  "facts": {},
+  "call": {
+    "all_stored_tabs": [
+      11
+    ],
+    "workspace_id": "ws-1",
+    "ws_answers": {
+      "11": "ws-1"
+    },
+    "attr_answers": [
+      [
+        11,
+        "zen-essential",
+        false
+      ],
+      [
+        11,
+        "zen-empty-tab",
+        true
+      ]
+    ],
+    "group_answers": [
+      [
+        11,
+        true
+      ]
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_attribute:11:zen-workspace-id",
+      "has_attribute:11:zen-essential",
+      "has_attribute:11:zen-empty-tab",
+      "has_group:11",
+      "remove_tabs:[11]"
+    ]
+  }
+}

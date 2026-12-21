@@ -363,7 +363,19 @@ fn recorded_traces_all_match() {
     // legs carry the element handle; the update leg carries the
     // uuid AND the indicator (or «null»); the expected side is
     // verified against the ZenSpaceManager.mjs bodies and the
-    // port mirrors) + the oracle
+    // port mirrors) + the
+    // INTEGRATION-68 manager-getters fixture legs x27 —
+    // the ZenSpaceManager.mjs lifecycle cluster
+    // (delete_workspace_owned_tabs x8 + unload_workspace x6 +
+    // unload_all_other_workspaces x5 + save_workspace x8 — the
+    // get / has legs carry the tab handle AND the VERBATIM
+    // attribute name (the && short-circuit pins the sequence);
+    // the remove / explicit-unload legs carry the bracket form of
+    // the filtered slice; the console_debug leg carries the log
+    // payload joined by «|»; the save traces observe the
+    // caller-owned cache through the field_final wrapper + the
+    // propagate leg; the expected side is verified against the
+    // ZenSpaceManager.mjs bodies and the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -386,8 +398,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        864,
-        "the recorded slice covers eight hundred sixty-four scenarios"
+        891,
+        "the recorded slice covers eight hundred ninety-one scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -410,7 +422,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 864; divergence 0; unsupported 0; total 864"),
+        report.contains("summary: match 891; divergence 0; unsupported 0; total 891"),
         "the summary counts: {report}"
     );
     for spec in &specs {

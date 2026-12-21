@@ -117,9 +117,9 @@ use wirings::{
     wire_manager_getters_can_collect_session_restore_fragments,
     wire_manager_getters_cancel_swipe_animation, wire_manager_getters_change_to_empty_tab,
     wire_manager_getters_change_workspace_with_id, wire_manager_getters_current_window_is_syncing,
-    wire_manager_getters_find_tab_to_blur, wire_manager_getters_finish_switch_animations,
-    wire_manager_getters_fix_ctrl_tab_behavior, wire_manager_getters_fix_indicators_names,
-    wire_manager_getters_get_active_workspace,
+    wire_manager_getters_delete_workspace_owned_tabs, wire_manager_getters_find_tab_to_blur,
+    wire_manager_getters_finish_switch_animations, wire_manager_getters_fix_ctrl_tab_behavior,
+    wire_manager_getters_fix_indicators_names, wire_manager_getters_get_active_workspace,
     wire_manager_getters_get_current_essentials_container,
     wire_manager_getters_get_current_space_container_id, wire_manager_getters_get_folder_root,
     wire_manager_getters_get_session_restore_fragment, wire_manager_getters_get_workspace_from_id,
@@ -133,13 +133,14 @@ use wirings::{
     wire_manager_getters_move_tab_to_workspace, wire_manager_getters_observer_function,
     wire_manager_getters_pinned_tab_count, wire_manager_getters_pinned_tabs_container,
     wire_manager_getters_private_window_or_disabled,
-    wire_manager_getters_resolve_workspace_from_clistring,
+    wire_manager_getters_resolve_workspace_from_clistring, wire_manager_getters_save_workspace,
     wire_manager_getters_session_restore_anchor, wire_manager_getters_session_restore_container,
     wire_manager_getters_set_animating_background, wire_manager_getters_settle_adopted_tabs,
     wire_manager_getters_should_animate_essentials, wire_manager_getters_should_change_to_tab,
     wire_manager_getters_should_close_window, wire_manager_getters_should_show_containers,
     wire_manager_getters_space_container_id, wire_manager_getters_tabbox_children,
     wire_manager_getters_tabbox_children_without_empty,
+    wire_manager_getters_unload_all_other_workspaces, wire_manager_getters_unload_workspace,
     wire_manager_getters_update_all_tabs_containers, wire_manager_getters_workspace_element,
     wire_manager_getters_workspace_enabled, wire_manager_getters_workspace_has_icon,
     wire_media_enable, wire_media_enabled, wire_media_filter_groups,
@@ -562,6 +563,14 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         }
         "manager_getters_fix_indicators_names" => wire_manager_getters_fix_indicators_names(spec),
         "manager_getters_all_pinned_containers" => wire_manager_getters_all_pinned_containers(spec),
+        "manager_getters_delete_workspace_owned_tabs" => {
+            wire_manager_getters_delete_workspace_owned_tabs(spec)
+        }
+        "manager_getters_unload_workspace" => wire_manager_getters_unload_workspace(spec),
+        "manager_getters_unload_all_other_workspaces" => {
+            wire_manager_getters_unload_all_other_workspaces(spec)
+        }
+        "manager_getters_save_workspace" => wire_manager_getters_save_workspace(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

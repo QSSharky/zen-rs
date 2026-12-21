@@ -1693,6 +1693,49 @@ uuid и индикатор). Маршрут: hand-fixture; свидетели �
 
 Тринадцать трасс — все hand-fixture; бин 851->864.
 
+## Срез 42 (INTEGRATION-68): manager_getters — слайс 9 семьи ZenSpaceManager.mjs (lifecycle воркспейсов, кластер Q2699/Q2714/Q2715/Q2716)
+
+Кластер жизненного цикла слайса 9 — Q2714
+deleteWorkspaceOwnedTabs (:1765-1776), Q2715 unloadWorkspace
+(:1777-1797), Q2716 unloadAllOtherWorkspaces (:1798-1810) и
+Q2699 saveWorkspace (:1472-1500). Дальнейший хвост семьи
+закроют слайсы 10 и последующие.
+
+Квирки записаны (НЕ починены): delete_workspace_owned_tabs —
+«&&»-цепь замыкается на операнде (P2: чужой workspace
+пропускает ОБА hasAttribute-чтения и group-чтение; P4:
+essential гасит cond3); «===» строгий — None никогда не
+равен идентификатору (P3); пустой таб с group остаётся (P6),
+без group исключается (P5); непустой таб до group-чтения не
+доходит (P7); removeTabs срабатывает РОВНО ОДИН раз
+БЕЗУСЛОВНО (P9/P15); литерал опций живёт на хосте (P1b).
+unload_workspace — ранний выход при пустом отфильтрованном
+списке (W4: ни лога, ни FFI-ноги); лог-делегация внутренняя
+(порт Q2635 — гейт can_debug внутри порта).
+unload_all_other_workspaces — зеркальный «!==» (O1: таб без
+атрибута проходит фильтр); FFI-шов БЕЗУСЛОВЕН (O3 — контраст
+с W4); лог-ног нет. save_workspace — охранная проверка
+ПЕРВАЯ (P1: private — ни мутации, ни propagate); falsy-гейт
+insert-идентификаторов (P7: None и пустая строка — оба
+«отсутствуют»); приоритет четырёх ветвей (P6: замена
+сильнее insert-ид; P12: before сильнее after; P9: after за
+последним равен добавлению в хвост); propagate последний и
+РОВНО ОДИН раз (P10); состояние кэша наблюдается через
+field_final-обёртку.
+
+Наблюдаемое: результат (null у void-портов; field_final —
+список пар [[uuid, entry], ...] у save_workspace) + legs
+(get- и has-ноги несут хендл таба И VERBATIM-имя атрибута —
+последовательность ног пинит замыкание «&&»; remove- и
+explicit-unload-ноги — скобочная форма отфильтрованного
+среза; console_debug-нога — тело лога через «|»-join;
+propagate-нога без аргументов). Маршрут: hand-fixture;
+свидетели — серии проб (пины W/O/X и P) в doc-комментариях
+портов; целевой прогон ПЕРЕД документами — ноль расхождений
+(дисциплина b49): 891/891 match (2/2).
+
+Двадцать семь трасс — все hand-fixture; бин 864->891.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1838,6 +1881,14 @@ uuid и индикатор). Маршрут: hand-fixture; свидетели �
 | manager_getters_current_window_is_syncing_flag_unsynced | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_private | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_unsynced_attr | manager_getters_current_window_is_syncing | hand-fixture | match |
+| manager_getters_delete_workspace_owned_tabs_empty_input_unconditional_call | manager_getters_delete_workspace_owned_tabs | hand-fixture | match |
+| manager_getters_delete_workspace_owned_tabs_empty_tab_with_group_kept | manager_getters_delete_workspace_owned_tabs | hand-fixture | match |
+| manager_getters_delete_workspace_owned_tabs_empty_tab_without_group_excluded | manager_getters_delete_workspace_owned_tabs | hand-fixture | match |
+| manager_getters_delete_workspace_owned_tabs_essential_skips_empty_read | manager_getters_delete_workspace_owned_tabs | hand-fixture | match |
+| manager_getters_delete_workspace_owned_tabs_iteration_order_pinned | manager_getters_delete_workspace_owned_tabs | hand-fixture | match |
+| manager_getters_delete_workspace_owned_tabs_keeps_regular_tab | manager_getters_delete_workspace_owned_tabs | hand-fixture | match |
+| manager_getters_delete_workspace_owned_tabs_missing_attribute_never_matches | manager_getters_delete_workspace_owned_tabs | hand-fixture | match |
+| manager_getters_delete_workspace_owned_tabs_workspace_mismatch_skips_attribute_reads | manager_getters_delete_workspace_owned_tabs | hand-fixture | match |
 | manager_getters_find_tab_to_blur_absent_tab_with_empty | manager_getters_find_tab_to_blur | hand-fixture | match |
 | manager_getters_find_tab_to_blur_absent_tab_without_empty | manager_getters_find_tab_to_blur | hand-fixture | match |
 | manager_getters_find_tab_to_blur_should_change_false | manager_getters_find_tab_to_blur | hand-fixture | match |
@@ -1917,6 +1968,14 @@ uuid и индикатор). Маршрут: hand-fixture; свидетели �
 | manager_getters_resolve_workspace_from_clistring_nameless_uuid_leg | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
 | manager_getters_resolve_workspace_from_clistring_no_match | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
 | manager_getters_resolve_workspace_from_clistring_uuid_strict | manager_getters_resolve_workspace_from_clistring | hand-fixture | match |
+| manager_getters_save_workspace_falsy_insert_ids_model_absent | manager_getters_save_workspace | hand-fixture | match |
+| manager_getters_save_workspace_guard_skips_mutation_and_propagate | manager_getters_save_workspace | hand-fixture | match |
+| manager_getters_save_workspace_insert_after_last_appends | manager_getters_save_workspace | hand-fixture | match |
+| manager_getters_save_workspace_insert_before_beats_insert_after | manager_getters_save_workspace | hand-fixture | match |
+| manager_getters_save_workspace_insert_before_found_index | manager_getters_save_workspace | hand-fixture | match |
+| manager_getters_save_workspace_push_when_no_ids | manager_getters_save_workspace | hand-fixture | match |
+| manager_getters_save_workspace_replace_beats_insert_ids | manager_getters_save_workspace | hand-fixture | match |
+| manager_getters_save_workspace_replace_in_place | manager_getters_save_workspace | hand-fixture | match |
 | manager_getters_session_restore_anchor_empty_container | manager_getters_session_restore_anchor | hand-fixture | match |
 | manager_getters_session_restore_anchor_essentials_null | manager_getters_session_restore_anchor | hand-fixture | match |
 | manager_getters_session_restore_anchor_normal_first_child | manager_getters_session_restore_anchor | hand-fixture | match |
@@ -1959,6 +2018,17 @@ uuid и индикатор). Маршрут: hand-fixture; свидетели �
 | manager_getters_tabbox_children_null_strip | manager_getters_tabbox_children | hand-fixture | match |
 | manager_getters_tabbox_children_without_empty_empty | manager_getters_tabbox_children_without_empty | hand-fixture | match |
 | manager_getters_tabbox_children_without_empty_mixed | manager_getters_tabbox_children_without_empty | hand-fixture | match |
+| manager_getters_unload_all_other_workspaces_empty_input_still_calls | manager_getters_unload_all_other_workspaces | hand-fixture | match |
+| manager_getters_unload_all_other_workspaces_essential_short_circuits_pending | manager_getters_unload_all_other_workspaces | hand-fixture | match |
+| manager_getters_unload_all_other_workspaces_missing_attribute_passes_mirror | manager_getters_unload_all_other_workspaces | hand-fixture | match |
+| manager_getters_unload_all_other_workspaces_other_workspace_tab_kept | manager_getters_unload_all_other_workspaces | hand-fixture | match |
+| manager_getters_unload_all_other_workspaces_own_workspace_tab_dropped_unconditional_call | manager_getters_unload_all_other_workspaces | hand-fixture | match |
+| manager_getters_unload_workspace_all_essential_early_return | manager_getters_unload_workspace | hand-fixture | match |
+| manager_getters_unload_workspace_can_debug_false_no_log | manager_getters_unload_workspace | hand-fixture | match |
+| manager_getters_unload_workspace_empty_tab_short_circuits_and_early_returns | manager_getters_unload_workspace | hand-fixture | match |
+| manager_getters_unload_workspace_logs_and_unloads_with_debug | manager_getters_unload_workspace | hand-fixture | match |
+| manager_getters_unload_workspace_mixed_drops_empty_keeps_regular | manager_getters_unload_workspace | hand-fixture | match |
+| manager_getters_unload_workspace_pending_drops_with_full_chain | manager_getters_unload_workspace | hand-fixture | match |
 | manager_getters_update_all_tabs_containers_animated | manager_getters_update_all_tabs_containers | hand-fixture | match |
 | manager_getters_update_all_tabs_containers_empty_plain | manager_getters_update_all_tabs_containers | hand-fixture | match |
 | manager_getters_workspace_element_object_uuid | manager_getters_workspace_element | hand-fixture | match |
@@ -2560,4 +2630,4 @@ uuid и индикатор). Маршрут: hand-fixture; свидетели �
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 864; divergence 0; unsupported 0; total 864
+summary: match 891; divergence 0; unsupported 0; total 891

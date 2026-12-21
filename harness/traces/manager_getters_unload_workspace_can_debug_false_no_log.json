@@ -1,0 +1,44 @@
+{
+  "scenario": "manager_getters_unload_workspace_can_debug_false_no_log",
+  "port": "manager_getters_unload_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1777-1797 (Q2715 — the MIRROR filter «===» over the 3 negative attributes VERBATIM (order :1783-1785) → the EARLY return on empty (W4 — NO log, NO FFI) → the log delegation «Unloading workspace» (the Q2635 log port — INTERNAL) → the explicitUnloadTabs FFI); the can_debug FALSE cell: the log delegation runs but the Q2635 gate swallows the emit — NO console leg; the FFI still fires",
+  "facts": {},
+  "call": {
+    "all_stored_tabs": [
+      11
+    ],
+    "workspace_id": "ws-1",
+    "ws_answers": {
+      "11": "ws-1"
+    },
+    "attr_answers": [
+      [
+        11,
+        "zen-empty-tab",
+        false
+      ],
+      [
+        11,
+        "zen-essential",
+        false
+      ],
+      [
+        11,
+        "pending",
+        false
+      ]
+    ],
+    "can_debug": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_attribute:11:zen-workspace-id",
+      "has_attribute:11:zen-empty-tab",
+      "has_attribute:11:zen-essential",
+      "has_attribute:11:pending",
+      "explicit_unload_tabs:[11]"
+    ]
+  }
+}

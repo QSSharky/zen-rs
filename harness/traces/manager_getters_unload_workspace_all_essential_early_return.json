@@ -1,0 +1,37 @@
+{
+  "scenario": "manager_getters_unload_workspace_all_essential_early_return",
+  "port": "manager_getters_unload_workspace",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:1777-1797 (Q2715 — the MIRROR filter «===» over the 3 negative attributes VERBATIM (order :1783-1785) → the EARLY return on empty (W4 — NO log, NO FFI) → the log delegation «Unloading workspace» (the Q2635 log port — INTERNAL) → the explicitUnloadTabs FFI); the ESSENTIAL tab: the && chain stops at essential — the pending read NEVER runs (W6) AND the filtered list is empty → the EARLY return (W4 — no log, no FFI leg)",
+  "facts": {},
+  "call": {
+    "all_stored_tabs": [
+      11
+    ],
+    "workspace_id": "ws-1",
+    "ws_answers": {
+      "11": "ws-1"
+    },
+    "attr_answers": [
+      [
+        11,
+        "zen-empty-tab",
+        false
+      ],
+      [
+        11,
+        "zen-essential",
+        true
+      ]
+    ],
+    "can_debug": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_attribute:11:zen-workspace-id",
+      "has_attribute:11:zen-empty-tab",
+      "has_attribute:11:zen-essential"
+    ]
+  }
+}
