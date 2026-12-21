@@ -1,0 +1,13 @@
+{
+  "scenario": "folders_is_inside_split_view_mapping",
+  "port": "is_inside_collapsed_subfolder",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/folders/ZenFolders.mjs:2139 animateSelect inner closure (Q1192)",
+  "facts": {
+    "groups": {"79": 90, "90": 91, "91": null},
+    "collapsed": {"91": false},
+    "attrs": [{"handle": 90, "literal": "split-view-group", "value": true}]
+  },
+  "call": {"tab": 79, "group": 50},
+  "expected": {"result": false, "reads": [91]}
+}

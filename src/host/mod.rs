@@ -44,13 +44,16 @@
 //! INTEGRATION-21) and the layer-3 geometry domain — the
 //! rects/heights read tables (`geometry_facts`, INTEGRATION-22)
 //! and the layer-3 structure domain — the structure/flags read
-//! tables (`structure_facts`, INTEGRATION-23).
+//! tables (`structure_facts`, INTEGRATION-23) and the layer-4
+//! equivalence engine — the trace-driven port comparison
+//! (`equivalence`, INTEGRATION-25).
 
 pub mod app_log;
 pub mod clock;
 pub mod clock_handle;
 pub mod console_log;
 pub mod dom_facts;
+pub mod equivalence;
 pub mod geometry_facts;
 pub mod library;
 pub mod library_sections;

@@ -1009,6 +1009,58 @@ playwright-cli, тресы оригиналов на headless Firefox,
 факт-извлечение, построчное Rust-vs-JS, дивергенции
 записываются НЕ чинятся, артефакт — equivalence-отчёт).
 
+Слой 4 — движок equivalence (2026-12-21, INTEGRATION-25):
+`src/host/equivalence.rs` — ПЕРВЫЙ модуль слоя 4: trace-driven
+прогон портированных ядер. Трасса (harness/traces/*.json —
+ОДИН сценарий на файл) заполняет fact-таблицы адаптеров слоя
+2/3; wiring-реестр вызывает порт с декомпозициями швов,
+проверенными в call-site (урок INTEGRATION-6); движок сравнивает
+порт-side observable (результат + последовательность seam-read)
+с expected-стороной трассы. Вердикты: Match / Divergence
+(expected-vs-actual деталь — ЗАПИСЫВАЕТСЯ, прогон НЕ валится) /
+Unsupported (wiring-реестр ещё не покрывает порт — authoring-
+gap, НЕ дивергенция). Типы: TraceSpec (scenario/port/source/
+js_origin/facts/call/expected — serde deny_unknown_fields),
+Facts (восемь структурных доменов: groups/parents/
+tab_group_labels/is_zen_folders/collapsed/attrs/is_tab_group/
+first_child — MISS-домены конвергируют с конвенцией адаптеров),
+AttrFact (handle + VERBATIM literal + value), Expected (result
+JSON + опциональные reads), Row. Публичный API: run_spec /
+load_traces (сортировка по пути — детерминированный порядок
+строк) / run_all / format_report (таблица + summary-счётчики).
+Wiring-реестр — пер-порт: первый срез folders-семья (depth Q1135
+— 4 ноги, normalize_group_items Q1169 — three arms + filter-
+pass, is_inside_collapsed_subfolder Q1192 — 5 ног); 10
+fixture-трасс — e2e-свидетели INTEGRATION-23 как источник
+expected-стороны (пинненые RUST-значения; сверены с кодом
+портов построчно). Тесты движка inline x5 (match /
+result-divergence / reads-divergence / unsupported /
+report-shape) + тест-бин host_equivalence_tests +2 (все 10
+фикстур match + отчёт покрывает все строки) — 7/7 ПЕРВЫЙ
+ПРОГОН. mod.rs: equivalence зарегистрирован + doc-строка.
+agent-docs/EQUIVALENCE.md — ПЕРВЫЙ отчёт (10/10 match,
+fixture-источник; срез oracle — тулы установлены:
+playwright-cli 0.1.27 npm -g + playwright firefox build
+firefox-1589; решение пользователя «ставь без sudo»).
+
+Гейты: quick FAILS=0 ВТОРОЙ прогон — первый поймал fmt
+(cargo fmt починил форматирование; УРОК (21): cargo fmt после
+audit-гейта → queue line-numbers УСТАРЕЛИ (run_spec 334→328) —
+чейн перезапущен, audit регенерит queue, md5 ffb0f8ed);
+check 120 = baseline; clippy 192 = 192; eq_op 2; audit x2
+queue A==B; net/originals/deps/progress FAILS=0; dup 0.
+deepscan docs+files OK. Suite: 11931/0, bins 1432 (+5 lib
+inline +2 новый бин — ожидание точное; fmt = whitespace-only —
+сьёт не затрагивает, прецедент INTEGRATION-24 дельта-0).
+QUEUE: 0 флипов (DONE 1469/NOT_STARTED 1364, всего 2833);
++17/-1 inventory (16 новых fn в equivalence.rs — 10 движковых
++ 6 inline-тестов + summary-строка — легитимный tool-вывод;
+колонки НЕ менялись). md5 ffb0f8ed (audit x2 стабилен).
+
+Дальше — слой 4 продолжается: INTEGRATION-26 — oracle-запись
+трасс оригиналов (chrome://-маршрутизация + шимы ChromeUtils/
+Services + запись фактов на headless Firefox).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

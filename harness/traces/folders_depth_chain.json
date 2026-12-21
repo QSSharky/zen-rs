@@ -1,0 +1,12 @@
+{
+  "scenario": "folders_depth_chain",
+  "port": "depth",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/folders/ZenFolders.mjs:516 depth inner closure (Q1135)",
+  "facts": {
+    "groups": {"10": 20, "20": 30, "30": null},
+    "is_zen_folders": {"20": true, "30": true}
+  },
+  "call": {"group": 10},
+  "expected": {"result": 2, "reads": [20, 30]}
+}

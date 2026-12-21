@@ -1,0 +1,9 @@
+{
+  "scenario": "folders_depth_absent_owner",
+  "port": "depth",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/folders/ZenFolders.mjs:516 depth inner closure (Q1135)",
+  "facts": {"groups": {"40": null}},
+  "call": {"group": 40},
+  "expected": {"result": 0, "reads": []}
+}

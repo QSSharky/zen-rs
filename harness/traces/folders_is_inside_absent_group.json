@@ -1,0 +1,9 @@
+{
+  "scenario": "folders_is_inside_absent_group",
+  "port": "is_inside_collapsed_subfolder",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/folders/ZenFolders.mjs:2139 animateSelect inner closure (Q1192)",
+  "facts": {"groups": {"80": null}},
+  "call": {"tab": 80, "group": 50},
+  "expected": {"result": false, "reads": []}
+}
