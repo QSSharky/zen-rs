@@ -2536,6 +2536,65 @@ currentBrowser); void несёт null + ноги; f64-4ка и BOOL —
 
 Одиннадцать трасс, все hand-fixture; бин 1176->1187.
 
+## Срез 60 (INTEGRATION-86): семья ZenGlanceManager.mjs слайс 12 — manager_lifecycle, B226 command/finalizer кластер мега-модуля (вставщик контекстного меню, финишёр открытия, таймаут подтверждения, открыватель закладки, данные закладки; Q1212/Q1251/Q1256/Q1290/Q1292)
+
+Двенадцатый слайс закрывает кластер B226 мега-модуля
+manager_lifecycle: ПЯТЬ портов (Q1212 insertIntoContextMenu,
+Q1251 finalizeGlanceOpening, Q1256 handleConfirmationTimeout,
+Q1290 openGlanceForBookmark, Q1292
+createGlanceDataFromBookmark) — ТРИ void + BOOL-результат +
+6-поле кортеж (итого пять доменов результата).
+
+Квирки записаны (НЕ починены): insertIntoContextMenu — СЕМЬ
+ног (проба P1): createXULElement «menuitem» + ТРИ
+setAttribute-пары VERBATIM («id» / «context-
+zenOpenLinkInGlance»; «hidden» / «true» СТРОКА; «data-l10n-
+id» / «zen-open-link-in-glance») + addEventListener
+«command» (openGlance-лямбда хост-провод) + getElementById
+«context-sep-open» + insertAdjacentElement «beforebegin»;
+void; finalizeGlanceOpening — страж TRUTHINESS imageData
+(None → remove нога SKIPPED — 9 ног; Some — 10; проба P2,
+две ячейки) + style/attribute BATCH (комментарий-квирк:
+записи идут вместе — пересказ — FINDINGS) +
+_invalidateCachedTabs + setAnimationState(false) (делегат
+B223) + dispatchEvent «GlanceOpen» bubbles true + resolve;
+параметр browserElement МЁРТВ в JS-теле (FINDINGS — не
+чинить); void; handleConfirmationTimeout — страж из ЧЕТЫРЁХ
+условий (любой false → НОЛЬ ног + false; угол «existing
+timeout blocks» — отдельная ячейка) + querySelector
+«zen-glance-sidebar-close» + setAttribute «waitconfirmation»
+true + setTimeout 3000 (лямбда + field-write хост-провод
+асинхронно — FINDINGS) — 0/3 ноги; BOOL (проба P3, три
+ячейки); openGlanceForBookmark — getStringPref VERBATIM-
+пара («zen.glance.activation-method» / «shift») + страж-
+делегат isActivationKeyPressed (B225!) false → ранний
+возврат (2 ноги); true → preventDefault + stopPropagation +
+createGlanceDataFromBookmark (sibling-делегат B226) +
+openGlance (NS-sibling) — 2/6 ноги; void; метод PUBLIC
+(проба P4); createGlanceDataFromBookmark —
+getBoundsWithoutFlushing пара (seam возвращает 4-ку; FnMut
+— два вызова) + NEGATIVE-NUMBER-арифметика (комментарий-
+квирк — FINDINGS — не чинить) + getSystemPrincipal — ТРИ
+ноги; результат — 6-поле кортеж (url, clientX = left,
+clientY = top, width, height, triggeringPrincipal —
+JS-порядок полей; проба P5 — отрицательная ячейка).
+
+Хост-сторона: ключи cancel_button (таймаут) и glance_data
+(открыватель закладки) читаются wire через get().map —
+ячейки стража их не несут (урок b84 применён с начала);
+4-ки границ подаются шву в JS-порядке вызовов (сначала
+target).
+
+Наблюдаемое — три void несут null + ноги; BOOL — результат
+стража; кортеж 6 полей — результат; zero-leg стражи —
+свидетели. Маршрут — hand-fixture; тела JS-функций вычитаны
+из оригинала (оракул остаётся read-only; диапазоны:
+:222-238, :1030-1047, :1150-1168, :1939-1954,
+:1984-2002 зафиксированы в js_origin трасс). Целевой прогон —
+дивергенций ноль (дисциплина b49): 1196/1196 match (2/2).
+
+Девять трасс, все hand-fixture; бин 1187->1196.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3036,6 +3095,7 @@ currentBrowser); void несёт null + ноги; f64-4ка и BOOL —
 | manager_lifecycle_create_closing_data_from_original_position_pass | manager_lifecycle_create_closing_data_from_original_position | hand-fixture | match |
 | manager_lifecycle_create_closing_data_from_original_position_zero | manager_lifecycle_create_closing_data_from_original_position | hand-fixture | match |
 | manager_lifecycle_create_detached_host_sequence | manager_lifecycle_create_detached_host | hand-fixture | match |
+| manager_lifecycle_create_glance_data_from_bookmark_tuple | manager_lifecycle_create_glance_data_from_bookmark | hand-fixture | match |
 | manager_lifecycle_create_glance_preview_element_sequence | manager_lifecycle_create_glance_preview_element | hand-fixture | match |
 | manager_lifecycle_create_new_overlay_buttons_sequence | manager_lifecycle_create_new_overlay_buttons | hand-fixture | match |
 | manager_lifecycle_create_tab_options_attribute_absent | manager_lifecycle_create_tab_options | hand-fixture | match |
@@ -3045,7 +3105,12 @@ currentBrowser); void несёт null + ноги; f64-4ка и BOOL —
 | manager_lifecycle_fill_overlay_all_present | manager_lifecycle_fill_overlay | hand-fixture | match |
 | manager_lifecycle_fill_overlay_mixed | manager_lifecycle_fill_overlay | hand-fixture | match |
 | manager_lifecycle_fill_overlay_null_witness | manager_lifecycle_fill_overlay | hand-fixture | match |
+| manager_lifecycle_finalize_glance_opening_image_data_absent | manager_lifecycle_finalize_glance_opening | hand-fixture | match |
+| manager_lifecycle_finalize_glance_opening_image_data_present | manager_lifecycle_finalize_glance_opening | hand-fixture | match |
 | manager_lifecycle_finish_opening_glance_sequence | manager_lifecycle_finish_opening_glance | hand-fixture | match |
+| manager_lifecycle_handle_confirmation_timeout_existing_timeout | manager_lifecycle_handle_confirmation_timeout | hand-fixture | match |
+| manager_lifecycle_handle_confirmation_timeout_guard_false | manager_lifecycle_handle_confirmation_timeout | hand-fixture | match |
+| manager_lifecycle_handle_confirmation_timeout_pass | manager_lifecycle_handle_confirmation_timeout | hand-fixture | match |
 | manager_lifecycle_handle_element_preview_guard_absent | manager_lifecycle_handle_element_preview | hand-fixture | match |
 | manager_lifecycle_handle_element_preview_present | manager_lifecycle_handle_element_preview | hand-fixture | match |
 | manager_lifecycle_handle_zen_folder_pinning_for_split_match | manager_lifecycle_handle_zen_folder_pinning_for_split | hand-fixture | match |
@@ -3056,6 +3121,7 @@ currentBrowser); void несёт null + ноги; f64-4ка и BOOL —
 | manager_lifecycle_handle_zen_folder_pinning_pref_false | manager_lifecycle_handle_zen_folder_pinning | hand-fixture | match |
 | manager_lifecycle_image_bitmap_to_object_url_sequence | manager_lifecycle_image_bitmap_to_object_url | hand-fixture | match |
 | manager_lifecycle_init_sequence | manager_lifecycle_init | hand-fixture | match |
+| manager_lifecycle_insert_into_context_menu_sequence | manager_lifecycle_insert_into_context_menu | hand-fixture | match |
 | manager_lifecycle_is_activation_key_pressed_invalid_key | manager_lifecycle_is_activation_key_pressed | hand-fixture | match |
 | manager_lifecycle_is_activation_key_pressed_linux_accel | manager_lifecycle_is_activation_key_pressed | hand-fixture | match |
 | manager_lifecycle_is_activation_key_pressed_macosx_accel | manager_lifecycle_is_activation_key_pressed | hand-fixture | match |
@@ -3079,6 +3145,8 @@ currentBrowser); void несёт null + ноги; f64-4ка и BOOL —
 | manager_lifecycle_on_unload_else_cell | manager_lifecycle_on_unload | hand-fixture | match |
 | manager_lifecycle_on_unload_empty_glances | manager_lifecycle_on_unload | hand-fixture | match |
 | manager_lifecycle_on_unload_unload_cell | manager_lifecycle_on_unload | hand-fixture | match |
+| manager_lifecycle_open_glance_for_bookmark_guard | manager_lifecycle_open_glance_for_bookmark | hand-fixture | match |
+| manager_lifecycle_open_glance_for_bookmark_pass | manager_lifecycle_open_glance_for_bookmark | hand-fixture | match |
 | manager_lifecycle_open_glance_for_tab_sequence | manager_lifecycle_open_glance_for_tab | hand-fixture | match |
 | manager_lifecycle_prepare_glance_animation_sequence | manager_lifecycle_prepare_glance_animation | hand-fixture | match |
 | manager_lifecycle_prepare_glance_for_closing_sequence | manager_lifecycle_prepare_glance_for_closing | hand-fixture | match |
@@ -3726,4 +3794,4 @@ currentBrowser); void несёт null + ноги; f64-4ка и BOOL —
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1187; divergence 0; unsupported 0; total 1187
+summary: match 1196; divergence 0; unsupported 0; total 1196

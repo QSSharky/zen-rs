@@ -4308,12 +4308,76 @@ lifecycle (20 = 19 кластерных B226-B230 + один порт вне
 маркеров). Метка NOT_STARTED держится на двенадцати
 позициях семьи; очередь осталась нетронутой (слой 5).
 
-Дальше — INTEGRATION-86: слайс 12 семьи ZenGlanceManager —
-кластер B226 мега-модуля manager_lifecycle
-(command/finalizer-семья: Q1212/Q1251/Q1256/Q1290/Q1292 —
-ПЯТЬ портов; onSearchSelectCommand DEFERRED — имя занято
-lib.rs mock-методом; FINALIZER batch-квирк + мёртвый
-browserElement-параметр — в FINDINGS).
+Слой 4 — слайс 12 семьи ZenGlanceManager (2026-12-22,
+INTEGRATION-86): кластер B226 закрыт слайсом 12: Q1212
+insert_into_context_menu + Q1251 finalize_glance_opening +
+Q1256 handle_confirmation_timeout + Q1290
+open_glance_for_bookmark + Q1292
+create_glance_data_from_bookmark — ПЯТЬ портов (ТРИ void +
+BOOL-результат + 6-поле кортеж). Девять трасс
+hand-fixture; бин 1187->1196; dispatch-арм 402 (серийный
+счётчик; named-армов 403 — сдвиг минус-один постоянный,
+записан; не чинится).
+
+Срез: insert_into_context_menu x1 — СЕМЬ ног (проба P1):
+create_xul_element «menuitem» + три setAttribute-пары
+VERBATIM («id» / «context-zenOpenLinkInGlance»; «hidden» /
+«true» строка; «data-l10n-id» / «zen-open-link-in-glance»)
+и add_event_listener «command» (openGlance-лямбда
+хост-провод) + get_element_by_id «context-sep-open» +
+insert_adjacent_element «beforebegin» — void;
+finalize_glance_opening x2 — страж TRUTHINESS imageData
+(None → remove-нога SKIPPED — девять ног; Some — десять;
+проба P2, две ячейки) + style/attribute BATCH (квирк
+комментария — FINDINGS — не чинить) +
+invalidate_cached_tabs + set_animation_state false
+(делегат B223) + dispatch_event «GlanceOpen» bubbles true +
+resolve_promise; параметр
+browserElement МЁРТВ в JS-теле (FINDINGS); void;
+handle_confirmation_timeout x3 — страж из ЧЕТЫРЁХ условий
+(любой false → ноль ног + false; угол «existing timeout
+blocks» — отдельная ячейка) + query_selector
+«zen-glance-sidebar-close» + set_attribute «waitconfirmation»
+true + set_timeout 3000 (лямбда и field-write хост-провод
+асинхронно — FINDINGS) — 0/3 ноги; BOOL (проба P3, три
+ячейки; ключ cancel_button читается через get().map —
+урок b84); open_glance_for_bookmark x2 — getStringPref
+VERBATIM-пара («zen.glance.activation-method» / «shift») +
+страж-делегат is_activation_key_pressed (B225!) false →
+ранний возврат (две ноги); true → prevent_default +
+stop_propagation + create_glance_data (sibling-делегат
+B226) + open_glance (NS-sibling) — 2/6 ноги; void; метод
+PUBLIC (проба P4; ключ glance_data через get().map);
+create_glance_data_from_bookmark x1 — get_bounds-пара (шов
+отдаёт 4-тку; FnMut — два вызова в JS-порядке вызовов) +
+арифметика NEGATIVE-NUMBER (квирк комментария — FINDINGS —
+не чинить; опечатка outisde в оригинале — VERBATIM-
+контекст) + get_system_principal — ТРИ ноги; результат —
+6-поле кортеж (url, clientX = left, clientY = top, width,
+height, triggeringPrincipal — JS-порядок полей; проба P5 —
+отрицательная ячейка).
+
+Наблюдаемое — три void несут null и ноги; BOOL — результат
+стража; 6-поле кортеж — результат; zero-leg стражи —
+свидетели. Пробы P1-P5 закреплены в доках портов и в
+js_origin трасс; cp-числитель вырос ровно на пять имён
+(2391+5=2396 — пять wires, хелперы нулевые; struct-имена
+счёт cp мимо, урок 36). Целевой прогон — чист с первого запуска:
+1196/1196 match (2/2); расхождений нет (дисциплина b49).
+Сьёт — 11970/0; дельта к b85 нулевая; бинов всё ещё 1432.
+Замер cp — 90.24% (2396 от 2655) — отметка девяносто
+держится. Статусы очереди удержались: DONE 1469,
+NOT_STARTED 1364; аудит заново перегенерировал файл — md5
+e99288a5 (движение — Rust-нумерация строк и пять wire-
+имён); флипа нет. Покрытие семьи: 69 pub fn из 84 (spring
+6, easing 2, accessors 15, lifecycle 45, сеттер 1);
+остаток — lifecycle (15 = 14 кластерных B227-B230 + один
+порт вне маркеров). Двенадцать позиций семьи держат метку
+NOT_STARTED; очередь не шевельнулась (слой 5).
+
+Дальше — INTEGRATION-87: слайс 13 семьи ZenGlanceManager —
+кластер B227 мега-модуля manager_lifecycle (Q1226/
+Q1235/Q1257/Q1262 — ЧЕТЫРЕ порта; размеры 19/20/21/19).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

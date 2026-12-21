@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The GLANCE family wirings — slices 1-11 of the
+//! The GLANCE family wirings — slices 1-12 of the
 //! ZenGlanceManager.mjs family (the largest uncovered family,
 //! 86 DONE ports). Slice 1: the PURE animation-math cluster —
 //! easeOutCubic Q1242 + springEase Q1243 (manager_easing) and
@@ -97,15 +97,16 @@ use crate::zen::glance::manager_easing::{ease_out_cubic, spring_ease};
 use crate::zen::glance::manager_lifecycle::{
     add_element_preview, animate_sidebar_buttons, configure_glance_elements, configure_new_tab,
     create_browser_element, create_closing_data_from_original_position, create_detached_host,
-    create_glance_preview_element, create_new_overlay_buttons, create_tab_options, delete_glance,
-    fill_overlay, finish_opening_glance, handle_element_preview, handle_zen_folder_pinning,
-    handle_zen_folder_pinning_for_split, image_bitmap_to_object_url, init,
-    is_activation_key_pressed, is_glance_load_allowed, observe, on_fullscreen_entered,
-    on_location_change_open_glance, on_overlay_click, on_tab_close, on_unload, open_glance_for_tab,
-    prepare_glance_animation, prepare_glance_for_closing, prepare_tab_for_full_open,
-    quick_open_glance, register_glance, reset_glance_state, set_animation_state, set_glance_states,
-    setup_event_listeners, setup_glance_positioning, setup_observers, setup_preferences,
-    should_open_tab_in_glance,
+    create_glance_data_from_bookmark, create_glance_preview_element, create_new_overlay_buttons,
+    create_tab_options, delete_glance, fill_overlay, finalize_glance_opening,
+    finish_opening_glance, handle_confirmation_timeout, handle_element_preview,
+    handle_zen_folder_pinning, handle_zen_folder_pinning_for_split, image_bitmap_to_object_url,
+    init, insert_into_context_menu, is_activation_key_pressed, is_glance_load_allowed, observe,
+    on_fullscreen_entered, on_location_change_open_glance, on_overlay_click, on_tab_close,
+    on_unload, open_glance_for_bookmark, open_glance_for_tab, prepare_glance_animation,
+    prepare_glance_for_closing, prepare_tab_for_full_open, quick_open_glance, register_glance,
+    reset_glance_state, set_animation_state, set_glance_states, setup_event_listeners,
+    setup_glance_positioning, setup_observers, setup_preferences, should_open_tab_in_glance,
 };
 use crate::zen::glance::manager_link_click_set::last_link_click_data as set_last_link_click_data;
 use crate::zen::glance::manager_spring::{
@@ -2341,6 +2342,286 @@ pub(in crate::host::equivalence) fn wire_manager_lifecycle_is_activation_key_pre
         .expect("the is_activation_key_pressed trace carries the meta flag");
     let answer = is_activation_key_pressed(&platform, &activation_method, ctrl, alt, shift, meta);
     let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1212 insertIntoContextMenu wiring — the
+/// createXULElement «menuitem» leg + the THREE setAttribute
+/// pairs VERBATIM + the «command» registration (the
+/// openGlance lambda body is host-wired) + the
+/// «context-sep-open» query + the «beforebegin» insert — 7
+/// legs (probe P1). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_insert_into_context_menu(
+    spec: &TraceSpec,
+) -> Verdict {
+    let menu_item: u64 = serde_json::from_value(spec.call["menu_item"].clone())
+        .expect("the insert_into_context_menu trace carries the menu item handle");
+    let separator: u64 = serde_json::from_value(spec.call["separator"].clone())
+        .expect("the insert_into_context_menu trace carries the separator handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    insert_into_context_menu(
+        |tag| {
+            legs.borrow_mut().push(format!("create_xul_element:{tag}"));
+            menu_item
+        },
+        |item, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{item}:{attr}:{value}"));
+        },
+        |item, event| {
+            legs.borrow_mut()
+                .push(format!("add_event_listener:{item}:{event}"));
+        },
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            separator
+        },
+        |sep, position, item| {
+            legs.borrow_mut()
+                .push(format!("insert_adjacent_element:{sep}:{position}:{item}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1251 finalizeGlanceOpening wiring — the imageData
+/// TRUTHINESS guard (None → the remove leg SKIPPED; probe
+/// P2 the two cells — 9/10 legs) + the style/attribute
+/// BATCH (the comment quirk — FINDINGS) + the cached-tabs
+/// invalidation + the B223 setAnimationState(false)
+/// delegation + the «GlanceOpen» dispatch with the bubbles
+/// true + the resolve. The browserElement parameter is DEAD
+/// (the quirk — FINDINGS). Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_finalize_glance_opening(
+    spec: &TraceSpec,
+) -> Verdict {
+    let image_data_element: Option<u64> =
+        serde_json::from_value(spec.call["image_data_element"].clone())
+            .expect("the finalize_glance_opening trace carries the image data or null");
+    let browser_element: u64 = serde_json::from_value(spec.call["browser_element"].clone())
+        .expect("the finalize_glance_opening trace carries the dead browser element");
+    let browser_wrapper: u64 = serde_json::from_value(spec.call["browser_wrapper"].clone())
+        .expect("the finalize_glance_opening trace carries the wrapper handle");
+    let overlay: u64 = serde_json::from_value(spec.call["overlay"].clone())
+        .expect("the finalize_glance_opening trace carries the overlay handle");
+    let tab_container: u64 = serde_json::from_value(spec.call["tab_container"].clone())
+        .expect("the finalize_glance_opening trace carries the tab container handle");
+    let current_tab: u64 = serde_json::from_value(spec.call["current_tab"].clone())
+        .expect("the finalize_glance_opening trace carries the current tab");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    finalize_glance_opening(
+        image_data_element,
+        browser_element,
+        browser_wrapper,
+        overlay,
+        tab_container,
+        current_tab,
+        |element| {
+            legs.borrow_mut().push(format!("remove_element:{element}"));
+        },
+        |wrapper, value| {
+            legs.borrow_mut()
+                .push(format!("set_style_height:{wrapper}:{value}"));
+        },
+        |wrapper, value| {
+            legs.borrow_mut()
+                .push(format!("set_style_width:{wrapper}:{value}"));
+        },
+        |wrapper, attr| {
+            legs.borrow_mut()
+                .push(format!("remove_attribute:{wrapper}:{attr}"));
+        },
+        |wrapper, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{wrapper}:{attr}:{value}"));
+        },
+        |overlay, prop| {
+            legs.borrow_mut()
+                .push(format!("remove_style_property:{overlay}:{prop}"));
+        },
+        |container| {
+            legs.borrow_mut()
+                .push(format!("invalidate_cached_tabs:{container}"));
+        },
+        |value| {
+            legs.borrow_mut()
+                .push(format!("set_animation_state:{value}"));
+        },
+        |tab, event, bubbles| {
+            legs.borrow_mut()
+                .push(format!("dispatch_event:{tab}:{event}:{bubbles}"));
+        },
+        |tab| {
+            legs.borrow_mut().push(format!("resolve_promise:{tab}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1256 handleConfirmationTimeout wiring — the
+/// 4-condition guard (ANY false → ZERO legs + false — probe
+/// P3 the three cells: the guard, the existing-timeout
+/// corner, the pass) + the «.zen-glance-sidebar-close»
+/// query + the «waitconfirmation» true write + the 3000
+/// timeout seam (the lambda body is host-wired async —
+/// FINDINGS quirk). The result IS the bool.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_handle_confirmation_timeout(
+    spec: &TraceSpec,
+) -> Verdict {
+    let on_tab_close: bool = serde_json::from_value(spec.call["on_tab_close"].clone())
+        .expect("the handle_confirmation_timeout trace carries the tab-close flag");
+    let has_focused: bool = serde_json::from_value(spec.call["has_focused"].clone())
+        .expect("the handle_confirmation_timeout trace carries the focus flag");
+    let has_confirmation_timeout: bool =
+        serde_json::from_value(spec.call["has_confirmation_timeout"].clone())
+            .expect("the handle_confirmation_timeout trace carries the timeout flag");
+    let sidebar_buttons: Option<u64> = serde_json::from_value(spec.call["sidebar_buttons"].clone())
+        .expect("the handle_confirmation_timeout trace carries the buttons or null");
+    // the b84 precedent: the guard cells carry NO cancel answer —
+    // the query leg only fires on the pass cell.
+    let cancel_button: Option<u64> = spec.call.get("cancel_button").map(|value| {
+        serde_json::from_value(value.clone())
+            .expect("the handle_confirmation_timeout trace carries the cancel handle")
+    });
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = handle_confirmation_timeout(
+        on_tab_close,
+        has_focused,
+        has_confirmation_timeout,
+        sidebar_buttons,
+        |buttons, selector| {
+            legs.borrow_mut()
+                .push(format!("query_selector:{buttons}:{selector}"));
+            cancel_button.expect("the query_selector callback only fires in the present cell")
+        },
+        |button, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{button}:{attr}:{value}"));
+        },
+        |delay| {
+            legs.borrow_mut().push(format!("set_timeout:{delay}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1290 openGlanceForBookmark wiring — the
+/// getStringPref VERBATIM pair + the B225
+/// isActivationKeyPressed DELEGATION guard (false → 2
+/// legs with the early return; probe P4 the two cells) +
+/// the preventDefault / stopPropagation pair + the B226
+/// data delegate + the NS-sibling open delegate — 2/6
+/// legs. Void result.
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_open_glance_for_bookmark(
+    spec: &TraceSpec,
+) -> Verdict {
+    let event: u64 = serde_json::from_value(spec.call["event"].clone())
+        .expect("the open_glance_for_bookmark trace carries the event handle");
+    let pref_value: String = serde_json::from_value(spec.call["pref_value"].clone())
+        .expect("the open_glance_for_bookmark trace carries the pref value");
+    let guard_answer: bool = serde_json::from_value(spec.call["guard_answer"].clone())
+        .expect("the open_glance_for_bookmark trace carries the guard answer");
+    // the b84 precedent: the guard cell carries NO data handle —
+    // the data delegate only fires on the pass cell.
+    let glance_data: Option<u64> = spec.call.get("glance_data").map(|value| {
+        serde_json::from_value(value.clone())
+            .expect("the open_glance_for_bookmark trace carries the glance data")
+    });
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    open_glance_for_bookmark(
+        event,
+        |name, default| {
+            legs.borrow_mut()
+                .push(format!("get_string_pref:{name}:{default}"));
+            pref_value.clone()
+        },
+        |method| {
+            legs.borrow_mut()
+                .push(format!("is_activation_key_pressed:{method}"));
+            guard_answer
+        },
+        |target| {
+            legs.borrow_mut().push(format!("prevent_default:{target}"));
+        },
+        |target| {
+            legs.borrow_mut().push(format!("stop_propagation:{target}"));
+        },
+        |target| {
+            legs.borrow_mut()
+                .push(format!("create_glance_data:{target}"));
+            glance_data.expect("the create_glance_data callback only fires in the present cell")
+        },
+        |data| {
+            legs.borrow_mut().push(format!("open_glance:{data}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1292 createGlanceDataFromBookmark wiring — the
+/// getBoundsWithoutFlushing pair (the seam returns the
+/// quadruples in the JS call order — target first, the
+/// tabpanels second) + the NEGATIVE-NUMBER arithmetic (the
+/// comment quirk — FINDINGS) + the system principal leg — 3
+/// legs (probe P5); the result IS the 6-field tuple (the JS
+/// field order).
+pub(in crate::host::equivalence) fn wire_manager_lifecycle_create_glance_data_from_bookmark(
+    spec: &TraceSpec,
+) -> Verdict {
+    let target: u64 = serde_json::from_value(spec.call["target"].clone())
+        .expect("the create_glance_data trace carries the target handle");
+    let tabpanels: u64 = serde_json::from_value(spec.call["tabpanels"].clone())
+        .expect("the create_glance_data trace carries the tabpanels handle");
+    let url: u64 = serde_json::from_value(spec.call["url"].clone())
+        .expect("the create_glance_data trace carries the url handle");
+    let rect_bounds: (f64, f64, f64, f64) =
+        serde_json::from_value(spec.call["rect_bounds"].clone())
+            .expect("the create_glance_data trace carries the rect quadruple");
+    let panel_bounds: (f64, f64, f64, f64) =
+        serde_json::from_value(spec.call["panel_bounds"].clone())
+            .expect("the create_glance_data trace carries the panel quadruple");
+    let principal: u64 = serde_json::from_value(spec.call["principal"].clone())
+        .expect("the create_glance_data trace carries the principal handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    // the two bounds answers ride in the JS call order (the port
+    // calls the seam twice — target first, the tabpanels second).
+    let bounds_answers = std::cell::RefCell::new(vec![rect_bounds, panel_bounds]);
+    let bounds_index = std::cell::Cell::new(0usize);
+    let answer = create_glance_data_from_bookmark(
+        target,
+        tabpanels,
+        url,
+        |element| {
+            let index = bounds_index.get();
+            bounds_index.set(index + 1);
+            legs.borrow_mut().push(format!("get_bounds:{element}"));
+            bounds_answers.borrow()[index]
+        },
+        || {
+            legs.borrow_mut().push("get_system_principal".to_string());
+            principal
+        },
+    );
+    let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(answer)),
         compare_legs(spec.expected.legs.as_ref(), &observed),

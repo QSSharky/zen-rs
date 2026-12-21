@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_lifecycle_insert_into_context_menu_sequence",
+  "port": "manager_lifecycle_insert_into_context_menu",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:222-238 (Q1212 — #insertIntoContextMenu(): the createXULElement «menuitem» leg + the THREE setAttribute pairs VERBATIM (the «id» / «context-zenOpenLinkInGlance» + the «hidden» / «true» STRING + the «data-l10n-id» / «zen-open-link-in-glance») + the «command» addEventListener (the openGlance lambda body — host-wired) + the getElementById «context-sep-open» + the insertAdjacentElement «beforebegin» — 7 legs (probe P1); void result. PRIVATE method (the leading-# dropped — B171); the FULL-PASS cell (probe P1): the linear inserter — every leg fires",
+  "facts": {},
+  "call": {
+    "menu_item": 33,
+    "separator": 44
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "create_xul_element:menuitem",
+      "set_attribute:33:id:context-zenOpenLinkInGlance",
+      "set_attribute:33:hidden:true",
+      "set_attribute:33:data-l10n-id:zen-open-link-in-glance",
+      "add_event_listener:33:command",
+      "get_element_by_id:context-sep-open",
+      "insert_adjacent_element:44:beforebegin:33"
+    ]
+  }
+}

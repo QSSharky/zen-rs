@@ -1,0 +1,40 @@
+{
+  "scenario": "manager_lifecycle_create_glance_data_from_bookmark_tuple",
+  "port": "manager_lifecycle_create_glance_data_from_bookmark",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1984-2002 (Q1292 — #createGlanceDataFromBookmark(event): the getBoundsWithoutFlushing pair (the target + the tabpanels — the seam returns the (top, left, width, height) quadruples; the property reads are host-side) + the NEGATIVE-NUMBER arithmetic (the comment documents it — FINDINGS, do not fix; the typo in the original comment stays as-is) + the getSystemPrincipal leg + the 6-field return tuple (url, clientX = left, clientY = top, width, height, triggeringPrincipal — the JS field order) — 3 legs (probe P5); the result IS the tuple. PRIVATE method (the leading-# dropped — B171); the NEGATIVE cell (probe P5): the rect sits above and left of the panel — the negatives ride",
+  "facts": {},
+  "call": {
+    "target": 33,
+    "tabpanels": 44,
+    "url": 55,
+    "rect_bounds": [
+      10.0,
+      20.0,
+      300.0,
+      50.0
+    ],
+    "panel_bounds": [
+      30.0,
+      40.0,
+      0.0,
+      0.0
+    ],
+    "principal": 66
+  },
+  "expected": {
+    "result": [
+      55,
+      -20.0,
+      -20.0,
+      300.0,
+      50.0,
+      66
+    ],
+    "legs": [
+      "get_bounds:33",
+      "get_bounds:44",
+      "get_system_principal"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_lifecycle_handle_confirmation_timeout_pass",
+  "port": "manager_lifecycle_handle_confirmation_timeout",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1150-1168 (Q1256 — #handleConfirmationTimeout(onTabClose, hasFocused, sidebarButtons): the 4-condition guard (ANY false → ZERO legs + false; the confirmationTimeout field-read is host-side) + the querySelector «.zen-glance-sidebar-close» + the setAttribute «waitconfirmation» true + the setTimeout 3000 seam (the lambda body + the field write — host-wired async, FINDINGS quirk) — 0/3 legs + the BOOL result (probe P3). PRIVATE method (the leading-# dropped — B171); the PASS cell (probe P3): every condition true — 3 legs + true",
+  "facts": {},
+  "call": {
+    "on_tab_close": true,
+    "has_focused": true,
+    "has_confirmation_timeout": false,
+    "sidebar_buttons": 33,
+    "cancel_button": 44
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "query_selector:33:.zen-glance-sidebar-close",
+      "set_attribute:44:waitconfirmation:true",
+      "set_timeout:3000"
+    ]
+  }
+}

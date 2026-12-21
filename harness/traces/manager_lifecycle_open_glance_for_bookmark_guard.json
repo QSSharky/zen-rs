@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_lifecycle_open_glance_for_bookmark_guard",
+  "port": "manager_lifecycle_open_glance_for_bookmark",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1939-1954 (Q1290 — openGlanceForBookmark(event): the getStringPref VERBATIM pair («zen.glance.activation-method» / «shift») + the isActivationKeyPressed B225 DELEGATION guard (false → 2 legs + early return) + the preventDefault / stopPropagation pair + the createGlanceDataFromBookmark delegate (B226 sibling) + the openGlance delegate (NS-sibling) — 2/6 legs (probe P4); void result. PUBLIC method (no leading-# — B171 n/a); the GUARD cell (probe P4): the activation predicate false — the early return — 2 legs",
+  "facts": {},
+  "call": {
+    "event": 33,
+    "pref_value": "shift",
+    "guard_answer": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_string_pref:zen.glance.activation-method:shift",
+      "is_activation_key_pressed:shift"
+    ]
+  }
+}

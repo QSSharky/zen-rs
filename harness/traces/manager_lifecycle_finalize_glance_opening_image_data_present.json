@@ -1,0 +1,30 @@
+{
+  "scenario": "manager_lifecycle_finalize_glance_opening_image_data_present",
+  "port": "manager_lifecycle_finalize_glance_opening",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/glance/ZenGlanceManager.mjs:1030-1047 (Q1251 — #finalizeGlanceOpening(imageDataElement, browserElement, resolve): the imageData TRUTHINESS guard + the conditional remove + the style/attribute BATCH (the comment quirk: the writes stay together to avoid interleaved read/write layout thrashing — paraphrased, FINDINGS) + the _invalidateCachedTabs + the setAnimationState(false) B223 delegation + the dispatchEvent «GlanceOpen» {bubbles: true} + the resolve(currentTab) — 9/10 legs (probe P2); the browserElement parameter is DEAD in the JS body (the quirk — FINDINGS); void result. PRIVATE method (the leading-# dropped — B171); the PRESENT cell (probe P2): imageDataElement present — 10 legs",
+  "facts": {},
+  "call": {
+    "image_data_element": 88,
+    "browser_element": 55,
+    "browser_wrapper": 33,
+    "overlay": 44,
+    "tab_container": 66,
+    "current_tab": 77
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_element:88",
+      "set_style_height:33:100%",
+      "set_style_width:33:80%",
+      "remove_attribute:33:animate",
+      "set_attribute:33:has-finished-animation:true",
+      "remove_style_property:44:overflow",
+      "invalidate_cached_tabs:66",
+      "set_animation_state:false",
+      "dispatch_event:77:GlanceOpen:true",
+      "resolve_promise:77"
+    ]
+  }
+}
