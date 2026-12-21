@@ -1,0 +1,17 @@
+{
+  "scenario": "library_ops_tell_empty_children",
+  "port": "library_ops_tell_section",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:1089-1095 (Q1391; T1 \u2014 the empty children list silent; the _content?.children ?? [] host-side leg)",
+  "facts": {},
+  "call": {
+    "active_tab": "downloads",
+    "hook": "onLibraryOpening",
+    "children": [],
+    "sections": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "zen_library_first_updated_without_super",
+  "port": "zen_library_first_updated",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:1026-1031 (Q1388; FU2a \u2014 an ABSENT super still builds; FU3a \u2014 build EXACTLY once per call)",
+  "facts": {},
+  "call": {
+    "super_present": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "build_footer_buttons"
+    ]
+  }
+}

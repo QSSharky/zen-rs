@@ -1,0 +1,14 @@
+{
+  "scenario": "zen_library_close_null",
+  "port": "zen_library_close",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:622-627 (Q1365; the instance guard \u2014 null silent CL1a; the void result)",
+  "facts": {},
+  "call": {
+    "instance": null
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

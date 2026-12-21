@@ -1,0 +1,33 @@
+{
+  "scenario": "toggle_tab_hidden_show",
+  "port": "toggle_tab_hidden",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:157-179 (Q1335; the SHOW arm \u2014 the id already hidden: delete keeps the others' order; the empty pref join; the active not hidden \u2014 no fix-up)",
+  "facts": {},
+  "call": {
+    "input": {
+      "section_id": "history",
+      "hidden_ids": [
+        "history"
+      ],
+      "section_ids": [
+        "downloads",
+        "history",
+        "bookmarks"
+      ],
+      "active_tab": "bookmarks"
+    }
+  },
+  "expected": {
+    "result": {
+      "early_returned": false,
+      "hidden_after": [],
+      "pref_written": true,
+      "pref_value": "",
+      "active_tab_after": "bookmarks",
+      "active_tab_moved": false,
+      "next_section_found": false,
+      "request_update_called": true
+    }
+  }
+}

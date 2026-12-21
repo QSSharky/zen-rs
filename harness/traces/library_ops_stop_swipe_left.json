@@ -1,0 +1,21 @@
+{
+  "scenario": "library_ops_stop_swipe_left",
+  "port": "library_ops_stop_swipe",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:759-774 (Q1371; W1/W8 \u2014 left side: no flip, the clamp max(-1, 0) = 0; the animate\u2192end\u2192set\u2192get order; the unfreeze write false W6; the isOpen return W7)",
+  "facts": {},
+  "call": {
+    "instance": 42,
+    "library_on_right": false,
+    "direction": 1.0,
+    "is_open": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "animate_progress:0",
+      "end_swipe_action:42",
+      "should_unfreeze_final:false"
+    ]
+  }
+}

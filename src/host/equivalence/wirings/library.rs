@@ -76,8 +76,44 @@
 //! the Lit element — the hand-fixture route (the expected
 //! side verified against the ZenLibrary.mjs bodies and the
 //! port mirrors).
+//!
+//! The ZEN-LIBRARY slice B (INTEGRATION-53): the fifteen
+//! ZenLibrary.mjs motion/lifecycle ports — the animation
+//! boundary (animate Q1364 — the call-site artifact; the
+//! canon animateProgress Q1362 stays NOT_STARTED; the config
+//! literal spring/720/47/1.2 rides the wire-side
+//! SpringConfig); the close guard (Q1365 — the falsy-0
+//! silent leg, the +0 target); the swipe-readiness predicate
+//! (Q1366 — PURE; the indexOf sentinel; the RIGHT-side
+//! SIGNED-domain quirk: an empty array with the right side
+//! answers TRUE — RS4a); the animation-cancel hook (Q1372 —
+//! UNCONDITIONAL, handle 0 fires too); the post-mount focus
+//! hook (Q1381 — update-then-tell, the hook literal
+//! VERBATIM); the tab-open guard (Q1385 — the double-bool
+//! gate; the Q1126/Q2143 counterparts recorded); the
+//! keep-open wrapper (Q1386 — TRUE first, the unconditional
+//! finally reset, the Result propagation); the lifecycle
+//! hook (Q1388 — the optional super gate); the library-ops
+//! quartet (restoreWindowButtons Q1356, stopSwipe Q1371,
+//! tellSection Q1391, updateMountedSections Q1392 — the FFI
+//! manager read and the children list ride host-side); the
+//! hidden-tab toggle (Q1335 — PURE data in out: the rail
+//! guard, the pref join, the active-tab fix-up); the two
+//! lazy getters (Q1329 and Q1330 — the getElementById
+//! bodies, the ID literals VERBATIM). The observable: the
+//! result projection + the `legs` sequence where a seam fires
+//! (the slice-A convention reused); the PURE-shape ports
+//! carry the result alone (readySwipeOpenLibrary,
+//! toggleTabHidden). The hand-fixture route (the units are
+//! private #members behind the Lit element; the expected side
+//! verified against the ZenLibrary.mjs bodies and the port
+//! mirrors).
 
+use crate::zen::library::lazy_getter_app_content as lazy_app_content;
+use crate::zen::library::lazy_getter_toast_container as lazy_toast_container;
+use crate::zen::library::library_ops;
 use crate::zen::library::media_preview;
+use crate::zen::library::toggle_tab_hidden;
 use crate::zen::library::zen_library;
 use crate::zen::library::zen_library_utils as utils;
 
@@ -1162,6 +1198,505 @@ pub(in crate::host::equivalence) fn wire_zen_library_covers_window_buttons(
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --- The ZEN-LIBRARY slice B (INTEGRATION-53): the fifteen
+//     ZenLibrary.mjs motion/lifecycle ports ---
+
+/// The wire for Q1364 animate — the motion.animate boundary:
+/// the config literal (type "spring", stiffness 720, damping
+/// 47, mass 1.2 — the js:606-609 call-site data) rides the
+/// wire-side SpringConfig (the VERBATIM-constant precedent);
+/// the run seam IS the external call (the handle 31 is the
+/// wire-side identity stand-in — the trace records it).
+pub(in crate::host::equivalence) fn wire_zen_library_animate(spec: &TraceSpec) -> Verdict {
+    let from: f64 = serde_json::from_value(spec.call["from"].clone())
+        .expect("the zen_library_animate traces carry the from member");
+    let to: f64 = serde_json::from_value(spec.call["to"].clone())
+        .expect("the zen_library_animate traces carry the to member");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let controls = zen_library::animate(
+        from,
+        to,
+        zen_library::SpringConfig {
+            kind: "spring",
+            stiffness: 720.0,
+            damping: 47.0,
+            mass: 1.2,
+        },
+        |from, to, config| {
+            legs.borrow_mut().push(format!(
+                "run:{}|{}|{}|{}|{}|{}",
+                from, to, config.kind, config.stiffness, config.damping, config.mass
+            ));
+            zen_library::SpringControls { handle: 31 }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(controls.handle)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1365 close — the falsy-guard: the instance
+/// handle rides Option (null = absent); the 0 handle is the
+/// FALSY silent leg (CL3a); the fired value is EXACTLY +0
+/// (the animateProgress target — the progress domain).
+/// Result null (the JS void — the B177 D2 discipline).
+pub(in crate::host::equivalence) fn wire_zen_library_close(spec: &TraceSpec) -> Verdict {
+    let instance: Option<u64> = match &spec.call["instance"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the zen_library_close traces carry the instance member"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    zen_library::close(instance, |value| {
+        legs.borrow_mut().push(format!("animate_progress:{value}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1366 readySwipeOpenLibrary — PURE (the five
+/// reads are host-extracted call members; the core is the
+/// indexOf sentinel comparison — the RIGHT-side target rides
+/// the SIGNED domain: an empty array with the right side makes
+/// the target -1 which the absent-handle -1 EQUALS — the
+/// RS4a quirk). The result alone.
+pub(in crate::host::equivalence) fn wire_zen_library_ready_swipe(spec: &TraceSpec) -> Verdict {
+    let spaces: Vec<u64> = serde_json::from_value(spec.call["spaces"].clone())
+        .expect("the zen_library_ready_swipe traces carry the spaces member");
+    let current: u64 = serde_json::from_value(spec.call["current"].clone())
+        .expect("the zen_library_ready_swipe traces carry the current member");
+    let library_on_right: bool = serde_json::from_value(spec.call["library_on_right"].clone())
+        .expect("the zen_library_ready_swipe traces carry the on-right fact");
+    let library_enabled: bool = serde_json::from_value(spec.call["library_enabled"].clone())
+        .expect("the zen_library_ready_swipe traces carry the enabled fact");
+    let should_swipe_edge_actions: bool =
+        serde_json::from_value(spec.call["should_swipe_edge_actions"].clone())
+            .expect("the zen_library_ready_swipe traces carry the edge-actions fact");
+    let result = zen_library::ready_swipe_open_library(
+        spaces,
+        current,
+        library_on_right,
+        library_enabled,
+        should_swipe_edge_actions,
+    );
+    pure_verdict(spec, serde_json::json!(result))
+}
+
+/// The wire for Q1372 swipeAnimationEnd — the UNCONDITIONAL
+/// delegation (NO guard — handle 0 ALSO fires, the SE2a
+/// falsy-handle mirror); the handle rides verbatim into the
+/// leg. Result null (the JS void).
+pub(in crate::host::equivalence) fn wire_zen_library_swipe_animation_end(
+    spec: &TraceSpec,
+) -> Verdict {
+    let instance: u64 = serde_json::from_value(spec.call["instance"].clone())
+        .expect("the zen_library_swipe_animation_end traces carry the instance member");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    zen_library::swipe_animation_end(instance, |handle| {
+        legs.borrow_mut().push(format!("end_swipe_action:{handle}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1381 focusActiveSection — update-then-tell
+/// (the await is host-resolved — the leg fires synchronously
+/// in the port); the hook literal "onLibraryOpened" is
+/// VERBATIM (the port passes it through ITS seam — FS2a).
+/// Both legs EVERY call (FS3a). Result null (the JS void).
+pub(in crate::host::equivalence) fn wire_zen_library_focus_active_section(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    zen_library::focus_active_section(
+        || {
+            legs.borrow_mut().push(String::from("update_complete"));
+        },
+        |hook| {
+            legs.borrow_mut().push(format!("tell_section:{hook}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1385 onTabOpen — the double-bool guard
+/// (isOpen && !keepingOpen) gates the STATIC animateProgress(0)
+/// call (the value EXACTLY +0). The Q1126 (ZenFolders) /
+/// Q2143 (ZenWindowSync) name-only counterparts are recorded
+/// (the B138 lesson). Result null (the JS void).
+pub(in crate::host::equivalence) fn wire_zen_library_on_tab_open(spec: &TraceSpec) -> Verdict {
+    let is_open: bool = serde_json::from_value(spec.call["is_open"].clone())
+        .expect("the zen_library_on_tab_open traces carry the open fact");
+    let keeping_open: bool = serde_json::from_value(spec.call["keeping_open"].clone())
+        .expect("the zen_library_on_tab_open traces carry the keeping-open fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    zen_library::on_tab_open(is_open, keeping_open, |value| {
+        legs.borrow_mut().push(format!("animate_progress:{value}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1386 keepOpenWhile — the try/FINALLY wrapper:
+/// the write-TRUE happens FIRST (KW3a), the openTab leg
+/// returns Result (the mode fact: "ok" answers Ok, anything
+/// else rides the thrown message — the welcome_ops throw-seam
+/// shape), the finally RESET runs UNCONDITIONALLY (KW2b — the
+/// throw resets too) and the leg result PROPAGATES (KW2a).
+/// The during-leg TRUE observation stays OUT of the wire (the
+/// lesson-80 E0502 constraint keeps it port-test-side —
+/// KW1b); the final state rides the keeping_final leg.
+pub(in crate::host::equivalence) fn wire_zen_library_keep_open_while(spec: &TraceSpec) -> Verdict {
+    let mode: String = serde_json::from_value(spec.call["open_tab"].clone())
+        .expect("the zen_library_keep_open_while traces carry the open_tab member");
+    let mut keeping_open = false;
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = zen_library::keep_open_while(&mut keeping_open, || {
+        legs.borrow_mut().push(String::from("open_tab"));
+        if mode == "ok" {
+            Ok(())
+        } else {
+            Err(mode)
+        }
+    });
+    legs.borrow_mut()
+        .push(format!("keeping_final:{keeping_open}"));
+    let observed = legs.borrow().clone();
+    let projected = match &result {
+        Ok(()) => serde_json::json!(null),
+        Err(message) => serde_json::json!(message),
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, projected),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1388 firstUpdated — the optional-super gate
+/// (the super presence rides the call fact; None = absent —
+/// the lesson-48 mirror) THEN the buildFooterButtons leg
+/// (FU1a the order; an ABSENT super still builds — FU2a).
+/// Result null (the JS void).
+pub(in crate::host::equivalence) fn wire_zen_library_first_updated(spec: &TraceSpec) -> Verdict {
+    let super_present: bool = serde_json::from_value(spec.call["super_present"].clone())
+        .expect("the zen_library_first_updated traces carry the super fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    if super_present {
+        zen_library::first_updated(
+            Some(|| {
+                legs.borrow_mut().push(String::from("super_first_updated"));
+            }),
+            || {
+                legs.borrow_mut().push(String::from("build_footer_buttons"));
+            },
+        );
+    } else {
+        zen_library::first_updated(None::<fn()>, || {
+            legs.borrow_mut().push(String::from("build_footer_buttons"));
+        });
+    }
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1356 restoreWindowButtons — the adopted-
+/// buttons guard (the field presence IS the observable — the
+/// Q1050/Q1348 expression inlined, the B320 precedent); the
+/// FFI manager read rides host-side as the plain parameter
+/// (the covers_window_buttons precedent); the adopted shape
+/// rides the call (null = the absent guard leg — R1). The
+/// final field state rides the adopted_reset leg (the :450
+/// write — the reset is the observable). Result null (the JS
+/// void).
+pub(in crate::host::equivalence) fn wire_library_ops_restore_window_buttons(
+    spec: &TraceSpec,
+) -> Verdict {
+    let actual_window_buttons: u64 =
+        serde_json::from_value(spec.call["actual_window_buttons"].clone())
+            .expect("the library_ops_restore_window_buttons traces carry the buttons member");
+    let adopted: Option<zen_library::AdoptedButtons> = match &spec.call["adopted"] {
+        Value::Null => None,
+        other => Some(zen_library::AdoptedButtons {
+            is_next: match &other["is_next"] {
+                Value::Null => None,
+                node => Some(serde_json::from_value(node.clone()).expect(
+                    "the library_ops_restore_window_buttons traces carry the is_next member",
+                )),
+            },
+            sibling: match &other["sibling"] {
+                Value::Null => None,
+                node => Some(serde_json::from_value(node.clone()).expect(
+                    "the library_ops_restore_window_buttons traces carry the sibling member",
+                )),
+            },
+            clone: serde_json::from_value(other["clone"].clone())
+                .expect("the library_ops_restore_window_buttons traces carry the clone member"),
+        }),
+    };
+    let mut library = zen_library::ZenLibrary {
+        id: String::new(),
+        active_tab: String::new(),
+        hidden_tabs: std::collections::HashSet::new(),
+        customizing: false,
+        mounted_sections: Vec::new(),
+        zen_library_sections: std::collections::HashMap::new(),
+        progress: 0.0,
+        original_buttons_next_sibling: adopted,
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    library_ops::restore_window_buttons(
+        &mut library,
+        actual_window_buttons,
+        |clone| {
+            legs.borrow_mut().push(format!("remove_clone:{clone}"));
+        },
+        |sibling, buttons| {
+            legs.borrow_mut()
+                .push(format!("insert_before:{sibling}|{buttons}"));
+        },
+        |sibling, buttons| {
+            legs.borrow_mut()
+                .push(format!("insert_after:{sibling}|{buttons}"));
+        },
+    );
+    legs.borrow_mut().push(format!(
+        "adopted_reset:{}",
+        library.original_buttons_next_sibling.is_none()
+    ));
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1371 stopSwipe — the sign flip under the
+/// right-side, the clamp Math.max(-direction, 0) (the NaN/-0
+/// divergence recorded, NOT mirrored — the host domain is the
+/// realistic ±1 swipe numbers), the animate→end→set→get ORDER
+/// (W8 — the endSwipeAction leg could mutate isOpen, the
+/// unknown NS body; the get_is_open seam reads LAST via the
+/// call fact). The unfreeze write FALSE rides the
+/// should_unfreeze_final leg. Result: the isOpen read (W7).
+pub(in crate::host::equivalence) fn wire_library_ops_stop_swipe(spec: &TraceSpec) -> Verdict {
+    let instance: u64 = serde_json::from_value(spec.call["instance"].clone())
+        .expect("the library_ops_stop_swipe traces carry the instance member");
+    let library_on_right: bool = serde_json::from_value(spec.call["library_on_right"].clone())
+        .expect("the library_ops_stop_swipe traces carry the on-right fact");
+    let direction: f64 = serde_json::from_value(spec.call["direction"].clone())
+        .expect("the library_ops_stop_swipe traces carry the direction member");
+    let is_open: bool = serde_json::from_value(spec.call["is_open"].clone())
+        .expect("the library_ops_stop_swipe traces carry the is_open fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let mut should_unfreeze_swipe = true;
+    let result = library_ops::stop_swipe(
+        instance,
+        library_on_right,
+        direction,
+        |value| {
+            legs.borrow_mut().push(format!("animate_progress:{value}"));
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("end_swipe_action:{handle}"));
+        },
+        &mut should_unfreeze_swipe,
+        || is_open,
+    );
+    legs.borrow_mut()
+        .push(format!("should_unfreeze_final:{should_unfreeze_swipe}"));
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1391 tellSection — the children list rides
+/// host-side (the struct carries no _content field — the B188
+/// convention); the section_of seam answers Option (None =
+/// the absent dataset — the undefined NEVER matches, the T4
+/// quirk; the empty activeTab DOES match Some("") — the ===
+/// truthiness, the T8 asymmetry); the hook string rides as a
+/// parameter (the JSDoc literals ride the CALLER side).
+/// Result null (the JS void).
+pub(in crate::host::equivalence) fn wire_library_ops_tell_section(spec: &TraceSpec) -> Verdict {
+    let active_tab: String = serde_json::from_value(spec.call["active_tab"].clone())
+        .expect("the library_ops_tell_section traces carry the active_tab member");
+    let hook: String = serde_json::from_value(spec.call["hook"].clone())
+        .expect("the library_ops_tell_section traces carry the hook member");
+    let children: Vec<u64> = serde_json::from_value(spec.call["children"].clone())
+        .expect("the library_ops_tell_section traces carry the children member");
+    let sections: std::collections::HashMap<u64, Option<String>> =
+        serde_json::from_value(spec.call["sections"].clone())
+            .expect("the library_ops_tell_section traces carry the sections table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    library_ops::tell_section(
+        &active_tab,
+        &hook,
+        &children,
+        |section| sections.get(&section).and_then(|id| id.clone()),
+        |section, hook| {
+            legs.borrow_mut()
+                .push(format!("call_hook:{section}|{hook}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1392 updateMountedSections — the SAME
+/// host-side children list + section_of seam; the truthiness
+/// skip (None AND "" BOTH skip — the M7 quirk); showing ===
+/// activeTab; the «showing» literal rides IN the port (the
+/// seam carries it — the legs witness it); the change leg
+/// picks onShown/onHidden (the method selection is IN the
+/// port; the optional call rides the seams). Result null
+/// (the JS void).
+pub(in crate::host::equivalence) fn wire_library_ops_update_mounted_sections(
+    spec: &TraceSpec,
+) -> Verdict {
+    let active_tab: String = serde_json::from_value(spec.call["active_tab"].clone())
+        .expect("the library_ops_update_mounted_sections traces carry the active_tab member");
+    let children: Vec<u64> = serde_json::from_value(spec.call["children"].clone())
+        .expect("the library_ops_update_mounted_sections traces carry the children member");
+    let sections: std::collections::HashMap<u64, Option<String>> =
+        serde_json::from_value(spec.call["sections"].clone())
+            .expect("the library_ops_update_mounted_sections traces carry the sections table");
+    let showing_table: std::collections::HashMap<u64, bool> =
+        serde_json::from_value(spec.call["showing"].clone())
+            .expect("the library_ops_update_mounted_sections traces carry the showing table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    library_ops::update_mounted_sections(
+        &active_tab,
+        &children,
+        |section| sections.get(&section).and_then(|id| id.clone()),
+        |section, _attribute| showing_table.get(&section).copied().unwrap_or(false),
+        |section, hidden| {
+            legs.borrow_mut()
+                .push(format!("set_hidden:{section}|{hidden}"));
+        },
+        |section, attribute, showing| {
+            legs.borrow_mut()
+                .push(format!("toggle_showing:{section}|{attribute}|{showing}"));
+        },
+        |section| {
+            legs.borrow_mut().push(format!("call_shown:{section}"));
+        },
+        |section| {
+            legs.borrow_mut().push(format!("call_hidden:{section}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1335 toggleTabHidden — the PURE data in/out
+/// (the input struct carries the set order + the sections
+/// order + the active tab; the update struct carries the
+/// observable: the rail guard, the pref join, the fix-up).
+/// The projection rides the update fields (the struct is not
+/// Serialize — the wire builds the JSON shape).
+pub(in crate::host::equivalence) fn wire_toggle_tab_hidden(spec: &TraceSpec) -> Verdict {
+    let input_value = &spec.call["input"];
+    let input = toggle_tab_hidden::ToggleTabHiddenInput {
+        section_id: serde_json::from_value(input_value["section_id"].clone())
+            .expect("the toggle_tab_hidden traces carry the section_id member"),
+        hidden_ids: serde_json::from_value(input_value["hidden_ids"].clone())
+            .expect("the toggle_tab_hidden traces carry the hidden_ids member"),
+        section_ids: serde_json::from_value(input_value["section_ids"].clone())
+            .expect("the toggle_tab_hidden traces carry the section_ids member"),
+        active_tab: serde_json::from_value(input_value["active_tab"].clone())
+            .expect("the toggle_tab_hidden traces carry the active_tab member"),
+    };
+    let update = toggle_tab_hidden::toggle_tab_hidden(&input);
+    let projected = serde_json::json!({
+        "early_returned": update.early_returned,
+        "hidden_after": update.hidden_after,
+        "pref_written": update.pref_written,
+        "pref_value": update.pref_value,
+        "active_tab_after": update.active_tab_after,
+        "active_tab_moved": update.active_tab_moved,
+        "next_section_found": update.next_section_found,
+        "request_update_called": update.request_update_called,
+    });
+    pure_verdict(spec, projected)
+}
+
+/// The wire for Q1329 defineLazyGetter "appContentWrapper" —
+/// the getter body (the ID literal "zen-appcontent-wrapper"
+/// rides VERBATIM in the port; the leg witnesses it); the
+/// answer projects Option (null = the absent element — the
+/// documented MISS leg).
+pub(in crate::host::equivalence) fn wire_lazy_getter_app_content(spec: &TraceSpec) -> Verdict {
+    let element: Option<u64> = match &spec.call["element"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the lazy_getter_app_content traces carry the element member"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = lazy_app_content::define_lazy_getter(|id| {
+        legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+        element
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The wire for Q1330 defineLazyGetter "toastContainer" — the
+/// sibling getter body (the ID literal "zen-toast-container"
+/// rides VERBATIM in the port; the leg witnesses it). The
+/// answer projects Option (null = the absent element).
+pub(in crate::host::equivalence) fn wire_lazy_getter_toast_container(spec: &TraceSpec) -> Verdict {
+    let element: Option<u64> = match &spec.call["element"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the lazy_getter_toast_container traces carry the element member"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = lazy_toast_container::define_lazy_getter(|id| {
+        legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+        element
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

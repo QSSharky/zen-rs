@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_ready_swipe_right_empty_quirk",
+  "port": "zen_library_ready_swipe",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:635-646 (Q1366; RS4a THE QUIRK \u2014 the empty array with the right side makes the target -1 which the absent-handle -1 EQUALS: the predicate is TRUE before the && chain)",
+  "facts": {},
+  "call": {
+    "spaces": [],
+    "current": 7,
+    "library_on_right": true,
+    "library_enabled": true,
+    "should_swipe_edge_actions": true
+  },
+  "expected": {
+    "result": true
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "scenario": "library_ops_restore_is_null",
+  "port": "library_ops_restore_window_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:437-453 (Q1356; R3 \u2014 the isNext null leg rides AFTER; the redundant inner if always true after the guard)",
+  "facts": {},
+  "call": {
+    "actual_window_buttons": 77,
+    "adopted": {
+      "is_next": null,
+      "sibling": 12,
+      "clone": 13
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_clone:13",
+      "insert_after:12|77",
+      "adopted_reset:true"
+    ]
+  }
+}

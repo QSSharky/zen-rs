@@ -1,0 +1,14 @@
+{
+  "scenario": "zen_library_close_zero_handle",
+  "port": "zen_library_close",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:622-627 (Q1365; the 0 handle is JS-FALSY \u2014 silent CL3a; the falsy-handle mirror)",
+  "facts": {},
+  "call": {
+    "instance": 0
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

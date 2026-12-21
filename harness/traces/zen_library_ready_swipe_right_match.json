@@ -1,0 +1,20 @@
+{
+  "scenario": "zen_library_ready_swipe_right_match",
+  "port": "zen_library_ready_swipe",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:635-646 (Q1366; the RIGHT target len-1 \u2014 the last space matches \u2014 RS2)",
+  "facts": {},
+  "call": {
+    "spaces": [
+      10,
+      20
+    ],
+    "current": 20,
+    "library_on_right": true,
+    "library_enabled": true,
+    "should_swipe_edge_actions": true
+  },
+  "expected": {
+    "result": true
+  }
+}

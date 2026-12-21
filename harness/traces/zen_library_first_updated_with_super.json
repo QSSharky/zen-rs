@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_first_updated_with_super",
+  "port": "zen_library_first_updated",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:1026-1031 (Q1388; FU1a \u2014 the order super-then-build; the super present)",
+  "facts": {},
+  "call": {
+    "super_present": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "super_first_updated",
+      "build_footer_buttons"
+    ]
+  }
+}

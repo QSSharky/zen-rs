@@ -1,0 +1,15 @@
+{
+  "scenario": "zen_library_on_tab_open_closed",
+  "port": "zen_library_on_tab_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:975-979 (Q1385; OT2a \u2014 closed silent; the guard kills the leg)",
+  "facts": {},
+  "call": {
+    "is_open": false,
+    "keeping_open": false
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

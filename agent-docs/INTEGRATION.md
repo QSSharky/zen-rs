@@ -2704,6 +2704,64 @@ tellSection Q1391 / updateMountedSections Q1392 +
 toggleTabHidden Q1335 + defineLazyGetter Q1329/Q1330 —
 два lazy-геттера).
 
+Слой 4 — ZenLibrary.mjs, слайс B (2026-12-21, INTEGRATION-53):
+продолжение семьи главного элемента library — пятнадцать
+motion/lifecycle-портов; тот же wirings-файл library.rs;
+сорок три трассы hand-fixture; бин 516->559;
+dispatch-арм 204.
+
+СРЕЗ: октет zen_library.rs (animate Q1364 — call-site
+artifact внутри static animateProgress Q1362, канон
+NOT_STARTED, конфиг-литерал spring/720/47/1.2 несёт
+wire-side SpringConfig + close Q1365 — falsy-0 молчит,
+цель +0 + readySwipeOpenLibrary Q1366 — PURE, indexOf-
+сентинел, RS4a пустой массив с правой стороной TRUE +
+swipeAnimationEnd Q1372 — БЕЗУСЛОВНЫЙ шов, handle 0 тоже
+стреляет + focusActiveSection Q1381 — update-then-tell,
+хук VERBATIM + onTabOpen Q1385 — двойной bool-guard,
+двойники Q1126/Q2143 записаны + keepOpenWhile Q1386 —
+TRUE первым, finally-RESET безусловно, Result-пропагация +
+firstUpdated Q1388 — опциональный super-гейт) + квартет
+library_ops (restoreWindowButtons Q1356 — guard-presence-
+observable, remove-first, isNext нодный домен + stopSwipe
+Q1371 — sign-flip, clamp, порядок W8 + tellSection Q1391 —
+children host-side, T4 undefined-never-match +
+updateMountedSections Q1392 — truthiness-skip M7, change-
+ноги M2/M3/M5) + toggleTabHidden Q1335 — PURE data in/out,
+rail-guard, pref-join, fix-up + два lazy-геттера
+Q1329/Q1330 — тела getElementById, ID-литералы VERBATIM.
+
+РАСХОЖДЕНИЙ НЕТ: все Q-маркеры слайса B совпадают с
+каноном очереди (класс b45 здесь не встретился);
+Q1362 animateProgress — NOT_STARTED, канон тела вне
+слайса.
+
+УРОК (b49-дисциплина отработала): целевой прогон ДО
+документов — НОЛЬ дивергенций с первого прохода. Два
+компаляционных капкана пойманы до прогона: (1)
+ToggleTabHiddenInput не Deserialize — lib-crate read-only,
+wire парсит поля struct-литералом вручную; (2) E0597 у
+&legs.borrow() в keep_open_while и stop_swipe —
+наблюдаемое клонируется до verdict (прецедент остальных
+wire слайса). Регистрация: use-блоки wirings/mod.rs +
+mod.rs + 15 арм (fmt отсортировал use-списки).
+
+Оригиналы сверены (oracle-роль read-only): :42-48 +
+:157-179 + :437-453 + :604-627 + :635-646 + :759-782 +
+:908-912 + :975-997 + :1026-1031 + :1089-1112.
+Свидетели: проба b323 54/54 (CL/SE/FS/OT/KW/FU), проба
+b377 38/38 (R/W/T/M). Целевой прогон: НОЛЬ дивергенций
+(2/2, 559/559 match). Сьёт: итог 11970/0 — дельта 0 к b52;
+тест-бинов 1432 (без прироста). cp —
+свежий замер: 82.45% (2189 из 2655; плюс 15 уникальных
+имён — wires слайса). Очередь без флипов: DONE 1469,
+NOT_STARTED 1364, всего 2833.
+
+Дальше — INTEGRATION-54: SpacesSection (39 DONE-строк —
+spaces.rs 41 pub fn + spaces_lifecycle.rs, вероятно два
+слайса); затем DragAndDrop (2 DONE); проверить покрытие
+add_swipe.rs (Q1349/Q1369) семьёй spaces.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

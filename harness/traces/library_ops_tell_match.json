@@ -1,0 +1,25 @@
+{
+  "scenario": "library_ops_tell_match",
+  "port": "library_ops_tell_section",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:1089-1095 (Q1391; T2/T5/T6 \u2014 the matching child calls the hook; the hook string rides as parameter (the JSDoc literals ride the CALLER side); reads-all T7)",
+  "facts": {},
+  "call": {
+    "active_tab": "downloads",
+    "hook": "onLibraryOpening",
+    "children": [
+      11,
+      12
+    ],
+    "sections": {
+      "11": "downloads",
+      "12": "history"
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "call_hook:11|onLibraryOpening"
+    ]
+  }
+}

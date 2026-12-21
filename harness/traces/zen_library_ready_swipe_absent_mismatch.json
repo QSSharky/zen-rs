@@ -1,0 +1,20 @@
+{
+  "scenario": "zen_library_ready_swipe_absent_mismatch",
+  "port": "zen_library_ready_swipe",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:635-646 (Q1366; the absent current \u2014 indexOf -1 != the left target 0 \u2014 RS6)",
+  "facts": {},
+  "call": {
+    "spaces": [
+      10,
+      20
+    ],
+    "current": 30,
+    "library_on_right": false,
+    "library_enabled": true,
+    "should_swipe_edge_actions": true
+  },
+  "expected": {
+    "result": false
+  }
+}

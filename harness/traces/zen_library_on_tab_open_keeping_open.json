@@ -1,0 +1,15 @@
+{
+  "scenario": "zen_library_on_tab_open_keeping_open",
+  "port": "zen_library_on_tab_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:975-979 (Q1385; OT3a \u2014 keeping-open silent even while open; the && / ! gate)",
+  "facts": {},
+  "call": {
+    "is_open": true,
+    "keeping_open": true
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "scenario": "library_ops_restore_is_next",
+  "port": "library_ops_restore_window_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:437-453 (Q1356; R2/R4/R5 \u2014 the clone removes FIRST; the isNext truthiness NODE domain (Some \u2192 before); the actual/sibling/clone ride verbatim)",
+  "facts": {},
+  "call": {
+    "actual_window_buttons": 77,
+    "adopted": {
+      "is_next": 11,
+      "sibling": 12,
+      "clone": 13
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_clone:13",
+      "insert_before:12|77",
+      "adopted_reset:true"
+    ]
+  }
+}

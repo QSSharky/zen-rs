@@ -1,0 +1,27 @@
+{
+  "scenario": "library_ops_update_hide_flip",
+  "port": "library_ops_update_mounted_sections",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:1097-1112 (Q1392; M5 \u2014 the mismatch was showing: showing flips false, the onHidden leg fires)",
+  "facts": {},
+  "call": {
+    "active_tab": "downloads",
+    "children": [
+      11
+    ],
+    "sections": {
+      "11": "history"
+    },
+    "showing": {
+      "11": true
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_hidden:11|true",
+      "toggle_showing:11|showing|false",
+      "call_hidden:11"
+    ]
+  }
+}

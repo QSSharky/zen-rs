@@ -1,0 +1,15 @@
+{
+  "scenario": "zen_library_focus_updates_then_tells",
+  "port": "zen_library_focus_active_section",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:908-912 (Q1381; the await host-resolved \u2014 update-then-tell FS1a; the hook literal onLibraryOpened VERBATIM FS2a; both legs EVERY call FS3a)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "update_complete",
+      "tell_section:onLibraryOpened"
+    ]
+  }
+}

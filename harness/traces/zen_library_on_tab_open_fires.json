@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_on_tab_open_fires",
+  "port": "zen_library_on_tab_open",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:975-979 (Q1385; OT1a \u2014 open+not-keeping opens the guard: the STATIC animateProgress(0) \u2014 the +0 target; the Q1126 ZenFolders / Q2143 ZenWindowSync name-only counterparts recorded \u2014 the B138 lesson)",
+  "facts": {},
+  "call": {
+    "is_open": true,
+    "keeping_open": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "animate_progress:0"
+    ]
+  }
+}

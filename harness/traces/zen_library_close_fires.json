@@ -1,0 +1,16 @@
+{
+  "scenario": "zen_library_close_fires",
+  "port": "zen_library_close",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:622-627 (Q1365; non-zero fires ONCE with the +0 target \u2014 CL2a/CL2b; the progress domain)",
+  "facts": {},
+  "call": {
+    "instance": 42
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "animate_progress:0"
+    ]
+  }
+}

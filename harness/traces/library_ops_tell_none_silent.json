@@ -1,0 +1,21 @@
+{
+  "scenario": "library_ops_tell_none_silent",
+  "port": "library_ops_tell_section",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:1089-1095 (Q1391; T4 \u2014 the absent dataset leg (undefined) NEVER matches, even for an empty activeTab)",
+  "facts": {},
+  "call": {
+    "active_tab": "downloads",
+    "hook": "onLibraryOpening",
+    "children": [
+      11
+    ],
+    "sections": {
+      "11": null
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

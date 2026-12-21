@@ -1,0 +1,16 @@
+{
+  "scenario": "zen_library_swipe_end_zero_handle",
+  "port": "zen_library_swipe_animation_end",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:779-782 (Q1372; SE2a \u2014 handle 0 ALSO fires; the falsy-handle mirror; the crash-not-portable note rides the port doc)",
+  "facts": {},
+  "call": {
+    "instance": 0
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "end_swipe_action:0"
+    ]
+  }
+}

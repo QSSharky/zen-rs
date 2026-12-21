@@ -1,0 +1,21 @@
+{
+  "scenario": "library_ops_stop_swipe_negative",
+  "port": "library_ops_stop_swipe",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:759-774 (Q1371; W4 \u2014 the negative direction without the flip: -(-1) = 1, the clamp holds 1; the isOpen false return rides the fact)",
+  "facts": {},
+  "call": {
+    "instance": 42,
+    "library_on_right": false,
+    "direction": -1.0,
+    "is_open": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "animate_progress:1",
+      "end_swipe_action:42",
+      "should_unfreeze_final:false"
+    ]
+  }
+}

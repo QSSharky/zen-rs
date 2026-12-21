@@ -1,0 +1,21 @@
+{
+  "scenario": "library_ops_tell_mismatch",
+  "port": "library_ops_tell_section",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:1089-1095 (Q1391; T3 \u2014 the mismatched dataset silent; the === comparison)",
+  "facts": {},
+  "call": {
+    "active_tab": "downloads",
+    "hook": "onLibraryOpening",
+    "children": [
+      11
+    ],
+    "sections": {
+      "11": "history"
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

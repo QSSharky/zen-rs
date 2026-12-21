@@ -1,0 +1,33 @@
+{
+  "scenario": "toggle_tab_hidden_hide",
+  "port": "toggle_tab_hidden",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:157-179 (Q1335; the HIDE arm \u2014 the rail guard sections.length - hidden.size = 3 >= 2 passes; the pref join [...hidden].join(\",\"); the active not hidden \u2014 no fix-up)",
+  "facts": {},
+  "call": {
+    "input": {
+      "section_id": "history",
+      "hidden_ids": [],
+      "section_ids": [
+        "downloads",
+        "history",
+        "bookmarks"
+      ],
+      "active_tab": "downloads"
+    }
+  },
+  "expected": {
+    "result": {
+      "early_returned": false,
+      "hidden_after": [
+        "history"
+      ],
+      "pref_written": true,
+      "pref_value": "history",
+      "active_tab_after": "downloads",
+      "active_tab_moved": false,
+      "next_section_found": false,
+      "request_update_called": true
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_keep_open_success",
+  "port": "zen_library_keep_open_while",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:990-997 (Q1386; KW3a \u2014 keepingOpen TRUE first; the leg succeeds; KW1c \u2014 the RESET false AFTER; the result propagates OK)",
+  "facts": {},
+  "call": {
+    "open_tab": "ok"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "open_tab",
+      "keeping_final:false"
+    ]
+  }
+}

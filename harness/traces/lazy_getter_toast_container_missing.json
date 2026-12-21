@@ -1,0 +1,16 @@
+{
+  "scenario": "lazy_getter_toast_container_missing",
+  "port": "lazy_getter_toast_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:46-48 (Q1330; the MISS leg \u2014 a missing element answers null)",
+  "facts": {},
+  "call": {
+    "element": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-toast-container"
+    ]
+  }
+}

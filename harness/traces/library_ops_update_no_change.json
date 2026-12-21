@@ -1,0 +1,26 @@
+{
+  "scenario": "library_ops_update_no_change",
+  "port": "library_ops_update_mounted_sections",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:1097-1112 (Q1392; M2 \u2014 the match was already showing: no change leg; the hidden/toggleAttribute legs still ride)",
+  "facts": {},
+  "call": {
+    "active_tab": "downloads",
+    "children": [
+      11
+    ],
+    "sections": {
+      "11": "downloads"
+    },
+    "showing": {
+      "11": true
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_hidden:11|false",
+      "toggle_showing:11|showing|true"
+    ]
+  }
+}

@@ -199,7 +199,20 @@ fn recorded_traces_all_match() {
     // NOT_STARTED rows vs QUEUE-canon Q1338/Q1339/Q1345/
     // Q1346/Q1348/Q1377 recorded (the b45 class reused);
     // the expected side is verified against the
-    // ZenLibrary.mjs bodies and the port mirrors) + the oracle
+    // ZenLibrary.mjs bodies and the port mirrors);
+    // INTEGRATION-53: the ZenLibrary.mjs slice B
+    // x43 fixture legs — the motion/lifecycle family:
+    // animate Q1364 x2 + close Q1365 x3 +
+    // readySwipeOpenLibrary Q1366 x6 + swipeAnimationEnd
+    // Q1372 x2 + focusActiveSection Q1381 x1 + onTabOpen
+    // Q1385 x3 + keepOpenWhile Q1386 x2 + firstUpdated
+    // Q1388 x2 + restoreWindowButtons Q1356 x3 + stopSwipe
+    // Q1371 x3 + tellSection Q1391 x4 + updateMountedSections
+    // Q1392 x4 + toggleTabHidden Q1335 x4 + the lazy getters
+    // Q1329 x2 + Q1330 x2 (the result + `legs` observables —
+    // the Q1126/Q2143 onTabOpen counterparts recorded; the
+    // expected side is verified against the ZenLibrary.mjs
+    // bodies and the port mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -222,8 +235,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        516,
-        "the recorded slice covers five hundred sixteen scenarios"
+        559,
+        "the recorded slice covers five hundred fifty-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -246,7 +259,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 516; divergence 0; unsupported 0; total 516"),
+        report.contains("summary: match 559; divergence 0; unsupported 0; total 559"),
         "the summary counts: {report}"
     );
     for spec in &specs {

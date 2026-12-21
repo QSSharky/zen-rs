@@ -970,6 +970,76 @@ compact-ответа (wire парсит безусловно — прецеде�
 
 Сорок три трассы — все hand-fixture; бин 473->516.
 
+## Срез 27 (INTEGRATION-53): ZenLibrary.mjs — слайс B, пятнадцать motion/lifecycle-портов
+
+Второй слайс семьи главного элемента library — пятнадцать
+портов (wirings-файл library.rs, тот же файл что слайс A):
+октет zen_library.rs (animate Q1364 — call-site artifact
+внутри static animateProgress Q1362, канон очереди остаётся
+NOT_STARTED, конфиг-литерал spring/720/47/1.2 несёт
+wire-side SpringConfig + close Q1365 +
+readySwipeOpenLibrary Q1366 + swipeAnimationEnd Q1372 +
+focusActiveSection Q1381 + onTabOpen Q1385 + keepOpenWhile
+Q1386 + firstUpdated Q1388) + квартет library_ops
+(restoreWindowButtons Q1356 + stopSwipe Q1371 + tellSection
+Q1391 + updateMountedSections Q1392) + toggleTabHidden
+Q1335 + два lazy-геттера (Q1329/Q1330 — тела getElementById,
+ID-литералы VERBATIM «zen-appcontent-wrapper» и
+«zen-toast-container»).
+
+Квирки записаны (НЕ починены): RS4a — пустой массив с
+правой стороной даёт target -1 в знаковой области, который
+отсутствующий handle -1 РАВЕН — предикат TRUE ещё до
+&&-цепочки; CL3a — handle 0 FALSY молчит у close (ноль тише
+null); SE2a — handle 0 всё равно стреляет у
+swipeAnimationEnd (шов БЕЗУСЛОВНЫЙ, guard отсутствует);
+KW2b — finally-RESET срабатывает без условий, throw тоже
+сбрасывает, результат ноги ПРОПАГИРУЕТ (проекция Result-шва:
+Ok — null, Err — сообщение, welcome_ops-прецедент); KW1b —
+TRUE во время ноги остаётся на стороне порт-теста
+(E0502-констрейнт), wire отмечает только финальное
+состояние; T4 — отсутствующий dataset (undefined) НИКОГДА
+не матчится, даже пустой activeTab; T8 — Some("") против ""
+матчится (=== truthiness, не falsy-skip); M7 — пустое
+значение dataset сканирует вместе с undefined (truthiness-
+skip); M2/M3/M5 — change-leg выбирает onShown/onHidden по
+смене showing !== wasShowing; W8 — порядок animate, end,
+set, get в stopSwipe (endSwipeAction-нога могла бы
+мутировать isOpen — неизвестное NS-тело); R2/R3 —
+isNext-truthiness в ДОМЕННОЙ области ноды (Some — before,
+None — after); Q1126/Q2143 — name-only двойники onTabOpen
+записаны (урок B138).
+
+Расхождений маркеров НЕТ: все Q-маркеры слайса B совпадают
+с каноном очереди (в отличие от слайса A — класс b45 здесь
+не встретился); Q1362 animateProgress — NOT_STARTED, канон
+тела вне слайса (call-site artifact Q1364).
+
+Наблюдаемое: результат и legs на швах (тринадцать портов со
+швами; два PURE — readySwipeOpenLibrary и toggleTabHidden —
+несут результат один); финальное состояние после вызова
+видно по leg-финалам (keeping_final у keepOpenWhile,
+should_unfreeze_final у stopSwipe, adopted_reset у
+restoreWindowButtons); поля для проекции toggleTabHidden
+берутся из update-структуры (struct не Serialize — wire
+строит JSON-форму вручную, lib-crate read-only). Маршрут: hand-fixture —
+приватные #members за Lit-элементом; браузерная проба сюда
+недостижима. Ожидаемая сторона сверена с телами ZenLibrary.mjs
+(:42-48 + :157-179 + :437-453 + :604-627 + :635-646 +
+:759-782 + :908-912 + :975-997 + :1026-1031 + :1089-1112) и
+зеркалами портов. Свидетели: проба b323 54/54 (CL/SE/FS/OT/
+KW/FU), проба b377 38/38 (R/W/T/M), ранний архив B005-B027.
+
+Целевой прогон ДО документов — НОЛЬ дивергенций с первого
+прохода (дисциплина b49 отработала: ожидаемая сторона
+строилась из зеркал портов и тел оригиналов до генерации;
+два компайляционных капкана пойманы до прогона — ToggleTab-
+HiddenInput не Deserialize (wire парсит поля вручную) и
+E0597 у &legs.borrow() в двух wires (наблюдаемое клонируется
+до verdict)).
+
+Сорок три трассы — все hand-fixture; бин 516->559.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
@@ -1003,6 +1073,24 @@ compact-ответа (wire парсит безусловно — прецеде�
 | folders_update_icon_collapsed_active | update_folder_icon | oracle | match |
 | folders_update_icon_explicit_state | update_folder_icon | oracle | match |
 | folders_update_icon_no_svg | update_folder_icon | oracle | match |
+| lazy_getter_app_content_found | lazy_getter_app_content | hand-fixture | match |
+| lazy_getter_app_content_missing | lazy_getter_app_content | hand-fixture | match |
+| lazy_getter_toast_container_found | lazy_getter_toast_container | hand-fixture | match |
+| lazy_getter_toast_container_missing | lazy_getter_toast_container | hand-fixture | match |
+| library_ops_restore_is_next | library_ops_restore_window_buttons | hand-fixture | match |
+| library_ops_restore_is_null | library_ops_restore_window_buttons | hand-fixture | match |
+| library_ops_restore_no_adopted | library_ops_restore_window_buttons | hand-fixture | match |
+| library_ops_stop_swipe_left | library_ops_stop_swipe | hand-fixture | match |
+| library_ops_stop_swipe_negative | library_ops_stop_swipe | hand-fixture | match |
+| library_ops_stop_swipe_right | library_ops_stop_swipe | hand-fixture | match |
+| library_ops_tell_empty_children | library_ops_tell_section | hand-fixture | match |
+| library_ops_tell_match | library_ops_tell_section | hand-fixture | match |
+| library_ops_tell_mismatch | library_ops_tell_section | hand-fixture | match |
+| library_ops_tell_none_silent | library_ops_tell_section | hand-fixture | match |
+| library_ops_update_hide_flip | library_ops_update_mounted_sections | hand-fixture | match |
+| library_ops_update_no_change | library_ops_update_mounted_sections | hand-fixture | match |
+| library_ops_update_show_flip | library_ops_update_mounted_sections | hand-fixture | match |
+| library_ops_update_skip_empty | library_ops_update_mounted_sections | hand-fixture | match |
 | library_utils_blocked_text_null_verdict | utils_blocked_text | hand-fixture | match |
 | library_utils_blocked_text_order | utils_blocked_text | hand-fixture | match |
 | library_utils_blocked_text_unwanted | utils_blocked_text | hand-fixture | match |
@@ -1384,6 +1472,10 @@ compact-ответа (wire парсит безусловно — прецеде�
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
+| toggle_tab_hidden_fixup | toggle_tab_hidden | hand-fixture | match |
+| toggle_tab_hidden_guard | toggle_tab_hidden | hand-fixture | match |
+| toggle_tab_hidden_hide | toggle_tab_hidden | hand-fixture | match |
+| toggle_tab_hidden_show | toggle_tab_hidden | hand-fixture | match |
 | widget_on_created_stack | widget_on_created | hand-fixture | match |
 | widget_on_created_other_node | widget_on_created | hand-fixture | match |
 | widget_on_destroyed_present | widget_on_destroyed | hand-fixture | match |
@@ -1449,6 +1541,11 @@ compact-ответа (wire парсит безусловно — прецеде�
 | zen_library_active_section_miss | zen_library_active_section | hand-fixture | match |
 | zen_library_active_tab_downloads | zen_library_active_tab | hand-fixture | match |
 | zen_library_active_tab_empty | zen_library_active_tab | hand-fixture | match |
+| zen_library_animate_to_one | zen_library_animate | hand-fixture | match |
+| zen_library_animate_to_zero | zen_library_animate | hand-fixture | match |
+| zen_library_close_fires | zen_library_close | hand-fixture | match |
+| zen_library_close_null | zen_library_close | hand-fixture | match |
+| zen_library_close_zero_handle | zen_library_close | hand-fixture | match |
 | zen_library_covers_window_buttons_not_styled_left | zen_library_covers_window_buttons | hand-fixture | match |
 | zen_library_covers_window_buttons_not_styled_right | zen_library_covers_window_buttons | hand-fixture | match |
 | zen_library_covers_window_buttons_styled_left | zen_library_covers_window_buttons | hand-fixture | match |
@@ -1456,6 +1553,9 @@ compact-ответа (wire парсит безусловно — прецеде�
 | zen_library_covers_window_buttons_styled_right_not_compact | zen_library_covers_window_buttons | hand-fixture | match |
 | zen_library_create_render_root_custom | zen_library_create_render_root | hand-fixture | match |
 | zen_library_create_render_root_default | zen_library_create_render_root | hand-fixture | match |
+| zen_library_first_updated_with_super | zen_library_first_updated | hand-fixture | match |
+| zen_library_first_updated_without_super | zen_library_first_updated | hand-fixture | match |
+| zen_library_focus_updates_then_tells | zen_library_focus_active_section | hand-fixture | match |
 | zen_library_has_adopted_buttons_false | zen_library_has_adopted_buttons | hand-fixture | match |
 | zen_library_has_adopted_buttons_true | zen_library_has_adopted_buttons | hand-fixture | match |
 | zen_library_hidden_tabs_dedup | zen_library_hidden_tabs | hand-fixture | match |
@@ -1475,18 +1575,31 @@ compact-ответа (wire парсит безусловно — прецеде�
 | zen_library_is_library_slightly_open_absent | zen_library_is_library_slightly_open | hand-fixture | match |
 | zen_library_is_library_slightly_open_threshold | zen_library_is_library_slightly_open | hand-fixture | match |
 | zen_library_is_library_slightly_open_zero | zen_library_is_library_slightly_open | hand-fixture | match |
+| zen_library_keep_open_success | zen_library_keep_open_while | hand-fixture | match |
+| zen_library_keep_open_throw | zen_library_keep_open_while | hand-fixture | match |
 | zen_library_library_on_right_absent | zen_library_library_on_right | hand-fixture | match |
 | zen_library_library_on_right_present | zen_library_library_on_right | hand-fixture | match |
 | zen_library_library_progress_absent | zen_library_library_progress | hand-fixture | match |
 | zen_library_library_progress_present | zen_library_library_progress | hand-fixture | match |
+| zen_library_on_tab_open_closed | zen_library_on_tab_open | hand-fixture | match |
+| zen_library_on_tab_open_fires | zen_library_on_tab_open | hand-fixture | match |
+| zen_library_on_tab_open_keeping_open | zen_library_on_tab_open | hand-fixture | match |
 | zen_library_open_progress_half | zen_library_open_progress | hand-fixture | match |
 | zen_library_open_progress_zero | zen_library_open_progress | hand-fixture | match |
 | zen_library_rail_sections_all_hidden | zen_library_rail_sections | hand-fixture | match |
 | zen_library_rail_sections_customizing | zen_library_rail_sections | hand-fixture | match |
 | zen_library_rail_sections_empty | zen_library_rail_sections | hand-fixture | match |
 | zen_library_rail_sections_filter | zen_library_rail_sections | hand-fixture | match |
+| zen_library_ready_swipe_absent_mismatch | zen_library_ready_swipe | hand-fixture | match |
+| zen_library_ready_swipe_disabled | zen_library_ready_swipe | hand-fixture | match |
+| zen_library_ready_swipe_left_match | zen_library_ready_swipe | hand-fixture | match |
+| zen_library_ready_swipe_right_empty_quirk | zen_library_ready_swipe | hand-fixture | match |
+| zen_library_ready_swipe_right_match | zen_library_ready_swipe | hand-fixture | match |
+| zen_library_ready_swipe_right_mismatch | zen_library_ready_swipe | hand-fixture | match |
+| zen_library_swipe_end_fires | zen_library_swipe_animation_end | hand-fixture | match |
+| zen_library_swipe_end_zero_handle | zen_library_swipe_animation_end | hand-fixture | match |
 | zen_library_toggle_customizing_no_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 516; divergence 0; unsupported 0; total 516
+summary: match 559; divergence 0; unsupported 0; total 559

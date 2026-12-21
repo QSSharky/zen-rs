@@ -1,0 +1,29 @@
+{
+  "scenario": "toggle_tab_hidden_guard",
+  "port": "toggle_tab_hidden",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:157-179 (Q1335; the RAIL GUARD \u2014 1 - 0 = 1 < 2: the early return; NOTHING else ran (no pref write, no fix-up, no requestUpdate); the isize negative-safe domain)",
+  "facts": {},
+  "call": {
+    "input": {
+      "section_id": "history",
+      "hidden_ids": [],
+      "section_ids": [
+        "downloads"
+      ],
+      "active_tab": "downloads"
+    }
+  },
+  "expected": {
+    "result": {
+      "early_returned": true,
+      "hidden_after": [],
+      "pref_written": false,
+      "pref_value": "",
+      "active_tab_after": "downloads",
+      "active_tab_moved": false,
+      "next_section_found": false,
+      "request_update_called": false
+    }
+  }
+}

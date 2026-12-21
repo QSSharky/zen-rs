@@ -1,0 +1,17 @@
+{
+  "scenario": "library_ops_restore_no_adopted",
+  "port": "library_ops_restore_window_buttons",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:437-453 (Q1356; R1 \u2014 the absent adopted-buttons guard leg SILENT; the field presence IS the observable (the Q1050/Q1348 expression inlined \u2014 the B320 precedent))",
+  "facts": {},
+  "call": {
+    "actual_window_buttons": 77,
+    "adopted": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "adopted_reset:true"
+    ]
+  }
+}

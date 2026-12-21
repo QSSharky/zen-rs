@@ -1,0 +1,23 @@
+{
+  "scenario": "library_ops_update_skip_empty",
+  "port": "library_ops_update_mounted_sections",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:1097-1112 (Q1392; M7 \u2014 the empty dataset value is TRUTHY-falsy: BOTH undefined AND  skip; the continue leg)",
+  "facts": {},
+  "call": {
+    "active_tab": "downloads",
+    "children": [
+      11
+    ],
+    "sections": {
+      "11": ""
+    },
+    "showing": {
+      "11": true
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_animate_to_one",
+  "port": "zen_library_animate",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:604-622 (Q1364 \u2014 the call-site artifact; the open target 1 \u2014 the same config literal rides)",
+  "facts": {},
+  "call": {
+    "from": 0.0,
+    "to": 1.0
+  },
+  "expected": {
+    "result": 31,
+    "legs": [
+      "run:0|1|spring|720|47|1.2"
+    ]
+  }
+}

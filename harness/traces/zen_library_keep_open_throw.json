@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_keep_open_throw",
+  "port": "zen_library_keep_open_while",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:990-997 (Q1386; KW2b \u2014 the finally RESET runs UNCONDITIONALLY, the throw resets too; KW2a \u2014 the leg result PROPAGATES (the thrown message rides the projection))",
+  "facts": {},
+  "call": {
+    "open_tab": "boom"
+  },
+  "expected": {
+    "result": "boom",
+    "legs": [
+      "open_tab",
+      "keeping_final:false"
+    ]
+  }
+}

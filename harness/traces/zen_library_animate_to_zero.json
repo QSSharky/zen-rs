@@ -1,0 +1,17 @@
+{
+  "scenario": "zen_library_animate_to_zero",
+  "port": "zen_library_animate",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:604-622 (Q1364 \u2014 the call-site artifact inside static animateProgress Q1362 :547, NOT_STARTED; the config literal :606-609 rides the wire-side SpringConfig; the close target 0 \u2014 the leg witnesses from/to/config)",
+  "facts": {},
+  "call": {
+    "from": 0.8,
+    "to": 0.0
+  },
+  "expected": {
+    "result": 31,
+    "legs": [
+      "run:0.8|0|spring|720|47|1.2"
+    ]
+  }
+}

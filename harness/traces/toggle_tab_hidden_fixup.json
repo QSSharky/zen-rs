@@ -1,0 +1,33 @@
+{
+  "scenario": "toggle_tab_hidden_fixup",
+  "port": "toggle_tab_hidden",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/ZenLibrary.mjs:157-179 (Q1335; the FIX-UP \u2014 the hid active tab: find the FIRST non-hidden section (insertion order) history; the active moves; the pref rides)",
+  "facts": {},
+  "call": {
+    "input": {
+      "section_id": "downloads",
+      "hidden_ids": [],
+      "section_ids": [
+        "downloads",
+        "history",
+        "bookmarks"
+      ],
+      "active_tab": "downloads"
+    }
+  },
+  "expected": {
+    "result": {
+      "early_returned": false,
+      "hidden_after": [
+        "downloads"
+      ],
+      "pref_written": true,
+      "pref_value": "downloads",
+      "active_tab_after": "history",
+      "active_tab_moved": true,
+      "next_section_found": true,
+      "request_update_called": true
+    }
+  }
+}
