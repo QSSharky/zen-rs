@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_spaces_space_of_closest_fallback",
+  "port": "spaces_section_space_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:52-59 (Q1714 — the closest fallback; the inner re-read is the same «zen-workspace-id» — host-side chain)",
+  "facts": {},
+  "call": {
+    "target": 7,
+    "direct": null,
+    "closest": "ws-2"
+  },
+  "expected": {
+    "result": "ws-2",
+    "legs": [
+      "get_attribute:7:zen-workspace-id",
+      "closest_then_get_attribute:7:[zen-workspace-id]"
+    ]
+  }
+}

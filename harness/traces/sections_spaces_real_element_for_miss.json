@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_spaces_real_element_for_miss",
+  "port": "spaces_section_real_element_for",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:705-707 (Q1743 — the miss answers undefined — the null projection)",
+  "facts": {},
+  "call": {
+    "real_elements": {
+      "7": 70
+    },
+    "copy": 9
+  },
+  "expected": {
+    "result": null
+  }
+}

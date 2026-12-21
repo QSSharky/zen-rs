@@ -212,7 +212,22 @@ fn recorded_traces_all_match() {
     // Q1329 x2 + Q1330 x2 (the result + `legs` observables —
     // the Q1126/Q2143 onTabOpen counterparts recorded; the
     // expected side is verified against the ZenLibrary.mjs
-    // bodies and the port mirrors) + the oracle
+    // bodies and the port mirrors);
+    // INTEGRATION-54: the SpacesSection slice A
+    // x26 fixture legs — the light half of the spaces section:
+    // onShown Q1720 x1 + realElementFor Q1743 x2 +
+    // refreshStripsNow Q1744 x1 + onPlusButtonClick Q1767 x1 +
+    // onHidden Q1721 x2 + onLibraryOpening Q1723 x1 +
+    // activeCards Q1724 x3 + cards Q1732 x1 + refreshStrips
+    // Q1735 x3 + spaceOf Q1714 x3 + renameIds Q1740 x2 +
+    // openThemePicker Q1749 x1 + openActions Q1750 x1 + list
+    // Q1756 x1 + connectedCallback Q1717 x1 + disconnectedCallback
+    // Q1718 x2 (the result + `legs` observables — the four early
+    // hooks carry the FILE-marker discrepancy Q1691/Q1714/Q1715/
+    // Q1736 vs the QUEUE canon Q1720/Q1743/Q1744/Q1767 — the
+    // recorded b45 class; the expected side is verified against
+    // the ZenLibrarySpacesSection.mjs bodies and the port
+    // mirrors) + the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
     // format_relative_time Q1110 x10 legs + update_folder_icon
@@ -235,8 +250,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        559,
-        "the recorded slice covers five hundred fifty-nine scenarios"
+        585,
+        "the recorded slice covers five hundred eighty-five scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -259,7 +274,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 559; divergence 0; unsupported 0; total 559"),
+        report.contains("summary: match 585; divergence 0; unsupported 0; total 585"),
         "the summary counts: {report}"
     );
     for spec in &specs {

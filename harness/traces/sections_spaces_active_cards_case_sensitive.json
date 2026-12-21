@@ -1,0 +1,25 @@
+{
+  "scenario": "sections_spaces_active_cards_case_sensitive",
+  "port": "spaces_section_active_cards",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:249-252 (Q1724 — the case matters: «a» does not equal «A» — P3; the lowercase card drops out)",
+  "facts": {},
+  "call": {
+    "cards": [
+      [
+        7,
+        "A"
+      ],
+      [
+        8,
+        "a"
+      ]
+    ],
+    "active_workspace": "A"
+  },
+  "expected": {
+    "result": [
+      7
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_spaces_open_actions_seven_args",
+  "port": "spaces_section_open_actions",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:814-818 (Q1750 — the camelCase id VERBATIM + the SEVEN arguments — P4)",
+  "facts": {},
+  "call": {
+    "current_target": 8,
+    "event": 9,
+    "menu": 10
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zenWorkspaceMoreActions",
+      "open_popup:10:8:after_end:0:0:true:false:9"
+    ]
+  }
+}

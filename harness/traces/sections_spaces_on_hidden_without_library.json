@@ -1,0 +1,16 @@
+{
+  "scenario": "sections_spaces_on_hidden_without_library",
+  "port": "spaces_section_on_hidden",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:220-224 (Q1721 — the None library skips BOTH legs — P1; the clear still runs)",
+  "facts": {},
+  "call": {
+    "library": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "clear_timeout"
+    ]
+  }
+}

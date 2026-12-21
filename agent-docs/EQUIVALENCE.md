@@ -1040,6 +1040,60 @@ E0597 у &legs.borrow() в двух wires (наблюдаемое клониру
 
 Сорок три трассы — все hand-fixture; бин 516->559.
 
+## Срез 28 (INTEGRATION-54): SpacesSection — слайс A, шестнадцать лёгких портов
+
+Первый слайс семьи ZenLibrarySpacesSection — шестнадцать
+лёгких портов (wirings-файл library_sections.rs — девятый
+слайс семьи library/sections): четыре ранних хука
+(onShown Q1720 + realElementFor Q1743 + refreshStripsNow
+Q1744 + onPlusButtonClick Q1767), пять вспомогательных
+портов (onHidden Q1721 + onLibraryOpening Q1723 + activeCards
+Q1724 + cards Q1732 + refreshStrips Q1735), пять
+attribute/opener-портов (spaceOf Q1714 + renameIds Q1740 +
+openThemePicker Q1749 + openActions Q1750 + list Q1756) и
+два element-lifecycle порта (connectedCallback Q1717 +
+disconnectedCallback Q1718 — own-module-размещение: полный
+путь zen::library::sections::spaces_lifecycle — прецедент
+B215/B167/B179).
+
+Квирки записаны (НЕ починены): P1 — optional-chain guard у
+onHidden (None — обе library-ноги молчат, clear-нога
+БЕЗУСЛОВНО первая); P3 — strict-equality фильтр activeCards
+(регистр важен: «a» не равно «A»; порядок сохраняется);
+P5 — landing-guard refreshStrips молчит (ноль ног); ??-
+цепочка spaceOf — прямая нога короткозамыкает closest-ногу
+(P1, свидетель: ноль вызовов closest); P2 — setAttribute у
+renameIds ПЕРВЫЙ, пустой id пропускает запись (falsy),
+суффикс «-copy» VERBATIM; Q1718 — optional library-цепочка
+в хвосте (None — обе cleanup-ноги молчат). Расхождение
+маркеров (класс b45): doc-маркеры четырёх ранних хуков в
+spaces.rs гласят Q1691/Q1714/Q1715/Q1736 — канон очереди
+Q1720/Q1743/Q1744/Q1767 (записано, lib-crate не трогается;
+Q1715/Q1736 — NOT_STARTED-строки render/fillStrips).
+
+Наблюдаемое: результат + legs на швах (четырнадцать портов
+со швами; два PURE — realElementFor и activeCards — несут
+результат один); lifecycle-порты показывают полный порядок
+ног (29 и 31/33 legs — списки событий :61-70/:30-44
+VERBATIM живут в порту). Маршрут: hand-fixture —
+приватные #members за Lit-элементом, браузерная проба сюда
+недостижима; ожидание сверено с телами
+ZenLibrarySpacesSection.mjs (:52-59 + :162-199 + :216-252 +
+:346-348 + :398-403 + :531-538 + :705-715 + :806-818 +
+:878-880 + :1114-1116) и зеркалами портов. Свидетели:
+пробы P1-P5 порт-батча B210-B215 (doc-комментарии портов
+несут их).
+
+Целевой прогон ДО документов — ОДНА дивергенция первого
+прохода поймана и исправлена на стороне фикстуры (НЕ
+порт): трасса active_cards_case_sensitive ожидала [8] при
+active «a» против uuid «b» — strict-equality не матчит
+совсем; порт прав, квирк регистра записан. После правки
+(cards [[7, «A»], [8, «a»]], active «A» — результат [7]) —
+585/585 match (2/2).
+
+Двадцать шесть трасс — все hand-fixture; бин 559->585.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
@@ -1349,6 +1403,32 @@ E0597 у &legs.borrow() в двух wires (наблюдаемое клониру
 | sections_space_routing_space_name_miss | space_routing_space_name | hand-fixture | match |
 | sections_space_routing_space_name_null | space_routing_space_name | hand-fixture | match |
 | sections_space_routing_start_new_route | space_routing_start_new_route | hand-fixture | match |
+| sections_spaces_active_cards_case_sensitive | spaces_section_active_cards | hand-fixture | match |
+| sections_spaces_active_cards_matches | spaces_section_active_cards | hand-fixture | match |
+| sections_spaces_active_cards_no_match | spaces_section_active_cards | hand-fixture | match |
+| sections_spaces_cards_selector_witness | spaces_section_cards | hand-fixture | match |
+| sections_spaces_connected_callback_registers | spaces_section_connected_callback | hand-fixture | match |
+| sections_spaces_disconnected_callback_with_library | spaces_section_disconnected_callback | hand-fixture | match |
+| sections_spaces_disconnected_callback_without_library | spaces_section_disconnected_callback | hand-fixture | match |
+| sections_spaces_list_selector_witness | spaces_section_list | hand-fixture | match |
+| sections_spaces_on_hidden_with_library | spaces_section_on_hidden | hand-fixture | match |
+| sections_spaces_on_hidden_without_library | spaces_section_on_hidden | hand-fixture | match |
+| sections_spaces_on_library_opening_fills_and_watches | spaces_section_on_library_opening | hand-fixture | match |
+| sections_spaces_on_plus_button_click_opens | spaces_section_on_plus_button_click | hand-fixture | match |
+| sections_spaces_on_shown_delegates | spaces_section_on_shown | hand-fixture | match |
+| sections_spaces_open_actions_seven_args | spaces_section_open_actions | hand-fixture | match |
+| sections_spaces_open_theme_picker_forwards | spaces_section_open_theme_picker | hand-fixture | match |
+| sections_spaces_real_element_for_hit | spaces_section_real_element_for | hand-fixture | match |
+| sections_spaces_real_element_for_miss | spaces_section_real_element_for | hand-fixture | match |
+| sections_spaces_refresh_strips_default_uuids | spaces_section_refresh_strips | hand-fixture | match |
+| sections_spaces_refresh_strips_landing_silent | spaces_section_refresh_strips | hand-fixture | match |
+| sections_spaces_refresh_strips_now_rebuilds | spaces_section_refresh_strips_now | hand-fixture | match |
+| sections_spaces_refresh_strips_with_uuids | spaces_section_refresh_strips | hand-fixture | match |
+| sections_spaces_rename_ids_copy_only | spaces_section_rename_ids | hand-fixture | match |
+| sections_spaces_rename_ids_full_path | spaces_section_rename_ids | hand-fixture | match |
+| sections_spaces_space_of_both_null | spaces_section_space_of | hand-fixture | match |
+| sections_spaces_space_of_closest_fallback | spaces_section_space_of | hand-fixture | match |
+| sections_spaces_space_of_direct_wins | spaces_section_space_of | hand-fixture | match |
 | spaces_blend_half | blend_colors | oracle | match |
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
@@ -1602,4 +1682,4 @@ E0597 у &legs.borrow() в двух wires (наблюдаемое клониру
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 559; divergence 0; unsupported 0; total 559
+summary: match 585; divergence 0; unsupported 0; total 585

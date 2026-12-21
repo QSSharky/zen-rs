@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_spaces_open_theme_picker_forwards",
+  "port": "spaces_section_open_theme_picker",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:806-812 (Q1749 — the THREE-argument forward in order — P3)",
+  "facts": {},
+  "call": {
+    "workspace": 7,
+    "current_target": 8,
+    "event": 9
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "open_for_workspace:7:8:9"
+    ]
+  }
+}

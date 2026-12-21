@@ -1,0 +1,14 @@
+{
+  "scenario": "sections_spaces_on_plus_button_click_opens",
+  "port": "spaces_section_on_plus_button_click",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:1114-1116 (Q1767 — the single delegation; the FILE doc-marker says Q1736 — the QUEUE canon is Q1767)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "open_workspace_creation"
+    ]
+  }
+}

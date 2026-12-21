@@ -1,0 +1,17 @@
+{
+  "scenario": "sections_spaces_refresh_strips_default_uuids",
+  "port": "spaces_section_refresh_strips",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:398-403 (Q1735 — the uuids=null default parameter; the rebuild=true VERBATIM)",
+  "facts": {},
+  "call": {
+    "landing": false,
+    "uuids": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "fill_strips:true:null"
+    ]
+  }
+}

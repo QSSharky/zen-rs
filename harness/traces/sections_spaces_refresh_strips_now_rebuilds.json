@@ -1,0 +1,14 @@
+{
+  "scenario": "sections_spaces_refresh_strips_now_rebuilds",
+  "port": "spaces_section_refresh_strips_now",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:713-715 (Q1744 — the rebuild=true VERBATIM literal; the FILE doc-marker says Q1715 — the QUEUE canon is Q1744)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "fill_strips:true"
+    ]
+  }
+}

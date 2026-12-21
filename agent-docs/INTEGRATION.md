@@ -2762,6 +2762,72 @@ spaces.rs 41 pub fn + spaces_lifecycle.rs, вероятно два
 слайса); затем DragAndDrop (2 DONE); проверить покрытие
 add_swipe.rs (Q1349/Q1369) семьёй spaces.
 
+Слой 4 — SpacesSection, слайс A (2026-12-21, INTEGRATION-54):
+первый слайс семьи ZenLibrarySpacesSection — шестнадцать
+лёгких портов; wirings-файл library_sections.rs (девятый
+слайс семьи library/sections); двадцать шесть трасс hand-fixture;
+бин 559->585; dispatch-арм 220.
+
+СРЕЗ: четыре ранних хука (onShown Q1720 — одиночная
+делегация updateLibraryWidth + realElementFor Q1743 — PURE
+Map.get + refreshStripsNow Q1744 — rebuild=true VERBATIM +
+onPlusButtonClick Q1767 — одиночная делегация) + пять
+вспомогательных (onHidden Q1721 — clear безусловно первая,
+library-ноги за optional-chain + onLibraryOpening Q1723 —
+двухногий порядок + activeCards Q1724 — PURE strict-equality
+фильтр, регистр важен + cards Q1732 — getter VERBATIM +
+refreshStrips Q1735 — landing-guard молчит) + пять
+attribute/opener (spaceOf Q1714 — ??-цепочка, прямая нога
+короткозамыкает + renameIds Q1740 — setAttribute первым,
+пустой id skip + openThemePicker Q1749 —
+трёхаргументная делегация + openActions Q1750 — camelCase
+id + семь аргументов + list Q1756 — одиночный запрос) + два
+element-lifecycle порта (connectedCallback Q1717 — полный
+порядок ног, 29 legs, списки событий :61-70/:30-44
+VERBATIM в порту + disconnectedCallback Q1718 — зеркало +
+cleanup-бандл, optional library-цепочка).
+
+РАСХОЖДЕНИЕ МАРКЕРОВ (класс b45): doc-маркеры четырёх
+ранних хуков в spaces.rs гласят Q1691/Q1714/Q1715/Q1736 —
+канон очереди Q1720/Q1743/Q1744/Q1767 (записано, lib-crate
+файлы не тронуты; Q1715/Q1736 — NOT_STARTED-строки
+render/fillStrips). Коррекция прежнего скаута: spaces.rs
+несёт 37 pub fn (не 41 — прежний счёт включал impl-методы)
+плюс spaces_lifecycle.rs 2.
+
+УРОК (b49-дисциплина — ОДНА дивергенция первого прохода,
+сторона фикстуры, НЕ порт): трасса activeCards
+case_sensitive ожидала [8] при active «a» против uuid «b» —
+strict-equality не матчит ничего; порт прав, квирк
+регистра записан. После правки (карты [[7, «A»], [8, «a»]],
+active «A» — результат [7]) — 585/585 match. Два
+компайляционных капкана пойманы до прогона: (1)
+HashMap/BTreeMap с u64-ключами — serde десериализует
+JSON-ключи из строк; (2) deepscan поймал запрещённый
+математический символ в doc-комментаре (U+2260 — вне
+safe-набора — заменён на «is not»). Регистрация:
+use-блоки wirings/mod.rs + mod.rs + 16 арм.
+
+Оригиналы сверены (oracle-роль read-only): :52-59 +
+:162-199 + :216-252 + :346-348 + :398-403 + :531-538 +
+:705-715 + :806-818 + :878-880 + :1114-1116. Свидетели:
+пробы P1-P5 порт-батча B210-B215 (doc-комментарии портов
+несут их). Целевой прогон: одна дивергенция первого
+прохода (фикстура — исправлена), после правки — ноль
+(2/2, 585/585 match). Сьёт: итог 11970/0 — дельта 0 к b53;
+бинов 1432 (прироста нет). cp —
+свежий замер: 83.05% (2205 из 2655; плюс 16 уникальных
+wires-имён слайса). Очередь без флипов: DONE 1469,
+NOT_STARTED 1364, всего 2833. md5 очереди 91d2464e
+(A==B — inventory-сдвиг от wire-строк, норма).
+
+Дальше — INTEGRATION-55: SpacesSection слайс B — тяжёлая
+половина (23 порта: B213/B214-квинкеты + пара B215 +
+поинтер-квартет B216 + width-квартет B217 + fill-пайплайн
+B218 — вероятно два слайса); затем DragAndDrop (2 DONE);
+проверить покрытие add_swipe.rs (Q1349/Q1369) семьёй
+spaces.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

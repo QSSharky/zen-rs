@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The LIBRARY/SECTIONS family wirings — EIGHT slices (the family
+//! The LIBRARY/SECTIONS family wirings — NINE slices (the family
 //! ships ONE wire file).
 //!
 //! The DISPATCH slice (INTEGRATION-39): the section-handler ports
@@ -140,7 +140,28 @@
 //! plus the legs (the gate); the recorded answers ride the
 //! facts.
 //!
-//! FIXTURE route (all eight slices): the handlers ride the
+//! The SPACES-SECTION slice (INTEGRATION-54 — slice A of the
+//! ZenLibrarySpacesSection family): the SIXTEEN light ports —
+//! the four early hooks (onShown Q1720 + realElementFor Q1743 +
+//! refreshStripsNow Q1744 + onPlusButtonClick Q1767), the five
+//! helper ports (onHidden Q1721 + onLibraryOpening Q1723 +
+//! activeCards Q1724 + cards Q1732 + refreshStrips Q1735), the
+//! five attribute/opener ports (spaceOf Q1714 + renameIds
+//! Q1740 + openThemePicker Q1749 + openActions Q1750 + list
+//! Q1756) and the TWO element-lifecycle ports
+//! (connectedCallback Q1717 + disconnectedCallback Q1718 — the
+//! own-module placement: the full path
+//! zen::library::sections::spaces_lifecycle is the reached one,
+//! the B215/B167/B179 precedent). The FILE doc-markers of the
+//! four early hooks say Q1691/Q1714/Q1715/Q1736 — the QUEUE
+//! canon is Q1720/Q1743/Q1744/Q1767 (the recorded b45-class
+//! discrepancy; the lib-crate files stay untouched). The
+//! observable: the legs sequence (the unit ports answer the
+//! JSON null — the B177 D2 precedent) or the result plus the
+//! legs; the TWO PURE ports (realElementFor / activeCards)
+//! carry the result alone.
+//!
+//! FIXTURE route (all nine slices): the handlers ride the
 //! Lit-element internals (requestUpdate / the private #members)
 //! and the data helpers the private #members — the browser probe
 //! cannot reach them; the expected side is verified against the
@@ -159,6 +180,8 @@ use crate::zen::library::sections::history;
 use crate::zen::library::sections::media;
 use crate::zen::library::sections::search;
 use crate::zen::library::sections::space_routing;
+use crate::zen::library::sections::spaces;
+use crate::zen::library::sections::spaces_lifecycle;
 
 use super::{
     compare_legs, compare_reads, compare_result, json_f64, merge_details, verdict, TraceSpec,
@@ -2566,6 +2589,520 @@ pub(in crate::host::equivalence) fn wire_downloads_copy_file(spec: &TraceSpec) -
     };
     downloads::copy_file(download, load_context, seams);
     let observed = DL_COPY_LOG.with(|log| log.borrow().clone());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --- The SPACES-SECTION slice (INTEGRATION-54) — slice A of the
+// --- ZenLibrarySpacesSection family: the SIXTEEN light ports (the
+// --- hooks, the PURE helpers, the getters, the openers, the TWO
+// --- element-lifecycle ports). The heavy half (the drag/pointer
+// --- machinery, the width/sizing family, the fill pipeline)
+// --- rides the NEXT slice. ---
+
+/// The Q1720 onShown wiring — the single delegation: the shown
+/// hook calls the private width updater (the Q1727 sibling — the
+/// seam carries the handle; the port body is ONE call). The
+/// FILE doc-marker of the port says Q1691 — the QUEUE canon is
+/// Q1720 (the recorded b45-class discrepancy).
+pub(in crate::host::equivalence) fn wire_spaces_section_on_shown(spec: &TraceSpec) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::on_shown(|| {
+        legs.borrow_mut().push(String::from("update_library_width"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1743 realElementFor wiring — the PURE map lookup: the
+/// copy-to-real element table answers the recorded value or
+/// nothing (the JS Map.get undefined — the null projection).
+/// The FILE doc-marker says Q1714 — the QUEUE canon is Q1743
+/// (the recorded b45-class discrepancy). PURE.
+pub(in crate::host::equivalence) fn wire_spaces_section_real_element_for(
+    spec: &TraceSpec,
+) -> Verdict {
+    let real_elements: std::collections::HashMap<u64, u64> =
+        serde_json::from_value(spec.call["real_elements"].clone())
+            .expect("the spaces_section_real_element_for traces carry the real_elements table");
+    let copy: u64 = serde_json::from_value(spec.call["copy"].clone())
+        .expect("the spaces_section_real_element_for traces carry the copy handle");
+    pure_verdict(
+        spec,
+        serde_json::json!(spaces::real_element_for(&real_elements, copy)),
+    )
+}
+
+/// The Q1744 refreshStripsNow wiring — the single delegation:
+/// the immediate refresh calls the private strip filler with
+/// the rebuild=true VERBATIM literal. The FILE doc-marker says
+/// Q1715 — the QUEUE canon is Q1744 (the recorded b45-class
+/// discrepancy; Q1715 is the render row — NOT_STARTED).
+pub(in crate::host::equivalence) fn wire_spaces_section_refresh_strips_now(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::refresh_strips_now(|rebuild| {
+        legs.borrow_mut().push(format!("fill_strips:{rebuild}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1767 onPlusButtonClick wiring — the single delegation:
+/// the click handler opens the workspace creation (the
+/// gZenWorkspaces call is host-side). The FILE doc-marker says
+/// Q1736 — the QUEUE canon is Q1767 (the recorded b45-class
+/// discrepancy; Q1736 is the fillStrips row — NOT_STARTED).
+pub(in crate::host::equivalence) fn wire_spaces_section_on_plus_button_click(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::on_plus_button_click(|| {
+        legs.borrow_mut()
+            .push(String::from("open_workspace_creation"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1721 onHidden wiring — the THREE-leg order: the timer
+/// CLEAR runs UNCONDITIONALLY first (no optional chain — the
+/// window handle is host-side), then the TWO library legs
+/// guarded by the OPTIONAL CHAIN (None → BOTH skipped — probe
+/// P1 witness); the «sizing» attribute name + the
+/// «--zen-library-content-width» CSS property are VERBATIM.
+pub(in crate::host::equivalence) fn wire_spaces_section_on_hidden(spec: &TraceSpec) -> Verdict {
+    let library: Option<u64> = serde_json::from_value(spec.call["library"].clone())
+        .expect("the spaces_section_on_hidden traces carry the library fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::on_hidden(
+        library,
+        || {
+            legs.borrow_mut().push(String::from("clear_timeout"));
+        },
+        |handle, name| {
+            legs.borrow_mut()
+                .push(format!("remove_attribute:{handle}:{name}"));
+        },
+        |handle, name| {
+            legs.borrow_mut()
+                .push(format!("remove_style_property:{handle}:{name}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1723 onLibraryOpening wiring — the TWO-leg order
+/// (fillStrips → watchCards — probe P2); the rebuild=false +
+/// uuids=null literals are VERBATIM; the third argument is the
+/// resolved active-cards list (the Q1724 sibling feeds it —
+/// the wire joins the handles with «|»).
+pub(in crate::host::equivalence) fn wire_spaces_section_on_library_opening(
+    spec: &TraceSpec,
+) -> Verdict {
+    let cards: Vec<u64> = serde_json::from_value(spec.call["active_cards"].clone())
+        .expect("the spaces_section_on_library_opening traces carry the active-cards list");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::on_library_opening(
+        cards,
+        |rebuild, uuids, list| {
+            let uuid_text = match uuids {
+                Some(value) => value.to_string(),
+                None => String::from("null"),
+            };
+            let cards_text = list
+                .iter()
+                .map(|handle| handle.to_string())
+                .collect::<Vec<String>>()
+                .join("|");
+            legs.borrow_mut()
+                .push(format!("fill_strips:{rebuild}:{uuid_text}:{cards_text}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("watch_cards"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1724 activeCards wiring — the PURE filter: only the
+/// cards whose uuid STRICTLY equals the active workspace
+/// survive (the case matters — «A» is not «a»; probe P3); the ORDER
+/// preserves; the gZenWorkspaces read is host-side. PURE.
+pub(in crate::host::equivalence) fn wire_spaces_section_active_cards(spec: &TraceSpec) -> Verdict {
+    let cards: Vec<(u64, String)> = serde_json::from_value(spec.call["cards"].clone())
+        .expect("the spaces_section_active_cards traces carry the cards table");
+    let active_workspace: String = serde_json::from_value(spec.call["active_workspace"].clone())
+        .expect("the spaces_section_active_cards traces carry the active workspace");
+    pure_verdict(
+        spec,
+        serde_json::json!(spaces::active_cards(&cards, &active_workspace)),
+    )
+}
+
+/// The Q1732 cards wiring — the getter: the VERBATIM selector
+/// literal «.zen-library-space» lives in the port; the spread
+/// copy is the fresh Vec the seam answers (probe P4).
+pub(in crate::host::equivalence) fn wire_spaces_section_cards(spec: &TraceSpec) -> Verdict {
+    let found: Vec<u64> = serde_json::from_value(spec.call["found"].clone())
+        .expect("the spaces_section_cards traces carry the found list");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = spaces::cards(|selector| {
+        legs.borrow_mut()
+            .push(format!("query_selector_all:{selector}"));
+        found.clone()
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1735 refreshStrips wiring — the LANDING GUARD is
+/// port-side (landing → SILENT — zero legs — probe P5); the
+/// rebuild=true literal is VERBATIM; the uuids=None default
+/// parameter rides the Option (the «null» leg text).
+pub(in crate::host::equivalence) fn wire_spaces_section_refresh_strips(
+    spec: &TraceSpec,
+) -> Verdict {
+    let landing: bool = serde_json::from_value(spec.call["landing"].clone())
+        .expect("the spaces_section_refresh_strips traces carry the landing fact");
+    let uuids: Option<u64> = serde_json::from_value(spec.call["uuids"].clone())
+        .expect("the spaces_section_refresh_strips traces carry the uuids fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::refresh_strips(landing, uuids, |rebuild, uuid| {
+        let uuid_text = match uuid {
+            Some(value) => value.to_string(),
+            None => String::from("null"),
+        };
+        legs.borrow_mut()
+            .push(format!("fill_strips:{rebuild}:{uuid_text}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1714 spaceOf wiring — the NULLISH COALESCING chain:
+/// the direct getAttribute leg runs FIRST and SHORT-CIRCUITS
+/// the closest leg when it wins (probe P1 witness — the
+/// closest seam never fires); the TWO selector literals are
+/// VERBATIM («zen-workspace-id» / «[zen-workspace-id]»); both
+/// null → the None result.
+pub(in crate::host::equivalence) fn wire_spaces_section_space_of(spec: &TraceSpec) -> Verdict {
+    let target: u64 = serde_json::from_value(spec.call["target"].clone())
+        .expect("the spaces_section_space_of traces carry the target handle");
+    let direct: Option<String> = serde_json::from_value(spec.call["direct"].clone())
+        .expect("the spaces_section_space_of traces carry the direct fact");
+    let closest: Option<String> = serde_json::from_value(spec.call["closest"].clone())
+        .expect("the spaces_section_space_of traces carry the closest fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = spaces::space_of(
+        target,
+        |handle, selector| {
+            legs.borrow_mut()
+                .push(format!("get_attribute:{handle}:{selector}"));
+            direct.clone()
+        },
+        |handle, selector| {
+            legs.borrow_mut()
+                .push(format!("closest_then_get_attribute:{handle}:{selector}"));
+            closest.clone()
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1740 renameIds wiring — the setAttribute leg runs
+/// FIRST (probe P2 order witness: the resolved attribute name
+/// «zen-library-copy» + the value «true» VERBATIM), then the
+/// iteration list (the copy FIRST, then the [id]-selector
+/// results in order — the query leg rides the list build),
+/// then the FALSY empty-id skip per element (probe P2: the
+/// empty id produces NO write) + the «-copy» suffix VERBATIM.
+pub(in crate::host::equivalence) fn wire_spaces_section_rename_ids(spec: &TraceSpec) -> Verdict {
+    let copy: u64 = serde_json::from_value(spec.call["copy"].clone())
+        .expect("the spaces_section_rename_ids traces carry the copy handle");
+    let found: Vec<u64> = serde_json::from_value(spec.call["found"].clone())
+        .expect("the spaces_section_rename_ids traces carry the found list");
+    let ids: std::collections::BTreeMap<String, String> =
+        serde_json::from_value(spec.call["ids"].clone())
+            .expect("the spaces_section_rename_ids traces carry the ids table");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::rename_ids(
+        copy,
+        |handle, name, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{handle}:{name}:{value}"));
+        },
+        |selector| {
+            legs.borrow_mut()
+                .push(format!("query_selector_all:{selector}"));
+            found.clone()
+        },
+        |handle| {
+            let id = ids
+                .get(&handle.to_string())
+                .cloned()
+                .expect("the spaces_section_rename_ids traces record every element id");
+            legs.borrow_mut().push(format!("read_id:{handle}:{id}"));
+            id
+        },
+        |handle, new_id| {
+            legs.borrow_mut()
+                .push(format!("write_id:{handle}:{new_id}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1749 openThemePicker wiring — the THREE-argument
+/// forward (workspace + currentTarget + event all reach the
+/// seam in order — probe P3); the gZenThemePicker resolution
+/// is host-side.
+pub(in crate::host::equivalence) fn wire_spaces_section_open_theme_picker(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace: u64 = serde_json::from_value(spec.call["workspace"].clone())
+        .expect("the spaces_section_open_theme_picker traces carry the workspace handle");
+    let current_target: u64 = serde_json::from_value(spec.call["current_target"].clone())
+        .expect("the spaces_section_open_theme_picker traces carry the current-target handle");
+    let event: u64 = serde_json::from_value(spec.call["event"].clone())
+        .expect("the spaces_section_open_theme_picker traces carry the event handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::open_theme_picker(workspace, current_target, event, |ws, target, ev| {
+        legs.borrow_mut()
+            .push(format!("open_for_workspace:{ws}:{target}:{ev}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1750 openActions wiring — the TWO legs (the
+/// getElementById with the camelCase «zenWorkspaceMoreActions»
+/// VERBATIM — probe P4, then the openPopup with the SEVEN
+/// VERBATIM arguments: the anchor «after_end», the numeric
+/// offsets 0/0, the booleans true/false).
+pub(in crate::host::equivalence) fn wire_spaces_section_open_actions(spec: &TraceSpec) -> Verdict {
+    let current_target: u64 = serde_json::from_value(spec.call["current_target"].clone())
+        .expect("the spaces_section_open_actions traces carry the current-target handle");
+    let event: u64 = serde_json::from_value(spec.call["event"].clone())
+        .expect("the spaces_section_open_actions traces carry the event handle");
+    let menu: u64 = serde_json::from_value(spec.call["menu"].clone())
+        .expect("the spaces_section_open_actions traces carry the menu handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces::open_actions(
+        current_target,
+        event,
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            menu
+        },
+        |found_menu, target, anchor, offset_x, offset_y, flip_x, flip_y, ev| {
+            legs.borrow_mut().push(format!(
+                "open_popup:{found_menu}:{target}:{anchor}:{offset_x}:{offset_y}:{flip_x}:{flip_y}:{ev}"
+            ));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1756 list wiring — the getter: the VERBATIM class-
+/// selector literal «.zen-library-spaces» lives in the port
+/// (probe P5); the SINGLE-element query (DISTINCT from the
+/// cards getter sibling — querySelector, NOT All).
+pub(in crate::host::equivalence) fn wire_spaces_section_list(spec: &TraceSpec) -> Verdict {
+    let found: u64 = serde_json::from_value(spec.call["found"].clone())
+        .expect("the spaces_section_list traces carry the found handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = spaces::list(|selector| {
+        legs.borrow_mut().push(format!("query_selector:{selector}"));
+        found
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1717 connectedCallback wiring — the leg sequence: the
+/// super call FIRST, then the THREE window data-changed
+/// listeners (the SAME handler forwards three times — probe
+/// P1), the observer add (the topic «zen-space-gradient-update»
+/// VERBATIM), the resize observe, the «dragend» listener, the
+/// «scroll» capture=true, the EIGHT-event CONTAINED_EVENTS loop
+/// (capture=true) and the THIRTEEN-event STRIP_EVENTS loop (NO
+/// capture) — the event lists live in the port (the VERBATIM
+/// const arrays :61-70 / :30-44); the legs witness the full
+/// order. The own-module placement: the full path
+/// zen::library::sections::spaces_lifecycle is the reached one.
+pub(in crate::host::equivalence) fn wire_spaces_section_connected_callback(
+    spec: &TraceSpec,
+) -> Verdict {
+    let element: u64 = serde_json::from_value(spec.call["element"].clone())
+        .expect("the spaces_section_connected_callback traces carry the element handle");
+    let data_changed_handler: u64 =
+        serde_json::from_value(spec.call["data_changed_handler"].clone())
+            .expect("the spaces_section_connected_callback traces carry the data-changed handler");
+    let observer: u64 = serde_json::from_value(spec.call["observer"].clone())
+        .expect("the spaces_section_connected_callback traces carry the observer handle");
+    let drag_end_handler: u64 = serde_json::from_value(spec.call["drag_end_handler"].clone())
+        .expect("the spaces_section_connected_callback traces carry the drag-end handler");
+    let scroll_handler: u64 = serde_json::from_value(spec.call["scroll_handler"].clone())
+        .expect("the spaces_section_connected_callback traces carry the scroll handler");
+    let contain_event_handler: u64 =
+        serde_json::from_value(spec.call["contain_event_handler"].clone())
+            .expect("the spaces_section_connected_callback traces carry the contain handler");
+    let strip_event_handler: u64 = serde_json::from_value(spec.call["strip_event_handler"].clone())
+        .expect("the spaces_section_connected_callback traces carry the strip handler");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces_lifecycle::connected_callback(
+        || {
+            legs.borrow_mut().push(String::from("super_connected"));
+        },
+        element,
+        |event_type, handler| {
+            legs.borrow_mut()
+                .push(format!("add_window_listener:{event_type}:{handler}"));
+        },
+        data_changed_handler,
+        |obs, topic| {
+            legs.borrow_mut()
+                .push(format!("add_observer:{obs}:{topic}"));
+        },
+        observer,
+        |el| {
+            legs.borrow_mut().push(format!("resize_observe:{el}"));
+        },
+        drag_end_handler,
+        |event_type, handler, capture| {
+            legs.borrow_mut().push(format!(
+                "add_self_listener:{event_type}:{handler}:{capture}"
+            ));
+        },
+        scroll_handler,
+        contain_event_handler,
+        strip_event_handler,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1718 disconnectedCallback wiring — the MIRROR of the
+/// connected removals (the THREE data-changed + the observer
+/// remove + the resize disconnect + the «dragend» + the
+/// «scroll» capture=true + the TWO event loops) plus the
+/// cleanup legs (the refresh-timer clear bundle + the sizing-
+/// timer clear + the OPTIONAL library chain: «sizing»
+/// removeAttribute THEN «--zen-library-content-width»
+/// removeProperty — probe P2 witness; None → NEITHER library
+/// leg).
+pub(in crate::host::equivalence) fn wire_spaces_section_disconnected_callback(
+    spec: &TraceSpec,
+) -> Verdict {
+    let data_changed_handler: u64 = serde_json::from_value(
+        spec.call["data_changed_handler"].clone(),
+    )
+    .expect("the spaces_section_disconnected_callback traces carry the data-changed handler");
+    let observer: u64 = serde_json::from_value(spec.call["observer"].clone())
+        .expect("the spaces_section_disconnected_callback traces carry the observer handle");
+    let drag_end_handler: u64 = serde_json::from_value(spec.call["drag_end_handler"].clone())
+        .expect("the spaces_section_disconnected_callback traces carry the drag-end handler");
+    let scroll_handler: u64 = serde_json::from_value(spec.call["scroll_handler"].clone())
+        .expect("the spaces_section_disconnected_callback traces carry the scroll handler");
+    let contain_event_handler: u64 =
+        serde_json::from_value(spec.call["contain_event_handler"].clone())
+            .expect("the spaces_section_disconnected_callback traces carry the contain handler");
+    let strip_event_handler: u64 = serde_json::from_value(spec.call["strip_event_handler"].clone())
+        .expect("the spaces_section_disconnected_callback traces carry the strip handler");
+    let library: Option<u64> = serde_json::from_value(spec.call["library"].clone())
+        .expect("the spaces_section_disconnected_callback traces carry the library fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    spaces_lifecycle::disconnected_callback(
+        || {
+            legs.borrow_mut().push(String::from("super_disconnected"));
+        },
+        |event_type, handler| {
+            legs.borrow_mut()
+                .push(format!("remove_window_listener:{event_type}:{handler}"));
+        },
+        data_changed_handler,
+        |obs, topic| {
+            legs.borrow_mut()
+                .push(format!("remove_observer:{obs}:{topic}"));
+        },
+        observer,
+        || {
+            legs.borrow_mut().push(String::from("resize_disconnect"));
+        },
+        |event_type, handler, capture| {
+            legs.borrow_mut().push(format!(
+                "remove_self_listener:{event_type}:{handler}:{capture}"
+            ));
+        },
+        drag_end_handler,
+        scroll_handler,
+        contain_event_handler,
+        strip_event_handler,
+        || {
+            legs.borrow_mut().push(String::from("clear_refresh_timer"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("clear_sizing_timer"));
+        },
+        library,
+        |handle, name| {
+            legs.borrow_mut()
+                .push(format!("remove_sizing_attribute:{handle}:{name}"));
+        },
+        |handle, name| {
+            legs.borrow_mut()
+                .push(format!("remove_content_width_property:{handle}:{name}"));
+        },
+    );
+    let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(null)),
         compare_legs(spec.expected.legs.as_ref(), &observed),

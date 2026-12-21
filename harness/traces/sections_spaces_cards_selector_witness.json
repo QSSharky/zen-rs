@@ -1,0 +1,22 @@
+{
+  "scenario": "sections_spaces_cards_selector_witness",
+  "port": "spaces_section_cards",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:346-348 (Q1732 — the VERBATIM selector «.zen-library-space»; the spread copy — P4)",
+  "facts": {},
+  "call": {
+    "found": [
+      7,
+      8
+    ]
+  },
+  "expected": {
+    "result": [
+      7,
+      8
+    ],
+    "legs": [
+      "query_selector_all:.zen-library-space"
+    ]
+  }
+}

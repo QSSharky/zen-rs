@@ -1,0 +1,31 @@
+{
+  "scenario": "sections_spaces_rename_ids_full_path",
+  "port": "spaces_section_rename_ids",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:531-538 (Q1740 — the setAttribute FIRST — P2; the empty-id skip — P2; the «-copy» suffix VERBATIM; the query leg rides the iteration-list build)",
+  "facts": {},
+  "call": {
+    "copy": 7,
+    "found": [
+      8,
+      9
+    ],
+    "ids": {
+      "7": "card-7",
+      "8": "",
+      "9": "card-9"
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_attribute:7:zen-library-copy:true",
+      "query_selector_all:[id]",
+      "read_id:7:card-7",
+      "write_id:7:card-7-copy",
+      "read_id:8:",
+      "read_id:9:card-9",
+      "write_id:9:card-9-copy"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "scenario": "sections_spaces_active_cards_no_match",
+  "port": "spaces_section_active_cards",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:249-252 (Q1724 — no match → the empty list)",
+  "facts": {},
+  "call": {
+    "cards": [
+      [
+        7,
+        "A"
+      ],
+      [
+        8,
+        "b"
+      ]
+    ],
+    "active_workspace": "Z"
+  },
+  "expected": {
+    "result": []
+  }
+}

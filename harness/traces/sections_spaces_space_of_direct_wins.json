@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_spaces_space_of_direct_wins",
+  "port": "spaces_section_space_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:52-59 (Q1714 — the direct leg SHORT-CIRCUITS the closest leg — P1; the literals VERBATIM)",
+  "facts": {},
+  "call": {
+    "target": 7,
+    "direct": "ws-1",
+    "closest": "ws-2"
+  },
+  "expected": {
+    "result": "ws-1",
+    "legs": [
+      "get_attribute:7:zen-workspace-id"
+    ]
+  }
+}

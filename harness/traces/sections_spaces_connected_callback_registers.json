@@ -1,0 +1,50 @@
+{
+  "scenario": "sections_spaces_connected_callback_registers",
+  "port": "spaces_section_connected_callback",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:162-177 (Q1717 — the full leg order — P1; the EIGHT/THIRTEEN event lists :61-70/:30-44 VERBATIM; the topic «zen-space-gradient-update» VERBATIM)",
+  "facts": {},
+  "call": {
+    "element": 7,
+    "data_changed_handler": 20,
+    "observer": 30,
+    "drag_end_handler": 21,
+    "scroll_handler": 22,
+    "contain_event_handler": 23,
+    "strip_event_handler": 24
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "super_connected",
+      "add_window_listener:ZenWorkspaceDataChanged:20",
+      "add_window_listener:ZenWorkspacesUIUpdate:20",
+      "add_window_listener:ZenCompactMode:Toggled:20",
+      "add_observer:30:zen-space-gradient-update",
+      "resize_observe:7",
+      "add_window_listener:dragend:21",
+      "add_self_listener:scroll:22:true",
+      "add_self_listener:TabGrouped:23:true",
+      "add_self_listener:TabUngrouped:23:true",
+      "add_self_listener:TabGroupCreate:23:true",
+      "add_self_listener:TabGroupRemovedFromDOM:23:true",
+      "add_self_listener:FolderGrouped:23:true",
+      "add_self_listener:FolderUngrouped:23:true",
+      "add_self_listener:TabGroupCollapse:23:true",
+      "add_self_listener:TabGroupExpand:23:true",
+      "add_window_listener:TabOpen:24",
+      "add_window_listener:TabClose:24",
+      "add_window_listener:TabMove:24",
+      "add_window_listener:TabPinned:24",
+      "add_window_listener:TabUnpinned:24",
+      "add_window_listener:TabHide:24",
+      "add_window_listener:TabShow:24",
+      "add_window_listener:TabAttrModified:24",
+      "add_window_listener:TabGrouped:24",
+      "add_window_listener:TabUngrouped:24",
+      "add_window_listener:TabGroupCreate:24",
+      "add_window_listener:TabGroupRemoved:24",
+      "add_window_listener:TabGroupMoved:24"
+    ]
+  }
+}

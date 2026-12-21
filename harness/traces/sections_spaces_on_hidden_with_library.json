@@ -1,0 +1,18 @@
+{
+  "scenario": "sections_spaces_on_hidden_with_library",
+  "port": "spaces_section_on_hidden",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:220-224 (Q1721 — the CLEAR leg UNCONDITIONAL first; the library legs behind the optional chain — P1; the literals VERBATIM)",
+  "facts": {},
+  "call": {
+    "library": 3
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "clear_timeout",
+      "remove_attribute:3:sizing",
+      "remove_style_property:3:--zen-library-content-width"
+    ]
+  }
+}

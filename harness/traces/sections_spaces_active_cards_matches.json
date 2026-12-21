@@ -1,0 +1,30 @@
+{
+  "scenario": "sections_spaces_active_cards_matches",
+  "port": "spaces_section_active_cards",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:249-252 (Q1724 — the strict-equality filter — P3; the order preserves)",
+  "facts": {},
+  "call": {
+    "cards": [
+      [
+        7,
+        "A"
+      ],
+      [
+        8,
+        "b"
+      ],
+      [
+        9,
+        "A"
+      ]
+    ],
+    "active_workspace": "A"
+  },
+  "expected": {
+    "result": [
+      7,
+      9
+    ]
+  }
+}

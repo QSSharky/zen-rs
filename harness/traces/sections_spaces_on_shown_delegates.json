@@ -1,0 +1,14 @@
+{
+  "scenario": "sections_spaces_on_shown_delegates",
+  "port": "spaces_section_on_shown",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:216-218 (Q1720 — the single delegation to the private width updater Q1727; the FILE doc-marker says Q1691 — the QUEUE canon is Q1720, the recorded b45-class discrepancy)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "update_library_width"
+    ]
+  }
+}

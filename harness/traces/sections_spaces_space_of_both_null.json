@@ -1,0 +1,19 @@
+{
+  "scenario": "sections_spaces_space_of_both_null",
+  "port": "spaces_section_space_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/library/sections/ZenLibrarySpacesSection.mjs:52-59 (Q1714 — both legs null → the None result)",
+  "facts": {},
+  "call": {
+    "target": 7,
+    "direct": null,
+    "closest": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_attribute:7:zen-workspace-id",
+      "closest_then_get_attribute:7:[zen-workspace-id]"
+    ]
+  }
+}
