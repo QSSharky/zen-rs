@@ -1,0 +1,20 @@
+{
+  "scenario": "manager_getters_get_session_restore_fragment_miss",
+  "port": "manager_getters_get_session_restore_fragment",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:565-573 (Q2660 — the cache MISS: the falsy leg is the Map miss (a fragment object is ALWAYS truthy — probe P3d) → document.createDocumentFragment() + set(container, fragment) + return (probe P3a — the legs carry the handles))",
+  "facts": {},
+  "call": {
+    "container": 40,
+    "get_fragment_answer": null,
+    "created_fragment": 88
+  },
+  "expected": {
+    "result": 88,
+    "legs": [
+      "get_fragment:40",
+      "create_document_fragment",
+      "set_fragment:40:88"
+    ]
+  }
+}

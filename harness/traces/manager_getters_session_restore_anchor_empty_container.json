@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_session_restore_anchor_empty_container",
+  "port": "manager_getters_session_restore_anchor",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:613-621 (Q2663 — the EMPTY section: not essentials + firstChild undefined (a fresh container) → the anchor null (insertBefore(fragment, null) appends — the JS anchor semantics); BOTH legs fire)",
+  "facts": {},
+  "call": {
+    "container": 40,
+    "class_list_contains_answer": false,
+    "first_child_answer": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "class_list_contains:40:zen-essentials-container",
+      "first_child:40"
+    ]
+  }
+}

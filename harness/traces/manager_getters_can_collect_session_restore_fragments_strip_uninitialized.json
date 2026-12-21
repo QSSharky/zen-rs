@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_can_collect_session_restore_fragments_strip_uninitialized",
+  "port": "manager_getters_can_collect_session_restore_fragments",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:548-553 (Q2658 — the uninitialized-strip cell: && SHORT-CIRCUITS at the FIRST operand (probe P2b — the container is never consulted; the carrier fact rides but the result alone pins the cell) → FALSE)",
+  "facts": {},
+  "call": {
+    "has_initialized_tabs_strip": false,
+    "active_workspace_tabs_container": 60
+  },
+  "expected": {
+    "result": false
+  }
+}

@@ -1387,6 +1387,47 @@ getElementById-нога несёт VERBATIM id / строку / литерал
 
 Двадцать две трассы — все hand-fixture; бин 727->749.
 
+## Срез 35 (INTEGRATION-61): manager_getters — слайс 3 семьи ZenSpaceManager.mjs (session-restore-кластер)
+
+Слайс 3 семьи ZenSpaceManager.mjs — session-restore-кластер:
+Q2658 canCollectSessionRestoreFragments (:548-553) + Q2659
+beginSessionRestoreFragments (:555-557) + Q2660
+getSessionRestoreFragment (:565-573) + Q2662 sessionRestoreContainer
+(:598-611) + Q2663 sessionRestoreAnchor (:613-621). Q2661
+flushSessionRestoreFragments (:579-592) — NOT_STARTED в очереди:
+порта НЕТ; очередь tool-managed и в интеграции НЕ флипается —
+функция вне слайса. Слайсы 4+ — хвост семьи (navigation /
+workspace-лупаки / element creation).
+
+Квирки записаны (НЕ починены): can_collect — && -короткое
+замыкание (P2b — контейнер не читается при неинициализированном
+стрипе), !!-truthiness optional-цепочки (P2c); begin — КАЖДЫЙ
+вызов создаёт СВЕЖУЮ Map (P3b — без переиспользования; шов —
+идентичность записи, результат undefined → null — void-прецедент
+swipe_reset); get_fragment — falsy-нога эквивалентна промаху Map
+(объект-фрагмент ВСЕГДА truthy — P3d), попадание без create и
+без set (P3b/P3c — отсутствие ног свидетель), промах create +
+set + return (P3a); session_restore_container — ESSENTIAL-гейт
+ПЕРВЫЙ (II1c — швы элемента молчат), RAW Option userContextId
+проходит неизменённо, fallback MISSING-or-FALSY проверяет
+ТОЛЬКО tabsContainer (pinned-контейнер там не играет роли),
+QUIRK II9 — null-активный элемент В JS БРОСАЕТ (TypeError),
+порт отвечает None (TOTAL — запрет lib); anchor — essentials
+получают NULL (P4a — литерал «zen-essentials-container»
+VERBATIM, нога несёт имя; firstChild-нога не стреляет), прочие
+секции — firstChild (P4c; пустой контейнер → null).
+
+Наблюдаемое: результат (bool / u64-хендл / null) + legs
+(class-list-нога несёт handle И имя; Map-шов — контейнер и
+фрагмент; контейнер-шов — строка workspace или литерал «null»;
+essentials-шов — userContextId или «null»). Носитель
+SessionTabData — четыре host-extracted факта. Маршрут:
+hand-fixture — свидетели: серии проб (P2-P4 / II1-II9) в
+doc-комментариях портов. Прогон цели до документов:
+расхождений ноль (дисциплина b49) — 765/765 match (2/2).
+
+Шестнадцать трасс — все hand-fixture; бин 749->765.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -1512,6 +1553,10 @@ getElementById-нога несёт VERBATIM id / строку / литерал
 | library_utils_transfer_text_no_progress_speed | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_same_unit | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_split_unit | utils_transfer_text | hand-fixture | match |
+| manager_getters_begin_session_restore_fragments_fresh_map | manager_getters_begin_session_restore_fragments | hand-fixture | match |
+| manager_getters_can_collect_session_restore_fragments_both_good | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
+| manager_getters_can_collect_session_restore_fragments_container_absent | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
+| manager_getters_can_collect_session_restore_fragments_strip_uninitialized | manager_getters_can_collect_session_restore_fragments | hand-fixture | match |
 | manager_getters_current_window_is_syncing_all_good | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_flag_case_strict | manager_getters_current_window_is_syncing | hand-fixture | match |
 | manager_getters_current_window_is_syncing_flag_unsynced | manager_getters_current_window_is_syncing | hand-fixture | match |
@@ -1522,6 +1567,8 @@ getElementById-нога несёт VERBATIM id / строку / литерал
 | manager_getters_get_current_space_container_id_cache_miss | manager_getters_get_current_space_container_id | hand-fixture | match |
 | manager_getters_get_current_space_container_id_field_miss | manager_getters_get_current_space_container_id | hand-fixture | match |
 | manager_getters_get_current_space_container_id_full_chain | manager_getters_get_current_space_container_id | hand-fixture | match |
+| manager_getters_get_session_restore_fragment_hit | manager_getters_get_session_restore_fragment | hand-fixture | match |
+| manager_getters_get_session_restore_fragment_miss | manager_getters_get_session_restore_fragment | hand-fixture | match |
 | manager_getters_is_changing_workspace_false | manager_getters_is_changing_workspace | hand-fixture | match |
 | manager_getters_is_changing_workspace_true | manager_getters_is_changing_workspace | hand-fixture | match |
 | manager_getters_pinned_tabs_container_active | manager_getters_pinned_tabs_container | hand-fixture | match |
@@ -1532,6 +1579,16 @@ getElementById-нога несёт VERBATIM id / строку / литерал
 | manager_getters_private_window_or_disabled_both_good | manager_getters_private_window_or_disabled | hand-fixture | match |
 | manager_getters_private_window_or_disabled_disabled | manager_getters_private_window_or_disabled | hand-fixture | match |
 | manager_getters_private_window_or_disabled_syncing | manager_getters_private_window_or_disabled | hand-fixture | match |
+| manager_getters_session_restore_anchor_empty_container | manager_getters_session_restore_anchor | hand-fixture | match |
+| manager_getters_session_restore_anchor_essentials_null | manager_getters_session_restore_anchor | hand-fixture | match |
+| manager_getters_session_restore_anchor_normal_first_child | manager_getters_session_restore_anchor | hand-fixture | match |
+| manager_getters_session_restore_container_essential_null_ucid | manager_getters_session_restore_container | hand-fixture | match |
+| manager_getters_session_restore_container_essential_section | manager_getters_session_restore_container | hand-fixture | match |
+| manager_getters_session_restore_container_falsy_tabs_fallback | manager_getters_session_restore_container | hand-fixture | match |
+| manager_getters_session_restore_container_missing_workspace | manager_getters_session_restore_container | hand-fixture | match |
+| manager_getters_session_restore_container_null_active_quirk | manager_getters_session_restore_container | hand-fixture | match |
+| manager_getters_session_restore_container_pinned_path | manager_getters_session_restore_container | hand-fixture | match |
+| manager_getters_session_restore_container_tabs_path | manager_getters_session_restore_container | hand-fixture | match |
 | manager_getters_should_animate_essentials_both_false | manager_getters_should_animate_essentials | hand-fixture | match |
 | manager_getters_should_animate_essentials_id_truthy | manager_getters_should_animate_essentials | hand-fixture | match |
 | manager_getters_should_animate_essentials_pref_true | manager_getters_should_animate_essentials | hand-fixture | match |
@@ -2139,4 +2196,4 @@ getElementById-нога несёт VERBATIM id / строку / литерал
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 749; divergence 0; unsupported 0; total 749
+summary: match 765; divergence 0; unsupported 0; total 765

@@ -112,11 +112,14 @@ use wirings::{
     wire_is_inside, wire_is_mica, wire_lazy_getter_app_content, wire_lazy_getter_toast_container,
     wire_library_ops_restore_window_buttons, wire_library_ops_stop_swipe,
     wire_library_ops_tell_section, wire_library_ops_update_mounted_sections, wire_linear_to_srgb,
-    wire_luminance, wire_manager_getters_current_window_is_syncing,
+    wire_luminance, wire_manager_getters_begin_session_restore_fragments,
+    wire_manager_getters_can_collect_session_restore_fragments,
+    wire_manager_getters_current_window_is_syncing,
     wire_manager_getters_get_current_essentials_container,
     wire_manager_getters_get_current_space_container_id,
-    wire_manager_getters_is_changing_workspace, wire_manager_getters_pinned_tabs_container,
-    wire_manager_getters_private_window_or_disabled,
+    wire_manager_getters_get_session_restore_fragment, wire_manager_getters_is_changing_workspace,
+    wire_manager_getters_pinned_tabs_container, wire_manager_getters_private_window_or_disabled,
+    wire_manager_getters_session_restore_anchor, wire_manager_getters_session_restore_container,
     wire_manager_getters_should_animate_essentials, wire_manager_getters_space_container_id,
     wire_manager_getters_tabbox_children, wire_manager_getters_tabbox_children_without_empty,
     wire_manager_getters_workspace_element, wire_manager_getters_workspace_enabled,
@@ -473,6 +476,21 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "manager_getters_workspace_enabled" => wire_manager_getters_workspace_enabled(spec),
         "manager_getters_pinned_tabs_container" => wire_manager_getters_pinned_tabs_container(spec),
         "manager_getters_workspace_element" => wire_manager_getters_workspace_element(spec),
+        "manager_getters_can_collect_session_restore_fragments" => {
+            wire_manager_getters_can_collect_session_restore_fragments(spec)
+        }
+        "manager_getters_begin_session_restore_fragments" => {
+            wire_manager_getters_begin_session_restore_fragments(spec)
+        }
+        "manager_getters_get_session_restore_fragment" => {
+            wire_manager_getters_get_session_restore_fragment(spec)
+        }
+        "manager_getters_session_restore_container" => {
+            wire_manager_getters_session_restore_container(spec)
+        }
+        "manager_getters_session_restore_anchor" => {
+            wire_manager_getters_session_restore_anchor(spec)
+        }
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

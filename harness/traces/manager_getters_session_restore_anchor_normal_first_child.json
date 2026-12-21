@@ -1,0 +1,19 @@
+{
+  "scenario": "manager_getters_session_restore_anchor_normal_first_child",
+  "port": "manager_getters_session_restore_anchor",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:613-621 (Q2663 — the normal section: the restored tabs go IN FRONT of whatever the window started with (the firstChild — probe P4c); both legs fire)",
+  "facts": {},
+  "call": {
+    "container": 40,
+    "class_list_contains_answer": false,
+    "first_child_answer": 30
+  },
+  "expected": {
+    "result": 30,
+    "legs": [
+      "class_list_contains:40:zen-essentials-container",
+      "first_child:40"
+    ]
+  }
+}

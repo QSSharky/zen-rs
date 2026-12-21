@@ -3096,6 +3096,51 @@ can_collect_session_restore_fragments Q2658 /
 begin_session_restore_fragments Q2659 / Q2660-Q2663 +
 session_restore_container).
 
+Слой 4 — слайс manager_getters 3 (2026-12-21, INTEGRATION-61):
+session-restore-кластер семьи ZenSpaceManager.mjs — ПЯТЬ
+портов (Q2658/Q2659/Q2660/Q2662/Q2663; :548-553, :555-557,
+:565-573, :598-611, :613-621); Q2661
+flushSessionRestoreFragments — NOT_STARTED в очереди: порта
+НЕТ, очередь tool-managed и в интеграции НЕ флипается —
+функция вне слайса. Хвост семьи (59 портов: navigation /
+workspace-лупаки / element creation) — слайсы последующие.
+Wirings-файл spaces.rs (MANAGER-GETTERS слайс 3); шестнадцать
+трасс hand-fixture; бин 749->765; dispatch-арм 274.
+
+СРЕЗ: can_collect_session_restore_fragments x3 — && -гейт
+(P2b короткое замыкание; !!-truthiness P2c) +
+begin_session_restore_fragments x1 — КАЖДЫЙ вызов создаёт
+СВЕЖУЮ Map (P3b; void-результат null — swipe_reset-прецедент) +
+get_session_restore_fragment x2 — кэш фрагментов (falsy-нога
+эквивалентна промаху Map, P3d; попадание без create/set
+P3b/P3c; промах create+set+return P3a) +
+session_restore_container x7 — резолвер секции (ESSENTIAL-
+гейт ПЕРВЫЙ II1c; RAW userContextId; fallback проверяет
+ТОЛЬКО tabsContainer; QUIRK II9 — null-активный элемент в JS
+бросает, порт отвечает TOTAL None) + session_restore_anchor x3
+(секции essentials получают NULL — литерал
+«zen-essentials-container» VERBATIM P4a; прочие — firstChild
+P4c).
+
+Наблюдаемое: результат (bool/u64/null) + legs (class-list-
+нога несёт handle И имя; Map-шов — контейнер и фрагмент;
+контейнер-шов — строка workspace или «null»). Носитель
+SessionTabData — четыре host-extracted факта; локальный
+ContainersPair-хелпер (порт read-only — Deserialize-derive
+отсутствует). Свидетели: серии проб (P2-P4 / II1-II9) в
+doc-комментариях портов; прогон цели ПЕРЕД документами —
+расхождений ноль (дисциплина b49): 765/765 match (2/2).
+Съёт: 11970/0 (дельта к b60 нулевая); бинов 1432 —
+прироста нет (трассы бинов не добавляют). cp — свежий
+замер 85.08% (2259 из 2655; плюс 5 имён wires слайса).
+Очередь: DONE 1469 / NOT_STARTED 1364, флипов нет.
+
+Дальше — INTEGRATION-62: слайс 4 семьи ZenSpaceManager
+(navigation/lifecycle-кластер manager_getters.rs:
+initialize_workspace_navigation Q2664 / _hovering_sidebar
+Q2666 / observer_function Q2633 / log Q2635 + Q2637/Q2638
+initializeEmptyTab и хвост).
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

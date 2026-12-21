@@ -1,0 +1,25 @@
+{
+  "scenario": "manager_getters_session_restore_container_pinned_path",
+  "port": "manager_getters_session_restore_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:598-611 (Q2662 — the PINNED path: the workspace element present with a truthy tabsContainer (the fallback check PASSES) + aTabData.pinned → the pinnedTabsContainer (60))",
+  "facts": {},
+  "call": {
+    "zen_essential": false,
+    "user_context_id": null,
+    "zen_workspace": "ws-7",
+    "pinned": true,
+    "essentials_answer": null,
+    "workspace_containers": {
+      "pinned_tabs_container": 60,
+      "tabs_container": 50
+    },
+    "active_containers": null
+  },
+  "expected": {
+    "result": 60,
+    "legs": [
+      "workspace_containers:ws-7"
+    ]
+  }
+}

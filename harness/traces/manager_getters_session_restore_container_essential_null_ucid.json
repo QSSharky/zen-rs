@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_getters_session_restore_container_essential_null_ucid",
+  "port": "manager_getters_session_restore_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:598-611 (Q2662 — the essential gate with an undefined userContextId: the RAW Option passes through to the essentials delegate unchanged (the undefined leg — probe II witness); the gate SHORT-CIRCUITS the whole element path (probe II1c))",
+  "facts": {},
+  "call": {
+    "zen_essential": true,
+    "user_context_id": null,
+    "zen_workspace": null,
+    "pinned": false,
+    "essentials_answer": 91,
+    "workspace_containers": null,
+    "active_containers": null
+  },
+  "expected": {
+    "result": 91,
+    "legs": [
+      "get_essentials_section:null"
+    ]
+  }
+}

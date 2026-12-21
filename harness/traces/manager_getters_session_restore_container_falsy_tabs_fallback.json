@@ -1,0 +1,29 @@
+{
+  "scenario": "manager_getters_session_restore_container_falsy_tabs_fallback",
+  "port": "manager_getters_session_restore_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:598-611 (Q2662 — the MISSING-or-FALSY fallback: the workspace element EXISTS but its tabsContainer is falsy (the JS checks ONLY tabsContainer — the pinned container never matters here) → the active workspace element takes over; pinned false → its tabsContainer (70))",
+  "facts": {},
+  "call": {
+    "zen_essential": false,
+    "user_context_id": null,
+    "zen_workspace": "ws-7",
+    "pinned": false,
+    "essentials_answer": null,
+    "workspace_containers": {
+      "pinned_tabs_container": 60,
+      "tabs_container": null
+    },
+    "active_containers": {
+      "pinned_tabs_container": null,
+      "tabs_container": 70
+    }
+  },
+  "expected": {
+    "result": 70,
+    "legs": [
+      "workspace_containers:ws-7",
+      "active_containers"
+    ]
+  }
+}

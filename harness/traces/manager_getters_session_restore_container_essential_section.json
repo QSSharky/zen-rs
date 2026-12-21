@@ -1,0 +1,22 @@
+{
+  "scenario": "manager_getters_session_restore_container_essential_section",
+  "port": "manager_getters_session_restore_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:598-611 (Q2662 — the ESSENTIAL gate FIRST: getEssentialsSection(userContextId) answers and the element path NEVER runs (probe II1c — the workspace/active seams stay silent))",
+  "facts": {},
+  "call": {
+    "zen_essential": true,
+    "user_context_id": 3,
+    "zen_workspace": null,
+    "pinned": false,
+    "essentials_answer": 90,
+    "workspace_containers": null,
+    "active_containers": null
+  },
+  "expected": {
+    "result": 90,
+    "legs": [
+      "get_essentials_section:3"
+    ]
+  }
+}

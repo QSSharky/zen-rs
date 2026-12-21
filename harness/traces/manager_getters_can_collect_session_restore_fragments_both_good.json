@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_can_collect_session_restore_fragments_both_good",
+  "port": "manager_getters_can_collect_session_restore_fragments",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:548-553 (Q2658 — the both-good cell: strip initialized AND the active container present → TRUE (the && passes both operands))",
+  "facts": {},
+  "call": {
+    "has_initialized_tabs_strip": true,
+    "active_workspace_tabs_container": 60
+  },
+  "expected": {
+    "result": true
+  }
+}

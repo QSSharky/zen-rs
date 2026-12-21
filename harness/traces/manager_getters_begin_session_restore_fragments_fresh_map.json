@@ -1,0 +1,14 @@
+{
+  "scenario": "manager_getters_begin_session_restore_fragments_fresh_map",
+  "port": "manager_getters_begin_session_restore_fragments",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:555-557 (Q2659 — the reset: EACH call creates a FRESH Map (probe P3b — no reuse; the previous map is discarded); the write is the seam's identity — the leg fires bare; the JS method returns undefined → null)",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_fragments_map"
+    ]
+  }
+}

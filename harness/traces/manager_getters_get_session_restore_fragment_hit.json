@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_get_session_restore_fragment_hit",
+  "port": "manager_getters_get_session_restore_fragment",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:565-573 (Q2660 — the cache HIT: the truthy cached fragment returns as-is with NO create and NO set (probe P3b/P3c — one fragment per container; the created-fragment carrier 0 is NEVER read on this path — the absent legs are the witness))",
+  "facts": {},
+  "call": {
+    "container": 40,
+    "get_fragment_answer": 77,
+    "created_fragment": 0
+  },
+  "expected": {
+    "result": 77,
+    "legs": [
+      "get_fragment:40"
+    ]
+  }
+}

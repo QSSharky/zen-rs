@@ -1,0 +1,25 @@
+{
+  "scenario": "manager_getters_session_restore_container_tabs_path",
+  "port": "manager_getters_session_restore_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:598-611 (Q2662 — the TABS path: the workspace element present + pinned false → the tabsContainer (50); the active seam NEVER fires)",
+  "facts": {},
+  "call": {
+    "zen_essential": false,
+    "user_context_id": null,
+    "zen_workspace": "ws-7",
+    "pinned": false,
+    "essentials_answer": null,
+    "workspace_containers": {
+      "pinned_tabs_container": 60,
+      "tabs_container": 50
+    },
+    "active_containers": null
+  },
+  "expected": {
+    "result": 50,
+    "legs": [
+      "workspace_containers:ws-7"
+    ]
+  }
+}

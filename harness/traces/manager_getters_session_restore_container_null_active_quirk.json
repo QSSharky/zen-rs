@@ -1,0 +1,23 @@
+{
+  "scenario": "manager_getters_session_restore_container_null_active_quirk",
+  "port": "manager_getters_session_restore_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:598-611 (Q2662 — the QUIRK witness (probe II9): a null ACTIVE element THROWS in the JS (TypeError on the property read) — the port returns None (TOTAL, no panic — the lib prohibition); both seams fire, the answer null)",
+  "facts": {},
+  "call": {
+    "zen_essential": false,
+    "user_context_id": null,
+    "zen_workspace": "ws-7",
+    "pinned": false,
+    "essentials_answer": null,
+    "workspace_containers": null,
+    "active_containers": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "workspace_containers:ws-7",
+      "active_containers"
+    ]
+  }
+}

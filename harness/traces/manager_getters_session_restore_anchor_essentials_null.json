@@ -1,0 +1,18 @@
+{
+  "scenario": "manager_getters_session_restore_anchor_essentials_null",
+  "port": "manager_getters_session_restore_anchor",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpaceManager.mjs:613-621 (Q2663 — the ESSENTIALS cell: the class-list leg carries the VERBATIM «zen-essentials-container» name (the literal pin — the B115 selector-template precedent) → the anchor NULL (essentials are shared between spaces — a restore only ever adds to what is already there — probe P4a; the firstChild leg NEVER fires)",
+  "facts": {},
+  "call": {
+    "container": 40,
+    "class_list_contains_answer": true,
+    "first_child_answer": 30
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "class_list_contains:40:zen-essentials-container"
+    ]
+  }
+}

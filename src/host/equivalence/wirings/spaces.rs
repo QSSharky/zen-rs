@@ -1895,6 +1895,257 @@ pub(in crate::host::equivalence) fn wire_manager_getters_workspace_element(
     ]))
 }
 
+// --- The SPACES family — MANAGER-GETTERS slice 3 (INTEGRATION-61):
+// --- the session-restore cluster of the ZenSpaceManager.mjs
+// --- family — Q2658 canCollectSessionRestoreFragments + Q2659
+// --- beginSessionRestoreFragments + Q2660 getSessionRestoreFragment
+// --- + Q2662 sessionRestoreContainer + Q2663 sessionRestoreAnchor.
+// --- Q2661 flushSessionRestoreFragments is NOT_STARTED in the
+// --- queue — NO port exists; the queue is tool-managed and never
+// --- flipped in integration, so the function stays outside the
+// --- slice. The slices 4+ stay for the family tail (navigation /
+// --- workspace-lookups / element creation). ---
+
+/// The Q2658 canCollectSessionRestoreFragments wiring — the
+/// collection gate `this._hasInitializedTabsStrip &&
+/// !!this.activeWorkspaceElement?.tabsContainer`: the &&
+/// SHORT-CIRCUITS (probe P2b — the container is never consulted
+/// when the strip is uninitialized); the !! truthiness maps the
+/// optional-chained container (null/undefined → falsy, element →
+/// truthy — probe P2c) onto Option<u64>. PURE (the carrier is the
+/// host-extracted facts).
+pub(in crate::host::equivalence) fn wire_manager_getters_can_collect_session_restore_fragments(
+    spec: &TraceSpec,
+) -> Verdict {
+    let has_initialized_tabs_strip: bool =
+        serde_json::from_value(spec.call["has_initialized_tabs_strip"].clone())
+            .expect("the can_collect_session_restore_fragments traces carry the strip fact");
+    let active_workspace_tabs_container: Option<u64> =
+        match &spec.call["active_workspace_tabs_container"] {
+            Value::Null => None,
+            other => Some(
+                serde_json::from_value(other.clone())
+                    .expect("the can_collect_session_restore_fragments traces carry the container"),
+            ),
+        };
+    verdict(merge_details(vec![compare_result(
+        &spec.expected.result,
+        serde_json::json!(manager_getters::can_collect_session_restore_fragments(
+            has_initialized_tabs_strip,
+            active_workspace_tabs_container,
+        )),
+    )]))
+}
+
+/// The Q2659 beginSessionRestoreFragments wiring — the fragments-map
+/// reset: EACH call creates a FRESH Map (probe P3b — no reuse; the
+/// previous map is discarded); the write is the seam's identity (the
+/// Map itself is host state) — the leg fires bare. The JS method
+/// returns undefined → the wire compares null (the swipe_reset void
+/// precedent). Result: null.
+pub(in crate::host::equivalence) fn wire_manager_getters_begin_session_restore_fragments(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    manager_getters::begin_session_restore_fragments(|| {
+        legs.borrow_mut().push(String::from("set_fragments_map"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2660 getSessionRestoreFragment wiring — the fragment cache:
+/// the container resolved upstream (the Q2662 answer — the family
+/// chain); the Map get seam answers Some = present / None = miss (a
+/// fragment object is ALWAYS truthy — the falsy leg equals the
+/// miss, probe P3d); the HIT returns the cached fragment with NO create
+/// and NO set (probe P3b/P3c — the absent legs are the witness; the
+/// created-fragment carrier 0 is NEVER read on this path); the MISS
+/// creates + caches + returns (probe P3a — the legs carry the
+/// handles). Result: the fragment handle.
+pub(in crate::host::equivalence) fn wire_manager_getters_get_session_restore_fragment(
+    spec: &TraceSpec,
+) -> Verdict {
+    let container: u64 = serde_json::from_value(spec.call["container"].clone())
+        .expect("the get_session_restore_fragment traces carry the container handle");
+    let get_fragment_answer: Option<u64> = match &spec.call["get_fragment_answer"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the get_session_restore_fragment traces carry the get answer"),
+        ),
+    };
+    let created_fragment: u64 = serde_json::from_value(spec.call["created_fragment"].clone())
+        .expect("the get_session_restore_fragment traces carry the created fragment");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::get_session_restore_fragment(
+        container,
+        |handle| {
+            legs.borrow_mut().push(format!("get_fragment:{handle}"));
+            get_fragment_answer
+        },
+        || {
+            legs.borrow_mut()
+                .push(String::from("create_document_fragment"));
+            created_fragment
+        },
+        |handle, fragment| {
+            legs.borrow_mut()
+                .push(format!("set_fragment:{handle}:{fragment}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The local containers-pair shape of the Q2662 wiring carrier —
+/// the port struct carries NO Deserialize derive (the port module
+/// is read-only); the wire parses this pair and rebuilds the
+/// struct (missing keys are an ERROR — the fixture typo guard).
+#[derive(serde::Deserialize)]
+struct ContainersPair {
+    pinned_tabs_container: Option<u64>,
+    tabs_container: Option<u64>,
+}
+
+/// The Q2662 sessionRestoreContainer wiring — the section resolver:
+/// the ESSENTIAL gate FIRST (getEssentialsSection(userContextId) —
+/// the RAW Option passes through, undefined leg included; the gate
+/// short-circuits the whole element path — probe II1c); otherwise
+/// the workspace element lookup (the leg carries the forwarded
+/// workspace string or the literal «null») with the MISSING-or-
+/// FALSY fallback (the JS checks ONLY tabsContainer — the pinned
+/// container never matters there) onto the active element; the
+/// pinned flag selects pinnedTabsContainer vs tabsContainer. QUIRK
+/// (probe II9): a null active element THROWS in the JS — the port
+/// returns None (TOTAL). Result: the container handle or null.
+pub(in crate::host::equivalence) fn wire_manager_getters_session_restore_container(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tab_data = manager_getters::SessionTabData {
+        zen_essential: serde_json::from_value(spec.call["zen_essential"].clone())
+            .expect("the session_restore_container traces carry the essential fact"),
+        user_context_id: match &spec.call["user_context_id"] {
+            Value::Null => None,
+            other => Some(
+                serde_json::from_value(other.clone())
+                    .expect("the session_restore_container traces carry the user context id"),
+            ),
+        },
+        zen_workspace: match &spec.call["zen_workspace"] {
+            Value::Null => None,
+            other => Some(
+                serde_json::from_value(other.clone())
+                    .expect("the session_restore_container traces carry the workspace"),
+            ),
+        },
+        pinned: serde_json::from_value(spec.call["pinned"].clone())
+            .expect("the session_restore_container traces carry the pinned fact"),
+    };
+    let essentials_answer: Option<u64> = match &spec.call["essentials_answer"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the session_restore_container traces carry the essentials answer"),
+        ),
+    };
+    let parse_containers = |key: &str| -> Option<manager_getters::SpaceContainers> {
+        match &spec.call[key] {
+            Value::Null => None,
+            other => {
+                // The port struct carries NO Deserialize derive (the
+                // port module is read-only) — the wire parses the
+                // local pair shape (missing keys are an ERROR — the
+                // fixture typo guard) and rebuilds the struct.
+                let pair: ContainersPair = serde_json::from_value(other.clone())
+                    .expect("the session_restore_container traces carry the containers pair");
+                Some(manager_getters::SpaceContainers {
+                    pinned_tabs_container: pair.pinned_tabs_container,
+                    tabs_container: pair.tabs_container,
+                })
+            }
+        }
+    };
+    let workspace_containers_answer = parse_containers("workspace_containers");
+    let active_containers_answer = parse_containers("active_containers");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::session_restore_container(
+        &tab_data,
+        |ucid| {
+            legs.borrow_mut().push(match ucid {
+                Some(id) => format!("get_essentials_section:{id}"),
+                None => String::from("get_essentials_section:null"),
+            });
+            essentials_answer
+        },
+        |workspace| {
+            legs.borrow_mut().push(match workspace {
+                Some(ws) => format!("workspace_containers:{ws}"),
+                None => String::from("workspace_containers:null"),
+            });
+            workspace_containers_answer
+        },
+        || {
+            legs.borrow_mut().push(String::from("active_containers"));
+            active_containers_answer
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2663 sessionRestoreAnchor wiring — the insertion anchor:
+/// the ESSENTIALS container gets NULL (the class-list leg carries
+/// the forwarded handle AND the VERBATIM «zen-essentials-container»
+/// name — the literal pin, the B115 selector-template precedent;
+/// essentials are shared between spaces — probe P4a; the firstChild
+/// leg NEVER fires); every other section gets the firstChild (probe
+/// P4c — undefined → null for a fresh container). Result: the
+/// anchor handle or null.
+pub(in crate::host::equivalence) fn wire_manager_getters_session_restore_anchor(
+    spec: &TraceSpec,
+) -> Verdict {
+    let container: u64 = serde_json::from_value(spec.call["container"].clone())
+        .expect("the session_restore_anchor traces carry the container handle");
+    let class_list_contains_answer: bool =
+        serde_json::from_value(spec.call["class_list_contains_answer"].clone())
+            .expect("the session_restore_anchor traces carry the class-list answer");
+    let first_child_answer: Option<u64> = match &spec.call["first_child_answer"] {
+        Value::Null => None,
+        other => Some(
+            serde_json::from_value(other.clone())
+                .expect("the session_restore_anchor traces carry the firstChild answer"),
+        ),
+    };
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let answer = manager_getters::session_restore_anchor(
+        container,
+        |handle, name| {
+            legs.borrow_mut()
+                .push(format!("class_list_contains:{handle}:{name}"));
+            class_list_contains_answer
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("first_child:{handle}"));
+            first_child_answer
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::host::equivalence::{run_spec, TraceSpec, Verdict};
