@@ -941,7 +941,7 @@ tuple — reads.borrow().clone() внутри tuple-tail выражения →
 snapshot отдельным let. Гейты: quick FAILS=0 ПЕРВЫЙ прогон
 (list-маркеры 0 исправленным паттерном; разорванных
 идентификаторов нет); audit x2 queue A==B (f7e82ff6);
-net/dup/originals/deps/progress FAILS=0; deepscan docs+files OK.
+deepscan docs+files OK; net/dup/originals/deps/progress FAILS=0.
 QUEUE: 0 флипов (DONE 1469); +19/-1 inventory (18 новых fn —
 10 швов + 7 recorders + new() + summary-строка) — легитимный
 tool-вывод; колонки НЕ менялись. md5 f7e82ff6 (audit x2
@@ -951,6 +951,63 @@ host_structure_facts_tests).
 на границе слоя 3; затем слой 4 (equivalence-харнес —
 playwright-cli тресы на headless Firefox, построчное сравнение
 Rust-vs-JS, дивергенции записываются НЕ чинятся).
+
+Граница слоя 3 THERMO-NUCLEAR-РЕВЬЮ src/host/ (2026-12-21,
+INTEGRATION-24; CONVENTIONS §14-дисциплина; портированный
+lib-crate src/zen/ НЕ тронут — структура зафиксирована
+канонами): прочитаны ВСЕ 9 файлов слоя 3 (2787 строк):
+dom_facts 723 / app_log 419 / timer_log 311 / structure_facts
+269 / query_facts 247 / observer_log 245 / geometry_facts 217 /
+console_log 193 / pref_facts 163. Слой 2 (8 файлов, 2268 строк)
+НЕ менялся с INTEGRATION-8 — покрыт ревью INTEGRATION-9.
+
+ПРОЧИТАНО и ПРИНЯТО БЕЗ ПРАВОК: (1) ~70 швов — структурно
+схожий boilerplate, но форма каждого шва = факт порт-контракта
+(урок INTEGRATION-6 — форма шва едет ПОРТА); доки цитируют
+call-site файл:строку (VERBATIM-traceability) — макро-изация
+швов убила бы per-port traceability; (2) style-split
+facts/log (канон E0599): new() у ДВУХ типов в ОДНОМ файле
+(dom_facts — ElementFacts/ElementLog; query_facts —
+QueryFacts/QueryLog) — легитимно, НЕ дублирование; (3)
+MERGE-by-JS-method применён последовательно: одна таблица
+groups (get_group+get_tab_group — оба JS .group reads),
+console-лог merged по арности (log_error/console_error — тот
+же JS console.error), observer subject/capture-пары,
+InvalidateCachedTabs{handle:Option} x2 формы; (4) dom_facts.rs
+(723) — DOM-группы 1-8 в ОДНОМ файле — осознанная доменная
+когезия (серия групп продолжается в файле).
+
+МЕХАНИКА: все файлы < 1k строк; max-indent 20 пробелов —
+spaghetti-условных НЕТ; 0 булевых цепочек 3+ «&&»/«||»;
+0 match с 10+ arms; 0 TODO/FIXME; 0 panic!/unreachable!/
+unwrap() в src/host/ (lib-канон); 0 list-маркеров (паттерн
+«^[[:space:]]*»); все 9 адаптеров имеют тест-бин; mod.rs —
+17 регистраций. JUDO: НЕ найдено — кандидатов в
+существенно-упрощающий реструкторинг нет; форма таблица+шов
+минимальна для fact-адаптера (recorders sealed после записи,
+швы — impl Fn-замыкания, удовлетворяющие FnMut/FnOnce-портам).
+
+Гейты INTEGRATION-24: quick FAILS=0 (fmt/check 120 =
+baseline/clippy 192/eq_op 2/build); audit x2 queue A==B
+(f7e82ff6 — docs-only, очередь не тронута);
+net/originals/deps/progress FAILS=0; DEEPSCAN-ЛОВУШКА:
+первый чейн дал dup FAILS=1 — check-duplicates сканирует .md
+на ТОЧНЫЕ дубли строк: фраза-сводка гейтов идентична в записях
+групп 22 и 23 (в батче 23 дубль не проявился — §4-запись
+писалась после гейтов). ФИКС: clauses сводки в записи 23
+переупорядочены → Total duplicates: 0; чейн перезапущен
+полностью — FAILS=0. УРОК: фразы-сводки в §4-записях не
+повторять дословно между батчами. QUEUE: 0 флипов
+(DONE 1469/NOT_STARTED 1364, всего 2833); md5 f7e82ff6
+(audit x2 стабилен). Suite: 11924/0, bins 1431 — дельта-0
+(docs-only батч; док-фикс сьёт не затрагивает). deepscan
+docs+files OK (CJK 0, fusion 0).
+
+Слой 3 ЗАКРЫТ ПОЛНОСТЬЮ (группы 1-13 + 21-23 + ревью
+границы); дальше — слой 4 (equivalence-харнес:
+playwright-cli, тресы оригиналов на headless Firefox,
+факт-извлечение, построчное Rust-vs-JS, дивергенции
+записываются НЕ чинятся, артефакт — equivalence-отчёт).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
