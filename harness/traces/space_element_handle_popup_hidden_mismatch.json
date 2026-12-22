@@ -1,0 +1,17 @@
+{
+  "scenario": "space_element_handle_popup_hidden_mismatch",
+  "port": "space_element_handle_popup_hidden",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:408-415 (Q2542 — handlePopupHidden: the popup-hidden handler (the STRICT identity guard event.target !== popup; the guard pass removes «open» from BOTH then removes ITSELF)). The Rust port spaces/space_element.rs handle_popup_hidden (:880).",
+  "facts": {},
+  "call": {
+    "event_target": 99,
+    "popup": 30,
+    "target": 10,
+    "indicator": 20
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

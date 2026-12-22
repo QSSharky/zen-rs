@@ -1,0 +1,14 @@
+{
+  "scenario": "space_element_toggle_zero_observable",
+  "port": "space_element_toggle",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:47-49 (Q2521 — toggle: the nsZenCollapsiblePins MIRROR STUB — toggle() -> set_collapsed(!collapsed()) -> the EMPTY stub body -> ZERO observable (the divergence from the JS setAttribute + super + invalidate is RECORDED, NOT fixed)). The Rust port spaces/collapsible_pins.rs toggle (:42).",
+  "facts": {},
+  "call": {
+    "space_element": 42
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

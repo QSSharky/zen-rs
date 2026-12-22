@@ -1,0 +1,18 @@
+{
+  "scenario": "space_element_check_pins_existence_equal",
+  "port": "space_element_check_pins_existence",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:719-729 (Q2562 — checkPinsExistence: the pins-existence watcher (the STRICT > compare — EQUALITY lands in the ELSE leg; the greater leg writes «haspinnedtabs»/«true»; the else leg removes FIRST then fires the collapse-reset delegate)). The Rust port spaces/space_element.rs check_pins_existence (:1064).",
+  "facts": {},
+  "call": {
+    "children_length": 2,
+    "initial_count": 2
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_attribute:haspinnedtabs",
+      "collapsible_pins_collapse_reset"
+    ]
+  }
+}

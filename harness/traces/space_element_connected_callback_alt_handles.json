@@ -1,0 +1,19 @@
+{
+  "scenario": "space_element_connected_callback_alt_handles",
+  "port": "space_element_connected_callback",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:15-19 (Q2516 — connectedCallback: the nsZenCollapsiblePins connectedCallback (the FIXED 3-effect sequence — setAttribute «hidden»/«true» STRING; the spaceElement field write; super.connectedCallback)). The Rust port spaces/space_element.rs connected_callback (:1613).",
+  "facts": {},
+  "call": {
+    "element": 30,
+    "parent_element": 40
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_attribute:30:hidden:true",
+      "set_space_element:40",
+      "super_connected_callback"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "scenario": "space_element_anchor_scroll_to_tab_typical",
+  "port": "space_element_anchor_scroll_to_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:573-584 (Q2553 — #anchorScrollToTab: the pill anchoring (the bounds FIRST, then the scrollClientRect, then the TWO CSS custom-property writes; Math.round ties toward +inf; String() rendering — -0 -> «0»)). The Rust port spaces/space_element.rs anchor_scroll_to_tab (:1022).",
+  "facts": {},
+  "call": {
+    "button": 55,
+    "space_top": 10,
+    "space_bottom": 110,
+    "port_top": 30,
+    "port_bottom": 100
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_bounds_without_flushing",
+      "get_scroll_client_rect",
+      "set_property:55:--zen-scroll-to-tab-top:20px",
+      "set_property:55:--zen-scroll-to-tab-bottom:10px"
+    ]
+  }
+}

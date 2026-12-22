@@ -1,0 +1,19 @@
+{
+  "scenario": "space_element_hide_scroll_to_tab_not_shown",
+  "port": "space_element_hide_scroll_to_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:587-619 (Q2554 — #hideScrollToTab: the pill spring-back (the !shown GUARD; the seq PRE-increment CAPTURED; the gReduceMotion leg; the ABSENT direction attribute rides +10; the REVERSED keyframes scale 0.6; the .then() STALE-SEQ guard)). The Rust port spaces/space_element.rs hide_scroll_to_tab (:1221).",
+  "facts": {},
+  "call": {
+    "is_shown": false,
+    "button": 55,
+    "reduce_motion": false,
+    "direction_attr": "up",
+    "seq_after_preincrement": 5,
+    "current_seq": 5
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

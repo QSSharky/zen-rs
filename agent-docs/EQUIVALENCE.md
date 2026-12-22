@@ -4918,6 +4918,118 @@ null; getter-порты → bool / строка / Option<u64> (null =
 update_overflow и далее по приватным геттерам семьи. Имена
 хелперов переиспользованы (f_u64 / f_bool / f_str / f_opt_u64 /
 map_of — cp-числитель считает уникальные имена).
+## Срез 94 (INTEGRATION-121): семья ZenSpace.mjs слайс 2 —
+scroll-to-tab lifecycle + actions/popup + rename/pins + зеркало
+collapsible-pins (16 портов = 16 DONE-строк очереди: Q2516
+connectedCallback / Q2517 groupContainer / Q2518
+groupStartElement / Q2521 toggle — зеркало nsZenCollapsiblePins
+:12-50 / Q2540 onIndicatorRenameFinished / Q2541 onActionsCommand
+/ Q2542 handlePopupHidden / Q2545 #setupScrollToSelectedTab /
+Q2548 disconnectedCallback / Q2549 #watchSelectedTab / Q2550
+#canOfferScrollToTab / Q2551 #onSelectedTabVisibility / Q2552
+#showScrollToTab / Q2553 #anchorScrollToTab / Q2554
+#hideScrollToTab / Q2562 checkPinsExistence). Wire-файл тот же
+(wirings/space_element.rs — плюс шестнадцать wire-имён; хелпер
+f64_from_call — копия имени (zap_dissolve / share_dialog /
+media_controller / boosts_manager — cp-счётчик берёт уникальные
+имена), animate_digest_leg — новый хелпер; алиас
+TabObserverCallback — не fn, cp не растёт). Ячеек —
+шестьдесят один.
+
+Слайс 2 семьи («остаток spaces» — 45 DONE-строк нарезаны на три
+слайса; слайс 1 закрыт b120 — 19 строк / 16 портов / 39 ячеек;
+впереди слайс 3 — десять строк: paste/gradient/theme + markup
+Q2522 + openMoveTabsToWorkspacePanel Q2564). Хвост очереди
+(NOT_STARTED, слой 5; вопросы-отложения B128) не тронут:
+Q2519/Q2520/Q2525/Q2546.
+
+Ячейки слайса (61): setup_scroll_to_selected_tab x5 (typical —
+регистрационная последовательность + финальный follow();
+click_guard_pass / click_guard_fail — constructed
+click-handler читает выбранный таб В МОМЕНТ КЛИКА;
+observer_empty — пустой срез entries.at(-1) → null;
+observer_last_entry); watch_selected_tab x6 (switch_tab —
+строгое сравнение смены: старый таб отслеживается КОГДА ИСТИННО
+(null-skip квирк) + сброс флага видимости; same_tab; offer_lost
+— canOffer → null; no_observer — ноль эффектов; null_to_null;
+old_null_change); can_offer_scroll_to_tab x7 (pass; show_false;
+not_active; no_owner; owner_hidden; id_mismatch — гард
+Пропускает scrollbox-шов; id_absent — getAttribute null никогда
+не равен id); on_selected_tab_visibility x8 (intersecting;
+cannot_offer; entry_absent — mark коротко замыкается;
+glance_closing; never_was_visible; not_overflowing;
+show_down_null_icon — getIcon(watchedTab) ?? "" → пустота;
+show_up_equality — <= включительно, равенство едет «up»);
+show_scroll_to_tab x4 (animate_down / animate_up — from = ±10 по
+строгому сравнению direction === "up"; reduce_motion —
+VERBATIM-пара removeProperty «transform»/«opacity»; was_shown —
+ранний возврат без анимации и без removeProperty);
+anchor_scroll_to_tab x5 (typical; nan; inf; negative_half_tie —
+ties toward +inf (-2.5 → -2); negative_zero — diff -0.5 →
+js_round → -0.0 → «0px»); hide_scroll_to_tab x5
+(direction_up_matching; direction_absent — отсутствующий
+атрибут берёт +10-ногу; reduce_motion; stale_seq — .then()-
+гард пропущенного seq; not_shown — ноль эффектов);
+on_actions_command x2 (typical; alt_handles);
+handle_popup_hidden x2 (matching — строгий identity-гард
+event.target !== popup → тишина; mismatch); connected_callback
+x2 (typical; alt_handles — фиксированная тройка эффектов без
+гарда); on_indicator_rename_finished x3 (typical; whitespace —
+пробел берёт ПОЛНЫЙ путь, trim НЕТ; empty — ноль эффектов);
+check_pins_existence x3 (greater — строгий >, пишет
+«haspinnedtabs»/«true»; equal — РАВЕНСТВО попадает в ELSE-ногу;
+less); group_container x2 + group_start_element x2 + toggle x1
+(зеркала — RUST-наблюдаемое).
+
+f64-дисциплина приехала (слайс 1 не нёс вовсе): операнды
+anchor/visibility едут MARKER-строками («nan»/«inf»/«-inf» —
+JSON не несёт не-конечные значения); -0 класс НЕ трассится
+(JSON.stringify(-0) = «0») — пинится арифметикой (diff -0.5 →
+js_round → -0.0 → «0px»); округление и рендеринг — на стороне
+ПОРТА (js_round: ties toward +inf; js_px: -0 → «0px», NaN →
+«NaNpx», inf → «Infinitypx»), wire лишь декодирует facts.
+
+Квирки — записаны, не починены: зеркало nsZenCollapsiblePins —
+groupContainer / groupStartElement возвращают поле spaceElement
+(НЕ pinnedTabsContainer / querySelector), toggle →
+set_collapsed(true) в пустое тело стаба → НОЛЬ наблюдаемого
+(расхождение от JS setAttribute + super +
+_invalidateCachedVisibleTabs записано — трейсы пинят
+RUST-наблюдаемое); canOfferScrollToTab — owner-resolution
+getTabOrGlanceParent СТРОГО ПЕРВЫЙ и безусловно (:497 квирк),
+конъюнкция из шести условий коротко замыкается по порядку
+(проверки полей прежде !!owner, прежде .hidden, прежде
+STRICT-сравнения workspace-id); onSelectedTabVisibility —
+MARK-THEN-HIDE (mark entry?.isIntersecting срабатывает, даже
+когда гард сразу прячет; отсутствующий entry коротко замыкает
+mark); showScrollToTab — seq POST-инкремент (СБРОШЕН —
+срабатывает ДАЖЕ на wasShown-ноге); hideScrollToTab — seq
+PRE-инкремент (ЗАХВАЧЕН для .then()-гарда stale-seq:
+несовпадение ЗАХВАЧЕННОГО seq с ТЕКУЩЕМ полем Пропускает
+button.hidden = true); checkPinsExistence — строгий > (Equality
+попадает в ELSE: сначала remove атрибута, ВТОРЫМ делегат
+collapsiblePins.collapsed = false); onIndicatorRenameFinished —
+AWAIT save линеаризован на вызове (QUESTIONS #28 — ЗАКРЫТ),
+гард newName === "" (trim НЕТ); disconnectedCallback — два
+optional-chain шва в пинящем порядке (abort → disconnect),
+каждое поле может быть null отдельно (B126 ?.-прецедент).
+
+Конвенции ног слайса 2: drive-факт «setup»/«click»/«observer»
+выбирает фазу ячейки — click/observer-ноги едут ПОСЛЕ
+регистрационной последовательности (порт возвращает первым,
+wire дёргает захваченный box — constructed-замыкания захват
+через швы Option<Box>); animate-нога —
+animate_scroll_to_tab:{button}:{Variant}:{opt_fields}:
+{transform_from}>{transform_to}:{opacity_from}>{opacity_to}
+(transform-строки AS-IS, opacity-пара Rust Display: 0.0 → «0»,
+1.0 → «1»; Spring → «0.42:0.2», EaseIn → «0.12»); CSS-кастомные
+свойства --zen-scroll-to-tab-top / --zen-scroll-to-tab-bottom —
+VERBATIM; l10n-id тоста «zen-workspace-renamed-toast» —
+VERBATIM (НЕ newName); якорь popup «after_start» VERBATIM;
+attribute-пробы и remove — VERBATIM-имена без дефисов.
+Итоговые кодировки: void-порты несут null; getter-порты —
+булево, строку либо Option<u64> (null означает отсутствие);
+connected_callback — три эффекта в пинящем порядке.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -6667,21 +6779,66 @@ map_of — cp-числитель считает уникальные имена)
 | space_element_add_event_listener_name_dblclick_unpinned | space_element_add_event_listener | hand-fixture | match |
 | space_element_add_event_listener_tabclose_pinned | space_element_add_event_listener | hand-fixture | match |
 | space_element_add_event_listener_tabclose_unpinned | space_element_add_event_listener | hand-fixture | match |
+| space_element_anchor_scroll_to_tab_inf | space_element_anchor_scroll_to_tab | hand-fixture | match |
+| space_element_anchor_scroll_to_tab_nan | space_element_anchor_scroll_to_tab | hand-fixture | match |
+| space_element_anchor_scroll_to_tab_negative_half_tie | space_element_anchor_scroll_to_tab | hand-fixture | match |
+| space_element_anchor_scroll_to_tab_negative_zero | space_element_anchor_scroll_to_tab | hand-fixture | match |
+| space_element_anchor_scroll_to_tab_typical | space_element_anchor_scroll_to_tab | hand-fixture | match |
+| space_element_can_offer_scroll_to_tab_id_absent | space_element_can_offer_scroll_to_tab | hand-fixture | match |
+| space_element_can_offer_scroll_to_tab_id_mismatch | space_element_can_offer_scroll_to_tab | hand-fixture | match |
+| space_element_can_offer_scroll_to_tab_no_owner | space_element_can_offer_scroll_to_tab | hand-fixture | match |
+| space_element_can_offer_scroll_to_tab_not_active | space_element_can_offer_scroll_to_tab | hand-fixture | match |
+| space_element_can_offer_scroll_to_tab_owner_hidden | space_element_can_offer_scroll_to_tab | hand-fixture | match |
+| space_element_can_offer_scroll_to_tab_pass | space_element_can_offer_scroll_to_tab | hand-fixture | match |
+| space_element_can_offer_scroll_to_tab_show_false | space_element_can_offer_scroll_to_tab | hand-fixture | match |
+| space_element_check_pins_existence_equal | space_element_check_pins_existence | hand-fixture | match |
+| space_element_check_pins_existence_greater | space_element_check_pins_existence | hand-fixture | match |
+| space_element_check_pins_existence_less | space_element_check_pins_existence | hand-fixture | match |
+| space_element_connected_callback_alt_handles | space_element_connected_callback | hand-fixture | match |
+| space_element_connected_callback_typical | space_element_connected_callback | hand-fixture | match |
+| space_element_disconnected_callback_abort_only | space_element_disconnected_callback | hand-fixture | match |
+| space_element_disconnected_callback_both | space_element_disconnected_callback | hand-fixture | match |
+| space_element_disconnected_callback_disconnect_only | space_element_disconnected_callback | hand-fixture | match |
+| space_element_disconnected_callback_none | space_element_disconnected_callback | hand-fixture | match |
 | space_element_dispatch_event_from_scrollbox_overflow | space_element_dispatch_event_from_scrollbox | hand-fixture | match |
 | space_element_dispatch_event_from_scrollbox_underflow | space_element_dispatch_event_from_scrollbox | hand-fixture | match |
 | space_element_follow_own_overflow_foreign_target | space_element_follow_own_overflow | hand-fixture | match |
 | space_element_follow_own_overflow_same_target | space_element_follow_own_overflow | hand-fixture | match |
 | space_element_follow_own_overflow_same_target_alt_handles | space_element_follow_own_overflow | hand-fixture | match |
+| space_element_group_container_set | space_element_group_container | hand-fixture | match |
+| space_element_group_container_unset | space_element_group_container | hand-fixture | match |
+| space_element_group_start_element_set | space_element_group_start_element | hand-fixture | match |
+| space_element_group_start_element_unset | space_element_group_start_element | hand-fixture | match |
 | space_element_handle_event_active | space_element_handle_event | hand-fixture | match |
 | space_element_handle_event_inactive | space_element_handle_event | hand-fixture | match |
+| space_element_handle_popup_hidden_matching | space_element_handle_popup_hidden | hand-fixture | match |
+| space_element_handle_popup_hidden_mismatch | space_element_handle_popup_hidden | hand-fixture | match |
 | space_element_has_collapsed_pinned_tabs_absent | space_element_has_collapsed_pinned_tabs | hand-fixture | match |
 | space_element_has_collapsed_pinned_tabs_present | space_element_has_collapsed_pinned_tabs | hand-fixture | match |
 | space_element_has_pinned_tabs_absent | space_element_has_pinned_tabs | hand-fixture | match |
 | space_element_has_pinned_tabs_present | space_element_has_pinned_tabs | hand-fixture | match |
+| space_element_hide_scroll_to_tab_direction_absent | space_element_hide_scroll_to_tab | hand-fixture | match |
+| space_element_hide_scroll_to_tab_direction_up_matching | space_element_hide_scroll_to_tab | hand-fixture | match |
+| space_element_hide_scroll_to_tab_not_shown | space_element_hide_scroll_to_tab | hand-fixture | match |
+| space_element_hide_scroll_to_tab_reduce_motion | space_element_hide_scroll_to_tab | hand-fixture | match |
+| space_element_hide_scroll_to_tab_stale_seq | space_element_hide_scroll_to_tab | hand-fixture | match |
 | space_element_inherited_attributes_typical | space_element_inherited_attributes | hand-fixture | match |
 | space_element_move_tab_to_button_markup_typical | space_element_move_tab_to_button_markup | hand-fixture | match |
 | space_element_new_tab_button_found | space_element_new_tab_button | hand-fixture | match |
 | space_element_new_tab_button_missing | space_element_new_tab_button | hand-fixture | match |
+| space_element_on_actions_command_alt_handles | space_element_on_actions_command | hand-fixture | match |
+| space_element_on_actions_command_typical | space_element_on_actions_command | hand-fixture | match |
+| space_element_on_indicator_rename_finished_empty | space_element_on_indicator_rename_finished | hand-fixture | match |
+| space_element_on_indicator_rename_finished_typical | space_element_on_indicator_rename_finished | hand-fixture | match |
+| space_element_on_indicator_rename_finished_whitespace | space_element_on_indicator_rename_finished | hand-fixture | match |
+| space_element_on_selected_tab_visibility_cannot_offer | space_element_on_selected_tab_visibility | hand-fixture | match |
+| space_element_on_selected_tab_visibility_entry_absent | space_element_on_selected_tab_visibility | hand-fixture | match |
+| space_element_on_selected_tab_visibility_glance_closing | space_element_on_selected_tab_visibility | hand-fixture | match |
+| space_element_on_selected_tab_visibility_intersecting | space_element_on_selected_tab_visibility | hand-fixture | match |
+| space_element_on_selected_tab_visibility_never_was_visible | space_element_on_selected_tab_visibility | hand-fixture | match |
+| space_element_on_selected_tab_visibility_not_overflowing | space_element_on_selected_tab_visibility | hand-fixture | match |
+| space_element_on_selected_tab_visibility_show_down_null_icon | space_element_on_selected_tab_visibility | hand-fixture | match |
+| space_element_on_selected_tab_visibility_show_up_equality | space_element_on_selected_tab_visibility | hand-fixture | match |
 | space_element_overflows_false | space_element_overflows | hand-fixture | match |
 | space_element_overflows_true | space_element_overflows | hand-fixture | match |
 | space_element_scroll_to_tab_button_cache_hit | space_element_scroll_to_tab_button | hand-fixture | match |
@@ -6689,10 +6846,26 @@ map_of — cp-числитель считает уникальные имена)
 | space_element_scroll_to_tab_button_requery_null | space_element_scroll_to_tab_button | hand-fixture | match |
 | space_element_set_active_false | space_element_set_active | hand-fixture | match |
 | space_element_set_active_true | space_element_set_active | hand-fixture | match |
+| space_element_setup_scroll_to_selected_tab_click_guard_fail | space_element_setup_scroll_to_selected_tab | hand-fixture | match |
+| space_element_setup_scroll_to_selected_tab_click_guard_pass | space_element_setup_scroll_to_selected_tab | hand-fixture | match |
+| space_element_setup_scroll_to_selected_tab_observer_empty | space_element_setup_scroll_to_selected_tab | hand-fixture | match |
+| space_element_setup_scroll_to_selected_tab_observer_last_entry | space_element_setup_scroll_to_selected_tab | hand-fixture | match |
+| space_element_setup_scroll_to_selected_tab_typical | space_element_setup_scroll_to_selected_tab | hand-fixture | match |
+| space_element_show_scroll_to_tab_animate_down | space_element_show_scroll_to_tab | hand-fixture | match |
+| space_element_show_scroll_to_tab_animate_up | space_element_show_scroll_to_tab | hand-fixture | match |
+| space_element_show_scroll_to_tab_reduce_motion | space_element_show_scroll_to_tab | hand-fixture | match |
+| space_element_show_scroll_to_tab_was_shown | space_element_show_scroll_to_tab | hand-fixture | match |
 | space_element_tab_pin_callback_typical | space_element_tab_pin_callback | hand-fixture | match |
+| space_element_toggle_zero_observable | space_element_toggle | hand-fixture | match |
 | space_element_update_overflow_no_scrollbox | space_element_update_overflow | hand-fixture | match |
 | space_element_update_overflow_overflowing | space_element_update_overflow | hand-fixture | match |
 | space_element_update_overflow_underflowing | space_element_update_overflow | hand-fixture | match |
+| space_element_watch_selected_tab_no_observer | space_element_watch_selected_tab | hand-fixture | match |
+| space_element_watch_selected_tab_null_to_null | space_element_watch_selected_tab | hand-fixture | match |
+| space_element_watch_selected_tab_offer_lost | space_element_watch_selected_tab | hand-fixture | match |
+| space_element_watch_selected_tab_old_null_change | space_element_watch_selected_tab | hand-fixture | match |
+| space_element_watch_selected_tab_same_tab | space_element_watch_selected_tab | hand-fixture | match |
+| space_element_watch_selected_tab_switch_tab | space_element_watch_selected_tab | hand-fixture | match |
 | space_element_workspace_uuid_empty_id | space_element_workspace_uuid | hand-fixture | match |
 | space_element_workspace_uuid_typical | space_element_workspace_uuid | hand-fixture | match |
 | spaces_blend_half | blend_colors | oracle | match |
@@ -7369,4 +7542,4 @@ map_of — cp-числитель считает уникальные имена)
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2448; divergence 0; unsupported 0; total 2448
+summary: match 2509; divergence 0; unsupported 0; total 2509

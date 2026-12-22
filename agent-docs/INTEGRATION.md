@@ -7801,6 +7801,175 @@ Rust-зеркала сходятся); оракул и дальше работа
 Следующий шаг — INTEGRATION-121: семья ZenSpace.mjs слайс 2
 (scroll-to-tab + lifecycle кластер; очерёдность подтвердит
 скаут b121).
+
+Слой 4 — семья ZenSpace.mjs слайс 2 (2026-12-23,
+INTEGRATION-121): scroll-to-tab lifecycle + actions/popup +
+rename/pins + зеркало collapsible-pins — вторая нарезка семьи
+«остаток spaces» эквивалентности-отчёта; сверка единиц —
+шестнадцать DONE-строк очереди (Q2516/Q2517/Q2518/Q2521 — зеркало
+класса nsZenCollapsiblePins :12-50, плюс Q2540/Q2541/Q2542/
+Q2545/Q2548/Q2549/Q2550/Q2551/Q2552/Q2553/Q2554/Q2562 — все в
+zen/spaces/space_element.rs). Родительский источник — ZenSpace.mjs
+(772 строки). Якоря порта: connectedCallback :15-19,
+groupContainer :21-23, groupStartElement :25-31, toggle :47-49,
+onIndicatorRenameFinished :386-400, onActionsCommand :402-417,
+handlePopupHidden (lambda) :408-415, #setupScrollToSelectedTab
+:430-463, disconnectedCallback :465-472, #watchSelectedTab
+:475-495, #canOfferScrollToTab :497-509, #onSelectedTabVisibility
+:511-534, #showScrollToTab :541-571, #anchorScrollToTab :573-584,
+#hideScrollToTab :587-619, checkPinsExistence :719-729. Хвост
+очереди цел: NOT_STARTED-строки слоя 5 (B128-отложения) не
+тронуты — Q2519/Q2520/Q2525/Q2546.
+
+Ячеек — шестьдесят один: setup_scroll_to_selected_tab x5
+(typical — регистрационная последовательность плюс финальный
+follow(); click_guard_pass / click_guard_fail — constructed
+click-handler читает выбранный таб В МОМЕНТ КЛИКА; observer_empty
+— пустой срез entries.at(-1) → null; observer_last_entry),
+watch_selected_tab x6 (switch_tab — строгое сравнение смены:
+старый таб отслеживается КОГДА ИСТИННО (null-skip квирк) плюс
+сброс флага видимости; same_tab; offer_lost — canOffer → null;
+no_observer — ноль эффектов; null_to_null; old_null_change),
+can_offer_scroll_to_tab x7 (pass; show_false; not_active;
+no_owner; owner_hidden; id_mismatch — гард Пропускает
+scrollbox-шов; id_absent — getAttribute null никогда не равен
+id), on_selected_tab_visibility x8 (intersecting; cannot_offer;
+entry_absent — mark коротко замыкается; glance_closing;
+never_was_visible; not_overflowing; show_down_null_icon —
+getIcon(watchedTab) ?? "" → пустота; show_up_equality — <=
+включительно, равенство едет «up»), show_scroll_to_tab x4
+(animate_down / animate_up — from = ±10 по строгому сравнению
+direction === "up"; reduce_motion — VERBATIM-пара removeProperty
+«transform»/«opacity»; was_shown — ранний возврат без анимации
+и без removeProperty), anchor_scroll_to_tab x5 (typical; nan;
+inf; negative_half_tie — ties toward +inf (-2.5 → -2);
+negative_zero — diff -0.5 → js_round → -0.0 → «0px»),
+hide_scroll_to_tab x5 (direction_up_matching; direction_absent —
+отсутствующий атрибут берёт +10-ногу; reduce_motion; stale_seq —
+.then()-гард пропущенного seq; not_shown — ноль эффектов),
+disconnected_callback x4 (both — двойная нога abort → disconnect
+в пинящем порядке; abort_only — единственная первая нога;
+disconnect_only — единственная вторая; none — ноль ног),
+on_actions_command x2 (typical; alt_handles), handle_popup_hidden
+x2 (matching — строгий identity-гард event.target !== popup →
+тишина; mismatch), connected_callback x2 (typical; alt_handles —
+фиксированная тройка эффектов без гарда),
+on_indicator_rename_finished x3 (typical; whitespace — пробел
+берёт ПОЛНЫЙ путь, trim НЕТ; empty — ноль эффектов),
+check_pins_existence x3 (greater — строгий >, пишет
+«haspinnedtabs»/«true»; equal — РАВЕНСТВО попадает в ELSE-ногу;
+less), group_container x2 плюс group_start_element x2 плюс toggle
+x1 (зеркала — RUST-наблюдаемое).
+
+Порядок ног слайса: drive-факт «setup»/«click»/«observer»
+выбирает фазу ячейки — click/observer-ноги едут ПОСЛЕ
+регистрационной последовательности (порт возвращает первым, wire
+дёргает захваченный box — constructed-замыкания захват через швы
+Option<Box>); animate-нога — animate_scroll_to_tab:{button}:
+{Variant}:{opt_fields}:{transform_from}>{transform_to}:
+{opacity_from}>{opacity_to} (transform-строки AS-IS, opacity-
+пара Rust Display: 0.0 → «0», 1.0 → «1»; Spring → «0.42:0.2»,
+EaseIn → «0.12»); CSS-кастомные свойства --zen-scroll-to-tab-top
+/ --zen-scroll-to-tab-bottom — VERBATIM; l10n-id тоста
+«zen-workspace-renamed-toast» — VERBATIM (НЕ newName); якорь
+popup «after_start» VERBATIM; attribute-пробы и remove —
+VERBATIM-имена без дефисов.
+
+Wire-фаза легла в тот же wirings/space_element.rs — слайс
+добавил шестнадцать wire-функций. Хелпер f64_from_call не новое
+имя (копия из четырёх wire-модулей: zap_dissolve / share_dialog /
+media_controller / boosts_manager); cp-счётчик ведёт учёт по
+уникальным именам — числитель вырос ровно на семнадцать:
+2790+17=2807
+(animate_digest_leg — второе новое имя); замер 105.73%
+(2807/2655) — числитель превысил знаменатель (излишек — хост-
+хелперы); резерв стоял — 1217 функций (wire-адаптеры суть хост-
+прослойка). Блок реэкспорта wirings/mod.rs — все шестнадцать
+имен в едином алфавитном блоке; use-блок mod.rs пополнился
+шестнадцатью именами (746+16=762); dispatch-реестр — шестнадцатью
+армам (762 named; прирост подтверждён diff-ом (+16); семейная
+секция — один алфавитный блок space_element_* за window_sync).
+Wire-импорты порта: тринадцать функций плюс пять типов
+(PopupHiddenListener / ScrollToTabAnimOpts / ScrollToTabKeyframes /
+ScrollToTabListener / VisibilityEntry) из zen::spaces::
+space_element, и struct nsZenCollapsiblePins из zen::spaces::
+collapsible_pins (три зеркала — МЕТОДЫ struct, не free fn).
+f64-дисциплина приехала с этим слайсом: операнды anchor/
+visibility едут MARKER-строками («nan»/«inf»/«-inf»), округление
+и рендеринг js_round/js_px — на стороне ПОРТА; -0 класс НЕ
+трассится (JSON.stringify(-0) = «0») — пинится арифметикой
+(diff -0.5 → js_round → -0.0 → «0px»). Алиас типа
+TabObserverCallback (payload observer-шева) держит поле
+captured-handler и параметр замыкания вдали от
+clippy::type_complexity (прецедент ListenerBox в selector_ops).
+
+Квирки — записаны, не починены: зеркало nsZenCollapsiblePins —
+groupContainer / groupStartElement возвращают поле spaceElement
+(НЕ pinnedTabsContainer / querySelector), toggle →
+set_collapsed(true) в пустое тело стаба → НОЛЬ наблюдаемого
+(расхождение от JS setAttribute плюс super плюс
+_invalidateCachedVisibleTabs записано — трейсы пинят
+RUST-наблюдаемое); canOfferScrollToTab — owner-resolution
+getTabOrGlanceParent СТРОГО ПЕРВЫЙ и безусловно (:497 квирк),
+конъюнкция из шести условий коротко замыкается по порядку
+(проверки полей прежде !!owner, прежде .hidden, прежде
+STRICT-сравнения workspace-id); onSelectedTabVisibility —
+MARK-THEN-HIDE (mark entry?.isIntersecting срабатывает, даже
+когда гард сразу прячет; отсутствующий entry коротко замыкает
+mark); showScrollToTab — seq POST-инкремент (СБРОШЕН —
+срабатывает ДАЖЕ на wasShown-ноге); hideScrollToTab — seq
+PRE-инкремент (ЗАХВАЧЕН для .then()-гарда stale-seq:
+несовпадение ЗАХВАЧЕННОГО seq с ТЕКУЩЕМ полем Пропускает
+button.hidden = true); checkPinsExistence — строгий > (Equality
+попадает в ELSE: сначала remove атрибута, ВТОРЫМ делегат
+collapsiblePins.collapsed = false); onIndicatorRenameFinished —
+AWAIT save линеаризован на вызове (QUESTIONS #28 — ЗАКРЫТ),
+гард newName === "" (trim НЕТ); disconnectedCallback — два
+optional-chain шва в пинящем порядке (abort → disconnect),
+каждое поле может быть null отдельно (B126 ?.-прецедент).
+
+Уроки батча: проба прошла 61/61 с первого захода; независимая
+python-реплика покрыла все шестнадцать портов и сошлась с пробой
+(ноль расхождений); в js_origin глиф бесконечности (U+221E)
+заменён на «+inf» (регенерация чиста); E0308 initial_count (u64 против
+usize) — каст as usize; условное чтение click-path facts
+(setup/observer-ячейки не несут selected_tab / can_offer_result —
+иначе panic на первых же треях); clippy::type_complexity → алиас
+типа (хаус-стиль ListenerBox, не allow); док-строки шапки не
+стартуют с «+ » — превентивный урок doc_lazy_continuation
+сработал.
+
+Ячеек — шестьдесят один; бин 2448->2509. Целевой прогон —
+2509/2509 match (2/2), 0.50 с. Сьёт полный: 11970/0 при 1432
+бинах — прирост к b120 нулевой (шестьдесят одна трасса суть
+данные, а не тест-функции). Очередь не флипла: DONE 1469 против
+NOT_STARTED 1364; аудит-регенерация увела md5 с 0721187b на
+6ab5ba55: инвентарь пополнили строки wire-слайса и хелперов,
+существующие строки сместились в host-файлах семьи.
+
+Семья ZenSpace.mjs: слайс 2 из трёх закрыт (тридцать два порта из
+сорока двух; тридцать пять строк из сорока пяти). Впереди слайс 3
+(paste/gradient/theme кластер плюс markup Q2522 плюс
+openMoveTabsToWorkspacePanel Q2564 — десять DONE-строк:
+Q2522/Q2555/Q2556/Q2557/Q2558/Q2559/Q2560/Q2561/Q2563/
+Q2564). Хост-дивергенций слайс не принёс, кроме зеркал
+nsZenCollapsiblePins (записаны, не починены); f64-класс приехал
+(MARKER-дисциплина).
+
+Якорные цитаты — выше по ходу этой записи; все шестнадцать
+портов разобраны построчно до wire-фазы (оригинал :15-:729,
+тела прочитаны целиком, Rust-зеркала сходятся); оракул работает
+лишь на чтение. Свидетель b121 — JS-проба (61/61; внутренняя
+сверка ячеек в пробе; f64-операнды — MARKER-класс).
+Ожидания собрал генератор трейсов; его независимая python-
+реплика покрыла все шестнадцать портов; проба и генератор
+сошлись (61/61). Поле js_origin есть во всех 61 трассах; сцены —
+ручной генезис (hand-fixture); дивергенций ноль.
+
+Следующий шаг — INTEGRATION-122: семья ZenSpace.mjs слайс 3
+(paste/gradient/theme плюс markup Q2522 плюс
+openMoveTabsToWorkspacePanel Q2564; очерёдность подтвердит скаут
+b122).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

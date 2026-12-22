@@ -1,0 +1,27 @@
+{
+  "scenario": "space_element_can_offer_scroll_to_tab_pass",
+  "port": "space_element_can_offer_scroll_to_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:497-509 (Q2550 — #canOfferScrollToTab: the SIX-condition offer guard (the owner resolution FIRES FIRST UNCONDITIONALLY; the conjunction short-circuits IN ORDER; an id mismatch SKIPS the scrollbox seam; getAttribute null NEVER equals the id)). The Rust port spaces/space_element.rs can_offer_scroll_to_tab (:953).",
+  "facts": {},
+  "call": {
+    "tab": 60,
+    "show_scroll_to_selected_tab": true,
+    "element_id": "ws-42",
+    "attribute_present": true,
+    "owner": 70,
+    "owner_hidden_result": false,
+    "owner_workspace_id": "ws-42",
+    "can_scroll_result": true
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "get_tab_or_glance_parent:60",
+      "has_attribute:active",
+      "owner_hidden:70",
+      "owner_get_attribute:70:zen-workspace-id",
+      "can_scroll_to_element:70"
+    ]
+  }
+}

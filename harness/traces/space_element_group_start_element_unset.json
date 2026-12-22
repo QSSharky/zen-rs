@@ -1,0 +1,14 @@
+{
+  "scenario": "space_element_group_start_element_unset",
+  "port": "space_element_group_start_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:25-31 (Q2518 — groupStartElement: the nsZenCollapsiblePins MIRROR STUB — the port returns the spaceElement field (NOT the querySelector result — the DIVERGENCE is RECORDED, NOT fixed)). The Rust port spaces/collapsible_pins.rs group_start_element (:25).",
+  "facts": {},
+  "call": {
+    "space_element": null
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

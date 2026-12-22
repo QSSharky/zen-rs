@@ -1,0 +1,28 @@
+{
+  "scenario": "space_element_on_selected_tab_visibility_glance_closing",
+  "port": "space_element_on_selected_tab_visibility",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:511-534 (Q2551 — #onSelectedTabVisibility: the visibility callback (the MARK-THEN-HIDE QUIRK — the isIntersecting mark fires before the guard hides; the SIX-leg guard; the <= INCLUSIVE direction compare; the icon src ?? \"\" nullish -> EMPTY)). The Rust port spaces/space_element.rs on_selected_tab_visibility (:1391).",
+  "facts": {},
+  "call": {
+    "entry": {
+      "is_intersecting": false,
+      "bounding_bottom": 50,
+      "root_top": 100
+    },
+    "glance_closing": true,
+    "overflows": true,
+    "can_offer": true,
+    "was_visible": true,
+    "watched_tab": 50,
+    "button": 55,
+    "icon": 80,
+    "icon_src": "chrome://icon"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "hide_scroll_to_tab"
+    ]
+  }
+}

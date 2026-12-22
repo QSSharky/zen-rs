@@ -1,0 +1,23 @@
+{
+  "scenario": "space_element_on_actions_command_typical",
+  "port": "space_element_on_actions_command",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:402-417 (Q2541 — onActionsCommand: the more-actions popup opener (stopPropagation FIRST; the getElementById «zenWorkspaceMoreActions»; the «open»/«true» pair on BOTH target and indicator; openPopup LAST with «after_start»)). The Rust port spaces/space_element.rs on_actions_command (:843).",
+  "facts": {},
+  "call": {
+    "event_target": 10,
+    "indicator": 20,
+    "popup": 30
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "stop_propagation",
+      "get_element_by_id:zenWorkspaceMoreActions",
+      "set_attribute:10:open:true",
+      "set_attribute:20:open:true",
+      "add_listener:30:popuphidden:HandlePopupHidden",
+      "open_popup:30:10:after_start"
+    ]
+  }
+}

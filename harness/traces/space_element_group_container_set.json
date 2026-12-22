@@ -1,0 +1,14 @@
+{
+  "scenario": "space_element_group_container_set",
+  "port": "space_element_group_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:21-23 (Q2517 — groupContainer: the nsZenCollapsiblePins MIRROR STUB — the port returns the spaceElement field (NOT pinnedTabsContainer — the DIVERGENCE is RECORDED, NOT fixed; the trace pins the RUST observable)). The Rust port spaces/collapsible_pins.rs group_container (:21).",
+  "facts": {},
+  "call": {
+    "space_element": 42
+  },
+  "expected": {
+    "result": 42,
+    "legs": []
+  }
+}

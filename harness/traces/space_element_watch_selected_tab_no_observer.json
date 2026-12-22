@@ -1,0 +1,17 @@
+{
+  "scenario": "space_element_watch_selected_tab_no_observer",
+  "port": "space_element_watch_selected_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:475-495 (Q2549 — #watchSelectedTab: the observer re-target step (the observer guard FIRST; the STRICT watched-tab change compare — the old tab unobserved WHEN TRUTHY, the null-skip QUIRK; observe OR the host-chained hide)). The Rust port spaces/space_element.rs watch_selected_tab (:1311).",
+  "facts": {},
+  "call": {
+    "has_observer": false,
+    "selected": 50,
+    "can_offer": true,
+    "watched_tab": null
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

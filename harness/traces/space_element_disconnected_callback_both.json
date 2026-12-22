@@ -1,0 +1,18 @@
+{
+  "scenario": "space_element_disconnected_callback_both",
+  "port": "space_element_disconnected_callback",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:465-472 (Q2548 — disconnectedCallback: the element teardown (the TWO optional-chained effect seams — abort -> disconnect; each field may be null on its own)). The Rust port spaces/space_element.rs disconnected_callback (:916).",
+  "facts": {},
+  "call": {
+    "has_abort": true,
+    "has_disconnect": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "abort_scroll_to_tab_listeners",
+      "disconnect_tab_visibility_observer"
+    ]
+  }
+}

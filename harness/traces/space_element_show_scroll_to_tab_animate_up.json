@@ -1,0 +1,30 @@
+{
+  "scenario": "space_element_show_scroll_to_tab_animate_up",
+  "port": "space_element_show_scroll_to_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:541-571 (Q2552 — #showScrollToTab: the pill spring-out (the anchor DIRECT chain FIRST; the seq POST-increment DISCARDED — fires EVEN on the wasShown leg; the wasShown EARLY RETURN; the gReduceMotion removeProperty pair)). The Rust port spaces/space_element.rs show_scroll_to_tab (:1133).",
+  "facts": {},
+  "call": {
+    "direction": "up",
+    "was_shown": false,
+    "button": 55,
+    "reduce_motion": false,
+    "space_top": 10,
+    "space_bottom": 110,
+    "port_top": 30,
+    "port_bottom": 100
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_bounds_without_flushing",
+      "get_scroll_client_rect",
+      "set_property:55:--zen-scroll-to-tab-top:20px",
+      "set_property:55:--zen-scroll-to-tab-bottom:10px",
+      "bump_scroll_to_tab_seq",
+      "set_scroll_to_tab_shown:true",
+      "set_button_hidden:55:false",
+      "animate_scroll_to_tab:55:Spring:0.42:0.2:translateY(-10px) scale(0.5)>translateY(0px) scale(1):0>1"
+    ]
+  }
+}

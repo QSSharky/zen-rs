@@ -1,0 +1,25 @@
+{
+  "scenario": "space_element_on_indicator_rename_finished_whitespace",
+  "port": "space_element_on_indicator_rename_finished",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:386-400 (Q2540 — async onIndicatorRenameFinished: the async rename finisher (the STRICT newName === \"\" guard — NO trim, « » takes the FULL path; the AWAIT save linearization; the FIXED toast l10n id, NOT newName)). The Rust port spaces/space_element.rs on_indicator_rename_finished (:1653).",
+  "facts": {},
+  "call": {
+    "new_name": " ",
+    "workspace_uuid": "ws-42",
+    "indicator": 55,
+    "workspace": 70,
+    "name_element": 80
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "find_workspace:ws-42",
+      "set_workspace_name:70: ",
+      "save_workspace:70",
+      "query_indicator_name:55:.zen-current-workspace-indicator-name",
+      "set_text_content:80: ",
+      "show_toast:zen-workspace-renamed-toast"
+    ]
+  }
+}

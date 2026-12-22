@@ -1,0 +1,32 @@
+{
+  "scenario": "space_element_setup_scroll_to_selected_tab_click_guard_fail",
+  "port": "space_element_setup_scroll_to_selected_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:430-463 (Q2545 — #setupScrollToSelectedTab: the listener setup (the AbortController + the click registration with the CONSTRUCTED handler + the IntersectionObserver + the three token registrations + the FINAL follow(); entries.at(-1) — EMPTY -> null)). The Rust port spaces/space_element.rs setup_scroll_to_selected_tab (:1505).",
+  "facts": {},
+  "call": {
+    "drive": "click",
+    "button": 55,
+    "tab_container": 66,
+    "scrollbox": 77,
+    "controller": 88,
+    "observer": 99,
+    "selected_tab": 123,
+    "can_offer_result": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_listeners:88",
+      "add_click_listener:55:click:88",
+      "new_observer:77:0",
+      "set_observer:99",
+      "add_listener:66:TabSelect:TabSelectFollow:88",
+      "add_listener:77:overflow:FollowOwnOverflow:88",
+      "add_listener:77:underflow:FollowOwnOverflow:88",
+      "follow",
+      "read_selected_tab",
+      "can_offer_scroll_to_tab:123"
+    ]
+  }
+}
