@@ -4733,6 +4733,99 @@ f_str / f_bool / f_opt_str / f_opt_u64 / f_str_array / map_of —
 cp-числитель считает уникальные имена). Ведущий-# (B171)
 сброшен: #browserWindowsList → browser_windows_list и далее
 по приватным методам семьи.
+## Срез 92 (INTEGRATION-119): семья ZenWindowSync слайс 2 —
+синк-STATE + EVENTS (16 портов: Q2118 syncItemForAllWindows /
+Q2130 getActiveTabFromOtherWindows / Q2133
+delegateGenericSyncEvent / Q2134 getTabEntriesFromCache /
+Q2135 maybeFlushTabState / Q2137 setPinnedUrl /
+Q2138 setPinnedInitialState / Q2139 propagateWorkspacesToAllWindows
+/ Q2144 on_ZenTabIconChanged / Q2145 on_ZenTabLabelChanged /
+Q2148 on_TabMove / Q2151 on_TabAddedToEssentials /
+Q2152 on_TabRemovedFromEssentials / Q2160 on_TabGroupMoved /
+Q2161 on_TabGroupUpdate / Q2162 on_TabUngrouped)
+
+Слайс 2 семьи ZenWindowSync (слайс 1 закрыт INTEGRATION-118):
+девять портов в zen_window_sync.rs (Q2118/Q2130/Q2134/Q2135/
+Q2137/Q2138/Q2139/Q2151/Q2152) плюс семь портов в
+zen_window_sync_handlers.rs (Q2133/Q2144/Q2145/Q2148/Q2160/
+Q2161/Q2162). Хвост очереди NOT_STARTED (слой 5) остаётся
+нетронутым: 38 строк. Ячеек — сорок четыре.
+
+Ячейки слайса (44): sync_item_for_all_windows x4 (типичный —
+item-then-sync ноги по окнам; closing skip; identity-only — 0
+ног кроме run; flags combined); get_active_tab_from_other_windows
+x5 (типичный hit → 202; первый filter-false второй true;
+filter-true на отсутствующем item — undefined FALSY — цикл
+продолжается; falsy-id guard — 0 DOM-ног; identity-only);
+delegate_generic_sync_event x4 (флаг выключен — &&-шорткат, 0
+is_pinned-ног; pinned true; pinned false — early return; flags
+combined); get_tab_entries_from_cache x6 (нет браузера — 1 нога;
+cache miss; нет history; entries absent; квирк пустые entries —
+clone; полный clone); maybe_flush_tab_state x3 (нет браузера —
+resolved; pending — resolved; flush — flushed); set_pinned_url x2
+(типичный — log + делегация; нет метки — title null);
+set_pinned_initial_state x4 (типичный — два окна; closing skip;
+нет item — 0 write-ног; null-поля);
+propagate_workspaces_to_all_windows x3 (типичный; все closing;
+частичный closing); on_zen_tab_icon_changed x3 (visible — edit +
+delegate ICON; not visible; target missing);
+on_zen_tab_label_changed x2 (visible — delegate LABEL; not
+visible); on_tab_move x2 (типичный — delegate MOVE + resolve;
+void-результат); on_tab_added_to_essentials x1 +
+on_tab_removed_from_essentials x1 (чистый pass-through);
+on_tab_group_moved x1 (pass-through); on_tab_group_update x2
+(комбинированный флаг 3); on_tab_ungrouped x1 (только resolve).
+
+Вне трассировки — классов ноль: f64-операнд в слайсе нет вовсе
+(порты несут u64-хендлы, строки, bool и u32-флаги — MARKER-декод
+не требуется).
+
+Квирки — записаны, не починены: get_tab_entries_from_cache —
+условие проверяет ENTRIES (пустой массив TRUTHY), но CLONE
+клонирует HISTORY — асимметрия condition/clone-target (U1a);
+maybe_flush_tab_state — ||-шорткат: отсутствующий браузер не
+доходит до чтения атрибута (U2a); sync_item_for_all_windows —
+identity-skip PLAIN (окно aWindow НИКОГДА не получает ногу
+is_closing — прецедент Q2104) (U3a); get_active_tab_from_other_windows
+— filter-true на отсутствующем item возвращает undefined
+(FALSY) — цикл продолжается (key edge :1135-1137) (U4a);
+delegate_generic_sync_event — &&-шорткат: флаг false не доходит
+до чтения pinned (U5a); on_zen_tab_icon_changed — гард есть
+ОДИН truthy-bool read (отсутствующий target не читает
+свойство); асимметрия с label-братом — edit-нога получает
+TARGET (U6a); on_tab_move — делегат первым, результат
+сбрасывается (шьв void), возвращается Promise.resolve() (U7a);
+on_TabAddedToEssentials/on_TabRemovedFromEssentials/
+on_TabGroupMoved — чистый pass-through, результат едет (U8a);
+on_TabGroupUpdate — комбинированный флаг ICON|LABEL = 3
+вычисляется внутри порта (U9a); on_TabUngrouped — комментарий-
+блок: on_TabMove берёт на себя позицию, событие всё равно уходит
+live-папкам; только Promise.resolve() (U10a);
+set_pinned_initial_state — aWindow NULL: identity-нога никогда
+не пропускает (U11a).
+
+Конвенции ног слайса 2: делегирующие порты — run-seam нога
+run_on_all_windows:{a_window|«null»} (Q2138/Q2139 несут NULL —
+identity никогда не пропускает); per-window ноги
+get_item_from_window:{win}:{id} /
+sync_item_with_original:{a_item}:{target|«null»}:{win}:{flags} /
+set_initial_state:{target}:{url}:{title|«null»}:{image|«null»} /
+propagate_workspaces:{win}:{workspaces} — поля entry
+вкладываются в ногу (flatten); Q2130
+композирует реальный Q2112-порт (falsy-id guard — братский) +
+фильтр-шьв filter:{item|«null»}; семья хендлеров —
+contents_visible:{target} / maybe_edit_all_tabs_entry_image:
+{target} / delegate_generic_sync_event:{event}:{flag} (флаги
+VERBATIM: MOVE=4, ICON=2, LABEL=1, ICON|LABEL=3) / resolve /
+on_tab_move:{event}; кэш-ноги linked_browser:{tab} /
+permanent_key:{browser} / cache_get:{key} / history_of:{state} /
+entries_of:{history} / clone_into:{history}; flush-ноги
+linked_browser:{tab} / has_attribute:{tab}:pending /
+flush:{browser}. Кодировки результата зафиксированы пробой-
+свидетелем: TabEntriesFromCache Cloned(h) → {"cloned": h},
+Empty → {"entries": []}; FlushTabStateOutcome Resolved →
+{"resolved": true}, Flushed(h) → {"flushed": h}; void-порты →
+null; pass-through-порты → значение фикстуры.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -6840,15 +6933,30 @@ cp-числитель считает уникальные имена). Веду�
 | window_sync_add_sync_handler_new | window_sync_add_sync_handler | hand-fixture | match |
 | window_sync_browser_windows_list_empty | window_sync_browser_windows_list | hand-fixture | match |
 | window_sync_browser_windows_list_typical | window_sync_browser_windows_list | hand-fixture | match |
+| window_sync_delegate_generic_sync_event_flag_off | window_sync_delegate_generic_sync_event | hand-fixture | match |
+| window_sync_delegate_generic_sync_event_flags_combined | window_sync_delegate_generic_sync_event | hand-fixture | match |
+| window_sync_delegate_generic_sync_event_pinned_false | window_sync_delegate_generic_sync_event | hand-fixture | match |
+| window_sync_delegate_generic_sync_event_pinned_true | window_sync_delegate_generic_sync_event | hand-fixture | match |
 | window_sync_enqueue_swap_alt_handles | window_sync_enqueue_swap | hand-fixture | match |
 | window_sync_enqueue_swap_typical | window_sync_enqueue_swap | hand-fixture | match |
 | window_sync_first_synced_window_empty | window_sync_first_synced_window | hand-fixture | match |
 | window_sync_first_synced_window_single | window_sync_first_synced_window | hand-fixture | match |
 | window_sync_first_synced_window_typical | window_sync_first_synced_window | hand-fixture | match |
+| window_sync_get_active_tab_from_other_windows_falsy_id_guard | window_sync_get_active_tab_from_other_windows | hand-fixture | match |
+| window_sync_get_active_tab_from_other_windows_filter_true_on_missing_continue | window_sync_get_active_tab_from_other_windows | hand-fixture | match |
+| window_sync_get_active_tab_from_other_windows_first_filter_false_second_true | window_sync_get_active_tab_from_other_windows | hand-fixture | match |
+| window_sync_get_active_tab_from_other_windows_identity_only | window_sync_get_active_tab_from_other_windows | hand-fixture | match |
+| window_sync_get_active_tab_from_other_windows_typical_hit | window_sync_get_active_tab_from_other_windows | hand-fixture | match |
 | window_sync_get_item_from_window_empty_id | window_sync_get_item_from_window | hand-fixture | match |
 | window_sync_get_item_from_window_null_id | window_sync_get_item_from_window | hand-fixture | match |
 | window_sync_get_item_from_window_typical | window_sync_get_item_from_window | hand-fixture | match |
 | window_sync_get_item_from_window_zero_id | window_sync_get_item_from_window | hand-fixture | match |
+| window_sync_get_tab_entries_from_cache_cache_miss | window_sync_get_tab_entries_from_cache | hand-fixture | match |
+| window_sync_get_tab_entries_from_cache_entries_absent | window_sync_get_tab_entries_from_cache | hand-fixture | match |
+| window_sync_get_tab_entries_from_cache_full_clone | window_sync_get_tab_entries_from_cache | hand-fixture | match |
+| window_sync_get_tab_entries_from_cache_no_browser | window_sync_get_tab_entries_from_cache | hand-fixture | match |
+| window_sync_get_tab_entries_from_cache_no_history | window_sync_get_tab_entries_from_cache | hand-fixture | match |
+| window_sync_get_tab_entries_from_cache_quirk_empty_entries | window_sync_get_tab_entries_from_cache | hand-fixture | match |
 | window_sync_handle_next_event_internal_empty_type | window_sync_handle_next_event_internal | hand-fixture | match |
 | window_sync_handle_next_event_internal_exists | window_sync_handle_next_event_internal | hand-fixture | match |
 | window_sync_handle_next_event_internal_falsy_result | window_sync_handle_next_event_internal | hand-fixture | match |
@@ -6858,6 +6966,9 @@ cp-числитель считает уникальные имена). Веду�
 | window_sync_log_disabled | window_sync_log | hand-fixture | match |
 | window_sync_log_enabled | window_sync_log | hand-fixture | match |
 | window_sync_log_enabled_empty_args | window_sync_log | hand-fixture | match |
+| window_sync_maybe_flush_tab_state_flush | window_sync_maybe_flush_tab_state | hand-fixture | match |
+| window_sync_maybe_flush_tab_state_no_browser | window_sync_maybe_flush_tab_state | hand-fixture | match |
+| window_sync_maybe_flush_tab_state_pending | window_sync_maybe_flush_tab_state | hand-fixture | match |
 | window_sync_maybe_sync_attribute_change_absent | window_sync_maybe_sync_attribute_change | hand-fixture | match |
 | window_sync_maybe_sync_attribute_change_present | window_sync_maybe_sync_attribute_change | hand-fixture | match |
 | window_sync_maybe_sync_attribute_change_present_null | window_sync_maybe_sync_attribute_change | hand-fixture | match |
@@ -6865,6 +6976,22 @@ cp-числитель считает уникальные имена). Веду�
 | window_sync_new_tab_sync_id_len1 | window_sync_new_tab_sync_id | hand-fixture | match |
 | window_sync_new_tab_sync_id_len2 | window_sync_new_tab_sync_id | hand-fixture | match |
 | window_sync_new_tab_sync_id_typical | window_sync_new_tab_sync_id | hand-fixture | match |
+| window_sync_on_tab_added_to_essentials_pass_through | window_sync_on_tab_added_to_essentials | hand-fixture | match |
+| window_sync_on_tab_group_moved_pass_through | window_sync_on_tab_group_moved | hand-fixture | match |
+| window_sync_on_tab_group_update_alt_event | window_sync_on_tab_group_update | hand-fixture | match |
+| window_sync_on_tab_group_update_typical | window_sync_on_tab_group_update | hand-fixture | match |
+| window_sync_on_tab_move_typical | window_sync_on_tab_move | hand-fixture | match |
+| window_sync_on_tab_move_void_result | window_sync_on_tab_move | hand-fixture | match |
+| window_sync_on_tab_removed_from_essentials_pass_through | window_sync_on_tab_removed_from_essentials | hand-fixture | match |
+| window_sync_on_tab_ungrouped_resolve | window_sync_on_tab_ungrouped | hand-fixture | match |
+| window_sync_on_zen_tab_icon_changed_not_visible | window_sync_on_zen_tab_icon_changed | hand-fixture | match |
+| window_sync_on_zen_tab_icon_changed_target_missing | window_sync_on_zen_tab_icon_changed | hand-fixture | match |
+| window_sync_on_zen_tab_icon_changed_visible | window_sync_on_zen_tab_icon_changed | hand-fixture | match |
+| window_sync_on_zen_tab_label_changed_not_visible | window_sync_on_zen_tab_label_changed | hand-fixture | match |
+| window_sync_on_zen_tab_label_changed_visible | window_sync_on_zen_tab_label_changed | hand-fixture | match |
+| window_sync_propagate_workspaces_to_all_windows_all_closing | window_sync_propagate_workspaces_to_all_windows | hand-fixture | match |
+| window_sync_propagate_workspaces_to_all_windows_partial_closing | window_sync_propagate_workspaces_to_all_windows | hand-fixture | match |
+| window_sync_propagate_workspaces_to_all_windows_typical | window_sync_propagate_workspaces_to_all_windows | hand-fixture | match |
 | window_sync_remove_sync_handler_other | window_sync_remove_sync_handler | hand-fixture | match |
 | window_sync_remove_sync_handler_typical | window_sync_remove_sync_handler | hand-fixture | match |
 | window_sync_run_on_all_windows_async_closing_skip | window_sync_run_on_all_windows_async | hand-fixture | match |
@@ -6874,6 +7001,16 @@ cp-числитель считает уникальные имена). Веду�
 | window_sync_run_on_all_windows_first_truthy | window_sync_run_on_all_windows | hand-fixture | match |
 | window_sync_run_on_all_windows_identity_skip | window_sync_run_on_all_windows | hand-fixture | match |
 | window_sync_run_on_all_windows_no_truthy | window_sync_run_on_all_windows | hand-fixture | match |
+| window_sync_set_pinned_initial_state_closing_skip | window_sync_set_pinned_initial_state | hand-fixture | match |
+| window_sync_set_pinned_initial_state_no_item | window_sync_set_pinned_initial_state | hand-fixture | match |
+| window_sync_set_pinned_initial_state_null_fields | window_sync_set_pinned_initial_state | hand-fixture | match |
+| window_sync_set_pinned_initial_state_typical | window_sync_set_pinned_initial_state | hand-fixture | match |
+| window_sync_set_pinned_url_no_label | window_sync_set_pinned_url | hand-fixture | match |
+| window_sync_set_pinned_url_typical | window_sync_set_pinned_url | hand-fixture | match |
+| window_sync_sync_item_for_all_windows_closing_skip | window_sync_sync_item_for_all_windows | hand-fixture | match |
+| window_sync_sync_item_for_all_windows_flags_combined | window_sync_sync_item_for_all_windows | hand-fixture | match |
+| window_sync_sync_item_for_all_windows_identity_only | window_sync_sync_item_for_all_windows | hand-fixture | match |
+| window_sync_sync_item_for_all_windows_typical | window_sync_sync_item_for_all_windows | hand-fixture | match |
 | window_sync_sync_tab_subtitle_sublabel_empty | window_sync_sync_tab_subtitle | hand-fixture | match |
 | window_sync_sync_tab_subtitle_sublabel_null | window_sync_sync_tab_subtitle | hand-fixture | match |
 | window_sync_sync_tab_subtitle_sublabel_present | window_sync_sync_tab_subtitle | hand-fixture | match |
@@ -7101,4 +7238,4 @@ cp-числитель считает уникальные имена). Веду�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2365; divergence 0; unsupported 0; total 2365
+summary: match 2409; divergence 0; unsupported 0; total 2409

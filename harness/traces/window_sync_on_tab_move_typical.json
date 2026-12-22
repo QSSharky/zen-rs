@@ -1,0 +1,18 @@
+{
+  "scenario": "window_sync_on_tab_move_typical",
+  "port": "window_sync_on_tab_move",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1532-1535 (Q2148 — on_TabMove: the tab-move handler (the delegate FIRST — the result DISCARDED; the Promise.resolve() seam result; the VERBATIM MOVE flag)). The Rust port sessionstore/zen_window_sync_handlers.rs on_tab_move (:71).",
+  "facts": {},
+  "call": {
+    "event": 77,
+    "resolve_value": "pr-1"
+  },
+  "expected": {
+    "result": "pr-1",
+    "legs": [
+      "delegate_generic_sync_event:77:4",
+      "resolve"
+    ]
+  }
+}

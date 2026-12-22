@@ -1,0 +1,20 @@
+{
+  "scenario": "window_sync_set_pinned_url_typical",
+  "port": "window_sync_set_pinned_url",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1330-1337 (Q2137 — setPinnedUrl: the pinned-url setter (the this.log leg with the VERBATIM template + the setPinnedInitialState delegation — the entry { url, title } FLATTENS into the leg)). The Rust port sessionstore/zen_window_sync.rs set_pinned_url (:519).",
+  "facts": {},
+  "call": {
+    "a_tab_id": 5,
+    "a_url": "example.com/a",
+    "static_label": "label-one",
+    "a_image": 501
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "log:Setting pinned url for tab 5",
+      "set_pinned_initial_state:5:example.com/a:label-one:501"
+    ]
+  }
+}

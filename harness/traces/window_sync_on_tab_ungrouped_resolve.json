@@ -1,0 +1,16 @@
+{
+  "scenario": "window_sync_on_tab_ungrouped_resolve",
+  "port": "window_sync_on_tab_ungrouped",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1750-1756 (Q2162 — on_TabUngrouped: the ungroup handler (the comment block — on_TabMove takes care of the position; the event still fires for live folders; return Promise.resolve() — NOTHING else runs)). The Rust port sessionstore/zen_window_sync_handlers.rs on_tab_ungrouped (:123).",
+  "facts": {},
+  "call": {
+    "resolve_value": "pr-5"
+  },
+  "expected": {
+    "result": "pr-5",
+    "legs": [
+      "resolve"
+    ]
+  }
+}

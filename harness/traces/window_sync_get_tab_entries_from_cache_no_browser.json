@@ -1,0 +1,24 @@
+{
+  "scenario": "window_sync_get_tab_entries_from_cache_no_browser",
+  "port": "window_sync_get_tab_entries_from_cache",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1270-1278 (Q2134 — getTabEntriesFromCache: the tab-entries cache reader (the linkedBrowser TRUTHINESS guard + the permanentKey read + the TabStateCache.get leg + the optional chain; QUIRK: the CONDITION checks ENTRIES — an EMPTY array is STILL truthy — but the CLONE clones the HISTORY — the condition/clone-target asymmetry)). The Rust port sessionstore/zen_window_sync.rs get_tab_entries_from_cache (:402).",
+  "facts": {},
+  "call": {
+    "a_tab": 7,
+    "linked_browser_answers": {},
+    "permanent_key_answers": {},
+    "cache_get_answers": {},
+    "history_of_answers": {},
+    "entries_of_answers": {},
+    "clone_into_answers": {}
+  },
+  "expected": {
+    "result": {
+      "entries": []
+    },
+    "legs": [
+      "linked_browser:7"
+    ]
+  }
+}

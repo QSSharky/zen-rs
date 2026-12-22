@@ -1,0 +1,18 @@
+{
+  "scenario": "window_sync_on_zen_tab_icon_changed_target_missing",
+  "port": "window_sync_on_zen_tab_icon_changed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1487-1494 (Q2144 — on_ZenTabIconChanged: the icon-change handler (the optional-chain guard as ONE truthy-bool read + the maybeEditAllTabsEntryImage leg — receives the TARGET + the delegate with the VERBATIM ICON flag)). The Rust port sessionstore/zen_window_sync_handlers.rs on_zen_tab_icon_changed (:142).",
+  "facts": {},
+  "call": {
+    "event": 77,
+    "target": 5,
+    "contents_visible_answers": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "contents_visible:5"
+    ]
+  }
+}

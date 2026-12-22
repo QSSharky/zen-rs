@@ -1,0 +1,17 @@
+{
+  "scenario": "window_sync_on_tab_removed_from_essentials_pass_through",
+  "port": "window_sync_on_tab_removed_from_essentials",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1575-1577 (Q2152 — on_TabRemovedFromEssentials: the essentials-remove handler (the PURE pass-through twin of Q2151)). The Rust port sessionstore/zen_window_sync.rs on_tab_removed_from_essentials (:73).",
+  "facts": {},
+  "call": {
+    "event": 88,
+    "on_tab_move_result": "pr-3"
+  },
+  "expected": {
+    "result": "pr-3",
+    "legs": [
+      "on_tab_move:88"
+    ]
+  }
+}

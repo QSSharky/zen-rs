@@ -1,0 +1,34 @@
+{
+  "scenario": "window_sync_set_pinned_initial_state_typical",
+  "port": "window_sync_set_pinned_initial_state",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1347-1355 (Q2138 — setPinnedInitialState: the pinned initial-state setter (the run-seam with aWindow NULL — the identity leg NEVER skips; the per-window item leg + the TRUTHY guard + the _zenPinnedInitialState WRITE leg)). The Rust port sessionstore/zen_window_sync.rs set_pinned_initial_state (:557).",
+  "facts": {},
+  "call": {
+    "tab_id": 5,
+    "entry_url": "example.com/a",
+    "entry_title": "label-one",
+    "image": 501,
+    "windows": [
+      22,
+      33
+    ],
+    "closing_answers": {},
+    "item_answers": {
+      "22": 202,
+      "33": 303
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "run_on_all_windows:null",
+      "is_closing:22",
+      "get_item_from_window:22:5",
+      "set_initial_state:202:example.com/a:label-one:501",
+      "is_closing:33",
+      "get_item_from_window:33:5",
+      "set_initial_state:303:example.com/a:label-one:501"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "scenario": "window_sync_sync_item_for_all_windows_identity_only",
+  "port": "window_sync_sync_item_for_all_windows",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:762-772 (Q2118 — syncItemForAllWindows: the item sync delegation (the run-seam with the item's OWN window — the identity skip is PLAIN; the per-window item-then-sync legs; the target flows as null when absent)). The Rust port sessionstore/zen_window_sync.rs sync_item_for_all_windows (:692).",
+  "facts": {},
+  "call": {
+    "a_item": 5,
+    "item_window": 11,
+    "windows": [
+      11
+    ],
+    "item_id": 99,
+    "flags": 0,
+    "closing_answers": {},
+    "item_answers": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "run_on_all_windows:11"
+    ]
+  }
+}

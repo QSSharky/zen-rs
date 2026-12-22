@@ -7518,6 +7518,150 @@ python по всем 16 портам; сверка с пробой — расх�
 (state+event-порты; wire-файл window_sync.rs расширяется тем
 же блоком) либо остаток spaces — кандидаты b113;
 очерёдность шага определяет скаут b119.
+Слой 4 — семья ZenWindowSync слайс 2 (2026-12-23,
+INTEGRATION-119): второй слайс семьи window-sync
+эквивалентности-отчёта — синк-STATE + EVENTS (pinned-состояние,
+кэш таб-состояний, пропагация ворспейсов, семья обработчиков
+tab-событий); сверка единиц — оставшиеся 16 DONE-строк очереди
+семьи (девять в zen_window_sync.rs: Q2118/Q2130/Q2134/Q2135/
+Q2137/Q2138/Q2139/Q2151/Q2152 + семь в
+zen_window_sync_handlers.rs: Q2133/Q2144/Q2145/Q2148/Q2160/
+Q2161/Q2162); семья ЗАКРЫТА полностью (32/32 порта в двух
+батчах). Родительский источник — ZenWindowSync.sys.mjs (1816
+строк; класс ZenWindowSync). Якоря порта:
+syncItemForAllWindows :762-772,
+getActiveTabFromOtherWindows :1127-1139,
+delegateGenericSyncEvent :1256-1262, getTabEntriesFromCache
+:1270-1278, maybeFlushTabState :1286-1291, setPinnedUrl
+:1330-1337, setPinnedInitialState :1347-1355,
+propagateWorkspacesToAllWindows :1362-1366,
+on_ZenTabIconChanged :1487-1494, on_ZenTabLabelChanged
+:1496-1502, on_TabMove :1532-1535, on_TabAddedToEssentials
+:1571-1573, on_TabRemovedFromEssentials :1575-1577,
+on_TabGroupMoved :1739-1741, on_TabGroupUpdate :1743-1748,
+on_TabUngrouped :1750-1756. Очередь в хвосте (NOT_STARTED,
+слой 5) осталась целой: 38 строк. Ячеек — сорок четыре:
+sync_item_for_all_windows x4 (типичный — item-then-sync ноги по
+окнам; closing skip; identity-only — 0 ног кроме run; flags
+combined), get_active_tab_from_other_windows x5 (типичный hit →
+202; первый filter-false второй true; filter-true на
+отсутствующем item — undefined FALSY — цикл продолжается;
+falsy-id guard — 0 DOM-ног; identity-only),
+delegate_generic_sync_event x4 (флаг выключен — &&-шорткат, 0
+is_pinned-ног; pinned true; pinned false — early return; flags
+combined), get_tab_entries_from_cache x6 (нет браузера — 1 нога;
+cache miss; нет history; entries absent; квирк пустые entries —
+clone; полный clone), maybe_flush_tab_state x3 (нет браузера —
+resolved; pending — resolved; flush — flushed), set_pinned_url x2
+(типичный — log + делегация; нет метки — title null),
+set_pinned_initial_state x4 (типичный — два окна; closing skip;
+нет item — 0 write-ног; null-поля),
+propagate_workspaces_to_all_windows x3 (типичный; все closing;
+частичный closing), on_zen_tab_icon_changed x3 (visible — edit +
+delegate ICON; not visible; target missing),
+on_zen_tab_label_changed x2 (visible — delegate LABEL; not
+visible), on_tab_move x2 (типичный — delegate MOVE + resolve;
+void-результат), on_tab_added_to_essentials x1 +
+on_tab_removed_from_essentials x1 (чистый pass-through),
+on_tab_group_moved x1 (pass-through), on_tab_group_update x2
+(комбинированный флаг 3), on_tab_ungrouped x1 (только resolve).
+
+Порядок ног слайса: делегирующие порты едут run-seam ногой
+run_on_all_windows:{a_window|«null»} — Q2138/Q2139 несут aWindow
+NULL (identity-нога никогда не пропускает — посещаются ВСЕ не-
+закрывающиеся окна); Q2118 несёт СОБСТВЕННОЕ окно item
+(identity skip — PLAIN-проверка, нога не едет — прецедент
+Q2104) + фильтр закрываемости is_closing:{win}; per-window ноги
+get_item_from_window:{win}:{id} /
+sync_item_with_original:{a_item}:{target|«null»}:{win}:{flags} /
+set_initial_state:{target}:{url}:{title|«null»}:{image|«null»} /
+propagate_workspaces:{win}:{workspaces} — поля entry
+вкладываются в ногу (data-контракты на стороне порта —
+литералы PinnedEntry/PinnedInitialState реконструируются в
+wire, отдельной ноги нет); Q2130 композирует реальный
+Q2112-порт для поиска item (falsy-id guard — братский: null/«»
+id — 0 DOM-ног) + нога-шьв filter:{item|«null»} — filter-true
+на ОТСУТСТВУЮЩЕМ item возвращает undefined (FALSY) — цикл
+продолжается (key edge :1135-1137); семья обработчиков —
+contents_visible:{target} /
+maybe_edit_all_tabs_entry_image:{target} /
+delegate_generic_sync_event:{event}:{flag} (флаги VERBATIM:
+MOVE=4, ICON=2, LABEL=1, ICON|LABEL=3 — вычисляются из
+констант ВНУТРИ порта) / resolve / on_tab_move:{event};
+pass-through-братья (Q2151/Q2152/Q2160) едут одной ногой
+on_tab_move:{event} + результат едет; кэш-ноги linked_browser:
+{tab} / permanent_key:{browser} / cache_get:{key} /
+history_of:{state} / entries_of:{history} /
+clone_into:{history} — условие проверяет ENTRIES (пустой массив
+TRUTHY), но CLONE клонирует HISTORY (асимметрия — QUIRK KEPT);
+flush-ноги linked_browser:{tab} / has_attribute:{tab}:pending /
+flush:{browser} — ||-шорткат: отсутствующий браузер не доходит
+до чтения атрибута. Набор фикстур: окна [11,22,33]; aWindow 99;
+хендлы 5/7/9; табы 202/303; ключ 4001; states 88; histories
+99/100; clones 701/702; flush 801; workspaces 601/602; id
+«tab-1»/null; flags 0/3; resolve-значения «pr-1»...«pr-5».
+
+Каркас wire-фазы: файл wirings/window_sync.rs расширен тем же
+блоком (шестнадцать wire-функций слайса 2 — Q2118/Q2130/
+Q2133-Q2139/Q2144/Q2145/Q2148/Q2151/Q2152/Q2160-Q2162; хелперы
+те же семь — счётчик уникальных имён пополнился на шестнадцать
+определений: 2758+16=2774; замер 104.48% (2774/2655): числитель
+выше знаменателя, превышение — хост-хелперы; остаток 1217
+функций (прежний — wire-адаптеры суть хост-прослойку). Реэкспорт-блок wirings/mod.rs — все тридцать два
+имени семьи в одном алфавитном блоке; use-блок mod.rs прибавил
+шестнадцать имён (714+16=730); dispatch-реестр добавил
+шестнадцать арм (730 named; прирост +16 сверен diff-ом; секция
+семьи — единый алфавитный блок window_sync_*). Wire-импорты
+порта: девять функций + четыре типа (PinnedEntry/
+PinnedInitialState/TabEntriesFromCache/FlushTabStateOutcome) из
+zen_window_sync + семь функций из zen_window_sync_handlers
+(impl-заглушки on_tab_group_* в zen_window_sync.rs модульное
+пространство НЕ занимают — топ-level-версии живут в handlers).
+f64-дисциплина в слайсе не требуется — операнды суть u64-хендлы,
+строки, bool, u32-флаги); кодировки результата через Value:
+TabEntriesFromCache Cloned(h) → {"cloned": h}, Empty →
+{"entries": []}; FlushTabStateOutcome Resolved → {"resolved":
+true}, Flushed(h) → {"flushed": h}; void-порты → null;
+pass-through-порты → значение фикстуры.
+
+Уроки батча: заход чистый — проба 44/44 с первой попытки
+(f64-класса в слайсе нет вовсе), python-зеркало против пробы —
+расхождений ноль (все шестнадцать портов), cargo check без
+ошибок; ручной clippy-прогон поймал ПЯТЬ хитов одного класса
+(doc_lazy_continuation: строки док-комментария, начинающиеся
+с «+ », читаются как markdown-список — два док-блока Q2130/
+Q2138; тот же класс, что и b118 doc_list_item — урок закреплён:
+в док-строках не начинать строку с «+ », конъюнкция «and»
+вместо плюса); quick-гейт PASS со второго прогона (прежние
+счётчики baseline 120/192/2 не сдвинулись).
+
+Ячеек — сорок четыре; бин 2365->2409. Целевой прогон —
+2409/2409 match (2/2), 0.47 с. Полный сьёт — 11970/0 при 1432
+бинов; прирост к b118 нулевой: сорок четыре трассы суть данные
+(не тест-функции).
+Очередь по статусам не сдвинулась (DONE 1469 / NOT_STARTED
+1364); флипов нет; аудит перестроил очередь — md5 8209b8e4.
+
+Семья ZenWindowSync ЗАКРЫТА полностью: 32/32 DONE-порта в двух
+файлах (25 zen_window_sync.rs + 7 zen_window_sync_handlers.rs)
+— слайс 1 (синк-инфраструктура, b118) + слайс 2 (синк-STATE +
+EVENTS, b119). Дивергенций хоста нет (f64-класс в слайсе
+отсутствует — дисциплина u64/строк/bool/u32-флагов).
+
+Цитаты якорей — выше по этой же записи (порядок тот же);
+перед wire-фазой все шестнадцать портов разобраны построчно
+(оригинал :762-:1756 — тела прочитаны все, Rust-зеркала
+совпадают); оракул по-прежнему только читает. Свидетель b119 —
+JS-проба (44/44; внутренняя самопроверка ячеек; f64-класс
+отсутствует вовсе). Ожидания строит генератор; независимая
+python-реплика охватила все 16 портов; проба и генератор
+сошлись полностью (44/44). js_origin присутствует во всех 44
+трассах; сцены — фикстуры ручного происхождения (hand-fixture);
+дивергенций нет.
+
+Следующий шаг — INTEGRATION-120: следующая DONE-семья
+эквивалентности-отчёта (кандидаты — остаток spaces / иные
+DONE-кластеры); очерёдность шага определяет скаут b120.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -1,0 +1,26 @@
+{
+  "scenario": "window_sync_maybe_flush_tab_state_pending",
+  "port": "window_sync_maybe_flush_tab_state",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1286-1291 (Q2135 — maybeFlushTabState: the tab-state flusher (the || SHORT-CIRCUIT guard — the absent browser NEVER reads the attribute; the VERBATIM «pending» attribute; the TabStateFlusher.flush leg)). The Rust port sessionstore/zen_window_sync.rs maybe_flush_tab_state (:460).",
+  "facts": {},
+  "call": {
+    "a_tab": 7,
+    "linked_browser_answers": {
+      "7": 77
+    },
+    "pending_answers": {
+      "7": true
+    },
+    "flush_answers": {}
+  },
+  "expected": {
+    "result": {
+      "resolved": true
+    },
+    "legs": [
+      "linked_browser:7",
+      "has_attribute:7:pending"
+    ]
+  }
+}

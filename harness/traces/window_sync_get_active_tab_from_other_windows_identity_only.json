@@ -1,0 +1,21 @@
+{
+  "scenario": "window_sync_get_active_tab_from_other_windows_identity_only",
+  "port": "window_sync_get_active_tab_from_other_windows",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1127-1139 (Q2130 — getActiveTabFromOtherWindows: the all-windows tab lookup (the COMPOSITION with the Q2104 filter — the identity skip PLAIN; the getItemFromWindow seam wired to the REAL Q2112 port — the falsy-id guard is the sibling's; the filter-TRUE on the MISSING item returns undefined — FALSY — the loop CONTINUES)). The Rust port sessionstore/zen_window_sync.rs get_active_tab_from_other_windows (:844).",
+  "facts": {},
+  "call": {
+    "a_window": 99,
+    "a_tab_id": "tab-1",
+    "windows": [
+      99
+    ],
+    "closing_answers": {},
+    "element_answers": {},
+    "filter_answers": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

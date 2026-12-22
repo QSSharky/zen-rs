@@ -1,0 +1,16 @@
+{
+  "scenario": "window_sync_on_tab_group_update_typical",
+  "port": "window_sync_on_tab_group_update",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1743-1748 (Q2161 — on_TabGroupUpdate: the group-update handler (the COMBINED flag SYNC_FLAG_ICON | SYNC_FLAG_LABEL = 3 VERBATIM — computed from the constants IN the port)). The Rust port sessionstore/zen_window_sync_handlers.rs on_tab_group_update (:104).",
+  "facts": {},
+  "call": {
+    "event": 77
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "delegate_generic_sync_event:77:3"
+    ]
+  }
+}

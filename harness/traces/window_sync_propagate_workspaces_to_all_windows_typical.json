@@ -1,0 +1,25 @@
+{
+  "scenario": "window_sync_propagate_workspaces_to_all_windows_typical",
+  "port": "window_sync_propagate_workspaces_to_all_windows",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1362-1366 (Q2139 — propagateWorkspacesToAllWindows: the workspaces propagator (the run-seam with aWindow NULL + the per-window gZenWorkspaces.propagateWorkspaces leg — ONE leg per call site)). The Rust port sessionstore/zen_window_sync.rs propagate_workspaces_to_all_windows (:599).",
+  "facts": {},
+  "call": {
+    "a_workspaces": 601,
+    "windows": [
+      11,
+      22
+    ],
+    "closing_answers": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "run_on_all_windows:null",
+      "is_closing:11",
+      "propagate_workspaces:11:601",
+      "is_closing:22",
+      "propagate_workspaces:22:601"
+    ]
+  }
+}

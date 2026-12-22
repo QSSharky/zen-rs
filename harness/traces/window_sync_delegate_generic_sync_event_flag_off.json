@@ -1,0 +1,21 @@
+{
+  "scenario": "window_sync_delegate_generic_sync_event_flag_off",
+  "port": "window_sync_delegate_generic_sync_event",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1256-1262 (Q2133 — delegateGenericSyncEvent: the generic sync delegate (the gSyncOnlyPinnedTabs && guard — the flag false SHORT-CIRCUITS the pinned read; the Q2118 delegation with the VERBATIM flags)). The Rust port sessionstore/zen_window_sync_handlers.rs delegate_generic_sync_event (:43).",
+  "facts": {},
+  "call": {
+    "g_sync_only_pinned_tabs": false,
+    "event_target": 5,
+    "flags": 0,
+    "is_pinned_answers": {
+      "5": true
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "sync_item_for_all_windows:5:0"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "window_sync_on_tab_group_moved_pass_through",
+  "port": "window_sync_on_tab_group_moved",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1739-1741 (Q2160 — on_TabGroupMoved: the group-moved handler (the PURE pass-through to on_TabMove — NO flags at this level)). The Rust port sessionstore/zen_window_sync_handlers.rs on_tab_group_moved (:90).",
+  "facts": {},
+  "call": {
+    "event": 99,
+    "on_tab_move_result": "pr-4"
+  },
+  "expected": {
+    "result": "pr-4",
+    "legs": [
+      "on_tab_move:99"
+    ]
+  }
+}

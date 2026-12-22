@@ -377,13 +377,21 @@ pub(super) use widget::{
 };
 pub(super) use window_sync::{
     wire_window_sync_add_sync_handler, wire_window_sync_browser_windows_list,
-    wire_window_sync_enqueue_swap, wire_window_sync_first_synced_window,
-    wire_window_sync_get_item_from_window, wire_window_sync_handle_next_event_internal,
-    wire_window_sync_init, wire_window_sync_log, wire_window_sync_maybe_sync_attribute_change,
-    wire_window_sync_new_tab_sync_id, wire_window_sync_remove_sync_handler,
+    wire_window_sync_delegate_generic_sync_event, wire_window_sync_enqueue_swap,
+    wire_window_sync_first_synced_window, wire_window_sync_get_active_tab_from_other_windows,
+    wire_window_sync_get_item_from_window, wire_window_sync_get_tab_entries_from_cache,
+    wire_window_sync_handle_next_event_internal, wire_window_sync_init, wire_window_sync_log,
+    wire_window_sync_maybe_flush_tab_state, wire_window_sync_maybe_sync_attribute_change,
+    wire_window_sync_new_tab_sync_id, wire_window_sync_on_tab_added_to_essentials,
+    wire_window_sync_on_tab_group_moved, wire_window_sync_on_tab_group_update,
+    wire_window_sync_on_tab_move, wire_window_sync_on_tab_removed_from_essentials,
+    wire_window_sync_on_tab_ungrouped, wire_window_sync_on_zen_tab_icon_changed,
+    wire_window_sync_on_zen_tab_label_changed,
+    wire_window_sync_propagate_workspaces_to_all_windows, wire_window_sync_remove_sync_handler,
     wire_window_sync_run_on_all_windows, wire_window_sync_run_on_all_windows_async,
-    wire_window_sync_sync_tab_subtitle, wire_window_sync_uninit,
-    wire_window_sync_with_tab_swap_in_flight,
+    wire_window_sync_set_pinned_initial_state, wire_window_sync_set_pinned_url,
+    wire_window_sync_sync_item_for_all_windows, wire_window_sync_sync_tab_subtitle,
+    wire_window_sync_uninit, wire_window_sync_with_tab_swap_in_flight,
 };
 
 pub(super) use zap_bar::{

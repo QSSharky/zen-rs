@@ -1,0 +1,17 @@
+{
+  "scenario": "window_sync_on_tab_added_to_essentials_pass_through",
+  "port": "window_sync_on_tab_added_to_essentials",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:1571-1573 (Q2151 — on_TabAddedToEssentials: the essentials-add handler (the PURE pass-through to on_TabMove — the result FLOWS OUT)). The Rust port sessionstore/zen_window_sync.rs on_tab_added_to_essentials (:66).",
+  "facts": {},
+  "call": {
+    "event": 77,
+    "on_tab_move_result": "pr-2"
+  },
+  "expected": {
+    "result": "pr-2",
+    "legs": [
+      "on_tab_move:77"
+    ]
+  }
+}
