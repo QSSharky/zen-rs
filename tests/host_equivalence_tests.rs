@@ -646,6 +646,26 @@ fn recorded_traces_all_match() {
     // float-vs-u64 and falsy-vs-none quirks RECORDED; the
     // expected side is verified against the
     // ZenSpacesSyncModel.sys.mjs bodies
+    // INTEGRATION-98 slice 7 (2026-12-22): the
+    // projection-visible pub ports — projectionContext
+    // Q2962 (four cells; the semantic window over the ten
+    // ctx fields — the dual-key serde dump vs the camel JS
+    // canonical, the window mirrors the probe), folderOf
+    // Q2963 (five cells; the closure inside
+    // #projectionContext in JS — the Rust mirror is the
+    // method; the minimal three-collection literal),
+    // projections Q2965 (four cells; the EMPTY mock
+    // sidebar — the five sidebar projectors are provable
+    // no-ops, the contributing chain is the container
+    // projection; the kind serialization via as_str). The
+    // type-domain edges (empty-string parentId /
+    // zenWorkspace / zenSyncId — JS || null vs Some(''),
+    // the || [] fallbacks, the Array.isArray guard, the
+    // f?.id truthy checks) EXCLUDED and RECORDED; the
+    // synthesized-containers skip branch is unreachable on
+    // the cells (data is PRIVATE on the Rust side —
+    // RECORDED); the Uuid branch of guidForContextId
+    // throws (the cells avoid it).
     // and the port mirrors) +
     // the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
@@ -670,8 +690,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1363,
-        "the recorded slice covers one thousand three hundred sixty-three scenarios"
+        1376,
+        "the recorded slice covers one thousand three hundred seventy-six scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -694,7 +714,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1363; divergence 0; unsupported 0; total 1363"),
+        report.contains("summary: match 1376; divergence 0; unsupported 0; total 1376"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,16 @@
+{
+  "scenario": "sync_model_folder_of_empty_id",
+  "port": "sync_model_folder_of",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:536-544 (Q2963 — folderOf: the closure INSIDE #projectionContext (JS exports no independent method); the Rust mirror is the method folder_of :1195-1207 over the ProjectionContext fields. The cells build the minimal ctx: the three collections folder_of READS (split_ids / split_parents / folder_ids); the other seven fields stay default-empty on the Rust literal (RECORDED). Logic: empty id -> null; split id -> the parent or null; folder id -> itself; unknown -> null. The empty-string parentId edge (JS || null vs Some('')) is EXCLUDED and RECORDED.",
+  "facts": {},
+  "call": {
+    "group_id": "",
+    "folder_ids": [],
+    "split_ids": [],
+    "split_parents": []
+  },
+  "expected": {
+    "result": null
+  }
+}

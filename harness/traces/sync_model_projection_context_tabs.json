@@ -1,0 +1,96 @@
+{
+  "scenario": "sync_model_projection_context_tabs",
+  "port": "sync_model_projection_context",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:504-557 (Q2962 — projectionContext: the ten ctx fields from the sidebar — allTabs / the filtered tabs (isSyncableTab :364-369 with syncNormalTabs) / the filtered folders / folderById / syncableTabIds / the splits filter (>= 2 tabs, all syncable) / splitIds / splitParents / splitWs / the folderOf closure. The Rust mirror is the method projection_context :984-1051 over the struct ProjectionContext :1181-1192. OBSERVATION WINDOW: the semantic selection over the fields (ids / names / sorted pairs) — the full serde dump is dual-key noise (snake+camel duplicates vs the camel JS canonical — RECORDED); the window mirrors the probe. The Rust struct carries folder_ids as a FIELD; the JS original captures it in the closure (not exported) — the window derives the same set from the filtered folders (RECORDED). syncNormalTabs: JS lazy.syncNormalTabs vs the Rust pub field (default false; the C3 cell flips it). Type-domain edges EXCLUDED and RECORDED: empty-string zenSyncId / parentId / zenWorkspace (JS || null vs Some('')), the || [] fallbacks vs the serde-required Vecs, the Array.isArray guard vs the typed Vec, the f?.id truthy vs !is_empty().",
+  "facts": {},
+  "call": {
+    "sidebar": {
+      "last_collected": null,
+      "tabs": [
+        {
+          "zen_is_empty": false,
+          "zenIsEmpty": false,
+          "zen_is_glance": false,
+          "zenIsGlance": false,
+          "pinned": true,
+          "zen_essential": false,
+          "zenEssential": false,
+          "user_context_id": 0,
+          "userContextId": 0,
+          "zen_has_static_icon": false,
+          "zenHasStaticIcon": false,
+          "zen_default_user_context_id": false,
+          "zenDefaultUserContextId": false,
+          "entries": [],
+          "index": 0,
+          "zenSyncId": "t1"
+        },
+        {
+          "zen_is_empty": false,
+          "zenIsEmpty": false,
+          "zen_is_glance": false,
+          "zenIsGlance": false,
+          "pinned": false,
+          "zen_essential": true,
+          "zenEssential": true,
+          "user_context_id": 0,
+          "userContextId": 0,
+          "zen_has_static_icon": false,
+          "zenHasStaticIcon": false,
+          "zen_default_user_context_id": false,
+          "zenDefaultUserContextId": false,
+          "entries": [],
+          "index": 0,
+          "zenSyncId": "t2"
+        },
+        {
+          "zen_is_empty": false,
+          "zenIsEmpty": false,
+          "zen_is_glance": false,
+          "zenIsGlance": false,
+          "pinned": false,
+          "zen_essential": false,
+          "zenEssential": false,
+          "user_context_id": 0,
+          "userContextId": 0,
+          "zen_has_static_icon": false,
+          "zenHasStaticIcon": false,
+          "zen_default_user_context_id": false,
+          "zenDefaultUserContextId": false,
+          "entries": [],
+          "index": 0,
+          "zenSyncId": "t3"
+        }
+      ],
+      "folders": [],
+      "spaces": [],
+      "split_view_data": []
+    },
+    "sync_normal_tabs": false
+  },
+  "expected": {
+    "result": {
+      "all_tabs": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "tabs": [
+        "t1",
+        "t2"
+      ],
+      "folders": [],
+      "folder_by_id": [],
+      "syncable_tab_ids": [
+        "t1",
+        "t2"
+      ],
+      "splits": [],
+      "split_ids": [],
+      "split_parents": [],
+      "split_ws": [],
+      "folder_ids": []
+    }
+  }
+}

@@ -3102,6 +3102,55 @@ js_origin своих трасс; запись — hand-fixture. Покрытие
 и исключён (дедлок библиотеки); остаток 30 — материал
 следующих слайсов.
 
+## Срез 72 (INTEGRATION-98): семья ZenSpacesSync слайс 7 — projection-видимые pub-порты ZenSpacesSyncModel (Q2962 projectionContext + Q2963 folderOf + Q2965 projections)
+
+Седьмой слайс семьи ZenSpacesSync: ТРИ pub-порта
+проекционной зоны модели. ЯЧЕЙКИ — тринадцать (4 ctx +
+5 folder_of + 4 projections), ВСЕ zero-leg форма.
+projection_context: наблюдаемое окно — семантическая
+выборка по десяти полям ProjectionContext (id / имена /
+отсортированные пары); полный serde-дамп — dual-key шум
+(snake+camel дубликаты против camel-канона JS), окно
+зеркалит пробу. folder_of: в JS-оригинале это closure
+ВНУТРИ #projectionContext (:536-544 — отдельного метода
+нет), Rust-зеркало — метод ProjectionContext (:1195-1207);
+ячейки строят минимальный литерал из трёх коллекций,
+которые порт читает (split_ids / split_parents /
+folder_ids), остальные семь полей — default-empty.
+projections: EMPTY mock-sidebar (Default) — пять
+sidebar-проекторов итерируют пустые коллекции (доказуемые
+no-ops, прецедент b95 digest_all); действующая цепочка —
+projectionContext + collectHeldIds + projectContainers
+(identities через pub-поле); нормализация kind через as_str
+(PascalCase serde против строки RECORD_KINDS — мост
+project_record b95).
+
+Type-domain края ИСКЛЮЧЕНЫ из ячеек и записаны: пустые
+строки parentId / zenWorkspace / zenSyncId (JS || null
+против Rust Some("")), fallback || [] против serde-
+обязательных Vec, guard Array.isArray(g.tabs) против
+типизированного Vec, truthy-проверки f?.id / g?.groupId
+против !is_empty(). Ветка пропуска synthesized-контейнеров
+(JS :660) на ячейках недостижима — data на Rust-стороне
+PRIVATE; Uuid-ветка guidForContextId (id больше 4 с
+create) бросает — ячейки обходят её (throw-стража пробы).
+
+Тринадцать ячеек; бин 1363->1376. Целевой прогон прошёл
+без правок: 1376/1376 match (2/2); quick-гейт без правок
+(120/192/2 — baseline). Свидетели пробы b98: JS-сторона
+13/13; ожидаемые значения генератор пересобирает
+независимым python-кодом (сверка против пробы); js_origin несут
+трассы; fixture-запись сцен. JS-оригинал — только для
+чтения; диапазоны :504-557 / :536-544 / :593-615 / :625-646 /
+:648-673 / :220-248 / :354-369 / :47-48. Покрытие:
+ячейками замкнуты 27 DONE-портов из 55; Q2980 записан и
+исключён (b97); остаток 27 — engine ops Q2895-Q2914 (13) +
+applier Q2917/Q2918/Q2939/Q2940 (4) + projection-
+внутренности private 10 (недостижимы напрямую — только
+через projections(), на пустом mock-sidebar итерируют
+пустые коллекции — записано); push (Q2960) — closure без
+Rust-зеркала (записано).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -4263,6 +4312,11 @@ js_origin своих трасс; запись — hand-fixture. Покрытие
 | sync_model_ensure_builtin_container_random | sync_model_ensure_builtin_container | hand-fixture | match |
 | sync_model_ensure_builtin_container_three | sync_model_ensure_builtin_container | hand-fixture | match |
 | sync_model_ensure_builtin_container_zero | sync_model_ensure_builtin_container | hand-fixture | match |
+| sync_model_folder_of_empty_id | sync_model_folder_of | hand-fixture | match |
+| sync_model_folder_of_folder_id | sync_model_folder_of | hand-fixture | match |
+| sync_model_folder_of_split_no_parent | sync_model_folder_of | hand-fixture | match |
+| sync_model_folder_of_split_parent | sync_model_folder_of | hand-fixture | match |
+| sync_model_folder_of_unknown | sync_model_folder_of | hand-fixture | match |
 | sync_model_forget_container_guid_noop_builtin | sync_model_forget_container_guid | hand-fixture | match |
 | sync_model_forget_container_guid_noop_unknown | sync_model_forget_container_guid | hand-fixture | match |
 | sync_model_forget_container_guid_removes_registered | sync_model_forget_container_guid | hand-fixture | match |
@@ -4300,6 +4354,14 @@ js_origin своих трасс; запись — hand-fixture. Покрытие
 | sync_model_project_record_empty_name_null | sync_model_project_record | hand-fixture | match |
 | sync_model_project_record_falsy_icon_color | sync_model_project_record | hand-fixture | match |
 | sync_model_project_record_present | sync_model_project_record | hand-fixture | match |
+| sync_model_projection_context_empty | sync_model_projection_context | hand-fixture | match |
+| sync_model_projection_context_folders_splits | sync_model_projection_context | hand-fixture | match |
+| sync_model_projection_context_sync_normal | sync_model_projection_context | hand-fixture | match |
+| sync_model_projection_context_tabs | sync_model_projection_context | hand-fixture | match |
+| sync_model_projections_empty | sync_model_projections | hand-fixture | match |
+| sync_model_projections_empty_name | sync_model_projections | hand-fixture | match |
+| sync_model_projections_multi | sync_model_projections | hand-fixture | match |
+| sync_model_projections_zero_id | sync_model_projections | hand-fixture | match |
 | sync_model_record_digest_layout_null | sync_model_record_digest | hand-fixture | match |
 | sync_model_record_digest_space | sync_model_record_digest | hand-fixture | match |
 | sync_model_record_digest_tab_empty | sync_model_record_digest | hand-fixture | match |
@@ -4468,4 +4530,4 @@ js_origin своих трасс; запись — hand-fixture. Покрытие
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1363; divergence 0; unsupported 0; total 1363
+summary: match 1376; divergence 0; unsupported 0; total 1376

@@ -15,9 +15,10 @@
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::sync::model::{
     applied_stamp_now, builtin_id_for_guid, canonical_json, current_stamp, record_digest,
-    sidebar_ready, sorted_clone, sync_log, syncable_icon_url, Identity, TabData,
-    ZenSpacesSyncModel,
+    sidebar_ready, sorted_clone, sync_log, syncable_icon_url, Identity, ProjectionContext,
+    SidebarData, TabData, ZenSpacesSyncModel,
 };
+use std::collections::{HashMap, HashSet};
 
 /// The Q2942 syncableIconUrl wiring — the falsy guard (the JS
 /// `!icon || typeof icon !== "string"` — the typeof check is
@@ -707,6 +708,148 @@ pub(in crate::host::equivalence) fn wire_sync_model_note_applied(spec: &TraceSpe
     model.note_applied(&id, cleartext);
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2962 projection_context wiring — the ten-field
+/// semantic window over the filtered collections (the JS
+/// original exports the ctx INSIDE #projectionContext;
+/// the window mirrors the probe: ids / names / sorted
+/// pairs — the full serde dump is dual-key noise, the
+/// JS canonical shape is camel-only; RECORDED). PURE —
+/// the zero-leg form; the ctx window map.
+pub(in crate::host::equivalence) fn wire_sync_model_projection_context(
+    spec: &TraceSpec,
+) -> Verdict {
+    let sidebar: SidebarData = serde_json::from_value(spec.call["sidebar"].clone())
+        .expect("the projection_context trace carries the sidebar");
+    let sync_normal_tabs: bool = serde_json::from_value(spec.call["sync_normal_tabs"].clone())
+        .expect("the projection_context trace carries the sync_normal_tabs flag");
+    let mut model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b98-trace.json");
+    model.sync_normal_tabs = sync_normal_tabs;
+    let ctx = model.projection_context(&sidebar);
+    let mut folder_by_id: Vec<(String, String)> = ctx
+        .folder_by_id
+        .iter()
+        .map(|(id, folder)| (id.clone(), folder.name.clone()))
+        .collect();
+    folder_by_id.sort();
+    let mut split_parents: Vec<(String, Option<String>)> = ctx
+        .split_parents
+        .iter()
+        .map(|(id, parent)| (id.clone(), parent.clone()))
+        .collect();
+    split_parents.sort();
+    let mut split_ws: Vec<(String, Option<String>)> = ctx
+        .split_ws
+        .iter()
+        .map(|(id, ws)| (id.clone(), ws.clone()))
+        .collect();
+    split_ws.sort();
+    // the three sets are HashSets — the window sorts them
+    // (the probe sorts; the serde Value comparison is
+    // order-free for objects but the arrays need it)
+    let mut syncable_tab_ids: Vec<String> = ctx.syncable_tab_ids.iter().cloned().collect();
+    syncable_tab_ids.sort();
+    let mut split_ids: Vec<String> = ctx.split_ids.iter().cloned().collect();
+    split_ids.sort();
+    let mut folder_ids: Vec<String> = ctx.folder_ids.iter().cloned().collect();
+    folder_ids.sort();
+    let window = serde_json::json!({
+        "all_tabs": ctx.all_tabs.iter().map(|tab| tab.get_zen_sync_id()).collect::<Vec<Option<String>>>(),
+        "tabs": ctx.tabs.iter().map(|tab| tab.get_zen_sync_id()).collect::<Vec<Option<String>>>(),
+        "folders": ctx.folders.iter().map(|folder| folder.id.clone()).collect::<Vec<String>>(),
+        "folder_by_id": folder_by_id,
+        "syncable_tab_ids": syncable_tab_ids,
+        "splits": ctx.splits.iter().map(|split| split.group_id.clone()).collect::<Vec<String>>(),
+        "split_ids": split_ids,
+        "split_parents": split_parents,
+        "split_ws": split_ws,
+        "folder_ids": folder_ids,
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, window),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2963 folder_of wiring — the minimal ten-field
+/// ProjectionContext literal (the three collections
+/// folder_of READS come from the call; the other seven
+/// stay default-empty — RECORDED). PURE — the zero-leg
+/// form; the Option answer (the JS closure is inside
+/// #projectionContext — :536-544; RECORDED).
+pub(in crate::host::equivalence) fn wire_sync_model_folder_of(spec: &TraceSpec) -> Verdict {
+    let group_id: String = serde_json::from_value(spec.call["group_id"].clone())
+        .expect("the folder_of trace carries the group_id");
+    let folder_ids: Vec<String> = serde_json::from_value(spec.call["folder_ids"].clone())
+        .expect("the folder_of trace carries the folder_ids");
+    let split_ids: Vec<String> = serde_json::from_value(spec.call["split_ids"].clone())
+        .expect("the folder_of trace carries the split_ids");
+    let split_parents_pairs: Vec<(String, Option<String>)> =
+        serde_json::from_value(spec.call["split_parents"].clone())
+            .expect("the folder_of trace carries the split_parents");
+    let mut split_parents = HashMap::new();
+    for (id, parent) in split_parents_pairs {
+        split_parents.insert(id, parent);
+    }
+    let split_ids_set: HashSet<String> = split_ids.iter().cloned().collect();
+    let folder_ids_set: HashSet<String> = folder_ids.iter().cloned().collect();
+    let ctx = ProjectionContext {
+        all_tabs: Vec::new(),
+        tabs: Vec::new(),
+        folders: Vec::new(),
+        folder_by_id: HashMap::new(),
+        syncable_tab_ids: HashSet::new(),
+        splits: Vec::new(),
+        split_ids: split_ids_set,
+        split_parents,
+        split_ws: HashMap::new(),
+        folder_ids: folder_ids_set,
+    };
+    let answer = ctx.folder_of(&group_id);
+    let actual = serde_json::to_value(answer).expect("the folder_of Option serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2965 projections wiring — the projection map over
+/// the EMPTY mock sidebar (Default: the five sidebar
+/// projectors iterate empty collections — provable
+/// no-ops; the contributing chain is the container
+/// projection — the b95 digest_all precedent). The
+/// identities injection rides the pub field. PURE — the
+/// zero-leg form; the map (the kind normalization via
+/// as_str — the project_record precedent).
+pub(in crate::host::equivalence) fn wire_sync_model_projections(spec: &TraceSpec) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the projections trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b98-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let map = model.projections();
+    let mut normalized = serde_json::Map::new();
+    for (guid, projection) in map {
+        let entry = serde_json::json!({
+            "kind": projection.kind.as_str(),
+            "data": projection.data,
+        });
+        normalized.insert(guid, entry);
+    }
+    let actual = serde_json::Value::Object(normalized);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
         compare_legs(spec.expected.legs.as_ref(), &[]),
     ]))
 }

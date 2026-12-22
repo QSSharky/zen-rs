@@ -5036,16 +5036,83 @@ digest не сравним, мутация ненаблюдаема; кажды�
 пересобран независимым python-кодом генератора) несутся в
 js_origin своих трасс; запись — hand-fixture.
 
-Дальше — INTEGRATION-98: слайс 7 семьи ZenSpacesSync —
-projection-видимые pub-порты модели (projections Q2965 +
-projectionContext Q2962 + folderOf Q2963; тот же ввод
-фактов — identities + mock-sidebar; folderOf — метод
-ProjectionContext с pub-полями, конструируется напрямую);
-push Q2960 — closure внутри childSequence (отдельного
-Rust-зеркала нет — записано); 10 private-внутренностей
-недостижимы напрямую, только через projections() (записано);
-альтернатива — ops-кластер движка Q2895-Q2914
-(ZenSpacesSync.sys.mjs — новый файл-семья).
+Слой 4 — слайс 7 семьи ZenSpacesSync (2026-12-22,
+INTEGRATION-98): projection-видимые pub-порты
+ZenSpacesSyncModel.sys.mjs — projectionContext Q2962 +
+folderOf Q2963 + projections Q2965. ЯЧЕЙКИ — тринадцать
+(4 ctx + 5 folder_of + 4 projections), ВСЕ zero-leg форма.
+projection_context: наблюдаемое окно — семантическая
+выборка по десяти полям ctx (id / имена / отсортированные
+пары); полный serde-дамп — dual-key шум (snake+camel
+дубликаты против camel-канона JS). folder_of: в JS это
+closure внутри #projectionContext (:536-544 — отдельного
+метода нет), Rust-зеркало — метод (:1195-1207); ячейки
+строят минимальный литерал из трёх коллекций, которые порт
+читает (split_ids / split_parents / folder_ids), остальные
+семь полей default-empty. projections: EMPTY mock-sidebar
+— пять sidebar-проекторов итерируют пустые коллекции
+(доказуемые no-ops, прецедент b95 digest_all); действующая
+цепочка — container-проекция (identities через pub-поле);
+kind-мост через as_str (PascalCase serde против строки
+RECORD_KINDS — прецедент project_record).
+
+Type-domain края исключены из ячеек и записаны: пустые
+строки parentId / zenWorkspace / zenSyncId (JS || null
+против Rust Some("")), fallback || [] против serde-
+обязательных Vec, guard Array.isArray(g.tabs) против
+типизированного Vec, truthy-проверки f?.id / g?.groupId
+против !is_empty(); ветка пропуска synthesized-контейнеров
+недостижима (data PRIVATE на Rust-стороне); Uuid-ветка
+guidForContextId бросает — ячейки обходят её (throw-стража
+пробы).
+
+Wire-код помещён в продолжение sync.rs (три wire + std-
+импорты HashMap/HashSet); три dispatch-арма (445 named;
+серийный счётчик 444); реэкспорт wirings/mod.rs — 27 имени
+(24+3).
+
+Тринадцать ячеек; бин 1363->1376. Целевой прогон прошёл без
+правок: 1376/1376 match (2/2) — первый проход. Quick-гейт —
+baseline (120/192/2), чисто. Сьёт — 11970/0, пул бинов
+1432; время: cold 204 с (полная пересборка тест-мишеней под
+новым fingerprint), steady 9 с (кэш — чистое выполнение);
+база GNU 2:19 — сравнимый флаговый dirty-прогон отложен до
+b99. lld (решение 2026-12-22): первый флаговый quick —
+инкрементальная пересборка корня (link-only флаг check-
+юнниты зависимостей не инвалидирует), 9 с; целевой прогон
+6 с (линковка тест-бина через lld). cp-числитель добавил
+три wire-имени (2436+3=2439); замер 91.86% (2439/2655) —
+отметка девяносто одна выдержана тринадцатый раз подряд.
+Метки очереди: DONE 1469 / NOT_STARTED 1364 — на месте;
+регенерация — md5 d1c42f6e (движение: тринадцать новых
+трасс + три wire-имени — флипов ноль). dispatch-реестр: 445
+named-арм (серийный 444 — прежний сдвиг минус-один); use-
+блок — 445 имени (442+3).
+
+Покрытие: ячейками замкнуты 27 DONE-портов из 55; Q2980
+записан и исключён (b97); остаток 27 — engine ops
+Q2895-Q2914 (13, оригинал ZenSpacesSync.sys.mjs — новая
+файл-семья), applier Q2917/Q2918/Q2939/Q2940 (4,
+ZenSpacesSyncApplier.sys.mjs), projection-внутренности
+private 10 (недостижимы напрямую — только через
+projections(), записано); push (Q2960) — closure без
+Rust-зеркала (записано).
+
+Оракул-сверка оригиналов (диапазоны :504-557 / :536-544 /
+:593-615 / :625-646 / :648-673 / :220-248 / :354-369 /
+:47-48; оракул read-only). Свидетели пробы b98 (JS-сторона
+13/13; ожидаемые значения пересобраны генератором
+независимым python-кодом — сверка против пробы) — трассы
+несут js_origin; запись сцен — hand-fixture.
+
+Дальше — INTEGRATION-99: слайс 8 семьи ZenSpacesSync —
+ops-кластер движка Q2895-Q2914 (тринадцать портов;
+оригинал ZenSpacesSync.sys.mjs (новая файл-семья; Rust-
+порты распределены по sync/mod.rs / engine_ops.rs /
+store_ops.rs / tracker_ops.rs — потребуется скаут тел и
+выбор trace-имён); альтернатива — applier-кластер
+Q2917/Q2918/Q2939/Q2940 (4 порта; ZenSpacesSyncApplier.sys.mjs;
+applier.rs).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —

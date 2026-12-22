@@ -1,0 +1,45 @@
+{
+  "scenario": "sync_model_projections_multi",
+  "port": "sync_model_projections",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:593-615 + :625-646 + :648-673 (Q2965 — projections over the EMPTY mock sidebar (Default): the contributing chain is #projectionContext + #collectHeldIds + #projectContainers; the five sidebar projectors (#projectSpaces :675, #projectFolders :697, #projectTabs :563, #projectSplits :727, #projectLayout :745) iterate EMPTY collections — provable no-ops (the b95 precedent). The Rust mirror is the method projections :535-569 (the cache lock releases before the projectors — the wire-safe shape; digest_all b95 precedent). The kind serialization bridge: the Rust serde form is PascalCase (RecordKind::Container), the JS contract is the RECORD_KINDS string ('container' — :47-48) — the wire normalizes via kind.as_str() (:30-41; the project_record b95 precedent). The synthesized-containers skip (:660) is unreachable on the cells — data is PRIVATE on the Rust side (RECORDED). The guid mapping :220-248 (the b96 re-typed shape; the Uuid branch throws — the cells avoid it).",
+  "facts": {},
+  "call": {
+    "identities": [
+      {
+        "user_context_id": 1,
+        "name": "Work",
+        "icon": "chrome://icon/w",
+        "color": "blue"
+      },
+      {
+        "user_context_id": 2,
+        "name": "Personal",
+        "icon": "",
+        "color": ""
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "builtin-1": {
+        "kind": "container",
+        "data": {
+          "guid": "builtin-1",
+          "name": "Work",
+          "icon": "chrome://icon/w",
+          "color": "blue"
+        }
+      },
+      "builtin-2": {
+        "kind": "container",
+        "data": {
+          "guid": "builtin-2",
+          "name": "Personal",
+          "icon": "",
+          "color": ""
+        }
+      }
+    }
+  }
+}
