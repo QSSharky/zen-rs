@@ -1,0 +1,20 @@
+{
+  "scenario": "zap_overlay_get_next_dissolve_effect_capture_before_write",
+  "port": "zap_overlay_get_next_dissolve_effect",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:78 (Q0648 — getNextDissolveEffect: the ctor branch + the capture-before-write + the modulo). The Rust port zap_overlay_ops.rs get_next_dissolve_effect (:244).",
+  "facts": {},
+  "call": {
+    "document": 1,
+    "current_dissolve_index": 1,
+    "pool_len": 5,
+    "pool_size": 5
+  },
+  "expected": {
+    "result": 777,
+    "legs": [
+      "set_current_dissolve_index:2",
+      "pool_get:1"
+    ]
+  }
+}

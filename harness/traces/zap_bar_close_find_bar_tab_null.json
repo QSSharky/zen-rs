@@ -1,0 +1,18 @@
+{
+  "scenario": "zap_bar_close_find_bar_tab_null",
+  "port": "zap_bar_close_find_bar",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapBar.mjs:45-50 (Q0612 — closeFindBar: the && short-circuit ladder). The Rust port zap_bar_ops.rs close_find_bar (:126).",
+  "facts": {},
+  "call": {
+    "browser": 7,
+    "tab_answer": null,
+    "init_answer": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_tab_for_browser:7"
+    ]
+  }
+}

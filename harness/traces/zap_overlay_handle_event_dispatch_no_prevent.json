@@ -1,0 +1,18 @@
+{
+  "scenario": "zap_overlay_handle_event_dispatch_no_prevent",
+  "port": "zap_overlay_handle_event",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:252-254 (Q0661 — handleEvent: the optional-chaining delegation, the null component is a silent no-op). The Rust port zap_overlay_ops.rs handle_event (:97).",
+  "facts": {},
+  "call": {
+    "event": "evt-2",
+    "prevent": false,
+    "has_component": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "dispatch:evt-2:false"
+    ]
+  }
+}

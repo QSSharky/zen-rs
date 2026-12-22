@@ -1,0 +1,14 @@
+{
+  "scenario": "zap_overlay_cancel_zap_typical",
+  "port": "zap_overlay_cancel_zap",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:156-158 (Q0653 — cancelZap sets the STATE_SELECTING constant «selecting»). The Rust port zap_overlay_ops.rs cancel_zap (:42).",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_state:selecting"
+    ]
+  }
+}

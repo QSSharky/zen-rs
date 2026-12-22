@@ -1,0 +1,18 @@
+{
+  "scenario": "zap_overlay_initialize_full_path",
+  "port": "zap_overlay_initialize",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:58 (Q0647 — initialize: the guard (VERBATIM warn) + the full path). The Rust port zap_overlay_ops.rs initialize (:191).",
+  "facts": {},
+  "call": {
+    "initialized": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "selector_component_initialize",
+      "mark_initialized",
+      "update_zap_list"
+    ]
+  }
+}

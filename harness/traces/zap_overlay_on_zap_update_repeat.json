@@ -1,0 +1,15 @@
+{
+  "scenario": "zap_overlay_on_zap_update_repeat",
+  "port": "zap_overlay_on_zap_update",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:106-109 (Q0650 — onZapUpdate: updateZapList THEN the private «zap-list-update» topic). The Rust port zap_overlay_ops.rs on_zap_update (:65).",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "update_zap_list",
+      "send_notify:zap-list-update"
+    ]
+  }
+}

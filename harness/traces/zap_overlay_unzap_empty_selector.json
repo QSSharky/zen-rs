@@ -1,0 +1,21 @@
+{
+  "scenario": "zap_overlay_unzap_empty_selector",
+  "port": "zap_overlay_unzap",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:221-227 (Q0658 — unzap: the fixed four-delegation sequence). The Rust port zap_overlay_ops.rs unzap (:152).",
+  "facts": {},
+  "call": {
+    "selector": ""
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "temp_hide_zapped_element",
+      "remove_highlight",
+      "set_state:selecting",
+      "remove_zap_selector:",
+      "update_zap_list",
+      "send_notify:zap-list-update"
+    ]
+  }
+}

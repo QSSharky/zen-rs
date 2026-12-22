@@ -1,0 +1,46 @@
+{
+  "scenario": "zap_bar_render_hovered_match",
+  "port": "zap_bar_render",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapBar.mjs:91-124 (Q0617 — render: the template + the construction seams). The Rust port zap_bar_ops.rs render (:290).",
+  "facts": {},
+  "call": {
+    "selectors": [
+      "#a",
+      "#b"
+    ],
+    "tooltips": [],
+    "hovered_index": 1
+  },
+  "expected": {
+    "result": {
+      "stylesheet_href": "chrome://browser/content/zen-styles/zen-zap-bar.css",
+      "list_class": "zen-zap-bar-list",
+      "entries": [
+        {
+          "unzap_class": "zen-zap-bar-unzap",
+          "title": "",
+          "label": "1"
+        },
+        {
+          "unzap_class": "zen-zap-bar-unzap",
+          "title": "",
+          "label": "×"
+        }
+      ],
+      "helper_class": "zen-zap-bar-helper",
+      "helper_l10n_id": "zen-remove-zap-helper",
+      "done_class": "zen-zap-bar-done",
+      "done_l10n_id": "zen-zap-done"
+    },
+    "legs": [
+      "construct_hover:0:#a",
+      "construct_unhover",
+      "construct_unzap:#a",
+      "construct_hover:1:#b",
+      "construct_unhover",
+      "construct_unzap:#b",
+      "construct_disable"
+    ]
+  }
+}

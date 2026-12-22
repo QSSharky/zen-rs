@@ -1,0 +1,14 @@
+{
+  "scenario": "zap_overlay_mode_focus",
+  "port": "zap_overlay_mode",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:51-53 (Q0646 — the mode getter, the field rides verbatim). The Rust port zap_overlay_ops.rs mode (:26).",
+  "facts": {},
+  "call": {
+    "mode": "focus"
+  },
+  "expected": {
+    "result": "focus",
+    "legs": []
+  }
+}

@@ -25,7 +25,9 @@ mod sync;
 mod sync_applier;
 mod sync_ops;
 mod widget;
+mod zap_bar;
 mod zap_dissolve;
+mod zap_overlay;
 
 pub(super) use boosts_editor::{
     wire_boosts_editor_add_picker_observer, wire_boosts_editor_append_code,
@@ -333,6 +335,10 @@ pub(super) use widget::{
     wire_widget_update_badge_showing, wire_widget_window,
 };
 
+pub(super) use zap_bar::{
+    wire_zap_bar_close_find_bar, wire_zap_bar_on_hover, wire_zap_bar_on_unhover,
+    wire_zap_bar_render, wire_zap_bar_send, wire_zap_bar_will_update,
+};
 pub(super) use zap_dissolve::{
     wire_zap_dissolve_animated_position, wire_zap_dissolve_bind_parameters,
     wire_zap_dissolve_compile_shader, wire_zap_dissolve_create_program, wire_zap_dissolve_dissolve,
@@ -343,6 +349,13 @@ pub(super) use zap_dissolve::{
     wire_zap_dissolve_reset_for_next_run, wire_zap_dissolve_resize_canvas_to_client_size,
     wire_zap_dissolve_rotate2_d, wire_zap_dissolve_set_uniform1f, wire_zap_dissolve_tear_down,
     wire_zap_dissolve_to_ndc,
+};
+pub(super) use zap_overlay::{
+    wire_zap_overlay_cancel_zap, wire_zap_overlay_end_zap_preview,
+    wire_zap_overlay_get_next_dissolve_effect, wire_zap_overlay_handle_event,
+    wire_zap_overlay_handle_select_component_select, wire_zap_overlay_initialize,
+    wire_zap_overlay_mode, wire_zap_overlay_on_zap_update, wire_zap_overlay_preview_zap,
+    wire_zap_overlay_tear_down, wire_zap_overlay_unzap, wire_zap_overlay_update_zap_list,
 };
 
 pub(super) use super::{FieldFinal, TraceSpec, Verdict, WorkspaceFact};

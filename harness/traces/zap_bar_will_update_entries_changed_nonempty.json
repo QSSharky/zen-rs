@@ -1,0 +1,18 @@
+{
+  "scenario": "zap_bar_will_update_entries_changed_nonempty",
+  "port": "zap_bar_will_update",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapBar.mjs:37-43 (Q0611 — willUpdate: the entries guard + the toggle/reset/tooltips order). The Rust port zap_bar_ops.rs will_update (:96).",
+  "facts": {},
+  "call": {
+    "has_entries": true,
+    "entries_len": 3
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "toggle_attribute:empty:false",
+      "update_tooltips"
+    ]
+  }
+}

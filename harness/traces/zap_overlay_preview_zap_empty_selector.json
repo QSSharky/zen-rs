@@ -1,0 +1,24 @@
+{
+  "scenario": "zap_overlay_preview_zap_empty_selector",
+  "port": "zap_overlay_preview_zap",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:190 (Q0656 — previewZap: the fixed order + the rAF body). The Rust port zap_overlay_ops.rs preview_zap (:301).",
+  "facts": {},
+  "call": {
+    "selector": "",
+    "initialized": true,
+    "selection": [
+      5
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "temp_show_zapped_element:",
+      "request_animation_frame",
+      "query_selector_all:",
+      "show_highlight:5",
+      "cancel_zap"
+    ]
+  }
+}

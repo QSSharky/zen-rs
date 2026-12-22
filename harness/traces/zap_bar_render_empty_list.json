@@ -1,0 +1,26 @@
+{
+  "scenario": "zap_bar_render_empty_list",
+  "port": "zap_bar_render",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapBar.mjs:91-124 (Q0617 — render: the template + the construction seams). The Rust port zap_bar_ops.rs render (:290).",
+  "facts": {},
+  "call": {
+    "selectors": [],
+    "tooltips": [],
+    "hovered_index": -1
+  },
+  "expected": {
+    "result": {
+      "stylesheet_href": "chrome://browser/content/zen-styles/zen-zap-bar.css",
+      "list_class": "zen-zap-bar-list",
+      "entries": [],
+      "helper_class": "zen-zap-bar-helper",
+      "helper_l10n_id": "zen-add-zap-helper",
+      "done_class": "zen-zap-bar-done",
+      "done_l10n_id": "zen-zap-done"
+    },
+    "legs": [
+      "construct_disable"
+    ]
+  }
+}

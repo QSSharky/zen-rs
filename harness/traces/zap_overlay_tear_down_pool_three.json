@@ -1,0 +1,23 @@
+{
+  "scenario": "zap_overlay_tear_down_pool_three",
+  "port": "zap_overlay_tear_down",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:232-244 (Q0659 — tearDown: the fixed six-leg sequence + the pool loop). The Rust port zap_overlay_ops.rs tear_down (:115).",
+  "facts": {},
+  "call": {
+    "pool_len": 3
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_initialized:false",
+      "selector_component_tear_down",
+      "clear_selector_component",
+      "tear_down_pool_member:0",
+      "tear_down_pool_member:1",
+      "tear_down_pool_member:2",
+      "clear_window",
+      "clear_document"
+    ]
+  }
+}

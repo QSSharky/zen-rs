@@ -1,0 +1,27 @@
+{
+  "scenario": "zap_overlay_update_zap_list_full_path",
+  "port": "zap_overlay_update_zap_list",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:164 (Q0654 — updateZapList: the seam BEFORE the guard + the map loop). The Rust port zap_overlay_ops.rs update_zap_list (:358).",
+  "facts": {},
+  "call": {
+    "initialized": true,
+    "selectors": [
+      "#a",
+      "#b"
+    ],
+    "counts": [
+      3,
+      0
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_zap_selectors",
+      "count_query:#a",
+      "count_query:#b",
+      "send_zap_bar_update:#a:3,#b:0"
+    ]
+  }
+}

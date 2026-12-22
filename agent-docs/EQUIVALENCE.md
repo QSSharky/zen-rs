@@ -4149,6 +4149,103 @@ forwards; initializeElements — resize плюс getElementById
 forwards; createProgram — compileShader double-forward —
 прецедент композиции в рамках семьи).
 
+## Срез 86 (INTEGRATION-113): zap-кластер слайс 2 — семьи zap-overlay + zap-bar (Q0646 mode + Q0649 handleSelectComponentSelect + Q0653 cancelZap + Q0650 onZapUpdate + Q0657 endZapPreview + Q0659 tearDown + Q0661 handleEvent + Q0647 initialize + Q0648 getNextDissolveEffect + Q0656 previewZap + Q0654 updateZapList + Q0658 unzap + Q0615 onUnhover + Q0614 onHover + Q0611 willUpdate + Q0612 closeFindBar + Q0616 send + Q0617 render)
+
+Продолжение zap-кластера (решение скаута b112) — zap-overlay
+12 плюс zap-bar 6 — восемнадцать портов; единицы совпадают
+(18 Q-записей против 18 Rust-портов; слияний нет). Источники —
+ZenZapOverlayChild.sys.mjs (255 строк; класс ZapOverlay) плюс
+ZenZapBar.mjs (127 строк; класс ZenZapBar extends MozLitElement);
+Rust — zap_overlay_ops.rs (394 строки) плюс zap_bar_ops.rs
+(349 строк). Пропуски NOT_STARTED (слой 5, не трогать): Q0609
+connectedCallback, Q0610 disconnectedCallback, Q0613
+updateTooltips (zap-bar) плюс Q0651 handleZap, Q0652 forEach,
+Q0655 map, Q0660 forEach (zap-overlay). Ячеек — пятьдесят
+девять: домен zap-overlay тридцать восемь плюс домен zap-bar
+двадцать один; ещё две untraceable-самопроверки.
+
+Домен zap-overlay (38 ячеек): mode x3 (дефолт «zap», focus,
+пустой); handleSelectComponentSelect x3 (типичный, focus-режим,
+пустой селектор); cancelZap x2 (типичный, повтор); onZapUpdate
+x2 (типичный, повтор); endZapPreview x2 (типичный, повтор);
+tearDown x4 (пул 0, 1, 3, 5); handleEvent x3 (диспатч с
+prevent, диспатч без prevent, нет компонента); initialize x2
+(гард, полный путь); getNextDissolveEffect x4 (без конструктора,
+путь конструктора, граница переноса, захват до записи);
+previewZap x4 (инициализирован с выделением, инициализирован с
+пустым выделением, не инициализирован, пустой селектор);
+updateZapList x6 (полный путь, не инициализирован, нулевые
+селекторы, ложный селектор, бросок — счётчик ноль, пустой
+список); unzap x3 (типичный, пустой селектор, второй селектор).
+
+Домен zap-bar (21 ячейка): onUnhover x2 (из наведённого, из
+сентинела); onHover x3 (типичный, пустой селектор, индекс минус
+один); willUpdate x3 (смена entries — пусто, смена entries —
+не пусто, без смены entries); closeFindBar x4 (полная цепочка,
+нет браузера, нулевая вкладка, init ложен); send x4 (актёр —
+нулевая дата, актёр — полезная нагрузка, нет актёра, бросок
+проглочен); render x5 (типичный, пустой список, наведение
+совпало, наведение вне диапазона, лишние подсказки).
+
+Не-трассируемые классы (две самопроверки пробы — не трассы:
+формат трассы panic не выражает — прецедент json_f64):
+getNextDissolveEffect при pool_size 0 (JS-модуль даёт NaN, Rust-
+порт паникует — записанная дивергенция); closeFindBar при
+нулевом возврате getCachedFindBar (host-side TypeError, порт не
+моделирует — прецедент B241). Классы едут самопроверками пробы
+плюс доки как записанные квирки.
+
+Записанные квирки (не починены): getNextDissolveEffect —
+захват ПРЕЖДЕ записи индекса (нога pool_get видит ОРИГИНАЛЬНЫЙ
+индекс, нога set_current видит повёрнутый); modulo (index + 1)
+по pool_size; ленивая ветка конструктора (index >= pool_len).
+updateZapList — шов get_zap_selectors БЕЖИТ до гарда (U1 —
+порядок ног есть); ложный селектор запрос НИЧЕГО не
+делает; бросок держит счётчик 0 и цикл ПРОДОЛЖАЕТСЯ; пустой
+список шлёт ВСЁ РАВНО (гард не проверяет пустоту); JS-null
+селектор не представим (дивергенция записана). previewZap —
+ЖАДНЫЙ guard-класс (JS читает #initialized внутри тела, порт
+читает жадно — прецедент B268); хост-модель rAF (тело исполняется
+немедленно); выделение с фильтром по длине (пустое выделение
+пропускает подсветку). initialize — предупреждение VERBATIM
+порт-сайд («[ZenZapOverlayChild]: Skipping initialize because
+initialized.»); после предупреждения ТИШИНА; запись флага
+ПРЕЖДЕ updateZapList. unzap — compose-сёстры (endZapPreview,
+cancelZap, onZapUpdate) несут НОЛИ дополнительных ног
+(композиция в рамках семьи); фиксированная последовательность
+из четырёх делегирований. onHover/onUnhover — порядок записи
+состояния (состояние перед send) едет в доках (чтение кода
+порта), НЕ в ногах. willUpdate — литералы «entries» и «empty»
+VERBATIM порт-сайд; toggle ПЕРВЫЙ, затем сброс, затем
+подсказки. closeFindBar — лестница && short-circuit (ложный
+браузер НИКОГДА не зовёт getTabForBrowser); цепочка плюс
+терминал ОДИН шов (прецедент B241). send — проглатывание ПО
+Дизайну (бросок send НЕ распространяется); нулевой актёр —
+тихий no-op. render — тернарный label (наведённый — знак
+U+00D7, иначе index + 1); title fallback «??» в пустую строку
+(короткий массив, НИКОГДА не бросает); лишние подсказки
+ИГНОРИРУЮТСЯ; порядок конструкции (hover, unhover, unzapper)
+плюс disable ОДИН РАЗ; селектор VERBATIM; поле count НЕ
+читается. handleEvent — optional-chaining (нулевой компонент —
+тихий no-op); событие — непрозрачный маркер. tearDown —
+фиксированная последовательность из шести ног, без ветки и без
+гарда; длина пула варьируется. cancelZap — константа
+STATE_SELECTING «selecting» VERBATIM. onZapUpdate — приватная
+тема «zap-list-update» VERBATIM. mode — поле едет дословно.
+
+Соглашения wire-фазы: хост-модель rAF (закрытие previewZap
+печатает «request_animation_frame» и НЕМЕДЛЕННО исполняет box —
+тело без timestamp); 'static-шовы на Rc-ручке (прецедент Box —
+шовы query_selector_all и show_highlight несут Rc-хендл, Box
+тела — 'static); выделение — форма ЧЕРЕЗ ЗАПЯТУЮ
+(show_highlight:1,2); пары zap-bar — форма selector:count через
+запятую (send_zap_bar_update:#a:3,#b:0); шов count_query —
+map по селектору (трасса несёт position-parallel счётчики);
+compose-порт (unzap) несут НОЛИ внутренних ног от compose-
+шовов; карьер render — полный объектный результат (статические
+VERBATIM-литералы плюс поэлементные значения плюс тернарный
+l10n подсказки); порядок записи состояния едет в доках.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -6160,5 +6257,64 @@ forwards; createProgram — compileShader double-forward —
 | zap_dissolve_to_ndc_overflow | zap_dissolve_to_ndc | hand-fixture | match |
 | zap_dissolve_to_ndc_top_left | zap_dissolve_to_ndc | hand-fixture | match |
 | zap_dissolve_to_ndc_typical | zap_dissolve_to_ndc | hand-fixture | match |
+| zap_bar_close_find_bar_full_chain | zap_bar_close_find_bar | hand-fixture | match |
+| zap_bar_close_find_bar_init_false | zap_bar_close_find_bar | hand-fixture | match |
+| zap_bar_close_find_bar_no_browser | zap_bar_close_find_bar | hand-fixture | match |
+| zap_bar_close_find_bar_tab_null | zap_bar_close_find_bar | hand-fixture | match |
+| zap_bar_on_hover_empty_selector | zap_bar_on_hover | hand-fixture | match |
+| zap_bar_on_hover_index_minus_one | zap_bar_on_hover | hand-fixture | match |
+| zap_bar_on_hover_typical | zap_bar_on_hover | hand-fixture | match |
+| zap_bar_on_unhover_from_hovered | zap_bar_on_unhover | hand-fixture | match |
+| zap_bar_on_unhover_from_sentinel | zap_bar_on_unhover | hand-fixture | match |
+| zap_bar_render_empty_list | zap_bar_render | hand-fixture | match |
+| zap_bar_render_extra_tooltips | zap_bar_render | hand-fixture | match |
+| zap_bar_render_hovered_match | zap_bar_render | hand-fixture | match |
+| zap_bar_render_hovered_out_of_range | zap_bar_render | hand-fixture | match |
+| zap_bar_render_typical | zap_bar_render | hand-fixture | match |
+| zap_bar_send_actor_null_data | zap_bar_send | hand-fixture | match |
+| zap_bar_send_actor_payload | zap_bar_send | hand-fixture | match |
+| zap_bar_send_no_actor | zap_bar_send | hand-fixture | match |
+| zap_bar_send_throw_swallowed | zap_bar_send | hand-fixture | match |
+| zap_bar_will_update_entries_changed_empty | zap_bar_will_update | hand-fixture | match |
+| zap_bar_will_update_entries_changed_nonempty | zap_bar_will_update | hand-fixture | match |
+| zap_bar_will_update_no_entries_change | zap_bar_will_update | hand-fixture | match |
+| zap_overlay_cancel_zap_repeat | zap_overlay_cancel_zap | hand-fixture | match |
+| zap_overlay_cancel_zap_typical | zap_overlay_cancel_zap | hand-fixture | match |
+| zap_overlay_end_zap_preview_repeat | zap_overlay_end_zap_preview | hand-fixture | match |
+| zap_overlay_end_zap_preview_typical | zap_overlay_end_zap_preview | hand-fixture | match |
+| zap_overlay_get_next_dissolve_effect_capture_before_write | zap_overlay_get_next_dissolve_effect | hand-fixture | match |
+| zap_overlay_get_next_dissolve_effect_ctor_path | zap_overlay_get_next_dissolve_effect | hand-fixture | match |
+| zap_overlay_get_next_dissolve_effect_no_ctor | zap_overlay_get_next_dissolve_effect | hand-fixture | match |
+| zap_overlay_get_next_dissolve_effect_wrap_boundary | zap_overlay_get_next_dissolve_effect | hand-fixture | match |
+| zap_overlay_handle_event_dispatch_no_prevent | zap_overlay_handle_event | hand-fixture | match |
+| zap_overlay_handle_event_dispatch_prevent | zap_overlay_handle_event | hand-fixture | match |
+| zap_overlay_handle_event_no_component | zap_overlay_handle_event | hand-fixture | match |
+| zap_overlay_handle_select_component_select_empty_selector | zap_overlay_handle_select_component_select | hand-fixture | match |
+| zap_overlay_handle_select_component_select_focus_mode | zap_overlay_handle_select_component_select | hand-fixture | match |
+| zap_overlay_handle_select_component_select_typical | zap_overlay_handle_select_component_select | hand-fixture | match |
+| zap_overlay_initialize_full_path | zap_overlay_initialize | hand-fixture | match |
+| zap_overlay_initialize_guard | zap_overlay_initialize | hand-fixture | match |
+| zap_overlay_mode_default | zap_overlay_mode | hand-fixture | match |
+| zap_overlay_mode_empty | zap_overlay_mode | hand-fixture | match |
+| zap_overlay_mode_focus | zap_overlay_mode | hand-fixture | match |
+| zap_overlay_on_zap_update_repeat | zap_overlay_on_zap_update | hand-fixture | match |
+| zap_overlay_on_zap_update_typical | zap_overlay_on_zap_update | hand-fixture | match |
+| zap_overlay_preview_zap_empty_selector | zap_overlay_preview_zap | hand-fixture | match |
+| zap_overlay_preview_zap_initialized_empty_selection | zap_overlay_preview_zap | hand-fixture | match |
+| zap_overlay_preview_zap_initialized_with_selection | zap_overlay_preview_zap | hand-fixture | match |
+| zap_overlay_preview_zap_not_initialized | zap_overlay_preview_zap | hand-fixture | match |
+| zap_overlay_tear_down_pool_five | zap_overlay_tear_down | hand-fixture | match |
+| zap_overlay_tear_down_pool_one | zap_overlay_tear_down | hand-fixture | match |
+| zap_overlay_tear_down_pool_three | zap_overlay_tear_down | hand-fixture | match |
+| zap_overlay_tear_down_pool_zero | zap_overlay_tear_down | hand-fixture | match |
+| zap_overlay_unzap_empty_selector | zap_overlay_unzap | hand-fixture | match |
+| zap_overlay_unzap_second_selector | zap_overlay_unzap | hand-fixture | match |
+| zap_overlay_unzap_typical | zap_overlay_unzap | hand-fixture | match |
+| zap_overlay_update_zap_list_empty_list | zap_overlay_update_zap_list | hand-fixture | match |
+| zap_overlay_update_zap_list_falsy_selector | zap_overlay_update_zap_list | hand-fixture | match |
+| zap_overlay_update_zap_list_full_path | zap_overlay_update_zap_list | hand-fixture | match |
+| zap_overlay_update_zap_list_not_initialized | zap_overlay_update_zap_list | hand-fixture | match |
+| zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
+| zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2009; divergence 0; unsupported 0; total 2009
+summary: match 2068; divergence 0; unsupported 0; total 2068

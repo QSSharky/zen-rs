@@ -1,0 +1,18 @@
+{
+  "scenario": "zap_bar_on_hover_typical",
+  "port": "zap_bar_on_hover",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapBar.mjs:65-68 (Q0614 — onHover: the state write + the payload send). The Rust port zap_bar_ops.rs on_hover (:53).",
+  "facts": {},
+  "call": {
+    "index": 2,
+    "selector": "#a",
+    "hovered_index": -1
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "send:ZenBoost:ZapBarHover:#a"
+    ]
+  }
+}

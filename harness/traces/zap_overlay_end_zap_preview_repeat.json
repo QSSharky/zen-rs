@@ -1,0 +1,15 @@
+{
+  "scenario": "zap_overlay_end_zap_preview_repeat",
+  "port": "zap_overlay_end_zap_preview",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:211-214 (Q0657 — endZapPreview: tempHide THEN removeHighlight). The Rust port zap_overlay_ops.rs end_zap_preview (:72).",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "temp_hide_zapped_element",
+      "remove_highlight"
+    ]
+  }
+}

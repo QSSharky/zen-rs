@@ -1,0 +1,19 @@
+{
+  "scenario": "zap_bar_send_actor_payload",
+  "port": "zap_bar_send",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapBar.mjs:83-89 (Q0616 — send: the optional delivery + the BY-DESIGN swallow). The Rust port zap_bar_ops.rs send (:162).",
+  "facts": {},
+  "call": {
+    "has_actor": true,
+    "message_name": "ZenBoost:ZapBarHover",
+    "data": "#a",
+    "throws": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "deliver:ZenBoost:ZapBarHover:selector=#a"
+    ]
+  }
+}

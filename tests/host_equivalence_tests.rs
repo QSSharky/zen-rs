@@ -760,11 +760,19 @@ fn recorded_traces_all_match() {
     // host-divergence RECORD (the glibc/Rust pins). Every scenario
     // MATCHES the pinned observable — a divergence class would mean
     // the wiring drifted from the port semantics.
+    // INTEGRATION-113: the zap-cluster slice 2 x59 oracle legs — the
+    // zap-overlay 12 (mode/handleSelectComponentSelect/cancelZap/
+    // onZapUpdate/endZapPreview/tearDown/handleEvent/initialize/
+    // getNextDissolveEffect/previewZap/updateZapList/unzap) + the
+    // zap-bar 6 (onUnhover/onHover/willUpdate/closeFindBar/send/
+    // render) — the rAF host model + the Rc-RefCell 'static seams +
+    // the selector-keyed count map + the render carrier object. Every
+    // scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        2009,
-        "the recorded slice covers two thousand nine scenarios"
+        2068,
+        "the recorded slice covers two thousand sixty-eight scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -787,7 +795,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 2009; divergence 0; unsupported 0; total 2009"),
+        report.contains("summary: match 2068; divergence 0; unsupported 0; total 2068"),
         "the summary counts: {report}"
     );
     for spec in &specs {

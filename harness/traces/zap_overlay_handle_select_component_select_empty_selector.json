@@ -1,0 +1,17 @@
+{
+  "scenario": "zap_overlay_handle_select_component_select_empty_selector",
+  "port": "zap_overlay_handle_select_component_select",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapOverlayChild.sys.mjs:99-101 (Q0649 — the delegation handleZap(cssSelector, mode)). The Rust port zap_overlay_ops.rs handle_select_component_select (:32).",
+  "facts": {},
+  "call": {
+    "css_selector": "",
+    "mode": "zap"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "handle_zap::zap"
+    ]
+  }
+}
