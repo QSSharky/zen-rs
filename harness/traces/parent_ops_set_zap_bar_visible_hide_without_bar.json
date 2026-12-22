@@ -1,0 +1,19 @@
+{
+  "scenario": "parent_ops_set_zap_bar_visible_hide_without_bar",
+  "port": "parent_ops_set_zap_bar_visible",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsParent.sys.mjs:58-79 (Q0694 — setZapBarVisible: the zap-bar show/remove state machine (the HIDE path removes ONLY WHEN a bar is present — the ?. optional-chain; the SHOW guard — a bar present is a NO-OP; the !browser || parent guard SHORT-CIRCUITS — a null browser returns BEFORE the parent is consulted; the full show fires EXACTLY FOUR legs: create / assign browser / assign actor / insert — the assignment order browser BEFORE actor; the insert seam receives the BROWSER handle as receiver)). The Rust port parent_ops.rs set_zap_bar_visible (:126).",
+  "facts": {},
+  "call": {
+    "visible": false,
+    "zap_bar": null,
+    "browser": 9,
+    "parent_present": false,
+    "actor_handle": 77,
+    "generated_bar": 201
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

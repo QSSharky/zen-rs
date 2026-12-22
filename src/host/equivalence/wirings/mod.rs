@@ -19,6 +19,7 @@ mod folders;
 mod glance;
 mod library;
 mod library_sections;
+mod parent_ops;
 mod search;
 mod selector_ops;
 mod share_dialog;
@@ -231,6 +232,9 @@ pub(super) use library_sections::{
     wire_spaces_section_shift_cards, wire_spaces_section_space_of, wire_spaces_section_update_drag,
     wire_spaces_section_update_library_width, wire_spaces_section_update_scroll_borders,
     wire_spaces_section_updated,
+};
+pub(super) use parent_ops::{
+    wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,
 };
 pub(super) use search::{
     wire_search_active_when_days, wire_search_filter_groups, wire_search_filter_title_l10n_id,

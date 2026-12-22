@@ -4508,6 +4508,72 @@ toggle/start_zapping); generic D едет COMPACT JSON с
 Option<u64> → число/null, Vec<String> → JSON-массив; логи —
 локальный RefCell на каждый порт.
 
+## Срез 89 (INTEGRATION-116): ZenBoosts-кластер слайс 5 — семья parent (Q0692 didDestroy + Q0694 setZapBarVisible + Q0695 observe) — ФИНАЛ кластера
+
+Финальный слайс ZenBoosts-кластера по решению скаута b113 —
+семья ZenBoostsParent (chrome-side близнец child): три Rust-
+порта; единицы совпадают (3 DONE-строки очереди против 3
+портов; 3 NOT_STARTED-строки остаются). Источник —
+ZenBoostsParent.sys.mjs (218 строк; класс ZenBoostsParent;
+якоря — OBSERVERS :14-18, ALLOWED_NOTIFY_TOPICS :23-28,
+didDestroy :46-51, setZapBarVisible :58-79, observe :88-100,
+receiveMessage :108-216); Rust — src/zen/boosts/parent_ops.rs
+(198 строк). Остаток очереди — NOT_STARTED (слой 5; не трогаем):
+Q0691/Q0693 forEach (canonical-name-collision), Q0696
+receiveMessage (109 строк — носитель parent-side швов: child-
+send ноги едут поверх него HOST-side). Ячеек — двенадцать.
+
+Домен parent (12 ячеек): did_destroy x2 (типичный handle 101,
+вариация handle 7 — U1d); set_zap_bar_visible x6 (скрытие с
+баром, скрытие без бара, show-noop, show null-браузер, show
+родитель-present, полный show); observe x4 (update, disable-
+zap, disable-picker, неизвестная тема — NO default).
+
+Класс вне трассировки (один — записан в доки, не в трассы):
+U1e ПОВТОРИМОСТЬ — второй вызов did_destroy стреляет ещё
+четырьмя ногами (once-гарда нет); single-call формат трассы
+повтор не несёт (порт-фаза b304 U1e запинила на уровне
+юнита; прецеденты json_f64/B241).
+
+Записанные квирки (не починены): did_destroy — БЕЗ гардов
+(U1a — teardown всегда стреляет всеми тремя remove-ногами),
+порядок ног = порядок объявления OBSERVERS (U1b), аргумент
+диспатча СТРОГО false (U1c), handle едет VERBATIM в каждую
+remove-ногу (U1d), повторимость (U1e — доки);
+set_zap_bar_visible — скрытие удаляет ЛИШЬ при наличии
+бара (?. optional-chain — U2a) и пишет null ВСЕГДА (host-
+side), show при уже имеющемся баре — NO-OP (гард 2 — U2c),
+!browser || parent SHORT-CIRCUIT (null-браузер уходит ДО
+опроса родителя; parent_present подаётся авансом — U2d,
+наблюдаемой разницы нет), полный show — РОВНО ЧЕТЫРЕ ноги
+по порядку (create «zen-zap-bar» / assign browser / assign
+actor / insert «afterend» — U2f/U2g), порядок присваиваний
+browser ПЕРЕД actor (U2h), insert-шов получает BROWSER-
+handle как receiver (U2i — parentNode-read резолвится
+host-side внутри шва-замыкания); observe — три отображения
+ТОЧНЫЕ (U3a-U3c), одна нога на известную тему, switch БЕЗ
+default (неизвестная тема — NO-OP, U3d), subject МЁРТВ в
+теле JS (B226 signature-fidelity — U3e), имена сообщений
+VERBATIM (U3f). Соглашение ведущего-# (B171):
+#setZapBarVisible → set_zap_bar_visible; записи поля #zapBar
+HOST-side (B251/B287 — ноги вскрывают путь точно).
+
+Соглашения wire-фазы: remove_observer:{handle}:{topic} —
+двухаргументная FFI-форма (прецедент boosts_editor uninit
+Q0453 — self-handle едет во ВСЕ ноги); set_zap_bar_visible
+:{bool} — B255 BARE (аргумент диспатча едет: строго false);
+show-ноги remove_zap_bar:{bar} / create_element:{tag} /
+assign_browser:{bar}:{browser} / assign_actor:{bar}:{actor}
+/ insert_adjacent_element:{browser}:afterend:{bar} — create-
+тег едет (прецедент selector_ops create_element);
+GENERATED bar-handle едет фактами (generated_bar) и
+низходящими ногами (прецедент glance generated-uuid);
+send_async_message:{name} — одноаргументный actor-шов (полное
+имя сообщения едет); f64-дисциплина — NONE (в семье parent
+НЕТ f64-фактов — state machine bool/u64); кодировка
+результата — ВСЕ порты VOID → null; логи — локальный
+RefCell на каждый порт.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -5650,6 +5716,18 @@ Option<u64> → число/null, Vec<String> → JSON-массив; логи —
 | media_preview_relative_date_day_small | media_preview_relative_date | hand-fixture | match |
 | media_preview_relative_date_ties_up_threshold | media_preview_relative_date | hand-fixture | match |
 | media_preview_relative_date_day_edge | media_preview_relative_date | hand-fixture | match |
+| parent_ops_did_destroy_handle_varies | parent_ops_did_destroy | hand-fixture | match |
+| parent_ops_did_destroy_typical | parent_ops_did_destroy | hand-fixture | match |
+| parent_ops_observe_disable_picker | parent_ops_observe | hand-fixture | match |
+| parent_ops_observe_disable_zap | parent_ops_observe | hand-fixture | match |
+| parent_ops_observe_unknown_topic | parent_ops_observe | hand-fixture | match |
+| parent_ops_observe_update | parent_ops_observe | hand-fixture | match |
+| parent_ops_set_zap_bar_visible_full_show | parent_ops_set_zap_bar_visible | hand-fixture | match |
+| parent_ops_set_zap_bar_visible_hide_with_bar | parent_ops_set_zap_bar_visible | hand-fixture | match |
+| parent_ops_set_zap_bar_visible_hide_without_bar | parent_ops_set_zap_bar_visible | hand-fixture | match |
+| parent_ops_set_zap_bar_visible_show_noop | parent_ops_set_zap_bar_visible | hand-fixture | match |
+| parent_ops_set_zap_bar_visible_show_null_browser | parent_ops_set_zap_bar_visible | hand-fixture | match |
+| parent_ops_set_zap_bar_visible_show_parent_present | parent_ops_set_zap_bar_visible | hand-fixture | match |
 | sections_boosts_boost_key | boosts_boost_key | hand-fixture | match |
 | sections_boosts_boost_key_empty_id | boosts_boost_key | hand-fixture | match |
 | sections_boosts_dispatch | boosts_on_search_changed | hand-fixture | match |
@@ -6788,4 +6866,4 @@ Option<u64> → число/null, Vec<String> → JSON-массив; логи —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2277; divergence 0; unsupported 0; total 2277
+summary: match 2289; divergence 0; unsupported 0; total 2289

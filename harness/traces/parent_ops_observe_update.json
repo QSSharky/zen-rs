@@ -1,0 +1,17 @@
+{
+  "scenario": "parent_ops_observe_update",
+  "port": "parent_ops_observe",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsParent.sys.mjs:88-100 (Q0695 — observe: the observer callback (the THREE mappings are EXACT — update/BoostDataUpdated, disable-zap/DisableZapMode, disable-picker/DisablePickerMode; exactly ONE leg per known topic; the switch has NO default — an unknown topic is a NO-OP; the subject parameter is DEAD — it rides the facts but NEVER a leg)). The Rust port parent_ops.rs observe (:186).",
+  "facts": {},
+  "call": {
+    "subject": 42,
+    "topic": "zen-boosts-update"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "send_async_message:ZenBoost:BoostDataUpdated"
+    ]
+  }
+}

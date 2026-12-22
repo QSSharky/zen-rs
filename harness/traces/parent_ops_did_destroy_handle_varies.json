@@ -1,0 +1,19 @@
+{
+  "scenario": "parent_ops_did_destroy_handle_varies",
+  "port": "parent_ops_did_destroy",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsParent.sys.mjs:46-51 (Q0692 — didDestroy: the actor teardown (the OBSERVERS removal loop — EVERY topic gets EXACTLY ONE removeObserver dispatch, in DECLARATION order; the bound handle rides VERBATIM into every leg; the FALSE dispatch — strictly false; REPEATABLE — no once-guard: a second call fires another four legs)). The Rust port parent_ops.rs did_destroy (:81).",
+  "facts": {},
+  "call": {
+    "observe_handle": 7
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_observer:7:zen-boosts-update",
+      "remove_observer:7:zen-boosts-disable-zap",
+      "remove_observer:7:zen-boosts-disable-picker",
+      "set_zap_bar_visible:false"
+    ]
+  }
+}
