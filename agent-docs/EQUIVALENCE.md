@@ -3846,6 +3846,102 @@ Unicode-классы \w/\s font-regex.
 (hand-fixture). f64-результаты — только в
 boostDataFromShared (19-мерный рендер; целые floats
 берут integer-лексическую форму — дисциплина json_f64).
+## Срез 83 (INTEGRATION-110): семья share-dialog слайс 1 — сигнатурный домен (Q0442 distance + Q0441 buildSmoothPath + Q0443 mouseToSignatureCoords + Q0436 signatureMouseDown + Q0437 signatureMouseUp + Q0438 signatureMouseMove + Q0440 getSignatureLength + Q0435 serializeSignature + Q0439 resetSignature + Q0434 initSignature + Q0419 drawSignature)
+
+Первый слайс share-dialog-семьи — сигнатурный домен:
+ОДИННАДЦАТЬ публичных функций Rust-модуля
+share_dialog (источник — ZenBoostShareDialog.mjs,
+позиции :369-378 / :384-396 / :398-414 / :416-419 /
+:421-434 / :436-455 / :457-463 / :465-477 / :479-481 /
+:483-494 плюс ZenBoostReceiveDialog.mjs якорь
+:103-117 — сверка с файлом и очередью; Q0419 едет через
+import-path-аффинити ReceiveDialog к share_dialog —
+прецедент Q0418/Q0420). Ячеек — пятьдесят четыре: 6
+distance (нуль; тройка-четвёрка-пятёрка; 5-12-13; ось X;
+ось Y 2.5; масштаб 60-80-100), 8 buildSmoothPath (пустой
+вход — канал ошибки null; одна точка — БЕЗ L-хвоста; две;
+три — один Q-сегмент; четыре — два Q; дробные 0.1-0.6;
+отрицательные; NaN-координата маркером), 5
+mouseToSignatureCoords (обычный viewBox; отрицательный
+сдвиг; дробный масштаб; экспонента 1e3; нулевой сдвиг),
+5 signatureMouseDown (removing-гард — тихо; обычный;
+дробный; отрицательный; NaN-координаты при нулевой
+ширине rect), 2 signatureMouseUp (очистка состояния;
+пустое состояние — те же POST-ноги), 7 signatureMouseMove
+(null-путь — тихо; removing — тихо; первая точка; за
+порогом 2; НА пороге 2 — СТРОГО больше, толчка НЕТ; ниже
+порога; отрицательные), 5 getSignatureLength (ноль
+путей — сид 0; отрицательная длина — зажим сидом; три
+длины — max 3.7 → round 4; ties round UP 2.5 → 3;
+1.5 → 2), 5 serializeSignature (нет подписи — тихо;
+фильтр null и пустой строки; всё отфильтровано —
+get-нога есть, результат null; null viewBox едет; один
+путь), 4 resetSignature (removing-гард; обычный 4;
+дробный 0.6 → round 1; нулевая длина — offset «-0»
+RUST-моделью), 3 initSignature (дробный rect; целые;
+нули), 4 drawSignature (два пути; пустые пути — только
+viewBox-нога; null viewBox → строка «null»; один путь).
+
+Ноги сигнатурного домена — домашняя форма (двоеточия,
+выравнено). Новое здесь: compose-шов координат несёт
+НОЛИ внутренних ног (mouse_down/mouse_move собирают
+настоящий Q0443 без parse-ног — композиция в рамках
+семьи); parse-ноги самого Q0443 witnessed, какие части
+viewBox порт парсит (деструктурирующий skip: части 0/1
+никогда не дают parse-ногу; ОТСУТСТВУЮЩАЯ часть ноги НЕ
+даёт — путь unwrap_or(NAN)); хендлы create-шва — 7, 8,
+...; отложенные тела rAF (init) и setTimeout (reset)
+ВЫПОЛНЯЮТСЯ wire-ом (хост-модель — семь ног callback'а
+reset едет после set_timeout-ноги); bodies листенеров
+НИКОГДА не выполняются (харнес не диспатчит события —
+ноги только регистрации); 'static-швы (порт заворачивает
+отложенное тело в Box) несут ПРИСВОЕННЫЙ регистратор ног
+(Rc-клон — заимствование &legs не переходит bound
+'static).
+
+Квирки сигнатурного домена — зафиксированы, НЕ
+исправлены: buildSmoothPath — гард ОДНОЙ точки
+(points.length < 2 в JS и rest.last() в Rust СОГЛАСНЫ —
+хвост L только при двух и более; пустой вход — JS
+dereference бросает, Rust несёт канал ошибки None);
+mouseToSignatureCoords — деструктурирующий skip частей
+0/1 + parseFloat-семантика parse-шов (ведущий числовой
+префикс; отсутствующая часть → NaN); signatureMouseMove
+— порог distance > 2 СТРОГО (равенство 2 — без толчка);
+resetSignature — offset-негация по RUST to_string-модели
+(«-0» при нулевой длине; JS String(-0) = «0» —
+дивергенция ЗАПИСАНА); getSignatureLength — сид 0
+(отрицательные зажаты) + js_max NaN-отравление + js_round
+(ties round UP); serializeSignature — два гарда
+(hasSignature ПЕРВЫЙ — тихо; пустые пути ВТОРОЙ — после
+filter(Boolean) дропа null и пустой строки) + viewBox
+читается ПОСЛЕ второго гарда + null-форма viewBox едет
+(никогда не фабрикуется); drawSignature — null viewBox →
+DOM ToString → строка «null»; signatureMouseUp —
+БЕЗОСЛОВНЫЙ сброс (POST-ноги рендерятся из фактического
+состояния — B251 конвенция); ещё одно — doc-комментарий Rust
+порта signatureMouseUp несёт Q-тег «Q0436» — канон
+очереди (Q0437) главенствует; опечатка ДОКУМЕНТА
+ЗАПИСАНА, НЕ исправлена (структура lib заморожена).
+
+Пересборка ожиданий — на стороне генератора:
+python-зеркало (вторая реализация) строит каждую
+ячейку независимо и сверяет её с пробой-свидетелем —
+расхождений ноль, 54 из 54. Самопроверка пробы
+поймала дефект ЗЕРКАЛА до генератора (неаккуратный
+L-хвост одно-точечного пути — ручное ожидание
+поймало его) плюс два дефекта самих
+untraceable-самопроверок (сравнение NaN === NaN и
+undefined вместо Number(undefined)). Семь
+untraceable-классов записаны самопроверками пробы
+(NaN-результаты координат, Infinity при нулевом
+rect, короткий viewBox, двойной пробел, TypeError
+пустого входа, NaN-длина, «-0»-дивергенция) — формат
+трасс не-конечные результатов не переносит
+(прецедент json_f64). js_origin — в каждой из 54
+трасс; сцены рукотворны (hand-fixture);
+дивергенций — ноль.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -5198,6 +5294,60 @@ boostDataFromShared (19-мерный рендер; целые floats
 | sections_spaces_updated_full_renaming | spaces_section_updated | hand-fixture | match |
 | sections_spaces_updated_input_null | spaces_section_updated | hand-fixture | match |
 | sections_spaces_updated_renaming_not_changed | spaces_section_updated | hand-fixture | match |
+| share_dialog_build_smooth_path_empty | share_dialog_build_smooth_path | hand-fixture | match |
+| share_dialog_build_smooth_path_float | share_dialog_build_smooth_path | hand-fixture | match |
+| share_dialog_build_smooth_path_four | share_dialog_build_smooth_path | hand-fixture | match |
+| share_dialog_build_smooth_path_nan_coord | share_dialog_build_smooth_path | hand-fixture | match |
+| share_dialog_build_smooth_path_negative | share_dialog_build_smooth_path | hand-fixture | match |
+| share_dialog_build_smooth_path_one | share_dialog_build_smooth_path | hand-fixture | match |
+| share_dialog_build_smooth_path_three | share_dialog_build_smooth_path | hand-fixture | match |
+| share_dialog_build_smooth_path_two | share_dialog_build_smooth_path | hand-fixture | match |
+| share_dialog_distance_345 | share_dialog_distance | hand-fixture | match |
+| share_dialog_distance_5_12 | share_dialog_distance | hand-fixture | match |
+| share_dialog_distance_axis_x | share_dialog_distance | hand-fixture | match |
+| share_dialog_distance_axis_y | share_dialog_distance | hand-fixture | match |
+| share_dialog_distance_scaled | share_dialog_distance | hand-fixture | match |
+| share_dialog_distance_zero | share_dialog_distance | hand-fixture | match |
+| share_dialog_draw_signature_empty_paths | share_dialog_draw_signature | hand-fixture | match |
+| share_dialog_draw_signature_null_viewbox | share_dialog_draw_signature | hand-fixture | match |
+| share_dialog_draw_signature_single | share_dialog_draw_signature | hand-fixture | match |
+| share_dialog_draw_signature_two_paths | share_dialog_draw_signature | hand-fixture | match |
+| share_dialog_get_signature_length_negative_clamped | share_dialog_get_signature_length | hand-fixture | match |
+| share_dialog_get_signature_length_round_half | share_dialog_get_signature_length | hand-fixture | match |
+| share_dialog_get_signature_length_round_tie | share_dialog_get_signature_length | hand-fixture | match |
+| share_dialog_get_signature_length_simple | share_dialog_get_signature_length | hand-fixture | match |
+| share_dialog_get_signature_length_zero_paths | share_dialog_get_signature_length | hand-fixture | match |
+| share_dialog_init_signature_integral | share_dialog_init_signature | hand-fixture | match |
+| share_dialog_init_signature_normal | share_dialog_init_signature | hand-fixture | match |
+| share_dialog_init_signature_zero | share_dialog_init_signature | hand-fixture | match |
+| share_dialog_mouse_to_signature_coords_exponent | share_dialog_mouse_to_signature_coords | hand-fixture | match |
+| share_dialog_mouse_to_signature_coords_fractional | share_dialog_mouse_to_signature_coords | hand-fixture | match |
+| share_dialog_mouse_to_signature_coords_negative | share_dialog_mouse_to_signature_coords | hand-fixture | match |
+| share_dialog_mouse_to_signature_coords_normal | share_dialog_mouse_to_signature_coords | hand-fixture | match |
+| share_dialog_mouse_to_signature_coords_zero_offset | share_dialog_mouse_to_signature_coords | hand-fixture | match |
+| share_dialog_reset_signature_fractional | share_dialog_reset_signature | hand-fixture | match |
+| share_dialog_reset_signature_guard | share_dialog_reset_signature | hand-fixture | match |
+| share_dialog_reset_signature_normal | share_dialog_reset_signature | hand-fixture | match |
+| share_dialog_reset_signature_zero_length | share_dialog_reset_signature | hand-fixture | match |
+| share_dialog_serialize_signature_all_filtered | share_dialog_serialize_signature | hand-fixture | match |
+| share_dialog_serialize_signature_filtered | share_dialog_serialize_signature | hand-fixture | match |
+| share_dialog_serialize_signature_no_signature | share_dialog_serialize_signature | hand-fixture | match |
+| share_dialog_serialize_signature_single | share_dialog_serialize_signature | hand-fixture | match |
+| share_dialog_serialize_signature_viewbox_null | share_dialog_serialize_signature | hand-fixture | match |
+| share_dialog_signature_mouse_down_fractional | share_dialog_signature_mouse_down | hand-fixture | match |
+| share_dialog_signature_mouse_down_nan_coords | share_dialog_signature_mouse_down | hand-fixture | match |
+| share_dialog_signature_mouse_down_negative | share_dialog_signature_mouse_down | hand-fixture | match |
+| share_dialog_signature_mouse_down_normal | share_dialog_signature_mouse_down | hand-fixture | match |
+| share_dialog_signature_mouse_down_removing_guard | share_dialog_signature_mouse_down | hand-fixture | match |
+| share_dialog_signature_mouse_move_at_threshold | share_dialog_signature_mouse_move | hand-fixture | match |
+| share_dialog_signature_mouse_move_below_threshold | share_dialog_signature_mouse_move | hand-fixture | match |
+| share_dialog_signature_mouse_move_beyond_threshold | share_dialog_signature_mouse_move | hand-fixture | match |
+| share_dialog_signature_mouse_move_first_point | share_dialog_signature_mouse_move | hand-fixture | match |
+| share_dialog_signature_mouse_move_negative | share_dialog_signature_mouse_move | hand-fixture | match |
+| share_dialog_signature_mouse_move_null_path | share_dialog_signature_mouse_move | hand-fixture | match |
+| share_dialog_signature_mouse_move_removing | share_dialog_signature_mouse_move | hand-fixture | match |
+| share_dialog_signature_mouse_up_cleared | share_dialog_signature_mouse_up | hand-fixture | match |
+| share_dialog_signature_mouse_up_empty_state | share_dialog_signature_mouse_up | hand-fixture | match |
 | spaces_blend_half | blend_colors | oracle | match |
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
@@ -5627,4 +5777,4 @@ boostDataFromShared (19-мерный рендер; целые floats
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1778; divergence 0; unsupported 0; total 1778
+summary: match 1832; divergence 0; unsupported 0; total 1832

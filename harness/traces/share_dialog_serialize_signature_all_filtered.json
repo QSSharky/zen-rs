@@ -1,0 +1,22 @@
+{
+ "scenario": "share_dialog_serialize_signature_all_filtered",
+ "port": "share_dialog_serialize_signature",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:384-396 (Q0435 — the TWO guards (hasSignature FIRST — SILENT; the empty paths SECOND — after the filter(Boolean) drop of null AND the empty string — both traced); the viewBox read AFTER the second guard; the null viewBox shape RIDES (getAttribute returns null — NEVER fabricated — traced). The Rust port share_dialog.rs serialize_signature (:695).",
+ "facts": {},
+ "call": {
+  "has_signature": true,
+  "svg": 4,
+  "d_attributes": [
+   null,
+   ""
+  ],
+  "view_box": "0 0 5 5"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_path_attributes:4"
+  ]
+ }
+}

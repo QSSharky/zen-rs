@@ -1,0 +1,18 @@
+{
+ "scenario": "share_dialog_draw_signature_empty_paths",
+ "port": "share_dialog_draw_signature",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostReceiveDialog.mjs:103-117 (Q0419 — the ReceiveDialog port riding the share_dialog import-path affinity (the Q0418/Q0420 precedent); the «viewBox» attribute FIRST (the null coercion: the DOM ToString of null → the «null» STRING — traced); the per-path SIX-leg block in source order (the empty-paths class → the viewBox leg ONLY — traced); the path handles ride 7, 8, ... The Rust port share_dialog.rs draw_signature (:962).",
+ "facts": {},
+ "call": {
+  "svg": 4,
+  "view_box": "0 0 5 5",
+  "paths": []
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_attribute:4:viewBox:0 0 5 5"
+  ]
+ }
+}

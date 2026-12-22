@@ -1,0 +1,18 @@
+{
+ "scenario": "share_dialog_reset_signature_guard",
+ "port": "share_dialog_reset_signature",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:436-455 (Q0439 — the GUARD (SILENT); the length leg COMPOSES the real Q0440 (NO internal legs); the TWO CSS literals VERBATIM; the offset NEGATION rides the RUST to_string model («-0» for the zero length — the JS String(-0) = «0» divergence RECORDED, NOT fixed — traced); the removing-flag write BEFORE the setTimeout; the deferred callback SEVEN legs (the wire runs the closure — the host model). The Rust port share_dialog.rs reset_signature (:886).",
+ "facts": {},
+ "call": {
+  "is_removing_signature": true,
+  "svg": 3,
+  "lengths": [
+   4
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

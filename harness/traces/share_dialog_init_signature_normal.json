@@ -1,0 +1,24 @@
+{
+ "scenario": "share_dialog_init_signature_normal",
+ "port": "share_dialog_init_signature",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:369-378 (Q0434 — the THREE registrations (mouseup rides DOC; mousedown/mousemove ride SVG); the rAF schedule leg PRECEDES the callback body (the wire runs the closure — the host model); the viewBox template «0 0 w h» VERBATIM. The Rust port share_dialog.rs init_signature (:594).",
+ "facts": {},
+ "call": {
+  "svg": 3,
+  "doc": 9,
+  "rect_width": 300.5,
+  "rect_height": 100.25
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "add_doc_mouseup_listener:9:mouseup",
+   "add_svg_mouse_listener:3:mousedown",
+   "add_svg_mouse_listener:3:mousemove",
+   "request_animation_frame",
+   "get_bounding_client_rect:3",
+   "set_viewbox_attribute:3:0 0 300.5 100.25"
+  ]
+ }
+}

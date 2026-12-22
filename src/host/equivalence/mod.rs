@@ -271,7 +271,12 @@ use wirings::{
     wire_search_on_list_scrolled_to_end, wire_search_on_search_changed,
     wire_search_placeholder_l10n_id, wire_search_render_filter_option, wire_search_render_footer,
     wire_search_render_items, wire_search_render_panel, wire_search_render_top_button,
-    wire_search_toggle_filter, wire_search_when_filter_group,
+    wire_search_toggle_filter, wire_search_when_filter_group, wire_share_dialog_build_smooth_path,
+    wire_share_dialog_distance, wire_share_dialog_draw_signature,
+    wire_share_dialog_get_signature_length, wire_share_dialog_init_signature,
+    wire_share_dialog_mouse_to_signature_coords, wire_share_dialog_reset_signature,
+    wire_share_dialog_serialize_signature, wire_share_dialog_signature_mouse_down,
+    wire_share_dialog_signature_mouse_move, wire_share_dialog_signature_mouse_up,
     wire_space_routing_cancel_draft_timer, wire_space_routing_close_form,
     wire_space_routing_draft_is_valid, wire_space_routing_edit_route, wire_space_routing_on_escape,
     wire_space_routing_on_search_changed, wire_space_routing_remove_route,
@@ -1126,6 +1131,19 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         }
         "boosts_manager_write_boost_css" => wire_boosts_manager_write_boost_css(spec),
         "boosts_manager_write_to_disk" => wire_boosts_manager_write_to_disk(spec),
+        "share_dialog_build_smooth_path" => wire_share_dialog_build_smooth_path(spec),
+        "share_dialog_distance" => wire_share_dialog_distance(spec),
+        "share_dialog_draw_signature" => wire_share_dialog_draw_signature(spec),
+        "share_dialog_get_signature_length" => wire_share_dialog_get_signature_length(spec),
+        "share_dialog_init_signature" => wire_share_dialog_init_signature(spec),
+        "share_dialog_mouse_to_signature_coords" => {
+            wire_share_dialog_mouse_to_signature_coords(spec)
+        }
+        "share_dialog_reset_signature" => wire_share_dialog_reset_signature(spec),
+        "share_dialog_serialize_signature" => wire_share_dialog_serialize_signature(spec),
+        "share_dialog_signature_mouse_down" => wire_share_dialog_signature_mouse_down(spec),
+        "share_dialog_signature_mouse_move" => wire_share_dialog_signature_mouse_move(spec),
+        "share_dialog_signature_mouse_up" => wire_share_dialog_signature_mouse_up(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

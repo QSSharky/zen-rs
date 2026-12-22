@@ -1,0 +1,28 @@
+{
+ "scenario": "share_dialog_signature_mouse_move_removing",
+ "port": "share_dialog_signature_mouse_move",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:421-434 (Q0438 — the disjunctive guard (null path OR removing — SILENT); the INNER guard: no last OR distance > 2 STRICT (the == 2 threshold boundary → NO push — traced); the distance + build_smooth_path legs ride the DONE ports DIRECT (same-module composition — NO legs from them). The Rust port share_dialog.rs signature_mouse_move (:819).",
+ "facts": {},
+ "call": {
+  "current_signature_path": 7,
+  "is_removing_signature": true,
+  "points": [
+   [
+    0,
+    0
+   ]
+  ],
+  "client_x": 10,
+  "client_y": 20,
+  "rect_left": 0,
+  "rect_top": 0,
+  "rect_width": 100,
+  "rect_height": 100,
+  "view_box": "0 0 100 100"
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

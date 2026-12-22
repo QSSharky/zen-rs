@@ -1,0 +1,26 @@
+{
+ "scenario": "share_dialog_mouse_to_signature_coords_exponent",
+ "port": "share_dialog_mouse_to_signature_coords",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:483-494 (Q0443 — the viewBox DESTRUCTURING QUIRK: [, , width, height] SKIPS parts 0/1 — the parse legs witness WHICH parts the port parses; a MISSING part rides NO parse leg (the Rust unwrap_or(NAN) — the JS parseFloat(undefined) = NaN class); the parse_part seam rides the parseFloat semantics (leading-numeric prefix); the non-finite RESULT class (NaN/Infinity coordinates — the zero rect width / the short viewBox) stays UNTRACEABLE — witnessed as probe self-checks. The Rust port share_dialog.rs mouse_to_signature_coords (:283).",
+ "facts": {},
+ "call": {
+  "client_x": 500,
+  "client_y": 500,
+  "rect_left": 0,
+  "rect_top": 0,
+  "rect_width": 1000,
+  "rect_height": 1000,
+  "view_box": "0 0 1e3 1e3"
+ },
+ "expected": {
+  "result": [
+   500,
+   500
+  ],
+  "legs": [
+   "parse:1e3",
+   "parse:1e3"
+  ]
+ }
+}

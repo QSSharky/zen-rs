@@ -19,6 +19,7 @@ mod glance;
 mod library;
 mod library_sections;
 mod search;
+mod share_dialog;
 mod spaces;
 mod sync;
 mod sync_applier;
@@ -219,6 +220,14 @@ pub(super) use search::{
     wire_search_placeholder_l10n_id, wire_search_render_filter_option, wire_search_render_footer,
     wire_search_render_items, wire_search_render_panel, wire_search_render_top_button,
     wire_search_toggle_filter, wire_search_when_filter_group,
+};
+pub(super) use share_dialog::{
+    wire_share_dialog_build_smooth_path, wire_share_dialog_distance,
+    wire_share_dialog_draw_signature, wire_share_dialog_get_signature_length,
+    wire_share_dialog_init_signature, wire_share_dialog_mouse_to_signature_coords,
+    wire_share_dialog_reset_signature, wire_share_dialog_serialize_signature,
+    wire_share_dialog_signature_mouse_down, wire_share_dialog_signature_mouse_move,
+    wire_share_dialog_signature_mouse_up,
 };
 pub(super) use spaces::{
     wire_add_swipe_after_swipe_action, wire_add_swipe_destroy_element, wire_add_swipe_ease_in_out,

@@ -1,0 +1,18 @@
+{
+ "scenario": "share_dialog_signature_mouse_up_empty_state",
+ "port": "share_dialog_signature_mouse_up",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:416-419 (Q0437 — the UNCONDITIONAL state reset; the wire renders the POST-state legs (the B251 written-state convention). NOTE: the Rust doc-comment Q-tag at the port says «Q0436» — the QUEUE canon (Q0437) rules; the doc typo RECORDED, NOT fixed (the lib structure frozen). The Rust port share_dialog.rs signature_mouse_up (:203).",
+ "facts": {},
+ "call": {
+  "current_signature_path": null,
+  "points_count": 0
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "current_signature_path:null",
+   "points:0"
+  ]
+ }
+}

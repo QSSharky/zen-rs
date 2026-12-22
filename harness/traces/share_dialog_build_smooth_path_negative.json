@@ -1,0 +1,23 @@
+{
+ "scenario": "share_dialog_build_smooth_path_negative",
+ "port": "share_dialog_build_smooth_path",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:465-477 (Q0441 — the M head + the Q-midpoint loop + the L tail; the SINGLE-point guard: `points.length < 2` returns the M head ALONE — the Rust rest.last() guard AGREES (the probe lesson: the mirror once rode an unconditional tail; the hand expectation caught it); the EMPTY input: the JS dereference THROWS — the Rust carries the ERROR CHANNEL (None → result null); the non-finite coordinate class rides the MARKER facts and stays UNTRACEABLE. The Rust port share_dialog.rs build_smooth_path (:150).",
+ "facts": {},
+ "call": {
+  "points": [
+   [
+    -1.5,
+    -2.5
+   ],
+   [
+    -3,
+    -4
+   ]
+  ]
+ },
+ "expected": {
+  "result": "M-1.5 -2.5 L-3 -4",
+  "legs": []
+ }
+}

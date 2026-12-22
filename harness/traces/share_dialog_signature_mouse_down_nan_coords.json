@@ -1,0 +1,33 @@
+{
+ "scenario": "share_dialog_signature_mouse_down_nan_coords",
+ "port": "share_dialog_signature_mouse_down",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:398-414 (Q0436 — the guard FIRST (SILENT); the coords seam COMPOSES the real Q0443 port (NO parse legs — the in-family composition); the SIX-leg path block in source order; the path handle rides 7 (the create seam convention); the NaN-coords class rides the MARKER facts (the zero rect width — the result legs carry the RUST Display «NaN»). The Rust port share_dialog.rs signature_mouse_down (:757).",
+ "facts": {},
+ "call": {
+  "is_removing_signature": false,
+  "svg": 6,
+  "client_x": 10,
+  "client_y": 10,
+  "rect_left": 10,
+  "rect_top": 10,
+  "rect_width": 0,
+  "rect_height": 100,
+  "view_box": "0 0 100 100"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_points:NaN:0",
+   "create_element_ns:http://www.w3.org/2000/svg:path",
+   "set_attribute:7:d:MNaN 0",
+   "set_attribute:7:fill:none",
+   "set_attribute:7:stroke-linecap:round",
+   "set_attribute:7:stroke-linejoin:round",
+   "append_child:6:7",
+   "set_current_signature_path:7",
+   "set_has_signature:true",
+   "update_pane_button_style"
+  ]
+ }
+}

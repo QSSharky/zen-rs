@@ -1,0 +1,19 @@
+{
+ "scenario": "share_dialog_get_signature_length_round_tie",
+ "port": "share_dialog_get_signature_length",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:457-463 (Q0440 — the fold SEED 0 (the negatives clamped by the js_max seed — traced); the NaN-poisoning max (the NaN length class stays UNTRACEABLE); the js_round tail — ties round UP (the 2.5 → 3 and 1.5 → 2 forms traced). The get_total_length legs witness the NodeList order. The Rust port share_dialog.rs get_signature_length (:556).",
+ "facts": {},
+ "call": {
+  "path_count": 1,
+  "lengths": [
+   2.5
+  ]
+ },
+ "expected": {
+  "result": 3,
+  "legs": [
+   "get_total_length:0"
+  ]
+ }
+}

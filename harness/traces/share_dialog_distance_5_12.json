@@ -1,0 +1,21 @@
+{
+ "scenario": "share_dialog_distance_5_12",
+ "port": "share_dialog_distance",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:479-481 (Q0442 — the Euclidean norm: Math.hypot(a.x - b.x, a.y - b.y); the IEEE hypot identical in Rust — the host-divergence class recorded, NOT traced; the NaN-coordinate class rides the MARKER facts («nan») and stays UNTRACEABLE (the NaN result cannot ride the trace format). The Rust port share_dialog.rs distance (:143).",
+ "facts": {},
+ "call": {
+  "a": [
+   1,
+   2
+  ],
+  "b": [
+   6,
+   14
+  ]
+ },
+ "expected": {
+  "result": 13,
+  "legs": []
+ }
+}
