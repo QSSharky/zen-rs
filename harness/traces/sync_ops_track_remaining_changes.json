@@ -1,0 +1,11 @@
+{
+  "scenario": "sync_ops_track_remaining_changes",
+  "port": "sync_ops_track_remaining_changes",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:176 (Q2914 — trackRemainingChanges: the empty override on the ENGINE class (the port comment names the Tracker — the queue row :176 is the engine row; the empty contract is identical). The disposition enum (SyncTrackerOpDisposition::NoBehavior) — the wire rides the Debug form (RECORDED). VOID in JS.",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": "NoBehavior"
+  }
+}

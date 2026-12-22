@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_ops_record_obj_handle",
+  "port": "sync_ops_record_obj",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:136-138 (Q2908 — _recordObj: the same class-reference contract (the module-level ZenSpacesSyncRecord reference). The Rust port record_obj(). PURE — the zero-leg form.",
+  "facts": {},
+  "call": {
+    "handle": 44
+  },
+  "expected": {
+    "result": 44
+  }
+}

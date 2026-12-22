@@ -1,0 +1,22 @@
+{
+  "scenario": "sync_ops_reconcile_empty_string",
+  "port": "sync_ops_reconcile",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:158-174 (Q2913 — _reconcile: the body removes the accepted record id from the base _modified outgoing set (the design comment :159-172: the base reconciliation would wrongly drop incoming changes whose id is also in the local changed set; an accepted id must leave the outgoing set so a later upload cannot overwrite the accepted record with stale pre-apply state) and answers the VERBATIM true. The carrier: item_id ONLY (the body reads .id — the host maps the item). The _modified set rides as the host-extracted HashSet (JS Set semantics — an ABSENT id is a delete no-op); the EMPTY-STRING id is a REGULAR key (NO falsy guard). The written-state convention: the port CONSUMES the input set and returns the NEW state + verdict (the JS in-place mutation is host-applied). The wire rides the object form {modified, verdict} with the set SORTED (the HashSet serialization order is random — RECORDED).",
+  "facts": {},
+  "call": {
+    "modified": [
+      "",
+      "a"
+    ],
+    "item_id": ""
+  },
+  "expected": {
+    "result": {
+      "modified": [
+        "a"
+      ],
+      "verdict": true
+    }
+  }
+}

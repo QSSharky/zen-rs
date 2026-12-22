@@ -1,0 +1,14 @@
+{
+  "scenario": "sync_ops_change_item_id",
+  "port": "sync_ops_change_item_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:74 (Q2900 — changeItemID: the empty override (the base class passes the old/new ids — the override reads nothing; the Rust signature carries the args as discarded — recorded). The disposition enum (SyncStoreOpDisposition::Ignored) records the accepted-and-discarded call; the wire rides the Debug form (no serde derive on the enum — the convention RECORDED). VOID in JS — the disposition is the observable.",
+  "facts": {},
+  "call": {
+    "id": "t1",
+    "new_id": "t2"
+  },
+  "expected": {
+    "result": "Ignored"
+  }
+}

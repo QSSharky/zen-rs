@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_ops_store_obj_handle",
+  "port": "sync_ops_store_obj",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:128-130 (Q2906 — _storeObj: the getter returns the module-level ZenSpacesSyncStore class reference VERBATIM; the clean-room model (the package decision 4, 2026-12-18): the host conducts the class reference as an opaque u64 handle (the injected-value precedent); the port rides it back unchanged (the port fabricates NO class value). The Rust port engine_ops.rs store_obj(handle). PURE — the zero-leg form.",
+  "facts": {},
+  "call": {
+    "handle": 42
+  },
+  "expected": {
+    "result": 42
+  }
+}

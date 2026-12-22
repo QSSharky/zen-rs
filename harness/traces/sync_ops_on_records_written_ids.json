@@ -1,0 +1,19 @@
+{
+  "scenario": "sync_ops_on_records_written_ids",
+  "port": "sync_ops_on_records_written",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:178-180 (Q2915 — _onRecordsWritten: ONE delegation leg — the succeeded array flows VERBATIM into the model markUploaded; NO return value (the JS call has no .then — the seam carries none, the B228 lesson). The seam carries the signature mirror (mark_uploaded takes Vec<String> by value). The wire injects a RECORDER closure — the model mark_uploaded method itself is the b97 deadlock port and is NOT called (the seam is lock-free). VOID + the recorded-argument leg.",
+  "facts": {},
+  "call": {
+    "succeeded": [
+      "builtin-1",
+      "builtin-2"
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "succeeded:builtin-1,builtin-2"
+    ]
+  }
+}

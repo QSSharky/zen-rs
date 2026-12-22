@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_ops_tracker_obj_handle",
+  "port": "sync_ops_tracker_obj",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:132-134 (Q2907 — _trackerObj: the same class-reference contract as Q2906 (the module-level ZenSpacesSyncTracker reference). The Rust port tracker_obj(). PURE — the zero-leg form.",
+  "facts": {},
+  "call": {
+    "handle": 43
+  },
+  "expected": {
+    "result": 43
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "scenario": "sync_ops_observe_other_no_pending",
+  "port": "sync_ops_observe",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:105-120 (Q2905 — observe: the early-return guard on the host-extracted ignoreAll read (:106-108); the topic-STRICT invalidate leg (!== case-sensitive — the Rust port compares against the VERBATIM SIDEBAR_COLLECTED_TOPIC constant; the invalidate fires BEFORE the try — the throw path keeps it); the try/catch pending leg (hasPendingChanges Err routes to the error log WITHOUT the score bump; the score += SCORE_INCREMENT_XLARGE accumulates — the score member is the caller-owned external-base field). The subject parameter is DEAD (never read — recorded, not fixed). SEAMS: score (the &mut f64), score_increment (the EXTERNAL services-sync constant — the value is not in the repo, host-resolved; the cells inject the test value), sync_log (the syncDebug gate rides host-side inside the seam; the message template VERBATIM with the topic interpolation), log_error (the caught object rides host-side — the message VERBATIM). The 8-argument fan-out. VOID + the legs (invalidate count / sync_log / log_error / score).",
+  "facts": {},
+  "call": {
+    "ignore_all": false,
+    "topic": "contextual-identity-updated",
+    "score": 0,
+    "score_increment": 100,
+    "pending": "ok-false"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "invalidate:1",
+      "score:0"
+    ]
+  }
+}

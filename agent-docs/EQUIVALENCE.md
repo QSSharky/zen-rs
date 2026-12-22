@@ -3151,6 +3151,71 @@ applier Q2917/Q2918/Q2939/Q2940 (4) + projection-
 пустые коллекции — записано); push (Q2960) — closure без
 Rust-зеркала (записано).
 
+## Срез 73 (INTEGRATION-99): семья ZenSpacesSync слайс 8 — ops-кластер движка ZenSpacesSync (Q2900-Q2915 минус отложенные строки)
+
+Восьмой слайс семьи ZenSpacesSync: кластер ops-переопределений
+классов store/tracker/engine (ZenSpacesSync.sys.mjs :42-181;
+Rust-порты — engine_ops.rs / tracker_ops.rs / store_ops.rs).
+ЯЧЕЙКИ — двадцать четыре на четырнадцать портов: три
+VERBATIM-константы (version / syncPriority /
+allowSkippedRecord), три class-handle passthrough (_storeObj /
+_trackerObj / _recordObj — host-conducted opaque u64 модель),
+аксессоры трекера ignoreAll (getter identity-чтение + setter
+VOID + мутационная нога), две disposition-формы
+(changeItemID / trackRemainingChanges — пустые
+переопределения; enum едет Debug-формой — serde-derive на enum
+нет, конвенция записана), reconcile (алгебра множеств +
+VERBATIM true), два seam-делегата (getChangedIDs /
+_onRecordsWritten — recorder-замыкания; метод модели
+mark_uploaded — дедлок-порт b97, НЕ вызывается), observe
+(seam-fanout из восьми аргументов с RefCell-ногами).
+
+Форма ног: set_ignore_all — мутационная нога (флаг читается
+обратно после записи); on_records_written — нога записанного
+аргумента (succeeded-список); observe — четыре ноги
+(invalidate-счётчик / sync_log / log_error / score).
+Остальные одиннадцать портов — zero-leg форма (константы,
+handle-возврат, identity-чтение, disposition-строки,
+reconcile-объект, seam-карта).
+
+reconcile: пустой строковый id — ОБЫЧНЫЙ ключ (falsy-guard в
+теле нет — Set.delete("") удаляет присутствующий пустой
+ключ); множество едет отсортированным (порядок сериализации
+HashSet недетерминирован — записано); порт ПОТРЕБЛЯЕТ входное
+множество и возвращает НОВОЕ состояние + verdict (in-place
+мутация JS host-применяется). observe: subject-параметр
+МЁРТВЫЙ (никогда не читается — записано, не чинится);
+invalidate срабатывает ДО try (throw-путь сохраняет её);
+score += накапливает; SCORE_INCREMENT_XLARGE — ВНЕШНЯЯ
+services-sync константа (host-resolved, значение не в
+репозитории; ячейки инъектируют тестовое значение); сообщение
+log_error VERBATIM.
+
+Отложено с записью: mod.rs async store-стабы Q2895/Q2897/
+Q2898/Q2899 (в харнессе async-прецедента нет; тела стабов
+дивергируют от верного JS — println! побочные эффекты,
+get_all_ids форма ids-vs-map); Q2896 itemExists — коллизия
+канонического имени (строка NOT_STARTED); Q2903 onStart /
+Q2904 onStop — Rust-порта нет (Services.obs host-extract —
+отсутствие записано).
+
+Покрытие семьи: 41 из 55 DONE-портов замкнуты ячейками
+(27 слайсов 1-7 + 14 слайса 8); Q2980 записан и исключён
+(дедлок, b97); остаток — applier-кластер 4 (Q2917/Q2918/
+Q2939/Q2940), projection-внутренности private 10 (недостижимы
+напрямую — только через projections(), записано), 4 async-
+стаба (отложены, записано).
+
+Оригиналы сверены (оракул-роль, read-only): :42-181 (тела
+переопределений store/tracker/engine-классов); свидетели:
+проба b99 (JS-сторона 24/24; ожидаемые значения перестроены
+независимым python-кодом генератора — сверка против пробы).
+Запись сцен — hand-fixture.
+
+Observable: константы / handle / identity / disposition —
+result; reconcile — объект {modified, verdict}; set_ignore_all
+/ on_records_written / observe — legs + Null.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -4400,6 +4465,30 @@ Rust-зеркала (записано).
 | sync_model_tab_identity_pinned_frozen | sync_model_tab_identity | hand-fixture | match |
 | sync_model_tab_identity_remote_icon_dropped | sync_model_tab_identity | hand-fixture | match |
 | sync_model_tab_identity_static_icon | sync_model_tab_identity | hand-fixture | match |
+| sync_ops_allow_skipped_record | sync_ops_allow_skipped_record | hand-fixture | match |
+| sync_ops_change_item_id | sync_ops_change_item_id | hand-fixture | match |
+| sync_ops_get_changed_ids_empty | sync_ops_get_changed_ids | hand-fixture | match |
+| sync_ops_get_changed_ids_entries | sync_ops_get_changed_ids | hand-fixture | match |
+| sync_ops_ignore_all_false | sync_ops_ignore_all | hand-fixture | match |
+| sync_ops_ignore_all_true | sync_ops_ignore_all | hand-fixture | match |
+| sync_ops_observe_error | sync_ops_observe | hand-fixture | match |
+| sync_ops_observe_ignore_all | sync_ops_observe | hand-fixture | match |
+| sync_ops_observe_other_no_pending | sync_ops_observe | hand-fixture | match |
+| sync_ops_observe_other_pending | sync_ops_observe | hand-fixture | match |
+| sync_ops_observe_sidebar_pending | sync_ops_observe | hand-fixture | match |
+| sync_ops_on_records_written_empty | sync_ops_on_records_written | hand-fixture | match |
+| sync_ops_on_records_written_ids | sync_ops_on_records_written | hand-fixture | match |
+| sync_ops_reconcile_absent | sync_ops_reconcile | hand-fixture | match |
+| sync_ops_reconcile_empty_string | sync_ops_reconcile | hand-fixture | match |
+| sync_ops_reconcile_present | sync_ops_reconcile | hand-fixture | match |
+| sync_ops_record_obj_handle | sync_ops_record_obj | hand-fixture | match |
+| sync_ops_set_ignore_all_false | sync_ops_set_ignore_all | hand-fixture | match |
+| sync_ops_set_ignore_all_true | sync_ops_set_ignore_all | hand-fixture | match |
+| sync_ops_store_obj_handle | sync_ops_store_obj | hand-fixture | match |
+| sync_ops_sync_priority_constant | sync_ops_sync_priority | hand-fixture | match |
+| sync_ops_track_remaining_changes | sync_ops_track_remaining_changes | hand-fixture | match |
+| sync_ops_tracker_obj_handle | sync_ops_tracker_obj | hand-fixture | match |
+| sync_ops_version_constant | sync_ops_version | hand-fixture | match |
 | toggle_tab_hidden_fixup | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_guard | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_hide | toggle_tab_hidden | hand-fixture | match |
@@ -4530,4 +4619,4 @@ Rust-зеркала (записано).
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1376; divergence 0; unsupported 0; total 1376
+summary: match 1400; divergence 0; unsupported 0; total 1400

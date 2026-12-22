@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_ops_ignore_all_false",
+  "port": "sync_ops_ignore_all",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:85-87 (Q2901 — the ignoreAll getter: the identity read of the tracker's own _ignoreAll field (the class-field initial false at :83). The score member of the same this belongs to the EXTERNAL services-sync Tracker base class (host-extract). The Rust port tracker_ops.rs ignore_all. PURE — the zero-leg form.",
+  "facts": {},
+  "call": {
+    "ignore_all": false
+  },
+  "expected": {
+    "result": false
+  }
+}

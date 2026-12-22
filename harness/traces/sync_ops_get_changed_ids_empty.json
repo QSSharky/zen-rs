@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_ops_get_changed_ids_empty",
+  "port": "sync_ops_get_changed_ids",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:154-156 (Q2912 — getChangedIDs: ONE delegation leg — the model computeChangedIDs result flows VERBATIM through the port (the body carries NO await — the async Promise wrapper is host-side, the B224 sync-port convention). The seam mirrors the model signature (HashMap<String, u64>). NAME-COLLISION NOTE: the canonical get_changed_ids ALSO names the queue row Q2591 (a different body — DB query); attribution by the test-citation :154 + sim-winner. PURE — the zero-leg form (the injected seam map).",
+  "facts": {},
+  "call": {
+    "changed": {}
+  },
+  "expected": {
+    "result": {}
+  }
+}

@@ -666,6 +666,27 @@ fn recorded_traces_all_match() {
     // the cells (data is PRIVATE on the Rust side —
     // RECORDED); the Uuid branch of guidForContextId
     // throws (the cells avoid it).
+    // INTEGRATION-99 slice 8 (2026-12-22): the
+    // ZenSpacesSync engine-ops cluster — 14 ports (the
+    // VERBATIM constants version/syncPriority/
+    // allowSkippedRecord; the class-handle passthroughs
+    // _storeObj/_trackerObj/_recordObj — the host-conducted
+    // opaque u64 model; the tracker accessors ignoreAll
+    // getter/setter — the setter VOID + the mutation leg;
+    // the reconcile set algebra — the empty-string id is a
+    // REGULAR key; the disposition enums ride the Debug
+    // form — RECORDED; the seam delegates getChangedIDs /
+    // _onRecordsWritten — the recorder closures, the model
+    // deadlock port NOT called; the observer observe — the
+    // 8-argument seam fan-out with the RefCell legs, the
+    // subject param DEAD). The mod.rs async store stubs
+    // (Q2895-Q2899) DEFERRED (no async precedent in the
+    // harness; the stub bodies diverge — println! side
+    // effects, get_all_ids shape ids-vs-map); onStart /
+    // onStop (Q2903/Q2904) have NO Rust port (Services.obs
+    // host-extract — the absence recorded);
+    // SCORE_INCREMENT_XLARGE host-resolved (the cells
+    // inject the test value).
     // and the port mirrors) +
     // the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
@@ -690,8 +711,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1376,
-        "the recorded slice covers one thousand three hundred seventy-six scenarios"
+        1400,
+        "the recorded slice covers one thousand four hundred scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -714,7 +735,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1376; divergence 0; unsupported 0; total 1376"),
+        report.contains("summary: match 1400; divergence 0; unsupported 0; total 1400"),
         "the summary counts: {report}"
     );
     for spec in &specs {

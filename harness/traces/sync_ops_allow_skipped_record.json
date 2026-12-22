@@ -1,0 +1,11 @@
+{
+  "scenario": "sync_ops_allow_skipped_record",
+  "port": "sync_ops_allow_skipped_record",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:148-152 (Q2911 — allowSkippedRecord: the VERBATIM constant true; the design rationale (the JS comment): a record that persistently fails to upload is skipped; the snapshot diff retries it on every following sync anyway. The Rust port allow_skipped_record(). PURE — the zero-leg form.",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": true
+  }
+}

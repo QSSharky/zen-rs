@@ -1,0 +1,16 @@
+{
+  "scenario": "sync_ops_set_ignore_all_true",
+  "port": "sync_ops_set_ignore_all",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:89-91 (Q2902 — the ignoreAll setter: the identity write of _ignoreAll; the setter returns undefined — the Rust unit. The queue row stays NOT_STARTED (the canonical name ignore_all is taken by the getter head — the B303/B325 conservative default; the port stays in code with tests). The Rust port set_ignore_all. VOID + the observable mutation leg (the wire reads the field back).",
+  "facts": {},
+  "call": {
+    "value": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "ignore_all:true"
+    ]
+  }
+}

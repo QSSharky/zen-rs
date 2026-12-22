@@ -19,6 +19,7 @@ mod library_sections;
 mod search;
 mod spaces;
 mod sync;
+mod sync_ops;
 mod widget;
 
 pub(super) use folders::{
@@ -228,6 +229,13 @@ pub(super) use sync::{
     wire_sync_model_register_container_guid, wire_sync_model_sidebar_ready,
     wire_sync_model_sorted_clone, wire_sync_model_sync_log, wire_sync_model_syncable_icon_url,
     wire_sync_model_tab_identity,
+};
+pub(super) use sync_ops::{
+    wire_sync_ops_allow_skipped_record, wire_sync_ops_change_item_id,
+    wire_sync_ops_get_changed_ids, wire_sync_ops_ignore_all, wire_sync_ops_observe,
+    wire_sync_ops_on_records_written, wire_sync_ops_reconcile, wire_sync_ops_record_obj,
+    wire_sync_ops_set_ignore_all, wire_sync_ops_store_obj, wire_sync_ops_sync_priority,
+    wire_sync_ops_track_remaining_changes, wire_sync_ops_tracker_obj, wire_sync_ops_version,
 };
 pub(super) use widget::{
     wire_widget_attach_library, wire_widget_badge_download, wire_widget_cancel_download,

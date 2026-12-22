@@ -1,0 +1,11 @@
+{
+  "scenario": "sync_ops_sync_priority_constant",
+  "port": "sync_ops_sync_priority",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:144-146 (Q2910 — syncPriority: the VERBATIM constant 8; the same base-contract note. The Rust port sync_priority(). PURE — the zero-leg form.",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": 8
+  }
+}

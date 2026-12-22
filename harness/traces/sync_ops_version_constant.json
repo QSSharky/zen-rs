@@ -1,0 +1,11 @@
+{
+  "scenario": "sync_ops_version_constant",
+  "port": "sync_ops_version",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSync.sys.mjs:140-142 (Q2909 — version: the VERBATIM constant 3; the ambient SyncEngine base contract consumes it host-side. The Rust port engine_ops.rs version() rides the literal unchanged (the b231 probe P1 witnesses). PURE — the zero-leg form.",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": 3
+  }
+}
