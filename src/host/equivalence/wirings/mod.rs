@@ -24,6 +24,7 @@ mod parent_ops;
 mod search;
 mod selector_ops;
 mod share_dialog;
+mod space_element;
 mod spaces;
 mod sync;
 mod sync_applier;
@@ -280,6 +281,16 @@ pub(super) use share_dialog::{
     wire_share_dialog_serialize_signature, wire_share_dialog_set_screenshot_hidden,
     wire_share_dialog_signature_mouse_down, wire_share_dialog_signature_mouse_move,
     wire_share_dialog_signature_mouse_up, wire_share_dialog_update_pane_button_style,
+};
+pub(super) use space_element::{
+    wire_space_element_active, wire_space_element_add_event_listener,
+    wire_space_element_dispatch_event_from_scrollbox, wire_space_element_follow_own_overflow,
+    wire_space_element_handle_event, wire_space_element_has_collapsed_pinned_tabs,
+    wire_space_element_has_pinned_tabs, wire_space_element_inherited_attributes,
+    wire_space_element_move_tab_to_button_markup, wire_space_element_new_tab_button,
+    wire_space_element_overflows, wire_space_element_scroll_to_tab_button,
+    wire_space_element_set_active, wire_space_element_tab_pin_callback,
+    wire_space_element_update_overflow, wire_space_element_workspace_uuid,
 };
 pub(super) use spaces::{
     wire_add_swipe_after_swipe_action, wire_add_swipe_destroy_element, wire_add_swipe_ease_in_out,

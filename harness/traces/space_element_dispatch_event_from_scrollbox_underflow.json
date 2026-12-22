@@ -1,0 +1,16 @@
+{
+  "scenario": "space_element_dispatch_event_from_scrollbox_underflow",
+  "port": "space_element_dispatch_event_from_scrollbox",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:368-370 (Q2536 — #dispatchEventFromScrollbox: the scrollbox CustomEvent dispatch (the EMPTY options object — the {} quirk pinned as the trailing :true)). The Rust port spaces/space_element.rs dispatch_event_from_scrollbox (:235).",
+  "facts": {},
+  "call": {
+    "event_type": "underflow"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "dispatch_custom_event:underflow:true"
+    ]
+  }
+}

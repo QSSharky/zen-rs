@@ -1,0 +1,17 @@
+{
+  "scenario": "space_element_follow_own_overflow_same_target",
+  "port": "space_element_follow_own_overflow",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:451-455 (Q2547 — followOwnOverflow: the overflow listener (the STRICT target-identity guard event.target === this.scrollbox wrapping follow)). The Rust port spaces/space_element.rs follow_own_overflow (:302).",
+  "facts": {},
+  "call": {
+    "event_target": 101,
+    "scrollbox": 101
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "follow"
+    ]
+  }
+}

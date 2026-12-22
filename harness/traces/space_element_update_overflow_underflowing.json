@@ -1,0 +1,17 @@
+{
+  "scenario": "space_element_update_overflow_underflowing",
+  "port": "space_element_update_overflow",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:357-366 (Q2535 — #updateOverflow: the overflow-state notifier (the MISSING-scrollbox guard — ZERO legs; the branch leg overflow/underflow)). The Rust port spaces/space_element.rs update_overflow (:201).",
+  "facts": {},
+  "call": {
+    "has_scrollbox": true,
+    "overflows": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "dispatch_event:underflow"
+    ]
+  }
+}

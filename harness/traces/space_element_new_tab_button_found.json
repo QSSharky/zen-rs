@@ -1,0 +1,18 @@
+{
+  "scenario": "space_element_new_tab_button_found",
+  "port": "space_element_new_tab_button",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:420-422 (Q2543 — newTabButton: the new-tab button query (the VERBATIM id-selector WITH the hash — «#tabs-newtab-button»)). The Rust port spaces/space_element.rs new_tab_button (:260).",
+  "facts": {},
+  "call": {
+    "query_answers": {
+      "#tabs-newtab-button": 101
+    }
+  },
+  "expected": {
+    "result": 101,
+    "legs": [
+      "query_selector:#tabs-newtab-button"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "space_element_inherited_attributes_typical",
+  "port": "space_element_inherited_attributes",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:120-124 (Q2524 — inheritedAttributes: the VERBATIM attribute-inheritance mapping — ONE entry {'.zen-workspace-tabs-section': 'zen-workspace-id=id'}). The Rust port spaces/space_element.rs inherited_attributes (:151).",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": [
+      [
+        ".zen-workspace-tabs-section",
+        "zen-workspace-id=id"
+      ]
+    ],
+    "legs": []
+  }
+}

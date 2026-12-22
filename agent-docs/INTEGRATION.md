@@ -7662,6 +7662,145 @@ python-реплика охватила все 16 портов; проба и г�
 Следующий шаг — INTEGRATION-120: следующая DONE-семья
 эквивалентности-отчёта (кандидаты — остаток spaces / иные
 DONE-кластеры); очерёдность шага определяет скаут b120.
+
+Слой 4 — семья ZenSpace.mjs слайс 1 (2026-12-23,
+INTEGRATION-120): первый слайс семьи «остаток spaces»
+эквивалентности-отчёта — event-guard/attribute-getter/
+overflow/static-markup кластер workspace-элемента; сверка
+единиц — 19 DONE-строк очереди (все в zen/spaces/space_element.rs:
+Q2523/Q2524/Q2526/Q2527/Q2528/Q2529/Q2530/Q2531/Q2532/Q2533/
+Q2534/Q2535/Q2536/Q2537/Q2538/Q2539/Q2543/Q2544/Q2547), из них
+addEventListener покрывает ЧЕТЫРЕ строки (Q2526/Q2527/Q2528/
+Q2530) одним dispatch-портом — итог шестнадцать портов.
+Родительский источник — ZenSpace.mjs (772 строки; классы
+nsZenCollapsiblePins :12-50 + nsZenWorkspace :52-769). Якоря
+порта: moveTabToButtonMarkup :112-118, inheritedAttributes
+:120-124, addEventListener :185-189/:206-211/:214-219/:329-333
+(четыре site-регистрации), tabPinCallback :317-319, active
+(get) :336-338, active (set) :340-347, hasPinnedTabs :349-351,
+hasCollapsedPinnedTabs :353-355, #updateOverflow :357-366,
+#dispatchEventFromScrollbox :368-370, overflows :372-374,
+handleEvent :376-380, workspaceUuid :382-384, newTabButton
+:420-422, #scrollToTabButton :424-429, followOwnOverflow
+:451-455. Очередь в хвосте (NOT_STARTED, слой 5; отложенные
+вопросы B128) осталась целой: Q2519/Q2520/Q2525/Q2546. Ячеек —
+тридцать девять: move_tab_to_button_markup x1 (чистая
+константа — VERBATIM-шаблон 232 символа, ноль ног),
+inherited_attributes x1 (чистая константа — одна пара
+{".zen-workspace-tabs-section": "zen-workspace-id=id"}, ноль
+ног), add_event_listener x9 (name_dblclick pinned/unpinned;
+icon_dblclick pinned — ранний возврат (None раньше
+stopPropagation) / unpinned; click button=0 pinned/unpinned +
+button=1 pinned — строгий гард кнопки; tabclose pinned/
+unpinned), tab_pin_callback x1 (одна нога check_pins_existence),
+active x2 (наличие/отсутствие атрибута), set_active x2
+(true-нога set_attribute:active:true / false-нога
+remove_attribute:active — и update_overflow-нога на ОБЕИХ
+ветках), has_pinned_tabs x2 + has_collapsed_pinned_tabs x2
+(атрибутные пробы), update_overflow x3 (нет scrollbox — ноль
+ног; overflow; underflow), dispatch_event_from_scrollbox x2
+(overflow/underflow), overflows x2 (true/false), handle_event
+x2 (active — нога делегации; inactive — ноль ног),
+workspace_uuid x2 (типичный id; пустой id — passthrough),
+new_tab_button x2 (нашёл/не нашёл), scroll_to_tab_button x3
+(кэш-hit — ноль ног запроса; nullish-кэш + запрос нашёл;
+nullish-кэш + запрос null — квирк повторного запроса),
+follow_own_overflow x3 (target == scrollbox; foreign target;
+альтернативные хендлы).
+
+Порядок ног слайса: attribute-пробы едут ногой
+has_attribute:{name} — имена VERBATIM и без дефисов («active»,
+«haspinnedtabs», «collapsedpinnedtabs» — написание в ведении
+порта, нога несёт то, что порт реально передал); set_active —
+set_attribute:active:true / remove_attribute:active и ЗАТЕМ
+нога update_overflow (порядок ног пинит unconditional-квирк
+:346); update_overflow — scrollbox-гард (отсутствующий
+scrollbox — ноль ног, ранний возврат :358-360) + branch-нога
+dispatch_event:overflow / dispatch_event:underflow;
+dispatch_event_from_scrollbox — dispatch_custom_event:{type}:true
+(хвостовой TRUE пинит пустой options-объект — запись :369);
+field-reads — read_scrollbox_overflowing / read_element_id
+(конвенция B122 name-after-field); queries — query_selector:
+{selector}, селекторы VERBATIM («#tabs-newtab-button» с
+решёткой, «.zen-workspace-scroll-to-tab» с точкой);
+scroll_to_tab_button — ??=-шорткат на non-nullish кэше (нога
+запроса не едет вовсе), nullish-кэш делает повторный запрос, а
+NULL-результат остаётся nullish (квирк U5a); handle_event —
+delegate_tab_container_event:{event} только под active-гардом
+(inactive-ветка не делегирует ничего); follow_own_overflow —
+нога follow только под строгим target-identity гардом
+(event.target === this.scrollbox); tab_pin_callback — одна нога
+check_pins_existence. Набор фикстур: хендлы 101/202/303;
+событие 9001; ws-id «ws-42» и пустой; button 0/1; шаблон
+232 символа; таблицы ответов запросов.
+
+Каркас wire-фазы: НОВЫЙ файл wirings/space_element.rs
+(шестнадцать wire-функций слайса; хелперы переиспользованы —
+f_u64 / f_bool / f_str / f_opt_u64 / map_of, счётчик
+уникальных имён пополнился ровно на шестнадцать определений:
+2774+16=2790; замер 105.08% (2790/2655) — числитель ушёл
+выше знаменателя (излишек суть хост-хелперы); остаток
+не сдвинулся — 1217 функций (wire-адаптеры остаются
+хост-прослойкой). Блок реэкспорта wirings/mod.rs — все
+шестнадцать имени в одном алфавитном блоке; в use-блоке
+mod.rs шестнадцать новых имён (730+16=746); dispatch-реестр
+пополнился шестнадцатью армам (746 named; прирост сверен
+diff-ом: +16; секция семьи — единый алфавитный блок
+space_element_* после window_sync). Wire-импорты порта:
+шестнадцать функций + три типа (SpaceEventSite/SpaceEventEffect/
+SpaceCustomEvent) из zen::spaces::space_element. f64-дисциплина
+в слайсе не требуется — операнды суть строки, bool и u64-
+хендлы; кодировки результата через Value: чистые константы
+несут ЗНАЧЕНИЕ (markup-шаблон — 232 символа VERBATIM; список
+пар); add_event_listener — VERBATIM-имя rust-варианта
+SpaceEventEffect; void-порты → null; getter-порты → bool /
+строка / Option<u64> (null = отсутствует). Ведущий-# (B171)
+сброшен: #updateOverflow → update_overflow и далее по
+приватным геттерам.
+
+Уроки батча: заход чистый — проба прошла 39/39 с первого
+захода (f64-операндов в слайсе не было вовсе); python-зеркало
+сверено с пробой по всем шестнадцати портам — расхождений
+ноль; cargo check без ошибок; урок doc_lazy_continuation
+применён превентивно — шапочная док-строка, начинающаяся
+с «+ », поймана домашним пре-чеком до clippy (починка:
+слэш-конъюнкция вместо плюса); helper-хелпер opt_u64_json
+инлайнен до записи — имена хелперов переиспользованы,
+cp-счётчик считает уникальные имена (иначе хелпер добавил
+бы ещё +1); quick-гейт PASS с первого прогона — счётчики
+baseline (120/192/2) на месте.
+
+Ячеек — тридцать девять; бин 2409->2448. Целевой прогон —
+2448/2448 match (2/2), 0.48 с. Полный сьёт — 11970/0 при 1432
+бинах; прирост к b119 нулевой: тридцать девять трасс суть
+данные (не тест-функции). Статусы очереди на месте: DONE 1469
+и NOT_STARTED 1364 — флипов ноль; аудит пересобрал очередь,
+md5 0721187b.
+
+Семья ZenSpace.mjs: слайс 1 из трёх закрыт (16 портов из 42;
+19 строк из 45). Впереди слайс 2 (scroll-to-tab + lifecycle
+кластер — шестнадцать портов, включая зеркало collapsible_pins.
+rs класса nsZenCollapsiblePins: group_container/
+group_start_element/toggle) и слайс 3 (paste/gradient/theme —
+десять портов). Хост-дивергенций слайс не принёс — f64-
+операндов здесь не было вовсе (дисциплина строк/bool/u64-
+хендлов).
+
+Цитаты якорей — выше в этой же записи (порядок сохраняется);
+каждый из шестнадцати портов перед wire-фазой разобран
+построчно (оригинал :112-:455 — все тела прочитаны,
+Rust-зеркала сходятся); оракул и дальше работает только на
+чтение. Свидетель b120 — JS-проба (39/39; самопроверка
+ячеек внутри пробы; f64-операндов нет вовсе). Ожидания
+строит генератор трейсов; его python-реплика независима и
+покрыла все 16 портов; проба сошлась с генератором
+(39/39). Поле js_origin есть во всех 39 трассах;
+сцены ручного происхождения (hand-fixture); расхождений
+не записано.
+
+Следующий шаг — INTEGRATION-121: семья ZenSpace.mjs слайс 2
+(scroll-to-tab + lifecycle кластер; очерёдность подтвердит
+скаут b121).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

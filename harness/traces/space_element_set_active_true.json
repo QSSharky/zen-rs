@@ -1,0 +1,17 @@
+{
+  "scenario": "space_element_set_active_true",
+  "port": "space_element_set_active",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:340-347 (Q2532 — active (set): the active-setter (the truthy leg WRITES «active»/«true», the falsy leg REMOVES) + #updateOverflow UNCONDITIONALLY on BOTH legs (the :346 quirk)). The Rust port spaces/space_element.rs set_active (:788).",
+  "facts": {},
+  "call": {
+    "value": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_attribute:active:true",
+      "update_overflow"
+    ]
+  }
+}

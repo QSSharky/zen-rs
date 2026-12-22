@@ -1,0 +1,12 @@
+{
+  "scenario": "space_element_move_tab_to_button_markup_typical",
+  "port": "space_element_move_tab_to_button_markup",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:112-118 (Q2523 — moveTabToButtonMarkup: the VERBATIM static template for the move-tab-to-workspace button — the port owns the string byte-for-byte (232 chars)). The Rust port spaces/space_element.rs move_tab_to_button_markup (:137).",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": "\n      <toolbarbutton class=\"toolbarbutton-1 chromeclass-toolbar-additional zen-workspaces-actions\"\n                     tooltip=\"dynamic-shortcut-tooltip\"\n                     data-l10n-id=\"zen-move-tab-to-workspace-button\" />\n    ",
+    "legs": []
+  }
+}

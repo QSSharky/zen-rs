@@ -4826,6 +4826,98 @@ flush:{browser}. Кодировки результата зафиксирова�
 Empty → {"entries": []}; FlushTabStateOutcome Resolved →
 {"resolved": true}, Flushed(h) → {"flushed": h}; void-порты →
 null; pass-through-порты → значение фикстуры.
+## Срез 93 (INTEGRATION-120): семья ZenSpace.mjs слайс 1 —
+event-guard/attribute-getter/overflow/static-markup кластер
+(16 портов: Q2523 moveTabToButtonMarkup / Q2524
+inheritedAttributes / Q2526+Q2527+Q2528+Q2530 addEventListener —
+ОДИН dispatch-порт на ЧЕТЫРЕ site-регистрации / Q2529
+tabPinCallback / Q2531 active / Q2532 set active / Q2533
+hasPinnedTabs / Q2534 hasCollapsedPinnedTabs / Q2535
+#updateOverflow / Q2536 #dispatchEventFromScrollbox / Q2537
+overflows / Q2538 handleEvent / Q2539 workspaceUuid / Q2543
+newTabButton / Q2544 #scrollToTabButton / Q2547
+followOwnOverflow)
+
+Слайс 1 семьи ZenSpace.mjs («остаток spaces» — 45 DONE-строк
+очереди нарезаны на три слайса по house-паттерну 10-16 портов;
+слайсы 2-3 впереди). Все шестнадцать портов живут в
+zen/spaces/space_element.rs; зеркало collapsible_pins.rs
+(класс nsZenCollapsiblePins: group_container/group_start_element/
+toggle) подключается в слайсе 2. Wire-файл — НОВЫЙ
+wirings/space_element.rs (префикс портов space_element_*; имя =
+главный mirror семьи — прецедент window_sync). Хвост очереди
+(NOT_STARTED, слой 5; отложенные вопросы B128) остался целым:
+Q2519/Q2520/Q2525/Q2546. Ячеек — тридцать девять.
+
+Ячейки слайса (39): move_tab_to_button_markup x1 (pure
+константа — VERBATIM-шаблон 232 символа, 0 ног);
+inherited_attributes x1 (pure константа — одна пара
+{".zen-workspace-tabs-section": "zen-workspace-id=id"}, 0 ног);
+add_event_listener x9 (name_dblclick pinned/unpinned;
+icon_dblclick pinned — EARLY-return QUIRK (None раньше
+stopPropagation) / unpinned; click button=0 pinned/unpinned +
+button=1 pinned — STRICT-гард кнопки; tabclose pinned/unpinned);
+tab_pin_callback x1 (одна нога check_pins_existence); active x2
+(присутствие/отсутствие атрибута); set_active x2 (true-нога
+set_attribute:active:true / false-нога remove_attribute:active —
+и update_overflow-нога на ОБЕИХ ветках); has_pinned_tabs x2 +
+has_collapsed_pinned_tabs x2 (атрибутные пробы); update_overflow
+x3 (нет scrollbox — 0 ног; overflow; underflow);
+dispatch_event_from_scrollbox x2 (overflow/underflow);
+overflows x2 (true/false); handle_event x2 (active — нога
+делегации; inactive — 0 ног); workspace_uuid x2 (типичный id;
+пустой id — passthrough); new_tab_button x2 (нашёл/не нашёл);
+scroll_to_tab_button x3 (кэш-hit — 0 ног запроса; nullish-кэш +
+запрос нашёл; nullish-кэш + запрос null — QUIRK повторного
+запроса); follow_own_overflow x3 (target == scrollbox; foreign
+target; альтернативные хендлы).
+
+Вне трассировки — ноль классов: f64-операндов в слайсе нет
+(порты несут строки, bool и u64-хендлы — MARKER-декод не
+требуется).
+
+Квирки — записаны, не починены: addEventListener icon_dblclick —
+pinned-ветка уходит в EARLY-return (None) раньше stopPropagation
+— асимметрия с name-site, где stopPropagation срабатывает (U1a);
+set_active — #updateOverflow срабатывает БЕЗУСЛОВНО на обеих
+ветках (запись :346) (U2a); dispatch_event_from_scrollbox —
+пустой options-объект new CustomEvent(type, {}) (запись :369)
+(U3a); workspace_uuid — гарда нет вовсе, пустой id едет как
+есть (запись :382-384) (U4a); scroll_to_tab_button — ??=-шорткат
+на non-nullish кэше, а NULL-результат запроса остаётся nullish —
+следующий вызов делает повторный запрос (U5a); имена атрибутов
+VERBATIM без дефисов («haspinnedtabs», «collapsedpinnedtabs») —
+написание в ведении порта (U6a).
+
+Конвенции ног слайса 1: attribute-пробы едут ногой
+has_attribute:{name} — имена VERBATIM и без дефисов (нога несёт
+то, что порт реально передал); set_active —
+set_attribute:active:true / remove_attribute:active и ЗАТЕМ нога
+update_overflow (порядок ног пинит квирк); update_overflow —
+scrollbox-гард (отсутствующий scrollbox — 0 ног, early return
+:358-360) + branch-нога dispatch_event:overflow /
+dispatch_event:underflow; dispatch_event_from_scrollbox —
+dispatch_custom_event:{type}:true (хвостовой TRUE пинит пустой
+options-объект); field-reads — read_scrollbox_overflowing /
+read_element_id (конвенция B122 name-after-field); queries —
+query_selector:{selector}, селекторы VERBATIM
+(«#tabs-newtab-button» с решёткой,
+«.zen-workspace-scroll-to-tab» с точкой); handle_event —
+delegate_tab_container_event:{event} только под active-гардом
+(inactive-ветка не делегирует ничего); follow_own_overflow —
+нога follow только под STRICT target-identity гардом
+(event.target === this.scrollbox); tab_pin_callback — одна нога
+check_pins_existence. Кодировки результата зафиксированы пробой-
+свидетелем: pure-константы несут ЗНАЧЕНИЕ (markup-шаблон —
+232 символа VERBATIM; список пар); add_event_listener —
+VERBATIM-имя rust-варианта SpaceEventEffect («None»,
+«StopPropagation», «StopPropagationAndChangeIcon»,
+«StopPropagationAndTogglePins», «TabPinCallback»); void-порты →
+null; getter-порты → bool / строка / Option<u64> (null =
+отсутствует). Ведущий-# (B171) сброшен: #updateOverflow →
+update_overflow и далее по приватным геттерам семьи. Имена
+хелперов переиспользованы (f_u64 / f_bool / f_str / f_opt_u64 /
+map_of — cp-числитель считает уникальные имена).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -6564,6 +6656,45 @@ null; pass-through-порты → значение фикстуры.
 | share_dialog_signature_mouse_move_removing | share_dialog_signature_mouse_move | hand-fixture | match |
 | share_dialog_signature_mouse_up_cleared | share_dialog_signature_mouse_up | hand-fixture | match |
 | share_dialog_signature_mouse_up_empty_state | share_dialog_signature_mouse_up | hand-fixture | match |
+| space_element_active_absent | space_element_active | hand-fixture | match |
+| space_element_active_present | space_element_active | hand-fixture | match |
+| space_element_add_event_listener_click_button0_pinned | space_element_add_event_listener | hand-fixture | match |
+| space_element_add_event_listener_click_button0_unpinned | space_element_add_event_listener | hand-fixture | match |
+| space_element_add_event_listener_click_button1_pinned | space_element_add_event_listener | hand-fixture | match |
+| space_element_add_event_listener_icon_dblclick_pinned | space_element_add_event_listener | hand-fixture | match |
+| space_element_add_event_listener_icon_dblclick_unpinned | space_element_add_event_listener | hand-fixture | match |
+| space_element_add_event_listener_name_dblclick_pinned | space_element_add_event_listener | hand-fixture | match |
+| space_element_add_event_listener_name_dblclick_unpinned | space_element_add_event_listener | hand-fixture | match |
+| space_element_add_event_listener_tabclose_pinned | space_element_add_event_listener | hand-fixture | match |
+| space_element_add_event_listener_tabclose_unpinned | space_element_add_event_listener | hand-fixture | match |
+| space_element_dispatch_event_from_scrollbox_overflow | space_element_dispatch_event_from_scrollbox | hand-fixture | match |
+| space_element_dispatch_event_from_scrollbox_underflow | space_element_dispatch_event_from_scrollbox | hand-fixture | match |
+| space_element_follow_own_overflow_foreign_target | space_element_follow_own_overflow | hand-fixture | match |
+| space_element_follow_own_overflow_same_target | space_element_follow_own_overflow | hand-fixture | match |
+| space_element_follow_own_overflow_same_target_alt_handles | space_element_follow_own_overflow | hand-fixture | match |
+| space_element_handle_event_active | space_element_handle_event | hand-fixture | match |
+| space_element_handle_event_inactive | space_element_handle_event | hand-fixture | match |
+| space_element_has_collapsed_pinned_tabs_absent | space_element_has_collapsed_pinned_tabs | hand-fixture | match |
+| space_element_has_collapsed_pinned_tabs_present | space_element_has_collapsed_pinned_tabs | hand-fixture | match |
+| space_element_has_pinned_tabs_absent | space_element_has_pinned_tabs | hand-fixture | match |
+| space_element_has_pinned_tabs_present | space_element_has_pinned_tabs | hand-fixture | match |
+| space_element_inherited_attributes_typical | space_element_inherited_attributes | hand-fixture | match |
+| space_element_move_tab_to_button_markup_typical | space_element_move_tab_to_button_markup | hand-fixture | match |
+| space_element_new_tab_button_found | space_element_new_tab_button | hand-fixture | match |
+| space_element_new_tab_button_missing | space_element_new_tab_button | hand-fixture | match |
+| space_element_overflows_false | space_element_overflows | hand-fixture | match |
+| space_element_overflows_true | space_element_overflows | hand-fixture | match |
+| space_element_scroll_to_tab_button_cache_hit | space_element_scroll_to_tab_button | hand-fixture | match |
+| space_element_scroll_to_tab_button_requery_found | space_element_scroll_to_tab_button | hand-fixture | match |
+| space_element_scroll_to_tab_button_requery_null | space_element_scroll_to_tab_button | hand-fixture | match |
+| space_element_set_active_false | space_element_set_active | hand-fixture | match |
+| space_element_set_active_true | space_element_set_active | hand-fixture | match |
+| space_element_tab_pin_callback_typical | space_element_tab_pin_callback | hand-fixture | match |
+| space_element_update_overflow_no_scrollbox | space_element_update_overflow | hand-fixture | match |
+| space_element_update_overflow_overflowing | space_element_update_overflow | hand-fixture | match |
+| space_element_update_overflow_underflowing | space_element_update_overflow | hand-fixture | match |
+| space_element_workspace_uuid_empty_id | space_element_workspace_uuid | hand-fixture | match |
+| space_element_workspace_uuid_typical | space_element_workspace_uuid | hand-fixture | match |
 | spaces_blend_half | blend_colors | oracle | match |
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
@@ -7238,4 +7369,4 @@ null; pass-through-порты → значение фикстуры.
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2409; divergence 0; unsupported 0; total 2409
+summary: match 2448; divergence 0; unsupported 0; total 2448

@@ -1,0 +1,16 @@
+{
+  "scenario": "space_element_active_absent",
+  "port": "space_element_active",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:336-338 (Q2531 — active (get): the active-state attribute probe (the VERBATIM «active» name)). The Rust port spaces/space_element.rs active (:163).",
+  "facts": {},
+  "call": {
+    "attribute_present": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "has_attribute:active"
+    ]
+  }
+}

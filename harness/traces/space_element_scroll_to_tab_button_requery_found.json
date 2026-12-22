@@ -1,0 +1,19 @@
+{
+  "scenario": "space_element_scroll_to_tab_button_requery_found",
+  "port": "space_element_scroll_to_tab_button",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:424-429 (Q2544 — #scrollToTabButton: the memoized scroll-to-tab button query (the ??= SHORT-CIRCUIT on a non-nullish cache; a nullish cache re-queries — and a NULL result stays nullish, the re-query QUIRK)). The Rust port spaces/space_element.rs scroll_to_tab_button (:276).",
+  "facts": {},
+  "call": {
+    "cached": null,
+    "query_answers": {
+      ".zen-workspace-scroll-to-tab": 303
+    }
+  },
+  "expected": {
+    "result": 303,
+    "legs": [
+      "query_selector:.zen-workspace-scroll-to-tab"
+    ]
+  }
+}

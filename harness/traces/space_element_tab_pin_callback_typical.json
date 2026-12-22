@@ -1,0 +1,14 @@
+{
+  "scenario": "space_element_tab_pin_callback_typical",
+  "port": "space_element_tab_pin_callback",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:317-319 (Q2529 — tabPinCallback: the shared tab-pin arrow callback — fires the pins-existence check (TabPinned/TabUnpinned/TabGroupRemovedFromDOM/TabClose)). The Rust port spaces/space_element.rs tab_pin_callback (:114).",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "check_pins_existence"
+    ]
+  }
+}

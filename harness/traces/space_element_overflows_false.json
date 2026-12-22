@@ -1,0 +1,16 @@
+{
+  "scenario": "space_element_overflows_false",
+  "port": "space_element_overflows",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:372-374 (Q2537 — overflows: the scrollbox overflowing field read — RAW passthrough). The Rust port spaces/space_element.rs overflows (:249).",
+  "facts": {},
+  "call": {
+    "overflowing": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "read_scrollbox_overflowing"
+    ]
+  }
+}

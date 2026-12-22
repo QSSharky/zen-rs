@@ -1,0 +1,15 @@
+{
+  "scenario": "space_element_handle_event_inactive",
+  "port": "space_element_handle_event",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:376-380 (Q2538 — handleEvent: the tab-container event delegation (the active guard — the inactive leg delegates NOTHING)). The Rust port spaces/space_element.rs handle_event (:187).",
+  "facts": {},
+  "call": {
+    "event": 9001,
+    "is_active": false
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}
