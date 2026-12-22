@@ -5273,11 +5273,79 @@ read-only). Свидетель пробы b100 (JS-сторона 18/18;
 независимо — сверка с пробой-свидетелем). Трассы несут
 js_origin; форма записи сцен — hand-fixture.
 
-Дальше — INTEGRATION-101: скаут слоя 4 — карта семей-
-кандидатов (ZenSpacesSync закрыт слайсами 1-9 — остаток
-private-внутренностей и отложенных строк записан;
-следующий выбор — семья с DONE-портами без ячеек;
-альтернатива — отчёт equivalence — finish line слоя 4).
+Слой 4 — карта семей и решение о следующем (2026-12-22,
+INTEGRATION-101): скаут семьи-кандидата слоя 4. Инвентарь:
+1418 трасс по тринадцати префиксам (manager 531, sections 316,
+sync 176, spaces 123, zen 64, widget 61, library 46, add 33,
+folders 31, media 20, drag 9, toggle 4, lazy 4); очередь —
+93 DONE-файла и 1469 портов.
+
+Метод покрытия: точное сопоставление путей js_origin трасс с
+путями очереди (многофайловый js_origin засчитывает все
+пути). Результат: покрыты 20 файлов — 638 портов; 73 файла —
+831 порт без покрытия. Полностью покрытые семьи: library
+(80), library/sections (150), glance (86), sync (60 —
+семья ZenSpacesSync закрыта слайсами 1-9, applier-кластер —
+4 порта по 18 трассам). Частично: spaces (191 из 245 —
+ZenSpaceManager 91, ZenGradientGenerator 88, ZenSpaceAddSwipe
+12), folders (71 из 91 — ZenFolders).
+
+Крупнейшие непокрытые кластеры: ZenBoosts — 234 порта
+(editor 70, manager 41, share-dialog 26, selector 25, child
+24, zap-dissolve 22, actors 27) — покрытие нулевое;
+ZenSpace-элемент 45; media-контроллер 42; view-splitter 38
+(Rust-зеркало split_view/nodes.rs — подчёркивание в имени
+модуля); window-sync 32; welcome 26; routing-менеджер 25.
+Остальное распределено по оставшимся 53 файлам.
+
+Решение — следующей семьёй ZenBoosts: крупнейший непокрытый
+кластер (28% непокрытого) с содержательным Rust-ядром
+(одиннадцать модулей src/zen/boosts/: editor_ops,
+manager_ops, child_ops, parent_ops, selector_ops,
+share_dialog, share_dialog_lifecycle, zap_bar_ops,
+zap_dissolve, zap_overlay_ops, lib). В editor-кластере чистая
+математика под методику эквивалентности: геометрия (to_xy,
+set_dot_pos, update_dot, set_secondary_dot_pos,
+update_circle_radius, update_arc_fill — сиды-замыкания
+query_gradient и set_property), алгебра буста (shuffle_boost,
+reset_boost — случайные значения инъектируются), шрифты
+(common_fonts, resolve_font_slot — чистые таблицы).
+
+Кандидат слайса 1 — editor-кластер, десять портов: Q0463
+common_fonts, Q0464 resolve_font_slot, Q0492 set_dot_pos,
+Q0493 update_dot, Q0494 set_secondary_dot_pos, Q0495
+update_circle_radius, Q0496 update_arc_fill, Q0497 to_xy,
+Q0517 shuffle_boost, Q0518 reset_boost (оригинал
+ZenBoostsEditor.mjs; префикс трасс boosts_*). Риски слайса:
+f64-наблюдаемое через сид set_property (детерминированная
+сериализация — формат JS); u64-дескрипторы — инъектируемые
+значения; тела не читались — скаут слайса открывает
+оригинал.
+
+Вторичные кандидаты (записаны): media-контроллер
+(formatSecondsToTime Q1917 + алгебра карт Q1936-Q1940 —
+media/lib.rs), window-sync (swap-очередь Q2119/Q2120 —
+zen_window_sync.rs), предикаты ZenSpace-элемента
+(space_element.rs), view-splitter (split_view/nodes.rs).
+
+Finish line не достигнут — 831 порт без покрытия; отчёт
+эквивалентности собирается после крытия ключевых семей
+(boosts, media-контроллер, window-sync, остаток spaces).
+
+Числа скаут-батча (код не менялся): сьёт — 11970 тестов,
+0 падений, бинов 1432 (7 с — кэш); cp — 92.54% (2457/2655) —
+без сдвига; очередь не тронута (только чтение) — DONE 1469 /
+NOT_STARTED 1364, audit md5 5c5d6d1b — без движения, флипов
+ноль; dispatch-реестр — 463 named / 462 серийно, use-блок
+463. EQUIVALENCE.md — таблица без изменений (1418 строк).
+
+Дальше — INTEGRATION-102: семья ZenBoosts — слайс 1,
+editor-кластер (десять портов: геометрия to_xy / точка /
+дуга / радиус + алгебра shuffle / reset + шрифты
+common_fonts / resolve_font_slot; Rust-зеркало
+boosts/editor_ops.rs — сигнатуры сверены в скауте;
+префикс трасс boosts_*; скаут слайса — тела
+ZenBoostsEditor.mjs и формы сидов).
 
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
