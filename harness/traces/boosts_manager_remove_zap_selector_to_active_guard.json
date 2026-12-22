@@ -1,0 +1,21 @@
+{
+ "scenario": "boosts_manager_remove_zap_selector_to_active_guard",
+ "port": "boosts_manager_remove_zap_selector_to_active",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:379-392 (Q0544 — the MIRROR of the adder: the SAME falsy guard with the SAME VERBATIM message; the indexOf/splice pair is port-side (the FIRST occurrence only — duplicates keep the tail); QUIRK PINNED: the updateBoost leg runs UNCONDITIONALLY after the guard — even when the selector was absent and nothing changed. The Rust port manager_ops.rs remove_zap_selector_to_active (:1328-1360).",
+ "facts": {},
+ "call": {
+  "selector": "z",
+  "domain": "example.com",
+  "mode": null,
+  "boost_handle": null,
+  "entries": []
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "load_active_boost:example.com",
+   "console_error:[ZenBoostsManager] Active boost is null"
+  ]
+ }
+}

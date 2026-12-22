@@ -1,0 +1,14 @@
+{
+ "scenario": "boosts_manager_is_valid_shared_domain_empty",
+ "port": "boosts_manager_is_valid_shared_domain",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:816-825 (Q0563 — the typeof guard (the Option<&str> carries the observed non-string case; the number/object typeof cases ABSORBED by the typed signature) + the || SHORT-CIRCUIT (the regex NEVER evaluates for None); the port-owned VERBATIM pattern /^[a-z0-9.-]{1,253}$/i — the {1,253} QUANTIFIER rejects «» and 254+ characters; the URL leg COMPOSES the early url port — the template «https://{domain}/» is port-side; the seam None = the WHATWG constructor THREW → the catch leg → false. EMPIRICAL QUIRKS (probe-verified): «0» → the host «0.0.0.0» ≠ «0» → FALSE (the mismatch route); «999.999.999.999» → THROW → the CATCH leg; the dot-labels preserved → TRUE; the uppercase host lowercases by the URL parser. The Rust port manager_ops.rs is_valid_shared_domain (:1224-1240).",
+ "facts": {},
+ "call": {
+  "domain": ""
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "scenario": "boosts_manager_update_boost_size_override_inf",
+ "port": "boosts_manager_update_boost_size_override",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:93-101 (Q0529 — the f64 TRUTHINESS guard (the JS sizeOverride && mirror — NaN/0 falsy) + the EXPLICIT isFinite + the (sizeOverride !== 1 || disable) strict comparison (the default disable = false rides the explicit bool); guard-true → the ownerGlobal.FullZoom?.setZoom chain leg (the property chain + the optional call HOST-SIDE); the f64 legs ride the Rust Display form — integral floats take the INTEGER lexical form; the NaN/Infinity call facts ride the MARKER strings (JSON cannot carry them); -0 CANNOT ride a JSON call fact (JSON.stringify(-0) = «0») — the falsy class is documented, NOT traced. The Rust port manager_ops.rs update_boost_size_override (:946-964).",
+ "facts": {},
+ "call": {
+  "browser": 42,
+  "size_override": "inf",
+  "disable": false
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

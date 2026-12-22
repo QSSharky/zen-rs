@@ -1,0 +1,19 @@
+{
+ "scenario": "boosts_manager_registered_boost_for_domain_true",
+ "port": "boosts_manager_registered_boost_for_domain",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:663-672 (Q0559 — the falsy-carrying domain: the null route is REACHABLE through updateBoost → #syncBoostToBackend(null) → #getDomainEntry → has(null) = false → the guard fails → false; leg 2 ONLY when the entry is present: the chain boost?.boostEntry.boostData.changeWasMade ?? false RIDES BACK through the seam — the bool seam models the observed contract (the ?? NULLISH-only differential recorded in the port doc); the guard-first order — the load leg NEVER fires without the entry. The Rust port manager_ops.rs registered_boost_for_domain (:1171-1187).",
+ "facts": {},
+ "call": {
+  "domain": "example.com",
+  "entry_present": true,
+  "change_was_made": true
+ },
+ "expected": {
+  "result": true,
+  "legs": [
+   "get_domain_entry:example.com",
+   "load_active_change_was_made:example.com"
+  ]
+ }
+}

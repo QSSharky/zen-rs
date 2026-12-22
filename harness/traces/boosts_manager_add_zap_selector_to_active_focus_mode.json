@@ -1,0 +1,24 @@
+{
+ "scenario": "boosts_manager_add_zap_selector_to_active_focus_mode",
+ "port": "boosts_manager_add_zap_selector_to_active",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:357-370 (Q0543 — the FALSY GUARD loadActiveBoostFromStore: console.error with the VERBATIM message «[ZenBoostsManager] Active boost is null» then SILENT return (the result null = the JS return;); the DEFAULT PARAMETER mode = «zap» resolves port-side (None rides «zap»); the INCLUDES-CHECK is port-side (an existing selector does NOT duplicate); the updateBoost leg receives the SAME handle; the THREE-leg order (load → selectors → update); the MUTATION modeled as the returned final list (the B251 written-state convention). The Rust port manager_ops.rs add_zap_selector_to_active (:1276-1310).",
+ "facts": {},
+ "call": {
+  "selector": "c",
+  "domain": "example.com",
+  "mode": "focus",
+  "boost_handle": 7,
+  "entries": []
+ },
+ "expected": {
+  "result": [
+   "c"
+  ],
+  "legs": [
+   "load_active_boost:example.com",
+   "selectors_for_mode:focus:7",
+   "update_boost:7"
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "scenario": "boosts_manager_can_boost_site_http",
+ "port": "boosts_manager_can_boost_site",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:681-686 (Q0560 — the guard !uri || !uri.schemeIs — BOTH legs host-resolved (the uri presence + the method presence — None = the method MISSING on the object); the || SHORT-CIRCUIT over the two scheme checks («http» THEN «https» — the first truthy result skips the second call); the scheme literals port-owned VERBATIM. The Rust port manager_ops.rs can_boost_site (:980-991).",
+ "facts": {},
+ "call": {
+  "uri_present": true,
+  "scheme_is_missing": false,
+  "http_result": true,
+  "https_result": false
+ },
+ "expected": {
+  "result": true,
+  "legs": [
+   "scheme_is:http"
+  ]
+ }
+}

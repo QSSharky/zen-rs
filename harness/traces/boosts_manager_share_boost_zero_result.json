@@ -1,0 +1,22 @@
+{
+ "scenario": "boosts_manager_share_boost_zero_result",
+ "port": "boosts_manager_share_boost",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:809-814 (Q0562 — ONE delegation: parentWindow.gDialogBox.open(URL, { parentWindow, browser, boost }) — the URL literal port-owned VERBATIM «chrome://browser/content/zen-components/windows/zen-boost-share.xhtml»; the RETURN is the open call's result PASSED THROUGH UNCHANGED (the JS Promise is host-side); the boost renders the OBSERVED members id + domain — the boostEntry member is opaque, NOT observed at the position; the default browser = null (:809) is the caller's Option (None renders «null»). The Rust port manager_ops.rs share_boost (:1026-1043).",
+ "facts": {},
+ "call": {
+  "parent_window": 2,
+  "browser": null,
+  "boost": {
+   "id": "b2",
+   "domain": ""
+  },
+  "open_result": 0
+ },
+ "expected": {
+  "result": 0,
+  "legs": [
+   "open:chrome://browser/content/zen-components/windows/zen-boost-share.xhtml:2:null:b2:"
+  ]
+ }
+}

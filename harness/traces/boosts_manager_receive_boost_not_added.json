@@ -1,0 +1,22 @@
+{
+ "scenario": "boosts_manager_receive_boost_not_added",
+ "port": "boosts_manager_receive_boost",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:836-852 (Q0564 — the guard consumes the OPTIONAL-CHAIN value shared?.domain (None = the chain yielded undefined — the Q0563 DONE port decides, wired as a seam); the default parameter author = null models as Option; the chrome URL literal VERBATIM PORT-SIDE; the ARGS OBJECT is the OUT-PARAM MUTATION — the dialog mutates args.added DURING the await; the open seam RETURNS the final written state (the B251 written-state convention); the URL template «https://{shared.domain}/» is port-side. The Rust port manager_ops.rs receive_boost (:1485-1520).",
+ "facts": {},
+ "call": {
+  "shared_domain": "example.com",
+  "parent_window": 1,
+  "shared_handle": 9,
+  "author": "me",
+  "valid": true,
+  "added": false
+ },
+ "expected": {
+  "result": false,
+  "legs": [
+   "is_valid_shared_domain:example.com",
+   "open_dialog:1:chrome://browser/content/zen-components/windows/zen-boost-receive.xhtml:9:me"
+  ]
+ }
+}

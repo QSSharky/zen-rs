@@ -1,0 +1,17 @@
+{
+ "scenario": "boosts_manager_write_to_disk_empty_map",
+ "port": "boosts_manager_write_to_disk",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:614-640 (Q0557 — the TWO-level iteration (domains → boost entries; INSERTION order); the per-entry THREE-leg chain: structuredClone (the seam — the host deep-clones) → the delete clone.boostData.customCSS leg PORT-SIDE on the carrier (the disk copy loses the member — renders {}) → the writeBoostCSS leg with the ORIGINAL css (NOT the deleted clone's — the Q0558 DONE port host-wired as the seam); the activeBoostId ?? null nullish is the IDENTITY mapping; the TAIL is UNCONDITIONAL (the empty map still fires the file-data write + saveSoon); the written object rides the set_file_data seam as the compact JSON of the [[domain, {activeBoostId, boostEntries}]] pairs in INSERTION order — the clone loses the member; the registeredDomains member read is caller-side. The Rust port manager_ops.rs write_to_disk (:1672-1719).",
+ "facts": {},
+ "call": {
+  "map": []
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_file_data:[]",
+   "save_soon"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "scenario": "boosts_manager_read_boost_css_template_dot_id",
+ "port": "boosts_manager_read_boost_css",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:593-608 (Q0556 — the TEMPLATE «${id}.css» is port-side (the exact bytes pinned); the directoryPath = the #cssPath member read is CALLER-SIDE wiring; the ORDER quirk pinned: the makeDirectory leg ALWAYS runs BEFORE the exists check; the awaits are HOST-SIDE; the falsy-resolve case maps to None (the JS return null). The Rust port manager_ops.rs read_boost_css (:1377-1402).",
+ "facts": {},
+ "call": {
+  "id": "x.y",
+  "css_directory": "",
+  "exists": true,
+  "css": "a{}"
+ },
+ "expected": {
+  "result": "a{}",
+  "legs": [
+   "join::x.y.css",
+   "make_directory:",
+   "exists:/x.y.css",
+   "read_utf8:/x.y.css"
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "scenario": "boosts_manager_sanitize_shared_css_first_paren",
+ "port": "boosts_manager_sanitize_shared_css",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:928-940 (Q0567 — strips everything that could make a page load a resource from somebody else's CSS. QUIRKS pinned: (1) the ORDER — BACKSLASHES FIRST (the CSS parser reads u\\72l() as url() — the backslash removal defangs the escape; the order witness «url\\(a)» → «none»); (2) String(css || \"\") — the falsy coercion (null → «»); (3) the @import match → the SINGLE SPACE (NOT empty); (4) the \\b word boundaries — «@importfoo» SURVIVES, «ximage-set(y)» SURVIVES; (5) the ALTERNATION ORDER url|src|image-set|image; (6) the class [^)]* STOPS at the FIRST ) — «url((a))» → «none)»; (7) the OPTIONAL closing paren — «url(a» still matches; the regexes VERBATIM (the JS flags: g/i → the Rust (?i) prefixes). The Rust port manager_ops.rs sanitize_shared_css (:1763-1779).",
+ "facts": {},
+ "call": {
+  "css": "url((a))"
+ },
+ "expected": {
+  "result": "none)",
+  "legs": []
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "scenario": "boosts_manager_selectors_for_mode_zap_present_empty",
+ "port": "boosts_manager_selectors_for_mode",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:342-348 (Q0542 — the TERNARY is INTERNAL (no seam): «focus» → «focusSelectors», EVERYTHING ELSE → «zapSelectors» — the literals port-owned VERBATIM; the comparison is CASE-SENSITIVE («FOCUS» and «» take the else leg); the FALSY GUARD !boostData[key]: None = absent → the [] CREATE fires (the set leg renders «[]»); Some([]) is TRUTHY → returned AS-IS; the read→write→read sequence COLLAPSES into read→(write)→unwrap (the has→get collapse precedent); the IDENTITY nuance recorded (JS returns the stored array by REFERENCE). The Rust port manager_ops.rs selectors_for_mode (:1074-1092).",
+ "facts": {},
+ "call": {
+  "mode": "zap",
+  "value": []
+ },
+ "expected": {
+  "result": [],
+  "legs": [
+   "get_key:zapSelectors"
+  ]
+ }
+}

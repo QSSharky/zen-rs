@@ -1,0 +1,20 @@
+{
+ "scenario": "boosts_manager_update_boost_nulls",
+ "port": "boosts_manager_update_boost",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:482-490 (Q0549 — the DESTRUCTURE { domain, id, boostEntry } — the three members ride the arguments (the falsy id is REACHABLE — the editor passes raw records); leg 1 #getOrCreateDomainEntry (the result NOT captured — idempotent, precedes the set); leg 2 boostEntries.set(id, boostEntry) (the Map key accepts the null id VERBATIM); leg 3 #syncBoostToBackend(domain) — the Q0525 NOT_STARTED seam (the unported-covering rule; the raw falsy domain flows in); leg 4 this.notify() — the Q0550 DONE port COMPOSED DIRECTLY («zen-boosts-update» rides inside). The Rust port manager_ops.rs update_boost (:1122-1140).",
+ "facts": {},
+ "call": {
+  "domain": null,
+  "id": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_or_create_domain:null",
+   "set_boost_entry:null:null",
+   "sync_boost_to_backend:null",
+   "notify_observers:null:zen-boosts-update"
+  ]
+ }
+}

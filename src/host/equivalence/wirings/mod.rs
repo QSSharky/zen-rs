@@ -63,14 +63,22 @@ pub(super) use boosts_editor::{
     wire_boosts_editor_window_import_animation, wire_boosts_editor_zen_boosts_parent,
 };
 pub(super) use boosts_manager::{
-    wire_boosts_manager_are_tabs_on_right_side, wire_boosts_manager_create_domain_entry,
+    wire_boosts_manager_add_zap_selector_to_active, wire_boosts_manager_apply_size_override,
+    wire_boosts_manager_are_tabs_on_right_side, wire_boosts_manager_can_boost_site,
+    wire_boosts_manager_clear_zap_selectors_for_active, wire_boosts_manager_create_domain_entry,
     wire_boosts_manager_create_new_boost, wire_boosts_manager_css_path,
     wire_boosts_manager_delete_domain_entry, wire_boosts_manager_get_active_boost_id,
     wire_boosts_manager_get_domain_entry, wire_boosts_manager_get_empty_boost_entry,
-    wire_boosts_manager_get_or_create_domain_entry,
+    wire_boosts_manager_get_or_create_domain_entry, wire_boosts_manager_is_valid_shared_domain,
     wire_boosts_manager_load_active_boost_from_store, wire_boosts_manager_load_boost_from_store,
     wire_boosts_manager_load_boosts_from_store, wire_boosts_manager_notify,
-    wire_boosts_manager_observe, wire_boosts_manager_store_path,
+    wire_boosts_manager_observe, wire_boosts_manager_read_boost_css,
+    wire_boosts_manager_receive_boost, wire_boosts_manager_registered_boost_for_domain,
+    wire_boosts_manager_remove_zap_selector_to_active, wire_boosts_manager_sanitize_shared_css,
+    wire_boosts_manager_selectors_for_mode, wire_boosts_manager_share_boost,
+    wire_boosts_manager_store_path, wire_boosts_manager_update_boost,
+    wire_boosts_manager_update_boost_size_override, wire_boosts_manager_write_boost_css,
+    wire_boosts_manager_write_to_disk,
 };
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,

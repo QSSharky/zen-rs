@@ -1,0 +1,27 @@
+{
+ "scenario": "boosts_manager_clear_zap_selectors_for_active_undefined_current",
+ "port": "boosts_manager_clear_zap_selectors_for_active",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:454-470 (Q0547 — the SIBLING of the B251 add/remove pair: the SAME falsy guard with the SAME VERBATIM message; the TWO default parameters mode = null/selectors = null model as Option (the mode gates SKIP keys: «focus» skips the zap key, «zap» skips the focus key); the clear LAMBDA is a PURE computation — selectors truthy → the ?? []-defaulted CURRENT list filtered by MEMBERSHIP (EVERY occurrence removed — duplicates included); selectors null → the EMPTY list; the current lists ride as PARAMETERS (None = the undefined field → the ?? [] default port-side); the per-key outcome rides in the RETURNED carrier (null = the mode gate SKIPPED the key). The Rust port manager_ops.rs clear_zap_selectors_for_active (:1564-1619).",
+ "facts": {},
+ "call": {
+  "domain": "example.com",
+  "mode": null,
+  "selectors": [
+   "a"
+  ],
+  "zap_selectors": null,
+  "focus_selectors": null,
+  "boost_handle": 7
+ },
+ "expected": {
+  "result": {
+   "zapSelectors": [],
+   "focusSelectors": []
+  },
+  "legs": [
+   "load_active_boost:example.com",
+   "update_boost:7"
+  ]
+ }
+}

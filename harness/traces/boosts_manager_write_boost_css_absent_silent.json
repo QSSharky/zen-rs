@@ -1,0 +1,20 @@
+{
+ "scenario": "boosts_manager_write_boost_css_absent_silent",
+ "port": "boosts_manager_write_boost_css",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:642-660 (Q0558 — the guard is the DISJUNCTION !css || css.trim() === \"\" — null AND the empty string AND the WHITESPACE-ONLY string all take the DELETION path; the deletion path checks exists FIRST (absent → silent return); the write path runs makeDirectory → writeUTF8 with NO exists check; the TEMPLATE is port-side; the CALLER QUIRK (documented, NOT modelled): the #writeToDisk caller :624 invokes this method WITHOUT await — a floating promise. The Rust port manager_ops.rs write_boost_css (:1426-1460).",
+ "facts": {},
+ "call": {
+  "id": "b1",
+  "css": null,
+  "css_directory": "/dir",
+  "exists": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "join:/dir:b1.css",
+   "exists:/dir/b1.css"
+  ]
+ }
+}

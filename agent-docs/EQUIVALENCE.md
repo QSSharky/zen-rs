@@ -3648,6 +3648,103 @@ floats берут INTEGER-лексическую форму — 55 печата�
 js_origin — Q-номер, диапазоны JS и Rust, запись сцен
 рукотворная (hand-fixture).
 
+## Срез 81 (INTEGRATION-108): семья ZenBoosts слайс 7 — менеджер selectors/active/update/disk кластер (Q0528 applySizeOverride + Q0529 updateBoostSizeOverride + Q0560 canBoostSite + Q0562 shareBoost + Q0542 selectorsForMode + Q0549 updateBoost + Q0559 registeredBoostForDomain + Q0563 isValidSharedDomain + Q0543 addZapSelectorToActive + Q0544 removeZapSelectorToActive + Q0556 readBoostCSS + Q0558 writeBoostCSS + Q0564 receiveBoost + Q0547 clearZapSelectorsForActive + Q0557 writeToDisk + Q0567 sanitizeSharedCSS)
+
+Седьмой слайс семейства ZenBoosts продолжает модуль
+ZenBoostsManager: selectors/active/update/disk кластер —
+ШЕСТНАДЦАТЬ публичных функций Rust-модуля manager_ops
+(источник — ZenBoostsManager.sys.mjs, позиции 83-91 /
+93-101 / 681-686 / 809-814 / 342-348 / 482-490 /
+663-672 / 816-825 / 357-370 / 379-392 / 593-608 /
+642-660 / 836-852 / 454-470 / 614-640 / 928-940 —
+сверены с файлом и очередью). Ячеек — восемьдесят один:
+5 applySizeOverride (короткое || — falsy-домен и
+отсутствующий browser возвращаются ДО registered-ноги;
+registered-false — нога ОТРАБОТАЛА и отказала), 8
+updateBoostSizeOverride (f64-матрица: маркеры
+(nan / inf / -inf) плюс ноль плюс 0.5 и 2.5 плюс
+единица с disable и без), 5 canBoostSite (отсутствие uri, отсутствие метода,
+http, https, оба false), 3 shareBoost (chrome-URL
+вербатим; browser null и присутствие; нулевой результат),
+5 selectorsForMode (сравнение регистрозависимо — FOCUS и
+пустая строка берут ветку иначе; Some([]) truthy — как
+есть; отсутствие — создающая запись), 3 updateBoost
+(полный, пустые, null — falsy id достижим: редактор
+передаёт сырые записи), 4 registeredBoostForDomain (null-
+маршрут достижим через updateBoost → syncBoostToBackend
+(null) → has(null) = false; отсутствие записи — load-
+нога не срабатывает НИКОГДА), 8 isValidSharedDomain
+(квантор {1,253} отвергает пустую строку и 254+ символов;
+«0» — хост «0.0.0.0» не равен «0» — FALSE;
+«999.999.999.999» — THROW и catch-нога; dot-labels
+сохранены — TRUE), 5 addZapSelectorToActive (вербатим-
+сообщение гарда; дубликат не плодит; focus-режим; пустой
+домен; добавление в хвост), 4 removeZapSelectorToActive
+(зеркало аддера; только первое вхождение — хвост
+дубликатов цел; гард; отсутствие — нога updateBoost
+БЕЗОСЛОВНО), 3 readBoostCSS (шаблон {id}.css;
+makeDirectory ПЕРЕД exists-проверкой; отсутствие —
+null), 5 writeBoostCSS (гард-дизъюнкция: null И пустая
+строка И строка из одних пробелов — путь удаления;
+проверка exists ПЕРЕД remove; путь записи без exists),
+4 receiveBoost (гард потребляет shared?.domain;
+мутирующая нога open; not_added и added), 6
+clearZapSelectorsForActive (mode-гейты пропускают ключи —
+«focus» пропускает zap-ключ и наоборот; фильтр убирает
+КАЖДОЕ вхождение, дубликаты включительно; undefined-
+поле — ?? []; гард), 4 writeToDisk (порядок вставки;
+пустая карта — БЕЗОСЛОВНЫЙ хвост; identity ?? null), 9
+sanitizeSharedCSS (бэкшлиши ПЕРВЫМИ; @import — ОДИНОЧНЫЙ
+пробел; \b-границы; стопор класса на ПЕРВОЙ закрывающей
+скобе; опциональная скоба).
+
+Формат ног тот же: wire-строки «имя:значение»,
+аргументы на местах. Новое здесь: факты вызова типа
+f64 несут МАРКЕРЫ («nan» / «inf» / «-inf») — JSON не
+переносит не-конечные значения; класс -0 в trace не едет
+(JSON.stringify(-0) = «0») — записано, НЕ трассировано.
+Ноги несут RUST DISPLAY форму: целые floats берут
+integer-лексическую форму (500 печатается как 500,
+единица как 1), десятичная — для 2.5 и 0.5. Шов
+set_file_data едет компактным JSON пар [[домен,
+{activeBoostId, boostEntries}]] в порядке ВСТАВКИ; клон
+на диске теряет customCSS (позиция рендерится как {});
+оригинальный css (НЕ клон) едет в writeBoostCSS-ногу.
+shareBoost наблюдает члены id и domain — boostEntry на
+позиции непрозрачен (carrier минимально конструирует —
+НЕ наблюдается). Пустая строка домена даёт хвостовое
+босое двоеточие (прецедент join-формы слайса 6).
+
+Квирки портов — записаны, НЕ починены: applySizeOverride —
+короткое || (falsy-домен И отсутствующий browser
+возвращаются ДО registered-ноги; registered-false — нога
+ОТРАБОТАЛА); removeZapSelectorToActive — нога updateBoost
+БЕЗОСЛОВНО даже когда селектор отсутствовал (ничего не
+изменилось — нога всё равно срабатывает); writeBoostCSS —
+гард-дизъюнкция (null И пустая строка И строка из одних
+пробелов — путь удаления; проверка exists ПЕРЕД remove;
+путь записи без exists-проверки); вызывающий :624 пишет
+БЕЗ await (класс async-no-await — записано на порту);
+isValidSharedDomain — «0» даёт хост «0.0.0.0» ≠ «0» —
+FALSE; dot-labels сохранены — TRUE; sanitizeSharedCSS —
+порядок BACKSLASHES ПЕРВЫЙ (обоснование CSS-парсера;
+порядок-свидетель «url\(a)» → «none»); @import
+заменяется ОДИНОЧНЫМ пробелом (НЕ пустотой); \b-границы —
+«ximage-set(y)» и «@importfoo» ВЫЖИВАЮТ; класс [^)]*
+стопорится на ПЕРВОЙ ) («url((a))» → «none)»);
+опциональная закрывающая скоба; writeToDisk — хвост
+БЕЗОСЛОВНО (пустая карта всё равно срабатывает швы
+set_file_data + save_soon); клон теряет customCSS ({});
+selectorsForMode — Some([]) truthy (как есть), «FOCUS» и
+«» — ветка иначе (сравнение регистрозависимо).
+
+Генератор пересобирает ожидания заново; сверка с
+пробой-свидетелем чистая — 81 из 81; каждая трасса
+несёт js_origin: Q-номер плюс диапазоны JS и Rust;
+сцены записаны рукотворно (hand-fixture). f64-результатов
+в слайсе НЕТ — floats живут лишь фактами вызова и
+ногами (дисциплина маркеров).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3873,8 +3970,29 @@ js_origin — Q-номер, диапазоны JS и Rust, запись сцен
 | boosts_editor_window_import_animation_null_wrapper | boosts_editor_window_import_animation | hand-fixture | match |
 | boosts_editor_window_import_animation_reduce_motion | boosts_editor_window_import_animation | hand-fixture | match |
 | boosts_editor_zen_boosts_parent_forward | boosts_editor_zen_boosts_parent | hand-fixture | match |
+| boosts_manager_add_zap_selector_to_active_duplicate | boosts_manager_add_zap_selector_to_active | hand-fixture | match |
+| boosts_manager_add_zap_selector_to_active_empty_domain | boosts_manager_add_zap_selector_to_active | hand-fixture | match |
+| boosts_manager_add_zap_selector_to_active_focus_mode | boosts_manager_add_zap_selector_to_active | hand-fixture | match |
+| boosts_manager_add_zap_selector_to_active_guard | boosts_manager_add_zap_selector_to_active | hand-fixture | match |
+| boosts_manager_add_zap_selector_to_active_push | boosts_manager_add_zap_selector_to_active | hand-fixture | match |
+| boosts_manager_apply_size_override_browser_none | boosts_manager_apply_size_override | hand-fixture | match |
+| boosts_manager_apply_size_override_empty_domain | boosts_manager_apply_size_override | hand-fixture | match |
+| boosts_manager_apply_size_override_happy | boosts_manager_apply_size_override | hand-fixture | match |
+| boosts_manager_apply_size_override_integral_size | boosts_manager_apply_size_override | hand-fixture | match |
+| boosts_manager_apply_size_override_registered_refuses | boosts_manager_apply_size_override | hand-fixture | match |
 | boosts_manager_are_tabs_right_false | boosts_manager_are_tabs_on_right_side | hand-fixture | match |
 | boosts_manager_are_tabs_right_true | boosts_manager_are_tabs_on_right_side | hand-fixture | match |
+| boosts_manager_can_boost_site_both_false | boosts_manager_can_boost_site | hand-fixture | match |
+| boosts_manager_can_boost_site_http | boosts_manager_can_boost_site | hand-fixture | match |
+| boosts_manager_can_boost_site_https | boosts_manager_can_boost_site | hand-fixture | match |
+| boosts_manager_can_boost_site_method_absent | boosts_manager_can_boost_site | hand-fixture | match |
+| boosts_manager_can_boost_site_uri_absent | boosts_manager_can_boost_site | hand-fixture | match |
+| boosts_manager_clear_zap_selectors_for_active_both_cleared | boosts_manager_clear_zap_selectors_for_active | hand-fixture | match |
+| boosts_manager_clear_zap_selectors_for_active_focus_skips_zap | boosts_manager_clear_zap_selectors_for_active | hand-fixture | match |
+| boosts_manager_clear_zap_selectors_for_active_guard | boosts_manager_clear_zap_selectors_for_active | hand-fixture | match |
+| boosts_manager_clear_zap_selectors_for_active_membership | boosts_manager_clear_zap_selectors_for_active | hand-fixture | match |
+| boosts_manager_clear_zap_selectors_for_active_undefined_current | boosts_manager_clear_zap_selectors_for_active | hand-fixture | match |
+| boosts_manager_clear_zap_selectors_for_active_zap_skips_focus | boosts_manager_clear_zap_selectors_for_active | hand-fixture | match |
 | boosts_manager_create_domain_entry_fresh | boosts_manager_create_domain_entry | hand-fixture | match |
 | boosts_manager_create_new_boost_empty_string_domain | boosts_manager_create_new_boost | hand-fixture | match |
 | boosts_manager_create_new_boost_happy | boosts_manager_create_new_boost | hand-fixture | match |
@@ -3895,6 +4013,14 @@ js_origin — Q-номер, диапазоны JS и Rust, запись сцен
 | boosts_manager_get_or_create_absent | boosts_manager_get_or_create_domain_entry | hand-fixture | match |
 | boosts_manager_get_or_create_empty_string_domain | boosts_manager_get_or_create_domain_entry | hand-fixture | match |
 | boosts_manager_get_or_create_present | boosts_manager_get_or_create_domain_entry | hand-fixture | match |
+| boosts_manager_is_valid_shared_domain_254 | boosts_manager_is_valid_shared_domain | hand-fixture | match |
+| boosts_manager_is_valid_shared_domain_dot_label | boosts_manager_is_valid_shared_domain | hand-fixture | match |
+| boosts_manager_is_valid_shared_domain_empty | boosts_manager_is_valid_shared_domain | hand-fixture | match |
+| boosts_manager_is_valid_shared_domain_ipv4_shorthand | boosts_manager_is_valid_shared_domain | hand-fixture | match |
+| boosts_manager_is_valid_shared_domain_null | boosts_manager_is_valid_shared_domain | hand-fixture | match |
+| boosts_manager_is_valid_shared_domain_plain | boosts_manager_is_valid_shared_domain | hand-fixture | match |
+| boosts_manager_is_valid_shared_domain_throws | boosts_manager_is_valid_shared_domain | hand-fixture | match |
+| boosts_manager_is_valid_shared_domain_uppercase | boosts_manager_is_valid_shared_domain | hand-fixture | match |
 | boosts_manager_load_active_absent_entry | boosts_manager_load_active_boost_from_store | hand-fixture | match |
 | boosts_manager_load_active_empty_map_created | boosts_manager_load_active_boost_from_store | hand-fixture | match |
 | boosts_manager_load_active_falsy_domain_continues | boosts_manager_load_active_boost_from_store | hand-fixture | match |
@@ -3914,8 +4040,60 @@ js_origin — Q-номер, диапазоны JS и Rust, запись сцен
 | boosts_manager_observe_space_gradient_update | boosts_manager_observe | hand-fixture | match |
 | boosts_manager_observe_unknown_topic | boosts_manager_observe | hand-fixture | match |
 | boosts_manager_observe_zen_boost_applied | boosts_manager_observe | hand-fixture | match |
+| boosts_manager_read_boost_css_absent | boosts_manager_read_boost_css | hand-fixture | match |
+| boosts_manager_read_boost_css_exists | boosts_manager_read_boost_css | hand-fixture | match |
+| boosts_manager_read_boost_css_template_dot_id | boosts_manager_read_boost_css | hand-fixture | match |
+| boosts_manager_receive_boost_added | boosts_manager_receive_boost | hand-fixture | match |
+| boosts_manager_receive_boost_domain_null | boosts_manager_receive_boost | hand-fixture | match |
+| boosts_manager_receive_boost_invalid | boosts_manager_receive_boost | hand-fixture | match |
+| boosts_manager_receive_boost_not_added | boosts_manager_receive_boost | hand-fixture | match |
+| boosts_manager_registered_boost_for_domain_absent | boosts_manager_registered_boost_for_domain | hand-fixture | match |
+| boosts_manager_registered_boost_for_domain_false | boosts_manager_registered_boost_for_domain | hand-fixture | match |
+| boosts_manager_registered_boost_for_domain_null | boosts_manager_registered_boost_for_domain | hand-fixture | match |
+| boosts_manager_registered_boost_for_domain_true | boosts_manager_registered_boost_for_domain | hand-fixture | match |
+| boosts_manager_remove_zap_selector_to_active_absent_unconditional | boosts_manager_remove_zap_selector_to_active | hand-fixture | match |
+| boosts_manager_remove_zap_selector_to_active_first_only | boosts_manager_remove_zap_selector_to_active | hand-fixture | match |
+| boosts_manager_remove_zap_selector_to_active_guard | boosts_manager_remove_zap_selector_to_active | hand-fixture | match |
+| boosts_manager_remove_zap_selector_to_active_removes | boosts_manager_remove_zap_selector_to_active | hand-fixture | match |
+| boosts_manager_sanitize_shared_css_backslash_first | boosts_manager_sanitize_shared_css | hand-fixture | match |
+| boosts_manager_sanitize_shared_css_first_paren | boosts_manager_sanitize_shared_css | hand-fixture | match |
+| boosts_manager_sanitize_shared_css_import | boosts_manager_sanitize_shared_css | hand-fixture | match |
+| boosts_manager_sanitize_shared_css_importfoo_survives | boosts_manager_sanitize_shared_css | hand-fixture | match |
+| boosts_manager_sanitize_shared_css_null | boosts_manager_sanitize_shared_css | hand-fixture | match |
+| boosts_manager_sanitize_shared_css_order_witness | boosts_manager_sanitize_shared_css | hand-fixture | match |
+| boosts_manager_sanitize_shared_css_unclosed | boosts_manager_sanitize_shared_css | hand-fixture | match |
+| boosts_manager_sanitize_shared_css_url | boosts_manager_sanitize_shared_css | hand-fixture | match |
+| boosts_manager_sanitize_shared_css_ximage_survives | boosts_manager_sanitize_shared_css | hand-fixture | match |
+| boosts_manager_selectors_for_mode_empty_mode | boosts_manager_selectors_for_mode | hand-fixture | match |
+| boosts_manager_selectors_for_mode_focus_present | boosts_manager_selectors_for_mode | hand-fixture | match |
+| boosts_manager_selectors_for_mode_uppercase_focus | boosts_manager_selectors_for_mode | hand-fixture | match |
+| boosts_manager_selectors_for_mode_zap_absent_creates | boosts_manager_selectors_for_mode | hand-fixture | match |
+| boosts_manager_selectors_for_mode_zap_present_empty | boosts_manager_selectors_for_mode | hand-fixture | match |
+| boosts_manager_share_boost_browser_null | boosts_manager_share_boost | hand-fixture | match |
+| boosts_manager_share_boost_browser_present | boosts_manager_share_boost | hand-fixture | match |
+| boosts_manager_share_boost_zero_result | boosts_manager_share_boost | hand-fixture | match |
 | boosts_manager_store_path_empty_dir | boosts_manager_store_path | hand-fixture | match |
 | boosts_manager_store_path_typical | boosts_manager_store_path | hand-fixture | match |
+| boosts_manager_update_boost_empties | boosts_manager_update_boost | hand-fixture | match |
+| boosts_manager_update_boost_full | boosts_manager_update_boost | hand-fixture | match |
+| boosts_manager_update_boost_nulls | boosts_manager_update_boost | hand-fixture | match |
+| boosts_manager_update_boost_size_override_half | boosts_manager_update_boost_size_override | hand-fixture | match |
+| boosts_manager_update_boost_size_override_inf | boosts_manager_update_boost_size_override | hand-fixture | match |
+| boosts_manager_update_boost_size_override_nan | boosts_manager_update_boost_size_override | hand-fixture | match |
+| boosts_manager_update_boost_size_override_neg_inf | boosts_manager_update_boost_size_override | hand-fixture | match |
+| boosts_manager_update_boost_size_override_one_disabled | boosts_manager_update_boost_size_override | hand-fixture | match |
+| boosts_manager_update_boost_size_override_one_plain | boosts_manager_update_boost_size_override | hand-fixture | match |
+| boosts_manager_update_boost_size_override_two_five | boosts_manager_update_boost_size_override | hand-fixture | match |
+| boosts_manager_update_boost_size_override_zero | boosts_manager_update_boost_size_override | hand-fixture | match |
+| boosts_manager_write_boost_css_absent_silent | boosts_manager_write_boost_css | hand-fixture | match |
+| boosts_manager_write_boost_css_empty_deletes | boosts_manager_write_boost_css | hand-fixture | match |
+| boosts_manager_write_boost_css_null_deletes | boosts_manager_write_boost_css | hand-fixture | match |
+| boosts_manager_write_boost_css_whitespace_deletes | boosts_manager_write_boost_css | hand-fixture | match |
+| boosts_manager_write_boost_css_write | boosts_manager_write_boost_css | hand-fixture | match |
+| boosts_manager_write_to_disk_active_null_identity | boosts_manager_write_to_disk | hand-fixture | match |
+| boosts_manager_write_to_disk_empty_map | boosts_manager_write_to_disk | hand-fixture | match |
+| boosts_manager_write_to_disk_multi_order | boosts_manager_write_to_disk | hand-fixture | match |
+| boosts_manager_write_to_disk_single | boosts_manager_write_to_disk | hand-fixture | match |
 | drag_and_drop_landing_supported_empty_platform | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_motion_ok | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_reduce_motion | drag_and_drop_landing_supported | hand-fixture | match |
@@ -5302,4 +5480,4 @@ js_origin — Q-номер, диапазоны JS и Rust, запись сцен
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1651; divergence 0; unsupported 0; total 1651
+summary: match 1732; divergence 0; unsupported 0; total 1732

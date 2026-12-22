@@ -1,0 +1,17 @@
+{
+ "scenario": "boosts_manager_apply_size_override_browser_none",
+ "port": "boosts_manager_apply_size_override",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:83-91 (Q0528 — the || SHORT-CIRCUIT guard over the falsy domain (None or the empty string) AND the missing browser (None) — both return BEFORE the registered leg; the registeredBoostForDomain leg FIRES even when it refuses (the 1-leg route); guard-true: the loadActiveBoostFromStore call-site leg (the f64 sizeOverride rides back) THEN the in-family updateBoostSizeOverride leg (the handle + the f64 — the leg rides the Rust Display form). The null-load crash path is OUT of scope — the guard precedes it (recorded). The Rust port manager_ops.rs apply_size_override (:894-925).",
+ "facts": {},
+ "call": {
+  "domain": "example.com",
+  "browser": null,
+  "registered": true,
+  "size": 2.5
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}
