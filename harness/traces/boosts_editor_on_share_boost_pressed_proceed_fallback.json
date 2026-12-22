@@ -1,0 +1,24 @@
+{
+  "scenario": "boosts_editor_on_share_boost_pressed_proceed_fallback",
+  "port": "boosts_editor_on_share_boost_pressed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:549-565 (Q0468 — onShareBoostPressed: the optional-chain guard (no data or no change — the nothing-toast + return); the saveBoost; the loadBoostFromStore with the RAW members; the browser ?? fallback chain (host-side); the shareBoost. The Rust port editor_ops.rs on_share_boost_pressed (:1003-1039) mirrors the three-state guard + the ?? short-circuit.",
+  "facts": {},
+  "call": {
+    "change_state": true,
+    "domain": "zen",
+    "id": "b-2",
+    "browser": null,
+    "boost_handle": 32,
+    "fallback_handle": 88
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "save_boost",
+      "load_boost_from_store:zen:b-2",
+      "resolve_browser_fallback",
+      "share_boost:32:88"
+    ]
+  }
+}

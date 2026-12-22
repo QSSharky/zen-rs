@@ -3394,6 +3394,61 @@ JS String.prototype.trim, python strip) для ASCII-
 python-генератором независимо и сверены с пробой-
 свидетелем 28 из 28; сцены записаны как hand-fixture.
 
+## Срез 77 (INTEGRATION-104): семья ZenBoosts слайс 3 — lifecycle/toggles/persistence-кластер (Q0460 appendCode + Q0461 onCodeEditorChange + Q0468 onShareBoostPressed + Q0473 onPickerPickedCallback + Q0480 onUpdatePickerObserver + Q0481 onUpdateZapValue + Q0487 onBoostCasePressed + Q0499 onToggleDisable + Q0500 onToggleInvert + Q0509 updateCurrentBoost + Q0510 deleteBoost + Q0514 onSaveBoostClick + Q0515 onLoadBoostClick + Q0519 handleClose + Q0520 loadBoost + Q0522 saveBoost)
+
+Третий слайс той же семьи — кластер жизненного цикла
+данных буста: ШЕСТНАДЦАТЬ pub-портов Rust-модуля
+editor_ops (источник ZenBoostsEditor.mjs; якоря 315-332 /
+334-339 / 549-565 / 621-631 / 682-692 / 694-705 /
+802-816 / 1238-1248 / 1256-1265 / 1474-1481 /
+1486-1495 / 1580-1591 / 1596-1603 / 1722-1738 /
+1746-1757 / 1831-1843 — сверены с очередью и с текстом
+файла). Ячеек — тридцать восемь: 3 нормализации кода,
+1 пакет записи, 4 гарда отправки, 1 обратный вызов
+пикера, 4 диспетчера наблюдателя, 3 счётчика value-
+кнопок, 4 ветви цикла регистра, 2+2 переключателя,
+1+1 порядок хранилища, 2+2 гарда async-кликов, 3 пути
+закрытия, 2 домена загрузчика, 3 состояния saveBoost-
+гарда.
+
+Протокол ног прежний: wire-строки «имя:значение» с
+выровненными аргументами. Новое в слайсе: босые ноги
+чтений (line_count и get_text — свидетель порядка
+appendCode); нога apply_boost_data_write фиксирует пакет
+двух записей носителя; нога set_text_content несёт
+текст valueBox (пустой текст — пустой сегмент); RAW-
+члены носителей едут через «null» (домашняя лексика —
+прецедент среза 76).
+
+Формы портов (записаны, не починены): await exportBoost
+и importBoost — хост-сторона (falsy-разрешения приходят
+false и None — async-прецедент B205); у handleClose
+ветка данных-null НЕ выполняет ни одного пути (квирк —
+uninit и disableAllPickers только); переключатели
+onToggleDisable/onToggleInvert и цикл onBoostCasePressed
+возвращают записанную пару кортежем (serde на кортеже
+нет — json!-форма).
+
+Логика портов (ячейки-свидетели): нормализация falsy у
+appendCode (null и пустая строка — пустая; шаблон
+префикса перевода строки VERBATIM; строгая ветка
+пустого контента); трёхсостояние-гард у onShareBoostPressed
+и saveBoost (None и Some(false) — тост и возврат);
+цикл четвёрного == у onBoostCasePressed (регистр
+значим — «Uppercase» уходит в else-дефолт); счётчики
+onUpdateZapValue (дефолт ?? для focus; порядок zap
+прежде focus; ноль — пустой текст); ?? у браузера
+onShareBoostPressed (fallback-сид только на None).
+
+f64 в слайсе отсутствует: значения ячеек — строки,
+булевы и целые (дисциплина js_num не включается —
+записано).
+Сырые переводы строк шаблонов едут внутри сегментов
+ног (JSON экранирует их при записи файла). Пересборка
+ожиданий python-генератором независима; сверка с
+пробой-свидетелем — 38 из 38;
+запись сцен — hand-fixture.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3431,8 +3486,15 @@ python-генератором независимо и сверены с проб
 | add_swipe_tabs_on_right_true | add_swipe_tabs_on_right | hand-fixture | match |
 | boosts_editor_add_picker_observer_guard_silent | boosts_editor_add_picker_observer | hand-fixture | match |
 | boosts_editor_add_picker_observer_installs | boosts_editor_add_picker_observer | hand-fixture | match |
+| boosts_editor_append_code_empty_content_raw | boosts_editor_append_code | hand-fixture | match |
+| boosts_editor_append_code_null_empty | boosts_editor_append_code | hand-fixture | match |
+| boosts_editor_append_code_text_newline_prefix | boosts_editor_append_code | hand-fixture | match |
 | boosts_editor_common_fonts_table | boosts_editor_common_fonts | hand-fixture | match |
+| boosts_editor_delete_boost_four_legs | boosts_editor_delete_boost | hand-fixture | match |
 | boosts_editor_disable_all_pickers_two_topics | boosts_editor_disable_all_pickers | hand-fixture | match |
+| boosts_editor_handle_close_load_delete_path | boosts_editor_handle_close | hand-fixture | match |
+| boosts_editor_handle_close_none_path | boosts_editor_handle_close | hand-fixture | match |
+| boosts_editor_handle_close_save_path | boosts_editor_handle_close | hand-fixture | match |
 | boosts_editor_insert_code_empty_string | boosts_editor_insert_code | hand-fixture | match |
 | boosts_editor_insert_code_null_empty | boosts_editor_insert_code | hand-fixture | match |
 | boosts_editor_insert_code_text_passthrough | boosts_editor_insert_code | hand-fixture | match |
@@ -3443,16 +3505,43 @@ python-генератором независимо и сверены с проб
 | boosts_editor_linked_browser_editor_first | boosts_editor_linked_browser | hand-fixture | match |
 | boosts_editor_linked_browser_fallback | boosts_editor_linked_browser | hand-fixture | match |
 | boosts_editor_linked_browser_falsy_kept | boosts_editor_linked_browser | hand-fixture | match |
+| boosts_editor_load_boost_domain_null | boosts_editor_load_boost | hand-fixture | match |
+| boosts_editor_load_boost_domain_present | boosts_editor_load_boost | hand-fixture | match |
+| boosts_editor_on_boost_case_pressed_capitalize | boosts_editor_on_boost_case_pressed | hand-fixture | match |
+| boosts_editor_on_boost_case_pressed_lowercase | boosts_editor_on_boost_case_pressed | hand-fixture | match |
+| boosts_editor_on_boost_case_pressed_other | boosts_editor_on_boost_case_pressed | hand-fixture | match |
+| boosts_editor_on_boost_case_pressed_uppercase | boosts_editor_on_boost_case_pressed | hand-fixture | match |
 | boosts_editor_on_close_pressed_single_leg | boosts_editor_on_close_pressed | hand-fixture | match |
+| boosts_editor_on_code_editor_change_text_write | boosts_editor_on_code_editor_change | hand-fixture | match |
 | boosts_editor_on_focus_button_pressed_payload | boosts_editor_on_focus_button_pressed | hand-fixture | match |
 | boosts_editor_on_inspector_button_pressed_single_leg | boosts_editor_on_inspector_button_pressed | hand-fixture | match |
+| boosts_editor_on_load_boost_click_none_silent | boosts_editor_on_load_boost_click | hand-fixture | match |
+| boosts_editor_on_load_boost_click_some_three_legs | boosts_editor_on_load_boost_click | hand-fixture | match |
 | boosts_editor_on_picker_button_pressed_query_then_focus | boosts_editor_on_picker_button_pressed | hand-fixture | match |
+| boosts_editor_on_picker_picked_callback_selector | boosts_editor_on_picker_picked_callback | hand-fixture | match |
+| boosts_editor_on_save_boost_click_failure | boosts_editor_on_save_boost_click | hand-fixture | match |
+| boosts_editor_on_save_boost_click_success | boosts_editor_on_save_boost_click | hand-fixture | match |
+| boosts_editor_on_share_boost_pressed_guard_false | boosts_editor_on_share_boost_pressed | hand-fixture | match |
+| boosts_editor_on_share_boost_pressed_guard_null | boosts_editor_on_share_boost_pressed | hand-fixture | match |
+| boosts_editor_on_share_boost_pressed_proceed_browser | boosts_editor_on_share_boost_pressed | hand-fixture | match |
+| boosts_editor_on_share_boost_pressed_proceed_fallback | boosts_editor_on_share_boost_pressed | hand-fixture | match |
+| boosts_editor_on_toggle_disable_default_action | boosts_editor_on_toggle_disable | hand-fixture | match |
+| boosts_editor_on_toggle_disable_explicit_false | boosts_editor_on_toggle_disable | hand-fixture | match |
+| boosts_editor_on_toggle_invert_default_action | boosts_editor_on_toggle_invert | hand-fixture | match |
+| boosts_editor_on_toggle_invert_explicit_false | boosts_editor_on_toggle_invert | hand-fixture | match |
 | boosts_editor_on_update_code_button_visual_code_true | boosts_editor_on_update_code_button_visual | hand-fixture | match |
 | boosts_editor_on_update_code_button_visual_empty_false | boosts_editor_on_update_code_button_visual | hand-fixture | match |
 | boosts_editor_on_update_code_button_visual_null_false | boosts_editor_on_update_code_button_visual | hand-fixture | match |
 | boosts_editor_on_update_code_button_visual_whitespace_false | boosts_editor_on_update_code_button_visual | hand-fixture | match |
 | boosts_editor_on_update_picker_button_visual_enabled_false | boosts_editor_on_update_picker_button_visual | hand-fixture | match |
 | boosts_editor_on_update_picker_button_visual_enabled_true | boosts_editor_on_update_picker_button_visual | hand-fixture | match |
+| boosts_editor_on_update_picker_observer_empty_silent | boosts_editor_on_update_picker_observer | hand-fixture | match |
+| boosts_editor_on_update_picker_observer_null_silent | boosts_editor_on_update_picker_observer | hand-fixture | match |
+| boosts_editor_on_update_picker_observer_ondisable | boosts_editor_on_update_picker_observer | hand-fixture | match |
+| boosts_editor_on_update_picker_observer_onenable | boosts_editor_on_update_picker_observer | hand-fixture | match |
+| boosts_editor_on_update_zap_value_counts_both | boosts_editor_on_update_zap_value | hand-fixture | match |
+| boosts_editor_on_update_zap_value_zap_only | boosts_editor_on_update_zap_value | hand-fixture | match |
+| boosts_editor_on_update_zap_value_zeros_both | boosts_editor_on_update_zap_value | hand-fixture | match |
 | boosts_editor_on_zap_button_pressed_payload | boosts_editor_on_zap_button_pressed | hand-fixture | match |
 | boosts_editor_open_advanced_color_options_three_literals | boosts_editor_open_advanced_color_options | hand-fixture | match |
 | boosts_editor_remove_picker_observer_guard_silent | boosts_editor_remove_picker_observer | hand-fixture | match |
@@ -3462,6 +3551,9 @@ python-генератором независимо и сверены с проб
 | boosts_editor_resolve_fallback_last | boosts_editor_resolve_font_slot | hand-fixture | match |
 | boosts_editor_resolve_generic_first | boosts_editor_resolve_font_slot | hand-fixture | match |
 | boosts_editor_resolve_installed_mid | boosts_editor_resolve_font_slot | hand-fixture | match |
+| boosts_editor_save_boost_guard_false | boosts_editor_save_boost | hand-fixture | match |
+| boosts_editor_save_boost_guard_null | boosts_editor_save_boost | hand-fixture | match |
+| boosts_editor_save_boost_proceed | boosts_editor_save_boost | hand-fixture | match |
 | boosts_editor_set_dot_far_last | boosts_editor_set_dot_pos | hand-fixture | match |
 | boosts_editor_set_dot_near_toggle | boosts_editor_set_dot_pos | hand-fixture | match |
 | boosts_editor_set_dot_null | boosts_editor_set_dot_pos | hand-fixture | match |
@@ -3481,6 +3573,7 @@ python-генератором независимо и сверены с проб
 | boosts_editor_update_circle_basic | boosts_editor_update_circle_radius | hand-fixture | match |
 | boosts_editor_update_circle_fractional | boosts_editor_update_circle_radius | hand-fixture | match |
 | boosts_editor_update_circle_some_delta | boosts_editor_update_circle_radius | hand-fixture | match |
+| boosts_editor_update_current_boost_three_legs | boosts_editor_update_current_boost | hand-fixture | match |
 | boosts_editor_update_dot_basic | boosts_editor_update_dot | hand-fixture | match |
 | boosts_editor_update_dot_fractional | boosts_editor_update_dot | hand-fixture | match |
 | boosts_editor_update_dot_none_delta | boosts_editor_update_dot | hand-fixture | match |
@@ -4871,4 +4964,4 @@ python-генератором независимо и сверены с проб
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1474; divergence 0; unsupported 0; total 1474
+summary: match 1512; divergence 0; unsupported 0; total 1512

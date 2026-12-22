@@ -1,0 +1,30 @@
+{
+  "scenario": "boosts_editor_on_update_zap_value_counts_both",
+  "port": "boosts_editor_on_update_zap_value",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:694-705 (Q0481 — onUpdateZapValue: the counts pair (the zapSelectors raw length; the focusSelectors optional-chain ?? 0); the entries loop (zap FIRST, focus SECOND); per mode the button + valueBox gets, the textContent truthiness (0 — empty), the hideicon STRINGS. The Rust port editor_ops.rs on_update_zap_value (:1332-1362) mirrors the body; the ?? default + the truthiness ARE port-side.",
+  "facts": {},
+  "call": {
+    "zap_len": 3,
+    "focus_len": 2,
+    "handles": {
+      "zen-boost-zap": 21,
+      "zen-boost-zap-value": 22,
+      "zen-boost-focus": 23,
+      "zen-boost-focus-value": 24
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-boost-zap",
+      "get_element_by_id:zen-boost-zap-value",
+      "set_text_content:22:3",
+      "set_attribute:21:hideicon:true",
+      "get_element_by_id:zen-boost-focus",
+      "get_element_by_id:zen-boost-focus-value",
+      "set_text_content:24:2",
+      "set_attribute:23:hideicon:true"
+    ]
+  }
+}

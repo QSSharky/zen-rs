@@ -1,0 +1,21 @@
+{
+  "scenario": "boosts_editor_delete_boost_four_legs",
+  "port": "boosts_editor_delete_boost",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1486-1495 (Q0510 — deleteBoost: the loadBoostFromStore; the deleteBoost; the currentBoostData = null clear; the editorWindow.close — the FOUR-leg order. The Rust port editor_ops.rs delete_boost (:596-614) mirrors the body; the clear + the close ride the seams.",
+  "facts": {},
+  "call": {
+    "domain": "zen",
+    "boost_id": "b-8",
+    "boost_handle": 34
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "load_boost_from_store:zen:b-8",
+      "delete_boost:34",
+      "clear_current_boost_data",
+      "close_editor_window"
+    ]
+  }
+}

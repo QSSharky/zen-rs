@@ -37,15 +37,31 @@
 //! observer guard pair, the two visual updaters (the trim logic +
 //! the query strings), openAdvancedColorOptions (the three
 //! literals) and insertCode (the falsy normalization).
+//!
+//! INTEGRATION-104 slice 3 extends this file with the
+//! lifecycle/toggles/persistence cluster (16 wires): appendCode
+//! (the falsy normalization + the content branch),
+//! onCodeEditorChange (the write bundle), onShareBoostPressed +
+//! saveBoost (the three-state guards), onPickerPickedCallback +
+//! onUpdatePickerObserver (the picker dispatch), onUpdateZapValue
+//! (the counts loop), onBoostCasePressed + onToggleDisable +
+//! onToggleInvert (the written-pair tuples), updateCurrentBoost +
+//! deleteBoost (the store orders), onSaveBoostClick +
+//! onLoadBoostClick (the async guards), handleClose (the uninit +
+//! disable frame) and loadBoost (the six-step orchestrator).
 
 use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::boosts::editor_ops::{
-    add_picker_observer, common_fonts, disable_all_pickers, insert_code, is_dark_mode,
-    kill_other_editor_instances, linked_browser, on_close_pressed, on_focus_button_pressed,
-    on_inspector_button_pressed, on_picker_button_pressed, on_update_code_button_visual,
-    on_update_picker_button_visual, on_zap_button_pressed, open_advanced_color_options,
-    remove_picker_observer, reset_boost, resolve_font_slot, set_dot_pos, set_secondary_dot_pos,
-    shuffle_boost, to_xy, update_arc_fill, update_circle_radius, update_dot, zen_boosts_parent,
+    add_picker_observer, append_code, common_fonts, delete_boost, disable_all_pickers,
+    handle_close, insert_code, is_dark_mode, kill_other_editor_instances, linked_browser,
+    load_boost, on_boost_case_pressed, on_close_pressed, on_code_editor_change,
+    on_focus_button_pressed, on_inspector_button_pressed, on_load_boost_click,
+    on_picker_button_pressed, on_picker_picked_callback, on_save_boost_click,
+    on_share_boost_pressed, on_toggle_disable, on_toggle_invert, on_update_code_button_visual,
+    on_update_picker_button_visual, on_update_picker_observer, on_update_zap_value,
+    on_zap_button_pressed, open_advanced_color_options, remove_picker_observer, reset_boost,
+    resolve_font_slot, save_boost, set_dot_pos, set_secondary_dot_pos, shuffle_boost, to_xy,
+    update_arc_fill, update_circle_radius, update_current_boost, update_dot, zen_boosts_parent,
     OpenerThemePicker,
 };
 use serde_json::Value;
@@ -867,6 +883,541 @@ pub(in crate::host::equivalence) fn wire_boosts_editor_insert_code(spec: &TraceS
         },
         |c, cur| legs.borrow_mut().push(format!("replace_range:{c}:{cur}")),
         || legs.borrow_mut().push("focus".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --- INTEGRATION-104 slice 3: the lifecycle/toggles/
+// persistence cluster (16 wires; the toggles pair, the cycle
+// handler, the persistence guards and the close/load/save
+// orchestrators) ---
+
+/// The Q0460 appendCode wiring — the FALSY normalization IS
+/// port-side (null/empty — ""; the whitespace string is TRUTHY);
+/// the TWO reads in order (lineCount FIRST, getText SECOND); the
+/// ch = 0 constant; the STRICT empty-content branch; the "\n"
+/// prefix template VERBATIM (the raw newlines ride the leg); the
+/// focus leg LAST. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_append_code(spec: &TraceSpec) -> Verdict {
+    let code: Option<String> = serde_json::from_value(spec.call["code"].clone())
+        .expect("the append_code trace carries the code fact");
+    let line: u64 = serde_json::from_value(spec.call["line"].clone())
+        .expect("the append_code trace carries the line");
+    let content: String = serde_json::from_value(spec.call["content"].clone())
+        .expect("the append_code trace carries the content");
+    let legs = RefCell::new(Vec::<String>::new());
+    append_code(
+        code.as_deref(),
+        || {
+            legs.borrow_mut().push("line_count".to_string());
+            line
+        },
+        || {
+            legs.borrow_mut().push("get_text".to_string());
+            content.clone()
+        },
+        |c, l, ch| {
+            legs.borrow_mut()
+                .push(format!("replace_range:{c}:{l}:{ch}"))
+        },
+        || legs.borrow_mut().push("focus".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0461 onCodeEditorChange wiring — the getText read; the
+/// TWO member writes bundle into the BoostDataWrite seam (the
+/// written struct rides the leg — no serde on the struct); the
+/// visual + the current legs (the observed order). VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_code_editor_change(
+    spec: &TraceSpec,
+) -> Verdict {
+    let text: String = serde_json::from_value(spec.call["text"].clone())
+        .expect("the code-editor-change trace carries the text");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_code_editor_change(
+        || {
+            legs.borrow_mut().push("get_text".to_string());
+            text.clone()
+        },
+        |write| {
+            legs.borrow_mut().push(format!(
+                "apply_boost_data_write:{}:{}",
+                write.custom_css, write.change_was_made
+            ));
+        },
+        || {
+            legs.borrow_mut()
+                .push("update_code_button_visual".to_string())
+        },
+        || legs.borrow_mut().push("update_current_boost".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0468 onShareBoostPressed wiring — the THREE-state guard
+/// (None / Some(false) — the toast + return); the save leg; the
+/// load with the RAW members (None rides "null"); the ?? browser
+/// (the fallback seam runs ONLY on None); the share leg. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_share_boost_pressed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let change_state: Option<bool> = serde_json::from_value(spec.call["change_state"].clone())
+        .expect("the share trace carries the change state");
+    let domain: Option<String> = serde_json::from_value(spec.call["domain"].clone())
+        .expect("the share trace carries the domain");
+    let id: Option<String> =
+        serde_json::from_value(spec.call["id"].clone()).expect("the share trace carries the id");
+    let browser: Option<u64> = serde_json::from_value(spec.call["browser"].clone())
+        .expect("the share trace carries the browser");
+    let boost_handle: u64 = serde_json::from_value(spec.call["boost_handle"].clone())
+        .expect("the share trace carries the boost handle");
+    let fallback_handle: u64 = serde_json::from_value(spec.call["fallback_handle"].clone())
+        .expect("the share trace carries the fallback handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_share_boost_pressed(
+        change_state,
+        domain.as_deref(),
+        id.as_deref(),
+        browser,
+        |l10n| legs.borrow_mut().push(format!("show_toast:{l10n}")),
+        || legs.borrow_mut().push("save_boost".to_string()),
+        |dom, bid| {
+            let dom_s = dom.unwrap_or("null");
+            let bid_s = bid.unwrap_or("null");
+            legs.borrow_mut()
+                .push(format!("load_boost_from_store:{dom_s}:{bid_s}"));
+            boost_handle
+        },
+        || {
+            legs.borrow_mut()
+                .push("resolve_browser_fallback".to_string());
+            fallback_handle
+        },
+        |boost, br| legs.borrow_mut().push(format!("share_boost:{boost}:{br}")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0473 onPickerPickedCallback wiring — the THREE-leg order
+/// (disable → append → remove); the template VERBATIM port-side
+/// (the raw newlines ride the leg). VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_picker_picked_callback(
+    spec: &TraceSpec,
+) -> Verdict {
+    let css_selector: String = serde_json::from_value(spec.call["css_selector"].clone())
+        .expect("the picker-callback trace carries the selector");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_picker_picked_callback(
+        &css_selector,
+        || legs.borrow_mut().push("disable_all_pickers".to_string()),
+        |code| legs.borrow_mut().push(format!("append_code:{code}")),
+        || legs.borrow_mut().push("remove_picker_observer".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0480 onUpdatePickerObserver wiring — the FALSY guard
+/// (None — the early return; the empty string falls through both
+/// == branches — silent); the onenable/ondisable pair; NO final
+/// else. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_update_picker_observer(
+    spec: &TraceSpec,
+) -> Verdict {
+    let data: Option<String> = serde_json::from_value(spec.call["data"].clone())
+        .expect("the observer-dispatch trace carries the data");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_update_picker_observer(
+        data.as_deref(),
+        || legs.borrow_mut().push("add_picker_observer".to_string()),
+        || legs.borrow_mut().push("remove_picker_observer".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0481 onUpdateZapValue wiring — the ?? 0 default rides
+/// the port side; the loop order («zap» FIRST, «focus» SECOND);
+/// per mode the TWO gets (the handles map is the trace fact), the
+/// textContent truthiness (0 — the empty segment), the hideicon
+/// STRINGS. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_update_zap_value(
+    spec: &TraceSpec,
+) -> Verdict {
+    let zap_len: usize = serde_json::from_value(spec.call["zap_len"].clone())
+        .expect("the zap-value trace carries the zap length");
+    let focus_len: Option<usize> = serde_json::from_value(spec.call["focus_len"].clone())
+        .expect("the zap-value trace carries the focus length");
+    let handles: std::collections::BTreeMap<String, u64> =
+        serde_json::from_value(spec.call["handles"].clone())
+            .expect("the zap-value trace carries the handles map");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_update_zap_value(
+        zap_len,
+        focus_len,
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            *handles
+                .get(id)
+                .expect("the handles map covers the queried id")
+        },
+        |handle, text| {
+            legs.borrow_mut()
+                .push(format!("set_text_content:{handle}:{text}"))
+        },
+        |handle, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{handle}:{attr}:{value}"))
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0487 onBoostCasePressed wiring — the FOUR-WAY == cycle
+/// (case-SENSITIVE — the else-default); the changeWasMade=true
+/// UNCONDITIONAL; the written pair rides the TUPLE return (the
+/// json! shape — no serde on the tuple). VOID result — the
+/// observable is the pair + the legs.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_boost_case_pressed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let text_case_override: String =
+        serde_json::from_value(spec.call["text_case_override"].clone())
+            .expect("the case-cycle trace carries the override");
+    let legs = RefCell::new(Vec::<String>::new());
+    let (next_case, changed) = on_boost_case_pressed(
+        &text_case_override,
+        || {
+            legs.borrow_mut()
+                .push("update_case_button_visuals".to_string())
+        },
+        || legs.borrow_mut().push("update_current_boost".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    let actual = serde_json::to_value((next_case, changed)).expect("the written pair serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0499 onToggleDisable wiring — the negation IS port-side
+/// logic; the DEFAULT userAction=true (None — the write;
+/// Some(false) — the member KEEPS its value); the written pair
+/// rides the TUPLE return.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_toggle_disable(
+    spec: &TraceSpec,
+) -> Verdict {
+    let enable_color_boost: bool = serde_json::from_value(spec.call["enable_color_boost"].clone())
+        .expect("the toggle-disable trace carries the flag");
+    let change_was_made: bool = serde_json::from_value(spec.call["change_was_made"].clone())
+        .expect("the toggle-disable trace carries the member");
+    let user_action: Option<bool> = serde_json::from_value(spec.call["user_action"].clone())
+        .expect("the toggle-disable trace carries the action");
+    let legs = RefCell::new(Vec::<String>::new());
+    let (next_flag, next_change) = on_toggle_disable(
+        enable_color_boost,
+        change_was_made,
+        user_action,
+        || {
+            legs.borrow_mut()
+                .push("update_button_toggle_visuals".to_string())
+        },
+        || legs.borrow_mut().push("update_current_boost".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    let actual =
+        serde_json::to_value((next_flag, next_change)).expect("the written pair serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0500 onToggleInvert wiring — the SIBLING (the field
+/// smartInvert) — the SAME shape; the written pair rides the
+/// TUPLE return.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_toggle_invert(
+    spec: &TraceSpec,
+) -> Verdict {
+    let smart_invert: bool = serde_json::from_value(spec.call["smart_invert"].clone())
+        .expect("the toggle-invert trace carries the flag");
+    let change_was_made: bool = serde_json::from_value(spec.call["change_was_made"].clone())
+        .expect("the toggle-invert trace carries the member");
+    let user_action: Option<bool> = serde_json::from_value(spec.call["user_action"].clone())
+        .expect("the toggle-invert trace carries the action");
+    let legs = RefCell::new(Vec::<String>::new());
+    let (next_flag, next_change) = on_toggle_invert(
+        smart_invert,
+        change_was_made,
+        user_action,
+        || {
+            legs.borrow_mut()
+                .push("update_button_toggle_visuals".to_string())
+        },
+        || legs.borrow_mut().push("update_current_boost".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    let actual =
+        serde_json::to_value((next_flag, next_change)).expect("the written pair serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0509 updateCurrentBoost wiring — the THREE-leg order
+/// (load → the member write → the commit); the SAME handle flows
+/// from leg one. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_update_current_boost(
+    spec: &TraceSpec,
+) -> Verdict {
+    let domain: String = serde_json::from_value(spec.call["domain"].clone())
+        .expect("the update-current trace carries the domain");
+    let boost_id: String = serde_json::from_value(spec.call["boost_id"].clone())
+        .expect("the update-current trace carries the id");
+    let boost_data: u64 = serde_json::from_value(spec.call["boost_data"].clone())
+        .expect("the update-current trace carries the data handle");
+    let boost_handle: u64 = serde_json::from_value(spec.call["boost_handle"].clone())
+        .expect("the update-current trace carries the boost handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    update_current_boost(
+        &domain,
+        &boost_id,
+        boost_data,
+        |dom, bid| {
+            legs.borrow_mut()
+                .push(format!("load_boost_from_store:{dom}:{bid}"));
+            boost_handle
+        },
+        |boost, data| {
+            legs.borrow_mut()
+                .push(format!("write_boost_data:{boost}:{data}"))
+        },
+        |boost| legs.borrow_mut().push(format!("update_boost:{boost}")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0510 deleteBoost wiring — the FOUR-leg order (load →
+/// delete → clear → close); the loaded handle flows through.
+/// VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_delete_boost(spec: &TraceSpec) -> Verdict {
+    let domain: String = serde_json::from_value(spec.call["domain"].clone())
+        .expect("the delete trace carries the domain");
+    let boost_id: String = serde_json::from_value(spec.call["boost_id"].clone())
+        .expect("the delete trace carries the id");
+    let boost_handle: u64 = serde_json::from_value(spec.call["boost_handle"].clone())
+        .expect("the delete trace carries the boost handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    delete_boost(
+        &domain,
+        &boost_id,
+        |dom, bid| {
+            legs.borrow_mut()
+                .push(format!("load_boost_from_store:{dom}:{bid}"));
+            boost_handle
+        },
+        |boost| legs.borrow_mut().push(format!("delete_boost:{boost}")),
+        || {
+            legs.borrow_mut()
+                .push("clear_current_boost_data".to_string())
+        },
+        || legs.borrow_mut().push("close_editor_window".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0514 onSaveBoostClick wiring — the exportBoost await is
+/// host-side (falsy — false); the truthy guard; the l10n id
+/// VERBATIM port-side. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_save_boost_click(
+    spec: &TraceSpec,
+) -> Verdict {
+    let export_success: bool = serde_json::from_value(spec.call["export_success"].clone())
+        .expect("the save-click trace carries the outcome");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_save_boost_click(export_success, |l10n| {
+        legs.borrow_mut().push(format!("show_toast:{l10n}"))
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0515 onLoadBoostClick wiring — the importBoost await is
+/// host-side (falsy — None); the TRUTHY guard (None — SILENT —
+/// zero legs); the THREE-leg order. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_load_boost_click(
+    spec: &TraceSpec,
+) -> Verdict {
+    let imported_data: Option<u64> = serde_json::from_value(spec.call["imported_data"].clone())
+        .expect("the load-click trace carries the import fact");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_load_boost_click(
+        imported_data,
+        |data| {
+            legs.borrow_mut()
+                .push(format!("set_current_boost_data:{data}"))
+        },
+        || legs.borrow_mut().push("update_all_visuals".to_string()),
+        || {
+            legs.borrow_mut()
+                .push("window_import_animation".to_string())
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0519 handleClose wiring — uninit FIRST always; the
+/// THREE-state guard (Some(true) — the save; Some(false) — the
+/// load + delete with the RAW members; None — NEITHER path, the
+/// quirk); disableAllPickers LAST always. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_handle_close(spec: &TraceSpec) -> Verdict {
+    let change_state: Option<bool> = serde_json::from_value(spec.call["change_state"].clone())
+        .expect("the close trace carries the change state");
+    let domain: Option<String> = serde_json::from_value(spec.call["domain"].clone())
+        .expect("the close trace carries the domain");
+    let id: Option<String> =
+        serde_json::from_value(spec.call["id"].clone()).expect("the close trace carries the id");
+    let boost_handle: u64 = serde_json::from_value(spec.call["boost_handle"].clone())
+        .expect("the close trace carries the boost handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    handle_close(
+        change_state,
+        domain.as_deref(),
+        id.as_deref(),
+        || legs.borrow_mut().push("uninit".to_string()),
+        || legs.borrow_mut().push("save_boost".to_string()),
+        |dom, bid| {
+            let dom_s = dom.unwrap_or("null");
+            let bid_s = bid.unwrap_or("null");
+            legs.borrow_mut()
+                .push(format!("load_boost_from_store:{dom_s}:{bid_s}"));
+            boost_handle
+        },
+        |boost| legs.borrow_mut().push(format!("delete_boost:{boost}")),
+        || legs.borrow_mut().push("disable_all_pickers".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0520 loadBoost wiring — the SIX-step order (load → set
+/// data → set info → save → init → visuals); the domain rides
+/// RAW (None — "null"); the triple resolves host-side (the id is
+/// the RESOLVED UUID). VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_load_boost(spec: &TraceSpec) -> Verdict {
+    let domain: Option<String> = serde_json::from_value(spec.call["domain"].clone())
+        .expect("the load trace carries the domain");
+    let triple: (u64, u64, String) = serde_json::from_value(spec.call["triple"].clone())
+        .expect("the load trace carries the resolved triple");
+    let (handle, data, bid_str) = triple;
+    let legs = RefCell::new(Vec::<String>::new());
+    load_boost(
+        domain.as_deref(),
+        |dom| {
+            let dom_s = dom.unwrap_or("null");
+            legs.borrow_mut().push(format!("load_active_boost:{dom_s}"));
+            (handle, data, bid_str.clone())
+        },
+        |data| {
+            legs.borrow_mut()
+                .push(format!("set_current_boost_data:{data}"))
+        },
+        |dom, bid| {
+            let dom_s = dom.unwrap_or("null");
+            legs.borrow_mut()
+                .push(format!("set_boost_info:{dom_s}:{bid}"));
+        },
+        |handle| {
+            legs.borrow_mut()
+                .push(format!("save_boost_to_store:{handle}"))
+        },
+        || legs.borrow_mut().push("init_code_editor".to_string()),
+        || legs.borrow_mut().push("update_all_visuals".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0522 saveBoost wiring — the THREE-state guard (None /
+/// Some(false) — return); the load with the RAW members; the
+/// write-back leg BEFORE the save leg; the SAME handle flows.
+/// VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_save_boost(spec: &TraceSpec) -> Verdict {
+    let change_state: Option<bool> = serde_json::from_value(spec.call["change_state"].clone())
+        .expect("the save trace carries the change state");
+    let domain: Option<String> = serde_json::from_value(spec.call["domain"].clone())
+        .expect("the save trace carries the domain");
+    let id: Option<String> =
+        serde_json::from_value(spec.call["id"].clone()).expect("the save trace carries the id");
+    let boost_handle: u64 = serde_json::from_value(spec.call["boost_handle"].clone())
+        .expect("the save trace carries the boost handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    save_boost(
+        change_state,
+        domain.as_deref(),
+        id.as_deref(),
+        |dom, bid| {
+            let dom_s = dom.unwrap_or("null");
+            let bid_s = bid.unwrap_or("null");
+            legs.borrow_mut()
+                .push(format!("load_boost_from_store:{dom_s}:{bid_s}"));
+            boost_handle
+        },
+        |boost| legs.borrow_mut().push(format!("set_boost_data:{boost}")),
+        |boost| {
+            legs.borrow_mut()
+                .push(format!("save_boost_to_store:{boost}"))
+        },
     );
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![

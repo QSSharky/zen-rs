@@ -726,6 +726,11 @@ fn recorded_traces_all_match() {
     // observer guard pair; the visual updaters — the trim
     // logic + the query strings; the three literals; the
     // falsy normalization).
+    // INTEGRATION-104 slice 3 (2026-12-22): the ZenBoosts
+    // lifecycle/toggles/persistence cluster — 16 ports (the
+    // falsy normalizations; the three-state guards; the cycle
+    // machine; the counts loop; the written-pair tuples; the
+    // store orders; the async guards; the close frame).
     // and the port mirrors) +
     // the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
@@ -750,8 +755,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1474,
-        "the recorded slice covers one thousand four hundred seventy-four scenarios"
+        1512,
+        "the recorded slice covers one thousand five hundred twelve scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -774,7 +779,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1474; divergence 0; unsupported 0; total 1474"),
+        report.contains("summary: match 1512; divergence 0; unsupported 0; total 1512"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,21 @@
+{
+  "scenario": "boosts_editor_append_code_empty_content_raw",
+  "port": "boosts_editor_append_code",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:315-332 (Q0460 — appendCode: the FALSY normalization (null/empty become the empty string BEFORE the insert — the whitespace string is TRUTHY); the lineCount read FIRST, the getText read SECOND; the ch = 0 constant; the empty-content branch vs the newline-prefix template; the focus leg LAST. The Rust port editor_ops.rs append_code (:1186-1216) mirrors the body; the normalization + the template ARE port-side logic.",
+  "facts": {},
+  "call": {
+    "code": "p { color: red; }",
+    "line": 3,
+    "content": ""
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "line_count",
+      "get_text",
+      "replace_range:p { color: red; }:3:0",
+      "focus"
+    ]
+  }
+}

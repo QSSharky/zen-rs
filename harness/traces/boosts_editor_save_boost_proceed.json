@@ -1,0 +1,21 @@
+{
+  "scenario": "boosts_editor_save_boost_proceed",
+  "port": "boosts_editor_save_boost",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1831-1843 (Q0522 — saveBoost: the guard (the data null OR no change — return); the loadBoostFromStore with the RAW members; the boostEntry.boostData write-back BEFORE the saveBoostToStore — the SAME handle flows. The Rust port editor_ops.rs save_boost (:911-933) mirrors the three-state guard + the order.",
+  "facts": {},
+  "call": {
+    "change_state": true,
+    "domain": "zen",
+    "id": "b-4",
+    "boost_handle": 36
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "load_boost_from_store:zen:b-4",
+      "set_boost_data:36",
+      "save_boost_to_store:36"
+    ]
+  }
+}

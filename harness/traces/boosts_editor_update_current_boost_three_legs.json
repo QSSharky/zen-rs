@@ -1,0 +1,21 @@
+{
+  "scenario": "boosts_editor_update_current_boost_three_legs",
+  "port": "boosts_editor_update_current_boost",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1474-1481 (Q0509 — updateCurrentBoost: the loadBoostFromStore with the domain/id pair; the boostEntry.boostData member write; the updateBoost commit — the THREE-leg order, the SAME handle flows. The Rust port editor_ops.rs update_current_boost (:567-583) mirrors the body.",
+  "facts": {},
+  "call": {
+    "domain": "zen",
+    "boost_id": "b-7",
+    "boost_data": 55,
+    "boost_handle": 33
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "load_boost_from_store:zen:b-7",
+      "write_boost_data:33:55",
+      "update_boost:33"
+    ]
+  }
+}

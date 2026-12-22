@@ -1,0 +1,22 @@
+{
+  "scenario": "boosts_editor_on_toggle_invert_explicit_false",
+  "port": "boosts_editor_on_toggle_invert",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1256-1265 (Q0500 — onToggleInvert: the SIBLING of onToggleDisable (the field smartInvert) — the SAME shape. The Rust port editor_ops.rs on_toggle_invert (:530-553) mirrors the body; the written pair rides the tuple return.",
+  "facts": {},
+  "call": {
+    "smart_invert": true,
+    "change_was_made": true,
+    "user_action": false
+  },
+  "expected": {
+    "result": [
+      false,
+      true
+    ],
+    "legs": [
+      "update_button_toggle_visuals",
+      "update_current_boost"
+    ]
+  }
+}

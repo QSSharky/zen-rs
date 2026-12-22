@@ -1,0 +1,16 @@
+{
+  "scenario": "boosts_editor_on_save_boost_click_success",
+  "port": "boosts_editor_on_save_boost_click",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1580-1591 (Q0514 — onSaveBoostClick: the exportBoost await (host-side — the falsy resolution arrives as false); the truthy guard; the showToast with the l10n id VERBATIM (the manager chain is host-side). The Rust port editor_ops.rs on_save_boost_click (:832-842) mirrors the guard.",
+  "facts": {},
+  "call": {
+    "export_success": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "show_toast:zen-panel-ui-boosts-exported-message"
+    ]
+  }
+}

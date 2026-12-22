@@ -1,0 +1,13 @@
+{
+  "scenario": "boosts_editor_on_load_boost_click_none_silent",
+  "port": "boosts_editor_on_load_boost_click",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1596-1603 (Q0515 — onLoadBoostClick: the importBoost await (host-side — the falsy result maps to None); the TRUTHY guard (None — SILENT, zero legs); the currentBoostData set + the updateAllVisuals + the windowImportAnimation. The Rust port editor_ops.rs on_load_boost_click (:627-644) mirrors the guard + the order.",
+  "facts": {},
+  "call": {
+    "imported_data": null
+  },
+  "expected": {
+    "result": null
+  }
+}

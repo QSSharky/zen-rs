@@ -1,0 +1,26 @@
+{
+  "scenario": "boosts_editor_load_boost_domain_present",
+  "port": "boosts_editor_load_boost",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1746-1757 (Q0520 — loadBoost: the loadActiveBoostFromStore (the two property reads resolve host-side as the triple); the currentBoostData set; the boostInfo carrier write (the RAW domain + the RESOLVED id); the initial saveBoostToStore; the initCodeEditor await (host-side); the updateAllVisuals — the SIX-step order. The Rust port editor_ops.rs load_boost (:866-892) mirrors the body.",
+  "facts": {},
+  "call": {
+    "domain": "zen",
+    "triple": [
+      41,
+      55,
+      "uuid-1"
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "load_active_boost:zen",
+      "set_current_boost_data:55",
+      "set_boost_info:zen:uuid-1",
+      "save_boost_to_store:41",
+      "init_code_editor",
+      "update_all_visuals"
+    ]
+  }
+}

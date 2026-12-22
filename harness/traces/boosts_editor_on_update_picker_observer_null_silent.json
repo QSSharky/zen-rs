@@ -1,0 +1,13 @@
+{
+  "scenario": "boosts_editor_on_update_picker_observer_null_silent",
+  "port": "boosts_editor_on_update_picker_observer",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:682-692 (Q0480 — onUpdatePickerObserver: the falsy guard (null/empty — return); the onenable == pair (add / remove); NO final else — unknown values fall through silent. The Rust port editor_ops.rs on_update_picker_observer (:715-732) mirrors the body; the seam Option maps the JS falsy strings.",
+  "facts": {},
+  "call": {
+    "data": null
+  },
+  "expected": {
+    "result": null
+  }
+}

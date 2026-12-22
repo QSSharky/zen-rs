@@ -1,0 +1,18 @@
+{
+  "scenario": "boosts_editor_on_picker_picked_callback_selector",
+  "port": "boosts_editor_on_picker_picked_callback",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:621-631 (Q0473 — onPickerPickedCallback: disableAllPickers FIRST; the appendCode with the template (newline + selector + the brace block); the removePickerObserver LAST. The Rust port editor_ops.rs on_picker_picked_callback (:687-701) mirrors the body; the template IS port-side VERBATIM.",
+  "facts": {},
+  "call": {
+    "css_selector": "p"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "disable_all_pickers",
+      "append_code:\np {\n\n}",
+      "remove_picker_observer"
+    ]
+  }
+}

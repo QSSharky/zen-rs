@@ -1,0 +1,20 @@
+{
+  "scenario": "boosts_editor_handle_close_none_path",
+  "port": "boosts_editor_handle_close",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1722-1738 (Q0519 — handleClose: the uninit FIRST always; the three-state guard (the data present + the change — the saveBoost; the data present without the change — the load + the delete; the data null — NEITHER path, the quirk); the disableAllPickers LAST always. The Rust port editor_ops.rs handle_close (:1126-1164) mirrors the body.",
+  "facts": {},
+  "call": {
+    "change_state": null,
+    "domain": null,
+    "id": null,
+    "boost_handle": 0
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "uninit",
+      "disable_all_pickers"
+    ]
+  }
+}

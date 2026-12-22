@@ -1,0 +1,22 @@
+{
+  "scenario": "boosts_editor_on_toggle_disable_explicit_false",
+  "port": "boosts_editor_on_toggle_disable",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1238-1248 (Q0499 — onToggleDisable: the enableColorBoost negation IS port-side logic; the userAction default true — the changeWasMade write is conditional (no action — the member keeps its value); the two trailing legs. The Rust port editor_ops.rs on_toggle_disable (:749-772) mirrors the body; the written pair rides the tuple return.",
+  "facts": {},
+  "call": {
+    "enable_color_boost": true,
+    "change_was_made": false,
+    "user_action": false
+  },
+  "expected": {
+    "result": [
+      false,
+      false
+    ],
+    "legs": [
+      "update_button_toggle_visuals",
+      "update_current_boost"
+    ]
+  }
+}

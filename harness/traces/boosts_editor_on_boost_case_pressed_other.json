@@ -1,0 +1,20 @@
+{
+  "scenario": "boosts_editor_on_boost_case_pressed_other",
+  "port": "boosts_editor_on_boost_case_pressed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:802-816 (Q0487 — onBoostCasePressed: the FOUR-WAY == cycle (uppercase / lowercase / capitalize / the else-default — case-SENSITIVE); changeWasMade = true UNCONDITIONAL; the two trailing legs. The Rust port editor_ops.rs on_boost_case_pressed (:954-976) mirrors the machine; the written pair rides the tuple return.",
+  "facts": {},
+  "call": {
+    "text_case_override": "Uppercase"
+  },
+  "expected": {
+    "result": [
+      "uppercase",
+      true
+    ],
+    "legs": [
+      "update_case_button_visuals",
+      "update_current_boost"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "boosts_editor_on_code_editor_change_text_write",
+  "port": "boosts_editor_on_code_editor_change",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:334-339 (Q0461 — onCodeEditorChange: the editor text writes customCSS, changeWasMade becomes true, then onUpdateCodeButtonVisual + updateCurrentBoost (the observed order). The Rust port editor_ops.rs on_code_editor_change (:232-250) mirrors the body; the two member writes bundle into the BoostDataWrite seam.",
+  "facts": {},
+  "call": {
+    "text": "p { color: red; }"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_text",
+      "apply_boost_data_write:p { color: red; }:true",
+      "update_code_button_visual",
+      "update_current_boost"
+    ]
+  }
+}
