@@ -1,0 +1,28 @@
+{
+ "scenario": "share_dialog_screenshot_fractional_zoom",
+ "port": "share_dialog_draw_screenshot",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:194-211 (Q0427 — the disjunctive guard !canvas || !snapshot SILENT; the cover-scale math with the NaN-poisoning max/min; the per-axis clamp min(0, max(canvas.dim - dim, view.dim)); the clearRect-before-drawImage order; the WRITTEN translations. The ZERO snapshot width rides the 0 × Infinity = NaN chain — UNTRACEABLE. The Rust port share_dialog.rs draw_screenshot (:372).",
+ "facts": {},
+ "call": {
+  "canvas_present": true,
+  "snapshot_present": true,
+  "canvas_width": 800,
+  "canvas_height": 600,
+  "snapshot_width": 400,
+  "snapshot_height": 300,
+  "view_x": 0,
+  "view_y": 0,
+  "view_zoom": 1.5
+ },
+ "expected": {
+  "result": [
+   0,
+   0
+  ],
+  "legs": [
+   "clear_rect:0:0:800:600",
+   "draw_image:0:0:1200:900"
+  ]
+ }
+}

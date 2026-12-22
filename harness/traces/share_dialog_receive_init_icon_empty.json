@@ -1,0 +1,44 @@
+{
+ "scenario": "share_dialog_receive_init_icon_empty",
+ "port": "share_dialog_receive_init",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostReceiveDialog.mjs:55-90 (Q0417 — the wiring hub: the cancel quad (the «cancel»/«ghost»/«-1»/margin-inline-end literals); the TWO registrations (dialogaccept + click — the bodies HOST-WIRED); the text writes; the favicon regex gate (SAFE_ICON_RE — the ANCHORED PREFIX: data:image/ OR chrome:// — the empty string FAILS); the l10n setArgs; the author TRUTHY branch (the «» FALSY → hidden); the preview regex gate (SAFE_PREVIEW_RE — data:image/ prefix; the else rides the «screenshot-hidden» STRING «true»); the signature TRUTHY delegate. The Rust port share_dialog.rs init (:1127) — the canonical name NOT flat re-exported (the collision chain).",
+ "facts": {},
+ "call": {
+  "domain": "example.com",
+  "boost_name": "My Boost",
+  "doc_el": 1,
+  "info_button_el": 2,
+  "domain_el": 4,
+  "name_el": 5,
+  "favicon_el": 6,
+  "screenshot_favicon_el": 7,
+  "info_panel_p_el": 8,
+  "author_name_el": 9,
+  "author_el": 10,
+  "screenshot_image_el": 11,
+  "card_el": 12,
+  "preview": null,
+  "signature": null,
+  "icon": "",
+  "author": ""
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_button:cancel",
+   "class_list_add:3:ghost",
+   "set_style_order:3:-1",
+   "set_style_property:3:margin-inline-end:auto:important",
+   "add_event_listener:1:dialogaccept",
+   "add_event_listener:2:click",
+   "set_text_content:4:example.com",
+   "set_text_content:5:My Boost",
+   "set_src:6:page-icon:https://example.com/#size=128",
+   "set_src:7:page-icon:https://example.com/#size=128",
+   "l10n_set_args:8:example.com",
+   "set_hidden:10:true",
+   "set_attribute:12:screenshot-hidden:true"
+  ]
+ }
+}

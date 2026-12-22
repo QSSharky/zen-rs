@@ -1,0 +1,32 @@
+{
+ "scenario": "share_dialog_pan_mousedown_secondary",
+ "port": "share_dialog_add_event_listener",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:264-271 (Q0430 — the mousedown anchor: the primary-button guard button !== 0 SILENT; the drag anchor assignment) + :272-280 (Q0431 — the mousemove pan: the !drag guard SILENT; the delta times the scale ratio translations; the re-anchor). The preventDefault/attribute/ redraw effects are HOST seams; the state transitions are modeled. The Rust port share_dialog.rs add_event_listener (:110).",
+ "facts": {},
+ "call": {
+  "view": [
+   0,
+   0
+  ],
+  "drag": null,
+  "event": {
+   "type": "mousedown",
+   "button": 1,
+   "client_x": 10,
+   "client_y": 20
+  },
+  "scale": 2
+ },
+ "expected": {
+  "result": {
+   "disposition": "ignored",
+   "view": [
+    0,
+    0
+   ],
+   "drag": null
+  },
+  "legs": []
+ }
+}

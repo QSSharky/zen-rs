@@ -1,0 +1,20 @@
+{
+ "scenario": "share_dialog_screenshot_hidden_true",
+ "port": "share_dialog_set_screenshot_hidden",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:292-296 (Q0432 — the THREE legs in source order: the field write; the toggle attribute (the force flag BOOL); the checked attribute (the String(hidden) coercion — the «true»/«false» STRINGS — NOT bools); the literals VERBATIM). The Rust port share_dialog.rs set_screenshot_hidden (:651).",
+ "facts": {},
+ "call": {
+  "hidden": true,
+  "card": 4,
+  "checkbox": 6
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_hide_screenshot:true",
+   "toggle_attribute:4:screenshot-hidden:true",
+   "set_attribute:6:checked:true"
+  ]
+ }
+}

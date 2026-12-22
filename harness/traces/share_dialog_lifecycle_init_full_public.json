@@ -1,0 +1,45 @@
+{
+ "scenario": "share_dialog_lifecycle_init_full_public",
+ "port": "share_dialog_lifecycle_init",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:71-119 (Q0423 — the cancel triple; the FIVE registrations (dialogaccept/pane-left/pane-right/info-button/hide-screenshot — the bodies HOST-WIRED); the TWO .value writes; the display-name pref READ (the VERBATIM key + the empty default); the heart-img decode (the triple optional chain — the nullish element SILENT); the FOUR call legs IN ORDER (initIcon → initSignature → updatePaneButtonStyle → rAF(initCapturedSite) — the deferred body RUNS — the host model); the PrivateBrowsingUtils gate. The Rust port share_dialog_lifecycle.rs init (:144) — the canonical name NOT flat re-exported (the E0428 collision chain).",
+ "facts": {},
+ "call": {
+  "boost_name": "My Boost",
+  "doc_el": 1,
+  "pane_left_el": 2,
+  "pane_right_el": 12,
+  "info_button_el": 13,
+  "hide_screenshot_el": 14,
+  "name_el": 15,
+  "author_name_el": 16,
+  "opener_win_el": 23,
+  "heart_img_el": 17,
+  "pref_value": "Bob",
+  "is_private": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_button:cancel",
+   "class_list_add:3:ghost",
+   "set_style_order:3:-1",
+   "set_style_property:3:margin-inline-end:auto:important",
+   "add_event_listener:1:dialogaccept",
+   "add_event_listener:2:click",
+   "add_event_listener:12:click",
+   "add_event_listener:13:click",
+   "add_event_listener:14:command",
+   "set_value:15:My Boost",
+   "get_string_pref:zen.share.display-name:",
+   "set_value:16:Bob",
+   "decode_image:17",
+   "init_icon",
+   "init_signature",
+   "update_pane_button_style",
+   "request_animation_frame",
+   "init_captured_site",
+   "is_window_private:23"
+  ]
+ }
+}

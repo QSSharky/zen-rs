@@ -3942,6 +3942,112 @@ rect, короткий viewBox, двойной пробел, TypeError
 трасс; сцены рукотворны (hand-fixture);
 дивергенций — ноль.
 
+## Срез 84 (INTEGRATION-111): семья share-dialog слайс 2 — остаток семьи: receive-кластер + pane/screenshot/lifecycle (Q0417 init receive + Q0418/Q0424 observe + Q0420 onGetPressed + Q0421 onBoostInfoButtonPressed + Q0422 boostData + Q0423 init lifecycle + Q0425 initIcon + Q0426 initCapturedSite + Q0427 drawScreenshot + Q0428 initScreenshotFraming + Q0429 scale + Q0430/Q0431 addEventListener + Q0432 setScreenshotHidden + Q0433 onSharePressed + Q0444 onLeftPaneButtonClick + Q0445 onRightPaneButtonClick + Q0446 updatePaneButtonStyle + Q0447 describe)
+
+Второй слайс share-dialog-семьи — остаток семьи (по решению
+скаута b110): ВОСЕМНАДЦАТЬ публичных функций двух
+Rust-модулей — share_dialog (двенадцать портов, якоря
+ZenBoostShareDialog.mjs :49 / :110 / :231 / :321 / :372 /
+:432 / :467 / :523 / :651 / :1014 / :1051 / :1127 плюс
+ZenBoostReceiveDialog.mjs якоря :55 / :92 / :123 / :146) и
+share_dialog_lifecycle (шесть портов, якоря
+ZenBoostShareDialog.mjs :71 / :112 / :131 / :161 / :223 /
+:224 / :264 / :272 / :302 — сверка с файлом и очередью;
+Q0418 едет через import-path-аффинити ReceiveDialog —
+прецедент b110). Ячеек — восемьдесят две: 2 boostData
+(полный аксессор; пустое имя), 6 addEventListener
+(mousedown primary — якорь; mousedown secondary — тихо;
+mousemove без drag — тихо; mousemove пан; scale 0;
+отрицательные), 4 observe (kill-топич — win_close;
+регистр-различие — СТРОГО не матчит; update-топич;
+пустой топич), 3 onRightPaneButtonClick (не перевёрнут —
+openPopup «after_end» 0/4; перевёрнут с подписью —
+reset + style; перевёрнут без подписи — только style),
+6 drawScreenshot (zoom 1 точно; canvas отсутствует —
+тихо; snapshot отсутствует — тихо; zoom 2 пан; кламп
+в ноль; дробный zoom 1.5), 2 onBoostInfoButtonPressed
+(обычный; нулевые хендлы), 3 onGetPressed (created —
+полные ноги; boost null — рано только create; пустой
+домен), 2 onLeftPaneButtonClick (flip on; flip off),
+2 setScreenshotHidden (hidden true; false), 2 describe
+(обычный; пустые строки — БЕЗ truthiness-гарда),
+3 updatePaneButtonStyle (не перевёрнут — describe x2;
+перевёрнут с подписью — check; перевёрнут без подписи —
+back + disabled), 9 receive init (полный; icon null;
+icon chrome; icon http — regex-гейт дропает; icon
+пустой — regex-гейт дропает; author empty — hidden;
+preview null; preview http — regex-гейт дропает;
+signature null), 4 scale (обычный 2; четверный 4;
+нулевая ширина 0; отрицательный -2), 4 lifecycle init
+(полный private; полный public; heart null — decode
+тихо; pref default пустой), 6 initIcon (без pageUri —
+await пропускается; пустой spec — ?? NULLISH спасает;
+ok_some; ok_none; err — log-нога; closed — iconDataUrl
+пишется НЕЗАВИСИМО), 7 initCapturedSite (обычный dpr 2;
+canvas null — тихо; windowGlobal null — тихо; dpr 0 —
+квирк || 1; dpr nan — квирк || 1; dpr null — квирк || 1;
+snapshot err — log + RETURN), 9 framing (slide; pinch
+zoom in; pinch floor — unchanged; wheel up — float-пыль;
+wheel down floor — unchanged; wheel zero delta — нога
+1/step; ceiling — unchanged; meta pinch; mouseup —
+drag_cleared), 8 onSharePressed (guard isSharing —
+тихо; ok full; ok empty name — fallback; ok whitespace
+name — FALSY; ok err — catch-ноги; ok elapsed over
+pulse — delay 0; ok preview hide; ok author empty).
+
+Ноги слайса — домашней формы (двоеточия,
+выравнено). Новшество: compose-шов describe (inside
+updatePaneButtonStyle) несёт НОЛИ внутренних ног
+(композиция в рамках семьи — describe-нога update-pane
+собирает настоящий Q0447 без его внутренних ног);
+deferred-тела (rAF init lifecycle, setTimeout-цепочка
+on_share_pressed) ВЫПОЛНЯЮТСЯ wire-ом (хост-модель —
+ноги init_captured_site и pulse-цепочки едут после
+request_animation_frame / set_timeout-ног); bodies
+листенеров НИКОГДА не выполняются (харнес не
+диспатчит события — ноги только регистрации);
+'static-швы (порт заворачивает отложенное тело в Box)
+несут ПРИСВОЕННЫЙ регистратор ног (Rc-клон —
+заимствование &legs не переходит bound 'static).
+Швы get_button несут ИМЯ кнопки порт-сторон
+(«cancel» → хендл 3; «accept» → 4 — хендлы фикстуры);
+on_share_pressed Err-ветка вызывает get_button seam
+ДВАЖДЫ (начальный + re-enable в catch — FnMut
+ре-вызов). Хендлы create-шилтов — 7, 8, ... (прецедент
+b110).
+
+Квирки слайса записаны, НЕ исправлены:
+observe — СТРОГОЕ равенство топича (регистр-различающийся
+топич НЕ матчит — мёртвый параметр subject B226
+signature-fidelity); initIcon — ?? NULLISH семантика
+(ПУСТОЙ spec ВЫЖИВАЕТ — «page-icon:#size=128»; подмена
+только None/nullish) + iconDataUrl пишется НЕЗАВИСИМО
+от win.closed (гейт закрывает только .src-записи);
+initCapturedSite — dpr || 1 FALSY-семантика (0/NaN/
+nullish → scale 1); framing — deltaY 0 при mouse-wheel
+берёт НОГУ 1/step (не ветка < 0) + кламп по полу
+(factor 0.8 при zoom 1 → zoom 1 → equality-guard
+Unchanged) + потолок 4 → Unchanged + view при
+Unchanged/MouseUp едет БЕЗ ИЗМЕНЕНИЙ; on_share_pressed
+— boostName trim() || fallback (whitespace-only —
+FALSY) + author trim + get_button seam ДВАЖДЫ в
+Err-ветке. Float-пыль колеса: hand-значение view
+wheel_up [-10.000000000000014, ...] — 100 x 1.1 =
+110.00000000000001, а 100 минус 110.00000000000001
+даёт -10.000000000000014 — едет ТОЧНЫМ IEEE.
+
+Не-трассируемые классы (самопроверки пробы, НЕ трассы —
+формат трассы не несёт NaN/Infinity в результатах —
+прецедент json_f64): scale Infinity (client_width 0),
+scale NaN (0/0), draw_screenshot NaN (snapshot_width 0 →
+cover Infinity → width 0 x Infinity), framing NaN
+(pinch dy NaN → exp отравление), add_event_listener
+NaN-координаты, on_share_pressed NaN-elapsed (jsMax
+0 NaN отравление — Rust f64::max вернул бы 0 —
+диверген смоделирована прочь). Маркерные строки
+(«nan»/«inf»/«-inf») едут в call-facts — конвенция
+f64_from_call.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -5294,6 +5400,10 @@ rect, короткий viewBox, двойной пробел, TypeError
 | sections_spaces_updated_full_renaming | spaces_section_updated | hand-fixture | match |
 | sections_spaces_updated_input_null | spaces_section_updated | hand-fixture | match |
 | sections_spaces_updated_renaming_not_changed | spaces_section_updated | hand-fixture | match |
+| share_dialog_boost_data_empty_name | share_dialog_boost_data | hand-fixture | match |
+| share_dialog_boost_data_full | share_dialog_boost_data | hand-fixture | match |
+| share_dialog_boost_info_normal | share_dialog_on_boost_info_button_pressed | hand-fixture | match |
+| share_dialog_boost_info_zero_handles | share_dialog_on_boost_info_button_pressed | hand-fixture | match |
 | share_dialog_build_smooth_path_empty | share_dialog_build_smooth_path | hand-fixture | match |
 | share_dialog_build_smooth_path_float | share_dialog_build_smooth_path | hand-fixture | match |
 | share_dialog_build_smooth_path_four | share_dialog_build_smooth_path | hand-fixture | match |
@@ -5302,6 +5412,8 @@ rect, короткий viewBox, двойной пробел, TypeError
 | share_dialog_build_smooth_path_one | share_dialog_build_smooth_path | hand-fixture | match |
 | share_dialog_build_smooth_path_three | share_dialog_build_smooth_path | hand-fixture | match |
 | share_dialog_build_smooth_path_two | share_dialog_build_smooth_path | hand-fixture | match |
+| share_dialog_describe_empty_strings | share_dialog_describe | hand-fixture | match |
+| share_dialog_describe_normal | share_dialog_describe | hand-fixture | match |
 | share_dialog_distance_345 | share_dialog_distance | hand-fixture | match |
 | share_dialog_distance_5_12 | share_dialog_distance | hand-fixture | match |
 | share_dialog_distance_axis_x | share_dialog_distance | hand-fixture | match |
@@ -5312,6 +5424,9 @@ rect, короткий viewBox, двойной пробел, TypeError
 | share_dialog_draw_signature_null_viewbox | share_dialog_draw_signature | hand-fixture | match |
 | share_dialog_draw_signature_single | share_dialog_draw_signature | hand-fixture | match |
 | share_dialog_draw_signature_two_paths | share_dialog_draw_signature | hand-fixture | match |
+| share_dialog_get_boost_null | share_dialog_on_get_pressed | hand-fixture | match |
+| share_dialog_get_created | share_dialog_on_get_pressed | hand-fixture | match |
+| share_dialog_get_empty_domain | share_dialog_on_get_pressed | hand-fixture | match |
 | share_dialog_get_signature_length_negative_clamped | share_dialog_get_signature_length | hand-fixture | match |
 | share_dialog_get_signature_length_round_half | share_dialog_get_signature_length | hand-fixture | match |
 | share_dialog_get_signature_length_round_tie | share_dialog_get_signature_length | hand-fixture | match |
@@ -5320,15 +5435,88 @@ rect, короткий viewBox, двойной пробел, TypeError
 | share_dialog_init_signature_integral | share_dialog_init_signature | hand-fixture | match |
 | share_dialog_init_signature_normal | share_dialog_init_signature | hand-fixture | match |
 | share_dialog_init_signature_zero | share_dialog_init_signature | hand-fixture | match |
+| share_dialog_left_pane_flip_off | share_dialog_on_left_pane_button_click | hand-fixture | match |
+| share_dialog_left_pane_flip_on | share_dialog_on_left_pane_button_click | hand-fixture | match |
+| share_dialog_lifecycle_framing_ceiling_unchanged | share_dialog_lifecycle_init_screenshot_framing | hand-fixture | match |
+| share_dialog_lifecycle_framing_meta_pinch | share_dialog_lifecycle_init_screenshot_framing | hand-fixture | match |
+| share_dialog_lifecycle_framing_mouseup | share_dialog_lifecycle_init_screenshot_framing | hand-fixture | match |
+| share_dialog_lifecycle_framing_pinch_floor_unchanged | share_dialog_lifecycle_init_screenshot_framing | hand-fixture | match |
+| share_dialog_lifecycle_framing_pinch_zoom_in | share_dialog_lifecycle_init_screenshot_framing | hand-fixture | match |
+| share_dialog_lifecycle_framing_slide | share_dialog_lifecycle_init_screenshot_framing | hand-fixture | match |
+| share_dialog_lifecycle_framing_wheel_down_floor | share_dialog_lifecycle_init_screenshot_framing | hand-fixture | match |
+| share_dialog_lifecycle_framing_wheel_up | share_dialog_lifecycle_init_screenshot_framing | hand-fixture | match |
+| share_dialog_lifecycle_framing_wheel_zero_delta | share_dialog_lifecycle_init_screenshot_framing | hand-fixture | match |
+| share_dialog_lifecycle_init_captured_site_canvas_null | share_dialog_lifecycle_init_captured_site | hand-fixture | match |
+| share_dialog_lifecycle_init_captured_site_dpr_nan | share_dialog_lifecycle_init_captured_site | hand-fixture | match |
+| share_dialog_lifecycle_init_captured_site_dpr_null | share_dialog_lifecycle_init_captured_site | hand-fixture | match |
+| share_dialog_lifecycle_init_captured_site_dpr_zero | share_dialog_lifecycle_init_captured_site | hand-fixture | match |
+| share_dialog_lifecycle_init_captured_site_normal | share_dialog_lifecycle_init_captured_site | hand-fixture | match |
+| share_dialog_lifecycle_init_captured_site_snapshot_err | share_dialog_lifecycle_init_captured_site | hand-fixture | match |
+| share_dialog_lifecycle_init_captured_site_window_global_null | share_dialog_lifecycle_init_captured_site | hand-fixture | match |
+| share_dialog_lifecycle_init_full_private | share_dialog_lifecycle_init | hand-fixture | match |
+| share_dialog_lifecycle_init_full_public | share_dialog_lifecycle_init | hand-fixture | match |
+| share_dialog_lifecycle_init_heart_null | share_dialog_lifecycle_init | hand-fixture | match |
+| share_dialog_lifecycle_init_icon_closed | share_dialog_lifecycle_init_icon | hand-fixture | match |
+| share_dialog_lifecycle_init_icon_empty_spec | share_dialog_lifecycle_init_icon | hand-fixture | match |
+| share_dialog_lifecycle_init_icon_err | share_dialog_lifecycle_init_icon | hand-fixture | match |
+| share_dialog_lifecycle_init_icon_no_page_uri | share_dialog_lifecycle_init_icon | hand-fixture | match |
+| share_dialog_lifecycle_init_icon_ok_none | share_dialog_lifecycle_init_icon | hand-fixture | match |
+| share_dialog_lifecycle_init_icon_ok_some | share_dialog_lifecycle_init_icon | hand-fixture | match |
+| share_dialog_lifecycle_init_pref_default | share_dialog_lifecycle_init | hand-fixture | match |
+| share_dialog_lifecycle_scale_negative | share_dialog_lifecycle_scale | hand-fixture | match |
+| share_dialog_lifecycle_scale_normal | share_dialog_lifecycle_scale | hand-fixture | match |
+| share_dialog_lifecycle_scale_quadruple | share_dialog_lifecycle_scale | hand-fixture | match |
+| share_dialog_lifecycle_scale_zero_width | share_dialog_lifecycle_scale | hand-fixture | match |
+| share_dialog_lifecycle_share_guard | share_dialog_lifecycle_on_share_pressed | hand-fixture | match |
+| share_dialog_lifecycle_share_ok_author_empty | share_dialog_lifecycle_on_share_pressed | hand-fixture | match |
+| share_dialog_lifecycle_share_ok_elapsed_over_pulse | share_dialog_lifecycle_on_share_pressed | hand-fixture | match |
+| share_dialog_lifecycle_share_ok_empty_name_fallback | share_dialog_lifecycle_on_share_pressed | hand-fixture | match |
+| share_dialog_lifecycle_share_ok_err | share_dialog_lifecycle_on_share_pressed | hand-fixture | match |
+| share_dialog_lifecycle_share_ok_full | share_dialog_lifecycle_on_share_pressed | hand-fixture | match |
+| share_dialog_lifecycle_share_ok_preview_hide | share_dialog_lifecycle_on_share_pressed | hand-fixture | match |
+| share_dialog_lifecycle_share_ok_whitespace_name | share_dialog_lifecycle_on_share_pressed | hand-fixture | match |
 | share_dialog_mouse_to_signature_coords_exponent | share_dialog_mouse_to_signature_coords | hand-fixture | match |
 | share_dialog_mouse_to_signature_coords_fractional | share_dialog_mouse_to_signature_coords | hand-fixture | match |
 | share_dialog_mouse_to_signature_coords_negative | share_dialog_mouse_to_signature_coords | hand-fixture | match |
 | share_dialog_mouse_to_signature_coords_normal | share_dialog_mouse_to_signature_coords | hand-fixture | match |
 | share_dialog_mouse_to_signature_coords_zero_offset | share_dialog_mouse_to_signature_coords | hand-fixture | match |
+| share_dialog_observe_case_difference | share_dialog_observe | hand-fixture | match |
+| share_dialog_observe_empty_topic | share_dialog_observe | hand-fixture | match |
+| share_dialog_observe_kill_topic | share_dialog_observe | hand-fixture | match |
+| share_dialog_observe_update_topic | share_dialog_observe | hand-fixture | match |
+| share_dialog_pan_mousedown_primary | share_dialog_add_event_listener | hand-fixture | match |
+| share_dialog_pan_mousedown_secondary | share_dialog_add_event_listener | hand-fixture | match |
+| share_dialog_pan_mousemove_negative | share_dialog_add_event_listener | hand-fixture | match |
+| share_dialog_pan_mousemove_pan | share_dialog_add_event_listener | hand-fixture | match |
+| share_dialog_pan_mousemove_scale_zero | share_dialog_add_event_listener | hand-fixture | match |
+| share_dialog_pan_mousemove_without_drag | share_dialog_add_event_listener | hand-fixture | match |
+| share_dialog_pane_style_flipped_with_signature | share_dialog_update_pane_button_style | hand-fixture | match |
+| share_dialog_pane_style_flipped_without_signature | share_dialog_update_pane_button_style | hand-fixture | match |
+| share_dialog_pane_style_not_flipped | share_dialog_update_pane_button_style | hand-fixture | match |
+| share_dialog_receive_init_author_empty | share_dialog_receive_init | hand-fixture | match |
+| share_dialog_receive_init_full | share_dialog_receive_init | hand-fixture | match |
+| share_dialog_receive_init_icon_chrome | share_dialog_receive_init | hand-fixture | match |
+| share_dialog_receive_init_icon_empty | share_dialog_receive_init | hand-fixture | match |
+| share_dialog_receive_init_icon_http | share_dialog_receive_init | hand-fixture | match |
+| share_dialog_receive_init_icon_null | share_dialog_receive_init | hand-fixture | match |
+| share_dialog_receive_init_preview_http | share_dialog_receive_init | hand-fixture | match |
+| share_dialog_receive_init_preview_null | share_dialog_receive_init | hand-fixture | match |
+| share_dialog_receive_init_signature_null | share_dialog_receive_init | hand-fixture | match |
 | share_dialog_reset_signature_fractional | share_dialog_reset_signature | hand-fixture | match |
 | share_dialog_reset_signature_guard | share_dialog_reset_signature | hand-fixture | match |
 | share_dialog_reset_signature_normal | share_dialog_reset_signature | hand-fixture | match |
 | share_dialog_reset_signature_zero_length | share_dialog_reset_signature | hand-fixture | match |
+| share_dialog_right_pane_flipped_with_signature | share_dialog_on_right_pane_button_click | hand-fixture | match |
+| share_dialog_right_pane_flipped_without_signature | share_dialog_on_right_pane_button_click | hand-fixture | match |
+| share_dialog_right_pane_not_flipped | share_dialog_on_right_pane_button_click | hand-fixture | match |
+| share_dialog_screenshot_canvas_missing | share_dialog_draw_screenshot | hand-fixture | match |
+| share_dialog_screenshot_clamp_to_zero | share_dialog_draw_screenshot | hand-fixture | match |
+| share_dialog_screenshot_fractional_zoom | share_dialog_draw_screenshot | hand-fixture | match |
+| share_dialog_screenshot_hidden_false | share_dialog_set_screenshot_hidden | hand-fixture | match |
+| share_dialog_screenshot_hidden_true | share_dialog_set_screenshot_hidden | hand-fixture | match |
+| share_dialog_screenshot_snapshot_missing | share_dialog_draw_screenshot | hand-fixture | match |
+| share_dialog_screenshot_zoom1_exact | share_dialog_draw_screenshot | hand-fixture | match |
+| share_dialog_screenshot_zoom2_panned | share_dialog_draw_screenshot | hand-fixture | match |
 | share_dialog_serialize_signature_all_filtered | share_dialog_serialize_signature | hand-fixture | match |
 | share_dialog_serialize_signature_filtered | share_dialog_serialize_signature | hand-fixture | match |
 | share_dialog_serialize_signature_no_signature | share_dialog_serialize_signature | hand-fixture | match |
@@ -5777,4 +5965,4 @@ rect, короткий viewBox, двойной пробел, TypeError
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1832; divergence 0; unsupported 0; total 1832
+summary: match 1914; divergence 0; unsupported 0; total 1914

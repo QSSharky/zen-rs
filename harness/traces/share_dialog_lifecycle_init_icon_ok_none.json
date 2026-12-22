@@ -1,0 +1,25 @@
+{
+ "scenario": "share_dialog_lifecycle_init_icon_ok_none",
+ "port": "share_dialog_lifecycle_init_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:131-155 (Q0425 — the nested fallback template with the ?? NULLISH semantics (the EMPTY spec SURVIVES — «page-icon:#size=128»); the pageUri gate (the nullish URI skips the await ENTIRELY); the getFaviconForPage await HOST-SIDE (the ICON_SIZE 128 PORT-SIDE); the favicon?.dataURI write pair; the catch → the console.error + the legs CONTINUE with the fallback; the win.closed gate on the src writes; the iconDataUrl WRITTEN-state return). The Rust port share_dialog_lifecycle.rs init_icon (:273).",
+ "facts": {},
+ "call": {
+  "domain": "example.com",
+  "win_closed": false,
+  "favicon_el": 5,
+  "screenshot_favicon_el": 6,
+  "page_uri_spec": "https://example.com/",
+  "favicon_outcome": {
+   "kind": "ok_none"
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_favicon_for_page:128",
+   "set_src:5:page-icon:https://example.com/#size=128",
+   "set_src:6:page-icon:https://example.com/#size=128"
+  ]
+ }
+}

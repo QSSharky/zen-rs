@@ -1,0 +1,18 @@
+{
+ "scenario": "share_dialog_left_pane_flip_off",
+ "port": "share_dialog_on_left_pane_button_click",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:498-502 (Q0444 — the FLIP toggle (port-side logic); the setAttribute VALUE = the NEW state (the assignment precedes the read); the attribute name «flipped» VERBATIM; the style update LAST; the WRITTEN-state return). The Rust port share_dialog.rs on_left_pane_button_click (:523).",
+ "facts": {},
+ "call": {
+  "is_pane_flipped": true,
+  "pane": 3
+ },
+ "expected": {
+  "result": false,
+  "legs": [
+   "set_attribute:3:flipped:false",
+   "update_pane_button_style"
+  ]
+ }
+}

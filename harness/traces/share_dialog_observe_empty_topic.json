@@ -1,0 +1,14 @@
+{
+ "scenario": "share_dialog_observe_empty_topic",
+ "port": "share_dialog_observe",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostReceiveDialog.mjs:92-96 (Q0418) + src/zen/boosts/ZenBoostShareDialog.mjs:121-125 (Q0424) — the two dialog classes carry the IDENTICAL body and the IDENTICAL KILL_TOPIC literal «zen-boosts-kill-share» (the STRICT equality — a case-differing topic does NOT match); the dead subject parameter (the B226 signature-fidelity carry). The Rust port share_dialog.rs observe (:231) — the NAME COLLISION chain (the manager_ops::observe precedent; NOT flat re-exported).",
+ "facts": {},
+ "call": {
+  "topic": ""
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

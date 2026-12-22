@@ -271,12 +271,21 @@ use wirings::{
     wire_search_on_list_scrolled_to_end, wire_search_on_search_changed,
     wire_search_placeholder_l10n_id, wire_search_render_filter_option, wire_search_render_footer,
     wire_search_render_items, wire_search_render_panel, wire_search_render_top_button,
-    wire_search_toggle_filter, wire_search_when_filter_group, wire_share_dialog_build_smooth_path,
-    wire_share_dialog_distance, wire_share_dialog_draw_signature,
-    wire_share_dialog_get_signature_length, wire_share_dialog_init_signature,
-    wire_share_dialog_mouse_to_signature_coords, wire_share_dialog_reset_signature,
-    wire_share_dialog_serialize_signature, wire_share_dialog_signature_mouse_down,
-    wire_share_dialog_signature_mouse_move, wire_share_dialog_signature_mouse_up,
+    wire_search_toggle_filter, wire_search_when_filter_group, wire_share_dialog_add_event_listener,
+    wire_share_dialog_boost_data, wire_share_dialog_build_smooth_path, wire_share_dialog_describe,
+    wire_share_dialog_distance, wire_share_dialog_draw_screenshot,
+    wire_share_dialog_draw_signature, wire_share_dialog_get_signature_length,
+    wire_share_dialog_init_signature, wire_share_dialog_lifecycle_init,
+    wire_share_dialog_lifecycle_init_captured_site, wire_share_dialog_lifecycle_init_icon,
+    wire_share_dialog_lifecycle_init_screenshot_framing,
+    wire_share_dialog_lifecycle_on_share_pressed, wire_share_dialog_lifecycle_scale,
+    wire_share_dialog_mouse_to_signature_coords, wire_share_dialog_observe,
+    wire_share_dialog_on_boost_info_button_pressed, wire_share_dialog_on_get_pressed,
+    wire_share_dialog_on_left_pane_button_click, wire_share_dialog_on_right_pane_button_click,
+    wire_share_dialog_receive_init, wire_share_dialog_reset_signature,
+    wire_share_dialog_serialize_signature, wire_share_dialog_set_screenshot_hidden,
+    wire_share_dialog_signature_mouse_down, wire_share_dialog_signature_mouse_move,
+    wire_share_dialog_signature_mouse_up, wire_share_dialog_update_pane_button_style,
     wire_space_routing_cancel_draft_timer, wire_space_routing_close_form,
     wire_space_routing_draft_is_valid, wire_space_routing_edit_route, wire_space_routing_on_escape,
     wire_space_routing_on_search_changed, wire_space_routing_remove_route,
@@ -1144,6 +1153,36 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "share_dialog_signature_mouse_down" => wire_share_dialog_signature_mouse_down(spec),
         "share_dialog_signature_mouse_move" => wire_share_dialog_signature_mouse_move(spec),
         "share_dialog_signature_mouse_up" => wire_share_dialog_signature_mouse_up(spec),
+        "share_dialog_add_event_listener" => wire_share_dialog_add_event_listener(spec),
+        "share_dialog_observe" => wire_share_dialog_observe(spec),
+        "share_dialog_draw_screenshot" => wire_share_dialog_draw_screenshot(spec),
+        "share_dialog_on_boost_info_button_pressed" => {
+            wire_share_dialog_on_boost_info_button_pressed(spec)
+        }
+        "share_dialog_on_get_pressed" => wire_share_dialog_on_get_pressed(spec),
+        "share_dialog_on_right_pane_button_click" => {
+            wire_share_dialog_on_right_pane_button_click(spec)
+        }
+        "share_dialog_on_left_pane_button_click" => {
+            wire_share_dialog_on_left_pane_button_click(spec)
+        }
+        "share_dialog_set_screenshot_hidden" => wire_share_dialog_set_screenshot_hidden(spec),
+        "share_dialog_describe" => wire_share_dialog_describe(spec),
+        "share_dialog_update_pane_button_style" => wire_share_dialog_update_pane_button_style(spec),
+        "share_dialog_boost_data" => wire_share_dialog_boost_data(spec),
+        "share_dialog_receive_init" => wire_share_dialog_receive_init(spec),
+        "share_dialog_lifecycle_scale" => wire_share_dialog_lifecycle_scale(spec),
+        "share_dialog_lifecycle_init" => wire_share_dialog_lifecycle_init(spec),
+        "share_dialog_lifecycle_init_icon" => wire_share_dialog_lifecycle_init_icon(spec),
+        "share_dialog_lifecycle_init_captured_site" => {
+            wire_share_dialog_lifecycle_init_captured_site(spec)
+        }
+        "share_dialog_lifecycle_init_screenshot_framing" => {
+            wire_share_dialog_lifecycle_init_screenshot_framing(spec)
+        }
+        "share_dialog_lifecycle_on_share_pressed" => {
+            wire_share_dialog_lifecycle_on_share_pressed(spec)
+        }
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

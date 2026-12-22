@@ -1,0 +1,47 @@
+{
+ "scenario": "share_dialog_lifecycle_share_ok_author_empty",
+ "port": "share_dialog_lifecycle_on_share_pressed",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:302-365 (Q0433 — the isSharing guard; the sync legs (the accept disable + the TWO blurs + the «showing» attribute); the boostName trim() || boostData.boostName fallback (the whitespace-only value is FALSY); the author trim; the payload build (the conditional members — the author TRUTHY + the icon + the signature + the preview conjunctive gate with the «image/jpeg»/0.85 literals); the findOrCreateShare await HOST-SIDE (the author || undefined falsy); the success legs (the pref WRITE + the clipboard + the pulse chain with the Math.max(0, remaining) delay — the deferred body RUNS); the catch legs (the showing removal + the showCreateError + the accept re-enable — the get_button seam runs AGAIN — the FnMut re-call). The Rust port share_dialog_lifecycle.rs on_share_pressed (:709).",
+ "facts": {},
+ "call": {
+  "is_sharing": false,
+  "name_input_el": 15,
+  "author_input_el": 16,
+  "animation_el": 17,
+  "canvas_el": 21,
+  "opener_win_el": 23,
+  "boost_domain": "example.com",
+  "boost_data_name": "Fallback Name",
+  "icon_data_url": null,
+  "has_screenshot": false,
+  "hide_screenshot": false,
+  "serialize_outcome": null,
+  "name_input_value": "X",
+  "author_input_value": "",
+  "elapsed_ms": 0,
+  "find_outcome": {
+   "kind": "ok",
+   "handle": 88
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_is_sharing:true",
+   "get_button:accept",
+   "set_button_disabled:4:true",
+   "blur:15",
+   "blur:16",
+   "set_attribute:17:showing:true",
+   "serialize_signature:null",
+   "find_or_create_share:undefined",
+   "set_string_pref:zen.share.display-name:",
+   "clipboard_copy:88",
+   "set_timeout:900",
+   "set_attribute:17:done:true",
+   "set_timeout_close:2200",
+   "win_close"
+  ]
+ }
+}

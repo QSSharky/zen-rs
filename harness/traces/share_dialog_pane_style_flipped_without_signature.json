@@ -1,0 +1,22 @@
+{
+ "scenario": "share_dialog_pane_style_flipped_without_signature",
+ "port": "share_dialog_update_pane_button_style",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:524-544 (Q0446 — the removeAttribute FIRST; the not-flipped branch: describe ×2 + the EARLY return; the flipped branch: the right-remove describe + the hasSignature conditional (check vs back + the disabled-write LAST); the 5 icon + 5 l10n literals VERBATIM. The Rust port share_dialog.rs update_pane_button_style (:1051).",
+ "facts": {},
+ "call": {
+  "left": 1,
+  "right": 2,
+  "is_pane_flipped": true,
+  "has_signature": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "remove_attribute:2:disabled",
+   "describe:2:remove:zen-boost-share-pane-clear",
+   "describe:1:back:zen-boost-share-pane-back",
+   "set_attribute:2:disabled:true"
+  ]
+ }
+}

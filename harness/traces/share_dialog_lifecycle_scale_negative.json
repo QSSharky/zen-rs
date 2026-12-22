@@ -1,0 +1,15 @@
+{
+ "scenario": "share_dialog_lifecycle_scale_negative",
+ "port": "share_dialog_lifecycle_scale",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:224 (Q0429 — the canvas ratio closure canvas.width / canvas.clientWidth; the JS number division — the clientWidth 0 class rides ±Infinity/NaN — UNTRACEABLE results; the f64 division is IEEE-identical). The Rust port share_dialog_lifecycle.rs scale (:112).",
+ "facts": {},
+ "call": {
+  "canvas_width": -800,
+  "client_width": 400
+ },
+ "expected": {
+  "result": -2,
+  "legs": []
+ }
+}

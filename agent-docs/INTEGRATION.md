@@ -6432,16 +6432,151 @@ zap-overlay 12, zap-bar 6, parent 3.
 в каждой из 54 трасс; запись сцен рукотворная
 (hand-fixture); дивергенции — нулевые.
 
-Дальше — INTEGRATION-111: остаток семьи share-dialog
-по решению скаута b110 — receive-dialog 4
-(Q0417/Q0418/Q0420/Q0421; Q0418 и Q0424 — один
-Rust-порт observe, слайс берёт обе) плюс share-dialog
-16 (Q0422-Q0433 и Q0444-Q0447); хвост editor — Q0511
-onNameTextClick всё ещё отложен (сложный
-Box-callback). Слой 5 — пять NOT_STARTED у editor
-и десять у manager —
-не трогать (отдельная цель); трассы — по
-решению скаута.
+Слой 4 — семья share-dialog слайс 2 (2026-12-22,
+INTEGRATION-111): остаток семьи — ВОСЕМНАДЦАТЬ
+Rust-портов двух модулей: share_dialog (двенадцать —
+якоря ZenBoostShareDialog.mjs :49 / :110 / :231 / :321 /
+:372 / :432 / :467 / :523 / :651 / :1014 / :1051 / :1127
+плюс ZenBoostReceiveDialog.mjs :55 / :92 / :123 / :146) и
+share_dialog_lifecycle (шесть — якоря ZenBoostShareDialog.mjs
+:71 / :112 / :131 / :161 / :223 / :224 / :264 / :272 /
+:302 — сверено с файлом и очередью; Q0418 — аффинити
+import-path ReceiveDialog (прецедент b110);
+Q0418 и Q0424 — один Rust-порт observe, слайс берёт обе).
+ЯЧЕЙКИ — восемьдесят две: 2 boostData (полный аксессор;
+пустое имя), 6 addEventListener (mousedown primary —
+якорь; secondary — тихо; mousemove без drag — тихо; пан;
+scale 0; отрицательные), 4 observe (kill-топич;
+регистр-различие — СТРОГО не матчит; update; пустой),
+3 onRightPane (не перевёрнут — openPopup; перевёрнут с
+подписью; без подписи), 6 drawScreenshot (zoom 1; canvas
+нет — тихо; snapshot нет — тихо; zoom 2 пан; кламп в
+ноль; дробный 1.5), 2 onBoostInfo (обычный; нулевые
+хендлы), 3 onGetPressed (created; boost null — рано;
+пустой домен), 2 onLeftPane (flip on; off), 2
+setScreenshotHidden (true; false), 2 describe (обычный;
+пустые строки — БЕЗ truthiness-гарда), 3 updatePane
+(не перевёрнут; с подписью; без подписи), 9 receive
+init (полный; icon null/chrome/http/пустой; author
+empty; preview null/http; signature null), 4 scale
+(2; 4; нулевая ширина; отрицательный), 4 lifecycle
+init (private; public; heart null; pref default), 6
+initIcon (без pageUri; пустой spec — ?? NULLISH; ok_some;
+ok_none; err; closed), 7 initCapturedSite (обычный;
+canvas null; windowGlobal null; dpr 0/nan/null — квирк
+|| 1; snapshot err), 9 framing (slide; pinch zoom; pinch
+floor; wheel up — float-пыль; wheel down floor; wheel
+zero delta; ceiling; meta pinch; mouseup), 8 onShare
+(guard; ok full; empty name fallback; whitespace name
+FALSY; err catch; elapsed over pulse — delay 0; preview
+hide; author empty).
+
+Дисциплина ног слайса: compose-шов describe (внутри
+updatePaneButtonStyle) несёт НОЛИ внутренних ног
+(композиция в рамках семьи); deferred-тела (rAF init
+lifecycle, setTimeout-цепочка on_share_pressed) исполняет
+wire — хост-модель: ноги init_captured_site и pulse-цепочки
+едут после request_animation_frame / set_timeout-ног;
+bodies листенеров никогда не исполняются — харнес не
+диспатчит события, ноги только регистрации. Швы
+get_button несут ИМЯ кнопки порт-сторон («cancel» →
+хендл 3; «accept» → 4 — хендлы фикстуры);
+on_share_pressed Err-ветка вызывает get_button seam
+ДВАЖДЫ (начальный + re-enable в catch — FnMut ре-вызов).
+'static-швы несут ПРИСВОЕННЫЙ регистратор ног (Rc-клон —
+заимствование &legs не переходит bound 'static).
+
+Wire-строительство продолжилось: wire-файл
+wirings/share_dialog.rs РАСШИРЕН восемнадцатью
+wire-функциями (731 -> 2037 строка; секция lifecycle +
+восемнадцать wire). use-блок mod.rs пополнился
+восемнадцатью именами (583+18=601); dispatch-армы —
+восемнадцать (601 named; серийный 600 — разница
+минус-один держится с прошлых батчей);
+share_dialog-реэкспорт расширен восемнадцатью именами
+(11+18=29). Логи — локальный RefCell на каждый порт;
+'static-швы — OWNED-регистратор через Rc-клон.
+
+Уроки этого батча: (1) проба поймала CELL COUNT DRIFT —
+в плане было «восемьдесят четыре» ячейки, а сумма
+портов даёт восемьдесят две (арифметика плана
+ошиблась); правило: число ячеек уточняет ПРОБА, не
+план; (2) guard-ячейка on_share_pressed (is_sharing —
+ранний возврат) не несла elapsed_ms/find_outcome — wire
+читает call-facts БЕЗУСЛОВНО (до порта-гарда), а зеркало
+раннего возврата их не использовало, и трасса осталась
+неполной (serde-panic «invalid type: null, expected
+f64»); правка — дополнить call-facts guard-ячейки;
+правило: wire читает ВСЕ call-facts до вызова порта —
+трасса обязана нести все параметры call'а даже для
+early-return ячеек; (3) clippy-дуэт: doc_lazy_continuation
+(doc-строка «+ the setTimeout chains» — «+» в начале
+строки после «//!») плюс clone_on_copy
+(serialize_outcome.clone() на Option<u64> — Copy-тип) —
+пять варнингов; правки — рефлоу doc-блока и убрать
+.clone(); baseline 120/192/2 держится.
+
+Ячеек — восемьдесят две; бин 1832->1914. Целевой
+прогон — 1914/1914 match (2/2), 0.55 с; первая попытка
+после правки guard-ячейки чиста. Quick-гейт держит
+baseline: 120/192/2 — без сдвига. Сьёт 11970/0 при
+1432 бинах; дельта к b110 нулевая (82 трассы — это
+данные, а не тест-функции); флаг линковщика lld —
+тот же (решение от 2026-12-22). Числитель cp вырос
+на восемнадцать определений: восемнадцать wire (хелперы уже несут файл —
+f64_from_call, render_f64_leg, point_pair, option_u64) —
+2596+18=2614; замер 98.46% (2614/2655). Очередь на
+месте: DONE 1469 и NOT_STARTED 1364 — флипов ноль;
+аудит регенерировал очередь (md5 ушёл с 7b40caa9 на
+fd74e841). dispatch-реестр: 601 named-арм (серийный
+600).
+
+Кластер ZenBoosts — 234 DONE-порта
+в десяти файлах; портами замкнуто — сто
+тридцать восемь (прежние сто двадцать плюс
+восемнадцать слайса), ячейками — четыреста
+девяносто шесть (прежние четыреста
+четырнадцать плюс восемьдесят две слайса).
+Остаток — девяносто четыре: editor 1 (отложен),
+менеджер 1 (init — артефакт Q0523); далее —
+selector 25, child 24,
+zap-dissolve 22, zap-overlay 12, zap-bar 6, parent 3. Примечание арифметики: слайс
+взял двадцать Q-записей при восемнадцати
+уникальных портах — Q0418 и Q0424 несут один
+порт observe, Q0430 и Q0431 несут один порт
+add_event_listener; замыкание растёт на
+восемнадцать (порты), остаток убывает на
+двадцать (Q-записи) — сдвиг единиц двух строк
+записан, НЕ исправлен. Семья share-dialog замкнута
+ПОЛНОСТЬЮ (слайсы 1-2 — двадцать девять портов);
+следующий слайс — zap-dissolve (указатель
+INTEGRATION-112); хвост editor Q0511 onNameTextClick
+отложен (сложный Box-callback); слой 5 (пять
+NOT_STARTED editor + десять manager) — отдельная цель.
+
+Якоря оригиналов — в шапке записи;
+тела портов прочитаны до wire-фазы;
+оракул — по-прежнему роль чтения.
+Проба b111 — свидетель на стороне JS (82/82 —
+самопроверка каждой ячейки; шесть untraceable-классов
+засвидетельствованы самопроверками пробы); ожидания
+пересобраны генератором; расхождение с пробой —
+нулевое (82/82). js_origin едет в каждой из 82 трасс;
+запись сцен рукотворная (hand-fixture); дивергенции —
+нулевые.
+
+Дальше — INTEGRATION-112: zap-кластер слайс 1 —
+zap-dissolve (22 порта по канону остатка
+b111); затем zap-overlay 12 и zap-bar 6
+(слайс 2 — по решению скаута), далее
+selector 25, child 24, parent 3; хвост
+editor — Q0511 onNameTextClick всё ещё
+отложен (сложный Box-callback); менеджер
+Q0523 — артефакт (исключён, очередь не
+тронута). Слой 5 (пять NOT_STARTED у editor,
+десять у manager) — не трогать (отдельная
+цель); трассы —
+по решению скаута.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

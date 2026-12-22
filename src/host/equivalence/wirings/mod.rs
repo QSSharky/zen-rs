@@ -222,12 +222,20 @@ pub(super) use search::{
     wire_search_toggle_filter, wire_search_when_filter_group,
 };
 pub(super) use share_dialog::{
-    wire_share_dialog_build_smooth_path, wire_share_dialog_distance,
-    wire_share_dialog_draw_signature, wire_share_dialog_get_signature_length,
-    wire_share_dialog_init_signature, wire_share_dialog_mouse_to_signature_coords,
-    wire_share_dialog_reset_signature, wire_share_dialog_serialize_signature,
+    wire_share_dialog_add_event_listener, wire_share_dialog_boost_data,
+    wire_share_dialog_build_smooth_path, wire_share_dialog_describe, wire_share_dialog_distance,
+    wire_share_dialog_draw_screenshot, wire_share_dialog_draw_signature,
+    wire_share_dialog_get_signature_length, wire_share_dialog_init_signature,
+    wire_share_dialog_lifecycle_init, wire_share_dialog_lifecycle_init_captured_site,
+    wire_share_dialog_lifecycle_init_icon, wire_share_dialog_lifecycle_init_screenshot_framing,
+    wire_share_dialog_lifecycle_on_share_pressed, wire_share_dialog_lifecycle_scale,
+    wire_share_dialog_mouse_to_signature_coords, wire_share_dialog_observe,
+    wire_share_dialog_on_boost_info_button_pressed, wire_share_dialog_on_get_pressed,
+    wire_share_dialog_on_left_pane_button_click, wire_share_dialog_on_right_pane_button_click,
+    wire_share_dialog_receive_init, wire_share_dialog_reset_signature,
+    wire_share_dialog_serialize_signature, wire_share_dialog_set_screenshot_hidden,
     wire_share_dialog_signature_mouse_down, wire_share_dialog_signature_mouse_move,
-    wire_share_dialog_signature_mouse_up,
+    wire_share_dialog_signature_mouse_up, wire_share_dialog_update_pane_button_style,
 };
 pub(super) use spaces::{
     wire_add_swipe_after_swipe_action, wire_add_swipe_destroy_element, wire_add_swipe_ease_in_out,

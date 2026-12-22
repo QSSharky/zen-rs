@@ -1,0 +1,18 @@
+{
+ "scenario": "share_dialog_right_pane_flipped_without_signature",
+ "port": "share_dialog_on_right_pane_button_click",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:504-518 (Q0445 — the pane-flip guard with the EARLY return: the not-flipped path opens the screenshot menu popup (the literals «after_end» + the offsets 0/4 VERBATIM) and RETURNS — the style leg never runs; the flipped path runs the conditional resetSignature + the unconditional updatePaneButtonStyle). The Rust port share_dialog.rs on_right_pane_button_click (:321).",
+ "facts": {},
+ "call": {
+  "is_pane_flipped": true,
+  "has_signature": false,
+  "anchor": 5
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "update_pane_button_style"
+  ]
+ }
+}

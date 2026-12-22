@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 3089 rewritten-rust occurrences (2707 unique names, superset of `compare_progress.py` `Rust=2596).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 3107 rewritten-rust occurrences (2725 unique names, superset of `compare_progress.py` `Rust=2614).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -2956,15 +2956,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | actions | actions | rewritten-rust/src/host/dom_facts.rs | 711 | 3 | actions |
 | clear | clear | rewritten-rust/src/host/dom_facts.rs | 716 | 3 | clear |
 | push_action | push_action | rewritten-rust/src/host/dom_facts.rs | 720 | 3 | - |
-| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 353 | 802 | - |
-| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 1159 | 16 | - |
-| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 1179 | 11 | - |
-| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 1197 | 15 | - |
-| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1214 | 3 | - |
-| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1219 | 12 | - |
-| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1233 | 13 | - |
-| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1248 | 10 | - |
-| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 1260 | 8 | - |
+| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 362 | 832 | - |
+| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 1198 | 16 | - |
+| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 1218 | 11 | - |
+| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 1236 | 15 | - |
+| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1253 | 3 | - |
+| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1258 | 12 | - |
+| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1272 | 13 | - |
+| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1287 | 10 | - |
+| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 1299 | 8 | - |
 | format_report | format_report | rewritten-rust/src/host/equivalence/report.rs | 20 | 37 | - |
 | wire_rect | wire_rect | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 93 | 9 | - |
 | wire_boosts_editor_common_fonts | wire_boosts_editor_common_fonts | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 105 | 7 | - |
@@ -3419,15 +3419,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | engine_sections_media_shown_inert_folder_verdict | engine_sections_media_shown_inert_folder_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4607 | 28 | - |
 | engine_sections_downloads_render_progress_ring_negative_half_verdict | engine_sections_downloads_render_progress_ring_negative_half_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4637 | 37 | - |
 | engine_sections_history_render_visits_preepoch_key_verdict | engine_sections_history_render_visits_preepoch_key_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4676 | 21 | - |
-| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 333 | 7 | - |
-| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 344 | 7 | - |
-| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 355 | 7 | - |
-| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 366 | 7 | - |
-| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 380 | 7 | - |
-| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 394 | 8 | - |
-| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 406 | 6 | - |
-| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 423 | 7 | - |
-| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 433 | 3 | - |
+| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 341 | 7 | - |
+| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 352 | 7 | - |
+| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 363 | 7 | - |
+| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 374 | 7 | - |
+| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 388 | 7 | - |
+| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 402 | 8 | - |
+| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 414 | 6 | - |
+| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 431 | 7 | - |
+| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 441 | 3 | - |
 | pure_verdict | pure_verdict | rewritten-rust/src/host/equivalence/wirings/search.rs | 44 | 6 | - |
 | click_json | click_json | rewritten-rust/src/host/equivalence/wirings/search.rs | 54 | 11 | - |
 | chip_render_json | chip_render_json | rewritten-rust/src/host/equivalence/wirings/search.rs | 69 | 8 | - |
@@ -3447,24 +3447,42 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | wire_search_render_top_button | wire_search_render_top_button | rewritten-rust/src/host/equivalence/wirings/search.rs | 350 | 13 | - |
 | wire_search_render_panel | wire_search_render_panel | rewritten-rust/src/host/equivalence/wirings/search.rs | 368 | 14 | - |
 | wire_search_render_footer | wire_search_render_footer | rewritten-rust/src/host/equivalence/wirings/search.rs | 385 | 3 | - |
-| f64_from_call | f64_from_call | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 72 | 11 | - |
-| render_f64_leg | render_f64_leg | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 87 | 3 | - |
-| js_parse_float | js_parse_float | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 97 | 43 | - |
-| point_pair | point_pair | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 142 | 6 | - |
-| read_pairs | read_pairs | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 150 | 7 | - |
-| read_f64_array | read_f64_array | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 159 | 7 | - |
-| option_u64 | option_u64 | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 169 | 7 | - |
-| wire_share_dialog_distance | wire_share_dialog_distance | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 182 | 9 | - |
-| wire_share_dialog_build_smooth_path | wire_share_dialog_build_smooth_path | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 197 | 12 | - |
-| wire_share_dialog_mouse_to_signature_coords | wire_share_dialog_mouse_to_signature_coords | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 218 | 32 | - |
-| wire_share_dialog_signature_mouse_down | wire_share_dialog_signature_mouse_down | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 262 | 74 | - |
-| wire_share_dialog_signature_mouse_up | wire_share_dialog_signature_mouse_up | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 345 | 25 | - |
-| wire_share_dialog_signature_mouse_move | wire_share_dialog_signature_mouse_move | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 379 | 43 | - |
-| wire_share_dialog_get_signature_length | wire_share_dialog_get_signature_length | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 433 | 19 | - |
-| wire_share_dialog_serialize_signature | wire_share_dialog_serialize_signature | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 460 | 39 | - |
-| wire_share_dialog_reset_signature | wire_share_dialog_reset_signature | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 513 | 100 | - |
-| wire_share_dialog_init_signature | wire_share_dialog_init_signature | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 624 | 58 | - |
-| wire_share_dialog_draw_signature | wire_share_dialog_draw_signature | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 691 | 41 | - |
+| f64_from_call | f64_from_call | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 100 | 11 | - |
+| render_f64_leg | render_f64_leg | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 115 | 3 | - |
+| js_parse_float | js_parse_float | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 125 | 43 | - |
+| point_pair | point_pair | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 170 | 6 | - |
+| read_pairs | read_pairs | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 178 | 7 | - |
+| read_f64_array | read_f64_array | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 187 | 7 | - |
+| option_u64 | option_u64 | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 197 | 7 | - |
+| wire_share_dialog_distance | wire_share_dialog_distance | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 210 | 9 | - |
+| wire_share_dialog_build_smooth_path | wire_share_dialog_build_smooth_path | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 225 | 12 | - |
+| wire_share_dialog_mouse_to_signature_coords | wire_share_dialog_mouse_to_signature_coords | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 246 | 32 | - |
+| wire_share_dialog_signature_mouse_down | wire_share_dialog_signature_mouse_down | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 290 | 74 | - |
+| wire_share_dialog_signature_mouse_up | wire_share_dialog_signature_mouse_up | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 373 | 25 | - |
+| wire_share_dialog_signature_mouse_move | wire_share_dialog_signature_mouse_move | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 407 | 43 | - |
+| wire_share_dialog_get_signature_length | wire_share_dialog_get_signature_length | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 461 | 19 | - |
+| wire_share_dialog_serialize_signature | wire_share_dialog_serialize_signature | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 488 | 39 | - |
+| wire_share_dialog_reset_signature | wire_share_dialog_reset_signature | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 541 | 100 | - |
+| wire_share_dialog_init_signature | wire_share_dialog_init_signature | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 652 | 58 | - |
+| wire_share_dialog_draw_signature | wire_share_dialog_draw_signature | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 719 | 41 | - |
+| wire_share_dialog_add_event_listener | wire_share_dialog_add_event_listener | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 769 | 47 | - |
+| wire_share_dialog_observe | wire_share_dialog_observe | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 823 | 16 | - |
+| wire_share_dialog_draw_screenshot | wire_share_dialog_draw_screenshot | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 847 | 58 | - |
+| wire_share_dialog_on_boost_info_button_pressed | wire_share_dialog_on_boost_info_button_pressed | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 912 | 20 | - |
+| wire_share_dialog_on_get_pressed | wire_share_dialog_on_get_pressed | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 938 | 70 | - |
+| wire_share_dialog_on_right_pane_button_click | wire_share_dialog_on_right_pane_button_click | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1013 | 39 | - |
+| wire_share_dialog_on_left_pane_button_click | wire_share_dialog_on_left_pane_button_click | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1058 | 30 | - |
+| wire_share_dialog_set_screenshot_hidden | wire_share_dialog_set_screenshot_hidden | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1094 | 39 | - |
+| wire_share_dialog_describe | wire_share_dialog_describe | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1142 | 33 | - |
+| wire_share_dialog_update_pane_button_style | wire_share_dialog_update_pane_button_style | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1182 | 50 | - |
+| wire_share_dialog_boost_data | wire_share_dialog_boost_data | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1239 | 20 | - |
+| wire_share_dialog_receive_init | wire_share_dialog_receive_init | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1271 | 134 | - |
+| wire_share_dialog_lifecycle_scale | wire_share_dialog_lifecycle_scale | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1411 | 9 | - |
+| wire_share_dialog_lifecycle_init | wire_share_dialog_lifecycle_init | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1432 | 143 | - |
+| wire_share_dialog_lifecycle_init_icon | wire_share_dialog_lifecycle_init_icon | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1583 | 67 | - |
+| wire_share_dialog_lifecycle_init_captured_site | wire_share_dialog_lifecycle_init_captured_site | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1660 | 116 | - |
+| wire_share_dialog_lifecycle_init_screenshot_framing | wire_share_dialog_lifecycle_init_screenshot_framing | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1782 | 55 | - |
+| wire_share_dialog_lifecycle_on_share_pressed | wire_share_dialog_lifecycle_on_share_pressed | rewritten-rust/src/host/equivalence/wirings/share_dialog.rs | 1852 | 184 | - |
 | wire_luminance | wire_luminance | rewritten-rust/src/host/equivalence/wirings/spaces.rs | 136 | 9 | - |
 | wire_contrast_ratio | wire_contrast_ratio | rewritten-rust/src/host/equivalence/wirings/spaces.rs | 149 | 11 | - |
 | wire_blend_colors | wire_blend_colors | rewritten-rust/src/host/equivalence/wirings/spaces.rs | 165 | 13 | - |

@@ -1,0 +1,18 @@
+{
+ "scenario": "share_dialog_boost_data_empty_name",
+ "port": "share_dialog_boost_data",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:62-64 (Q0422 — the pure accessor chain this.boost.boostEntry.boostData; the carrier shape, the observed boost_name member only. The Rust port share_dialog.rs boost_data (:49).",
+ "facts": {},
+ "call": {
+  "id": "b2",
+  "domain": "test.org",
+  "boost_name": ""
+ },
+ "expected": {
+  "result": {
+   "boost_name": ""
+  },
+  "legs": []
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "scenario": "share_dialog_lifecycle_framing_mouseup",
+ "port": "share_dialog_lifecycle_init_screenshot_framing",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:223-285 (Q0428 — the wheel handler: the pinch gate (ctrlKey || metaKey) vs the mouse-wheel gate (deltaMode !== DOM_DELTA_PIXEL — the enum value 0); the trackpad-slide branch (the scaled delta translations); the pinch exponential exp(-deltaY × 0.01) vs the mouse-wheel step (deltaY < 0 ? 1.1 : 1/1.1 — the deltaY 0 takes the 1/step leg — QUIRK); the factor clamp [0.8, 1.25] + the zoom clamp [1, 4]; the zoom === view.zoom equality guard SILENT (the NaN === NaN false semantics); the pointer-anchored zoom. The mouseup handler: the drag reset (the HOST effects on the disposition). The NaN deltaY rides the exp poisoning — UNTRACEABLE. The Rust port share_dialog_lifecycle.rs init_screenshot_framing (:519).",
+ "facts": {},
+ "call": {
+  "view_zoom": 1,
+  "view_x": 5,
+  "view_y": 6,
+  "canvas_width": 1600,
+  "client_width": 800,
+  "rect_left": 0,
+  "rect_top": 0,
+  "event": {
+   "type": "mouseup"
+  }
+ },
+ "expected": {
+  "result": {
+   "disposition": "drag_cleared",
+   "view": [
+    1,
+    5,
+    6
+   ]
+  },
+  "legs": []
+ }
+}

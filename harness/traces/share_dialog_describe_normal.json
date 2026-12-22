@@ -1,0 +1,19 @@
+{
+ "scenario": "share_dialog_describe_normal",
+ "port": "share_dialog_describe",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:527-530 (Q0447 — the arrow function INSIDE updatePaneButtonStyle; the LAMBDA becomes a FIRST-CLASS port; the attribute name «icon» lives INSIDE the lambda — NOT a parameter; NO truthiness gate (the empty strings flow VERBATIM). The Rust port share_dialog.rs describe (:1014).",
+ "facts": {},
+ "call": {
+  "button": 7,
+  "icon": "signature",
+  "l10n_id": "zen-boost-share-pane-sign"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_attribute:7:icon:signature",
+   "set_l10n_attributes:7:zen-boost-share-pane-sign"
+  ]
+ }
+}

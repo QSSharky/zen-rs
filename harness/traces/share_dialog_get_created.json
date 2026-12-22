@@ -1,0 +1,26 @@
+{
+ "scenario": "share_dialog_get_created",
+ "port": "share_dialog_on_get_pressed",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostReceiveDialog.mjs:123-139 (Q0420 — the falsy-boost guard with the EARLY return (the create leg alone); the conversion boostDataFromShared BEFORE the assignment; the save/active legs; the toast l10n id VERBATIM; the args.added OUT-PARAM write. The Rust port share_dialog.rs on_get_pressed (:467).",
+ "facts": {},
+ "call": {
+  "domain": "example.com",
+  "boost_name": "My Boost",
+  "boost_data": 42,
+  "created": 77,
+  "converted": 88
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "create_new_boost:example.com",
+   "boost_data_from_shared:42:My Boost",
+   "assign_boost_data:77:88",
+   "save_boost_to_store:77",
+   "make_boost_active_for_domain:example.com:77",
+   "show_toast:zen-boost-received-toast",
+   "set_args_added"
+  ]
+ }
+}

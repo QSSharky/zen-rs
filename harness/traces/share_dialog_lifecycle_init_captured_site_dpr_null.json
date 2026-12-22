@@ -1,0 +1,32 @@
+{
+ "scenario": "share_dialog_lifecycle_init_captured_site_dpr_null",
+ "port": "share_dialog_lifecycle_init_captured_site",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostShareDialog.mjs:161-187 (Q0426 — the disjunctive canvas/windowGlobal guard SILENT; the devicePixelRatio || 1 falsy semantics (0/NaN/nullish → 1); the dimension writes; the drawSnapshot await HOST-SIDE (the null FIRST arg + the «rgb(255,255,255)» literal VERBATIM); the catch → the console.error + RETURN; the success legs IN ORDER (the unload registration + the hasScreenshot + the view triple + the drawScreenshot + the initScreenshotFraming); the snapshot WRITTEN-state return). The Rust port share_dialog_lifecycle.rs init_captured_site (:359).",
+ "facts": {},
+ "call": {
+  "canvas_el": 21,
+  "window_global": 22,
+  "canvas_client_width": 800,
+  "canvas_client_height": 600,
+  "win_el": 23,
+  "device_pixel_ratio": null,
+  "snapshot_outcome": {
+   "kind": "ok",
+   "handle": 99
+  }
+ },
+ "expected": {
+  "result": 99,
+  "legs": [
+   "set_canvas_width:21:800",
+   "set_canvas_height:21:600",
+   "draw_snapshot:22:1",
+   "add_event_listener:23:unload",
+   "set_has_screenshot:true",
+   "set_view:1:0:0",
+   "draw_screenshot",
+   "init_screenshot_framing:21"
+  ]
+ }
+}

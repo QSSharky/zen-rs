@@ -1,0 +1,17 @@
+{
+ "scenario": "share_dialog_boost_info_zero_handles",
+ "port": "share_dialog_on_boost_info_button_pressed",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostReceiveDialog.mjs:146-157 (Q0421 — the SINGLE openPopup leg; the literals «end_before» + the offsets 4/0 (the ORDER: x=4 FIRST — the B253 sibling mirror 0/4) + the TWO false flags VERBATIM port-side; the anchor + the trailing event ride as handles). The Rust port share_dialog.rs on_boost_info_button_pressed (:432).",
+ "facts": {},
+ "call": {
+  "anchor": 0,
+  "event_handle": 0
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "open_popup:0:end_before:4:0:false:false:0"
+  ]
+ }
+}
