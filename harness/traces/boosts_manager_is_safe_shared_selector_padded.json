@@ -1,0 +1,14 @@
+{
+ "scenario": "boosts_manager_is_safe_shared_selector_padded",
+ "port": "boosts_manager_is_safe_shared_selector",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:942-944 (Q0568 — the somebody-else's selector guard: !!selector.trim() && !/[{}]/.test(selector) — the port mirrors the regex with contains('{')/contains('}') (the module precedent — the TRIVIAL class, no regex crate needed); the JSDoc :935-941 «whether a selector that came from somebody else can go in front of a rule block without adding rules of its own»; the consumer :900-904 filters the shared zapSelectors/focusSelectors lists with it (the Q0565 post-loop chain). The Rust port manager_ops.rs is_safe_shared_selector (:52-54).",
+ "facts": {},
+ "call": {
+  "selector": "  .a  "
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

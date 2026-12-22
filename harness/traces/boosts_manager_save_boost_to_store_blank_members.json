@@ -1,0 +1,21 @@
+{
+ "scenario": "boosts_manager_save_boost_to_store_blank_members",
+ "port": "boosts_manager_save_boost_to_store",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:504-511 (Q0551 — the TRUTHY boost fires this.updateBoost(boost) (the record members render VERBATIM — the falsy id reachable — the editor passes raw loadBoostFromStore records); null/undefined skip it (the JS truthiness on an object | null parameter — only null/undefined are falsy); THEN this.#writeToDisk(this.registeredDomains) and this.notify() in the observed order — the UNCONDITIONAL tail. The Rust port manager_ops.rs save_boost_to_store (:356-370).",
+ "facts": {},
+ "call": {
+  "boost": {
+   "domain": "",
+   "id": ""
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "update_boost::",
+   "write_to_disk",
+   "notify_observers:null:zen-boosts-update"
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "scenario": "boosts_manager_read_boosts_from_store_sequence",
+ "port": "boosts_manager_read_boosts_from_store",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:519-524 (Q0552 — the PROMISE-ERASURE precedent (the Q0005 observe): this.#readFromDisk().then(data => { this.registeredDomains = data; done(); }) — the async machinery erased; the .then callback body mirrors SYNCHRONOUSLY: read → assign → done; the disk data carrier is the GENERIC <D> — its shape is NOT observed at this position (only assigned through — the identity passthrough; the trace rides the marker tag VERBATIM through the set leg). The Rust port manager_ops.rs read_boosts_from_store (:329-340).",
+ "facts": {},
+ "call": {
+  "data": "disk-data"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "read_from_disk",
+   "set_registered_domains:disk-data",
+   "done"
+  ]
+ }
+}

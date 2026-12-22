@@ -1,0 +1,24 @@
+{
+ "scenario": "boosts_manager_make_boost_active_for_domain_has_false",
+ "port": "boosts_manager_make_boost_active_for_domain",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:401-415 (Q0545 — the domain-boost activator: the NESTED guards (#getDomainEntry presence THEN boostEntries.has(id) — the raw falsy id rides — the Map key accepts null/empty VERBATIM) around the activeBoostId = id write, then the FOUR UNCONDITIONAL tail legs REGARDLESS of the guards: notifyObservers(null, «zen-boosts-active-change», { id }) (the THREE-arg data form — the subject null → None (K1), the topic PORT-OWNED VERBATIM — the FAMILY DIFFERENTIAL vs «zen-boosts-update»), #writeToDisk, #syncBoostToBackend, notify(); the tail order — the source order :410/:412/:413/:414. The Rust port manager_ops.rs make_boost_active_for_domain (:2158-2196).",
+ "facts": {},
+ "call": {
+  "domain": "example.com",
+  "id": "b1",
+  "entry_present": true,
+  "has": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_domain_entry:example.com",
+   "has_boost:b1",
+   "notify_active_change:null:zen-boosts-active-change:b1",
+   "write_to_disk",
+   "sync_boost_to_backend:example.com",
+   "notify_observers:null:zen-boosts-update"
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "scenario": "boosts_manager_sync_all_boosts_to_backend_empty_string_domain",
+ "port": "boosts_manager_sync_all_boosts_to_backend",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:65-70 (Q0526 — lazy.backend.removeAllBoosts() fires FIRST (observed order — BEFORE any iteration), then #syncBoostToBackend(domain) for every registeredDomains key — the Map INSERTION order (the forEach visit-order precedent of loadBoostsFromStore); the empty domains map → remove only, zero syncs; the anonymous lazy getter is EXCLUDED by design (not a queue position). The Rust port manager_ops.rs sync_all_boosts_to_backend (:180-191).",
+ "facts": {},
+ "call": {
+  "domains": [
+   ""
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "remove_all_boosts",
+   "sync_boost_to_backend:"
+  ]
+ }
+}

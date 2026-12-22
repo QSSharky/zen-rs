@@ -45,19 +45,45 @@
 //! writeToDisk (the insertion-order records; the UNCONDITIONAL
 //! tail) and sanitizeSharedCSS (the pure sanitizer — the
 //! backslashes-first order).
+//!
+//! Slice 8 (the sync/shared cluster — 9 wire-ports): the
+//! isSafeSharedSelector guard (the trim-truthy AND brace-free
+//! predicate — the consumer-side filter of the Q0565 chain), the
+//! backend-sync pair (syncAllBoostsToBackend — the
+//! removeAllBoosts-FIRST order + the Map INSERTION order;
+//! syncBoostToBackend — the pref/safe-mode && SHORT-CIRCUIT ×2,
+//! the 2-leg SET vs 1-leg REMOVE matrix, the null domain
+//! VERBATIM), the store pair (readBoostsFromStore — the
+//! promise-erasure sequence + the disk-data marker passthrough;
+//! saveBoostToStore — the TRUTHY boost guard + the UNCONDITIONAL
+//! write/notify tail), boostDataFromShared (the 19-accessor
+//! shape-checked adoption + the post-loop chain — the null
+//! members/items DROP at the shared-value conversion, the drop
+//! observationally equivalent), the activator pair (make-
+//! BoostActiveForDomain — the FOUR unconditional tail legs;
+//! toggleBoostActiveForDomain — the === STRICT branch + the tail
+//! INSIDE the has guard — the Q0545 DIFFERENTIAL) and
+//! syncWorkspaceAccents (the window loop + the primary pick +
+//! the c-guard — the skip CONTINUES the loop). The guard-exit
+//! facts ride Option with the expect INSIDE the callbacks (the
+//! b108 null-class lesson).
 
 use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::boosts::manager_ops::{
-    add_zap_selector_to_active, apply_size_override, are_tabs_on_right_side, can_boost_site,
-    clear_zap_selectors_for_active, create_domain_entry, create_new_boost, css_path,
-    delete_domain_entry, get_active_boost_id, get_domain_entry, get_empty_boost_entry,
-    get_or_create_domain_entry, is_valid_shared_domain, load_active_boost_from_store,
-    load_boost_from_store, load_boosts_from_store, notify, observe, read_boost_css, receive_boost,
-    registered_boost_for_domain, remove_zap_selector_to_active, sanitize_shared_css,
-    selectors_for_mode, share_boost, store_path, update_boost, update_boost_size_override,
-    write_boost_css, write_to_disk, BoostEntry, CreatedBoost, DomainBoostsEntry, DomainEntry,
-    EmptyBoostData, EmptyBoostEntry, LoadActiveDomainEntry, LoadedActiveBoost, LoadedBoost,
-    NewDomainEntry, WriteToDiskBoostEntry, WriteToDiskDomain,
+    add_zap_selector_to_active, apply_size_override, are_tabs_on_right_side,
+    boost_data_from_shared, can_boost_site, clear_zap_selectors_for_active, create_domain_entry,
+    create_new_boost, css_path, delete_domain_entry, get_active_boost_id, get_domain_entry,
+    get_empty_boost_entry, get_or_create_domain_entry, is_safe_shared_selector,
+    is_valid_shared_domain, load_active_boost_from_store, load_boost_from_store,
+    load_boosts_from_store, make_boost_active_for_domain, notify, observe, read_boost_css,
+    read_boosts_from_store, receive_boost, registered_boost_for_domain,
+    remove_zap_selector_to_active, sanitize_shared_css, save_boost_to_store, selectors_for_mode,
+    share_boost, store_path, sync_all_boosts_to_backend, sync_boost_to_backend,
+    sync_workspace_accents, toggle_boost_active_for_domain, update_boost,
+    update_boost_size_override, write_boost_css, write_to_disk, AccentColor, BoostEntry,
+    CreatedBoost, DomainBoostsEntry, DomainEntry, EmptyBoostData, EmptyBoostEntry,
+    LoadActiveDomainEntry, LoadedActiveBoost, LoadedBoost, NewDomainEntry, SharedValue,
+    WriteToDiskBoostEntry, WriteToDiskDomain,
 };
 use crate::zen::boosts::share_dialog::{ShareBoostData, ShareBoostEntry, ShareDialogBoost};
 use serde_json::{json, Value};
@@ -1450,5 +1476,457 @@ pub(in crate::host::equivalence) fn wire_boosts_manager_sanitize_shared_css(
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::String(answer)),
         compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+// --- slice 8: the sync/shared cluster (9 ports) ---
+
+/// The JSON→SharedValue conversion — the boostDataFromShared call
+/// fact carries the shared data as JSON; the port's accessor seam
+/// returns the SharedValue enum. The NULL members/items DROP at
+/// the conversion (the enum carries no Null member — recorded):
+/// the drop is OBSERVATIONALLY EQUIVALENT — the accessor None is
+/// the JS undefined/null/missing class (sameShape rejects it for
+/// EVERY template type → skip) and the object merge skips a null
+/// member (the typeof mismatch). The JSON numbers are finite by
+/// the format (the NaN/Infinity class cannot ride — the
+/// f64_from_call marker precedent; the string→Number path carries
+/// the «1e999» form as a STRING fact).
+fn shared_value_from_json(v: &Value) -> Option<SharedValue> {
+    match v {
+        Value::Null => None,
+        Value::Bool(b) => Some(SharedValue::Bool(*b)),
+        Value::Number(n) => Some(SharedValue::Number(
+            n.as_f64().expect("the trace carries a finite JSON number"),
+        )),
+        Value::String(s) => Some(SharedValue::Str(s.clone())),
+        Value::Array(items) => {
+            let mut converted = Vec::new();
+            for item in items {
+                if let Some(shared) = shared_value_from_json(item) {
+                    converted.push(shared);
+                }
+            }
+            Some(SharedValue::Array(converted))
+        }
+        Value::Object(map) => {
+            let mut converted = Vec::new();
+            for (key, item) in map {
+                if let Some(shared) = shared_value_from_json(item) {
+                    converted.push((key.clone(), shared));
+                }
+            }
+            Some(SharedValue::Object(converted))
+        }
+    }
+}
+
+/// The wire-local accent-colour carrier (the derive precedent) —
+/// the fixed-schema form of the port AccentColor: c = the [r, g,
+/// b] octet array OR null (the missing/falsy c — the primary?.c
+/// guard skips); is_primary the host-resolved truthiness. The JS
+/// arity/type quirks (c = [] / c = «abc») are NOT representable
+/// (the IDL arity contract — recorded in the port doc; NOT
+/// traced) — a malformed fact fails the decode LOUDLY (the
+/// expect).
+#[derive(serde::Deserialize)]
+struct AccentColorFact {
+    c: Option<[u8; 3]>,
+    is_primary: bool,
+}
+
+/// The Q0568 isSafeSharedSelector wiring — the PURE guard (zero
+/// legs): the trim-truthy AND the brace-free conjunction; the
+/// consumer-side filter predicate of the Q0565 post-loop chain.
+pub(in crate::host::equivalence) fn wire_boosts_manager_is_safe_shared_selector(
+    spec: &TraceSpec,
+) -> Verdict {
+    let selector: String = serde_json::from_value(spec.call["selector"].clone())
+        .expect("the safe-selector trace carries the selector");
+    let answer = is_safe_shared_selector(&selector);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Bool(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q0526 syncAllBoostsToBackend wiring — the removeAllBoosts
+/// leg FIRST (the observed order — BEFORE any iteration), then
+/// the per-domain sync leg in the call-facts order (the Map
+/// INSERTION order — the trace rides it). The empty domains →
+/// remove only, zero syncs.
+pub(in crate::host::equivalence) fn wire_boosts_manager_sync_all_boosts_to_backend(
+    spec: &TraceSpec,
+) -> Verdict {
+    let domains: Vec<String> = serde_json::from_value(spec.call["domains"].clone())
+        .expect("the sync-all trace carries the domains array");
+    let legs = RefCell::new(Vec::<String>::new());
+    sync_all_boosts_to_backend(
+        || legs.borrow_mut().push("remove_all_boosts".to_string()),
+        domains,
+        |domain| {
+            legs.borrow_mut()
+                .push(format!("sync_boost_to_backend:{domain}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0552 readBoostsFromStore wiring — the promise-erasure
+/// sequence (read → assign → done); the disk-data carrier is the
+/// wire-local String (the GENERIC D — the shape NOT observed at
+/// this position, passthrough only; the trace marker rides
+/// VERBATIM through the set leg).
+pub(in crate::host::equivalence) fn wire_boosts_manager_read_boosts_from_store(
+    spec: &TraceSpec,
+) -> Verdict {
+    let data: String = serde_json::from_value(spec.call["data"].clone())
+        .expect("the read trace carries the disk-data marker");
+    let legs = RefCell::new(Vec::<String>::new());
+    read_boosts_from_store(
+        || {
+            legs.borrow_mut().push("read_from_disk".to_string());
+            data
+        },
+        |registered| {
+            legs.borrow_mut()
+                .push(format!("set_registered_domains:{registered}"));
+        },
+        || legs.borrow_mut().push("done".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0551 saveBoostToStore wiring — the wire-local carrier
+/// (the domain/id pair; the boostEntry position NOT carried — the
+/// opaque convention); the TRUTHY guard (null skips the update
+/// leg); the UNCONDITIONAL write + notify tail (the notify() Q0550
+/// port COMPOSED DIRECTLY — the B246 precedent).
+pub(in crate::host::equivalence) fn wire_boosts_manager_save_boost_to_store(
+    spec: &TraceSpec,
+) -> Verdict {
+    let carrier: Option<(Option<String>, Option<String>)> = if spec.call["boost"].is_null() {
+        None
+    } else {
+        Some((
+            serde_json::from_value(spec.call["boost"]["domain"].clone())
+                .expect("the save trace carries the boost domain (null included)"),
+            serde_json::from_value(spec.call["boost"]["id"].clone())
+                .expect("the save trace carries the boost id (null included)"),
+        ))
+    };
+    let legs = RefCell::new(Vec::<String>::new());
+    save_boost_to_store(
+        carrier,
+        |(domain, id)| {
+            legs.borrow_mut().push(format!(
+                "update_boost:{}:{}",
+                opt_render(domain.as_deref()),
+                opt_render(id.as_deref())
+            ));
+        },
+        || legs.borrow_mut().push("write_to_disk".to_string()),
+        || {
+            notify(|subject, topic| {
+                legs.borrow_mut().push(format!(
+                    "notify_observers:{}:{topic}",
+                    render_opt_u64(subject)
+                ));
+            });
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0565 boostDataFromShared wiring — the 19-accessor
+/// shape-checked adoption (the accessor legs ride the TEMPLATE
+/// DECLARATION order — G1) + the post-loop chain; the in-family
+/// seams COMPOSE the real ports directly (the factory / the
+/// sanitizer / the safe-selector guard — the create_new_boost
+/// precedent); the get_data_field leg is the WIRE seam (the
+/// per-key accessor log). The result renders through the
+/// nineteen-member rendering (the json_f64 discipline).
+pub(in crate::host::equivalence) fn wire_boosts_manager_boost_data_from_shared(
+    spec: &TraceSpec,
+) -> Verdict {
+    let shared = shared_value_from_json(&spec.call["data"]);
+    let name: Option<String> = serde_json::from_value(spec.call["name"].clone())
+        .expect("the shared-data trace carries the name (null included)");
+    let legs = RefCell::new(Vec::<String>::new());
+    let result = boost_data_from_shared(
+        |key| {
+            legs.borrow_mut().push(format!("get_data_field:{key}"));
+            match &shared {
+                Some(SharedValue::Object(entries)) => entries
+                    .iter()
+                    .find(|(entry_key, _)| entry_key == key)
+                    .map(|(_, value)| value.clone()),
+                _ => None,
+            }
+        },
+        name.as_deref(),
+        get_empty_boost_entry,
+        |css| sanitize_shared_css(Some(&css)),
+        is_safe_shared_selector,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, render_boost_data(&result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0525 syncBoostToBackend wiring — the pref/safe-mode gate
+/// (the && SHORT-CIRCUIT ×2 — the pref-false skips the registered
+/// leg ENTIRELY; the guard-exit cells carry NO registered fact —
+/// the fact rides Option<bool> with the expect INSIDE the
+/// callback, the b108 null-class lesson); the 2-leg SET path
+/// (load + set — the opaque BoostEntry carrier rides untouched)
+/// vs the 1-leg REMOVE path; the null domain VERBATIM through
+/// every seam.
+pub(in crate::host::equivalence) fn wire_boosts_manager_sync_boost_to_backend(
+    spec: &TraceSpec,
+) -> Verdict {
+    let domain: Option<String> = serde_json::from_value(spec.call["domain"].clone())
+        .expect("the sync trace carries the domain (null included)");
+    let boosts_enabled_pref: bool =
+        serde_json::from_value(spec.call["boosts_enabled_pref"].clone())
+            .expect("the sync trace carries the pref flag");
+    let in_safe_mode: bool = serde_json::from_value(spec.call["in_safe_mode"].clone())
+        .expect("the sync trace carries the safe-mode flag");
+    let registered: Option<bool> = serde_json::from_value(spec.call["registered"].clone())
+        .expect("the sync trace carries the registered flag (null when the gate already refused)");
+    let legs = RefCell::new(Vec::<String>::new());
+    sync_boost_to_backend(
+        domain.as_deref(),
+        boosts_enabled_pref,
+        in_safe_mode,
+        |d| {
+            legs.borrow_mut()
+                .push(format!("registered_boost_for_domain:{}", opt_render(d)));
+            registered.expect("the enabled cells carry the registered fact")
+        },
+        |d| {
+            legs.borrow_mut()
+                .push(format!("load_boost_data:{}", opt_render(d)));
+            BoostEntry
+        },
+        |d, _entry| {
+            legs.borrow_mut().push(format!(
+                "set_boost_for_domain:{}:{BOOST_ENTRY_TAG}",
+                opt_render(d)
+            ));
+        },
+        |d| {
+            legs.borrow_mut()
+                .push(format!("remove_boost_for_domain:{}", opt_render(d)));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0545 makeBoostActiveForDomain wiring — the NESTED guards
+/// (the entry presence THEN the has-boost; the raw falsy id rides
+/// VERBATIM) around the active-write leg; the FOUR UNCONDITIONAL
+/// tail legs (the notify-active THREE-arg data form — the subject
+/// None (K1) + the topic VERBATIM + the id raw; the write; the
+/// sync; the notify() composition). The entry-absent cells carry
+/// NO has fact — the fact rides Option<bool>, expect INSIDE the
+/// callback.
+pub(in crate::host::equivalence) fn wire_boosts_manager_make_boost_active_for_domain(
+    spec: &TraceSpec,
+) -> Verdict {
+    let domain: Option<String> = serde_json::from_value(spec.call["domain"].clone())
+        .expect("the make-active trace carries the domain (null included)");
+    let id: Option<String> = serde_json::from_value(spec.call["id"].clone())
+        .expect("the make-active trace carries the id (null included)");
+    let entry_present: bool = serde_json::from_value(spec.call["entry_present"].clone())
+        .expect("the make-active trace carries the entry-presence flag");
+    let has: Option<bool> = serde_json::from_value(spec.call["has"].clone()).expect(
+        "the make-active trace carries the has flag (null when the entry guard already returned)",
+    );
+    let legs = RefCell::new(Vec::<String>::new());
+    make_boost_active_for_domain(
+        domain.as_deref(),
+        id.as_deref(),
+        |d| {
+            legs.borrow_mut()
+                .push(format!("get_domain_entry:{}", opt_render(d)));
+            entry_present
+        },
+        |hid| {
+            legs.borrow_mut()
+                .push(format!("has_boost:{}", opt_render(hid)));
+            has.expect("the entry-present cells carry the has fact")
+        },
+        |aid| {
+            legs.borrow_mut()
+                .push(format!("set_active_boost_id:{}", opt_render(aid)));
+        },
+        |subject, topic, nid| {
+            legs.borrow_mut().push(format!(
+                "notify_active_change:{}:{}:{}",
+                render_opt_u64(subject),
+                topic,
+                opt_render(nid)
+            ));
+        },
+        || legs.borrow_mut().push("write_to_disk".to_string()),
+        |d| {
+            legs.borrow_mut()
+                .push(format!("sync_boost_to_backend:{}", opt_render(d)));
+        },
+        |subject, topic| {
+            legs.borrow_mut().push(format!(
+                "notify_observers:{}:{topic}",
+                render_opt_u64(subject)
+            ));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0546 toggleBoostActiveForDomain wiring — the activator
+/// SIBLING: the SAME nested guards; the === STRICT branch (the
+/// get_active_boost_id fact compares against the id — null===null
+/// OFF); the OFF data variant { id: null } vs the ON { id }; the
+/// THREE tail legs INSIDE the has guard (the Q0545 DIFFERENTIAL —
+/// entry-absent → ZERO legs beyond the get).
+pub(in crate::host::equivalence) fn wire_boosts_manager_toggle_boost_active_for_domain(
+    spec: &TraceSpec,
+) -> Verdict {
+    let domain: Option<String> = serde_json::from_value(spec.call["domain"].clone())
+        .expect("the toggle trace carries the domain (null included)");
+    let id: Option<String> = serde_json::from_value(spec.call["id"].clone())
+        .expect("the toggle trace carries the id (null included)");
+    let entry_present: bool = serde_json::from_value(spec.call["entry_present"].clone())
+        .expect("the toggle trace carries the entry-presence flag");
+    let has: Option<bool> = serde_json::from_value(spec.call["has"].clone()).expect(
+        "the toggle trace carries the has flag (null when the entry guard already returned)",
+    );
+    let active_boost_id: Option<String> =
+        serde_json::from_value(spec.call["active_boost_id"].clone())
+            .expect("the toggle trace carries the active-boost id (null included)");
+    let legs = RefCell::new(Vec::<String>::new());
+    toggle_boost_active_for_domain(
+        domain.as_deref(),
+        id.as_deref(),
+        |d| {
+            legs.borrow_mut()
+                .push(format!("get_domain_entry:{}", opt_render(d)));
+            entry_present
+        },
+        |hid| {
+            legs.borrow_mut()
+                .push(format!("has_boost:{}", opt_render(hid)));
+            has.expect("the entry-present cells carry the has fact")
+        },
+        || active_boost_id,
+        |aid| {
+            legs.borrow_mut()
+                .push(format!("set_active_boost_id:{}", opt_render(aid)));
+        },
+        |subject, topic, nid| {
+            legs.borrow_mut().push(format!(
+                "notify_active_change:{}:{}:{}",
+                render_opt_u64(subject),
+                topic,
+                opt_render(nid)
+            ));
+        },
+        || legs.borrow_mut().push("write_to_disk".to_string()),
+        |d| {
+            legs.borrow_mut()
+                .push(format!("sync_boost_to_backend:{}", opt_render(d)));
+        },
+        |subject, topic| {
+            legs.borrow_mut().push(format!(
+                "notify_observers:{}:{topic}",
+                render_opt_u64(subject)
+            ));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0527 syncWorkspaceAccents wiring — the window loop (the
+/// enumerator literal «navigator:browser» rides VERBATIM — the
+/// colons inside the literal ride as-is, the chrome-URL
+/// precedent); the per-window gradient colours (the chain-break
+/// empty vec — the ?? [] result); the primary pick (the FIRST
+/// is_primary, fallback colors[0]) + the c-guard (the skip
+/// CONTINUES the loop); the 3 octets ride VERBATIM. The
+/// missing-c class rides the carrier (c: null — the guard skips).
+pub(in crate::host::equivalence) fn wire_boosts_manager_sync_workspace_accents(
+    spec: &TraceSpec,
+) -> Verdict {
+    let windows: Vec<u64> = serde_json::from_value(spec.call["windows"].clone())
+        .expect("the accent trace carries the windows array");
+    let mut colors_by_win: std::collections::BTreeMap<u64, Vec<AccentColor>> =
+        std::collections::BTreeMap::new();
+    if let Some(map) = spec.call["colors"].as_object() {
+        for (key, value) in map {
+            let win: u64 = key
+                .parse()
+                .expect("the accent trace keys the colours by window number");
+            let colors: Vec<AccentColor> = value
+                .as_array()
+                .expect("the accent trace carries the colour array")
+                .iter()
+                .map(|color| {
+                    let fact: AccentColorFact = serde_json::from_value(color.clone())
+                        .expect("the accent trace carries the carrier-schema colour (c = [r,g,b] | null + is_primary — the IDL arity contract; the c-arity/type quirks recorded, NOT traced)");
+                    AccentColor {
+                        c: fact.c,
+                        is_primary: fact.is_primary,
+                    }
+                })
+                .collect();
+            colors_by_win.insert(win, colors);
+        }
+    }
+    let legs = RefCell::new(Vec::<String>::new());
+    sync_workspace_accents(
+        |window_type| {
+            legs.borrow_mut().push(format!("get_windows:{window_type}"));
+            windows
+        },
+        |win| {
+            legs.borrow_mut().push(format!("get_gradient_colors:{win}"));
+            colors_by_win.get(&win).cloned().unwrap_or_default()
+        },
+        |win, r, g, b| {
+            legs.borrow_mut()
+                .push(format!("set_workspace_accent:{win}:{r}:{g}:{b}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

@@ -1,0 +1,40 @@
+{
+ "scenario": "boosts_manager_sync_workspace_accents_mixed_windows",
+ "port": "boosts_manager_sync_workspace_accents",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:72-81 (Q0527 — the workspace-accent sync: for EVERY window of the «navigator:browser» enumerator (the literal VERBATIM — the colons ride as-is): read the active-workspace theme gradient colours (the 3-level optional chain ?? [] is HOST-SIDE — the empty vec IS the chain-break result) → pick the primary (the FIRST isPrimary, fallback colors[0]) → guard primary?.c → lazy.backend.setWorkspaceAccent(win.browsingContext, ...primary.c) (the 3 octets ride VERBATIM — the spread arity; the c-arity/type quirks — c = [] / c = «abc» — are NOT representable in the fixed-schema carrier — the IDL arity contract stands — recorded in FINDINGS); the per-window guard-skip CONTINUES the loop; find takes the FIRST isPrimary even when an EARLIER colour had c. The Rust port manager_ops.rs sync_workspace_accents (:2358-2379).",
+ "facts": {},
+ "call": {
+  "windows": [
+   7,
+   8
+  ],
+  "colors": {
+   "7": [
+    {
+     "c": null,
+     "is_primary": true
+    }
+   ],
+   "8": [
+    {
+     "c": [
+      9,
+      8,
+      7
+     ],
+     "is_primary": true
+    }
+   ]
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_windows:navigator:browser",
+   "get_gradient_colors:7",
+   "get_gradient_colors:8",
+   "set_workspace_accent:8:9:8:7"
+  ]
+ }
+}

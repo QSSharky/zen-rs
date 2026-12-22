@@ -1,0 +1,67 @@
+{
+ "scenario": "boosts_manager_boost_data_from_shared_type_mismatch",
+ "port": "boosts_manager_boost_data_from_shared",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:860-918 (Q0565 — the shared-boost data converter: the per-field shape-checked adoption vs the getEmptyBoostEntry template (the 19 accessors IN TEMPLATE DECLARATION order — G1); the string→Number conversion with the trim guard (the editor stores slider values as strings); the Number.isFinite guard (invalid → the template value); the ARRAY-on-object merge quirk (typeof [] === «object» passes sameShape — but the merge iterates the INDEX keys — never IN the {x,y} template → a TEMPLATE COPY — G7); the array string filter; the post-loop chain order: sanitize → zap filter → focus filter → font regex → text-case whitelist → name fallback («» falsy — G11) → changeWasMade = true UNCONDITIONAL (G12). The host-language divergences RECORDED not fixed: the HEX form (JS Number(«0x1F») = 31 — the Rust parse → NaN → template) and the Unicode \\w/\\s classes (the Rust regex Unicode-aware). The Rust port manager_ops.rs boost_data_from_shared (:1912-2020).",
+ "facts": {},
+ "call": {
+  "data": {
+   "dotAngleDeg": "abc",
+   "boostName": 42,
+   "enableColorBoost": "true",
+   "zapSelectors": "abc",
+   "customCSS": 42
+  },
+  "name": null
+ },
+ "expected": {
+  "result": {
+   "boostName": "My Boost",
+   "dotAngleDeg": 131.61,
+   "dotPos": {
+    "x": 0.76,
+    "y": 0.66
+   },
+   "dotDistance": 0.91,
+   "secondaryDotAngleDegDelta": 55,
+   "secondaryDotPos": {
+    "x": 0.5,
+    "y": 0.81
+   },
+   "brightness": 0.5,
+   "saturation": 0.5,
+   "contrast": 0.75,
+   "fontFamily": "",
+   "enableColorBoost": false,
+   "smartInvert": false,
+   "autoTheme": false,
+   "textCaseOverride": "none",
+   "sizeOverride": 1,
+   "zapSelectors": [],
+   "focusSelectors": [],
+   "customCSS": "",
+   "changeWasMade": true
+  },
+  "legs": [
+   "get_data_field:boostName",
+   "get_data_field:dotAngleDeg",
+   "get_data_field:dotPos",
+   "get_data_field:dotDistance",
+   "get_data_field:secondaryDotAngleDegDelta",
+   "get_data_field:secondaryDotPos",
+   "get_data_field:brightness",
+   "get_data_field:saturation",
+   "get_data_field:contrast",
+   "get_data_field:fontFamily",
+   "get_data_field:enableColorBoost",
+   "get_data_field:smartInvert",
+   "get_data_field:autoTheme",
+   "get_data_field:textCaseOverride",
+   "get_data_field:sizeOverride",
+   "get_data_field:zapSelectors",
+   "get_data_field:focusSelectors",
+   "get_data_field:customCSS",
+   "get_data_field:changeWasMade"
+  ]
+ }
+}

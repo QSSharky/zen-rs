@@ -1,0 +1,26 @@
+{
+ "scenario": "boosts_manager_toggle_boost_active_for_domain_null_null",
+ "port": "boosts_manager_toggle_boost_active_for_domain",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:423-445 (Q0546 — the activator SIBLING of Q0545: the SAME nested guards around the TOGGLE branch — activeBoostId === id (the === STRICT comparison — null===null OFF; string!==string ON; null!=\"a\" ON) → OFF (activeBoostId = null + notify { id: null }) ELSE ON (activeBoostId = id + notify { id }); the THREE tail legs (writeToDisk, syncBoostToBackend, notify) INSIDE the has guard — the Q0545 DIFFERENTIAL (there the tail was UNCONDITIONAL); entry-absent → ZERO legs beyond the get. The Rust port manager_ops.rs toggle_boost_active_for_domain (:2249-2299).",
+ "facts": {},
+ "call": {
+  "domain": "example.com",
+  "id": null,
+  "entry_present": true,
+  "has": true,
+  "active_boost_id": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_domain_entry:example.com",
+   "has_boost:null",
+   "set_active_boost_id:null",
+   "notify_active_change:null:zen-boosts-active-change:null",
+   "write_to_disk",
+   "sync_boost_to_backend:example.com",
+   "notify_observers:null:zen-boosts-update"
+  ]
+ }
+}

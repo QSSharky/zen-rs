@@ -3745,6 +3745,107 @@ selectorsForMode — Some([]) truthy (как есть), «FOCUS» и
 в слайсе НЕТ — floats живут лишь фактами вызова и
 ногами (дисциплина маркеров).
 
+## Срез 82 (INTEGRATION-109): семья ZenBoosts слайс 8 — менеджер sync/shared кластер (Q0568 isSafeSharedSelector + Q0526 syncAllBoostsToBackend + Q0552 readBoostsFromStore + Q0551 saveBoostToStore + Q0565 boostDataFromShared + Q0525 syncBoostToBackend + Q0545 makeBoostActiveForDomain + Q0546 toggleBoostActiveForDomain + Q0527 syncWorkspaceAccents)
+
+Восьмой слайс ZenBoosts-семьи — sync/shared кластер
+модуля ZenBoostsManager: ДЕВЯТЬ публичных функций
+Rust-модуля manager_ops (источник —
+ZenBoostsManager.sys.mjs, позиции 55-63 / 65-70 / 72-81 /
+401-415 / 423-445 / 504-511 / 519-524 / 860-918 / 942-944 —
+сверка с файлом и очередью). Ячеек — сорок шесть: 6
+isSafeSharedSelector (обычный селектор; пустая строка;
+строка из пробелов; открывающая скоба; закрывающая скоба;
+пробелы по краям), 4 syncAllBoostsToBackend (пустой
+список доменов — только remove; три домена — порядок
+вставки b/a/c; один домен; пустая строка домена —
+хвостовое босое двоеточие), 1 readBoostsFromStore
+(последовательность read → assign → done; маркер
+disk-data едет через set-ногу вербатим), 3 saveBoostToStore
+(boost присутствует — update-нога с парой домен:id; boost
+null — update ПРОПУЩЕН; пустые члены — update_boost с
+двумя босыми двоеточиями), 9 boostDataFromShared (пустые
+данные — все 19 шаблонов; полный валид; строка-в-число с
+trim-стражем («2.5» / « 1e3 » / «0» / «1e999» → шаблон);
+несовпадение типов (число-в-строку, строка-в-число, «abc»
+→ NaN → шаблон); fallback имени (пустое имя — пост-цикловое
+значение шаблона); строковый фильтр массива плюс
+отбраковка isSafeSharedSelector («b{c}» выпал); слияние
+объекта (частичный dotPos {x} плюс array-квирк —
+индексные ключи не в шаблоне {x,y} → копия шаблона);
+массив поверх объекта (то же — копия шаблона); пост-
+цепочка (sanitize «url(a) @import x;» → «none» с ДВУМЯ
+пробелами; font-regex провал → «»; textCase «bold» →
+«none»; changeWasMade перезапись true)), 5
+syncBoostToBackend (set-путь: registered плюс load плюс
+set; unregistered — remove; pref off — remove
+(registered-факт null); safe mode — remove (registered
+null); null-домен плюс registered false), 5
+makeBoostActiveForDomain (активация; entry absence —
+has-факт null; has false; null-домен с null-id; пустой id
+— босые двоеточия), 6 toggleBoostActiveForDomain (off —
+active === id; on — active !== id; null-active — null !==
+«b1» → ON; entry absence — НОЛЬ ног кроме get; has false —
+ветка плюс хвосты пропущены; null-null — null === null →
+OFF), 7 syncWorkspaceAccents (primary set; fallback
+colors[0]; primary без c — skip; пустой энумератор —
+только get_windows; смешанные окна — цикл продолжается;
+более ранний c — find берёт isPrimary БЕЗ c; пустые
+цвета).
+
+Ноги слайса — wire-строки «имя:значение» (конвенция
+семьи). Новое здесь: шов get_data_field несёт ключ в ноге —
+19 ног в порядке ОБЪЯВЛЕНИЯ шаблона (G1 — цикл читает
+поля в порядке объявления); notify_active_change —
+трёхаргументная data-форма (субъект null → «null», тема
+вербатим, id сырьём — null едет строкой «null»);
+get_windows — литерал «navigator:browser» с двоеточиями
+внутри (прецедент chrome-URL из слайса 7);
+set_boost_for_domain — непрозрачный хвост «boost-entry»
+(opaque-конвенция); пустая строка домена или id даёт
+хвостовое босое двоеточие (прецедент слайса 7). Факты
+вызова boostDataFromShared несут JSON-числа — формат не
+переносит NaN/Infinity (класс не-конечных значений
+недостижим фактом; строка «1e999» едет СТРОКОВЫМ фактом —
+путь string→Number). Null-члены и null-элементы данных
+дроп-аются при конвертации JSON в SharedValue (enum не
+несёт Null-члена — записано в wire; дроп эквивалентен
+наблюдательно: sameShape отвергает null для ЛЮБОГО типа
+шаблона, слияние пропускает null-член).
+
+Квирки слайса — зафиксированы, НЕ исправлены:
+syncBoostToBackend — && SHORT-CIRCUIT ×2 (pref-false
+пропускает ЧТЕНИЕ inSafeMode — побочный эффект не
+наблюдаем; enabled-false пропускает registered-ногу
+ЦЕЛИКОМ); makeBoostActiveForDomain — ЧЕТЫРЕ хвостовые
+ноги БЕЗОСЛОВНО (notify-active, write, sync, notify —
+независимо от гардов); toggleBoostActiveForDomain — те же
+три хвоста ВНУТРИ has-гейта (дифференциал Q0545: entry
+absence → НОЛЬ ног кроме get) плюс === строгое сравнение
+(null===null → OFF; «b1» не равно «b2» → ON; null не
+равно «b1» → ON); saveBoostToStore — truthiness boost
+(falsy только null/undefined); syncWorkspaceAccents —
+find берёт ПЕРВЫЙ isPrimary даже когда более ранний цвет
+имел c; гард primary?.c пропускает set даже если ранний
+цвет имел c; guard-skip ПРОДОЛЖАЕТ цикл;
+boostDataFromShared — sameShape (null никогда не
+усваивается для не-массивных шаблонов); строка→Number
+только при trim-truthy; array-on-object merge-квирк (G7);
+changeWasMade = true БЕЗОСЛОВНО (G12 — перезапись любой
+цикловой записи); хост-дивергенции ЗАПИСАНЫ: hex-форма
+(«0x1F»: JS 31 против Rust parse → NaN → шаблон) и
+Unicode-классы \w/\s font-regex.
+
+Генератор трасс пересобирает ожидания независимо
+(python-зеркало — вторая реализация) и сверяет с
+пробой-свидетелем ячейка-в-ячейку — чисто, 46 из 46;
+самопроверка пробы поймала ручную арифметику пост-
+цепочки до генератора (замена @import оставляет
+исходный пробел плюс заменяющий — «none» с ДВУМЯ
+пробелами). js_origin — в каждой из 46 трасс: Q-номер
+плюс диапазоны JS и Rust; запись сцен — рукотворная
+(hand-fixture). f64-результаты — только в
+boostDataFromShared (19-мерный рендер; целые floats
+берут integer-лексическую форму — дисциплина json_f64).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3982,6 +4083,15 @@ selectorsForMode — Some([]) truthy (как есть), «FOCUS» и
 | boosts_manager_apply_size_override_registered_refuses | boosts_manager_apply_size_override | hand-fixture | match |
 | boosts_manager_are_tabs_right_false | boosts_manager_are_tabs_on_right_side | hand-fixture | match |
 | boosts_manager_are_tabs_right_true | boosts_manager_are_tabs_on_right_side | hand-fixture | match |
+| boosts_manager_boost_data_from_shared_array_filter | boosts_manager_boost_data_from_shared | hand-fixture | match |
+| boosts_manager_boost_data_from_shared_array_on_object | boosts_manager_boost_data_from_shared | hand-fixture | match |
+| boosts_manager_boost_data_from_shared_empty_data | boosts_manager_boost_data_from_shared | hand-fixture | match |
+| boosts_manager_boost_data_from_shared_full_valid | boosts_manager_boost_data_from_shared | hand-fixture | match |
+| boosts_manager_boost_data_from_shared_name_fallback | boosts_manager_boost_data_from_shared | hand-fixture | match |
+| boosts_manager_boost_data_from_shared_object_merge | boosts_manager_boost_data_from_shared | hand-fixture | match |
+| boosts_manager_boost_data_from_shared_post_chain | boosts_manager_boost_data_from_shared | hand-fixture | match |
+| boosts_manager_boost_data_from_shared_string_to_number | boosts_manager_boost_data_from_shared | hand-fixture | match |
+| boosts_manager_boost_data_from_shared_type_mismatch | boosts_manager_boost_data_from_shared | hand-fixture | match |
 | boosts_manager_can_boost_site_both_false | boosts_manager_can_boost_site | hand-fixture | match |
 | boosts_manager_can_boost_site_http | boosts_manager_can_boost_site | hand-fixture | match |
 | boosts_manager_can_boost_site_https | boosts_manager_can_boost_site | hand-fixture | match |
@@ -4013,6 +4123,12 @@ selectorsForMode — Some([]) truthy (как есть), «FOCUS» и
 | boosts_manager_get_or_create_absent | boosts_manager_get_or_create_domain_entry | hand-fixture | match |
 | boosts_manager_get_or_create_empty_string_domain | boosts_manager_get_or_create_domain_entry | hand-fixture | match |
 | boosts_manager_get_or_create_present | boosts_manager_get_or_create_domain_entry | hand-fixture | match |
+| boosts_manager_is_safe_shared_selector_close_brace | boosts_manager_is_safe_shared_selector | hand-fixture | match |
+| boosts_manager_is_safe_shared_selector_empty | boosts_manager_is_safe_shared_selector | hand-fixture | match |
+| boosts_manager_is_safe_shared_selector_open_brace | boosts_manager_is_safe_shared_selector | hand-fixture | match |
+| boosts_manager_is_safe_shared_selector_padded | boosts_manager_is_safe_shared_selector | hand-fixture | match |
+| boosts_manager_is_safe_shared_selector_plain | boosts_manager_is_safe_shared_selector | hand-fixture | match |
+| boosts_manager_is_safe_shared_selector_whitespace | boosts_manager_is_safe_shared_selector | hand-fixture | match |
 | boosts_manager_is_valid_shared_domain_254 | boosts_manager_is_valid_shared_domain | hand-fixture | match |
 | boosts_manager_is_valid_shared_domain_dot_label | boosts_manager_is_valid_shared_domain | hand-fixture | match |
 | boosts_manager_is_valid_shared_domain_empty | boosts_manager_is_valid_shared_domain | hand-fixture | match |
@@ -4036,6 +4152,11 @@ selectorsForMode — Some([]) truthy (как есть), «FOCUS» и
 | boosts_manager_load_boosts_empty_string_present | boosts_manager_load_boosts_from_store | hand-fixture | match |
 | boosts_manager_load_boosts_insertion_order | boosts_manager_load_boosts_from_store | hand-fixture | match |
 | boosts_manager_load_boosts_null_domain_absent | boosts_manager_load_boosts_from_store | hand-fixture | match |
+| boosts_manager_make_boost_active_for_domain_activate | boosts_manager_make_boost_active_for_domain | hand-fixture | match |
+| boosts_manager_make_boost_active_for_domain_empty_id | boosts_manager_make_boost_active_for_domain | hand-fixture | match |
+| boosts_manager_make_boost_active_for_domain_entry_absent | boosts_manager_make_boost_active_for_domain | hand-fixture | match |
+| boosts_manager_make_boost_active_for_domain_has_false | boosts_manager_make_boost_active_for_domain | hand-fixture | match |
+| boosts_manager_make_boost_active_for_domain_null_domain_null_id | boosts_manager_make_boost_active_for_domain | hand-fixture | match |
 | boosts_manager_notify_zen_boosts_update | boosts_manager_notify | hand-fixture | match |
 | boosts_manager_observe_space_gradient_update | boosts_manager_observe | hand-fixture | match |
 | boosts_manager_observe_unknown_topic | boosts_manager_observe | hand-fixture | match |
@@ -4043,6 +4164,7 @@ selectorsForMode — Some([]) truthy (как есть), «FOCUS» и
 | boosts_manager_read_boost_css_absent | boosts_manager_read_boost_css | hand-fixture | match |
 | boosts_manager_read_boost_css_exists | boosts_manager_read_boost_css | hand-fixture | match |
 | boosts_manager_read_boost_css_template_dot_id | boosts_manager_read_boost_css | hand-fixture | match |
+| boosts_manager_read_boosts_from_store_sequence | boosts_manager_read_boosts_from_store | hand-fixture | match |
 | boosts_manager_receive_boost_added | boosts_manager_receive_boost | hand-fixture | match |
 | boosts_manager_receive_boost_domain_null | boosts_manager_receive_boost | hand-fixture | match |
 | boosts_manager_receive_boost_invalid | boosts_manager_receive_boost | hand-fixture | match |
@@ -4064,6 +4186,9 @@ selectorsForMode — Some([]) truthy (как есть), «FOCUS» и
 | boosts_manager_sanitize_shared_css_unclosed | boosts_manager_sanitize_shared_css | hand-fixture | match |
 | boosts_manager_sanitize_shared_css_url | boosts_manager_sanitize_shared_css | hand-fixture | match |
 | boosts_manager_sanitize_shared_css_ximage_survives | boosts_manager_sanitize_shared_css | hand-fixture | match |
+| boosts_manager_save_boost_to_store_blank_members | boosts_manager_save_boost_to_store | hand-fixture | match |
+| boosts_manager_save_boost_to_store_boost_null | boosts_manager_save_boost_to_store | hand-fixture | match |
+| boosts_manager_save_boost_to_store_boost_present | boosts_manager_save_boost_to_store | hand-fixture | match |
 | boosts_manager_selectors_for_mode_empty_mode | boosts_manager_selectors_for_mode | hand-fixture | match |
 | boosts_manager_selectors_for_mode_focus_present | boosts_manager_selectors_for_mode | hand-fixture | match |
 | boosts_manager_selectors_for_mode_uppercase_focus | boosts_manager_selectors_for_mode | hand-fixture | match |
@@ -4074,6 +4199,28 @@ selectorsForMode — Some([]) truthy (как есть), «FOCUS» и
 | boosts_manager_share_boost_zero_result | boosts_manager_share_boost | hand-fixture | match |
 | boosts_manager_store_path_empty_dir | boosts_manager_store_path | hand-fixture | match |
 | boosts_manager_store_path_typical | boosts_manager_store_path | hand-fixture | match |
+| boosts_manager_sync_all_boosts_to_backend_empty | boosts_manager_sync_all_boosts_to_backend | hand-fixture | match |
+| boosts_manager_sync_all_boosts_to_backend_empty_string_domain | boosts_manager_sync_all_boosts_to_backend | hand-fixture | match |
+| boosts_manager_sync_all_boosts_to_backend_one_domain | boosts_manager_sync_all_boosts_to_backend | hand-fixture | match |
+| boosts_manager_sync_all_boosts_to_backend_three_domains | boosts_manager_sync_all_boosts_to_backend | hand-fixture | match |
+| boosts_manager_sync_boost_to_backend_null_domain | boosts_manager_sync_boost_to_backend | hand-fixture | match |
+| boosts_manager_sync_boost_to_backend_pref_off | boosts_manager_sync_boost_to_backend | hand-fixture | match |
+| boosts_manager_sync_boost_to_backend_remove_unregistered | boosts_manager_sync_boost_to_backend | hand-fixture | match |
+| boosts_manager_sync_boost_to_backend_safe_mode | boosts_manager_sync_boost_to_backend | hand-fixture | match |
+| boosts_manager_sync_boost_to_backend_set_path | boosts_manager_sync_boost_to_backend | hand-fixture | match |
+| boosts_manager_sync_workspace_accents_earlier_c | boosts_manager_sync_workspace_accents | hand-fixture | match |
+| boosts_manager_sync_workspace_accents_empty_colors | boosts_manager_sync_workspace_accents | hand-fixture | match |
+| boosts_manager_sync_workspace_accents_empty_enumerator | boosts_manager_sync_workspace_accents | hand-fixture | match |
+| boosts_manager_sync_workspace_accents_fallback_first | boosts_manager_sync_workspace_accents | hand-fixture | match |
+| boosts_manager_sync_workspace_accents_mixed_windows | boosts_manager_sync_workspace_accents | hand-fixture | match |
+| boosts_manager_sync_workspace_accents_primary_no_c | boosts_manager_sync_workspace_accents | hand-fixture | match |
+| boosts_manager_sync_workspace_accents_primary_set | boosts_manager_sync_workspace_accents | hand-fixture | match |
+| boosts_manager_toggle_boost_active_for_domain_entry_absent | boosts_manager_toggle_boost_active_for_domain | hand-fixture | match |
+| boosts_manager_toggle_boost_active_for_domain_has_false | boosts_manager_toggle_boost_active_for_domain | hand-fixture | match |
+| boosts_manager_toggle_boost_active_for_domain_null_active | boosts_manager_toggle_boost_active_for_domain | hand-fixture | match |
+| boosts_manager_toggle_boost_active_for_domain_null_null | boosts_manager_toggle_boost_active_for_domain | hand-fixture | match |
+| boosts_manager_toggle_boost_active_for_domain_off | boosts_manager_toggle_boost_active_for_domain | hand-fixture | match |
+| boosts_manager_toggle_boost_active_for_domain_on | boosts_manager_toggle_boost_active_for_domain | hand-fixture | match |
 | boosts_manager_update_boost_empties | boosts_manager_update_boost | hand-fixture | match |
 | boosts_manager_update_boost_full | boosts_manager_update_boost | hand-fixture | match |
 | boosts_manager_update_boost_nulls | boosts_manager_update_boost | hand-fixture | match |
@@ -5480,4 +5627,4 @@ selectorsForMode — Some([]) truthy (как есть), «FOCUS» и
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1732; divergence 0; unsupported 0; total 1732
+summary: match 1778; divergence 0; unsupported 0; total 1778

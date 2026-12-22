@@ -119,21 +119,26 @@ use wirings::{
     wire_boosts_editor_update_font_button_visuals, wire_boosts_editor_update_size_button_visuals,
     wire_boosts_editor_window_import_animation, wire_boosts_editor_zen_boosts_parent,
     wire_boosts_manager_add_zap_selector_to_active, wire_boosts_manager_apply_size_override,
-    wire_boosts_manager_are_tabs_on_right_side, wire_boosts_manager_can_boost_site,
-    wire_boosts_manager_clear_zap_selectors_for_active, wire_boosts_manager_create_domain_entry,
-    wire_boosts_manager_create_new_boost, wire_boosts_manager_css_path,
-    wire_boosts_manager_delete_domain_entry, wire_boosts_manager_get_active_boost_id,
-    wire_boosts_manager_get_domain_entry, wire_boosts_manager_get_empty_boost_entry,
-    wire_boosts_manager_get_or_create_domain_entry, wire_boosts_manager_is_valid_shared_domain,
+    wire_boosts_manager_are_tabs_on_right_side, wire_boosts_manager_boost_data_from_shared,
+    wire_boosts_manager_can_boost_site, wire_boosts_manager_clear_zap_selectors_for_active,
+    wire_boosts_manager_create_domain_entry, wire_boosts_manager_create_new_boost,
+    wire_boosts_manager_css_path, wire_boosts_manager_delete_domain_entry,
+    wire_boosts_manager_get_active_boost_id, wire_boosts_manager_get_domain_entry,
+    wire_boosts_manager_get_empty_boost_entry, wire_boosts_manager_get_or_create_domain_entry,
+    wire_boosts_manager_is_safe_shared_selector, wire_boosts_manager_is_valid_shared_domain,
     wire_boosts_manager_load_active_boost_from_store, wire_boosts_manager_load_boost_from_store,
-    wire_boosts_manager_load_boosts_from_store, wire_boosts_manager_notify,
-    wire_boosts_manager_observe, wire_boosts_manager_read_boost_css,
-    wire_boosts_manager_receive_boost, wire_boosts_manager_registered_boost_for_domain,
+    wire_boosts_manager_load_boosts_from_store, wire_boosts_manager_make_boost_active_for_domain,
+    wire_boosts_manager_notify, wire_boosts_manager_observe, wire_boosts_manager_read_boost_css,
+    wire_boosts_manager_read_boosts_from_store, wire_boosts_manager_receive_boost,
+    wire_boosts_manager_registered_boost_for_domain,
     wire_boosts_manager_remove_zap_selector_to_active, wire_boosts_manager_sanitize_shared_css,
-    wire_boosts_manager_selectors_for_mode, wire_boosts_manager_share_boost,
-    wire_boosts_manager_store_path, wire_boosts_manager_update_boost,
-    wire_boosts_manager_update_boost_size_override, wire_boosts_manager_write_boost_css,
-    wire_boosts_manager_write_to_disk, wire_boosts_on_row_click, wire_boosts_on_search_changed,
+    wire_boosts_manager_save_boost_to_store, wire_boosts_manager_selectors_for_mode,
+    wire_boosts_manager_share_boost, wire_boosts_manager_store_path,
+    wire_boosts_manager_sync_all_boosts_to_backend, wire_boosts_manager_sync_boost_to_backend,
+    wire_boosts_manager_sync_workspace_accents, wire_boosts_manager_toggle_boost_active_for_domain,
+    wire_boosts_manager_update_boost, wire_boosts_manager_update_boost_size_override,
+    wire_boosts_manager_write_boost_css, wire_boosts_manager_write_to_disk,
+    wire_boosts_on_row_click, wire_boosts_on_search_changed,
     wire_boosts_search_placeholder_l10n_id, wire_can_drop, wire_color_harmonies, wire_color_to_rgb,
     wire_composite_over_underlay, wire_contrast_ratio, wire_depth, wire_downloads_active_types,
     wire_downloads_cancel_download, wire_downloads_copy_file, wire_downloads_delete_download_file,
@@ -1064,6 +1069,7 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         }
         "boosts_manager_apply_size_override" => wire_boosts_manager_apply_size_override(spec),
         "boosts_manager_are_tabs_on_right_side" => wire_boosts_manager_are_tabs_on_right_side(spec),
+        "boosts_manager_boost_data_from_shared" => wire_boosts_manager_boost_data_from_shared(spec),
         "boosts_manager_can_boost_site" => wire_boosts_manager_can_boost_site(spec),
         "boosts_manager_clear_zap_selectors_for_active" => {
             wire_boosts_manager_clear_zap_selectors_for_active(spec)
@@ -1078,15 +1084,22 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "boosts_manager_get_or_create_domain_entry" => {
             wire_boosts_manager_get_or_create_domain_entry(spec)
         }
+        "boosts_manager_is_safe_shared_selector" => {
+            wire_boosts_manager_is_safe_shared_selector(spec)
+        }
         "boosts_manager_is_valid_shared_domain" => wire_boosts_manager_is_valid_shared_domain(spec),
         "boosts_manager_load_active_boost_from_store" => {
             wire_boosts_manager_load_active_boost_from_store(spec)
         }
         "boosts_manager_load_boost_from_store" => wire_boosts_manager_load_boost_from_store(spec),
         "boosts_manager_load_boosts_from_store" => wire_boosts_manager_load_boosts_from_store(spec),
+        "boosts_manager_make_boost_active_for_domain" => {
+            wire_boosts_manager_make_boost_active_for_domain(spec)
+        }
         "boosts_manager_notify" => wire_boosts_manager_notify(spec),
         "boosts_manager_observe" => wire_boosts_manager_observe(spec),
         "boosts_manager_read_boost_css" => wire_boosts_manager_read_boost_css(spec),
+        "boosts_manager_read_boosts_from_store" => wire_boosts_manager_read_boosts_from_store(spec),
         "boosts_manager_receive_boost" => wire_boosts_manager_receive_boost(spec),
         "boosts_manager_registered_boost_for_domain" => {
             wire_boosts_manager_registered_boost_for_domain(spec)
@@ -1095,9 +1108,18 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
             wire_boosts_manager_remove_zap_selector_to_active(spec)
         }
         "boosts_manager_sanitize_shared_css" => wire_boosts_manager_sanitize_shared_css(spec),
+        "boosts_manager_save_boost_to_store" => wire_boosts_manager_save_boost_to_store(spec),
         "boosts_manager_selectors_for_mode" => wire_boosts_manager_selectors_for_mode(spec),
         "boosts_manager_share_boost" => wire_boosts_manager_share_boost(spec),
         "boosts_manager_store_path" => wire_boosts_manager_store_path(spec),
+        "boosts_manager_sync_all_boosts_to_backend" => {
+            wire_boosts_manager_sync_all_boosts_to_backend(spec)
+        }
+        "boosts_manager_sync_boost_to_backend" => wire_boosts_manager_sync_boost_to_backend(spec),
+        "boosts_manager_sync_workspace_accents" => wire_boosts_manager_sync_workspace_accents(spec),
+        "boosts_manager_toggle_boost_active_for_domain" => {
+            wire_boosts_manager_toggle_boost_active_for_domain(spec)
+        }
         "boosts_manager_update_boost" => wire_boosts_manager_update_boost(spec),
         "boosts_manager_update_boost_size_override" => {
             wire_boosts_manager_update_boost_size_override(spec)

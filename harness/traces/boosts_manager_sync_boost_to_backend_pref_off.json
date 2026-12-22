@@ -1,0 +1,19 @@
+{
+ "scenario": "boosts_manager_sync_boost_to_backend_pref_off",
+ "port": "boosts_manager_sync_boost_to_backend",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:55-63 (Q0525 — the per-domain backend sync: the pref + safe-mode gate (the && SHORT-CIRCUIT ×2 — pref-false skips the inSafeMode READ — the EAGER bools, host-extract convention; enabled-false skips the registered leg ENTIRELY); the registered-boost branch (the SET path: the load chain + lazy.backend.setBoostForDomain) vs the ELSE (the REMOVE path: lazy.backend.removeBoostForDomain); the NULL domain rides VERBATIM through every seam (the update_boost null-route caller precedent — «» rides like any string); the return is UNDEFINED (no return statement); the leg matrix: 2-leg SET path / 1-leg REMOVE path. The Rust port manager_ops.rs sync_boost_to_backend (:2069-2097).",
+ "facts": {},
+ "call": {
+  "domain": "example.com",
+  "boosts_enabled_pref": false,
+  "in_safe_mode": false,
+  "registered": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "remove_boost_for_domain:example.com"
+  ]
+ }
+}
