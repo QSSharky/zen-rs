@@ -1,0 +1,21 @@
+{
+  "scenario": "boosts_editor_on_mouse_down_button_one",
+  "port": "boosts_editor_on_mouse_down",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:774-782 (Q0485 — onMouseDown: the RIGHT-button guard (=== 2 — the strict comparison; SILENT return); the THREE field writes in source order. The Rust port editor_ops.rs on_mouse_down (:1491-1513) mirrors the body.",
+  "facts": {},
+  "call": {
+    "button": 1,
+    "client_x": 30,
+    "client_y": 40,
+    "target_id": "zen-boost-color-picker-gradient"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_mouse_down_position:30:40",
+      "set_is_mouse_down:true",
+      "set_drag_target:zen-boost-color-picker-gradient"
+    ]
+  }
+}

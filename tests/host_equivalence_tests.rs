@@ -755,8 +755,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1512,
-        "the recorded slice covers one thousand five hundred twelve scenarios"
+        1568,
+        "the recorded slice covers one thousand five hundred sixty-eight scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -779,7 +779,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1512; divergence 0; unsupported 0; total 1512"),
+        report.contains("summary: match 1568; divergence 0; unsupported 0; total 1568"),
         "the summary counts: {report}"
     );
     for spec in &specs {

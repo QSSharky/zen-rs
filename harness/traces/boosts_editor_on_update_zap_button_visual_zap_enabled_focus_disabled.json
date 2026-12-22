@@ -1,0 +1,30 @@
+{
+  "scenario": "boosts_editor_on_update_zap_button_visual_zap_enabled_focus_disabled",
+  "port": "boosts_editor_on_update_zap_button_visual",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:645-655 (Q0476 — onUpdateZapButtonVisual: the mode array order («zap» FIRST, «focus» SECOND); the TWO sendQuery awaits HOST-SIDE (the legs orchestrated synchronously — the Q0477 twin precedent); the enabled || any truthiness PORT-SIDE; the «true»/«false» STRINGS. The Rust port editor_ops.rs on_update_zap_button_visual (:1285-1311) mirrors the body.",
+  "facts": {},
+  "call": {
+    "enabled_zap": true,
+    "any_zap": false,
+    "enabled_focus": false,
+    "any_focus": false,
+    "handles": {
+      "zen-boost-zap": 71,
+      "zen-boost-focus": 72
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-boost-zap",
+      "send_query:ZenBoost:ZapModeEnabled:zap",
+      "send_query:ZenBoost:ZapModeAny:zap",
+      "set_attribute:71:enabled:true",
+      "get_element_by_id:zen-boost-focus",
+      "send_query:ZenBoost:ZapModeEnabled:focus",
+      "send_query:ZenBoost:ZapModeAny:focus",
+      "set_attribute:72:enabled:false"
+    ]
+  }
+}

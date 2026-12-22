@@ -1,0 +1,28 @@
+{
+  "scenario": "boosts_editor_update_button_toggle_visuals_mixed_auto_only",
+  "port": "boosts_editor_update_button_toggle_visuals",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1344-1379 (Q0503 — updateButtonToggleVisuals: the THREE gets FIRST; the FOUR blocks in source order (the class handles do NOT follow get order); the THIRD block INVERTED (!enable ADDs the transparent class); the gradient block the disjunction (!enable || auto). The Rust port editor_ops.rs update_button_toggle_visuals (:1896-1936) mirrors the body.",
+  "facts": {},
+  "call": {
+    "auto_theme": true,
+    "smart_invert": false,
+    "enable_color_boost": true,
+    "invert": 36,
+    "disable": 37,
+    "magic_theme": 38,
+    "gradient": 39
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-boost-invert",
+      "get_element_by_id:zen-boost-disable",
+      "get_element_by_id:zen-boost-magic-theme",
+      "add_class:38:zen-boost-button-active",
+      "remove_class:36:zen-boost-button-active",
+      "remove_class:37:zen-boost-button-active-transparent",
+      "add_class:39:zen-boost-panel-disabled"
+    ]
+  }
+}

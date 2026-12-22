@@ -1,0 +1,26 @@
+{
+  "scenario": "boosts_editor_init_arc_svg_zero_height_silent",
+  "port": "boosts_editor_init_arc_svg",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1183-1231 (Q0498 — initArcSVG: the NS literal VERBATIM port-side; the container query HOST-SIDE; the zero-dimension guard (INTEGERS — the ONLY falsy value is 0 — REAL port-owned logic); the tree build order; the cssText VERBATIM; the container position BEFORE the final append. The Rust port editor_ops.rs init_arc_svg (:2490-2577) mirrors the body.",
+  "facts": {},
+  "call": {
+    "client_width": 200,
+    "client_height": 0,
+    "container": 50,
+    "element_handles": [
+      51,
+      52,
+      53,
+      54,
+      55,
+      56
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_container"
+    ]
+  }
+}

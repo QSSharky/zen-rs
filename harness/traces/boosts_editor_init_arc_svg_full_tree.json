@@ -1,0 +1,53 @@
+{
+  "scenario": "boosts_editor_init_arc_svg_full_tree",
+  "port": "boosts_editor_init_arc_svg",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1183-1231 (Q0498 — initArcSVG: the NS literal VERBATIM port-side; the container query HOST-SIDE; the zero-dimension guard (INTEGERS — the ONLY falsy value is 0 — REAL port-owned logic); the tree build order; the cssText VERBATIM; the container position BEFORE the final append. The Rust port editor_ops.rs init_arc_svg (:2490-2577) mirrors the body.",
+  "facts": {},
+  "call": {
+    "client_width": 200,
+    "client_height": 100,
+    "container": 50,
+    "element_handles": [
+      51,
+      52,
+      53,
+      54,
+      55,
+      56
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_container",
+      "create_element_ns:51:svg",
+      "class_add:51:zen-boost-color-picker-arc-svg",
+      "set_attribute:51:width:200",
+      "set_attribute:51:height:100",
+      "set_attribute:51:viewBox:0 0 200 100",
+      "set_style:51:cssText:position:absolute; top:0; left:0; pointer-events:none; z-index:3;",
+      "create_element_ns:52:defs",
+      "create_element_ns:53:linearGradient",
+      "set_attribute:53:id:arc-gradient",
+      "set_attribute:53:gradientUnits:userSpaceOnUse",
+      "create_element_ns:54:stop",
+      "set_attribute:54:id:ag-stop1",
+      "set_attribute:54:offset:0%",
+      "create_element_ns:55:stop",
+      "set_attribute:55:id:ag-stop2",
+      "set_attribute:55:offset:100%",
+      "append_child:53:54",
+      "append_child:53:55",
+      "append_child:52:53",
+      "append_child:51:52",
+      "create_element_ns:56:path",
+      "class_add:56:arc-fill",
+      "set_attribute:56:fill:url(#arc-gradient)",
+      "set_attribute:56:opacity:0.65",
+      "append_child:51:56",
+      "set_style:50:position:relative",
+      "append_child:50:51"
+    ]
+  }
+}

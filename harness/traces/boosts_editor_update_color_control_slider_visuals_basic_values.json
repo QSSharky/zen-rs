@@ -1,0 +1,26 @@
+{
+  "scenario": "boosts_editor_update_color_control_slider_visuals_basic_values",
+  "port": "boosts_editor_update_color_control_slider_visuals",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1384-1396 (Q0504 — updateColorControlSliderVisuals: the MIRROR of the color-option sibling — the THREE gets FIRST, then the THREE .value writes (the pairing witness). NO updateCurrentBoost tail. The Rust port editor_ops.rs update_color_control_slider_visuals (:1690-1707) mirrors the body.",
+  "facts": {},
+  "call": {
+    "contrast": "50",
+    "brightness": "100",
+    "saturation": "75",
+    "contrast_handle": 61,
+    "brightness_handle": 62,
+    "saturation_handle": 63
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-boost-color-contrast",
+      "get_element_by_id:zen-boost-color-brightness",
+      "get_element_by_id:zen-boost-color-saturation",
+      "set_value:61:50",
+      "set_value:62:100",
+      "set_value:63:75"
+    ]
+  }
+}

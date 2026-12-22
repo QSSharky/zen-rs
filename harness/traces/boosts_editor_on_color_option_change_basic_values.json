@@ -1,0 +1,30 @@
+{
+  "scenario": "boosts_editor_on_color_option_change_basic_values",
+  "port": "boosts_editor_on_color_option_change",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:848-860 (Q0489 — onColorOptionChange: the THREE get+read legs keep source order (the id literals VERBATIM port-side); the three member writes bundle into the ColorOptionWrite carrier (the BoostDataWrite precedent, Q0461); the updateCurrentBoost TAIL. The Rust port editor_ops.rs on_color_option_change (:1651-1675) mirrors the body.",
+  "facts": {},
+  "call": {
+    "contrast": "50",
+    "brightness": "100",
+    "saturation": "75",
+    "handles": {
+      "zen-boost-color-contrast": 61,
+      "zen-boost-color-brightness": 62,
+      "zen-boost-color-saturation": 63
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-boost-color-contrast",
+      "get_value:61",
+      "get_element_by_id:zen-boost-color-brightness",
+      "get_value:62",
+      "get_element_by_id:zen-boost-color-saturation",
+      "get_value:63",
+      "apply_color_option_write:50:100:75",
+      "update_current_boost"
+    ]
+  }
+}

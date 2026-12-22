@@ -1,0 +1,22 @@
+{
+  "scenario": "boosts_editor_update_case_button_visuals_capitalize",
+  "port": "boosts_editor_update_case_button_visuals",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1271-1297 (Q0501 — updateCaseButtonVisuals: the TWO gets FIRST; the case-mode write (the raw value passthrough); the switch arms (uppercase / lowercase / capitalize + the else-default). The Rust port editor_ops.rs update_case_button_visuals (:1784-1810) mirrors the chain.",
+  "facts": {},
+  "call": {
+    "text_case_override": "capitalize",
+    "case_button": 31,
+    "case_text": 32
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-boost-case",
+      "get_element_by_id:zen-boost-case-text",
+      "set_attribute:31:case-mode:capitalize",
+      "set_attribute:31:mode:red",
+      "set_style_display:32:none"
+    ]
+  }
+}

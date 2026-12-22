@@ -1,0 +1,19 @@
+{
+  "scenario": "boosts_editor_on_boost_size_pressed_from_nine_tenths_wrap",
+  "port": "boosts_editor_on_boost_size_pressed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:821-842 (Q0488 — onBoostSizePressed: the FIVE-way cycle (EXACT f64 equality — the JS === semantics); the 0.9 arm carries the OVERRIDE call (the value read AFTER the assignment — 1, NOT the old 0.9); the changeWasMade write host-side; the TWO trailing legs; the written-state return. The Rust port editor_ops.rs on_boost_size_pressed (:2835-2878) mirrors the machine.",
+  "facts": {},
+  "call": {
+    "size_override": 0.9,
+    "linked_browser": 81
+  },
+  "expected": {
+    "result": 1,
+    "legs": [
+      "update_boost_size_override:81:1:true",
+      "update_size_button_visuals",
+      "update_current_boost"
+    ]
+  }
+}

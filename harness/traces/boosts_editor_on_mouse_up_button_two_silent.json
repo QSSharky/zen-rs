@@ -1,0 +1,13 @@
+{
+  "scenario": "boosts_editor_on_mouse_up_button_two_silent",
+  "port": "boosts_editor_on_mouse_up",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:789-796 (Q0486 — onMouseUp: the MIRROR of the Q0485 guard (=== 2 — SILENT); the TWO field writes in source order. The Rust port editor_ops.rs on_mouse_up (:1523-1537) mirrors the body.",
+  "facts": {},
+  "call": {
+    "button": 2
+  },
+  "expected": {
+    "result": null
+  }
+}

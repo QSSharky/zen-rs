@@ -3449,6 +3449,70 @@ f64 в слайсе отсутствует: значения ячеек — ст
 пробой-свидетелем — 38 из 38;
 запись сцен — hand-fixture.
 
+## Срез 78 (INTEGRATION-105): семья ZenBoosts слайс 4 — цвет, тема и визуалы панели (Q0457 updateColorScheme + Q0476 onUpdateZapButtonVisual + Q0482 initColorPicker + Q0483 uninitColorPicker + Q0484 onMouseMove + Q0485 onMouseDown + Q0486 onMouseUp + Q0488 onBoostSizePressed + Q0489 onColorOptionChange + Q0491 onThemePickerClick + Q0498 initArcSVG + Q0501 updateCaseButtonVisuals + Q0502 updateSizeButtonVisuals + Q0503 updateButtonToggleVisuals + Q0504 updateColorControlSliderVisuals + Q0521 updateAllVisuals)
+
+Четвёртый слайс семейства ZenBoosts: цвет, автоматическая
+тема и визуальные состояния панели буста. ШЕСТНАДЦАТЬ
+публичных функций Rust-модуля editor_ops (источник —
+ZenBoostsEditor.mjs; позиции 244-254 / 645-655 / 711-723 /
+728-740 / 747-767 / 774-782 / 789-796 / 821-842 /
+848-860 / 880-896 / 1183-1231 / 1271-1297 / 1303-1338 /
+1344-1379 / 1384-1396 / 1759-1826 — сверены с файлом).
+Ячеек — пятьдесят шесть: 4 темы (знак темы × гард
+готовности редактора), 4 режима zap-кнопок (порядок
+режимов: zap прежде focus), 1+1 связка init/uninit пикера
+(четыре привязки плюс четыре регистрации), 5+3+2 мышиная
+триада (граница перетаскивания, ветки цели), 5 циклов
+размера (ступени 1 / 1.1 / 1.25 / 1.5 / 0.9), 2+2
+слайдеры цвета (чтение и запись), 5 ветвей theme-клика
+(магическая тема × drag-цель × флаг перетаскивания),
+3 дерева SVG-арки (гард нулевых размеров плюс полная
+сборка), 4+6+4+4 визуальный квартет (регистр, размер,
+тумблеры, слайдеры), 5 финального сборщика (текст, гард
+размера, нормализация, secondary без нормализации,
+десерт из десяти продолжений).
+
+Лексика ног та же: wire-строки «имя:значение», аргументы
+выровнены. Новое в слайсе: пакет носителя ColorOptionWrite
+(нога apply_color_option_write — прецедент BoostDataWrite
+слайса 3); босые null-ноги обнуления пикера (четыре
+порядка записан отдельно); нога send_query несёт топик с
+двоеточием внутри (ZenBoost:ZapModeEnabled и
+ZenBoost:ZapModeAny); create_element_ns несёт тег в
+сегменте; px-шаблоны позиции точки едут отформатрованными
+(форма Display Rust: 100.0 печатается как 100).
+
+Формы портов (записаны, не починены): свитч
+updateSizeButtonVisuals без ветки по умолчанию (значение
+1.2 не совпадает ни с одной дугой — arm-ноги отсутствуют,
+а хвост процента есть); fall-through цикла
+onBoostSizePressed (совпадения точные — вне цикла значение
+не меняется, override-ноль ног); ветка drag_target ==
+secondary у onThemePickerClick не берёт setDotPos (ни
+одной dot-ноги); граница minDragDistance строгая (равенство
+4 — тишина); target_id == magic-theme у onMouseMove не
+даёт ни одной dot-ноги; ??= и spread-циклы
+updateAllVisuals — типовой no-op (вызов шва
+get_empty_boost_entry закреплён ногой); secondary-позиция
+нормализации не подлежит; гард initArcSVG проверяет
+только ноль (размеры целые, u64).
+
+f64 в слайсе ПРИСУТСТВУЕТ — дисциплина js_num включается
+(в b104 она не включалась: это было свойство слайса, не
+постоянная норма). Сегменты ног несут Display-форму;
+результаты — json_f64 (целые как integer). Домен ячеек —
+степени двойки (деления нацело); хвост процента —
+Math.round (половина вправо, положительная область).
+NaN-ячейки в JSON не представимы (serde_json не
+сериализует NaN): NaN-квирки (гард размера
+updateAllVisuals, fall-through цикла размера) закреплены
+lib-тестами, не трассами.
+
+Ожидания генератор пересобирает заново (python);
+расхождение с пробой-свидетелем — нулевое, 56 из 56;
+каждая трасса несёт js_origin; сцены — рукотворные
+фикстуры (hand-fixture).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3495,6 +3559,10 @@ f64 в слайсе отсутствует: значения ячеек — ст
 | boosts_editor_handle_close_load_delete_path | boosts_editor_handle_close | hand-fixture | match |
 | boosts_editor_handle_close_none_path | boosts_editor_handle_close | hand-fixture | match |
 | boosts_editor_handle_close_save_path | boosts_editor_handle_close | hand-fixture | match |
+| boosts_editor_init_arc_svg_full_tree | boosts_editor_init_arc_svg | hand-fixture | match |
+| boosts_editor_init_arc_svg_zero_height_silent | boosts_editor_init_arc_svg | hand-fixture | match |
+| boosts_editor_init_arc_svg_zero_width_silent | boosts_editor_init_arc_svg | hand-fixture | match |
+| boosts_editor_init_color_picker_binds_and_registers | boosts_editor_init_color_picker | hand-fixture | match |
 | boosts_editor_insert_code_empty_string | boosts_editor_insert_code | hand-fixture | match |
 | boosts_editor_insert_code_null_empty | boosts_editor_insert_code | hand-fixture | match |
 | boosts_editor_insert_code_text_passthrough | boosts_editor_insert_code | hand-fixture | match |
@@ -3511,12 +3579,29 @@ f64 в слайсе отсутствует: значения ячеек — ст
 | boosts_editor_on_boost_case_pressed_lowercase | boosts_editor_on_boost_case_pressed | hand-fixture | match |
 | boosts_editor_on_boost_case_pressed_other | boosts_editor_on_boost_case_pressed | hand-fixture | match |
 | boosts_editor_on_boost_case_pressed_uppercase | boosts_editor_on_boost_case_pressed | hand-fixture | match |
+| boosts_editor_on_boost_size_pressed_from_nine_tenths_wrap | boosts_editor_on_boost_size_pressed | hand-fixture | match |
+| boosts_editor_on_boost_size_pressed_from_one | boosts_editor_on_boost_size_pressed | hand-fixture | match |
+| boosts_editor_on_boost_size_pressed_from_one_half | boosts_editor_on_boost_size_pressed | hand-fixture | match |
+| boosts_editor_on_boost_size_pressed_from_one_one | boosts_editor_on_boost_size_pressed | hand-fixture | match |
+| boosts_editor_on_boost_size_pressed_from_one_twenty_five | boosts_editor_on_boost_size_pressed | hand-fixture | match |
 | boosts_editor_on_close_pressed_single_leg | boosts_editor_on_close_pressed | hand-fixture | match |
 | boosts_editor_on_code_editor_change_text_write | boosts_editor_on_code_editor_change | hand-fixture | match |
+| boosts_editor_on_color_option_change_basic_values | boosts_editor_on_color_option_change | hand-fixture | match |
+| boosts_editor_on_color_option_change_empty_values | boosts_editor_on_color_option_change | hand-fixture | match |
 | boosts_editor_on_focus_button_pressed_payload | boosts_editor_on_focus_button_pressed | hand-fixture | match |
 | boosts_editor_on_inspector_button_pressed_single_leg | boosts_editor_on_inspector_button_pressed | hand-fixture | match |
 | boosts_editor_on_load_boost_click_none_silent | boosts_editor_on_load_boost_click | hand-fixture | match |
 | boosts_editor_on_load_boost_click_some_three_legs | boosts_editor_on_load_boost_click | hand-fixture | match |
+| boosts_editor_on_mouse_down_button_one | boosts_editor_on_mouse_down | hand-fixture | match |
+| boosts_editor_on_mouse_down_button_two_silent | boosts_editor_on_mouse_down | hand-fixture | match |
+| boosts_editor_on_mouse_down_button_zero | boosts_editor_on_mouse_down | hand-fixture | match |
+| boosts_editor_on_mouse_move_boundary_eq_four_silent | boosts_editor_on_mouse_move | hand-fixture | match |
+| boosts_editor_on_mouse_move_drag_magic_theme_no_dot | boosts_editor_on_mouse_move | hand-fixture | match |
+| boosts_editor_on_mouse_move_drag_primary | boosts_editor_on_mouse_move | hand-fixture | match |
+| boosts_editor_on_mouse_move_drag_secondary | boosts_editor_on_mouse_move | hand-fixture | match |
+| boosts_editor_on_mouse_move_guard_off_silent | boosts_editor_on_mouse_move | hand-fixture | match |
+| boosts_editor_on_mouse_up_button_two_silent | boosts_editor_on_mouse_up | hand-fixture | match |
+| boosts_editor_on_mouse_up_button_zero | boosts_editor_on_mouse_up | hand-fixture | match |
 | boosts_editor_on_picker_button_pressed_query_then_focus | boosts_editor_on_picker_button_pressed | hand-fixture | match |
 | boosts_editor_on_picker_picked_callback_selector | boosts_editor_on_picker_picked_callback | hand-fixture | match |
 | boosts_editor_on_save_boost_click_failure | boosts_editor_on_save_boost_click | hand-fixture | match |
@@ -3525,6 +3610,11 @@ f64 в слайсе отсутствует: значения ячеек — ст
 | boosts_editor_on_share_boost_pressed_guard_null | boosts_editor_on_share_boost_pressed | hand-fixture | match |
 | boosts_editor_on_share_boost_pressed_proceed_browser | boosts_editor_on_share_boost_pressed | hand-fixture | match |
 | boosts_editor_on_share_boost_pressed_proceed_fallback | boosts_editor_on_share_boost_pressed | hand-fixture | match |
+| boosts_editor_on_theme_picker_click_dot_fresh | boosts_editor_on_theme_picker_click | hand-fixture | match |
+| boosts_editor_on_theme_picker_click_dot_was_dragging | boosts_editor_on_theme_picker_click | hand-fixture | match |
+| boosts_editor_on_theme_picker_click_drag_secondary_no_dot | boosts_editor_on_theme_picker_click | hand-fixture | match |
+| boosts_editor_on_theme_picker_click_magic_off | boosts_editor_on_theme_picker_click | hand-fixture | match |
+| boosts_editor_on_theme_picker_click_magic_on | boosts_editor_on_theme_picker_click | hand-fixture | match |
 | boosts_editor_on_toggle_disable_default_action | boosts_editor_on_toggle_disable | hand-fixture | match |
 | boosts_editor_on_toggle_disable_explicit_false | boosts_editor_on_toggle_disable | hand-fixture | match |
 | boosts_editor_on_toggle_invert_default_action | boosts_editor_on_toggle_invert | hand-fixture | match |
@@ -3539,6 +3629,10 @@ f64 в слайсе отсутствует: значения ячеек — ст
 | boosts_editor_on_update_picker_observer_null_silent | boosts_editor_on_update_picker_observer | hand-fixture | match |
 | boosts_editor_on_update_picker_observer_ondisable | boosts_editor_on_update_picker_observer | hand-fixture | match |
 | boosts_editor_on_update_picker_observer_onenable | boosts_editor_on_update_picker_observer | hand-fixture | match |
+| boosts_editor_on_update_zap_button_visual_all_false | boosts_editor_on_update_zap_button_visual | hand-fixture | match |
+| boosts_editor_on_update_zap_button_visual_all_true | boosts_editor_on_update_zap_button_visual | hand-fixture | match |
+| boosts_editor_on_update_zap_button_visual_zap_any_focus_any | boosts_editor_on_update_zap_button_visual | hand-fixture | match |
+| boosts_editor_on_update_zap_button_visual_zap_enabled_focus_disabled | boosts_editor_on_update_zap_button_visual | hand-fixture | match |
 | boosts_editor_on_update_zap_value_counts_both | boosts_editor_on_update_zap_value | hand-fixture | match |
 | boosts_editor_on_update_zap_value_zap_only | boosts_editor_on_update_zap_value | hand-fixture | match |
 | boosts_editor_on_update_zap_value_zeros_both | boosts_editor_on_update_zap_value | hand-fixture | match |
@@ -3567,16 +3661,42 @@ f64 в слайсе отсутствует: значения ячеек — ст
 | boosts_editor_to_xy_ninety_deg | boosts_editor_to_xy | hand-fixture | match |
 | boosts_editor_to_xy_one_eighty_deg | boosts_editor_to_xy | hand-fixture | match |
 | boosts_editor_to_xy_zero_deg | boosts_editor_to_xy | hand-fixture | match |
+| boosts_editor_uninit_color_picker_removes_and_nulls | boosts_editor_uninit_color_picker | hand-fixture | match |
+| boosts_editor_update_all_visuals_differ_css_sets_text | boosts_editor_update_all_visuals | hand-fixture | match |
+| boosts_editor_update_all_visuals_equal_css_in_range | boosts_editor_update_all_visuals | hand-fixture | match |
+| boosts_editor_update_all_visuals_falsy_size_zero | boosts_editor_update_all_visuals | hand-fixture | match |
+| boosts_editor_update_all_visuals_normalize_primary | boosts_editor_update_all_visuals | hand-fixture | match |
+| boosts_editor_update_all_visuals_secondary_not_normalized | boosts_editor_update_all_visuals | hand-fixture | match |
 | boosts_editor_update_arc_basic | boosts_editor_update_arc_fill | hand-fixture | match |
 | boosts_editor_update_arc_inner_clamp | boosts_editor_update_arc_fill | hand-fixture | match |
 | boosts_editor_update_arc_large | boosts_editor_update_arc_fill | hand-fixture | match |
+| boosts_editor_update_button_toggle_visuals_all_false | boosts_editor_update_button_toggle_visuals | hand-fixture | match |
+| boosts_editor_update_button_toggle_visuals_all_true | boosts_editor_update_button_toggle_visuals | hand-fixture | match |
+| boosts_editor_update_button_toggle_visuals_mixed_auto_only | boosts_editor_update_button_toggle_visuals | hand-fixture | match |
+| boosts_editor_update_button_toggle_visuals_mixed_inverted_disable | boosts_editor_update_button_toggle_visuals | hand-fixture | match |
+| boosts_editor_update_case_button_visuals_capitalize | boosts_editor_update_case_button_visuals | hand-fixture | match |
+| boosts_editor_update_case_button_visuals_lowercase | boosts_editor_update_case_button_visuals | hand-fixture | match |
+| boosts_editor_update_case_button_visuals_other_default | boosts_editor_update_case_button_visuals | hand-fixture | match |
+| boosts_editor_update_case_button_visuals_uppercase | boosts_editor_update_case_button_visuals | hand-fixture | match |
 | boosts_editor_update_circle_basic | boosts_editor_update_circle_radius | hand-fixture | match |
 | boosts_editor_update_circle_fractional | boosts_editor_update_circle_radius | hand-fixture | match |
 | boosts_editor_update_circle_some_delta | boosts_editor_update_circle_radius | hand-fixture | match |
+| boosts_editor_update_color_control_slider_visuals_basic_values | boosts_editor_update_color_control_slider_visuals | hand-fixture | match |
+| boosts_editor_update_color_control_slider_visuals_empty_values | boosts_editor_update_color_control_slider_visuals | hand-fixture | match |
+| boosts_editor_update_color_scheme_dark_not_ready | boosts_editor_update_color_scheme | hand-fixture | match |
+| boosts_editor_update_color_scheme_dark_ready | boosts_editor_update_color_scheme | hand-fixture | match |
+| boosts_editor_update_color_scheme_light_not_ready | boosts_editor_update_color_scheme | hand-fixture | match |
+| boosts_editor_update_color_scheme_light_ready | boosts_editor_update_color_scheme | hand-fixture | match |
 | boosts_editor_update_current_boost_three_legs | boosts_editor_update_current_boost | hand-fixture | match |
 | boosts_editor_update_dot_basic | boosts_editor_update_dot | hand-fixture | match |
 | boosts_editor_update_dot_fractional | boosts_editor_update_dot | hand-fixture | match |
 | boosts_editor_update_dot_none_delta | boosts_editor_update_dot | hand-fixture | match |
+| boosts_editor_update_size_button_visuals_fallthrough_one_two | boosts_editor_update_size_button_visuals | hand-fixture | match |
+| boosts_editor_update_size_button_visuals_size_nine_tenths | boosts_editor_update_size_button_visuals | hand-fixture | match |
+| boosts_editor_update_size_button_visuals_size_one | boosts_editor_update_size_button_visuals | hand-fixture | match |
+| boosts_editor_update_size_button_visuals_size_one_half | boosts_editor_update_size_button_visuals | hand-fixture | match |
+| boosts_editor_update_size_button_visuals_size_one_one | boosts_editor_update_size_button_visuals | hand-fixture | match |
+| boosts_editor_update_size_button_visuals_size_one_twenty_five | boosts_editor_update_size_button_visuals | hand-fixture | match |
 | boosts_editor_zen_boosts_parent_forward | boosts_editor_zen_boosts_parent | hand-fixture | match |
 | drag_and_drop_landing_supported_empty_platform | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_motion_ok | drag_and_drop_landing_supported | hand-fixture | match |
@@ -4964,4 +5084,4 @@ f64 в слайсе отсутствует: значения ячеек — ст
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1512; divergence 0; unsupported 0; total 1512
+summary: match 1568; divergence 0; unsupported 0; total 1568

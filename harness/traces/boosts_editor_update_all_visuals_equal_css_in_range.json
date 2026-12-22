@@ -1,0 +1,58 @@
+{
+  "scenario": "boosts_editor_update_all_visuals_equal_css_in_range",
+  "port": "boosts_editor_update_all_visuals",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1759-1826 (Q0521 — updateAllVisuals: the getEmptyBoostEntry seam CALL (the TYPED NO-OP value — the ??= backfill cannot fire in the typed domain); the editor text sync (getText !== css — setText); the name text; the dot queries + the rect; the sizeOverride falsy guard (0 — 1); the STRICT normalization bounds (BOTH axes when EITHER is out); the normalize-multiply round-trip; the px templates; the SECONDARY pos NOT normalized; the TEN visual follow-ups IN ORDER; the written-state return. The Rust port editor_ops.rs update_all_visuals (:2919-3089) mirrors the body.",
+  "facts": {},
+  "call": {
+    "custom_css": "body {}",
+    "boost_name": "My Boost",
+    "size_override": 1,
+    "dot_x": 0.25,
+    "dot_y": 0.5,
+    "dot_sec_x": 0.5,
+    "dot_sec_y": 0.25,
+    "editor_text": "body {}",
+    "rect": [
+      0,
+      0,
+      200,
+      100
+    ],
+    "name_el": 43,
+    "dot": 44,
+    "dot_sec": 45,
+    "gradient": 46
+  },
+  "expected": {
+    "result": [
+      1,
+      0.25,
+      0.5
+    ],
+    "legs": [
+      "get_empty_boost_entry",
+      "editor_get_text",
+      "get_element_by_id:zen-boost-name-text",
+      "set_text_content:43:My Boost",
+      "query_dot_primary",
+      "query_dot_secondary",
+      "query_gradient",
+      "get_bounding_rect:46",
+      "set_property:44:left:50px",
+      "set_property:44:top:50px",
+      "set_property:45:left:100px",
+      "set_property:45:top:25px",
+      "update_font_button_visuals",
+      "update_case_button_visuals",
+      "update_size_button_visuals",
+      "update_color_control_slider_visuals",
+      "update_button_toggle_visuals",
+      "update_dot",
+      "update_circle_radius",
+      "on_update_zap_value",
+      "on_update_zap_button_visual",
+      "on_update_code_button_visual"
+    ]
+  }
+}

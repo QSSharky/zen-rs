@@ -49,21 +49,39 @@
 //! deleteBoost (the store orders), onSaveBoostClick +
 //! onLoadBoostClick (the async guards), handleClose (the uninit +
 //! disable frame) and loadBoost (the six-step orchestrator).
+//!
+//! INTEGRATION-105 slice 4 extends this file with the
+//! color-theme + visuals cluster (16 wires): updateColorScheme
+//! (the ternary x the ready guard), onUpdateZapButtonVisual
+//! (the mode loop), initColorPicker + uninitColorPicker (the
+//! binds mirror), onMouseMove + onMouseDown + onMouseUp (the
+//! drag trio), onBoostSizePressed (the cycle),
+//! onColorOptionChange (the carrier bundle),
+//! onThemePickerClick (the magic/dot branches), initArcSVG
+//! (the tree build), updateCaseButtonVisuals +
+//! updateSizeButtonVisuals + updateButtonToggleVisuals +
+//! updateColorControlSliderVisuals (the visual quartet) and
+//! updateAllVisuals (the ten-follow-up capstone).
 
 use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::boosts::editor_ops::{
     add_picker_observer, append_code, common_fonts, delete_boost, disable_all_pickers,
-    handle_close, insert_code, is_dark_mode, kill_other_editor_instances, linked_browser,
-    load_boost, on_boost_case_pressed, on_close_pressed, on_code_editor_change,
-    on_focus_button_pressed, on_inspector_button_pressed, on_load_boost_click,
-    on_picker_button_pressed, on_picker_picked_callback, on_save_boost_click,
-    on_share_boost_pressed, on_toggle_disable, on_toggle_invert, on_update_code_button_visual,
-    on_update_picker_button_visual, on_update_picker_observer, on_update_zap_value,
+    handle_close, init_arc_svg, init_color_picker, insert_code, is_dark_mode,
+    kill_other_editor_instances, linked_browser, load_boost, on_boost_case_pressed,
+    on_boost_size_pressed, on_close_pressed, on_code_editor_change, on_color_option_change,
+    on_focus_button_pressed, on_inspector_button_pressed, on_load_boost_click, on_mouse_down,
+    on_mouse_move, on_mouse_up, on_picker_button_pressed, on_picker_picked_callback,
+    on_save_boost_click, on_share_boost_pressed, on_theme_picker_click, on_toggle_disable,
+    on_toggle_invert, on_update_code_button_visual, on_update_picker_button_visual,
+    on_update_picker_observer, on_update_zap_button_visual, on_update_zap_value,
     on_zap_button_pressed, open_advanced_color_options, remove_picker_observer, reset_boost,
     resolve_font_slot, save_boost, set_dot_pos, set_secondary_dot_pos, shuffle_boost, to_xy,
-    update_arc_fill, update_circle_radius, update_current_boost, update_dot, zen_boosts_parent,
-    OpenerThemePicker,
+    uninit_color_picker, update_all_visuals, update_arc_fill, update_button_toggle_visuals,
+    update_case_button_visuals, update_circle_radius, update_color_control_slider_visuals,
+    update_color_scheme, update_current_boost, update_dot, update_size_button_visuals,
+    zen_boosts_parent, OpenerThemePicker,
 };
+use crate::zen::boosts::manager_ops::get_empty_boost_entry;
 use serde_json::Value;
 use std::cell::RefCell;
 
@@ -1422,6 +1440,837 @@ pub(in crate::host::equivalence) fn wire_boosts_editor_save_boost(spec: &TraceSp
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --- B105: the slice-4 color-theme + visuals cluster (16 wires)
+// --- (INTEGRATION-105 — the third ZenBoosts extension of this
+// --- file; the leg conventions ride the b104 house style: the
+// --- bare-id get_element_by_id legs, the zero-arg seams ride
+// --- BARE names, the carrier bundle mirrors the BoostDataWrite
+// --- precedent).
+
+/// The Q0457 updateColorScheme wiring — the ternary x the
+/// ready guard (the colorScheme leg FIRST + UNCONDITIONAL; the
+/// editor block CONDITIONAL — the container id VERBATIM + the
+/// iframe chain handle + the «theme-» concat visible in the
+/// class leg). VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_update_color_scheme(
+    spec: &TraceSpec,
+) -> Verdict {
+    let is_dark_mode: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the color-scheme trace carries the dark-mode flag");
+    let code_editor_ready: bool = serde_json::from_value(spec.call["code_editor_ready"].clone())
+        .expect("the color-scheme trace carries the ready flag");
+    let container: u64 = serde_json::from_value(spec.call["container"].clone())
+        .expect("the color-scheme trace carries the container handle");
+    let editor_el: u64 = serde_json::from_value(spec.call["editor_el"].clone())
+        .expect("the color-scheme trace carries the editor handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    update_color_scheme(
+        is_dark_mode,
+        code_editor_ready,
+        |scheme| {
+            legs.borrow_mut().push(format!("set_color_scheme:{scheme}"));
+        },
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            container
+        },
+        |_handle| {
+            legs.borrow_mut()
+                .push("query_iframe_document_element".to_string());
+            editor_el
+        },
+        |handle, class| {
+            legs.borrow_mut()
+                .push(format!("set_class_name:{handle}:{class}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0476 onUpdateZapButtonVisual wiring — the mode loop
+/// («zap» FIRST, «focus» SECOND — the port-side literal); per
+/// mode the get (the handles map is the trace fact), the TWO
+/// sendQuery legs (the awaits host-side — the topics + the
+/// mode payloads flow), the enabled || any truthiness (the
+/// «true»/«false» STRINGS). VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_update_zap_button_visual(
+    spec: &TraceSpec,
+) -> Verdict {
+    let enabled_zap: bool = serde_json::from_value(spec.call["enabled_zap"].clone())
+        .expect("the zap-visual trace carries the enabled zap flag");
+    let any_zap: bool = serde_json::from_value(spec.call["any_zap"].clone())
+        .expect("the zap-visual trace carries the any zap flag");
+    let enabled_focus: bool = serde_json::from_value(spec.call["enabled_focus"].clone())
+        .expect("the zap-visual trace carries the enabled focus flag");
+    let any_focus: bool = serde_json::from_value(spec.call["any_focus"].clone())
+        .expect("the zap-visual trace carries the any focus flag");
+    let handles: std::collections::BTreeMap<String, u64> =
+        serde_json::from_value(spec.call["handles"].clone())
+            .expect("the zap-visual trace carries the handles map");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_update_zap_button_visual(
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            *handles
+                .get(id)
+                .expect("the handles map covers the queried id")
+        },
+        |topic, mode| {
+            legs.borrow_mut().push(format!("send_query:{topic}:{mode}"));
+            match (topic, mode) {
+                ("ZenBoost:ZapModeEnabled", "zap") => enabled_zap,
+                ("ZenBoost:ZapModeAny", "zap") => any_zap,
+                ("ZenBoost:ZapModeEnabled", "focus") => enabled_focus,
+                ("ZenBoost:ZapModeAny", "focus") => any_focus,
+                _ => false,
+            }
+        },
+        |handle, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{handle}:{attr}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0482 initColorPicker wiring — the FOUR bind legs FIRST
+/// in source order; the FOUR registrations with the TWO targets
+/// kept apart (the doc + the themePicker handles ride the trace
+/// facts); the WRITTEN-STATE return (the four handles).
+pub(in crate::host::equivalence) fn wire_boosts_editor_init_color_picker(
+    spec: &TraceSpec,
+) -> Verdict {
+    let doc: u64 = serde_json::from_value(spec.call["doc"].clone())
+        .expect("the init-picker trace carries the doc handle");
+    let theme_picker: u64 = serde_json::from_value(spec.call["theme_picker"].clone())
+        .expect("the init-picker trace carries the theme-picker handle");
+    let binds: std::collections::BTreeMap<String, u64> =
+        serde_json::from_value(spec.call["binds"].clone())
+            .expect("the init-picker trace carries the binds map");
+    let bind_mouse_move: u64 = *binds
+        .get("mouse_move")
+        .expect("the binds map covers the mouse-move bind");
+    let bind_mouse_up: u64 = *binds
+        .get("mouse_up")
+        .expect("the binds map covers the mouse-up bind");
+    let bind_mouse_down: u64 = *binds
+        .get("mouse_down")
+        .expect("the binds map covers the mouse-down bind");
+    let bind_theme_picker_click: u64 = *binds
+        .get("theme_picker_click")
+        .expect("the binds map covers the theme-picker-click bind");
+    let legs = RefCell::new(Vec::<String>::new());
+    let written = init_color_picker(
+        doc,
+        theme_picker,
+        || {
+            legs.borrow_mut()
+                .push(format!("bind_mouse_move:{bind_mouse_move}"));
+            bind_mouse_move
+        },
+        || {
+            legs.borrow_mut()
+                .push(format!("bind_mouse_up:{bind_mouse_up}"));
+            bind_mouse_up
+        },
+        || {
+            legs.borrow_mut()
+                .push(format!("bind_mouse_down:{bind_mouse_down}"));
+            bind_mouse_down
+        },
+        || {
+            legs.borrow_mut()
+                .push(format!("bind_theme_picker_click:{bind_theme_picker_click}"));
+            bind_theme_picker_click
+        },
+        |target, event, handle| {
+            legs.borrow_mut()
+                .push(format!("add_listener:{target}:{event}:{handle}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    let actual = Value::Array(vec![
+        Value::from(written.0),
+        Value::from(written.1),
+        Value::from(written.2),
+        Value::from(written.3),
+    ]);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0483 uninitColorPicker wiring — the MIRROR of the init
+/// sibling: the FOUR removal legs in the init registration
+/// order; the FOUR null-writes AFTER in a DIFFERENT order
+/// (themePickerClick FIRST). VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_uninit_color_picker(
+    spec: &TraceSpec,
+) -> Verdict {
+    let doc: u64 = serde_json::from_value(spec.call["doc"].clone())
+        .expect("the uninit-picker trace carries the doc handle");
+    let theme_picker: u64 = serde_json::from_value(spec.call["theme_picker"].clone())
+        .expect("the uninit-picker trace carries the theme-picker handle");
+    let mouse_move: u64 = serde_json::from_value(spec.call["mouse_move"].clone())
+        .expect("the uninit-picker trace carries the mouse-move handle");
+    let mouse_up: u64 = serde_json::from_value(spec.call["mouse_up"].clone())
+        .expect("the uninit-picker trace carries the mouse-up handle");
+    let mouse_down: u64 = serde_json::from_value(spec.call["mouse_down"].clone())
+        .expect("the uninit-picker trace carries the mouse-down handle");
+    let theme_picker_click: u64 = serde_json::from_value(spec.call["theme_picker_click"].clone())
+        .expect("the uninit-picker trace carries the theme-picker-click handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    uninit_color_picker(
+        doc,
+        theme_picker,
+        mouse_move,
+        mouse_up,
+        mouse_down,
+        theme_picker_click,
+        |target, event, handle| {
+            legs.borrow_mut()
+                .push(format!("remove_listener:{target}:{event}:{handle}"));
+        },
+        || {
+            legs.borrow_mut()
+                .push("null_theme_picker_click".to_string())
+        },
+        || legs.borrow_mut().push("null_mouse_move".to_string()),
+        || legs.borrow_mut().push("null_mouse_up".to_string()),
+        || legs.borrow_mut().push("null_mouse_down".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0484 onMouseMove wiring — the minDragDistance guard
+/// (the STRICT > boundary — dist == 4 SILENT); the FOUR legs in
+/// order; the dragTarget branch (secondary — setSecondaryDotPos)
+/// ELSE-IF target.id (magic-theme — NEITHER dot leg; otherwise
+/// setDotPos with the false flag). VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_mouse_move(spec: &TraceSpec) -> Verdict {
+    let client_x: f64 = serde_json::from_value(spec.call["client_x"].clone())
+        .expect("the mouse-move trace carries the client x");
+    let client_y: f64 = serde_json::from_value(spec.call["client_y"].clone())
+        .expect("the mouse-move trace carries the client y");
+    let mouse_down_x: f64 = serde_json::from_value(spec.call["mouse_down_x"].clone())
+        .expect("the mouse-move trace carries the mouse-down x");
+    let mouse_down_y: f64 = serde_json::from_value(spec.call["mouse_down_y"].clone())
+        .expect("the mouse-move trace carries the mouse-down y");
+    let is_mouse_down: bool = serde_json::from_value(spec.call["is_mouse_down"].clone())
+        .expect("the mouse-move trace carries the mouse-down flag");
+    let drag_target: String = serde_json::from_value(spec.call["drag_target"].clone())
+        .expect("the mouse-move trace carries the drag target");
+    let target_id: String = serde_json::from_value(spec.call["target_id"].clone())
+        .expect("the mouse-move trace carries the target id");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_mouse_move(
+        client_x,
+        client_y,
+        mouse_down_x,
+        mouse_down_y,
+        is_mouse_down,
+        &drag_target,
+        &target_id,
+        |flag| legs.borrow_mut().push(format!("set_was_dragging:{flag}")),
+        || legs.borrow_mut().push("prevent_default".to_string()),
+        |flag| legs.borrow_mut().push(format!("set_change_made:{flag}")),
+        || {
+            legs.borrow_mut()
+                .push("update_button_toggle_visuals".to_string())
+        },
+        |x, y| {
+            legs.borrow_mut()
+                .push(format!("set_secondary_dot_pos:{x}:{y}"));
+        },
+        |x, y, flag| {
+            legs.borrow_mut()
+                .push(format!("set_dot_pos:{x}:{y}:{flag}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0485 onMouseDown wiring — the RIGHT-button guard
+/// (=== 2 — SILENT); the THREE field writes in source order.
+/// VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_mouse_down(spec: &TraceSpec) -> Verdict {
+    let button: u16 = serde_json::from_value(spec.call["button"].clone())
+        .expect("the mouse-down trace carries the button");
+    let client_x: f64 = serde_json::from_value(spec.call["client_x"].clone())
+        .expect("the mouse-down trace carries the client x");
+    let client_y: f64 = serde_json::from_value(spec.call["client_y"].clone())
+        .expect("the mouse-down trace carries the client y");
+    let target_id: String = serde_json::from_value(spec.call["target_id"].clone())
+        .expect("the mouse-down trace carries the target id");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_mouse_down(
+        button,
+        client_x,
+        client_y,
+        &target_id,
+        |x, y| {
+            legs.borrow_mut()
+                .push(format!("set_mouse_down_position:{x}:{y}"));
+        },
+        |flag| legs.borrow_mut().push(format!("set_is_mouse_down:{flag}")),
+        |id| legs.borrow_mut().push(format!("set_drag_target:{id}")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0486 onMouseUp wiring — the MIRROR guard (=== 2 —
+/// SILENT); the TWO field writes in source order. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_mouse_up(spec: &TraceSpec) -> Verdict {
+    let button: u16 = serde_json::from_value(spec.call["button"].clone())
+        .expect("the mouse-up trace carries the button");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_mouse_up(
+        button,
+        |flag| legs.borrow_mut().push(format!("set_is_mouse_down:{flag}")),
+        |flag| legs.borrow_mut().push(format!("set_was_dragging:{flag}")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0488 onBoostSizePressed wiring — the FIVE-way cycle
+/// (EXACT f64 equality); the 0.9 arm carries the OVERRIDE call
+/// (the value AFTER the assignment — 1, NOT the old 0.9); the
+/// TWO trailing legs; the written-state return (the json_f64
+/// form — the whole floats as integers).
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_boost_size_pressed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let size_override: f64 = serde_json::from_value(spec.call["size_override"].clone())
+        .expect("the size-pressed trace carries the size override");
+    let linked_browser: u64 = serde_json::from_value(spec.call["linked_browser"].clone())
+        .expect("the size-pressed trace carries the browser handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    let final_size = on_boost_size_pressed(
+        size_override,
+        linked_browser,
+        |browser, value, flag| {
+            legs.borrow_mut().push(format!(
+                "update_boost_size_override:{browser}:{value}:{flag}"
+            ));
+        },
+        || {
+            legs.borrow_mut()
+                .push("update_size_button_visuals".to_string())
+        },
+        || legs.borrow_mut().push("update_current_boost".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    let actual = json_f64(final_size);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0489 onColorOptionChange wiring — the THREE get+read
+/// legs keep source order (the bare-id legs; the handles map
+/// routes the value reads); the ColorOptionWrite carrier bundle
+/// (the BoostDataWrite precedent); the updateCurrentBoost TAIL.
+/// VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_color_option_change(
+    spec: &TraceSpec,
+) -> Verdict {
+    let contrast: String = serde_json::from_value(spec.call["contrast"].clone())
+        .expect("the color-option trace carries the contrast");
+    let brightness: String = serde_json::from_value(spec.call["brightness"].clone())
+        .expect("the color-option trace carries the brightness");
+    let saturation: String = serde_json::from_value(spec.call["saturation"].clone())
+        .expect("the color-option trace carries the saturation");
+    let handles: std::collections::BTreeMap<String, u64> =
+        serde_json::from_value(spec.call["handles"].clone())
+            .expect("the color-option trace carries the handles map");
+    let contrast_handle: u64 = *handles
+        .get("zen-boost-color-contrast")
+        .expect("the handles map covers the contrast slider");
+    let brightness_handle: u64 = *handles
+        .get("zen-boost-color-brightness")
+        .expect("the handles map covers the brightness slider");
+    let saturation_handle: u64 = *handles
+        .get("zen-boost-color-saturation")
+        .expect("the handles map covers the saturation slider");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_color_option_change(
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            match id {
+                "zen-boost-color-contrast" => contrast_handle,
+                "zen-boost-color-brightness" => brightness_handle,
+                "zen-boost-color-saturation" => saturation_handle,
+                _ => 0,
+            }
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("get_value:{handle}"));
+            if handle == contrast_handle {
+                contrast.clone()
+            } else if handle == brightness_handle {
+                brightness.clone()
+            } else {
+                saturation.clone()
+            }
+        },
+        |write| {
+            legs.borrow_mut().push(format!(
+                "apply_color_option_write:{}:{}:{}",
+                write.contrast, write.brightness, write.saturation
+            ));
+        },
+        || legs.borrow_mut().push("update_current_boost".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0491 onThemePickerClick wiring — preventDefault FIRST;
+/// the magic branch (the autoTheme negation + updateCurrentBoost)
+/// ELSE-IF the dragTarget branch (the setDotPos with the
+/// !wasDragging flag — mutual exclusivity); the toggle visuals
+/// LAST; the written triple (the json! shape — no serde on the
+/// tuple).
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_theme_picker_click(
+    spec: &TraceSpec,
+) -> Verdict {
+    let target_id: String = serde_json::from_value(spec.call["target_id"].clone())
+        .expect("the theme-click trace carries the target id");
+    let drag_target: String = serde_json::from_value(spec.call["drag_target"].clone())
+        .expect("the theme-click trace carries the drag target");
+    let auto_theme: bool = serde_json::from_value(spec.call["auto_theme"].clone())
+        .expect("the theme-click trace carries the auto-theme flag");
+    let client_x: f64 = serde_json::from_value(spec.call["client_x"].clone())
+        .expect("the theme-click trace carries the client x");
+    let client_y: f64 = serde_json::from_value(spec.call["client_y"].clone())
+        .expect("the theme-click trace carries the client y");
+    let was_dragging: bool = serde_json::from_value(spec.call["was_dragging"].clone())
+        .expect("the theme-click trace carries the was-dragging flag");
+    let legs = RefCell::new(Vec::<String>::new());
+    let written = on_theme_picker_click(
+        &target_id,
+        &drag_target,
+        auto_theme,
+        client_x,
+        client_y,
+        was_dragging,
+        || legs.borrow_mut().push("prevent_default".to_string()),
+        || legs.borrow_mut().push("update_current_boost".to_string()),
+        |x, y, flag| {
+            legs.borrow_mut()
+                .push(format!("set_dot_pos:{x}:{y}:{flag}"));
+        },
+        || {
+            legs.borrow_mut()
+                .push("update_button_toggle_visuals".to_string())
+        },
+    );
+    let observed = legs.borrow().clone();
+    let actual = serde_json::to_value(written).expect("the written triple serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0498 initArcSVG wiring — the container query leg FIRST;
+/// the zero-dimension guard (the port-owned logic); the tree
+/// build (the element handles ride the trace list — the create
+/// legs carry the tag); the cssText VERBATIM; the container
+/// position BEFORE the final append. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_init_arc_svg(spec: &TraceSpec) -> Verdict {
+    let client_width: u64 = serde_json::from_value(spec.call["client_width"].clone())
+        .expect("the arc-svg trace carries the client width");
+    let client_height: u64 = serde_json::from_value(spec.call["client_height"].clone())
+        .expect("the arc-svg trace carries the client height");
+    let container: u64 = serde_json::from_value(spec.call["container"].clone())
+        .expect("the arc-svg trace carries the container handle");
+    let element_handles: Vec<u64> = serde_json::from_value(spec.call["element_handles"].clone())
+        .expect("the arc-svg trace carries the element handles");
+    let legs = RefCell::new(Vec::<String>::new());
+    let mut idx = 0usize;
+    init_arc_svg(
+        client_width,
+        client_height,
+        || {
+            legs.borrow_mut().push("query_container".to_string());
+            container
+        },
+        |_ns, tag| {
+            let handle = *element_handles
+                .get(idx)
+                .expect("the element-handles list covers the create calls");
+            idx += 1;
+            legs.borrow_mut()
+                .push(format!("create_element_ns:{handle}:{tag}"));
+            handle
+        },
+        |handle, class| {
+            legs.borrow_mut()
+                .push(format!("class_add:{handle}:{class}"));
+        },
+        |handle, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{handle}:{attr}:{value}"));
+        },
+        |handle, prop, value| {
+            legs.borrow_mut()
+                .push(format!("set_style:{handle}:{prop}:{value}"));
+        },
+        |parent, child| {
+            legs.borrow_mut()
+                .push(format!("append_child:{parent}:{child}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0501 updateCaseButtonVisuals wiring — the TWO gets
+/// FIRST (the bare-id legs; the handle map rides the trace
+/// facts); the case-mode write (the raw value passthrough); the
+/// switch arms + the else-default. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_update_case_button_visuals(
+    spec: &TraceSpec,
+) -> Verdict {
+    let text_case_override: String =
+        serde_json::from_value(spec.call["text_case_override"].clone())
+            .expect("the case-visuals trace carries the case override");
+    let case_button: u64 = serde_json::from_value(spec.call["case_button"].clone())
+        .expect("the case-visuals trace carries the case button handle");
+    let case_text: u64 = serde_json::from_value(spec.call["case_text"].clone())
+        .expect("the case-visuals trace carries the case text handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    update_case_button_visuals(
+        &text_case_override,
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            match id {
+                "zen-boost-case" => case_button,
+                "zen-boost-case-text" => case_text,
+                _ => 0,
+            }
+        },
+        |handle, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{handle}:{attr}:{value}"));
+        },
+        |handle, value| {
+            legs.borrow_mut()
+                .push(format!("set_style_display:{handle}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0502 updateSizeButtonVisuals wiring — the THREE gets
+/// FIRST; the FIVE arms (EXACT f64 equality — NO default — the
+/// fall-through quirk); the UNCONDITIONAL tail (the port
+/// formats the percent — the leg rides the formatted string).
+/// VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_update_size_button_visuals(
+    spec: &TraceSpec,
+) -> Verdict {
+    let size_override: f64 = serde_json::from_value(spec.call["size_override"].clone())
+        .expect("the size-visuals trace carries the size override");
+    let size_button: u64 = serde_json::from_value(spec.call["size_button"].clone())
+        .expect("the size-visuals trace carries the size button handle");
+    let size_text: u64 = serde_json::from_value(spec.call["size_text"].clone())
+        .expect("the size-visuals trace carries the size text handle");
+    let size_value: u64 = serde_json::from_value(spec.call["size_value"].clone())
+        .expect("the size-visuals trace carries the size value handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    update_size_button_visuals(
+        size_override,
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            match id {
+                "zen-boost-size" => size_button,
+                "zen-boost-size-text" => size_text,
+                "zen-boost-size-value" => size_value,
+                _ => 0,
+            }
+        },
+        |handle, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{handle}:{attr}:{value}"));
+        },
+        |handle, value| {
+            legs.borrow_mut()
+                .push(format!("set_style_display:{handle}:{value}"));
+        },
+        |handle, value| {
+            legs.borrow_mut().push(format!("set_html:{handle}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0503 updateButtonToggleVisuals wiring — the THREE gets
+/// FIRST (the handles do NOT follow get order); the FOUR blocks
+/// in source order (the THIRD INVERTED — !enable ADDs the
+/// transparent class); the gradient block the disjunction.
+/// VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_update_button_toggle_visuals(
+    spec: &TraceSpec,
+) -> Verdict {
+    let auto_theme: bool = serde_json::from_value(spec.call["auto_theme"].clone())
+        .expect("the toggle-visuals trace carries the auto-theme flag");
+    let smart_invert: bool = serde_json::from_value(spec.call["smart_invert"].clone())
+        .expect("the toggle-visuals trace carries the smart-invert flag");
+    let enable_color_boost: bool = serde_json::from_value(spec.call["enable_color_boost"].clone())
+        .expect("the toggle-visuals trace carries the enable flag");
+    let invert: u64 = serde_json::from_value(spec.call["invert"].clone())
+        .expect("the toggle-visuals trace carries the invert handle");
+    let disable: u64 = serde_json::from_value(spec.call["disable"].clone())
+        .expect("the toggle-visuals trace carries the disable handle");
+    let magic_theme: u64 = serde_json::from_value(spec.call["magic_theme"].clone())
+        .expect("the toggle-visuals trace carries the magic-theme handle");
+    let gradient: u64 = serde_json::from_value(spec.call["gradient"].clone())
+        .expect("the toggle-visuals trace carries the gradient handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    update_button_toggle_visuals(
+        auto_theme,
+        smart_invert,
+        enable_color_boost,
+        gradient,
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            match id {
+                "zen-boost-invert" => invert,
+                "zen-boost-disable" => disable,
+                "zen-boost-magic-theme" => magic_theme,
+                _ => 0,
+            }
+        },
+        |handle, class| {
+            legs.borrow_mut()
+                .push(format!("add_class:{handle}:{class}"));
+        },
+        |handle, class| {
+            legs.borrow_mut()
+                .push(format!("remove_class:{handle}:{class}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0504 updateColorControlSliderVisuals wiring — the
+/// MIRROR of the color-option sibling: the THREE gets FIRST
+/// (the bare-id legs), then the THREE .value writes (each field
+/// flows to ITS OWN slider — the pairing witness). NO tail.
+/// VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_update_color_control_slider_visuals(
+    spec: &TraceSpec,
+) -> Verdict {
+    let contrast: String = serde_json::from_value(spec.call["contrast"].clone())
+        .expect("the slider-visuals trace carries the contrast");
+    let brightness: String = serde_json::from_value(spec.call["brightness"].clone())
+        .expect("the slider-visuals trace carries the brightness");
+    let saturation: String = serde_json::from_value(spec.call["saturation"].clone())
+        .expect("the slider-visuals trace carries the saturation");
+    let contrast_handle: u64 = serde_json::from_value(spec.call["contrast_handle"].clone())
+        .expect("the slider-visuals trace carries the contrast handle");
+    let brightness_handle: u64 = serde_json::from_value(spec.call["brightness_handle"].clone())
+        .expect("the slider-visuals trace carries the brightness handle");
+    let saturation_handle: u64 = serde_json::from_value(spec.call["saturation_handle"].clone())
+        .expect("the slider-visuals trace carries the saturation handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    update_color_control_slider_visuals(
+        contrast,
+        brightness,
+        saturation,
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            match id {
+                "zen-boost-color-contrast" => contrast_handle,
+                "zen-boost-color-brightness" => brightness_handle,
+                "zen-boost-color-saturation" => saturation_handle,
+                _ => 0,
+            }
+        },
+        |handle, value| {
+            legs.borrow_mut()
+                .push(format!("set_value:{handle}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0521 updateAllVisuals wiring — the seam CALL (the typed
+/// no-op value — the getEmptyBoostEntry DONE port feeds it); the
+/// editor text sync; the name text; the queries + the rect; the
+/// falsy size guard; the normalization; the px legs (the port
+/// formats — the leg rides the formatted string); the SECONDARY
+/// raw; the TEN follow-ups IN ORDER; the written triple (the
+/// json_f64 form).
+pub(in crate::host::equivalence) fn wire_boosts_editor_update_all_visuals(
+    spec: &TraceSpec,
+) -> Verdict {
+    let custom_css: String = serde_json::from_value(spec.call["custom_css"].clone())
+        .expect("the all-visuals trace carries the custom css");
+    let boost_name: String = serde_json::from_value(spec.call["boost_name"].clone())
+        .expect("the all-visuals trace carries the boost name");
+    let size_override: f64 = serde_json::from_value(spec.call["size_override"].clone())
+        .expect("the all-visuals trace carries the size override");
+    let dot_x: f64 = serde_json::from_value(spec.call["dot_x"].clone())
+        .expect("the all-visuals trace carries the dot x");
+    let dot_y: f64 = serde_json::from_value(spec.call["dot_y"].clone())
+        .expect("the all-visuals trace carries the dot y");
+    let dot_sec_x: f64 = serde_json::from_value(spec.call["dot_sec_x"].clone())
+        .expect("the all-visuals trace carries the secondary dot x");
+    let dot_sec_y: f64 = serde_json::from_value(spec.call["dot_sec_y"].clone())
+        .expect("the all-visuals trace carries the secondary dot y");
+    let editor_text: String = serde_json::from_value(spec.call["editor_text"].clone())
+        .expect("the all-visuals trace carries the editor text");
+    let rect = wire_rect(&spec.call["rect"]);
+    let name_el: u64 = serde_json::from_value(spec.call["name_el"].clone())
+        .expect("the all-visuals trace carries the name handle");
+    let dot: u64 = serde_json::from_value(spec.call["dot"].clone())
+        .expect("the all-visuals trace carries the dot handle");
+    let dot_sec: u64 = serde_json::from_value(spec.call["dot_sec"].clone())
+        .expect("the all-visuals trace carries the secondary dot handle");
+    let gradient: u64 = serde_json::from_value(spec.call["gradient"].clone())
+        .expect("the all-visuals trace carries the gradient handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    let written = update_all_visuals(
+        &custom_css,
+        &boost_name,
+        size_override,
+        dot_x,
+        dot_y,
+        dot_sec_x,
+        dot_sec_y,
+        || {
+            legs.borrow_mut().push("get_empty_boost_entry".to_string());
+            get_empty_boost_entry()
+        },
+        || {
+            legs.borrow_mut().push("editor_get_text".to_string());
+            editor_text.clone()
+        },
+        |text| legs.borrow_mut().push(format!("editor_set_text:{text}")),
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            name_el
+        },
+        |handle, text| {
+            legs.borrow_mut()
+                .push(format!("set_text_content:{handle}:{text}"));
+        },
+        || {
+            legs.borrow_mut().push("query_dot_primary".to_string());
+            dot
+        },
+        || {
+            legs.borrow_mut().push("query_dot_secondary".to_string());
+            dot_sec
+        },
+        || {
+            legs.borrow_mut().push("query_gradient".to_string());
+            gradient
+        },
+        |gradient| {
+            legs.borrow_mut()
+                .push(format!("get_bounding_rect:{gradient}"));
+            rect
+        },
+        |handle, prop, value| {
+            legs.borrow_mut()
+                .push(format!("set_property:{handle}:{prop}:{value}"));
+        },
+        || {
+            legs.borrow_mut()
+                .push("update_font_button_visuals".to_string())
+        },
+        || {
+            legs.borrow_mut()
+                .push("update_case_button_visuals".to_string())
+        },
+        || {
+            legs.borrow_mut()
+                .push("update_size_button_visuals".to_string())
+        },
+        || {
+            legs.borrow_mut()
+                .push("update_color_control_slider_visuals".to_string())
+        },
+        || {
+            legs.borrow_mut()
+                .push("update_button_toggle_visuals".to_string())
+        },
+        || legs.borrow_mut().push("update_dot".to_string()),
+        || legs.borrow_mut().push("update_circle_radius".to_string()),
+        || legs.borrow_mut().push("on_update_zap_value".to_string()),
+        || {
+            legs.borrow_mut()
+                .push("on_update_zap_button_visual".to_string())
+        },
+        || {
+            legs.borrow_mut()
+                .push("on_update_code_button_visual".to_string())
+        },
+    );
+    let observed = legs.borrow().clone();
+    let actual = Value::Array(vec![
+        json_f64(written.0),
+        json_f64(written.1),
+        json_f64(written.2),
+    ]);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

@@ -1,0 +1,22 @@
+{
+  "scenario": "boosts_editor_update_size_button_visuals_fallthrough_one_two",
+  "port": "boosts_editor_update_size_button_visuals",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1303-1338 (Q0502 — updateSizeButtonVisuals: the FIVE arms (EXACT f64 equality — NO default — the fall-through quirk); the UNCONDITIONAL tail Math.round(sizeOverride * 100) with the % suffix (the positive domain — half-up == half-away). The Rust port editor_ops.rs update_size_button_visuals (:1833-1872) mirrors the body.",
+  "facts": {},
+  "call": {
+    "size_override": 1.2,
+    "size_button": 33,
+    "size_text": 34,
+    "size_value": 35
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-boost-size",
+      "get_element_by_id:zen-boost-size-text",
+      "get_element_by_id:zen-boost-size-value",
+      "set_html:35:120%"
+    ]
+  }
+}

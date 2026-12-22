@@ -1,0 +1,19 @@
+{
+  "scenario": "boosts_editor_on_mouse_move_guard_off_silent",
+  "port": "boosts_editor_on_mouse_move",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:747-767 (Q0484 — onMouseMove: the minDragDistance constant 4 PORT-SIDE (the STRICT > boundary — dist == 4 SILENT); the distance formula (the ** 2 rides as x*x — IEEE-identical; the Math.sqrt = f64::sqrt); the FOUR legs in order; the dragTarget branch VERBATIM (secondary — setSecondaryDotPos) ELSE-IF target.id (magic-theme — NEITHER dot leg; otherwise setDotPos with the false flag). The Rust port editor_ops.rs on_mouse_move (:1565-1614) mirrors the body.",
+  "facts": {},
+  "call": {
+    "client_x": 100,
+    "client_y": 50,
+    "mouse_down_x": 90,
+    "mouse_down_y": 50,
+    "is_mouse_down": false,
+    "drag_target": "other",
+    "target_id": "other"
+  },
+  "expected": {
+    "result": null
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "scenario": "boosts_editor_on_theme_picker_click_dot_fresh",
+  "port": "boosts_editor_on_theme_picker_click",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:880-896 (Q0491 — onThemePickerClick: preventDefault FIRST; the changeWasMade + enableColorBoost writes UNCONDITIONAL (host-side — the result triple carries them); the magic branch (the autoTheme negation + updateCurrentBoost) ELSE-IF the dragTarget branch (the setDotPos with the !wasDragging flag — mutual exclusivity); updateButtonToggleVisuals LAST. The Rust port editor_ops.rs on_theme_picker_click (:1066-1104) mirrors the body.",
+  "facts": {},
+  "call": {
+    "target_id": "other",
+    "drag_target": "other",
+    "auto_theme": false,
+    "client_x": 55,
+    "client_y": 66,
+    "was_dragging": false
+  },
+  "expected": {
+    "result": [
+      true,
+      true,
+      null
+    ],
+    "legs": [
+      "prevent_default",
+      "set_dot_pos:55:66:true",
+      "update_button_toggle_visuals"
+    ]
+  }
+}

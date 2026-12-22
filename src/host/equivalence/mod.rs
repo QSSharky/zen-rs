@@ -86,35 +86,44 @@ use wirings::{
     wire_boosts_editor_add_picker_observer, wire_boosts_editor_append_code,
     wire_boosts_editor_common_fonts, wire_boosts_editor_delete_boost,
     wire_boosts_editor_disable_all_pickers, wire_boosts_editor_handle_close,
+    wire_boosts_editor_init_arc_svg, wire_boosts_editor_init_color_picker,
     wire_boosts_editor_insert_code, wire_boosts_editor_is_dark_mode,
     wire_boosts_editor_kill_other_editor_instances, wire_boosts_editor_linked_browser,
     wire_boosts_editor_load_boost, wire_boosts_editor_on_boost_case_pressed,
-    wire_boosts_editor_on_close_pressed, wire_boosts_editor_on_code_editor_change,
+    wire_boosts_editor_on_boost_size_pressed, wire_boosts_editor_on_close_pressed,
+    wire_boosts_editor_on_code_editor_change, wire_boosts_editor_on_color_option_change,
     wire_boosts_editor_on_focus_button_pressed, wire_boosts_editor_on_inspector_button_pressed,
-    wire_boosts_editor_on_load_boost_click, wire_boosts_editor_on_picker_button_pressed,
-    wire_boosts_editor_on_picker_picked_callback, wire_boosts_editor_on_save_boost_click,
-    wire_boosts_editor_on_share_boost_pressed, wire_boosts_editor_on_toggle_disable,
+    wire_boosts_editor_on_load_boost_click, wire_boosts_editor_on_mouse_down,
+    wire_boosts_editor_on_mouse_move, wire_boosts_editor_on_mouse_up,
+    wire_boosts_editor_on_picker_button_pressed, wire_boosts_editor_on_picker_picked_callback,
+    wire_boosts_editor_on_save_boost_click, wire_boosts_editor_on_share_boost_pressed,
+    wire_boosts_editor_on_theme_picker_click, wire_boosts_editor_on_toggle_disable,
     wire_boosts_editor_on_toggle_invert, wire_boosts_editor_on_update_code_button_visual,
     wire_boosts_editor_on_update_picker_button_visual,
-    wire_boosts_editor_on_update_picker_observer, wire_boosts_editor_on_update_zap_value,
-    wire_boosts_editor_on_zap_button_pressed, wire_boosts_editor_open_advanced_color_options,
-    wire_boosts_editor_remove_picker_observer, wire_boosts_editor_reset_boost,
-    wire_boosts_editor_resolve_font_slot, wire_boosts_editor_save_boost,
-    wire_boosts_editor_set_dot_pos, wire_boosts_editor_set_secondary_dot_pos,
-    wire_boosts_editor_shuffle_boost, wire_boosts_editor_to_xy, wire_boosts_editor_update_arc_fill,
-    wire_boosts_editor_update_circle_radius, wire_boosts_editor_update_current_boost,
-    wire_boosts_editor_update_dot, wire_boosts_editor_zen_boosts_parent, wire_boosts_on_row_click,
-    wire_boosts_on_search_changed, wire_boosts_search_placeholder_l10n_id, wire_can_drop,
-    wire_color_harmonies, wire_color_to_rgb, wire_composite_over_underlay, wire_contrast_ratio,
-    wire_depth, wire_downloads_active_types, wire_downloads_cancel_download,
-    wire_downloads_copy_file, wire_downloads_delete_download_file, wire_downloads_do_action,
-    wire_downloads_file, wire_downloads_file_type, wire_downloads_filter_title_l10n_id,
-    wire_downloads_has_file, wire_downloads_hide_download, wire_downloads_is_action_enabled,
-    wire_downloads_is_missing, wire_downloads_is_pending, wire_downloads_join_status,
-    wire_downloads_on_download_batch_ended, wire_downloads_on_download_batch_starting,
-    wire_downloads_on_download_changed, wire_downloads_on_filters_changed,
-    wire_downloads_on_list_scrolled_to_end, wire_downloads_on_search_changed,
-    wire_downloads_open_download, wire_downloads_opens_when_done,
+    wire_boosts_editor_on_update_picker_observer, wire_boosts_editor_on_update_zap_button_visual,
+    wire_boosts_editor_on_update_zap_value, wire_boosts_editor_on_zap_button_pressed,
+    wire_boosts_editor_open_advanced_color_options, wire_boosts_editor_remove_picker_observer,
+    wire_boosts_editor_reset_boost, wire_boosts_editor_resolve_font_slot,
+    wire_boosts_editor_save_boost, wire_boosts_editor_set_dot_pos,
+    wire_boosts_editor_set_secondary_dot_pos, wire_boosts_editor_shuffle_boost,
+    wire_boosts_editor_to_xy, wire_boosts_editor_uninit_color_picker,
+    wire_boosts_editor_update_all_visuals, wire_boosts_editor_update_arc_fill,
+    wire_boosts_editor_update_button_toggle_visuals, wire_boosts_editor_update_case_button_visuals,
+    wire_boosts_editor_update_circle_radius,
+    wire_boosts_editor_update_color_control_slider_visuals, wire_boosts_editor_update_color_scheme,
+    wire_boosts_editor_update_current_boost, wire_boosts_editor_update_dot,
+    wire_boosts_editor_update_size_button_visuals, wire_boosts_editor_zen_boosts_parent,
+    wire_boosts_on_row_click, wire_boosts_on_search_changed,
+    wire_boosts_search_placeholder_l10n_id, wire_can_drop, wire_color_harmonies, wire_color_to_rgb,
+    wire_composite_over_underlay, wire_contrast_ratio, wire_depth, wire_downloads_active_types,
+    wire_downloads_cancel_download, wire_downloads_copy_file, wire_downloads_delete_download_file,
+    wire_downloads_do_action, wire_downloads_file, wire_downloads_file_type,
+    wire_downloads_filter_title_l10n_id, wire_downloads_has_file, wire_downloads_hide_download,
+    wire_downloads_is_action_enabled, wire_downloads_is_missing, wire_downloads_is_pending,
+    wire_downloads_join_status, wire_downloads_on_download_batch_ended,
+    wire_downloads_on_download_batch_starting, wire_downloads_on_download_changed,
+    wire_downloads_on_filters_changed, wire_downloads_on_list_scrolled_to_end,
+    wire_downloads_on_search_changed, wire_downloads_open_download, wire_downloads_opens_when_done,
     wire_downloads_render_cancel_button, wire_downloads_render_progress_ring,
     wire_downloads_render_show_button, wire_downloads_render_subtitle,
     wire_downloads_schedule_update, wire_downloads_search_placeholder_l10n_id,
@@ -989,6 +998,32 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "boosts_editor_handle_close" => wire_boosts_editor_handle_close(spec),
         "boosts_editor_load_boost" => wire_boosts_editor_load_boost(spec),
         "boosts_editor_save_boost" => wire_boosts_editor_save_boost(spec),
+        "boosts_editor_update_color_scheme" => wire_boosts_editor_update_color_scheme(spec),
+        "boosts_editor_on_update_zap_button_visual" => {
+            wire_boosts_editor_on_update_zap_button_visual(spec)
+        }
+        "boosts_editor_init_color_picker" => wire_boosts_editor_init_color_picker(spec),
+        "boosts_editor_uninit_color_picker" => wire_boosts_editor_uninit_color_picker(spec),
+        "boosts_editor_on_mouse_move" => wire_boosts_editor_on_mouse_move(spec),
+        "boosts_editor_on_mouse_down" => wire_boosts_editor_on_mouse_down(spec),
+        "boosts_editor_on_mouse_up" => wire_boosts_editor_on_mouse_up(spec),
+        "boosts_editor_on_boost_size_pressed" => wire_boosts_editor_on_boost_size_pressed(spec),
+        "boosts_editor_on_color_option_change" => wire_boosts_editor_on_color_option_change(spec),
+        "boosts_editor_on_theme_picker_click" => wire_boosts_editor_on_theme_picker_click(spec),
+        "boosts_editor_init_arc_svg" => wire_boosts_editor_init_arc_svg(spec),
+        "boosts_editor_update_case_button_visuals" => {
+            wire_boosts_editor_update_case_button_visuals(spec)
+        }
+        "boosts_editor_update_size_button_visuals" => {
+            wire_boosts_editor_update_size_button_visuals(spec)
+        }
+        "boosts_editor_update_button_toggle_visuals" => {
+            wire_boosts_editor_update_button_toggle_visuals(spec)
+        }
+        "boosts_editor_update_color_control_slider_visuals" => {
+            wire_boosts_editor_update_color_control_slider_visuals(spec)
+        }
+        "boosts_editor_update_all_visuals" => wire_boosts_editor_update_all_visuals(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

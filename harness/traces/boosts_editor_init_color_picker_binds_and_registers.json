@@ -1,0 +1,35 @@
+{
+  "scenario": "boosts_editor_init_color_picker_binds_and_registers",
+  "port": "boosts_editor_init_color_picker",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:711-723 (Q0482 — initColorPicker: the FOUR bind legs FIRST in source order; the FOUR registrations with the TWO targets kept apart (doc mousemove/mouseup; themePicker mousedown/click); the WRITTEN-STATE return (the four handles — the B251 convention). The Rust port editor_ops.rs init_color_picker (:1387-1419) mirrors the body.",
+  "facts": {},
+  "call": {
+    "doc": 41,
+    "theme_picker": 42,
+    "binds": {
+      "mouse_move": 51,
+      "mouse_up": 52,
+      "mouse_down": 53,
+      "theme_picker_click": 54
+    }
+  },
+  "expected": {
+    "result": [
+      51,
+      52,
+      53,
+      54
+    ],
+    "legs": [
+      "bind_mouse_move:51",
+      "bind_mouse_up:52",
+      "bind_mouse_down:53",
+      "bind_theme_picker_click:54",
+      "add_listener:41:mousemove:51",
+      "add_listener:41:mouseup:52",
+      "add_listener:42:mousedown:53",
+      "add_listener:42:click:54"
+    ]
+  }
+}

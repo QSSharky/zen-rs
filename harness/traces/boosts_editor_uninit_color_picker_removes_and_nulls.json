@@ -1,0 +1,28 @@
+{
+  "scenario": "boosts_editor_uninit_color_picker_removes_and_nulls",
+  "port": "boosts_editor_uninit_color_picker",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:728-740 (Q0483 — uninitColorPicker: the MIRROR of the init sibling — the FOUR removal legs in the init registration order; the FOUR null-writes AFTER in a DIFFERENT order (themePickerClick FIRST). The Rust port editor_ops.rs uninit_color_picker (:1439-1471) mirrors the body.",
+  "facts": {},
+  "call": {
+    "doc": 41,
+    "theme_picker": 42,
+    "mouse_move": 51,
+    "mouse_up": 52,
+    "mouse_down": 53,
+    "theme_picker_click": 54
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_listener:41:mousemove:51",
+      "remove_listener:41:mouseup:52",
+      "remove_listener:42:mousedown:53",
+      "remove_listener:42:click:54",
+      "null_theme_picker_click",
+      "null_mouse_move",
+      "null_mouse_up",
+      "null_mouse_down"
+    ]
+  }
+}

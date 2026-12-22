@@ -1,0 +1,22 @@
+{
+  "scenario": "boosts_editor_update_color_scheme_light_ready",
+  "port": "boosts_editor_update_color_scheme",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:244-254 (Q0457 — updateColorScheme: the ternary dark/light VERBATIM; the colorScheme leg FIRST + UNCONDITIONAL; the codeEditorReady conditional block (the container id VERBATIM + the iframe chain HOST-SIDE + the «theme-» concat). The Rust port editor_ops.rs update_color_scheme (:1240-1267) mirrors the body.",
+  "facts": {},
+  "call": {
+    "is_dark_mode": false,
+    "code_editor_ready": true,
+    "container": 41,
+    "editor_el": 42
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_color_scheme:light",
+      "get_element_by_id:zen-boost-code-editor",
+      "query_iframe_document_element",
+      "set_class_name:42:theme-light"
+    ]
+  }
+}
