@@ -1,0 +1,15 @@
+{
+  "scenario": "boosts_editor_disable_all_pickers_two_topics",
+  "port": "boosts_editor_disable_all_pickers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:636-639 (Q0474 — disableAllPickers: TWO notify legs in the statement order — zen-boosts-disable-zap BEFORE zen-boosts-disable-picker; the subject null (None), the topics VERBATIM. The Rust port editor_ops.rs disable_all_pickers (:282-289) mirrors the body.",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "notify_observers:null:zen-boosts-disable-zap",
+      "notify_observers:null:zen-boosts-disable-picker"
+    ]
+  }
+}

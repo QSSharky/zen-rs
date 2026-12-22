@@ -1,0 +1,14 @@
+{
+  "scenario": "boosts_editor_on_close_pressed_single_leg",
+  "port": "boosts_editor_on_close_pressed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1573-1575 (Q0513 — onClosePressed: closes the editor window (editorWindow.close()). PORT SHAPE RECORDED: the Rust port carries a zero-arg closure — the target lives caller-side. The Rust port editor_ops.rs on_close_pressed (:37-39) mirrors the shape.",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "close_window"
+    ]
+  }
+}

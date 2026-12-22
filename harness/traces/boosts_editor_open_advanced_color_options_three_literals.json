@@ -1,0 +1,18 @@
+{
+  "scenario": "boosts_editor_open_advanced_color_options_three_literals",
+  "port": "boosts_editor_open_advanced_color_options",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:867-872 (Q0490 — openAdvancedColorOptions: getElementById(zen-boost-advanced-color-options-panel) + openPopup(event.target, bottomcenter topcenter, 0, 2) — the THREE VERBATIM literals; the event target is the injected handle. The Rust port editor_ops.rs open_advanced_color_options (:441-453) mirrors the body.",
+  "facts": {},
+  "call": {
+    "target": 11,
+    "panel": 12
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-boost-advanced-color-options-panel",
+      "open_popup:12:11:bottomcenter topcenter:0:2"
+    ]
+  }
+}

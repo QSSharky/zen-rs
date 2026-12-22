@@ -1,0 +1,17 @@
+{
+  "scenario": "boosts_editor_add_picker_observer_installs",
+  "port": "boosts_editor_add_picker_observer",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:666-672 (Q0478 — addPickerObserver (the leading-# private convention dropped): the idempotence guard returns SILENT when the flag is set; otherwise addObserver(this, selector-picker-picked) + the flag write. The Rust port editor_ops.rs add_picker_observer (:338-353) mirrors the body; the flag read/write are injected seams.",
+  "facts": {},
+  "call": {
+    "added": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "add_observer:selector-picker-picked",
+      "mark_added"
+    ]
+  }
+}

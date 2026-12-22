@@ -1,0 +1,13 @@
+{
+  "scenario": "boosts_editor_remove_picker_observer_guard_silent",
+  "port": "boosts_editor_remove_picker_observer",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:674-680 (Q0479 — removePickerObserver: the EXACT MIRROR guard of the add side; removeObserver(this, selector-picker-picked) + the flag write. The Rust port editor_ops.rs remove_picker_observer (:363-378) mirrors the body.",
+  "facts": {},
+  "call": {
+    "added": false
+  },
+  "expected": {
+    "result": null
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scenario": "boosts_editor_on_update_code_button_visual_empty_false",
+  "port": "boosts_editor_on_update_code_button_visual",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:344-348 (Q0462 — onUpdateCodeButtonVisual: SYNC (NO await — distinct from the picker sibling); getElementById(zen-boost-code) + the hasCode Boolean of the TRIMMED customCSS + setAttribute enabled true/false STRINGS. The trim + emptiness logic IS port-side. The Rust port editor_ops.rs on_update_code_button_visual (:412-430) mirrors the body.",
+  "facts": {},
+  "call": {
+    "custom_css": "",
+    "button": 7
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-boost-code",
+      "set_attribute:7:enabled:false"
+    ]
+  }
+}

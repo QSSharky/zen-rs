@@ -1,0 +1,15 @@
+{
+  "scenario": "boosts_editor_on_picker_button_pressed_query_then_focus",
+  "port": "boosts_editor_on_picker_button_pressed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:616-619 (Q0472 — onPickerButtonPressed: async, NO await — sends the query ZenBoost:TogglePickerMode WITHOUT payload, then focuses the opener window (observed order). The Rust port editor_ops.rs on_picker_button_pressed (:81-84) mirrors the body; the VERBATIM literal rides the port constant.",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "send_query:ZenBoost:TogglePickerMode",
+      "focus_opener_window"
+    ]
+  }
+}

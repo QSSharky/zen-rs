@@ -1,0 +1,19 @@
+{
+  "scenario": "boosts_editor_insert_code_empty_string",
+  "port": "boosts_editor_insert_code",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:299-310 (Q0459 — insertCode: the FALSY normalization (null/undefined/empty become the empty string BEFORE the replace — the whitespace string is TRUTHY and passes through); the THREE-leg order getCursor -> replaceRange(code, cursor) -> focus. The Rust port editor_ops.rs insert_code (:465-485) mirrors the body; the normalization IS port-side logic.",
+  "facts": {},
+  "call": {
+    "code": "",
+    "cursor": 5
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_cursor",
+      "replace_range::5",
+      "focus"
+    ]
+  }
+}

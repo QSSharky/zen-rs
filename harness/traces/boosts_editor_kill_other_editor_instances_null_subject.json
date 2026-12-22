@@ -1,0 +1,14 @@
+{
+  "scenario": "boosts_editor_kill_other_editor_instances_null_subject",
+  "port": "boosts_editor_kill_other_editor_instances",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:201-203 (Q0455 — killOtherEditorInstances: Services.obs.notifyObservers(null, zen-boosts-kill-editor) — the subject is the literal NULL (None), the topic VERBATIM; no return value. The Rust port editor_ops.rs kill_other_editor_instances (:263-266) mirrors the body.",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "notify_observers:null:zen-boosts-kill-editor"
+    ]
+  }
+}

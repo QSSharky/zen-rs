@@ -1,0 +1,13 @@
+{
+  "scenario": "boosts_editor_is_dark_mode_true",
+  "port": "boosts_editor_is_dark_mode",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:66-68 (Q0449 — isDarkMode: the getter reads openerWindow.gZenThemePicker.isDarkMode; the carrier chain is host-side, the port carries the leaf bool. The Rust port editor_ops.rs is_dark_mode (:25-27) mirrors the read. PURE — the observable is the leaf value.",
+  "facts": {},
+  "call": {
+    "is_dark_mode": true
+  },
+  "expected": {
+    "result": true
+  }
+}

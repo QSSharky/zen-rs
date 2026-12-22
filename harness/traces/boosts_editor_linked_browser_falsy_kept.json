@@ -1,0 +1,14 @@
+{
+  "scenario": "boosts_editor_linked_browser_falsy_kept",
+  "port": "boosts_editor_linked_browser",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:86-91 (Q0451 — linkedBrowser: the getter returns editorWindow.browser ?? openerWindow.gBrowser.selectedTab.linkedBrowser; the ?? semantics — null is the ONLY fall-through, falsy-but-non-nullish is KEPT; the fallback chain resolution is caller-side. The Rust port editor_ops.rs linked_browser (:194-197) mirrors the unwrap_or over the generic carrier. PURE.",
+  "facts": {},
+  "call": {
+    "editor_browser": "",
+    "selected_browser": "sel-3"
+  },
+  "expected": {
+    "result": ""
+  }
+}

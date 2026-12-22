@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2959 rewritten-rust occurrences (2579 unique names, superset of `compare_progress.py` `Rust=2468).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 2975 rewritten-rust occurrences (2595 unique names, superset of `compare_progress.py` `Rust=2484).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -2956,27 +2956,43 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | actions | actions | rewritten-rust/src/host/dom_facts.rs | 711 | 3 | actions |
 | clear | clear | rewritten-rust/src/host/dom_facts.rs | 716 | 3 | clear |
 | push_action | push_action | rewritten-rust/src/host/dom_facts.rs | 720 | 3 | - |
-| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 298 | 638 | - |
-| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 940 | 16 | - |
-| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 960 | 11 | - |
-| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 978 | 15 | - |
-| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 995 | 3 | - |
-| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1000 | 12 | - |
-| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1014 | 13 | - |
-| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1029 | 10 | - |
-| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 1041 | 8 | - |
+| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 305 | 666 | - |
+| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 975 | 16 | - |
+| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 995 | 11 | - |
+| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 1013 | 15 | - |
+| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1030 | 3 | - |
+| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1035 | 12 | - |
+| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1049 | 13 | - |
+| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1064 | 10 | - |
+| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 1076 | 8 | - |
 | format_report | format_report | rewritten-rust/src/host/equivalence/report.rs | 20 | 37 | - |
-| wire_rect | wire_rect | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 40 | 9 | - |
-| wire_boosts_editor_common_fonts | wire_boosts_editor_common_fonts | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 52 | 7 | - |
-| wire_boosts_editor_resolve_font_slot | wire_boosts_editor_resolve_font_slot | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 63 | 14 | - |
-| wire_boosts_editor_to_xy | wire_boosts_editor_to_xy | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 84 | 16 | - |
-| wire_boosts_editor_update_dot | wire_boosts_editor_update_dot | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 105 | 29 | - |
-| wire_boosts_editor_update_circle_radius | wire_boosts_editor_update_circle_radius | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 138 | 38 | - |
-| wire_boosts_editor_set_secondary_dot_pos | wire_boosts_editor_set_secondary_dot_pos | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 185 | 53 | - |
-| wire_boosts_editor_update_arc_fill | wire_boosts_editor_update_arc_fill | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 247 | 61 | - |
-| wire_boosts_editor_set_dot_pos | wire_boosts_editor_set_dot_pos | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 320 | 83 | - |
-| wire_boosts_editor_shuffle_boost | wire_boosts_editor_shuffle_boost | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 412 | 72 | - |
-| wire_boosts_editor_reset_boost | wire_boosts_editor_reset_boost | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 489 | 22 | - |
+| wire_rect | wire_rect | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 56 | 9 | - |
+| wire_boosts_editor_common_fonts | wire_boosts_editor_common_fonts | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 68 | 7 | - |
+| wire_boosts_editor_resolve_font_slot | wire_boosts_editor_resolve_font_slot | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 79 | 14 | - |
+| wire_boosts_editor_to_xy | wire_boosts_editor_to_xy | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 100 | 16 | - |
+| wire_boosts_editor_update_dot | wire_boosts_editor_update_dot | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 121 | 29 | - |
+| wire_boosts_editor_update_circle_radius | wire_boosts_editor_update_circle_radius | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 154 | 38 | - |
+| wire_boosts_editor_set_secondary_dot_pos | wire_boosts_editor_set_secondary_dot_pos | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 201 | 53 | - |
+| wire_boosts_editor_update_arc_fill | wire_boosts_editor_update_arc_fill | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 263 | 61 | - |
+| wire_boosts_editor_set_dot_pos | wire_boosts_editor_set_dot_pos | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 336 | 83 | - |
+| wire_boosts_editor_shuffle_boost | wire_boosts_editor_shuffle_boost | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 428 | 72 | - |
+| wire_boosts_editor_reset_boost | wire_boosts_editor_reset_boost | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 505 | 22 | - |
+| wire_boosts_editor_is_dark_mode | wire_boosts_editor_is_dark_mode | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 534 | 12 | - |
+| wire_boosts_editor_linked_browser | wire_boosts_editor_linked_browser | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 551 | 13 | - |
+| wire_boosts_editor_zen_boosts_parent | wire_boosts_editor_zen_boosts_parent | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 568 | 15 | - |
+| wire_boosts_editor_on_inspector_button_pressed | wire_boosts_editor_on_inspector_button_pressed | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 590 | 9 | - |
+| wire_boosts_editor_on_close_pressed | wire_boosts_editor_on_close_pressed | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 605 | 9 | - |
+| wire_boosts_editor_on_picker_button_pressed | wire_boosts_editor_on_picker_button_pressed | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 620 | 12 | - |
+| wire_boosts_editor_on_zap_button_pressed | wire_boosts_editor_on_zap_button_pressed | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 639 | 15 | - |
+| wire_boosts_editor_on_focus_button_pressed | wire_boosts_editor_on_focus_button_pressed | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 659 | 15 | - |
+| wire_boosts_editor_kill_other_editor_instances | wire_boosts_editor_kill_other_editor_instances | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 680 | 16 | - |
+| wire_boosts_editor_disable_all_pickers | wire_boosts_editor_disable_all_pickers | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 702 | 16 | - |
+| wire_boosts_editor_add_picker_observer | wire_boosts_editor_add_picker_observer | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 724 | 15 | - |
+| wire_boosts_editor_remove_picker_observer | wire_boosts_editor_remove_picker_observer | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 744 | 15 | - |
+| wire_boosts_editor_on_update_code_button_visual | wire_boosts_editor_on_update_code_button_visual | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 765 | 23 | - |
+| wire_boosts_editor_on_update_picker_button_visual | wire_boosts_editor_on_update_picker_button_visual | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 794 | 27 | - |
+| wire_boosts_editor_open_advanced_color_options | wire_boosts_editor_open_advanced_color_options | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 827 | 23 | - |
+| wire_boosts_editor_insert_code | wire_boosts_editor_insert_code | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 856 | 21 | - |
 | wire_normalize | wire_normalize | rewritten-rust/src/host/equivalence/wirings/folders.rs | 33 | 42 | - |
 | wire_depth | wire_depth | rewritten-rust/src/host/equivalence/wirings/folders.rs | 80 | 23 | - |
 | wire_is_inside | wire_is_inside | rewritten-rust/src/host/equivalence/wirings/folders.rs | 108 | 38 | - |
@@ -3307,15 +3323,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | engine_sections_media_shown_inert_folder_verdict | engine_sections_media_shown_inert_folder_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4607 | 28 | - |
 | engine_sections_downloads_render_progress_ring_negative_half_verdict | engine_sections_downloads_render_progress_ring_negative_half_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4637 | 37 | - |
 | engine_sections_history_render_visits_preepoch_key_verdict | engine_sections_history_render_visits_preepoch_key_verdict | rewritten-rust/src/host/equivalence/wirings/library_sections.rs | 4676 | 21 | - |
-| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 271 | 7 | - |
-| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 282 | 7 | - |
-| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 293 | 7 | - |
-| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 304 | 7 | - |
-| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 318 | 7 | - |
-| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 332 | 8 | - |
-| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 344 | 6 | - |
-| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 361 | 7 | - |
-| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 371 | 3 | - |
+| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 279 | 7 | - |
+| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 290 | 7 | - |
+| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 301 | 7 | - |
+| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 312 | 7 | - |
+| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 326 | 7 | - |
+| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 340 | 8 | - |
+| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 352 | 6 | - |
+| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 369 | 7 | - |
+| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 379 | 3 | - |
 | pure_verdict | pure_verdict | rewritten-rust/src/host/equivalence/wirings/search.rs | 44 | 6 | - |
 | click_json | click_json | rewritten-rust/src/host/equivalence/wirings/search.rs | 54 | 11 | - |
 | chip_render_json | chip_render_json | rewritten-rust/src/host/equivalence/wirings/search.rs | 69 | 8 | - |

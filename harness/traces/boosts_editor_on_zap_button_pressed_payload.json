@@ -1,0 +1,15 @@
+{
+  "scenario": "boosts_editor_on_zap_button_pressed_payload",
+  "port": "boosts_editor_on_zap_button_pressed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:603-607 (Q0470 — onZapButtonPressed: async, NO await (the ASYNC-NO-AWAIT quirk — recorded); sends the query ZenBoost:ToggleZapMode with the payload { mode: zap }, then focuses the opener window. The Rust port editor_ops.rs on_zap_button_pressed (:119-132) mirrors the body; the payload single-field shape + the VERBATIM literals ride the port constants.",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "send_query:ZenBoost:ToggleZapMode:zap",
+      "focus_opener_window"
+    ]
+  }
+}

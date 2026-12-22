@@ -26,11 +26,27 @@
 //! order + the resolve chain DELEGATES to the real
 //! resolve_font_slot — the chain-witness precedent b281) and
 //! resetBoost (the 4-call order).
+//!
+//! INTEGRATION-103 slice 2 extends this file with the
+//! button/observer/utility cluster (16 wires): isDarkMode (the
+//! carrier leaf), linkedBrowser (the ?? carrier), zenBoostsParent
+//! (the literal forwarder), the button presses (inspector/close —
+//! the zero-arg closure shapes RECORDED; picker/zap/focus — the
+//! query literals + the opener focus), killOtherEditorInstances +
+//! disableAllPickers (the null-subject notifies), the picker
+//! observer guard pair, the two visual updaters (the trim logic +
+//! the query strings), openAdvancedColorOptions (the three
+//! literals) and insertCode (the falsy normalization).
 
 use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::boosts::editor_ops::{
-    common_fonts, reset_boost, resolve_font_slot, set_dot_pos, set_secondary_dot_pos,
-    shuffle_boost, to_xy, update_arc_fill, update_circle_radius, update_dot,
+    add_picker_observer, common_fonts, disable_all_pickers, insert_code, is_dark_mode,
+    kill_other_editor_instances, linked_browser, on_close_pressed, on_focus_button_pressed,
+    on_inspector_button_pressed, on_picker_button_pressed, on_update_code_button_visual,
+    on_update_picker_button_visual, on_zap_button_pressed, open_advanced_color_options,
+    remove_picker_observer, reset_boost, resolve_font_slot, set_dot_pos, set_secondary_dot_pos,
+    shuffle_boost, to_xy, update_arc_fill, update_circle_radius, update_dot, zen_boosts_parent,
+    OpenerThemePicker,
 };
 use serde_json::Value;
 use std::cell::RefCell;
@@ -501,6 +517,356 @@ pub(in crate::host::equivalence) fn wire_boosts_editor_reset_boost(spec: &TraceS
         },
         || legs.borrow_mut().push("update_current_boost".to_string()),
         || legs.borrow_mut().push("update_all_visuals".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --- INTEGRATION-103 slice 2: the button/observer/utility
+// cluster (16 wires; the ZenBoostsEditor.mjs button pair, the
+// observer guards, the visual updaters and the code utilities) ---
+
+/// The Q0449 isDarkMode wiring — the carrier leaf read (the
+/// chain openerWindow.gZenThemePicker is host-side); PURE.
+pub(in crate::host::equivalence) fn wire_boosts_editor_is_dark_mode(spec: &TraceSpec) -> Verdict {
+    let is_dark: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the is_dark_mode trace carries the leaf");
+    let actual = serde_json::to_value(is_dark_mode(&OpenerThemePicker {
+        is_dark_mode: is_dark,
+    }))
+    .expect("the leaf bool serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q0451 linkedBrowser wiring — the ?? carrier: null is the
+/// ONLY fall-through, falsy-but-non-nullish ("") is KEPT (the
+/// probe P4/P5 semantics); the generic carrier rides String;
+/// PURE.
+pub(in crate::host::equivalence) fn wire_boosts_editor_linked_browser(spec: &TraceSpec) -> Verdict {
+    let editor_browser: Option<String> =
+        serde_json::from_value(spec.call["editor_browser"].clone())
+            .expect("the linked_browser trace carries the editor fact");
+    let selected_browser: String = serde_json::from_value(spec.call["selected_browser"].clone())
+        .expect("the linked_browser trace carries the selected fact");
+    let answer = linked_browser(editor_browser, selected_browser);
+    let actual = serde_json::to_value(answer).expect("the browser carrier serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q0450 zenBoostsParent wiring — the VERBATIM actor name
+/// rides the port constant; the handle forwards unchanged (the
+/// leg witnesses the literal).
+pub(in crate::host::equivalence) fn wire_boosts_editor_zen_boosts_parent(
+    spec: &TraceSpec,
+) -> Verdict {
+    let actor: u64 = serde_json::from_value(spec.call["actor"].clone())
+        .expect("the zen_boosts_parent trace carries the handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    let answer = zen_boosts_parent(|name| {
+        legs.borrow_mut().push(format!("get_actor:{name}"));
+        actor
+    });
+    let observed = legs.borrow().clone();
+    let actual = serde_json::to_value(answer).expect("the handle serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0475 onInspectorButtonPressed wiring — the zero-arg
+/// closure shape (the JS literal "ZenBoost:OpenInspector" lives
+/// caller-side — the port-phase decision — RECORDED); the leg
+/// witnesses the seam firing. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_inspector_button_pressed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = RefCell::new(Vec::<String>::new());
+    on_inspector_button_pressed(|| legs.borrow_mut().push("send_query".to_string()));
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0513 onClosePressed wiring — the zero-arg closure shape
+/// (the close target lives caller-side — RECORDED); the leg
+/// witnesses the seam firing. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_close_pressed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = RefCell::new(Vec::<String>::new());
+    on_close_pressed(|| legs.borrow_mut().push("close_window".to_string()));
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0472 onPickerButtonPressed wiring — the query WITHOUT
+/// payload + the opener focus (the observed order); async-no-await
+/// — the synchronous body is the observable. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_picker_button_pressed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = RefCell::new(Vec::<String>::new());
+    on_picker_button_pressed(
+        |name| legs.borrow_mut().push(format!("send_query:{name}")),
+        || legs.borrow_mut().push("focus_opener_window".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0470 onZapButtonPressed wiring — the payload { mode:
+/// "zap" } (the port-owned literal); the leg FLATTENS the
+/// single-field payload (the house convention); async-no-await —
+/// RECORDED. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_zap_button_pressed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = RefCell::new(Vec::<String>::new());
+    on_zap_button_pressed(
+        |name, payload| {
+            legs.borrow_mut()
+                .push(format!("send_query:{name}:{}", payload.mode));
+        },
+        || legs.borrow_mut().push("focus_opener_window".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0471 onFocusButtonPressed wiring — the button-pair
+/// sibling (the payload { mode: "focus" }). VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_focus_button_pressed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = RefCell::new(Vec::<String>::new());
+    on_focus_button_pressed(
+        |name, payload| {
+            legs.borrow_mut()
+                .push(format!("send_query:{name}:{}", payload.mode));
+        },
+        || legs.borrow_mut().push("focus_opener_window".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0455 killOtherEditorInstances wiring — the subject is
+/// the literal NULL (the leg rides "null" — the house
+/// vocabulary); the topic VERBATIM. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_kill_other_editor_instances(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = RefCell::new(Vec::<String>::new());
+    kill_other_editor_instances(|subject, topic| {
+        let subject_str = match subject {
+            Some(s) => s.to_string(),
+            None => "null".to_string(),
+        };
+        legs.borrow_mut()
+            .push(format!("notify_observers:{subject_str}:{topic}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0474 disableAllPickers wiring — the TWO notify legs in
+/// the statement order (zap BEFORE picker); the subject null;
+/// the topics VERBATIM. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_disable_all_pickers(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = RefCell::new(Vec::<String>::new());
+    disable_all_pickers(|subject, topic| {
+        let subject_str = match subject {
+            Some(s) => s.to_string(),
+            None => "null".to_string(),
+        };
+        legs.borrow_mut()
+            .push(format!("notify_observers:{subject_str}:{topic}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0478 addPickerObserver wiring — the idempotence guard
+/// (added=true — SILENT); the topic VERBATIM; the flag write is
+/// the injected seam. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_add_picker_observer(
+    spec: &TraceSpec,
+) -> Verdict {
+    let added: bool = serde_json::from_value(spec.call["added"].clone())
+        .expect("the add_observer trace carries the flag");
+    let legs = RefCell::new(Vec::<String>::new());
+    add_picker_observer(
+        added,
+        |topic| legs.borrow_mut().push(format!("add_observer:{topic}")),
+        || legs.borrow_mut().push("mark_added".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0479 removePickerObserver wiring — the MIRROR guard
+/// (added=false — SILENT); the same VERBATIM topic. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_remove_picker_observer(
+    spec: &TraceSpec,
+) -> Verdict {
+    let added: bool = serde_json::from_value(spec.call["added"].clone())
+        .expect("the remove_observer trace carries the flag");
+    let legs = RefCell::new(Vec::<String>::new());
+    remove_picker_observer(
+        added,
+        |topic| legs.borrow_mut().push(format!("remove_observer:{topic}")),
+        || legs.borrow_mut().push("mark_removed".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0462 onUpdateCodeButtonVisual wiring — the SYNC form
+/// (NO await); the TRIM + emptiness logic IS port-side (None /
+/// empty / whitespace-only — false). VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_update_code_button_visual(
+    spec: &TraceSpec,
+) -> Verdict {
+    let button: u64 = serde_json::from_value(spec.call["button"].clone())
+        .expect("the code-visual trace carries the button handle");
+    let custom_css: Option<String> = serde_json::from_value(spec.call["custom_css"].clone())
+        .expect("the code-visual trace carries the css fact");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_update_code_button_visual(
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            button
+        },
+        custom_css.as_deref(),
+        |handle, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{handle}:{attr}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0477 onUpdatePickerButtonVisual wiring — the THREE legs
+/// get, query, set (the await completes host-side); the
+/// "true"/"false" STRINGS. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_update_picker_button_visual(
+    spec: &TraceSpec,
+) -> Verdict {
+    let button: u64 = serde_json::from_value(spec.call["button"].clone())
+        .expect("the picker-visual trace carries the button handle");
+    let query_result: bool = serde_json::from_value(spec.call["query_result"].clone())
+        .expect("the picker-visual trace carries the query answer");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_update_picker_button_visual(
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            button
+        },
+        |_| {
+            legs.borrow_mut()
+                .push("send_query:ZenBoost:SelectorPickerModeEnabled".to_string());
+            query_result
+        },
+        |handle, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{handle}:{attr}:{value}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0490 openAdvancedColorOptions wiring — the THREE
+/// VERBATIM literals (the panel id, the anchor, the offsets
+/// 0/2); the event target is the injected handle. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_open_advanced_color_options(
+    spec: &TraceSpec,
+) -> Verdict {
+    let target: u64 = serde_json::from_value(spec.call["target"].clone())
+        .expect("the advanced-color trace carries the target");
+    let panel: u64 = serde_json::from_value(spec.call["panel"].clone())
+        .expect("the advanced-color trace carries the panel");
+    let legs = RefCell::new(Vec::<String>::new());
+    open_advanced_color_options(
+        target,
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            panel
+        },
+        |p, t, anchor, x, y| {
+            legs.borrow_mut()
+                .push(format!("open_popup:{p}:{t}:{anchor}:{x}:{y}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0459 insertCode wiring — the FALSY normalization IS
+/// port-side (null/empty — ""; the whitespace string is TRUTHY —
+/// kept); the THREE-leg order. VOID.
+pub(in crate::host::equivalence) fn wire_boosts_editor_insert_code(spec: &TraceSpec) -> Verdict {
+    let code: Option<String> = serde_json::from_value(spec.call["code"].clone())
+        .expect("the insert_code trace carries the code fact");
+    let cursor: u64 = serde_json::from_value(spec.call["cursor"].clone())
+        .expect("the insert_code trace carries the cursor");
+    let legs = RefCell::new(Vec::<String>::new());
+    insert_code(
+        code.as_deref(),
+        || {
+            legs.borrow_mut().push("get_cursor".to_string());
+            cursor
+        },
+        |c, cur| legs.borrow_mut().push(format!("replace_range:{c}:{cur}")),
+        || legs.borrow_mut().push("focus".to_string()),
     );
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![

@@ -1,0 +1,14 @@
+{
+  "scenario": "boosts_editor_on_inspector_button_pressed_single_leg",
+  "port": "boosts_editor_on_inspector_button_pressed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:641-643 (Q0475 — onInspectorButtonPressed: sends the query ZenBoost:OpenInspector via zenBoostsParent.sendQuery. PORT SHAPE RECORDED: the Rust port carries a zero-arg closure — the literal lives caller-side; the leg witnesses the seam firing. The Rust port editor_ops.rs on_inspector_button_pressed (:31-33) mirrors the shape.",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "send_query"
+    ]
+  }
+}

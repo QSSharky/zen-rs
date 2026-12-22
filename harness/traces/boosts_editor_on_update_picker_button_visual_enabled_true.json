@@ -1,0 +1,19 @@
+{
+  "scenario": "boosts_editor_on_update_picker_button_visual_enabled_true",
+  "port": "boosts_editor_on_update_picker_button_visual",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:657-664 (Q0477 — onUpdatePickerButtonVisual: async — the THREE legs get(zen-boost-css-picker) -> query(ZenBoost:SelectorPickerModeEnabled) -> setAttribute(enabled, true/false STRINGS); the await completes host-side. The Rust port editor_ops.rs on_update_picker_button_visual (:305-325) mirrors the body.",
+  "facts": {},
+  "call": {
+    "query_result": true,
+    "button": 9
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-boost-css-picker",
+      "send_query:ZenBoost:SelectorPickerModeEnabled",
+      "set_attribute:9:enabled:true"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "boosts_editor_zen_boosts_parent_forward",
+  "port": "boosts_editor_zen_boosts_parent",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:75-81 (Q0450 — zenBoostsParent: the getter resolves the chain and calls getActor(ZenBoosts) — the VERBATIM actor name; the handle forwards unchanged. The Rust port editor_ops.rs zen_boosts_parent (:393-397) mirrors the literal-in-port + forwarder shape.",
+  "facts": {},
+  "call": {
+    "actor": 42
+  },
+  "expected": {
+    "result": 42,
+    "legs": [
+      "get_actor:ZenBoosts"
+    ]
+  }
+}

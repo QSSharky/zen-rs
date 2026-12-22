@@ -25,11 +25,19 @@ mod sync_ops;
 mod widget;
 
 pub(super) use boosts_editor::{
-    wire_boosts_editor_common_fonts, wire_boosts_editor_reset_boost,
-    wire_boosts_editor_resolve_font_slot, wire_boosts_editor_set_dot_pos,
-    wire_boosts_editor_set_secondary_dot_pos, wire_boosts_editor_shuffle_boost,
-    wire_boosts_editor_to_xy, wire_boosts_editor_update_arc_fill,
+    wire_boosts_editor_add_picker_observer, wire_boosts_editor_common_fonts,
+    wire_boosts_editor_disable_all_pickers, wire_boosts_editor_insert_code,
+    wire_boosts_editor_is_dark_mode, wire_boosts_editor_kill_other_editor_instances,
+    wire_boosts_editor_linked_browser, wire_boosts_editor_on_close_pressed,
+    wire_boosts_editor_on_focus_button_pressed, wire_boosts_editor_on_inspector_button_pressed,
+    wire_boosts_editor_on_picker_button_pressed, wire_boosts_editor_on_update_code_button_visual,
+    wire_boosts_editor_on_update_picker_button_visual, wire_boosts_editor_on_zap_button_pressed,
+    wire_boosts_editor_open_advanced_color_options, wire_boosts_editor_remove_picker_observer,
+    wire_boosts_editor_reset_boost, wire_boosts_editor_resolve_font_slot,
+    wire_boosts_editor_set_dot_pos, wire_boosts_editor_set_secondary_dot_pos,
+    wire_boosts_editor_shuffle_boost, wire_boosts_editor_to_xy, wire_boosts_editor_update_arc_fill,
     wire_boosts_editor_update_circle_radius, wire_boosts_editor_update_dot,
+    wire_boosts_editor_zen_boosts_parent,
 };
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,

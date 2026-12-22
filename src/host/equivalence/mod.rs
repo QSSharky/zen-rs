@@ -83,12 +83,19 @@ use wirings::{
     wire_add_swipe_on_swipe_animation_end, wire_add_swipe_progress, wire_add_swipe_rubber_band,
     wire_add_swipe_start_swipe, wire_add_swipe_swipe_progress, wire_add_swipe_swipe_reset,
     wire_add_swipe_tabs_on_right, wire_blend_colors, wire_boosts_boost_key,
-    wire_boosts_editor_common_fonts, wire_boosts_editor_reset_boost,
-    wire_boosts_editor_resolve_font_slot, wire_boosts_editor_set_dot_pos,
-    wire_boosts_editor_set_secondary_dot_pos, wire_boosts_editor_shuffle_boost,
-    wire_boosts_editor_to_xy, wire_boosts_editor_update_arc_fill,
+    wire_boosts_editor_add_picker_observer, wire_boosts_editor_common_fonts,
+    wire_boosts_editor_disable_all_pickers, wire_boosts_editor_insert_code,
+    wire_boosts_editor_is_dark_mode, wire_boosts_editor_kill_other_editor_instances,
+    wire_boosts_editor_linked_browser, wire_boosts_editor_on_close_pressed,
+    wire_boosts_editor_on_focus_button_pressed, wire_boosts_editor_on_inspector_button_pressed,
+    wire_boosts_editor_on_picker_button_pressed, wire_boosts_editor_on_update_code_button_visual,
+    wire_boosts_editor_on_update_picker_button_visual, wire_boosts_editor_on_zap_button_pressed,
+    wire_boosts_editor_open_advanced_color_options, wire_boosts_editor_remove_picker_observer,
+    wire_boosts_editor_reset_boost, wire_boosts_editor_resolve_font_slot,
+    wire_boosts_editor_set_dot_pos, wire_boosts_editor_set_secondary_dot_pos,
+    wire_boosts_editor_shuffle_boost, wire_boosts_editor_to_xy, wire_boosts_editor_update_arc_fill,
     wire_boosts_editor_update_circle_radius, wire_boosts_editor_update_dot,
-    wire_boosts_on_row_click, wire_boosts_on_search_changed,
+    wire_boosts_editor_zen_boosts_parent, wire_boosts_on_row_click, wire_boosts_on_search_changed,
     wire_boosts_search_placeholder_l10n_id, wire_can_drop, wire_color_harmonies, wire_color_to_rgb,
     wire_composite_over_underlay, wire_contrast_ratio, wire_depth, wire_downloads_active_types,
     wire_downloads_cancel_download, wire_downloads_copy_file, wire_downloads_delete_download_file,
@@ -925,6 +932,34 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "boosts_editor_set_dot_pos" => wire_boosts_editor_set_dot_pos(spec),
         "boosts_editor_shuffle_boost" => wire_boosts_editor_shuffle_boost(spec),
         "boosts_editor_reset_boost" => wire_boosts_editor_reset_boost(spec),
+        "boosts_editor_is_dark_mode" => wire_boosts_editor_is_dark_mode(spec),
+        "boosts_editor_linked_browser" => wire_boosts_editor_linked_browser(spec),
+        "boosts_editor_zen_boosts_parent" => wire_boosts_editor_zen_boosts_parent(spec),
+        "boosts_editor_on_inspector_button_pressed" => {
+            wire_boosts_editor_on_inspector_button_pressed(spec)
+        }
+        "boosts_editor_on_close_pressed" => wire_boosts_editor_on_close_pressed(spec),
+        "boosts_editor_on_picker_button_pressed" => {
+            wire_boosts_editor_on_picker_button_pressed(spec)
+        }
+        "boosts_editor_on_zap_button_pressed" => wire_boosts_editor_on_zap_button_pressed(spec),
+        "boosts_editor_on_focus_button_pressed" => wire_boosts_editor_on_focus_button_pressed(spec),
+        "boosts_editor_kill_other_editor_instances" => {
+            wire_boosts_editor_kill_other_editor_instances(spec)
+        }
+        "boosts_editor_disable_all_pickers" => wire_boosts_editor_disable_all_pickers(spec),
+        "boosts_editor_add_picker_observer" => wire_boosts_editor_add_picker_observer(spec),
+        "boosts_editor_remove_picker_observer" => wire_boosts_editor_remove_picker_observer(spec),
+        "boosts_editor_on_update_code_button_visual" => {
+            wire_boosts_editor_on_update_code_button_visual(spec)
+        }
+        "boosts_editor_on_update_picker_button_visual" => {
+            wire_boosts_editor_on_update_picker_button_visual(spec)
+        }
+        "boosts_editor_open_advanced_color_options" => {
+            wire_boosts_editor_open_advanced_color_options(spec)
+        }
+        "boosts_editor_insert_code" => wire_boosts_editor_insert_code(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }
