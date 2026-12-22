@@ -1,0 +1,35 @@
+{
+  "scenario": "split_view_can_open_link_in_split_view_empty_group",
+  "port": "split_view_can_open_link_in_split_view",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:2567-2580 (Q2888 — canOpenLinkInSplitView: the canSplit gate FIRST (the FIELD); currentView < 0 -> true (NOT only -1); the out-of-bounds group -> false; the length >= MAX_TABS (4 VERBATIM) -> false; an EMPTY group PASSES). The Rust port zen/split_view/mod.rs can_open_link_in_split_view (:1096).",
+  "facts": {},
+  "call": {
+    "can_split": true,
+    "current_view": 2,
+    "groups": [
+      {
+        "tabs": [
+          "t1",
+          "t2",
+          "t3",
+          "t4"
+        ]
+      },
+      {
+        "tabs": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "tabs": []
+      }
+    ],
+    "max_tabs": 4
+  },
+  "expected": {
+    "result": true,
+    "legs": []
+  }
+}

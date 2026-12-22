@@ -5107,6 +5107,103 @@ JSON.stringify([scheme, palette]) БЕЗ пробелов (separators («,»,
 схема); value-резолвы (resolve_button / get_modifier_state) ног
 НЕ несут; PURE-порты (markup, preview_clipboard) несут ЗНАЧЕНИЕ
 в result при zero legs; void-порты несут null.
+## Срез 96 (INTEGRATION-123): семья ZenViewSplitter.mjs слайс 1 —
+geometry-триада + tree-чтения + state-аксессоры + seam-порты (16
+портов = 16 DONE-строк очереди: Q2808 heightInParent / Q2809
+widthInParent / Q2820 _calculateDropSide / Q2831 _oppositeSide /
+Q2832 calculateHoverSide / Q2835 _swapField / Q2837
+#dispatchItemEvent / Q2842 tabBrowserPanel / Q2843 splitViewActive
+/ Q2844 canSplit / Q2868 getSplitNodeFromTab / Q2869 styleContainer
+/ Q2872 resetContainerStyle / Q2888 canOpenLinkInSplitView / Q2889
+#flushStyle / Q2894 splitViewBrowsers). Wire-файл НОВЫЙ
+(wirings/split_view.rs — 16 wire-имён + 6 хелперов + 2 билдера
+build_arena/build_splitter); регистрации: mod + use-блок
+(wirings/mod.rs), use-блок + 16 dispatch-арм (equivalence/mod.rs) —
+772 → 788. Ячеек — пятьдесят пять.
+
+Слайс 1 крупнейшей нулевой семьи (скаут b123: 38 уникальных
+DONE-строк — крупнейшая семья очереди; оригинал 2702 строки;
+Rust-зеркала src/zen/split_view/ — mod.rs + nodes.rs; покрытие
+харнеса было НУЛЬ — проверено по dispatch-реестру). Остаток — 22
+порта слайсов 2-3: хирургия (Q2812 addChild / Q2824 removeNode /
+Q2833 swapNodes / Q2834 splitIntoNode / Q2853 splitTabs / Q2854
+addTabToSplit / Q2858 calculateLayoutTree / Q2859 applyGridToTabs /
+Q2863 applyGridLayout / Q2882 serializeNode / Q2892 createEmptySplit)
++ lifecycle (Q2815 handleTabClose / Q2816 handleTabBrowserDiscarded
+/ Q2817 onTabSelect / Q2818 removeTabFromGroup / Q2836 resetTabState
+/ Q2838 removeGroup / Q2886 onAfterWorkspaceSessionRestore) +
+activation (Q2847 contextShareSplitView / Q2855 updateSplitView /
+Q2856 deactivateCurrentSplitView / Q2857 activateSplitView).
+
+f32-класс НОВЫЙ (первая семья, где арена несёт f32): размеры
+split_view-арены — f32 (nodes.rs — MODEL-адаптация JS float64 из
+порт-фазы). Прецедент b112 TRIG_PORTS: трассы ПИНЯТ f32/python-
+значение (артефактная сторона); Node-проба — структурный
+кросс-чек; дельта ЗАПИСАНА в entry, НЕ починена. Точные размеры
+(степени двойки — 50/75/100) сохраняют f32==f64; одна dust-ячейка
+(height_in_parent float_dust, size = 100/3) несёт записанную
+дельту (node f64 33.333333333333336 против запиненного f32
+33.33333206176758).
+
+Класс throw-vs-total НЕ трассируется: JS-ноги без гарда бросают
+TypeError (heightInParent/widthInParent без parent —
+this.parent.direction на null; splitViewBrowsers при
+out-of-range currentView — undefined.tabs), Rust-порты
+TOTAL-by-contract (100.0 / [] — контракт запинен в доках портов).
+Прецедент -0/астрал-класса: documented, NOT traced.
+
+Квирки — записаны, не починены: calculateHoverSide — порядок
+проверок left -> right -> top -> bottom -> center (x-хит важнее
+y-хита) + асимметрия <= vs > (left/top INCLUSIVE, right/bottom
+STRICT — точка ровно на правой границе НЕ «right») + полоса
+edge/100 (edge=0 схлопывает — только точные края) + fallback
+«center»; _calculateDropSide — STRICT < и на четверть-пороге, и на
+min-dist (ребро ровно на пороге ИСКЛЮЧЕНО) + ties уходят ПЕРВОМУ в
+порядке массива (left,right,top,bottom) + отрицательные
+расстояния ПРОХОДЯТ (точка СНАРУЖИ rect считается — обход берёт
+САМЫЙ отрицательный = САМЫЙ ВНЕШНИЙ край — квирк недостижим на
+практике: вызывающий сторожит 10px margin); _oppositeSide — ключи
+CASE-SENSITIVE («Top» -> undefined -> null; prototype-ключи вне
+домена порта — записаны); canOpenLinkInSplitView — canSplit-гейт
+ПЕРВЫЙ (это ПОЛЕ, не геттер — field ≠ getter) + currentView < 0 не
+только -1 (-2 -> true) + ПУСТАЯ группа (0 табов) проходит
+length-проверку; splitViewActive — inclusive-граница (0 активен;
+инициализатор -1 неактивен); tabBrowserPanel — БЕЗ falsy-квирка
+(хендл 0 проходит как есть); _swapField — четырёхшаговый порядок
+(read1 -> read2 -> write1 -> write2 — свапнутое значение течёт из
+read1 в write2); resetContainerStyle — attribute-нога
+БЕЗУСЛОВНО (VERBATIM «zen-split») + class-нога под
+default-off-гардом («deck-selected»); getSplitNodeFromTab —
+ПЕРВЫЙ leaf с совпавшим табом (splitter НЕ совпадает никогда —
+tab = null); dispatchItemEvent — VERBATIM-пара флагов bubbles=
+true / cancelable=false.
+
+Конвенции ног слайса 1: ambient-чтения несут get_tabpanels:
+{handle} / hides_tabs_toolbar:{bool} /
+get_computed_transition_property:{string} (значение шва в ноге);
+field-swap несут read_field:{obj}:{field}:{value} +
+write_field:{obj}:{field}:{value} (четырёхшаговый порядок);
+event-dispatch несут dispatch_event:{item}:{name}:true:false (пара
+флагов в ноге); listener-attach несут add_event_listener:
+{container}:mousedown (VERBATIM-имя события живёт В порту);
+style-reset несут remove_attribute:{container}:zen-split +
+class_list_remove:{container}:deck-selected (guard-нога только
+под true); browser-map несут linked_browser:{tab} (по одной на
+таб, порядок сохранён). PURE-порты (opposite_side /
+calculate_hover_side / calculate_drop_side / split_view_active /
+can_open_link_in_split_view + tree-чтения) несут НОЛЬ ног; void-
+порты (swap_field / dispatch_item_event / style_container /
+reset_container_style) несут null.
+
+Arena-схема (tree-чтения): порядок вставки = индекс (форма Rust
+Vec); children ставят parent-ссылки (зеркало JS children-сеттера
+:52-57); размер конвертируется в f32 (build_arena — литерал
+трассы f64, поле арены f32; результат нормализует json_f64 —
+целые принимают INTEGER-лексическую форму). Field-схема
+(аксессоры): build_splitter — can_split / current_view / groups /
+max_tabs; каждый порт читает ПОДМНОЖЕСТВО (отсутствующие
+конвергируют к дефолтам порта — can_split = true / max_tabs = 4 —
+порты, которые их НЕ читают, дефолт никогда не наблюдают).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -7102,6 +7199,61 @@ JSON.stringify([scheme, palette]) БЕЗ пробелов (separators («,»,
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
+| split_view_calculate_drop_side_left_win | split_view_calculate_drop_side | hand-fixture | match |
+| split_view_calculate_drop_side_null_all_far | split_view_calculate_drop_side | hand-fixture | match |
+| split_view_calculate_drop_side_on_threshold_excluded | split_view_calculate_drop_side | hand-fixture | match |
+| split_view_calculate_drop_side_outside_furthest | split_view_calculate_drop_side | hand-fixture | match |
+| split_view_calculate_drop_side_right_win | split_view_calculate_drop_side | hand-fixture | match |
+| split_view_calculate_drop_side_tie_first_edge | split_view_calculate_drop_side | hand-fixture | match |
+| split_view_calculate_hover_side_band_zero | split_view_calculate_hover_side | hand-fixture | match |
+| split_view_calculate_hover_side_bottom_hit | split_view_calculate_hover_side | hand-fixture | match |
+| split_view_calculate_hover_side_center | split_view_calculate_hover_side | hand-fixture | match |
+| split_view_calculate_hover_side_left_inclusive | split_view_calculate_hover_side | hand-fixture | match |
+| split_view_calculate_hover_side_right_boundary_excluded | split_view_calculate_hover_side | hand-fixture | match |
+| split_view_calculate_hover_side_top_inclusive | split_view_calculate_hover_side | hand-fixture | match |
+| split_view_calculate_hover_side_x_wins_y | split_view_calculate_hover_side | hand-fixture | match |
+| split_view_can_open_link_in_split_view_can_split_false | split_view_can_open_link_in_split_view | hand-fixture | match |
+| split_view_can_open_link_in_split_view_deep_negative | split_view_can_open_link_in_split_view | hand-fixture | match |
+| split_view_can_open_link_in_split_view_empty_group | split_view_can_open_link_in_split_view | hand-fixture | match |
+| split_view_can_open_link_in_split_view_group_at_max | split_view_can_open_link_in_split_view | hand-fixture | match |
+| split_view_can_open_link_in_split_view_group_under_max | split_view_can_open_link_in_split_view | hand-fixture | match |
+| split_view_can_open_link_in_split_view_negative | split_view_can_open_link_in_split_view | hand-fixture | match |
+| split_view_can_open_link_in_split_view_out_of_bounds | split_view_can_open_link_in_split_view | hand-fixture | match |
+| split_view_can_split_hides_false | split_view_can_split | hand-fixture | match |
+| split_view_can_split_hides_true | split_view_can_split | hand-fixture | match |
+| split_view_dispatch_item_event_empty_event_name | split_view_dispatch_item_event | hand-fixture | match |
+| split_view_dispatch_item_event_typical | split_view_dispatch_item_event | hand-fixture | match |
+| split_view_flush_style_empty | split_view_flush_style | hand-fixture | match |
+| split_view_flush_style_typical | split_view_flush_style | hand-fixture | match |
+| split_view_get_split_node_from_tab_first_match | split_view_get_split_node_from_tab | hand-fixture | match |
+| split_view_get_split_node_from_tab_found | split_view_get_split_node_from_tab | hand-fixture | match |
+| split_view_get_split_node_from_tab_not_found | split_view_get_split_node_from_tab | hand-fixture | match |
+| split_view_get_split_node_from_tab_split_node_ignored | split_view_get_split_node_from_tab | hand-fixture | match |
+| split_view_height_in_parent_column_parent | split_view_height_in_parent | hand-fixture | match |
+| split_view_height_in_parent_float_dust | split_view_height_in_parent | hand-fixture | match |
+| split_view_height_in_parent_row_parent | split_view_height_in_parent | hand-fixture | match |
+| split_view_opposite_side_bottom | split_view_opposite_side | hand-fixture | match |
+| split_view_opposite_side_case_sensitive | split_view_opposite_side | hand-fixture | match |
+| split_view_opposite_side_top | split_view_opposite_side | hand-fixture | match |
+| split_view_opposite_side_unknown_center | split_view_opposite_side | hand-fixture | match |
+| split_view_reset_container_style_flag_off | split_view_reset_container_style | hand-fixture | match |
+| split_view_reset_container_style_flag_on | split_view_reset_container_style | hand-fixture | match |
+| split_view_reset_container_style_zero_container | split_view_reset_container_style | hand-fixture | match |
+| split_view_split_view_active_negative | split_view_split_view_active | hand-fixture | match |
+| split_view_split_view_active_positive | split_view_split_view_active | hand-fixture | match |
+| split_view_split_view_active_zero_inclusive | split_view_split_view_active | hand-fixture | match |
+| split_view_split_view_browsers_empty_group | split_view_split_view_browsers | hand-fixture | match |
+| split_view_split_view_browsers_guard_negative | split_view_split_view_browsers | hand-fixture | match |
+| split_view_split_view_browsers_typical | split_view_split_view_browsers | hand-fixture | match |
+| split_view_style_container_typical | split_view_style_container | hand-fixture | match |
+| split_view_style_container_zero_container | split_view_style_container | hand-fixture | match |
+| split_view_swap_field_different_field | split_view_swap_field | hand-fixture | match |
+| split_view_swap_field_same_value | split_view_swap_field | hand-fixture | match |
+| split_view_swap_field_typical | split_view_swap_field | hand-fixture | match |
+| split_view_tab_browser_panel_typical | split_view_tab_browser_panel | hand-fixture | match |
+| split_view_tab_browser_panel_zero_handle | split_view_tab_browser_panel | hand-fixture | match |
+| split_view_width_in_parent_column_parent | split_view_width_in_parent | hand-fixture | match |
+| split_view_width_in_parent_row_parent | split_view_width_in_parent | hand-fixture | match |
 | sync_applier_apply_batch_empty | sync_applier_apply_batch | hand-fixture | match |
 | sync_applier_apply_batch_mixed | sync_applier_apply_batch | hand-fixture | match |
 | sync_applier_apply_batch_pinned_off | sync_applier_apply_batch | hand-fixture | match |
@@ -7653,4 +7805,4 @@ JSON.stringify([scheme, palette]) БЕЗ пробелов (separators («,»,
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2543; divergence 0; unsupported 0; total 2543
+summary: match 2598; divergence 0; unsupported 0; total 2598

@@ -1,0 +1,17 @@
+{
+  "scenario": "split_view_dispatch_item_event_empty_event_name",
+  "port": "split_view_dispatch_item_event",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1144-1151 (Q2837 — #dispatchItemEvent: the CustomEvent construction (detail-wrapping + the flag pair bubbles=true / cancelable=false — VERBATIM); the call-site event names \"ZenTabRemovedFromSplit\" (:257) / \"ZenSplitViewTabsSplit\" (:1524)). The Rust port zen/split_view/mod.rs dispatch_item_event (:433).",
+  "facts": {},
+  "call": {
+    "item": 55,
+    "event_name": ""
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "dispatch_event:55::true:false"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "split_view_flush_style_typical",
+  "port": "split_view_flush_style",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:2583-2585 (Q2889 — #flushStyle: window.getComputedStyle(this.tabBrowserPanel).transitionProperty — the resolution AND the panel read are host-side; the seam IS the resolved transitionProperty string). The Rust port zen/split_view/mod.rs flush_style (:491).",
+  "facts": {},
+  "call": {
+    "transition_property": "opacity"
+  },
+  "expected": {
+    "result": "opacity",
+    "legs": [
+      "get_computed_transition_property:opacity"
+    ]
+  }
+}

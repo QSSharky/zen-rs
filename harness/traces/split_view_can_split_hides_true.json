@@ -1,0 +1,16 @@
+{
+  "scenario": "split_view_can_split_hides_true",
+  "port": "split_view_can_split",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1249-1251 (Q2844 — canSplit (get): the EXACT single negation of the ambient gZenVerticalTabsManager.hidesTabsToolbar flag. The Rust port zen/split_view/mod.rs can_split (:367).",
+  "facts": {},
+  "call": {
+    "hides_tabs_toolbar": true
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "hides_tabs_toolbar:true"
+    ]
+  }
+}

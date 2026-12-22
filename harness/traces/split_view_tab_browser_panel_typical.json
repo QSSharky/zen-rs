@@ -1,0 +1,16 @@
+{
+  "scenario": "split_view_tab_browser_panel_typical",
+  "port": "split_view_tab_browser_panel",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1235-1237 (Q2842 — tabBrowserPanel (get): the ambient tab-panel element passes VERBATIM through the seam (NO wrapping, NO falsy quirk — handle 0 passes as-is). The Rust port zen/split_view/mod.rs tab_browser_panel (:345).",
+  "facts": {},
+  "call": {
+    "seam_tabpanels": 42
+  },
+  "expected": {
+    "result": 42,
+    "legs": [
+      "get_tabpanels:42"
+    ]
+  }
+}

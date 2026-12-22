@@ -1,0 +1,37 @@
+{
+  "scenario": "split_view_get_split_node_from_tab_split_node_ignored",
+  "port": "split_view_get_split_node_from_tab",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1880-1882 (Q2868 — getSplitNodeFromTab: the _tabToSplitNode WeakMap get(tab); the MODEL mirror (the Rust port shape — nodes.rs:169): the FIRST leaf whose tab matches, a splitter NEVER matches). The Rust port zen/split_view/nodes.rs get_split_node_from_tab (:169).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "column",
+          "size": 100,
+          "children": [
+            2
+          ]
+        },
+        {
+          "type": "splitter",
+          "direction": "row",
+          "size": 60,
+          "children": []
+        },
+        {
+          "type": "leaf",
+          "tab": "t1",
+          "size": 40
+        }
+      ]
+    },
+    "tab": "t1"
+  },
+  "expected": {
+    "result": 2,
+    "legs": []
+  }
+}

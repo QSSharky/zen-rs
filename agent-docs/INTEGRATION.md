@@ -8114,9 +8114,178 @@ Arc<Mutex>-коллектор run-ног с merge после drive-фазы
 сошлись (34/34). Поле js_origin есть во всех 34 трассах;
 сцены — ручной генезис, hand-fixture; расхождений нет.
 
-Следующий шаг — INTEGRATION-123: следующая DONE-семья очереди
-(семья ZenSpace.mjs закрыта целиком; очерёдность подтвердит
-скаут b123).
+Слой 4 — семья ZenViewSplitter.mjs, слайс 1 (2026-12-23,
+INTEGRATION-123): geometry-триада плюс tree-чтения плюс
+state-аксессоры плюс seam-порты — первая нарезка крупнейшей
+нулевой семьи очереди (скаут b123: 38 уникальных DONE-строк —
+крупнейшая семья; оригинал 2702 строки; Rust-зеркала
+src/zen/split_view/ — mod.rs 1432 + nodes.rs 408; покрытие
+харнеса было НОЛЬ — проверено по dispatch-реестру); сверка
+единиц — шестнадцать DONE-строк очереди (Q2808, Q2809, Q2820,
+Q2831, Q2832, Q2835, Q2837, Q2842, Q2843, Q2844, Q2868, Q2869,
+Q2872, Q2888, Q2889, Q2894 — все в zen/split_view/: mod.rs +
+nodes.rs). Источник — ZenViewSplitter.mjs, 2702 строки. Якоря
+порта: heightInParent :30-32, widthInParent :34-36,
+_calculateDropSide :288-325, _oppositeSide :990-999,
+calculateHoverSide :1001-1019, _swapField :1111-1115,
+#dispatchItemEvent :1144-1151, tabBrowserPanel :1235-1237,
+splitViewActive :1239-1241, canSplit :1249-1251,
+getSplitNodeFromTab :1880-1882, styleContainer :1889-1891,
+resetContainerStyle :2026-2031, canOpenLinkInSplitView
+:2567-2580, #flushStyle :2583-2585, splitViewBrowsers
+:2694-2699. Хвост очереди цел: остальные 22 DONE-строки семьи
+(хирургия Q2812/Q2824/Q2833/Q2834/Q2853/Q2854/Q2858/Q2859/
+Q2863/Q2882/Q2892 + lifecycle Q2815/Q2816/Q2817/Q2818/Q2836/
+Q2838/Q2886 + activation Q2847/Q2855/Q2856/Q2857) — слайсы
+2-3; отложения слоя 5 не тронуты.
+
+Ячеек — пятьдесят пять: opposite_side x4 (top / bottom /
+unknown_center — «center» -> undefined -> null /
+case_sensitive — «Top» -> null); calculate_hover_side x7
+(center / left_inclusive — 140 = левая граница INCLUSIVE /
+right_boundary_excluded — 460 = правая граница STRICT ->
+center / top_inclusive — 230 / bottom_hit — 471 / x_wins_y —
+x-хит 120 важнее y-хита 490 / band_zero — edge=0 схлопывает
+полосу); calculate_drop_side x6 (left_win / right_win /
+tie_first_edge — 50/50 -> ПЕРВОЕ ребро массива /
+on_threshold_excluded — 100 = порог STRICT -> null /
+outside_furthest — точка (-50,-60) СНАРУЖИ rect -> самый
+отрицательный = ВНЕШНИЙ край (квирк) / null_all_far);
+height_in_parent x3 (column_parent — 50 / row_parent — 100 /
+float_dust — f32-класс); width_in_parent x2 (row_parent — 50 /
+column_parent — 100); get_split_node_from_tab x4 (found — 2 /
+not_found — null / first_match — два leaf с табом t1 -> ПЕРВЫЙ
+индекс / split_node_ignored — splitters перед leaf не
+совпадают никогда); split_view_active x3 (negative — -1 ->
+false / zero_inclusive — 0 -> true / positive — 2 -> true);
+can_open_link_in_split_view x7 (can_split_false — гейт ПЕРВЫЙ /
+negative — -1 -> true / deep_negative — -2 -> true (не
+только -1) / group_at_max — 4 таба = MAX -> false /
+group_under_max — 2 < 4 -> true / out_of_bounds — 5 -> false /
+empty_group — 0 табов проходит length-проверку -> true);
+tab_browser_panel x2
+(typical — 42 / zero_handle — 0 проходит как есть); can_split
+x2 (hides_false -> true / hides_true -> false);
+split_view_browsers x3 (guard_negative — -1 -> пусто, шов НЕ
+стреляет / typical — [11,33] + две ноги в порядке табов /
+empty_group — пусто); swap_field x3 (typical — sizeInParent
+50/75 / same_value — 50/50 / different_field — parent);
+dispatch_item_event x2 (typical — ZenTabRemovedFromSplit /
+empty_event_name — «»); style_container x2 (typical — 77 /
+zero_container — 0); reset_container_style x3 (flag_off — одна
+нога / flag_on — две / zero_container — 0); flush_style x2
+(typical — opacity / empty — «»).
+
+f32-класс НОВЫЙ (первая семья, где арена несёт f32): размеры
+split_view-арены — f32 (nodes.rs — MODEL-адаптация JS float64
+из порт-фазы). Прецедент b112 TRIG_PORTS: трассы ПИНЯТ
+f32/python-значение (артефактная сторона); Node-проба —
+структурный кросс-чек; дельта ЗАПИСАНА, НЕ починена. Точные
+размеры (степени двойки — 50/75/100) сохраняют f32==f64; одна
+dust-ячейка (height_in_parent float_dust, size = 100/3) несёт
+записанную дельту: node f64 33.333333333333336 против
+запиненного f32 33.33333206176758 ( json_f64-нормализация
+результата — целые принимают INTEGER-лексическую форму).
+Класс throw-vs-total НЕ трассируется: JS-ноги без гарда
+бросают TypeError (heightInParent/widthInParent без parent —
+this.parent.direction на null; splitViewBrowsers при
+out-of-range currentView — undefined.tabs), Rust-порты
+TOTAL-by-contract (100.0 / [] — контракт запинен в доках
+портов). Прецедент -0/астрал-класса: documented, NOT traced.
+
+Регистрации: wire-файл НОВЫЙ (wirings/split_view.rs —
+шестнадцать wire-имён + шесть хелперов f_str/f_u64/f_bool/
+f_f64/f_rect4/map_of + два билдера build_arena/build_splitter);
+wirings/mod.rs — mod + reexport-блок (семейный алфавитный
+список split_view_* между spaces и sync); use-блок mod.rs —
+шестьнадцать новыми именами (772+16=788); dispatch-реестр —
+шестнадцать армам (788 named; прирост +16 подтверждён
+diff-ом). Wire-импорты порта: восемь свободных функций
+(opposite_side / calculate_hover_side / calculate_drop_side /
+swap_field / dispatch_item_event / style_container /
+reset_container_style / flush_style) плюс ZenViewSplitter +
+SplitData из zen::split_view и ZenViewSplitterNodes из
+zen::split_view::nodes (методы height_in_parent /
+width_in_parent / get_split_node_from_tab — на типе арены).
+
+Квирки — записаны, не починены: calculateHoverSide — порядок
+проверок left -> right -> top -> bottom -> center (x-хит важнее
+y-хита) плюс асимметрия <= vs > (left/top INCLUSIVE,
+right/bottom STRICT — точка ровно на правой границе НЕ
+«right») плюс полоса edge/100 (edge=0 схлопывает — только
+точные края) плюс fallback «center»; _calculateDropSide —
+STRICT < и на четверть-пороге, и на min-dist (ребро ровно на
+пороге ИСКЛЮЧЕНО) плюс ties уходят ПЕРВОМУ в порядке массива
+(left,right,top,bottom) плюс отрицательные расстояния ПРОХОДЯТ
+(точка СНАРУЖИ rect считается — обход берёт САМЫЙ отрицательный
+= САМЫЙ ВНЕШНИЙ край — квирк недостижим на практике:
+вызывающий сторожит 10px margin); _oppositeSide — ключи
+CASE-SENSITIVE («Top» -> undefined -> null; prototype-ключи
+вне домена порта — записаны); canOpenLinkInSplitView —
+canSplit-гейт ПЕРВЫЙ (это ПОЛЕ, не геттер — field ≠ getter)
+плюс currentView < 0 не только -1 (-2 -> true) плюс ПУСТАЯ
+группа (0 табов) проходит length-проверку; splitViewActive —
+inclusive-граница (0 активен; инициализатор -1 неактивен);
+tabBrowserPanel — БЕЗ falsy-квирка (хендл 0 проходит как
+есть); _swapField — четырёхшаговый порядок (read1 -> read2 ->
+write1 -> write2 — свапнутое значение течёт из read1 в write2);
+resetContainerStyle — attribute-нога БЕЗУСЛОВНО (VERBATIM
+«zen-split») плюс class-нога под default-off-гардом
+«deck-selected»; getSplitNodeFromTab — ПЕРВЫЙ leaf с
+совпавшим табом (splitter НЕ совпадает никогда — tab = null);
+dispatchItemEvent — VERBATIM-пара флагов bubbles=true /
+cancelable=false.
+
+Уроки батча: проба поймала рассинхрон ключей С ПЕРВОГО ЖЕ
+прогона — зеркало drop-side нёло camelCase-ключи (call.clientX)
+тогда как ячейки snake_case (client_x): NaN протёк в четыре
+ячейки, hand-fixture-сверка отсёкла их ДО посадки трейсов
+(класс дополнен — ценность двух независимых алгоритмов);
+build_splitter поначалу требовал can_split/max_tabs у ВСЕХ
+field-портов — упал на трейсе split_view_active (MISS-домен:
+каждый порт читает ПОДМНОЖЕСТВО фактов; отсутствующие
+конвергируют к дефолтам порта — can_split = true / max_tabs =
+4; порты, которые их НЕ читают, дефолт никогда не наблюдают) —
+структурный фикс: мягкие чтения с доком; clippy::redundant_locals
+на лишний биндинг let linked = linked внутри move-блока —
+биндинг удалён (move-замыкание захватывает сам); f32-дельта
+dust-ячейки подтверждена бит-в-бит (python
+struct-pack == serde f32::from_f64 — round-to-nearest-even).
+
+Ячеек — пятьдесят пять; бин 2543->2598. Целевой прогон —
+2598/2598 match (2/2), 0.54 с. Полный прогон — 11970/0 при 1432
+бинах (прирост к b122 нулевой — пятьдесят пять новых
+трасс: данные, а не тест-функции). Флип очереди не
+выполнялся: DONE держится на 1469, NOT_STARTED на 1364;
+аудит-регенерация увела md5 очереди с 8e33d1b8 на 03c4e87a
+(инвентарь пополнился 24 строками wire-слайса — 16
+wire-функций + 6 хелперов + 2 билдера, минус пересечения с
+существующими именами хелперов; уникальные Rust-имена
+2928->2947; compare_progress Rust=2817->2836; cp
+106.10%->106.82%).
+
+Семья ZenViewSplitter.mjs: слайс 1 закрыт — первая нарезка из
+трёх (шестнадцать портов из 38 DONE-строк; остаток 22 —
+хирургия 11 + lifecycle 7 + activation 4 — слайсы 2-3). Хост-дивергенций слайс принёс одну
+— f32 dust-ячейка (записана, не починена); квирки записаны, не
+починены; класс throw-vs-total задокументирован, но не
+трассирован (прецедент класса -0/астрал).
+
+Якорные цитаты — выше по записи; каждый из
+шестнадцати портов разобран построчно до wire-фазы (оригинал
+:24-:2702 — тела прочитаны полностью; Rust-зеркала
+сходятся); оракул — лишь на чтение. Свидетель b123 — JS-проба
+(55/55; bad=0, untraceable=0; ячейки сверены внутри пробы).
+Ожидания собрал генератор трейсов: реплика python
+(независимая) покрыла шестнадцать портов; проба и
+генератор сошлись (55/55; одна f32-дельта dust-ячейки —
+записана). Поле js_origin есть во всех 55 трассах; сцены
+ручного генеза (hand-fixture); расхождений НЕ найдено.
+
+Следующий шаг — INTEGRATION-124: слайс 2 семьи ZenViewSplitter
+(хирургия-тир: removeNode/swapNodes/splitIntoNode/
+applyGridLayout/addChild/serializeNode + calculateLayoutTree/
+applyGridToTabs/createEmptySplit — одиннадцать портов).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -1,0 +1,14 @@
+{
+  "scenario": "split_view_opposite_side_bottom",
+  "port": "split_view_opposite_side",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:990-999 (Q2831 — _oppositeSide: the PURE lookup over the VERBATIM OPPOSITE_SIDES map — top<->bottom, left<->right; an UNKNOWN side yields undefined -> null; the keys are CASE-SENSITIVE). The Rust port zen/split_view/mod.rs opposite_side (:521).",
+  "facts": {},
+  "call": {
+    "side": "bottom"
+  },
+  "expected": {
+    "result": "top",
+    "legs": []
+  }
+}

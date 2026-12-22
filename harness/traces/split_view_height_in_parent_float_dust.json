@@ -1,0 +1,31 @@
+{
+  "scenario": "split_view_height_in_parent_float_dust",
+  "port": "split_view_height_in_parent",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:30-32 (Q2808 — heightInParent (get): parent.direction === \"column\" ? sizeInParent : 100 — the JS reads this.parent.direction WITHOUT a null-guard (the no-parent leg THROWS — the throw-vs-total class, documented NOT traced). The f32 CLASS: the Rust arena sizes are f32 (nodes.rs). The Rust port zen/split_view/nodes.rs height_in_parent (:244).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "column",
+          "size": 100,
+          "children": [
+            1
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "t1",
+          "size": 33.333333333333336
+        }
+      ]
+    },
+    "node_index": 1
+  },
+  "expected": {
+    "result": 33.33333206176758,
+    "legs": []
+  }
+}

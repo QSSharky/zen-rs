@@ -1,0 +1,38 @@
+{
+  "scenario": "split_view_split_view_browsers_guard_negative",
+  "port": "split_view_split_view_browsers",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:2694-2699 (Q2894 — splitViewBrowsers (get): the guard currentView < 0 returns EMPTY; otherwise each tab maps through the linked-browser seam (ONCE PER TAB, order preserved). The out-of-range leg THROWS in JS (undefined.tabs) — the throw-vs-total class (the Rust port is TOTAL-by-contract -> []). The Rust port zen/split_view/mod.rs split_view_browsers (:381).",
+  "facts": {},
+  "call": {
+    "current_view": -1,
+    "groups": [
+      {
+        "tabs": [
+          "t1",
+          "t2",
+          "t3",
+          "t4"
+        ]
+      },
+      {
+        "tabs": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "tabs": []
+      }
+    ],
+    "linked_browsers": {
+      "t1": 11,
+      "t2": 22,
+      "t3": 33
+    }
+  },
+  "expected": {
+    "result": [],
+    "legs": []
+  }
+}

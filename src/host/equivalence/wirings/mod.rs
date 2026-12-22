@@ -26,6 +26,7 @@ mod selector_ops;
 mod share_dialog;
 mod space_element;
 mod spaces;
+mod split_view;
 mod sync;
 mod sync_applier;
 mod sync_ops;
@@ -363,6 +364,16 @@ pub(super) use spaces::{
     wire_srgb_to_linear, wire_themed_colors, wire_to_gamma, wire_to_linear,
     wire_toolbar_modified_base, wire_toolbar_modified_base_raw, wire_underlay,
     wire_workspace_being_edited,
+};
+pub(super) use split_view::{
+    wire_split_view_calculate_drop_side, wire_split_view_calculate_hover_side,
+    wire_split_view_can_open_link_in_split_view, wire_split_view_can_split,
+    wire_split_view_dispatch_item_event, wire_split_view_flush_style,
+    wire_split_view_get_split_node_from_tab, wire_split_view_height_in_parent,
+    wire_split_view_opposite_side, wire_split_view_reset_container_style,
+    wire_split_view_split_view_active, wire_split_view_split_view_browsers,
+    wire_split_view_style_container, wire_split_view_swap_field, wire_split_view_tab_browser_panel,
+    wire_split_view_width_in_parent,
 };
 pub(super) use sync::{
     wire_sync_model_applied_stamp_now, wire_sync_model_builtin_id_for_guid,

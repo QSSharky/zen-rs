@@ -1,0 +1,23 @@
+{
+  "scenario": "split_view_swap_field_different_field",
+  "port": "split_view_swap_field",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1111-1115 (Q2835 — _swapField: the FOUR-step order read1/read2/write1/write2 — the swapped value flows read1 -> write2; the call-site field names \"sizeInParent\" (:1061) / \"parent\" (:1068)). The Rust port zen/split_view/mod.rs swap_field (:405).",
+  "facts": {},
+  "call": {
+    "field_name": "parent",
+    "obj1": 1,
+    "obj2": 2,
+    "obj1_value": "11",
+    "obj2_value": "22"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "read_field:1:parent:11",
+      "read_field:2:parent:22",
+      "write_field:1:parent:22",
+      "write_field:2:parent:11"
+    ]
+  }
+}

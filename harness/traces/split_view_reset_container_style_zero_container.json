@@ -1,0 +1,18 @@
+{
+  "scenario": "split_view_reset_container_style_zero_container",
+  "port": "split_view_reset_container_style",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:2026-2031 (Q2872 — resetContainerStyle: the attribute leg UNCONDITIONAL with the VERBATIM \"zen-split\"; the class leg \"deck-selected\" GUARDED by the default-off flag removeDeckSelected). The Rust port zen/split_view/mod.rs reset_container_style (:467).",
+  "facts": {},
+  "call": {
+    "container": 0,
+    "remove_deck_selected": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_attribute:0:zen-split",
+      "class_list_remove:0:deck-selected"
+    ]
+  }
+}

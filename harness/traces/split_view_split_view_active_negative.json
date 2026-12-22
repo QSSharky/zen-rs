@@ -1,0 +1,14 @@
+{
+  "scenario": "split_view_split_view_active_negative",
+  "port": "split_view_split_view_active",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1239-1241 (Q2843 — splitViewActive (get): currentView >= 0 — the INCLUSIVE boundary (0 IS active; the initializer -1 is inactive). The Rust port zen/split_view/mod.rs split_view_active (:354).",
+  "facts": {},
+  "call": {
+    "current_view": -1
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

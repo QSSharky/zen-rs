@@ -1,0 +1,16 @@
+{
+  "scenario": "split_view_style_container_zero_container",
+  "port": "split_view_style_container",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1889-1891 (Q2869 — styleContainer: the container mousedown-listener attacher — the VERBATIM event name \"mousedown\" lives in the port; the handleTabEvent method reference is host-resolved). The Rust port zen/split_view/mod.rs style_container (:452).",
+  "facts": {},
+  "call": {
+    "container": 0
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "add_event_listener:0:mousedown"
+    ]
+  }
+}

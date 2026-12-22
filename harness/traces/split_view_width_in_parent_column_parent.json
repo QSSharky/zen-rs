@@ -1,0 +1,37 @@
+{
+  "scenario": "split_view_width_in_parent_column_parent",
+  "port": "split_view_width_in_parent",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:34-36 (Q2809 — widthInParent (get): the sibling — \"row\" ? sizeInParent : 100; the same throw-vs-total class). The Rust port zen/split_view/nodes.rs width_in_parent (:262).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "column",
+          "size": 100,
+          "children": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "t1",
+          "size": 50
+        },
+        {
+          "type": "leaf",
+          "tab": "t2",
+          "size": 75
+        }
+      ]
+    },
+    "node_index": 1
+  },
+  "expected": {
+    "result": 100,
+    "legs": []
+  }
+}

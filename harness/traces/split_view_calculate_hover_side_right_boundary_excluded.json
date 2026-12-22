@@ -1,0 +1,22 @@
+{
+  "scenario": "split_view_calculate_hover_side_right_boundary_excluded",
+  "port": "split_view_calculate_hover_side",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1001-1019 (Q2832 — calculateHoverSide: the PURE band geometry — the check ORDER left/right/top/bottom/center; the <= vs > ASYMMETRY — left/top INCLUSIVE, right/bottom STRICT; the \"center\" fallback). The Rust port zen/split_view/mod.rs calculate_hover_side (:564).",
+  "facts": {},
+  "call": {
+    "x": 460,
+    "y": 350,
+    "element_rect": [
+      100,
+      200,
+      400,
+      300
+    ],
+    "edge_hover_size": 10
+  },
+  "expected": {
+    "result": "center",
+    "legs": []
+  }
+}

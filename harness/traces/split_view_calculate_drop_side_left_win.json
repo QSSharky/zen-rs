@@ -1,0 +1,21 @@
+{
+  "scenario": "split_view_calculate_drop_side_left_win",
+  "port": "split_view_calculate_drop_side",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:288-325 (Q2820 — _calculateDropSide: the PURE closest-edge walk — the STRICT < on BOTH the quarter threshold AND the min-dist; the array ORDER left/right/top/bottom is the tie-break; NEGATIVE distances PASS -> the MOST NEGATIVE = the FURTHEST-OUTSIDE edge — the quirk). The Rust port zen/split_view/mod.rs calculate_drop_side (:641).",
+  "facts": {},
+  "call": {
+    "client_x": 30,
+    "client_y": 200,
+    "panels_rect": [
+      0,
+      0,
+      400,
+      400
+    ]
+  },
+  "expected": {
+    "result": "left",
+    "legs": []
+  }
+}
