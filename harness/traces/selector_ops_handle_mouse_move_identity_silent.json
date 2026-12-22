@@ -1,0 +1,24 @@
+{
+  "scenario": "selector_ops_handle_mouse_move_identity_silent",
+  "port": "selector_ops_handle_mouse_move",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:497 (Q0596 — handleMouseMove: the identity guard BEFORE the zen branch; the stale field; padding-5 TOP-first). The Rust port selector_ops.rs handle_mouse_move (:691).",
+  "facts": {},
+  "call": {
+    "event_target": 44,
+    "is_zen_content": false,
+    "last_over_element": 44,
+    "current_state": "selecting",
+    "hover_div_answer": 41,
+    "rect": [
+      100,
+      100,
+      100,
+      100
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

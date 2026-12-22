@@ -1,0 +1,22 @@
+{
+  "scenario": "selector_ops_get_selection_zero_truthy",
+  "port": "selector_ops_get_selection",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:577 (Q0599 — getSelection: the falsy guard (None/«» -> empty); «0» TRUTHY). The Rust port selector_ops.rs get_selection (:364).",
+  "facts": {},
+  "call": {
+    "path_answer": "0",
+    "query_answer": [
+      9
+    ]
+  },
+  "expected": {
+    "result": [
+      9
+    ],
+    "legs": [
+      "get_selection_path",
+      "query_selector_all:0"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "scenario": "selector_ops_find_best_typical",
+  "port": "selector_ops_find_best_exact_selector",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:676 (Q0607 — findBestExactSelector: the three candidate paths; the !has guard; the falsy «» -> 0). The Rust port selector_ops.rs find_best_exact_selector (:1290).",
+  "facts": {},
+  "call": {
+    "document": 10,
+    "tag_names": {
+      "11": "HTML",
+      "12": "BODY",
+      "20": "DIV",
+      "21": "DIV",
+      "30": "SPAN"
+    },
+    "parents": {
+      "11": 0,
+      "12": 11,
+      "20": 12,
+      "21": 20,
+      "30": 20
+    },
+    "children": {
+      "11": [
+        12
+      ],
+      "12": [
+        20
+      ],
+      "20": [
+        21
+      ]
+    },
+    "ids": {
+      "20": "root"
+    },
+    "class_lists": {
+      "21": [
+        "card"
+      ]
+    },
+    "css_escapes": {},
+    "qsa_counts": {
+      "div#root > div.card:first-child": 1,
+      "body > div#root:first-child > div": 2,
+      "body > div#root:first-child": 3
+    },
+    "element": 21
+  },
+  "expected": {
+    "result": "div#root > div.card:first-child",
+    "legs": [
+      "query_selector_all:10:div#root > div.card:first-child",
+      "get_parent_node:21",
+      "get_parent_node:21",
+      "query_selector_all:10:body > div#root:first-child > div",
+      "get_parent_node:21",
+      "get_parent_node:21",
+      "query_selector_all:10:body > div#root:first-child"
+    ]
+  }
+}

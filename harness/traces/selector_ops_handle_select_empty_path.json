@@ -1,0 +1,20 @@
+{
+  "scenario": "selector_ops_handle_select_empty_path",
+  "port": "selector_ops_handle_select",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:221 (Q0581 — handleSelect: getPath -> remove -> reset -> rAF(setState + on_select)). The Rust port selector_ops.rs handle_select (:488).",
+  "facts": {},
+  "call": {
+    "path": ""
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_selection_path",
+      "remove_highlight",
+      "reset_hover_div",
+      "request_animation_frame",
+      "set_state:selecting:null"
+    ]
+  }
+}

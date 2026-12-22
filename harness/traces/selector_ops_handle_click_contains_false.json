@@ -1,0 +1,22 @@
+{
+  "scenario": "selector_ops_handle_click_contains_false",
+  "port": "selector_ops_handle_click",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:534 (Q0597 — handleClick: the || short-circuit guard + the immediate/fallback split). The Rust port selector_ops.rs handle_click (:614).",
+  "facts": {},
+  "call": {
+    "target": 44,
+    "document_element": 30,
+    "body": 31,
+    "current_state": "selecting",
+    "is_zen_content": false,
+    "immediate": false,
+    "contains_answer": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "contains:30:44"
+    ]
+  }
+}

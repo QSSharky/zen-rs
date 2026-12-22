@@ -1,0 +1,39 @@
+{
+  "scenario": "selector_ops_set_selector_component_position_safe_top_wins",
+  "port": "selector_ops_set_selector_component_position",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:388 (Q0593 — setSelectorComponentPosition: the bounds rect ONCE; distance 8 + padding 10; TOP-first assign). The Rust port selector_ops.rs set_selector_component_position (:978).",
+  "facts": {},
+  "call": {
+    "selected_element": 44,
+    "selector_component": 52,
+    "safe_area_top": 300,
+    "safe_area_bottom": 0,
+    "safe_area_left": 0,
+    "safe_area_right": 0,
+    "inner_width": 1000,
+    "inner_height": 800,
+    "selected_rect": [
+      100,
+      200,
+      300,
+      50
+    ],
+    "component_rect": [
+      0,
+      0,
+      400,
+      60
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "selected_element_rect:44",
+      "selector_component_rect:52",
+      "get_style:52",
+      "assign_style:52:top:310px,left:300px",
+      "set_style_transform_origin:52:0px 0px"
+    ]
+  }
+}

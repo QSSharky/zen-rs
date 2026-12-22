@@ -19,6 +19,7 @@ mod glance;
 mod library;
 mod library_sections;
 mod search;
+mod selector_ops;
 mod share_dialog;
 mod spaces;
 mod sync;
@@ -223,6 +224,20 @@ pub(super) use search::{
     wire_search_placeholder_l10n_id, wire_search_render_filter_option, wire_search_render_footer,
     wire_search_render_items, wire_search_render_panel, wire_search_render_top_button,
     wire_search_toggle_filter, wire_search_when_filter_group,
+};
+pub(super) use selector_ops::{
+    wire_selector_ops_cancel_select, wire_selector_ops_clamp,
+    wire_selector_ops_find_best_exact_selector, wire_selector_ops_get_element_by_id,
+    wire_selector_ops_get_selection, wire_selector_ops_get_selection_path,
+    wire_selector_ops_handle_click, wire_selector_ops_handle_event,
+    wire_selector_ops_handle_mouse_move, wire_selector_ops_handle_page_change,
+    wire_selector_ops_handle_select, wire_selector_ops_hide_hover_div,
+    wire_selector_ops_hide_selector_component, wire_selector_ops_initialize,
+    wire_selector_ops_initialize_elements, wire_selector_ops_remove_highlight,
+    wire_selector_ops_reset_hover_div, wire_selector_ops_set_selector_component_position,
+    wire_selector_ops_set_state, wire_selector_ops_show_highlight,
+    wire_selector_ops_show_hover_div, wire_selector_ops_show_selector_component,
+    wire_selector_ops_update_highlight, wire_selector_ops_update_path_text_field,
 };
 pub(super) use share_dialog::{
     wire_share_dialog_add_event_listener, wire_share_dialog_boost_data,

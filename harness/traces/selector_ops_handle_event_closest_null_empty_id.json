@@ -1,0 +1,26 @@
+{
+  "scenario": "selector_ops_handle_event_closest_null_empty_id",
+  "port": "selector_ops_handle_event",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:440 (Q0594 — handleEvent: the isZenContent chain + the stop-rides-OUTSIDE-if quirk). The Rust port selector_ops.rs handle_event (:887).",
+  "facts": {},
+  "call": {
+    "event_type": "click",
+    "prevent": false,
+    "has_closest_answer": true,
+    "closest_answer": null,
+    "zen_ids": [
+      "",
+      "zen-a"
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_original_target_closest",
+      "closest_div_id:div",
+      "zen_content_ids_contains:",
+      "handle_click_branch:true"
+    ]
+  }
+}

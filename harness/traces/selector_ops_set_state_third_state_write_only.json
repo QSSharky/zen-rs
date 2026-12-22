@@ -1,0 +1,17 @@
+{
+  "scenario": "selector_ops_set_state_third_state_write_only",
+  "port": "selector_ops_set_state",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:142 (Q0576 — setState: the #currentState write FIRST; NO default; the data-IGNORED selecting branch). The Rust port selector_ops.rs set_state (:547).",
+  "facts": {},
+  "call": {
+    "new_state": "idle",
+    "data": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_current_state:idle"
+    ]
+  }
+}

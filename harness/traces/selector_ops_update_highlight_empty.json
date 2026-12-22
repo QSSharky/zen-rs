@@ -1,0 +1,18 @@
+{
+  "scenario": "selector_ops_update_highlight_empty",
+  "port": "selector_ops_update_highlight",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:250-253 (Q0583 — updateHighlight: remove -> get -> show (the argument BEFORE the show)). The Rust port selector_ops.rs update_highlight (:99).",
+  "facts": {},
+  "call": {
+    "selection": []
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_highlight",
+      "get_selection",
+      "show_highlight:"
+    ]
+  }
+}

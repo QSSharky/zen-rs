@@ -1,0 +1,18 @@
+{
+  "scenario": "selector_ops_reset_hover_div_typical",
+  "port": "selector_ops_reset_hover_div",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:360 (Q0590 — resetHoverDiv: the getElementById -> .style -> assign «0px» quartet). The Rust port selector_ops.rs reset_hover_div (:145).",
+  "facts": {},
+  "call": {
+    "elem_answer": 41
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:hover-div",
+      "get_style:41",
+      "assign_style:41:top:0px,left:0px,width:0px,height:0px"
+    ]
+  }
+}

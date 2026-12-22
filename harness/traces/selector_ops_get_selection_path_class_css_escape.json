@@ -1,0 +1,85 @@
+{
+  "scenario": "selector_ops_get_selection_path_class_css_escape",
+  "port": "selector_ops_get_selection_path",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:598-794 (Q0600 — getSelectionPath: the parent port materialising the SKIP §8 lambda cluster inline). The Rust port selector_ops.rs get_selection_path (:1500).",
+  "facts": {},
+  "call": {
+    "document": 10,
+    "tag_names": {
+      "11": "HTML",
+      "12": "BODY",
+      "20": "DIV",
+      "21": "DIV",
+      "30": "SPAN"
+    },
+    "parents": {
+      "11": 0,
+      "12": 11,
+      "20": 12,
+      "21": 20,
+      "30": 20
+    },
+    "children": {
+      "11": [
+        12
+      ],
+      "12": [
+        20
+      ],
+      "20": [
+        21
+      ]
+    },
+    "ids": {
+      "20": "root"
+    },
+    "class_lists": {
+      "20": [
+        "a.b"
+      ],
+      "21": [
+        "card"
+      ]
+    },
+    "css_escapes": {
+      "a.b": "a\\.b"
+    },
+    "qsa_counts": {
+      "body > div#root.a\\.b:first-child": 1
+    },
+    "selected_element": 21,
+    "related_value_index": 1
+  },
+  "expected": {
+    "result": "body > div#root.a\\.b:first-child",
+    "legs": [
+      "get_tag_name:21",
+      "get_tag_name:21",
+      "get_parent_node:21",
+      "get_tag_name:20",
+      "get_tag_name:20",
+      "get_parent_node:21",
+      "get_tag_name:20",
+      "get_tag_name:20",
+      "get_parent_node:20",
+      "get_parent_node:20",
+      "get_children:12",
+      "get_id:20",
+      "get_id:20",
+      "css_escape:root",
+      "get_class_list:20",
+      "get_class_list:20",
+      "css_escape:a.b",
+      "get_tag_name:20",
+      "get_tag_name:20",
+      "get_parent_node:20",
+      "get_parent_node:20",
+      "get_id:12",
+      "get_class_list:12",
+      "get_tag_name:12",
+      "get_tag_name:12",
+      "query_selector_all_count:10:body > div#root.a\\.b:first-child"
+    ]
+  }
+}

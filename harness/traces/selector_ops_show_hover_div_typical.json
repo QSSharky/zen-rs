@@ -1,0 +1,16 @@
+{
+  "scenario": "selector_ops_show_hover_div_typical",
+  "port": "selector_ops_show_hover_div",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:353 (Q0589 — showHoverDiv: the QUIRK «initial» literal (NOT «block»)). The Rust port selector_ops.rs show_hover_div (:128).",
+  "facts": {},
+  "call": {
+    "hover_div": 41
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_style_display:41:initial"
+    ]
+  }
+}

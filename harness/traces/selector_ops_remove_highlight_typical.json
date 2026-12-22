@@ -1,0 +1,21 @@
+{
+  "scenario": "selector_ops_remove_highlight_typical",
+  "port": "selector_ops_remove_highlight",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:296 (Q0585 — removeHighlight: the five legs: container -> display -> innerHTML -> shadow -> display). The Rust port selector_ops.rs remove_highlight (:323).",
+  "facts": {},
+  "call": {
+    "container": 61,
+    "shadow": 62
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:highlight-container",
+      "set_style_display:61:none",
+      "set_inner_html:61:",
+      "get_element_by_id:highlight-shadow",
+      "set_style_display:62:none"
+    ]
+  }
+}

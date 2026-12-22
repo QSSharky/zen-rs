@@ -1,0 +1,14 @@
+{
+  "scenario": "selector_ops_cancel_select_typical",
+  "port": "selector_ops_cancel_select",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:243-245 (Q0582 — cancelSelect: sets the STATE_SELECTING constant «selecting»). The Rust port selector_ops.rs cancel_select (:75).",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_state:selecting"
+    ]
+  }
+}

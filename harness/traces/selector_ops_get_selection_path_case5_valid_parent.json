@@ -1,0 +1,60 @@
+{
+  "scenario": "selector_ops_get_selection_path_case5_valid_parent",
+  "port": "selector_ops_get_selection_path",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:598-794 (Q0600 — getSelectionPath: the parent port materialising the SKIP §8 lambda cluster inline). The Rust port selector_ops.rs get_selection_path (:1500).",
+  "facts": {},
+  "call": {
+    "document": 10,
+    "tag_names": {
+      "11": "HTML",
+      "12": "BODY",
+      "20": "DIV",
+      "21": "DIV",
+      "30": "SPAN"
+    },
+    "parents": {
+      "11": 0,
+      "12": 11,
+      "20": 12,
+      "21": 20,
+      "30": 20
+    },
+    "children": {
+      "11": [
+        12
+      ],
+      "12": [
+        20
+      ],
+      "20": [
+        21
+      ]
+    },
+    "ids": {
+      "20": "root"
+    },
+    "class_lists": {
+      "21": [
+        "card"
+      ]
+    },
+    "css_escapes": {},
+    "qsa_counts": {},
+    "selected_element": 21,
+    "related_value_index": 5
+  },
+  "expected": {
+    "result": "div",
+    "legs": [
+      "get_tag_name:21",
+      "get_tag_name:21",
+      "get_parent_node:21",
+      "get_tag_name:20",
+      "get_tag_name:20",
+      "get_parent_node:21",
+      "get_tag_name:20",
+      "get_tag_name:20"
+    ]
+  }
+}

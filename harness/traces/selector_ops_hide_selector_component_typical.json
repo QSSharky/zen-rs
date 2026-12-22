@@ -1,0 +1,16 @@
+{
+  "scenario": "selector_ops_hide_selector_component_typical",
+  "port": "selector_ops_hide_selector_component",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:372 (Q0591 — hideSelectorComponent: the «hidden» visibility literal). The Rust port selector_ops.rs hide_selector_component (:172).",
+  "facts": {},
+  "call": {
+    "selector_component": 52
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_style_visibility:52:hidden"
+    ]
+  }
+}

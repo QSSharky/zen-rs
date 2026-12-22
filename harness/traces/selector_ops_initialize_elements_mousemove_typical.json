@@ -1,0 +1,66 @@
+{
+  "scenario": "selector_ops_initialize_elements_mousemove_typical",
+  "port": "selector_ops_initialize_elements",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:89 (Q0575 — initializeElements: the five lookups INTERLEAVED + the FIRE SPEC bodies). The Rust port selector_ops.rs initialize_elements (:1108).",
+  "facts": {},
+  "call": {
+    "id_answers": {
+      "hover-div": 41,
+      "select-component": 52,
+      "select-cancel": 63,
+      "select-this": 74,
+      "select-related": 85
+    },
+    "bind_answers": [
+      91,
+      92,
+      93
+    ],
+    "last_index": 0,
+    "fire_mousemove": [
+      {
+        "event": 85,
+        "rect": [
+          100,
+          0,
+          200,
+          50
+        ],
+        "client_x": 150
+      }
+    ],
+    "fire_mouseout": null
+  },
+  "expected": {
+    "result": [
+      41,
+      52,
+      63,
+      74,
+      85
+    ],
+    "legs": [
+      "get_element_by_id:hover-div",
+      "get_element_by_id:select-component",
+      "get_element_by_id:select-cancel",
+      "bind_cancel_select:91",
+      "add_listener:63:click:91",
+      "get_element_by_id:select-this",
+      "bind_handle_select:92",
+      "add_listener:74:click:92",
+      "get_element_by_id:select-related",
+      "bind_handle_select:93",
+      "add_listener:85:click:93",
+      "add_event_listener:85:mousemove",
+      "add_event_listener:85:mouseout",
+      "current_target_rect:85",
+      "client_x:85",
+      "set_target_style:85:--related-elements-value: 25%;",
+      "get_related_value_index",
+      "set_related_value_index:2",
+      "update_highlight",
+      "update_path_text_field"
+    ]
+  }
+}

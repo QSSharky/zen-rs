@@ -1,0 +1,17 @@
+{
+  "scenario": "selector_ops_initialize_guard",
+  "port": "selector_ops_initialize",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:73 (Q0574 — initialize: the guard (SILENT) + the full path; mark_initialized LAST). The Rust port selector_ops.rs initialize (:274).",
+  "facts": {},
+  "call": {
+    "initialized": true,
+    "doc": 100,
+    "fragment": 200,
+    "content_answer": 300
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

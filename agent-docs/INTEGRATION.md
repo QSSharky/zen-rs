@@ -6838,6 +6838,162 @@ json_f64). Ожидания собраны заново генератором �
 по кластеру (editor 5, менеджер 10, zap-dissolve 5,
 zap-overlay 4, zap-bar 3) — не трогать (отдельная
 цель); порядок трасс — по решению скаута.
+
+Слой 4 — ZenBoosts-кластер слайс 3 (2026-12-23,
+INTEGRATION-114): семья selector — двадцать четыре Rust-порта
+плюс артефакт Q0606 build; единицы совпадают (25 Q-записей
+против 24 портов плюс один name-match-артефакт). Источник —
+ZenSelectorComponent.sys.mjs (795 строк, класс
+ZenSelectorComponent; якоря — STATES :23-26, initialize :73,
+initializeElements :89, getElementById :176-178, setState :142,
+handleSelect :221, cancelSelect :243-245, updateHighlight :250-253,
+showHighlight :260, removeHighlight :296, updatePathTextField :309,
+hideHoverDiv :346, showHoverDiv :353, resetHoverDiv :360,
+hideSelectorComponent :372, showSelectorComponent :379,
+setSelectorComponentPosition :388, handleEvent :440,
+handlePageChange :482, handleMouseMove :497, handleClick :534,
+clamp :566-568, getSelection :577, getSelectionPath :598-794
+(isValidNode :604-609, nthChild :615-631, getIdentification :634-644,
+traverse :647-669, build :674, findBestExactSelector :676/:691-707,
+head guard :733-735, switch :736-793, разделители
+:657/:667/:692/:754/:762/:784, wildcard :783));
+Rust — src/zen/boosts/selector_ops.rs (1757 строк). Пропуски —
+NOT_STARTED (слой 5, не трогать): Q0577 content /
+Q0579 markup / Q0580 fragment / Q0587 tearDown / Q0601 cssescape /
+Q0602 isValidNode / Q0603 nthChild / Q0604 getIdentification /
+Q0605 traverse / Q0608 forEach (лямбда-кластер §8 — решение
+B258). Ячеек — сто три: clamp x5 (выше max, ниже min, граница
+равенства, дегенерат MAX wins, внутри), cancel_select x1
+(константа «selecting»), update_highlight x2, hide_hover_div x1 +
+show_hover_div x1 (квирк-литерал «initial»), reset_hover_div x1
+(квартет «0px»), hide_selector_component x1 +
+show_selector_component x1, get_element_by_id x3 (Some(0)
+VERBATIM), handle_page_change x3 (case-sensitive), initialize x2,
+remove_highlight x1 (пять ног), get_selection x4 («0» TRUTHY),
+update_path_text_field x4 (chain-witness двойного вызова),
+handle_select x4 (rAF host model), set_state x4 (data-ignored
+SELECTING-ветка), handle_click x7 (|| short-circuit),
+handle_mouse_move x5 (stale-geometry zen-нога), show_highlight x5
+(cap 100, null-слот), handle_event x10 (stop OUTSIDE if),
+positioner x4 (TOP-first), initialize_elements x6 (fire spec),
+find_best x7 (H2/H3/H5/U8b), get_selection_path x21 (case 1-7,
+default, guards, escapes); плюс два untraceable-класса
+(clamp NaN-результат — JS Math.min/max ПРОПАГИРУЮТ NaN, Rust
+f64::min/max ИГНОРИРУЮТ — дивергенция порта записана, НЕ
+починена; get_selection_path tagName-undefined TypeError —
+оригинал :607 unguarded-read, порт-док :1494-1498 — в домене
+недостижим, прецедент B241); поштучный разбор — внутри
+Среза 87 (EQUIVALENCE.md).
+
+Дисциплина ног слайса selector: find_best идёт по
+Design A (thin legs) — три SKIP-лямбды (traverse,
+get_identification, is_valid_node) хост поднимает на
+своей таблице фактов (пункт (c) из QUESTIONS.md:467 —
+общий провайдер лямбд; решение закреплено в этой записи),
+видимыми ногами остаются per-site get_parent_node
+(по H6: ×4 при валидном родителе, ×2 при невалидном) плюс
+qsa-счётчики (falsy «» становится 0 без ноги — пин H2);
+get_selection_path едет в INLINE-режиме — кластер
+материализуется внутри порта, а шов-ноги — поштучные
+чтения (get_tag_name, get_id, get_class_list, get_parent_node,
+get_children, css_escape, query_selector_all_count — модель
+B306); Q0606 build — хост-шов reversed-join (name-match-
+артефакт; якорь check_duplicates.rs:636
+— прецедент INTEGRATION.md:126; тих в обоих режимах); FIRE SPEC
+initialize_elements — boxes слушателей ловит шов
+add_event_listener, а хост перезапускает их по fire-
+записям (B159: boxes слушателей горят повторно; сперва
+все mm, после mo; #relatedValueIndex живёт в state-
+ячейке Rc<RefCell<f64>>); update_path_text_field — chain
+witness — шов get_selection тащит за собой реальный
+Q0599-порт и делит ОДНО общее get_selection_path-
+замыкание (U6: суммарно ДВЕ ноги на
+get_selection_path); handle-0-адаптер null-риды ног
+не пишет (get_bounding_rect на нулевом handle — тихий
+None); rAF по host-модели — шов handle_select
+request_animation_frame печатает вызов и тут же
+исполняет box (порт-док :505-507); f64-дисциплина —
+итог идёт через json_f64 (конечное целое становится
+i64-лексикой), ноги — печатью Rust Display (целые без
+«.0», NaN становится «NaN»); bind-шов идёт курсором
+по bind_answers (bind_handle_select вызван дважды —
+M3: объекты РАЗНЫЕ); create_element — так же курсор
+по div_handles; set_state — две формы ног:
+одноаргументная «set_state:{state}» и двуаргументная
+«set_state:{state}:{data}»).
+
+Wire-строительство: ОДИН новый файл — wirings/selector_ops.rs
+(1741 строк; двадцать четыре wire плюс двадцать
+семь локальных хелперов плюс пять type-алиасов — гигиена
+type_complexity). Реэкспорт wirings/mod.rs пополнился
+двадцатью четырьмя имён; use-блок mod.rs пополнился двадцатью
+четырьмя имён (641+24=665); dispatch-армы — двадцать четыре
+(665 named; инкремент +24 diff-сверен). Логи — по локальному
+RefCell на каждый порт. Числитель cp вырос на пятьдесят один
+определение: двадцать четыре wire плюс двадцать семь хелперов
+(счётчик берёт уникальные имена) — 2655+51=2706; замер
+101.92% (2706/2655) — числитель перегнал знаменатель (все
+оригинальные имена покрыты, излишек — хост-хелперы).
+
+Уроки этого батча: (1) fire-записи — JSON null едет как
+Some(Value::Null): mirror .get-модель требует ветки None |
+Some(Null) (первый прогон — паника «the fire_mouseout records
+are an array»; исправлено); (2) E0277 RefMut-индексация —
+binds[*c] плюс *c += 1; (3) три новых clippy-линта
+type_complexity (fire-запись, fire-контекст, хранилище box'ов)
+— пять type-алиасов; (4) алиас BoxStore — лишний «>» от
+третьего уровня инлайн-Box< — баланс угловых скобок сломан;
+пойман парсингом cargo fmt; правка программная (python-счёт) +
+rustc-тест извлечённого блока.
+
+Ячеек — сто три; бин 2068->2171. Целевой прогон —
+2171/2171 match (2/2), 0.48 с; прогоны стабильны. Quick-гейт:
+PASS — baseline 120/192/2 держится (первый проход — три новых
+clippy-линта type_complexity — исправлены алиасами, повторный
+прогон прошёл). Полный сьёт: 11970/0 при 1432 бинах — дельта
+к b113 нулевая (103 трассы — данные, не тест-функции);
+линкер lld не менялся (выбор 2026-12-22 остаётся в силе).
+Очередь без флипов — DONE 1469 против NOT_STARTED 1364;
+регенерация аудитом сдвинула md5 с bf622833 на
+2657a5b6 (сдвиг строк в equivalence/mod.rs и
+wirings/mod.rs плюс новые строки функций selector_ops.rs).
+dispatch-реестр: 665 named-арм.
+
+Кластер ZenBoosts несёт 234 DONE-порта по десяти файлам;
+интеграция закрыла двести два порта слайса (к прежним сто
+семьдесят восемь плюс двадцать четыре порта) плюс артефакт
+Q0606 build (закрыт: хост-шов-замыкание — не порт, wire-
+функции не имеет; очередь не тронута); ячеек — семьсот
+пятьдесят три (прежние шестьсот пятьдесят плюс сто три
+слайса). Остаток — двадцать девять: один editor отложен,
+один менеджер (init — артефакт Q0523); впереди — child 24,
+parent 3.
+
+Якоря оригиналов — по-прежнему в шапке записи; тела
+двадцати четырёх портов прочитаны до начала wire-фазы
+(построчный перечень :55-1757); оракул и в этом слайсе —
+роль чтения. Проба
+b114 — свидетель на стороне JS (103/103 — самопроверка каждой
+ячейки; untraceable-классов — два: clamp NaN-результат и
+get_selection_path TypeError — записаны, НЕ починены; формат
+трассы panic не переносит — прецедент json_f64). Ожидания
+собраны генератором — независимое python-зеркало по всем
+двадцати четырём портам плюс cross-check; расхождение с
+пробой — нулевое (103/103). js_origin едет в каждой из 103
+трасс; сцены написаны вручную (hand-fixture); расхождений —
+ноль (f64-класс покрыт строковой дисциплиной ног — clamp /
+positioner / initialize_elements).
+
+Дальше — INTEGRATION-115: child 24, затем parent 3
+(трассируемый хвост кластера — двадцать семь). Q0511
+onNameTextClick (editor) — отложен по-прежнему: сложный
+Box-callback; Q0523 менеджера — артефакт (выведен из
+работы; очередь не трогали); Q0606 build — артефакт закрыт
+этим слайсом (хост-шов-замыкание). Слой 5 по кластеру —
+NOT_STARTED: editor 5, менеджер 10,
+zap-dissolve 5, zap-overlay 4, zap-bar 3, selector 10 —
+не трогать (цель отдельная); трассируем в порядке,
+который выбрал скаут.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

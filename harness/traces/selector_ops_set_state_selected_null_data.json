@@ -1,0 +1,23 @@
+{
+  "scenario": "selector_ops_set_state_selected_null_data",
+  "port": "selector_ops_set_state",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:142 (Q0576 — setState: the #currentState write FIRST; NO default; the data-IGNORED selecting branch). The Rust port selector_ops.rs set_state (:547).",
+  "facts": {},
+  "call": {
+    "new_state": "selected",
+    "data": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_current_state:selected",
+      "set_selected_element:null",
+      "set_related_value_index:0",
+      "hide_hover_div",
+      "show_selector_component",
+      "update_highlight",
+      "update_path_text_field"
+    ]
+  }
+}

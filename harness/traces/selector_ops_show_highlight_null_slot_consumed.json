@@ -1,0 +1,41 @@
+{
+  "scenario": "selector_ops_show_highlight_null_slot_consumed",
+  "port": "selector_ops_show_highlight",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:260 (Q0584 — showHighlight: the 100-cap (check BEFORE increment); the null slot CONSUMED; LEFT-first). The Rust port selector_ops.rs show_highlight (:786).",
+  "facts": {},
+  "call": {
+    "selection": [
+      0,
+      5
+    ],
+    "container": 61,
+    "shadow": 62,
+    "div_handles": [
+      81
+    ],
+    "rects": {
+      "5": [
+        10,
+        20,
+        30,
+        40
+      ]
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:highlight-container",
+      "set_style_display:61:initial",
+      "get_bounding_rect:5",
+      "create_element:div",
+      "class_list_add:81:highlight",
+      "get_style:81",
+      "assign_style:81:left:5px,top:15px,width:40px,height:50px",
+      "append_child:61:81",
+      "get_element_by_id:highlight-shadow",
+      "set_style_display:62:initial"
+    ]
+  }
+}

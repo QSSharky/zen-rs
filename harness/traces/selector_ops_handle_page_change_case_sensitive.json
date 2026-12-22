@@ -1,0 +1,14 @@
+{
+  "scenario": "selector_ops_handle_page_change_case_sensitive",
+  "port": "selector_ops_handle_page_change",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:482 (Q0595 — handlePageChange: the strict !== «selected» guard + the two trailing legs). The Rust port selector_ops.rs handle_page_change (:235).",
+  "facts": {},
+  "call": {
+    "current_state": "Selected"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

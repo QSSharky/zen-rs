@@ -1,0 +1,16 @@
+{
+  "scenario": "selector_ops_hide_hover_div_typical",
+  "port": "selector_ops_hide_hover_div",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:346 (Q0588 — hideHoverDiv: the «none» display literal). The Rust port selector_ops.rs hide_hover_div (:118).",
+  "facts": {},
+  "call": {
+    "hover_div": 41
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_style_display:41:none"
+    ]
+  }
+}

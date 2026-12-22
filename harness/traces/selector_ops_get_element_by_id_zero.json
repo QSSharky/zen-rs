@@ -1,0 +1,17 @@
+{
+  "scenario": "selector_ops_get_element_by_id_zero",
+  "port": "selector_ops_get_element_by_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:176-178 (Q0578 — getElementById: the content-root hop; the answer VERBATIM (no ??)). The Rust port selector_ops.rs get_element_by_id (:215).",
+  "facts": {},
+  "call": {
+    "id": "zero-handle",
+    "answer": 0
+  },
+  "expected": {
+    "result": 0,
+    "legs": [
+      "root_get_element_by_id:zero-handle"
+    ]
+  }
+}

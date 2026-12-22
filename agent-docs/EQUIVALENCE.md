@@ -4246,6 +4246,124 @@ compose-порт (unzap) несут НОЛИ внутренних ног от co
 VERBATIM-литералы плюс поэлементные значения плюс тернарный
 l10n подсказки); порядок записи состояния едет в доках.
 
+## Срез 87 (INTEGRATION-114): ZenBoosts-кластер слайс 3 — семья selector (Q0574 initialize + Q0575 initializeElements + Q0576 setState + Q0578 getElementById + Q0581 handleSelect + Q0582 cancelSelect + Q0583 updateHighlight + Q0584 showHighlight + Q0585 removeHighlight + Q0586 updatePathTextField + Q0588 hideHoverDiv + Q0589 showHoverDiv + Q0590 resetHoverDiv + Q0591 hideSelectorComponent + Q0592 showSelectorComponent + Q0593 setSelectorComponentPosition + Q0594 handleEvent + Q0595 handlePageChange + Q0596 handleMouseMove + Q0597 handleClick + Q0598 clamp + Q0599 getSelection + Q0600 getSelectionPath + Q0606 build + Q0607 findBestExactSelector)
+
+Продолжение ZenBoosts-кластера (решение скаута b113) — семья
+ZenSelectorComponent: двадцать четыре Rust-порта плюс артефакт
+Q0606 build; единицы совпадают (25 Q-записей против 24 портов плюс
+один name-match-артефакт). Источник — ZenSelectorComponent.sys.mjs
+(795 строк; класс ZenSelectorComponent; якоря — STATES :23-26,
+initialize :73, initializeElements :89, getElementById :176-178,
+setState :142, handleSelect :221, cancelSelect :243-245,
+updateHighlight :250-253, showHighlight :260, removeHighlight :296,
+updatePathTextField :309, hideHoverDiv :346, showHoverDiv :353,
+resetHoverDiv :360, hideSelectorComponent :372, showSelectorComponent
+:379, setSelectorComponentPosition :388, handleEvent :440,
+handlePageChange :482, handleMouseMove :497, handleClick :534,
+clamp :566-568, getSelection :577, getSelectionPath :598-794
+(isValidNode :604-609, nthChild :615-631, getIdentification :634-644,
+traverse :647-669, findBestExactSelector :676/:691-707, head
+guard :733-735, switch :736-793, разделители :657/:667/:692/
+:754/:762/:784, wildcard :783));
+Rust — src/zen/boosts/selector_ops.rs (1757 строк). Пропуски —
+NOT_STARTED (слой 5, не трогать): Q0577 content, Q0579 markup,
+Q0580 fragment, Q0587 tearDown, Q0601 cssescape, Q0602 isValidNode,
+Q0603 nthChild, Q0604 getIdentification, Q0605 traverse, Q0608
+forEach (lambda-кластер §8 — B258-решение). Ячеек — сто три.
+
+Домен selector (103 ячейки): clamp x5 (выше max, ниже min, граница
+равенства, дегенерат MAX wins, внутри); cancel_select x1 (константа
+«selecting»); update_highlight x2 (типичный, пустой); hide_hover_div
+x1 + show_hover_div x1 (квирк-литерал «initial»); reset_hover_div
+x1 (квартет «0px»); hide_selector_component x1 + show_selector_component
+x1 («hidden»/«visible»); get_element_by_id x3 (ответ, null, Some(0)
+VERBATIM); handle_page_change x3 (selected, selecting, case-
+sensitivity); initialize x2 (гард тихий, полный путь); remove_highlight
+x1 (пять ног); get_selection x4 (пустый путь, null, типичный, «0»
+TRUTHY); update_path_text_field x4 (пустый, null, обрезка 64, типичный
+— chain-witness двойного вызова); handle_select x4 (типичный, null,
+пустый, «0» TRUTHY — rAF host model); set_state x4 (selected с data,
+selected без data, selecting data-ignored, третий state — только
+запись); handle_click x7 (identity documentElement/body, contains
+false, guard2 state, guard2 zen, immediate, fallback); handle_mouse_move
+x5 (identity тихий, zen stale-geometry, null-target, nonzen
+selecting/nonselecting); show_highlight x5 (типичный, cap 101,
+пустой, missing-rect, null-слот поглощён); handle_event x10 (click
+nonzen/zen, mousemove, scroll, resize, unknown tail, closest null
+→ пустой id, contextmenu/pointerdown skip-prevent, prevent false);
+positioner x4 (типичный, safe-top wins, origin nonzero, дегенерат
+MAX wins); initialize_elements x6 (регистрация, mousemove типичный/
+unchanged-тихий/degenerate-NaN, mouseout unconditional, shared-state
+два fire); find_best x7 (типичный, zero-element, invalid-parent H3,
+climb U8b, nthchild-zero-quirk, body-element H2, parent-wins);
+get_selection_path x21 (case 1-7 валидный/невалидный родитель,
+default find_best, unknown index default, head-guards body/html/
+zero, css-escape id/class, u6a last-child).
+
+Не-трассируемые классы (два — доки, не трассы: формат трассы
+panic/NaN не выражает — прецеденты json_f64 и B241): (1) clamp
+NaN-результат (JS Math.min/max ПРОПАГИРУЮТ NaN, Rust f64::min/max
+ИГНОРИРУЮТ — дивергенция порта записана, НЕ починена); (2)
+get_selection_path tagName-undefined TypeError (оригинал :607
+unguarded-read — порт-док :1494-1498; в домене недостижим —
+host-контракт гарантирует tagName). mousemove-дегенерат
+initialize_elements ТРЕЙСУЕМ (NaN в СТРОКОВЫХ ногах «NaN%»/«NaN» —
+пин M6; факты конечны).
+
+Записанные квирки (не починены): handle-0 = falsy/null; guard1
+handle_click || short-circuit (identity НЕ зовёт contains);
+handle_mouse_move zen-нога НЕ пишет lastOverElement (stale M4),
+write+show ДО guard2 (M6), padding-5 TOP-first (M7) против LEFT-
+first show_highlight; show_highlight counter++ ДО null-skip, cap
+100 (check ДО increment), get_bounding_rect зовётся ДАЖЕ для
+handle 0 (silent-адаптер ноги НЕ пишет); set_state data
+игнорируется в SELECTING-ветке, третий state — только запись;
+handle_select rAF: set_state(selecting, None) unconditional +
+cssPath falsy-guard только для on_select («0» TRUTHY); handle_event
+stop rides OUTSIDE inner if, scroll/resize → page-change + return,
+closest null → «» и includes(«») вычисляется; initialize_elements
+bind x2 РАЗНЫХ объектов (M3), mousemove e.TARGET / mouseout
+e.currentTarget (M7), clamp min-INSIDE/max-OUTSIDE (M5), guard
+сравнивает WRITTEN value (M9, NaN!=NaN TRUE); find_best built «»
+FALSY → 0 без query (H2), !has-guard коллизия длины (H4), leading
+« > » (H5), INVALID parent → пустой массив (H3), строгий < (H8);
+get_selection_path default falls-through к case 0, case 1/5/6 null
+при invalid parent (per-site x2), case 3 parent-ident spec 2,
+case 6 ведёт «*», nthChild 0===0 → «:last-child» (U6a), specifity
+short-circuit (U7), climb CONST tempBuild (U8b), leading-separator
+(U9b); clamp degenerate min>max → MAX wins (P4c);
+update_path_text_field 64 constant chars().take (ASCII/BMP-домен),
+falsy path → silent (U3); get_selection getPath ДО query (G6);
+positioner bounds rect ONCE (P8), distance=8/padding=10, assign
+TOP-first, transformOrigin ОТДЕЛЬНАЯ запись (P9b); initialize
+guard silent, mark_initialized LAST, возврат Some(content);
+get_element_by_id id VERBATIM, ответ VERBATIM включая Some(0)
+(E2); handle_page_change строгий !== «selected» (case-sensitive).
+
+Соглашения wire-фазы: Design A (thin legs) для find_best — SKIP-
+лямбды (traverse/get_identification/is_valid_node) хост-
+материализованы на FACT-ТАБЛИЦЕ (QUESTIONS.md:467 вариант (c) —
+общий lambda-provider; решение записано в entry B114), видимые
+ноги = per-site get_parent_node (H6 call-count mirror) + qsa-
+счётчики (falsy «» → 0 БЕЗ ноги); get_selection_path — INLINE-
+режим (порт материализует кластер сам; шов-ноги per-site reads
+get_tag_name/get_id/get_class_list/get_parent_node/get_children/
+css_escape/query_selector_all_count); Q0606 build — хост-шов
+reversed-join (name-match-артефакт, якорь check_duplicates.rs:636
+— документирован в entry); FIRE SPEC initialize_elements — box'ы
+ловятся швом add_event_listener и fire'ятся хостом по fire-
+записям (B159 персистентность — box'ы fire'ятся ПОВТОРНО; mm
+ПЕРВЫЕ, затем mo; #relatedValueIndex — state-ячейка Rc<RefCell>);
+update_path_text_field — CHAIN-WITNESS: шов get_selection вайрит
+РЕАЛЬНЫЙ Q0599-порт с ОДНОЙ общей get_selection_path closure
+(U6 — ДВЕ ноги get_selection_path в witness); handle-0 адаптер —
+null-риды ног НЕ пишут (тихий Some/None); rAF host model (закрытие
+печатает «request_animation_frame» и НЕМЕДЛЕННО исполняет box);
+f64-дисциплина — результат через json_f64 (конечный целой → i64
+lexical), ноги через Rust Display (целые без «.0»); bind-шов —
+cursor по bind_answers (x2 bind_handle_select — РАЗНЫЕ объекты);
+create_element — cursor по div_handles.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -5598,6 +5716,109 @@ l10n подсказки); порядок записи состояния еде�
 | sections_spaces_updated_full_renaming | spaces_section_updated | hand-fixture | match |
 | sections_spaces_updated_input_null | spaces_section_updated | hand-fixture | match |
 | sections_spaces_updated_renaming_not_changed | spaces_section_updated | hand-fixture | match |
+| selector_ops_cancel_select_typical | selector_ops_cancel_select | hand-fixture | match |
+| selector_ops_clamp_above_max | selector_ops_clamp | hand-fixture | match |
+| selector_ops_clamp_below_min | selector_ops_clamp | hand-fixture | match |
+| selector_ops_clamp_boundary_equal | selector_ops_clamp | hand-fixture | match |
+| selector_ops_clamp_degenerate_max_wins | selector_ops_clamp | hand-fixture | match |
+| selector_ops_clamp_inside | selector_ops_clamp | hand-fixture | match |
+| selector_ops_find_best_body_element_h2 | selector_ops_find_best_exact_selector | hand-fixture | match |
+| selector_ops_find_best_climb_u8b | selector_ops_find_best_exact_selector | hand-fixture | match |
+| selector_ops_find_best_invalid_parent_h3 | selector_ops_find_best_exact_selector | hand-fixture | match |
+| selector_ops_find_best_nthchild_zero_quirk | selector_ops_find_best_exact_selector | hand-fixture | match |
+| selector_ops_find_best_parent_wins | selector_ops_find_best_exact_selector | hand-fixture | match |
+| selector_ops_find_best_typical | selector_ops_find_best_exact_selector | hand-fixture | match |
+| selector_ops_find_best_zero_element | selector_ops_find_best_exact_selector | hand-fixture | match |
+| selector_ops_get_element_by_id_answer | selector_ops_get_element_by_id | hand-fixture | match |
+| selector_ops_get_element_by_id_null | selector_ops_get_element_by_id | hand-fixture | match |
+| selector_ops_get_element_by_id_zero | selector_ops_get_element_by_id | hand-fixture | match |
+| selector_ops_get_selection_empty_path | selector_ops_get_selection | hand-fixture | match |
+| selector_ops_get_selection_null_path | selector_ops_get_selection | hand-fixture | match |
+| selector_ops_get_selection_path_case1_invalid_parent_null | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case1_traverse_parent | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case2_invalid_parent | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case2_valid_parent | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case3_parent_specifity2 | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case4_span | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case4_type_only | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case5_invalid_parent_null | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case5_valid_parent | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case6_invalid_parent_null | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case6_wildcard | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case7_span | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_case7_specifity1 | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_class_css_escape | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_default_find_best | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_head_guard_body | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_head_guard_html | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_head_guard_zero | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_id_css_escape | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_u6a_last_child | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_path_unknown_index_default | selector_ops_get_selection_path | hand-fixture | match |
+| selector_ops_get_selection_typical | selector_ops_get_selection | hand-fixture | match |
+| selector_ops_get_selection_zero_truthy | selector_ops_get_selection | hand-fixture | match |
+| selector_ops_handle_click_body_identity | selector_ops_handle_click | hand-fixture | match |
+| selector_ops_handle_click_contains_false | selector_ops_handle_click | hand-fixture | match |
+| selector_ops_handle_click_document_element_identity | selector_ops_handle_click | hand-fixture | match |
+| selector_ops_handle_click_fallback_set_state | selector_ops_handle_click | hand-fixture | match |
+| selector_ops_handle_click_guard2_state | selector_ops_handle_click | hand-fixture | match |
+| selector_ops_handle_click_guard2_zen | selector_ops_handle_click | hand-fixture | match |
+| selector_ops_handle_click_immediate | selector_ops_handle_click | hand-fixture | match |
+| selector_ops_handle_event_click_nonzen | selector_ops_handle_event | hand-fixture | match |
+| selector_ops_handle_event_click_zen_passthrough | selector_ops_handle_event | hand-fixture | match |
+| selector_ops_handle_event_closest_null_empty_id | selector_ops_handle_event | hand-fixture | match |
+| selector_ops_handle_event_contextmenu_skip_prevent | selector_ops_handle_event | hand-fixture | match |
+| selector_ops_handle_event_no_closest | selector_ops_handle_event | hand-fixture | match |
+| selector_ops_handle_event_pointerdown_skip_prevent | selector_ops_handle_event | hand-fixture | match |
+| selector_ops_handle_event_prevent_false_no_tail | selector_ops_handle_event | hand-fixture | match |
+| selector_ops_handle_event_resize | selector_ops_handle_event | hand-fixture | match |
+| selector_ops_handle_event_scroll | selector_ops_handle_event | hand-fixture | match |
+| selector_ops_handle_event_unknown_type_tail | selector_ops_handle_event | hand-fixture | match |
+| selector_ops_handle_mouse_move_identity_silent | selector_ops_handle_mouse_move | hand-fixture | match |
+| selector_ops_handle_mouse_move_nonzen_nonselecting | selector_ops_handle_mouse_move | hand-fixture | match |
+| selector_ops_handle_mouse_move_nonzen_selecting | selector_ops_handle_mouse_move | hand-fixture | match |
+| selector_ops_handle_mouse_move_null_target | selector_ops_handle_mouse_move | hand-fixture | match |
+| selector_ops_handle_mouse_move_zen_stale_geometry | selector_ops_handle_mouse_move | hand-fixture | match |
+| selector_ops_handle_page_change_case_sensitive | selector_ops_handle_page_change | hand-fixture | match |
+| selector_ops_handle_page_change_selected | selector_ops_handle_page_change | hand-fixture | match |
+| selector_ops_handle_page_change_selecting | selector_ops_handle_page_change | hand-fixture | match |
+| selector_ops_handle_select_empty_path | selector_ops_handle_select | hand-fixture | match |
+| selector_ops_handle_select_null_path | selector_ops_handle_select | hand-fixture | match |
+| selector_ops_handle_select_typical | selector_ops_handle_select | hand-fixture | match |
+| selector_ops_handle_select_zero_truthy | selector_ops_handle_select | hand-fixture | match |
+| selector_ops_hide_hover_div_typical | selector_ops_hide_hover_div | hand-fixture | match |
+| selector_ops_hide_selector_component_typical | selector_ops_hide_selector_component | hand-fixture | match |
+| selector_ops_initialize_elements_mousemove_degenerate_nan | selector_ops_initialize_elements | hand-fixture | match |
+| selector_ops_initialize_elements_mousemove_typical | selector_ops_initialize_elements | hand-fixture | match |
+| selector_ops_initialize_elements_mousemove_unchanged_silent | selector_ops_initialize_elements | hand-fixture | match |
+| selector_ops_initialize_elements_mouseout_unconditional | selector_ops_initialize_elements | hand-fixture | match |
+| selector_ops_initialize_elements_registration | selector_ops_initialize_elements | hand-fixture | match |
+| selector_ops_initialize_elements_shared_state_two_fires | selector_ops_initialize_elements | hand-fixture | match |
+| selector_ops_initialize_full | selector_ops_initialize | hand-fixture | match |
+| selector_ops_initialize_guard | selector_ops_initialize | hand-fixture | match |
+| selector_ops_remove_highlight_typical | selector_ops_remove_highlight | hand-fixture | match |
+| selector_ops_reset_hover_div_typical | selector_ops_reset_hover_div | hand-fixture | match |
+| selector_ops_set_selector_component_position_degenerate_max | selector_ops_set_selector_component_position | hand-fixture | match |
+| selector_ops_set_selector_component_position_origin_nonzero | selector_ops_set_selector_component_position | hand-fixture | match |
+| selector_ops_set_selector_component_position_safe_top_wins | selector_ops_set_selector_component_position | hand-fixture | match |
+| selector_ops_set_selector_component_position_typical | selector_ops_set_selector_component_position | hand-fixture | match |
+| selector_ops_set_state_selected_null_data | selector_ops_set_state | hand-fixture | match |
+| selector_ops_set_state_selected_with_data | selector_ops_set_state | hand-fixture | match |
+| selector_ops_set_state_selecting_data_ignored | selector_ops_set_state | hand-fixture | match |
+| selector_ops_set_state_third_state_write_only | selector_ops_set_state | hand-fixture | match |
+| selector_ops_show_highlight_cap_101 | selector_ops_show_highlight | hand-fixture | match |
+| selector_ops_show_highlight_empty_selection | selector_ops_show_highlight | hand-fixture | match |
+| selector_ops_show_highlight_missing_rect_nonzero | selector_ops_show_highlight | hand-fixture | match |
+| selector_ops_show_highlight_null_slot_consumed | selector_ops_show_highlight | hand-fixture | match |
+| selector_ops_show_highlight_typical | selector_ops_show_highlight | hand-fixture | match |
+| selector_ops_show_hover_div_typical | selector_ops_show_hover_div | hand-fixture | match |
+| selector_ops_show_selector_component_typical | selector_ops_show_selector_component | hand-fixture | match |
+| selector_ops_update_highlight_empty | selector_ops_update_highlight | hand-fixture | match |
+| selector_ops_update_highlight_typical | selector_ops_update_highlight | hand-fixture | match |
+| selector_ops_update_path_text_field_empty_path | selector_ops_update_path_text_field | hand-fixture | match |
+| selector_ops_update_path_text_field_null_path | selector_ops_update_path_text_field | hand-fixture | match |
+| selector_ops_update_path_text_field_truncation | selector_ops_update_path_text_field | hand-fixture | match |
+| selector_ops_update_path_text_field_typical | selector_ops_update_path_text_field | hand-fixture | match |
 | share_dialog_boost_data_empty_name | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_data_full | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_info_normal | share_dialog_on_boost_info_button_pressed | hand-fixture | match |
@@ -6317,4 +6538,4 @@ l10n подсказки); порядок записи состояния еде�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2068; divergence 0; unsupported 0; total 2068
+summary: match 2171; divergence 0; unsupported 0; total 2171

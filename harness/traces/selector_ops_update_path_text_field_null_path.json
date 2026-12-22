@@ -1,0 +1,23 @@
+{
+  "scenario": "selector_ops_update_path_text_field_null_path",
+  "port": "selector_ops_update_path_text_field",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:309 (Q0586 — updatePathTextField: the DOUBLE-CALL get_selection_path quirk + the 64-char truncation). The Rust port selector_ops.rs update_path_text_field (:414).",
+  "facts": {},
+  "call": {
+    "path_answer": null,
+    "query_answer": [
+      5,
+      7
+    ],
+    "preview_handle": 71
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_selection",
+      "get_selection_path",
+      "get_selection_path"
+    ]
+  }
+}

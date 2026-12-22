@@ -1,0 +1,16 @@
+{
+  "scenario": "selector_ops_clamp_below_min",
+  "port": "selector_ops_clamp",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenSelectorComponent.sys.mjs:566-568 (Q0598 — clamp: the pure js_min(js_max) trio; the degenerate min>max resolves to MAX). The Rust port selector_ops.rs clamp (:62).",
+  "facts": {},
+  "call": {
+    "x": 5,
+    "min": 10,
+    "max": 100
+  },
+  "expected": {
+    "result": 10,
+    "legs": []
+  }
+}
