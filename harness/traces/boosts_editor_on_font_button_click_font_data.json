@@ -1,0 +1,17 @@
+{
+  "scenario": "boosts_editor_on_font_button_click_font_data",
+  "port": "boosts_editor_on_font_button_click",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1403-1406 (Q0505 — onFontButtonClick: the ?? empty-string coercion (the ABSENT attribute — the empty string); the delegate leg carries the font. The Rust port editor_ops.rs on_font_button_click (:163-170) mirrors the body.",
+  "facts": {},
+  "call": {
+    "font_data": "Arial"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_font_data",
+      "on_font_change:Arial"
+    ]
+  }
+}

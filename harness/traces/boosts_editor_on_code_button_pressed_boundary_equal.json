@@ -1,0 +1,36 @@
+{
+  "scenario": "boosts_editor_on_code_button_pressed_boundary_equal",
+  "port": "boosts_editor_on_code_button_pressed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:519-547 (Q0467 — onCodeButtonPressed: the offset arithmetic; the STRICT < alignment (the equality boundary — NOT aligned); the loose-== guard against «code» (null AND the empty string pass); the rAF body (the CODE width; the MINUS move; the display legs INSIDE the body — the MIRROR contrast). The Rust port editor_ops.rs on_code_button_pressed (:1981-2039) mirrors the body.",
+  "facts": {},
+  "call": {
+    "code_editor_width": 700,
+    "boost_editor_width": 400,
+    "opener_screen_x": 0,
+    "opener_outer_width": 1200,
+    "editor_screen_x": 600,
+    "editor_screen_y": 50,
+    "editor_outer_height": 900,
+    "editor_attribute": null,
+    "elements": {
+      "zenBoostWindow": 61,
+      "zen-boost-editor-root": 62,
+      "zen-boost-code-editor-root": 63
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zenBoostWindow",
+      "get_attribute:61:editor",
+      "set_attribute:61:editor:code",
+      "request_animation_frame",
+      "resize_to:700:900",
+      "get_element_by_id:zen-boost-editor-root",
+      "set_style_display:62:none",
+      "get_element_by_id:zen-boost-code-editor-root",
+      "set_style_display:63:initial"
+    ]
+  }
+}

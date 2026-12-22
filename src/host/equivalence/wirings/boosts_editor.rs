@@ -66,20 +66,23 @@
 use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::boosts::editor_ops::{
     add_picker_observer, append_code, common_fonts, delete_boost, disable_all_pickers,
-    handle_close, init_arc_svg, init_color_picker, insert_code, is_dark_mode,
-    kill_other_editor_instances, linked_browser, load_boost, on_boost_case_pressed,
-    on_boost_size_pressed, on_close_pressed, on_code_editor_change, on_color_option_change,
-    on_focus_button_pressed, on_inspector_button_pressed, on_load_boost_click, on_mouse_down,
-    on_mouse_move, on_mouse_up, on_picker_button_pressed, on_picker_picked_callback,
-    on_save_boost_click, on_share_boost_pressed, on_theme_picker_click, on_toggle_disable,
-    on_toggle_invert, on_update_code_button_visual, on_update_picker_button_visual,
-    on_update_picker_observer, on_update_zap_button_visual, on_update_zap_value,
-    on_zap_button_pressed, open_advanced_color_options, remove_picker_observer, reset_boost,
-    resolve_font_slot, save_boost, set_dot_pos, set_secondary_dot_pos, shuffle_boost, to_xy,
-    uninit_color_picker, update_all_visuals, update_arc_fill, update_button_toggle_visuals,
-    update_case_button_visuals, update_circle_radius, update_color_control_slider_visuals,
-    update_color_scheme, update_current_boost, update_dot, update_size_button_visuals,
-    zen_boosts_parent, OpenerThemePicker,
+    fetch_font_list, handle_close, init_arc_svg, init_color_picker, init_fonts, insert_code,
+    is_dark_mode, kill_other_editor_instances, linked_browser, load_boost, observe,
+    on_boost_case_pressed, on_boost_size_pressed, on_close_pressed, on_code_back_button_pressed,
+    on_code_button_pressed, on_code_editor_change, on_color_option_change, on_focus_button_pressed,
+    on_font_button_click, on_font_change, on_font_dropdown_select, on_inspector_button_pressed,
+    on_load_boost_click, on_mouse_down, on_mouse_move, on_mouse_up, on_picker_button_pressed,
+    on_picker_picked_callback, on_save_boost_click, on_share_boost_pressed, on_theme_picker_click,
+    on_toggle_disable, on_toggle_invert, on_update_code_button_visual,
+    on_update_picker_button_visual, on_update_picker_observer, on_update_zap_button_visual,
+    on_update_zap_value, on_zap_button_pressed, open_advanced_color_options,
+    remove_picker_observer, reset_boost, resolve_font_slot, save_boost, set_dot_pos,
+    set_secondary_dot_pos, shuffle_boost, to_xy, uninit, uninit_color_picker, update_all_visuals,
+    update_arc_fill, update_button_toggle_visuals, update_case_button_visuals,
+    update_circle_radius, update_color_control_slider_visuals, update_color_scheme,
+    update_current_boost, update_dot, update_font_button_visuals, update_size_button_visuals,
+    window_import_animation, zen_boosts_parent, FontClickEvent, ImportAnimKeyframes,
+    OpenerThemePicker,
 };
 use crate::zen::boosts::manager_ops::get_empty_boost_entry;
 use serde_json::Value;
@@ -2271,6 +2274,721 @@ pub(in crate::host::equivalence) fn wire_boosts_editor_update_all_visuals(
     ]);
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --- the editor remainder slice (INTEGRATION-106 — 11 wires:
+// --- Q0453 uninit + Q0456 observe + the font cluster + the
+// --- code-button pair + Q0516 windowImportAnimation; Q0511
+// --- onNameTextClick stays DEFERRED — the boxed popupshown
+// --- callback, the pointer record).
+
+thread_local! {
+    /// The on_code_button_pressed leg log — the 'static seams
+    /// (get_element_by_id / resize_to / move_to / set_style_display)
+    /// forbid reference capture — the thread-scoped cell rides it
+    /// (the library_sections DL_ACT_LOG precedent).
+    static BE_CODEBTN_LOG: std::cell::RefCell<Vec<String>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+    /// The on_code_back_button_pressed leg log — the same
+    /// boxed-seam shape (resize_to / move_to carry 'static).
+    static BE_CODEBACK_LOG: std::cell::RefCell<Vec<String>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+    /// The window_import_animation leg log — the 'static seams
+    /// (remove_element / append_child / animate /
+    /// on_animations_finished) ride the thread-scoped cell.
+    static BE_ANIM_LOG: std::cell::RefCell<Vec<String>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The Q0453 uninit wiring — the TWO DONE sisters FIRST in source
+/// order (the chain-witness legs); then the SIX OBSERVERS topics
+/// in the port-side const order (the legs witness the TWO-argument
+/// FFI call-shape per topic — the self-handle rides ALL 6).
+pub(in crate::host::equivalence) fn wire_boosts_editor_uninit(spec: &TraceSpec) -> Verdict {
+    let self_handle: u64 = serde_json::from_value(spec.call["self_handle"].clone())
+        .expect("the uninit trace carries the self handle");
+    let legs = RefCell::new(Vec::<String>::new());
+    uninit(
+        self_handle,
+        || legs.borrow_mut().push("uninit_color_picker".to_string()),
+        || legs.borrow_mut().push("remove_picker_observer".to_string()),
+        |handle, topic| {
+            legs.borrow_mut()
+                .push(format!("remove_observer:{handle}:{topic}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0456 observe wiring — the topic dispatcher; the branches
+/// ride the JS delegate names (the ABSENT data «null»); the
+/// zap-list-update arm carries the WRITE signal (the result bool).
+pub(in crate::host::equivalence) fn wire_boosts_editor_observe(spec: &TraceSpec) -> Verdict {
+    let subject: u64 = serde_json::from_value(spec.call["subject"].clone())
+        .expect("the observe trace carries the subject handle");
+    let topic: String = serde_json::from_value(spec.call["topic"].clone())
+        .expect("the observe trace carries the topic");
+    let data: Option<String> = serde_json::from_value(spec.call["data"].clone())
+        .expect("the observe trace carries the data fact");
+    let legs = RefCell::new(Vec::<String>::new());
+    let made = observe(
+        subject,
+        &topic,
+        data.as_deref(),
+        || {
+            legs.borrow_mut()
+                .push("on_update_zap_button_visual".to_string())
+        },
+        |branch_data| {
+            let seg = branch_data.unwrap_or("null");
+            legs.borrow_mut()
+                .push("on_update_picker_button_visual".to_string());
+            legs.borrow_mut()
+                .push(format!("on_update_picker_observer:{seg}"));
+        },
+        |branch_data| {
+            let seg = branch_data.unwrap_or("null");
+            legs.borrow_mut()
+                .push(format!("on_picker_picked_callback:{seg}"));
+        },
+        || legs.borrow_mut().push("on_update_zap_value".to_string()),
+        || legs.borrow_mut().push("close_editor_window".to_string()),
+        || legs.borrow_mut().push("update_color_scheme".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Bool(made)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0465 initFonts wiring — the delegate seams ride the JS
+/// names (the common_fonts data TRUNCATED by the trace slot_count
+/// — the cell-lightness modeling choice; the real table is TWENTY
+/// slots); the create_element handles ride the counter-indexed
+/// call list; the resolve seam answers from the call list (the
+/// None coerces «undefined» port-side).
+pub(in crate::host::equivalence) fn wire_boosts_editor_init_fonts(spec: &TraceSpec) -> Verdict {
+    let slot_count: usize = serde_json::from_value(spec.call["slot_count"].clone())
+        .expect("the init-fonts trace carries the slot count");
+    let fonts: Vec<String> = serde_json::from_value(spec.call["fonts"].clone())
+        .expect("the init-fonts trace carries the font list");
+    let resolved_fonts: Vec<Option<String>> =
+        serde_json::from_value(spec.call["resolved_fonts"].clone())
+            .expect("the init-fonts trace carries the resolved-fonts list");
+    let custom_fonts_pref: bool = serde_json::from_value(spec.call["custom_fonts_pref"].clone())
+        .expect("the init-fonts trace carries the pref answer");
+    let created_handles: Vec<u64> = serde_json::from_value(spec.call["created_handles"].clone())
+        .expect("the init-fonts trace carries the created-handles list");
+    let elements: std::collections::BTreeMap<String, u64> =
+        serde_json::from_value(spec.call["elements"].clone())
+            .expect("the init-fonts trace carries the element map");
+    let query_answer: u64 = serde_json::from_value(spec.call["query_answer"].clone())
+        .expect("the init-fonts trace carries the query answer");
+    let grid = *elements
+        .get("zen-boost-font-grid")
+        .expect("the element map covers the font grid");
+    let select = *elements
+        .get("zen-boost-font-select")
+        .expect("the element map covers the font select");
+    let toolbar = *elements
+        .get("zen-boost-font-toolbar")
+        .expect("the element map covers the font toolbar");
+    let legs = RefCell::new(Vec::<String>::new());
+    let create_index = RefCell::new(0usize);
+    let resolve_index = RefCell::new(0usize);
+    init_fonts(
+        || {
+            legs.borrow_mut().push("common_fonts".to_string());
+            common_fonts().into_iter().take(slot_count).collect()
+        },
+        || {
+            legs.borrow_mut().push("fetch_font_list".to_string());
+            fonts.clone()
+        },
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            match id {
+                "zen-boost-font-grid" => grid,
+                "zen-boost-font-select" => select,
+                "zen-boost-font-toolbar" => toolbar,
+                _ => 0,
+            }
+        },
+        |tag| {
+            legs.borrow_mut().push(format!("create_element:{tag}"));
+            let idx = *create_index.borrow();
+            let handle = *created_handles
+                .get(idx)
+                .expect("the created-handles list covers every create_element call");
+            create_index.replace(idx + 1);
+            handle
+        },
+        |handle, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{handle}:{attr}:{value}"));
+        },
+        |handle, first, second| {
+            legs.borrow_mut()
+                .push(format!("add_class:{handle}:{first}:{second}"));
+        },
+        |handle, family| {
+            legs.borrow_mut()
+                .push(format!("set_style_font_family:{handle}:{family}"));
+        },
+        |handle, html| {
+            legs.borrow_mut()
+                .push(format!("set_inner_html:{handle}:{html}"));
+        },
+        |handle, title| {
+            legs.borrow_mut()
+                .push(format!("set_title:{handle}:{title}"));
+        },
+        |handle, event| {
+            legs.borrow_mut()
+                .push(format!("add_event_listener:{handle}:{event}"));
+        },
+        |parent, child| {
+            legs.borrow_mut()
+                .push(format!("append_child:{parent}:{child}"));
+        },
+        |key, default| {
+            legs.borrow_mut()
+                .push(format!("get_bool_pref:{key}:{default}"));
+            custom_fonts_pref
+        },
+        |handle, hidden| {
+            legs.borrow_mut()
+                .push(format!("set_hidden:{handle}:{hidden}"));
+        },
+        |selector| {
+            legs.borrow_mut().push(format!("query_selector:{selector}"));
+            query_answer
+        },
+        |handle, value| {
+            legs.borrow_mut()
+                .push(format!("set_value:{handle}:{value}"));
+        },
+        |handle, label| {
+            legs.borrow_mut()
+                .push(format!("set_label:{handle}:{label}"));
+        },
+        |_slot, _fonts| {
+            legs.borrow_mut().push("resolve_font_slot".to_string());
+            let idx = *resolve_index.borrow();
+            let resolved = resolved_fonts
+                .get(idx)
+                .expect("the resolved-fonts list covers every slot iteration")
+                .clone();
+            resolve_index.replace(idx + 1);
+            resolved
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0466 fetchFontList wiring — the contract id literal rides
+/// the port side (the leg witnesses it — the semicolon + the
+/// trailing 1); the resolved list forwards from the call fact.
+pub(in crate::host::equivalence) fn wire_boosts_editor_fetch_font_list(
+    spec: &TraceSpec,
+) -> Verdict {
+    let enumerator_handle: u64 = serde_json::from_value(spec.call["enumerator_handle"].clone())
+        .expect("the fetch-font-list trace carries the enumerator handle");
+    let fonts: Vec<String> = serde_json::from_value(spec.call["fonts"].clone())
+        .expect("the fetch-font-list trace carries the font list");
+    let legs = RefCell::new(Vec::<String>::new());
+    let actual = fetch_font_list(
+        |id| {
+            legs.borrow_mut().push(format!("create_enumerator:{id}"));
+            enumerator_handle
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("enumerate_fonts:{handle}"));
+            fonts.clone()
+        },
+    );
+    let observed = legs.borrow().clone();
+    let actual_value = serde_json::to_value(actual).expect("the font list serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual_value),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0467 onCodeButtonPressed wiring — the rAF body executes
+/// SYNCHRONOUSLY (the harness order-witness — the C5 precedent);
+/// the 'static seams ride the thread-scoped log cell (the
+/// library_sections DL_ACT_LOG precedent — reference capture is
+/// forbidden by the 'static bounds).
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_code_button_pressed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let code_editor_width: f64 = serde_json::from_value(spec.call["code_editor_width"].clone())
+        .expect("the code-button trace carries the code width");
+    let boost_editor_width: f64 = serde_json::from_value(spec.call["boost_editor_width"].clone())
+        .expect("the code-button trace carries the boost width");
+    let opener_screen_x: f64 = serde_json::from_value(spec.call["opener_screen_x"].clone())
+        .expect("the code-button trace carries the opener screen X");
+    let opener_outer_width: f64 = serde_json::from_value(spec.call["opener_outer_width"].clone())
+        .expect("the code-button trace carries the opener outer width");
+    let editor_screen_x: f64 = serde_json::from_value(spec.call["editor_screen_x"].clone())
+        .expect("the code-button trace carries the editor screen X");
+    let editor_screen_y: f64 = serde_json::from_value(spec.call["editor_screen_y"].clone())
+        .expect("the code-button trace carries the editor screen Y");
+    let editor_outer_height: f64 = serde_json::from_value(spec.call["editor_outer_height"].clone())
+        .expect("the code-button trace carries the editor outer height");
+    let editor_attribute: Option<String> =
+        serde_json::from_value(spec.call["editor_attribute"].clone())
+            .expect("the code-button trace carries the editor attribute");
+    let elements: std::collections::BTreeMap<String, u64> =
+        serde_json::from_value(spec.call["elements"].clone())
+            .expect("the code-button trace carries the element map");
+    let win = *elements
+        .get("zenBoostWindow")
+        .expect("the element map covers the window");
+    let editor_root = *elements
+        .get("zen-boost-editor-root")
+        .expect("the element map covers the editor root");
+    let code_root = *elements
+        .get("zen-boost-code-editor-root")
+        .expect("the element map covers the code root");
+    BE_CODEBTN_LOG.with(|log| log.borrow_mut().clear());
+    on_code_button_pressed(
+        code_editor_width,
+        boost_editor_width,
+        opener_screen_x,
+        opener_outer_width,
+        editor_screen_x,
+        editor_screen_y,
+        editor_outer_height,
+        move |id| {
+            BE_CODEBTN_LOG.with(|log| log.borrow_mut().push(format!("get_element_by_id:{id}")));
+            match id {
+                "zenBoostWindow" => win,
+                "zen-boost-editor-root" => editor_root,
+                "zen-boost-code-editor-root" => code_root,
+                _ => 0,
+            }
+        },
+        |handle, attr| {
+            BE_CODEBTN_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("get_attribute:{handle}:{attr}"));
+            });
+            editor_attribute.clone()
+        },
+        |handle, attr, value| {
+            BE_CODEBTN_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("set_attribute:{handle}:{attr}:{value}"));
+            });
+        },
+        |boxed| {
+            BE_CODEBTN_LOG.with(|log| {
+                log.borrow_mut().push("request_animation_frame".to_string());
+            });
+            boxed();
+        },
+        |width, height| {
+            BE_CODEBTN_LOG.with(|log| {
+                log.borrow_mut().push(format!("resize_to:{width}:{height}"));
+            });
+        },
+        |x, y| {
+            BE_CODEBTN_LOG.with(|log| {
+                log.borrow_mut().push(format!("move_to:{x}:{y}"));
+            });
+        },
+        |handle, display| {
+            BE_CODEBTN_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("set_style_display:{handle}:{display}"));
+            });
+        },
+    );
+    let observed = BE_CODEBTN_LOG.with(|log| log.borrow().clone());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0469 onCodeBackButtonPressed wiring — the MIRROR: the
+/// display legs ride SYNCHRONOUSLY before the deferred leg; the
+/// promiseDocumentFlushed box executes SYNCHRONOUSLY; the
+/// disableAllPickers TAIL; the thread-scoped log cell (the same
+/// boxed-seam form).
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_code_back_button_pressed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let code_editor_width: f64 = serde_json::from_value(spec.call["code_editor_width"].clone())
+        .expect("the back-button trace carries the code width");
+    let boost_editor_width: f64 = serde_json::from_value(spec.call["boost_editor_width"].clone())
+        .expect("the back-button trace carries the boost width");
+    let opener_screen_x: f64 = serde_json::from_value(spec.call["opener_screen_x"].clone())
+        .expect("the back-button trace carries the opener screen X");
+    let opener_outer_width: f64 = serde_json::from_value(spec.call["opener_outer_width"].clone())
+        .expect("the back-button trace carries the opener outer width");
+    let editor_screen_x: f64 = serde_json::from_value(spec.call["editor_screen_x"].clone())
+        .expect("the back-button trace carries the editor screen X");
+    let editor_screen_y: f64 = serde_json::from_value(spec.call["editor_screen_y"].clone())
+        .expect("the back-button trace carries the editor screen Y");
+    let editor_outer_height: f64 = serde_json::from_value(spec.call["editor_outer_height"].clone())
+        .expect("the back-button trace carries the editor outer height");
+    let editor_attribute: Option<String> =
+        serde_json::from_value(spec.call["editor_attribute"].clone())
+            .expect("the back-button trace carries the editor attribute");
+    let elements: std::collections::BTreeMap<String, u64> =
+        serde_json::from_value(spec.call["elements"].clone())
+            .expect("the back-button trace carries the element map");
+    let win = *elements
+        .get("zenBoostWindow")
+        .expect("the element map covers the window");
+    let editor_root = *elements
+        .get("zen-boost-editor-root")
+        .expect("the element map covers the editor root");
+    let code_root = *elements
+        .get("zen-boost-code-editor-root")
+        .expect("the element map covers the code root");
+    BE_CODEBACK_LOG.with(|log| log.borrow_mut().clear());
+    on_code_back_button_pressed(
+        code_editor_width,
+        boost_editor_width,
+        opener_screen_x,
+        opener_outer_width,
+        editor_screen_x,
+        editor_screen_y,
+        editor_outer_height,
+        move |id| {
+            BE_CODEBACK_LOG.with(|log| log.borrow_mut().push(format!("get_element_by_id:{id}")));
+            match id {
+                "zenBoostWindow" => win,
+                "zen-boost-editor-root" => editor_root,
+                "zen-boost-code-editor-root" => code_root,
+                _ => 0,
+            }
+        },
+        |handle, attr| {
+            BE_CODEBACK_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("get_attribute:{handle}:{attr}"));
+            });
+            editor_attribute.clone()
+        },
+        |handle, attr, value| {
+            BE_CODEBACK_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("set_attribute:{handle}:{attr}:{value}"));
+            });
+        },
+        |handle, display| {
+            BE_CODEBACK_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("set_style_display:{handle}:{display}"));
+            });
+        },
+        |boxed| {
+            BE_CODEBACK_LOG.with(|log| {
+                log.borrow_mut()
+                    .push("promise_document_flushed".to_string());
+            });
+            boxed();
+        },
+        |width, height| {
+            BE_CODEBACK_LOG.with(|log| {
+                log.borrow_mut().push(format!("resize_to:{width}:{height}"));
+            });
+        },
+        |x, y| {
+            BE_CODEBACK_LOG.with(|log| {
+                log.borrow_mut().push(format!("move_to:{x}:{y}"));
+            });
+        },
+        || {
+            BE_CODEBACK_LOG.with(|log| {
+                log.borrow_mut().push("disable_all_pickers".to_string());
+            });
+        },
+    );
+    let observed = BE_CODEBACK_LOG.with(|log| log.borrow().clone());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0505 onFontButtonClick wiring — the ?? empty-string
+/// coercion rides the port side (the leg witnesses the delegate).
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_font_button_click(
+    spec: &TraceSpec,
+) -> Verdict {
+    let font_data: Option<String> = serde_json::from_value(spec.call["font_data"].clone())
+        .expect("the font-click trace carries the font-data fact");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_font_button_click(
+        &FontClickEvent,
+        |_event| {
+            legs.borrow_mut().push("get_font_data".to_string());
+            font_data.clone()
+        },
+        |font| {
+            legs.borrow_mut().push(format!("on_font_change:{font}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0506 onFontDropdownSelect wiring — the PURE delegation
+/// (the select extraction host-side).
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_font_dropdown_select(
+    spec: &TraceSpec,
+) -> Verdict {
+    let select_value: String = serde_json::from_value(spec.call["select_value"].clone())
+        .expect("the font-dropdown trace carries the select value");
+    let legs = RefCell::new(Vec::<String>::new());
+    on_font_dropdown_select(&select_value, |font| {
+        legs.borrow_mut().push(format!("on_font_change:{font}"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0507 onFontChange wiring — the clear-branch vs the
+/// set-branch (the result pair carries the next family + the
+/// UNCONDITIONAL write signal).
+pub(in crate::host::equivalence) fn wire_boosts_editor_on_font_change(spec: &TraceSpec) -> Verdict {
+    let font_family: String = serde_json::from_value(spec.call["font_family"].clone())
+        .expect("the font-change trace carries the family");
+    let font: String = serde_json::from_value(spec.call["font"].clone())
+        .expect("the font-change trace carries the font");
+    let legs = RefCell::new(Vec::<String>::new());
+    let (next, made) = on_font_change(
+        &font_family,
+        &font,
+        || {
+            legs.borrow_mut()
+                .push("update_font_button_visuals".to_string())
+        },
+        || legs.borrow_mut().push("update_current_boost".to_string()),
+    );
+    let observed = legs.borrow().clone();
+    let actual = serde_json::to_value((next, made)).expect("the pair serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0508 updateFontButtonVisuals wiring — the TWO-DOMAIN
+/// refresh; the font-data map answers the per-child read (the
+/// ABSENT key rides None — the loose-== trap); the option-values
+/// map answers the per-option read (the FIRST match breaks — a
+/// later equal-value option is NEVER read).
+pub(in crate::host::equivalence) fn wire_boosts_editor_update_font_button_visuals(
+    spec: &TraceSpec,
+) -> Verdict {
+    let font_family: String = serde_json::from_value(spec.call["font_family"].clone())
+        .expect("the font-visuals trace carries the family");
+    let button_handles: Vec<u64> = serde_json::from_value(spec.call["button_handles"].clone())
+        .expect("the font-visuals trace carries the button handles");
+    let font_data: std::collections::BTreeMap<String, Option<String>> =
+        serde_json::from_value(spec.call["font_data"].clone())
+            .expect("the font-visuals trace carries the font-data map");
+    let option_handles: Vec<u64> = serde_json::from_value(spec.call["option_handles"].clone())
+        .expect("the font-visuals trace carries the option handles");
+    let option_values: std::collections::BTreeMap<String, String> =
+        serde_json::from_value(spec.call["option_values"].clone())
+            .expect("the font-visuals trace carries the option-values map");
+    let elements: std::collections::BTreeMap<String, u64> =
+        serde_json::from_value(spec.call["elements"].clone())
+            .expect("the font-visuals trace carries the element map");
+    let grid = *elements
+        .get("zen-boost-font-grid")
+        .expect("the element map covers the font grid");
+    let select = *elements
+        .get("zen-boost-font-select")
+        .expect("the element map covers the font select");
+    let legs = RefCell::new(Vec::<String>::new());
+    update_font_button_visuals(
+        &font_family,
+        |id| {
+            legs.borrow_mut().push(format!("get_element_by_id:{id}"));
+            match id {
+                "zen-boost-font-grid" => grid,
+                "zen-boost-font-select" => select,
+                _ => 0,
+            }
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("get_children:{handle}"));
+            button_handles.clone()
+        },
+        |handle, attr| {
+            legs.borrow_mut()
+                .push(format!("get_attribute:{handle}:{attr}"));
+            font_data.get(&handle.to_string()).cloned().flatten()
+        },
+        |handle, class| {
+            legs.borrow_mut()
+                .push(format!("add_class:{handle}:{class}"));
+        },
+        |handle, class| {
+            legs.borrow_mut()
+                .push(format!("remove_class:{handle}:{class}"));
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("get_options:{handle}"));
+            option_handles.clone()
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("get_option_value:{handle}"));
+            option_values
+                .get(&handle.to_string())
+                .cloned()
+                .expect("the option-values map covers the option")
+        },
+        |handle, value| {
+            legs.borrow_mut()
+                .push(format!("set_select_value:{handle}:{value}"));
+        },
+        |handle, attr, value| {
+            legs.borrow_mut()
+                .push(format!("set_attribute:{handle}:{attr}:{value}"));
+        },
+        |handle, attr| {
+            legs.borrow_mut()
+                .push(format!("remove_attribute:{handle}:{attr}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0516 windowImportAnimation wiring — the falsy-wrapper
+/// guard; the rAF body executes SYNCHRONOUSLY; the EAGER
+/// reduce_motion rides the call fact (the B268 read-timing
+/// divergence — RECORDED); the animate digest legs (the variant,
+/// the keyframe fields, the options — the Rust Display form;
+/// the ABSENT delay key rides «none»); the then-box fires
+/// SYNCHRONOUSLY (the promise NOT modeled — the B205/B257
+/// precedent); the 'static seams ride the thread-scoped log cell.
+pub(in crate::host::equivalence) fn wire_boosts_editor_window_import_animation(
+    spec: &TraceSpec,
+) -> Verdict {
+    let wrapper_handle: u64 = serde_json::from_value(spec.call["wrapper_handle"].clone())
+        .expect("the import-animation trace carries the wrapper handle");
+    let element_handles: Vec<u64> = serde_json::from_value(spec.call["element_handles"].clone())
+        .expect("the import-animation trace carries the element handles");
+    let anim_handles: Vec<u64> = serde_json::from_value(spec.call["anim_handles"].clone())
+        .expect("the import-animation trace carries the anim handles");
+    let reduce_motion: bool = serde_json::from_value(spec.call["reduce_motion"].clone())
+        .expect("the import-animation trace carries the reduce-motion fact");
+    BE_ANIM_LOG.with(|log| log.borrow_mut().clear());
+    let create_index = RefCell::new(0usize);
+    let anim_index = RefCell::new(0usize);
+    window_import_animation(
+        move || {
+            BE_ANIM_LOG.with(|log| log.borrow_mut().push("query_window_wrapper".to_string()));
+            wrapper_handle
+        },
+        |tag| {
+            BE_ANIM_LOG.with(|log| log.borrow_mut().push(format!("create_element:{tag}")));
+            let idx = *create_index.borrow();
+            let handle = *element_handles
+                .get(idx)
+                .expect("the element-handles list covers every create_element call");
+            create_index.replace(idx + 1);
+            handle
+        },
+        |handle, id| {
+            BE_ANIM_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("set_element_id:{handle}:{id}"));
+            });
+        },
+        reduce_motion,
+        |handle| {
+            BE_ANIM_LOG.with(|log| {
+                log.borrow_mut().push(format!("remove_element:{handle}"));
+            });
+        },
+        |parent, child| {
+            BE_ANIM_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("append_child:{parent}:{child}"));
+            });
+        },
+        move |handle, keyframes, options| {
+            let digest = match &keyframes {
+                ImportAnimKeyframes::Glint { top, opacity } => {
+                    format!("glint:{}:{}:{}:{}", top.0, top.1, opacity.0, opacity.1)
+                }
+                ImportAnimKeyframes::Border { background_top } => {
+                    format!("border:{}:{}", background_top.0, background_top.1)
+                }
+                ImportAnimKeyframes::Shadow { opacity } => {
+                    format!("shadow:{}:{}:{}", opacity.0, opacity.1, opacity.2)
+                }
+            };
+            let delay = match options.delay {
+                Some(value) => value.to_string(),
+                None => "none".to_string(),
+            };
+            BE_ANIM_LOG.with(|log| {
+                log.borrow_mut().push(format!(
+                    "animate:{handle}:{digest}:{}:{}:{}:{}",
+                    options.duration, delay, options.fill, options.easing
+                ));
+            });
+            let idx = *anim_index.borrow();
+            anim_index.replace(idx + 1);
+            *anim_handles
+                .get(idx)
+                .expect("the anim-handles list covers every animate call")
+        },
+        |boxed| {
+            BE_ANIM_LOG.with(|log| {
+                log.borrow_mut().push("request_animation_frame".to_string());
+            });
+            boxed();
+        },
+        |handles, boxed| {
+            let joined = handles
+                .iter()
+                .map(|handle| handle.to_string())
+                .collect::<Vec<_>>()
+                .join(":");
+            BE_ANIM_LOG.with(|log| {
+                log.borrow_mut()
+                    .push(format!("on_animations_finished:{joined}"));
+            });
+            boxed();
+        },
+    );
+    let observed = BE_ANIM_LOG.with(|log| log.borrow().clone());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

@@ -1,0 +1,44 @@
+{
+  "scenario": "boosts_editor_window_import_animation_full_path",
+  "port": "boosts_editor_window_import_animation",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1608-1673 (Q0516 — windowImportAnimation: the falsy-wrapper guard (null = handle 0); the THREE divs + the ids; the rAF body — the EAGER reduce_motion (the THREE removes + the early return) ELSE the THREE appends + the THREE animate calls (the keyframe literals + the options — the QUIRK: anim3 carries NO delay key) + the Promise.all().then() cleanup (the promise NOT modeled — the seam carries the handles + the then-box, which fires synchronously in the harness). The Rust port editor_ops.rs window_import_animation (:3156-3275) mirrors the body.",
+  "facts": {},
+  "call": {
+    "wrapper_handle": 70,
+    "element_handles": [
+      51,
+      52,
+      53
+    ],
+    "anim_handles": [
+      61,
+      62,
+      63
+    ],
+    "reduce_motion": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_window_wrapper",
+      "create_element:div",
+      "set_element_id:51:import-animation",
+      "create_element:div",
+      "set_element_id:52:import-animation-border",
+      "create_element:div",
+      "set_element_id:53:import-animation-shadow",
+      "request_animation_frame",
+      "append_child:70:51",
+      "append_child:70:52",
+      "append_child:70:53",
+      "animate:51:glint:100%:-50%:0.5:1:350:120:forwards:ease-out",
+      "animate:52:border:150%:-50%:350:200:forwards:ease-out",
+      "animate:53:shadow:0:1:0:460:none:forwards:ease-out",
+      "on_animations_finished:61:62:63",
+      "remove_element:51",
+      "remove_element:52",
+      "remove_element:53"
+    ]
+  }
+}

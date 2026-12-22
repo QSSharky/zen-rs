@@ -1,0 +1,52 @@
+{
+  "scenario": "boosts_editor_init_fonts_resolve_none_undefined",
+  "port": "boosts_editor_init_fonts",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:453-501 (Q0465 — initFonts: the commonFonts + fetchFontList delegate seams; the TWO id literals VERBATIM; the MIN-cap button loop (the resolveFontSlot delegate — the ABSENT resolution coerces «undefined» — the template shape; the CONDITIONAL family — the generic key BARE, else SINGLE-QUOTED; the ?? title); the prefs guard (the EARLY return — the toolbar + the separator hidden); ELSE the default option + the «hr» + the ALWAYS-QUOTED option loop + the change listener. The Rust port editor_ops.rs init_fonts (:3945-4079) mirrors the body.",
+  "facts": {},
+  "call": {
+    "slot_count": 1,
+    "fonts": [],
+    "resolved_fonts": [
+      null
+    ],
+    "custom_fonts_pref": true,
+    "created_handles": [
+      71,
+      72,
+      73
+    ],
+    "elements": {
+      "zen-boost-font-grid": 41,
+      "zen-boost-font-select": 42,
+      "zen-boost-font-toolbar": 43
+    },
+    "query_answer": 44
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "common_fonts",
+      "fetch_font_list",
+      "get_element_by_id:zen-boost-font-grid",
+      "get_element_by_id:zen-boost-font-select",
+      "resolve_font_slot",
+      "create_element:button",
+      "set_attribute:71:font-data:undefined",
+      "add_class:71:subviewbutton:no-squircles",
+      "set_style_font_family:71:'undefined'",
+      "set_inner_html:71:Aa",
+      "set_title:71:undefined",
+      "add_event_listener:71:click",
+      "append_child:41:71",
+      "get_bool_pref:zen.boosts.custom-fonts:false",
+      "create_element:option",
+      "set_value:72:",
+      "set_label:72:Default",
+      "append_child:42:72",
+      "create_element:hr",
+      "append_child:42:73",
+      "add_event_listener:42:change"
+    ]
+  }
+}

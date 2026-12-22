@@ -1,0 +1,18 @@
+{
+  "scenario": "boosts_editor_observe_theme_change",
+  "port": "boosts_editor_observe",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:213-239 (Q0456 — observe: the switch-dispatcher over SEVEN VERBATIM topics — NO default (the unknown topic falls through SILENT); «zap-list-update» is THE ONLY WRITE arm (the changeWasMade signal TRUE — the host applies the write); «zen-boosts-kill-editor» / «zen-boosts-active-change» the or-pattern (the identical close body); the data FLOWS through the picker branches (the ABSENT data rides «null»). The Rust port editor_ops.rs observe (:2263-2312) mirrors the dispatcher.",
+  "facts": {},
+  "call": {
+    "subject": 5,
+    "topic": "zen-theme-change",
+    "data": null
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "update_color_scheme"
+    ]
+  }
+}

@@ -3513,6 +3513,76 @@ lib-тестами, не трассами.
 каждая трасса несёт js_origin; сцены — рукотворные
 фикстуры (hand-fixture).
 
+## Срез 79 (INTEGRATION-106): семья ZenBoosts слайс 5 — остаток editor: lifecycle, шрифтовый кластер и code-кнопки (Q0453 uninit + Q0456 observe + Q0465 initFonts + Q0466 fetchFontList + Q0467 onCodeButtonPressed + Q0469 onCodeBackButtonPressed + Q0505 onFontButtonClick + Q0506 onFontDropdownSelect + Q0507 onFontChange + Q0508 updateFontButtonVisuals + Q0516 windowImportAnimation)
+
+Пятый слайс семейства ZenBoosts закрывает остаток editor-модуля:
+жизненный цикл, шрифты и пару code-кнопок. ОДИННАДЦАТЬ публичных
+функций модуля editor_ops (Rust; источник — ZenBoostsEditor.mjs;
+позиции 188-195 / 213-239 / 453-501 / 508-514 / 519-547 /
+570-601 / 1403-1406 / 1413-1416 / 1424-1434 / 1440-1468 /
+1608-1673 — сверены с файлом). Порт Q0511 onNameTextClick
+ОТЛОЖЕН — сложный Box-callback popupshown (решение сохранено в
+указателе следующего батча). Ячеек — сорок: 2 разборки uninit
+(две DONE-сестры в порядке исходника плюс шесть топиков
+OBSERVERS), 9 observe (семь вербатим-топиков плюс неизвестный
+топик уходит в тишину), 4 initFonts (ранний гард pref плюс
+полный путь плюс принуждение undefined плюс пустой список
+шрифтов), 2 fetchFontList (контрактный id плюс пустой список),
+4 onCodeButtonPressed (гард плюс граница выравнивания плюс
+MINUS-сдвиг), 3 onCodeBackButtonPressed (зеркало: гард плюс
+синхронный display плюс PLUS-сдвиг), 3 onFontButtonClick
+(принуждение к пустой строке), 2 onFontDropdownSelect (чистая
+делегация), 3 onFontChange (ветка очистки против установки),
+5 updateFontButtonVisuals (ловушки нестрогого равенства плюс
+первое совпадение побеждает плюс NO-RESET), 3
+windowImportAnimation (гард плюс EAGER reduce_motion плюс
+полный путь с digest-ногами).
+
+Форма ног прежняя — wire-строки «имя:значение» с выровненными
+аргументами. Новое в слайсе: 'static-швы code-кнопок и анимации
+едут через thread-scoped cell (прецедент library_sections
+DL_ACT_LOG — захват по ссылке запрещён bound-ом 'static);
+digest-нога animate несёт variant плюс поля кейфреймов плюс
+опции (форма Display Rust; отсутствующий ключ delay едет как
+«none»); then-box анимации исполняется синхронно (promise не
+моделируется — шов несёт хендлы плюс then-box); нога
+remove_observer несёт двухаргументную FFI-форму (хендл плюс
+топик).
+
+Квирки портов (записаны, не починены): observe без ветки по
+умолчанию (неизвестный топик — ноль ног, сигнал false);
+zap-list-update единственный WRITE-arm (сигнал true); две
+JS-копии kill-editor и active-change — одна or-pattern нога;
+у onCodeButtonPressed гард «code» нестрогое равенство (null и
+пустая строка проходят), openRightAligned строгая < (равенство
+— не aligned), display-ноги ВНУТРИ rAF; onCodeBackButtonPressed
+зеркало (display синхронно ДО отложенного, moveTo ПЛЮС, resize
+до BOOST-ширины, хвост disableAllPickers ПОСЛЕ планирования
+flush); у updateFontButtonVisuals нестрогое равенство (null против
+пустой строки — FALSE; пустая против пустой — TRUE), первое
+совпадение option побеждает плюс break (квирк NO-RESET),
+атрибут has-selection ставится лишь при строгом неравенстве к
+пустой строке плюс !foundActive; у onFontChange ветка равенства
+очисщает до пустой строки, иначе font, changeWasMade
+безусловно true; у initFonts buttonCount 20 с min-капом, resolve
+None принуждается к «undefined», generic-шрифты несут босую
+семью иначе в одинарных кавычках, title-map с ?? fallback,
+options всегда в кавычках; у windowImportAnimation wrapper
+handle 0 — falsy-гард, reduce_motion EAGER-чтение (дивергенция
+чтения B268, задокументирована), anim3 БЕЗ ключа delay.
+
+f64 в слайсе ПРИСУТСТВУЕТ — геометрия code-кнопок (ширины и
+экранные координаты — чистый диадический домен; строгая
+граница < выравнивания; сдвиг плюс-минус). Сегменты ног несут
+Display-форму (целые floats печатаются как integer);
+результаты — null / bool / string-array / пара (string, bool) —
+f64-результатов в слайсе НЕТ.
+
+Ожидания python-генератор строит независимо; сверка с
+пробой-свидетелем чистая, 40 из 40; js_origin несут все сорок
+трасс (якоря Q-номера плюс диапазоны JS и Rust); сцены
+рукотворные (hand-fixture).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3556,6 +3626,8 @@ lib-тестами, не трассами.
 | boosts_editor_common_fonts_table | boosts_editor_common_fonts | hand-fixture | match |
 | boosts_editor_delete_boost_four_legs | boosts_editor_delete_boost | hand-fixture | match |
 | boosts_editor_disable_all_pickers_two_topics | boosts_editor_disable_all_pickers | hand-fixture | match |
+| boosts_editor_fetch_font_list_empty | boosts_editor_fetch_font_list | hand-fixture | match |
+| boosts_editor_fetch_font_list_three_fonts | boosts_editor_fetch_font_list | hand-fixture | match |
 | boosts_editor_handle_close_load_delete_path | boosts_editor_handle_close | hand-fixture | match |
 | boosts_editor_handle_close_none_path | boosts_editor_handle_close | hand-fixture | match |
 | boosts_editor_handle_close_save_path | boosts_editor_handle_close | hand-fixture | match |
@@ -3563,6 +3635,10 @@ lib-тестами, не трассами.
 | boosts_editor_init_arc_svg_zero_height_silent | boosts_editor_init_arc_svg | hand-fixture | match |
 | boosts_editor_init_arc_svg_zero_width_silent | boosts_editor_init_arc_svg | hand-fixture | match |
 | boosts_editor_init_color_picker_binds_and_registers | boosts_editor_init_color_picker | hand-fixture | match |
+| boosts_editor_init_fonts_full_path | boosts_editor_init_fonts | hand-fixture | match |
+| boosts_editor_init_fonts_pref_off_early_return | boosts_editor_init_fonts | hand-fixture | match |
+| boosts_editor_init_fonts_resolve_none_undefined | boosts_editor_init_fonts | hand-fixture | match |
+| boosts_editor_init_fonts_zero_fonts | boosts_editor_init_fonts | hand-fixture | match |
 | boosts_editor_insert_code_empty_string | boosts_editor_insert_code | hand-fixture | match |
 | boosts_editor_insert_code_null_empty | boosts_editor_insert_code | hand-fixture | match |
 | boosts_editor_insert_code_text_passthrough | boosts_editor_insert_code | hand-fixture | match |
@@ -3575,6 +3651,15 @@ lib-тестами, не трассами.
 | boosts_editor_linked_browser_falsy_kept | boosts_editor_linked_browser | hand-fixture | match |
 | boosts_editor_load_boost_domain_null | boosts_editor_load_boost | hand-fixture | match |
 | boosts_editor_load_boost_domain_present | boosts_editor_load_boost | hand-fixture | match |
+| boosts_editor_observe_active_change | boosts_editor_observe | hand-fixture | match |
+| boosts_editor_observe_kill_editor | boosts_editor_observe | hand-fixture | match |
+| boosts_editor_observe_picker_picked | boosts_editor_observe | hand-fixture | match |
+| boosts_editor_observe_picker_state_update_no_data | boosts_editor_observe | hand-fixture | match |
+| boosts_editor_observe_picker_state_update_with_data | boosts_editor_observe | hand-fixture | match |
+| boosts_editor_observe_theme_change | boosts_editor_observe | hand-fixture | match |
+| boosts_editor_observe_unknown_topic_silent | boosts_editor_observe | hand-fixture | match |
+| boosts_editor_observe_zap_list_update_write | boosts_editor_observe | hand-fixture | match |
+| boosts_editor_observe_zap_state_update | boosts_editor_observe | hand-fixture | match |
 | boosts_editor_on_boost_case_pressed_capitalize | boosts_editor_on_boost_case_pressed | hand-fixture | match |
 | boosts_editor_on_boost_case_pressed_lowercase | boosts_editor_on_boost_case_pressed | hand-fixture | match |
 | boosts_editor_on_boost_case_pressed_other | boosts_editor_on_boost_case_pressed | hand-fixture | match |
@@ -3585,10 +3670,25 @@ lib-тестами, не трассами.
 | boosts_editor_on_boost_size_pressed_from_one_one | boosts_editor_on_boost_size_pressed | hand-fixture | match |
 | boosts_editor_on_boost_size_pressed_from_one_twenty_five | boosts_editor_on_boost_size_pressed | hand-fixture | match |
 | boosts_editor_on_close_pressed_single_leg | boosts_editor_on_close_pressed | hand-fixture | match |
+| boosts_editor_on_code_back_button_pressed_aligned | boosts_editor_on_code_back_button_pressed | hand-fixture | match |
+| boosts_editor_on_code_back_button_pressed_guard_boost | boosts_editor_on_code_back_button_pressed | hand-fixture | match |
+| boosts_editor_on_code_back_button_pressed_not_aligned | boosts_editor_on_code_back_button_pressed | hand-fixture | match |
+| boosts_editor_on_code_button_pressed_aligned | boosts_editor_on_code_button_pressed | hand-fixture | match |
+| boosts_editor_on_code_button_pressed_boundary_equal | boosts_editor_on_code_button_pressed | hand-fixture | match |
+| boosts_editor_on_code_button_pressed_guard_code | boosts_editor_on_code_button_pressed | hand-fixture | match |
+| boosts_editor_on_code_button_pressed_not_aligned | boosts_editor_on_code_button_pressed | hand-fixture | match |
 | boosts_editor_on_code_editor_change_text_write | boosts_editor_on_code_editor_change | hand-fixture | match |
 | boosts_editor_on_color_option_change_basic_values | boosts_editor_on_color_option_change | hand-fixture | match |
 | boosts_editor_on_color_option_change_empty_values | boosts_editor_on_color_option_change | hand-fixture | match |
 | boosts_editor_on_focus_button_pressed_payload | boosts_editor_on_focus_button_pressed | hand-fixture | match |
+| boosts_editor_on_font_button_click_empty_string | boosts_editor_on_font_button_click | hand-fixture | match |
+| boosts_editor_on_font_button_click_font_data | boosts_editor_on_font_button_click | hand-fixture | match |
+| boosts_editor_on_font_button_click_no_data | boosts_editor_on_font_button_click | hand-fixture | match |
+| boosts_editor_on_font_change_both_empty | boosts_editor_on_font_change | hand-fixture | match |
+| boosts_editor_on_font_change_different_font_sets | boosts_editor_on_font_change | hand-fixture | match |
+| boosts_editor_on_font_change_same_font_clears | boosts_editor_on_font_change | hand-fixture | match |
+| boosts_editor_on_font_dropdown_select_empty | boosts_editor_on_font_dropdown_select | hand-fixture | match |
+| boosts_editor_on_font_dropdown_select_value | boosts_editor_on_font_dropdown_select | hand-fixture | match |
 | boosts_editor_on_inspector_button_pressed_single_leg | boosts_editor_on_inspector_button_pressed | hand-fixture | match |
 | boosts_editor_on_load_boost_click_none_silent | boosts_editor_on_load_boost_click | hand-fixture | match |
 | boosts_editor_on_load_boost_click_some_three_legs | boosts_editor_on_load_boost_click | hand-fixture | match |
@@ -3662,6 +3762,8 @@ lib-тестами, не трассами.
 | boosts_editor_to_xy_one_eighty_deg | boosts_editor_to_xy | hand-fixture | match |
 | boosts_editor_to_xy_zero_deg | boosts_editor_to_xy | hand-fixture | match |
 | boosts_editor_uninit_color_picker_removes_and_nulls | boosts_editor_uninit_color_picker | hand-fixture | match |
+| boosts_editor_uninit_full_teardown | boosts_editor_uninit | hand-fixture | match |
+| boosts_editor_uninit_second_handle | boosts_editor_uninit | hand-fixture | match |
 | boosts_editor_update_all_visuals_differ_css_sets_text | boosts_editor_update_all_visuals | hand-fixture | match |
 | boosts_editor_update_all_visuals_equal_css_in_range | boosts_editor_update_all_visuals | hand-fixture | match |
 | boosts_editor_update_all_visuals_falsy_size_zero | boosts_editor_update_all_visuals | hand-fixture | match |
@@ -3691,12 +3793,20 @@ lib-тестами, не трассами.
 | boosts_editor_update_dot_basic | boosts_editor_update_dot | hand-fixture | match |
 | boosts_editor_update_dot_fractional | boosts_editor_update_dot | hand-fixture | match |
 | boosts_editor_update_dot_none_delta | boosts_editor_update_dot | hand-fixture | match |
+| boosts_editor_update_font_button_visuals_absent_attribute | boosts_editor_update_font_button_visuals | hand-fixture | match |
+| boosts_editor_update_font_button_visuals_empty_family_found_active | boosts_editor_update_font_button_visuals | hand-fixture | match |
+| boosts_editor_update_font_button_visuals_first_option_wins | boosts_editor_update_font_button_visuals | hand-fixture | match |
+| boosts_editor_update_font_button_visuals_match_found | boosts_editor_update_font_button_visuals | hand-fixture | match |
+| boosts_editor_update_font_button_visuals_no_match_sets_selection | boosts_editor_update_font_button_visuals | hand-fixture | match |
 | boosts_editor_update_size_button_visuals_fallthrough_one_two | boosts_editor_update_size_button_visuals | hand-fixture | match |
 | boosts_editor_update_size_button_visuals_size_nine_tenths | boosts_editor_update_size_button_visuals | hand-fixture | match |
 | boosts_editor_update_size_button_visuals_size_one | boosts_editor_update_size_button_visuals | hand-fixture | match |
 | boosts_editor_update_size_button_visuals_size_one_half | boosts_editor_update_size_button_visuals | hand-fixture | match |
 | boosts_editor_update_size_button_visuals_size_one_one | boosts_editor_update_size_button_visuals | hand-fixture | match |
 | boosts_editor_update_size_button_visuals_size_one_twenty_five | boosts_editor_update_size_button_visuals | hand-fixture | match |
+| boosts_editor_window_import_animation_full_path | boosts_editor_window_import_animation | hand-fixture | match |
+| boosts_editor_window_import_animation_null_wrapper | boosts_editor_window_import_animation | hand-fixture | match |
+| boosts_editor_window_import_animation_reduce_motion | boosts_editor_window_import_animation | hand-fixture | match |
 | boosts_editor_zen_boosts_parent_forward | boosts_editor_zen_boosts_parent | hand-fixture | match |
 | drag_and_drop_landing_supported_empty_platform | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_motion_ok | drag_and_drop_landing_supported | hand-fixture | match |
@@ -5084,4 +5194,4 @@ lib-тестами, не трассами.
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1568; divergence 0; unsupported 0; total 1568
+summary: match 1608; divergence 0; unsupported 0; total 1608

@@ -1,0 +1,46 @@
+{
+  "scenario": "boosts_editor_update_font_button_visuals_no_match_sets_selection",
+  "port": "boosts_editor_update_font_button_visuals",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1440-1468 (Q0508 — updateFontButtonVisuals: the TWO-DOMAIN refresh — the grid children under the LOOSE == (an ABSENT attribute never matches, even an empty family; «» == «» TRUE); MATCH — add + foundActive, NO match — remove; the select options — the FIRST match WINS (the break — a later equal-value option is NEVER read); NO match — NO write (the NO-RESET quirk); the has-selection attribute SET «true» ONLY when the family is NOT the empty string (STRICT) AND NOT foundActive; ELSE removed. The Rust port editor_ops.rs update_font_button_visuals (:2159-2225) mirrors the body.",
+  "facts": {},
+  "call": {
+    "font_family": "Helvetica",
+    "button_handles": [
+      71,
+      72
+    ],
+    "font_data": {
+      "71": "Arial",
+      "72": null
+    },
+    "option_handles": [
+      81,
+      82
+    ],
+    "option_values": {
+      "81": "Arial",
+      "82": "sans-serif"
+    },
+    "elements": {
+      "zen-boost-font-grid": 41,
+      "zen-boost-font-select": 42
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zen-boost-font-grid",
+      "get_children:41",
+      "get_attribute:71:font-data",
+      "remove_class:71:zen-boost-font-button-active",
+      "get_attribute:72:font-data",
+      "remove_class:72:zen-boost-font-button-active",
+      "get_element_by_id:zen-boost-font-select",
+      "get_options:42",
+      "get_option_value:81",
+      "get_option_value:82",
+      "set_attribute:42:has-selection:true"
+    ]
+  }
+}

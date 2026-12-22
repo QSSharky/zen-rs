@@ -1,0 +1,29 @@
+{
+  "scenario": "boosts_editor_on_code_back_button_pressed_guard_boost",
+  "port": "boosts_editor_on_code_back_button_pressed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:570-601 (Q0469 — onCodeBackButtonPressed: the MIRROR of the forward direction — the guard against «boost»; the display legs («flex»/«none») SYNCHRONOUSLY BEFORE the deferred leg; the promiseDocumentFlushed seam (the DIFFERENT deferral); the BOOST width + the PLUS move; the disableAllPickers TAIL. The Rust port editor_ops.rs on_code_back_button_pressed (:2060-2120) mirrors the body.",
+  "facts": {},
+  "call": {
+    "code_editor_width": 700,
+    "boost_editor_width": 400,
+    "opener_screen_x": 0,
+    "opener_outer_width": 1200,
+    "editor_screen_x": 800,
+    "editor_screen_y": 50,
+    "editor_outer_height": 900,
+    "editor_attribute": "boost",
+    "elements": {
+      "zenBoostWindow": 61,
+      "zen-boost-editor-root": 62,
+      "zen-boost-code-editor-root": 63
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_element_by_id:zenBoostWindow",
+      "get_attribute:61:editor"
+    ]
+  }
+}

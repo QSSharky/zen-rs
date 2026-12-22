@@ -1,0 +1,23 @@
+{
+  "scenario": "boosts_editor_uninit_second_handle",
+  "port": "boosts_editor_uninit",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:188-195 (Q0453 — uninit: the TWO DONE sisters in the SOURCE order (uninitColorPicker FIRST + #removePickerObserver SECOND — the leading-# convention dropped); then the OBSERVERS.forEach removal loop — the SIX topics VERBATIM in the const order, the self-handle riding ALL 6 removeObserver legs (the TWO-argument FFI call-shape seam). The Rust port editor_ops.rs uninit (:4126-4148) mirrors the body.",
+  "facts": {},
+  "call": {
+    "self_handle": 92
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "uninit_color_picker",
+      "remove_picker_observer",
+      "remove_observer:92:zen-boosts-kill-editor",
+      "remove_observer:92:zap-list-update",
+      "remove_observer:92:zap-state-update",
+      "remove_observer:92:selector-picker-state-update",
+      "remove_observer:92:zen-boosts-active-change",
+      "remove_observer:92:zen-theme-change"
+    ]
+  }
+}

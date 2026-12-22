@@ -1,0 +1,26 @@
+{
+  "scenario": "boosts_editor_fetch_font_list_three_fonts",
+  "port": "boosts_editor_fetch_font_list",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:508-514 (Q0466 — fetchFontList: the contract id literal VERBATIM (the semicolon + the trailing 1 — port-side); the TWO NULL arguments and the font-list shape HOST-SIDE (the resolved list forwards unchanged). The Rust port editor_ops.rs fetch_font_list (:504-514) mirrors the body.",
+  "facts": {},
+  "call": {
+    "enumerator_handle": 51,
+    "fonts": [
+      "Arial",
+      "Courier",
+      "sans-serif"
+    ]
+  },
+  "expected": {
+    "result": [
+      "Arial",
+      "Courier",
+      "sans-serif"
+    ],
+    "legs": [
+      "create_enumerator:@mozilla.org/gfx/fontenumerator;1",
+      "enumerate_fonts:51"
+    ]
+  }
+}

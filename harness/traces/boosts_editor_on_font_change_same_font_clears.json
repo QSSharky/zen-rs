@@ -1,0 +1,21 @@
+{
+  "scenario": "boosts_editor_on_font_change_same_font_clears",
+  "port": "boosts_editor_on_font_change",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1424-1434 (Q0507 — onFontChange: the branch IS port-side (the == on the two strings — the same font CLEARS to the empty string); the visuals FIRST; the changeWasMade write host-side (the result pair carries TRUE — unconditional); the updateCurrentBoost TAIL. The Rust port editor_ops.rs on_font_change (:799-816) mirrors the body.",
+  "facts": {},
+  "call": {
+    "font_family": "Arial",
+    "font": "Arial"
+  },
+  "expected": {
+    "result": [
+      "",
+      true
+    ],
+    "legs": [
+      "update_font_button_visuals",
+      "update_current_boost"
+    ]
+  }
+}

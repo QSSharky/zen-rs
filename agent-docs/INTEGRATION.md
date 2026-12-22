@@ -5796,13 +5796,158 @@ updateAllVisuals, fall-through цикла размера) закреплены
 lib-тестами, не трассами. Каждая трасса несёт js_origin;
 сцены — рукотворные фикстуры.
 
-Дальше — INTEGRATION-106: семья ZenBoosts — слайс 5
-(остаток editor — двенадцать портов: шрифты Q0505-Q0508,
-code-кнопки Q0467/Q0469, lifecycle Q0453/Q0456/Q0511/
-Q0516; Q0511 onNameTextClick по-прежнему отложен —
-сложный Box-callback; резерв — менеджер 41 порт
-(ZenBoostsManager.sys.mjs; зеркало manager_ops.rs);
-трассы — boosts_*).
+Слой 4 — семья ZenBoosts слайс 5 (2026-12-22,
+INTEGRATION-106): остаток editor — lifecycle, шрифтовый
+кластер и code-кнопки — ОДИННАДЦАТЬ публичных функций
+модуля editor_ops (Rust; источник — ZenBoostsEditor.mjs;
+якоря :188-195 / :213-239 / :453-501 / :508-514 /
+:519-547 / :570-601 / :1403-1406 / :1413-1416 /
+:1424-1434 / :1440-1468 / :1608-1673 — сверка с файлом
+и очередью). Порт Q0511 onNameTextClick отложен — сложный
+Box-callback popupshown (решение сохранено в указателе
+следующего батча). ЯЧЕЙКИ — сорок: 2 разборки uninit (две
+DONE-сестры в порядке исходника плюс шесть топиков
+OBSERVERS), 9 observe (семь вербатим-топиков плюс
+неизвестный топик уходит в тишину), 4 initFonts (ранний
+гард pref плюс полный путь плюс принуждение undefined
+плюс пустой список шрифтов), 2 fetchFontList (контрактный
+id плюс пустой список), 4 onCodeButtonPressed (гард плюс
+граница выравнивания плюс MINUS-сдвиг), 3
+onCodeBackButtonPressed (зеркало: гард плюс синхронный
+display плюс PLUS-сдвиг), 3 onFontButtonClick (принуждение
+к пустой строке), 2 onFontDropdownSelect (чистая
+делегация), 3 onFontChange (ветка очистки против
+установки), 5 updateFontButtonVisuals (ловушки нестрогого
+равенства плюс первое совпадение побеждает плюс NO-RESET),
+3 windowImportAnimation (гард плюс EAGER reduce_motion
+плюс полный путь с digest-ногами).
+
+uninit: босые ноги «uninit_color_picker» и
+«remove_picker_observer»; затем шесть «remove_observer:
+хендл:топик» в порядке OBSERVERS. observe: имена ног —
+JS-имена; отсутствующие data едут как «null»; ветки по
+умолчанию нет — неизвестный топик даёт ноль ног и сигнал
+false; zap-list-update — единственный WRITE-arm (сигнал
+true). initFonts: ранний гард pref; босые «common_fonts» /
+«fetch_font_list» / «resolve_font_slot»; «create_element:
+тег»; «add_class:хендл:литерал:литерал» (два литерала);
+«get_bool_pref:zen.boosts.custom-fonts:false»;
+«query_selector:селектор». Квирки: buttonCount 20 с
+min-капом; resolve None принуждается к «undefined»;
+generic-шрифты (шесть ключей) — босая семья, иначе в
+кавычках; в OPTION-петле ВСЕГДА в кавычках; title-map с
+?? fallback к шрифту. fetchFontList: контрактный
+идентификатор «@mozilla.org/gfx/fontenumerator;1» плюс
+«enumerate_fonts:хендл».
+
+Code-кнопки: «get_attribute:хендл:editor»; босые
+«request_animation_frame» / «promise_document_flushed»
+(бокс синхронно); «resize_to:ширина:высота»; «move_to:х:
+у»; «set_style_display:хендл:значение»; хвост
+«disable_all_pickers». onCodeButtonPressed: гард «code»
+нестрогое равенство (null и пустая строка проходят);
+openRightAligned строгая < (равенство — не aligned);
+display-ноги ВНУТРИ rAF (none/initial).
+onCodeBackButtonPressed — зеркало: гард «boost»; display
+синхронно ДО отложенного (flex/none); moveTo ПЛЮС; resize
+до BOOST-ширины; disableAllPickers хвостом ПОСЛЕ
+планирования flush.
+
+onFontButtonClick: «get_font_data»; onFontDropdownSelect —
+чистая делегация; onFontChange: «on_font_change:шрифт»
+плюс «update_font_button_visuals» плюс
+«update_current_boost»; ветка нестрогого равенства
+очищает до пустой строки, иначе font; changeWasMade
+безусловно true. updateFontButtonVisuals: «get_children» /
+«get_attribute:хендл:font-data» / add_class / remove_class
+/ «get_options» / «get_option_value:хендл» /
+«set_select_value» / set_attribute / remove_attribute;
+квирки: нестрогое равенство (null против пустой строки —
+FALSE; пустая против пустой — TRUE); первое совпадение
+option побеждает плюс break (NO-RESET); атрибут
+has-selection ставится лишь при строгом неравенстве к
+пустой строке плюс !foundActive.
+
+windowImportAnimation: «query_window_wrapper»;
+«set_element_id:хендл:id»; «remove_element:хендл»;
+«animate:хендл:digest» (digest — variant плюс поля
+кейфреймов плюс опции; форма Display Rust; отсутствующий
+ключ delay едет как «none»; три digest-ног: glint /
+border / shadow); «on_animations_finished:х1:х2:х3», затем
+then-box исполняется синхронно (promise не моделируется —
+шов несёт хендлы плюс then-box). Квирки: wrapper handle 0
+— falsy-гард; reduce_motion EAGER-чтение (дивергенция
+чтения B268, задокументирована); anim3 БЕЗ ключа delay
+(None).
+
+f64 в слайсе ПРИСУТСТВУЕТ — геометрия code-кнопок
+(ширины и экранные координаты — чистый диадический домен;
+строгая граница < выравнивания; сдвиг плюс-минус).
+Сегменты ног несут Display-форму (целые floats печатаются
+как integer); результаты — null / bool / массив строк /
+пара (строка, bool) — f64-результатов в слайсе НЕТ.
+
+Wire-строительство продолжено: boosts_editor.rs пополнился
+параграфом модуль-дока; use-блок пополнился на
+тринадцать имён (одиннадцать портов плюс швы
+FontClickEvent и ImportAnimKeyframes); одиннадцать wire —
+в хвосте; dispatch-армы — одиннадцать (532 named;
+серийный счётчик 531 — сдвиг минус-один, постоянная
+особенность, журнал батчей); use-блок mod.rs — 532 имя
+(521+11); use-блок wire-файла — 72 элемента (59+13);
+реэкспорт-блок — 69 имён. Структура логов: восемь портов
+без 'static-шва — локальный RefCell; три порта со швами
+('static bound в FFI-замыканиях) — thread-scoped cells
+(прецедент library_sections DL_ACT_LOG): BE_CODEBTN_LOG /
+BE_CODEBACK_LOG / BE_ANIM_LOG; clear() в начале wire;
+boxed() вызывается ВНЕ .with() (без re-entrant borrow);
+animate-шов move-захватывает хендлы плюс индекс;
+get_element_by_id — move-захват (Copy). 'static-карта
+сверена с диска до применения патча. Уроки батча: (1)
+doc-строка, начинающаяся с «+», дала три clippy
+doc_lazy_continuation — первый прогон quick-гейта упал
+(195 против 192); правка — союзы заменены запятыми; (2)
+самопроверка пробы поймала две потерянные ноги зеркала
+update_font_button_visuals (get_attribute:хендл:font-data
+и get_option_value:хендл) до генерации трасс; (3)
+'static-замыкания — единственный рабочий путь через
+thread_local-ячейки (Rc-clone запрещён bound-ом).
+
+Сорок ячеек; бин 1568->1608. Целевой прогон: 1608/1608
+match (2/2) — 0.34 с — проход первый, дивергенций ноль.
+Quick-гейт: первый прогон — FAIL clippy 195 (три
+doc_lazy_continuation); после правки doc-комментария —
+baseline (120/192/2). Сьёт — 11970/0; пул бинов 1432 —
+как в b105 (40 трасс — данные, не тест-функции).
+lld-флаг — постоянный (решение 2026-12-22). Числитель cp
+прибавил одиннадцать wire-имён: 2516+11=2527; замер
+95.18% (2527/2655). Очередь не двигалась: DONE 1469,
+NOT_STARTED 1364 — флипов нет. audit пополнил inventory
+одиннадцатью функциями; md5 ушёл с 25e2bd53 на 44d2bac8.
+dispatch-реестр: 532 named-арм (серийный 531).
+
+Замер очереди по семье: ZenBoosts держит 234 DONE-порта
+в десяти файлах; ячейками закрыты 69 (слайс 1 — десять;
+слайсы 2-4 — по шестнадцать; слайс 5 — одиннадцать);
+остаток 165: editor — 1 отложенный; менеджер — 41;
+share-dialog — 26; selector — 25; child — 24;
+zap-dissolve — 22; zap-overlay — 12; zap-bar — 6;
+receive — 5; parent — 3.
+
+Сверка с оригиналами: якоря — в шапке entry; тела портов
+прочитаны прежде wire; оракул read-only. Проба b106 —
+свидетель на стороне JS (40/40; самопроверка каждой
+ячейки — первая сборка поймала две потерянные ноги
+зеркала); генератор трасс пересобирает ожидания
+независимо — сходство с пробой полное (40/40). js_origin
+несут все сорок трасс; сцены — hand-fixture.
+
+Дальше — INTEGRATION-107: резерв — менеджер ZenBoosts 41
+порт (ZenBoostsManager.sys.mjs, зеркало — manager_ops.rs);
+хвост editor — один отложенный порт (Q0511 onNameText
+Click — сложный Box-callback); пять NOT_STARTED слоя 5
+(Q0448/Q0452/Q0454/Q0458/Q0512) не трогать — слой 5
+отдельная цель; трассы — boosts_*.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

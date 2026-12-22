@@ -1,0 +1,16 @@
+{
+  "scenario": "boosts_editor_on_font_dropdown_select_empty",
+  "port": "boosts_editor_on_font_dropdown_select",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1413-1416 (Q0506 — onFontDropdownSelect: the PURE delegation (the select extraction HOST-SIDE — the value flows to the onFontChange seam). The Rust port editor_ops.rs on_font_dropdown_select (:173-175) mirrors the body.",
+  "facts": {},
+  "call": {
+    "select_value": ""
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "on_font_change:"
+    ]
+  }
+}

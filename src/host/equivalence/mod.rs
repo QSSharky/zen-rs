@@ -85,14 +85,18 @@ use wirings::{
     wire_add_swipe_tabs_on_right, wire_blend_colors, wire_boosts_boost_key,
     wire_boosts_editor_add_picker_observer, wire_boosts_editor_append_code,
     wire_boosts_editor_common_fonts, wire_boosts_editor_delete_boost,
-    wire_boosts_editor_disable_all_pickers, wire_boosts_editor_handle_close,
-    wire_boosts_editor_init_arc_svg, wire_boosts_editor_init_color_picker,
+    wire_boosts_editor_disable_all_pickers, wire_boosts_editor_fetch_font_list,
+    wire_boosts_editor_handle_close, wire_boosts_editor_init_arc_svg,
+    wire_boosts_editor_init_color_picker, wire_boosts_editor_init_fonts,
     wire_boosts_editor_insert_code, wire_boosts_editor_is_dark_mode,
     wire_boosts_editor_kill_other_editor_instances, wire_boosts_editor_linked_browser,
-    wire_boosts_editor_load_boost, wire_boosts_editor_on_boost_case_pressed,
-    wire_boosts_editor_on_boost_size_pressed, wire_boosts_editor_on_close_pressed,
-    wire_boosts_editor_on_code_editor_change, wire_boosts_editor_on_color_option_change,
-    wire_boosts_editor_on_focus_button_pressed, wire_boosts_editor_on_inspector_button_pressed,
+    wire_boosts_editor_load_boost, wire_boosts_editor_observe,
+    wire_boosts_editor_on_boost_case_pressed, wire_boosts_editor_on_boost_size_pressed,
+    wire_boosts_editor_on_close_pressed, wire_boosts_editor_on_code_back_button_pressed,
+    wire_boosts_editor_on_code_button_pressed, wire_boosts_editor_on_code_editor_change,
+    wire_boosts_editor_on_color_option_change, wire_boosts_editor_on_focus_button_pressed,
+    wire_boosts_editor_on_font_button_click, wire_boosts_editor_on_font_change,
+    wire_boosts_editor_on_font_dropdown_select, wire_boosts_editor_on_inspector_button_pressed,
     wire_boosts_editor_on_load_boost_click, wire_boosts_editor_on_mouse_down,
     wire_boosts_editor_on_mouse_move, wire_boosts_editor_on_mouse_up,
     wire_boosts_editor_on_picker_button_pressed, wire_boosts_editor_on_picker_picked_callback,
@@ -106,13 +110,14 @@ use wirings::{
     wire_boosts_editor_reset_boost, wire_boosts_editor_resolve_font_slot,
     wire_boosts_editor_save_boost, wire_boosts_editor_set_dot_pos,
     wire_boosts_editor_set_secondary_dot_pos, wire_boosts_editor_shuffle_boost,
-    wire_boosts_editor_to_xy, wire_boosts_editor_uninit_color_picker,
+    wire_boosts_editor_to_xy, wire_boosts_editor_uninit, wire_boosts_editor_uninit_color_picker,
     wire_boosts_editor_update_all_visuals, wire_boosts_editor_update_arc_fill,
     wire_boosts_editor_update_button_toggle_visuals, wire_boosts_editor_update_case_button_visuals,
     wire_boosts_editor_update_circle_radius,
     wire_boosts_editor_update_color_control_slider_visuals, wire_boosts_editor_update_color_scheme,
     wire_boosts_editor_update_current_boost, wire_boosts_editor_update_dot,
-    wire_boosts_editor_update_size_button_visuals, wire_boosts_editor_zen_boosts_parent,
+    wire_boosts_editor_update_font_button_visuals, wire_boosts_editor_update_size_button_visuals,
+    wire_boosts_editor_window_import_animation, wire_boosts_editor_zen_boosts_parent,
     wire_boosts_on_row_click, wire_boosts_on_search_changed,
     wire_boosts_search_placeholder_l10n_id, wire_can_drop, wire_color_harmonies, wire_color_to_rgb,
     wire_composite_over_underlay, wire_contrast_ratio, wire_depth, wire_downloads_active_types,
@@ -1024,6 +1029,21 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
             wire_boosts_editor_update_color_control_slider_visuals(spec)
         }
         "boosts_editor_update_all_visuals" => wire_boosts_editor_update_all_visuals(spec),
+        "boosts_editor_uninit" => wire_boosts_editor_uninit(spec),
+        "boosts_editor_observe" => wire_boosts_editor_observe(spec),
+        "boosts_editor_init_fonts" => wire_boosts_editor_init_fonts(spec),
+        "boosts_editor_fetch_font_list" => wire_boosts_editor_fetch_font_list(spec),
+        "boosts_editor_on_code_button_pressed" => wire_boosts_editor_on_code_button_pressed(spec),
+        "boosts_editor_on_code_back_button_pressed" => {
+            wire_boosts_editor_on_code_back_button_pressed(spec)
+        }
+        "boosts_editor_on_font_button_click" => wire_boosts_editor_on_font_button_click(spec),
+        "boosts_editor_on_font_dropdown_select" => wire_boosts_editor_on_font_dropdown_select(spec),
+        "boosts_editor_on_font_change" => wire_boosts_editor_on_font_change(spec),
+        "boosts_editor_update_font_button_visuals" => {
+            wire_boosts_editor_update_font_button_visuals(spec)
+        }
+        "boosts_editor_window_import_animation" => wire_boosts_editor_window_import_animation(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }
