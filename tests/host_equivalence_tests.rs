@@ -699,6 +699,25 @@ fn recorded_traces_all_match() {
     // host-side; applyOrdering — the assemble 5-tuple, the
     // folder empty-tab start and the propagate side effect
     // host-side).
+    // INTEGRATION-102 slice 1 (2026-12-22): the ZenBoosts
+    // editor cluster — 10 ports (commonFonts — the VERBATIM
+    // 20-row table; resolveFontSlot — the generic-or-installed
+    // first match + the last fallback; setDotPos — the
+    // pixel/null branches + the !animate last-write guard + the
+    // toggle-disable leg, the SetDotPosWritten rides the json!
+    // build; updateDot — the two hsl legs, the ?? 0 default
+    // port-side; setSecondaryDotPos — the pixel branch + the
+    // null-branch radians-as-degrees quirk RECORDED;
+    // updateCircleRadius — the cx width-only quirk RECORDED +
+    // the arc seam 5-tuple; updateArcFill — the query_selector
+    // walk + the path d, the second-None early return mirrors
+    // the Rust body, the JS zero-dimension recursion NOT
+    // modeled — the divergence RECORDED; toXY — the local
+    // arrow lifted, the stale Q0486 cross-reference RECORDED;
+    // shuffleBoost — the fetch-first order + the resolve chain
+    // DELEGATES to the real resolve_font_slot — the
+    // chain-witness precedent b281; resetBoost — the 4-call
+    // order).
     // and the port mirrors) +
     // the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
@@ -723,8 +742,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1418,
-        "the recorded slice covers one thousand four hundred eighteen scenarios"
+        1446,
+        "the recorded slice covers one thousand four hundred forty-six scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -747,7 +766,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1418; divergence 0; unsupported 0; total 1418"),
+        report.contains("summary: match 1446; divergence 0; unsupported 0; total 1446"),
         "the summary counts: {report}"
     );
     for spec in &specs {

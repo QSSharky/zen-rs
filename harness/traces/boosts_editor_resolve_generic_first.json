@@ -1,0 +1,17 @@
+{
+  "scenario": "boosts_editor_resolve_generic_first",
+  "port": "boosts_editor_resolve_font_slot",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:431-438 (Q0464 — resolveFontSlot: the loop (:432-436 — the FIRST candidate that is either a generic label (the 6-key GENERIC_FONT_LABELS set) or in the installed list wins); the fallback (:437 — slot last, undefined for the empty slot). The Rust port editor_ops.rs resolve_font_slot (:59-69) mirrors the body (None = the JS undefined). PURE — no seams.",
+  "facts": {},
+  "call": {
+    "slot": [
+      "system-ui",
+      "Helvetica Neue"
+    ],
+    "installed": []
+  },
+  "expected": {
+    "result": "system-ui"
+  }
+}

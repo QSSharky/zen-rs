@@ -1,0 +1,143 @@
+{
+  "scenario": "boosts_editor_common_fonts_table",
+  "port": "boosts_editor_common_fonts",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:356-421 (Q0463 — commonFonts: the getter returning the VERBATIM 20-row font table; the rows ride the static data order (:357-420). The Rust port editor_ops.rs common_fonts (:3795) mirrors the table VERBATIM — the generator transcribes the table INDEPENDENTLY and cross-checks against the probe mirror. PURE — no seams; the observable is the full table.",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": [
+      [
+        "system-ui"
+      ],
+      [
+        "Helvetica Neue",
+        "Segoe UI",
+        "Noto Sans",
+        "Liberation Sans",
+        "sans-serif"
+      ],
+      [
+        "Avenir",
+        "Nunito",
+        "Century Gothic",
+        "URW Gothic",
+        "sans-serif"
+      ],
+      [
+        "Futura",
+        "Jost",
+        "Century Gothic",
+        "Trebuchet MS",
+        "sans-serif"
+      ],
+      [
+        "DIN Alternate",
+        "Bahnschrift",
+        "Roboto Condensed",
+        "Arial Narrow",
+        "sans-serif"
+      ],
+      [
+        "Arial Rounded MT Bold",
+        "Varela Round",
+        "Nunito",
+        "Verdana",
+        "sans-serif"
+      ],
+      [
+        "PT Mono",
+        "Consolas",
+        "DejaVu Sans Mono",
+        "Liberation Mono",
+        "monospace"
+      ],
+      [
+        "Courier",
+        "Courier New",
+        "Liberation Mono",
+        "monospace"
+      ],
+      [
+        "Times New Roman",
+        "Liberation Serif",
+        "Tinos",
+        "serif"
+      ],
+      [
+        "Charter",
+        "Bitstream Charter",
+        "Charis SIL",
+        "Georgia",
+        "serif"
+      ],
+      [
+        "Baskerville",
+        "Libre Baskerville",
+        "Book Antiqua",
+        "Georgia",
+        "serif"
+      ],
+      [
+        "Hoefler Text",
+        "EB Garamond",
+        "Garamond",
+        "Cambria",
+        "serif"
+      ],
+      [
+        "Palatino",
+        "Palatino Linotype",
+        "Book Antiqua",
+        "P052",
+        "serif"
+      ],
+      [
+        "Chalkboard",
+        "Comic Neue",
+        "Comic Sans MS",
+        "Segoe Print",
+        "cursive"
+      ],
+      [
+        "SignPainter",
+        "Segoe Script",
+        "Brush Script MT",
+        "URW Chancery L",
+        "cursive"
+      ],
+      [
+        "Snell Roundhand",
+        "Edwardian Script ITC",
+        "Monotype Corsiva",
+        "Z003",
+        "cursive"
+      ],
+      [
+        "Papyrus",
+        "Segoe Script",
+        "cursive"
+      ],
+      [
+        "Apple Chancery",
+        "Monotype Corsiva",
+        "URW Chancery L",
+        "Z003",
+        "cursive"
+      ],
+      [
+        "Luminari",
+        "Algerian",
+        "Old English Text MT",
+        "Cinzel",
+        "fantasy"
+      ],
+      [
+        "Wingdings",
+        "Dingbats",
+        "Symbola",
+        "fantasy"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "boosts_editor_to_xy_zero_deg",
+  "port": "boosts_editor_to_xy",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1149-1152 (Q0497 — toXY: the local arrow inside updateArcFill — the polar-to-cartesian helper with the -90 degree offset (:1150 — the rad computation); the (cx + ra cos, cy + ra sin) pair (:1151). The Rust port editor_ops.rs to_xy (:71-75) mirrors the body as a free function (the local arrow lifted — the doc-comment cross-reference to Q0486 is STALE — the queue says Q0497; recorded, the library is frozen). PURE.",
+  "facts": {},
+  "call": {
+    "deg": 0,
+    "ra": 10,
+    "cx": 100,
+    "cy": 50
+  },
+  "expected": {
+    "result": [
+      100,
+      40
+    ]
+  }
+}

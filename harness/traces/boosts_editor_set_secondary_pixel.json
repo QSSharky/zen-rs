@@ -1,0 +1,37 @@
+{
+  "scenario": "boosts_editor_set_secondary_pixel",
+  "port": "boosts_editor_set_secondary_dot_pos",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1043-1092 (Q0494 — setSecondaryDotPos: the null branch (:1050-1054 — the pixel nulls put the dot at the center AND the CURRENT delta RIDES AS-IS as the angle — the radians-as-degrees quirk); the pixel branch (:1055-1060 — the atan2 from the center, the cos/sin times the distance times the radius); the delta_new wrap (:1061-1064 — the +100 primary offset, the % 360 with the negative lift); the relative position division (:1065-1075); the DOM legs + the 4 follow-ups (:1076-1091). The Rust port editor_ops.rs set_secondary_dot_pos (:2705-2760) mirrors the body. The result is the (delta_new, pos_x, pos_y) triple.",
+  "facts": {},
+  "call": {
+    "pixel_x": 200,
+    "pixel_y": 150,
+    "dot_distance": 0.5,
+    "primary_angle": 90,
+    "delta": 30,
+    "rect": [
+      10,
+      20,
+      300,
+      200
+    ],
+    "dot_sec": 2
+  },
+  "expected": {
+    "result": [
+      46.86989764584402,
+      0.6666666666666666,
+      0.6875
+    ],
+    "legs": [
+      "set_attribute:2:animated:false",
+      "set_property:2:left:200px",
+      "set_property:2:top:137.5px",
+      "follow:update_button_toggle_visuals",
+      "follow:update_dot",
+      "follow:update_circle_radius",
+      "follow:update_current_boost"
+    ]
+  }
+}

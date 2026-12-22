@@ -1,0 +1,38 @@
+{
+  "scenario": "boosts_editor_update_arc_basic",
+  "port": "boosts_editor_update_arc_fill",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1131-1178 (Q0496 — updateArcFill: the svg handle guard (:1132-1140 — the None triggers the init + the re-query; the SECOND None RETURNS — the Rust early-return mirrors it; the JS zero-dimension infinite recursion is NOT modeled — the divergence recorded in the scout); the r = dist * radius + the thickness 2 (:1142-1148); the gradient walk (:1153-1165 — the stop colors + the x1/y1/x2/y2 attributes); the outer/inner radii (+/- 1, the inner clamped at 1) + the large-arc flag (delta > 180) + the path d (:1166-1176); the .arc-fill walk (:1177). The Rust port editor_ops.rs update_arc_fill (:2358-2420) mirrors the body. VOID — the observables are the query_selector walk + the set_attribute legs.",
+  "facts": {},
+  "call": {
+    "cx": 150,
+    "cy": 100,
+    "radius": 125,
+    "color1": "crimson",
+    "color2": "teal",
+    "angle1": 0,
+    "delta": 90,
+    "dist": 0.4,
+    "svg": 9,
+    "grad": 10,
+    "stop1": 11,
+    "stop2": 12,
+    "arc_fill": 13
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "query_selector:9:#arc-gradient",
+      "query_selector:10:#ag-stop1",
+      "set_attribute:11:stop-color:crimson",
+      "query_selector:10:#ag-stop2",
+      "set_attribute:12:stop-color:teal",
+      "set_attribute:10:x1:150",
+      "set_attribute:10:y1:50",
+      "set_attribute:10:x2:200",
+      "set_attribute:10:y2:100",
+      "query_selector:9:.arc-fill",
+      "set_attribute:13:d:M 150 49 A 51 51 0 0 1 201 100 L 199 100 A 49 49 0 0 0 150 51 Z"
+    ]
+  }
+}

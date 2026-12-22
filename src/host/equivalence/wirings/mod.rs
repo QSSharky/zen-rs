@@ -12,6 +12,7 @@
 //! collapse) and re-exports the wiring entries for the registry
 //! dispatch.
 
+mod boosts_editor;
 mod folders;
 mod glance;
 mod library;
@@ -23,6 +24,13 @@ mod sync_applier;
 mod sync_ops;
 mod widget;
 
+pub(super) use boosts_editor::{
+    wire_boosts_editor_common_fonts, wire_boosts_editor_reset_boost,
+    wire_boosts_editor_resolve_font_slot, wire_boosts_editor_set_dot_pos,
+    wire_boosts_editor_set_secondary_dot_pos, wire_boosts_editor_shuffle_boost,
+    wire_boosts_editor_to_xy, wire_boosts_editor_update_arc_fill,
+    wire_boosts_editor_update_circle_radius, wire_boosts_editor_update_dot,
+};
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,
     wire_style_cleanup, wire_update_folder_icon,

@@ -1,0 +1,19 @@
+{
+  "scenario": "boosts_editor_reset_order",
+  "port": "boosts_editor_reset_boost",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1711-1716 (Q0518 — resetBoost: the 4-call order — the getEmptyBoostData, the setCurrentBoostData(handle), the updateCurrentBoost, the updateAllVisuals (:1712-1715). The Rust port editor_ops.rs reset_boost (:655-660) mirrors the body. VOID — the observable is the 4-leg order.",
+  "facts": {},
+  "call": {
+    "handle": 777
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_empty_boost_data",
+      "set_current_boost_data:777",
+      "update_current_boost",
+      "update_all_visuals"
+    ]
+  }
+}

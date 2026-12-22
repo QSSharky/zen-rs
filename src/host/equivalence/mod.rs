@@ -83,6 +83,11 @@ use wirings::{
     wire_add_swipe_on_swipe_animation_end, wire_add_swipe_progress, wire_add_swipe_rubber_band,
     wire_add_swipe_start_swipe, wire_add_swipe_swipe_progress, wire_add_swipe_swipe_reset,
     wire_add_swipe_tabs_on_right, wire_blend_colors, wire_boosts_boost_key,
+    wire_boosts_editor_common_fonts, wire_boosts_editor_reset_boost,
+    wire_boosts_editor_resolve_font_slot, wire_boosts_editor_set_dot_pos,
+    wire_boosts_editor_set_secondary_dot_pos, wire_boosts_editor_shuffle_boost,
+    wire_boosts_editor_to_xy, wire_boosts_editor_update_arc_fill,
+    wire_boosts_editor_update_circle_radius, wire_boosts_editor_update_dot,
     wire_boosts_on_row_click, wire_boosts_on_search_changed,
     wire_boosts_search_placeholder_l10n_id, wire_can_drop, wire_color_harmonies, wire_color_to_rgb,
     wire_composite_over_underlay, wire_contrast_ratio, wire_depth, wire_downloads_active_types,
@@ -910,6 +915,16 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "sync_applier_apply_batch" => wire_sync_applier_apply_batch(spec),
         "sync_applier_apply_relative_order" => wire_sync_applier_apply_relative_order(spec),
         "sync_applier_apply_ordering" => wire_sync_applier_apply_ordering(spec),
+        "boosts_editor_common_fonts" => wire_boosts_editor_common_fonts(spec),
+        "boosts_editor_resolve_font_slot" => wire_boosts_editor_resolve_font_slot(spec),
+        "boosts_editor_to_xy" => wire_boosts_editor_to_xy(spec),
+        "boosts_editor_update_dot" => wire_boosts_editor_update_dot(spec),
+        "boosts_editor_update_circle_radius" => wire_boosts_editor_update_circle_radius(spec),
+        "boosts_editor_set_secondary_dot_pos" => wire_boosts_editor_set_secondary_dot_pos(spec),
+        "boosts_editor_update_arc_fill" => wire_boosts_editor_update_arc_fill(spec),
+        "boosts_editor_set_dot_pos" => wire_boosts_editor_set_dot_pos(spec),
+        "boosts_editor_shuffle_boost" => wire_boosts_editor_shuffle_boost(spec),
+        "boosts_editor_reset_boost" => wire_boosts_editor_reset_boost(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

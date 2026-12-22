@@ -1,0 +1,21 @@
+{
+  "scenario": "boosts_editor_update_dot_basic",
+  "port": "boosts_editor_update_dot",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1015-1034 (Q0493 — updateDot: the ?? 0 default on the secondary delta (:1016); the two set_property hsl legs (:1017-1033 — the primary 55% lightness, the secondary angle + delta at 20%). The Rust port editor_ops.rs update_dot (:1728-1750) mirrors the body (unwrap_or(0.0) — the None rides to 0; Some(NaN) would ride the NaN — the cells stay finite). VOID — the observables are the two set_property legs.",
+  "facts": {},
+  "call": {
+    "dot_distance": 0.5,
+    "dot_angle_deg": 120,
+    "secondary_delta": 30,
+    "dot": 1,
+    "dot_sec": 2
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_property:1:--zen-theme-picker-dot-color:hsl(120deg, 50%, 55%)",
+      "set_property:2:--zen-theme-picker-dot-color:hsl(150deg, 50%, 20%)"
+    ]
+  }
+}

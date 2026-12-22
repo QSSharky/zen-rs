@@ -1,0 +1,28 @@
+{
+  "scenario": "boosts_editor_update_circle_some_delta",
+  "port": "boosts_editor_update_circle_radius",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1097-1120 (Q0495 — updateCircleRadius: the padding 50 (:1099); the radius from the width (:1100); the cx = width / 2 QUIRK (:1101 — NO left addition); the animated false + the width/height px legs (:1102-1110); the two hsl colors (:1111-1118); the updateArcFill seam — the 5-tuple (cx, cy, radius, color1, color2) (:1119). The Rust port editor_ops.rs update_circle_radius (:2607-2640) mirrors the body. VOID — the observables are the 3 DOM legs + the arc seam leg.",
+  "facts": {},
+  "call": {
+    "dot_distance": 0.5,
+    "dot_angle_deg": 90,
+    "secondary_delta": 45,
+    "rect": [
+      10,
+      20,
+      300,
+      200
+    ],
+    "circle": 7
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_attribute:7:animated:false",
+      "set_property:7:width:125px",
+      "set_property:7:height:125px",
+      "update_arc_fill:150:100:125:hsl(90deg, 50%, 55%):hsl(135deg, 50%, 20%)"
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "scenario": "boosts_editor_shuffle_basic",
+  "port": "boosts_editor_shuffle_boost",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:1678-1706 (Q0517 — shuffleBoost: the fetch-first order (:1680 — the installed list feeds the resolve); the resolveFontSlot chain (:1681 — the wire DELEGATES to the real resolve_font_slot — the chain-witness precedent b281, the signature matches exactly); the strict > 0.5 smart invert (:1683); the rand * 360 delta (:1690); the rounded dot position (:1691-1692 — the Math.round semantics); the setDotPos(true) call (:1694); the written struct (:1696-1705). The Rust port editor_ops.rs shuffle_boost (:3609-3660) mirrors the body and returns the ShuffleBoostWritten struct.",
+  "facts": {},
+  "call": {
+    "font_slot": [
+      "Futura",
+      "Jost",
+      "sans-serif"
+    ],
+    "rands": {
+      "smart": 0.7,
+      "brightness": 0.25,
+      "contrast": 0.35,
+      "saturation": 0.45,
+      "delta": 0.5,
+      "dot_x": 0.2,
+      "dot_y": 0.3
+    },
+    "installed": [
+      "Arial",
+      "Jost"
+    ],
+    "rect": [
+      10,
+      20,
+      300,
+      200
+    ]
+  },
+  "expected": {
+    "result": {
+      "font_family": "Jost",
+      "smart_invert": true,
+      "auto_theme": false,
+      "brightness": 0.25,
+      "contrast": 0.35,
+      "saturation": 0.45,
+      "secondary_dot_angle_deg_delta": 180,
+      "change_was_made": true
+    },
+    "legs": [
+      "fetch_font_list",
+      "resolve_font_slot:Futura,Jost,sans-serif:Arial,Jost",
+      "set_dot_pos:70:80:true",
+      "follow:update_current_boost",
+      "follow:update_all_visuals"
+    ]
+  }
+}

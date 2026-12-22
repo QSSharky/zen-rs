@@ -3276,6 +3276,72 @@ Observable: resolve — {ok} / {error}; batch — список failed
 (пуст); relative — массив пар индексов; ordering —
 объект 5-tuple.
 
+## Срез 75 (INTEGRATION-102): семья ZenBoosts слайс 1 — editor-кластер редактора (Q0463 commonFonts + Q0464 resolveFontSlot + Q0492 setDotPos + Q0493 updateDot + Q0494 setSecondaryDotPos + Q0495 updateCircleRadius + Q0496 updateArcFill + Q0497 toXY + Q0517 shuffleBoost + Q0518 resetBoost)
+
+Первый слайс крупнейшего непокрытого кластера ZenBoosts:
+editor-кластер — ДЕСЯТЬ pub-портов Rust-модуля editor_ops
+(оригинал ZenBoostsEditor.mjs, якоря 356-421 / 431-438 /
+906-1009 / 1015-1034 / 1043-1092 / 1097-1120 / 1131-1178 /
+1149-1152 / 1678-1706 / 1711-1716 — сверены по очереди и
+по тексту оригинала). ЯЧЕЙКИ — двадцать восемь: 1 таблица
+шрифтов, 4 resolve-слота, 4 полярных точки, 3 цвета точки,
+3 радиуса круга, 3 Secondary-точки, 3 SVG-дуги, 4 позиции
+основной точки, 2 перемешивания, 1 сброс.
+
+Формат ног — wire-протокол «имя:значение» (прецедент b99
+observe): set_attribute / set_property / query_selector /
+follow-передача / межпортовые сиды. Порядок ног — порядок
+вызова сидов в теле Rust-порта; все десять тел прочитаны и
+сверены с зеркалами пробы ДО написания wire (сигнатуры,
+ветвления, форматирование чисел).
+
+Квирки (записаны, не починены): update_circle_radius —
+центр cx = width / 2 без сложения с left (подтверждён
+ячейкой basic); set_secondary_dot_pos — null-ветка:
+текущий дельта-параметр едет как угол без пересчёта
+(radians-as-degrees); update_arc_fill — второй None
+svg-дескриптора прерывает выполнение (Rust early-return
+зеркалит JS; бесконечная рекурсия оригинала при нулевой
+размерности НЕ смоделирована — дивергенция записана в
+скауте); to_xy — док-комментарий порта ссылается на Q0486
+при очереди Q0497 (устаревший кросс-референс — библиотека
+заморожена, не чинится); shuffle_boost — строгий тест
+больше 0.5 (граничная ячейка 0.5 даёт false), округление
+Math.round (полу-вверх — в генераторе floor(x + 0.5)).
+
+f64-дисциплина: значения ячеек в умеренной зоне — Display
+Rust совпадает с JS number-to-string и python repr
+(прецедент порт-пробы D5); экспоненциальный край из ячеек
+исключён и записан. Ноги — строки, которые форматирует
+сам порт (Display); генератор пересобирает каждую ногу
+независимо (js_num: целые без хвоста, дробные repr в
+safe-зоне) и сверяет с пробой-свидетелем 28 из 28.
+
+Цепление: resolve-сид внутри shuffle_boost — рекордер плюс
+НАСТОЯЩАЯ делегация в реальный resolve_font_slot (сигнатура
+совпадает точно — chain-witness прецедент b281); остальные
+follow-сиды — рекордеры-only (сигнатуры не совпадают —
+цепление невозможно).
+
+Written-структуры SetDotPosWritten и ShuffleBoostWritten —
+Clone + Debug + PartialEq без serde; wire строит json!
+вручную из полей (нормализация json_f64 — целые f64 едут
+integer-лексикой, равенство Value лексическое).
+
+Observable: common_fonts — полная таблица 20 строк;
+resolve_font_slot — Option-строка (fallback — последний
+слот); to_xy — пара координат; update_dot — две hsl-ноги;
+update_circle_radius — три DOM-ноги плюс сид дуги 5-tuple;
+set_secondary_dot_pos — тройка (дельта, pos_x, pos_y) плюс
+семь ног; update_arc_fill — одиннадцать ног (обход
+query_selector плюс путь d); set_dot_pos — структура из
+шести полей плюс до одиннадцати ног (toggle-нога
+опциональна); shuffle_boost — структура из восьми полей
+плюс пять ног; reset_boost — четырёхноговая
+последовательность. Числа пересобраны независимо
+(python-генератор плюс cross-check против пробы). Запись
+сцен — hand-fixture.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3311,6 +3377,34 @@ Observable: resolve — {ok} / {error}; batch — список failed
 | add_swipe_swipe_reset_zero_guard | add_swipe_swipe_reset | hand-fixture | match |
 | add_swipe_tabs_on_right_false | add_swipe_tabs_on_right | hand-fixture | match |
 | add_swipe_tabs_on_right_true | add_swipe_tabs_on_right | hand-fixture | match |
+| boosts_editor_common_fonts_table | boosts_editor_common_fonts | hand-fixture | match |
+| boosts_editor_reset_order | boosts_editor_reset_boost | hand-fixture | match |
+| boosts_editor_resolve_empty_slot | boosts_editor_resolve_font_slot | hand-fixture | match |
+| boosts_editor_resolve_fallback_last | boosts_editor_resolve_font_slot | hand-fixture | match |
+| boosts_editor_resolve_generic_first | boosts_editor_resolve_font_slot | hand-fixture | match |
+| boosts_editor_resolve_installed_mid | boosts_editor_resolve_font_slot | hand-fixture | match |
+| boosts_editor_set_dot_far_last | boosts_editor_set_dot_pos | hand-fixture | match |
+| boosts_editor_set_dot_near_toggle | boosts_editor_set_dot_pos | hand-fixture | match |
+| boosts_editor_set_dot_null | boosts_editor_set_dot_pos | hand-fixture | match |
+| boosts_editor_set_dot_pixel | boosts_editor_set_dot_pos | hand-fixture | match |
+| boosts_editor_set_secondary_negative_wrap | boosts_editor_set_secondary_dot_pos | hand-fixture | match |
+| boosts_editor_set_secondary_null_quirk | boosts_editor_set_secondary_dot_pos | hand-fixture | match |
+| boosts_editor_set_secondary_pixel | boosts_editor_set_secondary_dot_pos | hand-fixture | match |
+| boosts_editor_shuffle_basic | boosts_editor_shuffle_boost | hand-fixture | match |
+| boosts_editor_shuffle_boundary | boosts_editor_shuffle_boost | hand-fixture | match |
+| boosts_editor_to_xy_fractional | boosts_editor_to_xy | hand-fixture | match |
+| boosts_editor_to_xy_ninety_deg | boosts_editor_to_xy | hand-fixture | match |
+| boosts_editor_to_xy_one_eighty_deg | boosts_editor_to_xy | hand-fixture | match |
+| boosts_editor_to_xy_zero_deg | boosts_editor_to_xy | hand-fixture | match |
+| boosts_editor_update_arc_basic | boosts_editor_update_arc_fill | hand-fixture | match |
+| boosts_editor_update_arc_inner_clamp | boosts_editor_update_arc_fill | hand-fixture | match |
+| boosts_editor_update_arc_large | boosts_editor_update_arc_fill | hand-fixture | match |
+| boosts_editor_update_circle_basic | boosts_editor_update_circle_radius | hand-fixture | match |
+| boosts_editor_update_circle_fractional | boosts_editor_update_circle_radius | hand-fixture | match |
+| boosts_editor_update_circle_some_delta | boosts_editor_update_circle_radius | hand-fixture | match |
+| boosts_editor_update_dot_basic | boosts_editor_update_dot | hand-fixture | match |
+| boosts_editor_update_dot_fractional | boosts_editor_update_dot | hand-fixture | match |
+| boosts_editor_update_dot_none_delta | boosts_editor_update_dot | hand-fixture | match |
 | drag_and_drop_landing_supported_empty_platform | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_motion_ok | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_reduce_motion | drag_and_drop_landing_supported | hand-fixture | match |
@@ -4697,4 +4791,4 @@ Observable: resolve — {ok} / {error}; batch — список failed
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1418; divergence 0; unsupported 0; total 1418
+summary: match 1446; divergence 0; unsupported 0; total 1446

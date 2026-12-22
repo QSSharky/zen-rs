@@ -1,0 +1,55 @@
+{
+  "scenario": "boosts_editor_set_dot_far_last",
+  "port": "boosts_editor_set_dot_pos",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenBoostsEditor.mjs:906-1009 (Q0492 — setDotPos: the !animate last-position guard (:912-920 — the nDistance > 15 test with the null-to-0 defaults; the write rides the RAW pixel values); the pixel branch (:921-960 — the center + the clamp + the atan2 + the +100 degree wrap + the secondary angle rotation + the toggle-disable leg when the color boost is off); the null branch (:961-970 — the center, the literal 0 degrees/distance, the autoTheme None); the 6 DOM legs + the 4 follow-ups (:971-1008). The Rust port editor_ops.rs set_dot_pos (:3351-3480) mirrors the body and returns the SetDotPosWritten struct (the fields ride the json! build — no serde on the struct).",
+  "facts": {},
+  "call": {
+    "pixel_x": 250,
+    "pixel_y": 200,
+    "animate": false,
+    "enable_color_boost": true,
+    "delta": 0,
+    "last_x": 100,
+    "last_y": 100,
+    "rect": [
+      10,
+      20,
+      300,
+      200
+    ],
+    "dot": 1,
+    "dot_sec": 2
+  },
+  "expected": {
+    "result": {
+      "dot_angle_deg": 141.6335393365702,
+      "dot_distance": 0.9633275663033836,
+      "dot_pos": [
+        0.8,
+        0.9
+      ],
+      "secondary_dot_pos": [
+        0.8,
+        0.9
+      ],
+      "auto_theme": false,
+      "last_dot_set_pos": [
+        250,
+        200
+      ]
+    },
+    "legs": [
+      "set_attribute:1:animated:false",
+      "set_property:1:left:240px",
+      "set_property:1:top:180px",
+      "set_attribute:2:animated:false",
+      "set_property:2:left:240px",
+      "set_property:2:top:180px",
+      "follow:update_button_toggle_visuals",
+      "follow:update_dot",
+      "follow:update_circle_radius",
+      "follow:update_current_boost"
+    ]
+  }
+}
