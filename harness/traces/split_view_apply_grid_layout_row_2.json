@@ -1,0 +1,61 @@
+{
+  "scenario": "split_view_apply_grid_layout_row_2",
+  "port": "split_view_apply_grid_layout",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1769-1821 (Q2863 — applyGridLayout: the positionToRoot falsy-default (:1770-1772 — {0,0,0,0} is truthy, the Rust all-zero reset is the observably-identical substitution); the leaf leg reads tab.linkedBrowser.closest — the THROW class documented (the DOM omitted); the insets «top right bottom left» (CSS order — the DOM string OMITTED); the ratios + the offset accumulation by direction; the splitter styling + maybeDisableOpeningTabOnSplitView omitted. The f32 CLASS (the D3 dust cell). The Rust port zen/split_view/nodes.rs apply_grid_layout (:181).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "row",
+          "size": 100,
+          "children": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "a",
+          "size": 50
+        },
+        {
+          "type": "leaf",
+          "tab": "b",
+          "size": 50
+        }
+      ]
+    },
+    "node_index": 0
+  },
+  "expected": {
+    "result": {
+      "positions": [
+        {
+          "i": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        {
+          "i": 1,
+          "top": 0,
+          "right": 50,
+          "bottom": 0,
+          "left": 0
+        },
+        {
+          "i": 2,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 50
+        }
+      ]
+    },
+    "legs": []
+  }
+}

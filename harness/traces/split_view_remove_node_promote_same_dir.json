@@ -1,0 +1,148 @@
+{
+  "scenario": "split_view_remove_node_promote_same_dir",
+  "port": "split_view_remove_node",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:641-680 (Q2824 — removeNode: the scale 100/(100-removed); the leftover takes parent.size; the promote diff-dir in-place; the same-dir grandchildren splice + the parent.size/100 scale; the removed node's parent link NOT cleared (the stale-ref quirk); the leftover-root viewData branch (:673-676 — the Rust arena port has NO data access, the result excludes data); the _removeNodeSplitters helper :687-696 (the depth-1 recursion quirk — the fixtures carry NO splitters; the recursion is inert). The no-parent leg THROWS (documented); the size=100 leg rides Infinity/NaN (the trace format carries none — documented). The Rust port zen/split_view/nodes.rs remove_node (:282).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "column",
+          "size": 100,
+          "children": [
+            1
+          ]
+        },
+        {
+          "type": "splitter",
+          "direction": "row",
+          "size": 50,
+          "children": [
+            2,
+            5
+          ]
+        },
+        {
+          "type": "splitter",
+          "direction": "column",
+          "size": 50,
+          "children": [
+            3,
+            4
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "g1",
+          "size": 100
+        },
+        {
+          "type": "leaf",
+          "tab": "g2",
+          "size": 100
+        },
+        {
+          "type": "splitter",
+          "direction": "column",
+          "size": 50,
+          "children": [
+            6,
+            7
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "g3",
+          "size": 100
+        },
+        {
+          "type": "leaf",
+          "tab": "g4",
+          "size": 100
+        }
+      ]
+    },
+    "to_remove": 2
+  },
+  "expected": {
+    "result": {
+      "updated": 0,
+      "nodes": [
+        {
+          "i": 0,
+          "type": "splitter",
+          "size": 100,
+          "parent": null,
+          "direction": "column",
+          "children": [
+            6,
+            7
+          ]
+        },
+        {
+          "i": 1,
+          "type": "splitter",
+          "size": 50,
+          "parent": 0,
+          "direction": "row",
+          "children": [
+            5
+          ]
+        },
+        {
+          "i": 2,
+          "type": "splitter",
+          "size": 50,
+          "parent": 1,
+          "direction": "column",
+          "children": [
+            3,
+            4
+          ]
+        },
+        {
+          "i": 3,
+          "type": "leaf",
+          "size": 100,
+          "parent": 2,
+          "tab": "g1"
+        },
+        {
+          "i": 4,
+          "type": "leaf",
+          "size": 100,
+          "parent": 2,
+          "tab": "g2"
+        },
+        {
+          "i": 5,
+          "type": "splitter",
+          "size": 50,
+          "parent": 1,
+          "direction": "column",
+          "children": [
+            6,
+            7
+          ]
+        },
+        {
+          "i": 6,
+          "type": "leaf",
+          "size": 50,
+          "parent": 0,
+          "tab": "g3"
+        },
+        {
+          "i": 7,
+          "type": "leaf",
+          "size": 50,
+          "parent": 0,
+          "tab": "g4"
+        }
+      ]
+    },
+    "legs": []
+  }
+}

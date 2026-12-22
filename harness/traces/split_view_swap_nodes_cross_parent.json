@@ -1,0 +1,110 @@
+{
+  "scenario": "split_view_swap_nodes_cross_parent",
+  "port": "split_view_swap_nodes",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1060-1069 (Q2833 — swapNodes: _swapField sizeInParent FIRST (read-read-write-write); BOTH indices BEFORE any mutation; the sequential assignment (same-parent = ONE vec); _swapField parent LAST. The no-guard parent reads THROW (documented). The Rust port zen/split_view/mod.rs swap_nodes (:867).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "row",
+          "size": 100,
+          "children": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "a",
+          "size": 60
+        },
+        {
+          "type": "leaf",
+          "tab": "x",
+          "size": 40
+        },
+        {
+          "type": "splitter",
+          "direction": "column",
+          "size": 100,
+          "children": [
+            4,
+            5
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "b",
+          "size": 30
+        },
+        {
+          "type": "leaf",
+          "tab": "y",
+          "size": 70
+        }
+      ]
+    },
+    "node1": 1,
+    "node2": 4
+  },
+  "expected": {
+    "result": {
+      "nodes": [
+        {
+          "i": 0,
+          "type": "splitter",
+          "size": 100,
+          "parent": null,
+          "direction": "row",
+          "children": [
+            4,
+            2
+          ]
+        },
+        {
+          "i": 1,
+          "type": "leaf",
+          "size": 30,
+          "parent": 3,
+          "tab": "a"
+        },
+        {
+          "i": 2,
+          "type": "leaf",
+          "size": 40,
+          "parent": 0,
+          "tab": "x"
+        },
+        {
+          "i": 3,
+          "type": "splitter",
+          "size": 100,
+          "parent": null,
+          "direction": "column",
+          "children": [
+            1,
+            5
+          ]
+        },
+        {
+          "i": 4,
+          "type": "leaf",
+          "size": 60,
+          "parent": 0,
+          "tab": "b"
+        },
+        {
+          "i": 5,
+          "type": "leaf",
+          "size": 70,
+          "parent": 3,
+          "tab": "y"
+        }
+      ]
+    },
+    "legs": []
+  }
+}

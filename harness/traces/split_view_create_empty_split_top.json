@@ -1,0 +1,29 @@
+{
+  "scenario": "split_view_create_empty_split_top",
+  "port": "split_view_create_empty_split",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:2607-2624 (Q2892 — createEmptySplit: the canSplit gate; side top/bottom -> hsep ELSE vsep; topOrLeft order [empty, selected] ELSE [selected, empty]; the data literal carries NO groupId (:2616 — the wire form pins the null); the DOM tail (activateSplitView/selectedTab/setTimeout cleanup) OMITTED (the port comment mod.rs:90-91). The Rust port zen/split_view/mod.rs create_empty_split (:65).",
+  "facts": {},
+  "call": {
+    "side": "top",
+    "can_split": true,
+    "selected_tab": "sel-1",
+    "empty_tab": "emp-1"
+  },
+  "expected": {
+    "result": {
+      "groups": [
+        {
+          "tabs": [
+            "emp-1",
+            "sel-1"
+          ],
+          "gridType": "hsep",
+          "layoutTree": 0,
+          "groupId": null
+        }
+      ]
+    },
+    "legs": []
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "scenario": "split_view_apply_grid_to_tabs_single",
+  "port": "split_view_apply_grid_to_tabs",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1711-1728 (Q2859 — applyGridToTabs: tab.splitView = true + the DOM setAttribute/_createHeader/styleContainer legs OMITTED in the core; the linkedBrowser read THROWS without DOM (documented). The Rust core skips the EMPTY id (the MISS domain, NOT traced). The Rust port zen/split_view/mod.rs apply_grid_to_tabs (:156).",
+  "facts": {},
+  "call": {
+    "tabs": [
+      "t1"
+    ]
+  },
+  "expected": {
+    "result": {
+      "marked": [
+        {
+          "tab": "t1",
+          "marked": true
+        }
+      ]
+    },
+    "legs": []
+  }
+}

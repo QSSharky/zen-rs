@@ -5204,6 +5204,100 @@ Vec); children ставят parent-ссылки (зеркало JS children-се
 max_tabs; каждый порт читает ПОДМНОЖЕСТВО (отсутствующие
 конвергируют к дефолтам порта — can_split = true / max_tabs = 4 —
 порты, которые их НЕ читают, дефолт никогда не наблюдают).
+## Срез 97 (INTEGRATION-124): семья ZenViewSplitter.mjs слайс 2 —
+хирургия-тир (11 портов = 11 DONE-строк очереди: Q2812 addChild,
+Q2824 removeNode, Q2833 swapNodes, Q2834 splitIntoNode, Q2853
+splitTabs, Q2854 addTabToSplit, Q2858 calculateLayoutTree,
+Q2859 applyGridToTabs, Q2863 applyGridLayout, Q2882
+serializeNode, Q2892 createEmptySplit). Wire-файл РОЗШИРЕН
+(wirings/split_view.rs — 11 wire-имён + 6 хелперов:
+build_splitter_full / arena_snapshot / positions_snapshot /
+serialized_node_to_value / serialized_group_to_value /
+f_str_array; билдер слайса 1 build_splitter НЕ тронут);
+регистрации: use-блок (wirings/mod.rs), use-блок + 11
+dispatch-арм (equivalence/mod.rs) — 788 → 799. Ячеек —
+пятьдесят две.
+
+Слайс 2 закрывает весь хирургический тир арены: add_child /
+remove_node / swap_nodes / split_into_node / apply_grid_layout —
+nodes.rs; split_tabs / add_tab_to_split / calculate_layout_tree /
+apply_grid_to_tabs / serialize_node (транспорт
+store_data_for_session_store — Q2881 NOT_STARTED, очередь НЕ
+флипается) / create_empty_split — mod.rs. Результат-формы
+слайса: add_child {children, child_parent}; remove_node
+{updated, nodes}; swap_nodes {nodes}; split_into_node {nodes,
+layout_trees}; split_tabs {split} — БЕЗ снапшота (дерево едет в
+Q2858-ячейках); add_tab_to_split {children, sizes, new_leaf};
+calculate_layout_tree {root, nodes}; apply_grid_to_tabs
+{marked} (порядок входа); apply_grid_layout {positions} (по всем
+узлам); serialize_node {groups} — ключ groupId OMIT при None
+(serde skip-форма); create_empty_split {groups} — план пинит
+groupId null (:2616 — литерал data без groupId).
+
+Записанные дивергенции — 9 ячеек (трейсы пинят RUST-сторону):
+D1 (1 ячейка — split_tabs over_max_5): JS проверяет длину ПОСЛЕ
+фильтра, капа в JS НЕТ (5 > MAX_TABS -> undefined/null); Rust
+filter_split_tabs капаёт при max_tabs — split едет с ПЕРВЫМ 4
+табами. D2 (6 ячеек — все calculateLayoutTree-деревья): размер
+корня — JS `new nsSplitNode("row")` (:1675/:1685) —
+sizeInParent UNDEFINED (null-фолд в Node-пробе); Rust
+add_split("row"/"column", 100.0) пинит 100; остальное дерево
+идентично. D3 (2 ячейки — f32-пыль, класс b112/b123):
+add_tab_to_split n2_dust (reduce 2/3) + apply_grid_layout
+hsep_3_dust (листья 100/3): арена-спек несёт f64 JS-выражения
+(100*(2/3), 100/3), результат пинит f32 struct-pack
+round-to-nearest-even на КАЖДУЮ операцию (f64-операция над
+f32-операндами точна — затем round-to-f32 == Rust f32
+арифметика); hand-фикстуры пробы несут f64-выражения — зеркало
+и рука дают идентичные f64, генератор пинит f32.
+
+Квирки — записаны, не починены: removeNode leftover-root
+оставляет leftover В children старого родителя (splice убирает
+только удалённый узел — b остаётся в parent.children при
+b.parent = null); удалённый узел вообще НЕ теряет parent-ссылку
+(ни в одной ветке — stale-ref); 2-табовый grid уходит в
+ROW-ветку (:1674); третий аргумент конструктора nsSplitNode
+IGNORE (:1688 — конструктор берёт два аргумента);
+splitIntoNode unknown-side берёт column/1-ноги (side не
+left/right/top -> ELSE-ветка); swapNodes — последовательное
+присваивание (размеры ПЕРВЫЕ read-read-write-write, parent
+ПОСЛЕДНИЙ, оба индекса до мутаций); removeNode scale
+100/(100-removed) + same-dir scale parent.size/100;
+addTabToSplit масштабит existing-детей ДО создания leaf (leaf
+НЕ масштабируется); splitTabs — фильтр ДО len-проверки;
+createEmptySplit side-маппинг top/bottom -> hsep + topOrLeft-
+порядок [empty, selected]; applyGridLayout — инсеты «top right
+bottom left» (CSS-порядок, DOM-строга OMIT) + positionToRoot
+all-zero-identity (подстановка, наблюдаемо идентичная — {0,0,0,0}
+truthy в JS).
+
+НЕ трассируется (documented): throw-vs-panic классы (removeNode
+без parent; splitIntoNode root без владельца; applyGridToTabs
+без linkedBrowser; applyGridLayout leaf без DOM); removeNode
+size=100-нога (Infinity/NaN — формат трассы их не несёт);
+existing-split-ветка splitTabs (:1489-1531 — DOM-heavy, ядро
+покрывает FRESH-путь); viewData.layoutTree-строка removeNode
+(arena-порт без data-доступа); _removeNodeSplitters depth-1
+(:687-696 — фикстуры несут НОЛЬ сплиттеров, рекурсия инертна);
+DOM-хвосты всех портов (activateSplitView/selectedTab/
+setTimeout cleanup, dispatch/style/header-ноги — порт-доки);
+apply_grid_to_tabs пустой id "" (MISS-домен — Rust-ядро
+пропускает, фикстуры несут НЕпустые id).
+
+f32-класс продолжается (прецедент b123): арена-спек несёт f64
+значения трассы, поля арены f32 (MODEL-адаптация); степени
+двойки (50/100) сохраняют f32==f64; dust-значения (100/3, 2/3)
+— записанная дельта (Node f64 против запиненного f32).
+
+Свидетель b124 — JS-проба (52/52; bad=0, untraceable=0):
+проба и python-реплика генератора сошлись на всех 52 ячейках
+(9 из них — записанные диверсии формы D1/D2/D3, направление
+дельты проверялось по классу). Две правки hand-фикстур по
+итогам первого прогона пробы: leftover_root — children [2]
+вместо [] (квирк leftover-в-children); n2_dust — порядок
+sizes (leaf первый при prepend). Точка схождения форматов:
+арена-спек трейса = f64-вход, результат = f32-пин.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -7199,6 +7293,22 @@ max_tabs; каждый порт читает ПОДМНОЖЕСТВО (отсу�
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
+| split_view_add_child_empty_splitter | split_view_add_child | hand-fixture | match |
+| split_view_add_child_nested_splitter | split_view_add_child | hand-fixture | match |
+| split_view_add_child_prepend_false | split_view_add_child | hand-fixture | match |
+| split_view_add_child_prepend_true | split_view_add_child | hand-fixture | match |
+| split_view_add_tab_to_split_n0 | split_view_add_tab_to_split | hand-fixture | match |
+| split_view_add_tab_to_split_n1_prepend | split_view_add_tab_to_split | hand-fixture | match |
+| split_view_add_tab_to_split_n2_dust | split_view_add_tab_to_split | hand-fixture | match |
+| split_view_add_tab_to_split_n3_append | split_view_add_tab_to_split | hand-fixture | match |
+| split_view_apply_grid_layout_column_2 | split_view_apply_grid_layout | hand-fixture | match |
+| split_view_apply_grid_layout_hsep_3_dust | split_view_apply_grid_layout | hand-fixture | match |
+| split_view_apply_grid_layout_leaf_alone | split_view_apply_grid_layout | hand-fixture | match |
+| split_view_apply_grid_layout_nested | split_view_apply_grid_layout | hand-fixture | match |
+| split_view_apply_grid_layout_row_2 | split_view_apply_grid_layout | hand-fixture | match |
+| split_view_apply_grid_to_tabs_single | split_view_apply_grid_to_tabs | hand-fixture | match |
+| split_view_apply_grid_to_tabs_typical_2 | split_view_apply_grid_to_tabs | hand-fixture | match |
+| split_view_apply_grid_to_tabs_typical_3 | split_view_apply_grid_to_tabs | hand-fixture | match |
 | split_view_calculate_drop_side_left_win | split_view_calculate_drop_side | hand-fixture | match |
 | split_view_calculate_drop_side_null_all_far | split_view_calculate_drop_side | hand-fixture | match |
 | split_view_calculate_drop_side_on_threshold_excluded | split_view_calculate_drop_side | hand-fixture | match |
@@ -7212,6 +7322,13 @@ max_tabs; каждый порт читает ПОДМНОЖЕСТВО (отсу�
 | split_view_calculate_hover_side_right_boundary_excluded | split_view_calculate_hover_side | hand-fixture | match |
 | split_view_calculate_hover_side_top_inclusive | split_view_calculate_hover_side | hand-fixture | match |
 | split_view_calculate_hover_side_x_wins_y | split_view_calculate_hover_side | hand-fixture | match |
+| split_view_calculate_layout_tree_empty_vsep | split_view_calculate_layout_tree | hand-fixture | match |
+| split_view_calculate_layout_tree_grid_2_quirk | split_view_calculate_layout_tree | hand-fixture | match |
+| split_view_calculate_layout_tree_grid_3_odd | split_view_calculate_layout_tree | hand-fixture | match |
+| split_view_calculate_layout_tree_grid_4 | split_view_calculate_layout_tree | hand-fixture | match |
+| split_view_calculate_layout_tree_hsep_2 | split_view_calculate_layout_tree | hand-fixture | match |
+| split_view_calculate_layout_tree_unknown_type | split_view_calculate_layout_tree | hand-fixture | match |
+| split_view_calculate_layout_tree_vsep_2 | split_view_calculate_layout_tree | hand-fixture | match |
 | split_view_can_open_link_in_split_view_can_split_false | split_view_can_open_link_in_split_view | hand-fixture | match |
 | split_view_can_open_link_in_split_view_deep_negative | split_view_can_open_link_in_split_view | hand-fixture | match |
 | split_view_can_open_link_in_split_view_empty_group | split_view_can_open_link_in_split_view | hand-fixture | match |
@@ -7221,6 +7338,11 @@ max_tabs; каждый порт читает ПОДМНОЖЕСТВО (отсу�
 | split_view_can_open_link_in_split_view_out_of_bounds | split_view_can_open_link_in_split_view | hand-fixture | match |
 | split_view_can_split_hides_false | split_view_can_split | hand-fixture | match |
 | split_view_can_split_hides_true | split_view_can_split | hand-fixture | match |
+| split_view_create_empty_split_bottom | split_view_create_empty_split | hand-fixture | match |
+| split_view_create_empty_split_can_split_false | split_view_create_empty_split | hand-fixture | match |
+| split_view_create_empty_split_left | split_view_create_empty_split | hand-fixture | match |
+| split_view_create_empty_split_right | split_view_create_empty_split | hand-fixture | match |
+| split_view_create_empty_split_top | split_view_create_empty_split | hand-fixture | match |
 | split_view_dispatch_item_event_empty_event_name | split_view_dispatch_item_event | hand-fixture | match |
 | split_view_dispatch_item_event_typical | split_view_dispatch_item_event | hand-fixture | match |
 | split_view_flush_style_empty | split_view_flush_style | hand-fixture | match |
@@ -7236,9 +7358,31 @@ max_tabs; каждый порт читает ПОДМНОЖЕСТВО (отсу�
 | split_view_opposite_side_case_sensitive | split_view_opposite_side | hand-fixture | match |
 | split_view_opposite_side_top | split_view_opposite_side | hand-fixture | match |
 | split_view_opposite_side_unknown_center | split_view_opposite_side | hand-fixture | match |
+| split_view_remove_node_leftover_root | split_view_remove_node | hand-fixture | match |
+| split_view_remove_node_promote_diff_dir | split_view_remove_node | hand-fixture | match |
+| split_view_remove_node_promote_same_dir | split_view_remove_node | hand-fixture | match |
+| split_view_remove_node_scale_branch | split_view_remove_node | hand-fixture | match |
 | split_view_reset_container_style_flag_off | split_view_reset_container_style | hand-fixture | match |
 | split_view_reset_container_style_flag_on | split_view_reset_container_style | hand-fixture | match |
 | split_view_reset_container_style_zero_container | split_view_reset_container_style | hand-fixture | match |
+| split_view_serialize_node_grid_like | split_view_serialize_node | hand-fixture | match |
+| split_view_serialize_node_leaf_solo | split_view_serialize_node | hand-fixture | match |
+| split_view_serialize_node_nested_3 | split_view_serialize_node | hand-fixture | match |
+| split_view_serialize_node_splitter_2 | split_view_serialize_node | hand-fixture | match |
+| split_view_split_into_node_new_split | split_view_split_into_node | hand-fixture | match |
+| split_view_split_into_node_root_owned | split_view_split_into_node | hand-fixture | match |
+| split_view_split_into_node_same_dir_left | split_view_split_into_node | hand-fixture | match |
+| split_view_split_into_node_same_dir_right | split_view_split_into_node | hand-fixture | match |
+| split_view_split_into_node_unknown_side | split_view_split_into_node | hand-fixture | match |
+| split_view_split_tabs_can_split_false | split_view_split_tabs | hand-fixture | match |
+| split_view_split_tabs_default_grid_2 | split_view_split_tabs | hand-fixture | match |
+| split_view_split_tabs_dup_dedup | split_view_split_tabs | hand-fixture | match |
+| split_view_split_tabs_grid_4 | split_view_split_tabs | hand-fixture | match |
+| split_view_split_tabs_hsep_2 | split_view_split_tabs | hand-fixture | match |
+| split_view_split_tabs_over_max_5 | split_view_split_tabs | hand-fixture | match |
+| split_view_split_tabs_too_few_1 | split_view_split_tabs | hand-fixture | match |
+| split_view_split_tabs_verbatim_empty_skip | split_view_split_tabs | hand-fixture | match |
+| split_view_split_tabs_vsep_2 | split_view_split_tabs | hand-fixture | match |
 | split_view_split_view_active_negative | split_view_split_view_active | hand-fixture | match |
 | split_view_split_view_active_positive | split_view_split_view_active | hand-fixture | match |
 | split_view_split_view_active_zero_inclusive | split_view_split_view_active | hand-fixture | match |
@@ -7250,6 +7394,8 @@ max_tabs; каждый порт читает ПОДМНОЖЕСТВО (отсу�
 | split_view_swap_field_different_field | split_view_swap_field | hand-fixture | match |
 | split_view_swap_field_same_value | split_view_swap_field | hand-fixture | match |
 | split_view_swap_field_typical | split_view_swap_field | hand-fixture | match |
+| split_view_swap_nodes_cross_parent | split_view_swap_nodes | hand-fixture | match |
+| split_view_swap_nodes_same_parent | split_view_swap_nodes | hand-fixture | match |
 | split_view_tab_browser_panel_typical | split_view_tab_browser_panel | hand-fixture | match |
 | split_view_tab_browser_panel_zero_handle | split_view_tab_browser_panel | hand-fixture | match |
 | split_view_width_in_parent_column_parent | split_view_width_in_parent | hand-fixture | match |
@@ -7805,4 +7951,4 @@ max_tabs; каждый порт читает ПОДМНОЖЕСТВО (отсу�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2598; divergence 0; unsupported 0; total 2598
+summary: match 2650; divergence 0; unsupported 0; total 2650

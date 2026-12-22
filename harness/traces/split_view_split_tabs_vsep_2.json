@@ -1,0 +1,29 @@
+{
+  "scenario": "split_view_split_tabs_vsep_2",
+  "port": "split_view_split_tabs",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1461-1568 (Q2853 — splitTabs: the canSplit gate FIRST; the filter (hidden/zen-empty-tab skip + the glance-parent identity map + the dedup) BEFORE the length check (:1479 — NO cap in the JS filter: the D1 over-max class); the existing-split merge branch (:1489-1531 — DOM-heavy, the core covers the FRESH path only, documented); gridType ??= \"grid\" (:1535); the SplitData literal (:1548-1553 — the groupId from the DOM group — undefined in the core); the DOM legs omitted. The Rust port zen/split_view/mod.rs split_tabs (:175) + filter_split_tabs (:252) — the filter CAPS at max_tabs (the port-phase test branch_split_tabs_max_tabs_cap_via_filter pins the cap).",
+  "facts": {},
+  "call": {
+    "tabs": [
+      "t1",
+      "t2"
+    ],
+    "grid_type": "vsep",
+    "can_split": true
+  },
+  "expected": {
+    "result": {
+      "split": {
+        "groupId": null,
+        "tabs": [
+          "t1",
+          "t2"
+        ],
+        "gridType": "vsep",
+        "layoutTree": 0
+      }
+    },
+    "legs": []
+  }
+}

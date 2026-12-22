@@ -1,0 +1,70 @@
+{
+  "scenario": "split_view_split_into_node_root_owned",
+  "port": "split_view_split_into_node",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1078-1109 (Q2834 — splitIntoNode: side left/right -> row ELSE column; left/top -> position 0 ELSE 1 (an UNKNOWN side takes the column/1 legs — the quirk); the SAME-direction reuse (parent + node.sizeInParent); ELSE a NEW wrapper sized node.sizeInParent taking the node's place (or the viewData root replacement — THROWS without an owner, documented); the sizes ((1-s)*nodeSize / s*nodeSize); the splice at index+splitPosition. The Rust port zen/split_view/mod.rs split_into_node (:932).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "leaf",
+          "tab": "root",
+          "size": 50
+        },
+        {
+          "type": "leaf",
+          "tab": "insert",
+          "size": 50
+        }
+      ]
+    },
+    "groups": [
+      {
+        "tabs": [
+          "root"
+        ],
+        "layout_tree": 0
+      }
+    ],
+    "node": 0,
+    "node_to_insert": 1,
+    "side": "top",
+    "size_of_inserted_node": 0.5
+  },
+  "expected": {
+    "result": {
+      "nodes": [
+        {
+          "i": 0,
+          "type": "leaf",
+          "size": 50,
+          "parent": 2,
+          "tab": "root"
+        },
+        {
+          "i": 1,
+          "type": "leaf",
+          "size": 50,
+          "parent": 2,
+          "tab": "insert"
+        },
+        {
+          "i": 2,
+          "type": "splitter",
+          "size": 50,
+          "parent": null,
+          "direction": "column",
+          "children": [
+            1,
+            0
+          ]
+        }
+      ],
+      "layout_trees": [
+        2
+      ]
+    },
+    "legs": []
+  }
+}

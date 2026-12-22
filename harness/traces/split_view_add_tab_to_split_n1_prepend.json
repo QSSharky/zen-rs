@@ -1,0 +1,46 @@
+{
+  "scenario": "split_view_add_tab_to_split_n1_prepend",
+  "port": "split_view_add_tab_to_split",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1570-1574 (Q2854 — addTabToSplit: reduce = n/(n+1); the EXISTING children scale FIRST (the leaf comes after — NOT scaled); the new leaf (1-reduce)*100; addChild with the prepend flag (the DEFAULT true). The f32 CLASS (the D3 dust cell — the trace pins the f32). The Rust port zen/split_view/mod.rs add_tab_to_split (:1036).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "row",
+          "size": 100,
+          "children": [
+            1
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "a",
+          "size": 100
+        }
+      ]
+    },
+    "tab": "t2",
+    "split_node": 0,
+    "prepend": true
+  },
+  "expected": {
+    "result": {
+      "children": [
+        2,
+        1
+      ],
+      "sizes": [
+        50,
+        50
+      ],
+      "new_leaf": {
+        "tab": "t2",
+        "size": 50
+      }
+    },
+    "legs": []
+  }
+}

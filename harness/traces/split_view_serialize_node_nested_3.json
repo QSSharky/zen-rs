@@ -1,0 +1,101 @@
+{
+  "scenario": "split_view_serialize_node_nested_3",
+  "port": "split_view_serialize_node",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:2452-2467 (Q2882 — the serializeNode closure: node.tab TRUTHINESS -> {type:leaf, tabId: node.tab.id, sizeInParent} ELSE {type:splitter, direction, sizeInParent, children: recursive}; the transport storeDataForSessionStore (:2451-2478 — Q2881 NOT_STARTED: the wire rides the pub store_data_for_session_store with ONE group; the Rust tabs ARE the ids — the model adaptation). The Rust port zen/split_view/mod.rs serialize_node (:786 PRIVATE) + store_data_for_session_store (:1063).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "column",
+          "size": 100,
+          "children": [
+            1,
+            4
+          ]
+        },
+        {
+          "type": "splitter",
+          "direction": "row",
+          "size": 50,
+          "children": [
+            2,
+            3
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "g1",
+          "size": 50
+        },
+        {
+          "type": "leaf",
+          "tab": "g2",
+          "size": 50
+        },
+        {
+          "type": "leaf",
+          "tab": "t3",
+          "size": 50
+        }
+      ]
+    },
+    "groups": [
+      {
+        "tabs": [
+          "g1",
+          "g2",
+          "t3"
+        ],
+        "grid_type": "grid",
+        "layout_tree": 0
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "groups": [
+        {
+          "gridType": "grid",
+          "layoutTree": {
+            "type": "splitter",
+            "direction": "column",
+            "sizeInParent": 100,
+            "children": [
+              {
+                "type": "splitter",
+                "direction": "row",
+                "sizeInParent": 50,
+                "children": [
+                  {
+                    "type": "leaf",
+                    "tabId": "g1",
+                    "sizeInParent": 50
+                  },
+                  {
+                    "type": "leaf",
+                    "tabId": "g2",
+                    "sizeInParent": 50
+                  }
+                ]
+              },
+              {
+                "type": "leaf",
+                "tabId": "t3",
+                "sizeInParent": 50
+              }
+            ]
+          },
+          "tabs": [
+            "g1",
+            "g2",
+            "t3"
+          ]
+        }
+      ]
+    },
+    "legs": []
+  }
+}

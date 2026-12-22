@@ -1,0 +1,97 @@
+{
+  "scenario": "split_view_remove_node_promote_diff_dir",
+  "port": "split_view_remove_node",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:641-680 (Q2824 — removeNode: the scale 100/(100-removed); the leftover takes parent.size; the promote diff-dir in-place; the same-dir grandchildren splice + the parent.size/100 scale; the removed node's parent link NOT cleared (the stale-ref quirk); the leftover-root viewData branch (:673-676 — the Rust arena port has NO data access, the result excludes data); the _removeNodeSplitters helper :687-696 (the depth-1 recursion quirk — the fixtures carry NO splitters; the recursion is inert). The no-parent leg THROWS (documented); the size=100 leg rides Infinity/NaN (the trace format carries none — documented). The Rust port zen/split_view/nodes.rs remove_node (:282).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "row",
+          "size": 100,
+          "children": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "splitter",
+          "direction": "column",
+          "size": 50,
+          "children": [
+            3,
+            4
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "b",
+          "size": 50
+        },
+        {
+          "type": "leaf",
+          "tab": "a",
+          "size": 50
+        },
+        {
+          "type": "leaf",
+          "tab": "z",
+          "size": 50
+        }
+      ]
+    },
+    "to_remove": 3
+  },
+  "expected": {
+    "result": {
+      "updated": 0,
+      "nodes": [
+        {
+          "i": 0,
+          "type": "splitter",
+          "size": 100,
+          "parent": null,
+          "direction": "row",
+          "children": [
+            4,
+            2
+          ]
+        },
+        {
+          "i": 1,
+          "type": "splitter",
+          "size": 50,
+          "parent": 0,
+          "direction": "column",
+          "children": [
+            4
+          ]
+        },
+        {
+          "i": 2,
+          "type": "leaf",
+          "size": 50,
+          "parent": 0,
+          "tab": "b"
+        },
+        {
+          "i": 3,
+          "type": "leaf",
+          "size": 50,
+          "parent": 1,
+          "tab": "a"
+        },
+        {
+          "i": 4,
+          "type": "leaf",
+          "size": 50,
+          "parent": 0,
+          "tab": "z"
+        }
+      ]
+    },
+    "legs": []
+  }
+}

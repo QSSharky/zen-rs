@@ -1,0 +1,92 @@
+{
+  "scenario": "split_view_split_into_node_new_split",
+  "port": "split_view_split_into_node",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1078-1109 (Q2834 — splitIntoNode: side left/right -> row ELSE column; left/top -> position 0 ELSE 1 (an UNKNOWN side takes the column/1 legs — the quirk); the SAME-direction reuse (parent + node.sizeInParent); ELSE a NEW wrapper sized node.sizeInParent taking the node's place (or the viewData root replacement — THROWS without an owner, documented); the sizes ((1-s)*nodeSize / s*nodeSize); the splice at index+splitPosition. The Rust port zen/split_view/mod.rs split_into_node (:932).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "column",
+          "size": 100,
+          "children": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "node",
+          "size": 50
+        },
+        {
+          "type": "leaf",
+          "tab": "other",
+          "size": 50
+        },
+        {
+          "type": "leaf",
+          "tab": "insert",
+          "size": 50
+        }
+      ]
+    },
+    "node": 1,
+    "node_to_insert": 3,
+    "side": "left",
+    "size_of_inserted_node": 0.5
+  },
+  "expected": {
+    "result": {
+      "nodes": [
+        {
+          "i": 0,
+          "type": "splitter",
+          "size": 100,
+          "parent": null,
+          "direction": "column",
+          "children": [
+            4,
+            2
+          ]
+        },
+        {
+          "i": 1,
+          "type": "leaf",
+          "size": 50,
+          "parent": 4,
+          "tab": "node"
+        },
+        {
+          "i": 2,
+          "type": "leaf",
+          "size": 50,
+          "parent": 0,
+          "tab": "other"
+        },
+        {
+          "i": 3,
+          "type": "leaf",
+          "size": 50,
+          "parent": 4,
+          "tab": "insert"
+        },
+        {
+          "i": 4,
+          "type": "splitter",
+          "size": 50,
+          "parent": 0,
+          "direction": "row",
+          "children": [
+            3,
+            1
+          ]
+        }
+      ],
+      "layout_trees": []
+    },
+    "legs": []
+  }
+}

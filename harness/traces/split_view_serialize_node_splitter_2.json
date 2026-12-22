@@ -1,0 +1,73 @@
+{
+  "scenario": "split_view_serialize_node_splitter_2",
+  "port": "split_view_serialize_node",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:2452-2467 (Q2882 — the serializeNode closure: node.tab TRUTHINESS -> {type:leaf, tabId: node.tab.id, sizeInParent} ELSE {type:splitter, direction, sizeInParent, children: recursive}; the transport storeDataForSessionStore (:2451-2478 — Q2881 NOT_STARTED: the wire rides the pub store_data_for_session_store with ONE group; the Rust tabs ARE the ids — the model adaptation). The Rust port zen/split_view/mod.rs serialize_node (:786 PRIVATE) + store_data_for_session_store (:1063).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "row",
+          "size": 100,
+          "children": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "a",
+          "size": 50
+        },
+        {
+          "type": "leaf",
+          "tab": "b",
+          "size": 50
+        }
+      ]
+    },
+    "groups": [
+      {
+        "tabs": [
+          "a",
+          "b"
+        ],
+        "grid_type": "vsep",
+        "layout_tree": 0
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "groups": [
+        {
+          "gridType": "vsep",
+          "layoutTree": {
+            "type": "splitter",
+            "direction": "row",
+            "sizeInParent": 100,
+            "children": [
+              {
+                "type": "leaf",
+                "tabId": "a",
+                "sizeInParent": 50
+              },
+              {
+                "type": "leaf",
+                "tabId": "b",
+                "sizeInParent": 50
+              }
+            ]
+          },
+          "tabs": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    "legs": []
+  }
+}

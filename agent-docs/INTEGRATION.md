@@ -8283,9 +8283,77 @@ wire-функций + 6 хелперов + 2 билдера, минус пере
 ручного генеза (hand-fixture); расхождений НЕ найдено.
 
 Следующий шаг — INTEGRATION-124: слайс 2 семьи ZenViewSplitter
-(хирургия-тир: removeNode/swapNodes/splitIntoNode/
-applyGridLayout/addChild/serializeNode + calculateLayoutTree/
-applyGridToTabs/createEmptySplit — одиннадцать портов).
+(хирургия-тир: removeNode/swapNodes/splitIntoNode/splitTabs/
+addTabToSplit/applyGridLayout/addChild/serializeNode +
+calculateLayoutTree/applyGridToTabs/createEmptySplit —
+одиннадцать портов).
+
+Слой 4 — семья ZenViewSplitter.mjs, нарезка 2 (2026-12-23,
+INTEGRATION-124): хирургия-тир — вся одиннадцать DONE-строк
+арена-хирургии (Q2812 addChild, Q2824 removeNode, Q2833
+swapNodes, Q2834 splitIntoNode, Q2853 splitTabs, Q2854
+addTabToSplit, Q2858 calculateLayoutTree, Q2859 applyGridToTabs,
+Q2863 applyGridLayout, Q2882 serializeNode, Q2892
+createEmptySplit — все в zen/split_view/: mod.rs + nodes.rs).
+Источник — файл ZenViewSplitter.mjs (2702 строк). Якоря портов:
+addChild :63-70, removeNode :641-680 (+ _removeNodeSplitters
+:687-696), swapNodes :1060-1069, splitIntoNode :1078-1109,
+splitTabs :1461-1568, addTabToSplit :1570-1574,
+calculateLayoutTree :1672-1704, applyGridToTabs :1711-1728,
+applyGridLayout :1769-1821, serializeNode-замыкание
+:2452-2467 (транспорт :2451-2478), createEmptySplit :2607-2624.
+Wire — расширение wirings/split_view.rs (11 wire-имён + 6
+хелперов: build_splitter_full / arena_snapshot /
+positions_snapshot / serialized_node_to_value /
+serialized_group_to_value / f_str_array; билдер слайса 1
+build_splitter НЕ тронут); регистрации: use-блок
+(wirings/mod.rs) + use-блок и 11 dispatch-арм
+(equivalence/mod.rs) — реестр 788 → 799. Бин 2598→2650;
+очередь регенерирована аудитом: +17 строк (11 wire + 6
+хелперов), DONE/NS не флипаются.
+
+Записанные дивергенции — 9 ячеек трёх классов (трейсы пинят
+RUST-сторону): D1 — splitTabs over-max (JS-капа после фильтра
+НЕТ: 5 > MAX_TABS -> null; Rust filter_split_tabs капаёт при
+max_tabs — split едет с первым 4); D2 — размер корня во всех
+шести ячейках calculateLayoutTree (JS `new nsSplitNode("row")`
+— sizeInParent UNDEFINED; Rust add_split("row"/"column", 100.0)
+пинит 100); D3 — две f32-пыль-ячейки (reduce 2/3 + листья
+100/3: арена-спек f64, результат f32-пин — прецедентный класс
+b112/b123). Квирки записаны, не починены: removeNode
+leftover-остаток в children старого родителя (splice убирает
+только удалённый; удалённый узел не теряет parent-ссылку ни в
+одной ветке); 2-табовый grid в ROW-ветке; третий аргумент
+nsSplitNode IGNORE; splitIntoNode unknown-side берёт column/1;
+swapNodes — последовательное присваивание; addTabToSplit
+масштабит existing-детей до leaf; splitTabs — фильтр до
+len-проверки; createEmptySplit side-маппинг; applyGridLayout —
+инсеты «top right bottom left» + positionToRoot all-zero
+identity. Throw-vs-panic-класс, removeNode size=100-нога
+(Infinity/NaN), existing-split-ветка splitTabs,
+viewData.layoutTree-строка, _removeNodeSplitters depth-1,
+все DOM-хвосты, apply_grid_to_tabs пустой id "" —
+задокументированы, не трассированы.
+
+Якорные цитаты — в поле js_origin каждой из 52 трасс; тела
+портов прочитаны построчно до wire-фазы, Rust-зеркала
+сходятся; оракул — только на чтение. Свидетель b124 — JS-проба
+(52/52; bad=0, untraceable=0; кросс-чек ячеек внутри пробы);
+две правки hand-фикстур по итогам первого прогона
+(leftover_root — children [2]; n2_dust — порядок sizes, leaf
+первый при prepend). Ожидания собрал генератор трейсов:
+python-реплика (независимая) — 11 зеркал; проба и генератор
+сошлись (52/52; 9 записанных диверсий формы D1/D2/D3 —
+направление по классу проверено). Целевой харнес —
+2650/2650 match (2/2), 0.55 с. Весь сьёт — 11970 match / 0
+fail на 1432 тест-бинах.
+
+Следующий шаг — INTEGRATION-125: слайс 3 семьи ZenViewSplitter
+(lifecycle + activation: handleTabClose /
+handleTabBrowserDiscarded / onTabSelect / removeTabFromGroup /
+resetTabState / removeGroup / onAfterWorkspaceSessionRestore +
+contextShareSplitView / updateSplitView / deactivateCurrentSplitView
+/ activateSplitView — одиннадцать портов).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

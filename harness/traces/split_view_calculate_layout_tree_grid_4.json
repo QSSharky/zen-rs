@@ -1,0 +1,85 @@
+{
+  "scenario": "split_view_calculate_layout_tree_grid_4",
+  "port": "split_view_calculate_layout_tree",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1672-1704 (Q2858 — calculateLayoutTree: vsep/(2-tab grid) -> row; hsep -> column; grid -> rowWidth = 100/ceil(n/2), pairs of columns + the odd-tail leaf; the 2-tab grid ROW-branch quirk (:1674); the THIRD constructor arg nsSplitNode(column, rowWidth, 100) IGNORED (:1688 — the constructor takes TWO args). The D2 root-size class: new nsSplitNode(\"row\") (:1675/:1685) — sizeInParent UNDEFINED; the Rust add_split(\"row\", 100.0) (mod.rs:96/:109/:122) — the trace pins the Rust 100 (the delta RECORDED). The Rust port zen/split_view/mod.rs calculate_layout_tree (:94).",
+  "facts": {},
+  "call": {
+    "tabs": [
+      "t1",
+      "t2",
+      "t3",
+      "t4"
+    ],
+    "grid_type": "grid"
+  },
+  "expected": {
+    "result": {
+      "root": 0,
+      "nodes": [
+        {
+          "i": 0,
+          "type": "splitter",
+          "size": 100,
+          "parent": null,
+          "direction": "row",
+          "children": [
+            1,
+            4
+          ]
+        },
+        {
+          "i": 1,
+          "type": "splitter",
+          "size": 50,
+          "parent": 0,
+          "direction": "column",
+          "children": [
+            2,
+            3
+          ]
+        },
+        {
+          "i": 2,
+          "type": "leaf",
+          "size": 50,
+          "parent": 1,
+          "tab": "t1"
+        },
+        {
+          "i": 3,
+          "type": "leaf",
+          "size": 50,
+          "parent": 1,
+          "tab": "t2"
+        },
+        {
+          "i": 4,
+          "type": "splitter",
+          "size": 50,
+          "parent": 0,
+          "direction": "column",
+          "children": [
+            5,
+            6
+          ]
+        },
+        {
+          "i": 5,
+          "type": "leaf",
+          "size": 50,
+          "parent": 4,
+          "tab": "t3"
+        },
+        {
+          "i": 6,
+          "type": "leaf",
+          "size": 50,
+          "parent": 4,
+          "tab": "t4"
+        }
+      ]
+    },
+    "legs": []
+  }
+}

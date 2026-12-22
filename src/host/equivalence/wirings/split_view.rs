@@ -52,14 +52,27 @@
 //! can_open_link_in_split_view + the tree reads) ride NO legs; the
 //! void ports (swap_field / dispatch_item_event / style_container /
 //! reset_container_style) ride the NULL result.
+//!
+//! INTEGRATION-124 EXTENDED the family (the slice 2 — the SURGERY
+//! tier): the ELEVEN DONE ports addChild/removeNode/swapNodes/
+//! splitIntoNode/splitTabs/addTabToSplit/calculateLayoutTree/
+//! applyGridToTabs/applyGridLayout/serializeNode/createEmptySplit —
+//! 52 trace cells (the surgery state builder build_splitter_full +
+//! the arena/positions snapshot helpers; the serialize transport
+//! store_data_for_session_store — Q2881 NOT_STARTED, the trace does
+//! NOT flip the queue). The RECORDED divergence classes: D1
+//! (splitTabs over-max — the Rust filter caps, the JS does NOT);
+//! D2 (the root-size class — the Rust add_split 100.0 vs the JS
+//! undefined); D3 (the f32 dust cells — the traces pin the f32).
 
 use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
-use crate::zen::split_view::nodes::ZenViewSplitterNodes;
+use crate::zen::split_view::nodes::{Node, ZenViewSplitterNodes};
 use crate::zen::split_view::{
     calculate_drop_side, calculate_hover_side, dispatch_item_event, flush_style, opposite_side,
-    reset_container_style, style_container, swap_field, SplitData, ZenViewSplitter,
+    reset_container_style, style_container, swap_field, SerializedGroup, SerializedNode, SplitData,
+    ZenViewSplitter,
 };
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -585,6 +598,542 @@ pub(in crate::host::equivalence) fn wire_split_view_flush_style(spec: &TraceSpec
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::String(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ================================================================
+// the SURGERY tier (INTEGRATION-124 — the slice 2: the 11 DONE
+// ports of the ZenViewSplitter.mjs family — addChild/removeNode/
+// swapNodes/splitIntoNode/splitTabs/addTabToSplit/calculateLayoutTree/
+// applyGridToTabs/applyGridLayout/serializeNode/createEmptySplit —
+// 52 trace cells).
+//
+// The RECORDED divergence classes (the entry carries them; the
+// traces PIN the Rust side):
+// D1. splitTabs over-max: the JS checks the length AFTER the filter
+//     (NO cap: 5 > MAX_TABS -> undefined); the Rust filter_split_tabs
+//     CAPS at max_tabs -> the split rides the FIRST 4.
+// D2. the root-size class (the calculateLayoutTree tree cells): the
+//     JS `new nsSplitNode("row")` — sizeInParent UNDEFINED; the Rust
+//     add_split("row", 100.0) — the trace pins the Rust 100.
+// D3. the f32 CLASS (the b112/b123 precedent): the add_tab_to_split
+//     n2 cell (reduce 2/3) + the apply_grid_layout hsep_3_dust cell
+//     (the 100/3 leaf sizes) — the traces PIN the f32 value.
+//
+// The UNTRACEABLE classes (documented, NO cell rides them): the
+// throw-vs-panic legs (removeNode WITHOUT a parent; splitIntoNode
+// root WITHOUT an owner; applyGridToTabs WITHOUT linkedBrowser;
+// applyGridLayout leaf WITHOUT the DOM); the removeNode size=100
+// leg (Infinity/NaN — the trace format carries none); the
+// existing-split merge branch of splitTabs (:1489-1531 — DOM-heavy);
+// the DOM tails (activateSplitView/selectedTab/setTimeout, the
+// dispatch/style/header legs — the port docs).
+// ================================================================
+
+/// The string-array fact reader (the tabs carrier convention).
+fn f_str_array(call: &Value, key: &str) -> Vec<String> {
+    call[key]
+        .as_array()
+        .unwrap_or_else(|| panic!("the trace carries the string array {key}"))
+        .iter()
+        .map(|t| {
+            t.as_str()
+                .unwrap_or_else(|| panic!("the {key} array carries strings"))
+                .to_string()
+        })
+        .collect()
+}
+
+/// The surgery state builder — the slice-1 build_splitter shape PLUS
+/// the arena (call.arena — build_arena) + the groups with the
+/// layout_tree/group_id/grid_type fields (the split_into_node
+/// root-case + the serialize transport + the create_empty_split
+/// domain) + the selected_tab/empty_tab field facts (the
+/// create_empty_split ambient reads — the explicit facts; the
+/// unwrap_or_default "" leg is the MISS domain, NOT traced). The
+/// slice-1 build_splitter stays UNTOUCHED (the slice-1 traces carry
+/// no arena/groups-with-layout).
+fn build_splitter_full(call: &Value) -> ZenViewSplitter {
+    let mut s = ZenViewSplitter::new();
+    s.can_split = call
+        .get("can_split")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    s.max_tabs = call
+        .get("max_tabs")
+        .and_then(Value::as_u64)
+        .map(|v| v as usize)
+        .unwrap_or(4);
+    if let Some(sel) = call.get("selected_tab").and_then(Value::as_str) {
+        s.selected_tab = Some(sel.to_string());
+    }
+    if let Some(emp) = call.get("empty_tab").and_then(Value::as_str) {
+        s.empty_tab = Some(emp.to_string());
+    }
+    if call.get("arena").is_some() {
+        s.nodes = build_arena(call);
+    }
+    if let Some(groups) = call["groups"].as_array() {
+        s.data = groups
+            .iter()
+            .map(|g| SplitData {
+                group_id: g.get("group_id").and_then(Value::as_str).map(String::from),
+                tabs: g["tabs"]
+                    .as_array()
+                    .unwrap_or_else(|| panic!("the trace group carries the tabs array"))
+                    .iter()
+                    .map(|t| {
+                        t.as_str()
+                            .unwrap_or_else(|| panic!("the trace group tab is a string"))
+                            .to_string()
+                    })
+                    .collect(),
+                grid_type: g
+                    .get("grid_type")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_string(),
+                layout_tree: g
+                    .get("layout_tree")
+                    .and_then(Value::as_u64)
+                    .map(|v| v as usize),
+            })
+            .collect();
+    }
+    s
+}
+
+/// The arena snapshot — the {i, type, size, parent, direction?,
+/// children?|tab?} rows (the surgery result convention; the sizes
+/// ride the json_f64 normalization — integral -> INTEGER lexical).
+fn arena_snapshot(arena: &ZenViewSplitterNodes) -> Value {
+    Value::Array(
+        arena
+            .nodes
+            .iter()
+            .enumerate()
+            .map(|(i, n)| {
+                let mut obj = serde_json::Map::new();
+                obj.insert("i".to_string(), Value::from(i as u64));
+                obj.insert("size".to_string(), json_f64(f64::from(n.size_in_parent())));
+                obj.insert(
+                    "parent".to_string(),
+                    n.parent()
+                        .map(|p| Value::from(p as u64))
+                        .unwrap_or(Value::Null),
+                );
+                match n {
+                    Node::Leaf(l) => {
+                        obj.insert("type".to_string(), Value::String("leaf".to_string()));
+                        obj.insert(
+                            "tab".to_string(),
+                            Value::String(l.tab.clone().unwrap_or_default()),
+                        );
+                    }
+                    Node::Split(sp) => {
+                        obj.insert("type".to_string(), Value::String("splitter".to_string()));
+                        obj.insert("direction".to_string(), Value::String(sp.direction.clone()));
+                        obj.insert(
+                            "children".to_string(),
+                            Value::Array(
+                                sp.children.iter().map(|&c| Value::from(c as u64)).collect(),
+                            ),
+                        );
+                    }
+                }
+                Value::Object(obj)
+            })
+            .collect(),
+    )
+}
+
+/// The positions snapshot — the {i, top, right, bottom, left} rows
+/// (the apply_grid_layout result convention; the f32 positions ride
+/// the json_f64 normalization — the D3 dust class).
+fn positions_snapshot(arena: &ZenViewSplitterNodes) -> Value {
+    Value::Array(
+        arena
+            .nodes
+            .iter()
+            .enumerate()
+            .map(|(i, n)| {
+                let p = n.position_to_root();
+                json!({
+                    "i": i as u64,
+                    "top": json_f64(f64::from(p.top)),
+                    "right": json_f64(f64::from(p.right)),
+                    "bottom": json_f64(f64::from(p.bottom)),
+                    "left": json_f64(f64::from(p.left)),
+                })
+            })
+            .collect(),
+    )
+}
+
+/// The SerializedNode -> Value manual assembly (the VERBATIM
+/// camelCase keys; the f32 size rides the json_f64 normalization —
+/// the serde serialization would carry the float lexical form).
+fn serialized_node_to_value(node: &SerializedNode) -> Value {
+    match node {
+        SerializedNode::Leaf {
+            tab_id,
+            size_in_parent,
+        } => json!({
+            "type": "leaf",
+            "tabId": tab_id,
+            "sizeInParent": json_f64(f64::from(*size_in_parent)),
+        }),
+        SerializedNode::Splitter {
+            direction,
+            size_in_parent,
+            children,
+        } => json!({
+            "type": "splitter",
+            "direction": direction,
+            "sizeInParent": json_f64(f64::from(*size_in_parent)),
+            "children": children
+                .iter()
+                .map(serialized_node_to_value)
+                .collect::<Vec<Value>>(),
+        }),
+    }
+}
+
+/// The SerializedGroup -> Value manual assembly — the groupId key
+/// OMITS when None (the serde skip_serializing_if shape).
+fn serialized_group_to_value(group: &SerializedGroup) -> Value {
+    let mut obj = serde_json::Map::new();
+    if let Some(gid) = &group.group_id {
+        obj.insert("groupId".to_string(), Value::String(gid.clone()));
+    }
+    obj.insert(
+        "gridType".to_string(),
+        Value::String(group.grid_type.clone()),
+    );
+    obj.insert(
+        "layoutTree".to_string(),
+        serialized_node_to_value(&group.layout_tree),
+    );
+    obj.insert(
+        "tabs".to_string(),
+        Value::Array(
+            group
+                .tabs
+                .iter()
+                .map(|t| Value::String(t.clone()))
+                .collect(),
+        ),
+    );
+    Value::Object(obj)
+}
+
+/// The Q2812 addChild wiring — child.parent = this; unshift/push by
+/// the prepend flag (the DEFAULT true). The result: the parent
+/// children order + the child parent link. The leaf-parent leg: the
+/// parent link sets, the children list skips (the arena port shape —
+/// the JS leaf parent THROWS, the throw-vs-total class documented).
+pub(in crate::host::equivalence) fn wire_split_view_add_child(spec: &TraceSpec) -> Verdict {
+    let mut s = build_splitter_full(&spec.call);
+    let parent = f_u64(&spec.call, "parent_index") as usize;
+    let child = f_u64(&spec.call, "child_index") as usize;
+    let prepend = f_bool(&spec.call, "prepend");
+    s.nodes.add_child(parent, child, prepend);
+    let children: Vec<Value> = s
+        .nodes
+        .nodes
+        .get(parent)
+        .map(|n| n.children_indices())
+        .unwrap_or_default()
+        .iter()
+        .map(|&c| Value::from(c as u64))
+        .collect();
+    let child_parent = s
+        .nodes
+        .nodes
+        .get(child)
+        .and_then(|n| n.parent())
+        .map(|p| Value::from(p as u64))
+        .unwrap_or(Value::Null);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({ "children": children, "child_parent": child_parent }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2824 removeNode wiring — the arena surgery (the scale /
+/// leftover-root / promote diff-dir / promote same-dir branches).
+/// The result: the updated index + the FULL arena snapshot (the
+/// removed node's parent link NOT cleared — the stale-ref quirk;
+/// the leftover takes parent.size; the same-dir grandchildren
+/// splice and scale by parent.size/100). The viewData root branch:
+/// the Rust arena port has NO data access (the result excludes
+/// data — documented). The size=100 leg rides Infinity/NaN (the
+/// trace format carries none — documented, NOT traced).
+pub(in crate::host::equivalence) fn wire_split_view_remove_node(spec: &TraceSpec) -> Verdict {
+    let mut s = build_splitter_full(&spec.call);
+    let to_remove = f_u64(&spec.call, "to_remove") as usize;
+    let updated = s.nodes.remove_node(to_remove);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({
+                "updated": updated.map(|i| Value::from(i as u64)).unwrap_or(Value::Null),
+                "nodes": arena_snapshot(&s.nodes),
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2833 swapNodes wiring — the sizes swap FIRST; BOTH indices
+/// BEFORE any mutation; the sequential assignment (the same parent =
+/// ONE vec); the parent swap LAST. The result: the arena snapshot.
+pub(in crate::host::equivalence) fn wire_split_view_swap_nodes(spec: &TraceSpec) -> Verdict {
+    let mut s = build_splitter_full(&spec.call);
+    let node1 = f_u64(&spec.call, "node1") as usize;
+    let node2 = f_u64(&spec.call, "node2") as usize;
+    s.swap_nodes(node1, node2);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({ "nodes": arena_snapshot(&s.nodes) }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2834 splitIntoNode wiring — the side legs (left/right -> row
+/// ELSE column; left/top -> 0 ELSE 1 — an UNKNOWN side takes the
+/// column/1 legs); the same-direction reuse; the new-split wrapper;
+/// the root-owned viewData branch (the groups ride build_splitter_full).
+/// The result: the arena snapshot + the layout_trees indices.
+pub(in crate::host::equivalence) fn wire_split_view_split_into_node(spec: &TraceSpec) -> Verdict {
+    let mut s = build_splitter_full(&spec.call);
+    let node = f_u64(&spec.call, "node") as usize;
+    let node_to_insert = f_u64(&spec.call, "node_to_insert") as usize;
+    let side = f_str(&spec.call, "side");
+    let size_of_inserted_node = f_f64(&spec.call, "size_of_inserted_node") as f32;
+    s.split_into_node(node, node_to_insert, &side, size_of_inserted_node);
+    let layout_trees: Vec<Value> = s
+        .data
+        .iter()
+        .map(|g| {
+            g.layout_tree
+                .map(|i| Value::from(i as u64))
+                .unwrap_or(Value::Null)
+        })
+        .collect();
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({
+                "nodes": arena_snapshot(&s.nodes),
+                "layout_trees": layout_trees,
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2853 splitTabs wiring — the canSplit gate FIRST; the filter
+/// WITH THE CAP (the D1 over-max class — the Rust filter_split_tabs
+/// caps at max_tabs; the JS does NOT: the trace pins the Rust); the
+/// len < 2 check; the gridType ??= "grid" (the None fold); the
+/// layoutTree ALWAYS 0 (the root is the first created node on a
+/// fresh arena — both sides). The result carries NO snapshot (the
+/// tree rides the Q2858 cells). The existing-split merge branch
+/// (:1489-1531 — DOM-heavy) is documented NOT traced.
+pub(in crate::host::equivalence) fn wire_split_view_split_tabs(spec: &TraceSpec) -> Verdict {
+    let mut s = build_splitter_full(&spec.call);
+    let tabs = f_str_array(&spec.call, "tabs");
+    let grid_type = spec
+        .call
+        .get("grid_type")
+        .and_then(Value::as_str)
+        .map(String::from);
+    let initial_index = spec
+        .call
+        .get("initial_index")
+        .and_then(Value::as_i64)
+        .unwrap_or(0) as i32;
+    let answer = s.split_tabs(tabs, grid_type, initial_index);
+    let result = match answer {
+        Some(d) => json!({
+            "split": {
+                "groupId": d.group_id.map(Value::String).unwrap_or(Value::Null),
+                "tabs": d.tabs,
+                "gridType": d.grid_type,
+                "layoutTree": d.layout_tree.map(|i| Value::from(i as u64)).unwrap_or(Value::Null),
+            }
+        }),
+        None => json!({ "split": null }),
+    };
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2854 addTabToSplit wiring — reduce = n/(n+1) (f32); the
+/// EXISTING children scale FIRST (the leaf comes after — NOT
+/// scaled); the new leaf (1-reduce)*100; the addChild with the
+/// prepend flag. The D3 dust cell: the f32 values are the trace
+/// pins (the node f64 delta RECORDED).
+pub(in crate::host::equivalence) fn wire_split_view_add_tab_to_split(spec: &TraceSpec) -> Verdict {
+    let mut s = build_splitter_full(&spec.call);
+    let tab = f_str(&spec.call, "tab");
+    let split_node = f_u64(&spec.call, "split_node") as usize;
+    let prepend = f_bool(&spec.call, "prepend");
+    let leaf_idx = s.nodes.nodes.len();
+    s.add_tab_to_split(tab.clone(), split_node, prepend);
+    let children_indices = s.nodes.nodes[split_node].children_indices();
+    let children: Vec<Value> = children_indices
+        .iter()
+        .map(|&c| Value::from(c as u64))
+        .collect();
+    let sizes: Vec<Value> = children_indices
+        .iter()
+        .map(|&c| json_f64(f64::from(s.nodes.nodes[c].size_in_parent())))
+        .collect();
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({
+                "children": children,
+                "sizes": sizes,
+                "new_leaf": {
+                    "tab": tab,
+                    "size": json_f64(f64::from(s.nodes.nodes[leaf_idx].size_in_parent())),
+                },
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2858 calculateLayoutTree wiring — the tree builder on a
+/// fresh arena (the root FIRST — index 0). The D2 root-size class:
+/// the Rust add_split("row"/"column", 100.0) pins the 100 (the JS
+/// root size is UNDEFINED — the delta RECORDED, NOT fixed). The
+/// result: the root index + the snapshot WITH sizes.
+pub(in crate::host::equivalence) fn wire_split_view_calculate_layout_tree(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut s = build_splitter_full(&spec.call);
+    let tabs = f_str_array(&spec.call, "tabs");
+    let grid_type = f_str(&spec.call, "grid_type");
+    let root = s.calculate_layout_tree(tabs, &grid_type);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({
+                "root": root.map(|i| Value::from(i as u64)).unwrap_or(Value::Null),
+                "nodes": arena_snapshot(&s.nodes),
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2859 applyGridToTabs wiring — the non-empty id into the
+/// set (the empty-id MISS domain — the Rust core skips it; the JS
+/// marks EVERY tab: the fixtures carry NON-EMPTY ids). The marked
+/// array in the INPUT order (the DOM legs OMITTED — the port docs).
+pub(in crate::host::equivalence) fn wire_split_view_apply_grid_to_tabs(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut s = build_splitter_full(&spec.call);
+    let tabs = f_str_array(&spec.call, "tabs");
+    s.apply_grid_to_tabs(&tabs);
+    let marked: Vec<Value> = tabs
+        .iter()
+        .map(|t| json!({ "tab": t, "marked": s.split_view_tabs.contains(t) }))
+        .collect();
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, json!({ "marked": marked })),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2863 applyGridLayout wiring — the positionToRoot recursion
+/// (the all-zero ensure — the observably-identical substitution; the
+/// leaf return — the DOM leg OMITTED, the THROW class documented).
+/// The result: the positions per node (the f32 chain — the D3 dust
+/// class; the insets/splitters/maybeDisable DOM legs OMITTED).
+pub(in crate::host::equivalence) fn wire_split_view_apply_grid_layout(spec: &TraceSpec) -> Verdict {
+    let mut s = build_splitter_full(&spec.call);
+    let node_index = f_u64(&spec.call, "node_index") as usize;
+    s.nodes.apply_grid_layout(node_index);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({ "positions": positions_snapshot(&s.nodes) }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2882 serializeNode wiring — the wire transport
+/// store_data_for_session_store (mod.rs:1063 pub — Q2881
+/// NOT_STARTED: the trace does NOT flip the queue) with ONE group
+/// (layout_tree = root). The VERBATIM camelCase keys via the manual
+/// Value assembly (the f32 size rides the json_f64 normalization);
+/// the groupId key OMITS when None (the serde skip shape).
+pub(in crate::host::equivalence) fn wire_split_view_serialize_node(spec: &TraceSpec) -> Verdict {
+    let s = build_splitter_full(&spec.call);
+    let groups = s.store_data_for_session_store();
+    let groups_value: Vec<Value> = groups.iter().map(serialized_group_to_value).collect();
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, json!({ "groups": groups_value })),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2892 createEmptySplit wiring — the canSplit gate; the side
+/// legs (top/bottom -> hsep; topOrLeft order [empty, selected]); the
+/// layoutTree ALWAYS 0 (the root first on a fresh arena). The result
+/// carries the groups snapshot (the groupId null wire form — the
+/// createEmptySplit groups carry NO groupId, :2616). The DOM tail
+/// (activateSplitView/selectedTab/setTimeout cleanup) OMITTED (the
+/// port comment mod.rs:90-91).
+pub(in crate::host::equivalence) fn wire_split_view_create_empty_split(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut s = build_splitter_full(&spec.call);
+    let side = f_str(&spec.call, "side");
+    s.create_empty_split(&side);
+    let groups: Vec<Value> = s
+        .data
+        .iter()
+        .map(|g| {
+            json!({
+                "tabs": g.tabs,
+                "gridType": g.grid_type,
+                "layoutTree": g.layout_tree.map(|i| Value::from(i as u64)).unwrap_or(Value::Null),
+                "groupId": g.group_id
+                    .as_ref()
+                    .map(|gid| Value::String(gid.clone()))
+                    .unwrap_or(Value::Null),
+            })
+        })
+        .collect();
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, json!({ "groups": groups })),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

@@ -1,0 +1,80 @@
+{
+  "scenario": "split_view_swap_nodes_same_parent",
+  "port": "split_view_swap_nodes",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1060-1069 (Q2833 — swapNodes: _swapField sizeInParent FIRST (read-read-write-write); BOTH indices BEFORE any mutation; the sequential assignment (same-parent = ONE vec); _swapField parent LAST. The no-guard parent reads THROW (documented). The Rust port zen/split_view/mod.rs swap_nodes (:867).",
+  "facts": {},
+  "call": {
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "row",
+          "size": 100,
+          "children": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "a",
+          "size": 50
+        },
+        {
+          "type": "leaf",
+          "tab": "m",
+          "size": 75
+        },
+        {
+          "type": "leaf",
+          "tab": "b",
+          "size": 25
+        }
+      ]
+    },
+    "node1": 1,
+    "node2": 3
+  },
+  "expected": {
+    "result": {
+      "nodes": [
+        {
+          "i": 0,
+          "type": "splitter",
+          "size": 100,
+          "parent": null,
+          "direction": "row",
+          "children": [
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "i": 1,
+          "type": "leaf",
+          "size": 25,
+          "parent": 0,
+          "tab": "a"
+        },
+        {
+          "i": 2,
+          "type": "leaf",
+          "size": 75,
+          "parent": 0,
+          "tab": "m"
+        },
+        {
+          "i": 3,
+          "type": "leaf",
+          "size": 50,
+          "parent": 0,
+          "tab": "b"
+        }
+      ]
+    },
+    "legs": []
+  }
+}
