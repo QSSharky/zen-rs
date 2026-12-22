@@ -1,0 +1,15 @@
+{
+ "scenario": "boosts_manager_create_domain_entry_fresh",
+ "port": "boosts_manager_create_domain_entry",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:106-111 (Q0530 — the PURE factory { boostEntries: new Map(), activeBoostId: null }; a fresh entry per call — the empty Map renders the empty pair array. The Rust port manager_ops.rs create_domain_entry (:221-227).",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": {
+   "boostEntries": [],
+   "activeBoostId": null
+  },
+  "legs": []
+ }
+}

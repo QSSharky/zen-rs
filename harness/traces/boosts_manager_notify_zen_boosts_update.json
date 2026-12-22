@@ -1,0 +1,14 @@
+{
+ "scenario": "boosts_manager_notify_zen_boosts_update",
+ "port": "boosts_manager_notify",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:495-497 (Q0550 — the single broadcast Services.obs.notifyObservers(null, «zen-boosts-update»); the subject is the literal null (None — the K1 differential, NOT undefined); the topic VERBATIM; zero input surface. The Rust port manager_ops.rs notify (:826-829).",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "notify_observers:null:zen-boosts-update"
+  ]
+ }
+}

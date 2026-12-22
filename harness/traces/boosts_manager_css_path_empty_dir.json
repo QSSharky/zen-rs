@@ -1,0 +1,16 @@
+{
+ "scenario": "boosts_manager_css_path_empty_dir",
+ "port": "boosts_manager_css_path",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:543-546 (Q0554 — the sibling getter joins the profile dir with the folder literal «zen-boosts»; the same seam convention as the store_path sibling. The Rust port manager_ops.rs css_path (:80-82).",
+ "facts": {},
+ "call": {
+  "profile_dir": ""
+ },
+ "expected": {
+  "result": "/zen-boosts",
+  "legs": [
+   "join::zen-boosts"
+  ]
+ }
+}

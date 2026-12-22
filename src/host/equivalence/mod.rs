@@ -118,17 +118,25 @@ use wirings::{
     wire_boosts_editor_update_current_boost, wire_boosts_editor_update_dot,
     wire_boosts_editor_update_font_button_visuals, wire_boosts_editor_update_size_button_visuals,
     wire_boosts_editor_window_import_animation, wire_boosts_editor_zen_boosts_parent,
-    wire_boosts_on_row_click, wire_boosts_on_search_changed,
-    wire_boosts_search_placeholder_l10n_id, wire_can_drop, wire_color_harmonies, wire_color_to_rgb,
-    wire_composite_over_underlay, wire_contrast_ratio, wire_depth, wire_downloads_active_types,
-    wire_downloads_cancel_download, wire_downloads_copy_file, wire_downloads_delete_download_file,
-    wire_downloads_do_action, wire_downloads_file, wire_downloads_file_type,
-    wire_downloads_filter_title_l10n_id, wire_downloads_has_file, wire_downloads_hide_download,
-    wire_downloads_is_action_enabled, wire_downloads_is_missing, wire_downloads_is_pending,
-    wire_downloads_join_status, wire_downloads_on_download_batch_ended,
-    wire_downloads_on_download_batch_starting, wire_downloads_on_download_changed,
-    wire_downloads_on_filters_changed, wire_downloads_on_list_scrolled_to_end,
-    wire_downloads_on_search_changed, wire_downloads_open_download, wire_downloads_opens_when_done,
+    wire_boosts_manager_are_tabs_on_right_side, wire_boosts_manager_create_domain_entry,
+    wire_boosts_manager_create_new_boost, wire_boosts_manager_css_path,
+    wire_boosts_manager_delete_domain_entry, wire_boosts_manager_get_active_boost_id,
+    wire_boosts_manager_get_domain_entry, wire_boosts_manager_get_empty_boost_entry,
+    wire_boosts_manager_get_or_create_domain_entry,
+    wire_boosts_manager_load_active_boost_from_store, wire_boosts_manager_load_boost_from_store,
+    wire_boosts_manager_load_boosts_from_store, wire_boosts_manager_notify,
+    wire_boosts_manager_observe, wire_boosts_manager_store_path, wire_boosts_on_row_click,
+    wire_boosts_on_search_changed, wire_boosts_search_placeholder_l10n_id, wire_can_drop,
+    wire_color_harmonies, wire_color_to_rgb, wire_composite_over_underlay, wire_contrast_ratio,
+    wire_depth, wire_downloads_active_types, wire_downloads_cancel_download,
+    wire_downloads_copy_file, wire_downloads_delete_download_file, wire_downloads_do_action,
+    wire_downloads_file, wire_downloads_file_type, wire_downloads_filter_title_l10n_id,
+    wire_downloads_has_file, wire_downloads_hide_download, wire_downloads_is_action_enabled,
+    wire_downloads_is_missing, wire_downloads_is_pending, wire_downloads_join_status,
+    wire_downloads_on_download_batch_ended, wire_downloads_on_download_batch_starting,
+    wire_downloads_on_download_changed, wire_downloads_on_filters_changed,
+    wire_downloads_on_list_scrolled_to_end, wire_downloads_on_search_changed,
+    wire_downloads_open_download, wire_downloads_opens_when_done,
     wire_downloads_render_cancel_button, wire_downloads_render_progress_ring,
     wire_downloads_render_show_button, wire_downloads_render_subtitle,
     wire_downloads_schedule_update, wire_downloads_search_placeholder_l10n_id,
@@ -1044,6 +1052,25 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
             wire_boosts_editor_update_font_button_visuals(spec)
         }
         "boosts_editor_window_import_animation" => wire_boosts_editor_window_import_animation(spec),
+        "boosts_manager_are_tabs_on_right_side" => wire_boosts_manager_are_tabs_on_right_side(spec),
+        "boosts_manager_create_domain_entry" => wire_boosts_manager_create_domain_entry(spec),
+        "boosts_manager_create_new_boost" => wire_boosts_manager_create_new_boost(spec),
+        "boosts_manager_css_path" => wire_boosts_manager_css_path(spec),
+        "boosts_manager_delete_domain_entry" => wire_boosts_manager_delete_domain_entry(spec),
+        "boosts_manager_get_active_boost_id" => wire_boosts_manager_get_active_boost_id(spec),
+        "boosts_manager_get_domain_entry" => wire_boosts_manager_get_domain_entry(spec),
+        "boosts_manager_get_empty_boost_entry" => wire_boosts_manager_get_empty_boost_entry(spec),
+        "boosts_manager_get_or_create_domain_entry" => {
+            wire_boosts_manager_get_or_create_domain_entry(spec)
+        }
+        "boosts_manager_load_active_boost_from_store" => {
+            wire_boosts_manager_load_active_boost_from_store(spec)
+        }
+        "boosts_manager_load_boost_from_store" => wire_boosts_manager_load_boost_from_store(spec),
+        "boosts_manager_load_boosts_from_store" => wire_boosts_manager_load_boosts_from_store(spec),
+        "boosts_manager_notify" => wire_boosts_manager_notify(spec),
+        "boosts_manager_observe" => wire_boosts_manager_observe(spec),
+        "boosts_manager_store_path" => wire_boosts_manager_store_path(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

@@ -1,0 +1,16 @@
+{
+ "scenario": "boosts_manager_are_tabs_right_true",
+ "port": "boosts_manager_are_tabs_on_right_side",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:1048-1050 (Q0573 — the pref key «zen.tabs.vertical.right-side» port-owned VERBATIM (dots, NOT underscores); the answer returns verbatim (the port coerces nothing); zero input surface. The Rust port manager_ops.rs are_tabs_on_right_side (:809-812).",
+ "facts": {},
+ "call": {
+  "value": true
+ },
+ "expected": {
+  "result": true,
+  "legs": [
+   "get_bool_pref:zen.tabs.vertical.right-side"
+  ]
+ }
+}

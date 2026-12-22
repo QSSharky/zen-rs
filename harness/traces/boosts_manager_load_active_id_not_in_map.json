@@ -1,0 +1,22 @@
+{
+ "scenario": "boosts_manager_load_active_id_not_in_map",
+ "port": "boosts_manager_load_active_boost_from_store",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:312-333 (Q0541 — the falsy-domain guard CONTINUES (logged, then the sequence runs); the #getDomainEntry leg; absent entry: null (the create does NOT fire); the EMPTY map: createNewBoost AS-IS (the creator legs ride the witness); the has(activeBoostId) branch: the record (the has→get pair collapses into ONE find — Map semantics; the opaque tag «boost-entry»); the null activeBoostId skips (has(null) is false on the string-keyed Map); the set-but-absent key falls through to null. The Rust port manager_ops.rs load_active_boost_from_store (:757-796).",
+ "facts": {},
+ "call": {
+  "domain": "example.com",
+  "entry_present": true,
+  "boost_entry_ids": [
+   "id-a"
+  ],
+  "active_boost_id": "id-z",
+  "uuid": "uuid-5"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_domain_entry:example.com"
+  ]
+ }
+}

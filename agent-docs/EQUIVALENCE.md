@@ -3583,6 +3583,71 @@ f64-результатов в слайсе НЕТ.
 трасс (якоря Q-номера плюс диапазоны JS и Rust); сцены
 рукотворные (hand-fixture).
 
+## Срез 80 (INTEGRATION-107): семья ZenBoosts слайс 6 — менеджер entry/store кластер (Q0524 observe + Q0530 createDomainEntry + Q0531 getOrCreateDomainEntry + Q0532 getDomainEntry + Q0533 deleteDomainEntry + Q0534 getActiveBoostId + Q0536 getEmptyBoostEntry + Q0537 createNewBoost + Q0538 loadBoostsFromStore + Q0540 loadBoostFromStore + Q0541 loadActiveBoostFromStore + Q0550 notify + Q0553 storePath + Q0554 cssPath + Q0573 areTabsOnRightSide)
+
+Шестой слайс семейства ZenBoosts открывает модуль ZenBoostsManager:
+entry/store кластер — ПЯТНАДЦАТЬ публичных функций Rust-модуля
+manager_ops (источник — ZenBoostsManager.sys.mjs; позиции
+44-53 / 106-111 / 119-125 / 132-137 / 144-148 / 156-163 /
+195-232 / 240-254 / 262-278 / 288-304 / 312-333 / 495-497 /
+532-535 / 543-546 / 1048-1050 — сверены с файлом). Порт Q0523
+init НЕ входит в wire-слайсы — противная строка очереди артефакт
+коллизии имён (share_dialog::init), пустое тело оригинала не
+несёт собственного порта (записано; очередь не тронута). Ячеек —
+сорок три: 3 observe (два вербатим-топика плюс неизвестный
+топик не даёт ног), 1 notify (сигнал null-субъекта), 1
+createDomainEntry (чистая фабрика), 3 getOrCreateDomainEntry
+(присутствие против отсутствия плюс пустая строка), 3
+getDomainEntry (отсутствие — get НЕ срабатывает), 3
+deleteDomainEntry (присутствие против отсутствия плюс пустая
+строка), 3 getActiveBoostId (активный id плюс null против
+отсутствия), 1 getEmptyBoostEntry (фабрика), 4 createNewBoost
+(null-домен плюс пустая строка — гард с возвратом, happy-путь
+плюс вербатим-домен со скобками), 4 loadBoostsFromStore
+(null-домен с продолжением, пустая строка с присутствием,
+порядок вставки Map плюс пустой Map), 5 loadBoostFromStore
+(существующий плюс созданный плюс оба falsy плюс пустой id плюс
+null-домен создателя), 6 loadActiveBoostFromStore (отсутствие
+записи плюс пустой Map плюс has-active плюс null-active-id плюс
+id вне Map плюс falsy-домен с продолжением), 2
+areTabsOnRightSide (true плюс false), 2 storePath (типичный
+плюс пустой каталог), 2 cssPath (типичный плюс пустой каталог).
+
+Формат ног привычный — wire-строки вида «имя:значение»,
+аргументы выровнены. Новое в слайсе: непрозрачная позиция
+boost-entry несёт ФИКСИРОВАННЫЙ тег «boost-entry» (значение
+проходит НЕТРОНУТЫМ — члены позиции НЕ наблюдаются; прецедент
+opaque-тега из glance — записано, не сфабриковано); домен-запись
+рендерится парами Map в порядке ВСТАВКИ; субъект notify —
+литерал null (None — K1-дифференциал, НЕ undefined); топик
+«zen-boosts-update» VERBATIM (дивергенция против топика kill
+Q0455 записана); швы путей несут форму join «a/b» (пустой
+каталог едет через босое двоеточие).
+
+Квирки портов записаны, НЕ починены: гард createNewBoost
+(возврат из Rust — null) РАСХОДИТСЯ с load-соседями
+(продолжение после ошибки); redundant has-гард
+deleteDomainEntry зеркалирован, НЕ упрощён; лишний аргумент на
+позиции вызова фабрики (:247) игнорируется JS — порт зовёт без
+аргумента; JSDoc :286 loadBoostFromStore НЕ упоминает null
+(falsy-домен путь создателя — квирк записан); пара has→get
+loadActiveBoostFromStore схлопывается в ОДИН find (семантика
+Map); null activeBoostId пропускается (has(null) — false на
+строечно-ключевой Map); пустая строка домена едет сырой (как
+любой ключ).
+
+f64 в слайсе ПРИСУТСТВУЕТ — фабрика getEmptyBoostEntry
+(девятнадцать членов VERBATIM; дисциплина json_f64: целые
+floats берут INTEGER-лексическую форму — 55 печатается как 55,
+единица как 1). Результаты — null / string / bool / объект-запись
+/ массив записей — f64-результатов в слайсе НЕТ (floats живут
+лишь членами фабрики).
+
+Ожидания генератор перестраивает независимо; кросс-сверка с
+пробой-свидетелем чистая — 43 из 43; каждая трасса несёт
+js_origin — Q-номер, диапазоны JS и Rust, запись сцен
+рукотворная (hand-fixture).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -3808,6 +3873,49 @@ f64-результатов в слайсе НЕТ.
 | boosts_editor_window_import_animation_null_wrapper | boosts_editor_window_import_animation | hand-fixture | match |
 | boosts_editor_window_import_animation_reduce_motion | boosts_editor_window_import_animation | hand-fixture | match |
 | boosts_editor_zen_boosts_parent_forward | boosts_editor_zen_boosts_parent | hand-fixture | match |
+| boosts_manager_are_tabs_right_false | boosts_manager_are_tabs_on_right_side | hand-fixture | match |
+| boosts_manager_are_tabs_right_true | boosts_manager_are_tabs_on_right_side | hand-fixture | match |
+| boosts_manager_create_domain_entry_fresh | boosts_manager_create_domain_entry | hand-fixture | match |
+| boosts_manager_create_new_boost_empty_string_domain | boosts_manager_create_new_boost | hand-fixture | match |
+| boosts_manager_create_new_boost_happy | boosts_manager_create_new_boost | hand-fixture | match |
+| boosts_manager_create_new_boost_null_domain | boosts_manager_create_new_boost | hand-fixture | match |
+| boosts_manager_create_new_boost_verbatim_domain | boosts_manager_create_new_boost | hand-fixture | match |
+| boosts_manager_css_path_empty_dir | boosts_manager_css_path | hand-fixture | match |
+| boosts_manager_css_path_typical | boosts_manager_css_path | hand-fixture | match |
+| boosts_manager_delete_domain_absent | boosts_manager_delete_domain_entry | hand-fixture | match |
+| boosts_manager_delete_domain_empty_string | boosts_manager_delete_domain_entry | hand-fixture | match |
+| boosts_manager_delete_domain_present | boosts_manager_delete_domain_entry | hand-fixture | match |
+| boosts_manager_get_active_boost_id_absent | boosts_manager_get_active_boost_id | hand-fixture | match |
+| boosts_manager_get_active_boost_id_active | boosts_manager_get_active_boost_id | hand-fixture | match |
+| boosts_manager_get_active_boost_id_null_active | boosts_manager_get_active_boost_id | hand-fixture | match |
+| boosts_manager_get_domain_entry_absent | boosts_manager_get_domain_entry | hand-fixture | match |
+| boosts_manager_get_domain_entry_empty_string | boosts_manager_get_domain_entry | hand-fixture | match |
+| boosts_manager_get_domain_entry_present | boosts_manager_get_domain_entry | hand-fixture | match |
+| boosts_manager_get_empty_boost_entry_factory | boosts_manager_get_empty_boost_entry | hand-fixture | match |
+| boosts_manager_get_or_create_absent | boosts_manager_get_or_create_domain_entry | hand-fixture | match |
+| boosts_manager_get_or_create_empty_string_domain | boosts_manager_get_or_create_domain_entry | hand-fixture | match |
+| boosts_manager_get_or_create_present | boosts_manager_get_or_create_domain_entry | hand-fixture | match |
+| boosts_manager_load_active_absent_entry | boosts_manager_load_active_boost_from_store | hand-fixture | match |
+| boosts_manager_load_active_empty_map_created | boosts_manager_load_active_boost_from_store | hand-fixture | match |
+| boosts_manager_load_active_falsy_domain_continues | boosts_manager_load_active_boost_from_store | hand-fixture | match |
+| boosts_manager_load_active_has_active | boosts_manager_load_active_boost_from_store | hand-fixture | match |
+| boosts_manager_load_active_id_not_in_map | boosts_manager_load_active_boost_from_store | hand-fixture | match |
+| boosts_manager_load_active_null_active_id | boosts_manager_load_active_boost_from_store | hand-fixture | match |
+| boosts_manager_load_boost_both_falsy | boosts_manager_load_boost_from_store | hand-fixture | match |
+| boosts_manager_load_boost_created | boosts_manager_load_boost_from_store | hand-fixture | match |
+| boosts_manager_load_boost_empty_id_created | boosts_manager_load_boost_from_store | hand-fixture | match |
+| boosts_manager_load_boost_existing | boosts_manager_load_boost_from_store | hand-fixture | match |
+| boosts_manager_load_boost_null_domain_created_null | boosts_manager_load_boost_from_store | hand-fixture | match |
+| boosts_manager_load_boosts_empty_map | boosts_manager_load_boosts_from_store | hand-fixture | match |
+| boosts_manager_load_boosts_empty_string_present | boosts_manager_load_boosts_from_store | hand-fixture | match |
+| boosts_manager_load_boosts_insertion_order | boosts_manager_load_boosts_from_store | hand-fixture | match |
+| boosts_manager_load_boosts_null_domain_absent | boosts_manager_load_boosts_from_store | hand-fixture | match |
+| boosts_manager_notify_zen_boosts_update | boosts_manager_notify | hand-fixture | match |
+| boosts_manager_observe_space_gradient_update | boosts_manager_observe | hand-fixture | match |
+| boosts_manager_observe_unknown_topic | boosts_manager_observe | hand-fixture | match |
+| boosts_manager_observe_zen_boost_applied | boosts_manager_observe | hand-fixture | match |
+| boosts_manager_store_path_empty_dir | boosts_manager_store_path | hand-fixture | match |
+| boosts_manager_store_path_typical | boosts_manager_store_path | hand-fixture | match |
 | drag_and_drop_landing_supported_empty_platform | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_motion_ok | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_reduce_motion | drag_and_drop_landing_supported | hand-fixture | match |
@@ -5194,4 +5302,4 @@ f64-результатов в слайсе НЕТ.
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1608; divergence 0; unsupported 0; total 1608
+summary: match 1651; divergence 0; unsupported 0; total 1651

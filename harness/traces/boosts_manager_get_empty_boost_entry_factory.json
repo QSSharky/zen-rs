@@ -1,0 +1,40 @@
+{
+ "scenario": "boosts_manager_get_empty_boost_entry_factory",
+ "port": "boosts_manager_get_empty_boost_entry",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:195-232 (Q0536 — the PURE factory, ALL nineteen members VERBATIM (the literals ride the witness; the f64 members carry the Rust Display form — integral floats take the integer lexical form); the call-site extra argument at createNewBoost :247 is ignored by JS — the port calls argument-free (recorded quirk). The Rust port manager_ops.rs get_empty_boost_entry (:476-526).",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": {
+   "boostData": {
+    "boostName": "My Boost",
+    "dotAngleDeg": 131.61,
+    "dotPos": {
+     "x": 0.76,
+     "y": 0.66
+    },
+    "dotDistance": 0.91,
+    "secondaryDotAngleDegDelta": 55,
+    "secondaryDotPos": {
+     "x": 0.5,
+     "y": 0.81
+    },
+    "brightness": 0.5,
+    "saturation": 0.5,
+    "contrast": 0.75,
+    "fontFamily": "",
+    "enableColorBoost": false,
+    "smartInvert": false,
+    "autoTheme": false,
+    "textCaseOverride": "none",
+    "sizeOverride": 1,
+    "zapSelectors": [],
+    "focusSelectors": [],
+    "customCSS": "",
+    "changeWasMade": false
+   }
+  },
+  "legs": []
+ }
+}

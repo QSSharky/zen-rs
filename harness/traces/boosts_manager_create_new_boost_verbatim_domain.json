@@ -1,0 +1,51 @@
+{
+ "scenario": "boosts_manager_create_new_boost_verbatim_domain",
+ "port": "boosts_manager_create_new_boost",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:240-254 (Q0537 — the falsy-domain guard (null AND the empty string) logs and RETURNS null — the DIVERGENCE from the load-siblings continue-after-error (recorded, not unified); the uuid seam fires ONLY on the happy path (the pinned id rides the call fact); the factory call is intra-cluster (NO leg); the getOrCreate + set seams; the domain rides verbatim (braces included). The opaque-tag convention does NOT apply here — the entry is the concrete factory output. The Rust port manager_ops.rs create_new_boost (:568-598).",
+ "facts": {},
+ "call": {
+  "domain": "ex{am}ple.com",
+  "uuid": "uuid-2"
+ },
+ "expected": {
+  "result": {
+   "id": "uuid-2",
+   "domain": "ex{am}ple.com",
+   "boostEntry": {
+    "boostData": {
+     "boostName": "My Boost",
+     "dotAngleDeg": 131.61,
+     "dotPos": {
+      "x": 0.76,
+      "y": 0.66
+     },
+     "dotDistance": 0.91,
+     "secondaryDotAngleDegDelta": 55,
+     "secondaryDotPos": {
+      "x": 0.5,
+      "y": 0.81
+     },
+     "brightness": 0.5,
+     "saturation": 0.5,
+     "contrast": 0.75,
+     "fontFamily": "",
+     "enableColorBoost": false,
+     "smartInvert": false,
+     "autoTheme": false,
+     "textCaseOverride": "none",
+     "sizeOverride": 1,
+     "zapSelectors": [],
+     "focusSelectors": [],
+     "customCSS": "",
+     "changeWasMade": false
+    }
+   }
+  },
+  "legs": [
+   "random_uuid",
+   "get_or_create_domain:ex{am}ple.com",
+   "set_boost_entry:ex{am}ple.com:uuid-2"
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "scenario": "boosts_manager_get_active_boost_id_absent",
+ "port": "boosts_manager_get_active_boost_id",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:156-163 (Q0534 — the #getDomainEntry leg; entry present: activeBoostId (the string or null — rides verbatim); absent: null. The Rust port manager_ops.rs get_active_boost_id (:37-42).",
+ "facts": {},
+ "call": {
+  "domain": "ghost.example",
+  "entry_present": false,
+  "active_boost_id": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_domain_entry:ghost.example"
+  ]
+ }
+}

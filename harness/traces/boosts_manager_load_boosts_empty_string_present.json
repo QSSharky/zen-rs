@@ -1,0 +1,27 @@
+{
+ "scenario": "boosts_manager_load_boosts_empty_string_present",
+ "port": "boosts_manager_load_boosts_from_store",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:262-278 (Q0538 — the falsy-domain guard is ERROR-ONLY (the sequence CONTINUES — the createNewBoost divergence recorded); the #getDomainEntry leg rides the raw domain (null renders «null», the empty string the bare colon); absent: null; present: the records in Map INSERTION order (the forEach visit-order precedent); an empty Map is an EMPTY ARRAY, not null; the opaque boost-entry position rides the fixed tag «boost-entry» (the value flows through UNTOUCHED — its members are NOT observed at the position; the model-level tag, the glance injected-tag precedent — recorded, not fabricated). The Rust port manager_ops.rs load_boosts_from_store (:136-160).",
+ "facts": {},
+ "call": {
+  "domain": "",
+  "entry_present": true,
+  "boost_entry_ids": [
+   "id-a"
+  ]
+ },
+ "expected": {
+  "result": [
+   {
+    "id": "id-a",
+    "domain": "",
+    "boostEntry": "boost-entry"
+   }
+  ],
+  "legs": [
+   "console_error:[ZenBoostsManager] Domain expected but got null.",
+   "get_domain_entry:"
+  ]
+ }
+}

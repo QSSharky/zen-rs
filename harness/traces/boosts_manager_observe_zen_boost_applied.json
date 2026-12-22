@@ -1,0 +1,17 @@
+{
+ "scenario": "boosts_manager_observe_zen_boost_applied",
+ "port": "boosts_manager_observe",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:44-53 (Q0524 — the switch over the TWO port-side VERBATIM literals: «zen-boost-applied» routes to the #applySizeOverride(subject) leg (the subject rides PLAIN); «zen-space-gradient-update» routes to the #syncWorkspaceAccents() leg; NO default arm — an unknown topic falls through SILENTLY (zero legs). The Rust port manager_ops.rs observe (:854-871) mirrors the body.",
+ "facts": {},
+ "call": {
+  "subject": 42,
+  "topic": "zen-boost-applied"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "apply_size_override:42"
+  ]
+ }
+}

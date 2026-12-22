@@ -1,0 +1,27 @@
+{
+ "scenario": "boosts_manager_get_or_create_absent",
+ "port": "boosts_manager_get_or_create_domain_entry",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:119-125 (Q0531 — absent domain: create + set (the internal #createDomainEntry call — the bare create_entry leg) then get; present: the stored entry as-is (NO create, NO set); get fires EXACTLY once per call in both branches; the member seams ride the registeredDomains caller state. The Rust port manager_ops.rs get_or_create_domain_entry (:272-287).",
+ "facts": {},
+ "call": {
+  "domain": "new.example",
+  "entry_present": false,
+  "existing": {
+   "active_boost_id": null,
+   "boost_entry_ids": []
+  }
+ },
+ "expected": {
+  "result": {
+   "boostEntries": [],
+   "activeBoostId": null
+  },
+  "legs": [
+   "has_domain:new.example",
+   "create_entry",
+   "set_domain:new.example",
+   "get_domain:new.example"
+  ]
+ }
+}

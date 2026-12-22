@@ -1,0 +1,23 @@
+{
+ "scenario": "boosts_manager_load_boost_both_falsy",
+ "port": "boosts_manager_load_boost_from_store",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:288-304 (Q0540 — BOTH guards CONTINUE (the domain-then-id order; each fires once per falsy argument — null AND the empty string); the #getOrCreateDomainEntry leg; the has-branch: the record with the stored entry (the opaque tag «boost-entry»); the created-branch: createNewBoost DIRECTLY (the shared log — the creator legs ride the witness in order); the falsy-domain created path yields the creator own null (the JSDoc :286 omits null — quirk recorded, not fixed). The Rust port manager_ops.rs load_boost_from_store (:659-696).",
+ "facts": {},
+ "call": {
+  "domain": null,
+  "id": null,
+  "has_boost_result": false,
+  "uuid": "uuid-9"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "console_error:[ZenBoostsManager] Domain expected but got null.",
+   "console_error:[ZenBoostsManager] ID expected but got null.",
+   "get_or_create_domain:null",
+   "has_boost:null:null",
+   "console_error:[ZenBoostsManager] Domain expected but got null."
+  ]
+ }
+}

@@ -13,6 +13,7 @@
 //! dispatch.
 
 mod boosts_editor;
+mod boosts_manager;
 mod folders;
 mod glance;
 mod library;
@@ -60,6 +61,16 @@ pub(super) use boosts_editor::{
     wire_boosts_editor_update_current_boost, wire_boosts_editor_update_dot,
     wire_boosts_editor_update_font_button_visuals, wire_boosts_editor_update_size_button_visuals,
     wire_boosts_editor_window_import_animation, wire_boosts_editor_zen_boosts_parent,
+};
+pub(super) use boosts_manager::{
+    wire_boosts_manager_are_tabs_on_right_side, wire_boosts_manager_create_domain_entry,
+    wire_boosts_manager_create_new_boost, wire_boosts_manager_css_path,
+    wire_boosts_manager_delete_domain_entry, wire_boosts_manager_get_active_boost_id,
+    wire_boosts_manager_get_domain_entry, wire_boosts_manager_get_empty_boost_entry,
+    wire_boosts_manager_get_or_create_domain_entry,
+    wire_boosts_manager_load_active_boost_from_store, wire_boosts_manager_load_boost_from_store,
+    wire_boosts_manager_load_boosts_from_store, wire_boosts_manager_notify,
+    wire_boosts_manager_observe, wire_boosts_manager_store_path,
 };
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,

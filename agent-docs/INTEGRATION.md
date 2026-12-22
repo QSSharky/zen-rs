@@ -5942,12 +5942,149 @@ receive — 5; parent — 3.
 независимо — сходство с пробой полное (40/40). js_origin
 несут все сорок трасс; сцены — hand-fixture.
 
-Дальше — INTEGRATION-107: резерв — менеджер ZenBoosts 41
-порт (ZenBoostsManager.sys.mjs, зеркало — manager_ops.rs);
-хвост editor — один отложенный порт (Q0511 onNameText
-Click — сложный Box-callback); пять NOT_STARTED слоя 5
-(Q0448/Q0452/Q0454/Q0458/Q0512) не трогать — слой 5
-отдельная цель; трассы — boosts_*.
+Слой 4 — семья ZenBoosts слайс 6 (2026-12-22,
+INTEGRATION-107): менеджер entry/store кластер —
+ПЯТНАДЦАТЬ публичных функций модуля manager_ops (Rust;
+источник — ZenBoostsManager.sys.mjs; якоря :44-53 /
+:106-111 / :119-125 / :132-137 / :144-148 / :156-163 /
+:195-232 / :240-254 / :262-278 / :288-304 / :312-333 /
+:495-497 / :532-535 / :543-546 / :1048-1050 — сверка с
+файлом и очередью). Порт Q0523 init исключён из
+wire-слайсов — противная строка очереди артефакт коллизии
+имён (share_dialog::init), пустое тело оригинала не несёт
+собственного порта (записано; очередь не тронута).
+ЯЧЕЙКИ — сорок три: 3 observe (два вербатим-топика плюс
+неизвестный топик не даёт ног), 1 notify (сигнал
+null-субъекта), 1 createDomainEntry (чистая фабрика), 3
+getOrCreateDomainEntry (присутствие против отсутствия плюс
+пустая строка), 3 getDomainEntry (отсутствие — get НЕ
+срабатывает), 3 deleteDomainEntry (redundant has-гард
+зеркалирован), 3 getActiveBoostId (id плюс null против
+отсутствия), 1 getEmptyBoostEntry (фабрика — девятнадцать
+членов), 4 createNewBoost (гард с возвратом против
+load-соседей с продолжением; happy-путь; вербатим-домен со
+скобками), 4 loadBoostsFromStore (продолжение после
+ошибки; порядок вставки Map; пустой Map — пустой массив),
+5 loadBoostFromStore (оба гарда только логируют; has-ветка против created-ветки
+через общий лог; null-домен создателя), 6
+loadActiveBoostFromStore (отсутствие, пустой Map
+и has-active-ветки; null activeBoostId пропускается), 2
+areTabsOnRightSide (точечный ключ VERBATIM), 2 storePath
+плюс 2 cssPath (швы join).
+
+observe: «zen-boost-applied» ведёт в «apply_size_override:
+субъект» (субъект едет PLAIN); «zen-space-gradient-
+update» — босой «sync_workspace_accents»; ветки по
+умолчанию нет. notify: единственная нога «notify_observers:
+null:zen-boosts-update» — субъект литерал null (K1-
+дифференциал, НЕ undefined); топик VERBATIM (дивергенция
+против топика kill Q0455 записана). createDomainEntry:
+босая фабрика, ноль ног; результат { boostEntries: [],
+activeBoostId: null }. getOrCreateDomainEntry: «has_domain:
+домен»; при отсутствии «create_entry» + «set_domain:домен» +
+«get_domain:домен»; при присутствии только «get_domain:
+домен» — get срабатывает РОВНО один раз. getDomainEntry:
+«has_domain:домен»; при отсутствии null (get НЕ вызван);
+при присутствии «get_domain:домен». deleteDomainEntry:
+«has_domain:домен» плюс (лишь при присутствии)
+«delete_domain:домен» — redundant has-гард зеркалирован,
+НЕ упрощён. getActiveBoostId: «get_domain_entry:домен» —
+ид или null. getEmptyBoostEntry: босая фабрика; девятнадцать
+членов VERBATIM; дисциплина json_f64 (целые floats —
+integer-лексическая форма: 55 → 55, 1 → 1).
+
+createNewBoost: falsy-домен (null ИЛИ пустая строка) даёт
+«console_error:[ZenBoostsManager] Domain expected but got
+null.» и ВОЗВРАТ null — гард РАСХОДИТСЯ с load-соседями
+(там продолжение); happy-путь: «random_uuid» +
+«get_or_create_domain:домен» + «set_boost_entry:домен:id»;
+вызов фабрики — внутри кластера (ноги нет); лишний аргумент
+на позиции вызова (:247) игнорируется JS. loadBoostsFromStore:
+гард только логирует ошибку (последовательность ПРОДОЛЖАЕТСЯ);
+«get_domain_entry:домен» (null едет как «null», пустая
+строка — босое двоеточие); при отсутствии null; при
+присутствии — записи в порядке ВСТАВКИ Map; пустой Map —
+ПУСТОЙ МАССИВ, не null; непрозрачная позиция boost-entry
+несёт тег «boost-entry» (значение проходит НЕТРОНУТЫМ —
+прецедент opaque-тега glance, записано). loadBoostFromStore:
+ОБА гарда только логируют (домен, затем id — каждый срабатывает
+по разу на falsy-аргумент; сообщение id «[ZenBoostsManager]
+ID expected but got null.»); «get_or_create_domain:домен» +
+«has_boost:домен:id»; has-ветка — «get_boost:домен:id» +
+запись (тег); created-ветка — createNewBoost ПРЯМО (ноги
+создателя едут в общем логе); falsy-домен created-пути даёт
+null создателя (JSDoc :286 НЕ упоминает null — квирк
+записан). loadActiveBoostFromStore: гард только логирует;
+«get_domain_entry:домен»; при отсутствии записи null
+(create НЕ вызван); пустой Map — createNewBoost как есть;
+ветка has(activeBoostId) — запись (пара has→get
+схлопнулась в ОДИН find — семантика Map); null
+activeBoostId пропускается (has(null) — false на
+строечно-ключевой Map); ключ вне Map — падает в null.
+areTabsOnRightSide: «get_bool_pref:zen.tabs.vertical.
+right-side» — точечный ключ port-owned VERBATIM (точки, НЕ
+подчёркивания); ответ возвращается как есть (принуждения
+нет). storePath/cssPath: «join:каталог:литерал» —
+константы «zen-boosts.jsonlz4» и «zen-boosts»; форма
+свидетеля «a/b» (пустой каталог — босое двоеточие).
+
+Wire-строительство продолжено: НОВЫЙ модуль
+wirings/boosts_manager.rs (параграф модуль-дока + use-блок
+manager_ops + пятнадцать wire + семь рендер-хелперов +
+const BOOST_ENTRY_TAG); use-блок mod.rs пополнился на
+пятнадцать имён (532+15=547); dispatch-армы — пятнадцать
+(547 named; серийный счётчик 546 — сдвиг минус-один
+постоянный, журнал батчей); реэкспорт-блок boosts_manager —
+пятнадцать имён. Структура логов: ВСЕ пятнадцать портов без
+'static-шва — локальный RefCell (швы observe/notify/delete/
+paths — синхронные FnOnce; console_error в load_boost_from_store
+— многократный вызов (impl Fn)). Опасные clippy-конфигурации обойдены
+заранее: match вместо map().unwrap_or_else() (счёт 192 не
+сдвинут); Option<&String> с as_ref() вместо &Option<
+(прецедент ref_option). Уроки батча: (1) пре-скан секции
+ поймал пять пересечений со стоковыми формулировками
+среза 79 — переписаны до вставки; (2) проба чиста с первой
+сборки (43/43 — потерянных ног зеркала нет, контраст с
+b106); (3) обход map_unwrap_or/ref_option заранее удержал
+baseline quick-гейта с первого прогона.
+
+Ячеек — сорок три; бин 1608->1651. Целевой прогон —
+1651/1651 match (2/2), 0.23 с, первая попытка чиста,
+дивергенций ноль. Quick-гейт: счётчики 120/192/2 —
+baseline держится, попытка первая. Сьёт — 11970/0,
+пул бинов 1432; дельта к b106 нулевая (43 трассы —
+данные, не тест-функции). lld-флаг — постоянный
+(решение 2026-12-22). Числитель cp пополнился
+двадцатью двумя определениями: пятнадцать wire плюс
+семь рендер-хелперов — 2527+22=2549; замер
+96.01% (2549/2655). Очередь неподвижна: DONE 1469
+против NOT_STARTED 1364 — флипов ноль. audit
+пополнил inventory пятнадцатью функциями; md5
+ушёл с 44d2bac8 на ee038658. dispatch-реестр:
+547 named-арм (серийный 546).
+
+Покрытие семьи: ZenBoosts-кластер держит 234 DONE-порта в
+десяти файлах; ячейками замкнуты 84 (слайс 1 десять, слайсы
+2-4 по шестнадцать, слайс 5 одиннадцать, слайс 6 пятнадцать);
+остаток 150: editor 1 отложенный, менеджер 26 (слайс 7
+шестнадцать, слайс 8 девять, init артефакт), share-dialog
+26, selector 25, child 24, zap-dissolve 22, zap-overlay 12,
+zap-bar 6, receive 5, parent 3.
+
+Сверка проведена с оригиналами: якоря в шапке entry; тела
+портов прочитаны до wire; оракул остался read-only. Проба b107 — свидетель
+на стороне JS (43/43; самопроверка каждой ячейки — чист с
+первой сборки); генератор трасс перестраивает ожидания
+сам; сходство с пробой — полное (43/43). js_origin несут
+все сорок три трассы; запись сцен — рукотворная (hand-fixture);
+дивергенций ноль.
+
+Дальше — INTEGRATION-108: резерв — ZenBoostsManager.sys.mjs,
+слайс 7 — selectors/active/update/disk кластер (шестнадцать
+портов); хвост editor — отложен один Q0511
+onNameTextClick (сложный Box-callback); слой 5 (пять
+NOT_STARTED editor плюс десять NOT_STARTED manager) не
+трогать — цель отдельная; трассы — boosts_*.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

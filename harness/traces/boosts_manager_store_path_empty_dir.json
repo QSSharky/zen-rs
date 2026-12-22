@@ -1,0 +1,16 @@
+{
+ "scenario": "boosts_manager_store_path_empty_dir",
+ "port": "boosts_manager_store_path",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:532-535 (Q0553 — the getter joins PathUtils.profileDir with the saveFilename constant «zen-boosts.jsonlz4» via PathUtils.join; the profile dir + the join ride the call facts (the witness join convention «a/b»); the empty profile dir rides the bare colon. The Rust port manager_ops.rs store_path (:61-63).",
+ "facts": {},
+ "call": {
+  "profile_dir": ""
+ },
+ "expected": {
+  "result": "/zen-boosts.jsonlz4",
+  "legs": [
+   "join::zen-boosts.jsonlz4"
+  ]
+ }
+}

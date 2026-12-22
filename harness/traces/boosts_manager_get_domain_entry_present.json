@@ -1,0 +1,32 @@
+{
+ "scenario": "boosts_manager_get_domain_entry_present",
+ "port": "boosts_manager_get_domain_entry",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:132-137 (Q0532 — absent: null (the get does NOT fire); present: the stored entry as-is; the domain rides raw (the empty string behaves like any key). The Rust port manager_ops.rs get_domain_entry (:301-312).",
+ "facts": {},
+ "call": {
+  "domain": "example.com",
+  "entry_present": true,
+  "existing": {
+   "active_boost_id": "id-x",
+   "boost_entry_ids": [
+    "id-x"
+   ]
+  }
+ },
+ "expected": {
+  "result": {
+   "boostEntries": [
+    [
+     "id-x",
+     "boost-entry"
+    ]
+   ],
+   "activeBoostId": "id-x"
+  },
+  "legs": [
+   "has_domain:example.com",
+   "get_domain:example.com"
+  ]
+ }
+}

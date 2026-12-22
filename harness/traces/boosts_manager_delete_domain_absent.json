@@ -1,0 +1,17 @@
+{
+ "scenario": "boosts_manager_delete_domain_absent",
+ "port": "boosts_manager_delete_domain_entry",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/boosts/ZenBoostsManager.sys.mjs:144-148 (Q0533 — the redundant has-guard MIRRORED not simplified (deleting an absent key is a no-op); present: has + delete; absent: has only (the delete does NOT fire — the guard witness). The Rust port manager_ops.rs delete_domain_entry (:243-253).",
+ "facts": {},
+ "call": {
+  "domain": "ghost.example",
+  "entry_present": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "has_domain:ghost.example"
+  ]
+ }
+}
