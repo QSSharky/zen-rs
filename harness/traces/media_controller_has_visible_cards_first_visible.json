@@ -1,0 +1,21 @@
+{
+  "scenario": "media_controller_has_visible_cards_first_visible",
+  "port": "media_controller_has_visible_cards",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/media/ZenMediaController.sys.mjs:557-559 (Q1938 — hasVisibleCards: the any-visible test (the some over the INSERTION order — NOT reversed: frontCard reverses via #orderedCards, hasVisibleCards does NOT — the asymmetry RECORDED; the some short-circuits at the first NON-hidden card)). The Rust port media/lib.rs has_visible_cards (:111).",
+  "facts": {},
+  "call": {
+    "cards": [
+      11,
+      22,
+      33
+    ],
+    "hidden_answers": {}
+  },
+  "expected": {
+    "result": true,
+    "legs": [
+      "is_hidden:11"
+    ]
+  }
+}

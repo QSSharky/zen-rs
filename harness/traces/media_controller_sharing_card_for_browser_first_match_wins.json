@@ -1,0 +1,32 @@
+{
+  "scenario": "media_controller_sharing_card_for_browser_first_match_wins",
+  "port": "media_controller_sharing_card_for_browser",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/media/ZenMediaController.sys.mjs:561-567 (Q1939 — sharingCardForBrowser: the first sharing card of a browser (the insertion order; the && SHORT-CIRCUITS — a NON-sharing card NEVER reaches the browser-id read — the seam-call pins; the ?? null)). The Rust port media/lib.rs sharing_card_for_browser (:277).",
+  "facts": {},
+  "call": {
+    "cards": [
+      11,
+      22,
+      33
+    ],
+    "browser_id": 9,
+    "sharing_answers": {
+      "11": true,
+      "22": true
+    },
+    "browser_id_answers": {
+      "11": 5,
+      "22": 9
+    }
+  },
+  "expected": {
+    "result": 22,
+    "legs": [
+      "is_sharing:11",
+      "card_browser_id:11",
+      "is_sharing:22",
+      "card_browser_id:22"
+    ]
+  }
+}

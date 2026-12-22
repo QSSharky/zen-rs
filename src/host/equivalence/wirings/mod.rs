@@ -19,6 +19,7 @@ mod folders;
 mod glance;
 mod library;
 mod library_sections;
+mod media_controller;
 mod parent_ops;
 mod search;
 mod selector_ops;
@@ -232,6 +233,11 @@ pub(super) use library_sections::{
     wire_spaces_section_shift_cards, wire_spaces_section_space_of, wire_spaces_section_update_drag,
     wire_spaces_section_update_library_width, wire_spaces_section_update_scroll_borders,
     wire_spaces_section_updated,
+};
+pub(super) use media_controller::{
+    wire_media_controller_card_for_browser, wire_media_controller_format_seconds_to_time,
+    wire_media_controller_front_card, wire_media_controller_has_visible_cards,
+    wire_media_controller_ordered_cards, wire_media_controller_sharing_card_for_browser,
 };
 pub(super) use parent_ops::{
     wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,

@@ -4574,6 +4574,68 @@ send_async_message:{name} — одноаргументный actor-шов (по�
 результата — ВСЕ порты VOID → null; логи — локальный
 RefCell на каждый порт.
 
+## Срез 90 (INTEGRATION-117): семья ZenMediaController слайс 1 —
+формат времени + алгебра карт (Q1917 formatSecondsToTime +
+Q1936 frontCard / Q1937 orderedCards / Q1938 hasVisibleCards /
+Q1939 sharingCardForBrowser / Q1940 cardForBrowser)
+
+Первый слайс новой семьи после ZenBoosts — порт-модуль
+src/zen/media/lib.rs (858 строк), оригинал
+ZenMediaController.sys.mjs (830 строк; класс ZenMediaController;
+якоря — formatSecondsToTime :290-305, frontCard :548-550,
+orderedCards :552-555, hasVisibleCards :557-559,
+sharingCardForBrowser :561-567, cardForBrowser :569-575).
+Единицы совпадают: 6 DONE-строк очереди против 6 портов.
+Остаток очереди — NOT_STARTED (слой 5; не трогаем): 16
+уникальных имён (initListeners / setHidden / onTabSelect /
+updatePosition / teardown / destroy / init / ...). Ячеек —
+двадцать девять.
+
+Домен семьи (29 ячеек): format_seconds_to_time x8 (типичный
+83 → «1:23», zero-гард, NaN-гард, hours-ветка 3661 → «1:01:01»,
+Math.ceil 1.2 → «0:02», отрицательный -5 → «0:00», -inf →
+«0:00» — СХОЖДЕНИЕ, +inf — ЯЧЕЙКА ДИВЕРГЕНЦИИ «inf:NaN:NaN»);
+front_card x5 (первая видимая, скрытая голова, все скрыты,
+пусто, одиночная 77); ordered_cards x3 (типичный, пусто,
+одиночная); has_visible_cards x4 (первая видимая, видимый
+хвост, все скрыты, пусто); sharing_card_for_browser x5
+(совпадение, первое-выигрывает, non-sharing пропускает id,
+нет совпадения, пусто); card_for_browser x4 (совпадение,
+первое-выигрывает, нет совпадения, пусто).
+
+Вне трассировки — один класс (доки-запись, не трасса):
+-0 ФОРМА — JSON call fact не несёт -0 (JSON.stringify(-0) =
+«0»; конвенция f64_from_call).
+
+Записанные квирки (не починены): format_seconds_to_time —
+falsy/NaN-гард «0:00» (U1a), нормализация Math.ceil +
+Math.max(0, ...) — отрицательный и -inf схлопываются в ноль
+(U1b), hours-ветка h:mm:ss с ВЫРОВНЕНными минутами и
+секундами, а m:ss-ветка — МИНУТЫ БЕЗ ВЫРАВНИВАНИЯ
+(асимметрия padStart — U1c), +inf ДИВЕРГЕНЦИЯ: Rust Display
+«inf:NaN:NaN» против JS «Infinity:NaN:NaN» (U1d — RECORDED,
+NOT fixed — traced; прецедент «-0» / zero_length);
+front_card — REVERSAL #orderedCards, новые первыми (U2a) +
+find-шорткат (U2b); ordered_cards — REVERSED-КОПИЯ, Map не
+трогается (U3a); has_visible_cards — INSERTION-порядок, НЕ
+reversal (асимметрия с front_card: оба читают один #cards
+Map — U4a — RECORDED) + some-шорткат (U4b);
+sharing_card_for_browser — && SHORT-CIRCUIT: non-sharing
+карта НИКОГДА не доходит до browser-id чтения (счётчики швов
+пинят — U5a) + insertion-порядок (U5b); card_for_browser —
+insertion-порядок (U6a).
+
+Соглашения wire-фазы: is_hidden:{card} / is_sharing:{card} /
+card_browser_id:{card} — предикат-шьвы (прецедент child_ops
+query_selector_match — имя предиката + аргумент); front_card
+переиспользует порт ordered_cards (reversal #orderedCards —
+новые первыми); f64-дисциплина — MARKER-декод («nan» / «inf» /
+«-inf»; конвенция f64_from_call, имя переиспользовано —
+cp-счётчик берёт уникальные имена); кодировка результата —
+String / Option<u64> (Number|Null) / Vec<u64> (Array) / Bool;
+логи — локальный RefCell на каждый порт. Соглашение
+ведущего-# (B171): #orderedCards → ordered_cards и далее по
+приватным геттерам/методам семьи.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -5696,6 +5758,35 @@ RefCell на каждый порт.
 | manager_spring_soften_settle_identity_single | manager_spring_soften_settle | hand-fixture | match |
 | manager_spring_soften_settle_identity_zero_arrival | manager_spring_soften_settle | hand-fixture | match |
 | manager_spring_soften_settle_long_arrival | manager_spring_soften_settle | hand-fixture | match |
+| media_controller_card_for_browser_empty | media_controller_card_for_browser | hand-fixture | match |
+| media_controller_card_for_browser_first_wins | media_controller_card_for_browser | hand-fixture | match |
+| media_controller_card_for_browser_match | media_controller_card_for_browser | hand-fixture | match |
+| media_controller_card_for_browser_no_match | media_controller_card_for_browser | hand-fixture | match |
+| media_controller_format_seconds_to_time_ceil | media_controller_format_seconds_to_time | hand-fixture | match |
+| media_controller_format_seconds_to_time_hours_branch | media_controller_format_seconds_to_time | hand-fixture | match |
+| media_controller_format_seconds_to_time_nan_guard | media_controller_format_seconds_to_time | hand-fixture | match |
+| media_controller_format_seconds_to_time_neg_inf | media_controller_format_seconds_to_time | hand-fixture | match |
+| media_controller_format_seconds_to_time_negative | media_controller_format_seconds_to_time | hand-fixture | match |
+| media_controller_format_seconds_to_time_pos_inf_divergence | media_controller_format_seconds_to_time | hand-fixture | match |
+| media_controller_format_seconds_to_time_typical | media_controller_format_seconds_to_time | hand-fixture | match |
+| media_controller_format_seconds_to_time_zero_guard | media_controller_format_seconds_to_time | hand-fixture | match |
+| media_controller_front_card_all_hidden | media_controller_front_card | hand-fixture | match |
+| media_controller_front_card_empty | media_controller_front_card | hand-fixture | match |
+| media_controller_front_card_first_visible | media_controller_front_card | hand-fixture | match |
+| media_controller_front_card_hidden_head | media_controller_front_card | hand-fixture | match |
+| media_controller_front_card_single | media_controller_front_card | hand-fixture | match |
+| media_controller_has_visible_cards_all_hidden | media_controller_has_visible_cards | hand-fixture | match |
+| media_controller_has_visible_cards_empty | media_controller_has_visible_cards | hand-fixture | match |
+| media_controller_has_visible_cards_first_visible | media_controller_has_visible_cards | hand-fixture | match |
+| media_controller_has_visible_cards_visible_tail | media_controller_has_visible_cards | hand-fixture | match |
+| media_controller_ordered_cards_empty | media_controller_ordered_cards | hand-fixture | match |
+| media_controller_ordered_cards_single | media_controller_ordered_cards | hand-fixture | match |
+| media_controller_ordered_cards_typical | media_controller_ordered_cards | hand-fixture | match |
+| media_controller_sharing_card_for_browser_empty | media_controller_sharing_card_for_browser | hand-fixture | match |
+| media_controller_sharing_card_for_browser_first_match_wins | media_controller_sharing_card_for_browser | hand-fixture | match |
+| media_controller_sharing_card_for_browser_match | media_controller_sharing_card_for_browser | hand-fixture | match |
+| media_controller_sharing_card_for_browser_no_match | media_controller_sharing_card_for_browser | hand-fixture | match |
+| media_controller_sharing_card_for_browser_non_sharing_skips_id | media_controller_sharing_card_for_browser | hand-fixture | match |
 | media_preview_is_open_absent_root | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_disconnected | media_preview_is_open | hand-fixture | match |
 | media_preview_is_open_connected | media_preview_is_open | hand-fixture | match |
@@ -6866,4 +6957,4 @@ RefCell на каждый порт.
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2289; divergence 0; unsupported 0; total 2289
+summary: match 2318; divergence 0; unsupported 0; total 2318

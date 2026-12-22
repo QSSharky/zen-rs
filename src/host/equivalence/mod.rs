@@ -270,16 +270,20 @@ use wirings::{
     wire_manager_lifecycle_tab_domains_differ, wire_manager_link_click_set_last_link_click_data,
     wire_manager_spring_calculate_distance, wire_manager_spring_opening_spring,
     wire_manager_spring_opening_visual_duration, wire_manager_spring_sample_at,
-    wire_manager_spring_settling, wire_manager_spring_soften_settle, wire_media_enable,
-    wire_media_enabled, wire_media_filter_groups, wire_media_filter_title_l10n_id,
-    wire_media_kind_for, wire_media_on_filters_changed, wire_media_preview_fade_out,
-    wire_media_preview_is_open, wire_media_preview_item, wire_media_preview_relative_date,
-    wire_media_preview_step, wire_media_query, wire_media_render, wire_media_render_items,
-    wire_media_search_placeholder_l10n_id, wire_media_shown, wire_normalize, wire_oklab_to_rgb,
-    wire_open_theme_picker_for_workspace, wire_parent_ops_did_destroy, wire_parent_ops_observe,
-    wire_parent_ops_set_zap_bar_visible, wire_recalculate_dots, wire_resolve_system_accent_color,
-    wire_rgb_to_oklab, wire_search_active_when_days, wire_search_filter_groups,
-    wire_search_filter_title_l10n_id, wire_search_is_filter_active, wire_search_on_filters_changed,
+    wire_manager_spring_settling, wire_manager_spring_soften_settle,
+    wire_media_controller_card_for_browser, wire_media_controller_format_seconds_to_time,
+    wire_media_controller_front_card, wire_media_controller_has_visible_cards,
+    wire_media_controller_ordered_cards, wire_media_controller_sharing_card_for_browser,
+    wire_media_enable, wire_media_enabled, wire_media_filter_groups,
+    wire_media_filter_title_l10n_id, wire_media_kind_for, wire_media_on_filters_changed,
+    wire_media_preview_fade_out, wire_media_preview_is_open, wire_media_preview_item,
+    wire_media_preview_relative_date, wire_media_preview_step, wire_media_query, wire_media_render,
+    wire_media_render_items, wire_media_search_placeholder_l10n_id, wire_media_shown,
+    wire_normalize, wire_oklab_to_rgb, wire_open_theme_picker_for_workspace,
+    wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,
+    wire_recalculate_dots, wire_resolve_system_accent_color, wire_rgb_to_oklab,
+    wire_search_active_when_days, wire_search_filter_groups, wire_search_filter_title_l10n_id,
+    wire_search_is_filter_active, wire_search_on_filters_changed,
     wire_search_on_list_scrolled_to_end, wire_search_on_search_changed,
     wire_search_placeholder_l10n_id, wire_search_render_filter_option, wire_search_render_footer,
     wire_search_render_items, wire_search_render_panel, wire_search_render_top_button,
@@ -1322,6 +1326,16 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "zap_bar_close_find_bar" => wire_zap_bar_close_find_bar(spec),
         "zap_bar_send" => wire_zap_bar_send(spec),
         "zap_bar_render" => wire_zap_bar_render(spec),
+        "media_controller_card_for_browser" => wire_media_controller_card_for_browser(spec),
+        "media_controller_format_seconds_to_time" => {
+            wire_media_controller_format_seconds_to_time(spec)
+        }
+        "media_controller_front_card" => wire_media_controller_front_card(spec),
+        "media_controller_has_visible_cards" => wire_media_controller_has_visible_cards(spec),
+        "media_controller_ordered_cards" => wire_media_controller_ordered_cards(spec),
+        "media_controller_sharing_card_for_browser" => {
+            wire_media_controller_sharing_card_for_browser(spec)
+        }
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

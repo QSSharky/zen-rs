@@ -1,0 +1,14 @@
+{
+  "scenario": "media_controller_format_seconds_to_time_zero_guard",
+  "port": "media_controller_format_seconds_to_time",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/media/ZenMediaController.sys.mjs:290-305 (Q1917 — formatSecondsToTime: the time formatter (the falsy/NaN guard «0:00»; the Math.ceil + Math.max(0, ...) normalisation — a negative or -inf collapses to zero; the HOURS branch h:mm:ss with PADDED minutes and secs; the minutes-UNPADDED branch m:ss — the padStart asymmetry; the +inf DIVERGENCE «inf:NaN:NaN» against the JS «Infinity:NaN:NaN» RECORDED, NOT fixed — traced)). The Rust port media/lib.rs format_seconds_to_time (:24).",
+  "facts": {},
+  "call": {
+    "seconds": 0
+  },
+  "expected": {
+    "result": "0:00",
+    "legs": []
+  }
+}

@@ -7285,6 +7285,109 @@ python-зеркало на всех трёх портах; cross-check с про
 formatSecondsToTime + алгебра карт, media/lib.rs; window-
 sync: swap-очередь, zen_window_sync.rs; остаток spaces).
 Порядок — решение скаута следующего батча.
+
+Слой 4 — семья ZenMediaController слайс 1 (2026-12-23,
+INTEGRATION-117): первая семья после закрытого ZenBoosts-
+кластера — медиа-контроллер (тайм-формат + алгебра карт
+стека); единицы совпадают (6 DONE-строк очереди против 6
+портов src/zen/media/lib.rs). Источник —
+ZenMediaController.sys.mjs (830 строк, класс ZenMediaController;
+якоря — formatSecondsToTime :290-305, frontCard :548-550,
+orderedCards :552-555, hasVisibleCards :557-559,
+sharingCardForBrowser :561-567, cardForBrowser :569-575);
+Rust — src/zen/media/lib.rs (858 строк; format_seconds_to_time
+— метод ZenMediaCard, остальные — свободные функции).
+Пропущено — хвост NOT_STARTED (слой 5; не трогаем): 16
+уникальных имён (initListeners / setHidden / onTabSelect /
+updatePosition / teardown / destroy / init / ...). Ячеек —
+двадцать девять: format_seconds_to_time x8 (типичный 83 →
+«1:23», zero-гард, NaN-гард, hours-ветка 3661 → «1:01:01»,
+ceil 1.2 → «0:02», отрицательный -5 → «0:00», -inf → «0:00» —
+СХОЖДЕНИЕ, +inf — ячейка дивергенции), front_card x5 (первая
+видимая, скрытая голова, все скрыты, пусто, одиночная 77),
+ordered_cards x3, has_visible_cards x4,
+sharing_card_for_browser x5 (совпадение, первое-выигрывает,
+non-sharing пропускает id, нет совпадения, пусто),
+card_for_browser x4.
+
+Порядок ног слайса: предикат-шьвы едут предикат-ногами
+is_hidden:{card} / is_sharing:{card} / card_browser_id:{card}
+(прецедент child_ops query_selector_match — имя предиката +
+аргумент); front_card читает REVERSAL #orderedCards (порт
+ordered_cards переиспользован — ноги идут новые-первыми,
+шорткат find пинит первую видимую); has_visible_cards —
+INSERTION-порядок (НЕ reversal — асимметрия с front_card
+записана: оба читают один #cards Map); sharing &&
+SHORT-CIRCUIT — non-sharing карта не доходит до browser-id
+чтения (нога card_browser_id отсутствует — счётчики швов
+пинят); фикстуры: карты [11,22,33], browser_id 9, одиночная
+карта 77, чужие id 5/7/11.
+
+Wire-каркас: единственный новый файл — wirings/media_controller.rs
+(6 wire плюс 3 хелпера — все три имени переиспользованы:
+f64_from_call от boosts_manager/share_dialog/zap_dissolve,
+f_u64 от child_ops/parent_ops/selector_ops, map_of от
+child_ops/selector_ops — счётчик берёт уникальные имена,
+поэтому cp-числитель вырос лишь на шесть определений: шесть
+wire — 2736+6=2742; замер 103.28% (2742/2655): числитель
+обгоняет знаменатель — оригинальные имена все закрыты,
+лишнее — хост-хелперы). Блок реэкспорта в wirings/mod.rs
+вырос на шесть имён плюс mod-декларация; use-блок mod.rs — шесть
+имён (692+6=698); dispatch-армы — шесть (698 named;
+инкремент +6 diff-сверен; блок новой семьи — в хвосте
+таблицы, после zap_bar — конвенция arrivals). f64-
+дисциплина — MARKER-декод («nan» / «inf» / «-inf»; конвенция
+f64_from_call; -0-класс не едет через JSON call fact —
+задокументировано); кодировка результата — String /
+Option<u64> (Number|Null) / Vec<u64> (Array) / Bool; логи —
+локальный RefCell на каждый порт.
+
+Уроки батча: чистый прогон — проба 29/29 с первого захода
+(ручной дефект не пойман — семантика плоская, ячейки
+простые), сверка генератора нулевая (независимое
+python-зеркало по всем шести портам), cargo check без
+ошибок; quick-гейт поймал один clippy-хит
+(redundant_closure в .map(Value::from) — починен, второй
+прогон PASS).
+
+Ячеек — двадцать девять; бин 2289->2318. Целевой прогон —
+2318/2318 match (2/2), 0.44 с. Quick-гейт: PASS со второго
+прогона (первый поймал redundant_closure — clippy 193 !=
+192; после починки 192 = baseline, счётчики 120/192/2 —
+baseline держится). Сьёт полный — 11970/0, бинов 1432 —
+дельта к b116 нулевая (двадцать девять трасс — данные, не
+тест-функции). Статусы очереди те же (DONE 1469 /
+NOT_STARTED 1364) — ни одного флипа; аудит пересобрал
+очередь — md5 уехал с 301dcd5f на 94fc24c9.
+
+Семья ZenMediaController держит 42 DONE-порта в одном файле;
+слайс 1 закрыл шесть (формат + алгебра карт — скоуп-кандидат
+b113); остаток семьи — тридцать шесть портов (DOM-
+обработчики: onPositionstateChange / onToggle / onSeekDrag /
+onPlayPrev / onPlayNext / onSeekComplete и визуальные
+обновления) — слайсы 2+ по решению скаута. Дивергенция
+хоста — одна (+inf ячейка: Rust Display «inf:NaN:NaN»
+против JS «Infinity:NaN:NaN» — RECORDED, NOT fixed —
+traced; прецедент «-0» / share_dialog zero_length).
+
+Якоря — в шапке записи (прежний порядок); перед wire-фазой
+каждый из шести портов разобран построчно (lib.rs :24-54,
+:101-113, :262-313); роль оракула — как и прежде, чтение.
+Проба b117 — свидетель на стороне JS (29/29 — встроенная
+самопроверка ячеек; один docs-only класс: -0 ФОРМА —
+JSON.stringify(-0) = «0», JSON call fact не несёт —
+задокументировано, конвенция f64_from_call). Ожидания
+строит генератор; независимое python-зеркало по всем шести
+портам; сверка с пробой: расхождение нулевое (29/29).
+js_origin едет в каждой из двадцати девяти трасс; сцены
+собраны ручными фикстурами (hand-fixture); расхождения —
+нуль (f64-класс слайса — MARKER-декод, дивергенция +inf
+записана в ячейке).
+
+Дальше — INTEGRATION-118: слайс 2 семьи ZenMediaController
+(DOM-обработчики) либо window-sync (swap-очередь,
+zen_window_sync.rs) — кандидаты b113; очерёдность шага
+определяет скаут b118.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

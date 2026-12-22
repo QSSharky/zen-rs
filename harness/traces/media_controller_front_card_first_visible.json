@@ -1,0 +1,21 @@
+{
+  "scenario": "media_controller_front_card_first_visible",
+  "port": "media_controller_front_card",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/media/ZenMediaController.sys.mjs:548-550 (Q1936 — frontCard: the newest-first visible-card lookup (it reads #orderedCards — the REVERSED insertion order, newest first; the find short-circuits at the first NON-hidden card; the ?? null)). The Rust port media/lib.rs front_card (:101).",
+  "facts": {},
+  "call": {
+    "cards": [
+      11,
+      22,
+      33
+    ],
+    "hidden_answers": {}
+  },
+  "expected": {
+    "result": 33,
+    "legs": [
+      "is_hidden:33"
+    ]
+  }
+}

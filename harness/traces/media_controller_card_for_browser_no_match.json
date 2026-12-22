@@ -1,0 +1,28 @@
+{
+  "scenario": "media_controller_card_for_browser_no_match",
+  "port": "media_controller_card_for_browser",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/media/ZenMediaController.sys.mjs:569-575 (Q1940 — cardForBrowser: the first card of a browser (the sharing twin MINUS the isSharing predicate; the insertion order; the ?? null)). The Rust port media/lib.rs card_for_browser (:299).",
+  "facts": {},
+  "call": {
+    "cards": [
+      11,
+      22,
+      33
+    ],
+    "browser_id": 9,
+    "browser_id_answers": {
+      "11": 5,
+      "22": 7,
+      "33": 11
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "card_browser_id:11",
+      "card_browser_id:22",
+      "card_browser_id:33"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "scenario": "media_controller_ordered_cards_typical",
+  "port": "media_controller_ordered_cards",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/media/ZenMediaController.sys.mjs:552-555 (Q1937 — orderedCards: the newest-first stack order (Array.from(this.#cards.values()).reverse() — the REVERSED COPY; the Map itself untouched)). The Rust port media/lib.rs ordered_cards (:262).",
+  "facts": {},
+  "call": {
+    "cards": [
+      11,
+      22,
+      33
+    ]
+  },
+  "expected": {
+    "result": [
+      33,
+      22,
+      11
+    ],
+    "legs": []
+  }
+}
