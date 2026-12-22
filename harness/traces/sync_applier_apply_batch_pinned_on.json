@@ -1,0 +1,25 @@
+{
+  "scenario": "sync_applier_apply_batch_pinned_on",
+  "port": "sync_applier_apply_batch",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncApplier.sys.mjs:71-197 (Q2918 — applyBatch: the categorization core (:83-128 — the empty-id skip (:84); the tombstone branch with the layout-id exclusion (:87-93 — LAYOUT_RECORD_ID is the VERBATIM constant layout); the missing-cleartext skip (:94-97); the null-data skip; the pinned-false + !syncNormalTabs skip (:98-102 — the lazy pref zen.spaces-sync.normal-tabs); the kind switch (:104-126 — the RECORD_KINDS bridge via as_str, the unknown kind passes through (:123-125)); the handled insert (:127)). The post-categorization orchestration (the batch syncLog :130-135; the no-window fail branch :145-158 — the JS fails EVERY categorized entry when firstSyncedWindow is missing; the window branch :160-183 — SessionStore awaits, the first-sync animation, the sessionRestoring flag, the DOM apply chain, the SessionSaver collection; the invalidate + noteApplied loop :186-195) rides HOST-SIDE — the clean-room core fabricates NO window restoration and the failed list is ALWAYS empty (the divergence RECORDED, not fixed — the wire observes the port contract). ASYNC — the wire rides a fresh tokio runtime (the FIRST async wiring in the harness — the slice decision; tokio features = full). The Record fill carries the FULL serde shape (id + deleted + cleartext — the non-Option fields always; the cleartext Option rides null for the no-cleartext guard cell).",
+  "facts": {},
+  "call": {
+    "sync_normal_tabs": true,
+    "records": [
+      {
+        "id": "t1",
+        "deleted": false,
+        "cleartext": {
+          "kind": "tab",
+          "data": {
+            "pinned": false
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "result": []
+  }
+}

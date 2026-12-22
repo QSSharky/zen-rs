@@ -1,0 +1,42 @@
+{
+  "scenario": "sync_applier_ordering_space_children",
+  "port": "sync_applier_apply_ordering",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncApplier.sys.mjs:905-961 (Q2940 — applyOrdering: the space/folder children branch (:906-926 — the Array.isArray(children) + length guard (:911); the folder empty-tab start anchor (:914-917 — the zen-empty-tab placeholder anchors the first child); the relative-order call (:918-921)); the layout branch (:927-960 — the essentials Object.values with the len > 1 filter (:932-939); the spaces reorder — the byUuid map + filter(Boolean) + the append of the current not in data.spaces (:940-950); the changedOrder + the length-equality gate (:951-956 — propagateWorkspacesToAllWindows rides HOST-SIDE)). The Rust port applier.rs apply_ordering_assemble (:1053-1110) mirrors the decomposition: ordered_lists (the null start anchor per the children list), ordered_spaces (ordered_space_uuids :179-192), essentials (ordered_essential_tab_ids :221-237 — the BTreeMap key order — alphabetical; the cells use the keys where the order matches the insertion order — the key-order edge is excluded and recorded), changed (changed_space_order :195-200), propagate (should_propagate_space_order :345-351 — the changed + the length equality). The folder empty-tab start and the propagate side effect ride host-side.",
+  "facts": {},
+  "call": {
+    "space_children": [
+      [
+        "space1",
+        {
+          "children": [
+            "t1",
+            "t2"
+          ]
+        }
+      ]
+    ],
+    "folder_children": [],
+    "layout_data": null,
+    "current_spaces": [
+      "s1"
+    ]
+  },
+  "expected": {
+    "result": {
+      "ordered_lists": [
+        [
+          null,
+          "t1",
+          "t2"
+        ]
+      ],
+      "ordered_spaces": [
+        "s1"
+      ],
+      "essentials": [],
+      "changed": false,
+      "propagate": false
+    }
+  }
+}

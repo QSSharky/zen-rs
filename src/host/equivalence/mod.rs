@@ -241,6 +241,8 @@ use wirings::{
     wire_spaces_section_shift_cards, wire_spaces_section_space_of, wire_spaces_section_update_drag,
     wire_spaces_section_update_library_width, wire_spaces_section_update_scroll_borders,
     wire_spaces_section_updated, wire_srgb_to_linear, wire_style_cleanup,
+    wire_sync_applier_apply_batch, wire_sync_applier_apply_ordering,
+    wire_sync_applier_apply_relative_order, wire_sync_applier_resolve_container_id,
     wire_sync_model_applied_stamp_now, wire_sync_model_builtin_id_for_guid,
     wire_sync_model_canonical_json, wire_sync_model_compute_changed_ids,
     wire_sync_model_context_id_for_guid, wire_sync_model_current_stamp, wire_sync_model_digest_all,
@@ -904,6 +906,10 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "sync_ops_get_changed_ids" => wire_sync_ops_get_changed_ids(spec),
         "sync_ops_on_records_written" => wire_sync_ops_on_records_written(spec),
         "sync_ops_observe" => wire_sync_ops_observe(spec),
+        "sync_applier_resolve_container_id" => wire_sync_applier_resolve_container_id(spec),
+        "sync_applier_apply_batch" => wire_sync_applier_apply_batch(spec),
+        "sync_applier_apply_relative_order" => wire_sync_applier_apply_relative_order(spec),
+        "sync_applier_apply_ordering" => wire_sync_applier_apply_ordering(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

@@ -1,0 +1,16 @@
+{
+  "scenario": "sync_applier_resolve_none",
+  "port": "sync_applier_resolve_container_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncApplier.sys.mjs:56-65 (Q2917 — resolveContainerId: the falsy guard maps None and the empty string to 0 (:57-59 — the JS !containerGuid read); the ensureBuiltinContainer seam (:60 — the host-extracted model call); the null mapping throws Error(`unknown container guid ${containerGuid}`) (:61-63 — the message rides VERBATIM); the mapped id flows through (:64). The Rust port applier.rs resolve_container_id (:80-94) mirrors the body with the Result form (Ok/Err — the host maps the JS throw to the error string). The seam rides the injected guid-to-context-id map. PURE + seam — the Result observable {ok} / {error}.",
+  "facts": {},
+  "call": {
+    "container_guid": null,
+    "mappings": {}
+  },
+  "expected": {
+    "result": {
+      "ok": 0
+    }
+  }
+}

@@ -3216,6 +3216,66 @@ Observable: константы / handle / identity / disposition —
 result; reconcile — объект {modified, verdict}; set_ignore_all
 / on_records_written / observe — legs + Null.
 
+## Срез 74 (INTEGRATION-100): семья ZenSpacesSync слайс 9 — applier-кластер движка (Q2917 resolveContainerId + Q2918 applyBatch + Q2939 applyRelativeOrder + Q2940 applyOrdering)
+
+Девятый слайс семьи ZenSpacesSync: applier-кластер — ЧЕТЫРЕ
+pub-порта applier-класса (ZenSpacesSyncApplier.sys.mjs;
+Rust-зеркало applier.rs). ЯЧЕЙКИ — восемнадцать (4 resolve,
+4 batch, 5 relative, 5 ordering), ВСЕ result-only форма.
+
+apply_batch: clean-room CORE — только categorization (тело
+ячеек покрывает guard-набор: пустой id / tombstone с
+layout-исключением / отсутствие cleartext / null data /
+pinned false + флаг sync_normal_tabs / switch kind с
+пропуском неизвестного); список failed ВСЕГДА пуст —
+DOM/SessionStore side effects едут host-side (порт НЕ
+фабрицирует восстановление окна; JS-ветка !win fail-ит
+все записи, JS-ветка win применяет DOM — обе дивергенции
+записаны, не чинятся); ASYNC — wire несёт свежий tokio
+runtime (ПЕРВЫЙ async-wiring харнесса; tokio features —
+полный). Record-заполнение несёт ПОЛНУЮ serde-форму
+(id + deleted + cleartext; wire-local Deserialize-хелпер).
+
+resolve_container_id: falsy-guard (None и пустая строка —
+0), seam ensureBuiltinContainer (инъектированная карта
+guid-to-context-id), VERBATIM-сообщение throw (Result-форма
+{ok} / {error} — JS throw мапится host-side в строку
+ошибки).
+
+apply_relative_order_moves: три host-extracted булевых
+массива (elements_present / same_parent / preceding —
+DOM-предикаты, которые JS-тело читает через parentNode /
+compareDocumentPosition) + алгебра пар; DOM-перемещение
+zenHandleTabMove едет host-side; ячейки покрывают пары /
+одиночный элемент / разный родитель / флаг preceding /
+пропуск отсутствующего индекса (prev-трекинг).
+
+apply_ordering_assemble: 5-tuple (ordered_lists с null-
+якорем начала / ordered_spaces / essentials / changed /
+propagate); folder empty-tab start и propagate side effect
+едут host-side; essentials — порядок ключей BTreeMap
+(алфавитный; ячейки используют ключи, где порядок
+совпадает с порядком вставки — край порядка ключей
+исключён и записан).
+
+Покрытие семьи: 45 из 55 DONE-портов замкнуты ячейками
+(27 + 14 + 4 слайсов 1-9); Q2980 записан и исключён
+(дедлок, b97); остаток — projection-внутренности private 10
+(недостижимы напрямую — доступны только через
+projections(), записано), 4 async-стаба (отложены,
+записано), Q2896 коллизия имени, Q2903/Q2904 без Rust-
+порта.
+
+Оригинал сверен (оракул-роль, read-only): диапазоны :46-65
+/ :71-197 / :878-894 / :905-961 (тела applier-методов);
+свидетель — проба b100 (JS-сторона 18/18; ожидаемые
+значения пересобраны python-кодом генератора независимо —
+сверка с пробой-свидетелем). Форма записи сцен — hand-fixture.
+
+Observable: resolve — {ok} / {error}; batch — список failed
+(пуст); relative — массив пар индексов; ordering —
+объект 5-tuple.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -4331,6 +4391,24 @@ result; reconcile — объект {modified, verdict}; set_ignore_all
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
+| sync_applier_apply_batch_empty | sync_applier_apply_batch | hand-fixture | match |
+| sync_applier_apply_batch_mixed | sync_applier_apply_batch | hand-fixture | match |
+| sync_applier_apply_batch_pinned_off | sync_applier_apply_batch | hand-fixture | match |
+| sync_applier_apply_batch_pinned_on | sync_applier_apply_batch | hand-fixture | match |
+| sync_applier_ordering_empty | sync_applier_apply_ordering | hand-fixture | match |
+| sync_applier_ordering_folder_children | sync_applier_apply_ordering | hand-fixture | match |
+| sync_applier_ordering_layout_essentials | sync_applier_apply_ordering | hand-fixture | match |
+| sync_applier_ordering_layout_spaces | sync_applier_apply_ordering | hand-fixture | match |
+| sync_applier_ordering_space_children | sync_applier_apply_ordering | hand-fixture | match |
+| sync_applier_relative_absent_gap | sync_applier_apply_relative_order | hand-fixture | match |
+| sync_applier_relative_diff_parent | sync_applier_apply_relative_order | hand-fixture | match |
+| sync_applier_relative_not_preceding | sync_applier_apply_relative_order | hand-fixture | match |
+| sync_applier_relative_pairs | sync_applier_apply_relative_order | hand-fixture | match |
+| sync_applier_relative_single | sync_applier_apply_relative_order | hand-fixture | match |
+| sync_applier_resolve_empty_string | sync_applier_resolve_container_id | hand-fixture | match |
+| sync_applier_resolve_known_guid | sync_applier_resolve_container_id | hand-fixture | match |
+| sync_applier_resolve_none | sync_applier_resolve_container_id | hand-fixture | match |
+| sync_applier_resolve_unknown_guid | sync_applier_resolve_container_id | hand-fixture | match |
 | sync_model_applied_stamp_now_equal | sync_model_applied_stamp_now | hand-fixture | match |
 | sync_model_applied_stamp_now_large | sync_model_applied_stamp_now | hand-fixture | match |
 | sync_model_applied_stamp_now_resolver_once | sync_model_applied_stamp_now | hand-fixture | match |
@@ -4619,4 +4697,4 @@ result; reconcile — объект {modified, verdict}; set_ignore_all
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1400; divergence 0; unsupported 0; total 1400
+summary: match 1418; divergence 0; unsupported 0; total 1418

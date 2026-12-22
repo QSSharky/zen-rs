@@ -19,6 +19,7 @@ mod library_sections;
 mod search;
 mod spaces;
 mod sync;
+mod sync_applier;
 mod sync_ops;
 mod widget;
 
@@ -229,6 +230,10 @@ pub(super) use sync::{
     wire_sync_model_register_container_guid, wire_sync_model_sidebar_ready,
     wire_sync_model_sorted_clone, wire_sync_model_sync_log, wire_sync_model_syncable_icon_url,
     wire_sync_model_tab_identity,
+};
+pub(super) use sync_applier::{
+    wire_sync_applier_apply_batch, wire_sync_applier_apply_ordering,
+    wire_sync_applier_apply_relative_order, wire_sync_applier_resolve_container_id,
 };
 pub(super) use sync_ops::{
     wire_sync_ops_allow_skipped_record, wire_sync_ops_change_item_id,

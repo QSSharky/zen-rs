@@ -687,6 +687,18 @@ fn recorded_traces_all_match() {
     // host-extract — the absence recorded);
     // SCORE_INCREMENT_XLARGE host-resolved (the cells
     // inject the test value).
+    // INTEGRATION-100 slice 9 (2026-12-22): the
+    // ZenSpacesSync applier cluster — 4 ports
+    // (resolveContainerId — the falsy guard + the seam +
+    // the VERBATIM throw message, the Result form;
+    // applyBatch — the clean-room CORE, the failed list
+    // ALWAYS empty, the side effects host-side — the
+    // divergence RECORDED, the FIRST async wiring rides a
+    // fresh tokio runtime; applyRelativeOrder — the three
+    // boolean arrays + the pair algebra, the DOM move
+    // host-side; applyOrdering — the assemble 5-tuple, the
+    // folder empty-tab start and the propagate side effect
+    // host-side).
     // and the port mirrors) +
     // the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
@@ -711,8 +723,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1400,
-        "the recorded slice covers one thousand four hundred scenarios"
+        1418,
+        "the recorded slice covers one thousand four hundred eighteen scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -735,7 +747,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1400; divergence 0; unsupported 0; total 1400"),
+        report.contains("summary: match 1418; divergence 0; unsupported 0; total 1418"),
         "the summary counts: {report}"
     );
     for spec in &specs {

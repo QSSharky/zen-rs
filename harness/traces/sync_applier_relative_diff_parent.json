@@ -1,0 +1,24 @@
+{
+  "scenario": "sync_applier_relative_diff_parent",
+  "port": "sync_applier_apply_relative_order",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncApplier.sys.mjs:878-894 (Q2939 — applyRelativeOrder: the prev-tracking loop (:879-893 — the absent elements skip (:881-883); the pair fires when prev exists + the same parentNode + the DOCUMENT_POSITION_PRECEDING bit (:884-889 — the DOM predicates); the DOM move zenHandleTabMove with the after callback (:890) rides HOST-SIDE). The Rust port applier.rs apply_relative_order_moves (:286-308) takes the three host-extracted boolean arrays (elements_present / same_parent / preceding — the DOM predicates the JS body reads) and returns the (prev, cur) index pairs that would move; the out-of-range reads fall back to false. The cells cover the pairs / the single element / the diff parent / the not-preceding flag / the absent gap (the prev tracking skips the absent index).",
+  "facts": {},
+  "call": {
+    "elements_present": [
+      true,
+      true
+    ],
+    "same_parent": [
+      true,
+      false
+    ],
+    "preceding": [
+      false,
+      true
+    ]
+  },
+  "expected": {
+    "result": []
+  }
+}
