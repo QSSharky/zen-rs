@@ -1,0 +1,14 @@
+{
+  "scenario": "window_sync_init_already_initialized",
+  "port": "window_sync_init",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:179-187 (Q2097 — init: the sync bootstrap (the GUARD + set + OBSERVING loop — the flag set BEFORE the loop; OBSERVING VERBATIM in order)). The Rust port sessionstore/zen_window_sync.rs init (:117).",
+  "facts": {},
+  "call": {
+    "initialized": true
+  },
+  "expected": {
+    "result": true,
+    "legs": []
+  }
+}

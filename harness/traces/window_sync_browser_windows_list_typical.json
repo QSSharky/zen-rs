@@ -1,0 +1,22 @@
+{
+  "scenario": "window_sync_browser_windows_list_typical",
+  "port": "window_sync_browser_windows_list",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:165-167 (Q2095 — browserWindowsList: the generic collect (Array.from over the custom iterable #browserWindows — order preserved)). The Rust port sessionstore/zen_window_sync.rs browser_windows_list (:53).",
+  "facts": {},
+  "call": {
+    "windows": [
+      11,
+      22,
+      33
+    ]
+  },
+  "expected": {
+    "result": [
+      11,
+      22,
+      33
+    ],
+    "legs": []
+  }
+}

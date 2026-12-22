@@ -1,0 +1,24 @@
+{
+  "scenario": "window_sync_log_enabled",
+  "port": "window_sync_log",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:199-204 (Q2099 — log: the debug logger (the flag guard + the VERBATIM prefix «ZenWindowSync:» + the SPREAD args)). The Rust port sessionstore/zen_window_sync.rs log (:180).",
+  "facts": {},
+  "call": {
+    "g_should_log": true,
+    "args": [
+      "alpha",
+      "beta"
+    ]
+  },
+  "expected": {
+    "result": [
+      "ZenWindowSync:",
+      "alpha",
+      "beta"
+    ],
+    "legs": [
+      "emit"
+    ]
+  }
+}

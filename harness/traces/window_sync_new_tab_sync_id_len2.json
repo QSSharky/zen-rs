@@ -1,0 +1,18 @@
+{
+  "scenario": "window_sync_new_tab_sync_id_len2",
+  "port": "window_sync_new_tab_sync_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:338-345 (Q2103 — newTabSyncId: the new-tab sync id (the TEMPLATE with left-to-right evaluation — the stamp first; the .slice(1,-1) strips the UUID braces; a short string yields «»)). The Rust port sessionstore/zen_window_sync.rs new_tab_sync_id (:206).",
+  "facts": {},
+  "call": {
+    "date_now_value": 1700000000000,
+    "uuid_value": "xy"
+  },
+  "expected": {
+    "result": "1700000000000-",
+    "legs": [
+      "date_now",
+      "generate_uuid"
+    ]
+  }
+}

@@ -4636,6 +4636,103 @@ String / Option<u64> (Number|Null) / Vec<u64> (Array) / Bool;
 логи — локальный RefCell на каждый порт. Соглашение
 ведущего-# (B171): #orderedCards → ordered_cards и далее по
 приватным геттерам/методам семьи.
+
+## Срез 91 (INTEGRATION-118): семья ZenWindowSync слайс 1 —
+синк-инфраструктура (16 портов: Q2095 browserWindowsList /
+Q2096 firstSyncedWindow / Q2097 init / Q2098 uninit / Q2099 log /
+Q2103 newTabSyncId / Q2104 runOnAllWindows / Q2105
+runOnAllWindowsAsync / Q2108 addSyncHandler / Q2109
+removeSyncHandler / Q2110 handleNextEventInternal / Q2112
+getItemFromWindow / Q2113 maybeSyncAttributeChange / Q2115
+syncTabSubtitle / Q2119 enqueueSwap / Q2120 withTabSwapInFlight)
+
+Семья разрезана на два батча по house-паттерну (кластеры
+режутся слайсами 10-16 портов): порт-модуль
+src/zen/sessionstore/zen_window_sync.rs (870 строк — 25 портов
+слайсов 1+2) плюс zen_window_sync_handlers.rs (7 портов
+слайса 2); оригинал ZenWindowSync.sys.mjs (1816 строк; класс
+ZenWindowSync). Сверка единиц: 32 DONE-строки очереди против
+32 портов семьи; слайс 1 закрывает 16 инфраструктурных портов.
+Хвост очереди NOT_STARTED (слой 5) остаётся нетронутым: 38
+строк. Ячеек — сорок семь.
+
+Ячейки слайса (47): browser_windows_list x2 (типичный
+[11,22,33], пусто); first_synced_window x3 (типичный → 11,
+одиночная 77, пусто → null); init x2 (не-инициализирован →
+true + две add_observer-ноги; уже инициализирован — guard, 0
+ног); uninit x2 (зеркало); log x3 (включён → payload
+["ZenWindowSync:", "alpha", "beta"] + emit-нога; выключен —
+тишина; пустые args — только префикс); new_tab_sync_id x4
+(типичный «1700000000000-abc-def»; len2/len1/len0 —
+хвостовое дефис); run_on_all_windows x4 (первая truthy —
+early return; ни одной truthy — null, все visited; identity
+skip aWindow=22; closing skip); run_on_all_windows_async x3
+(типичный; identity skip; closing skip); add_sync_handler x3
+(falsy — 0 ног; existing — только has; new — has+add);
+remove_sync_handler x2 (delete без гарда);
+handle_next_event_internal x4 (существует — dispatch;
+отсутствует — Err-сообщение; пустой тип; falsy-результат едет
+как есть); get_item_from_window x4 (null id; пустая строка;
+типичный «tab-1»; квирк «0»); maybe_sync_attribute_change x3
+(present — has+get+set; present+null — set с null; absent —
+has+remove); sync_tab_subtitle x4 (subLabel есть; null →
+дефолт; «» → дефолт; target absent); enqueue_swap x2 (порядок
+ног then→catch→setQueue, возврат — оригинальный swap-хендл);
+with_tab_swap_in_flight x2 (add→callback→delete, результат
+едет).
+
+Вне трассировки — классов ноль: f64-операнд в слайсе нет
+вовсе (порты несут u64-хендлы, строки и bool — MARKER-декод
+не нужен).
+
+Квирки — записаны, не починены: run_on_all_windows/async —
+identity-нога шорткачит чтение _zenClosingWindow (запись
+aWindow НИКОГДА не получает ногу is_closing — U1a); truthy
+early return — фикстуры-коллбэки TRUTHY или отсутствуют,
+модель presence равна модели truthiness (U1b);
+add_sync_handler — ||-цепочка: falsy-хендл не доходит до has
+(U2a); remove_sync_handler — асимметрия, гарда нет (U2b — это
+JS-ова); handle_next_event_internal — шаблон on_{type}
+порт-owned, сконструированное имя на обоих швах (canon #32),
+throw-сообщение VERBATIM, результат dispatch едет как есть —
+falsy проходит (U3a/U3b); get_item_from_window — «0»
+непустая строка → TRUTHY → lookup выполняется (U4a);
+maybe_sync_attribute_change — аргумент getAttribute
+вычисляется раньше setAttribute (left-to-right), значение
+едет как Option — null не перепроверяется (U5a);
+sync_tab_subtitle — truthiness-fallback subLabel ||
+«zen-default-pinned»: и null, и «» схлопываются в дефолт
+(U6a); enqueue_swap — возвращается оригинальный swap-хендл, а
+не catch-цепочка (U7a); with_tab_swap_in_flight — FINALLY-
+delete выполняется всегда (U8a); init/uninit — флаг
+ставится/снимается ДО цикла OBSERVING, топик-список VERBATIM
+по порядку (U9a); log — префикс «ZenWindowSync:» VERBATIM
+(хвостовое двоеточие) (U10a); new_tab_sync_id — шаблон
+вычисляется слева направо (штамп первым), slice(1,-1) снимает
+скобки — короткая строка схлопывается в «» (U11a).
+
+Конвенции ног wire-фазы: оконный фильтр — is_closing:{win} /
+callback:{win}; множество хендлеров — has:{h} / add:{h} /
+delete:{h}; диспетчерское ядро — handler_exists:{on_type} /
+dispatch:{on_type} (сконструированное имя на ОБОИХ швах);
+DOM-шьвы — get_element_by_id:{win}:{id} /
+has_attribute:{it}:{name} / get_attribute:{it}:{name} /
+set_attribute:{it}:{name}:{value} /
+remove_attribute:{it}:{name} / query_selector:{it}:{selector} /
+set_l10n_args:{win}:{target}:{value} — двухаргументная
+FFI-форма (прецедент parent_ops remove_observer);
+наблюдатели — add_observer:{topic} / remove_observer:{topic};
+очередь swap — queue_then / queue_catch:{swap} / set_queue:{q};
+in-flight — add_inflight:{tab} / callback / delete_inflight:{tab}.
+Кодировка Result<R, String> (Q2110) зафиксирована пробой-
+свидетелем: Ok → значение как есть, Err → VERBATIM-сообщение
+как строка результата (существующего wire-прецедента для
+Result на уровне порта не было — Result в share_dialog живёт
+на стороне швов). Имена хелперов переиспользованы (f_u64 /
+f_str / f_bool / f_opt_str / f_opt_u64 / f_str_array / map_of —
+cp-числитель считает уникальные имена). Ведущий-# (B171)
+сброшен: #browserWindowsList → browser_windows_list и далее
+по приватным методам семьи.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -6738,6 +6835,53 @@ String / Option<u64> (Number|Null) / Vec<u64> (Array) / Bool;
 | widget_schedule_close_once | widget_schedule_close | hand-fixture | match |
 | widget_on_download_batch_starting_flip | widget_on_download_batch_starting | hand-fixture | match |
 | widget_on_download_batch_starting_idempotent | widget_on_download_batch_starting | hand-fixture | match |
+| window_sync_add_sync_handler_existing | window_sync_add_sync_handler | hand-fixture | match |
+| window_sync_add_sync_handler_falsy | window_sync_add_sync_handler | hand-fixture | match |
+| window_sync_add_sync_handler_new | window_sync_add_sync_handler | hand-fixture | match |
+| window_sync_browser_windows_list_empty | window_sync_browser_windows_list | hand-fixture | match |
+| window_sync_browser_windows_list_typical | window_sync_browser_windows_list | hand-fixture | match |
+| window_sync_enqueue_swap_alt_handles | window_sync_enqueue_swap | hand-fixture | match |
+| window_sync_enqueue_swap_typical | window_sync_enqueue_swap | hand-fixture | match |
+| window_sync_first_synced_window_empty | window_sync_first_synced_window | hand-fixture | match |
+| window_sync_first_synced_window_single | window_sync_first_synced_window | hand-fixture | match |
+| window_sync_first_synced_window_typical | window_sync_first_synced_window | hand-fixture | match |
+| window_sync_get_item_from_window_empty_id | window_sync_get_item_from_window | hand-fixture | match |
+| window_sync_get_item_from_window_null_id | window_sync_get_item_from_window | hand-fixture | match |
+| window_sync_get_item_from_window_typical | window_sync_get_item_from_window | hand-fixture | match |
+| window_sync_get_item_from_window_zero_id | window_sync_get_item_from_window | hand-fixture | match |
+| window_sync_handle_next_event_internal_empty_type | window_sync_handle_next_event_internal | hand-fixture | match |
+| window_sync_handle_next_event_internal_exists | window_sync_handle_next_event_internal | hand-fixture | match |
+| window_sync_handle_next_event_internal_falsy_result | window_sync_handle_next_event_internal | hand-fixture | match |
+| window_sync_handle_next_event_internal_missing | window_sync_handle_next_event_internal | hand-fixture | match |
+| window_sync_init_already_initialized | window_sync_init | hand-fixture | match |
+| window_sync_init_uninitialized | window_sync_init | hand-fixture | match |
+| window_sync_log_disabled | window_sync_log | hand-fixture | match |
+| window_sync_log_enabled | window_sync_log | hand-fixture | match |
+| window_sync_log_enabled_empty_args | window_sync_log | hand-fixture | match |
+| window_sync_maybe_sync_attribute_change_absent | window_sync_maybe_sync_attribute_change | hand-fixture | match |
+| window_sync_maybe_sync_attribute_change_present | window_sync_maybe_sync_attribute_change | hand-fixture | match |
+| window_sync_maybe_sync_attribute_change_present_null | window_sync_maybe_sync_attribute_change | hand-fixture | match |
+| window_sync_new_tab_sync_id_len0 | window_sync_new_tab_sync_id | hand-fixture | match |
+| window_sync_new_tab_sync_id_len1 | window_sync_new_tab_sync_id | hand-fixture | match |
+| window_sync_new_tab_sync_id_len2 | window_sync_new_tab_sync_id | hand-fixture | match |
+| window_sync_new_tab_sync_id_typical | window_sync_new_tab_sync_id | hand-fixture | match |
+| window_sync_remove_sync_handler_other | window_sync_remove_sync_handler | hand-fixture | match |
+| window_sync_remove_sync_handler_typical | window_sync_remove_sync_handler | hand-fixture | match |
+| window_sync_run_on_all_windows_async_closing_skip | window_sync_run_on_all_windows_async | hand-fixture | match |
+| window_sync_run_on_all_windows_async_identity_skip | window_sync_run_on_all_windows_async | hand-fixture | match |
+| window_sync_run_on_all_windows_async_typical | window_sync_run_on_all_windows_async | hand-fixture | match |
+| window_sync_run_on_all_windows_closing_skip | window_sync_run_on_all_windows | hand-fixture | match |
+| window_sync_run_on_all_windows_first_truthy | window_sync_run_on_all_windows | hand-fixture | match |
+| window_sync_run_on_all_windows_identity_skip | window_sync_run_on_all_windows | hand-fixture | match |
+| window_sync_run_on_all_windows_no_truthy | window_sync_run_on_all_windows | hand-fixture | match |
+| window_sync_sync_tab_subtitle_sublabel_empty | window_sync_sync_tab_subtitle | hand-fixture | match |
+| window_sync_sync_tab_subtitle_sublabel_null | window_sync_sync_tab_subtitle | hand-fixture | match |
+| window_sync_sync_tab_subtitle_sublabel_present | window_sync_sync_tab_subtitle | hand-fixture | match |
+| window_sync_sync_tab_subtitle_target_absent | window_sync_sync_tab_subtitle | hand-fixture | match |
+| window_sync_uninit_initialized | window_sync_uninit | hand-fixture | match |
+| window_sync_uninit_uninitialized | window_sync_uninit | hand-fixture | match |
+| window_sync_with_tab_swap_in_flight_null_result | window_sync_with_tab_swap_in_flight | hand-fixture | match |
+| window_sync_with_tab_swap_in_flight_typical | window_sync_with_tab_swap_in_flight | hand-fixture | match |
 | zen_library_active_section_hit | zen_library_active_section | hand-fixture | match |
 | zen_library_active_section_miss | zen_library_active_section | hand-fixture | match |
 | zen_library_active_tab_downloads | zen_library_active_tab | hand-fixture | match |
@@ -6957,4 +7101,4 @@ String / Option<u64> (Number|Null) / Vec<u64> (Array) / Bool;
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2318; divergence 0; unsupported 0; total 2318
+summary: match 2365; divergence 0; unsupported 0; total 2365

@@ -1,0 +1,22 @@
+{
+  "scenario": "window_sync_handle_next_event_internal_falsy_result",
+  "port": "window_sync_handle_next_event_internal",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:468-474 (Q2110 — handleNextEventInternal: the synchronous event dispatch core (the PORT-OWNED template on_{type} + the typeof-function existence check + the throw leg + the dispatch — the result PROPAGATES as-is)). The Rust port sessionstore/zen_window_sync.rs handle_next_event_internal (:796).",
+  "facts": {},
+  "call": {
+    "event_type": "TabSelect",
+    "event": 5,
+    "handler_exists_answers": {
+      "on_TabSelect": true
+    },
+    "dispatch_result": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "handler_exists:on_TabSelect",
+      "dispatch:on_TabSelect"
+    ]
+  }
+}

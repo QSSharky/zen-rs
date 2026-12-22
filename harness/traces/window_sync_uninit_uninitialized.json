@@ -1,0 +1,14 @@
+{
+  "scenario": "window_sync_uninit_uninitialized",
+  "port": "window_sync_uninit",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:189-197 (Q2098 — uninit: the sync teardown (the GUARD + clear + OBSERVING loop mirror of init — the flag cleared BEFORE the loop)). The Rust port sessionstore/zen_window_sync.rs uninit (:146).",
+  "facts": {},
+  "call": {
+    "initialized": false
+  },
+  "expected": {
+    "result": false,
+    "legs": []
+  }
+}

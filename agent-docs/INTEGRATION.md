@@ -7388,6 +7388,136 @@ js_origin едет в каждой из двадцати девяти трасс
 (DOM-обработчики) либо window-sync (swap-очередь,
 zen_window_sync.rs) — кандидаты b113; очерёдность шага
 определяет скаут b118.
+
+Слой 4 — семья ZenWindowSync слайс 1 (2026-12-23,
+INTEGRATION-118): вторая ключевая семья эквивалентности-
+отчёта после boosts и медиа-контроллера — window-sync
+(синк-инфраструктура: наблюдатели, фильтр окон, набор
+хендлеров, диспетчерское ядро, DOM-шьвы, swap-очередь);
+сверка единиц — 32 DONE-строки очереди против 32 портов
+семьи (25 в zen_window_sync.rs + 7 в
+zen_window_sync_handlers.rs): семья разрезана на два батча
+по house-паттерну (кластеры режутся слайсами 10-16 портов) —
+слайс 1 = 16 инфраструктурных портов (этот батч), слайс 2 =
+16 state+event-портов (b119). Источник — ZenWindowSync.sys.mjs
+(1816 строк, класс ZenWindowSync; якоря — browserWindowsList
+:165-167, firstSyncedWindow :172-177, init :179-187, uninit
+:189-197, log :199-204, newTabSyncId :338-345,
+runOnAllWindows :354-364, runOnAllWindowsAsync :374-381,
+addSyncHandler :452-457, removeSyncHandler :464-466,
+handleNextEventInternal :468-474, getItemFromWindow
+:503-508, maybeSyncAttributeChange :517-526, syncTabSubtitle
+:595-603, enqueueSwap :780-785, withTabSwapInFlight
+:793-800); Rust — src/zen/sessionstore/zen_window_sync.rs
+(870 строк) плюс zen_window_sync_handlers.rs (порты слайса 2).
+Хвост очереди NOT_STARTED (слой 5) не тронут: 38 строк
+(init-side / teardown / DOM-handler класс). Ячеек —
+сорок семь: browser_windows_list x2 (типичный [11,22,33],
+пусто), first_synced_window x3 (типичный → 11, одиночная 77,
+пусто → null), init x2 (не-инициализирован → true + две
+add_observer-ноги; уже инициализирован — guard, 0 ног),
+uninit x2 (зеркало), log x3 (включён — payload с префиксом
+«ZenWindowSync:» + emit-нога; выключен — тишина; пустые args
+— только префикс), new_tab_sync_id x4 (типичный
+«1700000000000-abc-def», len2/len1/len0 — хвостовое дефис),
+run_on_all_windows x4 (первая truthy — early return; ни
+одной truthy — null; identity skip aWindow=22; closing
+skip), run_on_all_windows_async x3, add_sync_handler x3
+(falsy — 0 ног; existing — только has; new — has+add),
+remove_sync_handler x2 (delete без гарда),
+handle_next_event_internal x4 (существует — dispatch;
+отсутствует — Err-сообщение; пустой тип; falsy-результат
+едет как есть), get_item_from_window x4 (null id; пустая
+строка; типичный «tab-1»; квирк «0»),
+maybe_sync_attribute_change x3 (present; present+null;
+absent), sync_tab_subtitle x4 (subLabel есть; null →
+дефолт; «» → дефолт; target absent), enqueue_swap x2,
+with_tab_swap_in_flight x2.
+
+Порядок ног слайса: оконный фильтр едет двумя ногами
+is_closing:{win} / callback:{win} — identity-нога (window ===
+aWindow) шорткачит чтение закрываемости (запись aWindow
+никогда не получает ногу is_closing); truthy early return —
+фикстуры-коллбэки TRUTHY (111) или отсутствуют, модель
+presence равна модели truthiness для фикстур; набор
+хендлеров — has:{h} / add:{h} / delete:{h} (||-шорткат add:
+falsy-хендл не доходит до has); диспетчерское ядро —
+handler_exists:{on_type} / dispatch:{on_type},
+сконструированное имя на обоих швах (canon #32); DOM-шьвы —
+двухаргументная FFI-форма (прецедент parent_ops
+remove_observer): get_element_by_id:{win}:{id},
+has_attribute / get_attribute / remove_attribute:{it}:{name},
+set_attribute:{it}:{name}:{value} (null-значение едет как
+«null»), query_selector:{it}:{selector}, set_l10n_args:{win}
+:{target}:{value}; очередь swap — queue_then /
+queue_catch:{swap} / set_queue:{q} (возврат — оригинальный
+хендл, не catch-цепочка); in-flight — add_inflight:{tab} /
+callback / delete_inflight:{tab} (FINALLY-delete всегда).
+Фикстуры: окна [11,22,33], aWindow 99/22, хендлы 7/9, табы
+7/9, swap-хендлы 101/303, очереди 202/404, id
+«tab-1»/«0»/«»/null.
+
+Каркас wire-фазы: новый файл один — wirings/window_sync.rs
+(16 wire плюс 7 хелперов — все имена переиспользованы: f_u64 /
+f_str / f_bool от parent_ops/selector_ops/child_ops, f_opt_str
+/ f_opt_u64 / f_str_array от selector_ops/child_ops/parent_ops,
+map_of от media_controller/child_ops/selector_ops — счётчик
+уникальных имён: cp-числитель пополнился всего на
+шестнадцать определений: шестнадцать wire — 2742+16=2758;
+замер 103.88% (2758/2655): числитель выше знаменателя —
+оригинальные имена закрыты полностью, превышение —
+хост-хелперы). Реэкспорт-блок wirings/mod.rs добавил
+mod-декларацию плюс шестнадцать имён; use-блок mod.rs
+пополнился на шестнадцать (698+16=714); dispatch-армы
+пополнились на шестнадцать (714 named; прирост +16 сверен
+diff-ом; секция новой семьи — в конце таблицы, за
+media_controller — конвенция arrivals). f64-дисциплина в
+слайсе отсутствует (порты несут u64-хендлы, строки, bool);
+кодировка результата — Value (Number|String|Array|Null|Bool)
+плюс кодировка Result (Q2110): Ok → значение как есть, Err →
+VERBATIM-сообщение как строка результата (зафиксировано
+пробой-свидетелем; wire-прецедента для Result на уровне
+порта не было — Result в share_dialog живёт на стороне швов);
+лог — локальный RefCell на порт плюс Rc-захват payload.
+
+Уроки батча: прогон чистый — проба 47/47 с первого захода
+(f64-класса в слайсе нет вовсе — дисциплина u64/строк/bool-
+ног); python-зеркало против пробы — расхождений ноль (все
+шестнадцать портов), cargo check без ошибок; ручной clippy-
+прогон поймал один хит (doc_list_item: строка
+док-комментария с ведущим «+ » читается как markdown-список —
+три warnings; починен переводом фразы Q2115); quick-гейт
+PASS с первого прогона (baseline-счётчики 120/192/2
+держатся).
+
+Ячеек — сорок семь; бин 2318->2365. Целевой прогон —
+2365/2365 match (2/2), 0.62 с. Сьёт полный — 11970/0, бинов
+1432 — дельта к b117 нулевая: сорок семь трасс суть данные
+(не тест-функции). Статусы очереди прежние (DONE 1469 /
+NOT_STARTED 1364) — флипов ноль; аудит перестроил очередь —
+md5 сменился с 94fc24c9 на 3ccc444b.
+
+Семья ZenWindowSync держит 32 DONE-порта в двух файлах;
+слайс 1 закрыл шестнадцать (синк-инфраструктура); остаток
+семьи — шестнадцать портов слайса 2 (state+events — Q2118 /
+Q2130 / Q2133-Q2139 / Q2144-Q2162) — b119. Дивергенций
+хоста в слайсе — ноль (f64-класс отсутствует — дисциплина
+u64/строк/bool).
+
+Якоря — в шапке записи (порядок прежний); до wire-фазы все
+шестнадцать портов разобраны построчно (оригинал :165-:800 —
+тела прочитаны все, Rust-зеркала совпадают); роль оракула —
+как и прежде, чтение. Проба b118 — JS-свидетель (47/47 —
+самопроверка ячеек встроена; f64-класс отсутствует вовсе).
+Ожидания собирает генератор; второе независимое зеркало на
+python по всем 16 портам; сверка с пробой — расхождений
+ноль (47/47). js_origin — в каждой из 47 трасс; сцены ручные
+фикстуры (hand-fixture); дивергенций нет.
+
+Дальше — INTEGRATION-119: слайс 2 семьи ZenWindowSync
+(state+event-порты; wire-файл window_sync.rs расширяется тем
+же блоком) либо остаток spaces — кандидаты b113;
+очерёдность шага определяет скаут b119.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

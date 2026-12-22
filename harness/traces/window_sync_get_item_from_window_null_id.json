@@ -1,0 +1,16 @@
+{
+  "scenario": "window_sync_get_item_from_window_null_id",
+  "port": "window_sync_get_item_from_window",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:503-508 (Q2112 — getItemFromWindow: the window item lookup (the !aItemId FALSY guard — «0» is a NON-EMPTY string -> TRUTHY -> the lookup RUNS; the getElementById leg)). The Rust port sessionstore/zen_window_sync.rs get_item_from_window (:623).",
+  "facts": {},
+  "call": {
+    "a_window": 5,
+    "a_item_id": null,
+    "element_answers": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

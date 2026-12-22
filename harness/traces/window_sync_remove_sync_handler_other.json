@@ -1,0 +1,16 @@
+{
+  "scenario": "window_sync_remove_sync_handler_other",
+  "port": "window_sync_remove_sync_handler",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:464-466 (Q2109 — removeSyncHandler: the sync-handler remove (the delete seam, NO guard — the asymmetry with add is the JS's)). The Rust port sessionstore/zen_window_sync.rs remove_sync_handler (:59).",
+  "facts": {},
+  "call": {
+    "a_handler": 9
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "delete:9"
+    ]
+  }
+}

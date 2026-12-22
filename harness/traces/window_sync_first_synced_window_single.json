@@ -1,0 +1,16 @@
+{
+  "scenario": "window_sync_first_synced_window_single",
+  "port": "window_sync_first_synced_window",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:172-177 (Q2096 — firstSyncedWindow: the first yielded window or null (the for-loop returns the FIRST element; #browserWindows is a custom iterable — the yielded windows ride as a slice)). The Rust port sessionstore/zen_window_sync.rs first_synced_window (:95).",
+  "facts": {},
+  "call": {
+    "windows": [
+      77
+    ]
+  },
+  "expected": {
+    "result": 77,
+    "legs": []
+  }
+}

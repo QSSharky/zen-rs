@@ -1,0 +1,19 @@
+{
+  "scenario": "window_sync_with_tab_swap_in_flight_typical",
+  "port": "window_sync_with_tab_swap_in_flight",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:793-800 (Q2120 — withTabSwapInFlight: the in-flight swap guard (the add leg + the callback leg + the FINALLY delete leg — ALWAYS runs; the callback result FLOWS OUT)). The Rust port sessionstore/zen_window_sync.rs with_tab_swap_in_flight (:759).",
+  "facts": {},
+  "call": {
+    "tab_id": 7,
+    "callback_result": 42
+  },
+  "expected": {
+    "result": 42,
+    "legs": [
+      "add_inflight:7",
+      "callback",
+      "delete_inflight:7"
+    ]
+  }
+}

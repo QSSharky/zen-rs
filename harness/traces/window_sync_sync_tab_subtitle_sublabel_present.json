@@ -1,0 +1,22 @@
+{
+  "scenario": "window_sync_sync_tab_subtitle_sublabel_present",
+  "port": "window_sync_sync_tab_subtitle",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:595-603 (Q2115 — syncTabSubtitle: the tab-subtitle synchronizer (the getAttribute on the ORIGINAL + the querySelector on the TARGET + the element TRUTHINESS guard + the setArgs with the TRUTHINESS fallback subLabel || «zen-default-pinned»)). The Rust port sessionstore/zen_window_sync.rs sync_tab_subtitle (:342).",
+  "facts": {},
+  "call": {
+    "a_window": 3,
+    "a_original_item": 1,
+    "a_target_item": 2,
+    "get_result": "mytab",
+    "query_result": 8
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_attribute:1:zen-show-sublabel",
+      "query_selector:2:.zen-tab-sublabel",
+      "set_l10n_args:3:8:mytab"
+    ]
+  }
+}

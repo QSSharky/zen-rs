@@ -1,0 +1,20 @@
+{
+  "scenario": "window_sync_maybe_sync_attribute_change_absent",
+  "port": "window_sync_maybe_sync_attribute_change",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:517-526 (Q2113 — maybeSyncAttributeChange: the attribute synchronizer (the hasAttribute guard on the ORIGINAL + the get-then-set left-to-right or the else-branch removeAttribute)). The Rust port sessionstore/zen_window_sync.rs maybe_sync_attribute_change (:650).",
+  "facts": {},
+  "call": {
+    "a_original_item": 1,
+    "a_target_item": 2,
+    "a_attribute_name": "title",
+    "has_result": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_attribute:1:title",
+      "remove_attribute:2:title"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "scenario": "window_sync_add_sync_handler_falsy",
+  "port": "window_sync_add_sync_handler",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:452-457 (Q2108 — addSyncHandler: the sync-handler add (the || chain SHORT-CIRCUITS — a falsy handler NEVER reaches has; the Set has-guard against dups)). The Rust port sessionstore/zen_window_sync.rs add_sync_handler (:269).",
+  "facts": {},
+  "call": {
+    "a_handler": null,
+    "has_answers": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

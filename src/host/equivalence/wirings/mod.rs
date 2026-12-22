@@ -29,6 +29,7 @@ mod sync;
 mod sync_applier;
 mod sync_ops;
 mod widget;
+mod window_sync;
 mod zap_bar;
 mod zap_dissolve;
 mod zap_overlay;
@@ -373,6 +374,16 @@ pub(super) use widget::{
     wire_widget_on_download_removed, wire_widget_opens_when_done, wire_widget_parse,
     wire_widget_preview_url, wire_widget_schedule_close, wire_widget_toggle_open_when_done,
     wire_widget_update_badge_showing, wire_widget_window,
+};
+pub(super) use window_sync::{
+    wire_window_sync_add_sync_handler, wire_window_sync_browser_windows_list,
+    wire_window_sync_enqueue_swap, wire_window_sync_first_synced_window,
+    wire_window_sync_get_item_from_window, wire_window_sync_handle_next_event_internal,
+    wire_window_sync_init, wire_window_sync_log, wire_window_sync_maybe_sync_attribute_change,
+    wire_window_sync_new_tab_sync_id, wire_window_sync_remove_sync_handler,
+    wire_window_sync_run_on_all_windows, wire_window_sync_run_on_all_windows_async,
+    wire_window_sync_sync_tab_subtitle, wire_window_sync_uninit,
+    wire_window_sync_with_tab_swap_in_flight,
 };
 
 pub(super) use zap_bar::{

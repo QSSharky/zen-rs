@@ -1,0 +1,19 @@
+{
+  "scenario": "window_sync_enqueue_swap_typical",
+  "port": "window_sync_enqueue_swap",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:780-785 (Q2119 — enqueueSwap: the docshell-swap queue enqueuer (the #swapQueue.then leg — the callback REGISTERS; the swap.catch(console.error) leg; the #swapQueue STATE WRITE; the ORIGINAL swap handle RETURNS)). The Rust port sessionstore/zen_window_sync.rs enqueue_swap (:727).",
+  "facts": {},
+  "call": {
+    "swap_handle": 101,
+    "next_queue_handle": 202
+  },
+  "expected": {
+    "result": 101,
+    "legs": [
+      "queue_then",
+      "queue_catch:101",
+      "set_queue:202"
+    ]
+  }
+}

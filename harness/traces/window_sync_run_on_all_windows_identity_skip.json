@@ -1,0 +1,26 @@
+{
+  "scenario": "window_sync_run_on_all_windows_identity_skip",
+  "port": "window_sync_run_on_all_windows",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:354-364 (Q2104 — runOnAllWindows: the synchronous all-windows runner (the TWO-LEG filter — the identity leg SHORT-CIRCUITS the closing read; the TRUTHY early return; the null fallback)). The Rust port sessionstore/zen_window_sync.rs run_on_all_windows (:307).",
+  "facts": {},
+  "call": {
+    "windows": [
+      11,
+      22,
+      33
+    ],
+    "a_window": 22,
+    "closing_answers": {},
+    "callback_answers": {}
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "is_closing:11",
+      "callback:11",
+      "is_closing:33",
+      "callback:33"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "scenario": "window_sync_run_on_all_windows_async_closing_skip",
+  "port": "window_sync_run_on_all_windows_async",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sessionstore/ZenWindowSync.sys.mjs:374-381 (Q2105 — runOnAllWindowsAsync: the all-windows async run (the TWO-LEG filter; NO early return — the callback runs per visited window)). The Rust port sessionstore/zen_window_sync.rs run_on_all_windows_async (:240).",
+  "facts": {},
+  "call": {
+    "windows": [
+      11,
+      22
+    ],
+    "a_window": 99,
+    "closing_answers": {
+      "22": true
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "is_closing:11",
+      "callback:11",
+      "is_closing:22"
+    ]
+  }
+}

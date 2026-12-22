@@ -371,7 +371,14 @@ use wirings::{
     wire_widget_on_download_batch_starting, wire_widget_on_download_changed,
     wire_widget_on_download_removed, wire_widget_opens_when_done, wire_widget_parse,
     wire_widget_preview_url, wire_widget_schedule_close, wire_widget_toggle_open_when_done,
-    wire_widget_update_badge_showing, wire_widget_window, wire_workspace_being_edited,
+    wire_widget_update_badge_showing, wire_widget_window, wire_window_sync_add_sync_handler,
+    wire_window_sync_browser_windows_list, wire_window_sync_enqueue_swap,
+    wire_window_sync_first_synced_window, wire_window_sync_get_item_from_window,
+    wire_window_sync_handle_next_event_internal, wire_window_sync_init, wire_window_sync_log,
+    wire_window_sync_maybe_sync_attribute_change, wire_window_sync_new_tab_sync_id,
+    wire_window_sync_remove_sync_handler, wire_window_sync_run_on_all_windows,
+    wire_window_sync_run_on_all_windows_async, wire_window_sync_sync_tab_subtitle,
+    wire_window_sync_uninit, wire_window_sync_with_tab_swap_in_flight, wire_workspace_being_edited,
     wire_zap_bar_close_find_bar, wire_zap_bar_on_hover, wire_zap_bar_on_unhover,
     wire_zap_bar_render, wire_zap_bar_send, wire_zap_bar_will_update,
     wire_zap_dissolve_animated_position, wire_zap_dissolve_bind_parameters,
@@ -1336,6 +1343,26 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "media_controller_sharing_card_for_browser" => {
             wire_media_controller_sharing_card_for_browser(spec)
         }
+        "window_sync_add_sync_handler" => wire_window_sync_add_sync_handler(spec),
+        "window_sync_browser_windows_list" => wire_window_sync_browser_windows_list(spec),
+        "window_sync_enqueue_swap" => wire_window_sync_enqueue_swap(spec),
+        "window_sync_first_synced_window" => wire_window_sync_first_synced_window(spec),
+        "window_sync_get_item_from_window" => wire_window_sync_get_item_from_window(spec),
+        "window_sync_handle_next_event_internal" => {
+            wire_window_sync_handle_next_event_internal(spec)
+        }
+        "window_sync_init" => wire_window_sync_init(spec),
+        "window_sync_log" => wire_window_sync_log(spec),
+        "window_sync_maybe_sync_attribute_change" => {
+            wire_window_sync_maybe_sync_attribute_change(spec)
+        }
+        "window_sync_new_tab_sync_id" => wire_window_sync_new_tab_sync_id(spec),
+        "window_sync_remove_sync_handler" => wire_window_sync_remove_sync_handler(spec),
+        "window_sync_run_on_all_windows" => wire_window_sync_run_on_all_windows(spec),
+        "window_sync_run_on_all_windows_async" => wire_window_sync_run_on_all_windows_async(spec),
+        "window_sync_sync_tab_subtitle" => wire_window_sync_sync_tab_subtitle(spec),
+        "window_sync_uninit" => wire_window_sync_uninit(spec),
+        "window_sync_with_tab_swap_in_flight" => wire_window_sync_with_tab_swap_in_flight(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },
