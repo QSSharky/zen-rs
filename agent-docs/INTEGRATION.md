@@ -6577,6 +6577,147 @@ Q0523 — артефакт (исключён, очередь не
 десять у manager) — не трогать (отдельная
 цель); трассы —
 по решению скаута.
+
+Слой 4 — zap-кластер слайс 1 (2026-12-22,
+INTEGRATION-112): zap-dissolve — единственный
+слайс zap-кластера с совпадающими единицами (22
+Q-записи против 22 Rust-портов; слияний нет).
+ОДИН JS-источник ZenZapDissolve.sys.mjs (636
+строк; якоря — GLSL: hash1 :47, hash2 :48,
+hash3 :49, toNDC :54, mix1 :61, particlePixelPos
+:64, rotate2D :75, animatedPosition :82; JS:
+initialize :173, initializeElements :188,
+resizeCanvasToClientSize :219, createProgram
+:242, compileShader :285, getImageData :305,
+bindParameters :394, setUniform1f :451,
+requestDraw :441, draw :461, getElementById
+:538, dissolve :488, resetForNextRun :567,
+tearDown :599) и ОДИН Rust-файл zap_dissolve.rs
+(1454 строк); пропуски Q0627 main / Q0634
+loadTexture / Q0640 content / Q0642 markup /
+Q0643 fragment — все NOT_STARTED (слой 5, не
+трогать). Ячеек — девяносто пять: чистый домен
+тридцать девять (mix1 x6, hash1 x4, hash2 x4,
+hash3 x4, toNDC x5, particlePixelPos x6,
+rotate2D x5, animatedPosition x5) плюс шовный
+домен пятьдесят шесть (setUniform1f x3,
+getElementById x4, compileShader x3, requestDraw
+x2, initialize x3, getImageData x3,
+resizeCanvasToClientSize x4, draw x6,
+resetForNextRun x4, tearDown x5,
+initializeElements x4, createProgram x5,
+dissolve x6, bindParameters x4) плюс шесть
+untraceable-самопроверок; поштучный разбор
+ячеек — в записи Срез 85 EQUIVALENCE.md.
+
+Дисциплина ног слайса: хост-модель rAF — wire-
+закрытие request_animation_frame печатает
+«request_animation_frame» и тут же выполняет box
+при фиксированном RAF_T = 123 (нога
+«draw_callback:123» подтверждает passthrough;
+wrapper-порта timestamp не передаёт); unit-
+карьер (Shader/UniformLocation — unit-структуры;
+attach/detach/delete-ноги несут номера вызова,
+get_compile_status отвечает fixture-значениями
+по порядку: vertex ПЕРВЫЙ, fragment ВТОРОЙ);
+draw/dissolve rAF-хендл ОТБРАСЫВАЕТСЯ — шов
+несёт 0 (возврат не-наблюдаем); tear_down
+remove_throws — опциональный факт (default
+false); Err глотается портом; compose-порты
+несут НОЛИ внутренних ног от compose-шовов
+(draw/dissolve — setUniform1f плюс requestDraw
+forwards; initializeElements — resize плюс
+getElementById forwards; createProgram —
+compileShader double forward; прецедент
+композиции в рамках семьи).
+
+Wire-строительство: НОВЫЙ файл
+wirings/zap_dissolve.rs (1588 строк; двадцать
+два wire плюс пять локальных хелперов). use-
+блок mod.rs пополнился двадцатью двумя именами
+(601+22=623); dispatch-армы — двадцать два
+(623 named; серийный 622 — разница минус-один
+держится с прошлых батчей; инкремент +22
+diff-проверен). Логи — локальный RefCell на
+каждый порт. Числитель cp вырос на двадцать
+три определения: двадцать два wire плюс один
+хелпер (rect_quad — новое уникальное имя;
+остальные четыре — f64_from_call,
+render_f64_leg, read_f64_array, option_u64 —
+именные дубли существующих wire-файлов;
+счётчик берёт уникальные имена) —
+2614+23=2637; замер 99.32% (2637/2655).
+
+Уроки этого батча: (1) класс опасных строк
+СНОВА — две док-строки wire-файла начинались
+с «>» и с «+» (doc_lazy_continuation x13 —
+clippy 205 против baseline 192); правка —
+рефлоу док-блока; сам рефлоу породил новую
+опасную строку («/// + the request_draw») —
+поймал её пре-гейтовый grep; правило: после
+любого рефлоу док-блока — grep опасных
+начал; (2) libm-дивергенция найдена и закрыта:
+Node Math.sin (V8 fdlibm) расходится с
+glibc/Rust f64::sin на 1-2 ulp на части
+входов (бит-в-бит согласие с python-зеркалом —
+оракул достоверен; свидетель — одна ячейка,
+zap_dissolve_hash3_negative_offset); дельта
+записана, НЕ починена; трассы пинят glibc/
+Rust-значения.
+
+Ячеек — девяносто пять; бин 1914->2009.
+Целевой прогон — 2009/2009 match (2/2), 0.63 с;
+первая попытка после док-правки чиста.
+Quick-гейт: первый прогон FAIL (clippy 205),
+второй PASS — baseline 120/192/2 держится.
+Сьёт — 11970/0 при 1432 бинах; дельта к b111
+нулевая (95 трасс — данные, не тест-функции);
+lld — как прежде (решение от 2026-12-22 в
+силе). Очередь без движения:
+DONE 1469, NOT_STARTED 1364 — флипов ноль; аудит
+пересобрал очередь — md5 сменился с
+fd74e841 на 14c90cec. dispatch-реестр: 623
+named-арм (серийный 622).
+
+Кластер ZenBoosts: 234 DONE-порта в
+десяти файлах; замкнуто портами — сто
+шестьдесят (прежние сто тридцать восемь плюс
+двадцать два слайса), ячейками — пятьсот
+девяносто одна (прежние четыреста девяносто
+шесть плюс девяносто пять слайса). Остаток —
+семьдесят два: editor 1 (отложен), менеджер
+1 (init — артефакт Q0523), далее идут
+selector 25, child 24, zap-overlay 12,
+zap-bar 6 и parent 3.
+
+Заголовок записи несёт якоря оригиналов; тела
+двадцати двух портов прочитаны прежде
+wire-фазы; оракул — по-прежнему лишь роль
+чтения. Проба b112 — свидетель на стороне JS
+(95/95 — самопроверка каждой ячейки;
+untraceable-классов — шесть, каждый
+засвидетельствован самопроверкой пробы;
+инвертированная логика чеков 1/2 исправлена —
+Infinity-класс ОЖИДАЕМЫЙ, не провал);
+ожидания пересобраны генератором —
+независимое python-зеркало всех 22 портов
+плюс cross-check; расхождение с пробой —
+нулевое (95/95). js_origin едет в каждой из
+95 трасс; запись сцен —
+рукотворная (hand-fixture); дивергенция — одна (libm-
+класс — записана, не починена).
+
+Дальше — INTEGRATION-113: zap-overlay 12 плюс
+zap-bar 6 (второй слайс zap-кластера — выбор
+зафиксирован скаутом b112), затем selector 25,
+child 24, parent 3. Хвост editor — Q0511
+onNameTextClick по-прежнему отложен (сложный
+Box-callback); менеджер Q0523 — артефакт
+(исключён; очередь не тронута). Слой 5 — пять
+NOT_STARTED у editor, десять у manager, пять
+пропусков у zap-dissolve — не трогать
+(отдельная цель); порядок трасс — по решению
+скаута.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -1,0 +1,30 @@
+{
+  "scenario": "zap_dissolve_get_image_data_zero_dims",
+  "port": "zap_dissolve_get_image_data",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:305 (Q0633 — getImageData the particle-image canvas chain). The Rust port zap_dissolve.rs get_image_data (:467).",
+  "facts": {},
+  "call": {
+    "image": 71,
+    "image_width": 0,
+    "image_height": 0,
+    "canvas_element": 61,
+    "owner_doc": 12,
+    "created_canvas": 62,
+    "context": 63,
+    "image_data": 201
+  },
+  "expected": {
+    "result": 201,
+    "legs": [
+      "root_get_element_by_id:zen-zap-dissolve-canvas",
+      "owner_document:61",
+      "create_element:12:canvas",
+      "set_width:62:0",
+      "set_height:62:0",
+      "get_context_2d:62:2d",
+      "draw_image:63:71:0:0",
+      "get_image_data:63:0:0:0:0"
+    ]
+  }
+}

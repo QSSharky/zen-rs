@@ -1,0 +1,56 @@
+{
+  "scenario": "zap_dissolve_bind_parameters_typical",
+  "port": "zap_dissolve_bind_parameters",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:394 (Q0635 — bindParameters the particle-grid binder). The Rust port zap_dissolve.rs bind_parameters (:1332).",
+  "facts": {},
+  "call": {
+    "element": 111,
+    "gl": 31,
+    "program": 43,
+    "duration": 2000,
+    "inner_width": 800,
+    "inner_height": 600,
+    "rect": [
+      10,
+      20,
+      3,
+      2
+    ],
+    "existing_buffer": null,
+    "new_buffer": 44,
+    "attrib_location": 0
+  },
+  "expected": {
+    "result": [
+      6,
+      44
+    ],
+    "legs": [
+      "element_rect:111",
+      "use_program:31:43",
+      "get_uniform_location:u_AnimationDuration",
+      "uniform_1f:2000",
+      "get_uniform_location:u_ParticleSize",
+      "uniform_1f:1",
+      "get_uniform_location:u_ViewportWidth",
+      "uniform_1f:800",
+      "get_uniform_location:u_ViewportHeight",
+      "uniform_1f:600",
+      "get_uniform_location:u_TextureWidth",
+      "uniform_1f:3",
+      "get_uniform_location:u_TextureHeight",
+      "uniform_1f:2",
+      "get_uniform_location:u_TextureLeft",
+      "uniform_1f:10",
+      "get_uniform_location:u_TextureTop",
+      "uniform_1f:20",
+      "create_buffer:31",
+      "bind_array_buffer:31:44",
+      "buffer_data:31:0,1,2,3,4,5",
+      "get_attrib_location:31:43:a_ParticleIndex",
+      "enable_vertex_attrib_array:31:0",
+      "vertex_attrib_pointer:31:0:1:false:0:0"
+    ]
+  }
+}

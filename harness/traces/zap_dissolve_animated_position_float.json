@@ -1,0 +1,26 @@
+{
+  "scenario": "zap_dissolve_animated_position_float",
+  "port": "zap_dissolve_animated_position",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:82 (Q0626 — the GLSL animatedPosition toNDC + rotate2D + mix1 composition). The Rust port zap_dissolve.rs animated_position (:220).",
+  "facts": {},
+  "call": {
+    "px": 12.5,
+    "py": 37.5,
+    "seed": 0.123456789,
+    "seed2": 0.987654321,
+    "seed3": 0.555555555,
+    "t": 0.7777777777,
+    "viewport_width": 1366,
+    "viewport_height": 768
+  },
+  "expected": {
+    "result": {
+      "x": -1.068986825555314,
+      "y": 0.7784589004379611,
+      "z": 0.0,
+      "w": 1.0
+    },
+    "legs": []
+  }
+}

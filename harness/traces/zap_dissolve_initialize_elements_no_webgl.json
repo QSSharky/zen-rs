@@ -1,0 +1,29 @@
+{
+  "scenario": "zap_dissolve_initialize_elements_no_webgl",
+  "port": "zap_dissolve_initialize_elements",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:188 (Q0629 — initializeElements the webgl context + GL config + program). The Rust port zap_dissolve.rs initialize_elements (:900).",
+  "facts": {},
+  "call": {
+    "canvas": 61,
+    "gl": null,
+    "inner_width": 200,
+    "inner_height": 100,
+    "canvas_width": 100,
+    "canvas_height": 100,
+    "read_width": 200,
+    "read_height": 100,
+    "vert": "VERT_SRC",
+    "frag": "FRAG_SRC",
+    "program_result": 43
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "root_get_element_by_id:zen-zap-dissolve-canvas",
+      "get_context_webgl:61:webgl:alpha:true,antialias:true,premultipliedAlpha:false",
+      "set_webgl_context:null",
+      "console_error:WebGL is not supported."
+    ]
+  }
+}

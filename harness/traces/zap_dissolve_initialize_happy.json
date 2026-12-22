@@ -1,0 +1,22 @@
+{
+  "scenario": "zap_dissolve_initialize_happy",
+  "port": "zap_dissolve_initialize",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:173 (Q0628 — initialize the silent-guard insert + append + elements). The Rust port zap_dissolve.rs initialize (:407).",
+  "facts": {},
+  "call": {
+    "initialized": false,
+    "doc": 11,
+    "fragment": 112,
+    "content_handle": 91
+  },
+  "expected": {
+    "result": 91,
+    "legs": [
+      "insert_anonymous_content:11",
+      "append_child:91:112",
+      "initialize_elements",
+      "mark_initialized"
+    ]
+  }
+}

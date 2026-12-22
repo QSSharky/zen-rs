@@ -1,0 +1,16 @@
+{
+  "scenario": "zap_dissolve_mix1_over_t",
+  "port": "zap_dissolve_mix1",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:61 (Q0623 — the GLSL mix1 linear interpolation a + (b - a) * t). The Rust port zap_dissolve.rs mix1 (:10).",
+  "facts": {},
+  "call": {
+    "a": 0,
+    "b": 1,
+    "t": 2
+  },
+  "expected": {
+    "result": 2,
+    "legs": []
+  }
+}

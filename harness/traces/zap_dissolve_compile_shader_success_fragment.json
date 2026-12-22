@@ -1,0 +1,22 @@
+{
+  "scenario": "zap_dissolve_compile_shader_success_fragment",
+  "port": "zap_dissolve_compile_shader",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:285 (Q0632 — compileShader create + source + compile + status). The Rust port zap_dissolve.rs compile_shader (:322).",
+  "facts": {},
+  "call": {
+    "source": "precision highp float;",
+    "shader_type": 35041,
+    "compile_status": true,
+    "info_log": ""
+  },
+  "expected": {
+    "result": "shader",
+    "legs": [
+      "create_shader:35041",
+      "shader_source:precision highp float;",
+      "compile",
+      "get_compile_status"
+    ]
+  }
+}

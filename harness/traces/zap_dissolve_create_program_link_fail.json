@@ -1,0 +1,43 @@
+{
+  "scenario": "zap_dissolve_create_program_link_fail",
+  "port": "zap_dissolve_create_program",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:242 (Q0631 — createProgram the two-shader compile + link). The Rust port zap_dissolve.rs create_program (:1050).",
+  "facts": {},
+  "call": {
+    "vertex_shader_type": 35040,
+    "fragment_shader_type": 35041,
+    "vert_content": "VERT_SRC",
+    "frag_content": "FRAG_SRC",
+    "vertex_compile_status": true,
+    "fragment_compile_status": true,
+    "link_status": false,
+    "program": 43,
+    "info_log": "",
+    "program_info_log": "link error"
+  },
+  "expected": {
+    "result": 43,
+    "legs": [
+      "create_shader:35040",
+      "shader_source:VERT_SRC",
+      "compile",
+      "get_compile_status",
+      "create_shader:35041",
+      "shader_source:FRAG_SRC",
+      "compile",
+      "get_compile_status",
+      "create_program",
+      "attach_shader:1",
+      "attach_shader:2",
+      "link_program:43",
+      "detach_shader:1",
+      "detach_shader:2",
+      "delete_shader:1",
+      "delete_shader:2",
+      "get_link_status:43",
+      "get_program_info_log:43",
+      "console_error:Shader program initializiation failure::link error"
+    ]
+  }
+}

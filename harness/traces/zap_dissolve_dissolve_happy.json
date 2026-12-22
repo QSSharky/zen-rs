@@ -1,0 +1,50 @@
+{
+  "scenario": "zap_dissolve_dissolve_happy",
+  "port": "zap_dissolve_dissolve",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:488 (Q0639 — dissolve the one-shot lifecycle trigger). The Rust port zap_dissolve.rs dissolve (:1188).",
+  "facts": {},
+  "call": {
+    "initialized": true,
+    "has_triggered": false,
+    "element": 111,
+    "rect": [
+      10,
+      20,
+      300,
+      150
+    ],
+    "capture": 112,
+    "canvas": 61,
+    "ctx": 63,
+    "inner_width": 200,
+    "inner_height": 100,
+    "canvas_width": 100,
+    "canvas_height": 100,
+    "webgl": 31,
+    "scroll_x": 5,
+    "scroll_y": 7
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_has_triggered",
+      "set_on_complete",
+      "element_rect:111",
+      "create_element:canvas",
+      "set_width:112:300",
+      "set_height:112:150",
+      "get_context_2d:112",
+      "root_get_element_by_id:zen-zap-dissolve-canvas",
+      "set_width:61:200",
+      "set_height:61:100",
+      "viewport:31:0:0:200:100",
+      "draw_window:63:15:27:300:150:rgba(0,0,0,0)",
+      "load_texture:112",
+      "bind_parameters:111",
+      "set_animation_start_time:-1",
+      "request_animation_frame",
+      "draw_callback:123"
+    ]
+  }
+}

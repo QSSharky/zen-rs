@@ -1,0 +1,27 @@
+{
+  "scenario": "zap_dissolve_draw_elapsed",
+  "port": "zap_dissolve_draw",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:461 (Q0638 — draw the WebGL frame loop (the read-after-write elapsed)). The Rust port zap_dissolve.rs draw (:584).",
+  "facts": {},
+  "call": {
+    "gl": 31,
+    "program": 43,
+    "animation_start_time": 1000,
+    "time": 1500,
+    "duration": 2000,
+    "particles_count": 100
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "use_program:31:43",
+      "clear:31",
+      "get_uniform_location:u_ElapsedTime",
+      "uniform_1f:500",
+      "draw_arrays:31:0:100",
+      "request_animation_frame",
+      "draw_callback:123"
+    ]
+  }
+}

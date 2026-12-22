@@ -1,0 +1,20 @@
+{
+  "scenario": "zap_dissolve_to_ndc_float",
+  "port": "zap_dissolve_to_ndc",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:54 (Q0622 — the GLSL toNDC pixel-to-NDC coords (the Y-axis flip)). The Rust port zap_dissolve.rs to_ndc (:134).",
+  "facts": {},
+  "call": {
+    "px": 33,
+    "py": 66,
+    "viewport_width": 99,
+    "viewport_height": 77
+  },
+  "expected": {
+    "result": {
+      "x": -0.33333333333333337,
+      "y": -0.7142857142857142
+    },
+    "legs": []
+  }
+}

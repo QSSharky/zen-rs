@@ -1,0 +1,18 @@
+{
+  "scenario": "zap_dissolve_set_uniform1f_nan",
+  "port": "zap_dissolve_set_uniform1f",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:451 (Q0637 — setUniform1f the getUniformLocation + uniform1f pair). The Rust port zap_dissolve.rs set_uniform1f (:51).",
+  "facts": {},
+  "call": {
+    "name": "u_ElapsedTime",
+    "value": "nan"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_uniform_location:u_ElapsedTime",
+      "uniform_1f:NaN"
+    ]
+  }
+}

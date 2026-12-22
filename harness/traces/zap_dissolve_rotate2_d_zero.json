@@ -1,0 +1,19 @@
+{
+  "scenario": "zap_dissolve_rotate2_d_zero",
+  "port": "zap_dissolve_rotate2_d",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:75 (Q0625 — the GLSL rotate2D column-major mat2(c, -s, s, c)). The Rust port zap_dissolve.rs rotate2_d (:185).",
+  "facts": {},
+  "call": {
+    "angle": 0
+  },
+  "expected": {
+    "result": {
+      "m00": 1,
+      "m01": 0,
+      "m10": 0,
+      "m11": 1
+    },
+    "legs": []
+  }
+}

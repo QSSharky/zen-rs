@@ -25,6 +25,7 @@ mod sync;
 mod sync_applier;
 mod sync_ops;
 mod widget;
+mod zap_dissolve;
 
 pub(super) use boosts_editor::{
     wire_boosts_editor_add_picker_observer, wire_boosts_editor_append_code,
@@ -330,6 +331,18 @@ pub(super) use widget::{
     wire_widget_on_download_removed, wire_widget_opens_when_done, wire_widget_parse,
     wire_widget_preview_url, wire_widget_schedule_close, wire_widget_toggle_open_when_done,
     wire_widget_update_badge_showing, wire_widget_window,
+};
+
+pub(super) use zap_dissolve::{
+    wire_zap_dissolve_animated_position, wire_zap_dissolve_bind_parameters,
+    wire_zap_dissolve_compile_shader, wire_zap_dissolve_create_program, wire_zap_dissolve_dissolve,
+    wire_zap_dissolve_draw, wire_zap_dissolve_get_element_by_id, wire_zap_dissolve_get_image_data,
+    wire_zap_dissolve_hash1, wire_zap_dissolve_hash2, wire_zap_dissolve_hash3,
+    wire_zap_dissolve_initialize, wire_zap_dissolve_initialize_elements, wire_zap_dissolve_mix1,
+    wire_zap_dissolve_particle_pixel_pos, wire_zap_dissolve_request_draw,
+    wire_zap_dissolve_reset_for_next_run, wire_zap_dissolve_resize_canvas_to_client_size,
+    wire_zap_dissolve_rotate2_d, wire_zap_dissolve_set_uniform1f, wire_zap_dissolve_tear_down,
+    wire_zap_dissolve_to_ndc,
 };
 
 pub(super) use super::{FieldFinal, TraceSpec, Verdict, WorkspaceFact};

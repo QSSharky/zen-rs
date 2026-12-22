@@ -1,0 +1,39 @@
+{
+  "scenario": "zap_dissolve_initialize_elements_happy",
+  "port": "zap_dissolve_initialize_elements",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:188 (Q0629 — initializeElements the webgl context + GL config + program). The Rust port zap_dissolve.rs initialize_elements (:900).",
+  "facts": {},
+  "call": {
+    "canvas": 61,
+    "gl": 31,
+    "inner_width": 200,
+    "inner_height": 100,
+    "canvas_width": 100,
+    "canvas_height": 100,
+    "read_width": 200,
+    "read_height": 100,
+    "vert": "VERT_SRC",
+    "frag": "FRAG_SRC",
+    "program_result": 43
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "root_get_element_by_id:zen-zap-dissolve-canvas",
+      "get_context_webgl:61:webgl:alpha:true,antialias:true,premultipliedAlpha:false",
+      "set_webgl_context:31",
+      "set_width:61:200",
+      "set_height:61:100",
+      "viewport:31:0:0:200:100",
+      "enable_blend:31",
+      "blend_func:31",
+      "clear_color:31:0:0:0:0",
+      "canvas_width_read:61",
+      "canvas_height_read:61",
+      "viewport:31:0:0:200:100",
+      "create_program:31:VERT_SRC:FRAG_SRC",
+      "set_program:43"
+    ]
+  }
+}

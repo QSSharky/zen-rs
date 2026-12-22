@@ -1,0 +1,21 @@
+{
+  "scenario": "zap_dissolve_reset_for_next_run_minimal",
+  "port": "zap_dissolve_reset_for_next_run",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:567 (Q0644 — resetForNextRun the GL-cleanup twin). The Rust port zap_dissolve.rs reset_for_next_run (:668).",
+  "facts": {},
+  "call": {
+    "webgl": null,
+    "texture": null,
+    "buffer": null,
+    "raf_id": null,
+    "on_complete": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_has_triggered:false",
+      "set_animation_start_time:-1"
+    ]
+  }
+}

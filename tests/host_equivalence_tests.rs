@@ -749,14 +749,22 @@ fn recorded_traces_all_match() {
     // picker-HANDLER slice x9 oracle legs — recalculate_dots Q2503 x2
     // + handle_panel_open Q2510 + handle_panel_close Q2509 x4 +
     // open_theme_picker_for_workspace Q2506 x2 — the ActionRecorder
-    // sequences + the fake-timer + the P5/P7/P10 quirk witnesses).
-    // Every scenario MATCHES the pinned observable — a divergence
-    // class would mean the wiring drifted from the port semantics.
+    // sequences + the fake-timer + the P5/P7/P10 quirk witnesses;
+    // INTEGRATION-112: the zap-dissolve slice x95 oracle legs — the
+    // GLSL math octet (mix1/hash-trio/toNDC/particlePixelPos/
+    // rotate2D/animatedPosition) + the setUniform1f/getElementById
+    // pair + the compileShader/requestDraw/initialize/getImageData/
+    // resize/draw/resetForNextRun/tearDown/initializeElements/
+    // createProgram/dissolve/bindParameters chain — the rAF host
+    // model + the unit-carrier call-order counters + the libm
+    // host-divergence RECORD (the glibc/Rust pins). Every scenario
+    // MATCHES the pinned observable — a divergence class would mean
+    // the wiring drifted from the port semantics.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1914,
-        "the recorded slice covers one thousand nine hundred fourteen scenarios"
+        2009,
+        "the recorded slice covers two thousand nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -779,7 +787,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1914; divergence 0; unsupported 0; total 1914"),
+        report.contains("summary: match 2009; divergence 0; unsupported 0; total 2009"),
         "the summary counts: {report}"
     );
     for spec in &specs {

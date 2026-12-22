@@ -1,0 +1,16 @@
+{
+  "scenario": "zap_dissolve_hash3_half_offset",
+  "port": "zap_dissolve_hash3",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:49 (Q0621 — the GLSL hash3 with the offset-shifted dot vector). The Rust port zap_dissolve.rs hash3 (:34).",
+  "facts": {},
+  "call": {
+    "px": 0.5,
+    "py": 0.5,
+    "offset": 2.5
+  },
+  "expected": {
+    "result": 0.18449980018340284,
+    "legs": []
+  }
+}

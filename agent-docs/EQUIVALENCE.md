@@ -4048,6 +4048,107 @@ NaN-координаты, on_share_pressed NaN-elapsed (jsMax
 («nan»/«inf»/«-inf») едут в call-facts — конвенция
 f64_from_call.
 
+## Срез 85 (INTEGRATION-112): zap-кластер слайс 1 — семья zap-dissolve (Q0623 mix1 + Q0619 hash1 + Q0620 hash2 + Q0621 hash3 + Q0622 toNDC + Q0624 particlePixelPos + Q0625 rotate2D + Q0626 animatedPosition + Q0637 setUniform1f + Q0641 getElementById + Q0632 compileShader + Q0636 requestDraw + Q0628 initialize + Q0633 getImageData + Q0630 resizeCanvasToClientSize + Q0638 draw + Q0644 resetForNextRun + Q0645 tearDown + Q0629 initializeElements + Q0631 createProgram + Q0639 dissolve + Q0635 bindParameters)
+
+Первый слайс zap-кластера (решение скаута b112): zap-dissolve —
+единственный слайс, где единицы совпадают (22 Q-записи = 22
+Rust-порта; слияний ноль). ОДИН JS-источник
+ZenZapDissolve.sys.mjs (636 строк) + ОДИН Rust-файл
+zap_dissolve.rs (1454 строк); пропуски Q0627 main / Q0634
+loadTexture / Q0640 content / Q0642 markup / Q0643 fragment —
+ВСЕ NOT_STARTED (слой 5, не трогать). Ячеек — девяносто пять:
+тридцать девять чистых + пятьдесят шесть шовных + шесть
+untraceable-самопроверок.
+
+Чистый домен (39 ячеек): mix1 x6 (типичный, t0, t1,
+отрицательный t, за t, float-пыль); hash1 x4 (ноль, единица,
+отрицательный, pi); hash2 x4 (origin, x-ось, y-ось,
+отрицательный); hash3 x4 (zero/half/negative offset +
+согласие с hash2); toNDC x5 (типичный, top-left,
+отрицательный, overflow, float); particlePixelPos x6
+(типичный, cols-кламп, zero-index, дробный index, дробные
+cols, отрицательный index); rotate2D x5 (ноль, pi_half, pi,
+отрицательный, большой); animatedPosition x5 (t0, t1, mid,
+zero-seed, float).
+
+Шовный домен (56 ячеек): setUniform1f x3 (типичный,
+отрицательный ноль, nan-маркер); getElementById x4 (типичный,
+none, zero-ответ, пустой id); compileShader x3 (success
+vertex/fragment, compile-failure); requestDraw x2 (типичный,
+handle-flow); initialize x3 (guard, полный путь, fragment
+forward); getImageData x3 (типичный, малые размеры, zero
+размеры); resizeCanvasToClientSize x4 (width/height
+mismatch, silent, no webgl); draw x6 (первый кадр, elapsed,
+over duration, граница, negative start, nan elapsed);
+resetForNextRun x4 (полный, no gl, минимальный, partial);
+tearDown x5 (полный, no gl no window, lose ctx none, remove
+throws, no content); initializeElements x4 (happy mismatch,
+silent match, no webgl, program null); createProgram x5
+(happy, v fail, f fail, both fail, link fail); dissolve x6
+(guard not init, guard triggered, guard no element, zero
+size, полный путь, negative dimension); bindParameters x4
+(типичный, existing buffer, fractional, zero dimension).
+
+Не-трассируемые классы (шесть самопроверок пробы, НЕ трассы
+— формат трассы не несёт NaN/Infinity/panic — прецедент
+json_f64): toNDC zero-viewport (Infinity-отношение),
+animatedPosition zero-viewport (non-finite-цепочка),
+getImageData null-element THROW, initializeElements
+null-element THROW, dissolve null-canvas THROW, rotate2D
+Infinity-angle (sin/cos Inf = NaN). Классы едут
+самопроверками пробы + доками как записанные квирки.
+
+Квирки, ЗАПИСАННЫЕ (не починены): draw read-after-write
+(первый кадр elapsed ВСЕГДА 0 — guard пишет time, потом
+читает); draw STRICT-равно -1 guard (-0.999 НЕ срабатывает;
+NaN === -1 — false); elapsed == duration — STRICT-больше
+false — continue; NaN elapsed — continue (uniform_1f:NaN
+нога traceable через маркер); createProgram LEAK (успешный
+шейдер НЕ удаляется на abort-пути); «initializiation» TYPO
+VERBATIM; link-failure ВСЁ ЕЁ возвращает program; detach x2 +
+delete x2 ПОСЛЕ link, ДО status-check; dissolve LATCH ДО
+zero-check (ветка нулевого размера тоже латчит — повторный
+dissolve уже НЕ пройдёт guard); negative dimension проходит
+STRICT-ноль guard; particlePixelPos cols < 1 кламп в 1;
+bindParameters floor-quirk (3.7 → 3, 2.2 → 2); rotate2D
+mat2 COLUMN-MAJOR (m10 = -s; знак -0 при angle 0 — пин P2b;
+RESULT-позиция сходится к 0 через json_f64 — JS
+JSON.stringify(-0) = «0»; LEG-позиция держит знак — записано
+НЕ починено); hash3 offset меняет ВЕКТОРА (12.9898 + offset,
+78.233 - offset); getImageData/initializeElements/dissolve
+null-element THROW (expect-контракт — untraceable);
+initializeElements write-BEFORE-guard (null result пишется
+ТОЖЕ); tearDown EMPTY catch (Err глотается молча) +
+UNCONDITIONAL rafId/content null-writes; resetForNextRun и
+tearDown асимметрии (clear только у reset; program/loseContext
+только у tearDown).
+
+Host-дивергенция libm (ЗАПИСАНА, не починена): Node-проба
+Math.sin (V8 fdlibm) и Rust f64::sin (glibc) расходятся на
+1-2 ulp на НЕКОТОРЫХ входах (сверено бит-в-бит: glibc ==
+python math.sin на всех пяти триг-портах; дивергенция —
+NODE-сторона libm). Трассы ПИНЯТ glibc/Rust-значения
+(артефактная сторона — python-зеркало); Node-свидетель —
+структурный кросс-чек (ноги обязаны сходиться — дельта ног
+была бы реальным багом, никогда не libm-классом).
+Ячейка-свидетель: zap_dissolve_hash3_negative_offset — node
+0.7660027661695494 против rust 0.7660027661768254 (дельта
+~7e-12).
+
+Конвенции wire-фазы: хост-модель rAF (wire-закрытие
+request_animation_frame логирует «request_animation_frame» и
+НЕМЕДЛЕННО исполняет box с фиксированным RAF_T = 123 — нога
+«draw_callback:123» свидетельствует passthrough); unit-карьер
+(Shader/UniformLocation — unit-структуры; attach/detach/
+delete-ноги несут номера вызова
+«attach_shader:1/2», «delete_shader:N»; get_compile_status
+отвечает fixture-значениями по порядку: vertex ПЕРВЫЙ,
+fragment ВТОРОЙ); compose-порты несут НОЛИ внутренних ног от
+compose-шовов (draw/dissolve — setUniform1f плюс requestDraw
+forwards; initializeElements — resize плюс getElementById
+forwards; createProgram — compileShader double-forward —
+прецедент композиции в рамках семьи).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -5964,5 +6065,100 @@ f64_from_call.
 | zen_library_toggle_customizing_no_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
+| zap_dissolve_animated_position_float | zap_dissolve_animated_position | hand-fixture | match |
+| zap_dissolve_animated_position_mid | zap_dissolve_animated_position | hand-fixture | match |
+| zap_dissolve_animated_position_t0 | zap_dissolve_animated_position | hand-fixture | match |
+| zap_dissolve_animated_position_t1 | zap_dissolve_animated_position | hand-fixture | match |
+| zap_dissolve_animated_position_zero_seed | zap_dissolve_animated_position | hand-fixture | match |
+| zap_dissolve_bind_parameters_existing_buffer | zap_dissolve_bind_parameters | hand-fixture | match |
+| zap_dissolve_bind_parameters_fractional | zap_dissolve_bind_parameters | hand-fixture | match |
+| zap_dissolve_bind_parameters_typical | zap_dissolve_bind_parameters | hand-fixture | match |
+| zap_dissolve_bind_parameters_zero_dimension | zap_dissolve_bind_parameters | hand-fixture | match |
+| zap_dissolve_compile_shader_failure | zap_dissolve_compile_shader | hand-fixture | match |
+| zap_dissolve_compile_shader_success_fragment | zap_dissolve_compile_shader | hand-fixture | match |
+| zap_dissolve_compile_shader_success_vertex | zap_dissolve_compile_shader | hand-fixture | match |
+| zap_dissolve_create_program_both_fail | zap_dissolve_create_program | hand-fixture | match |
+| zap_dissolve_create_program_f_fail | zap_dissolve_create_program | hand-fixture | match |
+| zap_dissolve_create_program_happy | zap_dissolve_create_program | hand-fixture | match |
+| zap_dissolve_create_program_link_fail | zap_dissolve_create_program | hand-fixture | match |
+| zap_dissolve_create_program_v_fail | zap_dissolve_create_program | hand-fixture | match |
+| zap_dissolve_dissolve_guard_no_element | zap_dissolve_dissolve | hand-fixture | match |
+| zap_dissolve_dissolve_guard_not_init | zap_dissolve_dissolve | hand-fixture | match |
+| zap_dissolve_dissolve_guard_triggered | zap_dissolve_dissolve | hand-fixture | match |
+| zap_dissolve_dissolve_happy | zap_dissolve_dissolve | hand-fixture | match |
+| zap_dissolve_dissolve_negative_dimension | zap_dissolve_dissolve | hand-fixture | match |
+| zap_dissolve_dissolve_zero_size | zap_dissolve_dissolve | hand-fixture | match |
+| zap_dissolve_draw_boundary | zap_dissolve_draw | hand-fixture | match |
+| zap_dissolve_draw_elapsed | zap_dissolve_draw | hand-fixture | match |
+| zap_dissolve_draw_first_frame | zap_dissolve_draw | hand-fixture | match |
+| zap_dissolve_draw_nan_elapsed | zap_dissolve_draw | hand-fixture | match |
+| zap_dissolve_draw_negative_start | zap_dissolve_draw | hand-fixture | match |
+| zap_dissolve_draw_over_duration | zap_dissolve_draw | hand-fixture | match |
+| zap_dissolve_get_element_by_id_empty | zap_dissolve_get_element_by_id | hand-fixture | match |
+| zap_dissolve_get_element_by_id_none | zap_dissolve_get_element_by_id | hand-fixture | match |
+| zap_dissolve_get_element_by_id_typical | zap_dissolve_get_element_by_id | hand-fixture | match |
+| zap_dissolve_get_element_by_id_zero | zap_dissolve_get_element_by_id | hand-fixture | match |
+| zap_dissolve_get_image_data_small | zap_dissolve_get_image_data | hand-fixture | match |
+| zap_dissolve_get_image_data_typical | zap_dissolve_get_image_data | hand-fixture | match |
+| zap_dissolve_get_image_data_zero_dims | zap_dissolve_get_image_data | hand-fixture | match |
+| zap_dissolve_hash1_negative | zap_dissolve_hash1 | hand-fixture | match |
+| zap_dissolve_hash1_one | zap_dissolve_hash1 | hand-fixture | match |
+| zap_dissolve_hash1_pi | zap_dissolve_hash1 | hand-fixture | match |
+| zap_dissolve_hash1_zero | zap_dissolve_hash1 | hand-fixture | match |
+| zap_dissolve_hash2_negative | zap_dissolve_hash2 | hand-fixture | match |
+| zap_dissolve_hash2_origin | zap_dissolve_hash2 | hand-fixture | match |
+| zap_dissolve_hash2_x_axis | zap_dissolve_hash2 | hand-fixture | match |
+| zap_dissolve_hash2_y_axis | zap_dissolve_hash2 | hand-fixture | match |
+| zap_dissolve_hash3_half_offset | zap_dissolve_hash3 | hand-fixture | match |
+| zap_dissolve_hash3_hash2_agreement | zap_dissolve_hash3 | hand-fixture | match |
+| zap_dissolve_hash3_negative_offset | zap_dissolve_hash3 | hand-fixture | match |
+| zap_dissolve_hash3_zero_offset | zap_dissolve_hash3 | hand-fixture | match |
+| zap_dissolve_initialize_elements_happy | zap_dissolve_initialize_elements | hand-fixture | match |
+| zap_dissolve_initialize_elements_no_webgl | zap_dissolve_initialize_elements | hand-fixture | match |
+| zap_dissolve_initialize_elements_program_null | zap_dissolve_initialize_elements | hand-fixture | match |
+| zap_dissolve_initialize_elements_silent_match | zap_dissolve_initialize_elements | hand-fixture | match |
+| zap_dissolve_initialize_fragment_forward | zap_dissolve_initialize | hand-fixture | match |
+| zap_dissolve_initialize_guard | zap_dissolve_initialize | hand-fixture | match |
+| zap_dissolve_initialize_happy | zap_dissolve_initialize | hand-fixture | match |
+| zap_dissolve_mix1_float_dust | zap_dissolve_mix1 | hand-fixture | match |
+| zap_dissolve_mix1_negative_t | zap_dissolve_mix1 | hand-fixture | match |
+| zap_dissolve_mix1_over_t | zap_dissolve_mix1 | hand-fixture | match |
+| zap_dissolve_mix1_t0 | zap_dissolve_mix1 | hand-fixture | match |
+| zap_dissolve_mix1_t1 | zap_dissolve_mix1 | hand-fixture | match |
+| zap_dissolve_mix1_typical | zap_dissolve_mix1 | hand-fixture | match |
+| zap_dissolve_particle_pixel_pos_cols_clamp | zap_dissolve_particle_pixel_pos | hand-fixture | match |
+| zap_dissolve_particle_pixel_pos_fractional_cols | zap_dissolve_particle_pixel_pos | hand-fixture | match |
+| zap_dissolve_particle_pixel_pos_fractional_index | zap_dissolve_particle_pixel_pos | hand-fixture | match |
+| zap_dissolve_particle_pixel_pos_index_zero | zap_dissolve_particle_pixel_pos | hand-fixture | match |
+| zap_dissolve_particle_pixel_pos_negative_index | zap_dissolve_particle_pixel_pos | hand-fixture | match |
+| zap_dissolve_particle_pixel_pos_typical | zap_dissolve_particle_pixel_pos | hand-fixture | match |
+| zap_dissolve_request_draw_handle_flow | zap_dissolve_request_draw | hand-fixture | match |
+| zap_dissolve_request_draw_typical | zap_dissolve_request_draw | hand-fixture | match |
+| zap_dissolve_reset_for_next_run_full | zap_dissolve_reset_for_next_run | hand-fixture | match |
+| zap_dissolve_reset_for_next_run_minimal | zap_dissolve_reset_for_next_run | hand-fixture | match |
+| zap_dissolve_reset_for_next_run_no_gl | zap_dissolve_reset_for_next_run | hand-fixture | match |
+| zap_dissolve_reset_for_next_run_partial | zap_dissolve_reset_for_next_run | hand-fixture | match |
+| zap_dissolve_resize_height_mismatch | zap_dissolve_resize_canvas_to_client_size | hand-fixture | match |
+| zap_dissolve_resize_no_webgl | zap_dissolve_resize_canvas_to_client_size | hand-fixture | match |
+| zap_dissolve_resize_silent | zap_dissolve_resize_canvas_to_client_size | hand-fixture | match |
+| zap_dissolve_resize_width_mismatch | zap_dissolve_resize_canvas_to_client_size | hand-fixture | match |
+| zap_dissolve_rotate2_d_large | zap_dissolve_rotate2_d | hand-fixture | match |
+| zap_dissolve_rotate2_d_negative | zap_dissolve_rotate2_d | hand-fixture | match |
+| zap_dissolve_rotate2_d_pi | zap_dissolve_rotate2_d | hand-fixture | match |
+| zap_dissolve_rotate2_d_pi_half | zap_dissolve_rotate2_d | hand-fixture | match |
+| zap_dissolve_rotate2_d_zero | zap_dissolve_rotate2_d | hand-fixture | match |
+| zap_dissolve_set_uniform1f_nan | zap_dissolve_set_uniform1f | hand-fixture | match |
+| zap_dissolve_set_uniform1f_typical | zap_dissolve_set_uniform1f | hand-fixture | match |
+| zap_dissolve_set_uniform1f_zero | zap_dissolve_set_uniform1f | hand-fixture | match |
+| zap_dissolve_tear_down_full | zap_dissolve_tear_down | hand-fixture | match |
+| zap_dissolve_tear_down_lose_none | zap_dissolve_tear_down | hand-fixture | match |
+| zap_dissolve_tear_down_no_content | zap_dissolve_tear_down | hand-fixture | match |
+| zap_dissolve_tear_down_no_gl_no_window | zap_dissolve_tear_down | hand-fixture | match |
+| zap_dissolve_tear_down_remove_throws | zap_dissolve_tear_down | hand-fixture | match |
+| zap_dissolve_to_ndc_float | zap_dissolve_to_ndc | hand-fixture | match |
+| zap_dissolve_to_ndc_negative | zap_dissolve_to_ndc | hand-fixture | match |
+| zap_dissolve_to_ndc_overflow | zap_dissolve_to_ndc | hand-fixture | match |
+| zap_dissolve_to_ndc_top_left | zap_dissolve_to_ndc | hand-fixture | match |
+| zap_dissolve_to_ndc_typical | zap_dissolve_to_ndc | hand-fixture | match |
 
-summary: match 1914; divergence 0; unsupported 0; total 1914
+summary: match 2009; divergence 0; unsupported 0; total 2009

@@ -1,0 +1,21 @@
+{
+  "scenario": "zap_dissolve_particle_pixel_pos_negative_index",
+  "port": "zap_dissolve_particle_pixel_pos",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:64 (Q0624 — the GLSL particlePixelPos grid layout (the cols clamp)). The Rust port zap_dissolve.rs particle_pixel_pos (:152).",
+  "facts": {},
+  "call": {
+    "index": -1,
+    "texture_width": 100,
+    "particle_size": 10,
+    "texture_left": 0,
+    "texture_top": 0
+  },
+  "expected": {
+    "result": {
+      "x": 95,
+      "y": -5
+    },
+    "legs": []
+  }
+}

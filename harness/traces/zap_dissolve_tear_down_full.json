@@ -1,0 +1,36 @@
+{
+  "scenario": "zap_dissolve_tear_down_full",
+  "port": "zap_dissolve_tear_down",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:599 (Q0645 — tearDown the GL-cleanup twin (program + loseContext)). The Rust port zap_dissolve.rs tear_down (:755).",
+  "facts": {},
+  "call": {
+    "webgl": 31,
+    "texture": 41,
+    "buffer": 42,
+    "program": 43,
+    "window": 81,
+    "raf_id": 51,
+    "content": 91,
+    "doc": 11,
+    "lose_ctx": 92
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "delete_texture:31:41",
+      "set_texture_null",
+      "delete_buffer:31:42",
+      "set_buffer_null",
+      "delete_program:31:43",
+      "set_program_null",
+      "get_extension:31:WEBGL_lose_context",
+      "lose_context:92",
+      "cancel_animation_frame:81:51",
+      "set_raf_id_null",
+      "remove_anonymous_content:11:91",
+      "set_content_null",
+      "set_initialized:false"
+    ]
+  }
+}

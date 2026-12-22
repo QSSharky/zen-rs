@@ -1,0 +1,22 @@
+{
+  "scenario": "zap_dissolve_resize_no_webgl",
+  "port": "zap_dissolve_resize_canvas_to_client_size",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:219 (Q0630 — resizeCanvasToClientSize the strict-!== disjunction). The Rust port zap_dissolve.rs resize_canvas_to_client_size (:523).",
+  "facts": {},
+  "call": {
+    "canvas": 61,
+    "inner_width": 200,
+    "inner_height": 100,
+    "canvas_width": 100,
+    "canvas_height": 100,
+    "webgl": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "set_width:61:200",
+      "set_height:61:100"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "zap_dissolve_request_draw_handle_flow",
+  "port": "zap_dissolve_request_draw",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:441 (Q0636 — requestDraw the animation-frame scheduler). The Rust port zap_dissolve.rs request_draw (:375).",
+  "facts": {},
+  "call": {
+    "handle": 77
+  },
+  "expected": {
+    "result": 77,
+    "legs": [
+      "request_animation_frame",
+      "draw_callback:123"
+    ]
+  }
+}

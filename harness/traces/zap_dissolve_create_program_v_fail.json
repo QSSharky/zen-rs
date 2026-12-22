@@ -1,0 +1,36 @@
+{
+  "scenario": "zap_dissolve_create_program_v_fail",
+  "port": "zap_dissolve_create_program",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:242 (Q0631 — createProgram the two-shader compile + link). The Rust port zap_dissolve.rs create_program (:1050).",
+  "facts": {},
+  "call": {
+    "vertex_shader_type": 35040,
+    "fragment_shader_type": 35041,
+    "vert_content": "VERT_SRC",
+    "frag_content": "FRAG_SRC",
+    "vertex_compile_status": false,
+    "fragment_compile_status": true,
+    "link_status": true,
+    "program": 43,
+    "info_log": "V error",
+    "program_info_log": ""
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "create_shader:35040",
+      "shader_source:VERT_SRC",
+      "compile",
+      "get_compile_status",
+      "get_info_log",
+      "console_error:Shader compilation failure::V error",
+      "delete_shader:1",
+      "create_shader:35041",
+      "shader_source:FRAG_SRC",
+      "compile",
+      "get_compile_status",
+      "console_error_msg:Program creation aborted: One or more shaders failed to compile."
+    ]
+  }
+}

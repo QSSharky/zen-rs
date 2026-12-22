@@ -1,0 +1,32 @@
+{
+  "scenario": "zap_dissolve_dissolve_guard_no_element",
+  "port": "zap_dissolve_dissolve",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:488 (Q0639 — dissolve the one-shot lifecycle trigger). The Rust port zap_dissolve.rs dissolve (:1188).",
+  "facts": {},
+  "call": {
+    "initialized": true,
+    "has_triggered": false,
+    "element": null,
+    "rect": [
+      10,
+      20,
+      300,
+      150
+    ],
+    "capture": 112,
+    "canvas": 61,
+    "ctx": 63,
+    "inner_width": 200,
+    "inner_height": 100,
+    "canvas_width": 100,
+    "canvas_height": 100,
+    "webgl": 31,
+    "scroll_x": 5,
+    "scroll_y": 7
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

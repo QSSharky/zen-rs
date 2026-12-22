@@ -1,0 +1,15 @@
+{
+  "scenario": "zap_dissolve_hash2_origin",
+  "port": "zap_dissolve_hash2",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:48 (Q0620 — the GLSL hash2 fract(sin(dot) * 43758.5453123)). The Rust port zap_dissolve.rs hash2 (:25).",
+  "facts": {},
+  "call": {
+    "px": 0,
+    "py": 0
+  },
+  "expected": {
+    "result": 0,
+    "legs": []
+  }
+}

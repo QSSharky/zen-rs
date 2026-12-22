@@ -1,0 +1,17 @@
+{
+  "scenario": "zap_dissolve_get_element_by_id_zero",
+  "port": "zap_dissolve_get_element_by_id",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/ZenZapDissolve.sys.mjs:538 (Q0641 — getElementById the content-root element lookup). The Rust port zap_dissolve.rs get_element_by_id (:282).",
+  "facts": {},
+  "call": {
+    "id": "some-id",
+    "answer": 0
+  },
+  "expected": {
+    "result": 0,
+    "legs": [
+      "root_get_element_by_id:some-id"
+    ]
+  }
+}
