@@ -1,0 +1,18 @@
+{
+  "scenario": "sync_model_note_applied_no_kind",
+  "port": "sync_model_note_applied",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:924-937 (Q2981 — noteApplied: VOID port; the falsy cleartext -> the uploaded delete (the tombstone path; the JS !cleartext falsy check vs the Rust is_none() — the non-object falsy values diverge, the type-domain edge is EXCLUDED from the cells, RECORDED); the Some cleartext -> record_digest(kind, data) — the missing kind: unwrap_or('tab') on the Rust side vs undefined into the digest on the JS side (the digest INPUTS diverge but the mutation is unobservable, RECORDED); the applied_stamp insert + syncLog + saveSoon (a silent no-op on the bad path — RECORDED); the zero-leg Null form",
+  "facts": {},
+  "call": {
+    "id": "builtin-1",
+    "cleartext": {
+      "data": {
+        "guid": "builtin-1"
+      }
+    }
+  },
+  "expected": {
+    "result": null
+  }
+}

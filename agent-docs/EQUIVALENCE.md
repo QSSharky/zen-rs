@@ -3043,6 +3043,65 @@ read-only.
 DONE-портов замкнуты; остаток 34 — материал следующих
 слайсов.
 
+## Срез 71 (INTEGRATION-97): семья ZenSpacesSync слайс 6 — трекинг-кластер ZenSpacesSyncModel (Q2978 computeChangedIDs + Q2979 hasPendingChanges + Q2980 markUploaded + Q2981 noteApplied)
+
+Шестой слайс семьи ZenSpacesSync: ДВА diff-порта
+(compute_changed_ids / has_pending_changes) + ДВА void-порта
+(mark_uploaded / note_applied). ЯЧЕЙКИ — семь (2 diff + 3
+note), ВСЕ zero-leg форма; Q2980 markUploaded ИСКЛЮЧЁН —
+дедлок Rust-стороны (записан ниже, НЕ починен — библиотека
+заморожена). Конвенция раннего выхода на mock-sidebar:
+#sidebarReady (spaces пуста — Default; зеркало порта
+is_sidebar_ready = !spaces.is_empty()) — compute_changed_ids
+всегда пустая карта, has_pending_changes всегда false;
+diff-путь недостижим (проба бросает исключение при
+достижении). Void-порт note_applied: мутации data.uploaded /
+applied_stamp + save_data (тихий no-op на плохом пути) —
+мутация НЕнаблюдаема через pub-чтения (ВСЕ читатели uploaded
+и applied_stamp early-return'ят на !sidebar_ready — записано).
+
+ДИВЕРГЕНЦИЯ Q2980 markUploaded (ЗАПИСАНА, ячейки исключены):
+порт ВИСНЕТ — mark_uploaded удерживает лок data (model.rs
+:500) через digest_all, а projection-путь (project_containers
+:619 get_data) повторно берёт тот же лок; std Mutex
+нереентерабелен — второй лок того же потока висит на futex
+вечно. JS-оригинал однопоточен — аналога нет (:896-913
+ZenSpacesSync.sys.mjs). Диагностика зависшего прогона: wchan
+потока — futex_do_wait при нулевом CPU; процесс снят, три
+ячейки mark удалены, wire удалён вместе с записью-комментарием
+в sync.rs. Библиотека — канон, правка запрещена (заморозка).
+
+Записаны квирки (НЕ починены): float-секунды Date.now() / 1000
+против Rust u64 (now as u64) — недостижимы (ранний выход);
+falsy-проверка JS !cleartext против Rust is_none() —
+falsy-значения не-объектных типов расходятся (type-domain
+край — исключён из ячеек); отсутствующий kind — unwrap_or("tab")
+на Rust-стороне против undefined в digest на JS-стороне
+(входы digest расходятся, мутация ненаблюдаема); syncLog
+под гейтом syncDebug — выключен в standalone-контексте.
+
+Семь ячеек (2 diff + 3 note); бин 1356->1363. Целевой прогон:
+ПЕРВЫЙ прогон завис (оба теста — каждая нить упёрлась в wire
+mark_uploaded; часы при нулевом CPU) — диагноз по wchan,
+исключение Q2980; ВТОРОЙ прогон упал паникой (note-wire
+копировал injection identities с mark-wire — порт identities
+не потребляет, трасса ключ не несёт) — injection убрана;
+ТРЕТИЙ прогон чист: 1363/1363 match (2/2).
+Quick-гейт поймал compile-дефект патча (E0308: mark_uploaded
+берёт Vec по значению — патч передал заимствование; счётчик
+check не проверял exit-код, спас clippy-summary: 110 != 192) —
+правка. Дивергенций в ячейках ноль (дисциплина b49); одна
+дивергенция класса «порт висит» записана (Q2980). JS-тела
+сверены с оригиналом (диапазоны :820-822 / :829-863 /
+:865-888 / :896-913 / :924-937 + recordDigest :135-143;
+оракул read-only). Свидетели пробы b97 (JS-сторона 10/10 —
+digest не сравним, мутация ненаблюдаема; каждый expected
+пересобран независимым python-кодом генератора) несутся в
+js_origin своих трасс; запись — hand-fixture. Покрытие
+семьи: 24 из 55 DONE-портов замкнуты ячейками; Q2980 записан
+и исключён (дедлок библиотеки); остаток 30 — материал
+следующих слайсов.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -4177,6 +4236,8 @@ DONE-портов замкнуты; остаток 34 — материал сл�
 | sync_model_canonical_json_integer_like_keys | sync_model_canonical_json | hand-fixture | match |
 | sync_model_canonical_json_nested | sync_model_canonical_json | hand-fixture | match |
 | sync_model_canonical_json_sorted_keys | sync_model_canonical_json | hand-fixture | match |
+| sync_model_compute_changed_ids_empty | sync_model_compute_changed_ids | hand-fixture | match |
+| sync_model_compute_changed_ids_with_identities | sync_model_compute_changed_ids | hand-fixture | match |
 | sync_model_context_id_for_guid_bad_suffix | sync_model_context_id_for_guid | hand-fixture | match |
 | sync_model_context_id_for_guid_builtin_five | sync_model_context_id_for_guid | hand-fixture | match |
 | sync_model_context_id_for_guid_builtin_four | sync_model_context_id_for_guid | hand-fixture | match |
@@ -4213,6 +4274,8 @@ DONE-портов замкнуты; остаток 34 — материал сл�
 | sync_model_guid_for_context_id_four_create_builtin | sync_model_guid_for_context_id | hand-fixture | match |
 | sync_model_guid_for_context_id_one_builtin | sync_model_guid_for_context_id | hand-fixture | match |
 | sync_model_guid_for_context_id_zero_id | sync_model_guid_for_context_id | hand-fixture | match |
+| sync_model_has_pending_changes_empty | sync_model_has_pending_changes | hand-fixture | match |
+| sync_model_has_pending_changes_with_identities | sync_model_has_pending_changes | hand-fixture | match |
 | sync_model_is_syncable_tab_essential | sync_model_is_syncable_tab | hand-fixture | match |
 | sync_model_is_syncable_tab_material_gate | sync_model_is_syncable_tab | hand-fixture | match |
 | sync_model_is_syncable_tab_normal_tabs_flag | sync_model_is_syncable_tab | hand-fixture | match |
@@ -4230,6 +4293,9 @@ DONE-портов замкнуты; остаток 34 — материал сл�
 | sync_model_item_exists_empty_false | sync_model_item_exists | hand-fixture | match |
 | sync_model_item_exists_non_guid_false | sync_model_item_exists | hand-fixture | match |
 | sync_model_item_exists_present_true | sync_model_item_exists | hand-fixture | match |
+| sync_model_note_applied_no_kind | sync_model_note_applied | hand-fixture | match |
+| sync_model_note_applied_tombstone | sync_model_note_applied | hand-fixture | match |
+| sync_model_note_applied_with_kind | sync_model_note_applied | hand-fixture | match |
 | sync_model_project_record_absent_null | sync_model_project_record | hand-fixture | match |
 | sync_model_project_record_empty_name_null | sync_model_project_record | hand-fixture | match |
 | sync_model_project_record_falsy_icon_color | sync_model_project_record | hand-fixture | match |
@@ -4402,4 +4468,4 @@ DONE-портов замкнуты; остаток 34 — материал сл�
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
 
-summary: match 1356; divergence 0; unsupported 0; total 1356
+summary: match 1363; divergence 0; unsupported 0; total 1363

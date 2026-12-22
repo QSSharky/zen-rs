@@ -631,6 +631,22 @@ fn recorded_traces_all_match() {
     // avoided (RECORDED); the expected side is verified
     // against the ZenSpacesSyncModel.sys.mjs bodies
     // and the port mirrors) +
+    // the INTEGRATION-97
+    // sync fixture x7 — the sixth slice of the ZenSpacesSync
+    // family (the tracking cluster MINUS the DEADLOCKING
+    // markUploaded Q2980 — the port hangs: the data lock is
+    // held across digest_all which re-locks it in
+    // project_containers (the std Mutex is not reentrant;
+    // the JS original is single-threaded) — RECORDED, the
+    // cells EXCLUDED, the wire removed; computeChangedIDs
+    // Q2978 + hasPendingChanges Q2979 — the EARLY RETURN on
+    // the mock sidebar ({} / false); noteApplied Q2981 —
+    // VOID port, the mutation of data.uploaded unobservable
+    // through the pub reads — all zero-leg form; the
+    // float-vs-u64 and falsy-vs-none quirks RECORDED; the
+    // expected side is verified against the
+    // ZenSpacesSyncModel.sys.mjs bodies
+    // and the port mirrors) +
     // the oracle
     // ninety-eight (INTEGRATION-26: style_cleanup Q1202 +
     // can_drop_element Q1144 x5 legs; INTEGRATION-28:
@@ -654,8 +670,8 @@ fn recorded_traces_all_match() {
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        1356,
-        "the recorded slice covers one thousand three hundred fifty-six scenarios"
+        1363,
+        "the recorded slice covers one thousand three hundred sixty-three scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -678,7 +694,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 1356; divergence 0; unsupported 0; total 1356"),
+        report.contains("summary: match 1363; divergence 0; unsupported 0; total 1363"),
         "the summary counts: {report}"
     );
     for spec in &specs {

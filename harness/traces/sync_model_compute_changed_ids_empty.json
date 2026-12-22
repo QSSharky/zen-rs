@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_model_compute_changed_ids_empty",
+  "port": "sync_model_compute_changed_ids",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:829-863 (Q2978 — computeChangedIDs: the EARLY RETURN on the MOCK sidebar (#sidebarReady :820-822 — spaces empty, the empty Default; the port mirror is_sidebar_ready :434 — !spaces.is_empty()) — the result map is ALWAYS empty in the mock domain; the diff path is unreachable (the probe throws if reached); the quirk RECORDED: Date.now() / 1000 float seconds on the JS side vs u64 seconds on the Rust side (:837 / :457); the syncDebug-gated syncLog (:853-861) is OFF in the standalone context (RECORDED); the result map",
+  "facts": {},
+  "call": {
+    "identities": []
+  },
+  "expected": {
+    "result": {}
+  }
+}

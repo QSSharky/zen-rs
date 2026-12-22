@@ -612,3 +612,101 @@ pub(in crate::host::equivalence) fn wire_sync_model_forget_container_guid(
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }
+
+/// The Q2978 computeChangedIDs wiring — the EARLY RETURN on
+/// the MOCK sidebar (spaces empty — the empty Default;
+/// is_sidebar_ready false): the result map is ALWAYS empty
+/// in the mock domain; the diff path (the Date.now() / 1000
+/// float vs u64 quirk — RECORDED) is unreachable. PURE
+/// in-cell — the zero-leg form; the empty object.
+pub(in crate::host::equivalence) fn wire_sync_model_compute_changed_ids(
+    spec: &TraceSpec,
+) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the compute_changed_ids trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b97-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let answer = model.compute_changed_ids();
+    let actual = serde_json::to_value(answer).expect("the changes map serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2979 hasPendingChanges wiring — the EARLY RETURN
+/// false on the MOCK sidebar (spaces empty — the empty
+/// Default); the diff path is unreachable. PURE in-cell —
+/// the zero-leg form; the result bool.
+pub(in crate::host::equivalence) fn wire_sync_model_has_pending_changes(
+    spec: &TraceSpec,
+) -> Verdict {
+    let identities: Vec<Identity> = serde_json::from_value(spec.call["identities"].clone())
+        .expect("the has_pending_changes trace carries the identities");
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b97-trace.json");
+    {
+        let mut identities_field = model
+            .contextual_identity_service
+            .identities
+            .lock()
+            .expect("the identities lock is not poisoned");
+        for identity in identities {
+            identities_field.push(identity);
+        }
+    }
+    let answer = model.has_pending_changes();
+    let actual = serde_json::json!(answer);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+// The Q2980 markUploaded divergence RECORD (INTEGRATION-97):
+// the port DEADLOCKS — mark_uploaded holds the data lock
+// (model.rs :500) across digest_all, which re-locks data via
+// project_containers :619 get_data (the std Mutex is not
+// reentrant — the same-thread second lock hangs on the
+// futex); the JS original is single-threaded (no analogue —
+// ZenSpacesSyncModel.sys.mjs :896-913). RECORDED, not fixed
+// (the lib is frozen — the canon); the cells are EXCLUDED
+// (the harness cannot hang); the wire is removed with this
+// record (the divergence is documented in EQUIVALENCE.md,
+// INTEGRATION.md §4 and the journal).
+
+/// The Q2981 noteApplied wiring — VOID port: the falsy
+/// cleartext -> the uploaded delete (the tombstone path;
+/// the JS !cleartext falsy check vs the Rust is_none() —
+/// the non-object falsy values diverge, the type-domain
+/// edge EXCLUDED from the cells, RECORDED); the Some
+/// cleartext -> record_digest(kind, data) (the missing
+/// kind: unwrap_or('tab') on the Rust side vs undefined
+/// into the digest on the JS side — the digest INPUTS
+/// diverge, the mutation unobservable, RECORDED); the
+/// zero-leg Null form.
+pub(in crate::host::equivalence) fn wire_sync_model_note_applied(spec: &TraceSpec) -> Verdict {
+    // The port reads NO contextual identities (model.rs :514-533:
+    // id + cleartext only) — the injection the mark_uploaded
+    // wire needed (the digest over the identities) does not
+    // belong here; the trace carries exactly id + cleartext.
+    let model = ZenSpacesSyncModel::new("/nonexistent/sync-model-b97-trace.json");
+    let id: String = serde_json::from_value(spec.call["id"].clone())
+        .expect("the note_applied trace carries the id");
+    let cleartext: Option<serde_json::Value> =
+        serde_json::from_value(spec.call["cleartext"].clone())
+            .expect("the note_applied trace carries the cleartext");
+    model.note_applied(&id, cleartext);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}

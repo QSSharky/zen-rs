@@ -1,0 +1,13 @@
+{
+  "scenario": "sync_model_has_pending_changes_empty",
+  "port": "sync_model_has_pending_changes",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/sync/ZenSpacesSyncModel.sys.mjs:865-888 (Q2979 — hasPendingChanges: the EARLY RETURN false on the MOCK sidebar (#sidebarReady — spaces empty, the empty Default); the diff path is unreachable (the probe throws if reached); the result bool",
+  "facts": {},
+  "call": {
+    "identities": []
+  },
+  "expected": {
+    "result": false
+  }
+}
