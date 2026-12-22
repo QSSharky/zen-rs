@@ -1,0 +1,20 @@
+{
+  "scenario": "child_ops_temp_show_zapped_element_empty_selector",
+  "port": "child_ops_temp_show_zapped_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:365-373 (Q0681 — tempShowZappedElement: the temporary reveal (the sweep leg is UNCONDITIONAL — it runs EVEN when the push is gated; the dedup — a repeated selector adds NO duplicate; the order sweep BEFORE the push gate; the POST-state COUNT leg)). The Rust port child_ops.rs temp_show_zapped_element (:1236).",
+  "facts": {},
+  "call": {
+    "selector": "",
+    "temp_shown": [
+      ""
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "sweep_set_unhide_attribute:",
+      "zapped_elements_temp_shown:1"
+    ]
+  }
+}

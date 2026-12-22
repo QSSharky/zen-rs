@@ -1,0 +1,17 @@
+{
+  "scenario": "child_ops_send_to_zap_bar_zero_number",
+  "port": "child_ops_send_to_zap_bar",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:415-421 (Q0688 — sendToZapBar: the generic zap-bar sender (the name + data ride VERBATIM — any type; the data flattens to the COMPACT JSON; the try-CATCH destroyed-actor drop is HOST-side — untraceable class)). The Rust port child_ops.rs send_to_zap_bar (:277).",
+  "facts": {},
+  "call": {
+    "name": "ZenBoost:Zero",
+    "data": 0
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "send_async_message:ZenBoost:Zero:0"
+    ]
+  }
+}

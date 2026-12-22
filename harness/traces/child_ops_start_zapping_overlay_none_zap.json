@@ -1,0 +1,20 @@
+{
+  "scenario": "child_ops_start_zapping_overlay_none_zap",
+  "port": "child_ops_start_zapping_overlay",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:282-297 (Q0675 — startZappingOverlay: the zap-overlay starter (the guard is === STATES.ZAP ONLY — picker takes the full path; the mode default zap RESOLVES BEFORE the gate; the gate is STRICT ===; the zap-bar leg fires ONLY on the zap mode)). The Rust port child_ops.rs start_zapping_overlay (:1107).",
+  "facts": {},
+  "call": {
+    "current_state": "none",
+    "mode": "zap"
+  },
+  "expected": {
+    "result": "zap",
+    "legs": [
+      "send_to_zap_bar:ZenBoost:ZapBarState:true",
+      "construct_zap_overlay:zap",
+      "add_event_listeners",
+      "send_notify:zap-state-update"
+    ]
+  }
+}

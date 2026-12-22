@@ -1,0 +1,22 @@
+{
+  "scenario": "child_ops_has_zap_entries_zap_ignores_focus",
+  "port": "child_ops_has_zap_entries",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:254-265 (Q0672 — hasZapEntries: the entries presence check (the mode GATE selects the leg — the OTHER fact is IGNORED; the null selectors ride through to the seam; the zapSelectors-missing TypeError is HOST-side — untraceable class)). The Rust port child_ops.rs has_zap_entries (:997).",
+  "facts": {},
+  "call": {
+    "mode": "zap",
+    "selectors": {
+      "zap_selectors": []
+    },
+    "focus_matching": [
+      "s"
+    ]
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "matching_focus_selectors:"
+    ]
+  }
+}

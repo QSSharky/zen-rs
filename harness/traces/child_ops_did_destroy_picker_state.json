@@ -1,0 +1,16 @@
+{
+  "scenario": "child_ops_did_destroy_picker_state",
+  "port": "child_ops_did_destroy",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:72-77 (Q0662 — didDestroy: the actor-destruction handler (the disable fires ONLY on the strict === ZAP match; the removal is UNCONDITIONAL — exactly one leg in every state; the order disable BEFORE remove)). The Rust port child_ops.rs did_destroy (:468).",
+  "facts": {},
+  "call": {
+    "current_state": "picker"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "remove_event_listeners"
+    ]
+  }
+}

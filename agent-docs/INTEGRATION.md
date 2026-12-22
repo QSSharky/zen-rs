@@ -6994,6 +6994,178 @@ NOT_STARTED: editor 5, менеджер 10,
 zap-dissolve 5, zap-overlay 4, zap-bar 3, selector 10 —
 не трогать (цель отдельная); трассируем в порядке,
 который выбрал скаут.
+
+Слой 4 — ZenBoosts-кластер слайс 4 (2026-12-23,
+INTEGRATION-115): семья child — двадцать четыре Rust-порта
+(актор ZenBoostsChild); единицы совпадают (24 DONE-строки
+очереди против 24 портов; 5 NOT_STARTED-строк остаются).
+Источник — ZenBoostsChild.sys.mjs (439 строк, класс
+ZenBoostsChild; якоря — STATES :22-26, OVERLAY_EVENTS :28-35,
+PREVENTABLE_EVENTS :39-62, ALL_EVENTS_SET :65-68, didDestroy
+:72-77, handleZapEvent :79-86, addEventListeners :92-104,
+removeEventListeners :109-120, handleZapBarMessage :178-193,
+hostWithoutPort :195-198, getZapSelectors :206-213,
+toggleZapMode :215-236, isZapModeEnabled :242-247,
+hasZapEntries :254-265, matchingFocusSelectors :271-280,
+startZappingOverlay :282-297, startPickingOverlay :299-316,
+onPickerSelection :318-320, addZapSelector :326-334,
+clearZapSelectors :340-349, removeZapSelector :355-363,
+tempShowZappedElement :365-373, tempHideZappedElement :375-383,
+disableZapMode :385-397, sendZapBarUpdate :404-406,
+sendToZapBar :415-421, disablePickerMode :423-434,
+sendNotify :436-438); Rust — src/zen/boosts/child_ops.rs
+(1291 строк). Пропуски — NOT_STARTED (слой 5, не трогать):
+Q0666 receiveMessage / Q0674 filter (canonical-name-collision)
+/ Q0682, Q0684, Q0685 forEach (sweep-хелперы — B303-
+атрибуция; хелперы едут OPAQUE-швами диспатча внутри DONE-
+портов temp_show/temp_hide — внутренние query/set ноги
+host-side). Ячеек — сто шесть: send_notify x2 (типичный,
+с msg), on_picker_selection x1 (селектор как msg),
+send_zap_bar_update x2 (типичный, пустой), add_zap_selector
+x4 (дефолт-режим, focus, null-домен, пустой домен),
+host_without_port x5 (с портом, без порта, null, пустой,
+ведущее двоеточие), is_zap_mode_enabled x7 (zap без режима,
+zap совпадение, zap расхождение, picker short-circuit, none,
+пустой режим, case-sensitive), handle_zap_event x5
+(overlay-only, preventable, оба члена, не-член, mousemove),
+send_to_zap_bar x3 (объект, строка, ноль), clear_zap_selectors
+x5 (null селекторов, пустой список, список, null-домен,
+пустой домен), remove_zap_selector x4 (дефолт, focus, пустой
+селектор, null-домен), get_zap_selectors x3 (валид,
+null-домен, пустой домен), did_destroy x4 (zap, none, picker,
+case-sensitive), add_event_listeners x2 (типичный, повтор),
+remove_event_listeners x2 (флаг true, флаг false),
+disable_zap_mode x5 (гард none, zap с overlay, zap без
+overlay, picker-состояние, case-sensitive), disable_picker_mode
+x4 (гард none, zap-состояние, picker-состояние, без overlay),
+handle_zap_bar_message x7 (hover, unhover, unzape, гард
+состояния, гард overlay, неизвестное имя, case-sensitive),
+toggle_zap_mode x10 (тот же режим, иной режим, focus
+совпадение, focus пусто, none-zap, picker-гард, none-focus-
+совпадение, тот же режим focus, undefined-режим, none-focus-
+пусто), has_zap_entries x9 (zap-гейт, focus игнорирует zap,
+fallback-or, иной режим, null-селекторы, null refetch focus,
+verbatim едет, focus-гейт, zap игнорирует focus),
+matching_focus_selectors x5 (порядок, все null, throw
+сходится, null данные, пустой список), start_zapping_overlay
+x7 (гард zap, none-zap, picker-состояние, дефолт-режим,
+focus-режим, case zap, пустой режим), start_picking_overlay
+x3 (гард picker, zap-состояние, none-состояние),
+temp_show_zapped_element x4 (типичный, в списке, пустой
+селектор, накопление), temp_hide_zapped_element x3 (полный,
+одиночный, пустой); плюс два untraceable-класса
+(has_zap_entries zapSelectors-missing TypeError — JS
+selectors?.zapSelectors.length БРОСАЕТся на non-null
+селекторах без поля (пин B406 H8; порт-док child_ops.rs
+:962-980 — throw host-side, НЕ зеркалится; хост поставляет
+well-formed факты); send_to_zap_bar try-CATCH drop —
+тишина уничтоженного актора (оригинал :415-421 catch {} —
+пин B300 U3a-U3d; Rust-шьвы TOTAL, drop-путь host-side;
+формат трассы исключение не переносит — прецедент json_f64);
+разбор поштучно — в Срезе 88 файла EQUIVALENCE.md.
+
+Порядок ног слайса child: внешний actor API
+(send_async_message / send_query — payload flatten'ятся:
+NotifyPayload {topic}:{msg|«null»}; ZapBarUpdatePayload
+entries:{N} — OPAQUE-маркер ZapBarEntry несёт COUNT;
+ZapBarStatePayload {visible}; generic D едет COMPACT JSON
+с сортировкой ключей — serde_json BTreeMap); document-шьвы
+(add/remove_event_listener:{event}:{capture};
+query_selector_match:{sel}); sibling-шьвы диспатча — B255
+BARE-конвенция (composed-шов внутренних ног не несёт;
+аргументы шва едут: clear_zap_selectors:{list},
+start_zapping_overlay:{mode|«null»}, matching_focus_selectors
+с facts-flatten — вызов has_zap_entries); send_notify имеет
+ДВЕ формы — двуаргументная «send_notify:{topic}:{msg|null}»
+и одноаргументная «send_notify:{topic}» (шьвы toggle/
+start_zapping); B251 WRITTEN-state конвенция — порты
+temp_show/temp_hide мутируют &mut Vec state-carrier, а wire
+рендерит POST-state как ногу zapped_elements_temp_shown:
+{COUNT} (прецедент points:{N}; содержимое едет начальными
+фактами плюс sweep-снапшот-ногой); sweep-хелперы едут
+OPAQUE-швами — внутренние query/set ноги host-side,
+отдельного wire не имеют.
+
+Каркас wire-фазы: ОДИН новый файл — wirings/child_ops.rs
+(903 строки; двадцать четыре wire плюс девять локальных
+хелперов — три уникальных имени: f_opt_str_array, fmt_opt,
+join_list; остальные шесть переиспользуют имена соседних
+wire-файлов — счётчик берёт уникальные имена). Реэкспорт
+wirings/mod.rs пополнился двадцатью четырьмя имён плюс
+mod-декларация; use-блок mod.rs — двадцать четыре имени
+(665+24=689); dispatch-армы — двадцать четыре (689 named;
+инкремент +24 diff-сверен). Лог-накопители — по одному
+RefCell на порт. cp-числитель вырос на двадцать семь
+определений: двадцать четыре wire плюс три уникальных
+хелпера — 2706+27=2733; замер 102.94% (2733/2655) —
+числитель обогнал знаменатель (все оригинальные имена
+покрыты, излишек — хост-хелперы). f64-дисциплина — NONE
+(в семье child НЕТ f64-фактов — state machine строка/bool/
+u64 только; кодировки результата: void → null, bool →
+true/false, Option<&str> → строка/null, Option<u64> →
+число/null, Vec<String> → JSON-массив).
+
+Уроки батча: (1) проба отсекла дефект РУЧНОГО
+ожидания — ячейка H10 (has_zap_entries zap-ignores-focus)
+несла в facts-ноге focus_matching вместо zap_selectors
+(урок b100 отработал: самопроверка отсеяла ручной дефект до
+генератора; зеркало было верно — facts-flatten несёт
+единственное наблюдаемое поле carrier-а); (2) пропуск
+toggle_zap_mode в use-блоке wire-файла (E0425) — поймал
+первый cargo check; (3) quick-гейт прошёл с первого
+прогона — новых clippy-линтов ноль (type_complexity-
+цепочки Option<Vec<&str>> в допустимости).
+
+Ячеек — сто шесть; бин 2171->2277. Целевой прогон —
+2277/2277 match (2/2), 0.58 с; повторный прогон идентичен.
+Quick-гейт: PASS с первого прогона — счётчики 120/192/2,
+baseline держится. Полный сьёт — 11970/0 при 1432 бинах:
+дельта к b114 нулевая (сто шесть трасс — данные, а не
+тест-функции); линкер lld прежний — выбор 2026-12-22
+действует. Очередь флипов не несёт — DONE 1469 / NOT_STARTED
+1364; аудит-регенерация увела md5 с 2657a5b6 на 55ed07a4
+(строки уехали в equivalence/mod.rs и wirings/mod.rs, новый
+файл wirings/child_ops.rs добавил строки функций).
+dispatch-реестр: 689 named-арм. cp — 102.94% (2733/2655).
+
+Кластер ZenBoosts — 234 DONE-порта по десяти файлам;
+сумма замкнутых слайсов — двести двадцать шесть портов
+(сто восемьдесят два прежних плюс двадцать четыре
+этого слайса); артефакт Q0606 build закрыт слайсом 3
+(хост-шов-замыкание — не порт, wire-функции не имеет;
+очередь не тронута); ячеек — восемьсот пятьдесят девять
+(семьсот пятьдесят три прежних плюс сто шесть слайса).
+Остаток — пять: один editor отложен (Q0511 onNameTextClick
+— сложный Box-callback), один менеджер (init — артефакт
+Q0523; выведен из работы; очередь не трогали), впереди
+parent 3 — трассируемый хвост кластера. Расхождение
+против 234 — унаследовано от b114, НЕ пересчитано
+(прецедент).
+
+Оракул-якоря — в шапке записи, как и прежде; тела всех
+двадцати четырёх портов прочтены полностью до wire-фазы
+(построчный перечень child_ops.rs :30-1291); роль оракула
+в этом слайсе — чтение. Проба b115 — свидетель на
+стороне JS (106/106 — встроенная самопроверка ячеек;
+untraceable-классов два: has_zap_entries TypeError и
+send_to_zap_bar drop — записаны, НЕ починены; формат трассы
+исключение не выражает — прецедент json_f64). Ожидания
+взяты из генератора — независимое python-зеркало на все
+двадцать четыре порта плюс cross-check;
+расхождение с пробой нулевое (106/106). js_origin едет в каждой из ста
+шести трасс; сцены ручные (hand-fixture); расхождений ноль
+(f64-класс в слайсе отсутствует — дисциплина
+строка/bool/u64-ног).
+
+Дальше — INTEGRATION-116: parent 3 — финальный слайс
+ZenBoosts-кластера. Q0511 onNameTextClick (editor) —
+отложен по-прежнему; Q0523 менеджера — артефакт (выведен
+из работы; очередь не трогали). Слой 5 кластера —
+NOT_STARTED-остаток по семьям: editor — 5, менеджер — 10,
+zap-dissolve — 5, zap-overlay — 4, zap-bar — 3, selector —
+10, child — 5 (receiveMessage, filter, три forEach
+sweep-хелпера) — хвост не трогать: цель отдельная; порядок
+трасс — решение скаута.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

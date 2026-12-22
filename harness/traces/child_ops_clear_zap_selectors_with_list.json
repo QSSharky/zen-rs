@@ -1,0 +1,21 @@
+{
+  "scenario": "child_ops_clear_zap_selectors_with_list",
+  "port": "child_ops_clear_zap_selectors",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:340-349 (Q0679 — clearZapSelectors: the wildcard selector-clear (the {action:clear, selector:*, domain, mode, selectors} payload; the selectors default null — [] DISTINCT; the mode REQUIRED — no default; the domain rides RAW)). The Rust port child_ops.rs clear_zap_selectors (:335).",
+  "facts": {},
+  "call": {
+    "mode": "focus",
+    "selectors": [
+      "#a",
+      "#b"
+    ],
+    "domain": "example.com"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "send_query:ZenBoost:ZapSelector:clear:*:example.com:focus:#a,#b"
+    ]
+  }
+}

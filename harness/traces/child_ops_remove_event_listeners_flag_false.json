@@ -1,0 +1,21 @@
+{
+  "scenario": "child_ops_remove_event_listeners_flag_false",
+  "port": "child_ops_remove_event_listeners",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:109-120 (Q0665 — removeEventListeners: the listener remover (the flag gates ONLY the second loop — the overlay loop always runs (the 6-leg floor); the written-state false return — INDEPENDENT of the input flag)). The Rust port child_ops.rs remove_event_listeners (:531).",
+  "facts": {},
+  "call": {
+    "preventable_events_added": false
+  },
+  "expected": {
+    "result": false,
+    "legs": [
+      "remove_event_listener:click:true",
+      "remove_event_listener:pointerdown:true",
+      "remove_event_listener:pointermove:true",
+      "remove_event_listener:pointerup:true",
+      "remove_event_listener:scroll:true",
+      "remove_event_listener:resize:true"
+    ]
+  }
+}

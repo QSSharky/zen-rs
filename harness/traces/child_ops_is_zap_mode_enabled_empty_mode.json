@@ -1,0 +1,16 @@
+{
+  "scenario": "child_ops_is_zap_mode_enabled_empty_mode",
+  "port": "child_ops_is_zap_mode_enabled",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:242-247 (Q0671 — isZapModeEnabled: the PURE state-and-mode check (the && SHORT-CIRCUIT — a state mismatch never compares mode; the !mode FALSY mirror — None/empty -> the unrestricted branch; the === CASE-SENSITIVE)). The Rust port child_ops.rs is_zap_mode_enabled (:162).",
+  "facts": {},
+  "call": {
+    "current_state": "zap",
+    "zap_mode": "focus",
+    "mode": ""
+  },
+  "expected": {
+    "result": true,
+    "legs": []
+  }
+}

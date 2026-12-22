@@ -1,0 +1,18 @@
+{
+  "scenario": "child_ops_remove_zap_selector_default_mode",
+  "port": "child_ops_remove_zap_selector",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:355-363 (Q0680 — removeZapSelector: the single-selector remove (the {action:remove, selector, domain, mode} payload; the mode default zap; the selector + domain ride RAW)). The Rust port child_ops.rs remove_zap_selector (:394).",
+  "facts": {},
+  "call": {
+    "selector": ".a",
+    "domain": "example.com",
+    "mode": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "send_query:ZenBoost:ZapSelector:remove:.a:example.com:zap"
+    ]
+  }
+}

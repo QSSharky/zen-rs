@@ -1,0 +1,24 @@
+{
+  "scenario": "child_ops_toggle_zap_mode_none_focus_matching",
+  "port": "child_ops_toggle_zap_mode",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:215-236 (Q0670 — toggleZapMode: the zap-mode toggle state machine (the sameMode compare BEFORE the disable — the disable runs EVEN on the sameMode leg; the PICKER state early-exits; the focus clear-path SKIPS the overlay; the no-arg matching call; the undefined-mode passthrough)). The Rust port child_ops.rs toggle_zap_mode (:898).",
+  "facts": {},
+  "call": {
+    "mode": "focus",
+    "current_state": "none",
+    "zap_mode": "zap",
+    "focus_matching": [
+      "s"
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "matching_focus_selectors",
+      "clear_zap_selectors:s",
+      "send_notify:zap-list-update",
+      "send_notify:zap-state-update"
+    ]
+  }
+}

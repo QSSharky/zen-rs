@@ -14,6 +14,7 @@
 
 mod boosts_editor;
 mod boosts_manager;
+mod child_ops;
 mod folders;
 mod glance;
 mod library;
@@ -88,6 +89,20 @@ pub(super) use boosts_manager::{
     wire_boosts_manager_sync_workspace_accents, wire_boosts_manager_toggle_boost_active_for_domain,
     wire_boosts_manager_update_boost, wire_boosts_manager_update_boost_size_override,
     wire_boosts_manager_write_boost_css, wire_boosts_manager_write_to_disk,
+};
+pub(super) use child_ops::{
+    wire_child_ops_add_event_listeners, wire_child_ops_add_zap_selector,
+    wire_child_ops_clear_zap_selectors, wire_child_ops_did_destroy,
+    wire_child_ops_disable_picker_mode, wire_child_ops_disable_zap_mode,
+    wire_child_ops_get_zap_selectors, wire_child_ops_handle_zap_bar_message,
+    wire_child_ops_handle_zap_event, wire_child_ops_has_zap_entries,
+    wire_child_ops_host_without_port, wire_child_ops_is_zap_mode_enabled,
+    wire_child_ops_matching_focus_selectors, wire_child_ops_on_picker_selection,
+    wire_child_ops_remove_event_listeners, wire_child_ops_remove_zap_selector,
+    wire_child_ops_send_notify, wire_child_ops_send_to_zap_bar, wire_child_ops_send_zap_bar_update,
+    wire_child_ops_start_picking_overlay, wire_child_ops_start_zapping_overlay,
+    wire_child_ops_temp_hide_zapped_element, wire_child_ops_temp_show_zapped_element,
+    wire_child_ops_toggle_zap_mode,
 };
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,

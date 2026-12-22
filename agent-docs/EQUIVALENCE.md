@@ -4364,6 +4364,150 @@ lexical), ноги через Rust Display (целые без «.0»); bind-шо
 cursor по bind_answers (x2 bind_handle_select — РАЗНЫЕ объекты);
 create_element — cursor по div_handles.
 
+## Срез 88 (INTEGRATION-115): ZenBoosts-кластер слайс 4 — семья child (Q0662 didDestroy + Q0663 handleZapEvent + Q0664 addEventListeners + Q0665 removeEventListeners + Q0667 handleZapBarMessage + Q0668 hostWithoutPort + Q0669 getZapSelectors + Q0670 toggleZapMode + Q0671 isZapModeEnabled + Q0672 hasZapEntries + Q0673 matchingFocusSelectors + Q0675 startZappingOverlay + Q0676 startPickingOverlay + Q0677 onPickerSelection + Q0678 addZapSelector + Q0679 clearZapSelectors + Q0680 removeZapSelector + Q0681 tempShowZappedElement + Q0683 tempHideZappedElement + Q0686 disableZapMode + Q0687 sendZapBarUpdate + Q0688 sendToZapBar + Q0689 disablePickerMode + Q0690 sendNotify)
+
+Четвёртый слайс ZenBoosts-кластера (решение скаута b113) —
+семья ZenBoostsChild: двадцать четыре Rust-порта актора;
+единицы совпадают (24 DONE-строки очереди против 24 портов;
+5 NOT_STARTED-строк остаются). Источник —
+ZenBoostsChild.sys.mjs (439 строк; класс ZenBoostsChild;
+якоря — STATES :22-26, OVERLAY_EVENTS :28-35, PREVENTABLE_EVENTS
+:39-62, ALL_EVENTS_SET :65-68, didDestroy :72-77, handleZapEvent
+:79-86, addEventListeners :92-104, removeEventListeners :109-120,
+handleZapBarMessage :178-193, hostWithoutPort :195-198,
+getZapSelectors :206-213, toggleZapMode :215-236, isZapModeEnabled
+:242-247, hasZapEntries :254-265, matchingFocusSelectors :271-280,
+startZappingOverlay :282-297, startPickingOverlay :299-316,
+onPickerSelection :318-320, addZapSelector :326-334,
+clearZapSelectors :340-349, removeZapSelector :355-363,
+tempShowZappedElement :365-373, tempHideZappedElement :375-383,
+disableZapMode :385-397, sendZapBarUpdate :404-406, sendToZapBar
+:415-421, disablePickerMode :423-434, sendNotify :436-438);
+Rust — src/zen/boosts/child_ops.rs (1291 строк). Пропуски —
+NOT_STARTED (слой 5, не трогать): Q0666 receiveMessage, Q0674
+filter (canonical-name-collision), Q0682/Q0684/Q0685 forEach
+(sweep-хелперы — B303-атрибуция; хелперы едут OPAQUE-швами
+внутри DONE-портов temp_show/temp_hide). Ячеек — сто шесть.
+
+Домен child (106 ячеек): send_notify x2 (типичный, с msg);
+on_picker_selection x1 (селектор как msg); send_zap_bar_update
+x2 (типичный, пустой); add_zap_selector x4 (дефолт-режим,
+focus, null-домен, пустой домен); host_without_port x5 (с
+портом, без порта, null, пустой, ведущее двоеточие);
+is_zap_mode_enabled x7 (zap без режима, zap совпадение, zap
+расхождение, picker short-circuit, none, пустой режим,
+case-sensitive); handle_zap_event x5 (overlay-only,
+preventable, оба члена, не-член, mousemove); send_to_zap_bar
+x3 (объект, строка, ноль); clear_zap_selectors x5 (null
+селекторов, пустой список, список, null-домен, пустой домен);
+remove_zap_selector x4 (дефолт, focus, пустой селектор,
+null-домен); get_zap_selectors x3 (валид, null-домен,
+пустой домен); did_destroy x4 (zap, none, picker,
+case-sensitive); add_event_listeners x2 (типичный, повтор);
+remove_event_listeners x2 (флаг true, флаг false);
+disable_zap_mode x5 (гард none, zap с overlay, zap без
+overlay, picker-состояние, case-sensitive); disable_picker_mode
+x4 (гард none, zap-состояние, picker-состояние, без overlay);
+handle_zap_bar_message x7 (hover, unhover, unzape, гард
+состояния, гард overlay, неизвестное имя, case-sensitive);
+toggle_zap_mode x10 (тот же режим, иной режим, focus
+совпадение, focus пусто, none-zap, picker-гард, none-focus-
+совпадение, тот же режим focus, undefined-режим, none-focus-
+пусто); has_zap_entries x9 (zap-гейт, focus игнорирует zap,
+fallback-or, иной режим, null-селекторы, null refetch focus,
+verbatim едет, focus-гейт, zap игнорирует focus);
+matching_focus_selectors x5 (порядок, все null, throw
+сходится, null данные, пустой список); start_zapping_overlay
+x7 (гард zap, none-zap, picker-состояние, дефолт-режим,
+focus-режим, case zap, пустой режим); start_picking_overlay
+x3 (гард picker, zap-состояние, none-состояние);
+temp_show_zapped_element x4 (типичный, в списке, пустой
+селектор, накопление); temp_hide_zapped_element x3 (полный,
+одиночный, пустой).
+
+Классы вне трассировки (два — записаны в доки, не в трассы:
+формат panic/исключение не выражает — прецеденты json_f64
+и B241): (1) has_zap_entries zapSelectors-missing TypeError — JS
+selectors?.zapSelectors.length БРОСАЕТся на non-null
+селекторах без поля (пин B406 H8; порт-док child_ops.rs
+:962-980 — throw HOST-side, НЕ зеркалится; хост поставляет
+well-formed факты); (2) send_to_zap_bar try-CATCH drop —
+тишина уничтоженного актора (оригинал :415-421 catch {} —
+пин B300 U3a-U3d; Rust-шьвы TOTAL, drop-путь host-side).
+
+Записанные квирки (не починены): is_zap_mode_enabled &&
+short-circuit (несовпадение состояния — режим НЕ
+сравнивается), !mode falsy-зеркало (None/«» —
+безограниченная ветка), === case-sensitive; did_destroy
+disable лишь строгого === ZAP, remove UNCONDITIONAL (пол
+одной ноги), порядок disable ПЕРЕД remove; disable_zap_mode
+гард === STATES.NONE лишь — ЛЮБОЕ иное состояние (picker
+включая) берёт FULL-путь, гард-путь НЕ пишет ничего,
+overlay?.tearDown optional-chain, payload {visible:false};
+disable_picker_mode та же NONE-гард-форма БЕЗ zap-bar
+сообщения, notify несёт явный msg ondisable;
+handle_zap_bar_message двойной гард (state!==ZAP ||
+!overlay — оба обнуляют ноги), switch БЕЗ default
+(неизвестное имя — NO-OP), Hover/Unzap несут селектор,
+Unhover — ничего; add_event_listeners полный 28-ноговый
+свип — оба цикла unconditional, capture всегда true,
+written-state возврат true; remove_event_listeners флаг
+гейтит ЛИШЬ второй цикл (overlay-цикл всегда — пол 6 ног),
+written-state возврат false НЕЗАВИСИМ от входного флага;
+temp_show sweep-нога UNCONDITIONAL (стреляет ДАЖЕ когда
+push гейтнут), dedup — повторный селектор дубликата НЕ
+добавляет, порядок sweep ПЕРЕД push-гейтом; temp_hide
+вложенный sweep-диспатч по ПОЛНОМУ снапшоту, reset
+UNCONDITIONAL, пустой список — диспатч всё равно стреляет +
+reset no-op; has_zap_entries mode GATE выбирает ногу —
+иное измерение IGNORED, null-селекторы доезжают до шва;
+matching_focus_selectors ?? [] схлопывание (null данные И
+missing-поле дают EMPTY с нулём query-ног), try/catch
+сходимость (брошенный селектор становится false), порядок
+PRESERVES; start_zapping_overlay гард === STATES.ZAP лишь
+(picker берёт full-путь), дефолт режима «zap» резолвится ДО
+гейта, гейт строгий ===, zap-bar нога стреляет лишь на zap-
+режиме; start_picking_overlay гард === STATES.PICKER лишь
+(zap/none берут full-путь), notify несёт явный msg onenable,
+component ids [] + bound callback host-side; send_to_zap_bar
+name+data VERBATIM (любой тип), data flatten'ится в COMPACT
+JSON (сортировка ключей — serde_json BTreeMap);
+get_zap_selectors !domain FALSY-гард → null с нулём query-
+ног; clear_zap_selectors селекторов-дефолт null ([] —
+DISTINCT), режим REQUIRED, домен RAW; add/remove_zap_selector
+режим-дефолт «zap», селектор+домен RAW; handle_zap_event
+union-гейт (28-4 дубликата дедупятся Set-семантикой —
+union-проверка зеркалит), не-член типа → ноль вызовов,
+event_type едет как наблюдаемый прокси OPAQUE
+event-маркера; toggle_zap_mode sameMode-сравнение ДО
+disable (disable стреляет ДАЖЕ на sameMode-ноге), PICKER-
+состояние early-exit, focus clear-path пропускает overlay,
+matching-вызов no-arg (BARE), undefined-режим passthrough;
+host_without_port split(":")[0], no-colon нога едет целым,
+ведущее двоеточие → пустое.
+
+Соглашения wire-фазы: B251 WRITTEN-state конвенция
+(temp_show/temp_hide порты мутируют &mut Vec state-carrier —
+wire рендерит POST-state как ногу zapped_elements_temp_shown:
+{COUNT} — прецедент points:{N}; содержимое едет начальными
+фактами + sweep-снапшот-ногой); sweep-хелперы
+(sweep_set_unhide_attribute / sweep_remove_unhide_attributes)
+едут OPAQUE-швами диспатча — внутренние query/set ноги
+HOST-side, отдельного wire не имеют (Q0682/Q0684/Q0685
+NOT_STARTED); sibling-швы диспатча — B255 BARE-конвенция
+(composed-шов внутренних ног НЕ несёт; аргументы шва едут:
+clear_zap_selectors:{list}, start_zapping_overlay:{mode|«null»},
+matching_focus_selectors facts-flatten — вызов has_zap_entries);
+send_notify ДВЕ формы — двуаргументная «send_notify:{topic}:
+{msg|null}» и одноаргументная «send_notify:{topic}» (шьвы
+toggle/start_zapping); generic D едет COMPACT JSON с
+сортировкой ключей; ZapBarEntry — OPAQUE-маркер, едет COUNT
+(entries:{N}); f64-дисциплина — NONE (в семье child НЕТ f64-
+фактов — state machine строка/bool/u64); кодировки результата
+— void → null, bool → true/false, Option<&str> → строка/null,
+Option<u64> → число/null, Vec<String> → JSON-массив; логи —
+локальный RefCell на каждый порт.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -4759,6 +4903,112 @@ create_element — cursor по div_handles.
 | boosts_manager_write_to_disk_empty_map | boosts_manager_write_to_disk | hand-fixture | match |
 | boosts_manager_write_to_disk_multi_order | boosts_manager_write_to_disk | hand-fixture | match |
 | boosts_manager_write_to_disk_single | boosts_manager_write_to_disk | hand-fixture | match |
+| child_ops_add_event_listeners_repeat | child_ops_add_event_listeners | hand-fixture | match |
+| child_ops_add_event_listeners_typical | child_ops_add_event_listeners | hand-fixture | match |
+| child_ops_add_zap_selector_default_mode | child_ops_add_zap_selector | hand-fixture | match |
+| child_ops_add_zap_selector_empty_domain | child_ops_add_zap_selector | hand-fixture | match |
+| child_ops_add_zap_selector_focus | child_ops_add_zap_selector | hand-fixture | match |
+| child_ops_add_zap_selector_null_domain | child_ops_add_zap_selector | hand-fixture | match |
+| child_ops_clear_zap_selectors_empty_domain | child_ops_clear_zap_selectors | hand-fixture | match |
+| child_ops_clear_zap_selectors_empty_list | child_ops_clear_zap_selectors | hand-fixture | match |
+| child_ops_clear_zap_selectors_null_domain | child_ops_clear_zap_selectors | hand-fixture | match |
+| child_ops_clear_zap_selectors_null_selectors | child_ops_clear_zap_selectors | hand-fixture | match |
+| child_ops_clear_zap_selectors_with_list | child_ops_clear_zap_selectors | hand-fixture | match |
+| child_ops_did_destroy_case_sensitive | child_ops_did_destroy | hand-fixture | match |
+| child_ops_did_destroy_none_state | child_ops_did_destroy | hand-fixture | match |
+| child_ops_did_destroy_picker_state | child_ops_did_destroy | hand-fixture | match |
+| child_ops_did_destroy_zap_state | child_ops_did_destroy | hand-fixture | match |
+| child_ops_disable_picker_mode_guard_none | child_ops_disable_picker_mode | hand-fixture | match |
+| child_ops_disable_picker_mode_no_overlay | child_ops_disable_picker_mode | hand-fixture | match |
+| child_ops_disable_picker_mode_picker_state | child_ops_disable_picker_mode | hand-fixture | match |
+| child_ops_disable_picker_mode_zap_state | child_ops_disable_picker_mode | hand-fixture | match |
+| child_ops_disable_zap_mode_case_sensitive | child_ops_disable_zap_mode | hand-fixture | match |
+| child_ops_disable_zap_mode_guard_none | child_ops_disable_zap_mode | hand-fixture | match |
+| child_ops_disable_zap_mode_picker_state | child_ops_disable_zap_mode | hand-fixture | match |
+| child_ops_disable_zap_mode_zap_no_overlay | child_ops_disable_zap_mode | hand-fixture | match |
+| child_ops_disable_zap_mode_zap_with_overlay | child_ops_disable_zap_mode | hand-fixture | match |
+| child_ops_get_zap_selectors_empty_domain | child_ops_get_zap_selectors | hand-fixture | match |
+| child_ops_get_zap_selectors_null_domain | child_ops_get_zap_selectors | hand-fixture | match |
+| child_ops_get_zap_selectors_valid | child_ops_get_zap_selectors | hand-fixture | match |
+| child_ops_handle_zap_bar_message_case_sensitive | child_ops_handle_zap_bar_message | hand-fixture | match |
+| child_ops_handle_zap_bar_message_hover | child_ops_handle_zap_bar_message | hand-fixture | match |
+| child_ops_handle_zap_bar_message_overlay_guard | child_ops_handle_zap_bar_message | hand-fixture | match |
+| child_ops_handle_zap_bar_message_state_guard | child_ops_handle_zap_bar_message | hand-fixture | match |
+| child_ops_handle_zap_bar_message_unhover | child_ops_handle_zap_bar_message | hand-fixture | match |
+| child_ops_handle_zap_bar_message_unknown_name | child_ops_handle_zap_bar_message | hand-fixture | match |
+| child_ops_handle_zap_bar_message_unzap | child_ops_handle_zap_bar_message | hand-fixture | match |
+| child_ops_handle_zap_event_both_members | child_ops_handle_zap_event | hand-fixture | match |
+| child_ops_handle_zap_event_mousemove | child_ops_handle_zap_event | hand-fixture | match |
+| child_ops_handle_zap_event_non_member | child_ops_handle_zap_event | hand-fixture | match |
+| child_ops_handle_zap_event_overlay_only | child_ops_handle_zap_event | hand-fixture | match |
+| child_ops_handle_zap_event_preventable | child_ops_handle_zap_event | hand-fixture | match |
+| child_ops_has_zap_entries_fallback_or | child_ops_has_zap_entries | hand-fixture | match |
+| child_ops_has_zap_entries_focus_gate | child_ops_has_zap_entries | hand-fixture | match |
+| child_ops_has_zap_entries_focus_ignores_zap | child_ops_has_zap_entries | hand-fixture | match |
+| child_ops_has_zap_entries_null_refetch_focus | child_ops_has_zap_entries | hand-fixture | match |
+| child_ops_has_zap_entries_null_selectors | child_ops_has_zap_entries | hand-fixture | match |
+| child_ops_has_zap_entries_other_mode | child_ops_has_zap_entries | hand-fixture | match |
+| child_ops_has_zap_entries_verbatim_rides | child_ops_has_zap_entries | hand-fixture | match |
+| child_ops_has_zap_entries_zap_gate | child_ops_has_zap_entries | hand-fixture | match |
+| child_ops_has_zap_entries_zap_ignores_focus | child_ops_has_zap_entries | hand-fixture | match |
+| child_ops_host_without_port_empty | child_ops_host_without_port | hand-fixture | match |
+| child_ops_host_without_port_leading_colon | child_ops_host_without_port | hand-fixture | match |
+| child_ops_host_without_port_no_port | child_ops_host_without_port | hand-fixture | match |
+| child_ops_host_without_port_null | child_ops_host_without_port | hand-fixture | match |
+| child_ops_host_without_port_with_port | child_ops_host_without_port | hand-fixture | match |
+| child_ops_is_zap_mode_enabled_case_sensitive | child_ops_is_zap_mode_enabled | hand-fixture | match |
+| child_ops_is_zap_mode_enabled_empty_mode | child_ops_is_zap_mode_enabled | hand-fixture | match |
+| child_ops_is_zap_mode_enabled_none | child_ops_is_zap_mode_enabled | hand-fixture | match |
+| child_ops_is_zap_mode_enabled_picker_shortcircuit | child_ops_is_zap_mode_enabled | hand-fixture | match |
+| child_ops_is_zap_mode_enabled_zap_matching | child_ops_is_zap_mode_enabled | hand-fixture | match |
+| child_ops_is_zap_mode_enabled_zap_mismatch | child_ops_is_zap_mode_enabled | hand-fixture | match |
+| child_ops_is_zap_mode_enabled_zap_no_mode | child_ops_is_zap_mode_enabled | hand-fixture | match |
+| child_ops_matching_focus_selectors_all_null | child_ops_matching_focus_selectors | hand-fixture | match |
+| child_ops_matching_focus_selectors_empty_list | child_ops_matching_focus_selectors | hand-fixture | match |
+| child_ops_matching_focus_selectors_null_data | child_ops_matching_focus_selectors | hand-fixture | match |
+| child_ops_matching_focus_selectors_order | child_ops_matching_focus_selectors | hand-fixture | match |
+| child_ops_matching_focus_selectors_throw_converges | child_ops_matching_focus_selectors | hand-fixture | match |
+| child_ops_on_picker_selection_typical | child_ops_on_picker_selection | hand-fixture | match |
+| child_ops_remove_event_listeners_flag_false | child_ops_remove_event_listeners | hand-fixture | match |
+| child_ops_remove_event_listeners_flag_true | child_ops_remove_event_listeners | hand-fixture | match |
+| child_ops_remove_zap_selector_default_mode | child_ops_remove_zap_selector | hand-fixture | match |
+| child_ops_remove_zap_selector_empty_selector | child_ops_remove_zap_selector | hand-fixture | match |
+| child_ops_remove_zap_selector_focus | child_ops_remove_zap_selector | hand-fixture | match |
+| child_ops_remove_zap_selector_null_domain | child_ops_remove_zap_selector | hand-fixture | match |
+| child_ops_send_notify_typical | child_ops_send_notify | hand-fixture | match |
+| child_ops_send_notify_with_msg | child_ops_send_notify | hand-fixture | match |
+| child_ops_send_to_zap_bar_object | child_ops_send_to_zap_bar | hand-fixture | match |
+| child_ops_send_to_zap_bar_string | child_ops_send_to_zap_bar | hand-fixture | match |
+| child_ops_send_to_zap_bar_zero_number | child_ops_send_to_zap_bar | hand-fixture | match |
+| child_ops_send_zap_bar_update_empty | child_ops_send_zap_bar_update | hand-fixture | match |
+| child_ops_send_zap_bar_update_typical | child_ops_send_zap_bar_update | hand-fixture | match |
+| child_ops_start_picking_overlay_guard_picker | child_ops_start_picking_overlay | hand-fixture | match |
+| child_ops_start_picking_overlay_none_state | child_ops_start_picking_overlay | hand-fixture | match |
+| child_ops_start_picking_overlay_zap_state | child_ops_start_picking_overlay | hand-fixture | match |
+| child_ops_start_zapping_overlay_case_zap | child_ops_start_zapping_overlay | hand-fixture | match |
+| child_ops_start_zapping_overlay_default_mode | child_ops_start_zapping_overlay | hand-fixture | match |
+| child_ops_start_zapping_overlay_empty_mode | child_ops_start_zapping_overlay | hand-fixture | match |
+| child_ops_start_zapping_overlay_focus_mode | child_ops_start_zapping_overlay | hand-fixture | match |
+| child_ops_start_zapping_overlay_guard_zap | child_ops_start_zapping_overlay | hand-fixture | match |
+| child_ops_start_zapping_overlay_none_zap | child_ops_start_zapping_overlay | hand-fixture | match |
+| child_ops_start_zapping_overlay_picker_state | child_ops_start_zapping_overlay | hand-fixture | match |
+| child_ops_temp_hide_zapped_element_empty | child_ops_temp_hide_zapped_element | hand-fixture | match |
+| child_ops_temp_hide_zapped_element_full | child_ops_temp_hide_zapped_element | hand-fixture | match |
+| child_ops_temp_hide_zapped_element_single | child_ops_temp_hide_zapped_element | hand-fixture | match |
+| child_ops_temp_show_zapped_element_accumulate | child_ops_temp_show_zapped_element | hand-fixture | match |
+| child_ops_temp_show_zapped_element_empty_selector | child_ops_temp_show_zapped_element | hand-fixture | match |
+| child_ops_temp_show_zapped_element_in_list | child_ops_temp_show_zapped_element | hand-fixture | match |
+| child_ops_temp_show_zapped_element_typical | child_ops_temp_show_zapped_element | hand-fixture | match |
+| child_ops_toggle_zap_mode_diff_mode | child_ops_toggle_zap_mode | hand-fixture | match |
+| child_ops_toggle_zap_mode_focus_empty | child_ops_toggle_zap_mode | hand-fixture | match |
+| child_ops_toggle_zap_mode_focus_matching | child_ops_toggle_zap_mode | hand-fixture | match |
+| child_ops_toggle_zap_mode_none_focus_empty | child_ops_toggle_zap_mode | hand-fixture | match |
+| child_ops_toggle_zap_mode_none_focus_matching | child_ops_toggle_zap_mode | hand-fixture | match |
+| child_ops_toggle_zap_mode_none_zap | child_ops_toggle_zap_mode | hand-fixture | match |
+| child_ops_toggle_zap_mode_picker_guard | child_ops_toggle_zap_mode | hand-fixture | match |
+| child_ops_toggle_zap_mode_same_mode | child_ops_toggle_zap_mode | hand-fixture | match |
+| child_ops_toggle_zap_mode_same_mode_focus | child_ops_toggle_zap_mode | hand-fixture | match |
+| child_ops_toggle_zap_mode_undefined_mode | child_ops_toggle_zap_mode | hand-fixture | match |
 | drag_and_drop_landing_supported_empty_platform | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_motion_ok | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_reduce_motion | drag_and_drop_landing_supported | hand-fixture | match |
@@ -6538,4 +6788,4 @@ create_element — cursor по div_handles.
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2171; divergence 0; unsupported 0; total 2171
+summary: match 2277; divergence 0; unsupported 0; total 2277

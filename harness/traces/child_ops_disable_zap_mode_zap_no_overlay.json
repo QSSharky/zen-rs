@@ -1,0 +1,19 @@
+{
+  "scenario": "child_ops_disable_zap_mode_zap_no_overlay",
+  "port": "child_ops_disable_zap_mode",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:385-397 (Q0686 — disableZapMode: the zap-mode shutdown (the guard is === STATES.NONE ONLY — ANY other state takes the FULL path; the guard path writes NOTHING; the overlay?.tearDown OPTIONAL-CHAIN; the payload {visible:false}; the order tear-down, removal, zap-bar, notify)). The Rust port child_ops.rs disable_zap_mode (:602).",
+  "facts": {},
+  "call": {
+    "current_state": "zap",
+    "overlay_present": false
+  },
+  "expected": {
+    "result": "none",
+    "legs": [
+      "remove_event_listeners",
+      "send_to_zap_bar:ZenBoost:ZapBarState:false",
+      "send_notify:zap-state-update:null"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "child_ops_send_notify_typical",
+  "port": "child_ops_send_notify",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:436-438 (Q0690 — sendNotify: the single send_async_message leg (the fixed ZenBoost:Notify name; the {topic, msg} payload; the msg default null)). The Rust port child_ops.rs send_notify (:30).",
+  "facts": {},
+  "call": {
+    "topic": "zap-state-update",
+    "msg": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "send_async_message:ZenBoost:Notify:zap-state-update:null"
+    ]
+  }
+}

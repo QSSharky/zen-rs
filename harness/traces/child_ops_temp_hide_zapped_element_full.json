@@ -1,0 +1,20 @@
+{
+  "scenario": "child_ops_temp_hide_zapped_element_full",
+  "port": "child_ops_temp_hide_zapped_element",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:375-383 (Q0683 — tempHideZappedElement: the temporary hide (the nested sweep dispatch over the FULL snapshot; the reset is UNCONDITIONAL; the empty list — the dispatch STILL fires + the reset no-op; the POST-state COUNT 0)). The Rust port child_ops.rs temp_hide_zapped_element (:1272).",
+  "facts": {},
+  "call": {
+    "temp_shown": [
+      "a",
+      "b"
+    ]
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "sweep_remove_unhide_attributes:a,b",
+      "zapped_elements_temp_shown:0"
+    ]
+  }
+}

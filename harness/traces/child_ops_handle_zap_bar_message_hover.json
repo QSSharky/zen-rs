@@ -1,0 +1,19 @@
+{
+  "scenario": "child_ops_handle_zap_bar_message_hover",
+  "port": "child_ops_handle_zap_bar_message",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:178-193 (Q0667 — handleZapBarMessage: the chrome zap-bar router (the DOUBLE guard state!==ZAP || !overlay both zero the legs; the switch has NO default — an unknown name is a NO-OP; Hover + Unzap carry the selector, Unhover carries NOTHING)). The Rust port child_ops.rs handle_zap_bar_message (:721).",
+  "facts": {},
+  "call": {
+    "current_state": "zap",
+    "overlay_present": true,
+    "message_name": "ZenBoost:ZapBarHover",
+    "selector": ".a"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "preview_zap:.a"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "scenario": "child_ops_matching_focus_selectors_throw_converges",
+  "port": "child_ops_matching_focus_selectors",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:271-280 (Q0673 — matchingFocusSelectors: the focus selector matcher (the ?? [] collapse — null data AND missing field both yield EMPTY with ZERO query legs; the try/catch CONVERGENCE — a thrown selector becomes false; the order PRESERVES)). The Rust port child_ops.rs matching_focus_selectors (:1056).",
+  "facts": {},
+  "call": {
+    "focus_selectors": [
+      "bad",
+      "ok"
+    ],
+    "match_answers": {
+      "bad": false,
+      "ok": true
+    }
+  },
+  "expected": {
+    "result": [
+      "ok"
+    ],
+    "legs": [
+      "query_selector_match:bad",
+      "query_selector_match:ok"
+    ]
+  }
+}

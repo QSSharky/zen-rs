@@ -1,0 +1,14 @@
+{
+  "scenario": "child_ops_start_picking_overlay_guard_picker",
+  "port": "child_ops_start_picking_overlay",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:299-316 (Q0676 — startPickingOverlay: the selector-picker starter (the guard is === STATES.PICKER ONLY — zap/none take the full path; the notify carries the explicit onenable msg; the component ids [] + the bound callback are HOST-side)). The Rust port child_ops.rs start_picking_overlay (:1185).",
+  "facts": {},
+  "call": {
+    "current_state": "picker"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

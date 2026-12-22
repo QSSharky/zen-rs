@@ -1,0 +1,14 @@
+{
+  "scenario": "child_ops_host_without_port_with_port",
+  "port": "child_ops_host_without_port",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:195-198 (Q0668 — hostWithoutPort: the PURE port-less host (the host?.split(':')[0]; the None leg; the no-colon leg rides the whole; the leading-colon leg is the empty before)). The Rust port child_ops.rs host_without_port (:133).",
+  "facts": {},
+  "call": {
+    "host": "example.com:443"
+  },
+  "expected": {
+    "result": "example.com",
+    "legs": []
+  }
+}

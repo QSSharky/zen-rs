@@ -1,0 +1,41 @@
+{
+  "scenario": "child_ops_add_event_listeners_repeat",
+  "port": "child_ops_add_event_listeners",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:92-104 (Q0664 — addEventListeners: the listener installer (the FULL 28-leg sweep — both loops UNCONDITIONAL; the overlay-block THEN preventable-block order; the capture ALWAYS true; the written-state true return)). The Rust port child_ops.rs add_event_listeners (:499).",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": true,
+    "legs": [
+      "add_event_listener:click:true",
+      "add_event_listener:pointerdown:true",
+      "add_event_listener:pointermove:true",
+      "add_event_listener:pointerup:true",
+      "add_event_listener:scroll:true",
+      "add_event_listener:resize:true",
+      "add_event_listener:click:true",
+      "add_event_listener:pointerdown:true",
+      "add_event_listener:pointermove:true",
+      "add_event_listener:pointerup:true",
+      "add_event_listener:mousemove:true",
+      "add_event_listener:mousedown:true",
+      "add_event_listener:mouseup:true",
+      "add_event_listener:mouseenter:true",
+      "add_event_listener:mouseover:true",
+      "add_event_listener:mouseout:true",
+      "add_event_listener:mouseleave:true",
+      "add_event_listener:touchstart:true",
+      "add_event_listener:touchmove:true",
+      "add_event_listener:touchend:true",
+      "add_event_listener:dblclick:true",
+      "add_event_listener:auxclick:true",
+      "add_event_listener:keypress:true",
+      "add_event_listener:contextmenu:true",
+      "add_event_listener:pointerenter:true",
+      "add_event_listener:pointerover:true",
+      "add_event_listener:pointerout:true",
+      "add_event_listener:pointerleave:true"
+    ]
+  }
+}

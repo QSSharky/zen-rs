@@ -1,0 +1,17 @@
+{
+  "scenario": "child_ops_get_zap_selectors_valid",
+  "port": "child_ops_get_zap_selectors",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:206-213 (Q0669 — getZapSelectors: the selectors fetch (the !domain FALSY guard -> null with ZERO query legs; the valid path returns the sendQuery handle)). The Rust port child_ops.rs get_zap_selectors (:434).",
+  "facts": {},
+  "call": {
+    "domain": "example.com",
+    "handle": 7
+  },
+  "expected": {
+    "result": 7,
+    "legs": [
+      "send_query:ZenBoost:GetZapSelectors:example.com"
+    ]
+  }
+}

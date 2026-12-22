@@ -1,0 +1,14 @@
+{
+  "scenario": "child_ops_handle_zap_event_non_member",
+  "port": "child_ops_handle_zap_event",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:79-86 (Q0663 — handleZapEvent: the event dispatcher (the ALL_EVENTS_SET union gate -> the overlay handleEvent with the PREVENTABLE flag; a non-member type -> ZERO calls; the event_type rides as the observable proxy)). The Rust port child_ops.rs handle_zap_event (:242).",
+  "facts": {},
+  "call": {
+    "event_type": "keydown"
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

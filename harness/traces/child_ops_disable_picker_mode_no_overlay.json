@@ -1,0 +1,18 @@
+{
+  "scenario": "child_ops_disable_picker_mode_no_overlay",
+  "port": "child_ops_disable_picker_mode",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/boosts/actors/ZenBoostsChild.sys.mjs:423-434 (Q0689 — disablePickerMode: the picker-mode shutdown (the SAME NONE-guard shape MINUS the zap-bar message; the notify carries the explicit ondisable msg; ANY other state (zap included) takes the FULL path)). The Rust port child_ops.rs disable_picker_mode (:662).",
+  "facts": {},
+  "call": {
+    "current_state": "picker",
+    "overlay_present": false
+  },
+  "expected": {
+    "result": "none",
+    "legs": [
+      "remove_event_listeners",
+      "send_notify:selector-picker-state-update:ondisable"
+    ]
+  }
+}
