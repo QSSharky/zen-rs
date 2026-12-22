@@ -8354,6 +8354,90 @@ handleTabBrowserDiscarded / onTabSelect / removeTabFromGroup /
 resetTabState / removeGroup / onAfterWorkspaceSessionRestore +
 contextShareSplitView / updateSplitView / deactivateCurrentSplitView
 / activateSplitView — одиннадцать портов).
+
+Слой 4 — семья ZenViewSplitter.mjs, срез 3 (2026-12-23,
+INTEGRATION-125): lifecycle + activation-тир — все одиннадцать
+DONE-строк (Q2815 handleTabClose, Q2816 handleTabBrowserDiscarded,
+Q2817 onTabSelect, Q2818 removeTabFromGroup, Q2836 resetTabState,
+Q2838 removeGroup, Q2886 onAfterWorkspaceSessionRestore,
+Q2847 contextShareSplitView, Q2855 updateSplitView,
+Q2856 deactivateCurrentSplitView, Q2857 activateSplitView — все в
+zen/split_view/: mod.rs). Источник — файл ZenViewSplitter.mjs
+(2702 строки). Якоря портов: handleTabClose :157-169,
+handleTabBrowserDiscarded :175-185, onTabSelect :192-201,
+removeTabFromGroup :214-268, resetTabState :1123-1136, removeGroup
+:1158-1175, contextShareSplitView :1296-1301, updateSplitView
+:1581-1594, deactivateCurrentSplitView :1602-1622, activateSplitView
+:1630-1670, onAfterWorkspaceSessionRestore :2543-2552. Wire —
+тот же wirings/split_view.rs: плюс 11 wire-имён и 7 хелперов:
+build_lifecycle_state / groups_to_value / opt_str_to_value /
+marked_to_value / activation_to_value / deactivation_to_value /
+update_to_value; билдер слайса 2 build_splitter_full НЕ тронут —
+lifecycle-билдер его компонентует); регистрации — два use-блока
+(wirings/mod.rs и equivalence/mod.rs) плюс 11 dispatch-арм
+— реестр 799 → 810. Бин 2650→2695; очередь регенерирована
+аудитом: +18 строк (11 wire + 7 хелперов), DONE/NS не флипаются.
+
+Слайс 3 закрывает lifecycle + activation-тир семьи (DONE-тир
+ZenViewSplitter замкнут — тридцать восемь строк: нарезки 1+2+3).
+Результат-формы слайса: handle_tab_close {last_opened_tab, groups};
+handle_tab_browser_discarded null + ноги unload (паттерн 1+N
+вызовов); on_tab_select {last_opened_tab} + ноги
+[on_location_change]; remove_tab_from_group {groups};
+reset_tab_state {split_view_tabs} — отсортированный сет;
+remove_group {groups, current_view}; on_after_workspace_session_
+restore {current_view} + ноги; context_share_split_view null +
+ноги [share_split_view:{group}]; update_split_view {update,
+current_view, marked}; deactivate_current_split_view
+{deactivation|null, current_view}; activate_split_view
+{activation, current_view, marked, positions}. Ноги — строковая
+конвенция b123. Записанная дивергенция — 1 ячейка (трейсы пинят
+RUST-сторону): D4 — activateSplitView duplicate groups (JS
+`_data.indexOf` — reference identity, вторая структурно равная
+группа матчится САМА на себя, newView = 1; Rust `position` —
+структурное равенство, ПЕРВАЯ равная группа матчится первой,
+newView = 0). Квирки записаны, не починены: splice(-1,1) —
+removeTabFromGroup с табом НЕ из группы (JS снимает ПОСЛЕДНИЙ таб
+группы; Rust TOTAL no-op — caller-invariant пара); reverse() —
+removeGroup разворачивает group.tabs ПЕРЕД удалением группы
+(НЕНАБЛЮДАЕМО — группа удаляется целиком); can_drop — undefined
+до первой записи (коллапс в false на каждом чтении); guard
+deactivate — < 0 СТРОГО (currentView 0 проходит); clear-before-
+find — handleTabClose стирает _lastOpenedTab ДАЖЕ когда таб
+отсутствует в _data (H3); clone-identity — final-ветка
+updateSplitView пинит Rust-клон структурно (JS indexOf — reference
+identity, ранее равная группа матчится первой); same-view re-
+activation — new==old>=0 падает в final (branch1 требует old < 0);
+безусловная запись — onAfterWorkspaceSessionRestore пишет
+currentView=-1 ДАЖЕ когда уже -1 (R5-идемпотентность).
+
+Throw-vs-total класс, НЕ трассирован: removeTabFromGroup out-of-
+range (JS undefined.tabs THROW; Rust return); applyGridLayout
+(null) внутри activateSplitView (JS THROW на null.positionToRoot;
+Rust skip на None). removeNode-хирургия else-ветки removeTabFromGroup
+(OMIT — data core); тело onLocationChange (Q2850 NS-шов — хост
+варит; едет как нога-вызов); все DOM-ноги (resetTabState
+attribute/inset/header/style/listener; removeGroup ungroup/dispatch/
+resetTabState; removeTabFromGroup ungroup/dispatch/selection/
+cmd_zenNewEmptySplit; activateSplitView pendingTabs/setAttribute/
+dispatchEvent; восемь DOM-ног deactivateCurrentSplitView — едут
+как флаги; onTabSelect DOM-ноги; gZenShareManager internals — едет
+как share-нога) — задокументированы, не трассированы. Якорные
+цитаты — в поле js_origin каждой из 45 трасс; тела портов
+разобраны построчно перед wire-фазой, Rust-зеркала сходятся;
+оракул — лишь на чтение. Свидетель b125 — JS-проба (45/45; bad=0,
+untraceable=0; перекрёстная сверка ячеек внутри пробы); ноги — строковая
+конвенция b123 (explicit_unload_tabs:{tabs} / on_location_change:
+{browser} / share_split_view:{group}). Ожидания для трейсов
+собирал генератор: независимая python-реплика покрыла 11 зеркал;
+проба и генератор совпали (45/45; 1 записанная диверсия формы D4
+— дельта проверена по классу). Целевой харнес — 2695/2695
+match (2/2), 0.68 с. Полный прогон — 11970 match / 0 fail @
+1432 бинов.
+
+Следующий шаг — INTEGRATION-126: DONE-тир семьи ZenViewSplitter
+закрыт (тридцать восемь строк — нарезки 1+2+3); следующая семья —
+по каталогу очереди, конкретную нарезку подтвердит скаут b126.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

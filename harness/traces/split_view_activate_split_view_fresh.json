@@ -1,0 +1,53 @@
+{
+  "scenario": "split_view_activate_split_view_fresh",
+  "port": "split_view_activate_split_view",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1630-1670 (Q2857 — activateSplitView(splitData, reset=false): oldView = currentView; newView = _data.indexOf(splitData) — the REFERENCE identity; old >= 0 && old !== new -> deactivateCurrentSplitView() (the intermediate -1 write overwritten); currentView = newView; reset -> removeSplitters (flag); the pendingTabs branch (insertBrowser + the TabSplitViewActivate event — OMITTED, DOM); applyGridToTabs (the empty-id MISS domain); the panel + tabbox setAttribute (OMITTED); applyGridLayout(splitData.layoutTree) — the arena-INDEX adaptation (the JS node object; applyGridLayout(null) THROWs — the throw-vs-total class documented NOT traced; the Rust skips on None); setTabsDocShellState / toggleWrapperDisplay / the SplitViewActivated event (flags 1:1). QUIRK: the Rust structural position — an earlier equal group matches FIRST (D4). The Rust mirror mod.rs activate_split_view (:298 -> SplitViewActivation).",
+  "facts": {},
+  "call": {
+    "group_index": 0,
+    "reset": false,
+    "current_view": -1,
+    "groups": [
+      {
+        "tabs": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "tabs": [
+          "t3"
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "activation": {
+        "old_view": -1,
+        "new_view": 0,
+        "reset": false,
+        "deactivate_current_split_view": false,
+        "remove_splitters": false,
+        "apply_grid_layout": false,
+        "set_tabs_doc_shell_state": true,
+        "toggle_wrapper_display": true,
+        "split_view_activated": true
+      },
+      "current_view": 0,
+      "marked": [
+        {
+          "tab": "t1",
+          "marked": true
+        },
+        {
+          "tab": "t2",
+          "marked": true
+        }
+      ],
+      "positions": []
+    },
+    "legs": []
+  }
+}

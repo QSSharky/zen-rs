@@ -1,0 +1,24 @@
+{
+  "scenario": "split_view_handle_tab_browser_discarded_one_glance",
+  "port": "split_view_handle_tab_browser_discarded",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:175-185 (Q2816 — handleTabBrowserDiscarded: the guard tab.group?.hasAttribute(\"split-view-group\") collapses host-side (absent group -> false); TRUE -> gBrowser.explicitUnloadTabs(group.tabs) the WHOLE list + the per-glance loop (t.glanceTab -> explicitUnloadTabs([glanceTab]); falsy skips) — the 1+N call pattern (Fn NOT FnOnce); the async keyword carries NO await — a plain fn. The Rust mirror mod.rs handle_tab_browser_discarded (:1325, probe b374 33/33 — D1-D8/W1 pins). The seam calls ride as legs: explicit_unload_tabs:{tabs}.",
+  "facts": {},
+  "call": {
+    "has_split_view_group": true,
+    "group_tabs": [
+      "a",
+      "b"
+    ],
+    "glance_map": {
+      "a": "g1"
+    }
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "explicit_unload_tabs:{a,b}",
+      "explicit_unload_tabs:{g1}"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "scenario": "split_view_on_tab_select_early_same_selected_can_drop",
+  "port": "split_view_on_tab_select",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:192-201 (Q2817 — onTabSelect: previousTab = event.detail.previousTab; the EARLY return needs BOTH operands (previousTab === gBrowser.selectedTab && this._canDrop — _canDrop has NO initializer: undefined collapses to false at every read); the write guard previousTab && !previousTab.hasAttribute(\"zen-empty-tab\") -> _lastOpenedTab = previousTab; onLocationChange(event.target.linkedBrowser) ALWAYS on the non-early path. The Rust mirror mod.rs on_tab_select (:1366, probe b374 — T1-T7/W2 pins). The leg: on_location_change:{browser}.",
+  "facts": {},
+  "call": {
+    "previous_tab": "p1",
+    "selected_tab": "p1",
+    "can_drop": true,
+    "linked_browser": "b1"
+  },
+  "expected": {
+    "result": {
+      "last_opened_tab": null
+    },
+    "legs": []
+  }
+}

@@ -5298,6 +5298,90 @@ f32-класс продолжается (прецедент b123): арена-с
 sizes (leaf первый при prepend). Точка схождения форматов:
 арена-спек трейса = f64-вход, результат = f32-пин.
 
+## Срез 98 (INTEGRATION-125): семья ZenViewSplitter.mjs слайс 3 —
+lifecycle + activation-тир (11 портов — все DONE-строки
+очереди: Q2815 handleTabClose, Q2816 handleTabBrowserDiscarded,
+Q2817 onTabSelect, Q2818 removeTabFromGroup, Q2836 resetTabState,
+Q2838 removeGroup, Q2886 onAfterWorkspaceSessionRestore,
+Q2847 contextShareSplitView, Q2855 updateSplitView,
+Q2856 deactivateCurrentSplitView, Q2857 activateSplitView).
+Wire-файл РОЗШИРЕН — wirings/split_view.rs прибавляет 11
+wire-имён плюс 7 хелперов: build_lifecycle_state /
+groups_to_value / opt_str_to_value / marked_to_value /
+activation_to_value / deactivation_to_value / update_to_value;
+билдер слайса 2 build_splitter_full НЕ тронут — lifecycle-билдер
+его компонентует); регистрации — два use-блока (wirings/mod.rs и
+equivalence/mod.rs) плюс 11 dispatch-арм — 799 → 810. Ячеек —
+сорок пять.
+
+Слайс 3 закрывает lifecycle + activation-тир семьи:
+handle_tab_close / handle_tab_browser_discarded / on_tab_select /
+remove_tab_from_group / reset_tab_state / remove_group /
+on_after_workspace_session_restore — методы mod.rs;
+context_share_split_view / update_split_view /
+deactivate_current_split_view / activate_split_view — свободные
+функции mod.rs. Результат-формы слайса: handle_tab_close
+{last_opened_tab, groups}; handle_tab_browser_discarded null +
+ноги unload (паттерн 1+N вызовов); on_tab_select
+{last_opened_tab} + ноги [on_location_change];
+remove_tab_from_group {groups}; reset_tab_state
+{split_view_tabs} — отсортированный сет; remove_group
+{groups, current_view}; on_after_workspace_session_restore
+{current_view} + ноги; context_share_split_view null + ноги
+[share_split_view:{group}]; update_split_view {update,
+current_view, marked}; deactivate_current_split_view
+{deactivation|null, current_view}; activate_split_view
+{activation, current_view, marked, positions}. Ноги — строковая
+конвенция b123 (explicit_unload_tabs:{tabs} /
+on_location_change:{browser} / share_split_view:{group}).
+
+Записанная дивергенция — 1 ячейка (трейсы пинят RUST-сторону):
+D4 (activate_split_view duplicate_groups): JS `_data.indexOf` —
+reference identity (вторая структурно равная группа матчится
+САМА на себя, newView = 1); Rust `position` — структурное
+равенство (ПЕРВАЯ равная группа матчится первой, newView = 0).
+Проба (JS-identity) и python-реплика (Rust-структура) расходятся
+на этой ячейке — направление дельты проверено по классу.
+
+Квирки записаны, не починены: splice(-1,1) — removeTabFromGroup
+с табом НЕ из группы (JS снимает ПОСЛЕДНИЙ таб группы; Rust —
+TOTAL no-op, caller-invariant пара, фикстуры её несут); reverse()
+— removeGroup разворачивает group.tabs ПЕРЕД удалением группы
+(НЕНАБЛЮДАЕМО — группа удаляется целиком); can_drop — undefined
+до первой записи (_canDrop без инициализатора — коллапс в false
+на каждом чтении); guard deactivate — < 0 СТРОГО (currentView 0
+проходит); clear-before-find — handleTabClose стирает
+_lastOpenedTab ДАЖЕ когда таб отсутствует в _data (H3);
+clone-identity — final-ветка updateSplitView пинит Rust-клон
+структурно (JS indexOf — reference identity, ранее равная группа
+матчится первой); same-view re-activation — new==old>=0 падает в
+final (branch1 требует old < 0); безусловная запись —
+onAfterWorkspaceSessionRestore пишет currentView=-1 ДАЖЕ когда
+уже -1 (R5-идемпотентность); apply_grid_to_tabs пустой id ""
+(MISS-домен — фикстуры несут непустые id).
+
+Throw-vs-total класс, НЕ трассирован: removeTabFromGroup
+out-of-range (JS undefined.tabs THROW; Rust return);
+applyGridLayout(null) внутри activateSplitView (JS THROW на
+null.positionToRoot; Rust skip на None). removeNode-хирургия
+else-ветки removeTabFromGroup (OMIT — data core); тело
+onLocationChange (Q2850 NS-шов — хост варит; едет как
+нога-вызов); все DOM-ноги (resetTabState attribute/inset/header/
+style/listener; removeGroup ungroup/dispatch/resetTabState;
+removeTabFromGroup ungroup/dispatch/selection/cmd_zenNewEmptySplit;
+activateSplitView pendingTabs/setAttribute/dispatchEvent;
+восемь DOM-ног deactivateCurrentSplitView — едут как флаги;
+onTabSelect DOM-ноги; gZenShareManager internals — едет как
+share-нога) — задокументированы, не трассированы.
+
+Свидетель b125 — JS-проба (45/45; bad=0, untraceable=0):
+независимая python-реплика генератора и проба совпали (45/45;
+1 из них — записанная диверсия формы D4, направление дельты
+проверено по классу). Арена-спек несёт размеры степенями двойки (50/100) —
+f32==f64 сохраняется (слайс 3 dust-класса НЕ несёт). Точка
+схождения форматов: call-спек трейса = JS-identity-вход пробы,
+результат = Rust-structure-пин.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -7293,6 +7377,13 @@ sizes (leaf первый при prepend). Точка схождения форм
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
 | spaces_workspace_being_edited_miss_fallback | workspace_being_edited | hand-fixture | match |
+| split_view_activate_split_view_duplicate_groups | split_view_activate_split_view | hand-fixture | match |
+| split_view_activate_split_view_fresh | split_view_activate_split_view | hand-fixture | match |
+| split_view_activate_split_view_layout_tree_none | split_view_activate_split_view | hand-fixture | match |
+| split_view_activate_split_view_layout_tree_some | split_view_activate_split_view | hand-fixture | match |
+| split_view_activate_split_view_reset_true | split_view_activate_split_view | hand-fixture | match |
+| split_view_activate_split_view_switch_view | split_view_activate_split_view | hand-fixture | match |
+| split_view_activate_split_view_unknown_data | split_view_activate_split_view | hand-fixture | match |
 | split_view_add_child_empty_splitter | split_view_add_child | hand-fixture | match |
 | split_view_add_child_nested_splitter | split_view_add_child | hand-fixture | match |
 | split_view_add_child_prepend_false | split_view_add_child | hand-fixture | match |
@@ -7338,11 +7429,17 @@ sizes (leaf первый при prepend). Точка схождения форм
 | split_view_can_open_link_in_split_view_out_of_bounds | split_view_can_open_link_in_split_view | hand-fixture | match |
 | split_view_can_split_hides_false | split_view_can_split | hand-fixture | match |
 | split_view_can_split_hides_true | split_view_can_split | hand-fixture | match |
+| split_view_context_share_split_view_attribute_false | split_view_context_share_split_view | hand-fixture | match |
+| split_view_context_share_split_view_no_group | split_view_context_share_split_view | hand-fixture | match |
+| split_view_context_share_split_view_share_called | split_view_context_share_split_view | hand-fixture | match |
 | split_view_create_empty_split_bottom | split_view_create_empty_split | hand-fixture | match |
 | split_view_create_empty_split_can_split_false | split_view_create_empty_split | hand-fixture | match |
 | split_view_create_empty_split_left | split_view_create_empty_split | hand-fixture | match |
 | split_view_create_empty_split_right | split_view_create_empty_split | hand-fixture | match |
 | split_view_create_empty_split_top | split_view_create_empty_split | hand-fixture | match |
+| split_view_deactivate_current_split_view_deck_selected_true | split_view_deactivate_current_split_view | hand-fixture | match |
+| split_view_deactivate_current_split_view_guard_minus_one | split_view_deactivate_current_split_view | hand-fixture | match |
+| split_view_deactivate_current_split_view_guard_zero_passes | split_view_deactivate_current_split_view | hand-fixture | match |
 | split_view_dispatch_item_event_empty_event_name | split_view_dispatch_item_event | hand-fixture | match |
 | split_view_dispatch_item_event_typical | split_view_dispatch_item_event | hand-fixture | match |
 | split_view_flush_style_empty | split_view_flush_style | hand-fixture | match |
@@ -7351,20 +7448,48 @@ sizes (leaf первый при prepend). Точка схождения форм
 | split_view_get_split_node_from_tab_found | split_view_get_split_node_from_tab | hand-fixture | match |
 | split_view_get_split_node_from_tab_not_found | split_view_get_split_node_from_tab | hand-fixture | match |
 | split_view_get_split_node_from_tab_split_node_ignored | split_view_get_split_node_from_tab | hand-fixture | match |
+| split_view_handle_tab_browser_discarded_no_glance | split_view_handle_tab_browser_discarded | hand-fixture | match |
+| split_view_handle_tab_browser_discarded_no_group | split_view_handle_tab_browser_discarded | hand-fixture | match |
+| split_view_handle_tab_browser_discarded_one_glance | split_view_handle_tab_browser_discarded | hand-fixture | match |
+| split_view_handle_tab_browser_discarded_two_glance | split_view_handle_tab_browser_discarded | hand-fixture | match |
+| split_view_handle_tab_close_2tab_group | split_view_handle_tab_close | hand-fixture | match |
+| split_view_handle_tab_close_3tab_group | split_view_handle_tab_close | hand-fixture | match |
+| split_view_handle_tab_close_last_opened_found | split_view_handle_tab_close | hand-fixture | match |
+| split_view_handle_tab_close_unknown_tab | split_view_handle_tab_close | hand-fixture | match |
 | split_view_height_in_parent_column_parent | split_view_height_in_parent | hand-fixture | match |
 | split_view_height_in_parent_float_dust | split_view_height_in_parent | hand-fixture | match |
 | split_view_height_in_parent_row_parent | split_view_height_in_parent | hand-fixture | match |
+| split_view_on_after_workspace_session_restore_already_minus_one | split_view_on_after_workspace_session_restore | hand-fixture | match |
+| split_view_on_after_workspace_session_restore_guard_true | split_view_on_after_workspace_session_restore | hand-fixture | match |
+| split_view_on_after_workspace_session_restore_no_group | split_view_on_after_workspace_session_restore | hand-fixture | match |
+| split_view_on_after_workspace_session_restore_pinned | split_view_on_after_workspace_session_restore | hand-fixture | match |
+| split_view_on_tab_select_early_guard_can_drop_false | split_view_on_tab_select | hand-fixture | match |
+| split_view_on_tab_select_early_same_selected_can_drop | split_view_on_tab_select | hand-fixture | match |
+| split_view_on_tab_select_no_previous | split_view_on_tab_select | hand-fixture | match |
+| split_view_on_tab_select_skip_write_zen_empty | split_view_on_tab_select | hand-fixture | match |
+| split_view_on_tab_select_write_previous | split_view_on_tab_select | hand-fixture | match |
 | split_view_opposite_side_bottom | split_view_opposite_side | hand-fixture | match |
 | split_view_opposite_side_case_sensitive | split_view_opposite_side | hand-fixture | match |
 | split_view_opposite_side_top | split_view_opposite_side | hand-fixture | match |
 | split_view_opposite_side_unknown_center | split_view_opposite_side | hand-fixture | match |
+| split_view_remove_group_current_eq | split_view_remove_group | hand-fixture | match |
+| split_view_remove_group_current_gt | split_view_remove_group | hand-fixture | match |
+| split_view_remove_group_current_lt | split_view_remove_group | hand-fixture | match |
+| split_view_remove_group_out_of_range | split_view_remove_group | hand-fixture | match |
 | split_view_remove_node_leftover_root | split_view_remove_node | hand-fixture | match |
 | split_view_remove_node_promote_diff_dir | split_view_remove_node | hand-fixture | match |
 | split_view_remove_node_promote_same_dir | split_view_remove_node | hand-fixture | match |
 | split_view_remove_node_scale_branch | split_view_remove_node | hand-fixture | match |
+| split_view_remove_tab_from_group_index_out_of_range | split_view_remove_tab_from_group | hand-fixture | match |
+| split_view_remove_tab_from_group_three_tabs | split_view_remove_tab_from_group | hand-fixture | match |
+| split_view_remove_tab_from_group_two_tabs | split_view_remove_tab_from_group | hand-fixture | match |
+| split_view_remove_tab_from_group_unknown_tab_none_index | split_view_remove_tab_from_group | hand-fixture | match |
 | split_view_reset_container_style_flag_off | split_view_reset_container_style | hand-fixture | match |
 | split_view_reset_container_style_flag_on | split_view_reset_container_style | hand-fixture | match |
 | split_view_reset_container_style_zero_container | split_view_reset_container_style | hand-fixture | match |
+| split_view_reset_tab_state_for_unsplit_true_invariant | split_view_reset_tab_state | hand-fixture | match |
+| split_view_reset_tab_state_marked_tab | split_view_reset_tab_state | hand-fixture | match |
+| split_view_reset_tab_state_unmarked_tab | split_view_reset_tab_state | hand-fixture | match |
 | split_view_serialize_node_grid_like | split_view_serialize_node | hand-fixture | match |
 | split_view_serialize_node_leaf_solo | split_view_serialize_node | hand-fixture | match |
 | split_view_serialize_node_nested_3 | split_view_serialize_node | hand-fixture | match |
@@ -7398,6 +7523,10 @@ sizes (leaf первый при prepend). Точка схождения форм
 | split_view_swap_nodes_same_parent | split_view_swap_nodes | hand-fixture | match |
 | split_view_tab_browser_panel_typical | split_view_tab_browser_panel | hand-fixture | match |
 | split_view_tab_browser_panel_zero_handle | split_view_tab_browser_panel | hand-fixture | match |
+| split_view_update_split_view_branch1_empty_noop | split_view_update_split_view | hand-fixture | match |
+| split_view_update_split_view_branch2_deactivate | split_view_update_split_view | hand-fixture | match |
+| split_view_update_split_view_branch3_activate | split_view_update_split_view | hand-fixture | match |
+| split_view_update_split_view_same_view_fallthrough | split_view_update_split_view | hand-fixture | match |
 | split_view_width_in_parent_column_parent | split_view_width_in_parent | hand-fixture | match |
 | split_view_width_in_parent_row_parent | split_view_width_in_parent | hand-fixture | match |
 | sync_applier_apply_batch_empty | sync_applier_apply_batch | hand-fixture | match |
@@ -7951,4 +8080,4 @@ sizes (leaf первый при prepend). Точка схождения форм
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2650; divergence 0; unsupported 0; total 2650
+summary: match 2695; divergence 0; unsupported 0; total 2695

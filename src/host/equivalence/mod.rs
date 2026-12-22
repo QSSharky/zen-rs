@@ -359,18 +359,23 @@ use wirings::{
     wire_spaces_section_rename_ids, wire_spaces_section_row_positions,
     wire_spaces_section_shift_cards, wire_spaces_section_space_of, wire_spaces_section_update_drag,
     wire_spaces_section_update_library_width, wire_spaces_section_update_scroll_borders,
-    wire_spaces_section_updated, wire_split_view_add_child, wire_split_view_add_tab_to_split,
-    wire_split_view_apply_grid_layout, wire_split_view_apply_grid_to_tabs,
-    wire_split_view_calculate_drop_side, wire_split_view_calculate_hover_side,
-    wire_split_view_calculate_layout_tree, wire_split_view_can_open_link_in_split_view,
-    wire_split_view_can_split, wire_split_view_create_empty_split,
-    wire_split_view_dispatch_item_event, wire_split_view_flush_style,
-    wire_split_view_get_split_node_from_tab, wire_split_view_height_in_parent,
-    wire_split_view_opposite_side, wire_split_view_remove_node,
-    wire_split_view_reset_container_style, wire_split_view_serialize_node,
-    wire_split_view_split_into_node, wire_split_view_split_tabs, wire_split_view_split_view_active,
-    wire_split_view_split_view_browsers, wire_split_view_style_container,
-    wire_split_view_swap_field, wire_split_view_swap_nodes, wire_split_view_tab_browser_panel,
+    wire_spaces_section_updated, wire_split_view_activate_split_view, wire_split_view_add_child,
+    wire_split_view_add_tab_to_split, wire_split_view_apply_grid_layout,
+    wire_split_view_apply_grid_to_tabs, wire_split_view_calculate_drop_side,
+    wire_split_view_calculate_hover_side, wire_split_view_calculate_layout_tree,
+    wire_split_view_can_open_link_in_split_view, wire_split_view_can_split,
+    wire_split_view_context_share_split_view, wire_split_view_create_empty_split,
+    wire_split_view_deactivate_current_split_view, wire_split_view_dispatch_item_event,
+    wire_split_view_flush_style, wire_split_view_get_split_node_from_tab,
+    wire_split_view_handle_tab_browser_discarded, wire_split_view_handle_tab_close,
+    wire_split_view_height_in_parent, wire_split_view_on_after_workspace_session_restore,
+    wire_split_view_on_tab_select, wire_split_view_opposite_side, wire_split_view_remove_group,
+    wire_split_view_remove_node, wire_split_view_remove_tab_from_group,
+    wire_split_view_reset_container_style, wire_split_view_reset_tab_state,
+    wire_split_view_serialize_node, wire_split_view_split_into_node, wire_split_view_split_tabs,
+    wire_split_view_split_view_active, wire_split_view_split_view_browsers,
+    wire_split_view_style_container, wire_split_view_swap_field, wire_split_view_swap_nodes,
+    wire_split_view_tab_browser_panel, wire_split_view_update_split_view,
     wire_split_view_width_in_parent, wire_srgb_to_linear, wire_style_cleanup,
     wire_sync_applier_apply_batch, wire_sync_applier_apply_ordering,
     wire_sync_applier_apply_relative_order, wire_sync_applier_resolve_container_id,
@@ -1528,6 +1533,23 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "split_view_apply_grid_layout" => wire_split_view_apply_grid_layout(spec),
         "split_view_serialize_node" => wire_split_view_serialize_node(spec),
         "split_view_create_empty_split" => wire_split_view_create_empty_split(spec),
+        "split_view_handle_tab_close" => wire_split_view_handle_tab_close(spec),
+        "split_view_handle_tab_browser_discarded" => {
+            wire_split_view_handle_tab_browser_discarded(spec)
+        }
+        "split_view_on_tab_select" => wire_split_view_on_tab_select(spec),
+        "split_view_remove_tab_from_group" => wire_split_view_remove_tab_from_group(spec),
+        "split_view_reset_tab_state" => wire_split_view_reset_tab_state(spec),
+        "split_view_remove_group" => wire_split_view_remove_group(spec),
+        "split_view_on_after_workspace_session_restore" => {
+            wire_split_view_on_after_workspace_session_restore(spec)
+        }
+        "split_view_context_share_split_view" => wire_split_view_context_share_split_view(spec),
+        "split_view_update_split_view" => wire_split_view_update_split_view(spec),
+        "split_view_deactivate_current_split_view" => {
+            wire_split_view_deactivate_current_split_view(spec)
+        }
+        "split_view_activate_split_view" => wire_split_view_activate_split_view(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

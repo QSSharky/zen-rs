@@ -64,12 +64,26 @@
 //! (splitTabs over-max — the Rust filter caps, the JS does NOT);
 //! D2 (the root-size class — the Rust add_split 100.0 vs the JS
 //! undefined); D3 (the f32 dust cells — the traces pin the f32).
+//!
+//! INTEGRATION-125 EXTENDED the family (the slice 3 — the LIFECYCLE
+//! tier): the ELEVEN DONE ports handleTabClose/handleTabBrowserDiscarded/
+//! onTabSelect/removeTabFromGroup/resetTabState/removeGroup/
+//! onAfterWorkspaceSessionRestore/contextShareSplitView/updateSplitView/
+//! deactivateCurrentSplitView/activateSplitView — 45 trace cells (the
+//! lifecycle state builder build_lifecycle_state + the groups/
+//! activation/deactivation/marked converters; the seam legs ride the
+//! b123 string convention). The RECORDED divergence class: D4 (the
+//! activateSplitView duplicate-groups cell — the JS indexOf is
+//! reference identity; the Rust structural position matches the FIRST
+//! equal group).
 
 use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::split_view::nodes::{Node, ZenViewSplitterNodes};
 use crate::zen::split_view::{
-    calculate_drop_side, calculate_hover_side, dispatch_item_event, flush_style, opposite_side,
-    reset_container_style, style_container, swap_field, SerializedGroup, SerializedNode, SplitData,
+    activate_split_view, calculate_drop_side, calculate_hover_side, context_share_split_view,
+    deactivate_current_split_view, dispatch_item_event, flush_style, opposite_side,
+    reset_container_style, style_container, swap_field, update_split_view, SerializedGroup,
+    SerializedNode, SplitData, SplitViewActivation, SplitViewDeactivation, SplitViewUpdate,
     ZenViewSplitter,
 };
 use serde_json::{json, Value};
@@ -1134,6 +1148,531 @@ pub(in crate::host::equivalence) fn wire_split_view_create_empty_split(
     let observed: Vec<String> = Vec::new();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, json!({ "groups": groups })),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+// ================================================================
+// the LIFECYCLE tier (INTEGRATION-125 — the slice 3: the ELEVEN
+// DONE ports of the ZenViewSplitter.mjs family — handleTabClose/
+// handleTabBrowserDiscarded/onTabSelect/removeTabFromGroup/
+// resetTabState/removeGroup/onAfterWorkspaceSessionRestore/
+// contextShareSplitView/updateSplitView/deactivateCurrentSplitView/
+// activateSplitView — 45 trace cells).
+//
+// The lifecycle state builder (build_lifecycle_state) composes the
+// surgery build_splitter_full (the arena + the full SplitData
+// groups) with the lifecycle field facts (current_view/
+// last_opened_tab/can_drop/split_view_tabs — the ABSENT facts
+// converge to the port defaults: -1/None/false/empty — the probe
+// default shape).
+//
+// The RECORDED divergence class (the entry carries it; the traces
+// PIN the Rust side):
+// D4. activateSplitView duplicate groups: the JS `_data.indexOf` is
+//     REFERENCE identity — the second structurally-equal group
+//     matches ITSELF (newView = 1); the Rust `position` is
+//     STRUCTURAL equality — the FIRST equal group matches first
+//     (newView = 0). The trace pins the Rust 0.
+//
+// The UNTRACEABLE classes (documented, NO cell rides them): the
+// throw-vs-total legs (removeTabFromGroup out-of-range — the JS
+// `undefined.tabs` THROWs, the Rust returns; applyGridLayout NULL —
+// the JS throws on `null.positionToRoot`, the Rust skips); the
+// splice(-1,1) quirk (the tab NOT in the group — the JS removes the
+// LAST tab, the Rust is a TOTAL no-op — the caller-invariant pair
+// documented); the DOM legs (resetTabState attribute/inset/header/
+// style/listener; removeGroup ungroup/dispatch/resetTabState;
+// removeTabFromGroup ungroup/dispatch/selection/cmd_zenNewEmptySplit;
+// activateSplitView pendingTabs/setAttribute/dispatchEvent; the
+// deactivateCurrentSplitView eight DOM legs — the flags carry them;
+// onTabSelect DOM legs; the gZenShareManager internals — the share
+// leg carries them).
+// ================================================================
+
+/// The lifecycle state builder — the surgery build_splitter_full
+/// shape (the arena + the full SplitData groups) PLUS the lifecycle
+/// field facts: current_view (ABSENT -> -1 — the port default),
+/// last_opened_tab (ABSENT -> None), can_drop (ABSENT -> false —
+/// the `_canDrop` NO-initializer collapse), split_view_tabs (ABSENT
+/// -> the empty set — the trace carries the SORTED display).
+fn build_lifecycle_state(call: &Value) -> ZenViewSplitter {
+    let mut s = build_splitter_full(call);
+    if let Some(cv) = call.get("current_view").and_then(Value::as_i64) {
+        s.current_view = cv;
+    }
+    if let Some(lot) = call.get("last_opened_tab").and_then(Value::as_str) {
+        s.last_opened_tab = Some(lot.to_string());
+    }
+    s.can_drop = call
+        .get("can_drop")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    if let Some(tabs) = call.get("split_view_tabs").and_then(Value::as_array) {
+        s.split_view_tabs = tabs
+            .iter()
+            .map(|t| {
+                t.as_str()
+                    .unwrap_or_else(|| panic!("the split_view_tabs array carries strings"))
+                    .to_string()
+            })
+            .collect();
+    }
+    s
+}
+
+/// The groups snapshot — the {group_id, tabs, grid_type, layout_tree}
+/// rows (the snake_case field names — the Rust struct field shape;
+/// the lifecycle-slice convention, NOT the serialize-transport
+/// camelCase).
+fn groups_to_value(data: &[SplitData]) -> Value {
+    Value::Array(
+        data.iter()
+            .map(|g| {
+                json!({
+                    "group_id": g.group_id,
+                    "tabs": g.tabs,
+                    "grid_type": g.grid_type,
+                    "layout_tree": g.layout_tree.map(|i| Value::from(i as u64)).unwrap_or(Value::Null),
+                })
+            })
+            .collect(),
+    )
+}
+
+/// The optional-string fact -> the Value (Some -> the string;
+/// None -> NULL — the `_lastOpenedTab` null shape).
+fn opt_str_to_value(v: &Option<String>) -> Value {
+    match v {
+        Some(s) => Value::String(s.clone()),
+        None => Value::Null,
+    }
+}
+
+/// The marked snapshot — the {tab, marked} rows over the given tabs
+/// IN THE INPUT ORDER (the apply_grid_to_tabs effect display — the
+/// set-membership read).
+fn marked_to_value(s: &ZenViewSplitter, tabs: &[String]) -> Value {
+    Value::Array(
+        tabs.iter()
+            .map(|t| {
+                json!({
+                    "tab": t.as_str(),
+                    "marked": s.split_view_tabs.contains(t),
+                })
+            })
+            .collect(),
+    )
+}
+
+/// The SplitViewActivation -> Value manual assembly (the snake_case
+/// field names; the i64 views ride the integer form).
+fn activation_to_value(a: &SplitViewActivation) -> Value {
+    json!({
+        "old_view": a.old_view,
+        "new_view": a.new_view,
+        "reset": a.reset,
+        "deactivate_current_split_view": a.deactivate_current_split_view,
+        "remove_splitters": a.remove_splitters,
+        "apply_grid_layout": a.apply_grid_layout,
+        "set_tabs_doc_shell_state": a.set_tabs_doc_shell_state,
+        "toggle_wrapper_display": a.toggle_wrapper_display,
+        "split_view_activated": a.split_view_activated,
+    })
+}
+
+/// The SplitViewDeactivation -> Value manual assembly (the snake_case
+/// field names — the eight DOM-leg flags + the host-facing echo).
+fn deactivation_to_value(d: &SplitViewDeactivation) -> Value {
+    json!({
+        "set_tabs_doc_shell_state": d.set_tabs_doc_shell_state,
+        "reset_container_style": d.reset_container_style,
+        "remove_splitters": d.remove_splitters,
+        "remove_panel_attribute": d.remove_panel_attribute,
+        "remove_tabbox_attribute": d.remove_tabbox_attribute,
+        "toggle_wrapper_display": d.toggle_wrapper_display,
+        "maybe_disable_opening_tab": d.maybe_disable_opening_tab,
+        "split_view_deactivated": d.split_view_deactivated,
+        "remove_deck_selected": d.remove_deck_selected,
+    })
+}
+
+/// The SplitViewUpdate -> Value manual assembly (the deactivation/
+/// activation Options ride NULL; the flag rides the boolean).
+fn update_to_value(u: &SplitViewUpdate) -> Value {
+    json!({
+        "deactivation": u.deactivation.as_ref().map(deactivation_to_value).unwrap_or(Value::Null),
+        "disabled_tab_rearrange_view": u.disabled_tab_rearrange_view,
+        "activation": u.activation.as_ref().map(activation_to_value).unwrap_or(Value::Null),
+    })
+}
+
+/// The Q2815 handleTabClose wiring — the CLEAR rides BEFORE the find
+/// (the tab clears even when absent from the data — H3); the
+/// findIndex miss -> return; the hit -> remove_tab_from_group (the
+/// {forUnsplit: true} options object feeds the data core — the flag
+/// rides the DOM-omitted resetTabState leg, Q2836). The result: the
+/// post-state {last_opened_tab, groups}.
+pub(in crate::host::equivalence) fn wire_split_view_handle_tab_close(spec: &TraceSpec) -> Verdict {
+    let mut s = build_lifecycle_state(&spec.call);
+    let tab = f_str(&spec.call, "tab");
+    s.handle_tab_close(&tab);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({
+                "last_opened_tab": opt_str_to_value(&s.last_opened_tab),
+                "groups": groups_to_value(&s.data),
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2816 handleTabBrowserDiscarded wiring — the guard collapses
+/// the optional chaining host-side (absent group -> false); TRUE ->
+/// the WHOLE-list unload + the per-glance single-element calls (the
+/// 1+N pattern; the falsy glance skips); the async keyword carries
+/// NO await — a plain fn. The seam calls ride as legs:
+/// `explicit_unload_tabs:{tabs}`. The result: NULL.
+pub(in crate::host::equivalence) fn wire_split_view_handle_tab_browser_discarded(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut s = build_lifecycle_state(&spec.call);
+    let has_split_view_group = f_bool(&spec.call, "has_split_view_group");
+    let group_tabs = f_str_array(&spec.call, "group_tabs");
+    let glance_map: HashMap<String, String> = map_of(&spec.call, "glance_map");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let push_leg = {
+        let l = legs.clone();
+        move |tabs: &[String]| {
+            l.borrow_mut()
+                .push(format!("explicit_unload_tabs:{{{}}}", tabs.join(",")))
+        }
+    };
+    s.handle_tab_browser_discarded(
+        has_split_view_group,
+        &group_tabs,
+        |t| glance_map.get(t).cloned(),
+        push_leg,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2817 onTabSelect wiring — the early return needs BOTH
+/// operands (previous === selected && can_drop — the `_canDrop` has
+/// NO initializer: undefined collapses to false at every read); the
+/// write guard truthy previous && NOT zen-empty-tab; the location
+/// leg ALWAYS on the non-early path. The leg:
+/// `on_location_change:{browser}`. The result: {last_opened_tab}.
+pub(in crate::host::equivalence) fn wire_split_view_on_tab_select(spec: &TraceSpec) -> Verdict {
+    let mut s = build_lifecycle_state(&spec.call);
+    let previous_tab = spec.call.get("previous_tab").and_then(Value::as_str);
+    let selected_tab = f_str(&spec.call, "selected_tab");
+    let zen_empty_tabs: Vec<String> = spec
+        .call
+        .get("zen_empty_tabs")
+        .and_then(Value::as_array)
+        .map(|arr| {
+            arr.iter()
+                .map(|t| {
+                    t.as_str()
+                        .unwrap_or_else(|| panic!("the zen_empty_tabs array carries strings"))
+                        .to_string()
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let linked_browser = f_str(&spec.call, "linked_browser");
+    let mut observed: Vec<String> = Vec::new();
+    s.on_tab_select(
+        previous_tab,
+        &selected_tab,
+        |tab, attr| attr == "zen-empty-tab" && zen_empty_tabs.iter().any(|e| e == tab),
+        &linked_browser,
+        |browser| observed.push(format!("on_location_change:{{{browser}}}")),
+    );
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({ "last_opened_tab": opt_str_to_value(&s.last_opened_tab) }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2818 removeTabFromGroup wiring — the data core: the index
+/// resolves (explicit or findIndex — the miss returns); the guards
+/// (out-of-range -> return TOTAL — the JS `undefined.tabs` THROWs;
+/// tab-not-in-group -> return TOTAL — the JS splice(-1,1) quirk
+/// removes the LAST tab — the caller-invariant pair); len < 3 -> the
+/// whole group goes (remove_group); else the splice. The
+/// resetTabState/ungroup/dispatch/removeNode-surgery/selection legs
+/// OMITTED. The result: {groups}.
+pub(in crate::host::equivalence) fn wire_split_view_remove_tab_from_group(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut s = build_lifecycle_state(&spec.call);
+    let tab = f_str(&spec.call, "tab");
+    let group_index = spec
+        .call
+        .get("group_index")
+        .and_then(Value::as_u64)
+        .map(|v| v as usize);
+    s.remove_tab_from_group(&tab, group_index);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({ "groups": groups_to_value(&s.data) }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2836 resetTabState wiring — the core: splitView = false (the
+/// set membership); the forUnsplit flag affects ONLY the
+/// docShellIsActive leg (OMITTED) — the core is flag-invariant. The
+/// attribute/inset/header/style/listener legs OMITTED. The result:
+/// {split_view_tabs} — the SORTED display (the HashSet order is
+/// nondeterministic; the probe sorts too).
+pub(in crate::host::equivalence) fn wire_split_view_reset_tab_state(spec: &TraceSpec) -> Verdict {
+    let mut s = build_lifecycle_state(&spec.call);
+    let tab = f_str(&spec.call, "tab");
+    let for_unsplit = spec
+        .call
+        .get("for_unsplit")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    s.reset_tab_state(&tab, for_unsplit);
+    let mut sorted: Vec<&str> = s.split_view_tabs.iter().map(|t| t.as_str()).collect();
+    sorted.sort();
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({
+                "split_view_tabs": sorted
+                    .into_iter()
+                    .map(|t| Value::String(t.to_string()))
+                    .collect::<Vec<Value>>(),
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2838 removeGroup wiring — the currentView adjustment (eq ->
+/// -1; gt -> decrement); the group splice. The JS reverse() mutation
+/// rides BEFORE the group removal — UNOBSERVABLE (the group goes
+/// whole) — recorded, NOT traced. The ungroup/dispatch/resetTabState
+/// legs OMITTED. The result: {groups, current_view}.
+pub(in crate::host::equivalence) fn wire_split_view_remove_group(spec: &TraceSpec) -> Verdict {
+    let mut s = build_lifecycle_state(&spec.call);
+    let group_index = f_u64(&spec.call, "group_index") as usize;
+    s.remove_group(group_index);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({
+                "groups": groups_to_value(&s.data),
+                "current_view": Value::from(s.current_view),
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2886 onAfterWorkspaceSessionRestore wiring — the && guard
+/// short-circuits per operand (group-attribute read AND !pinned —
+/// both gBrowser globals host-extracted, the B372 anchor); TRUE ->
+/// the UNCONDITIONAL currentView = -1 write (even when already -1 —
+/// the R5 idempotence) + the location leg. The leg:
+/// `on_location_change:{browser}`. The result: {current_view}.
+pub(in crate::host::equivalence) fn wire_split_view_on_after_workspace_session_restore(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut s = build_lifecycle_state(&spec.call);
+    let has_split_view_group = f_bool(&spec.call, "has_split_view_group");
+    let selected_tab_pinned = f_bool(&spec.call, "selected_tab_pinned");
+    let linked_browser = f_str(&spec.call, "linked_browser");
+    let mut observed: Vec<String> = Vec::new();
+    s.on_after_workspace_session_restore(
+        has_split_view_group,
+        selected_tab_pinned,
+        &linked_browser,
+        |browser| observed.push(format!("on_location_change:{{{browser}}}")),
+    );
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({ "current_view": Value::from(s.current_view) }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2847 contextShareSplitView wiring — the chain collapses
+/// host-side (None = the context tab OR its group absent — BOTH legs
+/// short-circuit); the group handle rides VERBATIM into the share
+/// leg; AT MOST ONE call (no loop). The leg:
+/// `share_split_view:{group}`. The result: NULL.
+pub(in crate::host::equivalence) fn wire_split_view_context_share_split_view(
+    spec: &TraceSpec,
+) -> Verdict {
+    let context_group = spec.call.get("context_group").and_then(Value::as_u64);
+    let has_split_view_group = f_bool(&spec.call, "has_split_view_group");
+    let mut observed: Vec<String> = Vec::new();
+    context_share_split_view(
+        context_group,
+        |_group, _attr| has_split_view_group,
+        |group| observed.push(format!("share_split_view:{{{group}}}")),
+    );
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2855 updateSplitView wiring — the three exits: branch1 (new
+/// === old && old < 0 — the EMPTY no-op); branch2 (new < 0 &&
+/// old >= 0 — the deactivation delegation, the NO-argument call:
+/// removeDeckSelected defaults false); the FINAL
+/// (disableTabRearrangeView + activateSplitView(_data[newView])
+/// reset=false — the CLONE: position by structural equality — an
+/// earlier equal group matches FIRST; the JS indexOf is reference
+/// identity — recorded). The marked snapshot rides the target-group
+/// tabs (the apply_grid_to_tabs effect). The result: {update,
+/// current_view, marked}.
+pub(in crate::host::equivalence) fn wire_split_view_update_split_view(spec: &TraceSpec) -> Verdict {
+    let mut s = build_lifecycle_state(&spec.call);
+    let tab = f_str(&spec.call, "tab");
+    let update = update_split_view(&mut s, &tab);
+    let marked = match update.activation.as_ref() {
+        Some(_) => {
+            // the FINAL branch — the target group = the group
+            // carrying the tab (newView >= 0 guaranteed).
+            let target_tabs: Vec<String> = s
+                .data
+                .iter()
+                .find(|g| g.tabs.contains(&tab))
+                .map(|g| g.tabs.clone())
+                .unwrap_or_default();
+            marked_to_value(&s, &target_tabs)
+        }
+        None => Value::Array(Vec::new()),
+    };
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({
+                "update": update_to_value(&update),
+                "current_view": Value::from(s.current_view),
+                "marked": marked,
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2856 deactivateCurrentSplitView wiring — the guard
+/// currentView < 0 RETURNS with NO effects and NO write; otherwise
+/// the eight DOM legs ride as effect flags 1:1 + the currentView =
+/// -1 write. The < 0 boundary is STRICT — currentView 0 PASSES;
+/// removeDeckSelected never gates the guard. The result:
+/// {deactivation|null, current_view}.
+pub(in crate::host::equivalence) fn wire_split_view_deactivate_current_split_view(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut s = build_lifecycle_state(&spec.call);
+    let remove_deck_selected = spec
+        .call
+        .get("remove_deck_selected")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let deactivation = deactivate_current_split_view(&mut s, remove_deck_selected);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({
+                "deactivation": deactivation
+                    .as_ref()
+                    .map(deactivation_to_value)
+                    .unwrap_or(Value::Null),
+                "current_view": Value::from(s.current_view),
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2857 activateSplitView wiring — the two call forms:
+/// group_index -> the CLONE of data[gi] (the Rust clone —
+/// structural); split_data -> the inline-built SplitData (the fresh
+/// object). The position: STRUCTURAL equality (the D4 divergence —
+/// an earlier equal group matches FIRST; the JS indexOf is
+/// reference identity). The deactivate flag: old >= 0 && old !==
+/// new (the intermediate -1 write overwritten); the
+/// apply_grid_to_tabs marks the tabs (the empty-id MISS domain — the
+/// fixtures non-empty); apply_grid_layout runs ONLY on a Some
+/// layout_tree (the arena-index adaptation; the JS applyGridLayout
+/// (null) THROWs — the throw-vs-total class documented, NOT
+/// traced). The result: {activation, current_view, marked,
+/// positions}.
+pub(in crate::host::equivalence) fn wire_split_view_activate_split_view(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut s = build_lifecycle_state(&spec.call);
+    let reset = f_bool(&spec.call, "reset");
+    let split_data = if let Some(gi) = spec.call.get("group_index").and_then(Value::as_u64) {
+        s.data
+            .get(gi as usize)
+            .expect("the trace group_index is in range")
+            .clone()
+    } else {
+        let sd = &spec.call["split_data"];
+        SplitData {
+            group_id: sd.get("group_id").and_then(Value::as_str).map(String::from),
+            tabs: sd["tabs"]
+                .as_array()
+                .unwrap_or_else(|| panic!("the trace split_data carries the tabs array"))
+                .iter()
+                .map(|t| {
+                    t.as_str()
+                        .unwrap_or_else(|| panic!("the trace split_data tab is a string"))
+                        .to_string()
+                })
+                .collect(),
+            grid_type: sd
+                .get("grid_type")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string(),
+            layout_tree: sd
+                .get("layout_tree")
+                .and_then(Value::as_u64)
+                .map(|v| v as usize),
+        }
+    };
+    let activation = activate_split_view(&mut s, &split_data, reset);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            json!({
+                "activation": activation_to_value(&activation),
+                "current_view": Value::from(s.current_view),
+                "marked": marked_to_value(&s, &split_data.tabs),
+                "positions": positions_snapshot(&s.nodes),
+            }),
+        ),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

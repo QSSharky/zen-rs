@@ -1,0 +1,96 @@
+{
+  "scenario": "split_view_activate_split_view_layout_tree_some",
+  "port": "split_view_activate_split_view",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1630-1670 (Q2857 — activateSplitView(splitData, reset=false): oldView = currentView; newView = _data.indexOf(splitData) — the REFERENCE identity; old >= 0 && old !== new -> deactivateCurrentSplitView() (the intermediate -1 write overwritten); currentView = newView; reset -> removeSplitters (flag); the pendingTabs branch (insertBrowser + the TabSplitViewActivate event — OMITTED, DOM); applyGridToTabs (the empty-id MISS domain); the panel + tabbox setAttribute (OMITTED); applyGridLayout(splitData.layoutTree) — the arena-INDEX adaptation (the JS node object; applyGridLayout(null) THROWs — the throw-vs-total class documented NOT traced; the Rust skips on None); setTabsDocShellState / toggleWrapperDisplay / the SplitViewActivated event (flags 1:1). QUIRK: the Rust structural position — an earlier equal group matches FIRST (D4). The Rust mirror mod.rs activate_split_view (:298 -> SplitViewActivation).",
+  "facts": {},
+  "call": {
+    "group_index": 0,
+    "reset": false,
+    "current_view": -1,
+    "groups": [
+      {
+        "tabs": [
+          "t1",
+          "t2"
+        ],
+        "layout_tree": 0
+      }
+    ],
+    "arena": {
+      "nodes": [
+        {
+          "type": "splitter",
+          "direction": "row",
+          "size": 100,
+          "children": [
+            1,
+            2
+          ]
+        },
+        {
+          "type": "leaf",
+          "tab": "t1",
+          "size": 50,
+          "parent": 0
+        },
+        {
+          "type": "leaf",
+          "tab": "t2",
+          "size": 50,
+          "parent": 0
+        }
+      ]
+    }
+  },
+  "expected": {
+    "result": {
+      "activation": {
+        "old_view": -1,
+        "new_view": 0,
+        "reset": false,
+        "deactivate_current_split_view": false,
+        "remove_splitters": false,
+        "apply_grid_layout": true,
+        "set_tabs_doc_shell_state": true,
+        "toggle_wrapper_display": true,
+        "split_view_activated": true
+      },
+      "current_view": 0,
+      "marked": [
+        {
+          "tab": "t1",
+          "marked": true
+        },
+        {
+          "tab": "t2",
+          "marked": true
+        }
+      ],
+      "positions": [
+        {
+          "i": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        {
+          "i": 1,
+          "top": 0,
+          "right": 50,
+          "bottom": 0,
+          "left": 0
+        },
+        {
+          "i": 2,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 50
+        }
+      ]
+    },
+    "legs": []
+  }
+}

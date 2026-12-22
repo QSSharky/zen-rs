@@ -1,0 +1,21 @@
+{
+  "scenario": "split_view_on_after_workspace_session_restore_already_minus_one",
+  "port": "split_view_on_after_workspace_session_restore",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:2543-2552 (Q2886 — onAfterWorkspaceSessionRestore: the && guard (the group attribute AND !pinned — both gBrowser globals host-extracted, the B372 anchor) short-circuits per operand; TRUE -> the UNCONDITIONAL currentView = -1 write (even when already -1 — the R5 idempotence) + onLocationChange(selectedTab.linkedBrowser). The Rust mirror mod.rs on_after_workspace_session_restore (:1411, probe b374 — R1-R6 pins). The leg: on_location_change:{browser}.",
+  "facts": {},
+  "call": {
+    "has_split_view_group": true,
+    "selected_tab_pinned": false,
+    "current_view": -1,
+    "linked_browser": "b1"
+  },
+  "expected": {
+    "result": {
+      "current_view": -1
+    },
+    "legs": [
+      "on_location_change:{b1}"
+    ]
+  }
+}

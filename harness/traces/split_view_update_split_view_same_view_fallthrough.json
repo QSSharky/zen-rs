@@ -1,0 +1,50 @@
+{
+  "scenario": "split_view_update_split_view_same_view_fallthrough",
+  "port": "split_view_update_split_view",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1581-1594 (Q2855 — updateSplitView: oldView = currentView; newView = _data.findIndex(tabs.includes); branch1 new === old && old < 0 -> the EMPTY no-op; branch2 new < 0 && old >= 0 -> deactivateCurrentSplitView() the NO-argument call (removeDeckSelected defaults false) + return; the FINAL -> disableTabRearrangeView (the field-arrow :747 — rides as a flag) + activateSplitView(_data[newView]) reset=false. QUIRKS: the same-view re-activation (new === old >= 0) FALLS THROUGH to the final (branch1 demands old < 0); the clone-identity — the Rust clone positions STRUCTURALLY (an earlier equal group matches first; the JS indexOf is reference identity — recorded). The Rust mirror mod.rs update_split_view (:1256 -> SplitViewUpdate, probe b365 20/20 — U1-U7/W1-W3 pins).",
+  "facts": {},
+  "call": {
+    "tab": "t2",
+    "current_view": 0,
+    "groups": [
+      {
+        "tabs": [
+          "t1",
+          "t2"
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "update": {
+        "deactivation": null,
+        "disabled_tab_rearrange_view": true,
+        "activation": {
+          "old_view": 0,
+          "new_view": 0,
+          "reset": false,
+          "deactivate_current_split_view": false,
+          "remove_splitters": false,
+          "apply_grid_layout": false,
+          "set_tabs_doc_shell_state": true,
+          "toggle_wrapper_display": true,
+          "split_view_activated": true
+        }
+      },
+      "current_view": 0,
+      "marked": [
+        {
+          "tab": "t1",
+          "marked": true
+        },
+        {
+          "tab": "t2",
+          "marked": true
+        }
+      ]
+    },
+    "legs": []
+  }
+}

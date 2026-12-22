@@ -1,0 +1,27 @@
+{
+  "scenario": "split_view_deactivate_current_split_view_guard_zero_passes",
+  "port": "split_view_deactivate_current_split_view",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1602-1622 (Q2856 — deactivateCurrentSplitView({removeDeckSelected = false}): the guard currentView < 0 RETURNS with NO effects and NO write; otherwise the EIGHT DOM legs (setTabsDocShellState false / the resetContainerStyle loop / removeSplitters / the panel + tabbox removeAttribute / toggleWrapperDisplay(false) / maybeDisableOpeningTabOnSplitView / the SplitViewDeactivated event) ride as effect flags 1:1 + the currentView = -1 write. QUIRKS: the < 0 boundary is STRICT — currentView 0 PASSES; removeDeckSelected never gates the guard. The Rust mirror mod.rs deactivate_current_split_view (:1177 -> Option<SplitViewDeactivation>, probe b365 — D1-D8 pins).",
+  "facts": {},
+  "call": {
+    "current_view": 0
+  },
+  "expected": {
+    "result": {
+      "deactivation": {
+        "set_tabs_doc_shell_state": true,
+        "reset_container_style": true,
+        "remove_splitters": true,
+        "remove_panel_attribute": true,
+        "remove_tabbox_attribute": true,
+        "toggle_wrapper_display": true,
+        "maybe_disable_opening_tab": true,
+        "split_view_deactivated": true,
+        "remove_deck_selected": false
+      },
+      "current_view": -1
+    },
+    "legs": []
+  }
+}

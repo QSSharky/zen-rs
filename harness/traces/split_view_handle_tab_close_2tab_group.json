@@ -1,0 +1,25 @@
+{
+  "scenario": "split_view_handle_tab_close_2tab_group",
+  "port": "split_view_handle_tab_close",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:157-169 (Q2815 — handleTabClose: tab = event.target; the tab === this._lastOpenedTab CLEAR rides BEFORE the find (the tab clears even when absent from _data — H3); groupIndex = _data.findIndex(group.tabs.includes); < 0 -> return; removeTabFromGroup(tab, groupIndex, {forUnsplit: true}) — the flag rides the DOM-omitted resetTabState leg (Q2836). The Rust mirror zen/split_view/mod.rs handle_tab_close (:829, probe b329 83/83 — H3/H5/H7/H8 pins).",
+  "facts": {},
+  "call": {
+    "tab": "t1",
+    "groups": [
+      {
+        "tabs": [
+          "t1",
+          "t2"
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "last_opened_tab": null,
+      "groups": []
+    },
+    "legs": []
+  }
+}

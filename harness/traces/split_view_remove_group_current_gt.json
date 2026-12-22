@@ -1,0 +1,52 @@
+{
+  "scenario": "split_view_remove_group_current_gt",
+  "port": "split_view_remove_group",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1158-1175 (Q2838 — removeGroup: the reverse() loop (ungroup + dispatch — OMITTED; the reverse MUTATION is UNOBSERVABLE — the group goes whole); currentView === groupIndex -> deactivateCurrentSplitView (-> -1); > groupIndex -> decrement; the resetTabState(tab, true) loop (OMITTED); _data.splice. The Rust mirror mod.rs remove_group (:236).",
+  "facts": {},
+  "call": {
+    "group_index": 1,
+    "current_view": 2,
+    "groups": [
+      {
+        "tabs": [
+          "a"
+        ]
+      },
+      {
+        "tabs": [
+          "b"
+        ]
+      },
+      {
+        "tabs": [
+          "c"
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "groups": [
+        {
+          "group_id": null,
+          "tabs": [
+            "a"
+          ],
+          "grid_type": "",
+          "layout_tree": null
+        },
+        {
+          "group_id": null,
+          "tabs": [
+            "c"
+          ],
+          "grid_type": "",
+          "layout_tree": null
+        }
+      ],
+      "current_view": 1
+    },
+    "legs": []
+  }
+}

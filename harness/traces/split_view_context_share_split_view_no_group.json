@@ -1,0 +1,15 @@
+{
+  "scenario": "split_view_context_share_split_view_no_group",
+  "port": "split_view_context_share_split_view",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1296-1301 (Q2847 — contextShareSplitView: group = TabContextMenu.contextTab?.group (the chain collapse host-side — None skips BOTH legs); hasAttribute(\"split-view-group\") -> gZenShareManager.shareSplitView(group) — the handle rides VERBATIM, AT MOST ONE call (no loop). The Rust mirror mod.rs context_share_split_view (:707 free fn, probe b314 13/13 — P1-P10 pins). The leg: share_split_view:{group}.",
+  "facts": {},
+  "call": {
+    "context_group": null,
+    "has_split_view_group": true
+  },
+  "expected": {
+    "result": null,
+    "legs": []
+  }
+}

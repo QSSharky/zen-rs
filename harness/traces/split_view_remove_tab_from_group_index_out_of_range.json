@@ -1,0 +1,35 @@
+{
+  "scenario": "split_view_remove_tab_from_group_index_out_of_range",
+  "port": "split_view_remove_tab_from_group",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:214-268 (Q2818 — removeTabFromGroup: the groupIndex default findIndex; the changeTab default groupIndex===currentView (the DOM selection — OMITTED); groupIndex < 0 -> return; the len < 3 branch: resetTabState on ALL remaining + removeGroup + the cmd_zenNewEmptySplit enable (DOM — OMITTED); the else branch: splice + resetTabState + ungroup/dispatch + the getSplitNodeFromTab -> removeNode -> applyGridLayout surgery (OMITTED — the port is the _data core) + the selectedTab change (DOM — OMITTED). QUIRKS: splice(-1,1) when the tab is NOT in the group (the JS removes the LAST tab; the Rust port is TOTAL no-op — the fixtures carry the pair); the out-of-range index (the JS undefined.tabs THROWs; the Rust returns). The Rust mirror mod.rs remove_tab_from_group (:207).",
+  "facts": {},
+  "call": {
+    "tab": "t1",
+    "group_index": 5,
+    "groups": [
+      {
+        "tabs": [
+          "t1",
+          "t2"
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "groups": [
+        {
+          "group_id": null,
+          "tabs": [
+            "t1",
+            "t2"
+          ],
+          "grid_type": "",
+          "layout_tree": null
+        }
+      ]
+    },
+    "legs": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "scenario": "split_view_reset_tab_state_marked_tab",
+  "port": "split_view_reset_tab_state",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/split-view/ZenViewSplitter.mjs:1123-1136 (Q2836 — resetTabState: tab.splitView = false (the set-membership core); the forUnsplit flag affects ONLY the docShellIsActive leg (OMITTED) — the core is flag-invariant; the attribute/inset/header/style/listener legs OMITTED. The Rust mirror mod.rs reset_tab_state (:151, the B328 precedent).",
+  "facts": {},
+  "call": {
+    "tab": "t1",
+    "split_view_tabs": [
+      "t1",
+      "t2"
+    ]
+  },
+  "expected": {
+    "result": {
+      "split_view_tabs": [
+        "t2"
+      ]
+    },
+    "legs": []
+  }
+}
