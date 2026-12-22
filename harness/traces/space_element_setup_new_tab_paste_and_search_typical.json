@@ -1,0 +1,17 @@
+{
+  "scenario": "space_element_setup_new_tab_paste_and_search_typical",
+  "port": "space_element_setup_new_tab_paste_and_search",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:626-634 (Q2555 — setupNewTabPasteAndSearch: the TWO button registrations in the pinned order (mouseenter -> the watch lambda, mouseleave -> the unwatch lambda); the lambda identities ride the VERBATIM Rust enum names (EnterWatch / LeaveUnwatch)). The Rust port spaces/space_element.rs setup_new_tab_paste_and_search (:340).",
+  "facts": {},
+  "call": {
+    "button": 55
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "add_listener:55:mouseenter:EnterWatch",
+      "add_listener:55:mouseleave:LeaveUnwatch"
+    ]
+  }
+}

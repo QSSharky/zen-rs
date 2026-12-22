@@ -1,0 +1,17 @@
+{
+  "scenario": "space_element_clear_theme_styles_typical",
+  "port": "space_element_clear_theme_styles",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:731-736 (Q2563 — clearThemeStyles: the FIXED sequence — the shared field reset, the EMPTY color-scheme write, the TWO removeProperty literals (the dynamic palette entries are NOT removed — the original's own asymmetry)). The Rust port spaces/space_element.rs clear_theme_styles (:759).",
+  "facts": {},
+  "call": {},
+  "expected": {
+    "result": null,
+    "legs": [
+      "reset_applied_palette",
+      "set_color_scheme:",
+      "remove_property:--toolbox-textcolor",
+      "remove_property:--zen-primary-color"
+    ]
+  }
+}

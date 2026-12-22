@@ -25,6 +25,19 @@
 //! their RUST observable — the divergence from the JS originals
 //! is RECORDED in the slice, NOT fixed.
 //!
+//! INTEGRATION-122 (slice 3 — the FAMILY-CLOSING slice) extends
+//! the same file with the paste-and-search cluster + the
+//! gradient/theme styles + the markup constant + the move-tabs
+//! popup opener: the TEN DONE queue rows (Q2522/Q2555-Q2561/
+//! Q2563/Q2564) — 34 trace cells. NO f64 class (the ports carry
+//! strings + bools + u64 handles); the PURE ports (markup,
+//! preview_clipboard) ride their VALUE in the result with ZERO
+//! legs; the astral/NEL classes of the preview cap are NOT traced
+//! (a new character class in the repo — the safe-set discipline;
+//! pinned at the port phase B127 P5f/P5k, the -0 precedent:
+//! documented, NOT traced). This slice CLOSES the ZenSpace.mjs
+//! family: 42/42 ports, 45/45 queue rows.
+//!
 //! The leg conventions (the b102-b119 house style — colon-joined,
 //! flattened; EVERY seam call rides a leg, and the leg carries what
 //! the port ACTUALLY passed — the VERBATIM literal pin): the
@@ -80,15 +93,20 @@ use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Ver
 use crate::zen::spaces::collapsible_pins::nsZenCollapsiblePins;
 use crate::zen::spaces::space_element::{
     active, add_event_listener, anchor_scroll_to_tab, can_offer_scroll_to_tab,
-    check_pins_existence, connected_callback, disconnected_callback, dispatch_event_from_scrollbox,
-    follow_own_overflow, handle_event, handle_popup_hidden, has_collapsed_pinned_tabs,
-    has_pinned_tabs, hide_scroll_to_tab, inherited_attributes, move_tab_to_button_markup,
-    new_tab_button, on_actions_command, on_indicator_rename_finished, on_selected_tab_visibility,
-    overflows, scroll_to_tab_button, set_active, setup_scroll_to_selected_tab, show_scroll_to_tab,
-    tab_pin_callback, update_overflow, watch_selected_tab, workspace_uuid, PopupHiddenListener,
-    ScrollToTabAnimOpts, ScrollToTabKeyframes, ScrollToTabListener, SpaceCustomEvent,
-    SpaceEventEffect, SpaceEventSite, VisibilityEntry,
+    check_pins_existence, clear_theme_styles, connected_callback, disconnected_callback,
+    dispatch_event_from_scrollbox, follow_own_overflow, handle_event, handle_popup_hidden,
+    has_collapsed_pinned_tabs, has_pinned_tabs, hide_scroll_to_tab, inherited_attributes, markup,
+    move_tab_to_button_markup, new_tab_button, offer_new_tab_paste_and_search, on_actions_command,
+    on_gradient_cache_changed, on_indicator_rename_finished, on_key, on_selected_tab_visibility,
+    open_move_tabs_to_workspace_panel, overflows, preview_clipboard, scroll_to_tab_button,
+    set_active, setup_new_tab_paste_and_search, setup_scroll_to_selected_tab, show_scroll_to_tab,
+    tab_pin_callback, unwatch_new_tab_paste_modifier, update_overflow,
+    watch_new_tab_paste_modifier, watch_selected_tab, workspace_uuid, NewTabWatchListener,
+    PasteAndSearchListener, PopupHiddenListener, ScrollToTabAnimOpts, ScrollToTabKeyframes,
+    ScrollToTabListener, SpaceCustomEvent, SpaceEventEffect, SpaceEventSite, ThemeGradient,
+    VisibilityEntry,
 };
+use crate::zen::spaces::Workspace;
 use serde_json::Value;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -1546,6 +1564,532 @@ pub(in crate::host::equivalence) fn wire_space_element_toggle(spec: &TraceSpec) 
     let mut pins = nsZenCollapsiblePins { space_element };
     pins.toggle();
     let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ================================================================
+// INTEGRATION-122 (slice 3 — the paste-and-search cluster + the
+// gradient/theme styles + the markup constant + the move-tabs
+// popup opener; the TEN DONE ports, 34 cells)
+// ================================================================
+
+/// The Q2522 markup wiring — a PURE constant: the VERBATIM 2584-char
+/// template rides as the result; ZERO legs (the b120
+/// move_tab_to_button_markup precedent, 232 chars).
+pub(in crate::host::equivalence) fn wire_space_element_markup(spec: &TraceSpec) -> Verdict {
+    let answer = markup();
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::String(answer.to_string())),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2555 setupNewTabPasteAndSearch wiring — the TWO button
+/// registrations in the pinned order (mouseenter -> EnterWatch,
+/// mouseleave -> LeaveUnwatch); the button resolve rides NO leg
+/// (the value-resolution convention); the lambda identities ride
+/// the VERBATIM enum names.
+pub(in crate::host::equivalence) fn wire_space_element_setup_new_tab_paste_and_search(
+    spec: &TraceSpec,
+) -> Verdict {
+    let button = f_u64(&spec.call, "button");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    setup_new_tab_paste_and_search(move || button, {
+        let l = legs.clone();
+        move |btn: u64, event: &str, listener: PasteAndSearchListener| {
+            let name = match listener {
+                PasteAndSearchListener::EnterWatch => "EnterWatch",
+                PasteAndSearchListener::LeaveUnwatch => "LeaveUnwatch",
+            };
+            l.borrow_mut()
+                .push(format!("add_listener:{btn}:{event}:{name}"));
+        }
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2556 watchNewTabPasteModifier wiring — THE QUIRK: the
+/// enter-leg offer FIRES FIRST (before the abort guard — an
+/// existing watch still re-offs the modifier state); the guard
+/// early-return rides the f_opt_u64 read (NO controller, NO
+/// registrations); the fresh path pins the controller creation +
+/// the THREE window registrations (ONE OnKey identity for keydown
+/// AND keyup — the blur lambda is a DIFFERENT object). The
+/// get_modifier_state seam rides NO leg (the value-resolution
+/// convention — the «Accel» literal lives IN the port).
+pub(in crate::host::equivalence) fn wire_space_element_watch_new_tab_paste_modifier(
+    spec: &TraceSpec,
+) -> Verdict {
+    let accel = f_bool(&spec.call, "accel");
+    let existing_abort = f_opt_u64(&spec.call, "existing_abort");
+    let controller = f_u64(&spec.call, "controller");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    watch_new_tab_paste_modifier(
+        move |_modifier: &str| accel,
+        {
+            let l = legs.clone();
+            move |offer: bool| {
+                l.borrow_mut()
+                    .push(format!("offer_new_tab_paste_and_search:{offer}"));
+            }
+        },
+        existing_abort,
+        {
+            let l = legs.clone();
+            let c = controller;
+            move || {
+                l.borrow_mut().push(format!("new_abort_controller:{c}"));
+                c
+            }
+        },
+        {
+            let l = legs.clone();
+            move |ctrl: u64, event: &str, listener: NewTabWatchListener| {
+                let name = match listener {
+                    NewTabWatchListener::OnKey => "OnKey",
+                    NewTabWatchListener::BlurOfferFalse => "BlurOfferFalse",
+                };
+                l.borrow_mut()
+                    .push(format!("add_window_listener:{ctrl}:{event}:{name}"));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2557 onKey wiring — the key-handler lambda of the watch;
+/// the «Accel» literal rides IN the port; the modifier state passes
+/// through to the offer seam (the leg carries the state).
+pub(in crate::host::equivalence) fn wire_space_element_on_key(spec: &TraceSpec) -> Verdict {
+    let accel = f_bool(&spec.call, "accel");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    on_key(move |_modifier: &str| accel, {
+        let l = legs.clone();
+        move |offer: bool| {
+            l.borrow_mut()
+                .push(format!("offer_new_tab_paste_and_search:{offer}"));
+        }
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2558 unwatchNewTabPasteModifier wiring — the OPTIONAL-CHAIN
+/// abort (None skips the abort seam — the ?.-precedent); the field
+/// reset is host-side (no leg); THE QUIRK: the offer(false) effect
+/// fires UNCONDITIONALLY — even without an abort.
+pub(in crate::host::equivalence) fn wire_space_element_unwatch_new_tab_paste_modifier(
+    spec: &TraceSpec,
+) -> Verdict {
+    let has_abort = f_bool(&spec.call, "has_abort");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let abort: Option<Box<dyn FnOnce()>> = if has_abort {
+        let l = legs.clone();
+        Some(Box::new(move || {
+            l.borrow_mut().push("abort_new_tab_paste".to_string());
+        }))
+    } else {
+        None
+    };
+    unwatch_new_tab_paste_modifier(abort, {
+        let l = legs.clone();
+        move |offer: bool| {
+            l.borrow_mut()
+                .push(format!("offer_new_tab_paste_and_search:{offer}"));
+        }
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2559 offerNewTabPasteAndSearch wiring — the clipboard seam
+/// FIRES ONLY under the ternary-true; THE QUIRK: shouldOffer =
+/// !!clipboard (an EMPTY clipboard flips the offer OFF); the STRICT
+/// bool guard against the attribute probe (no change -> silence);
+/// the offer leg previews via the Q2560 port (the leg carries the
+/// previewed string the port PASSED — the port computes it); the
+/// button resolve rides NO leg.
+pub(in crate::host::equivalence) fn wire_space_element_offer_new_tab_paste_and_search(
+    spec: &TraceSpec,
+) -> Verdict {
+    let should_offer = f_bool(&spec.call, "should_offer");
+    let clipboard = f_str(&spec.call, "clipboard");
+    let has_attribute = f_bool(&spec.call, "has_attribute");
+    let button = f_u64(&spec.call, "button");
+    let sublabel = f_u64(&spec.call, "sublabel");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    offer_new_tab_paste_and_search(
+        should_offer,
+        {
+            let l = legs.clone();
+            let c = clipboard.clone();
+            move || {
+                l.borrow_mut().push("clipboard_for_new_tab".to_string());
+                c
+            }
+        },
+        move || button,
+        {
+            let l = legs.clone();
+            let present = has_attribute;
+            move |btn: u64, name: &str| {
+                l.borrow_mut().push(format!("has_attribute:{btn}:{name}"));
+                present
+            }
+        },
+        {
+            let l = legs.clone();
+            let s = sublabel;
+            move |btn: u64, sel: &str| {
+                l.borrow_mut().push(format!("query_selector:{btn}:{sel}"));
+                s
+            }
+        },
+        {
+            let l = legs.clone();
+            move |sb: u64, preview: &str| {
+                l.borrow_mut()
+                    .push(format!("set_sublabel_value:{sb}:{preview}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |btn: u64, name: &str, value: &str| {
+                l.borrow_mut()
+                    .push(format!("set_attribute:{btn}:{name}:{value}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |btn: u64, name: &str| {
+                l.borrow_mut()
+                    .push(format!("remove_attribute:{btn}:{name}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |btn: u64, l10n: &str| {
+                l.borrow_mut()
+                    .push(format!("set_l10n_attributes:{btn}:{l10n}"));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2560 previewClipboard wiring — a PURE function: the
+/// collapse + the UTF-16 cap (200 units) ride as the RESULT;
+/// ZERO legs. The BMP-only fixtures (the astral/NEL classes are
+/// NOT traced — the port-phase pins B127 P5f/P5k).
+pub(in crate::host::equivalence) fn wire_space_element_preview_clipboard(
+    spec: &TraceSpec,
+) -> Verdict {
+    let clipboard = f_str(&spec.call, "clipboard");
+    let answer = preview_clipboard(&clipboard);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::String(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2561 onGradientCacheChanged wiring — the workspace
+/// resolves through the CHAINED get_workspace_from_id port (the
+/// falsy guard returns BEFORE the gradient seam — the no-found leg
+/// rides the EMPTY workspace vec); the implicit color-scheme is
+/// the EMPTY string (isDarkMode IGNORED); the digest cache compares
+/// STRICT === (the null field NEVER matches — the first call always
+/// applies); the miss path writes the field, the color-scheme, then
+/// setProperty per entry (insertion order). The digest leg carries
+/// the JSON.stringify shape the port COMPUTED.
+pub(in crate::host::equivalence) fn wire_space_element_on_gradient_cache_changed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let workspace_uuid = f_str(&spec.call, "workspace_uuid");
+    let workspace_found = f_bool(&spec.call, "workspace_found");
+    let workspace = f_u64(&spec.call, "workspace");
+    let is_dark_mode = f_bool(&spec.call, "is_dark_mode");
+    let is_explicit_mode = f_bool(&spec.call, "is_explicit_mode");
+    let palette: Vec<(String, String)> = match spec.call.get("palette") {
+        None => Vec::new(),
+        Some(v) => serde_json::from_value(v.clone())
+            .unwrap_or_else(|_| panic!("the trace carries the palette entries array")),
+    };
+    let applied_palette: Option<String> = match spec.call.get("applied_palette") {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(
+            v.as_str()
+                .unwrap_or_else(|| panic!("the trace carries the optional string applied_palette"))
+                .to_string(),
+        ),
+    };
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    on_gradient_cache_changed(
+        &workspace_uuid,
+        {
+            let uuid = workspace_uuid.clone();
+            let found = workspace_found;
+            move || {
+                if found {
+                    Ok(vec![Workspace {
+                        uuid,
+                        container_tab_id: 0,
+                    }])
+                } else {
+                    Ok(vec![])
+                }
+            }
+        },
+        {
+            let l = legs.clone();
+            let w = workspace;
+            let dark = is_dark_mode;
+            let explicit = is_explicit_mode;
+            let entries = palette.clone();
+            move |_ws: &Workspace| {
+                l.borrow_mut()
+                    .push(format!("get_gradient_for_workspace:{w}"));
+                ThemeGradient {
+                    is_dark_mode: dark,
+                    is_explicit_mode: explicit,
+                    palette_styles: entries,
+                }
+            }
+        },
+        applied_palette.as_deref(),
+        {
+            let l = legs.clone();
+            move |digest: &str| {
+                l.borrow_mut().push(format!("set_applied_palette:{digest}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |scheme: &str| {
+                l.borrow_mut().push(format!("set_color_scheme:{scheme}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |prop: &str, value: &str| {
+                l.borrow_mut().push(format!("set_property:{prop}:{value}"));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2563 clearThemeStyles wiring — the FIXED sequence (no
+/// branches): the shared field reset, the EMPTY color-scheme write
+/// (the trailing-colon leg), the TWO removeProperty literals (the
+/// dynamic palette entries are NOT removed — the original's own
+/// asymmetry).
+pub(in crate::host::equivalence) fn wire_space_element_clear_theme_styles(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    clear_theme_styles(
+        {
+            let l = legs.clone();
+            move || {
+                l.borrow_mut().push("reset_applied_palette".to_string());
+            }
+        },
+        {
+            let l = legs.clone();
+            move |scheme: &str| {
+                l.borrow_mut().push(format!("set_color_scheme:{scheme}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |prop: &str| {
+                l.borrow_mut().push(format!("remove_property:{prop}"));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2564 openMoveTabsToWorkspacePanel wiring — the closest
+/// REBINDING first (every LATER effect uses the closest'ed
+/// toolbarbutton; the closest-null guard: the call FIRES before
+/// the guard); the FIXED sequence (getElementById -> innerHTML ""
+/// -> getWorkspaces(true) -> per-workspace menu items with the
+/// CONSTRUCTED command handlers -> setAttribute open/true -> the
+/// CONSTRUCTED popuphidden handler ({ once: true }) -> openPopup
+/// with the VERBATIM anchor/offsets). The constructed-handler
+/// boxes ride AFTER the port returns (the drive fact — the b121
+/// setup_scroll precedent): "command" fires the captured handlers
+/// in registration order, "popuphidden" fires the remove leg.
+pub(in crate::host::equivalence) fn wire_space_element_open_move_tabs_to_workspace_panel(
+    spec: &TraceSpec,
+) -> Verdict {
+    let drive = f_str(&spec.call, "drive");
+    let button = f_u64(&spec.call, "button");
+    let closest_result = f_opt_u64(&spec.call, "closest_result");
+    let popup = f_u64(&spec.call, "popup");
+    let workspaces: Vec<(u64, u64)> = match spec.call.get("workspaces") {
+        None => Vec::new(),
+        Some(v) => serde_json::from_value(v.clone())
+            .unwrap_or_else(|_| panic!("the trace carries the workspaces pairs array")),
+    };
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    // the DEDICATED Arc collector for the command-run legs (the
+    // Arc seam cannot carry the Rc legs — the closure must be
+    // Send+Sync, clippy::arc_with_non_send_sync; the house style
+    // is the structural fix, NOT an allow — the b121 lesson)
+    let run_legs: std::sync::Arc<std::sync::Mutex<Vec<String>>> =
+        std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut captured_commands: Vec<Box<dyn Fn() + 'static>> = Vec::new();
+    let mut captured_popuphidden: Option<Box<dyn Fn() + 'static>> = None;
+    // the workspace -> menu-item map (the generate_menu_item seam
+    // returns the item handle the trace pins per workspace)
+    let item_of: HashMap<u64, u64> = workspaces.iter().cloned().collect();
+    open_move_tabs_to_workspace_panel(
+        button,
+        {
+            let l = legs.clone();
+            let found = closest_result;
+            move |btn: u64, name: &str| {
+                l.borrow_mut()
+                    .push(format!("closest_toolbarbutton:{btn}:{name}"));
+                found
+            }
+        },
+        {
+            let l = legs.clone();
+            let p = popup;
+            move |id: &str| {
+                l.borrow_mut().push(format!("get_element_by_id:{id}"));
+                p
+            }
+        },
+        {
+            let l = legs.clone();
+            move |p: u64, html: String| {
+                l.borrow_mut().push(format!("set_inner_html:{p}:{html}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            let pairs = workspaces.clone();
+            move |strict: bool| {
+                l.borrow_mut().push(format!("get_workspaces:{strict}"));
+                pairs.iter().map(|(ws, _)| *ws).collect()
+            }
+        },
+        {
+            let l = legs.clone();
+            let items = item_of.clone();
+            move |ws: u64| {
+                l.borrow_mut().push(format!("generate_menu_item:{ws}"));
+                items[&ws]
+            }
+        },
+        {
+            let l = legs.clone();
+            let c = &mut captured_commands;
+            move |item: u64, event: &str, handler: Box<dyn Fn() + 'static>| {
+                l.borrow_mut()
+                    .push(format!("add_item_command_listener:{item}:{event}"));
+                c.push(handler);
+            }
+        },
+        {
+            let l = legs.clone();
+            move |p: u64, item: u64| {
+                l.borrow_mut().push(format!("append_child:{p}:{item}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |btn: u64, name: &str, value: String| {
+                l.borrow_mut()
+                    .push(format!("set_attribute:{btn}:{name}:{value}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            let c = &mut captured_popuphidden;
+            move |p: u64, event: &str, handler: Box<dyn Fn() + 'static>, once: bool| {
+                l.borrow_mut()
+                    .push(format!("add_popup_listener:{p}:{event}:{once}"));
+                *c = Some(handler);
+            }
+        },
+        {
+            let l = legs.clone();
+            move |btn: u64, name: &str| {
+                l.borrow_mut()
+                    .push(format!("remove_attribute:{btn}:{name}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |p: u64, btn: u64, anchor: &str, x: i32, y: i32, ctx: bool| {
+                l.borrow_mut()
+                    .push(format!("open_popup:{p}:{btn}:{anchor}:{x}:{y}:{ctx}"));
+            }
+        },
+        {
+            let rl = run_legs.clone();
+            std::sync::Arc::new(move |ws: u64| {
+                rl.lock()
+                    .expect("the run-legs lock is not poisoned")
+                    .push(format!("run_move_command:{ws}"));
+            }) as std::sync::Arc<dyn Fn(u64) + 'static>
+        },
+    );
+    // the CONSTRUCTED-handler drive (AFTER the registration sequence)
+    if drive == "command" {
+        for handler in captured_commands.drain(..) {
+            handler();
+        }
+    } else if drive == "popuphidden" {
+        if let Some(handler) = captured_popuphidden.take() {
+            handler();
+        }
+    }
+    // the merge: the registration legs FIRST, the command-run legs
+    // LAST (the run legs fire ONLY during the drive — the order
+    // the trace pins)
+    let mut observed = legs.borrow().clone();
+    let run_observed = run_legs
+        .lock()
+        .expect("the run-legs lock is not poisoned")
+        .clone();
+    observed.extend(run_observed);
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
         compare_legs(spec.expected.legs.as_ref(), &observed),

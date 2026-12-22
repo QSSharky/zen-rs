@@ -316,22 +316,28 @@ use wirings::{
     wire_share_dialog_signature_mouse_up, wire_share_dialog_update_pane_button_style,
     wire_space_element_active, wire_space_element_add_event_listener,
     wire_space_element_anchor_scroll_to_tab, wire_space_element_can_offer_scroll_to_tab,
-    wire_space_element_check_pins_existence, wire_space_element_connected_callback,
-    wire_space_element_disconnected_callback, wire_space_element_dispatch_event_from_scrollbox,
-    wire_space_element_follow_own_overflow, wire_space_element_group_container,
-    wire_space_element_group_start_element, wire_space_element_handle_event,
-    wire_space_element_handle_popup_hidden, wire_space_element_has_collapsed_pinned_tabs,
-    wire_space_element_has_pinned_tabs, wire_space_element_hide_scroll_to_tab,
-    wire_space_element_inherited_attributes, wire_space_element_move_tab_to_button_markup,
-    wire_space_element_new_tab_button, wire_space_element_on_actions_command,
-    wire_space_element_on_indicator_rename_finished, wire_space_element_on_selected_tab_visibility,
-    wire_space_element_overflows, wire_space_element_scroll_to_tab_button,
-    wire_space_element_set_active, wire_space_element_setup_scroll_to_selected_tab,
-    wire_space_element_show_scroll_to_tab, wire_space_element_tab_pin_callback,
-    wire_space_element_toggle, wire_space_element_update_overflow,
-    wire_space_element_watch_selected_tab, wire_space_element_workspace_uuid,
-    wire_space_routing_cancel_draft_timer, wire_space_routing_close_form,
-    wire_space_routing_draft_is_valid, wire_space_routing_edit_route, wire_space_routing_on_escape,
+    wire_space_element_check_pins_existence, wire_space_element_clear_theme_styles,
+    wire_space_element_connected_callback, wire_space_element_disconnected_callback,
+    wire_space_element_dispatch_event_from_scrollbox, wire_space_element_follow_own_overflow,
+    wire_space_element_group_container, wire_space_element_group_start_element,
+    wire_space_element_handle_event, wire_space_element_handle_popup_hidden,
+    wire_space_element_has_collapsed_pinned_tabs, wire_space_element_has_pinned_tabs,
+    wire_space_element_hide_scroll_to_tab, wire_space_element_inherited_attributes,
+    wire_space_element_markup, wire_space_element_move_tab_to_button_markup,
+    wire_space_element_new_tab_button, wire_space_element_offer_new_tab_paste_and_search,
+    wire_space_element_on_actions_command, wire_space_element_on_gradient_cache_changed,
+    wire_space_element_on_indicator_rename_finished, wire_space_element_on_key,
+    wire_space_element_on_selected_tab_visibility,
+    wire_space_element_open_move_tabs_to_workspace_panel, wire_space_element_overflows,
+    wire_space_element_preview_clipboard, wire_space_element_scroll_to_tab_button,
+    wire_space_element_set_active, wire_space_element_setup_new_tab_paste_and_search,
+    wire_space_element_setup_scroll_to_selected_tab, wire_space_element_show_scroll_to_tab,
+    wire_space_element_tab_pin_callback, wire_space_element_toggle,
+    wire_space_element_unwatch_new_tab_paste_modifier, wire_space_element_update_overflow,
+    wire_space_element_watch_new_tab_paste_modifier, wire_space_element_watch_selected_tab,
+    wire_space_element_workspace_uuid, wire_space_routing_cancel_draft_timer,
+    wire_space_routing_close_form, wire_space_routing_draft_is_valid,
+    wire_space_routing_edit_route, wire_space_routing_on_escape,
     wire_space_routing_on_search_changed, wire_space_routing_remove_route,
     wire_space_routing_save_draft, wire_space_routing_search_placeholder_l10n_id,
     wire_space_routing_set_default_external, wire_space_routing_space,
@@ -1420,6 +1426,7 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "space_element_anchor_scroll_to_tab" => wire_space_element_anchor_scroll_to_tab(spec),
         "space_element_can_offer_scroll_to_tab" => wire_space_element_can_offer_scroll_to_tab(spec),
         "space_element_check_pins_existence" => wire_space_element_check_pins_existence(spec),
+        "space_element_clear_theme_styles" => wire_space_element_clear_theme_styles(spec),
         "space_element_connected_callback" => wire_space_element_connected_callback(spec),
         "space_element_disconnected_callback" => wire_space_element_disconnected_callback(spec),
         "space_element_dispatch_event_from_scrollbox" => {
@@ -1436,27 +1443,48 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "space_element_has_pinned_tabs" => wire_space_element_has_pinned_tabs(spec),
         "space_element_hide_scroll_to_tab" => wire_space_element_hide_scroll_to_tab(spec),
         "space_element_inherited_attributes" => wire_space_element_inherited_attributes(spec),
+        "space_element_markup" => wire_space_element_markup(spec),
         "space_element_move_tab_to_button_markup" => {
             wire_space_element_move_tab_to_button_markup(spec)
         }
         "space_element_new_tab_button" => wire_space_element_new_tab_button(spec),
+        "space_element_offer_new_tab_paste_and_search" => {
+            wire_space_element_offer_new_tab_paste_and_search(spec)
+        }
         "space_element_on_actions_command" => wire_space_element_on_actions_command(spec),
+        "space_element_on_gradient_cache_changed" => {
+            wire_space_element_on_gradient_cache_changed(spec)
+        }
         "space_element_on_indicator_rename_finished" => {
             wire_space_element_on_indicator_rename_finished(spec)
         }
+        "space_element_on_key" => wire_space_element_on_key(spec),
         "space_element_on_selected_tab_visibility" => {
             wire_space_element_on_selected_tab_visibility(spec)
         }
+        "space_element_open_move_tabs_to_workspace_panel" => {
+            wire_space_element_open_move_tabs_to_workspace_panel(spec)
+        }
         "space_element_overflows" => wire_space_element_overflows(spec),
+        "space_element_preview_clipboard" => wire_space_element_preview_clipboard(spec),
         "space_element_scroll_to_tab_button" => wire_space_element_scroll_to_tab_button(spec),
         "space_element_set_active" => wire_space_element_set_active(spec),
+        "space_element_setup_new_tab_paste_and_search" => {
+            wire_space_element_setup_new_tab_paste_and_search(spec)
+        }
         "space_element_setup_scroll_to_selected_tab" => {
             wire_space_element_setup_scroll_to_selected_tab(spec)
         }
         "space_element_show_scroll_to_tab" => wire_space_element_show_scroll_to_tab(spec),
         "space_element_tab_pin_callback" => wire_space_element_tab_pin_callback(spec),
         "space_element_toggle" => wire_space_element_toggle(spec),
+        "space_element_unwatch_new_tab_paste_modifier" => {
+            wire_space_element_unwatch_new_tab_paste_modifier(spec)
+        }
         "space_element_update_overflow" => wire_space_element_update_overflow(spec),
+        "space_element_watch_new_tab_paste_modifier" => {
+            wire_space_element_watch_new_tab_paste_modifier(spec)
+        }
         "space_element_watch_selected_tab" => wire_space_element_watch_selected_tab(spec),
         "space_element_workspace_uuid" => wire_space_element_workspace_uuid(spec),
         other => Verdict::Unsupported {

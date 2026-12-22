@@ -5030,6 +5030,83 @@ attribute-пробы и remove — VERBATIM-имена без дефисов.
 Итоговые кодировки: void-порты несут null; getter-порты —
 булево, строку либо Option<u64> (null означает отсутствие);
 connected_callback — три эффекта в пинящем порядке.
+## Срез 95 (INTEGRATION-122): семья ZenSpace.mjs слайс 3 —
+paste-and-search кластер + gradient/theme-стили + markup-константа
++ открывалка move-tabs popup (10 портов = 10 DONE-строк очереди:
+Q2522 markup / Q2555 #setupNewTabPasteAndSearch / Q2556
+#watchNewTabPasteModifier / Q2557 onKey / Q2558
+#unwatchNewTabPasteModifier / Q2559 #offerNewTabPasteAndSearch /
+Q2560 #previewClipboard / Q2561 onGradientCacheChanged / Q2563
+clearThemeStyles / Q2564 #openMoveTabsToWorkspacePanel). Wire-файл
+тот же (wirings/space_element.rs — плюс десять wire-имён; хелперы
+НЕ новые: f_u64 / f_bool / f_str / f_opt_u64 существующие, map_of
+не задействован). Ячеек — тридцать четыре.
+
+Слайс 3 ЗАКРЫВАЕТ семью ZenSpace.mjs: 42/42 порта, 45/45
+DONE-строк (слайс 1 — 19 строк / 16 портов / 39 ячеек; слайс 2 —
+16 / 16 / 61; слайс 3 — 10 / 10 / 34). Хвост очереди (NOT_STARTED,
+слой 5; вопросы-отложения B128) не тронут: Q2519/Q2520/Q2525/Q2546.
+
+Ячейки слайса (34): markup x1 (template_constant — result несёт
+2584-символьный VERBATIM-шаблон, zero legs; прецедент b120
+move_tab_to_button_markup x1); setup_new_tab_paste_and_search x1
+(typical — две регистрации кнопки в пинящем порядке
+mouseenter/LeaveUnwatch); watch_new_tab_paste_modifier x2
+(first_enter — offer ПЕРВЫЙ + контроллер + три регистрации
+keydown/keyup/blur; already_watching — offer + РАНИЙ ВОЗВРАТ,
+ноль контроллера/регистраций); on_key x2 (accel_down / accel_up);
+unwatch_new_tab_paste_modifier x2 (abort_present — abort +
+offer:false; abort_null — offer:false ONLY); offer x6
+(offer_fresh — 6 ног; offer_noop_present — guard-тишина;
+empty_flip_removal — QUIRK !!clipboard: true + "" -> false;
+empty_flip_silence; false_present; false_absent); preview x7
+(collapse_typical; leading_trailing; all_whitespace; empty;
+cap_ascii_250 — 250 -> 200; cap_cyrillic_250; mixed_collapse_cap —
+порядок collapse-THEN-cap); gradient x7 (no_workspace — 0 ног;
+implicit_ignores_dark — ""-схема; explicit_dark; explicit_light;
+cache_hit_silence — 1 нога; cache_miss_changed; order_insertion —
+3 entries); clear x1 (typical — 4 ноги fixed-секвенции);
+open_move x5 (closest_null — вызов ДО гарда; zero_workspaces —
+7 ног; two_workspaces — 13; command_fires — +2 run-ноги;
+popuphidden_fires — +remove_attribute).
+
+f64-класса в слайсе 3 НЕТ (строки/булевы/u64-хендлы — MARKER-декод
+b121 не нужен). Астрал/NEL-классы preview-капа НЕ трассируются —
+новая класс-символов в репо запрещена safe-набором; пинятся на
+порт-фазе (B127: P5f NEL не \s-класс, P5k астрал = 2 UTF-16 units,
+обрыв пары -> U+FFFD display-equivalent FINDINGS). Прецедент -0
+класса b121: documented, NOT traced. Cap-ячейки покрыты BMP:
+ASCII 250 -> 200, кириллица 250 -> 200.
+
+Квирки — записаны, не починены: watchNewTabPasteModifier —
+enter-leg offer СТРОГО ПЕРВЫЙ (до abort-гарда: существующий watch
+всё равно re-off-ит состояние модификатора); unwatch —
+offer(false) БЕЗУСЛОВНО (даже без abort — ?.-skip только для
+abort-шава); offer — shouldOffer = !!clipboard (ПУСТОЙ буфер
+переворачивает offer в OFF) + STRICT-сравнение с hasAttribute
+(без изменения — тишина) + preview через Q2560 в sublabel;
+gradient — implicit-схема есть ПУСТОТА (isDarkMode ИГНОРИРУЕТСЯ)
++ digest-каш СТРОГО === (null-поле НИКОГДА не совпадает — первый
+вызов всегда применяет) + entries в insertion order; clear —
+ФИКСированная секвенция (два VERBATIM-лимала; динамические
+palette-entries НЕ удаляются — собственная асимметрия оригинала);
+openMoveTabsToWorkspacePanel — closest-REBINDING первым (все
+поздние эффекты на closest'ed кнопке) + вызов closest ДО гарда +
+command-handler'ы constructed ({once:true} на popuphidden) +
+«after_start»/0/0/true VERBATIM; markup — опечатка «mantain»
+сохранена VERBATIM; «Accel»-лимал живёт В порту.
+
+Конвенции ног слайса 3: drive-факт «setup»/«command»/«popuphidden»
+выбирает фазу open_move-ячейки — constructed-ноги
+(run_move_command:{ws} / remove_attribute:{button}:open) едут
+ПОСЛЕ возврата порта (wire дёргает захваченные box'ы в порядке
+регистраций); digest-нога set_applied_palette несёт форму
+JSON.stringify([scheme, palette]) БЕЗ пробелов (separators («,»,
+«:»)), entries в insertion order, строки через json_escape-хелпер
+ПОРТА; implicit set_color_scheme: — хвостовое двоеточие (ПУСТАЯ
+схема); value-резолвы (resolve_button / get_modifier_state) ног
+НЕ несут; PURE-порты (markup, preview_clipboard) несут ЗНАЧЕНИЕ
+в result при zero legs; void-порты несут null.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -6794,6 +6871,7 @@ connected_callback — три эффекта в пинящем порядке.
 | space_element_check_pins_existence_equal | space_element_check_pins_existence | hand-fixture | match |
 | space_element_check_pins_existence_greater | space_element_check_pins_existence | hand-fixture | match |
 | space_element_check_pins_existence_less | space_element_check_pins_existence | hand-fixture | match |
+| space_element_clear_theme_styles_typical | space_element_clear_theme_styles | hand-fixture | match |
 | space_element_connected_callback_alt_handles | space_element_connected_callback | hand-fixture | match |
 | space_element_connected_callback_typical | space_element_connected_callback | hand-fixture | match |
 | space_element_disconnected_callback_abort_only | space_element_disconnected_callback | hand-fixture | match |
@@ -6823,14 +6901,30 @@ connected_callback — три эффекта в пинящем порядке.
 | space_element_hide_scroll_to_tab_reduce_motion | space_element_hide_scroll_to_tab | hand-fixture | match |
 | space_element_hide_scroll_to_tab_stale_seq | space_element_hide_scroll_to_tab | hand-fixture | match |
 | space_element_inherited_attributes_typical | space_element_inherited_attributes | hand-fixture | match |
+| space_element_markup_template_constant | space_element_markup | hand-fixture | match |
 | space_element_move_tab_to_button_markup_typical | space_element_move_tab_to_button_markup | hand-fixture | match |
 | space_element_new_tab_button_found | space_element_new_tab_button | hand-fixture | match |
 | space_element_new_tab_button_missing | space_element_new_tab_button | hand-fixture | match |
+| space_element_offer_new_tab_paste_and_search_empty_flip_removal | space_element_offer_new_tab_paste_and_search | hand-fixture | match |
+| space_element_offer_new_tab_paste_and_search_empty_flip_silence | space_element_offer_new_tab_paste_and_search | hand-fixture | match |
+| space_element_offer_new_tab_paste_and_search_false_absent | space_element_offer_new_tab_paste_and_search | hand-fixture | match |
+| space_element_offer_new_tab_paste_and_search_false_present | space_element_offer_new_tab_paste_and_search | hand-fixture | match |
+| space_element_offer_new_tab_paste_and_search_offer_fresh | space_element_offer_new_tab_paste_and_search | hand-fixture | match |
+| space_element_offer_new_tab_paste_and_search_offer_noop_present | space_element_offer_new_tab_paste_and_search | hand-fixture | match |
 | space_element_on_actions_command_alt_handles | space_element_on_actions_command | hand-fixture | match |
 | space_element_on_actions_command_typical | space_element_on_actions_command | hand-fixture | match |
+| space_element_on_gradient_cache_changed_cache_hit_silence | space_element_on_gradient_cache_changed | hand-fixture | match |
+| space_element_on_gradient_cache_changed_cache_miss_changed | space_element_on_gradient_cache_changed | hand-fixture | match |
+| space_element_on_gradient_cache_changed_explicit_dark | space_element_on_gradient_cache_changed | hand-fixture | match |
+| space_element_on_gradient_cache_changed_explicit_light | space_element_on_gradient_cache_changed | hand-fixture | match |
+| space_element_on_gradient_cache_changed_implicit_ignores_dark | space_element_on_gradient_cache_changed | hand-fixture | match |
+| space_element_on_gradient_cache_changed_no_workspace | space_element_on_gradient_cache_changed | hand-fixture | match |
+| space_element_on_gradient_cache_changed_order_insertion | space_element_on_gradient_cache_changed | hand-fixture | match |
 | space_element_on_indicator_rename_finished_empty | space_element_on_indicator_rename_finished | hand-fixture | match |
 | space_element_on_indicator_rename_finished_typical | space_element_on_indicator_rename_finished | hand-fixture | match |
 | space_element_on_indicator_rename_finished_whitespace | space_element_on_indicator_rename_finished | hand-fixture | match |
+| space_element_on_key_accel_down | space_element_on_key | hand-fixture | match |
+| space_element_on_key_accel_up | space_element_on_key | hand-fixture | match |
 | space_element_on_selected_tab_visibility_cannot_offer | space_element_on_selected_tab_visibility | hand-fixture | match |
 | space_element_on_selected_tab_visibility_entry_absent | space_element_on_selected_tab_visibility | hand-fixture | match |
 | space_element_on_selected_tab_visibility_glance_closing | space_element_on_selected_tab_visibility | hand-fixture | match |
@@ -6839,13 +6933,26 @@ connected_callback — три эффекта в пинящем порядке.
 | space_element_on_selected_tab_visibility_not_overflowing | space_element_on_selected_tab_visibility | hand-fixture | match |
 | space_element_on_selected_tab_visibility_show_down_null_icon | space_element_on_selected_tab_visibility | hand-fixture | match |
 | space_element_on_selected_tab_visibility_show_up_equality | space_element_on_selected_tab_visibility | hand-fixture | match |
+| space_element_open_move_tabs_to_workspace_panel_closest_null | space_element_open_move_tabs_to_workspace_panel | hand-fixture | match |
+| space_element_open_move_tabs_to_workspace_panel_command_fires | space_element_open_move_tabs_to_workspace_panel | hand-fixture | match |
+| space_element_open_move_tabs_to_workspace_panel_popuphidden_fires | space_element_open_move_tabs_to_workspace_panel | hand-fixture | match |
+| space_element_open_move_tabs_to_workspace_panel_two_workspaces | space_element_open_move_tabs_to_workspace_panel | hand-fixture | match |
+| space_element_open_move_tabs_to_workspace_panel_zero_workspaces | space_element_open_move_tabs_to_workspace_panel | hand-fixture | match |
 | space_element_overflows_false | space_element_overflows | hand-fixture | match |
 | space_element_overflows_true | space_element_overflows | hand-fixture | match |
+| space_element_preview_clipboard_all_whitespace | space_element_preview_clipboard | hand-fixture | match |
+| space_element_preview_clipboard_cap_ascii_250 | space_element_preview_clipboard | hand-fixture | match |
+| space_element_preview_clipboard_cap_cyrillic_250 | space_element_preview_clipboard | hand-fixture | match |
+| space_element_preview_clipboard_collapse_typical | space_element_preview_clipboard | hand-fixture | match |
+| space_element_preview_clipboard_empty | space_element_preview_clipboard | hand-fixture | match |
+| space_element_preview_clipboard_leading_trailing | space_element_preview_clipboard | hand-fixture | match |
+| space_element_preview_clipboard_mixed_collapse_cap | space_element_preview_clipboard | hand-fixture | match |
 | space_element_scroll_to_tab_button_cache_hit | space_element_scroll_to_tab_button | hand-fixture | match |
 | space_element_scroll_to_tab_button_requery_found | space_element_scroll_to_tab_button | hand-fixture | match |
 | space_element_scroll_to_tab_button_requery_null | space_element_scroll_to_tab_button | hand-fixture | match |
 | space_element_set_active_false | space_element_set_active | hand-fixture | match |
 | space_element_set_active_true | space_element_set_active | hand-fixture | match |
+| space_element_setup_new_tab_paste_and_search_typical | space_element_setup_new_tab_paste_and_search | hand-fixture | match |
 | space_element_setup_scroll_to_selected_tab_click_guard_fail | space_element_setup_scroll_to_selected_tab | hand-fixture | match |
 | space_element_setup_scroll_to_selected_tab_click_guard_pass | space_element_setup_scroll_to_selected_tab | hand-fixture | match |
 | space_element_setup_scroll_to_selected_tab_observer_empty | space_element_setup_scroll_to_selected_tab | hand-fixture | match |
@@ -6857,9 +6964,13 @@ connected_callback — три эффекта в пинящем порядке.
 | space_element_show_scroll_to_tab_was_shown | space_element_show_scroll_to_tab | hand-fixture | match |
 | space_element_tab_pin_callback_typical | space_element_tab_pin_callback | hand-fixture | match |
 | space_element_toggle_zero_observable | space_element_toggle | hand-fixture | match |
+| space_element_unwatch_new_tab_paste_modifier_abort_null | space_element_unwatch_new_tab_paste_modifier | hand-fixture | match |
+| space_element_unwatch_new_tab_paste_modifier_abort_present | space_element_unwatch_new_tab_paste_modifier | hand-fixture | match |
 | space_element_update_overflow_no_scrollbox | space_element_update_overflow | hand-fixture | match |
 | space_element_update_overflow_overflowing | space_element_update_overflow | hand-fixture | match |
 | space_element_update_overflow_underflowing | space_element_update_overflow | hand-fixture | match |
+| space_element_watch_new_tab_paste_modifier_already_watching | space_element_watch_new_tab_paste_modifier | hand-fixture | match |
+| space_element_watch_new_tab_paste_modifier_first_enter | space_element_watch_new_tab_paste_modifier | hand-fixture | match |
 | space_element_watch_selected_tab_no_observer | space_element_watch_selected_tab | hand-fixture | match |
 | space_element_watch_selected_tab_null_to_null | space_element_watch_selected_tab | hand-fixture | match |
 | space_element_watch_selected_tab_offer_lost | space_element_watch_selected_tab | hand-fixture | match |
@@ -7542,4 +7653,4 @@ connected_callback — три эффекта в пинящем порядке.
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2509; divergence 0; unsupported 0; total 2509
+summary: match 2543; divergence 0; unsupported 0; total 2543

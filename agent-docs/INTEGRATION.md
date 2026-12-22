@@ -7970,6 +7970,153 @@ nsZenCollapsiblePins (записаны, не починены); f64-класс �
 (paste/gradient/theme плюс markup Q2522 плюс
 openMoveTabsToWorkspacePanel Q2564; очерёдность подтвердит скаут
 b122).
+
+Слой 4 — семья ZenSpace.mjs слайс 3 (2026-12-23,
+INTEGRATION-122): paste-and-search кластер плюс
+gradient/theme-стили плюс markup-константа плюс открывалка
+move-tabs popup — третья нарезка, ЗАКРЫВАЮЩАЯ семью «остаток
+spaces» отчёта эквивалентности; сверка единиц — десять
+DONE-строк очереди (Q2522, Q2555, Q2556, Q2557, Q2558, Q2559,
+Q2560, Q2561, Q2563, Q2564 — все в
+zen/spaces/space_element.rs). Источник — ZenSpace.mjs, 772
+строки. Якоря порта: markup :65-110, #setupNewTabPasteAndSearch
+:626-634, #watchNewTabPasteModifier :636-657, onKey (lambda)
+:644-646, #unwatchNewTabPasteModifier :659-663,
+#offerNewTabPasteAndSearch :665-683, #previewClipboard
+:691-693, onGradientCacheChanged :695-717, clearThemeStyles
+:731-736, #openMoveTabsToWorkspacePanel :738-768. Хвост очереди
+цел: отложения B128 (Q2519/Q2520/Q2525/Q2546) слоя 5 не
+тронуты.
+
+Ячеек — тридцать четыре: markup x1 (template_constant — result
+несёт 2584-символьный VERBATIM-шаблон с сохранённой опечаткой
+«mantain», ноль ног; прецедент b120 move_tab_to_button_markup),
+setup_new_tab_paste_and_search x1 (typical — две регистрации
+кнопки в пинящем порядке mouseenter/EnterWatch,
+mouseleave/LeaveUnwatch), watch_new_tab_paste_modifier x2
+(first_enter — offer ПЕРВЫЙ плюс контроллер плюс три регистрации
+keydown/keyup/blur; already_watching — offer плюс РАНИЙ
+ВОЗВРАТ, ноль контроллера/регистраций), on_key x2 (accel_down /
+accel_up — offer несёт состояние модификатора),
+unwatch_new_tab_paste_modifier x2 (abort_present — abort плюс
+offer:false; abort_null — offer:false единственная нога,
+БЕЗУСЛОВНЫЙ квирк), offer x6 (offer_fresh — шесть ног;
+offer_noop_present — guard-тишина; empty_flip_removal — QUIRK
+!!clipboard: true плюс пустой буфер -> false плюс снятие
+атрибута; empty_flip_silence; false_present; false_absent),
+preview x7 (collapse_typical; leading_trailing; all_whitespace;
+empty; cap_ascii_250 — 250 -> 200; cap_cyrillic_250;
+mixed_collapse_cap — порядок collapse-THEN-cap), gradient x7
+(no_workspace — ноль ног; implicit_ignores_dark — «»-схема;
+explicit_dark; explicit_light; cache_hit_silence — одна нога;
+cache_miss_changed; order_insertion — три entries), clear x1
+(typical — четыре ноги fixed-секвенции), open_move x5
+(closest_null — вызов closest ДО гарда; zero_workspaces — семь
+ног; two_workspaces — тринадцать; command_fires — плюс две
+run_move_command-ноги; popuphidden_fires — плюс remove_attribute).
+
+Порядок ног слайса 3: drive-факт «setup»/«command»/«popuphidden»
+выбирает фазу open_move-ячейки — constructed-ноги
+(run_move_command:{ws} / remove_attribute:{button}:open) едут
+ПОСЛЕ возврата порта (wire дёргает захваченный box в порядке
+регистраций; захват через швы Vec<Box>/Option<Box> — b121
+setup_scroll-прецедент); digest-нога set_applied_palette несёт
+форму JSON.stringify([scheme, palette]) БЕЗ пробелов, entries в
+insertion order, строки через json_escape-хелпер ПОРТА;
+implicit set_color_scheme: — хвостовое двоеточие (пустая
+схема); value-резолвы (resolve_button / get_modifier_state) ног
+НЕ несут; PURE-порты (markup, preview_clipboard) несут значение
+в result при нуле ног; event-литералы VERBATIM (mouseenter /
+mouseleave / keydown / keyup / blur / command / popuphidden /
+after_start), l10n-id «zen-tabs-newtab-paste-and-search» и
+«tabs-toolbar-new-tab» VERBATIM, написание атрибута
+«zen-paste-and-search» — VERBATIM порта.
+
+Wire-часть легла в тот же файл wirings/space_element.rs —
+слайс добавил десять wire-функций. Хелперы НЕ новые (f_u64 /
+f_bool / f_str / f_opt_u64 — существующие; map_of не
+задействован) — числитель вырос ровно на десять: 2807+10=2817;
+замер 106.10% (2817/2655); резерв стоял — 1217 функций. Блок
+реэкспорта wirings/mod.rs пополнен десятью именами (единый
+алфавитный список — сорок два); use-блок mod.rs — десятью
+новыми именами (762+10=772); dispatch-реестр — десятью армам
+(772 named; прирост +10 подтверждён diff-ом); семейный раздел
+— единый алфавитный список space_element_* до window_sync:
+сорок две армам = сорок два порта семьи. Wire-импорты порта:
+десять функций плюс три типа (NewTabWatchListener /
+PasteAndSearchListener / ThemeGradient) из zen::spaces::
+space_element и struct Workspace из zen::spaces. f64-класса
+слайс НЕ нёс (строки/булевы/u64-хендлы — MARKER-дисциплина b121
+не потребовалась); астрал/NEL-классы preview-капа НЕ трассятся
+(новая класс-символов в репо запрещена safe-набором — пины
+порт-фазы B127 P5f/P5k; прецедент -0 класса b121: documented,
+NOT traced).
+
+Квирки — записаны, не починены: watchNewTabPasteModifier —
+enter-leg offer СТРОГО ПЕРВЫЙ (до abort-гарда: существующий
+watch всё равно повторно офферит состояние модификатора);
+unwatchNewTabPasteModifier — offer(false) БЕЗУСЛОВНО (даже без
+abort — ?.-skip только для abort-шава); offer — shouldOffer =
+!!clipboard (пустой буфер переворачивает offer в OFF) плюс
+STRICT-сравнение с hasAttribute (без изменения — тишина) плюс
+preview через Q2560 в sublabel; onGradientCacheChanged —
+implicit-схема есть ПУСТОТА (isDarkMode ИГНОРИРУЕТСЯ) плюс
+digest-каш СТРОГО === (null-поле никогда не совпадает — первый
+вызов всегда применяет) плюс entries в insertion order;
+clearThemeStyles — ФИКСированная секвенция (два VERBATIM-
+лимала; динамические palette-entries НЕ удаляются —
+собственная асимметрия оригинала);
+openMoveTabsToWorkspacePanel — closest-REBINDING первым (все
+поздние эффекты на closest'ed кнопке) плюс вызов closest ДО
+гарда плюс command-handler'ы constructed ({once:true} на
+popuphidden) плюс «after_start»/0/0/true VERBATIM; markup —
+опечатка «mantain» сохранена VERBATIM; «Accel»-лимал живёт В
+порту.
+
+Уроки батча: проба прошла 34/34 с первого захода;
+независимая python-реплика генератора покрыла все десять
+портов и сошлась с пробой — ноль расхождений; НО regex-класс
+реплики поначалу нёс \v без \n (LF): cross-check поймал
+расхождение ДО посадки трейсов (класс дополнен — ценность двух
+независимых алгоритмов); markup-шаблон подставлен в
+пробу/генератор из Rust-порта со структурными пинами (длина
+2584, ведущий перевод строки, хвостовой перевод плюс 6
+пробелов, опечатка «mantain», базовый 8-пробельный отступ) —
+побайтовая сверка подтверждена; clippy::arc_with_non_send_sync
+на Arc-шве run_move_command (порт требует Arc<dyn Fn>,
+замыкание с Rc не Send+Sync) — структурный фикс: выделенный
+Arc<Mutex>-коллектор run-ног с merge после drive-фазы
+(хаус-стиль — НЕ allow, урок b121); Option<Box<dyn FnOnce()>>
+?.-прецедент B126 для unwatch-шева.
+
+Ячеек — тридцать четыре; бин 2509->2543. Целевой прогон —
+2543/2543 match (2/2), 0.70 с. Полный сьёт — 11970/0 при
+1432 бинах (прирост к b121 нулевой — тридцать четыре трассы
+суть данные, а не тест-функции).
+Очередь не флипла: DONE стоит на 1469, NOT_STARTED на 1364;
+регенерация аудита увела md5 очереди с 6ab5ba55 на 8e33d1b8
+(инвентарь пополнился строками wire-слайса; прежние строки
+сместились внутри host-файлов семьи).
+
+Семья ZenSpace.mjs: слайс 3 из трёх ЗАКРЫТ — семья завершена
+целиком (сорок два порта из сорока двух; сорок пять DONE-строк
+из сорока пяти; сто тридцать четыре ячейки: 39+61+34).
+Хост-дивергенций слайс не принёс (квирки записаны, не
+починены); f64-класс отсутствовал; астрал/NEL preview-классы
+задокументированы, но не трассированы (прецедент -0 класса).
+
+Якорные цитаты — выше по записи; все десять портов разобраны
+построчно до wire-фазы (оригинал :65-:768, тела прочитаны
+полностью, Rust-зеркала сходятся); оракул — лишь на чтение.
+Свидетель b122 — JS-проба (34/34; внутренняя сверка ячеек в
+пробе). Ожидания собрал генератор трейсов — python-реплика
+(независимая) покрыла все десять портов; проба и генератор
+сошлись (34/34). Поле js_origin есть во всех 34 трассах;
+сцены — ручной генезис, hand-fixture; расхождений нет.
+
+Следующий шаг — INTEGRATION-123: следующая DONE-семья очереди
+(семья ZenSpace.mjs закрыта целиком; очерёдность подтвердит
+скаут b123).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

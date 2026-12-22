@@ -1,0 +1,18 @@
+{
+  "scenario": "space_element_watch_new_tab_paste_modifier_already_watching",
+  "port": "space_element_watch_new_tab_paste_modifier",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:636-657 (Q2556 — watchNewTabPasteModifier: THE QUIRK: the enter-leg offer FIRES FIRST (before the abort guard — an existing watch still re-offs the modifier state); the guard early-returns (NO controller, NO registrations); the fresh path pins keydown/keyup (ONE OnKey identity) + blur (a DIFFERENT object — BlurOfferFalse) in order). The Rust port spaces/space_element.rs watch_new_tab_paste_modifier (:570).",
+  "facts": {},
+  "call": {
+    "accel": false,
+    "existing_abort": 88,
+    "controller": 88
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "offer_new_tab_paste_and_search:false"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "space_element_on_key_accel_down",
+  "port": "space_element_on_key",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:644-646 (Q2557 — onKey (lambda of #watchNewTabPasteModifier): the key-handler lambda — offer(event.getModifierState('Accel')); the 'Accel' literal is VERBATIM and lives IN the port). The Rust port spaces/space_element.rs on_key (:363).",
+  "facts": {},
+  "call": {
+    "accel": true
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "offer_new_tab_paste_and_search:true"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scenario": "space_element_unwatch_new_tab_paste_modifier_abort_null",
+  "port": "space_element_unwatch_new_tab_paste_modifier",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:659-663 (Q2558 — unwatchNewTabPasteModifier: the OPTIONAL-CHAINED abort (null skips); the field reset is host-side; THE QUIRK: offer(false) fires UNCONDITIONALLY — even without an abort). The Rust port spaces/space_element.rs unwatch_new_tab_paste_modifier (:379).",
+  "facts": {},
+  "call": {
+    "has_abort": false
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "offer_new_tab_paste_and_search:false"
+    ]
+  }
+}

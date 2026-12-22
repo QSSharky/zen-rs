@@ -1,0 +1,40 @@
+{
+  "scenario": "space_element_on_gradient_cache_changed_order_insertion",
+  "port": "space_element_on_gradient_cache_changed",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:695-717 (Q2561 — onGradientCacheChanged: the workspace resolves through the CHAINED B123 port (the falsy guard BEFORE the gradient seam); the implicit color-scheme is the EMPTY string (isDarkMode IGNORED); the JSON.stringify digest cache compares STRICT === (the null field NEVER matches); the entries ride insertion order). The Rust port spaces/space_element.rs on_gradient_cache_changed (:694).",
+  "facts": {},
+  "call": {
+    "workspace_uuid": "ws-uuid-1",
+    "workspace_found": true,
+    "workspace": 90,
+    "is_dark_mode": true,
+    "is_explicit_mode": true,
+    "palette": [
+      [
+        "--a-color",
+        "#010101"
+      ],
+      [
+        "--b-color",
+        "#020202"
+      ],
+      [
+        "--c-color",
+        "#030303"
+      ]
+    ],
+    "applied_palette": null
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "get_gradient_for_workspace:90",
+      "set_applied_palette:[\"dark\",{\"--a-color\":\"#010101\",\"--b-color\":\"#020202\",\"--c-color\":\"#030303\"}]",
+      "set_color_scheme:dark",
+      "set_property:--a-color:#010101",
+      "set_property:--b-color:#020202",
+      "set_property:--c-color:#030303"
+    ]
+  }
+}

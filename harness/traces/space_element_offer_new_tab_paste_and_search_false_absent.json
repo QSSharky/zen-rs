@@ -1,0 +1,20 @@
+{
+  "scenario": "space_element_offer_new_tab_paste_and_search_false_absent",
+  "port": "space_element_offer_new_tab_paste_and_search",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:665-683 (Q2559 — offerNewTabPasteAndSearch: the clipboard loads ONLY under the ternary; THE QUIRK: shouldOffer = !!clipboard — an EMPTY clipboard flips the offer OFF; the STRICT bool guard against hasAttribute (no change -> silence); the offer leg previews via Q2560 and l10n 'zen-tabs-newtab-paste-and-search', the remove leg l10n 'tabs-toolbar-new-tab'). The Rust port spaces/space_element.rs offer_new_tab_paste_and_search (:415).",
+  "facts": {},
+  "call": {
+    "should_offer": false,
+    "clipboard": "stale",
+    "has_attribute": false,
+    "button": 55,
+    "sublabel": 66
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "has_attribute:55:zen-paste-and-search"
+    ]
+  }
+}

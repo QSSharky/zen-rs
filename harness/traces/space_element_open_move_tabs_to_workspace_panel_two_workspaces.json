@@ -1,0 +1,41 @@
+{
+  "scenario": "space_element_open_move_tabs_to_workspace_panel_two_workspaces",
+  "port": "space_element_open_move_tabs_to_workspace_panel",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:738-768 (Q2564 — openMoveTabsToWorkspacePanel: the closest REBINDING first (every later effect uses the closest'ed toolbarbutton); the closest-null guard (the call FIRES before it); the per-workspace menu items with CONSTRUCTED command handlers (the async body host-chained); the popuphidden { once: true }; openPopup 'after_start'/0/0/true VERBATIM). The Rust port spaces/space_element.rs open_move_tabs_to_workspace_panel (:1773).",
+  "facts": {},
+  "call": {
+    "button": 200,
+    "closest_result": 55,
+    "popup": 77,
+    "workspaces": [
+      [
+        101,
+        102
+      ],
+      [
+        111,
+        112
+      ]
+    ],
+    "drive": "setup"
+  },
+  "expected": {
+    "result": null,
+    "legs": [
+      "closest_toolbarbutton:200:toolbarbutton",
+      "get_element_by_id:zenMoveTabsToSyncedWorkspacePopup",
+      "set_inner_html:77:",
+      "get_workspaces:true",
+      "generate_menu_item:101",
+      "add_item_command_listener:102:command",
+      "append_child:77:102",
+      "generate_menu_item:111",
+      "add_item_command_listener:112:command",
+      "append_child:77:112",
+      "set_attribute:55:open:true",
+      "add_popup_listener:77:popuphidden:true",
+      "open_popup:77:55:after_start:0:0:true"
+    ]
+  }
+}

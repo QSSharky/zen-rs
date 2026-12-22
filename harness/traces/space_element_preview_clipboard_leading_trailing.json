@@ -1,0 +1,14 @@
+{
+  "scenario": "space_element_preview_clipboard_leading_trailing",
+  "port": "space_element_preview_clipboard",
+  "source": "hand-fixture",
+  "js_origin": "src/zen/spaces/ZenSpace.mjs:691-693 (Q2560 — previewClipboard: the single-line preview — replace(/\\s+/g, ' ') then substring(0, 200); the cap counts UTF-16 CODE UNITS (the astral class NOT traced — pinned at the port phase B127 P5k; the fixtures are BMP-only)). The Rust port spaces/space_element.rs preview_clipboard (:525).",
+  "facts": {},
+  "call": {
+    "clipboard": "  hello   world  "
+  },
+  "expected": {
+    "result": " hello world ",
+    "legs": []
+  }
+}
