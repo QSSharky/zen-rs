@@ -1,0 +1,16 @@
+{
+ "scenario": "pinned_tab_manager_on_tab_label_changed_handle_flow_max",
+ "port": "pinned_tab_manager_on_tab_label_changed",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:1196-1200 (Q3032 -- onTabLabelChanged: the SINGLE dispatchEvent leg, the VERBATIM \u00abZenTabLabelChanged\u00bb name). Rust port tabs/pinned_tab_handlers.rs on_tab_label_changed (:179). Cell: pinned_tab_manager_on_tab_label_changed_handle_flow_max -- the tab handle u64::MAX flows through the dispatch leg (the handle-flow + security pin).",
+ "facts": {},
+ "call": {
+  "tab": 18446744073709551615
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "dispatch:18446744073709551615:ZenTabLabelChanged"
+  ]
+ }
+}

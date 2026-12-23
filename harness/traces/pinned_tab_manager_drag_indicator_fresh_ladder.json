@@ -1,0 +1,19 @@
+{
+ "scenario": "pinned_tab_manager_drag_indicator_fresh_ladder",
+ "port": "pinned_tab_manager_drag_indicator",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:1033-1040 (Q3028 -- dragIndicator getter: the lazy-init ladder, the TRUTHINESS guard, the cached element returns UNCHANGED). Rust port tabs/pinned_tab_handlers.rs drag_indicator (:150). Cell: pinned_tab_manager_drag_indicator_fresh_ladder -- no cached element -- the fresh ladder: createElement(\u00abdiv\u00bb) + setId(\u00abzen-drag-indicator\u00bb) + appendChild (3 legs; the fresh handle rides back).",
+ "facts": {},
+ "call": {
+  "existing": null,
+  "fresh_element": 777
+ },
+ "expected": {
+  "result": 777,
+  "legs": [
+   "createElement:div",
+   "setId:777:zen-drag-indicator",
+   "appendChild:777"
+  ]
+ }
+}

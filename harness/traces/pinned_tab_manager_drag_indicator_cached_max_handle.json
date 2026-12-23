@@ -1,0 +1,15 @@
+{
+ "scenario": "pinned_tab_manager_drag_indicator_cached_max_handle",
+ "port": "pinned_tab_manager_drag_indicator",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:1033-1040 (Q3028 -- dragIndicator getter: the lazy-init ladder, the TRUTHINESS guard, the cached element returns UNCHANGED). Rust port tabs/pinned_tab_handlers.rs drag_indicator (:150). Cell: pinned_tab_manager_drag_indicator_cached_max_handle -- the security/handle-flow pin: the u64::MAX cached handle returns unchanged (0 legs; no overflow in the guard).",
+ "facts": {},
+ "call": {
+  "existing": 18446744073709551615,
+  "fresh_element": 777
+ },
+ "expected": {
+  "result": 18446744073709551615,
+  "legs": []
+ }
+}

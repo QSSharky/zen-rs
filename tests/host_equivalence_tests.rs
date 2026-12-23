@@ -837,11 +837,21 @@ fn recorded_traces_all_match() {
     // collect dedup (SameValueZero keys, first-insertion position) and
     // the partial-write envelope (the tabs assignment lands BEFORE the
     // firstWindow throw). Every scenario MATCHES the pinned observable.
+    // INTEGRATION-156: the B234 handler cluster slice 1 x24 oracle
+    // legs — the ZenPinnedTabManager.mjs DOM-adjacent handlers sextet
+    // (onTabIconChanged + _onTabClick + resetPinChangedUrl +
+    // removeTabContainersDragoverClass + dragIndicator +
+    // onTabLabelChanged) — the dispatch-event-first order with the
+    // «zen-essential» delegation guard, the STRICT middle-button click
+    // gate with the VERBATIM wheel-close pref leg, the
+    // zen-pinned-changed removal trio, the dragIndicator lazy-init
+    // ladder (the cached element returns UNCHANGED) and the distinct
+    // label-event name. Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3347,
-        "the recorded slice covers three thousand three hundred forty-seven scenarios"
+        3371,
+        "the recorded slice covers three thousand three hundred seventy-one scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -864,7 +874,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3347; divergence 0; unsupported 0; total 3347"),
+        report.contains("summary: match 3371; divergence 0; unsupported 0; total 3371"),
         "the summary counts: {report}"
     );
     for spec in &specs {

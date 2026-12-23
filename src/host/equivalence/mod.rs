@@ -304,9 +304,13 @@ use wirings::{
     wire_on_texture_mouse_move, wire_on_texture_mouse_up, wire_on_texture_wrapper_click,
     wire_on_texture_wrapper_wheel, wire_open_theme_picker_for_workspace,
     wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,
-    wire_recalculate_dots, wire_reset_custom_color_list, wire_resolve_system_accent_color,
-    wire_rgb_to_oklab, wire_routing_add_route_for_selected, wire_routing_get_empty_route,
-    wire_routing_get_route, wire_routing_is_displaying_workspace, wire_routing_is_route_matching,
+    wire_pinned_tab_manager_drag_indicator, wire_pinned_tab_manager_on_tab_click,
+    wire_pinned_tab_manager_on_tab_icon_changed, wire_pinned_tab_manager_on_tab_label_changed,
+    wire_pinned_tab_manager_remove_tab_containers_dragover_class,
+    wire_pinned_tab_manager_reset_pin_changed_url, wire_recalculate_dots,
+    wire_reset_custom_color_list, wire_resolve_system_accent_color, wire_rgb_to_oklab,
+    wire_routing_add_route_for_selected, wire_routing_get_empty_route, wire_routing_get_route,
+    wire_routing_is_displaying_workspace, wire_routing_is_route_matching,
     wire_routing_is_space_route, wire_routing_normalize_url,
     wire_routing_on_add_selected_to_routing, wire_routing_on_after_add_tab,
     wire_routing_on_before_add_tab, wire_routing_open_space_routing_settings,
@@ -1503,6 +1507,20 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         }
         "session_manager_collect_tabs_data" => wire_session_manager_collect_tabs_data(spec),
         "session_manager_get_sidebar_data" => wire_session_manager_get_sidebar_data(spec),
+        "pinned_tab_manager_on_tab_icon_changed" => {
+            wire_pinned_tab_manager_on_tab_icon_changed(spec)
+        }
+        "pinned_tab_manager_on_tab_click" => wire_pinned_tab_manager_on_tab_click(spec),
+        "pinned_tab_manager_reset_pin_changed_url" => {
+            wire_pinned_tab_manager_reset_pin_changed_url(spec)
+        }
+        "pinned_tab_manager_remove_tab_containers_dragover_class" => {
+            wire_pinned_tab_manager_remove_tab_containers_dragover_class(spec)
+        }
+        "pinned_tab_manager_drag_indicator" => wire_pinned_tab_manager_drag_indicator(spec),
+        "pinned_tab_manager_on_tab_label_changed" => {
+            wire_pinned_tab_manager_on_tab_label_changed(spec)
+        }
         "window_sync_add_sync_handler" => wire_window_sync_add_sync_handler(spec),
         "window_sync_browser_windows_list" => wire_window_sync_browser_windows_list(spec),
         "window_sync_delegate_generic_sync_event" => {

@@ -1,0 +1,17 @@
+{
+ "scenario": "pinned_tab_manager_on_tab_click_button_two_zero",
+ "port": "pinned_tab_manager_on_tab_click",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:171-180 (Q2998 -- _onTabClick: the `button === 1 && tab` guard -> the VERBATIM pref-key leg -> the AWAIT onCloseTabShortcut Q3010 delegation, options flattened). Rust port tabs/pinned_tab_handlers.rs on_tab_click (:60). Cell: pinned_tab_manager_on_tab_click_button_two_zero -- button 2 -- the guard fails (only the MIDDLE button 1 passes).",
+ "facts": {},
+ "call": {
+  "event": 5,
+  "button": 2,
+  "tab": 9,
+  "pref_value": true
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

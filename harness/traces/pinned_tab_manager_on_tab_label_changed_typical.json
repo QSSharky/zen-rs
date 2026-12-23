@@ -1,0 +1,16 @@
+{
+ "scenario": "pinned_tab_manager_on_tab_label_changed_typical",
+ "port": "pinned_tab_manager_on_tab_label_changed",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:1196-1200 (Q3032 -- onTabLabelChanged: the SINGLE dispatchEvent leg, the VERBATIM \u00abZenTabLabelChanged\u00bb name). Rust port tabs/pinned_tab_handlers.rs on_tab_label_changed (:179). Cell: pinned_tab_manager_on_tab_label_changed_typical -- the SINGLE dispatchEvent leg -- the VERBATIM \u00abZenTabLabelChanged\u00bb name (1 leg; always).",
+ "facts": {},
+ "call": {
+  "tab": 4
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "dispatch:4:ZenTabLabelChanged"
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "scenario": "pinned_tab_manager_reset_pin_changed_url_handle_flow_zero",
+ "port": "pinned_tab_manager_reset_pin_changed_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:988-995 (Q3025 -- resetPinChangedUrl: the \u00abzen-pinned-changed\u00bb guard -> the removeAttribute x2 + removeProperty trio). Rust port tabs/pinned_tab_handlers.rs reset_pin_changed_url (:91). Cell: pinned_tab_manager_reset_pin_changed_url_handle_flow_zero -- the tab handle 0 flows through the removal literals (the handle-flow pin).",
+ "facts": {},
+ "call": {
+  "tab": 0,
+  "has_attr": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "hasAttr:0:zen-pinned-changed",
+   "removeAttr:0:zen-pinned-changed",
+   "removeAttr:0:had-zen-pinned-changed",
+   "removeProp:0:--zen-original-tab-icon"
+  ]
+ }
+}

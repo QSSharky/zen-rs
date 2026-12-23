@@ -23,6 +23,7 @@ mod library;
 mod library_sections;
 mod media_controller;
 mod parent_ops;
+mod pinned_tab_manager;
 mod routing;
 mod search;
 mod selector_ops;
@@ -272,6 +273,12 @@ pub(super) use media_controller::{
 };
 pub(super) use parent_ops::{
     wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,
+};
+pub(super) use pinned_tab_manager::{
+    wire_pinned_tab_manager_drag_indicator, wire_pinned_tab_manager_on_tab_click,
+    wire_pinned_tab_manager_on_tab_icon_changed, wire_pinned_tab_manager_on_tab_label_changed,
+    wire_pinned_tab_manager_remove_tab_containers_dragover_class,
+    wire_pinned_tab_manager_reset_pin_changed_url,
 };
 pub(super) use routing::{
     wire_routing_add_route_for_selected, wire_routing_get_empty_route, wire_routing_get_route,

@@ -1,0 +1,20 @@
+{
+ "scenario": "pinned_tab_manager_on_tab_click_delegation_flow_handles",
+ "port": "pinned_tab_manager_on_tab_click",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:171-180 (Q2998 -- _onTabClick: the `button === 1 && tab` guard -> the VERBATIM pref-key leg -> the AWAIT onCloseTabShortcut Q3010 delegation, options flattened). Rust port tabs/pinned_tab_handlers.rs on_tab_click (:60). Cell: pinned_tab_manager_on_tab_click_delegation_flow_handles -- the handle-flow pin: the event + tab handles ride the closeTabShortcut leg verbatim (888/999).",
+ "facts": {},
+ "call": {
+  "event": 888,
+  "button": 1,
+  "tab": 999,
+  "pref_value": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "getBoolPref:zen.pinned-tab-manager.wheel-close-if-pending",
+   "closeTabShortcut:888:999:true"
+  ]
+ }
+}

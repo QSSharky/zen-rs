@@ -1,0 +1,20 @@
+{
+ "scenario": "pinned_tab_manager_on_tab_click_full_path_false",
+ "port": "pinned_tab_manager_on_tab_click",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:171-180 (Q2998 -- _onTabClick: the `button === 1 && tab` guard -> the VERBATIM pref-key leg -> the AWAIT onCloseTabShortcut Q3010 delegation, options flattened). Rust port tabs/pinned_tab_handlers.rs on_tab_click (:60). Cell: pinned_tab_manager_on_tab_click_full_path_false -- the same pass with pref false -- the delegation carries the false literal (the pref read rides the seam).",
+ "facts": {},
+ "call": {
+  "event": 5,
+  "button": 1,
+  "tab": 9,
+  "pref_value": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "getBoolPref:zen.pinned-tab-manager.wheel-close-if-pending",
+   "closeTabShortcut:5:9:false"
+  ]
+ }
+}

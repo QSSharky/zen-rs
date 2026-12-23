@@ -1,0 +1,17 @@
+{
+ "scenario": "pinned_tab_manager_on_tab_click_no_tab_zero",
+ "port": "pinned_tab_manager_on_tab_click",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:171-180 (Q2998 -- _onTabClick: the `button === 1 && tab` guard -> the VERBATIM pref-key leg -> the AWAIT onCloseTabShortcut Q3010 delegation, options flattened). Rust port tabs/pinned_tab_handlers.rs on_tab_click (:60). Cell: pinned_tab_manager_on_tab_click_no_tab_zero -- button 1 but the tab absent (e.target?.closest broke) -- the element TRUTHINESS fails -> ZERO legs.",
+ "facts": {},
+ "call": {
+  "event": 5,
+  "button": 1,
+  "tab": null,
+  "pref_value": true
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "scenario": "pinned_tab_manager_reset_pin_changed_url_trio_full",
+ "port": "pinned_tab_manager_reset_pin_changed_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:988-995 (Q3025 -- resetPinChangedUrl: the \u00abzen-pinned-changed\u00bb guard -> the removeAttribute x2 + removeProperty trio). Rust port tabs/pinned_tab_handlers.rs reset_pin_changed_url (:91). Cell: pinned_tab_manager_reset_pin_changed_url_trio_full -- the guard passes -- the removeAttribute x2 + removeProperty trio in VERBATIM order (4 legs).",
+ "facts": {},
+ "call": {
+  "tab": 3,
+  "has_attr": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "hasAttr:3:zen-pinned-changed",
+   "removeAttr:3:zen-pinned-changed",
+   "removeAttr:3:had-zen-pinned-changed",
+   "removeProp:3:--zen-original-tab-icon"
+  ]
+ }
+}

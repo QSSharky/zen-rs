@@ -1,0 +1,18 @@
+{
+ "scenario": "pinned_tab_manager_remove_tab_containers_dragover_class_absent_indicator",
+ "port": "pinned_tab_manager_remove_tab_containers_dragover_class",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:1025-1031 (Q3027 -- removeTabContainersDragoverClass: the dragIndicator remove leg -> the hideIndicator guard -> the optional-chain removeAttribute(\u00abopen\u00bb)). Rust port tabs/pinned_tab_handlers.rs remove_tab_containers_dragover_class (:118). Cell: pinned_tab_manager_remove_tab_containers_dragover_class_absent_indicator -- hideIndicator true + the indicator absent -- the optional chain short-circuits (1 leg; no removeAttribute).",
+ "facts": {},
+ "call": {
+  "hide_indicator": true,
+  "drag_indicator": 11,
+  "active_workspace_indicator": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "removeIndicator:11"
+  ]
+ }
+}

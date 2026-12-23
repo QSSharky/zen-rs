@@ -1,0 +1,19 @@
+{
+ "scenario": "pinned_tab_manager_on_tab_icon_changed_non_essential",
+ "port": "pinned_tab_manager_on_tab_icon_changed",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:104-111 (Q2991 -- onTabIconChanged: the dispatchEvent leg FIRST, then the \u00abzen-essential\u00bb guard -> the setEssentialTabIcon Q2992 delegation). Rust port tabs/pinned_tab_handlers.rs on_tab_icon_changed (:29). Cell: pinned_tab_manager_on_tab_icon_changed_non_essential -- the \u00abzen-essential\u00bb guard false -- the dispatch leg ONLY (2 legs; no setEssentialTabIcon delegation).",
+ "facts": {},
+ "call": {
+  "tab": 7,
+  "url": null,
+  "has_attr": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "dispatch:7:ZenTabIconChanged",
+   "hasAttr:7:zen-essential"
+  ]
+ }
+}

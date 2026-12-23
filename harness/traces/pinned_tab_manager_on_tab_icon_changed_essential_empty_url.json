@@ -1,0 +1,20 @@
+{
+ "scenario": "pinned_tab_manager_on_tab_icon_changed_essential_empty_url",
+ "port": "pinned_tab_manager_on_tab_icon_changed",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:104-111 (Q2991 -- onTabIconChanged: the dispatchEvent leg FIRST, then the \u00abzen-essential\u00bb guard -> the setEssentialTabIcon Q2992 delegation). Rust port tabs/pinned_tab_handlers.rs on_tab_icon_changed (:29). Cell: pinned_tab_manager_on_tab_icon_changed_essential_empty_url -- the guard passes + the EMPTY url -- NOT filtered (the port carries the url verbatim; the setIcon leg rides the empty string).",
+ "facts": {},
+ "call": {
+  "tab": 7,
+  "url": "",
+  "has_attr": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "dispatch:7:ZenTabIconChanged",
+   "hasAttr:7:zen-essential",
+   "setIcon:7:"
+  ]
+ }
+}

@@ -8018,6 +8018,70 @@ saveable 10 + collect 14 + ctd 6 + b328-ocw/fut 8) — все
 
 Слайс подведён — ШЕСТЬ портов в ячейках; семья
 ZenSessionManager ЗАКРЫТА — 19/19 DONE-портов.
+## Срез 129 (INTEGRATION-156): ZenPinnedTabManager.mjs,
+слайс 1 «B234 handler-кластер» (ШЕСТЬ портов —
+onTabIconChanged Q2991 / _onTabClick Q2998 /
+resetPinChangedUrl Q3025 /
+removeTabContainersDragoverClass Q3027 / dragIndicator
+Q3028 / onTabLabelChanged Q3032 — ядро
+pinned_tab_handlers.rs; JS :104-111, :171-180, :988-995,
+:1025-1031, :1033-1040, :1196-1200). В семье 19 DONE-
+строк — слайс 1 из 2; слайс 2 (b157) везёт свободные
+функции менеджера + listener Q2988 + событийную пару
+Q2996/Q3007. Witness-бины ЕСТЬ (эпоха B234 — ground
+truth reference_* шести handler-бинов; проба b234_probe.js
+P1-P6, PROBE_OK). DEFERRED WITH RECORD (прецедент b98
+стабов): Q2992 setEssentialTabIcon (println-стаб), Q3005
+resetPinnedTab (observer.emit-стаб), Q3006
+replacePinnedUrlWithCurrent (println-стаб), Q3030
+canEssentialBeAdded (placeholder container_tab_id +
+атрибут-источник дивергенция) — едут entry-ем, НЕ
+трассами.
+
+Кодировки слайса 1: наблюдаемое — список ног (порядок
+вызовов швов); result null (ПЯТЬ void-портов),
+dragIndicator несёт handle элемента (u64 — кэш возвращает
+UNCHANGED, свежая лестница — новый handle). Ноги:
+«dispatch:{tab}:{EVENT}» (VERBATIM-имена ZenTabIconChanged
+/ ZenTabLabelChanged), «hasAttr / removeAttr / removeProp:
+{tab}:{KEY}», «setIcon:{tab}:{url|null}» (Q2992-шов —
+null-url — литерал «null»), «getBoolPref:{KEY}» (VERBATIM-
+ключ zen.pinned-tab-manager.wheel-close-if-pending),
+«closeTabShortcut:{event}:{tab}:{pref}» (Q3010-шов —
+options сплющен), «removeIndicator / createElement /
+setId / appendChild». ДОМИНАНТЫ порядка слайса: dispatch
+ПЕРВЫМ (иконка), затем guard «zen-essential»; STRICT
+button === 1 + element TRUTHINESS; кэшированный
+dragIndicator — НОЛЬ ног (лестница не запускается);
+имя label-события ОТЛИЧАЕТСЯ от имени icon-события.
+Квирки (записаны, НЕ починены): сброс состояния
+_dragIndicator = null — host-side (порт не несёт
+состояния); async Promise-обёртка _onTabClick — host-side
+(B224). ДИВЕРГЕНЦИЙ — НЕТ.
+
+Wire — НОВЫЙ семейный файл wirings/pinned_tab_manager.rs
+(семья не wired — ПЕРВЫЙ wire семьи): +6 wire-имён
+(wire_pinned_tab_manager_*), четыре хелпера (f_u64 /
+f_bool / f_opt_u64 / f_opt_str — имена-дубли домашнего
+шаблона, прецеденты b139/b141, модуль-приватные,
+коллизий нет); новый файл 327 строк; очередь +10 имён
+(md5 6c6988d9 -> c67b588e; numstat 70/25 tracked);
+run_spec 1270 -> 1276 (+6 dispatch-арм); реестр 969 ->
+975 named-арм; Inventory Rust=3071 -> 3077 (уникальный
+прирост +6 — ВСЕ wire-имена новые; occ 3638 -> 3648); cp —
+115.67% -> 115.89% (3077/2655). Целевой харнес —
+3371/3371 (2/2 харнес-теста). Прогон полный — 11970
+совпадений, 0 провалов; дельта пула к b155 НУЛЕВАЯ
+(1431 Running / 1435 result-строк) — 24 новых файла суть
+СЦЕНАРИИ. Свидетели — ground truth reference_* шести
+handler-бинов (эпоха B234); двойной пин генератора —
+python-реплика JS-семантики против НЕЗАВИСИМОЙ бин-
+таблицы (17 пинов: otic 3 + otc 5 + rpcu 2 + rtcd 3 +
+di 2 + otlc 2) — все пины ok.
+
+Слайс подведён — ШЕСТЬ портов в ячейках;
+ZenPinnedTabManager — слайс 1 из 2 (слайс 2 — b157:
+ДЕВЯТЬ реальных портов + ЧЕТЫРЕ записанных стаба).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9356,6 +9420,30 @@ ZenSessionManager ЗАКРЫТА — 19/19 DONE-портов.
 | parent_ops_set_zap_bar_visible_show_noop | parent_ops_set_zap_bar_visible | hand-fixture | match |
 | parent_ops_set_zap_bar_visible_show_null_browser | parent_ops_set_zap_bar_visible | hand-fixture | match |
 | parent_ops_set_zap_bar_visible_show_parent_present | parent_ops_set_zap_bar_visible | hand-fixture | match |
+| pinned_tab_manager_drag_indicator_cached_max_handle | pinned_tab_manager_drag_indicator | hand-fixture | match |
+| pinned_tab_manager_drag_indicator_cached_shortcircuit | pinned_tab_manager_drag_indicator | hand-fixture | match |
+| pinned_tab_manager_drag_indicator_fresh_ladder | pinned_tab_manager_drag_indicator | hand-fixture | match |
+| pinned_tab_manager_on_tab_click_button_two_zero | pinned_tab_manager_on_tab_click | hand-fixture | match |
+| pinned_tab_manager_on_tab_click_delegation_flow_handles | pinned_tab_manager_on_tab_click | hand-fixture | match |
+| pinned_tab_manager_on_tab_click_full_path_false | pinned_tab_manager_on_tab_click | hand-fixture | match |
+| pinned_tab_manager_on_tab_click_full_path_true | pinned_tab_manager_on_tab_click | hand-fixture | match |
+| pinned_tab_manager_on_tab_click_no_tab_zero | pinned_tab_manager_on_tab_click | hand-fixture | match |
+| pinned_tab_manager_on_tab_click_wrong_button_zero | pinned_tab_manager_on_tab_click | hand-fixture | match |
+| pinned_tab_manager_on_tab_icon_changed_essential_empty_url | pinned_tab_manager_on_tab_icon_changed | hand-fixture | match |
+| pinned_tab_manager_on_tab_icon_changed_essential_null_url | pinned_tab_manager_on_tab_icon_changed | hand-fixture | match |
+| pinned_tab_manager_on_tab_icon_changed_essential_url_unicode | pinned_tab_manager_on_tab_icon_changed | hand-fixture | match |
+| pinned_tab_manager_on_tab_icon_changed_essential_with_url | pinned_tab_manager_on_tab_icon_changed | hand-fixture | match |
+| pinned_tab_manager_on_tab_icon_changed_non_essential | pinned_tab_manager_on_tab_icon_changed | hand-fixture | match |
+| pinned_tab_manager_on_tab_label_changed_family_pin_distinct | pinned_tab_manager_on_tab_label_changed | hand-fixture | match |
+| pinned_tab_manager_on_tab_label_changed_handle_flow_max | pinned_tab_manager_on_tab_label_changed | hand-fixture | match |
+| pinned_tab_manager_on_tab_label_changed_typical | pinned_tab_manager_on_tab_label_changed | hand-fixture | match |
+| pinned_tab_manager_remove_tab_containers_dragover_class_absent_indicator | pinned_tab_manager_remove_tab_containers_dragover_class | hand-fixture | match |
+| pinned_tab_manager_remove_tab_containers_dragover_class_full_arm | pinned_tab_manager_remove_tab_containers_dragover_class | hand-fixture | match |
+| pinned_tab_manager_remove_tab_containers_dragover_class_hidden_guard | pinned_tab_manager_remove_tab_containers_dragover_class | hand-fixture | match |
+| pinned_tab_manager_remove_tab_containers_dragover_class_hidden_guard_absent | pinned_tab_manager_remove_tab_containers_dragover_class | hand-fixture | match |
+| pinned_tab_manager_reset_pin_changed_url_guard_short_circuit | pinned_tab_manager_reset_pin_changed_url | hand-fixture | match |
+| pinned_tab_manager_reset_pin_changed_url_handle_flow_zero | pinned_tab_manager_reset_pin_changed_url | hand-fixture | match |
+| pinned_tab_manager_reset_pin_changed_url_trio_full | pinned_tab_manager_reset_pin_changed_url | hand-fixture | match |
 | routing_add_route_for_selected_empty_selection | routing_add_route_for_selected | hand-fixture | match |
 | routing_add_route_for_selected_metachar_passthrough | routing_add_route_for_selected | hand-fixture | match |
 | routing_add_route_for_selected_single_tab | routing_add_route_for_selected | hand-fixture | match |
@@ -11368,4 +11456,4 @@ ZenSessionManager ЗАКРЫТА — 19/19 DONE-портов.
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3347; divergence 0; unsupported 0; total 3347
+summary: match 3371; divergence 0; unsupported 0; total 3371

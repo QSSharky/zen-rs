@@ -10693,6 +10693,87 @@ Event-handler семья (pinned-tabs: обработчики иконки/ме�
 полоса, dragover-классы); witness-бинов НЕТ — опора на
 реплику трасс и probe-контракты; кандидат уже назван
 альтернативой в b153/b154. Слайс 1 — по скаут-плану батча.
+(батч INTEGRATION-156; слайс 1
+«B234 handler-кластер» — ZenPinnedTabManager
+от 2026-12-24): слайс 1 из 2.
+
+ШЕСТЬ портов (onTabIconChanged Q2991 / _onTabClick Q2998 /
+resetPinChangedUrl Q3025 /
+removeTabContainersDragoverClass Q3027 / dragIndicator
+Q3028 / onTabLabelChanged Q3032 — ядро
+pinned_tab_handlers.rs; JS :104-111, :171-180, :988-995,
+:1025-1031, :1033-1040, :1196-1200; 24 ячейки трасс).
+В семье 19 DONE-строк — слайс 1 из 2; слайс 2 (b157)
+везёт свободные функции менеджера (log Q2990 /
+maxEssentialTabs Q2995 / getTabState Q2997 /
+onResetPinButtonMouseOver Q3003 /
+onResetPinButtonMouseOut Q3004 / expandedSidebarMode
+Q3029) + listener Q2988 + событийную пару
+_onPinnedTabEvent Q2996 / editPinnedUrl Q3007.
+Witness-бины ЕСТЬ (эпоха B234 — ground truth reference_*
+шести handler-бинов; проба b234_probe.js P1-P6,
+PROBE_OK). DEFERRED WITH RECORD (прецедент b98 стабов):
+Q2992 setEssentialTabIcon (println-стаб), Q3005
+resetPinnedTab (observer.emit-стаб), Q3006
+replacePinnedUrlWithCurrent (println-стаб), Q3030
+canEssentialBeAdded (placeholder container_tab_id +
+атрибут-источник дивергенция) — едут entry-ем, НЕ
+трассами.
+
+Форма ног слайса 1: все ШЕСТЬ портов несут список ног
+(порядок вызовов швов): иконка — dispatch ПЕРВЫМ, затем
+guard «zen-essential» -> setIcon (Q2992-шов; null-url —
+литерал «null»); клик — STRICT button === 1 + element
+TRUTHINESS -> getBoolPref (VERBATIM-ключ) ->
+closeTabShortcut (Q3010-шов, options сплющен); rpcu —
+guard -> removeAttr x2 + removeProp-трио; rtcd —
+removeIndicator -> guard hideIndicator -> removeAttr
+(«open»); dragIndicator — ленивая лестница (кэш
+возвращает UNCHANGED, НОЛЬ ног); otlc — единственный
+dispatch (VERBATIM-имя, ОТЛИЧАЕТСЯ от icon-события).
+Кодировки: result null (ПЯТЬ void-портов), dragIndicator
+несёт handle элемента (u64). Квирки (записаны, НЕ
+починены): сброс состояния _dragIndicator = null —
+host-side (порт не несёт состояния); async
+Promise-обёртка _onTabClick — host-side (B224). ДИВЕРГЕНЦИЙ слайса 1 — НЕТ.
+
+Wire — НОВЫЙ семейный файл wirings/pinned_tab_manager.rs
+(семья не wired — ПЕРВЫЙ wire семьи): +6 wire-имён,
+четыре хелпера (f_u64/f_bool/f_opt_u64/f_opt_str —
+имена-дубли домашнего шаблона, прецеденты b139/b141,
+модуль-приватные, коллизий нет); новый файл 327 строк;
+очередь +10 имён (md5 6c6988d9 -> c67b588e; numstat
+70/25 tracked); run_spec 1270 -> 1276 (+6 dispatch-арм);
+реестр 969 -> 975 named-арм; Inventory Rust=3071 -> 3077
+(уникальный прирост +6 — ВСЕ wire-имена новые; occ
+3638 -> 3648); cp — 115.67% -> 115.89% (3077/2655).
+Целевой харнес — 3371/3371 (2/2). Прогон полный: 11970
+совпадений, 0 провалов; дельта пула к b155 НУЛЕВАЯ
+(1431/1435) — 24 новых файла суть СЦЕНАРИИ; свидетели —
+ground truth reference_* шести handler-бинов; двойной
+пин — python-реплика JS-семантики против НЕЗАВИСИМОЙ
+бин-таблицы (17 пинов: otic 3 + otc 5 + rpcu 2 + rtcd 3
++ di 2 + otlc 2) — все пины ok. Пин-ловушка генератора
+НЕ сработала (первый прогон — ожидания реплики совпали
+с бин-таблицей).
+Итог: ШЕСТЬ портов в ячейках; ZenPinnedTabManager —
+слайс 1 из 2 (слайс 2 — b157: ДЕВЯТЬ реальных портов +
+ЧЕТЫРЕ записанных стаба; семья закроется на 19/19).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-157: ZenPinnedTabManager
+.mjs — слайс 2 (остаток ДЕВЯТЬ DONE-портов: свободные
+функции менеджера log Q2990 (pinned_tab_manager.rs:122) /
+maxEssentialTabs Q2995 (:141) / getTabState Q2997 (:154) /
+onResetPinButtonMouseOver Q3003 (:176) /
+onResetPinButtonMouseOut Q3004 (:198) / expandedSidebarMode
+Q3029 (:221) + addPinnedTabListener Q2988
+(pinned_tab_listener.rs:16) + событийная пара
+_onPinnedTabEvent Q2996 (pinned_tab_events.rs:68) /
+editPinnedUrl Q3007 (:199); witness-бины ЕСТЬ (эпоха
+B198/B234 — менеджер-бины + событийные бины). Семья
+закроется этим слайсом — 19/19 DONE-строк (ПЯТНАДЦАТЬ
+wired + ЧЕТЫРЕ записанных стаба b156). Слайс 2 — по
+скаут-плану батча слайса 2.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —
