@@ -1,0 +1,16 @@
+{
+    "scenario": "clear_emojis_extreme",
+    "port": "clear_emojis",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/emojis/ZenEmojiPicker.mjs:138 (Q0717 -- clearEmojis). Rust port src/zen/common/emoji_ops.rs clear_emojis (:35). Cell: clear_emojis_extreme -- the opaque handle extreme (u64::MAX) clears like any other value. Witness: zen_common_clear_emojis_tests.rs (contract 5 tests).",
+    "facts": {},
+    "call": {
+        "emojis": 18446744073709551615
+    },
+    "expected": {
+        "result": {
+            "emojis": null
+        },
+        "legs": []
+    }
+}

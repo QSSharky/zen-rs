@@ -1,0 +1,14 @@
+{
+    "scenario": "get_svgurl_opaque",
+    "port": "get_svgurl",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/emojis/ZenEmojiPicker.mjs:301 (Q0726 -- getSVGURL). Rust port src/zen/common/emoji_ops.rs get_svgurl (:13). Cell: get_svgurl_opaque -- the injection-shaped icon rides as DATA - never evaluated (security). Witness: NO BIN - port body + JS citation (Q0726).",
+    "facts": {},
+    "call": {
+        "icon": "']--"
+    },
+    "expected": {
+        "result": "chrome://browser/skin/zen-icons/selectable/']--",
+        "legs": []
+    }
+}

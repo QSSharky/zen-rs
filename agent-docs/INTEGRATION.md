@@ -11733,30 +11733,114 @@ little_window покрывает 10 из 12 DONE-строк (ДВЕ clamp —
 чужой физический порт уже wired); NS-остаток семьи 43 строки —
 слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-170: ZenEmojiPicker.mjs
-семья (emoji_ops) — слайс 1 «emoji семья» — СЕМЬ DONE-портов
-ядра src/zen/common/emoji_ops.rs (emojiList Q0713 / svgList
-Q0714 / searchInput Q0715 / clearEmojis Q0717 / setAllowNone
-Q0718 / selectEmoji Q0724 / getSVGURL Q0726; JS
-ZenEmojiPicker.mjs :102/:106/:110/:138/:142/:247/:301; ядро
-emoji_ops.rs :65/:79/:92/:35/:148/:202/:13). JS 306 строк.
-DONE-тир семьи — 7 строк: слайс 1 ЗАКРЫВАЕТ тир 7/7; NS-
-остаток семьи 10 строк (init / handleEvent / emojis /
-changePage / onSearchInput / filter / onPopupShowing /
-onPopupShown / onPopupHidden / open) — слой 5. Witness-бинов 4
-(zen_common_emoji_list_tests.rs / zen_common_clear_emojis_tests.rs /
-zen_emoji_ops_select_emoji_tests.rs /
-zen_emoji_ops_set_allow_none_tests.rs) — ЕСТЬ контрактная
-таблица (прецедент b166/b168: реплика пинится против бинов);
-у трёх портов (get_svgurl / svg_list / search_input) БИНА НЕТ
-— порт-тело + JS-цитата несут контракт (прецедент b168 page).
-NEW wire-файл wirings/emoji_ops.rs; порт-имена с семейным
-префиксом (twin-коллизий НЕТ — проверено по реестру:
-emoji_list / svg_list / search_input / clear_emojis /
-set_allow_none / select_emoji / get_svgurl — все семь имён
-свободны); шов get_element_by_id:{id} — прецедент leg-токена
-b168; state-носители EmojiPickerState / SelectEmojiState —
-payload швов.
+(батч INTEGRATION-170; семья ZenEmojiPicker.mjs (emoji_ops) —
+слайс 1 от 2026-12-24): слайс 1 «emoji семья» — СЕМЬ pub
+free-function портов (emojiList Q0713 / svgList Q0714 /
+searchInput Q0715 / clearEmojis Q0717 / setAllowNone Q0718 /
+selectEmoji Q0724 / getSVGURL Q0726; ядро
+src/zen/common/emoji_ops.rs — :65/:79/:92/:35/:148/:202/:13;
+JS ZenEmojiPicker.mjs :102/:106/:110/:138/:142/:247/:301;
+306 строк). DONE-тир семьи — 7 строк очереди: слайс 1
+ЗАКРЫВАЕТ тир 7/7; NS-остаток семьи 10 строк (init /
+handleEvent / emojis / changePage / onSearchInput / filter /
+onPopupShowing / onPopupShown / onPopupHidden / open) — слой 5
+(НЕ тронут; порт filter Q0720 — NS, НЕ wired).
+
+Witness-контракт — ЧЕТЫРЕ port-phase бина
+(zen_common_emoji_list_tests.rs покрывает ВСЕ ТРИ element-
+геттера через family-independence pin — 8 тестов;
+zen_common_clear_emojis_tests.rs — 5;
+zen_emoji_ops_set_allow_none_tests.rs — 7;
+zen_emoji_ops_select_emoji_tests.rs — 13; они И ЕСТЬ
+контрактная таблица); у get_svgurl БИНА НЕТ — порт-тело +
+JS-цитата несут контракт (прецедент b168 page). Генератор
+пинит реплику против бинов (35 пинов — все ok);
+emitted-ячейки кросс-чекают (22 — результат + порядок ног;
+TOTAL 57 проверок).
+
+Квирки: (1) select_emoji — JS различает null и undefined в
+#lastSelectedEmoji; Rust Option хлопает оба в None
+(B161 falsy-collapse — порт-док :121-125; ЗАПИСАНО, НЕ
+починено); (2) пустая строка — falsy ТАКЖЕ (JS truthiness —
+:255 Boolean(emoji) роутит её на SET-путь) но state ДЕРЖИТ «»
+(НЕ None — E2 пин); (3) SVG-гейт SHORT-CIRCUIT (falsy emoji
+НИКОГДА не достигает startsWith — chrome://-нога НЕ
+конвертируется — E6 пин).
+
+Wire — NEW семейный файл wirings/emoji_ops.rs (381 строк после
+fmt: 7 wire-функций + 5 хелперов + 1 type-alias EmojiCb;
+импорт полного пути crate::zen::common::* — BARE-имена портов
+(twin-коллизий НЕТ — проверено по реестру: emoji_list /
+svg_list / search_input / clear_emojis / set_allow_none /
+select_emoji / get_svgurl — все семь имён свободны; шов-токены
+свободны также). Конвенции ног: element-геттер
+get_element_by_id:{id} — PORT-OWNED VERBATIM литералы
+«PanelUI-zen-emojis-picker-list/-svgs/-search» едут на ноге
+КАК ПОЛУЧЕННЫЕ (три суффикса pairwise-distinct — опечатка
+ушла бы в ДРУГОЙ литерал; прецедент leg-токена b168 pgo);
+attribute-швы remove_attribute:{attr} / set_attribute:{attr}|
+{value} (VERBATIM «hide-none-option» + значение «true» — S6
+пин); base64-шов emoji_to_base64:{input}; on_select:{resolved}
+/ promise_resolve:{resolved} (RESOLVED значение — None ->
+«null», пустая строка -> ПУСТОЙ хвост — E2 edge); hide_popup
+(без аргумента); шов-безпортовые ног НЕ пишут (прецедент
+b168/b169 — пустой вектор ног). Base64-stand-in — wire-owned
+детерминированный B64({input}) (прецедент b169 L({id}):
+цепочка btoa — JS-global FFI; шаблон data-URI — VERBATIM
+порта, едет в результате). 7 dispatch-арм (BARE-ключи —
+прецедент get_native_accent_color / add_color_to_custom_list);
+реестр 1110 -> 1117 named-арм; run_spec 1463 -> 1470 строк;
+очередь md5 d8e3882a -> 07988bfe (audit-регенерация —
+tool-managed; occ 3922 -> 3934, mine 3404 -> 3412 — +8
+уникальных имён: 7 wire + callback_leg; cp дедупит 4
+совпадающих хелпера new_legs / f_str / f_bool / f_opt_u64);
+cp Rust 3293 -> 3301; cp 124.0% -> 124.3% (3301/2655); трассы
+3985 -> 4007 (+22); DONE 1469 / NS 1364 инвариантны; остаток
+1217 инвариантен.
+
+Инциденты: (1) clippy type_complexity x2 на
+Option<&dyn Fn(Option<&str>)> — поправлено ЛОКАЛЬНЫМ
+type-alias EmojiCb<'a> (порт-прецедент emoji_ops.rs:173 —
+структурный фикс, БЕЗ #[allow] — домашний стиль); (2)
+needless_option_as_deref — emoji передаётся ПРЯМО; (3)
+гильеметы в js_origin — ASCII-нормализация генератора (трейсы
+PURE ASCII: эм-тире -> дефис, « » -> латинские кавычки —
+ASCII-гард сработал). Quick-гейты чисты: check 120 = baseline,
+clippy 192 = baseline (192 warnings emitted — футер
+авторитетен), eq_op 2 — варнинг-бейслайны НЕ дрейфуют; харнес
+2/2 (4007/4007) с первого прогона; witness-бины 33/33; dup —
+вызов ОТДЕЛЬНЫЙ, после доковых правок (дисциплина гейтов).
+
+Слайс подведён — СЕМЬ портов в 22 ячейках; wire-семья emoji_ops
+DONE-тир ЗАКРЫТ 7/7; NS-остаток семьи 10 строк — слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-171: ZenLibraryDownloadsSection.mjs
+семья (downloads-section remainder) — СЛАЙС 1 — ОДИННАДЦАТЬ pub
+free-function портов (disconnectedCallback Q1530 /
+onDownloadAdded Q1539 / onDownloadRemoved Q1541 / updated
+Q1543 / onShown Q1544 / fileName Q1545 / matchesQuery Q1549 /
+computeVisible Q1553 / iconUrl Q1554 / previewUrl Q1555 /
+isActionShown Q1570; ядра — sections/downloads_lifecycle.rs
+:54/:106/:151/:198/:241/:271/:303/:331 + sections/downloads.rs
+:489/:591 + library/widget.rs :362). DONE-тир семьи — 43 строки
+очереди: 32 уже wired (семейный файл wirings/library_sections.rs
+— wire_downloads_* армы); слайс 1 ЗАКРЫВАЕТ тир 43/43. У ВСЕХ
+11 портов ЕСТЬ собственные witness-бины
+(zen_library_sections_*: downloads_lifecycle_disconnected_callback /
+downloads_lifecycle_on_download_added /
+downloads_lifecycle_on_download_removed /
+downloads_lifecycle_updated / downloads_lifecycle_on_shown /
+downloads_file_name / downloads_lifecycle_matches_query /
+compute_visible / downloads_lifecycle_icon_url /
+downloads_preview_url / downloads_lifecycle_is_action_shown) —
+ЕСТЬ контрактная таблица (прецедент b166/b168/b170: реплика
+пинится против бинов). Конвенции: dispatch-ключи downloads_*
+(BARE — как у существующей семьи); имена сценариев
+sections_downloads_* (семейное соглашение library_sections);
+wire-функции wire_downloads_* ДОПИСЫВАЮТСЯ в семейный файл
+wirings/library_sections.rs (11 имён свободны — проверено по
+реестру: ни коллизий ключей, ни коллизий wire-имён НЕТ). Ожидание: ~22-33
+ячейки трасс; реестр 1117 -> 1128 named-арм.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

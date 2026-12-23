@@ -1,0 +1,14 @@
+{
+    "scenario": "get_svgurl_empty",
+    "port": "get_svgurl",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/emojis/ZenEmojiPicker.mjs:301 (Q0726 -- getSVGURL). Rust port src/zen/common/emoji_ops.rs get_svgurl (:13). Cell: get_svgurl_empty -- the empty icon -> the bare prefix with the trailing slash (edge). Witness: NO BIN - port body + JS citation (Q0726).",
+    "facts": {},
+    "call": {
+        "icon": ""
+    },
+    "expected": {
+        "result": "chrome://browser/skin/zen-icons/selectable/",
+        "legs": []
+    }
+}

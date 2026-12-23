@@ -8874,6 +8874,83 @@ Q0598 уже wired — записано, НЕ переподключать; (3) 
 11970/0 @ 1432 бинов (дельта НУЛЕВАЯ — новые трейсы суть
 СЦЕНАРИИ, число тест-функций не меняется).
 
+## Срез 143 (INTEGRATION-170): ZenEmojiPicker.mjs, семья
+(emoji_ops) — СЛАЙС 1 «emoji семья» — СЕМЬ pub free-function
+портов (emojiList Q0713 / svgList Q0714 / searchInput Q0715 /
+clearEmojis Q0717 / setAllowNone Q0718 / selectEmoji Q0724 /
+getSVGURL Q0726; ядро src/zen/common/emoji_ops.rs —
+:65/:79/:92/:35/:148/:202/:13; JS 306 строк). DONE-тир семьи —
+7 строк: слайс 1 ЗАКРЫВАЕТ тир 7/7; NS-остаток семьи 10 строк
+(init / handleEvent / emojis / changePage / onSearchInput /
+filter / onPopupShowing / onPopupShown / onPopupHidden / open) —
+слой 5 (порт filter Q0720 — NS, НЕ wired). 22 ячейки трасс.
+Witness-контракт — ЧЕТЫРЕ port-phase бина
+(zen_common_emoji_list_tests.rs покрывает ВСЕ ТРИ element-
+геттера через family-independence pin;
+zen_common_clear_emojis_tests.rs;
+zen_emoji_ops_set_allow_none_tests.rs;
+zen_emoji_ops_select_emoji_tests.rs — они И ЕСТЬ контрактная
+таблица); у get_svgurl БИНА НЕТ — порт-тело + JS-цитата несут
+контракт (прецедент b168 page). Генератор пинит реплику против
+бинов (35 пинов); emitted-ячейки кросс-чекают (22 — результат +
+порядок ног; TOTAL 57 проверок). Конвенции ног: element-геттер
+шов get_element_by_id:{id} (прецедент b168 pgo — PORT-OWNED
+VERBATIM литералы «PanelUI-zen-emojis-picker-list/-svgs/-search»
+едут на ноге КАК ПОЛУЧЕННЫЕ: три суффикса pairwise-distinct —
+опечатка ушла бы в ДРУГОЙ литерал, пинится механически);
+attribute-швы remove_attribute:{attr} и set_attribute:{attr}|
+{value} (VERBATIM «hide-none-option» + ЗНАЧЕНИЕ «true» — S6
+пин); base64-шов emoji_to_base64:{input} (до-конверсионный
+emoji едет на ноге); опциональные коллбэки on_select:{resolved}
+/ promise_resolve:{resolved} (RESOLVED post-conversion значение
+— None рендерится null, пустая строка — ПУСТЫМ хвостом — E2
+edge); hide_popup делегация hide_popup (без аргумента);
+шов-безпортовые (чистые computed + state-переход) ног НЕ пишут
+(прецедент b168/b169 — пустой вектор ног). Base64-stand-in —
+wire-owned детерминированный формат B64({input}) (прецедент
+b169 L({id}): цепочка btoa — JS-global FFI, промежуточная UTF-8
+binary-строка НЕ представима как Rust &str — порт-док
+:184-189; шаблон data-URI — VERBATIM порта, едет в РЕЗУЛЬТАТЕ).
+select_emoji RESULT — written-state carrier {has_selection,
+last_selected_emoji} — RESOLVED значение (прецедент b168
+written-state). get_svgurl RESULT — VERBATIM-префикс
+«chrome://browser/skin/zen-icons/selectable/» + иконка (иконка
+едёт как DATA — injection-shaped вход НИКОГДА не вычисляется —
+прецедент BW4/security). clear_emojis RESULT — post-delete
+carrier {emojis: null} — поле ОТСУТСТВУЕТ вне зависимости от
+предыдущего opaque handle (0/1/u64::MAX — type-level инертность).
+Квирки (записаны, НЕ починены): (1) select_emoji — JS различает
+null и undefined в #lastSelectedEmoji; Rust Option хлопает оба
+в None (прецедент B161 falsy-collapse — порт-док :121-125);
+(2) пустая строка — falsy ТАКЖЕ (JS truthiness — :255
+Boolean(emoji) роутит её на SET-путь) но state ДЕРЖИТ «» (НЕ
+None — E2 пин); (3) SVG-гейт SHORT-CIRCUIT (falsy emoji НИКОГДА
+не достигает startsWith — chrome://-нога НЕ конвертируется —
+E6 пин). Метрики: трассы 3985 -> 4007 (+22); cp 124.0% ->
+124.3% (rust 3293 -> 3301, +8 уникальных имён: 7 wire +
+callback_leg — cp дедупит 4 совпадающих хелпера — new_legs /
+f_str / f_bool / f_opt_u64; type-alias EmojiCb именем не
+считается); occ 3922 -> 3934 (+12: 7 wire + 5 хелперов); mine
+3404 -> 3412 (+8); реестр 1110 -> 1117 named-арм (+7); run_spec
+1463 -> 1470 строк (+7); очередь md5 d8e3882a -> 07988bfe
+(audit-регенерация — tool-managed, x2 стабилен; +12 строк);
+DONE 1469 / NS 1364 инвариантны; остаток 1217 инвариантен.
+NEW wire-файл wirings/emoji_ops.rs — 381 строк (7 wire-функций
++ 5 хелперов + 1 type-alias; импорт полного пути
+crate::zen::common::* — BARE-имена портов, twin-коллизий НЕТ —
+проверено по реестру: все семь имён свободны). Инциденты:
+(1) clippy type_complexity x2 на Option<&dyn Fn(Option<&str>)> —
+поправлено ЛОКАЛЬНЫМ type-alias EmojiCb<'a> (порт-прецедент
+emoji_ops.rs:173 — структурный фикс, БЕЗ #[allow]); (2)
+needless_option_as_deref — emoji передаётся ПРЯМО (Option<&str>
+уже); (3) гильеметы в js_origin — ASCII-нормализация в
+генераторе (трейсы PURE ASCII — эм-тире -> дефис, « » ->
+латинские кавычки). Quick-гейты чисты: check 120 / clippy 192 /
+eq_op 2 — baseline без дрейфа; харнес 2/2 (4007/4007) с
+первого прогона; witness-бины 33/33 (8+5+7+13); полный сьёт —
+дельта НУЛЕВАЯ ожидаема (новые трейсы суть СЦЕНАРИИ, число
+тест-функций не меняется).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9462,6 +9539,9 @@ Q0598 уже wired — записано, НЕ переподключать; (3) 
 | child_ops_toggle_zap_mode_same_mode | child_ops_toggle_zap_mode | hand-fixture | match |
 | child_ops_toggle_zap_mode_same_mode_focus | child_ops_toggle_zap_mode | hand-fixture | match |
 | child_ops_toggle_zap_mode_undefined_mode | child_ops_toggle_zap_mode | hand-fixture | match |
+| clear_emojis_absent | clear_emojis | hand-fixture | match |
+| clear_emojis_extreme | clear_emojis | hand-fixture | match |
+| clear_emojis_present | clear_emojis | hand-fixture | match |
 | compact_mode_add_has_polyfill_observer_empty_targets | compact_mode_add_has_polyfill_observer | hand-fixture | match |
 | compact_mode_add_has_polyfill_observer_standard_targets | compact_mode_add_has_polyfill_observer | hand-fixture | match |
 | compact_mode_add_mouse_actions_document_edge | compact_mode_add_mouse_actions | hand-fixture | match |
@@ -9539,6 +9619,9 @@ Q0598 уже wired — записано, НЕ переподключать; (3) 
 | drag_and_drop_target_for_drop_falsy_zero_passes | drag_and_drop_target_for_drop | hand-fixture | match |
 | drag_and_drop_target_for_drop_null_fallback | drag_and_drop_target_for_drop | hand-fixture | match |
 | drag_and_drop_target_for_drop_seam_answer_wins | drag_and_drop_target_for_drop | hand-fixture | match |
+| emoji_list_absent | emoji_list | hand-fixture | match |
+| emoji_list_present | emoji_list | hand-fixture | match |
+| emoji_list_zero | emoji_list | hand-fixture | match |
 | folders_can_drop_absent_element | can_drop_element | oracle | match |
 | folders_can_drop_absent_target_quirk | can_drop_element | oracle | match |
 | folders_can_drop_folder_allow | can_drop_element | oracle | match |
@@ -9570,6 +9653,9 @@ Q0598 уже wired — записано, НЕ переподключать; (3) 
 | folders_update_icon_collapsed_active | update_folder_icon | oracle | match |
 | folders_update_icon_explicit_state | update_folder_icon | oracle | match |
 | folders_update_icon_no_svg | update_folder_icon | oracle | match |
+| get_svgurl_basic | get_svgurl | hand-fixture | match |
+| get_svgurl_empty | get_svgurl | hand-fixture | match |
+| get_svgurl_opaque | get_svgurl | hand-fixture | match |
 | lazy_getter_app_content_found | lazy_getter_app_content | hand-fixture | match |
 | lazy_getter_app_content_missing | lazy_getter_app_content | hand-fixture | match |
 | lazy_getter_toast_container_found | lazy_getter_toast_container | hand-fixture | match |
@@ -10576,6 +10662,8 @@ Q0598 уже wired — записано, НЕ переподключать; (3) 
 | routing_takes_external_constant_true | routing_takes_external | hand-fixture | match |
 | routing_update_tab_close_count_state_typical | routing_update_tab_close_count_state | hand-fixture | match |
 | routing_update_tab_close_count_state_zero | routing_update_tab_close_count_state | hand-fixture | match |
+| search_input_absent | search_input | hand-fixture | match |
+| search_input_present | search_input | hand-fixture | match |
 | sections_boosts_boost_key | boosts_boost_key | hand-fixture | match |
 | sections_boosts_boost_key_empty_id | boosts_boost_key | hand-fixture | match |
 | sections_boosts_dispatch | boosts_on_search_changed | hand-fixture | match |
@@ -10892,6 +10980,13 @@ Q0598 уже wired — записано, НЕ переподключать; (3) 
 | sections_spaces_updated_full_renaming | spaces_section_updated | hand-fixture | match |
 | sections_spaces_updated_input_null | spaces_section_updated | hand-fixture | match |
 | sections_spaces_updated_renaming_not_changed | spaces_section_updated | hand-fixture | match |
+| select_emoji_chrome_guard | select_emoji | hand-fixture | match |
+| select_emoji_early_return | select_emoji | hand-fixture | match |
+| select_emoji_empty_string | select_emoji | hand-fixture | match |
+| select_emoji_no_svg | select_emoji | hand-fixture | match |
+| select_emoji_null_input | select_emoji | hand-fixture | match |
+| select_emoji_svg_converted | select_emoji | hand-fixture | match |
+| select_emoji_svg_null | select_emoji | hand-fixture | match |
 | selector_ops_cancel_select_typical | selector_ops_cancel_select | hand-fixture | match |
 | selector_ops_clamp_above_max | selector_ops_clamp | hand-fixture | match |
 | selector_ops_clamp_below_min | selector_ops_clamp | hand-fixture | match |
@@ -11091,6 +11186,8 @@ Q0598 уже wired — записано, НЕ переподключать; (3) 
 | session_manager_store_file_path_deep | session_manager_store_file_path | hand-fixture | match |
 | session_manager_store_file_path_empty_dir | session_manager_store_file_path | hand-fixture | match |
 | session_manager_store_file_path_typical | session_manager_store_file_path | hand-fixture | match |
+| set_allow_none_false | set_allow_none | hand-fixture | match |
+| set_allow_none_true | set_allow_none | hand-fixture | match |
 | share_dialog_boost_data_empty_name | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_data_full | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_info_normal | share_dialog_on_boost_info_button_pressed | hand-fixture | match |
@@ -11861,6 +11958,8 @@ Q0598 уже wired — записано, НЕ переподключать; (3) 
 | split_view_update_split_view_same_view_fallthrough | split_view_update_split_view | hand-fixture | match |
 | split_view_width_in_parent_column_parent | split_view_width_in_parent | hand-fixture | match |
 | split_view_width_in_parent_row_parent | split_view_width_in_parent | hand-fixture | match |
+| svg_list_absent | svg_list | hand-fixture | match |
+| svg_list_present | svg_list | hand-fixture | match |
 | sync_applier_apply_batch_empty | sync_applier_apply_batch | hand-fixture | match |
 | sync_applier_apply_batch_mixed | sync_applier_apply_batch | hand-fixture | match |
 | sync_applier_apply_batch_pinned_off | sync_applier_apply_batch | hand-fixture | match |
@@ -12862,4 +12961,4 @@ Q0598 уже wired — записано, НЕ переподключать; (3) 
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3985; divergence 0; unsupported 0; total 3985
+summary: match 4007; divergence 0; unsupported 0; total 4007

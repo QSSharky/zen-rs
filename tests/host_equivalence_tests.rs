@@ -1033,11 +1033,29 @@ fn recorded_traces_all_match() {
     // and the emitted cells cross-check it (31 — the observables:
     // result + leg order). Every scenario MATCHES the pinned
     // observable.
+    // INTEGRATION-170 slice 1: the ZenEmojiPicker family
+    // (emoji_ops) x22 — the SEVEN pub free-function ports
+    // (emojiList Q0713 + svgList Q0714 + searchInput Q0715 +
+    // clearEmojis Q0717 + setAllowNone Q0718 + selectEmoji
+    // Q0724 + getSVGURL Q0726) of src/zen/common/emoji_ops.rs —
+    // the family DONE-tier CLOSER 7/7 (the 10 NS rows stay layer
+    // 5, UNTOUCHED — the `filter` port Q0720 is NS, not wired).
+    // Witness: the FOUR port-phase bins (the
+    // zen_common_emoji_list_tests.rs covers ALL THREE element
+    // getters via the family-independence pin +
+    // zen_common_clear_emojis_tests.rs +
+    // zen_emoji_ops_set_allow_none_tests.rs +
+    // zen_emoji_ops_select_emoji_tests.rs — they ARE the contract
+    // table; the get_svgurl port has NO bin — the port body + the
+    // JS citation carry its contract); the generator pins the
+    // replica against the bins (35 pins) and the emitted cells
+    // cross-check it (22 — the observables: result + leg order).
+    // Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3985,
-        "the recorded slice covers three thousand nine hundred eighty-five scenarios"
+        4007,
+        "the recorded slice covers four thousand seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1060,7 +1078,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3985; divergence 0; unsupported 0; total 3985"),
+        report.contains("summary: match 4007; divergence 0; unsupported 0; total 4007"),
         "the summary counts: {report}"
     );
     for spec in &specs {

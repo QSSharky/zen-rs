@@ -1,0 +1,14 @@
+{
+    "scenario": "get_svgurl_basic",
+    "port": "get_svgurl",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/emojis/ZenEmojiPicker.mjs:301 (Q0726 -- getSVGURL). Rust port src/zen/common/emoji_ops.rs get_svgurl (:13). Cell: get_svgurl_basic -- the VERBATIM prefix + the icon (the basic selectable-icon URL). Witness: NO BIN - port body + JS citation (Q0726).",
+    "facts": {},
+    "call": {
+        "icon": "star.svg"
+    },
+    "expected": {
+        "result": "chrome://browser/skin/zen-icons/selectable/star.svg",
+        "legs": []
+    }
+}

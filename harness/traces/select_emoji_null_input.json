@@ -1,0 +1,26 @@
+{
+    "scenario": "select_emoji_null_input",
+    "port": "select_emoji",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/emojis/ZenEmojiPicker.mjs:247 (Q0724 -- selectEmoji). Rust port src/zen/common/emoji_ops.rs select_emoji (:202). Cell: select_emoji_null_input -- the null input - falsy SET path; the state {true,None}; sel/res null; hidePopup (E1). Witness: zen_emoji_ops_select_emoji_tests.rs (contract E1-E11/W1-W2).",
+    "facts": {},
+    "call": {
+        "emoji": null,
+        "emoji_as_svg": false,
+        "close_on_select": true,
+        "with_select": true,
+        "with_resolve": true
+    },
+    "expected": {
+        "result": {
+            "has_selection": true,
+            "last_selected_emoji": null
+        },
+        "legs": [
+            "set_attribute:hide-none-option|true",
+            "on_select:null",
+            "promise_resolve:null",
+            "hide_popup"
+        ]
+    }
+}

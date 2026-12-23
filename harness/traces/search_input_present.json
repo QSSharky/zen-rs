@@ -1,0 +1,16 @@
+{
+    "scenario": "search_input_present",
+    "port": "search_input",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/emojis/ZenEmojiPicker.mjs:110 (Q0715 -- searchInput). Rust port src/zen/common/emoji_ops.rs search_input (:92). Cell: search_input_present -- the sibling getter - the \"search\" suffix literal rides the leg (Q0715). Witness: zen_common_emoji_list_tests.rs (family-independence pin).",
+    "facts": {},
+    "call": {
+        "answer": 41
+    },
+    "expected": {
+        "result": 41,
+        "legs": [
+            "get_element_by_id:PanelUI-zen-emojis-picker-search"
+        ]
+    }
+}

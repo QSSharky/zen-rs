@@ -17,6 +17,7 @@ mod boosts_editor;
 mod boosts_manager;
 mod child_ops;
 mod compact_mode;
+mod emoji_ops;
 mod folders;
 mod glance;
 mod library;
@@ -146,6 +147,10 @@ pub(super) use compact_mode::{
     wire_compact_mode_should_be_compact, wire_compact_mode_sidebar,
     wire_compact_mode_sidebar_is_on_right, wire_compact_mode_toggle_sidebar,
     wire_compact_mode_update_sidebar_is_on_right,
+};
+pub(super) use emoji_ops::{
+    wire_clear_emojis, wire_emoji_list, wire_get_svgurl, wire_search_input, wire_select_emoji,
+    wire_set_allow_none, wire_svg_list,
 };
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,

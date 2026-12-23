@@ -1,0 +1,24 @@
+{
+    "scenario": "select_emoji_early_return",
+    "port": "select_emoji",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/emojis/ZenEmojiPicker.mjs:247 (Q0724 -- selectEmoji). Rust port src/zen/common/emoji_ops.rs select_emoji (:202). Cell: select_emoji_early_return -- closeOnSelect=false - the EARLY return: onSelect FIRES, resolve+hidePopup SKIPPED; the state STILL returned (E7). Witness: zen_emoji_ops_select_emoji_tests.rs (contract E1-E11/W1-W2).",
+    "facts": {},
+    "call": {
+        "emoji": "x",
+        "emoji_as_svg": false,
+        "close_on_select": false,
+        "with_select": true,
+        "with_resolve": true
+    },
+    "expected": {
+        "result": {
+            "has_selection": true,
+            "last_selected_emoji": "x"
+        },
+        "legs": [
+            "remove_attribute:hide-none-option",
+            "on_select:x"
+        ]
+    }
+}

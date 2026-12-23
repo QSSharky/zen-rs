@@ -1,0 +1,16 @@
+{
+    "scenario": "set_allow_none_true",
+    "port": "set_allow_none",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/emojis/ZenEmojiPicker.mjs:142 (Q0718 -- setAllowNone). Rust port src/zen/common/emoji_ops.rs set_allow_none (:148). Cell: set_allow_none_true -- allow=true -> the REMOVE path + the EARLY return (the SET leg NEVER reached). Witness: zen_emoji_ops_set_allow_none_tests.rs (contract S1-S7).",
+    "facts": {},
+    "call": {
+        "allow_none": true
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "remove_attribute:hide-none-option"
+        ]
+    }
+}
