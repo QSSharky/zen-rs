@@ -1,0 +1,23 @@
+{
+ "scenario": "compact_mode_position_in_bounds_axis_exact_only",
+ "port": "compact_mode_position_in_bounds",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:945-952 (Q0993 — _positionInBounds: the STRICT-inequality band test; the y-branch on the EXACT axis string). The Rust port zen/compact_mode/hover_geometry.rs position_in_bounds (:128). Cell: the axis «Y» (uppercase) — ONLY the EXACT string «y» selects the y-branch; «Y» rides the x-band (200 is outside 0..100) -> false.",
+ "facts": {},
+ "call": {
+  "axis": "Y",
+  "rect": [
+   0,
+   0,
+   100,
+   50
+  ],
+  "x": 200,
+  "y": 25,
+  "error": 0
+ },
+ "expected": {
+  "result": "false",
+  "legs": []
+ }
+}

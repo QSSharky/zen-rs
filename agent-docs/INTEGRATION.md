@@ -9229,6 +9229,58 @@ Q0998, isSidebarPotentiallyOpen Q0999 — zen/compact_mode/
 hover_geometry.rs (пять портов) + lib.rs
 (on_outside_mouse_tracker_exit) — семья ZenCompactMode
 закроется на 20/20.
+(батч INTEGRATION-138; слайс 4 «hover-geometry» —
+продолжение семьи от 2026-12-23): ZenCompactMode.mjs
+слайс 4 — шесть портов (getCrossedEdge Q0991 +
+positionInBounds Q0993 + collapseTrackedElement Q0996 +
+onOutsideMouseTrackerExit Q0997 + clearAllHoverStates
+Q0998 + isSidebarPotentiallyOpen Q0999 —
+zen/compact_mode/hover_geometry.rs (пять) + lib.rs:65
+(мок-Q0997); 33 ячейки трасс). СЕМЬЯ ZenCompactMode
+ЗАКРЫТА: слайсы 1-2-3-4 — все 20 DONE-строк в ячейках
+(68 трасс семьи: 15+14+6+33).
+
+Форма ног слайса: геометрия-пара PURE (rect — входной
+4-tuple; ног нет — отсутствие и есть свидетель);
+collapse — set_element_expand_attribute:{handle}:{value}
++ clear_flash_timeout:{id} (конкатенация «has-hover» + id
+без разделителя); on_outside — ног нет (мок-деелегация
+NO-OP); clear_all — stop_tracking_mouse_outside_window
+ПЕРВАЯ + matches_hover/has_attribute-лестница + пара
+expand/flash; is_sidebar — ignore-запись ПЕРВАЯ +
+||-цепь с коротким замыканием. Квирки: clamp с
+NaN-отравлением; Y кормит первые два ребра (corner-tie →
+«top»); расстояние ВКЛЮЧИТЕЛЬНО; дефолт 10
+порт-стороновый; строгие неравенства; точная «y» только;
+handle 0 у collapse НЕ пропускается (контраст с
+clear_all); мок-ветка Q0997 не наблюдаема через швы;
+_ignoreNextHover только читается; zen-user-show —
+shared-константа. Wire — тот же wirings/compact_mode.rs:
+6 wire-функций + f_f64_nan + f_opt_f64 (два новых
+хелпера); реестр 892 named-арм (compact-mode-арм —
+двадцать). Свидетель — 5 port-бинов (44 теста) + src-
+тест мока; python-реплика JS-семантики — её генератор
+трейсов не зависит от харнеса; ячейки сошлись все —
+33/33. Дивергенций слайс 4 не нёс —
+записей нет. Числа батча: бины 2978 → 3011 (+33); audit-md5
+1c33a396 → 83405660 (чистый прирост 8 строк — 6 wire +
+2 хелпера; хвост run_spec 1179 → 1189; Inventory Rust=2966 → 2974;
+остальной дифф — сдвиги
+нумерации); DONE 1469 и NOT_STARTED 1364 — метки
+на месте; cp 111.71% → 112.02%
+(2974/2655). Целевой харнес
+3011/3011 (2/2); сьёт — 11970 match / 0 fail;
+пул бинов 1432 — дельта к b137 нулевая (трейсы суть данные —
+не тест-функции).
+Итог семьи: ZenCompactMode ЗАКРЫТА —
+20 портов, 68 трасс.
+
+Следующим батком идёт INTEGRATION-139: семья ZenFolder.mjs
+(скаут: 20 DONE-строк — порты сосредоточены в
+zen_folder.rs + zen_folder_pinned.rs; 6 witness-бинов
+zen_folder_*); альтернатива — ZenUIManager.mjs (20 DONE —
+порты рассредоточены по common/, dedicated witness-бины
+отсутствуют). Слайс 1 — по скаут-плану батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

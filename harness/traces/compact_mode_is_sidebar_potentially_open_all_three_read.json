@@ -1,0 +1,22 @@
+{
+ "scenario": "compact_mode_is_sidebar_potentially_open_all_three_read",
+ "port": "compact_mode_is_sidebar_potentially_open",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:1016-1026 (Q0999 — isSidebarPotentiallyOpen: the _ignoreNextHover write + the SHORT-CIRCUIT || chain). The Rust port zen/compact_mode/hover_geometry.rs is_sidebar_potentially_open (:230). Cell: all three attributes false — the FULL || chain reads all three (the literal order: zen-user-show, zen-has-hover, zen-has-empty-tab).",
+ "facts": {},
+ "call": {
+  "identity": 42,
+  "ignore_next_hover": false,
+  "user_show": false,
+  "has_hover": false,
+  "empty_tab": false
+ },
+ "expected": {
+  "result": "false",
+  "legs": [
+   "has_attribute:42:zen-user-show",
+   "has_attribute:42:zen-has-hover",
+   "has_attribute:42:zen-has-empty-tab"
+  ]
+ }
+}

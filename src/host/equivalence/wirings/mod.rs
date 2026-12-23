@@ -125,8 +125,11 @@ pub(super) use child_ops::{
 pub(super) use compact_mode::{
     wire_compact_mode_add_has_polyfill_observer, wire_compact_mode_add_mouse_actions,
     wire_compact_mode_can_hide_sidebar, wire_compact_mode_can_hide_toolbar,
-    wire_compact_mode_dispatch_layout_update, wire_compact_mode_hide_both,
-    wire_compact_mode_hide_sidebar, wire_compact_mode_hide_toolbar, wire_compact_mode_preference,
+    wire_compact_mode_clear_all_hover_states, wire_compact_mode_collapse_tracked_element,
+    wire_compact_mode_dispatch_layout_update, wire_compact_mode_get_crossed_edge,
+    wire_compact_mode_hide_both, wire_compact_mode_hide_sidebar, wire_compact_mode_hide_toolbar,
+    wire_compact_mode_is_sidebar_potentially_open, wire_compact_mode_on_outside_mouse_tracker_exit,
+    wire_compact_mode_position_in_bounds, wire_compact_mode_preference,
     wire_compact_mode_should_be_compact, wire_compact_mode_sidebar,
     wire_compact_mode_sidebar_is_on_right, wire_compact_mode_toggle_sidebar,
     wire_compact_mode_update_sidebar_is_on_right,

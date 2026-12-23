@@ -159,9 +159,13 @@ use wirings::{
     wire_child_ops_temp_show_zapped_element, wire_child_ops_toggle_zap_mode, wire_color_harmonies,
     wire_color_to_rgb, wire_compact_mode_add_has_polyfill_observer,
     wire_compact_mode_add_mouse_actions, wire_compact_mode_can_hide_sidebar,
-    wire_compact_mode_can_hide_toolbar, wire_compact_mode_dispatch_layout_update,
-    wire_compact_mode_hide_both, wire_compact_mode_hide_sidebar, wire_compact_mode_hide_toolbar,
-    wire_compact_mode_preference, wire_compact_mode_should_be_compact, wire_compact_mode_sidebar,
+    wire_compact_mode_can_hide_toolbar, wire_compact_mode_clear_all_hover_states,
+    wire_compact_mode_collapse_tracked_element, wire_compact_mode_dispatch_layout_update,
+    wire_compact_mode_get_crossed_edge, wire_compact_mode_hide_both,
+    wire_compact_mode_hide_sidebar, wire_compact_mode_hide_toolbar,
+    wire_compact_mode_is_sidebar_potentially_open, wire_compact_mode_on_outside_mouse_tracker_exit,
+    wire_compact_mode_position_in_bounds, wire_compact_mode_preference,
+    wire_compact_mode_should_be_compact, wire_compact_mode_sidebar,
     wire_compact_mode_sidebar_is_on_right, wire_compact_mode_toggle_sidebar,
     wire_compact_mode_update_sidebar_is_on_right, wire_composite_over_underlay,
     wire_contrast_ratio, wire_depth, wire_downloads_active_types, wire_downloads_cancel_download,
@@ -1660,6 +1664,16 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
             wire_compact_mode_add_has_polyfill_observer(spec)
         }
         "compact_mode_add_mouse_actions" => wire_compact_mode_add_mouse_actions(spec),
+        "compact_mode_get_crossed_edge" => wire_compact_mode_get_crossed_edge(spec),
+        "compact_mode_position_in_bounds" => wire_compact_mode_position_in_bounds(spec),
+        "compact_mode_collapse_tracked_element" => wire_compact_mode_collapse_tracked_element(spec),
+        "compact_mode_on_outside_mouse_tracker_exit" => {
+            wire_compact_mode_on_outside_mouse_tracker_exit(spec)
+        }
+        "compact_mode_clear_all_hover_states" => wire_compact_mode_clear_all_hover_states(spec),
+        "compact_mode_is_sidebar_potentially_open" => {
+            wire_compact_mode_is_sidebar_potentially_open(spec)
+        }
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

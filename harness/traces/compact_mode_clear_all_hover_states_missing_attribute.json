@@ -1,0 +1,25 @@
+{
+ "scenario": "compact_mode_clear_all_hover_states_missing_attribute",
+ "port": "compact_mode_clear_all_hover_states",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:1000-1015 (Q0998 — _clearAllHoverStates: the tracking stop FIRST + the per-entry ladder). The Rust port zen/compact_mode/hover_geometry.rs clear_all_hover_states (:186). Cell: the missing attribute — the has_attribute read false skips the writes (the leg order pins the read before the skip).",
+ "facts": {},
+ "call": {
+  "entries": [
+   [
+    6,
+    "tab",
+    false,
+    false
+   ]
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "stop_tracking_mouse_outside_window",
+   "matches_hover:6::hover",
+   "has_attribute:6:zen-has-hover"
+  ]
+ }
+}

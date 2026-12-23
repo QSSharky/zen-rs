@@ -1,0 +1,21 @@
+{
+ "scenario": "compact_mode_is_sidebar_potentially_open_ignore_write_first",
+ "port": "compact_mode_is_sidebar_potentially_open",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:1016-1026 (Q0999 — isSidebarPotentiallyOpen: the _ignoreNextHover write + the SHORT-CIRCUIT || chain). The Rust port zen/compact_mode/hover_geometry.rs is_sidebar_potentially_open (:230). Cell: the _ignoreNextHover leg FIRST — the expand write false precedes the reads; the flag is READ and NEVER reset by this member.",
+ "facts": {},
+ "call": {
+  "identity": 42,
+  "ignore_next_hover": true,
+  "user_show": true,
+  "has_hover": false,
+  "empty_tab": false
+ },
+ "expected": {
+  "result": "true",
+  "legs": [
+   "set_element_expand_attribute:42:false",
+   "has_attribute:42:zen-user-show"
+  ]
+ }
+}

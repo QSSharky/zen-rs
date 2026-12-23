@@ -1,0 +1,21 @@
+{
+ "scenario": "compact_mode_is_sidebar_potentially_open_short_circuit_has_hover",
+ "port": "compact_mode_is_sidebar_potentially_open",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:1016-1026 (Q0999 — isSidebarPotentiallyOpen: the _ignoreNextHover write + the SHORT-CIRCUIT || chain). The Rust port zen/compact_mode/hover_geometry.rs is_sidebar_potentially_open (:230). Cell: the second attribute true — one read skipped.",
+ "facts": {},
+ "call": {
+  "identity": 42,
+  "ignore_next_hover": false,
+  "user_show": false,
+  "has_hover": true,
+  "empty_tab": true
+ },
+ "expected": {
+  "result": "true",
+  "legs": [
+   "has_attribute:42:zen-user-show",
+   "has_attribute:42:zen-has-hover"
+  ]
+ }
+}

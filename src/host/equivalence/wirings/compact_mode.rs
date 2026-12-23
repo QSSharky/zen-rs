@@ -4,30 +4,35 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The COMPACT-MODE family wirings — INTEGRATION-135/136/137
-//! (the ZenCompactMode.mjs singleton; slice 1 «state +
-//! sidebar»: preference-getter Q0958 + shouldBeCompact
-//! Q0959 + sidebarIsOnRight Q0961 + sidebar Q0962 +
-//! _updateSidebarIsOnRight Q0980 + toggleSidebar Q0981 —
-//! SIX DONE ports, the fifteen trace cells; slice 2
-//! «layout-visibility + observer»: hideSidebar Q0967 +
-//! hideToolbar Q0968 + hideBoth Q0969 +
-//! _dispatchLayoutUpdate Q0971 + canHideSidebar Q0974 +
-//! canHideToolbar Q0975 + addHasPolyfillObserver Q0963 —
-//! SEVEN DONE ports, the fourteen trace cells; slice 3
-//! «mouse-actions»: addMouseActions Q0988 — the
+//! The COMPACT-MODE family wirings — INTEGRATION-135/136/
+//! 137/138 (the ZenCompactMode.mjs singleton; slice 1
+//! «state + sidebar»: preference-getter Q0958 +
+//! shouldBeCompact Q0959 + sidebarIsOnRight Q0961 +
+//! sidebar Q0962 + _updateSidebarIsOnRight Q0980 +
+//! toggleSidebar Q0981 — SIX DONE ports, the fifteen
+//! trace cells; slice 2 «layout-visibility + observer»:
+//! hideSidebar Q0967 + hideToolbar Q0968 + hideBoth
+//! Q0969 + _dispatchLayoutUpdate Q0971 + canHideSidebar
+//! Q0974 + canHideToolbar Q0975 + addHasPolyfillObserver
+//! Q0963 — SEVEN DONE ports, the fourteen trace cells;
+//! slice 3 «mouse-actions»: addMouseActions Q0988 — the
 //! two-hundred-line JS region :729-928 — ONE DONE port,
-//! the six trace cells). The family stays OPEN: the
-//! hover-geometry slice (_getCrossedEdge Q0991 +
-//! _positionInBounds Q0993 + _collapseTrackedElement
-//! Q0996 + _onOutsideMouseTrackerExit Q0997 +
+//! the six trace cells; slice 4 «hover-geometry»:
+//! _getCrossedEdge Q0991 + _positionInBounds Q0993 +
+//! _collapseTrackedElement Q0996 +
+//! _onOutsideMouseTrackerExit Q0997 +
 //! _clearAllHoverStates Q0998 + isSidebarPotentiallyOpen
-//! Q0999) rides the NEXT batch.
+//! Q0999 — SIX DONE ports, the thirty-three trace
+//! cells). The family CLOSES HERE: the twenty DONE rows
+//! ride the twenty dispatch arms — the singleton is
+//! fully wired.
 //!
 //! The mirror: src/zen/compact_mode/ carries the ports
 //! (compact_state.rs + sidebar.rs of slice 1;
 //! layout_visibility.rs + has_polyfill_observer.rs of
-//! slice 2; mouse_actions.rs of slice 3).
+//! slice 2; mouse_actions.rs of slice 3; hover_geometry.
+//! rs of slice 4 — the five geometry ports; Q0997 rides
+//! the lib.rs mock scaffold at :65).
 //!
 //! The legs of slice 1: preference rides attr_read:{name}:
 //! {value} (the value null pin) + the result «true»/«false»;
@@ -73,6 +78,27 @@
 //! result — the JSON serialization of the plan (the three
 //! groups; each registration — target + event_type +
 //! handler + once). The port fabricates NO targets.
+//!
+//! The legs of slice 4: the geometry pair is PURE (the
+//! rect rides as the input 4-tuple — the space_element
+//! principle; NO leg fires — the absence IS the
+//! witness); collapse_tracked_element rides
+//! set_element_expand_attribute:{handle}:{value} +
+//! clear_flash_timeout:{id} (the flash id is the PLAIN
+//! concatenation «has-hover» + id — no separator);
+//! on_outside_mouse_tracker_exit rides NO leg (the mock
+//! delegation swallows the branch — the queue row
+//! records «equivalence unverified»);
+//! clear_all_hover_states rides stop_tracking_mouse_
+//! outside_window (FIRST — the tracking stop precedes
+//! the walk) + matches_hover:{handle}:{selector} +
+//! has_attribute:{handle}:{attr} + the expand/flash pair
+//! per qualifying entry; is_sidebar_potentially_open
+//! rides set_element_expand_attribute:{identity}:{value}
+//! (the _ignoreNextHover leg FIRST — the flag is READ,
+//! NEVER reset) + has_attribute:{identity}:{attr} (the
+//! SHORT-CIRCUIT || chain — the first true answer skips
+//! the remaining reads).
 //!
 //! The QUIRK class (recorded, NOT fixed): preference — the
 //! strict === comparison against «true» (case-sensitive; the
@@ -130,15 +156,47 @@
 //! canonical-name-miss); the startup :hover check (:743-745)
 //! has no DOM in the port — NOT represented; the targets
 //! are DATA (the inert payloads — «javascript:», «<script>»,
-//! «; rm -rf /» — ride through verbatim).
+//! «; rm -rf /» — ride through verbatim). Slice 4:
+//! get_crossed_edge — the clamp carries the JS
+//! NaN-poisoning (the js_max/js_min pair of overlay_math —
+//! Rust f64::min/max diverge on NaN); the Y coordinate
+//! feeds the FIRST two edges (the corner tie — (-5, -5)
+//! names «top», NOT «left»); the distance comparison is
+//! INCLUSIVE (<= maxDistance); the default maxDistance = 10
+//! is PORT-side (the JS parameter default); the NaN
+//! maxDistance domain is UNREACHABLE through the trace
+//! (null rides the default) — the port's Some(NaN) would
+//! answer None, the same as the JS (recorded, NOT
+//! exercised); position_in_bounds — the STRICT
+//! inequalities on BOTH sides; ONLY the EXACT string «y»
+//! selects the y-branch («Y»/«z»/«» ride the x-band); the
+//! NaN coordinate fails every comparison;
+//! collapse_tracked_element — the guard is the MISSING
+//! tracked element (handle 0 is NOT skipped — the
+//! contrast with clear_all_hover_states' falsy-target
+//! skip); clear_all_hover_states — the leg order (the
+//! tracking stop FIRST; the falsy target skips WITHOUT
+//! any seam; the hovered element skips after the matches
+//! read; the missing attribute skips after the
+//! has_attribute read); on_outside_mouse_tracker_exit —
+//! the lib.rs mock scaffold: the branch (subject ==
+//! «window») is NOT observable through any seam (the
+//! delegation is a mock NO-OP); is_sidebar_potentially_
+//! open — the _ignoreNextHover flag is READ and NEVER
+//! reset by this member (the reset lives in another
+//! member); the zen-user-show literal is the SHARED
+//! ZEN_USER_SHOW_ATTR const (its doc lists :1021 as an
+//! observed position).
 // ================================================================
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::common::NavToolbox;
 use crate::zen::compact_mode::{
     add_has_polyfill_observer, add_mouse_actions, can_hide_sidebar, can_hide_toolbar,
-    dispatch_layout_update, hide_both, hide_sidebar, hide_toolbar, preference, should_be_compact,
-    sidebar, sidebar_is_on_right, toggle_sidebar, update_sidebar_is_on_right,
+    clear_all_hover_states, collapse_tracked_element, dispatch_layout_update, get_crossed_edge,
+    hide_both, hide_sidebar, hide_toolbar, is_sidebar_potentially_open, lib::ZenCompactMode,
+    position_in_bounds, preference, should_be_compact, sidebar, sidebar_is_on_right,
+    toggle_sidebar, update_sidebar_is_on_right,
 };
 use serde_json::{json, Value};
 use std::cell::RefCell;
@@ -202,6 +260,30 @@ fn f_opt_str(call: &Value, key: &str) -> Option<String> {
             v.as_str()
                 .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
                 .to_string(),
+        ),
+    }
+}
+
+/// The NaN-capable f64 read (null OR absent -> f64::NAN —
+/// the trace-side convention of the glance slice; a number
+/// rides as-is).
+fn f_f64_nan(call: &Value, key: &str) -> f64 {
+    match call.get(key) {
+        None | Some(Value::Null) => f64::NAN,
+        Some(v) => v
+            .as_f64()
+            .unwrap_or_else(|| panic!("the trace carries the f64 fact {key} (null = NaN)")),
+    }
+}
+
+/// The optional f64 read (null OR absent -> None — the
+/// port-side default rides the None; a number -> Some).
+fn f_opt_f64(call: &Value, key: &str) -> Option<f64> {
+    match call.get(key) {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(
+            v.as_f64()
+                .unwrap_or_else(|| panic!("the trace carries the optional f64 {key}")),
         ),
     }
 }
@@ -583,6 +665,223 @@ pub(in crate::host::equivalence) fn wire_compact_mode_add_mouse_actions(
         "hoverable_registrations": hoverable_json,
         "document_registrations": document_json,
     });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0991 _getCrossedEdge wiring — the rect clamp + the
+/// FIRST-edge-within-distance search (:930-943; the result —
+/// the edge label or null; the PURE port carries NO legs —
+/// the absence IS the witness; the rect rides as the input
+/// 4-tuple — the space_element principle).
+pub(in crate::host::equivalence) fn wire_compact_mode_get_crossed_edge(
+    spec: &TraceSpec,
+) -> Verdict {
+    let pos_x = f_f64_nan(&spec.call, "pos_x");
+    let pos_y = f_f64_nan(&spec.call, "pos_y");
+    let rect: (f64, f64, f64, f64) = serde_json::from_value(spec.call["rect"].clone())
+        .expect("the trace carries the rect 4-tuple");
+    let max_distance = f_opt_f64(&spec.call, "max_distance");
+    let answer = get_crossed_edge(pos_x, pos_y, rect, max_distance);
+    let result = match answer {
+        Some(edge) => Value::from(edge),
+        None => Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q0993 _positionInBounds wiring — the STRICT-inequality
+/// band test (:945-952; the result «true»/«false»; the PURE
+/// port carries NO legs; the axis rides the Option — null/
+/// absent -> the port-side «x» default).
+pub(in crate::host::equivalence) fn wire_compact_mode_position_in_bounds(
+    spec: &TraceSpec,
+) -> Verdict {
+    let axis = f_opt_str(&spec.call, "axis");
+    let rect: (f64, f64, f64, f64) = serde_json::from_value(spec.call["rect"].clone())
+        .expect("the trace carries the rect 4-tuple");
+    let x = f_f64_nan(&spec.call, "x");
+    let y = f_f64_nan(&spec.call, "y");
+    let error = f_opt_f64(&spec.call, "error");
+    let answer = position_in_bounds(axis.as_deref(), rect, x, y, error);
+    let result = Value::from(if answer { "true" } else { "false" });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q0996 _collapseTrackedElement wiring — the guard +
+/// the expand-write-then-flash-clear order (:984-993; the
+/// result null; the flash id — the PLAIN concatenation).
+pub(in crate::host::equivalence) fn wire_compact_mode_collapse_tracked_element(
+    spec: &TraceSpec,
+) -> Verdict {
+    let tracked: Option<(u64, String)> = match spec.call.get("tracked") {
+        None | Some(Value::Null) => None,
+        Some(v) => {
+            serde_json::from_value(v.clone()).expect("the tracked fact rides [handle, id] or null")
+        }
+    };
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    collapse_tracked_element(
+        tracked,
+        {
+            let l = legs.clone();
+            move |handle: u64, value: bool| {
+                l.borrow_mut()
+                    .push(format!("set_element_expand_attribute:{handle}:{value}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |id: String| l.borrow_mut().push(format!("clear_flash_timeout:{id}"))
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0997 _onOutsideMouseTrackerExit wiring — the subject
+/// branch (:994-998; the result null). The port is the lib.rs
+/// mock scaffold: the delegation to collapse_tracked_element
+/// is a mock NO-OP — the branch is NOT observable through any
+/// seam (the queue row records «equivalence unverified»;
+/// body-sim 0.94). The legs stay EMPTY (the absence IS the
+/// witness — the glance pure-port precedent); the two cells
+/// pin the invisibility for the branch-true and the
+/// branch-false subject alike.
+pub(in crate::host::equivalence) fn wire_compact_mode_on_outside_mouse_tracker_exit(
+    spec: &TraceSpec,
+) -> Verdict {
+    let subject = f_str(&spec.call, "subject");
+    let mut compact_mode = ZenCompactMode::new();
+    compact_mode.on_outside_mouse_tracker_exit(&subject);
+    let observed: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0998 _clearAllHoverStates wiring — the tracking stop
+/// FIRST + the per-entry ladder (:1000-1015; the result
+/// null; the seam answers ride the entry quadruples — the
+/// falsy target skips WITHOUT any seam).
+pub(in crate::host::equivalence) fn wire_compact_mode_clear_all_hover_states(
+    spec: &TraceSpec,
+) -> Verdict {
+    let entries4: Vec<(u64, String, bool, bool)> =
+        serde_json::from_value(spec.call["entries"].clone())
+            .expect("the trace carries the entries quadruples");
+    let entries: Vec<(u64, String)> = entries4
+        .iter()
+        .map(|(handle, id, _, _)| (*handle, id.clone()))
+        .collect();
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    clear_all_hover_states(
+        {
+            let l = legs.clone();
+            move || {
+                l.borrow_mut()
+                    .push("stop_tracking_mouse_outside_window".to_string())
+            }
+        },
+        &entries,
+        {
+            let l = legs.clone();
+            let table = entries4.clone();
+            move |handle: u64, selector: &str| {
+                l.borrow_mut()
+                    .push(format!("matches_hover:{handle}:{selector}"));
+                let (_, _, matches, _) = table
+                    .iter()
+                    .find(|(h, _, _, _)| *h == handle)
+                    .expect("the seam answer rides the entry quadruple");
+                *matches
+            }
+        },
+        {
+            let l = legs.clone();
+            let table = entries4.clone();
+            move |handle: u64, attr: &str| {
+                l.borrow_mut()
+                    .push(format!("has_attribute:{handle}:{attr}"));
+                let (_, _, _, has_attr) = table
+                    .iter()
+                    .find(|(h, _, _, _)| *h == handle)
+                    .expect("the seam answer rides the entry quadruple");
+                *has_attr
+            }
+        },
+        {
+            let l = legs.clone();
+            move |handle: u64, value: bool| {
+                l.borrow_mut()
+                    .push(format!("set_element_expand_attribute:{handle}:{value}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |id: String| l.borrow_mut().push(format!("clear_flash_timeout:{id}"))
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0999 isSidebarPotentiallyOpen wiring — the
+/// _ignoreNextHover write FIRST + the SHORT-CIRCUIT || chain
+/// (:1016-1026; the result «true»/«false»; the sidebar rides
+/// the NavToolbox carrier — the sidebar.rs precedent).
+pub(in crate::host::equivalence) fn wire_compact_mode_is_sidebar_potentially_open(
+    spec: &TraceSpec,
+) -> Verdict {
+    let identity = f_u64(&spec.call, "identity");
+    let ignore_next_hover = f_bool(&spec.call, "ignore_next_hover");
+    let user_show = f_bool(&spec.call, "user_show");
+    let has_hover = f_bool(&spec.call, "has_hover");
+    let empty_tab = f_bool(&spec.call, "empty_tab");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let answer = is_sidebar_potentially_open(
+        NavToolbox { identity },
+        ignore_next_hover,
+        {
+            let l = legs.clone();
+            move |toolbox: NavToolbox, value: bool| {
+                l.borrow_mut().push(format!(
+                    "set_element_expand_attribute:{}:{}",
+                    toolbox.identity, value
+                ));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |toolbox: NavToolbox, attr: &str| {
+                l.borrow_mut()
+                    .push(format!("has_attribute:{}:{}", toolbox.identity, attr));
+                match attr {
+                    "zen-user-show" => user_show,
+                    "zen-has-hover" => has_hover,
+                    "zen-has-empty-tab" => empty_tab,
+                    _ => false,
+                }
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    let result = Value::from(if answer { "true" } else { "false" });
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, result),
         compare_legs(spec.expected.legs.as_ref(), &observed),

@@ -1,0 +1,27 @@
+{
+ "scenario": "compact_mode_clear_all_hover_states_full_sequence",
+ "port": "compact_mode_clear_all_hover_states",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:1000-1015 (Q0998 — _clearAllHoverStates: the tracking stop FIRST + the per-entry ladder). The Rust port zen/compact_mode/hover_geometry.rs clear_all_hover_states (:186). Cell: the full ladder — the stop FIRST; the :hover selector rides VERBATIM (the colon included — the leg carries the double colon); the attribute gate; the expand write + the flash clear.",
+ "facts": {},
+ "call": {
+  "entries": [
+   [
+    7,
+    "urlbar",
+    false,
+    true
+   ]
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "stop_tracking_mouse_outside_window",
+   "matches_hover:7::hover",
+   "has_attribute:7:zen-has-hover",
+   "set_element_expand_attribute:7:false",
+   "clear_flash_timeout:has-hoverurlbar"
+  ]
+ }
+}

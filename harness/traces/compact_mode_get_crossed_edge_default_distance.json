@@ -1,0 +1,22 @@
+{
+ "scenario": "compact_mode_get_crossed_edge_default_distance",
+ "port": "compact_mode_get_crossed_edge",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:930-943 (Q0991 — _getCrossedEdge: the rect clamp :937-938 + the find over the four edges :939-942 (the Q0992 lambda lives inside — B079). The Rust port zen/compact_mode/hover_geometry.rs get_crossed_edge (:81). Cell: max_distance rides null — the PORT-side default 10 (the JS parameter default); 9 <= 10 -> «top».",
+ "facts": {},
+ "call": {
+  "pos_x": 50,
+  "pos_y": 9,
+  "rect": [
+   0,
+   0,
+   100,
+   50
+  ],
+  "max_distance": null
+ },
+ "expected": {
+  "result": "top",
+  "legs": []
+ }
+}

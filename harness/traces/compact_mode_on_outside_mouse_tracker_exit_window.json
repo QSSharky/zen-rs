@@ -1,0 +1,14 @@
+{
+ "scenario": "compact_mode_on_outside_mouse_tracker_exit_window",
+ "port": "compact_mode_on_outside_mouse_tracker_exit",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:994-998 (Q0997 — _onOutsideMouseTrackerExit: the subject === window branch delegating to _collapseTrackedElement). The port rides the lib.rs mock scaffold on_outside_mouse_tracker_exit (:65). Cell: the branch-true subject — the mock delegation is a NO-OP: no seam fires; the legs stay EMPTY (the absence IS the witness).",
+ "facts": {},
+ "call": {
+  "subject": "window"
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

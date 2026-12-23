@@ -1,0 +1,23 @@
+{
+ "scenario": "compact_mode_position_in_bounds_error_band",
+ "port": "compact_mode_position_in_bounds",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:945-952 (Q0993 — _positionInBounds: the STRICT-inequality band test; the y-branch on the EXACT axis string). The Rust port zen/compact_mode/hover_geometry.rs position_in_bounds (:128). Cell: the error band — -3 sits inside (0 - 7 < -3 < 50 + 7); the -8 shift answers false (the witness pair).",
+ "facts": {},
+ "call": {
+  "axis": "y",
+  "rect": [
+   0,
+   0,
+   100,
+   50
+  ],
+  "x": 0,
+  "y": -3,
+  "error": 7
+ },
+ "expected": {
+  "result": "true",
+  "legs": []
+ }
+}

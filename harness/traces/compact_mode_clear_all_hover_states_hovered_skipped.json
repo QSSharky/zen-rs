@@ -1,0 +1,24 @@
+{
+ "scenario": "compact_mode_clear_all_hover_states_hovered_skipped",
+ "port": "compact_mode_clear_all_hover_states",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:1000-1015 (Q0998 — _clearAllHoverStates: the tracking stop FIRST + the per-entry ladder). The Rust port zen/compact_mode/hover_geometry.rs clear_all_hover_states (:186). Cell: the hovered element — the matches read true skips the entry; the attribute read NEVER fires (the short-circuit).",
+ "facts": {},
+ "call": {
+  "entries": [
+   [
+    5,
+    "tab",
+    true,
+    true
+   ]
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "stop_tracking_mouse_outside_window",
+   "matches_hover:5::hover"
+  ]
+ }
+}

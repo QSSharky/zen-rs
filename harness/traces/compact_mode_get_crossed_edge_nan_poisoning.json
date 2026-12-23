@@ -1,0 +1,22 @@
+{
+ "scenario": "compact_mode_get_crossed_edge_nan_poisoning",
+ "port": "compact_mode_get_crossed_edge",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:930-943 (Q0991 — _getCrossedEdge: the rect clamp :937-938 + the find over the four edges :939-942 (the Q0992 lambda lives inside — B079). The Rust port zen/compact_mode/hover_geometry.rs get_crossed_edge (:81). Cell: the NaN posX rides null — the clamp POISONS (JS Math.min/max propagate NaN); the NaN distance compares false against every bound -> undefined (GX11).",
+ "facts": {},
+ "call": {
+  "pos_x": null,
+  "pos_y": 25,
+  "rect": [
+   0,
+   0,
+   100,
+   50
+  ],
+  "max_distance": 10
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

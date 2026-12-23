@@ -1,0 +1,20 @@
+{
+ "scenario": "compact_mode_collapse_tracked_element_zero_handle",
+ "port": "compact_mode_collapse_tracked_element",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:984-993 (Q0996 — _collapseTrackedElement: the guard + the expand-write + the flash-clear). The Rust port zen/compact_mode/hover_geometry.rs collapse_tracked_element (:158). Cell: handle 0 is NOT skipped — the guard is the MISSING element (None), NOT the falsiness (the contrast with clear_all_hover_states' falsy-target skip).",
+ "facts": {},
+ "call": {
+  "tracked": [
+   0,
+   "zero"
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_element_expand_attribute:0:false",
+   "clear_flash_timeout:has-hoverzero"
+  ]
+ }
+}

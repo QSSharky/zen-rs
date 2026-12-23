@@ -1,0 +1,23 @@
+{
+ "scenario": "compact_mode_position_in_bounds_nan_coordinate",
+ "port": "compact_mode_position_in_bounds",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:945-952 (Q0993 — _positionInBounds: the STRICT-inequality band test; the y-branch on the EXACT axis string). The Rust port zen/compact_mode/hover_geometry.rs position_in_bounds (:128). Cell: the NaN y rides null — every comparison fails -> false (both languages agree).",
+ "facts": {},
+ "call": {
+  "axis": "y",
+  "rect": [
+   0,
+   0,
+   100,
+   50
+  ],
+  "x": 0,
+  "y": null,
+  "error": 0
+ },
+ "expected": {
+  "result": "false",
+  "legs": []
+ }
+}

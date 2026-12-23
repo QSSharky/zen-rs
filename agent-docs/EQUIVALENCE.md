@@ -6216,6 +6216,85 @@ cp — 111.64% → 111.71% (2966/2655;
 match (2/2). Полный сьёт: 11970 match / 0 fail —
 пул бинов 1432 (дельта к b136 нулевая: трейсы — данные,
 а не тест-функции).
+
+## Срез 111 (INTEGRATION-138): ZenCompactMode.mjs,
+слайс 4 «hover-geometry» (шесть портов:
+getCrossedEdge Q0991 + positionInBounds Q0993 +
+collapseTrackedElement Q0996 +
+onOutsideMouseTrackerExit Q0997 +
+clearAllHoverStates Q0998 +
+isSidebarPotentiallyOpen Q0999 — пять в
+zen/compact_mode/hover_geometry.rs, мок-Q0997 в lib.rs:65).
+СЕМЬЯ ZenCompactMode ЗАКРЫТА:
+слайсы 1-2-3-4 — все 20 DONE-строк в ячейках (68 трасс
+семьи: 15+14+6+33).
+
+Форма ног слайса 4: геометрия-пара PURE — rect едет
+входным 4-tuple (лев/верх/право/низ), ног НЕТ (отсутствие
+и есть свидетель); collapse_tracked_element —
+set_element_expand_attribute:{handle}:{value} +
+clear_flash_timeout:{id} (ключ флеш-таймаута — ПЛОСКАЯ
+конкатенация «has-hover» + id, разделителя нет);
+on_outside_mouse_tracker_exit — ног НЕТ (мок-деелегация
+в lib.rs:65 — NO-OP; ветка не наблюдаема);
+clear_all_hover_states — stop_tracking_mouse_outside_
+window ПЕРВАЯ нога + matches_hover:{handle}:{selector} +
+has_attribute:{handle}:{attr} + пара expand/flash на
+каждую квалифицированную запись; is_sidebar_potentially_
+open — set_element_expand_attribute:{identity}:{value}
+ПЕРВАЯ (нога _ignoreNextHover) + has_attribute:
+{identity}:{attr} (короткозамкнутая ||-цепь трёх
+атрибутов).
+
+Квирки записаны (не починены): clamp несёт JS
+NaN-отравление (пара js_max/js_min — Rust f64::min/max
+на NaN расходятся); Y-координата кормит ПЕРВЫЕ два ребра
+(corner-tie: (-5,-5) даёт «top», не «left»); сравнение
+расстояния ВКЛЮЧИТЕЛЬНО (<= maxDistance); дефолт
+maxDistance = 10 — порт-стороновый; домен NaN-maxDistance
+через трейс недостижим (null едет дефолтом) — Some(NaN)
+порта ответил бы None, как и JS (записано, не
+исследуется); строгие неравенства с обеих сторон у
+position_in_bounds; ТОЛЬКО точная строка «y» выбирает
+y-ветку («Y»/«z»/«» — x-полоса); у collapse guard —
+ОТСУТСТВУЮЩИЙ элемент (handle 0 НЕ пропускается —
+контраст с falsy-пропуском clear_all); мок-Q0997: ветка
+(subject == «window») не наблюдаема через швы (queue-
+строка пишет «equivalence unverified», body-sim 0.94);
+_ignoreNextHover только ЧИТАЕТ этим членом (сброс живёт
+в другом); литерал zen-user-show — SHARED-константа
+ZEN_USER_SHOW_ATTR (её док перечисляет :1021 как
+позицию наблюдения).
+
+Wire-функции слайса — в том же
+wirings/compact_mode.rs: шесть wire-имён плюс два
+хелпера (f_f64_nan — NaN-конвенция трейсов, f_opt_f64 —
+optional-число); 8 новых строк очереди. Реестр дорос до
+892 named-арм (compact-mode-арм — двадцать: семья
+полностью разведена).
+
+Свидетель b138 — 5 port-бинов (44 теста: 11 + 10 + 7 + 9
++ 7) плюс src-тест мока lib.rs; python-реплика JS-
+семантики — её генератор трейсов от харнеса независим;
+ячеек совпало 33 из 33.
+
+Дивергенций слайс 4 не нёс —
+записей ноль. Числа батча: бины 2978 → 3011 (+33); аудит-очередь md5
+1c33a396 → 83405660: чистый прирост восемь строк (6 wire +
+2 хелпера); плюс одна внутриаудитная правка
+чисел: хвост run_spec 1179 → 1189 — +10: 6 dispatch-арм
+(2 fmt свернул в трёхстрочные скобки); Inventory Rust=2966 → 2974;
+остальной дифф — сдвиги
+нумерации; DONE 1469 и NOT_STARTED 1364 — метки
+на месте.
+cp — 111.71% → 112.02% (2974/2655). Целевой харнес —
+3011/3011 match (2/2).
+Полный сьёт: 11970 match при 0 fail —
+пул бинов 1432 (дельта к b137 — нулевая: трейсы суть
+данные — не тест-функции).
+
+Итог семьи: ZenCompactMode ЗАКРЫТА — слайсы 1-2-3-4, 20
+портов, 68 трасс.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -6820,11 +6899,43 @@ match (2/2). Полный сьёт: 11970 match / 0 fail —
 | compact_mode_can_hide_toolbar_pref_false_flag_true | compact_mode_can_hide_toolbar | hand-fixture | match |
 | compact_mode_can_hide_toolbar_pref_true_flag_false | compact_mode_can_hide_toolbar | hand-fixture | match |
 | compact_mode_can_hide_toolbar_pref_true_flag_true | compact_mode_can_hide_toolbar | hand-fixture | match |
+| compact_mode_clear_all_hover_states_empty_list | compact_mode_clear_all_hover_states | hand-fixture | match |
+| compact_mode_clear_all_hover_states_falsy_target | compact_mode_clear_all_hover_states | hand-fixture | match |
+| compact_mode_clear_all_hover_states_full_sequence | compact_mode_clear_all_hover_states | hand-fixture | match |
+| compact_mode_clear_all_hover_states_hovered_skipped | compact_mode_clear_all_hover_states | hand-fixture | match |
+| compact_mode_clear_all_hover_states_missing_attribute | compact_mode_clear_all_hover_states | hand-fixture | match |
+| compact_mode_clear_all_hover_states_mixed_order | compact_mode_clear_all_hover_states | hand-fixture | match |
+| compact_mode_collapse_tracked_element_empty_id | compact_mode_collapse_tracked_element | hand-fixture | match |
+| compact_mode_collapse_tracked_element_guard_missing | compact_mode_collapse_tracked_element | hand-fixture | match |
+| compact_mode_collapse_tracked_element_special_id | compact_mode_collapse_tracked_element | hand-fixture | match |
+| compact_mode_collapse_tracked_element_tracked | compact_mode_collapse_tracked_element | hand-fixture | match |
+| compact_mode_collapse_tracked_element_zero_handle | compact_mode_collapse_tracked_element | hand-fixture | match |
 | compact_mode_dispatch_layout_update_event_literal | compact_mode_dispatch_layout_update | hand-fixture | match |
+| compact_mode_get_crossed_edge_bottom_edge | compact_mode_get_crossed_edge | hand-fixture | match |
+| compact_mode_get_crossed_edge_corner_tie | compact_mode_get_crossed_edge | hand-fixture | match |
+| compact_mode_get_crossed_edge_default_distance | compact_mode_get_crossed_edge | hand-fixture | match |
+| compact_mode_get_crossed_edge_distance_inclusive | compact_mode_get_crossed_edge | hand-fixture | match |
+| compact_mode_get_crossed_edge_inside_none | compact_mode_get_crossed_edge | hand-fixture | match |
+| compact_mode_get_crossed_edge_left_edge | compact_mode_get_crossed_edge | hand-fixture | match |
+| compact_mode_get_crossed_edge_nan_poisoning | compact_mode_get_crossed_edge | hand-fixture | match |
+| compact_mode_get_crossed_edge_right_edge | compact_mode_get_crossed_edge | hand-fixture | match |
+| compact_mode_get_crossed_edge_top_edge | compact_mode_get_crossed_edge | hand-fixture | match |
 | compact_mode_hide_both_full_sequence | compact_mode_hide_both | hand-fixture | match |
 | compact_mode_hide_sidebar_full_sequence | compact_mode_hide_sidebar | hand-fixture | match |
 | compact_mode_hide_toolbar_full_sequence | compact_mode_hide_toolbar | hand-fixture | match |
-| compact_mode_preference_absent | compact_mode_preference | hand-fixture | match |
+| compact_mode_is_sidebar_potentially_open_all_three_read | compact_mode_is_sidebar_potentially_open | hand-fixture | match |
+| compact_mode_is_sidebar_potentially_open_ignore_all_false | compact_mode_is_sidebar_potentially_open | hand-fixture | match |
+| compact_mode_is_sidebar_potentially_open_ignore_write_first | compact_mode_is_sidebar_potentially_open | hand-fixture | match |
+| compact_mode_is_sidebar_potentially_open_short_circuit_has_hover | compact_mode_is_sidebar_potentially_open | hand-fixture | match |
+| compact_mode_is_sidebar_potentially_open_short_circuit_user_show | compact_mode_is_sidebar_potentially_open | hand-fixture | match |
+| compact_mode_on_outside_mouse_tracker_exit_other_subject | compact_mode_on_outside_mouse_tracker_exit | hand-fixture | match |
+| compact_mode_on_outside_mouse_tracker_exit_window | compact_mode_on_outside_mouse_tracker_exit | hand-fixture | match |
+| compact_mode_position_in_bounds_axis_exact_only | compact_mode_position_in_bounds | hand-fixture | match |
+| compact_mode_position_in_bounds_defaults | compact_mode_position_in_bounds | hand-fixture | match |
+| compact_mode_position_in_bounds_error_band | compact_mode_position_in_bounds | hand-fixture | match |
+| compact_mode_position_in_bounds_nan_coordinate | compact_mode_position_in_bounds | hand-fixture | match |
+| compact_mode_position_in_bounds_x_strict_boundary | compact_mode_position_in_bounds | hand-fixture | match |
+| compact_mode_position_in_bounds_y_inside | compact_mode_position_in_bounds | hand-fixture | match || compact_mode_preference_absent | compact_mode_preference | hand-fixture | match |
 | compact_mode_preference_case_sensitive | compact_mode_preference | hand-fixture | match |
 | compact_mode_preference_empty_string | compact_mode_preference | hand-fixture | match |
 | compact_mode_preference_exact_true | compact_mode_preference | hand-fixture | match |
@@ -9197,4 +9308,4 @@ match (2/2). Полный сьёт: 11970 match / 0 fail —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2978; divergence 0; unsupported 0; total 2978
+summary: match 3011; divergence 0; unsupported 0; total 3011

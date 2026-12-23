@@ -1,0 +1,14 @@
+{
+ "scenario": "compact_mode_collapse_tracked_element_guard_missing",
+ "port": "compact_mode_collapse_tracked_element",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:984-993 (Q0996 — _collapseTrackedElement: the guard + the expand-write + the flash-clear). The Rust port zen/compact_mode/hover_geometry.rs collapse_tracked_element (:158). Cell: the MISSING tracked element (null) — the guard returns WITHOUT touching any seam.",
+ "facts": {},
+ "call": {
+  "tracked": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

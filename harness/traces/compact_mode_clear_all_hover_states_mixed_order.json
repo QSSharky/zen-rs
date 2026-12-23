@@ -1,0 +1,58 @@
+{
+ "scenario": "compact_mode_clear_all_hover_states_mixed_order",
+ "port": "compact_mode_clear_all_hover_states",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:1000-1015 (Q0998 — _clearAllHoverStates: the tracking stop FIRST + the per-entry ladder). The Rust port zen/compact_mode/hover_geometry.rs clear_all_hover_states (:186). Cell: the five-entry domain — handle 0 silent; handle 1 hovered-skip; handle 2 attribute-skip; handles 3 + 4 full passes IN ORDER (the walk is sequential).",
+ "facts": {},
+ "call": {
+  "entries": [
+   [
+    0,
+    "skip",
+    false,
+    true
+   ],
+   [
+    1,
+    "match",
+    true,
+    true
+   ],
+   [
+    2,
+    "noattr",
+    false,
+    false
+   ],
+   [
+    3,
+    "pass",
+    false,
+    true
+   ],
+   [
+    4,
+    "pass2",
+    false,
+    true
+   ]
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "stop_tracking_mouse_outside_window",
+   "matches_hover:1::hover",
+   "matches_hover:2::hover",
+   "has_attribute:2:zen-has-hover",
+   "matches_hover:3::hover",
+   "has_attribute:3:zen-has-hover",
+   "set_element_expand_attribute:3:false",
+   "clear_flash_timeout:has-hoverpass",
+   "matches_hover:4::hover",
+   "has_attribute:4:zen-has-hover",
+   "set_element_expand_attribute:4:false",
+   "clear_flash_timeout:has-hoverpass2"
+  ]
+ }
+}
