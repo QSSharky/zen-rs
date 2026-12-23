@@ -1,0 +1,21 @@
+{
+ "scenario": "zen_folder_unload_all_active_tabs_default_empty",
+ "port": "zen_folder_unload_all_active_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:265-273 (Q1105 — #unloadAllActiveTabs). The Rust port src/zen/folders/zen_folder.rs:565. Cell: noClose false (the default) + the EMPTY tabs — the [] form; the alwaysUnload true INDEPENDENT of noClose.",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "event_identity": 501,
+  "no_close": false,
+  "tabs": []
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "close_tab_shortcut:501:[]:false:true:9",
+   "set_active_tabs:9:[]",
+   "set_collapsed:9:true"
+  ]
+ }
+}

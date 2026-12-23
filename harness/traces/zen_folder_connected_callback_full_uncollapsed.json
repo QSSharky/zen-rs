@@ -1,0 +1,32 @@
+{
+ "scenario": "zen_folder_connected_callback_full_uncollapsed",
+ "port": "zen_folder_connected_callback",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:69-92 (Q1087 — connectedCallback: super + the pinned write UNCONDITIONAL, then the guard, then the full init). The Rust port src/zen/folders/zen_folder.rs:696. Cell: the full path + collapsed false + the parent present.",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "label_identity": 77,
+  "initialized_answer": false,
+  "collapsed_answer": false,
+  "icon_identity": 88,
+  "raw_icon_clone": 66,
+  "parent_answer": 55,
+  "group_container_identity": 44
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "super_connected_callback:9",
+   "set_pinned:77:true",
+   "initialized:9",
+   "set_initialized:9:true",
+   "set_active_tabs:9:[]",
+   "clone_raw_icon:true",
+   "append_child:88:66",
+   "set_attribute:55:context:zenFolderActions",
+   "set_rename_finished:77",
+   "collapsed:9"
+  ]
+ }
+}

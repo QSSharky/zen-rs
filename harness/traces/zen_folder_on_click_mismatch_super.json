@@ -1,0 +1,21 @@
+{
+ "scenario": "zen_folder_on_click_mismatch_super",
+ "port": "zen_folder_on_click",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:275-287 (Q1106 — on_click: the identity guard). The Rust port src/zen/folders/zen_folder.rs:599. Cell: the target (88) !== the resetButton (99) — the MISMATCH branch: super.on_click; the stopPropagation NEVER runs (the resetButton read still fired — UNCONDITIONAL).",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "event_identity": 501,
+  "event_target": 88,
+  "reset_button_answer": 99,
+  "live_action_answer": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "reset_button_of:9",
+   "super_on_click:501"
+  ]
+ }
+}

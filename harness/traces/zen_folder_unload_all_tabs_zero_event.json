@@ -1,0 +1,17 @@
+{
+ "scenario": "zen_folder_unload_all_tabs_zero_event",
+ "port": "zen_folder_unload_all_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:261-263 (Q1104 — unloadAllTabs: the forward). The Rust port src/zen/folders/zen_folder.rs:228. Cell: the ZERO event identity (0) rides the forward AS-IS (the carrier is model-level — the identity is never inspected).",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "event_identity": 0
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "unload_all_active_tabs:9:0:true"
+  ]
+ }
+}

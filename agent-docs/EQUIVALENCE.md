@@ -6601,6 +6601,117 @@ NOT_STARTED 1364 (wire/хелпер-строки — секция харнесо
 ZenFolder.mjs — ОТКРЫТА (итого 16/20; впереди слайс 4 —
 lifecycle-события, ЧЕТЫРЕ строки — семья закроется
 20/20).
+
+## Срез 115 (INTEGRATION-142): ZenFolder.mjs,
+слайс 4 «lifecycle-события» (ЧЕТЫРЕ порта —
+connectedCallback (Q1087), unloadAllTabs (Q1104),
+unloadAllActiveTabs (Q1105) и on_click (Q1106) —
+zen/folders/zen_folder.rs). ЭТОТ СРЕЗ ЗАКРЫВАЕТ СЕМЬЮ:
+ZenFolder.mjs — ЭЛЕМЕНТ папки; план ЧЕТЫРЕ слайса
+пройден ПОЛНОСТЬЮ — 20 из 20 DONE-строк в ячейках
+(семейные трассы 29 + 17 + 18 + 12 = 76).
+
+Форма ног слайса 4: unload_all_tabs — ОДНА нога
+unload_all_active_tabs:{folder}:{event}:true (нога
+передаёт noClose ЛИТЕРАЛ true — инлайн-комментарий
+:262; приёмник/событие — модельные carrier-ы).
+unload_all_active_tabs — close_tab_shortcut:{event}:
+{tabs}:{no_close}:true:{folder} (объект опций как
+ШОВ-аргументы: noClose ПАРАМЕТР + VERBATIM alwaysUnload
+true + handle folderToUnload; табы через запятую, []
+пустая форма) + set_active_tabs:{folder}:[] (ПУСТОЙ
+массив verbatim) + set_collapsed:{folder}:true
+ПОСЛЕДНЯЯ (после await). on_click — reset_button_of:
+{folder} (SIBLING-чтение БЕЗУСЛОВНО — сравнение нужно
+ему даже на mismatch) + stop_propagation:{event} +
+has_attribute:{target}:live-folder-action (VERBATIM
+литерал) + live_folder_handle_event:{event} ИЛИ
+unload_all_tabs:{folder}:{event}; mismatch-ветка —
+super_on_click:{event} (stopPropagation там НЕ
+запускается). connected_callback — super_connected_
+callback:{folder} ПЕРВАЯ + set_pinned:{label}:true
+(ОБЕ БЕЗУСЛОВНЫ — гард ПОСЛЕ них) + initialized:
+{folder} (чтение гарда); полный путь: set_initialized:
+{folder}:true + set_active_tabs:{folder}:[] +
+clone_raw_icon:true (DEEP-флаг VERBATIM) +
+append_child:{icon}:{clone} + set_attribute:{parent}:
+context:zenFolderActions (литералы VERBATIM; ПРОПУСК
+родителя ПРОПУСКАЕТ запись — if-let) +
+set_rename_finished:{label} (ПРИСВАИВАНИЕ — тело
+замыкания host-composed) + collapsed:{folder} (чтение
+гарда) + (collapsed) set_attribute:{container}:
+hidden:true (bool → «true»-коэрсия, прецедент B153).
+Чтения label / icon / container ног НЕНЕСУТ (их
+identity едут аргументами); connected_callback едет
+через MODULE-PATH импорт (имя коллидирует с flat
+ре-экспортом spaces через zen-glob). Все четыре порта —
+unit (результат null).
+
+Квирки записаны (не починены): unload_all_tabs —
+noClose ЛИТЕРАЛ true с инлайн-комментарием (:262);
+unload_all_active_tabs — объект опций {noClose,
+alwaysUnload: true, folderToUnload: this} как
+ШОВ-аргументы (VERBATIM alwaysUnload НЕЗАВИСИМ от
+noClose); ПОСЛЕ await — ПУСТОЙ массив activeTabs
+verbatim + collapsed true; on_click — IDENTITY-гард
+event.target === this.resetButton (СТРОГОЕ сравнение;
+чтение resetButton БЕЗУСЛОВНО — mismatch-путь тоже
+сравнивает с ним); match-ветка — stopPropagation
+ПЕРВЫЙ, затем ветка атрибута «live-folder-action»
+(VERBATIM: match → lazy.ZenLiveFoldersManager.handleEvent;
+иначе → this.unloadAllTabs — sibling Q1104) + return
+(super там НИКОГДА не запускается); mismatch-ветка —
+super.on_click (stopPropagation НЕ запускается);
+connected_callback — super + запись pinned ОБЕ
+БЕЗУСЛОВНЫ (гард #initialized ПОСЛЕ них — даже
+уже-инициализированная папка исполняет обе); гард —
+УЖЕ ИНИЦИАЛИЗИРОВАН → RETURN (остальные эффекты
+НУЛЕВЫ); #initialized = true записывается ДО остального;
+_activeTabs = [] (ПУСТОЙ массив); конкатенация иконки —
+cloneNode(true) (DEEP-флаг VERBATIM); атрибут контекста
+родителя («context» / «zenFolderActions» литералы
+VERBATIM; порт моделирует parentElement как Option —
+ПРОПУСК родителя ПРОПУСКАЕТ запись); ПРИСВАИВАНИЕ
+onRenameFinished (тело замыкания — trim || "Folder" +
+CustomEvent «ZenFolderRenamed» {bubbles: true} +
+dispatchEvent — host-composed; шов здесь только
+ПРИСВАИВАЕТ); collapsed → setAttribute("hidden", true)
+— булев аргумент → коэрсия в строку «true» (прецедент
+B153).
+
+Wire-часть слайса — family-append того же
+wirings/zen_folder.rs: ЧЕТЫРЕ wire-имени (хелперы НЕ
+новые — f_u64 / f_bool / f_opt_u64 / f_u64_vec
+домашние); ЧЕТЫРЕ строки очереди — чистый прирост;
+реестр вырос до 912 named-арм (zen-folder-арм —
+ДВАДЦАТЬ).
+
+Свидетель b142 — 4 бина (33 теста: 10 + 6 + 8 + 9 —
+zen_folders_{connected_callback,unload_all_tabs,
+unload_all_active_tabs,on_click}; пробы b156 P5-P15 +
+b157 C1-C11, плюс P20-P21); генератор — python-
+реплика JS-семантики (от харнеса независима);
+рукописное expected совпало 12 из 12 (двойной пин —
+реплика против рукописных значений).
+
+Дивергенции НЕ записано (НОЛЬ). Числа батча: бины
+3075 → 3087 (+12); аудит-очередь md5 5c97468a →
+f59e6e67 — прирост ЧЕТЫРЁХ строк (4 wire; хелперы
+домашние); плюс внутриаудитная правка чисел: хвост
+run_spec 1205 → 1209 (ЧЕТЫРЕ dispatch-арм) и Inventory
+Rust=2998 → 3002 (уникальный прирост +4 — все имена
+новые); остальной дифф — ТОЛЬКО сдвиги нумерации;
+метки очереди НА МЕСТЕ: DONE 1469, NOT_STARTED
+1364. cp — 112.92% → 113.07% (3002/2655). Целевой харнес —
+3087/3087 (2/2 харнес-теста). Полный прогон: 11970
+match / 0 fail; бинов 1432 — дельта к b141 НУЛЕВАЯ
+(12 новых файлов суть СЦЕНАРИИ — данные, а не
+тестовые функции).
+
+Итогом слайса — ЧЕТЫРЕ порта в ячейках; СЕМЬЯ
+ZenFolder.mjs ЗАКРЫТА: слайсы 1-2-3-4, 20 портов, 76
+семейных трасс (план четырёх слайсов выполнен
+полностью).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9419,6 +9530,11 @@ lifecycle-события, ЧЕТЫРЕ строки — семья закрое�
 | zen_folder_child_active_groups_empty_answer | zen_folder_child_active_groups | hand-fixture | match |
 | zen_folder_child_active_groups_folder_tag | zen_folder_child_active_groups | hand-fixture | match |
 | zen_folder_child_active_groups_pins_tag | zen_folder_child_active_groups | hand-fixture | match |
+| zen_folder_connected_callback_early_beats_collapsed | zen_folder_connected_callback | hand-fixture | match |
+| zen_folder_connected_callback_early_return | zen_folder_connected_callback | hand-fixture | match |
+| zen_folder_connected_callback_full_collapsed | zen_folder_connected_callback | hand-fixture | match |
+| zen_folder_connected_callback_full_no_parent | zen_folder_connected_callback | hand-fixture | match |
+| zen_folder_connected_callback_full_uncollapsed | zen_folder_connected_callback | hand-fixture | match |
 | zen_folder_create_subfolder_deep_chain | zen_folder_create_subfolder | hand-fixture | match |
 | zen_folder_create_subfolder_root_chain | zen_folder_create_subfolder | hand-fixture | match |
 | zen_folder_create_subfolder_testing | zen_folder_create_subfolder | hand-fixture | match |
@@ -9437,6 +9553,9 @@ lifecycle-события, ЧЕТЫРЕ строки — семья закрое�
 | zen_folder_is_zen_folder_extreme_identity | zen_folder_is_zen_folder | hand-fixture | match |
 | zen_folder_is_zen_folder_mid_domain | zen_folder_is_zen_folder | hand-fixture | match |
 | zen_folder_is_zen_folder_zero_identity | zen_folder_is_zen_folder | hand-fixture | match |
+| zen_folder_on_click_mismatch_super | zen_folder_on_click | hand-fixture | match |
+| zen_folder_on_click_reset_button_live_folder | zen_folder_on_click | hand-fixture | match |
+| zen_folder_on_click_reset_button_unload | zen_folder_on_click | hand-fixture | match |
 | zen_folder_pinned_flag_false | zen_folder_pinned | hand-fixture | match |
 | zen_folder_pinned_flag_true | zen_folder_pinned | hand-fixture | match |
 | zen_folder_pinned_set_ignored_false | zen_folder_set_pinned | hand-fixture | match |
@@ -9454,6 +9573,10 @@ lifecycle-события, ЧЕТЫРЕ строки — семья закрое�
 | zen_folder_root_most_collapsed_outermost_three | zen_folder_root_most_collapsed_folder | hand-fixture | match |
 | zen_folder_root_most_collapsed_receiver | zen_folder_root_most_collapsed_folder | hand-fixture | match |
 | zen_folder_root_most_collapsed_two_chain | zen_folder_root_most_collapsed_folder | hand-fixture | match |
+| zen_folder_unload_all_active_tabs_default_empty | zen_folder_unload_all_active_tabs | hand-fixture | match |
+| zen_folder_unload_all_active_tabs_no_close_true | zen_folder_unload_all_active_tabs | hand-fixture | match |
+| zen_folder_unload_all_tabs_forwards | zen_folder_unload_all_tabs | hand-fixture | match |
+| zen_folder_unload_all_tabs_zero_event | zen_folder_unload_all_tabs | hand-fixture | match |
 | zen_folder_unpack_tabs_empty | zen_folder_unpack_tabs | hand-fixture | match |
 | zen_folder_unpack_tabs_mixed | zen_folder_unpack_tabs | hand-fixture | match |
 | zen_folder_unpack_tabs_split_view_maps | zen_folder_unpack_tabs | hand-fixture | match |
@@ -9678,4 +9801,4 @@ lifecycle-события, ЧЕТЫРЕ строки — семья закрое�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3075; divergence 0; unsupported 0; total 3075
+summary: match 3087; divergence 0; unsupported 0; total 3087

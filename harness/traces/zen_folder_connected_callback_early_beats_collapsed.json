@@ -1,0 +1,25 @@
+{
+ "scenario": "zen_folder_connected_callback_early_beats_collapsed",
+ "port": "zen_folder_connected_callback",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:69-92 (Q1087 — connectedCallback: the guard). The Rust port src/zen/folders/zen_folder.rs:696. Cell: ALREADY-INITIALIZED + collapsed TRUE — the SAME three legs: the guard PRECEDES the collapsed branch (the collapsed read NEVER fires).",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "label_identity": 77,
+  "initialized_answer": true,
+  "collapsed_answer": true,
+  "icon_identity": 88,
+  "raw_icon_clone": 66,
+  "parent_answer": 55,
+  "group_container_identity": 44
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "super_connected_callback:9",
+   "set_pinned:77:true",
+   "initialized:9"
+  ]
+ }
+}

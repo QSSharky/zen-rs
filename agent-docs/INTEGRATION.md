@@ -9471,6 +9471,80 @@ lifecycle-события — connectedCallback Q1087,
 unloadAllTabs Q1104, unloadAllActiveTabs Q1105, on_click
 Q1106 (ЧЕТЫРЕ строки — семья ЗАКРОЕТСЯ 20/20; witness-
 бины zen_folders_*).
+(батч INTEGRATION-142; слайс 4 «lifecycle-события» —
+ЗАКРЫТИЕ семьи ZenFolder.mjs от 2026-12-23): ЧЕТЫРЕ
+порта (connectedCallback Q1087 + unloadAllTabs Q1104 +
+unloadAllActiveTabs Q1105 + on_click Q1106 —
+zen/folders/zen_folder.rs; 12 ячеек трасс). СЕМЬЯ
+ЗАКРЫТА: план ЧЕТЫРЕ слайса пройден полностью — 20 из
+20 DONE-строк в ячейках (семейные трассы 29 + 17 + 18 +
+12 = 76).
+
+Форма ног слайса: unload_all_tabs — ОДНА нога
+unload_all_active_tabs:{folder}:{event}:true (noClose
+ЛИТЕРАЛ); unload_all_active_tabs — close_tab_shortcut:
+{event}:{tabs}:{no_close}:true:{folder} (объект опций
+как ШОВ-аргументы; VERBATIM alwaysUnload НЕЗАВИСИМ от
+noClose) + set_active_tabs:{folder}:[] +
+set_collapsed:{folder}:true ПОСЛЕДНЯЯ; on_click —
+reset_button_of:{folder} (чтение sibling БЕЗУСЛОВНО) +
+stop_propagation:{event} + has_attribute:{target}:
+live-folder-action + live_folder_handle_event ИЛИ
+unload_all_tabs:{folder}:{event}; mismatch —
+super_on_click:{event}; connected_callback —
+super_connected_callback + set_pinned:{label}:true
+(ОБЕ БЕЗУСЛОВНЫ — гард ПОСЛЕ) + initialized:{folder} +
+полный путь: set_initialized + set_active_tabs:[] +
+clone_raw_icon:true (DEEP VERBATIM) + append_child +
+set_attribute:context:zenFolderActions (ПРОПУСК
+родителя ПРОПУСКАЕТ запись) + set_rename_finished
+(ПРИСВАИВАНИЕ — тело host-composed) + collapsed:
+{folder} + (collapsed) set_attribute:hidden:true
+(«true»-коэрсия, B153). Квирки: noClose ЛИТЕРАЛ true
+с инлайн-комментарием (:262); IDENTITY-гард on_click
+event.target === this.resetButton (СТРОГОЕ сравнение —
+чтение БЕЗУСЛОВНО); match-ветка — stopPropagation
+ПЕРВЫЙ + ветка «live-folder-action» (VERBATIM: match →
+ZenLiveFoldersManager.handleEvent; иначе → unloadAllTabs
+sibling) + return; connected_callback — super + pinned
+БЕЗУСЛОВНЫ (гард #initialized ПОСЛЕ — уже-
+инициализированная папка исполняет обе); гард → RETURN
+(остальные эффекты НУЛЕВЫ); #initialized = true ДО
+остального; cloneNode(true) DEEP VERBATIM; литералы
+«context»/«zenFolderActions» VERBATIM; onRenameFinished
+— ПРИСВАИВАНИЕ (замыкание — trim || "Folder" +
+CustomEvent «ZenFolderRenamed» {bubbles: true} +
+dispatchEvent — host-composed); setAttribute("hidden",
+true) — булев аргумент → «true» (B153).
+
+Wire-часть — family-append того же
+wirings/zen_folder.rs: ЧЕТЫРЕ wire-имени (хелперы НЕ
+новые — f_u64 / f_bool / f_opt_u64 / f_u64_vec
+домашние); ЧЕТЫРЕ строки очереди чистым приростом;
+хвост run_spec 1205 → 1209 (ЧЕТЫРЕ dispatch-арм);
+Inventory Rust=2998 → 3002 (уникальный прирост +4 —
+все имена новые); реестр 908 → 912 named-арм
+(zen-folder-арм — ДВАДЦАТЬ); аудит-md5 5c97468a →
+f59e6e67; метки очереди НА МЕСТЕ — DONE 1469 и
+NOT_STARTED 1364; cp — 112.92% → 113.07% (3002/2655).
+Целевой харнес — 3087/3087 (2/2); полный прогон —
+11970 match при 0 fail; бинов 1432 — дельта к b141
+НУЛЕВАЯ — 12 новых файлов суть СЦЕНАРИИ (данные, не
+тестовые функции); свидетелей — 4 бина (33 теста:
+10 + 6 + 8 + 9 — zen_folders_{connected_callback,
+unload_all_tabs,unload_all_active_tabs,on_click};
+пробы b156 P5-P15 + b157 C1-C11, плюс P20-P21);
+двойной пин генератора (python-реплика JS против
+рукописных expected) — 12/12. connected_callback
+едет через MODULE-PATH импорт (имя коллидирует с flat
+ре-экспортом spaces через zen-glob).
+Итог: ЧЕТЫРЕ порта в ячейках; СЕМЬЯ ZenFolder.mjs
+ЗАКРЫТА — слайсы 1-2-3-4, 20 портов, 76 семейных трасс.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-143: семья ZenUIManager
+(скаут-лист — 20 DONE-строк; порты рассредоточены по
+zen/common/modules/) — слайс 1; состав слайса определит
+скаут.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

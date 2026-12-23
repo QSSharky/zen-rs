@@ -19,7 +19,11 @@
 //! UI-геттеры» (INTEGRATION-141): pinned Q1098,
 //! set-pinned Q1099, iconURL Q1100, resetButton Q1103,
 //! rootMostCollapsedFolder Q1109 — FIVE DONE ports,
-//! the eighteen trace cells.
+//! the eighteen trace cells. Slice 4 «lifecycle-события»
+//! (INTEGRATION-142): connectedCallback Q1087,
+//! unloadAllTabs Q1104, unloadAllActiveTabs Q1105,
+//! on_click Q1106 — FOUR DONE ports, the twelve trace
+//! cells; the family CLOSES at 20/20.
 //!
 //! The mirror: src/zen/folders/zen_folder.rs carries the
 //! ports (the carriers FolderElement / FolderGroup /
@@ -200,6 +204,81 @@
 //! cyclic chain would loop forever (exactly as in the JS
 //! original — the termination is the host model's
 //! responsibility; the recorded domain is acyclic).
+//!
+//! The legs of slice 4: unload_all_tabs rides ONE leg —
+//! unload_all_active_tabs:{folder}:{event}:true (the
+//! noClose LITERAL true rides the forward — the inline
+//! comment :262); unload_all_active_tabs rides
+//! close_tab_shortcut:{event}:{tabs}:{no_close}:true:
+//! {folder} (the options object as the seam arguments:
+//! the noClose PARAM + the VERBATIM alwaysUnload true +
+//! the folderToUnload handle; the tabs comma-joined,
+//! the [] empty form) + set_active_tabs:{folder}:[]
+//! (the EMPTY array verbatim) + set_collapsed:{folder}:
+//! true LAST (after the await); on_click rides
+//! reset_button_of:{folder} (the SIBLING read is
+//! UNCONDITIONAL — the compare needs it even on the
+//! mismatch) + stop_propagation:{event} + has_attribute:
+//! {target}:live-folder-action (the VERBATIM literal) +
+//! live_folder_handle_event:{event} OR unload_all_tabs:
+//! {folder}:{event} + super_on_click:{event} (the
+//! mismatch branch — stopPropagation NEVER runs there);
+//! connected_callback rides super_connected_callback:
+//! {folder} FIRST + set_pinned:{label}:true (BOTH
+//! UNCONDITIONAL — the guard comes AFTER them) +
+//! initialized:{folder} (the guard read) + (the full
+//! path) set_initialized:{folder}:true + set_active_tabs:
+//! {folder}:[] + clone_raw_icon:true (the DEEP flag
+//! VERBATIM) + append_child:{icon}:{clone} +
+//! set_attribute:{parent}:context:zenFolderActions (the
+//! literals VERBATIM; the ABSENT parent SKIPS the write
+//! — the if-let) + set_rename_finished:{label} (the
+//! ASSIGNMENT — the closure BODY is host-composed, NOT
+//! called) + collapsed:{folder} (the guard read) +
+//! (collapsed) set_attribute:{container}:hidden:true
+//! (the bool true → the «true» coercion, B153). The
+//! label / icon / container reads ride NO leg (their
+//! identities ride the arguments); the receiver / event
+//! carriers are model-level (ZenFolderHandle /
+//! FolderEvent — the B013 precedent); connected_callback
+//! rides the MODULE-PATH import (the name collides with
+//! the spaces flat re-export through the zen-glob). All
+//! four ports — unit (the result null).
+//!
+//! The slice 4 QUIRK class (recorded, NOT fixed):
+//! unload_all_tabs — the noClose LITERAL true with the
+//! inline comment (:262 — /* noClose */ true);
+//! unload_all_active_tabs — the options object
+//! {noClose, alwaysUnload: true, folderToUnload: this}
+//! as the seam arguments (the VERBATIM alwaysUnload
+//! INDEPENDENT of noClose); AFTER the await — the EMPTY
+//! activeTabs array verbatim + collapsed true; on_click
+//! — the IDENTITY guard event.target === this.resetButton
+//! (the STRICT compare; the resetButton read UNCONDITIONAL
+//! — even the mismatch path compares against it); the
+//! match branch — stopPropagation FIRST, then the
+//! «live-folder-action» attribute branch (VERBATIM
+//! literal: match → lazy.ZenLiveFoldersManager.handleEvent;
+//! else → this.unloadAllTabs — the Q1104 sibling) +
+//! return (the super NEVER runs there); the mismatch
+//! branch — super.on_click (the stopPropagation NEVER
+//! runs); connected_callback — the super + the pinned
+//! write BOTH UNCONDITIONAL (the #initialized guard
+//! comes AFTER them — even an already-initialized folder
+//! still runs both); the guard — ALREADY-INITIALIZED →
+//! RETURN (the rest of the effects ZERO); #initialized =
+//! true written BEFORE the rest; _activeTabs = [] (the
+//! EMPTY array); the icon append — cloneNode(true) (the
+//! DEEP flag VERBATIM); the parent context attribute
+//! («context» / «zenFolderActions» literals VERBATIM;
+//! the port models parentElement as Option — the ABSENT
+//! parent SKIPS the write); the onRenameFinished
+//! ASSIGNMENT (the closure BODY — trim || "Folder" +
+//! the «ZenFolderRenamed» CustomEvent {bubbles: true} +
+//! dispatchEvent — is host-composed; here the seam only
+//! ASSIGNS); collapsed → groupContainer setAttribute
+//! ("hidden", true) — the boolean → «true» coercion
+//! (the B153 precedent).
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -207,10 +286,12 @@ use std::rc::Rc;
 
 use serde_json::Value;
 
+use crate::zen::folders::zen_folder::connected_callback;
 use crate::zen::folders::{
     active_groups, add_tabs, all_items, all_items_recursive, child_active_groups, create_subfolder,
-    group, icon, icon_url, is_zen_folder, rename, reset_button, root_most_collapsed_folder,
-    unpack_tabs, FolderElement, FolderGroup, FolderIcon, PinnedSetterDisposition, ZenFolderHandle,
+    group, icon, icon_url, is_zen_folder, on_click, rename, reset_button,
+    root_most_collapsed_folder, unload_all_active_tabs, unload_all_tabs, unpack_tabs,
+    FolderElement, FolderEvent, FolderGroup, FolderIcon, PinnedSetterDisposition, ZenFolderHandle,
     ZenFolderPinned,
 };
 
@@ -1103,6 +1184,320 @@ pub(in crate::host::equivalence) fn wire_zen_folder_root_most_collapsed_folder(
     };
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1104 unloadAllTabs wiring — the forward (:261-263;
+/// ONE leg — unload_all_active_tabs:{folder}:{event}:true
+/// (the noClose LITERAL true rides the forward — the
+/// inline comment :262); the receiver / event carriers
+/// are model-level (ZenFolderHandle / FolderEvent — the
+/// B013 precedent); the result null).
+pub(in crate::host::equivalence) fn wire_zen_folder_unload_all_tabs(spec: &TraceSpec) -> Verdict {
+    let folder_identity = f_u64(&spec.call, "folder_identity");
+    let event_identity = f_u64(&spec.call, "event_identity");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    unload_all_tabs(
+        ZenFolderHandle {
+            identity: folder_identity,
+        },
+        FolderEvent {
+            identity: event_identity,
+        },
+        {
+            let l = legs.clone();
+            move |folder: ZenFolderHandle, event: FolderEvent, no_close: bool| {
+                l.borrow_mut().push(format!(
+                    "unload_all_active_tabs:{}:{}:{}",
+                    folder.identity, event.identity, no_close
+                ));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1105 unloadAllActiveTabs wiring — the unload
+/// worker (:265-273; the leg close_tab_shortcut:{event}:
+/// {tabs}:{no_close}:true:{folder} — the options object
+/// as the seam arguments (the noClose PARAM + the
+/// VERBATIM alwaysUnload true + the folderToUnload
+/// handle; the tabs comma-joined, the [] empty form);
+/// then set_active_tabs:{folder}:[] (the EMPTY array
+/// verbatim) + set_collapsed:{folder}:true LAST (after
+/// the await); the result null).
+pub(in crate::host::equivalence) fn wire_zen_folder_unload_all_active_tabs(
+    spec: &TraceSpec,
+) -> Verdict {
+    let folder_identity = f_u64(&spec.call, "folder_identity");
+    let event_identity = f_u64(&spec.call, "event_identity");
+    let no_close = f_bool(&spec.call, "no_close");
+    let tabs = f_u64_vec(&spec.call, "tabs");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    unload_all_active_tabs(
+        ZenFolderHandle {
+            identity: folder_identity,
+        },
+        FolderEvent {
+            identity: event_identity,
+        },
+        no_close,
+        move |_folder: ZenFolderHandle| tabs,
+        {
+            let l = legs.clone();
+            move |event: FolderEvent,
+                  items: Vec<u64>,
+                  no_close_arg: bool,
+                  always_unload: bool,
+                  folder: ZenFolderHandle| {
+                let list = if items.is_empty() {
+                    "[]".to_string()
+                } else {
+                    items
+                        .iter()
+                        .map(|identity| identity.to_string())
+                        .collect::<Vec<String>>()
+                        .join(",")
+                };
+                l.borrow_mut().push(format!(
+                    "close_tab_shortcut:{}:{}:{}:{}:{}",
+                    event.identity, list, no_close_arg, always_unload, folder.identity
+                ));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |folder: ZenFolderHandle, items: Vec<u64>| {
+                let list = if items.is_empty() {
+                    "[]".to_string()
+                } else {
+                    items
+                        .iter()
+                        .map(|identity| identity.to_string())
+                        .collect::<Vec<String>>()
+                        .join(",")
+                };
+                l.borrow_mut()
+                    .push(format!("set_active_tabs:{}:{}", folder.identity, list));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |folder: ZenFolderHandle, value: bool| {
+                l.borrow_mut()
+                    .push(format!("set_collapsed:{}:{}", folder.identity, value));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1106 on_click wiring — the click dispatcher
+/// (:275-287; the leg reset_button_of:{folder} — the
+/// SIBLING read UNCONDITIONAL (the compare needs it even
+/// on the mismatch); the match branch: stop_propagation:
+/// {event} FIRST + has_attribute:{target}:live-folder-
+/// action (the VERBATIM literal) +
+/// live_folder_handle_event:{event} OR unload_all_tabs:
+/// {folder}:{event} + return; the mismatch branch:
+/// super_on_click:{event} — the stopPropagation NEVER
+/// runs there; the result null).
+pub(in crate::host::equivalence) fn wire_zen_folder_on_click(spec: &TraceSpec) -> Verdict {
+    let folder_identity = f_u64(&spec.call, "folder_identity");
+    let event_identity = f_u64(&spec.call, "event_identity");
+    let event_target = f_u64(&spec.call, "event_target");
+    let reset_button_answer = f_u64(&spec.call, "reset_button_answer");
+    let live_action_answer = f_bool(&spec.call, "live_action_answer");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    on_click(
+        ZenFolderHandle {
+            identity: folder_identity,
+        },
+        FolderEvent {
+            identity: event_identity,
+        },
+        event_target,
+        {
+            let l = legs.clone();
+            move |_folder: ZenFolderHandle| {
+                l.borrow_mut()
+                    .push(format!("reset_button_of:{}", folder_identity));
+                reset_button_answer
+            }
+        },
+        {
+            let l = legs.clone();
+            move |event: FolderEvent| {
+                l.borrow_mut()
+                    .push(format!("stop_propagation:{}", event.identity));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |target: u64, literal: &str| {
+                l.borrow_mut()
+                    .push(format!("has_attribute:{}:{}", target, literal));
+                live_action_answer
+            }
+        },
+        {
+            let l = legs.clone();
+            move |event: FolderEvent| {
+                l.borrow_mut()
+                    .push(format!("live_folder_handle_event:{}", event.identity));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |folder: ZenFolderHandle, event: FolderEvent| {
+                l.borrow_mut().push(format!(
+                    "unload_all_tabs:{}:{}",
+                    folder.identity, event.identity
+                ));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |event: FolderEvent| {
+                l.borrow_mut()
+                    .push(format!("super_on_click:{}", event.identity));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1087 connectedCallback wiring — the lifecycle
+/// hook (:69-92; the legs super_connected_callback:
+/// {folder} FIRST + set_pinned:{label}:true (BOTH
+/// UNCONDITIONAL — the guard comes AFTER them) +
+/// initialized:{folder} (the guard read); the FULL path:
+/// set_initialized:{folder}:true + set_active_tabs:
+/// {folder}:[] + clone_raw_icon:true (the DEEP flag
+/// VERBATIM) + append_child:{icon}:{clone} +
+/// set_attribute:{parent}:context:zenFolderActions (the
+/// literals VERBATIM; the ABSENT parent SKIPS the write
+/// — the if-let) + set_rename_finished:{label} (the
+/// ASSIGNMENT — the closure BODY is host-composed) +
+/// collapsed:{folder} (the guard read) + (collapsed)
+/// set_attribute:{container}:hidden:true (the bool →
+/// «true» coercion, B153); the label / icon / container
+/// reads ride NO leg (their identities ride the
+/// arguments); the result null).
+pub(in crate::host::equivalence) fn wire_zen_folder_connected_callback(
+    spec: &TraceSpec,
+) -> Verdict {
+    let folder = f_u64(&spec.call, "folder_identity");
+    let label = f_u64(&spec.call, "label_identity");
+    let initialized_answer = f_bool(&spec.call, "initialized_answer");
+    let collapsed_answer = f_bool(&spec.call, "collapsed_answer");
+    let icon_identity = f_u64(&spec.call, "icon_identity");
+    let raw_icon_clone = f_u64(&spec.call, "raw_icon_clone");
+    let parent_answer = f_opt_u64(&spec.call, "parent_answer");
+    let group_container = f_u64(&spec.call, "group_container_identity");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    connected_callback(
+        folder,
+        {
+            let l = legs.clone();
+            move |identity: u64| {
+                l.borrow_mut()
+                    .push(format!("super_connected_callback:{}", identity));
+            }
+        },
+        move |_identity: u64| label,
+        {
+            let l = legs.clone();
+            move |label_identity: u64, value: bool| {
+                l.borrow_mut()
+                    .push(format!("set_pinned:{}:{}", label_identity, value));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |identity: u64| {
+                l.borrow_mut().push(format!("initialized:{}", identity));
+                initialized_answer
+            }
+        },
+        {
+            let l = legs.clone();
+            move |identity: u64, value: bool| {
+                l.borrow_mut()
+                    .push(format!("set_initialized:{}:{}", identity, value));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |identity: u64, items: Vec<u64>| {
+                let list = if items.is_empty() {
+                    "[]".to_string()
+                } else {
+                    items
+                        .iter()
+                        .map(|item| item.to_string())
+                        .collect::<Vec<String>>()
+                        .join(",")
+                };
+                l.borrow_mut()
+                    .push(format!("set_active_tabs:{}:{}", identity, list));
+            }
+        },
+        move |_identity: u64| icon_identity,
+        {
+            let l = legs.clone();
+            move |deep: bool| {
+                l.borrow_mut().push(format!("clone_raw_icon:{}", deep));
+                raw_icon_clone
+            }
+        },
+        {
+            let l = legs.clone();
+            move |icon: u64, clone: u64| {
+                l.borrow_mut()
+                    .push(format!("append_child:{}:{}", icon, clone));
+            }
+        },
+        move |_label_identity: u64| parent_answer,
+        {
+            let l = legs.clone();
+            move |handle: u64, attr: &str, value: &str| {
+                l.borrow_mut()
+                    .push(format!("set_attribute:{}:{}:{}", handle, attr, value));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |label_identity: u64| {
+                l.borrow_mut()
+                    .push(format!("set_rename_finished:{}", label_identity));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |identity: u64| {
+                l.borrow_mut().push(format!("collapsed:{}", identity));
+                collapsed_answer
+            }
+        },
+        move |_identity: u64| group_container,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

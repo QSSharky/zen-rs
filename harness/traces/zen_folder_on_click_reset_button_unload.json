@@ -1,0 +1,23 @@
+{
+ "scenario": "zen_folder_on_click_reset_button_unload",
+ "port": "zen_folder_on_click",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:275-287 (Q1106 — on_click: the identity guard + the match branch). The Rust port src/zen/folders/zen_folder.rs:599. Cell: the target (99) === the resetButton (99) + the attribute ABSENT — the unloadAllTabs sibling arm (the Q1104 via the seam).",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "event_identity": 501,
+  "event_target": 99,
+  "reset_button_answer": 99,
+  "live_action_answer": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "reset_button_of:9",
+   "stop_propagation:501",
+   "has_attribute:99:live-folder-action",
+   "unload_all_tabs:9:501"
+  ]
+ }
+}
