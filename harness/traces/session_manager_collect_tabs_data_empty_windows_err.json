@@ -1,0 +1,30 @@
+{
+ "scenario": "session_manager_collect_tabs_data_empty_windows_err",
+ "port": "session_manager_collect_tabs_data",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:840-848 (Q2089 -- #collectTabsData: the tabs leg assigns FIRST; the empty-windows throw; only the FIRST window feeds the four fields). Rust port sessionstore/zen_session_manager.rs collect_tabs_data (:656). Cell: session_manager_collect_tabs_data_empty_windows_err -- the empty windows array: firstWindow undefined -> the :844 read THROWS (the Err leg) -- AFTER the tabs assignment (the partial write, the T2/T2b probes): tabs stay the (empty) collection, the four fields keep their PREVIOUS sentinel values.",
+ "facts": {},
+ "call": {
+  "sidebar": {
+   "tabs": [],
+   "folders": 999,
+   "split_view_data": 998,
+   "groups": 997,
+   "spaces": 996
+  },
+  "state_windows": []
+ },
+ "expected": {
+  "result": {
+   "err": true,
+   "sidebar": {
+    "tabs": [],
+    "folders": 999,
+    "split_view_data": 998,
+    "groups": 997,
+    "spaces": 996
+   }
+  },
+  "legs": []
+ }
+}

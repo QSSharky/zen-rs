@@ -1,0 +1,44 @@
+{
+ "scenario": "session_manager_collect_used_tabs_from_windows_both_blank_active",
+ "port": "session_manager_collect_used_tabs_from_windows",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:814-831 (Q2088 -- #collectUsedTabsFromWindows: the Map key order; the falsy-tabs leg; the missing-element leg; the replacement keeps the first-insertion position). Rust port sessionstore/zen_session_manager.rs collect_used_tabs_from_windows (:579). Cell: session_manager_collect_used_tabs_from_windows_both_blank_active -- equal BLANKNESS (both stand-ins) -> the candidate's active flag decides: the active copy replaces (the edge_both_blank_active_leg pin).",
+ "facts": {},
+ "call": {
+  "state_windows": [
+   {
+    "tabs": [
+     {
+      "zen_sync_id": "id1",
+      "url": "about:blank",
+      "is_empty": false,
+      "group_id": false,
+      "split_view_id": false,
+      "active": false
+     },
+     {
+      "zen_sync_id": "id1",
+      "url": "about:home",
+      "is_empty": false,
+      "group_id": false,
+      "split_view_id": false,
+      "active": true
+     }
+    ],
+    "folders": null,
+    "split_view_data": null,
+    "groups": null,
+    "spaces": null
+   }
+  ]
+ },
+ "expected": {
+  "result": [
+   {
+    "zen_sync_id": "id1",
+    "url": "about:home"
+   }
+  ],
+  "legs": []
+ }
+}

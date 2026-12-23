@@ -1,0 +1,36 @@
+{
+ "scenario": "session_manager_collect_used_tabs_from_windows_empty_string_key",
+ "port": "session_manager_collect_used_tabs_from_windows",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:814-831 (Q2088 -- #collectUsedTabsFromWindows: the Map key order; the falsy-tabs leg; the missing-element leg; the replacement keeps the first-insertion position). Rust port sessionstore/zen_session_manager.rs collect_used_tabs_from_windows (:579). Cell: session_manager_collect_used_tabs_from_windows_empty_string_key -- the empty-string id: a DISTINCT Map key from undefined (SameValueZero); the parts truthiness is false (mk_tab convention) -> the real url collects it under the \"\" key.",
+ "facts": {},
+ "call": {
+  "state_windows": [
+   {
+    "tabs": [
+     {
+      "zen_sync_id": "",
+      "url": "https://e.com/",
+      "is_empty": false,
+      "group_id": false,
+      "split_view_id": false,
+      "active": false
+     }
+    ],
+    "folders": null,
+    "split_view_data": null,
+    "groups": null,
+    "spaces": null
+   }
+  ]
+ },
+ "expected": {
+  "result": [
+   {
+    "zen_sync_id": "",
+    "url": "https://e.com/"
+   }
+  ],
+  "legs": []
+ }
+}

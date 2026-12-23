@@ -828,11 +828,20 @@ fn recorded_traces_all_match() {
     // restore-decision pair (the build-id branch DOMINATES with the
     // log + pref-write legs; the crash conjunction short-circuit).
     // Every scenario MATCHES the pinned observable.
+    // INTEGRATION-155: the restore-flow + save/collect slice 3 x42
+    // oracle legs — the ZenSessionManager.sys.mjs restore-flow +
+    // save/collect sextet (onRestoringClosedWindow + filterUnpinnedTabs
+    // + isWindowSaveable + collectUsedTabsFromWindows + collectTabsData
+    // + getSidebarData) — the guard-reads-SROP-FIRST order with the
+    // log-before-filter sequence, the ?. groups hop, the Map-order
+    // collect dedup (SameValueZero keys, first-insertion position) and
+    // the partial-write envelope (the tabs assignment lands BEFORE the
+    // firstWindow throw). Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3305,
-        "the recorded slice covers three thousand three hundred five scenarios"
+        3347,
+        "the recorded slice covers three thousand three hundred forty-seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -855,7 +864,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3305; divergence 0; unsupported 0; total 3305"),
+        report.contains("summary: match 3347; divergence 0; unsupported 0; total 3347"),
         "the summary counts: {report}"
     );
     for spec in &specs {

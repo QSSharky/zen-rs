@@ -1,0 +1,68 @@
+{
+ "scenario": "session_manager_collect_tabs_data_composition_dedup",
+ "port": "session_manager_collect_tabs_data",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:840-848 (Q2089 -- #collectTabsData: the tabs leg assigns FIRST; the empty-windows throw; only the FIRST window feeds the four fields). Rust port sessionstore/zen_session_manager.rs collect_tabs_data (:656). Cell: session_manager_collect_tabs_data_composition_dedup -- the composition: the tabs leg dedups cross-window by sync id -- the non-blank candidate replaces the blank one (the behavioral_composition_dedup pin).",
+ "facts": {},
+ "call": {
+  "sidebar": {
+   "tabs": [],
+   "folders": 999,
+   "split_view_data": 998,
+   "groups": 997,
+   "spaces": 996
+  },
+  "state_windows": [
+   {
+    "tabs": [
+     {
+      "zen_sync_id": "id1",
+      "url": "about:blank",
+      "is_empty": false,
+      "group_id": false,
+      "split_view_id": false,
+      "active": false
+     }
+    ],
+    "folders": null,
+    "split_view_data": null,
+    "groups": null,
+    "spaces": null
+   },
+   {
+    "tabs": [
+     {
+      "zen_sync_id": "id1",
+      "url": "https://e.com/",
+      "is_empty": false,
+      "group_id": false,
+      "split_view_id": false,
+      "active": false
+     }
+    ],
+    "folders": null,
+    "split_view_data": null,
+    "groups": null,
+    "spaces": null
+   }
+  ]
+ },
+ "expected": {
+  "result": {
+   "err": false,
+   "sidebar": {
+    "tabs": [
+     {
+      "zen_sync_id": "id1",
+      "url": "https://e.com/"
+     }
+    ],
+    "folders": null,
+    "split_view_data": null,
+    "groups": null,
+    "spaces": null
+   }
+  },
+  "legs": []
+ }
+}

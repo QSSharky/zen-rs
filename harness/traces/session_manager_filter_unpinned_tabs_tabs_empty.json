@@ -1,0 +1,29 @@
+{
+ "scenario": "session_manager_filter_unpinned_tabs_tabs_empty",
+ "port": "session_manager_filter_unpinned_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:574-577 (Q2076 -- #filterUnpinnedTabs: the tabs filter NO ?. (the original throws on undefined -- both call sites guarantee presence), the groups filter the ?. hop). Rust port sessionstore/zen_session_manager.rs filter_unpinned_tabs (:473). Cell: session_manager_filter_unpinned_tabs_tabs_empty -- empty tabs: the filter of [] is []; the groups still filter (the tabs leg has NO ?. -- but [] is a valid array).",
+ "facts": {},
+ "call": {
+  "win_data": {
+   "tabs": [],
+   "groups": [
+    {
+     "pinned": true
+    },
+    {
+     "pinned": false
+    }
+   ]
+  }
+ },
+ "expected": {
+  "result": {
+   "tabs": [],
+   "groups": [
+    true
+   ]
+  },
+  "legs": []
+ }
+}

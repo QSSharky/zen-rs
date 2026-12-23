@@ -332,9 +332,12 @@ use wirings::{
     wire_selector_ops_show_highlight, wire_selector_ops_show_hover_div,
     wire_selector_ops_show_selector_component, wire_selector_ops_update_highlight,
     wire_selector_ops_update_path_text_field, wire_session_manager_backup_folder_path,
+    wire_session_manager_collect_tabs_data, wire_session_manager_collect_used_tabs_from_windows,
     wire_session_manager_data, wire_session_manager_data_without_cloning,
-    wire_session_manager_debounce_regeneration, wire_session_manager_is_better_tab_data,
-    wire_session_manager_is_blank_tab_data, wire_session_manager_log,
+    wire_session_manager_debounce_regeneration, wire_session_manager_filter_unpinned_tabs,
+    wire_session_manager_get_sidebar_data, wire_session_manager_is_better_tab_data,
+    wire_session_manager_is_blank_tab_data, wire_session_manager_is_window_saveable,
+    wire_session_manager_log, wire_session_manager_on_restoring_closed_window,
     wire_session_manager_should_collect_tab, wire_session_manager_should_restore_from_crash,
     wire_session_manager_should_restore_only_pinned, wire_session_manager_sidebar,
     wire_session_manager_sidebar_without_cloning, wire_session_manager_store_file_path,
@@ -1490,6 +1493,16 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "session_manager_should_restore_from_crash" => {
             wire_session_manager_should_restore_from_crash(spec)
         }
+        "session_manager_on_restoring_closed_window" => {
+            wire_session_manager_on_restoring_closed_window(spec)
+        }
+        "session_manager_filter_unpinned_tabs" => wire_session_manager_filter_unpinned_tabs(spec),
+        "session_manager_is_window_saveable" => wire_session_manager_is_window_saveable(spec),
+        "session_manager_collect_used_tabs_from_windows" => {
+            wire_session_manager_collect_used_tabs_from_windows(spec)
+        }
+        "session_manager_collect_tabs_data" => wire_session_manager_collect_tabs_data(spec),
+        "session_manager_get_sidebar_data" => wire_session_manager_get_sidebar_data(spec),
         "window_sync_add_sync_handler" => wire_window_sync_add_sync_handler(spec),
         "window_sync_browser_windows_list" => wire_window_sync_browser_windows_list(spec),
         "window_sync_delegate_generic_sync_event" => {

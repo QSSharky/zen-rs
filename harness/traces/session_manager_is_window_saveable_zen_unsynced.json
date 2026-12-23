@@ -1,0 +1,17 @@
+{
+ "scenario": "session_manager_is_window_saveable_zen_unsynced",
+ "port": "session_manager_is_window_saveable",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:585-592 (Q2077 -- #isWindowSaveable: the four legs AND left-to-right; !!spaces?.length). Rust port sessionstore/zen_session_manager.rs is_window_saveable (:515). Cell: session_manager_is_window_saveable_zen_unsynced -- isZenUnsynced true -- the third leg (:589; the still-starting or tearing-down window).",
+ "facts": {},
+ "call": {
+  "is_popup": false,
+  "is_taskbar_tab": false,
+  "is_zen_unsynced": true,
+  "spaces_len": 1
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

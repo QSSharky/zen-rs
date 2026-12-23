@@ -1,0 +1,42 @@
+{
+ "scenario": "session_manager_filter_unpinned_tabs_mixed",
+ "port": "session_manager_filter_unpinned_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:574-577 (Q2076 -- #filterUnpinnedTabs: the tabs filter NO ?. (the original throws on undefined -- both call sites guarantee presence), the groups filter the ?. hop). Rust port sessionstore/zen_session_manager.rs filter_unpinned_tabs (:473). Cell: session_manager_filter_unpinned_tabs_mixed -- the stable-order filter (the ocw:mixed-tabs probe): the unpinned tab and group drop, the order of the rest survives.",
+ "facts": {},
+ "call": {
+  "win_data": {
+   "tabs": [
+    {
+     "pinned": true
+    },
+    {
+     "pinned": false
+    },
+    {
+     "pinned": true
+    }
+   ],
+   "groups": [
+    {
+     "pinned": true
+    },
+    {
+     "pinned": false
+    }
+   ]
+  }
+ },
+ "expected": {
+  "result": {
+   "tabs": [
+    true,
+    true
+   ],
+   "groups": [
+    true
+   ]
+  },
+  "legs": []
+ }
+}

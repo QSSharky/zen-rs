@@ -1,0 +1,60 @@
+{
+ "scenario": "session_manager_collect_used_tabs_from_windows_insertion_order",
+ "port": "session_manager_collect_used_tabs_from_windows",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:814-831 (Q2088 -- #collectUsedTabsFromWindows: the Map key order; the falsy-tabs leg; the missing-element leg; the replacement keeps the first-insertion position). Rust port sessionstore/zen_session_manager.rs collect_used_tabs_from_windows (:579). Cell: session_manager_collect_used_tabs_from_windows_insertion_order -- the Map value order = the first-insertion order (the C7 probe: the replacement would KEEP the position -- here no replacement happens).",
+ "facts": {},
+ "call": {
+  "state_windows": [
+   {
+    "tabs": [
+     {
+      "zen_sync_id": "a",
+      "url": "https://e1",
+      "is_empty": false,
+      "group_id": false,
+      "split_view_id": false,
+      "active": false
+     },
+     {
+      "zen_sync_id": "b",
+      "url": "https://e2",
+      "is_empty": false,
+      "group_id": false,
+      "split_view_id": false,
+      "active": false
+     },
+     {
+      "zen_sync_id": "c",
+      "url": "https://e3",
+      "is_empty": false,
+      "group_id": false,
+      "split_view_id": false,
+      "active": false
+     }
+    ],
+    "folders": null,
+    "split_view_data": null,
+    "groups": null,
+    "spaces": null
+   }
+  ]
+ },
+ "expected": {
+  "result": [
+   {
+    "zen_sync_id": "a",
+    "url": "https://e1"
+   },
+   {
+    "zen_sync_id": "b",
+    "url": "https://e2"
+   },
+   {
+    "zen_sync_id": "c",
+    "url": "https://e3"
+   }
+  ],
+  "legs": []
+ }
+}

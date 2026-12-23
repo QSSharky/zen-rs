@@ -1,0 +1,14 @@
+{
+ "scenario": "session_manager_collect_used_tabs_from_windows_empty_windows",
+ "port": "session_manager_collect_used_tabs_from_windows",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:814-831 (Q2088 -- #collectUsedTabsFromWindows: the Map key order; the falsy-tabs leg; the missing-element leg; the replacement keeps the first-insertion position). Rust port sessionstore/zen_session_manager.rs collect_used_tabs_from_windows (:579). Cell: session_manager_collect_used_tabs_from_windows_empty_windows -- the empty windows array iterates nothing -- the empty list.",
+ "facts": {},
+ "call": {
+  "state_windows": []
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

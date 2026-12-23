@@ -1,0 +1,72 @@
+{
+ "scenario": "session_manager_collect_tabs_data_first_window_only",
+ "port": "session_manager_collect_tabs_data",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:840-848 (Q2089 -- #collectTabsData: the tabs leg assigns FIRST; the empty-windows throw; only the FIRST window feeds the four fields). Rust port sessionstore/zen_session_manager.rs collect_tabs_data (:656). Cell: session_manager_collect_tabs_data_first_window_only -- only the FIRST window feeds the four fields (the T5 probe): 11/22/33/44 ride out, NOT 55/66/77/88; the tabs leg spans BOTH windows.",
+ "facts": {},
+ "call": {
+  "sidebar": {
+   "tabs": [],
+   "folders": 999,
+   "split_view_data": 998,
+   "groups": 997,
+   "spaces": 996
+  },
+  "state_windows": [
+   {
+    "tabs": [
+     {
+      "zen_sync_id": "a",
+      "url": "https://e1",
+      "is_empty": false,
+      "group_id": false,
+      "split_view_id": false,
+      "active": false
+     }
+    ],
+    "folders": 11,
+    "split_view_data": 22,
+    "groups": 33,
+    "spaces": 44
+   },
+   {
+    "tabs": [
+     {
+      "zen_sync_id": "b",
+      "url": "https://e2",
+      "is_empty": false,
+      "group_id": false,
+      "split_view_id": false,
+      "active": false
+     }
+    ],
+    "folders": 55,
+    "split_view_data": 66,
+    "groups": 77,
+    "spaces": 88
+   }
+  ]
+ },
+ "expected": {
+  "result": {
+   "err": false,
+   "sidebar": {
+    "tabs": [
+     {
+      "zen_sync_id": "a",
+      "url": "https://e1"
+     },
+     {
+      "zen_sync_id": "b",
+      "url": "https://e2"
+     }
+    ],
+    "folders": 11,
+    "split_view_data": 22,
+    "groups": 33,
+    "spaces": 44
+   }
+  },
+  "legs": []
+ }
+}

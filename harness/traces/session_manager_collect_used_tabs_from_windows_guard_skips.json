@@ -1,0 +1,31 @@
+{
+ "scenario": "session_manager_collect_used_tabs_from_windows_guard_skips",
+ "port": "session_manager_collect_used_tabs_from_windows",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:814-831 (Q2088 -- #collectUsedTabsFromWindows: the Map key order; the falsy-tabs leg; the missing-element leg; the replacement keeps the first-insertion position). Rust port sessionstore/zen_session_manager.rs collect_used_tabs_from_windows (:579). Cell: session_manager_collect_used_tabs_from_windows_guard_skips -- the guard (zenIsEmpty && !groupId) PRECEDES gh-12152 -- an empty tab without a group is skipped EVEN with a real url and a sync id.",
+ "facts": {},
+ "call": {
+  "state_windows": [
+   {
+    "tabs": [
+     {
+      "zen_sync_id": "id1",
+      "url": "https://e.com/",
+      "is_empty": true,
+      "group_id": false,
+      "split_view_id": false,
+      "active": false
+     }
+    ],
+    "folders": null,
+    "split_view_data": null,
+    "groups": null,
+    "spaces": null
+   }
+  ]
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "scenario": "session_manager_get_sidebar_data_zero",
+ "port": "session_manager_get_sidebar_data",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:642-644 (Q2079 -- getSidebarData: PURE DELEGATION to #sidebarWithoutCloning; the queue port-location sync/model.rs:1095 is the canonical-name-match artifact -- the wire rides the sidebar_without_cloning port, the b153 delegation convention). Cell: session_manager_get_sidebar_data_zero -- the zero tag -- the identity carrier passes through the delegation untouched (the as-is contract).",
+ "facts": {},
+ "call": {
+  "identity": 0
+ },
+ "expected": {
+  "result": 0,
+  "legs": []
+ }
+}

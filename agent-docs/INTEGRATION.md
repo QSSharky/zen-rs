@@ -10620,6 +10620,79 @@ canonical-name-match-артефакт; wire слайса
 бинов НЕТ — опора на b328/b353-контракты и
 делегационный пин. Слайс 3 — по скаут-
 плану батча.
+(батч INTEGRATION-155; слайс 3
+«restore-flow + save/collect» — ZenSessionManager
+от 2026-12-24): финал семьи.
+
+ШЕСТЬ портов (onRestoringClosedWindow Q2075 /
+filterUnpinnedTabs Q2076 / isWindowSaveable Q2077 /
+collectUsedTabsFromWindows Q2088 / collectTabsData Q2089 /
+getSidebarData Q2079 — ядро zen_session_manager.rs; JS
+:560-567, :574-577, :585-592, :814-831, :840-848,
+:642-644; 42 ячейки трасс). В семье 19 DONE-строк —
+слайс 3 из 3; СЕМЬЯ ЗАКРЫТА (19/19: слайс 1 — b153, 8
+портов; слайс 2 — b154, 5 портов; слайс 3 — b155, 6
+портов). Witness-бины на диске: isWindowSaveable 8 /
+collectUsedTabsFromWindows 15 / collectTabsData 9 тестов
+(конвенция mk_tab: parts.zen_sync_id = truthiness сырого
+id — пустая строка falsy, отдельный Map-ключ); у
+Q2075/Q2076/Q2079 бинов НЕТ — опора на b328
+probe-контракты (47/47, пробы ocw:*) и делегационный пин
+(Q2079 едет на Q2072 as-is — конвенция b153; порт-локация
+в очереди sync/model.rs:1095 — canonical-name-match-
+артефакт, записан, НЕ тронут).
+
+Форма ног слайса 3: OCW — log-шов «log:{message}»
+(сообщение :564 VERBATIM; фильтр Q2076 — in-module вызов,
+B348); FUT — БЕЗ НОГ (чистая мутация, наблюдаемое =
+post-state); saveable — БЕЗ НОГ (чистое чтение четырёх ног
+AND); collect — БЕЗ НОГ (решения ТРИО intra-module-
+композиция); ctd — БЕЗ НОГ (конверт {err, sidebar} несёт
+partial-write). Кодировки: OCW/FUT — post-state (pinned-
+флаги tabs/groups; win_data=null — result null;
+undefined-tabs-нога — пустой vec host-side); collect —
+список collected-табов (zen_sync_id + url; сырой id —
+Map-ключ: "" отдельный ключ по SameValueZero); ctd —
+конверт. ДОМИНАНТЫ слайса: guard читает SROP ПЕРВЫМ, затем
+длину tabs; log ПЕРЕД фильтром; порядок Map = первая-
+вставка (замена держит позицию — C7); undefined-коллизия со
+всеми undefined (C9); четыре поля — только ПЕРВОЕ окно
+(T5). Квирки (записаны, НЕ починены): tabs-фильтр Q2076
+БЕЗ «?.» (оригинал бросает на undefined — call-site'ы
+гарантируют presence). ДИВЕРГЕНЦИЙ — НЕТ.
+
+Wire — тот же семейный файл wirings/session_manager.rs
+(family-append слайсов 1-2): +6 wire-имён, восемь хелперов
+(f_win_data / f_collected_tab / f_state_window /
+f_state_windows / f_sidebar_prev + энкодеры win_state_json /
+collected_json / sidebar_json — все новые уникальные);
+очередь +14 имён (md5 ae61e60f -> 6c6988d9; numstat 53/39);
+run_spec 1264 -> 1270 (+6 dispatch-арм); реестр 963 -> 969
+named-арм; Inventory Rust=3057 -> 3071 (occ 3624 -> 3638);
+метки очереди стоят — DONE 1469 и NOT_STARTED 1364; cp —
+115.14% -> 115.67% (3071/2655). Целевой харнес — 3347/3347
+(2/2 харнес-теста). Прогон полный: 11970 совпадений,
+0 провалов; дельта пула (1431 Running / 1435 result) к b154
+НУЛЕВАЯ — 42 новых файла суть СЦЕНАРИИ; свидетели — бины
+слайса 3 (32 теста: 8 + 15 + 9; 32/32); двойной пин —
+python-реплика JS-семантики против НЕЗАВИСИМОЙ бин-таблицы
+(38 пинов: saveable 10 + collect 14 + ctd 6 + b328-ocw/fut
+8) — все пины ok.
+Итог: ШЕСТЬ портов в ячейках; семья ZenSessionManager
+ЗАКРЫТА — 19/19 (слайс 1 — b153, 8 портов; слайс 2 — b154,
+5 портов; слайс 3 — b155, 6 портов).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-156: семья
+ZenPinnedTabManager.mjs — 19 DONE-портов (Q2988
+addPinnedTabListener ... Q3032 onTabLabelChanged; JS-
+оригинал 1203 строки; Rust-ядро — ЧЕТЫРЕ файла src/zen/
+tabs/: pinned_tab_manager 226 / pinned_tab_handlers 184 /
+pinned_tab_events 278 / pinned_tab_listener 20 строк).
+Event-handler семья (pinned-tabs: обработчики иконки/метки/
+смены location вкладки, reset-pin кнопка, essentials-
+полоса, dragover-классы); witness-бинов НЕТ — опора на
+реплику трасс и probe-контракты; кандидат уже назван
+альтернативой в b153/b154. Слайс 1 — по скаут-плану батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

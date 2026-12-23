@@ -307,10 +307,13 @@ pub(super) use selector_ops::{
     wire_selector_ops_update_highlight, wire_selector_ops_update_path_text_field,
 };
 pub(super) use session_manager::{
-    wire_session_manager_backup_folder_path, wire_session_manager_data,
+    wire_session_manager_backup_folder_path, wire_session_manager_collect_tabs_data,
+    wire_session_manager_collect_used_tabs_from_windows, wire_session_manager_data,
     wire_session_manager_data_without_cloning, wire_session_manager_debounce_regeneration,
+    wire_session_manager_filter_unpinned_tabs, wire_session_manager_get_sidebar_data,
     wire_session_manager_is_better_tab_data, wire_session_manager_is_blank_tab_data,
-    wire_session_manager_log, wire_session_manager_should_collect_tab,
+    wire_session_manager_is_window_saveable, wire_session_manager_log,
+    wire_session_manager_on_restoring_closed_window, wire_session_manager_should_collect_tab,
     wire_session_manager_should_restore_from_crash,
     wire_session_manager_should_restore_only_pinned, wire_session_manager_sidebar,
     wire_session_manager_sidebar_without_cloning, wire_session_manager_store_file_path,

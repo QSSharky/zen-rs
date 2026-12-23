@@ -1,0 +1,15 @@
+{
+ "scenario": "session_manager_on_restoring_closed_window_undef_win",
+ "port": "session_manager_on_restoring_closed_window",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:560-567 (Q2075 -- onRestoringClosedWindow: the guard reads the SROP flag FIRST, then aWinData?.tabs?.length; on pass the log THEN the filter). Rust port sessionstore/zen_session_manager.rs on_restoring_closed_window (:442). Cell: session_manager_on_restoring_closed_window_undef_win -- aWinData?.tabs?.length on undefined -- the ?. hop answers undefined (falsy) -> skip; the result rides null (the post-state of NOTHING).",
+ "facts": {},
+ "call": {
+  "should_restore_only_pinned": true,
+  "win_data": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

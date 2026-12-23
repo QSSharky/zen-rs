@@ -7954,6 +7954,70 @@ isWindowSaveable / Q2088
 collectUsedTabsFromWindows / Q2089
 collectTabsData + Q2079 getSidebarData —
 делегация к Q2072).
+## Срез 128 (INTEGRATION-155): ZenSessionManager.sys.mjs,
+слайс 3 «restore-flow + save/collect» (ШЕСТЬ портов —
+onRestoringClosedWindow Q2075 / filterUnpinnedTabs
+Q2076 / isWindowSaveable Q2077 /
+collectUsedTabsFromWindows Q2088 / collectTabsData
+Q2089 / getSidebarData Q2079 — ядро zen_session_manager.rs;
+JS :560-567, :574-577, :585-592, :814-831, :840-848,
+:642-644). В семье 19 DONE-строк — слайс 3 из 3;
+СЕМЬЯ ЗАКРЫТА (19/19: слайс 1 — b153, 8 портов; слайс 2 —
+b154, 5 портов; слайс 3 — b155, 6 портов). Witness-бины на
+диске: isWindowSaveable 8 / collectUsedTabsFromWindows 15 /
+collectTabsData 9 тестов (конвенция mk_tab: parts.zen_sync_id
+= truthiness сырого id; пустая строка — отдельный Map-ключ).
+У Q2075/Q2076/Q2079 бинов НЕТ — опора на b328 probe-контракты
+(47/47, пробы ocw:*) и делегационный пин (Q2079 едет на
+Q2072 as-is — конвенция делегирования b153; порт-локация в
+очереди sync/model.rs:1095 — canonical-name-match-артефакт,
+записан, НЕ тронут).
+
+Кодировки слайса 3: наблюдаемое мутаций OCW/FUT едет на
+POST-STATE (pinned-флаги tabs/groups после фильтра; OCW при
+win_data=null — result null; undefined-tabs-нога маппится в
+пустой vec HOST-side — проба ocw:undef-tabs); collect-flow
+едет на списке collected-табов (zen_sync_id + url —
+видимость победителя; сырой zen_sync_id — Map-ключ: None
+undefined-ключ, "" отдельный ключ по SameValueZero); Q2089
+едет на конверте {err, sidebar} (partial-write: присваивание
+tabs ПЕРЕД throw'ом firstWindow — проба T2b). Ноги: OCW —
+log-шов «log:{message}» (сообщение :564 VERBATIM; фильтр —
+in-module вызов, B348); у остальных пяти портов НОГ НЕТ
+(FUT — чистая мутация; saveable — чистое чтение; collect —
+решения ТРИО intra-module-композиция; ctd — конверт несёт
+наблюдаемое; Q2079 — делегация). ДОМИНАНТЫ порядка слайса:
+guard читает SROP-флаг ПЕРВЫМ, затем aWinData?.tabs?.length;
+log ПЕРЕД фильтром; порядок значений Map = порядок
+первой-вставки (замена держит позицию — проба C7);
+undefined-ключ коллидирует со ВСЕМИ другими undefined-
+ключами (SameValueZero — проба C9); только ПЕРВОЕ окно кормит
+четыре поля (T5). Квирки (записаны, НЕ починены): tabs-
+фильтр Q2076 БЕЗ «?.» (оригинал бросает на undefined — оба
+call-site гарантируют presence); пустая строка — отдельный
+Map-ключ от undefined. ДИВЕРГЕНЦИЙ — НЕТ.
+
+Wire — тот же семейный файл wirings/session_manager.rs
+(family-append слайсов 1-2): +6 wire-имён
+(wire_session_manager_*), восемь хелперов (f_win_data /
+f_collected_tab / f_state_window / f_state_windows /
+f_sidebar_prev + энкодеры win_state_json / collected_json /
+sidebar_json — ВСЕ новые уникальные имена); очередь +14 имён
+(md5 ae61e60f -> 6c6988d9; numstat 53/39); run_spec 1264 ->
+1270 (+6 dispatch-арм); реестр 963 -> 969 named-арм;
+Inventory Rust=3057 -> 3071 (уникальный прирост +14; occ
+3624 -> 3638); cp — 115.14% -> 115.67% (3071/2655).
+Целевой харнес — 3347/3347 (2/2 харнес-теста). Прогон
+полный — 11970 совпадений, 0 провалов; дельта пула к b154
+НУЛЕВАЯ (1431 Running / 1435 result-строк) — 42 новых
+файла суть СЦЕНАРИИ. Свидетели — бины слайса 3 (32 теста:
+8 + 15 + 9; 32/32); двойной пин генератора — python-реплика
+JS-семантики против НЕЗАВИСИМОЙ бин-таблицы (38 пинов:
+saveable 10 + collect 14 + ctd 6 + b328-ocw/fut 8) — все
+пины ok.
+
+Слайс подведён — ШЕСТЬ портов в ячейках; семья
+ZenSessionManager ЗАКРЫТА — 19/19 DONE-портов.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9799,6 +9863,28 @@ collectTabsData + Q2079 getSidebarData —
 | session_manager_backup_folder_path_deep | session_manager_backup_folder_path | hand-fixture | match |
 | session_manager_backup_folder_path_empty_dir | session_manager_backup_folder_path | hand-fixture | match |
 | session_manager_backup_folder_path_typical | session_manager_backup_folder_path | hand-fixture | match |
+| session_manager_collect_tabs_data_absent_fields_none | session_manager_collect_tabs_data | hand-fixture | match |
+| session_manager_collect_tabs_data_composition_dedup | session_manager_collect_tabs_data | hand-fixture | match |
+| session_manager_collect_tabs_data_empty_windows_err | session_manager_collect_tabs_data | hand-fixture | match |
+| session_manager_collect_tabs_data_falsy_tabs_first_window | session_manager_collect_tabs_data | hand-fixture | match |
+| session_manager_collect_tabs_data_first_window_only | session_manager_collect_tabs_data | hand-fixture | match |
+| session_manager_collect_tabs_data_full_wiring | session_manager_collect_tabs_data | hand-fixture | match |
+| session_manager_collect_tabs_data_no_carry_over | session_manager_collect_tabs_data | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_both_blank_active | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_cross_window_dedup | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_empty_string_key | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_empty_window_skipped | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_empty_windows | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_falsy_tabs | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_groupid_pass | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_guard_skips | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_insertion_order | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_missing_element | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_replace_blank_by_nonblank | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_sync_id_passes | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_undef_blank_skipped | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_undef_key | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
+| session_manager_collect_used_tabs_from_windows_undef_key_collision | session_manager_collect_used_tabs_from_windows | hand-fixture | match |
 | session_manager_data_clone_constant | session_manager_data | hand-fixture | match |
 | session_manager_data_clone_offset | session_manager_data | hand-fixture | match |
 | session_manager_data_clone_passthrough | session_manager_data | hand-fixture | match |
@@ -9807,6 +9893,13 @@ collectTabsData + Q2079 getSidebarData —
 | session_manager_data_without_cloning_max | session_manager_data_without_cloning | hand-fixture | match |
 | session_manager_data_without_cloning_zero | session_manager_data_without_cloning | hand-fixture | match |
 | session_manager_debounce_regeneration_arm | session_manager_debounce_regeneration | hand-fixture | match |
+| session_manager_filter_unpinned_tabs_all_pinned | session_manager_filter_unpinned_tabs | hand-fixture | match |
+| session_manager_filter_unpinned_tabs_groups_empty | session_manager_filter_unpinned_tabs | hand-fixture | match |
+| session_manager_filter_unpinned_tabs_groups_undef | session_manager_filter_unpinned_tabs | hand-fixture | match |
+| session_manager_filter_unpinned_tabs_mixed | session_manager_filter_unpinned_tabs | hand-fixture | match |
+| session_manager_filter_unpinned_tabs_tabs_empty | session_manager_filter_unpinned_tabs | hand-fixture | match |
+| session_manager_get_sidebar_data_typical | session_manager_get_sidebar_data | hand-fixture | match |
+| session_manager_get_sidebar_data_zero | session_manager_get_sidebar_data | hand-fixture | match |
 | session_manager_is_better_tab_data_both_blank_candidate_active | session_manager_is_better_tab_data | hand-fixture | match |
 | session_manager_is_better_tab_data_both_blank_candidate_inactive | session_manager_is_better_tab_data | hand-fixture | match |
 | session_manager_is_better_tab_data_both_nonblank_candidate_active | session_manager_is_better_tab_data | hand-fixture | match |
@@ -9823,10 +9916,23 @@ collectTabsData + Q2079 getSidebarData —
 | session_manager_is_blank_tab_data_real_url | session_manager_is_blank_tab_data | hand-fixture | match |
 | session_manager_is_blank_tab_data_two_entries_standin | session_manager_is_blank_tab_data | hand-fixture | match |
 | session_manager_is_blank_tab_data_url_missing | session_manager_is_blank_tab_data | hand-fixture | match |
+| session_manager_is_window_saveable_all_false | session_manager_is_window_saveable | hand-fixture | match |
+| session_manager_is_window_saveable_all_flags_none | session_manager_is_window_saveable | hand-fixture | match |
+| session_manager_is_window_saveable_popup | session_manager_is_window_saveable | hand-fixture | match |
+| session_manager_is_window_saveable_spaces_nullish | session_manager_is_window_saveable | hand-fixture | match |
+| session_manager_is_window_saveable_spaces_three | session_manager_is_window_saveable | hand-fixture | match |
+| session_manager_is_window_saveable_spaces_zero | session_manager_is_window_saveable | hand-fixture | match |
+| session_manager_is_window_saveable_taskbar | session_manager_is_window_saveable | hand-fixture | match |
+| session_manager_is_window_saveable_zen_unsynced | session_manager_is_window_saveable | hand-fixture | match |
 | session_manager_log_empty | session_manager_log | hand-fixture | match |
 | session_manager_log_no_join | session_manager_log | hand-fixture | match |
 | session_manager_log_off | session_manager_log | hand-fixture | match |
 | session_manager_log_order | session_manager_log | hand-fixture | match |
+| session_manager_on_restoring_closed_window_empty_tabs | session_manager_on_restoring_closed_window | hand-fixture | match |
+| session_manager_on_restoring_closed_window_guard_off | session_manager_on_restoring_closed_window | hand-fixture | match |
+| session_manager_on_restoring_closed_window_pass_seq | session_manager_on_restoring_closed_window | hand-fixture | match |
+| session_manager_on_restoring_closed_window_undef_tabs | session_manager_on_restoring_closed_window | hand-fixture | match |
+| session_manager_on_restoring_closed_window_undef_win | session_manager_on_restoring_closed_window | hand-fixture | match |
 | session_manager_should_collect_tab_empty_no_group_syncid | session_manager_should_collect_tab | hand-fixture | match |
 | session_manager_should_collect_tab_empty_with_group_blank | session_manager_should_collect_tab | hand-fixture | match |
 | session_manager_should_collect_tab_empty_with_group_syncid | session_manager_should_collect_tab | hand-fixture | match |
@@ -11262,4 +11368,4 @@ collectTabsData + Q2079 getSidebarData —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3305; divergence 0; unsupported 0; total 3305
+summary: match 3347; divergence 0; unsupported 0; total 3347

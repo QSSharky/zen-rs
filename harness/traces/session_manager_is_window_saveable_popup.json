@@ -1,0 +1,17 @@
+{
+ "scenario": "session_manager_is_window_saveable_popup",
+ "port": "session_manager_is_window_saveable",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:585-592 (Q2077 -- #isWindowSaveable: the four legs AND left-to-right; !!spaces?.length). Rust port sessionstore/zen_session_manager.rs is_window_saveable (:515). Cell: session_manager_is_window_saveable_popup -- isPopup true -- the FIRST leg kills the conjunction (:587).",
+ "facts": {},
+ "call": {
+  "is_popup": true,
+  "is_taskbar_tab": false,
+  "is_zen_unsynced": false,
+  "spaces_len": 1
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

@@ -70,16 +70,38 @@
 //! entry_urls mirrors the entries .url fields IN ORDER (the `|| []`
 //! leg is HOST-SIDE); the url None fails every `==` comparison.
 //!
+//! INTEGRATION-155 (slice 3: the restore-flow + save/collect — the
+//! SIX DONE ports Q2075/Q2076/Q2077/Q2088/Q2089/Q2079, 42 trace
+//! cells): the OCW/FUT mutation observables ride the POST-STATE
+//! encoding (the tabs/groups pinned-flags after the filter — the
+//! undefined-tabs leg maps to the empty vec HOST-SIDE, the ocw:
+//! undef-tabs probe); the collect flow rides the collected-tab list
+//! (zen_sync_id + url — the winner visibility); the Q2089
+//! partial-write observability rides the {err, sidebar} envelope
+//! (the tabs assignment lands BEFORE the firstWindow throw — the
+//! T2b probe). The collect-flow tab shape: the RAW zen_sync_id (the
+//! Map key — None the undefined key, "" a DISTINCT key per
+//! SameValueZero) x the flat trio fields; the parts.zen_sync_id
+//! truthiness is the HOST-side extraction (the mk_tab bin convention:
+//! falsy includes the empty string). Q2079 getSidebarData is PURE
+//! DELEGATION to #sidebarWithoutCloning (the body :643 IS the
+//! return — the wire RIDES the Q2072 wiring, the b153 delegation
+//! convention; the queue port-location sync/model.rs:1095 is the
+//! canonical-name-match artifact — recorded, NOT touched).
+//!
 //! The queue layer-5 NOT_STARTED positions stay UNTOUCHED (the
 //! ZenSessionManager.sys.mjs family rows Q2057/Q2058/Q2062-Q2065/
 //! Q2068-Q2070/Q2073/Q2074/Q2078 — later slices of this family).
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::sessionstore::zen_session_manager::{
-    backup_folder_path, data, data_without_cloning, debounce_regeneration, is_better_tab_data,
-    is_blank_tab_data, log, should_collect_tab, should_restore_from_crash,
-    should_restore_only_pinned, sidebar_without_cloning, store_file_path, TabDataParts,
-    ZenSidebarObject, ZenSidebarState,
+    backup_folder_path, collect_tabs_data, collect_used_tabs_from_windows, data,
+    data_without_cloning, debounce_regeneration, filter_unpinned_tabs, is_better_tab_data,
+    is_blank_tab_data, is_window_saveable, log, on_restoring_closed_window, should_collect_tab,
+    should_restore_from_crash, should_restore_only_pinned, sidebar_without_cloning,
+    store_file_path, CollectedTabParts, SidebarDataParts, StateWindowParts, TabDataParts,
+    WindowDataParts, WindowGroupParts, WindowSaveableProbe, WindowTabParts, ZenSidebarObject,
+    ZenSidebarState,
 };
 use serde_json::Value;
 use std::cell::RefCell;
@@ -166,6 +188,162 @@ fn f_tab_data(value: &Value) -> TabDataParts {
         entry_urls,
         zen_is_active_tab: f_bool(value, "zen_is_active_tab"),
     }
+}
+
+/// The WindowDataParts build (the OCW/FUT carrier): the tabs null
+/// rides the HOST-side undefined-tabs mapping to the empty vec (the
+/// ocw:undef-tabs probe — undefined and empty are BOTH falsy behind
+/// the :563 guard); the groups null rides the :576 `?.` hop None leg.
+fn f_win_data(value: &Value) -> WindowDataParts {
+    let tabs = match value.get("tabs") {
+        None | Some(Value::Null) => Vec::new(),
+        Some(Value::Array(arr)) => arr
+            .iter()
+            .map(|tab| WindowTabParts {
+                pinned: f_bool(tab, "pinned"),
+            })
+            .collect(),
+        Some(_) => panic!("the trace carries the window tabs array"),
+    };
+    let groups = match value.get("groups") {
+        None | Some(Value::Null) => None,
+        Some(Value::Array(arr)) => Some(
+            arr.iter()
+                .map(|group| WindowGroupParts {
+                    pinned: f_bool(group, "pinned"),
+                })
+                .collect(),
+        ),
+        Some(_) => panic!("the trace carries the window groups array"),
+    };
+    WindowDataParts { tabs, groups }
+}
+
+/// The CollectedTabParts build (the collect-flow tab — the mk_tab bin
+/// convention): the RAW zen_sync_id is the Map key (None the
+/// undefined key; "" a DISTINCT key per SameValueZero); the
+/// parts.zen_sync_id truthiness is the HOST-side extraction (falsy
+/// includes the empty string); the url rides the single-entry
+/// entry_urls leg (None the missing-url leg).
+fn f_collected_tab(value: &Value) -> CollectedTabParts {
+    let raw = match value.get("zen_sync_id") {
+        None | Some(Value::Null) => None,
+        Some(_) => Some(f_str(value, "zen_sync_id")),
+    };
+    let sync_truthy = raw.as_ref().is_some_and(|sync_id| !sync_id.is_empty());
+    let entry_urls = match value.get("url") {
+        None | Some(Value::Null) => vec![None],
+        Some(_) => vec![Some(f_str(value, "url"))],
+    };
+    CollectedTabParts {
+        zen_sync_id: raw,
+        parts: TabDataParts {
+            zen_is_empty: f_bool(value, "is_empty"),
+            group_id: f_bool(value, "group_id"),
+            zen_sync_id: sync_truthy,
+            split_view_id: f_bool(value, "split_view_id"),
+            entry_urls,
+            zen_is_active_tab: f_bool(value, "active"),
+        },
+    }
+}
+
+/// The StateWindowParts build (the save-flow window): the tabs null
+/// rides the falsy leg (:821 `window.tabs || []` — the empty
+/// iteration); the array elements are Option (the :822
+/// missing-element leg — null elements skip); the four opaque u64
+/// handles are the firstWindow field reads (None the absent-field
+/// leg).
+fn f_state_window(value: &Value) -> StateWindowParts {
+    let tabs = match value.get("tabs") {
+        None | Some(Value::Null) => None,
+        Some(Value::Array(arr)) => Some(
+            arr.iter()
+                .map(|tab| match tab {
+                    Value::Null => None,
+                    other => Some(f_collected_tab(other)),
+                })
+                .collect(),
+        ),
+        Some(_) => panic!("the trace carries the state-window tabs array"),
+    };
+    StateWindowParts {
+        tabs,
+        folders: f_opt_u64(value, "folders"),
+        split_view_data: f_opt_u64(value, "split_view_data"),
+        groups: f_opt_u64(value, "groups"),
+        spaces: f_opt_u64(value, "spaces"),
+    }
+}
+
+fn f_state_windows(value: &Value) -> Vec<StateWindowParts> {
+    value
+        .as_array()
+        .unwrap_or_else(|| panic!("the trace carries the state-windows array"))
+        .iter()
+        .map(f_state_window)
+        .collect()
+}
+
+/// The sidebar previous-state build (the Q2089 written-state carrier
+/// input — the partial-write observability reads the PREVIOUS values
+/// on the Err leg).
+fn f_sidebar_prev(value: &Value) -> SidebarDataParts {
+    SidebarDataParts {
+        tabs: value["tabs"]
+            .as_array()
+            .unwrap_or_else(|| panic!("the trace carries the sidebar tabs array"))
+            .iter()
+            .map(f_collected_tab)
+            .collect(),
+        folders: f_opt_u64(value, "folders"),
+        split_view_data: f_opt_u64(value, "split_view_data"),
+        groups: f_opt_u64(value, "groups"),
+        spaces: f_opt_u64(value, "spaces"),
+    }
+}
+
+// ================================================================
+// the result encoders (the slice-3 observables)
+// ================================================================
+
+/// The OCW/FUT post-state: the tabs/groups pinned-flags AFTER the
+/// filter (the mutation observable — the groups None rides the `?.`
+/// hop).
+fn win_state_json(win: &WindowDataParts) -> Value {
+    let groups = match &win.groups {
+        None => Value::Null,
+        Some(groups) => Value::Array(
+            groups
+                .iter()
+                .map(|group| Value::from(group.pinned))
+                .collect(),
+        ),
+    };
+    serde_json::json!({
+        "tabs": win.tabs.iter().map(|tab| Value::from(tab.pinned)).collect::<Vec<Value>>(),
+        "groups": groups,
+    })
+}
+
+/// The collected-tab encoder: the zen_sync_id + url pair (the winner
+/// visibility — the dedup observables).
+fn collected_json(t: &CollectedTabParts) -> Value {
+    serde_json::json!({
+        "zen_sync_id": t.zen_sync_id.clone(),
+        "url": t.parts.entry_urls.first().and_then(|url| url.as_deref()),
+    })
+}
+
+/// The sidebar post-state encoder (the Q2089 observable).
+fn sidebar_json(sidebar: &SidebarDataParts) -> Value {
+    serde_json::json!({
+        "tabs": sidebar.tabs.iter().map(collected_json).collect::<Vec<Value>>(),
+        "folders": sidebar.folders,
+        "split_view_data": sidebar.split_view_data,
+        "groups": sidebar.groups,
+        "spaces": sidebar.spaces,
+    })
 }
 
 // ================================================================
@@ -454,4 +632,128 @@ pub(in crate::host::equivalence) fn wire_session_manager_should_restore_from_cra
         compare_result(&spec.expected.result, Value::from(answer)),
         compare_legs(spec.expected.legs.as_ref(), &[]),
     ]))
+}
+
+/// The Q2075 onRestoringClosedWindow wiring — the closed-window
+/// restore entry (:560-567): the guard reads the SROP flag FIRST
+/// (host-extracted — the host calls the Q2066 port first, same
+/// order), then the tabs length; on pass: the log seam fires FIRST
+/// (:564 VERBATIM message), THEN the in-module filter (the
+/// ocw:one-pinned-seq order — B348). The log seam rides the
+/// «log:{message}» leg (the window_sync log precedent). The
+/// observable is the POST-STATE (the undefined win_data rides null;
+/// the undefined-tabs leg maps to the empty vec HOST-SIDE).
+pub(in crate::host::equivalence) fn wire_session_manager_on_restoring_closed_window(
+    spec: &TraceSpec,
+) -> Verdict {
+    let should_restore_only_pinned = f_bool(&spec.call, "should_restore_only_pinned");
+    let mut win_data = match spec.call.get("win_data") {
+        None | Some(Value::Null) => None,
+        Some(value) => Some(f_win_data(value)),
+    };
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    on_restoring_closed_window(should_restore_only_pinned, win_data.as_mut(), {
+        let l = legs.clone();
+        move |message: &str| {
+            l.borrow_mut().push(format!("log:{message}"));
+        }
+    });
+    let observed = legs.borrow().clone();
+    let answer_json = match &win_data {
+        None => Value::Null,
+        Some(win) => win_state_json(win),
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, answer_json),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2076 #filterUnpinnedTabs wiring — the unpinned-tab filter
+/// (:574-577): the tabs filter has NO ?. (the original throws on
+/// undefined — both call sites guarantee presence); the groups
+/// filter carries the ?. hop (None rides the no-op assignment; an
+/// empty array STAYS an array). NO seams (the pure mutation — the
+/// observable is the POST-STATE).
+pub(in crate::host::equivalence) fn wire_session_manager_filter_unpinned_tabs(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut win_data = f_win_data(&spec.call["win_data"]);
+    filter_unpinned_tabs(&mut win_data);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, win_state_json(&win_data)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2077 #isWindowSaveable wiring — the saveability predicate
+/// (:585-592): the four legs AND left-to-right; the !!spaces?.length
+/// — None the nullish short-circuit, Some(0) the empty list. NO
+/// seams (pure reads).
+pub(in crate::host::equivalence) fn wire_session_manager_is_window_saveable(
+    spec: &TraceSpec,
+) -> Verdict {
+    let probe = WindowSaveableProbe {
+        is_popup: f_bool(&spec.call, "is_popup"),
+        is_taskbar_tab: f_bool(&spec.call, "is_taskbar_tab"),
+        is_zen_unsynced: f_bool(&spec.call, "is_zen_unsynced"),
+        spaces_len: f_opt_u64(&spec.call, "spaces_len").map(|len| len as usize),
+    };
+    let answer = is_window_saveable(&probe);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::from(answer)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2088 collectUsedTabsFromWindows wiring — the save-flow
+/// grouping (:814-831): the Map key order rides the keys list; the
+/// falsy-tabs leg iterates nothing; the missing-element leg skips;
+/// the replacement KEEPS the first-insertion position (the C7
+/// probe). The trio decisions are IN-MODULE compositions (:822/
+/// :826 — B348). The observable is the collected-tab list.
+pub(in crate::host::equivalence) fn wire_session_manager_collect_used_tabs_from_windows(
+    spec: &TraceSpec,
+) -> Verdict {
+    let windows = f_state_windows(&spec.call["state_windows"]);
+    let kept = collect_used_tabs_from_windows(&windows);
+    let answer_json = Value::Array(kept.iter().map(collected_json).collect());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, answer_json),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2089 collectTabsData wiring — the tabs-and-first-window
+/// wiring (:840-848): the tabs leg composes the Q2088 port
+/// internally (:841 — B175 affinity) and lands BEFORE the
+/// firstWindow reads; the empty windows array THROWS (the Err leg —
+/// the partial write, the T2b probe). The observable is the
+/// {err, sidebar} envelope over the POST-STATE.
+pub(in crate::host::equivalence) fn wire_session_manager_collect_tabs_data(
+    spec: &TraceSpec,
+) -> Verdict {
+    let mut sidebar = f_sidebar_prev(&spec.call["sidebar"]);
+    let windows = f_state_windows(&spec.call["state_windows"]);
+    let outcome = collect_tabs_data(&mut sidebar, &windows);
+    let answer_json = serde_json::json!({
+        "err": outcome.is_err(),
+        "sidebar": sidebar_json(&sidebar),
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, answer_json),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2079 getSidebarData wiring — PURE DELEGATION to
+/// #sidebarWithoutCloning (:642-644: the body IS the return) — the
+/// wire RIDES the Q2072 wiring (the same trace shape, the as-is
+/// answer; the b153 delegation convention). The queue
+/// port-location (sync/model.rs:1095) is the canonical-name-match
+/// artifact — recorded, NOT touched.
+pub(in crate::host::equivalence) fn wire_session_manager_get_sidebar_data(
+    spec: &TraceSpec,
+) -> Verdict {
+    wire_session_manager_sidebar_without_cloning(spec)
 }
