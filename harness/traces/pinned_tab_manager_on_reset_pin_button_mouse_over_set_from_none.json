@@ -1,0 +1,18 @@
+{
+ "scenario": "pinned_tab_manager_on_reset_pin_button_mouse_over_set_from_none",
+ "port": "pinned_tab_manager_on_reset_pin_button_mouse_over",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:213-216 (Q3003 -- onResetPinButtonMouseOver: the hovered-field set FIRST, then the accel leg with the EVENT handle). Rust port tabs/pinned_tab_manager.rs on_reset_pin_button_mouse_over (:176). Cell: pinned_tab_manager_on_reset_pin_button_mouse_over_set_from_none -- the hovered field None -> Some(tab) (the set FIRST), then the accel leg with the EVENT handle 9 (NOT the tab).",
+ "facts": {},
+ "call": {
+  "initial_hovered": null,
+  "tab": 5,
+  "event": 9
+ },
+ "expected": {
+  "result": 5,
+  "legs": [
+   "accel:9"
+  ]
+ }
+}

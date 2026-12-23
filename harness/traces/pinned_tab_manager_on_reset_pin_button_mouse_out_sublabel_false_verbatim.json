@@ -1,0 +1,17 @@
+{
+ "scenario": "pinned_tab_manager_on_reset_pin_button_mouse_out_sublabel_false_verbatim",
+ "port": "pinned_tab_manager_on_reset_pin_button_mouse_out",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:218-221 (Q3004 -- onResetPinButtonMouseOut: the sublabel leg with the VERBATIM false literal, then the field delete). Rust port tabs/pinned_tab_manager.rs on_reset_pin_button_mouse_out (:198). Cell: pinned_tab_manager_on_reset_pin_button_mouse_out_sublabel_false_verbatim -- the handle-flow zero pin: the tab 0 rides the sublabel leg; the false literal is the port's own (VERBATIM).",
+ "facts": {},
+ "call": {
+  "initial_hovered": 0,
+  "tab": 0
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "sublabel:0:false"
+  ]
+ }
+}

@@ -304,7 +304,12 @@ use wirings::{
     wire_on_texture_mouse_move, wire_on_texture_mouse_up, wire_on_texture_wrapper_click,
     wire_on_texture_wrapper_wheel, wire_open_theme_picker_for_workspace,
     wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,
-    wire_pinned_tab_manager_drag_indicator, wire_pinned_tab_manager_on_tab_click,
+    wire_pinned_tab_manager_add_pinned_tab_listener, wire_pinned_tab_manager_drag_indicator,
+    wire_pinned_tab_manager_edit_pinned_url, wire_pinned_tab_manager_expanded_sidebar_mode,
+    wire_pinned_tab_manager_get_tab_state, wire_pinned_tab_manager_log,
+    wire_pinned_tab_manager_max_essential_tabs, wire_pinned_tab_manager_on_pinned_tab_event,
+    wire_pinned_tab_manager_on_reset_pin_button_mouse_out,
+    wire_pinned_tab_manager_on_reset_pin_button_mouse_over, wire_pinned_tab_manager_on_tab_click,
     wire_pinned_tab_manager_on_tab_icon_changed, wire_pinned_tab_manager_on_tab_label_changed,
     wire_pinned_tab_manager_remove_tab_containers_dragover_class,
     wire_pinned_tab_manager_reset_pin_changed_url, wire_recalculate_dots,
@@ -1521,6 +1526,25 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "pinned_tab_manager_on_tab_label_changed" => {
             wire_pinned_tab_manager_on_tab_label_changed(spec)
         }
+        "pinned_tab_manager_log" => wire_pinned_tab_manager_log(spec),
+        "pinned_tab_manager_max_essential_tabs" => wire_pinned_tab_manager_max_essential_tabs(spec),
+        "pinned_tab_manager_get_tab_state" => wire_pinned_tab_manager_get_tab_state(spec),
+        "pinned_tab_manager_on_reset_pin_button_mouse_over" => {
+            wire_pinned_tab_manager_on_reset_pin_button_mouse_over(spec)
+        }
+        "pinned_tab_manager_on_reset_pin_button_mouse_out" => {
+            wire_pinned_tab_manager_on_reset_pin_button_mouse_out(spec)
+        }
+        "pinned_tab_manager_expanded_sidebar_mode" => {
+            wire_pinned_tab_manager_expanded_sidebar_mode(spec)
+        }
+        "pinned_tab_manager_add_pinned_tab_listener" => {
+            wire_pinned_tab_manager_add_pinned_tab_listener(spec)
+        }
+        "pinned_tab_manager_on_pinned_tab_event" => {
+            wire_pinned_tab_manager_on_pinned_tab_event(spec)
+        }
+        "pinned_tab_manager_edit_pinned_url" => wire_pinned_tab_manager_edit_pinned_url(spec),
         "window_sync_add_sync_handler" => wire_window_sync_add_sync_handler(spec),
         "window_sync_browser_windows_list" => wire_window_sync_browser_windows_list(spec),
         "window_sync_delegate_generic_sync_event" => {

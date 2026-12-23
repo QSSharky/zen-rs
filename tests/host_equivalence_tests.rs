@@ -847,11 +847,24 @@ fn recorded_traces_all_match() {
     // zen-pinned-changed removal trio, the dragIndicator lazy-init
     // ladder (the cached element returns UNCHANGED) and the distinct
     // label-event name. Every scenario MATCHES the pinned observable.
+    // INTEGRATION-157: the manager free-functions + listener + events
+    // pair slice 2 x42 oracle legs — the ZenPinnedTabManager.mjs
+    // slice-2 nonet (log + maxEssentialTabs + getTabState +
+    // onResetPinButtonMouseOver + onResetPinButtonMouseOut +
+    // expandedSidebarMode + addPinnedTabListener + _onPinnedTabEvent
+    // + editPinnedUrl) — the gated console payload with the VERBATIM
+    // prefix, the pure lazy-pref passthrough, the get-before-parse
+    // order, the hovered-field post-state pair with the VERBATIM
+    // false literal, the STRICT === «true» comparison, the
+    // order + duplicates listener push and the TWO PURE-DATA events
+    // ports (the 7-bool / 11-field result mirrors). THE FAMILY
+    // FINALE (19/19: 15 wired + 4 deferred stubs WITH RECORD).
+    // Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3371,
-        "the recorded slice covers three thousand three hundred seventy-one scenarios"
+        3413,
+        "the recorded slice covers three thousand four hundred thirteen scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -874,7 +887,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3371; divergence 0; unsupported 0; total 3371"),
+        report.contains("summary: match 3413; divergence 0; unsupported 0; total 3413"),
         "the summary counts: {report}"
     );
     for spec in &specs {

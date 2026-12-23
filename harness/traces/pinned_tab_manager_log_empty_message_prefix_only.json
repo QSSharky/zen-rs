@@ -1,0 +1,19 @@
+{
+ "scenario": "pinned_tab_manager_log_empty_message_prefix_only",
+ "port": "pinned_tab_manager_log",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:97-102 (Q2990 -- log: the _canLog guard -> the console.log leg, the VERBATIM prefix with the trailing space). Rust port tabs/pinned_tab_manager.rs log (:122). Cell: pinned_tab_manager_log_empty_message_prefix_only -- the empty message -- the payload is the prefix ALONE (the interpolation of the empty string; the trailing space rides).",
+ "facts": {},
+ "call": {
+  "can_log": true,
+  "message": ""
+ },
+ "expected": {
+  "result": [
+   "[ZenPinnedTabManager] "
+  ],
+  "legs": [
+   "emit"
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "scenario": "pinned_tab_manager_add_pinned_tab_listener_empty_handler_kept",
+ "port": "pinned_tab_manager_add_pinned_tab_listener",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:61-63 (Q2988 -- addPinnedTabListener: the push, order + duplicates preserved). Rust port tabs/pinned_tab_listener.rs add_pinned_tab_listener (:16). Cell: pinned_tab_manager_add_pinned_tab_listener_empty_handler_kept -- the empty handler is NOT filtered (the bin's edge: the verbatim storage; the unicode handler rides).",
+ "facts": {},
+ "call": {
+  "initial_handlers": [
+   ""
+  ],
+  "handler": "\u00fcn\u00efc\u00f8d"
+ },
+ "expected": {
+  "result": [
+   "",
+   "\u00fcn\u00efc\u00f8d"
+  ],
+  "legs": []
+ }
+}

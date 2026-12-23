@@ -1,0 +1,16 @@
+{
+ "scenario": "pinned_tab_manager_expanded_sidebar_mode_true_exact",
+ "port": "pinned_tab_manager_expanded_sidebar_mode",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:1042-1046 (Q3029 -- expandedSidebarMode: the STRICT === \"true\" comparison, the VERBATIM attribute name). Rust port tabs/pinned_tab_manager.rs expanded_sidebar_mode (:221). Cell: pinned_tab_manager_expanded_sidebar_mode_true_exact -- the exact string \"true\" -> true (the STRICT === comparison passes).",
+ "facts": {},
+ "call": {
+  "attr_value": "true"
+ },
+ "expected": {
+  "result": true,
+  "legs": [
+   "getAttribute:zen-sidebar-expanded"
+  ]
+ }
+}

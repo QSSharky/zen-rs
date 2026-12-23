@@ -1,0 +1,24 @@
+{
+ "scenario": "pinned_tab_manager_on_pinned_tab_event_tab_unpinned_without_listener",
+ "port": "pinned_tab_manager_on_pinned_tab_event",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:143-165 (Q2996 -- _onPinnedTabEvent: the enabled guard -> the switch (TabPinned attach; TabUnpinned guarded detach + unguarded reset; default warn); the stale [Fall through] comment NOT reproduced). Rust port tabs/pinned_tab_events.rs on_pinned_tab_event (:68). Cell: pinned_tab_manager_on_pinned_tab_event_tab_unpinned_without_listener -- the TabUnpinned arm WITHOUT the listener: the detach legs SKIP; the reset leg STILL fires (the unguarded call).",
+ "facts": {},
+ "call": {
+  "enabled": true,
+  "action": "TabUnpinned",
+  "tab_click_listener": false
+ },
+ "expected": {
+  "result": {
+   "enabled_guard_returned": false,
+   "click_listener_assigned": false,
+   "click_listener_added": false,
+   "click_listener_removed": false,
+   "click_listener_deleted": false,
+   "reset_pin_changed_url_called": true,
+   "warned_unhandled_event": false
+  },
+  "legs": []
+ }
+}

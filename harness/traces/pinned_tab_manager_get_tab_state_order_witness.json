@@ -1,0 +1,18 @@
+{
+ "scenario": "pinned_tab_manager_get_tab_state_order_witness",
+ "port": "pinned_tab_manager_get_tab_state",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:167-169 (Q2997 -- getTabState: the SessionStore read FIRST, then the JSON.parse seam; the decoded shape host-side). Rust port tabs/pinned_tab_manager.rs get_tab_state (:154). Cell: pinned_tab_manager_get_tab_state_order_witness -- the get-before-parse order (the probe P3 witness): the SessionStore leg fires FIRST, the parse leg SECOND.",
+ "facts": {},
+ "call": {
+  "tab": 7,
+  "raw_state": "{\"title\":\"x\"}"
+ },
+ "expected": {
+  "result": "{\"title\":\"x\"}",
+  "legs": [
+   "get",
+   "parse"
+  ]
+ }
+}

@@ -8082,6 +8082,56 @@ di 2 + otlc 2) — все пины ok.
 Слайс подведён — ШЕСТЬ портов в ячейках;
 ZenPinnedTabManager — слайс 1 из 2 (слайс 2 — b157:
 ДЕВЯТЬ реальных портов + ЧЕТЫРЕ записанных стаба).
+## Срез 130 (INTEGRATION-157): ZenPinnedTabManager.mjs,
+слайс 2 «менеджер-фриформы + listener + события» (ДЕВЯТЬ
+портов — log Q2990 / maxEssentialTabs Q2995 / getTabState
+Q2997 / onResetPinButtonMouseOver Q3003 /
+onResetPinButtonMouseOut Q3004 / expandedSidebarMode
+Q3029 — ядро pinned_tab_manager.rs; addPinnedTabListener
+Q2988 — pinned_tab_listener.rs; _onPinnedTabEvent Q2996 /
+editPinnedUrl Q3007 — pinned_tab_events.rs; JS :97-102,
+:139-141, :167-169, :213-216, :218-221, :1042-1046, :61-63,
+:143-165, :246-294). СЕМЬЯ ЗАКРЫТА — 19/19 DONE-строк
+(ПЯТНАДЦАТЬ wired: слайс 1 — b156 ШЕСТЬ + слайс 2 ДЕВЯТЬ;
+ЧЕТЫРЕ отложенных строки WITH RECORD — прецедент b98 стабов
+b156: Q2992 setEssentialTabIcon / Q3005 resetPinnedTab /
+Q3006 replacePinnedUrlWithCurrent / Q3030
+canEssentialBeAdded — едут entry-ем, НЕ трассами).
+Witness-бины ЕСТЬ (эпоха B198/B234 — менеджер-бины +
+событийные бины; доменные сетки
+behavioral_independent_reference_over_domain).
+
+Кодировки слайса 2: log несёт массив emitted-payload
+(прецедент window_sync_log) + ногу «emit» (РОВНО один раз;
+guard-off — null + НОЛЬ ног); maxEssentialTabs — чистый
+passthrough lazy-pref (ноль ног); getTabState — порядок
+«get» -> «parse» (probe P3 get-before-parse); mouse-пара —
+ноги «accel:{event}» / «sublabel:{tab}:false» (VERBATIM
+false literal, probe P5) + post-state поля hovered (null —
+поле удалено); expandedSidebarMode — нога
+«getAttribute:{KEY}» + STRICT === «true» (probe P6:
+null/«TRUE»/«false» — false); listener — POST-список
+(порядок + дубликаты сохранены, пустой handler НЕ
+фильтруется); событийная пара — ЧИСТО ДАТОВАЯ (результат-
+зеркало 7 bool / 11 полей, ноги пусты). ДОМИНАНТЫ порядка
+слайса: hovered-set ПЕРЕД accel-ногой; sublabel ПЕРЕД
+delete поля; enabled-guard ПЕРЕД switch; ??=-fallback
+ПЕРЕД pinned-guard; initial-url ||-цепочка (пустой state-url
+падает на browser spec); prompt-guard ПЕРЕД fixup;
+unchanged-skip ПЕРЕД image-цепочкой. Квирки (записаны, НЕ
+починены): stale-комментарий [Fall through] после
+TabPinned-break НЕ воспроизведён (порт); l10n-резолв
+значений — host-side (VERBATIM-иды — константы wire).
+ДИВЕРГЕНЦИЙ слайса 2 — НЕТ.
+
+Двойной пин генератора: python-реплика JS-семантики против
+НЕЗАВИСИМОЙ бин-таблицы (17 пинов: 15 одиночных + 2 доменные
+сетки 16+12 комбинаций) — все пины ok; пин-ловушка НЕ
+сработала (первый прогон).
+
+Слайс подведён — ДЕВЯТЬ портов в ячейках;
+ZenPinnedTabManager — семья ЗАКРЫТА: 19/19 (ПЯТНАДЦАТЬ
+wired + ЧЕТЫРЕ записанных стаба).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9420,9 +9470,51 @@ ZenPinnedTabManager — слайс 1 из 2 (слайс 2 — b157:
 | parent_ops_set_zap_bar_visible_show_noop | parent_ops_set_zap_bar_visible | hand-fixture | match |
 | parent_ops_set_zap_bar_visible_show_null_browser | parent_ops_set_zap_bar_visible | hand-fixture | match |
 | parent_ops_set_zap_bar_visible_show_parent_present | parent_ops_set_zap_bar_visible | hand-fixture | match |
+| pinned_tab_manager_add_pinned_tab_listener_empty_handler_kept | pinned_tab_manager_add_pinned_tab_listener | hand-fixture | match |
+| pinned_tab_manager_add_pinned_tab_listener_first_push | pinned_tab_manager_add_pinned_tab_listener | hand-fixture | match |
+| pinned_tab_manager_add_pinned_tab_listener_order_duplicates | pinned_tab_manager_add_pinned_tab_listener | hand-fixture | match |
 | pinned_tab_manager_drag_indicator_cached_max_handle | pinned_tab_manager_drag_indicator | hand-fixture | match |
 | pinned_tab_manager_drag_indicator_cached_shortcircuit | pinned_tab_manager_drag_indicator | hand-fixture | match |
 | pinned_tab_manager_drag_indicator_fresh_ladder | pinned_tab_manager_drag_indicator | hand-fixture | match |
+| pinned_tab_manager_edit_pinned_url_argument_wins_over_context | pinned_tab_manager_edit_pinned_url | hand-fixture | match |
+| pinned_tab_manager_edit_pinned_url_context_fallback | pinned_tab_manager_edit_pinned_url | hand-fixture | match |
+| pinned_tab_manager_edit_pinned_url_empty_spec_skips | pinned_tab_manager_edit_pinned_url | hand-fixture | match |
+| pinned_tab_manager_edit_pinned_url_happy_path_full | pinned_tab_manager_edit_pinned_url | hand-fixture | match |
+| pinned_tab_manager_edit_pinned_url_missing_tab_guard | pinned_tab_manager_edit_pinned_url | hand-fixture | match |
+| pinned_tab_manager_edit_pinned_url_not_pinned_guard | pinned_tab_manager_edit_pinned_url | hand-fixture | match |
+| pinned_tab_manager_edit_pinned_url_prompt_cancelled | pinned_tab_manager_edit_pinned_url | hand-fixture | match |
+| pinned_tab_manager_edit_pinned_url_static_icon_wins | pinned_tab_manager_edit_pinned_url | hand-fixture | match |
+| pinned_tab_manager_edit_pinned_url_unchanged_spec_skips | pinned_tab_manager_edit_pinned_url | hand-fixture | match |
+| pinned_tab_manager_edit_pinned_url_uri_invalid_toasts | pinned_tab_manager_edit_pinned_url | hand-fixture | match |
+| pinned_tab_manager_expanded_sidebar_mode_false_value | pinned_tab_manager_expanded_sidebar_mode | hand-fixture | match |
+| pinned_tab_manager_expanded_sidebar_mode_null_absent | pinned_tab_manager_expanded_sidebar_mode | hand-fixture | match |
+| pinned_tab_manager_expanded_sidebar_mode_true_exact | pinned_tab_manager_expanded_sidebar_mode | hand-fixture | match |
+| pinned_tab_manager_expanded_sidebar_mode_true_upper_strict | pinned_tab_manager_expanded_sidebar_mode | hand-fixture | match |
+| pinned_tab_manager_get_tab_state_empty_raw | pinned_tab_manager_get_tab_state | hand-fixture | match |
+| pinned_tab_manager_get_tab_state_json_like_raw | pinned_tab_manager_get_tab_state | hand-fixture | match |
+| pinned_tab_manager_get_tab_state_order_witness | pinned_tab_manager_get_tab_state | hand-fixture | match |
+| pinned_tab_manager_get_tab_state_unicode_raw | pinned_tab_manager_get_tab_state | hand-fixture | match |
+| pinned_tab_manager_log_emit_leg_single | pinned_tab_manager_log | hand-fixture | match |
+| pinned_tab_manager_log_empty_message_prefix_only | pinned_tab_manager_log | hand-fixture | match |
+| pinned_tab_manager_log_guard_off_silence | pinned_tab_manager_log | hand-fixture | match |
+| pinned_tab_manager_log_guard_on_prefix_verbatim | pinned_tab_manager_log | hand-fixture | match |
+| pinned_tab_manager_log_interpolation_unicode | pinned_tab_manager_log | hand-fixture | match |
+| pinned_tab_manager_max_essential_tabs_default_twelve | pinned_tab_manager_max_essential_tabs | hand-fixture | match |
+| pinned_tab_manager_max_essential_tabs_extreme_i32 | pinned_tab_manager_max_essential_tabs | hand-fixture | match |
+| pinned_tab_manager_max_essential_tabs_negative_value | pinned_tab_manager_max_essential_tabs | hand-fixture | match |
+| pinned_tab_manager_max_essential_tabs_passthrough_zero | pinned_tab_manager_max_essential_tabs | hand-fixture | match |
+| pinned_tab_manager_on_pinned_tab_event_case_sensitive_arms | pinned_tab_manager_on_pinned_tab_event | hand-fixture | match |
+| pinned_tab_manager_on_pinned_tab_event_default_warns | pinned_tab_manager_on_pinned_tab_event | hand-fixture | match |
+| pinned_tab_manager_on_pinned_tab_event_disabled_guard | pinned_tab_manager_on_pinned_tab_event | hand-fixture | match |
+| pinned_tab_manager_on_pinned_tab_event_tab_pinned_attaches | pinned_tab_manager_on_pinned_tab_event | hand-fixture | match |
+| pinned_tab_manager_on_pinned_tab_event_tab_unpinned_with_listener | pinned_tab_manager_on_pinned_tab_event | hand-fixture | match |
+| pinned_tab_manager_on_pinned_tab_event_tab_unpinned_without_listener | pinned_tab_manager_on_pinned_tab_event | hand-fixture | match |
+| pinned_tab_manager_on_reset_pin_button_mouse_out_delete_from_none | pinned_tab_manager_on_reset_pin_button_mouse_out | hand-fixture | match |
+| pinned_tab_manager_on_reset_pin_button_mouse_out_delete_from_set | pinned_tab_manager_on_reset_pin_button_mouse_out | hand-fixture | match |
+| pinned_tab_manager_on_reset_pin_button_mouse_out_sublabel_false_verbatim | pinned_tab_manager_on_reset_pin_button_mouse_out | hand-fixture | match |
+| pinned_tab_manager_on_reset_pin_button_mouse_over_accel_receives_event | pinned_tab_manager_on_reset_pin_button_mouse_over | hand-fixture | match |
+| pinned_tab_manager_on_reset_pin_button_mouse_over_overwrite_previous | pinned_tab_manager_on_reset_pin_button_mouse_over | hand-fixture | match |
+| pinned_tab_manager_on_reset_pin_button_mouse_over_set_from_none | pinned_tab_manager_on_reset_pin_button_mouse_over | hand-fixture | match |
 | pinned_tab_manager_on_tab_click_button_two_zero | pinned_tab_manager_on_tab_click | hand-fixture | match |
 | pinned_tab_manager_on_tab_click_delegation_flow_handles | pinned_tab_manager_on_tab_click | hand-fixture | match |
 | pinned_tab_manager_on_tab_click_full_path_false | pinned_tab_manager_on_tab_click | hand-fixture | match |
@@ -11456,4 +11548,4 @@ ZenPinnedTabManager — слайс 1 из 2 (слайс 2 — b157:
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3371; divergence 0; unsupported 0; total 3371
+summary: match 3413; divergence 0; unsupported 0; total 3413

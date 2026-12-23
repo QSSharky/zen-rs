@@ -1,0 +1,17 @@
+{
+ "scenario": "pinned_tab_manager_on_reset_pin_button_mouse_out_delete_from_none",
+ "port": "pinned_tab_manager_on_reset_pin_button_mouse_out",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:218-221 (Q3004 -- onResetPinButtonMouseOut: the sublabel leg with the VERBATIM false literal, then the field delete). Rust port tabs/pinned_tab_manager.rs on_reset_pin_button_mouse_out (:198). Cell: pinned_tab_manager_on_reset_pin_button_mouse_out_delete_from_none -- the field already absent -- the legs are IDENTICAL (the port does not read the field; the delete is idempotent).",
+ "facts": {},
+ "call": {
+  "initial_hovered": null,
+  "tab": 3
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "sublabel:3:false"
+  ]
+ }
+}

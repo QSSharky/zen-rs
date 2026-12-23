@@ -1,0 +1,36 @@
+{
+ "scenario": "pinned_tab_manager_edit_pinned_url_prompt_cancelled",
+ "port": "pinned_tab_manager_edit_pinned_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:246-294 (Q3007 -- editPinnedUrl: the ??= fallback -> the pinned guard -> the initial-url || chain -> the l10n flag -> the prefill -> the prompt guard -> the trim -> the fixup guard -> the toasts -> the unchanged skip -> the image chain -> the sync + reset). Rust port tabs/pinned_tab_events.rs edit_pinned_url (:199). Cell: pinned_tab_manager_edit_pinned_url_prompt_cancelled -- the prompt cancelled -- the silent return BEFORE the fixup (no fixup_input, no toast).",
+ "facts": {},
+ "call": {
+  "tab": {
+   "pinned": true,
+   "pinned_initial_state_url": "https://old.example",
+   "linked_browser_spec": "https://browser.example",
+   "zen_static_icon": null
+  },
+  "context_tab": null,
+  "prompt_edited_value": null,
+  "prompt_confirmed": false,
+  "fixup_preferred_uri_spec": "https://new.example",
+  "cached_favicon": null
+ },
+ "expected": {
+  "result": {
+   "guard_missing_tab": false,
+   "guard_not_pinned": false,
+   "l10n_format_values_called": true,
+   "initial_url": "https://old.example",
+   "prompt_prefill": "https://old.example",
+   "prompt_cancelled": true,
+   "fixup_input": null,
+   "toast": null,
+   "skipped_unchanged": false,
+   "set_pinned_url": null,
+   "reset_tab_to_stored_state_called": false
+  },
+  "legs": []
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "scenario": "pinned_tab_manager_get_tab_state_unicode_raw",
+ "port": "pinned_tab_manager_get_tab_state",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:167-169 (Q2997 -- getTabState: the SessionStore read FIRST, then the JSON.parse seam; the decoded shape host-side). Rust port tabs/pinned_tab_manager.rs get_tab_state (:154). Cell: pinned_tab_manager_get_tab_state_unicode_raw -- the unicode raw state flows VERBATIM through both seams.",
+ "facts": {},
+ "call": {
+  "tab": 8,
+  "raw_state": "\u00fcn\u00efc\u00f8d { \u00e9\u00e8\u0451 }"
+ },
+ "expected": {
+  "result": "\u00fcn\u00efc\u00f8d { \u00e9\u00e8\u0451 }",
+  "legs": [
+   "get",
+   "parse"
+  ]
+ }
+}

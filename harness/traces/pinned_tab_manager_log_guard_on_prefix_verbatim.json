@@ -1,0 +1,19 @@
+{
+ "scenario": "pinned_tab_manager_log_guard_on_prefix_verbatim",
+ "port": "pinned_tab_manager_log",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:97-102 (Q2990 -- log: the _canLog guard -> the console.log leg, the VERBATIM prefix with the trailing space). Rust port tabs/pinned_tab_manager.rs log (:122). Cell: pinned_tab_manager_log_guard_on_prefix_verbatim -- the guard passes -- the payload rides the VERBATIM prefix (the trailing space included) + the message; the \u00abemit\u00bb leg fires EXACTLY once.",
+ "facts": {},
+ "call": {
+  "can_log": true,
+  "message": "hello"
+ },
+ "expected": {
+  "result": [
+   "[ZenPinnedTabManager] hello"
+  ],
+  "legs": [
+   "emit"
+  ]
+ }
+}

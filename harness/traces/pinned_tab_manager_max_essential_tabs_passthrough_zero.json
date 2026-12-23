@@ -1,0 +1,14 @@
+{
+ "scenario": "pinned_tab_manager_max_essential_tabs_passthrough_zero",
+ "port": "pinned_tab_manager_max_essential_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:139-141 (Q2995 -- maxEssentialTabs: the pure lazy-pref passthrough; the pref name + default 12 are host-side). Rust port tabs/pinned_tab_manager.rs max_essential_tabs (:141). Cell: pinned_tab_manager_max_essential_tabs_passthrough_zero -- zero passes through UNCHANGED (the falsy value is NOT replaced -- the pure read).",
+ "facts": {},
+ "call": {
+  "lazy_value": 0
+ },
+ "expected": {
+  "result": 0,
+  "legs": []
+ }
+}

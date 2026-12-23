@@ -1,0 +1,14 @@
+{
+ "scenario": "pinned_tab_manager_max_essential_tabs_extreme_i32",
+ "port": "pinned_tab_manager_max_essential_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:139-141 (Q2995 -- maxEssentialTabs: the pure lazy-pref passthrough; the pref name + default 12 are host-side). Rust port tabs/pinned_tab_manager.rs max_essential_tabs (:141). Cell: pinned_tab_manager_max_essential_tabs_extreme_i32 -- the i32::MAX value -- no overflow in the passthrough (the security extreme pin).",
+ "facts": {},
+ "call": {
+  "lazy_value": 2147483647
+ },
+ "expected": {
+  "result": 2147483647,
+  "legs": []
+ }
+}

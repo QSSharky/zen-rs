@@ -10760,20 +10760,84 @@ ground truth reference_* шести handler-бинов; двойной
 слайс 1 из 2 (слайс 2 — b157: ДЕВЯТЬ реальных портов +
 ЧЕТЫРЕ записанных стаба; семья закроется на 19/19).
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-157: ZenPinnedTabManager
-.mjs — слайс 2 (остаток ДЕВЯТЬ DONE-портов: свободные
-функции менеджера log Q2990 (pinned_tab_manager.rs:122) /
-maxEssentialTabs Q2995 (:141) / getTabState Q2997 (:154) /
-onResetPinButtonMouseOver Q3003 (:176) /
-onResetPinButtonMouseOut Q3004 (:198) / expandedSidebarMode
-Q3029 (:221) + addPinnedTabListener Q2988
-(pinned_tab_listener.rs:16) + событийная пара
-_onPinnedTabEvent Q2996 (pinned_tab_events.rs:68) /
-editPinnedUrl Q3007 (:199); witness-бины ЕСТЬ (эпоха
-B198/B234 — менеджер-бины + событийные бины). Семья
-закроется этим слайсом — 19/19 DONE-строк (ПЯТНАДЦАТЬ
-wired + ЧЕТЫРЕ записанных стаба b156). Слайс 2 — по
-скаут-плану батча слайса 2.
+(батч INTEGRATION-157; слайс 2
+«менеджер-фриформы + listener + события» — ZenPinnedTabManager
+от 2026-12-24): слайс 2 из 2 — СЕМЬЯ ЗАКРЫТА.
+
+ДЕВЯТЬ портов: log Q2990 / maxEssentialTabs Q2995 /
+getTabState Q2997 / mouseOver Q3003 / mouseOut Q3004 /
+expandedSidebarMode Q3029 — ядро pinned_tab_manager.rs;
+addPinnedTabListener Q2988 — pinned_tab_listener.rs;
+_onPinnedTabEvent Q2996 / editPinnedUrl Q3007 —
+pinned_tab_events.rs; JS :97-102,
+:139-141, :167-169, :213-216, :218-221, :1042-1046, :61-63,
+:143-165, :246-294; 42 ячейки трасс). Семья ЗАКРЫТА —
+19/19 DONE-строк (ПЯТНАДЦАТЬ wired: b156 ШЕСТЬ + b157
+ДЕВЯТЬ; ЧЕТЫРЕ отложенных строки WITH RECORD — прецедент
+b156 стабов: Q2992 setEssentialTabIcon / Q3005
+resetPinnedTab / Q3006 replacePinnedUrlWithCurrent /
+Q3030 canEssentialBeAdded — едут entry-ем, НЕ трассами).
+Witness-бины ЕСТЬ (эпоха B198/B234 — менеджер-бины +
+событийные бины; доменные сетки
+behavioral_independent_reference_over_domain).
+
+Форма ног слайса 2: log — массив emitted-payload + нога
+«emit» (РОВНО один раз; guard-off — null + НОЛЬ ног —
+прецедент window_sync_log); max — чистый passthrough
+lazy-pref (ноль ног); getTabState — порядок «get» ->
+«parse» (probe P3 get-before-parse); mouse-пара — ноги
+«accel:{event}» / «sublabel:{tab}:false» (VERBATIM false
+literal, probe P5) + post-state поле hovered (null —
+поле удалено); expanded — нога «getAttribute:{KEY}» +
+STRICT === «true» (probe P6); listener — POST-список
+(порядок + дубликаты, пустой handler НЕ фильтруется);
+событийная пара — ЧИСТО ДАТОВАЯ (результат-зеркало
+7 bool / 11 полей, ноги пусты). ДОМИНАНТЫ порядка слайса:
+hovered-set ПЕРЕД accel-ногой; sublabel ПЕРЕД delete
+поля; enabled-guard ПЕРЕД switch; ??=-fallback ПЕРЕД
+pinned-guard; initial-url ||-цепочка (пустой state-url
+падает на browser spec); prompt-guard ПЕРЕД fixup;
+unchanged-skip ПЕРЕД image-цепочкой. Квирки (записаны,
+НЕ починены): stale-комментарий [Fall through] НЕ
+воспроизведён (порт); l10n-резолв значений — host-side
+(VERBATIM-иды — константы wire). ДИВЕРГЕНЦИЙ слайса 2 — НЕТ.
+
+Wire — family-append в wirings/pinned_tab_manager.rs
+(файл создан b156 — слайс 2 дописан: +9 wire-имён, пять
+хелперов (f_opt_edit_tab — доменный; f_str / f_str_array —
+имена-дубли шаблона, прецеденты b139/b141) + два
+энкодера (event_result_json / edit_result_json — новые
+уникальные); очередь +14 имён (md5 c67b588e -> c3216607;
+numstat 449/40 tracked); run_spec 1276 -> 1285 (+9
+dispatch-арм); реестр 975 -> 984 named-арм; Inventory
+Rust=3077 -> 3089 (уникальный прирост +12 — ДЕВЯТЬ
+wire-имён + ТРИ новых доменных хелпера; f_str/
+f_str_array — дубли, в cp НЕ входят; occ 3648 -> 3662);
+cp — 115.89% -> 116.35% (3089/2655). Целевой харнес —
+3413/3413 (2/2). Прогон полный: 11970 совпадений, 0
+провалов; дельта пула к b156 НУЛЕВАЯ (1431/1435) — 42
+новых файла суть СЦЕНАРИИ. Свидетели — менеджер-бины +
+событийные бины (B198/B234); двойной пин — python-реплика
+JS-семантики против НЕЗАВИСИМОЙ бин-таблицы (17 пинов:
+15 одиночных + 2 доменные сетки 16+12 комбинаций) — все
+пины ok; пин-ловушка НЕ сработала (первый прогон —
+ожидания реплики совпали с бин-таблицами).
+Итог: ДЕВЯТЬ портов в ячейках; семья ZenPinnedTabManager
+ЗАКРЫТА — 19/19 (ПЯТНАДЦАТЬ wired + ЧЕТЫРЕ записанных
+стаба b156).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-158: семья
+ZenMigrationUtils.sys.mjs — 16 DONE-строк (Q1958 pairs ...
+Q1981 flattenTabs; JS-оригинал 729 строк; Rust-ядро —
+src/zen/migration/: arc_readers 7 + lib 2 + utils 3 +
+profile_migrators 3 pub fn). Крупнейшая НЕТРОНУТАЯ семья
+очереди (перепись js_origin трейсов — НОЛЬ трейсов;
+ничья с ZenShareManager 16 — тайбрейкер: чистый
+utility-кластер + контекст миграции слоя 2 B6). Кандидат
+слайса 1 — arc-readers кластер (arcProfileId Q1960 /
+arcSpaceTitle Q1961 / arcSpaceIcon Q1962 / arcColor
+Q1963 / arcSpaceTheme Q1964 + colorBrightness Q1966 /
+spaceThemeFromArc Q1967 / clamp Q1968). Слайс 1 — по скаут-плану батча слайса 1.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -1,0 +1,15 @@
+{
+ "scenario": "pinned_tab_manager_log_guard_off_silence",
+ "port": "pinned_tab_manager_log",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:97-102 (Q2990 -- log: the _canLog guard -> the console.log leg, the VERBATIM prefix with the trailing space). Rust port tabs/pinned_tab_manager.rs log (:122). Cell: pinned_tab_manager_log_guard_off_silence -- the _canLog guard false -- SILENCE (no payload, no emit leg; the window_sync_log precedent).",
+ "facts": {},
+ "call": {
+  "can_log": false,
+  "message": "hello"
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

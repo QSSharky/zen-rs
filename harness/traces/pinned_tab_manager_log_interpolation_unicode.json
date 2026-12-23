@@ -1,0 +1,19 @@
+{
+ "scenario": "pinned_tab_manager_log_interpolation_unicode",
+ "port": "pinned_tab_manager_log",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:97-102 (Q2990 -- log: the _canLog guard -> the console.log leg, the VERBATIM prefix with the trailing space). Rust port tabs/pinned_tab_manager.rs log (:122). Cell: pinned_tab_manager_log_interpolation_unicode -- the unicode message flows VERBATIM through the template interpolation (the literal-leg-count pin).",
+ "facts": {},
+ "call": {
+  "can_log": true,
+  "message": "\u00fcn\u00efc\u00f8d \u00e9\u00e8\u0451"
+ },
+ "expected": {
+  "result": [
+   "[ZenPinnedTabManager] \u00fcn\u00efc\u00f8d \u00e9\u00e8\u0451"
+  ],
+  "legs": [
+   "emit"
+  ]
+ }
+}

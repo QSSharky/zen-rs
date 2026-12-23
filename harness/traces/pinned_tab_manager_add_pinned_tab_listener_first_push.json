@@ -1,0 +1,17 @@
+{
+ "scenario": "pinned_tab_manager_add_pinned_tab_listener_first_push",
+ "port": "pinned_tab_manager_add_pinned_tab_listener",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/tabs/ZenPinnedTabManager.mjs:61-63 (Q2988 -- addPinnedTabListener: the push, order + duplicates preserved). Rust port tabs/pinned_tab_listener.rs add_pinned_tab_listener (:16). Cell: pinned_tab_manager_add_pinned_tab_listener_first_push -- the first registration on the empty list -- the post list carries the single handler.",
+ "facts": {},
+ "call": {
+  "initial_handlers": [],
+  "handler": "_onPinnedTabEvent"
+ },
+ "expected": {
+  "result": [
+   "_onPinnedTabEvent"
+  ],
+  "legs": []
+ }
+}
