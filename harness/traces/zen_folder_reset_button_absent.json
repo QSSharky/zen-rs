@@ -1,0 +1,20 @@
+{
+ "scenario": "zen_folder_reset_button_absent",
+ "port": "zen_folder_reset_button",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:254-259 (Q1103 — get resetButton). The Rust port src/zen/folders/zen_folder.rs:539. Cell: the parent present (88) + the querySelector NULL — BOTH legs fire; the result — null (the ?? null fallback).",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "label_identity": 77,
+  "parent_answer": 88,
+  "button_answer": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "parent_of:77",
+   "query_selector:88:.tab-reset-button"
+  ]
+ }
+}

@@ -491,7 +491,10 @@ pub(super) use zen_folder::{
     wire_zen_folder_active_groups, wire_zen_folder_add_tabs, wire_zen_folder_all_items,
     wire_zen_folder_all_items_recursive, wire_zen_folder_child_active_groups,
     wire_zen_folder_create_subfolder, wire_zen_folder_group, wire_zen_folder_icon,
-    wire_zen_folder_is_zen_folder, wire_zen_folder_rename, wire_zen_folder_unpack_tabs,
+    wire_zen_folder_icon_url, wire_zen_folder_is_zen_folder, wire_zen_folder_pinned,
+    wire_zen_folder_rename, wire_zen_folder_reset_button,
+    wire_zen_folder_root_most_collapsed_folder, wire_zen_folder_set_pinned,
+    wire_zen_folder_unpack_tabs,
 };
 
 pub(super) use zap_bar::{

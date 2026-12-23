@@ -6507,6 +6507,100 @@ NOT_STARTED 1364. cp — 112.47% → 112.69% (2992/2655).
 
 Итог: ЧЕТЫРЕ порта слайса — в ячейках; семья
 ZenFolder.mjs ОТКРЫТА (итого 11/20; впереди слайсы 3-4).
+
+## Срез 114 (INTEGRATION-141): ZenFolder.mjs,
+слайс 3 «pinned-пара + UI-геттеры» (ПЯТЬ портов:
+pinned Q1098, set-pinned Q1099, iconURL Q1100,
+resetButton Q1103, rootMostCollapsedFolder Q1109 —
+zen/folders/zen_folder.rs + zen_folder_pinned.rs).
+ЭЛЕМЕНТ папки — семья ZenFolder.mjs; план ЧЕТЫРЕ слайса:
+этот — 5 DONE-строк (итого семьи 16 из 20); впереди
+слайс 4 — lifecycle-события: connectedCallback Q1087,
+unloadAllTabs Q1104, unloadAllActiveTabs Q1105, on_click
+Q1106 (ЧЕТЫРЕ строки — семья ЗАКРОЕТСЯ на 20/20).
+
+Форма ног слайса 3: pinned — НОЛЬ ног (чтение члена
+приёмника И есть данные — флаг едет в вызове; результат —
+is_zen_folder-флаг VERBATIM); set-pinned — НОЛЬ ног
+(намеренный no-op НИЧЕГО не читает — результат —
+диспозиция «Ignored» НЕЗАВИСИМО от попробованного
+значения); icon_url — query_selector:{icon}:image +
+get_attribute:{image}:href (OPTIONAL CHAINING: пропавший
+«image» ПРОПУСКАЕТ чтение атрибута — нога НЕ fires;
+результат — href ИЛИ ""-fallback); reset_button —
+parent_of:{label} + query_selector:{parent}:
+.tab-reset-button (чтение лейбла ноги НЕНЕТ — его
+identity едет аргументом parent_of — пин: аргумент ЛЕЙБЛ
+77, а не папка 9; ПРОПУСК родителя ПРОПУСКАЕТ запрос —
+?-короткое замыкание); root_most_collapsed_folder —
+collapsed:{current} + group_of:{current} НА КАЖДЫЙ ШАГ
+обхода — тело do-WHILE исполняется минимум ОДИН раз;
+КАЖДЫЙ collapsed-предок ПЕРЕЗАПИСЫВАЕТ rootMost —
+ПОСЛЕДНЯЯ запись побеждает.
+
+Квирки записаны (не починены): pinned — в РЕАЛЬНОМ JS
+флаг ЕСТЬ КОНСТАНТА true (Q1090 isZenFolder-геттер —
+член приёмника НИКОГДА не читается), поэтому JS-оригинал
+pinned-геттера constant-true; FALSE-ячейка пишет
+ПОЛНЫЙ домен стороны порта (флаг едет verbatim — БЕЗ
+сворачивания; прецедент carrier B013 GlanceNode);
+set-pinned — НАМЕРЕННЫЙ no-op (:218 — doc-comment
+:211-217: состояние pinned задано ТИПОМ (isZenFolder),
+внешнее присваивание НЕ может его изменить; наблюдаемое —
+диспозиция «Ignored»); icon_url — OPTIONAL CHAINING
+(пропавший «image» → ""-fallback, атрибут НИКОГДА не
+читается); атрибут NULL → ""-fallback; ПУСТОЙ href →
+""-fallback (JS || на falsy ""); литералы «image»/«href»
+VERBATIM (:220-222); reset_button — ?-короткое замыкание
+(ПРОПУСК родителя → querySelector НИКОГДА не запускается
+→ null; querySelector NULL → ?? null fallback — null в
+любом случае); литерал «.tab-reset-button» VERBATIM
+(:254-259); root_most_collapsed_folder — тело do-WHILE
+минимум ОДИН раз (приёмник всегда truthy); КАЖДЫЙ
+collapsed-предок ПЕРЕЗАПИСЫВАЕТ rootMost (ПОСЛЕДНЯЯ
+запись побеждает — ВНЕШНИЙ collapsed); конец цепи (null)
+останавливает обход; ничто не collapsed → null;
+циклическая цепь зациклится навсегда (как в JS-оригинале
+— ответственность термина хост-модель; записанный домен
+ацикличен).
+
+Wire-код слайса — тот же wirings/zen_folder.rs
+family-append: пять wire-имён плюс ДВА хелпера
+(f_opt_str — file-local конвенция восьми соседних wire-
+модулей: null ИЛИ отсутствие → None; f_collapsed_table —
+пары [handle, answer] с MISS-конвергенцией в false —
+конвенция attr-table); 7 новых строк очереди — чистый
+прирост; реестр дорос до 908 named-арм (zen-folder-арм —
+ШЕСТНАДЦАТЬ).
+
+Свидетель b141 — 4 бина (27 теста: 4 + 8 + 7 + 8 —
+zen_folders_{pinned,icon_url,reset_button,
+root_most_collapsed_folder}; пробы b154 P20-P24 + b156
+P1-P4, P16-P19); генератор трейсов реплицирует JS-
+семантику на python — от харнеса независим; ячеек
+совпало 18 из 18 (двойной пин: python-реплика против
+рукописного expected каждой ячейки).
+
+Дивергенций записанных — НОЛЬ. Числа батча:
+бины 3057 → 3075 (+18); аудит-очередь md5 f23f4f5c →
+5c97468a: чистый прирост семи строк (5 wire + 2 хелпера);
+плюс внутриаудитная правка чисел: хвост run_spec
+1200 → 1205 (пять dispatch-арм); Inventory Rust=2992 →
+2998 — уникальный прирост ШЕСТЬ (f_opt_str — дубль
+имени: восемь file-local копий уже посчитаны; новые
+имена: 5 wire + f_collapsed_table); остальной дифф —
+сдвиги нумерации; метки очереди НА МЕСТЕ: DONE 1469,
+NOT_STARTED 1364 (wire/хелпер-строки — секция харнесов
+без статуса). cp — 112.69% → 112.92% (2998/2655).
+Целевой харнес — 3075/3075 match (2/2); сьёт полный:
+11970 match / 0 fail — пул бинов 1432 (дельта к b140
+нулевая: 18 новых файлов суть СЦЕНАРИИ данных
+(не тест-функции)).
+
+Итог слайса: ПЯТЬ портов — в ячейках; семья
+ZenFolder.mjs — ОТКРЫТА (итого 16/20; впереди слайс 4 —
+lifecycle-события, ЧЕТЫРЕ строки — семья закроется
+20/20).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9335,13 +9429,31 @@ ZenFolder.mjs ОТКРЫТА (итого 11/20; впереди слайсы 3-4)
 | zen_folder_group_not_tab_group | zen_folder_group | hand-fixture | match |
 | zen_folder_icon_found | zen_folder_icon | hand-fixture | match |
 | zen_folder_icon_missing | zen_folder_icon | hand-fixture | match |
+| zen_folder_icon_url_empty_href | zen_folder_icon_url | hand-fixture | match |
+| zen_folder_icon_url_href | zen_folder_icon_url | hand-fixture | match |
+| zen_folder_icon_url_no_image | zen_folder_icon_url | hand-fixture | match |
+| zen_folder_icon_url_null_attribute | zen_folder_icon_url | hand-fixture | match |
 | zen_folder_icon_zero_identity | zen_folder_icon | hand-fixture | match |
 | zen_folder_is_zen_folder_extreme_identity | zen_folder_is_zen_folder | hand-fixture | match |
 | zen_folder_is_zen_folder_mid_domain | zen_folder_is_zen_folder | hand-fixture | match |
 | zen_folder_is_zen_folder_zero_identity | zen_folder_is_zen_folder | hand-fixture | match |
+| zen_folder_pinned_flag_false | zen_folder_pinned | hand-fixture | match |
+| zen_folder_pinned_flag_true | zen_folder_pinned | hand-fixture | match |
+| zen_folder_pinned_set_ignored_false | zen_folder_set_pinned | hand-fixture | match |
+| zen_folder_pinned_set_ignored_true | zen_folder_set_pinned | hand-fixture | match |
 | zen_folder_rename_sidebar_collapsed | zen_folder_rename | hand-fixture | match |
 | zen_folder_rename_sidebar_expanded | zen_folder_rename | hand-fixture | match |
 | zen_folder_rename_zero_label | zen_folder_rename | hand-fixture | match |
+| zen_folder_reset_button_absent | zen_folder_reset_button | hand-fixture | match |
+| zen_folder_reset_button_found | zen_folder_reset_button | hand-fixture | match |
+| zen_folder_reset_button_no_parent | zen_folder_reset_button | hand-fixture | match |
+| zen_folder_root_most_collapsed_inner_outer_gap | zen_folder_root_most_collapsed_folder | hand-fixture | match |
+| zen_folder_root_most_collapsed_last_in_chain | zen_folder_root_most_collapsed_folder | hand-fixture | match |
+| zen_folder_root_most_collapsed_middle_gap | zen_folder_root_most_collapsed_folder | hand-fixture | match |
+| zen_folder_root_most_collapsed_none | zen_folder_root_most_collapsed_folder | hand-fixture | match |
+| zen_folder_root_most_collapsed_outermost_three | zen_folder_root_most_collapsed_folder | hand-fixture | match |
+| zen_folder_root_most_collapsed_receiver | zen_folder_root_most_collapsed_folder | hand-fixture | match |
+| zen_folder_root_most_collapsed_two_chain | zen_folder_root_most_collapsed_folder | hand-fixture | match |
 | zen_folder_unpack_tabs_empty | zen_folder_unpack_tabs | hand-fixture | match |
 | zen_folder_unpack_tabs_mixed | zen_folder_unpack_tabs | hand-fixture | match |
 | zen_folder_unpack_tabs_split_view_maps | zen_folder_unpack_tabs | hand-fixture | match |
@@ -9566,4 +9678,4 @@ ZenFolder.mjs ОТКРЫТА (итого 11/20; впереди слайсы 3-4)
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3057; divergence 0; unsupported 0; total 3057
+summary: match 3075; divergence 0; unsupported 0; total 3075

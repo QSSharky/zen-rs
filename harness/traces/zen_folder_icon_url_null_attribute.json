@@ -1,0 +1,19 @@
+{
+ "scenario": "zen_folder_icon_url_null_attribute",
+ "port": "zen_folder_icon_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:220-222 (Q1100 — get iconURL). The Rust port src/zen/folders/zen_folder.rs:463. Cell: the image present (77) + the attribute NULL — the attribute leg fires; the result — the \"\" fallback (null || \"\").",
+ "facts": {},
+ "call": {
+  "icon_identity": 9,
+  "image_answer": 77,
+  "href_answer": null
+ },
+ "expected": {
+  "result": "",
+  "legs": [
+   "query_selector:9:image",
+   "get_attribute:77:href"
+  ]
+ }
+}

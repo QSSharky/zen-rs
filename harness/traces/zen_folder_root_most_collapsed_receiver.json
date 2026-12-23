@@ -1,0 +1,26 @@
+{
+ "scenario": "zen_folder_root_most_collapsed_receiver",
+ "port": "zen_folder_root_most_collapsed_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:318-328 (Q1109 — get rootMostCollapsedFolder). The Rust port src/zen/folders/zen_folder.rs:646. Cell: the receiver (9) collapsed + the chain end — the result — the receiver itself.",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "collapsed": [
+   [
+    9,
+    true
+   ]
+  ],
+  "groups": {
+   "9": null
+  }
+ },
+ "expected": {
+  "result": 9,
+  "legs": [
+   "collapsed:9",
+   "group_of:9"
+  ]
+ }
+}

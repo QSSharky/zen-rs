@@ -1,0 +1,19 @@
+{
+ "scenario": "zen_folder_reset_button_no_parent",
+ "port": "zen_folder_reset_button",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:254-259 (Q1103 — get resetButton). The Rust port src/zen/folders/zen_folder.rs:539. Cell: the ABSENT parent — the ?. short-circuit: the query leg NEVER fires (the witness); the result — null.",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "label_identity": 77,
+  "parent_answer": null,
+  "button_answer": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "parent_of:77"
+  ]
+ }
+}

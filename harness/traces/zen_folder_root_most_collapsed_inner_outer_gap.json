@@ -1,0 +1,40 @@
+{
+ "scenario": "zen_folder_root_most_collapsed_inner_outer_gap",
+ "port": "zen_folder_root_most_collapsed_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:318-328 (Q1109 — get rootMostCollapsedFolder). The Rust port src/zen/folders/zen_folder.rs:646. Cell: the chain 9 -> 77 -> 88; the receiver collapsed, the middle NOT, the outer collapsed — ONLY the collapsed overwrite; the result — 88 (the outermost).",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "collapsed": [
+   [
+    9,
+    true
+   ],
+   [
+    77,
+    false
+   ],
+   [
+    88,
+    true
+   ]
+  ],
+  "groups": {
+   "9": 77,
+   "77": 88,
+   "88": null
+  }
+ },
+ "expected": {
+  "result": 88,
+  "legs": [
+   "collapsed:9",
+   "group_of:9",
+   "collapsed:77",
+   "group_of:77",
+   "collapsed:88",
+   "group_of:88"
+  ]
+ }
+}

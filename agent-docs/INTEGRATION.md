@@ -9409,6 +9409,68 @@ match, 0 fail; пул бинов 1432 — дельта к b139 — нулева�
 iconURL Q1100, resetButton Q1103,
 rootMostCollapsedFolder Q1109 (ПЯТЬ строк; witness-бины
 zen_folders_*).
+(батч INTEGRATION-141; слайс 3 «pinned-пара +
+UI-геттеры» семьи ZenFolder.mjs от 2026-12-23): пять
+портов (pinned Q1098, set-pinned Q1099, iconURL Q1100,
+resetButton Q1103, rootMostCollapsedFolder Q1109 —
+zen/folders/zen_folder.rs + zen_folder_pinned.rs; 18
+ячеек трасс). Итого семьи 16 из 20; далее — слайс 4
+lifecycle-события (ЧЕТЫРЕ строки — семья ЗАКРОЕТСЯ
+20/20).
+
+Форма ног слайса: pinned — НОЛЬ ног (результат — флаг
+is_zen_folder verbatim); set-pinned — НОЛЬ ног (результат
+— диспозиция «Ignored» независимо от значения); icon_url —
+query_selector:{icon}:image + get_attribute:{image}:href
+(OPTIONAL CHAINING: пропуск «image» пропускает чтение
+атрибута); reset_button — parent_of:{label} + query_
+selector:{parent}:.tab-reset-button (?-короткое замыкание
+на родителе); root_most_collapsed_folder — collapsed:
+{current} + group_of:{current} на каждый шаг обхода
+(тело do-WHILE минимум ОДИН раз; ПОСЛЕДНЯЯ запись
+побеждает). Квирки: pinned — в JS флаг ЕСТЬ КОНСТАНТА
+true (Q1090 не читает член приёмника), FALSE-ячейка —
+полный домен стороны порта (verbatim, без сворачивания —
+прецедент B013); set-pinned — НАМЕРЕННЫЙ no-op (:218,
+doc :211-217 — состояние задано ТИПОМ; «Ignored» —
+наблюдаемое); icon_url — ""-fallback для NULL-атрибута
+И ПУСТОГО href (|| на falsy); литералы «image»/«href»
+VERBATIM (:220-222); reset_button — ?-замыкание (пропуск
+родителя → запрос НЕ запускается) + ?? null;
+«.tab-reset-button» VERBATIM (:254-259); root_most —
+КАЖДЫЙ collapsed-предок ПЕРЕЗАПИСЫВАЕТ rootMost
+(ПОСЛЕДНЯЯ запись — ВНЕШНИЙ); конец цепи останавливает
+обход; циклическая цепь зациклится (как в JS — термина
+хост-модель; домен ацикличен).
+
+Wire — тот же wirings/zen_folder.rs (family-append): 5
+wire + 2 хелпера (f_opt_str — file-local конвенция
+восьми соседей: null ИЛИ отсутствие → None;
+f_collapsed_table — пары [handle, answer] с MISS→false);
+7 строк очереди чистым приростом; хвост run_spec
+1200 → 1205 (пять dispatch-арм); Inventory Rust=2992 →
+2998 (уникальный прирост +6 — f_opt_str дубль имени:
+восемь file-local копий уже посчитаны); реестр 903 → 908
+named-арм (zen-folder-арм — ШЕСТНАДЦАТЬ); аудит-md5
+f23f4f5c → 5c97468a; метки очереди НА МЕСТЕ — DONE 1469,
+NOT_STARTED 1364; cp 112.69% → 112.92% (2998/2655).
+Целевой харнес — 3075/3075 (2/2); прогон полный:
+11970 match / 0 fail; пул бинов 1432 — дельта к b140
+нулевая (18 новых файлов суть СЦЕНАРИИ данных, не
+тестовые функции). Свидетель — 4 бина (27 теста: 4 + 8 + 7 + 8 —
+zen_folders_{pinned,icon_url,reset_button,
+root_most_collapsed_folder}; пробы b154 P20-P24 + b156
+P1-P4, P16-P19); двойной пин генератора (python-реплика
+против рукописного expected) — 18/18.
+Итог слайса: ПЯТЬ портов в ячейках; семья
+ZenFolder.mjs — ОТКРЫТА (итого 16/20; план ЧЕТЫРЕ
+слайса; дальше — lifecycle).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-142: слайс 4
+lifecycle-события — connectedCallback Q1087,
+unloadAllTabs Q1104, unloadAllActiveTabs Q1105, on_click
+Q1106 (ЧЕТЫРЕ строки — семья ЗАКРОЕТСЯ 20/20; witness-
+бины zen_folders_*).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

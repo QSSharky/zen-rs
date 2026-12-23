@@ -1,0 +1,14 @@
+{
+ "scenario": "zen_folder_pinned_set_ignored_true",
+ "port": "zen_folder_set_pinned",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:218 (Q1099 — set pinned: the intentional no-op; the doc comment :211-217 — the pinned state is type-determined). The Rust port src/zen/folders/zen_folder_pinned.rs:31. Cell: the attempted value true — the disposition «Ignored», NO leg (the no-op reads NOTHING).",
+ "facts": {},
+ "call": {
+  "attempted_value": true
+ },
+ "expected": {
+  "result": "Ignored",
+  "legs": []
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "scenario": "zen_folder_root_most_collapsed_last_in_chain",
+ "port": "zen_folder_root_most_collapsed_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:318-328 (Q1109 — get rootMostCollapsedFolder). The Rust port src/zen/folders/zen_folder.rs:646. Cell: the chain 9 -> 77 -> 88; the receiver + the middle collapsed, the outer NOT — the walk STOPS at the chain end (the last collapsed is the MIDDLE 77 — not the position); the result — 77.",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "collapsed": [
+   [
+    9,
+    true
+   ],
+   [
+    77,
+    true
+   ],
+   [
+    88,
+    false
+   ]
+  ],
+  "groups": {
+   "9": 77,
+   "77": 88,
+   "88": null
+  }
+ },
+ "expected": {
+  "result": 77,
+  "legs": [
+   "collapsed:9",
+   "group_of:9",
+   "collapsed:77",
+   "group_of:77",
+   "collapsed:88",
+   "group_of:88"
+  ]
+ }
+}

@@ -15,7 +15,11 @@
 //! trace cells. Slice 2 «mutations» (INTEGRATION-140):
 //! rename Q1093 + createSubfolder Q1094 + unpackTabs
 //! Q1095 + addTabs Q1107 — FOUR DONE ports, the
-//! seventeen trace cells.
+//! seventeen trace cells. Slice 3 «pinned-пара +
+//! UI-геттеры» (INTEGRATION-141): pinned Q1098,
+//! set-pinned Q1099, iconURL Q1100, resetButton Q1103,
+//! rootMostCollapsedFolder Q1109 — FIVE DONE ports,
+//! the eighteen trace cells.
 //!
 //! The mirror: src/zen/folders/zen_folder.rs carries the
 //! ports (the carriers FolderElement / FolderGroup /
@@ -147,6 +151,55 @@
 //! nothing, so the animate_collapse LEG ABSENCE is the
 //! length-check witness); the «folder-active» / «true»
 //! literals VERBATIM (:307).
+//!
+//! The legs of slice 3: pinned rides NO leg (the receiver
+//! member read IS the data — the result: the flag);
+//! set_pinned rides NO leg (the intentional no-op reads
+//! NOTHING — the result: the disposition «Ignored»);
+//! icon_url rides query_selector:{icon}:image +
+//! get_attribute:{image}:href (the OPTIONAL CHAINING: the
+//! missing «image» SKIPS the attribute read; the VERBATIM
+//! literals «image»/«href»; the result — the href OR the
+//! "" fallback); reset_button rides parent_of:{label} +
+//! query_selector:{parent}:.tab-reset-button (the label
+//! read rides NO leg — its identity rides the parent_of
+//! argument; the ABSENT parent SKIPS the query — the ?.
+//! short-circuit; the VERBATIM selector);
+//! root_most_collapsed_folder rides collapsed:{current} +
+//! group_of:{current} PER WALK ITERATION (the do-WHILE
+//! body ONCE MINIMUM; EVERY collapsed ancestor OVERWRITES
+//! rootMost — the LAST write wins). The pinned getter /
+//! setter ride the zen_folder_pinned.rs carrier
+//! (ZenFolderPinned — the is_zen_folder flag).
+//!
+//! The slice 3 QUIRK class (recorded, NOT fixed): pinned —
+//! the getter returns the is_zen_folder flag VERBATIM; in
+//! the REAL JS the flag is the CONSTANT true (the Q1090
+//! isZenFolder getter — the receiver member is NEVER
+//! read), so the pinned getter is constant-true in the JS
+//! original; the FALSE cell records the port-side TOTAL
+//! domain (the flag rides verbatim — no folding; the B013
+//! GlanceNode carrier precedent); set_pinned — the
+//! INTENTIONAL no-op setter (:218 — the doc comment
+//! :211-217: the pinned state is type-determined, the
+//! external assignment CANNOT change it; the disposition
+//! «Ignored» is the observable); icon_url — the OPTIONAL
+//! CHAINING (the missing «image» → the "" fallback, the
+//! attribute NEVER read); the attribute NULL → the ""
+//! fallback; the EMPTY href → the "" fallback (the JS ||
+//! on the falsy ""); the «image»/«href» literals VERBATIM
+//! (:220-222); reset_button — the ?. short-circuit (the
+//! ABSENT parent → the querySelector NEVER runs → null;
+//! the querySelector NULL → the ?? null fallback — null
+//! either way); the «.tab-reset-button» literal VERBATIM
+//! (:254-259); root_most_collapsed_folder — the do-WHILE
+//! body ONCE MINIMUM (the receiver is always truthy);
+//! EVERY collapsed ancestor OVERWRITES rootMost (the LAST
+//! write wins — the OUTERMOST collapsed folder); the chain
+//! end (null) stops the walk; none collapsed → null; a
+//! cyclic chain would loop forever (exactly as in the JS
+//! original — the termination is the host model's
+//! responsibility; the recorded domain is acyclic).
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -156,8 +209,9 @@ use serde_json::Value;
 
 use crate::zen::folders::{
     active_groups, add_tabs, all_items, all_items_recursive, child_active_groups, create_subfolder,
-    group, icon, is_zen_folder, rename, unpack_tabs, FolderElement, FolderGroup, FolderIcon,
-    ZenFolderHandle,
+    group, icon, icon_url, is_zen_folder, rename, reset_button, root_most_collapsed_folder,
+    unpack_tabs, FolderElement, FolderGroup, FolderIcon, PinnedSetterDisposition, ZenFolderHandle,
+    ZenFolderPinned,
 };
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
@@ -303,6 +357,45 @@ fn f_group_lookup(call: &Value, key: &str) -> BTreeMap<u64, Option<u64>> {
         None => BTreeMap::new(),
         Some(v) => serde_json::from_value(v.clone())
             .unwrap_or_else(|_| panic!("the trace carries the group lookup {key}")),
+    }
+}
+
+/// The Option<String> read (null OR absent -> None — the
+/// attribute-value carrier of the iconURL getter — the
+/// file-local convention of the sibling wire modules).
+fn f_opt_str(call: &Value, key: &str) -> Option<String> {
+    match call.get(key) {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(
+            v.as_str()
+                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
+                .to_string(),
+        ),
+    }
+}
+
+/// The collapsed-answer pairs read (the per-handle collapsed
+/// table of the rootMostCollapsedFolder walk — [handle,
+/// answer] rows; an UNRECORDED handle converges to false —
+/// the MISS domain, the attr-table convention; the walk
+/// visits every recorded handle).
+fn f_collapsed_table(call: &Value, key: &str) -> BTreeMap<u64, bool> {
+    match call.get(key) {
+        None => BTreeMap::new(),
+        Some(v) => serde_json::from_value::<Vec<[Value; 2]>>(v.clone())
+            .unwrap_or_else(|_| panic!("the trace carries the collapsed pairs {key}"))
+            .into_iter()
+            .map(|row| {
+                (
+                    row[0]
+                        .as_u64()
+                        .unwrap_or_else(|| panic!("the {key} row carries the handle")),
+                    row[1]
+                        .as_bool()
+                        .unwrap_or_else(|| panic!("the {key} row carries the answer")),
+                )
+            })
+            .collect(),
     }
 }
 
@@ -835,6 +928,181 @@ pub(in crate::host::equivalence) fn wire_zen_folder_add_tabs(spec: &TraceSpec) -
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1098 pinned wiring — the flag getter (:207-209; NO
+/// leg — the receiver member read IS the data, the flag
+/// rides the call; the result — the is_zen_folder flag
+/// VERBATIM. In the REAL JS the flag is the CONSTANT true
+/// (the Q1090 isZenFolder getter NEVER reads the receiver
+/// member); the FALSE cell records the port-side TOTAL
+/// domain — the flag rides verbatim, NO folding — the B013
+/// GlanceNode carrier precedent).
+pub(in crate::host::equivalence) fn wire_zen_folder_pinned(spec: &TraceSpec) -> Verdict {
+    let is_zen_folder_answer = f_bool(&spec.call, "is_zen_folder_answer");
+    let legs: Vec<String> = Vec::new();
+    let answer = ZenFolderPinned {
+        is_zen_folder: is_zen_folder_answer,
+    }
+    .pinned();
+    let result = serde_json::to_value(answer).expect("the bool serializes");
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+/// The Q1099 set-pinned wiring — the intentional no-op
+/// setter (:218 — the doc comment :211-217: the pinned
+/// state is type-determined (isZenFolder), the external
+/// assignment CANNOT change it; NO leg — the no-op reads
+/// NOTHING; the result — the disposition «Ignored»
+/// REGARDLESS of the attempted value; the carrier flag
+/// rides true — the setter NEVER reads it).
+pub(in crate::host::equivalence) fn wire_zen_folder_set_pinned(spec: &TraceSpec) -> Verdict {
+    let attempted_value = f_bool(&spec.call, "attempted_value");
+    let legs: Vec<String> = Vec::new();
+    let disposition = ZenFolderPinned {
+        is_zen_folder: true,
+    }
+    .set_pinned(attempted_value);
+    let result = match disposition {
+        PinnedSetterDisposition::Ignored => Value::String("Ignored".to_string()),
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+/// The Q1100 iconURL wiring — the optional-chaining
+/// attribute read (:220-222; the leg query_selector:{icon}:
+/// image — the VERBATIM «image»; then ONLY when the image
+/// EXISTS (the OPTIONAL CHAINING — the missing image SKIPS
+/// the attribute read) get_attribute:{image}:href — the
+/// VERBATIM «href»; the result — the href OR the ""
+/// fallback: the attribute NULL -> the fallback; the EMPTY
+/// href -> the fallback (the JS || on the falsy "")).
+pub(in crate::host::equivalence) fn wire_zen_folder_icon_url(spec: &TraceSpec) -> Verdict {
+    let icon_identity = f_u64(&spec.call, "icon_identity");
+    let image_answer = f_opt_u64(&spec.call, "image_answer");
+    let href_answer = f_opt_str(&spec.call, "href_answer");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let answer = icon_url(
+        icon_identity,
+        {
+            let l = legs.clone();
+            move |icon: u64, selector: &str| {
+                l.borrow_mut()
+                    .push(format!("query_selector:{icon}:{selector}"));
+                image_answer
+            }
+        },
+        {
+            let l = legs.clone();
+            move |image: u64, attribute: &str| {
+                l.borrow_mut()
+                    .push(format!("get_attribute:{image}:{attribute}"));
+                href_answer
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    let result = Value::String(answer);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1103 resetButton wiring — the parent-chain probe
+/// (:254-259; the leg parent_of:{label} — the label read
+/// rides NO leg (its identity rides the argument); then
+/// ONLY when the parent EXISTS (the ?. short-circuit — the
+/// ABSENT parent SKIPS the query) query_selector:{parent}:
+/// .tab-reset-button — the VERBATIM selector; the result —
+/// the button identity OR null (the querySelector NULL ->
+/// the ?? null fallback — null either way)).
+pub(in crate::host::equivalence) fn wire_zen_folder_reset_button(spec: &TraceSpec) -> Verdict {
+    let folder_identity = f_u64(&spec.call, "folder_identity");
+    let label_identity = f_u64(&spec.call, "label_identity");
+    let parent_answer = f_opt_u64(&spec.call, "parent_answer");
+    let button_answer = f_opt_u64(&spec.call, "button_answer");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let answer = reset_button(
+        folder_identity,
+        move |_folder: u64| label_identity,
+        {
+            let l = legs.clone();
+            move |label: u64| {
+                l.borrow_mut().push(format!("parent_of:{label}"));
+                parent_answer
+            }
+        },
+        {
+            let l = legs.clone();
+            move |parent: u64, selector: &str| {
+                l.borrow_mut()
+                    .push(format!("query_selector:{parent}:{selector}"));
+                button_answer
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    let result = match answer {
+        Some(answered) => serde_json::to_value(answered).expect("the u64 serializes"),
+        None => Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1109 rootMostCollapsedFolder wiring — the do-WHILE
+/// collapsed-ancestor walk (:318-328; the legs collapsed:
+/// {current} + group_of:{current} PER WALK ITERATION — the
+/// BODY runs ONCE MINIMUM (the receiver is always truthy);
+/// EVERY collapsed ancestor OVERWRITES rootMost — the LAST
+/// write wins (the OUTERMOST collapsed folder); the chain
+/// end (null) stops the walk; none collapsed -> null; the
+/// result — the OUTERMOST collapsed folder identity OR
+/// null).
+pub(in crate::host::equivalence) fn wire_zen_folder_root_most_collapsed_folder(
+    spec: &TraceSpec,
+) -> Verdict {
+    let folder = f_u64(&spec.call, "folder");
+    let collapsed = f_collapsed_table(&spec.call, "collapsed");
+    let groups = f_group_lookup(&spec.call, "groups");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let answer = root_most_collapsed_folder(
+        folder,
+        {
+            let l = legs.clone();
+            let ct = collapsed;
+            move |current: u64| {
+                l.borrow_mut().push(format!("collapsed:{current}"));
+                ct.get(&current).copied().unwrap_or(false)
+            }
+        },
+        {
+            let l = legs.clone();
+            let g = groups;
+            move |current: u64| {
+                l.borrow_mut().push(format!("group_of:{current}"));
+                g.get(&current).copied().flatten()
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    let result = match answer {
+        Some(answered) => serde_json::to_value(answered).expect("the u64 serializes"),
+        None => Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

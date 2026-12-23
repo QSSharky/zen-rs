@@ -1,0 +1,40 @@
+{
+ "scenario": "zen_folder_root_most_collapsed_outermost_three",
+ "port": "zen_folder_root_most_collapsed_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:318-328 (Q1109 — get rootMostCollapsedFolder). The Rust port src/zen/folders/zen_folder.rs:646. Cell: the chain 9 -> 77 -> 88; the receiver NOT collapsed, BOTH ancestors collapsed — the LAST write wins (the OUTERMOST 88); the result — 88.",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "collapsed": [
+   [
+    9,
+    false
+   ],
+   [
+    77,
+    true
+   ],
+   [
+    88,
+    true
+   ]
+  ],
+  "groups": {
+   "9": 77,
+   "77": 88,
+   "88": null
+  }
+ },
+ "expected": {
+  "result": 88,
+  "legs": [
+   "collapsed:9",
+   "group_of:9",
+   "collapsed:77",
+   "group_of:77",
+   "collapsed:88",
+   "group_of:88"
+  ]
+ }
+}

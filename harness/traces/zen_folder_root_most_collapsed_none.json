@@ -1,0 +1,26 @@
+{
+ "scenario": "zen_folder_root_most_collapsed_none",
+ "port": "zen_folder_root_most_collapsed_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:318-328 (Q1109 — get rootMostCollapsedFolder: the do-WHILE collapsed-ancestor walk). The Rust port src/zen/folders/zen_folder.rs:646. Cell: the receiver (9) NOT collapsed + the chain end — the BODY runs ONCE MINIMUM (the two legs fire ONCE); the result — null (none collapsed).",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "collapsed": [
+   [
+    9,
+    false
+   ]
+  ],
+  "groups": {
+   "9": null
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "collapsed:9",
+   "group_of:9"
+  ]
+ }
+}
