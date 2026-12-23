@@ -9337,6 +9337,78 @@ fail; пул бинов 1432 — дельта к b138 — нулевая:
 «mutations» семьи ZenFolder.mjs — rename Q1093 +
 createSubfolder Q1094 + unpackTabs Q1095 + addTabs Q1107
 (четыре порта; witness-бины zen_folders_*).
+(батч INTEGRATION-140; слайс 2 «mutations» —
+продолжение семьи ZenFolder.mjs от 2026-12-23): четыре
+порта (rename Q1093 + createSubfolder Q1094 + unpackTabs
+Q1095 + addTabs Q1107 — все в zen/folders/zen_folder.rs;
+17 ячеек трасс). Итого семьи 11 из 20; далее слайс 3
+«pinned-пара + UI-геттеры» (ПЯТЬ строк) и слайс 4
+«lifecycle-события» (ЧЕТЫРЕ строки).
+
+Форма ног слайса: rename — has_attribute (VERBATIM-
+литерал гварда «zen-sidebar-expanded» — documentElement
+AMBIENT, хендла у шва нет) + start_renamer:{label}:
+{explicit} (ДВА шва-аргумента); провал гварда = НОЛЬ ног
+(лейбл НЕ читается); create_subfolder — обход
+set_collapsed:{current}:false + group_of:{current} (тело
+do-WHILE минимум ОДИН раз) + create_folder:[]:{rename}:
+Subfolder:{insert_after} (ЧЕТЫРЕ аргумента); unpack_tabs —
+set_collapsed ПЕРВАЯ + legs фильтра all_items (ПРЯМОЙ
+порядок, ||-замыкание) + ПО ТАБУ В ОБРАТНОМ ПОРЯДКЕ
+group_of + has_attribute split-view/zen-empty +
+remove_tab/ungroup_tab; add_tabs — per-tab legs +
+super_add_tabs:{полный список} + guard-ноги collapsed/
+session_restoring/is_live_folder (&&-КОРОТКОЕ ЗАМЫКАНИЕ)
++ outside set_attribute ПОРЯДОК + animate_collapse
+ПОСЛЕДНЯЯ. Все четыре порта — unit (результат null —
+unit-прецедент compact-mode). Квирки: обход create_
+subfolder БЕЗ visited-гарда (цикл групп бесконечен в
+обеих языках — нетрассируем); INVERSION renameFolder
+(!testingEnabled); «Subfolder» VERBATIM (:157); [] —
+структурный пустой срез; обратная итерация unpack_tabs —
+пин порядка; MISSING группа таба = TypeError как MID-LOOP
+PREFIX (обработанные остаются, последующие не достигаются);
+split-view-отображение переносит действие на ГРУППУ
+(«split-view-group» VERBATIM); «zen-empty-tab» VERBATIM;
+add_tabs — ДВА НЕЗАВИСИМЫХ if на таб (essential ПЕРВЫЙ +
+FALSE-литерал removeEssentials VERBATIM; groupless tab
+(null) !== this → OUTSIDE); super.addTabs берёт ПОЛНЫЙ
+список; 4-условный &&-гард с замыканием (collapsed
+ПЕРВЫЙ; _sessionRestoring только если collapsed;
+isLiveFolder только если collapsed && !sessionRestoring;
+length-проверка ПОСЛЕДНЯЯ — БЕЗ своей ноги: отсутствие
+ноги animate_collapse есть её свидетель). Wire — тот же
+wirings/zen_folder.rs (family-append): 4 wire-имени + 2
+хелпера (f_attr_table — триплеты [handle, literal,
+answer] с MISS-конвергенцией; f_group_lookup — таблица
+.group с конвергенцией в None); 6 строк очереди чистым
+приростом; реестр 903 named-арм (zen-folder-арм —
+ОДИННАДЦАТЬ). Свидетель — 4 бина (33 теста: 7 + 7 + 9 +
+10; пробы b154 + b157); JS-семантика репликована на
+python — двойная защита СРАБОТАЛА: реплика поймала ДВЕ
+ошибки пина в черновике (проба zen-empty-tab идёт на
+MAPPED-элемент, а не на группу) — исправлены до записи;
+ячейки сошлись все: 17/17. Дивергенций нет — слайс 2
+чист (записей ноль). Числа батча: бины 3040 → 3057
+(+17);
+audit-md5 3ad06b48 → f23f4f5c (чистый прирост 6 строк — 4
+wire + 2 хелпера; хвост run_spec 1200; Inventory
+Rust=2986 → 2992 (уникальный прирост +6 — все имена новые); остальной дифф — сдвиги нумерации); метки
+очереди на месте — DONE 1469, NOT_STARTED 1364; cp
+112.47% → 112.69% (2992/2655). Целевой харнес — 3057/3057
+(2/2). Полный прогон: 11970
+match, 0 fail; пул бинов 1432 — дельта к b139 — нулевая
+(17 новых файлов суть сценарии данных, не тестовые
+функции).
+Итог слайса: ЧЕТЫРЕ порта в ячейках;
+семья ZenFolder.mjs — ОТКРЫТА (итого 11/20; план четыре
+слайса).
+
+Следующим батком идёт INTEGRATION-141: слайс 3
+«pinned-пара + UI-геттеры» — pinned Q1098/Q1099,
+iconURL Q1100, resetButton Q1103,
+rootMostCollapsedFolder Q1109 (ПЯТЬ строк; witness-бины
+zen_folders_*).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

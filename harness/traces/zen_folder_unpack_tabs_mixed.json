@@ -1,0 +1,77 @@
+{
+ "scenario": "zen_folder_unpack_tabs_mixed",
+ "port": "zen_folder_unpack_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:162-172 (Q1095 — unpackTabs(): the collapsed-first + the REVERSED allItems loop + the split-view mapping + the «zen-empty-tab» branch). The Rust port src/zen/folders/zen_folder.rs unpack_tabs (:413). Cell: the mixed domain — the reversed order [3,2,1]: the split-view group maps tab 2 onto group 20; tab 3 empties (remove); tabs 1 and 20 ungroup.",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "children": [
+   1,
+   2,
+   3
+  ],
+  "classes": {},
+  "groups": {
+   "1": 10,
+   "2": 20,
+   "3": 30
+  },
+  "attrs": [
+   [
+    10,
+    "split-view-group",
+    false
+   ],
+   [
+    30,
+    "split-view-group",
+    false
+   ],
+   [
+    20,
+    "split-view-group",
+    true
+   ],
+   [
+    3,
+    "zen-empty-tab",
+    true
+   ],
+   [
+    20,
+    "zen-empty-tab",
+    false
+   ],
+   [
+    1,
+    "zen-empty-tab",
+    false
+   ]
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_collapsed:9:false",
+   "class_contains:1:zen-tab-group-start",
+   "class_contains:1:pinned-tabs-container-separator",
+   "class_contains:2:zen-tab-group-start",
+   "class_contains:2:pinned-tabs-container-separator",
+   "class_contains:3:zen-tab-group-start",
+   "class_contains:3:pinned-tabs-container-separator",
+   "group_of:3",
+   "has_attribute:30:split-view-group",
+   "has_attribute:3:zen-empty-tab",
+   "remove_tab:3",
+   "group_of:2",
+   "has_attribute:20:split-view-group",
+   "has_attribute:20:zen-empty-tab",
+   "ungroup_tab:20",
+   "group_of:1",
+   "has_attribute:10:split-view-group",
+   "has_attribute:1:zen-empty-tab",
+   "ungroup_tab:1"
+  ]
+ }
+}

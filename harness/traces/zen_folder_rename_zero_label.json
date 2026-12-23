@@ -1,0 +1,18 @@
+{
+ "scenario": "zen_folder_rename_zero_label",
+ "port": "zen_folder_rename",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:138-146 (Q1093 — rename(): the sidebar-expanded guard on documentElement, then gZenTabRenamer.start with the explicit:true option). The Rust port src/zen/folders/zen_folder.rs rename (:270). Cell: the zero-identity edge — the guard passes, the label 0 rides the start leg.",
+ "facts": {},
+ "call": {
+  "sidebar_expanded_answer": true,
+  "label_identity": 0
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "has_attribute:zen-sidebar-expanded",
+   "start_renamer:0:true"
+  ]
+ }
+}

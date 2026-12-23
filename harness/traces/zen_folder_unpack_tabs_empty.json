@@ -1,0 +1,20 @@
+{
+ "scenario": "zen_folder_unpack_tabs_empty",
+ "port": "zen_folder_unpack_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:162-172 (Q1095 — unpackTabs(): the collapsed-first + the REVERSED allItems loop + the split-view mapping + the «zen-empty-tab» branch). The Rust port src/zen/folders/zen_folder.rs unpack_tabs (:413). Cell: the empty domain — no children: the collapsed leg ONLY (no filter legs, no loop legs).",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "children": [],
+  "classes": {},
+  "groups": {},
+  "attrs": []
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_collapsed:9:false"
+  ]
+ }
+}

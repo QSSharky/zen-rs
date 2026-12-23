@@ -1,0 +1,26 @@
+{
+ "scenario": "zen_folder_create_subfolder_root_chain",
+ "port": "zen_folder_create_subfolder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:148-160 (Q1094 — createSubfolder(): the do-WHILE parent expansion + gZenFolders.createFolder([], Ellipsis) with the renameFolder inversion + the «Subfolder» label + insertAfter). The Rust port src/zen/folders/zen_folder.rs create_subfolder (:298). Cell: the two-level walk (9 -> 5 -> null) — BOTH set_collapsed legs fire; the INVERSION (testing false -> rename true).",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "groups": {
+   "9": 5,
+   "5": null
+  },
+  "testing_enabled": false,
+  "last_element_child": 33
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_collapsed:9:false",
+   "group_of:9",
+   "set_collapsed:5:false",
+   "group_of:5",
+   "create_folder:[]:true:Subfolder:33"
+  ]
+ }
+}

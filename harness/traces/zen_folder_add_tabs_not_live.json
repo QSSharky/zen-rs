@@ -1,0 +1,37 @@
+{
+ "scenario": "zen_folder_add_tabs_not_live",
+ "port": "zen_folder_add_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:289-311 (Q1107 — addTabs(tabs): the per-tab loop with the TWO independent ifs + super.addTabs(FULL) + the 4-condition && guard + the outside activation). The Rust port src/zen/folders/zen_folder.rs add_tabs (:768). Cell: the not-live short-circuit — collapsed true, session false, live false: the length check NEVER fires (no legs after is_live), no activation.",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "tabs": [
+   1
+  ],
+  "groups": {
+   "1": 5
+  },
+  "attrs": [
+   [
+    1,
+    "zen-essential",
+    false
+   ]
+  ],
+  "collapsed_answer": true,
+  "session_restoring_answer": false,
+  "is_live_folder_answer": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "has_attribute:1:zen-essential",
+   "group_of:1",
+   "super_add_tabs:1",
+   "collapsed:9",
+   "session_restoring",
+   "is_live_folder:9"
+  ]
+ }
+}

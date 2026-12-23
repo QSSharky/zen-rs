@@ -1,0 +1,33 @@
+{
+ "scenario": "zen_folder_add_tabs_groupless_collapsed",
+ "port": "zen_folder_add_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:289-311 (Q1107 — addTabs(tabs): the per-tab loop with the TWO independent ifs + super.addTabs(FULL) + the 4-condition && guard + the outside activation). The Rust port src/zen/folders/zen_folder.rs add_tabs (:768). Cell: the GROUP-LESS tab (no group key) — None !== this -> OUTSIDE (the data); the collapsed guard (false) short-circuits: NO session/live legs, NO activation.",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "tabs": [
+   1
+  ],
+  "groups": {},
+  "attrs": [
+   [
+    1,
+    "zen-essential",
+    false
+   ]
+  ],
+  "collapsed_answer": false,
+  "session_restoring_answer": false,
+  "is_live_folder_answer": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "has_attribute:1:zen-essential",
+   "group_of:1",
+   "super_add_tabs:1",
+   "collapsed:9"
+  ]
+ }
+}

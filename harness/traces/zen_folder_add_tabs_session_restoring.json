@@ -1,0 +1,45 @@
+{
+ "scenario": "zen_folder_add_tabs_session_restoring",
+ "port": "zen_folder_add_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:289-311 (Q1107 — addTabs(tabs): the per-tab loop with the TWO independent ifs + super.addTabs(FULL) + the 4-condition && guard + the outside activation). The Rust port src/zen/folders/zen_folder.rs add_tabs (:768). Cell: the session-restoring short-circuit — collapsed true, session true: the is_live read NEVER fires, no activation.",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "tabs": [
+   1,
+   2
+  ],
+  "groups": {
+   "1": 9,
+   "2": 5
+  },
+  "attrs": [
+   [
+    1,
+    "zen-essential",
+    false
+   ],
+   [
+    2,
+    "zen-essential",
+    false
+   ]
+  ],
+  "collapsed_answer": true,
+  "session_restoring_answer": true,
+  "is_live_folder_answer": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "has_attribute:1:zen-essential",
+   "group_of:1",
+   "has_attribute:2:zen-essential",
+   "group_of:2",
+   "super_add_tabs:1,2",
+   "collapsed:9",
+   "session_restoring"
+  ]
+ }
+}

@@ -6393,6 +6393,120 @@ cp — 112.02% → 112.47% (2986/2655). Целевой харнес —
 
 Итог слайса: 7 портов семьи ZenFolder.mjs — в ячейках;
 семья ОТКРЫТА (план: слайсы 2-3-4).
+
+## Срез 113 (INTEGRATION-140): ZenFolder.mjs,
+слайс 2 «mutations» (ЧЕТЫРЕ порта-мутации семьи:
+rename, createSubfolder, unpackTabs, addTabs —
+Q1093/Q1094/Q1095/Q1107; все в
+zen/folders/zen_folder.rs). Семья ZenFolder.mjs —
+ЭЛЕМЕНТ папки; план ЧЕТЫРЕ слайса: этот — 4 DONE-строки
+(итого семьи 11 из 20); впереди слайс 3 — pinned-пара
+Q1098/Q1099, iconURL Q1100, resetButton Q1103,
+rootMostCollapsedFolder Q1109 (ПЯТЬ строк), затем слайс
+4 — connectedCallback Q1087, unloadAllTabs Q1104,
+unloadAllActiveTabs Q1105, on_click Q1106 (ЧЕТЫРЕ
+строки).
+
+Форма ног слайса 2: rename — has_attribute:{literal}
+(гвард-атрибут «zen-sidebar-expanded» — documentElement
+AMBIENT, хендла у шва НЕТ) + start_renamer:{label}:
+{explicit} (опции как ДВА шва-аргумента — identity лейбла
++ VERBATIM true); провал гварда = НОЛЬ дальнейших ног
+(лейбл НЕ читается — ZERO-effect пин). create_subfolder —
+set_collapsed:{current}:false + group_of:{current} НА
+КАЖДУЮ ИТЕРАЦИЮ обхода (тело do-WHILE минимум ОДИН раз —
+первая set_collapsed fires безусловно) + create_folder:
+[]:{rename_folder}:Subfolder:{insert_after} (ЧЕТЫРЕ шва-
+аргумента: структурный пустой срез + INVERSION
+renameFolder + VERBATIM-лейбл + handle insertAfter);
+ЧТЕНИЯ testing / last-child ног НЕТ (их результаты
+едут в ноге create_folder). unpack_tabs — set_collapsed:
+{folder}:false ПЕРВАЯ + legs фильтра sibling all_items
+(class_contains — ПРЯМОЙ порядок, ||-КОРОТКОЕ ЗАМЫКАНИЕ)
++ ПО ЭЛЕМЕНТУ В ОБРАТНОМ ПОРЯДКЕ: group_of:{tab} +
+has_attribute:{group}:split-view-group + has_attribute:
+{mapped}:zen-empty-tab + remove_tab:{mapped} ИЛИ
+ungroup_tab:{mapped}. add_tabs — ПО ТАБУ: has_attribute:
+{tab}:zen-essential + (essential-ветка) remove_essentials:
+{tab}:false + group_of:{tab}; затем super_add_tabs:{list}
+(ПОЛНЫЙ список через запятую — child-ops прецедент; []
+пустая форма); затем guard-ноги collapsed:{folder} +
+session_restoring (AMBIENT — хендла нет) + is_live_folder:
+{folder} (&&-КОРОТКОЕ ЗАМЫКАНИЕ: каждая нога fires ТОЛЬКО
+когда предыдущее условие прошло); затем outside-армы
+set_attribute:{tab}:folder-active:true ПОРЯДОК +
+animate_collapse:{folder} ПОСЛЕДНЯЯ. Все четыре порта
+возвращают НИЧЕГО — observable результата есть JSON null
+(unit-прецедент compact-mode).
+
+Квирки записаны (не починены): rename — гвард-атрибут
+живёт на documentElement (AMBIENT-цель — сигнатура шва
+несёт литерал alone, без хендла); failure-путь лейбл НЕ
+читает (ZERO-effect пин); опция explicit:true VERBATIM
+(:144); create_subfolder — обход БЕЗ visited-гарда (В
+ОТЛИЧИЕ от active_groups: циклическая цепь групп
+бесконечна В ОБЕИХ языках — домен цикла НЕТРАССИРУЕМ);
+лейбл «Subfolder» VERBATIM (:157); renameFolder INVERSION
+(!testingEnabled — false-литерал переворачивается в true-
+rename); первый аргумент createFolder — структурный
+пустой срез ([] — едет в ноге литеральной формой);
+unpack_tabs — ОБРАТНАЯ итерация (свежий отфильтрованный
+массив reverse — пин порядка); ОТСУТСТВУЮЩАЯ группа таба —
+JS TypeError (null.hasAttribute) — смоделировано как
+MID-LOOP PREFIX (обработанные элементы остаются,
+проблемный бросает, последующие НЕ достигаются —
+прецедент tabs_popup initTabsPopup); split-view-
+отображение переносит действие на ГРУППУ («split-view-
+group» литерал VERBATIM :165); ветка «zen-empty-tab»
+VERBATIM (:166); add_tabs — ДВА НЕЗАВИСИМЫХ if на таб
+(проверка «zen-essential» ПЕРВАЯ с FALSE-литералом
+removeEssentials(tab, false) VERBATIM :293; затем
+проверка group !== this — таб БЕЗ группы (null) !== this
+→ OUTSIDE); super.addTabs берёт ПОЛНЫЙ список табов (НЕ
+outside-подмножество); 4-условный &&-гард с коротким
+замыканием (collapsed ПЕРВЫЙ; _sessionRestoring читается
+ТОЛЬКО если collapsed; isLiveFolder ТОЛЬКО если collapsed
+&& !sessionRestoring; length-проверка ПОСЛЕДНЯЯ — БЕЗ
+своей ноги: forEach по ПУСТУМУ outside-множеству не
+fires, ПОЭТОМУ ОТСУТСТВИЕ ноги animate_collapse есть
+свидетель length-проверки); литералы «folder-active» /
+«true» VERBATIM (:307).
+
+Wire-функции слайса — в тот же wirings/zen_folder.rs
+(family-append): четыре wire-имени плюс ДВА хелпера
+(f_attr_table — атриб-триплеты [handle, literal, answer]
+с MISS-конвергенцией в false; f_group_lookup — таблица
+.group identity -> parent|null с конвергенцией пропуска
+ключа в None — домен листьев/конца обхода); 6 новых строк
+очереди (чистый прирост). Реестр дорос до 903
+named-арм (zen-folder-арм — ОДИННАДЦАТЬ).
+
+Свидетель b140 — 4 бина (33 теста: 7 + 7 + 9 + 10 —
+zen_folders_* бины семьи для портов элемента; пробы
+b154 P1-P12 + b157 A1-A11/P20-P21); генератор трейсов
+реплицирует JS-семантику на python — от харнеса
+независим; ячеек совпало 17 из 17. Двойная защита пина
+СРАБОТАЛА: python-реплика поймала ДВЕ ошибки пина в
+черновике (проба «zen-empty-tab» идёт на MAPPED-элемент,
+а не на группу — mixed/typeerror ячейки) — исправлены
+ДО записи; в трейсы попала только выверенная форма.
+
+Записанных дивергенций — НОЛЬ. Числа батча:
+бины 3040 → 3057 (+17); аудит-очередь md5 3ad06b48 →
+f23f4f5c: чистый прирост шести строк (4 wire + 2 хелпера);
+плюс одна внутриаудитная коррекция чисел: хвост run_spec
+1196 → 1200 (четыре dispatch-арм — fmt свернул все в
+однострочные); Inventory Rust=2986 → 2992 — уникальный
+прирост ШЕСТЬ (4 wire + 2 хелпера — все имена новые);
+остальной дифф — сдвиги нумерации; метки очереди на месте: DONE 1469,
+NOT_STARTED 1364. cp — 112.47% → 112.69% (2992/2655).
+Целевой харнес — 3057/3057 match (2/2). Полный сьёт:
+11970 match при 0 fail — пул бинов 1432 (дельта к b139
+нулевая: 17 новых файлов суть сценарии данных (не
+тест-функции)).
+
+Итог: ЧЕТЫРЕ порта слайса — в ячейках; семья
+ZenFolder.mjs ОТКРЫТА (итого 11/20; впереди слайсы 3-4).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9193,6 +9307,11 @@ cp — 112.02% → 112.47% (2986/2655). Целевой харнес —
 | zen_folder_active_groups_deep_chain | zen_folder_active_groups | hand-fixture | match |
 | zen_folder_active_groups_self_active | zen_folder_active_groups | hand-fixture | match |
 | zen_folder_active_groups_self_inactive | zen_folder_active_groups | hand-fixture | match |
+| zen_folder_add_tabs_all_inside | zen_folder_add_tabs | hand-fixture | match |
+| zen_folder_add_tabs_groupless_collapsed | zen_folder_add_tabs | hand-fixture | match |
+| zen_folder_add_tabs_not_live | zen_folder_add_tabs | hand-fixture | match |
+| zen_folder_add_tabs_outside_activated | zen_folder_add_tabs | hand-fixture | match |
+| zen_folder_add_tabs_session_restoring | zen_folder_add_tabs | hand-fixture | match |
 | zen_folder_all_items_all_kept | zen_folder_all_items | hand-fixture | match |
 | zen_folder_all_items_both_dropped | zen_folder_all_items | hand-fixture | match |
 | zen_folder_all_items_empty | zen_folder_all_items | hand-fixture | match |
@@ -9206,6 +9325,10 @@ cp — 112.02% → 112.47% (2986/2655). Целевой харнес —
 | zen_folder_child_active_groups_empty_answer | zen_folder_child_active_groups | hand-fixture | match |
 | zen_folder_child_active_groups_folder_tag | zen_folder_child_active_groups | hand-fixture | match |
 | zen_folder_child_active_groups_pins_tag | zen_folder_child_active_groups | hand-fixture | match |
+| zen_folder_create_subfolder_deep_chain | zen_folder_create_subfolder | hand-fixture | match |
+| zen_folder_create_subfolder_root_chain | zen_folder_create_subfolder | hand-fixture | match |
+| zen_folder_create_subfolder_testing | zen_folder_create_subfolder | hand-fixture | match |
+| zen_folder_create_subfolder_zero | zen_folder_create_subfolder | hand-fixture | match |
 | zen_folder_group_found | zen_folder_group | hand-fixture | match |
 | zen_folder_group_missing_grandparent | zen_folder_group | hand-fixture | match |
 | zen_folder_group_missing_parent | zen_folder_group | hand-fixture | match |
@@ -9216,6 +9339,14 @@ cp — 112.02% → 112.47% (2986/2655). Целевой харнес —
 | zen_folder_is_zen_folder_extreme_identity | zen_folder_is_zen_folder | hand-fixture | match |
 | zen_folder_is_zen_folder_mid_domain | zen_folder_is_zen_folder | hand-fixture | match |
 | zen_folder_is_zen_folder_zero_identity | zen_folder_is_zen_folder | hand-fixture | match |
+| zen_folder_rename_sidebar_collapsed | zen_folder_rename | hand-fixture | match |
+| zen_folder_rename_sidebar_expanded | zen_folder_rename | hand-fixture | match |
+| zen_folder_rename_zero_label | zen_folder_rename | hand-fixture | match |
+| zen_folder_unpack_tabs_empty | zen_folder_unpack_tabs | hand-fixture | match |
+| zen_folder_unpack_tabs_mixed | zen_folder_unpack_tabs | hand-fixture | match |
+| zen_folder_unpack_tabs_split_view_maps | zen_folder_unpack_tabs | hand-fixture | match |
+| zen_folder_unpack_tabs_start_dropped | zen_folder_unpack_tabs | hand-fixture | match |
+| zen_folder_unpack_tabs_typeerror_prefix | zen_folder_unpack_tabs | hand-fixture | match |
 | zen_library_active_section_hit | zen_library_active_section | hand-fixture | match |
 | zen_library_active_section_miss | zen_library_active_section | hand-fixture | match |
 | zen_library_active_tab_downloads | zen_library_active_tab | hand-fixture | match |
@@ -9435,4 +9566,4 @@ cp — 112.02% → 112.47% (2986/2655). Целевой харнес —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3040; divergence 0; unsupported 0; total 3040
+summary: match 3057; divergence 0; unsupported 0; total 3057

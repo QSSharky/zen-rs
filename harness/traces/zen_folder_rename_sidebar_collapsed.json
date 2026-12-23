@@ -1,0 +1,17 @@
+{
+ "scenario": "zen_folder_rename_sidebar_collapsed",
+ "port": "zen_folder_rename",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:138-146 (Q1093 — rename(): the sidebar-expanded guard on documentElement, then gZenTabRenamer.start with the explicit:true option). The Rust port src/zen/folders/zen_folder.rs rename (:270). Cell: the guard fails — the ZERO-effect pin: the label is NEVER read, the start leg NEVER fires.",
+ "facts": {},
+ "call": {
+  "sidebar_expanded_answer": false,
+  "label_identity": 77
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "has_attribute:zen-sidebar-expanded"
+  ]
+ }
+}

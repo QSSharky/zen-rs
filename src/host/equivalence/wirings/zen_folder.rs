@@ -12,7 +12,10 @@
 //! isZenFolder Q1090 + activeGroups Q1091 +
 //! childActiveGroups Q1092 + allItemsRecursive Q1096 +
 //! allItems Q1097 — SEVEN DONE ports, the twenty-nine
-//! trace cells.
+//! trace cells. Slice 2 «mutations» (INTEGRATION-140):
+//! rename Q1093 + createSubfolder Q1094 + unpackTabs
+//! Q1095 + addTabs Q1107 — FOUR DONE ports, the
+//! seventeen trace cells.
 //!
 //! The mirror: src/zen/folders/zen_folder.rs carries the
 //! ports (the carriers FolderElement / FolderGroup /
@@ -73,6 +76,77 @@
 //! non-terminating); the UNREAD carrier tag positions
 //! carry the folder tag / the define literal «zen-folder»
 //! (:331 — recorded, no folding observed).
+//!
+//! The legs of slice 2: rename rides
+//! has_attribute:{literal} (the sidebar guard — document-
+//! Element carries NO handle: the seam takes the VERBATIM
+//! literal «zen-sidebar-expanded» alone) + start_renamer:
+//! {label}:{explicit} (the options object as the TWO seam
+//! arguments — the label identity + the VERBATIM true); the
+//! GUARD FAILURE = ZERO further legs (the label is NEVER
+//! read — the pin). create_subfolder rides
+//! set_collapsed:{current}:false + group_of:{current} PER
+//! WALK ITERATION (the do-WHILE body runs ONCE MINIMUM —
+//! the first set_collapsed fires unconditionally) +
+//! create_folder:[]:{rename_folder}:Subfolder:
+//! {insert_after} (the FOUR seam arguments — the structural
+//! empty slice, the renameFolder INVERSION, the VERBATIM
+//! «Subfolder» label, the insertAfter handle); the testing /
+//! last-child reads ride NO leg (their results ride the
+//! create_folder leg). unpack_tabs rides set_collapsed:
+//! {folder}:false FIRST + the sibling all_items filter legs
+//! (class_contains — FORWARD order, the || short-circuit) +
+//! PER ITEM IN REVERSE ORDER: group_of:{tab} +
+//! has_attribute:{group}:split-view-group + has_attribute:
+//! {mapped}:zen-empty-tab + remove_tab:{mapped} OR
+//! ungroup_tab:{mapped}. add_tabs rides PER TAB:
+//! has_attribute:{tab}:zen-essential + (the essential arm)
+//! remove_essentials:{tab}:false + group_of:{tab}; then
+//! super_add_tabs:{list} (the FULL tabs comma-joined — the
+//! child-ops precedent; [] the empty form); then the guard
+//! legs collapsed:{folder} + session_restoring (ambient —
+//! no handle) + is_live_folder:{folder} (the && SHORT-
+//! CIRCUIT: each leg fires ONLY when the previous condition
+//! passed); then the outside arms set_attribute:{tab}:
+//! folder-active:true IN ORDER + animate_collapse:{folder}
+//! LAST. All four ports return NOTHING — the result
+//! observable is JSON null (the compact-mode unit precedent).
+//!
+//! The slice 2 QUIRK class (recorded, NOT fixed): rename —
+//! the guard attribute lives on documentElement (the AMBIENT
+//! target — the seam signature carries the literal alone, no
+//! handle); the failure path reads NO label (the ZERO-effect
+//! pin); the explicit:true option VERBATIM (:144);
+//! create_subfolder — the do-WHILE expansion has NO visited
+//! guard (UNLIKE active_groups: a CYCLIC group chain
+//! infinite-loops in BOTH the JS and the Rust — the cycle
+//! domain is NOT trace-representable); the «Subfolder»
+//! label VERBATIM (:157); the renameFolder INVERSION
+//! (!testingEnabled — the false literal flips to the true
+//! rename); the first createFolder argument is the
+//! structural empty slice ([] — rides the leg as the
+//! literal form); unpack_tabs — the REVERSED iteration (the
+//! fresh filtered array reversed — the order pin); a MISSING
+//! tab.group is the JS TypeError (null.hasAttribute) —
+//! modeled as the MID-LOOP PREFIX (the processed items stay,
+//! the offending one throws, the later items are NEVER
+//! reached — the tabs_popup initTabsPopup precedent); the
+//! split-view mapping moves the action to the GROUP
+//! («split-view-group» literal VERBATIM :165); the
+//! «zen-empty-tab» branch literal VERBATIM (:166); add_
+//! Tabs — the TWO INDEPENDENT ifs per tab (the
+//! «zen-essential» check FIRST with the FALSE-literal
+//! removeEssentials(tab, false) VERBATIM :293; then the
+//! group !== this check — a GROUP-LESS tab (null) !== this
+//! → OUTSIDE); super.addTabs takes the FULL tabs (NOT the
+//! outside subset); the 4-condition && guard SHORT-CIRCUITS
+//! (collapsed FIRST; the _sessionRestoring read ONLY if
+//! collapsed; isLiveFolder ONLY if collapsed &&
+//! !sessionRestoring; the LENGTH check last — with NO leg
+//! of its own: the forEach over an EMPTY outside set fires
+//! nothing, so the animate_collapse LEG ABSENCE is the
+//! length-check witness); the «folder-active» / «true»
+//! literals VERBATIM (:307).
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -81,8 +155,9 @@ use std::rc::Rc;
 use serde_json::Value;
 
 use crate::zen::folders::{
-    active_groups, all_items, all_items_recursive, child_active_groups, group, icon, is_zen_folder,
-    FolderElement, FolderGroup, FolderIcon, ZenFolderHandle,
+    active_groups, add_tabs, all_items, all_items_recursive, child_active_groups, create_subfolder,
+    group, icon, is_zen_folder, rename, unpack_tabs, FolderElement, FolderGroup, FolderIcon,
+    ZenFolderHandle,
 };
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
@@ -187,6 +262,48 @@ fn f_group_table(call: &Value, key: &str) -> Vec<FolderGroup> {
             )
         })
         .collect()
+}
+
+/// The attr-triples read (the hasAttribute answer table —
+/// [handle, literal, answer] rows; an UNRECORDED pair
+/// converges to false — the MISS domain, the AttrFact
+/// convention).
+fn f_attr_table(call: &Value, key: &str) -> BTreeMap<(u64, String), bool> {
+    match call.get(key) {
+        None => BTreeMap::new(),
+        Some(v) => serde_json::from_value::<Vec<[Value; 3]>>(v.clone())
+            .unwrap_or_else(|_| panic!("the trace carries the attr triples {key}"))
+            .into_iter()
+            .map(|row| {
+                (
+                    (
+                        row[0]
+                            .as_u64()
+                            .unwrap_or_else(|| panic!("the {key} row carries the handle")),
+                        row[1]
+                            .as_str()
+                            .unwrap_or_else(|| panic!("the {key} row carries the literal"))
+                            .to_string(),
+                    ),
+                    row[2]
+                        .as_bool()
+                        .unwrap_or_else(|| panic!("the {key} row carries the answer")),
+                )
+            })
+            .collect(),
+    }
+}
+
+/// The .group lookup read (the identity -> parent|null table
+/// of the create_subfolder walk + the tab.group
+/// decompositions; a MISSING key converges to None — the
+/// leaf / walk-end domain).
+fn f_group_lookup(call: &Value, key: &str) -> BTreeMap<u64, Option<u64>> {
+    match call.get(key) {
+        None => BTreeMap::new(),
+        Some(v) => serde_json::from_value(v.clone())
+            .unwrap_or_else(|_| panic!("the trace carries the group lookup {key}")),
+    }
 }
 
 /// The Q1090 isZenFolder wiring — the constant getter
@@ -440,6 +557,284 @@ pub(in crate::host::equivalence) fn wire_zen_folder_all_items_recursive(
     let result = serde_json::to_value(answer).expect("the u64 vec serializes");
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1093 rename wiring — the sidebar guard + the renamer
+/// start (:138-146; the guard leg has_attribute carries the
+/// VERBATIM literal — documentElement is the AMBIENT target
+/// (no handle); the start leg carries the TWO seam arguments
+/// (the label identity + the VERBATIM explicit true); the
+/// guard failure = ZERO further legs — the label is NEVER
+/// read; the result null (the port returns NOTHING)).
+pub(in crate::host::equivalence) fn wire_zen_folder_rename(spec: &TraceSpec) -> Verdict {
+    let sidebar_expanded_answer = f_bool(&spec.call, "sidebar_expanded_answer");
+    let label_identity = f_u64(&spec.call, "label_identity");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    rename(
+        {
+            let l = legs.clone();
+            move |literal: &str| {
+                l.borrow_mut().push(format!("has_attribute:{literal}"));
+                sidebar_expanded_answer
+            }
+        },
+        move || label_identity,
+        {
+            let l = legs.clone();
+            move |label: u64, explicit: bool| {
+                l.borrow_mut()
+                    .push(format!("start_renamer:{label}:{explicit}"));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1094 createSubfolder wiring — the do-WHILE parent
+/// expansion + the createFolder call (:148-160; the walk legs
+/// set_collapsed:{current}:false + group_of:{current} PER
+/// ITERATION — the BODY runs ONCE MINIMUM (the do-while);
+/// the create_folder leg carries the FOUR seam arguments
+/// ([] the structural empty slice, the renameFolder
+/// INVERSION, the VERBATIM «Subfolder» label, the
+/// insertAfter handle); the testing / last-child reads ride
+/// NO leg (their results ride the create_folder leg); the
+/// result null).
+pub(in crate::host::equivalence) fn wire_zen_folder_create_subfolder(spec: &TraceSpec) -> Verdict {
+    let folder = f_u64(&spec.call, "folder");
+    let groups = f_group_lookup(&spec.call, "groups");
+    let testing_enabled = f_bool(&spec.call, "testing_enabled");
+    let last_element_child = f_u64(&spec.call, "last_element_child");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    create_subfolder(
+        folder,
+        {
+            let l = legs.clone();
+            move |current: u64, value: bool| {
+                l.borrow_mut()
+                    .push(format!("set_collapsed:{current}:{value}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            let g = groups;
+            move |current: u64| {
+                l.borrow_mut().push(format!("group_of:{current}"));
+                g.get(&current).copied().flatten()
+            }
+        },
+        move || testing_enabled,
+        move |_current: u64| last_element_child,
+        {
+            let l = legs.clone();
+            move |items: &[u64], rename_folder: bool, label: &str, insert_after: u64| {
+                let list = if items.is_empty() {
+                    "[]".to_string()
+                } else {
+                    items
+                        .iter()
+                        .map(|identity| identity.to_string())
+                        .collect::<Vec<String>>()
+                        .join(",")
+                };
+                l.borrow_mut().push(format!(
+                    "create_folder:{list}:{rename_folder}:{label}:{insert_after}"
+                ));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1095 unpackTabs wiring — the collapsed-first + the
+/// REVERSED unpacking (:162-172; the set_collapsed leg
+/// FIRST; then the sibling all_items filter legs (FORWARD
+/// order, the || short-circuit); then PER ITEM IN REVERSE
+/// ORDER: group_of:{tab} + has_attribute:
+/// {group}:split-view-group + has_attribute:{mapped}:
+/// zen-empty-tab + remove_tab OR ungroup_tab; a MISSING
+/// tab.group = the JS TypeError — the port returns MID-LOOP
+/// (the processed items stay, the later items NEVER
+/// reached); the result null).
+pub(in crate::host::equivalence) fn wire_zen_folder_unpack_tabs(spec: &TraceSpec) -> Verdict {
+    let folder = f_u64(&spec.call, "folder");
+    let children = f_u64_vec(&spec.call, "children");
+    let classes = f_class_map(&spec.call, "classes");
+    let groups = f_group_lookup(&spec.call, "groups");
+    let attrs = f_attr_table(&spec.call, "attrs");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let class_contains = {
+        let l = legs.clone();
+        let cm = classes;
+        move |child: u64, literal: &str| {
+            l.borrow_mut()
+                .push(format!("class_contains:{child}:{literal}"));
+            cm.get(&child)
+                .is_some_and(|names| names.iter().any(|name| name == literal))
+        }
+    };
+    unpack_tabs(
+        folder,
+        {
+            let l = legs.clone();
+            move |current: u64, value: bool| {
+                l.borrow_mut()
+                    .push(format!("set_collapsed:{current}:{value}"));
+            }
+        },
+        &children,
+        class_contains,
+        {
+            let l = legs.clone();
+            let g = groups;
+            move |tab: u64| {
+                l.borrow_mut().push(format!("group_of:{tab}"));
+                g.get(&tab).copied().flatten()
+            }
+        },
+        {
+            let l = legs.clone();
+            let at = attrs;
+            move |handle: u64, literal: &str| {
+                l.borrow_mut()
+                    .push(format!("has_attribute:{handle}:{literal}"));
+                at.get(&(handle, literal.to_string()))
+                    .copied()
+                    .unwrap_or(false)
+            }
+        },
+        {
+            let l = legs.clone();
+            move |tab: u64| {
+                l.borrow_mut().push(format!("remove_tab:{tab}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |tab: u64| {
+                l.borrow_mut().push(format!("ungroup_tab:{tab}"));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1107 addTabs wiring — the tab intake (:289-311; the
+/// PER-TAB legs: has_attribute:{tab}:zen-essential + (the
+/// essential arm) remove_essentials:{tab}:false +
+/// group_of:{tab}; then super_add_tabs:{list} — the FULL
+/// tabs comma-joined ([] the empty form); then the guard
+/// legs collapsed:{folder} + session_restoring +
+/// is_live_folder:{folder} — the && SHORT-CIRCUIT (each leg
+/// fires ONLY when the previous condition passed); then the
+/// outside arms set_attribute:{tab}:folder-active:true IN
+/// ORDER + animate_collapse:{folder} LAST; the result
+/// null).
+pub(in crate::host::equivalence) fn wire_zen_folder_add_tabs(spec: &TraceSpec) -> Verdict {
+    let folder = f_u64(&spec.call, "folder");
+    let tabs = f_u64_vec(&spec.call, "tabs");
+    let groups = f_group_lookup(&spec.call, "groups");
+    let attrs = f_attr_table(&spec.call, "attrs");
+    let collapsed_answer = f_bool(&spec.call, "collapsed_answer");
+    let session_restoring_answer = f_bool(&spec.call, "session_restoring_answer");
+    let is_live_folder_answer = f_bool(&spec.call, "is_live_folder_answer");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    add_tabs(
+        folder,
+        &tabs,
+        {
+            let l = legs.clone();
+            let at = attrs;
+            move |tab: u64, literal: &str| {
+                l.borrow_mut()
+                    .push(format!("has_attribute:{tab}:{literal}"));
+                at.get(&(tab, literal.to_string()))
+                    .copied()
+                    .unwrap_or(false)
+            }
+        },
+        {
+            let l = legs.clone();
+            move |tab: u64, value: bool| {
+                l.borrow_mut()
+                    .push(format!("remove_essentials:{tab}:{value}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            let g = groups;
+            move |tab: u64| {
+                l.borrow_mut().push(format!("group_of:{tab}"));
+                g.get(&tab).copied().flatten()
+            }
+        },
+        {
+            let l = legs.clone();
+            move |items: &[u64]| {
+                let list = if items.is_empty() {
+                    "[]".to_string()
+                } else {
+                    items
+                        .iter()
+                        .map(|identity| identity.to_string())
+                        .collect::<Vec<String>>()
+                        .join(",")
+                };
+                l.borrow_mut().push(format!("super_add_tabs:{list}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |current: u64| {
+                l.borrow_mut().push(format!("collapsed:{current}"));
+                collapsed_answer
+            }
+        },
+        {
+            let l = legs.clone();
+            move || {
+                l.borrow_mut().push("session_restoring".to_string());
+                session_restoring_answer
+            }
+        },
+        {
+            let l = legs.clone();
+            move |current: u64| {
+                l.borrow_mut().push(format!("is_live_folder:{current}"));
+                is_live_folder_answer
+            }
+        },
+        {
+            let l = legs.clone();
+            move |tab: u64, attr: &str, value: &str| {
+                l.borrow_mut()
+                    .push(format!("set_attribute:{tab}:{attr}:{value}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |current: u64| {
+                l.borrow_mut().push(format!("animate_collapse:{current}"));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }
