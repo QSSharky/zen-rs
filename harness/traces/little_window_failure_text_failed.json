@@ -1,0 +1,19 @@
+{
+    "scenario": "little_window_failure_text_failed",
+    "port": "little_window_failure_text",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindowChrome.mjs:245 (Q1789 -- failureText). Rust port src/zen/little_window/chrome.rs failure_text (:232). Cell: little_window_failure_text_failed -- the default leg - the failed id (F4/F9). Witness: zen_little_window_failure_text_tests.rs (contract F1-F11).",
+    "facts": {},
+    "call": {
+        "is_blocked": false,
+        "blocked_text": "b",
+        "because_parental": false,
+        "canceled": false
+    },
+    "expected": {
+        "result": "L(downloads-state-failed)",
+        "legs": [
+            "download_string:downloads-state-failed"
+        ]
+    }
+}

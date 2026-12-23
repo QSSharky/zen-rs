@@ -1,0 +1,14 @@
+{
+    "scenario": "little_window_on_view_close_single_delegation",
+    "port": "little_window_on_view_close",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindowChrome.mjs:427 (Q1800 -- onViewClose). Rust port src/zen/little_window/chrome.rs on_view_close (:15). Cell: little_window_on_view_close_single_delegation -- the single delegation - EXACTLY one guarded-close call per invocation (no coalescing). Witness: zen_little_window_on_view_close_tests.rs (contract - early batch; the bin cites the STALE Q1769).",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": null,
+        "legs": [
+            "close_unless_navigating"
+        ]
+    }
+}

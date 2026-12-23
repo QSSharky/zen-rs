@@ -1,0 +1,14 @@
+{
+    "scenario": "little_window_user_context_id_zero",
+    "port": "little_window_user_context_id",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindowChrome.mjs:336 (Q1794 -- userContextId). Rust port src/zen/little_window/chrome.rs user_context_id (:201). Cell: little_window_user_context_id_zero -- the :44 init value 0 passes back EXACTLY (UC1 - the json_f64 integral lexeme). Witness: zen_little_window_user_context_id_tests.rs (contract UC1-UC3/P-L/P-T2).",
+    "facts": {},
+    "call": {
+        "user_context_id": 0.0
+    },
+    "expected": {
+        "result": 0,
+        "legs": []
+    }
+}

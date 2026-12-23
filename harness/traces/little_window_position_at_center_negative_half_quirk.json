@@ -1,0 +1,24 @@
+{
+    "scenario": "little_window_position_at_center_negative_half_quirk",
+    "port": "little_window_position_at_center",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindow.sys.mjs:168 (Q1776 -- positionAtCenter). Rust port src/zen/little_window/chrome.rs position_at_center (:337). Cell: little_window_position_at_center_negative_half_quirk -- the -0.5 -> 0 QUIRK: JS Math.round(-0.5) === -0, JSON-hidden to 0 (C3 - RECORDED not fixed). Witness: zen_little_window_position_at_center_tests.rs (contract C1-C10).",
+    "facts": {},
+    "call": {
+        "width": 100.0,
+        "height": 0.0,
+        "screen": {
+            "avail_left": 0.0,
+            "avail_width": 99.0,
+            "avail_top": 0.0,
+            "avail_height": 800.0
+        }
+    },
+    "expected": {
+        "result": {
+            "left": 0,
+            "top": 400
+        },
+        "legs": []
+    }
+}

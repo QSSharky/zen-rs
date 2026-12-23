@@ -1,0 +1,23 @@
+{
+    "scenario": "little_window_window_size_clamp_up",
+    "port": "little_window_window_size",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindow.sys.mjs:34 (Q1771 -- windowSize). Rust port src/zen/little_window/chrome.rs window_size (:89). Cell: little_window_window_size_clamp_up -- the values BELOW their mins clamp UP - Math.max(value, min) (W3). Witness: zen_little_window_window_size_tests.rs (contract W1-W5/P-L/P-T2).",
+    "facts": {},
+    "call": {
+        "store": {
+            "width": "100",
+            "height": "100"
+        }
+    },
+    "expected": {
+        "result": [
+            400,
+            300
+        ],
+        "legs": [
+            "get_value:chrome://browser/|zen-little-window|width",
+            "get_value:chrome://browser/|zen-little-window|height"
+        ]
+    }
+}

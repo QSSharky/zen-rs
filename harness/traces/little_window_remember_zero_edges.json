@@ -1,0 +1,18 @@
+{
+    "scenario": "little_window_remember_zero_edges",
+    "port": "little_window_remember_window_size",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindow.sys.mjs:56 (Q1773 -- rememberWindowSize). Rust port src/zen/little_window/chrome.rs remember_window_size (:150). Cell: little_window_remember_zero_edges -- the zero edges: -0.5 -> String(-0) = 0 and 0.5 -> 1 (R2). Witness: zen_little_window_remember_window_size_tests.rs (contract R1-R5/P-L/P-T2).",
+    "facts": {},
+    "call": {
+        "width": -0.5,
+        "height": 0.5
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "set_value:chrome://browser/|zen-little-window|width|0",
+            "set_value:chrome://browser/|zen-little-window|height|1"
+        ]
+    }
+}

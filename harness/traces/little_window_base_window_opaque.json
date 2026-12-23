@@ -1,0 +1,17 @@
+{
+    "scenario": "little_window_base_window_opaque",
+    "port": "little_window_base_window",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindowChrome.mjs:91 (Q1783 -- baseWindow). Rust port src/zen/little_window/chrome.rs base_window (:181). Cell: little_window_base_window_opaque -- the injection-shaped window rides as DATA - never evaluated (BW4/security). Witness: zen_little_window_base_window_tests.rs (contract BW1-BW4/P-L/P-T2).",
+    "facts": {},
+    "call": {
+        "window": "']--",
+        "answer": "B"
+    },
+    "expected": {
+        "result": "B",
+        "legs": [
+            "query_base_window:']--"
+        ]
+    }
+}

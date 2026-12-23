@@ -1,0 +1,33 @@
+{
+    "scenario": "little_window_shorten_space_name_truncate_17",
+    "port": "little_window_shorten_space_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindowChrome.mjs:732 (Q1817 -- shortenSpaceName). Rust port src/zen/little_window/chrome.rs shorten_space_name (:276). Cell: little_window_shorten_space_name_truncate_17 -- the 17-unit truncation: head 8 + U+2026 + tail from len-7 (S4/S7). Witness: zen_little_window_shorten_space_name_tests.rs (contract S1-S11/W3).",
+    "facts": {},
+    "call": {
+        "original": "o",
+        "units": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+        ]
+    },
+    "expected": {
+        "result": "01234567\u202610111213141516",
+        "legs": []
+    }
+}

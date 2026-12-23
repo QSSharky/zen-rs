@@ -1,0 +1,24 @@
+{
+    "scenario": "little_window_position_at_center_basic",
+    "port": "little_window_position_at_center",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindow.sys.mjs:168 (Q1776 -- positionAtCenter). Rust port src/zen/little_window/chrome.rs position_at_center (:337). Cell: little_window_position_at_center_basic -- the basic placement 200x100 over 1000x800 (C1). Witness: zen_little_window_position_at_center_tests.rs (contract C1-C10).",
+    "facts": {},
+    "call": {
+        "width": 200.0,
+        "height": 100.0,
+        "screen": {
+            "avail_left": 0.0,
+            "avail_width": 1000.0,
+            "avail_top": 0.0,
+            "avail_height": 800.0
+        }
+    },
+    "expected": {
+        "result": {
+            "left": 400,
+            "top": 350
+        },
+        "legs": []
+    }
+}

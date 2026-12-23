@@ -1,0 +1,18 @@
+{
+    "scenario": "little_window_remember_two_writes_order",
+    "port": "little_window_remember_window_size",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindow.sys.mjs:56 (Q1773 -- rememberWindowSize). Rust port src/zen/little_window/chrome.rs remember_window_size (:150). Cell: little_window_remember_two_writes_order -- the TWO setValue calls - the loop order width then height (R1). Witness: zen_little_window_remember_window_size_tests.rs (contract R1-R5/P-L/P-T2).",
+    "facts": {},
+    "call": {
+        "width": 2000.0,
+        "height": 1000.0
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "set_value:chrome://browser/|zen-little-window|width|2000",
+            "set_value:chrome://browser/|zen-little-window|height|1000"
+        ]
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "scenario": "little_window_user_context_id_extreme",
+    "port": "little_window_user_context_id",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindowChrome.mjs:336 (Q1794 -- userContextId). Rust port src/zen/little_window/chrome.rs user_context_id (:201). Cell: little_window_user_context_id_extreme -- the f64::MAX extreme passes - NO narrowing assumption (UC2b; NaN/Infinity are NOT JSON-representable - the bin pins the Rust side). Witness: zen_little_window_user_context_id_tests.rs (contract UC1-UC3/P-L/P-T2).",
+    "facts": {},
+    "call": {
+        "user_context_id": 1.7976931348623157e+308
+    },
+    "expected": {
+        "result": 1.7976931348623157e+308,
+        "legs": []
+    }
+}

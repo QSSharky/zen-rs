@@ -1017,11 +1017,27 @@ fn recorded_traces_all_match() {
     // against the bins (37 pins) and the emitted cells cross-check
     // it (31 — the observables: result + leg order). Every
     // scenario MATCHES the pinned observable.
+    // INTEGRATION-169 slice 1: the ZenLittleWindow family
+    // (little_window) x31 — the TEN pub free-function ports
+    // (windowSize Q1771 + stored Q1772 + rememberWindowSize
+    // Q1773 + positionAtCenter Q1776 + baseWindow Q1783 +
+    // failureText Q1789 + isUrlbarOnly Q1793 + userContextId
+    // Q1794 + onViewClose Q1800 + shortenSpaceName Q1817) of
+    // src/zen/little_window/chrome.rs — the family queue holds 12
+    // DONE rows: the TWO clamp rows (Q1770/Q1812) point at the
+    // SAME physical port boosts selector_ops.rs:62 (Q0598 —
+    // ALREADY wired; RECORDED, NOT re-wired); the 43 NS rows stay
+    // layer 5, UNTOUCHED. Witness: the TEN port-phase bins (the
+    // zen_little_window_*_tests.rs — they ARE the contract table);
+    // the generator pins the replica against the bins (36 pins)
+    // and the emitted cells cross-check it (31 — the observables:
+    // result + leg order). Every scenario MATCHES the pinned
+    // observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3954,
-        "the recorded slice covers three thousand nine hundred fifty-four scenarios"
+        3985,
+        "the recorded slice covers three thousand nine hundred eighty-five scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1044,7 +1060,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3954; divergence 0; unsupported 0; total 3954"),
+        report.contains("summary: match 3985; divergence 0; unsupported 0; total 3985"),
         "the summary counts: {report}"
     );
     for spec in &specs {

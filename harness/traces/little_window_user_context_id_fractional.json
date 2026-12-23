@@ -1,0 +1,14 @@
+{
+    "scenario": "little_window_user_context_id_fractional",
+    "port": "little_window_user_context_id",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindowChrome.mjs:336 (Q1794 -- userContextId). Rust port src/zen/little_window/chrome.rs user_context_id (:201). Cell: little_window_user_context_id_fractional -- the typeof-guard accepts ANY number - the fractional value passes (UC2). Witness: zen_little_window_user_context_id_tests.rs (contract UC1-UC3/P-L/P-T2).",
+    "facts": {},
+    "call": {
+        "user_context_id": -1.5
+    },
+    "expected": {
+        "result": -1.5,
+        "legs": []
+    }
+}

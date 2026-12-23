@@ -1,0 +1,17 @@
+{
+    "scenario": "little_window_failure_text_blocked_leg",
+    "port": "little_window_failure_text",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindowChrome.mjs:245 (Q1789 -- failureText). Rust port src/zen/little_window/chrome.rs failure_text (:232). Cell: little_window_failure_text_blocked_leg -- the blocked leg WINS with ZERO download_string calls (F1/F5/F8). Witness: zen_little_window_failure_text_tests.rs (contract F1-F11).",
+    "facts": {},
+    "call": {
+        "is_blocked": true,
+        "blocked_text": "blocked!",
+        "because_parental": true,
+        "canceled": true
+    },
+    "expected": {
+        "result": "blocked!",
+        "legs": []
+    }
+}

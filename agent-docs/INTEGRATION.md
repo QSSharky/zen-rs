@@ -11644,29 +11644,119 @@ dup — отдельный вызов после доков (порядок ге
 pgo_training DONE-тир ЗАКРЫТ 12/12; NS-остаток семьи 27 строк
 — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-169: ZenLittleWindow.sys.mjs +
-ZenLittleWindowChrome.mjs семья (little_window) — слайс 1
-«little_window семья» — ДЕСЯТЬ DONE-портов ядра
-src/zen/little_window/chrome.rs (windowSize Q1771 / stored
-Q1772 / rememberWindowSize Q1773 / positionAtCenter Q1776 /
+(батч INTEGRATION-169; семья ZenLittleWindow.sys.mjs +
+ZenLittleWindowChrome.mjs (little_window) — слайс 1 от
+2026-12-24): слайс 1 «little_window семья» — ДЕСЯТЬ pub
+free-function портов (windowSize Q1771 / stored Q1772 /
+rememberWindowSize Q1773 / positionAtCenter Q1776 /
 baseWindow Q1783 / failureText Q1789 / isUrlbarOnly Q1793 /
 userContextId Q1794 / onViewClose Q1800 / shortenSpaceName
-Q1817; chrome.rs :89/:117/:150/:337/:181/:232/:9/:201/:15/
-:276). JS 1205 строк (sys 331 + Chrome 874). DONE-тир семьи —
-12 строк очереди: ДВЕ clamp-строки (Q1770 sys :27 / Q1812
-Chrome :597) указывают на ТОТ ЖЕ физический порт boosts
+Q1817; ядро src/zen/little_window/chrome.rs —
+:89/:117/:150/:337/:181/:232/:9/:201/:15/:276; JS 1205 строк
+(sys 331 + Chrome 874)). DONE-тир семьи — 12 строк очереди:
+слайс 1 покрывает 10 — ДВЕ clamp-строки (Q1770 sys :27 /
+Q1812 Chrome :597) указывают на ТОТ ЖЕ физический порт boosts
 selector_ops.rs:62 (Q0598 — уже wired в семье selector_ops;
-записано, НЕ переподключать); NS-остаток семьи 43 строки — слой 5.
-Witness-бинов 10 (zen_little_window_*: base_window /
-failure_text / is_urlbar_only / on_view_close /
+записано, НЕ переподключать); NS-остаток семьи 43 строки —
+слой 5 (НЕ тронут; struct-методы lib.rs LittleWindow — моки
+раннего батча, НЕ тронуты).
+
+Witness-контракт — ДЕСЯТЬ port-phase бинов (zen_little_window_*:
+base_window / failure_text / is_urlbar_only / on_view_close /
 position_at_center / remember_window_size / shorten_space_name /
-stored / user_context_id / window_size) — ЕСТЬ контрактная
-таблица (прецедент b166/b168: реплика пинится против бинов).
-NEW wire-файл wirings/little_window.rs; порт-имена с семейным
-префиксом little_window_* (twin-коллизий НЕТ — прецедент
-welcome_lock_window_size живёт своим именем); wire импортирует
-полный путь crate::zen::little_window::chrome::*; struct-
-методы lib.rs (LittleWindow) — слой 5 (NS), НЕ слайс.
+stored / user_context_id / window_size — они И ЕСТЬ контрактная
+таблица). Генератор пинит реплику против бинов (36 пинов — все
+ok); emitted-ячейки кросс-чекают (31 — результат + порядок ног;
+TOTAL 67 проверок).
+
+Квирки: (1) stored — Number.isFinite-гейт ВСЕГДА true для
+parseInt-результата (гейт редуцируется к parse-success —
+порт-док :106-110; ЗАПИСАНО, НЕ починено); parseInt PREFIX
+(42abc -> 42 — S5); (2) position — -0.5 -> 0 (JS Math.round =
+floor(x + 0.5), НЕ half-away-from-zero — C3; i64-носитель
+прячет signed zero — JSON.stringify(-0) это "0"); (3) shorten —
+passthrough возвращает ОРИГИНАЛ, НЕ join (S6); (4) remember —
+round half-up асимметрия (-2.5 -> -2; -0.5 -> 0 — R2);
+(5) УСТАРЕВШИЕ Q-НОМЕРА (инцидент — НЕ чинить): doc-комментарии
+chrome.rs :7/:13 (Q1762/Q1769) и два ранне-батчевых бина
+(is_urlbar_only :88 / on_view_close :82) цитируют
+ПРЕ-РЕГЕНЕРАЦИОННЫЕ номера; АКТУЛЬНЫЕ строки очереди Q1793/
+Q1800 (очередь канонична, tool-managed; трейс js_origin
+цитирует АКТУЛЬНЫЕ — ранне-батчевые файлы FROZEN).
+
+Wire — NEW семейный файл wirings/little_window.rs (446 строк
+после fmt: 10 wire-функций + 9 хелперов; импорт полного пути
+crate::zen::little_window::chrome::* — twin-коллизий НЕТ,
+семейный префикс little_window_* уникален в реестре;
+welcome_lock_window_size живёт своим именем). Конвенции ног:
+xulStore-швы — ПОЛНЫЙ пересылаемый набор аргументов через
+пайпы (прецедент add_data_flavor / bindingFrom; P-T2
+security-witness на ноге: дефисный store-id «zen-little-
+window» и URL «chrome://browser/» пинятся механически —
+вариант с подчёркиванием ушёл бы в ДРУГОЙ store):
+get_value:{url}|{store}|{name} и set_value:{url}|{store}|
+{name}|{value}; base_window — query_base_window:{window}
+(окно едет как DATA — BW4/security; ответ обратно VERBATIM —
+BW1; вызов РОВНО ОДИН — BW3); failure_text — download_string:
+{id} (VERBATIM l10n-ids — F10) + closure-ответ wire-owned
+L({id}) (ид едет И на ноге И в результате — F2/F10);
+blocked-нога — НОЛЬ вызовов closure (F1/F8); on_view_close —
+close_unless_navigating (ровно один вызов на вызов — OVC1);
+шов-безпортовые ног НЕ пишут (прецедент b168 accent — пустой
+вектор ног). user_context_id — json_f64-нормализация (целые
+лексемы INTEGER-формой — ячейка 0.0 несёт 0; домен только
+JSON-представимый: NaN/Infinity НЕ JSON-представимы — бины
+пинят Rust-сторону). shorten RESULT несёт U+2026 (порт-влада;
+JSON \u2026 escape — трейсы PURE ASCII). 10 dispatch-арм;
+реестр 1100 -> 1110 named-арм; run_spec 1453 -> 1463 строк;
+очередь md5 5313e400 -> d8e3882a (audit-регенерация —
+tool-managed; occ 3903 -> 3922, mine 3392 -> 3404 — +12
+wire/уникальных имён); cp Rust 3281 -> 3293; cp 123.6% ->
+124.0% (3293/2655); трассы 3954 -> 3985 (+31); DONE 1469 /
+NS 1364 инвариантны; остаток 1217 инвариантен.
+
+Инциденты: (1) УСТАРЕВШИЕ Q-НОМЕРА chrome.rs :7/:13 + двух
+ранне-батчевых бинов — ЗАПИСАНО, НЕ починено (ранне-батчевые
+файлы FROZEN; очередь tool-managed); (2) clamp-дубли
+Q1770/Q1812 -> Q0598 уже wired — ЗАПИСАНО, НЕ переподключать;
+(3) U+2026 эллипсис — порт-влада, JSON-escape в трейсах (
+ASCII-гард PURE ASCII сработал); (4) генератор: meta-распаковка
+PORT_META (7 элементов против сигнатуры cell()) — поправлено
+срезом meta[:6] (имя бина едет в тексте probes). Quick-гейты
+чисты: check 120 = baseline, clippy 192 = baseline (192
+warnings emitted — футер авторитетен), eq_op 2 — варнингов НЕ
+добавилось; харнес 2/2 (3985/3985) с первого прогона; dup —
+проверяется ОТДЕЛЬНО после доков (порядок гейтов миссии).
+
+Слайс подведён — ДЕСЯТЬ портов в 31 ячейке; wire-семья
+little_window покрывает 10 из 12 DONE-строк (ДВЕ clamp —
+чужой физический порт уже wired); NS-остаток семьи 43 строки —
+слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-170: ZenEmojiPicker.mjs
+семья (emoji_ops) — слайс 1 «emoji семья» — СЕМЬ DONE-портов
+ядра src/zen/common/emoji_ops.rs (emojiList Q0713 / svgList
+Q0714 / searchInput Q0715 / clearEmojis Q0717 / setAllowNone
+Q0718 / selectEmoji Q0724 / getSVGURL Q0726; JS
+ZenEmojiPicker.mjs :102/:106/:110/:138/:142/:247/:301; ядро
+emoji_ops.rs :65/:79/:92/:35/:148/:202/:13). JS 306 строк.
+DONE-тир семьи — 7 строк: слайс 1 ЗАКРЫВАЕТ тир 7/7; NS-
+остаток семьи 10 строк (init / handleEvent / emojis /
+changePage / onSearchInput / filter / onPopupShowing /
+onPopupShown / onPopupHidden / open) — слой 5. Witness-бинов 4
+(zen_common_emoji_list_tests.rs / zen_common_clear_emojis_tests.rs /
+zen_emoji_ops_select_emoji_tests.rs /
+zen_emoji_ops_set_allow_none_tests.rs) — ЕСТЬ контрактная
+таблица (прецедент b166/b168: реплика пинится против бинов);
+у трёх портов (get_svgurl / svg_list / search_input) БИНА НЕТ
+— порт-тело + JS-цитата несут контракт (прецедент b168 page).
+NEW wire-файл wirings/emoji_ops.rs; порт-имена с семейным
+префиксом (twin-коллизий НЕТ — проверено по реестру:
+emoji_list / svg_list / search_input / clear_emojis /
+set_allow_none / select_emoji / get_svgurl — все семь имён
+свободны); шов get_element_by_id:{id} — прецедент leg-токена
+b168; state-носители EmojiPickerState / SelectEmojiState —
+payload швов.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

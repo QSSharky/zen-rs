@@ -1,0 +1,33 @@
+{
+    "scenario": "little_window_shorten_space_name_empty_units",
+    "port": "little_window_shorten_space_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindowChrome.mjs:732 (Q1817 -- shortenSpaceName). Rust port src/zen/little_window/chrome.rs shorten_space_name (:276). Cell: little_window_shorten_space_name_empty_units -- the empty-units edge: both sides join to empty - the ELLIPSIS alone (W3). Witness: zen_little_window_shorten_space_name_tests.rs (contract S1-S11/W3).",
+    "facts": {},
+    "call": {
+        "original": "o",
+        "units": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+        ]
+    },
+    "expected": {
+        "result": "\u2026",
+        "legs": []
+    }
+}

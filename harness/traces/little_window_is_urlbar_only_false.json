@@ -1,0 +1,14 @@
+{
+    "scenario": "little_window_is_urlbar_only_false",
+    "port": "little_window_is_urlbar_only",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindowChrome.mjs:331 (Q1793 -- isUrlbarOnly). Rust port src/zen/little_window/chrome.rs is_urlbar_only (:9). Cell: little_window_is_urlbar_only_false -- the field read FALSE - the init (:47) and the left state (:582). Witness: zen_little_window_is_urlbar_only_tests.rs (contract - early batch; the bin cites the STALE Q1762).",
+    "facts": {},
+    "call": {
+        "urlbar_only": false
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "scenario": "little_window_base_window_answer",
+    "port": "little_window_base_window",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindowChrome.mjs:91 (Q1783 -- baseWindow). Rust port src/zen/little_window/chrome.rs base_window (:181). Cell: little_window_base_window_answer -- the seam answer passes back VERBATIM + the window forwarded (BW1/BW2/BW3). Witness: zen_little_window_base_window_tests.rs (contract BW1-BW4/P-L/P-T2).",
+    "facts": {},
+    "call": {
+        "window": "WINDOW",
+        "answer": "BASE-WINDOW-OBJECT"
+    },
+    "expected": {
+        "result": "BASE-WINDOW-OBJECT",
+        "legs": [
+            "query_base_window:WINDOW"
+        ]
+    }
+}

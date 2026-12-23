@@ -1,0 +1,16 @@
+{
+    "scenario": "little_window_position_at_center_null_screen",
+    "port": "little_window_position_at_center",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindow.sys.mjs:168 (Q1776 -- positionAtCenter). Rust port src/zen/little_window/chrome.rs position_at_center (:337). Cell: little_window_position_at_center_null_screen -- the absent screen answers None (the JS !screen leg - C5). Witness: zen_little_window_position_at_center_tests.rs (contract C1-C10).",
+    "facts": {},
+    "call": {
+        "width": 100.0,
+        "height": 100.0,
+        "screen": null
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

@@ -8804,6 +8804,76 @@ log-wire (E0597/E0382 — замыкание move-забирает RefCell) —
 / eq_op 2 — baseline без дрейфа; харнес 2/2 (3954/3954) —
 первый заход, без повторных запусков.
 
+## Срез 142 (INTEGRATION-169): ZenLittleWindow.sys.mjs +
+ZenLittleWindowChrome.mjs, семья (little_window) — СЛАЙС 1
+«little_window семья» — ДЕСЯТЬ pub free-function портов
+(windowSize Q1771 / stored Q1772 / rememberWindowSize Q1773 /
+positionAtCenter Q1776 / baseWindow Q1783 / failureText Q1789 /
+isUrlbarOnly Q1793 / userContextId Q1794 / onViewClose Q1800 /
+shortenSpaceName Q1817; ядро src/zen/little_window/chrome.rs —
+:89/:117/:150/:337/:181/:232/:9/:201/:15/:276; JS 1205 строк
+(sys 331 + Chrome 874); DONE-тир семьи 12 строк — слайс 1
+покрывает 10: ДВЕ clamp-строки (Q1770/Q1812) — ТОТ ЖЕ
+физический порт boosts selector_ops.rs:62 (Q0598 уже wired;
+записано, НЕ переподключать)). 31 ячейка трасс. Witness-
+контракт — ДЕСЯТЬ port-phase бинов (zen_little_window_*:
+base_window / failure_text / is_urlbar_only / on_view_close /
+position_at_center / remember_window_size / shorten_space_name /
+stored / user_context_id / window_size — они И ЕСТЬ контрактная
+таблица). Генератор пинит реплику против бинов (36 пинов);
+emitted-ячейки кросс-чекают (31 — результат + порядок ног;
+TOTAL 67 проверок). Конвенции ног: xulStore-швы — ПОЛНЫЙ
+пересылаемый набор аргументов через пайпы (прецедент
+add_data_flavor / bindingFrom — P-T2 security-witness едет на
+ноге: дефисный store-id «zen-little-window» и URL
+«chrome://browser/» пинятся механически, вариант с
+подчёркиванием ушёл бы в ДРУГОЙ store): get_value:{url}|
+{store}|{name} и set_value:{url}|{store}|{name}|{value};
+base-window нога query_base_window:{window} (окно едет как
+DATA — BW4/security); download_string:{id} (VERBATIM
+l10n-ids — F10); on_view_close делегация close_unless_navigating
+(без аргумента); шов-безпортовые (чистые computed +
+identity-геттеры) ног НЕ пишут (прецедент b168 accent —
+пустой вектор ног). failure_text RESULT — closure-ответ
+wire-owned детерминированный формат L({id}) (ид едет И на ноге
+И в результате — F2/F10); blocked-нога — НОЛЬ вызовов closure
+(F1/F8). shorten RESULT несёт U+2026 эллипсис (порт-влада —
+JSON \u2026 escape держит трейс PURE ASCII). user_context_id —
+json_f64-нормализация (целые лексемы INTEGER-формой; домен
+только JSON-представимый — NaN/Infinity НЕ
+JSON-представимы, бины пинят Rust-сторону). Квирки (записаны,
+НЕ починены): stored — Number.isFinite-гейт редуцируется к
+parse-success (parseInt даёт finite или NaN — никогда
++/-Infinity; порт-док :106-110); parseInt PREFIX (42abc -> 42 —
+S5); position -0.5 -> 0 (JS Math.round = floor(x + 0.5), НЕ
+half-away-from-zero — C3; i64-носитель прячет signed zero);
+shorten passthrough возвращает ОРИГИНАЛ, НЕ join (S6);
+remember round half-up асимметрия (-2.5 -> -2 — R2).
+Метрики: трассы 3954 -> 3985 (+31); cp 123.6% -> 124.0% (rust
+3281 -> 3293, +12 уникальных имён: 10 wire + 2 хелпера —
+xul_leg / f_f64_at; cp дедупит 7 совпадающих имён хелперов —
+new_legs / f_str / f_bool / f_i64 / f_f64 / f_opt_str /
+f_str_array; occ 3903 -> 3922 (+19); mine 3392 -> 3404 (+12);
+реестр 1100 -> 1110 named-арм (+10); run_spec 1453 -> 1463
+строк (+10); очередь md5 5313e400 -> d8e3882a (audit-
+регенерация — tool-managed, x2 стабилен); DONE 1469 / NS 1364
+инвариантны; остаток 1217 инвариантен. NEW wire-файл
+wirings/little_window.rs — 446 строк (10 wire-функций + 9
+хелперов; импорт полного пути crate::zen::little_window::
+chrome::* — twin-коллизий НЕТ). Инциденты: (1) УСТАРЕВШИЕ
+Q-НОМЕРА — doc-комментарии chrome.rs :7/:13 и два ранне-
+батчевых бина (is_urlbar_only :88 / on_view_close :82)
+цитируют ПРЕ-РЕГЕНЕРАЦИОННЫЕ номера Q1762/Q1769; АКТУЛЬНЫЕ
+строки очереди Q1793/Q1800 (очередь канонична, tool-managed;
+трейс js_origin цитирует АКТУЛЬНЫЕ) — ЗАПИСАНО, НЕ починено
+(ранне-батчевые файлы FROZEN); (2) clamp-дубли Q1770/Q1812 ->
+Q0598 уже wired — записано, НЕ переподключать; (3) U+2026 —
+порт-влада, JSON-escape держит трейсы PURE ASCII. Quick-гейты
+чисты: check 120 / clippy 192 / eq_op 2 — baseline без дрейфа;
+харнес 2/2 (3985/3985) с первого прогона; полный сьёт
+11970/0 @ 1432 бинов (дельта НУЛЕВАЯ — новые трейсы суть
+СЦЕНАРИИ, число тест-функций не меняется).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9550,6 +9620,37 @@ log-wire (E0597/E0382 — замыкание move-забирает RefCell) —
 | library_utils_transfer_text_no_progress_speed | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_same_unit | utils_transfer_text | hand-fixture | match |
 | library_utils_transfer_text_progress_split_unit | utils_transfer_text | hand-fixture | match |
+| little_window_base_window_answer | little_window_base_window | hand-fixture | match |
+| little_window_base_window_opaque | little_window_base_window | hand-fixture | match |
+| little_window_failure_text_blocked_leg | little_window_failure_text | hand-fixture | match |
+| little_window_failure_text_canceled | little_window_failure_text | hand-fixture | match |
+| little_window_failure_text_failed | little_window_failure_text | hand-fixture | match |
+| little_window_failure_text_parental | little_window_failure_text | hand-fixture | match |
+| little_window_is_urlbar_only_false | little_window_is_urlbar_only | hand-fixture | match |
+| little_window_is_urlbar_only_true | little_window_is_urlbar_only | hand-fixture | match |
+| little_window_on_view_close_single_delegation | little_window_on_view_close | hand-fixture | match |
+| little_window_position_at_center_basic | little_window_position_at_center | hand-fixture | match |
+| little_window_position_at_center_half_up | little_window_position_at_center | hand-fixture | match |
+| little_window_position_at_center_negative_half_quirk | little_window_position_at_center | hand-fixture | match |
+| little_window_position_at_center_null_screen | little_window_position_at_center | hand-fixture | match |
+| little_window_remember_half_up_asymmetry | little_window_remember_window_size | hand-fixture | match |
+| little_window_remember_two_writes_order | little_window_remember_window_size | hand-fixture | match |
+| little_window_remember_zero_edges | little_window_remember_window_size | hand-fixture | match |
+| little_window_shorten_space_name_empty_units | little_window_shorten_space_name | hand-fixture | match |
+| little_window_shorten_space_name_passthrough_16 | little_window_shorten_space_name | hand-fixture | match |
+| little_window_shorten_space_name_truncate_17 | little_window_shorten_space_name | hand-fixture | match |
+| little_window_shorten_space_name_truncate_20 | little_window_shorten_space_name | hand-fixture | match |
+| little_window_stored_clamp_up | little_window_stored | hand-fixture | match |
+| little_window_stored_fallback_non_numeric | little_window_stored | hand-fixture | match |
+| little_window_stored_prefix_quirk | little_window_stored | hand-fixture | match |
+| little_window_stored_verbatim | little_window_stored | hand-fixture | match |
+| little_window_user_context_id_extreme | little_window_user_context_id | hand-fixture | match |
+| little_window_user_context_id_fractional | little_window_user_context_id | hand-fixture | match |
+| little_window_user_context_id_zero | little_window_user_context_id | hand-fixture | match |
+| little_window_window_size_above_min | little_window_window_size | hand-fixture | match |
+| little_window_window_size_both_missing | little_window_window_size | hand-fixture | match |
+| little_window_window_size_clamp_up | little_window_window_size | hand-fixture | match |
+| little_window_window_size_width_first | little_window_window_size | hand-fixture | match |
 | manager_accessors_can_close_glance_animating_blocks | manager_accessors_can_close_glance | hand-fixture | match |
 | manager_accessors_can_close_glance_animating_on_tab_close | manager_accessors_can_close_glance | hand-fixture | match |
 | manager_accessors_can_close_glance_animating_open_blocks | manager_accessors_can_close_glance | hand-fixture | match |
@@ -12761,4 +12862,4 @@ log-wire (E0597/E0382 — замыкание move-забирает RefCell) —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3954; divergence 0; unsupported 0; total 3954
+summary: match 3985; divergence 0; unsupported 0; total 3985

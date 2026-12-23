@@ -1,0 +1,23 @@
+{
+    "scenario": "little_window_window_size_width_first",
+    "port": "little_window_window_size",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindow.sys.mjs:34 (Q1771 -- windowSize). Rust port src/zen/little_window/chrome.rs window_size (:89). Cell: little_window_window_size_width_first -- the per-field independence AND the tuple order - width FIRST (W4+W5). Witness: zen_little_window_window_size_tests.rs (contract W1-W5/P-L/P-T2).",
+    "facts": {},
+    "call": {
+        "store": {
+            "width": "100",
+            "height": "2000"
+        }
+    },
+    "expected": {
+        "result": [
+            400,
+            2000
+        ],
+        "legs": [
+            "get_value:chrome://browser/|zen-little-window|width",
+            "get_value:chrome://browser/|zen-little-window|height"
+        ]
+    }
+}

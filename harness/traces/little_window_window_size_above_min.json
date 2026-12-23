@@ -1,0 +1,23 @@
+{
+    "scenario": "little_window_window_size_above_min",
+    "port": "little_window_window_size",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindow.sys.mjs:34 (Q1771 -- windowSize). Rust port src/zen/little_window/chrome.rs window_size (:89). Cell: little_window_window_size_above_min -- the stored values ABOVE their mins read back VERBATIM (W2). Witness: zen_little_window_window_size_tests.rs (contract W1-W5/P-L/P-T2).",
+    "facts": {},
+    "call": {
+        "store": {
+            "width": "2000",
+            "height": "1000"
+        }
+    },
+    "expected": {
+        "result": [
+            2000,
+            1000
+        ],
+        "legs": [
+            "get_value:chrome://browser/|zen-little-window|width",
+            "get_value:chrome://browser/|zen-little-window|height"
+        ]
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "scenario": "little_window_stored_verbatim",
+    "port": "little_window_stored",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/little-window/ZenLittleWindow.sys.mjs:35 (Q1772 -- stored). Rust port src/zen/little_window/chrome.rs stored (:117). Cell: little_window_stored_verbatim -- the stored 1200 above min reads back VERBATIM (S1). Witness: zen_little_window_stored_tests.rs (contract S1-S6/P-L/P-T2).",
+    "facts": {},
+    "call": {
+        "slot": "1200",
+        "name": "width",
+        "fallback": 1200,
+        "min": 400
+    },
+    "expected": {
+        "result": 1200,
+        "legs": [
+            "get_value:chrome://browser/|zen-little-window|width"
+        ]
+    }
+}
