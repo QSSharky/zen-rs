@@ -9018,6 +9018,54 @@ DONE 1469, NOT_STARTED 1364 — метки нетронуты; cp 111.00% →
 zen-about — 21/21 DONE-строк; альтернатива — иная семья из
 скаут-списка (ZenFolder.mjs, ZenCompactMode или ZenUIManager —
 все по 20 строк).
+(батч INTEGRATION-134; слайс 3b-ii — продолжение от
+2026-12-23): zen-about.js слайс 3b-ii — машина статусов
+(порт onUpdateStatus Q0415 — update_ops.rs; 22 ячейки).
+СЕМЬЯ zen-about.js ЗАКРЫТА: слайсы 1-2-3a-3b-i-3b-ii —
+все 21 DONE-строка в ячейках (87 трасс семьи; 21 порт).
+
+Форма ног слайса: строка-композит
+show:{state}:text:{id}:args:{args}:button:{id}:action:
+{action}:primary:{bool} (одна нога на вызов show-строки;
+сентинелы none/{} + слова describe_action check /
+download / manual-url / restart / details) + version
+(геттер едет ДО строки) + transfer:{progress}:{max} +
+delay:{ms} + resolve:{delay} + hide:{id}; результат
+несёт last:{status} (lastStatus присваивается ДО
+switch :269). Квирки: отложенный up-to-date читает
+lastStatus В МОМЕНТ ВЫЗОВА (.then :284-291 — колбэк
+получает его аргументом); null checkingDelay бросает в
+JS — порт паникует (трейсы пресетят задержку); ??-
+коалесинг downloading (None → -1, НЕ None); одиночный
+арг оставляет max undefined (??-fallback не едет
+непустой домен); falsy-домен detailsURL ("" → кнопка
+null, действие несёт URL сразу :357); NO_UPDATER и
+default делят тело hide (неизвестный статус прячет
+секцию). Wire — одна функция в wirings/about.rs +
+алиас слота AboutDeferredSlot (не функция — в очередь
+не едёт; структурный фикс type_complexity); реестр
+дорос до 872 named-арм. Свидетель — port-бинал
+zen_about_on_update_status_tests (22 теста) плюс
+python-реплика JS-семантики в роли генератора трейсов
+(независима от харнеса); 22/22 — полное совпадение.
+Дивергенций слайс не нёс — записей ноль.
+Числа батча: бины 2921 → 2943 (+22); audit-md5
+4077eb92 → 9f51c689 (чистый прирост одна строка — wire-
+имя; хвост run_spec 1160 → 1161 — +1 dispatch-арм;
+Inventory Rust=2950 → 2951; остальной дифф — лишь
+сдвиги нумерации); DONE 1469, NOT_STARTED 1364 — метки
+не тронуты; cp 111.11% → 111.15% (2951/2655 —
+числитель +1). Целевой харнес 2943/2943 (2/2); полный сьёт — 11970 match при 0 fail;
+пул бинов — 1432 (прирост к b133 нулевой — трейсы суть
+данные, а не тест-функции).
+Итог семьи: zen-about закрыта — слайсы 1-2-3a-3b-i-3b-ii,
+21 порт, 87 трасс.
+
+Следующий шаг — INTEGRATION-135: семья ZenCompactMode
+(кластер compact-mode — 21 DONE-строка, 18 witness-
+бинов zen_compact_mode_*); альтернатива — ZenUIManager
+(20 DONE — порты рассредоточены по common/) или
+ZenFolder.mjs (20 DONE).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

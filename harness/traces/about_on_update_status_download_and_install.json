@@ -1,0 +1,25 @@
+{
+ "scenario": "about_on_update_status_download_and_install",
+ "port": "about_on_update_status",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:267-376 (Q0415 — onUpdateStatus: the lastStatus assignment :269; the fifteen branches :271-374; the NO_UPDATER/default shared hide body :371-374). The Rust port zen/about/update_ops.rs on_update_status (:521). Cell: the available branch — the version getter rides BEFORE the row; primary on.",
+ "facts": {},
+ "call": {
+  "status": 34,
+  "args": [],
+  "preset_delay_ms": null,
+  "selected_patch_size": null,
+  "details_url": null,
+  "version_value": "13.0b2",
+  "transfer_value": "",
+  "fire_deferred": false,
+  "fire_value": null
+ },
+ "expected": {
+  "result": "last:34",
+  "legs": [
+   "version",
+   "show:available:text:zen-about-update-available:args:version:13.0b2:button:zen-about-update-download:action:download:primary:true"
+  ]
+ }
+}

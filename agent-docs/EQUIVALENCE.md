@@ -5951,6 +5951,65 @@ DONE 1469, NOT_STARTED 1364 — метки нетронуты. cp —
 wire-имени). Целевой харнес — 2921/2921 match (2/2); сьёт
 полный — 11970 match / 0 fail; пул бинов — 1432 (дельта к
 b132 нулевая: трейсы суть данные, не тест-функции).
+
+## Срез 107 (INTEGRATION-134): zen-about.js,
+слайс 3b-ii — машина статусов (порт onUpdateStatus
+Q0415 — zen/about/update_ops.rs). СЕМЬЯ zen-about.js
+ЗАКРЫТА: слайсы 1-2-3a-3b-i-3b-ii — все 21 DONE-строка
+в ячейках (87 трасс семьи; 21 порт).
+
+Форма ног слайса 3b-ii: строка-композит
+show:{state}:text:{id}:args:{args}:button:{id}:action:
+{action}:primary:{bool} (форма show-строки — одна нога
+на вызов; сентинелы none/{} + слова describe_action
+check / download / manual-url / restart / details) +
+нога version (геттер :296 едет ДО строки) +
+transfer:{progress}:{max} (деструктуризация rest-аргов
+:303; пустые арги — fallback progress 0 +
+selectedPatch?.size ?? -1 :304-307) + delay:{ms}
+(:278-280 — обещание минимальной задержки отображения) +
+resolve:{delay} (отложенный .then :284) + hide:{id}
+(:371-374 — общее тело NO_UPDATER и default); результат
+несёт last:{status} (:269 — lastStatus присваивается
+ДО switch).
+
+Квирки записаны (не починены): отложенный up-to-date
+читает lastStatus В МОМЕНТ ВЫЗОВА (.then :284-291 —
+порт-колбэк получает его аргументом); null checkingDelay
+бросает в JS — порт паникует (трейсы пресетят задержку);
+??-коалесинг downloading: None → -1, НЕ None; одиночный
+арг оставляет max undefined (fallback ?? не едет
+непустой домен); falsy-домен detailsURL unsupported:
+"" → кнопка null, действие несёт URL сразу (:357);
+NO_UPDATER и default делят тело hide (неизвестный
+статус тоже прячет секцию).
+
+Рост wire-слоя — тот же wirings/about.rs: одна wire-
+функция (wire_about_on_update_status) + один type-алиас слота
+AboutDeferredSlot (не функция — в очередь не едёт;
+структурный фикс type_complexity — прецедент b131/b132).
+Регистрация — прежние use-блоки; реестр дорос до 872
+named-арм (about-арм — двадцать один).
+
+Свидетель b134 — port-бинал zen_about_on_update_status_tests
+(22 теста) плюс python-реплика JS-семантики в роли
+генератора трейсов (независима от харнеса); совпадение
+полное: 22/22.
+
+Дивергенций слайс 3b-ii не нёс — записей ноль.
+Числа батча: бины 2921 → 2943 (+22); аудит-очередь md5
+4077eb92 → 9f51c689: чистый прирост одна строка (wire-
+имя); плюс две внутриаудитных правки чисел (хвост
+run_spec 1160 → 1161 — +1 dispatch-арм; Inventory
+Rust=2950 → 2951); остальной дифф — лишь сдвиги
+нумерации; DONE 1469, NOT_STARTED 1364 — метки не
+тронуты. cp — 111.11% → 111.15% (2951/2655;
+числитель +1: wire-имя). Целевой харнес — 2943/2943
+match (2/2);
+сьёт полный — 11970 match при 0 fail; пул бинов — 1432
+(прирост к b133 нулевой: трейсы суть данные, а не
+тест-функции).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -5992,6 +6051,28 @@ b132 нулевая: трейсы суть данные, не тест-функ�
 | about_is_rolling_version_uppercase_t | about_is_rolling_version | hand-fixture | match |
 | about_manual_update_url_ok | about_manual_update_url | hand-fixture | match |
 | about_manual_update_url_throws | about_manual_update_url | hand-fixture | match |
+| about_on_update_status_checking | about_on_update_status | hand-fixture | match |
+| about_on_update_status_checking_failed | about_on_update_status | hand-fixture | match |
+| about_on_update_status_deferred_guard_blocks | about_on_update_status | hand-fixture | match |
+| about_on_update_status_deferred_guard_passes | about_on_update_status | hand-fixture | match |
+| about_on_update_status_download_and_install | about_on_update_status | hand-fixture | match |
+| about_on_update_status_download_failed | about_on_update_status | hand-fixture | match |
+| about_on_update_status_downloading_empty_no_patch | about_on_update_status | hand-fixture | match |
+| about_on_update_status_downloading_empty_patch | about_on_update_status | hand-fixture | match |
+| about_on_update_status_downloading_full_args | about_on_update_status | hand-fixture | match |
+| about_on_update_status_downloading_single_arg | about_on_update_status | hand-fixture | match |
+| about_on_update_status_internal_error | about_on_update_status | hand-fixture | match |
+| about_on_update_status_manual_update | about_on_update_status | hand-fixture | match |
+| about_on_update_status_never_checked | about_on_update_status | hand-fixture | match |
+| about_on_update_status_no_updater_hides | about_on_update_status | hand-fixture | match |
+| about_on_update_status_other_instance_handling_updates | about_on_update_status | hand-fixture | match |
+| about_on_update_status_policy_disabled | about_on_update_status | hand-fixture | match |
+| about_on_update_status_ready_for_restart | about_on_update_status | hand-fixture | match |
+| about_on_update_status_staging | about_on_update_status | hand-fixture | match |
+| about_on_update_status_unknown_default_hides | about_on_update_status | hand-fixture | match |
+| about_on_update_status_unsupported_details_empty | about_on_update_status | hand-fixture | match |
+| about_on_update_status_unsupported_details_null | about_on_update_status | hand-fixture | match |
+| about_on_update_status_unsupported_details_truthy | about_on_update_status | hand-fixture | match |
 | about_open_link_empty_url | about_open_link | hand-fixture | match |
 | about_open_link_nonempty_url | about_open_link | hand-fixture | match |
 | about_open_link_null_url | about_open_link | hand-fixture | match |
@@ -8875,4 +8956,4 @@ b132 нулевая: трейсы суть данные, не тест-функ�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2921; divergence 0; unsupported 0; total 2921
+summary: match 2943; divergence 0; unsupported 0; total 2943

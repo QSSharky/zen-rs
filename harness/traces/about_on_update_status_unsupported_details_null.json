@@ -1,0 +1,24 @@
+{
+ "scenario": "about_on_update_status_unsupported_details_null",
+ "port": "about_on_update_status",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:267-376 (Q0415 — onUpdateStatus: the lastStatus assignment :269; the fifteen branches :271-374; the NO_UPDATER/default shared hide body :371-374). The Rust port zen/about/update_ops.rs on_update_status (:521). Cell: the unsupported branch — the null detailsURL: the button nulls, the action carries none (the eager openLink domain).",
+ "facts": {},
+ "call": {
+  "status": 42,
+  "args": [],
+  "preset_delay_ms": null,
+  "selected_patch_size": null,
+  "details_url": null,
+  "version_value": "",
+  "transfer_value": "",
+  "fire_deferred": false,
+  "fire_value": null
+ },
+ "expected": {
+  "result": "last:42",
+  "legs": [
+   "show:blocked:text:zen-about-update-unsupported:args:{}:button:none:action:details:none:primary:false"
+  ]
+ }
+}

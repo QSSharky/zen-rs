@@ -1,0 +1,24 @@
+{
+ "scenario": "about_on_update_status_deferred_guard_blocks",
+ "port": "about_on_update_status",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:267-376 (Q0415 — onUpdateStatus: the lastStatus assignment :269; the fifteen branches :271-374; the NO_UPDATER/default shared hide body :371-374). The Rust port zen/about/update_ops.rs on_update_status (:521). Cell: the deferred up-to-date — a LATER status changed lastStatus, the guard answers SILENT (the .then reads the fire-time value).",
+ "facts": {},
+ "call": {
+  "status": 33,
+  "args": [],
+  "preset_delay_ms": 1500,
+  "selected_patch_size": null,
+  "details_url": null,
+  "version_value": "",
+  "transfer_value": "",
+  "fire_deferred": true,
+  "fire_value": 34
+ },
+ "expected": {
+  "result": "last:33",
+  "legs": [
+   "resolve:1500"
+  ]
+ }
+}

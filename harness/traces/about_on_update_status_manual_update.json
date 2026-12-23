@@ -1,0 +1,24 @@
+{
+ "scenario": "about_on_update_status_manual_update",
+ "port": "about_on_update_status",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:267-376 (Q0415 — onUpdateStatus: the lastStatus assignment :269; the fifteen branches :271-374; the NO_UPDATER/default shared hide body :371-374). The Rust port zen/about/update_ops.rs on_update_status (:521). Cell: the manual-update branch — the available row, primary on (state and button differ from download-and-install).",
+ "facts": {},
+ "call": {
+  "status": 41,
+  "args": [],
+  "preset_delay_ms": null,
+  "selected_patch_size": null,
+  "details_url": null,
+  "version_value": "",
+  "transfer_value": "",
+  "fire_deferred": false,
+  "fire_value": null
+ },
+ "expected": {
+  "result": "last:41",
+  "legs": [
+   "show:available:text:zen-about-update-manual:args:{}:button:zen-about-update-download-manually:action:manual-url:primary:true"
+  ]
+ }
+}

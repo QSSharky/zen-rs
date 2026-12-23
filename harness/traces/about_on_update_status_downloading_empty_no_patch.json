@@ -1,0 +1,25 @@
+{
+ "scenario": "about_on_update_status_downloading_empty_no_patch",
+ "port": "about_on_update_status",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:267-376 (Q0415 — onUpdateStatus: the lastStatus assignment :269; the fifteen branches :271-374; the NO_UPDATER/default shared hide body :371-374). The Rust port zen/about/update_ops.rs on_update_status (:521). Cell: the downloading branch — no update object: the ?? coalescing lands on -1 (NOT nullish).",
+ "facts": {},
+ "call": {
+  "status": 35,
+  "args": [],
+  "preset_delay_ms": null,
+  "selected_patch_size": null,
+  "details_url": null,
+  "version_value": "",
+  "transfer_value": "0/-1",
+  "fire_deferred": false,
+  "fire_value": null
+ },
+ "expected": {
+  "result": "last:35",
+  "legs": [
+   "transfer:0:-1",
+   "show:downloading:text:zen-about-update-downloading:args:transfer:0/-1:button:none:action:none:primary:false"
+  ]
+ }
+}

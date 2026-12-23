@@ -22,8 +22,8 @@
 //! updater UI: initUpdater Q0408 + show Q0416 +
 //! restartToUpdate Q0414 — THREE DONE ports, the fifteen
 //! trace cells); slice 3b-ii (the status machine:
-//! onUpdateStatus Q0415) rides the NEXT batch — the family
-//! stays OPEN.
+//! onUpdateStatus Q0415 — the twenty-two trace cells) CLOSES
+//! the family (21/21 DONE rows).
 //!
 //! The mirror: update_ops.rs carries ALL 21 ports; the lib.rs
 //! ZenAbout stub (new / get_version / get_build_info) rides the
@@ -126,7 +126,15 @@
 //!   (:249) + startup_quit:{flag} (the flags OR-ed — bitwise
 //!   OR, NOT summed :254) + status:{n} (the READY_FOR_RESTART
 //!   answer — :245/:257); the guard :231-233 answers BEFORE
-//!   the show row (the silent cell).
+//!   the show row (the silent cell);
+//! - on_update_status (slice 3b-ii) rides the row composite
+//!   show:{state}:text:{id}:args:{args}:button:{id}:action:
+//!   {action}:primary:{bool} (the show-row shape — ONE leg per
+//!   row call; the sentinels none/{} + the describe_action
+//!   words check/download/manual-url/restart/details) + the
+//!   version + transfer:{progress}:{max} + delay:{ms} +
+//!   resolve:{delay} + hide:{id} legs; the result carries
+//!   last:{status} (the :538 assignment BEFORE the switch).
 //!
 //! The QUIRK class (recorded, NOT fixed):
 //! - is_rolling_version: String.includes is CASE-SENSITIVE — "T"
@@ -181,15 +189,26 @@
 //!   (the :402 domain);
 //! - restart_to_update (slice 3b-i): the quit flags are OR-ed,
 //!   NOT summed (:254 — 1 | 3 = 3, not 4); the state guard
-//!   :231-233 answers BEFORE everything (the silent cell).
+//!   :231-233 answers BEFORE everything (the silent cell);
+//! - on_update_status (slice 3b-ii): lastStatus rides BEFORE the
+//!   switch (:538); the deferred up-to-date guard reads the
+//!   FIRE-time lastStatus (the JS .then — the port callback
+//!   takes it); a null checkingDelay throws (the port panics —
+//!   the traces preset the delay); the downloading empty-args
+//!   fallback is progress 0 + selectedPatch?.size ?? -1 (the ??
+//!   coalescing: None -> -1, NOT None); the unsupported
+//!   detailsURL falsy domain ("" -> the button null, the action
+//!   carries the URL eagerly); NO_UPDATER and default share the
+//!   hide body (an unknown status hides too).
 // ================================================================
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::about::{
     add_event_listener, arch, build_date, build_info, check_for_updates, copy_build_info, destroy,
-    init_links, init_updater, init_version, is_rolling_version, manual_update_url, open_link,
-    release_notes_url, restart_to_update, show, start_download, stop_update_checks, update,
-    update_version, ShowOptions, VersionArgs, VersionKeyListener,
+    init_links, init_updater, init_version, is_rolling_version, manual_update_url,
+    on_update_status, open_link, release_notes_url, restart_to_update, show, start_download,
+    stop_update_checks, update, update_version, ShowOptions, UpdateAction, UpdateRow,
+    UpdateStatusIds, UpdateTextArgs, VersionArgs, VersionKeyListener,
 };
 use serde_json::Value;
 use std::cell::RefCell;
@@ -217,6 +236,10 @@ type AboutTimerSlot = Rc<RefCell<Option<Box<dyn FnOnce() + 'static>>>>;
 
 /// The parked link click-handler slot (Q0406).
 type AboutLinkClickSlot = Rc<RefCell<Option<Box<dyn FnMut(&mut LinkClickEvent) + 'static>>>>;
+
+/// The parked checking-delay continuation slot (Q0415) — the
+/// type_complexity hygiene (the AboutClickSlot precedent).
+type AboutDeferredSlot = Rc<RefCell<Option<Box<dyn FnOnce(Option<u32>) + 'static>>>>;
 
 /// The string fact read (the panic form — the trace carries it).
 fn f_str(call: &Value, key: &str) -> String {
@@ -1083,6 +1106,133 @@ pub(in crate::host::equivalence) fn wire_about_restart_to_update(spec: &TraceSpe
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0415 onUpdateStatus wiring — the status machine (the
+/// lastStatus assignment :538 rides BEFORE the switch; the
+/// fifteen branches :271-374; the NO_UPDATER/default shared hide
+/// body; the result carries last:{status}). The STATUS ids ride
+/// as the host fixture values 31-45 (the witness host_ids
+/// precedent — the port compares against the constants it is
+/// given, never hard-coded numbers).
+pub(in crate::host::equivalence) fn wire_about_on_update_status(spec: &TraceSpec) -> Verdict {
+    let status = f_u64(&spec.call, "status") as u32;
+    let args: Vec<i64> = match spec.call["args"].as_array() {
+        Some(items) => items.iter().filter_map(|value| value.as_i64()).collect(),
+        None => Vec::new(),
+    };
+    let preset_delay = spec.call["preset_delay_ms"].as_u64();
+    let patch_size = spec.call["selected_patch_size"].as_i64();
+    let details_url = f_opt_str(&spec.call, "details_url");
+    let version_value = f_str(&spec.call, "version_value");
+    let transfer_value = f_str(&spec.call, "transfer_value");
+    let fire_deferred = f_bool(&spec.call, "fire_deferred");
+    let fire_value = spec.call["fire_value"].as_u64().map(|value| value as u32);
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let deferred: AboutDeferredSlot = Rc::new(RefCell::new(None));
+    let ids = UpdateStatusIds {
+        never_checked: 31,
+        checking: 32,
+        no_updates_found: 33,
+        download_and_install: 34,
+        downloading: 35,
+        staging: 36,
+        ready_for_restart: 37,
+        download_failed: 38,
+        checking_failed: 39,
+        internal_error: 40,
+        manual_update: 41,
+        unsupported_system: 42,
+        update_disabled_by_policy: 43,
+        other_instance_handling_updates: 44,
+        no_updater: 45,
+    };
+    let mut last_status: Option<u32> = None;
+    let mut checking_delay: Option<u64> = preset_delay;
+    on_update_status(
+        status,
+        ids,
+        &args,
+        &mut last_status,
+        &mut checking_delay,
+        patch_size,
+        details_url,
+        {
+            let l = legs.clone();
+            move || {
+                l.borrow_mut().push("version".to_string());
+                version_value.clone()
+            }
+        },
+        {
+            let l = legs.clone();
+            move |progress: i64, max: Option<i64>| {
+                let max_desc = match max {
+                    Some(value) => value.to_string(),
+                    None => "none".to_string(),
+                };
+                l.borrow_mut()
+                    .push(format!("transfer:{progress}:{max_desc}"));
+                transfer_value.clone()
+            }
+        },
+        {
+            let l = legs.clone();
+            move |ms: u64| {
+                l.borrow_mut().push(format!("delay:{ms}"));
+                ms
+            }
+        },
+        {
+            let l = legs.clone();
+            let d = deferred.clone();
+            move |delay: &mut u64, callback: Box<dyn FnOnce(Option<u32>) + 'static>| {
+                l.borrow_mut().push(format!("resolve:{delay}"));
+                *d.borrow_mut() = Some(callback);
+            }
+        },
+        {
+            let l = legs.clone();
+            move |state: &str, row: UpdateRow<'_>| {
+                let args_desc = match &row.text_args {
+                    UpdateTextArgs::None => "{}".to_string(),
+                    UpdateTextArgs::Version(value) => format!("version:{value}"),
+                    UpdateTextArgs::Transfer(value) => format!("transfer:{value}"),
+                };
+                let action_desc = match &row.action {
+                    None => "none".to_string(),
+                    Some(UpdateAction::CheckForUpdates) => "check".to_string(),
+                    Some(UpdateAction::StartDownload) => "download".to_string(),
+                    Some(UpdateAction::OpenManualUpdateUrl) => "manual-url".to_string(),
+                    Some(UpdateAction::RestartToUpdate) => "restart".to_string(),
+                    Some(UpdateAction::OpenDetailsUrl(url)) => {
+                        format!("details:{}", url.as_deref().unwrap_or("none"))
+                    }
+                };
+                l.borrow_mut().push(format!(
+                    "show:{state}:text:{}:args:{args_desc}:button:{}:action:{action_desc}:primary:{}",
+                    row.text_id.unwrap_or("none"),
+                    row.button_id.unwrap_or("none"),
+                    row.primary
+                ));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |id: &str| l.borrow_mut().push(format!("hide:{id}"))
+        },
+    );
+    if fire_deferred {
+        if let Some(callback) = deferred.borrow_mut().take() {
+            callback(fire_value);
+        }
+    }
+    let observed = legs.borrow().clone();
+    let result = Value::from(format!("last:{status}"));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }
