@@ -1,0 +1,27 @@
+{
+ "scenario": "ui_manager_update_tabs_toolbar_width_at_max_boundary",
+ "port": "ui_manager_update_tabs_toolbar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:380-403 (Q0798). Cell: the width 1125/1.5 = 750 EXACTLY — Math.min keeps it (the boundary is NOT clamped away; witness bin edge_width_exactly_at_max_is_the_boundary).",
+ "facts": {},
+ "call": {
+  "bounds_height": 400.0,
+  "inner_height": 800.0,
+  "inner_width": 1125.0,
+  "from_resize_event": false,
+  "prevent_toolbar_rebuild": false
+ },
+ "expected": {
+  "result": {
+   "urlbar_height": 400,
+   "top_value": "200px",
+   "width_value": "750px",
+   "hover_attribute_removed": true,
+   "recalculate_url_bar_height_called": true,
+   "update_tabs_containers_scheduled": true,
+   "update_tabs_containers_called": true,
+   "prevent_toolbar_rebuild_reset": true
+  },
+  "legs": []
+ }
+}

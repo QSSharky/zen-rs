@@ -1,0 +1,27 @@
+{
+ "scenario": "ui_manager_update_tabs_toolbar_width_repeating_decimal",
+ "port": "ui_manager_update_tabs_toolbar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:380-403 (Q0798). Cell: 1000/1.5 = 666.6666666666666 — the repeating decimal prints via the shortest round-trip (JS and Rust agree on the digits; witness bin contract_width_repeating_decimal).",
+ "facts": {},
+ "call": {
+  "bounds_height": 400.0,
+  "inner_height": 800.0,
+  "inner_width": 1000.0,
+  "from_resize_event": false,
+  "prevent_toolbar_rebuild": false
+ },
+ "expected": {
+  "result": {
+   "urlbar_height": 400,
+   "top_value": "200px",
+   "width_value": "666.6666666666666px",
+   "hover_attribute_removed": true,
+   "recalculate_url_bar_height_called": true,
+   "update_tabs_containers_scheduled": true,
+   "update_tabs_containers_called": true,
+   "prevent_toolbar_rebuild_reset": true
+  },
+  "legs": []
+ }
+}

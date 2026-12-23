@@ -1,0 +1,16 @@
+{
+ "scenario": "ui_manager_hide_toast_message_id_rides",
+ "port": "ui_manager_hide_toast",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:322-324 (Q0795 — hideToast). Cell: the messageId rides the leg VERBATIM (witness bin unit_forwards_message_id_verbatim — the id zen-toast-message-id); the delegation never inspects its content.",
+ "facts": {},
+ "call": {
+  "message_id": "zen-toast-message-id"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "toast:hide(zen-toast-message-id)"
+  ]
+ }
+}

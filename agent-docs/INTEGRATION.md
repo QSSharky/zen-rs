@@ -9708,6 +9708,105 @@ addPopupTrackingAttribute и
 removePopupTrackingAttribute — popup_tracking.rs;
 createValidXULText — ui_text.rs; ЗАКРЫТИЕ
 СЕМЬИ ZenUIManager 20/20).
+(батч INTEGRATION-145; слайс 3 «остаток» —
+семья ZenUIManager от 2026-12-23, ЗАКРЫТИЕ
+семьи 20/20): ШЕСТЬ портов (showToast Q0794 +
+hideToast Q0795 + updateTabsToolbar Q0798 +
+addPopupTrackingAttribute Q0801 +
+removePopupTrackingAttribute Q0802 +
+createValidXULText Q0820 — ЧЕТЫРЕ файла:
+toast_delegates.rs / tabs_toolbar.rs /
+popup_tracking.rs / ui_text.rs; всего 18
+ячеек трасс). СЕМЬЯ ZenUIManager — 20
+DONE-строк по ШЕСТИ Rust-файлам; слайс 3
+ЗАКРЫЛ семью 20/20.
+
+Форма ног слайса: пара toast — ТОНКИЕ
+делегации над состоянием хоста #toasts
+(ZenUIManager.mjs :312-314 / :322-324 —
+экземпляр nsZenToastManager :40 — состояние
+хоста, НЕ фабрикуется); messageId едет в ногу
+VERBATIM; show: носители options и
+promise-хендла OPAQUE — результат null
+(хендл НЕ имеет наблюдаемого значения —
+прецедент promise marketplace.rs :77-108;
+identity-пин живёт в witness-бине); hide:
+цель синхронна без возврата — null есть JS
+undefined. Пара popup — делегации над Set
+#popupTrackingElements (:427-429 / :431-433 —
+сам Set :45 состояние хоста); носитель
+element OPAQUE (fabricated DOM нет); ноги —
+ГОЛЫЕ имена Set-операций «popup:Set.add» /
+«popup:Set.delete»; результаты null.
+updateTabsToolbar — ЧИСТЫЙ данные-вход /
+данные-выход: НИ инъекций, НИ ног (полная
+запись из восьми полей едет в результат);
+константы 333/750 PORT-OWNED VERBATIM;
+js_max/js_min/js_px — IEEE-моделирование
+порт-сайд (NaN-отравление, формы «NaNpx» /
+«Infinitypx» / «-Infinitypx», -0 → «0px»);
+входы NaN/Infinity НЕ ПРЕДСТАВИМЫ в формате
+трасс (прецедент json_f64) — witness-бин
+security_no_panic_over_extremes пинит
+IEEE-квирки; страж scheduled = !prevent &&
+!from_resize; 0-мс таймер всегда
+срабатывает — called РАВЕН scheduled (шов
+Q2756 записан); хвостовой сброс
+БЕЗУСЛОВНЫЙ. createValidXULText — ЧИСТЫЙ
+экран: нуль зависимостей / состояния / швов
+— ног НЕТ; порядок &-ПЕРВЫЙ критичен (E5 —
+«<&» → «&lt;&amp;»); зеркала /g —
+str::replace всех вхождений; кавычки НЕ
+экранируются (E11 — text-content, НЕ
+attribute); НЕ идемпотентен (E8 — «&amp;» →
+«&amp;amp;»); unicode VERBATIM (E12).
+Квирки: хендл show OPAQUE; ноги popup без
+аргументов; NAMING QUIRK — каноническое
+create_valid_xultext НЕ ломает акроним-
+границу XUL+Text (L и T ОБЕ верхние —
+wire-имя зеркалит CANONICAL-форму).
+
+Wire-часть — тот же файл wirings/ui_manager.rs
+(family-append): ШЕСТЬ wire-имён (хелперы НЕ
+новые — compare_legs / compare_result /
+json_f64 / merge_details / verdict домашние);
+очередь +6 строк чистым приростом (md5
+cc81e2ab → 52d35ae3; numstat 39/33); хвост
+run_spec 1223 → 1233 (ШЕСТЬ dispatch-арм
+плюс fmt-перенос двух длинных арм);
+Inventory Rust=3016 → 3022 (уникальный
+прирост +6 — все имена новые); реестр
+926 → 932 named-арм; метки очереди НА
+МЕСТЕ: DONE 1469, NOT_STARTED 1364; cp —
+113.60% → 113.82% (3022/2655). Целевой
+харнес — 3137/3137 (2/2 харнес-теста);
+полный прогон — 11970 match при 0 fail;
+бинов 1432 — дельта к b144 НУЛЕВАЯ — 18
+новых файлов суть СЦЕНАРИИ (данные, не
+тест-функции); свидетелей — ШЕСТЬ портовых
+бинов (51 тест: 6 + 6 + 13 + 6 + 6 + 14);
+двойной пин — python-реплика JS-семантики
+(passthrough делегаций + &-ПЕРВЫЙ чейн
+экрана + запись toolbar с конвенцией Rust
+Display) против НЕЗАВИСИМОЙ таблицы
+witness-бинов (со ссылками E1-E12) — 18/18. Итог: ШЕСТЬ портов
+в ячейках; СЕМЬЯ ZenUIManager ЗАКРЫТА —
+20/20 (spring 4 + urlbar 10 + остаток 6).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-146: семья
+ZenGradientGenerator.mjs (скаут: 88 DONE-
+строк — семья НЕ заведена до конца; порты
+сосредоточены в spaces/gradient_generator.rs,
+gradient_pipeline.rs и gradient_alpha.rs;
+18 witness-бинов zen_gradient_generator_* —
+cycle_texture, add_color_to_custom_list,
+get_accent_color_for_ui и другие НЕ заведены;
+ядро цвета — ШЕСТЬ портов toLinear, toGamma,
+srgbToLinear, linearToSrgb, rgbToOklab,
+oklabToRgb — заведён ранее). Альтернатива —
+ZenWelcome.mjs (26 DONE — большинство уже
+заведено welcome_-армами). Слайс 1 — по
+скаут-плану батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

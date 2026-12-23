@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_create_valid_xultext_all_three_mixed",
+ "port": "ui_manager_create_valid_xultext",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:657-663 (Q0820 — createValidXULText: the PURE escaper — zero deps / zero state / zero seams). Cell: all three specials in one string (probe E4 — the /g mirror is the Rust str::replace ALL-occurrences).",
+ "facts": {},
+ "call": {
+  "text": "<a&b>"
+ },
+ "expected": {
+  "result": "&lt;a&amp;b&gt;",
+  "legs": []
+ }
+}

@@ -33,9 +33,9 @@
 //! The family holds TWENTY DONE ports in SIX Rust files
 //! (spring_ops.rs 4 — slice 1; toast_delegates.rs 2;
 //! tabs_toolbar.rs 1; popup_tracking.rs 2; urlbar_delegates.rs
-//! 10 — slice 2; ui_text.rs 1) — slice 3 (the toast +
-//! popup-tracking + toolbar + text remainder) follows; the
-//! family closes at 20/20.
+//! 10 — slice 2; ui_text.rs 1) — slice 3 (INTEGRATION-145 —
+//! the toast + popup-tracking + toolbar + text remainder)
+//! CLOSES the family at 20/20.
 //!
 //! Slice 2 (INTEGRATION-144) — the urlbar cluster (TEN
 //! ports; the Rust ports live in `common/urlbar_delegates.rs`;
@@ -75,6 +75,38 @@
 //! `urlbar:target(args)` / `uuid:hop(...)` /
 //! `doc:toggleAttribute(attr,visible)`).
 //!
+//! Slice 3 (INTEGRATION-145) — the remainder, the family
+//! closes at 20/20 (the Rust ports live in FOUR files:
+//! `common/toast_delegates.rs`, `common/tabs_toolbar.rs`,
+//! `common/popup_tracking.rs`, `common/ui_text.rs`; the JS
+//! units: `ZenUIManager.mjs` :312-314 / :322-324 / :380-403 /
+//! :427-429 / :431-433 / :657-663): showToast (Q0794 — the
+//! thin delegation over the `#toasts` host state; the
+//! options AND the promise handle are OPAQUE carriers — the
+//! leg carries the messageId VERBATIM, the result null: the
+//! handle has NO observable value at this position, the
+//! promise precedent `marketplace.rs:77-108`), hideToast
+//! (Q0795 — the one-argument delegation; the target `hide`
+//! is synchronous with no return — the result null, the JS
+//! undefined), updateTabsToolbar (Q0798 — the PURE data
+//! in/out record: NO injection, NO legs; the full
+//! eight-field record rides the result; the NaN/Infinity
+//! inputs stay UNREPRESENTABLE in the trace format — the
+//! `json_f64` precedent — the witness binary
+//! `security_no_panic_over_extremes` pins the IEEE quirks),
+//! addPopupTrackingAttribute (Q0801) and
+//! removePopupTrackingAttribute (Q0802 — the TWO Set
+//! delegations over the `#popupTrackingElements` host state;
+//! the element carrier OPAQUE — no fabricated DOM; the leg
+//! tags the BARE Set-op name `popup:Set.add` /
+//! `popup:Set.delete` — the carrier carries NO observable
+//! value), and createValidXULText (Q0820 — the PURE text
+//! escaper: zero deps / zero state / zero seams, NO legs;
+//! the `&`-FIRST escape order is the critical quirk —
+//! probe E5; the NAMING QUIRK: the canonical form
+//! `create_valid_xultext` does NOT break the XUL+Text
+//! acronym boundary — L and T are BOTH upper).
+//!
 //! Slice 1's f64 class (B091 — RECORDED, NOT fixed): the
 //! spring math is transcendental (exp/log/cos/sin); the trace
 //! generator replicates the JS semantics on python (the
@@ -90,10 +122,18 @@
 //! that quirk).
 
 use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
+use crate::zen::common::popup_tracking::{
+    add_popup_tracking_attribute, remove_popup_tracking_attribute, PopupElement,
+};
 use crate::zen::common::spring_ops::{
     animate_spring, map, spring_progress, spring_visual_duration, AnimatedElement,
     SpringProgressSample,
 };
+use crate::zen::common::tabs_toolbar::{update_tabs_toolbar, TabsToolbarInput};
+use crate::zen::common::toast_delegates::{
+    hide_toast, show_toast, ToastShowOptions, ToastShowPromise,
+};
+use crate::zen::common::ui_text::create_valid_xultext;
 use crate::zen::common::urlbar_delegates::{
     enable_commands_mode, generate_uuidv4, get_open_uilink_where, handle_new_tab, is_owner,
     matches_close_token, on_urlbar_close, on_urlbar_open, revert_urlbar, update, CloseToken,
@@ -496,5 +536,200 @@ pub(in crate::host::equivalence) fn wire_ui_manager_update(spec: &TraceSpec) -> 
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
         compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ------------------------------------------------------------- slice 3
+// The remainder — the toast + popup-tracking + toolbar + text
+// ports (INTEGRATION-145; the family closes 20/20). The leg
+// tags follow the witness convention: `toast:target(id)` (the
+// messageId rides VERBATIM — the fixture values carry NO
+// parens and NO commas) and the BARE Set-op tags
+// `popup:Set.add` / `popup:Set.delete` (the element carrier
+// is OPAQUE — it carries NO observable value); the TWO PURE
+// units (updateTabsToolbar / createValidXULText) ride NO
+// legs at all — the observable is the result.
+
+/// The Q0794 showToast wiring — the thin delegation over the
+/// `#toasts` host state (:312-314 — the `nsZenToastManager`
+/// instance `:40` is host state, NOT fabricated): the options
+/// carrier ToastShowOptions is OPAQUE (the delegation
+/// forwards it WITHOUT inspection — the members are not
+/// observed at this position), the messageId rides the leg
+/// VERBATIM (the witness tag `toast:show({messageId})`; the
+/// fixture ids carry NO parens and NO commas); ONE hop per
+/// call, no dedup (the witness binary
+/// `edge_repeated_calls_are_independent`). The result null —
+/// the returned promise handle ToastShowPromise is OPAQUE
+/// (no then/await machinery — the `marketplace.rs:77-108`
+/// precedent): the handle has NO observable value at this
+/// position; the identity pin (the target's result rides back
+/// VERBATIM) lives in the witness binary
+/// (`unit_shows_exactly_once_and_returns_target_handle`).
+pub(in crate::host::equivalence) fn wire_ui_manager_show_toast(spec: &TraceSpec) -> Verdict {
+    let message_id: String = serde_json::from_value(spec.call["message_id"].clone())
+        .expect("the show_toast trace carries the message_id");
+    let legs = RefCell::new(Vec::<String>::new());
+    show_toast(&message_id, &ToastShowOptions, |id, _options| {
+        legs.borrow_mut().push(format!("toast:show({id})"));
+        ToastShowPromise
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0795 hideToast wiring — the one-argument delegation
+/// (:322-324): the target `hide` (`ZenToasts.mjs:72-79`) is
+/// synchronous with NO return statement — the result null,
+/// the JS undefined (the witness binary
+/// `purity_no_capture_of_return_channel`); the messageId
+/// rides the leg VERBATIM (the witness tag
+/// `toast:hide({messageId})`); ONE hop per call, no dedup.
+pub(in crate::host::equivalence) fn wire_ui_manager_hide_toast(spec: &TraceSpec) -> Verdict {
+    let message_id: String = serde_json::from_value(spec.call["message_id"].clone())
+        .expect("the hide_toast trace carries the message_id");
+    let legs = RefCell::new(Vec::<String>::new());
+    hide_toast(&message_id, |id| {
+        legs.borrow_mut().push(format!("toast:hide({id})"));
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0798 updateTabsToolbar wiring — the PURE data in/out
+/// record (:380-403): NO injection, NO legs — the FULL
+/// eight-field record rides the result (the `urlbar_height`
+/// f64 rides the `json_f64` integral-lexeme normalization).
+/// The inputs are the modeled seams: the XPCOM
+/// `getBoundsWithoutFlushing` height, the two window
+/// dimensions, the `fromResizeEvent` argument (the JS default
+/// `false` resolved caller-side) and the current
+/// `_preventToolbarRebuild` state value (the port is pure —
+/// the trailing reset is RECORDED, not applied). The clamping
+/// constants 333/750 are PORT-OWNED VERBATIM
+/// (FLOATING_URLBAR_MIN_HEIGHT / FLOATING_URLBAR_MAX_WIDTH);
+/// the `js_px`/`js_max`/`js_min` IEEE modeling is port-side
+/// (NaN poisoning, the "±Infinitypx" forms, -0 → "0px").
+/// The NaN/Infinity INPUTS stay unrepresentable in the trace
+/// format (the `json_f64` precedent) — the witness binary
+/// `security_no_panic_over_extremes` pins the IEEE quirks.
+/// The timer guard: scheduled = !prevent && !from_resize; the
+/// 0 ms timer always fires and nothing cancels it, so the
+/// called flag EQUALS the scheduled flag (the Q2756 seam
+/// recorded).
+pub(in crate::host::equivalence) fn wire_ui_manager_update_tabs_toolbar(
+    spec: &TraceSpec,
+) -> Verdict {
+    let bounds_height: f64 = serde_json::from_value(spec.call["bounds_height"].clone())
+        .expect("the update_tabs_toolbar trace carries the bounds_height");
+    let inner_height: f64 = serde_json::from_value(spec.call["inner_height"].clone())
+        .expect("the update_tabs_toolbar trace carries the inner_height");
+    let inner_width: f64 = serde_json::from_value(spec.call["inner_width"].clone())
+        .expect("the update_tabs_toolbar trace carries the inner_width");
+    let from_resize_event: bool = serde_json::from_value(spec.call["from_resize_event"].clone())
+        .expect("the update_tabs_toolbar trace carries the from_resize_event");
+    let prevent_toolbar_rebuild: bool =
+        serde_json::from_value(spec.call["prevent_toolbar_rebuild"].clone())
+            .expect("the update_tabs_toolbar trace carries the prevent_toolbar_rebuild");
+    let recorded = update_tabs_toolbar(&TabsToolbarInput {
+        bounds_height,
+        inner_height,
+        inner_width,
+        from_resize_event,
+        prevent_toolbar_rebuild,
+    });
+    let actual = serde_json::json!({
+        "urlbar_height": json_f64(recorded.urlbar_height),
+        "top_value": recorded.top_value,
+        "width_value": recorded.width_value,
+        "hover_attribute_removed": recorded.hover_attribute_removed,
+        "recalculate_url_bar_height_called": recorded.recalculate_url_bar_height_called,
+        "update_tabs_containers_scheduled": recorded.update_tabs_containers_scheduled,
+        "update_tabs_containers_called": recorded.update_tabs_containers_called,
+        "prevent_toolbar_rebuild_reset": recorded.prevent_toolbar_rebuild_reset,
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q0801 addPopupTrackingAttribute wiring — the Set
+/// delegation over the `#popupTrackingElements` host state
+/// (:427-429 — the Set itself `:45` is host state, NOT
+/// fabricated): the element carrier PopupElement is OPAQUE
+/// (the DOM Element members are not observed at this
+/// position — no fabricated DOM); the leg tags the BARE
+/// Set-op name `popup:Set.add` (the carrier carries NO
+/// observable value — the witness binary
+/// `unit_forwards_the_same_element` checks identity by the
+/// unit equality); the result null — the JS undefined (the
+/// doc's `has-popup-menu` attribute write `:423` is the Set's
+/// purpose, NOT this body — the witness binary
+/// `purity_no_capture_of_return_channel`).
+pub(in crate::host::equivalence) fn wire_ui_manager_add_popup_tracking_attribute(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = RefCell::new(Vec::<String>::new());
+    add_popup_tracking_attribute(&PopupElement, |_| {
+        legs.borrow_mut().push("popup:Set.add".to_string());
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0802 removePopupTrackingAttribute wiring — the Set
+/// delegation (:431-433): the leg tags the BARE Set-op name
+/// `popup:Set.delete` (the JS target method is `delete` —
+/// `this.#popupTrackingElements.delete(element)`, :432); the
+/// element carrier OPAQUE (no fabricated DOM); the result
+/// null — the JS undefined; the Set's own delete-on-absent
+/// semantics are target-side (`:45`), NOT modelled here.
+pub(in crate::host::equivalence) fn wire_ui_manager_remove_popup_tracking_attribute(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = RefCell::new(Vec::<String>::new());
+    remove_popup_tracking_attribute(&PopupElement, |_| {
+        legs.borrow_mut().push("popup:Set.delete".to_string());
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0820 createValidXULText wiring — the PURE text
+/// escaper (:657-663): zero deps / zero state / zero seams —
+/// NO legs; the escaped string rides the result VERBATIM.
+/// The `&`-FIRST escape order is the CRITICAL quirk (probe
+/// E5 — `"<&"` → `"&lt;&amp;"`; a `<`-first order would
+/// re-escape the `&` of `&lt;` to `"&amp;lt;&amp;"`); the
+/// `/g` mirror is the Rust `str::replace` (ALL occurrences);
+/// the quotes ride UNESCAPED (E11 — text-content escaping,
+/// NOT attribute escaping); the escape is NOT idempotent
+/// (E8 — the `&` inside `"&amp;"` re-escapes to
+/// `"&amp;amp;"`); the unicode rides VERBATIM (E12). The
+/// NAMING QUIRK: the canonical form `create_valid_xultext`
+/// does NOT break the XUL+Text acronym boundary (L and T are
+/// BOTH upper) — the wire name mirrors the CANONICAL form.
+pub(in crate::host::equivalence) fn wire_ui_manager_create_valid_xultext(
+    spec: &TraceSpec,
+) -> Verdict {
+    let text: String = serde_json::from_value(spec.call["text"].clone())
+        .expect("the create_valid_xultext trace carries the text");
+    let result = create_valid_xultext(&text);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::String(result)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
     ]))
 }

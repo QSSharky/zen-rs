@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_add_popup_tracking_single_dispatch",
+ "port": "ui_manager_add_popup_tracking_attribute",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:427-429 (Q0801 — addPopupTrackingAttribute: the Set delegation). Cell: the single Set.prototype.add dispatch over #popupTrackingElements (the Set itself :45 is host state — NOT fabricated); the element carrier is OPAQUE (no fabricated DOM — the leg carries the BARE op name; the witness bin unit_forwards_the_same_element checks identity by the unit equality).",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "popup:Set.add"
+  ]
+ }
+}

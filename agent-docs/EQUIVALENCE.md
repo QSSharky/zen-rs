@@ -6934,6 +6934,130 @@ hideToast Q0795 + updateTabsToolbar Q0798 +
 addPopupTrackingAttribute Q0801 +
 removePopupTrackingAttribute Q0802 +
 createValidXULText Q0820) и ЗАКРЫТИЕ семьи 20/20.
+
+## Срез 118 (INTEGRATION-145): ZenUIManager.mjs,
+слайс 3 «остаток» (ШЕСТЬ портов — showToast
+(Q0794), hideToast (Q0795), updateTabsToolbar
+(Q0798), addPopupTrackingAttribute (Q0801),
+removePopupTrackingAttribute (Q0802) и
+createValidXULText (Q0820) — ЧЕТЫРЕ файла:
+toast_delegates.rs / tabs_toolbar.rs /
+popup_tracking.rs / ui_text.rs). СЕМЬЯ
+ZenUIManager — 20 DONE-строк в ШЕСТИ
+Rust-файлах; слайс 3 ЗАКРЫЛ семью: 20/20
+(spring-кластер 4, urlbar-кластер 10,
+остаток 6).
+
+Форма ног слайса 3: пара toast — ТОНКИЕ
+делегации над состоянием хоста #toasts
+(ZenUIManager.mjs :312-314 / :322-324 —
+экземпляр nsZenToastManager :40 — состояние
+хоста, НЕ фабрикуется); messageId едет в ногу
+VERBATIM (ноги «toast:show({messageId})» и
+«toast:hide({messageId})» — фикстуры БЕЗ
+скобок и запятых); show: носители options и
+promise-хендла OPAQUE — результат null (хендл
+НЕ имеет наблюдаемого значения на этой
+позиции — прецедент promise marketplace.rs
+:77-108, без then/await-механики; identity-пин
+живёт в witness-бине); hide: цель
+синхронна без возврата — null есть JS
+undefined. Пара popup — делегации над Set
+#popupTrackingElements (:427-429 / :431-433 —
+сам Set :45 состояние хоста); носитель
+element OPAQUE (DOM-члены не наблюдаются —
+fabricated DOM нет); ноги — ГОЛЫЕ имена Set-
+операций «popup:Set.add» / «popup:Set.delete»
+(носитель не несёт наблюдаемого значения);
+результаты null. updateTabsToolbar — ЧИСТЫЙ
+данные-вход/данные-выход: НИ инъекций, НИ ног
+(полная запись из восьми полей едет в
+результат);
+константы 333/750 PORT-OWNED VERBATIM;
+js_max/js_min/js_px — IEEE-моделирование
+порт-сайд (NaN-отравление, формы «NaNpx» /
+«Infinitypx» / «-Infinitypx», -0 → «0px»);
+входы NaN/
+Infinity НЕ ПРЕДСТАВИМЫ в формате трасс
+(прецедент json_f64) — witness-бин
+security_no_panic_over_extremes пинит IEEE-
+квирки; страж scheduled = !prevent &&
+!from_resize, 0-мс таймер всегда срабатывает
+и пути отмены нет — called РАВЕН scheduled
+(шов Q2756 записан); хвостовой сброс
+БЕЗУСЛОВНЫЙ. createValidXULText — ЧИСТЫЙ
+экран: нуль зависимостей / нуль состояния /
+нуль швов — ног НЕТ; порядок &-ПЕРВЫЙ
+критичен (E5 — «<&» → «&lt;&amp;»; порядок
+<-первым перепэкранировал бы & внутри &lt;);
+зеркало /g — str::replace всех вхождений;
+кавычки НЕ экранируются (E11 — text-content,
+НЕ attribute); НЕ идемпотентен (E8 — «&amp;»
+→ «&amp;amp;»); unicode едет VERBATIM (E12).
+
+Квирки записаны (не починены): хендл show —
+OPAQUE (результат null — наблюдаемого
+значения на позиции нет, identity-пин в
+witness-бине); ноги popup без аргументов
+(носитель OPAQUE); toolbar — called РАВЕН
+scheduled (таймер 0 мс всегда срабатывает);
+сброс _preventToolbarRebuild безусловный в
+каждой комбинации стража; NAMING QUIRK
+канонического имени — create_valid_xultext НЕ
+ломает акроним-границу XUL+Text (L и T ОБЕ
+верхние — сплит ([a-z0-9])([A-Z]) границу не
+рвёт) — wire-имя зеркалит CANONICAL-форму, а
+не prettier-разбивку.
+
+Wire — ТОТ ЖЕ файл wirings/ui_manager.rs
+(family-append; рождён в b143): ШЕСТЬ
+wire-имён; хелперы НЕ новые (compare_legs,
+compare_result, json_f64, merge_details,
+verdict — домашние); ШЕСТЬ строк очереди —
+чистый прирост (numstat 39/33; md5 cc81e2ab
+→ 52d35ae3); реестр вырос до 932 named-арм
+(слайс-3-арм — ШЕСТЬ); хвост run_spec
+1223 → 1233 (ШЕСТЬ dispatch-арм плюс
+fmt-перенос двух длинных арм); Inventory
+Rust=3016 → 3022 (прирост +6 — шесть
+имён, все уникальны).
+
+Свидетель b145 — ШЕСТЬ портовых бинов (51
+тест: 6 + 6 + 13 + 6 + 6 + 14 —
+zen_common_{show_toast, hide_toast,
+update_tabs_toolbar,
+add_popup_tracking_attribute,
+remove_popup_tracking_attribute,
+create_valid_xultext}_tests); генератор —
+python-реплика JS-семантики (passthrough
+делегаций + &-ПЕРВЫЙ чейн экрана + запись
+toolbar с лексической конвенцией Rust
+Display для px-строк); двойной пин —
+НЕЗАВИСИМАЯ таблица из witness-бинов (включая
+ссылки на пробы E1-E12) против реплики — 18
+из 18 ячеек.
+
+Ни одной дивергенции — НОЛЬ.
+Числа батча: трейсы 3119 → 3137 (+18);
+аудит-очередь md5 cc81e2ab → 52d35ae3 —
+прирост ШЕСТИ строк (6 wire; хелперы
+домашние; numstat 39/33; остальной дифф —
+только перенумерация); метки очереди на
+месте: DONE 1469, NOT_STARTED 1364; cp —
+113.60% → 113.82% (3022/2655). Целевой
+харнес — 3137/3137 (2/2 харнес-теста).
+Полный прогон — 11970 match, 0 fail;
+бинов 1432 — дельта к b144 нулевая — 18
+новых файлов суть СЦЕНАРИИ (данные,
+не тест-функции).
+
+Итогом слайса — ШЕСТЬ портов в ячейках;
+СЕМЬЯ ZenUIManager ЗАКРЫТА — 20/20 (слайс 1
+spring-кластер 4, слайс 2 urlbar-кластер 10,
+слайс 3 остаток 6); дальше — семья
+ZenGradientGenerator.mjs (b146 — 88 DONE-
+строк, ядро цвета заведён ранее, 18
+witness-бинов на диске).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9500,10 +9624,17 @@ createValidXULText Q0820) и ЗАКРЫТИЕ семьи 20/20.
 | toggle_tab_hidden_guard | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_hide | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_show | toggle_tab_hidden | hand-fixture | match |
+| ui_manager_add_popup_tracking_single_dispatch | ui_manager_add_popup_tracking_attribute | hand-fixture | match |
 | ui_manager_animate_spring_empty_keyframes | ui_manager_animate_spring | hand-fixture | match |
 | ui_manager_animate_spring_multi_property | ui_manager_animate_spring | hand-fixture | match |
 | ui_manager_animate_spring_opacity_only | ui_manager_animate_spring | hand-fixture | match |
 | ui_manager_animate_spring_x_no_clamp | ui_manager_animate_spring | hand-fixture | match |
+| ui_manager_create_valid_xultext_all_three_mixed | ui_manager_create_valid_xultext | hand-fixture | match |
+| ui_manager_create_valid_xultext_amp_first_order | ui_manager_create_valid_xultext | hand-fixture | match |
+| ui_manager_create_valid_xultext_empty_string | ui_manager_create_valid_xultext | hand-fixture | match |
+| ui_manager_create_valid_xultext_not_idempotent | ui_manager_create_valid_xultext | hand-fixture | match |
+| ui_manager_create_valid_xultext_quotes_not_escaped | ui_manager_create_valid_xultext | hand-fixture | match |
+| ui_manager_create_valid_xultext_unicode_rides | ui_manager_create_valid_xultext | hand-fixture | match |
 | ui_manager_enable_commands_mode_single_dispatch | ui_manager_enable_commands_mode | hand-fixture | match |
 | ui_manager_generate_uuidv4_canonical_string | ui_manager_generate_uuidv4 | hand-fixture | match |
 | ui_manager_generate_uuidv4_empty_string | ui_manager_generate_uuidv4 | hand-fixture | match |
@@ -9511,6 +9642,8 @@ createValidXULText Q0820) и ЗАКРЫТИЕ семьи 20/20.
 | ui_manager_get_open_uilink_where_window_answer | ui_manager_get_open_uilink_where | hand-fixture | match |
 | ui_manager_handle_new_tab_false_answer | ui_manager_handle_new_tab | hand-fixture | match |
 | ui_manager_handle_new_tab_true_answer | ui_manager_handle_new_tab | hand-fixture | match |
+| ui_manager_hide_toast_message_id_rides | ui_manager_hide_toast | hand-fixture | match |
+| ui_manager_hide_toast_single_dispatch | ui_manager_hide_toast | hand-fixture | match |
 | ui_manager_is_owner_max_close_seq | ui_manager_is_owner | hand-fixture | match |
 | ui_manager_is_owner_typical_seq | ui_manager_is_owner | hand-fixture | match |
 | ui_manager_is_owner_zero_close_seq | ui_manager_is_owner | hand-fixture | match |
@@ -9522,7 +9655,10 @@ createValidXULText Q0820) и ЗАКРЫТИЕ семьи 20/20.
 | ui_manager_matches_close_token_true_answer | ui_manager_matches_close_token | hand-fixture | match |
 | ui_manager_on_urlbar_close_single_dispatch | ui_manager_on_urlbar_close | hand-fixture | match |
 | ui_manager_on_urlbar_open_single_dispatch | ui_manager_on_urlbar_open | hand-fixture | match |
+| ui_manager_remove_popup_tracking_single_dispatch | ui_manager_remove_popup_tracking_attribute | hand-fixture | match |
 | ui_manager_revert_urlbar_single_dispatch | ui_manager_revert_urlbar | hand-fixture | match |
+| ui_manager_show_toast_message_id_rides | ui_manager_show_toast | hand-fixture | match |
+| ui_manager_show_toast_single_dispatch | ui_manager_show_toast | hand-fixture | match |
 | ui_manager_spring_progress_critical_1000_zero | ui_manager_spring_progress | hand-fixture | match |
 | ui_manager_spring_progress_floor_1ms | ui_manager_spring_progress | hand-fixture | match |
 | ui_manager_spring_progress_half_duration_500 | ui_manager_spring_progress | hand-fixture | match |
@@ -9530,6 +9666,12 @@ createValidXULText Q0820) и ЗАКРЫТИЕ семьи 20/20.
 | ui_manager_spring_visual_duration_default_bounce | ui_manager_spring_visual_duration | hand-fixture | match |
 | ui_manager_spring_visual_duration_half_bounce | ui_manager_spring_visual_duration | hand-fixture | match |
 | ui_manager_spring_visual_duration_third_bounce | ui_manager_spring_visual_duration | hand-fixture | match |
+| ui_manager_update_tabs_toolbar_default_call | ui_manager_update_tabs_toolbar | hand-fixture | match |
+| ui_manager_update_tabs_toolbar_height_clamps_to_min | ui_manager_update_tabs_toolbar | hand-fixture | match |
+| ui_manager_update_tabs_toolbar_prevent_flag_blocks | ui_manager_update_tabs_toolbar | hand-fixture | match |
+| ui_manager_update_tabs_toolbar_resize_flag_blocks | ui_manager_update_tabs_toolbar | hand-fixture | match |
+| ui_manager_update_tabs_toolbar_width_at_max_boundary | ui_manager_update_tabs_toolbar | hand-fixture | match |
+| ui_manager_update_tabs_toolbar_width_repeating_decimal | ui_manager_update_tabs_toolbar | hand-fixture | match |
 | ui_manager_update_visible_false | ui_manager_update | hand-fixture | match |
 | ui_manager_update_visible_true | ui_manager_update | hand-fixture | match |
 | welcome_back_button_alt_handle | welcome_back_button | hand-fixture | match |
@@ -10055,4 +10197,4 @@ createValidXULText Q0820) и ЗАКРЫТИЕ семьи 20/20.
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3119; divergence 0; unsupported 0; total 3119
+summary: match 3137; divergence 0; unsupported 0; total 3137

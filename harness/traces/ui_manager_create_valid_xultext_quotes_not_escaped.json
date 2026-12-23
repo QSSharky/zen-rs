@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_create_valid_xultext_quotes_not_escaped",
+ "port": "ui_manager_create_valid_xultext",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:657-663 (Q0820). Cell: the quotes ride UNESCAPED — this is TEXT-CONTENT escaping, NOT attribute escaping (probe E11).",
+ "facts": {},
+ "call": {
+  "text": "\"'"
+ },
+ "expected": {
+  "result": "\"'",
+  "legs": []
+ }
+}

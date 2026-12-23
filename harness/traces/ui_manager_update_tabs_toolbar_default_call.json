@@ -1,0 +1,27 @@
+{
+ "scenario": "ui_manager_update_tabs_toolbar_default_call",
+ "port": "ui_manager_update_tabs_toolbar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:380-403 (Q0798 — updateTabsToolbar: the PURE data in/out record). Cell: the default call (fromResizeEvent=false — the JS default resolved caller-side; prevent=false): the height 400 passes the 333 clamp; top 800/2-400/2 = 200px; width min(1200/1.5, 750) clamps to 750px; the guard passes — scheduled AND called both true (the 0 ms timer always fires — the Q2756 seam recorded); the trailing reset is unconditional (witness bin unit_happy_path_default_call).",
+ "facts": {},
+ "call": {
+  "bounds_height": 400.0,
+  "inner_height": 800.0,
+  "inner_width": 1200.0,
+  "from_resize_event": false,
+  "prevent_toolbar_rebuild": false
+ },
+ "expected": {
+  "result": {
+   "urlbar_height": 400,
+   "top_value": "200px",
+   "width_value": "750px",
+   "hover_attribute_removed": true,
+   "recalculate_url_bar_height_called": true,
+   "update_tabs_containers_scheduled": true,
+   "update_tabs_containers_called": true,
+   "prevent_toolbar_rebuild_reset": true
+  },
+  "legs": []
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_remove_popup_tracking_single_dispatch",
+ "port": "ui_manager_remove_popup_tracking_attribute",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:431-433 (Q0802 — removePopupTrackingAttribute). Cell: the single Set.prototype.delete dispatch (the JS TARGET method is delete — :432); the Set's delete-on-absent semantics are target-side (:45) — NOT modelled (witness bin unit_removes_exactly_once).",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "popup:Set.delete"
+  ]
+ }
+}

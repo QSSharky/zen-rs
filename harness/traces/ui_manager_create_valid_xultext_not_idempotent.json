@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_create_valid_xultext_not_idempotent",
+ "port": "ui_manager_create_valid_xultext",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:657-663 (Q0820). Cell: the escape is NOT idempotent — the & inside an already-escaped &amp; re-escapes to &amp;amp; (probe E8 — mirrors the JS second pass).",
+ "facts": {},
+ "call": {
+  "text": "&amp;"
+ },
+ "expected": {
+  "result": "&amp;amp;",
+  "legs": []
+ }
+}

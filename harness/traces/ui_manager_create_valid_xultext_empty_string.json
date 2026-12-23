@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_create_valid_xultext_empty_string",
+ "port": "ui_manager_create_valid_xultext",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:657-663 (Q0820). Cell: the empty string maps to the empty string — no replacement fires (probe E6).",
+ "facts": {},
+ "call": {
+  "text": ""
+ },
+ "expected": {
+  "result": "",
+  "legs": []
+ }
+}

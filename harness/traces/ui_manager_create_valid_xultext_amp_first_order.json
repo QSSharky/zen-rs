@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_create_valid_xultext_amp_first_order",
+ "port": "ui_manager_create_valid_xultext",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:657-663 (Q0820). Cell: the CRITICAL order — & escapes FIRST, so the & inside the &lt; replacement is NOT re-escaped (probe E5 — <& → &lt;&amp;; a <-first order would yield &amp;lt;&amp;).",
+ "facts": {},
+ "call": {
+  "text": "<&"
+ },
+ "expected": {
+  "result": "&lt;&amp;",
+  "legs": []
+ }
+}

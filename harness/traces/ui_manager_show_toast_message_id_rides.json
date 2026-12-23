@@ -1,0 +1,16 @@
+{
+ "scenario": "ui_manager_show_toast_message_id_rides",
+ "port": "ui_manager_show_toast",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:312-314 (Q0794 — showToast). Cell: the messageId rides the leg VERBATIM (witness bin unit_forwards_message_id_verbatim — the id zen-toast-message-id); the options carrier is OPAQUE (forwarded WITHOUT inspection — the members are not observed at this position); the inert payloads are plain data (witness bin security_inert_payloads_are_plain_data).",
+ "facts": {},
+ "call": {
+  "message_id": "zen-toast-message-id"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "toast:show(zen-toast-message-id)"
+  ]
+ }
+}

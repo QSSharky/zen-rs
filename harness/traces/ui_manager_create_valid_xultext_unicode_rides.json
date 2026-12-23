@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_create_valid_xultext_unicode_rides",
+ "port": "ui_manager_create_valid_xultext",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:657-663 (Q0820). Cell: the unicode rides VERBATIM while & and < escape (probe E12).",
+ "facts": {},
+ "call": {
+  "text": "п & <"
+ },
+ "expected": {
+  "result": "п &amp; &lt;",
+  "legs": []
+ }
+}

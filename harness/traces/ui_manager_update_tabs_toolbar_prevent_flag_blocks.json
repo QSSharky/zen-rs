@@ -1,0 +1,27 @@
+{
+ "scenario": "ui_manager_update_tabs_toolbar_prevent_flag_blocks",
+ "port": "ui_manager_update_tabs_toolbar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:380-403 (Q0798). Cell: the _preventToolbarRebuild=true blocks the schedule (the guard's FIRST condition — scheduled and called both false; the unconditional seams and the trailing reset still run; witness bin branch_guard_prevent_flag_blocks_schedule).",
+ "facts": {},
+ "call": {
+  "bounds_height": 400.0,
+  "inner_height": 800.0,
+  "inner_width": 1200.0,
+  "from_resize_event": false,
+  "prevent_toolbar_rebuild": true
+ },
+ "expected": {
+  "result": {
+   "urlbar_height": 400,
+   "top_value": "200px",
+   "width_value": "750px",
+   "hover_attribute_removed": true,
+   "recalculate_url_bar_height_called": true,
+   "update_tabs_containers_scheduled": false,
+   "update_tabs_containers_called": false,
+   "prevent_toolbar_rebuild_reset": true
+  },
+  "legs": []
+ }
+}

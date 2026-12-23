@@ -1,0 +1,16 @@
+{
+ "scenario": "ui_manager_hide_toast_single_dispatch",
+ "port": "ui_manager_hide_toast",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:322-324 (Q0795). Cell: the single dispatch over the synchronous target hide (ZenToasts.mjs:72-79 — no return statement); the result null — the JS undefined (witness bin purity_no_capture_of_return_channel).",
+ "facts": {},
+ "call": {
+  "message_id": "zen-toast-hello"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "toast:hide(zen-toast-hello)"
+  ]
+ }
+}

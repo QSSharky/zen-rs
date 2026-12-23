@@ -1,0 +1,27 @@
+{
+ "scenario": "ui_manager_update_tabs_toolbar_height_clamps_to_min",
+ "port": "ui_manager_update_tabs_toolbar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:380-403 (Q0798). Cell: the bounds height 100 clamps via Math.max(333, 100) = 333; the top uses the CLAMPED height: 800/2 - 333/2 = 233.5px (witness bin edge_bounds_height_below_min_clamps).",
+ "facts": {},
+ "call": {
+  "bounds_height": 100.0,
+  "inner_height": 800.0,
+  "inner_width": 1200.0,
+  "from_resize_event": false,
+  "prevent_toolbar_rebuild": false
+ },
+ "expected": {
+  "result": {
+   "urlbar_height": 333,
+   "top_value": "233.5px",
+   "width_value": "750px",
+   "hover_attribute_removed": true,
+   "recalculate_url_bar_height_called": true,
+   "update_tabs_containers_scheduled": true,
+   "update_tabs_containers_called": true,
+   "prevent_toolbar_rebuild_reset": true
+  },
+  "legs": []
+ }
+}

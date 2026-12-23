@@ -1,0 +1,27 @@
+{
+ "scenario": "ui_manager_update_tabs_toolbar_resize_flag_blocks",
+ "port": "ui_manager_update_tabs_toolbar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:380-403 (Q0798). Cell: the fromResizeEvent=true blocks the schedule — the resize path only needs the repositioning (the guard's SECOND condition; witness bin branch_guard_resize_flag_blocks_schedule).",
+ "facts": {},
+ "call": {
+  "bounds_height": 400.0,
+  "inner_height": 800.0,
+  "inner_width": 1200.0,
+  "from_resize_event": true,
+  "prevent_toolbar_rebuild": false
+ },
+ "expected": {
+  "result": {
+   "urlbar_height": 400,
+   "top_value": "200px",
+   "width_value": "750px",
+   "hover_attribute_removed": true,
+   "recalculate_url_bar_height_called": true,
+   "update_tabs_containers_scheduled": false,
+   "update_tabs_containers_called": false,
+   "prevent_toolbar_rebuild_reset": true
+  },
+  "legs": []
+ }
+}
