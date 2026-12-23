@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_get_accent_color_for_ui_a3_light_blend_042",
+ "port": "get_accent_color_for_ui",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1949-1964 (Q2486). Cell: A3 -- the light-mode blend \u2014 target 0.42: lightness = l*0.4 + 0.42*0.6; the saturation min(1, s + 0.3) rides.",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   80,
+   120,
+   200
+  ],
+  "is_dark_mode": false,
+  "instance_is_dark_mode": false
+ },
+ "expected": {
+  "result": "rgb(21, 87, 219)",
+  "legs": []
+ }
+}

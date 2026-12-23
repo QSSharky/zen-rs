@@ -76,13 +76,14 @@ use crate::zen::spaces::color_conversions::{
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
 use crate::zen::spaces::gradient_generator::{
     add_color_to_custom_list, add_custom_color, browser_background_element,
-    calculate_initial_position, cycle_texture, get_color_from_position, get_gradient_for_workspace,
-    gradient_signature, handle_dark_mode_change, on_texture_handler_mouse_down,
-    on_texture_mouse_move, on_texture_mouse_up, on_texture_wrapper_click, on_texture_wrapper_wheel,
-    reset_custom_color_list, should_be_dark_mode, toolbar_background_element, CustomColorListItem,
-    GradientCacheCarrier, GradientCacheEntry, GradientGenFacts, PaletteStyles,
-    PickerLightnessState, TextureCycleState, TextureMovedState, TexturePointerState,
-    TextureWheelState, WorkspaceGradientFacts, WorkspaceThemeFacts,
+    calculate_initial_position, cycle_texture, get_accent_color_for_ui, get_color_from_position,
+    get_gradient_for_workspace, gradient_signature, handle_dark_mode_change,
+    on_texture_handler_mouse_down, on_texture_mouse_move, on_texture_mouse_up,
+    on_texture_wrapper_click, on_texture_wrapper_wheel, reset_custom_color_list,
+    should_be_dark_mode, toolbar_background_element, CustomColorListItem, GradientCacheCarrier,
+    GradientCacheEntry, GradientGenFacts, PaletteStyles, PickerLightnessState, TextureCycleState,
+    TextureMovedState, TexturePointerState, TextureWheelState, WorkspaceGradientFacts,
+    WorkspaceThemeFacts,
 };
 use crate::zen::spaces::manager_getters;
 use crate::zen::spaces::media_queries::{is_mica, media_query, MediaQueryList};
@@ -5866,6 +5867,47 @@ pub(in crate::host::equivalence) fn wire_get_gradient_for_workspace(spec: &Trace
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, result),
         compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+// ---------------------------------------------------------------------------
+// The SPACES family — GRADIENT-GENERATOR accent slice (INTEGRATION-152):
+// the ZenGradientGenerator.mjs accent port — Q2486 getAccentColorForUI
+// (gradient_generator.rs; JS :1949-1964). THE FAMILY FINALE — the 18th
+// and last witness bin (18/18). The slice signature: the PARAM-vs-GETTER
+// split — the param isDarkMode short-circuits BEFORE the getter (probe
+// A1); the grayscale gh-15142 early return rides instance=true WITHOUT
+// consulting the getter (probe A2); the target-lightness split 0.42 /
+// 0.62 pins the getter (probes A3/A4 — the SAME param, different
+// outputs); the saturation cap min(1, s + 0.3) rides the pure-red cell
+// (probe A5); the NEGATIVE hue branch ((g - b) / d % 6 — the JS % sign
+// follows the DIVIDEND) wraps through hue_to_rgb (probe A6); the
+// near-black cell pins the js_round edge (probe A7); the inert bytes
+// ride the dark early return (probe A8 — the witness security pin).
+// The port is PURE (the rgbToHsl / hslToRgb / hueToRgb calls are
+// internal computations — the leg list is EMPTY, the should_be_dark_mode
+// precedent). The instance_is_dark_mode operand is the this.isDarkMode
+// getter resolved HOST-SIDE (the b148 getter precedent). ---
+
+/// The Q2486 get_accent_color_for_ui wiring (:1949-1964): the UI accent
+/// adjuster — the dark early return (the param), the grayscale gh-15142
+/// early return, the saturation cap, the NEGATIVE-hue wrap and the
+/// js_round edge all ride the call operands; the target-lightness split
+/// (0.42 light / 0.62 instance-dark) pins the param-vs-getter
+/// distinction. The leg list is EMPTY — the port is PURE (the internal
+/// color conversions are computations, not host observables).
+pub(in crate::host::equivalence) fn wire_get_accent_color_for_ui(spec: &TraceSpec) -> Verdict {
+    let accent_color: [u8; 3] = serde_json::from_value(spec.call["accent_color"].clone())
+        .expect("the get_accent_color_for_ui traces carry the accent_color operand");
+    let is_dark_mode: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the get_accent_color_for_ui traces carry the is_dark_mode operand");
+    let instance_is_dark_mode: bool =
+        serde_json::from_value(spec.call["instance_is_dark_mode"].clone())
+            .expect("the get_accent_color_for_ui traces carry the instance_is_dark_mode operand");
+    let result = get_accent_color_for_ui(accent_color, is_dark_mode, instance_is_dark_mode);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
     ]))
 }
 

@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_get_accent_color_for_ui_a4_instance_dark_062",
+ "port": "get_accent_color_for_ui",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1949-1964 (Q2486). Cell: A4 -- the instance-dark blend \u2014 target 0.62: the SAME param (is_dark=false) but the getter target \u2014 the output DIFFERS from A3 (the param-vs-getter split pin).",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   80,
+   120,
+   200
+  ],
+  "is_dark_mode": false,
+  "instance_is_dark_mode": true
+ },
+ "expected": {
+  "result": "rgb(65, 122, 236)",
+  "legs": []
+ }
+}

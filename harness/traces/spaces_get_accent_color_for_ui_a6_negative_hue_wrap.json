@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_get_accent_color_for_ui_a6_negative_hue_wrap",
+ "port": "get_accent_color_for_ui",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1949-1964 (Q2486). Cell: A6 -- the NEGATIVE hue branch \u2014 max==r with g<b: ((g - b) / d) % 6 rides the JS % sign (the DIVIDEND \u2014 negative); h/360 negative wraps through hue_to_rgb (t += 1).",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   200,
+   50,
+   100
+  ],
+  "is_dark_mode": false,
+  "instance_is_dark_mode": false
+ },
+ "expected": {
+  "result": "rgb(217, 11, 80)",
+  "legs": []
+ }
+}

@@ -7627,6 +7627,91 @@ workspace-gradient ЗАКРЫТ (2/2 witness-
 get_accent_color_for_ui, 6 тестов);
 дальше — слайс 7 accent (финал семьи
 18/18).
+## Срез 125 (INTEGRATION-152): ZenGradientGenerator.mjs,
+слайс 7 «accent» (ОДИН порт —
+getAccentColorForUI (Q2486) — файл
+gradient_generator.rs; JS :1949-1964).
+В семье 88 DONE-строк (ядро цветовое
+заведено ранее); accent — 1 из 18
+witness-бинов (6 тестов: unit / edge /
+behavioral-grid / security — бин ЖИЛ на
+диске с initial import cd31b99 — слайс
+добавил К ЭТАЛОНУ трассы). ФИНАЛ СЕМЬИ:
+18/18 witness-бинов.
+
+Форма ног слайса: ПАРА «параметр →
+геттер» — JS getAccentColorForUI(accentColor,
+isDarkMode): ПАРАМЕТР isDarkMode
+короткозамыкает ДО геттера (пин A1);
+grayscale gh-15142 ранний возврат едет
+с instance=true НЕ читая геттер (пин A2);
+targetLightness = this.isDarkMode ? 0.62 :
+0.42 — ГЕТТЕР (instance-флаг) против
+ПАРАМЕТРА — та же нога is_dark=false,
+РАЗНЫЕ выходы (пины A3/A4 — сплит
+запинен); saturation min(1, s + 0.3) —
+кап на чистом красном (пин A5);
+NEGATIVE-hue ветка ((g - b) / d % 6 —
+знак JS % СЛЕДУЕТ за делимым) заворачивается
+через hueToRgb (пин A6); near-black
+ячейка пинит край js_round (пин A7);
+инертные байты <sc едут тёмным ранним
+возвратом (пин A8 — witness security-пин).
+Порт ЧИСТЫЙ: вызовы rgbToHsl / hslToRgb /
+hueToRgb — внутренние вычисления, список
+ног ПУСТ (прецедент should_be_dark_mode).
+
+HOST-SIDE: операнд instance_is_dark_mode —
+это геттер this.isDarkMode, резолв
+HOST-SIDE (прецедент геттера b148);
+accent_color — входной операнд (u8-тройка).
+ДИВЕРГЕНЦИЙ СЛАЙСА НЕТ — нога
+портирована VERBATIM (квирк: параметр
+и геттер — РАЗНЫЕ источники isDarkMode —
+записан в пинах A1-A4, НЕ починен).
+
+Ячейки — 8 (A1-A8): ранние возвраты
+(параметр / grayscale), оба бленда
+(0.42 / 0.62), кап насыщения, negative-hue
+заворот, край js_round, инертные байты.
+Двойной пин: python-реплика (JS-семантика:
+fmod-знак %, floor(x + 0.5) round, кап,
+заворот) × НЕЗАВИСИМЫЙ witness-пин (17
+ground-truth ячеек бина: тёмный ранний
+возврат, grayscale-цикл 6×2, edge 0/255,
+security) — 17/17 + сплит A3 != A4;
+лексемы результата — СТРОКА rgb(r, g, b)
+(целые u8).
+
+Числа батча: трейсы 3243 → 3251 (+8);
+аудит-очередь md5 ff40b4a2 → 75d821ff;
+очередь +1 имя чистым приростом
+(wire_get_accent_color_for_ui; хелперов
+НЕТ — плоские скаляры; numstat 186/185 —
+основной вклад в дифф — нумерация строк
+(use-правки легли в верх файлов)); метки
+очереди стоят: DONE 1469, NOT_STARTED
+1364; run_spec 1250 → 1251 (+1 dispatch-
+арм);
+Inventory Rust 3042 → 3043 (уникальный
+прирост +1; имя ВСЕ новое); реестр
+949 → 950 named-арм; cp — 114.58% →
+114.61% (3043/2655). Целевой харнес —
+3251/3251 (2/2 харнес-теста).
+Прогон полный: 11970 match / 0 fail;
+дельта пула бинов (1431 Running / 1435
+result-строк) к b151 НУЛЕВАЯ — восемь
+новых файлов суть СЦЕНАРИИ: данные, а
+НЕ тест-функции. Свидетель — witness-бин с
+initial import (6 тестов — 6/6 ок).
+
+Слайс подведён — ОДИН порт в ячейках;
+accent ЗАКРЫТ (1/1 witness-бин, 6
+тестов). СЕМЬЯ ZenGradientGenerator
+ЗАКРЫТА — ФИНАЛ: 18/18 witness-бинов
+(texture-кластер 6 + color-list 3 +
+dark-mode 2 + elements 2 + geometry 2 +
+workspace-gradient 2 + accent 1).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9798,6 +9883,14 @@ get_accent_color_for_ui, 6 тестов);
 | spaces_editing_workspace_id_empty | editing_workspace_id | hand-fixture | match |
 | spaces_editing_workspace_id_null | editing_workspace_id | oracle | match |
 | spaces_editing_workspace_id_uuid | editing_workspace_id | hand-fixture | match |
+| spaces_get_accent_color_for_ui_a1_dark_early_return | get_accent_color_for_ui | hand-fixture | match |
+| spaces_get_accent_color_for_ui_a2_grayscale_early_return | get_accent_color_for_ui | hand-fixture | match |
+| spaces_get_accent_color_for_ui_a3_light_blend_042 | get_accent_color_for_ui | hand-fixture | match |
+| spaces_get_accent_color_for_ui_a4_instance_dark_062 | get_accent_color_for_ui | hand-fixture | match |
+| spaces_get_accent_color_for_ui_a5_saturation_cap_red | get_accent_color_for_ui | hand-fixture | match |
+| spaces_get_accent_color_for_ui_a6_negative_hue_wrap | get_accent_color_for_ui | hand-fixture | match |
+| spaces_get_accent_color_for_ui_a7_near_black_round_edge | get_accent_color_for_ui | hand-fixture | match |
+| spaces_get_accent_color_for_ui_a8_inert_bytes_dark | get_accent_color_for_ui | hand-fixture | match |
 | spaces_get_color_from_position_angle_wrap_negative | get_color_from_position | hand-fixture | match |
 | spaces_get_color_from_position_blackwhite_member_written | get_color_from_position | hand-fixture | match |
 | spaces_get_color_from_position_center_negative_distance | get_color_from_position | hand-fixture | match |
@@ -10873,4 +10966,4 @@ get_accent_color_for_ui, 6 тестов);
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3243; divergence 0; unsupported 0; total 3243
+summary: match 3251; divergence 0; unsupported 0; total 3251

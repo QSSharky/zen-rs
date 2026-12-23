@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_get_accent_color_for_ui_a5_saturation_cap_red",
+ "port": "get_accent_color_for_ui",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1949-1964 (Q2486). Cell: A5 -- the saturation cap \u2014 pure red s=1: min(1, 1.3) = 1 (the cap fires; the +0.3 boost clips at 1).",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   255,
+   0,
+   0
+  ],
+  "is_dark_mode": false,
+  "instance_is_dark_mode": false
+ },
+ "expected": {
+  "result": "rgb(231, 0, 0)",
+  "legs": []
+ }
+}

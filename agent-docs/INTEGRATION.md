@@ -10315,6 +10315,97 @@ get_accent_color_for_ui, 6 тестов);
 ОДИН witness-бин, 6 тестов; финал семьи:
 18/18 witness-бинов).
 Слайс 7 — единственный остаток.
+(батч INTEGRATION-152; слайс 7
+«accent» — ZenGradientGenerator;
+дата 2026-12-24):
+ОДИН порт (getAccentColorForUI Q2486 —
+gradient_generator.rs; JS :1949-1964;
+8 ячеек трасс). В семье 88 DONE-строк
+(ядро цветовое заведено ранее); accent —
+1 из 18 witness-бинов (6 тестов; бин ЖИЛ
+на диске с initial import cd31b99 —
+слайс добавил К ЭТАЛОНУ трассы).
+ФИНАЛ СЕМЬИ ZenGradientGenerator —
+18/18 witness-бинов.
+
+Форма ног слайса 7: ПАРА «параметр →
+геттер» — ПАРАМЕТР isDarkMode
+короткозамыкает ДО геттера (пин A1);
+grayscale gh-15142 ранний возврат едет
+с instance=true НЕ читая геттер (пин A2);
+targetLightness = this.isDarkMode ? 0.62 :
+0.42 — ГЕТТЕР против ПАРАМЕТРА (пины
+A3/A4 — та же нога, РАЗНЫЕ выходы);
+saturation min(1, s + 0.3) кап (A5);
+NEGATIVE-hue ветка ((g - b) / d % 6 —
+знак JS % за делимым) через hueToRgb
+(A6); край js_round (A7); инертные байты
+<sc тёмным возвратом (A8 — witness
+security-пин). Порт ЧИСТЫЙ — список ног
+ПУСТ (прецедент should_be_dark_mode).
+Квирк (записан, НЕ починен): параметр
+и геттер — РАЗНЫЕ источники isDarkMode
+(пины A1-A4). ДИВЕРГЕНЦИЙ — НЕТ.
+
+Wire — в тот же wirings/spaces.rs
+(family-append, SPACES-семья) — ОДИН
+wire-имя (wire_get_accent_color_for_ui),
+хелперов НЕТ (плоские скаляры —
+прецедент should_be_dark_mode); хелперы
+сравнения ВСЕ домашние (compare_result /
+compare_legs / merge_details / verdict);
+очередь +1 имя чистым приростом (md5
+ff40b4a2 → 75d821ff; numstat 186/185);
+run_spec 1250 → 1251 (+1 dispatch-арм);
+реестр 949 → 950 named-арм; Inventory
+Rust=3042 → 3043 (уникальный прирост
++1 — имя ВСЕ новое); метки очереди —
+НА МЕСТЕ — DONE 1469 и NOT_STARTED 1364;
+cp — 114.58% → 114.61% (3043/2655).
+Целевой харнес — 3251/3251 (2/2
+харнес-теста). Прогон полный: 11970
+match / 0 fail; дельта пула (1431
+Running / 1435 result) к b151 НУЛЕВАЯ —
+восемь новых файлов суть СЦЕНАРИИ
+(данные — не тест-функции);
+свидетель — witness-бин initial import
+(6 тестов: 6/6); двойной пин —
+python-реплика JS-семантики (fmod-знак
+%, floor(x + 0.5) round, кап насыщения,
+negative-hue заворот — против
+НЕЗАВИСИМОЙ witness-таблицы: 17
+ground-truth ячеек) — 17/17, пины 6/6.
+Итог: ОДИН порт в ячейках; accent
+ЗАКРЫТ (1/1 witness-бин); СЕМЬЯ
+ZenGradientGenerator ЗАКРЫТА — ФИНАЛ
+18/18 witness-бинов (texture 6 +
+color-list 3 + dark-mode 2 + elements 2
++ geometry 2 + workspace-gradient 2 +
+accent 1).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-153:
+семья ZenSessionManager.sys.mjs
+(sessionstore — скаут: 19 DONE-портов
+очереди Q2055-Q2089 — data /
+dataWithoutCloning / sidebar /
+filterUnpinnedTabs / isWindowSaveable /
+shouldCollectTab / isBlankTabData /
+isBetterTabData / collectTabsData и др. —
+полный список в очереди; Rust-ядро
+sessionstore/zen_session_manager.rs —
+678 строк; чистое data-ядро
+(структурные операнды TabDataParts /
+WindowDataParts / ZenSidebarObject —
+прецедент ручного маппинга gradient-
+семьи), pref-риды (shouldRestore*),
+window-тратаверс (collect*), log /
+debounceRegeneration — closure-ноги;
+часть witness-бинов sessionstore_* уже
+на диске — initial import + B353).
+Альтернатива — ZenPinnedTabManager.mjs
+(tabs — 19 DONE-портов Q2988-Q3032,
+event-handler семья, бинов НЕТ).
+Слайс 1 — по скаут-плану батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

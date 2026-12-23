@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_get_accent_color_for_ui_a8_inert_bytes_dark",
+ "port": "get_accent_color_for_ui",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1949-1964 (Q2486). Cell: A8 -- the inert `<sc` bytes (0x3C, 0x73, 0x63) ride the dark early return \u2014 the witness security pin (u8 + bools only; no strings, DOM, URLs, commands).",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   60,
+   115,
+   99
+  ],
+  "is_dark_mode": true,
+  "instance_is_dark_mode": false
+ },
+ "expected": {
+  "result": "rgb(60, 115, 99)",
+  "legs": []
+ }
+}

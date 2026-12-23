@@ -805,11 +805,17 @@ fn recorded_traces_all_match() {
     // lazy accent slot, the per-workspace cache orchestrator with the
     // save/restore state rollback and the explicit dark-mode decision.
     // Every scenario MATCHES the pinned observable.
+    // INTEGRATION-152: the accent slice 7 x8 oracle legs — the
+    // ZenGradientGenerator.mjs accent port (getAccentColorForUI) — the
+    // param-vs-getter split (0.42 / 0.62 target lightness), the
+    // grayscale gh-15142 early return, the saturation cap and the
+    // NEGATIVE-hue wrap. THE FAMILY FINALE (18/18 witness bins).
+    // Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3243,
-        "the recorded slice covers three thousand two hundred forty-three scenarios"
+        3251,
+        "the recorded slice covers three thousand two hundred fifty-one scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -832,7 +838,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3243; divergence 0; unsupported 0; total 3243"),
+        report.contains("summary: match 3251; divergence 0; unsupported 0; total 3251"),
         "the summary counts: {report}"
     );
     for spec in &specs {

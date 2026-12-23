@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_get_accent_color_for_ui_a1_dark_early_return",
+ "port": "get_accent_color_for_ui",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1949-1964 (Q2486). Cell: A1 -- the PARAM isDarkMode short-circuits BEFORE the getter \u2014 the instance flag rides FALSE and is never consulted (the param wins; the getter read would change nothing).",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   80,
+   120,
+   200
+  ],
+  "is_dark_mode": true,
+  "instance_is_dark_mode": false
+ },
+ "expected": {
+  "result": "rgb(80, 120, 200)",
+  "legs": []
+ }
+}

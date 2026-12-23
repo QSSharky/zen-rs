@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_get_accent_color_for_ui_a2_grayscale_early_return",
+ "port": "get_accent_color_for_ui",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1949-1964 (Q2486). Cell: A2 -- the gh-15142 grayscale early return \u2014 instance=true rides WITHOUT consulting the getter (the return precedes the target-lightness read).",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   127,
+   127,
+   127
+  ],
+  "is_dark_mode": false,
+  "instance_is_dark_mode": true
+ },
+ "expected": {
+  "result": "rgb(127, 127, 127)",
+  "legs": []
+ }
+}
