@@ -1,0 +1,52 @@
+{
+ "scenario": "compact_mode_add_mouse_actions_empty_domain",
+ "port": "compact_mode_add_mouse_actions",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:729-928 (Q0988 — addMouseActions: gURLBar mouseenter :730; per-hoverable mouseover/dragover -> onEnter + mouseleave/dragleave -> onLeave :855-859; documentElement mouseleave :862; document mousemove {once: true} :903-914; gURLBar mouseleave :919. The Rust port zen/compact_mode/mouse_actions.rs add_mouse_actions (:27). Cell: the witness empty-domain edge — all targets empty, the hoverable group empty; the urlbar + document pairs still ride (the plan is total).",
+ "facts": {},
+ "call": {
+  "urlbar_target": "",
+  "hoverable_elements": [],
+  "document_element_target": "",
+  "document_target": ""
+ },
+ "expected": {
+  "result": {
+   "urlbar_registrations": [
+    {
+     "target": "",
+     "event_type": "mouseenter",
+     "handler": "urlbar.mouseenter",
+     "once": false
+    },
+    {
+     "target": "",
+     "event_type": "mouseleave",
+     "handler": "urlbar.mouseleave",
+     "once": false
+    }
+   ],
+   "hoverable_registrations": [],
+   "document_registrations": [
+    {
+     "target": "",
+     "event_type": "mouseleave",
+     "handler": "documentElement.mouseleave",
+     "once": false
+    },
+    {
+     "target": "",
+     "event_type": "mousemove",
+     "handler": "document.mousemove",
+     "once": true
+    }
+   ]
+  },
+  "legs": [
+   "register:urlbar::mouseenter:urlbar.mouseenter:false",
+   "register:urlbar::mouseleave:urlbar.mouseleave:false",
+   "register:document::mouseleave:documentElement.mouseleave:false",
+   "register:document::mousemove:document.mousemove:true"
+  ]
+ }
+}

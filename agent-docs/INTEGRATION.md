@@ -9177,6 +9177,58 @@ _collapseTrackedElement Q0996 +
 _onOutsideMouseTrackerExit Q0997 +
 _clearAllHoverStates Q0998 + isSidebarPotentiallyOpen
 Q0999) — семья закроется на 20/20.
+(батч INTEGRATION-137; слайс 3 «mouse-actions» —
+продолжение семьи (от 2026-12-23)):
+ZenCompactMode.mjs слайс 3 (1 порт: addMouseActions Q0988
+— регион JS :729-928, двести строк — zen/compact_mode/
+mouse_actions.rs; 6 ячеек трасс). Семья ZenCompactMode —
+20 DONE-строк; слайс 3 покрывает 1 порт из 20 (35 трасс
+семьи; семья ОТКРЫТА — остался слайс 4 hover-geometry
+(Q0991, Q0993, Q0996, Q0997, Q0998, Q0999)).
+
+Форма ног слайса: add_mouse_actions —
+register:{group}:{target}:{event}:{handler}:{once} (одна
+нога на регистрацию в порядке плана; группы urlbar /
+hoverable / document; метки хендлеров VERBATIM) +
+результат — JSON-сериализация плана. Квирки: порт
+ГРУППИРУЕТ регистрации по целям, JS ЧЕРЕДУЕТ их
+(gURLBar.mouseenter ПЕРВЫЙ :730; gURLBar.mouseleave
+ПОСЛЕДНИЙ :919 — после documentElement.mouseleave :862);
+document mousemove — ленивая регистрация в JS (:903-914,
+на каждый hoverable), план фиксирует её статично с
+once=true (:913); множественность свёрнута в одну
+регистрацию; once=true только у document mousemove; тела
+onEnter / onLeave — вне поверхности порта (метки
+хендлеров; отдельные NS-строки Q0989 :747 / Q0990 :778);
+startup :hover-проверка без DOM; цели — данные
+(inert-литералы дословно). Wire — тот же
+wirings/compact_mode.rs: 1 wire-функция + f_str_vec
+(новое имя хелпера); реестр дорос до 886 named-арм.
+Свидетель — 1 port-бин (6 тестов) и
+python-реплика JS-семантики (генератор трейсов
+строится независимо от харнеса); ячейки сошлись
+все — 6/6.
+Дивергенций слайс не нёс — записей нет.
+Числа батча: бины 2972 → 2978 (+6); audit-md5
+7726190a → 1c33a396 (чистый прирост 2 строки — 1 wire +
+f_str_vec; хвост run_spec 1178 → 1179 — +1: 1
+dispatch-арм (fmt свернул); Inventory Rust=2964 → 2966;
+остальной дифф — сдвиги нумерации); DONE 1469
+и NOT_STARTED 1364 —
+метки на месте; cp 111.64% → 111.71%
+(2966/2655 — числитель +2: wire-имя + f_str_vec). Целевой харнес
+2978/2978 (2/2); сьёт полный: 11970 match / 0 fail,
+пул бинов — 1432 — дельта к b136 нулевая (трейсы — данные, а не
+тест-функции).
+
+Следующим батком идёт INTEGRATION-138: слайс 4 hover-geometry —
+6 портов: _getCrossedEdge Q0991, _positionInBounds
+Q0993, _collapseTrackedElement Q0996,
+_onOutsideMouseTrackerExit Q0997, _clearAllHoverStates
+Q0998, isSidebarPotentiallyOpen Q0999 — zen/compact_mode/
+hover_geometry.rs (пять портов) + lib.rs
+(on_outside_mouse_tracker_exit) — семья ZenCompactMode
+закроется на 20/20.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

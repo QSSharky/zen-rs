@@ -1,0 +1,52 @@
+{
+ "scenario": "compact_mode_add_mouse_actions_document_edge",
+ "port": "compact_mode_add_mouse_actions",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:729-928 (Q0988 — addMouseActions: gURLBar mouseenter :730; per-hoverable mouseover/dragover -> onEnter + mouseleave/dragleave -> onLeave :855-859; documentElement mouseleave :862; document mousemove {once: true} :903-914; gURLBar mouseleave :919. The Rust port zen/compact_mode/mouse_actions.rs add_mouse_actions (:27). Cell: custom document targets — documentElement.mouseleave durable + document.mousemove the ONCE registration (:913 — the {once: true} literal; the JS registers it lazily inside the mouseleave handler).",
+ "facts": {},
+ "call": {
+  "urlbar_target": "urlbar",
+  "hoverable_elements": [],
+  "document_element_target": "htmlRoot",
+  "document_target": "docBody"
+ },
+ "expected": {
+  "result": {
+   "urlbar_registrations": [
+    {
+     "target": "urlbar",
+     "event_type": "mouseenter",
+     "handler": "urlbar.mouseenter",
+     "once": false
+    },
+    {
+     "target": "urlbar",
+     "event_type": "mouseleave",
+     "handler": "urlbar.mouseleave",
+     "once": false
+    }
+   ],
+   "hoverable_registrations": [],
+   "document_registrations": [
+    {
+     "target": "htmlRoot",
+     "event_type": "mouseleave",
+     "handler": "documentElement.mouseleave",
+     "once": false
+    },
+    {
+     "target": "docBody",
+     "event_type": "mousemove",
+     "handler": "document.mousemove",
+     "once": true
+    }
+   ]
+  },
+  "legs": [
+   "register:urlbar:urlbar:mouseenter:urlbar.mouseenter:false",
+   "register:urlbar:urlbar:mouseleave:urlbar.mouseleave:false",
+   "register:document:htmlRoot:mouseleave:documentElement.mouseleave:false",
+   "register:document:docBody:mousemove:document.mousemove:true"
+  ]
+ }
+}

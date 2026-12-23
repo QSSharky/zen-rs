@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 3520 rewritten-rust occurrences (3075 unique names, superset of `compare_progress.py` `Rust=2964).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 3522 rewritten-rust occurrences (3077 unique names, superset of `compare_progress.py` `Rust=2966).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -2956,15 +2956,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | actions | actions | rewritten-rust/src/host/dom_facts.rs | 711 | 3 | actions |
 | clear | clear | rewritten-rust/src/host/dom_facts.rs | 716 | 3 | clear |
 | push_action | push_action | rewritten-rust/src/host/dom_facts.rs | 720 | 3 | - |
-| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 489 | 1178 | - |
-| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 1671 | 16 | - |
-| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 1691 | 11 | - |
-| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 1709 | 15 | - |
-| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1726 | 3 | - |
-| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1731 | 12 | - |
-| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1745 | 13 | - |
-| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1760 | 10 | - |
-| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 1772 | 8 | - |
+| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 489 | 1179 | - |
+| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 1672 | 16 | - |
+| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 1692 | 11 | - |
+| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 1710 | 15 | - |
+| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1727 | 3 | - |
+| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1732 | 12 | - |
+| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1746 | 13 | - |
+| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1761 | 10 | - |
+| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 1773 | 8 | - |
 | format_report | format_report | rewritten-rust/src/host/equivalence/report.rs | 20 | 37 | - |
 | f_str | f_str | rewritten-rust/src/host/equivalence/wirings/about.rs | 245 | 6 | - |
 | f_bool | f_bool | rewritten-rust/src/host/equivalence/wirings/about.rs | 252 | 5 | - |
@@ -3148,24 +3148,26 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | wire_child_ops_start_picking_overlay | wire_child_ops_start_picking_overlay | rewritten-rust/src/host/equivalence/wirings/child_ops.rs | 815 | 35 | - |
 | wire_child_ops_temp_show_zapped_element | wire_child_ops_temp_show_zapped_element | rewritten-rust/src/host/equivalence/wirings/child_ops.rs | 857 | 19 | - |
 | wire_child_ops_temp_hide_zapped_element | wire_child_ops_temp_hide_zapped_element | rewritten-rust/src/host/equivalence/wirings/child_ops.rs | 882 | 20 | - |
-| f_str | f_str | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 113 | 6 | - |
-| f_bool | f_bool | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 121 | 5 | - |
-| f_u64 | f_u64 | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 128 | 5 | - |
-| f_opt_bool | f_opt_bool | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 136 | 9 | - |
-| f_opt_str | f_opt_str | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 148 | 10 | - |
-| wire_compact_mode_preference | wire_compact_mode_preference | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 161 | 19 | - |
-| wire_compact_mode_should_be_compact | wire_compact_mode_should_be_compact | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 183 | 13 | - |
-| wire_compact_mode_sidebar | wire_compact_mode_sidebar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 201 | 13 | - |
-| wire_compact_mode_sidebar_is_on_right | wire_compact_mode_sidebar_is_on_right | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 218 | 18 | - |
-| wire_compact_mode_update_sidebar_is_on_right | wire_compact_mode_update_sidebar_is_on_right | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 242 | 22 | - |
-| wire_compact_mode_toggle_sidebar | wire_compact_mode_toggle_sidebar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 269 | 16 | - |
-| wire_compact_mode_hide_sidebar | wire_compact_mode_hide_sidebar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 288 | 20 | - |
-| wire_compact_mode_hide_toolbar | wire_compact_mode_hide_toolbar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 311 | 20 | - |
-| wire_compact_mode_hide_both | wire_compact_mode_hide_both | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 334 | 20 | - |
-| wire_compact_mode_dispatch_layout_update | wire_compact_mode_dispatch_layout_update | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 357 | 12 | - |
-| wire_compact_mode_can_hide_sidebar | wire_compact_mode_can_hide_sidebar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 375 | 24 | - |
-| wire_compact_mode_can_hide_toolbar | wire_compact_mode_can_hide_toolbar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 404 | 24 | - |
-| wire_compact_mode_add_has_polyfill_observer | wire_compact_mode_add_has_polyfill_observer | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 435 | 37 | - |
+| f_str | f_str | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 148 | 6 | - |
+| f_str_vec | f_str_vec | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 157 | 12 | - |
+| f_bool | f_bool | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 171 | 5 | - |
+| f_u64 | f_u64 | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 178 | 5 | - |
+| f_opt_bool | f_opt_bool | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 186 | 9 | - |
+| f_opt_str | f_opt_str | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 198 | 10 | - |
+| wire_compact_mode_preference | wire_compact_mode_preference | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 211 | 19 | - |
+| wire_compact_mode_should_be_compact | wire_compact_mode_should_be_compact | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 233 | 13 | - |
+| wire_compact_mode_sidebar | wire_compact_mode_sidebar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 251 | 13 | - |
+| wire_compact_mode_sidebar_is_on_right | wire_compact_mode_sidebar_is_on_right | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 268 | 18 | - |
+| wire_compact_mode_update_sidebar_is_on_right | wire_compact_mode_update_sidebar_is_on_right | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 292 | 22 | - |
+| wire_compact_mode_toggle_sidebar | wire_compact_mode_toggle_sidebar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 319 | 16 | - |
+| wire_compact_mode_hide_sidebar | wire_compact_mode_hide_sidebar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 338 | 20 | - |
+| wire_compact_mode_hide_toolbar | wire_compact_mode_hide_toolbar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 361 | 20 | - |
+| wire_compact_mode_hide_both | wire_compact_mode_hide_both | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 384 | 20 | - |
+| wire_compact_mode_dispatch_layout_update | wire_compact_mode_dispatch_layout_update | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 407 | 12 | - |
+| wire_compact_mode_can_hide_sidebar | wire_compact_mode_can_hide_sidebar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 425 | 24 | - |
+| wire_compact_mode_can_hide_toolbar | wire_compact_mode_can_hide_toolbar | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 454 | 24 | - |
+| wire_compact_mode_add_has_polyfill_observer | wire_compact_mode_add_has_polyfill_observer | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 485 | 37 | - |
+| wire_compact_mode_add_mouse_actions | wire_compact_mode_add_mouse_actions | rewritten-rust/src/host/equivalence/wirings/compact_mode.rs | 528 | 61 | - |
 | wire_normalize | wire_normalize | rewritten-rust/src/host/equivalence/wirings/folders.rs | 33 | 42 | - |
 | wire_depth | wire_depth | rewritten-rust/src/host/equivalence/wirings/folders.rs | 80 | 23 | - |
 | wire_is_inside | wire_is_inside | rewritten-rust/src/host/equivalence/wirings/folders.rs | 108 | 38 | - |
@@ -3505,15 +3507,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | wire_media_controller_has_visible_cards | wire_media_controller_has_visible_cards | rewritten-rust/src/host/equivalence/wirings/media_controller.rs | 161 | 21 | - |
 | wire_media_controller_sharing_card_for_browser | wire_media_controller_sharing_card_for_browser | rewritten-rust/src/host/equivalence/wirings/media_controller.rs | 189 | 38 | - |
 | wire_media_controller_card_for_browser | wire_media_controller_card_for_browser | rewritten-rust/src/host/equivalence/wirings/media_controller.rs | 232 | 23 | - |
-| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 514 | 7 | - |
-| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 525 | 7 | - |
-| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 536 | 7 | - |
-| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 547 | 7 | - |
-| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 561 | 7 | - |
-| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 575 | 8 | - |
-| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 587 | 6 | - |
-| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 604 | 7 | - |
-| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 614 | 3 | - |
+| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 515 | 7 | - |
+| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 526 | 7 | - |
+| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 537 | 7 | - |
+| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 548 | 7 | - |
+| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 562 | 7 | - |
+| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 576 | 8 | - |
+| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 588 | 6 | - |
+| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 605 | 7 | - |
+| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 615 | 3 | - |
 | f_str | f_str | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 58 | 6 | - |
 | f_u64 | f_u64 | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 65 | 5 | - |
 | f_bool | f_bool | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 71 | 5 | - |

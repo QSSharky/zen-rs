@@ -6147,6 +6147,75 @@ Inventory Rust=2957 → 2964); остальной дифф —
 match (2/2); сьёт полный — 11970 match / 0 fail;
 пул бинов — 1432 (дельта к b135 нулевая: трейсы
 суть данные, не тест-функции).
+
+## Срез 110 (INTEGRATION-137): ZenCompactMode.mjs,
+слайс 3 «mouse-actions» (порт addMouseActions Q0988 —
+регион JS :729-928 — двести строк — zen/compact_mode/
+mouse_actions.rs).
+В семье ZenCompactMode 20 DONE-строк;
+слайс 3 покрывает 1 порт из 20 (6 трасс семьи; всего 35 трасс семьи; семья
+ОТКРЫТА — план: hover-geometry).
+
+Форма ног слайса 3: add_mouse_actions —
+register:{group}:{target}:{event}:{handler}:{once} (одна
+нога на регистрацию в порядке плана; группы urlbar /
+hoverable / document; метки хендлеров VERBATIM —
+urlbar.mouseenter / urlbar.mouseleave / onEnter / onLeave /
+documentElement.mouseleave / document.mousemove) +
+результат — JSON-сериализация плана (три группы; каждая
+регистрация — target + event_type + handler + once). Порт
+НЕ фабрикует цели.
+
+Квирки записаны (не починены): порт ГРУППИРУЕТ регистрации
+по целям, тогда как JS ЧЕРЕДУЕТ их (gURLBar.mouseenter
+ПЕРВЫЙ :730; gURLBar.mouseleave ПОСЛЕДНИЙ :919 — после
+documentElement.mouseleave :862) — группировка сохраняет
+порядок внутри группы, межгрупповой порядок — уровень
+модели; document mousemove — ЛЕНИВАЯ регистрация в JS
+(внутри mouseleave-хендлера :903-914, на каждый hoverable,
+после HOVER_HACK_DELAY-таймаута), тогда как план порта
+фиксирует её статично с once=true (:913 — литерал
+{once: true}); множественность по hoverable свёрнута в
+ОДНУ регистрацию плана (JS добавляет слушатель N раз — по
+одному на каждый hoverable); once=true несёт ТОЛЬКО
+document mousemove — все остальные регистрации
+долговечные; тела onEnter / onLeave (таймеры, гарды,
+macOS window-buttons-проверка, flashElement) — ВНЕ
+поверхности порта: порт хранит МЕТКИ хендлеров (тела —
+отдельные NS-строки очереди: Q0989 onEnter :747, Q0990
+onLeave :778 — canonical-name-miss); startup :hover-
+проверка (:743-745) — без DOM в порте НЕ представлена;
+цели — ДАННЫЕ (inert-литералы — «javascript:», «<script>»,
+«; rm -rf /» — едут дословно).
+
+Wire-слой растёт в том же wirings/compact_mode.rs: 1
+wire-функция + f_str_vec (НОВОЕ имя хелпера — массивная
+форма чтения факта, panic-дисциплина семьи); 2 новых
+строк очереди. Реестр дорос до 886 named-арм
+(compact-mode-арм — четырнадцать).
+
+Свидетель b137 — 1 port-бин (6 тестов: urlbar-пара;
+hoverable-события; document-once-грань; пустой домен;
+эквивалентность с независимым референсом; inert-payloads)
+плюс python-реплика JS-семантики —
+её генератор трейсов не зависит от харнеса;
+ячеек совпало 6 из 6.
+
+Дивергенций слайс 3 не нёс — ноль записей.
+Числа батча: бины 2972 → 2978 (+6); аудит-очередь md5
+7726190a → 1c33a396: чистый прирост две строки (1 wire +
+f_str_vec); плюс одна внутриаудитная правка чисел (хвост
+run_spec 1178 → 1179 — +1: 1 dispatch-арм (fmt свернул в
+одну строку); Inventory Rust=2964 → 2966); остальной дифф —
+сдвиги нумерации; DONE 1469
+и NOT_STARTED 1364 —
+метки на месте.
+cp — 111.64% → 111.71% (2966/2655;
+числитель вырос на 2: wire-имя + f_str_vec — новое
+уникальное имя). Целевой харнес — 2978/2978
+match (2/2). Полный сьёт: 11970 match / 0 fail —
+пул бинов 1432 (дельта к b136 нулевая: трейсы — данные,
+а не тест-функции).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -6737,6 +6806,12 @@ match (2/2); сьёт полный — 11970 match / 0 fail;
 | child_ops_toggle_zap_mode_undefined_mode | child_ops_toggle_zap_mode | hand-fixture | match |
 | compact_mode_add_has_polyfill_observer_empty_targets | compact_mode_add_has_polyfill_observer | hand-fixture | match |
 | compact_mode_add_has_polyfill_observer_standard_targets | compact_mode_add_has_polyfill_observer | hand-fixture | match |
+| compact_mode_add_mouse_actions_document_edge | compact_mode_add_mouse_actions | hand-fixture | match |
+| compact_mode_add_mouse_actions_empty_domain | compact_mode_add_mouse_actions | hand-fixture | match |
+| compact_mode_add_mouse_actions_hoverable_single | compact_mode_add_mouse_actions | hand-fixture | match |
+| compact_mode_add_mouse_actions_inert_payloads | compact_mode_add_mouse_actions | hand-fixture | match |
+| compact_mode_add_mouse_actions_two_hoverables | compact_mode_add_mouse_actions | hand-fixture | match |
+| compact_mode_add_mouse_actions_urlbar_pair | compact_mode_add_mouse_actions | hand-fixture | match |
 | compact_mode_can_hide_sidebar_pref_false_flag_false | compact_mode_can_hide_sidebar | hand-fixture | match |
 | compact_mode_can_hide_sidebar_pref_false_flag_true | compact_mode_can_hide_sidebar | hand-fixture | match |
 | compact_mode_can_hide_sidebar_pref_true_flag_false | compact_mode_can_hide_sidebar | hand-fixture | match |
@@ -9122,4 +9197,4 @@ match (2/2); сьёт полный — 11970 match / 0 fail;
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2972; divergence 0; unsupported 0; total 2972
+summary: match 2978; divergence 0; unsupported 0; total 2978

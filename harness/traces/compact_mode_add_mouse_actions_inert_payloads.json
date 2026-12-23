@@ -1,0 +1,83 @@
+{
+ "scenario": "compact_mode_add_mouse_actions_inert_payloads",
+ "port": "compact_mode_add_mouse_actions",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:729-928 (Q0988 — addMouseActions: gURLBar mouseenter :730; per-hoverable mouseover/dragover -> onEnter + mouseleave/dragleave -> onLeave :855-859; documentElement mouseleave :862; document mousemove {once: true} :903-914; gURLBar mouseleave :919. The Rust port zen/compact_mode/mouse_actions.rs add_mouse_actions (:27). Cell: the inert payloads ride as DATA (the witness security test — no DOM, no execution, verbatim pass-through).",
+ "facts": {},
+ "call": {
+  "urlbar_target": "javascript:alert(1)",
+  "hoverable_elements": [
+   "<script>alert(1)</script>"
+  ],
+  "document_element_target": "; rm -rf /",
+  "document_target": "<script>"
+ },
+ "expected": {
+  "result": {
+   "urlbar_registrations": [
+    {
+     "target": "javascript:alert(1)",
+     "event_type": "mouseenter",
+     "handler": "urlbar.mouseenter",
+     "once": false
+    },
+    {
+     "target": "javascript:alert(1)",
+     "event_type": "mouseleave",
+     "handler": "urlbar.mouseleave",
+     "once": false
+    }
+   ],
+   "hoverable_registrations": [
+    {
+     "target": "<script>alert(1)</script>",
+     "event_type": "mouseover",
+     "handler": "onEnter",
+     "once": false
+    },
+    {
+     "target": "<script>alert(1)</script>",
+     "event_type": "dragover",
+     "handler": "onEnter",
+     "once": false
+    },
+    {
+     "target": "<script>alert(1)</script>",
+     "event_type": "mouseleave",
+     "handler": "onLeave",
+     "once": false
+    },
+    {
+     "target": "<script>alert(1)</script>",
+     "event_type": "dragleave",
+     "handler": "onLeave",
+     "once": false
+    }
+   ],
+   "document_registrations": [
+    {
+     "target": "; rm -rf /",
+     "event_type": "mouseleave",
+     "handler": "documentElement.mouseleave",
+     "once": false
+    },
+    {
+     "target": "<script>",
+     "event_type": "mousemove",
+     "handler": "document.mousemove",
+     "once": true
+    }
+   ]
+  },
+  "legs": [
+   "register:urlbar:javascript:alert(1):mouseenter:urlbar.mouseenter:false",
+   "register:urlbar:javascript:alert(1):mouseleave:urlbar.mouseleave:false",
+   "register:hoverable:<script>alert(1)</script>:mouseover:onEnter:false",
+   "register:hoverable:<script>alert(1)</script>:dragover:onEnter:false",
+   "register:hoverable:<script>alert(1)</script>:mouseleave:onLeave:false",
+   "register:hoverable:<script>alert(1)</script>:dragleave:onLeave:false",
+   "register:document:; rm -rf /:mouseleave:documentElement.mouseleave:false",
+   "register:document:<script>:mousemove:document.mousemove:true"
+  ]
+ }
+}

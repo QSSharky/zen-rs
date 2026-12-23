@@ -1,0 +1,83 @@
+{
+ "scenario": "compact_mode_add_mouse_actions_hoverable_single",
+ "port": "compact_mode_add_mouse_actions",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:729-928 (Q0988 — addMouseActions: gURLBar mouseenter :730; per-hoverable mouseover/dragover -> onEnter + mouseleave/dragleave -> onLeave :855-859; documentElement mouseleave :862; document mousemove {once: true} :903-914; gURLBar mouseleave :919. The Rust port zen/compact_mode/mouse_actions.rs add_mouse_actions (:27). Cell: one hoverable — the four events in the registration order (:855-859), the enter/leave handler mapping (onEnter / onLeave), all durable.",
+ "facts": {},
+ "call": {
+  "urlbar_target": "urlbar",
+  "hoverable_elements": [
+   "a"
+  ],
+  "document_element_target": "documentElement",
+  "document_target": "document"
+ },
+ "expected": {
+  "result": {
+   "urlbar_registrations": [
+    {
+     "target": "urlbar",
+     "event_type": "mouseenter",
+     "handler": "urlbar.mouseenter",
+     "once": false
+    },
+    {
+     "target": "urlbar",
+     "event_type": "mouseleave",
+     "handler": "urlbar.mouseleave",
+     "once": false
+    }
+   ],
+   "hoverable_registrations": [
+    {
+     "target": "a",
+     "event_type": "mouseover",
+     "handler": "onEnter",
+     "once": false
+    },
+    {
+     "target": "a",
+     "event_type": "dragover",
+     "handler": "onEnter",
+     "once": false
+    },
+    {
+     "target": "a",
+     "event_type": "mouseleave",
+     "handler": "onLeave",
+     "once": false
+    },
+    {
+     "target": "a",
+     "event_type": "dragleave",
+     "handler": "onLeave",
+     "once": false
+    }
+   ],
+   "document_registrations": [
+    {
+     "target": "documentElement",
+     "event_type": "mouseleave",
+     "handler": "documentElement.mouseleave",
+     "once": false
+    },
+    {
+     "target": "document",
+     "event_type": "mousemove",
+     "handler": "document.mousemove",
+     "once": true
+    }
+   ]
+  },
+  "legs": [
+   "register:urlbar:urlbar:mouseenter:urlbar.mouseenter:false",
+   "register:urlbar:urlbar:mouseleave:urlbar.mouseleave:false",
+   "register:hoverable:a:mouseover:onEnter:false",
+   "register:hoverable:a:dragover:onEnter:false",
+   "register:hoverable:a:mouseleave:onLeave:false",
+   "register:hoverable:a:dragleave:onLeave:false",
+   "register:document:documentElement:mouseleave:documentElement.mouseleave:false",
+   "register:document:document:mousemove:document.mousemove:true"
+  ]
+ }
+}

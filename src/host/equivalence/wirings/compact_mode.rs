@@ -4,29 +4,30 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The COMPACT-MODE family wirings — INTEGRATION-135/136 (the
-//! ZenCompactMode.mjs singleton; slice 1 «state + sidebar»:
-//! preference-getter Q0958 + shouldBeCompact Q0959 +
-//! sidebarIsOnRight Q0961 + sidebar Q0962 +
+//! The COMPACT-MODE family wirings — INTEGRATION-135/136/137
+//! (the ZenCompactMode.mjs singleton; slice 1 «state +
+//! sidebar»: preference-getter Q0958 + shouldBeCompact
+//! Q0959 + sidebarIsOnRight Q0961 + sidebar Q0962 +
 //! _updateSidebarIsOnRight Q0980 + toggleSidebar Q0981 —
 //! SIX DONE ports, the fifteen trace cells; slice 2
 //! «layout-visibility + observer»: hideSidebar Q0967 +
 //! hideToolbar Q0968 + hideBoth Q0969 +
 //! _dispatchLayoutUpdate Q0971 + canHideSidebar Q0974 +
 //! canHideToolbar Q0975 + addHasPolyfillObserver Q0963 —
-//! SEVEN DONE ports, the fourteen trace cells). The family
-//! stays OPEN: the mouse-actions slice (addMouseActions
-//! Q0988 — the two-hundred-line JS region :729-929) and the
+//! SEVEN DONE ports, the fourteen trace cells; slice 3
+//! «mouse-actions»: addMouseActions Q0988 — the
+//! two-hundred-line JS region :729-928 — ONE DONE port,
+//! the six trace cells). The family stays OPEN: the
 //! hover-geometry slice (_getCrossedEdge Q0991 +
-//! _positionInBounds Q0993 + _collapseTrackedElement Q0996 +
-//! _onOutsideMouseTrackerExit Q0997 + _clearAllHoverStates
-//! Q0998 + isSidebarPotentiallyOpen Q0999) ride the NEXT
-//! batches.
+//! _positionInBounds Q0993 + _collapseTrackedElement
+//! Q0996 + _onOutsideMouseTrackerExit Q0997 +
+//! _clearAllHoverStates Q0998 + isSidebarPotentiallyOpen
+//! Q0999) rides the NEXT batch.
 //!
 //! The mirror: src/zen/compact_mode/ carries the ports
 //! (compact_state.rs + sidebar.rs of slice 1;
 //! layout_visibility.rs + has_polyfill_observer.rs of
-//! slice 2).
+//! slice 2; mouse_actions.rs of slice 3).
 //!
 //! The legs of slice 1: preference rides attr_read:{name}:
 //! {value} (the value null pin) + the result «true»/«false»;
@@ -62,6 +63,17 @@
 //! attributes + the attribute literal — the VERBATIM
 //! consts).
 //!
+//! The legs of slice 3: add_mouse_actions rides
+//! register:{group}:{target}:{event}:{handler}:{once} —
+//! ONE leg per registration in the plan order (the group
+//! is urlbar / hoverable / document; the handler labels are
+//! the VERBATIM strings — urlbar.mouseenter /
+//! urlbar.mouseleave / onEnter / onLeave /
+//! documentElement.mouseleave / document.mousemove) + the
+//! result — the JSON serialization of the plan (the three
+//! groups; each registration — target + event_type +
+//! handler + once). The port fabricates NO targets.
+//!
 //! The QUIRK class (recorded, NOT fixed): preference — the
 //! strict === comparison against «true» (case-sensitive; the
 //! attribute literal carries DASHES, not underscores; the
@@ -95,15 +107,38 @@
 //! empty-domain edge — «»); the two selectors DIFFER
 //! (sidebar carries :not(#urlbar[zen-floating-urlbar='true']):
 //! :not(tab); toolbar carries #urlbar:focus-within inside
-//! :where).
+//! :where). Slice 3: the port GROUPS the registrations by
+//! target (urlbar / hoverable / document) while the JS
+//! INTERLEAVES them (gURLBar.mouseenter FIRST at :730;
+//! gURLBar.mouseleave LAST at :919 — AFTER
+//! documentElement.mouseleave at :862) — the grouping keeps
+//! the relative order inside a group, the cross-group order
+//! is model-level; the document mousemove is registered
+//! LAZILY in the JS (inside the mouseleave handler —
+//! :903-914, per hoverable, after the HOVER_HACK_DELAY
+//! timeout) while the port plan captures it statically with
+//! once=true (:913 — the {once: true} literal); the
+//! per-hoverable multiplicity collapses to ONE plan
+//! registration (the JS adds the listener N times — once
+//! for each hoverable); once=true rides the document
+//! mousemove ONLY — every other registration is durable;
+//! the onEnter / onLeave closure BODIES (the timers, the
+//! guards, the macOS window-buttons check, the
+//! flashElement) live OUTSIDE the port surface — the port
+//! keeps the handler LABELS only (the bodies are separate
+//! NS queue rows: Q0989 onEnter :747, Q0990 onLeave :778 —
+//! canonical-name-miss); the startup :hover check (:743-745)
+//! has no DOM in the port — NOT represented; the targets
+//! are DATA (the inert payloads — «javascript:», «<script>»,
+//! «; rm -rf /» — ride through verbatim).
 // ================================================================
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::common::NavToolbox;
 use crate::zen::compact_mode::{
-    add_has_polyfill_observer, can_hide_sidebar, can_hide_toolbar, dispatch_layout_update,
-    hide_both, hide_sidebar, hide_toolbar, preference, should_be_compact, sidebar,
-    sidebar_is_on_right, toggle_sidebar, update_sidebar_is_on_right,
+    add_has_polyfill_observer, add_mouse_actions, can_hide_sidebar, can_hide_toolbar,
+    dispatch_layout_update, hide_both, hide_sidebar, hide_toolbar, preference, should_be_compact,
+    sidebar, sidebar_is_on_right, toggle_sidebar, update_sidebar_is_on_right,
 };
 use serde_json::{json, Value};
 use std::cell::RefCell;
@@ -115,6 +150,21 @@ fn f_str(call: &Value, key: &str) -> String {
         .and_then(Value::as_str)
         .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
         .to_string()
+}
+
+/// The string-array fact read (the panic form — the trace
+/// carries it).
+fn f_str_vec(call: &Value, key: &str) -> Vec<String> {
+    call.get(key)
+        .and_then(Value::as_array)
+        .unwrap_or_else(|| panic!("the trace carries the string array {key}"))
+        .iter()
+        .map(|v| {
+            v.as_str()
+                .unwrap_or_else(|| panic!("the trace carries the string fact {key}[]"))
+                .to_string()
+        })
+        .collect()
 }
 
 /// The bool fact read (the panic form — the trace carries it).
@@ -465,6 +515,73 @@ pub(in crate::host::equivalence) fn wire_compact_mode_add_has_polyfill_observer(
             "attributes": observers.toolbar_observer.attributes,
         },
         "connect_toolbar_observer": observers.connect_toolbar_observer,
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0988 addMouseActions wiring — the registration plan
+/// (:729-928; the result — the JSON serialization of the
+/// plan; the port fabricates NO targets).
+pub(in crate::host::equivalence) fn wire_compact_mode_add_mouse_actions(
+    spec: &TraceSpec,
+) -> Verdict {
+    let urlbar_target = f_str(&spec.call, "urlbar_target");
+    let document_element_target = f_str(&spec.call, "document_element_target");
+    let document_target = f_str(&spec.call, "document_target");
+    let hoverable_elements = f_str_vec(&spec.call, "hoverable_elements");
+    let plan = add_mouse_actions(
+        &urlbar_target,
+        &hoverable_elements,
+        &document_element_target,
+        &document_target,
+    );
+    let mut observed = Vec::new();
+    let mut urlbar_json = Vec::new();
+    for r in &plan.urlbar_registrations {
+        observed.push(format!(
+            "register:urlbar:{}:{}:{}:{}",
+            r.target, r.event_type, r.handler, r.once
+        ));
+        urlbar_json.push(json!({
+            "target": r.target,
+            "event_type": r.event_type,
+            "handler": r.handler,
+            "once": r.once,
+        }));
+    }
+    let mut hoverable_json = Vec::new();
+    for r in &plan.hoverable_registrations {
+        observed.push(format!(
+            "register:hoverable:{}:{}:{}:{}",
+            r.target, r.event_type, r.handler, r.once
+        ));
+        hoverable_json.push(json!({
+            "target": r.target,
+            "event_type": r.event_type,
+            "handler": r.handler,
+            "once": r.once,
+        }));
+    }
+    let mut document_json = Vec::new();
+    for r in &plan.document_registrations {
+        observed.push(format!(
+            "register:document:{}:{}:{}:{}",
+            r.target, r.event_type, r.handler, r.once
+        ));
+        document_json.push(json!({
+            "target": r.target,
+            "event_type": r.event_type,
+            "handler": r.handler,
+            "once": r.once,
+        }));
+    }
+    let result = json!({
+        "urlbar_registrations": urlbar_json,
+        "hoverable_registrations": hoverable_json,
+        "document_registrations": document_json,
     });
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, result),
