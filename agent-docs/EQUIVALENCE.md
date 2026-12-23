@@ -7712,6 +7712,118 @@ accent ЗАКРЫТ (1/1 witness-бин, 6
 (texture-кластер 6 + color-list 3 +
 dark-mode 2 + elements 2 + geometry 2 +
 workspace-gradient 2 + accent 1).
+## Срез 126 (INTEGRATION-153): ZenSessionManager.sys.mjs,
+слайс 1 «accessor cluster» (ВОСЕМЬ портов —
+data Q2055 / dataWithoutCloning Q2056 /
+sidebar Q2071 / sidebarWithoutCloning Q2072 /
+storeFilePath Q2060 / backupFolderPath Q2061 /
+debounceRegeneration Q2080 / log Q2059 — ядро
+zen_session_manager.rs; JS :68-81, :123-136,
+:467-473, :651-653). В семье 19 DONE-строк —
+слайс 1 из 3 (слайс 2 — tab-trio + restore-
+решения; слайс 3 — restore-flow + save/collect).
+Witness-бины на диске: 6 (эпоха initial
+import + B055: data 6 / dataWithoutCloning 6 /
+sidebarWithoutCloning 6 / storeFilePath 7 /
+backupFolderPath 7 / debounce 7 тестов); у
+log (Q2059) бина НЕТ — опора на probe-
+контракты в доках порта (b328: 47/47) +
+структурный кросс-чек против wired-трейсов
+window_sync log (та же форма Q2099).
+
+Форма ног слайса: ЧЕТЫРЕ ШВА-ЦЕЛИ (все
+host-side): clone-шов Cu.cloneInto (Q2055 /
+делегация Q2071) — трейс пишет ответ цели как
+clone_offset (wrapping-add по тегу слота —
+конвенция offset_clone бина) или
+clone_constant (фолд `{}`-fresh-target —
+constant-target пин бина); join-шов
+PathUtils.join (Q2060/Q2061) — юнит не
+добавляет свой separator, пустой profile dir
+уходит в шов пустой строкой (край бина);
+arm-шов #deferredBackupTask.arm() (Q2080) —
+ровно один вызов на invocation (пин бина);
+emit-шов console.debug (Q2059) — флаг
+gShouldLog ГЛУШИТ emit полностью (OFF-ячейка
+без ноги — прецедент window_sync_log).
+
+ПОДПИСЬ СЛАЙСА — ДЕЛЕГАЦИИ: Q2071 #sidebar
+есть ЧИСТАЯ делегация к Q2055 (тело JS :468 —
+возврат #sidebarObject.data; wire едет на
+data-порт) и Q2072 — к Q2056 (тело :472; wire
+едет на РЕАЛЬНЫЙ порт sidebar_without_cloning,
+чьё тело и есть делегация): ОДИН и тот же
+слот — РАЗНЫЕ ответы (клон против as-is —
+пин 11 -> 12 против 11). Port-location Q2071
+в очереди (compact_mode/sidebar.rs:37) —
+canonical-name-match артефакт (ZenCompactMode
+Q0962 identity-форвардер — иной JS origin,
+wired в b135-138); записано, НЕ тронуто.
+
+Результат-кодировки: ZenSidebarState едет
+ГОЛЫМ identity-тегом (u64 — единственный
+наблюдаемый carrier; прецедент модельного
+carrier B013); path-геттеры — выводом шва
+STRING (пин бина: юнит отвечает ровно тем,
+что отвечает PathUtils.join); log — payload-
+массивом или null (прецедент window_sync_log);
+void-порты — null. Ноги: «clone» (ровно
+раз — пин бина), «join», «arm», «emit» (только
+при включённом флаге).
+
+Ячейки — 22: clone-контракт 4 (passthrough /
+offset / wrapping-край / constant-target),
+as-is 3 (типичный / ноль / максимум),
+делегации 2+2 (клон-путь против as-is-пути —
+те же теги, разные ответы), path-join 3+3
+(типичный / глубокий / пустой dir — литералы
+VERBATIM: 20 и 19 символов), arm 1, log 4
+(off / empty / order / no-join — spread
+держит каждый аргумент отдельным элементом,
+префикс «ZenSessionManager:» с хвостовым
+двоеточием БЕЗ пробела).
+
+ДИВЕРГЕНЦИЙ СЛАЙСА НЕТ. Квирки (записаны,
+НЕ починены): цель clone и join — host-side
+(трейс пишет форму ответа цели); префикс log
+хвостовым двоеточием без пробела; spread без
+склейки; юнит debounce не коалесцирует вызовы
+(кластеризация — работа host DeferredTask).
+
+Числа батча: трейсы 3251 -> 3273 (+22);
+аудит-очередь md5 75d821ff -> 51b7a2ed;
+очередь +8 имён чистым приростом
+(wire_session_manager_*; хелперы f_* — имена
+как в window_sync, уникальных имён не
+добавили; numstat 32/19 — основной вклад
+нумерация строк); метки очереди стоят:
+DONE 1469, NOT_STARTED 1364; run_spec
+1251 -> 1259 (+8 dispatch-арм); реестр
+950 -> 958 named-арм; Inventory Rust
+3043 -> 3051 (уникальный прирост +8 —
+wire-имена ВСЕ новые; occ +13 — пять
+хелпер-переопределений); cp — 114.61% ->
+114.92% (3051/2655). Целевой харнес —
+3273/3273 (2/2 харнес-теста). Прогон
+полный: 11970 match / 0 fail; дельта пула
+(1431 Running / 1435 result-строк) к b152
+НУЛЕВАЯ — 22 новых файла суть СЦЕНАРИИ:
+данные, а не тест-функции. Свидетели —
+6 witness-бинов на диске (39 тестов: 39/39);
+двойной пин генератора — python-реплика
+JS-семантики против НЕЗАВИСИМОЙ бин-таблицы
+(offset_clone grid, as-is grid, delegation
+split, join-пины, длины литералов, arm-
+ровно-раз, log-кросс-чек) — все пины ok.
+
+Слайс подведён — ВОСЕМЬ портов в ячейках;
+accessor cluster ЗАКРЫТ. Семья
+ZenSessionManager ПРОДОЛЖАЕТСЯ: остаток
+11 DONE-портов (слайс 2 — tab-trio Q2085/
+Q2086/Q2087 + restore-решения Q2066/Q2067;
+слайс 3 — restore-flow Q2075/Q2076 +
+save/collect Q2077/Q2088/Q2089 + Q2079
+getSidebarData — делегация к Q2072).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9554,6 +9666,28 @@ workspace-gradient 2 + accent 1).
 | selector_ops_update_path_text_field_null_path | selector_ops_update_path_text_field | hand-fixture | match |
 | selector_ops_update_path_text_field_truncation | selector_ops_update_path_text_field | hand-fixture | match |
 | selector_ops_update_path_text_field_typical | selector_ops_update_path_text_field | hand-fixture | match |
+| session_manager_backup_folder_path_deep | session_manager_backup_folder_path | hand-fixture | match |
+| session_manager_backup_folder_path_empty_dir | session_manager_backup_folder_path | hand-fixture | match |
+| session_manager_backup_folder_path_typical | session_manager_backup_folder_path | hand-fixture | match |
+| session_manager_data_clone_constant | session_manager_data | hand-fixture | match |
+| session_manager_data_clone_offset | session_manager_data | hand-fixture | match |
+| session_manager_data_clone_passthrough | session_manager_data | hand-fixture | match |
+| session_manager_data_clone_wrapping | session_manager_data | hand-fixture | match |
+| session_manager_data_without_cloning_as_is | session_manager_data_without_cloning | hand-fixture | match |
+| session_manager_data_without_cloning_max | session_manager_data_without_cloning | hand-fixture | match |
+| session_manager_data_without_cloning_zero | session_manager_data_without_cloning | hand-fixture | match |
+| session_manager_debounce_regeneration_arm | session_manager_debounce_regeneration | hand-fixture | match |
+| session_manager_log_empty | session_manager_log | hand-fixture | match |
+| session_manager_log_no_join | session_manager_log | hand-fixture | match |
+| session_manager_log_off | session_manager_log | hand-fixture | match |
+| session_manager_log_order | session_manager_log | hand-fixture | match |
+| session_manager_sidebar_delegation_clones | session_manager_sidebar | hand-fixture | match |
+| session_manager_sidebar_delegation_offset | session_manager_sidebar | hand-fixture | match |
+| session_manager_sidebar_without_cloning_as_is | session_manager_sidebar_without_cloning | hand-fixture | match |
+| session_manager_sidebar_without_cloning_max | session_manager_sidebar_without_cloning | hand-fixture | match |
+| session_manager_store_file_path_deep | session_manager_store_file_path | hand-fixture | match |
+| session_manager_store_file_path_empty_dir | session_manager_store_file_path | hand-fixture | match |
+| session_manager_store_file_path_typical | session_manager_store_file_path | hand-fixture | match |
 | share_dialog_boost_data_empty_name | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_data_full | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_info_normal | share_dialog_on_boost_info_button_pressed | hand-fixture | match |
@@ -10966,4 +11100,4 @@ workspace-gradient 2 + accent 1).
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3251; divergence 0; unsupported 0; total 3251
+summary: match 3273; divergence 0; unsupported 0; total 3273

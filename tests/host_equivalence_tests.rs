@@ -811,11 +811,18 @@ fn recorded_traces_all_match() {
     // grayscale gh-15142 early return, the saturation cap and the
     // NEGATIVE-hue wrap. THE FAMILY FINALE (18/18 witness bins).
     // Every scenario MATCHES the pinned observable.
+    // INTEGRATION-153: the accessor-cluster slice 1 x22 oracle legs — the
+    // ZenSessionManager.sys.mjs accessor cluster (data + dataWithoutCloning
+    // + sidebar + sidebarWithoutCloning + storeFilePath + backupFolderPath
+    // + debounceRegeneration + log) — the clone-seam offset/constant
+    // contract, the as-is sibling, the two DELEGATION getters (Q2071/Q2072
+    // ride the object ports) and the two-component path joins + the gated
+    // spread log. Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3251,
-        "the recorded slice covers three thousand two hundred fifty-one scenarios"
+        3273,
+        "the recorded slice covers three thousand two hundred seventy-three scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -838,7 +845,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3251; divergence 0; unsupported 0; total 3251"),
+        report.contains("summary: match 3273; divergence 0; unsupported 0; total 3273"),
         "the summary counts: {report}"
     );
     for spec in &specs {

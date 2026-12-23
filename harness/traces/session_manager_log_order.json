@@ -1,0 +1,24 @@
+{
+ "scenario": "session_manager_log_order",
+ "port": "session_manager_log",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:123-129 (Q2059 -- log: the lazy.gShouldLog guard + the VERBATIM prefix + the SPREAD args). The Rust port sessionstore/zen_session_manager.rs log (:341). Cell: session_manager_log_order -- the SPREAD preserves the argument order -- each arg its own element (the log:order probe pin).",
+ "facts": {},
+ "call": {
+  "g_should_log": true,
+  "args": [
+   "first",
+   "second"
+  ]
+ },
+ "expected": {
+  "result": [
+   "ZenSessionManager:",
+   "first",
+   "second"
+  ],
+  "legs": [
+   "emit"
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "scenario": "session_manager_debounce_regeneration_arm",
+ "port": "session_manager_debounce_regeneration",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:651-653 (Q2080 -- #debounceRegeneration: the #deferredBackupTask.arm() call). The Rust port sessionstore/zen_session_manager.rs debounce_regeneration (:161). Cell: session_manager_debounce_regeneration_arm -- the #deferredBackupTask.arm() seam fires EXACTLY once (the unit_arms_the_deferred_backup_task_once bin pin); the deferral mechanics stay host-side (the :648-649 JSDoc).",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "arm"
+  ]
+ }
+}

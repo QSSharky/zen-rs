@@ -1,0 +1,17 @@
+{
+ "scenario": "session_manager_sidebar_delegation_offset",
+ "port": "session_manager_sidebar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:467-469 (Q2071 -- #sidebar: the manager getter, PURE DELEGATION to #sidebarObject.data). The wire RIDES the data port (:91); the queue port-location compact_mode/sidebar.rs:37 is the canonical-name-match artifact (the ZenCompactMode Q0962 identity forwarder -- a distinct JS origin, wired in b135-138; recorded). Cell: session_manager_sidebar_delegation_offset -- the delegation rides the CLONE path -- the answer DIFFERS from the as-is sibling Q2072 (11 -> 12; the raw slot would answer 11 -- the delegation_pin contract).",
+ "facts": {},
+ "call": {
+  "identity": 11,
+  "clone_offset": 1
+ },
+ "expected": {
+  "result": 12,
+  "legs": [
+   "clone"
+  ]
+ }
+}

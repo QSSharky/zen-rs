@@ -1,0 +1,16 @@
+{
+ "scenario": "session_manager_store_file_path_empty_dir",
+ "port": "session_manager_store_file_path",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:130-132 (Q2060 -- #storeFilePath: PathUtils.join(profileDir, FILE_NAME) -- the FILE_NAME literal :49 VERBATIM). The Rust port sessionstore/zen_session_manager.rs store_file_path (:148). Cell: session_manager_store_file_path_empty_dir -- the empty profile dir goes to the seam as the empty string; whatever PathUtils.join makes of it is host-side (the edge bin pin; the recorded concat shape).",
+ "facts": {},
+ "call": {
+  "profile_dir": ""
+ },
+ "expected": {
+  "result": "/zen-sessions.jsonlz4",
+  "legs": [
+   "join"
+  ]
+ }
+}

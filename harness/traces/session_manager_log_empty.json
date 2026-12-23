@@ -1,0 +1,19 @@
+{
+ "scenario": "session_manager_log_empty",
+ "port": "session_manager_log",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:123-129 (Q2059 -- log: the lazy.gShouldLog guard + the VERBATIM prefix + the SPREAD args). The Rust port sessionstore/zen_session_manager.rs log (:341). Cell: session_manager_log_empty -- the empty spread -- the VERBATIM prefix (trailing colon, NO space) rides alone (the log:empty probe pin).",
+ "facts": {},
+ "call": {
+  "g_should_log": true,
+  "args": []
+ },
+ "expected": {
+  "result": [
+   "ZenSessionManager:"
+  ],
+  "legs": [
+   "emit"
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "scenario": "session_manager_backup_folder_path_typical",
+ "port": "session_manager_backup_folder_path",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:134-136 (Q2061 -- #backupFolderPath: the two-component join with the inline literal VERBATIM). The Rust port sessionstore/zen_session_manager.rs backup_folder_path (:155). Cell: session_manager_backup_folder_path_typical -- the inline literal VERBATIM (19 chars, no extension -- the family pin: distinct from the store-file literal).",
+ "facts": {},
+ "call": {
+  "profile_dir": "/profile"
+ },
+ "expected": {
+  "result": "/profile/zen-sessions-backup",
+  "legs": [
+   "join"
+  ]
+ }
+}

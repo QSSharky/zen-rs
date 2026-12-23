@@ -1,0 +1,14 @@
+{
+ "scenario": "session_manager_data_without_cloning_max",
+ "port": "session_manager_data_without_cloning",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:72-74 (Q2056 -- dataWithoutCloning: the slot AS-IS). The Rust port sessionstore/zen_session_manager.rs data_without_cloning (:77). Cell: session_manager_data_without_cloning_max -- the extreme tag -- the shape of the session state is opaque at this position (the model-level carrier; the edge bin pin).",
+ "facts": {},
+ "call": {
+  "identity": 18446744073709551615
+ },
+ "expected": {
+  "result": 18446744073709551615,
+  "legs": []
+ }
+}

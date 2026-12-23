@@ -1,0 +1,22 @@
+{
+ "scenario": "session_manager_log_no_join",
+ "port": "session_manager_log",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:123-129 (Q2059 -- log: the lazy.gShouldLog guard + the VERBATIM prefix + the SPREAD args). The Rust port sessionstore/zen_session_manager.rs log (:341). Cell: session_manager_log_no_join -- the prefix is NOT joined with the args -- the spread keeps 2 elements (the log:no-join probe pin; one arg + prefix = 2, not a single merged string).",
+ "facts": {},
+ "call": {
+  "g_should_log": true,
+  "args": [
+   "a"
+  ]
+ },
+ "expected": {
+  "result": [
+   "ZenSessionManager:",
+   "a"
+  ],
+  "legs": [
+   "emit"
+  ]
+ }
+}

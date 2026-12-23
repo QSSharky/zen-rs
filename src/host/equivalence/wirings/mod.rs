@@ -26,6 +26,7 @@ mod parent_ops;
 mod routing;
 mod search;
 mod selector_ops;
+mod session_manager;
 mod share_dialog;
 mod space_element;
 mod spaces;
@@ -304,6 +305,12 @@ pub(super) use selector_ops::{
     wire_selector_ops_set_state, wire_selector_ops_show_highlight,
     wire_selector_ops_show_hover_div, wire_selector_ops_show_selector_component,
     wire_selector_ops_update_highlight, wire_selector_ops_update_path_text_field,
+};
+pub(super) use session_manager::{
+    wire_session_manager_backup_folder_path, wire_session_manager_data,
+    wire_session_manager_data_without_cloning, wire_session_manager_debounce_regeneration,
+    wire_session_manager_log, wire_session_manager_sidebar,
+    wire_session_manager_sidebar_without_cloning, wire_session_manager_store_file_path,
 };
 pub(super) use share_dialog::{
     wire_share_dialog_add_event_listener, wire_share_dialog_boost_data,

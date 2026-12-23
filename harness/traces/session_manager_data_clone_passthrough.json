@@ -1,0 +1,17 @@
+{
+ "scenario": "session_manager_data_clone_passthrough",
+ "port": "session_manager_data",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:68-70 (Q2055 -- data: the nsZenSidebarObject getter, Cu.cloneInto(this.#sidebar, {})). The Rust port sessionstore/zen_session_manager.rs data (:91). Cell: session_manager_data_clone_passthrough -- the offset-0 clone -- the contents-preserving model: the identity tag rides out through the seam unchanged; the target fires EXACTLY once (the bin pin).",
+ "facts": {},
+ "call": {
+  "identity": 7,
+  "clone_offset": 0
+ },
+ "expected": {
+  "result": 7,
+  "legs": [
+   "clone"
+  ]
+ }
+}

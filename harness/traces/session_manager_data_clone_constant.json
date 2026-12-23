@@ -1,0 +1,18 @@
+{
+ "scenario": "session_manager_data_clone_constant",
+ "port": "session_manager_data",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:68-70 (Q2055 -- data: the nsZenSidebarObject getter, Cu.cloneInto(this.#sidebar, {})). The Rust port sessionstore/zen_session_manager.rs data (:91). Cell: session_manager_data_clone_constant -- the constant target -- the `{}`-fresh-target fold: the host target may answer any shape; the unit forwards whatever it answers (the bin pin).",
+ "facts": {},
+ "call": {
+  "identity": 5,
+  "clone_offset": 0,
+  "clone_constant": 999
+ },
+ "expected": {
+  "result": 999,
+  "legs": [
+   "clone"
+  ]
+ }
+}

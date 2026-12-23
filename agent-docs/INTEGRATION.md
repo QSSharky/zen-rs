@@ -10406,6 +10406,106 @@ debounceRegeneration — closure-ноги;
 (tabs — 19 DONE-портов Q2988-Q3032,
 event-handler семья, бинов НЕТ).
 Слайс 1 — по скаут-плану батча.
+(батч INTEGRATION-153; слайс 1
+«accessor cluster» — ZenSessionManager —
+2026-12-24):
+ВОСЕМЬ портов (data Q2055 /
+dataWithoutCloning Q2056 / sidebar Q2071 /
+sidebarWithoutCloning Q2072 / storeFilePath
+Q2060 / backupFolderPath Q2061 /
+debounceRegeneration Q2080 / log Q2059 —
+ядро zen_session_manager.rs; JS :68-81,
+:123-136, :467-473, :651-653; 22 ячейки
+трасс). В семье 19 DONE-строк — слайс 1 из
+3. Witness-бины на диске: 6 (эпоха initial
+import + B055 — 39 тестов); у log (Q2059)
+бина НЕТ — опора на probe-контракты в доках
+порта (b328: 47/47) + структурный кросс-чек
+против wired-трейсов window_sync log.
+
+Форма ног слайса 1: ЧЕТЫРЕ ШВА-ЦЕЛИ —
+clone-шов Cu.cloneInto (Q2055 / делегация
+Q2071; трейс пишет ответ цели как
+clone_offset — wrapping-add, или
+clone_constant — фолд `{}`-fresh-target);
+join-шов PathUtils.join (Q2060/Q2061 — юнит
+свой separator не добавляет, пустой profile
+dir уходит в шов пустой строкой); arm-шов
+#deferredBackupTask.arm() (Q2080 — ровно
+один вызов); emit-шов console.debug (Q2059 —
+флаг gShouldLog ГЛУШИТ emit: OFF-ячейка без
+ноги, прецедент window_sync_log). ПОДПИСЬ
+слайса — ДЕЛЕГАЦИИ: Q2071 #sidebar едет на
+data-порт (тело JS :468 — чистая делегация
+к Q2055, клон-путь), Q2072 — на РЕАЛЬНЫЙ
+порт sidebar_without_cloning (тело :472 —
+делегация к Q2056, as-is путь): ОДИН слот —
+РАЗНЫЕ ответы (11 -> 12 против 11). Port-
+location Q2071 в очереди (compact_mode/
+sidebar.rs:37) — canonical-name-match
+артефакт (ZenCompactMode Q0962 — иной JS
+origin, wired в b135-138); записано, НЕ
+тронуто. Квирки (записаны, НЕ починены):
+цели clone/join — host-side (трейс пишет
+форму ответа); префикс «ZenSessionManager:»
+хвостовым двоеточием БЕЗ пробела; spread
+держит каждый аргумент отдельным элементом;
+юнит debounce не коалесцирует (кластеризация
+— работа host DeferredTask). ДИВЕРГЕНЦИЙ —
+НЕТ.
+
+Wire — НОВЫЙ семейный файл
+wirings/session_manager.rs (первая wire-
+семья sessionstore-каталога после
+window_sync): ВОСЕМЬ wire-имён
+(wire_session_manager_*), хелперы f_* —
+имена как в window_sync (уникальных имён
+не добавили; occ +13 — пять
+переопределений); очередь +8 имён чистым
+приростом (md5 75d821ff -> 51b7a2ed;
+numstat 32/19 — основной вклад нумерация
+строк); run_spec 1251 -> 1259 (+8
+dispatch-арм); реестр 950 -> 958 named-
+арм; Inventory Rust=3043 -> 3051 (уникальный
+прирост +8 — wire-имена ВСЕ новые); метки
+очереди стоят — DONE 1469 и NOT_STARTED
+1364; cp — 114.61% -> 114.92% (3051/2655).
+Целевой харнес — 3273/3273 (2/2 харнес-
+теста). Прогон полный: 11970 совпадений,
+0 провалов; дельта пула (1431 Running /
+1435 result) к b152 НУЛЕВАЯ — 22 новых
+файла суть СЦЕНАРИИ (данные — не тест-
+функции); свидетели — 6 witness-бинов
+(39 тестов: 39/39); двойной пин —
+python-реплика JS-семантики против
+НЕЗАВИСИМОЙ бин-таблицы (offset_clone grid,
+as-is grid, delegation split, join-пины,
+длины литералов 20/19/13, arm-ровно-раз,
+log-кросс-чек) — все пины ok.
+Итог: ВОСЕМЬ портов в ячейках; accessor
+cluster ЗАКРЫТ; семья ZenSessionManager
+ПРОДОЛЖАЕТСЯ — остаток 11 DONE-портов.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-154:
+слайс 2 «tab-trio + restore» той же семьи —
+ПЯТЬ портов: tab-предикаты Q2085
+shouldCollectTab / Q2086 isBlankTabData /
+Q2087 isBetterTabData (witness-бины на
+диске: 7 / 10 / 7 тестов — эпоха B326) +
+restore-решения Q2066 shouldRestoreOnlyPinned
+/ Q2067 shouldRestoreFromCrash (бинов НЕТ —
+опора на probe-контракты b328 47/47:
+build-id compare ДОМИНИРУЕТ — log + pref-
+запись нового id + false; startup !== 3 ||
+permanentPrivateBrowsing — || короткозамыкает
+второе чтение; Q2067 — плоская конъюнкция).
+Rust-ядро — тот же zen_session_manager.rs
+(эпоха B326/B328; хелперы сравнения — все
+домашние). Альтернатива — ZenPinnedTabManager.mjs
+(tabs — 19 DONE-портов
+Q2988-Q3032 — event-handler семья,
+witness-бинов НЕТ).
+Слайс 2 — по скаут-плану батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

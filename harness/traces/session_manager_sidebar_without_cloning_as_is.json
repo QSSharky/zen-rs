@@ -1,0 +1,14 @@
+{
+ "scenario": "session_manager_sidebar_without_cloning_as_is",
+ "port": "session_manager_sidebar_without_cloning",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:471-473 (Q2072 -- #sidebarWithoutCloning: the manager getter, PURE DELEGATION to #sidebarObject.dataWithoutCloning). The Rust port sessionstore/zen_session_manager.rs sidebar_without_cloning (:84). Cell: session_manager_sidebar_without_cloning_as_is -- the manager getter DELEGATES to #sidebarObject.dataWithoutCloning -- the AS-IS path (the body :472 is the delegation itself).",
+ "facts": {},
+ "call": {
+  "identity": 13
+ },
+ "expected": {
+  "result": 13,
+  "legs": []
+ }
+}
