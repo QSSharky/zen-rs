@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_kbs_normalize_modifiers_mac_ctrl",
+    "port": "zen_kbs_normalize_modifiers",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:162-189 (Q1302 -- normalizeModifiers). Rust port src/zen/kbs/shortcuts.rs normalize_modifiers (:442). Cell: zen_kbs_normalize_modifiers_mac_ctrl -- the mac leg folds ctrl to control. Witness: NM1 (contract).",
+    "facts": {},
+    "call": {
+        "names": [
+            "ctrl"
+        ],
+        "platform": "macosx"
+    },
+    "expected": {
+        "result": "control",
+        "legs": []
+    }
+}

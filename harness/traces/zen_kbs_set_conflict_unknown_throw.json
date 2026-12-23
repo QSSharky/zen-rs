@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_kbs_set_conflict_unknown_throw",
+    "port": "zen_kbs_set_conflict",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:365-373 (Q1316 -- setConflict). Rust port src/zen/kbs/shortcuts.rs set_conflict (:359). Cell: zen_kbs_set_conflict_unknown_throw -- the membership gate THROWS the EXACT template message; the set is NOT called (SC2b). Witness: SC2/SC2b (contract).",
+    "facts": {},
+    "call": {
+        "id": "key_find",
+        "value": "bogus"
+    },
+    "expected": {
+        "result": "Unknown shortcut conflict choice: bogus",
+        "legs": []
+    }
+}

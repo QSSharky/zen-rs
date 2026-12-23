@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_kbs_get_conflict_stored_zen_absent",
+    "port": "zen_kbs_get_conflict",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:350-355 (Q1314 -- getConflict). Rust port src/zen/kbs/shortcuts.rs get_conflict (:322). Cell: zen_kbs_get_conflict_stored_zen_absent -- a stored zen on an ABSENT id still answers zen (membership first). Witness: GC5 (contract).",
+    "facts": {},
+    "call": {
+        "id": "no-such-id",
+        "stored": "zen"
+    },
+    "expected": {
+        "result": "zen",
+        "legs": [
+            "getZenConflict:no-such-id"
+        ]
+    }
+}

@@ -1,0 +1,62 @@
+{
+    "scenario": "zen_kbs_apply_default_conflicts_attribute_dashes",
+    "port": "zen_kbs_apply_default_conflicts",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:380-387 (Q1317 -- applyDefaultConflicts). Rust port src/zen/kbs/shortcuts.rs apply_default_conflicts (:401). Cell: zen_kbs_apply_default_conflicts_attribute_dashes -- the attribute literal is DASHES: zen-website-conflict-default. Witness: AD3 (contract).",
+    "facts": {},
+    "call": {
+        "present": [
+            "key_find"
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "getElementById:zen-copy-url",
+            "getElementById:zen-copy-url-markdown",
+            "getElementById:key_newNavigator",
+            "getElementById:key_newNavigatorTab",
+            "getElementById:key_privatebrowsing",
+            "getElementById:key_close",
+            "getElementById:key_closeWindow",
+            "getElementById:key_restoreLastClosedTabOrWindowOrSession",
+            "getElementById:goBackKb",
+            "getElementById:goForwardKb",
+            "getElementById:goBackKb2",
+            "getElementById:goForwardKb2",
+            "getElementById:focusURLBar",
+            "getElementById:focusURLBar2",
+            "getElementById:key_minimizeWindow",
+            "getElementById:key_hideThisAppCmdMac",
+            "getElementById:key_quitApplication",
+            "getElementById:key_find",
+            "setAttribute:key_find|zen-website-conflict-default|website",
+            "getElementById:key_findAgain",
+            "getElementById:key_findPrevious",
+            "getElementById:key_findAgain2",
+            "getElementById:key_findPrevious2",
+            "getElementById:key_findSelection",
+            "getElementById:key_selectAll",
+            "getElementById:key_reload",
+            "getElementById:key_reload_skip_cache",
+            "getElementById:key_reload2",
+            "getElementById:key_reload_skip_cache2",
+            "getElementById:key_stop",
+            "getElementById:key_stop_mac",
+            "getElementById:key_fullZoomReduce",
+            "getElementById:key_fullZoomEnlarge",
+            "getElementById:key_fullZoomReset",
+            "getElementById:key_savePage",
+            "getElementById:key_openDownloads",
+            "getElementById:showAllHistoryKb",
+            "getElementById:key_gotoHistory",
+            "getElementById:key_toggleReaderMode",
+            "getElementById:key_preferencesCmdMac",
+            "getElementById:key_hideOtherAppsCmdMac",
+            "getElementById:zen-workspace-forward",
+            "getElementById:zen-workspace-backward",
+            "getElementById:zen-close-all-unpinned-tabs",
+            "getElementById:zen-library-toggle"
+        ]
+    }
+}

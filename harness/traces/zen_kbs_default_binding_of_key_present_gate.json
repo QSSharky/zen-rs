@@ -1,0 +1,31 @@
+{
+    "scenario": "zen_kbs_default_binding_of_key_present_gate",
+    "port": "zen_kbs_default_binding_of",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:240-262 (Q1307 -- defaultBindingOf). Rust port src/zen/kbs/shortcuts.rs default_binding_of (:557). Cell: zen_kbs_default_binding_of_key_present_gate -- the key present -> the BOTH-FALSY gate stays closed (no l10n leg). Witness: D2 (contract).",
+    "facts": {},
+    "call": {
+        "attrs": {
+            "key": "k",
+            "keycode": null,
+            "data-l10n-id": "zen-cks-key",
+            "modifiers": null
+        },
+        "format_attrs": [],
+        "format_error": null,
+        "normalized": ""
+    },
+    "expected": {
+        "result": {
+            "key": "K"
+        },
+        "legs": [
+            "getAttribute:key",
+            "getAttribute:keycode",
+            "getAttribute:data-l10n-id",
+            "getAttribute:modifiers",
+            "bindingFrom:|k|<null>",
+            "normalizeModifiers:"
+        ]
+    }
+}

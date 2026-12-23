@@ -11242,14 +11242,109 @@ replace-deref) — исправлены; (3) js_origin не-ASCII —
 wire-семья ZenLiveFoldersManager — DONE-тир ЗАКРЫТ 15/15
 (слайс 1; остаток 13 NS-строк — слой 5).
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-164: ZenKeyboardShortcuts.sys.mjs
-слайс 1 — ЧЕТЫРНАДЦАТЬ DONE-портов семьи (normalizeModifiers /
-bindingFrom / bindingFromLegacy / bindingFromAttributes /
-sameBinding / defaultBindingOf / legacyFilePath /
-conflictsEnabled / getConflict / getDefaultConflict /
-setConflict / applyDefaultConflicts / addKeys /
-getShortcut; ядро src/zen/kbs/shortcuts.rs; JS 643
-строка; DONE-тир семьи 14).
+(батч INTEGRATION-164; слайс 1 «kbs семья» — ZenKeyboardShortcuts.sys.mjs
+от 2026-12-24): слайс 1 — ЧЕТЫРНАДЦАТЬ DONE-портов (ВСЁ DONE-тир
+семьи). ПЕРВАЯ wire-семья модуля. DONE-тир ЗАКРЫТ — 14/14.
+
+ЧЕТЫРНАДЦАТЬ портов (normalizeModifiers Q1302 / bindingFrom Q1303 /
+bindingFromLegacy Q1304 / bindingFromAttributes Q1305 /
+sameBinding Q1306 / defaultBindingOf Q1307 / legacyFilePath Q1308 /
+conflictsEnabled Q1313 / getConflict Q1314 / getDefaultConflict
+Q1315 / setConflict Q1316 / applyDefaultConflicts Q1317 /
+addKeys Q1319 / getShortcut Q1321 — ядро src/zen/kbs/:
+shortcuts.rs тринадцать портов (:131/:147/:154/:181/:229/:264/
+:291/:322/:359/:401/:442/:509/:557) + add_keys.rs один порт
+(:28); JS 643 строки (:162-189, :199-212, :213-218, :220-222,
+:224-232, :240-262, :268-270, :339-344, :350-355, :361-363,
+:365-373, :380-387, :406-440, :507-509); 51 ячейка трасс.
+DONE-тир семьи ЗАКРЫТ — 14/14 (остаток 13 NS-строк — слой 5,
+отдельная цель).
+
+Witness-бинов НЕТ — прецедент b156/b157/b160/b161/b162/
+b163: оракул — python-реплика JS-семантики и probe-контракты,
+транскрибированные из doc-комментариев портов (b182 BF/BL/
+CE/GS + b183 GC/SC/AD/T0 + b184 NM/SB + b186 D-серии).
+Генератор пинит реплику против контрактной таблицы (88
+проверок — все пины ok); emitted-ячейки кросс-чекают реплику
+против наблюдаемых — результата и последовательности ног
+(51; TOTAL 139 проверок).
+
+Кодировка: wire-слой зовёт НАСТОЯЩИЕ порты через seam-колбэки;
+ноги пишутся в порядке вызова порта (B223+ паттерн);
+DELEGATE-цепи несут структурную общность (B178/B182/B183/
+B184 прецеденты): bindingFromAttributes и defaultBindingOf
+принимают binding_from-шов — wire-seam closure пишет
+delegate-ногу и зовёт НАСТОЯЩИЙ binding_from со своим
+normalize-closure (ноги фиксируют ПОЛНУЮ цепь); table-lookup
+порты (getConflict/getDefaultConflict/setConflict) кормят
+conflict_of-шов из port-owned таблицы CONFLICT_DEFAULT_BY_ID
+(B181 KEPT-table прецедент — таблица есть DATA порта, НЕ
+шов). facts:{} пустой (b162 call-riding конвенция).
+ДЕТЕРМИНИЗМ-КВИРКОВ НЕТ: normalize_modifiers сортирует+
+дедуплицирует внутри (JS Set-порядок не наблюдаем);
+BTreeMap key-категорий SORTED by construction; таблица
+конфликтов — фиксированный массив (порядок вставки =
+порядок таблицы: 17 zen id ПЕРВЫЕ, затем 27 website).
+Квирки (записаны, НЕ починены): normalize — platform EXACT
+== (регистр/trim неважны), meta на win DROPPED, unknown
+DROPPED, trim+lower, sort+dedup, ALWAYS-STRING;
+binding_from — non-empty keycode ПОГЛОЩАЕТ key (else-if),
+«»-гейты на keycode И key, uppercase ASCII-идентичен;
+binding_from_legacy — filter по truthiness сохраняет
+insertion order, ?? {} → пустой срез, key/keycode RAW;
+same_binding — null ≡ «» коалесинг, platform ОДИН снимок;
+default_binding_of — гейт BOTH-falsy (null И «»; пробел
+TRUTHY), l10n truthy, LAST-WINS, unknown ignored, throw →
+console.error-as-data (НЕ rethrow) + продолжение с
+исходными falsy, modifiers ЧИТАЕТСЯ ПОСЛЕДНИМ,
+formatMessages SYNC-seam; legacy_file_path — результат =
+ответ шва VERBATIM; conflicts_enabled — dotted pref key
+VERBATIM, default true; get_conflict — membership ПЕРЕД
+таблицей, stored-member VERBATIM даже при absent id,
+иначе fallback → ask; set_conflict — гейт THROWS точным
+шаблоном «Unknown shortcut conflict choice: <value>», set
+НЕ зовётся на throw-пути, equal-to-default → хранится
+NULL; apply_default_conflicts — missing element SILENTLY
+skipped (?.), атрибут DASHES «zen-website-conflict-
+default», порядок таблицы (17 zen ПЕРВЫЕ, 27 website);
+add_keys duplicate-id — JS spread last-wins vs Rust Vec
+extend ОБА элемента — carrier-дивергенция ЗАПИСАНА НЕ
+починена (ячейка ak_duplicate_ids_carrier пинит
+Rust-поведение); не-duplicate сценарии JS-faithful.
+
+Wire — НОВЫЙ семейный файл wirings/zen_kbs.rs (667 строк:
++14 wire-функций + локальные fact-read хелперы +
+binding/key-map энкодеры + table-lookup + shared
+normalize/delegate seam closures); 14 арм в
+dispatch; run_spec 1397 -> 1411 строк; реестр 1046 ->
+1060 named-арм; очередь md5 3b6dbdae -> d1e1137e; occ
+3801 -> 3830; mine 3317 -> 3340; cp-имена 3206 -> 3229;
+cp 120.75% -> 121.62%.
+
+Инциденты: (1) первая версия build_pins — паттерн [1:]
+возвращал кортеж (result, legs) — секция пинов переписана
+ДО первого прогона; (2) legs-аргумент в 9 прямых пинах;
+(3) delegate-вызов в rep_binding_from_legacy; (4) ?? {}-
+колллапс modifiers None — краш BL2; (5) presence-folded
+форма expected — 7 пинов (BL4 + шесть D-пинов). ВСЕ
+инциденты — генератор-сторона, ДО харнес-прогона;
+wire-side фиксов НЕ потребовалось — cargo check/clippy
+чисты с первой попытки, харнес 2/2 (3828/3828) с первого
+прогона.
+
+Слайс подведён — ЧЕТЫРНАДЦАТЬ портов в ячейках; первая
+wire-семья ZenKeyboardShortcuts — DONE-тир ЗАКРЫТ 14/14
+(слайс 1; остаток — 13 NS-строк, слой 5).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-165: ZenMods.mjs
+слайс 1 — ЧЕТЫРНАДЦАТЬ DONE-портов семьи (styleSheetPath /
+handleDisableMods / getStylesheetPathForMod / compareVersions /
+composeModApiUrl / sanitizeModName / updatePref / modsRootPath /
+modsDataFile / getModFolder / enableMod / disableMod /
+updateMods / isModInstalled; ядро src/zen/mods/: lib.rs
+девять портов (:91/:101/:107/:114/:124/:131/:248/:305/:330) +
+lifecycle.rs четыре порта (:43/:72/:106/:138); JS 716
+строк; DONE-тир семьи 14; остаток 26 NS-строк — слой 5).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

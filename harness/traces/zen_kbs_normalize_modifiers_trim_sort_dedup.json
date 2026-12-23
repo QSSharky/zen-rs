@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_kbs_normalize_modifiers_trim_sort_dedup",
+    "port": "zen_kbs_normalize_modifiers",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:162-189 (Q1302 -- normalizeModifiers). Rust port src/zen/kbs/shortcuts.rs normalize_modifiers (:442). Cell: zen_kbs_normalize_modifiers_trim_sort_dedup -- trim+lowercase per name; the answer is the sorted-unique join. Witness: NM8/NM9 (contract).",
+    "facts": {},
+    "call": {
+        "names": [
+            "  SHIFT ",
+            "alt",
+            "CTRL"
+        ],
+        "platform": "linux"
+    },
+    "expected": {
+        "result": "accel,alt,shift",
+        "legs": []
+    }
+}

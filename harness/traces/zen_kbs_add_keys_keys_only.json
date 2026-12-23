@@ -1,0 +1,40 @@
+{
+    "scenario": "zen_kbs_add_keys_keys_only",
+    "port": "zen_kbs_add_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:406-440 (Q1319 -- addKeys). Rust port src/zen/kbs/add_keys.rs add_keys (:28). Cell: zen_kbs_add_keys_keys_only -- a keys-only label stays in the remaining -> the output. Witness: AK3 (contract).",
+    "facts": {},
+    "call": {
+        "keys": {
+            "A": [
+                {
+                    "id": "k1",
+                    "title": "T1"
+                }
+            ]
+        },
+        "zen_keys": {}
+    },
+    "expected": {
+        "result": {
+            "zen_keys": {},
+            "keys": {
+                "A": [
+                    {
+                        "id": "k1",
+                        "title": "T1"
+                    }
+                ]
+            },
+            "output": {
+                "A": [
+                    {
+                        "id": "k1",
+                        "title": "T1"
+                    }
+                ]
+            }
+        },
+        "legs": []
+    }
+}

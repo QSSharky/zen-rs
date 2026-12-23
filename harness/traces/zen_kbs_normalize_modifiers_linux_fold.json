@@ -1,0 +1,18 @@
+{
+    "scenario": "zen_kbs_normalize_modifiers_linux_fold",
+    "port": "zen_kbs_normalize_modifiers",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:162-189 (Q1302 -- normalizeModifiers). Rust port src/zen/kbs/shortcuts.rs normalize_modifiers (:442). Cell: zen_kbs_normalize_modifiers_linux_fold -- the non-mac leg folds ctrl AND control to accel; the Set dedups. Witness: NM2 (contract).",
+    "facts": {},
+    "call": {
+        "names": [
+            "ctrl",
+            "control"
+        ],
+        "platform": "linux"
+    },
+    "expected": {
+        "result": "accel",
+        "legs": []
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "scenario": "zen_kbs_same_binding_null_empty_key",
+    "port": "zen_kbs_same_binding",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:224-232 (Q1306 -- sameBinding). Rust port src/zen/kbs/shortcuts.rs same_binding (:509). Cell: zen_kbs_same_binding_null_empty_key -- the null-coalescing: None and \"\" are EQUAL (both to_uppercase(\"\") ). Witness: SB4 (contract).",
+    "facts": {},
+    "call": {
+        "a": {
+            "key": null
+        },
+        "b": {
+            "key": ""
+        },
+        "platform": "linux"
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

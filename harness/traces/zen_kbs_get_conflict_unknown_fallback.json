@@ -1,0 +1,18 @@
+{
+    "scenario": "zen_kbs_get_conflict_unknown_fallback",
+    "port": "zen_kbs_get_conflict",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:350-355 (Q1314 -- getConflict). Rust port src/zen/kbs/shortcuts.rs get_conflict (:322). Cell: zen_kbs_get_conflict_unknown_fallback -- any other answer falls back to getDefaultConflict (the table leg fires). Witness: GC2 (contract).",
+    "facts": {},
+    "call": {
+        "id": "key_find",
+        "stored": "bogus"
+    },
+    "expected": {
+        "result": "website",
+        "legs": [
+            "getZenConflict:key_find",
+            "conflictOf:key_find"
+        ]
+    }
+}

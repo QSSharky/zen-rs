@@ -1,0 +1,21 @@
+{
+    "scenario": "zen_kbs_binding_from_legacy_raw_precedence",
+    "port": "zen_kbs_binding_from_legacy",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:213-218 (Q1304 -- bindingFromLegacy). Rust port src/zen/kbs/shortcuts.rs binding_from_legacy (:229). Cell: zen_kbs_binding_from_legacy_raw_precedence -- the key/keycode legs pass through RAW -- the binding_from gates own the precedence. Witness: BL4 (contract).",
+    "facts": {},
+    "call": {
+        "key": "e",
+        "keycode": "k",
+        "modifiers": [],
+        "normalized": ""
+    },
+    "expected": {
+        "result": {
+            "keycode": "K"
+        },
+        "legs": [
+            "normalizeModifiers:"
+        ]
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_kbs_legacy_file_path_seam_verbatim",
+    "port": "zen_kbs_legacy_file_path",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:268-270 (Q1308 -- legacyFilePath). Rust port src/zen/kbs/shortcuts.rs legacy_file_path (:147). Cell: zen_kbs_legacy_file_path_seam_verbatim -- the result rides the seam answer VERBATIM (the host join domain). Witness: lfp (contract).",
+    "facts": {},
+    "call": {
+        "profile_dir": "/p",
+        "join_result": "WEIRD/answer"
+    },
+    "expected": {
+        "result": "WEIRD/answer",
+        "legs": [
+            "join:/p|zen-keyboard-shortcuts.json"
+        ]
+    }
+}

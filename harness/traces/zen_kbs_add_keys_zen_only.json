@@ -1,0 +1,60 @@
+{
+    "scenario": "zen_kbs_add_keys_zen_only",
+    "port": "zen_kbs_add_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:406-440 (Q1319 -- addKeys). Rust port src/zen/kbs/add_keys.rs add_keys (:28). Cell: zen_kbs_add_keys_zen_only -- a zen-only label passes through untouched. Witness: AK2 (contract).",
+    "facts": {},
+    "call": {
+        "keys": {
+            "B": [
+                {
+                    "id": "k3",
+                    "title": "T3"
+                }
+            ]
+        },
+        "zen_keys": {
+            "A": [
+                {
+                    "id": "k1",
+                    "title": "T1"
+                }
+            ]
+        }
+    },
+    "expected": {
+        "result": {
+            "zen_keys": {
+                "A": [
+                    {
+                        "id": "k1",
+                        "title": "T1"
+                    }
+                ]
+            },
+            "keys": {
+                "B": [
+                    {
+                        "id": "k3",
+                        "title": "T3"
+                    }
+                ]
+            },
+            "output": {
+                "A": [
+                    {
+                        "id": "k1",
+                        "title": "T1"
+                    }
+                ],
+                "B": [
+                    {
+                        "id": "k3",
+                        "title": "T3"
+                    }
+                ]
+            }
+        },
+        "legs": []
+    }
+}

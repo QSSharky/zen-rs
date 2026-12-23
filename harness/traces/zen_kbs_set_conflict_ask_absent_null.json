@@ -1,0 +1,18 @@
+{
+    "scenario": "zen_kbs_set_conflict_ask_absent_null",
+    "port": "zen_kbs_set_conflict",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:365-373 (Q1316 -- setConflict). Rust port src/zen/kbs/shortcuts.rs set_conflict (:359). Cell: zen_kbs_set_conflict_ask_absent_null -- the equality quark extends to the FALLBACK (the absent default IS ask). Witness: SC5 (contract).",
+    "facts": {},
+    "call": {
+        "id": "nope",
+        "value": "ask"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "conflictOf:nope",
+            "setZenConflict:nope|<null>"
+        ]
+    }
+}

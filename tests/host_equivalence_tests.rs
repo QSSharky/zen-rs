@@ -950,11 +950,25 @@ fn recorded_traces_all_match() {
     // The map-riding ports project SORTED (the HashMap-order quirk —
     // the split_view/search/sync precedent). Every scenario MATCHES
     // the pinned observable.
+    // INTEGRATION-164 slice 1: the ZenKeyboardShortcuts family x51 —
+    // the FOURTEEN DONE ports (normalizeModifiers + bindingFrom +
+    // bindingFromLegacy + bindingFromAttributes + sameBinding +
+    // defaultBindingOf + legacyFilePath + conflictsEnabled +
+    // getConflict + getDefaultConflict + setConflict +
+    // applyDefaultConflicts + addKeys + getShortcut). Same oracle
+    // pattern (no witness bins): the python REPLICA + the PROBE
+    // CONTRACTS (b182 BF/BL/CE/GS + b183 GC/SC/AD/T0 + b184 NM/SB +
+    // b186 D-series) — the generator pins the replica against the
+    // contract table (88 checks) and the emitted cells cross-check
+    // it (51 — the observables: result + leg order; the DELEGATE
+    // chains ride the structural sharing — the full-chain legs).
+    // NO determinism quirk (the BTreeMap/table are deterministic by
+    // construction). Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3777,
-        "the recorded slice covers three thousand seven hundred seventy-seven scenarios"
+        3828,
+        "the recorded slice covers three thousand eight hundred twenty-eight scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -977,7 +991,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3777; divergence 0; unsupported 0; total 3777"),
+        report.contains("summary: match 3828; divergence 0; unsupported 0; total 3828"),
         "the summary counts: {report}"
     );
     for spec in &specs {

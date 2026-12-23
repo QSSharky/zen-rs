@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_kbs_binding_from_legacy_absent_modifiers",
+    "port": "zen_kbs_binding_from_legacy",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:213-218 (Q1304 -- bindingFromLegacy). Rust port src/zen/kbs/shortcuts.rs binding_from_legacy (:229). Cell: zen_kbs_binding_from_legacy_absent_modifiers -- the ?? {} collapse: absent modifiers = the empty slice. Witness: BL2 (contract).",
+    "facts": {},
+    "call": {
+        "key": null,
+        "keycode": null,
+        "modifiers": null,
+        "normalized": ""
+    },
+    "expected": {
+        "result": {},
+        "legs": [
+            "normalizeModifiers:"
+        ]
+    }
+}

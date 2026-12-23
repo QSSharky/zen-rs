@@ -1,0 +1,26 @@
+{
+    "scenario": "zen_kbs_get_shortcut_verbatim",
+    "port": "zen_kbs_get_shortcut",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:507-509 (Q1321 -- getShortcut). Rust port src/zen/kbs/shortcuts.rs get_shortcut (:291). Cell: zen_kbs_get_shortcut_verbatim -- the TWO-HOP delegation; the id forwards VERBATIM; the answer passes through. Witness: GS1/GS4 (contract).",
+    "facts": {},
+    "call": {
+        "id": "key_find",
+        "key_data": {
+            "shortcut": "Ctrl+K",
+            "isCustomized": true,
+            "internal": false
+        }
+    },
+    "expected": {
+        "result": {
+            "shortcut": "Ctrl+K",
+            "isCustomized": true,
+            "internal": false
+        },
+        "legs": [
+            "customKeysFor",
+            "getKeyData:key_find"
+        ]
+    }
+}

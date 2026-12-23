@@ -1,0 +1,26 @@
+{
+    "scenario": "zen_kbs_get_shortcut_one_call",
+    "port": "zen_kbs_get_shortcut",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:507-509 (Q1321 -- getShortcut). Rust port src/zen/kbs/shortcuts.rs get_shortcut (:291). Cell: zen_kbs_get_shortcut_one_call -- exactly ONE call per hop (the carrier + the key-data read). Witness: GS3 (contract).",
+    "facts": {},
+    "call": {
+        "id": "key_close",
+        "key_data": {
+            "shortcut": null,
+            "isCustomized": false,
+            "internal": true
+        }
+    },
+    "expected": {
+        "result": {
+            "shortcut": null,
+            "isCustomized": false,
+            "internal": true
+        },
+        "legs": [
+            "customKeysFor",
+            "getKeyData:key_close"
+        ]
+    }
+}

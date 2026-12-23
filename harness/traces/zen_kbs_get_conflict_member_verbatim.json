@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_kbs_get_conflict_member_verbatim",
+    "port": "zen_kbs_get_conflict",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:350-355 (Q1314 -- getConflict). Rust port src/zen/kbs/shortcuts.rs get_conflict (:322). Cell: zen_kbs_get_conflict_member_verbatim -- the membership check runs BEFORE the table -- a stored member passes VERBATIM (no table leg). Witness: GC1 (contract).",
+    "facts": {},
+    "call": {
+        "id": "key_find",
+        "stored": "website"
+    },
+    "expected": {
+        "result": "website",
+        "legs": [
+            "getZenConflict:key_find"
+        ]
+    }
+}

@@ -1,0 +1,62 @@
+{
+    "scenario": "zen_kbs_add_keys_duplicate_ids_carrier",
+    "port": "zen_kbs_add_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:406-440 (Q1319 -- addKeys). Rust port src/zen/kbs/add_keys.rs add_keys (:28). Cell: zen_kbs_add_keys_duplicate_ids_carrier -- DUPLICATE ids: the Rust Vec extend keeps BOTH (the JS object spread would be last-wins -- the CARRIER divergence, recorded not fixed). Witness: AK4 (contract).",
+    "facts": {},
+    "call": {
+        "keys": {
+            "A": [
+                {
+                    "id": "k1",
+                    "title": "orig"
+                }
+            ]
+        },
+        "zen_keys": {
+            "A": [
+                {
+                    "id": "k1",
+                    "title": "zen"
+                }
+            ]
+        }
+    },
+    "expected": {
+        "result": {
+            "zen_keys": {
+                "A": [
+                    {
+                        "id": "k1",
+                        "title": "orig"
+                    },
+                    {
+                        "id": "k1",
+                        "title": "zen"
+                    }
+                ]
+            },
+            "keys": {
+                "A": [
+                    {
+                        "id": "k1",
+                        "title": "orig"
+                    }
+                ]
+            },
+            "output": {
+                "A": [
+                    {
+                        "id": "k1",
+                        "title": "orig"
+                    },
+                    {
+                        "id": "k1",
+                        "title": "zen"
+                    }
+                ]
+            }
+        },
+        "legs": []
+    }
+}

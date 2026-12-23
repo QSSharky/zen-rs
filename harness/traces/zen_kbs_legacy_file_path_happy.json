@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_kbs_legacy_file_path_happy",
+    "port": "zen_kbs_legacy_file_path",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:268-270 (Q1308 -- legacyFilePath). Rust port src/zen/kbs/shortcuts.rs legacy_file_path (:147). Cell: zen_kbs_legacy_file_path_happy -- PathUtils.join(profileDir, LEGACY_FILE) -- the LEGACY_FILE literal VERBATIM. Witness: lfp (contract).",
+    "facts": {},
+    "call": {
+        "profile_dir": "/profile/abc",
+        "join_result": "/profile/abc/zen-keyboard-shortcuts.json"
+    },
+    "expected": {
+        "result": "/profile/abc/zen-keyboard-shortcuts.json",
+        "legs": [
+            "join:/profile/abc|zen-keyboard-shortcuts.json"
+        ]
+    }
+}

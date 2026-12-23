@@ -1,0 +1,16 @@
+{
+    "scenario": "zen_kbs_get_default_conflict_website_id",
+    "port": "zen_kbs_get_default_conflict",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:361-363 (Q1315 -- getDefaultConflict). Rust port src/zen/kbs/shortcuts.rs get_default_conflict (:154). Cell: zen_kbs_get_default_conflict_website_id -- the table answers website for the first website id. Witness: T0d (contract).",
+    "facts": {},
+    "call": {
+        "id": "key_find"
+    },
+    "expected": {
+        "result": "website",
+        "legs": [
+            "conflictOf:key_find"
+        ]
+    }
+}

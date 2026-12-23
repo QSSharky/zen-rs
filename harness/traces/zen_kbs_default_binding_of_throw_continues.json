@@ -1,0 +1,33 @@
+{
+    "scenario": "zen_kbs_default_binding_of_throw_continues",
+    "port": "zen_kbs_default_binding_of",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:240-262 (Q1307 -- defaultBindingOf). Rust port src/zen/kbs/shortcuts.rs default_binding_of (:557). Cell: zen_kbs_default_binding_of_throw_continues -- a THROW travels to the console.error seam AS DATA (never rethrown) -- the binding CONTINUES with the original falsy values. Witness: D7 (contract).",
+    "facts": {},
+    "call": {
+        "attrs": {
+            "key": null,
+            "keycode": null,
+            "data-l10n-id": "zen-cks-bad",
+            "modifiers": "ctrl"
+        },
+        "format_attrs": [],
+        "format_error": "boom",
+        "normalized": "accel"
+    },
+    "expected": {
+        "result": {
+            "modifiers": "accel"
+        },
+        "legs": [
+            "getAttribute:key",
+            "getAttribute:keycode",
+            "getAttribute:data-l10n-id",
+            "formatMessages:zen-cks-bad",
+            "consoleError:Zen CKS: Could not resolve default key for|zen-cks-bad|boom",
+            "getAttribute:modifiers",
+            "bindingFrom:ctrl|<null>|<null>",
+            "normalizeModifiers:ctrl"
+        ]
+    }
+}

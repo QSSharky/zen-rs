@@ -1,0 +1,23 @@
+{
+    "scenario": "zen_kbs_binding_from_attributes_split_comma",
+    "port": "zen_kbs_binding_from_attributes",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:220-222 (Q1305 -- bindingFromAttributes). Rust port src/zen/kbs/shortcuts.rs binding_from_attributes (:131). Cell: zen_kbs_binding_from_attributes_split_comma -- the comma-split feeds the binding_from DELEGATE seam (the raw pair rides the leg). Witness: BF-chain (contract).",
+    "facts": {},
+    "call": {
+        "modifiers": "ctrl,alt",
+        "key": "k",
+        "keycode": null,
+        "normalized": "accel"
+    },
+    "expected": {
+        "result": {
+            "modifiers": "accel",
+            "key": "K"
+        },
+        "legs": [
+            "bindingFrom:ctrl,alt|k|<null>",
+            "normalizeModifiers:ctrl,alt"
+        ]
+    }
+}

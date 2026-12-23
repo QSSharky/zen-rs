@@ -1,0 +1,21 @@
+{
+    "scenario": "zen_kbs_binding_from_empty_keycode_falls_through",
+    "port": "zen_kbs_binding_from",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:199-212 (Q1303 -- bindingFrom). Rust port src/zen/kbs/shortcuts.rs binding_from (:181). Cell: zen_kbs_binding_from_empty_keycode_falls_through -- the \"\" keycode is FALSY -- falls through to the key leg. Witness: BF6 (contract).",
+    "facts": {},
+    "call": {
+        "modifier_names": [],
+        "key": "e",
+        "keycode": "",
+        "normalized": ""
+    },
+    "expected": {
+        "result": {
+            "key": "E"
+        },
+        "legs": [
+            "normalizeModifiers:"
+        ]
+    }
+}

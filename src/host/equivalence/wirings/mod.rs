@@ -46,6 +46,7 @@ mod zap_dissolve;
 mod zap_overlay;
 mod zen_drag_and_drop;
 mod zen_folder;
+mod zen_kbs;
 mod zen_live_folders;
 
 pub(super) use about::{
@@ -573,6 +574,14 @@ pub(super) use zen_folder::{
     wire_zen_folder_reset_button, wire_zen_folder_root_most_collapsed_folder,
     wire_zen_folder_set_pinned, wire_zen_folder_unload_all_active_tabs,
     wire_zen_folder_unload_all_tabs, wire_zen_folder_unpack_tabs,
+};
+
+pub(super) use zen_kbs::{
+    wire_zen_kbs_add_keys, wire_zen_kbs_apply_default_conflicts, wire_zen_kbs_binding_from,
+    wire_zen_kbs_binding_from_attributes, wire_zen_kbs_binding_from_legacy,
+    wire_zen_kbs_conflicts_enabled, wire_zen_kbs_default_binding_of, wire_zen_kbs_get_conflict,
+    wire_zen_kbs_get_default_conflict, wire_zen_kbs_get_shortcut, wire_zen_kbs_legacy_file_path,
+    wire_zen_kbs_normalize_modifiers, wire_zen_kbs_same_binding, wire_zen_kbs_set_conflict,
 };
 
 pub(super) use zen_live_folders::{

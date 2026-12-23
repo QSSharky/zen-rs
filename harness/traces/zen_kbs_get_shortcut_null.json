@@ -1,0 +1,18 @@
+{
+    "scenario": "zen_kbs_get_shortcut_null",
+    "port": "zen_kbs_get_shortcut",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:507-509 (Q1321 -- getShortcut). Rust port src/zen/kbs/shortcuts.rs get_shortcut (:291). Cell: zen_kbs_get_shortcut_null -- the null answer contract (the unbound id). Witness: GS2 (contract).",
+    "facts": {},
+    "call": {
+        "id": "nope",
+        "key_data": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "customKeysFor",
+            "getKeyData:nope"
+        ]
+    }
+}

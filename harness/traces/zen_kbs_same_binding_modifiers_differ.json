@@ -1,0 +1,20 @@
+{
+    "scenario": "zen_kbs_same_binding_modifiers_differ",
+    "port": "zen_kbs_same_binding",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:224-232 (Q1306 -- sameBinding). Rust port src/zen/kbs/shortcuts.rs same_binding (:509). Cell: zen_kbs_same_binding_modifiers_differ -- the modifiers leg decides first (the JS && short-circuit -- the legs are pure). Witness: SB2 (contract).",
+    "facts": {},
+    "call": {
+        "a": {
+            "modifiers": "accel"
+        },
+        "b": {
+            "modifiers": "meta"
+        },
+        "platform": "linux"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

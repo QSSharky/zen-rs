@@ -1,0 +1,24 @@
+{
+    "scenario": "zen_kbs_same_binding_identical",
+    "port": "zen_kbs_same_binding",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:224-232 (Q1306 -- sameBinding). Rust port src/zen/kbs/shortcuts.rs same_binding (:509). Cell: zen_kbs_same_binding_identical -- the three-way AND on identical bindings. Witness: SB1 (contract).",
+    "facts": {},
+    "call": {
+        "a": {
+            "modifiers": "accel",
+            "key": "K",
+            "keycode": null
+        },
+        "b": {
+            "modifiers": "accel",
+            "key": "K",
+            "keycode": null
+        },
+        "platform": "linux"
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

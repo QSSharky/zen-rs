@@ -1,0 +1,25 @@
+{
+    "scenario": "zen_kbs_binding_from_uppercase",
+    "port": "zen_kbs_binding_from",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:199-212 (Q1303 -- bindingFrom). Rust port src/zen/kbs/shortcuts.rs binding_from (:181). Cell: zen_kbs_binding_from_uppercase -- the key leg upper-cases (ASCII-identical to JS toUpperCase). Witness: BF9 (contract).",
+    "facts": {},
+    "call": {
+        "modifier_names": [
+            "alt",
+            "shift"
+        ],
+        "key": "k",
+        "keycode": null,
+        "normalized": "alt,shift"
+    },
+    "expected": {
+        "result": {
+            "modifiers": "alt,shift",
+            "key": "K"
+        },
+        "legs": [
+            "normalizeModifiers:alt,shift"
+        ]
+    }
+}

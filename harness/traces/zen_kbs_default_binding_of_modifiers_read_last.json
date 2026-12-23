@@ -1,0 +1,38 @@
+{
+    "scenario": "zen_kbs_default_binding_of_modifiers_read_last",
+    "port": "zen_kbs_default_binding_of",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:240-262 (Q1307 -- defaultBindingOf). Rust port src/zen/kbs/shortcuts.rs default_binding_of (:557). Cell: zen_kbs_default_binding_of_modifiers_read_last -- modifiers is read LAST (the return line -- after the l10n leg). Witness: D9 (contract).",
+    "facts": {},
+    "call": {
+        "attrs": {
+            "key": null,
+            "keycode": null,
+            "data-l10n-id": "zen-cks-full",
+            "modifiers": "alt,shift"
+        },
+        "format_attrs": [
+            [
+                "key",
+                "z"
+            ]
+        ],
+        "format_error": null,
+        "normalized": "alt,shift"
+    },
+    "expected": {
+        "result": {
+            "modifiers": "alt,shift",
+            "key": "Z"
+        },
+        "legs": [
+            "getAttribute:key",
+            "getAttribute:keycode",
+            "getAttribute:data-l10n-id",
+            "formatMessages:zen-cks-full",
+            "getAttribute:modifiers",
+            "bindingFrom:alt,shift|z|<null>",
+            "normalizeModifiers:alt,shift"
+        ]
+    }
+}

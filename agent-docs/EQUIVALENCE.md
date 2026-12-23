@@ -8459,6 +8459,93 @@ onActionButtonClick — отсутствующий атрибут
 b162). Wire-side фиксов НЕ потребовалось — порты
 поведенчески совпали с оракулом с первого прогона.
 
+## Срез 137 (INTEGRATION-164): ZenKeyboardShortcuts.sys.mjs,
+слайс 1 «kbs семья» (ЧЕТЫРНАДЦАТЬ портов —
+normalizeModifiers Q1302 / bindingFrom Q1303 /
+bindingFromLegacy Q1304 / bindingFromAttributes Q1305 /
+sameBinding Q1306 / defaultBindingOf Q1307 /
+legacyFilePath Q1308 / conflictsEnabled Q1313 /
+getConflict Q1314 / getDefaultConflict Q1315 /
+setConflict Q1316 / applyDefaultConflicts Q1317 /
+addKeys Q1319 / getShortcut Q1321 — ядро src/zen/kbs/:
+shortcuts.rs тринадцать портов (:131/:147/:154/:181/
+:229/:264/:291/:322/:359/:401/:442/:509/:557) +
+add_keys.rs один порт (:28); JS 643 строки (:162-189,
+:199-212, :213-218, :220-222, :224-232, :240-262,
+:268-270, :339-344, :350-355, :361-363, :365-373,
+:380-387, :406-440, :507-509); 51 ячейка трасс).
+ПЕРВАЯ wire-семья модуля — wire-файл wirings/zen_kbs.rs
+(667 строк). DONE-тир семьи ЗАКРЫТ — 14/14 (остаток
+13 NS-строк — слой 5, отдельная цель). Witness-бинов
+НЕТ (прецедент b156/b157/b160/b161/b162/b163): оракул —
+python-реплика JS-семантики, а также probe-контракты,
+транскрибированные из doc-комментариев портов (b182
+BF/BL/CE/GS-серии + b183 GC/SC/AD-серии + T0 + b184
+NM/SB-серии + b186 D-серии); генератор пинит реплику
+против контрактной таблицы (88 проверок — все пины ok);
+emitted-ячейки кросс-чекают реплику против наблюдаемых
+— результата и последовательности ног (51; TOTAL 139
+проверок). Кодировка: wire зовёт НАСТОЯЩИЕ порты через
+seam-колбэки, пишущие ноги в порядке вызова порта
+(B223+ паттерн); DELEGATE-цепи несут структурную
+общность (B178/B182/B183/B184 прецеденты):
+bindingFromAttributes и defaultBindingOf принимают
+binding_from-шов — wire-seam closure пишет delegate-ногу
+и зовёт НАСТОЯЩИЙ binding_from со своим normalize-
+closure, ноги фиксируют ПОЛНУЮ цепь; table-lookup порты
+(getConflict/getDefaultConflict/setConflict) кормят
+conflict_of-шов из port-owned таблицы
+CONFLICT_DEFAULT_BY_ID (B181 KEPT-table прецедент —
+таблица есть DATA порта, НЕ шов). ДЕТЕРМИНИЗМ-КВИРКОВ
+НЕТ: normalize_modifiers сортирует+дедуплицирует внутри
+(JS Set-порядок не наблюдаем — sorted-unique значения
+идентичны); BTreeMap key-категорий SORTED by
+construction; таблица конфликтов — фиксированный массив
+(порядок вставки = порядок таблицы: 17 zen id ПЕРВЫЕ,
+затем 27 website). Квирки (записаны, НЕ починены):
+normalize — platform EXACT == (регистр/trim неважны к
+значению), meta на win DROPPED, unknown DROPPED,
+trim+lower, sort+dedup, ALWAYS-STRING («» нет хитов);
+binding_from — non-empty keycode ПОГЛОЩАЕТ key (else-
+if), «»-гейты на keycode И key, uppercase ASCII-
+идентичен; binding_from_legacy — filter по truthiness
+сохраняет insertion order, ?? {} → пустой срез,
+key/keycode RAW; same_binding — null ≡ «» коалесинг,
+&& short-circuit (чистые — не наблюдаемо), platform
+ОДИН снимок; default_binding_of — гейт BOTH-falsy (null
+И «»; пробел TRUTHY), l10n truthy, LAST-WINS, unknown
+ignored, throw → console.error-as-data (НЕ rethrow) +
+продолжение с исходными falsy, modifiers ЧИТАЕТСЯ
+ПОСЛЕДНИМ, formatMessages SYNC-seam; legacy_file_path —
+результат = ответ шва VERBATIM; conflicts_enabled —
+dotted pref key VERBATIM (точки, не подчёркивания),
+default true; get_conflict — membership ПЕРЕД таблицей,
+stored-member VERBATIM даже при absent id, иначе
+fallback → ask; set_conflict — гейт THROWS точным
+шаблоном «Unknown shortcut conflict choice: <value>»,
+set НЕ зовётся на throw-пути, equal-to-default →
+хранится NULL; apply_default_conflicts — missing
+element SILENTLY skipped (?.), атрибут DASHES «zen-
+website-conflict-default», порядок таблицы (17 zen
+ПЕРВЫЕ, 27 website), multi-use seams; add_keys
+duplicate-id — JS spread { ...a, ...b } last-wins vs
+Rust Vec extend ОБА элемента — carrier-дивергенция
+ЗАПИСАНА НЕ починена (ячейка ak_duplicate_ids_carrier
+пинит Rust-поведение); не-duplicate сценарии
+JS-faithful. Инциденты: (1) первая версия build_pins —
+паттерн [1:] возвращал кортеж (result, legs) вместо
+legs-списка — секция пинов переписана (хелпер
+with_legs) ДО первого прогона; (2) legs-аргумент в 9
+прямых пинах (TypeError — реплика вызвана без legs);
+(3) delegate-вызов в rep_binding_from_legacy (TypeError
+— rep_binding_from вместо rep_binding_from_core);
+(4) ?? {}-колллапс modifiers None — краш пина BL2;
+(5) presence-folded форма expected — 7 пинов (BL4 + шесть
+D-пинов; encode_binding роняет None-поля). ВСЕ инциденты —
+генератор-сторона, ДО харнес-прогона. Wire-side фиксов
+НЕ потребовалось — cargo check/clippy чисты с первой
+попытки, харнес 2/2 (3828/3828) с первого прогона.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -11966,6 +12053,57 @@ b162). Wire-side фиксов НЕ потребовалось — порты
 | zen_folder_unpack_tabs_split_view_maps | zen_folder_unpack_tabs | hand-fixture | match |
 | zen_folder_unpack_tabs_start_dropped | zen_folder_unpack_tabs | hand-fixture | match |
 | zen_folder_unpack_tabs_typeerror_prefix | zen_folder_unpack_tabs | hand-fixture | match |
+| zen_kbs_add_keys_duplicate_ids_carrier | zen_kbs_add_keys | hand-fixture | match |
+| zen_kbs_add_keys_empty | zen_kbs_add_keys | hand-fixture | match |
+| zen_kbs_add_keys_keys_only | zen_kbs_add_keys | hand-fixture | match |
+| zen_kbs_add_keys_merge | zen_kbs_add_keys | hand-fixture | match |
+| zen_kbs_add_keys_zen_only | zen_kbs_add_keys | hand-fixture | match |
+| zen_kbs_apply_default_conflicts_all_present | zen_kbs_apply_default_conflicts | hand-fixture | match |
+| zen_kbs_apply_default_conflicts_attribute_dashes | zen_kbs_apply_default_conflicts | hand-fixture | match |
+| zen_kbs_apply_default_conflicts_missing_skipped | zen_kbs_apply_default_conflicts | hand-fixture | match |
+| zen_kbs_binding_from_all_absent | zen_kbs_binding_from | hand-fixture | match |
+| zen_kbs_binding_from_attributes_empty_string | zen_kbs_binding_from_attributes | hand-fixture | match |
+| zen_kbs_binding_from_attributes_null_modifiers | zen_kbs_binding_from_attributes | hand-fixture | match |
+| zen_kbs_binding_from_attributes_split_comma | zen_kbs_binding_from_attributes | hand-fixture | match |
+| zen_kbs_binding_from_empty_keycode_falls_through | zen_kbs_binding_from | hand-fixture | match |
+| zen_kbs_binding_from_keycode_swallows_key | zen_kbs_binding_from | hand-fixture | match |
+| zen_kbs_binding_from_legacy_absent_modifiers | zen_kbs_binding_from_legacy | hand-fixture | match |
+| zen_kbs_binding_from_legacy_filter_truthiness | zen_kbs_binding_from_legacy | hand-fixture | match |
+| zen_kbs_binding_from_legacy_raw_precedence | zen_kbs_binding_from_legacy | hand-fixture | match |
+| zen_kbs_binding_from_uppercase | zen_kbs_binding_from | hand-fixture | match |
+| zen_kbs_conflicts_enabled_false | zen_kbs_conflicts_enabled | hand-fixture | match |
+| zen_kbs_conflicts_enabled_true | zen_kbs_conflicts_enabled | hand-fixture | match |
+| zen_kbs_default_binding_of_key_present_gate | zen_kbs_default_binding_of | hand-fixture | match |
+| zen_kbs_default_binding_of_last_wins | zen_kbs_default_binding_of | hand-fixture | match |
+| zen_kbs_default_binding_of_modifiers_read_last | zen_kbs_default_binding_of | hand-fixture | match |
+| zen_kbs_default_binding_of_space_truthy | zen_kbs_default_binding_of | hand-fixture | match |
+| zen_kbs_default_binding_of_throw_continues | zen_kbs_default_binding_of | hand-fixture | match |
+| zen_kbs_get_conflict_member_verbatim | zen_kbs_get_conflict | hand-fixture | match |
+| zen_kbs_get_conflict_null_absent_ask | zen_kbs_get_conflict | hand-fixture | match |
+| zen_kbs_get_conflict_stored_zen_absent | zen_kbs_get_conflict | hand-fixture | match |
+| zen_kbs_get_conflict_unknown_fallback | zen_kbs_get_conflict | hand-fixture | match |
+| zen_kbs_get_default_conflict_absent_ask | zen_kbs_get_default_conflict | hand-fixture | match |
+| zen_kbs_get_default_conflict_website_id | zen_kbs_get_default_conflict | hand-fixture | match |
+| zen_kbs_get_default_conflict_zen_id | zen_kbs_get_default_conflict | hand-fixture | match |
+| zen_kbs_get_shortcut_null | zen_kbs_get_shortcut | hand-fixture | match |
+| zen_kbs_get_shortcut_one_call | zen_kbs_get_shortcut | hand-fixture | match |
+| zen_kbs_get_shortcut_verbatim | zen_kbs_get_shortcut | hand-fixture | match |
+| zen_kbs_legacy_file_path_happy | zen_kbs_legacy_file_path | hand-fixture | match |
+| zen_kbs_legacy_file_path_seam_verbatim | zen_kbs_legacy_file_path | hand-fixture | match |
+| zen_kbs_normalize_modifiers_linux_fold | zen_kbs_normalize_modifiers | hand-fixture | match |
+| zen_kbs_normalize_modifiers_mac_ctrl | zen_kbs_normalize_modifiers | hand-fixture | match |
+| zen_kbs_normalize_modifiers_meta_linux | zen_kbs_normalize_modifiers | hand-fixture | match |
+| zen_kbs_normalize_modifiers_meta_mac | zen_kbs_normalize_modifiers | hand-fixture | match |
+| zen_kbs_normalize_modifiers_meta_win_drop | zen_kbs_normalize_modifiers | hand-fixture | match |
+| zen_kbs_normalize_modifiers_trim_sort_dedup | zen_kbs_normalize_modifiers | hand-fixture | match |
+| zen_kbs_normalize_modifiers_unknown_empty | zen_kbs_normalize_modifiers | hand-fixture | match |
+| zen_kbs_same_binding_identical | zen_kbs_same_binding | hand-fixture | match |
+| zen_kbs_same_binding_modifiers_differ | zen_kbs_same_binding | hand-fixture | match |
+| zen_kbs_same_binding_null_empty_key | zen_kbs_same_binding | hand-fixture | match |
+| zen_kbs_set_conflict_ask_absent_null | zen_kbs_set_conflict | hand-fixture | match |
+| zen_kbs_set_conflict_equal_default_null | zen_kbs_set_conflict | hand-fixture | match |
+| zen_kbs_set_conflict_unknown_throw | zen_kbs_set_conflict | hand-fixture | match |
+| zen_kbs_set_conflict_valid_set | zen_kbs_set_conflict | hand-fixture | match |
 | zen_library_active_section_hit | zen_library_active_section | hand-fixture | match |
 | zen_library_active_section_miss | zen_library_active_section | hand-fixture | match |
 | zen_library_active_tab_downloads | zen_library_active_tab | hand-fixture | match |
@@ -12239,4 +12377,4 @@ b162). Wire-side фиксов НЕ потребовалось — порты
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3777; divergence 0; unsupported 0; total 3777
+summary: match 3828; divergence 0; unsupported 0; total 3828

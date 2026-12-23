@@ -1,0 +1,34 @@
+{
+    "scenario": "zen_kbs_binding_from_legacy_filter_truthiness",
+    "port": "zen_kbs_binding_from_legacy",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:213-218 (Q1304 -- bindingFromLegacy). Rust port src/zen/kbs/shortcuts.rs binding_from_legacy (:229). Cell: zen_kbs_binding_from_legacy_filter_truthiness -- the filter keeps the ACTIVE pairs PRESERVING the insertion order. Witness: BL3 (contract).",
+    "facts": {},
+    "call": {
+        "key": null,
+        "keycode": null,
+        "modifiers": [
+            [
+                "ctrl",
+                true
+            ],
+            [
+                "shift",
+                false
+            ],
+            [
+                "alt",
+                true
+            ]
+        ],
+        "normalized": "accel"
+    },
+    "expected": {
+        "result": {
+            "modifiers": "accel"
+        },
+        "legs": [
+            "normalizeModifiers:ctrl,alt"
+        ]
+    }
+}

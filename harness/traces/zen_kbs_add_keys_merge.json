@@ -1,0 +1,98 @@
+{
+    "scenario": "zen_kbs_add_keys_merge",
+    "port": "zen_kbs_add_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:406-440 (Q1319 -- addKeys). Rust port src/zen/kbs/add_keys.rs add_keys (:28). Cell: zen_kbs_add_keys_merge -- the merge: the existing entries FIRST, then the zen entries (the Rust Vec extend); the remaining labels flow to the output. Witness: AK1 (contract).",
+    "facts": {},
+    "call": {
+        "keys": {
+            "A": [
+                {
+                    "id": "k1",
+                    "title": "T1"
+                }
+            ],
+            "B": [
+                {
+                    "id": "k3",
+                    "title": "T3"
+                }
+            ]
+        },
+        "zen_keys": {
+            "A": [
+                {
+                    "id": "k2",
+                    "title": "T2"
+                }
+            ],
+            "C": [
+                {
+                    "id": "k4",
+                    "title": "T4"
+                }
+            ]
+        }
+    },
+    "expected": {
+        "result": {
+            "zen_keys": {
+                "A": [
+                    {
+                        "id": "k1",
+                        "title": "T1"
+                    },
+                    {
+                        "id": "k2",
+                        "title": "T2"
+                    }
+                ],
+                "C": [
+                    {
+                        "id": "k4",
+                        "title": "T4"
+                    }
+                ]
+            },
+            "keys": {
+                "A": [
+                    {
+                        "id": "k1",
+                        "title": "T1"
+                    }
+                ],
+                "B": [
+                    {
+                        "id": "k3",
+                        "title": "T3"
+                    }
+                ]
+            },
+            "output": {
+                "A": [
+                    {
+                        "id": "k1",
+                        "title": "T1"
+                    },
+                    {
+                        "id": "k2",
+                        "title": "T2"
+                    }
+                ],
+                "B": [
+                    {
+                        "id": "k3",
+                        "title": "T3"
+                    }
+                ],
+                "C": [
+                    {
+                        "id": "k4",
+                        "title": "T4"
+                    }
+                ]
+            }
+        },
+        "legs": []
+    }
+}

@@ -1,0 +1,24 @@
+{
+    "scenario": "zen_kbs_binding_from_keycode_swallows_key",
+    "port": "zen_kbs_binding_from",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:199-212 (Q1303 -- bindingFrom). Rust port src/zen/kbs/shortcuts.rs binding_from (:181). Cell: zen_kbs_binding_from_keycode_swallows_key -- a NON-EMPTY keycode SWALLOWS the key (the JS else-if); both upper-cased. Witness: BF2 (contract).",
+    "facts": {},
+    "call": {
+        "modifier_names": [
+            "ctrl"
+        ],
+        "key": "e",
+        "keycode": "k",
+        "normalized": "accel"
+    },
+    "expected": {
+        "result": {
+            "modifiers": "accel",
+            "keycode": "K"
+        },
+        "legs": [
+            "normalizeModifiers:ctrl"
+        ]
+    }
+}

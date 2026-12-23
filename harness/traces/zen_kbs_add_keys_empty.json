@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_kbs_add_keys_empty",
+    "port": "zen_kbs_add_keys",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:406-440 (Q1319 -- addKeys). Rust port src/zen/kbs/add_keys.rs add_keys (:28). Cell: zen_kbs_add_keys_empty -- the empty inputs -> the empty triple. Witness: AK5 (contract).",
+    "facts": {},
+    "call": {
+        "keys": {},
+        "zen_keys": {}
+    },
+    "expected": {
+        "result": {
+            "zen_keys": {},
+            "keys": {},
+            "output": {}
+        },
+        "legs": []
+    }
+}

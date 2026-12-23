@@ -1,0 +1,16 @@
+{
+    "scenario": "zen_kbs_conflicts_enabled_true",
+    "port": "zen_kbs_conflicts_enabled",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:src/zen/kbs/ZenKeyboardShortcuts.sys.mjs:339-344 (Q1313 -- conflictsEnabled). Rust port src/zen/kbs/shortcuts.rs conflicts_enabled (:264). Cell: zen_kbs_conflicts_enabled_true -- ONE hop getBoolPref -- the DOTTED key VERBATIM + the DEFAULT true. Witness: CE1 (contract).",
+    "facts": {},
+    "call": {
+        "pref_answer": true
+    },
+    "expected": {
+        "result": true,
+        "legs": [
+            "getBoolPref:zen.keyboard.shortcuts.override-page-shortcuts|true"
+        ]
+    }
+}
