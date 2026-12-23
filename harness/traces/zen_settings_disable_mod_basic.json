@@ -1,0 +1,18 @@
+{
+    "scenario": "zen_settings_disable_mod_basic",
+    "port": "zen_settings_disable_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:173-177 (Q0010 -- disableMod). Rust port src/zen/mods/marketplace.rs disable_mod (:30). Cell: zen_settings_disable_mod_basic -- the disable handle, then the composed member _triggerBuildUpdateWithoutRebuild (flag-true + update). Witness: DM1 (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "zen-theme-x"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "disable:zen-theme-x",
+            "flag_true",
+            "update"
+        ]
+    }
+}

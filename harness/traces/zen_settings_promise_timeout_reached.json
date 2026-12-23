@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_settings_promise_timeout_reached",
+    "port": "zen_settings_promise",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:206-221 (Q0013 -- Promise). Rust port src/zen/mods/marketplace.rs promise (:1129). Cell: zen_settings_promise_timeout_reached -- the 60000 ms timeout -- resolve(null) (the abort warn), nothing to clear. Witness: PR2 (contract).",
+    "facts": {},
+    "call": {
+        "event": "TimeoutReached"
+    },
+    "expected": {
+        "result": {
+            "resolution": "ResolveNullAbort",
+            "timeout_cleared": false
+        },
+        "legs": []
+    }
+}

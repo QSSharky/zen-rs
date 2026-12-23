@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_settings_promise_cancelled",
+    "port": "zen_settings_promise",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:206-221 (Q0013 -- Promise). Rust port src/zen/mods/marketplace.rs promise (:1129). Cell: zen_settings_promise_cancelled -- the cancel event -- the timeout cleared but NEVER resolved (the pending quirk :223-226). Witness: PR3 (contract).",
+    "facts": {},
+    "call": {
+        "event": "Cancelled"
+    },
+    "expected": {
+        "result": {
+            "resolution": "PendingForever",
+            "timeout_cleared": true
+        },
+        "legs": []
+    }
+}

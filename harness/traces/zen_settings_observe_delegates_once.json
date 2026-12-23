@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_settings_observe_delegates_once",
+    "port": "zen_settings_observe",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:144-146 (Q0005 -- observe). Rust port src/zen/mods/marketplace.rs observe (:13). Cell: zen_settings_observe_delegates_once -- the single zero-argument delegation to _buildModsList (Q0015 host-side target); unit result. Witness: OBS1 (contract).",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": null,
+        "legs": [
+            "build_mods_list"
+        ]
+    }
+}

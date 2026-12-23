@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_settings_remove_mod_verbatim_id",
+    "port": "zen_settings_remove_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:167-171 (Q0009 -- removeMod). Rust port src/zen/mods/marketplace.rs remove_mod (:19). Cell: zen_settings_remove_mod_verbatim_id -- the id reaches the remove handle VERBATIM (no trimming, no wrapping). Witness: RM2 (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "  spaced-id  "
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "remove:  spaced-id  ",
+            "update"
+        ]
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_settings_init_import_export_import_only",
+    "port": "zen_settings_init_import_export",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:96-107 (Q0003 -- _initImportExport). Rust port src/zen/mods/marketplace.rs init_import_export (:96). Cell: zen_settings_init_import_export_import_only -- the absent export button -- BOTH lookups still happen, only the import listener registers. Witness: IIE2 (contract).",
+    "facts": {},
+    "call": {
+        "import_button": "import-button",
+        "export_button": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get:zenThemeMarketplaceImport",
+            "get:zenThemeMarketplaceExport",
+            "listen_import:import-button:click"
+        ]
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "scenario": "zen_settings_disable_mod_verbatim_id",
+    "port": "zen_settings_disable_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:173-177 (Q0010 -- disableMod). Rust port src/zen/mods/marketplace.rs disable_mod (:30). Cell: zen_settings_disable_mod_verbatim_id -- the literal-true flag pin + the verbatim id. Witness: DM1 (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "  spaced-id  "
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "disable:  spaced-id  ",
+            "flag_true",
+            "update"
+        ]
+    }
+}

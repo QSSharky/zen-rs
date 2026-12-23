@@ -1,0 +1,22 @@
+{
+    "scenario": "zen_settings_init_disable_all_disabled",
+    "port": "zen_settings_init_disable_all",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:109-142 (Q0004 -- _initDisableAll). Rust port src/zen/mods/marketplace.rs init_disable_all (:202). Cell: zen_settings_init_disable_all_disabled -- the disabled flow -- the tail guard writes display none (:137-139). Witness: IDA2 (contract).",
+    "facts": {},
+    "call": {
+        "are_mods_disabled": true
+    },
+    "expected": {
+        "result": "toggle-token",
+        "legs": [
+            "get_pref:zen.themes.disable-all:false",
+            "create:moz-toggle",
+            "class:toggle-token:zenThemeMarketplaceItemPreferenceToggle zenThemeMarketplaceDisableAllToggle",
+            "pressed:toggle-token:false",
+            "l10n:toggle-token:zen-theme-disable-all-disabled",
+            "listen_toggle:toggle-token",
+            "mods_display:none"
+        ]
+    }
+}

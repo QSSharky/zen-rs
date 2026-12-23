@@ -8635,6 +8635,88 @@ Boolean-truthiness mirror (is_some()). Инциденты: (1) CELLS
 фиксов НЕ потребовалось — cargo check/clippy чисты с первой
 попытки, харнес 2/2 (3879/3879) с первого прогона.
 
+## Срез 139 (INTEGRATION-166): zen-settings.js,
+слайс 1 «marketplace семья» (ЧЕТЫРНАДЦАТЬ pub free-function
+портов — observe Q0005 / removeMod Q0009 / disableMod Q0010 /
+enableMod Q0011 / checkForUpdateClick Q0002 /
+_checkForThemeUpdates Q0006 / modsList Q0007 / _initImportExport
+Q0003 / _importThemes Q0012 / _initDisableAll Q0004 /
+_exportThemes Q0014 / init Q0001 / _buildModsList Q0015 /
+Promise Q0013 — ядро src/zen/mods/marketplace.rs (:13/:19/:30/
+:42/:54/:68/:79/:96/:116/:202/:256/:313/:472/:1129); JS 728
+строк (:12-94, :47-53, :96-107, :109-142, :144-146, :148-153,
+:155-160, :167-171, :173-177, :179-183, :185-257, :206-221,
+:259-306, :308-713); 43 ячейка трасс. Q0008
+_triggerBuildUpdateWithoutRebuild (settings/mods_update.rs:9,
+JS :162-165) — остаток слайса 2 (порт потребляется ВНУТРИ
+disable/enable marketplace-портов :37/:49 —
+trigger_build_update_without_rebuild); DONE-тир семьи 15.
+НОВАЯ wire-семья — wire-файл wirings/zen_settings.rs (1358
+строк). Witness-бинов для ячеек НЕТ (прецедент b156/b157/
+b160-b165): оракул — python-реплика JS-семантики +
+probe-контракты, транскрибированные из reference_*-моделей
+14 port-phase witness-бинов (tests/zen_mods_*_tests.rs — они
+И ЕСТЬ контрактная таблица); генератор пинит реплику против
+контрактной таблицы (32 проверки — все пины ok); emitted-
+ячейки подтверждают реплику по наблюдаемым — результату
+и порядку ног (43; TOTAL 75 проверок). Кодировка:
+wire вызывает НАСТОЯЩИЕ порты через seam-колбэки; ноги пишутся
+в порядке вызова порта (B223+ паттерн); listener-регистрации
+отбрасывают свои колбэки (init_disable_all toggle-listener —
+исключение: слот Rc<RefCell<Option>>, fired из call-фактов
+fire/pressed — witness-bin fire path); швы, НЕ срабатывающие
+в записанных сценариях, пишут «unexpected:»-маркер (stray hit
+→ лишняя нога → harness failure); build_mods_list element-
+counter ОБЩИЙ для трёх creator-швов (create / xul /
+fragment — последовательность e-токенов); query_selector
+возвращает «q:{sel}»-токен; facts:{} ПУСТОЙ (b162
+call-riding конвенция). ДЕТЕРМИНИЗМ-КВИРКОВ НЕТ. Квирки
+(записаны, НЕ починены): _importThemes — сброс боксов
+REVERSED (SUCCESS первым, потом ERROR); TimeoutReached/
+Cancelled abort ДО input.remove() (утечка input — early-
+return квирк :234-236; cancel-листенер чистит таймер, но
+НИКОГДА не resolve — pending-квирк :223-226); import timeout
+60000 мс (IMPORT_TIMEOUT_MS VERBATIM); _exportThemes — guard
+result==returnOK||returnReplace AND file truthiness; catch →
+error + бокс; indent 2 VERBATIM; default_string «zen-mods-
+export» / default_extension «json» / append_filter «JSON
+Files»+«*.json» VERBATIM; init — combined falsy guard (:18-20)
++ latch guard (:22-24) + awaited build Err stops the sequence
+(:45); _buildModsList — dnrb guard сбрасывает флаг в false
+(:313-316); sanitize ИНЛАЙН (name.replace(' ',"-") —
+witness-bin модель, отдельной ноги НЕТ); sort-компаратор без
+ноги (один mod — 0 вызовов); warn invalid option type
+(boolean) + unknown pref type (slider) VERBATIM; checkbox
+getBoolPref (default ?? false) + host-ответ; string pref
+debounce(500) DEBOUNCE_DELAY_MS VERBATIM; dotted property →
+dash-sanitized id; toggle listener 400 мс
+(TOGGLE_REENABLE_TIMEOUT_MS — в ячейках НЕ fired).
+Метрики: трассы 3879 -> 3922 (+43); cp 122.11% -> 122.86%
+(rust 3242 -> 3262, +20: 14 wires + 6 helper-имён); occ
+3849 -> 3875 (+26: 14 wires + 12 хелперов); mine 3353 ->
+3373 (+20 — wire-имена уникальны, хелпер-имена
+дедуплицируются: f_str/f_opt_str/f_str_raw/f_bool/f_opt_bool/
+new_legs); реестр 1073 -> 1087 named-арм (+14); run_spec
+1424 -> 1438 строк (+14); очередь md5 112e1768 -> 2715dd3a
+(audit-регенерация — tool-managed); DONE 1469 / NS 1364
+инвариантны. Инциденты: (1) генератор-сторона, ДО харнес-
+прогона — синтаксическая ошибка invalid-option ячейки
+(пропущена закрывающая скобка prefs-списка) + name_label
+токен e17 → e16 (warn-путь НЕ инкрементит counter — бин
+:836-838 контракт); пины result-портов (ML/IDA/ET)
+возвращали только результат, НЕ кортеж (result, legs) —
+добавлен rl()-хелпер; checkbox/string-ячейки унаследовали
+нумерацию dropdown (e18/e19-e21 → e11/e12-e13 — counter
+per-run); _skeleton_legs markup — configure/homepage-кнопки
+вычисляются из мода (MOD_BETA fragment). Всё поймано
+пин-кросс-чеками генератора ДО эмиссии файлов (43 трассы,
+pure-ASCII гард); (2) wire-сторона — 4 варнинга (dead_code
+f_u64 — удалён; type_complexity listener_slot — ToggleSlot
+алиас; 2 x doc_lazy_continuation — строка с ведущим «+» в
+доке переформулирована) — структурные фиксы, гейты чисты с
+первого прогона после фиксов; харнес 2/2 (3922/3922) с
+первого прогона.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -12362,6 +12444,49 @@ Boolean-truthiness mirror (is_some()). Инциденты: (1) CELLS
 | zen_mods_update_mods_truthy_arm | zen_mods_update_mods | hand-fixture | match |
 | zen_mods_update_mods_zero_handle | zen_mods_update_mods | hand-fixture | match |
 | zen_mods_update_pref_constant | zen_mods_update_pref | hand-fixture | match |
+| zen_settings_build_mods_list_disabled_mod | zen_settings_build_mods_list | hand-fixture | match |
+| zen_settings_build_mods_list_full_skeleton | zen_settings_build_mods_list | hand-fixture | match |
+| zen_settings_build_mods_list_guard_do_not_rebuild | zen_settings_build_mods_list | hand-fixture | match |
+| zen_settings_build_mods_list_guard_get_mods_err | zen_settings_build_mods_list | hand-fixture | match |
+| zen_settings_build_mods_list_guard_mods_list_missing | zen_settings_build_mods_list | hand-fixture | match |
+| zen_settings_build_mods_list_invalid_option_type | zen_settings_build_mods_list | hand-fixture | match |
+| zen_settings_build_mods_list_unknown_pref_type | zen_settings_build_mods_list | hand-fixture | match |
+| zen_settings_build_mods_list_with_checkbox_pref | zen_settings_build_mods_list | hand-fixture | match |
+| zen_settings_build_mods_list_with_dropdown_pref | zen_settings_build_mods_list | hand-fixture | match |
+| zen_settings_build_mods_list_with_string_pref | zen_settings_build_mods_list | hand-fixture | match |
+| zen_settings_check_for_theme_updates_basic | zen_settings_check_for_theme_updates | hand-fixture | match |
+| zen_settings_check_for_theme_updates_verbatim_event | zen_settings_check_for_theme_updates | hand-fixture | match |
+| zen_settings_check_for_update_click_guard_false | zen_settings_check_for_update_click | hand-fixture | match |
+| zen_settings_check_for_update_click_guard_true | zen_settings_check_for_update_click | hand-fixture | match |
+| zen_settings_disable_mod_basic | zen_settings_disable_mod | hand-fixture | match |
+| zen_settings_disable_mod_verbatim_id | zen_settings_disable_mod | hand-fixture | match |
+| zen_settings_enable_mod_basic | zen_settings_enable_mod | hand-fixture | match |
+| zen_settings_enable_mod_verbatim_id | zen_settings_enable_mod | hand-fixture | match |
+| zen_settings_export_themes_guard_short_circuit | zen_settings_export_themes | hand-fixture | match |
+| zen_settings_export_themes_happy | zen_settings_export_themes | hand-fixture | match |
+| zen_settings_export_themes_write_err | zen_settings_export_themes | hand-fixture | match |
+| zen_settings_import_themes_cancel_abort | zen_settings_import_themes | hand-fixture | match |
+| zen_settings_import_themes_file_selected_err | zen_settings_import_themes | hand-fixture | match |
+| zen_settings_import_themes_file_selected_ok | zen_settings_import_themes | hand-fixture | match |
+| zen_settings_import_themes_timeout_abort | zen_settings_import_themes | hand-fixture | match |
+| zen_settings_init_build_err_stops | zen_settings_init | hand-fixture | match |
+| zen_settings_init_disable_all_disabled | zen_settings_init_disable_all | hand-fixture | match |
+| zen_settings_init_disable_all_listener_fire | zen_settings_init_disable_all | hand-fixture | match |
+| zen_settings_init_disable_all_not_disabled | zen_settings_init_disable_all | hand-fixture | match |
+| zen_settings_init_full_skeleton | zen_settings_init | hand-fixture | match |
+| zen_settings_init_guard_check_missing | zen_settings_init | hand-fixture | match |
+| zen_settings_init_guard_latch | zen_settings_init | hand-fixture | match |
+| zen_settings_init_import_export_both | zen_settings_init_import_export | hand-fixture | match |
+| zen_settings_init_import_export_import_only | zen_settings_init_import_export | hand-fixture | match |
+| zen_settings_mods_list_cache_hit | zen_settings_mods_list | hand-fixture | match |
+| zen_settings_mods_list_miss_found | zen_settings_mods_list | hand-fixture | match |
+| zen_settings_mods_list_miss_not_found | zen_settings_mods_list | hand-fixture | match |
+| zen_settings_observe_delegates_once | zen_settings_observe | hand-fixture | match |
+| zen_settings_promise_cancelled | zen_settings_promise | hand-fixture | match |
+| zen_settings_promise_file_selected | zen_settings_promise | hand-fixture | match |
+| zen_settings_promise_timeout_reached | zen_settings_promise | hand-fixture | match |
+| zen_settings_remove_mod_basic | zen_settings_remove_mod | hand-fixture | match |
+| zen_settings_remove_mod_verbatim_id | zen_settings_remove_mod | hand-fixture | match |
 | zap_dissolve_animated_position_float | zap_dissolve_animated_position | hand-fixture | match |
 | zap_dissolve_animated_position_mid | zap_dissolve_animated_position | hand-fixture | match |
 | zap_dissolve_animated_position_t0 | zap_dissolve_animated_position | hand-fixture | match |
@@ -12517,4 +12642,4 @@ Boolean-truthiness mirror (is_some()). Инциденты: (1) CELLS
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3879; divergence 0; unsupported 0; total 3879
+summary: match 3922; divergence 0; unsupported 0; total 3922

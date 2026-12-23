@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_settings_check_for_theme_updates_basic",
+    "port": "zen_settings_check_for_theme_updates",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:148-153 (Q0006 -- _checkForThemeUpdates). Rust port src/zen/mods/marketplace.rs check_for_theme_updates (:68). Cell: zen_settings_check_for_theme_updates_basic -- the disabled-write carrying the literal true, THEN the dispatch of the verbatim event name. Witness: CTU1 (contract).",
+    "facts": {},
+    "call": {
+        "event": "click-event"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "disable:click-event:true",
+            "dispatch:ZenCheckForModUpdates"
+        ]
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_settings_check_for_update_click_guard_false",
+    "port": "zen_settings_check_for_update_click",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:47-53 (Q0002 -- checkForUpdateClick). Rust port src/zen/mods/marketplace.rs check_for_update_click (:54). Cell: zen_settings_check_for_update_click_guard_false -- guard-false: NOTHING at all -- no preventDefault either. Witness: CUC2 (contract).",
+    "facts": {},
+    "call": {
+        "target_is_check_updates": false,
+        "event": "click-event"
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

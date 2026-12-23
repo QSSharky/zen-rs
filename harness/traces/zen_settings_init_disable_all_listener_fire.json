@@ -1,0 +1,26 @@
+{
+    "scenario": "zen_settings_init_disable_all_listener_fire",
+    "port": "zen_settings_init_disable_all",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:109-142 (Q0004 -- _initDisableAll). Rust port src/zen/mods/marketplace.rs init_disable_all (:202). Cell: zen_settings_init_disable_all_listener_fire -- the toggle listener fired pressed=true -- the display ternary (empty), the setBoolPref negation (false), the l10n mirror. Witness: IDA3 (contract).",
+    "facts": {},
+    "call": {
+        "are_mods_disabled": false,
+        "fire": true,
+        "pressed": true
+    },
+    "expected": {
+        "result": "toggle-token",
+        "legs": [
+            "get_pref:zen.themes.disable-all:false",
+            "create:moz-toggle",
+            "class:toggle-token:zenThemeMarketplaceItemPreferenceToggle zenThemeMarketplaceDisableAllToggle",
+            "pressed:toggle-token:true",
+            "l10n:toggle-token:zen-theme-disable-all-enabled",
+            "listen_toggle:toggle-token",
+            "mods_display:",
+            "set_pref:zen.themes.disable-all:false",
+            "l10n:toggle-token:zen-theme-disable-all-enabled"
+        ]
+    }
+}

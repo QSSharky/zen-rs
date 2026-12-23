@@ -566,6 +566,12 @@ use wirings::{
     wire_zen_mods_handle_disable_mods, wire_zen_mods_is_mod_installed,
     wire_zen_mods_mods_data_file, wire_zen_mods_mods_root_path, wire_zen_mods_sanitize_mod_name,
     wire_zen_mods_style_sheet_path, wire_zen_mods_update_mods, wire_zen_mods_update_pref,
+    wire_zen_settings_build_mods_list, wire_zen_settings_check_for_theme_updates,
+    wire_zen_settings_check_for_update_click, wire_zen_settings_disable_mod,
+    wire_zen_settings_enable_mod, wire_zen_settings_export_themes, wire_zen_settings_import_themes,
+    wire_zen_settings_init, wire_zen_settings_init_disable_all,
+    wire_zen_settings_init_import_export, wire_zen_settings_mods_list, wire_zen_settings_observe,
+    wire_zen_settings_promise, wire_zen_settings_remove_mod,
 };
 
 /// Run ONE spec through the wiring registry (the port field keys
@@ -1559,6 +1565,20 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "zen_mods_disable_mod" => wire_zen_mods_disable_mod(spec),
         "zen_mods_update_mods" => wire_zen_mods_update_mods(spec),
         "zen_mods_is_mod_installed" => wire_zen_mods_is_mod_installed(spec),
+        "zen_settings_observe" => wire_zen_settings_observe(spec),
+        "zen_settings_remove_mod" => wire_zen_settings_remove_mod(spec),
+        "zen_settings_disable_mod" => wire_zen_settings_disable_mod(spec),
+        "zen_settings_enable_mod" => wire_zen_settings_enable_mod(spec),
+        "zen_settings_check_for_update_click" => wire_zen_settings_check_for_update_click(spec),
+        "zen_settings_check_for_theme_updates" => wire_zen_settings_check_for_theme_updates(spec),
+        "zen_settings_mods_list" => wire_zen_settings_mods_list(spec),
+        "zen_settings_init_import_export" => wire_zen_settings_init_import_export(spec),
+        "zen_settings_import_themes" => wire_zen_settings_import_themes(spec),
+        "zen_settings_init_disable_all" => wire_zen_settings_init_disable_all(spec),
+        "zen_settings_export_themes" => wire_zen_settings_export_themes(spec),
+        "zen_settings_init" => wire_zen_settings_init(spec),
+        "zen_settings_build_mods_list" => wire_zen_settings_build_mods_list(spec),
+        "zen_settings_promise" => wire_zen_settings_promise(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

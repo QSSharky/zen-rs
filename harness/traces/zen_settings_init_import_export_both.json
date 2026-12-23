@@ -1,0 +1,20 @@
+{
+    "scenario": "zen_settings_init_import_export_both",
+    "port": "zen_settings_init_import_export",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:96-107 (Q0003 -- _initImportExport). Rust port src/zen/mods/marketplace.rs init_import_export (:96). Cell: zen_settings_init_import_export_both -- BOTH lookups first (import id, then export id), then each truthy button registers the click listener -- import before export. Witness: IIE1 (contract).",
+    "facts": {},
+    "call": {
+        "import_button": "import-button",
+        "export_button": "export-button"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get:zenThemeMarketplaceImport",
+            "get:zenThemeMarketplaceExport",
+            "listen_import:import-button:click",
+            "listen_export:export-button:click"
+        ]
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "scenario": "zen_settings_export_themes_happy",
+    "port": "zen_settings_export_themes",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:259-306 (Q0014 -- _exportThemes). Rust port src/zen/mods/marketplace.rs export_themes (:256). Cell: zen_settings_export_themes_happy -- the happy path -- the guard passes (result == returnOK), the file present, writeUTF8, the success box shown. Witness: ET1 (contract).",
+    "facts": {},
+    "call": {
+        "error_box": "error-box",
+        "success_box": "success-box",
+        "picker_token": "file-picker",
+        "file": "chosen-path",
+        "result": "ok",
+        "fail_step": "None",
+        "mods_json": "{mods}"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get:zenThemeMarketplaceExportFailure",
+            "get:zenThemeMarketplaceExportSuccess",
+            "hidden:success-box:true",
+            "hidden:error-box:true",
+            "get_mods_json:2",
+            "create_picker:@mozilla.org/filepicker;1",
+            "init_picker:file-picker:Export Zen Mods",
+            "default_string:file-picker:zen-mods-export",
+            "default_extension:file-picker:json",
+            "append_filter:file-picker:JSON Files:*.json",
+            "append_filters:file-picker",
+            "open_picker:file-picker",
+            "picker_file:file-picker",
+            "write_utf8:file-picker:chosen-path:{mods}",
+            "hidden:success-box:false"
+        ]
+    }
+}

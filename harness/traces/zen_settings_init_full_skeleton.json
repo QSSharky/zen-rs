@@ -1,0 +1,32 @@
+{
+    "scenario": "zen_settings_init_full_skeleton",
+    "port": "zen_settings_init",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:12-94 (Q0001 -- init). Rust port src/zen/mods/marketplace.rs init (:313). Cell: zen_settings_init_full_skeleton -- the full skeleton -- both lookups, the bootstrap, the toggle build+append, initImportExport, the latch, the observer + unload-once, the awaited build Ok, the click registration, the finished listener, the unload cleanup. Witness: IN1 (contract).",
+    "facts": {},
+    "call": {
+        "check": "check-button",
+        "header": "header-token",
+        "latch": false,
+        "gzen_missing": true,
+        "build_err": false
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get:zenThemeMarketplaceCheckForUpdates",
+            "get:zenMarketplaceHeader",
+            "bootstrap",
+            "build_toggle",
+            "append:header-token:toggle-token",
+            "init_import_export",
+            "latch:true",
+            "add_observer",
+            "unload:unload:true",
+            "build_mods_list",
+            "click_register:check-button:click",
+            "doc_listen:ZenModsMarketplace:CheckForUpdatesFinished",
+            "unload:unload:false"
+        ]
+    }
+}

@@ -1,0 +1,32 @@
+{
+    "scenario": "zen_settings_import_themes_timeout_abort",
+    "port": "zen_settings_import_themes",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:185-257 (Q0012 -- _importThemes). Rust port src/zen/mods/marketplace.rs import_themes (:116). Cell: zen_settings_import_themes_timeout_abort -- the recorded early-return quirk (:234-236) -- a null resolution returns BEFORE the trailing input.remove(); the input leaks; the log ends at the click. Witness: IT3 (contract).",
+    "facts": {},
+    "call": {
+        "error_box": "error-box",
+        "success_box": null,
+        "input_token": "file-input",
+        "event": "TimeoutReached",
+        "outcome": "Ok"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get:zenThemeMarketplaceImportFailure",
+            "get:zenThemeMarketplaceImportSuccess",
+            "hidden:error-box:true",
+            "create:input",
+            "type:file-input:file",
+            "accept:file-input:.json",
+            "display:file-input:none",
+            "attr:file-input:moz-accept:.json",
+            "attr:file-input:accept:.json",
+            "listen:change:file-input",
+            "arm_timeout:60000",
+            "listen:cancel:file-input",
+            "click:file-input"
+        ]
+    }
+}

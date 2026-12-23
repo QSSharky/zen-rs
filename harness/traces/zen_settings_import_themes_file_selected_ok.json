@@ -1,0 +1,35 @@
+{
+    "scenario": "zen_settings_import_themes_file_selected_ok",
+    "port": "zen_settings_import_themes",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:185-257 (Q0012 -- _importThemes). Rust port src/zen/mods/marketplace.rs import_themes (:116). Cell: zen_settings_import_themes_file_selected_ok -- the FileSelected happy path -- boxes reset (SUCCESS first, then ERROR -- reversed), the input + five configs, the executor wiring, the click, the import body Ok, the input removed. Witness: IT1 (contract).",
+    "facts": {},
+    "call": {
+        "error_box": "error-box",
+        "success_box": "success-box",
+        "input_token": "file-input",
+        "event": "FileSelected",
+        "outcome": "Ok"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get:zenThemeMarketplaceImportFailure",
+            "get:zenThemeMarketplaceImportSuccess",
+            "hidden:success-box:true",
+            "hidden:error-box:true",
+            "create:input",
+            "type:file-input:file",
+            "accept:file-input:.json",
+            "display:file-input:none",
+            "attr:file-input:moz-accept:.json",
+            "attr:file-input:accept:.json",
+            "listen:change:file-input",
+            "arm_timeout:60000",
+            "listen:cancel:file-input",
+            "click:file-input",
+            "run_import",
+            "remove:file-input"
+        ]
+    }
+}

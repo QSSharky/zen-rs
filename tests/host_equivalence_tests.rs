@@ -977,11 +977,26 @@ fn recorded_traces_all_match() {
     // observables: result + leg order). getModFolder Q2023 is the
     // PRIVATE scaffold (host-side argument) — RECORDED, not wired.
     // Every scenario MATCHES the pinned observable.
+    // INTEGRATION-166 slice 1: the zen-settings marketplace family
+    // x43 — the FOURTEEN pub free-function ports (observe +
+    // removeMod + disableMod + enableMod + checkForUpdateClick +
+    // _checkForThemeUpdates + modsList + _initImportExport +
+    // _importThemes + _initDisableAll + _exportThemes + init +
+    // _buildModsList + Promise). Same oracle pattern (no witness
+    // bins): the python REPLICA + the PROBE CONTRACTS (the 14
+    // port-phase zen_mods_*_tests.rs reference_* models — they ARE
+    // the contract table) — the generator pins the replica against
+    // the contract table (32 checks) and the emitted cells
+    // cross-check it (43 — the observables: result + leg order).
+    // Q0008 _triggerBuildUpdateWithoutRebuild (settings/mods_update.rs:9)
+    // is the slice-2 remainder — consumed INSIDE the disable/enable
+    // ports, NOT separately wired. Every scenario MATCHES the
+    // pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3879,
-        "the recorded slice covers three thousand eight hundred seventy-nine scenarios"
+        3922,
+        "the recorded slice covers three thousand nine hundred twenty-two scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1004,7 +1019,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3879; divergence 0; unsupported 0; total 3879"),
+        report.contains("summary: match 3922; divergence 0; unsupported 0; total 3922"),
         "the summary counts: {report}"
     );
     for spec in &specs {

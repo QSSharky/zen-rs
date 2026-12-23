@@ -49,6 +49,7 @@ mod zen_folder;
 mod zen_kbs;
 mod zen_live_folders;
 mod zen_mods;
+mod zen_settings;
 
 pub(super) use about::{
     wire_about_add_event_listener, wire_about_arch, wire_about_build_date, wire_about_build_info,
@@ -590,6 +591,14 @@ pub(super) use zen_mods::{
     wire_zen_mods_handle_disable_mods, wire_zen_mods_is_mod_installed,
     wire_zen_mods_mods_data_file, wire_zen_mods_mods_root_path, wire_zen_mods_sanitize_mod_name,
     wire_zen_mods_style_sheet_path, wire_zen_mods_update_mods, wire_zen_mods_update_pref,
+};
+pub(super) use zen_settings::{
+    wire_zen_settings_build_mods_list, wire_zen_settings_check_for_theme_updates,
+    wire_zen_settings_check_for_update_click, wire_zen_settings_disable_mod,
+    wire_zen_settings_enable_mod, wire_zen_settings_export_themes, wire_zen_settings_import_themes,
+    wire_zen_settings_init, wire_zen_settings_init_disable_all,
+    wire_zen_settings_init_import_export, wire_zen_settings_mods_list, wire_zen_settings_observe,
+    wire_zen_settings_promise, wire_zen_settings_remove_mod,
 };
 
 pub(super) use zen_live_folders::{

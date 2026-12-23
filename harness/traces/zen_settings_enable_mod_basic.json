@@ -1,0 +1,18 @@
+{
+    "scenario": "zen_settings_enable_mod_basic",
+    "port": "zen_settings_enable_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:179-183 (Q0011 -- enableMod). Rust port src/zen/mods/marketplace.rs enable_mod (:42). Cell: zen_settings_enable_mod_basic -- the EXACT MIRROR of disable -- the same three-leg shape. Witness: EM1 (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "zen-theme-x"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "enable:zen-theme-x",
+            "flag_true",
+            "update"
+        ]
+    }
+}

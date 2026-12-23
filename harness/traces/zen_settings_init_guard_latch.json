@@ -1,0 +1,21 @@
+{
+    "scenario": "zen_settings_init_guard_latch",
+    "port": "zen_settings_init",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:12-94 (Q0001 -- init). Rust port src/zen/mods/marketplace.rs init (:313). Cell: zen_settings_init_guard_latch -- the latch guard (:22-24) -- __hasInitializedEvents already true returns after the two lookups. Witness: IN3 (contract).",
+    "facts": {},
+    "call": {
+        "check": "check-button",
+        "header": "header-token",
+        "latch": true,
+        "gzen_missing": false,
+        "build_err": false
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get:zenThemeMarketplaceCheckForUpdates",
+            "get:zenMarketplaceHeader"
+        ]
+    }
+}

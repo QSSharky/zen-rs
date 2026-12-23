@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_settings_mods_list_miss_not_found",
+    "port": "zen_settings_mods_list",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:155-160 (Q0007 -- modsList). Rust port src/zen/mods/marketplace.rs mods_list (:79). Cell: zen_settings_mods_list_miss_not_found -- the miss with an absent element -- the cache writes NONE and returns null. Witness: ML3 (contract).",
+    "facts": {},
+    "call": {
+        "cached": null,
+        "found": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "read:miss",
+            "get:zenThemeMarketplaceList",
+            "write:none"
+        ]
+    }
+}

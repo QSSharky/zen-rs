@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 3849 rewritten-rust occurrences (3353 unique names, superset of `compare_progress.py` `Rust=3242).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 3875 rewritten-rust occurrences (3373 unique names, superset of `compare_progress.py` `Rust=3262).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -2956,15 +2956,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | actions | actions | rewritten-rust/src/host/dom_facts.rs | 711 | 3 | actions |
 | clear | clear | rewritten-rust/src/host/dom_facts.rs | 716 | 3 | clear |
 | push_action | push_action | rewritten-rust/src/host/dom_facts.rs | 720 | 3 | - |
-| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 574 | 1424 | - |
-| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 2002 | 16 | - |
-| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 2022 | 11 | - |
-| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 2040 | 15 | - |
-| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 2057 | 3 | - |
-| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 2062 | 12 | - |
-| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 2076 | 13 | - |
-| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 2091 | 10 | - |
-| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 2103 | 8 | - |
+| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 580 | 1438 | - |
+| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 2022 | 16 | - |
+| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 2042 | 11 | - |
+| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 2060 | 15 | - |
+| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 2077 | 3 | - |
+| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 2082 | 12 | - |
+| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 2096 | 13 | - |
+| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 2111 | 10 | - |
+| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 2123 | 8 | - |
 | format_report | format_report | rewritten-rust/src/host/equivalence/report.rs | 20 | 37 | - |
 | f_str | f_str | rewritten-rust/src/host/equivalence/wirings/about.rs | 245 | 6 | - |
 | f_bool | f_bool | rewritten-rust/src/host/equivalence/wirings/about.rs | 252 | 5 | - |
@@ -3552,15 +3552,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | wire_migration_utils_of_profile | wire_migration_utils_of_profile | rewritten-rust/src/host/equivalence/wirings/migration_utils.rs | 766 | 10 | - |
 | wire_migration_utils_bookmark_children_to_items | wire_migration_utils_bookmark_children_to_items | rewritten-rust/src/host/equivalence/wirings/migration_utils.rs | 783 | 17 | - |
 | wire_migration_utils_flatten_tabs | wire_migration_utils_flatten_tabs | rewritten-rust/src/host/equivalence/wirings/migration_utils.rs | 808 | 11 | - |
-| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 635 | 7 | - |
-| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 646 | 7 | - |
-| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 657 | 7 | - |
-| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 668 | 7 | - |
-| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 682 | 7 | - |
-| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 696 | 8 | - |
-| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 708 | 6 | - |
-| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 725 | 7 | - |
-| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 735 | 3 | - |
+| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 644 | 7 | - |
+| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 655 | 7 | - |
+| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 666 | 7 | - |
+| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 677 | 7 | - |
+| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 691 | 7 | - |
+| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 705 | 8 | - |
+| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 717 | 6 | - |
+| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 734 | 7 | - |
+| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 744 | 3 | - |
 | f_str | f_str | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 58 | 6 | - |
 | f_u64 | f_u64 | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 65 | 5 | - |
 | f_bool | f_bool | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 71 | 5 | - |
@@ -4453,6 +4453,32 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | wire_zen_mods_disable_mod | wire_zen_mods_disable_mod | rewritten-rust/src/host/equivalence/wirings/zen_mods.rs | 313 | 38 | - |
 | wire_zen_mods_update_mods | wire_zen_mods_update_mods | rewritten-rust/src/host/equivalence/wirings/zen_mods.rs | 356 | 30 | - |
 | wire_zen_mods_is_mod_installed | wire_zen_mods_is_mod_installed | rewritten-rust/src/host/equivalence/wirings/zen_mods.rs | 391 | 28 | - |
+| f_str | f_str | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 55 | 6 | - |
+| f_opt_str | f_opt_str | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 62 | 6 | - |
+| f_str_raw | f_str_raw | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 69 | 5 | - |
+| f_bool | f_bool | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 75 | 5 | - |
+| f_opt_bool | f_opt_bool | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 83 | 3 | - |
+| rb | rb | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 88 | 7 | - |
+| f_event | f_event | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 98 | 8 | - |
+| f_mods | f_mods | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 110 | 24 | - |
+| f_prefs | f_prefs | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 138 | 35 | - |
+| new_legs | new_legs | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 182 | 3 | - |
+| fail_step_err | fail_step_err | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 189 | 7 | - |
+| wire_zen_settings_observe | wire_zen_settings_observe | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 204 | 12 | - |
+| wire_zen_settings_remove_mod | wire_zen_settings_remove_mod | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 220 | 20 | - |
+| wire_zen_settings_disable_mod | wire_zen_settings_disable_mod | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 245 | 24 | - |
+| wire_zen_settings_enable_mod | wire_zen_settings_enable_mod | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 272 | 24 | - |
+| wire_zen_settings_check_for_update_click | wire_zen_settings_check_for_update_click | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 301 | 22 | - |
+| wire_zen_settings_check_for_theme_updates | wire_zen_settings_check_for_theme_updates | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 329 | 23 | - |
+| wire_zen_settings_mods_list | wire_zen_settings_mods_list | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 360 | 45 | - |
+| wire_zen_settings_init_import_export | wire_zen_settings_init_import_export | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 409 | 39 | - |
+| wire_zen_settings_import_themes | wire_zen_settings_import_themes | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 459 | 110 | - |
+| wire_zen_settings_init_disable_all | wire_zen_settings_init_disable_all | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 578 | 67 | - |
+| wire_zen_settings_export_themes | wire_zen_settings_export_themes | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 657 | 141 | - |
+| wire_zen_settings_init | wire_zen_settings_init | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 807 | 162 | - |
+| wire_zen_settings_promise | wire_zen_settings_promise | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 977 | 18 | - |
+| mark | mark | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 999 | 3 | - |
+| wire_zen_settings_build_mods_list | wire_zen_settings_build_mods_list | rewritten-rust/src/host/equivalence/wirings/zen_settings.rs | 1014 | 345 | - |
 | new | new | rewritten-rust/src/host/geometry_facts.rs | 92 | 3 | - |
 | record_bounding_rect | record_bounding_rect | rewritten-rust/src/host/geometry_facts.rs | 99 | 4 | - |
 | record_bounds_height | record_bounds_height | rewritten-rust/src/host/geometry_facts.rs | 113 | 3 | - |

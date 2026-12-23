@@ -1,0 +1,33 @@
+{
+    "scenario": "zen_settings_build_mods_list_guard_get_mods_err",
+    "port": "zen_settings_build_mods_list",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:308-713 (Q0015 -- _buildModsList). Rust port src/zen/mods/marketplace.rs build_mods_list (:472). Cell: zen_settings_build_mods_list_guard_get_mods_err -- the getMods Err -- the sequence stops after the get_mods leg (:318). Witness: BM3 (contract).",
+    "facts": {},
+    "call": {
+        "mods_list_token": "mods-list",
+        "do_not_rebuild": false,
+        "mods": [
+            {
+                "name": "Alpha",
+                "version": "1.0.0",
+                "enabled": null,
+                "id": "mod-a",
+                "description": "The alpha theme",
+                "homepage": null,
+                "has_preferences": false
+            }
+        ],
+        "prefs": [],
+        "mods_err": true,
+        "prefs_err": false,
+        "bool_pref": false
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_mods_list",
+            "get_mods"
+        ]
+    }
+}

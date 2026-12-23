@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_settings_check_for_theme_updates_verbatim_event",
+    "port": "zen_settings_check_for_theme_updates",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:148-153 (Q0006 -- _checkForThemeUpdates). Rust port src/zen/mods/marketplace.rs check_for_theme_updates (:68). Cell: zen_settings_check_for_theme_updates_verbatim_event -- the event token rides the disable handle VERBATIM; the dispatched name is PORT-OWNED. Witness: CTU1 (contract).",
+    "facts": {},
+    "call": {
+        "event": "  spaced-event  "
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "disable:  spaced-event  :true",
+            "dispatch:ZenCheckForModUpdates"
+        ]
+    }
+}

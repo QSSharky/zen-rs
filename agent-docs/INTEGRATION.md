@@ -11442,17 +11442,99 @@ js_origin — нормализованы в ASCII-кавычки ДО эмисс
 wire-семья ZenMods — DONE-тир ЗАКРЫТ 14/14 (слайс 1;
 остаток 26 NS-строк — слой 5).
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-166: zen-settings.js
-слайс 1 «marketplace семья» — ЧЕТЫРНАДЦАТЬ DONE-портов
-gZenMarketplaceManager (observe / removeMod / disableMod /
-enableMod / checkForUpdateClick / checkForThemeUpdates /
-modsList / initImportExport / importThemes / initDisableAll /
-exportThemes / init / buildModsList / Promise; ядро
-src/zen/mods/marketplace.rs четырнадцать портов (:13/:19/
-:30/:42/:54/:68/:79/:96/:116/:202/:256/:313/:472/:1129);
-JS 728 строк; DONE-тир семьи 15 — остаток Q0008
-_triggerBuildUpdateWithoutRebuild (settings/mods_update.rs:9)
-— слайс 2; NS-остаток 0 строк).
+(батч INTEGRATION-166; слайс 1 «marketplace семья» —
+zen-settings.js от 2026-12-24): слайс 1 — ЧЕТЫРНАДЦАТЬ pub
+free-function портов gZenMarketplaceManager. НОВАЯ wire-семья
+— файл wirings/zen_settings.rs (1358 строк: 14 wire-функций +
+локальные fact-read хелперы (f_str/f_opt_str/f_str_raw/
+f_bool/f_opt_bool/rb/f_event/f_mods/f_prefs/new_legs/
+fail_step_err/mark/ToggleSlot)). DONE-тир семьи 15 —
+остаток Q0008 _triggerBuildUpdateWithoutRebuild
+(settings/mods_update.rs:9; JS :162-165) — слайс 2 (порт
+потребляется ВНУТРИ disable/enable marketplace-портов
+:37/:49); NS-остаток семьи 0 строк.
+
+ЧЕТЫРНАДЦАТЬ портов (observe Q0005 / removeMod Q0009 /
+disableMod Q0010 / enableMod Q0011 / checkForUpdateClick
+Q0002 / _checkForThemeUpdates Q0006 / modsList Q0007 /
+_initImportExport Q0003 / _importThemes Q0012 /
+_initDisableAll Q0004 / _exportThemes Q0014 / init Q0001 /
+_buildModsList Q0015 / Promise Q0013 — ядро
+src/zen/mods/marketplace.rs (:13/:19/:30/:42/:54/:68/:79/
+:96/:116/:202/:256/:313/:472/:1129); JS 728 строк; 43 ячейки
+трасс. Witness-бинов НЕТ — серия прецедентов b156/b157/
+b160-b165: оракул — python-реплика JS-семантики и
+probe-контракты, транскрибированные из reference_*-моделей
+14 port-phase witness-бинов (tests/zen_mods_*_tests.rs).
+Генератор пинит реплику против контрактной таблицы (32
+проверки — все пины ok); emitted-ячейки кросс-чекают
+реплику против наблюдаемых — результата и последовательности
+ног (43; TOTAL 75 проверок).
+
+Кодировка: wire вызывает НАСТОЯЩИЕ порты seam-колбэками;
+ноги записываются в порядке вызова порта (B223+ паттерн);
+listener-регистрации отбрасывают свои колбэки (init_disable_all
+toggle-listener — исключение: слот, fired из call-фактов
+fire/pressed — witness-bin fire path); несрабатывающие швы
+пишут «unexpected:»-маркер; build_mods_list element-counter
+ОБЩИЙ для трёх creator-швов (create/xul/fragment — e-
+токены); query_selector возвращает «q:{sel}»-токен.
+facts:{} пустой (b162 call-riding конвенция).
+
+Квирки (записаны, НЕ починены): _importThemes — сброс
+боксов REVERSED (SUCCESS первым, потом ERROR);
+TimeoutReached/Cancelled abort ДО input.remove() (утечка
+input — early-return квирк :234-236; cancel чистит таймер,
+но НИКОГДА не resolve — pending-квирк :223-226); timeout
+60000 мс VERBATIM; _exportThemes — guard result==returnOK||
+returnReplace AND file truthiness, catch → error + бокс;
+indent 2 / default_string «zen-mods-export» / default_
+extension «json» / append_filter «JSON Files»+«*.json»
+VERBATIM; init — combined falsy guard (:18-20) + latch guard
+(:22-24) + awaited build Err stops (:45); _buildModsList —
+dnrb guard сбрасывает флаг (:313-316); sanitize ИНЛАЙН (без
+отдельной ноги); sort-компаратор без ноги; warn invalid
+option type + unknown pref type VERBATIM; checkbox
+getBoolPref default ?? false; string debounce(500)
+VERBATIM; dotted property → dash id; toggle 400 мс (НЕ
+fired в ячейках).
+
+Wire — НОВЫЙ семейный файл wirings/zen_settings.rs (1358
+строк); 14 арм в dispatch; run_spec 1424 -> 1438 строк;
+реестр 1073 -> 1087 named-арм; очередь md5 112e1768 ->
+2715dd3a (audit-регенерация — tool-managed); occ 3849 ->
+3875 (+26: 14 wires + 12 хелперов); mine 3353 -> 3373 (+20
+— wire-имена уникальны, хелпер-имена дедуплицируются);
+cp-имена 3242 -> 3262; cp 122.11% -> 122.86%; трассы
+3879 -> 3922; DONE 1469 / NS 1364 инвариантны.
+
+Инциденты: (1) генератор-сторона, ДО харнес-прогона —
+синтаксическая ошибка invalid-option ячейки (пропущена
+закрывающая скобка prefs-списка) + name_label токен e17 →
+e16 (warn-путь НЕ инкрементит counter — бин :836-838
+контракт); пины result-портов (ML/IDA/ET) возвращали
+только результат, НЕ кортеж (result, legs) — добавлен
+rl()-хелпер; checkbox/string-ячейки унаследовали нумерацию
+dropdown (counter per-run); _skeleton_legs markup —
+configure/homepage-кнопки из мода. Всё поймано пин-кросс-
+чеками ДО эмиссии (43 трассы, pure-ASCII гард); (2)
+wire-сторона — 4 варнинга (dead_code f_u64; type_complexity
+listener_slot → ToggleSlot алиас; 2 x doc_lazy_continuation)
+— структурные фиксы; харнес прошёл 2/2 (3922/3922)
+с первого прогона.
+
+Слайс подведён — ЧЕТЫРНАДЦАТЬ портов в ячейках; новая
+wire-семья zen_settings — DONE-тир 15, остаток Q0008
+(слайс 2); NS-остаток семьи 0 строк.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-167: zen-settings.js
+слайс 2 — Q0008 _triggerBuildUpdateWithoutRebuild
+(settings/mods_update.rs:9; JS :162-165; 4 строки, easy) —
+ЗАКРЫТИЕ DONE-тира семьи 15/15: порт потребляется ВНУТРИ
+disable/enable marketplace-портов (:37/:49) — wire-слой +
+ячейки записывают пару flag-true + update (прецедент
+wire-семьи zen_settings_*; fire path toggle-listener —
+прецедент init_disable_all); NS-остаток семьи 0 строк.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

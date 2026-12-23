@@ -1,0 +1,28 @@
+{
+    "scenario": "zen_settings_init_build_err_stops",
+    "port": "zen_settings_init",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:12-94 (Q0001 -- init). Rust port src/zen/mods/marketplace.rs init (:313). Cell: zen_settings_init_build_err_stops -- the awaited build Err (:45) stops the sequence -- NO click registration, NO finished listener, NO unload cleanup. Witness: IN1 (contract).",
+    "facts": {},
+    "call": {
+        "check": "check-button",
+        "header": "header-token",
+        "latch": false,
+        "gzen_missing": false,
+        "build_err": true
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get:zenThemeMarketplaceCheckForUpdates",
+            "get:zenMarketplaceHeader",
+            "build_toggle",
+            "append:header-token:toggle-token",
+            "init_import_export",
+            "latch:true",
+            "add_observer",
+            "unload:unload:true",
+            "build_mods_list"
+        ]
+    }
+}

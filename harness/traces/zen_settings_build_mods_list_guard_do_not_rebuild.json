@@ -1,0 +1,33 @@
+{
+    "scenario": "zen_settings_build_mods_list_guard_do_not_rebuild",
+    "port": "zen_settings_build_mods_list",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:308-713 (Q0015 -- _buildModsList). Rust port src/zen/mods/marketplace.rs build_mods_list (:472). Cell: zen_settings_build_mods_list_guard_do_not_rebuild -- the _doNotRebuildModsList guard -- the flag resets to false and the rebuild is skipped (:313-316). Witness: BM2 (contract).",
+    "facts": {},
+    "call": {
+        "mods_list_token": "mods-list",
+        "do_not_rebuild": true,
+        "mods": [
+            {
+                "name": "Alpha",
+                "version": "1.0.0",
+                "enabled": null,
+                "id": "mod-a",
+                "description": "The alpha theme",
+                "homepage": null,
+                "has_preferences": false
+            }
+        ],
+        "prefs": [],
+        "mods_err": false,
+        "prefs_err": false,
+        "bool_pref": false
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_mods_list",
+            "dnrb:false"
+        ]
+    }
+}

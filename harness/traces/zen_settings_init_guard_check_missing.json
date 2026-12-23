@@ -1,0 +1,21 @@
+{
+    "scenario": "zen_settings_init_guard_check_missing",
+    "port": "zen_settings_init",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:12-94 (Q0001 -- init). Rust port src/zen/mods/marketplace.rs init (:313). Cell: zen_settings_init_guard_check_missing -- the combined falsy guard (:18-20) -- the absent check-button returns after the two lookups. Witness: IN2 (contract).",
+    "facts": {},
+    "call": {
+        "check": null,
+        "header": "header-token",
+        "latch": false,
+        "gzen_missing": false,
+        "build_err": false
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get:zenThemeMarketplaceCheckForUpdates",
+            "get:zenMarketplaceHeader"
+        ]
+    }
+}
