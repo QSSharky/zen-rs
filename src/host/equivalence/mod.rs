@@ -475,8 +475,10 @@ use wirings::{
     wire_zap_overlay_handle_select_component_select, wire_zap_overlay_initialize,
     wire_zap_overlay_mode, wire_zap_overlay_on_zap_update, wire_zap_overlay_preview_zap,
     wire_zap_overlay_tear_down, wire_zap_overlay_unzap, wire_zap_overlay_update_zap_list,
-    wire_zen_library_active_section, wire_zen_library_active_tab, wire_zen_library_animate,
-    wire_zen_library_close, wire_zen_library_covers_window_buttons,
+    wire_zen_folder_active_groups, wire_zen_folder_all_items, wire_zen_folder_all_items_recursive,
+    wire_zen_folder_child_active_groups, wire_zen_folder_group, wire_zen_folder_icon,
+    wire_zen_folder_is_zen_folder, wire_zen_library_active_section, wire_zen_library_active_tab,
+    wire_zen_library_animate, wire_zen_library_close, wire_zen_library_covers_window_buttons,
     wire_zen_library_create_render_root, wire_zen_library_first_updated,
     wire_zen_library_focus_active_section, wire_zen_library_has_adopted_buttons,
     wire_zen_library_hidden_tabs, wire_zen_library_is_compact_mode, wire_zen_library_is_hidden,
@@ -1674,6 +1676,13 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "compact_mode_is_sidebar_potentially_open" => {
             wire_compact_mode_is_sidebar_potentially_open(spec)
         }
+        "zen_folder_is_zen_folder" => wire_zen_folder_is_zen_folder(spec),
+        "zen_folder_icon" => wire_zen_folder_icon(spec),
+        "zen_folder_group" => wire_zen_folder_group(spec),
+        "zen_folder_active_groups" => wire_zen_folder_active_groups(spec),
+        "zen_folder_child_active_groups" => wire_zen_folder_child_active_groups(spec),
+        "zen_folder_all_items" => wire_zen_folder_all_items(spec),
+        "zen_folder_all_items_recursive" => wire_zen_folder_all_items_recursive(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

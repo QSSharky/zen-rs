@@ -1,0 +1,18 @@
+{
+ "scenario": "zen_folder_icon_found",
+ "port": "zen_folder_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:94-96 (Q1088 — get icon: this.querySelector(\".tab-group-folder-icon\")). The Rust port src/zen/folders/zen_folder.rs icon (:189). Cell: the found branch — the icon element present (identity 77).",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "tag_name": "zen-folder",
+  "icon_answer": 77
+ },
+ "expected": {
+  "result": 77,
+  "legs": [
+   "query_selector:9:.tab-group-folder-icon"
+  ]
+ }
+}

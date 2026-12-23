@@ -1,0 +1,45 @@
+{
+ "scenario": "zen_folder_all_items_recursive_nested",
+ "port": "zen_folder_all_items_recursive",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:185-195 (Q1096 — get allItemsRecursive: the recursive items walk — a zen-folder item contributes ITSELF FIRST then its own recursive items). The Rust port src/zen/folders/zen_folder.rs all_items_recursive (:369). Cell: the nested folders — the recursion depth two (the pre-order: parent, then subtree).",
+ "facts": {},
+ "call": {
+  "children": [
+   1
+  ],
+  "classes": {},
+  "folders": [
+   1,
+   2
+  ],
+  "children_map": {
+   "1": [
+    2
+   ],
+   "2": [
+    3
+   ]
+  }
+ },
+ "expected": {
+  "result": [
+   1,
+   2,
+   3
+  ],
+  "legs": [
+   "class_contains:1:zen-tab-group-start",
+   "class_contains:1:pinned-tabs-container-separator",
+   "is_zen_folder:1",
+   "get_children_of:1",
+   "class_contains:2:zen-tab-group-start",
+   "class_contains:2:pinned-tabs-container-separator",
+   "is_zen_folder:2",
+   "get_children_of:2",
+   "class_contains:3:zen-tab-group-start",
+   "class_contains:3:pinned-tabs-container-separator",
+   "is_zen_folder:3"
+  ]
+ }
+}

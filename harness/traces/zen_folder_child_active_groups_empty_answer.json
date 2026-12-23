@@ -1,0 +1,22 @@
+{
+ "scenario": "zen_folder_child_active_groups_empty_answer",
+ "port": "zen_folder_child_active_groups",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:129-136 (Q1092 — get childActiveGroups: the tagName branch — «zen-workspace-collapsible-pins» queries the PARENT, otherwise the SELF; the selector «zen-folder[has-active]»). The Rust port src/zen/folders/zen_folder.rs child_active_groups (:199). Cell: the empty answer — the folder branch, the self query finds nothing.",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "tag_name": "zen-folder",
+  "parent_identity": 42,
+  "parent_query": [
+   77
+  ],
+  "self_query": []
+ },
+ "expected": {
+  "result": [],
+  "legs": [
+   "query:9:zen-folder[has-active]"
+  ]
+ }
+}

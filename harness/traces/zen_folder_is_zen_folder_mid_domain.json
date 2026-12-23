@@ -1,0 +1,13 @@
+{
+ "scenario": "zen_folder_is_zen_folder_mid_domain",
+ "port": "zen_folder_is_zen_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:110-112 (Q1090 — get isZenFolder: the constant true; the receiver member is NEVER read). The Rust port src/zen/folders/zen_folder.rs is_zen_folder (:93). Cell: the mid domain — identity 42.",
+ "facts": {},
+ "call": {
+  "identity": 42
+ },
+ "expected": {
+  "result": true
+ }
+}

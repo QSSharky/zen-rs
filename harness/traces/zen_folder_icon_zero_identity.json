@@ -1,0 +1,18 @@
+{
+ "scenario": "zen_folder_icon_zero_identity",
+ "port": "zen_folder_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:94-96 (Q1088 — get icon: this.querySelector(\".tab-group-folder-icon\")). The Rust port src/zen/folders/zen_folder.rs icon (:189). Cell: the zero-identity edge — folder AND icon both 0 (the falsy-identity domain).",
+ "facts": {},
+ "call": {
+  "folder_identity": 0,
+  "tag_name": "zen-folder",
+  "icon_answer": 0
+ },
+ "expected": {
+  "result": 0,
+  "legs": [
+   "query_selector:0:.tab-group-folder-icon"
+  ]
+ }
+}

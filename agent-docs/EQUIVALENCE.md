@@ -6295,6 +6295,104 @@ cp — 111.71% → 112.02% (2974/2655). Целевой харнес —
 
 Итог семьи: ZenCompactMode ЗАКРЫТА — слайсы 1-2-3-4, 20
 портов, 68 трасс.
+
+## Срез 112 (INTEGRATION-139): ZenFolder.mjs,
+слайс 1 «traversal-getters» (семь портов: icon Q1088 +
+group Q1089 + isZenFolder Q1090 + activeGroups Q1091 +
+childActiveGroups Q1092 + allItemsRecursive Q1096 +
+allItems Q1097 — все в zen/folders/zen_folder.rs).
+Семья ZenFolder.mjs — ЭЛЕМЕНТ папки (класс nsZenFolder;
+МЕНЕДЖЕР ZenFolders.mjs — другая семья, её wirings едут
+в wirings/folders.rs). План семьи — ЧЕТЫРЕ слайса: этот
+— 7 DONE-строк; далее слайс 2 «mutations» (rename +
+createSubfolder + unpackTabs + addTabs), слайс 3
+«pinned-пара + UI-геттеры» (pinned Q1098/Q1099 + iconURL
+Q1100 + resetButton Q1103 + rootMostCollapsedFolder
+Q1109), слайс 4 «lifecycle-события» (connectedCallback
+Q1087 + unloadAllTabs Q1104 + unloadAllActiveTabs Q1105
++ on_click Q1106).
+
+Форма ног слайса 1: icon — query_selector:{folder}:
+{selector} (селектор «.tab-group-folder-icon» VERBATIM);
+group — is_tab_group:{identity|null} (проба деда;
+ОТСУТСТВУЮЩИЕ звенья цепи едут «null» — optional chain
+сворачивает обе глубины в одну ногу); child_active_
+groups — query:{scope|null}:{selector} (селектор
+«zen-folder[has-active]» VERBATIM; scope — РОДИТЕЛЬ на
+ветке pins, SELF на ветке папки); all_items —
+class_contains:{child}:{literal} НА КАЖДУЮ ПРОБУ — ||-
+КОРОТКОЕ ЗАМЫКАНИЕ наблюдаемо: старт-совпадение
+ПРОПУСКАЕТ пробу сепаратора (ячейка both_dropped пинит);
+all_items_recursive — пробы уровня ПЕРВЫЕ (sibling
+all_items считает весь отфильтрованный список до цикла),
+затем на элемент: is_zen_folder + get_children_of
+(ветка папки) с вложенной рекурсией; is_zen_folder +
+active_groups — ног НЕТ (константный геттер /
+позиционная таблица данных — принцип space_element:
+отсутствие и есть свидетель).
+
+Квирки записаны (не починены): isZenFolder — константа
+true (член получателя НЕ читается — identity-носитель
+модельного уровня, прецедент B013 GlanceNode);
+activeGroups — Rust-порт несёт VISITED-guard, которого в
+JS нет (JS «while (currentGroup?.group)» на цикле
+родителей БЕСКОНЕЧНО ЦИКЛИТ — порт РАЗРЫВАЕТ повторный
+визит; домен трейсов ацикличен — ячейка цикла
+нетрассируема); индексный домен порта ТОТАЛЕН (висячий
+индекс родителя — 7 из таблицы на один узел —
+останавливает обход вежливо); у group ОТСУТСТВУЮЩИЙ
+родитель и ОТСУТСТВУЮЩИЙ дед — РАЗНЫЕ глубины,
+ОДИНАКОВАЯ «null»-нога; childActiveGroups — ветка pins с
+NULL parentElement есть JS TypeError (null.
+querySelectorAll) — ни одна ячейка ответ не фабрикует
+(None-ветка несёт пустой vec — недостижима в записанном
+домене); литерал tagName «zen-workspace-collapsible-
+pins» VERBATIM (:130); all_items — ДВА литерала
+классов VERBATIM («zen-tab-group-start»,
+«pinned-tabs-container-separator») + форма !(A || B);
+all_items_recursive — папка вкладывает СЕБЯ ПЕРВОЙ,
+затем свои рекурсивные элементы (пин порядка push);
+рекурсия завершается на карте детей (пропуск ключа ->
+пустой vec — домен листьев); циклический домен папок
+(самощитованность) нетрассируем (JS RangeError против
+Rust stack overflow — оба незавершаемы); НЕЧИТАЕМЫЕ
+tag-позиции носителей несут литерал «zen-folder» (:331 —
+записано, фолдинга нет).
+
+Wire-функции слайса — новый wirings/zen_folder.rs: семь
+wire-имён плюс девять хелперов (f_u64/f_usize/f_str/
+f_bool/f_opt_u64 — стандартный набор: прецедент
+одноимённых file-local хелперов одиннадцати wire-файлов;
+f_u64_vec/f_class_map/f_children_map/f_group_table —
+семейные домены); 16 новых строк очереди (чистый
+прирост). Реестр дорос до 899 named-арм
+(zen-folder-арм — семь).
+
+Свидетель b139 — 7 бинов (47 теста: 6 + 6 + 6 + 7 + 6 +
+8 + 8 — пять dedicated-бинов zen_folder_* плюс два
+zen_folders_* бина для all_items/all_items_recursive);
+JS-семантика репликована на python — генератор трейсов
+от харнеса независим; ячеек совпало 29 из 29.
+
+Дивергенций в слайсе 1 — НОЛЬ (записанных нет).
+Числа батча: бины 3011 → 3040 (+29); аудит-очередь md5
+83405660 → 3ad06b48: чистый прирост шестнадцать строк
+(7 wire + 9 хелперов); плюс одна внутриаудитная
+коррекция чисел: хвост run_spec 1189 → 1196 (семь
+dispatch-арм — fmt свернул все в однострочные);
+Inventory Rust=2974 → 2986 — уникальный
+прирост ДВЕНАДЦАТЬ (7 wire + 5 семейных хелперов;
+имена f_u64/f_str/f_bool/f_opt_u64 — дубли уже
+существующих уникальных); остальной дифф — сдвиги
+нумерации; метки очереди
+на месте: DONE 1469, NOT_STARTED 1364.
+cp — 112.02% → 112.47% (2986/2655). Целевой харнес —
+3040/3040 match (2/2). Полный сьёт: 11970 match при
+0 fail — пул бинов 1432 (дельта к b138 нулевая: 29
+трейсов — сценарии данных, не тест-функции).
+
+Итог слайса: 7 портов семьи ZenFolder.mjs — в ячейках;
+семья ОТКРЫТА (план: слайсы 2-3-4).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9089,6 +9187,35 @@ cp — 111.71% → 112.02% (2974/2655). Целевой харнес —
 | window_sync_uninit_uninitialized | window_sync_uninit | hand-fixture | match |
 | window_sync_with_tab_swap_in_flight_null_result | window_sync_with_tab_swap_in_flight | hand-fixture | match |
 | window_sync_with_tab_swap_in_flight_typical | window_sync_with_tab_swap_in_flight | hand-fixture | match |
+| zen_folder_active_groups_chain_pair | zen_folder_active_groups | hand-fixture | match |
+| zen_folder_active_groups_chain_partial | zen_folder_active_groups | hand-fixture | match |
+| zen_folder_active_groups_dangling_parent | zen_folder_active_groups | hand-fixture | match |
+| zen_folder_active_groups_deep_chain | zen_folder_active_groups | hand-fixture | match |
+| zen_folder_active_groups_self_active | zen_folder_active_groups | hand-fixture | match |
+| zen_folder_active_groups_self_inactive | zen_folder_active_groups | hand-fixture | match |
+| zen_folder_all_items_all_kept | zen_folder_all_items | hand-fixture | match |
+| zen_folder_all_items_both_dropped | zen_folder_all_items | hand-fixture | match |
+| zen_folder_all_items_empty | zen_folder_all_items | hand-fixture | match |
+| zen_folder_all_items_recursive_flat | zen_folder_all_items_recursive | hand-fixture | match |
+| zen_folder_all_items_recursive_folder_empty | zen_folder_all_items_recursive | hand-fixture | match |
+| zen_folder_all_items_recursive_mixed_order | zen_folder_all_items_recursive | hand-fixture | match |
+| zen_folder_all_items_recursive_nested | zen_folder_all_items_recursive | hand-fixture | match |
+| zen_folder_all_items_recursive_single_folder | zen_folder_all_items_recursive | hand-fixture | match |
+| zen_folder_all_items_separator_dropped | zen_folder_all_items | hand-fixture | match |
+| zen_folder_all_items_start_dropped | zen_folder_all_items | hand-fixture | match |
+| zen_folder_child_active_groups_empty_answer | zen_folder_child_active_groups | hand-fixture | match |
+| zen_folder_child_active_groups_folder_tag | zen_folder_child_active_groups | hand-fixture | match |
+| zen_folder_child_active_groups_pins_tag | zen_folder_child_active_groups | hand-fixture | match |
+| zen_folder_group_found | zen_folder_group | hand-fixture | match |
+| zen_folder_group_missing_grandparent | zen_folder_group | hand-fixture | match |
+| zen_folder_group_missing_parent | zen_folder_group | hand-fixture | match |
+| zen_folder_group_not_tab_group | zen_folder_group | hand-fixture | match |
+| zen_folder_icon_found | zen_folder_icon | hand-fixture | match |
+| zen_folder_icon_missing | zen_folder_icon | hand-fixture | match |
+| zen_folder_icon_zero_identity | zen_folder_icon | hand-fixture | match |
+| zen_folder_is_zen_folder_extreme_identity | zen_folder_is_zen_folder | hand-fixture | match |
+| zen_folder_is_zen_folder_mid_domain | zen_folder_is_zen_folder | hand-fixture | match |
+| zen_folder_is_zen_folder_zero_identity | zen_folder_is_zen_folder | hand-fixture | match |
 | zen_library_active_section_hit | zen_library_active_section | hand-fixture | match |
 | zen_library_active_section_miss | zen_library_active_section | hand-fixture | match |
 | zen_library_active_tab_downloads | zen_library_active_tab | hand-fixture | match |
@@ -9308,4 +9435,4 @@ cp — 111.71% → 112.02% (2974/2655). Целевой харнес —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3011; divergence 0; unsupported 0; total 3011
+summary: match 3040; divergence 0; unsupported 0; total 3040

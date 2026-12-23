@@ -1,0 +1,28 @@
+{
+ "scenario": "zen_folder_child_active_groups_pins_tag",
+ "port": "zen_folder_child_active_groups",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:129-136 (Q1092 — get childActiveGroups: the tagName branch — «zen-workspace-collapsible-pins» queries the PARENT, otherwise the SELF; the selector «zen-folder[has-active]»). The Rust port src/zen/folders/zen_folder.rs child_active_groups (:199). Cell: the pins branch — the scope is the PARENT (identity 42), the answer rides the parent query.",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "tag_name": "zen-workspace-collapsible-pins",
+  "parent_identity": 42,
+  "parent_query": [
+   7,
+   8
+  ],
+  "self_query": [
+   99
+  ]
+ },
+ "expected": {
+  "result": [
+   7,
+   8
+  ],
+  "legs": [
+   "query:42:zen-folder[has-active]"
+  ]
+ }
+}

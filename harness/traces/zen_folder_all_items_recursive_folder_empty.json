@@ -1,0 +1,30 @@
+{
+ "scenario": "zen_folder_all_items_recursive_folder_empty",
+ "port": "zen_folder_all_items_recursive",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:185-195 (Q1096 — get allItemsRecursive: the recursive items walk — a zen-folder item contributes ITSELF FIRST then its own recursive items). The Rust port src/zen/folders/zen_folder.rs all_items_recursive (:369). Cell: the empty folder — the recursion fires get_children_of and the nested level is empty.",
+ "facts": {},
+ "call": {
+  "children": [
+   1
+  ],
+  "classes": {},
+  "folders": [
+   1
+  ],
+  "children_map": {
+   "1": []
+  }
+ },
+ "expected": {
+  "result": [
+   1
+  ],
+  "legs": [
+   "class_contains:1:zen-tab-group-start",
+   "class_contains:1:pinned-tabs-container-separator",
+   "is_zen_folder:1",
+   "get_children_of:1"
+  ]
+ }
+}

@@ -9281,6 +9281,62 @@ zen_folder.rs + zen_folder_pinned.rs; 6 witness-бинов
 zen_folder_*); альтернатива — ZenUIManager.mjs (20 DONE —
 порты рассредоточены по common/, dedicated witness-бины
 отсутствуют). Слайс 1 — по скаут-плану батча.
+(батч INTEGRATION-139; слайс 1 «traversal-getters» —
+первый слайс новой семьи от 2026-12-23): ZenFolder.mjs —
+ЭЛЕМЕНТ папки (класс nsZenFolder; МЕНЕДЖЕР ZenFolders.mjs
+— другая семья, её wirings живут в wirings/folders.rs) —
+семь портов (icon Q1088 + group Q1089 + isZenFolder Q1090
++ activeGroups Q1091 + childActiveGroups Q1092 +
+allItemsRecursive Q1096 + allItems Q1097 — все в
+zen/folders/zen_folder.rs; 29 ячейки трасс). План семьи —
+четыре слайса: этот — 7 строк; далее мутации (rename/
+createSubfolder/unpackTabs/addTabs), pinned-пара + UI-
+геттеры (pinned/iconURL/resetButton/rootMostCollapsed
+Folder), lifecycle-события (connectedCallback/
+unloadAllTabs/unloadAllActiveTabs/on_click).
+
+Форма ног слайса: icon — query_selector с VERBATIM-
+селектором «.tab-group-folder-icon»; group —
+is_tab_group:{identity|null} («null» на обеих пропавших
+глубинах); child_active_groups — query:{scope}:{
+селектор «zen-folder[has-active]» (scope — РОДИТЕЛЬ на
+ветке pins, SELF на ветке папки); all_items —
+class_contains НА КАЖДУЮ ПРОБУ с наблюдаемым ||-
+замыканием (старт-совпадение пропускает пробу
+сепаратора); all_items_recursive — пробы уровня ПЕРВЫЕ,
+затем is_zen_folder + get_children_of по элементам;
+is_zen_folder/active_groups — ног нет (константа/
+данные — отсутствие и есть свидетель). Квирки:
+VISITED-guard в activeGroups (JS на цикле зациклится —
+порт разрывает; домен ацикличен); индексный домен
+тотален (висячий родитель останавливает обход); pins +
+null-parent = TypeError (ячейкой не фабрикуется); папка
+вкладывает СЕБЯ ПЕРВОЙ; циклические папки нетрассируемы;
+НЕЧИТАЕМЫЕ tag-позиции носителей несут литерал
+«zen-folder». Wire — новый wirings/zen_folder.rs: 7
+wire-имён + 9 хелперов (5 стандартных + 4 семейных); 16
+строк очереди чистым приростом; реестр 899
+named-арм (zen-folder-арм — семь). Свидетель — 7 бинов
+(47 теста); JS-семантика репликована на python —
+ячейки сошлись все: 29/29. Дивергенций слайс
+1 не нёс — записей нет. Числа батча: бины 3011 → 3040
+(+29); audit-md5 83405660 → 3ad06b48 (чистый прирост 16
+строк — 7 wire + 9 хелперов; хвост run_spec 1196;
+Inventory Rust=2974 → 2986 (уникальный
+прирост +12 — четыре стандартных хелпера дублируют
+существующие имена); остальной дифф —
+сдвиги нумерации); метки очереди на месте — DONE
+1469, NOT_STARTED 1364; cp 112.02% → 112.47% (2986/2655). Целевой
+харнес 3040/3040 (2/2) — сьёт полный: 11970 match / 0
+fail; пул бинов 1432 — дельта к b138 — нулевая:
+трейсы суть данные, а не тест-функции.
+Итог слайса: 7 портов в ячейках; семья ZenFolder.mjs
+ОТКРЫТА — план четыре слайса.
+
+Следующим батком идёт INTEGRATION-140: слайс 2
+«mutations» семьи ZenFolder.mjs — rename Q1093 +
+createSubfolder Q1094 + unpackTabs Q1095 + addTabs Q1107
+(четыре порта; witness-бины zen_folders_*).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -1,0 +1,29 @@
+{
+ "scenario": "zen_folder_all_items_both_dropped",
+ "port": "zen_folder_all_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:197-205 (Q1097 — get allItems: the children filter dropping «zen-tab-group-start» / «pinned-tabs-container-separator» via !(A || B)). The Rust port src/zen/folders/zen_folder.rs all_items (:341). Cell: the both-classes child dropped — the || SHORT-CIRCUIT witness: the start match skips the separator probe entirely.",
+ "facts": {},
+ "call": {
+  "children": [
+   1,
+   2
+  ],
+  "classes": {
+   "2": [
+    "zen-tab-group-start",
+    "pinned-tabs-container-separator"
+   ]
+  }
+ },
+ "expected": {
+  "result": [
+   1
+  ],
+  "legs": [
+   "class_contains:1:zen-tab-group-start",
+   "class_contains:1:pinned-tabs-container-separator",
+   "class_contains:2:zen-tab-group-start"
+  ]
+ }
+}

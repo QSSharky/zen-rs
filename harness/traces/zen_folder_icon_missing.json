@@ -1,0 +1,18 @@
+{
+ "scenario": "zen_folder_icon_missing",
+ "port": "zen_folder_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:94-96 (Q1088 — get icon: this.querySelector(\".tab-group-folder-icon\")). The Rust port src/zen/folders/zen_folder.rs icon (:189). Cell: the missing branch — the querySelector answers null (the DOM edge).",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "tag_name": "zen-folder",
+  "icon_answer": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "query_selector:9:.tab-group-folder-icon"
+  ]
+ }
+}

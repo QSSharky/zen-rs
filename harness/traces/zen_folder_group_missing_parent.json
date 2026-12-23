@@ -1,0 +1,20 @@
+{
+ "scenario": "zen_folder_group_missing_parent",
+ "port": "zen_folder_group",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:103-108 (Q1089 — get group: gBrowser.isTabGroup(this.parentElement?.parentElement) ? this.parentElement.parentElement : null). The Rust port src/zen/folders/zen_folder.rs group (:152). Cell: the missing-parent edge — the FIRST optional level is null (the chain folds; the probe rides null).",
+ "facts": {},
+ "call": {
+  "folder_identity": 9,
+  "tag_name": "zen-folder",
+  "parent_identity": null,
+  "grandparent_identity": null,
+  "is_tab_group_answer": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "is_tab_group:null"
+  ]
+ }
+}

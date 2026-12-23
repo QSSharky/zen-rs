@@ -1,0 +1,15 @@
+{
+ "scenario": "zen_folder_all_items_empty",
+ "port": "zen_folder_all_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:197-205 (Q1097 — get allItems: the children filter dropping «zen-tab-group-start» / «pinned-tabs-container-separator» via !(A || B)). The Rust port src/zen/folders/zen_folder.rs all_items (:341). Cell: the empty domain — no children, no probes.",
+ "facts": {},
+ "call": {
+  "children": [],
+  "classes": {}
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "scenario": "zen_folder_active_groups_self_active",
+ "port": "zen_folder_active_groups",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/folders/ZenFolder.mjs:114-127 (Q1091 — get activeGroups: the has-active chain walk from this upward). The Rust port src/zen/folders/zen_folder.rs active_groups (:26) — the positional table [[has_active, parent_index|null], ...]. Cell: the single active node (the self push, no parent).",
+ "facts": {},
+ "call": {
+  "groups": [
+   [
+    true,
+    null
+   ]
+  ],
+  "current_index": 0
+ },
+ "expected": {
+  "result": [
+   0
+  ]
+ }
+}

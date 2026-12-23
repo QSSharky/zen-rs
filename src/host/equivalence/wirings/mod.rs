@@ -39,6 +39,7 @@ mod window_sync;
 mod zap_bar;
 mod zap_dissolve;
 mod zap_overlay;
+mod zen_folder;
 
 pub(super) use about::{
     wire_about_add_event_listener, wire_about_arch, wire_about_build_date, wire_about_build_info,
@@ -484,6 +485,12 @@ pub(super) use window_sync::{
     wire_window_sync_set_pinned_initial_state, wire_window_sync_set_pinned_url,
     wire_window_sync_sync_item_for_all_windows, wire_window_sync_sync_tab_subtitle,
     wire_window_sync_uninit, wire_window_sync_with_tab_swap_in_flight,
+};
+
+pub(super) use zen_folder::{
+    wire_zen_folder_active_groups, wire_zen_folder_all_items, wire_zen_folder_all_items_recursive,
+    wire_zen_folder_child_active_groups, wire_zen_folder_group, wire_zen_folder_icon,
+    wire_zen_folder_is_zen_folder,
 };
 
 pub(super) use zap_bar::{
