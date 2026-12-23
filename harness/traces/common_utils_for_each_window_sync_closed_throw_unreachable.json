@@ -1,0 +1,19 @@
+{
+    "scenario": "common_utils_for_each_window_sync_closed_throw_unreachable",
+    "port": "common_utils_for_each_window_sync",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:67-78 (Q0734 -- forEachWindowSync). Rust port src/zen/common/multi_window.rs for_each_window_sync (:184). Cell: common_utils_for_each_window_sync_closed_throw_unreachable -- the closed window NEVER reaches the callback - a throwing callback is UNREACHABLE for it (the closed read precedes). Witness: unit_closed_window_reaches_no_callback.",
+    "facts": {},
+    "call": {
+        "carriers": [
+            true
+        ],
+        "throws": [
+            "unreachable"
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

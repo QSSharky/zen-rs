@@ -1,0 +1,22 @@
+{
+    "scenario": "common_utils_for_each_window_sync_single_window_throw",
+    "port": "common_utils_for_each_window_sync",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:67-78 (Q0734 -- forEachWindowSync). Rust port src/zen/common/multi_window.rs for_each_window_sync (:184). Cell: common_utils_for_each_window_sync_single_window_throw -- single-window list with a throwing callback - the error logs, the loop ends cleanly (no propagation). Witness: unit_single_window_throw_then_continue.",
+    "facts": {},
+    "call": {
+        "carriers": [
+            false
+        ],
+        "throws": [
+            "solo"
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "callback:0",
+            "console_error:solo"
+        ]
+    }
+}

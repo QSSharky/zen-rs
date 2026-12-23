@@ -1,0 +1,26 @@
+{
+    "scenario": "common_utils_for_each_window_sync_closed_skip",
+    "port": "common_utils_for_each_window_sync",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:67-78 (Q0734 -- forEachWindowSync). Rust port src/zen/common/multi_window.rs for_each_window_sync (:184). Cell: common_utils_for_each_window_sync_closed_skip -- the closed window is skipped; the loop CONTINUES with the next window. Witness: unit_closed_skip.",
+    "facts": {},
+    "call": {
+        "carriers": [
+            false,
+            true,
+            false
+        ],
+        "throws": [
+            null,
+            null,
+            null
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "callback:0",
+            "callback:1"
+        ]
+    }
+}

@@ -16,6 +16,7 @@ mod about;
 mod boosts_editor;
 mod boosts_manager;
 mod child_ops;
+mod common_utils;
 mod compact_mode;
 mod emoji_ops;
 mod folders;
@@ -136,6 +137,12 @@ pub(super) use child_ops::{
     wire_child_ops_start_picking_overlay, wire_child_ops_start_zapping_overlay,
     wire_child_ops_temp_hide_zapped_element, wire_child_ops_temp_show_zapped_element,
     wire_child_ops_toggle_zap_mode,
+};
+pub(super) use common_utils::{
+    wire_common_utils_browsers, wire_common_utils_current_browser,
+    wire_common_utils_current_operating_system, wire_common_utils_for_each_window_sync,
+    wire_common_utils_foreach_window_as_active, wire_common_utils_is_active_window,
+    wire_common_utils_window_is_active,
 };
 pub(super) use compact_mode::{
     wire_compact_mode_add_has_polyfill_observer, wire_compact_mode_add_mouse_actions,

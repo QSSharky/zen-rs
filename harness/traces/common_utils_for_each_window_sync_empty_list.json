@@ -1,0 +1,15 @@
+{
+    "scenario": "common_utils_for_each_window_sync_empty_list",
+    "port": "common_utils_for_each_window_sync",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:67-78 (Q0734 -- forEachWindowSync). Rust port src/zen/common/multi_window.rs for_each_window_sync (:184). Cell: common_utils_for_each_window_sync_empty_list -- the empty list - zero calls, zero errors. Witness: unit_closed_skip.",
+    "facts": {},
+    "call": {
+        "carriers": [],
+        "throws": []
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

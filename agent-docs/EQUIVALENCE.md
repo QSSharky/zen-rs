@@ -9147,6 +9147,107 @@ baseline (192 warnings emitted — футер авторитетен), eq_op 2 �
 полный сьёт — дельта к b171 НУЛЕВАЯ ожидаема (32 новых
 трейса суть СЦЕНАРИИ — тест-функции не прибавляются).
 
+## Срез 146 (INTEGRATION-173): ZenCommonUtils.mjs,
+семья (common/modules) — СЛАЙС 1 — СЕМЬ pub-портов
+(currentOperatingSystem Q0727 / browsers Q0728 / currentBrowser
+Q0729 / isActiveWindow Q0730 / windowIsActive Q0731 /
+foreachWindowAsActive Q0732 / forEachWindowSync Q0734; ядра —
+src/zen/common/multi_window.rs :230/:107/:130/:29/:34/:39/:184
+(246 строк); JS ZenCommonUtils.mjs — 229 строк — :12/:31/:35/
+:39/:43/:47/:67). Семья — 16 строк очереди: 7 DONE (слайс
+ЗАКРЫВАЕТ тир 7/7) + 9 NS (forEachWindow Q0733 / getCurrentURLs
+Q0735 / titleOf Q0736 / exposableURIOf Q0737 / uriOf Q0738 /
+copyCurrentURLToClipboard Q0739 /
+copyCurrentURLAsMarkdownToClipboard Q0740 / throttle Q0741 /
+shouldCloseTabOnBack Q0742 — слой 5, не тронуты). ЧЕТЫРЕ seam-
+порта + ТРИ scaffold struct-метода. Scaffold-трио
+(Q0730/Q0731/Q0732 — :29/:34/:39) несёт queue-evidence
+«canonical-name-match; equivalence unverified» — прецедент Q0997
+_onOutsideMouseTrackerExit (compact_mode.rs — DONE +
+equivalence-unverified + WIRED, mock-делегирование RECORDED):
+scaffold-методы И ЕСТЬ цели атрибуции очереди; фикстуры пинят
+их ДЕТЕРМИНИРОВАННОЕ mock-поведение (квирки записаны, НЕ
+починены).
+
+ДВА window-manager геттера (Q0728/Q0729) ДЕЛЯТ ОДИН aURL-
+литерал «navigator:browser» (B4 shared-literal pin —
+colon-scheme aURL едет VERBATIM внутри ноги). NULLABILITY-
+дифференциал: Q0728 отвечает u64 (enumerator-хендл ВСЕГДА
+присутствует) vs Q0729 отвечает Option<u64> (окно МОЖЕТ быть
+null — порт НИКОГДА не фабрикует; Some(0) — ПРИСУТСТВУЮЩИЙ).
+Каноническое имя Q0729 Коллидирует с current_browser модуля
+glance (ДРУГАЯ юнита — B170: НЕ ре-экспортируется на уровне
+common — ПОЛНЫЙ путь модуля, как у тест-бинов и audit-
+атрибуции).
+
+Witness-контракт — ЧЕТЫРЕ port-phase бина (они И ЕСТЬ
+контрактная таблица): current_operating_system 8 / browsers 8 /
+current_browser 8 / for_each_window_sync 12 — TOTAL 36 тестов;
+scaffold-трио НЕ имеет отдельного бина (queue-evidence
+«canonical-name-match» — прецедент Q0997). Генератор пинит
+реплику против бинов (33 пина — все ok); emitted-ячейки
+кросс-чекают (35 — результат + порядок ног; TOTAL 68 проверок).
+Конвенции ног: get_enumerator:{aurl} / get_most_recent_
+window:{aurl} (aURL VERBATIM — внутренний colon едет); OS-карта
++ scaffold-пары сравнений SEAM-LESS (ноги ПУСТЫЕ — typed
+результат И ЕСТЬ поверхность); итерация едет callback:
+{invocation-index} + console_error:{value} (invocation-индекс
+считает ВЫЗОВЫ callback — closed-окно до callback не доходит,
+индексы континуальны по OPEN-носителям). Q0732 — ASYNC: wire
+едет на свежем tokio-runtime (прецедент sync_applier — ПЕРВЫЙ
+async-wiring харнеса; это ВТОРОЙ). Квирки (записаны, НЕ
+починены): (1) OS-lookup CASE-SENSITIVE (exact object-key
+match) + guard порта OWN-KEYS (JS-prototype-chain lookup —
+дивергенция O7 RECORDED); (2) OS-ответы IDENTITY (no
+transform); (3) enumerator-ответ НИКОГДА не null (u64 NOT
+Option); (4) window-ответ МОЖЕТ null (Some(0) — ПРИСУТСТВУЮЩИЙ,
+never confused with None); (5) scaffold-сравнение STRICT (JS
+=== — case-sensitive); (6) scaffold currentBrowser — ФИКСИРОВАН-
+ный mock «browser_1» (JS читает ЖИВОЙ static getter — host
+state); (7) гейт Q0732 — ТАВТОЛОГИЯ в порту (is_active_window
+ОДНОГО И ТОГО ЖЕ фикс-строки — всегда true) + mock-список
+ФИКСИРОВАН («closed» skip НИКОГДА не fires) + тело
+делегировит forEachWindow scaffold (Q0733 — NS-строка, НЕ
+тронута); (8) Q0734 try — PER-ITERATION (throw ловится,
+console.error логирует VERBATIM, цикл CONTINUES); (9) closed-
+чтение ДО callback (throwing callback UNREACHABLE для closed-
+окна); (10) return-value callback ИГНОРИРУЕТСЯ (наблюдается
+только throw); console.error НИКОГДА не fires на нормальных
+итерациях. Метрики: трассы 4081 -> 4116 (+35); cp 125.08% ->
+125.35% (rust 3321 -> 3328, +7 уникальных wire-имён —
+дедупликации НЕТ); occ 3954 -> 3961 (+7); mine 3432 -> 3439
+(+7); реестр 1137 -> 1144 named-арм (+7); run_spec 1490 -> 1497
+строк (+7); очередь md5 7bd08c5b -> 2e463f5a (audit-
+регенерация — tool-managed, x2 стабилен; Inventory-числа
+3954->3961 / 3432->3439 / Rust=3321->3328 + сдвиги нумерации;
+DONE/NS-метки не тронуты); DONE 1469 / NS 1364 инвариантны;
+остаток 1217 инвариантен. Wire — НОВЫЙ семейный файл
+wirings/common_utils.rs (+7 wire-функций; импорт
+crate::zen::common::multi_window::{...} — ПОЛНЫЙ путь модуля
+для всех семи (current_browser — B170: без re-export));
+register: wirings/mod.rs (mod + ре-экспорт 7 имён) +
+equivalence/mod.rs (use-имена + 7 dispatch-арм после
+«ui_migration_migrate_v9»). Все 7 wire-имён + 7 dispatch-
+ключей свободны (проверено по реестру: коллизий НЕТ — glance-
+ключ current_browser НЕ пересекается; префикс common_utils_*
+уникален). Инциденты: (1) док-комментарий ПЕРВОЙ wire-
+функции — ОДИННАДЦАТЬ строк были «//!» вместо «///» (E0753 x11
+— починено sed-диапазоном); (2) clippy doc_lazy_continuation
+x3 — строка 25 module-дока начиналась с «+» (CommonMark-
+буллет — строки продолжения стали lazy); ПЕРЕФОРМУЛИРОВАНО
+(структурный фикс — БЕЗ #[allow]; бейслайны НЕ дрейфуют);
+(3) cargo fmt НЕ принимает --offline (урок b172 — выполнен
+plain fmt). Quick-гейты чисты: check 120 = baseline, clippy
+192 = baseline (футер «192 warnings emitted» авторитетен),
+eq_op 2 — бейслайны НЕ дрейфуют; харнес 2/2 (4116/4116) — С
+ПЕРВОГО прогона все 35 MATCH (bare-швов НЕТ — замыкания ног
+пушат лег-токены; async Q0732 — tokio-runtime строится);
+witness-бины 36/36 (4 бина — имена сверены с ls tests/ ДО
+прогона); dup — вызов ОТДЕЛЬНЫЙ, после доковых правок
+(дисциплина гейтов); полный сьёт — дельта к b172 НУЛЕВАЯ
+ожидаема (35 новых файлов суть СЦЕНАРИИ — тест-функции не
+прибавляются).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9738,6 +9839,41 @@ baseline (192 warnings emitted — футер авторитетен), eq_op 2 �
 | clear_emojis_absent | clear_emojis | hand-fixture | match |
 | clear_emojis_extreme | clear_emojis | hand-fixture | match |
 | clear_emojis_present | clear_emojis | hand-fixture | match |
+| common_utils_browsers_answer_51 | common_utils_browsers | hand-fixture | match |
+| common_utils_browsers_answer_u64_max | common_utils_browsers | hand-fixture | match |
+| common_utils_browsers_answer_zero | common_utils_browsers | hand-fixture | match |
+| common_utils_current_browser_null_answer | common_utils_current_browser | hand-fixture | match |
+| common_utils_current_browser_present_62 | common_utils_current_browser | hand-fixture | match |
+| common_utils_current_browser_present_u64_max | common_utils_current_browser | hand-fixture | match |
+| common_utils_current_browser_present_zero | common_utils_current_browser | hand-fixture | match |
+| common_utils_current_operating_system_darwin | common_utils_current_operating_system | hand-fixture | match |
+| common_utils_current_operating_system_empty_string | common_utils_current_operating_system | hand-fixture | match |
+| common_utils_current_operating_system_linux | common_utils_current_operating_system | hand-fixture | match |
+| common_utils_current_operating_system_lowercase_winnt | common_utils_current_operating_system | hand-fixture | match |
+| common_utils_current_operating_system_proto_constructor | common_utils_current_operating_system | hand-fixture | match |
+| common_utils_current_operating_system_proto_dunder_proto | common_utils_current_operating_system | hand-fixture | match |
+| common_utils_current_operating_system_proto_tostring | common_utils_current_operating_system | hand-fixture | match |
+| common_utils_current_operating_system_unknown_sunos | common_utils_current_operating_system | hand-fixture | match |
+| common_utils_current_operating_system_winnt | common_utils_current_operating_system | hand-fixture | match |
+| common_utils_for_each_window_sync_all_closed | common_utils_for_each_window_sync | hand-fixture | match |
+| common_utils_for_each_window_sync_all_open | common_utils_for_each_window_sync | hand-fixture | match |
+| common_utils_for_each_window_sync_closed_skip | common_utils_for_each_window_sync | hand-fixture | match |
+| common_utils_for_each_window_sync_closed_throw_unreachable | common_utils_for_each_window_sync | hand-fixture | match |
+| common_utils_for_each_window_sync_empty_list | common_utils_for_each_window_sync | hand-fixture | match |
+| common_utils_for_each_window_sync_interleaving | common_utils_for_each_window_sync | hand-fixture | match |
+| common_utils_for_each_window_sync_single_window_throw | common_utils_for_each_window_sync | hand-fixture | match |
+| common_utils_for_each_window_sync_throw_first_continues | common_utils_for_each_window_sync | hand-fixture | match |
+| common_utils_for_each_window_sync_throw_middle | common_utils_for_each_window_sync | hand-fixture | match |
+| common_utils_for_each_window_sync_throw_verbatim | common_utils_for_each_window_sync | hand-fixture | match |
+| common_utils_for_each_window_sync_two_throws | common_utils_for_each_window_sync | hand-fixture | match |
+| common_utils_foreach_window_as_active_fixed_order | common_utils_foreach_window_as_active | hand-fixture | match |
+| common_utils_is_active_window_case_variant | common_utils_is_active_window | hand-fixture | match |
+| common_utils_is_active_window_empty_string | common_utils_is_active_window | hand-fixture | match |
+| common_utils_is_active_window_match_mock_id | common_utils_is_active_window | hand-fixture | match |
+| common_utils_is_active_window_other_id | common_utils_is_active_window | hand-fixture | match |
+| common_utils_window_is_active_case_variant | common_utils_window_is_active | hand-fixture | match |
+| common_utils_window_is_active_match_mock_id | common_utils_window_is_active | hand-fixture | match |
+| common_utils_window_is_active_other_id | common_utils_window_is_active | hand-fixture | match |
 | compact_mode_add_has_polyfill_observer_empty_targets | compact_mode_add_has_polyfill_observer | hand-fixture | match |
 | compact_mode_add_has_polyfill_observer_standard_targets | compact_mode_add_has_polyfill_observer | hand-fixture | match |
 | compact_mode_add_mouse_actions_document_edge | compact_mode_add_mouse_actions | hand-fixture | match |
@@ -13231,4 +13367,4 @@ baseline (192 warnings emitted — футер авторитетен), eq_op 2 �
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4081; divergence 0; unsupported 0; total 4081
+summary: match 4116; divergence 0; unsupported 0; total 4116

@@ -1,0 +1,22 @@
+{
+    "scenario": "common_utils_for_each_window_sync_throw_verbatim",
+    "port": "common_utils_for_each_window_sync",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:67-78 (Q0734 -- forEachWindowSync). Rust port src/zen/common/multi_window.rs for_each_window_sync (:184). Cell: common_utils_for_each_window_sync_throw_verbatim -- the thrown value rides the String seam VERBATIM (console.error receives what was thrown). Witness: unit_throw_value_verbatim.",
+    "facts": {},
+    "call": {
+        "carriers": [
+            false
+        ],
+        "throws": [
+            "string-err"
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "callback:0",
+            "console_error:string-err"
+        ]
+    }
+}

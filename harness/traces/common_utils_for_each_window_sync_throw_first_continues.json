@@ -1,0 +1,28 @@
+{
+    "scenario": "common_utils_for_each_window_sync_throw_first_continues",
+    "port": "common_utils_for_each_window_sync",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:67-78 (Q0734 -- forEachWindowSync). Rust port src/zen/common/multi_window.rs for_each_window_sync (:184). Cell: common_utils_for_each_window_sync_throw_first_continues -- the try is PER-ITERATION - the throw on the first invocation logs and the loop still reaches the remaining windows. Witness: unit_throw_per_iteration_continues.",
+    "facts": {},
+    "call": {
+        "carriers": [
+            false,
+            false,
+            false
+        ],
+        "throws": [
+            "boom-1",
+            null,
+            null
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "callback:0",
+            "console_error:boom-1",
+            "callback:1",
+            "callback:2"
+        ]
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "scenario": "common_utils_current_browser_null_answer",
+    "port": "common_utils_current_browser",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:35-37 (Q0729 -- static get currentBrowser). Rust port src/zen/common/multi_window.rs current_browser (:130). Cell: common_utils_current_browser_null_answer -- the NULL answer (no matching window) returns VERBATIM - the port NEVER fabricates a window. Witness: unit_null_answer_verbatim_never_fabricated.",
+    "facts": {},
+    "call": {
+        "answer": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_most_recent_window:navigator:browser"
+        ]
+    }
+}

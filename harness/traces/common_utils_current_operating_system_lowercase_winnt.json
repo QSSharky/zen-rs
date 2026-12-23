@@ -1,0 +1,14 @@
+{
+    "scenario": "common_utils_current_operating_system_lowercase_winnt",
+    "port": "common_utils_current_operating_system",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:12-15 (Q0727 -- get currentOperatingSystem). Rust port src/zen/common/multi_window.rs current_operating_system (:230). Cell: common_utils_current_operating_system_lowercase_winnt -- the lookup is the EXACT object-key match (CASE-SENSITIVE - the lowercase variant is NOT a key). Witness: edge_case_sensitive.",
+    "facts": {},
+    "call": {
+        "os": "winnt"
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

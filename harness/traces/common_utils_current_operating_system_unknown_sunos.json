@@ -1,0 +1,14 @@
+{
+    "scenario": "common_utils_current_operating_system_unknown_sunos",
+    "port": "common_utils_current_operating_system",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:12-15 (Q0727 -- get currentOperatingSystem). Rust port src/zen/common/multi_window.rs current_operating_system (:230). Cell: common_utils_current_operating_system_unknown_sunos -- the unknown key answers undefined -> None (the own-keys guard). Witness: edge_unknown_key.",
+    "facts": {},
+    "call": {
+        "os": "SunOS"
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

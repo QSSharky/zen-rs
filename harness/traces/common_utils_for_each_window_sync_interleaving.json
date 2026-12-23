@@ -1,0 +1,29 @@
+{
+    "scenario": "common_utils_for_each_window_sync_interleaving",
+    "port": "common_utils_for_each_window_sync",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:67-78 (Q0734 -- forEachWindowSync). Rust port src/zen/common/multi_window.rs for_each_window_sync (:184). Cell: common_utils_for_each_window_sync_interleaving -- window 2 CLOSED - the event sequence cb|err|cb|cb (the closed window produces NO event). Witness: unit_interleaving_sequence.",
+    "facts": {},
+    "call": {
+        "carriers": [
+            false,
+            true,
+            false,
+            false
+        ],
+        "throws": [
+            "mid-throw",
+            null,
+            null
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "callback:0",
+            "console_error:mid-throw",
+            "callback:1",
+            "callback:2"
+        ]
+    }
+}

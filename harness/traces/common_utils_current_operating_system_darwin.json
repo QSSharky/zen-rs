@@ -1,0 +1,14 @@
+{
+    "scenario": "common_utils_current_operating_system_darwin",
+    "port": "common_utils_current_operating_system",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:12-15 (Q0727 -- get currentOperatingSystem). Rust port src/zen/common/multi_window.rs current_operating_system (:230). Cell: common_utils_current_operating_system_darwin -- the \"Darwin\" key answers \"macos\" VERBATIM. Witness: unit_darwin.",
+    "facts": {},
+    "call": {
+        "os": "Darwin"
+    },
+    "expected": {
+        "result": "macos",
+        "legs": []
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "scenario": "common_utils_current_operating_system_proto_tostring",
+    "port": "common_utils_current_operating_system",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:12-15 (Q0727 -- get currentOperatingSystem). Rust port src/zen/common/multi_window.rs current_operating_system (:230). Cell: common_utils_current_operating_system_proto_tostring -- QUIRK O7 (RECORDED not fixed): the JS plain-object lookup reaches the Object.prototype chain (the key answers the prototype function); the port guard is OWN-KEYS membership -> None. Witness: edge_proto_chain_own_keys.",
+    "facts": {},
+    "call": {
+        "os": "toString"
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "scenario": "common_utils_is_active_window_other_id",
+    "port": "common_utils_is_active_window",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:39-41 (Q0730 -- static get isActiveWindow). Rust port src/zen/common/multi_window.rs is_active_window (:29). Cell: common_utils_is_active_window_other_id -- the non-matching id answers false (the STRICT equality vs the fixed mock string). Witness: scaffold mock (no dedicated bin).",
+    "facts": {},
+    "call": {
+        "window_id": "chrome"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

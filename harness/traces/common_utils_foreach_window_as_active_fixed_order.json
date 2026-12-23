@@ -1,0 +1,15 @@
+{
+    "scenario": "common_utils_foreach_window_as_active_fixed_order",
+    "port": "common_utils_foreach_window_as_active",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:47-52 (Q0732 -- foreachWindowAsActive). Rust port src/zen/common/multi_window.rs foreach_window_as_active (:39). Cell: common_utils_foreach_window_as_active_fixed_order -- the gate is a TAUTOLOGY in the port (the SAME fixed mock string both sides - always true) + the mock list is FIXED (the \"closed\" skip NEVER fires) - the callback order is pinned; the body delegates to the forEachWindow scaffold (Q0733 - NS row, UNTOUCHED); ASYNC - the wire rides a fresh tokio runtime (the sync_applier FIRST async wiring precedent). Witness: scaffold mock (no dedicated bin).",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": null,
+        "legs": [
+            "callback:browser_1",
+            "callback:browser_2"
+        ]
+    }
+}

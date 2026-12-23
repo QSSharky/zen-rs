@@ -11995,22 +11995,118 @@ baseline — футер «192 warnings emitted» авторитетен, eq_op 2
 Слайс подведён — ДЕСЯТЬ портов в 32 ячейках; тир семьи DONE
 ЗАКРЫТ 10/10; NS-остаток семьи 5 строк — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-173: ZenCommonUtils.mjs семья
-(common/modules) — слайс 1 — СЕМЬ pub-портов (currentOperatingSystem
-Q0727 / browsers Q0728 / currentBrowser Q0729 / isActiveWindow
-Q0730 / windowIsActive Q0731 / foreachWindowAsActive Q0732 /
-forEachWindowSync Q0734; ядро — src/zen/common/multi_window.rs
-:107/:130/:184/:230 + struct-методы :29/:34; JS
-ZenCommonUtils.mjs — 229 строк). NS-остаток семьи — 9 строк —
-слой 5 (forEachWindow Q0733 / getCurrentURLs Q0735 / titleOf
-Q0736 / exposableURIOf Q0737 / uriOf Q0738 /
-copyCurrentURLToClipboard Q0739 / copyCurrentURLAsMarkdownToClipboard
-Q0740 / throttle Q0741 / shouldCloseTabOnBack Q0742).
-Witness-бины: zen_common_browsers / zen_common_current_browser /
-zen_common_current_operating_system (+ for_each_window_sync —
-маппинг бинов на 7 портов — ПЕРВЫЙ шаг разведки батча:
-JS-строки портов, wire-имена + dispatch-ключи против реестра,
-конвенции ног, ожидание ячеек трасс).
+(батч INTEGRATION-173; семья ZenCommonUtils.mjs
+(common/modules) — слайс 1 от 2026-12-24): СЕМЬ pub-портов
+(currentOperatingSystem Q0727 / browsers Q0728 / currentBrowser
+Q0729 / isActiveWindow Q0730 / windowIsActive Q0731 /
+foreachWindowAsActive Q0732 / forEachWindowSync Q0734; ядра —
+src/zen/common/multi_window.rs :230/:107/:130/:29/:34/:39/:184
+(246 строк); JS ZenCommonUtils.mjs — 229 строк — :12/:31/:35/
+:39/:43/:47/:67). Семья — 16 строк очереди: 7 DONE (слайс
+ЗАКРЫВАЕТ тир 7/7) + 9 NS (forEachWindow Q0733 / getCurrentURLs
+Q0735 / titleOf Q0736 / exposableURIOf Q0737 / uriOf Q0738 /
+copyCurrentURLToClipboard Q0739 /
+copyCurrentURLAsMarkdownToClipboard Q0740 / throttle Q0741 /
+shouldCloseTabOnBack Q0742 — слой 5, не тронуты).
+
+ЧЕТЫРЕ seam-порта + ТРИ scaffold struct-метода. Scaffold-трио
+(Q0730/Q0731/Q0732 — :29/:34/:39) несёт queue-evidence
+«canonical-name-match; equivalence unverified» — прецедент
+Q0997 _onOutsideMouseTrackerExit (compact_mode.rs — DONE +
+equivalence-unverified + WIRED, mock-делегирование RECORDED):
+scaffold-методы И ЕСТЬ цели атрибуции очереди; фикстуры пинят
+их ДЕТЕРМИНИРОВАННОЕ mock-поведение (квирки записаны, НЕ
+починены).
+
+ДВА window-manager геттера (Q0728/Q0729) ДЕЛЯТ ОДИН aURL-
+литерал «navigator:browser» (B4 pin — colon-scheme aURL едет
+VERBATIM внутри ноги). NULLABILITY-дифференциал: Q0728
+отвечает u64 (enumerator-хендл ВСЕГДА присутствует) vs Q0729
+отвечает Option<u64> (окно МОЖЕТ быть null — порт НИКОГДА не
+фабрикует; Some(0) — ПРИСУТСТВУЮЩИЙ). Каноническое имя Q0729
+Коллидирует с current_browser модуля glance (ДРУГАЯ юнита —
+B170: НЕ ре-экспортируется на уровне common — ПОЛНЫЙ путь
+модуля).
+
+Witness-контракт — ЧЕТЫРЕ port-phase бина (они И ЕСТЬ
+контрактная таблица): current_operating_system 8 / browsers 8
+/ current_browser 8 / for_each_window_sync 12 — TOTAL 36
+тестов (гейт tests поимённо — PASS; имена сверены с ls tests/
+ДО прогона — урок ложного PASS b171 применён); scaffold-трио
+НЕ имеет отдельного бина (прецедент Q0997). Генератор пинит
+реплику против бинов (33 пина — все ok); emitted-ячейки
+кросс-чекают (35 ячеек — результат + порядок ног; TOTAL
+68 проверок).
+
+Квирки (записаны, НЕ починены): (1) OS-lookup CASE-SENSITIVE
+(exact object-key match) + guard порта OWN-KEYS (JS-prototype-
+chain lookup — O7 RECORDED); (2) OS-ответы IDENTITY; (3)
+enumerator-ответ НИКОГДА не null (u64 NOT Option); (4) window-
+ответ МОЖЕТ null (Some(0) — ПРИСУТСТВУЮЩИЙ); (5) scaffold-
+сравнение STRICT (JS === — case-sensitive); (6) scaffold
+currentBrowser — ФИКСИРОВАННЫЙ mock «browser_1» (JS читает
+ЖИВОЙ static getter); (7) гейт Q0732 — ТАВТОЛОГИЯ в порту (ОДНА
+И ТА ЖЕ фикс-строка с обеих сторон — всегда true) + mock-
+список ФИКСИРОВАН («closed» skip НИКОГДА не fires) + тело
+делегировит forEachWindow scaffold (Q0733 — NS-строка, НЕ
+тронута); (8) Q0734 try — PER-ITERATION (throw ловится,
+console.error логирует VERBATIM, цикл CONTINUES); (9) closed-
+чтение ДО callback (throwing callback UNREACHABLE для closed-
+окна); (10) return-value callback ИГНОРИРУЕТСЯ; console.error
+НИКОГДА не fires на нормальных итерациях.
+
+Wire — НОВЫЙ семейный файл wirings/common_utils.rs (7 wire-
+функций; импорт crate::zen::common::multi_window::{...} —
+ПОЛНЫЙ путь для всех семи (current_browser — B170: без re-
+export)). Конвенции ног: get_enumerator:{aurl} /
+get_most_recent_window:{aurl} (aURL VERBATIM — внутренний
+colon едет); OS-карта + scaffold-пары SEAM-LESS (ноги ПУСТЫЕ);
+итерация — callback:{invocation-index} + console_error:{value}
+(индекс считает ВЫЗОВЫ callback — closed-окно до callback не
+доходит). Q0732 — ASYNC: свежий tokio-runtime (прецедент
+sync_applier — ПЕРВЫЙ async-wiring; это ВТОРОЙ). 7 dispatch-
+арм (ключи common_utils_* — семейное соглашение); реестр
+1137 -> 1144 named-арм; run_spec 1490 -> 1497 строк (+7);
+очередь md5 7bd08c5b -> 2e463f5a (audit-регенерация — tool-
+managed, x2 стабилен; occ 3954 -> 3961, mine 3432 -> 3439 —
++7 уникальных wire-имён; дедупликации НЕТ); cp Rust 3321 ->
+3328; cp 125.08% -> 125.35% (3328/2655); трассы 4081 -> 4116
+(+35); DONE 1469 / NS 1364 инвариантны; остаток 1217
+инвариантен. Все 7 wire-имён + 7 dispatch-ключей свободны
+(коллизий НЕТ — glance-ключ current_browser НЕ пересекается).
+Инциденты: (1) док-комментарий ПЕРВОЙ wire-функции —
+ОДИННАДЦАТЬ строк «//!» вместо «///» (E0753 x11 — починено
+sed-диапазоном); (2) clippy doc_lazy_continuation x3 — строка
+25 module-дока начиналась с «+» (CommonMark-буллет —
+продолжения стали lazy); ПЕРЕФОРМУЛИРОВАНО (структурный фикс
+— БЕЗ #[allow]; бейслайны НЕ дрейфуют); (3) cargo fmt НЕ
+принимает --offline (урок b172 — plain fmt). Инцидентов более
+НЕТ: quick-гейты чисты (check 120 = baseline, clippy 192 =
+бейслайн — футер «192 warnings emitted» авторитетен, eq_op
+2 — варнинг-бейслайны НЕ дрейфуют); харнес 2/2 (4116/4116) —
+прогона все 35 MATCH (bare-швов НЕТ — замыкания ног пушат
+лег-токены; async Q0732 — tokio-runtime строится); witness-
+бины 36/36 (4 бина); dup — вызов ОТДЕЛЬНЫЙ, после доковых
+правок (дисциплина гейтов); полный сьёт — дельта к b172
+НУЛЕВАЯ ожидаема (35 новых файлов суть СЦЕНАРИИ).
+
+Слайс подведён — СЕМЬ портов в 35 ячейках; тир семьи DONE
+ЗАКРЫТ 7/7; NS-остаток семьи 9 строк — слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-174: ZenContentHandlerChild.sys.mjs
+семья (common/actors) — слайс 1 — ШЕСТЬ pub-портов
+(modifiersMatch Q0698 / actionForEvent Q0700 /
+sendClickDataToParent Q0701 / getTargetFromEvent Q0702 /
+on_mousedown Q0704 / on_keydown Q0706; ядра —
+src/zen/common/content_handler.rs :100/:153/:272/:334/:358/
+:382; JS ZenContentHandlerChild.sys.mjs — 198 строк). NS-
+остаток семьи — 3 строки — слой 5 (handleEvent Q0699 /
+checkSecurity Q0703 / on_click Q0705). Witness-бины:
+zen_common_content_handler_* (ПЯТЬ бинов: child / get_target /
+on_keydown / on_mousedown / send_click_data — маппинг бинов на
+6 портов — ПЕРВЫЙ шаг разведки батча: JS-строки портов, wire-
+имена + dispatch-ключи против реестра, конвенции ног,
+ожидание ячеек трасс).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

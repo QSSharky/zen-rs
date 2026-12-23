@@ -1,0 +1,16 @@
+{
+    "scenario": "common_utils_browsers_answer_zero",
+    "port": "common_utils_browsers",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:31-33 (Q0728 -- static get browsers). Rust port src/zen/common/multi_window.rs browsers (:107). Cell: common_utils_browsers_answer_zero -- the boundary 0 rides VERBATIM - the API NEVER answers null (u64 NOT Option - the nullability differential vs the Q0729 window). Witness: unit_answer_passes_verbatim.",
+    "facts": {},
+    "call": {
+        "answer": 0
+    },
+    "expected": {
+        "result": 0,
+        "legs": [
+            "get_enumerator:navigator:browser"
+        ]
+    }
+}

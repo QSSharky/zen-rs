@@ -1,0 +1,14 @@
+{
+    "scenario": "common_utils_window_is_active_match_mock_id",
+    "port": "common_utils_window_is_active",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:43-45 (Q0731 -- windowIsActive). Rust port src/zen/common/multi_window.rs window_is_active (:34). Cell: common_utils_window_is_active_match_mock_id -- the mirror scaffold comparison - the SAME fixed mock string, the match answers true. Witness: scaffold mock (no dedicated bin).",
+    "facts": {},
+    "call": {
+        "browser_id": "browser_1"
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

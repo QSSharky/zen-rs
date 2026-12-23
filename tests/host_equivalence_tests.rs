@@ -1080,11 +1080,30 @@ fn recorded_traces_all_match() {
     // (39 pins) and the emitted cells cross-check it (32 — the
     // observables: result + leg order). Every scenario MATCHES
     // the pinned observable.
+    // INTEGRATION-173 slice 1: the ZenCommonUtils family
+    // (common/modules) x35 — SEVEN pub ports of the family
+    // DONE-tier (the slice CLOSES the tier 7/7: FOUR seam
+    // ports — currentOperatingSystem Q0727 / browsers Q0728 /
+    // currentBrowser Q0729 (the TWO window-manager getters
+    // SHARE the ONE aURL literal «navigator:browser» — the B4
+    // pin; the nullability differential u64 vs Option<u64>) /
+    // forEachWindowSync Q0734 + THREE scaffold struct methods
+    // — isActiveWindow Q0730 / windowIsActive Q0731 /
+    // foreachWindowAsActive Q0732 (the queue evidence
+    // «canonical-name-match; equivalence unverified» — the
+    // Q0997 precedent: WIRED with the mock delegation
+    // RECORDED; Q0732 is ASYNC — the SECOND async wiring, the
+    // sync_applier precedent). Witness: the FOUR port-phase
+    // bins (they ARE the contract table; 36 tests) + the
+    // scaffold trio (no dedicated bin); the generator pins the
+    // replica against the bins (33 pins) and the emitted cells
+    // cross-check it (35 — the observables: result + leg
+    // order). Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4081,
-        "the recorded slice covers four thousand eighty-one scenarios"
+        4116,
+        "the recorded slice covers four thousand one hundred sixteen scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1107,7 +1126,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4081; divergence 0; unsupported 0; total 4081"),
+        report.contains("summary: match 4116; divergence 0; unsupported 0; total 4116"),
         "the summary counts: {report}"
     );
     for spec in &specs {

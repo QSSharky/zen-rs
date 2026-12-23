@@ -1,0 +1,16 @@
+{
+    "scenario": "common_utils_browsers_answer_u64_max",
+    "port": "common_utils_browsers",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/modules/ZenCommonUtils.mjs:31-33 (Q0728 -- static get browsers). Rust port src/zen/common/multi_window.rs browsers (:107). Cell: common_utils_browsers_answer_u64_max -- the u64 extreme rides VERBATIM (no coercion, no clamping). Witness: unit_answer_passes_verbatim.",
+    "facts": {},
+    "call": {
+        "answer": 18446744073709551615
+    },
+    "expected": {
+        "result": 18446744073709551615,
+        "legs": [
+            "get_enumerator:navigator:browser"
+        ]
+    }
+}
