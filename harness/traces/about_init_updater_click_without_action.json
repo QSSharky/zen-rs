@@ -1,0 +1,23 @@
+{
+ "scenario": "about_init_updater_click_without_action",
+ "port": "about_init_updater",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:180-194 (Q0408 — initUpdater: the MOZ_UPDATER guard :181-184; the click listener :185-187; the updater creation :189-193). The Rust port zen/about/update_ops.rs init_updater (:155). Cell: the click without an action — the ?.() is a silent no-op (quirk).",
+ "facts": {},
+ "call": {
+  "moz_updater": true,
+  "action_mode": null,
+  "fire_click": true,
+  "fire_listener": false
+ },
+ "expected": {
+  "result": "updater",
+  "legs": [
+   "click_listener_added",
+   "updater_created",
+   "listener_made",
+   "listener_added",
+   "check"
+  ]
+ }
+}

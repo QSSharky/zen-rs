@@ -8955,6 +8955,69 @@ Q0414, onUpdateStatus Q0415 и show Q0416) закрывает семью
 zen-about полностью (21/21 DONE-строк); альтернатива —
 семья из скаут-списка (ZenFolder.mjs / ZenCompactMode /
 ZenUIManager — по 20 строк).
+(батч INTEGRATION-133; продолжение от 2026-12-23): zen-about.js
+слайс 3b-i — UI апдейтера (три порта: инициализатор
+апдейтера initUpdater Q0408, перезапуск для обновления
+restartToUpdate Q0414, рисовальщик строк статуса show
+Q0416 — все update_ops.rs; 15 ячеек). Скаут b133: слайс
+3b тяжёл — машина статусов onUpdateStatus несёт 22
+свидетеля и 15 веток (:267-376) — нарезка пополам: 3b-i
+(init + show + restart — 32 свидетеля) и 3b-ii (машина
+статусов — 22 свидетеля). СЕМЬЯ остаётся ОТКРЫТА: слайс
+3b-ii — следующий батч закрывает семью; zen-about достигает
+21/21 DONE-строк.
+
+Формы ног слайса 3b-i: init_updater — guard-нога
+section_hidden:true (:181-184), иначе квинтет
+click_listener_added + updater_created + listener_made +
+listener_added + check (:185-193); клик-хендлер читает
+ТЕКУЩИЙ #buttonAction в момент клика (?.() —
+action_fired:{n} лишь при наличии действия; nullish-
+действие — молчаливый no-op); результат несёт «updater»
+или null (guard). show — section_hidden:false +
+section_state:{state} (ВСЕГДА :389-390) +
+text_hidden:{bool} + text_l10n:{id}:{args} /
+text_cleared (:393-399 — falsy-домен !textId сходится с
+Option + is_empty) + button_hidden:{bool} +
+button_l10n:{id} (:403-405) + primary_toggled:{bool}
+(:407) + button_focused (:409 — ONLY primary); результат
+несёт «action-set», когда слот #buttonAction (:402 —
+buttonId ? action : null) взял действие, иначе null.
+restart_to_update — guard :231-233 отвечает ДО строки
+show (тихая ячейка), затем show_restarting:{section}:
+{text_id} (:234 — литералы VERBATIM) +
+notify_quit_requested:{contract}:{topic}:{reason} (три
+литерала VERBATIM :236-243) + safe_restart:{flag} (:249)
+/ startup_quit:{flag} (флаги объединяются OR-ом, НЕ
+суммой :254) + status:{n} (ответ READY_FOR_RESTART —
+:245/:257). Квирки: клик-хендлер читает ТЕКУЩИЙ слот в
+момент клика (?.() :187 — nullish-действие молчит;
+повторные клики дают повторные проходы); falsy-домен
+textId (null / undefined / «» — Option + is_empty;
+ячейка пустой строки пинит границу домена) и слот-квирк
+:402 (buttonId при nullish-действии — JS назначает
+undefined — смоделировано как None); флаги выхода
+объединяются OR-ом, НЕ суммой (1 | 3 = 3, а не 4). Wire
+— три функции в wirings/about.rs (новых алиасов нет —
+слот show это один Option); реестр 868 → 871 named-арм.
+Свидетель — три port-бинала zen_about_*_tests (тесты
+слайса: 7/12/13) плюс python-генератор трейсов (реплика
+JS-семантики, независимая; 15/15 — расхождение нулевое).
+Дивергенции: записей ноль. Числа батча: бины 2906 → 2921
+(+15); audit-md5 a48c028c → 4077eb92 (чистый прирост три
+строки — три wire-имени; прочий дифф — сдвиги нумерации);
+DONE 1469, NOT_STARTED 1364 — метки нетронуты; cp 111.00% →
+111.11% (2950/2655 — числитель +3). Целевой харнес
+2921/2921 (2/2); полный сьёт — 11970 match / 0 fail; пул
+бинов — 1432 (дельта к b132 нулевая — трейсы суть данные,
+не тест-функции). Итог по семье zen-about: слайсы 1-2-3a-3b-i
+закрыты (20 портов); остаётся слайс 3b-ii — один порт.
+
+Следующий шаг — INTEGRATION-134: zen-about.js слайс 3b-ii
+(onUpdateStatus Q0415 — машина статусов) закрывает семью
+zen-about — 21/21 DONE-строк; альтернатива — иная семья из
+скаут-списка (ZenFolder.mjs, ZenCompactMode или ZenUIManager —
+все по 20 строк).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -5885,6 +5885,72 @@ wire-имени). Целевой харнес — 2906/2906 match (2/2); сьё�
 полный — 11970 / 0 fail @ 1432 бинов; дельта к b131
 нулевая (трейсы суть данные, не тест-функции).
 
+## Срез 106 (INTEGRATION-133): zen-about.js,
+слайс 3b-i — UI апдейтера (три порта: инициализатор
+апдейтера initUpdater Q0408, перезапуск для обновления
+restartToUpdate Q0414 и рисовальщик строк статуса show
+Q0416 — все в zen/about/update_ops.rs). СЕМЬЯ остаётся
+ОТКРЫТА: слайс 3b-ii — машина статусов onUpdateStatus
+Q0415; следующий батч закрывает семью полностью (21/21
+DONE-строк).
+
+Формы ног слайса 3b-i: init_updater — guard-нога
+section_hidden:true (:181-184 — !MOZ_UPDATER прячет
+секцию, ответ None), иначе квинтет click_listener_added
+(:185-187) + updater_created (:189) + listener_made
+(:190-191) + listener_added (:192) + check (:193);
+клик-хендлер читает ТЕКУЩИЙ #buttonAction в момент клика
+(?.() — нога action_fired:{n} лишь при наличии действия;
+nullish-действие — молчаливый no-op); результат несёт
+«updater» (созданный объект) или null (guard). show —
+section_hidden:false + section_state:{state} (ВСЕГДА
+:389-390) + text_hidden:{bool} + text_l10n:{id}:{args} /
+text_cleared (:393-399 — falsy-домен !textId: null /
+undefined / «» — сходится с Option + is_empty) +
+button_hidden:{bool} + button_l10n:{id} (:403-405) +
+primary_toggled:{bool} (:407) + button_focused (:409 —
+ONLY primary); результат несёт «action-set», когда слот
+#buttonAction (:402 — buttonId ? action : null) взял
+действие, иначе null. restart_to_update — guard :231-233
+отвечает ДО строки show (тихая ячейка), затем
+show_restarting:{section}:{text_id} (:234 — литералы
+VERBATIM) + notify_quit_requested:{contract}:{topic}:
+{reason} (три литерала VERBATIM :236-243) +
+safe_restart:{flag} (:249) / startup_quit:{flag} (флаги
+объединяются OR-ом — побитово, НЕ суммой :254) +
+status:{n} (ответ READY_FOR_RESTART — :245/:257).
+
+Квирки записаны (не починены): init_updater — клик-
+хендлер читает ТЕКУЩИЙ слот в момент клика (?.() :187 —
+nullish-действие молчит; повторные клики с тем же
+действием дают повторные проходы); show — falsy-домен
+textId (null / undefined / «» — Option + is_empty;
+ячейка пустой строки пинит границу домена) и слот-
+квирк :402 (buttonId при nullish-действии назначает
+undefined в JS — смоделировано как None);
+restart_to_update — флаги выхода объединяются OR-ом, НЕ
+суммой (1 | 3 = 3, а не 4); guard состояния отвечает ДО
+всего.
+
+Wire — рост того же wirings/about.rs: три wire-функции
+(новых type-алиасов не нужно — слот show это один
+Option). Регистрация — через те же use-блоки; реестр
+вырос 868 → 871 named-арм (about-арм стало двадцать).
+
+Свидетель b133 — три port-бинала zen_about_*_tests (тесты
+слайса: 7 + 12 + 13) плюс python-генератор трейсов —
+реплика JS-семантики (независима от харнеса);
+расхождение нулевое: 15/15.
+
+Дивергенций слайс 3b-i не нёс — записей ноль. Числа
+батча: бины 2906 → 2921 (+15); аудит-очередь md5 a48c028c
+→ 4077eb92: чистый прирост три строки (три wire-
+функции); остальной дифф — сдвиги нумерации;
+DONE 1469, NOT_STARTED 1364 — метки нетронуты. cp —
+111.00% → 111.11% (2950/2655; числитель +3: три
+wire-имени). Целевой харнес — 2921/2921 match (2/2); сьёт
+полный — 11970 match / 0 fail; пул бинов — 1432 (дельта к
+b132 нулевая: трейсы суть данные, не тест-функции).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -5912,6 +5978,11 @@ wire-имени). Целевой харнес — 2906/2906 match (2/2); сьё�
 | about_init_links_click_without_link | about_init_links | hand-fixture | match |
 | about_init_links_empty_url | about_init_links | hand-fixture | match |
 | about_init_links_truthy_url | about_init_links | hand-fixture | match |
+| about_init_updater_click_fires_action | about_init_updater | hand-fixture | match |
+| about_init_updater_click_without_action | about_init_updater | hand-fixture | match |
+| about_init_updater_full_registration | about_init_updater | hand-fixture | match |
+| about_init_updater_guard_no_moz_updater | about_init_updater | hand-fixture | match |
+| about_init_updater_listener_fires | about_init_updater | hand-fixture | match |
 | about_init_version_click_collapsed | about_init_version | hand-fixture | match |
 | about_init_version_click_not_collapsed | about_init_version | hand-fixture | match |
 | about_init_version_rolling_twilight | about_init_version | hand-fixture | match |
@@ -5928,6 +5999,16 @@ wire-имени). Целевой харнес — 2906/2906 match (2/2); сьё�
 | about_release_notes_url_about_blank | about_release_notes_url | hand-fixture | match |
 | about_release_notes_url_pref_invalid | about_release_notes_url | hand-fixture | match |
 | about_release_notes_url_pref_valid | about_release_notes_url | hand-fixture | match |
+| about_restart_to_update_cancel_data_ready | about_restart_to_update | hand-fixture | match |
+| about_restart_to_update_failed_quit_ready | about_restart_to_update | hand-fixture | match |
+| about_restart_to_update_guard_not_pending | about_restart_to_update | hand-fixture | match |
+| about_restart_to_update_happy_quit_succeeds | about_restart_to_update | hand-fixture | match |
+| about_restart_to_update_safe_mode_restart | about_restart_to_update | hand-fixture | match |
+| about_show_button_absent_nulls_slot | about_show | hand-fixture | match |
+| about_show_empty_button_id_absent | about_show | hand-fixture | match |
+| about_show_full_row_all_present | about_show | hand-fixture | match |
+| about_show_primary_focus_full | about_show | hand-fixture | match |
+| about_show_text_absent_cleared | about_show | hand-fixture | match |
 | about_start_download_null | about_start_download | hand-fixture | match |
 | about_start_download_present | about_start_download | hand-fixture | match |
 | about_stop_update_checks_absent | about_stop_update_checks | hand-fixture | match |
@@ -8794,4 +8875,4 @@ wire-имени). Целевой харнес — 2906/2906 match (2/2); сьё�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2906; divergence 0; unsupported 0; total 2906
+summary: match 2921; divergence 0; unsupported 0; total 2921

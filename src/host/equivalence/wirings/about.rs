@@ -18,10 +18,12 @@
 //! — FOUR DONE ports, the sixteen trace cells). The family scout
 //! (the entry carries it): the largest UNTRACED queue family after
 //! the routing closure (21 DONE rows Q0396..Q0416 — one dedicated
-//! test bin per port, the 165-witness pool); slice 3b (the
-//! updater-status cluster: initUpdater / restartToUpdate /
-//! onUpdateStatus / show) rides the NEXT batch — the family stays
-//! OPEN.
+//! test bin per port, the 165-witness pool); slice 3b-i (the
+//! updater UI: initUpdater Q0408 + show Q0416 +
+//! restartToUpdate Q0414 — THREE DONE ports, the fifteen
+//! trace cells); slice 3b-ii (the status machine:
+//! onUpdateStatus Q0415) rides the NEXT batch — the family
+//! stays OPEN.
 //!
 //! The mirror: update_ops.rs carries ALL 21 ports; the lib.rs
 //! ZenAbout stub (new / get_version / get_build_info) rides the
@@ -100,7 +102,31 @@
 //!   None / button != 0 — the single :165-167 guard, the absent
 //!   prevent/open legs pin them); the left click on a link rides
 //!   prevent_default + open:{target}:{url} (the :168-169 order —
-//!   the open_link delegation, "tab" VERBATIM).
+//!   the open_link delegation, "tab" VERBATIM);
+//! - init_updater (slice 3b-i) rides section_hidden:true (the
+//!   guard :181-184 — ONLY the !MOZ_UPDATER answer; the result
+//!   null then) + click_listener_added (:185-187) +
+//!   updater_created (:189) + listener_made (:190-191) +
+//!   listener_added (:192) + check (:193) + action_fired:{n}
+//!   (the click with an action — the ?.() at click time) +
+//!   listener_fired (the update listener fires); the result
+//!   carries "updater" (the created object) or null (the guard);
+//! - show (slice 3b-i) rides section_hidden:false +
+//!   section_state:{state} (ALWAYS — :389-390) +
+//!   text_hidden:{bool} + text_l10n:{id}:{args} / text_cleared
+//!   (:393-399) + button_hidden:{bool} + button_l10n:{id}
+//!   (:401-406) + primary_toggled:{bool} (:407) +
+//!   button_focused (:409 — ONLY primary); the result carries
+//!   "action-set" when the #buttonAction slot (:402) took the
+//!   action, null when the slot nulled;
+//! - restart_to_update (slice 3b-i) rides
+//!   show_restarting:{section}:{text_id} (:234) +
+//!   notify_quit_requested:{contract}:{topic}:{reason} (the
+//!   THREE literals VERBATIM :236-243) + safe_restart:{flag}
+//!   (:249) + startup_quit:{flag} (the flags OR-ed — bitwise
+//!   OR, NOT summed :254) + status:{n} (the READY_FOR_RESTART
+//!   answer — :245/:257); the guard :231-233 answers BEFORE
+//!   the show row (the silent cell).
 //!
 //! The QUIRK class (recorded, NOT fixed):
 //! - is_rolling_version: String.includes is CASE-SENSITIVE — "T"
@@ -143,14 +169,27 @@
 //!   build_date;
 //! - copy_build_info (slice 3a): the hint timer re-arms on EVERY
 //!   copy (the :128 clear precedes the :129 arm — the stale timer
-//!   dies; COPIED_HINT_MS rides VERBATIM).
+//!   dies; COPIED_HINT_MS rides VERBATIM);
+//! - init_updater (slice 3b-i): the click handler reads the
+//!   CURRENT #buttonAction at CLICK time (the ?.() :187 — a
+//!   nullish action is a silent no-op; repeated clicks with the
+//!   same action fire each time);
+//! - show (slice 3b-i): the falsy textId domain — the JS !textId
+//!   (null/undefined/"") converges with the port Option +
+//!   is_empty; the button_action quirk — a buttonId present with
+//!   a nullish action assigns undefined (JS), modelled as None
+//!   (the :402 domain);
+//! - restart_to_update (slice 3b-i): the quit flags are OR-ed,
+//!   NOT summed (:254 — 1 | 3 = 3, not 4); the state guard
+//!   :231-233 answers BEFORE everything (the silent cell).
 // ================================================================
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::about::{
     add_event_listener, arch, build_date, build_info, check_for_updates, copy_build_info, destroy,
-    init_links, init_version, is_rolling_version, manual_update_url, open_link, release_notes_url,
-    start_download, stop_update_checks, update, update_version, VersionArgs, VersionKeyListener,
+    init_links, init_updater, init_version, is_rolling_version, manual_update_url, open_link,
+    release_notes_url, restart_to_update, show, start_download, stop_update_checks, update,
+    update_version, ShowOptions, VersionArgs, VersionKeyListener,
 };
 use serde_json::Value;
 use std::cell::RefCell;
@@ -802,6 +841,245 @@ pub(in crate::host::equivalence) fn wire_about_init_links(spec: &TraceSpec) -> V
             });
         }
     }
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0408 initUpdater wiring — the updater initialiser (the
+/// guard :181-184 — !MOZ_UPDATER hides the section and the
+/// answer is None; the click listener :185-187 — the ?.() on
+/// the CURRENT #buttonAction at click time; the creation
+/// :189-193 — created, listener made, added, check; the
+/// result carries "updater" (the created object) or null (the
+/// guard answer)).
+pub(in crate::host::equivalence) fn wire_about_init_updater(spec: &TraceSpec) -> Verdict {
+    let moz_updater = f_bool(&spec.call, "moz_updater");
+    let action_mode = spec.call["action_mode"].as_u64();
+    let fire_click = f_bool(&spec.call, "fire_click");
+    let fire_listener = f_bool(&spec.call, "fire_listener");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let click_slot: AboutClickSlot = Rc::new(RefCell::new(None));
+    let listener_slot: AboutClickSlot = Rc::new(RefCell::new(None));
+    let updater = init_updater(
+        moz_updater,
+        &mut (),
+        {
+            let l = legs.clone();
+            move |_: &mut (), hidden: bool| l.borrow_mut().push(format!("section_hidden:{hidden}"))
+        },
+        &mut (),
+        {
+            let l = legs.clone();
+            let slot = click_slot.clone();
+            move |_: &mut (), handler: Box<dyn FnMut() + 'static>| {
+                l.borrow_mut().push("click_listener_added".to_string());
+                *slot.borrow_mut() = Some(handler);
+            }
+        },
+        {
+            let l = legs.clone();
+            move || match action_mode {
+                None => None,
+                Some(n) => {
+                    let inner = l.clone();
+                    Some(Box::new(move || {
+                        inner.borrow_mut().push(format!("action_fired:{n}"))
+                    }))
+                }
+            }
+        },
+        {
+            let l = legs.clone();
+            move || l.borrow_mut().push("updater_created".to_string())
+        },
+        {
+            let l = legs.clone();
+            move || {
+                l.borrow_mut().push("listener_made".to_string());
+                let inner = l.clone();
+                Box::new(move || inner.borrow_mut().push("listener_fired".to_string()))
+            }
+        },
+        {
+            let l = legs.clone();
+            let slot = listener_slot.clone();
+            move |_: &mut (), handler: Box<dyn FnMut() + 'static>| {
+                l.borrow_mut().push("listener_added".to_string());
+                *slot.borrow_mut() = Some(handler);
+            }
+        },
+        {
+            let l = legs.clone();
+            move |_: &mut ()| l.borrow_mut().push("check".to_string())
+        },
+    );
+    if fire_click {
+        if let Some(click) = click_slot.borrow_mut().as_mut() {
+            click();
+        }
+    }
+    if fire_listener {
+        if let Some(listener) = listener_slot.borrow_mut().as_mut() {
+            listener();
+        }
+    }
+    let observed = legs.borrow().clone();
+    let result = if updater.is_some() {
+        Value::from("updater")
+    } else {
+        Value::Null
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0416 show wiring — the update-row painter (the section
+/// ALWAYS unhidden + dataset.state :389-390; the text :393-399
+/// — hidden = !textId, the l10n set or the element cleared; the
+/// #buttonAction slot :402 — buttonId ? action : null; the
+/// button :403-406; the primary toggle :407 + the focus :409 —
+/// ONLY primary; the result carries "action-set" when the slot
+/// took the action, null when the slot nulled).
+pub(in crate::host::equivalence) fn wire_about_show(spec: &TraceSpec) -> Verdict {
+    let state = f_str(&spec.call, "state");
+    let text_id = f_opt_str(&spec.call, "text_id");
+    let text_args = f_str(&spec.call, "text_args");
+    let button_id = f_opt_str(&spec.call, "button_id");
+    let has_action = f_bool(&spec.call, "has_action");
+    let primary = f_bool(&spec.call, "primary");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let mut button_action: Option<Box<dyn FnMut() + 'static>> = None;
+    show(
+        &state,
+        ShowOptions {
+            text_id: text_id.as_deref(),
+            text_args: &text_args,
+            button_id: button_id.as_deref(),
+            action: if has_action {
+                let l = legs.clone();
+                Some(Box::new(move || {
+                    l.borrow_mut().push("action_body".to_string())
+                }))
+            } else {
+                None
+            },
+            primary,
+        },
+        &mut (),
+        {
+            let l = legs.clone();
+            move |_: &mut (), hidden: bool| l.borrow_mut().push(format!("section_hidden:{hidden}"))
+        },
+        {
+            let l = legs.clone();
+            move |_: &mut (), value: &str| l.borrow_mut().push(format!("section_state:{value}"))
+        },
+        &mut (),
+        {
+            let l = legs.clone();
+            move |_: &mut (), hidden: bool| l.borrow_mut().push(format!("text_hidden:{hidden}"))
+        },
+        {
+            let l = legs.clone();
+            move |_: &mut (), id: &str, args: &String| {
+                l.borrow_mut().push(format!("text_l10n:{id}:{args}"))
+            }
+        },
+        {
+            let l = legs.clone();
+            move |_: &mut ()| l.borrow_mut().push("text_cleared".to_string())
+        },
+        &mut (),
+        &mut button_action,
+        {
+            let l = legs.clone();
+            move |_: &mut (), hidden: bool| l.borrow_mut().push(format!("button_hidden:{hidden}"))
+        },
+        {
+            let l = legs.clone();
+            move |_: &mut (), id: &str| l.borrow_mut().push(format!("button_l10n:{id}"))
+        },
+        {
+            let l = legs.clone();
+            move |_: &mut (), flag: bool| l.borrow_mut().push(format!("primary_toggled:{flag}"))
+        },
+        {
+            let l = legs.clone();
+            move |_: &mut ()| l.borrow_mut().push("button_focused".to_string())
+        },
+    );
+    let observed = legs.borrow().clone();
+    let result = if button_action.is_some() {
+        Value::from("action-set")
+    } else {
+        Value::Null
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0414 restartToUpdate wiring — the restart flow (the
+/// state guard :231-233 — anything but STATE_PENDING answers
+/// BEFORE the show row; the restarting row :234 (the family
+/// show B070); the cancelQuit carrier :236-243 — the THREE
+/// literals VERBATIM; .data set -> READY_FOR_RESTART and stop
+/// :244-247; the safe mode :248-251; the quit flags OR-ed
+/// :252-258 — a failed quit -> READY_FOR_RESTART).
+pub(in crate::host::equivalence) fn wire_about_restart_to_update(spec: &TraceSpec) -> Verdict {
+    let aus_current_state = f_u64(&spec.call, "aus_current_state") as u32;
+    let state_pending = f_u64(&spec.call, "state_pending") as u32;
+    let cancel_data = f_bool(&spec.call, "cancel_data");
+    let in_safe_mode = f_bool(&spec.call, "in_safe_mode");
+    let quit_result = f_bool(&spec.call, "quit_result");
+    let e_attempt_quit = f_u64(&spec.call, "e_attempt_quit") as u32;
+    let e_restart = f_u64(&spec.call, "e_restart") as u32;
+    let ready_for_restart_status = f_u64(&spec.call, "ready_for_restart_status") as u32;
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    restart_to_update(
+        aus_current_state,
+        state_pending,
+        {
+            let l = legs.clone();
+            move |section: &str, text_id: &str| {
+                l.borrow_mut()
+                    .push(format!("show_restarting:{section}:{text_id}"))
+            }
+        },
+        {
+            let l = legs.clone();
+            move |contract: &str, topic: &str, reason: &str| {
+                l.borrow_mut()
+                    .push(format!("notify_quit_requested:{contract}:{topic}:{reason}"));
+                cancel_data
+            }
+        },
+        in_safe_mode,
+        e_attempt_quit,
+        e_restart,
+        {
+            let l = legs.clone();
+            move |flag: u32| l.borrow_mut().push(format!("safe_restart:{flag}"))
+        },
+        {
+            let l = legs.clone();
+            move |flag: u32| {
+                l.borrow_mut().push(format!("startup_quit:{flag}"));
+                quit_result
+            }
+        },
+        ready_for_restart_status,
+        {
+            let l = legs.clone();
+            move |status: u32| l.borrow_mut().push(format!("status:{status}"))
+        },
+    );
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),

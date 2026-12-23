@@ -1,0 +1,27 @@
+{
+ "scenario": "about_show_full_row_all_present",
+ "port": "about_show",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:387-411 (Q0416 — show: the section :388-390; the text :392-399; the button slot :402; the primary :407-409). The Rust port zen/about/update_ops.rs show (:234). Cell: the full row — every element present, primary off.",
+ "facts": {},
+ "call": {
+  "state": "available",
+  "text_id": "zen-about-update-available",
+  "text_args": "1.2.3",
+  "button_id": "zen-about-update-update-button",
+  "has_action": true,
+  "primary": false
+ },
+ "expected": {
+  "result": "action-set",
+  "legs": [
+   "section_hidden:false",
+   "section_state:available",
+   "text_hidden:false",
+   "text_l10n:zen-about-update-available:1.2.3",
+   "button_hidden:false",
+   "button_l10n:zen-about-update-update-button",
+   "primary_toggled:false"
+  ]
+ }
+}

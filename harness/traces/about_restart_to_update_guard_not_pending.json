@@ -1,0 +1,21 @@
+{
+ "scenario": "about_restart_to_update_guard_not_pending",
+ "port": "about_restart_to_update",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:229-259 (Q0414 — restartToUpdate: the state guard :231-233; the restarting row :234; the cancelQuit carrier :236-243; the safe mode :248-251; the quit OR :252-258). The Rust port zen/about/update_ops.rs restart_to_update (:357). Cell: the state guard — anything but STATE_PENDING answers BEFORE the show row (silent).",
+ "facts": {},
+ "call": {
+  "aus_current_state": 4,
+  "state_pending": 2,
+  "cancel_data": true,
+  "in_safe_mode": false,
+  "quit_result": true,
+  "e_attempt_quit": 1,
+  "e_restart": 256,
+  "ready_for_restart_status": 7
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "scenario": "about_show_text_absent_cleared",
+ "port": "about_show",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:387-411 (Q0416 — show: the section :388-390; the text :392-399; the button slot :402; the primary :407-409). The Rust port zen/about/update_ops.rs show (:234). Cell: the absent textId — the element cleared, the button keeps its slot.",
+ "facts": {},
+ "call": {
+  "state": "available",
+  "text_id": null,
+  "text_args": "",
+  "button_id": "zen-about-update-update-button",
+  "has_action": true,
+  "primary": false
+ },
+ "expected": {
+  "result": "action-set",
+  "legs": [
+   "section_hidden:false",
+   "section_state:available",
+   "text_hidden:true",
+   "text_cleared",
+   "button_hidden:false",
+   "button_l10n:zen-about-update-update-button",
+   "primary_toggled:false"
+  ]
+ }
+}

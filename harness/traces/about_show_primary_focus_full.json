@@ -1,0 +1,28 @@
+{
+ "scenario": "about_show_primary_focus_full",
+ "port": "about_show",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:387-411 (Q0416 — show: the section :388-390; the text :392-399; the button slot :402; the primary :407-409). The Rust port zen/about/update_ops.rs show (:234). Cell: the primary row — the toggle true + the focus (:407-409).",
+ "facts": {},
+ "call": {
+  "state": "downloading",
+  "text_id": "zen-about-update-downloading",
+  "text_args": "42",
+  "button_id": "zen-about-update-download-manually",
+  "has_action": true,
+  "primary": true
+ },
+ "expected": {
+  "result": "action-set",
+  "legs": [
+   "section_hidden:false",
+   "section_state:downloading",
+   "text_hidden:false",
+   "text_l10n:zen-about-update-downloading:42",
+   "button_hidden:false",
+   "button_l10n:zen-about-update-download-manually",
+   "primary_toggled:true",
+   "button_focused"
+  ]
+ }
+}
