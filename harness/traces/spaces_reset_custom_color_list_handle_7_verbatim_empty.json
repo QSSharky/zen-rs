@@ -1,0 +1,16 @@
+{
+ "scenario": "spaces_reset_custom_color_list_handle_7_verbatim_empty",
+ "port": "reset_custom_color_list",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2364-2366 (Q2500). Cell: the unit_empty_html_verbatim probe ground -- the VERBATIM empty string on the seam (bare trailing colon).",
+ "facts": {},
+ "call": {
+  "custom_color_list": 7
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_inner_html:7:"
+  ]
+ }
+}

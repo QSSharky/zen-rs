@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_add_custom_color_opacity_half_appends_80",
+ "port": "add_custom_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:901-945 (Q2428). Cell: the unit_appends_opacity probe ground -- 0.5 * 255 = 127.5 rounds to 128 = 0x80.",
+ "facts": {},
+ "call": {
+  "color": "#123456",
+  "color_opacity": 0.5
+ },
+ "expected": {
+  "result": {
+   "color": "#12345680",
+   "color_prefix_added": false,
+   "opacity_appended": true,
+   "custom_color_input_cleared": true,
+   "opacity_reset": true,
+   "update_current_workspace": true,
+   "dot_prepend": true
+  },
+  "legs": []
+ }
+}

@@ -7179,6 +7179,100 @@ witness-бинов (color-list 3, dark-mode 2,
 elements 2, geometry 2, accent 1,
 workspace-gradient 2); дальше — слайс 2
 color-list.
+
+## Срез 120 (INTEGRATION-147): ZenGradientGenerator.mjs,
+слайс 2 «color-list» (ТРИ порта —
+addColorToCustomList (Q2427), addCustomColor
+(Q2428), resetCustomColorList (Q2500) — ОДИН
+файл: gradient_generator.rs; JS :877-899 /
+:901-945 / :2364-2366). СЕМЬЯ
+ZenGradientGenerator — 88 DONE-строк
+(цветовое ядро заведено ранее);
+color-list — 3 из 18 witness-бинов семьи
+(25 тестов: 5 + 12 + 8).
+
+Форма ног слайса: СВЯЗНОСТЬ ТРИО —
+ADD-сторона регистратор пушит MODELLED
+карриер (XUL-парс фрагмента + data-color /
+label / dot-записи + command-бин — несёт
+поля карриера: remove_command_requested:
+true; ног НЕТ — appendChild едет
+мутацией карриера; результат — ФИНАЛЬНЫЙ
+список: порядок + дубликаты СОХРАНЯЮТСЯ);
+INPUT-нормализатор — тело async
+addCustomColor БЕЗ await (промис резолвится
+немедленно — порт ЕСТЬ весь observable):
+guard пустого входа (falsy-домен — null,
+НИ одной ноги), opacity hex-append на
+STRICT < 1 (JS-конвейер round +
+padStart(2, "0") + toUpperCase: 0.5 →
+127.5 → 128 = 0x80; -1 → -255 → «-ff» →
+padStart NO-OP (длина 3) → «-FF»;
+tiny: -0.001 → -0.255 → -0 → POSITIVE
+arm «00»; 0.4999 → 127.4745 → 127 =
+0x7F; 1.0 — STRICT-граница ПРОПУСКАЕТ
+блок), #-префикс-добор
+на regex 3-to-6 ASCII-hex (ячейка
+«123456» + 0.5 — opacity-блок ПРОПУСКАЕТ
+(нет «#»), префикс-добор ВСЁ РАВНО
+fires); DOM-side effects несёт РЕЗУЛЬТАТ
+— ФЛАГИ (input clear / opacity reset /
+dot prepend / workspace update — ВСЕ true
+после guard; ног НЕТ); RESET-сторона —
+innerHTML-очистка: VERBATIM пустая строка
+на шве (нога set_inner_html:{handle}: —
+голой запятой на хвосте; handle
+HOST-RESOLVED; поток 0 / 42 / u64::MAX —
+проба P4 бины b204).
+
+HOST-SIDE (no port trace): чтения
+customColorInput / getElementById /
+panel / customColorList. Leading-#
+приватность DROPPED (B171 прецедент).
+ДИВЕРГЕНЦИЯ (записана, НЕ починена):
+is_finite-guard порта против JS —
+NEG_INFINITY: JS (-inf).toString(16)
+бросает RangeError, порт ПРОПУСКАЕТ
+append («#123456» нетронутое) — UI
+opacity-вход НЕпорождающий не-конечные
+значения; witness-бин
+branch_non_finite_negative_opacity_skips_append
+пинит. Входы NaN/Infinity НЕ
+ПРЕДСТАВИМЫ в формате трасс (прецедент
+json_f64) — только witness-пины.
+
+Двойной пин: реплика JS-семантики на
+python (35/35 witness-пинов — реплика
+пинится на witness-граунд-троых:
+карриер-пуш + opacity-конвейер +
+hex-лексер + regex префикса) ×
+НЕЗАВИСИМЫЙ пин по witness-таблице проб —
+19/19 ячейки; лексемы результатов
+следуют json_f64-конвенции (целые —
+INTEGER-лексемы: 0 / 1 / -1; дробные —
+float: 0.5 / 0.4999 / -0.001).
+
+Числа батча: трейсы 3168 → 3187 (+19);
+аудит-очередь md5 c488b5b4 → 738a7026;
+прирост ТРЁХ строк чистым (+3 wire;
+хелперов НЕТ новых (json_f64,
+compare_legs, merge_details, compare_result,
+verdict — ВСЕ домашние; numstat 183/180);
+метки очереди на месте: DONE 1469,
+NOT_STARTED 1364; cp — 114.05% → 114.16%
+(3031/2655). Целевой харнес — 3187/3187
+(2/2 харнес-теста). Полный прогон —
+11970 match, 0 fail; бинов 1432 —
+дельта к b146 НУЛЕВАЯ — 19 новых файлов
+суть СЦЕНАРИИ (данные, не тест-функции).
+
+Итог слайса — ТРИ порта в ячейках;
+color-list ЗАКРЫТ (3/3 witness-бина, 25
+тестов); семья ZenGradientGenerator
+продолжена — на диске остаются 9
+witness-бинов (dark-mode 2, elements 2,
+geometry 2, accent 1, workspace-gradient
+2); дальше — слайс 3 dark-mode.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9291,6 +9385,23 @@ color-list.
 | space_element_watch_selected_tab_switch_tab | space_element_watch_selected_tab | hand-fixture | match |
 | space_element_workspace_uuid_empty_id | space_element_workspace_uuid | hand-fixture | match |
 | space_element_workspace_uuid_typical | space_element_workspace_uuid | hand-fixture | match |
+| spaces_add_color_to_custom_list_empty_color_inert | add_color_to_custom_list | hand-fixture | match |
+| spaces_add_color_to_custom_list_empty_list_appends | add_color_to_custom_list | hand-fixture | match |
+| spaces_add_color_to_custom_list_inert_payload_verbatim | add_color_to_custom_list | hand-fixture | match |
+| spaces_add_color_to_custom_list_preserves_order_and_duplicates | add_color_to_custom_list | hand-fixture | match |
+| spaces_add_custom_color_empty_input_returns_null | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_hash_added_ascii_hex3 | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_hash_added_hex6_upper | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_hex_prefix_after_opacity_skip | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_long_hash_no_append | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_named_color_no_hash | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_negative_opacity_dash_ff | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_opacity_boundary_rounds_7f | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_opacity_half_appends_80 | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_opacity_none_default_no_append | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_opacity_one_strict_no_append | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_opacity_zero_appends_00 | add_custom_color | hand-fixture | match |
+| spaces_add_custom_color_tiny_negative_rounds_to_00 | add_custom_color | hand-fixture | match |
 | spaces_blend_half | blend_colors | oracle | match |
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
@@ -9414,6 +9525,8 @@ color-list.
 | spaces_open_theme_picker_sequence | open_theme_picker_for_workspace | oracle | match |
 | spaces_recalculate_dots_empty | recalculate_dots | oracle | match |
 | spaces_recalculate_dots_two | recalculate_dots | oracle | match |
+| spaces_reset_custom_color_list_handle_7_verbatim_empty | reset_custom_color_list | hand-fixture | match |
+| spaces_reset_custom_color_list_handle_max_flows | reset_custom_color_list | hand-fixture | match |
 | spaces_resolve_system_accent_falsy | resolve_system_accent_color | hand-fixture | match |
 | spaces_resolve_system_accent_passthrough | resolve_system_accent_color | hand-fixture | match |
 | spaces_resolve_system_accent_truthy_zero | resolve_system_accent_color | hand-fixture | match |
@@ -10350,4 +10463,4 @@ color-list.
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3168; divergence 0; unsupported 0; total 3168
+summary: match 3187; divergence 0; unsupported 0; total 3187

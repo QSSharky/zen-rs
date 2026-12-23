@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_add_color_to_custom_list_empty_list_appends",
+ "port": "add_color_to_custom_list",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:877-899 (Q2427). Cell: the unit_appends probe ground -- ONE modelled item {color, remove_command_requested: true}.",
+ "facts": {},
+ "call": {
+  "initial_list": [],
+  "color": "red"
+ },
+ "expected": {
+  "result": [
+   {
+    "color": "red",
+    "remove_command_requested": true
+   }
+  ],
+  "legs": []
+ }
+}

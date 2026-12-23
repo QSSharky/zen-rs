@@ -775,11 +775,17 @@ fn recorded_traces_all_match() {
     // + the JS % dividend-sign table rotation + the ANGLE pipeline (the
     // 16-button quantisation) + the add/remove listener pairs. Every
     // scenario MATCHES the pinned observable.
+    // INTEGRATION-147: the color-list slice 2 x19 oracle legs — the
+    // ZenGradientGenerator.mjs custom-color-list trio (addColorToCustomList
+    // + addCustomColor + resetCustomColorList) — the modelled carrier push
+    // + the pure input normalizer (the opacity hex-append domain) + the
+    // VERBATIM innerHTML clear. Every scenario MATCHES the pinned
+    // observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3168,
-        "the recorded slice covers three thousand one hundred sixty-eight scenarios"
+        3187,
+        "the recorded slice covers three thousand one hundred eighty-seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -802,7 +808,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3168; divergence 0; unsupported 0; total 3168"),
+        report.contains("summary: match 3187; divergence 0; unsupported 0; total 3187"),
         "the summary counts: {report}"
     );
     for spec in &specs {

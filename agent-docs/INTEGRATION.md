@@ -9909,6 +9909,93 @@ witness-бинов). Альтернатива — dark-mode
 кластер (should_be_dark_mode +
 handle_dark_mode_change — 2 бина, 16
 тестов). Слайс 2 — по скаут-плану батча.
+(батч INTEGRATION-147; слайс 2 «color-list» —
+семья ZenGradientGenerator (2026-12-23):
+ТРИ порта (addColorToCustomList Q2427 +
+addCustomColor Q2428 + resetCustomColorList
+Q2500 — ОДИН файл gradient_generator.rs;
+JS :877-899 / :901-945 / :2364-2366; всего
+19 ячеек трасс). СЕМЬЯ ZenGradientGenerator
+— 88 DONE-строк (цветовое ядро заведено
+ранее); color-list — 3 из 18 witness-бинов
+семьи (25 тестов: 5 + 12 + 8).
+
+Форма ног слайса: СВЯЗНОСТЬ ТРИО —
+ADD-сторона регистратор пушит MODELLED
+карриер (XUL-парс + data-color / label /
+dot-записи + command-бин — несёт поля
+карриера; ног НЕТ — appendChild едет
+мутацией карриера; результат — ФИНАЛЬНЫЙ
+список: порядок + дубликаты сохраняются);
+INPUT-нормализатор — тело async
+addCustomColor БЕЗ await (промис
+резолвится немедленно — порт ЕСТЬ весь
+observable): guard пустого входа (falsy —
+null), opacity hex-append на STRICT < 1
+(JS-конвейер round + padStart(2, "0") +
+toUpperCase: 0.5 → «80»; -1 →
+«-FF» — padStart NO-OP; -0.001 → -0 →
+POSITIVE arm «00»; 1.0 — STRICT-граница
+пропускает), #-префикс-добор на regex
+3-to-6 ASCII-hex
+(ячейка «123456» + 0.5 — opacity-блок
+пропускает, префикс fires), DOM-side
+effects несёт РЕЗУЛЬТАТ — ФЛАГИ (ног
+NET); RESET-сторона — innerHTML-очистка:
+VERBATIM пустая строка на шве (нога
+set_inner_html:{handle}: — голая запятая
+на хвосте; handle HOST-RESOLVED — поток
+0 / 42 / u64::MAX). HOST-SIDE: чтения
+customColorInput / getElementById /
+panel / customColorList. Leading-#
+DROPPED (B171). ДИВЕРГЕНЦИЯ (записана,
+НЕ починена): is_finite-guard порта против
+JS — NEG_INFINITY: JS бросает RangeError,
+порт пропускает append — witness-бин
+пинит; NaN/Infinity НЕ ПРЕДСТАВИМЫ
+(json_f64) — только witness-пины.
+
+Wire-часть — файл wirings/spaces.rs тот же
+(family-append — SPACES-семья): ТРИ
+wire-имени (хелперы — ВСЕ домашние:
+compare_legs, compare_result, json_f64,
+merge_details, verdict); очередь +3 строки
+чистым приростом (md5 c488b5b4 → 738a7026;
+numstat 183/180); хвост run_spec
+1239 → 1242 (ТРИ dispatch-армы);
+Inventory Rust=3028 → 3031 (уникальный
+прирост +3 — имена ВСЕ новые); реестр
+938 → 941 named-арм; метки очереди —
+НА МЕСТЕ: DONE 1469 / NOT_STARTED 1364;
+cp — 114.05% → 114.16% (3031/2655).
+Целевой харнес — 3187/3187 (2/2
+харнес-теста); полный прогон — 11970
+match / 0 fail; бинов 1432 — дельта к
+b146 НУЛЕВАЯ — все 19 новых файлов суть
+СЦЕНАРИИ — данные, НЕ тест-функции;
+свидетелей — ТРИ портовых
+бина (25 тестов: 5 + 12 + 8); двойной пин
+— python-реплика JS-семантики (реплика:
+карриер-пуш, opacity-конвейер, hex-лексер,
+regex префикса — против НЕЗАВИСИМОЙ
+таблицы witness-проб) — 19/19, пины
+35/35.
+Итог: ТРИ порта в ячейках; color-list
+ЗАКРЫТ (3/3 witness-бина, 25 тестов);
+семья ZenGradientGenerator продолжена —
+на диске остаются 9 witness-бинов
+(dark-mode 2, elements 2, geometry 2,
+accent 1, workspace-gradient 2); дальше —
+слайс 3 dark-mode.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-148:
+семья ZenGradientGenerator — слайс 3
+«dark-mode» (ДВА порта: should_be_dark_mode
+и handle_dark_mode_change — ДВА witness-
+бина, 16 тестов: 8 + 8; после dark-mode на
+диске останутся 7 witness-бинов).
+Альтернатива — elements-кластер (2 бина).
+Слайс 3 — по скаут-плану батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

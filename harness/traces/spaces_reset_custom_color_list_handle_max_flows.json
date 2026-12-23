@@ -1,0 +1,16 @@
+{
+ "scenario": "spaces_reset_custom_color_list_handle_max_flows",
+ "port": "reset_custom_color_list",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2364-2366 (Q2500). Cell: the unit_list_handle_flows probe ground -- the u64::MAX handle flows unchanged.",
+ "facts": {},
+ "call": {
+  "custom_color_list": 18446744073709551615
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_inner_html:18446744073709551615:"
+  ]
+ }
+}

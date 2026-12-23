@@ -1,0 +1,37 @@
+{
+ "scenario": "spaces_add_color_to_custom_list_preserves_order_and_duplicates",
+ "port": "add_color_to_custom_list",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:877-899 (Q2427). Cell: the unit_preserves_order probe ground -- the order + the duplicates preserved.",
+ "facts": {},
+ "call": {
+  "initial_list": [
+   {
+    "color": "red",
+    "remove_command_requested": true
+   },
+   {
+    "color": "blue",
+    "remove_command_requested": true
+   }
+  ],
+  "color": "red"
+ },
+ "expected": {
+  "result": [
+   {
+    "color": "red",
+    "remove_command_requested": true
+   },
+   {
+    "color": "blue",
+    "remove_command_requested": true
+   },
+   {
+    "color": "red",
+    "remove_command_requested": true
+   }
+  ],
+  "legs": []
+ }
+}

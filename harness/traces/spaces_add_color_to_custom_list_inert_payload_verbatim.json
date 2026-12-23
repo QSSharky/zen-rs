@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_add_color_to_custom_list_inert_payload_verbatim",
+ "port": "add_color_to_custom_list",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:877-899 (Q2427). Cell: the security probe ground -- command-like colors are inert strings (no XUL/events/FFI).",
+ "facts": {},
+ "call": {
+  "initial_list": [],
+  "color": "<script>alert(1)</script>; rm -rf /"
+ },
+ "expected": {
+  "result": [
+   {
+    "color": "<script>alert(1)</script>; rm -rf /",
+    "remove_command_requested": true
+   }
+  ],
+  "legs": []
+ }
+}

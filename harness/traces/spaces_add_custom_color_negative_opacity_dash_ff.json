@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_add_custom_color_negative_opacity_dash_ff",
+ "port": "add_custom_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:901-945 (Q2428). Cell: the branch_negative probe ground -- -255 formats -ff, padStart no-op (length 3), toUpperCase -FF.",
+ "facts": {},
+ "call": {
+  "color": "#123456",
+  "color_opacity": -1
+ },
+ "expected": {
+  "result": {
+   "color": "#123456-FF",
+   "color_prefix_added": false,
+   "opacity_appended": true,
+   "custom_color_input_cleared": true,
+   "opacity_reset": true,
+   "update_current_workspace": true,
+   "dot_prepend": true
+  },
+  "legs": []
+ }
+}

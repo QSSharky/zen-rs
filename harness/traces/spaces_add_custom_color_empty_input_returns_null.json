@@ -1,0 +1,15 @@
+{
+ "scenario": "spaces_add_custom_color_empty_input_returns_null",
+ "port": "add_custom_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:901-945 (Q2428). Cell: the unit_empty_color probe ground -- the falsy input guard answers null (NO side effects).",
+ "facts": {},
+ "call": {
+  "color": "",
+  "color_opacity": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

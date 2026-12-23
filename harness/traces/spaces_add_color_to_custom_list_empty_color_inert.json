@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_add_color_to_custom_list_empty_color_inert",
+ "port": "add_color_to_custom_list",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:877-899 (Q2427). Cell: the edge_empty_color probe ground -- the empty color is an inert carrier member.",
+ "facts": {},
+ "call": {
+  "initial_list": [],
+  "color": ""
+ },
+ "expected": {
+  "result": [
+   {
+    "color": "",
+    "remove_command_requested": true
+   }
+  ],
+  "legs": []
+ }
+}

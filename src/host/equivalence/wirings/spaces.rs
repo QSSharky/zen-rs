@@ -75,8 +75,9 @@ use crate::zen::spaces::color_conversions::{
 };
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
 use crate::zen::spaces::gradient_generator::{
-    cycle_texture, on_texture_handler_mouse_down, on_texture_mouse_move, on_texture_mouse_up,
-    on_texture_wrapper_click, on_texture_wrapper_wheel, TextureCycleState, TextureMovedState,
+    add_color_to_custom_list, add_custom_color, cycle_texture, on_texture_handler_mouse_down,
+    on_texture_mouse_move, on_texture_mouse_up, on_texture_wrapper_click, on_texture_wrapper_wheel,
+    reset_custom_color_list, CustomColorListItem, TextureCycleState, TextureMovedState,
     TexturePointerState, TextureWheelState,
 };
 use crate::zen::spaces::manager_getters;
@@ -5207,6 +5208,133 @@ pub(in crate::host::equivalence) fn wire_on_texture_mouse_up(spec: &TraceSpec) -
                 .push(format!("remove_document_listener:{event}"))
         },
     );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ---------------------------------------------------------------------------
+// The SPACES family — GRADIENT-GENERATOR color-list slice (INTEGRATION-147):
+// the ZenGradientGenerator.mjs custom-color-list trio — Q2427
+// addColorToCustomList + Q2428 addCustomColor + Q2500
+// resetCustomColorList (gradient_generator.rs; JS :877-899 / :901-945 /
+// :2364-2366). The trio cohesion: the ADD-side item registrar pushes
+// the MODELLED carrier (the XUL-fragment parse + the data-color /
+// label / dot writes + the command bind ride the carrier FIELDS —
+// remove_command_requested); the INPUT-normalizer — the async
+// addCustomColor body carries NO await (the promise resolves
+// immediately; the port IS the whole observable: the empty-input
+// guard, the opacity hex-append on the STRICT < 1 domain with the JS
+// round + padStart(2, "0") + toUpperCase lexing, the #-prefix add on
+// the 3-to-6 ASCII-hex regex) + the DOM side effects ride the result
+// FLAGS (the input clear / the opacity reset / the dot prepend / the
+// workspace update); the RESET-side is the innerHTML clear — the
+// VERBATIM empty string on the seam (the set_inner_html leg — the
+// boosts_editor / selector_ops precedent). The customColorInput /
+// getElementById / panel / customColorList reads are HOST-SIDE; the
+// leading-`#` private convention is DROPPED (the B171 precedent).
+// Leg tags: set_inner_html:{handle}:{html} (the html rides VERBATIM —
+// the empty cell ends with the bare colon). The NaN/Infinity INPUTS
+// stay unrepresentable in the trace format (the json_f64 precedent) —
+// the witness binaries pin the IEEE quirks (the is_finite-guard
+// divergence — the NEG_INFINITY domain; the -0.001 rounds-to-"00"
+// cell). ---
+
+/// The Q2427 addColorToCustomList wiring (:877-899): the pure list
+/// push — the carrier starts from the recorded initial list and the
+/// port APPENDS the modelled item {color, remove_command_requested:
+/// true} (the XUL parse + the data-color / label / dot writes + the
+/// command bind are MODELLED — the carrier IS the observable). NO
+/// legs (the appendChild rides the carrier mutation). The result is
+/// the FINAL list (the order + the duplicates preserved — the
+/// witness probes unit_appends / unit_preserves_order).
+pub(in crate::host::equivalence) fn wire_add_color_to_custom_list(spec: &TraceSpec) -> Verdict {
+    let initial_raw: Vec<serde_json::Value> =
+        serde_json::from_value(spec.call["initial_list"].clone())
+            .expect("the add_color_to_custom_list traces carry the initial_list member");
+    let color: String = serde_json::from_value(spec.call["color"].clone())
+        .expect("the add_color_to_custom_list traces carry the color operand");
+    let mut list: Vec<CustomColorListItem> = initial_raw
+        .iter()
+        .map(|item| CustomColorListItem {
+            color: item["color"]
+                .as_str()
+                .expect("the initial_list members carry the color")
+                .to_string(),
+            remove_command_requested: item["remove_command_requested"]
+                .as_bool()
+                .expect("the initial_list members carry the remove_command_requested flag"),
+        })
+        .collect();
+    add_color_to_custom_list(&mut list, color);
+    let observed: Vec<serde_json::Value> = list
+        .iter()
+        .map(|item| {
+            serde_json::json!({
+                "color": item.color,
+                "remove_command_requested": item.remove_command_requested,
+            })
+        })
+        .collect();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::Value::Array(observed)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2428 addCustomColor wiring (:901-945): the pure input
+/// normalizer — the async body carries NO await (the promise resolves
+/// immediately; the port IS the whole observable). The empty-input
+/// guard answers null (the falsy domain — the witness probe
+/// unit_empty_color_returns_none); the opacity hex-append fires
+/// STRICT < 1 on the 7-length hash color (the JS round +
+/// padStart(2, "0") + toUpperCase domain — the "-FF" / "00" cells);
+/// the #-prefix add rides the 3-to-6 ASCII-hex regex. NO legs (the
+/// dot prepend / the input clear / the opacity reset / the workspace
+/// update ride the result FLAGS — the port-side model). The result
+/// is the record {color, color_prefix_added, opacity_appended,
+/// custom_color_input_cleared, opacity_reset, update_current_workspace,
+/// dot_prepend} or null.
+pub(in crate::host::equivalence) fn wire_add_custom_color(spec: &TraceSpec) -> Verdict {
+    let color: String = serde_json::from_value(spec.call["color"].clone())
+        .expect("the add_custom_color traces carry the color operand");
+    let color_opacity: Option<f64> = serde_json::from_value(spec.call["color_opacity"].clone())
+        .expect("the add_custom_color traces carry the color_opacity operand");
+    let observed = add_custom_color(&color, color_opacity).map(|value| {
+        serde_json::json!({
+            "color": value.color,
+            "color_prefix_added": value.color_prefix_added,
+            "opacity_appended": value.opacity_appended,
+            "custom_color_input_cleared": value.custom_color_input_cleared,
+            "opacity_reset": value.opacity_reset,
+            "update_current_workspace": value.update_current_workspace,
+            "dot_prepend": value.dot_prepend,
+        })
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, observed.unwrap_or(Value::Null)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2500 resetCustomColorList wiring (:2364-2366): the innerHTML
+/// clear — the list handle is HOST-RESOLVED (the port carries the
+/// u64; the witness probes unit_list_handle_flows — 0 / 42 / u64::MAX
+/// flow unchanged); the seam receives the VERBATIM empty string and
+/// nothing else (the probe unit_empty_html_verbatim — P4 of the b204
+/// probe). NO port-side state (the pure leg runner — the
+/// on_texture_mouse_up void-seam precedent). The result null (the JS
+/// undefined).
+pub(in crate::host::equivalence) fn wire_reset_custom_color_list(spec: &TraceSpec) -> Verdict {
+    let custom_color_list: u64 = serde_json::from_value(spec.call["custom_color_list"].clone())
+        .expect("the reset_custom_color_list traces carry the custom_color_list handle");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    reset_custom_color_list(custom_color_list, |handle, html| {
+        legs.borrow_mut()
+            .push(format!("set_inner_html:{handle}:{html}"))
+    });
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),

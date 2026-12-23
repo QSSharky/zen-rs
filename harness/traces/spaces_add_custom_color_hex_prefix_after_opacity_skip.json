@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_add_custom_color_hex_prefix_after_opacity_skip",
+ "port": "add_custom_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:901-945 (Q2428). Cell: the edge_opacity_default probe ground -- the opacity block skips (no #), the prefix add still fires.",
+ "facts": {},
+ "call": {
+  "color": "123456",
+  "color_opacity": 0.5
+ },
+ "expected": {
+  "result": {
+   "color": "#123456",
+   "color_prefix_added": true,
+   "opacity_appended": false,
+   "custom_color_input_cleared": true,
+   "opacity_reset": true,
+   "update_current_workspace": true,
+   "dot_prepend": true
+  },
+  "legs": []
+ }
+}

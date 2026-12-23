@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_add_custom_color_opacity_none_default_no_append",
+ "port": "add_custom_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:901-945 (Q2428). Cell: the edge_opacity_default probe ground -- the ?? 1 default keeps the color untouched.",
+ "facts": {},
+ "call": {
+  "color": "#123456",
+  "color_opacity": null
+ },
+ "expected": {
+  "result": {
+   "color": "#123456",
+   "color_prefix_added": false,
+   "opacity_appended": false,
+   "custom_color_input_cleared": true,
+   "opacity_reset": true,
+   "update_current_workspace": true,
+   "dot_prepend": true
+  },
+  "legs": []
+ }
+}
