@@ -1,0 +1,22 @@
+{
+ "scenario": "routing_on_after_add_tab_full_chain",
+ "port": "routing_on_after_add_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:221-228 (Q2351 — onAfterAddTab: the FULL ladder — the read leg + the delegation leg (the inBackground option rides the leg; 2 legs). The Rust port zen/space_routing/routing_callbacks.rs on_after_add_tab (:283).",
+ "facts": {},
+ "call": {
+  "uri": "https://example.com/page",
+  "new_tab": 9,
+  "in_background": true,
+  "window": 42,
+  "before_result": 55,
+  "target_route": 77
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_target_route:55",
+   "route_to_workspace:77:9:true:42"
+  ]
+ }
+}

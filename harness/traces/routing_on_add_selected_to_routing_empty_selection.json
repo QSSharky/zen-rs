@@ -1,0 +1,19 @@
+{
+ "scenario": "routing_on_add_selected_to_routing_empty_selection",
+ "port": "routing_on_add_selected_to_routing",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:78-84 (Q2346 — onAddSelectedToRouting: the multiselected arm with the EMPTY array — the empty list rides the seam (the leg carries the empty csv). The Rust port zen/space_routing/routing_callbacks.rs on_add_selected_to_routing (:59).",
+ "facts": {},
+ "call": {
+  "multiselected": true,
+  "selected_tabs": [],
+  "context_tab": 33,
+  "window": 42
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "add_route_for_selected::42"
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "scenario": "routing_on_add_selected_to_routing_single_context",
+ "port": "routing_on_add_selected_to_routing",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:78-84 (Q2346 — onAddSelectedToRouting: the single arm — the contextTab wrapped into a one-element list (the selectedTabs array is IGNORED). The Rust port zen/space_routing/routing_callbacks.rs on_add_selected_to_routing (:59).",
+ "facts": {},
+ "call": {
+  "multiselected": false,
+  "selected_tabs": [
+   99
+  ],
+  "context_tab": 33,
+  "window": 42
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "add_route_for_selected:33:42"
+  ]
+ }
+}

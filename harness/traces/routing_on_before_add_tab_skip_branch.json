@@ -1,0 +1,35 @@
+{
+ "scenario": "routing_on_before_add_tab_skip_branch",
+ "port": "routing_on_before_add_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:95-137 (Q2347 — onBeforeAddTab: the SKIP branch answers ALL-DEFAULTS BEFORE routeUri — the routes DO contain a matching route (probe P1/P2/P7). The Rust port zen/space_routing/routing_callbacks.rs on_before_add_tab (:166).",
+ "facts": {},
+ "call": {
+  "uri": "https://example.com/page",
+  "skip_route": false,
+  "pinned": true,
+  "tab_group": false,
+  "from_external": false,
+  "startup_ready": true,
+  "routes": [
+   {
+    "id": "route-a",
+    "reference": "example.com",
+    "open_in": "ws-example",
+    "match_type": "contains"
+   }
+  ],
+  "default_external_route": "little-window",
+  "workspace": null
+ },
+ "expected": {
+  "result": {
+   "should_early_exit": false,
+   "user_context_id": null,
+   "is_route_found": false,
+   "target_route": null,
+   "target_workspace_name": null
+  },
+  "legs": []
+ }
+}

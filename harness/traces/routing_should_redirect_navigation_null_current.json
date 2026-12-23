@@ -1,0 +1,19 @@
+{
+ "scenario": "routing_should_redirect_navigation_null_current",
+ "port": "routing_should_redirect_navigation",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:253-259 (Q2353 — shouldRedirectNavigation: the null currentWorkspaceId rides the leg as the null marker; the target absent — false. The Rust port zen/space_routing/routing_callbacks.rs should_redirect_navigation (:340).",
+ "facts": {},
+ "call": {
+  "uri": "https://example.com",
+  "current_workspace_id": null,
+  "window": 42,
+  "redirect_target": null
+ },
+ "expected": {
+  "result": false,
+  "legs": [
+   "get_redirect_target_workspace_id:https://example.com:null:42"
+  ]
+ }
+}

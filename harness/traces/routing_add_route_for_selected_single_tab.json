@@ -1,0 +1,24 @@
+{
+ "scenario": "routing_add_route_for_selected_single_tab",
+ "port": "routing_add_route_for_selected",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:801-825 (Q2381 — addRouteForSelected: the single-tab arm — matchType contains, the host VERBATIM (the single arm NEVER escapes). The Rust port zen/space_routing/route_for_selected.rs add_route_for_selected (:78).",
+ "facts": {},
+ "call": {
+  "selected_hosts": [
+   "example.com"
+  ],
+  "parent_window": "win-42"
+ },
+ "expected": {
+  "result": {
+   "match_type": "contains",
+   "reference": "example.com",
+   "update_route_called": true,
+   "save_routes_called": true,
+   "open_settings_called": true,
+   "open_settings_parent_window": "win-42"
+  },
+  "legs": []
+ }
+}

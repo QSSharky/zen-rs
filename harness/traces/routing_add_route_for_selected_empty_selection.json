@@ -1,0 +1,22 @@
+{
+ "scenario": "routing_add_route_for_selected_empty_selection",
+ "port": "routing_add_route_for_selected",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:801-825 (Q2381 — addRouteForSelected: the EMPTY selection — the regex arm with ZERO iterations — the reference is exactly «()» (the loop never runs). The Rust port zen/space_routing/route_for_selected.rs add_route_for_selected (:78).",
+ "facts": {},
+ "call": {
+  "selected_hosts": [],
+  "parent_window": "win-42"
+ },
+ "expected": {
+  "result": {
+   "match_type": "regex",
+   "reference": "()",
+   "update_route_called": true,
+   "save_routes_called": true,
+   "open_settings_called": true,
+   "open_settings_parent_window": "win-42"
+  },
+  "legs": []
+ }
+}

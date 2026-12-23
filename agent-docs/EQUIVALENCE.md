@@ -5617,6 +5617,75 @@ match (2/2). Полный прогон: 11970 match / 0 fail — дельта к
 Q2352/Q2353 + addRouteForSelected Q2381 (ВЕРНЫЙ порт —
 route_for_selected.rs).
 
+## Срез 102 (INTEGRATION-129): ZenSpaceRoutingManager.sys.mjs,
+слайс 2 — callbacks-кластер + addRouteForSelected (8 портов:
+updateTabCloseCountState Q2345, onAddSelectedToRouting Q2346,
+onBeforeAddTab Q2347, routeStartupTab Q2350, onAfterAddTab
+Q2351, shouldDeferTabSelection Q2352, shouldRedirectNavigation
+Q2353 — все в zen/space_routing/routing_callbacks.rs;
+addRouteForSelected Q2381 — zen/space_routing/route_for_selected.rs,
+ВЕРНЫЙ порт; атрибуция очереди на частичный мок lib.rs:62 —
+P4-запись, очередь tool-managed). СЕМЬЯ ЗАКРЫТА: 19 из 25
+DONE-строк в ячейках (слайс 1 — 11, слайс 2 — 8), шесть отложены
+с записью (b98 stub-прецедент — скаффолдинг-моки lib.rs:
+getAllRoutes, updateRoute, createNewRoute,
+getDefaultExternalRoute, setDefaultExternalRoute, saveRoutes —
+Q2374/Q2376/Q2377/Q2379/Q2380/Q2382 — ячейка на них НЕ едет). Wire — тот же
+wirings/routing.rs: плюс 8 wire-имён и 1 хелпер f_u64 (повтор
+домашнего шаблона — модуль-private хелпер, уже существует в
+восьми wire-модулях). Регистрация — те же use-блоки (wirings/
+mod.rs + equivalence/mod.rs) и 8 dispatch-арм — реестр 843 → 851.
+Ячеек — двадцать восемь.
+
+Формы результата слайса: updateTabCloseCountState /
+onAddSelectedToRouting / routeStartupTab / onAfterAddTab — null +
+ноги (ALWAYS-2 у первого; ALWAYS-1 у второго; 1/2 у третьего;
+0/1/2 у четвёртого); onBeforeAddTab — объект-пять-членов
+(shouldEarlyExit DEAD-FALSE в ОБЕИХ возвратах; userContextId
+null до находки workspace; targetRoute остаётся set при MISSING
+workspace); shouldDeferTabSelection / shouldRedirectNavigation —
+bool (трёх-конъюнкт short-circuit с ногой только при двух
+data-конъюнктах; !!-TRUTHINESS-зеркало is_some);
+addRouteForSelected — объект-шесть-полей (matchType / reference /
+три флага вызовов / parent-window passthrough — МОДЕЛЬНЫЕ, шва
+нет). Ноги — colon-joined конвенция слайса: get_element:{id} →
+set_args:{element}:{count}; add_route_for_selected:{tabs-csv}:
+{window}; log_error:{message} + get_workspace_from_id:{route};
+startup_external_route:{window} / get_target_route:{handle} +
+route_to_workspace:{target}:{tab}:{flag}:{window} (VERBATIM
+false-литерал Q2350 едет в ноге); is_most_recent_browser_window:
+{window}; get_redirect_target_workspace_id:{uri}:{current}:
+{window} (null-current едет маркером «null»).
+
+Квирки записаны, не починены: onBeforeAddTab — DEAD-FALSE
+shouldEarlyExit (JSDoc :88 врёт — «can be used to stop the
+tab»; probe P12); SKIP-ветка отвечает ALL-DEFAULTS ДО routeUri
+(probe P1/P2/P7); switch-кейс «most-recent-space» BREAKS —
+lookup НИКОГДА не fires (probe P3); matched route + MISSING
+workspace держит targetRoute set (probe P5); onAfterAddTab —
+DEAD PARAMETER uriString (тело JS не читает — signature
+fidelity, B226-прецедент, FINDINGS); shouldRedirectNavigation —
+!!-TRUTHINESS (host maps the JS empty string to None —
+FINDINGS); addRouteForSelected — PINNED replaceAll(".", "\.")
+NO-OP (литерал замены вычисляется в JS как «.» — точки И regex
+метасимволы проходят UNESCAPED; byte-verified 2026-12-16;
+пустая выборка сходится с референсом «()» — цикл не выполняется).
+
+Свидетель b129 — те же 19 port-биналов
+zen_space_routing_*_tests (155 тестов; зеркала слайса покрыты
+ими же; пробы b232 PROBE_OK + B392 13/13 для callbacks — в доках
+зеркал, в репо их нет) + генератор трейсов — независимая
+реплика JS-семантики (python), покрыла 8 зеркал слайса;
+реплика и харнес совпали (28/28). Дивергенций слайс
+НЕ нёс (0 записано). Очередь — DONE 1469 / NOT_STARTED 1364, метки целы;
+audit-md5 ef19b970 (движение — девять новых строк: 8 wire +
+f_u64 — повтор домашнего шаблона; флипов ноль; остальной дифф —
+сдвиги строк). cp 109.45% → 110.36% (2930/
+2655 — числитель +8: восемь wire-имён; f_u64 — повтор, уже
+считан в других модулях). Целевой харнес — 2856/2856 match (2/2); сьёт —
+11970 match / 0 fail — дельта к b128 нулевая (трейсы суть
+данные, не тест-функции).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -6800,6 +6869,11 @@ route_for_selected.rs).
 | parent_ops_set_zap_bar_visible_show_noop | parent_ops_set_zap_bar_visible | hand-fixture | match |
 | parent_ops_set_zap_bar_visible_show_null_browser | parent_ops_set_zap_bar_visible | hand-fixture | match |
 | parent_ops_set_zap_bar_visible_show_parent_present | parent_ops_set_zap_bar_visible | hand-fixture | match |
+| routing_add_route_for_selected_empty_selection | routing_add_route_for_selected | hand-fixture | match |
+| routing_add_route_for_selected_metachar_passthrough | routing_add_route_for_selected | hand-fixture | match |
+| routing_add_route_for_selected_single_tab | routing_add_route_for_selected | hand-fixture | match |
+| routing_add_route_for_selected_three_tabs | routing_add_route_for_selected | hand-fixture | match |
+| routing_add_route_for_selected_two_tabs | routing_add_route_for_selected | hand-fixture | match |
 | routing_get_empty_route_factory | routing_get_empty_route | hand-fixture | match |
 | routing_get_empty_route_second_uuid | routing_get_empty_route | hand-fixture | match |
 | routing_get_route_empty_list | routing_get_route | hand-fixture | match |
@@ -6835,14 +6909,35 @@ route_for_selected.rs).
 | routing_normalize_url_none | routing_normalize_url | hand-fixture | match |
 | routing_normalize_url_trim | routing_normalize_url | hand-fixture | match |
 | routing_normalize_url_upper_protocol | routing_normalize_url | hand-fixture | match |
+| routing_on_add_selected_to_routing_empty_selection | routing_on_add_selected_to_routing | hand-fixture | match |
+| routing_on_add_selected_to_routing_multiselected | routing_on_add_selected_to_routing | hand-fixture | match |
+| routing_on_add_selected_to_routing_single_context | routing_on_add_selected_to_routing | hand-fixture | match |
+| routing_on_after_add_tab_before_without_route | routing_on_after_add_tab | hand-fixture | match |
+| routing_on_after_add_tab_full_chain | routing_on_after_add_tab | hand-fixture | match |
+| routing_on_after_add_tab_no_before | routing_on_after_add_tab | hand-fixture | match |
+| routing_on_before_add_tab_external_default | routing_on_before_add_tab | hand-fixture | match |
+| routing_on_before_add_tab_invalid_regex_continues | routing_on_before_add_tab | hand-fixture | match |
+| routing_on_before_add_tab_most_recent_break | routing_on_before_add_tab | hand-fixture | match |
+| routing_on_before_add_tab_skip_branch | routing_on_before_add_tab | hand-fixture | match |
+| routing_on_before_add_tab_workspace_found | routing_on_before_add_tab | hand-fixture | match |
+| routing_on_before_add_tab_workspace_missing | routing_on_before_add_tab | hand-fixture | match |
 | routing_open_space_routing_settings_absent | routing_open_space_routing_settings | hand-fixture | match |
 | routing_open_space_routing_settings_fires | routing_open_space_routing_settings | hand-fixture | match |
+| routing_route_startup_tab_absent | routing_route_startup_tab | hand-fixture | match |
+| routing_route_startup_tab_found | routing_route_startup_tab | hand-fixture | match |
 | routing_route_uri_external_default | routing_route_uri | hand-fixture | match |
 | routing_route_uri_first_match | routing_route_uri | hand-fixture | match |
 | routing_route_uri_invalid_regex_continues | routing_route_uri | hand-fixture | match |
 | routing_route_uri_most_recent_fallback | routing_route_uri | hand-fixture | match |
 | routing_route_uri_second_match | routing_route_uri | hand-fixture | match |
 | routing_route_uri_uri_null_external | routing_route_uri | hand-fixture | match |
+| routing_should_defer_tab_selection_defer | routing_should_defer_tab_selection | hand-fixture | match |
+| routing_should_defer_tab_selection_not_found | routing_should_defer_tab_selection | hand-fixture | match |
+| routing_should_defer_tab_selection_not_recent | routing_should_defer_tab_selection | hand-fixture | match |
+| routing_should_defer_tab_selection_same_workspace | routing_should_defer_tab_selection | hand-fixture | match |
+| routing_should_redirect_navigation_no_target | routing_should_redirect_navigation | hand-fixture | match |
+| routing_should_redirect_navigation_null_current | routing_should_redirect_navigation | hand-fixture | match |
+| routing_should_redirect_navigation_target_found | routing_should_redirect_navigation | hand-fixture | match |
 | routing_should_skip_processing_none | routing_should_skip_processing | hand-fixture | match |
 | routing_should_skip_processing_pinned | routing_should_skip_processing | hand-fixture | match |
 | routing_should_skip_processing_restored | routing_should_skip_processing | hand-fixture | match |
@@ -6857,6 +6952,8 @@ route_for_selected.rs).
 | routing_should_use_route_container_undefined | routing_should_use_route_container | hand-fixture | match |
 | routing_should_use_route_container_workspaces_absent | routing_should_use_route_container | hand-fixture | match |
 | routing_takes_external_constant_true | routing_takes_external | hand-fixture | match |
+| routing_update_tab_close_count_state_typical | routing_update_tab_close_count_state | hand-fixture | match |
+| routing_update_tab_close_count_state_zero | routing_update_tab_close_count_state | hand-fixture | match |
 | sections_boosts_boost_key | boosts_boost_key | hand-fixture | match |
 | sections_boosts_boost_key_empty_id | boosts_boost_key | hand-fixture | match |
 | sections_boosts_dispatch | boosts_on_search_changed | hand-fixture | match |
@@ -8448,4 +8545,4 @@ route_for_selected.rs).
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2828; divergence 0; unsupported 0; total 2828
+summary: match 2856; divergence 0; unsupported 0; total 2856

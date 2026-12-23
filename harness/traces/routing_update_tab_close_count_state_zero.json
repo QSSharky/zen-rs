@@ -1,0 +1,18 @@
+{
+ "scenario": "routing_update_tab_close_count_state_zero",
+ "port": "routing_update_tab_close_count_state",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:65-71 (Q2345 — updateTabCloseCountState: the tabCount 0 — the SAME leg shape (the count is data). The Rust port zen/space_routing/routing_callbacks.rs update_tab_close_count_state (:34).",
+ "facts": {},
+ "call": {
+  "tab_count": 0,
+  "element_handle": 77
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_element:context_zen-add-domain-to-routing",
+   "set_args:77:0"
+  ]
+ }
+}

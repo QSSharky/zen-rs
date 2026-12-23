@@ -1,0 +1,19 @@
+{
+ "scenario": "routing_on_after_add_tab_no_before",
+ "port": "routing_on_after_add_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:221-228 (Q2351 — onAfterAddTab: the absent beforeResult — the OPTIONAL CHAINING reads NOTHING — 0 legs (the guard fires). The Rust port zen/space_routing/routing_callbacks.rs on_after_add_tab (:283).",
+ "facts": {},
+ "call": {
+  "uri": "https://example.com/page",
+  "new_tab": 9,
+  "in_background": false,
+  "window": 42,
+  "before_result": null,
+  "target_route": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "scenario": "routing_route_startup_tab_found",
+ "port": "routing_route_startup_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:201-208 (Q2350 — routeStartupTab: the startup route found — the truthiness guard passes; the AWAIT leg rides the VERBATIM false literal. The Rust port zen/space_routing/routing_callbacks.rs route_startup_tab (:253).",
+ "facts": {},
+ "call": {
+  "initial_tab": 5,
+  "window": 42,
+  "target_route": 77
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "startup_external_route:42",
+   "route_to_workspace:77:5:false:42"
+  ]
+ }
+}

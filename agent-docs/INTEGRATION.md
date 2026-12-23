@@ -8689,15 +8689,90 @@ python-реплика JS-семантики, независимая, покры�
 — 11970 match / 0 fail на пуле бинов 1432 — дельта к b127
 нулевая (трейсы суть данные, а не тест-функции).
 
-Дальше — INTEGRATION-129: семья ZenSpaceRoutingManager, слайс 2 —
-callbacks-кластер (Q2345 updateTabCloseCountState, Q2346
-onAddSelectedToRouting, Q2347 onBeforeAddTab, Q2350
-routeStartupTab, Q2351 onAfterAddTab, Q2352
-shouldDeferTabSelection, Q2353 shouldRedirectNavigation —
-routing_callbacks.rs) + addRouteForSelected Q2381 (ВЕРНЫЙ порт —
-route_for_selected.rs; атрибуция очереди на частичный мок
-lib.rs:62 — P4-запись, очередь tool-managed). Остаток семьи —
-шесть отложенных строк (скаффолдинг-моки lib.rs).
+Слой 4 — семья ZenSpaceRoutingManager — слайс 2
+(продолжение; 2026-12-23, INTEGRATION-129): callbacks-кластер +
+addRouteForSelected — восемь DONE-строк (updateTabCloseCountState,
+onAddSelectedToRouting, onBeforeAddTab, routeStartupTab,
+onAfterAddTab, shouldDeferTabSelection, shouldRedirectNavigation
+— Q2345/Q2346/Q2347/Q2350/Q2351/Q2352/Q2353 — все
+zen/space_routing/routing_callbacks.rs; Q2381
+addRouteForSelected — zen/space_routing/route_for_selected.rs,
+ВЕРНЫЙ порт; атрибуция очереди на частичный мок lib.rs:62 —
+P4-запись, очередь tool-managed). СЕМЬЯ ЗАКРЫТА: 19 из 25
+DONE-строк в ячейках (слайс 1 — 11, слайс 2 — 8), шесть
+отложены — с записью (b98 stub-прецедент: скаффолдинг-моки
+lib.rs: getAllRoutes, updateRoute, createNewRoute,
+getDefaultExternalRoute, setDefaultExternalRoute, saveRoutes —
+Q2374/Q2376/Q2377/Q2379/Q2380/Q2382 — ячейка на них НЕ едет). Wire — тот
+же wirings/routing.rs: плюс 8 wire-имён и 1 хелпер f_u64
+(повтор домашнего шаблона — модуль-private хелпер, уже
+существует в восьми wire-модулях); регистрация — те же use-
+блоки (wirings/mod.rs, equivalence/mod.rs) и 8 dispatch-арм
+— реестр 843 → 851 named. Бин 2828 → 2856; очередь
+регенерирована аудитом: +9 строк, метки целы.
+
+Якоря слайса 2 (ZenSpaceRoutingManager.sys.mjs):
+updateTabCloseCountState :65-71; onAddSelectedToRouting :78-84;
+onBeforeAddTab :95-137; routeStartupTab :201-208;
+onAfterAddTab :221-228; shouldDeferTabSelection :230-236;
+shouldRedirectNavigation :253-259; addRouteForSelected :801-825.
+Результат-формы слайса: updateTabCloseCountState /
+onAddSelectedToRouting / routeStartupTab / onAfterAddTab — null +
+ноги (ALWAYS-2 у первого; ALWAYS-1 у второго; 1/2 у третьего;
+0/1/2 у четвёртого); onBeforeAddTab — объект-пять-членов
+(shouldEarlyExit DEAD-FALSE в ОБЕИХ возвратах; userContextId
+null до находки workspace; targetRoute остаётся set при
+MISSING workspace); shouldDeferTabSelection /
+shouldRedirectNavigation — bool (трёх-конъюнкт short-circuit с
+ногой только при двух data-конъюнктах; !!-TRUTHINESS-зеркало
+is_some); addRouteForSelected — объект-шесть-полей (matchType /
+reference / три флага вызовов / parent-window passthrough —
+МОДЕЛЬНЫЕ, шва нет). Ноги — colon-joined конвенция слайса:
+get_element:{id} → set_args:{element}:{count};
+add_route_for_selected:{tabs-csv}:{window}; log_error:{message} +
+get_workspace_from_id:{route}; startup_external_route:{window}
+/ get_target_route:{handle} + route_to_workspace:{target}:{tab}:
+{flag}:{window} (VERBATIM false-литерал Q2350 едет в ноге);
+is_most_recent_browser_window:{window};
+get_redirect_target_workspace_id:{uri}:{current}:{window}
+(null-current едет маркером «null»).
+
+Квирки второго слайса записаны, не починены:
+onBeforeAddTab —
+DEAD-FALSE shouldEarlyExit (JSDoc :88 врёт — «can be used to
+stop the tab»; probe P12); SKIP-ветка отвечает ALL-DEFAULTS ДО
+routeUri (probe P1/P2/P7); switch-кейс «most-recent-space»
+BREAKS — lookup НИКОГДА не fires (probe P3); matched route +
+MISSING workspace держит targetRoute set (probe P5);
+onAfterAddTab — DEAD PARAMETER uriString (тело JS не читает —
+signature fidelity, B226-прецедент, FINDINGS);
+shouldRedirectNavigation — !!-TRUTHINESS (host maps the JS
+empty string to None — FINDINGS); addRouteForSelected —
+PINNED replaceAll(".", "\.") NO-OP (литерал замены вычисляется
+в JS как «.» — точки И regex метасимволы проходят UNESCAPED;
+byte-verified 2026-12-16; пустая выборка сходится с референсом
+«()» — цикл не выполняется).
+
+js_origin-цитаты несут все 28 трассы; свидетель портовой фазы —
+port-биналы zen_space_routing_* (19 бинов, 155 тестов; пробы
+b232 PROBE_OK + B392 13/13 для callbacks в доках зеркал, в репо
+их нет) + генератор трейсов — независимая python-реплика JS-
+семантики, покрыла 8 зеркал слайса; реплика и харнес совпали
+(28/28).
+Дивергенций слайс НЕ нёс: 0 записано.
+Очередь — audit-md5 ef19b970 (движение —
+девять новых строк: 8 wire + f_u64 — повтор домашнего шаблона;
+флипов ноль; остальной дифф — сдвиги строк). cp
+109.45% → 110.36% (2930/2655 — числитель +8: восемь wire-имён;
+f_u64 — повтор, уже считан в других модулях). Целевой харнес — 2856/2856 match (2/2); полный сьёт —
+11970 match / 0 fail (пул бинов — 1432; дельта к b128
+нулевая — трейсы суть данные, не тест-функции).
+
+Следующий шаг — INTEGRATION-130: семья по каталогу очереди —
+скаут-кандидаты: zen-about.js (21 DONE-строка), ZenUIManager
+(20), ZenCompactMode (20), ZenFolder.mjs (20) — конкретную
+нарезку подтвердит скаут b130. Семья ZenSpaceRoutingManager
+ЗАКРЫТА (19 ячеечных строк + 6 отложенных с записью).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

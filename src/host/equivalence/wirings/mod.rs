@@ -248,11 +248,15 @@ pub(super) use parent_ops::{
     wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,
 };
 pub(super) use routing::{
-    wire_routing_get_empty_route, wire_routing_get_route, wire_routing_is_displaying_workspace,
-    wire_routing_is_route_matching, wire_routing_is_space_route, wire_routing_normalize_url,
-    wire_routing_open_space_routing_settings, wire_routing_route_uri,
+    wire_routing_add_route_for_selected, wire_routing_get_empty_route, wire_routing_get_route,
+    wire_routing_is_displaying_workspace, wire_routing_is_route_matching,
+    wire_routing_is_space_route, wire_routing_normalize_url,
+    wire_routing_on_add_selected_to_routing, wire_routing_on_after_add_tab,
+    wire_routing_on_before_add_tab, wire_routing_open_space_routing_settings,
+    wire_routing_route_startup_tab, wire_routing_route_uri,
+    wire_routing_should_defer_tab_selection, wire_routing_should_redirect_navigation,
     wire_routing_should_skip_processing, wire_routing_should_use_route_container,
-    wire_routing_takes_external,
+    wire_routing_takes_external, wire_routing_update_tab_close_count_state,
 };
 pub(super) use search::{
     wire_search_active_when_days, wire_search_filter_groups, wire_search_filter_title_l10n_id,

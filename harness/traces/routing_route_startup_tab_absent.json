@@ -1,0 +1,18 @@
+{
+ "scenario": "routing_route_startup_tab_absent",
+ "port": "routing_route_startup_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:201-208 (Q2350 — routeStartupTab: the falsy startup route — the guard answers 1 leg + the early return (probe P3). The Rust port zen/space_routing/routing_callbacks.rs route_startup_tab (:253).",
+ "facts": {},
+ "call": {
+  "initial_tab": 5,
+  "window": 42,
+  "target_route": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "startup_external_route:42"
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "scenario": "routing_on_before_add_tab_workspace_found",
+ "port": "routing_on_before_add_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:95-137 (Q2347 — onBeforeAddTab: the matched route + the FOUND workspace — the three reads (the lookup argument = the route openIn id, NOT the uriString — probe P13). The Rust port zen/space_routing/routing_callbacks.rs on_before_add_tab (:166).",
+ "facts": {},
+ "call": {
+  "uri": "https://example.com/page",
+  "skip_route": false,
+  "pinned": false,
+  "tab_group": false,
+  "from_external": false,
+  "startup_ready": true,
+  "routes": [
+   {
+    "id": "route-a",
+    "reference": "example.com",
+    "open_in": "ws-example",
+    "match_type": "contains"
+   }
+  ],
+  "default_external_route": "little-window",
+  "workspace": {
+   "container_tab_id": 5,
+   "name": "Workspace One"
+  }
+ },
+ "expected": {
+  "result": {
+   "should_early_exit": false,
+   "user_context_id": 5,
+   "is_route_found": true,
+   "target_route": "ws-example",
+   "target_workspace_name": "Workspace One"
+  },
+  "legs": [
+   "get_workspace_from_id:ws-example"
+  ]
+ }
+}

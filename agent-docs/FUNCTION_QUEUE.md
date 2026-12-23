@@ -5,7 +5,7 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 ## Queue status
 
 - `status=AUDITED-mechanical` FQ-audit-2026-12-07; method `rewritten-rust/scripts/audit_functions.py` (read-only `src`+`engine`; writes only this file; idempotent).
-- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 3467 rewritten-rust occurrences (3033 unique names, superset of `compare_progress.py` `Rust=2922).
+- Inventory: 2833 portable original `src` function occurrences after excluding 380 ambient `.d.ts` declarations (user decision 2026-12-18); full extraction 3213 occurrences / 2655 unique names asserted equal to `compare_progress.py` `original`; 3476 rewritten-rust occurrences (3041 unique names, superset of `compare_progress.py` `Rust=2930).
 - `compare_progress.py` Rust-name bug (observation): `re.sub(r'#[^\n]*\n','')` eats doc-comment lines containing `#` and joins+deletes the next line; 0 real port-side Rust names invisible: . Audit uses the corrected line-preserving extraction (superset asserted).
 - Tools exclusion (user decision 2026-12-15): the `compare_progress` Rust-side scan prunes directories named `tools` (rewriting infrastructure, not ports); 111 names there are absent from the `Rust=N` count above and stay listed in the `## Rewritten-rust inventory` table (rows matched into `tools/` carry the `rust-name-cp-invisible` note).
 - Status occurrences: `DONE=1469` (confirmed ports: unique canonical-name match 235, R2 empty-original mirrors 23, R4 test citations 1190, R4 body-similarity winners 21; equivalence NOT verified), `NOT_STARTED=1364` (name miss, R1 ambient demotions 21, R3 stub demotions 89, unconfirmed collisions 349: a name shared by several originals cannot be attributed to one port without citation/similarity evidence); unique-name remaining: `compare_progress` says 1217, corrected audit says 1216; both recorded, neither is equivalence proof.
@@ -2956,15 +2956,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | actions | actions | rewritten-rust/src/host/dom_facts.rs | 711 | 3 | actions |
 | clear | clear | rewritten-rust/src/host/dom_facts.rs | 716 | 3 | clear |
 | push_action | push_action | rewritten-rust/src/host/dom_facts.rs | 720 | 3 | - |
-| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 471 | 1132 | - |
-| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 1607 | 16 | - |
-| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 1627 | 11 | - |
-| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 1645 | 15 | - |
-| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1662 | 3 | - |
-| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1667 | 12 | - |
-| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1681 | 13 | - |
-| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1696 | 10 | - |
-| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 1708 | 8 | - |
+| run_spec | run_spec | rewritten-rust/src/host/equivalence/mod.rs | 476 | 1140 | - |
+| load_traces | load_traces | rewritten-rust/src/host/equivalence/mod.rs | 1620 | 16 | - |
+| run_all | run_all | rewritten-rust/src/host/equivalence/mod.rs | 1640 | 11 | - |
+| depth_spec | depth_spec | rewritten-rust/src/host/equivalence/mod.rs | 1658 | 15 | - |
+| engine_match_verdict | engine_match_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1675 | 3 | - |
+| engine_divergence_verdict | engine_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1680 | 12 | - |
+| engine_reads_divergence_verdict | engine_reads_divergence_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1694 | 13 | - |
+| engine_unsupported_verdict | engine_unsupported_verdict | rewritten-rust/src/host/equivalence/mod.rs | 1709 | 10 | - |
+| report_format_shape | report_format_shape | rewritten-rust/src/host/equivalence/mod.rs | 1721 | 8 | - |
 | format_report | format_report | rewritten-rust/src/host/equivalence/report.rs | 20 | 37 | - |
 | wire_rect | wire_rect | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 93 | 9 | - |
 | wire_boosts_editor_common_fonts | wire_boosts_editor_common_fonts | rewritten-rust/src/host/equivalence/wirings/boosts_editor.rs | 105 | 7 | - |
@@ -3461,15 +3461,15 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | wire_media_controller_has_visible_cards | wire_media_controller_has_visible_cards | rewritten-rust/src/host/equivalence/wirings/media_controller.rs | 161 | 21 | - |
 | wire_media_controller_sharing_card_for_browser | wire_media_controller_sharing_card_for_browser | rewritten-rust/src/host/equivalence/wirings/media_controller.rs | 189 | 38 | - |
 | wire_media_controller_card_for_browser | wire_media_controller_card_for_browser | rewritten-rust/src/host/equivalence/wirings/media_controller.rs | 232 | 23 | - |
-| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 491 | 7 | - |
-| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 502 | 7 | - |
-| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 513 | 7 | - |
-| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 524 | 7 | - |
-| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 538 | 7 | - |
-| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 552 | 8 | - |
-| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 564 | 6 | - |
-| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 581 | 7 | - |
-| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 591 | 3 | - |
+| compare_result | compare_result | rewritten-rust/src/host/equivalence/wirings/mod.rs | 495 | 7 | - |
+| compare_reads | compare_reads | rewritten-rust/src/host/equivalence/wirings/mod.rs | 506 | 7 | - |
+| compare_legs | compare_legs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 517 | 7 | - |
+| compare_pairs | compare_pairs | rewritten-rust/src/host/equivalence/wirings/mod.rs | 528 | 7 | - |
+| compare_sets | compare_sets | rewritten-rust/src/host/equivalence/wirings/mod.rs | 542 | 7 | - |
+| merge_details | merge_details | rewritten-rust/src/host/equivalence/wirings/mod.rs | 556 | 8 | - |
+| verdict | verdict | rewritten-rust/src/host/equivalence/wirings/mod.rs | 568 | 6 | - |
+| json_f64 | json_f64 | rewritten-rust/src/host/equivalence/wirings/mod.rs | 585 | 7 | - |
+| json_f64_array | json_f64_array | rewritten-rust/src/host/equivalence/wirings/mod.rs | 595 | 3 | - |
 | f_str | f_str | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 58 | 6 | - |
 | f_u64 | f_u64 | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 65 | 5 | - |
 | f_bool | f_bool | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 71 | 5 | - |
@@ -3477,28 +3477,37 @@ Source `TODO.md`. No `[DONE]` rewrite. No `[NOT STARTED]` loss. No no-op. No fab
 | wire_parent_ops_did_destroy | wire_parent_ops_did_destroy | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 98 | 26 | - |
 | wire_parent_ops_set_zap_bar_visible | wire_parent_ops_set_zap_bar_visible | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 130 | 55 | - |
 | wire_parent_ops_observe | wire_parent_ops_observe | rewritten-rust/src/host/equivalence/wirings/parent_ops.rs | 192 | 16 | - |
-| f_str | f_str | rewritten-rust/src/host/equivalence/wirings/routing.rs | 96 | 6 | - |
-| f_bool | f_bool | rewritten-rust/src/host/equivalence/wirings/routing.rs | 103 | 5 | - |
-| f_opt_u64 | f_opt_u64 | rewritten-rust/src/host/equivalence/wirings/routing.rs | 111 | 9 | - |
-| f_opt_str | f_opt_str | rewritten-rust/src/host/equivalence/wirings/routing.rs | 123 | 10 | - |
-| f_opt_bool | f_opt_bool | rewritten-rust/src/host/equivalence/wirings/routing.rs | 136 | 9 | - |
-| f_opt_i64 | f_opt_i64 | rewritten-rust/src/host/equivalence/wirings/routing.rs | 148 | 9 | - |
-| f_user_context_id | f_user_context_id | rewritten-rust/src/host/equivalence/wirings/routing.rs | 162 | 10 | - |
-| f_route_record | f_route_record | rewritten-rust/src/host/equivalence/wirings/routing.rs | 175 | 20 | - |
-| f_route_records | f_route_records | rewritten-rust/src/host/equivalence/wirings/routing.rs | 197 | 8 | - |
-| route_record_json | route_record_json | rewritten-rust/src/host/equivalence/wirings/routing.rs | 207 | 8 | - |
-| legs_empty | legs_empty | rewritten-rust/src/host/equivalence/wirings/routing.rs | 216 | 3 | - |
-| wire_routing_takes_external | wire_routing_takes_external | rewritten-rust/src/host/equivalence/wirings/routing.rs | 224 | 7 | - |
-| wire_routing_is_space_route | wire_routing_is_space_route | rewritten-rust/src/host/equivalence/wirings/routing.rs | 235 | 8 | - |
-| wire_routing_is_displaying_workspace | wire_routing_is_displaying_workspace | rewritten-rust/src/host/equivalence/wirings/routing.rs | 250 | 54 | - |
-| wire_routing_should_use_route_container | wire_routing_should_use_route_container | rewritten-rust/src/host/equivalence/wirings/routing.rs | 312 | 13 | - |
-| wire_routing_should_skip_processing | wire_routing_should_skip_processing | rewritten-rust/src/host/equivalence/wirings/routing.rs | 332 | 14 | - |
-| wire_routing_route_uri | wire_routing_route_uri | rewritten-rust/src/host/equivalence/wirings/routing.rs | 354 | 24 | - |
-| wire_routing_is_route_matching | wire_routing_is_route_matching | rewritten-rust/src/host/equivalence/wirings/routing.rs | 384 | 19 | - |
-| wire_routing_normalize_url | wire_routing_normalize_url | rewritten-rust/src/host/equivalence/wirings/routing.rs | 409 | 8 | - |
-| wire_routing_open_space_routing_settings | wire_routing_open_space_routing_settings | rewritten-rust/src/host/equivalence/wirings/routing.rs | 421 | 20 | - |
-| wire_routing_get_empty_route | wire_routing_get_empty_route | rewritten-rust/src/host/equivalence/wirings/routing.rs | 447 | 17 | - |
-| wire_routing_get_route | wire_routing_get_route | rewritten-rust/src/host/equivalence/wirings/routing.rs | 468 | 12 | - |
+| f_str | f_str | rewritten-rust/src/host/equivalence/wirings/routing.rs | 151 | 6 | - |
+| f_bool | f_bool | rewritten-rust/src/host/equivalence/wirings/routing.rs | 158 | 5 | - |
+| f_u64 | f_u64 | rewritten-rust/src/host/equivalence/wirings/routing.rs | 166 | 5 | - |
+| f_opt_u64 | f_opt_u64 | rewritten-rust/src/host/equivalence/wirings/routing.rs | 174 | 9 | - |
+| f_opt_str | f_opt_str | rewritten-rust/src/host/equivalence/wirings/routing.rs | 186 | 10 | - |
+| f_opt_bool | f_opt_bool | rewritten-rust/src/host/equivalence/wirings/routing.rs | 199 | 9 | - |
+| f_opt_i64 | f_opt_i64 | rewritten-rust/src/host/equivalence/wirings/routing.rs | 211 | 9 | - |
+| f_user_context_id | f_user_context_id | rewritten-rust/src/host/equivalence/wirings/routing.rs | 225 | 10 | - |
+| f_route_record | f_route_record | rewritten-rust/src/host/equivalence/wirings/routing.rs | 238 | 20 | - |
+| f_route_records | f_route_records | rewritten-rust/src/host/equivalence/wirings/routing.rs | 260 | 8 | - |
+| route_record_json | route_record_json | rewritten-rust/src/host/equivalence/wirings/routing.rs | 270 | 8 | - |
+| legs_empty | legs_empty | rewritten-rust/src/host/equivalence/wirings/routing.rs | 279 | 3 | - |
+| wire_routing_takes_external | wire_routing_takes_external | rewritten-rust/src/host/equivalence/wirings/routing.rs | 287 | 7 | - |
+| wire_routing_is_space_route | wire_routing_is_space_route | rewritten-rust/src/host/equivalence/wirings/routing.rs | 298 | 8 | - |
+| wire_routing_is_displaying_workspace | wire_routing_is_displaying_workspace | rewritten-rust/src/host/equivalence/wirings/routing.rs | 313 | 54 | - |
+| wire_routing_should_use_route_container | wire_routing_should_use_route_container | rewritten-rust/src/host/equivalence/wirings/routing.rs | 375 | 13 | - |
+| wire_routing_should_skip_processing | wire_routing_should_skip_processing | rewritten-rust/src/host/equivalence/wirings/routing.rs | 395 | 14 | - |
+| wire_routing_route_uri | wire_routing_route_uri | rewritten-rust/src/host/equivalence/wirings/routing.rs | 417 | 24 | - |
+| wire_routing_is_route_matching | wire_routing_is_route_matching | rewritten-rust/src/host/equivalence/wirings/routing.rs | 447 | 19 | - |
+| wire_routing_normalize_url | wire_routing_normalize_url | rewritten-rust/src/host/equivalence/wirings/routing.rs | 472 | 8 | - |
+| wire_routing_open_space_routing_settings | wire_routing_open_space_routing_settings | rewritten-rust/src/host/equivalence/wirings/routing.rs | 484 | 20 | - |
+| wire_routing_get_empty_route | wire_routing_get_empty_route | rewritten-rust/src/host/equivalence/wirings/routing.rs | 510 | 17 | - |
+| wire_routing_get_route | wire_routing_get_route | rewritten-rust/src/host/equivalence/wirings/routing.rs | 531 | 12 | - |
+| wire_routing_update_tab_close_count_state | wire_routing_update_tab_close_count_state | rewritten-rust/src/host/equivalence/wirings/routing.rs | 558 | 26 | - |
+| wire_routing_on_add_selected_to_routing | wire_routing_on_add_selected_to_routing | rewritten-rust/src/host/equivalence/wirings/routing.rs | 593 | 28 | - |
+| wire_routing_on_before_add_tab | wire_routing_on_before_add_tab | rewritten-rust/src/host/equivalence/wirings/routing.rs | 633 | 57 | - |
+| wire_routing_route_startup_tab | wire_routing_route_startup_tab | rewritten-rust/src/host/equivalence/wirings/routing.rs | 697 | 29 | - |
+| wire_routing_on_after_add_tab | wire_routing_on_after_add_tab | rewritten-rust/src/host/equivalence/wirings/routing.rs | 733 | 35 | - |
+| wire_routing_should_defer_tab_selection | wire_routing_should_defer_tab_selection | rewritten-rust/src/host/equivalence/wirings/routing.rs | 774 | 22 | - |
+| wire_routing_should_redirect_navigation | wire_routing_should_redirect_navigation | rewritten-rust/src/host/equivalence/wirings/routing.rs | 803 | 25 | - |
+| wire_routing_add_route_for_selected | wire_routing_add_route_for_selected | rewritten-rust/src/host/equivalence/wirings/routing.rs | 841 | 29 | - |
 | pure_verdict | pure_verdict | rewritten-rust/src/host/equivalence/wirings/search.rs | 44 | 6 | - |
 | click_json | click_json | rewritten-rust/src/host/equivalence/wirings/search.rs | 54 | 11 | - |
 | chip_render_json | chip_render_json | rewritten-rust/src/host/equivalence/wirings/search.rs | 69 | 8 | - |

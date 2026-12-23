@@ -1,0 +1,47 @@
+{
+ "scenario": "routing_on_before_add_tab_invalid_regex_continues",
+ "port": "routing_on_before_add_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:95-137 (Q2347 — onBeforeAddTab: the invalid regex logs (the VERBATIM prefix) AND falls through false — the loop CONTINUES; the next route matches. The Rust port zen/space_routing/routing_callbacks.rs on_before_add_tab (:166).",
+ "facts": {},
+ "call": {
+  "uri": "https://docs.example.com",
+  "skip_route": false,
+  "pinned": false,
+  "tab_group": false,
+  "from_external": false,
+  "startup_ready": true,
+  "routes": [
+   {
+    "id": "route-c",
+    "reference": "(",
+    "open_in": "ws-invalid",
+    "match_type": "regex"
+   },
+   {
+    "id": "route-b",
+    "reference": "docs",
+    "open_in": "ws-docs",
+    "match_type": "contains"
+   }
+  ],
+  "default_external_route": "little-window",
+  "workspace": {
+   "container_tab_id": 7,
+   "name": "Docs"
+  }
+ },
+ "expected": {
+  "result": {
+   "should_early_exit": false,
+   "user_context_id": 7,
+   "is_route_found": true,
+   "target_route": "ws-docs",
+   "target_workspace_name": "Docs"
+  },
+  "legs": [
+   "log_error:[ZenSpaceRouting] Failed to resolve regular expression: (",
+   "get_workspace_from_id:ws-docs"
+  ]
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "scenario": "routing_on_before_add_tab_most_recent_break",
+ "port": "routing_on_before_add_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:95-137 (Q2347 — onBeforeAddTab: the uri None rides the predicate gate-1 — no match, not external — the VERBATIM most-recent-space fallback; the switch case BREAKS — the lookup NEVER fires (probe P3). The Rust port zen/space_routing/routing_callbacks.rs on_before_add_tab (:166).",
+ "facts": {},
+ "call": {
+  "uri": null,
+  "skip_route": false,
+  "pinned": false,
+  "tab_group": false,
+  "from_external": false,
+  "startup_ready": true,
+  "routes": [],
+  "default_external_route": "little-window",
+  "workspace": null
+ },
+ "expected": {
+  "result": {
+   "should_early_exit": false,
+   "user_context_id": null,
+   "is_route_found": false,
+   "target_route": "most-recent-space",
+   "target_workspace_name": null
+  },
+  "legs": []
+ }
+}

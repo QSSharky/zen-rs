@@ -1,0 +1,19 @@
+{
+ "scenario": "routing_should_redirect_navigation_target_found",
+ "port": "routing_should_redirect_navigation",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:253-259 (Q2353 — shouldRedirectNavigation: the redirect target found — the !! TRUTHINESS mirror answers true. The Rust port zen/space_routing/routing_callbacks.rs should_redirect_navigation (:340).",
+ "facts": {},
+ "call": {
+  "uri": "https://example.com",
+  "current_workspace_id": 3,
+  "window": 42,
+  "redirect_target": 7
+ },
+ "expected": {
+  "result": true,
+  "legs": [
+   "get_redirect_target_workspace_id:https://example.com:3:42"
+  ]
+ }
+}

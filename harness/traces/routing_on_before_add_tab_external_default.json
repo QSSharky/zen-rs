@@ -1,0 +1,33 @@
+{
+ "scenario": "routing_on_before_add_tab_external_default",
+ "port": "routing_on_before_add_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:95-137 (Q2347 — onBeforeAddTab: the external default rides the lookup (probe P6) — the resolved little-window route is the lookup argument. The Rust port zen/space_routing/routing_callbacks.rs on_before_add_tab (:166).",
+ "facts": {},
+ "call": {
+  "uri": "https://zzz.example.org",
+  "skip_route": false,
+  "pinned": false,
+  "tab_group": false,
+  "from_external": true,
+  "startup_ready": true,
+  "routes": [],
+  "default_external_route": "little-window",
+  "workspace": {
+   "container_tab_id": 9,
+   "name": "External WS"
+  }
+ },
+ "expected": {
+  "result": {
+   "should_early_exit": false,
+   "user_context_id": 9,
+   "is_route_found": true,
+   "target_route": "little-window",
+   "target_workspace_name": "External WS"
+  },
+  "legs": [
+   "get_workspace_from_id:little-window"
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "scenario": "routing_should_defer_tab_selection_defer",
+ "port": "routing_should_defer_tab_selection",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:230-236 (Q2352 — shouldDeferTabSelection: the FULL conjunction — all three conjuncts pass; the seam leg fires; the result true. The Rust port zen/space_routing/routing_callbacks.rs should_defer_tab_selection (:317).",
+ "facts": {},
+ "call": {
+  "is_route_found": true,
+  "target_route": 77,
+  "active_workspace": 42,
+  "window": 5,
+  "is_most_recent": true
+ },
+ "expected": {
+  "result": true,
+  "legs": [
+   "is_most_recent_browser_window:5"
+  ]
+ }
+}
