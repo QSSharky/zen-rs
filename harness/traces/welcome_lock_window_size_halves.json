@@ -1,0 +1,36 @@
+{
+ "scenario": "welcome_lock_window_size_halves",
+ "port": "welcome_lock_window_size",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:995-1001 (Q3195 — lockWindowSize(width, height): the FRACTION leg — the `${value}px` template-literal stringification keeps the .5/.25 tails («800.5px» — the Rust f64 Display matches JS number-to-string). The Rust port zen/welcome/startup.rs lock_window_size (:250).",
+ "facts": {},
+ "call": {
+  "width": 800.5,
+  "height": 600.25
+ },
+ "expected": {
+  "result": [
+   {
+    "name": "min-width",
+    "value": "800.5px",
+    "priority": "important"
+   },
+   {
+    "name": "max-width",
+    "value": "800.5px",
+    "priority": "important"
+   },
+   {
+    "name": "min-height",
+    "value": "600.25px",
+    "priority": "important"
+   },
+   {
+    "name": "max-height",
+    "value": "600.25px",
+    "priority": "important"
+   }
+  ],
+  "legs": []
+ }
+}

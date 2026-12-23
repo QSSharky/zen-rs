@@ -1,0 +1,19 @@
+{
+ "scenario": "welcome_get_engines_amazon_wikipedia_search",
+ "port": "welcome_get_engines",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:480-488 (Q3165 — getEngines(): the DOUBLE-hit leg — «amazon-wikipedia-search» carries the «wikipedia» substring AND the «amazon» prefix: EXCLUDED by the substring rule alone (P1c). The Rust port zen/welcome/welcome_ops.rs get_engines (:244).",
+ "facts": {},
+ "call": {
+  "engines": [
+   [
+    1,
+    "amazon-wikipedia-search"
+   ]
+  ]
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "scenario": "welcome_set_default_engine_missing_original_zero",
+ "port": "welcome_set_default_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:522-527 (Q3170 — setDefaultEngine(engine): the MISSING-originalEngine leg — an engine NOT produced by clone_engine carries no originalEngine: the host maps the missing field to handle 0 (the falsy convention, probe E4). The Rust port zen/welcome/welcome_ops.rs set_default_engine (:438).",
+ "facts": {},
+ "call": {
+  "cloned": {
+   "name": null,
+   "alias": null,
+   "icon_uri": null,
+   "hidden": null,
+   "original_engine": 0
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_default:0"
+  ]
+ }
+}

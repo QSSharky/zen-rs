@@ -1,0 +1,25 @@
+{
+ "scenario": "welcome_get_engines_wikipedia_case_insensitive",
+ "port": "welcome_get_engines",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:480-488 (Q3165 — getEngines(): the CASE-INSENSITIVE leg — toLowerCase FIRST: the name «Wikipedia» hits the VERBATIM literal «wikipedia» (P1b). The Rust port zen/welcome/welcome_ops.rs get_engines (:244).",
+ "facts": {},
+ "call": {
+  "engines": [
+   [
+    1,
+    "Wikipedia"
+   ],
+   [
+    2,
+    "Google"
+   ]
+  ]
+ },
+ "expected": {
+  "result": [
+   2
+  ],
+  "legs": []
+ }
+}

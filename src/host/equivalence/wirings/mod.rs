@@ -413,9 +413,13 @@ pub(super) use sync_ops::{
 };
 pub(super) use welcome::{
     wire_welcome_back, wire_welcome_back_button, wire_welcome_buttons_container,
-    wire_welcome_clear_browser_elements, wire_welcome_content, wire_welcome_content_container,
-    wire_welcome_current_page, wire_welcome_get_motion, wire_welcome_next, wire_welcome_parse_xul,
-    wire_welcome_skip, wire_welcome_text_container,
+    wire_welcome_center_window_on_screen, wire_welcome_clear_browser_elements,
+    wire_welcome_clone_engine, wire_welcome_content, wire_welcome_content_container,
+    wire_welcome_create_option, wire_welcome_current_page, wire_welcome_get_default_engine,
+    wire_welcome_get_engine_by_name, wire_welcome_get_engines, wire_welcome_get_motion,
+    wire_welcome_init_specific_engine, wire_welcome_initialize_zen_welcome,
+    wire_welcome_lock_window_size, wire_welcome_next, wire_welcome_parse_xul,
+    wire_welcome_set_default_engine, wire_welcome_skip, wire_welcome_text_container,
 };
 pub(super) use widget::{
     wire_widget_attach_library, wire_widget_badge_download, wire_widget_cancel_download,

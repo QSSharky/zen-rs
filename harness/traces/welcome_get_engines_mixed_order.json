@@ -1,0 +1,29 @@
+{
+ "scenario": "welcome_get_engines_mixed_order",
+ "port": "welcome_get_engines",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:480-488 (Q3165 — getEngines(): the MIXED leg — the ALL-CAPS «WIKIPEDIA» hits (case-insensitive), «ebay» hits, «Bing» rides; the input ORDER preserved. The Rust port zen/welcome/welcome_ops.rs get_engines (:244).",
+ "facts": {},
+ "call": {
+  "engines": [
+   [
+    1,
+    "WIKIPEDIA"
+   ],
+   [
+    2,
+    "ebay"
+   ],
+   [
+    3,
+    "Bing"
+   ]
+  ]
+ },
+ "expected": {
+  "result": [
+   3
+  ],
+  "legs": []
+ }
+}

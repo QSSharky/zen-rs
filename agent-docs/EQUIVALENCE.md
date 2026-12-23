@@ -5441,6 +5441,94 @@ false (Null — единственный true).
 (0 записано). Слайс 2 (b127): engines-кластер Q3165-Q3170 +
 createOption Q3143 + lifecycle-триада Q3140/Q3195/Q3197.
 
+## Срез 100 (INTEGRATION-127): семья ZenWelcome.mjs слайс 2 —
+engines-кластер, createOption и lifecycle-триада (10 портов:
+getEngines Q3165, initSpecificEngine Q3166, getEngineByName
+Q3167, _cloneEngine Q3168, getDefaultEngine Q3169, setDefaultEngine
+Q3170 — все в zen/welcome/welcome_ops.rs; createOption Q3143 —
+там же; initializeZenWelcome Q3140, lockWindowSize Q3195,
+centerWindowOnScreen Q3197 — zen/welcome/startup.rs). Семья
+ZenWelcome закрыта ПОЛНОСТЬЮ: 22 из 26 DONE-строк в ячейках
+(слайс 1 — 12, слайс 2 — 10), четыре отложены с записью (три
+println!-мока lib.rs + пустой render — b98 stub-прецедент,
+Срез 99). Wire — тот же wirings/welcome.rs: плюс 10 wire-имён и
+15 хелперов (f_engine_pairs / f_f64 / f_opt_str / f_opt_bool /
+f_opt_u64 / f_u64_array_or_empty / engine_fields_from_value /
+cloned_from_value / cloned_to_value / option_node_to_value /
+option_render_to_value / initialize_result_to_value /
+style_properties_to_value / center_to_value / screen_from_value);
+из 15 уникальных 12 — f_f64 / f_opt_str / f_opt_u64 повторяют
+имена модуль-private хелперов других wire-файлов (house-паттерн:
+selector_ops.rs / child_ops.rs / parent_ops.rs / split_view.rs —
+каждый модуль держит свою копию). Регистрация — те же use-блоки и
+10 dispatch-арм — реестр 822 → 832. Ячеек — сорок четыре.
+
+Формы результата слайса: getEngines — массив handles (фильтр
+EXCLUDING «wikipedia»/«ebay» — подстрока, CASE-INSENSITIVE:
+toLowerCase ПЕРВЫМ; порядок СОХРАНЁН; опечатка «wikipeia» KEPT;
+«amazon-wikipedia-search» исключена ПОДСТРОКОЙ); initSpecificEngine
+— null + ноги цикла clone:{handle} / push:{cloned} /
+log_error:{message} с PER-ENGINE изоляцией try/catch (ошибка
+едёт КАК ДАННЫЕ, цикл ПРОДОЛЖАЕТСЯ); getEngineByName — handle или
+null (find с ТОЧНЫМ case-SENSITIVE равенством — «google» НЕ
+находит «Google», «wiki» НЕ подстрока; FIRST match wins);
+_cloneEngine — объект-клОН (четыре VERBATIM-ключа name/alias/
+_iconURI/hidden + originalEngineback-ссылка ПОСЛЕ цикла; extra-
+поля исходника НЕ копируются; отсутствующее поле ВСЁ РАВНО
+создаёт ключ с undefined); getDefaultEngine — handle или null
+(поле _name НЕ name; lookup ride case-sensitive соседом);
+setDefaultEngine — null + нога set_default:{original_engine}
+(аргумент — ОРИГИНАЛЬНЫЙ handle, НЕ клон; seam ВЫЗЫВАЕТСЯ РОВНО
+ОДИН РАЗ; отсутствующее поле → handle 0 — falsy-конвенция);
+createOption — дерево label (порядок APPEND [input, radio-span,
+(extra), label-span]; id едет ДВАЖДЫ — for-attr label + id-prop
+input; checked — !!-коерция в sibling-поле; l10n — нога
+data-l10n-id когда TRUTHY (ПУСТАЯ строка FALSY), иначе textContent
+(unknown → ПУСТОЙ QUIRK); extra — opaque handle когда TRUTHY);
+initializeZenWelcome — восьми-полевой объект (stage-атрибут
+ВСЕГДА первый; receiver-before-argument: null browser бросает
+ДО parseXUL; video play с ПУСТЫМ catch; три FTL-пути VERBATIM);
+lockWindowSize — четыре setProperty-строки (min/max-width из
+width, min/max-height из height, все «important»; `${value}px`
+строк-формат — lib.rs МОК передавал width на все четыре —
+FINDINGS-баг записан, мок НЕ тронут, ВЕРНЫЙ порт едет);
+centerWindowOnScreen — registration-запись (MozAfterPaint,
+once) + исход handler-а (Math.min-кламп 1200/720, resizeTo,
+focus, XPCOM rollup, центрированный moveTo, lockWindowSize-
+исход; NaN-нога UNTRACEABLE — формат трейсов не несёт NaN,
+js_min-пин несёт порт-фаза).
+
+Квирки записаны, не починены: getEngines CASE-INSENSITIVE vs
+getEngineByName case-SENSITIVE — СЕМЕЙНАЯ АСИММЕТРИЯ пары (P6a);
+«wikipeia»-опечатка KEPT (фильтр не чинит); _cloneEngine
+создаёт ключи с undefined для отсутствующих полей (JS-цикл
+присваивает ВСЕГДА); setDefaultEngine берёт originalEngine
+(клон-не-произведённый clone_engine не имеет поля → handle 0);
+createOption: ПУСТАЯ строка l10n FALSY (B344 FC6-семейство),
+textContent unknown → ПУСТОЙ текст (CO9), checked undefined →
+false (CO2); initializeZenWelcome: TypeError-ноги JS unhandled
+— recorded НЕ fixed; lockWindowSize МОК lib.rs дивергирует от
+верного JS (mock untouched — P4-решение 2026-12-16);
+centerWindowOnScreen — атрибуция очереди на мок lib.rs:78
+СТАРАЯ (записано в Срезе 99).
+
+Свидетель b127 — port-биналы фазы портов (zen_welcome_*_tests,
+175 тестов — те же 18 бинов, proba-свидетели зеркал b330/b414
+C1-C8 / D3-D6 / E1-E4 / CO1-CO10 цитируются в доках зеркал) +
+генератор трейсов: независимая python-реплика JS-семантики
+покрыла 10 зеркал слайса; проба и генератор совпали (44/44).
+Дивергенций слайс НЕ нёс (0 записано). Очередь: метки на месте
+— DONE 1469, NOT_STARTED 1364; audit md5 709b9da4 (движение —
+двадцать пять новых строк: 10 wire + 15 хелперов, три имени —
+повторы модуль-private; флипов ноль). cp 108.63% → 109.45%
+(2906/2655 — числитель +22: десять wire-имён + двенадцать
+уникальных хелперов). Целевой харнес отработал: 2771/2771
+match (2/2). Полный прогон дал 11970 match / 0 fail (дельта к
+b126 — нулевая: трейсы данные, а не тесты). Семья
+ZenWelcome.mjs ЗАКРЫТА: следующий шаг — скаут b128 (кандидаты:
+ZenSpaceRoutingManager (25), zen-about (21), ZenCompactMode /
+ZenUIManager (20)).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -7775,26 +7863,70 @@ createOption Q3143 + lifecycle-триада Q3140/Q3195/Q3197.
 | welcome_back_normal | welcome_back | hand-fixture | match |
 | welcome_buttons_container_alt_handle | welcome_buttons_container | hand-fixture | match |
 | welcome_buttons_container_sidebar_buttons | welcome_buttons_container | hand-fixture | match |
+| welcome_center_window_on_screen_halves_screen | welcome_center_window_on_screen | hand-fixture | match |
+| welcome_center_window_on_screen_large_screen | welcome_center_window_on_screen | hand-fixture | match |
+| welcome_center_window_on_screen_offset_screen | welcome_center_window_on_screen | hand-fixture | match |
+| welcome_center_window_on_screen_small_screen | welcome_center_window_on_screen | hand-fixture | match |
 | welcome_clear_browser_elements_empty_children | welcome_clear_browser_elements | hand-fixture | match |
 | welcome_clear_browser_elements_empty_ignore | welcome_clear_browser_elements | hand-fixture | match |
 | welcome_clear_browser_elements_mixed | welcome_clear_browser_elements | hand-fixture | match |
 | welcome_clear_browser_elements_single_hidden | welcome_clear_browser_elements | hand-fixture | match |
+| welcome_clone_engine_full_fields | welcome_clone_engine | hand-fixture | match |
+| welcome_clone_engine_hidden_false | welcome_clone_engine | hand-fixture | match |
+| welcome_clone_engine_hidden_true | welcome_clone_engine | hand-fixture | match |
+| welcome_clone_engine_missing_fields | welcome_clone_engine | hand-fixture | match |
 | welcome_content_container_alt_handle | welcome_content_container | hand-fixture | match |
 | welcome_content_container_page_content | welcome_content_container | hand-fixture | match |
 | welcome_content_passthrough | welcome_content | hand-fixture | match |
 | welcome_content_passthrough_zero | welcome_content | hand-fixture | match |
+| welcome_create_option_checked_null_false | welcome_create_option | hand-fixture | match |
+| welcome_create_option_empty_l10n_falsy | welcome_create_option | hand-fixture | match |
+| welcome_create_option_extra_child | welcome_create_option | hand-fixture | match |
+| welcome_create_option_full_l10n | welcome_create_option | hand-fixture | match |
+| welcome_create_option_label_attrs | welcome_create_option | hand-fixture | match |
+| welcome_create_option_no_extra | welcome_create_option | hand-fixture | match |
+| welcome_create_option_text_leg | welcome_create_option | hand-fixture | match |
 | welcome_current_page_empty_pages | welcome_current_page | hand-fixture | match |
 | welcome_current_page_in_range | welcome_current_page | hand-fixture | match |
 | welcome_current_page_negative_index | welcome_current_page | hand-fixture | match |
 | welcome_current_page_out_of_range | welcome_current_page | hand-fixture | match |
+| welcome_get_default_engine_case_strict | welcome_get_default_engine | hand-fixture | match |
+| welcome_get_default_engine_name_found | welcome_get_default_engine | hand-fixture | match |
+| welcome_get_default_engine_name_missing | welcome_get_default_engine | hand-fixture | match |
+| welcome_get_engine_by_name_case_mismatch | welcome_get_engine_by_name | hand-fixture | match |
+| welcome_get_engine_by_name_exact_match | welcome_get_engine_by_name | hand-fixture | match |
+| welcome_get_engine_by_name_first_wins | welcome_get_engine_by_name | hand-fixture | match |
+| welcome_get_engine_by_name_no_match | welcome_get_engine_by_name | hand-fixture | match |
+| welcome_get_engine_by_name_substring_no_match | welcome_get_engine_by_name | hand-fixture | match |
+| welcome_get_engines_amazon_wikipedia_search | welcome_get_engines | hand-fixture | match |
+| welcome_get_engines_clean | welcome_get_engines | hand-fixture | match |
+| welcome_get_engines_ebay_substring | welcome_get_engines | hand-fixture | match |
+| welcome_get_engines_empty | welcome_get_engines | hand-fixture | match |
+| welcome_get_engines_mixed_order | welcome_get_engines | hand-fixture | match |
+| welcome_get_engines_typo_kept | welcome_get_engines | hand-fixture | match |
+| welcome_get_engines_wikipedia_case_insensitive | welcome_get_engines | hand-fixture | match |
 | welcome_get_motion_handle | welcome_get_motion | hand-fixture | match |
 | welcome_get_motion_handle_alt | welcome_get_motion | hand-fixture | match |
+| welcome_init_specific_engine_all_fail | welcome_init_specific_engine | hand-fixture | match |
+| welcome_init_specific_engine_all_ok | welcome_init_specific_engine | hand-fixture | match |
+| welcome_init_specific_engine_empty | welcome_init_specific_engine | hand-fixture | match |
+| welcome_init_specific_engine_error_continues | welcome_init_specific_engine | hand-fixture | match |
+| welcome_initialize_zen_welcome_all_present | welcome_initialize_zen_welcome | hand-fixture | match |
+| welcome_initialize_zen_welcome_missing_browser | welcome_initialize_zen_welcome | hand-fixture | match |
+| welcome_initialize_zen_welcome_missing_video | welcome_initialize_zen_welcome | hand-fixture | match |
+| welcome_initialize_zen_welcome_play_rejects | welcome_initialize_zen_welcome | hand-fixture | match |
+| welcome_lock_window_size_halves | welcome_lock_window_size | hand-fixture | match |
+| welcome_lock_window_size_typical | welcome_lock_window_size | hand-fixture | match |
+| welcome_lock_window_size_width_height_swap | welcome_lock_window_size | hand-fixture | match |
 | welcome_next_commit_fires | welcome_next | hand-fixture | match |
 | welcome_next_index_two | welcome_next | hand-fixture | match |
 | welcome_next_no_commit_seam | welcome_next | hand-fixture | match |
 | welcome_next_no_page_skips_commit | welcome_next | hand-fixture | match |
 | welcome_parse_xul_simple | welcome_parse_xul | hand-fixture | match |
 | welcome_parse_xul_video_fragment | welcome_parse_xul | hand-fixture | match |
+| welcome_set_default_engine_called_once | welcome_set_default_engine | hand-fixture | match |
+| welcome_set_default_engine_missing_original_zero | welcome_set_default_engine | hand-fixture | match |
+| welcome_set_default_engine_original_handle | welcome_set_default_engine | hand-fixture | match |
 | welcome_skip_addon_domain | welcome_skip | hand-fixture | match |
 | welcome_skip_null_domain | welcome_skip | hand-fixture | match |
 | welcome_skip_undefined_domain | welcome_skip | hand-fixture | match |
@@ -8171,4 +8303,4 @@ createOption Q3143 + lifecycle-триада Q3140/Q3195/Q3197.
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2727; divergence 0; unsupported 0; total 2727
+summary: match 2771; divergence 0; unsupported 0; total 2771

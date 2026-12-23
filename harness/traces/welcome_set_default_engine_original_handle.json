@@ -1,0 +1,22 @@
+{
+ "scenario": "welcome_set_default_engine_original_handle",
+ "port": "welcome_set_default_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:522-527 (Q3170 — setDefaultEngine(engine): the argument is engine.originalEngine — the ORIGINAL handle (the clone_engine back-reference), NOT the clone itself (probe E1). The Rust port zen/welcome/welcome_ops.rs set_default_engine (:438).",
+ "facts": {},
+ "call": {
+  "cloned": {
+   "name": "G",
+   "alias": null,
+   "icon_uri": null,
+   "hidden": null,
+   "original_engine": 7
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_default:7"
+  ]
+ }
+}

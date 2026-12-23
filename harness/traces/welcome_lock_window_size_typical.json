@@ -1,0 +1,36 @@
+{
+ "scenario": "welcome_lock_window_size_typical",
+ "port": "welcome_lock_window_size",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:995-1001 (Q3195 — lockWindowSize(width, height): the four setProperty calls — min/max-width from width, min/max-height from height, all «important»; the typical 1200/720 form. The lib.rs MOCK passed width for all four (the FINDINGS bug — the mock untouched; the FAITHFUL port rides). The Rust port zen/welcome/startup.rs lock_window_size (:250).",
+ "facts": {},
+ "call": {
+  "width": 1200,
+  "height": 720
+ },
+ "expected": {
+  "result": [
+   {
+    "name": "min-width",
+    "value": "1200px",
+    "priority": "important"
+   },
+   {
+    "name": "max-width",
+    "value": "1200px",
+    "priority": "important"
+   },
+   {
+    "name": "min-height",
+    "value": "720px",
+    "priority": "important"
+   },
+   {
+    "name": "max-height",
+    "value": "720px",
+    "priority": "important"
+   }
+  ],
+  "legs": []
+ }
+}

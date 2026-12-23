@@ -1,0 +1,26 @@
+{
+ "scenario": "welcome_clone_engine_full_fields",
+ "port": "welcome_clone_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:505-515 (Q3168 — _cloneEngine(aEngine): the field-copy clone — the loop over the FOUR VERBATIM keys copies all four fields; the originalEngine back-reference = handle 7 (assigned AFTER the loop, :512). The Rust port zen/welcome/welcome_ops.rs clone_engine (:373).",
+ "facts": {},
+ "call": {
+  "engine_handle": 7,
+  "fields": {
+   "name": "Google",
+   "alias": "G",
+   "icon_uri": "chrome://icon",
+   "hidden": false
+  }
+ },
+ "expected": {
+  "result": {
+   "name": "Google",
+   "alias": "G",
+   "icon_uri": "chrome://icon",
+   "hidden": false,
+   "original_engine": 7
+  },
+  "legs": []
+ }
+}

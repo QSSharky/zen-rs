@@ -8513,14 +8513,99 @@ NOT_STARTED 1364; audit md5 f2d13676 (движение — девятнадца�
 дал 11970 match / 0 fail на пуле 1432 бинов (дельта к b125
 нулевая — трейсы данные, не тест-функции).
 
-Дальше — INTEGRATION-127: слайс 2 семьи ZenWelcome — engines-
-кластер (Q3165 getEngines, Q3166 initSpecificEngine, Q3167
-getEngineByName, Q3168 _cloneEngine, Q3169 getDefaultEngine,
-Q3170 setDefaultEngine) + createOption Q3143 + lifecycle-триада
-(Q3140 initializeZenWelcome, Q3195 lockWindowSize, Q3197
-centerWindowOnScreen с MozAfterPaint-хендлером) — десять
-портов; четыре отложенные строки (три println!-мока + пустой
-render) останутся вне ячеек.
+Слой 4 — семья ZenWelcome.mjs, срез 2 (2026-12-23,
+INTEGRATION-127): engines-кластер, createOption и
+lifecycle-триада — десять DONE-строк (Q3165 getEngines,
+Q3166 initSpecificEngine, Q3167 getEngineByName, Q3168
+_cloneEngine, Q3169 getDefaultEngine, Q3170 setDefaultEngine —
+все welcome_ops.rs; Q3143 createOption — тоже welcome_ops.rs;
+три lifecycle-порта: initializeZenWelcome (Q3140),
+lockWindowSize (Q3195), centerWindowOnScreen (Q3197) —
+startup.rs). Семья ZenWelcome ЗАКРЫТА:
+22 из 26 DONE-строк в ячейках (слайс 1 — 12, слайс 2 — 10),
+четыре отложены с записью (три println!-мока + пустой render —
+b98 stub-прецедент, Срез 99). Wire — тот же wirings/welcome.rs:
+плюс 10 wire-имён и 15 хелперов (f_engine_pairs / f_f64 /
+f_opt_str / f_opt_bool / f_opt_u64 / f_u64_array_or_empty /
+engine_fields_from_value / cloned_from_value / cloned_to_value /
+option_node_to_value / option_render_to_value /
+initialize_result_to_value / style_properties_to_value /
+center_to_value / screen_from_value — из них 12 НОВЫЕ уникальные
+имена; f_f64 / f_opt_str / f_opt_u64 повторяют имена
+модуль-private хелперов других wire-файлов — house-паттерн);
+регистрация — те же use-блоки + 10 dispatch-арм — реестр
+822 → 832 named. Бин 2727→2771; очередь регенерирована
+аудитом: +25 строк (10 wire + 15 хелперов), DONE/NS на месте.
+
+Якоря слайса 2: getEngines :480-488, initSpecificEngine
+:490-499, getEngineByName :501-503, _cloneEngine :505-515,
+getDefaultEngine :517-520, setDefaultEngine :522-527
+(welcome_ops.rs); createOption :151-176 (welcome_ops.rs);
+initializeZenWelcome :81-109, lockWindowSize :995-1001,
+centerWindowOnScreen :1010-1030 (startup.rs). Результат-формы
+слайса: getEngines — массив handles (фильтр EXCLUDING
+«wikipedia»/«ebay» — подстрока, CASE-INSENSITIVE, порядок
+СОХРАНЁН); initSpecificEngine — null + ноги цикла
+clone:{handle} / push:{cloned} / log_error:{message} с
+PER-ENGINE изоляцией try/catch (ошибка едет КАК ДАННЫЕ, цикл
+ПРОДОЛЖАЕТСЯ); getEngineByName — handle или null (точное
+case-SENSITIVE равенство, FIRST match wins); _cloneEngine —
+объект-клон (четыре VERBATIM-ключа + back-ссылка originalEngine
+ПОСЛЕ цикла; отсутствующие поля ВСЁ РАВНО создают ключи с
+undefined); getDefaultEngine — handle или null (поле _name НЕ
+name); setDefaultEngine — null + нога set_default:
+{original_engine} (аргумент — ОРИГИНАЛЬНЫЙ handle, НЕ клон;
+seam вызывается РОВНО ОДИН РАЗ); createOption — дерево label
+(APPEND-порядок [input, radio-span, (extra), label-span]; id
+едёт ДВАЖДЫ — for-attr + id-prop input; checked — !!-коерция в
+sibling-поле; l10n — нога data-l10n-id когда TRUTHY, иначе
+textContent); initializeZenWelcome — восьми-полевой объект
+(stage-атрибут ВСЕГДА первый; receiver-before-argument: null
+browser бросает ДО parseXUL; video play с ПУСТЫМ catch; три
+FTL-пути VERBATIM); lockWindowSize — четыре setProperty-строки
+(min/max-width из width, min/max-height из height, все
+«important»; строк-формат `${value}px` — lib.rs МОК передавал
+width на все четыре, FINDINGS-баг записан, мок НЕ тронут);
+centerWindowOnScreen — registration-запись (MozAfterPaint,
+once) + исход handler-а (Math.min-кламп 1200/720, resizeTo,
+focus, XPCOM rollup, центрированный moveTo, исход
+lockWindowSize).
+
+Квирки слайса 2 записаны, не починены: getEngines
+case-INSENSITIVE vs getEngineByName case-SENSITIVE — семейная
+асимметрия пары (P6a); опечатка «wikipeia» KEPT (фильтр не
+чинит); JS-цикл клона присваивает ВСЕ ключи (отсутствующее
+поле → undefined); setDefaultEngine берёт originalEngine (клон,
+не произведённый clone_engine, поля не имеет → handle 0 —
+falsy-конвенция); createOption — ПУСТАЯ строка l10n FALSY
+(B344 FC6-семейство), textContent unknown → ПУСТОЙ текст (CO9),
+checked undefined → false (CO2); initializeZenWelcome —
+TypeError-ноги JS unhandled, recorded НЕ fixed; lockWindowSize
+мок дивергирует от верного JS (решение P4 2026-12-16);
+centerWindowOnScreen — атрибуция очереди на мок lib.rs:78
+СТАРАЯ (записано в Срезе 99). NaN-нога UNTRACEABLE (формат
+трейсов не несёт NaN — js_min-пин несёт порт-фаза).
+
+js_origin-цитаты несут все 44 трассы; свидетель
+портовой фазы — те же 18 port-биналей (175 тестов — зеркала
+слайса покрыты ими же; пробы b330/b414 цитируются в доках
+зеркал, в репо отсутствуют) + генератор трейсов: python-
+реплика JS-семантики покрыла 10 зеркал слайса независимо;
+проба и генератор совпали (44/44). Дивергенций слайс НЕ нёс —
+0 записано. Очередь: md5 709b9da4 (движение — двадцать пять
+новых строк, три имени — повторы модуль-private; флипов ноль).
+cp 108.63% → 109.45% (2906/2655 — числитель +22: десять
+wire-имён + двенадцать уникальных хелперов). Целевой харнес
+отработал: 2771/2771 match (2/2). Полный прогон — 11970
+match / 0 fail на пуле бинов 1432 (дельта к b126 нулевая:
+трейсы данные, не тесты).
+
+Дальше — INTEGRATION-128: семья ZenWelcome закрыта (22 из 26
+DONE-строк в ячейках, четыре отложены с записью — println!-
+моки + пустой render); следующая семья — по каталогу очереди,
+скаут-кандидаты: ZenSpaceRoutingManager (25 DONE-строк),
+zen-about (21), ZenCompactMode / ZenUIManager (20) — конкретную
+нарезку подтвердит скаут b128.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

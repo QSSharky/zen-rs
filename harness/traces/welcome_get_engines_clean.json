@@ -1,0 +1,26 @@
+{
+ "scenario": "welcome_get_engines_clean",
+ "port": "welcome_get_engines",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:480-488 (Q3165 — getEngines(): the filter over the engines — the CLEAN list leg: both names ride (no wikipedia/ebay hit); the order PRESERVED (P1e). The Rust port zen/welcome/welcome_ops.rs get_engines (:244).",
+ "facts": {},
+ "call": {
+  "engines": [
+   [
+    1,
+    "Google"
+   ],
+   [
+    2,
+    "Amazon"
+   ]
+  ]
+ },
+ "expected": {
+  "result": [
+   1,
+   2
+  ],
+  "legs": []
+ }
+}

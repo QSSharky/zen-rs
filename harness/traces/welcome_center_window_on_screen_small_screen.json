@@ -1,0 +1,55 @@
+{
+ "scenario": "welcome_center_window_on_screen_small_screen",
+ "port": "welcome_center_window_on_screen",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:1010-1030 (Q3197 — centerWindowOnScreen(): the SMALL-screen leg — the clamp takes the SCREEN sizes (800/600 < 1200/720); the centered moveTo (0, 0). The Rust port zen/welcome/startup.rs center_window_on_screen (:160) + center_window_on_paint (:222).",
+ "facts": {},
+ "call": {
+  "screen": {
+   "avail_width": 800,
+   "avail_height": 600,
+   "avail_left": 0,
+   "avail_top": 0
+  }
+ },
+ "expected": {
+  "result": {
+   "registration": {
+    "event": "MozAfterPaint",
+    "once": true
+   },
+   "width": 800,
+   "height": 600,
+   "resize_called": true,
+   "focus_called": true,
+   "rollup_all_popups_called": true,
+   "moved_to": [
+    0,
+    0
+   ],
+   "size_lock": [
+    {
+     "name": "min-width",
+     "value": "800px",
+     "priority": "important"
+    },
+    {
+     "name": "max-width",
+     "value": "800px",
+     "priority": "important"
+    },
+    {
+     "name": "min-height",
+     "value": "600px",
+     "priority": "important"
+    },
+    {
+     "name": "max-height",
+     "value": "600px",
+     "priority": "important"
+    }
+   ]
+  },
+  "legs": []
+ }
+}

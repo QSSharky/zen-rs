@@ -1,0 +1,25 @@
+{
+ "scenario": "welcome_initialize_zen_welcome_missing_video",
+ "port": "welcome_initialize_zen_welcome",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:81-109 (Q3140 — initializeZenWelcome(): the MISSING-video leg — the fragment appended, then null.play() THROWs (TypeError, JS unhandled — recorded); the FTL insertions do NOT ride (the throw aborts the line). The Rust port zen/welcome/startup.rs initialize_zen_welcome (:102).",
+ "facts": {},
+ "call": {
+  "browser_present": true,
+  "video_present": false,
+  "video_play_rejects": false
+ },
+ "expected": {
+  "result": {
+   "stage_attribute_set": true,
+   "errored_missing_browser": false,
+   "fragment_parsed": true,
+   "fragment_appended": true,
+   "errored_missing_video": true,
+   "video_play_called": false,
+   "play_rejection_swallowed": false,
+   "ftl_inserted": []
+  },
+  "legs": []
+ }
+}

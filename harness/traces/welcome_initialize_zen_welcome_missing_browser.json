@@ -1,0 +1,25 @@
+{
+ "scenario": "welcome_initialize_zen_welcome_missing_browser",
+ "port": "welcome_initialize_zen_welcome",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:81-109 (Q3140 — initializeZenWelcome(): the MISSING-browser leg — null.appendChild THROWs (TypeError, JS unhandled — recorded NOT fixed); the receiver-before-argument order: parseXUL NEVER runs (fragment_parsed false). The Rust port zen/welcome/startup.rs initialize_zen_welcome (:102).",
+ "facts": {},
+ "call": {
+  "browser_present": false,
+  "video_present": true,
+  "video_play_rejects": false
+ },
+ "expected": {
+  "result": {
+   "stage_attribute_set": true,
+   "errored_missing_browser": true,
+   "fragment_parsed": false,
+   "fragment_appended": false,
+   "errored_missing_video": false,
+   "video_play_called": false,
+   "play_rejection_swallowed": false,
+   "ftl_inserted": []
+  },
+  "legs": []
+ }
+}

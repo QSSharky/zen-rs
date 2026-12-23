@@ -1,0 +1,26 @@
+{
+ "scenario": "welcome_clone_engine_missing_fields",
+ "port": "welcome_clone_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:505-515 (Q3168 — _cloneEngine(aEngine): the MISSING-fields leg — a missing source field still CREATES the key with undefined (C4/C7 — the None mirror; the key exists). The Rust port zen/welcome/welcome_ops.rs clone_engine (:373).",
+ "facts": {},
+ "call": {
+  "engine_handle": 3,
+  "fields": {
+   "name": null,
+   "alias": null,
+   "icon_uri": null,
+   "hidden": null
+  }
+ },
+ "expected": {
+  "result": {
+   "name": null,
+   "alias": null,
+   "icon_uri": null,
+   "hidden": null,
+   "original_engine": 3
+  },
+  "legs": []
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "scenario": "welcome_initialize_zen_welcome_play_rejects",
+ "port": "welcome_initialize_zen_welcome",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:81-109 (Q3140 — initializeZenWelcome(): the REJECTION leg — the empty .catch(() => {}) absorbs the play rejection (:105); the execution CONTINUES with the FTL insertions. The Rust port zen/welcome/startup.rs initialize_zen_welcome (:102).",
+ "facts": {},
+ "call": {
+  "browser_present": true,
+  "video_present": true,
+  "video_play_rejects": true
+ },
+ "expected": {
+  "result": {
+   "stage_attribute_set": true,
+   "errored_missing_browser": false,
+   "fragment_parsed": true,
+   "fragment_appended": true,
+   "errored_missing_video": false,
+   "video_play_called": true,
+   "play_rejection_swallowed": true,
+   "ftl_inserted": [
+    "browser/zen-welcome.ftl",
+    "browser/migrationWizard.ftl",
+    "browser/zen-migration.ftl"
+   ]
+  },
+  "legs": []
+ }
+}

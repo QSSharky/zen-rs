@@ -1,0 +1,55 @@
+{
+ "scenario": "welcome_center_window_on_screen_large_screen",
+ "port": "welcome_center_window_on_screen",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:1010-1030 (Q3197 — centerWindowOnScreen(): the LARGE-screen leg — the Math.min clamps 1920/1080 to 1200/720; the centered moveTo (360, 180); the size lock 1200/720. The queue attribution to the lib.rs:78 mock is STALE — the faithful port rides. The Rust port zen/welcome/startup.rs center_window_on_screen (:160) + center_window_on_paint (:222).",
+ "facts": {},
+ "call": {
+  "screen": {
+   "avail_width": 1920,
+   "avail_height": 1080,
+   "avail_left": 0,
+   "avail_top": 0
+  }
+ },
+ "expected": {
+  "result": {
+   "registration": {
+    "event": "MozAfterPaint",
+    "once": true
+   },
+   "width": 1200,
+   "height": 720,
+   "resize_called": true,
+   "focus_called": true,
+   "rollup_all_popups_called": true,
+   "moved_to": [
+    360,
+    180
+   ],
+   "size_lock": [
+    {
+     "name": "min-width",
+     "value": "1200px",
+     "priority": "important"
+    },
+    {
+     "name": "max-width",
+     "value": "1200px",
+     "priority": "important"
+    },
+    {
+     "name": "min-height",
+     "value": "720px",
+     "priority": "important"
+    },
+    {
+     "name": "max-height",
+     "value": "720px",
+     "priority": "important"
+    }
+   ]
+  },
+  "legs": []
+ }
+}

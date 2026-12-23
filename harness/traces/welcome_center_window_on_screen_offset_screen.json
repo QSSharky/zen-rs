@@ -1,0 +1,55 @@
+{
+ "scenario": "welcome_center_window_on_screen_offset_screen",
+ "port": "welcome_center_window_on_screen",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:1010-1030 (Q3197 — centerWindowOnScreen(): the OFFSET-screen leg — the availLeft/availTop offsets ride the moveTo base: (100+200, 50+240) = (300, 290). The Rust port zen/welcome/startup.rs center_window_on_screen (:160) + center_window_on_paint (:222).",
+ "facts": {},
+ "call": {
+  "screen": {
+   "avail_width": 1600,
+   "avail_height": 1200,
+   "avail_left": 100,
+   "avail_top": 50
+  }
+ },
+ "expected": {
+  "result": {
+   "registration": {
+    "event": "MozAfterPaint",
+    "once": true
+   },
+   "width": 1200,
+   "height": 720,
+   "resize_called": true,
+   "focus_called": true,
+   "rollup_all_popups_called": true,
+   "moved_to": [
+    300,
+    290
+   ],
+   "size_lock": [
+    {
+     "name": "min-width",
+     "value": "1200px",
+     "priority": "important"
+    },
+    {
+     "name": "max-width",
+     "value": "1200px",
+     "priority": "important"
+    },
+    {
+     "name": "min-height",
+     "value": "720px",
+     "priority": "important"
+    },
+    {
+     "name": "max-height",
+     "value": "720px",
+     "priority": "important"
+    }
+   ]
+  },
+  "legs": []
+ }
+}

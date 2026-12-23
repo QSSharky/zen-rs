@@ -1,0 +1,25 @@
+{
+ "scenario": "welcome_get_engines_ebay_substring",
+ "port": "welcome_get_engines",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:480-488 (Q3165 — getEngines(): the SUBSTRING leg — includes() is a substring match: «ebay-search» hits «ebay» (P1c). The Rust port zen/welcome/welcome_ops.rs get_engines (:244).",
+ "facts": {},
+ "call": {
+  "engines": [
+   [
+    1,
+    "ebay-search"
+   ],
+   [
+    2,
+    "Amazon"
+   ]
+  ]
+ },
+ "expected": {
+  "result": [
+   2
+  ],
+  "legs": []
+ }
+}

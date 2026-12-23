@@ -1,0 +1,20 @@
+{
+ "scenario": "welcome_get_engine_by_name_substring_no_match",
+ "port": "welcome_get_engine_by_name",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:501-503 (Q3167 — getEngineByName(aName): the SUBSTRING leg — «wiki» does NOT match «Wikipedia» (the find is exact, not substring, P3c). The Rust port zen/welcome/welcome_ops.rs get_engine_by_name (:298).",
+ "facts": {},
+ "call": {
+  "engines": [
+   [
+    1,
+    "Wikipedia"
+   ]
+  ],
+  "a_name": "wiki"
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

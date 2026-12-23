@@ -1,0 +1,29 @@
+{
+ "scenario": "welcome_init_specific_engine_error_continues",
+ "port": "welcome_init_specific_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:490-499 (Q3166 — initSpecificEngine(engines): the ERROR leg — engine 2 throws: the console.error seam rides (the exception travels AS DATA — P5c) and the loop CONTINUES (one engine's failure never aborts the others, P2b). The Rust port zen/welcome/welcome_ops.rs init_specific_engine (:271).",
+ "facts": {},
+ "call": {
+  "engines": [
+   1,
+   2,
+   3
+  ],
+  "fail_on": [
+   2
+  ],
+  "error_message": "clone failed"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "clone:1",
+   "push:11",
+   "clone:2",
+   "log_error:clone failed",
+   "clone:3",
+   "push:31"
+  ]
+ }
+}

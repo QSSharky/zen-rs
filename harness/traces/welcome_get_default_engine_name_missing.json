@@ -1,0 +1,20 @@
+{
+ "scenario": "welcome_get_default_engine_name_missing",
+ "port": "welcome_get_default_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:517-520 (Q3169 — getDefaultEngine(): the MISSING-_name leg — a default object WITHOUT _name yields undefined (the field read is _name NOT name — D3); the find matches nothing = None. The Rust port zen/welcome/welcome_ops.rs get_default_engine (:408).",
+ "facts": {},
+ "call": {
+  "engines": [
+   [
+    1,
+    "Google"
+   ]
+  ],
+  "default_engine_name": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

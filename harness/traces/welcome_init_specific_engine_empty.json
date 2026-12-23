@@ -1,0 +1,16 @@
+{
+ "scenario": "welcome_init_specific_engine_empty",
+ "port": "welcome_init_specific_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:490-499 (Q3166 — initSpecificEngine(engines): the EMPTY-input edge — no effects (P2d). The Rust port zen/welcome/welcome_ops.rs init_specific_engine (:271).",
+ "facts": {},
+ "call": {
+  "engines": [],
+  "fail_on": [],
+  "error_message": "clone failed"
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

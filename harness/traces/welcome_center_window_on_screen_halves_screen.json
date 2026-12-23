@@ -1,0 +1,55 @@
+{
+ "scenario": "welcome_center_window_on_screen_halves_screen",
+ "port": "welcome_center_window_on_screen",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:1010-1030 (Q3197 — centerWindowOnScreen(): the FRACTION leg — the clamp 1921/1081 -> 1200/720; the moveTo halves (1921-1200)/2 = 360.5 and (1081-720)/2 = 180.5 (the f64 division yields .5 halves natively). The Rust port zen/welcome/startup.rs center_window_on_screen (:160) + center_window_on_paint (:222).",
+ "facts": {},
+ "call": {
+  "screen": {
+   "avail_width": 1921,
+   "avail_height": 1081,
+   "avail_left": 0,
+   "avail_top": 0
+  }
+ },
+ "expected": {
+  "result": {
+   "registration": {
+    "event": "MozAfterPaint",
+    "once": true
+   },
+   "width": 1200,
+   "height": 720,
+   "resize_called": true,
+   "focus_called": true,
+   "rollup_all_popups_called": true,
+   "moved_to": [
+    360.5,
+    180.5
+   ],
+   "size_lock": [
+    {
+     "name": "min-width",
+     "value": "1200px",
+     "priority": "important"
+    },
+    {
+     "name": "max-width",
+     "value": "1200px",
+     "priority": "important"
+    },
+    {
+     "name": "min-height",
+     "value": "720px",
+     "priority": "important"
+    },
+    {
+     "name": "max-height",
+     "value": "720px",
+     "priority": "important"
+    }
+   ]
+  },
+  "legs": []
+ }
+}

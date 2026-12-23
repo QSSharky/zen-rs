@@ -1,0 +1,26 @@
+{
+ "scenario": "welcome_clone_engine_hidden_true",
+ "port": "welcome_clone_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:505-515 (Q3168 — _cloneEngine(aEngine): the HIDDEN-true leg — the mixed-fields form (name undefined, alias present, hidden true); the back-reference handle 9. The Rust port zen/welcome/welcome_ops.rs clone_engine (:373).",
+ "facts": {},
+ "call": {
+  "engine_handle": 9,
+  "fields": {
+   "name": null,
+   "alias": "A",
+   "icon_uri": null,
+   "hidden": true
+  }
+ },
+ "expected": {
+  "result": {
+   "name": null,
+   "alias": "A",
+   "icon_uri": null,
+   "hidden": true,
+   "original_engine": 9
+  },
+  "legs": []
+ }
+}

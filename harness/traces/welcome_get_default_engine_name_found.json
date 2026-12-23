@@ -1,0 +1,24 @@
+{
+ "scenario": "welcome_get_default_engine_name_found",
+ "port": "welcome_get_default_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:517-520 (Q3169 — getDefaultEngine(): the ASYNC host-resolved form — the await lazy.SearchService.getDefault() leg carries the resolved default object's _name field; «Google» finds via the getEngineByName sibling. The Rust port zen/welcome/welcome_ops.rs get_default_engine (:408).",
+ "facts": {},
+ "call": {
+  "engines": [
+   [
+    1,
+    "Google"
+   ],
+   [
+    2,
+    "Bing"
+   ]
+  ],
+  "default_engine_name": "Google"
+ },
+ "expected": {
+  "result": 1,
+  "legs": []
+ }
+}

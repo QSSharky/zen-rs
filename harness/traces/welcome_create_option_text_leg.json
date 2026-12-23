@@ -1,0 +1,86 @@
+{
+ "scenario": "welcome_create_option_text_leg",
+ "port": "welcome_create_option",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:151-176 (Q3143 — createOption({...}): the textContent leg — the label span carries the Text child (the el.textContent = text REPLACES the children with ONE text node — the B343 RenderNode::Text precedent); checked false (the !!-coercion). Probe b414 CO8. The Rust port zen/welcome/welcome_ops.rs create_option (:542).",
+ "facts": {},
+ "call": {
+  "id": "opt1",
+  "group": "grp",
+  "checked": false,
+  "l10n": null,
+  "text": "Hello",
+  "extra": null
+ },
+ "expected": {
+  "result": {
+   "node": {
+    "element": {
+     "tag": "label",
+     "attrs": [
+      [
+       "class",
+       "zen-welcome-option"
+      ],
+      [
+       "for",
+       "opt1"
+      ]
+     ],
+     "children": [
+      {
+       "element": {
+        "tag": "input",
+        "attrs": [
+         [
+          "type",
+          "radio"
+         ],
+         [
+          "id",
+          "opt1"
+         ],
+         [
+          "name",
+          "grp"
+         ]
+        ],
+        "children": []
+       }
+      },
+      {
+       "element": {
+        "tag": "span",
+        "attrs": [
+         [
+          "class",
+          "zen-welcome-option-radio no-squircles"
+         ]
+        ],
+        "children": []
+       }
+      },
+      {
+       "element": {
+        "tag": "span",
+        "attrs": [
+         [
+          "class",
+          "zen-welcome-option-label"
+         ]
+        ],
+        "children": [
+         {
+          "text": "Hello"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "checked": false
+  },
+  "legs": []
+ }
+}

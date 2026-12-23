@@ -10,7 +10,9 @@
 //! Q3151/Q3152 + the navigation pair Q3154/Q3155 + the skip guard
 //! Q3185 + the two ambient delegations Q3137/Q3139 + the
 //! clearBrowserElements loop Q3136 — TWELVE DONE ports, the
-//! thirty-two trace cells).
+//! thirty-two trace cells) + INTEGRATION-127 (slice 2 — the engines
+//! cluster Q3165..Q3170 + createOption Q3143 + the lifecycle trio
+//! Q3140/Q3195/Q3197 — TEN DONE ports, the slice-2 cells).
 //!
 //! The family scout (the entry carries it): the largest UNTOUCHED
 //! queue family (26 DONE rows Q3135..Q3199; every larger family is
@@ -75,12 +77,20 @@
 //! createOption (Q3143) + the lifecycle trio (Q3140/Q3195/Q3197).
 // ================================================================
 
-use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
-use crate::zen::welcome::welcome_ops::{
-    back, back_button, buttons_container, clear_browser_elements, content, content_container,
-    current_page, get_motion, next, parse_xul, skip, text_container, AdBlockerState,
+use super::{compare_legs, compare_result, json_f64, merge_details, verdict, TraceSpec, Verdict};
+use crate::zen::welcome::startup::{
+    center_window_on_paint, center_window_on_screen, initialize_zen_welcome, lock_window_size,
+    CenterRegistration, CenterResult, InitializeInput, InitializeResult, ScreenMetrics,
+    StyleProperty,
 };
-use serde_json::Value;
+use crate::zen::welcome::welcome_ops::{
+    back, back_button, buttons_container, clear_browser_elements, clone_engine, content,
+    content_container, create_option, current_page, get_default_engine, get_engine_by_name,
+    get_engines, get_motion, init_specific_engine, next, parse_xul, set_default_engine, skip,
+    text_container, AdBlockerState, ClonedEngine, EngineFields, OptionArgs, OptionNode,
+    OptionRender,
+};
+use serde_json::{json, Value};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -478,4 +488,507 @@ pub(in crate::host::equivalence) fn wire_welcome_clear_browser_elements(
 /// b114 zero-leg precedent).
 fn legs_empty() -> Vec<String> {
     Vec::new()
+}
+
+// ================================================================
+// the SLICE 2 helpers (the engines cluster + createOption + the
+// lifecycle trio — INTEGRATION-127)
+// ================================================================
+
+/// The (handle, name) engine-pair array read (the get_engines /
+/// get_engine_by_name / get_default_engine call form — the B138
+/// pages-slice precedent: the host state rides as DATA).
+fn f_engine_pairs(call: &Value, key: &str) -> Vec<(u64, String)> {
+    call[key]
+        .as_array()
+        .unwrap_or_else(|| panic!("the trace carries the engine array {key}"))
+        .iter()
+        .map(|pair| {
+            let arr = pair
+                .as_array()
+                .unwrap_or_else(|| panic!("the trace {key} rows are [handle, name] pairs"));
+            let handle = arr[0]
+                .as_u64()
+                .unwrap_or_else(|| panic!("the trace {key} row handle is a u64"));
+            let name = arr[1]
+                .as_str()
+                .unwrap_or_else(|| panic!("the trace {key} row name is a string"))
+                .to_string();
+            (handle, name)
+        })
+        .collect()
+}
+
+/// The f64 fact read (the lockWindowSize / screen-metrics form).
+fn f_f64(call: &Value, key: &str) -> f64 {
+    call[key]
+        .as_f64()
+        .unwrap_or_else(|| panic!("the trace carries the f64 fact {key}"))
+}
+
+/// The Option<String> read (null OR absent -> None — the _name /
+/// l10n / text mirrors; the host supplies the facts).
+fn f_opt_str(call: &Value, key: &str) -> Option<String> {
+    match call.get(key) {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(
+            v.as_str()
+                .unwrap_or_else(|| panic!("the trace carries the optional string {key}"))
+                .to_string(),
+        ),
+    }
+}
+
+/// The Option<bool> read (null OR absent -> None — the checked
+/// mirror; the !!-coercion input).
+fn f_opt_bool(call: &Value, key: &str) -> Option<bool> {
+    match call.get(key) {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(
+            v.as_bool()
+                .unwrap_or_else(|| panic!("the trace carries the optional bool {key}")),
+        ),
+    }
+}
+
+/// The Option<u64> read (null OR absent -> None — the extra
+/// mirror; the B238 u64 precedent).
+fn f_opt_u64(call: &Value, key: &str) -> Option<u64> {
+    match call.get(key) {
+        None | Some(Value::Null) => None,
+        Some(v) => Some(
+            v.as_u64()
+                .unwrap_or_else(|| panic!("the trace carries the optional u64 {key}")),
+        ),
+    }
+}
+
+/// The u64-array read with the EMPTY-allowed form (the fail_on
+/// list — the empty table is a VALID scenario, not a miss).
+fn f_u64_array_or_empty(call: &Value, key: &str) -> Vec<u64> {
+    match call.get(key) {
+        None | Some(Value::Null) => Vec::new(),
+        Some(v) => v
+            .as_array()
+            .unwrap_or_else(|| panic!("the trace carries the u64 array {key}"))
+            .iter()
+            .map(|x| {
+                x.as_u64()
+                    .unwrap_or_else(|| panic!("the trace {key} array carries u64"))
+            })
+            .collect(),
+    }
+}
+
+/// The EngineFields carrier from the call's `fields` object (the
+/// clone_engine input — every field OPTIONAL: null/absent -> None,
+/// the undefined-domain mirror).
+fn engine_fields_from_value(v: &Value) -> EngineFields {
+    EngineFields {
+        name: v.get("name").and_then(Value::as_str).map(String::from),
+        alias: v.get("alias").and_then(Value::as_str).map(String::from),
+        icon_uri: v.get("icon_uri").and_then(Value::as_str).map(String::from),
+        hidden: v.get("hidden").and_then(Value::as_bool),
+    }
+}
+
+/// The ClonedEngine carrier from the call's `cloned` object (the
+/// set_default_engine input — the four loop keys + the
+/// original_engine back-reference handle).
+fn cloned_from_value(v: &Value) -> ClonedEngine {
+    ClonedEngine {
+        name: v.get("name").and_then(Value::as_str).map(String::from),
+        alias: v.get("alias").and_then(Value::as_str).map(String::from),
+        icon_uri: v.get("icon_uri").and_then(Value::as_str).map(String::from),
+        hidden: v.get("hidden").and_then(Value::as_bool),
+        original_engine: v
+            .get("original_engine")
+            .and_then(Value::as_u64)
+            .unwrap_or_else(|| panic!("the trace cloned object carries original_engine")),
+    }
+}
+
+/// The ClonedEngine -> Value (the snake_case field names; the
+/// Option fields ride null — the undefined-domain mirror).
+fn cloned_to_value(c: &ClonedEngine) -> Value {
+    json!({
+        "name": c.name,
+        "alias": c.alias,
+        "icon_uri": c.icon_uri,
+        "hidden": c.hidden,
+        "original_engine": c.original_engine,
+    })
+}
+
+/// The OptionNode tree -> Value (the recursion — the Element /
+/// Extra / Text three-form; the attrs ride the INSERTION-order
+/// pair array — the JSON object order is NOT guaranteed).
+fn option_node_to_value(n: &OptionNode) -> Value {
+    match n {
+        OptionNode::Element {
+            tag,
+            attrs,
+            children,
+        } => json!({
+            "element": {
+                "tag": tag,
+                "attrs": attrs.iter().map(|(name, value)| json!([name, value])).collect::<Vec<_>>(),
+                "children": children.iter().map(option_node_to_value).collect::<Vec<_>>(),
+            }
+        }),
+        OptionNode::Extra(handle) => json!({ "extra": handle }),
+        OptionNode::Text(text) => json!({ "text": text }),
+    }
+}
+
+/// The OptionRender -> Value (the node tree + the checked
+/// sibling-field form — the B344 disabled precedent).
+fn option_render_to_value(r: &OptionRender) -> Value {
+    json!({
+        "node": option_node_to_value(&r.node),
+        "checked": r.checked,
+    })
+}
+
+/// The InitializeResult -> Value (the eight-field form).
+fn initialize_result_to_value(r: &InitializeResult) -> Value {
+    json!({
+        "stage_attribute_set": r.stage_attribute_set,
+        "errored_missing_browser": r.errored_missing_browser,
+        "fragment_parsed": r.fragment_parsed,
+        "fragment_appended": r.fragment_appended,
+        "errored_missing_video": r.errored_missing_video,
+        "video_play_called": r.video_play_called,
+        "play_rejection_swallowed": r.play_rejection_swallowed,
+        "ftl_inserted": r.ftl_inserted,
+    })
+}
+
+/// The StyleProperty array -> Value (the name/value/priority
+/// rows — the setProperty call order).
+fn style_properties_to_value(props: &[StyleProperty]) -> Value {
+    Value::Array(
+        props
+            .iter()
+            .map(|p| {
+                json!({
+                    "name": p.name,
+                    "value": p.value,
+                    "priority": p.priority,
+                })
+            })
+            .collect(),
+    )
+}
+
+/// The CenterRegistration + CenterResult -> Value (the registration
+/// record + the handler outcome — the MozAfterPaint listener form).
+fn center_to_value(reg: &CenterRegistration, r: &CenterResult) -> Value {
+    json!({
+        "registration": {
+            "event": reg.event,
+            "once": reg.once,
+        },
+        "width": json_f64(r.width),
+        "height": json_f64(r.height),
+        "resize_called": r.resize_called,
+        "focus_called": r.focus_called,
+        "rollup_all_popups_called": r.rollup_all_popups_called,
+        "moved_to": [json_f64(r.moved_to.0), json_f64(r.moved_to.1)],
+        "size_lock": style_properties_to_value(&r.size_lock),
+    })
+}
+
+/// The ScreenMetrics from the call's `screen` object.
+fn screen_from_value(v: &Value) -> ScreenMetrics {
+    ScreenMetrics {
+        avail_width: v
+            .get("avail_width")
+            .and_then(Value::as_f64)
+            .unwrap_or_else(|| panic!("the trace screen carries avail_width")),
+        avail_height: v
+            .get("avail_height")
+            .and_then(Value::as_f64)
+            .unwrap_or_else(|| panic!("the trace screen carries avail_height")),
+        avail_left: v
+            .get("avail_left")
+            .and_then(Value::as_f64)
+            .unwrap_or_else(|| panic!("the trace screen carries avail_left")),
+        avail_top: v
+            .get("avail_top")
+            .and_then(Value::as_f64)
+            .unwrap_or_else(|| panic!("the trace screen carries avail_top")),
+    }
+}
+
+// ================================================================
+// the SLICE 2 wire functions (the 10 ports — the trace-family
+// order: engines cluster, createOption, lifecycle trio)
+// ================================================================
+
+/// The Q3165 getEngines wiring — the engine-list reader (the
+/// filter EXCLUDING the names containing the VERBATIM literals
+/// "wikipedia" OR "ebay" — substring match, CASE-INSENSITIVE
+/// (toLowerCase FIRST); the order PRESERVED (P1e); the empty list
+/// -> empty result (P1f); the "wikipeia" typo KEPT (P1d); the
+/// "amazon-wikipedia-search" substring EXCLUDED (P1c)). The
+/// handles are opaque — the name is the ONLY inspected domain
+/// (P5b). The UNICODE caveat (P6d): the pinned domain is ASCII.
+pub(in crate::host::equivalence) fn wire_welcome_get_engines(spec: &TraceSpec) -> Verdict {
+    let engines = f_engine_pairs(&spec.call, "engines");
+    let result = get_engines(&engines);
+    let observed = legs_empty();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            Value::Array(result.iter().map(|h| Value::from(*h)).collect()),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q3166 initSpecificEngine wiring — the engine initialiser
+/// (the LOOP with the PER-ENGINE try/catch isolation P2b: the
+/// clone seam Result — Ok -> the push seam; Err -> the log_error
+/// seam (the exception travels AS DATA — P5c) and the loop
+/// CONTINUES; the empty input -> no effects P2d). The clone seam
+/// legs ride clone:{handle}; the push seam rides push:{cloned};
+/// the error seam rides log_error:{message}. The cloned handle
+/// convention: handle * 10 + 1 (the deterministic wire form — the
+/// trace pins it).
+pub(in crate::host::equivalence) fn wire_welcome_init_specific_engine(spec: &TraceSpec) -> Verdict {
+    let engines = f_u64_array(&spec.call, "engines");
+    let fail_on = f_u64_array_or_empty(&spec.call, "fail_on");
+    let error_message = f_str(&spec.call, "error_message");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    init_specific_engine(
+        &engines,
+        {
+            let l = legs.clone();
+            let fail = fail_on.clone();
+            let msg = error_message.clone();
+            move |handle: u64| -> Result<u64, String> {
+                l.borrow_mut().push(format!("clone:{}", handle));
+                if fail.contains(&handle) {
+                    Err(msg.clone())
+                } else {
+                    Ok(handle * 10 + 1)
+                }
+            }
+        },
+        {
+            let l = legs.clone();
+            move |cloned: u64| {
+                l.borrow_mut().push(format!("push:{}", cloned));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |message: String| {
+                l.borrow_mut().push(format!("log_error:{}", message));
+            }
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q3167 getEngineByName wiring — the exact-name reader (the
+/// find with EXACT case-SENSITIVE equality — "google" does NOT
+/// find "Google" P3b; "wiki" does NOT substring-match P3c; FIRST
+/// match wins P3d; no match -> None P3e). The FAMILY CONTRAST
+/// (P6a): the sibling get_engines is substring + case-INSENSITIVE.
+pub(in crate::host::equivalence) fn wire_welcome_get_engine_by_name(spec: &TraceSpec) -> Verdict {
+    let engines = f_engine_pairs(&spec.call, "engines");
+    let a_name = f_str(&spec.call, "a_name");
+    let result = get_engine_by_name(&engines, &a_name);
+    let observed = legs_empty();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            match result {
+                Some(handle) => Value::from(handle),
+                None => Value::Null,
+            },
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q3168 _cloneEngine wiring — the field-copy clone (the
+/// loop over the FOUR VERBATIM keys ["name", "alias", "_iconURI",
+/// "hidden"] assigns each to the fresh empty object; then
+/// clonedObj.originalEngine = aEngine — the BACK-REFERENCE
+/// identity). The QUIRKS (probe b330 C1-C8): extra source fields
+/// are NEVER copied (C2); a missing source field still CREATES
+/// the key with undefined (C4/C7 — the Option::None mirror);
+/// hidden copied WITHOUT coercion (C1); the four loop keys FIRST,
+/// originalEngine LAST (C8). The leading-_ private convention
+/// DROPPED (B171 — the wire key icon_uri mirrors _iconURI).
+pub(in crate::host::equivalence) fn wire_welcome_clone_engine(spec: &TraceSpec) -> Verdict {
+    let engine = f_u64(&spec.call, "engine_handle");
+    let fields = engine_fields_from_value(&spec.call["fields"]);
+    let result = clone_engine(engine, &fields);
+    let observed = legs_empty();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, cloned_to_value(&result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q3169 getDefaultEngine wiring — the ASYNC host-resolved
+/// form (the await lazy.SearchService.getDefault() leg is
+/// host-side — the seam carries the resolved default object's
+/// _name field; None = the _name field missing/undefined — D3).
+/// The QUIRK (:519): the field read is engineName._name — NOT
+/// .name (D3); the lookup rides the DONE sibling get_engine_by_name
+/// (EXACT case-sensitive — D4: "google" does NOT find "Google").
+pub(in crate::host::equivalence) fn wire_welcome_get_default_engine(spec: &TraceSpec) -> Verdict {
+    let engines = f_engine_pairs(&spec.call, "engines");
+    let default_engine_name = f_opt_str(&spec.call, "default_engine_name");
+    let result = get_default_engine(&engines, default_engine_name.as_deref());
+    let observed = legs_empty();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            match result {
+                Some(handle) => Value::from(handle),
+                None => Value::Null,
+            },
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q3170 setDefaultEngine wiring — the ASYNC host-resolved
+/// form (the await + the CHANGE_REASON.USER enum member are
+/// host-side). The QUIRK (:524): the argument is
+/// engine.originalEngine — the ORIGINAL handle (the clone_engine
+/// back-reference), NOT the clone itself (probe E1); an engine
+/// NOT produced by clone_engine carries no originalEngine — the
+/// host maps the missing field to handle 0 (the falsy convention,
+/// E4). The seam is called EXACTLY ONCE (E3 — the leg count pins
+/// it). The leg: set_default:{original_engine}.
+pub(in crate::host::equivalence) fn wire_welcome_set_default_engine(spec: &TraceSpec) -> Verdict {
+    let cloned = cloned_from_value(&spec.call["cloned"]);
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    set_default_engine(&cloned, {
+        let l = legs.clone();
+        move |handle: u64| {
+            l.borrow_mut().push(format!("set_default:{}", handle));
+        }
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q3143 createOption wiring — the welcome-page option
+/// builder (the label tree: the label (class VERBATIM + the for
+/// attr) with the children IN APPEND ORDER [input, radio-span,
+/// (extra), label-span]). The legs: (1) the input PROPS
+/// type/id/name (reflected attrs; the assignment ORDER is the
+/// mirror) + the checked PROP (the dirty flag — the sibling
+/// field, the B344 disabled precedent; the !!-coercion None ->
+/// false — CO2/CO3); (2) the radio span (class VERBATIM "zen-
+/// welcome-option-radio no-squircles"); (3) the extra child ONLY
+/// when TRUTHY (the opaque handle — CO4/CO5); (4) the label span
+/// (class VERBATIM "zen-welcome-option-label") with the l10n leg
+/// (the data-l10n-id attr — setAttributes SETS exactly that
+/// attribute) when l10n is TRUTHY (the EMPTY string is FALSY —
+/// the B344 FC6 family, CO7), else the textContent leg (the None
+/// -> empty QUIRK, CO9). The id rides BOTH the label for-attr AND
+/// the input id-prop (CO1/CO2). Probe b414 CO1-CO10.
+pub(in crate::host::equivalence) fn wire_welcome_create_option(spec: &TraceSpec) -> Verdict {
+    let id = f_str(&spec.call, "id");
+    let group = f_str(&spec.call, "group");
+    let checked = f_opt_bool(&spec.call, "checked");
+    let l10n = f_opt_str(&spec.call, "l10n");
+    let text = f_opt_str(&spec.call, "text");
+    let extra = f_opt_u64(&spec.call, "extra");
+    let args = OptionArgs {
+        id: &id,
+        group: &group,
+        checked,
+        l10n: l10n.as_deref(),
+        text: text.as_deref(),
+        extra,
+    };
+    let result = create_option(&args);
+    let observed = legs_empty();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, option_render_to_value(&result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q3140 initializeZenWelcome wiring — the stage attribute
+/// (always first), the XUL fragment parse+append into #browser
+/// (the receiver-before-argument evaluation order: a null browser
+/// throws BEFORE parseXUL runs), the video play with the empty
+/// catch, the three FTL insertions (the VERBATIM paths). The
+/// TypeError legs are RECORDED as data (JS has no catch — the
+/// error is unhandled there; recorded here, not fixed).
+pub(in crate::host::equivalence) fn wire_welcome_initialize_zen_welcome(
+    spec: &TraceSpec,
+) -> Verdict {
+    let input = InitializeInput {
+        browser_present: f_bool(&spec.call, "browser_present"),
+        video_present: f_bool(&spec.call, "video_present"),
+        video_play_rejects: f_bool(&spec.call, "video_play_rejects"),
+    };
+    let result = initialize_zen_welcome(&input);
+    let observed = legs_empty();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, initialize_result_to_value(&result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q3195 lockWindowSize wiring — the four setProperty calls
+/// (min/max-width from width, min/max-height from height, all
+/// "important"; the `${value}px` template-literal
+/// stringification). The lib.rs MOCK passed width for all four
+/// (the fidelity bug recorded in FINDINGS — the mock stays
+/// untouched; the FAITHFUL startup.rs port rides the traces).
+pub(in crate::host::equivalence) fn wire_welcome_lock_window_size(spec: &TraceSpec) -> Verdict {
+    let width = f_f64(&spec.call, "width");
+    let height = f_f64(&spec.call, "height");
+    let result = lock_window_size(width, height);
+    let observed = legs_empty();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, style_properties_to_value(&result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q3197 centerWindowOnScreen wiring — the one-shot
+/// MozAfterPaint listener registration (the center_window_on_screen
+/// record) + the handler body run (center_window_on_paint — the
+/// Math.min clamp, resizeTo, focus, the XPCOM rollup, the
+/// centered moveTo, the lockWindowSize outcome). The queue
+/// attribution to the lib.rs:78 mock is STALE (the faithful port
+/// is startup.rs:160/222 — recorded, the queue is tool-managed).
+/// The NaN-screen leg is UNTRACEABLE (the trace format carries no
+/// NaN — the js_min pin rides the port-phase tests; documented,
+/// NO cell rides it).
+pub(in crate::host::equivalence) fn wire_welcome_center_window_on_screen(
+    spec: &TraceSpec,
+) -> Verdict {
+    let registration = center_window_on_screen();
+    let screen = screen_from_value(&spec.call["screen"]);
+    let result = center_window_on_paint(&screen);
+    let observed = legs_empty();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            center_to_value(&registration, &result),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
 }

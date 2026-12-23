@@ -1,0 +1,36 @@
+{
+ "scenario": "welcome_lock_window_size_width_height_swap",
+ "port": "welcome_lock_window_size",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:995-1001 (Q3195 — lockWindowSize(width, height): the SWAP pin — min-width 500px but min-height 900px (the FAITHFUL mapping: the height properties carry HEIGHT — the lib.rs mock bug recorded in FINDINGS, the faithful port diverges from the mock BY DESIGN). The Rust port zen/welcome/startup.rs lock_window_size (:250).",
+ "facts": {},
+ "call": {
+  "width": 500,
+  "height": 900
+ },
+ "expected": {
+  "result": [
+   {
+    "name": "min-width",
+    "value": "500px",
+    "priority": "important"
+   },
+   {
+    "name": "max-width",
+    "value": "500px",
+    "priority": "important"
+   },
+   {
+    "name": "min-height",
+    "value": "900px",
+    "priority": "important"
+   },
+   {
+    "name": "max-height",
+    "value": "900px",
+    "priority": "important"
+   }
+  ],
+  "legs": []
+ }
+}

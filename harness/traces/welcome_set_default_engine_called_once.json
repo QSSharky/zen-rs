@@ -1,0 +1,22 @@
+{
+ "scenario": "welcome_set_default_engine_called_once",
+ "port": "welcome_set_default_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:522-527 (Q3170 — setDefaultEngine(engine): the SINGLE-call pin — the seam is called EXACTLY ONCE (probe E3; the leg count rides the trace). The Rust port zen/welcome/welcome_ops.rs set_default_engine (:438).",
+ "facts": {},
+ "call": {
+  "cloned": {
+   "name": "X",
+   "alias": "A",
+   "icon_uri": null,
+   "hidden": false,
+   "original_engine": 42
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_default:42"
+  ]
+ }
+}

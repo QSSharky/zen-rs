@@ -1,0 +1,27 @@
+{
+ "scenario": "welcome_init_specific_engine_all_ok",
+ "port": "welcome_init_specific_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:490-499 (Q3166 — initSpecificEngine(engines): the loop with the PER-ENGINE try/catch isolation (P2b): every clone succeeds -> the push seam rides (the cloned handle = handle*10+1 — the deterministic wire convention). The Rust port zen/welcome/welcome_ops.rs init_specific_engine (:271).",
+ "facts": {},
+ "call": {
+  "engines": [
+   1,
+   2,
+   3
+  ],
+  "fail_on": [],
+  "error_message": "clone failed"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "clone:1",
+   "push:11",
+   "clone:2",
+   "push:21",
+   "clone:3",
+   "push:31"
+  ]
+ }
+}

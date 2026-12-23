@@ -1,0 +1,86 @@
+{
+ "scenario": "welcome_create_option_full_l10n",
+ "port": "welcome_create_option",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:151-176 (Q3143 — createOption({...}): the l10n leg — document.l10n.setAttributes rides as the data-l10n-id attr (the setAttributes SETS exactly that attribute — the B344 declarative-form precedent) when l10n is TRUTHY; the text leg does NOT ride. Probe b414 CO1-CO10. The Rust port zen/welcome/welcome_ops.rs create_option (:542).",
+ "facts": {},
+ "call": {
+  "id": "opt1",
+  "group": "grp",
+  "checked": true,
+  "l10n": "zen-welcome-block-ads-yes",
+  "text": null,
+  "extra": null
+ },
+ "expected": {
+  "result": {
+   "node": {
+    "element": {
+     "tag": "label",
+     "attrs": [
+      [
+       "class",
+       "zen-welcome-option"
+      ],
+      [
+       "for",
+       "opt1"
+      ]
+     ],
+     "children": [
+      {
+       "element": {
+        "tag": "input",
+        "attrs": [
+         [
+          "type",
+          "radio"
+         ],
+         [
+          "id",
+          "opt1"
+         ],
+         [
+          "name",
+          "grp"
+         ]
+        ],
+        "children": []
+       }
+      },
+      {
+       "element": {
+        "tag": "span",
+        "attrs": [
+         [
+          "class",
+          "zen-welcome-option-radio no-squircles"
+         ]
+        ],
+        "children": []
+       }
+      },
+      {
+       "element": {
+        "tag": "span",
+        "attrs": [
+         [
+          "class",
+          "zen-welcome-option-label"
+         ],
+         [
+          "data-l10n-id",
+          "zen-welcome-block-ads-yes"
+         ]
+        ],
+        "children": []
+       }
+      }
+     ]
+    }
+   },
+   "checked": true
+  },
+  "legs": []
+ }
+}

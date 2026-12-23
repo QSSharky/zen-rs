@@ -1,0 +1,26 @@
+{
+ "scenario": "welcome_clone_engine_hidden_false",
+ "port": "welcome_clone_engine",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:505-515 (Q3168 — _cloneEngine(aEngine): the HIDDEN-false leg — copied WITHOUT coercion (false stays false, C1). The Rust port zen/welcome/welcome_ops.rs clone_engine (:373).",
+ "facts": {},
+ "call": {
+  "engine_handle": 5,
+  "fields": {
+   "name": "E",
+   "alias": null,
+   "icon_uri": null,
+   "hidden": false
+  }
+ },
+ "expected": {
+  "result": {
+   "name": "E",
+   "alias": null,
+   "icon_uri": null,
+   "hidden": false,
+   "original_engine": 5
+  },
+  "legs": []
+ }
+}

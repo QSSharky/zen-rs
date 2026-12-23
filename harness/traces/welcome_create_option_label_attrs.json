@@ -1,0 +1,86 @@
+{
+ "scenario": "welcome_create_option_label_attrs",
+ "port": "welcome_create_option",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:151-176 (Q3143 — createOption({...}): the id DOUBLE-rider — the id rides the label for-attr AND the input id-prop (BOTH legs — CO1/CO2); the attrs ride the INSERTION order (the class-then-for pair on the label). The Rust port zen/welcome/welcome_ops.rs create_option (:542).",
+ "facts": {},
+ "call": {
+  "id": "zen-welcome-block-ads-yes",
+  "group": "block-ads",
+  "checked": true,
+  "l10n": "zen-x",
+  "text": null,
+  "extra": null
+ },
+ "expected": {
+  "result": {
+   "node": {
+    "element": {
+     "tag": "label",
+     "attrs": [
+      [
+       "class",
+       "zen-welcome-option"
+      ],
+      [
+       "for",
+       "zen-welcome-block-ads-yes"
+      ]
+     ],
+     "children": [
+      {
+       "element": {
+        "tag": "input",
+        "attrs": [
+         [
+          "type",
+          "radio"
+         ],
+         [
+          "id",
+          "zen-welcome-block-ads-yes"
+         ],
+         [
+          "name",
+          "block-ads"
+         ]
+        ],
+        "children": []
+       }
+      },
+      {
+       "element": {
+        "tag": "span",
+        "attrs": [
+         [
+          "class",
+          "zen-welcome-option-radio no-squircles"
+         ]
+        ],
+        "children": []
+       }
+      },
+      {
+       "element": {
+        "tag": "span",
+        "attrs": [
+         [
+          "class",
+          "zen-welcome-option-label"
+         ],
+         [
+          "data-l10n-id",
+          "zen-x"
+         ]
+        ],
+        "children": []
+       }
+      }
+     ]
+    }
+   },
+   "checked": true
+  },
+  "legs": []
+ }
+}

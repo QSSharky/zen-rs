@@ -1,0 +1,20 @@
+{
+ "scenario": "welcome_get_engine_by_name_case_mismatch",
+ "port": "welcome_get_engine_by_name",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:501-503 (Q3167 — getEngineByName(aName): the CASE leg — «google» does NOT find «Google» (the exact equality is case-SENSITIVE, P3b; the family contrast with get_engines P6a). The Rust port zen/welcome/welcome_ops.rs get_engine_by_name (:298).",
+ "facts": {},
+ "call": {
+  "engines": [
+   [
+    1,
+    "Google"
+   ]
+  ],
+  "a_name": "google"
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

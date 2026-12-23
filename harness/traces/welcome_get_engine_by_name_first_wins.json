@@ -1,0 +1,24 @@
+{
+ "scenario": "welcome_get_engine_by_name_first_wins",
+ "port": "welcome_get_engine_by_name",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:501-503 (Q3167 — getEngineByName(aName): the FIRST-match leg — find, not filter: the FIRST equal name wins (P3d). The Rust port zen/welcome/welcome_ops.rs get_engine_by_name (:298).",
+ "facts": {},
+ "call": {
+  "engines": [
+   [
+    1,
+    "Dup"
+   ],
+   [
+    2,
+    "Dup"
+   ]
+  ],
+  "a_name": "Dup"
+ },
+ "expected": {
+  "result": 1,
+  "legs": []
+ }
+}

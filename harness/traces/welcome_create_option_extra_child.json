@@ -1,0 +1,89 @@
+{
+ "scenario": "welcome_create_option_extra_child",
+ "port": "welcome_create_option",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:151-176 (Q3143 — createOption({...}): the extra leg — the opaque handle rides BETWEEN the radio span and the label span (the APPEND ORDER [input, radio, extra, label]; an element is ALWAYS truthy — the presence IS the leg, CO4/CO5). Probe b414 CO4. The Rust port zen/welcome/welcome_ops.rs create_option (:542).",
+ "facts": {},
+ "call": {
+  "id": "opt1",
+  "group": "grp",
+  "checked": true,
+  "l10n": null,
+  "text": null,
+  "extra": 55
+ },
+ "expected": {
+  "result": {
+   "node": {
+    "element": {
+     "tag": "label",
+     "attrs": [
+      [
+       "class",
+       "zen-welcome-option"
+      ],
+      [
+       "for",
+       "opt1"
+      ]
+     ],
+     "children": [
+      {
+       "element": {
+        "tag": "input",
+        "attrs": [
+         [
+          "type",
+          "radio"
+         ],
+         [
+          "id",
+          "opt1"
+         ],
+         [
+          "name",
+          "grp"
+         ]
+        ],
+        "children": []
+       }
+      },
+      {
+       "element": {
+        "tag": "span",
+        "attrs": [
+         [
+          "class",
+          "zen-welcome-option-radio no-squircles"
+         ]
+        ],
+        "children": []
+       }
+      },
+      {
+       "extra": 55
+      },
+      {
+       "element": {
+        "tag": "span",
+        "attrs": [
+         [
+          "class",
+          "zen-welcome-option-label"
+         ]
+        ],
+        "children": [
+         {
+          "text": ""
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   "checked": true
+  },
+  "legs": []
+ }
+}
