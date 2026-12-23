@@ -1,0 +1,19 @@
+{
+ "scenario": "about_destroy_present",
+ "port": "about_destroy",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:45-48 (Q0396 — destroy: the updater present — the delegation shape: the stop trio + clear_timeout (the :47 window.clearTimeout — ALWAYS)) The Rust port zen/about/update_ops.rs destroy (:93).",
+ "facts": {},
+ "call": {
+  "updater": "updater-token"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "remove_listener",
+   "stop",
+   "clear_updater",
+   "clear_timeout"
+  ]
+ }
+}

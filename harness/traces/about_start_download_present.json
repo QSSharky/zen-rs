@@ -1,0 +1,16 @@
+{
+ "scenario": "about_start_download_present",
+ "port": "about_start_download",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:225-227 (Q0413 — startDownload: the updater present — the ZERO-argument allow_update_download seam fires (VERBATIM allowUpdateDownload :226)) The Rust port zen/about/update_ops.rs start_download (:38).",
+ "facts": {},
+ "call": {
+  "updater": "updater-token"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "allow_update_download"
+  ]
+ }
+}

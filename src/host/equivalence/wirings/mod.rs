@@ -40,8 +40,10 @@ mod zap_dissolve;
 mod zap_overlay;
 
 pub(super) use about::{
-    wire_about_arch, wire_about_build_date, wire_about_build_info, wire_about_is_rolling_version,
-    wire_about_manual_update_url, wire_about_release_notes_url, wire_about_update_version,
+    wire_about_arch, wire_about_build_date, wire_about_build_info, wire_about_check_for_updates,
+    wire_about_destroy, wire_about_is_rolling_version, wire_about_manual_update_url,
+    wire_about_open_link, wire_about_release_notes_url, wire_about_start_download,
+    wire_about_stop_update_checks, wire_about_update, wire_about_update_version,
 };
 pub(super) use boosts_editor::{
     wire_boosts_editor_add_picker_observer, wire_boosts_editor_append_code,

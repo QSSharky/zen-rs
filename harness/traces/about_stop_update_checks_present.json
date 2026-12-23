@@ -1,0 +1,18 @@
+{
+ "scenario": "about_stop_update_checks_present",
+ "port": "about_stop_update_checks",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:196-203 (Q0409 — stopUpdateChecks: the updater present — the THREE-leg trio fires in order (removeListener + stop + the null-assign :202)) The Rust port zen/about/update_ops.rs stop_update_checks (:56).",
+ "facts": {},
+ "call": {
+  "updater": "updater-token"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "remove_listener",
+   "stop",
+   "clear_updater"
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "scenario": "about_stop_update_checks_absent",
+ "port": "about_stop_update_checks",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:196-203 (Q0409 — stopUpdateChecks: the null updater — the guard :197-199 answers BEFORE the reads (zero legs)) The Rust port zen/about/update_ops.rs stop_update_checks (:56).",
+ "facts": {},
+ "call": {
+  "updater": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

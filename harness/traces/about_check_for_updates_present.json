@@ -1,0 +1,16 @@
+{
+ "scenario": "about_check_for_updates_present",
+ "port": "about_check_for_updates",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:221-223 (Q0412 — checkForUpdates: the updater present — the ZERO-argument check seam fires (optional chaining :222)) The Rust port zen/about/update_ops.rs check_for_updates (:30).",
+ "facts": {},
+ "call": {
+  "updater": "updater-token"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "check"
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "scenario": "about_update_present",
+ "port": "about_update",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:205-207 (Q0410 — update: the updater present — the property read fires; the getter returns the property value (\"update-of:{token}\" — NOT the updater)) The Rust port zen/about/update_ops.rs update (:47).",
+ "facts": {},
+ "call": {
+  "updater": "updater-token"
+ },
+ "expected": {
+  "result": "update-of:updater-token",
+  "legs": [
+   "get_update:updater-token"
+  ]
+ }
+}

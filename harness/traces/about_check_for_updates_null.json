@@ -1,0 +1,14 @@
+{
+ "scenario": "about_check_for_updates_null",
+ "port": "about_check_for_updates",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:221-223 (Q0412 — checkForUpdates: the null updater — the optional chain short-circuits BEFORE the seam (no legs)) The Rust port zen/about/update_ops.rs check_for_updates (:30).",
+ "facts": {},
+ "call": {
+  "updater": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

@@ -78,8 +78,10 @@ pub use types::{AttrFact, Expected, Facts, FieldFinal, Row, TraceSpec, Verdict, 
 use std::path::Path;
 
 use wirings::{
-    wire_about_arch, wire_about_build_date, wire_about_build_info, wire_about_is_rolling_version,
-    wire_about_manual_update_url, wire_about_release_notes_url, wire_about_update_version,
+    wire_about_arch, wire_about_build_date, wire_about_build_info, wire_about_check_for_updates,
+    wire_about_destroy, wire_about_is_rolling_version, wire_about_manual_update_url,
+    wire_about_open_link, wire_about_release_notes_url, wire_about_start_download,
+    wire_about_stop_update_checks, wire_about_update, wire_about_update_version,
     wire_add_swipe_after_swipe_action, wire_add_swipe_destroy_element, wire_add_swipe_ease_in_out,
     wire_add_swipe_end_swipe, wire_add_swipe_library_on_right,
     wire_add_swipe_on_swipe_animation_end, wire_add_swipe_progress, wire_add_swipe_rubber_band,
@@ -1617,6 +1619,12 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "about_update_version" => wire_about_update_version(spec),
         "about_release_notes_url" => wire_about_release_notes_url(spec),
         "about_manual_update_url" => wire_about_manual_update_url(spec),
+        "about_check_for_updates" => wire_about_check_for_updates(spec),
+        "about_start_download" => wire_about_start_download(spec),
+        "about_update" => wire_about_update(spec),
+        "about_stop_update_checks" => wire_about_stop_update_checks(spec),
+        "about_destroy" => wire_about_destroy(spec),
+        "about_open_link" => wire_about_open_link(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

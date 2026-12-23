@@ -1,0 +1,14 @@
+{
+ "scenario": "about_start_download_null",
+ "port": "about_start_download",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:225-227 (Q0413 — startDownload: the null updater — the optional chain short-circuits BEFORE the seam (no legs)) The Rust port zen/about/update_ops.rs start_download (:38).",
+ "facts": {},
+ "call": {
+  "updater": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

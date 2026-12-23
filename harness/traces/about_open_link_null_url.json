@@ -1,0 +1,14 @@
+{
+ "scenario": "about_open_link_null_url",
+ "port": "about_open_link",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:173-178 (Q0407 — openLink: the null url — the falsy guard :174 answers BEFORE the seam (zero legs; JS null/undefined/\"\" converge with Option + is_empty)) The Rust port zen/about/update_ops.rs open_link (:100).",
+ "facts": {},
+ "call": {
+  "url": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

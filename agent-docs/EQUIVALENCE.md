@@ -5761,6 +5761,63 @@ NOT_STARTED 1364; audit-md5 6c2d04f4: движение — двенадцать
 дельта к b129 нулевая — трейсы суть данные, а не
 тест-функции.
 
+## Срез 104 (INTEGRATION-131): zen-about.js,
+слайс 2 — updater-жизненный цикл (шесть портов: триггеры
+checkForUpdates Q0412 и startDownload Q0413, геттер update
+Q0410, teardown-пара stopUpdateChecks Q0409 и destroy Q0396,
+плюс openLink Q0407 — все в zen/about/update_ops.rs).
+СЕМЬЯ ОТКРЫТА: слайс 3 (DOM-статус — восемь портов:
+initVersion Q0400, initUpdater Q0408, initLinks Q0406,
+addEventListener Q0401, show Q0416, copyBuildInfo Q0403,
+onUpdateStatus Q0415, restartToUpdate Q0414) — следующий
+батч.
+
+Формы ног слайса: check_for_updates — нога check (zero-arg
+шов — прецедент tail_seams TailAction::Check; живёт ТОЛЬКО
+при наличии updater — optional chaining короткое замыкание
+:222); start_download — нога allow_update_download (имя
+VERBATIM — allowUpdateDownload :226); stop_update_checks —
+трио remove_listener + stop + clear_updater (null-assign
+:202 — третья нога трио); destroy — то же трио плюс
+clear_timeout (:47 window.clearTimeout — ВСЕГДА, хендл
+таймера внутренний); update — нога get_update:{token},
+результат — «update-of:{token}» (геттер возвращает значение
+свойства, а НЕ сам updater); open_link — нога
+open_trusted_link_in:{url}:tab (литерал «tab» VERBATIM —
+:177).
+
+Квирки записаны, не починены: stopUpdateChecks — guard
+:197-199 отвечает ДО чтений (absent-ячейка без ног);
+destroy — clear_timeout :47 срабатывает и при отсутствующем
+updater (свидетель пинит); openLink — falsy-домен: JS !url
+(null/undefined/"" сходятся с портовыми Option + is_empty;
+пробельный url truthy в JS и непустой в порту — match-
+ячейка границы домена); update — `?.` замыкает ДО чтения
+свойства; checkForUpdates и startDownload — ноги живут
+только при наличии updater.
+
+Wire — расширение wirings/about.rs (файл слайса 1): шесть
+wire-функций; type-алиас AboutUpdaterSeams снимает lint
+type_complexity (прецедент selector_ops ListenerBox —
+алиас не функция, в очередь не едет). Регистрация — через
+те же use-блоки: реестр 858 → 864 named-арм (about-арм
+стало тринадцать).
+
+Свидетель b131 — шесть port-биналов zen_about_*_tests (36
+тестов слайса: 7 + 7 + 7 + 4 + 4 + 7) плюс python-
+генератор трейсов: реплика JS-семантики независима от
+харнеса, ячейки покрыты ею — расхождение нулевое (14/14).
+
+Дивергенций слайс не нёс: записей ноль. Числа батча —
+бины 2876 → 2890 (+14); аудит-очередь md5 6c2d04f4 →
+2cf66d2a: чистый прирост шесть строк (шесть wire-
+функций), прочий дифф — сдвиги нумерации строк; DONE
+1469 / NOT_STARTED 1364 — инвариант цел. cp — 110.62% →
+110.85% (2943/2655; числитель +6: шесть wire-имён).
+Целевой харнес — 2890/2890 match (2/2); сьёт полный —
+11970 / 0 fail @ 1432 бинов (дельта к b130 нулевая —
+трейсы суть данные, не тест-функции).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_arch_aarch64_passthrough | about_arch | hand-fixture | match |
@@ -5772,14 +5829,28 @@ NOT_STARTED 1364; audit-md5 6c2d04f4: движение — двенадцать
 | about_build_date_short | about_build_date | hand-fixture | match |
 | about_build_info_empty_values | about_build_info | hand-fixture | match |
 | about_build_info_full | about_build_info | hand-fixture | match |
+| about_check_for_updates_null | about_check_for_updates | hand-fixture | match |
+| about_check_for_updates_present | about_check_for_updates | hand-fixture | match |
+| about_destroy_absent | about_destroy | hand-fixture | match |
+| about_destroy_present | about_destroy | hand-fixture | match |
 | about_is_rolling_version_stable | about_is_rolling_version | hand-fixture | match |
 | about_is_rolling_version_twilight | about_is_rolling_version | hand-fixture | match |
 | about_is_rolling_version_uppercase_t | about_is_rolling_version | hand-fixture | match |
 | about_manual_update_url_ok | about_manual_update_url | hand-fixture | match |
 | about_manual_update_url_throws | about_manual_update_url | hand-fixture | match |
+| about_open_link_empty_url | about_open_link | hand-fixture | match |
+| about_open_link_nonempty_url | about_open_link | hand-fixture | match |
+| about_open_link_null_url | about_open_link | hand-fixture | match |
+| about_open_link_whitespace_url | about_open_link | hand-fixture | match |
 | about_release_notes_url_about_blank | about_release_notes_url | hand-fixture | match |
 | about_release_notes_url_pref_invalid | about_release_notes_url | hand-fixture | match |
 | about_release_notes_url_pref_valid | about_release_notes_url | hand-fixture | match |
+| about_start_download_null | about_start_download | hand-fixture | match |
+| about_start_download_present | about_start_download | hand-fixture | match |
+| about_stop_update_checks_absent | about_stop_update_checks | hand-fixture | match |
+| about_stop_update_checks_present | about_stop_update_checks | hand-fixture | match |
+| about_update_null | about_update | hand-fixture | match |
+| about_update_present | about_update | hand-fixture | match |
 | about_update_version_none | about_update_version | hand-fixture | match |
 | about_update_version_rolling | about_update_version | hand-fixture | match |
 | about_update_version_stable | about_update_version | hand-fixture | match |
@@ -8640,4 +8711,4 @@ NOT_STARTED 1364; audit-md5 6c2d04f4: движение — двенадцать
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2876; divergence 0; unsupported 0; total 2876
+summary: match 2890; divergence 0; unsupported 0; total 2890

@@ -1,0 +1,16 @@
+{
+ "scenario": "about_open_link_whitespace_url",
+ "port": "about_open_link",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:173-178 (Q0407 — openLink: the whitespace url — truthy in JS AND non-empty in the port — the seam fires (the domain boundary cell)) The Rust port zen/about/update_ops.rs open_link (:100).",
+ "facts": {},
+ "call": {
+  "url": " "
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "open_trusted_link_in: :tab"
+  ]
+ }
+}

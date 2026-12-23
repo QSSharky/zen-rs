@@ -8849,14 +8849,53 @@ audit-md5 6c2d04f4: движение — двенадцать новых стр�
 Полный сьёт — 11970 match / 0 fail (пул бинов — 1432) —
 дельта к b129 нулевая: трейсы суть данные, не тест-функции.
 
-Следующий шаг — INTEGRATION-131: zen-about.js слайс 2
-(updater-жизненный цикл — шесть портов: destroy, stopUpdateChecks,
-update, checkForUpdates, startDownload, openLink) ИЛИ следующая
-семья из скаут-списка (ZenUIManager 20, ZenCompactMode 20,
-ZenFolder.mjs 20) — конкретную нарезку подтвердит скаут b131.
-Семья zen-about слайс 1 закрыт (7 ячеечных строк); семья
-ZenSpaceRoutingManager закрыта (19 ячеечных + 6 отложенных с
-записью).
+(продолжение; 2026-12-23, батч INTEGRATION-131): zen-about.js
+слайс 2 — updater-жизненный цикл (шесть портов: триггеры
+checkForUpdates Q0412 и startDownload Q0413, геттер update
+Q0410, teardown-пара stopUpdateChecks Q0409 и destroy Q0396,
+плюс openLink Q0407 — все update_ops.rs; 14 ячеек). Скаут
+b131: 56 UNTRACED-файлов / 368 DONE-строк (топ списка —
+ZenFolder.mjs, ZenCompactMode, ZenUIManager — по 20 строк);
+выбор — zen-about: семейный momentum (слайс 1 закрыт, host-
+ноги updater уже живут в tail_seams). СЕМЬЯ ОТКРЫТА: слайс 3
+(DOM-статус — initVersion Q0400, initUpdater Q0408,
+initLinks Q0406, addEventListener Q0401, show Q0416,
+copyBuildInfo Q0403, onUpdateStatus Q0415, restartToUpdate
+Q0414 — восемь портов) — следующий батч.
+
+Формы ног слайса 2: check / allow_update_download — zero-arg
+шов optional-chaining (прецедент tail_seams TailAction::Check
+/ StartDownload); трио remove_listener + stop +
+clear_updater у stopUpdateChecks (null-assign :202) и у
+destroy плюс clear_timeout ВСЕГДА (:47 — witness пинит
+absent-случай); get_update:{token} у update (результат
+«update-of:{token}» — значение свойства, а не updater);
+open_trusted_link_in:{url}:tab у openLink (литерал «tab»
+VERBATIM). Квирки: guard :197-199 отвечает ДО чтений;
+clear_timeout :47 живёт даже без updater; falsy-домен !url
+сходится с Option + is_empty (пробел truthy — ячейка
+границы домена); `?.` у update замыкает ДО чтения свойства.
+Wire — шесть функций в wirings/about.rs плюс type-алиас
+AboutUpdaterSeams (type_complexity hygiene — алиас не
+функция); реестр 858 → 864 named-арм. Свидетель — шесть
+port-биналов zen_about_* (36 тестов) плюс python-генератор
+трейсов (реплика JS-семантики, независимая; 14/14 —
+расхождение нулевое). Дивергенций ноль: записей нет.
+Числа: бины 2876 → 2890 (+14); audit-md5 2cf66d2a (чистый
+прирост шесть строк — шесть wire-имён; алиас не функция;
+прочий дифф — сдвиги нумерации); DONE 1469 / NOT_STARTED
+1364 — метки целы; cp 110.62% → 110.85% (2943/2655 —
+числитель +6). Целевой харнес 2890/2890 (2/2); полный
+сьёт — 11970 / 0 @ 1432 бинов (дельта к b130 нулевая —
+трейсы суть данные, не тест-функции).
+
+Следующий шаг — INTEGRATION-132: zen-about.js слайс 3 (DOM-
+статус — восемь портов) закрывает семью полностью;
+альтернатива — семья из скаут-списка (ZenFolder.mjs 20,
+ZenCompactMode 20, ZenUIManager 20). Семья zen-about
+слайсы 1-2 закрыты (13 портов); семья ZenSpaceRoutingManager
+закрыта: 19 ячеечных портов плюс шесть скаффолдинг-моков с
+записью.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

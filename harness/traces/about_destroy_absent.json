@@ -1,0 +1,16 @@
+{
+ "scenario": "about_destroy_absent",
+ "port": "about_destroy",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:45-48 (Q0396 — destroy: the null updater — the Q0409 guard short-circuits the trio, but clear_timeout :47 fires REGARDLESS (the witness pins it)) The Rust port zen/about/update_ops.rs destroy (:93).",
+ "facts": {},
+ "call": {
+  "updater": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "clear_timeout"
+  ]
+ }
+}

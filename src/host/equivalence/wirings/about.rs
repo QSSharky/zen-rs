@@ -4,19 +4,21 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The ABOUT family wirings — INTEGRATION-130 (the zen-about.js
-//! family — the nsZenAboutDialog class; slice 1: the «version /
-//! build-info + URL getters» cluster: arch Q0397 + isRollingVersion
-//! Q0398 + buildDate Q0399 + buildInfo Q0402 + releaseNotesURL
-//! Q0404 + manualUpdateURL Q0405 + updateVersion Q0411 — SEVEN
-//! DONE ports, the twenty trace cells). The family scout (the entry
-//! carries it): the largest UNTRACED queue family after the routing
-//! closure (21 DONE rows Q0396..Q0416 — one dedicated test bin per
-//! port, the 165-witness pool); slices 2 (the updater lifecycle:
-//! update / checkForUpdates / startDownload / stopUpdateChecks /
-//! destroy / openLink) and 3 (the DOM-status cluster: initVersion /
-//! initLinks / initUpdater / addEventListener / copyBuildInfo /
-//! restartToUpdate / onUpdateStatus / show) ride the NEXT batches —
+//! The ABOUT family wirings — INTEGRATION-130/131 (the
+//! zen-about.js family — the nsZenAboutDialog class; slice 1: the
+//! «version / build-info + URL getters» cluster: arch Q0397 +
+//! isRollingVersion Q0398 + buildDate Q0399 + buildInfo Q0402 +
+//! releaseNotesURL Q0404 + manualUpdateURL Q0405 + updateVersion
+//! Q0411 — SEVEN DONE ports, the twenty trace cells; slice 2: the
+//! updater lifecycle — destroy Q0396 + openLink Q0407 +
+//! stopUpdateChecks Q0409 + update Q0410 + checkForUpdates Q0412 +
+//! startDownload Q0413 — SIX DONE ports, the fourteen trace
+//! cells). The family scout (the entry carries it): the largest
+//! UNTRACED queue family after the routing closure (21 DONE rows
+//! Q0396..Q0416 — one dedicated test bin per port, the 165-witness
+//! pool); slice 3 (the DOM-status cluster: initVersion / initLinks
+//! / initUpdater / addEventListener / copyBuildInfo /
+//! restartToUpdate / onUpdateStatus / show) rides the NEXT batch —
 //! the family stays OPEN.
 //!
 //! The mirror: update_ops.rs carries ALL 21 ports; the lib.rs
@@ -46,7 +48,28 @@
 //!   app.update.url.manual literal — :147, ALWAYS; the catch path
 //!   :148-150 folds to the empty string — the throws fact);
 //! - is_rolling_version / build_date / build_info are PURE (no
-//!   seams — the legs stay empty).
+//!   seams — the legs stay empty);
+//! - check_for_updates / start_download (slice 2) ride check /
+//!   allow_update_download (the OPTIONAL-CHAINING legs :221-223 /
+//!   :225-227 — the ZERO-argument seams ride ONLY when the updater
+//!   exists; the null updater short-circuits — no leg; the
+//!   tail_seams.rs TailAction::Check/StartDownload precedent);
+//! - stop_update_checks / destroy (slice 2) ride remove_listener +
+//!   stop + clear_updater (the THREE-leg trio ONLY when the updater
+//!   exists — the guard :197-199 short-circuits BEFORE the reads;
+//!   the clear_updater leg models the null-assign :202; the
+//!   listener identity rides host-side — the port seams take ZERO
+//!   arguments, so the legs ride zero-arg); destroy adds
+//!   clear_timeout (the :47 window.clearTimeout — ALWAYS, the timer
+//!   handle internal);
+//! - update (slice 2) rides get_update:{token} (the `?.`
+//!   short-circuit :206 — the null updater NEVER reaches the
+//!   property read — no leg; the "update-of:{token}" fixture
+//!   convention mirrors the witness);
+//! - open_link (slice 2) rides open_trusted_link_in:{url}:tab (the
+//!   VERBATIM "tab" literal rides the leg — the falsy domain: the
+//!   JS !url (null/undefined/"") converges with the port Option +
+//!   is_empty; the empty/null answer with ZERO legs).
 //!
 //! The QUIRK class (recorded, NOT fixed):
 //! - is_rolling_version: String.includes is CASE-SENSITIVE — "T"
@@ -64,17 +87,36 @@
 //! - release_notes_url: NO try/catch (unlike manualUpdateURL — a
 //!   throwing seam propagates; the asymmetry is the mirror record);
 //! - manual_update_url: the catch payload `e` is UNUSED — E is
-//!   ignored (the unwrap_or_default fold).
+//!   ignored (the unwrap_or_default fold);
+//! - stop_update_checks: the guard answers BEFORE the reads (the
+//!   zero-leg absent cell); the null-assign :202 rides as the
+//!   third leg (the port seam triple);
+//! - destroy: the delegation shape — the stop trio + clear_timeout;
+//!   the clear_timeout leg rides ALWAYS (even with the absent
+//!   updater — the :47 unconditional call; the witness pins it);
+//! - open_link: the falsy-domain convergence (the JS !url guard
+//!   corresponds to the port Option + is_empty; the whitespace url
+//!   truthy/non-empty — the match rides the whitespace cell);
+//! - update: the "update-of:{token}" fixture convention — the
+//!   getter returns the property value, NOT the updater (the trace
+//!   pins the distinction).
 // ================================================================
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::about::{
-    arch, build_date, build_info, is_rolling_version, manual_update_url, release_notes_url,
+    arch, build_date, build_info, check_for_updates, destroy, is_rolling_version,
+    manual_update_url, open_link, release_notes_url, start_download, stop_update_checks, update,
     update_version,
 };
 use serde_json::Value;
 use std::cell::RefCell;
 use std::rc::Rc;
+
+/// The updater-seam trio (removeListener + stop + the null-assign
+/// — the port's UpdateCheckSeams shape); the alias keeps the wire's
+/// updater binding OFF the clippy::type_complexity lint (the
+/// selector_ops ListenerBox precedent).
+type AboutUpdaterSeams<'a> = (&'a dyn Fn(), &'a dyn Fn(), &'a dyn Fn());
 
 /// The string fact read (the panic form — the trace carries it).
 fn f_str(call: &Value, key: &str) -> String {
@@ -297,6 +339,172 @@ pub(in crate::host::equivalence) fn wire_about_manual_update_url(spec: &TraceSpe
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::from(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0412 checkForUpdates wiring — the check trigger (the
+/// OPTIONAL-CHAINING leg :221-223 — the ZERO-argument check seam
+/// rides ONLY when the updater exists; the null updater
+/// short-circuits — no leg; the tail_seams.rs TailAction::Check
+/// precedent).
+pub(in crate::host::equivalence) fn wire_about_check_for_updates(spec: &TraceSpec) -> Verdict {
+    let present = !spec.call["updater"].is_null();
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let checker = {
+        let l = legs.clone();
+        move || l.borrow_mut().push("check".to_string())
+    };
+    check_for_updates(if present { Some(&checker) } else { None });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0413 startDownload wiring — the download trigger (the
+/// OPTIONAL-CHAINING leg :225-227 — the ZERO-argument
+/// allow_update_download seam (the JS allowUpdateDownload
+/// VERBATIM) rides ONLY when the updater exists; the null updater
+/// short-circuits — no leg; the tail_seams.rs TailAction::
+/// StartDownload precedent).
+pub(in crate::host::equivalence) fn wire_about_start_download(spec: &TraceSpec) -> Verdict {
+    let present = !spec.call["updater"].is_null();
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let allow = {
+        let l = legs.clone();
+        move || l.borrow_mut().push("allow_update_download".to_string())
+    };
+    start_download(if present { Some(&allow) } else { None });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0410 update wiring — the update-getter (the `?.`
+/// short-circuit :206 — the null updater NEVER reaches the
+/// property read — no leg; the get_update seam models the property
+/// read; the "update-of:{token}" fixture convention mirrors the
+/// witness — the getter returns the property value, NOT the
+/// updater; the B carrier rides the house "updater-token" String).
+pub(in crate::host::equivalence) fn wire_about_update(spec: &TraceSpec) -> Verdict {
+    let updater = match &spec.call["updater"] {
+        Value::Null => None,
+        _ => Some("updater-token".to_string()),
+    };
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let result = update(updater, {
+        let l = legs.clone();
+        move |u: &String| {
+            l.borrow_mut().push(format!("get_update:{u}"));
+            format!("update-of:{u}")
+        }
+    });
+    let observed = legs.borrow().clone();
+    let result_json = match &result {
+        Some(v) => Value::from(v.as_str()),
+        None => Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result_json),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0409 stopUpdateChecks wiring — the updater teardown (the
+/// GUARD :197-199 answers BEFORE the reads — the zero-leg absent
+/// cell; the THREE-leg trio ONLY when the updater exists:
+/// remove_listener + stop + clear_updater — the clear_updater leg
+/// models the null-assign :202; the listener identity rides
+/// host-side — the port seams take ZERO arguments, so the legs
+/// ride zero-arg).
+pub(in crate::host::equivalence) fn wire_about_stop_update_checks(spec: &TraceSpec) -> Verdict {
+    let present = !spec.call["updater"].is_null();
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let remove_listener = {
+        let l = legs.clone();
+        move || l.borrow_mut().push("remove_listener".to_string())
+    };
+    let stop = {
+        let l = legs.clone();
+        move || l.borrow_mut().push("stop".to_string())
+    };
+    let clear_updater = {
+        let l = legs.clone();
+        move || l.borrow_mut().push("clear_updater".to_string())
+    };
+    let updater: Option<AboutUpdaterSeams<'_>> = if present {
+        Some((&remove_listener, &stop, &clear_updater))
+    } else {
+        None
+    };
+    stop_update_checks(updater);
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0396 destroy wiring — the dialog teardown (the DELEGATION
+/// shape :45-48 — the stop trio (ONLY when the updater exists —
+/// the Q0409 guard) + clear_timeout (the :47 window.clearTimeout —
+/// ALWAYS, the timer handle internal — zero-arg; the absent
+/// updater still clears the timer — the witness pins it)).
+pub(in crate::host::equivalence) fn wire_about_destroy(spec: &TraceSpec) -> Verdict {
+    let present = !spec.call["updater"].is_null();
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let remove_listener = {
+        let l = legs.clone();
+        move || l.borrow_mut().push("remove_listener".to_string())
+    };
+    let stop = {
+        let l = legs.clone();
+        move || l.borrow_mut().push("stop".to_string())
+    };
+    let clear_updater = {
+        let l = legs.clone();
+        move || l.borrow_mut().push("clear_updater".to_string())
+    };
+    let clear_copied_timer = {
+        let l = legs.clone();
+        move || l.borrow_mut().push("clear_timeout".to_string())
+    };
+    let updater: Option<AboutUpdaterSeams<'_>> = if present {
+        Some((&remove_listener, &stop, &clear_updater))
+    } else {
+        None
+    };
+    destroy(updater, clear_copied_timer);
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0407 openLink wiring — the trusted-link opener (the
+/// falsy-domain convergence: the JS !url (null/undefined/"")
+/// converges with the port Option + is_empty — the empty/null
+/// answer with ZERO legs; the VERBATIM "tab" literal rides the
+/// leg; the whitespace url — truthy in JS AND non-empty in the
+/// port — the match rides the whitespace cell).
+pub(in crate::host::equivalence) fn wire_about_open_link(spec: &TraceSpec) -> Verdict {
+    let url = f_opt_str(&spec.call, "url");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    open_link(url.as_deref(), {
+        let l = legs.clone();
+        move |value: &str, target: &str| {
+            l.borrow_mut()
+                .push(format!("open_trusted_link_in:{value}:{target}"));
+        }
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }
