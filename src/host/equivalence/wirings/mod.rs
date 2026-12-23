@@ -599,6 +599,7 @@ pub(super) use zen_settings::{
     wire_zen_settings_init, wire_zen_settings_init_disable_all,
     wire_zen_settings_init_import_export, wire_zen_settings_mods_list, wire_zen_settings_observe,
     wire_zen_settings_promise, wire_zen_settings_remove_mod,
+    wire_zen_settings_trigger_build_update_without_rebuild,
 };
 
 pub(super) use zen_live_folders::{

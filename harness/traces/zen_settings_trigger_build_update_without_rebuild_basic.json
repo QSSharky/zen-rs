@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_settings_trigger_build_update_without_rebuild_basic",
+    "port": "zen_settings_trigger_build_update_without_rebuild",
+    "source": "hand-fixture",
+    "js_origin": "src/browser/components/preferences/zen-settings.js:162-165 (Q0008 -- _triggerBuildUpdateWithoutRebuild). Rust port src/zen/settings/mods_update.rs trigger_build_update_without_rebuild (:9). Cell: zen_settings_trigger_build_update_without_rebuild_basic -- the flag-true + update pair as a STANDALONE port (the family-DONE-tier closer). Witness: TU1+TU2 (settings/tests.rs: order + literal + once) (contract).",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": null,
+        "legs": [
+            "flag_true",
+            "update"
+        ]
+    }
+}

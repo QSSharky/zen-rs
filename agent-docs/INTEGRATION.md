@@ -11527,14 +11527,73 @@ listener_slot → ToggleSlot алиас; 2 x doc_lazy_continuation)
 wire-семья zen_settings — DONE-тир 15, остаток Q0008
 (слайс 2); NS-остаток семьи 0 строк.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-167: zen-settings.js
-слайс 2 — Q0008 _triggerBuildUpdateWithoutRebuild
-(settings/mods_update.rs:9; JS :162-165; 4 строки, easy) —
-ЗАКРЫТИЕ DONE-тира семьи 15/15: порт потребляется ВНУТРИ
-disable/enable marketplace-портов (:37/:49) — wire-слой +
-ячейки записывают пару flag-true + update (прецедент
-wire-семьи zen_settings_*; fire path toggle-listener —
-прецедент init_disable_all); NS-остаток семьи 0 строк.
+(батч INTEGRATION-167; слайс 2 «marketplace семья» —
+zen-settings.js от 2026-12-24): слайс 2 — ОДИН pub
+free-function порт Q0008 _triggerBuildUpdateWithoutRebuild
+(settings/mods_update.rs:9 — trigger_build_update_without_
+rebuild (:9-15); JS :162-165; 4 строки, easy). ЗАКРЫТИЕ
+DONE-тира семьи zen-settings 15/15: слайс 1 wire-нул
+ЧЕТЫРНАДЦАТЬ портов (b166), Q0008 ехал ВНУТРИ disable/enable
+(:37/:49 — пара ног flag_true + update уже была записана в
+ячейках b166); слайс 2 пишет порт ОТДЕЛЬНО. NS-остаток
+семьи 0 строк.
+
+Witness-контракт — INLINE lib-crate пара (src/zen/settings/
+tests.rs: TU1 order+literal — флаг ПЕРЕД триггером (:163
+затем :164), литерал ровно true; TU2 each_dispatch_once —
+каждый шов ровно один вызов). Генератор пинит реплику
+против контракта (3 пина — все ok); emitted-ячейка
+кросс-чекает (1; TOTAL 4 проверки). Wire-токены ног —
+СЕМЕЙНАЯ конвенция b166 («flag_true» + «update»):
+witness-лог-слова («trigger_mods_update») — порт-side
+имена контракта, НЕ wire-токены.
+
+Квирки: ДЕТЕРМИНИЗМ-КВИРКОВ НЕТ (порт — две прямые строки,
+ноль веток). Наблюдение (записано, НЕ починено — lib-crate
+заморожен): doc-комментарий mods_update.rs:7 указывает
+«(Q0007)» — УСТАРЕВШИЙ Q-номер (очередь: Q0007 = modsList
+:155; Q0008 = _triggerBuildUpdateWithoutRebuild :162).
+
+Wire — РАСШИРЕНИЕ семейного файла wirings/zen_settings.rs
+(1358 -> 1394 строки: +1 wire-функция
+wire_zen_settings_trigger_build_update_without_rebuild +
+import crate::zen::settings::mods_update; новых хелпер-имён
+НЕТ — rb/new_legs переиспользованы); 1 dispatch-арм
+(длинное имя — fmt развернул арм в 3-строчный блок);
+реестр 1087 -> 1088 named-арм; run_spec 1438 -> 1441 строк;
+очередь md5 2715dd3a -> c667e7d7 (audit-регенерация —
+tool-managed; occ 3875 -> 3876, mine 3373 -> 3374 — +1
+wire-имя); cp Rust 3262 -> 3263; cp 122.86% -> 122.9%
+(3263/2655); трассы 3922 -> 3923 (+1); DONE 1469 / NS 1364
+инвариантны. Инцидентов НЕТ: quick-гейты чисты с первого
+прогона (check 120 = baseline, clippy 192 = baseline, eq_op
+2 — варнингов НЕ добавилось); харнес 2/2 (3923/3923) с
+первого прогона; dup — проверяется ОТДЕЛЬНО после доков
+(порядок гейтов миссии).
+
+Слайс подведён — ОДИН порт в ячейке; wire-семья zen_settings
+DONE-тир ЗАКРЫТ 15/15; NS-остаток семьи 0 строк.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-168: ZenPGOTraining.sys.mjs
+семья (pgo) — слайс 1 «pgo семья» — ДВЕНАДЦАТЬ DONE-портов
+(accent Q0879 / log Q0876 / trainingPages Q0878 / now Q0887 /
+command Q0895 / page Q0897 / toggleCompactMode Q0898 /
+enterCompactMode Q0899 / leaveCompactMode Q0900 /
+topBrowsingContext Q0910 / boost Q0912 / clearBoost Q0913;
+ядро src/zen/common/pgo_training.rs двенадцать портов (:10/
+:26/:33/:53/:66/:88/:105/:121/:138/:188/:236/:300 — accent
+pub const fn :10); JS 542 строки; DONE-тир семьи 12 — слайс 1
+ЗАКРЫВАЕТ тир 12/12; NS-остаток 27 строк — слой 5).
+Witness-бинов 9 (zen_pgo_training_*: accent / boost /
+clear_boost / command / enter_compact_mode / leave_compact_mode
+/ now / toggle_compact_mode / top_browsing_context) — ЕСТЬ
+контрактная таблица (прецедент b166: реплика пинится против
+бинов). NEW wire-файл wirings/pgo_training.rs; twin-коллизия
+имён портов (log / page / command / top_browsing_context —
+прецедент B121/B172 в pinned_tab_manager.rs:77) — wire
+импортирует полный путь crate::zen::common::pgo_training::*;
+константы BOOST_ACCENTS + ZenBoostsState (реэкспорт
+common/mod.rs:67-69).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

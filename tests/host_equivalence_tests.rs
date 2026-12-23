@@ -992,11 +992,21 @@ fn recorded_traces_all_match() {
     // is the slice-2 remainder — consumed INSIDE the disable/enable
     // ports, NOT separately wired. Every scenario MATCHES the
     // pinned observable.
+    // INTEGRATION-167 slice 2: the zen-settings marketplace family
+    // x1 — the Q0008 _triggerBuildUpdateWithoutRebuild STANDALONE
+    // port (settings/mods_update.rs:9) — the family-DONE-tier
+    // closer (the slice-1 disable/enable cells already ride the
+    // same flag-true + update pair INSIDE the composed ports).
+    // Witness: the INLINE lib-crate pair (settings/tests.rs — TU1
+    // order+literal, TU2 each-once); the generator pins the
+    // replica against that contract (3 pins) and the emitted cell
+    // cross-checks it (1). Every scenario MATCHES the pinned
+    // observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3922,
-        "the recorded slice covers three thousand nine hundred twenty-two scenarios"
+        3923,
+        "the recorded slice covers three thousand nine hundred twenty-three scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1019,7 +1029,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3922; divergence 0; unsupported 0; total 3922"),
+        report.contains("summary: match 3923; divergence 0; unsupported 0; total 3923"),
         "the summary counts: {report}"
     );
     for spec in &specs {

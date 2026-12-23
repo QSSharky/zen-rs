@@ -572,6 +572,7 @@ use wirings::{
     wire_zen_settings_init, wire_zen_settings_init_disable_all,
     wire_zen_settings_init_import_export, wire_zen_settings_mods_list, wire_zen_settings_observe,
     wire_zen_settings_promise, wire_zen_settings_remove_mod,
+    wire_zen_settings_trigger_build_update_without_rebuild,
 };
 
 /// Run ONE spec through the wiring registry (the port field keys
@@ -1579,6 +1580,9 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "zen_settings_init" => wire_zen_settings_init(spec),
         "zen_settings_build_mods_list" => wire_zen_settings_build_mods_list(spec),
         "zen_settings_promise" => wire_zen_settings_promise(spec),
+        "zen_settings_trigger_build_update_without_rebuild" => {
+            wire_zen_settings_trigger_build_update_without_rebuild(spec)
+        }
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

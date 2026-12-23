@@ -41,6 +41,7 @@ use crate::zen::mods::marketplace::{
     export_themes, import_themes, init, init_disable_all, init_import_export, mods_list, observe,
     promise, remove_mod, FileImportEvent, FileImportResolution, ModEntry, ModOption, ModPreference,
 };
+use crate::zen::settings::mods_update::trigger_build_update_without_rebuild;
 use serde_json::Value;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -1348,6 +1349,41 @@ pub(in crate::host::equivalence) fn wire_zen_settings_build_mods_list(spec: &Tra
         {
             let l = legs.clone();
             move |b: &String| l.borrow_mut().push(format!("remove:{}", b))
+        },
+    );
+    let legs = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+// ================================================================
+// the slice-2 remainder (INTEGRATION-167) — the STANDALONE Q0008
+// port: the family-DONE-tier closer. The slice-1 disable/enable
+// cells already ride the SAME pair INSIDE the composed ports
+// (marketplace.rs :37/:49) — this wire records it on its own.
+// ================================================================
+
+/// The Q0008 _triggerBuildUpdateWithoutRebuild wiring — the
+/// flag-true + update pair as a STANDALONE port; the witness
+/// contract (settings/tests.rs): the flag set BEFORE the trigger
+/// (:163 then :164), the literal exactly true, each dispatch
+/// exactly once. Unit result. The leg tokens are the FAMILY
+/// convention (b166: "flag_true" + "update") — the witness log
+/// words are the port-side contract names, NOT the wire tokens.
+pub(in crate::host::equivalence) fn wire_zen_settings_trigger_build_update_without_rebuild(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs = new_legs();
+    trigger_build_update_without_rebuild(
+        {
+            let l = legs.clone();
+            move |value: bool| l.borrow_mut().push(format!("flag_{}", rb(value)))
+        },
+        {
+            let l = legs.clone();
+            move || l.borrow_mut().push("update".to_string())
         },
     );
     let legs = legs.borrow().clone();

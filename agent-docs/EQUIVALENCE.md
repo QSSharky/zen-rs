@@ -8717,6 +8717,38 @@ f_u64 — удалён; type_complexity listener_slot — ToggleSlot
 первого прогона после фиксов; харнес 2/2 (3922/3922) с
 первого прогона.
 
+## Срез 140 (INTEGRATION-167): zen-settings.js,
+слайс 2 «marketplace семья» — ОДИН pub free-function порт
+Q0008 _triggerBuildUpdateWithoutRebuild
+(settings/mods_update.rs:9 — trigger_build_update_without_
+rebuild (:9-15); JS :162-165; 4 строки, easy). ЗАКРЫТИЕ
+DONE-тира семьи 15/15 (слайс 1 — ЧЕТЫРНАДЦАТЬ портов b166;
+Q0008 ехал ВНУТРИ disable/enable :37/:49 — b167 пишет порт
+ОТДЕЛЬНО). 1 ячейка трасс. Witness-контракт — INLINE
+lib-crate пара (settings/tests.rs: TU1 order+literal — флаг
+ПЕРЕД триггером (:163 затем :164), литерал ровно true; TU2
+each_dispatch_once — каждый шов ровно один вызов).
+Генератор пинит реплику против контракта (3 пина — все ok);
+emitted-ячейка кросс-чекает (1; TOTAL 4 проверки).
+Wire-токены ног — семейная конвенция b166 («flag_true» +
+«update»); witness-лог-слова — порт-side имена контракта.
+Кодировка: seam-колбэки, ноги в порядке вызова порта (B223+
+паттерн); facts:{} пустой (b162 call-riding конвенция).
+ДЕТЕРМИНИЗМ-КВИРКОВ НЕТ (порт — две прямые строки, ноль
+веток). Наблюдение (записано, НЕ починено — lib-crate
+заморожен): doc-комментарий mods_update.rs:7 указывает
+«(Q0007)» — устаревший Q-номер (очередь: Q0007 = modsList
+:155). Метрики: трассы 3922 -> 3923 (+1); cp 122.86% ->
+122.9% (rust 3262 -> 3263, +1: wire-имя; хелперы
+переиспользованы); occ 3875 -> 3876; mine 3373 -> 3374;
+реестр 1087 -> 1088 named-арм (+1); run_spec 1438 -> 1441
+строк (+3 — длинное имя арма развернуто fmt в блок); очередь
+md5 2715dd3a -> c667e7d7 (audit-регенерация — tool-managed);
+DONE 1469 / NS 1364 инвариантны. Инцидентов НЕТ —
+quick-гейты чисты с первого прогона (check 120 / clippy 192
+/ eq_op 2 — baseline без дрейфа); харнес 2/2 (3923/3923) с
+первого захода.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -12487,6 +12519,7 @@ f_u64 — удалён; type_complexity listener_slot — ToggleSlot
 | zen_settings_promise_timeout_reached | zen_settings_promise | hand-fixture | match |
 | zen_settings_remove_mod_basic | zen_settings_remove_mod | hand-fixture | match |
 | zen_settings_remove_mod_verbatim_id | zen_settings_remove_mod | hand-fixture | match |
+| zen_settings_trigger_build_update_without_rebuild_basic | zen_settings_trigger_build_update_without_rebuild | hand-fixture | match |
 | zap_dissolve_animated_position_float | zap_dissolve_animated_position | hand-fixture | match |
 | zap_dissolve_animated_position_mid | zap_dissolve_animated_position | hand-fixture | match |
 | zap_dissolve_animated_position_t0 | zap_dissolve_animated_position | hand-fixture | match |
@@ -12642,4 +12675,4 @@ f_u64 — удалён; type_complexity listener_slot — ToggleSlot
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3922; divergence 0; unsupported 0; total 3922
+summary: match 3923; divergence 0; unsupported 0; total 3923
