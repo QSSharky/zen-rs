@@ -75,10 +75,11 @@ use crate::zen::spaces::color_conversions::{
 };
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
 use crate::zen::spaces::gradient_generator::{
-    add_color_to_custom_list, add_custom_color, browser_background_element, cycle_texture,
-    handle_dark_mode_change, on_texture_handler_mouse_down, on_texture_mouse_move,
-    on_texture_mouse_up, on_texture_wrapper_click, on_texture_wrapper_wheel,
-    reset_custom_color_list, should_be_dark_mode, toolbar_background_element, CustomColorListItem,
+    add_color_to_custom_list, add_custom_color, browser_background_element,
+    calculate_initial_position, cycle_texture, get_color_from_position, handle_dark_mode_change,
+    on_texture_handler_mouse_down, on_texture_mouse_move, on_texture_mouse_up,
+    on_texture_wrapper_click, on_texture_wrapper_wheel, reset_custom_color_list,
+    should_be_dark_mode, toolbar_background_element, CustomColorListItem, PickerLightnessState,
     TextureCycleState, TextureMovedState, TexturePointerState, TextureWheelState,
 };
 use crate::zen::spaces::manager_getters;
@@ -5481,6 +5482,82 @@ pub(in crate::host::equivalence) fn wire_toolbar_background_element(spec: &Trace
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(result)),
         compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ---------------------------------------------------------------------------
+// The SPACES family — GRADIENT-GENERATOR geometry slice (INTEGRATION-150):
+// the ZenGradientGenerator.mjs geometry pair — Q2422
+// calculateInitialPosition + Q2423 getColorFromPosition
+// (gradient_generator.rs; JS :738-758 / :759-804). The pair cohesion:
+// the INVERSE geometry over the picker circle — the POSITION mapper over
+// the HARD-CODED 364-rect (padding 0 — the `:739-740` comment: called
+// before the picker is rendered; the literals VERBATIM) with the DONE
+// rgb_to_hsl anchor and the /100 saturation QUIRK (the anchor's s is
+// ALREADY [0, 1] — the dot lands within 1% of the radius); the POSITION
+// inverse over the adjusted rect (padding 30 + dotHalfSize 29 — the
+// input shift) with the -0.2 distance fudge, the STRICT angle wrap
+// (< 0 → +360; exactly +180 stays), the EXPLICIT_* type gates over the
+// DONE hsb_to_rgb / hsl_to_rgb anchors and the #currentLightness member
+// write. The querySelector + getBoundsWithoutFlushing pair is HOST-SIDE
+// (the selector literal resolves to the DOMRect 4-tuple input — the
+// split_view B308 precedent; the left/top elements UNREAD). The DONE
+// legs fire DIRECTLY (NO seam legs); both answers are tuples — the
+// written state FIRST (the object-literal key order x FIRST). ---
+
+/// The Q2422 calculateInitialPosition wiring (:738-758): the initial
+/// dot-position mapper — PURE (the DONE rgb_to_hsl anchor fires
+/// internally; NO seams); the /100 saturation QUIRK rides VERBATIM;
+/// the answer is the (x, y) tuple — x FIRST (the object-literal order).
+pub(in crate::host::equivalence) fn wire_calculate_initial_position(spec: &TraceSpec) -> Verdict {
+    let color: [u8; 3] = serde_json::from_value(spec.call["color"].clone())
+        .expect("the calculate_initial_position traces carry the color operand");
+    let (x, y) = calculate_initial_position(color);
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!({ "x": json_f64(x), "y": json_f64(y) }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2423 getColorFromPosition wiring (:759-804): the position →
+/// colour inverse — the rect rides as the DOMRect 4-tuple input
+/// (HOST-SIDE resolution; the left/top elements UNREAD); the state
+/// carrier rides the manual mapping (NO Deserialize — the
+/// CustomColorListItem precedent); the answer is the (state, colour)
+/// tuple — the written state FIRST. The -0 member collapse rides the
+/// json_f64 lexeme (the -0 witness stays at the bin — GC1).
+pub(in crate::host::equivalence) fn wire_get_color_from_position(spec: &TraceSpec) -> Verdict {
+    let initial_lightness: f64 =
+        serde_json::from_value(spec.call["state_initial"]["current_lightness"].clone())
+            .expect("the get_color_from_position traces carry the state_initial operand");
+    let x: f64 = serde_json::from_value(spec.call["x"].clone())
+        .expect("the get_color_from_position traces carry the x operand");
+    let y: f64 = serde_json::from_value(spec.call["y"].clone())
+        .expect("the get_color_from_position traces carry the y operand");
+    let color_type: Option<String> = serde_json::from_value(spec.call["color_type"].clone())
+        .expect("the get_color_from_position traces carry the color_type operand");
+    let gradient_rect: (f64, f64, f64, f64) =
+        serde_json::from_value(spec.call["gradient_rect"].clone())
+            .expect("the get_color_from_position traces carry the gradient_rect operand");
+    let (next, color) = get_color_from_position(
+        PickerLightnessState {
+            current_lightness: initial_lightness,
+        },
+        x,
+        y,
+        color_type.as_deref(),
+        gradient_rect,
+    );
+    let result = serde_json::json!({
+        "state": { "current_lightness": json_f64(next.current_lightness) },
+        "color": color.map(json_f64),
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
     ]))
 }
 

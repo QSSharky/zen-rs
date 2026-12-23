@@ -1,0 +1,21 @@
+{
+ "scenario": "spaces_calculate_initial_position_r_branch_first",
+ "port": "calculate_initial_position",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:738-758 (Q2422). Cell: CI4 -- the max===r branch FIRST: ((g-b)/d)%6 = -0.502 -> the NEGATIVE hue -30.1 deg.",
+ "facts": {},
+ "call": {
+  "color": [
+   255,
+   0,
+   128
+  ]
+ },
+ "expected": {
+  "result": {
+   "x": 183.57429438455497,
+   "y": 181.08676553352453
+  },
+  "legs": []
+ }
+}

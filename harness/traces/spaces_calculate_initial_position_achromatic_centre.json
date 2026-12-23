@@ -1,0 +1,21 @@
+{
+ "scenario": "spaces_calculate_initial_position_achromatic_centre",
+ "port": "calculate_initial_position",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:738-758 (Q2422). Cell: CI2 -- achromatic: s 0 -> the dot EXACTLY at the centre (182, 182).",
+ "facts": {},
+ "call": {
+  "color": [
+   128,
+   128,
+   128
+  ]
+ },
+ "expected": {
+  "result": {
+   "x": 182,
+   "y": 182
+  },
+  "legs": []
+ }
+}

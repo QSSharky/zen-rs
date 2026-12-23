@@ -1,0 +1,21 @@
+{
+ "scenario": "spaces_calculate_initial_position_red_exact",
+ "port": "calculate_initial_position",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:738-758 (Q2422). Cell: CI1 -- hue 0, s 1: the EXACT special-angle pins (cos(0) = 1 / sin(0) = 0); the /100 quirk lands the dot 1.82 px from the centre.",
+ "facts": {},
+ "call": {
+  "color": [
+   255,
+   0,
+   0
+  ]
+ },
+ "expected": {
+  "result": {
+   "x": 183.82,
+   "y": 182
+  },
+  "legs": []
+ }
+}

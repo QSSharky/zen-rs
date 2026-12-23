@@ -1,0 +1,34 @@
+{
+ "scenario": "spaces_get_color_from_position_no_wrap_at_180",
+ "port": "get_color_from_position",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:759-804 (Q2423). Cell: GC9 -- the angle EXACTLY 180 (dy = +0, dx < 0): atan2(+0, -40) = +PI -> 180 is NOT < 0 -> NO wrap (the strict-< witness).",
+ "facts": {},
+ "call": {
+  "state_initial": {
+   "current_lightness": 50
+  },
+  "x": 11,
+  "y": 51,
+  "color_type": null,
+  "gradient_rect": [
+   0,
+   0,
+   100,
+   100
+  ]
+ },
+ "expected": {
+  "result": {
+   "state": {
+    "current_lightness": 61
+   },
+   "color": [
+    60,
+    251,
+    251
+   ]
+  },
+  "legs": []
+ }
+}

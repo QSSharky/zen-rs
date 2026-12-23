@@ -7428,6 +7428,94 @@ elements ЗАКРЫТ (2/2 witness-бина, 16
 witness-бинов (geometry 2, accent 1,
 workspace-gradient 2); дальше — слайс 5
 geometry.
+
+## Срез 123 (INTEGRATION-150): ZenGradientGenerator.mjs,
+слайс 5 «geometry» (ДВА порта —
+calculateInitialPosition (Q2422),
+getColorFromPosition (Q2423) — ОДИН
+файл: gradient_generator.rs; JS :738-758 /
+:759-804). В семье 88 DONE-строк
+(цветовое ядро — заведено ранее);
+geometry — 2 из 18 witness-бинов
+(18 тестов: 8 + 10).
+
+Форма ног слайса: ОБРАТНАЯ ГЕОМЕТРИЯ
+пикера — CIP кладёт точку по HARD-CODED
+прямоугольнику 364 (padding 0 —
+комментарий :739-740: вызов ДО рендера
+пикера; литералы VERBATIM) поверх
+DONE-якоря rgb_to_hsl (Q2420 — тройка
+(h*60, s, l), элемент LIGHTNESS НЕ
+ЧИТАЕТСЯ — пин CI7) с radians-переводом
+и QUIRK /100 насыщения (s якоря уже в
+[0, 1] — комментарий :751 «Convert to
+[0, 1]» несовпадает с выражением —
+точка ложится в пределах 1% радиуса —
+пины CI1/CI2). GCFP — обратная задача:
+скорректированный прямоугольник
+(padding 30 + dotHalfSize 29 — сдвиг
+входа), фолши -0.2 расстояния, СТРОГОЕ
+заворачивание угла (< 0 → +360;
+ровно +180 остаётся), type-гейты
+EXPLICIT_* поверх DONE-якорей hsb_to_rgb /
+hsl_to_rgb, запись члена
+#currentLightness и зажим js_min/js_max.
+Пара querySelector +
+getBoundsWithoutFlushing HOST-SIDE
+(литерал селектора резолвится во вход
+DOMRect-четвёрки — прецедент split_view
+B308; left/top НЕ ЧИТАЮТСЯ). DONE-ноги
+бьют ПРЯМО (швы-ног НЕТ); ответы —
+кортежи: записанное состояние ПЕРВЫМ.
+
+HOST-SIDE (no port trace): резолв
+прямоугольника пикера (селектор +
+getBoundsWithoutFlushing → 4-tuple).
+ДИВЕРГЕНЦИЙ в слайсе НЕТ — обе ноги
+портированы VERBATIM.
+
+Двойной пин: python-реплика
+(18/18 witness-пинов — реплика пинится
+на witness-граунд: special-углы точные
+(cos(0) = 1, sin(0) = 0), ахроматический
+центр, негативная hue-ветка,
+коллапс -0-члена, строгий заворот на 180,
+инвариантность прямоугольника, ДВА
+домена округления) × НЕЗАВИСИМЫЙ пин
+по witness-таблице проб — 16 ячеек;
+лексемы результата — INTEGER (зеркало
+json_f64: целые f64 → INTEGER-лексема;
+коллапс -0 в 0 — witness -0 остаётся в
+бине); NaN-ячейка GC5 — WITNESS-ONLY
+(NaN/Inf непредставимы в формате трасс).
+
+Числа батча: трейсы 3207 → 3223 (+16);
+аудит-очередь md5 2ab4821d → c139694c;
+очередь +2 строки чистым приростом
+(ДВА wire-имени; хелперы ВСЕ домашние:
+json_f64, compare_result, compare_legs,
+merge_details, verdict; numstat
+189/187 — основной вклад сдвиги
+нумерации: правки use-блоков легли в
+верх файлов); метки очереди не
+сдвинуты: DONE 1469, NOT_STARTED 1364;
+run_spec 1246 → 1248 (ДВА dispatch-
+арма); Inventory Rust 3035 → 3037
+(уникальный прирост +2); cp —
+114.31% → 114.39% (3037/2655).
+Целевой харнес — 3223/3223 (2/2
+харнес-теста). Прогон полный — 11970
+match / 0 fail; дельта пула бинов
+(1432) к b149 НУЛЕВАЯ — 16 новых
+файлов суть СЦЕНАРИИ: данные, а НЕ
+новые тест-функции.
+
+Слайс подведён: ДВА порта в ячейках;
+geometry ЗАКРЫТ (2/2 witness-бина, 18
+тестов). Семья ПРОДОЛЖАЕТ: на диске
+остаются 3 witness-бина (accent 1,
+workspace-gradient 2); дальше —
+слайс 6 workspace-gradient.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9565,6 +9653,14 @@ geometry.
 | spaces_browser_background_element_max_handle | browser_background_element | hand-fixture | match |
 | spaces_browser_background_element_side_effect_value | browser_background_element | hand-fixture | match |
 | spaces_browser_background_element_zero_handle | browser_background_element | hand-fixture | match |
+| spaces_calculate_initial_position_achromatic_centre | calculate_initial_position | hand-fixture | match |
+| spaces_calculate_initial_position_blue_branch | calculate_initial_position | hand-fixture | match |
+| spaces_calculate_initial_position_green_branch | calculate_initial_position | hand-fixture | match |
+| spaces_calculate_initial_position_green_mixed | calculate_initial_position | hand-fixture | match |
+| spaces_calculate_initial_position_lightness_unread | calculate_initial_position | hand-fixture | match |
+| spaces_calculate_initial_position_r_branch_first | calculate_initial_position | hand-fixture | match |
+| spaces_calculate_initial_position_red_exact | calculate_initial_position | hand-fixture | match |
+| spaces_calculate_initial_position_white_centre | calculate_initial_position | hand-fixture | match |
 | spaces_color_harmonies_table | color_harmonies | hand-fixture | match |
 | spaces_color_to_rgb_css_falsy | color_to_rgb | hand-fixture | match |
 | spaces_color_to_rgb_css_hit | color_to_rgb | hand-fixture | match |
@@ -9591,6 +9687,14 @@ geometry.
 | spaces_editing_workspace_id_empty | editing_workspace_id | hand-fixture | match |
 | spaces_editing_workspace_id_null | editing_workspace_id | oracle | match |
 | spaces_editing_workspace_id_uuid | editing_workspace_id | hand-fixture | match |
+| spaces_get_color_from_position_angle_wrap_negative | get_color_from_position | hand-fixture | match |
+| spaces_get_color_from_position_blackwhite_member_written | get_color_from_position | hand-fixture | match |
+| spaces_get_color_from_position_center_negative_distance | get_color_from_position | hand-fixture | match |
+| spaces_get_color_from_position_explicit_lightness_keeps_member | get_color_from_position | hand-fixture | match |
+| spaces_get_color_from_position_hsb_member_kept_73 | get_color_from_position | hand-fixture | match |
+| spaces_get_color_from_position_no_wrap_at_180 | get_color_from_position | hand-fixture | match |
+| spaces_get_color_from_position_rect_left_top_unread | get_color_from_position | hand-fixture | match |
+| spaces_get_color_from_position_white_boundary | get_color_from_position | hand-fixture | match |
 | spaces_handle_dark_mode_change_two_leg_order | handle_dark_mode_change | hand-fixture | match |
 | spaces_handle_panel_close_defaults | handle_panel_close | oracle | match |
 | spaces_handle_panel_close_empty_field | handle_panel_close | oracle | match |
@@ -10638,4 +10742,4 @@ geometry.
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3207; divergence 0; unsupported 0; total 3207
+summary: match 3223; divergence 0; unsupported 0; total 3223

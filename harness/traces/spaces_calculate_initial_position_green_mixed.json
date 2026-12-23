@@ -1,0 +1,21 @@
+{
+ "scenario": "spaces_calculate_initial_position_green_mixed",
+ "port": "calculate_initial_position",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:738-758 (Q2422). Cell: CI6 -- the max===g branch with a mixed b: hue 150.1.",
+ "facts": {},
+ "call": {
+  "color": [
+   0,
+   255,
+   128
+  ]
+ },
+ "expected": {
+  "result": {
+   "x": 180.42196856014326,
+   "y": 182.90676169682206
+  },
+  "legs": []
+ }
+}

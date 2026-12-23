@@ -792,11 +792,18 @@ fn recorded_traces_all_match() {
     // forwarding (the B201 shape): the handle rides UNCHANGED, the
     // lazy read fires EXACTLY once. Every scenario MATCHES the pinned
     // observable.
+    // INTEGRATION-150: the geometry slice 5 x16 oracle legs — the
+    // ZenGradientGenerator.mjs geometry pair (calculateInitialPosition
+    // + getColorFromPosition) — the INVERSE picker geometry: the
+    // hard-coded 364-rect placement with the /100 saturation QUIRK
+    // and the adjusted-rect inverse with the -0.2 fudge, the strict
+    // angle wrap and the EXPLICIT_* type gates over the DONE anchors.
+    // Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3207,
-        "the recorded slice covers three thousand two hundred seven scenarios"
+        3223,
+        "the recorded slice covers three thousand two hundred twenty-three scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -819,7 +826,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3207; divergence 0; unsupported 0; total 3207"),
+        report.contains("summary: match 3223; divergence 0; unsupported 0; total 3223"),
         "the summary counts: {report}"
     );
     for spec in &specs {

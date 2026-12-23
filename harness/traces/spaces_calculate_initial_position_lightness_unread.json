@@ -1,0 +1,21 @@
+{
+ "scenario": "spaces_calculate_initial_position_lightness_unread",
+ "port": "calculate_initial_position",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:738-758 (Q2422). Cell: CI7 -- the lightness element UNREAD: [128,0,0] answers BIT-IDENTICAL to [255,0,0].",
+ "facts": {},
+ "call": {
+  "color": [
+   128,
+   0,
+   0
+  ]
+ },
+ "expected": {
+  "result": {
+   "x": 183.82,
+   "y": 182
+  },
+  "legs": []
+ }
+}

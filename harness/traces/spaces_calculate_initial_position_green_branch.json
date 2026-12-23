@@ -1,0 +1,21 @@
+{
+ "scenario": "spaces_calculate_initial_position_green_branch",
+ "port": "calculate_initial_position",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:738-758 (Q2422). Cell: CI3 -- the max===g branch: hue 120 -> the left-upper quadrant (the libm tolerance domain).",
+ "facts": {},
+ "call": {
+  "color": [
+   0,
+   255,
+   0
+  ]
+ },
+ "expected": {
+  "result": {
+   "x": 181.09,
+   "y": 183.57616623488767
+  },
+  "legs": []
+ }
+}
