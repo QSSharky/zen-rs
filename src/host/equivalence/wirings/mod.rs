@@ -24,6 +24,7 @@ mod library_sections;
 mod media_controller;
 mod migration_utils;
 mod parent_ops;
+mod pgo_training;
 mod pinned_tab_manager;
 mod routing;
 mod search;
@@ -290,6 +291,13 @@ pub(super) use migration_utils::{
 };
 pub(super) use parent_ops::{
     wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,
+};
+pub(super) use pgo_training::{
+    wire_pgo_training_accent, wire_pgo_training_boost, wire_pgo_training_clear_boost,
+    wire_pgo_training_command, wire_pgo_training_enter_compact_mode,
+    wire_pgo_training_leave_compact_mode, wire_pgo_training_log, wire_pgo_training_now,
+    wire_pgo_training_page, wire_pgo_training_toggle_compact_mode,
+    wire_pgo_training_top_browsing_context, wire_pgo_training_training_pages,
 };
 pub(super) use pinned_tab_manager::{
     wire_pinned_tab_manager_add_pinned_tab_listener, wire_pinned_tab_manager_drag_indicator,

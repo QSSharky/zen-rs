@@ -1,0 +1,16 @@
+{
+    "scenario": "pgo_training_now_edge_zero",
+    "port": "pgo_training_now",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:291 (Q0887 -- now). Rust port src/zen/common/pgo_training.rs now (:53). Cell: pgo_training_now_edge_zero -- the zero clock value passes as-is (no falsy quirk). Witness: zen_pgo_training_now_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "value": 0.0
+    },
+    "expected": {
+        "result": 0,
+        "legs": [
+            "performance_now"
+        ]
+    }
+}

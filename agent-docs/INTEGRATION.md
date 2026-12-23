@@ -11574,26 +11574,99 @@ wire-имя); cp Rust 3262 -> 3263; cp 122.86% -> 122.9%
 Слайс подведён — ОДИН порт в ячейке; wire-семья zen_settings
 DONE-тир ЗАКРЫТ 15/15; NS-остаток семьи 0 строк.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-168: ZenPGOTraining.sys.mjs
-семья (pgo) — слайс 1 «pgo семья» — ДВЕНАДЦАТЬ DONE-портов
-(accent Q0879 / log Q0876 / trainingPages Q0878 / now Q0887 /
-command Q0895 / page Q0897 / toggleCompactMode Q0898 /
-enterCompactMode Q0899 / leaveCompactMode Q0900 /
-topBrowsingContext Q0910 / boost Q0912 / clearBoost Q0913;
-ядро src/zen/common/pgo_training.rs двенадцать портов (:10/
-:26/:33/:53/:66/:88/:105/:121/:138/:188/:236/:300 — accent
-pub const fn :10); JS 542 строки; DONE-тир семьи 12 — слайс 1
-ЗАКРЫВАЕТ тир 12/12; NS-остаток 27 строк — слой 5).
-Witness-бинов 9 (zen_pgo_training_*: accent / boost /
-clear_boost / command / enter_compact_mode / leave_compact_mode
-/ now / toggle_compact_mode / top_browsing_context) — ЕСТЬ
-контрактная таблица (прецедент b166: реплика пинится против
-бинов). NEW wire-файл wirings/pgo_training.rs; twin-коллизия
-имён портов (log / page / command / top_browsing_context —
-прецедент B121/B172 в pinned_tab_manager.rs:77) — wire
-импортирует полный путь crate::zen::common::pgo_training::*;
-константы BOOST_ACCENTS + ZenBoostsState (реэкспорт
-common/mod.rs:67-69).
+(батч INTEGRATION-168; семья ZenPGOTraining.sys.mjs (pgo) —
+слайс 1 от 2026-12-24): слайс 1 «pgo семья» — ДВЕНАДЦАТЬ pub
+free-function портов (log Q0876 / trainingPages Q0878 / accent
+Q0879 / now Q0887 / command Q0895 / page Q0897 /
+toggleCompactMode Q0898 / enterCompactMode Q0899 /
+leaveCompactMode Q0900 / topBrowsingContext Q0910 / boost Q0912 /
+clearBoost Q0913; ядро src/zen/common/pgo_training.rs —
+:26/:300/:10/:53/:66/:33/:88/:105/:121/:138/:236/:188; JS 542
+строки). DONE-тир семьи 12 — СЛАЙС 1 ЗАКРЫВАЕТ тир 12/12;
+NS-остаток 27 строк — слой 5 (НЕ тронут).
+
+Witness-контракт — ОДИННАДЦАТЬ port-phase бинов (9
+zen_pgo_training_*_tests.rs: accent / boost / clear_boost /
+command / enter_compact_mode / leave_compact_mode / now /
+toggle_compact_mode / top_browsing_context +
+zen_common_log_tests.rs + zen_common_training_pages_tests.rs —
+они И ЕСТЬ контрактная таблица; у page-порта БИНА НЕТ —
+порт-тело + JS-цитата Q0897 несут его контракт). Генератор
+пинит реплику против бинов (37 пинов — все ok); emitted-ячейки
+кросс-чекают (31 — результат + порядок ног; TOTAL 68 проверок).
+
+Квирки: (1) boost — transient-значения CLEARED делегацией :514
+ПЕРЕД финальным settle — финальное состояние всегда cleared
+(проба B6 — ЗАПИСАНО, НЕ починено; written-state return несёт
+transient — прецедент B361 step); (2) training_pages — T11
+trim-дивергенция (JS trim срезает FEFF, НЕ срезает NEL; Rust
+.trim() — наоборот; ЗАПИСАНО в бине, НЕ трассировано — ASCII-
+формат трасс); (3) page — ветка негативного индекса (idx < 0
+-> None; согласие с JS undefined — страницы [-1]); (4) устаревший
+Q-номер в doc-комментарии — НЕ обнаружен (ядро b168 чистое).
+
+Wire — NEW семейный файл wirings/pgo_training.rs (531 строка
+после fmt: 12 wire-функций + 15 хелперов; twin-имена
+log/page/command — полный путь crate::zen::common, прецедент
+B121/B172 в pinned_tab_manager.rs:77; BOOST_ACCENTS +
+ZenBoostsState — константы/структура ядра, wire НЕ дублирует
+BOOST_ACCENTS — порт-влада). Конвенции ног: имена швов
+colon-joined (dump / performance_now / top_chain /
+get_element_by_id:{id} / do_command:{handle} /
+event:{topic} / toggle / settle:{ms} — VERBATIM 6);
+final-state токен final:{data}:{rotation}:{inverted}
+(прецедент library.rs keeping_final — guard-кейсы пишут
+НЕТРОНУТЫЙ mirror, B1/C1); state-JSON ключи — RUST-имена полей
+(ZenBoostsState без serde — json! вручную, прецедент
+boosts_editor SetDotPosWritten); log RESULT — dumped-шаблон;
+now — json_f64-нормализация (0.0 ячейка несёт 0).
+12 dispatch-арм; реестр 1088 -> 1100 named-арм; run_spec 1441
+-> 1453 строк; очередь md5 c667e7d7 -> 5313e400 (audit-
+регенерация — tool-managed; occ 3876 -> 3903, mine 3374 ->
+3392 — +18 wire/уникальных имён); cp Rust 3263 -> 3281; cp
+122.9% -> 123.6% (3281/2655); трассы 3923 -> 3954 (+31);
+DONE 1469 / NS 1364 инвариантны; остаток 1217 инвариантен.
+
+Инциденты: (1) пин PG2 поймал реальную грань page-порта — при
+len=1 негативный индекс (-1 % 1 = 0 -> pages[0]; Rust и JS
+согласны — НЕ None); ячейка исправлена, порт НЕ тронут (lib
+frozen); (2) borrow-ошибка log-wire (E0597/E0382 — замыкание
+move-забирает RefCell dumped) — структурный фикс Rc-clone +
+локальный clone ДО verdict (НЕ #[allow], НЕ варнинг-подавление);
+(3) эм-тире (U+2014) в note-текстах ячеек — ASCII-нормализация
+в генераторе (трейсы PURE ASCII — гард сработал на первом
+прогоне). Quick-гейты чисты: check 120 = baseline, clippy 192
+= baseline, eq_op 2 — варнингов НЕ добавилось; харнес 2/2
+(3954/3954) — первый заход, без повторных;
+dup — отдельный вызов после доков (порядок гейтов миссии).
+
+Слайс подведён — ДВЕНАДЦАТЬ портов в 31 ячейке; wire-семья
+pgo_training DONE-тир ЗАКРЫТ 12/12; NS-остаток семьи 27 строк
+— слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-169: ZenLittleWindow.sys.mjs +
+ZenLittleWindowChrome.mjs семья (little_window) — слайс 1
+«little_window семья» — ДЕСЯТЬ DONE-портов ядра
+src/zen/little_window/chrome.rs (windowSize Q1771 / stored
+Q1772 / rememberWindowSize Q1773 / positionAtCenter Q1776 /
+baseWindow Q1783 / failureText Q1789 / isUrlbarOnly Q1793 /
+userContextId Q1794 / onViewClose Q1800 / shortenSpaceName
+Q1817; chrome.rs :89/:117/:150/:337/:181/:232/:9/:201/:15/
+:276). JS 1205 строк (sys 331 + Chrome 874). DONE-тир семьи —
+12 строк очереди: ДВЕ clamp-строки (Q1770 sys :27 / Q1812
+Chrome :597) указывают на ТОТ ЖЕ физический порт boosts
+selector_ops.rs:62 (Q0598 — уже wired в семье selector_ops;
+записано, НЕ переподключать); NS-остаток семьи 43 строки — слой 5.
+Witness-бинов 10 (zen_little_window_*: base_window /
+failure_text / is_urlbar_only / on_view_close /
+position_at_center / remember_window_size / shorten_space_name /
+stored / user_context_id / window_size) — ЕСТЬ контрактная
+таблица (прецедент b166/b168: реплика пинится против бинов).
+NEW wire-файл wirings/little_window.rs; порт-имена с семейным
+префиксом little_window_* (twin-коллизий НЕТ — прецедент
+welcome_lock_window_size живёт своим именем); wire импортирует
+полный путь crate::zen::little_window::chrome::*; struct-
+методы lib.rs (LittleWindow) — слой 5 (NS), НЕ слайс.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

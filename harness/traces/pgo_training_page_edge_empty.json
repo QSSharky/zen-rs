@@ -1,0 +1,15 @@
+{
+    "scenario": "pgo_training_page_edge_empty",
+    "port": "pgo_training_page",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:369 (Q0897 -- page). Rust port src/zen/common/pgo_training.rs page (:33). Cell: pgo_training_page_edge_empty -- the empty pages list -> None (the port guard). Witness: the port body + the JS citation (no witness bin).",
+    "facts": {},
+    "call": {
+        "pages": [],
+        "i": 0
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

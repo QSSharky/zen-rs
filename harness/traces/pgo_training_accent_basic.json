@@ -1,0 +1,17 @@
+{
+    "scenario": "pgo_training_accent_basic",
+    "port": "pgo_training_accent",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:63 (Q0879 -- accent). Rust port src/zen/common/pgo_training.rs accent (:10). Cell: pgo_training_accent_basic -- the nscolor pack - BOOST_ACCENTS[0] (the dirty-state literal). Witness: zen_pgo_training_accent_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "r": 80,
+        "g": 120,
+        "b": 200,
+        "contrast": 200
+    },
+    "expected": {
+        "result": 3368581200,
+        "legs": []
+    }
+}

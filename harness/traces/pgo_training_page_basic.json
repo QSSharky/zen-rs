@@ -1,0 +1,18 @@
+{
+    "scenario": "pgo_training_page_basic",
+    "port": "pgo_training_page",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:369 (Q0897 -- page). Rust port src/zen/common/pgo_training.rs page (:33). Cell: pgo_training_page_basic -- the direct index pages[i % len]. Witness: the port body + the JS citation (no witness bin).",
+    "facts": {},
+    "call": {
+        "pages": [
+            "https://a.example",
+            "https://b.example"
+        ],
+        "i": 1
+    },
+    "expected": {
+        "result": "https://b.example",
+        "legs": []
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "scenario": "pgo_training_accent_edge_shift",
+    "port": "pgo_training_accent",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:63 (Q0879 -- accent). Rust port src/zen/common/pgo_training.rs accent (:10). Cell: pgo_training_accent_edge_shift -- the shift edge: contrast 0x100 << 24 discards (JS ToInt32). Witness: zen_pgo_training_accent_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "contrast": 256
+    },
+    "expected": {
+        "result": 0,
+        "legs": []
+    }
+}

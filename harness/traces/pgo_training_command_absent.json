@@ -1,0 +1,17 @@
+{
+    "scenario": "pgo_training_command_absent",
+    "port": "pgo_training_command",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:348 (Q0895 -- command). Rust port src/zen/common/pgo_training.rs command (:66). Cell: pgo_training_command_absent -- the NULL element (the ?. leg) SKIPS doCommand entirely (P2). Witness: zen_pgo_training_command_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "id": "missing-id",
+        "element": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_element_by_id:missing-id"
+        ]
+    }
+}

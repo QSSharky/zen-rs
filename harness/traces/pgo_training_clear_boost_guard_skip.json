@@ -1,0 +1,21 @@
+{
+    "scenario": "pgo_training_clear_boost_guard_skip",
+    "port": "pgo_training_clear_boost",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:518 (Q0913 -- clearBoost). Rust port src/zen/common/pgo_training.rs clear_boost (:188). Cell: pgo_training_clear_boost_guard_skip -- the guard skips ALL THREE writes - the dirty mirror UNTOUCHED (C1). Witness: zen_pgo_training_clear_boost_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "has_browsing_context": false,
+        "state": {
+            "zen_boosts_data": 3368581200,
+            "zen_boosts_complementary_rotation": 259,
+            "is_zen_boosts_inverted": true
+        }
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "final:3368581200:259:true"
+        ]
+    }
+}

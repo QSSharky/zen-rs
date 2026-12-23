@@ -8749,6 +8749,61 @@ quick-гейты чисты с первого прогона (check 120 / clippy
 / eq_op 2 — baseline без дрейфа); харнес 2/2 (3923/3923) с
 первого захода.
 
+## Срез 141 (INTEGRATION-168): ZenPGOTraining.sys.mjs,
+семья (pgo) — СЛАЙС 1 «pgo семья» — ДВЕНАДЦАТЬ pub
+free-function портов (log Q0876 / trainingPages Q0878 / accent
+Q0879 / now Q0887 / command Q0895 / page Q0897 /
+toggleCompactMode Q0898 / enterCompactMode Q0899 /
+leaveCompactMode Q0900 / topBrowsingContext Q0910 / boost Q0912 /
+clearBoost Q0913; ядро src/zen/common/pgo_training.rs —
+:26/:300/:10/:53/:66/:33/:88/:105/:121/:138/:236/:188; JS 542
+строки; DONE-тир семьи 12 — СЛАЙС 1 ЗАКРЫВАЕТ тир 12/12). 31
+ячейка трасс. Witness-контракт — ОДИННАДЦАТЬ port-phase бинов
+(9 zen_pgo_training_*_tests.rs + zen_common_log_tests.rs +
+zen_common_training_pages_tests.rs — они И ЕСТЬ контрактная
+таблица; у page-порта БИНА НЕТ — порт-тело + JS-цитата).
+Генератор пинит реплику против бинов (37 пинов); emitted-ячейки
+кросс-чекают (31 — результат + порядок ног; TOTAL 68 проверок).
+Конвенции ног: имена швов (dump / performance_now / top_chain /
+get_element_by_id:{id} / do_command:{handle} / event:{topic} /
+toggle / settle:{ms} — VERBATIM 6 на :513/:515); boost/clear
+MIRROR-наблюдаемые — final-state токен final:{data}:
+{rotation}:{inverted} (прецедент library.rs keeping_final;
+guard-кейсы пишут НЕТРОНУТЫЙ mirror — B1/C1). boost/clear
+RESULT — written-state return (прецедент B361 step;
+transient-значения CLEARED делегацией :514 ПЕРЕД финальным
+settle — проба B6, ЗАПИСАНО, НЕ починено). Ключи state-JSON —
+имена RUST-полей структуры (ZenBoostsState без serde — json!
+сборка вручную, прецедент boosts_editor SetDotPosWritten). log
+RESULT — dumped-шаблон (префикс + сообщение + завершающий
+newline). now — json_f64-нормализация (целые лексемы INTEGER-
+формой; ячейка 0.0 несёт 0). accent — u32-честность (packed
+nscolor превышает i32::MAX — C7). page — ветка негативного
+индекса (idx < 0 -> None; согласие с JS undefined).
+training_pages — квирк T11 trim-дивергенции (FEFF/NEL —
+ЗАПИСАН в бине, НЕ трассирован — ASCII-формат трасс).
+Метрики: трассы 3922 -> 3923 было b167; теперь 3923 -> 3954
+(+31); cp 122.9% -> 123.6% (rust 3263 -> 3281, +18 уникальных
+имён: 12 wire + 6 хелперов — f_u32 / f_u32_raw / f_i32_at /
+state_from_call / state_value / final_leg; cp дедупит 9
+совпадающих имён хелперов; occ 3876 -> 3903 (+27); mine 3374 ->
+3392 (+18); реестр 1088 -> 1100 named-арм (+12); run_spec 1441
+-> 1453 строк (+12); очередь md5 c667e7d7 -> 5313e400
+(audit-регенерация — tool-managed, x2 стабилен); DONE 1469 /
+NS 1364 инвариантны; остаток 1217 инвариантен. NEW wire-файл
+wirings/pgo_training.rs — 531 строка (12 wire-функций + 15
+хелперов; twin-имена log/page/command — полный путь
+crate::zen::common, прецедент B121/B172). Инциденты: (1) пин
+PG2 поймал реальную грань — при len=1 негативный индекс
+(-1 % 1 = 0 -> pages[0]; Rust и JS согласны); ячейка
+исправлена, порт НЕ тронут (lib frozen); (2) borrow-ошибка
+log-wire (E0597/E0382 — замыкание move-забирает RefCell) —
+структурный фикс Rc-clone + локальный clone (НЕ #[allow]);
+(3) эм-тире в note-текстах — ASCII-нормализация в генераторе
+(трассы pure ASCII). Quick-гейты чисты: check 120 / clippy 192
+/ eq_op 2 — baseline без дрейфа; харнес 2/2 (3954/3954) —
+первый заход, без повторных запусков.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -10238,6 +10293,37 @@ quick-гейты чисты с первого прогона (check 120 / clippy
 | parent_ops_set_zap_bar_visible_show_noop | parent_ops_set_zap_bar_visible | hand-fixture | match |
 | parent_ops_set_zap_bar_visible_show_null_browser | parent_ops_set_zap_bar_visible | hand-fixture | match |
 | parent_ops_set_zap_bar_visible_show_parent_present | parent_ops_set_zap_bar_visible | hand-fixture | match |
+| pgo_training_accent_basic | pgo_training_accent | hand-fixture | match |
+| pgo_training_accent_boost_accents | pgo_training_accent | hand-fixture | match |
+| pgo_training_accent_edge_shift | pgo_training_accent | hand-fixture | match |
+| pgo_training_boost_formula | pgo_training_boost | hand-fixture | match |
+| pgo_training_boost_guard_skip | pgo_training_boost | hand-fixture | match |
+| pgo_training_boost_one | pgo_training_boost | hand-fixture | match |
+| pgo_training_boost_wrap | pgo_training_boost | hand-fixture | match |
+| pgo_training_boost_zero | pgo_training_boost | hand-fixture | match |
+| pgo_training_clear_boost_guard_pass | pgo_training_clear_boost | hand-fixture | match |
+| pgo_training_clear_boost_guard_skip | pgo_training_clear_boost | hand-fixture | match |
+| pgo_training_command_absent | pgo_training_command | hand-fixture | match |
+| pgo_training_command_present | pgo_training_command | hand-fixture | match |
+| pgo_training_enter_compact_mode_preference_false | pgo_training_enter_compact_mode | hand-fixture | match |
+| pgo_training_enter_compact_mode_preference_true | pgo_training_enter_compact_mode | hand-fixture | match |
+| pgo_training_leave_compact_mode_preference_off | pgo_training_leave_compact_mode | hand-fixture | match |
+| pgo_training_leave_compact_mode_preference_on | pgo_training_leave_compact_mode | hand-fixture | match |
+| pgo_training_log_basic | pgo_training_log | hand-fixture | match |
+| pgo_training_log_edge_empty | pgo_training_log | hand-fixture | match |
+| pgo_training_now_basic | pgo_training_now | hand-fixture | match |
+| pgo_training_now_edge_zero | pgo_training_now | hand-fixture | match |
+| pgo_training_page_basic | pgo_training_page | hand-fixture | match |
+| pgo_training_page_edge_empty | pgo_training_page | hand-fixture | match |
+| pgo_training_page_negative | pgo_training_page | hand-fixture | match |
+| pgo_training_page_wrap | pgo_training_page | hand-fixture | match |
+| pgo_training_toggle_compact_mode_basic | pgo_training_toggle_compact_mode | hand-fixture | match |
+| pgo_training_top_browsing_context_none | pgo_training_top_browsing_context | hand-fixture | match |
+| pgo_training_top_browsing_context_some | pgo_training_top_browsing_context | hand-fixture | match |
+| pgo_training_training_pages_basic | pgo_training_training_pages | hand-fixture | match |
+| pgo_training_training_pages_edge_empty_segments | pgo_training_training_pages | hand-fixture | match |
+| pgo_training_training_pages_trim | pgo_training_training_pages | hand-fixture | match |
+| pgo_training_training_pages_zero_truthy | pgo_training_training_pages | hand-fixture | match |
 | pinned_tab_manager_add_pinned_tab_listener_empty_handler_kept | pinned_tab_manager_add_pinned_tab_listener | hand-fixture | match |
 | pinned_tab_manager_add_pinned_tab_listener_first_push | pinned_tab_manager_add_pinned_tab_listener | hand-fixture | match |
 | pinned_tab_manager_add_pinned_tab_listener_order_duplicates | pinned_tab_manager_add_pinned_tab_listener | hand-fixture | match |
@@ -12675,4 +12761,4 @@ quick-гейты чисты с первого прогона (check 120 / clippy
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3923; divergence 0; unsupported 0; total 3923
+summary: match 3954; divergence 0; unsupported 0; total 3954

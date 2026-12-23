@@ -1,0 +1,18 @@
+{
+    "scenario": "pgo_training_command_present",
+    "port": "pgo_training_command",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:348 (Q0895 -- command). Rust port src/zen/common/pgo_training.rs command (:66). Cell: pgo_training_command_present -- the present element - the doCommand leg runs with the handle (P2). Witness: zen_pgo_training_command_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "id": "cmd_closeWindow",
+        "element": 42
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_element_by_id:cmd_closeWindow",
+            "do_command:42"
+        ]
+    }
+}

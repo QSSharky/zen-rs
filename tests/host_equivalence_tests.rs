@@ -1002,11 +1002,26 @@ fn recorded_traces_all_match() {
     // replica against that contract (3 pins) and the emitted cell
     // cross-checks it (1). Every scenario MATCHES the pinned
     // observable.
+    // INTEGRATION-168 slice 1: the ZenPGOTraining.sys.mjs family
+    // (pgo) x31 — the TWELVE pub free-function ports (log Q0876 +
+    // trainingPages Q0878 + accent Q0879 + now Q0887 + command
+    // Q0895 + page Q0897 + toggleCompactMode Q0898 +
+    // enterCompactMode Q0899 + leaveCompactMode Q0900 +
+    // topBrowsingContext Q0910 + boost Q0912 + clearBoost Q0913)
+    // — the family DONE-tier CLOSER (the 27 NS rows stay layer 5,
+    // UNTOUCHED). Witness: the ELEVEN port-phase bins (the 9
+    // zen_pgo_training_*_tests.rs + zen_common_log_tests.rs +
+    // zen_common_training_pages_tests.rs — they ARE the contract
+    // table; the page port has NO bin — the port body + the JS
+    // citation carry its contract); the generator pins the replica
+    // against the bins (37 pins) and the emitted cells cross-check
+    // it (31 — the observables: result + leg order). Every
+    // scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3923,
-        "the recorded slice covers three thousand nine hundred twenty-three scenarios"
+        3954,
+        "the recorded slice covers three thousand nine hundred fifty-four scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1029,7 +1044,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3923; divergence 0; unsupported 0; total 3923"),
+        report.contains("summary: match 3954; divergence 0; unsupported 0; total 3954"),
         "the summary counts: {report}"
     );
     for spec in &specs {

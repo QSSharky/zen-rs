@@ -1,0 +1,14 @@
+{
+    "scenario": "pgo_training_enter_compact_mode_preference_true",
+    "port": "pgo_training_enter_compact_mode",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:379 (Q0899 -- enterCompactMode). Rust port src/zen/common/pgo_training.rs enter_compact_mode (:105). Cell: pgo_training_enter_compact_mode_preference_true -- the negation guard HOLDS - the toggle seam NEVER runs. Witness: zen_pgo_training_enter_compact_mode_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "preference": true
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "scenario": "pgo_training_training_pages_basic",
+    "port": "pgo_training_training_pages",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:24 (Q0878 -- trainingPages). Rust port src/zen/common/pgo_training.rs training_pages (:300). Cell: pgo_training_training_pages_basic -- the comma split keeps the order (T1). Witness: zen_common_training_pages_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "raw": "https://a.example,https://b.example"
+    },
+    "expected": {
+        "result": [
+            "https://a.example",
+            "https://b.example"
+        ],
+        "legs": []
+    }
+}

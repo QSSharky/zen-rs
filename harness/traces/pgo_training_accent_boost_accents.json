@@ -1,0 +1,37 @@
+{
+    "scenario": "pgo_training_accent_boost_accents",
+    "port": "pgo_training_accent",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:63 (Q0879 -- accent). Rust port src/zen/common/pgo_training.rs accent (:10). Cell: pgo_training_accent_boost_accents -- the three BOOST_ACCENTS literals packed by accent. Witness: zen_pgo_training_accent_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "triples": [
+            [
+                80,
+                120,
+                200,
+                200
+            ],
+            [
+                200,
+                90,
+                60,
+                180
+            ],
+            [
+                60,
+                180,
+                120,
+                220
+            ]
+        ]
+    },
+    "expected": {
+        "result": [
+            3368581200,
+            3023854280,
+            3698897980
+        ],
+        "legs": []
+    }
+}

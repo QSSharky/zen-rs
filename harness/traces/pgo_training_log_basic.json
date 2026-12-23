@@ -1,0 +1,16 @@
+{
+    "scenario": "pgo_training_log_basic",
+    "port": "pgo_training_log",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:10 (Q0876 -- log). Rust port src/zen/common/pgo_training.rs log (:26). Cell: pgo_training_log_basic -- the template between the pinned prefix and the trailing newline. Witness: zen_common_log_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "message": "hello"
+    },
+    "expected": {
+        "result": "[ZenPGOTraining] hello\n",
+        "legs": [
+            "dump"
+        ]
+    }
+}

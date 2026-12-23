@@ -1,0 +1,28 @@
+{
+    "scenario": "pgo_training_boost_one",
+    "port": "pgo_training_boost",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:505 (Q0912 -- boost). Rust port src/zen/common/pgo_training.rs boost (:236). Cell: pgo_training_boost_one -- i=1: accent[1] + rotation 37 + inversion true (B3). Witness: zen_pgo_training_boost_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "i": 1,
+        "has_browsing_context": true,
+        "state": {
+            "zen_boosts_data": 0,
+            "zen_boosts_complementary_rotation": 0,
+            "is_zen_boosts_inverted": false
+        }
+    },
+    "expected": {
+        "result": {
+            "zen_boosts_data": 3023854280,
+            "zen_boosts_complementary_rotation": 37,
+            "is_zen_boosts_inverted": true
+        },
+        "legs": [
+            "settle:6",
+            "settle:6",
+            "final:0:0:false"
+        ]
+    }
+}

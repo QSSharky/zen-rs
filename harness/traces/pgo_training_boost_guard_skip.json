@@ -1,0 +1,22 @@
+{
+    "scenario": "pgo_training_boost_guard_skip",
+    "port": "pgo_training_boost",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenPGOTraining.sys.mjs:505 (Q0912 -- boost). Rust port src/zen/common/pgo_training.rs boost (:236). Cell: pgo_training_boost_guard_skip -- the guard skips the writes AND both settle legs AND the delegation - the mirror UNTOUCHED (B1). Witness: zen_pgo_training_boost_tests.rs (contract).",
+    "facts": {},
+    "call": {
+        "i": 1,
+        "has_browsing_context": false,
+        "state": {
+            "zen_boosts_data": 55,
+            "zen_boosts_complementary_rotation": 0,
+            "is_zen_boosts_inverted": false
+        }
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "final:55:0:false"
+        ]
+    }
+}
