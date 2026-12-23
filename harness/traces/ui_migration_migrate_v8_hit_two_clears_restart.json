@@ -1,0 +1,19 @@
+{
+    "scenario": "ui_migration_migrate_v8_hit_two_clears_restart",
+    "port": "ui_migration_migrate_v8",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:208 (Q0928 -- _migrateV8). Rust port src/zen/common/ui_migration.rs migrate_v8 (:221). Cell: ui_migration_migrate_v8_hit_two_clears_restart -- the hit path - the has probe + the TWO clears IN ORDER (the base FIRST, the \".failureid\" companion SECOND) + the restart flag flips to true (the result pins it). Witness: unit_hit_two_clears_plus_restart.",
+    "facts": {},
+    "call": {
+        "has": true,
+        "restart_initial": false
+    },
+    "expected": {
+        "result": true,
+        "legs": [
+            "pref_has_user_value:gfx.blacklist.video-overlay",
+            "clear_user_pref:gfx.blacklist.video-overlay",
+            "clear_user_pref:gfx.blacklist.video-overlay.failureid"
+        ]
+    }
+}

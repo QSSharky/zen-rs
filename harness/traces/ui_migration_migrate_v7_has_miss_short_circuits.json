@@ -1,0 +1,18 @@
+{
+    "scenario": "ui_migration_migrate_v7_has_miss_short_circuits",
+    "port": "ui_migration_migrate_v7",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:194 (Q0927 -- _migrateV7). Rust port src/zen/common/ui_migration.rs migrate_v7 (:183). Cell: ui_migration_migrate_v7_has_miss_short_circuits -- the has miss short-circuits - getBoolPref is NEVER called (EXACTLY ONE op). Witness: unit_has_miss_short_circuits.",
+    "facts": {},
+    "call": {
+        "platform": "macosx",
+        "has": false,
+        "stored": true
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "pref_has_user_value:widget.macos.sidebar-blend-mode.behind-window"
+        ]
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "scenario": "ui_migration_migrate_v9_absent_seeds_alt",
+    "port": "ui_migration_migrate_v9",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:220 (Q0929 -- _migrateV9). Rust port src/zen/common/ui_migration.rs migrate_v9 (:262). Cell: ui_migration_migrate_v9_absent_seeds_alt -- the absent kept entry seeds \"alt\"; the enabled default true -> NO \"none\"; BOTH clears happen (the leg order pins the FIVE-op sequence). Witness: unit_absent_entry_sets_alt.",
+    "facts": {},
+    "call": {
+        "kept_present": false,
+        "enabled": true
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "pref_has_user_value:zen.glance.activation-method",
+            "set_string_pref:zen.glance.activation-method:alt",
+            "get_bool_pref:zen.glance.enabled:true",
+            "clear_user_pref:zen.glance.enabled",
+            "clear_user_pref:zen.little-window.enabled"
+        ]
+    }
+}

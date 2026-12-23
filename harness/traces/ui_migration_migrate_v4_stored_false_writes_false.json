@@ -1,0 +1,17 @@
+{
+    "scenario": "ui_migration_migrate_v4_stored_false_writes_false",
+    "port": "ui_migration_migrate_v4",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:144 (Q0924 -- _migrateV4). Rust port src/zen/common/ui_migration.rs migrate_v4 (:135). Cell: ui_migration_migrate_v4_stored_false_writes_false -- the stored false CONVERGES with the missing case on the false write (the two paths are observationally IDENTICAL - T3). Witness: unit_unconditional_write.",
+    "facts": {},
+    "call": {
+        "stored": false
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_bool_pref:zen.theme.use-sysyem-colors:false",
+            "set_bool_pref:zen.theme.use-system-colors:false"
+        ]
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "scenario": "ui_migration_version_set_i32_max",
+    "port": "ui_migration_version_set",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:41-43 (Q0917 -- set _migrationVersion). Rust port src/zen/common/ui_migration_set.rs migration_version (:32). Cell: ui_migration_version_set_i32_max -- the i32 extreme rides VERBATIM (the round-trip set->get through a common host slot never diverges - the M5 pin stays BIN-level). Witness: unit_value_polarities_verbatim.",
+    "facts": {},
+    "call": {
+        "value": 2147483647
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "set_int_pref:zen.ui.migration.version:2147483647"
+        ]
+    }
+}

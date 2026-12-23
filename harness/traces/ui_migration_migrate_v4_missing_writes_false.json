@@ -1,0 +1,17 @@
+{
+    "scenario": "ui_migration_migrate_v4_missing_writes_false",
+    "port": "ui_migration_migrate_v4",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:144 (Q0924 -- _migrateV4). Rust port src/zen/common/ui_migration.rs migrate_v4 (:135). Cell: ui_migration_migrate_v4_missing_writes_false -- the QUIRK - the write is UNCONDITIONAL: a MISSING read (the false default) still WRITES false to the corrected key (RECORDED, not fixed). Witness: unit_unconditional_write.",
+    "facts": {},
+    "call": {
+        "stored": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_bool_pref:zen.theme.use-sysyem-colors:false",
+            "set_bool_pref:zen.theme.use-system-colors:false"
+        ]
+    }
+}

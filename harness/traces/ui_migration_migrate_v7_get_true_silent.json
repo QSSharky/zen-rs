@@ -1,0 +1,19 @@
+{
+    "scenario": "ui_migration_migrate_v7_get_true_silent",
+    "port": "ui_migration_migrate_v7",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:194 (Q0927 -- _migrateV7). Rust port src/zen/common/ui_migration.rs migrate_v7 (:183). Cell: ui_migration_migrate_v7_get_true_silent -- has=true + stored=true -> !stored fails -> SILENT (two reads, NO write). Witness: unit_get_true_silent.",
+    "facts": {},
+    "call": {
+        "platform": "macosx",
+        "has": true,
+        "stored": true
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "pref_has_user_value:widget.macos.sidebar-blend-mode.behind-window",
+            "get_bool_pref:widget.macos.sidebar-blend-mode.behind-window"
+        ]
+    }
+}

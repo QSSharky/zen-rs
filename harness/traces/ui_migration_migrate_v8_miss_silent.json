@@ -1,0 +1,17 @@
+{
+    "scenario": "ui_migration_migrate_v8_miss_silent",
+    "port": "ui_migration_migrate_v8",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:208 (Q0928 -- _migrateV8). Rust port src/zen/common/ui_migration.rs migrate_v8 (:221). Cell: ui_migration_migrate_v8_miss_silent -- the miss path - the has leg only; NO clears; the restart flag stays as passed (false). Witness: unit_miss_silent.",
+    "facts": {},
+    "call": {
+        "has": false,
+        "restart_initial": false
+    },
+    "expected": {
+        "result": false,
+        "legs": [
+            "pref_has_user_value:gfx.blacklist.video-overlay"
+        ]
+    }
+}

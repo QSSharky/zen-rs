@@ -1,0 +1,16 @@
+{
+    "scenario": "ui_migration_version_set_negative",
+    "port": "ui_migration_version_set",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:41-43 (Q0917 -- set _migrationVersion). Rust port src/zen/common/ui_migration_set.rs migration_version (:32). Cell: ui_migration_version_set_negative -- the negative value -3 rides VERBATIM. Witness: unit_value_polarities_verbatim.",
+    "facts": {},
+    "call": {
+        "value": -3
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "set_int_pref:zen.ui.migration.version:-3"
+        ]
+    }
+}

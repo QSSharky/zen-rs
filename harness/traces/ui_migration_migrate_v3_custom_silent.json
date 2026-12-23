@@ -1,0 +1,16 @@
+{
+    "scenario": "ui_migration_migrate_v3_custom_silent",
+    "port": "ui_migration_migrate_v3",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:134 (Q0923 -- _migrateV3). Rust port src/zen/common/ui_migration.rs migrate_v3 (:104). Cell: ui_migration_migrate_v3_custom_silent -- the non-system value stays SILENT - the read-only path (the write seam NEVER fires). Witness: unit_silent_values.",
+    "facts": {},
+    "call": {
+        "stored": "custom"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_string_pref:zen.theme.accent-color:"
+        ]
+    }
+}

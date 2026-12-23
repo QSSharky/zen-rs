@@ -1,0 +1,14 @@
+{
+    "scenario": "ui_migration_migrate_v2_linux_silent",
+    "port": "ui_migration_migrate_v2",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:128 (Q0922 -- _migrateV2). Rust port src/zen/common/ui_migration.rs migrate_v2 (:76). Cell: ui_migration_migrate_v2_linux_silent -- the \"linux\" platform answers SILENCE - the write seam is NEVER called (the EMPTY legs pin the absence). Witness: unit_linux_gate_silent.",
+    "facts": {},
+    "call": {
+        "platform": "linux"
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

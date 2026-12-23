@@ -9061,6 +9061,92 @@ infix; grep-логика гейта ошибку cargo не поймала) —
 сьёт — дельта НУЛЕВАЯ ожидаема (новые трейсы суть СЦЕНАРИИ,
 число тест-функций не меняется).
 
+## Срез 145 (INTEGRATION-172): ZenUIMigration.sys.mjs,
+семья (common/sys) — СЛАЙС 1 — ДЕСЯТЬ pub free-function портов
+(_migrationVersion Q0916 getter + Q0917 setter / clearVariables
+Q0919 / _migrateV2 Q0922 / _migrateV3 Q0923 / _migrateV4 Q0924 /
+_migrateV5 Q0925 / _migrateV7 Q0927 / _migrateV8 Q0928 /
+_migrateV9 Q0929; ядра — src/zen/common/ui_migration.rs
+:26/:55/:76/:104/:135/:161/:183/:221/:262 + ui_migration_set.rs
+:32; JS ZenUIMigration.sys.mjs — 237 строк — :37/:41/:53/:128/
+:134/:144/:152/:194/:208/:220). Пары аксессоров носут ОДИН
+канонический токен `migration_version` В ДВУХ модулях (B169
+colliding-name прецедент — родительский уровень НЕ ре-экспортирует
+ни одно направление; wire-файл достигает обоих через ПОЛНЫЕ
+пути модулей); общий dotted-ключ «zen.ui.migration.version» —
+ЕДИНСТВЕННЫЙ литерал (setter-модуль ИМПОРТИРУЕТ PREF_NAME из
+getter-модуля — M4 pin). Семья — 15 строк очереди: 10 DONE
+(слайс ЗАКРЫВАЕТ тир 10/10) + 5 NS (init Q0915 / _migrate Q0918 /
+migrateLibraryButton Q0920 / _migrateV1 Q0921 / _migrateV6 Q0926
+— слой 5, не тронуты). 32 ячейки трасс. Witness-контракт —
+ДЕСЯТЬ port-phase бинов (они И ЕСТЬ контрактная таблица):
+7+7+6+7+7+7+7+7+7+7 = 69 тестов. Генератор пинит реплику против
+бинов (39 пинов); emitted-ячейки кросс-чекают (32 — результат +
+порядок ног; TOTAL 71 проверок). Конвенции ног (прецедент
+compact_mode pref-швов): get_int_pref:{name}:{default} /
+set_int_pref:{name}:{value} (PREF_NAME VERBATIM — точки НЕ
+подчёркивания); get_string_pref:{name}:{default} (EMPTY default
+едет как trailing-empty payload) / set_string_pref:{name}:{value}
+/ get_bool_pref:{name}:{default} (V4 — false default; V9 — true
+default) / get_bool_pref:{name} (V7 — шов принимает ТОЛЬКО ключ,
+default-аргумента НЕТ) / set_bool_pref:{name}:{value} /
+pref_has_user_value:{name} (проба — без value-аргумента) /
+clear_user_pref:{name}; clear_variables — SEAM-LESS порт
+(typed i32-слот И ЕСТЬ поверхность — legs массив ПУСТ, результат
+пинит записанный ceiling 9). Квирки (записаны, НЕ починены):
+(1) аксессоры отвечают значение VERBATIM (no coercion, no
+clamping — границы 0 / -1 / -3 / i32::MAX едут через); (2) V2 —
+сравнение платформы EXACT (case-sensitive): «Linux» FIRES
+запись; пустая платформа тоже; (3) V3 — startsWith это PREFIX-
+тест, НЕ равенство: «systemAccent» FIRES; «xsystem» / «System» /
+«SYSTEM» молчат; MISSING-ключ читает "" -> молчит; записанное
+ЗНАЧЕНИЕ port-owned (read-значение НЕ течёт в запись); (4) V4 —
+read-ключ несёт ОРИГИНАЛЬНУЮ опечатку «sysyem» (y ПЕРЕД e —
+записано, НЕ починено); запись UNCONDITIONAL (MISSING read —
+false default — всё равно WRITES false); read ПЕРВЫЙ, write
+ВТОРОЙ (порядок аргументов JS — пинит порядок ног); (5) V5 —
+порт FULLY CLOSED (data-параметра НЕТ — пустой call пинит
+отсутствие поверхности); (6) V7 — сравнение платформы EXACT
+(«Macosx» молчит) + && -цепочка SHORT-CIRCUIT (has-miss НЕ
+читает; get-true отвечает SILENT после двух reads); (7) V8 — ДВЕ
+очистки ИДУТ ПОРЯДОК (base ПЕРВЫЙ, «.failureid» companion
+ВТОРЫЙ) + restart-флаг НИКОГДА не флипается в false (pre-set
+true выживает в обе стороны); (8) V9 — enabled-false гейт
+ПЕРЕЗАПИСЫВАЕТ «alt» seed на ТОМ ЖЕ ключе («alt» затем «none»;
+last wins) + обе очистки UNCONDITIONAL и ORDERED (glance.enabled
+ПЕРВЫЙ, little-window.enabled ВТОРОЙ). Метрики: трассы
+4049 -> 4081 (+32); cp 124.71% -> 125.08% (rust 3311 -> 3321,
++10 уникальных wire-имён — дедупликации НЕТ, все десять
+уникальны); occ 3944 -> 3954 (+10); mine 3422 -> 3432 (+10);
+реестр 1127 -> 1137 named-арм (+10); run_spec 1480 -> 1490 строк
+(+10); очередь md5 2113712b -> 7bd08c5b (audit-регенерация —
+tool-managed, x2 стабилен; Inventory-числа 3944->3954 /
+3422->3432 / Rust=3311->3321 + сдвиги нумерации; DONE/NS-метки
+не тронуты); DONE 1469 / NS 1364 инвариантны; остаток 1217
+инвариантен. Wire — НОВЫЙ семейный файл wirings/ui_migration.rs
+(+10 wire-функций; импорты crate::zen::common::{clear_variables,
+ui_migration, ui_migration_set} — оба направления пары
+аксессоров через ПОЛНЫЕ пути модулей (B169 прецедент —
+родительский уровень НЕ ре-экспортирует ни одно направление));
+register: wirings/mod.rs (mod + ре-экспорт 10 имён) +
+equivalence/mod.rs (use-имена алфавитно + 10 dispatch-арм после
+«downloads_is_action_shown»). Все 10 wire-имён + 10
+dispatch-ключей свободны (проверено по реестру: коллизий НЕТ —
+существующие migration_utils_* ключи НЕ пересекаются).
+Инциденты: (1) cargo fmt НЕ принимает --offline (help-error —
+выполнен plain cargo fmt; fmt МЕНЯЕТ строки use-блока — числа в
+доках замерены ПОСЛЕ fmt); (2) правка use-блока mod.rs — первая
+попытка не сматчила перенос строк (точный текст — повторная
+правка). Quick-гейты чисты: check 120 = baseline, clippy 192 =
+baseline (192 warnings emitted — футер авторитетен), eq_op 2 —
+варнинг-бейслайны НЕ дрейфуют; харнес 2/2 (4081/4081) — С
+ПЕРВОГО прогона все 32 сценария MATCH (bare-швов НЕТ — замыкания
+ног пушат лег-токены); witness-бины 69/69 (10 бинов — имена
+сверены с ls tests/ ДО прогона — урок ложного PASS b171); dup —
+вызов ОТДЕЛЬНЫЙ, после доковых правок (дисциплина гейтов);
+полный сьёт — дельта к b171 НУЛЕВАЯ ожидаема (32 новых
+трейса суть СЦЕНАРИИ — тест-функции не прибавляются).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -12342,6 +12428,38 @@ infix; grep-логика гейта ошибку cargo не поймала) —
 | ui_manager_update_tabs_toolbar_width_repeating_decimal | ui_manager_update_tabs_toolbar | hand-fixture | match |
 | ui_manager_update_visible_false | ui_manager_update | hand-fixture | match |
 | ui_manager_update_visible_true | ui_manager_update | hand-fixture | match |
+| ui_migration_clear_variables_extreme_initial | ui_migration_clear_variables | hand-fixture | match |
+| ui_migration_clear_variables_from_seven | ui_migration_clear_variables | hand-fixture | match |
+| ui_migration_clear_variables_from_zero | ui_migration_clear_variables | hand-fixture | match |
+| ui_migration_migrate_v2_case_quirk_fires | ui_migration_migrate_v2 | hand-fixture | match |
+| ui_migration_migrate_v2_linux_silent | ui_migration_migrate_v2 | hand-fixture | match |
+| ui_migration_migrate_v2_win_fires | ui_migration_migrate_v2 | hand-fixture | match |
+| ui_migration_migrate_v3_custom_silent | ui_migration_migrate_v3 | hand-fixture | match |
+| ui_migration_migrate_v3_missing_silent | ui_migration_migrate_v3 | hand-fixture | match |
+| ui_migration_migrate_v3_prefix_quirk_fires | ui_migration_migrate_v3 | hand-fixture | match |
+| ui_migration_migrate_v3_system_fires | ui_migration_migrate_v3 | hand-fixture | match |
+| ui_migration_migrate_v4_missing_writes_false | ui_migration_migrate_v4 | hand-fixture | match |
+| ui_migration_migrate_v4_stored_false_writes_false | ui_migration_migrate_v4 | hand-fixture | match |
+| ui_migration_migrate_v4_true_flows | ui_migration_migrate_v4 | hand-fixture | match |
+| ui_migration_migrate_v5_closed_write | ui_migration_migrate_v5 | hand-fixture | match |
+| ui_migration_migrate_v7_full_gate_fires | ui_migration_migrate_v7 | hand-fixture | match |
+| ui_migration_migrate_v7_get_true_silent | ui_migration_migrate_v7 | hand-fixture | match |
+| ui_migration_migrate_v7_has_miss_short_circuits | ui_migration_migrate_v7 | hand-fixture | match |
+| ui_migration_migrate_v7_platform_case_silent | ui_migration_migrate_v7 | hand-fixture | match |
+| ui_migration_migrate_v8_hit_two_clears_restart | ui_migration_migrate_v8 | hand-fixture | match |
+| ui_migration_migrate_v8_miss_silent | ui_migration_migrate_v8 | hand-fixture | match |
+| ui_migration_migrate_v8_restart_never_false | ui_migration_migrate_v8 | hand-fixture | match |
+| ui_migration_migrate_v9_absent_seeds_alt | ui_migration_migrate_v9 | hand-fixture | match |
+| ui_migration_migrate_v9_enabled_false_alt_then_none | ui_migration_migrate_v9 | hand-fixture | match |
+| ui_migration_migrate_v9_present_silent | ui_migration_migrate_v9 | hand-fixture | match |
+| ui_migration_version_get_i32_max | ui_migration_version_get | hand-fixture | match |
+| ui_migration_version_get_negative | ui_migration_version_get | hand-fixture | match |
+| ui_migration_version_get_verbatim_nine | ui_migration_version_get | hand-fixture | match |
+| ui_migration_version_get_zero | ui_migration_version_get | hand-fixture | match |
+| ui_migration_version_set_five | ui_migration_version_set | hand-fixture | match |
+| ui_migration_version_set_i32_max | ui_migration_version_set | hand-fixture | match |
+| ui_migration_version_set_negative | ui_migration_version_set | hand-fixture | match |
+| ui_migration_version_set_zero | ui_migration_version_set | hand-fixture | match |
 | welcome_back_button_alt_handle | welcome_back_button | hand-fixture | match |
 | welcome_back_button_back | welcome_back_button | hand-fixture | match |
 | welcome_back_guard_negative | welcome_back | hand-fixture | match |
@@ -13113,4 +13231,4 @@ infix; grep-логика гейта ошибку cargo не поймала) —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4049; divergence 0; unsupported 0; total 4049
+summary: match 4081; divergence 0; unsupported 0; total 4081

@@ -11911,24 +11911,106 @@ bare-швы — первые 6 сценариев diverged (замыкания |
 семья DONE-тир ЗАКРЫТ (43 строки: 32+10 wired, Q1555
 shared-port записан); NS-остаток семьи 15 строк — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-172: ZenUIMigration.sys.mjs
-семья (common/sys) — слайс 1 — ДЕСЯТЬ pub free-function
-портов (_migrationVersion Q0916 getter + Q0917 setter /
-clearVariables Q0919 / _migrateV2 Q0922 / _migrateV3 Q0923 /
-_migrateV4 Q0924 / _migrateV5 Q0925 / _migrateV7 Q0927 /
+(батч INTEGRATION-172; семья ZenUIMigration.sys.mjs
+(common/sys) — слайс 1 от 2026-12-24): ДЕСЯТЬ pub
+free-function портов (_migrationVersion Q0916 getter + Q0917
+setter / clearVariables Q0919 / _migrateV2 Q0922 / _migrateV3
+Q0923 / _migrateV4 Q0924 / _migrateV5 Q0925 / _migrateV7 Q0927 /
 _migrateV8 Q0928 / _migrateV9 Q0929; ядра —
-src/zen/common/ui_migration.rs :26/:55/:76/:104/:135/:161/
-:183/:221/:262 (290 строк) + ui_migration_set.rs :32 (35
-строк); JS ZenUIMigration.sys.mjs — 237 строк). DONE-тир
-семьи — 10 строк очереди: слайс 1 ЗАКРЫВАЕТ тир 10/10. У
-ВСЕХ 10 портов ЕСТЬ собственные witness-бины (zen_common_*:
-migration_version / migration_version_set / clear_variables /
-migrate_v2 / migrate_v3 / migrate_v4 / migrate_v5 / migrate_v7
-/ migrate_v8 / migrate_v9) — ЕСТЬ контрактная таблица
-(прецедент b166/b168/b170/b171: реплика пинится против
-бинов). Разведка батча: JS-строки портов, wire-имена +
-dispatch-ключи (коллизии по реестру), конвенции ног,
-ожидание ячеек трасс — ПЕРВЫЙ шаг батча.
+src/zen/common/ui_migration.rs :26/:55/:76/:104/:135/:161/:183/
+:221/:262 (290 строк) + ui_migration_set.rs :32 (35 строк); JS
+ZenUIMigration.sys.mjs — 237 строк). Семья — 15 строк очереди:
+10 DONE (слайс ЗАКРЫВАЕТ тир 10/10) + 5 NS (init Q0915 /
+_migrate Q0918 / migrateLibraryButton Q0920 / _migrateV1 Q0921 /
+_migrateV6 Q0926 — слой 5, не тронуты).
+
+Пары аксессоров носут ОДИН канонический токен `migration_version`
+В ДВУХ модулях (ui_migration.rs getter + ui_migration_set.rs
+setter — B169 colliding-name прецедент; родительский уровень НЕ
+ре-экспортирует ни одно направление — test-бины и audit
+атрибуция используют ПОЛНЫЕ пути модулей). Общий dotted-ключ
+«zen.ui.migration.version» — ЕДИНСТВЕННЫЙ литерал (setter-модуль
+ИМПОРТИРУЕТ PREF_NAME из getter-модуля — M4 pin; round-trip
+set->get через общий host-слот не дивергирует — M5, bin-level).
+
+Witness-контракт несут ДЕСЯТЬ port-phase бинов (они И ЕСТЬ
+контрактная таблица): migration_version 7 / migration_version_set
+7 / clear_variables 6 / migrate_v2 7 / migrate_v3 7 / migrate_v4
+7 / migrate_v5 7 / migrate_v7 7 / migrate_v8 7 / migrate_v9 7 —
+TOTAL 69 тестов (гейт tests поимённо — PASS; имена сверены с
+ls tests/ ДО прогона — урок ложного PASS b171 применён).
+Генератор пинит реплику против бинов (39 пинов — все ok);
+emitted-ячейки кросс-чекают (32 — результат + порядок ног;
+TOTAL 71 проверок).
+
+Квирки (записаны, НЕ починены): (1) аксессоры — значение
+VERBATIM (no coercion, no clamping — 0 / -1 / -3 / i32::MAX
+едут через); (2) V2 — платформа EXACT («Linux» FIRES; пустая
+платформа тоже); (3) V3 — startsWith PREFIX-тест («systemAccent»
+FIRES; «xsystem»/«System»/«SYSTEM» молчат; MISSING -> "" ->
+молчит; write-значение port-owned); (4) V4 — опечатка «sysyem»
+в read-ключЕ ОРИГИНАЛЬНА (записана); write UNCONDITIONAL
+(MISSING read -> WRITES false); read ПЕРВЫЙ, write ВТОРОЙ;
+(5) V5 — FULLY CLOSED (data-параметра НЕТ); (6) V7 — платформа
+EXACT («Macosx» молчит) + && SHORT-CIRCUIT (has-miss не читает;
+get-true SILENT); (7) V8 — ДВЕ очистки ПОРЯДОК (base +
+«.failureid») + restart-флаг НИКОГДА не false; (8) V9 —
+enabled-false ПЕРЕЗАПИСЫВАЕТ «alt» на том же ключе («alt» ->
+«none»; last wins) + обе очистки UNCONDITIONAL ORDERED (glance
+ПЕРВЫЙ).
+
+Wire — НОВЫЙ семейный файл wirings/ui_migration.rs (10
+wire-функций; импорты crate::zen::common::{clear_variables,
+ui_migration, ui_migration_set} — оба направления аксессоров
+через ПОЛНЫЕ пути модулей; shared-ключ ONE literal source).
+Конвенции ног (прецедент compact_mode pref-швов):
+get_int_pref:{name}:{default} / set_int_pref:{name}:{value} /
+get_string_pref:{name}:{default} (EMPTY default — trailing-empty
+payload) / set_string_pref:{name}:{value} / get_bool_pref:
+{name}:{default} (V4 false / V9 true) / get_bool_pref:{name}
+(V7 — шов БЕЗ default-аргумента) / set_bool_pref:{name}:{value} /
+pref_has_user_value:{name} (проба) / clear_user_pref:{name};
+clear_variables SEAM-LESS (legs ПУСТ, результат — ceiling 9).
+10 dispatch-арм (ключи ui_migration_* — семейное соглашение);
+реестр 1127 -> 1137 named-арм; run_spec 1480 -> 1490 строк
+(+10); очередь md5 2113712b -> 7bd08c5b (audit-регенерация —
+tool-managed, x2 стабилен; occ 3944 -> 3954, mine 3422 -> 3432 —
++10 уникальных wire-имён; дедупликации НЕТ); cp Rust
+3311 -> 3321; cp 124.71% -> 125.08% (3321/2655); трассы
+4049 -> 4081 (+32); DONE 1469 / NS 1364 инвариантны; остаток
+1217 инвариантен. Все 10 wire-имён + 10 dispatch-ключей свободны
+(коллизий НЕТ — migration_utils_* НЕ пересекаются). Инциденты:
+(1) cargo fmt НЕ принимает --offline (help-error — выполнен
+plain cargo fmt; fmt МЕНЯЕТ use-блок mod.rs — числа замерены
+ПОСЛЕ fmt); (2) первая правка use-блока mod.rs не сматчила
+перенос строк (точный текст — повторная правка). Инцидентов
+более НЕТ: quick-гейты чисты (check 120 = baseline, clippy 192 =
+baseline — футер «192 warnings emitted» авторитетен, eq_op 2 —
+варнинг-бейслайны НЕ дрейфуют); харнес 2/2 (4081/4081) — С
+ПЕРВОГО прогона все 32 MATCH (bare-швов НЕТ — замыкания ног
+пушат лег-токены); witness-бины 69/69 (10 бинов); dup — вызов
+ОТДЕЛЬНЫЙ, после доковых правок (дисциплина гейтов); полный
+сьёт — дельта НУЛЕВАЯ ожидаема (трейсы суть СЦЕНАРИИ).
+
+Слайс подведён — ДЕСЯТЬ портов в 32 ячейках; тир семьи DONE
+ЗАКРЫТ 10/10; NS-остаток семьи 5 строк — слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-173: ZenCommonUtils.mjs семья
+(common/modules) — слайс 1 — СЕМЬ pub-портов (currentOperatingSystem
+Q0727 / browsers Q0728 / currentBrowser Q0729 / isActiveWindow
+Q0730 / windowIsActive Q0731 / foreachWindowAsActive Q0732 /
+forEachWindowSync Q0734; ядро — src/zen/common/multi_window.rs
+:107/:130/:184/:230 + struct-методы :29/:34; JS
+ZenCommonUtils.mjs — 229 строк). NS-остаток семьи — 9 строк —
+слой 5 (forEachWindow Q0733 / getCurrentURLs Q0735 / titleOf
+Q0736 / exposableURIOf Q0737 / uriOf Q0738 /
+copyCurrentURLToClipboard Q0739 / copyCurrentURLAsMarkdownToClipboard
+Q0740 / throttle Q0741 / shouldCloseTabOnBack Q0742).
+Witness-бины: zen_common_browsers / zen_common_current_browser /
+zen_common_current_operating_system (+ for_each_window_sync —
+маппинг бинов на 7 портов — ПЕРВЫЙ шаг разведки батча:
+JS-строки портов, wire-имена + dispatch-ключи против реестра,
+конвенции ног, ожидание ячеек трасс).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

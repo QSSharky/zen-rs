@@ -1,0 +1,16 @@
+{
+    "scenario": "ui_migration_version_get_zero",
+    "port": "ui_migration_version_get",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:37-39 (Q0916 -- get _migrationVersion). Rust port src/zen/common/ui_migration.rs migration_version (:55). Cell: ui_migration_version_get_zero -- the boundary answer 0 rides back VERBATIM (no coercion - the default 0 and the answer 0 are DISTINCT positions). Witness: unit_answer_passes_verbatim_boundaries.",
+    "facts": {},
+    "call": {
+        "answer": 0
+    },
+    "expected": {
+        "result": 0,
+        "legs": [
+            "get_int_pref:zen.ui.migration.version:0"
+        ]
+    }
+}

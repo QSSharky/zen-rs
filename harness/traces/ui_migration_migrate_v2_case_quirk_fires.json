@@ -1,0 +1,16 @@
+{
+    "scenario": "ui_migration_migrate_v2_case_quirk_fires",
+    "port": "ui_migration_migrate_v2",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:128 (Q0922 -- _migrateV2). Rust port src/zen/common/ui_migration.rs migrate_v2 (:76). Cell: ui_migration_migrate_v2_case_quirk_fires -- the QUIRK - the comparison is EXACT (case-sensitive): \"Linux\" is NOT \"linux\" so the write FIRES (RECORDED, not fixed). Witness: unit_case_sensitive_quirk.",
+    "facts": {},
+    "call": {
+        "platform": "Linux"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "set_int_pref:zen.theme.gradient-legacy-version:0"
+        ]
+    }
+}

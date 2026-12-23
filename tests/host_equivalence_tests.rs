@@ -1065,11 +1065,26 @@ fn recorded_traces_all_match() {
     // against the bins (69 pins) and the emitted cells
     // cross-check it (42 — the observables: result + leg
     // order). Every scenario MATCHES the pinned observable.
+    // INTEGRATION-172 slice 1: the ZenUIMigration family
+    // (common/sys) x32 — TEN pub free-function ports of the
+    // family DONE-tier (the slice CLOSES the tier 10/10: the
+    // _migrationVersion accessor pair Q0916/Q0917 — the SAME
+    // canonical name in TWO modules, the B169 colliding-name
+    // precedent — + clearVariables Q0919 + the migration steps
+    // _migrateV2..V9 Q0922/Q0923/Q0924/Q0925/Q0927/Q0928/
+    // Q0929; the FIVE NS rows stay layer 5, UNTOUCHED: init /
+    // _migrate / migrateLibraryButton / _migrateV1 /
+    // _migrateV6). Witness: the TEN port-phase bins (the
+    // zen_common_*_tests.rs — they ARE the contract table; 69
+    // tests); the generator pins the replica against the bins
+    // (39 pins) and the emitted cells cross-check it (32 — the
+    // observables: result + leg order). Every scenario MATCHES
+    // the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4049,
-        "the recorded slice covers four thousand forty-nine scenarios"
+        4081,
+        "the recorded slice covers four thousand eighty-one scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1092,7 +1107,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4049; divergence 0; unsupported 0; total 4049"),
+        report.contains("summary: match 4081; divergence 0; unsupported 0; total 4081"),
         "the summary counts: {report}"
     );
     for spec in &specs {

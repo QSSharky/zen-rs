@@ -1,0 +1,17 @@
+{
+    "scenario": "ui_migration_migrate_v3_prefix_quirk_fires",
+    "port": "ui_migration_migrate_v3",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:134 (Q0923 -- _migrateV3). Rust port src/zen/common/ui_migration.rs migrate_v3 (:104). Cell: ui_migration_migrate_v3_prefix_quirk_fires -- the QUIRK - startsWith is a PREFIX test, NOT equality: \"systemAccent\" FIRES (RECORDED, not fixed). Witness: unit_prefix_not_equality.",
+    "facts": {},
+    "call": {
+        "stored": "systemAccent"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_string_pref:zen.theme.accent-color:",
+            "set_string_pref:zen.theme.accent-color:AccentColor"
+        ]
+    }
+}

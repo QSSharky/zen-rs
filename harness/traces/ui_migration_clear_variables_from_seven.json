@@ -1,0 +1,14 @@
+{
+    "scenario": "ui_migration_clear_variables_from_seven",
+    "port": "ui_migration_clear_variables",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:53-55 (Q0919 -- clearVariables). Rust port src/zen/common/ui_migration.rs clear_variables (:26). Cell: ui_migration_clear_variables_from_seven -- the slot 7 collapses to the ceiling 9 (the initial NEVER matters). Witness: unit_writes_the_observed_ceiling.",
+    "facts": {},
+    "call": {
+        "initial": 7
+    },
+    "expected": {
+        "result": 9,
+        "legs": []
+    }
+}

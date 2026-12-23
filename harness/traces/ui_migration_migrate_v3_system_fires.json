@@ -1,0 +1,17 @@
+{
+    "scenario": "ui_migration_migrate_v3_system_fires",
+    "port": "ui_migration_migrate_v3",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ZenUIMigration.sys.mjs:134 (Q0923 -- _migrateV3). Rust port src/zen/common/ui_migration.rs migrate_v3 (:104). Cell: ui_migration_migrate_v3_system_fires -- the stored \"system\" fires the write - the SAME key rewritten to the port-owned \"AccentColor\" (the read leg rides the EMPTY default). Witness: unit_system_fires_write.",
+    "facts": {},
+    "call": {
+        "stored": "system"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_string_pref:zen.theme.accent-color:",
+            "set_string_pref:zen.theme.accent-color:AccentColor"
+        ]
+    }
+}

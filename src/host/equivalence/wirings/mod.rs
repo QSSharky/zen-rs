@@ -41,6 +41,7 @@ mod sync;
 mod sync_applier;
 mod sync_ops;
 mod ui_manager;
+mod ui_migration;
 mod welcome;
 mod widget;
 mod window_sync;
@@ -539,6 +540,12 @@ pub(super) use ui_manager::{
     wire_ui_manager_revert_urlbar, wire_ui_manager_show_toast, wire_ui_manager_spring_progress,
     wire_ui_manager_spring_visual_duration, wire_ui_manager_update,
     wire_ui_manager_update_tabs_toolbar,
+};
+pub(super) use ui_migration::{
+    wire_ui_migration_clear_variables, wire_ui_migration_migrate_v2, wire_ui_migration_migrate_v3,
+    wire_ui_migration_migrate_v4, wire_ui_migration_migrate_v5, wire_ui_migration_migrate_v7,
+    wire_ui_migration_migrate_v8, wire_ui_migration_migrate_v9, wire_ui_migration_version_get,
+    wire_ui_migration_version_set,
 };
 pub(super) use welcome::{
     wire_welcome_back, wire_welcome_back_button, wire_welcome_buttons_container,
