@@ -1,0 +1,16 @@
+{
+ "scenario": "compact_mode_hide_both_full_sequence",
+ "port": "compact_mode_hide_both",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:325-329 (Q0969 — hideBoth: BOTH prefs true). The Rust port zen/compact_mode/layout_visibility.rs hide_both (:74). Cell: both prefs true, dispatch LAST.",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_bool_pref:zen.view.compact.hide-tabbar:true",
+   "set_bool_pref:zen.view.compact.hide-toolbar:true",
+   "dispatch_layout_update"
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "scenario": "compact_mode_add_has_polyfill_observer_standard_targets",
+ "port": "compact_mode_add_has_polyfill_observer",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:206-239 (Q0963 — addHasPolyfillObserver: two observeSelectorExistence requests; ONLY the toolbar connects (:238 — «Always connect this observer, we need it even if compact mode is disabled»); the selectors DIFFER). The Rust port zen/compact_mode/has_polyfill_observer.rs add_has_polyfill_observer (:38). Cell: the standard registration — both requests built, ONLY the toolbar connects.",
+ "facts": {},
+ "call": {
+  "sidebar_target": "sidebar",
+  "toolbar_wrapper": "zen-appcontent-navbar-wrapper"
+ },
+ "expected": {
+  "result": {
+   "sidebar_observer": {
+    "selector": ":where([panelopen], [open], [breakout-extend]):not(#urlbar[zen-floating-urlbar='true']):not(tab):not(.zen-compact-mode-ignore)",
+    "target": "sidebar",
+    "attribute": "zen-compact-mode-active",
+    "attributes": [
+     "panelopen",
+     "open",
+     "breakout-extend",
+     "zen-floating-urlbar"
+    ]
+   },
+   "toolbar_observer": {
+    "selector": ":where([panelopen], [open], #urlbar:focus-within, [breakout-extend]):not(.zen-compact-mode-ignore)",
+    "target": "zen-appcontent-navbar-wrapper",
+    "attribute": "zen-compact-mode-active",
+    "attributes": [
+     "panelopen",
+     "open",
+     "breakout-extend",
+     "zen-floating-urlbar"
+    ]
+   },
+   "connect_toolbar_observer": true
+  },
+  "legs": [
+   "observe_selector_existence:sidebar:sidebar",
+   "observe_selector_existence:toolbar:zen-appcontent-navbar-wrapper",
+   "connect_observer:toolbar"
+  ]
+ }
+}

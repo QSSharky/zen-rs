@@ -6076,6 +6076,77 @@ NOT_STARTED 1364 — метки на месте. cp — 111.15% → 111.37%
 2958/2958 match (2/2); сьёт полный — 11970 match при 0
 fail; пул бинов — 1432 (прирост к b134 нулевой: трейсы
 суть данные, а не тест-функции).
+
+## Срез 109 (INTEGRATION-136): ZenCompactMode.mjs,
+слайс 2 «layout-visibility + observer» (порты hideSidebar
+Q0967 + hideToolbar Q0968 + hideBoth Q0969 +
+_dispatchLayoutUpdate Q0971 + canHideSidebar Q0974 +
+canHideToolbar Q0975 + addHasPolyfillObserver Q0963 —
+zen/compact_mode/ layout_visibility.rs +
+has_polyfill_observer.rs). Семья ZenCompactMode — 20
+DONE-строк; слайс 2 покрывает 7 портов из 20 (14 трасс
+семьи; всего 29 трасс семьи; семья ОТКРЫТА — план:
+mouse-actions + hover-geometry).
+
+Форма ног слайса 2: hide-триа — set_bool_pref:{name}:
+{value} (две ноги в порядке записи) +
+dispatch_layout_update (ПОСЛЕДНЯЯ нога) + результат null;
+dispatch_layout_update — dispatch_event:{name} (литерал
+VERBATIM ZenCompactMode:LayoutUpdate — с двоеточием) +
+результат null; can_hide_sidebar / can_hide_toolbar —
+pref_read:{name}:{value} + has_set_single_toolbar:{bool}
+(инъектированный хост-флаг — записан как факт домена, НЕ
+чтение: JS short-circuit пропускает чтение, порт получает
+значение — свойство без побочных эффектов) + результат
+«true»/«false»; add_has_polyfill_observer —
+observe_selector_existence:sidebar:{target} +
+observe_selector_existence:toolbar:{target} +
+connect_observer:toolbar (порт НЕ фабрикует id) +
+результат — JSON-сериализация запроса (селекторы +
+атрибуты + литерал атрибута — VERBATIM-консты).
+
+Квирки записаны (не починены): hide-триа — порядок
+записи РАЗЛИЧАЕТСЯ по портам (hideSidebar: tabbar-true
+ПЕРВЫМ; hideToolbar: toolbar-true ПЕРВЫМ — зеркало;
+hideBoth: оба true) — dispatch ПОСЛЕДНИЙ во всех трёх;
+_dispatchLayoutUpdate — конвенция ведущего подчёркивания
+СБРОШЕНА для порта (прецедент update_sidebar_is_on_right);
+пара canHide — цепи || и && (JS short-circuit пропускает
+чтение флага — порт получает инъекцию; наблюдаемо нет);
+addHasPolyfillObserver — подключается ТОЛЬКО toolbar-
+обсервер (:238 — «Always connect this observer, we need
+it even if compact mode is disabled»); JS getElementById
+МОЖЕТ вернуть null — носитель порта ненулевой str (грань
+пустого домена свидетеля — «»); два селектора РАЗЛИЧАЮТСЯ
+(sidebar несёт :not(#urlbar[zen-floating-urlbar='true']):
+:not(tab); toolbar несёт #urlbar:focus-within внутри
+:where).
+
+Рост wire-слоя — тот же wirings/compact_mode.rs: 7
+wire-функций + возврат f_str (имя — повтор домашнего
+шаблона: f_str есть в routing.rs и about.rs — модуль-
+private, коллизий нет); 8 новых строк очереди. Реестр
+дорос до 885 named-арм (compact-mode-арм — тринадцать).
+
+Свидетель b136 — 7 port-бинов (58 тестов:
+add_has_polyfill_observer — 12; hide_sidebar /
+hide_toolbar / can_hide_sidebar / can_hide_toolbar — по 8;
+hide_both / dispatch_layout_update — по 7) плюс
+python-реплика JS-семантики — генератор трейсов
+независим от харнеса; совпадение полное: 14/14.
+
+Дивергенций слайс 2 не нёс (записей — ноль).
+Числа батча: бины 2958 → 2972 (+14); аудит-очередь md5
+066e3309 → 7726190a: чистый прирост восемь строк (7 wire +
+f_str); плюс внутриаудитная правка чисел (хвост run_spec
+1169 → 1178 — +9: 7 dispatch-арм (один многострочный);
+Inventory Rust=2957 → 2964); остальной дифф —
+нумерационные сдвиги; DONE 1469, NOT_STARTED 1364 —
+метки на месте. cp — 111.37% → 111.64% (2964/2655;
+числитель +7: wire-имена). Целевой харнес — 2972/2972
+match (2/2); сьёт полный — 11970 match / 0 fail;
+пул бинов — 1432 (дельта к b135 нулевая: трейсы
+суть данные, не тест-функции).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -6664,6 +6735,20 @@ fail; пул бинов — 1432 (прирост к b134 нулевой: тре�
 | child_ops_toggle_zap_mode_same_mode | child_ops_toggle_zap_mode | hand-fixture | match |
 | child_ops_toggle_zap_mode_same_mode_focus | child_ops_toggle_zap_mode | hand-fixture | match |
 | child_ops_toggle_zap_mode_undefined_mode | child_ops_toggle_zap_mode | hand-fixture | match |
+| compact_mode_add_has_polyfill_observer_empty_targets | compact_mode_add_has_polyfill_observer | hand-fixture | match |
+| compact_mode_add_has_polyfill_observer_standard_targets | compact_mode_add_has_polyfill_observer | hand-fixture | match |
+| compact_mode_can_hide_sidebar_pref_false_flag_false | compact_mode_can_hide_sidebar | hand-fixture | match |
+| compact_mode_can_hide_sidebar_pref_false_flag_true | compact_mode_can_hide_sidebar | hand-fixture | match |
+| compact_mode_can_hide_sidebar_pref_true_flag_false | compact_mode_can_hide_sidebar | hand-fixture | match |
+| compact_mode_can_hide_sidebar_pref_true_flag_true | compact_mode_can_hide_sidebar | hand-fixture | match |
+| compact_mode_can_hide_toolbar_pref_false_flag_false | compact_mode_can_hide_toolbar | hand-fixture | match |
+| compact_mode_can_hide_toolbar_pref_false_flag_true | compact_mode_can_hide_toolbar | hand-fixture | match |
+| compact_mode_can_hide_toolbar_pref_true_flag_false | compact_mode_can_hide_toolbar | hand-fixture | match |
+| compact_mode_can_hide_toolbar_pref_true_flag_true | compact_mode_can_hide_toolbar | hand-fixture | match |
+| compact_mode_dispatch_layout_update_event_literal | compact_mode_dispatch_layout_update | hand-fixture | match |
+| compact_mode_hide_both_full_sequence | compact_mode_hide_both | hand-fixture | match |
+| compact_mode_hide_sidebar_full_sequence | compact_mode_hide_sidebar | hand-fixture | match |
+| compact_mode_hide_toolbar_full_sequence | compact_mode_hide_toolbar | hand-fixture | match |
 | compact_mode_preference_absent | compact_mode_preference | hand-fixture | match |
 | compact_mode_preference_case_sensitive | compact_mode_preference | hand-fixture | match |
 | compact_mode_preference_empty_string | compact_mode_preference | hand-fixture | match |
@@ -9037,4 +9122,4 @@ fail; пул бинов — 1432 (прирост к b134 нулевой: тре�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2958; divergence 0; unsupported 0; total 2958
+summary: match 2972; divergence 0; unsupported 0; total 2972

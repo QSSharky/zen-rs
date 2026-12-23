@@ -1,0 +1,18 @@
+{
+ "scenario": "compact_mode_can_hide_toolbar_pref_false_flag_true",
+ "port": "compact_mode_can_hide_toolbar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:420-425 (Q0975 — canHideToolbar: the && chain + the negation; the pref literal 'zen.view.compact.hide-toolbar'). The Rust port zen/compact_mode/layout_visibility.rs can_hide_toolbar (:122). Cell: pref-false — the && short-circuit NEVER reads the flag (the leg records the injected domain fact).",
+ "facts": {},
+ "call": {
+  "pref_value": false,
+  "has_set_single_toolbar": true
+ },
+ "expected": {
+  "result": "false",
+  "legs": [
+   "pref_read:zen.view.compact.hide-toolbar:false",
+   "has_set_single_toolbar:true"
+  ]
+ }
+}

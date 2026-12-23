@@ -1,0 +1,16 @@
+{
+ "scenario": "compact_mode_hide_toolbar_full_sequence",
+ "port": "compact_mode_hide_toolbar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:319-323 (Q0968 — hideToolbar: the MIRROR order — hide-toolbar true FIRST, hide-tabbar false). The Rust port zen/compact_mode/layout_visibility.rs hide_toolbar (:56). Cell: the full MIRROR sequence — toolbar-true FIRST, tabbar-false, dispatch LAST.",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_bool_pref:zen.view.compact.hide-toolbar:true",
+   "set_bool_pref:zen.view.compact.hide-tabbar:false",
+   "dispatch_layout_update"
+  ]
+ }
+}

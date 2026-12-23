@@ -9121,6 +9121,62 @@ addHasPolyfillObserver Q0963 (7 портов из 14
 Q0988 — регион JS :729-929) и слайс 4 hover-geometry
 (Q0991/Q0993/Q0996/Q0997/Q0998/Q0999 — 6 портов; семья
 закроется на 20/20).
+(батч INTEGRATION-136; слайс 2 «layout-visibility +
+observer» — продолжение семьи от 2026-12-23):
+ZenCompactMode.mjs слайс 2 (7 портов: hideSidebar Q0967,
+hideToolbar Q0968, hideBoth Q0969, _dispatchLayoutUpdate
+Q0971, canHideSidebar Q0974, canHideToolbar Q0975,
+addHasPolyfillObserver Q0963 — zen/compact_mode/
+layout_visibility.rs + has_polyfill_observer.rs — 14
+ячеек трасс).
+Семья ZenCompactMode — 20 DONE-строк; слайс 2
+покрывает 7 портов из 20 (29 трасс семьи; семья ОТКРЫТА —
+остались mouse-actions Q0988 и hover-geometry
+Q0991/Q0993/Q0996/Q0997/Q0998/Q0999).
+
+Форма ног слайса: hide-триа — set_bool_pref:{name}:{value}
+(две ноги в порядке записи) + dispatch_layout_update
+(ПОСЛЕДНЯЯ) + null; dispatch — dispatch_event:{name}
+(литерал VERBATIM ZenCompactMode:LayoutUpdate) + null;
+canHide-пара — pref_read:{name}:{value} +
+has_set_single_toolbar:{bool} (инъекция — факт домена, НЕ
+чтение) + «true»/«false»; observer —
+observe_selector_existence:sidebar/toolbar:{target} +
+connect_observer:toolbar + JSON-сериализация запроса.
+Квирки: порядок записи hide-триа РАЗЛИЧАЕТСЯ по портам
+(tabbar-true ПЕРВЫМ / toolbar-true ПЕРВЫМ — зеркало / оба
+true); ведущее подчёркивание _dispatchLayoutUpdate
+СБРОШЕНА (прецедент update_sidebar_is_on_right); || и &&
+короткозамкнуты (флаг — инъекция, не наблюдаемо);
+обсервер подключает ТОЛЬКО toolbar (:238 — «Always
+connect this observer...»); getElementById МОЖЕТ вернуть
+null — носитель порта ненулевой str; селекторы РАЗЛИЧАЮТСЯ.
+Wire — тот же wirings/compact_mode.rs: 7 wire-функций +
+возврат f_str (имя — повтор домашнего шаблона); реестр
+дорос до 885 named-арм. Свидетель — 7 port-бинов (58
+тестов) и python-реплика JS-семантики: генератор
+трейсов независим от харнеса; 14/14 —
+совпадение полное.
+Дивергенций слайс не нёс (записей — ноль).
+Числа батча: бины 2958 → 2972 (+14); audit-md5
+066e3309 → 7726190a (чистый прирост 8 строк — 7 wire +
+f_str; хвост run_spec 1169 → 1178 — +9: 7 dispatch-арм
+(один многострочный); Inventory Rust=2957 → 2964;
+остальной дифф — нумерационные сдвиги); DONE 1469
+и NOT_STARTED 1364 — метки на месте; cp 111.37% → 111.64%
+(2964/2655 — числитель +7: wire-имена). Целевой харнес
+2972/2972 (2/2) — и полный сьёт: 11970 match / 0 fail;
+пул бинов — 1432 — дельта к b135 нулевая: трейсы суть
+данные, не тест-функции.
+
+Следующий шаг — INTEGRATION-137: слайс 3 mouse-actions —
+addMouseActions Q0988 (регион JS :729-929 — двести строк,
+6 witness-тестов); далее слайс 4 hover-geometry
+(_getCrossedEdge Q0991 + _positionInBounds Q0993 +
+_collapseTrackedElement Q0996 +
+_onOutsideMouseTrackerExit Q0997 +
+_clearAllHoverStates Q0998 + isSidebarPotentiallyOpen
+Q0999) — семья закроется на 20/20.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -1,0 +1,16 @@
+{
+ "scenario": "compact_mode_hide_sidebar_full_sequence",
+ "port": "compact_mode_hide_sidebar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:313-317 (Q0967 — hideSidebar: setBoolPref hide-tabbar true -> hide-toolbar false -> dispatch LAST; the write ORDER is the pin). The Rust port zen/compact_mode/layout_visibility.rs hide_sidebar (:36). Cell: the full sequence — tabbar-true FIRST, toolbar-false, dispatch LAST.",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "set_bool_pref:zen.view.compact.hide-tabbar:true",
+   "set_bool_pref:zen.view.compact.hide-toolbar:false",
+   "dispatch_layout_update"
+  ]
+ }
+}

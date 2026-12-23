@@ -1,0 +1,18 @@
+{
+ "scenario": "compact_mode_can_hide_sidebar_pref_false_flag_false",
+ "port": "compact_mode_can_hide_sidebar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:413-418 (Q0974 — canHideSidebar: the || chain; the pref literal 'zen.view.compact.hide-tabbar'; the short-circuit skips the flag read — the port receives the injected value). The Rust port zen/compact_mode/layout_visibility.rs can_hide_sidebar (:106). Cell: both false — the || chain yields false (the flag IS read here).",
+ "facts": {},
+ "call": {
+  "pref_value": false,
+  "has_set_single_toolbar": false
+ },
+ "expected": {
+  "result": "false",
+  "legs": [
+   "pref_read:zen.view.compact.hide-tabbar:false",
+   "has_set_single_toolbar:false"
+  ]
+ }
+}

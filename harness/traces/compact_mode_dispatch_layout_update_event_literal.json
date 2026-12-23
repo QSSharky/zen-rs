@@ -1,0 +1,14 @@
+{
+ "scenario": "compact_mode_dispatch_layout_update_event_literal",
+ "port": "compact_mode_dispatch_layout_update",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:370-372 (Q0971 — _dispatchLayoutUpdate: CustomEvent literal 'ZenCompactMode:LayoutUpdate'; the leading underscore is DROPPED for the port). The Rust port zen/compact_mode/layout_visibility.rs dispatch_layout_update (:92). Cell: the event-name literal rides the leg VERBATIM (colon + PascalCase segments).",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "dispatch_event:ZenCompactMode:LayoutUpdate"
+  ]
+ }
+}

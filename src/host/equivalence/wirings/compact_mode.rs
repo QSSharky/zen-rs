@@ -4,25 +4,29 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The COMPACT-MODE family wirings — INTEGRATION-135 (the
+//! The COMPACT-MODE family wirings — INTEGRATION-135/136 (the
 //! ZenCompactMode.mjs singleton; slice 1 «state + sidebar»:
 //! preference-getter Q0958 + shouldBeCompact Q0959 +
 //! sidebarIsOnRight Q0961 + sidebar Q0962 +
 //! _updateSidebarIsOnRight Q0980 + toggleSidebar Q0981 —
-//! SIX DONE ports, the fifteen trace cells). The family
-//! stays OPEN: the layout-visibility + observer slice
-//! (hideSidebar Q0967 + hideToolbar Q0968 + hideBoth Q0969 +
+//! SIX DONE ports, the fifteen trace cells; slice 2
+//! «layout-visibility + observer»: hideSidebar Q0967 +
+//! hideToolbar Q0968 + hideBoth Q0969 +
 //! _dispatchLayoutUpdate Q0971 + canHideSidebar Q0974 +
-//! canHideToolbar Q0975 + addHasPolyfillObserver Q0963), the
-//! mouse-actions slice (addMouseActions Q0988 — the
-//! two-hundred-line JS region :729-929) and the hover-geometry
-//! slice (_getCrossedEdge Q0991 + _positionInBounds Q0993 +
-//! _collapseTrackedElement Q0996 + _onOutsideMouseTrackerExit
-//! Q0997 + _clearAllHoverStates Q0998 + isSidebarPotentiallyOpen
-//! Q0999) ride the NEXT batches.
+//! canHideToolbar Q0975 + addHasPolyfillObserver Q0963 —
+//! SEVEN DONE ports, the fourteen trace cells). The family
+//! stays OPEN: the mouse-actions slice (addMouseActions
+//! Q0988 — the two-hundred-line JS region :729-929) and the
+//! hover-geometry slice (_getCrossedEdge Q0991 +
+//! _positionInBounds Q0993 + _collapseTrackedElement Q0996 +
+//! _onOutsideMouseTrackerExit Q0997 + _clearAllHoverStates
+//! Q0998 + isSidebarPotentiallyOpen Q0999) ride the NEXT
+//! batches.
 //!
 //! The mirror: src/zen/compact_mode/ carries the ports
-//! (compact_state.rs + sidebar.rs of this slice).
+//! (compact_state.rs + sidebar.rs of slice 1;
+//! layout_visibility.rs + has_polyfill_observer.rs of
+//! slice 2).
 //!
 //! The legs of slice 1: preference rides attr_read:{name}:
 //! {value} (the value null pin) + the result «true»/«false»;
@@ -36,6 +40,27 @@
 //! pref_read:{bool} + cache_after:{state} (the cache write);
 //! toggle_sidebar rides toggle_attribute:{attr}:{identity}
 //! (the VERBATIM literal zen-user-show).
+//!
+//! The legs of slice 2: the hide trio rides
+//! set_bool_pref:{name}:{value} (TWO legs in the write
+//! order) + dispatch_layout_update (LAST) + the result
+//! null; dispatch_layout_update rides dispatch_event:{name}
+//! (the VERBATIM literal ZenCompactMode:LayoutUpdate —
+//! colon included) + the result null; can_hide_sidebar /
+//! can_hide_toolbar ride pref_read:{name}:{value} +
+//! has_set_single_toolbar:{bool} (the injected host flag —
+//! recorded as a domain fact, NOT a read: the JS
+//! short-circuit skips the read, the port receives the
+//! value — the property read has no side effect, the
+//! quirk is recorded, NOT observable) + the result
+//! «true»/«false»; add_has_polyfill_observer rides
+//! observe_selector_existence:sidebar:{target} +
+//! observe_selector_existence:toolbar:{target} +
+//! connect_observer:toolbar (the port fabricates NO ids —
+//! the connect flag only) + the result — the JSON
+//! serialization of the request (both selectors + the
+//! attributes + the attribute literal — the VERBATIM
+//! consts).
 //!
 //! The QUIRK class (recorded, NOT fixed): preference — the
 //! strict === comparison against «true» (case-sensitive; the
@@ -54,18 +79,43 @@
 //! OTHER positions (:188 removeAttribute — the NS
 //! set-preference region; :1021 hasAttribute — the NS
 //! isSidebarPotentiallyOpen region) — the const pins the one
-//! source.
+//! source. Slice 2: the hide trio — the write ORDER differs
+//! per port (hideSidebar: tabbar-true FIRST; hideToolbar:
+//! toolbar-true FIRST — the mirror; hideBoth: both true) —
+//! the dispatch is LAST in all three; _dispatchLayoutUpdate
+//! — the leading-underscore convention DROPPED for the port
+//! (the module precedent: update_sidebar_is_on_right);
+//! the canHide pair — the || and && chains (the JS
+//! short-circuit skips the flag read — the port receives
+//! the injected value; NOT observable); addHasPolyfillObserver
+//! — ONLY the toolbar observer connects (:238 — «Always
+//! connect this observer, we need it even if compact mode
+//! is disabled»); the JS getElementById CAN return null —
+//! the port carrier is a non-null str (the witness
+//! empty-domain edge — «»); the two selectors DIFFER
+//! (sidebar carries :not(#urlbar[zen-floating-urlbar='true']):
+//! :not(tab); toolbar carries #urlbar:focus-within inside
+//! :where).
 // ================================================================
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::common::NavToolbox;
 use crate::zen::compact_mode::{
-    preference, should_be_compact, sidebar, sidebar_is_on_right, toggle_sidebar,
-    update_sidebar_is_on_right,
+    add_has_polyfill_observer, can_hide_sidebar, can_hide_toolbar, dispatch_layout_update,
+    hide_both, hide_sidebar, hide_toolbar, preference, should_be_compact, sidebar,
+    sidebar_is_on_right, toggle_sidebar, update_sidebar_is_on_right,
 };
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::cell::RefCell;
 use std::rc::Rc;
+
+/// The string fact read (the panic form — the trace carries it).
+fn f_str(call: &Value, key: &str) -> String {
+    call.get(key)
+        .and_then(Value::as_str)
+        .unwrap_or_else(|| panic!("the trace carries the string fact {key}"))
+        .to_string()
+}
 
 /// The bool fact read (the panic form — the trace carries it).
 fn f_bool(call: &Value, key: &str) -> bool {
@@ -229,6 +279,195 @@ pub(in crate::host::equivalence) fn wire_compact_mode_toggle_sidebar(spec: &Trac
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0967 hideSidebar wiring — the write ORDER + the
+/// dispatch LAST (:313-317; the result null).
+pub(in crate::host::equivalence) fn wire_compact_mode_hide_sidebar(spec: &TraceSpec) -> Verdict {
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    hide_sidebar(
+        {
+            let l = legs.clone();
+            move |name: &str, value: bool| {
+                l.borrow_mut().push(format!("set_bool_pref:{name}:{value}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move || l.borrow_mut().push("dispatch_layout_update".to_string())
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0968 hideToolbar wiring — the MIRROR order + the
+/// dispatch LAST (:319-323; the result null).
+pub(in crate::host::equivalence) fn wire_compact_mode_hide_toolbar(spec: &TraceSpec) -> Verdict {
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    hide_toolbar(
+        {
+            let l = legs.clone();
+            move |name: &str, value: bool| {
+                l.borrow_mut().push(format!("set_bool_pref:{name}:{value}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move || l.borrow_mut().push("dispatch_layout_update".to_string())
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0969 hideBoth wiring — both prefs TRUE + the
+/// dispatch LAST (:325-329; the result null).
+pub(in crate::host::equivalence) fn wire_compact_mode_hide_both(spec: &TraceSpec) -> Verdict {
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    hide_both(
+        {
+            let l = legs.clone();
+            move |name: &str, value: bool| {
+                l.borrow_mut().push(format!("set_bool_pref:{name}:{value}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move || l.borrow_mut().push("dispatch_layout_update".to_string())
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0971 _dispatchLayoutUpdate wiring — the event-name
+/// literal (:370-372; the result null).
+pub(in crate::host::equivalence) fn wire_compact_mode_dispatch_layout_update(
+    spec: &TraceSpec,
+) -> Verdict {
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    dispatch_layout_update({
+        let l = legs.clone();
+        move |name: &str| l.borrow_mut().push(format!("dispatch_event:{name}"))
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0974 canHideSidebar wiring — the || chain
+/// (:413-418; the result «true»/«false»; the flag leg is
+/// the injected domain fact — NOT a read).
+pub(in crate::host::equivalence) fn wire_compact_mode_can_hide_sidebar(
+    spec: &TraceSpec,
+) -> Verdict {
+    let pref_value = f_bool(&spec.call, "pref_value");
+    let flag = f_bool(&spec.call, "has_set_single_toolbar");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let answer = can_hide_sidebar(
+        {
+            let l = legs.clone();
+            move |name: &str| {
+                l.borrow_mut()
+                    .push(format!("pref_read:{name}:{pref_value}"));
+                pref_value
+            }
+        },
+        flag,
+    );
+    legs.borrow_mut()
+        .push(format!("has_set_single_toolbar:{flag}"));
+    let observed = legs.borrow().clone();
+    let result = Value::from(if answer { "true" } else { "false" });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0975 canHideToolbar wiring — the && chain + the
+/// negation (:420-425; the result «true»/«false»).
+pub(in crate::host::equivalence) fn wire_compact_mode_can_hide_toolbar(
+    spec: &TraceSpec,
+) -> Verdict {
+    let pref_value = f_bool(&spec.call, "pref_value");
+    let flag = f_bool(&spec.call, "has_set_single_toolbar");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let answer = can_hide_toolbar(
+        {
+            let l = legs.clone();
+            move |name: &str| {
+                l.borrow_mut()
+                    .push(format!("pref_read:{name}:{pref_value}"));
+                pref_value
+            }
+        },
+        flag,
+    );
+    legs.borrow_mut()
+        .push(format!("has_set_single_toolbar:{flag}"));
+    let observed = legs.borrow().clone();
+    let result = Value::from(if answer { "true" } else { "false" });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0963 addHasPolyfillObserver wiring — the request
+/// construction (:206-239; the result — the JSON
+/// serialization of the observers; the port fabricates NO
+/// ids).
+pub(in crate::host::equivalence) fn wire_compact_mode_add_has_polyfill_observer(
+    spec: &TraceSpec,
+) -> Verdict {
+    let sidebar_target = f_str(&spec.call, "sidebar_target");
+    let toolbar_wrapper = f_str(&spec.call, "toolbar_wrapper");
+    let observers = add_has_polyfill_observer(&sidebar_target, &toolbar_wrapper);
+    let mut observed = vec![
+        format!(
+            "observe_selector_existence:sidebar:{}",
+            observers.sidebar_observer.target
+        ),
+        format!(
+            "observe_selector_existence:toolbar:{}",
+            observers.toolbar_observer.target
+        ),
+    ];
+    if observers.connect_toolbar_observer {
+        observed.push("connect_observer:toolbar".to_string());
+    }
+    let result = json!({
+        "sidebar_observer": {
+            "selector": observers.sidebar_observer.selector,
+            "target": observers.sidebar_observer.target,
+            "attribute": observers.sidebar_observer.attribute,
+            "attributes": observers.sidebar_observer.attributes,
+        },
+        "toolbar_observer": {
+            "selector": observers.toolbar_observer.selector,
+            "target": observers.toolbar_observer.target,
+            "attribute": observers.toolbar_observer.attribute,
+            "attributes": observers.toolbar_observer.attributes,
+        },
+        "connect_toolbar_observer": observers.connect_toolbar_observer,
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }
