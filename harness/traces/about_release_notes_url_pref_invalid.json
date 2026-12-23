@@ -1,0 +1,18 @@
+{
+ "scenario": "about_release_notes_url_pref_invalid",
+ "port": "about_release_notes_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:134-143 (Q0404 — releaseNotesURL: the pref type EQUALS PREF_INVALID — the short-circuit answers \"\" WITHOUT calling formatURLPref (no format leg)) The Rust port zen/about/update_ops.rs release_notes_url (:335).",
+ "facts": {},
+ "call": {
+  "pref_type": 0,
+  "pref_invalid": 0,
+  "url": "unused"
+ },
+ "expected": {
+  "result": "",
+  "legs": [
+   "get_pref_type:app.releaseNotesURL.aboutDialog"
+  ]
+ }
+}

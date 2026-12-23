@@ -1,0 +1,14 @@
+{
+ "scenario": "about_update_version_none",
+ "port": "about_update_version",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:209-219 (Q0411 — updateVersion: the nullish guard — no update answers \"\" BEFORE any property read (no legs)) The Rust port zen/about/update_ops.rs update_version (:110).",
+ "facts": {},
+ "call": {
+  "update": null
+ },
+ "expected": {
+  "result": "",
+  "legs": []
+ }
+}

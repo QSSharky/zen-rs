@@ -8768,11 +8768,95 @@ f_u64 — повтор, уже считан в других модулях). Ц�
 11970 match / 0 fail (пул бинов — 1432; дельта к b128
 нулевая — трейсы суть данные, не тест-функции).
 
-Следующий шаг — INTEGRATION-130: семья по каталогу очереди —
-скаут-кандидаты: zen-about.js (21 DONE-строка), ZenUIManager
-(20), ZenCompactMode (20), ZenFolder.mjs (20) — конкретную
-нарезку подтвердит скаут b130. Семья ZenSpaceRoutingManager
-ЗАКРЫТА (19 ячеечных строк + 6 отложенных с записью).
+(продолжение; 2026-12-23, INTEGRATION-130): zen-about.js слайс 1 —
+version/build-info + URL getters — семь DONE-строк (arch
+Q0397, isRollingVersion Q0398, buildDate Q0399, buildInfo
+Q0402, releaseNotesURL Q0404, manualUpdateURL Q0405,
+updateVersion Q0411 — все zen/about/update_ops.rs; зеркало
+семьи — 21 порт; lib.rs ZenAbout-стаб — inventory-запись, не
+строка очереди). Скаут семьи — крупнейшая UNTRACED-очередная
+семья после закрытия routing (21 DONE-строка Q0396..Q0416;
+21 специализированный тест-бин на порт — пул 165 свидетелей).
+СЕМЬЯ ОТКРЫТА: слайс 2 (updater-жизненный цикл — destroy
+Q0396, stopUpdateChecks Q0409, update Q0410, checkForUpdates
+Q0412, startDownload Q0413, openLink Q0407) и слайс 3 (DOM-
+статус — initVersion Q0400, addEventListener Q0401,
+copyBuildInfo Q0403, initLinks Q0406, initUpdater Q0408,
+restartToUpdate Q0414, onUpdateStatus Q0415, show Q0416) —
+следующие батчи. Wire — НОВЫЙ файл wirings/about.rs
+(прецедент routing.rs b128): плюс 7 wire-имён и 5 хелперов
+(f_str / f_bool / f_u64 / f_opt_str / legs_empty — домашние
+повторы: модуль-private хелперы, уже живущие в
+wirings/routing.rs); регистрация — через уже знакомые
+use-блоки: wirings/mod.rs + equivalence/mod.rs — плюс
+7 dispatch-арм — реестр 851 → 858 named. Бин 2856 → 2876; очередь
+регенерирована аудитом: +12 строк, метки целы.
+
+Якоря слайса 1 (zen-about.js): arch :50-56;
+isRollingVersion :65-67; buildDate :73-75; buildInfo
+:115-122; releaseNotesURL :134-143; manualUpdateURL
+:145-151; updateVersion :209-219. Результат-формы слайса:
+ВСЕ семь портов — строка. isRollingVersion / buildDate /
+buildInfo — чистые (без швов, ноги пусты); arch — строка с
+ДВУМЯ чтениями (sysinfo_arch ALWAYS :51 + is64_bit только
+внутри family-ветки :52-53 — wire реконструирует VERBATIM-
+контроль-флоу для ноги; порт читает bool простым параметром —
+host-факт, B071-прецедент); updateVersion — строка (nullish-
+guard :211-213 ОТВЕЧАЕТ ДО любых чтений — none-ячейка без
+display-фактов; buildID-чтение ЛЕНИВОЕ — только rolling);
+releaseNotesURL — строка (ДВА чтения: get_pref_type ALWAYS
+:136 + format_url_pref только при проходе INVALID-guard;
+«about:blank» exact-фильтр :138); manualUpdateURL — строка
+(TRY/CATCH :145-151 — нога ALWAYS, catch-путь сворачивается
+в ""). Ноги — colon-joined конвенция семьи: sysinfo_arch:
+{arch} + is64_bit:{bool}; update_display_version:{version} +
+update_build_id:{build_id}; get_pref_type:{pref} +
+format_url_pref:{pref} (литерал app.releaseNotesURL.
+aboutDialog); format_url_pref:{pref} (литерал
+app.update.url.manual).
+
+Квирки слайса записаны, не починены: isRollingVersion —
+String.includes CASE-SENSITIVE («T» НЕ матчит — witness
+пинит «TT» — только латинская «t»); buildDate — UTF-16
+slice-домен: короткий buildID даёт ПУСТЫЕ сегменты («2026»
+→ «2026--»; «» → «--»; порт клэмпит UTF-16-юниты —
+encode_utf16-зеркало); arch — family-list case-sensitive
+exact match («X86» проходит вербатим); buildInfo —
+template-литералы НЕ экранируются: пустые значения оставляют
+висячие разделители («  ()» / «Firefox » / «Build ID » /
+« »); updateVersion — nullish-guard перед чтениями,
+buildID-чтение ленивое (только rolling); releaseNotesURL —
+БЕЗ try/catch (асимметрия с manualUpdateURL — запись зеркала:
+падающий шов пропускается наверх); manualUpdateURL —
+catch-payload «e» НЕ используется (E игнор —
+unwrap_or_default fold). Стаб lib.rs (new / get_version /
+get_build_info — inventory-записи): стабовый get_build_info
+«Build: 2026-12-05» дивергирует от настоящего buildInfo-
+геттера — RECORDED, NOT fixed.
+
+js_origin-цитаты несут все 20 трасс. Свидетель портовой
+фазы: port-биналы zen_about_* (21 бин, 165 тестов; зеркала
+слайса покрыты ими же — семь бинов слайса) плюс генератор
+трейсов — python-реплика JS-семантики (независимая); она
+покрыла 7 зеркал слайса, и реплика сошлась с харнесом
+(20/20). Дивергенций нет: слайс не нёс ни одной (записей
+ноль). Очередь — метки целы: DONE 1469, NOT_STARTED 1364;
+audit-md5 6c2d04f4: движение — двенадцать новых строк (7 wire +
+5 хелперов — домашние повторы), флипов нет, остаток диффа —
+сдвиги строк по файлам. cp 110.36% → 110.62% (2937/2655 —
+числитель +7: семь wire-имён; хелперы — повторы, уже учтённые
+в других модулях). Целевой харнес — 2876/2876 match (2/2);
+Полный сьёт — 11970 match / 0 fail (пул бинов — 1432) —
+дельта к b129 нулевая: трейсы суть данные, не тест-функции.
+
+Следующий шаг — INTEGRATION-131: zen-about.js слайс 2
+(updater-жизненный цикл — шесть портов: destroy, stopUpdateChecks,
+update, checkForUpdates, startDownload, openLink) ИЛИ следующая
+семья из скаут-списка (ZenUIManager 20, ZenCompactMode 20,
+ZenFolder.mjs 20) — конкретную нарезку подтвердит скаут b131.
+Семья zen-about слайс 1 закрыт (7 ячеечных строк); семья
+ZenSpaceRoutingManager закрыта (19 ячеечных + 6 отложенных с
+записью).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -1,0 +1,19 @@
+{
+ "scenario": "about_update_version_rolling",
+ "port": "about_update_version",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:209-219 (Q0411 — updateVersion: the rolling display version — the parenthesized build date appends (\" ({date})\" verbatim); BOTH reads fire) The Rust port zen/about/update_ops.rs update_version (:110).",
+ "facts": {},
+ "call": {
+  "update": "updater-token",
+  "display_version": "1.25t",
+  "build_id": "20261029120000"
+ },
+ "expected": {
+  "result": "1.25t (2026-10-29)",
+  "legs": [
+   "update_display_version:1.25t",
+   "update_build_id:20261029120000"
+  ]
+ }
+}

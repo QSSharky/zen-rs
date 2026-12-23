@@ -1,0 +1,17 @@
+{
+ "scenario": "about_manual_update_url_throws",
+ "port": "about_manual_update_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:145-151 (Q0405 — manualUpdateURL: the throwing seam — the catch path folds to the empty string (\"\"; the catch payload `e` is UNUSED)) The Rust port zen/about/update_ops.rs manual_update_url (:301).",
+ "facts": {},
+ "call": {
+  "url": "https://www.zenbrowser.net/update/manual",
+  "throws": true
+ },
+ "expected": {
+  "result": "",
+  "legs": [
+   "format_url_pref:app.update.url.manual"
+  ]
+ }
+}

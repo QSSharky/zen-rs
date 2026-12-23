@@ -1,0 +1,17 @@
+{
+ "scenario": "about_arch_aarch64_passthrough",
+ "port": "about_arch",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:50-56 (Q0397 — arch: the non-family aarch64 — the verbatim passthrough; the is64Bit read stays lazy (no leg)) The Rust port zen/about/update_ops.rs arch (:287).",
+ "facts": {},
+ "call": {
+  "sysinfo_arch": "aarch64",
+  "is_64_bit": true
+ },
+ "expected": {
+  "result": "aarch64",
+  "legs": [
+   "sysinfo_arch:aarch64"
+  ]
+ }
+}

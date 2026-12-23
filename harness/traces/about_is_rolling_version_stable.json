@@ -1,0 +1,14 @@
+{
+ "scenario": "about_is_rolling_version_stable",
+ "port": "about_is_rolling_version",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:65-67 (Q0398 — isRollingVersion: the stable display version carries no \"t\" — false) The Rust port zen/about/update_ops.rs is_rolling_version (:10).",
+ "facts": {},
+ "call": {
+  "version": "1.25"
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

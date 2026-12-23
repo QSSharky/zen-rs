@@ -1,0 +1,18 @@
+{
+ "scenario": "about_arch_x86_64_64bit",
+ "port": "about_arch",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:50-56 (Q0397 — arch: the x86-64 family member with the 64-bit appinfo — the \"64-bit\" label; BOTH reads fire) The Rust port zen/about/update_ops.rs arch (:287).",
+ "facts": {},
+ "call": {
+  "sysinfo_arch": "x86-64",
+  "is_64_bit": true
+ },
+ "expected": {
+  "result": "64-bit",
+  "legs": [
+   "sysinfo_arch:x86-64",
+   "is64_bit:true"
+  ]
+ }
+}

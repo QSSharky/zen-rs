@@ -1,0 +1,17 @@
+{
+ "scenario": "about_update_version_stable",
+ "port": "about_update_version",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:209-219 (Q0411 — updateVersion: the stable display version — the bare version; the buildID read stays lazy (no leg)) The Rust port zen/about/update_ops.rs update_version (:110).",
+ "facts": {},
+ "call": {
+  "update": "updater-token",
+  "display_version": "134.0.1"
+ },
+ "expected": {
+  "result": "134.0.1",
+  "legs": [
+   "update_display_version:134.0.1"
+  ]
+ }
+}

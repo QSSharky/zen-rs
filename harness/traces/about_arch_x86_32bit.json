@@ -1,0 +1,18 @@
+{
+ "scenario": "about_arch_x86_32bit",
+ "port": "about_arch",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:50-56 (Q0397 — arch: the x86 family member with the 32-bit appinfo — the \"32-bit\" label; BOTH reads fire) The Rust port zen/about/update_ops.rs arch (:287).",
+ "facts": {},
+ "call": {
+  "sysinfo_arch": "x86",
+  "is_64_bit": false
+ },
+ "expected": {
+  "result": "32-bit",
+  "legs": [
+   "sysinfo_arch:x86",
+   "is64_bit:false"
+  ]
+ }
+}

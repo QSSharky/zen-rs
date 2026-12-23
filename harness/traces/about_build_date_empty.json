@@ -1,0 +1,14 @@
+{
+ "scenario": "about_build_date_empty",
+ "port": "about_build_date",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:73-75 (Q0399 — buildDate: the empty build id — every slice empty, the double-dash shape (\"--\")) The Rust port zen/about/update_ops.rs build_date (:16).",
+ "facts": {},
+ "call": {
+  "build_id": ""
+ },
+ "expected": {
+  "result": "--",
+  "legs": []
+ }
+}

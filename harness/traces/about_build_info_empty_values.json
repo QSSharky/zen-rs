@@ -1,0 +1,20 @@
+{
+ "scenario": "about_build_info_empty_values",
+ "port": "about_build_info",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:115-122 (Q0402 — buildInfo: the empty values — the template literals do NOT escape, the dangling separators ride (quirk recorded, NOT fixed)) The Rust port zen/about/update_ops.rs build_info (:311).",
+ "facts": {},
+ "call": {
+  "app_name": "",
+  "version_display": "",
+  "firefox_version": "",
+  "arch": "",
+  "app_build_id": "",
+  "sysinfo_name": "",
+  "sysinfo_version": ""
+ },
+ "expected": {
+  "result": "  ()\nFirefox \nBuild ID \n ",
+  "legs": []
+ }
+}

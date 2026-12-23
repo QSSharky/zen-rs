@@ -1,0 +1,20 @@
+{
+ "scenario": "about_build_info_full",
+ "port": "about_build_info",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:115-122 (Q0402 — buildInfo: the FOUR template lines joined with \"\\n\" — the values pass through unescaped) The Rust port zen/about/update_ops.rs build_info (:311).",
+ "facts": {},
+ "call": {
+  "app_name": "Zen",
+  "version_display": "1.25t",
+  "firefox_version": "134.0.1",
+  "arch": "64-bit",
+  "app_build_id": "20261029120000",
+  "sysinfo_name": "Linux",
+  "sysinfo_version": "6.11"
+ },
+ "expected": {
+  "result": "Zen 1.25t (64-bit)\nFirefox 134.0.1\nBuild ID 20261029120000\nLinux 6.11",
+  "legs": []
+ }
+}

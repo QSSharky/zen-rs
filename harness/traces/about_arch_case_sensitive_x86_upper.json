@@ -1,0 +1,17 @@
+{
+ "scenario": "about_arch_case_sensitive_x86_upper",
+ "port": "about_arch",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:50-56 (Q0397 — arch: the case-sensitive exact match — \"X86\" is NOT a family member, the verbatim passthrough (quirk recorded, NOT fixed)) The Rust port zen/about/update_ops.rs arch (:287).",
+ "facts": {},
+ "call": {
+  "sysinfo_arch": "X86",
+  "is_64_bit": false
+ },
+ "expected": {
+  "result": "X86",
+  "legs": [
+   "sysinfo_arch:X86"
+  ]
+ }
+}

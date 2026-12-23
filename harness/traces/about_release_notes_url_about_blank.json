@@ -1,0 +1,19 @@
+{
+ "scenario": "about_release_notes_url_about_blank",
+ "port": "about_release_notes_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:134-143 (Q0404 — releaseNotesURL: the about:blank exact-match filter — the fallback \"\"; BOTH reads fire) The Rust port zen/about/update_ops.rs release_notes_url (:335).",
+ "facts": {},
+ "call": {
+  "pref_type": 64,
+  "pref_invalid": 0,
+  "url": "about:blank"
+ },
+ "expected": {
+  "result": "",
+  "legs": [
+   "get_pref_type:app.releaseNotesURL.aboutDialog",
+   "format_url_pref:app.releaseNotesURL.aboutDialog"
+  ]
+ }
+}

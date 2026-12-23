@@ -5686,8 +5686,103 @@ f_u64 — повтор домашнего шаблона; флипов ноль;
 11970 match / 0 fail — дельта к b128 нулевая (трейсы суть
 данные, не тест-функции).
 
+## Срез 103 (INTEGRATION-130): zen-about.js,
+слайс 1 — version/build-info + URL getters (7 портов:
+arch Q0397, isRollingVersion Q0398, buildDate Q0399,
+buildInfo Q0402, releaseNotesURL Q0404, manualUpdateURL
+Q0405, updateVersion Q0411 — все в zen/about/update_ops.rs;
+зеркало семьи — 21 порт; lib.rs ZenAbout-стаб — inventory-
+запись, не строка очереди). СЕМЬЯ ОТКРЫТА: слайс 2 (updater-
+жизненный цикл: destroy Q0396, stopUpdateChecks Q0409, update
+Q0410, checkForUpdates Q0412, startDownload Q0413, openLink
+Q0407) и слайс 3 (DOM-статус: initVersion Q0400,
+addEventListener Q0401, copyBuildInfo Q0403, initLinks Q0406,
+initUpdater Q0408, restartToUpdate Q0414, onUpdateStatus
+Q0415, show Q0416) — следующие батчи. Скаут семьи —
+крупнейшая UNTRACED-очередная семья после закрытия routing
+(21 DONE-строка Q0396..Q0416; 21 специализированный тест-бин
+на порт — пул 165 свидетелей). НОВЫЙ wire-файл wirings/about.rs
+(прецедент routing.rs b128): плюс 7 wire-имён и 5 хелперов
+(f_str / f_bool / f_u64 / f_opt_str / legs_empty — домашние
+повторы: модуль-private хелперы, уже живущие в
+wirings/routing.rs). Регистрация — через уже знакомые
+use-блоки: wirings/mod.rs и equivalence/mod.rs — плюс
+7 dispatch-арм — реестр 851 → 858. Ячеек — двадцать.
+
+Формы результата слайса: ВСЕ семь портов — строка.
+isRollingVersion / buildDate / buildInfo — чистые (без швов,
+ноги пусты); arch — строка с ДВУМЯ чтениями (sysinfo_arch
+ALWAYS :51 + is64_bit только внутри family-ветки :52-53 —
+wire реконструирует VERBATIM-контроль-флоу для ноги; порт
+читает bool простым параметром — host-факт, B071-прецедент);
+updateVersion — строка (nullish-guard :211-213 ОТВЕЧАЕТ ДО
+любых чтений — none-ячейка без display-фактов; buildID-чтение
+ЛЕНИВОЕ — только rolling); releaseNotesURL — строка (ДВА
+чтения: get_pref_type ALWAYS :136 + format_url_pref только
+при проходе INVALID-guard; «about:blank» exact-фильтр :138);
+manualUpdateURL — строка (TRY/CATCH :145-151 — нога ALWAYS,
+catch-путь сворачивается в ""). Ноги — colon-joined конвенция
+семьи: sysinfo_arch:{arch} + is64_bit:{bool};
+update_display_version:{version} + update_build_id:{build_id};
+get_pref_type:{pref} + format_url_pref:{pref} (литерал
+app.releaseNotesURL.aboutDialog); format_url_pref:{pref}
+(литерал app.update.url.manual).
+
+Квирки записаны, не починены: isRollingVersion —
+String.includes CASE-SENSITIVE («T» НЕ матчит — witness пинит
+«TT» — только латинская «t»); buildDate — UTF-16 slice-домен:
+короткий buildID даёт ПУСТЫЕ сегменты («2026» → «2026--»;
+«» → «--»; порт клэмпит UTF-16-юниты — encode_utf16-зеркало);
+arch — family-list case-sensitive exact match («X86» проходит
+вербатим); buildInfo — template-литералы НЕ экранируются:
+пустые значения оставляют висячие разделители («  ()» /
+«Firefox » / «Build ID » / « »); updateVersion — nullish-guard
+перед чтениями, buildID-чтение ленивое (только rolling);
+releaseNotesURL — БЕЗ try/catch (асимметрия с manualUpdateURL —
+запись зеркала: падающий шов пропускается наверх);
+manualUpdateURL — catch-payload «e» НЕ используется (E игнор —
+unwrap_or_default fold). Стаб lib.rs (new / get_version /
+get_build_info — inventory-записи): стабовый get_build_info
+«Build: 2026-12-05» дивергирует от настоящего buildInfo-
+геттера — RECORDED, NOT fixed.
+
+Свидетель b130 — те же 21 port-бинал zen_about_*_tests
+(165 тестов; зеркала слайса покрыты ими же — семь бинов
+слайса) плюс генератор трейсов — python-реплика JS-семантики,
+независимая; она покрыла 7 зеркал слайса, и реплика сошлась
+с харнесом (20/20). Дивергенций нет: слайс не нёс ни одной
+(записей ноль). Очередь — метки целы: DONE 1469,
+NOT_STARTED 1364; audit-md5 6c2d04f4: движение — двенадцать
+новых строк (7 wire + 5 хелперов — домашние повторы), флипов
+нет, остаток диффа — сдвиги строк по файлам. cp
+110.36% → 110.62% (2937/2655 — числитель +7: семь wire-имён;
+хелперы — повторы, уже учтённые в других модулях). Целевой
+харнес — 2876/2876 match (2/2); сьёт — 11970 match / 0 fail:
+дельта к b129 нулевая — трейсы суть данные, а не
+тест-функции.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
+| about_arch_aarch64_passthrough | about_arch | hand-fixture | match |
+| about_arch_case_sensitive_x86_upper | about_arch | hand-fixture | match |
+| about_arch_x86_32bit | about_arch | hand-fixture | match |
+| about_arch_x86_64_64bit | about_arch | hand-fixture | match |
+| about_build_date_empty | about_build_date | hand-fixture | match |
+| about_build_date_full | about_build_date | hand-fixture | match |
+| about_build_date_short | about_build_date | hand-fixture | match |
+| about_build_info_empty_values | about_build_info | hand-fixture | match |
+| about_build_info_full | about_build_info | hand-fixture | match |
+| about_is_rolling_version_stable | about_is_rolling_version | hand-fixture | match |
+| about_is_rolling_version_twilight | about_is_rolling_version | hand-fixture | match |
+| about_is_rolling_version_uppercase_t | about_is_rolling_version | hand-fixture | match |
+| about_manual_update_url_ok | about_manual_update_url | hand-fixture | match |
+| about_manual_update_url_throws | about_manual_update_url | hand-fixture | match |
+| about_release_notes_url_about_blank | about_release_notes_url | hand-fixture | match |
+| about_release_notes_url_pref_invalid | about_release_notes_url | hand-fixture | match |
+| about_release_notes_url_pref_valid | about_release_notes_url | hand-fixture | match |
+| about_update_version_none | about_update_version | hand-fixture | match |
+| about_update_version_rolling | about_update_version | hand-fixture | match |
+| about_update_version_stable | about_update_version | hand-fixture | match |
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
 | add_swipe_after_swipe_action_ongoing | add_swipe_after_swipe_action | hand-fixture | match |
 | add_swipe_destroy_element_normal | add_swipe_destroy_element | hand-fixture | match |
@@ -8545,4 +8640,4 @@ f_u64 — повтор домашнего шаблона; флипов ноль;
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2856; divergence 0; unsupported 0; total 2856
+summary: match 2876; divergence 0; unsupported 0; total 2876

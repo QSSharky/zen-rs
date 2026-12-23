@@ -1,0 +1,17 @@
+{
+ "scenario": "about_manual_update_url_ok",
+ "port": "about_manual_update_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:145-151 (Q0405 — manualUpdateURL: the pref formats — the url returns verbatim; the leg fires ALWAYS) The Rust port zen/about/update_ops.rs manual_update_url (:301).",
+ "facts": {},
+ "call": {
+  "url": "https://www.zenbrowser.net/update/manual",
+  "throws": false
+ },
+ "expected": {
+  "result": "https://www.zenbrowser.net/update/manual",
+  "legs": [
+   "format_url_pref:app.update.url.manual"
+  ]
+ }
+}

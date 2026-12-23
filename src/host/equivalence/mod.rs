@@ -78,6 +78,8 @@ pub use types::{AttrFact, Expected, Facts, FieldFinal, Row, TraceSpec, Verdict, 
 use std::path::Path;
 
 use wirings::{
+    wire_about_arch, wire_about_build_date, wire_about_build_info, wire_about_is_rolling_version,
+    wire_about_manual_update_url, wire_about_release_notes_url, wire_about_update_version,
     wire_add_swipe_after_swipe_action, wire_add_swipe_destroy_element, wire_add_swipe_ease_in_out,
     wire_add_swipe_end_swipe, wire_add_swipe_library_on_right,
     wire_add_swipe_on_swipe_animation_end, wire_add_swipe_progress, wire_add_swipe_rubber_band,
@@ -1608,6 +1610,13 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "routing_should_defer_tab_selection" => wire_routing_should_defer_tab_selection(spec),
         "routing_should_redirect_navigation" => wire_routing_should_redirect_navigation(spec),
         "routing_add_route_for_selected" => wire_routing_add_route_for_selected(spec),
+        "about_is_rolling_version" => wire_about_is_rolling_version(spec),
+        "about_build_date" => wire_about_build_date(spec),
+        "about_arch" => wire_about_arch(spec),
+        "about_build_info" => wire_about_build_info(spec),
+        "about_update_version" => wire_about_update_version(spec),
+        "about_release_notes_url" => wire_about_release_notes_url(spec),
+        "about_manual_update_url" => wire_about_manual_update_url(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },
