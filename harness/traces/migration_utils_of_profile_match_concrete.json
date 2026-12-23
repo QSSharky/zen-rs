@@ -1,0 +1,15 @@
+{
+ "scenario": "migration_utils_of_profile_match_concrete",
+ "port": "migration_utils_of_profile",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:407-408 (Q1974 -- ofProfile: the concrete profile matches the concrete id). Rust port migration/lib.rs of_profile (:175). Cell: migration_utils_of_profile_match_concrete -- the concrete profile matches the concrete id. Witness: tests/zen_migration_of_profile_tests.rs.",
+ "facts": {},
+ "call": {
+  "entry_profile": "P1",
+  "profile_id": "P1"
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

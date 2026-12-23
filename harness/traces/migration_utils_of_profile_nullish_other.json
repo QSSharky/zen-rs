@@ -1,0 +1,15 @@
+{
+ "scenario": "migration_utils_of_profile_nullish_other",
+ "port": "migration_utils_of_profile",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:407-408 (Q1974 -- ofProfile: the substituted default does not match the other id). Rust port migration/lib.rs of_profile (:175). Cell: migration_utils_of_profile_nullish_other -- the substituted default does not match the other id. Witness: tests/zen_migration_of_profile_tests.rs.",
+ "facts": {},
+ "call": {
+  "entry_profile": null,
+  "profile_id": "Other"
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

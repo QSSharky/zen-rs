@@ -1,0 +1,35 @@
+{
+ "scenario": "migration_utils_flatten_tabs_anchor_inline_witness",
+ "port": "migration_utils_flatten_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:593-597 (Q1981 -- flattenTabs: the inline-test anchor \u2014 folder > tab flattens to the single tab). Rust port migration/lib.rs flatten_tabs (:30). Cell: migration_utils_flatten_tabs_anchor_inline_witness -- the inline-test anchor \u2014 folder > tab flattens to the single tab. Witness: src/zen/migration/tests.rs. THIN WITNESS \u2014 the ONE inline test (test_flatten_tabs); the extension cells below are REPLICA-derived.",
+ "facts": {},
+ "call": {
+  "items": [
+   {
+    "item_type": "folder",
+    "title": "folder",
+    "url": null,
+    "items": [
+     {
+      "item_type": "tab",
+      "title": "tab",
+      "url": "url",
+      "items": []
+     }
+    ]
+   }
+  ]
+ },
+ "expected": {
+  "result": [
+   {
+    "item_type": "tab",
+    "title": "tab",
+    "url": "url",
+    "items": []
+   }
+  ],
+  "legs": []
+ }
+}

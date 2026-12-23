@@ -1,0 +1,14 @@
+{
+ "scenario": "migration_utils_normalize_url_http_scheme",
+ "port": "migration_utils_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:89-102 (Q1959 -- normalizeUrl: the PARSED-double normalizer leg: http scheme). Rust port migration/utils.rs normalize_url (:62). Cell: migration_utils_normalize_url_http_scheme -- the PARSED-double normalizer leg: http scheme. Witness: tests/zen_migration_normalize_url_tests.rs.",
+ "facts": {},
+ "call": {
+  "url": "http://example.org/p"
+ },
+ "expected": {
+  "result": "PARSED(http://example.org/p)",
+  "legs": []
+ }
+}

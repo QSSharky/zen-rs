@@ -1,0 +1,23 @@
+{
+ "scenario": "migration_utils_pairs_odd_tail_dropped",
+ "port": "migration_utils_pairs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:73-82 (Q1958 -- pairs: the odd tail element is DROPPED (the i + 1 < length guard)). Rust port migration/lib.rs pairs (:150). Cell: migration_utils_pairs_odd_tail_dropped -- the odd tail element is DROPPED (the i + 1 < length guard). Witness: tests/zen_migration_pairs_tests.rs.",
+ "facts": {},
+ "call": {
+  "list": [
+   "a",
+   "b",
+   "c"
+  ]
+ },
+ "expected": {
+  "result": [
+   [
+    "a",
+    "b"
+   ]
+  ],
+  "legs": []
+ }
+}

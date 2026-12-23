@@ -1,0 +1,29 @@
+{
+ "scenario": "migration_utils_pairs_generic_numbers",
+ "port": "migration_utils_pairs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:73-82 (Q1958 -- pairs: the generic element type pairs numbers too (T: Clone contrast)). Rust port migration/lib.rs pairs (:150). Cell: migration_utils_pairs_generic_numbers -- the generic element type pairs numbers too (T: Clone contrast). Witness: tests/zen_migration_pairs_tests.rs.",
+ "facts": {},
+ "call": {
+  "list": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "expected": {
+  "result": [
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    4
+   ]
+  ],
+  "legs": []
+ }
+}

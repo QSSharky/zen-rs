@@ -1,0 +1,14 @@
+{
+ "scenario": "migration_utils_normalize_url_href_passthrough",
+ "port": "migration_utils_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:89-102 (Q1959 -- normalizeUrl: the PARSED-double normalizer leg: href passthrough). Rust port migration/utils.rs normalize_url (:62). Cell: migration_utils_normalize_url_href_passthrough -- the PARSED-double normalizer leg: href passthrough. Witness: tests/zen_migration_normalize_url_tests.rs.",
+ "facts": {},
+ "call": {
+  "url": "http://a"
+ },
+ "expected": {
+  "result": "PARSED(http://a)",
+  "legs": []
+ }
+}

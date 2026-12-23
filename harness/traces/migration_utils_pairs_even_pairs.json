@@ -1,0 +1,28 @@
+{
+ "scenario": "migration_utils_pairs_even_pairs",
+ "port": "migration_utils_pairs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:73-82 (Q1958 -- pairs: an even length pairs cleanly (the stride-2 loop)). Rust port migration/lib.rs pairs (:150). Cell: migration_utils_pairs_even_pairs -- an even length pairs cleanly (the stride-2 loop). Witness: tests/zen_migration_pairs_tests.rs.",
+ "facts": {},
+ "call": {
+  "list": [
+   "a",
+   "b",
+   "c",
+   "d"
+  ]
+ },
+ "expected": {
+  "result": [
+   [
+    "a",
+    "b"
+   ],
+   [
+    "c",
+    "d"
+   ]
+  ],
+  "legs": []
+ }
+}

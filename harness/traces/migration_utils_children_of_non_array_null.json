@@ -1,0 +1,15 @@
+{
+ "scenario": "migration_utils_children_of_non_array_null",
+ "port": "migration_utils_children_of",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:318-329 (Q1971 -- childrenOf: the null items value yields the empty map). Rust port host/migration_items.rs children_of (:240). Cell: migration_utils_children_of_non_array_null -- the null items value yields the empty map. Witness: tests/host_migration_items_tests.rs. The B6 host-side adapter serves the seam (decision B6 \u2014 Q1971 stays unported).",
+ "facts": {},
+ "call": {
+  "items": null,
+  "parent_id": "root"
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

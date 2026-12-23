@@ -275,8 +275,12 @@ pub(super) use media_controller::{
 pub(super) use migration_utils::{
     wire_migration_utils_arc_color, wire_migration_utils_arc_profile_id,
     wire_migration_utils_arc_space_icon, wire_migration_utils_arc_space_theme,
-    wire_migration_utils_arc_space_title, wire_migration_utils_clamp,
-    wire_migration_utils_color_brightness, wire_migration_utils_space_theme_from_arc,
+    wire_migration_utils_arc_space_title, wire_migration_utils_bookmark_children_to_items,
+    wire_migration_utils_children_of, wire_migration_utils_clamp,
+    wire_migration_utils_color_brightness, wire_migration_utils_convert,
+    wire_migration_utils_filter_arc_plan, wire_migration_utils_flatten_tabs,
+    wire_migration_utils_normalize_url, wire_migration_utils_of_profile,
+    wire_migration_utils_pairs, wire_migration_utils_space_theme_from_arc,
 };
 pub(super) use parent_ops::{
     wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,

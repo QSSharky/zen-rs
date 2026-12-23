@@ -1,0 +1,43 @@
+{
+ "scenario": "migration_utils_children_of_duplicate_last_wins",
+ "port": "migration_utils_children_of",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:318-329 (Q1971 -- childrenOf: the Map.set duplicate semantics \u2014 the LAST value wins, the FIRST position kept). Rust port host/migration_items.rs children_of (:240). Cell: migration_utils_children_of_duplicate_last_wins -- the Map.set duplicate semantics \u2014 the LAST value wins, the FIRST position kept. Witness: tests/host_migration_items_tests.rs. The B6 host-side adapter serves the seam (decision B6 \u2014 Q1971 stays unported).",
+ "facts": {},
+ "call": {
+  "items": [
+   "k0",
+   {
+    "id": "root",
+    "childrenIds": [
+     "x"
+    ]
+   },
+   "k1",
+   {
+    "id": "x",
+    "title": "first"
+   },
+   "k2",
+   {
+    "id": "x",
+    "title": "second"
+   }
+  ],
+  "parent_id": "root"
+ },
+ "expected": {
+  "result": [
+   {
+    "id": "x",
+    "title": "second",
+    "data_tab": false,
+    "data_tab_saved_url": null,
+    "data_tab_saved_title": null,
+    "data_list": false,
+    "data_split_view": false
+   }
+  ],
+  "legs": []
+ }
+}

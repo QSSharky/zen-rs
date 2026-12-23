@@ -8187,6 +8187,67 @@ underflow-ячейки HAND-DERIVED из VERBATIM-формулы
 Слайс подведён — ВОСЕМЬ портов arc-readers в ячейках;
 ZenMigrationUtils — слайс 1 из 2 (слайс 2 — b159;
 семья закроется на 16/16).
+## Срез 132 (INTEGRATION-159): ZenMigrationUtils.sys.mjs,
+слайс 2 «family finale» (ВОСЕМЬ портов —
+pairs Q1958 / normalizeUrl Q1959 / childrenOf Q1971 /
+convert Q1972 / filterArcPlan Q1973 / ofProfile Q1974 /
+bookmarkChildrenToItems Q1979 / flattenTabs Q1981 —
+ядро src/zen/migration/: lib.rs (pairs :150 + of_profile
+:175 + impl filter_arc_plan :109 / flatten_tabs :30) +
+utils.rs (normalize_url :62 + convert :191 +
+bookmark_children_to_items :354); JS :73-82, :89-102,
+:318-329, :330-364, :403-413, :407-408, :543-568,
+:593-597; 78 ячеек трасс). Семья 16 DONE-строк ЗАКРЫТА —
+16/16 (слайс 1 «arc-readers кластер» был b158).
+Witness-бины ЕСТЬ (ШЕСТЬ бинов — zen_migration_pairs /
+normalize_url / convert / filter_arc_plan / of_profile /
+bookmark_children_to_items — оракул-таблицы; +
+host_migration_items_tests — B6-адаптер childrenOf;
+flattenTabs Q1981 — THIN WITNESS: единственный
+inline-test test_flatten_tabs в src/zen/migration/tests.rs
+— якорная ячейка + реплика-расширения).
+
+Кодировки слайса 2: ДВА parse-дабла (каждый wire везёт
+СВОЙ witness-дабл) — normalizeUrl PARSED (fake_parse-
+контракт бина: «scheme://rest» -> (scheme+":",
+"PARSED(scheme://rest)"), ASCII-домен схемы); convert /
+bookmarkChildrenToItems AS-IS (parse_seam-контракт: href
+= вход). childrenOf Q1971 — B6 host-side (решение B6:
+порт остаётся непортированным — items-Map + parentID-
+fallback обход живут в src/host/migration_items.rs;
+wire везёт РЕАЛЬНЫЙ адаптер MigrationItems::from_pairs_array
++ children_of; legs childrenOf/convert едут raw pairs-array
+формой). TYPE_FOLDER/TYPE_BOOKMARK (TF=2/TB=1) — HOST-
+EXTRACT константы Gecko (решение B6; wire-константы по
+конвенции бинов). normalizeUrl — NOT-flat доступ
+zen::migration::utils::normalize_url (NAME-ONLY коллизия
+с DONE space_routing normalize_url Q2369 — прецедент B355).
+Кодировки записей: convert/bcm — JS-порядок ключей
+(type, url, title[, renamed] — renamed ТОЛЬКО как true,
+ключ ОТСУТСТВУЕТ при false); carrier-деревья — snake_case
+Rust-структурные ключи (прецедент b157/b158); flatten-
+pass-through сохраняет объект как есть (wire-энкодер =
+4 ключа Rust-структуры). Квирки (записаны, НЕ починены):
+pointer-equality falsy-guard filterArcPlan (не JSON-
+наблюдаема); URL.isInstance нога normalizeUrl :90-92
+host-side; P12 seam-once + purity-тесты не JSON-наблюдаемы;
+null-child bcm — carrier subsumes. ДИВЕРГЕНЦИЙ поведения
+слайса 2 — НЕТ.
+
+Двойной пин слайса 2: python-реплика JS-семантики
+против НЕЗАВИСИМОЙ бин-таблицы (70 пин-проверок — восемь
+портовых witness-таблиц); emitted-ячейки кросс-чекают
+реплику против bin-sourced ожиданий. Пин-ловушка
+СРАБОТАЛА на первом прогоне — 5 расхождений (ошибочная
+форма witness-таблиц: ЧЕТЫРЕ CHILDREN_BIN-записи во
+вложенной парной форме вместо плоского pairs-array + одна
+корневая ссылка depth_boundary_32_no_push); исправлены
+в ТАБЛИЦАХ генератора, реплика не тронута — второй
+прогон 70/70 ok.
+
+Слайс 2 подведён — ВОСЕМЬ портов в ячейках; семья
+ZenMigrationUtils ЗАКРЫТА — 16/16 (arc-readers + family
+finale).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9564,6 +9625,25 @@ ZenMigrationUtils — слайс 1 из 2 (слайс 2 — b159;
 | migration_utils_arc_space_title_trimmed_wins | migration_utils_arc_space_title | hand-fixture | match |
 | migration_utils_arc_space_title_whitespace_default_id_personal | migration_utils_arc_space_title | hand-fixture | match |
 | migration_utils_arc_space_title_whitespace_other_id_numbered | migration_utils_arc_space_title | hand-fixture | match |
+| migration_utils_bookmark_children_to_items_depth_32_processes | migration_utils_bookmark_children_to_items | hand-fixture | match |
+| migration_utils_bookmark_children_to_items_depth_guard_33 | migration_utils_bookmark_children_to_items | hand-fixture | match |
+| migration_utils_bookmark_children_to_items_folder_length_guard_empty | migration_utils_bookmark_children_to_items | hand-fixture | match |
+| migration_utils_bookmark_children_to_items_folder_length_guard_nonempty | migration_utils_bookmark_children_to_items | hand-fixture | match |
+| migration_utils_bookmark_children_to_items_nested_recursion | migration_utils_bookmark_children_to_items | hand-fixture | match |
+| migration_utils_bookmark_children_to_items_title_fallback_identity | migration_utils_bookmark_children_to_items | hand-fixture | match |
+| migration_utils_bookmark_children_to_items_type_bookmark_tab_leg | migration_utils_bookmark_children_to_items | hand-fixture | match |
+| migration_utils_bookmark_children_to_items_type_other_skips | migration_utils_bookmark_children_to_items | hand-fixture | match |
+| migration_utils_bookmark_children_to_items_type_undefined_tab_leg | migration_utils_bookmark_children_to_items | hand-fixture | match |
+| migration_utils_bookmark_children_to_items_url_empty_no_push | migration_utils_bookmark_children_to_items | hand-fixture | match |
+| migration_utils_bookmark_children_to_items_url_null_no_push | migration_utils_bookmark_children_to_items | hand-fixture | match |
+| migration_utils_children_of_duplicate_last_wins | migration_utils_children_of | hand-fixture | match |
+| migration_utils_children_of_fallback_insertion_order | migration_utils_children_of | hand-fixture | match |
+| migration_utils_children_of_fixture_root_leg1 | migration_utils_children_of | hand-fixture | match |
+| migration_utils_children_of_ingest_filter_string_id | migration_utils_children_of | hand-fixture | match |
+| migration_utils_children_of_leg1_order_ghost_filter | migration_utils_children_of | hand-fixture | match |
+| migration_utils_children_of_leg1_priority | migration_utils_children_of | hand-fixture | match |
+| migration_utils_children_of_non_array_null | migration_utils_children_of | hand-fixture | match |
+| migration_utils_children_of_non_array_object | migration_utils_children_of | hand-fixture | match |
 | migration_utils_clamp_intensity_overflow_to_cap | migration_utils_clamp | hand-fixture | match |
 | migration_utils_clamp_intensity_underflow_to_floor | migration_utils_clamp | hand-fixture | match |
 | migration_utils_clamp_noise_overflow_to_cap | migration_utils_clamp | hand-fixture | match |
@@ -9577,6 +9657,65 @@ ZenMigrationUtils — слайс 1 из 2 (слайс 2 — b159;
 | migration_utils_color_brightness_sub_unit_zero | migration_utils_color_brightness | hand-fixture | match |
 | migration_utils_color_brightness_two_fifty_four_100 | migration_utils_color_brightness | hand-fixture | match |
 | migration_utils_color_brightness_zero_all_black | migration_utils_color_brightness | hand-fixture | match |
+| migration_utils_convert_data_absent_skips | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_depth_32_processes | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_depth_boundary_31_folder_pushed | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_depth_boundary_32_no_push | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_depth_guard_33 | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_list_branch_empty | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_list_branch_nonempty | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_priority_tab_first | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_renamed_equal_absent | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_renamed_saved_none_true | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_splitview_empty | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_splitview_inline | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_tab_construction | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_title_chain_empty_saved_empty | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_title_chain_saved_none | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_title_chain_x | migration_utils_convert | hand-fixture | match |
+| migration_utils_convert_url_null_no_push | migration_utils_convert | hand-fixture | match |
+| migration_utils_filter_arc_plan_default_substitution | migration_utils_filter_arc_plan | hand-fixture | match |
+| migration_utils_filter_arc_plan_empty_plan | migration_utils_filter_arc_plan | hand-fixture | match |
+| migration_utils_filter_arc_plan_falsy_guard_empty | migration_utils_filter_arc_plan | hand-fixture | match |
+| migration_utils_filter_arc_plan_falsy_guard_null | migration_utils_filter_arc_plan | hand-fixture | match |
+| migration_utils_filter_arc_plan_multi_slot_independent | migration_utils_filter_arc_plan | hand-fixture | match |
+| migration_utils_filter_arc_plan_no_match | migration_utils_filter_arc_plan | hand-fixture | match |
+| migration_utils_filter_arc_plan_nullish_spaces_default | migration_utils_filter_arc_plan | hand-fixture | match |
+| migration_utils_filter_arc_plan_profile_p1 | migration_utils_filter_arc_plan | hand-fixture | match |
+| migration_utils_flatten_tabs_all_folders_empty | migration_utils_flatten_tabs | hand-fixture | match |
+| migration_utils_flatten_tabs_anchor_inline_witness | migration_utils_flatten_tabs | hand-fixture | match |
+| migration_utils_flatten_tabs_deep_three_levels | migration_utils_flatten_tabs | hand-fixture | match |
+| migration_utils_flatten_tabs_empty_folder_dropped | migration_utils_flatten_tabs | hand-fixture | match |
+| migration_utils_flatten_tabs_flat_passthrough | migration_utils_flatten_tabs | hand-fixture | match |
+| migration_utils_flatten_tabs_mixed_order_passthrough | migration_utils_flatten_tabs | hand-fixture | match |
+| migration_utils_flatten_tabs_nested_folders | migration_utils_flatten_tabs | hand-fixture | match |
+| migration_utils_normalize_url_chrome_non_importable | migration_utils_normalize_url | hand-fixture | match |
+| migration_utils_normalize_url_empty_string | migration_utils_normalize_url | hand-fixture | match |
+| migration_utils_normalize_url_file_scheme | migration_utils_normalize_url | hand-fixture | match |
+| migration_utils_normalize_url_ftp_scheme | migration_utils_normalize_url | hand-fixture | match |
+| migration_utils_normalize_url_href_passthrough | migration_utils_normalize_url | hand-fixture | match |
+| migration_utils_normalize_url_http_scheme | migration_utils_normalize_url | hand-fixture | match |
+| migration_utils_normalize_url_https_scheme | migration_utils_normalize_url | hand-fixture | match |
+| migration_utils_normalize_url_null_input | migration_utils_normalize_url | hand-fixture | match |
+| migration_utils_normalize_url_throw_fold_none | migration_utils_normalize_url | hand-fixture | match |
+| migration_utils_normalize_url_trim_leg | migration_utils_normalize_url | hand-fixture | match |
+| migration_utils_normalize_url_whitespace_only | migration_utils_normalize_url | hand-fixture | match |
+| migration_utils_of_profile_contrast_concrete_vs_default | migration_utils_of_profile | hand-fixture | match |
+| migration_utils_of_profile_empty_matches_empty | migration_utils_of_profile | hand-fixture | match |
+| migration_utils_of_profile_empty_not_replaced | migration_utils_of_profile | hand-fixture | match |
+| migration_utils_of_profile_match_concrete | migration_utils_of_profile | hand-fixture | match |
+| migration_utils_of_profile_match_default | migration_utils_of_profile | hand-fixture | match |
+| migration_utils_of_profile_mismatch_concrete | migration_utils_of_profile | hand-fixture | match |
+| migration_utils_of_profile_nullish_default | migration_utils_of_profile | hand-fixture | match |
+| migration_utils_of_profile_nullish_other | migration_utils_of_profile | hand-fixture | match |
+| migration_utils_pairs_empty_list | migration_utils_pairs | hand-fixture | match |
+| migration_utils_pairs_even_pairs | migration_utils_pairs | hand-fixture | match |
+| migration_utils_pairs_falsy_null_empty | migration_utils_pairs | hand-fixture | match |
+| migration_utils_pairs_generic_numbers | migration_utils_pairs | hand-fixture | match |
+| migration_utils_pairs_heterogeneous_values | migration_utils_pairs | hand-fixture | match |
+| migration_utils_pairs_odd_tail_dropped | migration_utils_pairs | hand-fixture | match |
+| migration_utils_pairs_single_dropped | migration_utils_pairs | hand-fixture | match |
+| migration_utils_pairs_two_one_pair | migration_utils_pairs | hand-fixture | match |
 | migration_utils_space_theme_from_arc_basic_shape_full | migration_utils_space_theme_from_arc | hand-fixture | match |
 | migration_utils_space_theme_from_arc_empty_colors_fold | migration_utils_space_theme_from_arc | hand-fixture | match |
 | migration_utils_space_theme_from_arc_entries_primary_index | migration_utils_space_theme_from_arc | hand-fixture | match |
@@ -11676,4 +11815,4 @@ ZenMigrationUtils — слайс 1 из 2 (слайс 2 — b159;
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3486; divergence 0; unsupported 0; total 3486
+summary: match 3564; divergence 0; unsupported 0; total 3564

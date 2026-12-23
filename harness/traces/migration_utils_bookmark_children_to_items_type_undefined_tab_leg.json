@@ -1,0 +1,28 @@
+{
+ "scenario": "migration_utils_bookmark_children_to_items_type_undefined_tab_leg",
+ "port": "migration_utils_bookmark_children_to_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:543-568 (Q1979 -- bookmarkChildrenToItems: type undefined \u2014 the tab leg). Rust port migration/utils.rs bookmark_children_to_items (:354). Cell: migration_utils_bookmark_children_to_items_type_undefined_tab_leg -- type undefined \u2014 the tab leg. Witness: tests/zen_migration_bookmark_children_to_items_tests.rs. The TYPE_FOLDER/TYPE_BOOKMARK values are HOST-EXTRACT parameters (decision B6 \u2014 the wire rides the TF=2/TB=1 bin convention).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "child_type": null,
+    "title": "T",
+    "url": "https://e.com/x",
+    "children": []
+   }
+  ],
+  "depth": 0
+ },
+ "expected": {
+  "result": [
+   {
+    "type": "tab",
+    "url": "https://e.com/x",
+    "title": "T"
+   }
+  ],
+  "legs": []
+ }
+}

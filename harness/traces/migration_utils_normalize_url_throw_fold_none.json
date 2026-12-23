@@ -1,0 +1,14 @@
+{
+ "scenario": "migration_utils_normalize_url_throw_fold_none",
+ "port": "migration_utils_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:89-102 (Q1959 -- normalizeUrl: the PARSED-double normalizer leg: throw fold none). Rust port migration/utils.rs normalize_url (:62). Cell: migration_utils_normalize_url_throw_fold_none -- the PARSED-double normalizer leg: throw fold none. Witness: tests/zen_migration_normalize_url_tests.rs.",
+ "facts": {},
+ "call": {
+  "url": "not a url"
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "scenario": "migration_utils_convert_splitview_empty",
+ "port": "migration_utils_convert",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:330-364 (Q1972 -- convert: the splitView branch \u2014 the empty recursion extends nothing). Rust port migration/utils.rs convert (:191). Cell: migration_utils_convert_splitview_empty -- the splitView branch \u2014 the empty recursion extends nothing. Witness: tests/zen_migration_convert_tests.rs. The B6 host-side seam serves the childrenOf leg (decision B6); the AS-IS parse double rides the witness-bin contract.",
+ "facts": {},
+ "call": {
+  "items": [
+   "k0",
+   {
+    "id": "s",
+    "title": "S",
+    "parentID": "root",
+    "data": {
+     "splitView": true
+    }
+   }
+  ],
+  "root_id": "root",
+  "depth": 0
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

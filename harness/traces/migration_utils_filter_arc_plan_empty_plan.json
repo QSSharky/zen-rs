@@ -1,0 +1,21 @@
+{
+ "scenario": "migration_utils_filter_arc_plan_empty_plan",
+ "port": "migration_utils_filter_arc_plan",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:403-413 (Q1973 -- filterArcPlan: the empty plan under a concrete profileId \u2014 both arrays stay empty). Rust port migration/lib.rs filter_arc_plan (:109). Cell: migration_utils_filter_arc_plan_empty_plan -- the empty plan under a concrete profileId \u2014 both arrays stay empty. Witness: tests/zen_migration_filter_arc_plan_tests.rs.",
+ "facts": {},
+ "call": {
+  "plan": {
+   "favorites": [],
+   "spaces": []
+  },
+  "profile_id": "P1"
+ },
+ "expected": {
+  "result": {
+   "favorites": [],
+   "spaces": []
+  },
+  "legs": []
+ }
+}

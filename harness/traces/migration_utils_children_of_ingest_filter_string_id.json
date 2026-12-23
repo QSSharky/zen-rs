@@ -1,0 +1,47 @@
+{
+ "scenario": "migration_utils_children_of_ingest_filter_string_id",
+ "port": "migration_utils_children_of",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:318-329 (Q1971 -- childrenOf: only string-id objects survive the ingest filter (the :313-316 leg)). Rust port host/migration_items.rs children_of (:240). Cell: migration_utils_children_of_ingest_filter_string_id -- only string-id objects survive the ingest filter (the :313-316 leg). Witness: tests/host_migration_items_tests.rs. The B6 host-side adapter serves the seam (decision B6 \u2014 Q1971 stays unported).",
+ "facts": {},
+ "call": {
+  "items": [
+   [
+    "k0",
+    {
+     "id": "a",
+     "title": "A"
+    }
+   ],
+   [
+    "k1",
+    5
+   ],
+   [
+    "k2",
+    {
+     "title": "no id"
+    }
+   ],
+   [
+    "k3",
+    {
+     "id": 7,
+     "title": "numeric id"
+    }
+   ],
+   [
+    "k4",
+    {
+     "id": "b",
+     "title": "B"
+    }
+   ]
+  ],
+  "parent_id": "a"
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

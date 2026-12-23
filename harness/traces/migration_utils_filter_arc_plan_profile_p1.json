@@ -1,0 +1,46 @@
+{
+ "scenario": "migration_utils_filter_arc_plan_profile_p1",
+ "port": "migration_utils_filter_arc_plan",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:403-413 (Q1973 -- filterArcPlan: profileId \u00abP1\u00bb \u2014 only the P1 entries, independently per slot). Rust port migration/lib.rs filter_arc_plan (:109). Cell: migration_utils_filter_arc_plan_profile_p1 -- profileId \u00abP1\u00bb \u2014 only the P1 entries, independently per slot. Witness: tests/zen_migration_filter_arc_plan_tests.rs.",
+ "facts": {},
+ "call": {
+  "plan": {
+   "favorites": [
+    {
+     "profile": "Default"
+    },
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": "Default"
+    }
+   ],
+   "spaces": [
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": null
+    }
+   ]
+  },
+  "profile_id": "P1"
+ },
+ "expected": {
+  "result": {
+   "favorites": [
+    {
+     "profile": "P1"
+    }
+   ],
+   "spaces": [
+    {
+     "profile": "P1"
+    }
+   ]
+  },
+  "legs": []
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "scenario": "migration_utils_pairs_empty_list",
+ "port": "migration_utils_pairs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:73-82 (Q1958 -- pairs: the empty list yields no pair). Rust port migration/lib.rs pairs (:150). Cell: migration_utils_pairs_empty_list -- the empty list yields no pair. Witness: tests/zen_migration_pairs_tests.rs.",
+ "facts": {},
+ "call": {
+  "list": []
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

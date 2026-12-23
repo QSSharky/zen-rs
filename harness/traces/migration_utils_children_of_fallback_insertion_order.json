@@ -1,0 +1,55 @@
+{
+ "scenario": "migration_utils_children_of_fallback_insertion_order",
+ "port": "migration_utils_children_of",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:318-329 (Q1971 -- childrenOf: the fallback scans the insertion order (the values() order) with the strict parentID). Rust port host/migration_items.rs children_of (:240). Cell: migration_utils_children_of_fallback_insertion_order -- the fallback scans the insertion order (the values() order) with the strict parentID. Witness: tests/host_migration_items_tests.rs. The B6 host-side adapter serves the seam (decision B6 \u2014 Q1971 stays unported).",
+ "facts": {},
+ "call": {
+  "items": [
+   "k0",
+   {
+    "id": "root",
+    "title": "Root"
+   },
+   "k1",
+   {
+    "id": "z",
+    "parentID": "root"
+   },
+   "k2",
+   {
+    "id": "a",
+    "parentID": "root"
+   },
+   "k3",
+   {
+    "id": "other",
+    "parentID": "notroot"
+   }
+  ],
+  "parent_id": "root"
+ },
+ "expected": {
+  "result": [
+   {
+    "id": "z",
+    "title": "",
+    "data_tab": false,
+    "data_tab_saved_url": null,
+    "data_tab_saved_title": null,
+    "data_list": false,
+    "data_split_view": false
+   },
+   {
+    "id": "a",
+    "title": "",
+    "data_tab": false,
+    "data_tab_saved_url": null,
+    "data_tab_saved_title": null,
+    "data_list": false,
+    "data_split_view": false
+   }
+  ],
+  "legs": []
+ }
+}

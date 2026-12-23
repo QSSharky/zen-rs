@@ -1,0 +1,15 @@
+{
+ "scenario": "migration_utils_of_profile_contrast_concrete_vs_default",
+ "port": "migration_utils_of_profile",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:407-408 (Q1974 -- ofProfile: a concrete profile does not match the default). Rust port migration/lib.rs of_profile (:175). Cell: migration_utils_of_profile_contrast_concrete_vs_default -- a concrete profile does not match the default. Witness: tests/zen_migration_of_profile_tests.rs.",
+ "facts": {},
+ "call": {
+  "entry_profile": "P1",
+  "profile_id": "Default"
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

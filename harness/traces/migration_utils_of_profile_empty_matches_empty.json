@@ -1,0 +1,15 @@
+{
+ "scenario": "migration_utils_of_profile_empty_matches_empty",
+ "port": "migration_utils_of_profile",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:407-408 (Q1974 -- ofProfile: the empty string stays empty and matches an EMPTY profileId). Rust port migration/lib.rs of_profile (:175). Cell: migration_utils_of_profile_empty_matches_empty -- the empty string stays empty and matches an EMPTY profileId. Witness: tests/zen_migration_of_profile_tests.rs.",
+ "facts": {},
+ "call": {
+  "entry_profile": "",
+  "profile_id": ""
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

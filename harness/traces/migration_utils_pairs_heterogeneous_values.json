@@ -1,0 +1,32 @@
+{
+ "scenario": "migration_utils_pairs_heterogeneous_values",
+ "port": "migration_utils_pairs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:73-82 (Q1958 -- pairs: the generic T=Value pairs heterogeneous slots (the wire carrier)). Rust port migration/lib.rs pairs (:150). Cell: migration_utils_pairs_heterogeneous_values -- the generic T=Value pairs heterogeneous slots (the wire carrier). Witness: tests/zen_migration_pairs_tests.rs. Replica-extension cell (the generic-element contrast on the WIRE carrier domain \u2014 the bin pins the u32 contrast).",
+ "facts": {},
+ "call": {
+  "list": [
+   "k",
+   {
+    "id": "a"
+   },
+   "k2",
+   42
+  ]
+ },
+ "expected": {
+  "result": [
+   [
+    "k",
+    {
+     "id": "a"
+    }
+   ],
+   [
+    "k2",
+    42
+   ]
+  ],
+  "legs": []
+ }
+}

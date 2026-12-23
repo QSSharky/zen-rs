@@ -1,0 +1,46 @@
+{
+ "scenario": "migration_utils_children_of_leg1_priority",
+ "port": "migration_utils_children_of",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:318-329 (Q1971 -- childrenOf: the childrenIds leg WINS over the parentID fallback). Rust port host/migration_items.rs children_of (:240). Cell: migration_utils_children_of_leg1_priority -- the childrenIds leg WINS over the parentID fallback. Witness: tests/host_migration_items_tests.rs. The B6 host-side adapter serves the seam (decision B6 \u2014 Q1971 stays unported).",
+ "facts": {},
+ "call": {
+  "items": [
+   "k0",
+   {
+    "id": "root",
+    "childrenIds": [
+     "viaIds"
+    ],
+    "parentID": "other"
+   },
+   "k1",
+   {
+    "id": "viaIds",
+    "title": "Path leg",
+    "parentID": "elsewhere"
+   },
+   "k2",
+   {
+    "id": "viaParent",
+    "title": "Fallback leg",
+    "parentID": "root"
+   }
+  ],
+  "parent_id": "root"
+ },
+ "expected": {
+  "result": [
+   {
+    "id": "viaIds",
+    "title": "Path leg",
+    "data_tab": false,
+    "data_tab_saved_url": null,
+    "data_tab_saved_title": null,
+    "data_list": false,
+    "data_split_view": false
+   }
+  ],
+  "legs": []
+ }
+}

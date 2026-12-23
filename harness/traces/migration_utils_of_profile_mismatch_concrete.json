@@ -1,0 +1,15 @@
+{
+ "scenario": "migration_utils_of_profile_mismatch_concrete",
+ "port": "migration_utils_of_profile",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:407-408 (Q1974 -- ofProfile: the concrete profiles mismatch). Rust port migration/lib.rs of_profile (:175). Cell: migration_utils_of_profile_mismatch_concrete -- the concrete profiles mismatch. Witness: tests/zen_migration_of_profile_tests.rs.",
+ "facts": {},
+ "call": {
+  "entry_profile": "P1",
+  "profile_id": "P2"
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

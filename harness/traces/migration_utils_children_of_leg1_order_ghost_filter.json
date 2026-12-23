@@ -1,0 +1,54 @@
+{
+ "scenario": "migration_utils_children_of_leg1_order_ghost_filter",
+ "port": "migration_utils_children_of",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:318-329 (Q1971 -- childrenOf: the childrenIds leg keeps the order and filters the ghosts (the Boolean leg)). Rust port host/migration_items.rs children_of (:240). Cell: migration_utils_children_of_leg1_order_ghost_filter -- the childrenIds leg keeps the order and filters the ghosts (the Boolean leg). Witness: tests/host_migration_items_tests.rs. The B6 host-side adapter serves the seam (decision B6 \u2014 Q1971 stays unported).",
+ "facts": {},
+ "call": {
+  "items": [
+   "k0",
+   {
+    "id": "root",
+    "childrenIds": [
+     "c",
+     "ghost",
+     "a"
+    ]
+   },
+   "k1",
+   {
+    "id": "c",
+    "title": "C"
+   },
+   "k2",
+   {
+    "id": "a",
+    "title": "A"
+   }
+  ],
+  "parent_id": "root"
+ },
+ "expected": {
+  "result": [
+   {
+    "id": "c",
+    "title": "C",
+    "data_tab": false,
+    "data_tab_saved_url": null,
+    "data_tab_saved_title": null,
+    "data_list": false,
+    "data_split_view": false
+   },
+   {
+    "id": "a",
+    "title": "A",
+    "data_tab": false,
+    "data_tab_saved_url": null,
+    "data_tab_saved_title": null,
+    "data_list": false,
+    "data_split_view": false
+   }
+  ],
+  "legs": []
+ }
+}

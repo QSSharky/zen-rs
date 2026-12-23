@@ -1,0 +1,79 @@
+{
+ "scenario": "migration_utils_children_of_fixture_root_leg1",
+ "port": "migration_utils_children_of",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:318-329 (Q1971 -- childrenOf: the full trace fixture \u2014 the leg-1 lookup serves root's two children). Rust port host/migration_items.rs children_of (:240). Cell: migration_utils_children_of_fixture_root_leg1 -- the full trace fixture \u2014 the leg-1 lookup serves root's two children. Witness: tests/host_migration_items_tests.rs. The B6 host-side adapter serves the seam (decision B6 \u2014 Q1971 stays unported).",
+ "facts": {},
+ "call": {
+  "items": [
+   "k0",
+   {
+    "id": "root",
+    "title": "Root",
+    "childrenIds": [
+     "tab1",
+     "folder1"
+    ]
+   },
+   "k1",
+   {
+    "id": "tab1",
+    "title": "Tab One",
+    "parentID": "root",
+    "data": {
+     "tab": {
+      "savedURL": "https://one.example/",
+      "savedTitle": "Saved One"
+     }
+    }
+   },
+   "k2",
+   {
+    "id": "folder1",
+    "title": "Folder",
+    "parentID": "root",
+    "data": {
+     "list": true
+    },
+    "childrenIds": [
+     "tab2"
+    ]
+   },
+   "k3",
+   {
+    "id": "tab2",
+    "title": "Tab Two",
+    "parentID": "folder1",
+    "data": {
+     "tab": {
+      "savedURL": "https://two.example/"
+     }
+    }
+   }
+  ],
+  "parent_id": "root"
+ },
+ "expected": {
+  "result": [
+   {
+    "id": "tab1",
+    "title": "Tab One",
+    "data_tab": true,
+    "data_tab_saved_url": "https://one.example/",
+    "data_tab_saved_title": "Saved One",
+    "data_list": false,
+    "data_split_view": false
+   },
+   {
+    "id": "folder1",
+    "title": "Folder",
+    "data_tab": false,
+    "data_tab_saved_url": null,
+    "data_tab_saved_title": null,
+    "data_list": true,
+    "data_split_view": false
+   }
+  ],
+  "legs": []
+ }
+}

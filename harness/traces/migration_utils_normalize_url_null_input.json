@@ -1,0 +1,14 @@
+{
+ "scenario": "migration_utils_normalize_url_null_input",
+ "port": "migration_utils_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:89-102 (Q1959 -- normalizeUrl: the PARSED-double normalizer leg: null input). Rust port migration/utils.rs normalize_url (:62). Cell: migration_utils_normalize_url_null_input -- the PARSED-double normalizer leg: null input. Witness: tests/zen_migration_normalize_url_tests.rs.",
+ "facts": {},
+ "call": {
+  "url": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

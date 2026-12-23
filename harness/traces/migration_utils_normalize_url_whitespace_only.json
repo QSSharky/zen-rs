@@ -1,0 +1,14 @@
+{
+ "scenario": "migration_utils_normalize_url_whitespace_only",
+ "port": "migration_utils_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:89-102 (Q1959 -- normalizeUrl: the PARSED-double normalizer leg: whitespace only). Rust port migration/utils.rs normalize_url (:62). Cell: migration_utils_normalize_url_whitespace_only -- the PARSED-double normalizer leg: whitespace only. Witness: tests/zen_migration_normalize_url_tests.rs.",
+ "facts": {},
+ "call": {
+  "url": " \t "
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

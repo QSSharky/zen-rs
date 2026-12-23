@@ -1,0 +1,15 @@
+{
+ "scenario": "migration_utils_of_profile_match_default",
+ "port": "migration_utils_of_profile",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:407-408 (Q1974 -- ofProfile: the profile matches the id). Rust port migration/lib.rs of_profile (:175). Cell: migration_utils_of_profile_match_default -- the profile matches the id. Witness: tests/zen_migration_of_profile_tests.rs.",
+ "facts": {},
+ "call": {
+  "entry_profile": "Default",
+  "profile_id": "Default"
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

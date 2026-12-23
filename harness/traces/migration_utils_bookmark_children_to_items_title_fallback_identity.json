@@ -1,0 +1,39 @@
+{
+ "scenario": "migration_utils_bookmark_children_to_items_title_fallback_identity",
+ "port": "migration_utils_bookmark_children_to_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:543-568 (Q1979 -- bookmarkChildrenToItems: the title || \u00ab\u00bb \u2014 the String-domain identity (\u00ab\u00bb stays, \u00abX\u00bb stays)). Rust port migration/utils.rs bookmark_children_to_items (:354). Cell: migration_utils_bookmark_children_to_items_title_fallback_identity -- the title || \u00ab\u00bb \u2014 the String-domain identity (\u00ab\u00bb stays, \u00abX\u00bb stays). Witness: tests/zen_migration_bookmark_children_to_items_tests.rs. The TYPE_FOLDER/TYPE_BOOKMARK values are HOST-EXTRACT parameters (decision B6 \u2014 the wire rides the TF=2/TB=1 bin convention).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "child_type": 1,
+    "title": "",
+    "url": "https://e.com/x",
+    "children": []
+   },
+   {
+    "child_type": 1,
+    "title": "X",
+    "url": "https://e.com/x",
+    "children": []
+   }
+  ],
+  "depth": 0
+ },
+ "expected": {
+  "result": [
+   {
+    "type": "tab",
+    "url": "https://e.com/x",
+    "title": ""
+   },
+   {
+    "type": "tab",
+    "url": "https://e.com/x",
+    "title": "X"
+   }
+  ],
+  "legs": []
+ }
+}

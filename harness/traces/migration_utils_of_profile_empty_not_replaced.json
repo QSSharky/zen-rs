@@ -1,0 +1,15 @@
+{
+ "scenario": "migration_utils_of_profile_empty_not_replaced",
+ "port": "migration_utils_of_profile",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:407-408 (Q1974 -- ofProfile: the ?? QUIRK \u2014 the EMPTY string is NOT replaced (the ?? vs || distinction)). Rust port migration/lib.rs of_profile (:175). Cell: migration_utils_of_profile_empty_not_replaced -- the ?? QUIRK \u2014 the EMPTY string is NOT replaced (the ?? vs || distinction). Witness: tests/zen_migration_of_profile_tests.rs.",
+ "facts": {},
+ "call": {
+  "entry_profile": "",
+  "profile_id": "Default"
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

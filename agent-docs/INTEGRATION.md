@@ -10896,22 +10896,99 @@ ok. Пин-ловушка НЕ сработала (пины прошли с пе
 слайс 1 из 2 (слайс 2 — b159: восемь оставшихся DONE-
 строк; семья закроется на 16/16).
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-159: семья
-ZenMigrationUtils.sys.mjs — слайс 2 из 2: ВОСЕМЬ
-оставшихся DONE-строк (pairs Q1958 / normalizeUrl Q1959
-— NOT-flat доступ zen::migration::utils::normalize_url —
-NAME-ONLY коллизия с DONE space_routing normalize_url
-Q2369 / childrenOf Q1971 — B6 host-side src/host/
-migration_items.rs (свидетели host_migration_items_tests.rs
-+ zen_migration_convert_tests.rs) / convert Q1972 /
-filterArcPlan Q1973 — lib.rs impl-method :109 / ofProfile
-Q1974 / bookmarkChildrenToItems Q1979 / flattenTabs
-Q1981 — lib.rs impl-method :30 — семья ЗАКРОЕТСЯ на
-16/16). Rust-ядро слайса 2 — src/zen/migration/: lib
-(pairs :150 + of_profile :175 + impl filter_arc_plan /
-flatten_tabs) + utils (normalize_url :62 + convert :191 +
-bookmark_children_to_items :354) + children_of B6
-host-side. Слайс 2 — по скаут-плану батча.
+(батч INTEGRATION-159; слайс 2 «family finale» — ZenMigrationUtils.sys.mjs
+от 2026-12-24): слайс 2 из 2 — семья ЗАКРЫТА 16/16.
+
+ВОСЕМЬ портов (pairs Q1958 / normalizeUrl Q1959 /
+childrenOf Q1971 + convert Q1972 + filterArcPlan Q1973 +
+ofProfile Q1974 + bookmarkChildrenToItems Q1979 +
+flattenTabs Q1981 — ядро src/zen/migration/: lib.rs
+(pairs :150 + of_profile :175 + impl filter_arc_plan :109 /
+flatten_tabs :30) + utils.rs (normalize_url :62 + convert
+:191 + bookmark_children_to_items :354); JS :73-82,
+:89-102, :318-329, :330-364, :403-413, :407-408, :543-568,
+:593-597; 78 ячеек трасс). В семье 16 DONE-строк — слайс
+2 из 2; ZenMigrationUtils ЗАКРЫТ — 16/16 (слайс 1
+«arc-readers кластер» — b158). Witness-бины ЕСТЬ (ШЕСТЬ
+бинов — zen_migration_pairs / normalize_url / convert /
+filter_arc_plan / of_profile / bookmark_children_to_items —
+оракул-таблицы; + host_migration_items_tests — B6-адаптер
+childrenOf; flattenTabs Q1981 — THIN WITNESS: единственный
+inline-test test_flatten_tabs в src/zen/migration/tests.rs —
+якорная ячейка + реплика-расширения).
+
+Форма ног слайса 2: ДВА parse-дабла (каждый wire везёт
+СВОЙ witness-дабл) — normalizeUrl PARSED (fake_parse-
+контракт бина: «scheme://rest» -> (scheme+":",
+"PARSED(scheme://rest)"), ASCII-домен схемы); convert /
+bookmarkChildrenToItems AS-IS (parse_seam-контракт: href
+= вход). childrenOf Q1971 — B6 host-side (решение B6:
+порт остаётся непортированным — items-Map + parentID-
+fallback обход живут в src/host/migration_items.rs; wire
+везёт РЕАЛЬНЫЙ адаптер MigrationItems::from_pairs_array +
+children_of; legs childrenOf/convert едут raw pairs-array
+формой). TYPE_FOLDER/TYPE_BOOKMARK (TF=2/TB=1) — HOST-
+EXTRACT константы Gecko (решение B6; wire-константы по
+конвенции бинов). normalizeUrl — NOT-flat доступ
+zen::migration::utils::normalize_url (NAME-ONLY коллизия
+с DONE space_routing normalize_url Q2369 — прецедент
+B355). Кодировки записей: convert/bcm — JS-порядок ключей
+(type, url, title[, renamed] — renamed ТОЛЬКО как true,
+ключ ОТСУТСТВУЕТ при false); carrier-деревья — snake_case
+Rust-структурные ключи (прецедент b157/b158); flatten-
+pass-through сохраняет объект как есть (wire-энкодер =
+4 ключа Rust-структуры). Квирки (записаны, НЕ починены):
+pointer-equality falsy-guard filterArcPlan (не JSON-
+наблюдаема); URL.isInstance нога normalizeUrl :90-92
+host-side; P12 seam-once + purity-тесты не JSON-
+наблюдаемы; null-child bcm — carrier subsumes. ДИВЕРГЕНЦИЙ
+поведения слайса 2 — НЕТ.
+
+Wire — семейный файл wirings/migration_utils.rs слайс 2:
++8 wire-имён, ДЕВЯТЬ уникальных хелперов (parse_parsed_double /
+parse_as_is_double / f_bookmark_children / bookmark_item_json /
+f_migration_items / migration_item_json / convert_item_json /
+convert_entry_json / f_arc_plan) + константы
+WIRE_TYPE_FOLDER / WIRE_TYPE_BOOKMARK; f_str — имя-дубль
+шаблона (прецедент b156), в cp НЕ входит; файл вырос
+415 -> 814 строк; очередь +17 cp-имён (md5 e79af91b ->
+f91c89ae; numstat +507/-53 tracked — queue + код); run_spec
+1293 -> 1301 (+8 dispatch-арм); реестр 992 -> 1000
+named-арм; Inventory Rust=3106 -> 3123 (уникальный
+прирост +17 — ВОСЕМЬ wire-имён + ДЕВЯТЬ новых хелперов
+слайса; occ 3681 -> 3699; mine 3217 -> 3234); cp — 116.99% ->
+117.63% (3123/2655). Целевой харнес — 3564/3564 (2/2
+харнес-теста); прогон полный — 11970 совпадений, 0
+провалов; дельта пула к b158 НУЛЕВАЯ (1432 Running /
+1432 result-строк — 78 новых файла суть СЦЕНАРИИ, не
+тест-функции). Свидетели — ШЕСТЬ witness-бинов +
+host_migration_items-адаптер; двойной пин — python-реплика
+JS-семантики против НЕЗАВИСИМОЙ бин-таблицы (70 пин-
+проверок — восемь портовых witness-таблиц) — все пины ok;
+emitted-ячейки кросс-чекают реплику против bin-sourced
+ожиданий. Пин-ловушка СРАБОТАЛА на первом прогоне — 5
+расхождений (ошибочная форма witness-таблиц: ЧЕТЫРЕ
+CHILDREN_BIN-записи во вложенной парной форме вместо
+плоского pairs-array + одна корневая ссылка
+depth_boundary_32_no_push); исправлены в ТАБЛИЦАХ
+генератора, реплика не тронута — второй прогон 70/70 ok.
+Итог слайса 2: ВОСЕМЬ портов в ячейках; семья
+ZenMigrationUtils ЗАКРЫТА — 16/16 (arc-readers b158 +
+family finale b159).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-160: семья
+ZenShareManager.mjs — ШЕСТНАДЦАТЬ DONE-портов (enabled /
+shareFolder / shareSplitView / serializeSplitGroup /
+showCreateError / serializeItems / serializeFolder /
+serializeTab / serializeIcon / serializeTheme /
+serializeGradientColor / parseCssColor / ensureStyles /
+setHostTabSubtitle / clearHostTabSubtitle /
+importGradientColor; JS-оригинал 891 строка; Rust-ядро —
+src/zen/share/: lib 45 + serialize_ops 614 + share_ops
+206 + client_ops 130 + style_ops 230 = 1225 строк;
+witness-бинов НЕТ — опора на реплику трасс и probe-
+контракты, прецедент b156). Слайс 1 — по скаут-плану
+батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

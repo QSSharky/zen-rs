@@ -1,0 +1,34 @@
+{
+ "scenario": "migration_utils_convert_title_chain_saved_none",
+ "port": "migration_utils_convert",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:330-364 (Q1972 -- convert: the title chain \u2014 the absent savedTitle folds to \"\"). Rust port migration/utils.rs convert (:191). Cell: migration_utils_convert_title_chain_saved_none -- the title chain \u2014 the absent savedTitle folds to \"\". Witness: tests/zen_migration_convert_tests.rs. The B6 host-side seam serves the childrenOf leg (decision B6); the AS-IS parse double rides the witness-bin contract.",
+ "facts": {},
+ "call": {
+  "items": [
+   "k0",
+   {
+    "id": "a",
+    "title": "",
+    "parentID": "root",
+    "data": {
+     "tab": {
+      "savedURL": "https://e.com/x"
+     }
+    }
+   }
+  ],
+  "root_id": "root",
+  "depth": 0
+ },
+ "expected": {
+  "result": [
+   {
+    "type": "tab",
+    "url": "https://e.com/x",
+    "title": ""
+   }
+  ],
+  "legs": []
+ }
+}

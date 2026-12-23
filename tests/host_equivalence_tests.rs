@@ -874,11 +874,26 @@ fn recorded_traces_all_match() {
     // HARDCODED 0.5 null leg + the 15/16 texture cap and the INLINE
     // clamp arrow (the overflow bin-sourced + the underflow
     // hand-derived). Every scenario MATCHES the pinned observable.
+    // INTEGRATION-159: the ZenMigrationUtils slice 2 x78 oracle
+    // legs — the EIGHT remaining DONE rows of the migration-utils
+    // family (pairs + normalizeUrl + childrenOf + convert +
+    // filterArcPlan + ofProfile + bookmarkChildrenToItems +
+    // flattenTabs) — THE FAMILY FINALE (16/16): the stride-2 pair
+    // splitter with the odd-tail drop, the PARSED-double URL
+    // normalizer with the VERBATIM scheme set, the B6 host-side
+    // childrenOf adapter (the two-leg lookup + the Map.set
+    // duplicate semantics), the recursive tree converters with the
+    // depth cap 32 + the AS-IS parse double + the tab-first branch
+    // priority, the plan profile filter with the falsy guard + the
+    // ?? nullish substitution, the places walker with the
+    // host-owned type constants (TF=2 / TB=1), the folder-flattener
+    // (the thin witness — the anchor + the replica extensions).
+    // Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3486,
-        "the recorded slice covers three thousand four hundred eighty-six scenarios"
+        3564,
+        "the recorded slice covers three thousand five hundred sixty-four scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -901,7 +916,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3486; divergence 0; unsupported 0; total 3486"),
+        report.contains("summary: match 3564; divergence 0; unsupported 0; total 3564"),
         "the summary counts: {report}"
     );
     for spec in &specs {

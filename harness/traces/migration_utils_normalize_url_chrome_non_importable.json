@@ -1,0 +1,14 @@
+{
+ "scenario": "migration_utils_normalize_url_chrome_non_importable",
+ "port": "migration_utils_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:89-102 (Q1959 -- normalizeUrl: the PARSED-double normalizer leg: chrome non importable). Rust port migration/utils.rs normalize_url (:62). Cell: migration_utils_normalize_url_chrome_non_importable -- the PARSED-double normalizer leg: chrome non importable. Witness: tests/zen_migration_normalize_url_tests.rs.",
+ "facts": {},
+ "call": {
+  "url": "chrome://settings"
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

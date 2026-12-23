@@ -1,0 +1,14 @@
+{
+ "scenario": "migration_utils_pairs_falsy_null_empty",
+ "port": "migration_utils_pairs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:73-82 (Q1958 -- pairs: the null list rides the wire EMPTY-slice convention). Rust port migration/lib.rs pairs (:150). Cell: migration_utils_pairs_falsy_null_empty -- the null list rides the wire EMPTY-slice convention. Witness: tests/zen_migration_pairs_tests.rs. The null/absent list leg is SUBSUMED by the slice type (the PA5 host-extract side \u2014 the JS !Array.isArray guard has no observable difference from the empty slice).",
+ "facts": {},
+ "call": {
+  "list": null
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

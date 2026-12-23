@@ -1,0 +1,16 @@
+{
+ "scenario": "migration_utils_pairs_single_dropped",
+ "port": "migration_utils_pairs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:73-82 (Q1958 -- pairs: a single element fails the guard \u2014 no pair). Rust port migration/lib.rs pairs (:150). Cell: migration_utils_pairs_single_dropped -- a single element fails the guard \u2014 no pair. Witness: tests/zen_migration_pairs_tests.rs.",
+ "facts": {},
+ "call": {
+  "list": [
+   "a"
+  ]
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "scenario": "migration_utils_filter_arc_plan_no_match",
+ "port": "migration_utils_filter_arc_plan",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:403-413 (Q1973 -- filterArcPlan: a NON-MATCHING profileId \u2014 both arrays empty). Rust port migration/lib.rs filter_arc_plan (:109). Cell: migration_utils_filter_arc_plan_no_match -- a NON-MATCHING profileId \u2014 both arrays empty. Witness: tests/zen_migration_filter_arc_plan_tests.rs.",
+ "facts": {},
+ "call": {
+  "plan": {
+   "favorites": [
+    {
+     "profile": "Default"
+    },
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": "Default"
+    }
+   ],
+   "spaces": [
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": null
+    }
+   ]
+  },
+  "profile_id": "NOPE"
+ },
+ "expected": {
+  "result": {
+   "favorites": [],
+   "spaces": []
+  },
+  "legs": []
+ }
+}

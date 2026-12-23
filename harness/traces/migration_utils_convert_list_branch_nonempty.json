@@ -1,0 +1,50 @@
+{
+ "scenario": "migration_utils_convert_list_branch_nonempty",
+ "port": "migration_utils_convert",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:330-364 (Q1972 -- convert: the list branch \u2014 the NON-EMPTY recursion pushes the folder). Rust port migration/utils.rs convert (:191). Cell: migration_utils_convert_list_branch_nonempty -- the list branch \u2014 the NON-EMPTY recursion pushes the folder. Witness: tests/zen_migration_convert_tests.rs. The B6 host-side seam serves the childrenOf leg (decision B6); the AS-IS parse double rides the witness-bin contract.",
+ "facts": {},
+ "call": {
+  "items": [
+   "k0",
+   {
+    "id": "f",
+    "title": "F",
+    "parentID": "root",
+    "data": {
+     "list": true
+    }
+   },
+   "k1",
+   {
+    "id": "a",
+    "title": "T",
+    "parentID": "f",
+    "data": {
+     "tab": {
+      "savedURL": "https://e.com/x"
+     }
+    }
+   }
+  ],
+  "root_id": "root",
+  "depth": 0
+ },
+ "expected": {
+  "result": [
+   {
+    "type": "folder",
+    "title": "F",
+    "items": [
+     {
+      "type": "tab",
+      "url": "https://e.com/x",
+      "title": "T",
+      "renamed": true
+     }
+    ]
+   }
+  ],
+  "legs": []
+ }
+}

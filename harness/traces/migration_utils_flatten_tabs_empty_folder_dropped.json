@@ -1,0 +1,21 @@
+{
+ "scenario": "migration_utils_flatten_tabs_empty_folder_dropped",
+ "port": "migration_utils_flatten_tabs",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:593-597 (Q1981 -- flattenTabs: the empty folder recurses to NOTHING). Rust port migration/lib.rs flatten_tabs (:30). Cell: migration_utils_flatten_tabs_empty_folder_dropped -- the empty folder recurses to NOTHING. Witness: src/zen/migration/tests.rs. THIN WITNESS \u2014 the port has the ONE inline test; the cell is REPLICA-derived from the VERBATIM 3-line body (:593-597).",
+ "facts": {},
+ "call": {
+  "items": [
+   {
+    "item_type": "folder",
+    "title": "F",
+    "url": null,
+    "items": []
+   }
+  ]
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

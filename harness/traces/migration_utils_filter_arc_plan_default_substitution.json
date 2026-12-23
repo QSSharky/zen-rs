@@ -1,0 +1,49 @@
+{
+ "scenario": "migration_utils_filter_arc_plan_default_substitution",
+ "port": "migration_utils_filter_arc_plan",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:403-413 (Q1973 -- filterArcPlan: profileId \u00abDefault\u00bb \u2014 favorites keep the two Default entries; spaces keep the None entry (the ?? nullish substitution)). Rust port migration/lib.rs filter_arc_plan (:109). Cell: migration_utils_filter_arc_plan_default_substitution -- profileId \u00abDefault\u00bb \u2014 favorites keep the two Default entries; spaces keep the None entry (the ?? nullish substitution). Witness: tests/zen_migration_filter_arc_plan_tests.rs.",
+ "facts": {},
+ "call": {
+  "plan": {
+   "favorites": [
+    {
+     "profile": "Default"
+    },
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": "Default"
+    }
+   ],
+   "spaces": [
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": null
+    }
+   ]
+  },
+  "profile_id": "Default"
+ },
+ "expected": {
+  "result": {
+   "favorites": [
+    {
+     "profile": "Default"
+    },
+    {
+     "profile": "Default"
+    }
+   ],
+   "spaces": [
+    {
+     "profile": null
+    }
+   ]
+  },
+  "legs": []
+ }
+}

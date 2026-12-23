@@ -1,0 +1,55 @@
+{
+ "scenario": "migration_utils_filter_arc_plan_falsy_guard_empty",
+ "port": "migration_utils_filter_arc_plan",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:403-413 (Q1973 -- filterArcPlan: the falsy guard \u2014 profileId \u00ab\u00bb returns the SAME plan (the pointer equality is NOT JSON-observable \u2014 RECORDED)). Rust port migration/lib.rs filter_arc_plan (:109). Cell: migration_utils_filter_arc_plan_falsy_guard_empty -- the falsy guard \u2014 profileId \u00ab\u00bb returns the SAME plan (the pointer equality is NOT JSON-observable \u2014 RECORDED). Witness: tests/zen_migration_filter_arc_plan_tests.rs.",
+ "facts": {},
+ "call": {
+  "plan": {
+   "favorites": [
+    {
+     "profile": "Default"
+    },
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": "Default"
+    }
+   ],
+   "spaces": [
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": null
+    }
+   ]
+  },
+  "profile_id": ""
+ },
+ "expected": {
+  "result": {
+   "favorites": [
+    {
+     "profile": "Default"
+    },
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": "Default"
+    }
+   ],
+   "spaces": [
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": null
+    }
+   ]
+  },
+  "legs": []
+ }
+}

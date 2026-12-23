@@ -1,0 +1,49 @@
+{
+ "scenario": "migration_utils_filter_arc_plan_multi_slot_independent",
+ "port": "migration_utils_filter_arc_plan",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:403-413 (Q1973 -- filterArcPlan: the per-slot independence \u2014 both slots filter with the SAME predicate). Rust port migration/lib.rs filter_arc_plan (:109). Cell: migration_utils_filter_arc_plan_multi_slot_independent -- the per-slot independence \u2014 both slots filter with the SAME predicate. Witness: tests/zen_migration_filter_arc_plan_tests.rs.",
+ "facts": {},
+ "call": {
+  "plan": {
+   "favorites": [
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": "Default"
+    },
+    {
+     "profile": "P2"
+    }
+   ],
+   "spaces": [
+    {
+     "profile": "P2"
+    },
+    {
+     "profile": "P1"
+    },
+    {
+     "profile": null
+    }
+   ]
+  },
+  "profile_id": "P2"
+ },
+ "expected": {
+  "result": {
+   "favorites": [
+    {
+     "profile": "P2"
+    }
+   ],
+   "spaces": [
+    {
+     "profile": "P2"
+    }
+   ]
+  },
+  "legs": []
+ }
+}
