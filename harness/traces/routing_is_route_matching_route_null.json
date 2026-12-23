@@ -1,0 +1,15 @@
+{
+ "scenario": "routing_is_route_matching_route_null",
+ "port": "routing_is_route_matching",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:629-670 (Q2370 — isRouteMatching: the null route answers false at gate-1 (route?.reference). The Rust port zen/space_routing/routing_ops.rs is_route_matching (:114).",
+ "facts": {},
+ "call": {
+  "uri": "https://example.com",
+  "route": null
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

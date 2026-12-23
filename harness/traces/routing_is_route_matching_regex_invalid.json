@@ -1,0 +1,22 @@
+{
+ "scenario": "routing_is_route_matching_regex_invalid",
+ "port": "routing_is_route_matching",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:629-670 (Q2370 — isRouteMatching: the invalid regex LOGS (the VERBATIM console.error prefix) and falls through false (probe P9). The Rust port zen/space_routing/routing_ops.rs is_route_matching (:114).",
+ "facts": {},
+ "call": {
+  "uri": "https://example.com",
+  "route": {
+   "id": "route-c",
+   "reference": "(",
+   "open_in": "ws-invalid",
+   "match_type": "regex"
+  }
+ },
+ "expected": {
+  "result": false,
+  "legs": [
+   "log_error:[ZenSpaceRouting] Failed to resolve regular expression: ("
+  ]
+ }
+}

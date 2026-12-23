@@ -1,0 +1,32 @@
+{
+ "scenario": "routing_route_uri_invalid_regex_continues",
+ "port": "routing_route_uri",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:601-620 (Q2369 — routeUri: the invalid regex LOGS and the loop CONTINUES — route-b matches (probe P19). The Rust port zen/space_routing/routing_ops.rs route_uri (:221).",
+ "facts": {},
+ "call": {
+  "uri": "https://docs.example.org",
+  "routes": [
+   {
+    "id": "route-c",
+    "reference": "(",
+    "open_in": "ws-invalid",
+    "match_type": "regex"
+   },
+   {
+    "id": "route-b",
+    "reference": "docs",
+    "open_in": "ws-docs",
+    "match_type": "contains"
+   }
+  ],
+  "from_external": false,
+  "default_external_route": "little-window"
+ },
+ "expected": {
+  "result": "ws-docs",
+  "legs": [
+   "log_error:[ZenSpaceRouting] Failed to resolve regular expression: ("
+  ]
+ }
+}

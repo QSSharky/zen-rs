@@ -1,0 +1,20 @@
+{
+ "scenario": "routing_is_route_matching_contains_miss",
+ "port": "routing_is_route_matching",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:629-670 (Q2370 — isRouteMatching: the reference is NOT a substring of the uri. The Rust port zen/space_routing/routing_ops.rs is_route_matching (:114).",
+ "facts": {},
+ "call": {
+  "uri": "https://zen.dev",
+  "route": {
+   "id": "route-a",
+   "reference": "example.com",
+   "open_in": "ws-example",
+   "match_type": "contains"
+  }
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "scenario": "routing_open_space_routing_settings_absent",
+ "port": "routing_open_space_routing_settings",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:701-705 (Q2372 — openSpaceRoutingSettings: the absent element — the ?. branch answers WITHOUT the toggle call. The Rust port zen/space_routing/routing_ops.rs open_space_routing_settings (:330).",
+ "facts": {},
+ "call": {
+  "element_found": false
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

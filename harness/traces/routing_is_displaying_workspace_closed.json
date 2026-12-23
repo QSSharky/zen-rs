@@ -1,0 +1,22 @@
+{
+ "scenario": "routing_is_displaying_workspace_closed",
+ "port": "routing_is_displaying_workspace",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:489-498 (Q2364 — isDisplayingWorkspace: the closed window answers false at operand two — the toolbar read never fires. The Rust port zen/space_routing/routing_predicates.rs is_displaying_workspace (:81).",
+ "facts": {},
+ "call": {
+  "win": 42,
+  "closed": true,
+  "toolbar_visible": true,
+  "startup_ready": true,
+  "workspace_enabled": true,
+  "active_workspace": "ws-1",
+  "workspace_id": "ws-1"
+ },
+ "expected": {
+  "result": false,
+  "legs": [
+   "closed:42"
+  ]
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "scenario": "routing_get_route_missing",
+ "port": "routing_get_route",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:735-741 (Q2375 — getRoute: the absent id — the -1 guard answers null. The Rust port zen/space_routing/routing_ops.rs get_route (:384).",
+ "facts": {},
+ "call": {
+  "id": "route-z",
+  "routes": [
+   {
+    "id": "route-a",
+    "reference": "example.com",
+    "open_in": "ws-example",
+    "match_type": "contains"
+   },
+   {
+    "id": "route-b",
+    "reference": "docs",
+    "open_in": "ws-docs",
+    "match_type": "contains"
+   }
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

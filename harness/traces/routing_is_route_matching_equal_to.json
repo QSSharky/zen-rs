@@ -1,0 +1,20 @@
+{
+ "scenario": "routing_is_route_matching_equal_to",
+ "port": "routing_is_route_matching",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:629-670 (Q2370 — isRouteMatching: equal-to normalizes BOTH sides through normalizeURL (probe P6). The Rust port zen/space_routing/routing_ops.rs is_route_matching (:114).",
+ "facts": {},
+ "call": {
+  "uri": "https://www.example.com/",
+  "route": {
+   "id": "route-eq",
+   "reference": "EXAMPLE.com",
+   "open_in": "ws-eq",
+   "match_type": "equal-to"
+  }
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

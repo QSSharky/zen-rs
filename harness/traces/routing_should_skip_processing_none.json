@@ -1,0 +1,18 @@
+{
+ "scenario": "routing_should_skip_processing_none",
+ "port": "routing_should_skip_processing",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:531-544 (Q2366 — shouldSkipProcessing: no opt-out flag + the startup ready — the CODE answers the STRING \"none\" (the JSDoc null claim is a FINDINGS record). The Rust port zen/space_routing/routing_predicates.rs should_skip_processing (:249).",
+ "facts": {},
+ "call": {
+  "skip_route": false,
+  "pinned": false,
+  "tab_group": false,
+  "from_external": false,
+  "startup_ready": true
+ },
+ "expected": {
+  "result": "none",
+  "legs": []
+ }
+}

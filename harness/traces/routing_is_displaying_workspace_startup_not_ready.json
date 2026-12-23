@@ -1,0 +1,24 @@
+{
+ "scenario": "routing_is_displaying_workspace_startup_not_ready",
+ "port": "routing_is_displaying_workspace",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:489-498 (Q2364 — isDisplayingWorkspace: the not-ready startup folds false — the enabled read never fires. The Rust port zen/space_routing/routing_predicates.rs is_displaying_workspace (:81).",
+ "facts": {},
+ "call": {
+  "win": 42,
+  "closed": false,
+  "toolbar_visible": true,
+  "startup_ready": false,
+  "workspace_enabled": true,
+  "active_workspace": "ws-1",
+  "workspace_id": "ws-1"
+ },
+ "expected": {
+  "result": false,
+  "legs": [
+   "closed:42",
+   "toolbar_visible:42",
+   "startup_ready:42"
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "scenario": "routing_normalize_url_upper_protocol",
+ "port": "routing_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:678-694 (Q2371 — normalizeURL: the /i flag carries BOTH anchored replaces — the case-insensitive strip. The Rust port zen/space_routing/routing_ops.rs normalize_url (:273).",
+ "facts": {},
+ "call": {
+  "uri": "HTTPS://WWW.Example.com/"
+ },
+ "expected": {
+  "result": "Example.com",
+  "legs": []
+ }
+}

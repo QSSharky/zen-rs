@@ -5529,6 +5529,94 @@ ZenWelcome.mjs ЗАКРЫТА: следующий шаг — скаут b128 (к
 ZenSpaceRoutingManager (25), zen-about (21), ZenCompactMode /
 ZenUIManager (20)).
 
+## Срез 101 (INTEGRATION-128): семья ZenSpaceRoutingManager.sys.mjs
+слайс 1 — «routing decisions»-кластер (11 портов:
+takesExternalUrisWithoutWindow Q2360 — zen/space_routing/lib.rs;
+isSpaceRoute Q2363, isDisplayingWorkspace Q2364,
+shouldUseRouteContainer Q2365, shouldSkipProcessing Q2366 —
+zen/space_routing/routing_predicates.rs; routeUri Q2369,
+isRouteMatching Q2370, normalizeURL Q2371, openSpaceRoutingSettings
+Q2372, getEmptyRoute Q2373, getRoute Q2375 —
+zen/space_routing/routing_ops.rs). Скаут b128: крупнейшая
+НЕТРОНУТАЯ семья очереди (25 DONE-строк Q2345..Q2382 — перепись
+js_origin закрыла все семьи крупнее; zen-about 21 и ZenCompactMode
+/ ZenUIManager 20 — следующие кандидаты). Шесть строк отложены с
+записью (b98 stub-прецедент — «отложено с записью», ячейка на них
+НЕ едет): getAllRoutes Q2374, updateRoute Q2376, createNewRoute
+Q2377, getDefaultExternalRoute Q2379, setDefaultExternalRoute
+Q2380, saveRoutes Q2382 — скаффолдинг-моки lib.rs (P4-решение
+2026-12-16 space-routing: мок LEFT UNTOUCHED — устаревшая
+3-полевая структура Route БЕЗ openIn; ВЕРНАЯ JS-семантика едет
+как host-extracted параметры швов route_uri). Wire — НОВЫЙ
+wirings/routing.rs: 11 wire-имён + 11 хелперов (f_str / f_bool /
+f_opt_u64 / f_opt_str / f_opt_bool / f_opt_i64 / f_user_context_id
+/ f_route_record / f_route_records / route_record_json /
+legs_empty); из 22 имён 16 уникальных; f_str / f_bool / f_opt_u64
+/ f_opt_str / f_opt_bool / legs_empty — копии house-паттерна:
+модуль-private хелперы каждый wire-модуль держит при себе.
+Регистрация
+— mod-list + use-блоки wirings/mod.rs и equivalence/mod.rs + 11
+dispatch-арм — реестр 832 → 843. Ячеек — пятьдесят семь.
+
+Формы результата слайса: takesExternalUrisWithoutWindow —
+константа true (getter-порт VERBATIM); isSpaceRoute — bool (ДВА
+VERBATIM-константа :16-17 отвечают false; ПУСТАЯ строка — ЕСТЬ
+space route); isDisplayingWorkspace — bool ШЕСТИ-операндной
+&&-цепи (falsy-окно короткозамыкает ВСЁ; None-фолды
+(unwrap_or(false)) и falsy-флаги отвечают ОДИНАКОВЫЙ false;
+ПРЯМОЙ доступ activeWorkspace без ?. прикрыт enabled-операндом);
+shouldUseRouteContainer — bool (нога 1: UNDEFINED или external
+побеждает при ЛЮБОМ состоянии workspaces; !-нога сворачивает
+ОТСУТСТВУЮЩИЙ объект workspaces И false-флаг в ОДИНАКОВЫЙ false;
+?? 0-коалесинг: null становится 0 — и 0 === 0 МОЖЕТ совпасть с
+source-контейнером); shouldSkipProcessing — СТРОКА
+«none»/«skipped_tab»/«restored_tab» (CODE отвечает строку
+«none», НИКОГДА null — JSDoc-утверждение есть FINDINGS-запись;
+startup-нога ДЕРЖИТ external-ссылки в роутинге при NOT-ready);
+routeUri — строка маршрута (FIRST-match-wins цикл; external-
+default нога; VERBATIM «most-recent-space» fallback);
+isRouteMatching — bool (gate-1 typeof-пара; empty-after-trim
+gate; contains/equal-to ездят на lowercased uri; regex-нога
+тестирует ОРИГИНАЛЬНЫЙ uriString-субъект с «i»-флагом —
+gh-15835); normalizeURL — строка (falsy-пара → VERBATIM пустая
+строка; trim; ДВА anchored case-insensitive replace; РОВНО ОДИН
+trailing slash; остаток держит свой регистр);
+openSpaceRoutingSettings — null + нога toggle:space-routing
+(?.-нога срабатывает ТОЛЬКО когда элемент найден); getEmptyRoute
+— объект-произведение фабрики (uuid едет со шва VERBATIM — порт
+НЕ выполняет трансформаций; ТРИ VERBATIM-литерала); getRoute —
+объект-клон или null (FIRST match by id; -1 guard).
+
+Квирки записаны, не починены: isRouteMatching — regex-нога
+тестирует ОРИГИНАЛЬНЫЙ uriString (contains/equal-to — lowercased
+uri; АСИММЕТРИЯ арм); unknown/missing matchType падает сквозь
+switch; invalid regex — VERBATIM console.error-префикс +
+fall-through false; shouldSkipProcessing — CODE-строка «none»
+вместо JSDoc-null; shouldUseRouteContainer — ?? 0-коалесинг
+null → 0 может совпасть с source (U4/U5); normalizeURL —
+TRIM-дивергенция JS/Rust (U+FEFF/U+0085 — RECORDED; сценарии
+остаются ASCII), ровно ОДИН trailing slash; isDisplayingWorkspace
+— ПРЯМОЙ доступ activeWorkspace без ?. (прикрыт enabled-
+операндом); getEmptyRoute — генерация host-conducted (порт НЕ
+трансформирует uuid).
+
+Свидетель b128 — port-биналы фазы портов
+(zen_space_routing_*_tests, 155 тестов — 19 бинов всей семьи;
+пробы b315/b342/b351/b391 — в доках зеркал, в репо их нет) +
+генератор: python-реплика JS-семантики, независимая, покрыла 11
+зеркал слайса — реплика и харнес совпали (57/57). Дивергенций
+слайс НЕ нёс (0 записано).
+Очередь: метки ЦЕЛЫ (DONE 1469, NOT_STARTED 1364); audit md5
+ceec92e9 (движение — двадцать две новых строки: 11 wire + 11
+хелперов; шесть имён — повторы домашнего шаблона; флипов ноль). cp
+109.45% → 110.06% (2922/2655 — числитель +16: одиннадцать
+wire-имён + пять уникальных хелперов). Целевой харнес: 2828/2828
+match (2/2). Полный прогон: 11970 match / 0 fail — дельта к b127
+нулевая (трейсы суть данные, а не тест-функции). Слайс 2
+(b129): callbacks-кластер Q2345/Q2346/Q2347/Q2350/Q2351/
+Q2352/Q2353 + addRouteForSelected Q2381 (ВЕРНЫЙ порт —
+route_for_selected.rs).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -6712,6 +6800,63 @@ ZenUIManager (20)).
 | parent_ops_set_zap_bar_visible_show_noop | parent_ops_set_zap_bar_visible | hand-fixture | match |
 | parent_ops_set_zap_bar_visible_show_null_browser | parent_ops_set_zap_bar_visible | hand-fixture | match |
 | parent_ops_set_zap_bar_visible_show_parent_present | parent_ops_set_zap_bar_visible | hand-fixture | match |
+| routing_get_empty_route_factory | routing_get_empty_route | hand-fixture | match |
+| routing_get_empty_route_second_uuid | routing_get_empty_route | hand-fixture | match |
+| routing_get_route_empty_list | routing_get_route | hand-fixture | match |
+| routing_get_route_found | routing_get_route | hand-fixture | match |
+| routing_get_route_missing | routing_get_route | hand-fixture | match |
+| routing_is_displaying_workspace_active_mismatch | routing_is_displaying_workspace | hand-fixture | match |
+| routing_is_displaying_workspace_active_null | routing_is_displaying_workspace | hand-fixture | match |
+| routing_is_displaying_workspace_closed | routing_is_displaying_workspace | hand-fixture | match |
+| routing_is_displaying_workspace_full_match | routing_is_displaying_workspace | hand-fixture | match |
+| routing_is_displaying_workspace_startup_not_ready | routing_is_displaying_workspace | hand-fixture | match |
+| routing_is_displaying_workspace_toolbar_absent | routing_is_displaying_workspace | hand-fixture | match |
+| routing_is_displaying_workspace_win_null | routing_is_displaying_workspace | hand-fixture | match |
+| routing_is_displaying_workspace_workspaces_disabled | routing_is_displaying_workspace | hand-fixture | match |
+| routing_is_route_matching_contains | routing_is_route_matching | hand-fixture | match |
+| routing_is_route_matching_contains_miss | routing_is_route_matching | hand-fixture | match |
+| routing_is_route_matching_empty_reference | routing_is_route_matching | hand-fixture | match |
+| routing_is_route_matching_equal_to | routing_is_route_matching | hand-fixture | match |
+| routing_is_route_matching_equal_to_miss | routing_is_route_matching | hand-fixture | match |
+| routing_is_route_matching_regex_invalid | routing_is_route_matching | hand-fixture | match |
+| routing_is_route_matching_regex_original_subject | routing_is_route_matching | hand-fixture | match |
+| routing_is_route_matching_route_null | routing_is_route_matching | hand-fixture | match |
+| routing_is_route_matching_unknown_type | routing_is_route_matching | hand-fixture | match |
+| routing_is_route_matching_uri_null | routing_is_route_matching | hand-fixture | match |
+| routing_is_space_route_empty_string | routing_is_space_route | hand-fixture | match |
+| routing_is_space_route_little_window | routing_is_space_route | hand-fixture | match |
+| routing_is_space_route_most_recent | routing_is_space_route | hand-fixture | match |
+| routing_is_space_route_uuid | routing_is_space_route | hand-fixture | match |
+| routing_normalize_url_double_slash_tail | routing_normalize_url | hand-fixture | match |
+| routing_normalize_url_empty | routing_normalize_url | hand-fixture | match |
+| routing_normalize_url_http_www | routing_normalize_url | hand-fixture | match |
+| routing_normalize_url_https | routing_normalize_url | hand-fixture | match |
+| routing_normalize_url_no_protocol | routing_normalize_url | hand-fixture | match |
+| routing_normalize_url_none | routing_normalize_url | hand-fixture | match |
+| routing_normalize_url_trim | routing_normalize_url | hand-fixture | match |
+| routing_normalize_url_upper_protocol | routing_normalize_url | hand-fixture | match |
+| routing_open_space_routing_settings_absent | routing_open_space_routing_settings | hand-fixture | match |
+| routing_open_space_routing_settings_fires | routing_open_space_routing_settings | hand-fixture | match |
+| routing_route_uri_external_default | routing_route_uri | hand-fixture | match |
+| routing_route_uri_first_match | routing_route_uri | hand-fixture | match |
+| routing_route_uri_invalid_regex_continues | routing_route_uri | hand-fixture | match |
+| routing_route_uri_most_recent_fallback | routing_route_uri | hand-fixture | match |
+| routing_route_uri_second_match | routing_route_uri | hand-fixture | match |
+| routing_route_uri_uri_null_external | routing_route_uri | hand-fixture | match |
+| routing_should_skip_processing_none | routing_should_skip_processing | hand-fixture | match |
+| routing_should_skip_processing_pinned | routing_should_skip_processing | hand-fixture | match |
+| routing_should_skip_processing_restored | routing_should_skip_processing | hand-fixture | match |
+| routing_should_skip_processing_restored_external | routing_should_skip_processing | hand-fixture | match |
+| routing_should_skip_processing_skip_route | routing_should_skip_processing | hand-fixture | match |
+| routing_should_skip_processing_tab_group | routing_should_skip_processing | hand-fixture | match |
+| routing_should_use_route_container_external_wins | routing_should_use_route_container | hand-fixture | match |
+| routing_should_use_route_container_null_coalesces_zero | routing_should_use_route_container | hand-fixture | match |
+| routing_should_use_route_container_null_vs_source | routing_should_use_route_container | hand-fixture | match |
+| routing_should_use_route_container_number_match | routing_should_use_route_container | hand-fixture | match |
+| routing_should_use_route_container_number_mismatch | routing_should_use_route_container | hand-fixture | match |
+| routing_should_use_route_container_undefined | routing_should_use_route_container | hand-fixture | match |
+| routing_should_use_route_container_workspaces_absent | routing_should_use_route_container | hand-fixture | match |
+| routing_takes_external_constant_true | routing_takes_external | hand-fixture | match |
 | sections_boosts_boost_key | boosts_boost_key | hand-fixture | match |
 | sections_boosts_boost_key_empty_id | boosts_boost_key | hand-fixture | match |
 | sections_boosts_dispatch | boosts_on_search_changed | hand-fixture | match |
@@ -8303,4 +8448,4 @@ ZenUIManager (20)).
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2771; divergence 0; unsupported 0; total 2771
+summary: match 2828; divergence 0; unsupported 0; total 2828

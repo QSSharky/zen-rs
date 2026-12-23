@@ -1,0 +1,17 @@
+{
+ "scenario": "routing_should_use_route_container_number_match",
+ "port": "routing_should_use_route_container",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:509-522 (Q2365 — shouldUseRouteContainer: the container id EQUALS the source container. The Rust port zen/space_routing/routing_predicates.rs should_use_route_container (:165).",
+ "facts": {},
+ "call": {
+  "user_context_id": 3,
+  "from_external": false,
+  "workspaces_enabled": true,
+  "source_container_id": 3
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

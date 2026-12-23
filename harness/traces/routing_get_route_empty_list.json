@@ -1,0 +1,15 @@
+{
+ "scenario": "routing_get_route_empty_list",
+ "port": "routing_get_route",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:735-741 (Q2375 — getRoute: the empty routes list — the -1 guard answers null. The Rust port zen/space_routing/routing_ops.rs get_route (:384).",
+ "facts": {},
+ "call": {
+  "id": "route-a",
+  "routes": []
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

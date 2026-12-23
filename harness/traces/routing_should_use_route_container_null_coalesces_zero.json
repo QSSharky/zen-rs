@@ -1,0 +1,17 @@
+{
+ "scenario": "routing_should_use_route_container_null_coalesces_zero",
+ "port": "routing_should_use_route_container",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:509-522 (Q2365 — shouldUseRouteContainer: the null userContextId coalesces to 0 — and 0 === 0 (the absent source) MATCHES (probe U4). The Rust port zen/space_routing/routing_predicates.rs should_use_route_container (:165).",
+ "facts": {},
+ "call": {
+  "user_context_id": "null",
+  "from_external": false,
+  "workspaces_enabled": true,
+  "source_container_id": null
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "scenario": "routing_is_route_matching_equal_to_miss",
+ "port": "routing_is_route_matching",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:629-670 (Q2370 — isRouteMatching: the normalized sides DIFFER. The Rust port zen/space_routing/routing_ops.rs is_route_matching (:114).",
+ "facts": {},
+ "call": {
+  "uri": "https://example.com",
+  "route": {
+   "id": "route-eq",
+   "reference": "zen.dev",
+   "open_in": "ws-eq",
+   "match_type": "equal-to"
+  }
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

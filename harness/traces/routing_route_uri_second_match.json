@@ -1,0 +1,30 @@
+{
+ "scenario": "routing_route_uri_second_match",
+ "port": "routing_route_uri",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:601-620 (Q2369 — routeUri: route-a misses, route-b matches — the second open_in rides (probe P16). The Rust port zen/space_routing/routing_ops.rs route_uri (:221).",
+ "facts": {},
+ "call": {
+  "uri": "https://docs.example.org",
+  "routes": [
+   {
+    "id": "route-a",
+    "reference": "example.com",
+    "open_in": "ws-example",
+    "match_type": "contains"
+   },
+   {
+    "id": "route-b",
+    "reference": "docs",
+    "open_in": "ws-docs",
+    "match_type": "contains"
+   }
+  ],
+  "from_external": false,
+  "default_external_route": "little-window"
+ },
+ "expected": {
+  "result": "ws-docs",
+  "legs": []
+ }
+}

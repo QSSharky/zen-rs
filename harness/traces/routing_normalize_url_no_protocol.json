@@ -1,0 +1,14 @@
+{
+ "scenario": "routing_normalize_url_no_protocol",
+ "port": "routing_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:678-694 (Q2371 — normalizeURL: no protocol — only the trailing slash strips. The Rust port zen/space_routing/routing_ops.rs normalize_url (:273).",
+ "facts": {},
+ "call": {
+  "uri": "example.com/path/"
+ },
+ "expected": {
+  "result": "example.com/path",
+  "legs": []
+ }
+}

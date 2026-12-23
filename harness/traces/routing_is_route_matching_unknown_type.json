@@ -1,0 +1,20 @@
+{
+ "scenario": "routing_is_route_matching_unknown_type",
+ "port": "routing_is_route_matching",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:629-670 (Q2370 — isRouteMatching: the unknown matchType falls through the switch (probe P11). The Rust port zen/space_routing/routing_ops.rs is_route_matching (:114).",
+ "facts": {},
+ "call": {
+  "uri": "https://example.com",
+  "route": {
+   "id": "route-ut",
+   "reference": "example",
+   "open_in": "ws-ut",
+   "match_type": "startswith"
+  }
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

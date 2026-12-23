@@ -1,0 +1,12 @@
+{
+ "scenario": "routing_takes_external_constant_true",
+ "port": "routing_takes_external",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:426-428 (Q2360 — takesExternalUrisWithoutWindow: the CONSTANT-TRUE getter — the external-URI flow hands the window-less URIs over. The Rust port zen/space_routing/lib.rs takes_external_uris_without_window (:82).",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

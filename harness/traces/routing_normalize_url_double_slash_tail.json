@@ -1,0 +1,14 @@
+{
+ "scenario": "routing_normalize_url_double_slash_tail",
+ "port": "routing_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:678-694 (Q2371 — normalizeURL: EXACTLY ONE trailing slash strips — the inner double slash stays. The Rust port zen/space_routing/routing_ops.rs normalize_url (:273).",
+ "facts": {},
+ "call": {
+  "uri": "https://example.com//"
+ },
+ "expected": {
+  "result": "example.com/",
+  "legs": []
+ }
+}

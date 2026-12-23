@@ -1,0 +1,18 @@
+{
+ "scenario": "routing_should_skip_processing_skip_route",
+ "port": "routing_should_skip_processing",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:531-544 (Q2366 — shouldSkipProcessing: the skipRoute opt-out flag answers SKIPPED_TAB — the leg order wins (probe S7). The Rust port zen/space_routing/routing_predicates.rs should_skip_processing (:249).",
+ "facts": {},
+ "call": {
+  "skip_route": true,
+  "pinned": false,
+  "tab_group": false,
+  "from_external": false,
+  "startup_ready": true
+ },
+ "expected": {
+  "result": "skipped_tab",
+  "legs": []
+ }
+}

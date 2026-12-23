@@ -1,0 +1,14 @@
+{
+ "scenario": "routing_normalize_url_https",
+ "port": "routing_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:678-694 (Q2371 — normalizeURL: the anchored https?:// strip keeps the REMAINDER's case (probe NU3). The Rust port zen/space_routing/routing_ops.rs normalize_url (:273).",
+ "facts": {},
+ "call": {
+  "uri": "https://Example.com/x"
+ },
+ "expected": {
+  "result": "Example.com/x",
+  "legs": []
+ }
+}

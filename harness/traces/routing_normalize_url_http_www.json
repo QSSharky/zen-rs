@@ -1,0 +1,14 @@
+{
+ "scenario": "routing_normalize_url_http_www",
+ "port": "routing_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:678-694 (Q2371 — normalizeURL: both anchored strips fire (the greedy s? order = https-first) + the trailing slash. The Rust port zen/space_routing/routing_ops.rs normalize_url (:273).",
+ "facts": {},
+ "call": {
+  "uri": "http://www.example.com/"
+ },
+ "expected": {
+  "result": "example.com",
+  "legs": []
+ }
+}

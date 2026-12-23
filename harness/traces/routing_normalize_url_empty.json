@@ -1,0 +1,14 @@
+{
+ "scenario": "routing_normalize_url_empty",
+ "port": "routing_normalize_url",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:678-694 (Q2371 — normalizeURL: the empty string answers the VERBATIM empty string (the falsy pair). The Rust port zen/space_routing/routing_ops.rs normalize_url (:273).",
+ "facts": {},
+ "call": {
+  "uri": ""
+ },
+ "expected": {
+  "result": "",
+  "legs": []
+ }
+}

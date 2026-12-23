@@ -8600,12 +8600,104 @@ wire-имён + двенадцать уникальных хелперов). Ц�
 match / 0 fail на пуле бинов 1432 (дельта к b126 нулевая:
 трейсы данные, не тесты).
 
-Дальше — INTEGRATION-128: семья ZenWelcome закрыта (22 из 26
-DONE-строк в ячейках, четыре отложены с записью — println!-
-моки + пустой render); следующая семья — по каталогу очереди,
-скаут-кандидаты: ZenSpaceRoutingManager (25 DONE-строк),
-zen-about (21), ZenCompactMode / ZenUIManager (20) — конкретную
-нарезку подтвердит скаут b128.
+Слой 4 — семья ZenSpaceRoutingManager.sys.mjs — слайс 1
+(2026-12-23, INTEGRATION-128): «routing decisions»-кластер —
+одиннадцать
+DONE-строк (Q2360 takesExternalUrisWithoutWindow — lib.rs:82;
+Q2363 isSpaceRoute, Q2364 isDisplayingWorkspace, Q2365
+shouldUseRouteContainer, Q2366 shouldSkipProcessing —
+routing_predicates.rs; Q2369 routeUri, Q2370 isRouteMatching,
+Q2371 normalizeURL, Q2372 openSpaceRoutingSettings, Q2373
+getEmptyRoute, Q2375 getRoute — routing_ops.rs). Скаут b128:
+крупнейшая НЕТРОНУТАЯ семья очереди (25 DONE-строк Q2345..Q2382;
+перепись js_origin закрыла все семьи крупнее; zen-about 21 и
+ZenCompactMode / ZenUIManager 20 — следующие кандидаты). Шесть
+строк отложены с записью (b98 stub-прецедент — ячейка на них НЕ
+едёт): getAllRoutes Q2374, updateRoute Q2376, createNewRoute
+Q2377, getDefaultExternalRoute Q2379, setDefaultExternalRoute
+Q2380, saveRoutes Q2382 — скаффолдинг-моки lib.rs (P4-решение
+2026-12-16 space-routing: моки LEFT UNTOUCHED, устаревшая
+3-полевая структура Route без openIn; ВЕРНАЯ JS-семантика едет
+как host-extracted параметры швов route_uri). Wire — НОВЫЙ
+wirings/routing.rs: 11 wire-имён + 11 хелперов (из 22 имён 16
+уникальных; f_str / f_bool / f_opt_u64 / f_opt_str / f_opt_bool
+/ legs_empty — копии house-паттерна: модуль-private хелперы
+каждый wire-модуль держит при себе);
+регистрация — mod-list + use-блоки (wirings/mod.rs +
+equivalence/mod.rs) + 11 dispatch-арм — реестр 832 → 843 named.
+Бин 2771 → 2828; очередь регенерирована аудитом: +22 строки,
+метки DONE/NS целы.
+
+Якоря слайса 1 (ZenSpaceRoutingManager.sys.mjs):
+takesExternalUrisWithoutWindow :426-428; isSpaceRoute :476-478,
+isDisplayingWorkspace :489-498, shouldUseRouteContainer
+:509-522, shouldSkipProcessing :531-544; routeUri :601-620,
+isRouteMatching :629-670, normalizeURL :678-694,
+openSpaceRoutingSettings :701-705, getEmptyRoute :710-717,
+getRoute :735-741. Результат-формы слайса:
+takesExternalUrisWithoutWindow — константа true (getter
+VERBATIM); isSpaceRoute — bool (ДВА VERBATIM-константа :16-17
+отвечают false; ПУСТАЯ строка — ЕСТЬ space route);
+isDisplayingWorkspace — bool ШЕСТИ-операндной &&-цепи (falsy-
+окно короткозамыкает ВСЁ; None-фолды и falsy-флаги отвечают
+ОДИНАКОВЫЙ false; ПРЯМОЙ доступ activeWorkspace без ?. прикрыт
+enabled-операндом); shouldUseRouteContainer — bool (нога 1:
+UNDEFINED или external побеждает при ЛЮБОМ состоянии workspaces;
+!-нога сворачивает ОТСУТСТВУЮЩИЙ объект workspaces И false-флаг;
+?? 0-коалесинг — null становится 0, и 0 === 0 МОЖЕТ совпасть с
+source-контейнером); shouldSkipProcessing — СТРОКА
+«none»/«skipped_tab»/«restored_tab» (CODE отвечает строку
+«none», НИКОГДА null — JSDoc есть FINDINGS-запись; startup-нога
+ДЕРЖИТ external-ссылки в роутинге при NOT-ready); routeUri —
+строка маршрута (FIRST-match-wins цикл; external-default нога;
+VERBATIM «most-recent-space» fallback); isRouteMatching — bool
+(gate-1 typeof-пара; empty-after-trim gate; contains/equal-to
+ездят на lowercased uri; regex-нога тестирует ОРИГИНАЛЬНЫЙ
+uriString-субъект с «i»-флагом — gh-15835); normalizeURL —
+строка (falsy-пара → VERBATIM пустая строка; trim; ДВА anchored
+case-insensitive replace; РОВНО ОДИН trailing slash; остаток
+держит свой регистр); openSpaceRoutingSettings — null + нога
+toggle:space-routing (?.-нога срабатывает ТОЛЬКО когда элемент
+найден); getEmptyRoute — объект-произведение фабрики (uuid едет
+со шва VERBATIM — порт НЕ выполняет трансформаций; ТРИ
+VERBATIM-литерала); getRoute — объект-клон или null (FIRST match
+by id; -1 guard).
+
+Квирки слайса 1 записаны, не починены: isRouteMatching — regex-
+нога тестирует ОРИГИНАЛЬНЫЙ uriString (contains/equal-to —
+lowercased uri; АСИММЕТРИЯ арм); unknown/missing matchType
+падает сквозь switch; invalid regex — VERBATIM console.error-
+префикс + fall-through false; shouldSkipProcessing — CODE-строка
+«none» вместо JSDoc-null; shouldUseRouteContainer — ?? 0-
+коалесинг null → 0 может совпасть с source (U4/U5);
+normalizeURL — TRIM-дивергенция JS/Rust (U+FEFF/U+0085 —
+RECORDED, сценарии остаются ASCII), ровно ОДИН trailing slash;
+isDisplayingWorkspace — ПРЯМОЙ доступ activeWorkspace без ?.
+(прикрыт enabled-операндом); getEmptyRoute — генерация
+host-conducted (порт НЕ трансформирует uuid).
+
+js_origin-цитаты несут все 57 трассы; свидетель портовой фазы —
+19 port-биналов zen_space_routing_* (155 тестов — пробы b315/
+b342/b351/b391 в доках зеркал, в репо их нет) + генератор:
+python-реплика JS-семантики, независимая, покрыла 11 зеркал
+слайса — реплика и харнес совпали (57/57).
+Дивергенций слайс НЕ нёс — 0 записано. Очередь: md5 ceec92e9
+(движение — двадцать две новых строки, шесть имён — повторы
+модуль-private; флипов ноль). cp 109.45% → 110.06% (2922/2655 —
+числитель +16: одиннадцать wire-имён + пять уникальных
+хелперов). Целевой харнес: 2828/2828 match (2/2). Полный прогон
+— 11970 match / 0 fail на пуле бинов 1432 — дельта к b127
+нулевая (трейсы суть данные, а не тест-функции).
+
+Дальше — INTEGRATION-129: семья ZenSpaceRoutingManager, слайс 2 —
+callbacks-кластер (Q2345 updateTabCloseCountState, Q2346
+onAddSelectedToRouting, Q2347 onBeforeAddTab, Q2350
+routeStartupTab, Q2351 onAfterAddTab, Q2352
+shouldDeferTabSelection, Q2353 shouldRedirectNavigation —
+routing_callbacks.rs) + addRouteForSelected Q2381 (ВЕРНЫЙ порт —
+route_for_selected.rs; атрибуция очереди на частичный мок
+lib.rs:62 — P4-запись, очередь tool-managed). Остаток семьи —
+шесть отложенных строк (скаффолдинг-моки lib.rs).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

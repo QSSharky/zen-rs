@@ -1,0 +1,30 @@
+{
+ "scenario": "routing_route_uri_uri_null_external",
+ "port": "routing_route_uri",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:601-620 (Q2369 — routeUri: the null uri rides the predicate gate-1 — the default branch answers (probe P20). The Rust port zen/space_routing/routing_ops.rs route_uri (:221).",
+ "facts": {},
+ "call": {
+  "uri": null,
+  "routes": [
+   {
+    "id": "route-a",
+    "reference": "example.com",
+    "open_in": "ws-example",
+    "match_type": "contains"
+   },
+   {
+    "id": "route-b",
+    "reference": "docs",
+    "open_in": "ws-docs",
+    "match_type": "contains"
+   }
+  ],
+  "from_external": true,
+  "default_external_route": "little-window"
+ },
+ "expected": {
+  "result": "little-window",
+  "legs": []
+ }
+}

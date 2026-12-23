@@ -1,0 +1,14 @@
+{
+ "scenario": "routing_is_space_route_little_window",
+ "port": "routing_is_space_route",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:476-478 (Q2363 — isSpaceRoute: the LITTLE_WINDOW_ROUTE constant (:17) — NOT a space route. The Rust port zen/space_routing/routing_predicates.rs is_space_route (:39).",
+ "facts": {},
+ "call": {
+  "route": "little-window"
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

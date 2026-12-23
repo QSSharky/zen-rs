@@ -1,0 +1,21 @@
+{
+ "scenario": "routing_get_empty_route_second_uuid",
+ "port": "routing_get_empty_route",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/space-routing/ZenSpaceRoutingManager.sys.mjs:710-717 (Q2373 — getEmptyRoute: the host-conducted generation — the uuid rides the seam VERBATIM; the THREE VERBATIM literals. The Rust port zen/space_routing/routing_ops.rs get_empty_route (:350).",
+ "facts": {},
+ "call": {
+  "uuid": "1d9e7f3a-5c2b-48d6-8e4a-0f7b2c9d5a1e"
+ },
+ "expected": {
+  "result": {
+   "id": "1d9e7f3a-5c2b-48d6-8e4a-0f7b2c9d5a1e",
+   "reference": "",
+   "open_in": "most-recent-space",
+   "match_type": "contains"
+  },
+  "legs": [
+   "random_uuid"
+  ]
+ }
+}

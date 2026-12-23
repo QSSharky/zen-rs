@@ -21,6 +21,7 @@ mod library;
 mod library_sections;
 mod media_controller;
 mod parent_ops;
+mod routing;
 mod search;
 mod selector_ops;
 mod share_dialog;
@@ -245,6 +246,13 @@ pub(super) use media_controller::{
 };
 pub(super) use parent_ops::{
     wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,
+};
+pub(super) use routing::{
+    wire_routing_get_empty_route, wire_routing_get_route, wire_routing_is_displaying_workspace,
+    wire_routing_is_route_matching, wire_routing_is_space_route, wire_routing_normalize_url,
+    wire_routing_open_space_routing_settings, wire_routing_route_uri,
+    wire_routing_should_skip_processing, wire_routing_should_use_route_container,
+    wire_routing_takes_external,
 };
 pub(super) use search::{
     wire_search_active_when_days, wire_search_filter_groups, wire_search_filter_title_l10n_id,
