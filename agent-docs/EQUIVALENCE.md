@@ -7273,6 +7273,90 @@ color-list ЗАКРЫТ (3/3 witness-бина, 25
 witness-бинов (dark-mode 2, elements 2,
 geometry 2, accent 1, workspace-gradient
 2); дальше — слайс 3 dark-mode.
+
+## Срез 121 (INTEGRATION-148): ZenGradientGenerator.mjs,
+слайс 3 «dark-mode» (ДВА порта —
+handleDarkModeChange (Q2397), shouldBeDarkMode
+(Q2479) — ОДИН файл: gradient_generator.rs;
+JS :285-289 / :1844-1865). СЕМЬЯ
+ZenGradientGenerator по-прежнему 88
+DONE-строк (цветовое ядро заведено
+ранее — вне этого слайса);
+dark-mode — 2 из 18 witness-бинов семьи
+(16 тестов: 8 + 8).
+
+Форма ног слайса: СВЯЗНОСТЬ ПАРЫ —
+CHANGE-handler несёт ДВУНОГУЮ
+ПОСЛЕДОВАТЕЛЬНОСТЬ (update ПЕРВЫМ,
+notify ВТОРЫМ — probe P3 бина b204) +
+VERBATIM-топик observer-уведомления
+«zen-theme-change» (null-субъект едет
+домашней лексикой «null» — boosts_editor
+прецедент; нога notify_observers:null:{topic});
+сброс кэша #nativeAccentColorCache = null —
+HOST-SIDE поле (треса НЕТ); bare-нога
+update_current_workspace. DECISION —
+use-system-colors pref EARLY-RETURN
+(probe C1 — игнорирует ВСЕ остальные
+поля), выбор прозрачного/composited
+фона (C2/C3 — composite-нога fires
+DIRECTLY: one-arg alpha default поверх
+layer_intensity + underlay-getter: li
+0.5 → alpha 0.37 → bg [59,59,59] поверх
+тёмного underlay), text-blend dark-mode-bias
+с `|| 0` falsy-схлопыванием поверх
+parseFloat префикс-домена (C4: «2px» → 2;
+«abc» → None → 0; «-0» → 0; «Infinity»
+остаётся truthy; C6: non-transparent →
+bias→0, поэтому «5» и «0» дают ОДИНАКОВЫЙ
+ответ; C7: transparent → bias 0.89
+ПЕРЕВОРАЧИВАЕТ решение), STRICT
+darkContrast > lightContrast (C5 —
+равные контрасты → false).
+
+HOST-SIDE (no port trace): isDarkMode
+getter композит isPrivateWindow /
+windowSchemeType / media. Leading-#
+приватность DROPPED — прецедент B171.
+ДИВЕРГЕНЦИЙ слайса НЕТ — все ноги
+портированы VERBATIM; parseFloat-домен
+реплики зеркалит JS.
+
+Двойной пин: JS-реплика на python
+(16/16 witness-пинов — реплика
+пинится на witness-граунд: ДВУНОГАЯ
+последовательность + топик + C1-C7
+таблица + parseFloat префикс + title
+цвета) × НЕЗАВИСИМЫЙ пин по witness-
+таблице проб — 12/12 ячейки; результат
+решения — bool; операнды call следуют
+json_f64-конвенции (целые —
+INTEGER-лексемы: 0 / 1 / 128; дробные —
+float: 0.5 / 0.3 / 0.89).
+
+Числа батча: трейсы 3187 → 3199 (+12);
+аудит-очередь md5 738a7026 → 88e60604;
+прирост ДВУХ строк чистым (+2 wire;
+новых хелперов НЕТ: json_f64,
+compare_result, merge_details,
+compare_legs, verdict — ВСЕ домашние;
+numstat 176/174);
+метки очереди — НА МЕСТЕ: DONE 1469,
+NOT_STARTED 1364; cp — 114.16% → 114.24%
+(3033/2655). Целевой харнес — 3199/3199
+(2/2 харнес-теста).
+Полный прогон: 11970 match / 0 fail;
+пул бинов 1432 — дельта к b147 НУЛЕВАЯ
+— 12 новых файлов суть СЦЕНАРИИ: данные,
+а не тест-функции.
+
+Итог слайса — ДВА порта в ячейках;
+dark-mode ЗАКРЫТ (2/2 witness-бина, 16
+тестов). Семья ZenGradientGenerator
+продолжена — на диске остаются 7
+witness-бинов (elements 2, geometry 2,
+accent 1, workspace-gradient 2); дальше —
+слайс 4 elements.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9432,6 +9516,7 @@ geometry 2, accent 1, workspace-gradient
 | spaces_editing_workspace_id_empty | editing_workspace_id | hand-fixture | match |
 | spaces_editing_workspace_id_null | editing_workspace_id | oracle | match |
 | spaces_editing_workspace_id_uuid | editing_workspace_id | hand-fixture | match |
+| spaces_handle_dark_mode_change_two_leg_order | handle_dark_mode_change | hand-fixture | match |
 | spaces_handle_panel_close_defaults | handle_panel_close | oracle | match |
 | spaces_handle_panel_close_empty_field | handle_panel_close | oracle | match |
 | spaces_handle_panel_close_updated | handle_panel_close | oracle | match |
@@ -9533,6 +9618,17 @@ geometry 2, accent 1, workspace-gradient
 | spaces_rgb_to_oklab_black | rgb_to_oklab | oracle | match |
 | spaces_rgb_to_oklab_red | rgb_to_oklab | oracle | match |
 | spaces_rgb_to_oklab_white | rgb_to_oklab | oracle | match |
+| spaces_should_be_dark_mode_black_accent_pref_false | should_be_dark_mode | hand-fixture | match |
+| spaces_should_be_dark_mode_c1a_pref_early_return_true | should_be_dark_mode | hand-fixture | match |
+| spaces_should_be_dark_mode_c1b_pref_early_return_false | should_be_dark_mode | hand-fixture | match |
+| spaces_should_be_dark_mode_c2_transparent_pipeline | should_be_dark_mode | hand-fixture | match |
+| spaces_should_be_dark_mode_c3_composited_underlay | should_be_dark_mode | hand-fixture | match |
+| spaces_should_be_dark_mode_c5_strict_comparison | should_be_dark_mode | hand-fixture | match |
+| spaces_should_be_dark_mode_c6_non_transparent_bias_ignored | should_be_dark_mode | hand-fixture | match |
+| spaces_should_be_dark_mode_c7a_transparent_bias_matters | should_be_dark_mode | hand-fixture | match |
+| spaces_should_be_dark_mode_c7b_transparent_bias_zero | should_be_dark_mode | hand-fixture | match |
+| spaces_should_be_dark_mode_red_accent_nan_bias | should_be_dark_mode | hand-fixture | match |
+| spaces_should_be_dark_mode_white_accent_transparent | should_be_dark_mode | hand-fixture | match |
 | spaces_srgb_to_linear_128 | srgb_to_linear | oracle | match |
 | spaces_srgb_to_linear_255 | srgb_to_linear | oracle | match |
 | spaces_srgb_to_linear_zero | srgb_to_linear | oracle | match |
@@ -10463,4 +10559,4 @@ geometry 2, accent 1, workspace-gradient
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3187; divergence 0; unsupported 0; total 3187
+summary: match 3199; divergence 0; unsupported 0; total 3199

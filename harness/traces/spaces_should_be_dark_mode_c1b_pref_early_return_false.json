@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_should_be_dark_mode_c1b_pref_early_return_false",
+ "port": "should_be_dark_mode",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1844-1865 (Q2479). Cell: C1b: the same early-return with isDarkMode false -- the garbage bias never reached.",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   10,
+   20,
+   30
+  ],
+  "use_system_colors": true,
+  "is_dark_mode": false,
+  "can_be_transparent": true,
+  "dark_mode_bias": "0.5",
+  "layer_intensity": 1
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

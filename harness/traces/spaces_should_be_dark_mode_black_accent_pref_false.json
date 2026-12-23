@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_should_be_dark_mode_black_accent_pref_false",
+ "port": "should_be_dark_mode",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1844-1865 (Q2479). Cell: the matrix sweep row -- the early-return false with the full non-transparent field set.",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   0,
+   0,
+   0
+  ],
+  "use_system_colors": true,
+  "is_dark_mode": false,
+  "can_be_transparent": false,
+  "dark_mode_bias": "0.5",
+  "layer_intensity": 1
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

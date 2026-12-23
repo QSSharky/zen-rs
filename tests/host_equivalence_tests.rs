@@ -781,11 +781,16 @@ fn recorded_traces_all_match() {
     // + the pure input normalizer (the opacity hex-append domain) + the
     // VERBATIM innerHTML clear. Every scenario MATCHES the pinned
     // observable.
+    // INTEGRATION-148: the dark-mode slice 3 x12 oracle legs — the
+    // ZenGradientGenerator.mjs dark-mode pair (handleDarkModeChange +
+    // shouldBeDarkMode) — the TWO-LEG order with the VERBATIM observer
+    // topic + the STRICT darkContrast > lightContrast decision. Every
+    // scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3187,
-        "the recorded slice covers three thousand one hundred eighty-seven scenarios"
+        3199,
+        "the recorded slice covers three thousand one hundred ninety-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -808,7 +813,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3187; divergence 0; unsupported 0; total 3187"),
+        report.contains("summary: match 3199; divergence 0; unsupported 0; total 3199"),
         "the summary counts: {report}"
     );
     for spec in &specs {

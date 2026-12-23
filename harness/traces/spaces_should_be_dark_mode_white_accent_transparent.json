@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_should_be_dark_mode_white_accent_transparent",
+ "port": "should_be_dark_mode",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1844-1865 (Q2479). Cell: the matrix sweep row -- the white accent on the transparent pipeline.",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   255,
+   255,
+   255
+  ],
+  "use_system_colors": false,
+  "is_dark_mode": false,
+  "can_be_transparent": true,
+  "dark_mode_bias": "0.5",
+  "layer_intensity": 0.5
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

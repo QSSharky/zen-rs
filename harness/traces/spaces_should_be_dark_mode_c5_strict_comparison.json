@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_should_be_dark_mode_c5_strict_comparison",
+ "port": "should_be_dark_mode",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1844-1865 (Q2479). Cell: C5: the STRICT darkContrast > lightContrast (the witness pins got==want + the abstract strictness; the replica computes the absolute).",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   0,
+   0,
+   0
+  ],
+  "use_system_colors": false,
+  "is_dark_mode": true,
+  "can_be_transparent": true,
+  "dark_mode_bias": "0",
+  "layer_intensity": 0
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

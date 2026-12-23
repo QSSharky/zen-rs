@@ -9996,6 +9996,88 @@ accent 1, workspace-gradient 2); дальше —
 диске останутся 7 witness-бинов).
 Альтернатива — elements-кластер (2 бина).
 Слайс 3 — по скаут-плану батча.
+(батч INTEGRATION-148; слайс 3 «dark-mode» —
+семья ZenGradientGenerator, дата 2026-12-23):
+ДВА порта (handleDarkModeChange Q2397 +
+shouldBeDarkMode Q2479 — ОДИН файл
+gradient_generator.rs; JS :285-289 /
+:1844-1865; всего 12 ячеек трасс).
+СЕМЬЯ ZenGradientGenerator — 88 DONE-строк
+(цветовое ядро заведено до этого
+слайса); dark-mode — 2 из 18 witness-
+бинов семьи
+(16 тестов: 8 + 8).
+
+Форма ног слайса: СВЯЗНОСТЬ ПАРЫ —
+CHANGE-handler: ДВУНОГАЯ
+последовательность (update ПЕРВЫМ,
+notify ВТОРЫМ — probe P3 бина b204) +
+VERBATIM-топик «zen-theme-change»
+(null-субъект — домашняя лексика
+«null», boosts_editor прецедент; нога
+notify_observers:null:{topic}); сброс
+#nativeAccentColorCache — HOST-SIDE
+поле (треса НЕТ). DECISION: pref
+use-system-colors EARLY-RETURN (C1),
+transparent/composited фон (C2/C3 —
+composite fires DIRECTLY), bias
+text-blend с `|| 0` falsy-схлопыванием
+поверх parseFloat префикс-домена
+(C4/C6/C7), STRICT darkContrast >
+lightContrast (C5 — равные контрасты
+false). DONE-ноги решения fires
+DIRECTLY (ног НЕТ — blend / contrast /
+title / composite / alpha / underlay
+вызываются напрямую); результат — bool.
+HOST-SIDE: isDarkMode getter
+(isPrivateWindow / windowSchemeType /
+media). Leading-# DROPPED (B171).
+ДИВЕРГЕНЦИЙ НЕТ.
+
+Wire-часть — wirings/spaces.rs тот же
+(family-append — SPACES-семья): ДВА
+wire-имени; хелперы — ВСЕ домашние:
+json_f64, compare_legs, merge_details,
+compare_result, verdict); очередь +2
+строки чистым приростом (md5 738a7026 →
+88e60604; numstat 176/174); хвост run_spec
+1242 → 1244 (ДВА dispatch-армы);
+Inventory Rust=3031 → 3033 (уникальный
+прирост +2 — имена ВСЕ новые); реестр
+941 → 943 named-арм; метки очереди —
+НА МЕСТЕ (DONE 1469 / NOT_STARTED
+1364); cp — 114.16% → 114.24% (3033/2655).
+Целевой харнес — 3199/3199 (2/2
+харнес-теста).
+Полный прогон: 11970
+match / 0 fail; пул бинов 1432 —
+дельта к b147 НУЛЕВАЯ — все 12 новых
+файлов суть СЦЕНАРИИ — это данные,
+НЕ тест-функции;
+свидетелей — ДВА портовых
+бина (16 тестов: 8 + 8); двойной пин
+— python-реплика (JS-семантика:
+двуногая последовательность + топик,
+C1-C7 таблица, parseFloat префикс,
+title цвета — против НЕЗАВИСИМОЙ
+таблицы witness-проб) — 12/12, пины
+16/16.
+Итог: ДВА порта в ячейках; dark-mode
+ЗАКРЫТ (2/2 witness-бина, 16 тестов);
+семья ZenGradientGenerator — ПРОДОЛЖЕНА:
+на диске остаются 7 witness-бинов
+(elements 2, geometry 2, accent 1,
+workspace-gradient 2); дальше — слайс 4.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-149:
+семья ZenGradientGenerator — слайс 4
+«elements» (ДВА порта:
+browserBackgroundElement +
+toolbarBackgroundElement — ДВА witness-
+бина, 16 тестов: 8 + 8).
+Альтернатива — gradient_signature
+(1 бин, 8 тестов).
+Слайс 4 — по скаут-плану батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

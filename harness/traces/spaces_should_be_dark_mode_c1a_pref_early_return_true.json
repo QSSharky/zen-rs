@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_should_be_dark_mode_c1a_pref_early_return_true",
+ "port": "should_be_dark_mode",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1844-1865 (Q2479). Cell: C1: the use-system-colors pref early-return ignores every other field (isDarkMode rides true).",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   128,
+   128,
+   128
+  ],
+  "use_system_colors": true,
+  "is_dark_mode": true,
+  "can_be_transparent": false,
+  "dark_mode_bias": "xyz",
+  "layer_intensity": 0
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

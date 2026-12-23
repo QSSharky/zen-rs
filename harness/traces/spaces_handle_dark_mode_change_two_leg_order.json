@@ -1,0 +1,15 @@
+{
+ "scenario": "spaces_handle_dark_mode_change_two_leg_order",
+ "port": "handle_dark_mode_change",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:285-289 (Q2397). Cell: P3 -- the update leg FIRST, the notify SECOND with the VERBATIM topic zen-theme-change (the null subject rides the house vocabulary); the cache reset is HOST-SIDE.",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "update_current_workspace",
+   "notify_observers:null:zen-theme-change"
+  ]
+ }
+}

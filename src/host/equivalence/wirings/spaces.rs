@@ -75,9 +75,10 @@ use crate::zen::spaces::color_conversions::{
 };
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
 use crate::zen::spaces::gradient_generator::{
-    add_color_to_custom_list, add_custom_color, cycle_texture, on_texture_handler_mouse_down,
-    on_texture_mouse_move, on_texture_mouse_up, on_texture_wrapper_click, on_texture_wrapper_wheel,
-    reset_custom_color_list, CustomColorListItem, TextureCycleState, TextureMovedState,
+    add_color_to_custom_list, add_custom_color, cycle_texture, handle_dark_mode_change,
+    on_texture_handler_mouse_down, on_texture_mouse_move, on_texture_mouse_up,
+    on_texture_wrapper_click, on_texture_wrapper_wheel, reset_custom_color_list,
+    should_be_dark_mode, CustomColorListItem, TextureCycleState, TextureMovedState,
     TexturePointerState, TextureWheelState,
 };
 use crate::zen::spaces::manager_getters;
@@ -5339,6 +5340,86 @@ pub(in crate::host::equivalence) fn wire_reset_custom_color_list(spec: &TraceSpe
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
         compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ---------------------------------------------------------------------------
+// The SPACES family — GRADIENT-GENERATOR dark-mode slice (INTEGRATION-148):
+// the ZenGradientGenerator.mjs dark-mode pair — Q2397
+// handleDarkModeChange + Q2479 shouldBeDarkMode (gradient_generator.rs;
+// JS :285-289 / :1844-1865). The pair cohesion: the CHANGE handler —
+// the #nativeAccentColorCache = null reset is HOST-SIDE field state
+// (documented); the port carries the TWO-LEG order (update FIRST,
+// notify SECOND — the witness probe P3 of the b204 bin) + the
+// VERBATIM observer topic "zen-theme-change" (the null subject rides
+// the house "null" vocabulary — the boosts_editor precedent); the
+// DECISION — the use-system-colors pref EARLY-RETURN (probe C1), the
+// transparent/composited background choice (C2/C3 — the composite leg
+// fires DIRECTLY: the one-arg alpha default over layer_intensity +
+// the underlay getter), the dark-mode-bias text blend (the `|| 0`
+// falsy-collapse over the parseFloat prefix domain — C4/C6/C7) + the
+// STRICT darkContrast > lightContrast (C5 — equal contrasts false).
+// The DONE legs of the decision fire DIRECTLY (NO seam legs); the
+// isDarkMode getter composes HOST-SIDE (isPrivateWindow /
+// windowSchemeType / media). Leading-`#` DROPPED (the B171
+// precedent). Leg tags: the bare update_current_workspace +
+// notify_observers:null:{topic}. ---
+
+/// The Q2397 handleDarkModeChange wiring (:285-289): the dark-mode
+/// change handler — the TWO-LEG order (update FIRST, notify SECOND —
+/// the witness probe P3) + the VERBATIM observer topic
+/// "zen-theme-change" (the null subject rides the house "null"
+/// vocabulary — the boosts_editor precedent). VOID — the result
+/// null; the cache reset is HOST-SIDE field state.
+pub(in crate::host::equivalence) fn wire_handle_dark_mode_change(spec: &TraceSpec) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    handle_dark_mode_change(
+        || {
+            legs.borrow_mut()
+                .push(String::from("update_current_workspace"))
+        },
+        |topic| {
+            legs.borrow_mut()
+                .push(format!("notify_observers:null:{topic}"))
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2479 shouldBeDarkMode wiring (:1844-1865): the dark-mode
+/// decision for a dominant accent — the use-system-colors pref
+/// EARLY-RETURN (probe C1), the transparent/composited background
+/// (C2/C3), the bias text blend with the `|| 0` falsy-collapse
+/// (C4/C6/C7) + the STRICT darkContrast > lightContrast (C5). The
+/// DONE legs fire DIRECTLY (NO seam legs) — the result is the bool.
+pub(in crate::host::equivalence) fn wire_should_be_dark_mode(spec: &TraceSpec) -> Verdict {
+    let accent_color: [f64; 3] = serde_json::from_value(spec.call["accent_color"].clone())
+        .expect("the should_be_dark_mode traces carry the accent_color operand");
+    let use_system_colors: bool = serde_json::from_value(spec.call["use_system_colors"].clone())
+        .expect("the should_be_dark_mode traces carry the use_system_colors operand");
+    let is_dark_mode: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the should_be_dark_mode traces carry the is_dark_mode operand");
+    let can_be_transparent: bool = serde_json::from_value(spec.call["can_be_transparent"].clone())
+        .expect("the should_be_dark_mode traces carry the can_be_transparent operand");
+    let dark_mode_bias: String = serde_json::from_value(spec.call["dark_mode_bias"].clone())
+        .expect("the should_be_dark_mode traces carry the dark_mode_bias operand");
+    let layer_intensity: f64 = serde_json::from_value(spec.call["layer_intensity"].clone())
+        .expect("the should_be_dark_mode traces carry the layer_intensity operand");
+    let observed = should_be_dark_mode(
+        accent_color,
+        use_system_colors,
+        is_dark_mode,
+        can_be_transparent,
+        &dark_mode_bias,
+        layer_intensity,
+    );
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Bool(observed)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
     ]))
 }
 

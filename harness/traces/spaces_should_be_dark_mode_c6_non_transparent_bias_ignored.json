@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_should_be_dark_mode_c6_non_transparent_bias_ignored",
+ "port": "should_be_dark_mode",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1844-1865 (Q2479). Cell: C6: the bias collapses to 0 when non-transparent (bg [212,225,241]; result false).",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   90,
+   140,
+   200
+  ],
+  "use_system_colors": false,
+  "is_dark_mode": false,
+  "can_be_transparent": false,
+  "dark_mode_bias": "5",
+  "layer_intensity": 0.3
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

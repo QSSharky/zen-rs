@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_should_be_dark_mode_c7a_transparent_bias_matters",
+ "port": "should_be_dark_mode",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1844-1865 (Q2479). Cell: C7a: the bias 0.89 flips the decision when transparent (probe TABLE true).",
+ "facts": {},
+ "call": {
+  "accent_color": [
+   90,
+   140,
+   200
+  ],
+  "use_system_colors": false,
+  "is_dark_mode": false,
+  "can_be_transparent": true,
+  "dark_mode_bias": "0.89",
+  "layer_intensity": 0.3
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}
