@@ -1,0 +1,28 @@
+{
+    "scenario": "content_handler_child_send_click_data_zoom_scales_all_fields",
+    "port": "content_handler_child_send_click_data",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:76-102 (Q0701 -- sendClickDataToParent). Rust port src/zen/common/content_handler.rs send_click_data_to_parent (:272). Cell: content_handler_child_send_click_data_zoom_scales_all_fields -- zoom scales all four fields. Witness: unit_zoom_scales_all_fields.",
+    "facts": {},
+    "call": {
+        "node": {
+            "left": 2,
+            "top": 4,
+            "width": 8,
+            "height": 10
+        },
+        "target": {
+            "left": 0,
+            "top": 0,
+            "width": 1,
+            "height": 1
+        },
+        "zoom": 2.5
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "dispatch:ZenContentHandler:RecordLinkClickData:5:10:20:25"
+        ]
+    }
+}

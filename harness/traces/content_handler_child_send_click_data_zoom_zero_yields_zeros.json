@@ -1,0 +1,28 @@
+{
+    "scenario": "content_handler_child_send_click_data_zoom_zero_yields_zeros",
+    "port": "content_handler_child_send_click_data",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:76-102 (Q0701 -- sendClickDataToParent). Rust port src/zen/common/content_handler.rs send_click_data_to_parent (:272). Cell: content_handler_child_send_click_data_zoom_zero_yields_zeros -- zoom 0 yields zeros (a negative left gives -0). Witness: unit_zoom_zero_yields_zeros.",
+    "facts": {},
+    "call": {
+        "node": {
+            "left": -5,
+            "top": -6,
+            "width": 7,
+            "height": 8
+        },
+        "target": {
+            "left": 0,
+            "top": 0,
+            "width": 1,
+            "height": 1
+        },
+        "zoom": 0
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "dispatch:ZenContentHandler:RecordLinkClickData:-0:-0:0:0"
+        ]
+    }
+}

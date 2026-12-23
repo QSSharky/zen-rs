@@ -1,0 +1,23 @@
+{
+    "scenario": "content_handler_child_send_click_data_null_node_falls_back_to_target",
+    "port": "content_handler_child_send_click_data",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:76-102 (Q0701 -- sendClickDataToParent). Rust port src/zen/common/content_handler.rs send_click_data_to_parent (:272). Cell: content_handler_child_send_click_data_null_node_falls_back_to_target -- a falsy node FALLS BACK to the target rect. Witness: unit_null_node_falls_back_to_target.",
+    "facts": {},
+    "call": {
+        "node": null,
+        "target": {
+            "left": 3,
+            "top": 4,
+            "width": 6,
+            "height": 7
+        },
+        "zoom": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "dispatch:ZenContentHandler:RecordLinkClickData:3:4:6:7"
+        ]
+    }
+}

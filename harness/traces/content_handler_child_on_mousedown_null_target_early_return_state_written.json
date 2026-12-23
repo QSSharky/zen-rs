@@ -1,0 +1,32 @@
+{
+    "scenario": "content_handler_child_on_mousedown_null_target_early_return_state_written",
+    "port": "content_handler_child_on_mousedown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:141-152 (Q0704 -- on_mousedown). Rust port src/zen/common/content_handler.rs on_mousedown (:358). Cell: content_handler_child_on_mousedown_null_target_early_return_state_written -- the callee returns early; the state writes are UNCONDITIONAL (RECORDED). Witness: unit_null_target_early_return_state_still_written.",
+    "facts": {},
+    "call": {
+        "resolved": {
+            "href": 111,
+            "node": {
+                "left": 1,
+                "top": 1,
+                "width": 2,
+                "height": 2
+            },
+            "principal": 222
+        },
+        "target": null,
+        "client_x": 55,
+        "client_y": 66,
+        "zoom": 1,
+        "state_x": null,
+        "state_y": null
+    },
+    "expected": {
+        "result": {
+            "x": 55,
+            "y": 66
+        },
+        "legs": []
+    }
+}

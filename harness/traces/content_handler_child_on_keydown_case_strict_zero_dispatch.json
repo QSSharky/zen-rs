@@ -1,0 +1,16 @@
+{
+    "scenario": "content_handler_child_on_keydown_case_strict_zero_dispatch",
+    "port": "content_handler_child_on_keydown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:188-197 (Q0706 -- on_keydown). Rust port src/zen/common/content_handler.rs on_keydown (:382). Cell: content_handler_child_on_keydown_case_strict_zero_dispatch -- the key equality is STRICT (case-sensitive). Witness: unit_case_strict.",
+    "facts": {},
+    "call": {
+        "default_prevented": false,
+        "key": "escape",
+        "has_focused": true
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

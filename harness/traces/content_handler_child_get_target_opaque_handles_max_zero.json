@@ -1,0 +1,20 @@
+{
+    "scenario": "content_handler_child_get_target_opaque_handles_max_zero",
+    "port": "content_handler_child_get_target",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:110-118 (Q0702 -- getTargetFromEvent). Rust port src/zen/common/content_handler.rs get_target_from_event (:334). Cell: content_handler_child_get_target_opaque_handles_max_zero -- the boundary handles ride unchanged (u64::MAX / 0). Witness: unit_opaque_handle_boundaries.",
+    "facts": {},
+    "call": {
+        "href": 18446744073709551615,
+        "node": null,
+        "principal": 0
+    },
+    "expected": {
+        "result": {
+            "href": 18446744073709551615,
+            "node": null,
+            "principal": 0
+        },
+        "legs": []
+    }
+}

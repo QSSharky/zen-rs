@@ -173,6 +173,9 @@ use wirings::{
     wire_compact_mode_should_be_compact, wire_compact_mode_sidebar,
     wire_compact_mode_sidebar_is_on_right, wire_compact_mode_toggle_sidebar,
     wire_compact_mode_update_sidebar_is_on_right, wire_composite_over_underlay,
+    wire_content_handler_child_action_for_event, wire_content_handler_child_get_target,
+    wire_content_handler_child_modifiers_match, wire_content_handler_child_on_keydown,
+    wire_content_handler_child_on_mousedown, wire_content_handler_child_send_click_data,
     wire_contrast_ratio, wire_cycle_texture, wire_depth, wire_downloads_active_types,
     wire_downloads_cancel_download, wire_downloads_compute_visible, wire_downloads_copy_file,
     wire_downloads_delete_download_file, wire_downloads_disconnected_callback,
@@ -2089,6 +2092,14 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "common_utils_window_is_active" => wire_common_utils_window_is_active(spec),
         "common_utils_foreach_window_as_active" => wire_common_utils_foreach_window_as_active(spec),
         "common_utils_for_each_window_sync" => wire_common_utils_for_each_window_sync(spec),
+        "content_handler_child_modifiers_match" => wire_content_handler_child_modifiers_match(spec),
+        "content_handler_child_action_for_event" => {
+            wire_content_handler_child_action_for_event(spec)
+        }
+        "content_handler_child_send_click_data" => wire_content_handler_child_send_click_data(spec),
+        "content_handler_child_get_target" => wire_content_handler_child_get_target(spec),
+        "content_handler_child_on_mousedown" => wire_content_handler_child_on_mousedown(spec),
+        "content_handler_child_on_keydown" => wire_content_handler_child_on_keydown(spec),
         other => Verdict::Unsupported {
             port: other.to_string(),
         },

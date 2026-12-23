@@ -1,0 +1,39 @@
+{
+    "scenario": "content_handler_child_on_mousedown_zoom_passthrough_scaling",
+    "port": "content_handler_child_on_mousedown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:141-152 (Q0704 -- on_mousedown). Rust port src/zen/common/content_handler.rs on_mousedown (:358). Cell: content_handler_child_on_mousedown_zoom_passthrough_scaling -- the zoom rides through to the dispatch (scaling). Witness: unit_zoom_passthrough.",
+    "facts": {},
+    "call": {
+        "resolved": {
+            "href": 111,
+            "node": {
+                "left": 2,
+                "top": 2,
+                "width": 4,
+                "height": 4
+            },
+            "principal": 222
+        },
+        "target": {
+            "left": 0,
+            "top": 0,
+            "width": 1,
+            "height": 1
+        },
+        "client_x": 0,
+        "client_y": 0,
+        "zoom": 2,
+        "state_x": null,
+        "state_y": null
+    },
+    "expected": {
+        "result": {
+            "x": 0,
+            "y": 0
+        },
+        "legs": [
+            "dispatch:ZenContentHandler:RecordLinkClickData:4:4:8:8"
+        ]
+    }
+}

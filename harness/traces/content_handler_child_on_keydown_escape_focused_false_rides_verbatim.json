@@ -1,0 +1,18 @@
+{
+    "scenario": "content_handler_child_on_keydown_escape_focused_false_rides_verbatim",
+    "port": "content_handler_child_on_keydown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:188-197 (Q0706 -- on_keydown). Rust port src/zen/common/content_handler.rs on_keydown (:382). Cell: content_handler_child_on_keydown_escape_focused_false_rides_verbatim -- hasFocused rides VERBATIM false. Witness: unit_has_focused_false.",
+    "facts": {},
+    "call": {
+        "default_prevented": false,
+        "key": "Escape",
+        "has_focused": false
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "dispatch:ZenContentHandler:CloseGlance:false"
+        ]
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "scenario": "content_handler_child_send_click_data_null_target_early_return",
+    "port": "content_handler_child_send_click_data",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:76-102 (Q0701 -- sendClickDataToParent). Rust port src/zen/common/content_handler.rs send_click_data_to_parent (:272). Cell: content_handler_child_send_click_data_null_target_early_return -- a nullish target with a truthy node -- the JS callee would THROW at :87; the port returns early (RECORDED). Witness: unit_null_target_with_node_early_return.",
+    "facts": {},
+    "call": {
+        "node": {
+            "left": 1,
+            "top": 1,
+            "width": 2,
+            "height": 2
+        },
+        "target": null,
+        "zoom": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

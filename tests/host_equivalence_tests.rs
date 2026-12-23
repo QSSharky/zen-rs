@@ -1099,11 +1099,27 @@ fn recorded_traces_all_match() {
     // replica against the bins (33 pins) and the emitted cells
     // cross-check it (35 — the observables: result + leg
     // order). Every scenario MATCHES the pinned observable.
+    // INTEGRATION-174 slice 1: the ZenContentHandlerChild family
+    // (common/actors) x50 — SIX pub ports of the family
+    // DONE-tier (modifiersMatch Q0698 / actionForEvent Q0700 /
+    // sendClickDataToParent Q0701 / getTargetFromEvent Q0702 /
+    // on_mousedown Q0704 / on_keydown Q0706; the THREE NS rows
+    // stay layer 5, UNTOUCHED: handleEvent Q0699 — the queue
+    // evidence «canonical-name-collision; body-sim=0.34» /
+    // checkSecurity Q0703 / on_click Q0705). The ports live in
+    // the SHARED core content_handler.rs (the parent side —
+    // linkData Q0708 — belongs to the PARENT family, OUT of this
+    // slice). Witness: the FIVE port-phase bins (they ARE the
+    // contract table; 50 tests — the b308/b408 probe family);
+    // the generator pins the replica against the bins (63 pins)
+    // and the emitted cells cross-check it (50 — the
+    // observables: result + leg order; TOTAL 113 checks). Every
+    // scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4116,
-        "the recorded slice covers four thousand one hundred sixteen scenarios"
+        4166,
+        "the recorded slice covers four thousand one hundred sixty-six scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1126,7 +1142,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4116; divergence 0; unsupported 0; total 4116"),
+        report.contains("summary: match 4166; divergence 0; unsupported 0; total 4166"),
         "the summary counts: {report}"
     );
     for spec in &specs {

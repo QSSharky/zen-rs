@@ -1,0 +1,21 @@
+{
+    "scenario": "content_handler_child_modifiers_match_single_ctrl_true",
+    "port": "content_handler_child_modifiers_match",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:43-54 (Q0698 -- modifiersMatch). Rust port src/zen/common/content_handler.rs modifiers_match (:100). Cell: content_handler_child_modifiers_match_single_ctrl_true -- a single-modifier pref in the true state. Witness: unit_single_modifiers.",
+    "facts": {},
+    "call": {
+        "event": {
+            "ctrl_key": true,
+            "alt_key": false,
+            "shift_key": false,
+            "meta_key": false
+        },
+        "pref": "ctrl",
+        "accel": "ctrl"
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

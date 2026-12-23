@@ -1,0 +1,30 @@
+{
+    "scenario": "content_handler_child_action_for_event_second_match_two_calls",
+    "port": "content_handler_child_action_for_event",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:67-74 (Q0700 -- actionForEvent). Rust port src/zen/common/content_handler.rs action_for_event (:153). Cell: content_handler_child_action_for_event_second_match_two_calls -- glance misses (the ctrl wanted vs the shift-only event); split hits on the second call. Witness: unit_second_match_two_calls.",
+    "facts": {},
+    "call": {
+        "event": {
+            "ctrl_key": false,
+            "alt_key": false,
+            "shift_key": true,
+            "meta_key": false
+        },
+        "accel": "ctrl",
+        "prefs": {
+            "zen.glance.activation-method": "ctrl",
+            "zen.splitView.link-activation-method": "shift"
+        }
+    },
+    "expected": {
+        "result": [
+            "ZenContentHandler:OpenSplit",
+            "zen.splitView.link-activation-method"
+        ],
+        "legs": [
+            "get_pref:0:zen.glance.activation-method:",
+            "get_pref:1:zen.splitView.link-activation-method:"
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+    "scenario": "content_handler_child_on_mousedown_state_overwritten_repeated_call",
+    "port": "content_handler_child_on_mousedown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:141-152 (Q0704 -- on_mousedown). Rust port src/zen/common/content_handler.rs on_mousedown (:358). Cell: content_handler_child_on_mousedown_state_overwritten_repeated_call -- the state is overwritten by a repeated call. Witness: unit_state_overwritten.",
+    "facts": {},
+    "call": {
+        "resolved": {
+            "href": 111,
+            "node": {
+                "left": 1,
+                "top": 1,
+                "width": 1,
+                "height": 1
+            },
+            "principal": 222
+        },
+        "target": {
+            "left": 0,
+            "top": 0,
+            "width": 1,
+            "height": 1
+        },
+        "client_x": 33,
+        "client_y": 44,
+        "zoom": 1,
+        "state_x": 1,
+        "state_y": 2
+    },
+    "expected": {
+        "result": {
+            "x": 33,
+            "y": 44
+        },
+        "legs": [
+            "dispatch:ZenContentHandler:RecordLinkClickData:1:1:1:1"
+        ]
+    }
+}

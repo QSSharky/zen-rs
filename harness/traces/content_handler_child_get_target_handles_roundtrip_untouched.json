@@ -1,0 +1,30 @@
+{
+    "scenario": "content_handler_child_get_target_handles_roundtrip_untouched",
+    "port": "content_handler_child_get_target",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:110-118 (Q0702 -- getTargetFromEvent). Rust port src/zen/common/content_handler.rs get_target_from_event (:334). Cell: content_handler_child_get_target_handles_roundtrip_untouched -- href/principal are never read -- the opaque round-trip. Witness: unit_handles_roundtrip_untouched.",
+    "facts": {},
+    "call": {
+        "href": 123456789,
+        "node": {
+            "left": 0,
+            "top": 0,
+            "width": 1,
+            "height": 1
+        },
+        "principal": 987654321
+    },
+    "expected": {
+        "result": {
+            "href": 123456789,
+            "node": {
+                "left": 0,
+                "top": 0,
+                "width": 1,
+                "height": 1
+            },
+            "principal": 987654321
+        },
+        "legs": []
+    }
+}

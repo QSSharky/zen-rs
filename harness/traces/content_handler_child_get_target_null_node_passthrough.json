@@ -1,0 +1,20 @@
+{
+    "scenario": "content_handler_child_get_target_null_node_passthrough",
+    "port": "content_handler_child_get_target",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:110-118 (Q0702 -- getTargetFromEvent). Rust port src/zen/common/content_handler.rs get_target_from_event (:334). Cell: content_handler_child_get_target_null_node_passthrough -- a null node passes through as null. Witness: unit_null_node_passthrough.",
+    "facts": {},
+    "call": {
+        "href": 1,
+        "node": null,
+        "principal": 2
+    },
+    "expected": {
+        "result": {
+            "href": 1,
+            "node": null,
+            "principal": 2
+        },
+        "legs": []
+    }
+}

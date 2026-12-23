@@ -18,6 +18,7 @@ mod boosts_manager;
 mod child_ops;
 mod common_utils;
 mod compact_mode;
+mod content_handler_child;
 mod emoji_ops;
 mod folders;
 mod glance;
@@ -155,6 +156,11 @@ pub(super) use compact_mode::{
     wire_compact_mode_should_be_compact, wire_compact_mode_sidebar,
     wire_compact_mode_sidebar_is_on_right, wire_compact_mode_toggle_sidebar,
     wire_compact_mode_update_sidebar_is_on_right,
+};
+pub(super) use content_handler_child::{
+    wire_content_handler_child_action_for_event, wire_content_handler_child_get_target,
+    wire_content_handler_child_modifiers_match, wire_content_handler_child_on_keydown,
+    wire_content_handler_child_on_mousedown, wire_content_handler_child_send_click_data,
 };
 pub(super) use emoji_ops::{
     wire_clear_emojis, wire_emoji_list, wire_get_svgurl, wire_search_input, wire_select_emoji,

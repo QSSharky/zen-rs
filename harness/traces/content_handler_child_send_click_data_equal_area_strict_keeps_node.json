@@ -1,0 +1,28 @@
+{
+    "scenario": "content_handler_child_send_click_data_equal_area_strict_keeps_node",
+    "port": "content_handler_child_send_click_data",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:76-102 (Q0701 -- sendClickDataToParent). Rust port src/zen/common/content_handler.rs send_click_data_to_parent (:272). Cell: content_handler_child_send_click_data_equal_area_strict_keeps_node -- equal areas -- the STRICT > keeps the node rect. Witness: unit_equal_area_strict_keeps_node.",
+    "facts": {},
+    "call": {
+        "node": {
+            "left": 7,
+            "top": 8,
+            "width": 4,
+            "height": 5
+        },
+        "target": {
+            "left": 1,
+            "top": 2,
+            "width": 10,
+            "height": 2
+        },
+        "zoom": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "dispatch:ZenContentHandler:RecordLinkClickData:7:8:4:5"
+        ]
+    }
+}

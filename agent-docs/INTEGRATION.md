@@ -12093,20 +12093,104 @@ sed-диапазоном); (2) clippy doc_lazy_continuation x3 — строка
 Слайс подведён — СЕМЬ портов в 35 ячейках; тир семьи DONE
 ЗАКРЫТ 7/7; NS-остаток семьи 9 строк — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-174: ZenContentHandlerChild.sys.mjs
-семья (common/actors) — слайс 1 — ШЕСТЬ pub-портов
+(батч INTEGRATION-174; семья ZenContentHandlerChild.sys.mjs
+(common/actors) — слайс 1 от 2026-12-24): СЕМЬ pub-портов
 (modifiersMatch Q0698 / actionForEvent Q0700 /
 sendClickDataToParent Q0701 / getTargetFromEvent Q0702 /
 on_mousedown Q0704 / on_keydown Q0706; ядра —
-src/zen/common/content_handler.rs :100/:153/:272/:334/:358/
-:382; JS ZenContentHandlerChild.sys.mjs — 198 строк). NS-
-остаток семьи — 3 строки — слой 5 (handleEvent Q0699 /
-checkSecurity Q0703 / on_click Q0705). Witness-бины:
-zen_common_content_handler_* (ПЯТЬ бинов: child / get_target /
-on_keydown / on_mousedown / send_click_data — маппинг бинов на
-6 портов — ПЕРВЫЙ шаг разведки батча: JS-строки портов, wire-
-имена + dispatch-ключи против реестра, конвенции ног,
-ожидание ячеек трасс).
+src/zen/common/content_handler.rs :100/:153/:272/:334/:358/:382
+(400 строк — ОБЩИЙ core с parent-стороной); JS
+ZenContentHandlerChild.sys.mjs — 198 строк — :43/:67/:76/:110/
+:141/:188). Семья — 9 строк очереди: 6 DONE (слайс ЗАКРЫВАЕТ
+тир 6/6) + 3 NS (handleEvent Q0699 — queue-evidence
+«canonical-name-collision; body-sim=0.34» / checkSecurity Q0703
+/ on_click Q0705 — слой 5, не тронуты).
+
+ОБЩИЙ core: parent-сторона (linkData Q0708 —
+ZenContentHandlerParent.sys.mjs:59; carrier ContentHandlerLink +
+порт link_data :26) belongs to the PARENT family and stays OUT
+of this slice (unwired — the parent-family batch).
+
+Witness-контракт — ПЯТЬ port-phase бинов (они И ЕСТЬ
+контрактная таблица): child 17 (modifiersMatch P1-P15a +
+actionForEvent P11-P15b — probe b308 45/45) / get_target 7
+(T1-T7) / on_keydown 8 (K1-K8) / on_mousedown 8 (D1-D8) /
+send_click_data 10 (C1-C10) — TOTAL 50 тестов (probe b408;
+имена сверены с ls tests/ ДО прогона). Генератор пинит реплику
+против бинов (63 пина — все ok); emitted-ячейки кросс-чекают
+(50 — результат + порядок ног; TOTAL 113 проверок — кросс-чек
+поймал ЖИВУЮ дельту: Python int-арифметика vs Rust f64 IEEE
+-0.0 — пин был прав, путь вывода починен float-приведением
+zoom).
+
+Квирки (записаны, НЕ починены): (1) нормализация префа — trim +
+lowercase PER-TOKEN ДО accel-подстановки; (2) accel-подстановка
+читает HOST-параметр (JS ACCEL — платформенное состояние); (3)
+wanted-set — SET (повтор схлопывается); (4) гейт !wanted.size
+МЁРТВ (split даёт >= 1 токен — пустой преф падает на валидации
+MODIFIERS); (5) равенство event-key STRICT и BOTH-directional;
+(6) find SHORT-CIRCUITS — seam ровно first-match-index + 1 вызов
+или 3 при промахе; порядок ТАБЛИЦЫ решает ничьи (glance BEFORE
+split BEFORE little-window); (7) falsy node ПАДАЕТ на
+originalTarget — гейт на EFFECTIVE node; (8) площади STRICT >
+(равные — node-rect); (9) zoom масштабирует ВСЕ 4 поля — zoom 0
+даёт нули (отрицательный left — -0); (10) :87 unconditional
+originalTarget-чтение при nullish target — JS THROW TypeError
+(UNREACHABLE per host-контракт; порт return early — RECORDED);
+(11) state-запись on_mousedown UNCONDITIONAL; (12) keydown-гейт
+STRICT (case-sensitive) + hasFocused VERBATIM (B303 identity —
+queue dom=yes флаг систематически лжёт).
+
+Wire — НОВЫЙ семейный файл wirings/content_handler_child.rs
+(+6 wire-функций + 3 fact-reader хелпера; импорт
+crate::zen::common::{...} — ре-экспорт подтверждён :35;
+префикс content_handler_child_* СВОБОДЕН — child_ops_* ДРУГАЯ
+семья). Конвенции ног: get_pref:{index}:{modifiers_pref}:
+{default} ("" default VERBATIM — нога кончается двоеточием);
+dispatch:{message}:{payload-fields} (RecordLinkClickData — 4
+f64 в Rust Display-форме: целое БЕЗ .0-хвоста, -0.0 печатается
+-0; CloseGlance — hasFocused); modifiers_match + get_target —
+SEAM-LESS; on_mousedown RESULT = ФИНАЛЬНОЕ состояние {x, y}
+(json_f64-нормализация — boosts_manager-прецедент). 6
+dispatch-арм (ключи content_handler_child_*); реестр 1144 ->
+1150 named-арм; run_spec 600 -> 603 / 1497 -> 1505 (audit re-
+extraction); очередь md5 2e463f5a -> 25cee8fd (audit-регенерация
+— tool-managed, x2 стабилен; occ 3961 -> 3970, mine 3439 ->
+3448 — +9 уникальных имён: 6 wire + 3 хелпера; дедупликации
+НЕТ); cp Rust 3328 -> 3337; cp 125.35% -> 125.69% (3337/2655);
+трассы 4116 -> 4166 (+50); DONE 1469 / NS 1364 инвариантны;
+остаток 1217 инвариантен. Инциденты: (1) RefCell::clone —
+ГЛУБОКОЕ копирование: ПЕРВЫЙ прогон харнеса 18 дивергенций
+(ноги ПУСТЫЕ — замыкания пушили в КЛОНе); починено прямым
+захватом (b173 browsers-прецедент) — второй прогон 2/2; (2)
+кросс-чек генератора поймал Python int-vs-Rust f64 -0.0 дельту
+(zoom_zero) — пин прав, вывод починен; (3) cargo fmt НЕ
+принимает --offline (урок b172/b173 — plain fmt). Инцидентов
+более НЕТ: quick-гейты чисты (check 120 = baseline, clippy 192
+= baseline — футер «192 warnings emitted» авторитетен, eq_op 2
+— варнинг-бейслайны НЕ дрейфуют); харнес 2/2 (4166/4166) —
+после RefCell-фикса все 50 MATCH; witness-бины 50/50 (5 бинов);
+dup 0; deepscan CODE/DOCS/трейсы чисты.
+
+Слайс подведён — СЕМЬ портов в 50 ячейках; тир семьи DONE
+ЗАКРЫТ 6/6; NS-остаток семьи 3 строки — слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-175: ZenLiveFolder.sys.mjs
+семья (live-folders) — слайс 1 — СЕМЬ pub-портов (refresh
+Q1827 / stop Q1829 / fetchLiveFolder Q1830 / onActionButtonClick
+Q1833 / requestSave Q1834 / sniffCharset Q1836 /
+normalizeAndValidateEncodingLabel Q1837; ядро —
+src/zen/live_folders/live_folder.rs :95/:125/:155/:203/:49/
+:298/:231 (367 строк); JS ZenLiveFolder.sys.mjs — 344 строки).
+Семья — 13 строк очереди: 7 DONE + 6 NS (fetchItems Q1825 /
+getMetadata Q1826 / start Q1828 / options Q1831 /
+onOptionTrigger Q1832 / fetch Q1835 — слой 5, не тронуты).
+ВНИМАНИЕ: witness-бины сингулярной семьи делят префикс
+zen_live_folders_* с бинами MANAGER-семьи (b163 — 15 портов
+уже WIRED, ключи zen_live_folders_*); wire-префикс b175
+(кандидат live_folder_*) сверить с реестром ПЕРВЫМ шагом
+разведки: JS-строки портов, wire-имена + dispatch-ключи против
+реестра, конвенции ног, ожидание ячеек трасс).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -1,0 +1,21 @@
+{
+    "scenario": "content_handler_child_modifiers_match_accel_ctrl_miss",
+    "port": "content_handler_child_modifiers_match",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:43-54 (Q0698 -- modifiersMatch). Rust port src/zen/common/content_handler.rs modifiers_match (:100). Cell: content_handler_child_modifiers_match_accel_ctrl_miss -- accel -> the ctrl platform param misses the meta event. Witness: unit_accel_substitution_both_platforms.",
+    "facts": {},
+    "call": {
+        "event": {
+            "ctrl_key": false,
+            "alt_key": false,
+            "shift_key": false,
+            "meta_key": true
+        },
+        "pref": "accel",
+        "accel": "ctrl"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

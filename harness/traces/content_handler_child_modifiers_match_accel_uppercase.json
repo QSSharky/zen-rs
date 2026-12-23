@@ -1,0 +1,21 @@
+{
+    "scenario": "content_handler_child_modifiers_match_accel_uppercase",
+    "port": "content_handler_child_modifiers_match",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:43-54 (Q0698 -- modifiersMatch). Rust port src/zen/common/content_handler.rs modifiers_match (:100). Cell: content_handler_child_modifiers_match_accel_uppercase -- the ACCEL token uppercases into the substitution. Witness: unit_normalization_trim_lower_accel.",
+    "facts": {},
+    "call": {
+        "event": {
+            "ctrl_key": false,
+            "alt_key": false,
+            "shift_key": false,
+            "meta_key": true
+        },
+        "pref": "ACCEL",
+        "accel": "meta"
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

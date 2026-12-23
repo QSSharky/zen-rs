@@ -1,0 +1,28 @@
+{
+    "scenario": "content_handler_child_send_click_data_node_area_larger_wins",
+    "port": "content_handler_child_send_click_data",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:76-102 (Q0701 -- sendClickDataToParent). Rust port src/zen/common/content_handler.rs send_click_data_to_parent (:272). Cell: content_handler_child_send_click_data_node_area_larger_wins -- the node rect wins on area. Witness: unit_node_area_larger_wins.",
+    "facts": {},
+    "call": {
+        "node": {
+            "left": 10,
+            "top": 20,
+            "width": 10,
+            "height": 10
+        },
+        "target": {
+            "left": 0,
+            "top": 0,
+            "width": 5,
+            "height": 10
+        },
+        "zoom": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "dispatch:ZenContentHandler:RecordLinkClickData:10:20:10:10"
+        ]
+    }
+}

@@ -9248,6 +9248,109 @@ witness-бины 36/36 (4 бина — имена сверены с ls tests/ Д
 ожидаема (35 новых файлов суть СЦЕНАРИИ — тест-функции не
 прибавляются).
 
+## Срез 147 (INTEGRATION-174): ZenContentHandlerChild.sys.mjs,
+семья (common/actors) — СЛАЙС 1 — СЕМЬ pub-портов
+(modifiersMatch Q0698 / actionForEvent Q0700 /
+sendClickDataToParent Q0701 / getTargetFromEvent Q0702 /
+on_mousedown Q0704 / on_keydown Q0706; ядра —
+src/zen/common/content_handler.rs :100/:153/:272/:334/:358/:382
+(400 строк — ОБЩИЙ core с parent-стороной); JS
+ZenContentHandlerChild.sys.mjs — 198 строк — :43/:67/:76/:110/
+:141/:188). Семья — 9 строк очереди: 6 DONE (слайс ЗАКРЫВАЕТ
+тир 6/6) + 3 NS (handleEvent Q0699 — queue-evidence
+«canonical-name-collision; body-sim=0.34» / checkSecurity Q0703
+/ on_click Q0705 — слой 5, не тронуты).
+
+ОБЩИЙ core: content_handler.rs hosting BOTH actor sides —
+parent-сторона (linkData Q0708 — ZenContentHandlerParent.sys.mjs
+:59; carrier ContentHandlerLink + порт link_data :26) belongs to
+the PARENT family and stays OUT of this slice (unwired — the
+parent-family batch). Child-слайс пинит ШЕСТЬ child-портов;
+parent-порт НЕ тронут.
+
+Witness-контракт — ПЯТЬ port-phase бинов (они И ЕСТЬ
+контрактная таблица): child 17 (modifiersMatch P1-P15a +
+actionForEvent P11-P15b — probe b308 45/45) / get_target 7 (T1-T7)
+/ on_keydown 8 (K1-K8) / on_mousedown 8 (D1-D8) /
+send_click_data 10 (C1-C10) — TOTAL 50 тестов (probe b408
+семейство; имена сверены с ls tests/ ДО прогона — урок ложного
+PASS b171 применён). Генератор пинит реплику против бинов (63
+пина — все ok); emitted-ячейки кросс-чекают (50 — результат +
+порядок ног; TOTAL 113 проверок — кросс-чек поймал ЖИВУЮ
+дельту: Python int-арифметика vs Rust f64 IEEE -0.0 — пин был
+прав, путь вывода починен float-приведением zoom). Конвенции
+ног: get_pref:{index}:{modifiers_pref}:{default} (индекс
+считает ВЫЗОВЫ seam — find SHORT-CIRCUITS; "" default
+VERBATIM — нога кончается двоеточием); dispatch:{message}:
+{payload-fields} (RecordLinkClickData — ЧЕТЫРЕ f64-поля в Rust
+Display-форме: целое БЕЗ .0-хвоста, -0.0 печатается -0;
+CloseGlance — один hasFocused bool); modifiers_match +
+get_target — SEAM-LESS (ноги ПУСТЫЕ — typed результат И ЕСТЬ
+поверхность); on_mousedown RESULT = ФИНАЛЬНОЕ состояние {x, y}
+(state-запись UNCONDITIONAL — json_f64-нормализация: целые
+float берут INTEGER lexical form — boosts_manager-прецедент).
+Q0700 seam — HashMap pref-ответов едет В ТРЕЙСЕ как DATA
+(дефолт "" — VERBATIM на call-site). Квирки (записаны, НЕ
+починены): (1) нормализация префа — trim + lowercase PER-TOKEN
+ДО accel-подстановки; (2) accel-подстановка читает HOST-параметр
+(JS ACCEL — платформенное состояние macosx meta / other ctrl);
+(3) wanted-set — SET (повтор члена схлопывается); (4) гейт
+!wanted.size МЁРТВ (split даёт >= 1 токен — пустой преф падает
+на валидации MODIFIERS); (5) равенство event-key STRICT и
+BOTH-directional (event-key true ВНЕ wanted — fail; wanted-член
+false в событии — fail); (6) find SHORT-CIRCUITS — seam
+вызывается ровно first-match-index + 1 раз, либо 3 раза при
+полном промахе; порядок ТАБЛИЦЫ решает ничьи (glance BEFORE
+split BEFORE little-window); (7) falsy node ПАДАЕТ на
+originalTarget, гейт применяется к EFFECTIVE node; (8)
+сравнение площадей STRICT > (равные — держат node-rect); (9)
+zoom масштабирует ВСЕ четыре поля — zoom 0 даёт нули
+(отрицательный left — -0); (10) :87 unconditional
+originalTarget-чтение при nullish target в JS THROW TypeError
+(host-контракт: event.target — Element; UNREACHABLE; порт
+return early — RECORDED); (11) state-запись on_mousedown
+UNCONDITIONAL (следует за possibly-early-returning callee);
+(12) keydown-гейт STRICT (case-sensitive: «escape»/«ESCAPE»
+НЕ fire) + hasFocused едет VERBATIM (B303 identity-прецедент —
+queue dom=yes флаг систематически лжёт). Метрики: трассы
+4116 -> 4166 (+50); cp 125.35% -> 125.69% (rust 3328 -> 3337,
++9 — ШЕСТЬ wire-имён + ТРИ fact-reader хелпера (rect_from_value
+/ click_target_from_value / event_from_value) — дедупликации
+НЕТ); occ 3961 -> 3970 (+9); mine 3439 -> 3448 (+9); реестр
+1144 -> 1150 named-арм (+6); run_spec строка 600 -> 603 /
+размер 1497 -> 1505 (audit re-extraction — dispatch-армы +
+use-имена); очередь md5 2e463f5a -> 25cee8fd (audit-регенерация
+— tool-managed, x2 стабилен; Inventory-числа 3961->3970 /
+3439->3448 / Rust=3328->3337 + сдвиги нумерации; DONE/NS-метки
+не тронуты); счётчики DONE 1469 / NS 1364 — инвариантны;
+остаток 1217 инвариантен. Wire — НОВЫЙ семейный файл wirings/
+content_handler_child.rs (+6 wire-функций + 3 fact-reader
+хелпера; импорт crate::zen::common::{...} — ре-экспорт
+подтверждён на zen::common :35; префикс content_handler_child_*
+СВОБОДЕН — child_ops_* ДРУГАЯ семья); register: wirings/mod.rs
+(mod + ре-экспорт 6 имён между compact_mode/emoji_ops) +
+equivalence/mod.rs (use-имена между composite/contrast + 6
+dispatch-арм после «common_utils_for_each_window_sync»). Все 6
+wire-имён + 6 dispatch-ключей свободны (коллизий НЕТ —
+проверено по реестру). Инциденты: (1) RefCell::clone —
+ГЛУБОКОЕ копирование (не sharing): ПЕРВЫЙ прогон харнеса дал
+18 дивергенций (ноги ПУСТЫЕ — замыкания пушили в КЛОНе);
+починено прямым захватом legs (b173 browsers-прецедент) —
+второй прогон 2/2; (2) кросс-чек генератора поймал Python
+int-vs-Rust f64 IEEE -0.0 дельту (zoom_zero: Python -5*0 (int)
+= 0 vs Rust -5.0*0.0 = -0.0 -> нога «-0») — пин был прав,
+путь вывода починен; (3) cargo fmt НЕ принимает --offline
+(урок b172/b173 — выполнен plain fmt). Quick-гейты чисты:
+check 120 = baseline, clippy 192 = baseline (футер «192
+warnings emitted» авторитетен), eq_op 2 — бейслайны НЕ
+дрейфуют; харнес 2/2 (4166/4166) — после RefCell-фикса все 50
+MATCH (bare-швов НЕТ — замыкания ног пушат лег-токены;
+RecordLinkClickData-ноги несут Rust Display-форму f64);
+witness-бины 50/50 (5 бинов); dup — вызов ОТДЕЛЬНЫЙ, после
+доковых правок (дисциплина гейтов); полный сьёт — дельта к
+b173 НУЛЕВАЯ ожидаема (50 новых файлов суть СЦЕНАРИИ —
+тест-функции не прибавляются; пул бинов 1432 инвариантен).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9942,6 +10045,56 @@ witness-бины 36/36 (4 бина — имена сверены с ls tests/ Д
 | compact_mode_toggle_sidebar_attr_literal | compact_mode_toggle_sidebar | hand-fixture | match |
 | compact_mode_update_sidebar_is_on_right_fresh | compact_mode_update_sidebar_is_on_right | hand-fixture | match |
 | compact_mode_update_sidebar_is_on_right_overwrite | compact_mode_update_sidebar_is_on_right | hand-fixture | match |
+| content_handler_child_action_for_event_first_match_shortcircuit | content_handler_child_action_for_event | hand-fixture | match |
+| content_handler_child_action_for_event_little_window_third | content_handler_child_action_for_event | hand-fixture | match |
+| content_handler_child_action_for_event_no_match_empty_defaults_none | content_handler_child_action_for_event | hand-fixture | match |
+| content_handler_child_action_for_event_second_match_two_calls | content_handler_child_action_for_event | hand-fixture | match |
+| content_handler_child_action_for_event_table_order_glance_first | content_handler_child_action_for_event | hand-fixture | match |
+| content_handler_child_get_target_handles_roundtrip_untouched | content_handler_child_get_target | hand-fixture | match |
+| content_handler_child_get_target_null_node_passthrough | content_handler_child_get_target | hand-fixture | match |
+| content_handler_child_get_target_opaque_handles_max_zero | content_handler_child_get_target | hand-fixture | match |
+| content_handler_child_get_target_opaque_handles_zero_max | content_handler_child_get_target | hand-fixture | match |
+| content_handler_child_get_target_rect_fields_preserved | content_handler_child_get_target | hand-fixture | match |
+| content_handler_child_get_target_typical_repack_preserves_triple | content_handler_child_get_target | hand-fixture | match |
+| content_handler_child_modifiers_match_accel_absent_param_ignored | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_accel_ctrl_hit | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_accel_ctrl_miss | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_accel_in_combination | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_accel_meta_hit | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_accel_uppercase | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_all_four_order_irrelevant | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_dead_guard_empty_pref | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_exact_match_true | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_extra_event_key_false | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_invalid_double_plus | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_invalid_trailing_plus | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_invalid_unknown_name | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_invalid_unknown_token | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_mixed_case_combination | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_set_dedup_combo | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_single_ctrl_false | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_single_ctrl_true | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_trim_lowercase | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_modifiers_match_wanted_false_false | content_handler_child_modifiers_match | hand-fixture | match |
+| content_handler_child_on_keydown_case_strict_zero_dispatch | content_handler_child_on_keydown | hand-fixture | match |
+| content_handler_child_on_keydown_default_prevented_zero_dispatch | content_handler_child_on_keydown | hand-fixture | match |
+| content_handler_child_on_keydown_escape_dispatches_focused_true | content_handler_child_on_keydown | hand-fixture | match |
+| content_handler_child_on_keydown_escape_focused_false_rides_verbatim | content_handler_child_on_keydown | hand-fixture | match |
+| content_handler_child_on_keydown_other_key_zero_dispatch | content_handler_child_on_keydown | hand-fixture | match |
+| content_handler_child_on_mousedown_null_node_falls_back | content_handler_child_on_mousedown | hand-fixture | match |
+| content_handler_child_on_mousedown_null_target_early_return_state_written | content_handler_child_on_mousedown | hand-fixture | match |
+| content_handler_child_on_mousedown_state_overwritten_repeated_call | content_handler_child_on_mousedown | hand-fixture | match |
+| content_handler_child_on_mousedown_typical_state_and_dispatch | content_handler_child_on_mousedown | hand-fixture | match |
+| content_handler_child_on_mousedown_zoom_passthrough_scaling | content_handler_child_on_mousedown | hand-fixture | match |
+| content_handler_child_send_click_data_both_null_zero_dispatch | content_handler_child_send_click_data | hand-fixture | match |
+| content_handler_child_send_click_data_equal_area_strict_keeps_node | content_handler_child_send_click_data | hand-fixture | match |
+| content_handler_child_send_click_data_negative_left_top_scaled | content_handler_child_send_click_data | hand-fixture | match |
+| content_handler_child_send_click_data_node_area_larger_wins | content_handler_child_send_click_data | hand-fixture | match |
+| content_handler_child_send_click_data_null_node_falls_back_to_target | content_handler_child_send_click_data | hand-fixture | match |
+| content_handler_child_send_click_data_null_target_early_return | content_handler_child_send_click_data | hand-fixture | match |
+| content_handler_child_send_click_data_target_area_larger_wins | content_handler_child_send_click_data | hand-fixture | match |
+| content_handler_child_send_click_data_zoom_scales_all_fields | content_handler_child_send_click_data | hand-fixture | match |
+| content_handler_child_send_click_data_zoom_zero_yields_zeros | content_handler_child_send_click_data | hand-fixture | match |
 | drag_and_drop_landing_supported_empty_platform | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_motion_ok | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_reduce_motion | drag_and_drop_landing_supported | hand-fixture | match |
@@ -13367,4 +13520,4 @@ witness-бины 36/36 (4 бина — имена сверены с ls tests/ Д
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4116; divergence 0; unsupported 0; total 4116
+summary: match 4166; divergence 0; unsupported 0; total 4166

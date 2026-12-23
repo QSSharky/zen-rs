@@ -1,0 +1,28 @@
+{
+    "scenario": "content_handler_child_action_for_event_first_match_shortcircuit",
+    "port": "content_handler_child_action_for_event",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:67-74 (Q0700 -- actionForEvent). Rust port src/zen/common/content_handler.rs action_for_event (:153). Cell: content_handler_child_action_for_event_first_match_shortcircuit -- the FIRST matching table entry wins; the seam is called exactly once. Witness: unit_first_match_shortcircuit.",
+    "facts": {},
+    "call": {
+        "event": {
+            "ctrl_key": true,
+            "alt_key": false,
+            "shift_key": false,
+            "meta_key": false
+        },
+        "accel": "ctrl",
+        "prefs": {
+            "zen.glance.activation-method": "ctrl"
+        }
+    },
+    "expected": {
+        "result": [
+            "ZenContentHandler:OpenGlance",
+            "zen.glance.activation-method"
+        ],
+        "legs": [
+            "get_pref:0:zen.glance.activation-method:"
+        ]
+    }
+}

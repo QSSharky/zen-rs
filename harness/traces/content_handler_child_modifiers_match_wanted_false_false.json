@@ -1,0 +1,21 @@
+{
+    "scenario": "content_handler_child_modifiers_match_wanted_false_false",
+    "port": "content_handler_child_modifiers_match",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:43-54 (Q0698 -- modifiersMatch). Rust port src/zen/common/content_handler.rs modifiers_match (:100). Cell: content_handler_child_modifiers_match_wanted_false_false -- a wanted member false in the event fails (both directions). Witness: unit_exact_and_mismatch.",
+    "facts": {},
+    "call": {
+        "event": {
+            "ctrl_key": true,
+            "alt_key": false,
+            "shift_key": false,
+            "meta_key": false
+        },
+        "pref": "ctrl+shift",
+        "accel": "ctrl"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

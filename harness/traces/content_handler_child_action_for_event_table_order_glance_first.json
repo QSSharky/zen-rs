@@ -1,0 +1,30 @@
+{
+    "scenario": "content_handler_child_action_for_event_table_order_glance_first",
+    "port": "content_handler_child_action_for_event",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:67-74 (Q0700 -- actionForEvent). Rust port src/zen/common/content_handler.rs action_for_event (:153). Cell: content_handler_child_action_for_event_table_order_glance_first -- all three prefs match -- the TABLE order decides (glance before split before little-window). Witness: unit_table_order_first_wins.",
+    "facts": {},
+    "call": {
+        "event": {
+            "ctrl_key": true,
+            "alt_key": false,
+            "shift_key": false,
+            "meta_key": false
+        },
+        "accel": "ctrl",
+        "prefs": {
+            "zen.glance.activation-method": "ctrl",
+            "zen.splitView.link-activation-method": "ctrl",
+            "zen.little-window.link-activation-method": "ctrl"
+        }
+    },
+    "expected": {
+        "result": [
+            "ZenContentHandler:OpenGlance",
+            "zen.glance.activation-method"
+        ],
+        "legs": [
+            "get_pref:0:zen.glance.activation-method:"
+        ]
+    }
+}

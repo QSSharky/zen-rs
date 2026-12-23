@@ -1,0 +1,32 @@
+{
+    "scenario": "content_handler_child_action_for_event_little_window_third",
+    "port": "content_handler_child_action_for_event",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:67-74 (Q0700 -- actionForEvent). Rust port src/zen/common/content_handler.rs action_for_event (:153). Cell: content_handler_child_action_for_event_little_window_third -- the third table entry via its own pref; the seam sees 3 calls. Witness: unit_little_window_third.",
+    "facts": {},
+    "call": {
+        "event": {
+            "ctrl_key": false,
+            "alt_key": false,
+            "shift_key": false,
+            "meta_key": true
+        },
+        "accel": "ctrl",
+        "prefs": {
+            "zen.glance.activation-method": "ctrl",
+            "zen.splitView.link-activation-method": "shift",
+            "zen.little-window.link-activation-method": "meta"
+        }
+    },
+    "expected": {
+        "result": [
+            "ZenContentHandler:OpenLittleWindow",
+            "zen.little-window.link-activation-method"
+        ],
+        "legs": [
+            "get_pref:0:zen.glance.activation-method:",
+            "get_pref:1:zen.splitView.link-activation-method:",
+            "get_pref:2:zen.little-window.link-activation-method:"
+        ]
+    }
+}

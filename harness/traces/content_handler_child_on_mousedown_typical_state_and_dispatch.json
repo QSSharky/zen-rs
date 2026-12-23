@@ -1,0 +1,39 @@
+{
+    "scenario": "content_handler_child_on_mousedown_typical_state_and_dispatch",
+    "port": "content_handler_child_on_mousedown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:141-152 (Q0704 -- on_mousedown). Rust port src/zen/common/content_handler.rs on_mousedown (:358). Cell: content_handler_child_on_mousedown_typical_state_and_dispatch -- the state carrier is written with clientX/clientY; the record dispatches with the node rect. Witness: unit_state_written_client_coords.",
+    "facts": {},
+    "call": {
+        "resolved": {
+            "href": 111,
+            "node": {
+                "left": 1,
+                "top": 1,
+                "width": 1,
+                "height": 1
+            },
+            "principal": 222
+        },
+        "target": {
+            "left": 0,
+            "top": 0,
+            "width": 1,
+            "height": 1
+        },
+        "client_x": 11,
+        "client_y": 22,
+        "zoom": 1,
+        "state_x": null,
+        "state_y": null
+    },
+    "expected": {
+        "result": {
+            "x": 11,
+            "y": 22
+        },
+        "legs": [
+            "dispatch:ZenContentHandler:RecordLinkClickData:1:1:1:1"
+        ]
+    }
+}

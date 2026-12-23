@@ -1,0 +1,21 @@
+{
+    "scenario": "content_handler_child_modifiers_match_all_four_order_irrelevant",
+    "port": "content_handler_child_modifiers_match",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:43-54 (Q0698 -- modifiersMatch). Rust port src/zen/common/content_handler.rs modifiers_match (:100). Cell: content_handler_child_modifiers_match_all_four_order_irrelevant -- the pref token order is irrelevant (Set). Witness: unit_all_four_order_irrelevant.",
+    "facts": {},
+    "call": {
+        "event": {
+            "ctrl_key": true,
+            "alt_key": true,
+            "shift_key": true,
+            "meta_key": true
+        },
+        "pref": "meta+shift+alt+ctrl",
+        "accel": "ctrl"
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

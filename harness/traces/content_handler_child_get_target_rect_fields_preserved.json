@@ -1,0 +1,30 @@
+{
+    "scenario": "content_handler_child_get_target_rect_fields_preserved",
+    "port": "content_handler_child_get_target",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:110-118 (Q0702 -- getTargetFromEvent). Rust port src/zen/common/content_handler.rs get_target_from_event (:334). Cell: content_handler_child_get_target_rect_fields_preserved -- the node rect's four fields are preserved verbatim. Witness: unit_rect_fields_preserved.",
+    "facts": {},
+    "call": {
+        "href": 5,
+        "node": {
+            "left": -1.5,
+            "top": -2.5,
+            "width": 3.25,
+            "height": 4.75
+        },
+        "principal": 6
+    },
+    "expected": {
+        "result": {
+            "href": 5,
+            "node": {
+                "left": -1.5,
+                "top": -2.5,
+                "width": 3.25,
+                "height": 4.75
+            },
+            "principal": 6
+        },
+        "legs": []
+    }
+}

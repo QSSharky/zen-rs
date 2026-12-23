@@ -1,0 +1,25 @@
+{
+    "scenario": "content_handler_child_action_for_event_no_match_empty_defaults_none",
+    "port": "content_handler_child_action_for_event",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:67-74 (Q0700 -- actionForEvent). Rust port src/zen/common/content_handler.rs action_for_event (:153). Cell: content_handler_child_action_for_event_no_match_empty_defaults_none -- every pref resolves to the VERBATIM empty default -- None after exactly 3 seam calls (the P12/P14 merged observable). Witness: unit_no_match_three_calls_none.",
+    "facts": {},
+    "call": {
+        "event": {
+            "ctrl_key": true,
+            "alt_key": true,
+            "shift_key": true,
+            "meta_key": true
+        },
+        "accel": "ctrl",
+        "prefs": {}
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_pref:0:zen.glance.activation-method:",
+            "get_pref:1:zen.splitView.link-activation-method:",
+            "get_pref:2:zen.little-window.link-activation-method:"
+        ]
+    }
+}

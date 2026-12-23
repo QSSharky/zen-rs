@@ -1,0 +1,16 @@
+{
+    "scenario": "content_handler_child_send_click_data_both_null_zero_dispatch",
+    "port": "content_handler_child_send_click_data",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/actors/ZenContentHandlerChild.sys.mjs:76-102 (Q0701 -- sendClickDataToParent). Rust port src/zen/common/content_handler.rs send_click_data_to_parent (:272). Cell: content_handler_child_send_click_data_both_null_zero_dispatch -- both rects nullish -- the guard fires, ZERO dispatches. Witness: unit_both_null_no_dispatch.",
+    "facts": {},
+    "call": {
+        "node": null,
+        "target": null,
+        "zoom": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}
