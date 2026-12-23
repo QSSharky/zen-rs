@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_mods_compare_versions_padding_vs_zero_string",
+    "port": "zen_mods_compare_versions",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:292-319 (Q2014 -- compareVersions). Rust port src/zen/mods/lib.rs compare_versions (:248). Cell: zen_mods_compare_versions_padding_vs_zero_string -- padding vs 0 STRING: the substituted 0 == \"0\" (Number(\"0\") == 0) -> equal -> false (the zero-substitution quirk). Witness: P6 (contract).",
+    "facts": {},
+    "call": {
+        "version1": "1.0",
+        "version2": "1.0.0"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

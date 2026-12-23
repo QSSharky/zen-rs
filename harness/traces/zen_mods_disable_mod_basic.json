@@ -1,0 +1,22 @@
+{
+    "scenario": "zen_mods_disable_mod_basic",
+    "port": "zen_mods_disable_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:609-618 (Q2034 -- disableMod). Rust port src/zen/mods/lifecycle.rs disable_mod (:72). Cell: zen_mods_disable_mod_basic -- the EXACT MIRROR of enable -- the template flips to 'Disabling', the mutation to false. Witness: P2 (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "mod-a",
+        "mod_name": "Alpha",
+        "data_file": "zen-themes.json",
+        "handle": 7
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_mods",
+            "log:[ZenMods]: Disabling mod Alpha",
+            "set:7:mod-a:false",
+            "write:zen-themes.json:7"
+        ]
+    }
+}

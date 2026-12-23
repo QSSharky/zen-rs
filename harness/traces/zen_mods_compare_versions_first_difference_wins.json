@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_mods_compare_versions_first_difference_wins",
+    "port": "zen_mods_compare_versions",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:292-319 (Q2014 -- compareVersions). Rust port src/zen/mods/lib.rs compare_versions (:248). Cell: zen_mods_compare_versions_first_difference_wins -- FIRST-difference-wins: 1 < 2 at i=0 -> TRUE (the later components never examined). Witness: P11 (contract).",
+    "facts": {},
+    "call": {
+        "version1": "1.9",
+        "version2": "2.0"
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_mods_compare_versions_padding_greater",
+    "port": "zen_mods_compare_versions",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:292-319 (Q2014 -- compareVersions). Rust port src/zen/mods/lib.rs compare_versions (:248). Cell: zen_mods_compare_versions_padding_greater -- LENGTH padding (v1 LONGER): 1 < 0 false; the 1 vs substituted 0 COERCES (1 != 0) -> break -> false. Witness: P5 (contract).",
+    "facts": {},
+    "call": {
+        "version1": "1.0.1",
+        "version2": "1.0"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

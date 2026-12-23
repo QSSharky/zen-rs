@@ -561,6 +561,11 @@ use wirings::{
     wire_zen_live_folders_on_command, wire_zen_live_folders_on_tab_group_removed,
     wire_zen_live_folders_read_state_from_disk, wire_zen_live_folders_save_state,
     wire_zen_live_folders_store_path, wire_zen_live_folders_write_state_to_disk,
+    wire_zen_mods_compare_versions, wire_zen_mods_compose_mod_api_url, wire_zen_mods_disable_mod,
+    wire_zen_mods_enable_mod, wire_zen_mods_get_stylesheet_path_for_mod,
+    wire_zen_mods_handle_disable_mods, wire_zen_mods_is_mod_installed,
+    wire_zen_mods_mods_data_file, wire_zen_mods_mods_root_path, wire_zen_mods_sanitize_mod_name,
+    wire_zen_mods_style_sheet_path, wire_zen_mods_update_mods, wire_zen_mods_update_pref,
 };
 
 /// Run ONE spec through the wiring registry (the port field keys
@@ -1541,6 +1546,19 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "zen_kbs_apply_default_conflicts" => wire_zen_kbs_apply_default_conflicts(spec),
         "zen_kbs_add_keys" => wire_zen_kbs_add_keys(spec),
         "zen_kbs_get_shortcut" => wire_zen_kbs_get_shortcut(spec),
+        "zen_mods_style_sheet_path" => wire_zen_mods_style_sheet_path(spec),
+        "zen_mods_update_pref" => wire_zen_mods_update_pref(spec),
+        "zen_mods_handle_disable_mods" => wire_zen_mods_handle_disable_mods(spec),
+        "zen_mods_get_stylesheet_path_for_mod" => wire_zen_mods_get_stylesheet_path_for_mod(spec),
+        "zen_mods_mods_root_path" => wire_zen_mods_mods_root_path(spec),
+        "zen_mods_mods_data_file" => wire_zen_mods_mods_data_file(spec),
+        "zen_mods_compare_versions" => wire_zen_mods_compare_versions(spec),
+        "zen_mods_compose_mod_api_url" => wire_zen_mods_compose_mod_api_url(spec),
+        "zen_mods_sanitize_mod_name" => wire_zen_mods_sanitize_mod_name(spec),
+        "zen_mods_enable_mod" => wire_zen_mods_enable_mod(spec),
+        "zen_mods_disable_mod" => wire_zen_mods_disable_mod(spec),
+        "zen_mods_update_mods" => wire_zen_mods_update_mods(spec),
+        "zen_mods_is_mod_installed" => wire_zen_mods_is_mod_installed(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

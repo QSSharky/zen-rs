@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_mods_sanitize_mod_name_all_whitespace",
+    "port": "zen_mods_sanitize_mod_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:407-410 (Q2019 -- sanitizeModName). Rust port src/zen/mods/lib.rs sanitize_mod_name (:330). Cell: zen_mods_sanitize_mod_name_all_whitespace -- an all-whitespace name -- each whitespace char becomes a hyphen (2 spaces + tab = 3), hyphens survive the strip. Witness: SN6 (contract).",
+    "facts": {},
+    "call": {
+        "a_name": "  \t"
+    },
+    "expected": {
+        "result": "theme----",
+        "legs": []
+    }
+}

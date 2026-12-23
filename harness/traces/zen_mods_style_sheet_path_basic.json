@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_mods_style_sheet_path_basic",
+    "port": "zen_mods_style_sheet_path",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:52-54 (Q2002 -- styleSheetPath). Rust port src/zen/mods/lib.rs style_sheet_path (:91). Cell: zen_mods_style_sheet_path_basic -- the 3-component PathUtils.join -- the profileDir + the chrome/zen-themes.css literals ride the seam. Witness: B052 (contract).",
+    "facts": {},
+    "call": {
+        "profile_dir": "/profile",
+        "join_result": "/profile/chrome/zen-themes.css"
+    },
+    "expected": {
+        "result": "/profile/chrome/zen-themes.css",
+        "legs": [
+            "join:/profile|chrome|zen-themes.css"
+        ]
+    }
+}

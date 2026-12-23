@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_mods_compare_versions_negative_segment",
+    "port": "zen_mods_compare_versions",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:292-319 (Q2014 -- compareVersions). Rust port src/zen/mods/lib.rs compare_versions (:248). Cell: zen_mods_compare_versions_negative_segment -- the NEGATIVE segment: -1 < 0 -> TRUE (the sign leg of the grammar). Witness: P10 (contract).",
+    "facts": {},
+    "call": {
+        "version1": "-1",
+        "version2": "0"
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

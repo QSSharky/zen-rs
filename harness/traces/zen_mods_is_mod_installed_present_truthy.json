@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_mods_is_mod_installed_present_truthy",
+    "port": "zen_mods_is_mod_installed",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:708-711 (Q2040 -- isModInstalled). Rust port src/zen/mods/lifecycle.rs is_mod_installed (:138). Cell: zen_mods_is_mod_installed_present_truthy -- present mods + a truthy entry (Some) -- TWO legs, TRUE. Witness: P4b (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "m",
+        "mods": 7,
+        "entry": 5
+    },
+    "expected": {
+        "result": true,
+        "legs": [
+            "get_mods",
+            "read:7:m"
+        ]
+    }
+}

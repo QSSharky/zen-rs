@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_mods_is_mod_installed_zero_handle",
+    "port": "zen_mods_is_mod_installed",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:708-711 (Q2040 -- isModInstalled). Rust port src/zen/mods/lifecycle.rs is_mod_installed (:138). Cell: zen_mods_is_mod_installed_zero_handle -- the zero handle is a valid present mods map -- the read leg fires with handle 0. Witness: P4d (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "m",
+        "mods": 0,
+        "entry": 5
+    },
+    "expected": {
+        "result": true,
+        "legs": [
+            "get_mods",
+            "read:0:m"
+        ]
+    }
+}

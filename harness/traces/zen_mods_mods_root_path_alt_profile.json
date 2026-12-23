@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_mods_mods_root_path_alt_profile",
+    "port": "zen_mods_mods_root_path",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:416-418 (Q2021 -- modsRootPath). Rust port src/zen/mods/lib.rs mods_root_path (:124). Cell: zen_mods_mods_root_path_alt_profile -- the literals PORT-OWNED, the profile_dir rides the input. Witness: B054 (contract).",
+    "facts": {},
+    "call": {
+        "profile_dir": "/home/u/.zen",
+        "join_result": "/home/u/.zen/chrome/zen-themes"
+    },
+    "expected": {
+        "result": "/home/u/.zen/chrome/zen-themes",
+        "legs": [
+            "join:/home/u/.zen|chrome|zen-themes"
+        ]
+    }
+}

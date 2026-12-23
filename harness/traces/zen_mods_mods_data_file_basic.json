@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_mods_mods_data_file_basic",
+    "port": "zen_mods_mods_data_file",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:420-422 (Q2022 -- modsDataFile). Rust port src/zen/mods/lib.rs mods_data_file (:131). Cell: zen_mods_mods_data_file_basic -- the 2-component join -- the zen-themes.json literal VERBATIM (15 chars). Witness: B054 (contract).",
+    "facts": {},
+    "call": {
+        "profile_dir": "/profile",
+        "join_result": "/profile/zen-themes.json"
+    },
+    "expected": {
+        "result": "/profile/zen-themes.json",
+        "legs": [
+            "join:/profile|zen-themes.json"
+        ]
+    }
+}

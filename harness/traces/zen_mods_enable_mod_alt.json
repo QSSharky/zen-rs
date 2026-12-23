@@ -1,0 +1,22 @@
+{
+    "scenario": "zen_mods_enable_mod_alt",
+    "port": "zen_mods_enable_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:598-607 (Q2033 -- enableMod). Rust port src/zen/mods/lifecycle.rs enable_mod (:43). Cell: zen_mods_enable_mod_alt -- the name/id/file/handle matrix corner -- the mutation leg carries (handle, mod_id, TRUE). Witness: P1c (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "m",
+        "mod_name": "Zeta",
+        "data_file": "d",
+        "handle": 42
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_mods",
+            "log:[ZenMods]: Enabling mod Zeta",
+            "set:42:m:true",
+            "write:d:42"
+        ]
+    }
+}

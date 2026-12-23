@@ -1,0 +1,12 @@
+{
+    "scenario": "zen_mods_update_pref_constant",
+    "port": "zen_mods_update_pref",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:412-414 (Q2020 -- updatePref). Rust port src/zen/mods/lib.rs update_pref (:101). Cell: zen_mods_update_pref_constant -- the PURE constant identity -- 31 chars VERBATIM, no receiver, no seam. Witness: B053 (contract).",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": "zen.mods.updated-value-observer",
+        "legs": []
+    }
+}

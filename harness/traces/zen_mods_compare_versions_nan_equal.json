@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_mods_compare_versions_nan_equal",
+    "port": "zen_mods_compare_versions",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:292-319 (Q2014 -- compareVersions). Rust port src/zen/mods/lib.rs compare_versions (:248). Cell: zen_mods_compare_versions_nan_equal -- IDENTICAL non-numeric segments: the string compare continues through the NaN-equal leg -> false. Witness: P9 (contract).",
+    "facts": {},
+    "call": {
+        "version1": "x.y",
+        "version2": "x.y"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

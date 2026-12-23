@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_mods_get_stylesheet_path_for_mod_alt_folder",
+    "port": "zen_mods_get_stylesheet_path_for_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:60-62 (Q2004 -- getStylesheetPathForMod). Rust port src/zen/mods/lib.rs get_stylesheet_path_for_mod (:114). Cell: zen_mods_get_stylesheet_path_for_mod_alt_folder -- the mod_folder rides as-is (the empty-id trailing-separator quirk lives in get_mod_folder, recorded not fixed). Witness: B053 (contract).",
+    "facts": {},
+    "call": {
+        "mod_folder": "/p/chrome/zen-themes/x",
+        "join_result": "/p/chrome/zen-themes/x/chrome.css"
+    },
+    "expected": {
+        "result": "/p/chrome/zen-themes/x/chrome.css",
+        "legs": [
+            "join:/p/chrome/zen-themes/x|chrome.css"
+        ]
+    }
+}

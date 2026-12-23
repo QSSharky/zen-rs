@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_mods_update_mods_truthy_arm",
+    "port": "zen_mods_update_mods",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:620-627 (Q2035 -- updateMods). Rust port src/zen/mods/lifecycle.rs update_mods (:106). Cell: zen_mods_update_mods_truthy_arm -- the truthy arm (Some -- ANY provided map): write -> check, NO get_mods (2 legs). Witness: P3b (contract).",
+    "facts": {},
+    "call": {
+        "mods": 3,
+        "data_file": "f",
+        "fallback": 7
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "write:f:3",
+            "check"
+        ]
+    }
+}

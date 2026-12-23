@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_mods_get_stylesheet_path_for_mod_basic",
+    "port": "zen_mods_get_stylesheet_path_for_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:60-62 (Q2004 -- getStylesheetPathForMod). Rust port src/zen/mods/lib.rs get_stylesheet_path_for_mod (:114). Cell: zen_mods_get_stylesheet_path_for_mod_basic -- the 2-component join -- the getModFolder output rides the mod_folder argument (host-side), chrome.css VERBATIM. Witness: B053 (contract).",
+    "facts": {},
+    "call": {
+        "mod_folder": "/profile/chrome/zen-themes/my-mod",
+        "join_result": "/profile/chrome/zen-themes/my-mod/chrome.css"
+    },
+    "expected": {
+        "result": "/profile/chrome/zen-themes/my-mod/chrome.css",
+        "legs": [
+            "join:/profile/chrome/zen-themes/my-mod|chrome.css"
+        ]
+    }
+}

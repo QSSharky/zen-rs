@@ -1,0 +1,22 @@
+{
+    "scenario": "zen_mods_enable_mod_empty_name",
+    "port": "zen_mods_enable_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:598-607 (Q2033 -- enableMod). Rust port src/zen/mods/lifecycle.rs enable_mod (:43). Cell: zen_mods_enable_mod_empty_name -- the empty name rides the template (the log leg carries it verbatim); the zero handle is a valid value. Witness: P1b (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "mod-b",
+        "mod_name": "",
+        "data_file": "f.json",
+        "handle": 0
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_mods",
+            "log:[ZenMods]: Enabling mod ",
+            "set:0:mod-b:true",
+            "write:f.json:0"
+        ]
+    }
+}

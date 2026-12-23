@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_mods_compare_versions_numeric_not_lexicographic",
+    "port": "zen_mods_compare_versions",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:292-319 (Q2014 -- compareVersions). Rust port src/zen/mods/lib.rs compare_versions (:248). Cell: zen_mods_compare_versions_numeric_not_lexicographic -- NUMERIC-not-LEXICOGRAPHIC: 10 < 9 false; \"10\" != \"9\" breaks -> false (the < leg is NUMERIC). Witness: P14 (contract).",
+    "facts": {},
+    "call": {
+        "version1": "1.10",
+        "version2": "1.9"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

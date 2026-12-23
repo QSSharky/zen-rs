@@ -964,11 +964,24 @@ fn recorded_traces_all_match() {
     // chains ride the structural sharing — the full-chain legs).
     // NO determinism quirk (the BTreeMap/table are deterministic by
     // construction). Every scenario MATCHES the pinned observable.
+    // INTEGRATION-165 slice 1: the ZenMods family x51 — the THIRTEEN
+    // pub free-function ports (styleSheetPath + updatePref +
+    // handleDisableMods + getStylesheetPathForMod + modsRootPath +
+    // modsDataFile + compareVersions + composeModApiUrl +
+    // sanitizeModName + enableMod + disableMod + updateMods +
+    // isModInstalled). Same oracle pattern (no witness bins): the
+    // python REPLICA + the PROBE CONTRACTS (b388 P1-P15 + b349
+    // SN1-SN11/CA1-CA7 + b242 P1-P4 + B052-B054 path-joins) — the
+    // generator pins the replica against the contract table (43
+    // checks) and the emitted cells cross-check it (51 — the
+    // observables: result + leg order). getModFolder Q2023 is the
+    // PRIVATE scaffold (host-side argument) — RECORDED, not wired.
+    // Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3828,
-        "the recorded slice covers three thousand eight hundred twenty-eight scenarios"
+        3879,
+        "the recorded slice covers three thousand eight hundred seventy-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -991,7 +1004,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3828; divergence 0; unsupported 0; total 3828"),
+        report.contains("summary: match 3879; divergence 0; unsupported 0; total 3879"),
         "the summary counts: {report}"
     );
     for spec in &specs {

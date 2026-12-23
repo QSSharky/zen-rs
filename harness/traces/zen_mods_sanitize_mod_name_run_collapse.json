@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_mods_sanitize_mod_name_run_collapse",
+    "port": "zen_mods_sanitize_mod_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:407-410 (Q2019 -- sanitizeModName). Rust port src/zen/mods/lib.rs sanitize_mod_name (:330). Cell: zen_mods_sanitize_mod_name_run_collapse -- a CONSECUTIVE special run collapses to ONE removal (the + quantifier). Witness: SN8 (contract).",
+    "facts": {},
+    "call": {
+        "a_name": "a..b"
+    },
+    "expected": {
+        "result": "theme-ab",
+        "legs": []
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_mods_style_sheet_path_alt_profile",
+    "port": "zen_mods_style_sheet_path",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:52-54 (Q2002 -- styleSheetPath). Rust port src/zen/mods/lib.rs style_sheet_path (:91). Cell: zen_mods_style_sheet_path_alt_profile -- the literals are PORT-OWNED (the profile_dir rides the input) -- the second profile pins the join shape. Witness: B052 (contract).",
+    "facts": {},
+    "call": {
+        "profile_dir": "/home/u/.zen",
+        "join_result": "/home/u/.zen/chrome/zen-themes.css"
+    },
+    "expected": {
+        "result": "/home/u/.zen/chrome/zen-themes.css",
+        "legs": [
+            "join:/home/u/.zen|chrome|zen-themes.css"
+        ]
+    }
+}

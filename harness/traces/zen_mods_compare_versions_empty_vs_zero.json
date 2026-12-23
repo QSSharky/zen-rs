@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_mods_compare_versions_empty_vs_zero",
+    "port": "zen_mods_compare_versions",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:292-319 (Q2014 -- compareVersions). Rust port src/zen/mods/lib.rs compare_versions (:248). Cell: zen_mods_compare_versions_empty_vs_zero -- the EMPTY segment vs 0 string: BOTH strings -- the string compare \"\" != \"0\" BREAKS -> false (the two-strings leg). Witness: P7 (contract).",
+    "facts": {},
+    "call": {
+        "version1": "1..2",
+        "version2": "1.0.2"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

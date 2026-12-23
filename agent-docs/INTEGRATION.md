@@ -11336,15 +11336,123 @@ wire-side фиксов НЕ потребовалось — cargo check/clippy
 wire-семья ZenKeyboardShortcuts — DONE-тир ЗАКРЫТ 14/14
 (слайс 1; остаток — 13 NS-строк, слой 5).
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-165: ZenMods.mjs
-слайс 1 — ЧЕТЫРНАДЦАТЬ DONE-портов семьи (styleSheetPath /
-handleDisableMods / getStylesheetPathForMod / compareVersions /
-composeModApiUrl / sanitizeModName / updatePref / modsRootPath /
-modsDataFile / getModFolder / enableMod / disableMod /
-updateMods / isModInstalled; ядро src/zen/mods/: lib.rs
-девять портов (:91/:101/:107/:114/:124/:131/:248/:305/:330) +
-lifecycle.rs четыре порта (:43/:72/:106/:138); JS 716
-строк; DONE-тир семьи 14; остаток 26 NS-строк — слой 5).
+(батч INTEGRATION-165; слайс 1 «mods семья» — ZenMods.mjs
+от 2026-12-24): слайс 1 — ТРИНАДЦАТЬ pub free-function
+портов (ЧЕТЫРНАДЦАТАЯ позиция DONE-тира — getModFolder
+Q2023 — приватный скаффолд, записан НЕ wire-ится). ПЕРВАЯ
+wire-семья модуля. DONE-тир ЗАКРЫТ — 14/14.
+
+ТРИНАДЦАТЬ портов (styleSheetPath Q2002 / updatePref Q2020 /
+handleDisableMods Q2003 / getStylesheetPathForMod Q2004 /
+modsRootPath Q2021 / modsDataFile Q2022 / compareVersions
+Q2014 / composeModApiUrl Q2015 / sanitizeModName Q2019 /
+enableMod Q2033 / disableMod Q2034 / updateMods Q2035 /
+isModInstalled Q2040 — ядро src/zen/mods/: lib.rs девять
+портов (:91/:101/:107/:114/:124/:131/:248/:305/:330) +
+lifecycle.rs четыре порта (:43/:72/:106/:138); JS 716 строк
+(:52-54, :56-58, :60-62, :292-319, :321-324, :407-410,
+:412-414, :416-418, :420-422, :598-607, :609-618, :620-627,
+:708-711; + getModFolder :424-426 — приватный скаффолд);
+51 ячейка трасс. DONE-тир семьи ЗАКРЫТ — 14/14 (остаток
+26 NS-строк — слой 5, отдельная цель).
+
+getModFolder Q2023 (lib.rs:83) — приватный fn (не pub),
+МЁРТВЫЙ в Rust-коде (0 вызовов в src), потребляется
+host-side как mod_folder-аргумент getStylesheetPathForMod;
+wire-слой зовёт только ПУБЛИЧНЫЕ порты («wires call the
+REAL ports») — ЗАПИСАН, НЕ wire-ится (прецедент отложения
+скаффолд-портов: ZenWelcome println!-моки / ZenSpaceRoutingManager
+«LEFT UNTOUCHED» / target_for_drop). Квирк записан:
+PathBuf::join("") → хвостовой разделитель (замерено
+«/profile/chrome/zen-themes/»).
+
+Witness-бинов НЕТ — серия прецедентов b156/b157/b160/
+b161/b162/b163/b164: оракул — python-реплика JS-семантики
+и probe-контракты, транскрибированные из
+doc-комментариев портов (b388 P1-P15 + b349 SN1-SN11/
+CA1-CA7 + b242 P1-P4 + B052-B054 path-joins). Генератор
+пинит реплику против
+контрактной таблицы (43 проверки — все пины ok); emitted-
+ячейки кросс-чекают реплику против наблюдаемых — результата
+и последовательности ног (51; TOTAL 94 проверки).
+
+Кодировка: wire-слой зовёт НАСТОЯЩИЕ порты seam-колбэками;
+ноги фиксируются в порядке вызова порта (B223+ паттерн);
+PathUtils.join-швы записывают пару/триплет VERBATIM (прецедент
+zen_kbs legacy_file_path); lifecycle-ноги записывают OPAQUE
+u64 mods-handle операции (прецедент B240 w-seam);
+enable_mod/disable_mod twins НЕ реэкспортируются на уровне
+mods (twin-коллизия с gZenMarketplaceManager — модульная
+заметка lifecycle.rs B242), wire импортирует полный путь
+zen::mods::lifecycle::*. facts:{} пустой (b162 call-riding
+конвенция).
+
+Квирки (записаны, НЕ починены): compareVersions — «v1
+STRICTLY LESS v2» (НЕ three-way — дивергенция имени/семантики;
+caller :546 композует !compareVersions(new, cur ?? "0.0.0")
+&& new != cur); только STRING-нога (object/number-ветки —
+записанные дивергенции, недостижимы от caller); numeric-<
+нога ПЕРВЫЙ true → break; LOOSE != между двумя строками =
+строковое сравнение («01» ≠ «1» — P14); undefined → число 0
+(padding-0 РАВНО «0» — P6; «» ≠ «0» — P7); NaN < x = false (P8);
+«1.0.» РАВНО «1.0» (P13); равные → false (P1);
+version_segment_number — пустой = 0, форма [-]digits(.digits?)
+иначе NaN, overflow → ±Inf; composeModApiUrl — mod_id RAW
+(БЕЗ encodeURIComponent — CA2), пустой id → double-slash
+(CA3), «theme» трижды (CI-константа оригинала);
+sanitizeModName — None → «theme-undefined» (?. short-circuit,
+SN4), префикс «theme-» (НЕ «mod-»), CASE сохранён (SN1),
+ЦИФРЫ стрипятся (SN2/SN11), дефис+подчёркивание выживают
+(SN3), run спецсимволов → одно удаление (SN8); updatePref —
+PURE константа VERBATIM (31 символ); handleDisableMods —
+одиночная zero-аргументная делегация (Q2007 host-side);
+path-геттеры — литералы PORT-OWNED, результат = ответ шва
+VERBATIM; enableMod/disableMod — 4 ноги (getMods OPAQUE u64
+plain bracket — null крашит host-side, ЗАПИСАНО → console.warn
+VERBATIM «[ZenMods]: Enabling/Disabling mod ${name}» →
+set_enabled true/false → writeJSON data_file PLAIN);
+updateMods — !mods guard (EMPTY map TRUTHY → skip fallback —
+B238), legs write + checkForModChanges (Q2038 DEFERRED
+seam); isModInstalled — null mods → false БЕЗ lookup-ноги
+(?. short-circuit), Boolean-truthiness mirror.
+
+Wire — НОВЫЙ семейный файл wirings/zen_mods.rs (418 строк:
++13 wire-функций + локальные fact-read хелперы
+(f_str/f_opt_str/f_str_raw/f_u64/f_opt_u64/new_legs));
+13 арм в dispatch; run_spec 1411 -> 1424 строк; реестр
+1060 -> 1073 named-арм; очередь md5 d1e1137e -> 112e1768
+(audit-регенерация — tool-managed); occ 3830 -> 3849
+(+19: 13 wires + 6 хелперов); mine 3340 -> 3353 (+13 —
+wire-имена уникальны, хелпер-имена дедуплицируются); cp-имена
+3229 -> 3242; cp 121.62% -> 122.11%; трассы 3828 -> 3879;
+DONE 1469 / NS 1364 инвариантны.
+
+Инциденты: (1) гуиллеметы «» в CELLS notes — не-ASCII в
+js_origin — нормализованы в ASCII-кавычки ДО эмиссии
+(pure-ASCII правило b162-b164; кириллица SN10/CA4 запинена
+в генераторе, НЕ эмисится — покрыта witness-бинами); (2)
+остаток мусорного кода в пине is_mod_installed_P4_null_legs
+— ужат до простого with_legs ДО первого прогона. ОБА
+инцидента — генератор-сторона, ДО харнес-прогона (ASCII-
+гард генератора поймал (1) до записи файлов); wire-side
+фиксов НЕ потребовалось — cargo check/clippy чисты с первой
+попытки, харнес 2/2 (3879/3879) с первого прогона.
+
+Слайс подведён — ТРИНАДЦАТЬ портов в ячейках; первая
+wire-семья ZenMods — DONE-тир ЗАКРЫТ 14/14 (слайс 1;
+остаток 26 NS-строк — слой 5).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-166: zen-settings.js
+слайс 1 «marketplace семья» — ЧЕТЫРНАДЦАТЬ DONE-портов
+gZenMarketplaceManager (observe / removeMod / disableMod /
+enableMod / checkForUpdateClick / checkForThemeUpdates /
+modsList / initImportExport / importThemes / initDisableAll /
+exportThemes / init / buildModsList / Promise; ядро
+src/zen/mods/marketplace.rs четырнадцать портов (:13/:19/
+:30/:42/:54/:68/:79/:96/:116/:202/:256/:313/:472/:1129);
+JS 728 строк; DONE-тир семьи 15 — остаток Q0008
+_triggerBuildUpdateWithoutRebuild (settings/mods_update.rs:9)
+— слайс 2; NS-остаток 0 строк).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

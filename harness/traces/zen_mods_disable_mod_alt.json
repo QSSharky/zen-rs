@@ -1,0 +1,22 @@
+{
+    "scenario": "zen_mods_disable_mod_alt",
+    "port": "zen_mods_disable_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:609-618 (Q2034 -- disableMod). Rust port src/zen/mods/lifecycle.rs disable_mod (:72). Cell: zen_mods_disable_mod_alt -- the matrix corner -- the mutation leg carries (handle, mod_id, FALSE). Witness: P2c (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "m",
+        "mod_name": "Zeta",
+        "data_file": "d",
+        "handle": 42
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_mods",
+            "log:[ZenMods]: Disabling mod Zeta",
+            "set:42:m:false",
+            "write:d:42"
+        ]
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_mods_sanitize_mod_name_punctuation",
+    "port": "zen_mods_sanitize_mod_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:407-410 (Q2019 -- sanitizeModName). Rust port src/zen/mods/lib.rs sanitize_mod_name (:330). Cell: zen_mods_sanitize_mod_name_punctuation -- punctuation runs are stripped (dot, comma -- outside the allowed class). Witness: SN7 (contract).",
+    "facts": {},
+    "call": {
+        "a_name": "a.b,c"
+    },
+    "expected": {
+        "result": "theme-abc",
+        "legs": []
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_mods_compose_mod_api_url_simple",
+    "port": "zen_mods_compose_mod_api_url",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:321-324 (Q2015 -- composeModApiUrl). Rust port src/zen/mods/lib.rs compose_mod_api_url (:305). Cell: zen_mods_compose_mod_api_url_simple -- the simple id -- the EXACT verbatim URL template (the theme word THREE times -- intentional CI constraint). Witness: CA1 (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "my-mod"
+    },
+    "expected": {
+        "result": "https://zen-browser.github.io/theme-store/themes/my-mod/theme.json",
+        "legs": []
+    }
+}

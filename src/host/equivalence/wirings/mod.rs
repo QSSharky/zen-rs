@@ -48,6 +48,7 @@ mod zen_drag_and_drop;
 mod zen_folder;
 mod zen_kbs;
 mod zen_live_folders;
+mod zen_mods;
 
 pub(super) use about::{
     wire_about_add_event_listener, wire_about_arch, wire_about_build_date, wire_about_build_info,
@@ -582,6 +583,13 @@ pub(super) use zen_kbs::{
     wire_zen_kbs_conflicts_enabled, wire_zen_kbs_default_binding_of, wire_zen_kbs_get_conflict,
     wire_zen_kbs_get_default_conflict, wire_zen_kbs_get_shortcut, wire_zen_kbs_legacy_file_path,
     wire_zen_kbs_normalize_modifiers, wire_zen_kbs_same_binding, wire_zen_kbs_set_conflict,
+};
+pub(super) use zen_mods::{
+    wire_zen_mods_compare_versions, wire_zen_mods_compose_mod_api_url, wire_zen_mods_disable_mod,
+    wire_zen_mods_enable_mod, wire_zen_mods_get_stylesheet_path_for_mod,
+    wire_zen_mods_handle_disable_mods, wire_zen_mods_is_mod_installed,
+    wire_zen_mods_mods_data_file, wire_zen_mods_mods_root_path, wire_zen_mods_sanitize_mod_name,
+    wire_zen_mods_style_sheet_path, wire_zen_mods_update_mods, wire_zen_mods_update_pref,
 };
 
 pub(super) use zen_live_folders::{

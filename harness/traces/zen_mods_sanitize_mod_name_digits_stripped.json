@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_mods_sanitize_mod_name_digits_stripped",
+    "port": "zen_mods_sanitize_mod_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:407-410 (Q2019 -- sanitizeModName). Rust port src/zen/mods/lib.rs sanitize_mod_name (:330). Cell: zen_mods_sanitize_mod_name_digits_stripped -- the DIGITS-STRIPPED quirk -- NON_NAME_RE excludes 0-9, every digit dies. Witness: SN2 (contract).",
+    "facts": {},
+    "call": {
+        "a_name": "Mod2"
+    },
+    "expected": {
+        "result": "theme-Mod",
+        "legs": []
+    }
+}

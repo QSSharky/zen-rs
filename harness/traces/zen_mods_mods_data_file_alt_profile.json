@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_mods_mods_data_file_alt_profile",
+    "port": "zen_mods_mods_data_file",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:420-422 (Q2022 -- modsDataFile). Rust port src/zen/mods/lib.rs mods_data_file (:131). Cell: zen_mods_mods_data_file_alt_profile -- the literal PORT-OWNED, the profile_dir rides the input. Witness: B054 (contract).",
+    "facts": {},
+    "call": {
+        "profile_dir": "/home/u/.zen",
+        "join_result": "/home/u/.zen/zen-themes.json"
+    },
+    "expected": {
+        "result": "/home/u/.zen/zen-themes.json",
+        "legs": [
+            "join:/home/u/.zen|zen-themes.json"
+        ]
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_mods_handle_disable_mods_delegates_once",
+    "port": "zen_mods_handle_disable_mods",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:56-58 (Q2003 -- handleDisableMods). Rust port src/zen/mods/lib.rs handle_disable_mods (:107). Cell: zen_mods_handle_disable_mods_delegates_once -- the single zero-argument delegation to #rebuildModsStylesheet (Q2007 host-side target); unit result. Witness: B053 (contract).",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": null,
+        "legs": [
+            "rebuildModsStylesheet"
+        ]
+    }
+}

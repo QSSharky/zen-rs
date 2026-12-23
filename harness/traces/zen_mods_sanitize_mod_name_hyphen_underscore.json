@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_mods_sanitize_mod_name_hyphen_underscore",
+    "port": "zen_mods_sanitize_mod_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:407-410 (Q2019 -- sanitizeModName). Rust port src/zen/mods/lib.rs sanitize_mod_name (:330). Cell: zen_mods_sanitize_mod_name_hyphen_underscore -- hyphen + underscore SURVIVE (the allowed class [A-Za-z_-]). Witness: SN3 (contract).",
+    "facts": {},
+    "call": {
+        "a_name": "a-b_c"
+    },
+    "expected": {
+        "result": "theme-a-b_c",
+        "legs": []
+    }
+}

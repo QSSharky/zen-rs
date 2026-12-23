@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_mods_compose_mod_api_url_case_preserved",
+    "port": "zen_mods_compose_mod_api_url",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:321-324 (Q2015 -- composeModApiUrl). Rust port src/zen/mods/lib.rs compose_mod_api_url (:305). Cell: zen_mods_compose_mod_api_url_case_preserved -- the id case rides as-is (no toLowerCase -- the template interpolates verbatim). Witness: CA1b (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "MyMod"
+    },
+    "expected": {
+        "result": "https://zen-browser.github.io/theme-store/themes/MyMod/theme.json",
+        "legs": []
+    }
+}

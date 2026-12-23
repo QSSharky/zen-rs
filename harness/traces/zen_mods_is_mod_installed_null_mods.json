@@ -1,0 +1,18 @@
+{
+    "scenario": "zen_mods_is_mod_installed_null_mods",
+    "port": "zen_mods_is_mod_installed",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:708-711 (Q2040 -- isModInstalled). Rust port src/zen/mods/lifecycle.rs is_mod_installed (:138). Cell: zen_mods_is_mod_installed_null_mods -- the null getMods result -- the ?. OPTIONAL-CHAIN short-circuit: ONE leg, the read seam NEVER runs, false. Witness: P4 (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "m",
+        "mods": null,
+        "entry": 5
+    },
+    "expected": {
+        "result": false,
+        "legs": [
+            "get_mods"
+        ]
+    }
+}

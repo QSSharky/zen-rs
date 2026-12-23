@@ -1,0 +1,22 @@
+{
+    "scenario": "zen_mods_enable_mod_basic",
+    "port": "zen_mods_enable_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:598-607 (Q2033 -- enableMod). Rust port src/zen/mods/lifecycle.rs enable_mod (:43). Cell: zen_mods_enable_mod_basic -- the FOUR-leg lifecycle (getMods -> template log -> mutation -> writeJSON); the VERBATIM template '[ZenMods]: Enabling mod ${name}'. Witness: P1 (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "mod-a",
+        "mod_name": "Alpha",
+        "data_file": "zen-themes.json",
+        "handle": 7
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_mods",
+            "log:[ZenMods]: Enabling mod Alpha",
+            "set:7:mod-a:true",
+            "write:zen-themes.json:7"
+        ]
+    }
+}

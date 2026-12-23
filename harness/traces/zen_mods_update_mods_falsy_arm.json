@@ -1,0 +1,20 @@
+{
+    "scenario": "zen_mods_update_mods_falsy_arm",
+    "port": "zen_mods_update_mods",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:620-627 (Q2035 -- updateMods). Rust port src/zen/mods/lifecycle.rs update_mods (:106). Cell: zen_mods_update_mods_falsy_arm -- the falsy arm (None -- the JS undefined default parameter): get_mods -> write -> check (3 legs). Witness: P3 (contract).",
+    "facts": {},
+    "call": {
+        "mods": null,
+        "data_file": "zen-themes.json",
+        "fallback": 7
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_mods",
+            "write:zen-themes.json:7",
+            "check"
+        ]
+    }
+}

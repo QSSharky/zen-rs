@@ -8546,6 +8546,95 @@ D-пинов; encode_binding роняет None-поля). ВСЕ инциден�
 НЕ потребовалось — cargo check/clippy чисты с первой
 попытки, харнес 2/2 (3828/3828) с первого прогона.
 
+## Срез 138 (INTEGRATION-165): ZenMods.mjs,
+слайс 1 «mods семья» (ТРИНАДЦАТЬ pub free-function портов —
+styleSheetPath Q2002 / updatePref Q2020 / handleDisableMods
+Q2003 / getStylesheetPathForMod Q2004 / modsRootPath Q2021 /
+modsDataFile Q2022 / compareVersions Q2014 / composeModApiUrl
+Q2015 / sanitizeModName Q2019 / enableMod Q2033 / disableMod
+Q2034 / updateMods Q2035 / isModInstalled Q2040 — ядро
+src/zen/mods/: lib.rs девять портов (:91/:101/:107/:114/:124/
+:131/:248/:305/:330) + lifecycle.rs четыре порта (:43/:72/
+:106/:138); JS 716 строк (:52-54, :56-58, :60-62, :292-319,
+:321-324, :407-410, :412-414, :416-418, :420-422, :598-607,
+:609-618, :620-627, :708-711); 51 ячейка трасс. getModFolder
+Q2023 (lib.rs:83, JS :424-426) — приватный скаффолд-метод
+(fn не pub, МЁРТВЫЙ в Rust-коде — 0 вызовов; потребляется
+host-side как mod_folder-аргумент getStylesheetPathForMod);
+wire-слой зовёт только ПУБЛИЧНЫЕ порты («wires call the REAL
+ports») — getModFolder ЗАПИСАН, НЕ wire-ится (прецедент
+отложения скаффолд-портов: ZenWelcome println!-моки /
+ZenSpaceRoutingManager «LEFT UNTOUCHED» / target_for_drop);
+квирк записан: PathBuf::join("") → хвостовой разделитель
+(замерено «/profile/chrome/zen-themes/»). ПЕРВАЯ wire-семья
+модуля — wire-файл wirings/zen_mods.rs (418 строк). DONE-тир
+семьи ЗАКРЫТ — 14/14 (13 wire-портов + getModFolder записан;
+остаток 26 NS-строк — слой 5, отдельная цель). Witness-бинов
+НЕТ (прецедент b156/b157/b160/b161/b162/b163/b164): оракул —
+python-реплика JS-семантики + probe-контракты,
+транскрибированные из doc-комментариев портов (b388 P1-P15
+compareVersions + b349 SN1-SN11 sanitizeModName / CA1-CA7
+composeModApiUrl + b242 P1-P4 lifecycle-квартет + B052-B054
+path-join контракты); генератор пинит реплику против
+контрактной таблицы (43 проверки — все пины ok); emitted-
+ячейки кросс-чекают реплику против наблюдаемых — результата
+и последовательности ног (51; TOTAL 94 проверки). Кодировка:
+wire зовёт НАСТОЯЩИЕ порты через seam-колбэки, пишущие ноги
+в порядке вызова порта (B223+ паттерн); PathUtils.join-швы
+записывают пару/триплет VERBATIM (прецедент zen_kbs
+legacy_file_path); lifecycle-ноги записывают OPAQUE u64
+mods-handle операции в порядке порта (прецедент B240 w-seam);
+enable_mod/disable_mod twins НЕ реэкспортируются на уровне
+mods (twin-коллизия с gZenMarketplaceManager в marketplace.rs
+— модульная заметка lifecycle.rs B242), wire импортирует
+полный путь zen::mods::lifecycle::*; facts:{} ПУСТОЙ
+(b162 call-riding конвенция). ДЕТЕРМИНИЗМ-КВИРКОВ НЕТ (порты
+PURE или leg-детерминированы). Квирки (записаны, НЕ починены):
+compareVersions — «v1 STRICTLY LESS v2» (НЕ three-way —
+дивергенция имени/семантики ЗАПИСАНА; caller :546 композует
+!compareVersions(new, cur ?? "0.0.0") && new != cur); только
+STRING-нога (object/number-ветки — записанные дивергенции,
+недостижимы от caller :546); numeric-< нога ПЕРВЫЙ true →
+break; LOOSE != между двумя строками = строковое сравнение
+(«01» ≠ «1» — probe P14); undefined → число 0 (padding-0
+РАВНО «0» — P6; «» ≠ «0» — P7); NaN < x = false (P8);
+«1.0.» РАВНО «1.0» (P13); равные → false (P1);
+version_segment_number —
+пустой = 0, форма [-]digits(.digits?) иначе NaN, overflow →
+±Inf; composeModApiUrl — mod_id RAW (БЕЗ encodeURIComponent —
+CA2), пустой id → double-slash (CA3), «theme» трижды
+(интенциональная CI-константа в оригинальном комментарии);
+sanitizeModName — None → «theme-undefined» (optional-
+chaining short-circuit, SN4), префикс «theme-» (НЕ «mod-» —
+backwards compatibility), CASE сохранён (SN1), ЦИФРЫ
+стрипятся (NON_NAME_RE исключает 0-9 — SN2/SN11), дефис +
+подчёркивание выживают (SN3), run спецсимволов → одно
+удаление (+ квантификатор, SN8); updatePref — PURE
+константа VERBATIM (31 символ); handleDisableMods — одиночная
+zero-аргументная делегация (Q2007 host-side target);
+path-геттеры — литералы PORT-OWNED (chrome/zen-themes БЕЗ
+.css у modsRootPath; zen-themes.json 15 символов у
+modsDataFile), результат = ответ шва VERBATIM;
+enableMod/disableMod — 4 ноги: getMods (OPAQUE u64, plain
+bracket — null-результет крашит host-side, ЗАПИСАНО) →
+console.warn VERBATIM «[ZenMods]: Enabling/Disabling mod
+${name}» → set_enabled (true/false) → writeJSON (data_file
+PLAIN); updateMods — !mods guard (EMPTY map TRUTHY → skip
+fallback — B238 truthiness family), legs write +
+checkForModChanges (Q2038 DEFERRED seam); isModInstalled —
+null mods → false БЕЗ lookup-ноги (?. short-circuit),
+Boolean-truthiness mirror (is_some()). Инциденты: (1) CELLS
+первая версия — гуиллеметы «» в notes (не-ASCII в js_origin)
+— нормализованы в ASCII-кавычки ДО эмиссии (pure-ASCII
+правило b162-b164; кириллица SN10/CA4 запинена в генераторе,
+НЕ эмисится — покрыта witness-бинами); (2) остаток мусорного
+кода в пине is_mod_installed_P4_null_legs (условное
+выражение) — ужат до простого with_legs ДО первого прогона.
+ОБА инцидента — генератор-сторона, ДО харнес-прогона (ASCII-
+гард генератора поймал (1) до записи файлов). Wire-side
+фиксов НЕ потребовалось — cargo check/clippy чисты с первой
+попытки, харнес 2/2 (3879/3879) с первого прогона.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -12222,6 +12311,57 @@ D-пинов; encode_binding роняет None-поля). ВСЕ инциден�
 | zen_live_folders_store_path_seam_result_verbatim | zen_live_folders_store_path | hand-fixture | match |
 | zen_live_folders_write_state_to_disk_soon_false | zen_live_folders_write_state_to_disk | hand-fixture | match |
 | zen_live_folders_write_state_to_disk_soon_true | zen_live_folders_write_state_to_disk | hand-fixture | match |
+| zen_mods_compare_versions_empty_both | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_empty_vs_zero | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_equal | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_first_difference_lose | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_first_difference_wins | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_greater | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_less_at_last | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_nan_equal | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_nan_segment | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_negative_segment | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_numeric_not_lexicographic | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_padding_greater | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_padding_less | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_padding_vs_zero_string | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compare_versions_trailing_dot | zen_mods_compare_versions | hand-fixture | match |
+| zen_mods_compose_mod_api_url_case_preserved | zen_mods_compose_mod_api_url | hand-fixture | match |
+| zen_mods_compose_mod_api_url_empty_id | zen_mods_compose_mod_api_url | hand-fixture | match |
+| zen_mods_compose_mod_api_url_raw_ride | zen_mods_compose_mod_api_url | hand-fixture | match |
+| zen_mods_compose_mod_api_url_simple | zen_mods_compose_mod_api_url | hand-fixture | match |
+| zen_mods_disable_mod_alt | zen_mods_disable_mod | hand-fixture | match |
+| zen_mods_disable_mod_basic | zen_mods_disable_mod | hand-fixture | match |
+| zen_mods_disable_mod_empty_name | zen_mods_disable_mod | hand-fixture | match |
+| zen_mods_enable_mod_alt | zen_mods_enable_mod | hand-fixture | match |
+| zen_mods_enable_mod_basic | zen_mods_enable_mod | hand-fixture | match |
+| zen_mods_enable_mod_empty_name | zen_mods_enable_mod | hand-fixture | match |
+| zen_mods_get_stylesheet_path_for_mod_alt_folder | zen_mods_get_stylesheet_path_for_mod | hand-fixture | match |
+| zen_mods_get_stylesheet_path_for_mod_basic | zen_mods_get_stylesheet_path_for_mod | hand-fixture | match |
+| zen_mods_handle_disable_mods_delegates_once | zen_mods_handle_disable_mods | hand-fixture | match |
+| zen_mods_is_mod_installed_null_mods | zen_mods_is_mod_installed | hand-fixture | match |
+| zen_mods_is_mod_installed_present_absent | zen_mods_is_mod_installed | hand-fixture | match |
+| zen_mods_is_mod_installed_present_truthy | zen_mods_is_mod_installed | hand-fixture | match |
+| zen_mods_is_mod_installed_zero_handle | zen_mods_is_mod_installed | hand-fixture | match |
+| zen_mods_mods_data_file_alt_profile | zen_mods_mods_data_file | hand-fixture | match |
+| zen_mods_mods_data_file_basic | zen_mods_mods_data_file | hand-fixture | match |
+| zen_mods_mods_root_path_alt_profile | zen_mods_mods_root_path | hand-fixture | match |
+| zen_mods_mods_root_path_basic | zen_mods_mods_root_path | hand-fixture | match |
+| zen_mods_sanitize_mod_name_all_whitespace | zen_mods_sanitize_mod_name | hand-fixture | match |
+| zen_mods_sanitize_mod_name_basic | zen_mods_sanitize_mod_name | hand-fixture | match |
+| zen_mods_sanitize_mod_name_digits_stripped | zen_mods_sanitize_mod_name | hand-fixture | match |
+| zen_mods_sanitize_mod_name_empty | zen_mods_sanitize_mod_name | hand-fixture | match |
+| zen_mods_sanitize_mod_name_hyphen_underscore | zen_mods_sanitize_mod_name | hand-fixture | match |
+| zen_mods_sanitize_mod_name_mixed_tail | zen_mods_sanitize_mod_name | hand-fixture | match |
+| zen_mods_sanitize_mod_name_none | zen_mods_sanitize_mod_name | hand-fixture | match |
+| zen_mods_sanitize_mod_name_punctuation | zen_mods_sanitize_mod_name | hand-fixture | match |
+| zen_mods_sanitize_mod_name_run_collapse | zen_mods_sanitize_mod_name | hand-fixture | match |
+| zen_mods_style_sheet_path_alt_profile | zen_mods_style_sheet_path | hand-fixture | match |
+| zen_mods_style_sheet_path_basic | zen_mods_style_sheet_path | hand-fixture | match |
+| zen_mods_update_mods_falsy_arm | zen_mods_update_mods | hand-fixture | match |
+| zen_mods_update_mods_truthy_arm | zen_mods_update_mods | hand-fixture | match |
+| zen_mods_update_mods_zero_handle | zen_mods_update_mods | hand-fixture | match |
+| zen_mods_update_pref_constant | zen_mods_update_pref | hand-fixture | match |
 | zap_dissolve_animated_position_float | zap_dissolve_animated_position | hand-fixture | match |
 | zap_dissolve_animated_position_mid | zap_dissolve_animated_position | hand-fixture | match |
 | zap_dissolve_animated_position_t0 | zap_dissolve_animated_position | hand-fixture | match |
@@ -12377,4 +12517,4 @@ D-пинов; encode_binding роняет None-поля). ВСЕ инциден�
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3828; divergence 0; unsupported 0; total 3828
+summary: match 3879; divergence 0; unsupported 0; total 3879

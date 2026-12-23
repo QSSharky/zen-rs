@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_mods_sanitize_mod_name_none",
+    "port": "zen_mods_sanitize_mod_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:407-410 (Q2019 -- sanitizeModName). Rust port src/zen/mods/lib.rs sanitize_mod_name (:330). Cell: zen_mods_sanitize_mod_name_none -- the OPTIONAL-CHAINING quirk -- null/undefined short-circuits BOTH hops, the template stringifies undefined. Witness: SN4 (contract).",
+    "facts": {},
+    "call": {
+        "a_name": null
+    },
+    "expected": {
+        "result": "theme-undefined",
+        "legs": []
+    }
+}

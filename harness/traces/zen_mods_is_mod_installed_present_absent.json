@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_mods_is_mod_installed_present_absent",
+    "port": "zen_mods_is_mod_installed",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:708-711 (Q2040 -- isModInstalled). Rust port src/zen/mods/lifecycle.rs is_mod_installed (:138). Cell: zen_mods_is_mod_installed_present_absent -- present mods + an ABSENT key (None entry) -- TWO legs, FALSE (the Boolean truthiness mirror). Witness: P4c (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "m",
+        "mods": 7,
+        "entry": null
+    },
+    "expected": {
+        "result": false,
+        "legs": [
+            "get_mods",
+            "read:7:m"
+        ]
+    }
+}

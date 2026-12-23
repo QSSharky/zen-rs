@@ -1,0 +1,22 @@
+{
+    "scenario": "zen_mods_disable_mod_empty_name",
+    "port": "zen_mods_disable_mod",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:609-618 (Q2034 -- disableMod). Rust port src/zen/mods/lifecycle.rs disable_mod (:72). Cell: zen_mods_disable_mod_empty_name -- the empty name rides the template; the zero handle valid. Witness: P2b (contract).",
+    "facts": {},
+    "call": {
+        "mod_id": "mod-b",
+        "mod_name": "",
+        "data_file": "f.json",
+        "handle": 0
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get_mods",
+            "log:[ZenMods]: Disabling mod ",
+            "set:0:mod-b:false",
+            "write:f.json:0"
+        ]
+    }
+}

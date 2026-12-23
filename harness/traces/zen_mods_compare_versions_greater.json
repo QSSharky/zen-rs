@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_mods_compare_versions_greater",
+    "port": "zen_mods_compare_versions",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:292-319 (Q2014 -- compareVersions). Rust port src/zen/mods/lib.rs compare_versions (:248). Cell: zen_mods_compare_versions_greater -- v1 > v2: the < leg false; the != leg (two strings 1 vs 0) breaks -> false. Witness: P3 (contract).",
+    "facts": {},
+    "call": {
+        "version1": "1.0.1",
+        "version2": "1.0.0"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_mods_compare_versions_trailing_dot",
+    "port": "zen_mods_compare_versions",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:292-319 (Q2014 -- compareVersions). Rust port src/zen/mods/lib.rs compare_versions (:248). Cell: zen_mods_compare_versions_trailing_dot -- the TRAILING empty segment vs the padding: \"\" vs substituted 0 COERCES (0 == 0) -> equal -> false (the trailing-dot quirk). Witness: P13 (contract).",
+    "facts": {},
+    "call": {
+        "version1": "1.0.",
+        "version2": "1.0"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

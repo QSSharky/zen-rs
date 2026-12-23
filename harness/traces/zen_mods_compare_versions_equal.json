@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_mods_compare_versions_equal",
+    "port": "zen_mods_compare_versions",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:292-319 (Q2014 -- compareVersions). Rust port src/zen/mods/lib.rs compare_versions (:248). Cell: zen_mods_compare_versions_equal -- EQUAL versions: every component loose-equal -> the loop finishes -> false (NEVER true without the numeric < leg). Witness: P1 (contract).",
+    "facts": {},
+    "call": {
+        "version1": "1.0.0",
+        "version2": "1.0.0"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

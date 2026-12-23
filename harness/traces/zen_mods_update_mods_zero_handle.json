@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_mods_update_mods_zero_handle",
+    "port": "zen_mods_update_mods",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/mods/ZenMods.mjs:620-627 (Q2035 -- updateMods). Rust port src/zen/mods/lifecycle.rs update_mods (:106). Cell: zen_mods_update_mods_zero_handle -- Some(0) -- a PRESENT handle is TRUTHY (the provided-map arm; the falsy mirror is None only). Witness: P3c (contract).",
+    "facts": {},
+    "call": {
+        "mods": 0,
+        "data_file": "f",
+        "fallback": 7
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "write:f:0",
+            "check"
+        ]
+    }
+}
