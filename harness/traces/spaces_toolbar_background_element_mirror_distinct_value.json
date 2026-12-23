@@ -1,0 +1,16 @@
+{
+ "scenario": "spaces_toolbar_background_element_mirror_distinct_value",
+ "port": "toolbar_background_element",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1994-1996 (Q2491). Cell: the MIRROR distinctness -- the witness unit_mirror_distinct_from_browser value (|| 200).",
+ "facts": {},
+ "call": {
+  "element_handle": 200
+ },
+ "expected": {
+  "result": 200,
+  "legs": [
+   "toolbar_background_element"
+  ]
+ }
+}

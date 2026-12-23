@@ -1,0 +1,16 @@
+{
+ "scenario": "spaces_toolbar_background_element_zero_handle",
+ "port": "toolbar_background_element",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1994-1996 (Q2491). Cell: the MIRROR edge -- the handle 0 passes as-is (no falsy quirk).",
+ "facts": {},
+ "call": {
+  "element_handle": 0
+ },
+ "expected": {
+  "result": 0,
+  "legs": [
+   "toolbar_background_element"
+  ]
+ }
+}

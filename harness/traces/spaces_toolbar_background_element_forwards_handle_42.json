@@ -1,0 +1,16 @@
+{
+ "scenario": "spaces_toolbar_background_element_forwards_handle_42",
+ "port": "toolbar_background_element",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1994-1996 (Q2491). Cell: P2 -- the MIRROR: identical forwarding shape, DISTINCT lazy source.",
+ "facts": {},
+ "call": {
+  "element_handle": 42
+ },
+ "expected": {
+  "result": 42,
+  "legs": [
+   "toolbar_background_element"
+  ]
+ }
+}

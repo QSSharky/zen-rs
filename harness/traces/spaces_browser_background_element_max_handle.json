@@ -1,0 +1,16 @@
+{
+ "scenario": "spaces_browser_background_element_max_handle",
+ "port": "browser_background_element",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1990-1992 (Q2490). Cell: the security pin -- the extreme handle (u64::MAX) passes cleanly.",
+ "facts": {},
+ "call": {
+  "element_handle": 18446744073709551615
+ },
+ "expected": {
+  "result": 18446744073709551615,
+  "legs": [
+   "browser_background_element"
+  ]
+ }
+}

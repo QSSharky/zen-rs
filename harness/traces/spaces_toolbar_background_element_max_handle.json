@@ -1,0 +1,16 @@
+{
+ "scenario": "spaces_toolbar_background_element_max_handle",
+ "port": "toolbar_background_element",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1994-1996 (Q2491). Cell: the MIRROR security pin -- the extreme handle passes cleanly.",
+ "facts": {},
+ "call": {
+  "element_handle": 18446744073709551615
+ },
+ "expected": {
+  "result": 18446744073709551615,
+  "legs": [
+   "toolbar_background_element"
+  ]
+ }
+}

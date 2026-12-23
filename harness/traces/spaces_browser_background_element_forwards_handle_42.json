@@ -1,0 +1,16 @@
+{
+ "scenario": "spaces_browser_background_element_forwards_handle_42",
+ "port": "browser_background_element",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1990-1992 (Q2490). Cell: P1 -- the seam's element handle returns UNCHANGED (the witness unit ground: || 42).",
+ "facts": {},
+ "call": {
+  "element_handle": 42
+ },
+ "expected": {
+  "result": 42,
+  "legs": [
+   "browser_background_element"
+  ]
+ }
+}

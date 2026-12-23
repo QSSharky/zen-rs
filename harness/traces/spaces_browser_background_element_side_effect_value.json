@@ -1,0 +1,16 @@
+{
+ "scenario": "spaces_browser_background_element_side_effect_value",
+ "port": "browser_background_element",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1990-1992 (Q2490). Cell: the lazy read RUNS (the counter moved) before the handle returns (witness || 7).",
+ "facts": {},
+ "call": {
+  "element_handle": 7
+ },
+ "expected": {
+  "result": 7,
+  "legs": [
+   "browser_background_element"
+  ]
+ }
+}

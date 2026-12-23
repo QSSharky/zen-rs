@@ -7357,6 +7357,77 @@ dark-mode ЗАКРЫТ (2/2 witness-бина, 16
 witness-бинов (elements 2, geometry 2,
 accent 1, workspace-gradient 2); дальше —
 слайс 4 elements.
+
+## Срез 122 (INTEGRATION-149): ZenGradientGenerator.mjs,
+слайс 4 «elements» (ДВА порта —
+browserBackgroundElement (Q2490),
+toolbarBackgroundElement (Q2491) — ОДИН
+файл: gradient_generator.rs; JS :1990-1992 /
+:1994-1996). Семья ZenGradientGenerator
+держит 88 DONE-строк (цветовое ядро —
+вне этого слайса); elements — 2 из 18
+witness-бинов семьи (16 тестов: 8 + 8).
+
+Форма ног слайса: СВЯЗНОСТЬ ЗЕРКАЛА —
+lazy-разрешение модуля HOST-SIDE (шов —
+ES resolved-хендл элемента — форма
+форвардинга B201 check_permit_unload —
+glance.rs Q1255; witness-пробы P1/P2 —
+ДВА lazy-имени РАЗЛИЧНЫ, формы
+СОВПАДАЮТ); порт форвардит хендл БЕЗ
+ИЗМЕНЕНИЙ — БЕЗ валидации (0 едет как
+есть — фолши-квирки НЕТ; u64::MAX
+проходит чисто — security-пин); голое
+имя ноги едет вместе с lazy-чтением —
+змейка JS-свойства (прецедент
+«permit_unload»); список ног —
+доказательство EXACTLY-ONCE
+(compare_legs строг к списку: один
+вызов внутрь — одно lazy-чтение
+наружу, без кэша, без дублей). Хендл
+HOST-RESOLVED — поток 42 / 0 / u64::MAX /
+7 / 200.
+
+HOST-SIDE (no port trace): разрешение
+lazy-модуля (ChromeUtils.defineLazyGetter
+— определения :154 / :158). ДИВЕРГЕНЦИЙ
+в слайсе НЕТ — ноги ВСЕ портированы
+VERBATIM.
+
+Двойной пин: реплика на python
+(10/10 witness-пинов — реплика пинится
+на witness-граунд: форвард 42 / 0 / MAX /
+7 / 200, exactly-once нога, зеркальная
+различность 11 против 22, повторная
+независимость, чистота x1000) ×
+НЕЗАВИСИМЫЙ пин по witness-таблице
+проб — 8/8 ячейки; лексемы результата —
+INTEGER (u64 PosInt — включая
+18446744073709551615).
+
+Числа батча: трейсы 3199 → 3207 (+8);
+аудит-очередь md5 88e60604 → 2ab4821d;
+прирост ДВУХ wire-строк чистым
+(+2; хелперы ВСЕ домашние — json_f64,
+compare_result, compare_legs,
+merge_details, verdict — ВСЕ домашние;
+numstat 30/28);
+метки очереди НА МЕСТЕ — DONE 1469,
+NOT_STARTED 1364; cp — 114.24% → 114.31%
+(3035/2655). Целевой харнес — 3207/3207
+(2/2 харнес-теста). Прогон полный —
+11970 match / 0 fail;
+дельта пула бинов (1432) к b148 НУЛЕВАЯ
+— 8 новых файлов суть СЦЕНАРИИ: это
+данные, а НЕ тест-функции.
+
+Итог слайса: ДВА порта в ячейках;
+elements ЗАКРЫТ (2/2 witness-бина, 16
+тестов). Семья ZenGradientGenerator —
+ПРОДОЛЖАЕТ: на диске остаются 5
+witness-бинов (geometry 2, accent 1,
+workspace-gradient 2); дальше — слайс 5
+geometry.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9490,6 +9561,10 @@ accent 1, workspace-gradient 2); дальше —
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
 | spaces_blend_zero | blend_colors | oracle | match |
+| spaces_browser_background_element_forwards_handle_42 | browser_background_element | hand-fixture | match |
+| spaces_browser_background_element_max_handle | browser_background_element | hand-fixture | match |
+| spaces_browser_background_element_side_effect_value | browser_background_element | hand-fixture | match |
+| spaces_browser_background_element_zero_handle | browser_background_element | hand-fixture | match |
 | spaces_color_harmonies_table | color_harmonies | hand-fixture | match |
 | spaces_color_to_rgb_css_falsy | color_to_rgb | hand-fixture | match |
 | spaces_color_to_rgb_css_hit | color_to_rgb | hand-fixture | match |
@@ -9642,6 +9717,10 @@ accent 1, workspace-gradient 2); дальше —
 | spaces_to_linear_negative | to_linear | oracle | match |
 | spaces_to_linear_one | to_linear | oracle | match |
 | spaces_to_linear_zero | to_linear | oracle | match |
+| spaces_toolbar_background_element_forwards_handle_42 | toolbar_background_element | hand-fixture | match |
+| spaces_toolbar_background_element_max_handle | toolbar_background_element | hand-fixture | match |
+| spaces_toolbar_background_element_mirror_distinct_value | toolbar_background_element | hand-fixture | match |
+| spaces_toolbar_background_element_zero_handle | toolbar_background_element | hand-fixture | match |
 | spaces_toolbar_base_dark_transparent | get_toolbar_modified_base | hand-fixture | match |
 | spaces_toolbar_base_light_opaque | get_toolbar_modified_base | hand-fixture | match |
 | spaces_toolbar_raw_dark_opaque | get_toolbar_modified_base_raw | hand-fixture | match |
@@ -10559,4 +10638,4 @@ accent 1, workspace-gradient 2); дальше —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3199; divergence 0; unsupported 0; total 3199
+summary: match 3207; divergence 0; unsupported 0; total 3207

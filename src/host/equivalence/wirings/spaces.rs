@@ -75,11 +75,11 @@ use crate::zen::spaces::color_conversions::{
 };
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
 use crate::zen::spaces::gradient_generator::{
-    add_color_to_custom_list, add_custom_color, cycle_texture, handle_dark_mode_change,
-    on_texture_handler_mouse_down, on_texture_mouse_move, on_texture_mouse_up,
-    on_texture_wrapper_click, on_texture_wrapper_wheel, reset_custom_color_list,
-    should_be_dark_mode, CustomColorListItem, TextureCycleState, TextureMovedState,
-    TexturePointerState, TextureWheelState,
+    add_color_to_custom_list, add_custom_color, browser_background_element, cycle_texture,
+    handle_dark_mode_change, on_texture_handler_mouse_down, on_texture_mouse_move,
+    on_texture_mouse_up, on_texture_wrapper_click, on_texture_wrapper_wheel,
+    reset_custom_color_list, should_be_dark_mode, toolbar_background_element, CustomColorListItem,
+    TextureCycleState, TextureMovedState, TexturePointerState, TextureWheelState,
 };
 use crate::zen::spaces::manager_getters;
 use crate::zen::spaces::media_queries::{is_mica, media_query, MediaQueryList};
@@ -5420,6 +5420,67 @@ pub(in crate::host::equivalence) fn wire_should_be_dark_mode(spec: &TraceSpec) -
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Bool(observed)),
         compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+// ---------------------------------------------------------------------------
+// The SPACES family — GRADIENT-GENERATOR elements slice (INTEGRATION-149):
+// the ZenGradientGenerator.mjs elements pair — Q2490
+// browserBackgroundElement + Q2491 toolbarBackgroundElement
+// (gradient_generator.rs; JS :1990-1992 / :1994-1996). The pair
+// cohesion: the EXACT MIRROR — the lazy-module resolution is
+// HOST-SIDE (the seam IS the resolved element handle — the B201
+// check_permit_unload forwarding shape; the witness probes P1/P2 —
+// the two lazy names are DISTINCT, the shapes coincide); the port
+// forwards the handle UNCHANGED — NO validation (0 rides as-is, no
+// falsy quirk; u64::MAX passes cleanly — the security pin). The
+// bare leg name rides the lazy read — the snake form of the JS
+// property (the "permit_unload" precedent); the leg list is the
+// EXACTLY-ONCE evidence (compare_legs is list-strict: one call in —
+// one lazy read out, no caching, no duplication). ---
+
+/// The Q2490 browserBackgroundElement wiring (:1990-1992): the
+/// browser-background lazy getter — the `lazy` module resolution is
+/// HOST-SIDE (the seam IS the resolved element handle — the B201
+/// check_permit_unload forwarding shape; witness probe P1). The port
+/// forwards the handle unchanged. The bare leg
+/// "browser_background_element" rides the lazy read (the snake form
+/// of the JS property — the "permit_unload" precedent); the leg
+/// list is the EXACTLY-ONCE evidence.
+pub(in crate::host::equivalence) fn wire_browser_background_element(spec: &TraceSpec) -> Verdict {
+    let element_handle: u64 = serde_json::from_value(spec.call["element_handle"].clone())
+        .expect("the browser_background_element traces carry the element_handle operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = browser_background_element(|| {
+        legs.borrow_mut()
+            .push(String::from("browser_background_element"));
+        element_handle
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2491 toolbarBackgroundElement wiring (:1994-1996): the
+/// toolbar-background lazy getter — the EXACT MIRROR of the browser
+/// leg (witness probe P2: the two lazy names are DISTINCT; the
+/// shapes coincide). The port forwards the handle unchanged; the
+/// bare leg "toolbar_background_element" rides the lazy read.
+pub(in crate::host::equivalence) fn wire_toolbar_background_element(spec: &TraceSpec) -> Verdict {
+    let element_handle: u64 = serde_json::from_value(spec.call["element_handle"].clone())
+        .expect("the toolbar_background_element traces carry the element_handle operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = toolbar_background_element(|| {
+        legs.borrow_mut()
+            .push(String::from("toolbar_background_element"));
+        element_handle
+    });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }
 

@@ -10078,6 +10078,79 @@ toolbarBackgroundElement — ДВА witness-
 Альтернатива — gradient_signature
 (1 бин, 8 тестов).
 Слайс 4 — по скаут-плану батча.
+(батч INTEGRATION-149; слайс 4 «elements» —
+ZenGradientGenerator, дата 2026-12-23):
+ДВА порта (browserBackgroundElement Q2490 +
+toolbarBackgroundElement Q2491 — ОДИН файл
+gradient_generator.rs; JS :1990-1992 /
+:1994-1996; всего 8 ячеек трасс). Семья
+держит 88 DONE-строк (ядро цветовое
+заведено ранее); elements — 2 из 18
+witness-бинов семьи (16 тестов: 8 + 8).
+
+Форма ног слайса: СВЯЗНОСТЬ ЗЕРКАЛА —
+lazy-разрешение HOST-SIDE (шов —
+resolved-хендл элемента; форма
+форвардинга B201 — check_permit_unload,
+glance.rs Q1255); witness-пробы P1/P2 —
+lazy-имена РАЗЛИЧНЫ, формы СОВПАДАЮТ.
+Порт форвардит хендл БЕЗ ИЗМЕНЕНИЙ —
+валидации НЕТ (0 как есть — фолши-
+квирки НЕТ; u64::MAX чисто — security-
+пин); нога — голое имя lazy-чтения
+(змейка JS-свойства — прецедент
+«permit_unload»); список ног —
+EXACTLY-ONCE доказательство (compare_legs
+строг к списку: один вызов — одно
+чтение, без кэша, без дублей). Хендл
+HOST-RESOLVED — поток 42 / 0 / u64::MAX /
+7 / 200. HOST-SIDE:
+ChromeUtils.defineLazyGetter (:154 /
+:158). Leading-# — N/A. ДИВЕРГЕНЦИЙ НЕТ.
+
+Wire — wirings/spaces.rs тот же
+(family-append, SPACES-семья): ДВА
+wire-имени; хелперы ВСЕ домашние
+(json_f64, compare_result, compare_legs,
+merge_details, verdict); очередь +2
+строки чистым приростом (md5 88e60604 →
+2ab4821d; numstat 30/28); хвост run_spec
+1244 → 1246 (ДВА dispatch-армы);
+Inventory Rust=3033 → 3035 (уникальный
+прирост +2; имена ВСЕ новые); реестр
+943 → 945 named-арм; метки очереди —
+НА МЕСТЕ: DONE 1469 / NOT_STARTED
+1364); cp — 114.24% → 114.31% (3035/2655).
+Целевой харнес — 3207/3207 (2/2
+харнес-теста). Полный прогон: 11970
+match / 0 fail;
+дельта пула бинов (1432) к b148
+НУЛЕВАЯ — все 8 новых файлов суть
+СЦЕНАРИИ (данные, а не
+тест-функции);
+свидетелей — ДВА
+портовых бина (16 тестов: 8 + 8); двойной пин —
+python-реплика (JS-семантика:
+форвардинг-модель, exactly-once нога,
+зеркальная различность, чистота x1000 —
+против НЕЗАВИСИМОЙ таблицы witness-проб)
+— 8/8, пины 10/10.
+Итог: ДВА порта в ячейках; elements
+ЗАКРЫТ (2/2 witness-бина, 16
+тестов); семья ZenGradientGenerator
+ПРОДОЛЖАЕТСЯ — на диске остаются 5
+witness-бинов (geometry 2, accent 1,
+workspace-gradient 2); дальше — слайс 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-150:
+семья ZenGradientGenerator — слайс 5
+«geometry» (ДВА порта:
+calculateInitialPosition +
+getColorFromPosition — ДВА witness-
+бина, 18 тестов: 8 + 10).
+Альтернатива — workspace-gradient
+кластер (2 бина, 20 тестов).
+Слайс 5 — по скаут-плану батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —
