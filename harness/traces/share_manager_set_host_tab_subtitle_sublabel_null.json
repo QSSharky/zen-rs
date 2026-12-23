@@ -1,0 +1,22 @@
+{
+ "scenario": "share_manager_set_host_tab_subtitle_sublabel_null",
+ "port": "share_manager_set_host_tab_subtitle",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:353-362 (Q2321 -- setHostTabSubtitle: the querySelector answers null — the result flows into setArgs WITHOUT a null check (the JS quirk kept — the None rides the leg).). Rust port style_ops set_host_tab_subtitle (:166). Cell: share_manager_set_host_tab_subtitle_sublabel_null -- the querySelector answers null — the result flows into setArgs WITHOUT a null check (the JS quirk kept — the None rides the leg).. Witness: probe b235 P4 + purity (contract) (contract).",
+ "facts": {},
+ "call": {
+  "browser": 5,
+  "tab": 50,
+  "sublabel": null,
+  "subtitle": "TeamSpace"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "getTabForBrowser:5",
+   "setAttribute:50:zen-show-sublabel:TeamSpace",
+   "querySelector:50:.zen-tab-sublabel",
+   "setArgs:null:tabSubtitle:TeamSpace"
+  ]
+ }
+}

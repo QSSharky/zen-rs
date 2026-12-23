@@ -8283,6 +8283,39 @@ JS-shape ответы (tab/folder/splitView/gradient-color)
 несут JS-порядок ключей — serde_json Map-равенство
 независимо от порядка.
 
+## Срез 134 (INTEGRATION-161): ZenShareManager.mjs,
+слайс 2 «share/style кластер» (ВОСЕМЬ портов —
+enabled Q2304 / shareFolder Q2306 / shareSplitView Q2307 /
+showCreateError Q2312 / ensureStyles Q2320 /
+setHostTabSubtitle Q2321 / clearHostTabSubtitle Q2322 /
+importGradientColor Q2338 — ядро src/zen/share/: lib.rs
+enabled :43 + share_ops.rs четыре порта (:49/:86/:142/
+:183) + style_ops.rs три хелпера (:141/:166/:204); JS
+:52-54, :83-88, :90-100, :176-190, :342-351, :353-362,
+:364-373, :783-789; 32 ячейки трасс). СЕМЬЯ ЗАКРЫТА —
+16/16 (слайс 1 «serialize кластер» — b160).
+Witness-бинов НЕТ (прецедент b156/b157/b160): оракул —
+python-реплика JS-семантики и probe-контракты,
+транскрибированные из doc-комментариев портов (b376
+F1-F6 / S1-S7 / E1-E7 / G1-G5 + b235 P3/P4/P5 + purity);
+генератор пинит реплику против контрактной таблицы (35
+проверок), emitted-ячейки кросс-чекают реплику против
+ДВУХ наблюдаемых — результата И последовательности ног
+(32). Unit-порты (результат null) несут payload-ноги
+createAndCopyLink (прецедент about_copy_build_info —
+компактный JSON, порядок ключей BTreeMap serde_json);
+shareSplitView error-нога едет ЧЕРЕЗ НАСТОЯЩИЙ порт
+Q2312 showCreateError (the B373 same-batch delegation —
+ноги newShareError + consoleError + showToast); ноги
+interleaved-цикла serializeSplitGroup — в порядке вызова
+порта (JS eager filter-then-map — семантически
+незначимое переплетение, прецедент b160). Квирки
+(записаны, НЕ починены): querySelector-результат
+setHostTabSubtitle течёт в l10n.setArgs БЕЗ null-check;
+короткий массив importGradientColor -> «undefined»
+(деструктуризация); undefined-code showCreateError ->
+server-description fallback.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -10574,6 +10607,13 @@ JS-shape ответы (tab/folder/splitView/gradient-color)
 | share_dialog_signature_mouse_move_removing | share_dialog_signature_mouse_move | hand-fixture | match |
 | share_dialog_signature_mouse_up_cleared | share_dialog_signature_mouse_up | hand-fixture | match |
 | share_dialog_signature_mouse_up_empty_state | share_dialog_signature_mouse_up | hand-fixture | match |
+| share_manager_clear_host_tab_subtitle_no_attribute | share_manager_clear_host_tab_subtitle | hand-fixture | match |
+| share_manager_clear_host_tab_subtitle_no_tab | share_manager_clear_host_tab_subtitle | hand-fixture | match |
+| share_manager_clear_host_tab_subtitle_rides | share_manager_clear_host_tab_subtitle | hand-fixture | match |
+| share_manager_enabled_private_window | share_manager_enabled | hand-fixture | match |
+| share_manager_enabled_public_window | share_manager_enabled | hand-fixture | match |
+| share_manager_ensure_styles_already_loaded | share_manager_ensure_styles | hand-fixture | match |
+| share_manager_ensure_styles_loads | share_manager_ensure_styles | hand-fixture | match |
 | share_manager_folder_empty_items | share_manager_folder | hand-fixture | match |
 | share_manager_folder_empty_label_fallback | share_manager_folder | hand-fixture | match |
 | share_manager_folder_label_rides | share_manager_folder | hand-fixture | match |
@@ -10601,6 +10641,12 @@ JS-shape ответы (tab/folder/splitView/gradient-color)
 | share_manager_icon_null_attr_fallback | share_manager_icon | hand-fixture | match |
 | share_manager_icon_null_attr_no_unwrap_query | share_manager_icon | hand-fixture | match |
 | share_manager_icon_other_prefix_fails | share_manager_icon | hand-fixture | match |
+| share_manager_import_gradient_color_custom_floats | share_manager_import_gradient_color | hand-fixture | match |
+| share_manager_import_gradient_color_custom_numeric | share_manager_import_gradient_color | hand-fixture | match |
+| share_manager_import_gradient_color_custom_strings | share_manager_import_gradient_color | hand-fixture | match |
+| share_manager_import_gradient_color_identity | share_manager_import_gradient_color | hand-fixture | match |
+| share_manager_import_gradient_color_short_array | share_manager_import_gradient_color | hand-fixture | match |
+| share_manager_import_gradient_color_spread_keeps_fields | share_manager_import_gradient_color | hand-fixture | match |
 | share_manager_items_branch_order_preserved | share_manager_items | hand-fixture | match |
 | share_manager_items_empty_attr_skips_seam | share_manager_items | hand-fixture | match |
 | share_manager_items_empty_children | share_manager_items | hand-fixture | match |
@@ -10628,6 +10674,25 @@ JS-shape ответы (tab/folder/splitView/gradient-color)
 | share_manager_parse_css_color_space_form | share_manager_parse_css_color | hand-fixture | match |
 | share_manager_parse_css_color_three_digit_expand | share_manager_parse_css_color | hand-fixture | match |
 | share_manager_parse_css_color_trim_and_case | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_set_host_tab_subtitle_no_tab | share_manager_set_host_tab_subtitle | hand-fixture | match |
+| share_manager_set_host_tab_subtitle_rides | share_manager_set_host_tab_subtitle | hand-fixture | match |
+| share_manager_set_host_tab_subtitle_sublabel_null | share_manager_set_host_tab_subtitle | hand-fixture | match |
+| share_manager_share_folder_guard_not_zen | share_manager_share_folder | hand-fixture | match |
+| share_manager_share_folder_guard_null_folder | share_manager_share_folder | hand-fixture | match |
+| share_manager_share_folder_label_fallback | share_manager_share_folder | hand-fixture | match |
+| share_manager_share_folder_rides | share_manager_share_folder | hand-fixture | match |
+| share_manager_share_split_view_empty_error | share_manager_share_split_view | hand-fixture | match |
+| share_manager_share_split_view_filter_empty_tab | share_manager_share_split_view | hand-fixture | match |
+| share_manager_share_split_view_guard_no_attribute | share_manager_share_split_view | hand-fixture | match |
+| share_manager_share_split_view_guard_null_group | share_manager_share_split_view | hand-fixture | match |
+| share_manager_share_split_view_rides | share_manager_share_split_view | hand-fixture | match |
+| share_manager_show_create_error_auth | share_manager_show_create_error | hand-fixture | match |
+| share_manager_show_create_error_empty | share_manager_show_create_error | hand-fixture | match |
+| share_manager_show_create_error_network | share_manager_show_create_error | hand-fixture | match |
+| share_manager_show_create_error_rate_limited | share_manager_show_create_error | hand-fixture | match |
+| share_manager_show_create_error_too_large | share_manager_show_create_error | hand-fixture | match |
+| share_manager_show_create_error_undefined_code | share_manager_show_create_error | hand-fixture | match |
+| share_manager_show_create_error_unknown_code | share_manager_show_create_error | hand-fixture | match |
 | share_manager_split_group_all_empty_null | share_manager_split_group | hand-fixture | match |
 | share_manager_split_group_empty_filtered_before_serialize | share_manager_split_group | hand-fixture | match |
 | share_manager_split_group_max_tabs_slice | share_manager_split_group | hand-fixture | match |
@@ -11929,4 +11994,4 @@ JS-shape ответы (tab/folder/splitView/gradient-color)
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3643; divergence 0; unsupported 0; total 3643
+summary: match 3675; divergence 0; unsupported 0; total 3675

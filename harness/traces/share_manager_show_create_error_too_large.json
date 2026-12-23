@@ -1,0 +1,17 @@
+{
+ "scenario": "share_manager_show_create_error_too_large",
+ "port": "share_manager_show_create_error",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:176-190 (Q2312 -- showCreateError: the too-large code — the mapped description.). Rust port share_ops show_create_error (:142). Cell: share_manager_show_create_error_too_large -- the too-large code — the mapped description.. Witness: probe b376 E2 (contract) (contract).",
+ "facts": {},
+ "call": {
+  "error_code": "too-large"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "consoleError:ZenShare: could not create share:too-large",
+   "showToast:zen-share-error-toast:zen-share-error-too-large-description:6000"
+  ]
+ }
+}

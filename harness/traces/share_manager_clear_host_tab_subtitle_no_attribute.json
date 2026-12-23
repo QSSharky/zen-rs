@@ -1,0 +1,20 @@
+{
+ "scenario": "share_manager_clear_host_tab_subtitle_no_attribute",
+ "port": "share_manager_clear_host_tab_subtitle",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:364-373 (Q2322 -- clearHostTabSubtitle: the attribute absent — the guard short-circuits BEFORE the removeAttribute: 2 legs.). Rust port style_ops clear_host_tab_subtitle (:204). Cell: share_manager_clear_host_tab_subtitle_no_attribute -- the attribute absent — the guard short-circuits BEFORE the removeAttribute: 2 legs.. Witness: probe b235 P5 + purity (contract) (contract).",
+ "facts": {},
+ "call": {
+  "browser": 5,
+  "tab": 50,
+  "has_attr": false,
+  "sublabel": 500
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "getTabForBrowser:5",
+   "hasAttribute:50:zen-show-sublabel"
+  ]
+ }
+}

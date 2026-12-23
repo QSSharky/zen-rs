@@ -1,0 +1,32 @@
+{
+ "scenario": "share_manager_import_gradient_color_spread_keeps_fields",
+ "port": "share_manager_import_gradient_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:783-789 (Q2338 -- importGradientColor: the {...color, c: ...} spread keeps the extra fields (lightness/name ride the result).). Rust port share_ops import_gradient_color (:183). Cell: share_manager_import_gradient_color_spread_keeps_fields -- the {...color, c: ...} spread keeps the extra fields (lightness/name ride the result).. Witness: probe b376 G4 (contract) (contract).",
+ "facts": {},
+ "call": {
+  "color": {
+   "isCustom": true,
+   "c": [
+    1,
+    2,
+    3
+   ],
+   "lightness": "50%",
+   "name": "x"
+  },
+  "is_custom": true
+ },
+ "expected": {
+  "result": {
+   "isCustom": true,
+   "c": "rgb(1, 2, 3)",
+   "lightness": "50%",
+   "name": "x"
+  },
+  "legs": [
+   "getComponents",
+   "rebuild"
+  ]
+ }
+}

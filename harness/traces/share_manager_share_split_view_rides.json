@@ -1,0 +1,48 @@
+{
+ "scenario": "share_manager_share_split_view_rides",
+ "port": "share_manager_share_split_view",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:90-100 (Q2307 -- shareSplitView: the two-tab split rides — the interleaved leg order (the single-seam B372) + the createAndCopyLink payload.). Rust port share_ops share_split_view (:86). Cell: share_manager_share_split_view_rides -- the two-tab split rides — the interleaved leg order (the single-seam B372) + the createAndCopyLink payload.. Witness: probe b376 S1-S7 (contract) (contract).",
+ "facts": {},
+ "call": {
+  "group": 3,
+  "attrs": {
+   "3": true,
+   "1": false,
+   "2": false
+  },
+  "tabs": [
+   {
+    "handle": 1,
+    "pinned": false
+   },
+   {
+    "handle": 2,
+    "pinned": true
+   }
+  ],
+  "tab_answers": {
+   "1": {
+    "type": "tab",
+    "url": "https://a.com/1"
+   },
+   "2": {
+    "type": "tab",
+    "url": "https://a.com/2",
+    "isPinned": true
+   }
+  },
+  "max_tabs": 5
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "hasAttribute:3:split-view-group",
+   "hasAttribute:1:zen-empty-tab",
+   "serializeTab:1:false",
+   "hasAttribute:2:zen-empty-tab",
+   "serializeTab:2:true",
+   "createAndCopyLink:{\"tabs\":[{\"type\":\"tab\",\"url\":\"https://a.com/1\"},{\"isPinned\":true,\"type\":\"tab\",\"url\":\"https://a.com/2\"}],\"type\":\"splitView\"}"
+  ]
+ }
+}

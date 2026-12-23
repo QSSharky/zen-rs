@@ -1,0 +1,18 @@
+{
+ "scenario": "share_manager_share_split_view_guard_null_group",
+ "port": "share_manager_share_split_view",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:90-100 (Q2307 -- shareSplitView: the null group — the short-circuit BEFORE the attribute read: ZERO legs.). Rust port share_ops share_split_view (:86). Cell: share_manager_share_split_view_guard_null_group -- the null group — the short-circuit BEFORE the attribute read: ZERO legs.. Witness: probe b376 S1 (contract) (contract).",
+ "facts": {},
+ "call": {
+  "group": null,
+  "attrs": {},
+  "tabs": [],
+  "tab_answers": {},
+  "max_tabs": 5
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

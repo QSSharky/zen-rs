@@ -1,0 +1,14 @@
+{
+ "scenario": "share_manager_enabled_private_window",
+ "port": "share_manager_enabled",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:52-54 (Q2304 -- enabled: the private window — the flag true -> enabled false.). Rust port lib.rs enabled (:43). Cell: share_manager_enabled_private_window -- the private window — the flag true -> enabled false.. Witness: pin N1/N2 (mirror) (contract).",
+ "facts": {},
+ "call": {
+  "private_window_or_disabled": true
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

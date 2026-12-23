@@ -904,11 +904,25 @@ fn recorded_traces_all_match() {
     // short-circuit S10, the continue-after-split S8 — the
     // query-sequence witnesses). Every scenario MATCHES the pinned
     // observable.
+    // INTEGRATION-161 slice 2: the ZenShareManager share/style cluster
+    // x32 — the EIGHT remaining ports of the share family (enabled +
+    // shareFolder + shareSplitView + showCreateError + ensureStyles +
+    // setHostTabSubtitle + clearHostTabSubtitle + importGradientColor)
+    // — the family CLOSES at 16/16. Same oracle pattern (no witness
+    // bins): the python REPLICA + the PROBE CONTRACTS (b376 F1-F6 /
+    // S1-S7 / E1-E7 / G1-G5 + b235 P3/P4/P5 + purity) — the
+    // generator pins the replica against the contract table (35
+    // checks) and the emitted cells cross-check it (32 — the two
+    // observables: result + leg order). The unit ports carry the
+    // createAndCopyLink payload legs (the about_copy precedent); the
+    // shareSplitView error leg rides the REAL Q2312 port (the B373
+    // same-batch delegation). Every scenario MATCHES the pinned
+    // observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3643,
-        "the recorded slice covers three thousand six hundred forty-three scenarios"
+        3675,
+        "the recorded slice covers three thousand six hundred seventy-five scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -931,7 +945,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3643; divergence 0; unsupported 0; total 3643"),
+        report.contains("summary: match 3675; divergence 0; unsupported 0; total 3675"),
         "the summary counts: {report}"
     );
     for spec in &specs {

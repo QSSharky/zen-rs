@@ -1,0 +1,17 @@
+{
+ "scenario": "share_manager_show_create_error_network",
+ "port": "share_manager_show_create_error",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:176-190 (Q2312 -- showCreateError: the network code — the mapped description.). Rust port share_ops show_create_error (:142). Cell: share_manager_show_create_error_network -- the network code — the mapped description.. Witness: probe b376 E1-E3 arms (contract) (contract).",
+ "facts": {},
+ "call": {
+  "error_code": "network"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "consoleError:ZenShare: could not create share:network",
+   "showToast:zen-share-error-toast:zen-share-error-network-description:6000"
+  ]
+ }
+}

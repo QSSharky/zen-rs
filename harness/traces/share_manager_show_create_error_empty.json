@@ -1,0 +1,17 @@
+{
+ "scenario": "share_manager_show_create_error_empty",
+ "port": "share_manager_show_create_error",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:176-190 (Q2312 -- showCreateError: the empty code — the mapped description (the same code the shareSplitView error leg constructs).). Rust port share_ops show_create_error (:142). Cell: share_manager_show_create_error_empty -- the empty code — the mapped description (the same code the shareSplitView error leg constructs).. Witness: probe b376 E5 (contract) (contract).",
+ "facts": {},
+ "call": {
+  "error_code": "empty"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "consoleError:ZenShare: could not create share:empty",
+   "showToast:zen-share-error-toast:zen-share-error-empty-description:6000"
+  ]
+ }
+}

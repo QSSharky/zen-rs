@@ -1,0 +1,17 @@
+{
+ "scenario": "share_manager_share_folder_guard_not_zen",
+ "port": "share_manager_share_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:83-88 (Q2306 -- shareFolder: the non-zen folder — the isZenFolder guard answers false: ZERO legs.). Rust port share_ops share_folder (:49). Cell: share_manager_share_folder_guard_not_zen -- the non-zen folder — the isZenFolder guard answers false: ZERO legs.. Witness: probe b376 F1 (contract) (contract).",
+ "facts": {},
+ "call": {
+  "is_zen_folder": false,
+  "folder": 7,
+  "folder_label": "MyFolder",
+  "items_answer": []
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

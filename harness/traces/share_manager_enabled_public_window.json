@@ -1,0 +1,14 @@
+{
+ "scenario": "share_manager_enabled_public_window",
+ "port": "share_manager_enabled",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:52-54 (Q2304 -- enabled: the public window — privateWindowOrDisabled false -> enabled true (the pure ! mirror).). Rust port lib.rs enabled (:43). Cell: share_manager_enabled_public_window -- the public window — privateWindowOrDisabled false -> enabled true (the pure ! mirror).. Witness: pin N1/N2 (mirror) (contract).",
+ "facts": {},
+ "call": {
+  "private_window_or_disabled": false
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

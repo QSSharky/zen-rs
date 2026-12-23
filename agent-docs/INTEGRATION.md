@@ -11029,15 +11029,70 @@ JS-shape answer-декодеры + JS-key-shape энкодеры); 8 арм
 Слайс подведён — ВОСЕМЬ портов в ячейках; ZenShareManager
 — слайс 1 из 2: слайс 2 (b161) закроет семью на 16/16.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-161: ZenShareManager.mjs
-слайс 2 «share/style кластер» — ВОСЕМЬ оставшихся DONE-
-портов семьи (enabled / shareFolder / shareSplitView /
-showCreateError / ensureStyles / setHostTabSubtitle /
-clearHostTabSubtitle / importGradientColor; ядро
-src/zen/share/: lib.rs enabled + share_ops.rs четыре
-порта + style_ops.rs три хелпера; JS :52-54, :83-88,
-:90-100, :176-190, :342-351, :353-362, :364-373,
-:783-789). Семья закроется на 16/16.
+(батч INTEGRATION-161; слайс 2 «share/style кластер» — ZenShareManager.mjs
+от 2026-12-24): слайс 2 из 2 — ВОСЕМЬ портов. СЕМЬЯ
+ЗАКРЫТА — 16/16.
+
+ВОСЕМЬ портов (enabled Q2304 / shareFolder Q2306 /
+shareSplitView Q2307 / showCreateError Q2312 / ensureStyles
+Q2320 / setHostTabSubtitle Q2321 / clearHostTabSubtitle
+Q2322 / importGradientColor Q2338 — ядро src/zen/share/:
+lib.rs enabled :43 + share_ops.rs четыре порта
+(:49/:86/:142/:183) + style_ops.rs три хелпера
+(:141/:166/:204); JS :52-54, :83-88, :90-100, :176-190,
+:342-351, :353-362, :364-373, :783-789; 32 ячейки трасс).
+
+Witness-бинов НЕТ — прецедент b156/b157/b160: оракул —
+python-реплика JS-семантики и probe-контракты,
+транскрибированные из doc-комментариев портов (b376
+F1-F6 / S1-S7 / E1-E7 / G1-G5 + b235 P3/P4/P5 + purity).
+Генератор пинит реплику против контрактной таблицы (35
+проверок — все пины ok; коллизия хендлов группы/члена в
+S6/S7-пинах поймана пином на первом прогоне — хендл
+группы разведён на 9, реплика не тронута). Emitted-ячейки
+кросс-чекают реплику против ДВУХ наблюдаемых — результата
+и последовательности ног (32 кросс-чека — TOTAL 67
+проверок).
+
+Кодировка: wire зовёт НАСТОЯЩИЕ порты через seam-колбэки,
+пишущими ноги в порядке вызова порта (B223+ паттерн).
+Unit-порты (результат null) несут payload-ноги
+createAndCopyLink (прецедент about_copy_build_info —
+компактный JSON, порядок ключей BTreeMap serde_json);
+shareSplitView error-нога едет ЧЕРЕЗ НАСТОЯЩИЙ порт Q2312
+showCreateError (the B373 same-batch delegation — ноги
+newShareError + consoleError + showToast); ноги
+interleaved-цикла serializeSplitGroup — в порядке вызова
+порта (JS eager filter-then-map — семантически
+незначимое переплетение, прецедент b160). Квирки
+(записаны, НЕ починены): querySelector-результат
+setHostTabSubtitle течёт в l10n.setArgs БЕЗ null-check;
+короткий массив importGradientColor -> «undefined»
+(деструктуризация); undefined-code showCreateError ->
+server-description fallback. ДИВЕРГЕНЦИЙ слайса 2 — НЕТ.
+
+Wire — family-append в wirings/share_manager.rs (+8
+wire-функций + js_stringify хелпер JS-строгификации);
+8 арм в dispatch; run_spec 1339->1347 строк; реестр
+1008 -> 1016 named-арм; очередь +9 cp-имён (md5
+2d05cef5 -> 1adf59e1; numstat +545/-84 tracked — queue +
+код); occ 3737 -> 3746; mine 3267 -> 3276; Inventory
+Rust 3156 -> 3165; cp 118.87% -> 119.21%.
+
+Семья ЗАКРЫТА — ZenShareManager 16/16 (слайс 1
+«serialize кластер» — b160, слайс 2 «share/style кластер»
+— b161).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-162: ZenDragAndDrop.js
+слайс 1 — ПЯТНАДЦАТЬ DONE-портов семьи (isTab /
+isTabGroupLabel / isEssentialsPromo / greatestOverlap /
+isMovingTab / clearSpaceSwitchTimer / _splitDropReady /
+handle_windowDragEnter / _placeOf / landDragImage /
+clearDragOverVisuals / _moveTogetherSelectedTabs /
+getDragImageOffset / countEssentialColumns /
+makeDragImageNonEssential; ядро src/zen/drag_and_drop/:
+lib.rs + zen_drag_and_drop.rs + drag_image.rs; JS 2252
+строка; DONE-тир семьи 15).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

@@ -1,0 +1,29 @@
+{
+ "scenario": "share_manager_import_gradient_color_identity",
+ "port": "share_manager_import_gradient_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:783-789 (Q2338 -- importGradientColor: the non-custom color — the identity leg: get_components NEVER runs (ZERO legs); the SAME object rides back.). Rust port share_ops import_gradient_color (:183). Cell: share_manager_import_gradient_color_identity -- the non-custom color — the identity leg: get_components NEVER runs (ZERO legs); the SAME object rides back.. Witness: probe b376 G1 (contract) (contract).",
+ "facts": {},
+ "call": {
+  "color": {
+   "isCustom": false,
+   "c": [
+    1,
+    2,
+    3
+   ]
+  },
+  "is_custom": false
+ },
+ "expected": {
+  "result": {
+   "isCustom": false,
+   "c": [
+    1,
+    2,
+    3
+   ]
+  },
+  "legs": []
+ }
+}

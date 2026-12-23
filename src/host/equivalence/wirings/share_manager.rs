@@ -32,10 +32,12 @@
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::share::{
-    parse_css_color, serialize_folder, serialize_gradient_color, serialize_icon, serialize_items,
-    serialize_split_group, serialize_tab, serialize_theme, GradientColorC, GradientColorInput,
-    GradientColorPosition, SerializeItemsInput, SerializedFolder, SerializedGradientColor,
-    SerializedSplitGroup, SerializedTab, SerializedTheme, ShareItem, SplitGroupTab,
+    clear_host_tab_subtitle, enabled, ensure_styles, import_gradient_color, parse_css_color,
+    serialize_folder, serialize_gradient_color, serialize_icon, serialize_items,
+    serialize_split_group, serialize_tab, serialize_theme, set_host_tab_subtitle, share_folder,
+    share_split_view, show_create_error, GradientColorC, GradientColorInput, GradientColorPosition,
+    SerializeItemsInput, SerializedFolder, SerializedGradientColor, SerializedSplitGroup,
+    SerializedTab, SerializedTheme, ShareItem, SplitGroupTab,
 };
 use serde_json::{Map, Value};
 use std::cell::RefCell;
@@ -735,6 +737,427 @@ pub(in crate::host::equivalence) fn wire_share_manager_parse_css_color(
     let legs: Vec<String> = Vec::new();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, encode_rgb_opt(&result)),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+// ================================================================
+// B161 — слайс 2 «share/style кластер» (ВОСЕМЬ портов —
+// enabled / shareFolder / shareSplitView / showCreateError /
+// ensureStyles / setHostTabSubtitle / clearHostTabSubtitle /
+// importGradientColor). Форма: wire зовёт НАСТОЯЩИЕ порты со
+// seam-колбэками, пишущими ноги в порядке вызова порта (B223+
+// паттерн). Unit-порты (результат null) несут payload ног
+// createAndCopyLink (прецедент about_copy_build_info).
+// ================================================================
+
+/// The Q2304 enabled wiring — PURE (the JS getter mirror — no
+/// seams, no legs; the b235 purity precedent).
+pub(in crate::host::equivalence) fn wire_share_manager_enabled(spec: &TraceSpec) -> Verdict {
+    let private_window_or_disabled = f_bool(&spec.call, "private_window_or_disabled");
+    let result = enabled(private_window_or_disabled);
+    let legs: Vec<String> = Vec::new();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Bool(result)),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+/// The Q2306 shareFolder wiring — the isZenFolder guard (the
+/// optional chaining collapses HOST-SIDE: a null folder reads
+/// as 0 + the false flag — the B374 precedent) + the
+/// serialize_folder DELEGATION (the Q2314 DONE port — the
+/// serializeItems leg with the VERBATIM false literal) + the
+/// createAndCopyLink seam carrying the encoded folder payload
+/// (the unit port — the result is null; the payload rides the
+/// leg — the about_copy_build_info precedent; the sync order
+/// is the statement order — the F6 witness).
+pub(in crate::host::equivalence) fn wire_share_manager_share_folder(spec: &TraceSpec) -> Verdict {
+    let folder = spec.call.get("folder").and_then(Value::as_u64).unwrap_or(0);
+    let is_zen_folder = f_bool(&spec.call, "is_zen_folder");
+    let folder_label = f_opt_str(&spec.call, "folder_label");
+    let items_answer: Vec<ShareItem> = spec.call["items_answer"]
+        .as_array()
+        .unwrap_or_else(|| panic!("the share_folder trace carries the items answer array"))
+        .iter()
+        .map(decode_share_item)
+        .collect();
+    let legs = new_legs();
+    share_folder(
+        folder,
+        is_zen_folder,
+        folder_label,
+        {
+            let l = legs.clone();
+            move |handle: u64, pinned: bool| {
+                l.borrow_mut()
+                    .push(format!("serializeItems:{handle}:{}", pinned_suffix(pinned)));
+                items_answer
+            }
+        },
+        {
+            let l = legs.clone();
+            move |item: SerializedFolder| {
+                l.borrow_mut()
+                    .push(format!("createAndCopyLink:{}", encode_folder(&item)));
+            }
+        },
+    );
+    let legs = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+/// The Q2307 shareSplitView wiring — the optional-chain guard
+/// (the null group short-circuits BEFORE the attribute read —
+/// the B314 shape) + the serialize_split_group DELEGATION (the
+/// Q2308 DONE port — ONE has_attribute seam serves the guard
+/// AND the delegate filter, the B372 single-seam precedent) +
+/// the !item error leg (the VERBATIM new_share_error("empty",
+/// "nothing to share") + the Q2312 show_create_error
+/// SAME-BATCH delegation — the B373 precedent — the console +
+/// toast legs ride the REAL port) + the createAndCopyLink
+/// payload leg. The interleaved port loop records the legs in
+/// the PORT's call order (the JS eager filter-then-map — the
+/// semantically immaterial interleaving, the b160 note).
+pub(in crate::host::equivalence) fn wire_share_manager_share_split_view(
+    spec: &TraceSpec,
+) -> Verdict {
+    let group = spec.call.get("group").and_then(Value::as_u64);
+    let attrs = decode_u64_bool_map(&spec.call["attrs"]);
+    let tabs: Vec<SplitGroupTab> = spec.call["tabs"]
+        .as_array()
+        .unwrap_or_else(|| panic!("the share_split_view trace carries the tabs array"))
+        .iter()
+        .map(|t| SplitGroupTab {
+            handle: f_u64(t, "handle"),
+            pinned: f_bool(t, "pinned"),
+        })
+        .collect();
+    let max_tabs = f_u64(&spec.call, "max_tabs");
+    let tab_answers = decode_u64_opt_map(&spec.call["tab_answers"]);
+    let legs = new_legs();
+    share_split_view(
+        group,
+        {
+            let l = legs.clone();
+            move |handle: u64, name: &str| {
+                l.borrow_mut().push(format!("hasAttribute:{handle}:{name}"));
+                attrs.get(&handle).copied().unwrap_or(false)
+            }
+        },
+        tabs,
+        max_tabs,
+        {
+            let l = legs.clone();
+            move |handle: u64, pinned: bool| {
+                l.borrow_mut()
+                    .push(format!("serializeTab:{handle}:{}", pinned_suffix(pinned)));
+                tab_answers
+                    .get(&handle)
+                    .and_then(|answer| answer.as_ref())
+                    .and_then(decode_tab)
+            }
+        },
+        {
+            let l = legs.clone();
+            move |g: SerializedSplitGroup| {
+                l.borrow_mut()
+                    .push(format!("createAndCopyLink:{}", encode_split(&g)));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |code: &str, message: &str| {
+                l.borrow_mut()
+                    .push(format!("newShareError:{code}:{message}"));
+                code.to_string()
+            }
+        },
+        {
+            let l = legs.clone();
+            move |error: String| {
+                // the Q2312 delegation — the REAL
+                // show_create_error port (the B373 precedent).
+                show_create_error(
+                    &error,
+                    |e: &String| if e.is_empty() { None } else { Some(e.clone()) },
+                    {
+                        let l = l.clone();
+                        move |prefix: &str, e: &String| {
+                            let shown = if e.is_empty() {
+                                "undefined"
+                            } else {
+                                e.as_str()
+                            };
+                            l.borrow_mut().push(format!("consoleError:{prefix}{shown}"));
+                        }
+                    },
+                    {
+                        let l = l.clone();
+                        move |toast_id: &str, description_id: &str, timeout: i64| {
+                            l.borrow_mut()
+                                .push(format!("showToast:{toast_id}:{description_id}:{timeout}"));
+                        }
+                    },
+                );
+            }
+        },
+    );
+    let legs = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+/// The Q2312 showCreateError wiring — the console.error prefix
+/// FIRST (:177 — the E6 order witness) + the five-arm
+/// descriptions map + the || fallback (a MISS or an undefined
+/// code — both answer the VERBATIM server description, the E4
+/// witness). The error code rides as the String carrier (the
+/// empty string = the undefined-code sentinel — the JS
+/// undefined collapses host-side).
+pub(in crate::host::equivalence) fn wire_share_manager_show_create_error(
+    spec: &TraceSpec,
+) -> Verdict {
+    let code = f_opt_str(&spec.call, "error_code");
+    let error = code.unwrap_or_default();
+    let legs = new_legs();
+    show_create_error(
+        &error,
+        |e: &String| if e.is_empty() { None } else { Some(e.clone()) },
+        {
+            let l = legs.clone();
+            move |prefix: &str, e: &String| {
+                let shown = if e.is_empty() {
+                    "undefined"
+                } else {
+                    e.as_str()
+                };
+                l.borrow_mut().push(format!("consoleError:{prefix}{shown}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |toast_id: &str, description_id: &str, timeout: i64| {
+                l.borrow_mut()
+                    .push(format!("showToast:{toast_id}:{description_id}:{timeout}"));
+            }
+        },
+    );
+    let legs = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+/// The Q2320 ensureStyles wiring — the stylesLoaded guard +
+/// the VERBATIM sheet URI leg (the state flip #stylesLoaded =
+/// true is HOST-SIDE — the B234 Q3027 precedent; the second
+/// argument windowUtils.AUTHOR_SHEET is an AMBIENT constant —
+/// host-wired, the seam carries ONE argument).
+pub(in crate::host::equivalence) fn wire_share_manager_ensure_styles(spec: &TraceSpec) -> Verdict {
+    let styles_loaded = f_bool(&spec.call, "styles_loaded");
+    let legs = new_legs();
+    ensure_styles(styles_loaded, {
+        let l = legs.clone();
+        move |uri: &str| {
+            l.borrow_mut().push(format!("loadSheet:{uri}"));
+        }
+    });
+    let legs = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+/// The Q2321 setHostTabSubtitle wiring — the 1/4 legs (the
+/// !tab TRUTHINESS guard; the VERBATIM attribute + selector +
+/// l10n key; the querySelector result flows into setArgs
+/// WITHOUT a null check — the JS quirk kept, the None rides
+/// the leg as «null»).
+pub(in crate::host::equivalence) fn wire_share_manager_set_host_tab_subtitle(
+    spec: &TraceSpec,
+) -> Verdict {
+    let browser = f_u64(&spec.call, "browser");
+    let subtitle = f_str(&spec.call, "subtitle");
+    let tab = spec.call.get("tab").and_then(Value::as_u64);
+    let sublabel = spec.call.get("sublabel").and_then(Value::as_u64);
+    let legs = new_legs();
+    set_host_tab_subtitle(
+        browser,
+        &subtitle,
+        {
+            let l = legs.clone();
+            move |b: u64| {
+                l.borrow_mut().push(format!("getTabForBrowser:{b}"));
+                tab
+            }
+        },
+        {
+            let l = legs.clone();
+            move |t: u64, name: &str, value: &str| {
+                l.borrow_mut()
+                    .push(format!("setAttribute:{t}:{name}:{value}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |t: u64, selector: &str| {
+                l.borrow_mut().push(format!("querySelector:{t}:{selector}"));
+                sublabel
+            }
+        },
+        {
+            let l = legs.clone();
+            move |sub: Option<u64>, key: &str, value: &str| {
+                l.borrow_mut().push(format!(
+                    "setArgs:{}:{key}:{value}",
+                    sub.map(|s| s.to_string())
+                        .unwrap_or_else(|| "null".to_string())
+                ));
+            }
+        },
+    );
+    let legs = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+/// The Q2322 clearHostTabSubtitle wiring — the 1/2/5 legs (the
+/// optional-chain guard: the tab None short-circuits WITHOUT
+/// the has_attribute leg; the attribute absent short-circuits
+/// BEFORE the removeAttribute; the VERBATIM «zen-default-
+/// pinned» l10n default).
+pub(in crate::host::equivalence) fn wire_share_manager_clear_host_tab_subtitle(
+    spec: &TraceSpec,
+) -> Verdict {
+    let browser = f_u64(&spec.call, "browser");
+    let tab = spec.call.get("tab").and_then(Value::as_u64);
+    let sublabel = spec.call.get("sublabel").and_then(Value::as_u64);
+    let has_attr = f_bool(&spec.call, "has_attr");
+    let legs = new_legs();
+    clear_host_tab_subtitle(
+        browser,
+        {
+            let l = legs.clone();
+            move |b: u64| {
+                l.borrow_mut().push(format!("getTabForBrowser:{b}"));
+                tab
+            }
+        },
+        {
+            let l = legs.clone();
+            move |t: u64, name: &str| {
+                l.borrow_mut().push(format!("hasAttribute:{t}:{name}"));
+                has_attr
+            }
+        },
+        {
+            let l = legs.clone();
+            move |t: u64, name: &str| {
+                l.borrow_mut().push(format!("removeAttribute:{t}:{name}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            move |t: u64, selector: &str| {
+                l.borrow_mut().push(format!("querySelector:{t}:{selector}"));
+                sublabel
+            }
+        },
+        {
+            let l = legs.clone();
+            move |sub: Option<u64>, key: &str, value: &str| {
+                l.borrow_mut().push(format!(
+                    "setArgs:{}:{key}:{value}",
+                    sub.map(|s| s.to_string())
+                        .unwrap_or_else(|| "null".to_string())
+                ));
+            }
+        },
+    );
+    let legs = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+/// The ${} template stringification mirror (the B376
+/// host-side convention — the port doc-comment): strings ride
+/// as-is; numbers stringify JS-style (the trace floats are
+/// safe magnitudes — the -0/1e21 edges noted, NOT exercised);
+/// JSON null -> «null»; booleans -> «true»/«false»; a missing
+/// element destructures to undefined -> «undefined» (the G3
+/// quirk — the wire answers it from the seam side).
+fn js_stringify(v: &Value) -> String {
+    match v {
+        Value::String(s) => s.clone(),
+        Value::Number(n) => n.to_string(),
+        Value::Null => "null".to_string(),
+        Value::Bool(b) => b.to_string(),
+        _ => "[object Object]".to_string(),
+    }
+}
+
+/// The Q2338 importGradientColor wiring — the isCustom branch
+/// (the get_components seam answers [String; 3] — the ${}
+/// stringification rides host-side, incl. the short-array
+/// undefined -> «undefined» quirk) + the rebuild seam (the
+/// {...color, c: ...} spread — the port does not know the
+/// color's full field set; the old color moves in) + the
+/// identity leg (get_components NEVER runs — the G1 witness).
+/// The carrier rides the JSON Value (the color object passes
+/// through untouched; the Map-equality is order-independent).
+pub(in crate::host::equivalence) fn wire_share_manager_import_gradient_color(
+    spec: &TraceSpec,
+) -> Verdict {
+    let color = spec.call["color"].clone();
+    let is_custom = f_bool(&spec.call, "is_custom");
+    let legs = new_legs();
+    let result = import_gradient_color(
+        color,
+        is_custom,
+        {
+            let l = legs.clone();
+            move |c: &Value| {
+                l.borrow_mut().push("getComponents".to_string());
+                let arr = c["c"].as_array();
+                let mut out = [String::new(), String::new(), String::new()];
+                for (i, slot) in out.iter_mut().enumerate() {
+                    *slot = match arr.and_then(|a| a.get(i)) {
+                        None => "undefined".to_string(),
+                        Some(v) => js_stringify(v),
+                    };
+                }
+                out
+            }
+        },
+        {
+            let l = legs.clone();
+            move |c: Value, css: String| {
+                l.borrow_mut().push("rebuild".to_string());
+                match c {
+                    Value::Object(mut map) => {
+                        map.insert("c".to_string(), Value::String(css));
+                        Value::Object(map)
+                    }
+                    other => other,
+                }
+            }
+        },
+    );
+    let legs = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
         compare_legs(spec.expected.legs.as_ref(), &legs),
     ]))
 }

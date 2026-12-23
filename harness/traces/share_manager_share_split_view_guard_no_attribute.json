@@ -1,0 +1,22 @@
+{
+ "scenario": "share_manager_share_split_view_guard_no_attribute",
+ "port": "share_manager_share_split_view",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:90-100 (Q2307 -- shareSplitView: the group without the VERBATIM «split-view-group» attribute — the guard leg ONLY.). Rust port share_ops share_split_view (:86). Cell: share_manager_share_split_view_guard_no_attribute -- the group without the VERBATIM «split-view-group» attribute — the guard leg ONLY.. Witness: probe b376 S2 (contract) (contract).",
+ "facts": {},
+ "call": {
+  "group": 3,
+  "attrs": {
+   "3": false
+  },
+  "tabs": [],
+  "tab_answers": {},
+  "max_tabs": 5
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "hasAttribute:3:split-view-group"
+  ]
+ }
+}

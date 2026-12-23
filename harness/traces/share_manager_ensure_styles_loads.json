@@ -1,0 +1,16 @@
+{
+ "scenario": "share_manager_ensure_styles_loads",
+ "port": "share_manager_ensure_styles",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:342-351 (Q2320 -- ensureStyles: the styles not loaded — the VERBATIM sheet URI leg (the state flip is host-side; AUTHOR_SHEET is host-wired — the seam carries ONE argument).). Rust port style_ops ensure_styles (:141). Cell: share_manager_ensure_styles_loads -- the styles not loaded — the VERBATIM sheet URI leg (the state flip is host-side; AUTHOR_SHEET is host-wired — the seam carries ONE argument).. Witness: probe b235 P3 + purity (contract) (contract).",
+ "facts": {},
+ "call": {
+  "styles_loaded": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "loadSheet:chrome://browser/content/zen-styles/zen-share.css"
+  ]
+ }
+}

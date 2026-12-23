@@ -359,9 +359,13 @@ pub(super) use share_dialog::{
     wire_share_dialog_signature_mouse_up, wire_share_dialog_update_pane_button_style,
 };
 pub(super) use share_manager::{
-    wire_share_manager_folder, wire_share_manager_gradient_color, wire_share_manager_icon,
-    wire_share_manager_items, wire_share_manager_parse_css_color, wire_share_manager_split_group,
-    wire_share_manager_tab, wire_share_manager_theme,
+    wire_share_manager_clear_host_tab_subtitle, wire_share_manager_enabled,
+    wire_share_manager_ensure_styles, wire_share_manager_folder, wire_share_manager_gradient_color,
+    wire_share_manager_icon, wire_share_manager_import_gradient_color, wire_share_manager_items,
+    wire_share_manager_parse_css_color, wire_share_manager_set_host_tab_subtitle,
+    wire_share_manager_share_folder, wire_share_manager_share_split_view,
+    wire_share_manager_show_create_error, wire_share_manager_split_group, wire_share_manager_tab,
+    wire_share_manager_theme,
 };
 pub(super) use space_element::{
     wire_space_element_active, wire_space_element_add_event_listener,

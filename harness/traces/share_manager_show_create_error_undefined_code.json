@@ -1,0 +1,17 @@
+{
+ "scenario": "share_manager_show_create_error_undefined_code",
+ "port": "share_manager_show_create_error",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:176-190 (Q2312 -- showCreateError: the undefined code (None) — the same server fallback (every mapped value is non-empty — the || truthiness collapses to the miss arm).). Rust port share_ops show_create_error (:142). Cell: share_manager_show_create_error_undefined_code -- the undefined code (None) — the same server fallback (every mapped value is non-empty — the || truthiness collapses to the miss arm).. Witness: probe b376 E4 (contract) (contract).",
+ "facts": {},
+ "call": {
+  "error_code": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "consoleError:ZenShare: could not create share:undefined",
+   "showToast:zen-share-error-toast:zen-share-error-server-description:6000"
+  ]
+ }
+}

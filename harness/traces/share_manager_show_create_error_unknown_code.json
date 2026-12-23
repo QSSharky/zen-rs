@@ -1,0 +1,17 @@
+{
+ "scenario": "share_manager_show_create_error_unknown_code",
+ "port": "share_manager_show_create_error",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:176-190 (Q2312 -- showCreateError: an unknown code — the || fallback answers the VERBATIM server description.). Rust port share_ops show_create_error (:142). Cell: share_manager_show_create_error_unknown_code -- an unknown code — the || fallback answers the VERBATIM server description.. Witness: probe b376 E7 (contract) (contract).",
+ "facts": {},
+ "call": {
+  "error_code": "server-error"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "consoleError:ZenShare: could not create share:server-error",
+   "showToast:zen-share-error-toast:zen-share-error-server-description:6000"
+  ]
+ }
+}
