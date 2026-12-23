@@ -1,0 +1,43 @@
+{
+ "scenario": "migration_utils_clamp_noise_overflow_to_cap",
+ "port": "migration_utils_clamp",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:231 (Q1968 -- clamp: the clamp arrow on the OVERFLOW direction -- noise 5 clamps to 1 -> round(16)/16 = 1 -> min(15/16, 1) = 0.9375 (the bin's P15)). Rust port migration/arc_readers.rs space_theme_from_arc (:556). Cell: migration_utils_clamp_noise_overflow_to_cap -- the clamp arrow on the OVERFLOW direction -- noise 5 clamps to 1 -> round(16)/16 = 1 -> min(15/16, 1) = 0.9375 (the bin's P15). Witness: tests/zen_migration_space_theme_from_arc_tests.rs.",
+ "facts": {},
+ "call": {
+  "colors": [
+   [
+    255.0,
+    0.0,
+    0.0
+   ]
+  ],
+  "min_space_opacity": 0.25,
+  "intensity": null,
+  "noise": 5.0,
+  "overlay": "grain"
+ },
+ "expected": {
+  "result": {
+   "kind": "gradient",
+   "gradient_colors": [
+    {
+     "c": [
+      255.0,
+      0.0,
+      0.0
+     ],
+     "is_custom": false,
+     "algorithm": "",
+     "is_primary": true,
+     "lightness": 100.0,
+     "kind": "explicit-lightness"
+    }
+   ],
+   "opacity": 0.5,
+   "texture": 0.9375,
+   "texture_type": "grain"
+  },
+  "legs": []
+ }
+}

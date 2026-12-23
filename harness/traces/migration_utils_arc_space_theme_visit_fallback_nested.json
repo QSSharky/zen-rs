@@ -1,0 +1,47 @@
+{
+ "scenario": "migration_utils_arc_space_theme_visit_fallback_nested",
+ "port": "migration_utils_arc_space_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:168-219 (Q1964 -- arcSpaceTheme: P7 -- the visit fallback: a nested color node (0.2/0.4/0.6 -> 51/102/153)). Rust port migration/arc_readers.rs arc_space_theme (:364). Cell: migration_utils_arc_space_theme_visit_fallback_nested -- P7 -- the visit fallback: a nested color node (0.2/0.4/0.6 -> 51/102/153). Witness: tests/zen_migration_arc_space_theme_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "windowTheme": {
+     "background": {
+      "single": {
+       "_0": {
+        "style": {
+         "color": {
+          "_0": {
+           "wrapper": {
+            "red": 0.2,
+            "green": 0.4,
+            "blue": 0.6
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "colors": [
+    [
+     51.0,
+     102.0,
+     153.0
+    ]
+   ],
+   "intensity": null,
+   "noise": null,
+   "overlay": null
+  },
+  "legs": []
+ }
+}

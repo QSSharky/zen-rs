@@ -1,0 +1,18 @@
+{
+ "scenario": "migration_utils_color_brightness_full_channel_100",
+ "port": "migration_utils_color_brightness",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:221-223 (Q1966 -- colorBrightness: the brightest channel scaled to 0..=100 -- 255 -> 100). Rust port migration/arc_readers.rs color_brightness (:229). Cell: migration_utils_color_brightness_full_channel_100 -- the brightest channel scaled to 0..=100 -- 255 -> 100. Witness: tests/zen_migration_color_brightness_tests.rs.",
+ "facts": {},
+ "call": {
+  "rgb": [
+   255.0,
+   0.0,
+   0.0
+  ]
+ },
+ "expected": {
+  "result": 100,
+  "legs": []
+ }
+}

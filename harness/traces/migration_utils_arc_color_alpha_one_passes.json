@@ -1,0 +1,23 @@
+{
+ "scenario": "migration_utils_arc_color_alpha_one_passes",
+ "port": "migration_utils_arc_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:144-158 (Q1963 -- arcColor: the alpha 1 passes the <= 0 gate). Rust port migration/arc_readers.rs arc_color (:205). Cell: migration_utils_arc_color_alpha_one_passes -- the alpha 1 passes the <= 0 gate. Witness: tests/zen_migration_arc_color_tests.rs.",
+ "facts": {},
+ "call": {
+  "color": {
+   "red": 1.0,
+   "green": 0.5,
+   "blue": 0.0,
+   "alpha": 1.0
+  }
+ },
+ "expected": {
+  "result": [
+   255.0,
+   128.0,
+   0.0
+  ],
+  "legs": []
+ }
+}

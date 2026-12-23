@@ -1,0 +1,23 @@
+{
+ "scenario": "migration_utils_arc_color_quarter_steps",
+ "port": "migration_utils_arc_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:144-158 (Q1963 -- arcColor: the quarter-step channels -- 0.25 -> 64, 0.5 -> 128, 0.75 -> 191). Rust port migration/arc_readers.rs arc_color (:205). Cell: migration_utils_arc_color_quarter_steps -- the quarter-step channels -- 0.25 -> 64, 0.5 -> 128, 0.75 -> 191. Witness: tests/zen_migration_arc_color_tests.rs.",
+ "facts": {},
+ "call": {
+  "color": {
+   "red": 0.25,
+   "green": 0.5,
+   "blue": 0.75,
+   "alpha": 0.5
+  }
+ },
+ "expected": {
+  "result": [
+   64.0,
+   128.0,
+   191.0
+  ],
+  "legs": []
+ }
+}

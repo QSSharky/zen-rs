@@ -1,0 +1,18 @@
+{
+ "scenario": "migration_utils_color_brightness_sub_unit_zero",
+ "port": "migration_utils_color_brightness",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:221-223 (Q1966 -- colorBrightness: 0.4/255*100 + 0.5 = 0.657 -> 0). Rust port migration/arc_readers.rs color_brightness (:229). Cell: migration_utils_color_brightness_sub_unit_zero -- 0.4/255*100 + 0.5 = 0.657 -> 0. Witness: tests/zen_migration_color_brightness_tests.rs.",
+ "facts": {},
+ "call": {
+  "rgb": [
+   0.4,
+   0.0,
+   0.0
+  ]
+ },
+ "expected": {
+  "result": 0,
+  "legs": []
+ }
+}

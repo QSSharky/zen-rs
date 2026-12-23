@@ -1,0 +1,35 @@
+{
+ "scenario": "migration_utils_arc_space_theme_string_style_default",
+ "port": "migration_utils_arc_space_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:168-219 (Q1964 -- arcSpaceTheme: P2 -- a STRING style fails the typeof leg). Rust port migration/arc_readers.rs arc_space_theme (:364). Cell: migration_utils_arc_space_theme_string_style_default -- P2 -- a STRING style fails the typeof leg. Witness: tests/zen_migration_arc_space_theme_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "windowTheme": {
+     "background": {
+      "single": {
+       "_0": {
+        "style": {
+         "color": {
+          "_0": "not-object"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "colors": [],
+   "intensity": null,
+   "noise": null,
+   "overlay": null
+  },
+  "legs": []
+ }
+}

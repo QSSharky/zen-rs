@@ -1,0 +1,23 @@
+{
+ "scenario": "migration_utils_arc_color_half_rounds_up",
+ "port": "migration_utils_arc_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:144-158 (Q1963 -- arcColor: each channel clamps to [0,1], scales * 255, rounds -- 0.5 -> 128 (round(127.5), half up); the absent alpha does not null). Rust port migration/arc_readers.rs arc_color (:205). Cell: migration_utils_arc_color_half_rounds_up -- each channel clamps to [0,1], scales * 255, rounds -- 0.5 -> 128 (round(127.5), half up); the absent alpha does not null. Witness: tests/zen_migration_arc_color_tests.rs.",
+ "facts": {},
+ "call": {
+  "color": {
+   "red": 1.0,
+   "green": 0.5,
+   "blue": 0.0,
+   "alpha": null
+  }
+ },
+ "expected": {
+  "result": [
+   255.0,
+   128.0,
+   0.0
+  ],
+  "legs": []
+ }
+}

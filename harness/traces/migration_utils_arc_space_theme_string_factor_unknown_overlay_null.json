@@ -1,0 +1,55 @@
+{
+ "scenario": "migration_utils_arc_space_theme_string_factor_unknown_overlay_null",
+ "port": "migration_utils_arc_space_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:168-219 (Q1964 -- arcSpaceTheme: P10a/P10b -- a STRING intensityFactor does NOT fire; an unknown overlay -> null). Rust port migration/arc_readers.rs arc_space_theme (:364). Cell: migration_utils_arc_space_theme_string_factor_unknown_overlay_null -- P10a/P10b -- a STRING intensityFactor does NOT fire; an unknown overlay -> null. Witness: tests/zen_migration_arc_space_theme_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "windowTheme": {
+     "background": {
+      "single": {
+       "_0": {
+        "style": {
+         "color": {
+          "_0": {
+           "blendedSingleColor": {
+            "_0": {
+             "color": {
+              "red": 1,
+              "green": 1,
+              "blue": 1
+             },
+             "modifiers": {
+              "intensityFactor": "0.5",
+              "overlay": "unknown"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "colors": [
+    [
+     255.0,
+     255.0,
+     255.0
+    ]
+   ],
+   "intensity": null,
+   "noise": null,
+   "overlay": null
+  },
+  "legs": []
+ }
+}

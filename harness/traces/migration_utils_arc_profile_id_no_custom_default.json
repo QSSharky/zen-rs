@@ -1,0 +1,16 @@
+{
+ "scenario": "migration_utils_arc_profile_id_no_custom_default",
+ "port": "migration_utils_arc_profile_id",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:112-117 (Q1960 -- arcProfileId: the ?. chain without the custom map falls to the observed default). Rust port migration/arc_readers.rs arc_profile_id (:73). Cell: migration_utils_arc_profile_id_no_custom_default -- the ?. chain without the custom map falls to the observed default. Witness: tests/zen_migration_arc_profile_id_tests.rs.",
+ "facts": {},
+ "call": {
+  "marker": {
+   "custom": null
+  }
+ },
+ "expected": {
+  "result": "Default",
+  "legs": []
+ }
+}

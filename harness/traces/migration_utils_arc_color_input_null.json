@@ -1,0 +1,14 @@
+{
+ "scenario": "migration_utils_arc_color_input_null",
+ "port": "migration_utils_arc_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:144-158 (Q1963 -- arcColor: the !color guard -- the null input nulls the result). Rust port migration/arc_readers.rs arc_color (:205). Cell: migration_utils_arc_color_input_null -- the !color guard -- the null input nulls the result. Witness: tests/zen_migration_arc_color_tests.rs.",
+ "facts": {},
+ "call": {
+  "color": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

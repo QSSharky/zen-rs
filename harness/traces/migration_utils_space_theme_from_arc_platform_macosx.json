@@ -1,0 +1,43 @@
+{
+ "scenario": "migration_utils_space_theme_from_arc_platform_macosx",
+ "port": "migration_utils_space_theme_from_arc",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:230-255 (Q1967 -- spaceThemeFromArc: P18 -- the macosx platform leg: kMinSpaceOpacity 0.3 -> opacity 0.3 + 0.5*(0.8-0.3) = 0.55 (the HOST-EXTRACTED constant rides)). Rust port migration/arc_readers.rs space_theme_from_arc (:556). Cell: migration_utils_space_theme_from_arc_platform_macosx -- P18 -- the macosx platform leg: kMinSpaceOpacity 0.3 -> opacity 0.3 + 0.5*(0.8-0.3) = 0.55 (the HOST-EXTRACTED constant rides). Witness: tests/zen_migration_space_theme_from_arc_tests.rs.",
+ "facts": {},
+ "call": {
+  "colors": [
+   [
+    255.0,
+    0.0,
+    0.0
+   ]
+  ],
+  "intensity": 0.5,
+  "noise": null,
+  "overlay": "grain",
+  "min_space_opacity": 0.3
+ },
+ "expected": {
+  "result": {
+   "kind": "gradient",
+   "gradient_colors": [
+    {
+     "c": [
+      255.0,
+      0.0,
+      0.0
+     ],
+     "is_custom": false,
+     "algorithm": "",
+     "is_primary": true,
+     "lightness": 100.0,
+     "kind": "explicit-lightness"
+    }
+   ],
+   "opacity": 0.55,
+   "texture": 0.0,
+   "texture_type": "grain"
+  },
+  "legs": []
+ }
+}

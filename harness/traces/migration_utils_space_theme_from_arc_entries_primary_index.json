@@ -1,0 +1,60 @@
+{
+ "scenario": "migration_utils_space_theme_from_arc_entries_primary_index",
+ "port": "migration_utils_space_theme_from_arc",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:230-255 (Q1967 -- spaceThemeFromArc: P12b -- the entry shape: c rides raw, isCustom false, algorithm empty, isPrimary ONLY index 0, the SHARED lightness (100 from colors[0]), kind explicit-lightness). Rust port migration/arc_readers.rs space_theme_from_arc (:556). Cell: migration_utils_space_theme_from_arc_entries_primary_index -- P12b -- the entry shape: c rides raw, isCustom false, algorithm empty, isPrimary ONLY index 0, the SHARED lightness (100 from colors[0]), kind explicit-lightness. Witness: tests/zen_migration_space_theme_from_arc_tests.rs.",
+ "facts": {},
+ "call": {
+  "colors": [
+   [
+    255.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    255.0,
+    0.0
+   ]
+  ],
+  "intensity": null,
+  "noise": null,
+  "overlay": "grain",
+  "min_space_opacity": 0.25
+ },
+ "expected": {
+  "result": {
+   "kind": "gradient",
+   "gradient_colors": [
+    {
+     "c": [
+      255.0,
+      0.0,
+      0.0
+     ],
+     "is_custom": false,
+     "algorithm": "",
+     "is_primary": true,
+     "lightness": 100.0,
+     "kind": "explicit-lightness"
+    },
+    {
+     "c": [
+      0.0,
+      255.0,
+      0.0
+     ],
+     "is_custom": false,
+     "algorithm": "",
+     "is_primary": false,
+     "lightness": 100.0,
+     "kind": "explicit-lightness"
+    }
+   ],
+   "opacity": 0.5,
+   "texture": 0.0,
+   "texture_type": "grain"
+  },
+  "legs": []
+ }
+}

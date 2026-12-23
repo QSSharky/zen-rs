@@ -1,0 +1,43 @@
+{
+ "scenario": "migration_utils_clamp_noise_underflow_to_zero",
+ "port": "migration_utils_clamp",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:231 (Q1968 -- clamp: the clamp arrow on the UNDERFLOW direction -- noise -3 clamps to 0 -> round(0)/16 = 0 -> min(15/16, 0) = 0 (HAND-DERIVED from the VERBATIM formula JS :231)). Rust port migration/arc_readers.rs space_theme_from_arc (:556). Cell: migration_utils_clamp_noise_underflow_to_zero -- the clamp arrow on the UNDERFLOW direction -- noise -3 clamps to 0 -> round(0)/16 = 0 -> min(15/16, 0) = 0 (HAND-DERIVED from the VERBATIM formula JS :231). Witness: tests/zen_migration_space_theme_from_arc_tests.rs.",
+ "facts": {},
+ "call": {
+  "colors": [
+   [
+    255.0,
+    0.0,
+    0.0
+   ]
+  ],
+  "min_space_opacity": 0.25,
+  "intensity": null,
+  "noise": -3.0,
+  "overlay": "grain"
+ },
+ "expected": {
+  "result": {
+   "kind": "gradient",
+   "gradient_colors": [
+    {
+     "c": [
+      255.0,
+      0.0,
+      0.0
+     ],
+     "is_custom": false,
+     "algorithm": "",
+     "is_primary": true,
+     "lightness": 100.0,
+     "kind": "explicit-lightness"
+    }
+   ],
+   "opacity": 0.5,
+   "texture": 0.0,
+   "texture_type": "grain"
+  },
+  "legs": []
+ }
+}

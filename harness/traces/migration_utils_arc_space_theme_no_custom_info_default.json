@@ -1,0 +1,19 @@
+{
+ "scenario": "migration_utils_arc_space_theme_no_custom_info_default",
+ "port": "migration_utils_arc_space_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:168-219 (Q1964 -- arcSpaceTheme: P1 -- the chain breaks at hop 1 (no customInfo) -> the default). Rust port migration/arc_readers.rs arc_space_theme (:364). Cell: migration_utils_arc_space_theme_no_custom_info_default -- P1 -- the chain breaks at hop 1 (no customInfo) -> the default. Witness: tests/zen_migration_arc_space_theme_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {}
+ },
+ "expected": {
+  "result": {
+   "colors": [],
+   "intensity": null,
+   "noise": null,
+   "overlay": null
+  },
+  "legs": []
+ }
+}

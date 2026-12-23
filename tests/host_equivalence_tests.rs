@@ -860,11 +860,25 @@ fn recorded_traces_all_match() {
     // ports (the 7-bool / 11-field result mirrors). THE FAMILY
     // FINALE (19/19: 15 wired + 4 deferred stubs WITH RECORD).
     // Every scenario MATCHES the pinned observable.
+    // INTEGRATION-158: the arc-readers cluster slice 1 x73 oracle
+    // legs — the ZenMigrationUtils.sys.mjs arc-readers octet
+    // (arcProfileId + arcSpaceTitle + arcSpaceIcon + arcColor +
+    // arcSpaceTheme + colorBrightness + spaceThemeFromArc + clamp) —
+    // the ZERO-LEG pure data-mapping cluster (no DOM, no FFI, no
+    // host state): the collapsed _0-slot marker carrier, the
+    // trimmed-title-first ladder with the VERBATIM default-space id,
+    // the emoji_v2-first icon ladder with the RangeError catch, the
+    // clamp-255-round color map with the alpha null leg, the
+    // 8-hop theme tree with the depth cap 32 + the seen-Set dedup +
+    // the cap 3, the shared-lightness theme mapper with the
+    // HARDCODED 0.5 null leg + the 15/16 texture cap and the INLINE
+    // clamp arrow (the overflow bin-sourced + the underflow
+    // hand-derived). Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3413,
-        "the recorded slice covers three thousand four hundred thirteen scenarios"
+        3486,
+        "the recorded slice covers three thousand four hundred eighty-six scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -887,7 +901,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3413; divergence 0; unsupported 0; total 3413"),
+        report.contains("summary: match 3486; divergence 0; unsupported 0; total 3486"),
         "the summary counts: {report}"
     );
     for spec in &specs {

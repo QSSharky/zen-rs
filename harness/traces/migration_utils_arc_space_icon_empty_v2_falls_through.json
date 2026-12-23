@@ -1,0 +1,21 @@
+{
+ "scenario": "migration_utils_arc_space_icon_empty_v2_falls_through",
+ "port": "migration_utils_arc_space_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:126-137 (Q1962 -- arcSpaceIcon: the empty emoji_v2 passes the typeof check but fails truthiness -- the integer branch runs). Rust port migration/arc_readers.rs arc_space_icon (:155). Cell: migration_utils_arc_space_icon_empty_v2_falls_through -- the empty emoji_v2 passes the typeof check but fails truthiness -- the integer branch runs. Witness: tests/zen_migration_arc_space_icon_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "iconType": {
+     "emoji_v2": "",
+     "emoji": 128512
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": "\ud83d\ude00",
+  "legs": []
+ }
+}

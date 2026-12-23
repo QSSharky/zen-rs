@@ -1,0 +1,21 @@
+{
+ "scenario": "migration_utils_arc_space_icon_v2_non_empty_wins",
+ "port": "migration_utils_arc_space_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:126-137 (Q1962 -- arcSpaceIcon: a non-empty emoji_v2 string is returned verbatim -- the integer branch is never reached). Rust port migration/arc_readers.rs arc_space_icon (:155). Cell: migration_utils_arc_space_icon_v2_non_empty_wins -- a non-empty emoji_v2 string is returned verbatim -- the integer branch is never reached. Witness: tests/zen_migration_arc_space_icon_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "iconType": {
+     "emoji_v2": "v2-emoji",
+     "emoji": 128512
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": "v2-emoji",
+  "legs": []
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "scenario": "migration_utils_space_theme_from_arc_texture_type_known_overlay",
+ "port": "migration_utils_space_theme_from_arc",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:230-255 (Q1967 -- spaceThemeFromArc: P15 -- a known key (tweed) -> itself (the identity map)). Rust port migration/arc_readers.rs space_theme_from_arc (:556). Cell: migration_utils_space_theme_from_arc_texture_type_known_overlay -- P15 -- a known key (tweed) -> itself (the identity map). Witness: tests/zen_migration_space_theme_from_arc_tests.rs.",
+ "facts": {},
+ "call": {
+  "colors": [
+   [
+    1.0,
+    2.0,
+    3.0
+   ]
+  ],
+  "intensity": null,
+  "noise": null,
+  "overlay": "tweed",
+  "min_space_opacity": 0.25
+ },
+ "expected": {
+  "result": {
+   "kind": "gradient",
+   "gradient_colors": [
+    {
+     "c": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "is_custom": false,
+     "algorithm": "",
+     "is_primary": true,
+     "lightness": 1.0,
+     "kind": "explicit-lightness"
+    }
+   ],
+   "opacity": 0.5,
+   "texture": 0.0,
+   "texture_type": "tweed"
+  },
+  "legs": []
+ }
+}

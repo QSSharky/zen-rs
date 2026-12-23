@@ -1,0 +1,47 @@
+{
+ "scenario": "migration_utils_arc_space_theme_array_style_walks",
+ "port": "migration_utils_arc_space_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:168-219 (Q1964 -- arcSpaceTheme: P11 -- an ARRAY style PASSES (typeof [] === object) and the visit walks the elements). Rust port migration/arc_readers.rs arc_space_theme (:364). Cell: migration_utils_arc_space_theme_array_style_walks -- P11 -- an ARRAY style PASSES (typeof [] === object) and the visit walks the elements. Witness: tests/zen_migration_arc_space_theme_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "windowTheme": {
+     "background": {
+      "single": {
+       "_0": {
+        "style": {
+         "color": {
+          "_0": [
+           {
+            "red": 1,
+            "green": 1,
+            "blue": 1
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "colors": [
+    [
+     255.0,
+     255.0,
+     255.0
+    ]
+   ],
+   "intensity": null,
+   "noise": null,
+   "overlay": null
+  },
+  "legs": []
+ }
+}

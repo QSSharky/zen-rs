@@ -1,0 +1,18 @@
+{
+ "scenario": "migration_utils_color_brightness_small_triple",
+ "port": "migration_utils_color_brightness",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:221-223 (Q1966 -- colorBrightness: the small triple -- 3/255*100 + 0.5 = 1.67 -> 1 (the totality case)). Rust port migration/arc_readers.rs color_brightness (:229). Cell: migration_utils_color_brightness_small_triple -- the small triple -- 3/255*100 + 0.5 = 1.67 -> 1 (the totality case). Witness: tests/zen_migration_color_brightness_tests.rs.",
+ "facts": {},
+ "call": {
+  "rgb": [
+   1.0,
+   2.0,
+   3.0
+  ]
+ },
+ "expected": {
+  "result": 1,
+  "legs": []
+ }
+}

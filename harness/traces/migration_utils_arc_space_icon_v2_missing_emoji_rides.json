@@ -1,0 +1,21 @@
+{
+ "scenario": "migration_utils_arc_space_icon_v2_missing_emoji_rides",
+ "port": "migration_utils_arc_space_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:126-137 (Q1962 -- arcSpaceIcon: the missing emoji_v2 falls to the integer branch). Rust port migration/arc_readers.rs arc_space_icon (:155). Cell: migration_utils_arc_space_icon_v2_missing_emoji_rides -- the missing emoji_v2 falls to the integer branch. Witness: tests/zen_migration_arc_space_icon_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "iconType": {
+     "emoji_v2": null,
+     "emoji": 128512
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": "\ud83d\ude00",
+  "legs": []
+ }
+}

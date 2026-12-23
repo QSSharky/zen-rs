@@ -1,0 +1,39 @@
+{
+ "scenario": "migration_utils_arc_space_theme_in_presence_typeof_split",
+ "port": "migration_utils_arc_space_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:168-219 (Q1964 -- arcSpaceTheme: P9 -- the push/typeof SPLIT: {red: abc} -- the in PRESENCE pushes but the later typeof filter nulls it). Rust port migration/arc_readers.rs arc_space_theme (:364). Cell: migration_utils_arc_space_theme_in_presence_typeof_split -- P9 -- the push/typeof SPLIT: {red: abc} -- the in PRESENCE pushes but the later typeof filter nulls it. Witness: tests/zen_migration_arc_space_theme_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "windowTheme": {
+     "background": {
+      "single": {
+       "_0": {
+        "style": {
+         "color": {
+          "_0": {
+           "red": "abc",
+           "green": 0.5,
+           "blue": 0.5
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "colors": [],
+   "intensity": null,
+   "noise": null,
+   "overlay": null
+  },
+  "legs": []
+ }
+}

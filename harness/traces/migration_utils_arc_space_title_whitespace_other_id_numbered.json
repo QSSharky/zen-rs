@@ -1,0 +1,18 @@
+{
+ "scenario": "migration_utils_arc_space_title_whitespace_other_id_numbered",
+ "port": "migration_utils_arc_space_title",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:119-124 (Q1961 -- arcSpaceTitle: the whitespace title with a non-default id -- the numbered branch). Rust port migration/arc_readers.rs arc_space_title (:103). Cell: migration_utils_arc_space_title_whitespace_other_id_numbered -- the whitespace title with a non-default id -- the numbered branch. Witness: tests/zen_migration_arc_space_title_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "title": " ",
+   "id": "other"
+  },
+  "index": 3
+ },
+ "expected": {
+  "result": "Space 4",
+  "legs": []
+ }
+}

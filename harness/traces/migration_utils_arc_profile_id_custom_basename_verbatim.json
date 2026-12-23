@@ -1,0 +1,20 @@
+{
+ "scenario": "migration_utils_arc_profile_id_custom_basename_verbatim",
+ "port": "migration_utils_arc_profile_id",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:112-117 (Q1960 -- arcProfileId: a non-empty directory basename is returned verbatim (the JS 3-level marker shape; the carrier collapses the _0 slot)). Rust port migration/arc_readers.rs arc_profile_id (:73). Cell: migration_utils_arc_profile_id_custom_basename_verbatim -- a non-empty directory basename is returned verbatim (the JS 3-level marker shape; the carrier collapses the _0 slot). Witness: tests/zen_migration_arc_profile_id_tests.rs.",
+ "facts": {},
+ "call": {
+  "marker": {
+   "custom": {
+    "_0": {
+     "directoryBasename": "profile-x"
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": "profile-x",
+  "legs": []
+ }
+}

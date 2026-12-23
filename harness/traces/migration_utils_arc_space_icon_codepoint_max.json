@@ -1,0 +1,21 @@
+{
+ "scenario": "migration_utils_arc_space_icon_codepoint_max",
+ "port": "migration_utils_arc_space_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:126-137 (Q1962 -- arcSpaceIcon: code point 0x10FFFF decodes (the RangeError upper boundary)). Rust port migration/arc_readers.rs arc_space_icon (:155). Cell: migration_utils_arc_space_icon_codepoint_max -- code point 0x10FFFF decodes (the RangeError upper boundary). Witness: tests/zen_migration_arc_space_icon_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "iconType": {
+     "emoji_v2": null,
+     "emoji": 1114111
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": "\udbff\udfff",
+  "legs": []
+ }
+}

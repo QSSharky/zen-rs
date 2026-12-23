@@ -1,0 +1,18 @@
+{
+ "scenario": "migration_utils_arc_space_icon_missing_icon_type",
+ "port": "migration_utils_arc_space_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:126-137 (Q1962 -- arcSpaceIcon: the ?. chain without the iconType -- undefined (observationally identical)). Rust port migration/arc_readers.rs arc_space_icon (:155). Cell: migration_utils_arc_space_icon_missing_icon_type -- the ?. chain without the iconType -- undefined (observationally identical). Witness: tests/zen_migration_arc_space_icon_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "iconType": null
+   }
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

@@ -22,6 +22,7 @@ mod glance;
 mod library;
 mod library_sections;
 mod media_controller;
+mod migration_utils;
 mod parent_ops;
 mod pinned_tab_manager;
 mod routing;
@@ -270,6 +271,12 @@ pub(super) use media_controller::{
     wire_media_controller_card_for_browser, wire_media_controller_format_seconds_to_time,
     wire_media_controller_front_card, wire_media_controller_has_visible_cards,
     wire_media_controller_ordered_cards, wire_media_controller_sharing_card_for_browser,
+};
+pub(super) use migration_utils::{
+    wire_migration_utils_arc_color, wire_migration_utils_arc_profile_id,
+    wire_migration_utils_arc_space_icon, wire_migration_utils_arc_space_theme,
+    wire_migration_utils_arc_space_title, wire_migration_utils_clamp,
+    wire_migration_utils_color_brightness, wire_migration_utils_space_theme_from_arc,
 };
 pub(super) use parent_ops::{
     wire_parent_ops_did_destroy, wire_parent_ops_observe, wire_parent_ops_set_zap_bar_visible,

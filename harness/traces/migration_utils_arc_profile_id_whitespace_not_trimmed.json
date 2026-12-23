@@ -1,0 +1,20 @@
+{
+ "scenario": "migration_utils_arc_profile_id_whitespace_not_trimmed",
+ "port": "migration_utils_arc_profile_id",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:112-117 (Q1960 -- arcProfileId: this position truthiness-checks only -- NO trim (contrast arcSpaceTitle)). Rust port migration/arc_readers.rs arc_profile_id (:73). Cell: migration_utils_arc_profile_id_whitespace_not_trimmed -- this position truthiness-checks only -- NO trim (contrast arcSpaceTitle). Witness: tests/zen_migration_arc_profile_id_tests.rs.",
+ "facts": {},
+ "call": {
+  "marker": {
+   "custom": {
+    "_0": {
+     "directoryBasename": " profile "
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": " profile ",
+  "legs": []
+ }
+}

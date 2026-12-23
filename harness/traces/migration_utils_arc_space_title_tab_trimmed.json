@@ -1,0 +1,18 @@
+{
+ "scenario": "migration_utils_arc_space_title_tab_trimmed",
+ "port": "migration_utils_arc_space_title",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:119-124 (Q1961 -- arcSpaceTitle: the trim eats the tab (the JS trim domain)). Rust port migration/arc_readers.rs arc_space_title (:103). Cell: migration_utils_arc_space_title_tab_trimmed -- the trim eats the tab (the JS trim domain). Witness: tests/zen_migration_arc_space_title_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "title": "Tabbed\t",
+   "id": "y"
+  },
+  "index": 41
+ },
+ "expected": {
+  "result": "Tabbed",
+  "legs": []
+ }
+}

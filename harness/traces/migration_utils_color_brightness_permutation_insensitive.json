@@ -1,0 +1,18 @@
+{
+ "scenario": "migration_utils_color_brightness_permutation_insensitive",
+ "port": "migration_utils_color_brightness",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:221-223 (Q1966 -- colorBrightness: Math.max is order-insensitive -- the permutation yields the same brightness). Rust port migration/arc_readers.rs color_brightness (:229). Cell: migration_utils_color_brightness_permutation_insensitive -- Math.max is order-insensitive -- the permutation yields the same brightness. Witness: tests/zen_migration_color_brightness_tests.rs.",
+ "facts": {},
+ "call": {
+  "rgb": [
+   200.0,
+   5.0,
+   100.0
+  ]
+ },
+ "expected": {
+  "result": 78,
+  "legs": []
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "scenario": "migration_utils_arc_space_title_empty_default_id_personal",
+ "port": "migration_utils_arc_space_title",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:119-124 (Q1961 -- arcSpaceTitle: the empty title is falsy after the trim -- the id branch). Rust port migration/arc_readers.rs arc_space_title (:103). Cell: migration_utils_arc_space_title_empty_default_id_personal -- the empty title is falsy after the trim -- the id branch. Witness: tests/zen_migration_arc_space_title_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "title": "",
+   "id": "thebrowser.company.defaultPersonalSpaceID"
+  },
+  "index": 3
+ },
+ "expected": {
+  "result": "Personal",
+  "legs": []
+ }
+}

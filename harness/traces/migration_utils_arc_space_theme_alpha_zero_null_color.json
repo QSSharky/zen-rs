@@ -1,0 +1,54 @@
+{
+ "scenario": "migration_utils_arc_space_theme_alpha_zero_null_color",
+ "port": "migration_utils_arc_space_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:168-219 (Q1964 -- arcSpaceTheme: P17 -- the alpha leg: alpha 0 -> the arc_color null -> no color; alpha 1 -> the color rides). Rust port migration/arc_readers.rs arc_space_theme (:364). Cell: migration_utils_arc_space_theme_alpha_zero_null_color -- P17 -- the alpha leg: alpha 0 -> the arc_color null -> no color; alpha 1 -> the color rides. Witness: tests/zen_migration_arc_space_theme_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "windowTheme": {
+     "background": {
+      "single": {
+       "_0": {
+        "style": {
+         "color": {
+          "_0": {
+           "a": {
+            "red": 1,
+            "green": 0,
+            "blue": 0,
+            "alpha": 0
+           },
+           "b": {
+            "red": 0,
+            "green": 0,
+            "blue": 1,
+            "alpha": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "colors": [
+    [
+     0.0,
+     0.0,
+     255.0
+    ]
+   ],
+   "intensity": null,
+   "noise": null,
+   "overlay": null
+  },
+  "legs": []
+ }
+}

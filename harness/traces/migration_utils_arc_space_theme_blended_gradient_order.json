@@ -1,0 +1,66 @@
+{
+ "scenario": "migration_utils_arc_space_theme_blended_gradient_order",
+ "port": "migration_utils_arc_space_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:168-219 (Q1964 -- arcSpaceTheme: P4 -- the blendedGradient leg: baseColors THEN overlayColors (the order); the empty modifiers -> the null legs). Rust port migration/arc_readers.rs arc_space_theme (:364). Cell: migration_utils_arc_space_theme_blended_gradient_order -- P4 -- the blendedGradient leg: baseColors THEN overlayColors (the order); the empty modifiers -> the null legs. Witness: tests/zen_migration_arc_space_theme_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "windowTheme": {
+     "background": {
+      "single": {
+       "_0": {
+        "style": {
+         "color": {
+          "_0": {
+           "blendedGradient": {
+            "_0": {
+             "baseColors": [
+              {
+               "red": 1,
+               "green": 0,
+               "blue": 0
+              }
+             ],
+             "overlayColors": [
+              {
+               "red": 0,
+               "green": 1,
+               "blue": 0
+              }
+             ],
+             "modifiers": {}
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "colors": [
+    [
+     255.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     255.0,
+     0.0
+    ]
+   ],
+   "intensity": null,
+   "noise": null,
+   "overlay": null
+  },
+  "legs": []
+ }
+}

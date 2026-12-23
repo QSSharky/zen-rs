@@ -1,0 +1,19 @@
+{
+ "scenario": "migration_utils_arc_color_missing_red_null",
+ "port": "migration_utils_arc_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:144-158 (Q1963 -- arcColor: the channels.every typeof gate -- a missing red nulls the result). Rust port migration/arc_readers.rs arc_color (:205). Cell: migration_utils_arc_color_missing_red_null -- the channels.every typeof gate -- a missing red nulls the result. Witness: tests/zen_migration_arc_color_tests.rs.",
+ "facts": {},
+ "call": {
+  "color": {
+   "red": null,
+   "green": 0.5,
+   "blue": 0.5,
+   "alpha": null
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

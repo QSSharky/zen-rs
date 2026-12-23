@@ -1,0 +1,21 @@
+{
+ "scenario": "migration_utils_arc_space_icon_inert_payload_verbatim",
+ "port": "migration_utils_arc_space_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:126-137 (Q1962 -- arcSpaceIcon: the inert emoji_v2 rides as plain data -- returned verbatim). Rust port migration/arc_readers.rs arc_space_icon (:155). Cell: migration_utils_arc_space_icon_inert_payload_verbatim -- the inert emoji_v2 rides as plain data -- returned verbatim. Witness: tests/zen_migration_arc_space_icon_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "iconType": {
+     "emoji_v2": "<script>alert(1)</script>",
+     "emoji": null
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": "<script>alert(1)</script>",
+  "legs": []
+ }
+}

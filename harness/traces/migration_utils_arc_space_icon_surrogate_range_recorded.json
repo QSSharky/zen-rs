@@ -1,0 +1,21 @@
+{
+ "scenario": "migration_utils_arc_space_icon_surrogate_range_recorded",
+ "port": "migration_utils_arc_space_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:126-137 (Q1962 -- arcSpaceIcon: the lone-surrogate code point -- the RECORDED representation limit (the Rust String cannot hold it)). Rust port migration/arc_readers.rs arc_space_icon (:155). Cell: migration_utils_arc_space_icon_surrogate_range_recorded -- the lone-surrogate code point -- the RECORDED representation limit (the Rust String cannot hold it). Witness: tests/zen_migration_arc_space_icon_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "iconType": {
+     "emoji_v2": null,
+     "emoji": 55296
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

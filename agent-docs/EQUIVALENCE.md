@@ -8132,6 +8132,61 @@ TabPinned-break НЕ воспроизведён (порт); l10n-резолв
 Слайс подведён — ДЕВЯТЬ портов в ячейках;
 ZenPinnedTabManager — семья ЗАКРЫТА: 19/19 (ПЯТНАДЦАТЬ
 wired + ЧЕТЫРЕ записанных стаба).
+## Срез 131 (INTEGRATION-158): ZenMigrationUtils.sys.mjs,
+слайс 1 «arc-readers кластер» (ВОСЕМЬ портов —
+arcProfileId Q1960 / arcSpaceTitle Q1961 / arcSpaceIcon
+Q1962 / arcColor Q1963 / arcSpaceTheme Q1964 /
+colorBrightness Q1966 / spaceThemeFromArc Q1967 / clamp
+Q1968 — ядро arc_readers.rs; JS :112-117, :119-124,
+:126-137, :144-158, :168-219, :221-223, :230-255, :231;
+73 ячейки трасс). В семье 16 DONE-строк — слайс 1 из 2
+(слайс 2 — b159: pairs Q1958 / normalizeUrl Q1959 /
+childrenOf Q1971 / convert Q1972 / filterArcPlan Q1973 /
+ofProfile Q1974 / bookmarkChildrenToItems Q1979 /
+flattenTabs Q1981 — семья закроется 16/16). Witness-бины
+ЕСТЬ (СЕМЬ бинов — zen_migration_arc_* x5 +
+color_brightness + space_theme_from_arc; оракул-таблицы;
+пробы P1-P19 записаны в doc-комментариях arc_readers.rs).
+
+Кодировки слайса 1: ВСЕ ВОСЕМЬ портов ЧИСТО ДАТОВЫЕ —
+ZERO LEGS (вход = plain data на injected carrier; ни DOM,
+ни FFI, ни host-state). Энкодеры зеркалят RUST-структуры
+snake_case (прецедент b157 event_result_json /
+edit_result_json): ArcThemeResult {colors, intensity,
+noise, overlay} (ключи совпадают в JS и Rust);
+ArcSpaceTheme {kind, gradient_colors, opacity, texture,
+texture_type} (JS type/gradientColors/textureType); entry
+{c, is_custom, algorithm, is_primary, lightness, kind};
+u8-яркость — INT, [f64;3]-каналы — FLOAT (255.0 не 255).
+Carrier arcProfileId несёт JS 3-уровневую форму
+(custom._0.directoryBasename; Rust-carrier сворачивает _0
+slot — observationally-identical позиция);
+min_space_opacity — HOST-EXTRACTED константа
+(kMinSpaceOpacity :43 — macosx 0.3 / иначе 0.25).
+Квирки (записаны, НЕ починены): colorBrightness
+NaN-дивергенция (Rust f64::max игнорирует NaN -> 0; JS
+Math.max пропагирует -> NaN) — ИСКЛЮЧЕНА из пина;
+visit-fallback BTreeMap-порядок Rust vs JS insertion —
+ячейки его избегают; lone-surrogate code points —
+representation limit (Rust String не может нести);
+±Inf/NaN/usize::MAX кейсы — только в пин-таблицах
+(не JSON-представимы). clamp Q1968 — INLINE-стрелка
+внутри spaceThemeFromArc (JS :231): overflow-ячейки
+биновые (P15: intensity 2.0 -> 0.8, noise 5 -> 0.9375),
+underflow-ячейки HAND-DERIVED из VERBATIM-формулы
+(intensity -1 -> 0.25, noise -3 -> 0). ДИВЕРГЕНЦИЙ
+поведения слайса 1 — НЕТ.
+
+Двойной пин генератора: python-реплика JS-семантики
+против НЕЗАВИСИМОЙ бин-таблицы (1132 пин-проверки: 8
+портовых пинов + доменная сетка яркости 256x4 = 1024
+против точно-рационального оракула бина (40v + 51) /
+102) — все пины ok; emitted-ячейки кросс-чекают реплику
+против bin-sourced ожиданий.
+
+Слайс подведён — ВОСЕМЬ портов arc-readers в ячейках;
+ZenMigrationUtils — слайс 1 из 2 (слайс 2 — b159;
+семья закроется на 16/16).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9458,6 +9513,79 @@ wired + ЧЕТЫРЕ записанных стаба).
 | media_preview_relative_date_day_small | media_preview_relative_date | hand-fixture | match |
 | media_preview_relative_date_ties_up_threshold | media_preview_relative_date | hand-fixture | match |
 | media_preview_relative_date_day_edge | media_preview_relative_date | hand-fixture | match |
+| migration_utils_arc_color_alpha_negative_null | migration_utils_arc_color | hand-fixture | match |
+| migration_utils_arc_color_alpha_one_passes | migration_utils_arc_color | hand-fixture | match |
+| migration_utils_arc_color_alpha_zero_null | migration_utils_arc_color | hand-fixture | match |
+| migration_utils_arc_color_half_rounds_up | migration_utils_arc_color | hand-fixture | match |
+| migration_utils_arc_color_input_null | migration_utils_arc_color | hand-fixture | match |
+| migration_utils_arc_color_missing_blue_null | migration_utils_arc_color | hand-fixture | match |
+| migration_utils_arc_color_missing_red_null | migration_utils_arc_color | hand-fixture | match |
+| migration_utils_arc_color_quarter_steps | migration_utils_arc_color | hand-fixture | match |
+| migration_utils_arc_profile_id_custom_basename_verbatim | migration_utils_arc_profile_id | hand-fixture | match |
+| migration_utils_arc_profile_id_empty_basename_default | migration_utils_arc_profile_id | hand-fixture | match |
+| migration_utils_arc_profile_id_empty_slot_default | migration_utils_arc_profile_id | hand-fixture | match |
+| migration_utils_arc_profile_id_inert_payload_verbatim | migration_utils_arc_profile_id | hand-fixture | match |
+| migration_utils_arc_profile_id_no_custom_default | migration_utils_arc_profile_id | hand-fixture | match |
+| migration_utils_arc_profile_id_null_basename_default | migration_utils_arc_profile_id | hand-fixture | match |
+| migration_utils_arc_profile_id_whitespace_not_trimmed | migration_utils_arc_profile_id | hand-fixture | match |
+| migration_utils_arc_space_icon_codepoint_max | migration_utils_arc_space_icon | hand-fixture | match |
+| migration_utils_arc_space_icon_codepoint_negative_range_error | migration_utils_arc_space_icon | hand-fixture | match |
+| migration_utils_arc_space_icon_codepoint_overflow_range_error | migration_utils_arc_space_icon | hand-fixture | match |
+| migration_utils_arc_space_icon_codepoint_zero | migration_utils_arc_space_icon | hand-fixture | match |
+| migration_utils_arc_space_icon_empty_v2_falls_through | migration_utils_arc_space_icon | hand-fixture | match |
+| migration_utils_arc_space_icon_inert_payload_verbatim | migration_utils_arc_space_icon | hand-fixture | match |
+| migration_utils_arc_space_icon_missing_custom_info | migration_utils_arc_space_icon | hand-fixture | match |
+| migration_utils_arc_space_icon_missing_icon_type | migration_utils_arc_space_icon | hand-fixture | match |
+| migration_utils_arc_space_icon_surrogate_range_recorded | migration_utils_arc_space_icon | hand-fixture | match |
+| migration_utils_arc_space_icon_v2_missing_emoji_rides | migration_utils_arc_space_icon | hand-fixture | match |
+| migration_utils_arc_space_icon_v2_non_empty_wins | migration_utils_arc_space_icon | hand-fixture | match |
+| migration_utils_arc_space_theme_alpha_zero_null_color | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_array_style_walks | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_blended_gradient_order | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_blended_single_leg_full | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_cap_three_first | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_dedup_identical_nodes | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_depth_cap_32_found | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_depth_cap_33_missed | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_in_presence_typeof_split | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_mid_hop_break_default | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_no_custom_info_default | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_null_style_default | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_sand_overlay_in_map | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_string_factor_unknown_overlay_null | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_string_style_default | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_theme_visit_fallback_nested | migration_utils_arc_space_theme | hand-fixture | match |
+| migration_utils_arc_space_title_empty_default_id_personal | migration_utils_arc_space_title | hand-fixture | match |
+| migration_utils_arc_space_title_inert_payload_verbatim | migration_utils_arc_space_title | hand-fixture | match |
+| migration_utils_arc_space_title_missing_default_id_personal | migration_utils_arc_space_title | hand-fixture | match |
+| migration_utils_arc_space_title_missing_other_id_numbered | migration_utils_arc_space_title | hand-fixture | match |
+| migration_utils_arc_space_title_near_miss_id_numbered | migration_utils_arc_space_title | hand-fixture | match |
+| migration_utils_arc_space_title_tab_trimmed | migration_utils_arc_space_title | hand-fixture | match |
+| migration_utils_arc_space_title_trimmed_wins | migration_utils_arc_space_title | hand-fixture | match |
+| migration_utils_arc_space_title_whitespace_default_id_personal | migration_utils_arc_space_title | hand-fixture | match |
+| migration_utils_arc_space_title_whitespace_other_id_numbered | migration_utils_arc_space_title | hand-fixture | match |
+| migration_utils_clamp_intensity_overflow_to_cap | migration_utils_clamp | hand-fixture | match |
+| migration_utils_clamp_intensity_underflow_to_floor | migration_utils_clamp | hand-fixture | match |
+| migration_utils_clamp_noise_overflow_to_cap | migration_utils_clamp | hand-fixture | match |
+| migration_utils_clamp_noise_underflow_to_zero | migration_utils_clamp | hand-fixture | match |
+| migration_utils_color_brightness_full_channel_100 | migration_utils_color_brightness | hand-fixture | match |
+| migration_utils_color_brightness_mixed_78 | migration_utils_color_brightness | hand-fixture | match |
+| migration_utils_color_brightness_nineties_35 | migration_utils_color_brightness | hand-fixture | match |
+| migration_utils_color_brightness_one_step_down | migration_utils_color_brightness | hand-fixture | match |
+| migration_utils_color_brightness_permutation_insensitive | migration_utils_color_brightness | hand-fixture | match |
+| migration_utils_color_brightness_small_triple | migration_utils_color_brightness | hand-fixture | match |
+| migration_utils_color_brightness_sub_unit_zero | migration_utils_color_brightness | hand-fixture | match |
+| migration_utils_color_brightness_two_fifty_four_100 | migration_utils_color_brightness | hand-fixture | match |
+| migration_utils_color_brightness_zero_all_black | migration_utils_color_brightness | hand-fixture | match |
+| migration_utils_space_theme_from_arc_basic_shape_full | migration_utils_space_theme_from_arc | hand-fixture | match |
+| migration_utils_space_theme_from_arc_empty_colors_fold | migration_utils_space_theme_from_arc | hand-fixture | match |
+| migration_utils_space_theme_from_arc_entries_primary_index | migration_utils_space_theme_from_arc | hand-fixture | match |
+| migration_utils_space_theme_from_arc_null_legs_hardcoded | migration_utils_space_theme_from_arc | hand-fixture | match |
+| migration_utils_space_theme_from_arc_platform_macosx | migration_utils_space_theme_from_arc | hand-fixture | match |
+| migration_utils_space_theme_from_arc_shared_lightness_first_color | migration_utils_space_theme_from_arc | hand-fixture | match |
+| migration_utils_space_theme_from_arc_texture_type_known_overlay | migration_utils_space_theme_from_arc | hand-fixture | match |
+| migration_utils_space_theme_from_arc_texture_type_null_overlay | migration_utils_space_theme_from_arc | hand-fixture | match |
+| migration_utils_space_theme_from_arc_texture_type_unknown_overlay | migration_utils_space_theme_from_arc | hand-fixture | match |
 | parent_ops_did_destroy_handle_varies | parent_ops_did_destroy | hand-fixture | match |
 | parent_ops_did_destroy_typical | parent_ops_did_destroy | hand-fixture | match |
 | parent_ops_observe_disable_picker | parent_ops_observe | hand-fixture | match |
@@ -11548,4 +11676,4 @@ wired + ЧЕТЫРЕ записанных стаба).
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3413; divergence 0; unsupported 0; total 3413
+summary: match 3486; divergence 0; unsupported 0; total 3486

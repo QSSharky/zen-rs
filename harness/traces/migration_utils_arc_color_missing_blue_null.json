@@ -1,0 +1,19 @@
+{
+ "scenario": "migration_utils_arc_color_missing_blue_null",
+ "port": "migration_utils_arc_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:144-158 (Q1963 -- arcColor: the missing blue nulls the result). Rust port migration/arc_readers.rs arc_color (:205). Cell: migration_utils_arc_color_missing_blue_null -- the missing blue nulls the result. Witness: tests/zen_migration_arc_color_tests.rs.",
+ "facts": {},
+ "call": {
+  "color": {
+   "red": 0.5,
+   "green": 0.5,
+   "blue": null,
+   "alpha": null
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

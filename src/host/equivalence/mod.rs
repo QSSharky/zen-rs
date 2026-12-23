@@ -300,6 +300,10 @@ use wirings::{
     wire_media_preview_fade_out, wire_media_preview_is_open, wire_media_preview_item,
     wire_media_preview_relative_date, wire_media_preview_step, wire_media_query, wire_media_render,
     wire_media_render_items, wire_media_search_placeholder_l10n_id, wire_media_shown,
+    wire_migration_utils_arc_color, wire_migration_utils_arc_profile_id,
+    wire_migration_utils_arc_space_icon, wire_migration_utils_arc_space_theme,
+    wire_migration_utils_arc_space_title, wire_migration_utils_clamp,
+    wire_migration_utils_color_brightness, wire_migration_utils_space_theme_from_arc,
     wire_normalize, wire_oklab_to_rgb, wire_on_texture_handler_mouse_down,
     wire_on_texture_mouse_move, wire_on_texture_mouse_up, wire_on_texture_wrapper_click,
     wire_on_texture_wrapper_wheel, wire_open_theme_picker_for_workspace,
@@ -1545,6 +1549,14 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
             wire_pinned_tab_manager_on_pinned_tab_event(spec)
         }
         "pinned_tab_manager_edit_pinned_url" => wire_pinned_tab_manager_edit_pinned_url(spec),
+        "migration_utils_arc_profile_id" => wire_migration_utils_arc_profile_id(spec),
+        "migration_utils_arc_space_title" => wire_migration_utils_arc_space_title(spec),
+        "migration_utils_arc_space_icon" => wire_migration_utils_arc_space_icon(spec),
+        "migration_utils_arc_color" => wire_migration_utils_arc_color(spec),
+        "migration_utils_color_brightness" => wire_migration_utils_color_brightness(spec),
+        "migration_utils_arc_space_theme" => wire_migration_utils_arc_space_theme(spec),
+        "migration_utils_space_theme_from_arc" => wire_migration_utils_space_theme_from_arc(spec),
+        "migration_utils_clamp" => wire_migration_utils_clamp(spec),
         "window_sync_add_sync_handler" => wire_window_sync_add_sync_handler(spec),
         "window_sync_browser_windows_list" => wire_window_sync_browser_windows_list(spec),
         "window_sync_delegate_generic_sync_event" => {

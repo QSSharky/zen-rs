@@ -1,0 +1,109 @@
+{
+ "scenario": "migration_utils_arc_space_theme_depth_cap_32_found",
+ "port": "migration_utils_arc_space_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:168-219 (Q1964 -- arcSpaceTheme: P8 -- the depth cap 32: a color at depth 32 FOUND). Rust port migration/arc_readers.rs arc_space_theme (:364). Cell: migration_utils_arc_space_theme_depth_cap_32_found -- P8 -- the depth cap 32: a color at depth 32 FOUND. Witness: tests/zen_migration_arc_space_theme_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": {
+    "windowTheme": {
+     "background": {
+      "single": {
+       "_0": {
+        "style": {
+         "color": {
+          "_0": {
+           "k": {
+            "k": {
+             "k": {
+              "k": {
+               "k": {
+                "k": {
+                 "k": {
+                  "k": {
+                   "k": {
+                    "k": {
+                     "k": {
+                      "k": {
+                       "k": {
+                        "k": {
+                         "k": {
+                          "k": {
+                           "k": {
+                            "k": {
+                             "k": {
+                              "k": {
+                               "k": {
+                                "k": {
+                                 "k": {
+                                  "k": {
+                                   "k": {
+                                    "k": {
+                                     "k": {
+                                      "k": {
+                                       "k": {
+                                        "k": {
+                                         "k": {
+                                          "k": {
+                                           "red": 1,
+                                           "green": 1,
+                                           "blue": 1
+                                          }
+                                         }
+                                        }
+                                       }
+                                      }
+                                     }
+                                    }
+                                   }
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "colors": [
+    [
+     255.0,
+     255.0,
+     255.0
+    ]
+   ],
+   "intensity": null,
+   "noise": null,
+   "overlay": null
+  },
+  "legs": []
+ }
+}

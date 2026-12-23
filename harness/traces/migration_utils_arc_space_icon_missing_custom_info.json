@@ -1,0 +1,16 @@
+{
+ "scenario": "migration_utils_arc_space_icon_missing_custom_info",
+ "port": "migration_utils_arc_space_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:126-137 (Q1962 -- arcSpaceIcon: the ?. chain without the customInfo -- undefined). Rust port migration/arc_readers.rs arc_space_icon (:155). Cell: migration_utils_arc_space_icon_missing_custom_info -- the ?. chain without the customInfo -- undefined. Witness: tests/zen_migration_arc_space_icon_tests.rs.",
+ "facts": {},
+ "call": {
+  "space": {
+   "customInfo": null
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

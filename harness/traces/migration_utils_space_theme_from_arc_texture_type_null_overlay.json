@@ -1,0 +1,43 @@
+{
+ "scenario": "migration_utils_space_theme_from_arc_texture_type_null_overlay",
+ "port": "migration_utils_space_theme_from_arc",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:230-255 (Q1967 -- spaceThemeFromArc: P14 -- a null overlay -> grain (the ?? leg)). Rust port migration/arc_readers.rs space_theme_from_arc (:556). Cell: migration_utils_space_theme_from_arc_texture_type_null_overlay -- P14 -- a null overlay -> grain (the ?? leg). Witness: tests/zen_migration_space_theme_from_arc_tests.rs.",
+ "facts": {},
+ "call": {
+  "colors": [
+   [
+    1.0,
+    2.0,
+    3.0
+   ]
+  ],
+  "intensity": null,
+  "noise": null,
+  "overlay": null,
+  "min_space_opacity": 0.25
+ },
+ "expected": {
+  "result": {
+   "kind": "gradient",
+   "gradient_colors": [
+    {
+     "c": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "is_custom": false,
+     "algorithm": "",
+     "is_primary": true,
+     "lightness": 1.0,
+     "kind": "explicit-lightness"
+    }
+   ],
+   "opacity": 0.5,
+   "texture": 0.0,
+   "texture_type": "grain"
+  },
+  "legs": []
+ }
+}

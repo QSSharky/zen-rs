@@ -1,0 +1,24 @@
+{
+ "scenario": "migration_utils_space_theme_from_arc_empty_colors_fold",
+ "port": "migration_utils_space_theme_from_arc",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/migration/ZenMigrationUtils.sys.mjs:230-255 (Q1967 -- spaceThemeFromArc: P16 -- the CRASH-LEG fold: empty colors -> lightness 0 + empty gradient_colors (the callers guard colors.length; unreachable)). Rust port migration/arc_readers.rs space_theme_from_arc (:556). Cell: migration_utils_space_theme_from_arc_empty_colors_fold -- P16 -- the CRASH-LEG fold: empty colors -> lightness 0 + empty gradient_colors (the callers guard colors.length; unreachable). Witness: tests/zen_migration_space_theme_from_arc_tests.rs.",
+ "facts": {},
+ "call": {
+  "colors": [],
+  "intensity": null,
+  "noise": null,
+  "overlay": null,
+  "min_space_opacity": 0.25
+ },
+ "expected": {
+  "result": {
+   "kind": "gradient",
+   "gradient_colors": [],
+   "opacity": 0.5,
+   "texture": 0.0,
+   "texture_type": "grain"
+  },
+  "legs": []
+ }
+}
