@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_on_texture_handler_mouse_down_idempotent_shape",
+ "port": "on_texture_handler_mouse_down",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:593-600 (Q2414). Cell: MD4: the flip on an ALREADY-false member -- the shape is stable (the repeat-stable probe MD6) -- the witness bin mouse_down probe ground; the :596-597 binds are HOST-SIDE.",
+ "facts": {},
+ "call": {
+  "texture_moved": false
+ },
+ "expected": {
+  "result": {
+   "texture_moved": false
+  },
+  "legs": [
+   "prevent_default",
+   "add_document_listener:mousemove",
+   "add_document_listener:mouseup"
+  ]
+ }
+}

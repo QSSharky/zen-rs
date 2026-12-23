@@ -1,0 +1,22 @@
+{
+ "scenario": "spaces_cycle_texture_next_entry",
+ "port": "cycle_texture",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:579-591 (Q2413). Cell: CY1: index 1 + step 1 -> index 2 (sand); the truthy 0.5 KEEPS -- the witness bin cycle probe ground.",
+ "facts": {},
+ "call": {
+  "step": 1,
+  "current_texture_type": "grain",
+  "current_texture": 0.5
+ },
+ "expected": {
+  "result": {
+   "current_texture_type": "sand",
+   "current_texture": 0.5
+  },
+  "legs": [
+   "play_haptic_feedback",
+   "update_current_workspace"
+  ]
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "scenario": "spaces_on_texture_mouse_move_zero_final_gate_skips",
+ "port": "on_texture_mouse_move",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:602-635 (Q2415). Cell: MM7: atan2(-50, 0) -- the degrees land on 0 -- the STRICT > 0 gate SKIPS (the none type stays); the 0.5 -> 0 change fires the legs -- the witness bin mouse_move probe ground; the wrapper query + bounds read are HOST-SIDE (the DOMRect 4-tuple rides the call); the NaN input path (MM6) is witness-only.",
+ "facts": {},
+ "call": {
+  "texture_moved": false,
+  "current_texture": 0.5,
+  "current_texture_type": "none",
+  "client_x": 50,
+  "client_y": 0,
+  "wrapper_rect": [
+   0,
+   0,
+   100,
+   100
+  ]
+ },
+ "expected": {
+  "result": {
+   "texture_moved": true,
+   "current_texture": 0,
+   "current_texture_type": "none"
+  },
+  "legs": [
+   "prevent_default",
+   "update_current_workspace",
+   "play_haptic_feedback"
+  ]
+ }
+}

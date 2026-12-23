@@ -1,0 +1,22 @@
+{
+ "scenario": "spaces_cycle_texture_none_reset_excludes_fill",
+ "port": "cycle_texture",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:579-591 (Q2413). Cell: CY8: the none-reset TAKES PRIORITY -- the falsy branch never sees 0.9 -- the witness bin cycle probe ground.",
+ "facts": {},
+ "call": {
+  "step": 1,
+  "current_texture_type": "tweed",
+  "current_texture": 0.9
+ },
+ "expected": {
+  "result": {
+   "current_texture_type": "none",
+   "current_texture": 0
+  },
+  "legs": [
+   "play_haptic_feedback",
+   "update_current_workspace"
+  ]
+ }
+}

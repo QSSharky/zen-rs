@@ -1,0 +1,22 @@
+{
+ "scenario": "spaces_cycle_texture_out_of_range_undefined",
+ "port": "cycle_texture",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:579-591 (Q2413). Cell: CY9: (0-6+5) % 5 = -1 -- the JS array read answers UNDEFINED (the null type write); the truthy 0.5 KEEPS -- the witness bin cycle probe ground.",
+ "facts": {},
+ "call": {
+  "step": -6,
+  "current_texture_type": "none",
+  "current_texture": 0.5
+ },
+ "expected": {
+  "result": {
+   "current_texture_type": null,
+   "current_texture": 0.5
+  },
+  "legs": [
+   "play_haptic_feedback",
+   "update_current_workspace"
+  ]
+ }
+}

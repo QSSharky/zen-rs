@@ -1,0 +1,16 @@
+{
+ "scenario": "spaces_on_texture_mouse_up_unregisters_verbatim",
+ "port": "on_texture_mouse_up",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:637-643 (Q2416). Cell: MU1/MU2 -- the preventDefault leg FIRST, then the TWO VERBATIM removals (mousemove FIRST, mouseup SECOND) -- the symmetric add/remove edge; NO port-side state (the result null); the :641-642 nulling is HOST-SIDE.",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "prevent_default",
+   "remove_document_listener:mousemove",
+   "remove_document_listener:mouseup"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "scenario": "spaces_on_texture_wrapper_wheel_accumulates_within_window_silent",
+ "port": "on_texture_wrapper_wheel",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:561-577 (Q2412). Cell: WH2: within the idle window the delta ACCUMULATES (10+20=30 < 40 -- the silent guard return KEEPS the written delta) -- the witness bin wheel probe ground.",
+ "facts": {},
+ "call": {
+  "last_texture_wheel_event": 1000100,
+  "texture_wheel_delta": 10,
+  "last_texture_cycle": null,
+  "now_ms": 1000100,
+  "delta_x": 20
+ },
+ "expected": {
+  "result": {
+   "last_texture_wheel_event": 1000100,
+   "texture_wheel_delta": 30,
+   "last_texture_cycle": null
+  },
+  "legs": []
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "scenario": "spaces_cycle_texture_end_wraparound",
+ "port": "cycle_texture",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:579-591 (Q2413). Cell: CY2: index 4 + 1 wraps to 0 (none) -- the none-reset zeroes the texture -- the witness bin cycle probe ground.",
+ "facts": {},
+ "call": {
+  "step": 1,
+  "current_texture_type": "tweed",
+  "current_texture": 0.5
+ },
+ "expected": {
+  "result": {
+   "current_texture_type": "none",
+   "current_texture": 0
+  },
+  "legs": [
+   "play_haptic_feedback",
+   "update_current_workspace"
+  ]
+ }
+}

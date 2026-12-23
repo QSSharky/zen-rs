@@ -1,0 +1,22 @@
+{
+ "scenario": "spaces_cycle_texture_zero_step",
+ "port": "cycle_texture",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:579-591 (Q2413). Cell: CY11: step 0 -- the identity rotation (denim stays); the truthy 0.4 KEEPS -- the witness bin cycle probe ground.",
+ "facts": {},
+ "call": {
+  "step": 0,
+  "current_texture_type": "denim",
+  "current_texture": 0.4
+ },
+ "expected": {
+  "result": {
+   "current_texture_type": "denim",
+   "current_texture": 0.4
+  },
+  "legs": [
+   "play_haptic_feedback",
+   "update_current_workspace"
+  ]
+ }
+}

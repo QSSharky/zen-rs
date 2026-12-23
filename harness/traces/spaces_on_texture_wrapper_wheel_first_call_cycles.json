@@ -1,0 +1,24 @@
+{
+ "scenario": "spaces_on_texture_wrapper_wheel_first_call_cycles",
+ "port": "on_texture_wrapper_wheel",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:561-577 (Q2412). Cell: WH1: the first call -- the idle-reset trips (None ?? 0), the cycle fires, ALL THREE members written -- the witness bin wheel probe ground.",
+ "facts": {},
+ "call": {
+  "last_texture_wheel_event": 1000000,
+  "texture_wheel_delta": null,
+  "last_texture_cycle": null,
+  "now_ms": 1000000,
+  "delta_x": 50
+ },
+ "expected": {
+  "result": {
+   "last_texture_wheel_event": 1000000,
+   "texture_wheel_delta": 0,
+   "last_texture_cycle": 1000000
+  },
+  "legs": [
+   "cycle_texture:1"
+  ]
+ }
+}

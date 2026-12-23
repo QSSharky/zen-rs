@@ -1,0 +1,22 @@
+{
+ "scenario": "spaces_cycle_texture_start_wraparound",
+ "port": "cycle_texture",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:579-591 (Q2413). Cell: CY4: index 0 - 1 wraps to 4 (tweed) -- the POSITIVE-dividend % side; the truthy 0.7 KEEPS -- the witness bin cycle probe ground.",
+ "facts": {},
+ "call": {
+  "step": -1,
+  "current_texture_type": "none",
+  "current_texture": 0.7
+ },
+ "expected": {
+  "result": {
+   "current_texture_type": "tweed",
+   "current_texture": 0.7
+  },
+  "legs": [
+   "play_haptic_feedback",
+   "update_current_workspace"
+  ]
+ }
+}

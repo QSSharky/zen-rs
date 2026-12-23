@@ -9807,6 +9807,108 @@ oklabToRgb — заведён ранее). Альтернатива —
 ZenWelcome.mjs (26 DONE — большинство уже
 заведено welcome_-армами). Слайс 1 — по
 скаут-плану батча.
+(батч INTEGRATION-146; слайс 1 «texture-кластер» —
+семья ZenGradientGenerator от 2026-12-23):
+ШЕСТЬ портов (onTextureWrapperClick Q2411 +
+onTextureWrapperWheel Q2412 + cycleTexture
+Q2413 + onTextureHandlerMouseDown Q2414 +
+onTextureMouseMove Q2415 + onTextureMouseUp
+Q2416 — ОДИН файл gradient_generator.rs;
+JS :552-643 + константы :28-30; всего 31
+ячейка трасс). СЕМЬЯ ZenGradientGenerator —
+88 DONE-строк (цветовое ядро заведено
+ранее); texture-кластер — 6 из 18
+witness-бинов семьи (55 тестов: 7 + 11 +
+12 + 7 + 11 + 7).
+
+Форма ног слайса: КЛАСТЕРНАЯ СВЯЗНОСТЬ —
+click/wheel ДИСПАЧУТ hub cycleTexture
+(внутрисемейное ребро через шов: шаг
+VERBATIM 1 у click; Math.sign(delta) ±1 у
+wheel); нога «cycle_texture:{step}». Hub —
+ротация K_TEXTURES (indexOf NOT-FOUND -1 —
+квирк; JS % — знак ДЕЛИМОГО; вне диапазона
+= UNDEFINED — Option-запись; -0-КВЕРК
+ToPropertyKey(-0) = «0» — СОВПАДАЕТ с
+Rust i64-остатком 0); none-сброс в 0 —
+ПРИОРИТЕТ над fill; falsy-fill 10/16 =
+0.625 (0/-0/NaN); legs ВСЕГДА — haptic
+FIRST + update SECOND. Wheel: idle-reset
+STRICT > 200, last-event НА КАЖДОМ вызове,
+накопление delta, guard ДВУХЧАСТНЫЙ (BOTH
+STRICT < 40 / < 350, ранний возврат —
+delta ЗАПИСАНА), hub-диспатч + reset +
+last-cycle; часы — INPUT (f64 мс).
+Mouse-триада: DOWN — TOTAL-фли +
+preventDefault + ДВЕ VERBATIM-регистрации
+(«mousemove» FIRST, «mouseup» SECOND); UP —
+preventDefault FIRST + ДВЕ VERBATIM-
+снятия, БЕЗ состояния (null — pure leg
+runner); MOVE — moved = true НА КАЖДОМ
+вызове + ANGLE-конвейер (atan2 y-FIRST,
+degrees, STRICT-wrap += 360, /360,
+16-button js_round, === 1 → 0, STRICT > 0
+&& «none»-gate — wrapped 0 ПРОПУСКАЕТ),
+CHANGE-legs при ИЗМЕНЕНИИ (UPDATE FIRST,
+HAPTIC SECOND — REVERSE hub; NaN !== NaN —
+legs СРАБАТЫВАЮТ; +0/-0 равны). HOST-SIDE:
+bind-идентичности (:596-597 / :641-642),
+getElementById + windowUtils (DOMRect
+4-tuple в call). Входы NaN/Infinity НЕ
+ПРЕДСТАВИМЫ (json_f64) — witness-бины
+пинят IEEE. Leading-# DROPPED (B171).
+Карриеры PURE (B177 D1): TextureMovedState /
+TextureWheelState (THREE Option-f64) /
+TextureCycleState / TexturePointerState
+(DISTINCT от пары hub — B037). Leg-теги
+snake_case: «cycle_texture:{step}», голые
+prevent_default / play_haptic_feedback /
+update_current_workspace, пары
+add/remove_document_listener:{event}.
+
+Wire-часть — тот же файл wirings/spaces.rs
+(family-append — SPACES-семья): ШЕСТЬ
+wire-имён (хелперы НЕ новые — compare_legs,
+compare_result, json_f64, merge_details и
+verdict — ВСЕ домашние; запись wheel-слайса
+ИНЛАЙН — нового хелпера НЕТ); очередь +6
+строк чистым приростом (md5 52d35ae3 →
+c488b5b4; numstat 180/174); хвост run_spec
+1233 → 1239 (ШЕСТЬ dispatch-арм);
+Inventory Rust=3022 → 3028 (уникальный
+прирост +6 — имена ВСЕ новые); реестр
+932 → 938 named-арм; метки очереди НА
+МЕСТЕ: DONE 1469 / NOT_STARTED 1364; cp —
+113.82% → 114.05% (3028/2655). Целевой
+харнес — 3168/3168 (2/2 харнес-теста);
+полный прогон — 11970 match, 0 fail;
+бинов 1432 — дельта к b145 НУЛЕВАЯ — 31
+новых файлов суть СЦЕНАРИИ — данные, НЕ
+тест-функции); свидетелей — ШЕСТЬ
+портовых бинов (55 тестов: 7 + 11 + 12 +
+7 + 11 + 7); двойной пин — python-реплика
+JS-семантики (55/55 пинов — реплика
+пинится и на NaN-домене) против
+НЕЗАВИСИМОЙ таблицы witness-проб — 31/31.
+Итог: ШЕСТЬ портов в ячейках;
+texture-кластер ЗАКРЫТ (6/6 witness-бинов,
+55 тестов); семья ZenGradientGenerator
+продолжена — на диске остаются 12
+witness-бинов (color-list 3, dark-mode 2,
+elements 2, geometry 2, accent 1,
+workspace-gradient 2); дальше — слайс 2
+color-list.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-147:
+семья ZenGradientGenerator — слайс 2
+«color-list» (ТРИ порта: addCustomColor +
+addColorToCustomList + resetCustomColorList
+— ТРИ witness-бина, 25 тестов: 12 + 5 + 8;
+после color-list на диске останутся 9
+witness-бинов). Альтернатива — dark-mode
+кластер (should_be_dark_mode +
+handle_dark_mode_change — 2 бина, 16
+тестов). Слайс 2 — по скаут-плану батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

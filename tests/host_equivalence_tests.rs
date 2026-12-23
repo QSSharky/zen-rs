@@ -768,11 +768,18 @@ fn recorded_traces_all_match() {
     // render) — the rAF host model + the Rc-RefCell 'static seams +
     // the selector-keyed count map + the render carrier object. Every
     // scenario MATCHES the pinned observable.
+    // INTEGRATION-146: the texture-cluster slice 1 x31 oracle legs — the
+    // ZenGradientGenerator.mjs texture cluster (onTextureWrapperClick +
+    // onTextureWrapperWheel + cycleTexture + onTextureHandlerMouseDown +
+    // onTextureMouseMove + onTextureMouseUp) — the in-cluster hub dispatch
+    // + the JS % dividend-sign table rotation + the ANGLE pipeline (the
+    // 16-button quantisation) + the add/remove listener pairs. Every
+    // scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3137,
-        "the recorded slice covers three thousand one hundred thirty-seven scenarios"
+        3168,
+        "the recorded slice covers three thousand one hundred sixty-eight scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -795,7 +802,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3137; divergence 0; unsupported 0; total 3137"),
+        report.contains("summary: match 3168; divergence 0; unsupported 0; total 3168"),
         "the summary counts: {report}"
     );
     for spec in &specs {

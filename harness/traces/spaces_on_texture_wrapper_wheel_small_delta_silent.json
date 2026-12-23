@@ -1,0 +1,22 @@
+{
+ "scenario": "spaces_on_texture_wrapper_wheel_small_delta_silent",
+ "port": "on_texture_wrapper_wheel",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:561-577 (Q2412). Cell: WH3: |delta| 39 < 40 STRICT -- the silent guard return, the last-cycle UNTOUCHED -- the witness bin wheel probe ground.",
+ "facts": {},
+ "call": {
+  "last_texture_wheel_event": 1001000,
+  "texture_wheel_delta": 0,
+  "last_texture_cycle": 999000,
+  "now_ms": 1001000,
+  "delta_x": 39
+ },
+ "expected": {
+  "result": {
+   "last_texture_wheel_event": 1001000,
+   "texture_wheel_delta": 39,
+   "last_texture_cycle": 999000
+  },
+  "legs": []
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "scenario": "spaces_cycle_texture_index_minus_one",
+ "port": "cycle_texture",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:579-591 (Q2413). Cell: CY3: the NOT-FOUND indexOf -1 -- (-1+1+5) % 5 = 0 (none) -- the witness bin cycle probe ground.",
+ "facts": {},
+ "call": {
+  "step": 1,
+  "current_texture_type": "bogus",
+  "current_texture": 0.5
+ },
+ "expected": {
+  "result": {
+   "current_texture_type": "none",
+   "current_texture": 0
+  },
+  "legs": [
+   "play_haptic_feedback",
+   "update_current_workspace"
+  ]
+ }
+}

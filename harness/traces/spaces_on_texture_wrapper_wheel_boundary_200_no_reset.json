@@ -1,0 +1,24 @@
+{
+ "scenario": "spaces_on_texture_wrapper_wheel_boundary_200_no_reset",
+ "port": "on_texture_wrapper_wheel",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:561-577 (Q2412). Cell: WH8: now - lastWheel = 200 NOT > 200 (STRICT) -- no idle-reset; the accumulated 40 is NOT < 40 -- the cycle fires -- the witness bin wheel probe ground.",
+ "facts": {},
+ "call": {
+  "last_texture_wheel_event": 1000200,
+  "texture_wheel_delta": 10,
+  "last_texture_cycle": 999000,
+  "now_ms": 1000200,
+  "delta_x": 30
+ },
+ "expected": {
+  "result": {
+   "last_texture_wheel_event": 1000200,
+   "texture_wheel_delta": 0,
+   "last_texture_cycle": 1000200
+  },
+  "legs": [
+   "cycle_texture:1"
+  ]
+ }
+}

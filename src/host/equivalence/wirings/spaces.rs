@@ -74,6 +74,11 @@ use crate::zen::spaces::color_conversions::{
     linear_to_srgb, oklab_to_rgb, rgb_to_oklab, srgb_to_linear, to_gamma, to_linear,
 };
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
+use crate::zen::spaces::gradient_generator::{
+    cycle_texture, on_texture_handler_mouse_down, on_texture_mouse_move, on_texture_mouse_up,
+    on_texture_wrapper_click, on_texture_wrapper_wheel, TextureCycleState, TextureMovedState,
+    TexturePointerState, TextureWheelState,
+};
 use crate::zen::spaces::manager_getters;
 use crate::zen::spaces::media_queries::{is_mica, media_query, MediaQueryList};
 use crate::zen::spaces::picker_actions::{
@@ -4920,6 +4925,286 @@ pub(in crate::host::equivalence) fn wire_manager_getters_prepare_new_workspace(
         },
         || {
             legs.borrow_mut().push(String::from("select_empty_tab"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// ---------------------------------------------------------------------------
+// The SPACES family — GRADIENT-GENERATOR texture slice (INTEGRATION-146):
+// the ZenGradientGenerator.mjs texture cluster — Q2411
+// onTextureWrapperClick + Q2412 onTextureWrapperWheel + Q2413
+// cycleTexture + Q2414 onTextureHandlerMouseDown + Q2415
+// onTextureMouseMove + Q2416 onTextureMouseUp
+// (gradient_generator.rs; JS :552-643). The cluster cohesion: the
+// click/wheel handlers DISPATCH the cycle hub (the in-cluster edge —
+// the step 1 VERBATIM / the Math.sign ±1 conversion); the hub rotates
+// the K_TEXTURES table (the NOT-FOUND -1 quirk; the JS % keeps the
+// DIVIDEND sign; the out-of-range read answers UNDEFINED — the
+// Option<String> write) + the none-reset to 0 / the falsy fill with
+// kGrainDefault 10/16 + the TWO ALWAYS-firing legs (haptic FIRST,
+// workspace SECOND); the mouse trio: the DOWN handler registers the
+// document listeners ("mousemove" FIRST, "mouseup" SECOND — the
+// VERBATIM literals), the UP handler removes them (the symmetric
+// add/remove edge), the MOVE handler is the payload BETWEEN them
+// (the ANGLE pipeline — Math.atan2 y-FIRST, the degrees conversion,
+// the negative wrap, the /360 normalisation, the 16-button js_round
+// quantisation, the top-button wrap === 1 -> 0, the none-type gate;
+// the CHANGE legs fire UPDATE FIRST, HAPTIC SECOND — the REVERSE
+// order of the hub). The state carriers are PURE transitions (the
+// incoming slot NOT mutated — the B177 D1 vocabulary); the clock
+// Date.now() is an INPUT (the B110 precedent); the bound-identity
+// members (_onTextureMouseMove/_onTextureMouseUp — the bind lines
+// :596-597 / the nulling :641-642) and the wrapper getElementById /
+// windowUtils reads are HOST-SIDE (the B037 member-selection /
+// split_view B308 precedents). The leading-`#` private convention is
+// DROPPED (the B171 precedent). Leg tags: cycle_texture:{step} (the
+// step rides VERBATIM — the fixture values carry NO parens and NO
+// commas), the bare prevent_default / play_haptic_feedback /
+// update_current_workspace, and the
+// add_document_listener:{event} / remove_document_listener:{event}
+// pairs. The NaN/Infinity INPUTS stay unrepresentable in the trace
+// format (the json_f64 / format_time precedent) — the witness
+// binaries pin the IEEE quirks (CY6/MM6). ---
+
+/// The Q2411 onTextureWrapperClick wiring (:552-558): the
+/// drag-suppression guard — the target identity comparison is
+/// HOST-RESOLVED (the port carries the resolved bool) — guard-true
+/// writes texture_moved = false (the TOTAL flip — the witness probes
+/// CK1/CK2/CK4/CK6) and RETURNS (the cycle leg NEVER fires);
+/// guard-false dispatches the in-cluster hub cycle(1) — the step
+/// VERBATIM (the leg cycle_texture:1 — the witness probes
+/// CK3/CK5/CK7) and the member stays UNTOUCHED. The result is the
+/// state record {texture_moved}.
+pub(in crate::host::equivalence) fn wire_on_texture_wrapper_click(spec: &TraceSpec) -> Verdict {
+    let texture_moved: bool = serde_json::from_value(spec.call["texture_moved"].clone())
+        .expect("the click traces carry the texture_moved member");
+    let target_is_texture_handler: bool =
+        serde_json::from_value(spec.call["target_is_texture_handler"].clone())
+            .expect("the click traces carry the target_is_texture_handler operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let next = on_texture_wrapper_click(
+        TextureMovedState { texture_moved },
+        target_is_texture_handler,
+        |step| legs.borrow_mut().push(format!("cycle_texture:{step}")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!({"texture_moved": next.texture_moved}),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2412 onTextureWrapperWheel wiring (:561-577): the
+/// trackpad-swipe wheel handler — the idle-reset window (the
+/// STRICT > 200 — the witness probe WH8), the last-event write on
+/// EVERY call (WH10), the delta accumulation ((delta ?? 0) +
+/// deltaX — WH2),
+/// the TWO-part guard (the BOTH-STRICT < 40 / < 350 — WH3/WH4/WH7/
+/// WH9) with the early return (the delta WRITTEN, the cycle silent),
+/// then the hub dispatch cycle(sign(delta)) — the ±1 conversion
+/// (WH5/WH6 — the leg cycle_texture:{±1}) + the delta reset + the
+/// last-cycle write. The clock Date.now() is an INPUT (the B110
+/// precedent — f64 milliseconds, IEEE semantics). The result is the
+/// state record {last_texture_wheel_event, texture_wheel_delta,
+/// last_texture_cycle} — the Option null rides the JS undefined
+/// member.
+pub(in crate::host::equivalence) fn wire_on_texture_wrapper_wheel(spec: &TraceSpec) -> Verdict {
+    let last_texture_wheel_event: Option<f64> =
+        serde_json::from_value(spec.call["last_texture_wheel_event"].clone())
+            .expect("the wheel traces carry the last_texture_wheel_event member");
+    let texture_wheel_delta: Option<f64> =
+        serde_json::from_value(spec.call["texture_wheel_delta"].clone())
+            .expect("the wheel traces carry the texture_wheel_delta member");
+    let last_texture_cycle: Option<f64> =
+        serde_json::from_value(spec.call["last_texture_cycle"].clone())
+            .expect("the wheel traces carry the last_texture_cycle member");
+    let now_ms: f64 = serde_json::from_value(spec.call["now_ms"].clone())
+        .expect("the wheel traces carry the now_ms clock input");
+    let delta_x: f64 = serde_json::from_value(spec.call["delta_x"].clone())
+        .expect("the wheel traces carry the delta_x operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let next = on_texture_wrapper_wheel(
+        TextureWheelState {
+            last_texture_wheel_event,
+            texture_wheel_delta,
+            last_texture_cycle,
+        },
+        now_ms,
+        delta_x,
+        |step| legs.borrow_mut().push(format!("cycle_texture:{step}")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!({
+                "last_texture_wheel_event": next.last_texture_wheel_event.map(json_f64),
+                "texture_wheel_delta": next.texture_wheel_delta.map(json_f64),
+                "last_texture_cycle": next.last_texture_cycle.map(json_f64),
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2413 cycleTexture wiring (:579-591): the texture hub — the
+/// table rotation (the K_TEXTURES NOT-FOUND answer -1 — the quirk
+/// CY3; the wraparound (index + step + len) % len with the JS %
+/// keeping the DIVIDEND sign — CY4; the out-of-range read answers
+/// UNDEFINED — the Option write, CY9), the none-reset to 0 (CY2/CY8
+/// — the read of the JUST-WRITTEN member), the falsy fill with
+/// kGrainDefault 10/16 (0/-0/NaN falsy — CY5/CY6; truthy keeps —
+/// CY1/CY7), then the TWO ALWAYS-firing legs (haptic FIRST,
+/// workspace SECOND — CY10). The result is the state record
+/// {current_texture_type, current_texture}.
+pub(in crate::host::equivalence) fn wire_cycle_texture(spec: &TraceSpec) -> Verdict {
+    let step: i64 = serde_json::from_value(spec.call["step"].clone())
+        .expect("the cycle traces carry the step operand");
+    let current_texture_type: Option<String> =
+        serde_json::from_value(spec.call["current_texture_type"].clone())
+            .expect("the cycle traces carry the current_texture_type member");
+    let current_texture: f64 = serde_json::from_value(spec.call["current_texture"].clone())
+        .expect("the cycle traces carry the current_texture member");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let next = cycle_texture(
+        step,
+        TextureCycleState {
+            current_texture_type,
+            current_texture,
+        },
+        || legs.borrow_mut().push(String::from("play_haptic_feedback")),
+        || {
+            legs.borrow_mut()
+                .push(String::from("update_current_workspace"))
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!({
+                "current_texture_type": next.current_texture_type,
+                "current_texture": json_f64(next.current_texture),
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2414 onTextureHandlerMouseDown wiring (:593-600): the
+/// texture-handler press-down registrar — the texture_moved = false
+/// reset (the TOTAL flip — the witness probes MD1/MD4), the
+/// preventDefault leg, then the TWO VERBATIM document-listener
+/// registrations ("mousemove" FIRST, "mouseup" SECOND — MD2/MD3).
+/// The bind lines :596-597 are HOST-SIDE (the bound-identity members
+/// — the port carries no function values). The result is the state
+/// record {texture_moved}.
+pub(in crate::host::equivalence) fn wire_on_texture_handler_mouse_down(
+    spec: &TraceSpec,
+) -> Verdict {
+    let texture_moved: bool = serde_json::from_value(spec.call["texture_moved"].clone())
+        .expect("the mouse_down traces carry the texture_moved member");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let next = on_texture_handler_mouse_down(
+        TextureMovedState { texture_moved },
+        || legs.borrow_mut().push(String::from("prevent_default")),
+        |event| {
+            legs.borrow_mut()
+                .push(format!("add_document_listener:{event}"))
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!({"texture_moved": next.texture_moved}),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2415 onTextureMouseMove wiring (:602-635): the
+/// texture-pointer move — the texture_moved = true write on EVERY
+/// call (MM11), the preventDefault leg, then the ANGLE pipeline (the
+/// wrapper query + bounds read HOST-SIDE — the DOMRect 4-tuple rides
+/// the call; Math.atan2 y-FIRST, the degrees conversion
+/// (rotation * 180) / PI + 90, the negative wrap += 360 — MM3, the
+/// /360 normalisation, the 16-button js_round quantisation, the
+/// top-button wrap === 1 -> 0 — MM5/MM7, the none-type gate
+/// (> 0 && "none" -> kDefaultTexture — MM4/MM8) and the CHANGE legs
+/// (previousTexture !== currentTexture — the NaN !== NaN TRUE fires
+/// MM6; UPDATE FIRST, HAPTIC SECOND — the REVERSE order of the hub —
+/// MM1). The result is the state record {texture_moved,
+/// current_texture, current_texture_type}.
+pub(in crate::host::equivalence) fn wire_on_texture_mouse_move(spec: &TraceSpec) -> Verdict {
+    let texture_moved: bool = serde_json::from_value(spec.call["texture_moved"].clone())
+        .expect("the mouse_move traces carry the texture_moved member");
+    let current_texture: f64 = serde_json::from_value(spec.call["current_texture"].clone())
+        .expect("the mouse_move traces carry the current_texture member");
+    let current_texture_type: Option<String> =
+        serde_json::from_value(spec.call["current_texture_type"].clone())
+            .expect("the mouse_move traces carry the current_texture_type member");
+    let client_x: f64 = serde_json::from_value(spec.call["client_x"].clone())
+        .expect("the mouse_move traces carry the client_x operand");
+    let client_y: f64 = serde_json::from_value(spec.call["client_y"].clone())
+        .expect("the mouse_move traces carry the client_y operand");
+    let wrapper_rect: (f64, f64, f64, f64) =
+        serde_json::from_value(spec.call["wrapper_rect"].clone())
+            .expect("the mouse_move traces carry the wrapper_rect operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let next = on_texture_mouse_move(
+        TexturePointerState {
+            texture_moved,
+            current_texture,
+            current_texture_type,
+        },
+        client_x,
+        client_y,
+        wrapper_rect,
+        || legs.borrow_mut().push(String::from("prevent_default")),
+        || {
+            legs.borrow_mut()
+                .push(String::from("update_current_workspace"))
+        },
+        || legs.borrow_mut().push(String::from("play_haptic_feedback")),
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(
+            &spec.expected.result,
+            serde_json::json!({
+                "texture_moved": next.texture_moved,
+                "current_texture": json_f64(next.current_texture),
+                "current_texture_type": next.current_texture_type,
+            }),
+        ),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q2416 onTextureMouseUp wiring (:637-643): the
+/// texture-pointer press-up unregistrar — the preventDefault leg
+/// FIRST, then the TWO VERBATIM document-listener REMOVALS
+/// ("mousemove" FIRST, "mouseup" SECOND — the witness probes
+/// MU1/MU2 — the symmetric add/remove edge). NO port-side state at
+/// all (the pure leg runner — the setup_observers void-seam
+/// precedent) — the result null. The bound-identity nulling
+/// :641-642 is HOST-SIDE.
+pub(in crate::host::equivalence) fn wire_on_texture_mouse_up(spec: &TraceSpec) -> Verdict {
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    on_texture_mouse_up(
+        || legs.borrow_mut().push(String::from("prevent_default")),
+        |event| {
+            legs.borrow_mut()
+                .push(format!("remove_document_listener:{event}"))
         },
     );
     let observed = legs.borrow().clone();

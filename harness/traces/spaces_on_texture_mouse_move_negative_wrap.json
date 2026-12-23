@@ -1,0 +1,32 @@
+{
+ "scenario": "spaces_on_texture_mouse_move_negative_wrap",
+ "port": "on_texture_mouse_move",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:602-635 (Q2415). Cell: MM3: atan2(-50, -50) -- the degrees go NEGATIVE -- the STRICT < 0 wrap += 360 -- 0.875 -- the witness bin mouse_move probe ground; the wrapper query + bounds read are HOST-SIDE (the DOMRect 4-tuple rides the call); the NaN input path (MM6) is witness-only.",
+ "facts": {},
+ "call": {
+  "texture_moved": false,
+  "current_texture": 0.5,
+  "current_texture_type": "grain",
+  "client_x": 0,
+  "client_y": 0,
+  "wrapper_rect": [
+   0,
+   0,
+   100,
+   100
+  ]
+ },
+ "expected": {
+  "result": {
+   "texture_moved": true,
+   "current_texture": 0.875,
+   "current_texture_type": "grain"
+  },
+  "legs": [
+   "prevent_default",
+   "update_current_workspace",
+   "play_haptic_feedback"
+  ]
+ }
+}

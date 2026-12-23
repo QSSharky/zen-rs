@@ -1,0 +1,30 @@
+{
+ "scenario": "spaces_on_texture_mouse_move_equal_final_silent",
+ "port": "on_texture_mouse_move",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:602-635 (Q2415). Cell: MM2: the same 0.25 final -- previous === current -- the change legs SILENT (preventDefault ONLY) -- the witness bin mouse_move probe ground; the wrapper query + bounds read are HOST-SIDE (the DOMRect 4-tuple rides the call); the NaN input path (MM6) is witness-only.",
+ "facts": {},
+ "call": {
+  "texture_moved": false,
+  "current_texture": 0.25,
+  "current_texture_type": "grain",
+  "client_x": 100,
+  "client_y": 50,
+  "wrapper_rect": [
+   0,
+   0,
+   100,
+   100
+  ]
+ },
+ "expected": {
+  "result": {
+   "texture_moved": true,
+   "current_texture": 0.25,
+   "current_texture_type": "grain"
+  },
+  "legs": [
+   "prevent_default"
+  ]
+ }
+}

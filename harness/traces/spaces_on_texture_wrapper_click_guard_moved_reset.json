@@ -1,0 +1,17 @@
+{
+ "scenario": "spaces_on_texture_wrapper_click_guard_moved_reset",
+ "port": "on_texture_wrapper_click",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:552-558 (Q2411). Cell: CK1: the moved-guard clause alone -- the witness bin click probe ground.",
+ "facts": {},
+ "call": {
+  "texture_moved": true,
+  "target_is_texture_handler": false
+ },
+ "expected": {
+  "result": {
+   "texture_moved": false
+  },
+  "legs": []
+ }
+}

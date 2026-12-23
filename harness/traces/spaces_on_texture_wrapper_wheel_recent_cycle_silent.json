@@ -1,0 +1,22 @@
+{
+ "scenario": "spaces_on_texture_wrapper_wheel_recent_cycle_silent",
+ "port": "on_texture_wrapper_wheel",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:561-577 (Q2412). Cell: WH4/WH7: now - lastCycle = 349 < 350 STRICT -- the time-guard silent side (the delta WRITTEN 50) -- the witness bin wheel probe ground.",
+ "facts": {},
+ "call": {
+  "last_texture_wheel_event": 1000349,
+  "texture_wheel_delta": 0,
+  "last_texture_cycle": 1000000,
+  "now_ms": 1000349,
+  "delta_x": 50
+ },
+ "expected": {
+  "result": {
+   "last_texture_wheel_event": 1000349,
+   "texture_wheel_delta": 50,
+   "last_texture_cycle": 1000000
+  },
+  "legs": []
+ }
+}

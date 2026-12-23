@@ -1,0 +1,32 @@
+{
+ "scenario": "spaces_on_texture_mouse_move_one_wraps_to_zero",
+ "port": "on_texture_mouse_move",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:602-635 (Q2415). Cell: MM5: the -100-degree point -- the quantisation lands on 1 -- the === 1 top-button wrap zeroes it -- the gate skips (0 is NOT > 0) -- the witness bin mouse_move probe ground; the wrapper query + bounds read are HOST-SIDE (the DOMRect 4-tuple rides the call); the NaN input path (MM6) is witness-only.",
+ "facts": {},
+ "call": {
+  "texture_moved": false,
+  "current_texture": 0.5,
+  "current_texture_type": "none",
+  "client_x": 41.31759111665349,
+  "client_y": 0.7596123493895988,
+  "wrapper_rect": [
+   0,
+   0,
+   100,
+   100
+  ]
+ },
+ "expected": {
+  "result": {
+   "texture_moved": true,
+   "current_texture": 0,
+   "current_texture_type": "none"
+  },
+  "legs": [
+   "prevent_default",
+   "update_current_workspace",
+   "play_haptic_feedback"
+  ]
+ }
+}

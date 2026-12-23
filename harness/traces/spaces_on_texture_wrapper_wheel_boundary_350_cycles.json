@@ -1,0 +1,24 @@
+{
+ "scenario": "spaces_on_texture_wrapper_wheel_boundary_350_cycles",
+ "port": "on_texture_wrapper_wheel",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:561-577 (Q2412). Cell: WH9: now - lastCycle = 350 NOT < 350 (STRICT) -- the cycle fires at the boundary -- the witness bin wheel probe ground.",
+ "facts": {},
+ "call": {
+  "last_texture_wheel_event": 1000350,
+  "texture_wheel_delta": 0,
+  "last_texture_cycle": 1000000,
+  "now_ms": 1000350,
+  "delta_x": 40
+ },
+ "expected": {
+  "result": {
+   "last_texture_wheel_event": 1000350,
+   "texture_wheel_delta": 0,
+   "last_texture_cycle": 1000350
+  },
+  "legs": [
+   "cycle_texture:1"
+  ]
+ }
+}

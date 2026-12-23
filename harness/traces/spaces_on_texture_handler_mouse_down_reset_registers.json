@@ -1,0 +1,20 @@
+{
+ "scenario": "spaces_on_texture_handler_mouse_down_reset_registers",
+ "port": "on_texture_handler_mouse_down",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:593-600 (Q2414). Cell: MD1/MD2/MD3: the TOTAL flip true -> false; the preventDefault leg; the TWO VERBATIM registrations (mousemove FIRST, mouseup SECOND) -- the witness bin mouse_down probe ground; the :596-597 binds are HOST-SIDE.",
+ "facts": {},
+ "call": {
+  "texture_moved": true
+ },
+ "expected": {
+  "result": {
+   "texture_moved": false
+  },
+  "legs": [
+   "prevent_default",
+   "add_document_listener:mousemove",
+   "add_document_listener:mouseup"
+  ]
+ }
+}

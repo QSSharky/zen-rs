@@ -7058,6 +7058,127 @@ spring-кластер 4, слайс 2 urlbar-кластер 10,
 ZenGradientGenerator.mjs (b146 — 88 DONE-
 строк, ядро цвета заведён ранее, 18
 witness-бинов на диске).
+
+## Срез 119 (INTEGRATION-146): ZenGradientGenerator.mjs,
+слайс 1 «texture-кластер» (ШЕСТЬ портов —
+onTextureWrapperClick (Q2411),
+onTextureWrapperWheel (Q2412),
+cycleTexture (Q2413),
+onTextureHandlerMouseDown (Q2414),
+onTextureMouseMove (Q2415),
+onTextureMouseUp (Q2416) — ОДИН файл:
+gradient_generator.rs; JS :552-643 +
+константы :28-30). СЕМЬЯ ZenGradientGenerator
+— 88 DONE-строк (цветовое ядро заведено
+ранее); texture-кластер — 6 из 18
+witness-бинов семьи (55 тестов).
+
+Форма ног слайса: КЛАСТЕРНАЯ СВЯЗНОСТЬ —
+click/wheel-обработчики ДИСПАЧУТ hub
+cycleTexture (внутрисемейное ребро через
+шов: шаг VERBATIM 1 у click; у wheel —
+Math.sign(delta) ±1); нога «cycle_texture:
+{step}» (step едет VERBATIM — фикстуры БЕЗ
+скобок и запятых). Hub — ротация таблицы
+K_TEXTURES (indexOf NOT-FOUND = -1 — квирк;
+wraparound (index + step + len) % len с JS %
+— знак ДЕЛИМОГО; чтение вне диапазона =
+UNDEFINED — Option-запись; -0-КВЕРК: JS
+ToPropertyKey(-0) = «0» — чтение нулевого
+элемента, Rust i64-остаток 0 — элементы
+СОВПАДАЮТ); none-сброс в 0 (чтение
+ТОЛЬКО-ЧТО записанного члена — ПРИОРИТЕТ
+над fill); falsy-fill kGrainDefault 10/16 =
+0.625 (0/-0/NaN falsy; truthy — КЕЕП); legs
+ВСЕГДА — haptic FIRST + update SECOND.
+Wheel: idle-reset STRICT > 200, запись
+last-event НА КАЖДОМ вызове, накопление
+delta ((delta ?? 0) + deltaX), guard
+ДВУХЧАСТНЫЙ (BOTH STRICT < 40 / < 350) с
+ранним возвратом (delta ЗАПИСАНА, hub
+молчит), затем hub-диспатч + reset +
+запись last-cycle; часы Date.now() — INPUT
+(f64 мс, IEEE). Mouse-триада: DOWN —
+TOTAL-фли false + preventDefault + ДВЕ
+VERBATIM-регистрации («mousemove» FIRST,
+«mouseup» SECOND); UP — preventDefault
+FIRST + ДВЕ VERBATIM-снятия (симметричное
+add/remove ребро), БЕЗ состояния (результат
+null — pure leg runner); MOVE — payload
+между ними: moved = true НА КАЖДОМ вызове +
+ANGLE-конвейер (Math.atan2 y-FIRST, degrees
+(rotation * 180) / PI + 90, STRICT-
+отрицательный wrap += 360, /360,
+16-button js_round-квантование — домашний
+хелпер, Math.round bit-for-bit; === 1 → 0
+wrap; STRICT > 0 && «none» → kDefaultTexture
+gate — wrapped 0 gate ПРОПУСКАЕТ) +
+CHANGE-legs при ИЗМЕНЕНИИ — UPDATE FIRST +
+HAPTIC SECOND (REVERSE порядка hub;
+NaN !== NaN — legs СРАБАТЫВАЮТ; +0/-0
+равны).
+
+HOST-SIDE (no port trace): bind-идентичности
+(:596-597 / :641-642), getElementById-
+wrapper + windowUtils-чтение (DOMRect
+4-tuple едет в call — split_view B308
+прецедент), eslint-комментарии. Входы NaN/Infinity
+НЕ ПРЕДСТАВИМЫ в ФОРМАТЕ трасс (прецедент
+json_f64/format_time) — witness-бины
+cycle_nan_fill + move_nan_input_legs_fire
+пинят IEEE-квирки.
+Leading-# приватность DROPPED (B171
+прецедент). State-карриеры — PURE-переходы
+(входящий слот НЕ мутируется — B177 D1):
+TextureMovedState (click/down — ОДИН
+член), TextureWheelState (wheel — THREE
+Option-f64, None = undefined-член),
+TextureCycleState (hub — пара),
+TexturePointerState (move — DISTINCT от
+пары hub, B037 member-selection).
+Leg-теги snake_case-конвенции spaces.rs:
+«cycle_texture:{step}», голые
+prevent_default / play_haptic_feedback /
+update_current_workspace, пары
+add_document_listener:{event} /
+remove_document_listener:{event}.
+
+Двойной пин: python-реплика JS-семантики
+(55/55 witness-пинов — реплика пинится и
+на NaN-домене) × НЕЗАВИСИМЫЙ пин по
+witness-таблице проб — 31/31 ячейки;
+лексемы результатов — json_f64-конвенция
+(целые — INTEGER-лексемы: serde_json
+Number equality representation-STRICT).
+
+Числа батча: трейсы 3137 → 3168 (+31);
+аудит-очередь md5 52d35ae3 → c488b5b4 —
+прирост ШЕСТИ строк чистым (+6 wire;
+хелперов НЕТ новых — запись wheel-слайса
+ИНЛАЙН; numstat 180/174 — остальной дифф
+перенумерация строк spaces.rs); метки
+очереди на месте: DONE 1469, NOT_STARTED
+1364; cp — 113.82% → 114.05% (3028/2655).
+Целевой харнес — 3168/3168 (2/2
+харнес-теста). Полный прогон — 11970
+match, 0 fail; бинов 1432 — дельта к b145
+НУЛЕВАЯ — 31 новых файлов суть СЦЕНАРИИ
+(данные, не тест-функции). Форматная
+правка: РАЗОБЛАЧЕНА склейка строк
+compact_mode_position_in_bounds_
+y_inside + compact_mode_preference_absent
+(наследие b135 — отсутствовал перевод
+строки); таблица доков — 3168 строк =
+числу трейсов.
+
+Итог слайса — ШЕСТЬ портов в ячейках;
+texture-кластер ЗАКРЫТ (6/6 witness-бинов,
+55 тестов); семья ZenGradientGenerator
+продолжена — на диске остаются 12
+witness-бинов (color-list 3, dark-mode 2,
+elements 2, geometry 2, accent 1,
+workspace-gradient 2); дальше — слайс 2
+color-list.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -7698,7 +7819,8 @@ witness-бинов на диске).
 | compact_mode_position_in_bounds_error_band | compact_mode_position_in_bounds | hand-fixture | match |
 | compact_mode_position_in_bounds_nan_coordinate | compact_mode_position_in_bounds | hand-fixture | match |
 | compact_mode_position_in_bounds_x_strict_boundary | compact_mode_position_in_bounds | hand-fixture | match |
-| compact_mode_position_in_bounds_y_inside | compact_mode_position_in_bounds | hand-fixture | match || compact_mode_preference_absent | compact_mode_preference | hand-fixture | match |
+| compact_mode_position_in_bounds_y_inside | compact_mode_position_in_bounds | hand-fixture | match |
+| compact_mode_preference_absent | compact_mode_preference | hand-fixture | match |
 | compact_mode_preference_case_sensitive | compact_mode_preference | hand-fixture | match |
 | compact_mode_preference_empty_string | compact_mode_preference | hand-fixture | match |
 | compact_mode_preference_exact_true | compact_mode_preference | hand-fixture | match |
@@ -9187,6 +9309,15 @@ witness-бинов на диске).
 | spaces_contrast_red_green | contrast_ratio | oracle | match |
 | spaces_contrast_white_black | contrast_ratio | oracle | match |
 | spaces_contrast_white_white | contrast_ratio | oracle | match |
+| spaces_cycle_texture_end_wraparound | cycle_texture | hand-fixture | match |
+| spaces_cycle_texture_index_minus_one | cycle_texture | hand-fixture | match |
+| spaces_cycle_texture_negative_kept | cycle_texture | hand-fixture | match |
+| spaces_cycle_texture_next_entry | cycle_texture | hand-fixture | match |
+| spaces_cycle_texture_none_reset_excludes_fill | cycle_texture | hand-fixture | match |
+| spaces_cycle_texture_out_of_range_undefined | cycle_texture | hand-fixture | match |
+| spaces_cycle_texture_start_wraparound | cycle_texture | hand-fixture | match |
+| spaces_cycle_texture_zero_fill | cycle_texture | hand-fixture | match |
+| spaces_cycle_texture_zero_step | cycle_texture | hand-fixture | match |
 | spaces_editing_workspace_id_empty | editing_workspace_id | hand-fixture | match |
 | spaces_editing_workspace_id_null | editing_workspace_id | oracle | match |
 | spaces_editing_workspace_id_uuid | editing_workspace_id | hand-fixture | match |
@@ -9257,6 +9388,28 @@ witness-бинов на диске).
 | spaces_oklab_to_rgb_black | oklab_to_rgb | oracle | match |
 | spaces_oklab_to_rgb_pure_l | oklab_to_rgb | oracle | match |
 | spaces_oklab_to_rgb_white | oklab_to_rgb | oracle | match |
+| spaces_on_texture_handler_mouse_down_idempotent_shape | on_texture_handler_mouse_down | hand-fixture | match |
+| spaces_on_texture_handler_mouse_down_reset_registers | on_texture_handler_mouse_down | hand-fixture | match |
+| spaces_on_texture_mouse_move_equal_final_silent | on_texture_mouse_move | hand-fixture | match |
+| spaces_on_texture_mouse_move_negative_wrap | on_texture_mouse_move | hand-fixture | match |
+| spaces_on_texture_mouse_move_none_gate_fills | on_texture_mouse_move | hand-fixture | match |
+| spaces_on_texture_mouse_move_one_wraps_to_zero | on_texture_mouse_move | hand-fixture | match |
+| spaces_on_texture_mouse_move_right_angle | on_texture_mouse_move | hand-fixture | match |
+| spaces_on_texture_mouse_move_undefined_type_kept | on_texture_mouse_move | hand-fixture | match |
+| spaces_on_texture_mouse_move_zero_final_gate_skips | on_texture_mouse_move | hand-fixture | match |
+| spaces_on_texture_mouse_up_unregisters_verbatim | on_texture_mouse_up | hand-fixture | match |
+| spaces_on_texture_wrapper_click_guard_moved_reset | on_texture_wrapper_click | hand-fixture | match |
+| spaces_on_texture_wrapper_click_guard_priority | on_texture_wrapper_click | hand-fixture | match |
+| spaces_on_texture_wrapper_click_guard_target_reset | on_texture_wrapper_click | hand-fixture | match |
+| spaces_on_texture_wrapper_click_unguarded_dispatch | on_texture_wrapper_click | hand-fixture | match |
+| spaces_on_texture_wrapper_wheel_accumulates_within_window_silent | on_texture_wrapper_wheel | hand-fixture | match |
+| spaces_on_texture_wrapper_wheel_boundary_200_no_reset | on_texture_wrapper_wheel | hand-fixture | match |
+| spaces_on_texture_wrapper_wheel_boundary_350_cycles | on_texture_wrapper_wheel | hand-fixture | match |
+| spaces_on_texture_wrapper_wheel_first_call_cycles | on_texture_wrapper_wheel | hand-fixture | match |
+| spaces_on_texture_wrapper_wheel_negative_cycle | on_texture_wrapper_wheel | hand-fixture | match |
+| spaces_on_texture_wrapper_wheel_positive_cycle | on_texture_wrapper_wheel | hand-fixture | match |
+| spaces_on_texture_wrapper_wheel_recent_cycle_silent | on_texture_wrapper_wheel | hand-fixture | match |
+| spaces_on_texture_wrapper_wheel_small_delta_silent | on_texture_wrapper_wheel | hand-fixture | match |
 | spaces_open_theme_picker_empty_uuid | open_theme_picker_for_workspace | oracle | match |
 | spaces_open_theme_picker_sequence | open_theme_picker_for_workspace | oracle | match |
 | spaces_recalculate_dots_empty | recalculate_dots | oracle | match |
@@ -10197,4 +10350,4 @@ witness-бинов на диске).
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3137; divergence 0; unsupported 0; total 3137
+summary: match 3168; divergence 0; unsupported 0; total 3168
