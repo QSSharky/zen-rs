@@ -1,0 +1,18 @@
+{
+ "scenario": "about_init_links_empty_url",
+ "port": "about_init_links",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:153-171 (Q0406 — initLinks: the empty url — the element REMOVES and no href ever sets; the listener STILL registers (the branch/registration independence)) The Rust port zen/about/update_ops.rs init_links (:189).",
+ "facts": {},
+ "call": {
+  "release_notes_url": "",
+  "fire_click": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "release_notes_removed",
+   "click_listener_added"
+  ]
+ }
+}

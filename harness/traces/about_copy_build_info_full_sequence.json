@@ -1,0 +1,20 @@
+{
+ "scenario": "about_copy_build_info_full_sequence",
+ "port": "about_copy_build_info",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:124-132 (Q0403 — copyBuildInfo: the FOUR-step sequence — copy THEN unhide THEN clear THEN arm(1500) (the :125-129 order; COPIED_HINT_MS VERBATIM :24)) The Rust port zen/about/update_ops.rs copy_build_info (:133).",
+ "facts": {},
+ "call": {
+  "build_info": "Zen 1.25 (x64)\nFirefox 142\nBuild ID 20261029120000",
+  "fire_timer": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "copy:Zen 1.25 (x64)\nFirefox 142\nBuild ID 20261029120000",
+   "hint_hidden:false",
+   "clear_timer",
+   "arm:1500"
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "scenario": "about_copy_build_info_empty_payload",
+ "port": "about_copy_build_info",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:124-132 (Q0403 — copyBuildInfo: the empty payload — copied verbatim (the \"copy:\" leg carries nothing)) The Rust port zen/about/update_ops.rs copy_build_info (:133).",
+ "facts": {},
+ "call": {
+  "build_info": "",
+  "fire_timer": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "copy:",
+   "hint_hidden:false",
+   "clear_timer",
+   "arm:1500"
+  ]
+ }
+}

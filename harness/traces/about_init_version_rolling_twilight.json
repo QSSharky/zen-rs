@@ -1,0 +1,27 @@
+{
+ "scenario": "about_init_version_rolling_twilight",
+ "port": "about_init_version",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:77-103 (Q0400 — initVersion: the rolling branch — the isodate from build_date(appBuildID) lands in the args AND the id switches to \"zen-about-version-twilight\" (:83-87)) The Rust port zen/about/update_ops.rs init_version (:412).",
+ "facts": {},
+ "call": {
+  "version_display": "1.25.0",
+  "firefox_version": "142.0.1",
+  "arch": "x86-64",
+  "app_version": "1.25.0",
+  "app_build_id": "20261029120000",
+  "rolling": true,
+  "fire_click": false,
+  "build_date_value": "2026-10-29"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "is_rolling:1.25.0",
+   "build_date:20261029120000",
+   "attrs:zen-about-version-text:zen-about-version-twilight",
+   "attrs:zen-about-firefox-version:zen-about-firefox-version",
+   "listener:zen-about-version"
+  ]
+ }
+}

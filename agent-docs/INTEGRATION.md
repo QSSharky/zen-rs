@@ -8896,6 +8896,65 @@ ZenCompactMode 20, ZenUIManager 20). Семья zen-about
 слайсы 1-2 закрыты (13 портов); семья ZenSpaceRoutingManager
 закрыта: 19 ячеечных портов плюс шесть скаффолдинг-моков с
 записью.
+
+(продолжение от 2026-12-23, батч INTEGRATION-132): zen-about.js
+слайс 3a — DOM-обвязка (четыре порта: initVersion Q0400,
+addEventListener Q0401, copyBuildInfo Q0403, initLinks Q0406 —
+все update_ops.rs; 16 ячеек). Скаут b132: слайс 3 тяжёлый (8
+портов, 86 свидетелей, свыше 500 строк тел) — нарезка по
+JS-регионам: 3a — DOM-обвязка (initVersion :77-110,
+copyBuildInfo :124-132, initLinks :153-171), 3b —
+апдейтер-статус (initUpdater :180-194, restartToUpdate
+:229-259, onUpdateStatus :267-376, show :387-411). СЕМЬЯ
+ОТКРЫТА: слайс 3b — четыре порта — следующий батч закрывает
+семью zen-about полностью (21/21 DONE-строк).
+
+Формы ног слайса 3a: init_version — is_rolling:{app_version}
+(:84 — ВСЕГДА) плюс build_date:{app_build_id} (:85 — ТОЛЬКО
+rolling-ветка), ДВЕ attrs-строки (:88-97 — id VERBATIM) +
+listener:{element} (:99 — ВСЕГДА) + collapsed:{bool} + copy
+(:100-101 — fire_click); add_event_listener — регистрация
+ног НЕ даёт (witness пинит пустой лог), результат —
+event_type записи («keydown» :104), хендлер —
+prevent_default:{key} + copy_build_info (:105-107);
+copy_build_info — copy:{info} + трио hint_hidden:false /
+clear_timer / arm:{ms} (:125-131 — COPIED_HINT_MS 1500
+VERBATIM :24) + отложенный колбэк hint_hidden:true (:130 —
+ровно один прогон); init_links — ветка href_set:{url}
+(:156-157) / release_notes_removed (:159) +
+click_listener_added (ВСЕГДА :163); защитные выходы
+SILENT (:165-167); left-click — prevent_default +
+open:{target}:{url} (:168-169 — «tab» VERBATIM). Квирки:
+клавиши активации == EXACT, НЕ includes (near-miss
+«Enter » молчит); слушатель initLinks регистрируется ДАЖЕ
+при пустом url (ветка и регистрация независимы);
+rolling-ветка init_version меняет l10n-id И isodate-
+носитель (:83-87), stable build_date НЕ читает;
+hint-таймер copy_build_info перевзводится на каждом copy
+(clear :128 предшествует arm :129). Wire — четыре функции
+в wirings/about.rs плюс тип LinkClickEvent и три
+type-алиаса слотов (AboutClickSlot / AboutTimerSlot /
+AboutLinkClickSlot — type_complexity hygiene; алиасы и тип
+не функции); реестр 864 → 868 named-арм. Свидетель —
+четыре port-бинала zen_about_*_tests (32 теста: 11/7/7/7)
+плюс python-генератор трейсов (реплика JS-семантики,
+независимая; 16/16 — расхождение нулевое). Дивергенций
+ноль: записей нет. Числа: бины 2890 → 2906 (+16);
+audit-md5 a48c028c (чистый прирост четыре строки — четыре
+wire-имени; прочий дифф — только сдвиги нумерации); DONE
+1469 / NOT_STARTED 1364 — метки целы; cp 110.85% →
+111.00% (2947/2655 — числитель +4). Целевой харнес
+2906/2906 (2/2); полный сьёт — 11970 / 0 @ 1432 бинов
+(дельта к b131 нулевая — трейсы суть данные, не тест-
+функции). Семья zen-about: слайсы 1-2-3a закрыты (17
+портов); остаётся слайс 3b — четыре порта.
+
+Следующий шаг — INTEGRATION-133: zen-about.js слайс 3b
+(апдейтер-статус — initUpdater Q0408 и restartToUpdate
+Q0414, onUpdateStatus Q0415 и show Q0416) закрывает семью
+zen-about полностью (21/21 DONE-строк); альтернатива —
+семья из скаут-списка (ZenFolder.mjs / ZenCompactMode /
+ZenUIManager — по 20 строк).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

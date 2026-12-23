@@ -1,0 +1,22 @@
+{
+ "scenario": "about_init_links_click_left_opens",
+ "port": "about_init_links",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:153-171 (Q0406 — initLinks: the left click on a link — preventDefault (:168) THEN openLink (:169 — the family delegation, \"tab\" VERBATIM)) The Rust port zen/about/update_ops.rs init_links (:189).",
+ "facts": {},
+ "call": {
+  "release_notes_url": "https://zenbrowser.net/releases",
+  "fire_click": true,
+  "click_href": "zen://release-notes",
+  "click_button": 0
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "href_set:https://zenbrowser.net/releases",
+   "click_listener_added",
+   "prevent_default",
+   "open:tab:zen://release-notes"
+  ]
+ }
+}

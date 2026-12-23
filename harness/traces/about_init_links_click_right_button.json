@@ -1,0 +1,20 @@
+{
+ "scenario": "about_init_links_click_right_button",
+ "port": "about_init_links",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:153-171 (Q0406 — initLinks: the click with button != 0 — the guard :165-167 returns SILENT (the right-button cell)) The Rust port zen/about/update_ops.rs init_links (:189).",
+ "facts": {},
+ "call": {
+  "release_notes_url": "https://zenbrowser.net/releases",
+  "fire_click": true,
+  "click_href": "zen://release-notes",
+  "click_button": 1
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "href_set:https://zenbrowser.net/releases",
+   "click_listener_added"
+  ]
+ }
+}

@@ -5818,8 +5818,79 @@ type_complexity (прецедент selector_ops ListenerBox —
 11970 / 0 fail @ 1432 бинов (дельта к b130 нулевая —
 трейсы суть данные, не тест-функции).
 
+## Срез 105 (INTEGRATION-132): zen-about.js,
+слайс 3a — DOM-обвязка (четыре порта: инициализаторы версии
+initVersion Q0400 и ссылок initLinks Q0406, клавиатура
+addEventListener Q0401, копирование copyBuildInfo Q0403 —
+все в zen/about/update_ops.rs). СЕМЬЯ ОТКРЫТА: слайс 3b
+(апдейтер-статус — четыре порта: initUpdater Q0408 и
+restartToUpdate Q0414, onUpdateStatus Q0415 и show Q0416) —
+следующий батч закрывает семью (21/21 DONE-строк).
+
+Формы ног слайса 3a: init_version — нога is_rolling:
+{app_version} (чтение :84 — ВСЕГДА) плюс build_date:
+{app_build_id} (чтение :85 — ТОЛЬКО rolling-ветка), ДВЕ
+attrs-строки attrs:{element}:{l10n_id} (:88-97 — id
+VERBATIM: zen-about-version-text / zen-about-firefox-
+version; args-носитель с isodate едет через свидетеля),
+listener:{element} (:99 — ВСЕГДА) и ячейки обработчика
+клика collapsed:{bool} + copy (:100-101 — fire_click
+запускает); add_event_listener — регистрация ног НЕ даёт
+(свидетель пинит пустой лог), результат — event_type
+записи (VERBATIM «keydown» :104), хендлер едет
+prevent_default:{key} + copy_build_info (:105-107 —
+сначала prevent, потом copy); copy_build_info — нога
+copy:{info} плюс трио hint_hidden:false / clear_timer /
+arm:{ms} (:125-131 порядок; COPIED_HINT_MS 1500 VERBATIM
+:24) и отложенный колбэк hint_hidden:true (факт fire_timer
+— стрелка :130 отрабатывает РОВНО ОДИН раз); init_links —
+ветка href_set:{url} (truthy :156-157) /
+release_notes_removed (empty :159) + click_listener_added
+(ВСЕГДА :163); защитные выходы обработчика едут SILENT
+(:165-167 — closest None / button != 0); left-click —
+prevent_default + open:{target}:{url} (:168-169 —
+делегация openLink, «tab» VERBATIM).
+
+Квирки записаны (не починены): у addEventListener клавиши
+активации == EXACT, НЕ includes (near-miss «Enter » ничего
+не запускает — silence-ячейка); у initLinks слушатель
+регистрируется ДАЖЕ при пустом url (ветка и регистрация
+независимы — форма :154-170); у init_version rolling-
+ветка подменяет l10n-id И isodate-носитель (:83-87:
+firefox-строка несёт ТОТ ЖЕ args), stable-ветка build_date
+НИКОГДА не читает; у copy_build_info hint-таймер
+перевзводится на КАЖДОМ copy (clear :128 предшествует arm
+:129 — протухший таймер умирает).
+
+Wire — расширение того же wirings/about.rs: четыре
+wire-функции плюс тип события LinkClickEvent и три
+type-алиаса слотов (AboutClickSlot / AboutTimerSlot /
+AboutLinkClickSlot — hygiene type_complexity, прецедент
+selector_ops ListenerBox; алиасы не функции, в очередь не
+едут). Регистрация — через те же use-блоки, реестр вырос
+864 → 868 named-арм (about-арм стало семнадцать).
+
+Свидетель b132 — четыре port-бинала zen_about_*_tests (32
+теста слайса: 11 + 7 + 7 + 7) плюс python-генератор
+трейсов (реплика JS-семантики, независимая от харнеса):
+расхождение нулевое (16/16).
+
+Дивергенций слайс 3a не нёс — записей ноль. Числа батча:
+бины 2890 → 2906 (+16); аудит-очередь md5 2cf66d2a →
+a48c028c: чистый прирост четыре строки (четыре wire-
+функции), прочий дифф — только сдвиги нумерации строк;
+DONE 1469 / NOT_STARTED 1364 — метки целы. cp —
+110.85% → 111.00% (2947/2655; числитель +4: четыре
+wire-имени). Целевой харнес — 2906/2906 match (2/2); сьёт
+полный — 11970 / 0 fail @ 1432 бинов; дельта к b131
+нулевая (трейсы суть данные, не тест-функции).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
+| about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
+| about_add_event_listener_near_miss | about_add_event_listener | hand-fixture | match |
+| about_add_event_listener_registration | about_add_event_listener | hand-fixture | match |
+| about_add_event_listener_space | about_add_event_listener | hand-fixture | match |
 | about_arch_aarch64_passthrough | about_arch | hand-fixture | match |
 | about_arch_case_sensitive_x86_upper | about_arch | hand-fixture | match |
 | about_arch_x86_32bit | about_arch | hand-fixture | match |
@@ -5831,8 +5902,20 @@ type_complexity (прецедент selector_ops ListenerBox —
 | about_build_info_full | about_build_info | hand-fixture | match |
 | about_check_for_updates_null | about_check_for_updates | hand-fixture | match |
 | about_check_for_updates_present | about_check_for_updates | hand-fixture | match |
+| about_copy_build_info_empty_payload | about_copy_build_info | hand-fixture | match |
+| about_copy_build_info_full_sequence | about_copy_build_info | hand-fixture | match |
+| about_copy_build_info_timer_callback | about_copy_build_info | hand-fixture | match |
 | about_destroy_absent | about_destroy | hand-fixture | match |
 | about_destroy_present | about_destroy | hand-fixture | match |
+| about_init_links_click_left_opens | about_init_links | hand-fixture | match |
+| about_init_links_click_right_button | about_init_links | hand-fixture | match |
+| about_init_links_click_without_link | about_init_links | hand-fixture | match |
+| about_init_links_empty_url | about_init_links | hand-fixture | match |
+| about_init_links_truthy_url | about_init_links | hand-fixture | match |
+| about_init_version_click_collapsed | about_init_version | hand-fixture | match |
+| about_init_version_click_not_collapsed | about_init_version | hand-fixture | match |
+| about_init_version_rolling_twilight | about_init_version | hand-fixture | match |
+| about_init_version_stable_not_rolling | about_init_version | hand-fixture | match |
 | about_is_rolling_version_stable | about_is_rolling_version | hand-fixture | match |
 | about_is_rolling_version_twilight | about_is_rolling_version | hand-fixture | match |
 | about_is_rolling_version_uppercase_t | about_is_rolling_version | hand-fixture | match |
@@ -8711,4 +8794,4 @@ type_complexity (прецедент selector_ops ListenerBox —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2890; divergence 0; unsupported 0; total 2890
+summary: match 2906; divergence 0; unsupported 0; total 2906

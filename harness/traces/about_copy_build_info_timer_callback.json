@@ -1,0 +1,21 @@
+{
+ "scenario": "about_copy_build_info_timer_callback",
+ "port": "about_copy_build_info",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:124-132 (Q0403 — copyBuildInfo: the armed timer callback — the hint hides (hint_hidden:true); it runs EXACTLY ONCE (the witness pins the single run)) The Rust port zen/about/update_ops.rs copy_build_info (:133).",
+ "facts": {},
+ "call": {
+  "build_info": "info",
+  "fire_timer": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "copy:info",
+   "hint_hidden:false",
+   "clear_timer",
+   "arm:1500",
+   "hint_hidden:true"
+  ]
+ }
+}

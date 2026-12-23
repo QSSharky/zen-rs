@@ -1,0 +1,18 @@
+{
+ "scenario": "about_add_event_listener_enter",
+ "port": "about_add_event_listener",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:104-109 (Q0401 — addEventListener: the \"Enter\" key activates — prevent_default THEN copy_build_info (the :105-107 order; == EXACT match)) The Rust port zen/about/update_ops.rs add_event_listener (:72).",
+ "facts": {},
+ "call": {
+  "event_type": "keydown",
+  "key": "Enter"
+ },
+ "expected": {
+  "result": "keydown",
+  "legs": [
+   "prevent_default:Enter",
+   "copy_build_info"
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "scenario": "about_init_version_stable_not_rolling",
+ "port": "about_init_version",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:77-103 (Q0400 — initVersion: the stable branch — the id \"zen-about-version\", isodate ABSENT; BOTH attrs rows fire; the click listener registers; build_date NEVER fires) The Rust port zen/about/update_ops.rs init_version (:412).",
+ "facts": {},
+ "call": {
+  "version_display": "1.25.0",
+  "firefox_version": "142.0.1",
+  "arch": "x86-64",
+  "app_version": "1.25.0",
+  "app_build_id": "20261029120000",
+  "rolling": false,
+  "fire_click": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "is_rolling:1.25.0",
+   "attrs:zen-about-version-text:zen-about-version",
+   "attrs:zen-about-firefox-version:zen-about-firefox-version",
+   "listener:zen-about-version"
+  ]
+ }
+}

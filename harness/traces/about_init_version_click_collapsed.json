@@ -1,0 +1,28 @@
+{
+ "scenario": "about_init_version_click_collapsed",
+ "port": "about_init_version",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/about/zen-about.js:77-103 (Q0400 — initVersion: the click handler — the collapsed selection copies the build info (:98-103); BOTH reads fire) The Rust port zen/about/update_ops.rs init_version (:412).",
+ "facts": {},
+ "call": {
+  "version_display": "1.25.0",
+  "firefox_version": "142.0.1",
+  "arch": "x86-64",
+  "app_version": "1.25.0",
+  "app_build_id": "20261029120000",
+  "rolling": false,
+  "fire_click": true,
+  "collapsed": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "is_rolling:1.25.0",
+   "attrs:zen-about-version-text:zen-about-version",
+   "attrs:zen-about-firefox-version:zen-about-firefox-version",
+   "listener:zen-about-version",
+   "collapsed:true",
+   "copy"
+  ]
+ }
+}

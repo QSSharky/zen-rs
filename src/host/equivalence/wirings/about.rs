@@ -4,7 +4,7 @@
 //
 // Changed: clean-room integration-phase code; no original code copied.
 
-//! The ABOUT family wirings — INTEGRATION-130/131 (the
+//! The ABOUT family wirings — INTEGRATION-130/131/132 (the
 //! zen-about.js family — the nsZenAboutDialog class; slice 1: the
 //! «version / build-info + URL getters» cluster: arch Q0397 +
 //! isRollingVersion Q0398 + buildDate Q0399 + buildInfo Q0402 +
@@ -13,13 +13,15 @@
 //! updater lifecycle — destroy Q0396 + openLink Q0407 +
 //! stopUpdateChecks Q0409 + update Q0410 + checkForUpdates Q0412 +
 //! startDownload Q0413 — SIX DONE ports, the fourteen trace
-//! cells). The family scout (the entry carries it): the largest
-//! UNTRACED queue family after the routing closure (21 DONE rows
-//! Q0396..Q0416 — one dedicated test bin per port, the 165-witness
-//! pool); slice 3 (the DOM-status cluster: initVersion / initLinks
-//! / initUpdater / addEventListener / copyBuildInfo /
-//! restartToUpdate / onUpdateStatus / show) rides the NEXT batch —
-//! the family stays OPEN.
+//! cells; slice 3a: the DOM wiring — initVersion Q0400 +
+//! addEventListener Q0401 + copyBuildInfo Q0403 + initLinks Q0406
+//! — FOUR DONE ports, the sixteen trace cells). The family scout
+//! (the entry carries it): the largest UNTRACED queue family after
+//! the routing closure (21 DONE rows Q0396..Q0416 — one dedicated
+//! test bin per port, the 165-witness pool); slice 3b (the
+//! updater-status cluster: initUpdater / restartToUpdate /
+//! onUpdateStatus / show) rides the NEXT batch — the family stays
+//! OPEN.
 //!
 //! The mirror: update_ops.rs carries ALL 21 ports; the lib.rs
 //! ZenAbout stub (new / get_version / get_build_info) rides the
@@ -69,7 +71,36 @@
 //! - open_link (slice 2) rides open_trusted_link_in:{url}:tab (the
 //!   VERBATIM "tab" literal rides the leg — the falsy domain: the
 //!   JS !url (null/undefined/"") converges with the port Option +
-//!   is_empty; the empty/null answer with ZERO legs).
+//!   is_empty; the empty/null answer with ZERO legs);
+//! - init_version (slice 3a) rides is_rolling:{app_version} (the
+//!   :84 read — ALWAYS) + build_date:{app_build_id} (the :85
+//!   read — ONLY the rolling branch) + attrs:{element}:{l10n_id}
+//!   (the TWO :88-97 rows — the VERBATIM id pin; the witness log
+//!   format — the args pass-through rides the witness) +
+//!   listener:{element} (the :99 registration — ALWAYS) +
+//!   collapsed:{bool} + copy (the click-handler cells :100-101 —
+//!   the fire_click fact);
+//! - add_event_listener (slice 3a) — registration fires NOTHING
+//!   (the witness pins the empty log); the handler rides
+//!   prevent_default:{key} + copy_build_info (the :105-107
+//!   activation — the keys "Enter" and " " are == EXACT, NOT
+//!   includes; the near-miss key fires nothing — the SILENCE
+//!   cell); the result carries the pushed record's event type (the
+//!   VERBATIM "keydown" :104 — the wire surfaces it as the
+//!   observed result, the registration itself riding no leg);
+//! - copy_build_info (slice 3a) rides copy:{info} and the trio
+//!   hint_hidden:false / clear_timer / arm:{ms} (the :125-131
+//!   order — the COPIED_HINT_MS 1500 VERBATIM :24) + the parked
+//!   callback hint_hidden:true (the fire_timer fact — the :130
+//!   arrow runs exactly once — the witness pins the single run);
+//! - init_links (slice 3a) rides the branch leg href_set:{url} (the
+//!   :156-157 truthy) / release_notes_removed (the :159 empty) +
+//!   click_listener_added (the :163 registration — ALWAYS, even
+//!   with the empty url); the handler guards ride SILENT (closest
+//!   None / button != 0 — the single :165-167 guard, the absent
+//!   prevent/open legs pin them); the left click on a link rides
+//!   prevent_default + open:{target}:{url} (the :168-169 order —
+//!   the open_link delegation, "tab" VERBATIM).
 //!
 //! The QUIRK class (recorded, NOT fixed):
 //! - is_rolling_version: String.includes is CASE-SENSITIVE — "T"
@@ -99,14 +130,27 @@
 //!   truthy/non-empty — the match rides the whitespace cell);
 //! - update: the "update-of:{token}" fixture convention — the
 //!   getter returns the property value, NOT the updater (the trace
-//!   pins the distinction).
+//!   pins the distinction);
+//! - add_event_listener (slice 3a): the activation keys are ==
+//!   EXACT (NOT includes — the near-miss "Enter " fires nothing);
+//! - init_links (slice 3a): the listener registers EVEN with the
+//!   empty url (the branch and the registration are independent —
+//!   the :154-170 shape);
+//! - init_version (slice 3a): the rolling branch swaps BOTH the
+//!   l10n id (the twilight suffix) AND the args isodate (the
+//!   :83-87 carrier — the firefox row carries the SAME args, the
+//!   isodate rides along too); the stable branch NEVER reads
+//!   build_date;
+//! - copy_build_info (slice 3a): the hint timer re-arms on EVERY
+//!   copy (the :128 clear precedes the :129 arm — the stale timer
+//!   dies; COPIED_HINT_MS rides VERBATIM).
 // ================================================================
 
 use super::{compare_legs, compare_result, merge_details, verdict, TraceSpec, Verdict};
 use crate::zen::about::{
-    arch, build_date, build_info, check_for_updates, destroy, is_rolling_version,
-    manual_update_url, open_link, release_notes_url, start_download, stop_update_checks, update,
-    update_version,
+    add_event_listener, arch, build_date, build_info, check_for_updates, copy_build_info, destroy,
+    init_links, init_version, is_rolling_version, manual_update_url, open_link, release_notes_url,
+    start_download, stop_update_checks, update, update_version, VersionArgs, VersionKeyListener,
 };
 use serde_json::Value;
 use std::cell::RefCell;
@@ -117,6 +161,23 @@ use std::rc::Rc;
 /// updater binding OFF the clippy::type_complexity lint (the
 /// selector_ops ListenerBox precedent).
 type AboutUpdaterSeams<'a> = (&'a dyn Fn(), &'a dyn Fn(), &'a dyn Fn());
+
+/// The trace-carried click event for the Q0406 link handler — the
+/// href + button facts ride the call (the witness FakeEvent shape).
+struct LinkClickEvent {
+    href: Option<String>,
+    button: i32,
+}
+
+/// The parked version-click handler slot (Q0400) — the
+/// type_complexity hygiene (the selector_ops ListenerBox precedent).
+type AboutClickSlot = Rc<RefCell<Option<Box<dyn FnMut() + 'static>>>>;
+
+/// The parked copy-hint timer callback slot (Q0403).
+type AboutTimerSlot = Rc<RefCell<Option<Box<dyn FnOnce() + 'static>>>>;
+
+/// The parked link click-handler slot (Q0406).
+type AboutLinkClickSlot = Rc<RefCell<Option<Box<dyn FnMut(&mut LinkClickEvent) + 'static>>>>;
 
 /// The string fact read (the panic form — the trace carries it).
 fn f_str(call: &Value, key: &str) -> String {
@@ -502,6 +563,245 @@ pub(in crate::host::equivalence) fn wire_about_open_link(spec: &TraceSpec) -> Ve
                 .push(format!("open_trusted_link_in:{value}:{target}"));
         }
     });
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0400 initVersion wiring — the version-row initialiser (the
+/// :84 is_rolling read ALWAYS; the :85 build_date read ONLY the
+/// rolling branch — the twilight id + the isodate carrier :83-87;
+/// the TWO attrs rows :88-97 — the element ids VERBATIM (the
+/// witness log format — the args pass-through rides the witness);
+/// the :99 click listener — ALWAYS; the click handler :100-101 —
+/// the collapsed read + the copy; the fire_click fact runs it).
+pub(in crate::host::equivalence) fn wire_about_init_version(spec: &TraceSpec) -> Verdict {
+    let version_display = f_str(&spec.call, "version_display");
+    let firefox_version = f_str(&spec.call, "firefox_version");
+    let arch_value = f_str(&spec.call, "arch");
+    let app_version = f_str(&spec.call, "app_version");
+    let app_build_id = f_str(&spec.call, "app_build_id");
+    let rolling = f_bool(&spec.call, "rolling");
+    let build_date_value = if rolling {
+        f_str(&spec.call, "build_date_value")
+    } else {
+        String::new()
+    };
+    let fire_click = f_bool(&spec.call, "fire_click");
+    let collapsed = if fire_click {
+        f_bool(&spec.call, "collapsed")
+    } else {
+        false
+    };
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let slot: AboutClickSlot = Rc::new(RefCell::new(None));
+    init_version(
+        &version_display,
+        &firefox_version,
+        &arch_value,
+        &app_version,
+        &app_build_id,
+        {
+            let l = legs.clone();
+            move |version: &str| {
+                l.borrow_mut().push(format!("is_rolling:{version}"));
+                rolling
+            }
+        },
+        {
+            let l = legs.clone();
+            let value = build_date_value.clone();
+            move |build_id: &str| {
+                l.borrow_mut().push(format!("build_date:{build_id}"));
+                value.clone()
+            }
+        },
+        {
+            let l = legs.clone();
+            move |element_id: &str, l10n_id: &str, _args: &VersionArgs| {
+                l.borrow_mut().push(format!("attrs:{element_id}:{l10n_id}"));
+            }
+        },
+        {
+            let l = legs.clone();
+            let s = slot.clone();
+            move |element_id: &str, handler: Box<dyn FnMut() + 'static>| {
+                l.borrow_mut().push(format!("listener:{element_id}"));
+                *s.borrow_mut() = Some(handler);
+            }
+        },
+        {
+            let l = legs.clone();
+            move || {
+                l.borrow_mut().push(format!("collapsed:{collapsed}"));
+                collapsed
+            }
+        },
+        {
+            let l = legs.clone();
+            move || l.borrow_mut().push("copy".to_string())
+        },
+    );
+    if fire_click {
+        if let Some(handler) = slot.borrow_mut().as_mut() {
+            handler();
+        }
+    }
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0401 addEventListener wiring — the version keydown
+/// registration (the :104-109 listener — registration fires
+/// NOTHING; the :105 activation keys "Enter" and " " are ==
+/// EXACT, NOT includes; the :106-107 order prevent_default THEN
+/// copy_build_info; the result carries the pushed record's event
+/// type — the VERBATIM "keydown" :104).
+pub(in crate::host::equivalence) fn wire_about_add_event_listener(spec: &TraceSpec) -> Verdict {
+    let event_type = f_str(&spec.call, "event_type");
+    let key = f_opt_str(&spec.call, "key");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let mut listeners: Vec<VersionKeyListener<String>> = Vec::new();
+    add_event_listener(
+        &mut listeners,
+        event_type,
+        |event: &String| event.clone(),
+        {
+            let l = legs.clone();
+            move |event: &mut String| l.borrow_mut().push(format!("prevent_default:{event}"))
+        },
+        {
+            let l = legs.clone();
+            move || l.borrow_mut().push("copy_build_info".to_string())
+        },
+    );
+    if let Some(key) = key {
+        let mut event = key;
+        for listener in listeners.iter_mut() {
+            (listener.handler)(&mut event);
+        }
+    }
+    let observed = legs.borrow().clone();
+    let result = match listeners.last() {
+        Some(record) => Value::from(record.event_type.as_str()),
+        None => Value::Null,
+    };
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0403 copyBuildInfo wiring — the copy-and-hint sequence
+/// (the :125-131 order: copy_string THEN set_hint_hidden(false)
+/// THEN clear_copied_timer THEN arm_timeout — the COPIED_HINT_MS
+/// 1500 VERBATIM :24; the parked callback :130 hides the hint —
+/// the fire_timer fact runs it exactly once — the witness pins
+/// the single run).
+pub(in crate::host::equivalence) fn wire_about_copy_build_info(spec: &TraceSpec) -> Verdict {
+    let build_info = f_str(&spec.call, "build_info");
+    let fire_timer = f_bool(&spec.call, "fire_timer");
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let slot: AboutTimerSlot = Rc::new(RefCell::new(None));
+    copy_build_info(
+        &build_info,
+        true,
+        {
+            let l = legs.clone();
+            move |info: &str| l.borrow_mut().push(format!("copy:{info}"))
+        },
+        {
+            let l = legs.clone();
+            move |hint: &mut bool, hidden: bool| {
+                l.borrow_mut().push(format!("hint_hidden:{hidden}"));
+                *hint = hidden;
+            }
+        },
+        {
+            let l = legs.clone();
+            move || l.borrow_mut().push("clear_timer".to_string())
+        },
+        {
+            let l = legs.clone();
+            let s = slot.clone();
+            move |ms: u64, callback: Box<dyn FnOnce() + 'static>| {
+                l.borrow_mut().push(format!("arm:{ms}"));
+                *s.borrow_mut() = Some(callback);
+            }
+        },
+    );
+    if fire_timer {
+        let callback = slot.borrow_mut().take().expect("the armed callback");
+        callback();
+    }
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::Null),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q0406 initLinks wiring — the release-notes href + the
+/// content click delegation (the :156-159 branch — the empty url
+/// removes, the truthy sets the href; the :163 listener — ALWAYS;
+/// the handler guards :164-167 ride SILENT — closest None /
+/// button != 0; the left click on a link :168-169 —
+/// prevent_default THEN the open_link delegation, "tab" VERBATIM).
+pub(in crate::host::equivalence) fn wire_about_init_links(spec: &TraceSpec) -> Verdict {
+    let url = f_str(&spec.call, "release_notes_url");
+    let fire_click = f_bool(&spec.call, "fire_click");
+    let click_href = f_opt_str(&spec.call, "click_href");
+    let click_button = if fire_click {
+        f_u64(&spec.call, "click_button") as i32
+    } else {
+        0
+    };
+    let legs: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
+    let slot: AboutLinkClickSlot = Rc::new(RefCell::new(None));
+    init_links(
+        &url,
+        &mut (),
+        {
+            let l = legs.clone();
+            move |_: &mut (), value: &str| l.borrow_mut().push(format!("href_set:{value}"))
+        },
+        {
+            let l = legs.clone();
+            move |_: &mut ()| l.borrow_mut().push("release_notes_removed".to_string())
+        },
+        &mut (),
+        {
+            let l = legs.clone();
+            let s = slot.clone();
+            move |_: &mut (), handler: Box<dyn FnMut(&mut LinkClickEvent) + 'static>| {
+                l.borrow_mut().push("click_listener_added".to_string());
+                *s.borrow_mut() = Some(handler);
+            }
+        },
+        |event: &LinkClickEvent| event.href.clone(),
+        |event: &LinkClickEvent| event.button,
+        {
+            let l = legs.clone();
+            move |_: &mut LinkClickEvent| l.borrow_mut().push("prevent_default".to_string())
+        },
+        {
+            let l = legs.clone();
+            move |value: &str, target: &str| l.borrow_mut().push(format!("open:{target}:{value}"))
+        },
+    );
+    if fire_click {
+        if let Some(handler) = slot.borrow_mut().as_mut() {
+            handler(&mut LinkClickEvent {
+                href: click_href,
+                button: click_button,
+            });
+        }
+    }
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, Value::Null),
