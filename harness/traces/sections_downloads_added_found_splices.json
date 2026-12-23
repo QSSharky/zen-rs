@@ -1,0 +1,22 @@
+{
+    "scenario": "sections_downloads_added_found_splices",
+    "port": "downloads_on_download_added",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:156-164 (Q1539 -- onDownloadAdded). Rust port src/zen/library/sections/downloads_lifecycle.rs on_download_added (:106). Cell: sections_downloads_added_found_splices -- the FOUND index - the splice BEFORE position 1 (the indexOf read; the download 9 rides VERBATIM). Witness: zen_library_sections_downloads_lifecycle_on_download_added_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [
+            5,
+            6
+        ],
+        "download": 9,
+        "insert_before": 6
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "splice_download:1:9",
+            "schedule_update"
+        ]
+    }
+}

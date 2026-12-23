@@ -1,0 +1,40 @@
+{
+    "scenario": "sections_downloads_compute_visible_query_gate",
+    "port": "downloads_compute_visible",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:259-277 (Q1553 -- #computeVisible). Rust port src/zen/library/sections/downloads.rs compute_visible (:591). Cell: sections_downloads_compute_visible_query_gate -- the query gate ON - the CHAINED in-family matches_query port runs per surviving row (REVERSE: row 2 first - its file_name leg rides; beta.doc/u2 miss \"x\" -> SKIP; row 1 - x-ray.doc HITS -> PASS; the OR short-circuits inside the port). Witness: zen_library_sections_compute_visible_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [
+            {
+                "handle": 1,
+                "file_type": null,
+                "end_time": null,
+                "file_name": "x-ray.doc",
+                "source_url": "u1"
+            },
+            {
+                "handle": 2,
+                "file_type": null,
+                "end_time": null,
+                "file_name": "beta.doc",
+                "source_url": "u2"
+            }
+        ],
+        "limit": 100,
+        "search_query": "x",
+        "active_types": [],
+        "when_cutoff": 0.0
+    },
+    "expected": {
+        "result": [
+            1
+        ],
+        "legs": [
+            "active_types",
+            "when_cutoff",
+            "file_name:2",
+            "file_name:1"
+        ]
+    }
+}

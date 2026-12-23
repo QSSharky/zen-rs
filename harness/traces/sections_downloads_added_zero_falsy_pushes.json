@@ -1,0 +1,22 @@
+{
+    "scenario": "sections_downloads_added_zero_falsy_pushes",
+    "port": "downloads_on_download_added",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:156-164 (Q1539 -- onDownloadAdded). Rust port src/zen/library/sections/downloads_lifecycle.rs on_download_added (:106). Cell: sections_downloads_added_zero_falsy_pushes -- the QUIRK - the insertBefore 0 is FALSY (the JS truthiness): the search is SKIPPED -> the PUSH path even when the list HOLDS a 0 (DA4). Witness: zen_library_sections_downloads_lifecycle_on_download_added_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [
+            0,
+            5
+        ],
+        "download": 9,
+        "insert_before": 0
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "push_download:9",
+            "schedule_update"
+        ]
+    }
+}

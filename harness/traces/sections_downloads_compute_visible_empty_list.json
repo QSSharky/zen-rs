@@ -1,0 +1,23 @@
+{
+    "scenario": "sections_downloads_compute_visible_empty_list",
+    "port": "downloads_compute_visible",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:259-277 (Q1553 -- #computeVisible). Rust port src/zen/library/sections/downloads.rs compute_visible (:591). Cell: sections_downloads_compute_visible_empty_list -- the EMPTY list - the BARE seams (active_types + when_cutoff) run EXACTLY ONCE each (they precede the loop - CV13); the per-row seams NEVER run; the result is the empty vector. Witness: zen_library_sections_compute_visible_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [],
+        "limit": 100,
+        "search_query": "",
+        "active_types": [
+            "img"
+        ],
+        "when_cutoff": 5.0
+    },
+    "expected": {
+        "result": [],
+        "legs": [
+            "active_types",
+            "when_cutoff"
+        ]
+    }
+}

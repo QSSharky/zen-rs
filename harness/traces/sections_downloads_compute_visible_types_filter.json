@@ -1,0 +1,50 @@
+{
+    "scenario": "sections_downloads_compute_visible_types_filter",
+    "port": "downloads_compute_visible",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:259-277 (Q1553 -- #computeVisible). Rust port src/zen/library/sections/downloads.rs compute_visible (:591). Cell: sections_downloads_compute_visible_types_filter -- the types filter ON - the file_type seam runs per row IN REVERSE order (3/2/1); the None answer (row 3) -> SKIP (the JS includes(undefined) = false - CV4); doc (row 2) -> SKIP; img (row 1) -> PASS. Witness: zen_library_sections_compute_visible_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [
+            {
+                "handle": 1,
+                "file_type": "img",
+                "end_time": 150.0,
+                "file_name": "a.txt",
+                "source_url": "u1"
+            },
+            {
+                "handle": 2,
+                "file_type": "doc",
+                "end_time": 50.0,
+                "file_name": "b.txt",
+                "source_url": "u2"
+            },
+            {
+                "handle": 3,
+                "file_type": null,
+                "end_time": null,
+                "file_name": "c.txt",
+                "source_url": "u3"
+            }
+        ],
+        "limit": 100,
+        "search_query": "",
+        "active_types": [
+            "img"
+        ],
+        "when_cutoff": 0.0
+    },
+    "expected": {
+        "result": [
+            1
+        ],
+        "legs": [
+            "active_types",
+            "when_cutoff",
+            "file_type:3",
+            "file_type:2",
+            "file_type:1"
+        ]
+    }
+}

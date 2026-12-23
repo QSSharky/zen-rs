@@ -1,0 +1,24 @@
+{
+    "scenario": "sections_downloads_removed_match_hides_menu",
+    "port": "downloads_on_download_removed",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:170-179 (Q1541 -- onDownloadRemoved). Rust port src/zen/library/sections/downloads_lifecycle.rs on_download_removed (:151). Cell: sections_downloads_removed_match_hides_menu -- the STRICT-equality MATCH (menuDownload === download) - the OPTIONAL hide chain fires; the menu handle 44 rides VERBATIM. Witness: zen_library_sections_downloads_lifecycle_on_download_removed_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [
+            5,
+            6
+        ],
+        "download": 6,
+        "menu_download": 6,
+        "menu": 44
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "splice_download:1",
+            "hide_popup:44",
+            "schedule_update"
+        ]
+    }
+}

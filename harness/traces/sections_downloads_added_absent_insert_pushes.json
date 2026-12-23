@@ -1,0 +1,22 @@
+{
+    "scenario": "sections_downloads_added_absent_insert_pushes",
+    "port": "downloads_on_download_added",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:156-164 (Q1539 -- onDownloadAdded). Rust port src/zen/library/sections/downloads_lifecycle.rs on_download_added (:106). Cell: sections_downloads_added_absent_insert_pushes -- the insertBefore ABSENT (the option bag empty) - the -1 sentinel pushes; the download 0 rides VERBATIM (the falsy-handle convention does NOT eat it here - it is the PUSHEE, DA5). Witness: zen_library_sections_downloads_lifecycle_on_download_added_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [
+            5,
+            6
+        ],
+        "download": 0,
+        "insert_before": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "push_download:0",
+            "schedule_update"
+        ]
+    }
+}

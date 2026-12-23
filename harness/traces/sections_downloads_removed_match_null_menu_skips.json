@@ -1,0 +1,22 @@
+{
+    "scenario": "sections_downloads_removed_match_null_menu_skips",
+    "port": "downloads_on_download_removed",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:170-179 (Q1541 -- onDownloadRemoved). Rust port src/zen/library/sections/downloads_lifecycle.rs on_download_removed (:151). Cell: sections_downloads_removed_match_null_menu_skips -- the match BUT the menu ABSENT - the optional hide leg SKIPS (the splice still fires at index 0). Witness: zen_library_sections_downloads_lifecycle_on_download_removed_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [
+            5
+        ],
+        "download": 5,
+        "menu_download": 5,
+        "menu": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "splice_download:0",
+            "schedule_update"
+        ]
+    }
+}

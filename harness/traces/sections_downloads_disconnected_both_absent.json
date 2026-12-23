@@ -1,0 +1,19 @@
+{
+    "scenario": "sections_downloads_disconnected_both_absent",
+    "port": "downloads_disconnected_callback",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:95-102 (Q1530 -- disconnectedCallback). Rust port src/zen/library/sections/downloads_lifecycle.rs disconnected_callback (:54). Cell: sections_downloads_disconnected_both_absent -- BOTH handles absent - the optional chains SKIP; the nullify legs are UNCONDITIONAL (they fire EVEN when the data/menu are absent - DC2/DC5). Witness: zen_library_sections_downloads_lifecycle_disconnected_callback_tests.rs.",
+    "facts": {},
+    "call": {
+        "data": null,
+        "menu": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "super_disconnected",
+            "nullify_data",
+            "nullify_menu"
+        ]
+    }
+}

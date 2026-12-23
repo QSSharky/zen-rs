@@ -1,0 +1,19 @@
+{
+    "scenario": "sections_downloads_action_shown_case_sensitive",
+    "port": "downloads_is_action_shown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:488-499 (Q1570 -- #isActionShown). Rust port src/zen/library/sections/downloads_lifecycle.rs is_action_shown (:331). Cell: sections_downloads_action_shown_case_sensitive -- the QUIRK - the switch arms are CASE-SENSITIVE: \"Pause\" (capitalized) MISSES the pause arm and hits the DEFAULT (true - NOT !stopped which would be false); the seam NEVER fires. Witness: zen_library_sections_downloads_lifecycle_is_action_shown_tests.rs.",
+    "facts": {},
+    "call": {
+        "action": "Pause",
+        "download": 1,
+        "stopped": true,
+        "canceled": false,
+        "has_partial_data": false,
+        "blocked_answer": false
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

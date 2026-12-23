@@ -1051,11 +1051,25 @@ fn recorded_traces_all_match() {
     // replica against the bins (35 pins) and the emitted cells
     // cross-check it (22 — the observables: result + leg order).
     // Every scenario MATCHES the pinned observable.
+    // INTEGRATION-171 slice 1: the ZenLibraryDownloadsSection
+    // family (downloads-section remainder) x42 — TEN of the
+    // ELEVEN unwired DONE ports of the family DONE-tier (the
+    // slice CLOSES the tier 43/43: 32 already wired + 10 new
+    // wires + ONE shared-port row RECORDED, NOT re-wired — the
+    // clamp precedent: Q1555 previewUrl is VERBATIM-IDENTICAL
+    // to the widget Q1497 #previewUrl — the physical port
+    // widget.rs:362 is ALREADY WIRED via the widget_preview_url
+    // key + 4 traces). Witness: the TEN port-phase bins (they
+    // ARE the contract table; the compute_visible bin carries
+    // NO downloads infix); the generator pins the replica
+    // against the bins (69 pins) and the emitted cells
+    // cross-check it (42 — the observables: result + leg
+    // order). Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4007,
-        "the recorded slice covers four thousand seven scenarios"
+        4049,
+        "the recorded slice covers four thousand forty-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1078,7 +1092,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4007; divergence 0; unsupported 0; total 4007"),
+        report.contains("summary: match 4049; divergence 0; unsupported 0; total 4049"),
         "the summary counts: {report}"
     );
     for spec in &specs {

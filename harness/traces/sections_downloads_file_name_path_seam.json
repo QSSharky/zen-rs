@@ -1,0 +1,18 @@
+{
+    "scenario": "sections_downloads_file_name_path_seam",
+    "port": "downloads_file_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:207-211 (Q1545 -- fileName). Rust port src/zen/library/sections/downloads.rs file_name (:489). Cell: sections_downloads_file_name_path_seam -- the NON-EMPTY path - the seam fires EXACTLY ONCE with the path VERBATIM (no normalization, no trimming, no case change); the ANSWER rides back (the marker form pins the pass-through - NOT a computed basename). Witness: zen_library_sections_downloads_file_name_tests.rs.",
+    "facts": {},
+    "call": {
+        "path": "a/b/c.txt",
+        "url": "https://x/y",
+        "filename_answer": "FN:a/b/c.txt"
+    },
+    "expected": {
+        "result": "FN:a/b/c.txt",
+        "legs": [
+            "path_utils_filename:a/b/c.txt"
+        ]
+    }
+}

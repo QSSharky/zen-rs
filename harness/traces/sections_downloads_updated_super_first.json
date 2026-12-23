@@ -1,0 +1,20 @@
+{
+    "scenario": "sections_downloads_updated_super_first",
+    "port": "downloads_updated",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:187-197 (Q1543 -- updated). Rust port src/zen/library/sections/downloads_lifecycle.rs updated (:198). Cell: sections_downloads_updated_super_first -- the EMPTY visible list - the super leg ONLY (the carrier 77 rides VERBATIM into the host-chained base leg; UP1/UP7). Witness: zen_library_sections_downloads_lifecycle_updated_tests.rs.",
+    "facts": {},
+    "call": {
+        "changed_properties": 77,
+        "visible": [],
+        "succeeded": [],
+        "refreshed": [],
+        "refresh_errors": {}
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "super_updated:77"
+        ]
+    }
+}

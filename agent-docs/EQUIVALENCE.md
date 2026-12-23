@@ -8951,6 +8951,116 @@ eq_op 2 — baseline без дрейфа; харнес 2/2 (4007/4007) с
 дельта НУЛЕВАЯ ожидаема (новые трейсы суть СЦЕНАРИИ, число
 тест-функций не меняется).
 
+## Срез 144 (INTEGRATION-171): ZenLibraryDownloadsSection.mjs,
+семья (downloads-section remainder) — СЛАЙС 1 — ДЕСЯТЬ pub
+free-function портов из ОДИННАДЦАТИ анонсированных
+(disconnectedCallback Q1530 / onDownloadAdded Q1539 /
+onDownloadRemoved Q1541 / updated Q1543 / onShown Q1544 /
+fileName Q1545 / matchesQuery Q1549 / computeVisible Q1553 /
+iconUrl Q1554 / isActionShown Q1570; ядра —
+src/zen/library/sections/downloads_lifecycle.rs
+:54/:106/:151/:198/:241/:271/:303/:331 + sections/downloads.rs
+:489/:591; JS 835 строк — :95/:156/:170/:187/:199/:207/:238/
+:259/:281/:488). DONE-тир семьи — 43 строки очереди: 32 уже
+wired + 10 новых wires — тир ЗАКРЫТ 42/43; ОДНА строка
+(previewUrl Q1555, JS :295) — SHARED PORT: JS-тело
+VERBATIM-идентично widget Q1497 #previewUrl
+(ZenLibraryWidget.sys.mjs:580), физический порт widget.rs:362
+УЖЕ wired (ключ widget_preview_url, 4 трейса) — строка
+ЗАПИСАНА, НЕ переподключена (прецедент clamp Q1770/Q1812 ->
+Q0598 — b169; сама очередь указывает Q1555 на widget.rs:362;
+module-док downloads_lifecycle.rs явно фиксирует shared-port
+решение). NS-остаток семьи — 15 строк — слой 5 (не тронут).
+42 ячейки трасс. Witness-контракт — ДЕСЯТЬ port-phase бинов
+(они И ЕСТЬ контрактная таблица; compute_visible-бин БЕЗ
+downloads infix): 7+7+7+8+7+10+7+15+7+7 = 82 теста.
+Генератор пинит реплику против бинов (69 пинов);
+emitted-ячейки кросс-чекают (42 — результат + порядок ног;
+TOTAL 111 проверок). Конвенции ног: lifecycle super-ноги
+super_disconnected / super_updated:{carrier} / super_shown;
+data/menu-цепочки remove_view:{h} / hide_popup:{h} /
+remove_menu:{h}; БЕЗУСЛОВНЫЕ nullify-ноги nullify_data /
+nullify_menu (прецедент Q1698/Q1683 — стреляют ДАЖЕ при
+absent handle); list-опы push_download:{d} /
+splice_download:{i}:{d} (added) / splice_download:{i}
+(removed); in-family schedule-нога schedule_update (Q1542
+DONE порт через шов); refreshed-set запись add_refreshed:{d}
+ПЕРЕД refresh:{d} (UP3 — membership ВЫЖИВАЕТ при failed
+refresh); console-error нога log_error:{msg} (.catch-ветка —
+B309); shown-ноги rebuild_refreshed / request_update;
+PathUtils stand-in path_utils_filename:{path} (прецедент
+b169 L({id}) — ambient global инъектируется как шов);
+matches_query name-нога file_name:{d}; compute_visible
+bare-швы active_types / when_cutoff (РОВНО ОДИН вызов даже
+на EMPTY списке — CV13) + per-row file_type:{h} /
+end_time:{h} ноги В REVERSE ORDER + the CHAINED matches_query
+file_name:{h} ноги (in-family Q1549 порт едет как шов —
+consumer-ports-take-seams); is_blocked нога is_blocked:{d}
+(ТОЛЬКО unblock-ветка — IA5). f64-домен: trace JSON НЕ несёт
+NaN/Infinity — undefined endTime маппится в null (wire
+маппит null -> NaN — документированный хост-маппинг);
+Infinity-пробы остаются BIN-ONLY (генератор пинит). Квирки
+(записаны, НЕ починены): (1) onDownloadAdded — insertBefore 0
+FALSY (JS truthiness — push-путь даже если список ДЕРЖИТ 0 —
+DA4); not-found и falsy cases CONVERGE на push (-1 sentinel);
+(2) onDownloadRemoved — null menuDownload НИКОГДА не матчит
+handle (JS null === number — DR5: 0 handle НЕ матчит null);
+(3) updated — add_refreshed-запись ПЕРЕД refresh
+(membership выживает при failure — UP6: нет retry на поздних
+хук-ранах); (4) fileName — space-путь « » TRUTHY (JS string
+truthiness — шов получает « » VERBATIM — FN4); (5)
+matchesQuery — пустой query матчит ВСЁ (contains("") — MQ4);
+OR SHORT-CIRCUITS (name-нога hits -> url-нога SKIPS);
+(6) computeVisible — REVERSE итерация (newest first — CV1);
+&& SHORT-CIRCUIT (types empty -> file_type NEVER runs;
+cutoff falsy -> end_time NEVER runs); query guard (empty ->
+matches_query NEVER runs — CV9); limit PUSH-THEN-CHECK
+(limit 0 отвечает ОДИН элемент — CV11 QUIRK; VERBATIM >=);
+NaN endTime -> comparison false -> SKIP; bare-швы РОВНО 1
+вызов даже на пустом списке (CV13); (7) iconUrl — пустой И
+null путь оба отвечают unknown-иконкой (succeeded-флаг НЕ
+влияет на guard — IC1/IC2); «/» TRUTHY (IC6); шаблон
+VERBATIM; (8) isActionShown — switch-ветки CASE-SENSITIVE
+(«Pause» -> DEFAULT true, НЕ pause-ветка); resume-конъюнкция
+требует ОБОИХ полей (IA2); default покрывает пустую action
+(IA4); isBlocked-шов стреляет ТОЛЬКО на unblock (IA5).
+Метрики: трассы 4007 -> 4049 (+42); cp 124.3% -> 124.71%
+(rust 3301 -> 3311, +10 уникальных wire-имён — дедупликации
+НЕТ, все десять уникальны; type-struct DownloadsCvRow именем
+не считается — прецедент b170 EmojiCb); occ 3934 -> 3944
+(+10); mine 3412 -> 3422 (+10); реестр 1117 -> 1127
+named-арм (+10); run_spec 1470 -> 1480 строк (+10); очередь
+md5 07988bfe -> 2113712b (audit-регенерация — tool-managed,
+x2 стабилен; Inventory-числа 3934->3944 / 3412->3422 /
+Rust=3301->3311 + сдвиги нумерации; DONE/NS-метки не
+тронуты); DONE 1469 / NS 1364 инвариантны; остаток 1217
+инвариантен. Wire — семейный файл wirings/library_sections.rs
+(+10 wire-функций ДОПИСАНО в хвост — перед тест-модулем;
+импорт полного пути
+crate::zen::library::sections::downloads_lifecycle в
+алфавитной позиции после downloads; DownloadsCvRow —
+host-side opaque-row struct (B172 opaque-конвенция —
+пресуществующие ссылки :1996/:2052); compute_visible —
+цепочка РЕАЛЬНОГО in-family matches_query-порта как шва
+(consumer-ports-take-seams); end_time null -> NaN —
+документированный хост-маппинг). Все 10 wire-имён + 10
+dispatch-ключей свободны (проверено по реестру: коллизий
+НЕТ). Инциденты: (1) compute_visible bare-швы — первые 6
+сценариев diverged (замыкания || types / || cutoff не пушали
+ноги active_types / when_cutoff) — поправлено (структурный
+фикс); (2) ложный PASS witness-гейта с несуществующим именем
+бина (zen_library_sections_file_name_tests — без downloads
+infix; grep-логика гейта ошибку cargo не поймала) —
+ПЕРЕЗАПУЩЕН с правильными именами всех 10 бинов — PASS
+(наблюдение за тулой — НЕ чинил: тулы вручную не трогаю);
+(3) гильеметы в js_origin — ASCII-нормализация генератора
+(трейсы PURE ASCII: эм-тире -> дефис, « » -> латинские
+кавычки). Quick-гейты чисты: check 120 / clippy 192 / eq_op
+2 — baseline без дрейфа; харнес 2/2 (4049/4049) — после
+фикса bare-швов; witness-бины 82/82 (10 бинов); полный
+сьёт — дельта НУЛЕВАЯ ожидаема (новые трейсы суть СЦЕНАРИИ,
+число тест-функций не меняется).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -10749,6 +10859,48 @@ eq_op 2 — baseline без дрейфа; харнес 2/2 (4007/4007) с
 | sections_downloads_when_cutoff_null_days | downloads_when_cutoff | hand-fixture | match |
 | sections_downloads_when_cutoff_seven_days | downloads_when_cutoff | hand-fixture | match |
 | sections_downloads_when_cutoff_zero_days | downloads_when_cutoff | hand-fixture | match |
+| sections_downloads_action_shown_case_sensitive | downloads_is_action_shown | hand-fixture | match |
+| sections_downloads_action_shown_default_empty | downloads_is_action_shown | hand-fixture | match |
+| sections_downloads_action_shown_pause_open | downloads_is_action_shown | hand-fixture | match |
+| sections_downloads_action_shown_pause_stopped | downloads_is_action_shown | hand-fixture | match |
+| sections_downloads_action_shown_resume_both | downloads_is_action_shown | hand-fixture | match |
+| sections_downloads_action_shown_resume_no_partial | downloads_is_action_shown | hand-fixture | match |
+| sections_downloads_action_shown_unblock_blocked | downloads_is_action_shown | hand-fixture | match |
+| sections_downloads_added_absent_insert_pushes | downloads_on_download_added | hand-fixture | match |
+| sections_downloads_added_found_splices | downloads_on_download_added | hand-fixture | match |
+| sections_downloads_added_not_found_pushes | downloads_on_download_added | hand-fixture | match |
+| sections_downloads_added_zero_falsy_pushes | downloads_on_download_added | hand-fixture | match |
+| sections_downloads_compute_visible_cutoff_skip | downloads_compute_visible | hand-fixture | match |
+| sections_downloads_compute_visible_empty_list | downloads_compute_visible | hand-fixture | match |
+| sections_downloads_compute_visible_push_then_check | downloads_compute_visible | hand-fixture | match |
+| sections_downloads_compute_visible_query_gate | downloads_compute_visible | hand-fixture | match |
+| sections_downloads_compute_visible_reverse | downloads_compute_visible | hand-fixture | match |
+| sections_downloads_compute_visible_types_filter | downloads_compute_visible | hand-fixture | match |
+| sections_downloads_disconnected_both_absent | downloads_disconnected_callback | hand-fixture | match |
+| sections_downloads_disconnected_data_only | downloads_disconnected_callback | hand-fixture | match |
+| sections_downloads_disconnected_full_order | downloads_disconnected_callback | hand-fixture | match |
+| sections_downloads_disconnected_menu_only | downloads_disconnected_callback | hand-fixture | match |
+| sections_downloads_file_name_empty_path_url | downloads_file_name | hand-fixture | match |
+| sections_downloads_file_name_path_seam | downloads_file_name | hand-fixture | match |
+| sections_downloads_file_name_space_path_truthy | downloads_file_name | hand-fixture | match |
+| sections_downloads_icon_slash_truthy | downloads_icon_url | hand-fixture | match |
+| sections_downloads_icon_template_failed | downloads_icon_url | hand-fixture | match |
+| sections_downloads_icon_template_succeeded | downloads_icon_url | hand-fixture | match |
+| sections_downloads_icon_unknown_empty | downloads_icon_url | hand-fixture | match |
+| sections_downloads_matches_both_miss | downloads_matches_query | hand-fixture | match |
+| sections_downloads_matches_empty_query | downloads_matches_query | hand-fixture | match |
+| sections_downloads_matches_name_hit | downloads_matches_query | hand-fixture | match |
+| sections_downloads_matches_url_hit | downloads_matches_query | hand-fixture | match |
+| sections_downloads_removed_found_splices | downloads_on_download_removed | hand-fixture | match |
+| sections_downloads_removed_match_hides_menu | downloads_on_download_removed | hand-fixture | match |
+| sections_downloads_removed_match_null_menu_skips | downloads_on_download_removed | hand-fixture | match |
+| sections_downloads_removed_not_found | downloads_on_download_removed | hand-fixture | match |
+| sections_downloads_removed_null_never_matches_zero | downloads_on_download_removed | hand-fixture | match |
+| sections_downloads_shown_three_legs | downloads_on_shown | hand-fixture | match |
+| sections_downloads_updated_double_gate_order | downloads_updated | hand-fixture | match |
+| sections_downloads_updated_err_logs | downloads_updated | hand-fixture | match |
+| sections_downloads_updated_gate_filters | downloads_updated | hand-fixture | match |
+| sections_downloads_updated_super_first | downloads_updated | hand-fixture | match |
 | sections_history_active_days_default | history_active_days_old | hand-fixture | match |
 | sections_history_active_days_set | history_active_days_old | hand-fixture | match |
 | sections_history_active_sort_fallback | history_active_sort | hand-fixture | match |
@@ -12961,4 +13113,4 @@ eq_op 2 — baseline без дрейфа; харнес 2/2 (4007/4007) с
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4007; divergence 0; unsupported 0; total 4007
+summary: match 4049; divergence 0; unsupported 0; total 4049

@@ -1,0 +1,19 @@
+{
+    "scenario": "sections_downloads_matches_name_hit",
+    "port": "downloads_matches_query",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:238-244 (Q1549 -- #matchesQuery). Rust port src/zen/library/sections/downloads_lifecycle.rs matches_query (:271). Cell: sections_downloads_matches_name_hit -- the NAME leg hits (the query lowercases port-side; BOTH sides case-insensitive - FILE vs my file.pdf); the name-leg seam ALWAYS fires (the param extraction is eager - MQ1/MQ5). Witness: zen_library_sections_downloads_lifecycle_matches_query_tests.rs.",
+    "facts": {},
+    "call": {
+        "download": 1,
+        "search_query": "FILE",
+        "file_name_answer": "my file.pdf",
+        "source_url": "https://x.org/y"
+    },
+    "expected": {
+        "result": true,
+        "legs": [
+            "file_name:1"
+        ]
+    }
+}

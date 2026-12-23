@@ -1,0 +1,15 @@
+{
+    "scenario": "sections_downloads_icon_template_succeeded",
+    "port": "downloads_icon_url",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:281-288 (Q1554 -- #iconUrl). Rust port src/zen/library/sections/downloads_lifecycle.rs icon_url (:303). Cell: sections_downloads_icon_template_succeeded -- the present path - the template moz-icon://{path}?size=32 + the succeeded-conditional &state=normal suffix; the path rides VERBATIM. Witness: zen_library_sections_downloads_lifecycle_icon_url_tests.rs.",
+    "facts": {},
+    "call": {
+        "target_path": "/tmp/x.pdf",
+        "succeeded": true
+    },
+    "expected": {
+        "result": "moz-icon:///tmp/x.pdf?size=32&state=normal",
+        "legs": []
+    }
+}

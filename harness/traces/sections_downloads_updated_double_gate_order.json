@@ -1,0 +1,30 @@
+{
+    "scenario": "sections_downloads_updated_double_gate_order",
+    "port": "downloads_updated",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:187-197 (Q1543 -- updated). Rust port src/zen/library/sections/downloads_lifecycle.rs updated (:198). Cell: sections_downloads_updated_double_gate_order -- the double gate (succeeded && !refreshed) passes BOTH - the IN-ORDER sweep; the add PRECEDES the refresh per download (UP2/UP3). Witness: zen_library_sections_downloads_lifecycle_updated_tests.rs.",
+    "facts": {},
+    "call": {
+        "changed_properties": 0,
+        "visible": [
+            3,
+            8
+        ],
+        "succeeded": [
+            3,
+            8
+        ],
+        "refreshed": [],
+        "refresh_errors": {}
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "super_updated:0",
+            "add_refreshed:3",
+            "refresh:3",
+            "add_refreshed:8",
+            "refresh:8"
+        ]
+    }
+}

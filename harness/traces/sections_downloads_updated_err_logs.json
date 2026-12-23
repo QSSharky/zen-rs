@@ -1,0 +1,29 @@
+{
+    "scenario": "sections_downloads_updated_err_logs",
+    "port": "downloads_updated",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:187-197 (Q1543 -- updated). Rust port src/zen/library/sections/downloads_lifecycle.rs updated (:198). Cell: sections_downloads_updated_err_logs -- the FAILED refresh - the .catch(console.error) arm feeds the log_error leg; the add PRECEDES (the membership SURVIVES the failure - UP6: no retry on the later runs). Witness: zen_library_sections_downloads_lifecycle_updated_tests.rs.",
+    "facts": {},
+    "call": {
+        "changed_properties": 0,
+        "visible": [
+            7
+        ],
+        "succeeded": [
+            7
+        ],
+        "refreshed": [],
+        "refresh_errors": {
+            "7": "boom"
+        }
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "super_updated:0",
+            "add_refreshed:7",
+            "refresh:7",
+            "log_error:boom"
+        ]
+    }
+}

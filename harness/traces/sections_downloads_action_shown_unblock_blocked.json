@@ -1,0 +1,21 @@
+{
+    "scenario": "sections_downloads_action_shown_unblock_blocked",
+    "port": "downloads_is_action_shown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:488-499 (Q1570 -- #isActionShown). Rust port src/zen/library/sections/downloads_lifecycle.rs is_action_shown (:331). Cell: sections_downloads_action_shown_unblock_blocked -- the unblock arm - the lazy.isBlocked DELEGATION fires with the handle 7 VERBATIM (the ONLY branch where the seam runs - IA5); the answer rides back. Witness: zen_library_sections_downloads_lifecycle_is_action_shown_tests.rs.",
+    "facts": {},
+    "call": {
+        "action": "unblock",
+        "download": 7,
+        "stopped": false,
+        "canceled": false,
+        "has_partial_data": false,
+        "blocked_answer": true
+    },
+    "expected": {
+        "result": true,
+        "legs": [
+            "is_blocked:7"
+        ]
+    }
+}

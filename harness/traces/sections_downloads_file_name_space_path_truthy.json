@@ -1,0 +1,18 @@
+{
+    "scenario": "sections_downloads_file_name_space_path_truthy",
+    "port": "downloads_file_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:207-211 (Q1545 -- fileName). Rust port src/zen/library/sections/downloads.rs file_name (:489). Cell: sections_downloads_file_name_space_path_truthy -- the QUIRK boundary - the space path \" \" is TRUTHY (the JS string truthiness): the seam fires with \" \" VERBATIM (the leg carries the trailing space). Witness: zen_library_sections_downloads_file_name_tests.rs.",
+    "facts": {},
+    "call": {
+        "path": " ",
+        "url": "u",
+        "filename_answer": "FN: "
+    },
+    "expected": {
+        "result": "FN: ",
+        "legs": [
+            "path_utils_filename: "
+        ]
+    }
+}

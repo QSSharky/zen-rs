@@ -1,0 +1,15 @@
+{
+    "scenario": "sections_downloads_icon_slash_truthy",
+    "port": "downloads_icon_url",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:281-288 (Q1554 -- #iconUrl). Rust port src/zen/library/sections/downloads_lifecycle.rs icon_url (:303). Cell: sections_downloads_icon_slash_truthy -- the QUIRK boundary - \"/\" is TRUTHY (the non-empty check): NOT the unknown icon; the bare root path rides into the template. Witness: zen_library_sections_downloads_lifecycle_icon_url_tests.rs.",
+    "facts": {},
+    "call": {
+        "target_path": "/",
+        "succeeded": false
+    },
+    "expected": {
+        "result": "moz-icon:///?size=32",
+        "legs": []
+    }
+}

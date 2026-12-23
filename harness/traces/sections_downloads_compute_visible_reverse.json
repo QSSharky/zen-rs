@@ -1,0 +1,47 @@
+{
+    "scenario": "sections_downloads_compute_visible_reverse",
+    "port": "downloads_compute_visible",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:259-277 (Q1553 -- #computeVisible). Rust port src/zen/library/sections/downloads.rs compute_visible (:591). Cell: sections_downloads_compute_visible_reverse -- the REVERSE iteration - the visible list is NEWEST-first (the handles 3/2/1 - the CV1); ALL three gates OFF (types empty, cutoff 0.0 falsy, query empty) -> the per-row seams NEVER run; the BARE seams fire EXACTLY ONCE (CV13). Witness: zen_library_sections_compute_visible_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [
+            {
+                "handle": 1,
+                "file_type": "img",
+                "end_time": 150.0,
+                "file_name": "a.txt",
+                "source_url": "u1"
+            },
+            {
+                "handle": 2,
+                "file_type": "doc",
+                "end_time": 50.0,
+                "file_name": "b.txt",
+                "source_url": "u2"
+            },
+            {
+                "handle": 3,
+                "file_type": null,
+                "end_time": null,
+                "file_name": "c.txt",
+                "source_url": "u3"
+            }
+        ],
+        "limit": 100,
+        "search_query": "",
+        "active_types": [],
+        "when_cutoff": 0.0
+    },
+    "expected": {
+        "result": [
+            3,
+            2,
+            1
+        ],
+        "legs": [
+            "active_types",
+            "when_cutoff"
+        ]
+    }
+}

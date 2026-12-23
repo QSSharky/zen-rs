@@ -1,0 +1,19 @@
+{
+    "scenario": "sections_downloads_matches_both_miss",
+    "port": "downloads_matches_query",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:238-244 (Q1549 -- #matchesQuery). Rust port src/zen/library/sections/downloads_lifecycle.rs matches_query (:271). Cell: sections_downloads_matches_both_miss -- BOTH legs miss - the false answer (the name leg still fired - the seam is eager; the url leg is a PURE read). Witness: zen_library_sections_downloads_lifecycle_matches_query_tests.rs.",
+    "facts": {},
+    "call": {
+        "download": 1,
+        "search_query": "zzz",
+        "file_name_answer": "my file.pdf",
+        "source_url": "https://x.org/y"
+    },
+    "expected": {
+        "result": false,
+        "legs": [
+            "file_name:1"
+        ]
+    }
+}

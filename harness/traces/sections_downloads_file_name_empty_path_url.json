@@ -1,0 +1,16 @@
+{
+    "scenario": "sections_downloads_file_name_empty_path_url",
+    "port": "downloads_file_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:207-211 (Q1545 -- fileName). Rust port src/zen/library/sections/downloads.rs file_name (:489). Cell: sections_downloads_file_name_empty_path_url -- the EMPTY (falsy) path - the seam is NOT called; the source.url member rides VERBATIM (the host maps null/undefined onto the empty &str - the Q1497 widget falsy precedent). Witness: zen_library_sections_downloads_file_name_tests.rs.",
+    "facts": {},
+    "call": {
+        "path": "",
+        "url": "https://x/y",
+        "filename_answer": "FN:x"
+    },
+    "expected": {
+        "result": "https://x/y",
+        "legs": []
+    }
+}

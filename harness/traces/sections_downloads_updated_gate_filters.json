@@ -1,0 +1,31 @@
+{
+    "scenario": "sections_downloads_updated_gate_filters",
+    "port": "downloads_updated",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:187-197 (Q1543 -- updated). Rust port src/zen/library/sections/downloads_lifecycle.rs updated (:198). Cell: sections_downloads_updated_gate_filters -- the gate FILTERS - 6 fails the !refreshed leg (the membership), 7 fails the succeeded leg; ONLY 5 sweeps (the super leg first). Witness: zen_library_sections_downloads_lifecycle_updated_tests.rs.",
+    "facts": {},
+    "call": {
+        "changed_properties": 0,
+        "visible": [
+            5,
+            6,
+            7
+        ],
+        "succeeded": [
+            5,
+            6
+        ],
+        "refreshed": [
+            6
+        ],
+        "refresh_errors": {}
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "super_updated:0",
+            "add_refreshed:5",
+            "refresh:5"
+        ]
+    }
+}

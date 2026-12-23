@@ -11814,33 +11814,121 @@ clippy 192 = baseline (192 warnings emitted — футер
 Слайс подведён — СЕМЬ портов в 22 ячейках; wire-семья emoji_ops
 DONE-тир ЗАКРЫТ 7/7; NS-остаток семьи 10 строк — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-171: ZenLibraryDownloadsSection.mjs
-семья (downloads-section remainder) — СЛАЙС 1 — ОДИННАДЦАТЬ pub
-free-function портов (disconnectedCallback Q1530 /
-onDownloadAdded Q1539 / onDownloadRemoved Q1541 / updated
-Q1543 / onShown Q1544 / fileName Q1545 / matchesQuery Q1549 /
-computeVisible Q1553 / iconUrl Q1554 / previewUrl Q1555 /
-isActionShown Q1570; ядра — sections/downloads_lifecycle.rs
+(батч INTEGRATION-171; семья ZenLibraryDownloadsSection.mjs
+(downloads-section remainder) — слайс 1 от 2026-12-24): ДЕСЯТЬ
+pub free-function портов из ОДИННАДЦАТИ анонсированных
+(disconnectedCallback Q1530 / onDownloadAdded Q1539 /
+onDownloadRemoved Q1541 / updated Q1543 / onShown Q1544 /
+fileName Q1545 / matchesQuery Q1549 / computeVisible Q1553 /
+iconUrl Q1554 / isActionShown Q1570; ядра —
+src/zen/library/sections/downloads_lifecycle.rs
 :54/:106/:151/:198/:241/:271/:303/:331 + sections/downloads.rs
-:489/:591 + library/widget.rs :362). DONE-тир семьи — 43 строки
-очереди: 32 уже wired (семейный файл wirings/library_sections.rs
-— wire_downloads_* армы); слайс 1 ЗАКРЫВАЕТ тир 43/43. У ВСЕХ
-11 портов ЕСТЬ собственные witness-бины
-(zen_library_sections_*: downloads_lifecycle_disconnected_callback /
-downloads_lifecycle_on_download_added /
-downloads_lifecycle_on_download_removed /
-downloads_lifecycle_updated / downloads_lifecycle_on_shown /
-downloads_file_name / downloads_lifecycle_matches_query /
-compute_visible / downloads_lifecycle_icon_url /
-downloads_preview_url / downloads_lifecycle_is_action_shown) —
-ЕСТЬ контрактная таблица (прецедент b166/b168/b170: реплика
-пинится против бинов). Конвенции: dispatch-ключи downloads_*
-(BARE — как у существующей семьи); имена сценариев
-sections_downloads_* (семейное соглашение library_sections);
-wire-функции wire_downloads_* ДОПИСЫВАЮТСЯ в семейный файл
-wirings/library_sections.rs (11 имён свободны — проверено по
-реестру: ни коллизий ключей, ни коллизий wire-имён НЕТ). Ожидание: ~22-33
-ячейки трасс; реестр 1117 -> 1128 named-арм.
+:489/:591; JS ZenLibraryDownloadsSection.mjs
+:95/:156/:170/:187/:199/:207/:238/:259/:281/:488; 835 строк).
+DONE-тир семьи — 43 строки очереди: 32 уже wired + 10 новых
+wires — тир ЗАКРЫТ 42/43; ОДНА строка (previewUrl Q1555) —
+SHARED PORT, ЗАПИСАНА, НЕ переподключена. NS-остаток семьи —
+15 строк — слой 5 (не тронут).
+
+КОРРЕКЦИЯ анонса b170 (анонс говорил «11 портов / ~22-33
+ячейки / реестр -> 1128»; ФАКТ — иначе): (1) Q1555 previewUrl
+(JS :295) — SHARED PORT: JS-тело VERBATIM-идентично widget
+Q1497 #previewUrl (ZenLibraryWidget.sys.mjs:580); физический
+порт library/widget.rs:362 УЖЕ wired (ключ widget_preview_url,
+4 трейса) — downloads-строка ЗАПИСАНА, НЕ подключена повторно
+(прецедент clamp Q1770/Q1812 -> Q0598 — b169; сама очередь
+указывает Q1555 на widget.rs:362; module-док
+downloads_lifecycle.rs явно фиксирует shared-port решение —
+порт-фаза уже зафиксировала его); (2) wire-функций +10 (НЕ
++11); реестр 1117 -> 1127 named-арм (+10 — НЕ 1128);
+(3) ячеек 42 (контракт богаче оценки ~22-33); (4) Q1545
+fileName — wiring НЕ дублирует widget-порт: ключ
+widget_file_name зовёт widget::file_name (widget.rs:497 —
+ДРУГОЙ порт, carrier form: widget side host-extracts
+members, section side несёт DownloadNameRow — B169
+audit-lesson note в порт-доке); физический порт downloads.rs
+:489 НЕ был wired — wire_downloads_file_name подключает его.
+
+Witness-контракт — ДЕСЯТЬ port-phase бинов (они И ЕСТЬ
+контрактная таблица; compute_visible-бин БЕЗ downloads
+infix): disconnected_callback 7 / on_download_added 7 /
+on_download_removed 7 / updated 8 / on_shown 7 / file_name
+10 / matches_query 7 / compute_visible 15 / icon_url 7 /
+is_action_shown 7 — TOTAL 82 теста (гейт tests поимённо —
+PASS). Генератор пинит реплику против бинов (69 пинов — все
+ok); emitted-ячейки кросс-чекают (42 — результат + порядок
+ног; TOTAL 111 проверок).
+
+Квирки (записаны, НЕ починены): (1) onDownloadAdded —
+insertBefore 0 FALSY (JS truthiness — push-путь даже если
+список ДЕРЖИТ 0 — DA4); not-found и falsy CONVERGE на push
+(-1 sentinel); (2) onDownloadRemoved — null menuDownload
+НИКОГДА не матчит handle (JS null === number — DR5);
+(3) updated — add_refreshed ПЕРЕД refresh (membership
+выживает при failure — UP6); (4) fileName — space-путь « »
+TRUTHY (FN4); (5) matchesQuery — пустой query матчит ВСЁ
+(MQ4); OR SHORT-CIRCUITS; (6) computeVisible — REVERSE
+итерация (CV1); && SHORT-CIRCUIT; query guard (CV9); limit
+PUSH-THEN-CHECK (limit 0 -> ОДИН элемент — CV11); NaN
+endTime -> SKIP; bare-швы РОВНО 1 вызов даже на пустом
+списке (CV13); (7) iconUrl — пустой И null -> unknown-
+иконка (IC1/IC2); «/» TRUTHY (IC6); (8) isActionShown —
+CASE-SENSITIVE-ветки («Pause» -> DEFAULT); resume-
+конъюнкция (IA2); default покрывает пустую action (IA4);
+isBlocked ТОЛЬКО на unblock (IA5).
+
+Wire — семейный файл wirings/library_sections.rs (10
+wire-функций ДОПИСАНО в хвост — перед тест-модулем; импорт
+полного пути
+crate::zen::library::sections::downloads_lifecycle в
+алфавитной позиции после downloads; DownloadsCvRow —
+host-side opaque-row struct (B172 opaque-конвенция —
+пресуществующие ссылки); compute_visible — цепочка РЕАЛЬНОГО
+in-family matches_query-порта как шов
+(consumer-ports-take-seams); end_time null -> NaN —
+документированный хост-маппинг; bare-швы active_types /
+when_cutoff пушат свои ноги — фикс первого прогона). Все
+10 wire-имён + 10 dispatch-ключей свободны (проверено по
+реестру: коллизий НЕТ). Инциденты: (1) compute_visible
+bare-швы — первые 6 сценариев diverged (замыкания || types /
+|| cutoff не пушали active_types / when_cutoff ноги) —
+структурный фикс; (2) ложный PASS witness-гейта с
+несуществующим именем бина (grep-логика гейта ошибку cargo
+не поймала) — ПЕРЕЗАПУЩЕН с правильными именами всех 10
+бинов — PASS (наблюдение за тулой — НЕ чинил: тулы вручную
+не трогаю); (3) гильеметы в js_origin — ASCII-нормализация
+генератора (трейсы PURE ASCII: эм-тире -> дефис, « » ->
+латинские кавычки — ASCII-гард сработал). Quick-гейты
+чисты: check 120 = baseline; clippy 192 = baseline
+(192 warnings emitted — футер авторитетен); eq_op 2 —
+варнинг-бейслайны НЕ дрейфуют; харнес 2/2 (4049/4049) —
+после фикса bare-швов; witness-бины 82/82; dup — вызов
+ОТДЕЛЬНЫЙ, после доковых правок (дисциплина гейтов);
+полный сьёт — дельта НУЛЕВАЯ ожидаема (новые трейсы суть
+СЦЕНАРИИ, число тест-функций не меняется).
+
+Слайс подведён — ДЕСЯТЬ портов в 42 ячейках; downloads-
+семья DONE-тир ЗАКРЫТ (43 строки: 32+10 wired, Q1555
+shared-port записан); NS-остаток семьи 15 строк — слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-172: ZenUIMigration.sys.mjs
+семья (common/sys) — слайс 1 — ДЕСЯТЬ pub free-function
+портов (_migrationVersion Q0916 getter + Q0917 setter /
+clearVariables Q0919 / _migrateV2 Q0922 / _migrateV3 Q0923 /
+_migrateV4 Q0924 / _migrateV5 Q0925 / _migrateV7 Q0927 /
+_migrateV8 Q0928 / _migrateV9 Q0929; ядра —
+src/zen/common/ui_migration.rs :26/:55/:76/:104/:135/:161/
+:183/:221/:262 (290 строк) + ui_migration_set.rs :32 (35
+строк); JS ZenUIMigration.sys.mjs — 237 строк). DONE-тир
+семьи — 10 строк очереди: слайс 1 ЗАКРЫВАЕТ тир 10/10. У
+ВСЕХ 10 портов ЕСТЬ собственные witness-бины (zen_common_*:
+migration_version / migration_version_set / clear_variables /
+migrate_v2 / migrate_v3 / migrate_v4 / migrate_v5 / migrate_v7
+/ migrate_v8 / migrate_v9) — ЕСТЬ контрактная таблица
+(прецедент b166/b168/b170/b171: реплика пинится против
+бинов). Разведка батча: JS-строки портов, wire-имена +
+dispatch-ключи (коллизии по реестру), конвенции ног,
+ожидание ячеек трасс — ПЕРВЫЙ шаг батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

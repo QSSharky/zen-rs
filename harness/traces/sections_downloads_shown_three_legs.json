@@ -1,0 +1,16 @@
+{
+    "scenario": "sections_downloads_shown_three_legs",
+    "port": "downloads_on_shown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:199-203 (Q1544 -- onShown). Rust port src/zen/library/sections/downloads_lifecycle.rs on_shown (:241). Cell: sections_downloads_shown_three_legs -- the THREE unconditional legs in order - the super, the UNGUARDED WeakSet rebuild (a FRESH set on EVERY show - OS2) and the request; the port carries NO operands (the statelessness: the repeat show re-fires ALL). Witness: zen_library_sections_downloads_lifecycle_on_shown_tests.rs.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": null,
+        "legs": [
+            "super_shown",
+            "rebuild_refreshed",
+            "request_update"
+        ]
+    }
+}

@@ -1,0 +1,22 @@
+{
+    "scenario": "sections_downloads_added_not_found_pushes",
+    "port": "downloads_on_download_added",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:156-164 (Q1539 -- onDownloadAdded). Rust port src/zen/library/sections/downloads_lifecycle.rs on_download_added (:106). Cell: sections_downloads_added_not_found_pushes -- the present-but-NOT-found insertBefore - the indexOf miss CONVERGES on the sentinel: the PUSH path (the TWO JS cases are indistinguishable at the -1). Witness: zen_library_sections_downloads_lifecycle_on_download_added_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [
+            5,
+            6
+        ],
+        "download": 9,
+        "insert_before": 77
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "push_download:9",
+            "schedule_update"
+        ]
+    }
+}

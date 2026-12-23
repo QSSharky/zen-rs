@@ -1,0 +1,22 @@
+{
+    "scenario": "sections_downloads_disconnected_full_order",
+    "port": "downloads_disconnected_callback",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:95-102 (Q1530 -- disconnectedCallback). Rust port src/zen/library/sections/downloads_lifecycle.rs disconnected_callback (:54). Cell: sections_downloads_disconnected_full_order -- the FULL branch - the SIX legs in order; the handles 42/99 pairwise-distinct and VERBATIM (the same menu handle rides BOTH chains). Witness: zen_library_sections_downloads_lifecycle_disconnected_callback_tests.rs.",
+    "facts": {},
+    "call": {
+        "data": 42,
+        "menu": 99
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "super_disconnected",
+            "remove_view:42",
+            "nullify_data",
+            "hide_popup:99",
+            "remove_menu:99",
+            "nullify_menu"
+        ]
+    }
+}

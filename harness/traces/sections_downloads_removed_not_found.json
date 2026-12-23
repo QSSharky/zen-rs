@@ -1,0 +1,22 @@
+{
+    "scenario": "sections_downloads_removed_not_found",
+    "port": "downloads_on_download_removed",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:170-179 (Q1541 -- onDownloadRemoved). Rust port src/zen/library/sections/downloads_lifecycle.rs on_download_removed (:151). Cell: sections_downloads_removed_not_found -- the NOT-found download - the splice splices NOTHING (the GUARD - no -1 splice); the schedule is UNCONDITIONAL. Witness: zen_library_sections_downloads_lifecycle_on_download_removed_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [
+            5,
+            6
+        ],
+        "download": 77,
+        "menu_download": null,
+        "menu": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "schedule_update"
+        ]
+    }
+}

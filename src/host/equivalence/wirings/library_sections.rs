@@ -197,6 +197,7 @@
 use crate::host::library_sections::SectionRecorder;
 use crate::zen::library::sections::boosts;
 use crate::zen::library::sections::downloads;
+use crate::zen::library::sections::downloads_lifecycle;
 use crate::zen::library::sections::history;
 use crate::zen::library::sections::media;
 use crate::zen::library::sections::search;
@@ -4394,6 +4395,494 @@ pub(in crate::host::equivalence) fn wire_spaces_section_copy_folder_icon(
     let observed = legs.borrow().clone();
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+// --- The DOWNLOADS-LIFECYCLE slice (INTEGRATION-171) — slice 1 of
+// --- the ZenLibraryDownloadsSection remainder: TEN of the ELEVEN
+// --- unwired DONE ports of the family DONE-tier (the slice CLOSES
+// --- the tier 43/43: 32 already wired + 10 new wires + ONE
+// --- shared-port row RECORDED, NOT re-wired — the clamp precedent:
+// --- Q1555 previewUrl (:295) is VERBATIM-IDENTICAL to the widget
+// --- Q1497 #previewUrl — the physical port widget.rs:362 is
+// --- ALREADY WIRED via the widget_preview_url key + 4 traces; the
+// --- downloads row rides the RECORDED note, NOT a second wire).
+// --- The ports (the module downloads_lifecycle.rs — NOT
+// --- glob-re-exported, the FULL path reached; the Q1545/Q1553
+// --- ports ride sections/downloads.rs): disconnectedCallback
+// --- Q1530 + onDownloadAdded Q1539 + onDownloadRemoved Q1541 +
+// --- updated Q1543 + onShown Q1544 + fileName Q1545 +
+// --- matchesQuery Q1549 + computeVisible Q1553 + iconUrl Q1554 +
+// --- isActionShown Q1570. The witness contract = the TEN
+// --- port-phase bins (the compute_visible bin carries NO
+// --- downloads infix). Q1545 fileName rides the SECTION-side
+// --- carrier (DownloadNameRow); the widget-side twin
+// --- (widget.rs:497 — host-extracted members) is a DIFFERENT
+// --- port, already exercised via widget_file_name (the B169
+// --- audit lesson note in the port doc). The leg conventions
+// --- (the b102-b117 house style — colon-joined; EVERY seam call
+// --- rides a leg): the lifecycle super-legs super_disconnected /
+// --- super_updated:{carrier} / super_shown; the data/menu chains
+// --- remove_view:{handle} / hide_popup:{handle} / remove_menu:
+// --- {handle}; the UNCONDITIONAL nullify legs nullify_data /
+// --- nullify_menu (the Q1698/Q1683 precedent — they fire EVEN
+// --- when the handle is absent); the list ops push_download:
+// --- {download} / splice_download:{index}:{download} (added) /
+// --- splice_download:{index} (removed); the in-family schedule
+// --- leg schedule_update (the Q1542 DONE port via seam); the
+// --- refreshed-set write add_refreshed:{download} BEFORE the
+// --- refresh leg refresh:{download} (UP3 — the membership
+// --- SURVIVES a failed refresh); the console-error leg
+// --- log_error:{msg} (the .catch arm — B309); the shown legs
+// --- rebuild_refreshed / request_update; the PathUtils stand-in
+// --- leg path_utils_filename:{path} (the b169 L({id}) precedent
+// --- — the ambient global injected as the seam); the matches_
+// --- query name leg file_name:{download}; the compute_visible
+// --- bare seams active_types / when_cutoff (EXACTLY ONCE each
+// --- even for the EMPTY list — CV13) + the per-row file_type:
+// --- {handle} / end_time:{handle} legs IN REVERSE ITERATION
+// --- ORDER + the CHAINED matches_query file_name:{handle} legs
+// --- (the in-family Q1549 port rides as the seam — consumer-
+// --- ports-take-seams); the is_blocked leg is_blocked:
+// --- {download} (ONLY the unblock branch — IA5). The f64
+// --- domain: the trace JSON carries NO NaN/Infinity — the
+// --- undefined endTime maps onto null (the wire maps null ->
+// --- NaN — the documented host mapping); the Infinity probes
+// --- stay BIN-ONLY (the generator pins them). ---
+
+/// The Q1530 disconnectedCallback wiring (ZenLibraryDownloads
+/// Section.mjs:95-102): the super leg + the OPTIONAL data chain +
+/// the UNCONDITIONAL nullify_data + the TWO INDEPENDENT optional
+/// menu chains (the SAME handle rides both — DC4) + the
+/// UNCONDITIONAL nullify_menu. The handles ride the trace facts
+/// (None = the absent member — the optional chains SKIP, the
+/// nullify legs fire ANYWAY — DC2/DC5).
+pub(in crate::host::equivalence) fn wire_downloads_disconnected_callback(
+    spec: &TraceSpec,
+) -> Verdict {
+    let data: Option<u64> = serde_json::from_value(spec.call["data"].clone())
+        .expect("the downloads_disconnected_callback traces carry the data fact");
+    let menu: Option<u64> = serde_json::from_value(spec.call["menu"].clone())
+        .expect("the downloads_disconnected_callback traces carry the menu fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    downloads_lifecycle::disconnected_callback(
+        || {
+            legs.borrow_mut().push(String::from("super_disconnected"));
+        },
+        data,
+        |handle| {
+            legs.borrow_mut().push(format!("remove_view:{handle}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("nullify_data"));
+        },
+        menu,
+        |handle| {
+            legs.borrow_mut().push(format!("hide_popup:{handle}"));
+        },
+        |handle| {
+            legs.borrow_mut().push(format!("remove_menu:{handle}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("nullify_menu"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1539 onDownloadAdded wiring (:156-164): the TRUTHINESS
+/// gate (the falsy insertBefore — None OR the handle 0 — skips
+/// the search — DA4); the sentinel (absent OR not-found — the
+/// TWO cases CONVERGE) pushes; a FOUND index splices BEFORE it;
+/// the in-family schedule leg ALWAYS fires AFTER the list op
+/// (DA6). The download rides VERBATIM in both branches (DA5).
+pub(in crate::host::equivalence) fn wire_downloads_on_download_added(spec: &TraceSpec) -> Verdict {
+    let downloads_list: Vec<u64> = serde_json::from_value(spec.call["downloads"].clone())
+        .expect("the downloads_on_download_added traces carry the downloads list");
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_on_download_added traces carry the download fact");
+    let insert_before: Option<u64> = serde_json::from_value(spec.call["insert_before"].clone())
+        .expect("the downloads_on_download_added traces carry the insert_before fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    downloads_lifecycle::on_download_added(
+        &downloads_list,
+        download,
+        insert_before,
+        |handle| {
+            legs.borrow_mut().push(format!("push_download:{handle}"));
+        },
+        |index, handle| {
+            legs.borrow_mut()
+                .push(format!("splice_download:{index}:{handle}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("schedule_update"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1541 onDownloadRemoved wiring (:170-179): the GUARDED
+/// splice (the not-found case splices NOTHING — DR2); the
+/// STRICT-equality menuDownload match (the null NEVER matches a
+/// handle — DR5) + the OPTIONAL hide chain (None menu = the
+/// hide leg SKIPS); the schedule UNCONDITIONAL (DR6).
+pub(in crate::host::equivalence) fn wire_downloads_on_download_removed(
+    spec: &TraceSpec,
+) -> Verdict {
+    let downloads_list: Vec<u64> = serde_json::from_value(spec.call["downloads"].clone())
+        .expect("the downloads_on_download_removed traces carry the downloads list");
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_on_download_removed traces carry the download fact");
+    let menu_download: Option<u64> = serde_json::from_value(spec.call["menu_download"].clone())
+        .expect("the downloads_on_download_removed traces carry the menu_download fact");
+    let menu: Option<u64> = serde_json::from_value(spec.call["menu"].clone())
+        .expect("the downloads_on_download_removed traces carry the menu fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    downloads_lifecycle::on_download_removed(
+        &downloads_list,
+        download,
+        |index| {
+            legs.borrow_mut().push(format!("splice_download:{index}"));
+        },
+        menu_download,
+        menu,
+        |handle| {
+            legs.borrow_mut().push(format!("hide_popup:{handle}"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("schedule_update"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1543 updated wiring (:187-197): the super leg FIRST (the
+/// carrier rides VERBATIM — UP1) + the IN-ORDER sweep over the
+/// visible downloads (UP2) — per download the double gate
+/// (succeeded && !refreshed — the host-state predicates ride the
+/// trace fact lists) -> the add_refreshed write leg BEFORE the
+/// refresh (UP3 — the membership SURVIVES the failure — UP6) ->
+/// the refresh Result seam (the .catch(console.error) arm feeds
+/// the log_error leg — B309). The refresh_errors map keys are
+/// the STRINGIFIED handles (the JSON object domain — the wire
+/// looks up d.to_string()).
+pub(in crate::host::equivalence) fn wire_downloads_updated(spec: &TraceSpec) -> Verdict {
+    let changed_properties: u64 = serde_json::from_value(spec.call["changed_properties"].clone())
+        .expect("the downloads_updated traces carry the changed_properties carrier");
+    let visible: Vec<u64> = serde_json::from_value(spec.call["visible"].clone())
+        .expect("the downloads_updated traces carry the visible list");
+    let succeeded: Vec<u64> = serde_json::from_value(spec.call["succeeded"].clone())
+        .expect("the downloads_updated traces carry the succeeded list");
+    let refreshed: Vec<u64> = serde_json::from_value(spec.call["refreshed"].clone())
+        .expect("the downloads_updated traces carry the refreshed list");
+    let refresh_errors: std::collections::BTreeMap<String, String> =
+        serde_json::from_value(spec.call["refresh_errors"].clone())
+            .expect("the downloads_updated traces carry the refresh_errors map");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    downloads_lifecycle::updated(
+        |carrier| {
+            legs.borrow_mut().push(format!("super_updated:{carrier}"));
+        },
+        changed_properties,
+        &visible,
+        |download| succeeded.contains(&download),
+        |download| refreshed.contains(&download),
+        |download| {
+            legs.borrow_mut().push(format!("add_refreshed:{download}"));
+        },
+        |download| {
+            legs.borrow_mut().push(format!("refresh:{download}"));
+            match refresh_errors.get(&download.to_string()) {
+                Some(message) => Err(message.clone()),
+                None => Ok(()),
+            }
+        },
+        |message| {
+            legs.borrow_mut().push(format!("log_error:{message}"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1544 onShown wiring (:199-203): the THREE unconditional
+/// legs in order — the super, the UNGUARDED WeakSet rebuild (a
+/// FRESH set on EVERY show — OS2; the write seam — the identity
+/// is host-side) and the request. The port carries NO operands
+/// (the statelessness: the repeat show re-fires ALL — the trace
+/// call is EMPTY).
+pub(in crate::host::equivalence) fn wire_downloads_on_shown(spec: &TraceSpec) -> Verdict {
+    let _ = spec;
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    downloads_lifecycle::on_shown(
+        || {
+            legs.borrow_mut().push(String::from("super_shown"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("rebuild_refreshed"));
+        },
+        || {
+            legs.borrow_mut().push(String::from("request_update"));
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(null)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1545 fileName wiring (:207-211): the SECTION-side
+/// carrier (DownloadNameRow — the target.path + source.url
+/// members; the widget-side twin widget.rs:497 is a DIFFERENT
+/// port, host-extracted, already exercised via widget_file_name
+/// — the B169 audit lesson). The NON-EMPTY path takes the FFI
+/// branch (the seam receives the path VERBATIM — no
+/// normalization, no trimming, no case change — EXACTLY ONE
+/// call; the ANSWER rides back — the marker form pins the
+/// pass-through — NOT a computed basename); the EMPTY (falsy)
+/// path falls through to source.url VERBATIM (the seam NOT
+/// called — P3/FN2; " " is TRUTHY — FN4). The PathUtils stand-in
+/// leg path_utils_filename:{path} (the b169 L({id}) precedent —
+/// the ambient global injected as the seam).
+pub(in crate::host::equivalence) fn wire_downloads_file_name(spec: &TraceSpec) -> Verdict {
+    let path: String = serde_json::from_value(spec.call["path"].clone())
+        .expect("the downloads_file_name traces carry the path operand");
+    let url: String = serde_json::from_value(spec.call["url"].clone())
+        .expect("the downloads_file_name traces carry the url operand");
+    let answer: String = serde_json::from_value(spec.call["filename_answer"].clone())
+        .expect("the downloads_file_name traces carry the filename_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = downloads::file_name(
+        |called| {
+            legs.borrow_mut()
+                .push(format!("path_utils_filename:{called}"));
+            answer
+        },
+        downloads::DownloadNameRow {
+            target: downloads::DownloadTargetPath { path },
+            source: downloads::DownloadSourceState { url },
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1549 matchesQuery wiring (:238-244): the query
+/// lowercases port-side; the TWO-LEG OR — the in-family fileName
+/// leg via seam (the name leg ALWAYS fires — the param
+/// extraction is eager — MQ1) OR the source.url leg (the
+/// host-extracted param — the pure read); the OR SHORT-CIRCUITS
+/// (the url leg SKIPS when the name leg hits); the EMPTY query
+/// matches EVERYTHING (contains("") — MQ4); case-insensitive
+/// BOTH sides (MQ5).
+pub(in crate::host::equivalence) fn wire_downloads_matches_query(spec: &TraceSpec) -> Verdict {
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_matches_query traces carry the download fact");
+    let query: String = serde_json::from_value(spec.call["search_query"].clone())
+        .expect("the downloads_matches_query traces carry the search_query operand");
+    let answer: String = serde_json::from_value(spec.call["file_name_answer"].clone())
+        .expect("the downloads_matches_query traces carry the file_name_answer fact");
+    let source_url: String = serde_json::from_value(spec.call["source_url"].clone())
+        .expect("the downloads_matches_query traces carry the source_url operand");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = downloads_lifecycle::matches_query(
+        download,
+        &query,
+        |handle| {
+            legs.borrow_mut().push(format!("file_name:{handle}"));
+            answer
+        },
+        &source_url,
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// One OPAQUE trace row of the compute_visible wiring (the B172
+/// opaque precedent — the generic D instantiates as the recorded
+/// u64 handle; the per-row members are harness-side extraction —
+/// the DownloadFacts module-doc shape).
+struct DownloadsCvRow {
+    handle: u64,
+    file_type: Option<String>,
+    end_time: f64,
+    file_name: String,
+    source_url: String,
+}
+
+/// The Q1553 computeVisible wiring (:259-277): the BARE seams
+/// (active_types + when_cutoff) run EXACTLY ONCE each EVEN for
+/// the EMPTY list (CV13 — they precede the loop); the REVERSE
+/// iteration (newest first — CV1); the types gate &&
+/// SHORT-CIRCUIT (empty -> the file_type seam NEVER runs — CV2;
+/// the None answer -> SKIP — CV4); the cutoff falsy form
+/// (!= 0.0 && !is_nan — the -0.0 covers the falsy leg) -> the
+/// end_time seam; the NaN endTime (the null in the JSON domain —
+/// the documented undefined mapping) -> comparison false ->
+/// SKIP; the query guard (empty -> the matches_query seam NEVER
+/// runs — CV9); the CHAINED in-family Q1549 matches_query port
+/// rides as the seam (consumer-ports-take-seams — its file_name
+/// legs ride IN REVERSE order); the limit PUSH-THEN-CHECK
+/// (limit 0 answers ONE item — the CV11 QUIRK; VERBATIM >=).
+/// The Infinity cutoff/end probes stay BIN-ONLY (the JSON
+/// domain cannot carry them — RECORDED).
+pub(in crate::host::equivalence) fn wire_downloads_compute_visible(spec: &TraceSpec) -> Verdict {
+    let limit: usize = serde_json::from_value(spec.call["limit"].clone())
+        .expect("the downloads_compute_visible traces carry the limit operand");
+    let query: String = serde_json::from_value(spec.call["search_query"].clone())
+        .expect("the downloads_compute_visible traces carry the search_query operand");
+    let types: Vec<String> = serde_json::from_value(spec.call["active_types"].clone())
+        .expect("the downloads_compute_visible traces carry the active_types list");
+    let cutoff: f64 = serde_json::from_value(spec.call["when_cutoff"].clone())
+        .expect("the downloads_compute_visible traces carry the when_cutoff operand");
+    let raw = spec.call["downloads"]
+        .as_array()
+        .expect("the downloads_compute_visible traces carry the downloads array");
+    let rows: Vec<DownloadsCvRow> = raw
+        .iter()
+        .map(|row| DownloadsCvRow {
+            handle: row["handle"]
+                .as_u64()
+                .expect("the downloads_compute_visible rows carry the handle"),
+            file_type: row["file_type"].as_str().map(str::to_owned),
+            end_time: row["end_time"].as_f64().unwrap_or(f64::NAN),
+            file_name: row["file_name"]
+                .as_str()
+                .expect("the downloads_compute_visible rows carry the file_name")
+                .to_owned(),
+            source_url: row["source_url"]
+                .as_str()
+                .expect("the downloads_compute_visible rows carry the source_url")
+                .to_owned(),
+        })
+        .collect();
+    let handles: Vec<u64> = rows.iter().map(|row| row.handle).collect();
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = downloads::compute_visible(
+        &handles,
+        limit,
+        &query,
+        || {
+            legs.borrow_mut().push(String::from("active_types"));
+            types
+        },
+        || {
+            legs.borrow_mut().push(String::from("when_cutoff"));
+            cutoff
+        },
+        &|handle| {
+            let row = rows
+                .iter()
+                .find(|candidate| candidate.handle == *handle)
+                .expect("the downloads_compute_visible traces record every row");
+            legs.borrow_mut().push(format!("file_type:{handle}"));
+            row.file_type.clone()
+        },
+        &|handle| {
+            legs.borrow_mut().push(format!("end_time:{handle}"));
+            rows.iter()
+                .find(|candidate| candidate.handle == *handle)
+                .expect("the downloads_compute_visible traces record every row")
+                .end_time
+        },
+        &|handle| {
+            let row = rows
+                .iter()
+                .find(|candidate| candidate.handle == *handle)
+                .expect("the downloads_compute_visible traces record every row");
+            downloads_lifecycle::matches_query(
+                *handle,
+                &query,
+                |inner_handle| {
+                    legs.borrow_mut().push(format!("file_name:{inner_handle}"));
+                    row.file_name.clone()
+                },
+                &row.source_url,
+            )
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &observed),
+    ]))
+}
+
+/// The Q1554 iconUrl wiring (:281-288): PURE (no legs) — the
+/// FALSY-path guard (empty AND null -> the VERBATIM unknown
+/// literal; the succeeded flag does NOT influence the guard —
+/// IC1/IC2); the present path builds the template
+/// moz-icon://{path}?size=32 + the succeeded-conditional
+/// &state=normal suffix (the path rides VERBATIM — IC5; "/" is
+/// TRUTHY — IC6).
+pub(in crate::host::equivalence) fn wire_downloads_icon_url(spec: &TraceSpec) -> Verdict {
+    let target_path: String = serde_json::from_value(spec.call["target_path"].clone())
+        .expect("the downloads_icon_url traces carry the target_path operand");
+    let succeeded: bool = serde_json::from_value(spec.call["succeeded"].clone())
+        .expect("the downloads_icon_url traces carry the succeeded fact");
+    let result = downloads_lifecycle::icon_url(&target_path, succeeded);
+    pure_verdict(spec, serde_json::json!(result))
+}
+
+/// The Q1570 isActionShown wiring (:488-499): the THREE
+/// VERBATIM cases (CASE-SENSITIVE — "Pause" hits the DEFAULT) +
+/// the DEFAULT true (the open/copy/show family AND the unknown
+/// AND the empty alike — IA4); pause -> !stopped; resume -> the
+/// canceled && hasPartialData CONJUNCTION (IA2); unblock -> the
+/// lazy.isBlocked delegation (the handle VERBATIM — the leg
+/// fires ONLY here — IA5; the answer rides the trace fact).
+pub(in crate::host::equivalence) fn wire_downloads_is_action_shown(spec: &TraceSpec) -> Verdict {
+    let action: String = serde_json::from_value(spec.call["action"].clone())
+        .expect("the downloads_is_action_shown traces carry the action operand");
+    let download: u64 = serde_json::from_value(spec.call["download"].clone())
+        .expect("the downloads_is_action_shown traces carry the download fact");
+    let stopped: bool = serde_json::from_value(spec.call["stopped"].clone())
+        .expect("the downloads_is_action_shown traces carry the stopped fact");
+    let canceled: bool = serde_json::from_value(spec.call["canceled"].clone())
+        .expect("the downloads_is_action_shown traces carry the canceled fact");
+    let has_partial_data: bool = serde_json::from_value(spec.call["has_partial_data"].clone())
+        .expect("the downloads_is_action_shown traces carry the has_partial_data fact");
+    let blocked_answer: bool = serde_json::from_value(spec.call["blocked_answer"].clone())
+        .expect("the downloads_is_action_shown traces carry the blocked_answer fact");
+    let legs = std::cell::RefCell::new(Vec::<String>::new());
+    let result = downloads_lifecycle::is_action_shown(
+        &action,
+        download,
+        stopped,
+        canceled,
+        has_partial_data,
+        |handle| {
+            legs.borrow_mut().push(format!("is_blocked:{handle}"));
+            blocked_answer
+        },
+    );
+    let observed = legs.borrow().clone();
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
         compare_legs(spec.expected.legs.as_ref(), &observed),
     ]))
 }

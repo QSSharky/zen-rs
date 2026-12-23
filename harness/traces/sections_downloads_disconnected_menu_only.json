@@ -1,0 +1,21 @@
+{
+    "scenario": "sections_downloads_disconnected_menu_only",
+    "port": "downloads_disconnected_callback",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:95-102 (Q1530 -- disconnectedCallback). Rust port src/zen/library/sections/downloads_lifecycle.rs disconnected_callback (:54). Cell: sections_downloads_disconnected_menu_only -- the menu-only branch - 88 rides BOTH chains (hidePopup + remove - the SAME handle, DC4). Witness: zen_library_sections_downloads_lifecycle_disconnected_callback_tests.rs.",
+    "facts": {},
+    "call": {
+        "data": null,
+        "menu": 88
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "super_disconnected",
+            "nullify_data",
+            "hide_popup:88",
+            "remove_menu:88",
+            "nullify_menu"
+        ]
+    }
+}

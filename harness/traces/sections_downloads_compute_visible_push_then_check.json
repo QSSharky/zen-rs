@@ -1,0 +1,45 @@
+{
+    "scenario": "sections_downloads_compute_visible_push_then_check",
+    "port": "downloads_compute_visible",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/library/sections/ZenLibraryDownloadsSection.mjs:259-277 (Q1553 -- #computeVisible). Rust port src/zen/library/sections/downloads.rs compute_visible (:591). Cell: sections_downloads_compute_visible_push_then_check -- the QUIRK - the limit PUSH-THEN-CHECK: limit 0 answers ONE item (the break fires AFTER the first push - the VERBATIM >= comparison; CV11); the reverse order makes the survivor the handle 3. Witness: zen_library_sections_compute_visible_tests.rs.",
+    "facts": {},
+    "call": {
+        "downloads": [
+            {
+                "handle": 1,
+                "file_type": "img",
+                "end_time": 150.0,
+                "file_name": "a.txt",
+                "source_url": "u1"
+            },
+            {
+                "handle": 2,
+                "file_type": "doc",
+                "end_time": 50.0,
+                "file_name": "b.txt",
+                "source_url": "u2"
+            },
+            {
+                "handle": 3,
+                "file_type": null,
+                "end_time": null,
+                "file_name": "c.txt",
+                "source_url": "u3"
+            }
+        ],
+        "limit": 0,
+        "search_query": "",
+        "active_types": [],
+        "when_cutoff": 0.0
+    },
+    "expected": {
+        "result": [
+            3
+        ],
+        "legs": [
+            "active_types",
+            "when_cutoff"
+        ]
+    }
+}
