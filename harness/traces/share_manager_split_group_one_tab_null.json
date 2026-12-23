@@ -1,0 +1,32 @@
+{
+ "scenario": "share_manager_split_group_one_tab_null",
+ "port": "share_manager_split_group",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:102-110 (Q2308 -- serializeSplitGroup: a single kept tab fails the >= 2 guard \u2014 null). Rust port serialize_ops serialize_split_group (:109). Cell: share_manager_split_group_one_tab_null -- a single kept tab fails the >= 2 guard \u2014 null. Witness: probe b233 P1 (contract).",
+ "facts": {},
+ "call": {
+  "tabs": [
+   {
+    "handle": 1,
+    "pinned": false
+   }
+  ],
+  "max_tabs": 10,
+  "attrs": {
+   "1": false
+  },
+  "tab_answers": {
+   "1": {
+    "type": "tab",
+    "url": "https://a.com/"
+   }
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "hasAttribute:1:zen-empty-tab",
+   "serializeTab:1:false"
+  ]
+ }
+}

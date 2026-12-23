@@ -1,0 +1,47 @@
+{
+ "scenario": "share_manager_split_group_max_tabs_zero_empty_slice",
+ "port": "share_manager_split_group",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:102-110 (Q2308 -- serializeSplitGroup: MAX_TABS=0 \u2014 the >= 2 guard PASSES but the slice empties the tabs array (the JS slice(0, 0) === the Rust take(0) \u2014 the same degenerate output)). Rust port serialize_ops serialize_split_group (:109). Cell: share_manager_split_group_max_tabs_zero_empty_slice -- MAX_TABS=0 \u2014 the >= 2 guard PASSES but the slice empties the tabs array (the JS slice(0, 0) === the Rust take(0) \u2014 the same degenerate output). Witness: probe b233 P1 (contract).",
+ "facts": {},
+ "call": {
+  "tabs": [
+   {
+    "handle": 1,
+    "pinned": false
+   },
+   {
+    "handle": 2,
+    "pinned": false
+   }
+  ],
+  "max_tabs": 0,
+  "attrs": {
+   "1": false,
+   "2": false
+  },
+  "tab_answers": {
+   "1": {
+    "type": "tab",
+    "url": "https://a.com/"
+   },
+   "2": {
+    "type": "tab",
+    "url": "https://b.com/",
+    "isPinned": true
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "type": "splitView",
+   "tabs": []
+  },
+  "legs": [
+   "hasAttribute:1:zen-empty-tab",
+   "serializeTab:1:false",
+   "hasAttribute:2:zen-empty-tab",
+   "serializeTab:2:false"
+  ]
+ }
+}

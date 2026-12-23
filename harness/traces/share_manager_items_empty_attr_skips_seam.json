@@ -1,0 +1,36 @@
+{
+ "scenario": "share_manager_items_empty_attr_skips_seam",
+ "port": "share_manager_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:194-231 (Q2313 -- serializeItems: the zen-empty-tab attribute skips the child BEFORE the seam (S3 \u2014 no serializeTab leg)). Rust port serialize_ops serialize_items (:365). Cell: share_manager_items_empty_attr_skips_seam -- the zen-empty-tab attribute skips the child BEFORE the seam (S3 \u2014 no serializeTab leg). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "kind": "tab",
+    "handle": 1
+   }
+  ],
+  "pinned": false,
+  "attrs": {
+   "1": {
+    "zen-empty-tab": true
+   }
+  },
+  "tab_answers": {
+   "1": {
+    "type": "tab",
+    "url": "https://a.com/"
+   }
+  },
+  "folder_answers": {},
+  "split_answers": {},
+  "group_tabs": {}
+ },
+ "expected": {
+  "result": [],
+  "legs": [
+   "hasAttribute:1:zen-empty-tab"
+  ]
+ }
+}

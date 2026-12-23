@@ -1,0 +1,42 @@
+{
+ "scenario": "share_manager_folder_nested_items",
+ "port": "share_manager_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:233-239 (Q2314 -- serializeFolder: the items answer nests (the folder of tabs \u2014 the delegation seam carries the serialized children)). Rust port serialize_ops serialize_folder (:149). Cell: share_manager_folder_nested_items -- the items answer nests (the folder of tabs \u2014 the delegation seam carries the serialized children). Witness: probe b233 P2 (contract).",
+ "facts": {},
+ "call": {
+  "folder": 8,
+  "folder_label": "Outer",
+  "items_answer": [
+   {
+    "type": "tab",
+    "url": "https://a.com/"
+   },
+   {
+    "type": "tab",
+    "url": "https://b.com/",
+    "isPinned": true
+   }
+  ]
+ },
+ "expected": {
+  "result": {
+   "type": "folder",
+   "name": "Outer",
+   "items": [
+    {
+     "type": "tab",
+     "url": "https://a.com/"
+    },
+    {
+     "type": "tab",
+     "url": "https://b.com/",
+     "isPinned": true
+    }
+   ]
+  },
+  "legs": [
+   "serializeItems:8:false"
+  ]
+ }
+}

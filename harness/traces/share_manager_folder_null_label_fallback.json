@@ -1,0 +1,32 @@
+{
+ "scenario": "share_manager_folder_null_label_fallback",
+ "port": "share_manager_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:233-239 (Q2314 -- serializeFolder: a null label falls back to the VERBATIM \u00abFolder\u00bb (the JS truthiness || \u2014 P2b)). Rust port serialize_ops serialize_folder (:149). Cell: share_manager_folder_null_label_fallback -- a null label falls back to the VERBATIM \u00abFolder\u00bb (the JS truthiness || \u2014 P2b). Witness: probe b233 P2 (contract).",
+ "facts": {},
+ "call": {
+  "folder": 7,
+  "folder_label": null,
+  "items_answer": [
+   {
+    "type": "tab",
+    "url": "https://a.com/"
+   }
+  ]
+ },
+ "expected": {
+  "result": {
+   "type": "folder",
+   "name": "Folder",
+   "items": [
+    {
+     "type": "tab",
+     "url": "https://a.com/"
+    }
+   ]
+  },
+  "legs": [
+   "serializeItems:7:false"
+  ]
+ }
+}

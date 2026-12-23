@@ -1,0 +1,18 @@
+{
+ "scenario": "share_manager_parse_css_color_decimal_run",
+ "port": "share_manager_parse_css_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:323-335 (Q2319 -- parseCssColor: the decimal run rides as a float (P2f)). Rust port style_ops parse_css_color (:32). Cell: share_manager_parse_css_color_decimal_run -- the decimal run rides as a float (P2f). Witness: probe b235 P1/P2 (contract).",
+ "facts": {},
+ "call": {
+  "value": "12.5 3 4"
+ },
+ "expected": {
+  "result": [
+   12.5,
+   3.0,
+   4.0
+  ],
+  "legs": []
+ }
+}

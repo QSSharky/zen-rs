@@ -1,0 +1,24 @@
+{
+ "scenario": "share_manager_tab_basic_with_label",
+ "port": "share_manager_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:241-259 (Q2315 -- serializeTab: the shareable url + the label + the icon seam AFTER the label (P3a \u2014 the leg order: serializeIcon runs last among the guards that passed)). Rust port serialize_ops serialize_tab (:190). Cell: share_manager_tab_basic_with_label -- the shareable url + the label + the icon seam AFTER the label (P3a \u2014 the leg order: serializeIcon runs last among the guards that passed). Witness: probe b233 P3 (contract).",
+ "facts": {},
+ "call": {
+  "tab": 1,
+  "url": "https://x.com/",
+  "label": "T",
+  "pinned": false,
+  "icon_answer": ""
+ },
+ "expected": {
+  "result": {
+   "type": "tab",
+   "url": "https://x.com/",
+   "label": "T"
+  },
+  "legs": [
+   "serializeIcon:1"
+  ]
+ }
+}

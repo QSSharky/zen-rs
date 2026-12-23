@@ -1,0 +1,25 @@
+{
+ "scenario": "share_manager_theme_non_array_colors",
+ "port": "share_manager_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:274-285 (Q2317 -- serializeTheme: the !Array.isArray guard \u2014 the host maps a non-array to None (P5d)). Rust port serialize_ops serialize_theme (:276). Cell: share_manager_theme_non_array_colors -- the !Array.isArray guard \u2014 the host maps a non-array to None (P5d). Witness: probe b233 P5 (contract).",
+ "facts": {},
+ "call": {
+  "theme_type": "gradient",
+  "gradient_colors": null,
+  "color_answers": {
+   "10": {
+    "c": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "type": ""
+   }
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

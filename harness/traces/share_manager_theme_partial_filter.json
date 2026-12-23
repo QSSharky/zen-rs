@@ -1,0 +1,44 @@
+{
+ "scenario": "share_manager_theme_partial_filter",
+ "port": "share_manager_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:274-285 (Q2317 -- serializeTheme: a null color answer drops via filter(Boolean) \u2014 the rest rides (P5f)). Rust port serialize_ops serialize_theme (:276). Cell: share_manager_theme_partial_filter -- a null color answer drops via filter(Boolean) \u2014 the rest rides (P5f). Witness: probe b233 P5 (contract).",
+ "facts": {},
+ "call": {
+  "theme_type": "gradient",
+  "gradient_colors": [
+   10,
+   11
+  ],
+  "color_answers": {
+   "10": {
+    "c": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "type": ""
+   },
+   "11": null
+  }
+ },
+ "expected": {
+  "result": {
+   "type": "gradient",
+   "gradientColors": [
+    {
+     "c": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "type": ""
+    }
+   ]
+  },
+  "legs": [
+   "serializeGradientColor:10",
+   "serializeGradientColor:11"
+  ]
+ }
+}

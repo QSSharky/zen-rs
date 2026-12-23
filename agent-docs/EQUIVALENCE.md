@@ -8248,6 +8248,41 @@ null-child bcm — carrier subsumes. ДИВЕРГЕНЦИЙ поведения
 Слайс 2 подведён — ВОСЕМЬ портов в ячейках; семья
 ZenMigrationUtils ЗАКРЫТА — 16/16 (arc-readers + family
 finale).
+## Срез 133 (INTEGRATION-160): ZenShareManager.mjs,
+слайс 1 «serialize кластер» (ВОСЕМЬ портов —
+serializeSplitGroup Q2308 / serializeItems Q2313 /
+serializeFolder Q2314 / serializeTab Q2315 /
+serializeIcon Q2316 / serializeTheme Q2317 /
+serializeGradientColor Q2318 / parseCssColor Q2319 —
+ядро src/zen/share/: serialize_ops.rs (serialize_split_group
+:109 + serialize_folder :149 + serialize_tab :190 +
+serialize_icon :241 + serialize_theme :276 +
+serialize_items :365 + serialize_gradient_color :557) +
+style_ops.rs (parse_css_color :32); JS :102-110, :194-231,
+:233-239, :241-259, :261-272, :274-285, :287-321,
+:323-335; 79 ячеек трасс). В семье 16 DONE-строк — слайс
+1 из 2 (слайс 2 — b161: восемь оставшихся портов, семья
+закроется на 16/16).
+Witness-бинов НЕТ (прецедент b156/b157): оракул —
+python-РЕПЛИКА JS-семантики + PROBE-КОНТРАКТЫ,
+транскрибированные из doc-комментариев портов (b233 P1-P5
+/ b332 62/62 S+G-серии / b235 P1-P2 + purity); генератор
+пинит реплику против контрактной таблицы (88 проверок),
+emitted-ячейки кросс-чекают реплику против ДВУХ
+наблюдаемых — результата И последовательности ног. Wire
+зовёт НАСТОЯЩИЕ порты со seam-колбэками, пишущими ноги в
+порядке вызова порта (B223+ паттерн); ноги —
+query-sequence свидетели (|| short-circuit S5, ternary
+short-circuit S10, continue-after-split S8). JS eager
+filter-then-map chain против interleaved-цикла порта в
+serializeSplitGroup — переплетение вызовов
+семантически незначимо (результаты идентичны —
+записано в заметках ячейки, НЕ починено). Карриеры несут
+snake_case Rust-struct ключи (прецедент b157/b158);
+JS-shape ответы (tab/folder/splitView/gradient-color)
+несут JS-порядок ключей — serde_json Map-равенство
+независимо от порядка.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -10539,6 +10574,85 @@ finale).
 | share_dialog_signature_mouse_move_removing | share_dialog_signature_mouse_move | hand-fixture | match |
 | share_dialog_signature_mouse_up_cleared | share_dialog_signature_mouse_up | hand-fixture | match |
 | share_dialog_signature_mouse_up_empty_state | share_dialog_signature_mouse_up | hand-fixture | match |
+| share_manager_folder_empty_items | share_manager_folder | hand-fixture | match |
+| share_manager_folder_empty_label_fallback | share_manager_folder | hand-fixture | match |
+| share_manager_folder_label_rides | share_manager_folder | hand-fixture | match |
+| share_manager_folder_nested_items | share_manager_folder | hand-fixture | match |
+| share_manager_folder_null_label_fallback | share_manager_folder | hand-fixture | match |
+| share_manager_gradient_color_all_default_nullish | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_css_parse_once | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_elements_three_base | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_full_field_set | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_lightness_fraction | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_lightness_zero_string | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_long_array_slices | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_non_boolean_fields_absent | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_other_domain_rejects | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_parse_null_rejects | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_position_absent | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_position_both_finite | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_short_array_rejects | share_manager_gradient_color | hand-fixture | match |
+| share_manager_gradient_color_type_fallback_empty | share_manager_gradient_color | hand-fixture | match |
+| share_manager_icon_chrome_prefix_passes | share_manager_icon | hand-fixture | match |
+| share_manager_icon_data_prefix_passes | share_manager_icon | hand-fixture | match |
+| share_manager_icon_moz_remote_catch_empty | share_manager_icon | hand-fixture | match |
+| share_manager_icon_moz_remote_unwrap_empty | share_manager_icon | hand-fixture | match |
+| share_manager_icon_moz_remote_unwrap_ok | share_manager_icon | hand-fixture | match |
+| share_manager_icon_null_attr_fallback | share_manager_icon | hand-fixture | match |
+| share_manager_icon_null_attr_no_unwrap_query | share_manager_icon | hand-fixture | match |
+| share_manager_icon_other_prefix_fails | share_manager_icon | hand-fixture | match |
+| share_manager_items_branch_order_preserved | share_manager_items | hand-fixture | match |
+| share_manager_items_empty_attr_skips_seam | share_manager_items | hand-fixture | match |
+| share_manager_items_empty_children | share_manager_items | hand-fixture | match |
+| share_manager_items_folder_pushes_unconditionally | share_manager_items | hand-fixture | match |
+| share_manager_items_glance_attr_skips_seam | share_manager_items | hand-fixture | match |
+| share_manager_items_member_glance_ignored | share_manager_items | hand-fixture | match |
+| share_manager_items_member_null_drops | share_manager_items | hand-fixture | match |
+| share_manager_items_mixed_all_branches | share_manager_items | hand-fixture | match |
+| share_manager_items_null_tab_answer_drops | share_manager_items | hand-fixture | match |
+| share_manager_items_pinned_propagates_both_sites | share_manager_items | hand-fixture | match |
+| share_manager_items_short_circuit_no_glance_query | share_manager_items | hand-fixture | match |
+| share_manager_items_split_attr_missing_no_seam | share_manager_items | hand-fixture | match |
+| share_manager_items_split_degenerate_falls_through | share_manager_items | hand-fixture | match |
+| share_manager_items_split_success_continues | share_manager_items | hand-fixture | match |
+| share_manager_items_tab_pushed | share_manager_items | hand-fixture | match |
+| share_manager_parse_css_color_case_insensitive_upper | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_parse_css_color_decimal_run | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_parse_css_color_dot_needs_trailing_digit | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_parse_css_color_fewer_runs_null | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_parse_css_color_five_hex_digits_null | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_parse_css_color_more_runs_slice | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_parse_css_color_rgb_form | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_parse_css_color_rgba_alpha_dropped | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_parse_css_color_six_digit | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_parse_css_color_space_form | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_parse_css_color_three_digit_expand | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_parse_css_color_trim_and_case | share_manager_parse_css_color | hand-fixture | match |
+| share_manager_split_group_all_empty_null | share_manager_split_group | hand-fixture | match |
+| share_manager_split_group_empty_filtered_before_serialize | share_manager_split_group | hand-fixture | match |
+| share_manager_split_group_max_tabs_slice | share_manager_split_group | hand-fixture | match |
+| share_manager_split_group_max_tabs_zero_empty_slice | share_manager_split_group | hand-fixture | match |
+| share_manager_split_group_null_answer_drops | share_manager_split_group | hand-fixture | match |
+| share_manager_split_group_one_tab_null | share_manager_split_group | hand-fixture | match |
+| share_manager_split_group_pinned_flag_rides_leg | share_manager_split_group | hand-fixture | match |
+| share_manager_split_group_two_kept | share_manager_split_group | hand-fixture | match |
+| share_manager_tab_basic_with_label | share_manager_tab | hand-fixture | match |
+| share_manager_tab_case_insensitive_url | share_manager_tab | hand-fixture | match |
+| share_manager_tab_empty_icon_answer_absent | share_manager_tab | hand-fixture | match |
+| share_manager_tab_empty_label_absent | share_manager_tab | hand-fixture | match |
+| share_manager_tab_empty_url_rejects | share_manager_tab | hand-fixture | match |
+| share_manager_tab_ftp_url_rejects | share_manager_tab | hand-fixture | match |
+| share_manager_tab_http_scheme_passes | share_manager_tab | hand-fixture | match |
+| share_manager_tab_image_key | share_manager_tab | hand-fixture | match |
+| share_manager_tab_null_url_rejects | share_manager_tab | hand-fixture | match |
+| share_manager_tab_pinned_flag | share_manager_tab | hand-fixture | match |
+| share_manager_theme_all_null_colors | share_manager_theme | hand-fixture | match |
+| share_manager_theme_empty_colors_null | share_manager_theme | hand-fixture | match |
+| share_manager_theme_gradient_two_colors | share_manager_theme | hand-fixture | match |
+| share_manager_theme_non_array_colors | share_manager_theme | hand-fixture | match |
+| share_manager_theme_non_gradient_null | share_manager_theme | hand-fixture | match |
+| share_manager_theme_null_theme_type | share_manager_theme | hand-fixture | match |
+| share_manager_theme_partial_filter | share_manager_theme | hand-fixture | match |
 | space_element_active_absent | space_element_active | hand-fixture | match |
 | space_element_active_present | space_element_active | hand-fixture | match |
 | space_element_add_event_listener_click_button0_pinned | space_element_add_event_listener | hand-fixture | match |
@@ -11815,4 +11929,4 @@ finale).
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3564; divergence 0; unsupported 0; total 3564
+summary: match 3643; divergence 0; unsupported 0; total 3643

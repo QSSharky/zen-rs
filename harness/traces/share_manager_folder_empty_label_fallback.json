@@ -1,0 +1,32 @@
+{
+ "scenario": "share_manager_folder_empty_label_fallback",
+ "port": "share_manager_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:233-239 (Q2314 -- serializeFolder: the empty-string label falls back too (the TRUTHINESS mirror \u2014 \u00ab\u00bb is falsy \u2014 P2c)). Rust port serialize_ops serialize_folder (:149). Cell: share_manager_folder_empty_label_fallback -- the empty-string label falls back too (the TRUTHINESS mirror \u2014 \u00ab\u00bb is falsy \u2014 P2c). Witness: probe b233 P2 (contract).",
+ "facts": {},
+ "call": {
+  "folder": 7,
+  "folder_label": "",
+  "items_answer": [
+   {
+    "type": "tab",
+    "url": "https://a.com/"
+   }
+  ]
+ },
+ "expected": {
+  "result": {
+   "type": "folder",
+   "name": "Folder",
+   "items": [
+    {
+     "type": "tab",
+     "url": "https://a.com/"
+    }
+   ]
+  },
+  "legs": [
+   "serializeItems:7:false"
+  ]
+ }
+}

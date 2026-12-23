@@ -1,0 +1,14 @@
+{
+ "scenario": "share_manager_parse_css_color_fewer_runs_null",
+ "port": "share_manager_parse_css_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:323-335 (Q2319 -- parseCssColor: fewer than three runs \u2014 null (P2c \u2014 the length guard)). Rust port style_ops parse_css_color (:32). Cell: share_manager_parse_css_color_fewer_runs_null -- fewer than three runs \u2014 null (P2c \u2014 the length guard). Witness: probe b235 P1/P2 (contract).",
+ "facts": {},
+ "call": {
+  "value": "rgb(1, 2)"
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

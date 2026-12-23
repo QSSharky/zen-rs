@@ -1,0 +1,43 @@
+{
+ "scenario": "share_manager_split_group_empty_filtered_before_serialize",
+ "port": "share_manager_split_group",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:102-110 (Q2308 -- serializeSplitGroup: the empty tab is filtered BEFORE serialize_tab \u2014 the seam leg never fires for it (the P1c query-order witness)). Rust port serialize_ops serialize_split_group (:109). Cell: share_manager_split_group_empty_filtered_before_serialize -- the empty tab is filtered BEFORE serialize_tab \u2014 the seam leg never fires for it (the P1c query-order witness). Witness: probe b233 P1 (contract).",
+ "facts": {},
+ "call": {
+  "tabs": [
+   {
+    "handle": 1,
+    "pinned": false
+   },
+   {
+    "handle": 2,
+    "pinned": true
+   }
+  ],
+  "max_tabs": 10,
+  "attrs": {
+   "1": true,
+   "2": false
+  },
+  "tab_answers": {
+   "1": {
+    "type": "tab",
+    "url": "https://a.com/"
+   },
+   "2": {
+    "type": "tab",
+    "url": "https://b.com/",
+    "isPinned": true
+   }
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "hasAttribute:1:zen-empty-tab",
+   "hasAttribute:2:zen-empty-tab",
+   "serializeTab:2:true"
+  ]
+ }
+}

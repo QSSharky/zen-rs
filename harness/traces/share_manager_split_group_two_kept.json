@@ -1,0 +1,57 @@
+{
+ "scenario": "share_manager_split_group_two_kept",
+ "port": "share_manager_split_group",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:102-110 (Q2308 -- serializeSplitGroup: two non-empty tabs serialize into the splitView (the interleaved leg order \u2014 the JS eager filter-then-map chain and the port loop produce the SAME result; the call interleaving is NOT semantically significant)). Rust port serialize_ops serialize_split_group (:109). Cell: share_manager_split_group_two_kept -- two non-empty tabs serialize into the splitView (the interleaved leg order \u2014 the JS eager filter-then-map chain and the port loop produce the SAME result; the call interleaving is NOT semantically significant). Witness: probe b233 P1 (contract).",
+ "facts": {},
+ "call": {
+  "tabs": [
+   {
+    "handle": 1,
+    "pinned": false
+   },
+   {
+    "handle": 2,
+    "pinned": true
+   }
+  ],
+  "max_tabs": 10,
+  "attrs": {
+   "1": false,
+   "2": false
+  },
+  "tab_answers": {
+   "1": {
+    "type": "tab",
+    "url": "https://a.com/"
+   },
+   "2": {
+    "type": "tab",
+    "url": "https://b.com/",
+    "isPinned": true
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "type": "splitView",
+   "tabs": [
+    {
+     "type": "tab",
+     "url": "https://a.com/"
+    },
+    {
+     "type": "tab",
+     "url": "https://b.com/",
+     "isPinned": true
+    }
+   ]
+  },
+  "legs": [
+   "hasAttribute:1:zen-empty-tab",
+   "serializeTab:1:false",
+   "hasAttribute:2:zen-empty-tab",
+   "serializeTab:2:true"
+  ]
+ }
+}

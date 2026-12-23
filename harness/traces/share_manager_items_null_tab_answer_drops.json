@@ -1,0 +1,33 @@
+{
+ "scenario": "share_manager_items_null_tab_answer_drops",
+ "port": "share_manager_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:194-231 (Q2313 -- serializeItems: the truthiness-guarded push \u2014 a null serialize_tab answer never pushes (S6; the seam leg DOES fire)). Rust port serialize_ops serialize_items (:365). Cell: share_manager_items_null_tab_answer_drops -- the truthiness-guarded push \u2014 a null serialize_tab answer never pushes (S6; the seam leg DOES fire). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "kind": "tab",
+    "handle": 1
+   }
+  ],
+  "pinned": false,
+  "attrs": {
+   "1": {}
+  },
+  "tab_answers": {
+   "1": null
+  },
+  "folder_answers": {},
+  "split_answers": {},
+  "group_tabs": {}
+ },
+ "expected": {
+  "result": [],
+  "legs": [
+   "hasAttribute:1:zen-empty-tab",
+   "hasAttribute:1:zen-glance-tab",
+   "serializeTab:1:false"
+  ]
+ }
+}

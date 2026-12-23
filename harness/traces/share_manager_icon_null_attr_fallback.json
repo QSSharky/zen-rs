@@ -1,0 +1,18 @@
+{
+ "scenario": "share_manager_icon_null_attr_fallback",
+ "port": "share_manager_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:261-272 (Q2316 -- serializeIcon: the null attribute falls back to \u00ab\u00bb via the || TRUTHINESS \u2014 and fails the regex (P4d)). Rust port serialize_ops serialize_icon (:241). Cell: share_manager_icon_null_attr_fallback -- the null attribute falls back to \u00ab\u00bb via the || TRUTHINESS \u2014 and fails the regex (P4d). Witness: probe b233 P4 (contract).",
+ "facts": {},
+ "call": {
+  "tab": 1,
+  "attr_answer": null,
+  "unwrap_answer": null
+ },
+ "expected": {
+  "result": "",
+  "legs": [
+   "getAttribute:1:image"
+  ]
+ }
+}

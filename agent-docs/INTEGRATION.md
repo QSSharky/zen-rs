@@ -10976,19 +10976,68 @@ depth_boundary_32_no_push); исправлены в ТАБЛИЦАХ
 ZenMigrationUtils ЗАКРЫТА — 16/16 (arc-readers b158 +
 family finale b159).
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-160: семья
-ZenShareManager.mjs — ШЕСТНАДЦАТЬ DONE-портов (enabled /
-shareFolder / shareSplitView / serializeSplitGroup /
-showCreateError / serializeItems / serializeFolder /
-serializeTab / serializeIcon / serializeTheme /
-serializeGradientColor / parseCssColor / ensureStyles /
-setHostTabSubtitle / clearHostTabSubtitle /
-importGradientColor; JS-оригинал 891 строка; Rust-ядро —
-src/zen/share/: lib 45 + serialize_ops 614 + share_ops
-206 + client_ops 130 + style_ops 230 = 1225 строк;
-witness-бинов НЕТ — опора на реплику трасс и probe-
-контракты, прецедент b156). Слайс 1 — по скаут-плану
-батча.
+(батч INTEGRATION-160; слайс 1 «serialize кластер» — ZenShareManager.mjs
+от 2026-12-24): слайс 1 из 2 — ВОСЕМЬ портов
+сериализации.
+
+ВОСЕМЬ портов (serializeSplitGroup Q2308 / serializeItems
+Q2313 / serializeFolder Q2314 / serializeTab Q2315 /
+serializeIcon Q2316 / serializeTheme Q2317 /
+serializeGradientColor Q2318 / parseCssColor Q2319 — ядро
+src/zen/share/: serialize_ops.rs шесть портов
+(:109/:149/:190/:241/:276/:365) + serialize_gradient_color
+:557 + style_ops.rs parse_css_color :32; JS :102-110,
+:194-231, :233-239, :241-259, :261-272, :274-285,
+:287-321, :323-335; 79 ячеек трасс). В семье 16 DONE-строк
+— слайс 1 из 2 (слайс 2 — b161: восемь оставшихся портов,
+семья закроется на 16/16).
+
+Witness-бинов НЕТ — прецедент b156/b157: оракул —
+python-РЕПЛИКА JS-семантики + PROBE-КОНТРАКТЫ,
+транскрибированные из doc-комментариев портов (b233 P1-P5
+/ b332 62/62 S+G-серии / b235 P1-P2 + purity). Генератор
+пинит реплику против контрактной таблицы (88 проверок —
+все пины ok; пин-ловушка на первом прогоне НЕ сработала,
+но кросс-чек ячеек поймал ДВА бага генератора:
+двойное-кодирование JS-shape ответов (_tab_json терял
+isPinned — camelCase-ключи против snake_case-чтения) +
+ключ карриера «type» вместо «kind» (snake_case-прецедент
+карриеров); реплика не тронута — оба исправлены на
+стороне генератора). Emitted-ячейки кросс-чекают реплику
+против ДВУХ наблюдаемых — результата и последовательности
+ног.
+
+Кодировки: wire зовёт НАСТОЯЩИЕ порты со seam-колбэками,
+пишущими ноги в порядке вызова порта (B223+ паттерн —
+прецедент pinned_tab_manager/sync_ops); ноги —
+query-sequence свидетели (|| short-circuit S5 —
+zen-glance-tab НЕ запрашивается у пустого таб-child,
+ternary short-circuit S10, continue-after-split S8).
+JS eager filter-then-map chain против interleaved-цикла
+порта в serializeSplitGroup — переплетение вызовов
+семантически незначимо (результаты идентичны — записано
+в заметках ячейки, НЕ починено). Карриеры несут snake_case
+Rust-struct ключи (прецедент b157/b158); JS-shape ответы
+(tab/folder/splitView/gradient-color) несут JS-порядок
+ключей — serde_json Map-равенство независимо от порядка.
+Новый семейный wire-файл wirings/share_manager.rs (8
+wire-функций + fact-read хелперы + carrier-map декодеры +
+JS-shape answer-декодеры + JS-key-shape энкодеры); 8 арм
+в dispatch; run_spec 1331→1339 строк; occ очереди
+3699→3737 (новый wire-файл).
+
+Слайс подведён — ВОСЕМЬ портов в ячейках; ZenShareManager
+— слайс 1 из 2: слайс 2 (b161) закроет семью на 16/16.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-161: ZenShareManager.mjs
+слайс 2 «share/style кластер» — ВОСЕМЬ оставшихся DONE-
+портов семьи (enabled / shareFolder / shareSplitView /
+showCreateError / ensureStyles / setHostTabSubtitle /
+clearHostTabSubtitle / importGradientColor; ядро
+src/zen/share/: lib.rs enabled + share_ops.rs четыре
+порта + style_ops.rs три хелпера; JS :52-54, :83-88,
+:90-100, :176-190, :342-351, :353-362, :364-373,
+:783-789). Семья закроется на 16/16.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

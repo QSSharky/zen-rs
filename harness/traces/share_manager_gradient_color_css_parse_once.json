@@ -1,0 +1,50 @@
+{
+ "scenario": "share_manager_gradient_color_css_parse_once",
+ "port": "share_manager_gradient_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:287-321 (Q2318 -- serializeGradientColor: the string c delegates to parse_css_color EXACTLY ONCE (G1/G2 \u2014 the single parse leg) and the full fields ride). Rust port serialize_ops serialize_gradient_color (:557). Cell: share_manager_gradient_color_css_parse_once -- the string c delegates to parse_css_color EXACTLY ONCE (G1/G2 \u2014 the single parse leg) and the full fields ride. Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "color": {
+   "c": {
+    "kind": "css",
+    "value": "#f09"
+   },
+   "kind": "custom",
+   "is_custom": true,
+   "is_primary": false,
+   "algorithm": "linear",
+   "lightness": 50.0,
+   "position": [
+    1.0,
+    2.0
+   ]
+  },
+  "parse_answer": [
+   255.0,
+   0.0,
+   153.0
+  ]
+ },
+ "expected": {
+  "result": {
+   "c": [
+    255.0,
+    0.0,
+    153.0
+   ],
+   "type": "custom",
+   "isCustom": true,
+   "isPrimary": false,
+   "algorithm": "linear",
+   "lightness": "50",
+   "position": {
+    "x": 1.0,
+    "y": 2.0
+   }
+  },
+  "legs": [
+   "parseCssColor:#f09"
+  ]
+ }
+}

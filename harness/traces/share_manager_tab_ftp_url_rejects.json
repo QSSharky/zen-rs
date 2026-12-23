@@ -1,0 +1,18 @@
+{
+ "scenario": "share_manager_tab_ftp_url_rejects",
+ "port": "share_manager_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:241-259 (Q2315 -- serializeTab: the SHAREABLE_URL_RE /^https?:\\/\\//i fails \u2014 ftp is not shareable (P3d)). Rust port serialize_ops serialize_tab (:190). Cell: share_manager_tab_ftp_url_rejects -- the SHAREABLE_URL_RE /^https?:\\/\\//i fails \u2014 ftp is not shareable (P3d). Witness: probe b233 P3 (contract).",
+ "facts": {},
+ "call": {
+  "tab": 1,
+  "url": "ftp://x.com/",
+  "label": "T",
+  "pinned": false,
+  "icon_answer": ""
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "scenario": "share_manager_items_member_null_drops",
+ "port": "share_manager_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:194-231 (Q2313 -- serializeItems: the same truthiness-guarded push at the member site (S12 \u2014 a null member answer drops)). Rust port serialize_ops serialize_items (:365). Cell: share_manager_items_member_null_drops -- the same truthiness-guarded push at the member site (S12 \u2014 a null member answer drops). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "kind": "tab_group",
+    "handle": 3
+   }
+  ],
+  "pinned": false,
+  "attrs": {
+   "3": {},
+   "4": {}
+  },
+  "tab_answers": {
+   "4": null
+  },
+  "folder_answers": {},
+  "split_answers": {},
+  "group_tabs": {
+   "3": [
+    4
+   ]
+  }
+ },
+ "expected": {
+  "result": [],
+  "legs": [
+   "hasAttribute:3:split-view-group",
+   "groupTabs:3",
+   "hasAttribute:4:zen-empty-tab",
+   "serializeTab:4:false"
+  ]
+ }
+}

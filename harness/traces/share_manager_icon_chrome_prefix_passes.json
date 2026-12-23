@@ -1,0 +1,18 @@
+{
+ "scenario": "share_manager_icon_chrome_prefix_passes",
+ "port": "share_manager_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:261-272 (Q2316 -- serializeIcon: the chrome: prefix passes too (P4b)). Rust port serialize_ops serialize_icon (:241). Cell: share_manager_icon_chrome_prefix_passes -- the chrome: prefix passes too (P4b). Witness: probe b233 P4 (contract).",
+ "facts": {},
+ "call": {
+  "tab": 1,
+  "attr_answer": "chrome://icon.svg",
+  "unwrap_answer": null
+ },
+ "expected": {
+  "result": "chrome://icon.svg",
+  "legs": [
+   "getAttribute:1:image"
+  ]
+ }
+}

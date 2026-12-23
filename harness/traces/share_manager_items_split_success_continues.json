@@ -1,0 +1,67 @@
+{
+ "scenario": "share_manager_items_split_success_continues",
+ "port": "share_manager_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:194-231 (Q2313 -- serializeItems: a successful split pushes and CONTINUES \u2014 the member tabs never serialize (S8 \u2014 the groupTabs leg is ABSENT)). Rust port serialize_ops serialize_items (:365). Cell: share_manager_items_split_success_continues -- a successful split pushes and CONTINUES \u2014 the member tabs never serialize (S8 \u2014 the groupTabs leg is ABSENT). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "kind": "tab_group",
+    "handle": 3
+   }
+  ],
+  "pinned": false,
+  "attrs": {
+   "3": {
+    "split-view-group": true
+   }
+  },
+  "tab_answers": {},
+  "folder_answers": {},
+  "split_answers": {
+   "3": {
+    "type": "splitView",
+    "tabs": [
+     {
+      "type": "tab",
+      "url": "https://a.com/"
+     },
+     {
+      "type": "tab",
+      "url": "https://b.com/",
+      "isPinned": true
+     }
+    ]
+   }
+  },
+  "group_tabs": {
+   "3": [
+    4,
+    5
+   ]
+  }
+ },
+ "expected": {
+  "result": [
+   {
+    "type": "splitView",
+    "tabs": [
+     {
+      "type": "tab",
+      "url": "https://a.com/"
+     },
+     {
+      "type": "tab",
+      "url": "https://b.com/",
+      "isPinned": true
+     }
+    ]
+   }
+  ],
+  "legs": [
+   "hasAttribute:3:split-view-group",
+   "serializeSplitGroup:3"
+  ]
+ }
+}

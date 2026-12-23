@@ -1,0 +1,25 @@
+{
+ "scenario": "share_manager_tab_pinned_flag",
+ "port": "share_manager_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:241-259 (Q2315 -- serializeTab: pinned rides the isPinned key \u2014 ONLY as true (the \u00abif (pinned)\u00bb guard \u2014 P3f)). Rust port serialize_ops serialize_tab (:190). Cell: share_manager_tab_pinned_flag -- pinned rides the isPinned key \u2014 ONLY as true (the \u00abif (pinned)\u00bb guard \u2014 P3f). Witness: probe b233 P3 (contract).",
+ "facts": {},
+ "call": {
+  "tab": 1,
+  "url": "https://x.com/",
+  "label": "T",
+  "pinned": true,
+  "icon_answer": ""
+ },
+ "expected": {
+  "result": {
+   "type": "tab",
+   "url": "https://x.com/",
+   "label": "T",
+   "isPinned": true
+  },
+  "legs": [
+   "serializeIcon:1"
+  ]
+ }
+}

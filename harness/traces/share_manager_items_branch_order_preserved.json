@@ -1,0 +1,64 @@
+{
+ "scenario": "share_manager_items_branch_order_preserved",
+ "port": "share_manager_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:194-231 (Q2313 -- serializeItems: the if/else-if branch order is preserved across the whole list (S13 \u2014 group, folder, tab \u2192 the items ride the CHILDREN order, not the branch order)). Rust port serialize_ops serialize_items (:365). Cell: share_manager_items_branch_order_preserved -- the if/else-if branch order is preserved across the whole list (S13 \u2014 group, folder, tab \u2192 the items ride the CHILDREN order, not the branch order). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "kind": "tab_group",
+    "handle": 1
+   },
+   {
+    "kind": "folder",
+    "handle": 2
+   },
+   {
+    "kind": "tab",
+    "handle": 3
+   }
+  ],
+  "pinned": false,
+  "attrs": {
+   "1": {},
+   "3": {}
+  },
+  "tab_answers": {
+   "3": {
+    "type": "tab",
+    "url": "https://a.com/"
+   }
+  },
+  "folder_answers": {
+   "2": {
+    "type": "folder",
+    "name": "F",
+    "items": []
+   }
+  },
+  "split_answers": {},
+  "group_tabs": {}
+ },
+ "expected": {
+  "result": [
+   {
+    "type": "folder",
+    "name": "F",
+    "items": []
+   },
+   {
+    "type": "tab",
+    "url": "https://a.com/"
+   }
+  ],
+  "legs": [
+   "hasAttribute:1:split-view-group",
+   "groupTabs:1",
+   "serializeFolder:2",
+   "hasAttribute:3:zen-empty-tab",
+   "hasAttribute:3:zen-glance-tab",
+   "serializeTab:3:false"
+  ]
+ }
+}

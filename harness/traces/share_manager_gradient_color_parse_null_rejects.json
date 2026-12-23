@@ -1,0 +1,28 @@
+{
+ "scenario": "share_manager_gradient_color_parse_null_rejects",
+ "port": "share_manager_gradient_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:287-321 (Q2318 -- serializeGradientColor: a null parse result feeds the combined guard \u2014 rejected (G3)). Rust port serialize_ops serialize_gradient_color (:557). Cell: share_manager_gradient_color_parse_null_rejects -- a null parse result feeds the combined guard \u2014 rejected (G3). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "color": {
+   "c": {
+    "kind": "css",
+    "value": "#zzz"
+   },
+   "kind": null,
+   "is_custom": null,
+   "is_primary": null,
+   "algorithm": null,
+   "lightness": null,
+   "position": null
+  },
+  "parse_answer": null
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "parseCssColor:#zzz"
+  ]
+ }
+}

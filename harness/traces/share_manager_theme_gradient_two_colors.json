@@ -1,0 +1,59 @@
+{
+ "scenario": "share_manager_theme_gradient_two_colors",
+ "port": "share_manager_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:274-285 (Q2317 -- serializeTheme: the gradient theme maps the colors through the seam (P5a \u2014 the leg order)). Rust port serialize_ops serialize_theme (:276). Cell: share_manager_theme_gradient_two_colors -- the gradient theme maps the colors through the seam (P5a \u2014 the leg order). Witness: probe b233 P5 (contract).",
+ "facts": {},
+ "call": {
+  "theme_type": "gradient",
+  "gradient_colors": [
+   10,
+   11
+  ],
+  "color_answers": {
+   "10": {
+    "c": [
+     1.0,
+     2.0,
+     3.0
+    ],
+    "type": ""
+   },
+   "11": {
+    "c": [
+     4.0,
+     5.0,
+     6.0
+    ],
+    "type": "custom"
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "type": "gradient",
+   "gradientColors": [
+    {
+     "c": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "type": ""
+    },
+    {
+     "c": [
+      4.0,
+      5.0,
+      6.0
+     ],
+     "type": "custom"
+    }
+   ]
+  },
+  "legs": [
+   "serializeGradientColor:10",
+   "serializeGradientColor:11"
+  ]
+ }
+}

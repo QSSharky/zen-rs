@@ -1,0 +1,16 @@
+{
+ "scenario": "share_manager_theme_empty_colors_null",
+ "port": "share_manager_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:274-285 (Q2317 -- serializeTheme: the empty kept list rejects (P5e \u2014 the \u00abif (!gradientColors.length)\u00bb guard)). Rust port serialize_ops serialize_theme (:276). Cell: share_manager_theme_empty_colors_null -- the empty kept list rejects (P5e \u2014 the \u00abif (!gradientColors.length)\u00bb guard). Witness: probe b233 P5 (contract).",
+ "facts": {},
+ "call": {
+  "theme_type": "gradient",
+  "gradient_colors": [],
+  "color_answers": {}
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

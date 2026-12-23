@@ -1,0 +1,20 @@
+{
+ "scenario": "share_manager_items_empty_children",
+ "port": "share_manager_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:194-231 (Q2313 -- serializeItems: an empty children list yields no items and no legs (S15 domain \u2014 the unmatched child is type-level: the host does not pass it)). Rust port serialize_ops serialize_items (:365). Cell: share_manager_items_empty_children -- an empty children list yields no items and no legs (S15 domain \u2014 the unmatched child is type-level: the host does not pass it). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "children": [],
+  "pinned": false,
+  "attrs": {},
+  "tab_answers": {},
+  "folder_answers": {},
+  "split_answers": {},
+  "group_tabs": {}
+ },
+ "expected": {
+  "result": [],
+  "legs": []
+ }
+}

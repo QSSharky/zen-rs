@@ -1,0 +1,18 @@
+{
+ "scenario": "share_manager_icon_null_attr_no_unwrap_query",
+ "port": "share_manager_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:261-272 (Q2316 -- serializeIcon: the \u00ab\u00bb fallback never triggers the unwrap query (the startsWith guard on \u00ab\u00bb is false \u2014 the leg order witness)). Rust port serialize_ops serialize_icon (:241). Cell: share_manager_icon_null_attr_no_unwrap_query -- the \u00ab\u00bb fallback never triggers the unwrap query (the startsWith guard on \u00ab\u00bb is false \u2014 the leg order witness). Witness: probe b233 P4 (contract).",
+ "facts": {},
+ "call": {
+  "tab": 1,
+  "attr_answer": null,
+  "unwrap_answer": "data:x"
+ },
+ "expected": {
+  "result": "",
+  "legs": [
+   "getAttribute:1:image"
+  ]
+ }
+}

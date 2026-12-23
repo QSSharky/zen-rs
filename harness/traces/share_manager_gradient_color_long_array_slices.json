@@ -1,0 +1,38 @@
+{
+ "scenario": "share_manager_gradient_color_long_array_slices",
+ "port": "share_manager_gradient_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:287-321 (Q2318 -- serializeGradientColor: slice(0, 3) keeps the first three of a longer array (G5)). Rust port serialize_ops serialize_gradient_color (:557). Cell: share_manager_gradient_color_long_array_slices -- slice(0, 3) keeps the first three of a longer array (G5). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "color": {
+   "c": {
+    "kind": "elements",
+    "values": [
+     1.0,
+     2.0,
+     3.0,
+     4.0
+    ]
+   },
+   "kind": null,
+   "is_custom": null,
+   "is_primary": null,
+   "algorithm": null,
+   "lightness": null,
+   "position": null
+  },
+  "parse_answer": null
+ },
+ "expected": {
+  "result": {
+   "c": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "type": ""
+  },
+  "legs": []
+ }
+}

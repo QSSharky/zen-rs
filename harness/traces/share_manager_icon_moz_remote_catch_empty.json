@@ -1,0 +1,19 @@
+{
+ "scenario": "share_manager_icon_moz_remote_catch_empty",
+ "port": "share_manager_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:261-272 (Q2316 -- serializeIcon: the unwrap seam throwing (None answer) hits the JS catch \u2014 the empty string (P4f)). Rust port serialize_ops serialize_icon (:241). Cell: share_manager_icon_moz_remote_catch_empty -- the unwrap seam throwing (None answer) hits the JS catch \u2014 the empty string (P4f). Witness: probe b233 P4 (contract).",
+ "facts": {},
+ "call": {
+  "tab": 1,
+  "attr_answer": "moz-remote-image:bad",
+  "unwrap_answer": null
+ },
+ "expected": {
+  "result": "",
+  "legs": [
+   "getAttribute:1:image",
+   "unwrapRemoteImageQuery:moz-remote-image:bad"
+  ]
+ }
+}

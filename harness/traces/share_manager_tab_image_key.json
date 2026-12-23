@@ -1,0 +1,25 @@
+{
+ "scenario": "share_manager_tab_image_key",
+ "port": "share_manager_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:241-259 (Q2315 -- serializeTab: the serializeIcon seam answer rides the image key when truthy (P3g \u2014 the data: prefix passes)). Rust port serialize_ops serialize_tab (:190). Cell: share_manager_tab_image_key -- the serializeIcon seam answer rides the image key when truthy (P3g \u2014 the data: prefix passes). Witness: probe b233 P3 (contract).",
+ "facts": {},
+ "call": {
+  "tab": 1,
+  "url": "https://x.com/",
+  "label": "T",
+  "pinned": false,
+  "icon_answer": "data:image/png;base64,AA"
+ },
+ "expected": {
+  "result": {
+   "type": "tab",
+   "url": "https://x.com/",
+   "label": "T",
+   "image": "data:image/png;base64,AA"
+  },
+  "legs": [
+   "serializeIcon:1"
+  ]
+ }
+}

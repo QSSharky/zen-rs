@@ -1,0 +1,42 @@
+{
+ "scenario": "share_manager_split_group_all_empty_null",
+ "port": "share_manager_split_group",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:102-110 (Q2308 -- serializeSplitGroup: every tab empty \u2014 nothing kept, the guard rejects). Rust port serialize_ops serialize_split_group (:109). Cell: share_manager_split_group_all_empty_null -- every tab empty \u2014 nothing kept, the guard rejects. Witness: probe b233 P1 (contract).",
+ "facts": {},
+ "call": {
+  "tabs": [
+   {
+    "handle": 1,
+    "pinned": false
+   },
+   {
+    "handle": 2,
+    "pinned": false
+   }
+  ],
+  "max_tabs": 10,
+  "attrs": {
+   "1": true,
+   "2": true
+  },
+  "tab_answers": {
+   "1": {
+    "type": "tab",
+    "url": "https://a.com/"
+   },
+   "2": {
+    "type": "tab",
+    "url": "https://b.com/",
+    "isPinned": true
+   }
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "hasAttribute:1:zen-empty-tab",
+   "hasAttribute:2:zen-empty-tab"
+  ]
+ }
+}

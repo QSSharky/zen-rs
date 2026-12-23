@@ -1,0 +1,59 @@
+{
+ "scenario": "share_manager_split_group_pinned_flag_rides_leg",
+ "port": "share_manager_split_group",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:102-110 (Q2308 -- serializeSplitGroup: the pinned flag rides the serializeTab leg (the { pinned } content \u2014 the P1b witness)). Rust port serialize_ops serialize_split_group (:109). Cell: share_manager_split_group_pinned_flag_rides_leg -- the pinned flag rides the serializeTab leg (the { pinned } content \u2014 the P1b witness). Witness: probe b233 P1 (contract).",
+ "facts": {},
+ "call": {
+  "tabs": [
+   {
+    "handle": 1,
+    "pinned": true
+   },
+   {
+    "handle": 2,
+    "pinned": true
+   }
+  ],
+  "max_tabs": 10,
+  "attrs": {
+   "1": false,
+   "2": false
+  },
+  "tab_answers": {
+   "1": {
+    "type": "tab",
+    "url": "https://b.com/",
+    "isPinned": true
+   },
+   "2": {
+    "type": "tab",
+    "url": "https://b.com/",
+    "isPinned": true
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "type": "splitView",
+   "tabs": [
+    {
+     "type": "tab",
+     "url": "https://b.com/",
+     "isPinned": true
+    },
+    {
+     "type": "tab",
+     "url": "https://b.com/",
+     "isPinned": true
+    }
+   ]
+  },
+  "legs": [
+   "hasAttribute:1:zen-empty-tab",
+   "serializeTab:1:true",
+   "hasAttribute:2:zen-empty-tab",
+   "serializeTab:2:true"
+  ]
+ }
+}

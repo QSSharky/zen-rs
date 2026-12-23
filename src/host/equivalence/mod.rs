@@ -372,7 +372,10 @@ use wirings::{
     wire_share_dialog_serialize_signature, wire_share_dialog_set_screenshot_hidden,
     wire_share_dialog_signature_mouse_down, wire_share_dialog_signature_mouse_move,
     wire_share_dialog_signature_mouse_up, wire_share_dialog_update_pane_button_style,
-    wire_should_be_dark_mode, wire_space_element_active, wire_space_element_add_event_listener,
+    wire_share_manager_folder, wire_share_manager_gradient_color, wire_share_manager_icon,
+    wire_share_manager_items, wire_share_manager_parse_css_color, wire_share_manager_split_group,
+    wire_share_manager_tab, wire_share_manager_theme, wire_should_be_dark_mode,
+    wire_space_element_active, wire_space_element_add_event_listener,
     wire_space_element_anchor_scroll_to_tab, wire_space_element_can_offer_scroll_to_tab,
     wire_space_element_check_pins_existence, wire_space_element_clear_theme_styles,
     wire_space_element_connected_callback, wire_space_element_disconnected_callback,
@@ -1434,6 +1437,14 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "share_dialog_lifecycle_on_share_pressed" => {
             wire_share_dialog_lifecycle_on_share_pressed(spec)
         }
+        "share_manager_split_group" => wire_share_manager_split_group(spec),
+        "share_manager_items" => wire_share_manager_items(spec),
+        "share_manager_folder" => wire_share_manager_folder(spec),
+        "share_manager_tab" => wire_share_manager_tab(spec),
+        "share_manager_icon" => wire_share_manager_icon(spec),
+        "share_manager_theme" => wire_share_manager_theme(spec),
+        "share_manager_gradient_color" => wire_share_manager_gradient_color(spec),
+        "share_manager_parse_css_color" => wire_share_manager_parse_css_color(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

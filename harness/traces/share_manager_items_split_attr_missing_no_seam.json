@@ -1,0 +1,32 @@
+{
+ "scenario": "share_manager_items_split_attr_missing_no_seam",
+ "port": "share_manager_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:194-231 (Q2313 -- serializeItems: a missing split-view-group attribute means split = null WITHOUT calling the seam (S10 \u2014 the ternary short-circuit); the member loop STILL runs (the groupTabs leg) but the empty member list yields nothing). Rust port serialize_ops serialize_items (:365). Cell: share_manager_items_split_attr_missing_no_seam -- a missing split-view-group attribute means split = null WITHOUT calling the seam (S10 \u2014 the ternary short-circuit); the member loop STILL runs (the groupTabs leg) but the empty member list yields nothing. Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "kind": "tab_group",
+    "handle": 3
+   }
+  ],
+  "pinned": false,
+  "attrs": {
+   "3": {}
+  },
+  "tab_answers": {},
+  "folder_answers": {},
+  "split_answers": {},
+  "group_tabs": {
+   "3": []
+  }
+ },
+ "expected": {
+  "result": [],
+  "legs": [
+   "hasAttribute:3:split-view-group",
+   "groupTabs:3"
+  ]
+ }
+}

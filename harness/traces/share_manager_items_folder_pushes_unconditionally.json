@@ -1,0 +1,39 @@
+{
+ "scenario": "share_manager_items_folder_pushes_unconditionally",
+ "port": "share_manager_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:194-231 (Q2313 -- serializeItems: the folder result pushes UNCONDITIONALLY \u2014 no truthiness guard (S7 \u2014 the tab-branch contrast :205)). Rust port serialize_ops serialize_items (:365). Cell: share_manager_items_folder_pushes_unconditionally -- the folder result pushes UNCONDITIONALLY \u2014 no truthiness guard (S7 \u2014 the tab-branch contrast :205). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "kind": "folder",
+    "handle": 2
+   }
+  ],
+  "pinned": false,
+  "attrs": {},
+  "tab_answers": {},
+  "folder_answers": {
+   "2": {
+    "type": "folder",
+    "name": "F",
+    "items": []
+   }
+  },
+  "split_answers": {},
+  "group_tabs": {}
+ },
+ "expected": {
+  "result": [
+   {
+    "type": "folder",
+    "name": "F",
+    "items": []
+   }
+  ],
+  "legs": [
+   "serializeFolder:2"
+  ]
+ }
+}

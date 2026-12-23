@@ -1,0 +1,37 @@
+{
+ "scenario": "share_manager_items_short_circuit_no_glance_query",
+ "port": "share_manager_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:194-231 (Q2313 -- serializeItems: the || SHORT-CIRCUITS \u2014 a true zen-empty-tab means zen-glance-tab is NEVER queried (S5 \u2014 the query-sequence witness: the glance leg is ABSENT)). Rust port serialize_ops serialize_items (:365). Cell: share_manager_items_short_circuit_no_glance_query -- the || SHORT-CIRCUITS \u2014 a true zen-empty-tab means zen-glance-tab is NEVER queried (S5 \u2014 the query-sequence witness: the glance leg is ABSENT). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "kind": "tab",
+    "handle": 1
+   }
+  ],
+  "pinned": false,
+  "attrs": {
+   "1": {
+    "zen-empty-tab": true,
+    "zen-glance-tab": false
+   }
+  },
+  "tab_answers": {
+   "1": {
+    "type": "tab",
+    "url": "https://a.com/"
+   }
+  },
+  "folder_answers": {},
+  "split_answers": {},
+  "group_tabs": {}
+ },
+ "expected": {
+  "result": [],
+  "legs": [
+   "hasAttribute:1:zen-empty-tab"
+  ]
+ }
+}

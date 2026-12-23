@@ -1,0 +1,32 @@
+{
+ "scenario": "share_manager_folder_label_rides",
+ "port": "share_manager_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:233-239 (Q2314 -- serializeFolder: the folder label rides the name + the serializeItems delegation leg with the VERBATIM false literal (P2a)). Rust port serialize_ops serialize_folder (:149). Cell: share_manager_folder_label_rides -- the folder label rides the name + the serializeItems delegation leg with the VERBATIM false literal (P2a). Witness: probe b233 P2 (contract).",
+ "facts": {},
+ "call": {
+  "folder": 7,
+  "folder_label": "MyFolder",
+  "items_answer": [
+   {
+    "type": "tab",
+    "url": "https://a.com/"
+   }
+  ]
+ },
+ "expected": {
+  "result": {
+   "type": "folder",
+   "name": "MyFolder",
+   "items": [
+    {
+     "type": "tab",
+     "url": "https://a.com/"
+    }
+   ]
+  },
+  "legs": [
+   "serializeItems:7:false"
+  ]
+ }
+}

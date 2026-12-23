@@ -1,0 +1,22 @@
+{
+ "scenario": "share_manager_theme_all_null_colors",
+ "port": "share_manager_theme",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:274-285 (Q2317 -- serializeTheme: every color answer null \u2014 the empty guard rejects (P5g)). Rust port serialize_ops serialize_theme (:276). Cell: share_manager_theme_all_null_colors -- every color answer null \u2014 the empty guard rejects (P5g). Witness: probe b233 P5 (contract).",
+ "facts": {},
+ "call": {
+  "theme_type": "gradient",
+  "gradient_colors": [
+   10
+  ],
+  "color_answers": {
+   "10": null
+  }
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "serializeGradientColor:10"
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "scenario": "share_manager_icon_other_prefix_fails",
+ "port": "share_manager_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:261-272 (Q2316 -- serializeIcon: any other prefix fails the regex \u2014 the empty string (P4c)). Rust port serialize_ops serialize_icon (:241). Cell: share_manager_icon_other_prefix_fails -- any other prefix fails the regex \u2014 the empty string (P4c). Witness: probe b233 P4 (contract).",
+ "facts": {},
+ "call": {
+  "tab": 1,
+  "attr_answer": "https://x.com/i.png",
+  "unwrap_answer": null
+ },
+ "expected": {
+  "result": "",
+  "legs": [
+   "getAttribute:1:image"
+  ]
+ }
+}

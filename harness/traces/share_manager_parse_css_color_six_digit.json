@@ -1,0 +1,18 @@
+{
+ "scenario": "share_manager_parse_css_color_six_digit",
+ "port": "share_manager_parse_css_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:323-335 (Q2319 -- parseCssColor: the 6-digit hex rides as-is (P1c)). Rust port style_ops parse_css_color (:32). Cell: share_manager_parse_css_color_six_digit -- the 6-digit hex rides as-is (P1c). Witness: probe b235 P1/P2 (contract).",
+ "facts": {},
+ "call": {
+  "value": "#a1b2c3"
+ },
+ "expected": {
+  "result": [
+   161.0,
+   178.0,
+   195.0
+  ],
+  "legs": []
+ }
+}

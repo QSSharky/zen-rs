@@ -1,0 +1,22 @@
+{
+ "scenario": "share_manager_folder_empty_items",
+ "port": "share_manager_folder",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:233-239 (Q2314 -- serializeFolder: an empty folder serializes with the empty items array). Rust port serialize_ops serialize_folder (:149). Cell: share_manager_folder_empty_items -- an empty folder serializes with the empty items array. Witness: probe b233 P2 (contract).",
+ "facts": {},
+ "call": {
+  "folder": 9,
+  "folder_label": "Empty",
+  "items_answer": []
+ },
+ "expected": {
+  "result": {
+   "type": "folder",
+   "name": "Empty",
+   "items": []
+  },
+  "legs": [
+   "serializeItems:9:false"
+  ]
+ }
+}

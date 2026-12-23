@@ -1,0 +1,50 @@
+{
+ "scenario": "share_manager_gradient_color_full_field_set",
+ "port": "share_manager_gradient_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:287-321 (Q2318 -- serializeGradientColor: the composite \u2014 every conditional key present (the kitchen-sink shape)). Rust port serialize_ops serialize_gradient_color (:557). Cell: share_manager_gradient_color_full_field_set -- the composite \u2014 every conditional key present (the kitchen-sink shape). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "color": {
+   "c": {
+    "kind": "css",
+    "value": "rgb(1, 2, 3)"
+   },
+   "kind": "radial",
+   "is_custom": false,
+   "is_primary": true,
+   "algorithm": "easing",
+   "lightness": 100.0,
+   "position": [
+    0.0,
+    1.0
+   ]
+  },
+  "parse_answer": [
+   1.0,
+   2.0,
+   3.0
+  ]
+ },
+ "expected": {
+  "result": {
+   "c": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "type": "radial",
+   "isCustom": false,
+   "isPrimary": true,
+   "algorithm": "easing",
+   "lightness": "100",
+   "position": {
+    "x": 0.0,
+    "y": 1.0
+   }
+  },
+  "legs": [
+   "parseCssColor:rgb(1, 2, 3)"
+  ]
+ }
+}

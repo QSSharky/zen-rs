@@ -1,0 +1,52 @@
+{
+ "scenario": "share_manager_items_split_degenerate_falls_through",
+ "port": "share_manager_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:194-231 (Q2313 -- serializeItems: a degenerate split (the seam \u2192 null) FALLS THROUGH to the member tabs (S9 \u2014 the :218 comment; the member serializes)). Rust port serialize_ops serialize_items (:365). Cell: share_manager_items_split_degenerate_falls_through -- a degenerate split (the seam \u2192 null) FALLS THROUGH to the member tabs (S9 \u2014 the :218 comment; the member serializes). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "kind": "tab_group",
+    "handle": 3
+   }
+  ],
+  "pinned": false,
+  "attrs": {
+   "3": {
+    "split-view-group": true
+   },
+   "4": {}
+  },
+  "tab_answers": {
+   "4": {
+    "type": "tab",
+    "url": "https://a.com/"
+   }
+  },
+  "folder_answers": {},
+  "split_answers": {
+   "3": null
+  },
+  "group_tabs": {
+   "3": [
+    4
+   ]
+  }
+ },
+ "expected": {
+  "result": [
+   {
+    "type": "tab",
+    "url": "https://a.com/"
+   }
+  ],
+  "legs": [
+   "hasAttribute:3:split-view-group",
+   "serializeSplitGroup:3",
+   "groupTabs:3",
+   "hasAttribute:4:zen-empty-tab",
+   "serializeTab:4:false"
+  ]
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "scenario": "share_manager_gradient_color_other_domain_rejects",
+ "port": "share_manager_gradient_color",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:287-321 (Q2318 -- serializeGradientColor: the non-array c domain (number/object) rejects \u2014 the guard fires BEFORE the field copies (G9/G10)). Rust port serialize_ops serialize_gradient_color (:557). Cell: share_manager_gradient_color_other_domain_rejects -- the non-array c domain (number/object) rejects \u2014 the guard fires BEFORE the field copies (G9/G10). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "color": {
+   "c": {
+    "kind": "other"
+   },
+   "kind": "custom",
+   "is_custom": true,
+   "is_primary": true,
+   "algorithm": "linear",
+   "lightness": 50.0,
+   "position": [
+    1.0,
+    2.0
+   ]
+  },
+  "parse_answer": null
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

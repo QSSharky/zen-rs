@@ -30,6 +30,7 @@ mod search;
 mod selector_ops;
 mod session_manager;
 mod share_dialog;
+mod share_manager;
 mod space_element;
 mod spaces;
 mod split_view;
@@ -356,6 +357,11 @@ pub(super) use share_dialog::{
     wire_share_dialog_serialize_signature, wire_share_dialog_set_screenshot_hidden,
     wire_share_dialog_signature_mouse_down, wire_share_dialog_signature_mouse_move,
     wire_share_dialog_signature_mouse_up, wire_share_dialog_update_pane_button_style,
+};
+pub(super) use share_manager::{
+    wire_share_manager_folder, wire_share_manager_gradient_color, wire_share_manager_icon,
+    wire_share_manager_items, wire_share_manager_parse_css_color, wire_share_manager_split_group,
+    wire_share_manager_tab, wire_share_manager_theme,
 };
 pub(super) use space_element::{
     wire_space_element_active, wire_space_element_add_event_listener,

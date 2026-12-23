@@ -1,0 +1,19 @@
+{
+ "scenario": "share_manager_icon_moz_remote_unwrap_ok",
+ "port": "share_manager_icon",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:261-272 (Q2316 -- serializeIcon: the moz-remote-image: prefix delegates to the unwrap seam \u2014 the answer rides after the data: test (P4e \u2014 the two legs in order)). Rust port serialize_ops serialize_icon (:241). Cell: share_manager_icon_moz_remote_unwrap_ok -- the moz-remote-image: prefix delegates to the unwrap seam \u2014 the answer rides after the data: test (P4e \u2014 the two legs in order). Witness: probe b233 P4 (contract).",
+ "facts": {},
+ "call": {
+  "tab": 1,
+  "attr_answer": "moz-remote-image:https://x/i?q=1",
+  "unwrap_answer": "data:image/png;base64,BB"
+ },
+ "expected": {
+  "result": "data:image/png;base64,BB",
+  "legs": [
+   "getAttribute:1:image",
+   "unwrapRemoteImageQuery:moz-remote-image:https://x/i?q=1"
+  ]
+ }
+}

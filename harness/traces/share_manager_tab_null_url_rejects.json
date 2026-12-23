@@ -1,0 +1,18 @@
+{
+ "scenario": "share_manager_tab_null_url_rejects",
+ "port": "share_manager_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:241-259 (Q2315 -- serializeTab: a null url rejects BEFORE any seam (the TRUTHINESS guard \u2014 P3b; the legs stay EMPTY)). Rust port serialize_ops serialize_tab (:190). Cell: share_manager_tab_null_url_rejects -- a null url rejects BEFORE any seam (the TRUTHINESS guard \u2014 P3b; the legs stay EMPTY). Witness: probe b233 P3 (contract).",
+ "facts": {},
+ "call": {
+  "tab": 1,
+  "url": null,
+  "label": "T",
+  "pinned": false,
+  "icon_answer": ""
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

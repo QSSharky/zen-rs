@@ -1,0 +1,65 @@
+{
+ "scenario": "share_manager_items_pinned_propagates_both_sites",
+ "port": "share_manager_items",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/share/ZenShareManager.mjs:194-231 (Q2313 -- serializeItems: pinned propagates to BOTH serialize_tab call sites (S14 \u2014 the tab branch and the member site ride the same flag)). Rust port serialize_ops serialize_items (:365). Cell: share_manager_items_pinned_propagates_both_sites -- pinned propagates to BOTH serialize_tab call sites (S14 \u2014 the tab branch and the member site ride the same flag). Witness: probe b332 62/62 (contract).",
+ "facts": {},
+ "call": {
+  "children": [
+   {
+    "kind": "tab",
+    "handle": 1
+   },
+   {
+    "kind": "tab_group",
+    "handle": 2
+   }
+  ],
+  "pinned": true,
+  "attrs": {
+   "1": {},
+   "2": {},
+   "3": {}
+  },
+  "tab_answers": {
+   "1": {
+    "type": "tab",
+    "url": "https://a.com/"
+   },
+   "3": {
+    "type": "tab",
+    "url": "https://b.com/",
+    "isPinned": true
+   }
+  },
+  "folder_answers": {},
+  "split_answers": {},
+  "group_tabs": {
+   "2": [
+    3
+   ]
+  }
+ },
+ "expected": {
+  "result": [
+   {
+    "type": "tab",
+    "url": "https://a.com/"
+   },
+   {
+    "type": "tab",
+    "url": "https://b.com/",
+    "isPinned": true
+   }
+  ],
+  "legs": [
+   "hasAttribute:1:zen-empty-tab",
+   "hasAttribute:1:zen-glance-tab",
+   "serializeTab:1:true",
+   "hasAttribute:2:split-view-group",
+   "groupTabs:2",
+   "hasAttribute:3:zen-empty-tab",
+   "serializeTab:3:true"
+  ]
+ }
+}
