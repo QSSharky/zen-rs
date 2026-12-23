@@ -1,0 +1,21 @@
+{
+    "scenario": "zen_drag_and_drop_handle_window_drag_enter_guard_in_window",
+    "port": "zen_drag_and_drop_handle_window_drag_enter",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1043-1053 (Q1055 -- handle_windowDragEnter: the guard-then-reset handler -- the moving probe and the out-of-window flag gate the state write, the restores and the final update). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs handle_window_drag_enter (:250). Cell: zen_drag_and_drop_handle_window_drag_enter_guard_in_window -- the in-window guard returns early -- no legs. Witness: W2 (contract).",
+    "facts": {},
+    "call": {
+        "is_moving_tab": true,
+        "is_out_of_window": false,
+        "extras": [
+            1
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [],
+        "field_final": {
+            "value": false
+        }
+    }
+}

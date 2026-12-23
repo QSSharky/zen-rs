@@ -1,0 +1,18 @@
+{
+    "scenario": "zen_drag_and_drop_clear_drag_over_visuals_default_domain",
+    "port": "zen_drag_and_drop_clear_drag_over_visuals",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1568-1574 (Q1073 -- clearDragOverVisuals: the three-leg cleanup -- background, gated split, pinned class). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs clear_drag_over_visuals (:316). Cell: zen_drag_and_drop_clear_drag_over_visuals_default_domain -- the true domain -- background, split, pinned in order. Witness: V1/V3 (contract).",
+    "facts": {},
+    "call": {
+        "clear_split_drop_indicator": true
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "removeDragOverBackground",
+            "clearDragOverSplit",
+            "removeTabContainersDragoverClass"
+        ]
+    }
+}

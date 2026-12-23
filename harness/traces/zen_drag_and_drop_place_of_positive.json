@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_drag_and_drop_place_of_positive",
+    "port": "zen_drag_and_drop_place_of",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1192-1194 (Q1061 -- _placeOf: the template string of the element screenX,screenY members (the DOM long domain)). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs place_of (:63). Cell: zen_drag_and_drop_place_of_positive -- the positive coordinates interpolate verbatim. Witness: PO1 (contract).",
+    "facts": {},
+    "call": {
+        "screen_x": 100,
+        "screen_y": 200
+    },
+    "expected": {
+        "result": "100,200",
+        "legs": []
+    }
+}

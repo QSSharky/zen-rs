@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_drag_and_drop_is_essentials_promo_absent_short_circuit",
+    "port": "zen_drag_and_drop_is_essentials_promo",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:13-14 (Q1024 -- isEssentialsPromo: the optional-chaining tag probe -- element?.tagName.toUpperCase() == ZEN-ESSENTIALS-PROMO; the absent element short-circuits to false WITHOUT the seam). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs is_essentials_promo (:155). Cell: zen_drag_and_drop_is_essentials_promo_absent_short_circuit -- the absent element short-circuits -- the seam never fires even though the tag would match. Witness: C8 (contract).",
+    "facts": {},
+    "call": {
+        "element": null,
+        "tag_name": "ZEN-ESSENTIALS-PROMO"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

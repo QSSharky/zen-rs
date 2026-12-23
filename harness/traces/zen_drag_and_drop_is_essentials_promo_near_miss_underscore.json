@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_drag_and_drop_is_essentials_promo_near_miss_underscore",
+    "port": "zen_drag_and_drop_is_essentials_promo",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:13-14 (Q1024 -- isEssentialsPromo: the optional-chaining tag probe -- element?.tagName.toUpperCase() == ZEN-ESSENTIALS-PROMO; the absent element short-circuits to false WITHOUT the seam). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs is_essentials_promo (:155). Cell: zen_drag_and_drop_is_essentials_promo_near_miss_underscore -- the underscore variant is a structural neighbor -- false. Witness: C7.2 (contract).",
+    "facts": {},
+    "call": {
+        "element": 41,
+        "tag_name": "ZEN-ESSENTIALS_PROMO"
+    },
+    "expected": {
+        "result": false,
+        "legs": [
+            "getTagName:41"
+        ]
+    }
+}

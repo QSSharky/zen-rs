@@ -11083,16 +11083,88 @@ Rust 3156 -> 3165; cp 118.87% -> 119.21%.
 «serialize кластер» — b160, слайс 2 «share/style кластер»
 — b161).
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-162: ZenDragAndDrop.js
-слайс 1 — ПЯТНАДЦАТЬ DONE-портов семьи (isTab /
-isTabGroupLabel / isEssentialsPromo / greatestOverlap /
-isMovingTab / clearSpaceSwitchTimer / _splitDropReady /
-handle_windowDragEnter / _placeOf / landDragImage /
-clearDragOverVisuals / _moveTogetherSelectedTabs /
-getDragImageOffset / countEssentialColumns /
-makeDragImageNonEssential; ядро src/zen/drag_and_drop/:
-lib.rs + zen_drag_and_drop.rs + drag_image.rs; JS 2252
-строка; DONE-тир семьи 15).
+(батч INTEGRATION-162; слайс 1 «drag-and-drop семья» — ZenDragAndDrop.js
+от 2026-12-24): слайс 1 — ПЯТНАДЦАТЬ портов (ВСЁ DONE-тир
+семьи). НОВАЯ семья. DONE-тир ЗАКРЫТ — 15/15.
+
+ПЯТНАДЦАТЬ портов (isTab Q1022 / isTabGroupLabel Q1023 /
+isEssentialsPromo Q1024 / greatestOverlap Q1036 /
+isMovingTab Q1038 / clearSpaceSwitchTimer Q1042 /
+_splitDropReady Q1051 / handle_windowDragEnter Q1055 /
+_placeOf Q1061 / landDragImage Q1062 /
+clearDragOverVisuals Q1073 / _moveTogetherSelectedTabs
+Q1075 / getDragImageOffset Q1077 / countEssentialColumns
+Q1078 / makeDragImageNonEssential Q1086 — ядро
+src/zen/drag_and_drop/: zen_drag_and_drop.rs
+тринадцать портов (:38/:63/:78/:106/:123/:155/:183/
+:222/:250/:286/:316/:345/:375) + drag_image.rs
+make_drag_image_non_essential :173 + browser/base.rs
+Browser::is_tab :25 (R2-стаб); JS 2252 строки
+(:11-14, :456-475, :673-675, :737-742, :909-911,
+:1043-1053, :1192-1194, :1205-1212, :1568-1574,
+:1597-1599, :1772-1784, :1801-1814, :2211-2250);
+48 ячеек трасс. DONE-тир семьи ЗАКРЫТ — 15/15 (остаток
+50 NS-строк — слой 5, отдельная цель).
+
+Witness-бинов НЕТ — прецедент b156/b157/b160/b161:
+оракул — python-реплика JS-семантики и probe-контракты,
+транскрибированные из doc-комментариев портов (b164
+C1-C10 / P20/P22 + b324 74/74 G/T/W/L/V/O/C-серии +
+B014 fold + R2 empty-original-mirror + drag_image.rs
+module-docs). Генератор пинит реплику против
+контрактной таблицы (99 проверок — все пины ok;
+пин-ловушка СРАБОТАЛА на первом прогоне — кодировка
+legs пустого elements-домена: landOnElements:[]| против
+landOnElements:| — исправлено на стороне генератора,
+реплика не тронута); emitted-ячейки кросс-чекают реплику
+против ДВУХ наблюдаемых — результата и
+последовательности ног (48), плюс field_final-состояние
+для state-портов.
+
+Кодировка: wire зовёт НАСТОЯЩИЕ порты через
+seam-колбэки, пишущие ноги в порядке вызова порта
+(B223+ паттерн). isTab wire едет R2
+empty-original-mirror стабом (записанный TRUE-домен —
+base.rs:25, НЕ починено); isMovingTab carrier —
+fn-pointer shape (без capture — thread-ячейки
+DND_FT_MOVING/DND_LOG, прецедент library_sections.rs
+DL_FT_NAME); state-порты (clearSpaceSwitchTimer +
+handle_windowDragEnter) несут field_final observable
+(прецедент spaces.rs field_final_delta);
+makeDragImageNonEssential — чистая data-in/out модель
+(MakeDragImageUpdate кодируется snake_case struct-
+ключами). Квирки (записаны, НЕ починены): timer id 0
+FALSY (пропуск clear И reset); offsetTop 0 валиден;
+getDragImageOffset порог СТРОГО > 1, литеральная пара
+(18, 18); landDragImage чистит visuals БЕЗУСЛОВНО до
+gReduceMotion-гарда; `?? []` nullish итеерирует
+ничего; countEssentialColumns `columns||null` zero-fold;
+absent-element isEssentialsPromo шорткатит БЕЗ seam;
+50ms-таймер makeDragImageNonEssential всегда срабатывает.
+
+Wire — НОВЫЙ семейный файл wirings/zen_drag_and_drop.rs
+(+15 wire-функций + локальные fact-read хелперы +
+thread_local-seam + MakeDragImageUpdate-энкодеры);
+15 арм в dispatch; run_spec 1347 -> 1376 строк (+29 —
+семь арм перенесены fmt-ом на три строки); реестр
+1016 -> 1031 named-арм; очередь md5 1adf59e1 -> 47fef6ed;
+numstat +794/-40 (queue + код); occ 3746 -> 3771; mine
+3276 -> 3294; cp-имена 3165 -> 3183; cp 119.21% ->
+119.89%.
+
+Слайс подведён — ПЯТНАДЦАТЬ портов в ячейках; новая
+семья ZenDragAndDrop — DONE-тир ЗАКРЫТ 15/15 (слайс 1;
+остаток 50 NS-строк — слой 5).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-163: ZenLiveFoldersManager.sys.mjs
+слайс 1 — ПЯТНАДЦАТЬ DONE-портов семьи (adoptSyncedFolder /
+applyDefaultStateValues / deleteFolder / getFolder /
+getSyncableFolderData / handleEvent / makeCompositeId /
+observe / onActionButtonClick / onCommand /
+onTabGroupRemoved / readStateFromDisk / saveState /
+storePath / writeStateToDisk; ядро
+src/zen/live_folders/: lib.rs + manager_ops.rs +
+live_folder.rs; JS 723 строка; DONE-тир семьи 15).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

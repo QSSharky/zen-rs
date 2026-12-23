@@ -44,6 +44,7 @@ mod window_sync;
 mod zap_bar;
 mod zap_dissolve;
 mod zap_overlay;
+mod zen_drag_and_drop;
 mod zen_folder;
 
 pub(super) use about::{
@@ -548,6 +549,18 @@ pub(super) use window_sync::{
     wire_window_sync_set_pinned_initial_state, wire_window_sync_set_pinned_url,
     wire_window_sync_sync_item_for_all_windows, wire_window_sync_sync_tab_subtitle,
     wire_window_sync_uninit, wire_window_sync_with_tab_swap_in_flight,
+};
+
+pub(super) use zen_drag_and_drop::{
+    wire_zen_drag_and_drop_clear_drag_over_visuals,
+    wire_zen_drag_and_drop_clear_space_switch_timer,
+    wire_zen_drag_and_drop_count_essential_columns, wire_zen_drag_and_drop_get_drag_image_offset,
+    wire_zen_drag_and_drop_greatest_overlap, wire_zen_drag_and_drop_handle_window_drag_enter,
+    wire_zen_drag_and_drop_is_essentials_promo, wire_zen_drag_and_drop_is_moving_tab,
+    wire_zen_drag_and_drop_is_tab, wire_zen_drag_and_drop_is_tab_group_label,
+    wire_zen_drag_and_drop_land_drag_image, wire_zen_drag_and_drop_make_drag_image_non_essential,
+    wire_zen_drag_and_drop_move_together_selected_tabs, wire_zen_drag_and_drop_place_of,
+    wire_zen_drag_and_drop_split_drop_ready,
 };
 
 pub(super) use zen_folder::{

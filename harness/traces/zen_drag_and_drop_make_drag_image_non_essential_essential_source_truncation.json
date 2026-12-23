@@ -1,0 +1,47 @@
+{
+    "scenario": "zen_drag_and_drop_make_drag_image_non_essential_essential_source_truncation",
+    "port": "zen_drag_and_drop_make_drag_image_non_essential",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:2211-2250 (Q1086 -- makeDragImageNonEssential: the pure data-in/out model -- the leading guard, the model choice, the js_px sizes, the UTF-16 truncation, the always-firing 50 ms timer). Rust port src/zen/drag_and_drop/drag_image.rs make_drag_image_non_essential (:173). Cell: zen_drag_and_drop_make_drag_image_non_essential_essential_source_truncation -- the essential dragged tab takes the fallback model; the label truncates to floor(60 / 6) = 10 UTF-16 units. Witness: MD3/MD10 (contract).",
+    "facts": {},
+    "call": {
+        "drag_image_essential": true,
+        "dragged_tab_has_essential_attr": true,
+        "fallback_tab_found": true,
+        "bounds_width": 60.0,
+        "bounds_height": 30.0,
+        "clones": [
+            {
+                "source_is_essential": true,
+                "tab_has_text_label": true,
+                "source_label": "zen-tab-label-longer"
+            }
+        ],
+        "original_drag_image_args_len": 2
+    },
+    "expected": {
+        "result": {
+            "early_returned": false,
+            "essential_flag_reset": true,
+            "model_is_fallback_tab": true,
+            "model_is_dragged_tab": false,
+            "clones_processed": 1,
+            "clone_updates": [
+                {
+                    "transition_disabled_important": true,
+                    "essential_attribute_removed": true,
+                    "pinned_attribute_removed": true,
+                    "size_styles_reset": true,
+                    "transform_reset": true,
+                    "wrapper_width_px": "60px",
+                    "wrapper_height_px": "30px",
+                    "text_label_truncated_to": "zen-tab-la",
+                    "transition_restored_by_timer": true
+                }
+            ],
+            "drag_image_updated": true,
+            "original_args_len": 2
+        },
+        "legs": []
+    }
+}

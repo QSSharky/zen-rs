@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_drag_and_drop_greatest_overlap_equal_positions_else_arm",
+    "port": "zen_drag_and_drop_greatest_overlap",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:456-475 (Q1036 -- greatestOverlap: the nested pure-geometry function -- the overlap fraction from the larger element's perspective, saturated at the literal 1). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs greatest_overlap (:183). Cell: zen_drag_and_drop_greatest_overlap_equal_positions_else_arm -- equal positions take the ELSE arm (the < is strict) -- overlap 5, max(0.5, 1) saturates. Witness: G4 (contract).",
+    "facts": {},
+    "call": {
+        "p1": 10,
+        "s1": 10,
+        "p2": 10,
+        "s2": 5
+    },
+    "expected": {
+        "result": 1,
+        "legs": []
+    }
+}

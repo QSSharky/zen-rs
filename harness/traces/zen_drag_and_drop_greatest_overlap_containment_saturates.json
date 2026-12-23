@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_drag_and_drop_greatest_overlap_containment_saturates",
+    "port": "zen_drag_and_drop_greatest_overlap",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:456-475 (Q1036 -- greatestOverlap: the nested pure-geometry function -- the overlap fraction from the larger element's perspective, saturated at the literal 1). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs greatest_overlap (:183). Cell: zen_drag_and_drop_greatest_overlap_containment_saturates -- the containment fraction exceeds 1 and saturates at the literal cap. Witness: G2 (contract).",
+    "facts": {},
+    "call": {
+        "p1": 0,
+        "s1": 30,
+        "p2": 10,
+        "s2": 10
+    },
+    "expected": {
+        "result": 1,
+        "legs": []
+    }
+}

@@ -8316,6 +8316,66 @@ setHostTabSubtitle течёт в l10n.setArgs БЕЗ null-check;
 (деструктуризация); undefined-code showCreateError ->
 server-description fallback.
 
+## Срез 135 (INTEGRATION-162): ZenDragAndDrop.js,
+слайс 1 «drag-and-drop семья» (ПЯТНАДЦАТЬ портов —
+isTab Q1022 / isTabGroupLabel Q1023 / isEssentialsPromo
+Q1024 / greatestOverlap Q1036 / isMovingTab Q1038 /
+clearSpaceSwitchTimer Q1042 / _splitDropReady Q1051 /
+handle_windowDragEnter Q1055 / _placeOf Q1061 /
+landDragImage Q1062 / clearDragOverVisuals Q1073 /
+_moveTogetherSelectedTabs Q1075 / getDragImageOffset
+Q1077 / countEssentialColumns Q1078 /
+makeDragImageNonEssential Q1086 — ядро
+src/zen/drag_and_drop/: zen_drag_and_drop.rs
+тринадцать портов (:38/:63/:78/:106/:123/:155/:183/
+:222/:250/:286/:316/:345/:375) + drag_image.rs
+make_drag_image_non_essential :173 + browser/base.rs
+Browser::is_tab :25; JS :11-14, :456-475, :673-675,
+:737-742, :909-911, :1043-1053, :1192-1194, :1205-1212,
+:1568-1574, :1597-1599, :1772-1784, :1801-1814,
+:2211-2250; 48 ячеек трасс). НОВАЯ семья — wire-файл
+wirings/zen_drag_and_drop.rs (hand-fixture
+drag_and_drop_* трассы едут library.rs-wiring для
+ДРУГИХ портов). DONE-тир семьи ЗАКРЫТ — 15/15 (остаток
+50 NS-строк — слой 5, отдельная цель).
+Witness-бинов НЕТ (прецедент b156/b157/b160/b161):
+оракул — python-реплика JS-семантики и probe-контракты,
+транскрибированные из doc-комментариев портов (b164
+C1-C10 / P20/P22 + b324 74/74 G/T/W/L/V/O/C-серии +
+B014 fold + R2 empty-original-mirror + drag_image.rs
+module-docs); генератор пинит реплику против контрактной
+таблицы (99 проверок — все пины ok; пин-ловушка
+СРАБОТАЛА на первом прогоне — кодировка legs пустого
+elements-домена: landOnElements:[]| против
+landOnElements:| — исправлено на стороне генератора,
+реплика не тронута); emitted-ячейки кросс-чекают реплику
+против ДВУХ наблюдаемых — результата И последовательности
+ног (48), плюс field_final-состояние для state-портов.
+Кодировка: wire зовёт НАСТОЯЩИЕ порты через seam-колбэки,
+пишущие ноги в порядке вызова порта (B223+ паттерн).
+isTab wire едет R2 empty-original-mirror стабом
+(записанный TRUE-домен — base.rs:25, НЕ починено).
+isMovingTab carrier — fn-pointer shape (без capture —
+thread-ячейки DND_FT_MOVING/DND_LOG, прецедент
+library_sections.rs DL_FT_NAME). State-порты
+(clearSpaceSwitchTimer + handle_windowDragEnter) несут
+field_final observable (прецедент spaces.rs
+field_final_delta — сброс таймера + out-of-window флаг).
+makeDragImageNonEssential — чистая data-in/out модель
+(MakeDragImageUpdate кодируется snake_case struct-ключами;
+NaN/Infinity-ячейки не representable в трейс-формате —
+только конечные значения). Квирки (записаны, НЕ
+починены): timer id 0 FALSY (пропуск clear И reset);
+offsetTop 0 валиден (гард моделирует ELEMENT);
+getDragImageOffset порог СТРОГО > 1, литеральная пара
+(18, 18), width/height не читаются; landDragImage
+чистит visuals БЕЗУСЛОВНО до gReduceMotion-гарда;
+handle_windowDragEnter — `?? []` nullish
+итеерирует ничего; countEssentialColumns `columns||null`
+zero-fold; absent-element isEssentialsPromo шорткатит
+БЕЗ seam-вызова; 50ms-таймер makeDragImageNonEssential
+всегда срабатывает (нет cancel-пути).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -11699,6 +11759,54 @@ server-description fallback.
 | window_sync_uninit_uninitialized | window_sync_uninit | hand-fixture | match |
 | window_sync_with_tab_swap_in_flight_null_result | window_sync_with_tab_swap_in_flight | hand-fixture | match |
 | window_sync_with_tab_swap_in_flight_typical | window_sync_with_tab_swap_in_flight | hand-fixture | match |
+| zen_drag_and_drop_clear_drag_over_visuals_default_domain | zen_drag_and_drop_clear_drag_over_visuals | hand-fixture | match |
+| zen_drag_and_drop_clear_drag_over_visuals_false_domain | zen_drag_and_drop_clear_drag_over_visuals | hand-fixture | match |
+| zen_drag_and_drop_clear_space_switch_timer_timer_absent | zen_drag_and_drop_clear_space_switch_timer | hand-fixture | match |
+| zen_drag_and_drop_clear_space_switch_timer_timer_set | zen_drag_and_drop_clear_space_switch_timer | hand-fixture | match |
+| zen_drag_and_drop_clear_space_switch_timer_timer_zero_falsy | zen_drag_and_drop_clear_space_switch_timer | hand-fixture | match |
+| zen_drag_and_drop_count_essential_columns_absent_first | zen_drag_and_drop_count_essential_columns | hand-fixture | match |
+| zen_drag_and_drop_count_essential_columns_break_at_mismatch | zen_drag_and_drop_count_essential_columns | hand-fixture | match |
+| zen_drag_and_drop_count_essential_columns_empty_children_null | zen_drag_and_drop_count_essential_columns | hand-fixture | match |
+| zen_drag_and_drop_count_essential_columns_first_mismatch_null | zen_drag_and_drop_count_essential_columns | hand-fixture | match |
+| zen_drag_and_drop_count_essential_columns_zero_offset_valid | zen_drag_and_drop_count_essential_columns | hand-fixture | match |
+| zen_drag_and_drop_get_drag_image_offset_negative_offsets | zen_drag_and_drop_get_drag_image_offset | hand-fixture | match |
+| zen_drag_and_drop_get_drag_image_offset_single_tab | zen_drag_and_drop_get_drag_image_offset | hand-fixture | match |
+| zen_drag_and_drop_get_drag_image_offset_two_tabs_fixed_pair | zen_drag_and_drop_get_drag_image_offset | hand-fixture | match |
+| zen_drag_and_drop_get_drag_image_offset_zero_tabs | zen_drag_and_drop_get_drag_image_offset | hand-fixture | match |
+| zen_drag_and_drop_greatest_overlap_containment_saturates | zen_drag_and_drop_greatest_overlap | hand-fixture | match |
+| zen_drag_and_drop_greatest_overlap_equal_positions_else_arm | zen_drag_and_drop_greatest_overlap | hand-fixture | match |
+| zen_drag_and_drop_greatest_overlap_half_overlap | zen_drag_and_drop_greatest_overlap | hand-fixture | match |
+| zen_drag_and_drop_greatest_overlap_no_overlap | zen_drag_and_drop_greatest_overlap | hand-fixture | match |
+| zen_drag_and_drop_greatest_overlap_touching_edges | zen_drag_and_drop_greatest_overlap | hand-fixture | match |
+| zen_drag_and_drop_greatest_overlap_zero_size_infinity | zen_drag_and_drop_greatest_overlap | hand-fixture | match |
+| zen_drag_and_drop_handle_window_drag_enter_guard_in_window | zen_drag_and_drop_handle_window_drag_enter | hand-fixture | match |
+| zen_drag_and_drop_handle_window_drag_enter_guard_not_moving | zen_drag_and_drop_handle_window_drag_enter | hand-fixture | match |
+| zen_drag_and_drop_handle_window_drag_enter_pass_no_extras | zen_drag_and_drop_handle_window_drag_enter | hand-fixture | match |
+| zen_drag_and_drop_handle_window_drag_enter_pass_three_extras | zen_drag_and_drop_handle_window_drag_enter | hand-fixture | match |
+| zen_drag_and_drop_is_essentials_promo_absent_short_circuit | zen_drag_and_drop_is_essentials_promo | hand-fixture | match |
+| zen_drag_and_drop_is_essentials_promo_lowercase_matches | zen_drag_and_drop_is_essentials_promo | hand-fixture | match |
+| zen_drag_and_drop_is_essentials_promo_mixed_case | zen_drag_and_drop_is_essentials_promo | hand-fixture | match |
+| zen_drag_and_drop_is_essentials_promo_near_miss_underscore | zen_drag_and_drop_is_essentials_promo | hand-fixture | match |
+| zen_drag_and_drop_is_moving_tab_answer_false | zen_drag_and_drop_is_moving_tab | hand-fixture | match |
+| zen_drag_and_drop_is_moving_tab_answer_true | zen_drag_and_drop_is_moving_tab | hand-fixture | match |
+| zen_drag_and_drop_is_tab_group_label_answer_false | zen_drag_and_drop_is_tab_group_label | hand-fixture | match |
+| zen_drag_and_drop_is_tab_group_label_answer_true | zen_drag_and_drop_is_tab_group_label | hand-fixture | match |
+| zen_drag_and_drop_is_tab_group_label_handle_zero | zen_drag_and_drop_is_tab_group_label | hand-fixture | match |
+| zen_drag_and_drop_is_tab_tab_handle | zen_drag_and_drop_is_tab | hand-fixture | match |
+| zen_drag_and_drop_is_tab_zero_handle | zen_drag_and_drop_is_tab | hand-fixture | match |
+| zen_drag_and_drop_land_drag_image_empty_elements | zen_drag_and_drop_land_drag_image | hand-fixture | match |
+| zen_drag_and_drop_land_drag_image_motion_ok | zen_drag_and_drop_land_drag_image | hand-fixture | match |
+| zen_drag_and_drop_land_drag_image_reduce_motion | zen_drag_and_drop_land_drag_image | hand-fixture | match |
+| zen_drag_and_drop_make_drag_image_non_essential_early_guard | zen_drag_and_drop_make_drag_image_non_essential | hand-fixture | match |
+| zen_drag_and_drop_make_drag_image_non_essential_essential_source_truncation | zen_drag_and_drop_make_drag_image_non_essential | hand-fixture | match |
+| zen_drag_and_drop_make_drag_image_non_essential_normal_clones | zen_drag_and_drop_make_drag_image_non_essential | hand-fixture | match |
+| zen_drag_and_drop_make_drag_image_non_essential_zero_size_empty | zen_drag_and_drop_make_drag_image_non_essential | hand-fixture | match |
+| zen_drag_and_drop_move_together_selected_tabs_empty_override | zen_drag_and_drop_move_together_selected_tabs | hand-fixture | match |
+| zen_drag_and_drop_place_of_i32_extremes | zen_drag_and_drop_place_of | hand-fixture | match |
+| zen_drag_and_drop_place_of_negative | zen_drag_and_drop_place_of | hand-fixture | match |
+| zen_drag_and_drop_place_of_positive | zen_drag_and_drop_place_of | hand-fixture | match |
+| zen_drag_and_drop_split_drop_ready_can_drop_false | zen_drag_and_drop_split_drop_ready | hand-fixture | match |
+| zen_drag_and_drop_split_drop_ready_can_drop_true | zen_drag_and_drop_split_drop_ready | hand-fixture | match |
 | zen_folder_active_groups_chain_pair | zen_folder_active_groups | hand-fixture | match |
 | zen_folder_active_groups_chain_partial | zen_folder_active_groups | hand-fixture | match |
 | zen_folder_active_groups_dangling_parent | zen_folder_active_groups | hand-fixture | match |
@@ -11994,4 +12102,4 @@ server-description fallback.
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3675; divergence 0; unsupported 0; total 3675
+summary: match 3723; divergence 0; unsupported 0; total 3723

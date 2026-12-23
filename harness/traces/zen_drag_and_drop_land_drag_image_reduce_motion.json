@@ -1,0 +1,20 @@
+{
+    "scenario": "zen_drag_and_drop_land_drag_image_reduce_motion",
+    "port": "zen_drag_and_drop_land_drag_image",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1205-1212 (Q1062 -- landDragImage: the landing wrapper -- the unconditional visuals clear, the gReduceMotion guard, the verbatim elements/places delegation). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs land_drag_image (:286). Cell: zen_drag_and_drop_land_drag_image_reduce_motion -- the motion guard short-circuits AFTER the unconditional clear. Witness: L2/L3 (contract).",
+    "facts": {},
+    "call": {
+        "reduce_motion": true,
+        "elements": [
+            5
+        ],
+        "places": []
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "clearDragOverVisuals"
+        ]
+    }
+}

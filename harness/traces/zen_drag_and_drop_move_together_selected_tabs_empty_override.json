@@ -1,0 +1,12 @@
+{
+    "scenario": "zen_drag_and_drop_move_together_selected_tabs_empty_override",
+    "port": "zen_drag_and_drop_move_together_selected_tabs",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1597-1599 (Q1075 -- _moveTogetherSelectedTabs: the EMPTY override suppressing the base selected-tabs behavior -- the JS answer is undefined (the wire encodes null)). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs move_together_selected_tabs (:78). Cell: zen_drag_and_drop_move_together_selected_tabs_empty_override -- the empty override suppresses the base behavior -- the JS answer is undefined (the wire encodes null). Witness: MT1 (contract).",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

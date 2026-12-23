@@ -522,24 +522,32 @@ use wirings::{
     wire_zap_overlay_handle_select_component_select, wire_zap_overlay_initialize,
     wire_zap_overlay_mode, wire_zap_overlay_on_zap_update, wire_zap_overlay_preview_zap,
     wire_zap_overlay_tear_down, wire_zap_overlay_unzap, wire_zap_overlay_update_zap_list,
-    wire_zen_folder_active_groups, wire_zen_folder_add_tabs, wire_zen_folder_all_items,
-    wire_zen_folder_all_items_recursive, wire_zen_folder_child_active_groups,
-    wire_zen_folder_connected_callback, wire_zen_folder_create_subfolder, wire_zen_folder_group,
-    wire_zen_folder_icon, wire_zen_folder_icon_url, wire_zen_folder_is_zen_folder,
-    wire_zen_folder_on_click, wire_zen_folder_pinned, wire_zen_folder_rename,
-    wire_zen_folder_reset_button, wire_zen_folder_root_most_collapsed_folder,
-    wire_zen_folder_set_pinned, wire_zen_folder_unload_all_active_tabs,
-    wire_zen_folder_unload_all_tabs, wire_zen_folder_unpack_tabs, wire_zen_library_active_section,
-    wire_zen_library_active_tab, wire_zen_library_animate, wire_zen_library_close,
-    wire_zen_library_covers_window_buttons, wire_zen_library_create_render_root,
-    wire_zen_library_first_updated, wire_zen_library_focus_active_section,
-    wire_zen_library_has_adopted_buttons, wire_zen_library_hidden_tabs,
-    wire_zen_library_is_compact_mode, wire_zen_library_is_hidden, wire_zen_library_is_library_open,
-    wire_zen_library_is_library_slightly_open, wire_zen_library_keep_open_while,
-    wire_zen_library_library_on_right, wire_zen_library_library_progress,
-    wire_zen_library_on_tab_open, wire_zen_library_open_progress, wire_zen_library_rail_sections,
-    wire_zen_library_ready_swipe, wire_zen_library_swipe_animation_end,
-    wire_zen_library_toggle_customizing,
+    wire_zen_drag_and_drop_clear_drag_over_visuals,
+    wire_zen_drag_and_drop_clear_space_switch_timer,
+    wire_zen_drag_and_drop_count_essential_columns, wire_zen_drag_and_drop_get_drag_image_offset,
+    wire_zen_drag_and_drop_greatest_overlap, wire_zen_drag_and_drop_handle_window_drag_enter,
+    wire_zen_drag_and_drop_is_essentials_promo, wire_zen_drag_and_drop_is_moving_tab,
+    wire_zen_drag_and_drop_is_tab, wire_zen_drag_and_drop_is_tab_group_label,
+    wire_zen_drag_and_drop_land_drag_image, wire_zen_drag_and_drop_make_drag_image_non_essential,
+    wire_zen_drag_and_drop_move_together_selected_tabs, wire_zen_drag_and_drop_place_of,
+    wire_zen_drag_and_drop_split_drop_ready, wire_zen_folder_active_groups,
+    wire_zen_folder_add_tabs, wire_zen_folder_all_items, wire_zen_folder_all_items_recursive,
+    wire_zen_folder_child_active_groups, wire_zen_folder_connected_callback,
+    wire_zen_folder_create_subfolder, wire_zen_folder_group, wire_zen_folder_icon,
+    wire_zen_folder_icon_url, wire_zen_folder_is_zen_folder, wire_zen_folder_on_click,
+    wire_zen_folder_pinned, wire_zen_folder_rename, wire_zen_folder_reset_button,
+    wire_zen_folder_root_most_collapsed_folder, wire_zen_folder_set_pinned,
+    wire_zen_folder_unload_all_active_tabs, wire_zen_folder_unload_all_tabs,
+    wire_zen_folder_unpack_tabs, wire_zen_library_active_section, wire_zen_library_active_tab,
+    wire_zen_library_animate, wire_zen_library_close, wire_zen_library_covers_window_buttons,
+    wire_zen_library_create_render_root, wire_zen_library_first_updated,
+    wire_zen_library_focus_active_section, wire_zen_library_has_adopted_buttons,
+    wire_zen_library_hidden_tabs, wire_zen_library_is_compact_mode, wire_zen_library_is_hidden,
+    wire_zen_library_is_library_open, wire_zen_library_is_library_slightly_open,
+    wire_zen_library_keep_open_while, wire_zen_library_library_on_right,
+    wire_zen_library_library_progress, wire_zen_library_on_tab_open,
+    wire_zen_library_open_progress, wire_zen_library_rail_sections, wire_zen_library_ready_swipe,
+    wire_zen_library_swipe_animation_end, wire_zen_library_toggle_customizing,
 };
 
 /// Run ONE spec through the wiring registry (the port field keys
@@ -1456,6 +1464,35 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "share_manager_set_host_tab_subtitle" => wire_share_manager_set_host_tab_subtitle(spec),
         "share_manager_clear_host_tab_subtitle" => wire_share_manager_clear_host_tab_subtitle(spec),
         "share_manager_import_gradient_color" => wire_share_manager_import_gradient_color(spec),
+        "zen_drag_and_drop_is_tab" => wire_zen_drag_and_drop_is_tab(spec),
+        "zen_drag_and_drop_is_tab_group_label" => wire_zen_drag_and_drop_is_tab_group_label(spec),
+        "zen_drag_and_drop_is_essentials_promo" => wire_zen_drag_and_drop_is_essentials_promo(spec),
+        "zen_drag_and_drop_greatest_overlap" => wire_zen_drag_and_drop_greatest_overlap(spec),
+        "zen_drag_and_drop_is_moving_tab" => wire_zen_drag_and_drop_is_moving_tab(spec),
+        "zen_drag_and_drop_clear_space_switch_timer" => {
+            wire_zen_drag_and_drop_clear_space_switch_timer(spec)
+        }
+        "zen_drag_and_drop_split_drop_ready" => wire_zen_drag_and_drop_split_drop_ready(spec),
+        "zen_drag_and_drop_handle_window_drag_enter" => {
+            wire_zen_drag_and_drop_handle_window_drag_enter(spec)
+        }
+        "zen_drag_and_drop_place_of" => wire_zen_drag_and_drop_place_of(spec),
+        "zen_drag_and_drop_land_drag_image" => wire_zen_drag_and_drop_land_drag_image(spec),
+        "zen_drag_and_drop_clear_drag_over_visuals" => {
+            wire_zen_drag_and_drop_clear_drag_over_visuals(spec)
+        }
+        "zen_drag_and_drop_move_together_selected_tabs" => {
+            wire_zen_drag_and_drop_move_together_selected_tabs(spec)
+        }
+        "zen_drag_and_drop_get_drag_image_offset" => {
+            wire_zen_drag_and_drop_get_drag_image_offset(spec)
+        }
+        "zen_drag_and_drop_count_essential_columns" => {
+            wire_zen_drag_and_drop_count_essential_columns(spec)
+        }
+        "zen_drag_and_drop_make_drag_image_non_essential" => {
+            wire_zen_drag_and_drop_make_drag_image_non_essential(spec)
+        }
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

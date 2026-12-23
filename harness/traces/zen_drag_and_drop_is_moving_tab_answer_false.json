@@ -1,0 +1,16 @@
+{
+    "scenario": "zen_drag_and_drop_is_moving_tab_answer_false",
+    "port": "zen_drag_and_drop_is_moving_tab",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:673-675 (Q1038 -- isMovingTab: the moving-tab state probe -- the injected hasAttribute handle with the VERBATIM movingtab literal). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs is_moving_tab (:106). Cell: zen_drag_and_drop_is_moving_tab_answer_false -- the injected probe answers false -- the leg still fires. Witness: IMT2 (contract).",
+    "facts": {},
+    "call": {
+        "answer": false
+    },
+    "expected": {
+        "result": false,
+        "legs": [
+            "hasAttribute:movingtab"
+        ]
+    }
+}

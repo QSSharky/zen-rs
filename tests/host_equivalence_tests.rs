@@ -918,11 +918,28 @@ fn recorded_traces_all_match() {
     // shareSplitView error leg rides the REAL Q2312 port (the B373
     // same-batch delegation). Every scenario MATCHES the pinned
     // observable.
+    // INTEGRATION-162 slice 1: the ZenDragAndDrop drag-and-drop
+    // family x48 — the FIFTEEN ports of the NEW family file (isTab +
+    // isTabGroupLabel + isEssentialsPromo + greatestOverlap +
+    // isMovingTab + clearSpaceSwitchTimer + _splitDropReady +
+    // handle_windowDragEnter + _placeOf + landDragImage +
+    // clearDragOverVisuals + _moveTogetherSelectedTabs +
+    // getDragImageOffset + countEssentialColumns +
+    // makeDragImageNonEssential). Same oracle pattern (no witness
+    // bins): the python REPLICA + the PROBE CONTRACTS (b164 C4-C10 /
+    // P22 + b324 74/74 G/T/W/L/V/O/C-series + B014 fold + R2 mirror)
+    // — the generator pins the replica against the contract table
+    // (99 checks) and the emitted cells cross-check it (48 — the two
+    // observables: result + leg order, plus the field_final state
+    // where the port mutates). The isTab wire rides the R2
+    // empty-original-mirror stub; the state ports (clearSpaceSwitchTimer
+    // + handle_windowDragEnter) carry the field_final observable.
+    // Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3675,
-        "the recorded slice covers three thousand six hundred seventy-five scenarios"
+        3723,
+        "the recorded slice covers three thousand seven hundred twenty-three scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -945,7 +962,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3675; divergence 0; unsupported 0; total 3675"),
+        report.contains("summary: match 3723; divergence 0; unsupported 0; total 3723"),
         "the summary counts: {report}"
     );
     for spec in &specs {

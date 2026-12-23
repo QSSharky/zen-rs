@@ -1,0 +1,28 @@
+{
+    "scenario": "zen_drag_and_drop_handle_window_drag_enter_pass_three_extras",
+    "port": "zen_drag_and_drop_handle_window_drag_enter",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1043-1053 (Q1055 -- handle_windowDragEnter: the guard-then-reset handler -- the moving probe and the out-of-window flag gate the state write, the restores and the final update). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs handle_window_drag_enter (:250). Cell: zen_drag_and_drop_handle_window_drag_enter_pass_three_extras -- the pass path -- the restores in order, the update LAST. Witness: W8/W3 (contract).",
+    "facts": {},
+    "call": {
+        "is_moving_tab": true,
+        "is_out_of_window": true,
+        "extras": [
+            1,
+            2,
+            3
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "restoreExtraDragImage:1",
+            "restoreExtraDragImage:2",
+            "restoreExtraDragImage:3",
+            "updateDragImage"
+        ],
+        "field_final": {
+            "value": false
+        }
+    }
+}

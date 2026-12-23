@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_drag_and_drop_count_essential_columns_zero_offset_valid",
+    "port": "zen_drag_and_drop_count_essential_columns",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1801-1814 (Q1078 -- countEssentialColumns: the grid-column count off the first child offsetTop -- the zero count folds to null). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs count_essential_columns (:375). Cell: zen_drag_and_drop_count_essential_columns_zero_offset_valid -- QUIRK: offsetTop 0 is valid -- the !first guard models the ELEMENT. Witness: CE7 (contract).",
+    "facts": {},
+    "call": {
+        "first_offset_top": 0,
+        "child_offsets": [
+            0,
+            0,
+            5
+        ]
+    },
+    "expected": {
+        "result": 2,
+        "legs": []
+    }
+}

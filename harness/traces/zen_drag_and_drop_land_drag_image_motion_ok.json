@@ -1,0 +1,28 @@
+{
+    "scenario": "zen_drag_and_drop_land_drag_image_motion_ok",
+    "port": "zen_drag_and_drop_land_drag_image",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1205-1212 (Q1062 -- landDragImage: the landing wrapper -- the unconditional visuals clear, the gReduceMotion guard, the verbatim elements/places delegation). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs land_drag_image (:286). Cell: zen_drag_and_drop_land_drag_image_motion_ok -- the motion-ok path -- the clear first, the delegation verbatim. Witness: L1/L4 (contract).",
+    "facts": {},
+    "call": {
+        "reduce_motion": false,
+        "elements": [
+            5,
+            6
+        ],
+        "places": [
+            [
+                10,
+                "100,200"
+            ]
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "clearDragOverVisuals",
+            "draggedElements",
+            "landOnElements:[5,6]|10:100,200"
+        ]
+    }
+}

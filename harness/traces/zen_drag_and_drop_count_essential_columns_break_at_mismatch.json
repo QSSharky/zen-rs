@@ -1,0 +1,20 @@
+{
+    "scenario": "zen_drag_and_drop_count_essential_columns_break_at_mismatch",
+    "port": "zen_drag_and_drop_count_essential_columns",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1801-1814 (Q1078 -- countEssentialColumns: the grid-column count off the first child offsetTop -- the zero count folds to null). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs count_essential_columns (:375). Cell: zen_drag_and_drop_count_essential_columns_break_at_mismatch -- the first MISMATCH breaks -- the prefix count. Witness: CE3 (contract).",
+    "facts": {},
+    "call": {
+        "first_offset_top": 10,
+        "child_offsets": [
+            10,
+            10,
+            20,
+            10
+        ]
+    },
+    "expected": {
+        "result": 2,
+        "legs": []
+    }
+}

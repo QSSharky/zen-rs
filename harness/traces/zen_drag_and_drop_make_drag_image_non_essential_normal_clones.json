@@ -1,0 +1,63 @@
+{
+    "scenario": "zen_drag_and_drop_make_drag_image_non_essential_normal_clones",
+    "port": "zen_drag_and_drop_make_drag_image_non_essential",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:2211-2250 (Q1086 -- makeDragImageNonEssential: the pure data-in/out model -- the leading guard, the model choice, the js_px sizes, the UTF-16 truncation, the always-firing 50 ms timer). Rust port src/zen/drag_and_drop/drag_image.rs make_drag_image_non_essential (:173). Cell: zen_drag_and_drop_make_drag_image_non_essential_normal_clones -- the plain path -- both clones ride the 120px/30px wrapper; the truncation gate never fires (non-essential sources). Witness: MD2/MD5/MD16 (contract).",
+    "facts": {},
+    "call": {
+        "drag_image_essential": true,
+        "dragged_tab_has_essential_attr": false,
+        "fallback_tab_found": false,
+        "bounds_width": 120.0,
+        "bounds_height": 30.0,
+        "clones": [
+            {
+                "source_is_essential": false,
+                "tab_has_text_label": true,
+                "source_label": "zen-tab-label"
+            },
+            {
+                "source_is_essential": false,
+                "tab_has_text_label": false,
+                "source_label": "x"
+            }
+        ],
+        "original_drag_image_args_len": 3
+    },
+    "expected": {
+        "result": {
+            "early_returned": false,
+            "essential_flag_reset": true,
+            "model_is_fallback_tab": false,
+            "model_is_dragged_tab": true,
+            "clones_processed": 2,
+            "clone_updates": [
+                {
+                    "transition_disabled_important": true,
+                    "essential_attribute_removed": true,
+                    "pinned_attribute_removed": true,
+                    "size_styles_reset": true,
+                    "transform_reset": true,
+                    "wrapper_width_px": "120px",
+                    "wrapper_height_px": "30px",
+                    "text_label_truncated_to": null,
+                    "transition_restored_by_timer": true
+                },
+                {
+                    "transition_disabled_important": true,
+                    "essential_attribute_removed": true,
+                    "pinned_attribute_removed": true,
+                    "size_styles_reset": true,
+                    "transform_reset": true,
+                    "wrapper_width_px": "120px",
+                    "wrapper_height_px": "30px",
+                    "text_label_truncated_to": null,
+                    "transition_restored_by_timer": true
+                }
+            ],
+            "drag_image_updated": true,
+            "original_args_len": 3
+        },
+        "legs": []
+    }
+}

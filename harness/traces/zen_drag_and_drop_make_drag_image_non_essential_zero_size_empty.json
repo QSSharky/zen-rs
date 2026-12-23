@@ -1,0 +1,29 @@
+{
+    "scenario": "zen_drag_and_drop_make_drag_image_non_essential_zero_size_empty",
+    "port": "zen_drag_and_drop_make_drag_image_non_essential",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:2211-2250 (Q1086 -- makeDragImageNonEssential: the pure data-in/out model -- the leading guard, the model choice, the js_px sizes, the UTF-16 truncation, the always-firing 50 ms timer). Rust port src/zen/drag_and_drop/drag_image.rs make_drag_image_non_essential (:173). Cell: zen_drag_and_drop_make_drag_image_non_essential_zero_size_empty -- the empty clone list -- processed 0, the timer still fires. Witness: MD18 (contract).",
+    "facts": {},
+    "call": {
+        "drag_image_essential": true,
+        "dragged_tab_has_essential_attr": false,
+        "fallback_tab_found": false,
+        "bounds_width": 0.0,
+        "bounds_height": 0.0,
+        "clones": [],
+        "original_drag_image_args_len": 1
+    },
+    "expected": {
+        "result": {
+            "early_returned": false,
+            "essential_flag_reset": true,
+            "model_is_fallback_tab": false,
+            "model_is_dragged_tab": true,
+            "clones_processed": 0,
+            "clone_updates": [],
+            "drag_image_updated": true,
+            "original_args_len": 1
+        },
+        "legs": []
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_drag_and_drop_count_essential_columns_empty_children_null",
+    "port": "zen_drag_and_drop_count_essential_columns",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1801-1814 (Q1078 -- countEssentialColumns: the grid-column count off the first child offsetTop -- the zero count folds to null). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs count_essential_columns (:375). Cell: zen_drag_and_drop_count_essential_columns_empty_children_null -- the empty children -- the zero count folds to null. Witness: CE5 (contract).",
+    "facts": {},
+    "call": {
+        "first_offset_top": 10,
+        "child_offsets": []
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

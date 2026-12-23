@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_drag_and_drop_split_drop_ready_can_drop_true",
+    "port": "zen_drag_and_drop_split_drop_ready",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:909-911 (Q1051 -- _splitDropReady: the !!-projected canDrop read of the #dragOverSplit state carrier (the B014 fold)). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs split_drop_ready (:38). Cell: zen_drag_and_drop_split_drop_ready_can_drop_true -- the projected canDrop true rides through the !! fold. Witness: B014.true (contract).",
+    "facts": {},
+    "call": {
+        "can_drop": true
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

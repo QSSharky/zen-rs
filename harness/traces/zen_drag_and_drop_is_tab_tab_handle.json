@@ -1,0 +1,14 @@
+{
+    "scenario": "zen_drag_and_drop_is_tab_tab_handle",
+    "port": "zen_drag_and_drop_is_tab",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:11 (Q1022 -- isTab: the module-block const arrow delegating to gBrowser.isTab -- the Rust host is the R2 empty-original-mirror stub answering TRUE (the recorded contract domain)). Rust port src/browser/base.rs Browser::is_tab (:25). Cell: zen_drag_and_drop_is_tab_tab_handle -- the stub answers TRUE for a tab handle (the recorded R2 mirror domain). Witness: R2.1 (contract).",
+    "facts": {},
+    "call": {
+        "tab_id": 7
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

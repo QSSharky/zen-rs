@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_drag_and_drop_place_of_negative",
+    "port": "zen_drag_and_drop_place_of",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1192-1194 (Q1061 -- _placeOf: the template string of the element screenX,screenY members (the DOM long domain)). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs place_of (:63). Cell: zen_drag_and_drop_place_of_negative -- the negative x rides the signed form. Witness: PO2 (contract).",
+    "facts": {},
+    "call": {
+        "screen_x": -5,
+        "screen_y": 0
+    },
+    "expected": {
+        "result": "-5,0",
+        "legs": []
+    }
+}

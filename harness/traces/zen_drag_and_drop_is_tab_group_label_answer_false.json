@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_drag_and_drop_is_tab_group_label_answer_false",
+    "port": "zen_drag_and_drop_is_tab_group_label",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:12 (Q1023 -- isTabGroupLabel: the pure delegation forwarding the element handle to the browser probe -- the answer rides UNCHANGED (no coercion)). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs is_tab_group_label (:123). Cell: zen_drag_and_drop_is_tab_group_label_answer_false -- the false answer rides unchanged -- no coercion. Witness: ITGL.C2 (contract).",
+    "facts": {},
+    "call": {
+        "element": 42,
+        "answer": false
+    },
+    "expected": {
+        "result": false,
+        "legs": [
+            "isTabGroupLabel:42"
+        ]
+    }
+}

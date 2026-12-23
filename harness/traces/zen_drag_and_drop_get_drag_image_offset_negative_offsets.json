@@ -1,0 +1,25 @@
+{
+    "scenario": "zen_drag_and_drop_get_drag_image_offset_negative_offsets",
+    "port": "zen_drag_and_drop_get_drag_image_offset",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:1772-1784 (Q1077 -- getDragImageOffset: the placement offset -- the fixed (18, 18) pair for the multi-tab domain, pointer-minus-origin otherwise). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs get_drag_image_offset (:345). Cell: zen_drag_and_drop_get_drag_image_offset_negative_offsets -- the pointer left/above the origin -- the negative offsets. Witness: O5 (contract).",
+    "facts": {},
+    "call": {
+        "dragging_tabs": [],
+        "client_x": 10,
+        "client_y": 10,
+        "rect": [
+            30,
+            30,
+            5,
+            5
+        ]
+    },
+    "expected": {
+        "result": [
+            -20,
+            -20
+        ],
+        "legs": []
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_drag_and_drop_clear_space_switch_timer_timer_absent",
+    "port": "zen_drag_and_drop_clear_space_switch_timer",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/drag-and-drop/ZenDragAndDrop.js:737-742 (Q1042 -- clearSpaceSwitchTimer: the timer-state reset -- the JS truthiness skips the clear AND the reset for the falsy id 0). Rust port src/zen/drag_and_drop/zen_drag_and_drop.rs clear_space_switch_timer (:222). Cell: zen_drag_and_drop_clear_space_switch_timer_timer_absent -- the absent timer -- nothing fires, the state stays null. Witness: T7 (contract).",
+    "facts": {},
+    "call": {
+        "timer": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [],
+        "field_final": {
+            "value": null
+        }
+    }
+}
