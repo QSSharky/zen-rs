@@ -1,0 +1,21 @@
+{
+ "scenario": "session_manager_is_blank_tab_data_empty_entries",
+ "port": "session_manager_is_blank_tab_data",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:780-796 (Q2086 -- #isBlankTabData: the stand-in url inspection). The Rust port sessionstore/zen_session_manager.rs is_blank_tab_data (:233). Cell: session_manager_is_blank_tab_data_empty_entries -- the !entries.length leg (:783) returns blank BEFORE any url check (the entries || [] host leg rides the empty vec).",
+ "facts": {},
+ "call": {
+  "tab_data": {
+   "zen_is_empty": false,
+   "group_id": false,
+   "zen_sync_id": false,
+   "split_view_id": false,
+   "entry_urls": [],
+   "zen_is_active_tab": false
+  }
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

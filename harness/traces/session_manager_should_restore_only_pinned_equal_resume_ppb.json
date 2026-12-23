@@ -1,0 +1,17 @@
+{
+ "scenario": "session_manager_should_restore_only_pinned_equal_resume_ppb",
+ "port": "session_manager_should_restore_only_pinned",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:318-340 (Q2066 -- #shouldRestoreOnlyPinned: the build-id compare DOMINATES -- log + pref-write of the NEW id + false). The Rust port sessionstore/zen_session_manager.rs should_restore_only_pinned (:381). Cell: session_manager_should_restore_only_pinned_equal_resume_ppb -- startup === 3 (resume the session) BUT permanentPrivateBrowsing true -- the || second operand decides: TRUE -- private browsing keeps the pinned-only restore on (the b328 truth table).",
+ "facts": {},
+ "call": {
+  "build_id": "7",
+  "last_build_id": "7",
+  "startup_page": 3,
+  "permanent_private_browsing": true
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

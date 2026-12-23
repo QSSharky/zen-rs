@@ -333,15 +333,17 @@ use wirings::{
     wire_selector_ops_show_selector_component, wire_selector_ops_update_highlight,
     wire_selector_ops_update_path_text_field, wire_session_manager_backup_folder_path,
     wire_session_manager_data, wire_session_manager_data_without_cloning,
-    wire_session_manager_debounce_regeneration, wire_session_manager_log,
-    wire_session_manager_sidebar, wire_session_manager_sidebar_without_cloning,
-    wire_session_manager_store_file_path, wire_share_dialog_add_event_listener,
-    wire_share_dialog_boost_data, wire_share_dialog_build_smooth_path, wire_share_dialog_describe,
-    wire_share_dialog_distance, wire_share_dialog_draw_screenshot,
-    wire_share_dialog_draw_signature, wire_share_dialog_get_signature_length,
-    wire_share_dialog_init_signature, wire_share_dialog_lifecycle_init,
-    wire_share_dialog_lifecycle_init_captured_site, wire_share_dialog_lifecycle_init_icon,
-    wire_share_dialog_lifecycle_init_screenshot_framing,
+    wire_session_manager_debounce_regeneration, wire_session_manager_is_better_tab_data,
+    wire_session_manager_is_blank_tab_data, wire_session_manager_log,
+    wire_session_manager_should_collect_tab, wire_session_manager_should_restore_from_crash,
+    wire_session_manager_should_restore_only_pinned, wire_session_manager_sidebar,
+    wire_session_manager_sidebar_without_cloning, wire_session_manager_store_file_path,
+    wire_share_dialog_add_event_listener, wire_share_dialog_boost_data,
+    wire_share_dialog_build_smooth_path, wire_share_dialog_describe, wire_share_dialog_distance,
+    wire_share_dialog_draw_screenshot, wire_share_dialog_draw_signature,
+    wire_share_dialog_get_signature_length, wire_share_dialog_init_signature,
+    wire_share_dialog_lifecycle_init, wire_share_dialog_lifecycle_init_captured_site,
+    wire_share_dialog_lifecycle_init_icon, wire_share_dialog_lifecycle_init_screenshot_framing,
     wire_share_dialog_lifecycle_on_share_pressed, wire_share_dialog_lifecycle_scale,
     wire_share_dialog_mouse_to_signature_coords, wire_share_dialog_observe,
     wire_share_dialog_on_boost_info_button_pressed, wire_share_dialog_on_get_pressed,
@@ -1479,6 +1481,15 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "session_manager_backup_folder_path" => wire_session_manager_backup_folder_path(spec),
         "session_manager_debounce_regeneration" => wire_session_manager_debounce_regeneration(spec),
         "session_manager_log" => wire_session_manager_log(spec),
+        "session_manager_should_collect_tab" => wire_session_manager_should_collect_tab(spec),
+        "session_manager_is_blank_tab_data" => wire_session_manager_is_blank_tab_data(spec),
+        "session_manager_is_better_tab_data" => wire_session_manager_is_better_tab_data(spec),
+        "session_manager_should_restore_only_pinned" => {
+            wire_session_manager_should_restore_only_pinned(spec)
+        }
+        "session_manager_should_restore_from_crash" => {
+            wire_session_manager_should_restore_from_crash(spec)
+        }
         "window_sync_add_sync_handler" => wire_window_sync_add_sync_handler(spec),
         "window_sync_browser_windows_list" => wire_window_sync_browser_windows_list(spec),
         "window_sync_delegate_generic_sync_event" => {

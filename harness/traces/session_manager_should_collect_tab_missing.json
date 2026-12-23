@@ -1,0 +1,14 @@
+{
+ "scenario": "session_manager_should_collect_tab_missing",
+ "port": "session_manager_should_collect_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:766-772 (Q2085 -- #shouldCollectTab: the guard !tabData || (zenIsEmpty && !groupId) PRECEDES the gh-12152 line). The Rust port sessionstore/zen_session_manager.rs should_collect_tab (:206). Cell: session_manager_should_collect_tab_missing -- the !tabData leg of the guard (:767) rejects undefined/null tab data -- the consumer :822 feeds missing array elements (the Option None carrier).",
+ "facts": {},
+ "call": {
+  "tab_data": null
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

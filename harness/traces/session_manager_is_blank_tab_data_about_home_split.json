@@ -1,0 +1,23 @@
+{
+ "scenario": "session_manager_is_blank_tab_data_about_home_split",
+ "port": "session_manager_is_blank_tab_data",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:780-796 (Q2086 -- #isBlankTabData: the stand-in url inspection). The Rust port sessionstore/zen_session_manager.rs is_blank_tab_data (:233). Cell: session_manager_is_blank_tab_data_about_home_split -- about:home REQUIRES a falsy splitViewId (:790) -- a truthy split makes the tab non-blank (the blank:about-home-split probe).",
+ "facts": {},
+ "call": {
+  "tab_data": {
+   "zen_is_empty": false,
+   "group_id": false,
+   "zen_sync_id": false,
+   "split_view_id": true,
+   "entry_urls": [
+    "about:home"
+   ],
+   "zen_is_active_tab": false
+  }
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

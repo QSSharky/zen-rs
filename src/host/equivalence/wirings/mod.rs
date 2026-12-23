@@ -309,7 +309,10 @@ pub(super) use selector_ops::{
 pub(super) use session_manager::{
     wire_session_manager_backup_folder_path, wire_session_manager_data,
     wire_session_manager_data_without_cloning, wire_session_manager_debounce_regeneration,
-    wire_session_manager_log, wire_session_manager_sidebar,
+    wire_session_manager_is_better_tab_data, wire_session_manager_is_blank_tab_data,
+    wire_session_manager_log, wire_session_manager_should_collect_tab,
+    wire_session_manager_should_restore_from_crash,
+    wire_session_manager_should_restore_only_pinned, wire_session_manager_sidebar,
     wire_session_manager_sidebar_without_cloning, wire_session_manager_store_file_path,
 };
 pub(super) use share_dialog::{

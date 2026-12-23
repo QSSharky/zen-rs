@@ -7824,6 +7824,136 @@ Q2086/Q2087 + restore-решения Q2066/Q2067;
 слайс 3 — restore-flow Q2075/Q2076 +
 save/collect Q2077/Q2088/Q2089 + Q2079
 getSidebarData — делегация к Q2072).
+## Срез 127 (INTEGRATION-154): ZenSessionManager.sys.mjs,
+слайс 2 «tab-trio + restore» (ПЯТЬ портов —
+shouldCollectTab Q2085 / isBlankTabData Q2086 /
+isBetterTabData Q2087 / shouldRestoreOnlyPinned
+Q2066 / shouldRestoreFromCrash Q2067 — ядро
+zen_session_manager.rs; JS :766-772, :780-796,
+:805-812, :318-340, :342-347). В семье 19
+DONE-строк — слайс 2 из 3 (слайс 3 —
+restore-flow + save/collect + Q2079).
+Witness-бины на диске: ТРИО (эпоха B326:
+shouldCollectTab 7 / isBlankTabData 10 /
+isBetterTabData 7 тестов); у restore-пары
+(Q2066/Q2067) бинов НЕТ — опора на
+b328-probe контракты (47/47, запинены в
+доках портов: полная truth-таблица;
+build-id ветка ДОМИНИРУЕТ).
+
+Форма ног слайса 2: ТРИО — БЕЗ НОГ (вызов
+isBlankTabData внутри shouldCollectTab /
+isBetterTabData — intra-module композиция
+(name-only, урок B348 — внутренний вызов
+принадлежит порту)); restore-пара — шовная
+декомпозиция: log-шов несёт
+«log:{message}|key:value...» (прецедент
+spaces.rs log:{message}|... — пары payload
+держат VERBATIM-порядок порта buildId /
+lastBuildId), pref-write шов несёт
+«write_last_build_id:{key}:{value}»
+(прецедент library_sections
+write_last_pointer_x:{value} — имя ноги =
+имя шва). Флаг gShouldLog остаётся доменом
+Q2059 (порт зовёт шов безусловно —
+контракт вызова шва; гейт едет на log-wire
+слайса 1).
+
+ПОДПИСЬ СЛАЙСА — ДОМИНАНТЫ ПОРЯДКА:
+(1) guard «!tabData || (zenIsEmpty &&
+!groupId)» ПРЕДУЩЕСТВУЕТ строке gh-12152 —
+пустая вкладка без группы не спасается
+sync-id; (2) build-id сравнение (STRICT
+!==) ДОМИНИРУЕТ в Q2066: log ПЕРВЫЙ,
+затем pref-ЗАПИСЬ НОВОГО id, затем false —
+startup-преф и ppb-флаг на этой ветке НЕ
+ЧИТАЮТСЯ; (3) blankness-mismatch ДОМИНИРУЕТ
+в Q2087 — не-blank побеждает, при равенстве
+решает ТОЛЬКО флаг кандидата (флаг kept
+никогда не читается); (4) STRICT-гейт
+одного entry в Q2086 — два и более entry
+никогда не blank; split-view гейтит ТОЛЬКО
+about:home / about:newtab. Короткое
+замыкание || (Q2066: startup !== 3 прячет
+второе чтение) и && (Q2067: ложный первый
+операнд прячет pref-чтение) — оба чтения
+чистые, не наблюдаемые.
+
+Результат-кодировки: все ПЯТЬ портов —
+bool-ответы; leg-массивы — пустые для
+трио, шовные для changed-ветки Q2066 (две
+ноги: log + write_last_build_id — РОВНО в
+этом порядке). Извлечение трио (b326 probe
+32/32): четыре bool — JS truthiness
+zenIsEmpty / groupId / zenSyncId /
+splitViewId; entry_urls зеркалирует .url
+полей entries ПОРЯДОК (ветка «|| []» —
+host-side); url None проваливает всякое
+равенство-сравнение.
+
+Ячейки — 32: collect 7 (missing / guard-
+край / group+blank / group+syncid / gh-12152
+short-circuit / blank / real), blank 9
+(empty-entries / two-entries / stand-in url
++ split-гейты / url-undef / real), better 7
+(mismatch-стороны обе + equal-blankness и
+equal-nonblank по паре active/inactive —
+флаг kept не читается ни на одной), srop 5
+(changed / changed+empty-last / equal+
+startup-other / equal+resume+ppb /
+equal+resume+noppb), crash 4 (полная
+truth-таблица 2x2).
+
+ДИВЕРГЕНЦИЙ в слайсе 2 НЕТ. Квирки — записаны,
+НЕ починены: guard ПРЕДУЩЕСТВУЕТ sync-id
+(gh-12152 спасает только не-пустые);
+STRICT «=== 1» (не «>= 1») в blank-
+проверке; порядок ног (log ПЕРЕД write);
+префикс «ZenSessionManager:» хвостовым
+двоеточием (домен Q2059). Пин-ловушка
+генератора СРАБОТАЛА на первом прогоне:
+руками перепутанные ожидания srop-
+truth-table (resume+ppb = TRUE, не false —
+формула «!== 3 || ppb») — реплика была
+ПРАВА, пины исправлены под формулу порта
+(двойной пин отработал по назначению).
+
+Числа батча: трейсы 3273 -> 3305 (+32);
+аудит-очередь md5 51b7a2ed -> ae61e60f;
+очередь +6 имён (5 wire_session_manager_* +
+f_tab_data — ЕДИНСТВЕННОЕ новое имя
+хелпера, сборка TabDataParts-каррера;
+f_i64 едет на существующем имени
+selector_ops); numstat 39/32; метки очереди
+стоят: DONE 1469, NOT_STARTED 1364;
+run_spec 1259 -> 1264 (+5 dispatch-арм);
+реестр 958 -> 963 named-арм; Inventory Rust
+3051 -> 3057 (уникальный прирост +6; occ
+3617 -> 3624 — семь переопределений: пять
+wire + f_i64 + f_tab_data); cp — 114.92% ->
+115.14% (3057/2655). Целевой харнес —
+3305/3305 (2/2 харнес-теста). Прогон
+полный — 11970 совпадений, 0 провалов;
+пул бинов к b153 стабилен НУЛЕВОЙ дельтой
+(1431 Running / 1435 result-строк) — 32
+новых файла суть СЦЕНАРИИ.
+Свидетели — ТРИО-бины на диске (24 теста:
+7 + 10 + 7; 24/24) + регрессия шести бинов
+слайса 1 (39 тестов: 39/39); двойной пин
+генератора — python-реплика JS-семантики
+против НЕЗАВИСИМОЙ бин-таблицы (25 пинов:
+трио 20 + restore-truth 5) — все пины ok.
+
+Слайс подведён — ПЯТЬ портов в ячейках;
+tab-trio + restore-решения ЗАКРЫТЫ. Семья
+ZenSessionManager ПРОДОЛЖАЕТСЯ: остаток 6
+DONE-портов (слайс 3 — restore-flow Q2075
+onRestoringClosedWindow / Q2076
+filterUnpinnedTabs + save/collect Q2077
+isWindowSaveable / Q2088
+collectUsedTabsFromWindows / Q2089
+collectTabsData + Q2079 getSidebarData —
+делегация к Q2072).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9677,10 +9807,42 @@ getSidebarData — делегация к Q2072).
 | session_manager_data_without_cloning_max | session_manager_data_without_cloning | hand-fixture | match |
 | session_manager_data_without_cloning_zero | session_manager_data_without_cloning | hand-fixture | match |
 | session_manager_debounce_regeneration_arm | session_manager_debounce_regeneration | hand-fixture | match |
+| session_manager_is_better_tab_data_both_blank_candidate_active | session_manager_is_better_tab_data | hand-fixture | match |
+| session_manager_is_better_tab_data_both_blank_candidate_inactive | session_manager_is_better_tab_data | hand-fixture | match |
+| session_manager_is_better_tab_data_both_nonblank_candidate_active | session_manager_is_better_tab_data | hand-fixture | match |
+| session_manager_is_better_tab_data_both_nonblank_candidate_inactive | session_manager_is_better_tab_data | hand-fixture | match |
+| session_manager_is_better_tab_data_candidate_blank_kept_nonblank | session_manager_is_better_tab_data | hand-fixture | match |
+| session_manager_is_better_tab_data_candidate_nonblank_kept_blank | session_manager_is_better_tab_data | hand-fixture | match |
+| session_manager_is_better_tab_data_mismatch_kept_active_cand_inactive | session_manager_is_better_tab_data | hand-fixture | match |
+| session_manager_is_blank_tab_data_about_blank_split | session_manager_is_blank_tab_data | hand-fixture | match |
+| session_manager_is_blank_tab_data_about_home_nosplit | session_manager_is_blank_tab_data | hand-fixture | match |
+| session_manager_is_blank_tab_data_about_home_split | session_manager_is_blank_tab_data | hand-fixture | match |
+| session_manager_is_blank_tab_data_about_newtab_nosplit | session_manager_is_blank_tab_data | hand-fixture | match |
+| session_manager_is_blank_tab_data_empty_entries | session_manager_is_blank_tab_data | hand-fixture | match |
+| session_manager_is_blank_tab_data_privatebrowsing_split | session_manager_is_blank_tab_data | hand-fixture | match |
+| session_manager_is_blank_tab_data_real_url | session_manager_is_blank_tab_data | hand-fixture | match |
+| session_manager_is_blank_tab_data_two_entries_standin | session_manager_is_blank_tab_data | hand-fixture | match |
+| session_manager_is_blank_tab_data_url_missing | session_manager_is_blank_tab_data | hand-fixture | match |
 | session_manager_log_empty | session_manager_log | hand-fixture | match |
 | session_manager_log_no_join | session_manager_log | hand-fixture | match |
 | session_manager_log_off | session_manager_log | hand-fixture | match |
 | session_manager_log_order | session_manager_log | hand-fixture | match |
+| session_manager_should_collect_tab_empty_no_group_syncid | session_manager_should_collect_tab | hand-fixture | match |
+| session_manager_should_collect_tab_empty_with_group_blank | session_manager_should_collect_tab | hand-fixture | match |
+| session_manager_should_collect_tab_empty_with_group_syncid | session_manager_should_collect_tab | hand-fixture | match |
+| session_manager_should_collect_tab_missing | session_manager_should_collect_tab | hand-fixture | match |
+| session_manager_should_collect_tab_notempty_nosync_blank | session_manager_should_collect_tab | hand-fixture | match |
+| session_manager_should_collect_tab_notempty_nosync_real | session_manager_should_collect_tab | hand-fixture | match |
+| session_manager_should_collect_tab_notempty_syncid | session_manager_should_collect_tab | hand-fixture | match |
+| session_manager_should_restore_from_crash_both_false | session_manager_should_restore_from_crash | hand-fixture | match |
+| session_manager_should_restore_from_crash_both_true | session_manager_should_restore_from_crash | hand-fixture | match |
+| session_manager_should_restore_from_crash_crashed_false | session_manager_should_restore_from_crash | hand-fixture | match |
+| session_manager_should_restore_from_crash_pref_false | session_manager_should_restore_from_crash | hand-fixture | match |
+| session_manager_should_restore_only_pinned_changed | session_manager_should_restore_only_pinned | hand-fixture | match |
+| session_manager_should_restore_only_pinned_changed_empty_last | session_manager_should_restore_only_pinned | hand-fixture | match |
+| session_manager_should_restore_only_pinned_equal_resume_noppb | session_manager_should_restore_only_pinned | hand-fixture | match |
+| session_manager_should_restore_only_pinned_equal_resume_ppb | session_manager_should_restore_only_pinned | hand-fixture | match |
+| session_manager_should_restore_only_pinned_equal_startup_other | session_manager_should_restore_only_pinned | hand-fixture | match |
 | session_manager_sidebar_delegation_clones | session_manager_sidebar | hand-fixture | match |
 | session_manager_sidebar_delegation_offset | session_manager_sidebar | hand-fixture | match |
 | session_manager_sidebar_without_cloning_as_is | session_manager_sidebar_without_cloning | hand-fixture | match |
@@ -11100,4 +11262,4 @@ getSidebarData — делегация к Q2072).
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3273; divergence 0; unsupported 0; total 3273
+summary: match 3305; divergence 0; unsupported 0; total 3305

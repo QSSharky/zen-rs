@@ -1,0 +1,23 @@
+{
+ "scenario": "session_manager_should_collect_tab_notempty_nosync_real",
+ "port": "session_manager_should_collect_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:766-772 (Q2085 -- #shouldCollectTab: the guard !tabData || (zenIsEmpty && !groupId) PRECEDES the gh-12152 line). The Rust port sessionstore/zen_session_manager.rs should_collect_tab (:206). Cell: session_manager_should_collect_tab_notempty_nosync_real -- no sync id; a real url is non-blank -- !false = true (the tab is worth collecting).",
+ "facts": {},
+ "call": {
+  "tab_data": {
+   "zen_is_empty": false,
+   "group_id": false,
+   "zen_sync_id": false,
+   "split_view_id": false,
+   "entry_urls": [
+    "https://example.com/"
+   ],
+   "zen_is_active_tab": false
+  }
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

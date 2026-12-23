@@ -10506,6 +10506,120 @@ Rust-ядро — тот же zen_session_manager.rs
 Q2988-Q3032 — event-handler семья,
 witness-бинов НЕТ).
 Слайс 2 — по скаут-плану батча.
+(батч INTEGRATION-154; слайс 2
+«tab-trio + restore» — ZenSessionManager
+от 2026-12-24):
+ПЯТЬ портов (shouldCollectTab Q2085 /
+isBlankTabData Q2086 / isBetterTabData
+Q2087 / shouldRestoreOnlyPinned Q2066 /
+shouldRestoreFromCrash Q2067 — ядро
+zen_session_manager.rs; JS :766-772,
+:780-796, :805-812, :318-340, :342-347;
+32 ячейки трасс). В семье 19 DONE-строк —
+слайс 2 из 3. Witness-бины на диске: ТРИО
+(эпоха B326 — 7 / 10 / 7 тестов); у
+restore-пары бинов НЕТ — опора на b328
+probe-контракты (47/47).
+
+Форма ног слайса 2: ТРИО — БЕЗ НОГ
+(intra-module композиция isBlankTabData —
+урок B348: внутренний вызов принадлежит
+порту); restore-пара — шовная
+декомпозиция: log-шов «log:{message}|
+key:value...» (прецедент spaces.rs; пары
+VERBATIM-порядок buildId / lastBuildId),
+pref-write шов «write_last_build_id:
+{key}:{value}» (прецедент library_sections
+write_last_pointer_x — имя ноги = имя
+шва). Гейт gShouldLog — домен Q2059 (порт
+зовёт шов безусловно). ПОДПИСЬ слайса —
+ДОМИНАНТЫ ПОРЯДКА: guard ПРЕДУЩЕСТВУЕТ
+gh-12152 (пустая без группы не спасается
+sync-id); build-id ветка ДОМИНИРУЕТ (log +
+pref-запись нового id + false; startup/ppb
+на ветке не читаются); blankness-mismatch
+ДОМИНИРУЕТ в better (при равенстве —
+ТОЛЬКО флаг кандидата); STRICT «=== 1» в
+blank-проверке; || и && короткое замыкание
+прячут чистые чтения. Квирки (записаны,
+НЕ починены): порядок ног log ПЕРЕД write;
+префикс «ZenSessionManager:» хвостовым
+двоеточием (домен Q2059). ДИВЕРГЕНЦИЙ —
+НЕТ. Пин-ловушка сработала на первом
+прогоне: руками перепутанные ожидания
+srop-truth-table — реплика была ПРАВА
+(формула «!== 3 || ppb»), пины исправлены.
+
+Wire — тот же семейный файл
+wirings/session_manager.rs (family-append
+слайса 1): +5 wire-имён
+(wire_session_manager_*), хелпер f_i64 —
+имя как в selector_ops (уникальных имён
+хелперов не добавили, кроме f_tab_data —
+сборка TabDataParts-каррера, контракт
+b326: четыре bool-truthiness + entry_urls
+по ПОРЯДКУ + ветка «|| []» host-side);
+очередь +6 имён (md5 51b7a2ed -> ae61e60f;
+numstat 39/32); run_spec 1259 -> 1264
+(+5 dispatch-арм); реестр 958 -> 963
+named-арм; Inventory Rust=3051 -> 3057
+(уникальный прирост +6; occ 3617 -> 3624);
+метки очереди стоят — DONE 1469 и
+NOT_STARTED 1364; cp — 114.92% -> 115.14%
+(3057/2655). Целевой харнес — 3305/3305
+(2/2 харнес-теста). Прогон полный: 11970
+совпадений, 0 провалов; дельта пула (1431
+Running / 1435 result) к b153 НУЛЕВАЯ — 32
+новых файла суть СЦЕНАРИИ; свидетели —
+ТРИО-бины (24 теста: 24/24) + регрессия
+шести бинов слайса 1 (39: 39/39); двойной
+пин — python-реплика JS-семантики против
+НЕЗАВИСИМОЙ бин-таблицы (25 пинов: трио
+20 + restore-truth 5) — все пины ok.
+Итог: ПЯТЬ портов в ячейках; tab-trio +
+restore-решения ЗАКРЫТЫ; семья
+ZenSessionManager ПРОДОЛЖАЕТСЯ — остаток
+6 DONE-портов.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-155:
+слайс 3 «restore-flow + save/collect» той
+же семьи — ШЕСТЬ портов. Q2075
+onRestoringClosedWindow (JS :560-567; Rust
+zen_session_manager.rs:442 — guard читает
+Q2066-getter ПЕРВЫМ, его side effects
+(log + pref-write) огнют до тела; ?.-hop'ы:
+missing window / undefined tabs / empty
+tabs — всё falsy → skip; при проходе log
+(:564 VERBATIM) ПЕРЕД фильтром Q2076 —
+in-module вызов; пробы ocw:* эпохи b328).
+Q2076 filterUnpinnedTabs (JS :574-578;
+Rust :473 — tabs-фильтр БЕЗ «?.» (оригинал
+бросает на undefined — оба call-site
+гарантируют presence), groups-фильтр С
+«?.» (undefined → no-op-присваивание,
+пустой массив остаётся массивом); стабильный
+порядок; пробы ocw:groups-* / ocw:mixed-
+tabs). Q2077 isWindowSaveable (JS :585-592;
+Rust :515 — карьер WindowSaveableProbe,
+четыре ноги AND слева-направо,
+!!spaces?.length); бин на диске — 8
+тестов. Q2088 collectUsedTabsFromWindows
+(JS :814-831; Rust :579 — Map-группировка
+по zenSyncId (:815), ветка «|| []» (:821),
+консьюмер ТРИО-решений: guard :822 +
+kept-решение :826-828); бин — 15 тестов.
+Q2089 collectTabsData (JS :840-848; Rust
+:656 — чтение полей folders / splitViewData /
+groups); бин — 9 тестов; пробы T2b/T5/T7 +
+b353 (34/34). Q2079 getSidebarData (JS
+:642-644 — ЧИСТАЯ делегация к Q2072;
+порт-локация в очереди — sync/model.rs:1095,
+canonical-name-match-артефакт; wire слайса
+поедет на порт sidebar_without_cloning —
+решение записано). У Q2075/Q2076/Q2079
+бинов НЕТ — опора на b328/b353-контракты и
+делегационный пин. Слайс 3 — по скаут-
+плану батча.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

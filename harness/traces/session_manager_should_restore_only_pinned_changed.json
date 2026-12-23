@@ -1,0 +1,20 @@
+{
+ "scenario": "session_manager_should_restore_only_pinned_changed",
+ "port": "session_manager_should_restore_only_pinned",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:318-340 (Q2066 -- #shouldRestoreOnlyPinned: the build-id compare DOMINATES -- log + pref-write of the NEW id + false). The Rust port sessionstore/zen_session_manager.rs should_restore_only_pinned (:381). Cell: session_manager_should_restore_only_pinned_changed -- the build-id compare (STRICT !==) DOMINATES: the log fires FIRST (message + the buildId/lastBuildId payload VERBATIM keys), then the pref WRITE of the NEW id, then false -- the startup pref and the ppb flag are NEVER read on this branch (the pure reads are unobservable -- the srop:changed-startup-irrelevant probe).",
+ "facts": {},
+ "call": {
+  "build_id": "7",
+  "last_build_id": "8",
+  "startup_page": 3,
+  "permanent_private_browsing": false
+ },
+ "expected": {
+  "result": false,
+  "legs": [
+   "log:Build ID has changed since last session, not restoring only pinned tabs|buildId:7|lastBuildId:8",
+   "write_last_build_id:zen.session-store.last-build-id:7"
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "scenario": "session_manager_should_restore_only_pinned_equal_resume_noppb",
+ "port": "session_manager_should_restore_only_pinned",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:318-340 (Q2066 -- #shouldRestoreOnlyPinned: the build-id compare DOMINATES -- log + pref-write of the NEW id + false). The Rust port sessionstore/zen_session_manager.rs should_restore_only_pinned (:381). Cell: session_manager_should_restore_only_pinned_equal_resume_noppb -- startup === 3 AND ppb false -- the disjunction FALSE: the FULL session restores (the truth-table bottom row).",
+ "facts": {},
+ "call": {
+  "build_id": "7",
+  "last_build_id": "7",
+  "startup_page": 3,
+  "permanent_private_browsing": false
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

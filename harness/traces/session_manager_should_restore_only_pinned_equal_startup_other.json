@@ -1,0 +1,17 @@
+{
+ "scenario": "session_manager_should_restore_only_pinned_equal_startup_other",
+ "port": "session_manager_should_restore_only_pinned",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:318-340 (Q2066 -- #shouldRestoreOnlyPinned: the build-id compare DOMINATES -- log + pref-write of the NEW id + false). The Rust port sessionstore/zen_session_manager.rs should_restore_only_pinned (:381). Cell: session_manager_should_restore_only_pinned_equal_startup_other -- unchanged ids; startup !== 3 is TRUE -- the || SHORT-CIRCUIT hides the ppb read behind the true first operand (the srop:equal-other-ppb probe; both reads pure/unobservable).",
+ "facts": {},
+ "call": {
+  "build_id": "7",
+  "last_build_id": "7",
+  "startup_page": 1,
+  "permanent_private_browsing": true
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "scenario": "session_manager_should_restore_from_crash_pref_false",
+ "port": "session_manager_should_restore_from_crash",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/sessionstore/ZenSessionManager.sys.mjs:342-347 (Q2067 -- #shouldRestoreFromCrash: the plain conjunction). The Rust port sessionstore/zen_session_manager.rs should_restore_from_crash (:418). Cell: session_manager_should_restore_from_crash_pref_false -- crashed true BUT the resume_from_crash pref false -- the conjunction false (the b328 truth table).",
+ "facts": {},
+ "call": {
+  "previous_session_crashed": true,
+  "resume_from_crash_pref": false
+ },
+ "expected": {
+  "result": false,
+  "legs": []
+ }
+}

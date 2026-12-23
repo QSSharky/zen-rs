@@ -818,11 +818,21 @@ fn recorded_traces_all_match() {
     // contract, the as-is sibling, the two DELEGATION getters (Q2071/Q2072
     // ride the object ports) and the two-component path joins + the gated
     // spread log. Every scenario MATCHES the pinned observable.
+    // INTEGRATION-154: the tab-trio + restore slice 2 x32 oracle legs —
+    // the ZenSessionManager.sys.mjs tab-trio + restore decisions
+    // (shouldCollectTab + isBlankTabData + isBetterTabData +
+    // shouldRestoreOnlyPinned + shouldRestoreFromCrash) — the
+    // guard-precedes-gh-12152 collect order, the stand-in url
+    // inspection (the STRICT single-entry gate), the
+    // blankness-mismatch-dominated better-copy decision and the
+    // restore-decision pair (the build-id branch DOMINATES with the
+    // log + pref-write legs; the crash conjunction short-circuit).
+    // Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3273,
-        "the recorded slice covers three thousand two hundred seventy-three scenarios"
+        3305,
+        "the recorded slice covers three thousand three hundred five scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -845,7 +855,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3273; divergence 0; unsupported 0; total 3273"),
+        report.contains("summary: match 3305; divergence 0; unsupported 0; total 3305"),
         "the summary counts: {report}"
     );
     for spec in &specs {
