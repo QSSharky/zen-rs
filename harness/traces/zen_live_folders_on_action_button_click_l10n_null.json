@@ -1,0 +1,26 @@
+{
+    "scenario": "zen_live_folders_on_action_button_click_l10n_null",
+    "port": "zen_live_folders_on_action_button_click",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:185-190 (Q1846 -- onActionButtonClick: the attribute-gated folder dispatch (the l10n null preserved)). Rust port src/zen/live_folders/manager_ops.rs on_action_button_click (:478). Cell: zen_live_folders_on_action_button_click_l10n_null -- the l10n null PRESERVED (the <null> marker). Witness: AC2 (contract).",
+    "facts": {},
+    "call": {
+        "map": {
+            "f1": {
+                "type": "rss",
+                "interval": 0,
+                "last_fetched": 0,
+                "options": {},
+                "last_error_id": null
+            }
+        },
+        "action_attr": "f1",
+        "l10n_attr": null
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "onActionButtonClick:f1:<null>"
+        ]
+    }
+}

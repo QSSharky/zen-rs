@@ -548,6 +548,14 @@ use wirings::{
     wire_zen_library_library_progress, wire_zen_library_on_tab_open,
     wire_zen_library_open_progress, wire_zen_library_rail_sections, wire_zen_library_ready_swipe,
     wire_zen_library_swipe_animation_end, wire_zen_library_toggle_customizing,
+    wire_zen_live_folders_adopt_synced_folder, wire_zen_live_folders_apply_default_state_values,
+    wire_zen_live_folders_delete_folder, wire_zen_live_folders_get_folder,
+    wire_zen_live_folders_get_syncable_folder_data, wire_zen_live_folders_handle_event,
+    wire_zen_live_folders_make_composite_id, wire_zen_live_folders_observe,
+    wire_zen_live_folders_on_action_button_click, wire_zen_live_folders_on_command,
+    wire_zen_live_folders_on_tab_group_removed, wire_zen_live_folders_read_state_from_disk,
+    wire_zen_live_folders_save_state, wire_zen_live_folders_store_path,
+    wire_zen_live_folders_write_state_to_disk,
 };
 
 /// Run ONE spec through the wiring registry (the port field keys
@@ -1493,6 +1501,27 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "zen_drag_and_drop_make_drag_image_non_essential" => {
             wire_zen_drag_and_drop_make_drag_image_non_essential(spec)
         }
+        "zen_live_folders_get_folder" => wire_zen_live_folders_get_folder(spec),
+        "zen_live_folders_make_composite_id" => wire_zen_live_folders_make_composite_id(spec),
+        "zen_live_folders_store_path" => wire_zen_live_folders_store_path(spec),
+        "zen_live_folders_apply_default_state_values" => {
+            wire_zen_live_folders_apply_default_state_values(spec)
+        }
+        "zen_live_folders_write_state_to_disk" => wire_zen_live_folders_write_state_to_disk(spec),
+        "zen_live_folders_read_state_from_disk" => wire_zen_live_folders_read_state_from_disk(spec),
+        "zen_live_folders_handle_event" => wire_zen_live_folders_handle_event(spec),
+        "zen_live_folders_on_command" => wire_zen_live_folders_on_command(spec),
+        "zen_live_folders_delete_folder" => wire_zen_live_folders_delete_folder(spec),
+        "zen_live_folders_save_state" => wire_zen_live_folders_save_state(spec),
+        "zen_live_folders_observe" => wire_zen_live_folders_observe(spec),
+        "zen_live_folders_on_action_button_click" => {
+            wire_zen_live_folders_on_action_button_click(spec)
+        }
+        "zen_live_folders_on_tab_group_removed" => wire_zen_live_folders_on_tab_group_removed(spec),
+        "zen_live_folders_get_syncable_folder_data" => {
+            wire_zen_live_folders_get_syncable_folder_data(spec)
+        }
+        "zen_live_folders_adopt_synced_folder" => wire_zen_live_folders_adopt_synced_folder(spec),
         "manager_link_click_set_last_link_click_data" => {
             wire_manager_link_click_set_last_link_click_data(spec)
         }

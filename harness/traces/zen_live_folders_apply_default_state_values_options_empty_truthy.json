@@ -1,0 +1,24 @@
+{
+    "scenario": "zen_live_folders_apply_default_state_values_options_empty_truthy",
+    "port": "zen_live_folders_apply_default_state_values",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:564-570 (Q1857 -- applyDefaultStateValues: the three ||= defaults (the FALSY domain -- 0 replaces; the empty options object is TRUTHY -- kept)). Rust port src/zen/live_folders/lib.rs apply_default_state_values (:131). Cell: zen_live_folders_apply_default_state_values_options_empty_truthy -- the empty options object is TRUTHY -- kept; the null interval replaced. Witness: A6/A8 (contract).",
+    "facts": {},
+    "call": {
+        "state": {
+            "interval": null,
+            "options": {}
+        }
+    },
+    "expected": {
+        "result": null,
+        "legs": [],
+        "field_final": {
+            "value": {
+                "interval": 1800000,
+                "last_fetched": 0,
+                "options": {}
+            }
+        }
+    }
+}

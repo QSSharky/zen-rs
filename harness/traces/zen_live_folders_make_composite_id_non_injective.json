@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_live_folders_make_composite_id_non_injective",
+    "port": "zen_live_folders_make_composite_id",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:606-608 (Q1860 -- makeCompositeId: the VERBATIM colon join). Rust port src/zen/live_folders/lib.rs make_composite_id (:75). Cell: zen_live_folders_make_composite_id_non_injective -- the non-injective join (equals a+b:c). Witness: M6 (contract).",
+    "facts": {},
+    "call": {
+        "folder_id": "a:b",
+        "item_id": "c"
+    },
+    "expected": {
+        "result": "a:b:c",
+        "legs": []
+    }
+}

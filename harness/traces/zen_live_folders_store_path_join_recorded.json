@@ -1,0 +1,18 @@
+{
+    "scenario": "zen_live_folders_store_path_join_recorded",
+    "port": "zen_live_folders_store_path",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:612-614 (Q1861 -- storePath: the PathUtils.join seam (the profile-dir + filename pair)). Rust port src/zen/live_folders/lib.rs store_path (:82). Cell: zen_live_folders_store_path_join_recorded -- the join seam records the pair; the result rides the seam answer. Witness: S1 (contract).",
+    "facts": {},
+    "call": {
+        "profile_dir": "/profile",
+        "save_filename": "state.jsonlz4",
+        "join_result": "joined:/profile|state.jsonlz4"
+    },
+    "expected": {
+        "result": "joined:/profile|state.jsonlz4",
+        "legs": [
+            "join:/profile|state.jsonlz4"
+        ]
+    }
+}

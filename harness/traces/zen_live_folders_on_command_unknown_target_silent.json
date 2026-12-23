@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_live_folders_on_command_unknown_target_silent",
+    "port": "zen_live_folders_on_command",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:136-157 (Q1844 -- onCommand: the target gate + the l10n triple mapping). Rust port src/zen/live_folders/manager_ops.rs on_command (:90). Cell: zen_live_folders_on_command_unknown_target_silent -- the other target SILENT (the gate). Witness: O7 (contract).",
+    "facts": {},
+    "call": {
+        "target_id": "cmd_other",
+        "l10n_id": "zen-live-folder-github-issues"
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

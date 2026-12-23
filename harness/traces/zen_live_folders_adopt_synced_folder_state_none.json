@@ -1,0 +1,22 @@
+{
+    "scenario": "zen_live_folders_adopt_synced_folder_state_none",
+    "port": "zen_live_folders_adopt_synced_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:230-247 (Q1850 -- adoptSyncedFolder: the duplicate gate; the registry + state gates; the defaults on the ctor state; insert, start, save). Rust port src/zen/live_folders/manager_ops.rs adopt_synced_folder (:607). Cell: zen_live_folders_adopt_synced_folder_state_none -- the state None returns after the lookup (the both-present gate). Witness: AD3/AD4 (contract).",
+    "facts": {},
+    "call": {
+        "map": {},
+        "id": "new1",
+        "provider_type": "rss",
+        "state": null,
+        "registry": {
+            "rss": 7
+        }
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "registryGet:rss"
+        ]
+    }
+}

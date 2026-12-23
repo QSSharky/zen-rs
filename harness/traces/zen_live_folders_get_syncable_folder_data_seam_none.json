@@ -1,0 +1,36 @@
+{
+    "scenario": "zen_live_folders_get_syncable_folder_data_seam_none",
+    "port": "zen_live_folders_get_syncable_folder_data",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:212-228 (Q1849 -- getSyncableFolderData: the device-local keys stripped; the {type, state} envelope). Rust port src/zen/live_folders/manager_ops.rs get_syncable_folder_data (:549). Cell: zen_live_folders_get_syncable_folder_data_seam_none -- the seam None inputs stay None; the serialize fires exactly once before the type. Witness: SY3/SY6 (contract).",
+    "facts": {},
+    "call": {
+        "map": {
+            "f2": {
+                "type": "github",
+                "interval": 0,
+                "last_fetched": 0,
+                "options": {},
+                "last_error_id": null
+            }
+        },
+        "id": "f2",
+        "seam_state": {
+            "last_fetched": null,
+            "last_error_id": null
+        }
+    },
+    "expected": {
+        "result": {
+            "type": "github",
+            "state": {
+                "last_fetched": null,
+                "last_error_id": null
+            }
+        },
+        "legs": [
+            "serialize",
+            "constructorType:github"
+        ]
+    }
+}

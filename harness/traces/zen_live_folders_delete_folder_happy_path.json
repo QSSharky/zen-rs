@@ -1,0 +1,42 @@
+{
+    "scenario": "zen_live_folders_delete_folder_happy_path",
+    "port": "zen_live_folders_delete_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:401-428 (Q1853 -- deleteFolder: stop before map-delete; the exact-prefix dismissed filter; the flag-gated folder legs; saveState last). Rust port src/zen/live_folders/manager_ops.rs delete_folder (:141). Cell: zen_live_folders_delete_folder_happy_path -- the happy path: stop, map-delete, prefix filter, folder legs, save. Witness: D2/D7 (contract).",
+    "facts": {},
+    "call": {
+        "map": {
+            "a": {
+                "type": "github",
+                "interval": 0,
+                "last_fetched": 0,
+                "options": {},
+                "last_error_id": null
+            }
+        },
+        "dismissed": [
+            "a:x",
+            "b:y"
+        ],
+        "id": "a",
+        "delete_folder": true,
+        "folder_handle": 1
+    },
+    "expected": {
+        "result": true,
+        "legs": [
+            "stop:a",
+            "getFolderForLiveFolder:a",
+            "folderDelete:1",
+            "saveState"
+        ],
+        "field_final": {
+            "value": {
+                "map_keys": [],
+                "dismissed": [
+                    "b:y"
+                ]
+            }
+        }
+    }
+}

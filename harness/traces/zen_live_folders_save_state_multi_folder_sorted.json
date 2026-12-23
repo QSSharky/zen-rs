@@ -1,0 +1,75 @@
+{
+    "scenario": "zen_live_folders_save_state_multi_folder_sorted",
+    "port": "zen_live_folders_save_state",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:635-680 (Q1864 -- saveState: the initialized gate; the per-folder loop with the folder-None abort; the falsy item-id skip; the write-back before serialize). Rust port src/zen/live_folders/manager_ops.rs save_state (:261). Cell: zen_live_folders_save_state_multi_folder_sorted -- the multi-folder projection: the records sort by id, the legs sort (the HashMap-order quirk -- the probe-sorts precedent). Witness: SS8/SS9/SS10 (contract).",
+    "facts": {},
+    "call": {
+        "is_initialized": true,
+        "soon": false,
+        "map": {
+            "a": {
+                "type": "github",
+                "interval": 0,
+                "last_fetched": 0,
+                "options": {},
+                "last_error_id": null
+            },
+            "b": {
+                "type": "rss",
+                "interval": 0,
+                "last_fetched": 0,
+                "options": {},
+                "last_error_id": null
+            }
+        },
+        "dismissed": [
+            "a:1",
+            "b:2",
+            "c:3"
+        ],
+        "folder_handles": {
+            "a": 1,
+            "b": 1
+        },
+        "tabs": {
+            "1": []
+        },
+        "attrs": [],
+        "serialize": {
+            "a": 1,
+            "b": 2
+        }
+    },
+    "expected": {
+        "result": [
+            {
+                "id": "a",
+                "type": "github",
+                "data": 1,
+                "dismissedItems": [
+                    "a:1"
+                ],
+                "tabsState": []
+            },
+            {
+                "id": "b",
+                "type": "rss",
+                "data": 2,
+                "dismissedItems": [
+                    "b:2"
+                ],
+                "tabsState": []
+            }
+        ],
+        "legs": [
+            "getFolderForLiveFolder:a",
+            "getFolderForLiveFolder:b",
+            "serialize:a",
+            "serialize:b",
+            "tabs:1",
+            "tabs:1",
+            "writeStateToDisk:false"
+        ]
+    }
+}

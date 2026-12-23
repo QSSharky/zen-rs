@@ -8376,6 +8376,89 @@ zero-fold; absent-element isEssentialsPromo шорткатит
 БЕЗ seam-вызова; 50ms-таймер makeDragImageNonEssential
 всегда срабатывает (нет cancel-пути).
 
+## Срез 136 (INTEGRATION-163): ZenLiveFoldersManager.sys.mjs,
+слайс 1 «live-folders семья» (ПЯТНАДЦАТЬ портов —
+observe Q1842 / handleEvent Q1843 / onCommand Q1844 /
+onActionButtonClick Q1846 / onTabGroupRemoved Q1847 /
+getFolder Q1848 / getSyncableFolderData Q1849 /
+adoptSyncedFolder Q1850 / deleteFolder Q1853 /
+applyDefaultStateValues Q1857 / makeCompositeId Q1860 /
+storePath Q1861 / readStateFromDisk Q1862 /
+writeStateToDisk Q1863 / saveState Q1864 — ядро
+src/zen/live_folders/: lib.rs шесть портов (:66/:75/
+:82/:131/:164/:195) + manager_ops.rs девять портов
+(:37/:90/:141/:261/:435/:478/:514/:549/:607); JS 723
+строки (:101-112, :114-135, :136-157, :185-190,
+:192-199, :201-203, :212-228, :230-247, :401-428,
+:564-570, :606-608, :612-614, :616-624, :626-633,
+:635-680); 54 ячейки трасс). ПЕРВАЯ wire-семья модуля
+— wire-файл wirings/zen_live_folders.rs (950 строк).
+DONE-тир семьи ЗАКРЫТ — 15/15 (остаток 13 NS-строк —
+слой 5, отдельная цель). Witness-бинов НЕТ (прецедент
+b156/b157/b160/b161/b162): оракул — python-реплика
+JS-семантики и probe-контракты, транскрибированные из
+doc-комментариев портов (B331 state-trio probe 30/30 +
+B401 manager-триада + df1-df10 / oc1-oc10 / he1-he10 /
+ss1-ss12 / ac/ob/sy/ad-серии); генератор пинит реплику
+против контрактной таблицы (113 проверок — все пины
+ok); emitted-ячейки кросс-чекают реплику против
+наблюдаемых — результата, последовательности ног и
+field_final-состояния для state-портов (54). Кодировка:
+wire зовёт НАСТОЯЩИЕ порты через seam-колбэки,
+пишущие ноги в порядке вызова порта (B223+ паттерн);
+MAP-riding порты несут таблицу папок в call free-JSON
+(b162 call-riding конвенция — facts:{} пустой).
+ДЕТЕРМИНИЗМ-ПРАВИЛО (записанный квирк — прецедент
+split_view/search/sync «the probe sorts too»): Rust-ядро
+итерирует HashMap/HashSet (рандомизированный порядок —
+JS Map хранит INSERTION-порядок); wire проектирует
+SORTED — рекорды save_state сортируются по id ВСЕГДА;
+ноги сортируются при размере карты >= 2 (однопапочные
+ячейки держат НАТУРАЛЬНЫЙ порядок вызова — полный
+фазовый witness); ноги observe сортируются по (id, kind)
+при размере >= 2 (stop ранжируется перед start —
+соседство внутри папки выживает); dismissed/map-
+проекции сортируются ВСЕГДА (домены множеств).
+Квирки (записаны, НЕ починены): `||=` — FALSY-
+присваивание (interval 0 ЗАМЕНЯЕТСЯ на 1800000, не ??=);
+lastFetched ||= 0 value-wise no-op для 0; пустой объект
+options TRUTHY — сохраняется; writeStateToDisk — data
+присваивается БЕЗУСЛОВНО до ветки, ветки mutually
+exclusive, литерал _save VERBATIM (подчёркивание — wire
+data); readStateFromDisk — ctor один раз на вызов,
+«lz4» VERBATIM, data-чтение ПОСЛЕ load; deleteFolder —
+префикс-фильтр ТОЧНЫЙ `${id}:` («ab:x» выживает от
+«a:»), JS назначает НОВЫЙ Set (identity swap), Rust
+retains in place — value-equivalent, ASYNC folder.delete()
+промис плавает (не awaited — B205/B257); saveState —
+#isInitialized-гейт, folder None прерывает ВСЁ сохранение
+ДО tabs-loops («browser is quitting»), пустой item-id
+FALSY → skip + sublabel НЕ читается, label null
+сохраняется (SS7), write-back — прямой запись поля (NO
+seam — значение через рекорд); handleEvent — регистр
+чувствителен, TabUngrouped/TabClose or-pattern, default
+SILENT; onCommand — target-гейт + l10n-триплет,
+неизвестные id SILENT; getSyncableFolderData — JS delete
+стирает ключи, Rust carrier несут None (2-ключевой
+carrier-домен — A10-конвенция; остальные ключи state
+carrier не представляет — записанная carrier-симуляция);
+adoptSyncedFolder — duplicate-гейт ПЕРВЫЙ (registry не
+запрашивается), undefined-тип едет «undefined», defaults
+применяются к spread-копии ctor-state, stateRestored-
+промис host-resolved; observe — wake_notification
+регистр-чувствителен, stop-before-start соседство;
+onActionButtonClick — отсутствующий атрибут
+короткозамыкает, l10n null сохраняется (<null> маркер).
+Инциденты: (1) выдуманная нога tabsStateWriteback — у
+порта НЕТ seam'а (прямая запись поля); удалена из
+генератора/пинов/ячеек ДО харнес-прогона (харнес поймал
+бы — реплика не тронута); (2) пять ошибок компиляции
+(Ref-serialize, sort_by_key-сигнатура, replace-deref) —
+исправлены; (3) js_origin не-ASCII (em-dash/«») —
+нормализован в ASCII при эмиссии (прецедент трейсов
+b162). Wire-side фиксов НЕ потребовалось — порты
+поведенчески совпали с оракулом с первого прогона.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -11947,6 +12030,60 @@ zero-fold; absent-element isEssentialsPromo шорткатит
 | zen_library_toggle_customizing_no_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_off_button | zen_library_toggle_customizing | hand-fixture | match |
 | zen_library_toggle_customizing_on_button | zen_library_toggle_customizing | hand-fixture | match |
+| zen_live_folders_adopt_synced_folder_gate_early_return | zen_live_folders_adopt_synced_folder | hand-fixture | match |
+| zen_live_folders_adopt_synced_folder_happy_defaults | zen_live_folders_adopt_synced_folder | hand-fixture | match |
+| zen_live_folders_adopt_synced_folder_id_verbatim | zen_live_folders_adopt_synced_folder | hand-fixture | match |
+| zen_live_folders_adopt_synced_folder_registry_missing | zen_live_folders_adopt_synced_folder | hand-fixture | match |
+| zen_live_folders_adopt_synced_folder_state_none | zen_live_folders_adopt_synced_folder | hand-fixture | match |
+| zen_live_folders_apply_default_state_values_empty_state | zen_live_folders_apply_default_state_values | hand-fixture | match |
+| zen_live_folders_apply_default_state_values_options_empty_truthy | zen_live_folders_apply_default_state_values | hand-fixture | match |
+| zen_live_folders_apply_default_state_values_truthy_kept | zen_live_folders_apply_default_state_values | hand-fixture | match |
+| zen_live_folders_apply_default_state_values_zero_interval_replaced | zen_live_folders_apply_default_state_values | hand-fixture | match |
+| zen_live_folders_delete_folder_false_skips_folder_legs | zen_live_folders_delete_folder | hand-fixture | match |
+| zen_live_folders_delete_folder_folder_none_skips_delete | zen_live_folders_delete_folder | hand-fixture | match |
+| zen_live_folders_delete_folder_happy_path | zen_live_folders_delete_folder | hand-fixture | match |
+| zen_live_folders_delete_folder_missing_id_silent | zen_live_folders_delete_folder | hand-fixture | match |
+| zen_live_folders_delete_folder_prefix_exact | zen_live_folders_delete_folder | hand-fixture | match |
+| zen_live_folders_get_folder_hit | zen_live_folders_get_folder | hand-fixture | match |
+| zen_live_folders_get_folder_miss_separator | zen_live_folders_get_folder | hand-fixture | match |
+| zen_live_folders_get_folder_raw_key_hit | zen_live_folders_get_folder | hand-fixture | match |
+| zen_live_folders_get_syncable_folder_data_absent | zen_live_folders_get_syncable_folder_data | hand-fixture | match |
+| zen_live_folders_get_syncable_folder_data_found | zen_live_folders_get_syncable_folder_data | hand-fixture | match |
+| zen_live_folders_get_syncable_folder_data_seam_none | zen_live_folders_get_syncable_folder_data | hand-fixture | match |
+| zen_live_folders_handle_event_click | zen_live_folders_handle_event | hand-fixture | match |
+| zen_live_folders_handle_event_command | zen_live_folders_handle_event | hand-fixture | match |
+| zen_live_folders_handle_event_tab_group_removed | zen_live_folders_handle_event | hand-fixture | match |
+| zen_live_folders_handle_event_tab_ungrouped | zen_live_folders_handle_event | hand-fixture | match |
+| zen_live_folders_handle_event_unknown_silent | zen_live_folders_handle_event | hand-fixture | match |
+| zen_live_folders_make_composite_id_empty_parts | zen_live_folders_make_composite_id | hand-fixture | match |
+| zen_live_folders_make_composite_id_join_colon | zen_live_folders_make_composite_id | hand-fixture | match |
+| zen_live_folders_make_composite_id_non_injective | zen_live_folders_make_composite_id | hand-fixture | match |
+| zen_live_folders_observe_unknown_topic_silent | zen_live_folders_observe | hand-fixture | match |
+| zen_live_folders_observe_wake_multi_sorted | zen_live_folders_observe | hand-fixture | match |
+| zen_live_folders_observe_wake_single | zen_live_folders_observe | hand-fixture | match |
+| zen_live_folders_on_action_button_click_absent_attr | zen_live_folders_on_action_button_click | hand-fixture | match |
+| zen_live_folders_on_action_button_click_found | zen_live_folders_on_action_button_click | hand-fixture | match |
+| zen_live_folders_on_action_button_click_ghost_id | zen_live_folders_on_action_button_click | hand-fixture | match |
+| zen_live_folders_on_action_button_click_l10n_null | zen_live_folders_on_action_button_click | hand-fixture | match |
+| zen_live_folders_on_command_github_pull_requests | zen_live_folders_on_command | hand-fixture | match |
+| zen_live_folders_on_command_null_l10n_silent | zen_live_folders_on_command | hand-fixture | match |
+| zen_live_folders_on_command_rss | zen_live_folders_on_command | hand-fixture | match |
+| zen_live_folders_on_command_unknown_target_silent | zen_live_folders_on_command | hand-fixture | match |
+| zen_live_folders_on_tab_group_removed_empty_id | zen_live_folders_on_tab_group_removed | hand-fixture | match |
+| zen_live_folders_on_tab_group_removed_false | zen_live_folders_on_tab_group_removed | hand-fixture | match |
+| zen_live_folders_on_tab_group_removed_true | zen_live_folders_on_tab_group_removed | hand-fixture | match |
+| zen_live_folders_read_state_from_disk_ctor_order_result | zen_live_folders_read_state_from_disk | hand-fixture | match |
+| zen_live_folders_read_state_from_disk_empty_path_verbatim | zen_live_folders_read_state_from_disk | hand-fixture | match |
+| zen_live_folders_save_state_empty_item_id_skip | zen_live_folders_save_state | hand-fixture | match |
+| zen_live_folders_save_state_empty_map_writes | zen_live_folders_save_state | hand-fixture | match |
+| zen_live_folders_save_state_folder_none_aborts | zen_live_folders_save_state | hand-fixture | match |
+| zen_live_folders_save_state_happy_single | zen_live_folders_save_state | hand-fixture | match |
+| zen_live_folders_save_state_multi_folder_sorted | zen_live_folders_save_state | hand-fixture | match |
+| zen_live_folders_save_state_not_initialized | zen_live_folders_save_state | hand-fixture | match |
+| zen_live_folders_store_path_join_recorded | zen_live_folders_store_path | hand-fixture | match |
+| zen_live_folders_store_path_seam_result_verbatim | zen_live_folders_store_path | hand-fixture | match |
+| zen_live_folders_write_state_to_disk_soon_false | zen_live_folders_write_state_to_disk | hand-fixture | match |
+| zen_live_folders_write_state_to_disk_soon_true | zen_live_folders_write_state_to_disk | hand-fixture | match |
 | zap_dissolve_animated_position_float | zap_dissolve_animated_position | hand-fixture | match |
 | zap_dissolve_animated_position_mid | zap_dissolve_animated_position | hand-fixture | match |
 | zap_dissolve_animated_position_t0 | zap_dissolve_animated_position | hand-fixture | match |
@@ -12102,4 +12239,4 @@ zero-fold; absent-element isEssentialsPromo шорткатит
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3723; divergence 0; unsupported 0; total 3723
+summary: match 3777; divergence 0; unsupported 0; total 3777

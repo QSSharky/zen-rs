@@ -1,0 +1,23 @@
+{
+    "scenario": "zen_live_folders_write_state_to_disk_soon_true",
+    "port": "zen_live_folders_write_state_to_disk",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:626-633 (Q1863 -- writeStateToDisk: the unconditional data assignment + the exclusive saveSoon/_save branch). Rust port src/zen/live_folders/lib.rs write_state_to_disk (:164). Cell: zen_live_folders_write_state_to_disk_soon_true -- the soon=true branch -- saveSoon (the data assigned first). Witness: W1/W2 (contract).",
+    "facts": {},
+    "call": {
+        "data": 42,
+        "soon": true
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "file.data:42",
+            "saveSoon"
+        ],
+        "field_final": {
+            "value": {
+                "data": 42
+            }
+        }
+    }
+}

@@ -46,6 +46,7 @@ mod zap_dissolve;
 mod zap_overlay;
 mod zen_drag_and_drop;
 mod zen_folder;
+mod zen_live_folders;
 
 pub(super) use about::{
     wire_about_add_event_listener, wire_about_arch, wire_about_build_date, wire_about_build_info,
@@ -572,6 +573,17 @@ pub(super) use zen_folder::{
     wire_zen_folder_reset_button, wire_zen_folder_root_most_collapsed_folder,
     wire_zen_folder_set_pinned, wire_zen_folder_unload_all_active_tabs,
     wire_zen_folder_unload_all_tabs, wire_zen_folder_unpack_tabs,
+};
+
+pub(super) use zen_live_folders::{
+    wire_zen_live_folders_adopt_synced_folder, wire_zen_live_folders_apply_default_state_values,
+    wire_zen_live_folders_delete_folder, wire_zen_live_folders_get_folder,
+    wire_zen_live_folders_get_syncable_folder_data, wire_zen_live_folders_handle_event,
+    wire_zen_live_folders_make_composite_id, wire_zen_live_folders_observe,
+    wire_zen_live_folders_on_action_button_click, wire_zen_live_folders_on_command,
+    wire_zen_live_folders_on_tab_group_removed, wire_zen_live_folders_read_state_from_disk,
+    wire_zen_live_folders_save_state, wire_zen_live_folders_store_path,
+    wire_zen_live_folders_write_state_to_disk,
 };
 
 pub(super) use zap_bar::{

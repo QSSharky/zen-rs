@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_live_folders_on_tab_group_removed_false",
+    "port": "zen_live_folders_on_tab_group_removed",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:192-199 (Q1847 -- onTabGroupRemoved: the strict isLiveFolder gate; the verbatim id). Rust port src/zen/live_folders/manager_ops.rs on_tab_group_removed (:514). Cell: zen_live_folders_on_tab_group_removed_false -- the false gate -- no dispatch (the strict bool). Witness: T2/T5 (contract).",
+    "facts": {},
+    "call": {
+        "is_live_folder": false,
+        "tab_group_id": "tg-1"
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "scenario": "zen_live_folders_save_state_empty_map_writes",
+    "port": "zen_live_folders_save_state",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:635-680 (Q1864 -- saveState: the initialized gate; the per-folder loop with the folder-None abort; the falsy item-id skip; the write-back before serialize). Rust port src/zen/live_folders/manager_ops.rs save_state (:261). Cell: zen_live_folders_save_state_empty_map_writes -- the empty map still WRITES (the empty records, soon=true default). Witness: SS2 (contract).",
+    "facts": {},
+    "call": {
+        "is_initialized": true,
+        "soon": true,
+        "map": {},
+        "dismissed": [],
+        "folder_handles": {},
+        "tabs": {},
+        "attrs": [],
+        "serialize": {}
+    },
+    "expected": {
+        "result": [],
+        "legs": [
+            "writeStateToDisk:true"
+        ]
+    }
+}

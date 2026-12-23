@@ -1,0 +1,41 @@
+{
+    "scenario": "zen_live_folders_adopt_synced_folder_happy_defaults",
+    "port": "zen_live_folders_adopt_synced_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:230-247 (Q1850 -- adoptSyncedFolder: the duplicate gate; the registry + state gates; the defaults on the ctor state; insert, start, save). Rust port src/zen/live_folders/manager_ops.rs adopt_synced_folder (:607). Cell: zen_live_folders_adopt_synced_folder_happy_defaults -- the happy order + the defaults applied to the CTOR state (the zero interval replaced). Witness: AD5/AD6/AD8 (contract).",
+    "facts": {},
+    "call": {
+        "map": {},
+        "id": "f9",
+        "provider_type": "github",
+        "state": {
+            "interval": 0,
+            "last_fetched": 5,
+            "options": {}
+        },
+        "registry": {
+            "github": 7
+        }
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "registryGet:github",
+            "constructProvider:7:f9",
+            "startProvider:f9",
+            "saveState"
+        ],
+        "field_final": {
+            "value": {
+                "map_keys": [
+                    "f9"
+                ],
+                "ctor_state": {
+                    "interval": 1800000,
+                    "last_fetched": 5,
+                    "options": {}
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,41 @@
+{
+    "scenario": "zen_live_folders_adopt_synced_folder_id_verbatim",
+    "port": "zen_live_folders_adopt_synced_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:230-247 (Q1850 -- adoptSyncedFolder: the duplicate gate; the registry + state gates; the defaults on the ctor state; insert, start, save). Rust port src/zen/live_folders/manager_ops.rs adopt_synced_folder (:607). Cell: zen_live_folders_adopt_synced_folder_id_verbatim -- the id rides VERBATIM (the spaces preserved -- the map key included). Witness: AD7/AD9 (contract).",
+    "facts": {},
+    "call": {
+        "map": {},
+        "id": " spaced ",
+        "provider_type": "rss",
+        "state": {
+            "interval": null,
+            "last_fetched": null,
+            "options": null
+        },
+        "registry": {
+            "rss": 8
+        }
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "registryGet:rss",
+            "constructProvider:8: spaced ",
+            "startProvider: spaced ",
+            "saveState"
+        ],
+        "field_final": {
+            "value": {
+                "map_keys": [
+                    " spaced "
+                ],
+                "ctor_state": {
+                    "interval": 1800000,
+                    "last_fetched": 0,
+                    "options": {}
+                }
+            }
+        }
+    }
+}

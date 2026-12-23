@@ -1,0 +1,15 @@
+{
+    "scenario": "zen_live_folders_make_composite_id_empty_parts",
+    "port": "zen_live_folders_make_composite_id",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:606-608 (Q1860 -- makeCompositeId: the VERBATIM colon join). Rust port src/zen/live_folders/lib.rs make_composite_id (:75). Cell: zen_live_folders_make_composite_id_empty_parts -- the empty-parts join -- the bare colon. Witness: M3 (contract).",
+    "facts": {},
+    "call": {
+        "folder_id": "",
+        "item_id": ""
+    },
+    "expected": {
+        "result": ":",
+        "legs": []
+    }
+}

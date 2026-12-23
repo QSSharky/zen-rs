@@ -1,0 +1,80 @@
+{
+    "scenario": "zen_live_folders_save_state_happy_single",
+    "port": "zen_live_folders_save_state",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:635-680 (Q1864 -- saveState: the initialized gate; the per-folder loop with the folder-None abort; the falsy item-id skip; the write-back before serialize). Rust port src/zen/live_folders/manager_ops.rs save_state (:261). Cell: zen_live_folders_save_state_happy_single -- the happy single folder: the record fields, the falsy skip (the write-back rides the record -- the direct field write, no seam). Witness: SS3/SS4/SS7 (contract).",
+    "facts": {},
+    "call": {
+        "is_initialized": true,
+        "soon": true,
+        "map": {
+            "a": {
+                "type": "github",
+                "interval": 0,
+                "last_fetched": 0,
+                "options": {},
+                "last_error_id": null
+            }
+        },
+        "dismissed": [
+            "a:x",
+            "b:y"
+        ],
+        "folder_handles": {
+            "a": 1
+        },
+        "tabs": {
+            "1": [
+                10,
+                11
+            ]
+        },
+        "attrs": [
+            [
+                10,
+                "zen-live-folder-item-id",
+                "item-1"
+            ],
+            [
+                10,
+                "zen-show-sublabel",
+                "label-1"
+            ],
+            [
+                11,
+                "zen-live-folder-item-id",
+                null
+            ]
+        ],
+        "serialize": {
+            "a": 42
+        }
+    },
+    "expected": {
+        "result": [
+            {
+                "id": "a",
+                "type": "github",
+                "data": 42,
+                "dismissedItems": [
+                    "a:x"
+                ],
+                "tabsState": [
+                    {
+                        "itemId": "item-1",
+                        "label": "label-1"
+                    }
+                ]
+            }
+        ],
+        "legs": [
+            "getFolderForLiveFolder:a",
+            "tabs:1",
+            "getAttribute:10:zen-live-folder-item-id",
+            "getAttribute:10:zen-show-sublabel",
+            "getAttribute:11:zen-live-folder-item-id",
+            "serialize:a",
+            "writeStateToDisk:true"
+        ]
+    }
+}

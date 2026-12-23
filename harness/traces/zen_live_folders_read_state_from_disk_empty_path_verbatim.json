@@ -1,0 +1,19 @@
+{
+    "scenario": "zen_live_folders_read_state_from_disk_empty_path_verbatim",
+    "port": "zen_live_folders_read_state_from_disk",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:616-624 (Q1862 -- readStateFromDisk: the JSONFile ctor (lz4 VERBATIM) once per call, load, post-load read). Rust port src/zen/live_folders/lib.rs read_state_from_disk (:195). Cell: zen_live_folders_read_state_from_disk_empty_path_verbatim -- the empty path rides verbatim; the compression stays lz4. Witness: R4 (contract).",
+    "facts": {},
+    "call": {
+        "store_path": "",
+        "data": 0
+    },
+    "expected": {
+        "result": 0,
+        "legs": [
+            "ctor:|lz4",
+            "load",
+            "read"
+        ]
+    }
+}

@@ -1,0 +1,45 @@
+{
+    "scenario": "zen_live_folders_save_state_folder_none_aborts",
+    "port": "zen_live_folders_save_state",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:635-680 (Q1864 -- saveState: the initialized gate; the per-folder loop with the folder-None abort; the falsy item-id skip; the write-back before serialize). Rust port src/zen/live_folders/manager_ops.rs save_state (:261). Cell: zen_live_folders_save_state_folder_none_aborts -- the folder None aborts the WHOLE save BEFORE the tabs loop. Witness: SS4/SS5 (contract).",
+    "facts": {},
+    "call": {
+        "is_initialized": true,
+        "soon": true,
+        "map": {
+            "a": {
+                "type": "github",
+                "interval": 0,
+                "last_fetched": 0,
+                "options": {},
+                "last_error_id": null
+            }
+        },
+        "dismissed": [],
+        "folder_handles": {
+            "a": null
+        },
+        "tabs": {
+            "1": [
+                10
+            ]
+        },
+        "attrs": [
+            [
+                10,
+                "zen-live-folder-item-id",
+                "i1"
+            ]
+        ],
+        "serialize": {
+            "a": 42
+        }
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "getFolderForLiveFolder:a"
+        ]
+    }
+}

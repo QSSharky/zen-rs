@@ -1,0 +1,16 @@
+{
+    "scenario": "zen_live_folders_handle_event_tab_group_removed",
+    "port": "zen_live_folders_handle_event",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:114-135 (Q1843 -- handleEvent: the four-case switch (the TabUngrouped/TabClose or-pattern; the default SILENT)). Rust port src/zen/live_folders/manager_ops.rs handle_event (:37). Cell: zen_live_folders_handle_event_tab_group_removed -- the TabGroupRemoved routes alone. Witness: H3 (contract).",
+    "facts": {},
+    "call": {
+        "event_type": "TabGroupRemoved"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "onTabGroupRemoved"
+        ]
+    }
+}

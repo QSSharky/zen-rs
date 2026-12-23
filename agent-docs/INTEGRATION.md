@@ -11156,15 +11156,100 @@ numstat +794/-40 (queue + код); occ 3746 -> 3771; mine
 семья ZenDragAndDrop — DONE-тир ЗАКРЫТ 15/15 (слайс 1;
 остаток 50 NS-строк — слой 5).
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-163: ZenLiveFoldersManager.sys.mjs
-слайс 1 — ПЯТНАДЦАТЬ DONE-портов семьи (adoptSyncedFolder /
-applyDefaultStateValues / deleteFolder / getFolder /
-getSyncableFolderData / handleEvent / makeCompositeId /
-observe / onActionButtonClick / onCommand /
-onTabGroupRemoved / readStateFromDisk / saveState /
-storePath / writeStateToDisk; ядро
-src/zen/live_folders/: lib.rs + manager_ops.rs +
-live_folder.rs; JS 723 строка; DONE-тир семьи 15).
+(батч INTEGRATION-163; слайс 1 «live-folders семья» — ZenLiveFoldersManager.sys.mjs
+от 2026-12-24): слайс 1 — ПЯТНАДЦАТЬ DONE-портов (ВСЁ DONE-тир
+семьи). ПЕРВАЯ wire-семья модуля. DONE-тир ЗАКРЫТ — 15/15.
+
+ПЯТНАДЦАТЬ портов (observe Q1842 / handleEvent Q1843 /
+onCommand Q1844 / onActionButtonClick Q1846 /
+onTabGroupRemoved Q1847 / getFolder Q1848 /
+getSyncableFolderData Q1849 / adoptSyncedFolder Q1850 /
+deleteFolder Q1853 / applyDefaultStateValues Q1857 /
+makeCompositeId Q1860 / storePath Q1861 /
+readStateFromDisk Q1862 / writeStateToDisk Q1863 /
+saveState Q1864 — ядро src/zen/live_folders/: lib.rs
+шесть портов (:66/:75/:82/:131/:164/:195) +
+manager_ops.rs девять портов (:37/:90/:141/:261/:435/
+:478/:514/:549/:607); JS 723 строки (:101-112,
+:114-135, :136-157, :185-190, :192-199, :201-203,
+:212-228, :230-247, :401-428, :564-570, :606-608,
+:612-614, :616-624, :626-633, :635-680); 54 ячейки
+трасс. DONE-тир семьи ЗАКРЫТ — 15/15 (остаток 13
+NS-строк — слой 5, отдельная цель).
+
+Witness-бинов НЕТ — прецедент b156/b157/b160/b161/
+b162: оракул — python-реплика JS-семантики и
+probe-контракты, транскрибированные из doc-комментариев
+портов (B331 state-trio probe 30/30 + B401
+manager-триада + df/oc/he/ss/ac/ob/sy/ad-серии).
+Генератор пинит реплику против контрактной таблицы
+(113 проверок — все пины ok); emitted-ячейки
+кросс-чекают реплику против наблюдаемых — результата,
+последовательности ног и field_final для state-портов
+(54).
+
+Кодировка: wire-слой зовёт НАСТОЯЩИЕ порты через
+seam-колбэки; ноги пишутся в порядке вызова порта
+(B223+ паттерн); MAP-riding порты несут таблицу папок
+в call free-JSON (b162 call-riding конвенция — facts:{}
+пустой). ДЕТЕРМИНИЗМ-ПРАВИЛО (записанный квирк —
+прецедент split_view/search/sync «the probe sorts
+too»): Rust-ядро итерирует HashMap/HashSet (JS Map
+хранит INSERTION-порядок); wire проектирует SORTED —
+рекорды save_state по id ВСЕГДА; ноги при размере карты
+>= 2 (однопапочные ячейки держат НАТУРАЛЬНЫЙ порядок);
+ноги observe по (id, kind) — stop перед start;
+dismissed/map-проекции ВСЕГДА. Квирки (записаны, НЕ
+починены): `||=` FALSY (interval 0 ЗАМЕНЯЕТСЯ);
+пустой options TRUTHY; writeStateToDisk data
+БЕЗУСЛОВНО до ветки + _save VERBATIM; readStateFromDisk
+ctor один раз + «lz4» VERBATIM; deleteFolder префикс
+ТОЧНЫЙ + JS-новый-Set vs Rust-retain-in-place + ASYNC
+промис плавает; saveState #isInitialized-гейт + folder
+None-аборт ДО tabs + пустой item-id FALSY + label null
+сохраняется + write-back без seam; handleEvent/onCommand
+регистр-чувствительны + default SILENT;
+getSyncableFolderData carrier 2-ключевой (delete-ключи
+= None; остальные ключи state carrier не представляет —
+записанная carrier-симуляция); adoptSyncedFolder
+duplicate-гейт ПЕРВЫЙ + «undefined»-тип + defaults к
+spread-копии; observe stop-before-start;
+onActionButtonClick absent-атрибут короткозамыкает +
+l10n null <null>.
+
+Wire — НОВЫЙ семейный файл wirings/zen_live_folders.rs
+(950 строк: +15 wire-функций + локальные fact-read
+хелперы + map-builders + SaveStateRecord-энкодер +
+SaveStateSeams-парсер — структурный фикс вместо
+#[allow]); 15 арм в dispatch; run_spec 1376 -> 1397
+строк; реестр 1031 -> 1046 named-арм; очередь md5
+47fef6ed -> 3b6dbdae; occ 3771 -> 3801; mine 3294 ->
+3317; cp-имена 3183 -> 3206; cp 119.89% -> 120.75%.
+
+Инциденты: (1) выдуманная нога tabsStateWriteback — у
+порта НЕТ seam'а (прямая запись поля); нога удалена из
+генератора/пинов/ячеек — харнес поймал расхождение на
+первом прогоне (реплика не тронута); (2) пять ошибок
+компиляции (Ref-serialize, sort_by_key-сигнатура,
+replace-deref) — исправлены; (3) js_origin не-ASCII —
+нормализован при эмиссии; (4) dup поймал ТРИ
+байт-совпадающие строки b162-записи — исправлены
+хвостовым переформулированием (прецедент b155-b161);
+код не тронут. Wire-side фиксов НЕ потребовалось —
+порты совпали с оракулом с первого прогона.
+
+Слайс подведён — ПЯТНАДЦАТЬ портов в ячейках; первая
+wire-семья ZenLiveFoldersManager — DONE-тир ЗАКРЫТ 15/15
+(слайс 1; остаток 13 NS-строк — слой 5).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-164: ZenKeyboardShortcuts.sys.mjs
+слайс 1 — ЧЕТЫРНАДЦАТЬ DONE-портов семьи (normalizeModifiers /
+bindingFrom / bindingFromLegacy / bindingFromAttributes /
+sameBinding / defaultBindingOf / legacyFilePath /
+conflictsEnabled / getConflict / getDefaultConflict /
+setConflict / applyDefaultConflicts / addKeys /
+getShortcut; ядро src/zen/kbs/shortcuts.rs; JS 643
+строка; DONE-тир семьи 14).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

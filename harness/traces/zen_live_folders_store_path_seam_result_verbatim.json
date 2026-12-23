@@ -1,0 +1,18 @@
+{
+    "scenario": "zen_live_folders_store_path_seam_result_verbatim",
+    "port": "zen_live_folders_store_path",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:612-614 (Q1861 -- storePath: the PathUtils.join seam (the profile-dir + filename pair)). Rust port src/zen/live_folders/lib.rs store_path (:82). Cell: zen_live_folders_store_path_seam_result_verbatim -- the seam result rides VERBATIM (no post-processing). Witness: S2 (contract).",
+    "facts": {},
+    "call": {
+        "profile_dir": "dir",
+        "save_filename": "file",
+        "join_result": "host-result"
+    },
+    "expected": {
+        "result": "host-result",
+        "legs": [
+            "join:dir|file"
+        ]
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "scenario": "zen_live_folders_observe_wake_single",
+    "port": "zen_live_folders_observe",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:101-112 (Q1842 -- observe: the wake_notification re-schedule (the per-folder stop-then-start)). Rust port src/zen/live_folders/manager_ops.rs observe (:435). Cell: zen_live_folders_observe_wake_single -- the wake re-schedule: stop BEFORE start (the adjacency). Witness: OB1 (contract).",
+    "facts": {},
+    "call": {
+        "topic": "wake_notification",
+        "map": {
+            "solo": {
+                "type": "rss",
+                "interval": 0,
+                "last_fetched": 0,
+                "options": {},
+                "last_error_id": null
+            }
+        }
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "stop:solo",
+            "start:solo"
+        ]
+    }
+}

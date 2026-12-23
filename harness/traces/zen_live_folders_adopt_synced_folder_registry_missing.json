@@ -1,0 +1,26 @@
+{
+    "scenario": "zen_live_folders_adopt_synced_folder_registry_missing",
+    "port": "zen_live_folders_adopt_synced_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:230-247 (Q1850 -- adoptSyncedFolder: the duplicate gate; the registry + state gates; the defaults on the ctor state; insert, start, save). Rust port src/zen/live_folders/manager_ops.rs adopt_synced_folder (:607). Cell: zen_live_folders_adopt_synced_folder_registry_missing -- the registry miss returns AFTER the lookup leg. Witness: AD2 (contract).",
+    "facts": {},
+    "call": {
+        "map": {},
+        "id": "new1",
+        "provider_type": "unknown",
+        "state": {
+            "interval": null,
+            "last_fetched": null,
+            "options": null
+        },
+        "registry": {
+            "rss": 7
+        }
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "registryGet:unknown"
+        ]
+    }
+}

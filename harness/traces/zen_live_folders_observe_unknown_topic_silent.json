@@ -1,0 +1,23 @@
+{
+    "scenario": "zen_live_folders_observe_unknown_topic_silent",
+    "port": "zen_live_folders_observe",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:101-112 (Q1842 -- observe: the wake_notification re-schedule (the per-folder stop-then-start)). Rust port src/zen/live_folders/manager_ops.rs observe (:435). Cell: zen_live_folders_observe_unknown_topic_silent -- the unknown topic SILENT (the case-sensitive literal). Witness: OB3/OB5 (contract).",
+    "facts": {},
+    "call": {
+        "topic": "other-topic",
+        "map": {
+            "a": {
+                "type": "rss",
+                "interval": 0,
+                "last_fetched": 0,
+                "options": {},
+                "last_error_id": null
+            }
+        }
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

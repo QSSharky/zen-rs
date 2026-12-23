@@ -1,0 +1,17 @@
+{
+    "scenario": "zen_live_folders_on_command_github_pull_requests",
+    "port": "zen_live_folders_on_command",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:136-157 (Q1844 -- onCommand: the target gate + the l10n triple mapping). Rust port src/zen/live_folders/manager_ops.rs on_command (:90). Cell: zen_live_folders_on_command_github_pull_requests -- the pull-requests l10n maps to github:pull-requests. Witness: O1 (contract).",
+    "facts": {},
+    "call": {
+        "target_id": "cmd_zenNewLiveFolder",
+        "l10n_id": "zen-live-folder-github-pull-requests"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "createFolder:github:pull-requests"
+        ]
+    }
+}

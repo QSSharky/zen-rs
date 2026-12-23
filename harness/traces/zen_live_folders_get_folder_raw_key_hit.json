@@ -1,0 +1,26 @@
+{
+    "scenario": "zen_live_folders_get_folder_raw_key_hit",
+    "port": "zen_live_folders_get_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFoldersManager.sys.mjs:201-203 (Q1848 -- getFolder: the map lookup -- the wire projects {id, type}). Rust port src/zen/live_folders/lib.rs get_folder (:66). Cell: zen_live_folders_get_folder_raw_key_hit -- the raw separator-bearing key hits verbatim. Witness: G5 (contract).",
+    "facts": {},
+    "call": {
+        "map": {
+            "a:b": {
+                "type": "rss",
+                "interval": 0,
+                "last_fetched": 0,
+                "options": {},
+                "last_error_id": null
+            }
+        },
+        "id": "a:b"
+    },
+    "expected": {
+        "result": {
+            "id": "a:b",
+            "type": "rss"
+        },
+        "legs": []
+    }
+}

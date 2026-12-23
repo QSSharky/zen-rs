@@ -935,11 +935,26 @@ fn recorded_traces_all_match() {
     // empty-original-mirror stub; the state ports (clearSpaceSwitchTimer
     // + handle_windowDragEnter) carry the field_final observable.
     // Every scenario MATCHES the pinned observable.
+    // INTEGRATION-163 slice 1: the ZenLiveFoldersManager family x54 —
+    // the FIFTEEN DONE ports (observe + handleEvent + onCommand +
+    // onActionButtonClick + onTabGroupRemoved + getFolder +
+    // getSyncableFolderData + adoptSyncedFolder + deleteFolder +
+    // applyDefaultStateValues + makeCompositeId + storePath +
+    // readStateFromDisk + writeStateToDisk + saveState). Same oracle
+    // pattern (no witness bins): the python REPLICA + the PROBE
+    // CONTRACTS (B331 state-trio probe 30/30 + B401 manager-trio +
+    // df/oc/he/ss/ac/ob/sy/ad-series) — the generator pins the
+    // replica against the contract table (113 checks) and the
+    // emitted cells cross-check it (54 — the observables: result +
+    // leg order + the field_final state where the port mutates).
+    // The map-riding ports project SORTED (the HashMap-order quirk —
+    // the split_view/search/sync precedent). Every scenario MATCHES
+    // the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3723,
-        "the recorded slice covers three thousand seven hundred twenty-three scenarios"
+        3777,
+        "the recorded slice covers three thousand seven hundred seventy-seven scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -962,7 +977,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3723; divergence 0; unsupported 0; total 3723"),
+        report.contains("summary: match 3777; divergence 0; unsupported 0; total 3777"),
         "the summary counts: {report}"
     );
     for spec in &specs {
