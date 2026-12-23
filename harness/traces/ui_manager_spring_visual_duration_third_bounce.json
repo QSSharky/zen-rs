@@ -1,0 +1,18 @@
+{
+ "scenario": "ui_manager_spring_visual_duration_third_bounce",
+ "port": "ui_manager_spring_visual_duration",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:234-237 (Q0791 — springVisualDuration: the visual-duration ratio). The Rust port src/zen/common/spring_ops.rs:38. Cell: duration 100, bounce 0.3 — the seam leg (1000, 0.3); the answer from the P1/P2-verified sampler chain (no separate JS record); the result = 100 / (answer / 1000).",
+ "facts": {},
+ "call": {
+  "duration": 100,
+  "bounce": 0.3,
+  "spring_progress_answer": 1251.0035580043202
+ },
+ "expected": {
+  "result": 79.93582381134576,
+  "legs": [
+   "spring_progress:1000:0.3"
+  ]
+ }
+}

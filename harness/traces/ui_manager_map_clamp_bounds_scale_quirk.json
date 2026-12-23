@@ -1,0 +1,17 @@
+{
+ "scenario": "ui_manager_map_clamp_bounds_scale_quirk",
+ "port": "ui_manager_map",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:213-217 (Q0790 — map: the progress-sample lerp, NESTED inside animateSpring). The Rust port src/zen/common/spring_ops.rs:269. Cell: p = 0.5, from 10, to 20, clamp TRUE — the value 15 → 1: the clamp bounds 0/1 are VERBATIM and do NOT scale with from/to (the QUIRK — recorded, NOT fixed).",
+ "facts": {},
+ "call": {
+  "p": 0.5,
+  "from": 10,
+  "to": 20,
+  "clamp": true
+ },
+ "expected": {
+  "result": 1,
+  "legs": []
+ }
+}

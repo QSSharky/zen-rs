@@ -1,0 +1,35 @@
+{
+ "scenario": "ui_manager_animate_spring_multi_property",
+ "port": "ui_manager_animate_spring",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:201-222 (Q0789 — animateSpring: the spring animation sampler). The Rust port src/zen/common/spring_ops.rs:302. Cell: opacity [0, 1] CLAMPED + x [0, 2] UNCLAMPED in the SAME call (witness A3 — d 100, b 0.5, delay 10, fill backwards): the SORTED keys opacity then x; the underdamped overshoot rides the x series (> 2).",
+ "facts": {},
+ "call": {
+  "keyframes": [
+   [
+    "opacity",
+    [
+     0,
+     1
+    ]
+   ],
+   [
+    "x",
+    [
+     0,
+     2
+    ]
+   ]
+  ],
+  "duration": 100,
+  "bounce": 0.5,
+  "delay": 10,
+  "fill": "backwards"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "element_animate:154.92259457709906:10:backwards:linear:opacity:0,0.07827608783312334,0.2640369794617602,0.4927885208956162,0.7161658821762626,0.9033959540005814,1,1,1,1,1,1,1,1,1,0.9856685354763058,0.9761473695280202,0.9734201607935717,0.9755245665342662,1:x:0,0.15655217566624668,0.5280739589235204,0.9855770417912324,1.4323317643525253,1.8067919080011627,2.0793620297999387,2.2456193775914195,2.318212828354982,2.3190823271064627,2.2730243746203502,2.2030760527833855,2.127760159542879,2.0599472808140713,2.0069392030549413,1.9713370709526117,1.9522947390560403,1.9468403215871435,1.9510491330685324,2"
+  ]
+ }
+}

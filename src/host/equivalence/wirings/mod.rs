@@ -33,6 +33,7 @@ mod split_view;
 mod sync;
 mod sync_applier;
 mod sync_ops;
+mod ui_manager;
 mod welcome;
 mod widget;
 mod window_sync;
@@ -446,6 +447,10 @@ pub(super) use sync_ops::{
     wire_sync_ops_on_records_written, wire_sync_ops_reconcile, wire_sync_ops_record_obj,
     wire_sync_ops_set_ignore_all, wire_sync_ops_store_obj, wire_sync_ops_sync_priority,
     wire_sync_ops_track_remaining_changes, wire_sync_ops_tracker_obj, wire_sync_ops_version,
+};
+pub(super) use ui_manager::{
+    wire_ui_manager_animate_spring, wire_ui_manager_map, wire_ui_manager_spring_progress,
+    wire_ui_manager_spring_visual_duration,
 };
 pub(super) use welcome::{
     wire_welcome_back, wire_welcome_back_button, wire_welcome_buttons_container,

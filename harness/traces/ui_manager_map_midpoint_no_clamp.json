@@ -1,0 +1,17 @@
+{
+ "scenario": "ui_manager_map_midpoint_no_clamp",
+ "port": "ui_manager_map",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:213-217 (Q0790 — map: the progress-sample lerp, NESTED inside animateSpring). The Rust port src/zen/common/spring_ops.rs:269. Cell: p = 0.5, from 10, to 20, clamp FALSE — the MIDPOINT 15 (witness M3 — the exact IEEE lerp 10 + (20 - 10) * 0.5).",
+ "facts": {},
+ "call": {
+  "p": 0.5,
+  "from": 10,
+  "to": 20,
+  "clamp": false
+ },
+ "expected": {
+  "result": 15,
+  "legs": []
+ }
+}

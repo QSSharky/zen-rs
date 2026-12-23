@@ -1,0 +1,17 @@
+{
+ "scenario": "ui_manager_map_overshoot_ceiling_clamp",
+ "port": "ui_manager_map",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:213-217 (Q0790 — map: the progress-sample lerp, NESTED inside animateSpring). The Rust port src/zen/common/spring_ops.rs:269. Cell: p = 0.75, from 0, to 2, clamp TRUE — the value 1.5 → the OUTER min → 1 (witness M5 — the clamp branch skipped entirely when FALSE).",
+ "facts": {},
+ "call": {
+  "p": 0.75,
+  "from": 0,
+  "to": 2,
+  "clamp": true
+ },
+ "expected": {
+  "result": 1,
+  "legs": []
+ }
+}

@@ -9545,6 +9545,85 @@ unload_all_tabs,unload_all_active_tabs,on_click};
 (скаут-лист — 20 DONE-строк; порты рассредоточены по
 zen/common/modules/) — слайс 1; состав слайса определит
 скаут.
+(батч INTEGRATION-143; слайс 1 «spring-кластер» —
+семья ZenUIManager от 2026-12-23): ЧЕТЫРЕ порта
+(springProgress Q0792 + springVisualDuration Q0791 +
+map Q0790 + animateSpring Q0789 —
+common/spring_ops.rs; 15 ячеек трасс). СЕМЬЯ
+ZenUIManager — 20 DONE-строк в ШЕСТИ Rust-файлах;
+план ТРИ слайса; этот слайс закрыл spring-кластер
+(4 из 20).
+
+Форма ног слайса: spring_progress — ЧИСТАЯ
+математика, ног НЕТ; результат — ПОЛНАЯ форма
+семпла {progress, duration} (принудительный
+последний семпл 1 и progress[0] 0 — ЦЕЛЫЕ лексемы
+json_f64). spring_visual_duration — шов
+spring_progress несёт пару (1000, resolved bounce)
+(JS-дефолт 0 — unwrap_or на стороне порта);
+результат — ОДНО деление duration / (answer /
+1000). map — ЧИСТЫЙ lerp from + (to - from) * p
+(VERBATIM) + ветка clamp (флаг «opacity»
+резолвится хостом). animate_spring — ВНУТРЕННЯЯ
+делегация DONE-порту spring_progress (прецедент
+B367) + шов elementAnimate: нога несёт params-
+кортеж {settle, delay, fill, «linear»} ПЕРВЫМ,
+затем сэмплированный map по свойствам,
+СОРТИРОВАННЫЕ ключи (детерминированная
+сериализация — HashMap last-wins faithful);
+carrier AnimatedElement — НЕПРОЗРАЧНАЯ юнит-модель
+(forward засвидетельствован вызовом шва);
+результат null (JS-promise на стороне хоста —
+прецедент B366). Квирки: damping-кламп floor 0.05
+(VERBATIM :250); zeta=1 branch DISCONTINUITY
+(проба P8 — более 2× между bounce 0 и 4e-10 — НЕ
+трассируется — witness-бин пинит); принудительный
+последний семпл (:288); 120Hz floor (:271);
+f64-счётчик inclusive-цикла; границы clamp 0/1
+VERBATIM НЕ масштабируются с from/to
+(clamp_bounds_scale_quirk); clamp-флаг per-property
+(VERBATIM «opacity»); easing «linear» фиксирован
+call-site; f64-класс B091 ЗАПИСАН (генератор —
+python-реплика, зеркала IEEE-выборы порта; харнес —
+финальный арбитр).
+
+Wire-часть — НОВЫЙ wirings/ui_manager.rs: ЧЕТЫРЕ
+wire-имени (хелперы НЕ новые — compare_legs /
+compare_result / json_f64 / merge_details / verdict
+домашние; map НЕ вошёл в flat ре-экспорт — MODULE-
+PATH импорт spring_ops); ЧЕТЫРЕ строки очереди
+чистым приростом; хвост run_spec 1209 → 1213
+(ЧЕТЫРЕ dispatch-арм); Inventory Rust=3002 → 3006
+(уникальный прирост +4 — все имена новые); реестр
+912 → 916 named-арм (ui-manager-арм — ЧЕТЫРЕ);
+аудит-md5 f59e6e67 → 206bfdab; метки очереди НА
+МЕСТЕ — DONE 1469 и NOT_STARTED 1364; cp — 113.07%
+→ 113.22% (3006/2655). Целевой харнес — 3102/3102
+(2/2); полный прогон — 11970 match при 0 fail;
+бинов 1432 — дельта к b142 НУЛЕВАЯ — 15 новых
+файлов суть СЦЕНАРИИ (данные, не тестовые
+функции); свидетелей — портовые бины фазы портов
+(32 теста: 11 + 7 + 10 + 4 — zen_common_spring_
+progress + zen_spring_ops_map + zen_spring_ops_
+animate_spring + svd-тесты common/tests.rs); пробы
+b307 (38/38) + b369 (17/17); двойной пин
+генератора (python-реплика JS против рукописных
+фактов — длины, durations, endpoints, spot-пины
+1e-12, структура ног) — 15/15.
+Итог: ЧЕТЫРЕ порта в ячейках; СЕМЬЯ ZenUIManager
+продолжена — spring-кластер закрыт (4 из 20);
+дальше — слайс 2 (urlbar-кластер) и слайс 3
+(остаток).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-144: семья
+ZenUIManager — слайс 2 «urlbar-кластер» (ДЕСЯТЬ
+портов: handleNewTab, matchesCloseToken, _isOwner,
+revertUrlbar, onUrlbarOpen, onUrlbarClose,
+enableCommandsMode, getOpenUILinkWhere,
+generateUuidv4, update — urlbar_delegates.rs;
+после него — слайс 3 остаток (6 портов: toast 2 +
+popup-tracking 2 + toolbar 1 + text 1) и ЗАКРЫТИЕ
+семьи 20/20).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

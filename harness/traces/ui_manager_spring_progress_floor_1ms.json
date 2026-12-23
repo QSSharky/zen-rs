@@ -1,0 +1,32 @@
+{
+ "scenario": "ui_manager_spring_progress_floor_1ms",
+ "port": "ui_manager_spring_progress",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:249-290 (Q0792 — springProgress: the unit-spring sampler). The Rust port src/zen/common/spring_ops.rs:102. Cell: (1, 0) — the 1ms duration: omega ~5236 → seconds ~0.00127 → ceil(0.152) = 1 < 12 → the SAMPLES FLOOR 12 (:271) — len 13 (witness P6); the endpoints EXACT.",
+ "facts": {},
+ "call": {
+  "duration": 1,
+  "bounce": 0
+ },
+ "expected": {
+  "result": {
+   "progress": [
+    0,
+    0.10674327951523988,
+    0.30331051853182567,
+    0.49410026779481686,
+    0.6485353580302999,
+    0.7630655838532207,
+    0.843720839847797,
+    0.8986110480967229,
+    0.9350699954617879,
+    0.9588507749694454,
+    0.9741450445600793,
+    0.983871286726471,
+    1
+   ],
+   "duration": 1.267831854726625
+  },
+  "legs": []
+ }
+}

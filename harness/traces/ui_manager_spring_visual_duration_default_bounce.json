@@ -1,0 +1,18 @@
+{
+ "scenario": "ui_manager_spring_visual_duration_default_bounce",
+ "port": "ui_manager_spring_visual_duration",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:234-237 (Q0791 — springVisualDuration: the visual-duration ratio). The Rust port src/zen/common/spring_ops.rs:38. Cell: duration 500, bounce UNSET (the JS default 0 — the port-side unwrap_or) — the seam leg carries (1000, 0); the answer 1267.8318547266251 (witness P1); the result = 500 / (answer / 1000) — the single IEEE-exact division.",
+ "facts": {},
+ "call": {
+  "duration": 500,
+  "bounce": null,
+  "spring_progress_answer": 1267.8318547266251
+ },
+ "expected": {
+  "result": 394.3740631976879,
+  "legs": [
+   "spring_progress:1000:0"
+  ]
+ }
+}

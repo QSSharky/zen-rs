@@ -1,0 +1,17 @@
+{
+ "scenario": "ui_manager_map_floor_clamp",
+ "port": "ui_manager_map",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:213-217 (Q0790 — map: the progress-sample lerp, NESTED inside animateSpring). The Rust port src/zen/common/spring_ops.rs:269. Cell: p = 0.5, from -2, to 0, clamp TRUE — the value -1 → the INNER max → 0 (witness M6 — the max runs FIRST).",
+ "facts": {},
+ "call": {
+  "p": 0.5,
+  "from": -2,
+  "to": 0,
+  "clamp": true
+ },
+ "expected": {
+  "result": 0,
+  "legs": []
+ }
+}

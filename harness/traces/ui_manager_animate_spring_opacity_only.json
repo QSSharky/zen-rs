@@ -1,0 +1,28 @@
+{
+ "scenario": "ui_manager_animate_spring_opacity_only",
+ "port": "ui_manager_animate_spring",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:201-222 (Q0789 — animateSpring: the spring animation sampler). The Rust port src/zen/common/spring_ops.rs:302. Cell: the SINGLE opacity keyframe [0, 1] (witness A1 — d 100, b 0, delay 30, fill none): the settle leg FIRST, then the CLAMPED lerp series over the REAL spring samples (sorted keys — the deterministic serialization; the values ride the Rust Display form); the first value 0, the last 1.",
+ "facts": {},
+ "call": {
+  "keyframes": [
+   [
+    "opacity",
+    [
+     0,
+     1
+    ]
+   ]
+  ],
+  "duration": 100,
+  "bounce": 0,
+  "delay": 30,
+  "fill": "none"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "element_animate:126.78318547266251:30:none:linear:opacity:0,0.06559027977086462,0.2019552549741318,0.3534618901431128,0.49410026779481686,0.6137798003589735,0.7105166148114672,0.7860912787070448,0.843720839847797,0.8868778531879781,0.9187458465398922,0.9420151592069658,0.9588507749694453,0.9709388781166691,0.9795623747202384,0.985680337477885,1"
+  ]
+ }
+}

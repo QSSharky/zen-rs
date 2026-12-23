@@ -1,0 +1,18 @@
+{
+ "scenario": "ui_manager_spring_visual_duration_half_bounce",
+ "port": "ui_manager_spring_visual_duration",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:234-237 (Q0791 — springVisualDuration: the visual-duration ratio). The Rust port src/zen/common/spring_ops.rs:38. Cell: duration 300, bounce 0.5 — the seam leg (1000, 0.5); the answer 1549.2259457709906 (witness P2); the result = 300 / (answer / 1000).",
+ "facts": {},
+ "call": {
+  "duration": 300,
+  "bounce": 0.5,
+  "spring_progress_answer": 1549.2259457709906
+ },
+ "expected": {
+  "result": 193.64509148515546,
+  "legs": [
+   "spring_progress:1000:0.5"
+  ]
+ }
+}

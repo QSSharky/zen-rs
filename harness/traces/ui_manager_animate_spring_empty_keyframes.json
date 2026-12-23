@@ -1,0 +1,20 @@
+{
+ "scenario": "ui_manager_animate_spring_empty_keyframes",
+ "port": "ui_manager_animate_spring",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:201-222 (Q0789 — animateSpring: the spring animation sampler). The Rust port src/zen/common/spring_ops.rs:302. Cell: the EMPTY keyframes (witness A4): the seam STILL fires — the leg carries ONLY the params tuple (the entries loop skips — :212).",
+ "facts": {},
+ "call": {
+  "keyframes": [],
+  "duration": 100,
+  "bounce": 0,
+  "delay": 0,
+  "fill": "none"
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "element_animate:126.78318547266251:0:none:linear"
+  ]
+ }
+}

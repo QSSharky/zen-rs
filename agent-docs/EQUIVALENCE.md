@@ -6712,6 +6712,107 @@ match / 0 fail; бинов 1432 — дельта к b141 НУЛЕВАЯ
 ZenFolder.mjs ЗАКРЫТА: слайсы 1-2-3-4, 20 портов, 76
 семейных трасс (план четырёх слайсов выполнен
 полностью).
+
+## Срез 116 (INTEGRATION-143): ZenUIManager.mjs,
+слайс 1 «spring-кластер» (ЧЕТЫРЕ порта —
+springProgress (Q0792), springVisualDuration
+(Q0791), map (Q0790) и animateSpring (Q0789) —
+common/spring_ops.rs). СЕМЬЯ ZenUIManager —
+ДВАДЦАТЬ DONE-строк в ШЕСТИ Rust-файлах (spring_ops
+4 — ЭТОТ слайс; urlbar_delegates 10; toast_delegates
+2; popup_tracking 2; tabs_toolbar 1; ui_text 1);
+план ТРИ слайса (этот — spring; слайс 2 —
+urlbar-кластер; слайс 3 — остаток); семья закроется
+на 20/20.
+
+Форма ног слайса 1: spring_progress — ЧИСТАЯ
+математика, ног НЕТ; результат — ПОЛНАЯ форма
+семпла {progress, duration} (json_f64-нормализация:
+принудительный последний семпл 1 и progress[0] 0 —
+ЦЕЛЫЕ лексемы). spring_visual_duration — шов
+spring_progress несёт пару (1000, resolved bounce)
+(JS-дефолт bounce = 0 — unwrap_or на стороне
+порта); результат — ОДНО деление duration /
+(answer / 1000). map — ЧИСТЫЙ lerp from + (to -
+from) * p (VERBATIM) + ветка clamp (флаг
+property === «opacity» резолвится на стороне
+хоста). animate_spring — ВНУТРЕННЯЯ делегация
+DONE-порту spring_progress (прецедент B367) + шов
+elementAnimate: нога несёт params-кортеж {settle,
+delay, fill, «linear»} ПЕРВЫМ, затем сэмплированный
+map по свойствам, СОРТИРОВАННЫЕ ключи
+(детерминированная сериализация — HashMap порта
+last-wins faithful); carrier AnimatedElement —
+НЕПРОЗРАЧНАЯ юнит-модель (forward засвидетельствован
+вызовом шва, не сравнением значений — порт-док
+фиксирует ограничение); результат null (JS-promise
+едет на стороне хоста — прецедент B366 settle).
+
+Квирки записаны (не починены): spring_progress —
+damping-кламп floor 0.05 (VERBATIM :250) + zeta=1
+branch DISCONTINUITY (проба P8 — прыжок более 2×
+между bounce 0 и 4e-10 — НЕ трассируется: leg-форма
+4e-10 Display python-репликой точно не
+воспроизводима — witness-бин пинит квирк);
+принудительный последний семпл (:288); 120Hz floor
+(:271); f64-счётчик inclusive-цикла (NaN/inf-домен —
+порт-док). map — границы clamp 0/1 VERBATIM, НЕ
+масштабируются с from/to (квирк — ячейка
+clamp_bounds_scale_quirk). animate_spring —
+clamp-флаг per-property (VERBATIM «opacity»);
+HashMap last-wins (дубли свойств перезаписываются —
+faithful); easing «linear» фиксирован call-site.
+f64-класс (B091 — ЗАПИСАН, не починен): математика
+спринга трансцендентна (exp/log/cos/sin); генератор
+реплицирует JS-семантику на python (двойной пин),
+зеркаля IEEE-выборы порта (x * x для ** 2,
+упорядоченный clamp); харнес-прогон — финальный
+арбитр (дельта была бы ЗАПИСАНА как host-дивергенция,
+expected запинен на RUST-значение).
+
+Wire-часть слайса — НОВЫЙ wirings/ui_manager.rs:
+ЧЕТЫРЕ wire-имени (хелперы НЕ новые — compare_legs /
+compare_result / json_f64 / merge_details / verdict
+домашние; map НЕ вошёл в flat ре-экспорт zen-glob —
+порты едут через MODULE-PATH импорт spring_ops);
+ЧЕТЫРЕ строки очереди — чистый прирост; реестр
+вырос до 916 named-арм (ui-manager-арм — ЧЕТЫРЕ).
+
+Свидетель b143 — портовые бины фазы портов (B307 /
+B369): 32 теста (11 + 7 + 10 + 4 —
+zen_common_spring_progress + zen_spring_ops_map +
+zen_spring_ops_animate_spring + svd-тесты
+src/zen/common/tests.rs); пробы b307 (38/38) + b369
+(17/17 — pins A1-A8, W1-W2); генератор — python-
+реплика JS-семантики (тот же системный libm, что и
+Rust-порт на этом хосте — бит-идентичность
+операций); JS ground truth witness-бинов (P1/P2/
+P5/P6, M3/M5/M6, A1-A4) сверены с репликой (двойной
+пин — рукописные факты против реплики: длины,
+durations, endpoints, spot-пины 1e-12, структура
+ног) — 15 из 15 ячеек.
+
+Дивергенции НЕ записано (НОЛЬ).
+Числа батча: трейсы 3087 → 3102 (+15);
+аудит-очередь md5 f59e6e67 → 206bfdab — прирост
+ЧЕТЫРЁХ строк (4 wire; хелперы домашние); плюс
+внутриаудитная правка чисел: хвост
+run_spec 1209 → 1213 (ЧЕТЫРЕ dispatch-арм) и
+Inventory Rust=3002 → 3006 (уникальный
+прирост +4 — все имена новые); остальной дифф —
+ТОЛЬКО сдвиги нумерации;
+метки очереди НА МЕСТЕ: DONE 1469,
+NOT_STARTED 1364. cp — 113.07% → 113.22%
+(3006/2655). Целевой харнес — 3102/3102 (2/2
+харнес-теста). Полный прогон: 11970 match /
+0 fail; бинов 1432 — дельта к b142 НУЛЕВАЯ —
+15 новых файлов суть СЦЕНАРИИ (данные, а не
+тестовые функции); пул бинов не пополнялся.
+
+Итогом слайса — ЧЕТЫРЕ порта в ячейках;
+СЕМЬЯ ZenUIManager продолжена: spring-кластер
+закрыт (4 из 20); дальше — слайс 2 (urlbar-
+кластер, 10 портов) и слайс 3 (остаток, 6 портов).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9278,6 +9379,21 @@ ZenFolder.mjs ЗАКРЫТА: слайсы 1-2-3-4, 20 портов, 76
 | toggle_tab_hidden_guard | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_hide | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_show | toggle_tab_hidden | hand-fixture | match |
+| ui_manager_animate_spring_empty_keyframes | ui_manager_animate_spring | hand-fixture | match |
+| ui_manager_animate_spring_multi_property | ui_manager_animate_spring | hand-fixture | match |
+| ui_manager_animate_spring_opacity_only | ui_manager_animate_spring | hand-fixture | match |
+| ui_manager_animate_spring_x_no_clamp | ui_manager_animate_spring | hand-fixture | match |
+| ui_manager_map_clamp_bounds_scale_quirk | ui_manager_map | hand-fixture | match |
+| ui_manager_map_floor_clamp | ui_manager_map | hand-fixture | match |
+| ui_manager_map_midpoint_no_clamp | ui_manager_map | hand-fixture | match |
+| ui_manager_map_overshoot_ceiling_clamp | ui_manager_map | hand-fixture | match |
+| ui_manager_spring_progress_critical_1000_zero | ui_manager_spring_progress | hand-fixture | match |
+| ui_manager_spring_progress_floor_1ms | ui_manager_spring_progress | hand-fixture | match |
+| ui_manager_spring_progress_half_duration_500 | ui_manager_spring_progress | hand-fixture | match |
+| ui_manager_spring_progress_underdamped_1000_half | ui_manager_spring_progress | hand-fixture | match |
+| ui_manager_spring_visual_duration_default_bounce | ui_manager_spring_visual_duration | hand-fixture | match |
+| ui_manager_spring_visual_duration_half_bounce | ui_manager_spring_visual_duration | hand-fixture | match |
+| ui_manager_spring_visual_duration_third_bounce | ui_manager_spring_visual_duration | hand-fixture | match |
 | welcome_back_button_alt_handle | welcome_back_button | hand-fixture | match |
 | welcome_back_button_back | welcome_back_button | hand-fixture | match |
 | welcome_back_guard_negative | welcome_back | hand-fixture | match |
@@ -9801,4 +9917,4 @@ ZenFolder.mjs ЗАКРЫТА: слайсы 1-2-3-4, 20 портов, 76
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3087; divergence 0; unsupported 0; total 3087
+summary: match 3102; divergence 0; unsupported 0; total 3102
