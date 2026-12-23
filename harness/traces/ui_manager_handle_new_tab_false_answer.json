@@ -1,0 +1,16 @@
+{
+ "scenario": "ui_manager_handle_new_tab_false_answer",
+ "port": "ui_manager_handle_new_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:576-578 (Q0808 — handleNewTab). Cell: the FALSE answer (probe H2 polarity 2 — verbatim both polarities).",
+ "facts": {},
+ "call": {
+  "answer": false
+ },
+ "expected": {
+  "result": false,
+  "legs": [
+   "urlbar:handleNewTab"
+  ]
+ }
+}

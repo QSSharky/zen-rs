@@ -9624,6 +9624,90 @@ generateUuidv4, update — urlbar_delegates.rs;
 после него — слайс 3 остаток (6 портов: toast 2 +
 popup-tracking 2 + toolbar 1 + text 1) и ЗАКРЫТИЕ
 семьи 20/20).
+(батч INTEGRATION-144; слайс 2 «urlbar-кластер» —
+семья ZenUIManager от 2026-12-23): ДЕСЯТЬ портов
+(handleNewTab Q0808 + matchesCloseToken Q0811 +
+_isOwner Q0812 + revertUrlbar Q0813 + onUrlbarOpen
+Q0814 + onUrlbarClose Q0815 + enableCommandsMode
+Q0816 + getOpenUILinkWhere Q0817 + generateUuidv4
+Q0819 + update Q0823 — common/urlbar_delegates.rs;
+17 ячеек трасс). СЕМЬЯ ZenUIManager — 20 DONE-строк
+в ШЕСТИ Rust-файлах; план ТРИ слайса; этот слайс
+закрыл urlbar-кластер (10 из 20).
+
+Форма ног слайса: ВСЕ ДЕСЯТЬ юнитов — ТОНКИЕ
+делегации над состоянием хоста #urlbar
+(ZenUIManager.mjs :576-578 / :618-644 / :653-655 /
+:694-696); экземпляр контроллера — состояние
+хоста, НЕ фабрикуется; делегация смоделирована
+инъекцией замыкания (прецедент send_notify B006).
+Ноги: handle_new_tab — ОДИН диспатч
+«urlbar:handleNewTab» ( носитель NewTabArgs
+OPAQUE — счётчик вызовов суть пин, проба H1);
+matches_close_token — «urlbar:matchesCloseToken»
+(ДВА носителя OPAQUE); is_owner —
+«urlbar:isOwner(seq)» (u32 форвардится VERBATIM,
+границы 0 и u32::MAX — проба I2); revert_urlbar —
+нога несёт имя JS-цели «urlbar:revert» (:627);
+on_urlbar_open / on_urlbar_close — безаргументные
+диспатчи с именами целей; enable_commands_mode —
+«urlbar:enableCommandsMode» (носитель event
+OPAQUE); get_open_uilink_where —
+«urlbar:getOpenUILinkWhere(url,where)» (url и
+where VERBATIM в ноге, носитель browser OPAQUE,
+ответ-строка verbatim); generate_uuidv4 — ДВА
+ШАГА: «uuid:generateUUID()» ПЕРВЫЙ, затем
+«uuid:toString(handle)» ВТОРОЙ (пробы G1-G3);
+update — «doc:toggleAttribute(zen-has-bookmarks,
+visible)» (литерал PORT-OWNED VERBATIM, U1-U3).
+Результаты: bool/строка VERBATIM; null — для
+юнитов без возврата. Квирки: ведущее
+подчёркивание _isOwner DROPPED портом; имя цели
+revert ОТЛИЧАЕТСЯ от имени юнита revertUrlbar;
+update НЕ ре-экспортируется на уровне common
+(коллизия about-модуля — B167/B171 — FULL module
+path); фикстуры getOpenUILinkWhere БЕЗ скобок
+и запятых (нога однозначна); методы контроллера —
+ОТДЕЛЬНЫЕ позиции очереди (Q3123-Q3134);
+протухшие Q-ссылки в порт-доках (Q0790 / Q0792 /
+Q0793 / Q0794 — актуальны Q0813 / Q0815 / Q0816 /
+Q0817) — ЗАПИСАНО, НЕ починено (src/zen заморожен).
+
+Wire-часть — ТОТ ЖЕ wirings/ui_manager.rs
+(family-append): ДЕСЯТЬ wire-имён (хелперы НЕ
+новые — compare_legs / compare_result / json_f64 /
+merge_details / verdict домашние; Rc-RefCell для
+ДВУХ швов generate_uuidv4 — прецедент about.rs);
+очередь +10 строк чистым приростом (md5
+206bfdab → cc81e2ab); хвост run_spec 1213 → 1223
+(ДЕСЯТЬ dispatch-арм); Inventory Rust=3006 →
+3016 (уникальный прирост +10 — все имена новые);
+реестр 916 → 926 named-арм; метки
+очереди НА МЕСТЕ: DONE 1469,
+NOT_STARTED 1364; cp — 113.22% →
+113.60% (3016/2655). Целевой харнес —
+3119/3119 (2/2 харнес-теста); полный прогон —
+11970 match при
+0 fail; бинов 1432 — дельта к b143
+НУЛЕВАЯ — 17 новых файлов суть СЦЕНАРИИ
+(данные, не тестовые функции); свидетелей —
+ДЕСЯТЬ портовых бинов (65 тестов: 6 + 6 + 6 + 6 +
+6 + 6 + 7 + 7 + 8 + 7); пробы b171 (I1-I4, G1-G4,
+U1-U4) + b172 (H1-H4); двойной пин генератора
+(python-реплика JS-семантики делегаций против
+НЕЗАВИСИМОЙ таблицы witness-проб) — 17/17.
+Итог: ДЕСЯТЬ портов в ячейках; СЕМЬЯ ZenUIManager
+продолжена — urlbar-кластер закрыт (10 из 20);
+дальше — слайс 3 (остаток) и ЗАКРЫТИЕ семьи 20/20.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-145: семья
+ZenUIManager — слайс 3 «остаток» (ШЕСТЬ портов:
+showToast и hideToast — toast_delegates.rs;
+updateTabsToolbar — tabs_toolbar.rs;
+addPopupTrackingAttribute и
+removePopupTrackingAttribute — popup_tracking.rs;
+createValidXULText — ui_text.rs; ЗАКРЫТИЕ
+СЕМЬИ ZenUIManager 20/20).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

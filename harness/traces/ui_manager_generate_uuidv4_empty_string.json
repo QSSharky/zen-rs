@@ -1,0 +1,18 @@
+{
+ "scenario": "ui_manager_generate_uuidv4_empty_string",
+ "port": "ui_manager_generate_uuidv4",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:653-655 (Q0819 — generateUuidv4). Cell: the EMPTY string answer (probe G3 — verbatim both shapes); handle 2 forwards EXACTLY (probe G2).",
+ "facts": {},
+ "call": {
+  "handle": 2,
+  "answer": ""
+ },
+ "expected": {
+  "result": "",
+  "legs": [
+   "uuid:generateUUID()",
+   "uuid:toString(2)"
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "scenario": "ui_manager_update_visible_false",
+ "port": "ui_manager_update",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:694-696 (Q0823 — update). Cell: visible FALSE (probe U2 — the closure never negates); the literal stable (probe U1).",
+ "facts": {},
+ "call": {
+  "visible": false
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "doc:toggleAttribute(zen-has-bookmarks,false)"
+  ]
+ }
+}

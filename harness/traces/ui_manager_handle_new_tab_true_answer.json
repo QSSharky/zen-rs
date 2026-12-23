@@ -1,0 +1,16 @@
+{
+ "scenario": "ui_manager_handle_new_tab_true_answer",
+ "port": "ui_manager_handle_new_tab",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:576-578 (Q0808 — handleNewTab: the rest-args delegation over the #urlbar host). Cell: the TRUE answer (probe H2 polarity 1 — the delegation never coerces); the carrier NewTabArgs is OPAQUE (the call count IS the pin — probe H1 degenerate-reference lesson).",
+ "facts": {},
+ "call": {
+  "answer": true
+ },
+ "expected": {
+  "result": true,
+  "legs": [
+   "urlbar:handleNewTab"
+  ]
+ }
+}

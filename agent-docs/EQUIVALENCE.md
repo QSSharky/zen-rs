@@ -6813,6 +6813,127 @@ NOT_STARTED 1364. cp — 113.07% → 113.22%
 СЕМЬЯ ZenUIManager продолжена: spring-кластер
 закрыт (4 из 20); дальше — слайс 2 (urlbar-
 кластер, 10 портов) и слайс 3 (остаток, 6 портов).
+
+## Срез 117 (INTEGRATION-144): ZenUIManager.mjs,
+слайс 2 «urlbar-кластер» (ДЕСЯТЬ портов —
+handleNewTab (Q0808), matchesCloseToken
+(Q0811), _isOwner (Q0812), revertUrlbar
+(Q0813), onUrlbarOpen (Q0814), onUrlbarClose
+(Q0815), enableCommandsMode (Q0816),
+getOpenUILinkWhere (Q0817), generateUuidv4
+(Q0819) и update (Q0823) —
+common/urlbar_delegates.rs). СЕМЬЯ
+ZenUIManager — ДВАДЦАТЬ DONE-строк в ШЕСТИ
+Rust-файлах; план ТРИ слайса; этот слайс
+закрыл urlbar-кластер (10 из 20); впереди
+слайс 3 (остаток — ШЕСТЬ портов: toast 2 +
+popup-tracking 2 + toolbar 1 + text 1).
+
+Форма ног слайса 2: ВСЕ ДЕСЯТЬ юнитов —
+ТОНКИЕ делегации над состоянием хоста
+#urlbar (ZenUIManager.mjs :576-578 /
+:618-644 / :653-655 / :694-696); экземпляр
+nsZenUrlbarController — состояние хоста, НЕ
+фабрикуется; каждая делегация смоделирована
+инъекцией замыкания (прецедент send_notify
+B006). Форма ног: handle_new_tab — ОДИН
+диспатч «urlbar:handleNewTab» ( носитель
+NewTabArgs OPAQUE — счётчик вызовов суть
+пин, проба H1); matches_close_token —
+«urlbar:matchesCloseToken» (ДВА носителя
+OPAQUE); is_owner — «urlbar:isOwner(seq)»
+(u32 forwards VERBATIM, границы 0 и
+u32::MAX — проба I2); revert_urlbar — нога
+несёт имя JS-ЦЕЛИ «urlbar:revert» (делегация
+зовёт this.#urlbar.revert(), :627);
+on_urlbar_open / on_urlbar_close —
+безаргументные диспатчи с именами целей;
+enable_commands_mode — «urlbar:enableCommandsMode»
+(носитель event OPAQUE); get_open_uilink_where
+— «urlbar:getOpenUILinkWhere(url,where)»
+(url и where VERBATIM в ноге — скобочная
+форма; носитель browser OPAQUE; ответ-строка
+verbatim); generate_uuidv4 — ДВА ШАГА:
+«uuid:generateUUID()» ПЕРВЫЙ, затем
+«uuid:toString(handle)» ВТОРОЙ (проба G1;
+handle форвардится ТОЧНО — G2; порт НЕ
+фабрикует uuid-строку — G3); update —
+«doc:toggleAttribute(zen-has-bookmarks,visible)»
+(литерал PORT-OWNED VERBATIM — дефисы НЕ
+подчёркивания, U1; visible обе полярности —
+U2; результат null — U3). Результаты:
+bool/строка VERBATIM; null (JS undefined) —
+для юнитов без возврата.
+
+Квирки записаны (не починены): _isOwner —
+ведущее подчёркивание DROPPED портом
+(прецедент _initImportExport); имя цели
+revert ОТЛИЧАЕТСЯ от имени юнита
+revertUrlbar; update НЕ ре-экспортируется
+на уровне common (коллизия about-модуля —
+B167/B171 — wire достигает его через FULL
+module path); фикстуры getOpenUILinkWhere
+выбраны БЕЗ скобок и запятых (нога
+однозначна); методы контроллера
+(ZenUrlbarController.mjs) — ОТДЕЛЬНЫЕ
+позиции очереди (Q3123-Q3134) и на позициях
+делегаций НЕ моделируются; протухшие Q-ссылки
+в порт-доках urlbar_delegates.rs (Q0790 /
+Q0792 / Q0793 / Q0794 — в очереди актуальны
+Q0813 / Q0815 / Q0816 / Q0817) — ЗАПИСАНО,
+НЕ починено (src/zen заморожен).
+
+Wire-часть слайса — ТОТ ЖЕ wirings/ui_manager.rs
+(family-append — файл рождён в b143): ДЕСЯТЬ
+wire-имён (хелперы НЕ новые — compare_legs /
+compare_result / json_f64 /
+merge_details / verdict домашние; Rc-RefCell
+для ДВУХ швов generate_uuidv4 — прецедент
+about.rs); ДЕСЯТЬ
+строк очереди — чистый прирост (numstat
+33/23; md5 206bfdab → cc81e2ab); реестр вырос
+до 926 named-арм (ui-manager-арм — ДЕСЯТЬ);
+хвост run_spec 1213 → 1223; Inventory
+Rust=3006 → 3016 (уникальный прирост +10 —
+все имена новые).
+
+Свидетель b144 — ДЕСЯТЬ портовых бинов
+(65 тестов: 6 + 6 + 6 + 6 + 6 + 6 + 7 + 7 +
+8 + 7 — zen_common_{handle_new_tab,
+matches_close_token,is_owner,revert_urlbar,
+on_urlbar_open,on_urlbar_close,
+enable_commands_mode,get_open_uilink_where,
+generate_uuidv4,update}_tests); пробы b171
+(I1-I4, G1-G4, U1-U4; P-I / P-G / P-U) +
+b172 (H1-H4; P-H). Генератор — python-реплика
+JS-семантики делегаций (одношаговый
+passthrough + конвенция тегов свидетелей);
+двойной пин — НЕЗАВИСИМАЯ таблица из
+свидетельских проб против реплики — 17 из
+17 ячеек.
+
+Дивергенций НЕ записано — НОЛЬ.
+Числа батча: трейсы 3102 → 3119 (+17);
+аудит-очередь md5 206bfdab → cc81e2ab —
+прирост ДЕСЯТИ строк (10 wire; хелперы
+домашние; numstat 33/23; остальной дифф —
+ТОЛЬКО сдвиги нумерации); метки очереди НА
+МЕСТЕ: DONE 1469, NOT_STARTED 1364; cp —
+113.22% → 113.60% (3016/2655). Целевой
+харнес — 3119/3119 (2/2 харнес-теста).
+Полный прогон: 11970 match при 0 fail;
+бинов 1432 — дельта к b143 НУЛЕВАЯ —
+17 новых файлов суть СЦЕНАРИИ (данные, а
+не тестовые функции).
+
+Итогом слайса — ДЕСЯТЬ портов в ячейках;
+СЕМЬЯ ZenUIManager продолжена: urlbar-кластер
+закрыт (10 из 20); впереди — слайс 3
+(остаток, ШЕСТЬ портов: showToast Q0794 +
+hideToast Q0795 + updateTabsToolbar Q0798 +
+addPopupTrackingAttribute Q0801 +
+removePopupTrackingAttribute Q0802 +
+createValidXULText Q0820) и ЗАКРЫТИЕ семьи 20/20.
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9383,10 +9504,25 @@ NOT_STARTED 1364. cp — 113.07% → 113.22%
 | ui_manager_animate_spring_multi_property | ui_manager_animate_spring | hand-fixture | match |
 | ui_manager_animate_spring_opacity_only | ui_manager_animate_spring | hand-fixture | match |
 | ui_manager_animate_spring_x_no_clamp | ui_manager_animate_spring | hand-fixture | match |
+| ui_manager_enable_commands_mode_single_dispatch | ui_manager_enable_commands_mode | hand-fixture | match |
+| ui_manager_generate_uuidv4_canonical_string | ui_manager_generate_uuidv4 | hand-fixture | match |
+| ui_manager_generate_uuidv4_empty_string | ui_manager_generate_uuidv4 | hand-fixture | match |
+| ui_manager_get_open_uilink_where_tab_answer | ui_manager_get_open_uilink_where | hand-fixture | match |
+| ui_manager_get_open_uilink_where_window_answer | ui_manager_get_open_uilink_where | hand-fixture | match |
+| ui_manager_handle_new_tab_false_answer | ui_manager_handle_new_tab | hand-fixture | match |
+| ui_manager_handle_new_tab_true_answer | ui_manager_handle_new_tab | hand-fixture | match |
+| ui_manager_is_owner_max_close_seq | ui_manager_is_owner | hand-fixture | match |
+| ui_manager_is_owner_typical_seq | ui_manager_is_owner | hand-fixture | match |
+| ui_manager_is_owner_zero_close_seq | ui_manager_is_owner | hand-fixture | match |
 | ui_manager_map_clamp_bounds_scale_quirk | ui_manager_map | hand-fixture | match |
 | ui_manager_map_floor_clamp | ui_manager_map | hand-fixture | match |
 | ui_manager_map_midpoint_no_clamp | ui_manager_map | hand-fixture | match |
 | ui_manager_map_overshoot_ceiling_clamp | ui_manager_map | hand-fixture | match |
+| ui_manager_matches_close_token_false_answer | ui_manager_matches_close_token | hand-fixture | match |
+| ui_manager_matches_close_token_true_answer | ui_manager_matches_close_token | hand-fixture | match |
+| ui_manager_on_urlbar_close_single_dispatch | ui_manager_on_urlbar_close | hand-fixture | match |
+| ui_manager_on_urlbar_open_single_dispatch | ui_manager_on_urlbar_open | hand-fixture | match |
+| ui_manager_revert_urlbar_single_dispatch | ui_manager_revert_urlbar | hand-fixture | match |
 | ui_manager_spring_progress_critical_1000_zero | ui_manager_spring_progress | hand-fixture | match |
 | ui_manager_spring_progress_floor_1ms | ui_manager_spring_progress | hand-fixture | match |
 | ui_manager_spring_progress_half_duration_500 | ui_manager_spring_progress | hand-fixture | match |
@@ -9394,6 +9530,8 @@ NOT_STARTED 1364. cp — 113.07% → 113.22%
 | ui_manager_spring_visual_duration_default_bounce | ui_manager_spring_visual_duration | hand-fixture | match |
 | ui_manager_spring_visual_duration_half_bounce | ui_manager_spring_visual_duration | hand-fixture | match |
 | ui_manager_spring_visual_duration_third_bounce | ui_manager_spring_visual_duration | hand-fixture | match |
+| ui_manager_update_visible_false | ui_manager_update | hand-fixture | match |
+| ui_manager_update_visible_true | ui_manager_update | hand-fixture | match |
 | welcome_back_button_alt_handle | welcome_back_button | hand-fixture | match |
 | welcome_back_button_back | welcome_back_button | hand-fixture | match |
 | welcome_back_guard_negative | welcome_back | hand-fixture | match |
@@ -9917,4 +10055,4 @@ NOT_STARTED 1364. cp — 113.07% → 113.22%
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3102; divergence 0; unsupported 0; total 3102
+summary: match 3119; divergence 0; unsupported 0; total 3119

@@ -1,0 +1,17 @@
+{
+ "scenario": "ui_manager_is_owner_typical_seq",
+ "port": "ui_manager_is_owner",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:622-624 (Q0812 — _isOwner: the ownership delegation; the leading underscore DROPPED by the port). Cell: the typical seq 7 (probe I1 — forwarded VERBATIM, no coercion).",
+ "facts": {},
+ "call": {
+  "close_seq": 7,
+  "answer": true
+ },
+ "expected": {
+  "result": true,
+  "legs": [
+   "urlbar:isOwner(7)"
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "scenario": "ui_manager_get_open_uilink_where_tab_answer",
+ "port": "ui_manager_get_open_uilink_where",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:642-644 (Q0817 — getOpenUILinkWhere: the three-argument delegation). Cell: the TAB answer — the url and the openUILinkWhere ride the leg VERBATIM (the paren form; fixture values carry NO parens/commas); the browser carrier is OPAQUE.",
+ "facts": {},
+ "call": {
+  "url": "https://example.org/",
+  "open_uilink_where": "current",
+  "answer": "tab"
+ },
+ "expected": {
+  "result": "tab",
+  "legs": [
+   "urlbar:getOpenUILinkWhere(https://example.org/,current)"
+  ]
+ }
+}

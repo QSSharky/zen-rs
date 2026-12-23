@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_enable_commands_mode_single_dispatch",
+ "port": "ui_manager_enable_commands_mode",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:638-640 (Q0816 — enableCommandsMode: the event forwarder). Cell: the single dispatch — the event carrier is OPAQUE (no observable value rides the leg); the result null. The controller's event.preventDefault() first statement (ZenUrlbarController.mjs:353) is a separate position.",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "urlbar:enableCommandsMode"
+  ]
+ }
+}

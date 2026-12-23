@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_on_urlbar_close_single_dispatch",
+ "port": "ui_manager_on_urlbar_close",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:634-636 (Q0815 — onUrlbarClose). Cell: the single zero-argument dispatch (target name verbatim, :635); the result null. The controller's proxystate read (ZenUrlbarController.mjs:314) is a separate position, not modelled.",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "urlbar:onUrlbarClose"
+  ]
+ }
+}

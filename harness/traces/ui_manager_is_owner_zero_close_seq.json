@@ -1,0 +1,17 @@
+{
+ "scenario": "ui_manager_is_owner_zero_close_seq",
+ "port": "ui_manager_is_owner",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:622-624 (Q0812 — _isOwner). Cell: the boundary seq 0 (probe I2 — boundary values forward too) + the FALSE answer (verbatim).",
+ "facts": {},
+ "call": {
+  "close_seq": 0,
+  "answer": false
+ },
+ "expected": {
+  "result": false,
+  "legs": [
+   "urlbar:isOwner(0)"
+  ]
+ }
+}

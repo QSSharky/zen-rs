@@ -1,0 +1,18 @@
+{
+ "scenario": "ui_manager_generate_uuidv4_canonical_string",
+ "port": "ui_manager_generate_uuidv4",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:653-655 (Q0819 — generateUuidv4: the TWO-HOP Services.uuid chain). Cell: the canonical uuid literal (probe G3 — the port NEVER fabricates its own uuid text); the leg order pins hop 1 generateUUID FIRST, hop 2 toString SECOND (probe G1) with the handle 11 forwarding EXACTLY (probe G2).",
+ "facts": {},
+ "call": {
+  "handle": 11,
+  "answer": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+ },
+ "expected": {
+  "result": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+  "legs": [
+   "uuid:generateUUID()",
+   "uuid:toString(11)"
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "scenario": "ui_manager_is_owner_max_close_seq",
+ "port": "ui_manager_is_owner",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:622-624 (Q0812 — _isOwner). Cell: the boundary seq u32::MAX 4294967295 (probe I2 — boundary values forward too) + the TRUE answer.",
+ "facts": {},
+ "call": {
+  "close_seq": 4294967295,
+  "answer": true
+ },
+ "expected": {
+  "result": true,
+  "legs": [
+   "urlbar:isOwner(4294967295)"
+  ]
+ }
+}

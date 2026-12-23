@@ -449,8 +449,12 @@ pub(super) use sync_ops::{
     wire_sync_ops_track_remaining_changes, wire_sync_ops_tracker_obj, wire_sync_ops_version,
 };
 pub(super) use ui_manager::{
-    wire_ui_manager_animate_spring, wire_ui_manager_map, wire_ui_manager_spring_progress,
-    wire_ui_manager_spring_visual_duration,
+    wire_ui_manager_animate_spring, wire_ui_manager_enable_commands_mode,
+    wire_ui_manager_generate_uuidv4, wire_ui_manager_get_open_uilink_where,
+    wire_ui_manager_handle_new_tab, wire_ui_manager_is_owner, wire_ui_manager_map,
+    wire_ui_manager_matches_close_token, wire_ui_manager_on_urlbar_close,
+    wire_ui_manager_on_urlbar_open, wire_ui_manager_revert_urlbar, wire_ui_manager_spring_progress,
+    wire_ui_manager_spring_visual_duration, wire_ui_manager_update,
 };
 pub(super) use welcome::{
     wire_welcome_back, wire_welcome_back_button, wire_welcome_buttons_container,

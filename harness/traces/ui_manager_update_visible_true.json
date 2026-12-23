@@ -1,0 +1,16 @@
+{
+ "scenario": "ui_manager_update_visible_true",
+ "port": "ui_manager_update",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:694-696 (Q0823 — update: the bookmark-collapse listener closure). Cell: visible TRUE (probe U2 — verbatim); the leg records the PORT-OWNED literal zen-has-bookmarks AS RECEIVED (probe U1 — dashes NOT underscores); the result null (probe U3).",
+ "facts": {},
+ "call": {
+  "visible": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "doc:toggleAttribute(zen-has-bookmarks,true)"
+  ]
+ }
+}

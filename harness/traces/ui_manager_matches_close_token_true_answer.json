@@ -1,0 +1,16 @@
+{
+ "scenario": "ui_manager_matches_close_token_true_answer",
+ "port": "ui_manager_matches_close_token",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:618-620 (Q0811 — matchesCloseToken: the two-carrier delegation). Cell: the TRUE answer (the target's {boolean} result verbatim — controller @returns, ZenUrlbarController.mjs:173).",
+ "facts": {},
+ "call": {
+  "answer": true
+ },
+ "expected": {
+  "result": true,
+  "legs": [
+   "urlbar:matchesCloseToken"
+  ]
+ }
+}

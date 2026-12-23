@@ -1,0 +1,16 @@
+{
+ "scenario": "ui_manager_matches_close_token_false_answer",
+ "port": "ui_manager_matches_close_token",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:618-620 (Q0811 — matchesCloseToken). Cell: the FALSE answer (verbatim — the delegation never coerces).",
+ "facts": {},
+ "call": {
+  "answer": false
+ },
+ "expected": {
+  "result": false,
+  "legs": [
+   "urlbar:matchesCloseToken"
+  ]
+ }
+}

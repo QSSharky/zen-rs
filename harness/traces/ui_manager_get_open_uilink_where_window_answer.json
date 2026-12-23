@@ -1,0 +1,18 @@
+{
+ "scenario": "ui_manager_get_open_uilink_where_window_answer",
+ "port": "ui_manager_get_open_uilink_where",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:642-644 (Q0817 — getOpenUILinkWhere). Cell: the WINDOW answer — the second fixture pair (url/where verbatim).",
+ "facts": {},
+ "call": {
+  "url": "https://a.example/",
+  "open_uilink_where": "tab",
+  "answer": "window"
+ },
+ "expected": {
+  "result": "window",
+  "legs": [
+   "urlbar:getOpenUILinkWhere(https://a.example/,tab)"
+  ]
+ }
+}

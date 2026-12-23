@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_revert_urlbar_single_dispatch",
+ "port": "ui_manager_revert_urlbar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:626-628 (Q0813 — revertUrlbar: the zero-argument delegation). Cell: the single dispatch — the leg carries the JS TARGET name revert (this.#urlbar.revert(), :627); the result null (the JS undefined — no return).",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "urlbar:revert"
+  ]
+ }
+}

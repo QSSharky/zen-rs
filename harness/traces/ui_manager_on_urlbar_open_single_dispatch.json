@@ -1,0 +1,14 @@
+{
+ "scenario": "ui_manager_on_urlbar_open_single_dispatch",
+ "port": "ui_manager_on_urlbar_open",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/common/modules/ZenUIManager.mjs:630-632 (Q0814 — onUrlbarOpen). Cell: the single zero-argument dispatch (target name verbatim, :631); the result null. The controller's #openedOnTab WeakRef write (ZenUrlbarController.mjs:305) is a separate position, not modelled.",
+ "facts": {},
+ "call": {},
+ "expected": {
+  "result": null,
+  "legs": [
+   "urlbar:onUrlbarOpen"
+  ]
+ }
+}
