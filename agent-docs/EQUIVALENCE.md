@@ -5382,6 +5382,65 @@ f32==f64 сохраняется (слайс 3 dust-класса НЕ несёт)
 схождения форматов: call-спек трейса = JS-identity-вход пробы,
 результат = Rust-structure-пин.
 
+## Срез 99 (INTEGRATION-126): семья ZenWelcome.mjs слайс 1 —
+DOM/state/navigation-кластер (12 портов: Q3136 clearBrowserElements,
+Q3137 getMotion, Q3139 parseXUL, Q3147 textContainer,
+Q3148 contentContainer, Q3149 buttonsContainer, Q3150 backButton,
+Q3151 currentPage, Q3152 content, Q3154 next, Q3155 back,
+Q3185 skip — все в zen/welcome/welcome_ops.rs). Скаут семьи:
+крупнейшая НЕТРОНУТАЯ строка очереди (26 DONE-строк Q3135-Q3199;
+перепись js_origin трейсов закрыла все семьи крупнее 26). Wire-файл
+НОВЫЙ — wirings/welcome.rs: 12 wire-имён плюс 6 хелперов (f_str /
+f_u64 / f_i32 / f_bool / f_u64_array / f_str_array — из них
+f_i32 единственное НОВОЕ уникальное имя); регистрация — use-блоки
+двух файлов (wirings/mod.rs + equivalence/mod.rs) и 12 dispatch-арм
+— реестр 810 → 822. Ячеек — тридцать два.
+
+Отложено с записью (b98 stub-прецедент, ячейки НЕ несут):
+Q3135 fetchAdBlocker + Q3196 unlockWindowSize + Q3199
+startZenWelcome — println!-моки lib.rs (тела дивергируют от
+верного JS; мок не тронут — решение P4 2026-12-16); Q3193
+render — ПУСТОЕ тело :922, Rust-порта нет, атрибуция очереди —
+коллизия имён (указывает на wirings/library.rs:789 — render
+ДРУГОЙ семьи). Q3197 centerWindowOnScreen — в слайсе 2: верный
+порт фазы портов написан (startup.rs:160/222/250), очередь
+атрибутирует на мок lib.rs:78 (СТАРАЯ атрибуция — очередь
+tool-managed, не чинится, записано).
+
+Формы результата слайса: контейнер-геттеры (text/content/buttons/
+back) — handle + нога get_element_by_id:{VERBATIM-id} (id РАЗНЫЕ —
+квирк P5b/P5d: префикс «sidebar» РАЗЛИЧАЕТСЯ по геттерам, ids
+похожие но РАЗЛИЧНЫЕ); currentPage — Option-handle (negative /
+out-of-range / empty → None, P1b/P1c/P1d); content — passthrough
+TOTAL (ноль flows back); next — ноги commit:{page}:{content}
+(опциональная цепь: нога едет ТОЛЬКО когда страница резолвнулась
+И seam вызываем, P3b/P3c) + show:{index}:{direction} (направление +1
+пиннено, P3e; порядок фиксирован P3a/P3d); back — guard
+ВКЛЮЧИТЕЛЬНО (index 0 тоже return, P4d) + show:{index}:-1; skip —
+три-стейт (Null — единственный true); getMotion — нога read_motion
+(seam без аргументов); parseXUL — нога parse_xul_to_fragment:{xul}
+(строка едет VERBATIM); clearBrowserElements — ноги lookup /
+children / id-read / hide в порядке ЦИКЛА (id каждого ребёнка
+ЧИТАЕТ ignore-проверка до решения о hide).
+
+Квирки записаны, не починены: guard back ВКЛЮЧИТЕЛЬНЫЙ (0 тоже
+return — асимметрия пары: у next guard нет, P7a); currentPage
+negative-index — plain property lookup массива JS (undefined =
+None, P1c); ignore-list clearBrowserElements — host-параметр (порт
+пинит СТРУКТУРУ guard-а, не содержимое — P6a/P6b: тот же список
+кормит второго потребителя :402); content Q3152 — коллизия
+канонического имени в очереди (Q0577/Q0640 — substantive-гарды
+других семей; порт подтверждает ТОЛЬКО строку ZenWelcome —
+B134 markup-прецедент); skip — Undefined и Addon домены оба
+false (Null — единственный true).
+
+Свидетель b126 — 18 port-биналей фазы портов (175 тестов,
+0 fail — проба-свидетель зеркал) + генератор трейсов:
+независимая python-реплика JS-семантики покрыла 12 зеркал;
+проба и генератор совпали (32/32). Дивергенций слайс НЕ нёс
+(0 записано). Слайс 2 (b127): engines-кластер Q3165-Q3170 +
+createOption Q3143 + lifecycle-триада Q3140/Q3195/Q3197.
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | add_swipe_after_swipe_action_guard_off | add_swipe_after_swipe_action | hand-fixture | match |
@@ -7709,6 +7768,38 @@ f32==f64 сохраняется (слайс 3 dust-класса НЕ несёт)
 | toggle_tab_hidden_guard | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_hide | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_show | toggle_tab_hidden | hand-fixture | match |
+| welcome_back_button_alt_handle | welcome_back_button | hand-fixture | match |
+| welcome_back_button_back | welcome_back_button | hand-fixture | match |
+| welcome_back_guard_negative | welcome_back | hand-fixture | match |
+| welcome_back_guard_zero_inclusive | welcome_back | hand-fixture | match |
+| welcome_back_normal | welcome_back | hand-fixture | match |
+| welcome_buttons_container_alt_handle | welcome_buttons_container | hand-fixture | match |
+| welcome_buttons_container_sidebar_buttons | welcome_buttons_container | hand-fixture | match |
+| welcome_clear_browser_elements_empty_children | welcome_clear_browser_elements | hand-fixture | match |
+| welcome_clear_browser_elements_empty_ignore | welcome_clear_browser_elements | hand-fixture | match |
+| welcome_clear_browser_elements_mixed | welcome_clear_browser_elements | hand-fixture | match |
+| welcome_clear_browser_elements_single_hidden | welcome_clear_browser_elements | hand-fixture | match |
+| welcome_content_container_alt_handle | welcome_content_container | hand-fixture | match |
+| welcome_content_container_page_content | welcome_content_container | hand-fixture | match |
+| welcome_content_passthrough | welcome_content | hand-fixture | match |
+| welcome_content_passthrough_zero | welcome_content | hand-fixture | match |
+| welcome_current_page_empty_pages | welcome_current_page | hand-fixture | match |
+| welcome_current_page_in_range | welcome_current_page | hand-fixture | match |
+| welcome_current_page_negative_index | welcome_current_page | hand-fixture | match |
+| welcome_current_page_out_of_range | welcome_current_page | hand-fixture | match |
+| welcome_get_motion_handle | welcome_get_motion | hand-fixture | match |
+| welcome_get_motion_handle_alt | welcome_get_motion | hand-fixture | match |
+| welcome_next_commit_fires | welcome_next | hand-fixture | match |
+| welcome_next_index_two | welcome_next | hand-fixture | match |
+| welcome_next_no_commit_seam | welcome_next | hand-fixture | match |
+| welcome_next_no_page_skips_commit | welcome_next | hand-fixture | match |
+| welcome_parse_xul_simple | welcome_parse_xul | hand-fixture | match |
+| welcome_parse_xul_video_fragment | welcome_parse_xul | hand-fixture | match |
+| welcome_skip_addon_domain | welcome_skip | hand-fixture | match |
+| welcome_skip_null_domain | welcome_skip | hand-fixture | match |
+| welcome_skip_undefined_domain | welcome_skip | hand-fixture | match |
+| welcome_text_container_alt_handle | welcome_text_container | hand-fixture | match |
+| welcome_text_container_sidebar_content | welcome_text_container | hand-fixture | match |
 | widget_on_created_stack | widget_on_created | hand-fixture | match |
 | widget_on_created_other_node | widget_on_created | hand-fixture | match |
 | widget_on_destroyed_present | widget_on_destroyed | hand-fixture | match |
@@ -8080,4 +8171,4 @@ f32==f64 сохраняется (слайс 3 dust-класса НЕ несёт)
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2695; divergence 0; unsupported 0; total 2695
+summary: match 2727; divergence 0; unsupported 0; total 2727

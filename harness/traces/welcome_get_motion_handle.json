@@ -1,0 +1,16 @@
+{
+ "scenario": "welcome_get_motion_handle",
+ "port": "welcome_get_motion",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:69-71 (Q3137 — getMotion(): the ONE-expression delegation return gZenUIManager.motion — the ambient property read is the seam; the handle flows back UNCHANGED (P2b); the consumer: the animate delegation :74 (Q3138 DEFERRED). The Rust port zen/welcome/welcome_ops.rs get_motion (:126).",
+ "facts": {},
+ "call": {
+  "motion_handle": 55
+ },
+ "expected": {
+  "result": 55,
+  "legs": [
+   "read_motion"
+  ]
+ }
+}

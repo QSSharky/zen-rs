@@ -1,0 +1,23 @@
+{
+ "scenario": "welcome_next_commit_fires",
+ "port": "welcome_next",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:278-281 (Q3154 — next(): the page ADVANCE — the commit leg this.currentPage?.commit?.(this.#content) FIRES (the page resolved AND the commit seam callable); then this.#show(this.#index + 1, 1) with the direction +1 PINNED (P3e); the FIXED effect order P3a/P3d). The Rust port zen/welcome/welcome_ops.rs next (:195).",
+ "facts": {},
+ "call": {
+  "pages": [
+   10,
+   20
+  ],
+  "index": 0,
+  "content_field": 55,
+  "commit": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "commit:10:55",
+   "show:1:1"
+  ]
+ }
+}

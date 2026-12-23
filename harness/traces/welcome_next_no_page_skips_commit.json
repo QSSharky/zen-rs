@@ -1,0 +1,21 @@
+{
+ "scenario": "welcome_next_no_page_skips_commit",
+ "port": "welcome_next",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:278-281 (Q3154 — next(): the MISSING-page leg — the optional chain skips the commit (P3b) but the flow CONTINUES: the show leg rides alone. The Rust port zen/welcome/welcome_ops.rs next (:195).",
+ "facts": {},
+ "call": {
+  "pages": [
+   10
+  ],
+  "index": 3,
+  "content_field": 55,
+  "commit": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "show:4:1"
+  ]
+ }
+}

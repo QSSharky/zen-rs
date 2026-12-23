@@ -1,0 +1,33 @@
+{
+ "scenario": "welcome_clear_browser_elements_single_hidden",
+ "port": "welcome_clear_browser_elements",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:60-67 (Q3136 — clearBrowserElements(): the single-hidden leg — the first child hides, the ignored second skips; the leg order rides the LOOP interleaving (id-read -> hide per child). The Rust port zen/welcome/welcome_ops.rs clear_browser_elements (:97).",
+ "facts": {},
+ "call": {
+  "browser_handle": 4,
+  "children": [
+   {
+    "handle": 8,
+    "id": "zen-welcome-page-sidebar-content"
+   },
+   {
+    "handle": 9,
+    "id": "zen-welcome-back"
+   }
+  ],
+  "ignore_list": [
+   "zen-welcome-back"
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_element_by_id:browser",
+   "get_children:4",
+   "get_element_id:8:zen-welcome-page-sidebar-content",
+   "set_style_display:8:none",
+   "get_element_id:9:zen-welcome-back"
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "scenario": "welcome_buttons_container_sidebar_buttons",
+ "port": "welcome_buttons_container",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:254-256 (Q3149 — buttonsContainer (get): the sidebar-buttons container — getElementById of the VERBATIM zen-welcome-page-sidebar-buttons id; the sidebar prefix PRESENT here (P5b). The Rust port zen/welcome/welcome_ops.rs buttons_container (:66).",
+ "facts": {},
+ "call": {
+  "handle": 99
+ },
+ "expected": {
+  "result": 99,
+  "legs": [
+   "get_element_by_id:zen-welcome-page-sidebar-buttons"
+  ]
+ }
+}

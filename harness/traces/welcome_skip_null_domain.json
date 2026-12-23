@@ -1,0 +1,14 @@
+{
+ "scenario": "welcome_skip_null_domain",
+ "port": "welcome_skip",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:789-791 (Q3185 — skip(): the block-ads card guard — return _adBlocker === null; the tri-state of the module _adBlocker (:41): the null domain rides -> True (the Null domain is the ONLY true — the cached-getter guard :44). The Rust port zen/welcome/welcome_ops.rs skip (:30).",
+ "facts": {},
+ "call": {
+  "ad_blocker": "null"
+ },
+ "expected": {
+  "result": true,
+  "legs": []
+ }
+}

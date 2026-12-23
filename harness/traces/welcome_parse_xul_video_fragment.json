@@ -1,0 +1,17 @@
+{
+ "scenario": "welcome_parse_xul_video_fragment",
+ "port": "welcome_parse_xul",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:77-79 (Q3139 — parseXUL(xul): the second xul leg — the fragment handle rides the trace; the xul string rides the leg VERBATIM. The Rust port zen/welcome/welcome_ops.rs parse_xul (:138).",
+ "facts": {},
+ "call": {
+  "xul": "<html:video/>",
+  "fragment_handle": 5
+ },
+ "expected": {
+  "result": 5,
+  "legs": [
+   "parse_xul_to_fragment:<html:video/>"
+  ]
+ }
+}

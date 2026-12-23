@@ -1,0 +1,19 @@
+{
+ "scenario": "welcome_current_page_in_range",
+ "port": "welcome_current_page",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:262-264 (Q3151 — currentPage (get): the ONE-expression lookup this.#pages[this.#index] — the in-range leg; the JS array lookup yields the element. The Rust port zen/welcome/welcome_ops.rs current_page (:154).",
+ "facts": {},
+ "call": {
+  "pages": [
+   10,
+   20,
+   30
+  ],
+  "index": 1
+ },
+ "expected": {
+  "result": 20,
+  "legs": []
+ }
+}

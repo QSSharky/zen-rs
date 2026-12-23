@@ -1,0 +1,14 @@
+{
+ "scenario": "welcome_back_guard_negative",
+ "port": "welcome_back",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:283-288 (Q3155 — back(): the NEGATIVE-index leg — the guard this.#index <= 0 returns WITHOUT the this.#show call (P4d). The Rust port zen/welcome/welcome_ops.rs back (:218).",
+ "facts": {},
+ "call": {
+  "index": -3
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

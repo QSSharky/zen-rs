@@ -1,0 +1,26 @@
+{
+ "scenario": "welcome_clear_browser_elements_empty_ignore",
+ "port": "welcome_clear_browser_elements",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:60-67 (Q3136 — clearBrowserElements(): the EMPTY-ignore-list edge — ALL children hide (P1f); the ignore-check reads the id but the includes() never matches. The Rust port zen/welcome/welcome_ops.rs clear_browser_elements (:97).",
+ "facts": {},
+ "call": {
+  "browser_handle": 1,
+  "children": [
+   {
+    "handle": 2,
+    "id": "tabpanel"
+   }
+  ],
+  "ignore_list": []
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_element_by_id:browser",
+   "get_children:1",
+   "get_element_id:2:tabpanel",
+   "set_style_display:2:none"
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "scenario": "welcome_back_normal",
+ "port": "welcome_back",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:283-288 (Q3155 — back(): the normal leg — past the guard this.#show(this.#index - 1, -1) rides with the direction -1 PINNED (P4e). The Rust port zen/welcome/welcome_ops.rs back (:218).",
+ "facts": {},
+ "call": {
+  "index": 2
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "show:1:-1"
+  ]
+ }
+}

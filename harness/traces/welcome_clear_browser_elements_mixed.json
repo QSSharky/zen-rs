@@ -1,0 +1,39 @@
+{
+ "scenario": "welcome_clear_browser_elements_mixed",
+ "port": "welcome_clear_browser_elements",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:60-67 (Q3136 — clearBrowserElements(): the loop over the getElementById(browser) children with the skip-guard kZenElementsToIgnore.includes(element.id) -> continue (P1b), then element.style.display = none (P1d); the MIXED leg — the two ignored children skip the hide, the third hides; EVERY child id is READ (the ignore-check). The Rust port zen/welcome/welcome_ops.rs clear_browser_elements (:97).",
+ "facts": {},
+ "call": {
+  "browser_handle": 1,
+  "children": [
+   {
+    "handle": 2,
+    "id": "zen-browser-background"
+   },
+   {
+    "handle": 3,
+    "id": "zen-toast-container"
+   },
+   {
+    "handle": 4,
+    "id": "tabpanel"
+   }
+  ],
+  "ignore_list": [
+   "zen-browser-background",
+   "zen-toast-container"
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_element_by_id:browser",
+   "get_children:1",
+   "get_element_id:2:zen-browser-background",
+   "get_element_id:3:zen-toast-container",
+   "get_element_id:4:tabpanel",
+   "set_style_display:4:none"
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "scenario": "welcome_text_container_alt_handle",
+ "port": "welcome_text_container",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:246-248 (Q3147 — textContainer (get): the same delegation with a different host handle — the id leg is CONSTANT (the VERBATIM id), the handle rides the trace). The Rust port zen/welcome/welcome_ops.rs text_container (:45).",
+ "facts": {},
+ "call": {
+  "handle": 7
+ },
+ "expected": {
+  "result": 7,
+  "legs": [
+   "get_element_by_id:zen-welcome-page-sidebar-content"
+  ]
+ }
+}

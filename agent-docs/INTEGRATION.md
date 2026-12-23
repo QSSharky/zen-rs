@@ -8435,9 +8435,92 @@ untraceable=0; перекрёстная сверка ячеек внутри п�
 match (2/2), 0.68 с. Полный прогон — 11970 match / 0 fail @
 1432 бинов.
 
-Следующий шаг — INTEGRATION-126: DONE-тир семьи ZenViewSplitter
-закрыт (тридцать восемь строк — нарезки 1+2+3); следующая семья —
-по каталогу очереди, конкретную нарезку подтвердит скаут b126.
+Слой 4 — семья ZenWelcome.mjs, срез 1 (2026-12-23,
+INTEGRATION-126): DOM/state/navigation-кластер — двенадцать
+DONE-строк (Q3136 clearBrowserElements, Q3137 getMotion,
+Q3139 parseXUL, Q3147 textContainer, Q3148 contentContainer,
+Q3149 buttonsContainer, Q3150 backButton, Q3151 currentPage,
+Q3152 content, Q3154 next, Q3155 back, Q3185 skip — все в
+zen/welcome/welcome_ops.rs). Скаут семьи: крупнейшая НЕТРОНУТАЯ
+строка очереди — 26 DONE-строк Q3135-Q3199 (перепись js_origin
+трейсов закрыла все семьи крупнее 26; кандидаты после ZenWelcome
+— ZenSpaceRoutingManager 25, zen-about 21, ZenCompactMode /
+ZenUIManager 20). Источник — файл ZenWelcome.mjs (1041 строка).
+Якоря портов: clearBrowserElements :60-67, getMotion :69-71,
+parseXUL :77-79, textContainer :246-248, contentContainer
+:250-252, buttonsContainer :254-256, backButton :258-260,
+currentPage :262-264, content :266-268, next :278-281, back
+:283-288, skip :789-791. Wire — НОВЫЙ wirings/welcome.rs: плюс
+12 wire-имён и 7 хелперов (f_str / f_u64 / f_i32 / f_bool /
+f_u64_array / f_str_array / legs_empty — из них f_i32 и
+legs_empty НОВЫЕ уникальные имена); регистрация — use-блоки
+двух файлов (wirings/mod.rs + equivalence/mod.rs) и 12
+dispatch-арм — реестр 810 → 822 named. Бин 2695→2727; очередь
+регенерирована аудитом: +19 строк (12 wire + 7 хелперов),
+DONE/NS на месте.
+
+Слайс 1 покрывает DOM/state/navigation-тир семьи (12 из 26
+DONE-строк; остаток — слайс 2: engines-кластер + createOption +
+lifecycle-триада, и четыре отложенные строки). Отложено с
+записью (b98 stub-прецедент — ячейки НЕ несут): Q3135
+fetchAdBlocker + Q3196 unlockWindowSize + Q3199 startZenWelcome
+— println!-моки lib.rs (тела дивергируют от верного JS; мок не
+тронут — решение P4 2026-12-16); Q3193 render — ПУСТОЕ тело
+:922, Rust-порта нет, атрибуция очереди — коллизия имён
+(указывает на wirings/library.rs:789 — render ДРУГОЙ семьи).
+Q3197 centerWindowOnScreen — слайс 2: верный порт фазы портов
+написан (startup.rs:160/222/250), очередь атрибутирует на мок
+lib.rs:78 (СТАРАЯ атрибуция — очередь tool-managed, не чинится,
+записано). Результат-формы слайса: контейнер-геттеры
+(text/content/buttons/back) — handle + нога
+get_element_by_id:{VERBATIM-id} (id РАЗНЫЕ — квирк P5b/P5d:
+префикс «sidebar» различается по геттерам); currentPage —
+Option-handle (negative / out-of-range / empty → None,
+P1b/P1c/P1d); content — passthrough TOTAL (ноль flows back);
+next — ноги commit:{page}:{content} (опциональная цепь: нога
+едёт ТОЛЬКО когда страница резолвнулась И seam вызываем,
+P3b/P3c) + show:{index}:{direction} (направление +1 пиннено,
+P3e; порядок фиксирован P3a/P3d); back — guard ВКЛЮЧИТЕЛЬНО
+(index 0 тоже return, P4d) + show:{index}:-1; skip — три-стейт
+(Null — единственный true); getMotion — нога read_motion (seam
+без аргументов); parseXUL — нога parse_xul_to_fragment:{xul}
+(строка едет VERBATIM); clearBrowserElements — ноги lookup /
+children / id-read / hide в порядке ЦИКЛА (id каждого ребёнка
+читает ignore-проверка до решения о hide). Ноги — colon-joined
+конвенция слайса. Квирки записаны, не починены: guard back
+ВКЛЮЧИТЕЛЬНЫЙ (0 тоже return — асимметрия пары: у next guard
+нет, P7a); currentPage negative-index — plain property lookup
+массива JS (undefined = None); clearBrowserElements ignore-list
+— host-параметр (порт пинит структуру guard-а, не содержимое —
+P6a/P6b: тот же список кормит второго потребителя :402);
+content Q3152 — коллизия канонического имени в очереди (Q0577 /
+Q0640 — substantive-гарды других семей; порт подтверждает
+ТОЛЬКО строку ZenWelcome — B134 markup-прецедент); skip —
+Undefined и Addon домены оба false (Null — единственный true).
+
+Цитаты js_origin — в поле каждой из 32 трасс; зеркала портов
+прочитаны целиком до wire-фазы (welcome_ops.rs + startup.rs),
+Rust-зеркала сходятся с трейсами; оракул — read-only.
+Свидетель b126 — 18 port-биналей фазы портов (175 тестов,
+0 fail — проба-свидетель зеркал) + генератор трейсов:
+независимая python-реплика JS-семантики покрыла 12 зеркал;
+проба и генератор совпали (32/32). Дивергенций слайс НЕ нёс
+(0 записано). Очередь: метки на месте — DONE 1469,
+NOT_STARTED 1364; audit md5 f2d13676 (движение — девятнадцать
+новых строк; флипов ноль). cp 108.10% → 108.63% (2884/2655 —
+числитель +14: двенадцать wire-имён + f_i32 + legs_empty).
+Целевой харнес отработал: 2727/2727 match (2/2). Полный прогон
+дал 11970 match / 0 fail на пуле 1432 бинов (дельта к b125
+нулевая — трейсы данные, не тест-функции).
+
+Дальше — INTEGRATION-127: слайс 2 семьи ZenWelcome — engines-
+кластер (Q3165 getEngines, Q3166 initSpecificEngine, Q3167
+getEngineByName, Q3168 _cloneEngine, Q3169 getDefaultEngine,
+Q3170 setDefaultEngine) + createOption Q3143 + lifecycle-триада
+(Q3140 initializeZenWelcome, Q3195 lockWindowSize, Q3197
+centerWindowOnScreen с MozAfterPaint-хендлером) — десять
+портов; четыре отложенные строки (три println!-мока + пустой
+render) останутся вне ячеек.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

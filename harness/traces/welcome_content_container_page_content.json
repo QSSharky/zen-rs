@@ -1,0 +1,16 @@
+{
+ "scenario": "welcome_content_container_page_content",
+ "port": "welcome_content_container",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:250-252 (Q3148 — contentContainer (get): the content container — getElementById of the VERBATIM zen-welcome-page-content id; QUIRK P5b: NO sidebar prefix (unlike the text/buttons siblings — the ids are near-identical but DISTINCT, P5d). The Rust port zen/welcome/welcome_ops.rs content_container (:56).",
+ "facts": {},
+ "call": {
+  "handle": 7
+ },
+ "expected": {
+  "result": 7,
+  "legs": [
+   "get_element_by_id:zen-welcome-page-content"
+  ]
+ }
+}

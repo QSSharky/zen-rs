@@ -1,0 +1,14 @@
+{
+ "scenario": "welcome_content_passthrough",
+ "port": "welcome_content",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:266-268 (Q3152 — content (get): the ONE-expression pass-through return this.#content — the private field is host state, the handle flows back UNCHANGED (P2a; opaque data, P2b). The Rust port zen/welcome/welcome_ops.rs content (:176).",
+ "facts": {},
+ "call": {
+  "content_field": 77
+ },
+ "expected": {
+  "result": 77,
+  "legs": []
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "scenario": "welcome_clear_browser_elements_empty_children",
+ "port": "welcome_clear_browser_elements",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:60-67 (Q3136 — clearBrowserElements(): the EMPTY-children edge — only the lookup legs ride (P1e); the loop body never runs. The Rust port zen/welcome/welcome_ops.rs clear_browser_elements (:97).",
+ "facts": {},
+ "call": {
+  "browser_handle": 1,
+  "children": [],
+  "ignore_list": [
+   "zen-toast-container"
+  ]
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "get_element_by_id:browser",
+   "get_children:1"
+  ]
+ }
+}

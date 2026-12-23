@@ -1,0 +1,14 @@
+{
+ "scenario": "welcome_back_guard_zero_inclusive",
+ "port": "welcome_back",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:283-288 (Q3155 — back(): the GUARD leg at index 0 — the QUIRK P4d: the guard this.#index <= 0 is INCLUSIVE (index 0 ALSO returns, not just negative); the this.#show leg does NOT ride. The Rust port zen/welcome/welcome_ops.rs back (:218).",
+ "facts": {},
+ "call": {
+  "index": 0
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

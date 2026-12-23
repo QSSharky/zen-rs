@@ -1,0 +1,17 @@
+{
+ "scenario": "welcome_parse_xul_simple",
+ "port": "welcome_parse_xul",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:77-79 (Q3139 — parseXUL(xul): the ONE-expression delegation window.MozXULElement.parseXULToFragment(xul) — the ambient FFI is the seam; the xul string is DATA forwarded VERBATIM (P5b — never interpreted in-port); the consumer at :103 feeds appendChild (P6d). The Rust port zen/welcome/welcome_ops.rs parse_xul (:138).",
+ "facts": {},
+ "call": {
+  "xul": "<div/>",
+  "fragment_handle": 88
+ },
+ "expected": {
+  "result": 88,
+  "legs": [
+   "parse_xul_to_fragment:<div/>"
+  ]
+ }
+}

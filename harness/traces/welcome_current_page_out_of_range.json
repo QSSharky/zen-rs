@@ -1,0 +1,18 @@
+{
+ "scenario": "welcome_current_page_out_of_range",
+ "port": "welcome_current_page",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:262-264 (Q3151 — currentPage (get): the out-of-range leg — this.#pages[this.#index] lookup yields undefined (= None, P1b). The Rust port zen/welcome/welcome_ops.rs current_page (:154).",
+ "facts": {},
+ "call": {
+  "pages": [
+   10,
+   20
+  ],
+  "index": 5
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

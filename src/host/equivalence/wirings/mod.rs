@@ -30,6 +30,7 @@ mod split_view;
 mod sync;
 mod sync_applier;
 mod sync_ops;
+mod welcome;
 mod widget;
 mod window_sync;
 mod zap_bar;
@@ -409,6 +410,12 @@ pub(super) use sync_ops::{
     wire_sync_ops_on_records_written, wire_sync_ops_reconcile, wire_sync_ops_record_obj,
     wire_sync_ops_set_ignore_all, wire_sync_ops_store_obj, wire_sync_ops_sync_priority,
     wire_sync_ops_track_remaining_changes, wire_sync_ops_tracker_obj, wire_sync_ops_version,
+};
+pub(super) use welcome::{
+    wire_welcome_back, wire_welcome_back_button, wire_welcome_buttons_container,
+    wire_welcome_clear_browser_elements, wire_welcome_content, wire_welcome_content_container,
+    wire_welcome_current_page, wire_welcome_get_motion, wire_welcome_next, wire_welcome_parse_xul,
+    wire_welcome_skip, wire_welcome_text_container,
 };
 pub(super) use widget::{
     wire_widget_attach_library, wire_widget_badge_download, wire_widget_cancel_download,

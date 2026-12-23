@@ -1,0 +1,14 @@
+{
+ "scenario": "welcome_content_passthrough_zero",
+ "port": "welcome_content",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:266-268 (Q3152 — content (get): the zero-handle leg — the pass-through is TOTAL (no falsy guard — the handle 0 flows back). The Rust port zen/welcome/welcome_ops.rs content (:176).",
+ "facts": {},
+ "call": {
+  "content_field": 0
+ },
+ "expected": {
+  "result": 0,
+  "legs": []
+ }
+}

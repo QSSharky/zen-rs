@@ -1,0 +1,18 @@
+{
+ "scenario": "welcome_current_page_negative_index",
+ "port": "welcome_current_page",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:262-264 (Q3151 — currentPage (get): the NEGATIVE-index leg — a plain property lookup on a JS array yields undefined (= None, P1c; the QUIRK: negative is NOT an index). The Rust port zen/welcome/welcome_ops.rs current_page (:154).",
+ "facts": {},
+ "call": {
+  "pages": [
+   10,
+   20
+  ],
+  "index": -1
+ },
+ "expected": {
+  "result": null,
+  "legs": []
+ }
+}

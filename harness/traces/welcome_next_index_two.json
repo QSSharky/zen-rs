@@ -1,0 +1,24 @@
+{
+ "scenario": "welcome_next_index_two",
+ "port": "welcome_next",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:278-281 (Q3154 — next(): the mid-flow leg — the commit carries the resolved page 20 and the zero content handle (the pass-through is TOTAL); the show leg show:2:1. The Rust port zen/welcome/welcome_ops.rs next (:195).",
+ "facts": {},
+ "call": {
+  "pages": [
+   10,
+   20,
+   30
+  ],
+  "index": 1,
+  "content_field": 0,
+  "commit": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "commit:20:0",
+   "show:2:1"
+  ]
+ }
+}

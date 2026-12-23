@@ -1,0 +1,16 @@
+{
+ "scenario": "welcome_content_container_alt_handle",
+ "port": "welcome_content_container",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:250-252 (Q3148 — contentContainer (get): the same delegation with a different host handle — the id leg is CONSTANT. The Rust port zen/welcome/welcome_ops.rs content_container (:56).",
+ "facts": {},
+ "call": {
+  "handle": 42
+ },
+ "expected": {
+  "result": 42,
+  "legs": [
+   "get_element_by_id:zen-welcome-page-content"
+  ]
+ }
+}

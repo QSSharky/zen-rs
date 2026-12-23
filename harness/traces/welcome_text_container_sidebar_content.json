@@ -1,0 +1,16 @@
+{
+ "scenario": "welcome_text_container_sidebar_content",
+ "port": "welcome_text_container",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/welcome/ZenWelcome.mjs:246-248 (Q3147 — textContainer (get): the sidebar-content container — ONE-expression delegation getElementById of the VERBATIM zen-welcome-page-sidebar-content id; the handle flows back UNCHANGED). The Rust port zen/welcome/welcome_ops.rs text_container (:45).",
+ "facts": {},
+ "call": {
+  "handle": 42
+ },
+ "expected": {
+  "result": 42,
+  "legs": [
+   "get_element_by_id:zen-welcome-page-sidebar-content"
+  ]
+ }
+}
