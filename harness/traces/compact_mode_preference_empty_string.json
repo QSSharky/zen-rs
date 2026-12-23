@@ -1,0 +1,16 @@
+{
+ "scenario": "compact_mode_preference_empty_string",
+ "port": "compact_mode_preference",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:158-160 (Q0958 — preference getter: getAttribute('zen-compact-mode') === 'true'; the strict equality, the MISSING attribute → false). The Rust port zen/compact_mode/compact_state.rs preference (:50). Cell: the empty string — the falsy lookalike still compares strictly (false).",
+ "facts": {},
+ "call": {
+  "attribute_value": ""
+ },
+ "expected": {
+  "result": "false",
+  "legs": [
+   "attr_read:zen-compact-mode:"
+  ]
+ }
+}

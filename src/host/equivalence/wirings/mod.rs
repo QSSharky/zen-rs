@@ -16,6 +16,7 @@ mod about;
 mod boosts_editor;
 mod boosts_manager;
 mod child_ops;
+mod compact_mode;
 mod folders;
 mod glance;
 mod library;
@@ -120,6 +121,11 @@ pub(super) use child_ops::{
     wire_child_ops_start_picking_overlay, wire_child_ops_start_zapping_overlay,
     wire_child_ops_temp_hide_zapped_element, wire_child_ops_temp_show_zapped_element,
     wire_child_ops_toggle_zap_mode,
+};
+pub(super) use compact_mode::{
+    wire_compact_mode_preference, wire_compact_mode_should_be_compact, wire_compact_mode_sidebar,
+    wire_compact_mode_sidebar_is_on_right, wire_compact_mode_toggle_sidebar,
+    wire_compact_mode_update_sidebar_is_on_right,
 };
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,

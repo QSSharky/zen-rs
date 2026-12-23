@@ -1,0 +1,16 @@
+{
+ "scenario": "compact_mode_preference_case_sensitive",
+ "port": "compact_mode_preference",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:158-160 (Q0958 — preference getter: getAttribute('zen-compact-mode') === 'true'; the strict equality, the MISSING attribute → false). The Rust port zen/compact_mode/compact_state.rs preference (:50). Cell: «True» — case-SENSITIVE strict equality (the upper-case twin is false).",
+ "facts": {},
+ "call": {
+  "attribute_value": "True"
+ },
+ "expected": {
+  "result": "false",
+  "legs": [
+   "attr_read:zen-compact-mode:True"
+  ]
+ }
+}

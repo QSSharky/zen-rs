@@ -1,0 +1,16 @@
+{
+ "scenario": "compact_mode_sidebar_identity_forward",
+ "port": "compact_mode_sidebar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:202-204 (Q0962 — sidebar: the identity forwarder of the gNavToolbox chrome global). The Rust port zen/compact_mode/sidebar.rs sidebar (:37). Cell: the injected handle forwards AS-IS (the identity tag is a model-level carrier).",
+ "facts": {},
+ "call": {
+  "identity": 77
+ },
+ "expected": {
+  "result": "toolbox:77",
+  "legs": [
+   "forward:77"
+  ]
+ }
+}

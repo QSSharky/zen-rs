@@ -1,0 +1,15 @@
+{
+ "scenario": "compact_mode_sidebar_is_on_right_cache_hit_false",
+ "port": "compact_mode_sidebar_is_on_right",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:192-200 (Q0961 — sidebarIsOnRight: the cache-first getter over the _sidebarIsOnRight cache; the pref literal 'zen.tabs.vertical.right-side' VERBATIM). The Rust port zen/compact_mode/sidebar.rs sidebar_is_on_right (:43). Cell: the cached FALSE is a hit (the fold is into the value, NOT the truthiness) — no pref read.",
+ "facts": {},
+ "call": {
+  "cache_state": false,
+  "pref_value": true
+ },
+ "expected": {
+  "result": "right:false",
+  "legs": []
+ }
+}

@@ -6010,6 +6010,72 @@ match (2/2);
 (прирост к b133 нулевой: трейсы суть данные, а не
 тест-функции).
 
+## Срез 108 (INTEGRATION-135): ZenCompactMode.mjs,
+слайс 1 «состояние + сайдбар» (порты preference Q0958 +
+shouldBeCompact Q0959 + sidebarIsOnRight Q0961 +
+sidebar Q0962 + _updateSidebarIsOnRight Q0980 +
+toggleSidebar Q0981 — zen/compact_mode/ compact_state.rs +
+sidebar.rs). Семья ZenCompactMode — 20 DONE-строк, 19
+witness-бинов (18 zen_compact_mode_* +
+zen_compact_preference); слайс 1 покрывает 6 портов из 20
+(15 трасс семьи; семья ОТКРЫТА — план: layout-visibility +
+observer, mouse-actions, hover-geometry).
+
+Форма ног слайса 1: preference — attr_read:{name}:{value}
+(значение null-пин при отсутствующем атрибуте) +
+результат «true»/«false»; should_be_compact —
+hides_tabs_toolbar:{bool} + результат «true»/«false»;
+sidebar — forward:{identity} + результат
+toolbox:{identity}; sidebar_is_on_right — pref_read:{bool}
+ТОЛЬКО на промахе кэша (хит не читает ничего — отсутствие
+чтения и есть пин) + результат right:{bool};
+update_sidebar_is_on_right — pref_read:{bool} +
+cache_after:{state} (запись кэша); toggle_sidebar —
+toggle_attribute:{attr}:{identity} (литерал VERBATIM
+zen-user-show).
+
+Квирки записаны (не починены): preference — строгое ===
+с «true» (регистр чувствителен; литерал атрибута несёт
+ДЕФИСЫ, не подчёркивания; ОТСУТСТВУЮЩИЙ атрибут → false —
+отсутствие никогда не presence; «True»/«false»/«» — всё
+false); should_be_compact — bool-носитель тотален (JS !
+приводит; домен операнда закреплён типом геттера —
+записано, НЕ выдумано); sidebar — identity-тег это
+model-level носитель (прецедент B013 GlanceNode — член
+элемента не читается); sidebar_is_on_right — кэшированный
+false ЕСТЬ хит (свёртка в значение, НЕ в истинность);
+промах кэширует false-преф как false; update — запись
+кэша ПЕРЕЗАПИСЫВАЕТ (refresh observers) без чтения
+обратно; toggle_sidebar — литерал атрибута разделён с
+ДРУГИМИ позициями (:188 removeAttribute — NS-регион
+set-preference; :1021 hasAttribute — NS-регион
+isSidebarPotentiallyOpen) — const пинит один источник.
+
+Рост wire-слоя — НОВЫЙ файл wirings/compact_mode.rs: 6
+wire-функций + 4 f_*-хелпера (10 новых строк очереди —
+хелперы нового файла тоже строчки); реестр дорос до 878
+named-арм (compact-mode-арм — шесть).
+
+Свидетель b135 — 6 port-бинов (37 тестов:
+zen_compact_preference — 7; should_be_compact / sidebar /
+sidebar_is_on_right / update_sidebar_is_on_right /
+toggle_sidebar — по 6) плюс python-реплика JS-семантики —
+генератор трейсов независим от харнеса;
+совпадение полное: 15/15.
+
+Дивергенций слайс 1 не нёс — записей
+ноль.
+Числа батча: бины 2943 → 2958 (+15); аудит-очередь md5
+9f51c689 → 066e3309: чистый прирост десять строк (4
+хелпера + 6 wire нового файла); плюс внутриаудитные
+правки чисел (хвост run_spec 1161 → 1169 — +8: 6
+dispatch-арм, один многострочный; Inventory Rust=2951 →
+2957); остальной дифф — нумерационные сдвиги; DONE 1469,
+NOT_STARTED 1364 — метки на месте. cp — 111.15% → 111.37%
+(2957/2655; числитель +6: wire-имена). Целевой харнес —
+2958/2958 match (2/2); сьёт полный — 11970 match при 0
+fail; пул бинов — 1432 (прирост к b134 нулевой: трейсы
+суть данные, а не тест-функции).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -6598,6 +6664,21 @@ match (2/2);
 | child_ops_toggle_zap_mode_same_mode | child_ops_toggle_zap_mode | hand-fixture | match |
 | child_ops_toggle_zap_mode_same_mode_focus | child_ops_toggle_zap_mode | hand-fixture | match |
 | child_ops_toggle_zap_mode_undefined_mode | child_ops_toggle_zap_mode | hand-fixture | match |
+| compact_mode_preference_absent | compact_mode_preference | hand-fixture | match |
+| compact_mode_preference_case_sensitive | compact_mode_preference | hand-fixture | match |
+| compact_mode_preference_empty_string | compact_mode_preference | hand-fixture | match |
+| compact_mode_preference_exact_true | compact_mode_preference | hand-fixture | match |
+| compact_mode_preference_literal_false | compact_mode_preference | hand-fixture | match |
+| compact_mode_should_be_compact_injected_false | compact_mode_should_be_compact | hand-fixture | match |
+| compact_mode_should_be_compact_injected_true | compact_mode_should_be_compact | hand-fixture | match |
+| compact_mode_sidebar_identity_forward | compact_mode_sidebar | hand-fixture | match |
+| compact_mode_sidebar_is_on_right_cache_hit_false | compact_mode_sidebar_is_on_right | hand-fixture | match |
+| compact_mode_sidebar_is_on_right_cache_hit_true | compact_mode_sidebar_is_on_right | hand-fixture | match |
+| compact_mode_sidebar_is_on_right_cache_miss | compact_mode_sidebar_is_on_right | hand-fixture | match |
+| compact_mode_sidebar_is_on_right_miss_false | compact_mode_sidebar_is_on_right | hand-fixture | match |
+| compact_mode_toggle_sidebar_attr_literal | compact_mode_toggle_sidebar | hand-fixture | match |
+| compact_mode_update_sidebar_is_on_right_fresh | compact_mode_update_sidebar_is_on_right | hand-fixture | match |
+| compact_mode_update_sidebar_is_on_right_overwrite | compact_mode_update_sidebar_is_on_right | hand-fixture | match |
 | drag_and_drop_landing_supported_empty_platform | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_motion_ok | drag_and_drop_landing_supported | hand-fixture | match |
 | drag_and_drop_landing_supported_macosx_reduce_motion | drag_and_drop_landing_supported | hand-fixture | match |
@@ -8956,4 +9037,4 @@ match (2/2);
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 2943; divergence 0; unsupported 0; total 2943
+summary: match 2958; divergence 0; unsupported 0; total 2958

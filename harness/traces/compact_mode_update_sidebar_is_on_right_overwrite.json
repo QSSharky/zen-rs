@@ -1,0 +1,18 @@
+{
+ "scenario": "compact_mode_update_sidebar_is_on_right_overwrite",
+ "port": "compact_mode_update_sidebar_is_on_right",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:596-600 (Q0980 — _updateSidebarIsOnRight: the cache write site (the pref observer refresh); no read-back). The Rust port zen/compact_mode/sidebar.rs update_sidebar_is_on_right (:57). Cell: the observer refresh OVERWRITES the stale cache (no read-back).",
+ "facts": {},
+ "call": {
+  "cache_state": false,
+  "pref_value": true
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "pref_read:true",
+   "cache_after:true"
+  ]
+ }
+}

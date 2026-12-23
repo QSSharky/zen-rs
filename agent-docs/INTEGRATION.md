@@ -9062,10 +9062,65 @@ Inventory Rust=2950 → 2951; остальной дифф — лишь
 21 порт, 87 трасс.
 
 Следующий шаг — INTEGRATION-135: семья ZenCompactMode
-(кластер compact-mode — 21 DONE-строка, 18 witness-
-бинов zen_compact_mode_*); альтернатива — ZenUIManager
+(кластер compact-mode — 20 DONE-строк, 19 witness-
+бинов: 18 zen_compact_mode_* + zen_compact_preference);
+альтернатива — ZenUIManager
 (20 DONE — порты рассредоточены по common/) или
 ZenFolder.mjs (20 DONE).
+(батч INTEGRATION-135; слайс 1 — начало семьи ZenCompactMode
+от 2026-12-23): ZenCompactMode.mjs слайс 1 «состояние +
+сайдбар» (6 портов: preference Q0958 + shouldBeCompact
+Q0959 + sidebarIsOnRight Q0961 + sidebar Q0962 +
+_updateSidebarIsOnRight Q0980 + toggleSidebar Q0981 —
+zen/compact_mode/ compact_state.rs + sidebar.rs; 15
+ячеек). Семья ZenCompactMode — 20 DONE-строк, 19
+witness-бинов (18 zen_compact_mode_* +
+zen_compact_preference); слайс 1 покрывает 6 портов из 20.
+
+Форма ног слайса: preference — attr_read:{name}:{value}
+(null-пин) + «true»/«false»; should_be_compact —
+hides_tabs_toolbar:{bool} + «true»/«false»; sidebar —
+forward:{identity} + toolbox:{identity};
+sidebar_is_on_right — pref_read:{bool} ТОЛЬКО на промахе
+кэша + right:{bool}; update_sidebar_is_on_right —
+pref_read:{bool} + cache_after:{state}; toggle_sidebar —
+toggle_attribute:{attr}:{identity} (литерал VERBATIM
+zen-user-show). Квирки: preference — строгое === с «true»
+(регистр чувствителен; дефисы в литерале; отсутствующий
+атрибут → false); should_be_compact — bool-носитель
+тотален; sidebar — identity-тег model-level (прецедент
+B013 GlanceNode); sidebar_is_on_right — кэшированный
+false ЕСТЬ хит (свёртка в значение); update — запись
+ПЕРЕЗАПИСЫВАЕТ без чтения обратно; toggle_sidebar —
+литерал атрибута разделён с :188/:1021 (NS-регионы).
+Wire — НОВЫЙ файл wirings/compact_mode.rs: 6 wire-
+функций + 4 f_*-хелпера (10 новых строк очереди);
+реестр дорос до 878 named-арм. Свидетель — 6 port-бинов
+(37 тестов) плюс python-реплика JS-семантики —
+генератор трейсов независим от харнеса; 15/15 —
+полное совпадение. Дивергенций слайс не нёс — записей
+ноль.
+Числа батча: бины 2943 → 2958 (+15); audit-md5
+9f51c689 → 066e3309 (чистый прирост десять строк — 4
+хелпера + 6 wire нового файла; хвост run_spec 1161 →
+1169 — +8: 6 dispatch-арм, один многострочный;
+Inventory Rust=2951 → 2957; остальной дифф — нумерационные
+сдвиги); DONE 1469, NOT_STARTED 1364 — метки на месте;
+cp 111.15% → 111.37% (2957/2655 — числитель +6:
+wire-имена). Целевой харнес 2958/2958 (2/2); полный сьёт —
+11970 match при 0 fail; пул
+бинов — 1432 (дельта к b134 нулевая: трейсы суть данные,
+а не тест-функции).
+
+Следующий батч — INTEGRATION-136: слайс 2 «layout-
+visibility + observer» — hideSidebar Q0967 + hideToolbar
+Q0968 + hideBoth Q0969 + _dispatchLayoutUpdate Q0971 +
+canHideSidebar Q0974 + canHideToolbar Q0975 +
+addHasPolyfillObserver Q0963 (7 портов из 14
+оставшихся); далее слайс 3 mouse-actions (addMouseActions
+Q0988 — регион JS :729-929) и слайс 4 hover-geometry
+(Q0991/Q0993/Q0996/Q0997/Q0998/Q0999 — 6 портов; семья
+закроется на 20/20).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

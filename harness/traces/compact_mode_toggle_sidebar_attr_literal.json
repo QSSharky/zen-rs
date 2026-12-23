@@ -1,0 +1,16 @@
+{
+ "scenario": "compact_mode_toggle_sidebar_attr_literal",
+ "port": "compact_mode_toggle_sidebar",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/compact-mode/ZenCompactMode.mjs:602-604 (Q0981 — toggleSidebar: toggleAttribute with the VERBATIM literal 'zen-user-show'). The Rust port zen/compact_mode/sidebar.rs toggle_sidebar (:74). Cell: the toggle carries the VERBATIM literal (the const pins the one source shared with :188/:1021).",
+ "facts": {},
+ "call": {
+  "identity": 77
+ },
+ "expected": {
+  "result": null,
+  "legs": [
+   "toggle_attribute:zen-user-show:77"
+  ]
+ }
+}
