@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_gradient_signature_literal_dark_false",
+ "port": "gradient_signature",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2550-2557 (Q2514). Cell: the isDarkMode slot literal -- the FALSE arm (the true arm rides the T1/T3/T5/T6 cells).",
+ "facts": {},
+ "call": {
+  "theme_json": "{}",
+  "colors_len": 0,
+  "is_dark_mode": false,
+  "native_accent": [
+   5,
+   5,
+   5
+  ]
+ },
+ "expected": {
+  "result": "[{},false,[5,5,5]]",
+  "legs": [
+   "accent_calls:1"
+  ]
+ }
+}

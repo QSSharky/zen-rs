@@ -799,11 +799,17 @@ fn recorded_traces_all_match() {
     // and the adjusted-rect inverse with the -0.2 fudge, the strict
     // angle wrap and the EXPLICIT_* type gates over the DONE anchors.
     // Every scenario MATCHES the pinned observable.
+    // INTEGRATION-151: the workspace-gradient slice 6 x20 oracle legs —
+    // the ZenGradientGenerator.mjs workspace pair (gradientSignature +
+    // getGradientForWorkspace) — the OPAQUE theme serialization over the
+    // lazy accent slot, the per-workspace cache orchestrator with the
+    // save/restore state rollback and the explicit dark-mode decision.
+    // Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        3223,
-        "the recorded slice covers three thousand two hundred twenty-three scenarios"
+        3243,
+        "the recorded slice covers three thousand two hundred forty-three scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -826,7 +832,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 3223; divergence 0; unsupported 0; total 3223"),
+        report.contains("summary: match 3243; divergence 0; unsupported 0; total 3243"),
         "the summary counts: {report}"
     );
     for spec in &specs {

@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_gradient_signature_t3_empty_array",
+ "port": "gradient_signature",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2550-2557 (Q2514). Cell: T3 -- the explicit empty ARRAY is the empty length: the accent path fires.",
+ "facts": {},
+ "call": {
+  "theme_json": "{\"gradientColors\":[]}",
+  "colors_len": 0,
+  "is_dark_mode": true,
+  "native_accent": [
+   7,
+   8,
+   9
+  ]
+ },
+ "expected": {
+  "result": "[{\"gradientColors\":[]},true,[7,8,9]]",
+  "legs": [
+   "accent_calls:1"
+  ]
+ }
+}

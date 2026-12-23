@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_gradient_signature_t2_lazy_null",
+ "port": "gradient_signature",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2550-2557 (Q2514). Cell: T2 -- the NON-empty colors: the accent slot is null and the leg is NOT called (the laziness).",
+ "facts": {},
+ "call": {
+  "theme_json": "{\"gradientColors\":[{\"c\":\"red\"}]}",
+  "colors_len": 1,
+  "is_dark_mode": false,
+  "native_accent": [
+   1,
+   2,
+   3
+  ]
+ },
+ "expected": {
+  "result": "[{\"gradientColors\":[{\"c\":\"red\"}]},false,null]",
+  "legs": [
+   "accent_calls:0"
+  ]
+ }
+}

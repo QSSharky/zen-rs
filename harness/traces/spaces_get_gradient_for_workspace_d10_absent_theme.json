@@ -1,0 +1,55 @@
+{
+ "scenario": "spaces_get_gradient_for_workspace_d10_absent_theme",
+ "port": "get_gradient_for_workspace",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2559-2615 (Q2515). Cell: D10 -- the ABSENT theme: the theme ?? {} collapse -- the empty colors + the '{}' raw_json; the signature accent slot fires (the light native triple); the default-theme path.",
+ "facts": {},
+ "call": {
+  "workspace": {
+   "uuid": "w1",
+   "theme": null
+  },
+  "get_gradient_flag": false,
+  "gen": {
+   "can_be_transparent": false,
+   "layer_intensity": 0.5,
+   "allow_transparency_on_sidebar": false,
+   "platform": "linux",
+   "dark_mode_bias": "0.5",
+   "accent_color_pref": "#ff0000",
+   "is_dark_mode": false,
+   "is_legacy_version": false,
+   "use_system_colors": false
+  },
+  "state_initial": {
+   "current_opacity": 0.5,
+   "current_lightness": 50,
+   "use_algo": "",
+   "native_accent_cache": null,
+   "gradients_cache": {}
+  }
+ },
+ "expected": {
+  "result": {
+   "signature": "[{},false,[255,0,0]]",
+   "gradient": null,
+   "toolbar_gradient": null,
+   "grain": 0,
+   "grain_texture": "grain",
+   "is_dark_mode": false,
+   "is_explicit_mode": false,
+   "primary_color": "rgb(231, 0, 0)",
+   "palette_styles": {
+    "toolbox_textcolor": "rgba(31, 0, 0, 0.9)",
+    "zen_primary_color": "rgb(231, 0, 0)"
+   }
+  },
+  "legs": [
+   "accent_cache:[255, 0, 0]",
+   "cache_write:w1",
+   "restore_opacity:0.5",
+   "restore_lightness:50",
+   "restore_algo:"
+  ]
+ }
+}

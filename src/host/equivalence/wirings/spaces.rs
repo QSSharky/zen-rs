@@ -76,11 +76,13 @@ use crate::zen::spaces::color_conversions::{
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
 use crate::zen::spaces::gradient_generator::{
     add_color_to_custom_list, add_custom_color, browser_background_element,
-    calculate_initial_position, cycle_texture, get_color_from_position, handle_dark_mode_change,
-    on_texture_handler_mouse_down, on_texture_mouse_move, on_texture_mouse_up,
-    on_texture_wrapper_click, on_texture_wrapper_wheel, reset_custom_color_list,
-    should_be_dark_mode, toolbar_background_element, CustomColorListItem, PickerLightnessState,
-    TextureCycleState, TextureMovedState, TexturePointerState, TextureWheelState,
+    calculate_initial_position, cycle_texture, get_color_from_position, get_gradient_for_workspace,
+    gradient_signature, handle_dark_mode_change, on_texture_handler_mouse_down,
+    on_texture_mouse_move, on_texture_mouse_up, on_texture_wrapper_click, on_texture_wrapper_wheel,
+    reset_custom_color_list, should_be_dark_mode, toolbar_background_element, CustomColorListItem,
+    GradientCacheCarrier, GradientCacheEntry, GradientGenFacts, PaletteStyles,
+    PickerLightnessState, TextureCycleState, TextureMovedState, TexturePointerState,
+    TextureWheelState, WorkspaceGradientFacts, WorkspaceThemeFacts,
 };
 use crate::zen::spaces::manager_getters;
 use crate::zen::spaces::media_queries::{is_mica, media_query, MediaQueryList};
@@ -5558,6 +5560,312 @@ pub(in crate::host::equivalence) fn wire_get_color_from_position(spec: &TraceSpe
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, result),
         compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+// ---------------------------------------------------------------------------
+// The SPACES family — GRADIENT-GENERATOR workspace-gradient slice
+// (INTEGRATION-151): the ZenGradientGenerator.mjs workspace-gradient pair
+// — Q2514 gradientSignature + Q2515 getGradientForWorkspace
+// (gradient_generator.rs; JS :2550-2557 / :2559-2615). The pair cohesion:
+// the SIGNATURE feeds the CACHE — the [theme, isDarkMode, accent-or-null]
+// triple (the theme rides as the OPAQUE host serialization — the key
+// order is the host's; the accent leg fires ONLY when colors is empty —
+// the laziness witness rides the leg list) keys the per-workspace
+// gradients-cache entry. The ORCHESTRATOR: the cache-hit check (the
+// signature equality + the JS-truthiness of the stored gradient), the
+// state save/set/restore around the computation (the currentOpacity /
+// #currentLightness / useAlgo triple), the dominant/native-accent
+// fallback, the explicit dark-mode decision, the palette assembly and
+// the cache write. The querySelector-side theme facts ride the call
+// (the uuid + the theme 6-tuple — the raw_json is the host
+// serialization for the signature); the color_to_rgba answers ride the
+// FACTS (the ColorFacts adapter — the hex pref path never consults the
+// seam). The DONE legs fire DIRECTLY; the carrier state rides the
+// manual mapping (NO Deserialize — the CustomColorListItem precedent);
+// the accent-cache observable rides the LEG list (the null-vs-warmed
+// witness — the cache_final observable stays unambiguous). ---
+
+/// The trace-side workspace-theme color entry (the FULL GradientColor
+/// schema — the Q2515 port reads c/is_primary through the dominant
+/// path; the algorithm/lightness fields ride for the get_gradient
+/// domain — the flag=false cells never read them).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TraceWorkspaceColor {
+    c: TraceColorValue,
+    #[serde(default)]
+    is_primary: bool,
+    #[serde(default)]
+    is_custom: bool,
+    #[serde(default)]
+    algorithm: String,
+    #[serde(default)]
+    lightness: f64,
+}
+
+/// The trace-side theme facts (the `theme ?? {}` collapse: an ABSENT
+/// theme == the empty colors + the "{}" raw_json — the probe D10
+/// domain).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TraceWorkspaceTheme {
+    #[serde(default)]
+    gradient_colors: Vec<TraceWorkspaceColor>,
+    opacity: Option<f64>,
+    lightness: Option<f64>,
+    texture: Option<f64>,
+    texture_type: Option<String>,
+    raw_json: String,
+}
+
+/// The trace-side workspace operand (the uuid + the optional theme).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TraceWorkspaceArg {
+    uuid: String,
+    theme: Option<TraceWorkspaceTheme>,
+}
+
+/// The trace-side generator-facts operand (the resolved caller-side
+/// facts — the B083/B085 convention; the color_to_rgba answers ride
+/// the FACTS section — the ColorFacts adapter).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TraceGenFactsArg {
+    is_dark_mode: bool,
+    is_legacy_version: bool,
+    can_be_transparent: bool,
+    layer_intensity: f64,
+    allow_transparency_on_sidebar: bool,
+    platform: String,
+    dark_mode_bias: String,
+    use_system_colors: bool,
+    accent_color_pref: String,
+}
+
+/// The trace-side palette object (the spread of the toolbar text
+/// styles + the zen primary color).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TracePaletteArg {
+    toolbox_textcolor: String,
+    zen_primary_color: String,
+}
+
+/// The trace-side cache-seed entry (the gradients_cache member shape —
+/// the gradient union rides Option<TraceColorValue>: null/None = the
+/// ABSENT gradient, the string = Css, the array = Rgb).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TraceCacheSeed {
+    signature: String,
+    gradient: Option<TraceColorValue>,
+    toolbar_gradient: Option<TraceColorValue>,
+    grain: f64,
+    grain_texture: String,
+    is_dark_mode: bool,
+    is_explicit_mode: bool,
+    primary_color: String,
+    palette_styles: TracePaletteArg,
+}
+
+/// The trace-side carrier state (the GradientCacheCarrier fields —
+/// the cache seeds + the three saved members + the accent cache).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TraceStateInitial {
+    current_opacity: f64,
+    current_lightness: f64,
+    use_algo: String,
+    native_accent_cache: Option<[f64; 3]>,
+    #[serde(default)]
+    gradients_cache: BTreeMap<String, TraceCacheSeed>,
+}
+
+/// The trace-union → port-union mapping (the Css/Rgb discrimination).
+fn map_trace_gradient(v: &Option<TraceColorValue>) -> Option<GradientColorValue> {
+    v.as_ref().map(|u| match u {
+        TraceColorValue::Css(s) => GradientColorValue::Css(s.clone()),
+        TraceColorValue::Rgb(rgb) => GradientColorValue::Rgb(*rgb),
+    })
+}
+
+/// The port-union → trace-JSON mapping (the untagged shape: null /
+/// the Css string / the Rgb array — the json_f64 elements).
+fn gradient_value_json(v: &Option<GradientColorValue>) -> Value {
+    match v {
+        None => Value::Null,
+        Some(GradientColorValue::Css(s)) => Value::String(s.clone()),
+        Some(GradientColorValue::Rgb(rgb)) => json_f64_array(*rgb),
+    }
+}
+
+/// The cache-seed → port-entry mapping (the manual mapping — the
+/// GradientCacheEntry carries no Deserialize).
+fn map_cache_seed(seed: &TraceCacheSeed) -> GradientCacheEntry {
+    GradientCacheEntry {
+        signature: seed.signature.clone(),
+        gradient: map_trace_gradient(&seed.gradient),
+        toolbar_gradient: map_trace_gradient(&seed.toolbar_gradient),
+        grain: seed.grain,
+        grain_texture: seed.grain_texture.clone(),
+        is_dark_mode: seed.is_dark_mode,
+        is_explicit_mode: seed.is_explicit_mode,
+        primary_color: seed.primary_color.clone(),
+        palette_styles: PaletteStyles {
+            toolbox_textcolor: seed.palette_styles.toolbox_textcolor.clone(),
+            zen_primary_color: seed.palette_styles.zen_primary_color.clone(),
+        },
+    }
+}
+
+/// The Q2514 gradient_signature wiring (:2550-2557): the signature
+/// string builder — the theme rides as the OPAQUE host serialization
+/// (the port passes it THROUGH verbatim — the key order is the host's,
+/// probe T6); colors_len carries the `?? []` nullish collapse; the
+/// accent triple rides the call HOST-RESOLVED (the resolver closure
+/// serves it — the laziness witness rides the leg list: the accent
+/// leg fires EXACTLY when colors is empty — probe T1/T2). The result
+/// is the JSON-stringify array (NO separator spaces — the probe
+/// T1-T7 strings are the real V8 output).
+pub(in crate::host::equivalence) fn wire_gradient_signature(spec: &TraceSpec) -> Verdict {
+    let theme_json: String = serde_json::from_value(spec.call["theme_json"].clone())
+        .expect("the gradient_signature traces carry the theme_json operand");
+    let colors_len: usize = serde_json::from_value(spec.call["colors_len"].clone())
+        .expect("the gradient_signature traces carry the colors_len operand");
+    let is_dark_mode: bool = serde_json::from_value(spec.call["is_dark_mode"].clone())
+        .expect("the gradient_signature traces carry the is_dark_mode operand");
+    let native_accent: [f64; 3] = serde_json::from_value(spec.call["native_accent"].clone())
+        .expect("the gradient_signature traces carry the native_accent operand");
+    let accent_calls = std::cell::Cell::new(0usize);
+    let resolver = || {
+        accent_calls.set(accent_calls.get() + 1);
+        native_accent
+    };
+    let result = gradient_signature(&theme_json, colors_len, is_dark_mode, &resolver);
+    let legs = vec![format!("accent_calls:{}", accent_calls.get())];
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
+    ]))
+}
+
+/// The Q2515 get_gradient_for_workspace wiring (:2559-2615): the
+/// per-workspace gradient cache orchestrator — the workspace facts
+/// (uuid + theme 6-tuple), the get_gradient flag, the generator facts
+/// and the carrier state all ride the call (the manual mapping — the
+/// CustomColorListItem precedent); the color_to_rgba answers ride the
+/// FACTS (the ColorFacts adapter — the hex pref path never consults
+/// the seam). The observables: the cache-entry JSON (the gradient
+/// union untagged — null / the Css string / the Rgb array) + the LEG
+/// list: the accent-cache state (the null-vs-warmed witness), the
+/// cache path (cache_hit:{uuid} — the early return; cache_write:{uuid}
+/// — the entry write) and the restore triple (the write path — the
+/// post-call carrier values pin the rollback). The flag=true RECOMPUTE
+/// cells stay deferred to the get_gradient batch (Q2476 — the pipeline
+/// values are not representable until that port is traced); the
+/// flag=true HIT cell rides the truthy-gradient seed.
+pub(in crate::host::equivalence) fn wire_get_gradient_for_workspace(spec: &TraceSpec) -> Verdict {
+    let ws: TraceWorkspaceArg = serde_json::from_value(spec.call["workspace"].clone())
+        .expect("the get_gradient_for_workspace traces carry the workspace operand");
+    let get_gradient_flag: bool = serde_json::from_value(spec.call["get_gradient_flag"].clone())
+        .expect("the get_gradient_for_workspace traces carry the get_gradient_flag operand");
+    let gen_arg: TraceGenFactsArg = serde_json::from_value(spec.call["gen"].clone())
+        .expect("the get_gradient_for_workspace traces carry the gen operand");
+    let state_arg: TraceStateInitial = serde_json::from_value(spec.call["state_initial"].clone())
+        .expect("the get_gradient_for_workspace traces carry the state_initial operand");
+    let facts = color_facts_from_spec(spec);
+    let colors: Vec<GradientColor> = ws.theme.as_ref().map_or_else(Vec::new, |t| {
+        t.gradient_colors
+            .iter()
+            .map(|c| GradientColor {
+                c: match &c.c {
+                    TraceColorValue::Css(s) => GradientColorValue::Css(s.clone()),
+                    TraceColorValue::Rgb(rgb) => GradientColorValue::Rgb(*rgb),
+                },
+                is_primary: c.is_primary,
+                is_custom: c.is_custom,
+                algorithm: c.algorithm.clone(),
+                lightness: c.lightness,
+            })
+            .collect()
+    });
+    let seam = facts.color_to_rgba_seam();
+    let gen = GradientGenFacts {
+        is_dark_mode: gen_arg.is_dark_mode,
+        is_legacy_version: gen_arg.is_legacy_version,
+        can_be_transparent: gen_arg.can_be_transparent,
+        layer_intensity: gen_arg.layer_intensity,
+        allow_transparency_on_sidebar: gen_arg.allow_transparency_on_sidebar,
+        platform: &gen_arg.platform,
+        dark_mode_bias: &gen_arg.dark_mode_bias,
+        use_system_colors: gen_arg.use_system_colors,
+        accent_color_pref: &gen_arg.accent_color_pref,
+        color_to_rgba: &seam,
+    };
+    let mut state = GradientCacheCarrier {
+        gradients_cache: state_arg
+            .gradients_cache
+            .iter()
+            .map(|(k, seed)| (k.clone(), map_cache_seed(seed)))
+            .collect(),
+        current_opacity: state_arg.current_opacity,
+        current_lightness: state_arg.current_lightness,
+        use_algo: state_arg.use_algo.clone(),
+        native_accent_cache: state_arg.native_accent_cache,
+    };
+    let theme_facts = ws.theme.as_ref().map(|t| WorkspaceThemeFacts {
+        gradient_colors: &colors,
+        opacity: t.opacity,
+        lightness: t.lightness,
+        texture: t.texture,
+        texture_type: t.texture_type.as_deref(),
+        raw_json: &t.raw_json,
+    });
+    let ws_facts = WorkspaceGradientFacts {
+        uuid: &ws.uuid,
+        theme: theme_facts.as_ref(),
+    };
+    let entry = get_gradient_for_workspace(&ws_facts, get_gradient_flag, &gen, &mut state);
+    // The leg list: the accent-cache state FIRST (the signature/dominant
+    // legs fire before the cache decision), then the cache path, then
+    // the restore triple (the write path only — the hit path returns
+    // BEFORE the save/set/restore).
+    let mut legs = Vec::new();
+    legs.push(match state.native_accent_cache {
+        None => String::from("accent_cache:null"),
+        Some([r, g, b]) => format!("accent_cache:[{r}, {g}, {b}]"),
+    });
+    let hit = match state_arg.gradients_cache.get(&ws.uuid) {
+        None => false,
+        Some(seed) => state.gradients_cache.get(&ws.uuid) == Some(&map_cache_seed(seed)),
+    };
+    if hit {
+        legs.push(format!("cache_hit:{}", ws.uuid));
+    } else {
+        legs.push(format!("cache_write:{}", ws.uuid));
+        legs.push(format!("restore_opacity:{}", state.current_opacity));
+        legs.push(format!("restore_lightness:{}", state.current_lightness));
+        legs.push(format!("restore_algo:{}", state.use_algo));
+    }
+    let result = serde_json::json!({
+        "signature": entry.signature,
+        "gradient": gradient_value_json(&entry.gradient),
+        "toolbar_gradient": gradient_value_json(&entry.toolbar_gradient),
+        "grain": json_f64(entry.grain),
+        "grain_texture": entry.grain_texture,
+        "is_dark_mode": entry.is_dark_mode,
+        "is_explicit_mode": entry.is_explicit_mode,
+        "primary_color": entry.primary_color,
+        "palette_styles": {
+            "toolbox_textcolor": entry.palette_styles.toolbox_textcolor,
+            "zen_primary_color": entry.palette_styles.zen_primary_color,
+        },
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, result),
+        compare_legs(spec.expected.legs.as_ref(), &legs),
     ]))
 }
 

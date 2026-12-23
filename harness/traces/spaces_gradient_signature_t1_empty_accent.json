@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_gradient_signature_t1_empty_accent",
+ "port": "gradient_signature",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2550-2557 (Q2514). Cell: T1 -- the empty colors fire the accent leg ONCE; the array rides the js_number_to_string lexemes.",
+ "facts": {},
+ "call": {
+  "theme_json": "{}",
+  "colors_len": 0,
+  "is_dark_mode": true,
+  "native_accent": [
+   10,
+   20,
+   30
+  ]
+ },
+ "expected": {
+  "result": "[{},true,[10,20,30]]",
+  "legs": [
+   "accent_calls:1"
+  ]
+ }
+}

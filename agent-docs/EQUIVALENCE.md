@@ -7516,6 +7516,117 @@ geometry ЗАКРЫТ (2/2 witness-бина, 18
 остаются 3 witness-бина (accent 1,
 workspace-gradient 2); дальше —
 слайс 6 workspace-gradient.
+## Срез 124 (INTEGRATION-151): ZenGradientGenerator.mjs,
+слайс 6 «workspace-gradient» (ДВА порта —
+gradientSignature (Q2514),
+getGradientForWorkspace (Q2515) — ОДИН
+файл: gradient_generator.rs; JS :2550-2557 /
+:2559-2615). В семье 88 DONE-строк
+(ядро цветовое заведено ранее);
+workspace-gradient — 2 из 18 witness-бинов
+(20 тестов: 8 + 12).
+
+Форма ног слайса: ПАРА «подпись → кэш».
+Q2514: JSON.stringify-массив из тройки
+[theme, isDarkMode, accent-or-null] БЕЗ
+пробелов-разделителей (строки T1-T7 —
+REAL V8 output); theme — НЕПРОЗРАЧНАЯ
+host-сериализация (порядок ключей
+host-ов — пин T6; порт передаёт
+theme_json ПРЯМО); accent-нога срабатывает
+ТОЛЬКО при colors_len == 0 (ленивость —
+пины T1/T2: счётчик вызовов в legs);
+accent-тройка — через js_number_to_string
+(пины T5: floats). Q2515 — оркестратор
+per-workspace кэша градиентов:
+signature-check (:2562-2569: совпадение
+подписи + JS-truthiness градиента в
+кэше), save/set/restore тройки состояния
+(currentOpacity / #currentLightness /
+useAlgo — :2570-2576 / :2611-2613),
+dominant/native-accent fallback
+(:2583-2587), explicit dark-mode ветка
+(!isDefaultTheme && !isLegacyVersion —
+:2588-2594), palette-сборка (:2596-2599),
+cache-write (:2600-2610).
+
+QUIRK (записан, НЕ починен): D13 — JS
+identity (кэш отдаёт ТОТ ЖЕ объект при
+повторе) vs Rust value-clone; :2595 —
+DONE-нога get_accent_color_for_ui живёт
+в домене [u8; 3]: fractional dominant-
+тройки округляются js_round на входе
+ноги, оригинал передаёт floats AS-IS в
+rgb()-template (расхождение зафиксировано
+probe-пином integer-пути).
+
+Ячейки слайса — flag=false + seeded-hit:
+pipeline-пересчёт (Q2476 get_gradient)
+ОТЛОЖЕН до gradient-батча (значения
+пайплайна непредставимы в формате трасс,
+пока порт не трассирован); структурные
+пины witness-бинов (кэш / save-restore /
+ветки / palette) flag-независимы и
+зеркалятся полностью; D2/D12 — seeded
+hits (truthy / None gradient в кэше).
+DONE-ноги бьют ПРЯМО (швы-ног НЕТ):
+signature, native-accent (hex-ветка),
+primary/dominant, should_be_dark,
+accent-for-UI, toolbar-text-styles.
+
+HOST-SIDE (no port trace) — резолв
+workspace-theme (querySelector +
+host-сериализация → raw_json + facts
+шестёрка); host-resolved gen-facts
+(pref-риды, AppConstants.platform,
+layer_intensity, dark_mode_bias).
+ДИВЕРГЕНЦИЙ СЛАЙСА НЕТ — обе ноги
+портированы VERBATIM (квирки D13 и :2595
+записаны выше, НЕ починены).
+
+Двойной пин: python-реплика (24/24
+witness-пина — реплика сверена с
+witness-граундом: строки T1-T7, ленивость
+accent-ноги, D-структура оркестратора,
+hex-пробы B087, два домена округления,
+title-blend) × НЕЗАВИСИМЫЙ пин по
+witness-таблице проб — 20 ячеек;
+лексема результата — INTEGER (зеркало
+json_f64: f64 целое → INTEGER-лексема;
+дробные — float-лексема); legs-observable:
+accent_calls (Q2514) и accent_cache +
+cache_hit/cache_write + restore-триплет
+(Q2515 — откат состояния ПИНЯТ legs).
+
+Числа батча: трейсы 3223 → 3243 (+20);
+аудит-очередь md5 c139694c → ff40b4a2;
+очередь +5 имён чистым приростом (ДВА
+wire-имени + три wire-хелпера:
+map_trace_gradient, map_cache_seed,
+gradient_value_json; numstat 194/189 —
+сдвиги нумерации строк: правки use-блоков
+легли в верх файлов); метки очереди не
+сдвинуты: DONE 1469 / NOT_STARTED 1364;
+run_spec 1248 → 1250 (ДВА dispatch-арма);
+Inventory Rust 3037 → 3042 (уникальный
+прирост +5; имена ВСЕ новые); реестр
+947 → 949 named-арм (wire_ grep
+800 → 802); cp — 114.39% → 114.58%
+(3042/2655). Целевой харнес —
+3243/3243 (2/2 харнес-теста). Прогон
+полный — 11970 match / 0 fail; дельта
+пула бинов (1431 Running / 1435 result-
+строк) к b150 НУЛЕВАЯ — 20 новых файлов
+суть СЦЕНАРИИ: данные, а НЕ новые тест-
+функции.
+
+Слайс подведён — ДВА порта в ячейках;
+workspace-gradient ЗАКРЫТ (2/2 witness-
+бина, 20 тестов). Семья ПРОДОЛЖАЕТ: на
+диске остаётся 1 witness-бин (accent —
+get_accent_color_for_ui, 6 тестов);
+дальше — слайс 7 accent (финал семьи
+18/18).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -9695,6 +9806,26 @@ workspace-gradient 2); дальше —
 | spaces_get_color_from_position_no_wrap_at_180 | get_color_from_position | hand-fixture | match |
 | spaces_get_color_from_position_rect_left_top_unread | get_color_from_position | hand-fixture | match |
 | spaces_get_color_from_position_white_boundary | get_color_from_position | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d10_absent_theme | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d12_hit_false_flag | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d14_palette_dark | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d1_explicit_full_run | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d2_hit_truthy_flag | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d3_signature_diff_recompute | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d4_false_arm_none | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d5_should_be_dark_leg | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d6_default_theme_dark | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d7_legacy_skip | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d8_save_restore | get_gradient_for_workspace | hand-fixture | match |
+| spaces_get_gradient_for_workspace_d9_grain_textured | get_gradient_for_workspace | hand-fixture | match |
+| spaces_gradient_signature_literal_dark_false | gradient_signature | hand-fixture | match |
+| spaces_gradient_signature_t1_empty_accent | gradient_signature | hand-fixture | match |
+| spaces_gradient_signature_t2_lazy_null | gradient_signature | hand-fixture | match |
+| spaces_gradient_signature_t3_empty_array | gradient_signature | hand-fixture | match |
+| spaces_gradient_signature_t4_null_colors | gradient_signature | hand-fixture | match |
+| spaces_gradient_signature_t5_float_accent | gradient_signature | hand-fixture | match |
+| spaces_gradient_signature_t6_key_order_opaque | gradient_signature | hand-fixture | match |
+| spaces_gradient_signature_t7_nested_theme | gradient_signature | hand-fixture | match |
 | spaces_handle_dark_mode_change_two_leg_order | handle_dark_mode_change | hand-fixture | match |
 | spaces_handle_panel_close_defaults | handle_panel_close | oracle | match |
 | spaces_handle_panel_close_empty_field | handle_panel_close | oracle | match |
@@ -10742,4 +10873,4 @@ workspace-gradient 2); дальше —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 3223; divergence 0; unsupported 0; total 3223
+summary: match 3243; divergence 0; unsupported 0; total 3243

@@ -1,0 +1,23 @@
+{
+ "scenario": "spaces_gradient_signature_t7_nested_theme",
+ "port": "gradient_signature",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2550-2557 (Q2514). Cell: T7 -- the nested theme object rides opaquely; the non-empty length keeps the leg silent.",
+ "facts": {},
+ "call": {
+  "theme_json": "{\"gradientColors\":[{\"c\":[1,2,3],\"isPrimary\":true}]}",
+  "colors_len": 1,
+  "is_dark_mode": false,
+  "native_accent": [
+   0,
+   0,
+   0
+  ]
+ },
+ "expected": {
+  "result": "[{\"gradientColors\":[{\"c\":[1,2,3],\"isPrimary\":true}]},false,null]",
+  "legs": [
+   "accent_calls:0"
+  ]
+ }
+}

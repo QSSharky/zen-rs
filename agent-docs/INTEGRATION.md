@@ -10231,6 +10231,90 @@ getGradientForWorkspace Q2515 — ДВА
 witness-бина, 20 тестов: 8 + 12).
 Альтернатива — accent-бин (6 тестов).
 Слайс 6 — по скаут-плану батча.
+(батч INTEGRATION-151; слайс 6
+«workspace-gradient» — ZenGradientGenerator;
+дата 2026-12-23):
+ДВА порта (gradientSignature Q2514 +
+getGradientForWorkspace Q2515 — ОДИН файл
+gradient_generator.rs; JS :2550-2557 /
+:2559-2615; всего 20 ячеек трасс).
+В семье 88 DONE-строк (ядро цветовое
+заведено ранее); workspace-gradient —
+2 из 18 witness-бинов (20 тестов: 8 + 12).
+
+Форма ног слайса 6: ПАРА «подпись →
+кэш» — Q2514 строит JSON.stringify-массив
+[theme, isDarkMode, accent-or-null] БЕЗ
+пробелов-разделителей; theme — НЕПРОЗРАЧНАЯ
+host-сериализация (порядок ключей host-ов,
+пин T6); accent-нога fires ТОЛЬКО при
+empty colors (ленивость — пины T1/T2,
+счётчик вызовов в legs). Q2515 —
+оркестратор per-workspace кэша:
+signature-check (:2562-2569), save/set/
+restore тройки состояния (:2570-2576 /
+:2611-2613), dominant/native-accent
+fallback (:2583-2587), explicit dark-mode
+ветка (:2588-2594), palette (:2596-2599),
+cache-write (:2600-2610). QUIRK D13
+(JS identity vs Rust value-clone) и
+:2595 ([u8; 3]-домен акцент-ноги с
+js_round) — ЗАПИСАНЫ, НЕ ПОЧИНЕНЫ.
+
+Ячейки — flag=false + seeded-hit
+(pipeline-пересчёт Q2476 ОТЛОЖЕН до
+gradient-батча; структурные пины
+flag-независимы; D2/D12 — seeded hits).
+HOST-SIDE: резолв theme (querySelector +
+host-сериализация), gen-facts (pref-риды,
+platform, bias, layer_intensity).
+ДИВЕРГЕНЦИЙ — НЕТ.
+
+Wire — wirings/spaces.rs ТОТ ЖЕ
+(family-append, SPACES-семья); ДВА
+wire-имени + три хелпера (map_trace_
+gradient, map_cache_seed, gradient_value_
+json); хелперы сравнения ВСЕ домашние
+(json_f64 / compare_result / compare_legs /
+merge_details, verdict); trace-структуры
+(Workspace/Theme/Color/GenFacts/CacheSeed/
+StateInitial/Palette — ручной маппинг,
+прецедент CustomColorListItem); очередь
++5 имён (md5 c139694c → ff40b4a2;
+numstat 194/189); хвост run_spec
+1248 → 1250 (ДВА dispatch-арма);
+Inventory Rust=3037 → 3042 (уникальный
+прирост +5, имена ВСЕ новые); реестр
+947 → 949 named-арм; метки очереди —
+НА МЕСТЕ — DONE 1469 / NOT_STARTED 1364;
+cp — 114.39% → 114.58% (3042/2655).
+Целевой харнес — 3243/3243 (2/2 харнес-
+теста). Полный прогон: 11970 match /
+0 fail; дельта пула бинов (1431 Running
+/ 1435 result) к b150 НУЛЕВАЯ — все 20
+новых файлов суть СЦЕНАРИИ (данные, а
+не тест-функции); свидетелей — ДВА
+портовых бина (20 тестов: 8 + 12);
+двойной пин — python-реплика (JS-
+семантика: подпись V8-лексикой,
+ленивость акцент-ноги, структура
+оркестратора, hex-пробы, два домена
+округления — против НЕЗАВИСИМОЙ таблицы
+witness-проб) — 20/20, пины 24/24.
+Итог: ДВА порта в ячейках;
+workspace-gradient ЗАКРЫТ (2/2 witness-
+бина, 20 тестов); семья
+ZenGradientGenerator ПРОДОЛЖАЕТСЯ — на
+диске остаётся 1 witness-бин (accent —
+get_accent_color_for_ui, 6 тестов);
+дальше — слайс 7 (финал семьи 18/18).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-152:
+семья ZenGradientGenerator — слайс 7
+«accent» (ОДИН порт: getAccentColorForUi —
+ОДИН witness-бин, 6 тестов; финал семьи:
+18/18 witness-бинов).
+Слайс 7 — единственный остаток.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

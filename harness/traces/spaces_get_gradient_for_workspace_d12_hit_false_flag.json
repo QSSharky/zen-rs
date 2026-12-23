@@ -1,0 +1,86 @@
+{
+ "scenario": "spaces_get_gradient_for_workspace_d12_hit_false_flag",
+ "port": "get_gradient_for_workspace",
+ "source": "hand-fixture",
+ "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:2559-2615 (Q2515). Cell: D12 -- the flag=false HIT with the stored None gradient: !(false && ...) is TRUE -- the cached None rides through (the D2 truthy twin).",
+ "facts": {},
+ "call": {
+  "workspace": {
+   "uuid": "w1",
+   "theme": {
+    "gradient_colors": [
+     {
+      "c": [
+       100,
+       100,
+       100
+      ],
+      "is_primary": true,
+      "is_custom": false,
+      "algorithm": "",
+      "lightness": 50
+     }
+    ],
+    "opacity": null,
+    "lightness": null,
+    "texture": null,
+    "texture_type": null,
+    "raw_json": "{}"
+   }
+  },
+  "get_gradient_flag": false,
+  "gen": {
+   "can_be_transparent": false,
+   "layer_intensity": 0.5,
+   "allow_transparency_on_sidebar": false,
+   "platform": "linux",
+   "dark_mode_bias": "0.5",
+   "accent_color_pref": "#ff0000",
+   "is_dark_mode": false,
+   "is_legacy_version": false,
+   "use_system_colors": true
+  },
+  "state_initial": {
+   "current_opacity": 0.5,
+   "current_lightness": 50,
+   "use_algo": "",
+   "native_accent_cache": null,
+   "gradients_cache": {
+    "w1": {
+     "signature": "[{},false,null]",
+     "gradient": null,
+     "toolbar_gradient": null,
+     "grain": 0,
+     "grain_texture": "grain",
+     "is_dark_mode": false,
+     "is_explicit_mode": true,
+     "primary_color": "rgb(100, 100, 100)",
+     "palette_styles": {
+      "toolbox_textcolor": "rgba(12, 12, 12, 0.9)",
+      "zen_primary_color": "rgb(100, 100, 100)"
+     }
+    }
+   }
+  }
+ },
+ "expected": {
+  "result": {
+   "signature": "[{},false,null]",
+   "gradient": null,
+   "toolbar_gradient": null,
+   "grain": 0,
+   "grain_texture": "grain",
+   "is_dark_mode": false,
+   "is_explicit_mode": true,
+   "primary_color": "rgb(100, 100, 100)",
+   "palette_styles": {
+    "toolbox_textcolor": "rgba(12, 12, 12, 0.9)",
+    "zen_primary_color": "rgb(100, 100, 100)"
+   }
+  },
+  "legs": [
+   "accent_cache:null",
+   "cache_hit:w1"
+  ]
+ }
+}
