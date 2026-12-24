@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_calculate_fuzzy_score_simple_fuzzy",
+    "port": "urlbar_calculate_fuzzy_score",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350 (Q3090 -- calculateFuzzyScore). Rust port src/zen/urlbar/urlbar_providers.rs calculate_fuzzy_score (:195). Cell: urlbar_calculate_fuzzy_score_simple_fuzzy -- the simple fuzzy (all query chars match): 10 + (10+20) + (10+40) = 90 (the CUMULATIVE consecutive bonus). Witness: behavioral_simple_fuzzy.",
+    "facts": {},
+    "call": {
+        "target": "xabc",
+        "query": "abc"
+    },
+    "expected": {
+        "result": 90,
+        "legs": []
+    }
+}

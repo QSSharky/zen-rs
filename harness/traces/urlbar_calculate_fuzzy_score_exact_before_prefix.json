@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_calculate_fuzzy_score_exact_before_prefix",
+    "port": "urlbar_calculate_fuzzy_score",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350 (Q3090 -- calculateFuzzyScore). Rust port src/zen/urlbar/urlbar_providers.rs calculate_fuzzy_score (:195). Cell: urlbar_calculate_fuzzy_score_exact_before_prefix -- the exact-vs-prefix ORDERING: the exact leg runs FIRST -> 1000000 (NOT 100004). Witness: behavioral_exact_before_prefix.",
+    "facts": {},
+    "call": {
+        "target": "fire",
+        "query": "fire"
+    },
+    "expected": {
+        "result": 1000000,
+        "legs": []
+    }
+}

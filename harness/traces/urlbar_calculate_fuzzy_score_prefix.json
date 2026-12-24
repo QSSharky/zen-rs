@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_calculate_fuzzy_score_prefix",
+    "port": "urlbar_calculate_fuzzy_score",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350 (Q3090 -- calculateFuzzyScore). Rust port src/zen/urlbar/urlbar_providers.rs calculate_fuzzy_score (:195). Cell: urlbar_calculate_fuzzy_score_prefix -- the PREFIX leg: PREFIX_MATCH_SCORE + queryLen = 100004. Witness: behavioral_prefix.",
+    "facts": {},
+    "call": {
+        "target": "firefox",
+        "query": "fire"
+    },
+    "expected": {
+        "result": 100004,
+        "legs": []
+    }
+}

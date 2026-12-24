@@ -1,0 +1,18 @@
+{
+    "scenario": "urlbar_get_deprioritize_index_missing_one",
+    "port": "urlbar_get_deprioritize_index",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:94-105 (Q3108 -- getDeprioritizeIndex). Rust port src/zen/urlbar/results_learner.rs get_deprioritize_index (:96). Cell: urlbar_get_deprioritize_index_missing_one -- a MISSING key compares `undefined < 0` -- false -> 1. Witness: edge_missing_and_zero.",
+    "facts": {},
+    "call": {
+        "command_id": "missing",
+        "db": {
+            "zero": 0,
+            "cmd": -2
+        }
+    },
+    "expected": {
+        "result": 1,
+        "legs": []
+    }
+}

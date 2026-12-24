@@ -1,0 +1,17 @@
+{
+    "scenario": "urlbar_format_value_sync_verbatim_id",
+    "port": "urlbar_format_value_sync",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBGlobalActions.sys.mjs:347-349 (Q3099 -- formatValueSync). Rust port src/zen/urlbar/urlbar_providers.rs format_value_sync (:319). Cell: urlbar_format_value_sync_verbatim_id -- the seam receives the l10n id VERBATIM EXACTLY ONCE; the result rides. Witness: unit_seam_receives_id_verbatim.",
+    "facts": {},
+    "call": {
+        "l10n_id": "zen-action-focus-on",
+        "l10n_answer": "X"
+    },
+    "expected": {
+        "result": "X",
+        "legs": [
+            "l10n-format:zen-action-focus-on"
+        ]
+    }
+}

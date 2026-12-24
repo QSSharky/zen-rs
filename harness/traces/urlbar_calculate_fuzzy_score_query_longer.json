@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_calculate_fuzzy_score_query_longer",
+    "port": "urlbar_calculate_fuzzy_score",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350 (Q3090 -- calculateFuzzyScore). Rust port src/zen/urlbar/urlbar_providers.rs calculate_fuzzy_score (:195). Cell: urlbar_calculate_fuzzy_score_query_longer -- the length gate: queryLen > targetLen -> 0. Witness: behavioral_query_longer.",
+    "facts": {},
+    "call": {
+        "target": "ab",
+        "query": "abc"
+    },
+    "expected": {
+        "result": 0,
+        "legs": []
+    }
+}

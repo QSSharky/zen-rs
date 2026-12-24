@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_calculate_fuzzy_score_empty_query",
+    "port": "urlbar_calculate_fuzzy_score",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350 (Q3090 -- calculateFuzzyScore). Rust port src/zen/urlbar/urlbar_providers.rs calculate_fuzzy_score (:195). Cell: urlbar_calculate_fuzzy_score_empty_query -- the empty query leg (the falsy gate -- the DEAD :304-306 branch RECORDED). Witness: behavioral_empty_query.",
+    "facts": {},
+    "call": {
+        "target": "abc",
+        "query": ""
+    },
+    "expected": {
+        "result": 0,
+        "legs": []
+    }
+}

@@ -1,0 +1,33 @@
+{
+    "scenario": "urlbar_register_zen_urlbar_providers_all_present",
+    "port": "urlbar_register_zen_urlbar_providers",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBProvider.sys.mjs:15-24 (Q3102 -- registerZenUrlbarProviders). Rust port src/zen/urlbar/urlbar_providers.rs register_zen_urlbar_providers (:46). Cell: urlbar_register_zen_urlbar_providers_all_present -- every entry present -> ZERO new, ZERO register -- the guard alone runs per entry. Witness: unit_all_present_zero_registrations.",
+    "facts": {},
+    "call": {
+        "instance_answer": 91,
+        "entries": [
+            [
+                "A",
+                1
+            ],
+            [
+                "B",
+                2
+            ]
+        ],
+        "existing": [
+            "A",
+            "B"
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get-instance-for-sap:urlbar",
+            "lazy-materialized",
+            "get-provider:A",
+            "get-provider:B"
+        ]
+    }
+}

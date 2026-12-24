@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_can_copy_url_prefix_not_word",
+    "port": "urlbar_can_copy_url",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenSiteDataPanel.sys.mjs:430-436 (Q3064 -- canCopyUrl). Rust port src/zen/urlbar/site_data_panel.rs can_copy_url (:25). Cell: urlbar_can_copy_url_prefix_not_word -- the QUIRK: startsWith is PREFIX-not-word -- \"httpsfoo\" STARTS WITH \"http\" -> true (no word boundary). Witness: behavioral_prefix_not_word.",
+    "facts": {},
+    "call": {
+        "uri_exists": true,
+        "scheme": "httpsfoo"
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

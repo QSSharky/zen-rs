@@ -1,0 +1,17 @@
+{
+    "scenario": "urlbar_format_value_sync_empty_answer",
+    "port": "urlbar_format_value_sync",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBGlobalActions.sys.mjs:347-349 (Q3099 -- formatValueSync). Rust port src/zen/urlbar/urlbar_providers.rs format_value_sync (:319). Cell: urlbar_format_value_sync_empty_answer -- an EMPTY seam result rides verbatim (no falsy leg -- the one-hop is a pure pass-through). Witness: unit_empty_result_passes.",
+    "facts": {},
+    "call": {
+        "l10n_id": "k",
+        "l10n_answer": ""
+    },
+    "expected": {
+        "result": "",
+        "legs": [
+            "l10n-format:k"
+        ]
+    }
+}

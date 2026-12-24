@@ -1,0 +1,14 @@
+{
+    "scenario": "urlbar_database_unicode_state",
+    "port": "urlbar_database",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:51-53 (Q3104 -- database). Rust port src/zen/urlbar/results_learner.rs database (:46). Cell: urlbar_database_unicode_state -- surrounding whitespace, unicode and inner quotes survive -- NO trim, NO transform. Witness: edge_no_trim_no_transform.",
+    "facts": {},
+    "call": {
+        "state": "  {\"\u043a\u043b\u044e\u0447\": \"\u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435 \u00fcnicode\"}  "
+    },
+    "expected": {
+        "result": "  {\"\u043a\u043b\u044e\u0447\": \"\u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435 \u00fcnicode\"}  ",
+        "legs": []
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "scenario": "urlbar_update_copy_url_button_eligible",
+    "port": "urlbar_update_copy_url_button",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenSiteDataPanel.sys.mjs:176-183 (Q3051 -- updateCopyUrlButton). Rust port src/zen/urlbar/site_data_panel.rs update_copy_url_button (:62). Cell: urlbar_update_copy_url_button_eligible -- the eligible location: remove_disabled (the :181 leg). Witness: behavioral_eligible.",
+    "facts": {},
+    "call": {
+        "uri_exists": true,
+        "scheme": "https://x"
+    },
+    "expected": {
+        "result": {
+            "set_disabled": false,
+            "remove_disabled": true
+        },
+        "legs": []
+    }
+}

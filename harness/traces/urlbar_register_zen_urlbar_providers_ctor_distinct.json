@@ -1,0 +1,34 @@
+{
+    "scenario": "urlbar_register_zen_urlbar_providers_ctor_distinct",
+    "port": "urlbar_register_zen_urlbar_providers",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBProvider.sys.mjs:15-24 (Q3102 -- registerZenUrlbarProviders). Rust port src/zen/urlbar/urlbar_providers.rs register_zen_urlbar_providers (:46). Cell: urlbar_register_zen_urlbar_providers_ctor_distinct -- the parallel arrays stay ALIGNED -- the guard asks for the NAME, the instantiation uses the CTOR (the handles DISTINCT numbers). Witness: unit_aligned_pairs_ctor_distinct_from_name.",
+    "facts": {},
+    "call": {
+        "instance_answer": 91,
+        "entries": [
+            [
+                "Alpha",
+                11
+            ],
+            [
+                "Beta",
+                22
+            ]
+        ],
+        "existing": []
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get-instance-for-sap:urlbar",
+            "lazy-materialized",
+            "get-provider:Alpha",
+            "new:11",
+            "register-provider:11",
+            "get-provider:Beta",
+            "new:22",
+            "register-provider:22"
+        ]
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_calculate_fuzzy_score_index0_quirk",
+    "port": "urlbar_calculate_fuzzy_score",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350 (Q3090 -- calculateFuzzyScore). Rust port src/zen/urlbar/urlbar_providers.rs calculate_fuzzy_score (:195). Cell: urlbar_calculate_fuzzy_score_index0_quirk -- the QUIRK: the INDEX-0 consecutive collision -- the first char match gets the +20 bonus although no match precedes it: 45 + 9 = 54 (NOT 34). Witness: behavioral_index0_consecutive_quirk.",
+    "facts": {},
+    "call": {
+        "target": "abc",
+        "query": "ac"
+    },
+    "expected": {
+        "result": 54,
+        "legs": []
+    }
+}

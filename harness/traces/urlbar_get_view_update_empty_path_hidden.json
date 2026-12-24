@@ -1,0 +1,65 @@
+{
+    "scenario": "urlbar_get_view_update_empty_path_hidden",
+    "port": "urlbar_get_view_update",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBSidebarProvider.sys.mjs:166-184 (Q3117 -- getViewUpdate). Rust port src/zen/urlbar/urlbar_providers.rs get_view_update (:452). Cell: urlbar_get_view_update_empty_path_hidden -- the QUIRK -- the EMPTY path -> hidden = !\"\" = true (the B236 truthiness family); the textContent still rides (empty). Witness: edge_path_empty_hidden.",
+    "facts": {},
+    "call": {
+        "icon": "ICO",
+        "title_l10n": "T",
+        "path": "",
+        "user_icon": "UI",
+        "l10n_answer": "T"
+    },
+    "expected": {
+        "result": {
+            "icon": {
+                "text_content": null,
+                "attributes": [
+                    [
+                        "src",
+                        "ICO"
+                    ]
+                ]
+            },
+            "title_strong": {
+                "text_content": "T",
+                "attributes": [
+                    [
+                        "dir",
+                        "ltr"
+                    ]
+                ]
+            },
+            "path": {
+                "text_content": "",
+                "attributes": [
+                    [
+                        "dir",
+                        "ltr"
+                    ],
+                    [
+                        "hidden",
+                        true
+                    ]
+                ]
+            },
+            "user_icon": {
+                "text_content": null,
+                "attributes": [
+                    [
+                        "src",
+                        "UI"
+                    ],
+                    [
+                        "hidden",
+                        false
+                    ]
+                ]
+            }
+        },
+        "legs": [
+            "l10n-format:T"
+        ]
+    }
+}

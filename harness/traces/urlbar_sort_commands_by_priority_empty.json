@@ -1,0 +1,17 @@
+{
+    "scenario": "urlbar_sort_commands_by_priority_empty",
+    "port": "urlbar_sort_commands_by_priority",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:112-117 (Q3109 -- sortCommandsByPriority). Rust port src/zen/urlbar/results_learner.rs sort_commands_by_priority (:135). Cell: urlbar_sort_commands_by_priority_empty -- the empty list stays empty. Witness: unit_empty_and_single.",
+    "facts": {},
+    "call": {
+        "commands": [],
+        "db": {
+            "a": 1
+        }
+    },
+    "expected": {
+        "result": [],
+        "legs": []
+    }
+}

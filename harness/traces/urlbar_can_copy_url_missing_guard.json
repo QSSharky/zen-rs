@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_can_copy_url_missing_guard",
+    "port": "urlbar_can_copy_url",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenSiteDataPanel.sys.mjs:430-436 (Q3064 -- canCopyUrl). Rust port src/zen/urlbar/site_data_panel.rs can_copy_url (:25). Cell: urlbar_can_copy_url_missing_guard -- the missing uri: the guard answers false WITHOUT reading the scheme (a dummy http scheme would still answer false). Witness: edge_guard_no_scheme_read.",
+    "facts": {},
+    "call": {
+        "uri_exists": false,
+        "scheme": "http://example.com"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "scenario": "urlbar_update_copy_url_button_delegation_mirror",
+    "port": "urlbar_update_copy_url_button",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenSiteDataPanel.sys.mjs:176-183 (Q3051 -- updateCopyUrlButton). Rust port src/zen/urlbar/site_data_panel.rs update_copy_url_button (:62). Cell: urlbar_update_copy_url_button_delegation_mirror -- the delegation consistency: the update set_disabled mirrors the NEGATED canCopyUrl answer for the same facts (the :178 call-graph link). Witness: behavioral_delegation_consistency.",
+    "facts": {},
+    "call": {
+        "uri_exists": true,
+        "scheme": "ftp://x"
+    },
+    "expected": {
+        "result": {
+            "set_disabled": true,
+            "remove_disabled": false
+        },
+        "legs": []
+    }
+}

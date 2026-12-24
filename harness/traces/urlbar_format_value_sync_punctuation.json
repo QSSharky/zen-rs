@@ -1,0 +1,17 @@
+{
+    "scenario": "urlbar_format_value_sync_punctuation",
+    "port": "urlbar_format_value_sync",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBGlobalActions.sys.mjs:347-349 (Q3099 -- formatValueSync). Rust port src/zen/urlbar/urlbar_providers.rs format_value_sync (:319). Cell: urlbar_format_value_sync_punctuation -- punctuation rides UNESCAPED (the XUL-escaping family is createValidXULText Q0820 -- a DIFFERENT unit). Witness: unit_punctuation_no_escaping.",
+    "facts": {},
+    "call": {
+        "l10n_id": "k",
+        "l10n_answer": "&<>\n\t"
+    },
+    "expected": {
+        "result": "&<>\n\t",
+        "legs": [
+            "l10n-format:k"
+        ]
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "scenario": "urlbar_label_for_hit_skips_format",
+    "port": "urlbar_label_for",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBGlobalActions.sys.mjs:359-368 (Q3100 -- labelFor). Rust port src/zen/urlbar/urlbar_providers.rs label_for (:349). Cell: urlbar_label_for_hit_skips_format -- the cache HIT -- the format leg does NOT run (zero legs) and the CACHED value rides (not the format result). Witness: unit_cache_hit_skips_format.",
+    "facts": {},
+    "call": {
+        "l10n_id": "k",
+        "l10n_answer": "fresh:k",
+        "initial_labels": {
+            "k": "cached"
+        }
+    },
+    "expected": {
+        "result": {
+            "label": "cached",
+            "cache": [
+                [
+                    "k",
+                    "cached"
+                ]
+            ]
+        },
+        "legs": []
+    }
+}

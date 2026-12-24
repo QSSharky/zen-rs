@@ -1,0 +1,26 @@
+{
+    "scenario": "urlbar_label_for_miss_formats",
+    "port": "urlbar_label_for",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBGlobalActions.sys.mjs:359-368 (Q3100 -- labelFor). Rust port src/zen/urlbar/urlbar_providers.rs label_for (:349). Cell: urlbar_label_for_miss_formats -- the cache MISS -- the format leg runs once, the value rides, the key caches (the truthy result). Witness: unit_cache_miss_calls_format_once.",
+    "facts": {},
+    "call": {
+        "l10n_id": "zen-action-focus-on",
+        "l10n_answer": "L:zen-action-focus-on",
+        "initial_labels": {}
+    },
+    "expected": {
+        "result": {
+            "label": "L:zen-action-focus-on",
+            "cache": [
+                [
+                    "zen-action-focus-on",
+                    "L:zen-action-focus-on"
+                ]
+            ]
+        },
+        "legs": [
+            "l10n-format:zen-action-focus-on"
+        ]
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_calculate_fuzzy_score_penalty_cap",
+    "port": "urlbar_calculate_fuzzy_score",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350 (Q3090 -- calculateFuzzyScore). Rust port src/zen/urlbar/urlbar_providers.rs calculate_fuzzy_score (:195). Cell: urlbar_calculate_fuzzy_score_penalty_cap -- the penalty CAP: distance 13 pays only min(12, 10) = 10: 45 + 15 = 60 (the uncapped would be 13). Witness: behavioral_penalty_cap.",
+    "facts": {},
+    "call": {
+        "target": "a            c",
+        "query": "ac"
+    },
+    "expected": {
+        "result": 60,
+        "legs": []
+    }
+}

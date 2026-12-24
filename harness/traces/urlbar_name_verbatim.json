@@ -1,0 +1,12 @@
+{
+    "scenario": "urlbar_name_verbatim",
+    "port": "urlbar_name",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:143-145 (Q3082 -- name). Rust port src/zen/urlbar/urlbar_providers.rs name (:146). Cell: urlbar_name_verbatim -- the literal rides VERBATIM (the B227 precedent; 30 chars -- the sidebar twin \"ZenUrlbarProviderSidebar\" is a DIFFERENT string, cited NAME-ONLY). Witness: unit_literal_verbatim.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": "ZenUrlbarProviderGlobalActions",
+        "legs": []
+    }
+}

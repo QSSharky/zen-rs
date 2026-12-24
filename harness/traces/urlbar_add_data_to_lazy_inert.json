@@ -1,0 +1,18 @@
+{
+    "scenario": "urlbar_add_data_to_lazy_inert",
+    "port": "urlbar_add_data_to_lazy",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:15-19 (Q3103 -- addDataToLazy). Rust port src/zen/urlbar/urlbar_providers.rs add_data_to_lazy (:95). Cell: urlbar_add_data_to_lazy_inert -- the inert payload never gets evaluated: it forwards VERBATIM to the parse seam (and the failure path assigns nothing). Witness: unit_security_inert_payloads.",
+    "facts": {},
+    "call": {
+        "data": "javascript:alert(1)",
+        "parse_ok": false,
+        "parsed": ""
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "parse:javascript:alert(1)"
+        ]
+    }
+}

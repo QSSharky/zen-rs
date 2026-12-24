@@ -1,0 +1,17 @@
+{
+    "scenario": "urlbar_get_deprioritize_index_none_one",
+    "port": "urlbar_get_deprioritize_index",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:94-105 (Q3108 -- getDeprioritizeIndex). Rust port src/zen/urlbar/results_learner.rs get_deprioritize_index (:96). Cell: urlbar_get_deprioritize_index_none_one -- the null leg: the falsy guard answers 1 WITHOUT a db read. Witness: unit_falsy_guard.",
+    "facts": {},
+    "call": {
+        "command_id": null,
+        "db": {
+            "cmd": -5
+        }
+    },
+    "expected": {
+        "result": 1,
+        "legs": []
+    }
+}

@@ -51,6 +51,7 @@ mod sync_ops;
 mod ui_component;
 mod ui_manager;
 mod ui_migration;
+mod urlbar;
 mod welcome;
 mod widget;
 mod window_sync;
@@ -600,6 +601,14 @@ pub(super) use ui_migration::{
     wire_ui_migration_migrate_v4, wire_ui_migration_migrate_v5, wire_ui_migration_migrate_v7,
     wire_ui_migration_migrate_v8, wire_ui_migration_migrate_v9, wire_ui_migration_version_get,
     wire_ui_migration_version_set,
+};
+pub(super) use urlbar::{
+    wire_urlbar_add_data_to_lazy, wire_urlbar_calculate_fuzzy_score, wire_urlbar_can_copy_url,
+    wire_urlbar_database, wire_urlbar_format_value_sync, wire_urlbar_get_deprioritize_index,
+    wire_urlbar_get_priority, wire_urlbar_get_view_update, wire_urlbar_handle_urlbar_close,
+    wire_urlbar_label_for, wire_urlbar_name, wire_urlbar_register_zen_urlbar_providers,
+    wire_urlbar_should_prioritize, wire_urlbar_sort_commands_by_priority,
+    wire_urlbar_update_copy_url_button,
 };
 pub(super) use welcome::{
     wire_welcome_back, wire_welcome_back_button, wire_welcome_buttons_container,

@@ -1,0 +1,32 @@
+{
+    "scenario": "urlbar_label_for_key_independence",
+    "port": "urlbar_label_for",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBGlobalActions.sys.mjs:359-368 (Q3100 -- labelFor). Rust port src/zen/urlbar/urlbar_providers.rs label_for (:349). Cell: urlbar_label_for_key_independence -- two ids cache separately (the map grows per key -- the pre-populated \"a\" rides, the miss \"b\" formats + caches). Witness: unit_key_independence.",
+    "facts": {},
+    "call": {
+        "l10n_id": "b",
+        "l10n_answer": "L:b",
+        "initial_labels": {
+            "a": "L:a"
+        }
+    },
+    "expected": {
+        "result": {
+            "label": "L:b",
+            "cache": [
+                [
+                    "a",
+                    "L:a"
+                ],
+                [
+                    "b",
+                    "L:b"
+                ]
+            ]
+        },
+        "legs": [
+            "l10n-format:b"
+        ]
+    }
+}

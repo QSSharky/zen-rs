@@ -1,0 +1,26 @@
+{
+    "scenario": "urlbar_label_for_prepopulated_hit",
+    "port": "urlbar_label_for",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBGlobalActions.sys.mjs:359-368 (Q3100 -- labelFor). Rust port src/zen/urlbar/urlbar_providers.rs label_for (:349). Cell: urlbar_label_for_prepopulated_hit -- the caller-owned cache -- a PRE-POPULATED map hits WITHOUT the format leg (the B089/B040 convention). Witness: unit_caller_owned_cache.",
+    "facts": {},
+    "call": {
+        "l10n_id": "k",
+        "l10n_answer": "should-not-run",
+        "initial_labels": {
+            "k": "pre"
+        }
+    },
+    "expected": {
+        "result": {
+            "label": "pre",
+            "cache": [
+                [
+                    "k",
+                    "pre"
+                ]
+            ]
+        },
+        "legs": []
+    }
+}

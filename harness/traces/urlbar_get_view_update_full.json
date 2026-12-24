@@ -1,0 +1,65 @@
+{
+    "scenario": "urlbar_get_view_update_full",
+    "port": "urlbar_get_view_update",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBSidebarProvider.sys.mjs:166-184 (Q3117 -- getViewUpdate). Rust port src/zen/urlbar/urlbar_providers.rs get_view_update (:452). Cell: urlbar_get_view_update_full -- the FULL four-part update in ONE cell (the key order icon, titleStrong, path, userIcon -- the struct field order mirrors the JS literal). Witness: behavioral_full_payload.",
+    "facts": {},
+    "call": {
+        "icon": "icon-src",
+        "title_l10n": "zen-title",
+        "path": "/home/x",
+        "user_icon": "user-src",
+        "l10n_answer": "zen-title"
+    },
+    "expected": {
+        "result": {
+            "icon": {
+                "text_content": null,
+                "attributes": [
+                    [
+                        "src",
+                        "icon-src"
+                    ]
+                ]
+            },
+            "title_strong": {
+                "text_content": "zen-title",
+                "attributes": [
+                    [
+                        "dir",
+                        "ltr"
+                    ]
+                ]
+            },
+            "path": {
+                "text_content": "/home/x",
+                "attributes": [
+                    [
+                        "dir",
+                        "ltr"
+                    ],
+                    [
+                        "hidden",
+                        false
+                    ]
+                ]
+            },
+            "user_icon": {
+                "text_content": null,
+                "attributes": [
+                    [
+                        "src",
+                        "user-src"
+                    ],
+                    [
+                        "hidden",
+                        false
+                    ]
+                ]
+            }
+        },
+        "legs": [
+            "l10n-format:zen-title"
+        ]
+    }
+}

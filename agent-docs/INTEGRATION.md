@@ -12736,6 +12736,123 @@ site_data_panel.rs + urlbar_close.rs + urlbar_providers.rs —
 реестром ПЕРВЫМ шагом разведки: JS-строки портов, wire-имена
 + dispatch-ключи против реестра, leg-конвенции по бинам-
 свидетелям, ожидание ячеек трасс).
+(батч INTEGRATION-182 от 2026-12-24; urlbar-семья — СЕМЬ
+JS-файлов urlbar-домена): ПЯТНАДЦАТЬ pub free-function портов
+(canCopyUrl Q3064 / updateCopyUrlButton Q3051 —
+ZenSiteDataPanel.sys.mjs :430/:176; database Q3104 /
+shouldPrioritize Q3107 / getDeprioritizeIndex Q3108 /
+sortCommandsByPriority Q3109 — ZenUBResultsLearner.sys.mjs
+:51/:86/:94/:112; registerZenUrlbarProviders Q3102 —
+ZenUBProvider.sys.mjs :15; addDataToLazy Q3103 —
+ZenUBResultsLearner.sys.mjs :15; name Q3082 /
+calculateFuzzyScore Q3090 / getPriority Q3093 —
+ZenUBActionsProvider.sys.mjs :143/:293/:443; formatValueSync
+Q3099 / labelFor Q3100 — ZenUBGlobalActions.sys.mjs :347/:359;
+getViewUpdate Q3117 — ZenUBSidebarProvider.sys.mjs :166;
+handleUrlbarClose Q3127 — ZenUrlbarController.mjs :208-300;
+порты — src/zen/urlbar/ — site_data_panel.rs :25/:62 +
+results_learner.rs :46/:65/:96/:135 + urlbar_providers.rs
+:46/:95/:146/:195/:300/:319/:349/:452 + urlbar_close.rs
+:174). SKIP-пара: Q3124 matchesCloseToken / Q3134
+getOpenUILinkWhere — уже wired через ui_manager_* (INTEGRATION-
+143-145 CLOSED — повторный wire был бы ДВОЙНЫМ). DEFER-триада
+(записана): Q3068 Set — ложная host-атрибуция (built-in
+«new Set(...)» EXPRESSION — migration_items.rs:211); Q3126
+revert — реального порта НЕТ (println-мок lib.rs:122;
+семантика частично едет как revert_called-флаг Q3127); Q3132
+trimURL — mock-зависим И гард ИНВЕРТИРОВАН (Rust
+!has_attribute vs JS hasAttribute — дивергенция записана,
+бины нет).
+
+Witness-контракт — ПЯТНАДЦАТЬ бинов (контрактная таблица):
+141 тест (can_copy 9 + update_copy 8 + database 7 +
+should_prioritize 7 + deprioritize 7 + sort 8 + register 12 +
+add_data 10 + name 8 + fuzzy 15 + priority 7 + format_value 8
++ label_for 8 + view_update 11 + close 16). Генератор: 145
+пинов (сплиты: SP7 отдельно, GD1/GD1b две, security три) +
+81 ячейка = 226 проверок. Ноги: «get-instance-for-sap:<sap>» /
+«lazy-materialized» / «get-provider:<name>» / «new:<ctor>» /
+«register-provider:<provider>» — register (литерал «urlbar»
+порт-owned — C1/C5); «parse:<data>» / «assign:<parsed>» —
+add_data (parse РОВНО ОДИН — D6; assign ТОЛЬКО success — D2);
+«l10n-format:<id>» — format_value_sync / label_for (ТОЛЬКО
+miss) / get_view_update (РОВНО ОДИН — VU3); legs ПУСТЫ у
+ДЕСЯТИ PURE-портов. RESULT: value-порты — Rust-возврат;
+handle_urlbar_close — 28-польный объект (json_f64-нормализация
+delay); label_for — {label, cache}; get_view_update —
+четырёхчастный объект (AttrValue-тег); VOID-порты -> Value::Null.
+
+Особенности (записаны, НЕ починены): canCopyUrl — startsWith
+«http» PREFIX-not-word («httpsfoo» TRUE) + CASE-SENSITIVE
+(«HTTP://x» FALSE), гард НЕ читает scheme; falsy-гарды
+shouldPrioritize/getDeprioritize покрывают None И ""; sort —
+DESCENDING + «||» undefined/0→0 + STABLE, порт ПОТРЕБЛЯЕТ
+вход; handleUrlbarClose — onSwitch-ветка нулит label ПЕРЕД
+проверкой (первый setURI требует else + Some label —
+FIDELITY-квирк), check 1/3 один тик vs check 2 вложенный
+(интерференция), три 0 ms таймера ВСЕГДА fire; register —
+getInstanceForSap ПЕРВЫЙ БЕЗУСЛОВНО, lazy ОДИН раз, гард
+спрашивает NAME vs instantiation берёт CTOR; addData — parse
+failure ПРОПУСКАЕТ присваивание, EMPTY catch, data VERBATIM,
+ЛЮБОЙ JSON; fuzzy — index-0 collision (54 НЕ 34),
+word-boundary +15, cumulative 20×n, penalty cap min(d-1,10),
+exact-before-prefix, dead-ветка RECORDED; labelFor — truthy-
+only кэш ("" RETRY); getViewUpdate — icon src-only, format
+результат едет даже EMPTY, hidden = !string TRUTHINESS (""
+FALSY — семья B236).
+
+Wire — wirings/urlbar.rs (пятнадцать wire-функций + два
+хелпера); префикс urlbar_* СВОБОДЕН для ПЯТНАДЦАТИ ключей
+(сверено: реестр + dispatch, 0 коллизий). Register:
+wirings/mod.rs (mod + ре-экспорт между ui_migration / welcome) +
+equivalence/mod.rs (use-имена + 15 dispatch-арм после
+settings_words, перед manager_link_click). Метрики: трассы
+4418 -> 4499 (+81); cp 127.65% -> 128.29% (rust 3389 -> 3406,
++17 — пятнадцать wire-имён + два хелпера; пул 2655 инвариантен);
+occ 4022 -> 4039, mine 3500 -> 3517 (+17); реестр 1193 ->
+1208 named-арм (+15); run_spec строка 623 -> 629 / размер
+1556 -> 1571 (audit re-extraction); очередь md5 f290e04a ->
+e90cc010 (audit-регенерация — tool-managed, x2 стабилен;
+DONE / NS-метки не тронуты); DONE 1469 / NS 1364 — без
+движений; остаток 1217 — инвариантен.
+
+Инциденты: clippy — doc_lazy_continuation x1 (строка дока,
+НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-bullet; фикс структурный:
+переупаковка союзом «and»; FIRST quick поймал 193, после
+фикса 192 = baseline); генератор — три итерации до чистоты
+(формат ног add_data «parse(...)» -> «parse:...» конвенция;
+cache label_for кортежи -> списки), 226/226, трейсы PURE
+ASCII (\u-эскейпы — литералы никогда не входят в исходник);
+quick чист после фикса (check 120, clippy 192 — футер
+авторитетен, eq_op 2 — бейслайны НЕ дрейфуют); харнес 2/2
+(4499/4499) — все 81 MATCH с первого прогона; witness 141/141
+(15 бинов); dup — отдельным вызовом ПОСЛЕ доков; deepscan по
+коду и трейсам — чист.
+
+Слайс подведён — пятнадцать портов в 81 ячейках; DEFER-триада
+записана; urlbar-домен вычерпан по bin-backed DONE.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-183: spaces-theme кластер —
+слайс 1 — СЕМНАДЦАТЬ bin-backed DONE-строк (gradient_alpha.rs:
+layerIntensity Q2451 / layerAlpha Q2452 / translucentLayerAlpha
+Q2453 / windowAlpha Q2454 / mixInLinear Q2458 / mixInOklab
+Q2461 — :40/:76/:85/:94/:110/:137; color_compositing.rs:
+compositeExact Q2457 — :132; overlay_math.rs: baseMixAt Q2467 /
+mixBase Q2459 / solveOverlayStop Q2469 / overlayLayers Q2468 —
+:139/:185/:266/:341; paint_pipeline.rs: canBeTransparent
+Q2450 / isTranslucent Q2463 / paint Q2464 / paintAlpha Q2465 /
+colorStop Q2466 / paintedStop Q2470 — :134/:143/:186/:162/
+:216/:273; порты — src/zen/spaces/). Witness-бины —
+СЕМНАДЦАТЬ zen_spaces_* (119 тестов — по 7 на бин). Wire-
+префикс — кандидат bare snake_case ключи (семейная конвенция:
+wired-соседи luminance / contrast_ratio / blend_colors /
+composite_over_underlay / rgb_to_oklab); генерики (paint /
+color_stop) — перепроверить с реестром ПЕРВЫМ шагом разведки.
+Остаток theme-кластера (21 строка: geometry Q2425/Q2433/
+Q2434/Q2460, wave_path Q2395/Q2511, цветовые конверсии
+Q2419/Q2420/Q2421, theme_structure Q2471/Q2480/Q2489/Q2495/
+Q2502, color_outputs Q2477/Q2487/Q2488, gradient_pipeline
+Q2476, noise/grain Q2481/Q2482/Q2483) — слайс 2.
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

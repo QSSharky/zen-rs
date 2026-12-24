@@ -1,0 +1,19 @@
+{
+    "scenario": "urlbar_add_data_to_lazy_valid",
+    "port": "urlbar_add_data_to_lazy",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:15-19 (Q3103 -- addDataToLazy). Rust port src/zen/urlbar/urlbar_providers.rs add_data_to_lazy (:95). Cell: urlbar_add_data_to_lazy_valid -- the valid input -- the parse runs, the assign runs with the PARSED value, the state changes. Witness: unit_valid_json_parses_and_assigns.",
+    "facts": {},
+    "call": {
+        "data": "{\"cmd1\":5}",
+        "parse_ok": true,
+        "parsed": "{\"cmd1\":5}"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "parse:{\"cmd1\":5}",
+            "assign:{\"cmd1\":5}"
+        ]
+    }
+}

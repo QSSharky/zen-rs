@@ -1,0 +1,14 @@
+{
+    "scenario": "urlbar_database_json_verbatim",
+    "port": "urlbar_database",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:51-53 (Q3104 -- database). Rust port src/zen/urlbar/results_learner.rs database (:46). Cell: urlbar_database_json_verbatim -- the JSON-ish state rides back VERBATIM (the getter IS the pass-through). Witness: unit_main_behavior.",
+    "facts": {},
+    "call": {
+        "state": "{\"cmd\":3}"
+    },
+    "expected": {
+        "result": "{\"cmd\":3}",
+        "legs": []
+    }
+}

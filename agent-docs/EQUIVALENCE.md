@@ -10022,6 +10022,151 @@ witness-бины 85 / 85 (10 бинов); dup-гейт — отдельным в
 файлов суть СЦЕНАРИИ — тест-функции не прибавляются;
 witness-85 тестов уже жили в существующих бинах).
 
+## Срез 155 (INTEGRATION-182): urlbar-семья —
+СЕМЬ JS-файлов urlbar-домена — ПЯТНАДЦАТЬ pub free-function
+портов: canCopyUrl Q3064 / updateCopyUrlButton Q3051 —
+ZenSiteDataPanel.sys.mjs :430/:176 — site_data_panel.rs :25/:62
+(гард-before-scheme предикат + делегирующий апдейтер;
+startsWith «http» PREFIX-not-word и CASE-SENSITIVE — квирки
+записаны); database Q3104 / shouldPrioritize Q3107 /
+getDeprioritizeIndex Q3108 / sortCommandsByPriority Q3109 —
+ZenUBResultsLearner.sys.mjs :51/:86/:94/:112 —
+results_learner.rs :46/:65/:96/:135 (priority-READ семья:
+VERBATIM pass-through состояния, falsy-гарды (None И ""),
+!!v && v > 0 / Math.abs / DESCENDING-stable, «||» falsy→0);
+registerZenUrlbarProviders Q3102 — ZenUBProvider.sys.mjs :15 —
+urlbar_providers.rs :46 (getInstanceForSap("urlbar") ПЕРВЫЙ
+БЕЗУСЛОВНО — литерал port-owned; aligned (name, ctor) пары;
+get -> guard -> new -> register; lazy материализация ОДИН раз);
+addDataToLazy Q3103 — ZenUBResultsLearner.sys.mjs :15 —
+urlbar_providers.rs :95 (присваивание ПОСЛЕ parse INSIDE try —
+parse failure его ПРОПУСКАЕТ; EMPTY catch; data VERBATIM; ЛЮБОЙ
+JSON — схема есть CONVENTION); name Q3082 /
+calculateFuzzyScore Q3090 / getPriority Q3093 —
+ZenUBActionsProvider.sys.mjs :143/:293/:443 —
+urlbar_providers.rs :146/:195/:300 (30-символьный VERBATIM
+литерал — sidebar-твин цитируется NAME-ONLY (урок B348); fuzzy
+scorer: index-0 consecutive collision, word-boundary +15,
+cumulative 20×n, penalty cap min(d-1, 10), exact-before-prefix;
+числовой ноль); formatValueSync Q3099 / labelFor Q3100 —
+ZenUBGlobalActions.sys.mjs :347/:359 — urlbar_providers.rs
+:319/:349 (однохоповый l10n шов — id и результат VERBATIM, ""
+едет; кэшированный label — truthy-only кэш, "" RETRY-квирк);
+getViewUpdate Q3117 — ZenUBSidebarProvider.sys.mjs :166 —
+urlbar_providers.rs :452 (PURE literal-builder: четыре части в
+JS key-order; icon src-only; format-результат едет даже EMPTY;
+hidden = !string TRUTHINESS); handleUrlbarClose Q3127 —
+ZenUrlbarController.mjs :208-300 — urlbar_close.rs :174
+(93-строчный close-handler: leading null-guard; owner-блок с
+5-условным lastTab-гардом; onSwitch immediate-clear vs else
+deferred clear; label-driven first setURI — onSwitch-ветка
+нулит label ПЕРЕД проверкой (записанный FIDELITY-квирк);
+nested timer с owner re-check (интерференция); три 0 ms
+таймера ВСЕГДА fire).
+
+DEFER-триада (ЗАПИСАНО, НЕ wired): Q3068 Set — built-in
+«new Set(...)» EXPRESSION — ложная host-атрибуция
+(migration_items.rs:211); Q3126 revert — реального порта НЕТ
+(только println-мок lib.rs:122; семантика едет частично как
+revert_called-флаг Q3127); Q3132 trimURL — порт
+mock-зависим И гард ИНВЕРТИРОВАН относительно оригинала (Rust
+!has_attribute early-return vs JS hasAttribute — дивергенция
+ЗАПИСАНА, witness-бина нет).
+
+Witness-контракт — ПЯТНАДЦАТЬ бинов (они И ЕСТЬ контрактная
+таблица): 141 тест (can_copy 9 + update_copy 8 + database 7 +
+should_prioritize 7 + deprioritize 7 + sort 8 + register 12 +
+add_data 10 + name 8 + fuzzy 15 + priority 7 + format_value 8
++ label_for 8 + view_update 11 + close 16). Генератор: 145
+пинов из bin-тестов (сплиты: shouldPrioritize falsy SP7 едет
+ОТДЕЛЬНО, getDeprioritizeIndex GD1/GD1b — ДВЕ проверки,
+handleUrlbarClose security — ТРИ) + 81 emitted-ячейка = 226
+проверок. Конвенции ног: «get-instance-for-sap:<sap>» /
+«lazy-materialized» / «get-provider:<name>» / «new:<ctor>» /
+«register-provider:<provider>» — register (порядок вызова;
+литерал «urlbar» пинит C1/C5; «new» НИКОГДА для present-
+провайдера — C3/C6); «parse:<data>» / «assign:<parsed>» —
+add_data (parse РОВНО ОДИН раз — D6; assign ТОЛЬКО на success-
+пути — D2); «l10n-format:<id>» — format_value_sync (РОВНО ОДИН
+— FV3) / label_for (ТОЛЬКО miss — LF2) / get_view_update
+(РОВНО ОДИН — VU3); legs ПУСТЫ у ДЕСЯТИ PURE-портов. RESULT:
+value-порты выдают Rust-возврат (bool / &str / i64 /
+Vec<String> / CopyUrlButtonEffects -> {set_disabled,
+remove_disabled}); handle_urlbar_close — UrlbarCloseUpdate
+28-польный объект (clear_timeout_delay едет json_f64-
+нормализацией); label_for — {label, cache} (отсортированные
+пары); get_view_update — четырёхчастный объект (AttrValue-тег:
+Text -> строка, Bool -> boolean); VOID-порты (register /
+add_data — JS undefined) -> Value::Null.
+
+Особенности (записаны, НЕ починены): (1) canCopyUrl —
+startsWith «http» PREFIX-not-word («httpsfoo» TRUE — N8) и
+CASE-SENSITIVE («HTTP://x» FALSE — N9); гард НЕ читает scheme
+(N4); (2) shouldPrioritize / getDeprioritizeIndex — falsy-гард
+покрывает None И "" (SP1/SP2, GD1) БЕЗ db-чтения; missing-ключ
+читает undefined; 0 — falsy; отрицательный — truthy но не
+проходит «> 0» (SP) и «< 0» (GD); (3) sort — DESCENDING,
+«||» мапит undefined И 0 в 0, STABLE (ES2019 == Rust sort_by),
+порт ПОТРЕБЛЯЕТ вход; (4) handleUrlbarClose — onSwitch-ветка
+clearSessionData НУЛИТ label ПЕРЕД проверкой (первый setURI
+требует else-ветку И Some label — FIDELITY-квирк); check 1 и 3
+— ОДИН тик, check 2 — вложенный (интерференция может
+перевернуть owner — is_owner_nested ОТДЕЛЬный input); три
+таймера ВСЕГДА fire; (5) register — getInstanceForSap("urlbar")
+ПЕРВЫЙ БЕЗУСЛОВНО (даже с EMPTY entries); lazy-материализация
+РОВНО ОДИН раз (P21); гард спрашивает NAME, instantiation
+берёт CTOR (C7 — handles РАЗНЫЕ); (6) addData — parse failure
+ПРОПУСКАЕТ присваивание (D2); EMPTY catch (D4); data VERBATIM
+(D3); ЛЮБОЙ JSON (D5 — схема есть CONVENTION, не гард);
+(7) fuzzy — index-0 consecutive collision («abc»/«ac» -> 54 НЕ
+34 — P9); word-boundary +15 (P10/P11); cumulative 20×n (P7);
+penalty cap min(d-1, 10) (P12); exact-before-prefix (P6);
+dead queryLen===0 ветка RECORDED (P2); case-insensitive
+(P4/P13); (8) labelFor — truthy-only кэш: "" НЕ кэшируется —
+следующий вызов заново гоняет format-ногу (LF3 RETRY-квирк);
+hit пропускает format (LF2); caller-owned map (B089/B040
+конвенция); (9) getViewUpdate — icon src-only БЕЗ textContent
+(VU2/VU7); format-результат едет VERBATIM даже EMPTY (VU9);
+hidden = !string TRUTHINESS — "" FALSY (VU6/VU8 — семья B236);
+части строятся НЕЗАВИСИМО.
+
+Wire — НОВЫЙ семейный файл wirings/urlbar.rs (пятнадцать
+wire-функций + два хелпера отображения AttrValue/ViewPart;
+doc-комментарий несёт leg-конвенции попорта; префикс urlbar_*
+СВОБОДЕН для ПЯТНАДЦАТИ ключей — сверено: реестр +
+dispatch-таблица, 0 коллизий; занятые соседи: ui_manager_*
+urlbar-ключи (Q3124/Q3134 делегаты — INTEGRATION-143-145
+CLOSED — повторный wire был бы ДВОЙНЫМ), little_window_is_urlbar_only,
+compact_mode_add_mouse_actions_urlbar_pair). Register:
+wirings/mod.rs (mod + ре-экспорт между ui_migration / welcome) +
+equivalence/mod.rs (use-имена + 15 dispatch-арм после
+settings_words, перед manager_link_click). Метрики: трассы
+4418 -> 4499 (+81); cp 127.65% -> 128.29% (rust 3389 -> 3406,
++17 — пятнадцать wire-имён + два хелпера; пул 2655 инвариантен
+— он описывает оригинальную сторону); occ 4022 -> 4039 (+17);
+mine 3500 -> 3517 (+17); реестр 1193 -> 1208 named-арм (+15);
+run_spec строка 623 -> 629 / размер 1556 -> 1571 (audit re-
+extraction); очередь md5 f290e04a -> e90cc010 — audit-
+регенерация под tool-управлением (x2 стабилен), DONE /
+NS-метки не тронуты; счётчики DONE 1469 / NS 1364 — без
+движений; остаток
+1217 — инвариантен. Инциденты: clippy — doc_lazy_continuation
+x1 (строка дока, НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-bullet,
+следующая строка парсится как lazy continuation — фикс
+структурный: переупаковка союзом «and»; FIRST quick поймал
+193, после фикса 192 = baseline); генератор — три итерации до
+чистоты (формат ног add_data «parse(...)» -> конвенция
+«parse:...»; cache label_for кортежи -> списки), 226/226
+проверок, трейсы PURE ASCII (юникод \u-эскейпами); quick чист
+после фикса: check 120 = baseline, clippy 192 = baseline
+(футер «192 warnings emitted» авторитетен), eq_op 2 —
+бейслайны варнингов НЕ дрейфуют; харнес 2 / 2 (4499 / 4499) —
+все 81 MATCH с первого прогона; witness-бины 141 / 141
+(15 бинов); dup-гейт — отдельным вызовом ПОСЛЕ доковых
+правок; полный сьёт — дельта к b181 ОЖИДАЕТСЯ НУЛЕВАЯ: 11970
+/ 0 @ 1432 (81 новых файлов суть СЦЕНАРИИ — тест-функции не
+прибавляются; witness-141 тест уже жили в существующих бинах).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -13672,6 +13817,87 @@ witness-85 тестов уже жили в существующих бинах).
 | ui_migration_version_set_i32_max | ui_migration_version_set | hand-fixture | match |
 | ui_migration_version_set_negative | ui_migration_version_set | hand-fixture | match |
 | ui_migration_version_set_zero | ui_migration_version_set | hand-fixture | match |
+| urlbar_add_data_to_lazy_any_json | urlbar_add_data_to_lazy | hand-fixture | match |
+| urlbar_add_data_to_lazy_inert | urlbar_add_data_to_lazy | hand-fixture | match |
+| urlbar_add_data_to_lazy_invalid | urlbar_add_data_to_lazy | hand-fixture | match |
+| urlbar_add_data_to_lazy_valid | urlbar_add_data_to_lazy | hand-fixture | match |
+| urlbar_add_data_to_lazy_verbatim_ws | urlbar_add_data_to_lazy | hand-fixture | match |
+| urlbar_calculate_fuzzy_score_empty_query | urlbar_calculate_fuzzy_score | hand-fixture | match |
+| urlbar_calculate_fuzzy_score_exact | urlbar_calculate_fuzzy_score | hand-fixture | match |
+| urlbar_calculate_fuzzy_score_exact_before_prefix | urlbar_calculate_fuzzy_score | hand-fixture | match |
+| urlbar_calculate_fuzzy_score_index0_quirk | urlbar_calculate_fuzzy_score | hand-fixture | match |
+| urlbar_calculate_fuzzy_score_null_target | urlbar_calculate_fuzzy_score | hand-fixture | match |
+| urlbar_calculate_fuzzy_score_partial_zero | urlbar_calculate_fuzzy_score | hand-fixture | match |
+| urlbar_calculate_fuzzy_score_penalty_cap | urlbar_calculate_fuzzy_score | hand-fixture | match |
+| urlbar_calculate_fuzzy_score_prefix | urlbar_calculate_fuzzy_score | hand-fixture | match |
+| urlbar_calculate_fuzzy_score_query_longer | urlbar_calculate_fuzzy_score | hand-fixture | match |
+| urlbar_calculate_fuzzy_score_simple_fuzzy | urlbar_calculate_fuzzy_score | hand-fixture | match |
+| urlbar_calculate_fuzzy_score_word_boundary_space | urlbar_calculate_fuzzy_score | hand-fixture | match |
+| urlbar_can_copy_url_case_sensitive | urlbar_can_copy_url | hand-fixture | match |
+| urlbar_can_copy_url_empty_scheme_false | urlbar_can_copy_url | hand-fixture | match |
+| urlbar_can_copy_url_ftp_false | urlbar_can_copy_url | hand-fixture | match |
+| urlbar_can_copy_url_http_true | urlbar_can_copy_url | hand-fixture | match |
+| urlbar_can_copy_url_https_true | urlbar_can_copy_url | hand-fixture | match |
+| urlbar_can_copy_url_missing_guard | urlbar_can_copy_url | hand-fixture | match |
+| urlbar_can_copy_url_prefix_not_word | urlbar_can_copy_url | hand-fixture | match |
+| urlbar_database_empty | urlbar_database | hand-fixture | match |
+| urlbar_database_json_verbatim | urlbar_database | hand-fixture | match |
+| urlbar_database_schema_shapes | urlbar_database | hand-fixture | match |
+| urlbar_database_unicode_state | urlbar_database | hand-fixture | match |
+| urlbar_format_value_sync_empty_answer | urlbar_format_value_sync | hand-fixture | match |
+| urlbar_format_value_sync_punctuation | urlbar_format_value_sync | hand-fixture | match |
+| urlbar_format_value_sync_unicode | urlbar_format_value_sync | hand-fixture | match |
+| urlbar_format_value_sync_verbatim_id | urlbar_format_value_sync | hand-fixture | match |
+| urlbar_get_deprioritize_index_empty_one | urlbar_get_deprioritize_index | hand-fixture | match |
+| urlbar_get_deprioritize_index_missing_one | urlbar_get_deprioritize_index | hand-fixture | match |
+| urlbar_get_deprioritize_index_negative_abs | urlbar_get_deprioritize_index | hand-fixture | match |
+| urlbar_get_deprioritize_index_none_one | urlbar_get_deprioritize_index | hand-fixture | match |
+| urlbar_get_deprioritize_index_positive_one | urlbar_get_deprioritize_index | hand-fixture | match |
+| urlbar_get_deprioritize_index_zero_one | urlbar_get_deprioritize_index | hand-fixture | match |
+| urlbar_get_priority_zero | urlbar_get_priority | hand-fixture | match |
+| urlbar_get_view_update_empty_format_rides | urlbar_get_view_update | hand-fixture | match |
+| urlbar_get_view_update_empty_path_hidden | urlbar_get_view_update | hand-fixture | match |
+| urlbar_get_view_update_empty_user_icon | urlbar_get_view_update | hand-fixture | match |
+| urlbar_get_view_update_full | urlbar_get_view_update | hand-fixture | match |
+| urlbar_get_view_update_icon_shape | urlbar_get_view_update | hand-fixture | match |
+| urlbar_handle_urlbar_close_both_flags | urlbar_handle_urlbar_close | hand-fixture | match |
+| urlbar_handle_urlbar_close_guard_only | urlbar_handle_urlbar_close | hand-fixture | match |
+| urlbar_handle_urlbar_close_happy | urlbar_handle_urlbar_close | hand-fixture | match |
+| urlbar_handle_urlbar_close_interference | urlbar_handle_urlbar_close | hand-fixture | match |
+| urlbar_handle_urlbar_close_last_tab_closing | urlbar_handle_urlbar_close | hand-fixture | match |
+| urlbar_handle_urlbar_close_no_label_no_timeout | urlbar_handle_urlbar_close | hand-fixture | match |
+| urlbar_handle_urlbar_close_non_owner_unfocused | urlbar_handle_urlbar_close | hand-fixture | match |
+| urlbar_handle_urlbar_close_on_switch_arm | urlbar_handle_urlbar_close | hand-fixture | match |
+| urlbar_handle_urlbar_close_selected_tab_guard_pass | urlbar_handle_urlbar_close | hand-fixture | match |
+| urlbar_handle_urlbar_close_unfocused_owner | urlbar_handle_urlbar_close | hand-fixture | match |
+| urlbar_label_for_falsy_not_cached | urlbar_label_for | hand-fixture | match |
+| urlbar_label_for_hit_skips_format | urlbar_label_for | hand-fixture | match |
+| urlbar_label_for_key_independence | urlbar_label_for | hand-fixture | match |
+| urlbar_label_for_miss_formats | urlbar_label_for | hand-fixture | match |
+| urlbar_label_for_prepopulated_hit | urlbar_label_for | hand-fixture | match |
+| urlbar_name_verbatim | urlbar_name | hand-fixture | match |
+| urlbar_register_zen_urlbar_providers_all_absent | urlbar_register_zen_urlbar_providers | hand-fixture | match |
+| urlbar_register_zen_urlbar_providers_all_present | urlbar_register_zen_urlbar_providers | hand-fixture | match |
+| urlbar_register_zen_urlbar_providers_ctor_distinct | urlbar_register_zen_urlbar_providers | hand-fixture | match |
+| urlbar_register_zen_urlbar_providers_empty_entries | urlbar_register_zen_urlbar_providers | hand-fixture | match |
+| urlbar_register_zen_urlbar_providers_mixed | urlbar_register_zen_urlbar_providers | hand-fixture | match |
+| urlbar_should_prioritize_empty_falsy | urlbar_should_prioritize | hand-fixture | match |
+| urlbar_should_prioritize_missing_false | urlbar_should_prioritize | hand-fixture | match |
+| urlbar_should_prioritize_negative_false | urlbar_should_prioritize | hand-fixture | match |
+| urlbar_should_prioritize_none_false | urlbar_should_prioritize | hand-fixture | match |
+| urlbar_should_prioritize_positive | urlbar_should_prioritize | hand-fixture | match |
+| urlbar_should_prioritize_zero_false | urlbar_should_prioritize | hand-fixture | match |
+| urlbar_sort_commands_by_priority_descending | urlbar_sort_commands_by_priority | hand-fixture | match |
+| urlbar_sort_commands_by_priority_empty | urlbar_sort_commands_by_priority | hand-fixture | match |
+| urlbar_sort_commands_by_priority_falsy_group | urlbar_sort_commands_by_priority | hand-fixture | match |
+| urlbar_sort_commands_by_priority_mixed | urlbar_sort_commands_by_priority | hand-fixture | match |
+| urlbar_sort_commands_by_priority_stable | urlbar_sort_commands_by_priority | hand-fixture | match |
+| urlbar_update_copy_url_button_case_quirk | urlbar_update_copy_url_button | hand-fixture | match |
+| urlbar_update_copy_url_button_delegation_mirror | urlbar_update_copy_url_button | hand-fixture | match |
+| urlbar_update_copy_url_button_eligible | urlbar_update_copy_url_button | hand-fixture | match |
+| urlbar_update_copy_url_button_exclusive_empty | urlbar_update_copy_url_button | hand-fixture | match |
+| urlbar_update_copy_url_button_ineligible | urlbar_update_copy_url_button | hand-fixture | match |
+| urlbar_update_copy_url_button_missing_uri | urlbar_update_copy_url_button | hand-fixture | match |
 | welcome_back_button_alt_handle | welcome_back_button | hand-fixture | match |
 | welcome_back_button_back | welcome_back_button | hand-fixture | match |
 | welcome_back_guard_negative | welcome_back | hand-fixture | match |
@@ -14443,4 +14669,4 @@ witness-85 тестов уже жили в существующих бинах).
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4418; divergence 0; unsupported 0; total 4418
+summary: match 4499; divergence 0; unsupported 0; total 4499

@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_can_copy_url_empty_scheme_false",
+    "port": "urlbar_can_copy_url",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenSiteDataPanel.sys.mjs:430-436 (Q3064 -- canCopyUrl). Rust port src/zen/urlbar/site_data_panel.rs can_copy_url (:25). Cell: urlbar_can_copy_url_empty_scheme_false -- the empty scheme: the prefix misses -> false. Witness: edge_empty_scheme.",
+    "facts": {},
+    "call": {
+        "uri_exists": true,
+        "scheme": ""
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

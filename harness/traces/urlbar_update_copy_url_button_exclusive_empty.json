@@ -1,0 +1,18 @@
+{
+    "scenario": "urlbar_update_copy_url_button_exclusive_empty",
+    "port": "urlbar_update_copy_url_button",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenSiteDataPanel.sys.mjs:176-183 (Q3051 -- updateCopyUrlButton). Rust port src/zen/urlbar/site_data_panel.rs update_copy_url_button (:62). Cell: urlbar_update_copy_url_button_exclusive_empty -- the if/else exclusivity across the fact space: EXACTLY ONE flag answers (no both/neither -- the empty scheme leg). Witness: behavioral_if_else_exclusivity.",
+    "facts": {},
+    "call": {
+        "uri_exists": true,
+        "scheme": ""
+    },
+    "expected": {
+        "result": {
+            "set_disabled": true,
+            "remove_disabled": false
+        },
+        "legs": []
+    }
+}

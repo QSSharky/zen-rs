@@ -1,0 +1,65 @@
+{
+    "scenario": "urlbar_get_view_update_empty_user_icon",
+    "port": "urlbar_get_view_update",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBSidebarProvider.sys.mjs:166-184 (Q3117 -- getViewUpdate). Rust port src/zen/urlbar/urlbar_providers.rs get_view_update (:452). Cell: urlbar_get_view_update_empty_user_icon -- the QUIRK -- the EMPTY userIcon -> hidden = true (the src rides empty verbatim). Witness: edge_user_icon_empty_hidden.",
+    "facts": {},
+    "call": {
+        "icon": "ICO",
+        "title_l10n": "T",
+        "path": "P",
+        "user_icon": "",
+        "l10n_answer": "T"
+    },
+    "expected": {
+        "result": {
+            "icon": {
+                "text_content": null,
+                "attributes": [
+                    [
+                        "src",
+                        "ICO"
+                    ]
+                ]
+            },
+            "title_strong": {
+                "text_content": "T",
+                "attributes": [
+                    [
+                        "dir",
+                        "ltr"
+                    ]
+                ]
+            },
+            "path": {
+                "text_content": "P",
+                "attributes": [
+                    [
+                        "dir",
+                        "ltr"
+                    ],
+                    [
+                        "hidden",
+                        false
+                    ]
+                ]
+            },
+            "user_icon": {
+                "text_content": null,
+                "attributes": [
+                    [
+                        "src",
+                        ""
+                    ],
+                    [
+                        "hidden",
+                        true
+                    ]
+                ]
+            }
+        },
+        "legs": [
+            "l10n-format:T"
+        ]
+    }
+}

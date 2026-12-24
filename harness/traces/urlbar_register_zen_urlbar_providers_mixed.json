@@ -1,0 +1,41 @@
+{
+    "scenario": "urlbar_register_zen_urlbar_providers_mixed",
+    "port": "urlbar_register_zen_urlbar_providers",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBProvider.sys.mjs:15-24 (Q3102 -- registerZenUrlbarProviders). Rust port src/zen/urlbar/urlbar_providers.rs register_zen_urlbar_providers (:46). Cell: urlbar_register_zen_urlbar_providers_mixed -- the middle entry present, the outer ones absent -- ONLY they register; the lazy materialization happens ONCE. Witness: unit_mixed_only_absent_register.",
+    "facts": {},
+    "call": {
+        "instance_answer": 91,
+        "entries": [
+            [
+                "A",
+                1
+            ],
+            [
+                "B",
+                2
+            ],
+            [
+                "C",
+                3
+            ]
+        ],
+        "existing": [
+            "B"
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get-instance-for-sap:urlbar",
+            "lazy-materialized",
+            "get-provider:A",
+            "new:1",
+            "register-provider:1",
+            "get-provider:B",
+            "get-provider:C",
+            "new:3",
+            "register-provider:3"
+        ]
+    }
+}

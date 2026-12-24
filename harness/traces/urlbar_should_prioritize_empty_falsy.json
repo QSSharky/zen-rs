@@ -1,0 +1,17 @@
+{
+    "scenario": "urlbar_should_prioritize_empty_falsy",
+    "port": "urlbar_should_prioritize",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:86-92 (Q3107 -- shouldPrioritize). Rust port src/zen/urlbar/results_learner.rs should_prioritize (:65). Cell: urlbar_should_prioritize_empty_falsy -- the empty string is ALSO falsy -- the guard precedes the read even when the db holds the key. Witness: unit_falsy_guard.",
+    "facts": {},
+    "call": {
+        "command_id": "",
+        "db": {
+            "": 9
+        }
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

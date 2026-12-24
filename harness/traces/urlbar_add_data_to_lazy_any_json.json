@@ -1,0 +1,19 @@
+{
+    "scenario": "urlbar_add_data_to_lazy_any_json",
+    "port": "urlbar_add_data_to_lazy",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:15-19 (Q3103 -- addDataToLazy). Rust port src/zen/urlbar/urlbar_providers.rs add_data_to_lazy (:95). Cell: urlbar_add_data_to_lazy_any_json -- the parser accepts ANY JSON -- the {command id: priority} schema is a CONVENTION, not a guard here. Witness: unit_any_json_shape_assigns.",
+    "facts": {},
+    "call": {
+        "data": "{}",
+        "parse_ok": true,
+        "parsed": "123"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "parse:{}",
+            "assign:123"
+        ]
+    }
+}

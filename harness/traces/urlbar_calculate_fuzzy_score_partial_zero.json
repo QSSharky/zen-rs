@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_calculate_fuzzy_score_partial_zero",
+    "port": "urlbar_calculate_fuzzy_score",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350 (Q3090 -- calculateFuzzyScore). Rust port src/zen/urlbar/urlbar_providers.rs calculate_fuzzy_score (:195). Cell: urlbar_calculate_fuzzy_score_partial_zero -- the PARTIAL match: queryIndex 2 !== 3 -> the FULL-match gate answers 0. Witness: behavioral_partial_match.",
+    "facts": {},
+    "call": {
+        "target": "abd",
+        "query": "abc"
+    },
+    "expected": {
+        "result": 0,
+        "legs": []
+    }
+}

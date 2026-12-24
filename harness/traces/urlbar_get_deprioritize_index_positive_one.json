@@ -1,0 +1,18 @@
+{
+    "scenario": "urlbar_get_deprioritize_index_positive_one",
+    "port": "urlbar_get_deprioritize_index",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:94-105 (Q3108 -- getDeprioritizeIndex). Rust port src/zen/urlbar/results_learner.rs get_deprioritize_index (:96). Cell: urlbar_get_deprioritize_index_positive_one -- a positive score -- the original's \"most likely never run\" leg answers 1. Witness: edge_positive_leg.",
+    "facts": {},
+    "call": {
+        "command_id": "pos",
+        "db": {
+            "pos": 3,
+            "max": 5
+        }
+    },
+    "expected": {
+        "result": 1,
+        "legs": []
+    }
+}

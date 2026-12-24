@@ -1,0 +1,21 @@
+{
+    "scenario": "urlbar_label_for_falsy_not_cached",
+    "port": "urlbar_label_for",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBGlobalActions.sys.mjs:359-368 (Q3100 -- labelFor). Rust port src/zen/urlbar/urlbar_providers.rs label_for (:349). Cell: urlbar_label_for_falsy_not_cached -- the QUIRK -- an EMPTY (falsy) result is NOT cached (the if (label) truthy leg): the cache stays EMPTY (the next call runs the format leg AGAIN). Witness: quirk_falsy_not_cached.",
+    "facts": {},
+    "call": {
+        "l10n_id": "k",
+        "l10n_answer": "",
+        "initial_labels": {}
+    },
+    "expected": {
+        "result": {
+            "label": "",
+            "cache": []
+        },
+        "legs": [
+            "l10n-format:k"
+        ]
+    }
+}

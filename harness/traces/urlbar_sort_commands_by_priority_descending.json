@@ -1,0 +1,27 @@
+{
+    "scenario": "urlbar_sort_commands_by_priority_descending",
+    "port": "urlbar_sort_commands_by_priority",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:112-117 (Q3109 -- sortCommandsByPriority). Rust port src/zen/urlbar/results_learner.rs sort_commands_by_priority (:135). Cell: urlbar_sort_commands_by_priority_descending -- descending order -- 5 > 3 > 1 (the comparator difference sign). Witness: unit_main_behavior.",
+    "facts": {},
+    "call": {
+        "commands": [
+            "low",
+            "high",
+            "mid"
+        ],
+        "db": {
+            "low": 1,
+            "high": 5,
+            "mid": 3
+        }
+    },
+    "expected": {
+        "result": [
+            "high",
+            "mid",
+            "low"
+        ],
+        "legs": []
+    }
+}

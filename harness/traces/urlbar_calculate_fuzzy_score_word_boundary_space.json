@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_calculate_fuzzy_score_word_boundary_space",
+    "port": "urlbar_calculate_fuzzy_score",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350 (Q3090 -- calculateFuzzyScore). Rust port src/zen/urlbar/urlbar_providers.rs calculate_fuzzy_score (:195). Cell: urlbar_calculate_fuzzy_score_word_boundary_space -- the word-boundary bonus +15 after a SPACE: 45 + 21 = 66. Witness: behavioral_word_boundary_space.",
+    "facts": {},
+    "call": {
+        "target": "file name",
+        "query": "fn"
+    },
+    "expected": {
+        "result": 66,
+        "legs": []
+    }
+}

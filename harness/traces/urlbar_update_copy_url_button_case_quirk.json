@@ -1,0 +1,18 @@
+{
+    "scenario": "urlbar_update_copy_url_button_case_quirk",
+    "port": "urlbar_update_copy_url_button",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenSiteDataPanel.sys.mjs:176-183 (Q3051 -- updateCopyUrlButton). Rust port src/zen/urlbar/site_data_panel.rs update_copy_url_button (:62). Cell: urlbar_update_copy_url_button_case_quirk -- the case-sensitive quirk rides through the delegation: \"HTTP://x\" -> the set_disabled leg (probe N9 via U5). Witness: behavioral_handoff_sweep.",
+    "facts": {},
+    "call": {
+        "uri_exists": true,
+        "scheme": "HTTP://x"
+    },
+    "expected": {
+        "result": {
+            "set_disabled": true,
+            "remove_disabled": false
+        },
+        "legs": []
+    }
+}

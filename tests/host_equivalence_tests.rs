@@ -1278,11 +1278,41 @@ fn recorded_traces_all_match() {
     // / "set-list-disabled:<true|false>" / "update-links"; legs
     // EMPTY for the pure ports; TOTAL 145 checks). Every scenario
     // MATCHES the pinned observable.
+    // INTEGRATION-182: the URLBAR family x15 -- the FIFTEEN pub
+    // free-function ports across SEVEN urlbar JS files (canCopyUrl
+    // Q3064 / updateCopyUrlButton Q3051 -- ZenSiteDataPanel
+    // .sys.mjs; database Q3104 / shouldPrioritize Q3107 /
+    // getDeprioritizeIndex Q3108 / sortCommandsByPriority Q3109 --
+    // ZenUBResultsLearner.sys.mjs; registerZenUrlbarProviders
+    // Q3102 -- ZenUBProvider.sys.mjs; addDataToLazy Q3103 --
+    // ZenUBResultsLearner.sys.mjs; name Q3082 / calculateFuzzyScore
+    // Q3090 / getPriority Q3093 / formatValueSync Q3099 / labelFor
+    // Q3100 -- ZenUBActionsProvider.sys.mjs + ZenUBGlobalActions
+    // .sys.mjs; getViewUpdate Q3117 -- ZenUBSidebarProvider.sys.mjs;
+    // handleUrlbarClose Q3127 -- ZenUrlbarController.mjs). The ports
+    // live in urlbar/site_data_panel.rs (:25/:62) +
+    // urlbar/results_learner.rs (:46/:65/:96/:135) +
+    // urlbar/urlbar_providers.rs (:46/:95/:146/:195/:300/:319/:349/
+    // :452) + urlbar/urlbar_close.rs (:174). Witness: the FIFTEEN
+    // family bins (they ARE the contract table; 141 tests -- can_copy
+    // 9 + update_copy 8 + database 7 + should_prioritize 7 +
+    // deprioritize 7 + sort 8 + register 12 + add_data 10 + name 8 +
+    // fuzzy 15 + priority 7 + format_value 8 + label_for 8 + view_update
+    // 11 + close 16); the generator pins the replica against the bins
+    // (145 pin checks transcribed from the bin tests -- the splits:
+    // the shouldPrioritize falsy SP7 rides alone, the getDeprioritize-
+    // Index GD1/GD1b ride as two, the handleUrlbarClose security rides
+    // as three) and the emitted cells cross-check it (81 -- the
+    // observables: the result + the leg chains "get-instance-for-sap:<sap>"
+    // / "lazy-materialized" / "get-provider:<name>" / "new:<ctor>" /
+    // "register-provider:<provider>" / "parse:<data>" / "assign:<parsed>"
+    // / "l10n-format:<id>"; legs EMPTY for the pure ports; TOTAL 226
+    // checks). Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4418,
-        "the recorded slice covers four thousand four hundred eighteen scenarios"
+        4499,
+        "the recorded slice covers four thousand four hundred ninety-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1305,7 +1335,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4418; divergence 0; unsupported 0; total 4418"),
+        report.contains("summary: match 4499; divergence 0; unsupported 0; total 4499"),
         "the summary counts: {report}"
     );
     for spec in &specs {

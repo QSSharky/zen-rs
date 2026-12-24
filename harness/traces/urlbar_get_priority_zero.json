@@ -1,0 +1,12 @@
+{
+    "scenario": "urlbar_get_priority_zero",
+    "port": "urlbar_get_priority",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:443-445 (Q3093 -- getPriority). Rust port src/zen/urlbar/urlbar_providers.rs get_priority (:300). Cell: urlbar_get_priority_zero -- the numeric zero, EXACTLY (the boundary contrast pins it is NOT 1). Witness: unit_returns_zero.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": 0,
+        "legs": []
+    }
+}

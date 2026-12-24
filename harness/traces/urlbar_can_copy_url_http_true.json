@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_can_copy_url_http_true",
+    "port": "urlbar_can_copy_url",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenSiteDataPanel.sys.mjs:430-436 (Q3064 -- canCopyUrl). Rust port src/zen/urlbar/site_data_panel.rs can_copy_url (:25). Cell: urlbar_can_copy_url_http_true -- the http scheme answers true (the startsWith \"http\" prefix leg). Witness: behavioral_http_scheme.",
+    "facts": {},
+    "call": {
+        "uri_exists": true,
+        "scheme": "http://example.com"
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

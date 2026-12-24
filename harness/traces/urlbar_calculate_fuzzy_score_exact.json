@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_calculate_fuzzy_score_exact",
+    "port": "urlbar_calculate_fuzzy_score",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350 (Q3090 -- calculateFuzzyScore). Rust port src/zen/urlbar/urlbar_providers.rs calculate_fuzzy_score (:195). Cell: urlbar_calculate_fuzzy_score_exact -- the EXACT match (case-insensitive): EXACT_MATCH_SCORE = 1000000. Witness: behavioral_exact_match.",
+    "facts": {},
+    "call": {
+        "target": "Firefox",
+        "query": "firefox"
+    },
+    "expected": {
+        "result": 1000000,
+        "legs": []
+    }
+}

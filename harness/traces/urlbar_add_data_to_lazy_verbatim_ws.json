@@ -1,0 +1,19 @@
+{
+    "scenario": "urlbar_add_data_to_lazy_verbatim_ws",
+    "port": "urlbar_add_data_to_lazy",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:15-19 (Q3103 -- addDataToLazy). Rust port src/zen/urlbar/urlbar_providers.rs add_data_to_lazy (:95). Cell: urlbar_add_data_to_lazy_verbatim_ws -- the input string reaches the parse VERBATIM -- no trim, no transform (whitespace included). Witness: unit_data_forwards_verbatim.",
+    "facts": {},
+    "call": {
+        "data": "  {\"a\":1}  ",
+        "parse_ok": true,
+        "parsed": "{\"a\":1}"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "parse:  {\"a\":1}  ",
+            "assign:{\"a\":1}"
+        ]
+    }
+}

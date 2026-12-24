@@ -1,0 +1,17 @@
+{
+    "scenario": "urlbar_should_prioritize_none_false",
+    "port": "urlbar_should_prioritize",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:86-92 (Q3107 -- shouldPrioritize). Rust port src/zen/urlbar/results_learner.rs should_prioritize (:65). Cell: urlbar_should_prioritize_none_false -- the null/undefined leg: the falsy guard answers false WITHOUT a db read. Witness: unit_falsy_guard.",
+    "facts": {},
+    "call": {
+        "command_id": null,
+        "db": {
+            "zen:a": 3
+        }
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "scenario": "urlbar_should_prioritize_zero_false",
+    "port": "urlbar_should_prioritize",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBResultsLearner.sys.mjs:86-92 (Q3107 -- shouldPrioritize). Rust port src/zen/urlbar/results_learner.rs should_prioritize (:65). Cell: urlbar_should_prioritize_zero_false -- 0 is falsy (!!0) -> false. Witness: edge_zero_and_negative.",
+    "facts": {},
+    "call": {
+        "command_id": "zero",
+        "db": {
+            "zero": 0,
+            "neg": -2
+        }
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

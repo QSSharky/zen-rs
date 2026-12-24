@@ -1,0 +1,17 @@
+{
+    "scenario": "urlbar_format_value_sync_unicode",
+    "port": "urlbar_format_value_sync",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBGlobalActions.sys.mjs:347-349 (Q3099 -- formatValueSync). Rust port src/zen/urlbar/urlbar_providers.rs format_value_sync (:319). Cell: urlbar_format_value_sync_unicode -- the answer rides byte-for-byte -- no normalization on either hop (Cyrillic + Latin-1 + em-dash; CJK FORBIDDEN repo-wide). Witness: unit_unicode_passthrough.",
+    "facts": {},
+    "call": {
+        "l10n_id": "k",
+        "l10n_answer": "caf\u00e9 \u2014 \u041f\u0440\u0438\u0432\u0435\u0442 \u2014 \u043c\u0438\u0440"
+    },
+    "expected": {
+        "result": "caf\u00e9 \u2014 \u041f\u0440\u0438\u0432\u0435\u0442 \u2014 \u043c\u0438\u0440",
+        "legs": [
+            "l10n-format:k"
+        ]
+    }
+}

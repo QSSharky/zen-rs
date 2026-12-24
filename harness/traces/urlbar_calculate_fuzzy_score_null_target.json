@@ -1,0 +1,15 @@
+{
+    "scenario": "urlbar_calculate_fuzzy_score_null_target",
+    "port": "urlbar_calculate_fuzzy_score",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBActionsProvider.sys.mjs:293-350 (Q3090 -- calculateFuzzyScore). Rust port src/zen/urlbar/urlbar_providers.rs calculate_fuzzy_score (:195). Cell: urlbar_calculate_fuzzy_score_null_target -- the undefined target leg (the falsy gate). Witness: behavioral_null_target.",
+    "facts": {},
+    "call": {
+        "target": null,
+        "query": "abc"
+    },
+    "expected": {
+        "result": 0,
+        "legs": []
+    }
+}

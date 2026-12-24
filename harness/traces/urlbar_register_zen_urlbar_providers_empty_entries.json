@@ -1,0 +1,19 @@
+{
+    "scenario": "urlbar_register_zen_urlbar_providers_empty_entries",
+    "port": "urlbar_register_zen_urlbar_providers",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/urlbar/ZenUBProvider.sys.mjs:15-24 (Q3102 -- registerZenUrlbarProviders). Rust port src/zen/urlbar/urlbar_providers.rs register_zen_urlbar_providers (:46). Cell: urlbar_register_zen_urlbar_providers_empty_entries -- the getInstanceForSap(\"urlbar\") read happens FIRST and UNCONDITIONALLY -- even with EMPTY entries nothing else runs. Witness: unit_instance_read_first_even_with_empty_entries.",
+    "facts": {},
+    "call": {
+        "instance_answer": 91,
+        "entries": [],
+        "existing": []
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "get-instance-for-sap:urlbar",
+            "lazy-materialized"
+        ]
+    }
+}
