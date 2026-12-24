@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_words_nel_glues",
+    "port": "settings_words",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:52-54 (Q2212 -- words). Rust port src/zen/settings/lib.rs words (:137). Cell: settings_words_nel_glues -- U+0085 (NEL) is NOT \\s for the ES set -- it GLUES (the Rust char::is_whitespace divergence -- recorded, not followed). Witness: whitespace_class_membership_pinned.",
+    "facts": {},
+    "call": {
+        "input_value": "a\u0085 b"
+    },
+    "expected": {
+        "result": [
+            "a\u0085",
+            "b"
+        ],
+        "legs": [
+            "lower:a\u0085 b"
+        ]
+    }
+}

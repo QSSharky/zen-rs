@@ -1253,11 +1253,36 @@ fn recorded_traces_all_match() {
     // "focus:<win>" / "open-addons-mgr:<win>|<literal>"; legs EMPTY
     // for the pure splitter; TOTAL 83 checks). Every scenario
     // MATCHES the pinned observable.
+    // INTEGRATION-181: the settings PRIMITIVES cluster x59 -- the
+    // TEN pub ports across FIVE settings JS files (windowURL Q2165
+    // / windowType Q2166 -- ZenSettings.sys.mjs; isToggle Q2171 /
+    // commit Q2175 -- ZenSettingsWindow.mjs; words Q2212 / matches
+    // Q2219 / isHiddenWithin Q2221 -- ZenSettingsFilter.mjs;
+    // setDisabled Q2238 -- ZenSettingsGeneral.mjs; onPaneShown
+    // Q2244 / triggerDisplay Q2246 -- ZenSettingsLinks.mjs). The
+    // ports live in settings/lib.rs (:75/:84/:91/:137/:148/:154/
+    // :185 -- the B058-era ports + B363/B364) + settings/window_ops.rs
+    // (:59 -- commit; the CommittedValue enum :20; B361) +
+    // settings/links_ops.rs (:43/:123 -- B360/B363). Witness: the
+    // TEN family bins (they ARE the contract table; 85 tests -- url
+    // 7 + type 7 + toggle 7 + commit 10 + words 7 + matches 7 +
+    // hidden 9 + disabled 7 + pane 9 + display 15; the ground
+    // truth: probe b360_probe.js 27/27 (pins T1-T14) + probe
+    // b361_probe.js 21/21 (pins M1-M10) + probe b363_probe.js 18/18
+    // (pins P1-P8) + probe b364_probe.js 21/21 (pins H1-H9) + the
+    // B058-era FINDINGS); the generator pins the replica against
+    // the bins (86 pin checks transcribed from the 85 bin tests --
+    // the words family-pin test rides as two checks: consumer-shape
+    // + closure-contract) and the emitted cells cross-check it (59
+    // -- the observables: the result + the leg chains "lower:<raw>"
+    // / "set-list-disabled:<true|false>" / "update-links"; legs
+    // EMPTY for the pure ports; TOTAL 145 checks). Every scenario
+    // MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4359,
-        "the recorded slice covers four thousand three hundred fifty-nine scenarios"
+        4418,
+        "the recorded slice covers four thousand four hundred eighteen scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1280,7 +1305,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4359; divergence 0; unsupported 0; total 4359"),
+        report.contains("summary: match 4418; divergence 0; unsupported 0; total 4418"),
         "the summary counts: {report}"
     );
     for spec in &specs {

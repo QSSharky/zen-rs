@@ -1,0 +1,14 @@
+{
+    "scenario": "settings_on_pane_shown_padded_silent",
+    "port": "settings_on_pane_shown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsLinks.mjs:45-49 (Q2244 -- onPaneShown). Rust port src/zen/settings/links_ops.rs on_pane_shown (:123). Cell: settings_on_pane_shown_padded_silent -- NO trim: the whitespace-padded id is silent. Witness: behavioral_no_trim (P5).",
+    "facts": {},
+    "call": {
+        "pane": " links"
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

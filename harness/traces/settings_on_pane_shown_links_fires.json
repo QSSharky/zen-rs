@@ -1,0 +1,16 @@
+{
+    "scenario": "settings_on_pane_shown_links_fires",
+    "port": "settings_on_pane_shown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsLinks.mjs:45-49 (Q2244 -- onPaneShown). Rust port src/zen/settings/links_ops.rs on_pane_shown (:123). Cell: settings_on_pane_shown_links_fires -- the VERBATIM pane-id \"links\" fires the update seam exactly once. Witness: unit_match_fires (P1).",
+    "facts": {},
+    "call": {
+        "pane": "links"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "update-links"
+        ]
+    }
+}

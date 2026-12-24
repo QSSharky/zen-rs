@@ -1,0 +1,18 @@
+{
+    "scenario": "settings_words_zwsp_glues",
+    "port": "settings_words",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:52-54 (Q2212 -- words). Rust port src/zen/settings/lib.rs words (:137). Cell: settings_words_zwsp_glues -- U+200B (ZWSP) is NOT \\s -- it GLUES (not stripped, the total-comparison witness). Witness: adversarial_payloads_exact_token_passthrough.",
+    "facts": {},
+    "call": {
+        "input_value": "a\u200bb"
+    },
+    "expected": {
+        "result": [
+            "a\u200bb"
+        ],
+        "legs": [
+            "lower:a\u200bb"
+        ]
+    }
+}

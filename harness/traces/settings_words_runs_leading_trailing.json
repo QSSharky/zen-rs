@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_words_runs_leading_trailing",
+    "port": "settings_words",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:52-54 (Q2212 -- words). Rust port src/zen/settings/lib.rs words (:137). Cell: settings_words_runs_leading_trailing -- leading, trailing and run-boundary empties drop (the split emits them, the filter removes them). Witness: edge_runs_leading_trailing_and_empty.",
+    "facts": {},
+    "call": {
+        "input_value": " a  \t b "
+    },
+    "expected": {
+        "result": [
+            "a",
+            "b"
+        ],
+        "legs": [
+            "lower: a  \t b "
+        ]
+    }
+}

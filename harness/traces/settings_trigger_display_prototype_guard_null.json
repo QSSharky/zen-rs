@@ -1,0 +1,15 @@
+{
+    "scenario": "settings_trigger_display_prototype_guard_null",
+    "port": "settings_trigger_display",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsLinks.mjs:67-82 (Q2246 -- triggerDisplay). Rust port src/zen/settings/links_ops.rs trigger_display (:43). Cell: settings_trigger_display_prototype_guard_null -- THE RECORDED QUIRK (not mirrored): the port guard is OWN-KEYS -- \"constructor\" answers None (the JS `in` would pass it via the prototype chain into the empty join). Witness: behavioral_prototype_guard (T13).",
+    "facts": {},
+    "call": {
+        "value": "constructor",
+        "is_mac": false
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

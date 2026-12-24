@@ -1,0 +1,17 @@
+{
+    "scenario": "settings_matches_empty_word_in_text",
+    "port": "settings_matches",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:154-156 (Q2219 -- matches). Rust port src/zen/settings/lib.rs matches (:148). Cell: settings_matches_empty_word_in_text -- the empty word occurs in every text (includes(\"\") is true). Witness: contract_pinned_vacuous_truth_and_plain_substring.",
+    "facts": {},
+    "call": {
+        "text": "abc",
+        "words": [
+            ""
+        ]
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

@@ -9927,6 +9927,101 @@ Quick-гейты чисты после фикса: check 120 = baseline, clippy
 СЦЕНАРИИ — тест-функции не прибавляются; witness-51 тест уже
 жили в существующих бинах).
 
+## Срез 154 (INTEGRATION-181): кластер settings-примитивов —
+ПЯТЬ JS-файлов settings-домена — ДЕСЯТЬ pub-портов (windowURL
+Q2165 / windowType Q2166 — ZenSettings.sys.mjs :16/:20 — чистые
+константные геттеры, URL 73 символа / токен «Zen:Settings» 12
+символов — VERBATIM; isToggle Q2171 — ZenSettingsWindow.mjs
+:38 — байт-точная сверка «moz-toggle»; commit Q2175 —
+ZenSettingsWindow.mjs :93 — трёхветочный селектор значения +
+CommittedValue-enum :20 (Text/Flag/Undefined); words Q2212 /
+matches Q2219 / isHiddenWithin Q2221 — ZenSettingsFilter.mjs
+:52/:154/:165; setDisabled Q2238 — ZenSettingsGeneral.mjs :346
+— write-forward клоужа; onPaneShown Q2244 / triggerDisplay
+Q2246 — ZenSettingsLinks.mjs :45/:67; порты — src/zen/settings/
+lib.rs :75/:84/:91/:137/:148/:154/:185 + window_ops.rs commit
+:59 + links_ops.rs :43/:123). update Q2224 (ZenSettingsGeneral.mjs
+:71) — ОТЛОЖЕН (бина НЕТ — записано).
+
+Witness-контракт — ДЕСЯТЬ бинов (они И ЕСТЬ контрактная
+таблица): window_url 7 + window_type 7 + is_toggle 7 + commit
+10 + words 7 + matches 7 + is_hidden_within 9 + set_disabled 7
++ on_pane_shown 9 + trigger_display 15 = 85 тестов (ground
+truth: probe b360_probe.js 27/27 — пины T1-T14 + probe
+b361_probe.js 21/21 — пины M1-M10 + probe b363_probe.js 18/18 —
+пины P1-P8 + probe b364_probe.js 21/21 — пины H1-H9 + B058-era
+FINDINGS). Генератор: 86 пинов из bin-тестов (words family-pin
+— ДВЕ проверки: consumer-shape + closure-contract) + 59
+emitted-ячеек = 145 проверок. Конвенции ног: «lower:<raw>» —
+words (lower-шов вызывается РОВНО ОДИН раз с СЫРЫМ значением);
+«set-list-disabled:<true|false>» — set_disabled (passthrough —
+РОВНО ОДИН раз; формы :349 initial-lock и :357 render-tail);
+«update-links» — on_pane_shown (ТОЛЬКО VERBATIM-панель
+«links»); legs ПУСТЫ у семи портов (PURE — результат сам есть
+observable). RESULT: value-порты выдают Rust-возврат
+(константный &str / bool / Vec<String> / Option<String>);
+commit — CommittedValue, отображённый в JSON-домен (Text ->
+строка, Flag -> bool, Undefined -> Value::Null — нога JS
+undefined); VOID-порты (set_disabled / on_pane_shown — JS
+undefined) -> Value::Null.
+
+Особенности (записаны, НЕ починены): (1) commit M4 — prefOn
+присутствует + prefOff ОТСУТСТВУЕТ -> JS undefined (порт —
+Undefined-вариант, None-шов, НЕ починено); (2) commit M8 —
+EMPTY prefOn есть Text("") — пустая строка и отсутствующий
+ключ — РАЗНЫЕ ноги; (3) words — U+0085 (NEL) и U+200B (ZWSP)
+НЕ входят в \s-набор ES (Rust char::is_whitespace ДИВЕРГИРУЕТ
+на U+0085 — записано, НЕ последовано); U+FEFF (ZWNBSP) ВХОДИТ
+в \s (дивергенция в обратную сторону — записано); spec-набор
+— 25 членов (witness node v24.22.1); (4) trigger_display — JS
+`in`-гард включает ПРОТОТИП-цепь («constructor»/«toString»
+прошли бы гард и ответили ПУСТЫМ join "") — порт own-keys —
+дивергенция ЗАПИСАНА, НЕ зеркалена (T13); (5) trigger_display
+— одиночный «shift» отвечает «Shift» ЛАТИНЕЙШЕ на ОБЕИХ
+платформах (НЕ Mac-глиф — VERBATIM); Mac-сепаратор join ПУСТОЙ
+(глифы конкатенируются); Mac-глифы U+2303/U+2325/U+21E7/U+2318
+едут \u-эскейпами в коде порта (урок deepscan — литералы
+никогда не появляются в исходнике); (6) on_pane_shown — EXACT
+== (case-SENSITIVE, NO trim, NO contains — пины P4/P5/P6); (7)
+is_hidden_within — гард (node && node != ancestor) БЕЖИТ ПЕРЕД
+телом: скрытость самого ancestor НИКОГДА не читается (пины
+H3/H4/H7); пустая цепь -> false (H5).
+
+Wire — НОВЫЙ семейный файл wirings/settings_primitives.rs
+(десять wire-функций; doc-комментарий несёт leg-конвенции
+попорта; префикс settings_* СВОБОДЕН для ДЕСЯТИ ключей —
+сверено ДВАЖДЫ: реестр + dispatch-таблица, 0 коллизий;
+занятые соседи: settings_shortcuts_* (6, INTEGRATION-180) +
+zen_settings_* (13, INTEGRATION-178) +
+routing_open_space_routing_settings). Register: wirings/mod.rs
+(mod + ре-экспорт между session_manager / settings_shortcuts) +
+equivalence/mod.rs (use-имена + 10 dispatch-арм после
+settings_shortcuts_window, перед manager_link_click —
+соседство settings-домена). Метрики: трассы 4359 -> 4418
+(+59); cp 127.27% -> 127.65% (rust 3379 -> 3389, +10 — десять
+wire-имён; пул 2655 инвариантен — он описывает оригинальную
+сторону); occ 4012 -> 4022 (+10); mine 3490 -> 3500 (+10);
+реестр 1183 -> 1193 named-арм (+10); run_spec строка 620 ->
+623 / размер 1546 -> 1556 (audit re-extraction); очередь md5
+7a76851b -> f290e04a (audit-регенерация — tool-managed, x2
+стабилен; DONE / NS-метки не тронуты); счётчики DONE 1469 /
+NS 1364 — без движений; остаток 1217 — инвариантен.
+Инциденты: clippy — doc_lazy_continuation x5 (абзац, СЛЕДУЮЩИЙ
+сразу за doc-списком БЕЗ пустой строки-разделителя, парсится
+как lazy continuation list-item — фикс структурный: пустая
+строка-разделитель; FIRST quick-прогон поймал 197, после фикса
+192 = baseline); генератор — 145 / 145 проверок с первого
+прогона (86 пинов + 59 ячейки), трейсы PURE ASCII (Mac-глифы
+\u-эскейпами). Quick-гейты чисты после фикса: check 120 =
+baseline, clippy 192 = baseline (футер «192 warnings emitted»
+авторитетен), eq_op 2 — бейслайны варнингов НЕ дрейфуют;
+харнес 2 / 2 (4418 / 4418) — все 59 MATCH с первого прогона;
+witness-бины 85 / 85 (10 бинов); dup-гейт — отдельным вызовом
+ПОСЛЕ доковых правок (гейтовая дисциплина); полный сьёт —
+дельта к b180 ОЖИДАЕТСЯ НУЛЕВАЯ: 11970 / 0 @ 1432 (59 новых
+файлов суть СЦЕНАРИИ — тест-функции не прибавляются;
+witness-85 тестов уже жили в существующих бинах).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -12408,6 +12503,41 @@ Quick-гейты чисты после фикса: check 120 = baseline, clippy
 | session_manager_store_file_path_typical | session_manager_store_file_path | hand-fixture | match |
 | set_allow_none_false | set_allow_none | hand-fixture | match |
 | set_allow_none_true | set_allow_none | hand-fixture | match |
+| settings_commit_empty_element_value | settings_commit | hand-fixture | match |
+| settings_commit_empty_pref_on_is_text | settings_commit | hand-fixture | match |
+| settings_commit_flag_false | settings_commit | hand-fixture | match |
+| settings_commit_flag_true | settings_commit | hand-fixture | match |
+| settings_commit_missing_pref_off_undefined | settings_commit | hand-fixture | match |
+| settings_commit_non_toggle_text | settings_commit | hand-fixture | match |
+| settings_commit_toggle_idle_pref_off | settings_commit | hand-fixture | match |
+| settings_commit_toggle_pressed_pref_on | settings_commit | hand-fixture | match |
+| settings_is_hidden_within_ancestor_hidden_ignored | settings_is_hidden_within | hand-fixture | match |
+| settings_is_hidden_within_clean_walk | settings_is_hidden_within | hand-fixture | match |
+| settings_is_hidden_within_deep_hidden | settings_is_hidden_within | hand-fixture | match |
+| settings_is_hidden_within_element_hidden | settings_is_hidden_within | hand-fixture | match |
+| settings_is_hidden_within_empty_chain | settings_is_hidden_within | hand-fixture | match |
+| settings_is_hidden_within_no_ancestor_clean | settings_is_hidden_within | hand-fixture | match |
+| settings_is_hidden_within_self_ancestor | settings_is_hidden_within | hand-fixture | match |
+| settings_is_hidden_within_unreachable_hidden | settings_is_hidden_within | hand-fixture | match |
+| settings_is_toggle_case_variant_false | settings_is_toggle | hand-fixture | match |
+| settings_is_toggle_empty_false | settings_is_toggle | hand-fixture | match |
+| settings_is_toggle_moz_button_false | settings_is_toggle | hand-fixture | match |
+| settings_is_toggle_moz_toggle_true | settings_is_toggle | hand-fixture | match |
+| settings_is_toggle_padded_false | settings_is_toggle | hand-fixture | match |
+| settings_matches_all_present | settings_matches | hand-fixture | match |
+| settings_matches_case_sensitive | settings_matches | hand-fixture | match |
+| settings_matches_empty_word_in_text | settings_matches | hand-fixture | match |
+| settings_matches_metachar_literal | settings_matches | hand-fixture | match |
+| settings_matches_missing_word | settings_matches | hand-fixture | match |
+| settings_matches_vacuous_empty_words | settings_matches | hand-fixture | match |
+| settings_on_pane_shown_case_variant_silent | settings_on_pane_shown | hand-fixture | match |
+| settings_on_pane_shown_empty_silent | settings_on_pane_shown | hand-fixture | match |
+| settings_on_pane_shown_links_fires | settings_on_pane_shown | hand-fixture | match |
+| settings_on_pane_shown_other_silent | settings_on_pane_shown | hand-fixture | match |
+| settings_on_pane_shown_padded_silent | settings_on_pane_shown | hand-fixture | match |
+| settings_on_pane_shown_superstring_silent | settings_on_pane_shown | hand-fixture | match |
+| settings_set_disabled_false_rides | settings_set_disabled | hand-fixture | match |
+| settings_set_disabled_true_rides | settings_set_disabled | hand-fixture | match |
 | settings_shortcuts_keys_a_plus_loss | settings_shortcuts_keys | hand-fixture | match |
 | settings_shortcuts_keys_astral | settings_shortcuts_keys | hand-fixture | match |
 | settings_shortcuts_keys_astral_plus_loss | settings_shortcuts_keys | hand-fixture | match |
@@ -12440,6 +12570,30 @@ Quick-гейты чисты после фикса: check 120 = baseline, clippy
 | settings_shortcuts_window_absent | settings_shortcuts_window | hand-fixture | match |
 | settings_shortcuts_window_basic | settings_shortcuts_window | hand-fixture | match |
 | settings_shortcuts_window_special_rides | settings_shortcuts_window | hand-fixture | match |
+| settings_trigger_display_accel_mac | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_accel_non_mac | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_case_insensitive | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_combo | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_combo_mac | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_double_shift | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_duplicates_collapse | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_empty_value | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_map_order | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_prototype_guard_null | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_single_shift | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_single_shift_mac | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_trim | settings_trigger_display | hand-fixture | match |
+| settings_trigger_display_unknown_null | settings_trigger_display | hand-fixture | match |
+| settings_window_type_basic | settings_window_type | hand-fixture | match |
+| settings_window_url_basic | settings_window_url | hand-fixture | match |
+| settings_words_basic_lower | settings_words | hand-fixture | match |
+| settings_words_empty_input | settings_words | hand-fixture | match |
+| settings_words_feff_splits | settings_words | hand-fixture | match |
+| settings_words_nbsp_splits | settings_words | hand-fixture | match |
+| settings_words_nel_glues | settings_words | hand-fixture | match |
+| settings_words_runs_leading_trailing | settings_words | hand-fixture | match |
+| settings_words_ws_only | settings_words | hand-fixture | match |
+| settings_words_zwsp_glues | settings_words | hand-fixture | match |
 | share_dialog_boost_data_empty_name | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_data_full | share_dialog_boost_data | hand-fixture | match |
 | share_dialog_boost_info_normal | share_dialog_on_boost_info_button_pressed | hand-fixture | match |
@@ -14289,4 +14443,4 @@ Quick-гейты чисты после фикса: check 120 = baseline, clippy
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4359; divergence 0; unsupported 0; total 4359
+summary: match 4418; divergence 0; unsupported 0; total 4418

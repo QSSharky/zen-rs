@@ -1,0 +1,23 @@
+{
+    "scenario": "settings_is_hidden_within_no_ancestor_clean",
+    "port": "settings_is_hidden_within",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:165-171 (Q2221 -- isHiddenWithin). Rust port src/zen/settings/lib.rs is_hidden_within (:185). Cell: settings_is_hidden_within_no_ancestor_clean -- all clean, no ancestor pair: false (the walk ends at the chain end). Witness: unit_clean_no_ancestor (H9).",
+    "facts": {},
+    "call": {
+        "chain": [
+            [
+                false,
+                false
+            ],
+            [
+                false,
+                false
+            ]
+        ]
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

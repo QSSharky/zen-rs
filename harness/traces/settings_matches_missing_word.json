@@ -1,0 +1,17 @@
+{
+    "scenario": "settings_matches_missing_word",
+    "port": "settings_matches",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:154-156 (Q2219 -- matches). Rust port src/zen/settings/lib.rs matches (:148). Cell: settings_matches_missing_word -- one absent token sinks the whole conjunction. Witness: unit_every_word_must_occur_as_substring.",
+    "facts": {},
+    "call": {
+        "text": "zen settings window",
+        "words": [
+            "browser"
+        ]
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

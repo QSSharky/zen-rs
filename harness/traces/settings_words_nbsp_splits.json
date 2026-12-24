@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_words_nbsp_splits",
+    "port": "settings_words",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:52-54 (Q2212 -- words). Rust port src/zen/settings/lib.rs words (:137). Cell: settings_words_nbsp_splits -- U+00A0 (NBSP) IS \\s -- it SPLITS (the membership-set witness). Witness: whitespace_class_membership_pinned.",
+    "facts": {},
+    "call": {
+        "input_value": "a\u00a0b"
+    },
+    "expected": {
+        "result": [
+            "a",
+            "b"
+        ],
+        "legs": [
+            "lower:a\u00a0b"
+        ]
+    }
+}

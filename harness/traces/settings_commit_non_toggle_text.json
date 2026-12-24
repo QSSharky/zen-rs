@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_commit_non_toggle_text",
+    "port": "settings_commit",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/ZenSettingsWindow.mjs:93-104 (Q2175 -- commit). Rust port src/zen/settings/window_ops.rs commit (:59). Cell: settings_commit_non_toggle_text -- the non-toggle leg writes the element value (the Text side of the domain). Witness: unit_non_toggle_text (M1).",
+    "facts": {},
+    "call": {
+        "is_toggle": false,
+        "element_value": "42",
+        "dataset_has_pref_on": false,
+        "pressed": false,
+        "pref_on": "",
+        "pref_off": null
+    },
+    "expected": {
+        "result": "42",
+        "legs": []
+    }
+}

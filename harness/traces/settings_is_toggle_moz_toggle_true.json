@@ -1,0 +1,14 @@
+{
+    "scenario": "settings_is_toggle_moz_toggle_true",
+    "port": "settings_is_toggle",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/ZenSettingsWindow.mjs:38-40 (Q2171 -- isToggle). Rust port src/zen/settings/lib.rs is_toggle (:91). Cell: settings_is_toggle_moz_toggle_true -- the exact literal answers true (byte-exact ==). Witness: unit_exact_string_equality.",
+    "facts": {},
+    "call": {
+        "element_local_name": "moz-toggle"
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

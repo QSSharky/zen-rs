@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_commit_toggle_idle_pref_off",
+    "port": "settings_commit",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/ZenSettingsWindow.mjs:93-104 (Q2175 -- commit). Rust port src/zen/settings/window_ops.rs commit (:59). Cell: settings_commit_toggle_idle_pref_off -- the toggle-with-prefOn leg, pressed false: the dataset prefOff. Witness: unit_toggle_idle_pref_off (M3).",
+    "facts": {},
+    "call": {
+        "is_toggle": true,
+        "element_value": "",
+        "dataset_has_pref_on": true,
+        "pressed": false,
+        "pref_on": "on",
+        "pref_off": "off"
+    },
+    "expected": {
+        "result": "off",
+        "legs": []
+    }
+}

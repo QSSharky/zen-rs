@@ -1,0 +1,14 @@
+{
+    "scenario": "settings_is_toggle_moz_button_false",
+    "port": "settings_is_toggle",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/ZenSettingsWindow.mjs:38-40 (Q2171 -- isToggle). Rust port src/zen/settings/lib.rs is_toggle (:91). Cell: settings_is_toggle_moz_button_false -- the sibling element answers false (the listener-event branch flips). Witness: unit_exact_string_equality.",
+    "facts": {},
+    "call": {
+        "element_local_name": "moz-button"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

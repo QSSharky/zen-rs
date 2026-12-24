@@ -1,0 +1,14 @@
+{
+    "scenario": "settings_on_pane_shown_superstring_silent",
+    "port": "settings_on_pane_shown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsLinks.mjs:45-49 (Q2244 -- onPaneShown). Rust port src/zen/settings/links_ops.rs on_pane_shown (:123). Cell: settings_on_pane_shown_superstring_silent -- NO contains: the superstring id is silent (EXACT equality). Witness: behavioral_exact_equality (P6).",
+    "facts": {},
+    "call": {
+        "pane": "links-panel"
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

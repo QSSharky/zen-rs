@@ -1,0 +1,12 @@
+{
+    "scenario": "settings_window_type_basic",
+    "port": "settings_window_type",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/ZenSettings.sys.mjs:20-22 (Q2166 -- windowType). Rust port src/zen/settings/lib.rs window_type (:84). Cell: settings_window_type_basic -- the token rides verbatim -- the enumerator argument of the window manager (head.js:18/:27 consumer). Witness: unit_returns_the_settings_window_type.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": "Zen:Settings",
+        "legs": []
+    }
+}

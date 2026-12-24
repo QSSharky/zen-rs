@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_commit_toggle_pressed_pref_on",
+    "port": "settings_commit",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/ZenSettingsWindow.mjs:93-104 (Q2175 -- commit). Rust port src/zen/settings/window_ops.rs commit (:59). Cell: settings_commit_toggle_pressed_pref_on -- the toggle-with-prefOn leg, pressed true: the dataset prefOn. Witness: unit_toggle_pressed_pref_on (M2).",
+    "facts": {},
+    "call": {
+        "is_toggle": true,
+        "element_value": "",
+        "dataset_has_pref_on": true,
+        "pressed": true,
+        "pref_on": "on",
+        "pref_off": "off"
+    },
+    "expected": {
+        "result": "on",
+        "legs": []
+    }
+}

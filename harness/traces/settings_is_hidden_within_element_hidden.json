@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_is_hidden_within_element_hidden",
+    "port": "settings_is_hidden_within",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:165-171 (Q2221 -- isHiddenWithin). Rust port src/zen/settings/lib.rs is_hidden_within (:185). Cell: settings_is_hidden_within_element_hidden -- the hidden element itself answers true (the body check). Witness: unit_element_hidden (H1).",
+    "facts": {},
+    "call": {
+        "chain": [
+            [
+                true,
+                false
+            ]
+        ]
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

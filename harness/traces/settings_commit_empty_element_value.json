@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_commit_empty_element_value",
+    "port": "settings_commit",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/ZenSettingsWindow.mjs:93-104 (Q2175 -- commit). Rust port src/zen/settings/window_ops.rs commit (:59). Cell: settings_commit_empty_element_value -- the empty element value is a REAL Text value (the empty string rides, not absence). Witness: edge_empty_element_value (M7).",
+    "facts": {},
+    "call": {
+        "is_toggle": false,
+        "element_value": "",
+        "dataset_has_pref_on": false,
+        "pressed": false,
+        "pref_on": "",
+        "pref_off": null
+    },
+    "expected": {
+        "result": "",
+        "legs": []
+    }
+}

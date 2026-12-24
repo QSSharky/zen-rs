@@ -12642,25 +12642,97 @@ MATCH с первого прогона; witness 51/51 (3 бина); dup —
 Слайс подведён — шесть портов в 32 ячейках; NS-остаток
 семьи 27 строк — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-181: settings-кластер
-примитивов (settings-домен — продолжение соседства b180) —
-слайс 1 — ДЕСЯТЬ bin-backed DONE-портов (windowURL Q2165 /
-windowType Q2166 — ZenSettings.sys.mjs :16/:20 — чистые
-константные геттеры; isToggle Q2171 — ZenSettingsWindow.mjs
-:38; commit Q2175 — ZenSettingsWindow.mjs :93 + CommittedValue;
-words Q2212 / matches Q2219 / isHiddenWithin Q2221 —
-ZenSettingsFilter.mjs :52/:154/:165; setDisabled Q2238 —
-ZenSettingsGeneral.mjs :346; onPaneShown Q2244 /
-triggerDisplay Q2246 — ZenSettingsLinks.mjs :45/:67; порты —
-src/zen/settings/lib.rs :75/:84/:91/:137/:148/:154/:185 +
-window_ops.rs commit :59 + links_ops.rs :43/:123). update
-Q2224 (ZenSettingsGeneral.mjs :71) — ОТЛОЖЕН (бина НЕТ —
-записано). Witness-бины — ДЕСЯТЬ (85 тестов: words 7 +
-matches 7 + is_hidden_within 9 + set_disabled 7 + is_toggle
-7 + window_url 7 + window_type 7 + commit 10 + on_pane_shown
-9 + trigger_display 15). Wire-префикс — кандидат settings_*
-— преверифицирован (0 точных dispatch-ключей;
-settings_shortcuts_* — отдельная строка); перепроверить с
+(батч INTEGRATION-181 от 2026-12-24; кластер settings-примитивов —
+ПЯТЬ JS-файлов settings-домена): ДЕСЯТЬ pub-портов (windowURL
+Q2165 / windowType Q2166 — ZenSettings.sys.mjs :16/:20 — чистые
+константные геттеры, URL 73 символа / токен «Zen:Settings» 12
+символов — VERBATIM; isToggle Q2171 — ZenSettingsWindow.mjs
+:38 — байт-точная сверка «moz-toggle»; commit Q2175 —
+ZenSettingsWindow.mjs :93 — трёхветочный селектор +
+CommittedValue-enum :20; words Q2212 / matches Q2219 /
+isHiddenWithin Q2221 — ZenSettingsFilter.mjs :52/:154/:165;
+setDisabled Q2238 — ZenSettingsGeneral.mjs :346; onPaneShown
+Q2244 / triggerDisplay Q2246 — ZenSettingsLinks.mjs :45/:67;
+порты — src/zen/settings/lib.rs :75/:84/:91/:137/:148/:154/
+:185 + window_ops.rs commit :59 + links_ops.rs :43/:123).
+update Q2224 (ZenSettingsGeneral.mjs :71) — ОТЛОЖЕН (бина НЕТ
+— записано).
+
+Witness-контракт — ДЕСЯТЬ бинов (контрактная таблица): 85
+тестов (url 7 + type 7 + toggle 7 + commit 10 + words 7 +
+matches 7 + hidden 9 + disabled 7 + pane 9 + display 15;
+пробы b360 27/27 — T1-T14 + b361 21/21 — M1-M10 + b363 18/18 —
+P1-P8 + b364 21/21 — H1-H9 + B058 FINDINGS). Генератор: 86
+пинов + 59 ячейки = 145 проверок. Ноги: «lower:<raw>» — words
+(РОВНО ОДИН шов с СЫРЫМ значением); «set-list-disabled:<true|
+false>» — set_disabled (passthrough — РОВНО ОДИН);
+«update-links» — on_pane_shown (ТОЛЬКО VERBATIM «links»);
+legs ПУСТЫ у семи портов (PURE). RESULT: value-порты —
+Rust-возврат; commit — CommittedValue -> JSON-домен (Text ->
+строка, Flag -> bool, Undefined -> Value::Null — нога JS
+undefined); VOID-порты -> Value::Null.
+
+Особенности (записаны, НЕ починены): (1) commit M4 — prefOff
+ОТСУТСТВУЕТ -> JS undefined (Undefined — None-шов); (2) commit
+M8 — EMPTY prefOn -> Text("") (пустая строка и отсутствующий
+ключ — РАЗНЫЕ ноги); (3) words — U+0085/U+200B НЕ в \s-наборе
+ES (Rust ДИВЕРГИРУЕТ на U+0085 — записано, НЕ последовано);
+U+FEFF ВХОДИТ в \s (дивергенция обратная); spec-набор 25
+членов (node v24.22.1); (4) trigger_display — JS `in`-гард
+включает ПРОТОТИП-цепь — порт own-keys — дивергенция ЗАПИСАНА,
+НЕ зеркалена (T13); (5) trigger_display — одиночный «shift» —
+ЛАТИНЕЙШЕ «Shift» на ОБЕИХ платформах; Mac-сепаратор ПУСТОЙ
+(глифы конкатенируются); Mac-глифы \u-эскейпами в коде; (6)
+on_pane_shown — EXACT == (case-SENSITIVE, NO trim, NO
+contains); (7) is_hidden_within — гард ПЕРЕД телом (ancestor
+hidden НИКОГДА не читается — H3/H4/H7).
+
+Wire — НОВЫЙ файл wirings/settings_primitives.rs (десять
+wire-функций; префикс settings_* СВОБОДЕН — реестр + dispatch,
+0 коллизий). Register: wirings/mod.rs (mod + ре-экспорт между
+session_manager / settings_shortcuts) + equivalence/mod.rs
+(use-имена + 10 dispatch-арм после settings_shortcuts_window,
+перед manager_link_click). Реестр 1183 -> 1193 named-арм
+(+10); run_spec 620 -> 623 / 1546 -> 1556 (audit re-extraction);
+очередь md5 7a76851b -> f290e04a (audit-регенерация —
+tool-managed, x2 стабилен; occ 4012 -> 4022, mine 3490 ->
+3500 — +10 wire-имён; дедупликации НЕТ); cp Rust 3379 ->
+3389; cp 127.27% -> 127.65% (3389 / 2655); трассы 4359 ->
+4418 (+59); DONE 1469 / NS 1364 — без движений; остаток 1217
+— без движений.
+
+Инциденты: clippy — doc_lazy_continuation x5 (абзац после
+doc-списка БЕЗ пустой строки-разделителя — продолжение
+парсится как lazy list-item; фикс структурный: пустая строка;
+FIRST quick поймал 197, после фикса 192 = baseline); генератор
+— 145/145 с первого прогона, трейсы PURE ASCII (Mac-глифы
+\u-эскейпами — литералы никогда не входят в исходник); quick
+чист (check 120, clippy 192 — футер авторитетен, eq_op 2 —
+бейслайны НЕ дрейфуют); харнес 2/2 (4418/4418) — все 59 MATCH
+с первого прогона; witness 85/85 (10 бинов); dup — отдельным
+вызовом ПОСЛЕ доков; deepscan по коду и трейсам — чист.
+
+Слайс подведён — десять портов в 59 ячейках; settings-домен
+вычерпан по bin-backed DONE (update Q2224 — отложен, бины нет).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-182: urlbar-семья
+(zen/urlbar — URL-бар: приоритеты команд, site data panel,
+обработка закрытия) — слайс 1 — ДВАДЦАТЬ bin-backed
+DONE-строк (updateCopyUrlButton Q3051 / canCopyUrl Q3064 /
+Set Q3068 / name Q3082 / calculateFuzzyScore Q3090 /
+getPriority Q3093 / formatValueSync Q3099 / labelFor Q3100 /
+registerZenUrlbarProviders Q3102 / addDataToLazy Q3103 /
+database Q3104 / shouldPrioritize Q3107 / getDeprioritizeIndex
+Q3108 / sortCommandsByPriority Q3109 / getViewUpdate Q3117 /
+matchesCloseToken Q3124 / revert Q3126 / handleUrlbarClose
+Q3127 / trimURL Q3132 / getOpenUILinkWhere Q3134; порты —
+src/zen/urlbar/ — lib.rs + results_learner.rs +
+site_data_panel.rs + urlbar_close.rs + urlbar_providers.rs —
+15 pub fn + impl-методы; DONE-тир — СМЕСЬ standalone-функций
+и struct-методов — слайс определит разведка). Witness-бины —
+~16 zen_urlbar_* (zen_common_on_urlbar_* — COMMON-домен,
+исключить; zen_little_window_is_urlbar_only — little_window-
+домен). Wire-префикс — кандидат urlbar_* — перепроверить с
 реестром ПЕРВЫМ шагом разведки: JS-строки портов, wire-имена
 + dispatch-ключи против реестра, leg-конвенции по бинам-
 свидетелям, ожидание ячеек трасс).

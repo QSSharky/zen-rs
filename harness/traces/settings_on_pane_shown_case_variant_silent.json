@@ -1,0 +1,14 @@
+{
+    "scenario": "settings_on_pane_shown_case_variant_silent",
+    "port": "settings_on_pane_shown",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsLinks.mjs:45-49 (Q2244 -- onPaneShown). Rust port src/zen/settings/links_ops.rs on_pane_shown (:123). Cell: settings_on_pane_shown_case_variant_silent -- CASE sensitivity: \"Links\" is silent (the == on strings is case-SENSITIVE). Witness: behavioral_case_sensitive (P4).",
+    "facts": {},
+    "call": {
+        "pane": "Links"
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

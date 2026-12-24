@@ -1,0 +1,16 @@
+{
+    "scenario": "settings_set_disabled_true_rides",
+    "port": "settings_set_disabled",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsGeneral.mjs:346-348 (Q2238 -- setDisabled). Rust port src/zen/settings/lib.rs set_disabled (:154). Cell: settings_set_disabled_true_rides -- the true value rides to the write seam EXACTLY once (the :349 initial-lock shape). Witness: unit_write_effect_forwards_the_value.",
+    "facts": {},
+    "call": {
+        "disabled": true
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "set-list-disabled:true"
+        ]
+    }
+}

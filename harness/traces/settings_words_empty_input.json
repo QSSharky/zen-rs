@@ -1,0 +1,16 @@
+{
+    "scenario": "settings_words_empty_input",
+    "port": "settings_words",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:52-54 (Q2212 -- words). Rust port src/zen/settings/lib.rs words (:137). Cell: settings_words_empty_input -- the empty input yields no tokens (the consumer's empty path). Witness: family_pin_consumer_shape_and_closure_contract.",
+    "facts": {},
+    "call": {
+        "input_value": ""
+    },
+    "expected": {
+        "result": [],
+        "legs": [
+            "lower:"
+        ]
+    }
+}

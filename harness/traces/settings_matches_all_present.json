@@ -1,0 +1,18 @@
+{
+    "scenario": "settings_matches_all_present",
+    "port": "settings_matches",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:154-156 (Q2219 -- matches). Rust port src/zen/settings/lib.rs matches (:148). Cell: settings_matches_all_present -- every token occurs as a plain substring -- the conjunction holds. Witness: unit_every_word_must_occur_as_substring.",
+    "facts": {},
+    "call": {
+        "text": "zen settings window",
+        "words": [
+            "zen",
+            "settings"
+        ]
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

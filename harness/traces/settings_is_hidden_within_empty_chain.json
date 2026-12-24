@@ -1,0 +1,14 @@
+{
+    "scenario": "settings_is_hidden_within_empty_chain",
+    "port": "settings_is_hidden_within",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:165-171 (Q2221 -- isHiddenWithin). Rust port src/zen/settings/lib.rs is_hidden_within (:185). Cell: settings_is_hidden_within_empty_chain -- the empty chain answers false (the null-reached walk). Witness: edge_empty_chain (H5).",
+    "facts": {},
+    "call": {
+        "chain": []
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

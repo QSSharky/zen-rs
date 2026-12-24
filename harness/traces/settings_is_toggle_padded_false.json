@@ -1,0 +1,14 @@
+{
+    "scenario": "settings_is_toggle_padded_false",
+    "port": "settings_is_toggle",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/ZenSettingsWindow.mjs:38-40 (Q2171 -- isToggle). Rust port src/zen/settings/lib.rs is_toggle (:91). Cell: settings_is_toggle_padded_false -- the padded form answers false (NO trim). Witness: edge_case_sensitivity_and_close_forms.",
+    "facts": {},
+    "call": {
+        "element_local_name": " moz-toggle"
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

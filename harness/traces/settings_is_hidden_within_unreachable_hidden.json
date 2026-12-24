@@ -1,0 +1,23 @@
+{
+    "scenario": "settings_is_hidden_within_unreachable_hidden",
+    "port": "settings_is_hidden_within",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:165-171 (Q2221 -- isHiddenWithin). Rust port src/zen/settings/lib.rs is_hidden_within (:185). Cell: settings_is_hidden_within_unreachable_hidden -- the hidden node AFTER the ancestor is UNREACHABLE (the walk stops at the ancestor). Witness: behavioral_unreachable_hidden (H7).",
+    "facts": {},
+    "call": {
+        "chain": [
+            [
+                false,
+                true
+            ],
+            [
+                true,
+                false
+            ]
+        ]
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_commit_flag_false",
+    "port": "settings_commit",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/ZenSettingsWindow.mjs:93-104 (Q2175 -- commit). Rust port src/zen/settings/window_ops.rs commit (:59). Cell: settings_commit_flag_false -- the plain-toggle leg, idle: the boolean false. Witness: unit_flag_false (M6).",
+    "facts": {},
+    "call": {
+        "is_toggle": true,
+        "element_value": "",
+        "dataset_has_pref_on": false,
+        "pressed": false,
+        "pref_on": "",
+        "pref_off": null
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

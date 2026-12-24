@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_is_hidden_within_self_ancestor",
+    "port": "settings_is_hidden_within",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:165-171 (Q2221 -- isHiddenWithin). Rust port src/zen/settings/lib.rs is_hidden_within (:185). Cell: settings_is_hidden_within_self_ancestor -- element == ancestor: false (the guard fires before any hidden check). Witness: edge_self_ancestor (H4).",
+    "facts": {},
+    "call": {
+        "chain": [
+            [
+                true,
+                true
+            ]
+        ]
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "scenario": "settings_is_hidden_within_clean_walk",
+    "port": "settings_is_hidden_within",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:165-171 (Q2221 -- isHiddenWithin). Rust port src/zen/settings/lib.rs is_hidden_within (:185). Cell: settings_is_hidden_within_clean_walk -- the ancestor reached, nothing hidden -- false. Witness: unit_clean_walk (H2).",
+    "facts": {},
+    "call": {
+        "chain": [
+            [
+                false,
+                false
+            ],
+            [
+                false,
+                true
+            ]
+        ]
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

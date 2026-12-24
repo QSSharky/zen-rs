@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_commit_missing_pref_off_undefined",
+    "port": "settings_commit",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/ZenSettingsWindow.mjs:93-104 (Q2175 -- commit). Rust port src/zen/settings/window_ops.rs commit (:59). Cell: settings_commit_missing_pref_off_undefined -- THE QUIRK: prefOn present + prefOff MISSING assigns the JS undefined -- the port answers the Undefined variant (the None seam, NOT fixed). Witness: behavioral_missing_pref_off_undefined (M4).",
+    "facts": {},
+    "call": {
+        "is_toggle": true,
+        "element_value": "",
+        "dataset_has_pref_on": true,
+        "pressed": false,
+        "pref_on": "on",
+        "pref_off": null
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

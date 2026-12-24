@@ -1,0 +1,12 @@
+{
+    "scenario": "settings_window_url_basic",
+    "port": "settings_window_url",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/ZenSettings.sys.mjs:16-18 (Q2165 -- windowURL). Rust port src/zen/settings/lib.rs window_url (:75). Cell: settings_window_url_basic -- the constant rides verbatim -- no concatenation, no formatting, no lookup (the getter IS the constant). Witness: unit_returns_the_settings_window_url.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": "chrome://browser/content/zen-components/windows/zen-settings-window.xhtml",
+        "legs": []
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "scenario": "settings_words_ws_only",
+    "port": "settings_words",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:52-54 (Q2212 -- words). Rust port src/zen/settings/lib.rs words (:137). Cell: settings_words_ws_only -- whitespace-only input yields no tokens (every token is empty and filtered). Witness: edge_runs_leading_trailing_and_empty.",
+    "facts": {},
+    "call": {
+        "input_value": "   "
+    },
+    "expected": {
+        "result": [],
+        "legs": [
+            "lower:   "
+        ]
+    }
+}

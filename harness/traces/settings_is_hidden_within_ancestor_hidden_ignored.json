@@ -1,0 +1,23 @@
+{
+    "scenario": "settings_is_hidden_within_ancestor_hidden_ignored",
+    "port": "settings_is_hidden_within",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:165-171 (Q2221 -- isHiddenWithin). Rust port src/zen/settings/lib.rs is_hidden_within (:185). Cell: settings_is_hidden_within_ancestor_hidden_ignored -- the ancestor IS hidden: false -- the guard stops the walk BEFORE the body (the ancestor hidden is NEVER read). Witness: behavioral_ancestor_hidden_ignored (H3).",
+    "facts": {},
+    "call": {
+        "chain": [
+            [
+                false,
+                false
+            ],
+            [
+                true,
+                true
+            ]
+        ]
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

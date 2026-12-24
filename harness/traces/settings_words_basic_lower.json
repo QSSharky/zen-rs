@@ -1,0 +1,19 @@
+{
+    "scenario": "settings_words_basic_lower",
+    "port": "settings_words",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsFilter.mjs:52-54 (Q2212 -- words). Rust port src/zen/settings/lib.rs words (:137). Cell: settings_words_basic_lower -- the lower seam receives the raw value EXACTLY once; the result splits on \\s+ runs (the #onInput consumer branches on words.length). Witness: unit_lower_then_split_filter_contract.",
+    "facts": {},
+    "call": {
+        "input_value": "Hello World"
+    },
+    "expected": {
+        "result": [
+            "hello",
+            "world"
+        ],
+        "legs": [
+            "lower:Hello World"
+        ]
+    }
+}

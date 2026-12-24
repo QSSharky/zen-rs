@@ -1,0 +1,15 @@
+{
+    "scenario": "settings_trigger_display_empty_value",
+    "port": "settings_trigger_display",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/settings/sections/ZenSettingsLinks.mjs:67-82 (Q2246 -- triggerDisplay). Rust port src/zen/settings/links_ops.rs trigger_display (:43). Cell: settings_trigger_display_empty_value -- the empty value splits to [\"\"] -> unknown -> None. Witness: edge_empty_value (T10).",
+    "facts": {},
+    "call": {
+        "value": "",
+        "is_mac": false
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}
