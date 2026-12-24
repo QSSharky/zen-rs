@@ -1,0 +1,22 @@
+{
+    "scenario": "github_provider_build_search_options_issues_defaults",
+    "port": "github_provider_build_search_options",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/GithubLiveFolder.sys.mjs:261-316 (Q1880 -- buildSearchOptions). Rust port src/zen/live_folders/github_provider.rs build_search_options (:65). Cell: github_provider_build_search_options_issues_defaults -- the issues + defaults leg: assignedMe ?? true -> the single string with (assignee:@me); the base tokens VERBATIM. Witness: unit_issues_defaults.",
+    "facts": {},
+    "call": {
+        "folder_type": "issues",
+        "is_json_api": false,
+        "include_drafts": null,
+        "author_me": null,
+        "assigned_me": null,
+        "review_requested": null,
+        "repo_excludes": []
+    },
+    "expected": {
+        "result": [
+            "is:issue is:open archived:false sort:updated-desc (assignee:@me)"
+        ],
+        "legs": []
+    }
+}

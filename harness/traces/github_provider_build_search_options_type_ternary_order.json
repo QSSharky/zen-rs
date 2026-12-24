@@ -1,0 +1,24 @@
+{
+    "scenario": "github_provider_build_search_options_type_ternary_order",
+    "port": "github_provider_build_search_options",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/GithubLiveFolder.sys.mjs:261-316 (Q1880 -- buildSearchOptions). Rust port src/zen/live_folders/github_provider.rs build_search_options (:65). Cell: github_provider_build_search_options_type_ternary_order -- the type TERNARY + the push order (draft:false BEFORE the -repo: legs); the json-api leg = the single string. Witness: edge_type_ternary_and_push_order.",
+    "facts": {},
+    "call": {
+        "folder_type": "pull-requests",
+        "is_json_api": true,
+        "include_drafts": false,
+        "author_me": null,
+        "assigned_me": null,
+        "review_requested": null,
+        "repo_excludes": [
+            "zen"
+        ]
+    },
+    "expected": {
+        "result": [
+            "is:pr is:open archived:false sort:updated-desc draft:false -repo:zen (assignee:@me)"
+        ],
+        "legs": []
+    }
+}

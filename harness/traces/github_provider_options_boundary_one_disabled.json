@@ -1,0 +1,74 @@
+{
+    "scenario": "github_provider_options_boundary_one_disabled",
+    "port": "github_provider_options",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/GithubLiveFolder.sys.mjs:318-374 (Q1881 -- options). Rust port src/zen/live_folders/github_provider.rs options (:231). Cell: github_provider_options_boundary_one_disabled -- the VERBATIM < 4 boundary: n=1 -> 3 entries (checkbox + separator + note) DISABLED. Witness: unit_verbatim_four_boundary.",
+    "facts": {},
+    "call": {
+        "folder_type": "issues",
+        "author_me": null,
+        "assigned_me": null,
+        "review_requested": null,
+        "include_drafts": null,
+        "repos": [
+            "only"
+        ],
+        "repo_excludes": []
+    },
+    "expected": {
+        "result": [
+            {
+                "l10nId": "zen-live-folder-github-option-author-self",
+                "key": "authorMe",
+                "checked": false
+            },
+            {
+                "l10nId": "zen-live-folder-github-option-assigned-self",
+                "key": "assignedMe",
+                "checked": true
+            },
+            {
+                "l10nId": "zen-live-folder-github-option-review-requested",
+                "key": "reviewRequested",
+                "checked": false,
+                "hidden": true
+            },
+            {
+                "l10nId": "zen-live-folder-github-option-include-drafts",
+                "key": "includeDrafts",
+                "checked": true,
+                "hidden": true
+            },
+            {
+                "type": "separator"
+            },
+            {
+                "l10nId": "zen-live-folder-github-option-repo-filter",
+                "key": "repoExclude",
+                "options": [
+                    {
+                        "l10nId": "zen-live-folder-github-option-repo",
+                        "l10nArgs": {
+                            "repo": "only"
+                        },
+                        "key": "repoExclude",
+                        "value": "only",
+                        "type": "checkbox",
+                        "checked": true
+                    },
+                    {
+                        "type": "separator"
+                    },
+                    {
+                        "l10nId": "zen-live-folder-github-option-repo-list-note",
+                        "disabled": true
+                    }
+                ],
+                "disabled": true
+            }
+        ],
+        "legs": [
+            "sort_input:only"
+        ]
+    }
+}

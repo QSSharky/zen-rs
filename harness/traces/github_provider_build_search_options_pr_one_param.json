@@ -1,0 +1,23 @@
+{
+    "scenario": "github_provider_build_search_options_pr_one_param",
+    "port": "github_provider_build_search_options",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/GithubLiveFolder.sys.mjs:261-316 (Q1880 -- buildSearchOptions). Rust port src/zen/live_folders/github_provider.rs build_search_options (:65). Cell: github_provider_build_search_options_pr_one_param -- the PR + !isJsonApi leg: ONE searchParam per enabled query (the array order decides). Witness: behavioral_pr_one_param_per_query.",
+    "facts": {},
+    "call": {
+        "folder_type": "pull-requests",
+        "is_json_api": false,
+        "include_drafts": null,
+        "author_me": null,
+        "assigned_me": true,
+        "review_requested": true,
+        "repo_excludes": []
+    },
+    "expected": {
+        "result": [
+            "is:pr is:open archived:false sort:updated-desc assignee:@me",
+            "is:pr is:open archived:false sort:updated-desc user-review-requested:@me"
+        ],
+        "legs": []
+    }
+}

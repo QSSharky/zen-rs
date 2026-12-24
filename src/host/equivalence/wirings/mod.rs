@@ -21,6 +21,7 @@ mod compact_mode;
 mod content_handler_child;
 mod emoji_ops;
 mod folders;
+mod github_provider;
 mod glance;
 mod library;
 mod library_sections;
@@ -171,6 +172,10 @@ pub(super) use emoji_ops::{
 pub(super) use folders::{
     wire_can_drop, wire_depth, wire_format_time, wire_is_inside, wire_normalize,
     wire_style_cleanup, wire_update_folder_icon,
+};
+pub(super) use github_provider::{
+    wire_github_provider_build_search_options, wire_github_provider_fetch_items,
+    wire_github_provider_options,
 };
 pub(super) use glance::{
     wire_manager_accessors_can_close_glance, wire_manager_accessors_check_permit_unload,

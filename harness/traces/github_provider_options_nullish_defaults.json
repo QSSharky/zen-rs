@@ -1,0 +1,59 @@
+{
+    "scenario": "github_provider_options_nullish_defaults",
+    "port": "github_provider_options",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/GithubLiveFolder.sys.mjs:318-374 (Q1881 -- options). Rust port src/zen/live_folders/github_provider.rs options (:231). Cell: github_provider_options_nullish_defaults -- the explicit Some(x) pass-through leg (the nullish defaults false/TRUE/false/TRUE ride the OTHER options cells). Witness: unit_nullish_defaults.",
+    "facts": {},
+    "call": {
+        "folder_type": "issues",
+        "author_me": true,
+        "assigned_me": false,
+        "review_requested": true,
+        "include_drafts": false,
+        "repos": [],
+        "repo_excludes": []
+    },
+    "expected": {
+        "result": [
+            {
+                "l10nId": "zen-live-folder-github-option-author-self",
+                "key": "authorMe",
+                "checked": true
+            },
+            {
+                "l10nId": "zen-live-folder-github-option-assigned-self",
+                "key": "assignedMe",
+                "checked": false
+            },
+            {
+                "l10nId": "zen-live-folder-github-option-review-requested",
+                "key": "reviewRequested",
+                "checked": true,
+                "hidden": true
+            },
+            {
+                "l10nId": "zen-live-folder-github-option-include-drafts",
+                "key": "includeDrafts",
+                "checked": false,
+                "hidden": true
+            },
+            {
+                "type": "separator"
+            },
+            {
+                "l10nId": "zen-live-folder-github-option-repo-filter",
+                "key": "repoExclude",
+                "options": [
+                    {
+                        "l10nId": "zen-live-folder-github-option-repo-list-note",
+                        "disabled": true
+                    }
+                ],
+                "disabled": true
+            }
+        ],
+        "legs": [
+            "sort_input:"
+        ]
+    }
+}

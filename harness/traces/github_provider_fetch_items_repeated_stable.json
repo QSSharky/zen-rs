@@ -1,0 +1,16 @@
+{
+    "scenario": "github_provider_fetch_items_repeated_stable",
+    "port": "github_provider_fetch_items",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/GithubLiveFolder.sys.mjs:33-122 (Q1876 -- fetchItems). Rust port src/zen/live_folders/live_folder.rs fetch_items (:31). Cell: github_provider_fetch_items_repeated_stable -- repeated calls agree exactly -- the stub reads no state and keeps no hidden state (the zero-sized error). Witness: purity_repeatability_and_no_hidden_state.",
+    "facts": {},
+    "call": {
+        "invocations": 5
+    },
+    "expected": {
+        "result": {
+            "error": "Unimplemented"
+        },
+        "legs": []
+    }
+}

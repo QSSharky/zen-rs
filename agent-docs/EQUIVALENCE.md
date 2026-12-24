@@ -9561,6 +9561,112 @@ witness-бины 61/61 (7 бинов); dup — вызов ОТДЕЛЬНЫЙ, п
 НУЛЕВАЯ (42 новых файла суть СЦЕНАРИИ — тест-функции не прибавляются;
 пул бинов 1432 инвариантен).
 
+## Срез 150 (INTEGRATION-177): GithubLiveFolder.sys.mjs
+(GitHub-сторона, live-folders/providers) — слайс 1 — ТРИ pub-порта
+(fetchItems Q1876 / buildSearchOptions Q1880 / options Q1881;
+порты — src/zen/live_folders/github_provider.rs :65/:231 (381
+строка — квинтет B394+B398) + ОДНА BASE-STUB позиция
+(src/zen/live_folders/live_folder.rs :31 — queue-строка fetchItems
+атрибутится BY NAME базовому стабу); JS GithubLiveFolder.sys.mjs —
+437 строк — :33/:261/:318). Семья — 9 строк очереди: 3 DONE
+(слайс ЗАКРЫВАЕТ тир 3/3) + 6 NS (map Q1877 — инлайн-стрелка
+внутри fetchItems / parsePullRequests Q1878 / parseIssues Q1879 /
+onOptionTrigger Q1882 / onActionButtonClick Q1883 / serialize Q1884
+— слой 5, не тронуты).
+
+СЕМЕЙСТВЕННЫЙ КОНТЕКСТ: базовый класс — ZenLiveFolder (b175, СЕМЬ
+портов под live_folder_* ключами) и MANAGER-сторона
+(ZenLiveFoldersManager — b163, ПЯТНАДЦАТЬ портов под
+zen_live_folders_* ключами) + RSS-сестра (RssLiveFolder — b176,
+СЕМЬ портов под rss_provider_* ключами); witness-бины делят
+bin-префикс zen_live_folders_*. Wire-префикс github_provider_*
+СВОБОДЕН (сверено с реестром — коллизий НЕТ). Witness-контракт —
+ДВА семейных бина (они И ЕСТЬ контрактная таблица):
+build_search_options 9 (P1-P13 пины) + github_options 10 (OP1-OP14
+пины) — 19 тестов; fetchItems stub-позиция ДЕЛИТ семейный
+fetch_items-бин (canonical-name collision — общий бин пинит
+контракт стаба). Генератор пинит реплику против бинов (82
+пин-проверки, транскрибированных из bin-тестов); emitted-ячейки
+кросс-чекают (23 — observable: результат + порядок ног; нога
+options фиксирует ШОВ-юнион «sort_input:<юнион>» — Set-union
+INSERTION-порядок (receiver-first + contains-dedup — probe OP1;
+шов РОВНО ОДИН раз — порт НИКОГДА не сортирует сам); ноги
+fetch_items/build_search_options ПУСТЫЕ — стаб + pure-builder;
+TOTAL 105 проверок). Конвенции RESULT: fetch_items — {"error":
+message} (Err-сторона — message едет VERBATIM, 13 байт; Ok-сторона
+UNREACHABLE); build_search_options — массив query-строк (PR+
+!isJsonApi нога: ОДИН параметр на query; issues/json-api нога:
+ОДИНОЧНАЯ строка с OR-join); options — 6-entry settings-меню (4
+checkbox-записи + top-level separator + repo-filter запись; filter
+options = checkbox-записи + LENGTH-GUARD separator + note; порог
+< 4). HOST-стенды: state-значения едут HOST-EXTRACTED фактами
+(None = undefined-нога — ?? дефолты false/TRUE/false/TRUE
+PORT-side); localeCompare — host-side (шов-стенд = детерминированный
+codepoint sort — ASCII-репо: code-unit order = codepoint order);
+территория GitHub API (fetchItems :33-122 / parsePullRequests
+:124 / parseIssues :213 / onOptionTrigger :376 /
+onActionButtonClick :407 / serialize :425) — host-side, НЕ
+портирована (NS-строки). Квирки (записаны, НЕ починены): (1)
+CANONICAL-NAME COLLISION — fetchItems Q1876 атрибутируется BY NAME
+BASE-STUB порту (live_folder.rs :31 — позиция Q1825); настоящее
+поведение провайдера (GitHub API fetch + parse-конвейер) —
+host-территория, записано НЕ фабрикуется — контракт стаба есть
+unconditional Err «Unimplemented» (13 байт, zero-sized ошибка);
+map-строка Q1877 (JS :75) — инлайн-стрелка внутри fetchItems
+( name-collision семья); (2) ARGUMENT-ORDER differential —
+build_search_options принимает include_drafts ДО
+author/assigned/review ног; options — ПОСЛЕ (сигнатуры портов —
+trace call-объекты зеркалят каждую сигнатуру); (3)
+build_search_options — EMPTY-OR-JOIN quirk (non-PR нога с нулём
+enabled queries — одиночная строка с пустыми скобками; PR+
+!isJsonApi нога — ПУСТОЙ массив); draft:false-нога пушется ПОСЛЕ
+sort:updated-desc но ДО -repo: токенов; repo-excludes truthiness
+нога (repo && repo.trim(): empty/whitespace-only skip; TRIM
+внутри токена); type TERNARY (всё кроме «pull-requests» ->
+is:issue); (4) options — NON-FLAT (github_provider::options —
+glob-collision trio: base Q1831 стаб + rss_provider Q1893 +
+github Q1881); Set-union INSERTION-порядок (receiver-first +
+contains-dedup — probe OP1); checked-нога читает ОРИГИНАЛЬНЫЙ
+excluded slice (НЕ юнион — probe OP2/OP11); LENGTH-GUARD
+separator (пустой юнион — БЕЗ separator — probe OP4); VERBATIM
+порог < 4 (probe OP5 — JS-комментарий :370: 1 repo + separator +
+note = 3 < 4); key-presence differential (author/assigned НЕ
+несут hidden key — probe OP7); hidden-ноги TERNARY-направления
+РАЗНЫЕ (review === «issues»; drafts !== «pull-requests»); Map
+key order — ALPHABETIC (BTreeMap — без preserve_order; JS
+construction order НЕ observable через Value carrier —
+записано). Метрики: трассы 4260 -> 4283 (+23); cp 126.52% ->
+126.63% (rust 3359 -> 3362, +3 — ТРИ wire-имени, хелперов НЕТ —
+дедупликация не потребовалась); occ 3992 -> 3995 (+3); mine
+3470 -> 3473 (+3); реестр 1164 -> 1167 named-арм (+3); run_spec
+строка 610 -> 611 / размер 1521 -> 1524 (audit re-extraction —
+dispatch-армы + use-имена); очередь md5 0dc544fa -> 616feb54
+(audit-регенерация — tool-managed, x2 стабилен; Inventory-числа
+3992->3995 / 3470->3473 / Rust=3359->3362 + сдвиги нумерации;
+DONE/NS-метки не тронуты); счётчики DONE 1469 / NS 1364 — без
+движений; остаток 1217 — без движений; Wire — НОВЫЙ семейный
+файл wirings/github_provider.rs (+3 wire-функции, хелперов НЕТ —
+дедупликация не потребовалась; импорт
+crate::zen::live_folders::{build_search_options, fetch_items}
+flat + NON-FLAT options через модульный путь github_provider::
+options — flat-имя ПРИНАДЛЕЖИТ базовому стабу Q1831 + RSS-сестре
+Q1893; префикс github_provider_* СВОБОДЕН — сверено с реестром).
+Register: wirings/mod.rs (mod + ре-экспорт 3 имён между folders/
+glance) + equivalence/mod.rs (use-имена между wire_get_svgurl /
+wire_gradient_signature + 3 dispatch-армы после
+rss_provider_serialize, перед zen_kbs). Инциденты: НЕТ —
+генератор прошёл с первого раза (82 пина + 23 ячейки = 105
+проверок — уроки b175/b176 применены: if-let в stub-wire (a
+priori без clippy single_match), ASCII desc); quick-гейты чисты:
+check 120 = baseline, clippy 192 = baseline (футер «192 warnings
+emitted» авторитетен), eq_op 2 — варнинг-бейслайны НЕ дрейфуют;
+харнес 2/2 (4283/4283) — все 23 MATCH с первого прогона;
+witness-бины 19/19 (2 бина) + общий fetch_items-бин; dup —
+вызов — ОТДЕЛЬНЫЙ, после доковых правок (дисциплина гейтов);
+полный сьёт — дельта к b176 ОЖИДАЕТСЯ НУЛЕВАЯ (23 новых файла
+суть СЦЕНАРИИ — тест-функции не прибавляются; пул бинов 1432
+инвариантен).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -10351,6 +10457,29 @@ witness-бины 61/61 (7 бинов); dup — вызов ОТДЕЛЬНЫЙ, п
 | get_svgurl_basic | get_svgurl | hand-fixture | match |
 | get_svgurl_empty | get_svgurl | hand-fixture | match |
 | get_svgurl_opaque | get_svgurl | hand-fixture | match |
+| github_provider_build_search_options_draft_leg | github_provider_build_search_options | hand-fixture | match |
+| github_provider_build_search_options_empty_issues_parens | github_provider_build_search_options | hand-fixture | match |
+| github_provider_build_search_options_empty_pr_array | github_provider_build_search_options | hand-fixture | match |
+| github_provider_build_search_options_enabled_order | github_provider_build_search_options | hand-fixture | match |
+| github_provider_build_search_options_issues_defaults | github_provider_build_search_options | hand-fixture | match |
+| github_provider_build_search_options_pr_json_api_or_join | github_provider_build_search_options | hand-fixture | match |
+| github_provider_build_search_options_pr_one_param | github_provider_build_search_options | hand-fixture | match |
+| github_provider_build_search_options_repo_excludes | github_provider_build_search_options | hand-fixture | match |
+| github_provider_build_search_options_type_ternary_order | github_provider_build_search_options | hand-fixture | match |
+| github_provider_fetch_items_repeated_stable | github_provider_fetch_items | hand-fixture | match |
+| github_provider_fetch_items_single_err | github_provider_fetch_items | hand-fixture | match |
+| github_provider_fetch_items_sweep_no_side_effects | github_provider_fetch_items | hand-fixture | match |
+| github_provider_options_boundary_one_disabled | github_provider_options | hand-fixture | match |
+| github_provider_options_boundary_two_enabled | github_provider_options | hand-fixture | match |
+| github_provider_options_checked_legs | github_provider_options | hand-fixture | match |
+| github_provider_options_empty_union_note_only | github_provider_options | hand-fixture | match |
+| github_provider_options_entry_shapes | github_provider_options | hand-fixture | match |
+| github_provider_options_hidden_issues | github_provider_options | hand-fixture | match |
+| github_provider_options_hidden_other | github_provider_options | hand-fixture | match |
+| github_provider_options_hidden_pr | github_provider_options | hand-fixture | match |
+| github_provider_options_nullish_defaults | github_provider_options | hand-fixture | match |
+| github_provider_options_toplevel_order | github_provider_options | hand-fixture | match |
+| github_provider_options_union_order | github_provider_options | hand-fixture | match |
 | lazy_getter_app_content_found | lazy_getter_app_content | hand-fixture | match |
 | lazy_getter_app_content_missing | lazy_getter_app_content | hand-fixture | match |
 | lazy_getter_toast_container_found | lazy_getter_toast_container | hand-fixture | match |
@@ -13824,4 +13953,4 @@ witness-бины 61/61 (7 бинов); dup — вызов ОТДЕЛЬНЫЙ, п
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4260; divergence 0; unsupported 0; total 4260
+summary: match 4283; divergence 0; unsupported 0; total 4283

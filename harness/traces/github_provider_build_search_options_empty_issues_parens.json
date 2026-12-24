@@ -1,0 +1,22 @@
+{
+    "scenario": "github_provider_build_search_options_empty_issues_parens",
+    "port": "github_provider_build_search_options",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/providers/GithubLiveFolder.sys.mjs:261-316 (Q1880 -- buildSearchOptions). Rust port src/zen/live_folders/github_provider.rs build_search_options (:65). Cell: github_provider_build_search_options_empty_issues_parens -- the EMPTY-OR-JOIN quirk: the non-PR leg with zero enabled options -> the single string with the empty parens. Witness: edge_empty_or_join.",
+    "facts": {},
+    "call": {
+        "folder_type": "issues",
+        "is_json_api": false,
+        "include_drafts": null,
+        "author_me": false,
+        "assigned_me": false,
+        "review_requested": false,
+        "repo_excludes": []
+    },
+    "expected": {
+        "result": [
+            "is:issue is:open archived:false sort:updated-desc ()"
+        ],
+        "legs": []
+    }
+}

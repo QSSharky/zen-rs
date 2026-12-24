@@ -12334,21 +12334,103 @@ deepscan CODE/трейсы чисты.
 Слайс подведён — СЕМЬ портов в 42 ячейках; тир семьи DONE ЗАКРЫТ
 7/7; NS-остаток семьи 7 строк — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-177: GithubLiveFolder.sys.mjs
-семья (live-folders/providers) — слайс 1 — ТРИ pub-порта (fetchItems
-Q1876 -> base-стаб live_folder.rs:31 — canonical-name collision /
-buildSearchOptions Q1880 / options Q1881 — NON-FLAT через
-модульный путь github_provider::options); ядра —
-src/zen/live_folders/github_provider.rs :65/:231 (381 строка); JS
-GithubLiveFolder.sys.mjs — 437 строк. Семья — 9 строк очереди: 3
-DONE (слайс закрывает тир 3/3) + 6 NS (map Q1877 / parsePullRequests
-Q1878 / parseIssues Q1879 / onOptionTrigger Q1882 / onActionButtonClick
-Q1883 / serialize Q1884 — слой 5, не тронуты). Witness-бины — ДВА
-(build_search_options 9 + github_options 10 тестов — префикс
-zen_live_folders_*); wire-префикс кандидат github_provider_* —
-сверить с реестром ПЕРВЫМ шагом разведки: JS-строки портов,
-wire-имена + dispatch-ключи против реестра, конвенции ног,
-ожидание ячеек трасс).
+(батч INTEGRATION-177; семья GithubLiveFolder.sys.mjs —
+GitHub-сторона (live-folders/providers) — слайс 1 от 2026-12-24):
+ТРИ pub-порта (fetchItems Q1876 -> base-стаб live_folder.rs:31 —
+canonical-name collision / buildSearchOptions Q1880 / options
+Q1881 — NON-FLAT через модульный путь github_provider::options);
+порты — src/zen/live_folders/github_provider.rs :65/:231 (381
+строка — квинтет B394+B398); JS — 437 строк — :33/:261/:318.
+Семья — 9 строк очереди: 3 DONE (тир ЗАКРЫТ 3/3) + 6 NS (map
+Q1877 — инлайн-стрелка внутри fetchItems / parsePullRequests
+Q1878 / parseIssues Q1879 / onOptionTrigger Q1882 /
+onActionButtonClick Q1883 / serialize Q1884 — слой 5, не
+тронуты). СЕМЕЙСТВЕННЫЙ КОНТЕКСТ: базовый класс wired в b175
+(live_folder_* ключи); MANAGER-сторона — b163 (zen_live_folders_*
+ключи); RSS-сестра — b176 (rss_provider_* ключи); witness-бины
+делят bin-префикс zen_live_folders_*.
+
+Witness-контракт — ДВА семейных бина (19 тестов):
+build_search_options 9 (P1-P13) + github_options 10 (OP1-OP14);
+fetchItems stub-позиция ДЕЛИТ семейный fetch_items-бин
+(canonical-name collision). Генератор: 82 пин-проверки из
+bin-тестов + 23 emitted-ячейки = 105 проверок. Ноги: options —
+ШОВ-юнион «sort_input:<юнион>» (Set-union INSERTION-порядок —
+receiver-first + contains-dedup; шов РОВНО ОДИН раз — порт
+НИКОГДА не сортирует сам; output order = seam-output);
+fetch_items/build_search_options — ПУСТЫЕ (стаб + pure-builder —
+observable есть сам результат).
+
+Квирки (записаны, но НЕ починены): (1) CANONICAL-NAME COLLISION —
+fetchItems Q1876 -> base-стаб BY NAME (live_folder.rs:31 —
+позиция Q1825); настоящее тело провайдера (GitHub API fetch +
+parse-конвейер :33-122) — host-территория, записано НЕ
+фабрикуется; контракт стаба — unconditional Err «Unimplemented»
+(13 байт, zero-sized ошибка); (2) ARGUMENT-ORDER differential —
+build_search_options принимает include_drafts ДО
+author/assigned/review; options — ПОСЛЕ (сигнатуры портов —
+trace call-объекты зеркалят каждую сигнатуру); (3)
+build_search_options — EMPTY-OR-JOIN quirk (non-PR нога —
+одиночная строка с пустыми скобками; PR+!isJsonApi нога — ПУСТОЙ
+массив); draft:false-нога после sort:updated-desc но ДО -repo:
+токенов; repo-excludes truthiness нога (repo && repo.trim();
+TRIM внутри токена); type TERNARY (всё кроме «pull-requests» ->
+is:issue); (4) options — NON-FLAT (github_provider::options —
+glob-collision trio: base Q1831 + rss Q1893 + github Q1881);
+Set-union INSERTION-порядок (OP1); checked-нога читает
+ОРИГИНАЛЬНЫЙ excluded slice (НЕ юнион — OP2/OP11); LENGTH-GUARD
+separator (OP4); VERBATIM порог < 4 (OP5 — JS :370);
+key-presence differential (author/assigned НЕ несут hidden key —
+OP7); hidden-ноги TERNARY-направления РАЗНЫЕ (review ===
+«issues»; drafts !== «pull-requests»); Map key order —
+ALPHABETIC (BTreeMap — записано).
+
+Wire — НОВЫЙ семейный файл wirings/github_provider.rs (237
+строк; +3 wire-функции, хелперов НЕТ; импорт
+crate::zen::live_folders::{build_search_options, fetch_items}
+flat + NON-FLAT options через модульный путь
+github_provider::options; префикс github_provider_* СВОБОДЕН).
+RESULT: {"error": message}; массив query-строк; 6-entry
+settings-меню. Реестр 1164 -> 1167 named-арм (+3); run_spec
+610 -> 611 / 1521 -> 1524 (audit re-extraction); очередь md5
+0dc544fa -> 616feb54 (audit-регенерация — tool-managed, x2
+стабилен; occ 3992 -> 3995, mine 3470 -> 3473 — +3 уникальных
+имён: 3 wire; дедупликации НЕТ); cp Rust 3359 -> 3362; cp
+126.52% -> 126.63% (3362/2655); трассы 4260 -> 4283 (+23);
+DONE 1469 / NS 1364 — без движений; остаток 1217 — без движений.
+
+Инциденты: НЕТ — генератор прошёл с первого раза (105 проверок —
+уроки b175/b176 применены: if-let в stub-wire, ASCII desc);
+quick-гейты чисты (check 120 = baseline, clippy 192 = baseline —
+футер «192 warnings emitted» авторитетен, eq_op 2 — варнинг-
+бейслайны НЕ дрейфуют); харнес 2/2 (4283/4283) — все 23 MATCH с
+первого прогона (нога options фиксирует ШОВ-юнион; ноги
+fetch_items/build_search_options ПУСТЫЕ — observable есть сам
+результат); witness-бины 19/19 (2 бина); dup 0; deepscan
+CODE/трейсы чисты.
+
+Слайс подведён — ТРИ порта в 23 ячейках; тир семьи DONE ЗАКРЫТ
+3/3; NS-остаток семьи 6 строк — слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-178: ZenUIComponent семья
+(common/sys/ui) — слайс 1 — ДВА pub-порта (listenBrowserTabsProgress
+Q943 / listenBrowserProgress Q944 — single-seam пара, ядро
+src/toolkit/components/ui_component.rs :46/:67 (74 строки —
+scaffolding-trait KEPT UNTOUCHED — chrome.rs B178 прецедент);
+Q0939 create — ЗАПИСАННАЯ name-collision misattribution (строка
+ведёт на sync/model.rs:117 ContextualIdentityService домен —
+территория sync-семьи, слайс НЕ трогает)). JS ZenUIComponent.sys.mjs
+— 85 строк — :71-73/:75-77 (size 3 каждый). Семья — 7 строк
+очереди: 3 DONE (слайс wired 2/2 настоящих порта) + 4 NS (window
+Q0940 / document Q0941 / addEventListener Q0942 / handleEvent
+Q0945 — не тронуты, отдельная цель). Witness-бины — ДВА
+(toolkit_components_ui_component_listen_browser_tabs_progress 8 +
+toolkit_components_ui_component_listen_browser_progress 7 тестов —
+15 тестов; b187 probe-семья L1-L6/P-L/P-T2); wire-префикс
+кандидат ui_component_* — сверить с реестром ПЕРВЫМ шагом
+разведки: JS-строки портов, wire-имена + dispatch-ключи против
+реестра, конвенции ног (шов-hop — window/component forwarding
+VERBATIM), ожидание ячеек трасс).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —
