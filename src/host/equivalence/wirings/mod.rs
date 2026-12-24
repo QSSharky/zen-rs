@@ -45,6 +45,7 @@ mod split_view;
 mod sync;
 mod sync_applier;
 mod sync_ops;
+mod ui_component;
 mod ui_manager;
 mod ui_migration;
 mod welcome;
@@ -559,6 +560,9 @@ pub(super) use sync_ops::{
     wire_sync_ops_on_records_written, wire_sync_ops_reconcile, wire_sync_ops_record_obj,
     wire_sync_ops_set_ignore_all, wire_sync_ops_store_obj, wire_sync_ops_sync_priority,
     wire_sync_ops_track_remaining_changes, wire_sync_ops_tracker_obj, wire_sync_ops_version,
+};
+pub(super) use ui_component::{
+    wire_ui_component_listen_browser_progress, wire_ui_component_listen_browser_tabs_progress,
 };
 pub(super) use ui_manager::{
     wire_ui_manager_add_popup_tracking_attribute, wire_ui_manager_animate_spring,

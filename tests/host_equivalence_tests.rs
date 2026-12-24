@@ -1172,11 +1172,31 @@ fn recorded_traces_all_match() {
     // leg records the seam union -- sort_input:<union>; legs
     // EMPTY for fetch_items/build_search_options; TOTAL 105
     // checks). Every scenario MATCHES the pinned observable.
+    // INTEGRATION-178 slice 1: the ZenUIComponent family
+    // (common/sys/ui) x12 -- the TWO pub ports of the family
+    // DONE-tier (listenBrowserTabsProgress Q943 /
+    // listenBrowserProgress Q944 -- the single-seam pair; the
+    // Q0939 create row is the RECORDED name-collision
+    // misattribution -> the sync/model.rs
+    // ContextualIdentityService domain, the slice does NOT touch
+    // it; the FOUR NS rows stay layer 5, UNTOUCHED: window Q0940
+    // / document Q0941 / addEventListener Q0942 / handleEvent
+    // Q945). The ports live in ui_component.rs (:46/:67 -- the
+    // scaffolding trait KEPT UNTOUCHED, the chrome.rs B178
+    // precedent). Witness: the TWO family bins (they ARE the
+    // contract table; 15 tests -- tabs 7 + progress 8, the b187
+    // probe family L1-L6/P-L/P-T2); the generator pins the
+    // replica against the bins (21 pin checks transcribed from
+    // the bin tests) and the emitted cells cross-check it (12 --
+    // the observables: the null result + the seam legs
+    // "seam:<window>|<component>", ONE per invocation; TOTAL 33
+    // checks). Each emitted scenario MATCHES its pinned
+    // observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4283,
-        "the recorded slice covers four thousand two hundred eighty-three scenarios"
+        4295,
+        "the recorded slice covers four thousand two hundred ninety-five scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1199,7 +1219,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4283; divergence 0; unsupported 0; total 4283"),
+        report.contains("summary: match 4295; divergence 0; unsupported 0; total 4295"),
         "the summary counts: {report}"
     );
     for spec in &specs {

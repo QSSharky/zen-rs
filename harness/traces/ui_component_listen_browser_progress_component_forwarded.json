@@ -1,0 +1,18 @@
+{
+    "scenario": "ui_component_listen_browser_progress_component_forwarded",
+    "port": "ui_component_listen_browser_progress",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ui/ZenUIComponent.sys.mjs:75-77 (Q944 -- listenBrowserProgress). Rust port src/toolkit/components/ui_component.rs listen_browser_progress (:67). Cell: ui_component_listen_browser_progress_component_forwarded -- the component reaches the seam VERBATIM (the pair homogeneity leg L6). Witness: unit_component_forwarded_verbatim.",
+    "facts": {},
+    "call": {
+        "window": "W",
+        "component": "COMPONENT",
+        "invocations": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "seam:W|COMPONENT"
+        ]
+    }
+}

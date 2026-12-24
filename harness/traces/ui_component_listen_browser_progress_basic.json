@@ -1,0 +1,18 @@
+{
+    "scenario": "ui_component_listen_browser_progress_basic",
+    "port": "ui_component_listen_browser_progress",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ui/ZenUIComponent.sys.mjs:75-77 (Q944 -- listenBrowserProgress). Rust port src/toolkit/components/ui_component.rs listen_browser_progress (:67). Cell: ui_component_listen_browser_progress_basic -- the HOMOGENEOUS pair member: identical shape to the tabs port -- the ONLY difference the registration method name (host-side in the seam choice). Witness: unit_seam_exactly_once.",
+    "facts": {},
+    "call": {
+        "window": "W",
+        "component": "C",
+        "invocations": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "seam:W|C"
+        ]
+    }
+}

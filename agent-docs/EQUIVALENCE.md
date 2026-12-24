@@ -9667,6 +9667,68 @@ witness-бины 19/19 (2 бина) + общий fetch_items-бин; dup —
 суть СЦЕНАРИИ — тест-функции не прибавляются; пул бинов 1432
 инвариантен).
 
+## Срез 151 (INTEGRATION-178): ZenUIComponent.sys.mjs
+(common/sys/ui — дом регистрации листенеров) — слайс 1 — ДВА
+pub-порта (listenBrowserTabsProgress Q943 / listenBrowserProgress
+Q944 — single-seam пара, size 3 каждый; порты —
+src/toolkit/components/ui_component.rs :46/:67 (74 строки —
+scaffolding-trait KEPT UNTOUCHED — chrome.rs B178 прецедент); JS —
+85 строк — :71-73/:75-77). Q0939 create — ЗАПИСАННАЯ
+name-collision misattribution: очередь-строка ведёт на
+sync/model.rs:117 (ContextualIdentityService домен — территория
+sync-семьи; срез НЕ трогает). Семья — 7 строк очереди: 3 DONE +
+4 NS (window Q0940 / document Q0941 / addEventListener Q0942 /
+handleEvent Q945 — не тронуты, отдельная цель).
+
+Witness-контракт — ДВА бина (они И ЕСТЬ контрактная таблица):
+tabs 7 + progress 8 = 15 тестов (b187 probe-семья L1-L6/P-L/
+P-T2; УТОЧНЕНИЕ ЧИСЕЛ: в анонсе b177 числа tabs/progress были
+перепутаны (8+7) — фактически tabs=7 / progress=8 — сумма 15 не
+меняется). Генератор: 21 пин из bin-тестов + 12 emitted-ячеек =
+33 проверки; отработал с первого раза. Конвенция ног: ОБА порта
+VOID (JS отвечает undefined) — результат сверяется с
+Value::Null; observable = seam-ноги «seam:<window>|<component>» —
+ОДНА на invocation; шов РОВНО ОДИН раз на порт-вызов (L1/L5);
+invocations-счётчик (purity-нога); window+component форвардятся
+VERBATIM (W/C ?Sized — урок B182 E0277 — fat references; порт их
+НЕ инспектирует — no member surface — L4); pair homogeneity (L6 —
+имя registration-метода ЕДИНСТВЕННОЕ отличие — host-side в выборе
+шва; legs tabs/progress идентичны). Single-seam моделирование:
+цепь this.#window.gBrowser.addXListener(this) — host plumbing без
+observable-данных — смоделирована ОДНИМ шов-вызовом (startup.rs
+:205 XPCOM-chain / base_window B185 прецедент — записано, НЕ
+моделируется). Внешние call-сайты (ZenSpaceRoutingNavigation /
+ZenProgressBar) — method dispatch, multiplicity 1 (B185
+конвенция). Wire — НОВЫЙ семейный файл wirings/ui_component.rs
+(136 строк; +2 wire-функции, хелперов НЕТ — дедупликация не
+потребовалась); импорт
+crate::toolkit::components::ui_component::{listen_browser_progress,
+listen_browser_tabs_progress} — flat; префикс ui_component_*
+СВОБОДЕН (сверено с реестром — коллизий НЕТ). Register:
+wirings/mod.rs (mod + ре-экспорт между sync_ops/ui_manager) +
+equivalence/mod.rs (use-имена между wire_toolbar_modified_base_raw
+/ wire_ui_manager_add_popup_tracking_attribute + 2 dispatch-армы
+после pgo_training_clear_boost, перед little_window_window_size —
+соседство с common/sys-семьёй pgo_training (ZenPGOTraining.
+sys.mjs) — b177 sibling-adjacency прецедент). Метрики: трассы
+4283 -> 4295 (+12); cp 126.63% -> 126.70% (rust 3362 -> 3364, +2
+— два wire-имени, хелперов НЕТ); occ 3995 -> 3997 (+2); mine
+3473 -> 3475 (+2); реестр 1167 -> 1169 named-арм (+2); run_spec
+строка 611 -> 612 / размер 1524 -> 1528 (+1 use-строка перед
+функцией; +4 dispatch-arm-строки); очередь md5 616feb54 ->
+06a0df43 (audit-регенерация — tool-managed, x2 стабилен;
+Inventory-числа 3995->3997 / 3473->3475 / Rust=3362->3364 +
+сдвиги нумерации; DONE/NS-метки не тронуты); счётчики DONE 1469 /
+NS 1364 — без движений; остаток 1217 — без движений.
+Происшествий нет — quick-гейты чисты: check 120 = baseline,
+clippy 192 = baseline (футер «192 warnings emitted» авторитетен),
+eq_op 2 — варнинг-бейслайны НЕ дрейфуют; харнес 2/2 (4295/
+4295) — все 12 MATCH с первого прогона; witness-бины 15/15 (2
+бина); dup-гейт — отдельным вызовом ПОСЛЕ доковых правок
+(дисциплина гейтов); полный сьёт — ожидаемая дельта к b177
+НУЛЕВАЯ: 12 новых файлов суть СЦЕНАРИИ (тест-функции не
+растут; пул из 1432 бинов инвариантен).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -13100,6 +13162,18 @@ witness-бины 19/19 (2 бина) + общий fetch_items-бин; dup —
 | toggle_tab_hidden_guard | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_hide | toggle_tab_hidden | hand-fixture | match |
 | toggle_tab_hidden_show | toggle_tab_hidden | hand-fixture | match |
+| ui_component_listen_browser_progress_basic | ui_component_listen_browser_progress | hand-fixture | match |
+| ui_component_listen_browser_progress_component_forwarded | ui_component_listen_browser_progress | hand-fixture | match |
+| ui_component_listen_browser_progress_empty_strings | ui_component_listen_browser_progress | hand-fixture | match |
+| ui_component_listen_browser_progress_injection_payload | ui_component_listen_browser_progress | hand-fixture | match |
+| ui_component_listen_browser_progress_repeated_invocations | ui_component_listen_browser_progress | hand-fixture | match |
+| ui_component_listen_browser_progress_window_forwarded | ui_component_listen_browser_progress | hand-fixture | match |
+| ui_component_listen_browser_tabs_progress_basic | ui_component_listen_browser_tabs_progress | hand-fixture | match |
+| ui_component_listen_browser_tabs_progress_component_forwarded | ui_component_listen_browser_tabs_progress | hand-fixture | match |
+| ui_component_listen_browser_tabs_progress_empty_strings | ui_component_listen_browser_tabs_progress | hand-fixture | match |
+| ui_component_listen_browser_tabs_progress_injection_payload | ui_component_listen_browser_tabs_progress | hand-fixture | match |
+| ui_component_listen_browser_tabs_progress_repeated_invocations | ui_component_listen_browser_tabs_progress | hand-fixture | match |
+| ui_component_listen_browser_tabs_progress_window_forwarded | ui_component_listen_browser_tabs_progress | hand-fixture | match |
 | ui_manager_add_popup_tracking_single_dispatch | ui_manager_add_popup_tracking_attribute | hand-fixture | match |
 | ui_manager_animate_spring_empty_keyframes | ui_manager_animate_spring | hand-fixture | match |
 | ui_manager_animate_spring_multi_property | ui_manager_animate_spring | hand-fixture | match |
@@ -13953,4 +14027,4 @@ witness-бины 19/19 (2 бина) + общий fetch_items-бин; dup —
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4283; divergence 0; unsupported 0; total 4283
+summary: match 4295; divergence 0; unsupported 0; total 4295

@@ -1,0 +1,18 @@
+{
+    "scenario": "ui_component_listen_browser_progress_injection_payload",
+    "port": "ui_component_listen_browser_progress",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ui/ZenUIComponent.sys.mjs:75-77 (Q944 -- listenBrowserProgress). Rust port src/toolkit/components/ui_component.rs listen_browser_progress (:67). Cell: ui_component_listen_browser_progress_injection_payload -- SECURITY: injection-shaped payloads forward VERBATIM (the pair homogeneity leg L6). Witness: security_window_component_opaque_is_data.",
+    "facts": {},
+    "call": {
+        "window": "W2",
+        "component": "']--",
+        "invocations": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "seam:W2|']--"
+        ]
+    }
+}

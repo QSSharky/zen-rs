@@ -12412,25 +12412,107 @@ CODE/трейсы чисты.
 Слайс подведён — ТРИ порта в 23 ячейках; тир семьи DONE ЗАКРЫТ
 3/3; NS-остаток семьи 6 строк — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-178: ZenUIComponent семья
-(common/sys/ui) — слайс 1 — ДВА pub-порта (listenBrowserTabsProgress
-Q943 / listenBrowserProgress Q944 — single-seam пара, ядро
+(батч INTEGRATION-178; семья ZenUIComponent.sys.mjs — common/sys/ui
+— слайс 1 от 2026-12-24):
+ДВА pub-порта (listenBrowserTabsProgress Q943 /
+listenBrowserProgress Q944 — single-seam пара; порты —
 src/toolkit/components/ui_component.rs :46/:67 (74 строки —
-scaffolding-trait KEPT UNTOUCHED — chrome.rs B178 прецедент);
-Q0939 create — ЗАПИСАННАЯ name-collision misattribution (строка
-ведёт на sync/model.rs:117 ContextualIdentityService домен —
-территория sync-семьи, слайс НЕ трогает)). JS ZenUIComponent.sys.mjs
-— 85 строк — :71-73/:75-77 (size 3 каждый). Семья — 7 строк
-очереди: 3 DONE (слайс wired 2/2 настоящих порта) + 4 NS (window
-Q0940 / document Q0941 / addEventListener Q0942 / handleEvent
-Q0945 — не тронуты, отдельная цель). Witness-бины — ДВА
-(toolkit_components_ui_component_listen_browser_tabs_progress 8 +
-toolkit_components_ui_component_listen_browser_progress 7 тестов —
-15 тестов; b187 probe-семья L1-L6/P-L/P-T2); wire-префикс
-кандидат ui_component_* — сверить с реестром ПЕРВЫМ шагом
-разведки: JS-строки портов, wire-имена + dispatch-ключи против
-реестра, конвенции ног (шов-hop — window/component forwarding
-VERBATIM), ожидание ячеек трасс).
+scaffolding-trait KEPT UNTOUCHED — chrome.rs B178 прецедент); JS —
+85 строк — :71-73/:75-77 (size 3 каждый). Семья — 7 строк
+очереди: 3 DONE (слайс wired 2/2 настоящих порта; Q0939 create —
+записанная name-collision misattribution -> sync/model.rs:117
+ContextualIdentityService домен — слайс НЕ трогает) + 4 NS
+(window Q0940 / document Q0941 / addEventListener Q0942 /
+handleEvent Q945 — не тронуты, отдельная цель).
+
+Witness-контракт — ДВА бина (они И ЕСТЬ контрактная таблица):
+tabs 7 + progress 8 = 15 тестов (b187 probe-семья L1-L6/P-L/
+P-T2; УТОЧНЕНИЕ: в анонсе b177 числа tabs/progress перепутаны —
+8+7 — фактически tabs=7 / progress=8 — сумма 15 не меняется).
+Генератор: 21 пин из bin-тестов + 12 emitted-ячеек = 33
+проверки. Ноги: «seam:<window>|<component>» — ОДНА на
+invocation (шов РОВНО ОДИН раз на порт-вызов — L1/L5);
+invocations-счётчик (purity-нога); window+component VERBATIM
+(?Sized — no member surface — L4); pair homogeneity (L6 — имя
+регистрационного метода — единственное отличие — host-side в
+выборе шва). RESULT: оба порта VOID — Value::Null (JS отвечает
+undefined); observable = seam-ноги + null-результат.
+
+Особенности (записаны, НЕ починены): (1) single-seam
+моделирование — цепь this.#window.gBrowser.addXListener(this)
+есть host plumbing без observable-данных — смоделирована ОДНИМ
+шов-вызовом (startup.rs:205 XPCOM-chain / base_window B185
+прецедент — записано, НЕ моделируется); (2) Q0939 create —
+name-collision misattribution (очередь-строка ведёт на
+sync/model.rs:117 — ContextualIdentityService домен — территория
+sync-семьи; порт-комментарий ui_component.rs :20-24); (3) ?Sized
+дженерики (урок B182 E0277 — fat references); (4) внешние
+call-сайты (ZenSpaceRoutingNavigation / ZenProgressBar) — method
+dispatch, multiplicity 1 (B185 конвенция); (5) 4 NS-строки
+(window Q0940 body-sim=0.25 / document Q0941 absence not proven /
+addEventListener Q0942 body-sim=0.38 / handleEvent Q945
+body-sim=0.49 — attribution unconfirmed) — слой 5.
+
+Wire — НОВЫЙ семейный файл wirings/ui_component.rs (136 строк;
++2 wire-функции, хелперов НЕТ — дедупликация не потребовалась;
+импорт crate::toolkit::components::ui_component::
+{listen_browser_progress, listen_browser_tabs_progress} — flat;
+префикс ui_component_* СВОБОДЕН — сверено с реестром).
+Dispatch-армы — после pgo_training_clear_boost, перед
+little_window_window_size (соседство с common/sys-семьёй
+pgo_training — ZenPGOTraining.sys.mjs — b177 sibling-adjacency
+прецедент). Реестр 1167 -> 1169 named-арм (+2); run_spec 611 ->
+612 / 1524 -> 1528 (audit re-extraction: +1 use-строка +
+4 arm-строки); очередь md5 616feb54 -> 06a0df43 (audit-
+регенерация — tool-managed, x2 стабилен; occ 3995 -> 3997, mine
+3473 -> 3475 — +2 уникальных имени: 2 wire; дедупликации НЕТ);
+cp Rust 3362 -> 3364; cp 126.63% -> 126.70% (3364/2655); трассы
+4283 -> 4295 (+12); DONE 1469 / NS 1364 — без движений; остаток
+1217 — без движений.
+
+Инциденты: НЕТ — генератор чист с первого раза (33 проверки);
+быстрые гейты чисты: check 120 = baseline, clippy 192 =
+baseline (футер-число «192 warnings emitted» авторитетно),
+eq_op 2 — варнинг-бейслайны НЕ дрейфуют; харнес 2/2
+(4295/4295) — все 12 MATCH с первого прогона; witness-бины
+15/15 (2 бина); dup-гейт — отдельным вызовом ПОСЛЕ доковых
+правок (дисциплина гейтов); deepscan по CODE и трейсам чист.
+
+Слайс подведён — два порта в 12 ячейках; NS-остаток семьи 4
+строки — слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-179: ZenSpaceCreation семья
+(spaces — nsZenWorkspaceCreation) — слайс 1 — ВОСЕМЬ pub-порта
+(elementsToDisable Q2593 / workspaceId Q2595 / previousWorkspaceId
+Q2596 / connectedMoveCallback Q2601 / currentProfile Q2609 getter
++ Q2610 setter / onProfileCommand Q2611 / onProfilePopupCommand
+Q2613; порты — src/zen/spaces/space_creation.rs :26/:62/:75/:99/
+:127/:144/:171 (196 строк — B362+B373) +
+src/zen/spaces/workspace_creation.rs :17 (19 строк —
+ElementMoveDisposition пустой контракт); JS ZenSpaceCreation.mjs —
+470 строк — :27/:79/:83/:154/:329/:334/:338/:358). Семья — 24
+строки очереди: 8 DONE (слайс wired 8/8) + 16 NS (markup Q2594 /
+elementsToAnimate Q2597 / spaceSwitchDuration Q2598 / dimUrlbar
+Q2599 / restoreUrlbar Q2600 / connectedCallback Q2602 /
+addEventListener Q2603+Q2604 / disconnectedCallback Q2605 /
+onCreateButtonCommand Q2606 / onCancelButtonCommand Q2607 /
+onIconCommand Q2608 / onProfilePopupShowing Q2612 / finishSetup
+Q2614 / handleZenWorkspacesChange Q2615 / cleanup Q2616 — не
+тронуты, отдельная цель). Witness-бины — ПЯТЬ (zen_space_creation_
+accessors 14 + zen_space_creation_profile 15 + zen_space_creation_
+popup 16 + zen_spaces_space_creation_elements_to_disable 9 +
+zen_spaces_connected_move_callback 4 тестов — 58 тестов; бины
+делят zen_spaces_* префикс с spaces-семьёй — b177 прецедент;
+probe-семьи b362 E1-E8 + b373). Wire-префикс кандидат
+space_creation_* — преверифицирован при выборе кандидата (0
+dispatch-ключей); перепроверить с реестром ПЕРВЫМ шагом разведки:
+JS-строки портов, wire-имена + dispatch-ключи против реестра,
+конвенции ног (get_attribute-шов workspace_id/previous_workspace_id
+— observable legs; open_popup-шов on_profile_command; popup-flow
+on_profile_popup_command; ElementMoveDisposition::
+NoBaseBehavior — пустой контракт записан; шесть VERBATIM command
+ID elements_to_disable — fresh Vec per call), ожидание ячеек
+трасс).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

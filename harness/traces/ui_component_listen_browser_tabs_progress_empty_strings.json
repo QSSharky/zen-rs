@@ -1,0 +1,18 @@
+{
+    "scenario": "ui_component_listen_browser_tabs_progress_empty_strings",
+    "port": "ui_component_listen_browser_tabs_progress",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ui/ZenUIComponent.sys.mjs:71-73 (Q943 -- listenBrowserTabsProgress). Rust port src/toolkit/components/ui_component.rs listen_browser_tabs_progress (:46). Cell: ui_component_listen_browser_tabs_progress_empty_strings -- the empty-string pair: the seam receives BOTH empty values VERBATIM (the forwarding has no truthiness leg). Witness: unit_reference_equivalence.",
+    "facts": {},
+    "call": {
+        "window": "",
+        "component": "",
+        "invocations": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "seam:|"
+        ]
+    }
+}

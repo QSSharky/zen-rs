@@ -1,0 +1,22 @@
+{
+    "scenario": "ui_component_listen_browser_progress_repeated_invocations",
+    "port": "ui_component_listen_browser_progress",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/common/sys/ui/ZenUIComponent.sys.mjs:75-77 (Q944 -- listenBrowserProgress). Rust port src/toolkit/components/ui_component.rs listen_browser_progress (:67). Cell: ui_component_listen_browser_progress_repeated_invocations -- the hop count tracks the invocations EXACTLY (5 calls -- one seam leg per invocation; the purity leg). Witness: unit_purity_x1000.",
+    "facts": {},
+    "call": {
+        "window": "W",
+        "component": "C",
+        "invocations": 5
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "seam:W|C",
+            "seam:W|C",
+            "seam:W|C",
+            "seam:W|C",
+            "seam:W|C"
+        ]
+    }
+}

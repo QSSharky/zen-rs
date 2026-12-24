@@ -488,6 +488,7 @@ use wirings::{
     wire_sync_ops_track_remaining_changes, wire_sync_ops_tracker_obj, wire_sync_ops_version,
     wire_themed_colors, wire_to_gamma, wire_to_linear, wire_toggle_tab_hidden,
     wire_toolbar_background_element, wire_toolbar_modified_base, wire_toolbar_modified_base_raw,
+    wire_ui_component_listen_browser_progress, wire_ui_component_listen_browser_tabs_progress,
     wire_ui_manager_add_popup_tracking_attribute, wire_ui_manager_animate_spring,
     wire_ui_manager_create_valid_xultext, wire_ui_manager_enable_commands_mode,
     wire_ui_manager_generate_uuidv4, wire_ui_manager_get_open_uilink_where,
@@ -2075,6 +2076,10 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
         "pgo_training_top_browsing_context" => wire_pgo_training_top_browsing_context(spec),
         "pgo_training_boost" => wire_pgo_training_boost(spec),
         "pgo_training_clear_boost" => wire_pgo_training_clear_boost(spec),
+        "ui_component_listen_browser_tabs_progress" => {
+            wire_ui_component_listen_browser_tabs_progress(spec)
+        }
+        "ui_component_listen_browser_progress" => wire_ui_component_listen_browser_progress(spec),
         "little_window_window_size" => wire_little_window_window_size(spec),
         "little_window_stored" => wire_little_window_stored(spec),
         "little_window_remember_window_size" => wire_little_window_remember_window_size(spec),
