@@ -1,0 +1,22 @@
+{
+    "scenario": "live_folder_refresh_repeated_double",
+    "port": "live_folder_refresh",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:29-34 (Q1827 -- refresh). Rust port src/zen/live_folders/live_folder.rs refresh (:95). Cell: live_folder_refresh_repeated_double -- two calls double the leg sequence (no carried state). Witness: behavioral_repeated_calls_double.",
+    "facts": {},
+    "call": {
+        "calls": 2,
+        "fetch_outcome": "some"
+    },
+    "expected": {
+        "result": "items",
+        "legs": [
+            "disarm",
+            "fetch",
+            "arm",
+            "disarm",
+            "fetch",
+            "arm"
+        ]
+    }
+}

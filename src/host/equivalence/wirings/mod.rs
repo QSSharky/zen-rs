@@ -25,6 +25,7 @@ mod glance;
 mod library;
 mod library_sections;
 mod little_window;
+mod live_folder;
 mod media_controller;
 mod migration_utils;
 mod parent_ops;
@@ -304,6 +305,11 @@ pub(super) use little_window::{
     wire_little_window_position_at_center, wire_little_window_remember_window_size,
     wire_little_window_shorten_space_name, wire_little_window_stored,
     wire_little_window_user_context_id, wire_little_window_window_size,
+};
+pub(super) use live_folder::{
+    wire_live_folder_fetch_live_folder, wire_live_folder_normalize_and_validate_encoding_label,
+    wire_live_folder_on_action_button_click, wire_live_folder_refresh,
+    wire_live_folder_request_save, wire_live_folder_sniff_charset, wire_live_folder_stop,
 };
 pub(super) use media_controller::{
     wire_media_controller_card_for_browser, wire_media_controller_format_seconds_to_time,

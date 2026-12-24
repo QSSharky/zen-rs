@@ -213,12 +213,16 @@ use wirings::{
     wire_little_window_is_urlbar_only, wire_little_window_on_view_close,
     wire_little_window_position_at_center, wire_little_window_remember_window_size,
     wire_little_window_shorten_space_name, wire_little_window_stored,
-    wire_little_window_user_context_id, wire_little_window_window_size, wire_luminance,
-    wire_manager_accessors_can_close_glance, wire_manager_accessors_check_permit_unload,
-    wire_manager_accessors_clear_container_styles, wire_manager_accessors_current_browser,
-    wire_manager_accessors_current_parent_tab, wire_manager_accessors_current_tab,
-    wire_manager_accessors_detached_browser, wire_manager_accessors_get_focused_tab,
-    wire_manager_accessors_get_tab_or_glance_child, wire_manager_accessors_handle_main_command_set,
+    wire_little_window_user_context_id, wire_little_window_window_size,
+    wire_live_folder_fetch_live_folder, wire_live_folder_normalize_and_validate_encoding_label,
+    wire_live_folder_on_action_button_click, wire_live_folder_refresh,
+    wire_live_folder_request_save, wire_live_folder_sniff_charset, wire_live_folder_stop,
+    wire_luminance, wire_manager_accessors_can_close_glance,
+    wire_manager_accessors_check_permit_unload, wire_manager_accessors_clear_container_styles,
+    wire_manager_accessors_current_browser, wire_manager_accessors_current_parent_tab,
+    wire_manager_accessors_current_tab, wire_manager_accessors_detached_browser,
+    wire_manager_accessors_get_focused_tab, wire_manager_accessors_get_tab_or_glance_child,
+    wire_manager_accessors_handle_main_command_set,
     wire_manager_accessors_is_glance_enabled_for_search,
     wire_manager_accessors_is_valid_glance_url, wire_manager_accessors_last_link_click_data,
     wire_manager_accessors_remove_parent_background,
@@ -1561,6 +1565,15 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
             wire_zen_live_folders_get_syncable_folder_data(spec)
         }
         "zen_live_folders_adopt_synced_folder" => wire_zen_live_folders_adopt_synced_folder(spec),
+        "live_folder_refresh" => wire_live_folder_refresh(spec),
+        "live_folder_stop" => wire_live_folder_stop(spec),
+        "live_folder_fetch_live_folder" => wire_live_folder_fetch_live_folder(spec),
+        "live_folder_on_action_button_click" => wire_live_folder_on_action_button_click(spec),
+        "live_folder_request_save" => wire_live_folder_request_save(spec),
+        "live_folder_sniff_charset" => wire_live_folder_sniff_charset(spec),
+        "live_folder_normalize_and_validate_encoding_label" => {
+            wire_live_folder_normalize_and_validate_encoding_label(spec)
+        }
         "zen_kbs_normalize_modifiers" => wire_zen_kbs_normalize_modifiers(spec),
         "zen_kbs_binding_from" => wire_zen_kbs_binding_from(spec),
         "zen_kbs_binding_from_legacy" => wire_zen_kbs_binding_from_legacy(spec),

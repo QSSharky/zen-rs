@@ -1,0 +1,18 @@
+{
+    "scenario": "live_folder_sniff_meta_uppercase_verbatim",
+    "port": "live_folder_sniff_charset",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:266-323 (Q1836 -- sniffCharset). Rust port src/zen/live_folders/live_folder.rs sniff_charset (:298). Cell: live_folder_sniff_meta_uppercase_verbatim -- the /i flag captures the UPPERCASE form VERBATIM -- the KNOWN map normalizes it (C6/C13). Witness: unit_capture_verbatim_uppercase.",
+    "facts": {},
+    "call": {
+        "bytes_hex": "3c4d45544120434841525345543d5554462d383e",
+        "header_charset": ""
+    },
+    "expected": {
+        "result": "utf-8",
+        "legs": [
+            "decode-head:20",
+            "validate:UTF-8"
+        ]
+    }
+}

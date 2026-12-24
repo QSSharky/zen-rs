@@ -9351,6 +9351,109 @@ witness-бины 50/50 (5 бинов); dup — вызов ОТДЕЛЬНЫЙ, п
 b173 НУЛЕВАЯ ожидаема (50 новых файлов суть СЦЕНАРИИ —
 тест-функции не прибавляются; пул бинов 1432 инвариантен).
 
+## Срез 148 (INTEGRATION-175): ZenLiveFolder.sys.mjs
+(СИНГУЛЯРНАЯ семья, live-folders) — СЛАЙС 1 — СЕМЬ pub-портов
+(refresh Q1827 / stop Q1829 / fetchLiveFolder Q1830 /
+onActionButtonClick Q1833 / requestSave Q1834 / sniffCharset
+Q1836 / normalizeAndValidateEncodingLabel Q1837; ядра —
+src/zen/live_folders/live_folder.rs :95/:125/:155/:203/:49/:298/
+:231 (367 строк — item-сторона базового класса провайдера);
+JS ZenLiveFolder.sys.mjs — 344 строки — :29/:67/:73/:112/:121/
+:266/:331). Семья — 13 строк очереди: 7 DONE (слайс ЗАКРЫВАЕТ
+тир 7/7) + 6 NS (fetchItems Q1825 / getMetadata Q1826 —
+абстрактные стабы / start Q1828 / options Q1831 /
+onOptionTrigger Q1832 / fetch Q1835 — слой 5, не тронуты).
+
+СЕМЕЙСТВЕННЫЙ КОНТЕКСТ: MANAGER-сторона (ZenLiveFoldersManager
+— b163, ПЯТНАДЦАТЬ портов wired под zen_live_folders_* ключами);
+witness-бины item-стороны Делят bin-префикс zen_live_folders_*
+(бин onActionButtonClick помечен _item-суффиксом). Wire-
+префикс live_folder_* СВОБОДЕН (сверено с реестром — коллизий
+НЕТ). Witness-контракт — СЕМЬ port-phase бинов (они И ЕСТЬ
+контрактная таблица): refresh 8 (R1-R5) / stop 7 (S1-S3) /
+fetch_live_folder 9 (F1-F6) / on_action_button_click_item 7
+(A1-A3) / request_save 7 / sniff_charset 16 (C1-C13) /
+normalize_and_validate_encoding_label 9 (N1-N7) — TOTAL 63
+тестов (probe b411). Генератор пинит реплику против бинов (76
+пин-проверок, транскрибированных из 63 bin-тестов); emitted-
+ячейки кросс-чекают (52 — результат + порядок ног; TOTAL 128
+проверок). Конвенции ног: refresh — disarm/fetch/arm НА КАЖДЫЙ
+вызов (arm срабатывает EVEN при null-результате — R3); stop —
+disarm на каждый Some-тег (null-ГЕЙТ — S2); fetch — fetch-
+items затем (ok) save + dispatch:{id}:{last_fetched} (dispatch-
+шов ВИДИТ мутировавшее состояние) / (err) НИЧЕГО; click —
+refresh на каждый EXACT-вызов; request_save — ноги ПУСТЫЕ
+(mocked-callee — observable есть само завершение); sniff —
+decode-head:{len} + validate:{label} на каждый normalize-
+вызов; normalize — validate:{trimmed} при непустом лейбле.
+Конвенции RESULT: refresh — "items"/null; stop — null; fetch —
+{result, last_fetched} (state-observable); click — null;
+request_save — "done"; sniff — charset-строка; normalize —
+лейбл / "" / null. HOST-стенды: KNOWN-labels validate-карта
+(probe-таблица utf-8/UTF-8/utf-16/iso-8859-1 + запись "weird"
+-> "" пинит N7/C8 truthy-gate split); windows-1252 decode-
+стенд (String::from_utf8_lossy — идентична для ASCII-пинов);
+DeferredTask-хендл HOST-SIDE (disarm/arm — функциональные
+швы); async-барьеры HOST-RESOLVED (B406). Квирки (записаны,
+НЕ починены): (1) refresh R4 — JS throw-escape (fetch-шов
+THROW -> arm ПРОПУСКАЕТСЯ) host-resolved (Rust-шов TOTAL);
+R5 — #task стартует null, refresh() ДО start() THROW
+TypeError (ungated dereference — host-contract violation);
+(2) асимметрия stop-ГЕЙТ vs refresh UNGATED — записана, НЕ
+унифицирована; (3) fetch catch{} ГЛОТАЕТ любой throw -> null
+(тип ошибки НЕПРОСЛЕЖУЕМ); base-стаб ВСЕГДА Err (Q1825 — wire
+вызывает НАСТОЯЩИЙ fetch_items порт для base_stub ячейки);
+JS catch также оборачивает post-fetch тело (Rust-шов TOTAL —
+записано); (4) click — ЕДИНСТВЕННЫЙ VERBATIM кейс
+"zen-live-folder-failed-fetch", case-sensitive, БЕЗ default
+(nullish/иные id проходят молча); (5) request_save —
+делегация в MOCKED save_state (форма делегации И ЕСТЬ весь
+контракт — территория прецедента Q0997); (6) sniff — BOM-
+таблица VERBATIM (гейты длины >= 3 / >= 2; BE перед LE),
+meta-скан ПЕРЕД header (эвристика некорректно-настроенных
+серверов), truthy-гейты ("" FALSY — пропуск), граница 8KB
+(Math.min(len, 8192)), JS catch-fall-through host-resolved;
+(7) normalize — trim ПЕРЕД гейтом; результат шва едет
+VERBATIM (N7 — Some("") остаётся Some(""); truthy-гейт
+вызывающей стороны — ДЕЛО ЭТОЙ ноги); JS <WS> trim включает
+U+200B/U+FEFF vs Rust trim исключает — только патологические
+лейблы, записано. Метрики: трассы 4166 -> 4218 (+52); cp
+125.69% -> 126.10% (rust 3337 -> 3348, +11 — СЕМЬ wire-имён +
+ЧЕТЫРЕ fact-reader хелпера (known_charset / decode_head_lossy
+/ bytes_from_hex / folder_from_facts) — дедупликации НЕТ);
+occ 3970 -> 3981 (+11); mine 3448 -> 3459 (+11); реестр 1150
+-> 1157 named-арм (+7); run_spec строка 603 -> 607 / размер
+1505 -> 1514 (audit re-extraction — dispatch-армы + use-
+имена); очередь md5 25cee8fd -> 072956ca (audit-регенерация —
+tool-managed, x2 стабилен; Inventory-числа 3970->3981 /
+3448->3459 / Rust=3337->3348 + сдвиги нумерации; DONE/NS-
+метки не тронуты); счётчики DONE 1469 / NS 1364 — без
+движений; остаток 1217 — без движений. Wire — НОВЫЙ семейный
+файл wirings/live_folder.rs (+7 wire-функций + 4 хелпера;
+импорт crate::zen::live_folders::{...} — flat ре-экспорт +
+NON-FLAT on_action_button_click через модульный путь
+zen::live_folders::live_folder — flat-имя ПРИНАДЛЕЖИТ B410
+manager-side порту; префикс live_folder_* СВОБОДЕН — сверено
+с реестром). Register: wirings/mod.rs (mod + ре-экспорт 7
+имён между little_window/media_controller) + equivalence/mod.rs
+(use-имена между little_window/luminance + 7 dispatch-арм
+после zen_live_folders_adopt_synced_folder). Инциденты: (1)
+move-захват в refresh-замыкании — E0505/E0382 (move переносит
+legs + перенос на каждой итерации); починено снятием move
+(урок b174 RefCell — прямой захват non-move замыканием); (2)
+первая генерация: em-dash/«» в js_origin + layout-расхождения
+add()-ячеек (10 ячеек без патча + двойные запятые) —
+починено робастным regex-патчем; (3) cargo fmt НЕ принимает
+--offline (урок b172/b173 — выполнен plain fmt). Quick-гейты
+чисты: check 120 = baseline, clippy 192 = baseline (футер
+«192 warnings emitted» авторитетен), eq_op 2 — бейслайны НЕ
+дрейфуют; харнес 2/2 (4218/4218) — все 52 MATCH (bare-швов
+НЕТ — замыкания ног пушат лег-токены); witness-бины 63/63 (7
+бинов); dup — вызов ОТДЕЛЬНЫЙ, после доковых правок
+(дисциплина гейтов); полный сьёт — дельта к b174 НУЛЕВАЯ
+ожидаема (52 новых файла суть СЦЕНАРИИ — тест-функции не
+прибавляются; пул бинов 1432 инвариантен).
+
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -10222,6 +10325,58 @@ b173 НУЛЕВАЯ ожидаема (50 новых файлов суть СЦЕ
 | little_window_window_size_both_missing | little_window_window_size | hand-fixture | match |
 | little_window_window_size_clamp_up | little_window_window_size | hand-fixture | match |
 | little_window_window_size_width_first | little_window_window_size | hand-fixture | match |
+| live_folder_click_case_variant_silent | live_folder_on_action_button_click | hand-fixture | match |
+| live_folder_click_exact_case_dispatches | live_folder_on_action_button_click | hand-fixture | match |
+| live_folder_click_null_id_silent | live_folder_on_action_button_click | hand-fixture | match |
+| live_folder_click_repeated_exact_double | live_folder_on_action_button_click | hand-fixture | match |
+| live_folder_click_space_prefix_silent | live_folder_on_action_button_click | hand-fixture | match |
+| live_folder_click_space_suffix_silent | live_folder_on_action_button_click | hand-fixture | match |
+| live_folder_click_superstring_silent | live_folder_on_action_button_click | hand-fixture | match |
+| live_folder_fetch_base_stub_always_null | live_folder_fetch_live_folder | hand-fixture | match |
+| live_folder_fetch_err_leg_untouched | live_folder_fetch_live_folder | hand-fixture | match |
+| live_folder_fetch_error_unobservable | live_folder_fetch_live_folder | hand-fixture | match |
+| live_folder_fetch_folder_identity_dispatch | live_folder_fetch_live_folder | hand-fixture | match |
+| live_folder_fetch_now_ms_verbatim | live_folder_fetch_live_folder | hand-fixture | match |
+| live_folder_fetch_ok_full_sequence | live_folder_fetch_live_folder | hand-fixture | match |
+| live_folder_fetch_ok_seam_counts | live_folder_fetch_live_folder | hand-fixture | match |
+| live_folder_fetch_second_call_reruns | live_folder_fetch_live_folder | hand-fixture | match |
+| live_folder_fetch_state_before_save | live_folder_fetch_live_folder | hand-fixture | match |
+| live_folder_normalize_bogus_null | live_folder_normalize_and_validate_encoding_label | hand-fixture | match |
+| live_folder_normalize_empty_label_null | live_folder_normalize_and_validate_encoding_label | hand-fixture | match |
+| live_folder_normalize_empty_seam_result_verbatim | live_folder_normalize_and_validate_encoding_label | hand-fixture | match |
+| live_folder_normalize_mixed_terminators_null | live_folder_normalize_and_validate_encoding_label | hand-fixture | match |
+| live_folder_normalize_trimmed_before_seam | live_folder_normalize_and_validate_encoding_label | hand-fixture | match |
+| live_folder_normalize_valid_label | live_folder_normalize_and_validate_encoding_label | hand-fixture | match |
+| live_folder_normalize_whitespace_only_null | live_folder_normalize_and_validate_encoding_label | hand-fixture | match |
+| live_folder_refresh_null_result_still_arms | live_folder_refresh | hand-fixture | match |
+| live_folder_refresh_repeated_double | live_folder_refresh | hand-fixture | match |
+| live_folder_refresh_repeated_triple_none | live_folder_refresh | hand-fixture | match |
+| live_folder_refresh_some_result_order | live_folder_refresh | hand-fixture | match |
+| live_folder_refresh_total_domain_silent | live_folder_refresh | hand-fixture | match |
+| live_folder_request_save_many_delegations | live_folder_request_save | hand-fixture | match |
+| live_folder_request_save_repeated_quintuple | live_folder_request_save | hand-fixture | match |
+| live_folder_request_save_single_delegation | live_folder_request_save | hand-fixture | match |
+| live_folder_sniff_8kb_scan_boundary | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_empty_bytes_default | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_header_empty_default | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_header_invalid_default | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_header_valid | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_header_weird_gated | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_http_equiv_form | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_meta_bogus_falls_to_header | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_meta_charset_quoted | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_meta_charset_unquoted | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_meta_priority_over_header | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_meta_uppercase_verbatim | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_short_bom_falls_through | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_utf16be_bom | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_utf16le_bom | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_sniff_utf8_bom_wins_over_header | live_folder_sniff_charset | hand-fixture | match |
+| live_folder_stop_mixed_sequence | live_folder_stop | hand-fixture | match |
+| live_folder_stop_none_task_gated_silent | live_folder_stop | hand-fixture | match |
+| live_folder_stop_repeated_none_quintuple | live_folder_stop | hand-fixture | match |
+| live_folder_stop_repeated_some_triple | live_folder_stop | hand-fixture | match |
+| live_folder_stop_some_task_disarms_once | live_folder_stop | hand-fixture | match |
 | manager_accessors_can_close_glance_animating_blocks | manager_accessors_can_close_glance | hand-fixture | match |
 | manager_accessors_can_close_glance_animating_on_tab_close | manager_accessors_can_close_glance | hand-fixture | match |
 | manager_accessors_can_close_glance_animating_open_blocks | manager_accessors_can_close_glance | hand-fixture | match |
@@ -13520,4 +13675,4 @@ b173 НУЛЕВАЯ ожидаема (50 новых файлов суть СЦЕ
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4166; divergence 0; unsupported 0; total 4166
+summary: match 4218; divergence 0; unsupported 0; total 4218

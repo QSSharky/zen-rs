@@ -1,0 +1,16 @@
+{
+    "scenario": "live_folder_normalize_empty_seam_result_verbatim",
+    "port": "live_folder_normalize_and_validate_encoding_label",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:331-343 (Q1837 -- normalizeAndValidateEncodingLabel). Rust port src/zen/live_folders/live_folder.rs normalize_and_validate_encoding_label (:231). Cell: live_folder_normalize_empty_seam_result_verbatim -- the seam result rides VERBATIM -- Some(\"\") stays Some(\"\") HERE (N7 -- the caller truthy gate is THAT leg's business). Witness: unit_empty_seam_result_rides_verbatim.",
+    "facts": {},
+    "call": {
+        "label": "weird"
+    },
+    "expected": {
+        "result": "",
+        "legs": [
+            "validate:weird"
+        ]
+    }
+}

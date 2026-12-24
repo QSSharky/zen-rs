@@ -1,0 +1,17 @@
+{
+    "scenario": "live_folder_click_exact_case_dispatches",
+    "port": "live_folder_on_action_button_click",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:112-119 (Q1833 -- onActionButtonClick). Rust port src/zen/live_folders/live_folder.rs on_action_button_click (:203). Cell: live_folder_click_exact_case_dispatches -- the VERBATIM case string dispatches refresh x1 (A1). Witness: unit_exact_case_dispatches.",
+    "facts": {},
+    "call": {
+        "error_id": "zen-live-folder-failed-fetch",
+        "calls": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "refresh"
+        ]
+    }
+}

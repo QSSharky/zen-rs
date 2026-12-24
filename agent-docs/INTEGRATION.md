@@ -12175,22 +12175,105 @@ dup 0; deepscan CODE/DOCS/трейсы чисты.
 Слайс подведён — СЕМЬ портов в 50 ячейках; тир семьи DONE
 ЗАКРЫТ 6/6; NS-остаток семьи 3 строки — слой 5.
 
-СЛЕДУЮЩИМ батком идёт INTEGRATION-175: ZenLiveFolder.sys.mjs
-семья (live-folders) — слайс 1 — СЕМЬ pub-портов (refresh
-Q1827 / stop Q1829 / fetchLiveFolder Q1830 / onActionButtonClick
-Q1833 / requestSave Q1834 / sniffCharset Q1836 /
-normalizeAndValidateEncodingLabel Q1837; ядро —
-src/zen/live_folders/live_folder.rs :95/:125/:155/:203/:49/
-:298/:231 (367 строк); JS ZenLiveFolder.sys.mjs — 344 строки).
-Семья — 13 строк очереди: 7 DONE + 6 NS (fetchItems Q1825 /
-getMetadata Q1826 / start Q1828 / options Q1831 /
+(батч INTEGRATION-175; семья ZenLiveFolder.sys.mjs —
+СИНГУЛЯРНАЯ сторона (live-folders) — слайс 1 от 2026-12-24):
+СЕМЬ pub-портов (refresh Q1827 / stop Q1829 / fetchLiveFolder
+Q1830 / onActionButtonClick Q1833 / requestSave Q1834 /
+sniffCharset Q1836 / normalizeAndValidateEncodingLabel Q1837;
+ядра — src/zen/live_folders/live_folder.rs :95/:125/:155/:203/
+:49/:298/:231 (367 строк); JS — 344 строки — :29/:67/:73/
+:112/:121/:266/:331). Семья — 13 строк очереди: 7 DONE (тир
+ЗАКРЫТ 7/7) + 6 NS (fetchItems Q1825 / getMetadata Q1826 —
+абстрактные стабы / start Q1828 / options Q1831 /
 onOptionTrigger Q1832 / fetch Q1835 — слой 5, не тронуты).
-ВНИМАНИЕ: witness-бины сингулярной семьи делят префикс
-zen_live_folders_* с бинами MANAGER-семьи (b163 — 15 портов
-уже WIRED, ключи zen_live_folders_*); wire-префикс b175
-(кандидат live_folder_*) сверить с реестром ПЕРВЫМ шагом
-разведки: JS-строки портов, wire-имена + dispatch-ключи против
-реестра, конвенции ног, ожидание ячеек трасс).
+СЕМЕЙСТВЕННЫЙ КОНТЕКСТ: MANAGER-сторона wired в b163
+(zen_live_folders_* ключи); witness-бины item-стороны делят
+bin-префикс zen_live_folders_* (_item суффикс у
+onActionButtonClick).
+
+Witness-контракт — СЕМЬ port-phase бинов (63 теста — probe
+b411): refresh 8 (R1-R5) / stop 7 (S1-S3) / fetch_live_folder
+9 (F1-F6) / on_action_button_click_item 7 (A1-A3) /
+request_save 7 / sniff_charset 16 (C1-C13) / normalize 9
+(N1-N7). Генератор: 76 пин-проверок из 63 bin-тестов + 52
+emitted-ячейки = 128 проверок.
+
+Квирки (записаны, НЕ починены): (1) refresh R4 — throw-escape
+host-resolved (Rust-шов TOTAL) + R5 — null-task TypeError
+(host-contract violation); (2) stop-гейт vs refresh UNGATED —
+асимметрия записана, НЕ унифицирована; (3) fetch catch{}
+глотает любой throw -> null (тип НЕПРОСЛЕЖУЕМ); base-стаб
+ВСЕГДА Err (Q1825 — wire вызывает НАСТОЯЩИЙ fetch_items порт
+для base_stub ячейки); JS catch также оборачивает post-fetch
+тело (Rust-шов TOTAL — записано); (4) click — ЕДИНСТВЕННЫЙ
+VERBATIM кейс "zen-live-folder-failed-fetch", case-sensitive,
+БЕЗ default (nullish/иные id молчат); (5) request_save —
+делегация в MOCKED save_state (форма делегации И ЕСТЬ весь
+контракт — территория Q0997); (6) sniff — BOM-таблица
+VERBATIM (гейты длины >= 3 / >= 2; BE перед LE), meta-скан
+ПЕРЕД header (эвристика), truthy-гейты ("" FALSY — пропуск),
+граница 8KB (Math.min(len, 8192)), JS catch-fall-through
+host-resolved; (7) normalize — trim ПЕРЕД гейтом; результат
+шва едет VERBATIM (N7 — Some("") остаётся Some("");
+truthy-гейт вызывающей стороны — ДЕЛО ЭТОЙ ноги); JS <WS>
+trim включает U+200B/U+FEFF vs Rust trim исключает — только
+патологические лейблы, записано.
+
+Wire — НОВЫЙ семейный файл wirings/live_folder.rs (+7 wire-
+функций + 4 fact-reader хелпера (known_charset /
+decode_head_lossy / bytes_from_hex / folder_from_facts);
+импорт crate::zen::live_folders::{...} — flat ре-экспорт +
+NON-FLAT on_action_button_click через модульный путь
+zen::live_folders::live_folder — flat-имя ПРИНАДЛЕЖИТ B410
+manager-side порту; префикс live_folder_* СВОБОДЕН). Ноги:
+disarm/fetch/arm per-call; disarm per Some-тег; fetch-items +
+save + dispatch:{id}:{last_fetched}; refresh per exact;
+decode-head:{len} + validate:{label}. RESULT: "items"/null;
+{result, last_fetched}; "done"; charset; лейбл/""/null.
+Реестр 1150 -> 1157 named-арм (+7); run_spec 603 -> 607 /
+1505 -> 1514 (audit re-extraction); очередь md5 25cee8fd ->
+072956ca (audit-регенерация — tool-managed, x2 стабилен; occ
+3970 -> 3981, mine 3448 -> 3459 — +11 уникальных имён: 7 wire
++ 4 хелпера; дедупликации НЕТ); cp Rust 3337 -> 3348; cp
+125.69% -> 126.10% (3348/2655); трассы 4166 -> 4218 (+52);
+DONE 1469 / NS 1364 — без движений;
+остаток 1217 — без движений.
+
+Инциденты: (1) move-захват в refresh-замыкании — E0505/E0382
+(move переносит legs + перенос на каждой итерации цикла);
+починено снятием move (урок b174 RefCell — прямой захват non-
+move замыканием); (2) первая генерация: em-dash/«» в js_origin
++ layout-расхождения add()-ячеек (10 ячеек без патча +
+двойные запятые) — починено робастным regex-патчем; (3) cargo
+fmt НЕ принимает --offline (урок b172/b173 — plain fmt).
+Инцидентов более НЕТ: quick-гейты чисты (check 120 =
+baseline, clippy 192 = baseline — футер «192 warnings
+emitted» авторитетен, eq_op 2 — варнинг-бейслайны НЕ
+дрейфуют); харнес 2/2 (4218/4218) — все 52 MATCH; witness-
+бины 63/63 (7 бинов); dup 0; deepscan CODE/DOCS/трейсы чисты.
+
+Слайс подведён — СЕМЬ портов в 52 ячейках; тир семьи DONE
+ЗАКРЫТ 7/7; NS-остаток семьи 6 строк — слой 5.
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-176: RssLiveFolder.sys.mjs
+семья (live-folders/providers) — слайс 1 — СЕМЬ pub-портов
+(fetchItems Q1885 / _buildRadioOption Q1888 /
+_buildItemLimitOptions Q1889 / _buildTimeRangeOptions Q1891 /
+options Q1893 / getMetadata Q1894 / serialize Q1898; ядра —
+src/zen/live_folders/rss_provider.rs :96/:134/:173/:248/:284
+(288 строк); JS RssLiveFolder.sys.mjs — 316 строк). Семья —
+14 строк очереди: 7 DONE + 7 NS (map Q1886/Q1890/Q1892 — ТРИ
+строки с коллизией имён / filter Q1887 / promptForFeedUrl
+Q1895 / getMetadata Q1896 / onOptionTrigger Q1897 — слой 5,
+не тронуты). ВНИМАНИЕ: queue-атрибуции fetchItems Q1885 /
+getMetadata Q1894 ведут на BASE-стаб порты (live_folder.rs
+:31/:37 — canonical-name-collision; provider-поведение пинят
+бины zen_live_folders_fetch_items_tests.rs /
+zen_live_folders_get_metadata_tests.rs); witness-бины семьи —
+СЕМЬ бинов делят префикс zen_live_folders_*; wire-префикс
+кандидат rss_provider_* — сверить с реестром ПЕРВЫМ шагом
+разведки: JS-строки портов, wire-имена + dispatch-ключи
+против реестра, конвенции ног, ожидание ячеек трасс).
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

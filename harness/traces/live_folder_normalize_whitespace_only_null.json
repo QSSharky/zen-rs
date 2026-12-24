@@ -1,0 +1,14 @@
+{
+    "scenario": "live_folder_normalize_whitespace_only_null",
+    "port": "live_folder_normalize_and_validate_encoding_label",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:331-343 (Q1837 -- normalizeAndValidateEncodingLabel). Rust port src/zen/live_folders/live_folder.rs normalize_and_validate_encoding_label (:231). Cell: live_folder_normalize_whitespace_only_null -- whitespace-only trims to empty -> null (N2 -- the trim precedes the gate). Witness: unit_whitespace_only_null.",
+    "facts": {},
+    "call": {
+        "label": "   \t "
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

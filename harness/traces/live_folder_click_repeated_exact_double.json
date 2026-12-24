@@ -1,0 +1,18 @@
+{
+    "scenario": "live_folder_click_repeated_exact_double",
+    "port": "live_folder_on_action_button_click",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:112-119 (Q1833 -- onActionButtonClick). Rust port src/zen/live_folders/live_folder.rs on_action_button_click (:203). Cell: live_folder_click_repeated_exact_double -- the port is stateless -- two exact calls dispatch twice (A5). Witness: unit_repeated_dispatches.",
+    "facts": {},
+    "call": {
+        "error_id": "zen-live-folder-failed-fetch",
+        "calls": 2
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "refresh",
+            "refresh"
+        ]
+    }
+}

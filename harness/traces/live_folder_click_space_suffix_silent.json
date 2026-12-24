@@ -1,0 +1,15 @@
+{
+    "scenario": "live_folder_click_space_suffix_silent",
+    "port": "live_folder_on_action_button_click",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:112-119 (Q1833 -- onActionButtonClick). Rust port src/zen/live_folders/live_folder.rs on_action_button_click (:203). Cell: live_folder_click_space_suffix_silent -- a trailing space does NOT match. Witness: edge_other_ids_silent.",
+    "facts": {},
+    "call": {
+        "error_id": "zen-live-folder-failed-fetch ",
+        "calls": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

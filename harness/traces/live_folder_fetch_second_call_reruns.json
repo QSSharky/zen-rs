@@ -1,0 +1,35 @@
+{
+    "scenario": "live_folder_fetch_second_call_reruns",
+    "port": "live_folder_fetch_live_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:73-84 (Q1830 -- fetchLiveFolder). Rust port src/zen/live_folders/live_folder.rs fetch_live_folder (:155). Cell: live_folder_fetch_second_call_reruns -- the port is stateless -- the second call re-runs the sequence (the log quadruples... six legs; the timestamp updates). Witness: behavioral_second_call_reruns_sequence.",
+    "facts": {},
+    "call": {
+        "id": "twice",
+        "initial_last_fetched": 0,
+        "calls": [
+            {
+                "now_ms": 10,
+                "outcome": "ok"
+            },
+            {
+                "now_ms": 20,
+                "outcome": "ok"
+            }
+        ]
+    },
+    "expected": {
+        "result": {
+            "result": "items",
+            "last_fetched": 20
+        },
+        "legs": [
+            "fetch-items",
+            "save",
+            "dispatch:twice:10",
+            "fetch-items",
+            "save",
+            "dispatch:twice:20"
+        ]
+    }
+}

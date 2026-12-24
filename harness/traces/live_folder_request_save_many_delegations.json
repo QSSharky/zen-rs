@@ -1,0 +1,14 @@
+{
+    "scenario": "live_folder_request_save_many_delegations",
+    "port": "live_folder_request_save",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:121-123 (Q1834 -- requestSave). Rust port src/zen/live_folders/live_folder.rs request_save (:49). Cell: live_folder_request_save_many_delegations -- the no-side-effect leg at volume (the security count). Witness: security_no_side_effects_and_no_panic_path.",
+    "facts": {},
+    "call": {
+        "invocations": 32
+    },
+    "expected": {
+        "result": "done",
+        "legs": []
+    }
+}

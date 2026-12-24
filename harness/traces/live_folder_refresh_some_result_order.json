@@ -1,0 +1,19 @@
+{
+    "scenario": "live_folder_refresh_some_result_order",
+    "port": "live_folder_refresh",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:29-34 (Q1827 -- refresh). Rust port src/zen/live_folders/live_folder.rs refresh (:95). Cell: live_folder_refresh_some_result_order -- the full order on a Some fetch result (R1/R2). Witness: unit_disarm_fetch_arm_order.",
+    "facts": {},
+    "call": {
+        "calls": 1,
+        "fetch_outcome": "some"
+    },
+    "expected": {
+        "result": "items",
+        "legs": [
+            "disarm",
+            "fetch",
+            "arm"
+        ]
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "scenario": "live_folder_fetch_error_unobservable",
+    "port": "live_folder_fetch_live_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:73-84 (Q1830 -- fetchLiveFolder). Rust port src/zen/live_folders/live_folder.rs fetch_live_folder (:155). Cell: live_folder_fetch_error_unobservable -- the JS catch{} NEVER inspects the error (F4 -- the message constant pins at Unimplemented). Witness: unit_error_value_unobservable.",
+    "facts": {},
+    "call": {
+        "id": "err",
+        "initial_last_fetched": 0,
+        "calls": [
+            {
+                "now_ms": 1,
+                "outcome": "err"
+            }
+        ]
+    },
+    "expected": {
+        "result": {
+            "result": null,
+            "last_fetched": 0
+        },
+        "legs": [
+            "fetch-items"
+        ]
+    }
+}

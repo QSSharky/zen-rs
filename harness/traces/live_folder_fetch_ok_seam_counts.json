@@ -1,0 +1,28 @@
+{
+    "scenario": "live_folder_fetch_ok_seam_counts",
+    "port": "live_folder_fetch_live_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:73-84 (Q1830 -- fetchLiveFolder). Rust port src/zen/live_folders/live_folder.rs fetch_live_folder (:155). Cell: live_folder_fetch_ok_seam_counts -- one ok-leg call -- fetch x1 + save x1 + dispatch x1 (F1 counts). Witness: unit_seam_call_counts_ok_leg.",
+    "facts": {},
+    "call": {
+        "id": "counts",
+        "initial_last_fetched": 0,
+        "calls": [
+            {
+                "now_ms": 1,
+                "outcome": "ok"
+            }
+        ]
+    },
+    "expected": {
+        "result": {
+            "result": "items",
+            "last_fetched": 1
+        },
+        "legs": [
+            "fetch-items",
+            "save",
+            "dispatch:counts:1"
+        ]
+    }
+}

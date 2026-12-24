@@ -1,0 +1,18 @@
+{
+    "scenario": "live_folder_sniff_meta_charset_quoted",
+    "port": "live_folder_sniff_charset",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:266-323 (Q1836 -- sniffCharset). Rust port src/zen/live_folders/live_folder.rs sniff_charset (:298). Cell: live_folder_sniff_meta_charset_quoted -- the quoted meta charset capture normalizes and returns (C4). Witness: unit_meta_charset_quoted.",
+    "facts": {},
+    "call": {
+        "bytes_hex": "3c68746d6c3e3c6d65746120636861727365743d227574662d3136223e3c626f64793e",
+        "header_charset": ""
+    },
+    "expected": {
+        "result": "utf-16",
+        "legs": [
+            "decode-head:35",
+            "validate:utf-16"
+        ]
+    }
+}

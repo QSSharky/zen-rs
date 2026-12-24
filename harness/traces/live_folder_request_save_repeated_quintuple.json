@@ -1,0 +1,14 @@
+{
+    "scenario": "live_folder_request_save_repeated_quintuple",
+    "port": "live_folder_request_save",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:121-123 (Q1834 -- requestSave). Rust port src/zen/live_folders/live_folder.rs request_save (:49). Cell: live_folder_request_save_repeated_quintuple -- repeated calls agree exactly -- no hidden state (the purity leg). Witness: purity_repeatability_and_no_hidden_state.",
+    "facts": {},
+    "call": {
+        "invocations": 5
+    },
+    "expected": {
+        "result": "done",
+        "legs": []
+    }
+}

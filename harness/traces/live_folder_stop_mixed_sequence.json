@@ -1,0 +1,21 @@
+{
+    "scenario": "live_folder_stop_mixed_sequence",
+    "port": "live_folder_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:67-71 (Q1829 -- stop). Rust port src/zen/live_folders/live_folder.rs stop (:125). Cell: live_folder_stop_mixed_sequence -- some/none/some -- exactly two disarms (S4). Witness: behavioral_mixed_sequence_counts.",
+    "facts": {},
+    "call": {
+        "tasks": [
+            "some",
+            "none",
+            "some"
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "disarm",
+            "disarm"
+        ]
+    }
+}

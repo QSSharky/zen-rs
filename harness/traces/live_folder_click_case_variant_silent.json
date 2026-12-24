@@ -1,0 +1,15 @@
+{
+    "scenario": "live_folder_click_case_variant_silent",
+    "port": "live_folder_on_action_button_click",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:112-119 (Q1833 -- onActionButtonClick). Rust port src/zen/live_folders/live_folder.rs on_action_button_click (:203). Cell: live_folder_click_case_variant_silent -- the switch is case-SENSITIVE (A2/A4). Witness: behavioral_case_sensitivity_verbatim.",
+    "facts": {},
+    "call": {
+        "error_id": "Zen-Live-Folder-Failed-Fetch",
+        "calls": 1
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

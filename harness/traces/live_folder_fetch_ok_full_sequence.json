@@ -1,0 +1,28 @@
+{
+    "scenario": "live_folder_fetch_ok_full_sequence",
+    "port": "live_folder_fetch_live_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:73-84 (Q1830 -- fetchLiveFolder). Rust port src/zen/live_folders/live_folder.rs fetch_live_folder (:155). Cell: live_folder_fetch_ok_full_sequence -- the ok leg: fetch -> mutate -> save -> dispatch -> items (F1). Witness: unit_ok_leg_full_sequence.",
+    "facts": {},
+    "call": {
+        "id": "f1",
+        "initial_last_fetched": 0,
+        "calls": [
+            {
+                "now_ms": 555,
+                "outcome": "ok"
+            }
+        ]
+    },
+    "expected": {
+        "result": {
+            "result": "items",
+            "last_fetched": 555
+        },
+        "legs": [
+            "fetch-items",
+            "save",
+            "dispatch:f1:555"
+        ]
+    }
+}

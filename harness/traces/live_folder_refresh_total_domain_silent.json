@@ -1,0 +1,22 @@
+{
+    "scenario": "live_folder_refresh_total_domain_silent",
+    "port": "live_folder_refresh",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:29-34 (Q1827 -- refresh). Rust port src/zen/live_folders/live_folder.rs refresh (:95). Cell: live_folder_refresh_total_domain_silent -- the total-domain analog (R4/R5 -- the JS throw-escape and the null-task TypeError are host-resolved, recorded). Witness: security_total_domain_leg_arms.",
+    "facts": {},
+    "call": {
+        "calls": 2,
+        "fetch_outcome": "none"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "disarm",
+            "fetch",
+            "arm",
+            "disarm",
+            "fetch",
+            "arm"
+        ]
+    }
+}

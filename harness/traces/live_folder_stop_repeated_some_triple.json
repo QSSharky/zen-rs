@@ -1,0 +1,22 @@
+{
+    "scenario": "live_folder_stop_repeated_some_triple",
+    "port": "live_folder_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:67-71 (Q1829 -- stop). Rust port src/zen/live_folders/live_folder.rs stop (:125). Cell: live_folder_stop_repeated_some_triple -- the gate is per-call -- three disarms (S3). Witness: behavioral_repeated_some_disarms_per_call.",
+    "facts": {},
+    "call": {
+        "tasks": [
+            "some",
+            "some",
+            "some"
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "disarm",
+            "disarm",
+            "disarm"
+        ]
+    }
+}

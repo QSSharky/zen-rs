@@ -1,0 +1,14 @@
+{
+    "scenario": "live_folder_normalize_mixed_terminators_null",
+    "port": "live_folder_normalize_and_validate_encoding_label",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:331-343 (Q1837 -- normalizeAndValidateEncodingLabel). Rust port src/zen/live_folders/live_folder.rs normalize_and_validate_encoding_label (:231). Cell: live_folder_normalize_mixed_terminators_null -- the line terminators + tab -- the Rust trim covers both (the divergence quirk is U+200B/U+FEFF only). Witness: unit_tab_newline_whitespace_null.",
+    "facts": {},
+    "call": {
+        "label": "\t\n \r "
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "scenario": "live_folder_stop_repeated_none_quintuple",
+    "port": "live_folder_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:67-71 (Q1829 -- stop). Rust port src/zen/live_folders/live_folder.rs stop (:125). Cell: live_folder_stop_repeated_none_quintuple -- repeated None stays silent (the S2 count leg x5). Witness: purity_repeated_none_stays_silent.",
+    "facts": {},
+    "call": {
+        "tasks": [
+            "none",
+            "none",
+            "none",
+            "none",
+            "none"
+        ]
+    },
+    "expected": {
+        "result": null,
+        "legs": []
+    }
+}

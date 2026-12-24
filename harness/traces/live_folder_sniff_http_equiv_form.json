@@ -1,0 +1,18 @@
+{
+    "scenario": "live_folder_sniff_http_equiv_form",
+    "port": "live_folder_sniff_charset",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:266-323 (Q1836 -- sniffCharset). Rust port src/zen/live_folders/live_folder.rs sniff_charset (:298). Cell: live_folder_sniff_http_equiv_form -- the second pattern (http-equiv content-type form) captures (C7). Witness: unit_http_equiv_form.",
+    "facts": {},
+    "call": {
+        "bytes_hex": "3c6d65746120687474702d65717569763d22436f6e74656e742d547970652220636f6e74656e743d22746578742f68746d6c3b20636861727365743d69736f2d383835392d31223e",
+        "header_charset": ""
+    },
+    "expected": {
+        "result": "iso-8859-1",
+        "legs": [
+            "decode-head:72",
+            "validate:iso-8859-1"
+        ]
+    }
+}

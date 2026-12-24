@@ -1,0 +1,26 @@
+{
+    "scenario": "live_folder_fetch_base_stub_always_null",
+    "port": "live_folder_fetch_live_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:73-84 (Q1830 -- fetchLiveFolder). Rust port src/zen/live_folders/live_folder.rs fetch_live_folder (:155). Cell: live_folder_fetch_base_stub_always_null -- the BASE-class reality: the Q1825 stub ALWAYS throws Unimplemented -> the Err leg (F6 -- the wire calls the REAL fetch_items port for this cell). Witness: unit_base_stub_always_null.",
+    "facts": {},
+    "call": {
+        "id": "base",
+        "initial_last_fetched": 0,
+        "calls": [
+            {
+                "now_ms": 1,
+                "outcome": "base_stub"
+            }
+        ]
+    },
+    "expected": {
+        "result": {
+            "result": null,
+            "last_fetched": 0
+        },
+        "legs": [
+            "fetch-items"
+        ]
+    }
+}

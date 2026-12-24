@@ -1,0 +1,26 @@
+{
+    "scenario": "live_folder_fetch_err_leg_untouched",
+    "port": "live_folder_fetch_live_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:73-84 (Q1830 -- fetchLiveFolder). Rust port src/zen/live_folders/live_folder.rs fetch_live_folder (:155). Cell: live_folder_fetch_err_leg_untouched -- the catch leg: null, state untouched, save/dispatch zero (F3). Witness: unit_err_leg_null_untouched.",
+    "facts": {},
+    "call": {
+        "id": "f3",
+        "initial_last_fetched": 0,
+        "calls": [
+            {
+                "now_ms": 555,
+                "outcome": "err"
+            }
+        ]
+    },
+    "expected": {
+        "result": {
+            "result": null,
+            "last_fetched": 0
+        },
+        "legs": [
+            "fetch-items"
+        ]
+    }
+}

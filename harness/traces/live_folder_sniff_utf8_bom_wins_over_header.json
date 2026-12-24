@@ -1,0 +1,15 @@
+{
+    "scenario": "live_folder_sniff_utf8_bom_wins_over_header",
+    "port": "live_folder_sniff_charset",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:266-323 (Q1836 -- sniffCharset). Rust port src/zen/live_folders/live_folder.rs sniff_charset (:298). Cell: live_folder_sniff_utf8_bom_wins_over_header -- the UTF-8 BOM is HIGHEST priority -- it wins over a valid header (C1). Witness: unit_utf8_bom_wins_over_header.",
+    "facts": {},
+    "call": {
+        "bytes_hex": "efbbbf3c6d",
+        "header_charset": "iso-8859-1"
+    },
+    "expected": {
+        "result": "utf-8",
+        "legs": []
+    }
+}

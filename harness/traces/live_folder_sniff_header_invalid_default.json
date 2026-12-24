@@ -1,0 +1,18 @@
+{
+    "scenario": "live_folder_sniff_header_invalid_default",
+    "port": "live_folder_sniff_charset",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:266-323 (Q1836 -- sniffCharset). Rust port src/zen/live_folders/live_folder.rs sniff_charset (:298). Cell: live_folder_sniff_header_invalid_default -- an invalid header normalizes to null -> the default (C11). Witness: unit_header_invalid_default.",
+    "facts": {},
+    "call": {
+        "bytes_hex": "3c68746d6c3e",
+        "header_charset": "bogus"
+    },
+    "expected": {
+        "result": "utf-8",
+        "legs": [
+            "decode-head:6",
+            "validate:bogus"
+        ]
+    }
+}

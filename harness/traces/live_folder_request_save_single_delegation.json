@@ -1,0 +1,14 @@
+{
+    "scenario": "live_folder_request_save_single_delegation",
+    "port": "live_folder_request_save",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:121-123 (Q1834 -- requestSave). Rust port src/zen/live_folders/live_folder.rs request_save (:49). Cell: live_folder_request_save_single_delegation -- the unconditional delegation to the mocked save_state -- the observable is the completion itself. Witness: unit_delegates_to_the_ported_save_state.",
+    "facts": {},
+    "call": {
+        "invocations": 1
+    },
+    "expected": {
+        "result": "done",
+        "legs": []
+    }
+}

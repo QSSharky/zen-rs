@@ -1115,11 +1115,30 @@ fn recorded_traces_all_match() {
     // and the emitted cells cross-check it (50 — the
     // observables: result + leg order; TOTAL 113 checks). Every
     // scenario MATCHES the pinned observable.
+    // INTEGRATION-175 slice 1: the ZenLiveFolder (singular) family
+    // (live-folders) x52 — SEVEN pub ports of the family
+    // DONE-tier (refresh Q1827 / stop Q1829 / #fetchLiveFolder
+    // Q1830 / onActionButtonClick Q1833 / requestSave Q1834 /
+    // sniffCharset Q1836 / normalizeAndValidateEncodingLabel
+    // Q1837; the SIX NS rows stay layer 5, UNTOUCHED: fetchItems
+    // Q1825 / getMetadata Q1826 — the abstract stubs / start
+    // Q1828 / options Q1831 / onOptionTrigger Q1832 / fetch
+    // Q1835). The ports live in live_folder.rs (the SIBLING
+    // family — the MANAGER side, b163, FIFTEEN ports wired under
+    // zen_live_folders_*; the item-side witness bins SHARE the
+    // zen_live_folders_* bin prefix — the _item suffix marks the
+    // onActionButtonClick bin). Witness: the SEVEN port-phase
+    // bins (they ARE the contract table; 63 tests — the b411
+    // probe family); the generator pins the replica against the
+    // bins (76 pin checks transcribed from the 63 bin tests) and
+    // the emitted cells cross-check it (52 — the observables:
+    // result + leg order; TOTAL 128 checks). Every scenario
+    // MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4166,
-        "the recorded slice covers four thousand one hundred sixty-six scenarios"
+        4218,
+        "the recorded slice covers four thousand two hundred eighteen scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1142,7 +1161,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4166; divergence 0; unsupported 0; total 4166"),
+        report.contains("summary: match 4218; divergence 0; unsupported 0; total 4218"),
         "the summary counts: {report}"
     );
     for spec in &specs {

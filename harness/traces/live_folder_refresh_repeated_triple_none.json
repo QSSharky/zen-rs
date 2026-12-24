@@ -1,0 +1,25 @@
+{
+    "scenario": "live_folder_refresh_repeated_triple_none",
+    "port": "live_folder_refresh",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:29-34 (Q1827 -- refresh). Rust port src/zen/live_folders/live_folder.rs refresh (:95). Cell: live_folder_refresh_repeated_triple_none -- three null-result calls -- the arm fires every time (R3 x3). Witness: behavioral_repeated_calls_double.",
+    "facts": {},
+    "call": {
+        "calls": 3,
+        "fetch_outcome": "none"
+    },
+    "expected": {
+        "result": null,
+        "legs": [
+            "disarm",
+            "fetch",
+            "arm",
+            "disarm",
+            "fetch",
+            "arm",
+            "disarm",
+            "fetch",
+            "arm"
+        ]
+    }
+}

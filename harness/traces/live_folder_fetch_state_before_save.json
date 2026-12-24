@@ -1,0 +1,28 @@
+{
+    "scenario": "live_folder_fetch_state_before_save",
+    "port": "live_folder_fetch_live_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:73-84 (Q1830 -- fetchLiveFolder). Rust port src/zen/live_folders/live_folder.rs fetch_live_folder (:155). Cell: live_folder_fetch_state_before_save -- the state mutation lands BEFORE save; the dispatch seam SEES the mutated state (F2). Witness: unit_state_mutation_before_save_before_dispatch.",
+    "facts": {},
+    "call": {
+        "id": "f2",
+        "initial_last_fetched": 7,
+        "calls": [
+            {
+                "now_ms": 42,
+                "outcome": "ok"
+            }
+        ]
+    },
+    "expected": {
+        "result": {
+            "result": "items",
+            "last_fetched": 42
+        },
+        "legs": [
+            "fetch-items",
+            "save",
+            "dispatch:f2:42"
+        ]
+    }
+}

@@ -1,0 +1,28 @@
+{
+    "scenario": "live_folder_fetch_now_ms_verbatim",
+    "port": "live_folder_fetch_live_folder",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/live-folders/ZenLiveFolder.sys.mjs:73-84 (Q1830 -- fetchLiveFolder). Rust port src/zen/live_folders/live_folder.rs fetch_live_folder (:155). Cell: live_folder_fetch_now_ms_verbatim -- the host-extracted Date.now() rides VERBATIM (F5). Witness: unit_now_ms_lands_verbatim.",
+    "facts": {},
+    "call": {
+        "id": "now",
+        "initial_last_fetched": 0,
+        "calls": [
+            {
+                "now_ms": 1734000000000,
+                "outcome": "ok"
+            }
+        ]
+    },
+    "expected": {
+        "result": {
+            "result": "items",
+            "last_fetched": 1734000000000
+        },
+        "legs": [
+            "fetch-items",
+            "save",
+            "dispatch:now:1734000000000"
+        ]
+    }
+}
