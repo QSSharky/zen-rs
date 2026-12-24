@@ -1356,11 +1356,27 @@ fn recorded_traces_all_match() {
     // pure ports; the native-accent seam cross-pinned by the
     // b145/native_accent family traces; TOTAL 224 checks). Every
     // scenario MATCHES the pinned observable.
+    // INTEGRATION-185: the PROFILE-MIGRATORS identity-constants
+    // slice x3 -- the THREE pub free-function ports of the
+    // ZenProfileMigrators.sys.mjs DiaProfileMigrator static
+    // identity getters (key Q1998 / displayNameL10nID Q1999 /
+    // brandImage Q2000 -- profile_migrators.rs :16/:23/:30). The
+    // SINGLE-POINT / ZERO-LEG convention: every getter is STATIC
+    // -- NO receiver state, NO arguments; the domain is one point
+    // and the result is the VERBATIM literal string; the traces
+    // ride «call»: {} and «legs»: [] (the pure-constant ports;
+    // hand-written -- a generator would add no pin value over the
+    // literal). Witness: the THREE family bins
+    // (zen_migration_profile_migrators_{key, display_name_l10n_id,
+    // brand_image}_tests -- 21 tests; the bins ARE the contract
+    // table); the 3 emitted cells pin the literals against the
+    // bins' oracle strings (TOTAL 3 checks). Every scenario
+    // MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4632,
-        "the recorded slice covers four thousand six hundred thirty-two scenarios"
+        4635,
+        "the recorded slice covers four thousand six hundred thirty-five scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1383,7 +1399,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4632; divergence 0; unsupported 0; total 4632"),
+        report.contains("summary: match 4635; divergence 0; unsupported 0; total 4635"),
         "the summary counts: {report}"
     );
     for spec in &specs {

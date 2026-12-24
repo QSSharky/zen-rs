@@ -1,0 +1,12 @@
+{
+    "scenario": "profile_migrators_brand_image_literal",
+    "port": "profile_migrators_brand_image",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/migration/ZenProfileMigrators.sys.mjs:203-205 (Q2000 -- DiaProfileMigrator.brandImage). Rust port rewritten-rust/src/zen/migration/profile_migrators.rs brand_image (:30). Cell: profile_migrators_brand_image_literal -- the STATIC getter takes no receiver state and no arguments: the domain is a single point and the VERBATIM chrome:// brand-image URI (the result field -- 53 chars, ends .png, contains /zen-images/migration/) is the whole observable; the bin's family_wizard_icon_oracle pins that the || fallback NEVER fires for Dia (the override is non-empty). Witness: zen_migration_profile_migrators_brand_image_tests.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": "chrome://browser/content/zen-images/migration/dia.png",
+        "legs": []
+    }
+}

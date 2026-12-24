@@ -32,6 +32,7 @@ mod migration_utils;
 mod parent_ops;
 mod pgo_training;
 mod pinned_tab_manager;
+mod profile_migrators;
 mod routing;
 mod rss_provider;
 mod search;
@@ -357,6 +358,10 @@ pub(super) use pinned_tab_manager::{
     wire_pinned_tab_manager_on_tab_icon_changed, wire_pinned_tab_manager_on_tab_label_changed,
     wire_pinned_tab_manager_remove_tab_containers_dragover_class,
     wire_pinned_tab_manager_reset_pin_changed_url,
+};
+pub(super) use profile_migrators::{
+    wire_profile_migrators_brand_image, wire_profile_migrators_display_name_l10n_id,
+    wire_profile_migrators_key,
 };
 pub(super) use routing::{
     wire_routing_add_route_for_selected, wire_routing_get_empty_route, wire_routing_get_route,

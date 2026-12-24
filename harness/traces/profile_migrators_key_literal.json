@@ -1,0 +1,12 @@
+{
+    "scenario": "profile_migrators_key_literal",
+    "port": "profile_migrators_key",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/migration/ZenProfileMigrators.sys.mjs:195-197 (Q1998 -- DiaProfileMigrator.key). Rust port rewritten-rust/src/zen/migration/profile_migrators.rs key (:16). Cell: profile_migrators_key_literal -- the STATIC getter takes no receiver state and no arguments: the domain is a single point and the VERBATIM registry-key string (the result field) is the whole observable; the bin's family_registry_routing_oracle pins the Map-address role (the engine registry gMigrators.set at MigrationUtils :406; a duplicate \"dia\" is rejected). Witness: zen_migration_profile_migrators_key_tests.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": "dia",
+        "legs": []
+    }
+}

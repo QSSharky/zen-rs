@@ -351,7 +351,8 @@ use wirings::{
     wire_pinned_tab_manager_on_reset_pin_button_mouse_over, wire_pinned_tab_manager_on_tab_click,
     wire_pinned_tab_manager_on_tab_icon_changed, wire_pinned_tab_manager_on_tab_label_changed,
     wire_pinned_tab_manager_remove_tab_containers_dragover_class,
-    wire_pinned_tab_manager_reset_pin_changed_url, wire_recalculate_dots,
+    wire_pinned_tab_manager_reset_pin_changed_url, wire_profile_migrators_brand_image,
+    wire_profile_migrators_display_name_l10n_id, wire_profile_migrators_key, wire_recalculate_dots,
     wire_reset_custom_color_list, wire_resolve_system_accent_color, wire_rgb_to_oklab,
     wire_routing_add_route_for_selected, wire_routing_get_empty_route, wire_routing_get_route,
     wire_routing_is_displaying_workspace, wire_routing_is_route_matching,
@@ -1858,6 +1859,11 @@ pub fn run_spec(spec: &TraceSpec) -> Verdict {
             wire_migration_utils_bookmark_children_to_items(spec)
         }
         "migration_utils_flatten_tabs" => wire_migration_utils_flatten_tabs(spec),
+        "profile_migrators_key" => wire_profile_migrators_key(spec),
+        "profile_migrators_display_name_l10n_id" => {
+            wire_profile_migrators_display_name_l10n_id(spec)
+        }
+        "profile_migrators_brand_image" => wire_profile_migrators_brand_image(spec),
         "window_sync_add_sync_handler" => wire_window_sync_add_sync_handler(spec),
         "window_sync_browser_windows_list" => wire_window_sync_browser_windows_list(spec),
         "window_sync_delegate_generic_sync_event" => {

@@ -1,0 +1,12 @@
+{
+    "scenario": "profile_migrators_display_name_l10n_id_literal",
+    "port": "profile_migrators_display_name_l10n_id",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/migration/ZenProfileMigrators.sys.mjs:199-201 (Q1999 -- DiaProfileMigrator.displayNameL10nID). Rust port rewritten-rust/src/zen/migration/profile_migrators.rs display_name_l10n_id (:23). Cell: profile_migrators_display_name_l10n_id_literal -- the STATIC getter takes no receiver state and no arguments: the domain is a single point and the VERBATIM wizard l10n id (the result field -- 42 chars, hyphen-separated lowercase ASCII) is the whole observable; the bin's family_wizard_l10n_lookup_oracle pins the wizard-table lookup resolving the id to \"Dia\". Witness: zen_migration_profile_migrators_display_name_l10n_id_tests.",
+    "facts": {},
+    "call": {},
+    "expected": {
+        "result": "migration-wizard-migrator-display-name-dia",
+        "legs": []
+    }
+}

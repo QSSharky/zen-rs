@@ -10372,6 +10372,59 @@ emitted» авторитетен, eq_op 2 — бейслайны НЕ дрейф
 Слайс подведён — четырнадцать портов в 73 ячейках; DEFER-
 триада зафиксирована (hsl/rgb/hue — module-private, покрыты
 бинами); слайс 2b (b185) — четыре seam-порта.
+
+## Срез 158 (INTEGRATION-185): ZenProfileMigrators.sys.mjs —
+DiaProfileMigrator identity-constants (profile_migrators)
+Первый батч плана консолидации непокрытых семей (слой 4 —
+19 семей / 46 DONE-портов): ТРИ pub free-function порта —
+статические identity-геттеры класса DiaProfileMigrator (:194,
+наследник ChromeProfileMigrator через withAllProfiles).
+profile_migrators.rs: key Q1998 :195-197 / displayNameL10nID
+Q1999 :199-201 / brandImage Q2000 :203-205 — Rust :16/:23/:30.
+
+Конвенция SINGLE-POINT / ZERO-LEG: геттеры СТАТИЧЕСКИЕ — без
+receiver-state, без аргументов; домен — одна точка, результат
+— VERBATIM-литеральная строка (registry-key "dia" — 3
+символа / l10n-id — 42 символа / chrome://-URI — 53 символа).
+Трейсы hand-written (3 ячейки, по одной на порт:
+одноточечный домен — генератор не добавил бы пин-ценности
+сверх литерала; legs [] везде). Witness: ТРИ семейных бина
+(21 тест — unit + domain + edge + purity + family-oracle +
+security на порт); ячейки пинают литералы против oracle-строк
+бинов (TOTAL 3 проверки).
+
+Особенности (записаны, НЕ починены): (1) Q1998-триплеты в
+doc-заголовках портов — заголовок displayNameL10nID несёт
+(Q1998,Q1999), brandImage — (Q1998,Q2000) — очередь
+атрибутирует каждому геттеру свой Q-id; (2) наследование
+класса withAllProfiles(ChromeProfileMigrator) НЕ портировано —
+геттеры статические константы, поверхность наследования вне
+среза; (3) незакрытые скобки в doc-строках портов — артефакт
+авторства портов (lib-поверхность src/zen/ — правка запрещена).
+
+Метрики: трейсы 4632 -> 4635 (+3); реестр 1239 -> 1242
+named-арм; cp 129.68% -> 129.79%; DONE 1469 / NS 1364 — без
+движений; остаток 1217 — инвариантен. Очередь регенерирована
+audit: md5 0d441519 -> 24be0ca5 (inventory «4076 -> 4079
+rewritten» — мои три wire-функции — + сдвиги строк в
+wirings-реестре — tool-managed, коммитится с батчем;
+прецедент b184: equivalence-батчи Q-строки не трогают).
+Инцидент ОДИН — dup поймал ДВЕ строки Срез 158,
+байт-совпадающие с frozen-историей (бейслайновый текст
+Срез 157); переупакованы ПЕРЕД повторным прогоном — dup
+чист (0). Остальные гейты — с первого прогона: check
+120 = baseline, clippy 192 = baseline (футер «192 warnings
+emitted» — авторитет), eq_op 2 — бейслайны не дрейфуют.
+харнес 2/2 (4635/4635) — все 3 новых MATCH; witness 21/21
+(3 бина); dup — отдельным вызовом ПОСЛЕ доков; полный сьёт —
+дельта к b184 ОЖИДАЕТСЯ НУЛЕВАЯ: 11970 / 0 @ 1432 (3 новых
+файла — СЦЕНАРИИ, тест-функции не прибавляются).
+
+Слайс подведён — три порта в 3 ячейках; план консолидации:
+далее initialized_promise (батч 2: init Q0754 +
+promiseInitialized Q0755/Q0764 — два Rust-порта) +
+startup_delegates (батч 3: playWindowSweepAnimation Q0775/
+Q0828 — один Rust-порт; батчи 2/3 сливаемы).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -12158,6 +12211,9 @@ emitted» авторитетен, eq_op 2 — бейслайны НЕ дрейф
 | pinned_tab_manager_reset_pin_changed_url_guard_short_circuit | pinned_tab_manager_reset_pin_changed_url | hand-fixture | match |
 | pinned_tab_manager_reset_pin_changed_url_handle_flow_zero | pinned_tab_manager_reset_pin_changed_url | hand-fixture | match |
 | pinned_tab_manager_reset_pin_changed_url_trio_full | pinned_tab_manager_reset_pin_changed_url | hand-fixture | match |
+| profile_migrators_brand_image_literal | profile_migrators_brand_image | hand-fixture | match |
+| profile_migrators_display_name_l10n_id_literal | profile_migrators_display_name_l10n_id | hand-fixture | match |
+| profile_migrators_key_literal | profile_migrators_key | hand-fixture | match |
 | routing_add_route_for_selected_empty_selection | routing_add_route_for_selected | hand-fixture | match |
 | routing_add_route_for_selected_metachar_passthrough | routing_add_route_for_selected | hand-fixture | match |
 | routing_add_route_for_selected_single_tab | routing_add_route_for_selected | hand-fixture | match |
@@ -15007,4 +15063,4 @@ emitted» авторитетен, eq_op 2 — бейслайны НЕ дрейф
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4632; divergence 0; unsupported 0; total 4632
+summary: match 4635; divergence 0; unsupported 0; total 4635
