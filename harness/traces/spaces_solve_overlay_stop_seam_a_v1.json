@@ -1,0 +1,40 @@
+{
+    "scenario": "spaces_solve_overlay_stop_seam_a_v1",
+    "port": "solve_overlay_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1710-1731 (Q2469 -- solveOverlayStop). Rust port src/zen/spaces/overlay_math.rs solve_overlay_stop (:266). Cell: spaces_solve_overlay_stop_seam_a_v1 -- the SEAM_A probe vector V1 -- alpha resolution 0.45 + un-composite. Witness: unit_vector_v1.",
+    "facts": {},
+    "call": {
+        "base": [
+            100,
+            150,
+            200
+        ],
+        "overlay": [
+            200,
+            100,
+            50
+        ],
+        "t": 0.5,
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": false,
+        "layer_intensity": 1,
+        "underlay": [
+            0,
+            0,
+            0
+        ]
+    },
+    "expected": {
+        "result": {
+            "color": [
+                196.4881079522493,
+                93.86540562927321,
+                89.77668271161018
+            ],
+            "alpha": 0.45
+        },
+        "legs": []
+    }
+}

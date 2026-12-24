@@ -12852,7 +12852,79 @@ color_stop) — перепроверить с реестром ПЕРВЫМ ша
 Q2434/Q2460, wave_path Q2395/Q2511, цветовые конверсии
 Q2419/Q2420/Q2421, theme_structure Q2471/Q2480/Q2489/Q2495/
 Q2502, color_outputs Q2477/Q2487/Q2488, gradient_pipeline
-Q2476, noise/grain Q2481/Q2482/Q2483) — слайс 2.
+(батч INTEGRATION-183 от 2026-12-24; spaces-theme кластер — слайс 1 —
+градиентное ядро ZenGradientGenerator.mjs :1501-1741): СЕМНАДЦАТЬ
+pub free-function портов (canBeTransparent Q2450 / layerIntensity
+Q2451 / layerAlpha Q2452 / translucentLayerAlpha Q2453 /
+windowAlpha Q2454 / mixInLinear Q2458 / mixInOklab Q2461 —
+gradient_alpha.rs :40/:76/:85/:94/:110/:137; compositeExact
+Q2457 — color_compositing.rs :132 (PRIVATE #compositeExact,
+ставшая public — hand-fixture слайс — его ПЕРВЫЙ wire);
+mixBase Q2459 / baseMixAt Q2467 / solveOverlayStop Q2469 /
+overlayLayers Q2468 — overlay_math.rs :185/:139/:266/:341;
+isTranslucent Q2463 / paint Q2464 / paintAlpha Q2465 /
+colorStop Q2466 / paintedStop Q2470 — paint_pipeline.rs
+:143/:186/:162/:216/:273; порты — src/zen/spaces/). ВСЕ порты
+PURE — полный fan-out операндов едет с вызовом (seam-free
+shape); legs ПУСТЫ у всех СЕМНАДЦАТИ; witness-бины —
+СЕМНАДЦАТЬ zen_spaces_* (119 тестов — по 7 на бин).
+
+HOST-находка слайса (устойчивое знание — будущие батчи с
+cbrt): Rust f64::cbrt НЕ зовёт glibc — статически линкуется
+из compiler_builtins (порт Sibidanova; nm: бинарник БЕЗ
+libm-зависимости для cbrt); glibc-расхождение 1 ulp на
+lab-входах (probe: cbrt(0.46103710781989659662) — glibc
+...25a vs Rust ...25b). Реплика генератора транскрибирует
+алгоритм compiler-builtins ПОБИТОВО (константы через
+float.fromhex; fma — точный Fraction round-to-nearest-even;
+на хосте CPU имеет FMA — аппаратный fma correctly rounded =
+точное округление); фазз 2034 кейса (random/subnormal/
+границы/special-azz/точные биты) — 0 расхождений.
+powf/hypot/atan2/sqrt — glibc (побитово == Python;
+ДИНАМИЧЕСКИЙ импорт libm). Грабля микротестов: LLVM
+КОНСТАНТНО сворачивает pow от const-массивов —
+runtime-проверки только через stdin/неконстантные входы.
+
+Метрики: трассы 4499 -> 4559 (+60); cp 128.29% -> 128.93%
+(rust 3406 -> 3423, +17 — семнадцать wire-имён; пул 2655
+инвариантен — он описывает оригинальную сторону); occ 4039
+-> 4056, mine 3517 -> 3534 (+17); реестр 1208 -> 1225
+named-арм (+17); run_spec строка 629 -> 634 / размер 1571
+-> 1588 (audit re-extraction); очередь md5 e90cc010 ->
+d713f527 — audit-регенерация под tool-управлением (x2
+стабилен), DONE / NS-метки не тронуты; счётчики DONE 1469
+/ NS 1364 — без движений; остаток 1217 — инвариантен.
+
+Инциденты: генератор — две итерации до чистоты
+(percent-экранирование внутри %-строк: «0%,» -> «0%%,» и
+«100.0%» -> «100.0%%» — конкатенация литералов выполняется
+ДО оператора %; затем MO3-пин — дивергенция cbrt —
+HOST-анализ выше, реплика дополнена побитовой
+транскрипцией + fuzz 2034/0), 310/310 проверок (250 пинов
++ 60 ячеек), трейсы PURE ASCII; quick чист (check 120,
+clippy 192 — футер авторитетен, eq_op 2 — бейслайны НЕ
+дрейфуют); харнес 2/2 (4559/4559) — все 60 MATCH с
+первого прогона; witness 119/119 (17 бинов); dup —
+отдельным вызовом ПОСЛЕ доков; полный сьёт — дельта к b182
+ОЖИДАЕТСЯ НУЛЕВАЯ: 11970 / 0 @ 1432 (60 новых файлов —
+СЦЕНАРИИ, тест-функции не прибавляются).
+
+Слайс подведён — семнадцать портов в 60 ячейках;
+compositeExact впервые wired hand-fixture-слайсом
+(DEFER-пометка в шапке wirings/spaces.rs — ИСТОРИЧЕСКАЯ:
+порт DONE в color_compositing.rs).
+
+СЛЕДУЮЩИМ батком идёт INTEGRATION-184: spaces-theme кластер —
+слайс 2 — остаток theme-кластера (21 строка: geometry
+Q2425/Q2433/Q2434/Q2460, wave_path Q2395/Q2511, цветовые
+конверсии Q2419/Q2420/Q2421, theme_structure
+Q2471/Q2480/Q2489/Q2495/Q2502, color_outputs
+Q2477/Q2487/Q2488, gradient_pipeline Q2476, noise/grain
+Q2481/Q2482/Q2483). Первым шагом разведки — JS-строки
+портов оригинала, wire-имена + dispatch-ключи против
+реестра (кандидат bare snake_case + префиксы spaces_*),
+leg-конвенции по бинам-свидетелям.
+
 Режим: НЕПРЕРЫВНЫЙ (/goal 2026-12-21) — работа без пауз до команды
 «стоп»/«отчёт» или финальной цели (слои 2-4 до конца; finish line —
 INTEGRATION.md §5... см. /goal-канон сессии). После каждой семьи —

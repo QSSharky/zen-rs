@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_mix_in_oklab_white_t1",
+    "port": "mix_in_oklab",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1615-1619 (Q2461 -- mixInOklab). Rust port src/zen/spaces/gradient_alpha.rs mix_in_oklab (:137). Cell: spaces_mix_in_oklab_white_t1 -- the B081 white round-trip asymmetry at t=1 (channels 2-3 lose ulps). Witness: t_endpoints.",
+    "facts": {},
+    "call": {
+        "rgb1": [
+            0,
+            0,
+            0
+        ],
+        "rgb2": [
+            255,
+            255,
+            255
+        ],
+        "t": 1
+    },
+    "expected": {
+        "result": [
+            255,
+            254.99999779033007,
+            254.99997071162727
+        ],
+        "legs": []
+    }
+}

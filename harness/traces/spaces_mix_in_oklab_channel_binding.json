@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_mix_in_oklab_channel_binding",
+    "port": "mix_in_oklab",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1615-1619 (Q2461 -- mixInOklab). Rust port src/zen/spaces/gradient_alpha.rs mix_in_oklab (:137). Cell: spaces_mix_in_oklab_channel_binding -- the Oklab matrix BINDS the channels -- the middle channel 83.033... is nonzero. Witness: chroma_coupling.",
+    "facts": {},
+    "call": {
+        "rgb1": [
+            255,
+            0,
+            0
+        ],
+        "rgb2": [
+            0,
+            0,
+            255
+        ],
+        "t": 0.5
+    },
+    "expected": {
+        "result": [
+            140.36247211041416,
+            83.03327460088428,
+            162.30766665128138
+        ],
+        "legs": []
+    }
+}

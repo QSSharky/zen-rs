@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_mix_in_linear_ulp_asymmetry",
+    "port": "mix_in_linear",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1563-1569 (Q2458 -- mixInLinear). Rust port src/zen/spaces/gradient_alpha.rs mix_in_linear (:110). Cell: spaces_mix_in_linear_ulp_asymmetry -- the lerp is not bitwise symmetric -- the 114.01513132183159/...56 ulp pair. Witness: domain_grid.",
+    "facts": {},
+    "call": {
+        "rgb1": [
+            200,
+            100,
+            50
+        ],
+        "rgb2": [
+            50,
+            100,
+            200
+        ],
+        "t": 0.25
+    },
+    "expected": {
+        "result": [
+            177.2716752939091,
+            100,
+            114.01513132183159
+        ],
+        "legs": []
+    }
+}

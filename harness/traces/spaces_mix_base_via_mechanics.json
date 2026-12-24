@@ -1,0 +1,33 @@
+{
+    "scenario": "spaces_mix_base_via_mechanics",
+    "port": "mix_base",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1571-1613 (Q2459 -- mixBase). Rust port src/zen/spaces/overlay_math.rs mix_base (:185). Cell: spaces_mix_base_via_mechanics -- the via-arc machinery RUNS (yellow via) but kGradientHueEase=0 cannot move the output. Witness: branch_via_mechanism_degeneracy.",
+    "facts": {},
+    "call": {
+        "rgb1": [
+            255,
+            0,
+            0
+        ],
+        "rgb2": [
+            0,
+            0,
+            255
+        ],
+        "t": 0.5,
+        "via": [
+            255,
+            255,
+            0
+        ]
+    },
+    "expected": {
+        "result": [
+            140.36247211041416,
+            83.03327460088428,
+            162.30766665128138
+        ],
+        "legs": []
+    }
+}

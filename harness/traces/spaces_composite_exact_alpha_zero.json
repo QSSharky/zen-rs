@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_composite_exact_alpha_zero",
+    "port": "composite_exact",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1558-1561 (Q2457 -- compositeExact). Rust port src/zen/spaces/color_compositing.rs composite_exact (:132). Cell: spaces_composite_exact_alpha_zero -- alpha=0 returns the underlay EXACTLY. Witness: alpha_endpoints.",
+    "facts": {},
+    "call": {
+        "rgb": [
+            128,
+            0,
+            64
+        ],
+        "alpha": 0,
+        "underlay": [
+            19,
+            19,
+            19
+        ]
+    },
+    "expected": {
+        "result": [
+            19,
+            19,
+            19
+        ],
+        "legs": []
+    }
+}

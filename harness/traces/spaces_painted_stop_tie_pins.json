@@ -1,0 +1,23 @@
+{
+    "scenario": "spaces_painted_stop_tie_pins",
+    "port": "painted_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1733-1741 (Q2470 -- paintedStop). Rust port src/zen/spaces/paint_pipeline.rs painted_stop (:273). Cell: spaces_painted_stop_tie_pins -- 100.005 (binary < decimal) rounds DOWN, 200.125 (EXACT tie) rounds UP toward +Inf. Witness: channel_tie_and_binary_artefact_pins.",
+    "facts": {},
+    "call": {
+        "rgb": [
+            100.005,
+            200.125,
+            59.33
+        ],
+        "alpha": 0.85,
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": true,
+        "layer_intensity": 0.5
+    },
+    "expected": {
+        "result": "rgba(100.00, 200.13, 59.33, 0.4356)",
+        "legs": []
+    }
+}

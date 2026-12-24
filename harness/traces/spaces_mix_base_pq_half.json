@@ -1,0 +1,29 @@
+{
+    "scenario": "spaces_mix_base_pq_half",
+    "port": "mix_base",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1571-1613 (Q2459 -- mixBase). Rust port src/zen/spaces/overlay_math.rs mix_base (:185). Cell: spaces_mix_base_pq_half -- the P/Q unit vector at t=0.5 -- with the shipped 0 weights the output DEGENERATES to the plain LAB lerp. Witness: unit_vectors.",
+    "facts": {},
+    "call": {
+        "rgb1": [
+            255,
+            80,
+            0
+        ],
+        "rgb2": [
+            0,
+            40,
+            120
+        ],
+        "t": 0.5,
+        "via": null
+    },
+    "expected": {
+        "result": [
+            132.47852015178182,
+            77.90366097434452,
+            97.13679824171768
+        ],
+        "legs": []
+    }
+}

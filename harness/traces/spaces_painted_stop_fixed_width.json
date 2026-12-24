@@ -1,0 +1,23 @@
+{
+    "scenario": "spaces_painted_stop_fixed_width",
+    "port": "painted_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1733-1741 (Q2470 -- paintedStop). Rust port src/zen/spaces/paint_pipeline.rs painted_stop (:273). Cell: spaces_painted_stop_fixed_width -- the channels are ALWAYS two decimals, the value ALWAYS four. Witness: family_fixed_width_format.",
+    "facts": {},
+    "call": {
+        "rgb": [
+            59,
+            60,
+            61
+        ],
+        "alpha": 0.175,
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": false,
+        "layer_intensity": 0
+    },
+    "expected": {
+        "result": "rgba(59.00, 60.00, 61.00, 0.1750)",
+        "legs": []
+    }
+}

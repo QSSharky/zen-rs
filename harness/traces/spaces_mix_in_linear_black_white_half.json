@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_mix_in_linear_black_white_half",
+    "port": "mix_in_linear",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1563-1569 (Q2458 -- mixInLinear). Rust port src/zen/spaces/gradient_alpha.rs mix_in_linear (:110). Cell: spaces_mix_in_linear_black_white_half -- the linear-light midpoint of black/white. Witness: unit_anchors.",
+    "facts": {},
+    "call": {
+        "rgb1": [
+            0,
+            0,
+            0
+        ],
+        "rgb2": [
+            255,
+            255,
+            255
+        ],
+        "t": 0.5
+    },
+    "expected": {
+        "result": [
+            187.51603067837462,
+            187.51603067837462,
+            187.51603067837462
+        ],
+        "legs": []
+    }
+}

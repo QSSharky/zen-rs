@@ -1,0 +1,23 @@
+{
+    "scenario": "spaces_painted_stop_translucent_li_half",
+    "port": "painted_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1733-1741 (Q2470 -- paintedStop). Rust port src/zen/spaces/paint_pipeline.rs painted_stop (:273). Cell: spaces_painted_stop_translucent_li_half -- 0.25625 is NOT an exact binary tie -- it rounds DOWN through toFixed(4). Witness: unit_anchors.",
+    "facts": {},
+    "call": {
+        "rgb": [
+            73.5,
+            73.5,
+            73.5
+        ],
+        "alpha": 0.5,
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": true,
+        "layer_intensity": 0.5
+    },
+    "expected": {
+        "result": "rgba(73.50, 73.50, 73.50, 0.2562)",
+        "legs": []
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "scenario": "spaces_is_translucent_window_cbt_false",
+    "port": "is_translucent",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1629-1633 (Q2463 -- isTranslucent). Rust port src/zen/spaces/paint_pipeline.rs is_translucent (:143). Cell: spaces_is_translucent_window_cbt_false -- a true sidebar pref is IGNORED off the toolbar -- canBeTransparent rules. Witness: non_toolbar_uses_can_be_transparent.",
+    "facts": {},
+    "call": {
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": true,
+        "can_be_transparent": false
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

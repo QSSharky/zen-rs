@@ -1,0 +1,31 @@
+{
+    "scenario": "spaces_paint_li_zero_dark",
+    "port": "paint",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1635-1637 (Q2464 -- paint). Rust port src/zen/spaces/paint_pipeline.rs paint (:186). Cell: spaces_paint_li_zero_dark -- li=0 opaque -- the 0.2 alpha; the bin pins channel 0 (40.800000000000004), the cell carries the full triple. Witness: endpoints_of_intensity.",
+    "facts": {},
+    "call": {
+        "rgb": [
+            128,
+            0,
+            64
+        ],
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": false,
+        "layer_intensity": 0,
+        "underlay": [
+            19,
+            19,
+            19
+        ]
+    },
+    "expected": {
+        "result": [
+            40.800000000000004,
+            15.200000000000001,
+            28
+        ],
+        "legs": []
+    }
+}

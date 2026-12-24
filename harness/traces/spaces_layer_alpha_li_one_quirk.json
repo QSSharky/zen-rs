@@ -1,0 +1,14 @@
+{
+    "scenario": "spaces_layer_alpha_li_one_quirk",
+    "port": "layer_alpha",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1523-1529 (Q2452 -- layerAlpha). Rust port src/zen/spaces/gradient_alpha.rs layer_alpha (:76). Cell: spaces_layer_alpha_li_one_quirk -- 0.88-0.2 is 0.67999999999999994, so li=1 lands ONE ULP BELOW 0.88 -- the quirk. Witness: constant_rounding_quirk.",
+    "facts": {},
+    "call": {
+        "layer_intensity": 1
+    },
+    "expected": {
+        "result": 0.8799999999999999,
+        "legs": []
+    }
+}

@@ -1,0 +1,29 @@
+{
+    "scenario": "spaces_mix_base_t0_roundtrip",
+    "port": "mix_base",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1571-1613 (Q2459 -- mixBase). Rust port src/zen/spaces/overlay_math.rs mix_base (:185). Cell: spaces_mix_base_t0_roundtrip -- t=0 is NOT the identity -- the B081 round-trip quirk (80 -> 79.99999607377151). Witness: family_endpoint_roundtrips.",
+    "facts": {},
+    "call": {
+        "rgb1": [
+            255,
+            80,
+            0
+        ],
+        "rgb2": [
+            0,
+            40,
+            120
+        ],
+        "t": 0,
+        "via": null
+    },
+    "expected": {
+        "result": [
+            255,
+            79.99999607377151,
+            0
+        ],
+        "legs": []
+    }
+}

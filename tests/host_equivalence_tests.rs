@@ -1308,11 +1308,34 @@ fn recorded_traces_all_match() {
     // "register-provider:<provider>" / "parse:<data>" / "assign:<parsed>"
     // / "l10n-format:<id>"; legs EMPTY for the pure ports; TOTAL 226
     // checks). Every scenario MATCHES the pinned observable.
+    // INTEGRATION-183: the SPACES gradient-core slice x17 -- the
+    // SEVENTEEN pub free-function ports of the
+    // ZenGradientGenerator.mjs gradient core (canBeTransparent Q2450 /
+    // layerIntensity Q2451 / layerAlpha Q2452 / translucentLayerAlpha
+    // Q2453 / windowAlpha Q2454 / mixInLinear Q2458 / mixInOklab
+    // Q2461 -- gradient_alpha.rs; compositeExact Q2457 --
+    // color_compositing.rs; mixBase Q2459 / baseMixAt Q2467 /
+    // solveOverlayStop Q2469 / overlayLayers Q2468 -- overlay_math.rs;
+    // isTranslucent Q2463 / paint Q2464 / paintAlpha Q2465 / colorStop
+    // Q2466 / paintedStop Q2470 -- paint_pipeline.rs). The ports live
+    // in gradient_alpha.rs (:40/:76/:85/:94/:110/:137) +
+    // color_compositing.rs (:132) + overlay_math.rs
+    // (:139/:185/:266/:341) + paint_pipeline.rs
+    // (:134/:143/:162/:186/:216/:273). Witness: the SEVENTEEN family
+    // bins (they ARE the contract table; 119 tests -- the SEVENTEEN
+    // bins x 7 each); the generator pins the replica against the bins
+    // (250 pin checks transcribed from the bin tests -- the replica
+    // rides a compiler-builtins cbrt transcription: the Rust f64::cbrt
+    // diverges from glibc by 1 ulp on the lab inputs) and the emitted
+    // cells cross-check it (60 -- the observables: the result
+    // scalars/arrays/strings + the solve {color, alpha} object + the
+    // overlay 64-strip arrays; legs EMPTY for the pure ports; TOTAL
+    // 310 checks). Every scenario MATCHES the pinned observable.
     let specs = load_traces(&traces_dir());
     assert_eq!(
         specs.len(),
-        4499,
-        "the recorded slice covers four thousand four hundred ninety-nine scenarios"
+        4559,
+        "the recorded slice covers four thousand five hundred fifty-nine scenarios"
     );
     let rows = run_all(&specs);
     let diverged: Vec<String> = rows
@@ -1335,7 +1358,7 @@ fn report_covers_every_scenario() {
     let rows = run_all(&specs);
     let report = format_report(&rows);
     assert!(
-        report.contains("summary: match 4499; divergence 0; unsupported 0; total 4499"),
+        report.contains("summary: match 4559; divergence 0; unsupported 0; total 4559"),
         "the summary counts: {report}"
     );
     for spec in &specs {

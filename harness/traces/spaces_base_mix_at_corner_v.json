@@ -1,0 +1,15 @@
+{
+    "scenario": "spaces_base_mix_at_corner_v",
+    "port": "base_mix_at",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1659-1676 (Q2467 -- baseMixAt). Rust port src/zen/spaces/overlay_math.rs base_mix_at (:139). Cell: spaces_base_mix_at_corner_v -- the top-left corner of the overlay space. Witness: unit_probe_values.",
+    "facts": {},
+    "call": {
+        "u": 0,
+        "v": 1
+    },
+    "expected": {
+        "result": 0.4868913857677903,
+        "legs": []
+    }
+}

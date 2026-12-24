@@ -1,0 +1,17 @@
+{
+    "scenario": "spaces_paint_alpha_translucent_half",
+    "port": "paint_alpha",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1639-1643 (Q2465 -- paintAlpha). Rust port src/zen/spaces/paint_pipeline.rs paint_alpha (:162). Cell: spaces_paint_alpha_translucent_half -- the translucent branch at li=0.5 -- translucentLayerAlpha. Witness: unit_anchors.",
+    "facts": {},
+    "call": {
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": true,
+        "layer_intensity": 0.5
+    },
+    "expected": {
+        "result": 0.8574999999999999,
+        "legs": []
+    }
+}

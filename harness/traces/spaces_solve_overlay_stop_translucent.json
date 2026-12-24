@@ -1,0 +1,40 @@
+{
+    "scenario": "spaces_solve_overlay_stop_translucent",
+    "port": "solve_overlay_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1710-1731 (Q2469 -- solveOverlayStop). Rust port src/zen/spaces/overlay_math.rs solve_overlay_stop (:266). Cell: spaces_solve_overlay_stop_translucent -- the translucent seam vector (toolbar + sidebar pref, li=0, dark underlay). Witness: translucent_seam_vector.",
+    "facts": {},
+    "call": {
+        "base": [
+            100,
+            150,
+            200
+        ],
+        "overlay": [
+            200,
+            100,
+            50
+        ],
+        "t": 0.5,
+        "for_toolbar": true,
+        "allow_transparency_on_sidebar": true,
+        "can_be_transparent": false,
+        "layer_intensity": 0,
+        "underlay": [
+            19,
+            19,
+            19
+        ]
+    },
+    "expected": {
+        "result": {
+            "color": [
+                192.63964972660446,
+                93.51544861918433,
+                89.56611398280526
+            ],
+            "alpha": 0.45
+        },
+        "legs": []
+    }
+}

@@ -68,12 +68,16 @@ use crate::host::spaces::{
 use crate::zen::spaces::accent_color::{get_native_accent_color, resolve_system_accent_color};
 use crate::zen::spaces::add_swipe;
 use crate::zen::spaces::color_compositing::{
-    blend_colors, composite_over_underlay, contrast_ratio, luminance,
+    blend_colors, composite_exact, composite_over_underlay, contrast_ratio, luminance,
 };
 use crate::zen::spaces::color_conversions::{
     linear_to_srgb, oklab_to_rgb, rgb_to_oklab, srgb_to_linear, to_gamma, to_linear,
 };
 use crate::zen::spaces::color_outputs::{hex_to_rgb, hsb_to_rgb};
+use crate::zen::spaces::gradient_alpha::{
+    layer_alpha, layer_intensity, mix_in_linear, mix_in_oklab, translucent_layer_alpha,
+    window_alpha,
+};
 use crate::zen::spaces::gradient_generator::{
     add_color_to_custom_list, add_custom_color, browser_background_element,
     calculate_initial_position, cycle_texture, get_accent_color_for_ui, get_color_from_position,
@@ -87,6 +91,10 @@ use crate::zen::spaces::gradient_generator::{
 };
 use crate::zen::spaces::manager_getters;
 use crate::zen::spaces::media_queries::{is_mica, media_query, MediaQueryList};
+use crate::zen::spaces::overlay_math::{base_mix_at, mix_base, overlay_layers, solve_overlay_stop};
+use crate::zen::spaces::paint_pipeline::{
+    can_be_transparent, color_stop, is_translucent, paint, paint_alpha, painted_stop,
+};
 use crate::zen::spaces::picker_actions::{
     editing_workspace_id, handle_panel_close, handle_panel_open, invalidate,
     invalidate_gradient_cache, open_theme_picker_for_workspace, recalculate_dots,
@@ -5907,6 +5915,423 @@ pub(in crate::host::equivalence) fn wire_get_accent_color_for_ui(spec: &TraceSpe
     let result = get_accent_color_for_ui(accent_color, is_dark_mode, instance_is_dark_mode);
     verdict(merge_details(vec![
         compare_result(&spec.expected.result, serde_json::json!(result)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+// ---------------------------------------------------------------------------
+// The SPACES family — GRADIENT-ALPHA / COMPOSITING / PAINT-PIPELINE slice
+// (INTEGRATION-183): the spaces-theme cluster slice 1 — SEVENTEEN pub
+// free-function ports of the ZenGradientGenerator.mjs gradient core
+// (gradient_alpha.rs Q2451-Q2454/Q2458/Q2461, color_compositing.rs
+// Q2457, overlay_math.rs Q2459/Q2467-Q2469, paint_pipeline.rs
+// Q2450/Q2463-Q2466/Q2470). Every port is PURE (the whole operand
+// fan-out rides the call — the should_be_dark_mode precedent); the leg
+// lists are EMPTY. The slice signature: the li=1 layer_alpha quirk
+// (0.88-0.2 lands ONE ULP BELOW 0.88 — the cell pins the double, NOT
+// the decimal), the t=0/t=1 transfer-curve round-trips
+// (254.99999999999997 the to_gamma(1) tail), the js_to_fixed tie pins
+// (200.125 EXACT tie rounds UP, 100.005 binary-below rounds DOWN), the
+// via-arc degeneracy (kGradientHueEase=0 cannot move the output), the
+// SEAM_A 64-strip overlay array (the width round(up, ...) token
+// verbatim) and the Number->String vs toFixed rendering split
+// (colorStop shortest round-trip, paintedStop fixed-width). ---
+
+/// The Q2450 can_be_transparent wiring (:1501-1509): the mica/media
+/// seam OR — the truth table's four cells ride the call operands. The
+/// leg list is EMPTY — the port is PURE.
+pub(in crate::host::equivalence) fn wire_can_be_transparent(spec: &TraceSpec) -> Verdict {
+    let is_mica: bool = serde_json::from_value(spec.call["is_mica"].clone())
+        .expect("the can_be_transparent traces carry the is_mica operand");
+    let macos_or_linux_transparency: bool =
+        serde_json::from_value(spec.call["macos_or_linux_transparency"].clone())
+            .expect("the can_be_transparent traces carry the macos_or_linux_transparency operand");
+    let actual = can_be_transparent(is_mica, macos_or_linux_transparency);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(actual)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2463 is_translucent wiring (:1629-1633): the toolbar branch
+/// reads the acrylic-sidebar pref and IGNORES can_be_transparent; the
+/// window branch rides can_be_transparent and ignores the pref. Four
+/// seam cells witness the split. The leg list is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_is_translucent(spec: &TraceSpec) -> Verdict {
+    let for_toolbar: bool = serde_json::from_value(spec.call["for_toolbar"].clone())
+        .expect("the is_translucent traces carry the for_toolbar operand");
+    let allow_transparency_on_sidebar: bool =
+        serde_json::from_value(spec.call["allow_transparency_on_sidebar"].clone())
+            .expect("the is_translucent traces carry the allow_transparency_on_sidebar operand");
+    let can_be_transparent: bool = serde_json::from_value(spec.call["can_be_transparent"].clone())
+        .expect("the is_translucent traces carry the can_be_transparent operand");
+    let actual = is_translucent(
+        for_toolbar,
+        allow_transparency_on_sidebar,
+        can_be_transparent,
+    );
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, serde_json::json!(actual)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2451 layer_intensity wiring (:1511-1521): the clamp domain and
+/// the JS falsy-range guard (!range catches 0, -0 AND NaN) ride the
+/// call operands; the shifted-range cell pins the float dust of
+/// (0.3-0.2)/(0.8-0.2). The leg list is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_layer_intensity(spec: &TraceSpec) -> Verdict {
+    let current_opacity: f64 = serde_json::from_value(spec.call["current_opacity"].clone())
+        .expect("the layer_intensity traces carry the current_opacity operand");
+    let max_opacity: f64 = serde_json::from_value(spec.call["max_opacity"].clone())
+        .expect("the layer_intensity traces carry the max_opacity operand");
+    let min_opacity: f64 = serde_json::from_value(spec.call["min_opacity"].clone())
+        .expect("the layer_intensity traces carry the min_opacity operand");
+    let actual = layer_intensity(current_opacity, max_opacity, min_opacity);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, json_f64(actual)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2452 layer_alpha wiring (:1523-1529): the
+/// 0.2 + (0.88 - 0.2) * li ** 2 lerp. The li=1 cell pins the QUIRK
+/// double 0.87999999999999989 — ONE ULP BELOW 0.88 (0.88-0.2 is
+/// 0.67999999999999994), NOT the decimal. The leg list is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_layer_alpha(spec: &TraceSpec) -> Verdict {
+    let layer_intensity: f64 = serde_json::from_value(spec.call["layer_intensity"].clone())
+        .expect("the layer_alpha traces carry the layer_intensity operand");
+    let actual = layer_alpha(layer_intensity);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, json_f64(actual)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2453 translucent_layer_alpha wiring (:1530-1536): the
+/// 0.85 + (0.88 - 0.85) * li ** 2 lerp. UNLIKE layer_alpha(1), the li=1
+/// sum lands EXACTLY on 0.88; the li=0.9 cell pins the sibling CROSSING
+/// point (translucent < window below li=1). The leg list is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_translucent_layer_alpha(spec: &TraceSpec) -> Verdict {
+    let layer_intensity: f64 = serde_json::from_value(spec.call["layer_intensity"].clone())
+        .expect("the translucent_layer_alpha traces carry the layer_intensity operand");
+    let actual = translucent_layer_alpha(layer_intensity);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, json_f64(actual)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2454 window_alpha wiring (:1538-1544): the
+/// 0.35 + (1 - 0.35) * li ** 2 lerp. The li=1 sum is EXACTLY 1.0 (the
+/// fully translucent window); the li=0 floor rides 0.35 in its
+/// 17-digit display. The leg list is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_window_alpha(spec: &TraceSpec) -> Verdict {
+    let layer_intensity: f64 = serde_json::from_value(spec.call["layer_intensity"].clone())
+        .expect("the window_alpha traces carry the layer_intensity operand");
+    let actual = window_alpha(layer_intensity);
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, json_f64(actual)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2457 composite_exact wiring (:1558-1561): the UNROUNDED lerp
+/// over the underlay — the fractional cell pins 67.6 (the rounded
+/// sibling would print 68). The port is the PRIVATE #compositeExact
+/// made public (the queue captured the name); this hand-fixture slice
+/// is its FIRST wire. The leg list is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_composite_exact(spec: &TraceSpec) -> Verdict {
+    let rgb: [f64; 3] = serde_json::from_value(spec.call["rgb"].clone())
+        .expect("the composite_exact traces carry the rgb operand");
+    let alpha: f64 = serde_json::from_value(spec.call["alpha"].clone())
+        .expect("the composite_exact traces carry the alpha operand");
+    let underlay: [i32; 3] = serde_json::from_value(spec.call["underlay"].clone())
+        .expect("the composite_exact traces carry the underlay operand");
+    let actual = json_f64_array(composite_exact(rgb, alpha, underlay));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2458 mix_in_linear wiring (:1563-1569): the linear-light lerp
+/// through the B081 transfer curves. The t=1 white cell pins
+/// 254.99999999999997 — the to_gamma(1) tail, NOT 255 — and t=0 is NOT
+/// the identity; the ulp-asymmetry cell pins the 114.01513132183159/56
+/// pair. The leg list is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_mix_in_linear(spec: &TraceSpec) -> Verdict {
+    let rgb1: [f64; 3] = serde_json::from_value(spec.call["rgb1"].clone())
+        .expect("the mix_in_linear traces carry the rgb1 operand");
+    let rgb2: [f64; 3] = serde_json::from_value(spec.call["rgb2"].clone())
+        .expect("the mix_in_linear traces carry the rgb2 operand");
+    let t: f64 = serde_json::from_value(spec.call["t"].clone())
+        .expect("the mix_in_linear traces carry the t operand");
+    let actual = json_f64_array(mix_in_linear(rgb1, rgb2, t));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2461 mix_in_oklab wiring (:1615-1619): the Oklab lerp — the
+/// matrix BINDS the channels (the red/blue midpoint keeps a nonzero
+/// middle channel 83.033274600884283); the white t=1 cell pins the B081
+/// round-trip asymmetry triple. The leg list is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_mix_in_oklab(spec: &TraceSpec) -> Verdict {
+    let rgb1: [f64; 3] = serde_json::from_value(spec.call["rgb1"].clone())
+        .expect("the mix_in_oklab traces carry the rgb1 operand");
+    let rgb2: [f64; 3] = serde_json::from_value(spec.call["rgb2"].clone())
+        .expect("the mix_in_oklab traces carry the rgb2 operand");
+    let t: f64 = serde_json::from_value(spec.call["t"].clone())
+        .expect("the mix_in_oklab traces carry the t operand");
+    let actual = json_f64_array(mix_in_oklab(rgb1, rgb2, t));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2459 mix_base wiring (:1571-1613): the LAB base mix with the
+/// via-arc machinery. With the SHIPPED 0 weights (kGradientHueEase /
+/// kGradientChroma) the output DEGENERATES to the plain LAB lerp — the
+/// via cell runs the mechanism and pins the degeneracy; the t=0 cell
+/// pins the B081 round-trip (80 → 79.99999607377151). The leg list is
+/// EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_mix_base(spec: &TraceSpec) -> Verdict {
+    let rgb1: [f64; 3] = serde_json::from_value(spec.call["rgb1"].clone())
+        .expect("the mix_base traces carry the rgb1 operand");
+    let rgb2: [f64; 3] = serde_json::from_value(spec.call["rgb2"].clone())
+        .expect("the mix_base traces carry the rgb2 operand");
+    let t: f64 = serde_json::from_value(spec.call["t"].clone())
+        .expect("the mix_base traces carry the t operand");
+    let via: Option<[f64; 3]> = serde_json::from_value(spec.call["via"].clone())
+        .expect("the mix_base traces carry the via operand");
+    let actual = json_f64_array(mix_base(rgb1, rgb2, t, via));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2467 base_mix_at wiring (:1659-1676): the ramp through the
+/// 0.625-tan overlay geometry (the 16:10 reference aspect); the probe
+/// vector and the corner/centre cells pin the projection. The leg list
+/// is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_base_mix_at(spec: &TraceSpec) -> Verdict {
+    let u: f64 = serde_json::from_value(spec.call["u"].clone())
+        .expect("the base_mix_at traces carry the u operand");
+    let v: f64 = serde_json::from_value(spec.call["v"].clone())
+        .expect("the base_mix_at traces carry the v operand");
+    let actual = json_f64(base_mix_at(u, v));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2469 solve_overlay_stop wiring (:1710-1731): the alpha
+/// resolution + un-composite over the painted pair. The SEAM_A V1 cell
+/// pins the (color triple, 0.45) pair; the t=1 cell keeps the 0.9 init;
+/// the li=0 and translucent seams pin the paint fan-out. The result is
+/// the {color, alpha} OBJECT. The leg list is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_solve_overlay_stop(spec: &TraceSpec) -> Verdict {
+    let base: [f64; 3] = serde_json::from_value(spec.call["base"].clone())
+        .expect("the solve_overlay_stop traces carry the base operand");
+    let overlay: [f64; 3] = serde_json::from_value(spec.call["overlay"].clone())
+        .expect("the solve_overlay_stop traces carry the overlay operand");
+    let t: f64 = serde_json::from_value(spec.call["t"].clone())
+        .expect("the solve_overlay_stop traces carry the t operand");
+    let for_toolbar: bool = serde_json::from_value(spec.call["for_toolbar"].clone())
+        .expect("the solve_overlay_stop traces carry the for_toolbar operand");
+    let allow_transparency_on_sidebar: bool = serde_json::from_value(
+        spec.call["allow_transparency_on_sidebar"].clone(),
+    )
+    .expect("the solve_overlay_stop traces carry the allow_transparency_on_sidebar operand");
+    let can_be_transparent: bool = serde_json::from_value(spec.call["can_be_transparent"].clone())
+        .expect("the solve_overlay_stop traces carry the can_be_transparent operand");
+    let layer_intensity: f64 = serde_json::from_value(spec.call["layer_intensity"].clone())
+        .expect("the solve_overlay_stop traces carry the layer_intensity operand");
+    let underlay: [i32; 3] = serde_json::from_value(spec.call["underlay"].clone())
+        .expect("the solve_overlay_stop traces carry the underlay operand");
+    let (color, alpha) = solve_overlay_stop(
+        base,
+        overlay,
+        t,
+        for_toolbar,
+        allow_transparency_on_sidebar,
+        can_be_transparent,
+        layer_intensity,
+        underlay,
+    );
+    let actual = serde_json::json!({
+        "color": json_f64_array(color),
+        "alpha": json_f64(alpha),
+    });
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2464 paint wiring (:1635-1637): compositeExact at the
+/// paintAlpha selection over the underlay. The opaque li=1 cell pins
+/// 114.91999999999999 (the 0.8799999999999999 alpha over the dark
+/// underlay); the toolbar li=1 cell pins the clean 114.92 (alpha 0.88
+/// EXACT). The leg list is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_paint(spec: &TraceSpec) -> Verdict {
+    let rgb: [f64; 3] = serde_json::from_value(spec.call["rgb"].clone())
+        .expect("the paint traces carry the rgb operand");
+    let for_toolbar: bool = serde_json::from_value(spec.call["for_toolbar"].clone())
+        .expect("the paint traces carry the for_toolbar operand");
+    let allow_transparency_on_sidebar: bool =
+        serde_json::from_value(spec.call["allow_transparency_on_sidebar"].clone())
+            .expect("the paint traces carry the allow_transparency_on_sidebar operand");
+    let can_be_transparent: bool = serde_json::from_value(spec.call["can_be_transparent"].clone())
+        .expect("the paint traces carry the can_be_transparent operand");
+    let layer_intensity: f64 = serde_json::from_value(spec.call["layer_intensity"].clone())
+        .expect("the paint traces carry the layer_intensity operand");
+    let underlay: [i32; 3] = serde_json::from_value(spec.call["underlay"].clone())
+        .expect("the paint traces carry the underlay operand");
+    let actual = json_f64_array(paint(
+        rgb,
+        for_toolbar,
+        allow_transparency_on_sidebar,
+        can_be_transparent,
+        layer_intensity,
+        underlay,
+    ));
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2465 paint_alpha wiring (:1639-1643): the translucent-vs-opaque
+/// alpha selection — the toolbar pref BEATS canBeTransparent on the
+/// toolbar surface (the (T,F,T) cell pins the ignore). The leg list is
+/// EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_paint_alpha(spec: &TraceSpec) -> Verdict {
+    let for_toolbar: bool = serde_json::from_value(spec.call["for_toolbar"].clone())
+        .expect("the paint_alpha traces carry the for_toolbar operand");
+    let allow_transparency_on_sidebar: bool =
+        serde_json::from_value(spec.call["allow_transparency_on_sidebar"].clone())
+            .expect("the paint_alpha traces carry the allow_transparency_on_sidebar operand");
+    let can_be_transparent: bool = serde_json::from_value(spec.call["can_be_transparent"].clone())
+        .expect("the paint_alpha traces carry the can_be_transparent operand");
+    let layer_intensity: f64 = serde_json::from_value(spec.call["layer_intensity"].clone())
+        .expect("the paint_alpha traces carry the layer_intensity operand");
+    let actual = paint_alpha(
+        for_toolbar,
+        allow_transparency_on_sidebar,
+        can_be_transparent,
+        layer_intensity,
+    );
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, json_f64(actual)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2466 color_stop wiring (:1645-1657): the ROUNDED over-composite
+/// as a CSS string — rgb() ONLY at the STRICT alphaScale===1; the
+/// translucent branch scales the alpha slot by windowAlpha; the
+/// Number->String rendering rides the full shortest round-trip
+/// (0.43562499999999993). The leg list is EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_color_stop(spec: &TraceSpec) -> Verdict {
+    let rgb: [f64; 3] = serde_json::from_value(spec.call["rgb"].clone())
+        .expect("the color_stop traces carry the rgb operand");
+    let for_toolbar: bool = serde_json::from_value(spec.call["for_toolbar"].clone())
+        .expect("the color_stop traces carry the for_toolbar operand");
+    let allow_transparency_on_sidebar: bool =
+        serde_json::from_value(spec.call["allow_transparency_on_sidebar"].clone())
+            .expect("the color_stop traces carry the allow_transparency_on_sidebar operand");
+    let can_be_transparent: bool = serde_json::from_value(spec.call["can_be_transparent"].clone())
+        .expect("the color_stop traces carry the can_be_transparent operand");
+    let layer_intensity: f64 = serde_json::from_value(spec.call["layer_intensity"].clone())
+        .expect("the color_stop traces carry the layer_intensity operand");
+    let alpha_scale: f64 = serde_json::from_value(spec.call["alpha_scale"].clone())
+        .expect("the color_stop traces carry the alpha_scale operand");
+    let underlay: [i32; 3] = serde_json::from_value(spec.call["underlay"].clone())
+        .expect("the color_stop traces carry the underlay operand");
+    let actual = color_stop(
+        rgb,
+        for_toolbar,
+        allow_transparency_on_sidebar,
+        can_be_transparent,
+        layer_intensity,
+        alpha_scale,
+        underlay,
+    );
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::String(actual)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2470 painted_stop wiring (:1733-1741): the FIXED-WIDTH
+/// toFixed(2)/toFixed(4) rendering — 200.125 IS an exact tie (rounds UP
+/// toward +Inf), 100.005 is binary-BELOW (rounds DOWN), 0.25625 is NOT
+/// an exact tie (rounds DOWN through toFixed(4)). The leg list is EMPTY
+/// — PURE.
+pub(in crate::host::equivalence) fn wire_painted_stop(spec: &TraceSpec) -> Verdict {
+    let rgb: [f64; 3] = serde_json::from_value(spec.call["rgb"].clone())
+        .expect("the painted_stop traces carry the rgb operand");
+    let alpha: f64 = serde_json::from_value(spec.call["alpha"].clone())
+        .expect("the painted_stop traces carry the alpha operand");
+    let for_toolbar: bool = serde_json::from_value(spec.call["for_toolbar"].clone())
+        .expect("the painted_stop traces carry the for_toolbar operand");
+    let allow_transparency_on_sidebar: bool =
+        serde_json::from_value(spec.call["allow_transparency_on_sidebar"].clone())
+            .expect("the painted_stop traces carry the allow_transparency_on_sidebar operand");
+    let can_be_transparent: bool = serde_json::from_value(spec.call["can_be_transparent"].clone())
+        .expect("the painted_stop traces carry the can_be_transparent operand");
+    let layer_intensity: f64 = serde_json::from_value(spec.call["layer_intensity"].clone())
+        .expect("the painted_stop traces carry the layer_intensity operand");
+    let actual = painted_stop(
+        rgb,
+        alpha,
+        for_toolbar,
+        allow_transparency_on_sidebar,
+        can_be_transparent,
+        layer_intensity,
+    );
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, Value::String(actual)),
+        compare_legs(spec.expected.legs.as_ref(), &[]),
+    ]))
+}
+
+/// The Q2468 overlay_layers wiring (:1678-1708): the 64-strip
+/// linear-gradient array — the width round(up, var(--zen-gradient-width)
+/// / 64, 1px) token VERBATIM and the 9.1...100.0 position tokens; the
+/// SEAM_A cell carries the FULL LAYER0/LAYER63 strings. The leg list is
+/// EMPTY — PURE.
+pub(in crate::host::equivalence) fn wire_overlay_layers(spec: &TraceSpec) -> Verdict {
+    let rgbs: [[f64; 3]; 3] = serde_json::from_value(spec.call["rgbs"].clone())
+        .expect("the overlay_layers traces carry the rgbs operand");
+    let for_toolbar: bool = serde_json::from_value(spec.call["for_toolbar"].clone())
+        .expect("the overlay_layers traces carry the for_toolbar operand");
+    let allow_transparency_on_sidebar: bool =
+        serde_json::from_value(spec.call["allow_transparency_on_sidebar"].clone())
+            .expect("the overlay_layers traces carry the allow_transparency_on_sidebar operand");
+    let can_be_transparent: bool = serde_json::from_value(spec.call["can_be_transparent"].clone())
+        .expect("the overlay_layers traces carry the can_be_transparent operand");
+    let layer_intensity: f64 = serde_json::from_value(spec.call["layer_intensity"].clone())
+        .expect("the overlay_layers traces carry the layer_intensity operand");
+    let underlay: [i32; 3] = serde_json::from_value(spec.call["underlay"].clone())
+        .expect("the overlay_layers traces carry the underlay operand");
+    let layers = overlay_layers(
+        rgbs,
+        for_toolbar,
+        allow_transparency_on_sidebar,
+        can_be_transparent,
+        layer_intensity,
+        underlay,
+    );
+    let actual = Value::Array(layers.into_iter().map(Value::String).collect());
+    verdict(merge_details(vec![
+        compare_result(&spec.expected.result, actual),
         compare_legs(spec.expected.legs.as_ref(), &[]),
     ]))
 }

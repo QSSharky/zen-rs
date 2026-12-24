@@ -1,0 +1,15 @@
+{
+    "scenario": "spaces_can_be_transparent_mica_true",
+    "port": "can_be_transparent",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1501-1509 (Q2450 -- canBeTransparent). Rust port src/zen/spaces/paint_pipeline.rs can_be_transparent (:134). Cell: spaces_can_be_transparent_mica_true -- the mica seam alone answers true (the || short-circuit before the media query). Witness: truth_table_exhaustive.",
+    "facts": {},
+    "call": {
+        "is_mica": true,
+        "macos_or_linux_transparency": false
+    },
+    "expected": {
+        "result": true,
+        "legs": []
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "scenario": "spaces_paint_alpha_toolbar_pref",
+    "port": "paint_alpha",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1639-1643 (Q2465 -- paintAlpha). Rust port src/zen/spaces/paint_pipeline.rs paint_alpha (:162). Cell: spaces_paint_alpha_toolbar_pref -- the toolbar surface with the sidebar pref rides the translucent branch. Witness: branch_selection_by_seams.",
+    "facts": {},
+    "call": {
+        "for_toolbar": true,
+        "allow_transparency_on_sidebar": true,
+        "can_be_transparent": false,
+        "layer_intensity": 0.5
+    },
+    "expected": {
+        "result": 0.8574999999999999,
+        "legs": []
+    }
+}

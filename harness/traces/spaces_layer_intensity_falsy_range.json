@@ -1,0 +1,16 @@
+{
+    "scenario": "spaces_layer_intensity_falsy_range",
+    "port": "layer_intensity",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1511-1521 (Q2451 -- layerIntensity). Rust port src/zen/spaces/gradient_alpha.rs layer_intensity (:40). Cell: spaces_layer_intensity_falsy_range -- the JS falsy-range guard (!range catches 0, -0 AND NaN) returns 1 without dividing. Witness: falsy_range_guard.",
+    "facts": {},
+    "call": {
+        "current_opacity": 0.5,
+        "max_opacity": 0,
+        "min_opacity": 0
+    },
+    "expected": {
+        "result": 1,
+        "legs": []
+    }
+}

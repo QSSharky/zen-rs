@@ -1,0 +1,16 @@
+{
+    "scenario": "spaces_layer_intensity_mid_range",
+    "port": "layer_intensity",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1511-1521 (Q2451 -- layerIntensity). Rust port src/zen/spaces/gradient_alpha.rs layer_intensity (:40). Cell: spaces_layer_intensity_mid_range -- the default 0.5 opacity mid-range maps to the plain 0.5. Witness: unit_anchors.",
+    "facts": {},
+    "call": {
+        "current_opacity": 0.5,
+        "max_opacity": 1,
+        "min_opacity": 0
+    },
+    "expected": {
+        "result": 0.5,
+        "legs": []
+    }
+}

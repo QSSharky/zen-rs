@@ -1,0 +1,40 @@
+{
+    "scenario": "spaces_solve_overlay_stop_t1",
+    "port": "solve_overlay_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1710-1731 (Q2469 -- solveOverlayStop). Rust port src/zen/spaces/overlay_math.rs solve_overlay_stop (:266). Cell: spaces_solve_overlay_stop_t1 -- the t=1 vector -- alpha stays at the kOverlayMaxAlpha init 0.9. Witness: unit_vector_v2_t1.",
+    "facts": {},
+    "call": {
+        "base": [
+            255,
+            0,
+            128
+        ],
+        "overlay": [
+            0,
+            255,
+            128
+        ],
+        "t": 1,
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": false,
+        "layer_intensity": 1,
+        "underlay": [
+            0,
+            0,
+            0
+        ]
+    },
+    "expected": {
+        "result": {
+            "color": [
+                62.13142634865458,
+                238.03533485687592,
+                112.63999999999999
+            ],
+            "alpha": 0.9
+        },
+        "legs": []
+    }
+}

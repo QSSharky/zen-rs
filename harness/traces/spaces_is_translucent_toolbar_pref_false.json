@@ -1,0 +1,16 @@
+{
+    "scenario": "spaces_is_translucent_toolbar_pref_false",
+    "port": "is_translucent",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1629-1633 (Q2463 -- isTranslucent). Rust port src/zen/spaces/paint_pipeline.rs is_translucent (:143). Cell: spaces_is_translucent_toolbar_pref_false -- a false sidebar pref beats a true window transparency on the toolbar surface. Witness: toolbar_pref_selects.",
+    "facts": {},
+    "call": {
+        "for_toolbar": true,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": true
+    },
+    "expected": {
+        "result": false,
+        "legs": []
+    }
+}

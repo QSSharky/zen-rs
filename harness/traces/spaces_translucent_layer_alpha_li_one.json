@@ -1,0 +1,14 @@
+{
+    "scenario": "spaces_translucent_layer_alpha_li_one",
+    "port": "translucent_layer_alpha",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1530-1536 (Q2453 -- translucentLayerAlpha). Rust port src/zen/spaces/gradient_alpha.rs translucent_layer_alpha (:85). Cell: spaces_translucent_layer_alpha_li_one -- UNLIKE layer_alpha(1), the li=1 sum lands EXACTLY on 0.88. Witness: constant_rounding_quirk.",
+    "facts": {},
+    "call": {
+        "layer_intensity": 1
+    },
+    "expected": {
+        "result": 0.88,
+        "legs": []
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "scenario": "spaces_window_alpha_li_half",
+    "port": "window_alpha",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1538-1544 (Q2454 -- windowAlpha). Rust port src/zen/spaces/gradient_alpha.rs window_alpha (:94). Cell: spaces_window_alpha_li_half -- 0.35 + 0.65*0.25 at li=0.5. Witness: unit_anchors.",
+    "facts": {},
+    "call": {
+        "layer_intensity": 0.5
+    },
+    "expected": {
+        "result": 0.5125,
+        "legs": []
+    }
+}

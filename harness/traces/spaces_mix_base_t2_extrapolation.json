@@ -1,0 +1,29 @@
+{
+    "scenario": "spaces_mix_base_t2_extrapolation",
+    "port": "mix_base",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1571-1613 (Q2459 -- mixBase). Rust port src/zen/spaces/overlay_math.rs mix_base (:185). Cell: spaces_mix_base_t2_extrapolation -- t=2 extrapolates then the linear_to_srgb clamp floors two channels to 0. Witness: t_grid_endpoints.",
+    "facts": {},
+    "call": {
+        "rgb1": [
+            255,
+            80,
+            0
+        ],
+        "rgb2": [
+            0,
+            40,
+            120
+        ],
+        "t": 2,
+        "via": null
+    },
+    "expected": {
+        "result": [
+            0,
+            0,
+            133.62568595544587
+        ],
+        "legs": []
+    }
+}

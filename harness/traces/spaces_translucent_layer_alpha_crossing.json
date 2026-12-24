@@ -1,0 +1,14 @@
+{
+    "scenario": "spaces_translucent_layer_alpha_crossing",
+    "port": "translucent_layer_alpha",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1530-1536 (Q2453 -- translucentLayerAlpha). Rust port src/zen/spaces/gradient_alpha.rs translucent_layer_alpha (:85). Cell: spaces_translucent_layer_alpha_crossing -- li=0.9 -- the sibling CROSSING point (translucent < window below li=1). Witness: family_siblings_ordering.",
+    "facts": {},
+    "call": {
+        "layer_intensity": 0.9
+    },
+    "expected": {
+        "result": 0.8743,
+        "legs": []
+    }
+}

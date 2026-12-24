@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_mix_in_oklab_t0_not_identity",
+    "port": "mix_in_oklab",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1615-1619 (Q2461 -- mixInOklab). Rust port src/zen/spaces/gradient_alpha.rs mix_in_oklab (:137). Cell: spaces_mix_in_oklab_t0_not_identity -- t=0 is not the identity through the Oklab round-trip (100 -> 100.00000712924714). Witness: t_endpoints.",
+    "facts": {},
+    "call": {
+        "rgb1": [
+            100,
+            150,
+            200
+        ],
+        "rgb2": [
+            10,
+            20,
+            30
+        ],
+        "t": 0
+    },
+    "expected": {
+        "result": [
+            100.00000712924714,
+            149.99999967892725,
+            199.9999842196465
+        ],
+        "legs": []
+    }
+}

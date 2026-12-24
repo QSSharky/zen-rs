@@ -10167,6 +10167,114 @@ x1 (строка дока, НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-
 / 0 @ 1432 (81 новых файлов суть СЦЕНАРИИ — тест-функции не
 прибавляются; witness-141 тест уже жили в существующих бинах).
 
+## Срез 156 (INTEGRATION-183): spaces-theme кластер —
+gradient core
+Слайс 1 — СЕМНАДЦАТЬ pub free-function портов градиентного
+ядра ZenGradientGenerator.mjs: canBeTransparent Q2450 /
+layerIntensity Q2451 / layerAlpha Q2452 / translucentLayerAlpha
+Q2453 / windowAlpha Q2454 / mixInLinear Q2458 / mixInOklab
+Q2461 — gradient_alpha.rs :40/:76/:85/:94/:110/:137;
+compositeExact Q2457 — color_compositing.rs :132 (PRIVATE
+#compositeExact, ставшая public — имя зафиксировано очередью;
+hand-fixture слайс — его ПЕРВЫЙ wire); mixBase Q2459 /
+baseMixAt Q2467 / solveOverlayStop Q2469 / overlayLayers
+Q2468 — overlay_math.rs :185/:139/:266/:341; isTranslucent
+Q2463 / paint Q2464 / paintAlpha Q2465 / colorStop Q2466 /
+paintedStop Q2470 — paint_pipeline.rs :143/:186/:162/:216/
+:273. JS-диапазон оригинала :1501-1741. ВСЕ порты PURE (полный
+fan-out операндов едет с вызовом — seam-free shape).
+
+Witness-контракт — СЕМНАДЦАТЬ бинов (они И ЕСТЬ контрактная
+таблица): 119 тестов (по 7 на бин). Генератор: 250 пинов из
+bin-тестов + 60 emitted-ячеек = 310 проверок. Legs ПУСТЫ у
+ВСЕХ СЕМНАДЦАТИ PURE-портов. RESULT: bool -> json!(bool);
+[f64; 3] -> json_f64_array; скаляры -> json_f64; строки ->
+Value::String; solve_overlay_stop -> {color, alpha}-объект;
+overlay_layers -> массив из 64 строк.
+
+Особенности (записаны, НЕ починены): (1) layerAlpha(1) =
+0.87999999999999989 — ONE ULP BELOW 0.88 (0.88-0.2 =
+0.67999999999999994), тогда как translucentLayerAlpha(1) =
+0.88 ТОЧНО и windowAlpha(1) = 1.0 ТОЧНО; (2) layerIntensity —
+JS falsy-range-гард (!range ловит 0, -0 И NaN) возвращает 1
+БЕЗ деления; отрицательный range ДЕЛИТ (truthy); -0 current
+нормализуется в +0 через Math.max(0, -0); (3) t=0/t=1
+round-trip: mixInLinear t=1 white->white = 254.99999999999997
+(to_gamma(1) хвост — НЕ 255), t=0 НЕ идентичность (255 ->
+254.99999999999997); mixInOklab t=1 white -> [255,
+254.99999779033007, 254.99997071162727] (B081-асимметрия —
+каналы 2-3 теряют ulps); (4) mixInOklab СВЯЗЫВАЕТ каналы
+(LMS-матрица: middle-channel 83.033274600884283 на
+red/blue-середине НЕ нулевой); (5) mixBase — при SHIPPED-
+нулевых весах (kGradientHueEase/kGradientChroma = 0) выход
+ДЕГЕНЕРИРУЕТ в plain LAB-лерп: via-механика РАБОТАЕТ (жёлтый/
+зелёный/нулевой/NaN via — все четыре варианта идентичны), но
+сдвинуть выход НЕ может; (6) js_to_fixed: 200.125 — EXACT
+tie, округляет ВВЕРХ к +Inf; 100.005 — binary-МЕНЬШЕ,
+округляет ВНИЗ; 0.25625 — НЕ точный tie, округляет ВНИЗ
+через toFixed(4); отрицательный ноль знак ПОТЕРЯВает;
+(7) colorStop — rgb() ТОЛЬКО при STRICT alphaScale === 1;
+Number->String (shortest round-trip 0.43562499999999993), НЕ
+fixed-width; NaN-scale -> строка "NaN"; (8) solveOverlayStop —
+alpha=0: un-composite делит на ноль (IEEE 0/0 = NaN — t=0
+equal -> NaN x3); при t=1 alpha остаётся на инициальной 0.9;
+NaN-строгое сравнение проваливает ОБЕ ветки; (9) overlayLayers
+— width-токен VERBATIM «round(up, var(--zen-gradient-width) /
+64, 1px)»; позиционные токены 9.1...100.0; NaN-каналы травят
+ТОЛЬКО COLOR, не alpha-разрешение; (10) paintAlpha — toolbar-
+pref БЕЗУСЛОВНО beat-ит canBeTransparent ((T,F,T) -> opaque).
+
+HOST-дивергенция (записана, НЕ починена): Rust f64::cbrt
+РАСХОДИТСЯ с glibc cbrt на 1 ulp — Rust статически линкует
+compiler_builtins::math::libm_math::cbrt::cbrt (порт
+Sibidanova), НЕ libm (nm: бинарник БЕЗ libm-зависимости для
+cbrt); probe: cbrt(0.46103710781989659662) glibc ...25a vs
+Rust ...25b. Python-реплика транскрибирует алгоритм
+compiler-builtins ПОБИТОВО (fuzz: 2034 кейса —
+random/subnormal/границы/special-azz — 0 расхождений); fma
+едет аппаратный FMA (CPU имеет FMA — correctly rounded,
+точное Fraction-округление совпадает побитово); powf/hypot/
+atan2/sqrt едут glibc (побитово идентичны Python — dynamic
+import из libm). V8-пробы могут расходиться на ulp (правило
+B081 LIBM) — пины пинят RUST-сторону.
+
+Wire — СЕМНАДЦАТЬ wire-функций в семейном файле
+wirings/spaces.rs (прецедент gradient-generator-слайса —
+wire_get_accent_color_for_ui); префиксы сценариев
+spaces_<port>_* СВОБОДНЫ для всех СЕМНАДЦАТИ портов (сверено:
+реестр + dispatch, 0 коллизий среди 1208 ключей). Register:
+pub(super) use в wirings/mod.rs + use-имена в
+equivalence/mod.rs + 17 dispatch-арм после
+get_accent_color_for_ui, перед boosts_on_search_changed.
+Локальное затенение импортов легально (прецедент
+wire_should_be_dark_mode — локалы can_be_transparent /
+layer_intensity не конфликтуют с вызовами). Метрики: трассы
+4499 -> 4559 (+60); cp 128.29% -> 128.93% (rust 3406 -> 3423,
++17 — семнадцать wire-имён; пул 2655 инвариантен — он описывает
+оригинальную сторону); occ 4039 -> 4056, mine 3517 -> 3534
+(+17); реестр 1208 -> 1225 named-арм (+17); run_spec строка
+629 -> 634 / размер 1571 -> 1588 (audit re-extraction);
+очередь md5 e90cc010 -> d713f527 — audit-регенерация под
+tool-управлением (x2 стабилен), DONE / NS-метки не тронуты;
+счётчики DONE 1469 / NS 1364 — без движений; остаток 1217 —
+инвариантен.
+
+Инциденты: генератор — две итерации до чистоты (percent-
+экранирование внутри %-строк: «0%,» -> «0%%,» и «100.0%» ->
+«100.0%%» — конкатенация литералов выполняется ДО оператора
+%), затем MO3-пин — дивергенция cbrt (HOST-анализ выше:
+compiler-builtins vs glibc; реплика дополнена побитовой
+транскрипцией + fuzz 2034/0), 310/310 проверок, трейсы PURE
+ASCII; quick чист (check 120, clippy 192 — футер авторитетен,
+eq_op 2 — бейслайны НЕ дрейфуют); харнес 2/2 (4559/4559) —
+все 60 MATCH с первого прогона; witness 119/119 (17 бинов);
+dup — отдельным вызовом ПОСЛЕ доков; полный сьёт — дельта к
+b182 ОЖИДАЕТСЯ НУЛЕВАЯ: 11970 / 0 @ 1432 (60 новых файлов —
+СЦЕНАРИИ, тест-функции не прибавляются).
+
+Слайс подведён — семнадцать портов в 60 ячейках; compositeExact
+впервые wired hand-fixture-слайсом (DEFER-пометка в шапке
+spaces.rs — ИСТОРИЧЕСКАЯ: порт DONE в color_compositing.rs).
 ## Таблица отчёта (порядок — load_traces сортировка)
 
 | about_add_event_listener_enter | about_add_event_listener | hand-fixture | match |
@@ -13169,6 +13277,10 @@ x1 (строка дока, НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-
 | spaces_add_custom_color_opacity_one_strict_no_append | add_custom_color | hand-fixture | match |
 | spaces_add_custom_color_opacity_zero_appends_00 | add_custom_color | hand-fixture | match |
 | spaces_add_custom_color_tiny_negative_rounds_to_00 | add_custom_color | hand-fixture | match |
+| spaces_base_mix_at_center_ramp | base_mix_at | hand-fixture | match |
+| spaces_base_mix_at_corner_u | base_mix_at | hand-fixture | match |
+| spaces_base_mix_at_corner_v | base_mix_at | hand-fixture | match |
+| spaces_base_mix_at_mid | base_mix_at | hand-fixture | match |
 | spaces_blend_half | blend_colors | oracle | match |
 | spaces_blend_hundred | blend_colors | oracle | match |
 | spaces_blend_quarter | blend_colors | oracle | match |
@@ -13185,7 +13297,14 @@ x1 (строка дока, НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-
 | spaces_calculate_initial_position_r_branch_first | calculate_initial_position | hand-fixture | match |
 | spaces_calculate_initial_position_red_exact | calculate_initial_position | hand-fixture | match |
 | spaces_calculate_initial_position_white_centre | calculate_initial_position | hand-fixture | match |
+| spaces_can_be_transparent_mica_true | can_be_transparent | hand-fixture | match |
+| spaces_can_be_transparent_neither_false | can_be_transparent | hand-fixture | match |
+| spaces_can_be_transparent_platform_true | can_be_transparent | hand-fixture | match |
 | spaces_color_harmonies_table | color_harmonies | hand-fixture | match |
+| spaces_color_stop_opaque_sc1 | color_stop | hand-fixture | match |
+| spaces_color_stop_opaque_sc_half | color_stop | hand-fixture | match |
+| spaces_color_stop_translucent_sc1 | color_stop | hand-fixture | match |
+| spaces_color_stop_translucent_sc_085 | color_stop | hand-fixture | match |
 | spaces_color_to_rgb_css_falsy | color_to_rgb | hand-fixture | match |
 | spaces_color_to_rgb_css_hit | color_to_rgb | hand-fixture | match |
 | spaces_color_to_rgb_custom_irrelevant | color_to_rgb | hand-fixture | match |
@@ -13194,6 +13313,9 @@ x1 (строка дока, НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-
 | spaces_composite_alpha_one | composite_over_underlay | oracle | match |
 | spaces_composite_alpha_zero | composite_over_underlay | oracle | match |
 | spaces_composite_default_alpha | composite_over_underlay | oracle | match |
+| spaces_composite_exact_alpha_zero | composite_exact | hand-fixture | match |
+| spaces_composite_exact_fractional | composite_exact | hand-fixture | match |
+| spaces_composite_exact_mid_alpha | composite_exact | hand-fixture | match |
 | spaces_composite_explicit_alpha | composite_over_underlay | oracle | match |
 | spaces_contrast_black_black | contrast_ratio | oracle | match |
 | spaces_contrast_red_green | contrast_ratio | oracle | match |
@@ -13295,6 +13417,17 @@ x1 (строка дока, НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-
 | spaces_is_mica_false_cold | is_mica | oracle | match |
 | spaces_is_mica_hit | is_mica | oracle | match |
 | spaces_is_mica_true_cold | is_mica | oracle | match |
+| spaces_is_translucent_toolbar_pref_false | is_translucent | hand-fixture | match |
+| spaces_is_translucent_toolbar_pref_true | is_translucent | hand-fixture | match |
+| spaces_is_translucent_window_cbt_false | is_translucent | hand-fixture | match |
+| spaces_is_translucent_window_cbt_true | is_translucent | hand-fixture | match |
+| spaces_layer_alpha_li_half | layer_alpha | hand-fixture | match |
+| spaces_layer_alpha_li_one_quirk | layer_alpha | hand-fixture | match |
+| spaces_layer_alpha_li_zero | layer_alpha | hand-fixture | match |
+| spaces_layer_intensity_clamped_high | layer_intensity | hand-fixture | match |
+| spaces_layer_intensity_falsy_range | layer_intensity | hand-fixture | match |
+| spaces_layer_intensity_mid_range | layer_intensity | hand-fixture | match |
+| spaces_layer_intensity_shifted_range | layer_intensity | hand-fixture | match |
 | spaces_linear_to_srgb_half | linear_to_srgb | oracle | match |
 | spaces_linear_to_srgb_one | linear_to_srgb | oracle | match |
 | spaces_linear_to_srgb_zero | linear_to_srgb | oracle | match |
@@ -13306,6 +13439,17 @@ x1 (строка дока, НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-
 | spaces_media_query_empty_query | media_query | hand-fixture | match |
 | spaces_media_query_hit | media_query | hand-fixture | match |
 | spaces_media_query_rehit_after_other | media_query | hand-fixture | match |
+| spaces_mix_base_pq_half | mix_base | hand-fixture | match |
+| spaces_mix_base_t0_roundtrip | mix_base | hand-fixture | match |
+| spaces_mix_base_t2_extrapolation | mix_base | hand-fixture | match |
+| spaces_mix_base_via_mechanics | mix_base | hand-fixture | match |
+| spaces_mix_in_linear_black_white_half | mix_in_linear | hand-fixture | match |
+| spaces_mix_in_linear_t0_not_identity | mix_in_linear | hand-fixture | match |
+| spaces_mix_in_linear_ulp_asymmetry | mix_in_linear | hand-fixture | match |
+| spaces_mix_in_linear_white_roundtrip | mix_in_linear | hand-fixture | match |
+| spaces_mix_in_oklab_channel_binding | mix_in_oklab | hand-fixture | match |
+| spaces_mix_in_oklab_t0_not_identity | mix_in_oklab | hand-fixture | match |
+| spaces_mix_in_oklab_white_t1 | mix_in_oklab | hand-fixture | match |
 | spaces_native_accent_allow_transparency | get_native_accent_color | oracle | match |
 | spaces_native_accent_cache_hit_light | get_native_accent_color | oracle | match |
 | spaces_native_accent_dark_cold | get_native_accent_color | oracle | match |
@@ -13339,6 +13483,20 @@ x1 (строка дока, НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-
 | spaces_on_texture_wrapper_wheel_small_delta_silent | on_texture_wrapper_wheel | hand-fixture | match |
 | spaces_open_theme_picker_empty_uuid | open_theme_picker_for_workspace | oracle | match |
 | spaces_open_theme_picker_sequence | open_theme_picker_for_workspace | oracle | match |
+| spaces_overlay_layers_seam_a_full | overlay_layers | hand-fixture | match |
+| spaces_overlay_layers_translucent_seam | overlay_layers | hand-fixture | match |
+| spaces_paint_alpha_opaque_half | paint_alpha | hand-fixture | match |
+| spaces_paint_alpha_toolbar_cbt_ignored | paint_alpha | hand-fixture | match |
+| spaces_paint_alpha_toolbar_pref | paint_alpha | hand-fixture | match |
+| spaces_paint_alpha_translucent_half | paint_alpha | hand-fixture | match |
+| spaces_paint_li_zero_dark | paint | hand-fixture | match |
+| spaces_paint_opaque_li_one | paint | hand-fixture | match |
+| spaces_paint_toolbar_li_one | paint | hand-fixture | match |
+| spaces_paint_translucent_li_half | paint | hand-fixture | match |
+| spaces_painted_stop_fixed_width | painted_stop | hand-fixture | match |
+| spaces_painted_stop_opaque_li_one | painted_stop | hand-fixture | match |
+| spaces_painted_stop_tie_pins | painted_stop | hand-fixture | match |
+| spaces_painted_stop_translucent_li_half | painted_stop | hand-fixture | match |
 | spaces_recalculate_dots_empty | recalculate_dots | oracle | match |
 | spaces_recalculate_dots_two | recalculate_dots | oracle | match |
 | spaces_reset_custom_color_list_handle_7_verbatim_empty | reset_custom_color_list | hand-fixture | match |
@@ -13360,6 +13518,10 @@ x1 (строка дока, НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-
 | spaces_should_be_dark_mode_c7b_transparent_bias_zero | should_be_dark_mode | hand-fixture | match |
 | spaces_should_be_dark_mode_red_accent_nan_bias | should_be_dark_mode | hand-fixture | match |
 | spaces_should_be_dark_mode_white_accent_transparent | should_be_dark_mode | hand-fixture | match |
+| spaces_solve_overlay_stop_li_zero | solve_overlay_stop | hand-fixture | match |
+| spaces_solve_overlay_stop_seam_a_v1 | solve_overlay_stop | hand-fixture | match |
+| spaces_solve_overlay_stop_t1 | solve_overlay_stop | hand-fixture | match |
+| spaces_solve_overlay_stop_translucent | solve_overlay_stop | hand-fixture | match |
 | spaces_srgb_to_linear_128 | srgb_to_linear | oracle | match |
 | spaces_srgb_to_linear_255 | srgb_to_linear | oracle | match |
 | spaces_srgb_to_linear_zero | srgb_to_linear | oracle | match |
@@ -13383,8 +13545,14 @@ x1 (строка дока, НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-
 | spaces_toolbar_raw_dark_transparent | get_toolbar_modified_base_raw | hand-fixture | match |
 | spaces_toolbar_raw_light_opaque | get_toolbar_modified_base_raw | hand-fixture | match |
 | spaces_toolbar_raw_light_transparent | get_toolbar_modified_base_raw | hand-fixture | match |
+| spaces_translucent_layer_alpha_crossing | translucent_layer_alpha | hand-fixture | match |
+| spaces_translucent_layer_alpha_li_half | translucent_layer_alpha | hand-fixture | match |
+| spaces_translucent_layer_alpha_li_one | translucent_layer_alpha | hand-fixture | match |
 | spaces_underlay_dark | underlay | hand-fixture | match |
 | spaces_underlay_light | underlay | hand-fixture | match |
+| spaces_window_alpha_li_half | window_alpha | hand-fixture | match |
+| spaces_window_alpha_li_one | window_alpha | hand-fixture | match |
+| spaces_window_alpha_li_zero | window_alpha | hand-fixture | match |
 | spaces_workspace_being_edited_both_null | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_fallback | workspace_being_edited | oracle | match |
 | spaces_workspace_being_edited_hit_lazy | workspace_being_edited | hand-fixture | match |
@@ -14669,4 +14837,4 @@ x1 (строка дока, НАЧИНАЮЩАЯСЯ с «+ » — markdown plus-
 | zap_overlay_update_zap_list_null_selectors | zap_overlay_update_zap_list | hand-fixture | match |
 | zap_overlay_update_zap_list_throw_count_zero | zap_overlay_update_zap_list | hand-fixture | match |
 
-summary: match 4499; divergence 0; unsupported 0; total 4499
+summary: match 4559; divergence 0; unsupported 0; total 4559

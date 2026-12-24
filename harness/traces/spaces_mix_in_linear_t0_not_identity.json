@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_mix_in_linear_t0_not_identity",
+    "port": "mix_in_linear",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1563-1569 (Q2458 -- mixInLinear). Rust port src/zen/spaces/gradient_alpha.rs mix_in_linear (:110). Cell: spaces_mix_in_linear_t0_not_identity -- t=0 is NOT the identity: the 255 channel round-trips through the transfer curves. Witness: t_endpoint_roundtrips.",
+    "facts": {},
+    "call": {
+        "rgb1": [
+            255,
+            0,
+            0
+        ],
+        "rgb2": [
+            0,
+            0,
+            255
+        ],
+        "t": 0
+    },
+    "expected": {
+        "result": [
+            254.99999999999997,
+            0,
+            0
+        ],
+        "legs": []
+    }
+}

@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_mix_in_linear_white_roundtrip",
+    "port": "mix_in_linear",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1563-1569 (Q2458 -- mixInLinear). Rust port src/zen/spaces/gradient_alpha.rs mix_in_linear (:110). Cell: spaces_mix_in_linear_white_roundtrip -- t=1 white->white gives 254.99999999999997 the to_gamma(1) tail -- the B081 quirk. Witness: t_endpoint_roundtrips.",
+    "facts": {},
+    "call": {
+        "rgb1": [
+            0,
+            0,
+            0
+        ],
+        "rgb2": [
+            255,
+            255,
+            255
+        ],
+        "t": 1
+    },
+    "expected": {
+        "result": [
+            254.99999999999997,
+            254.99999999999997,
+            254.99999999999997
+        ],
+        "legs": []
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "scenario": "spaces_painted_stop_opaque_li_one",
+    "port": "painted_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1733-1741 (Q2470 -- paintedStop). Rust port src/zen/spaces/paint_pipeline.rs painted_stop (:273). Cell: spaces_painted_stop_opaque_li_one -- the opaque value slot carries the alpha itself at four decimals. Witness: unit_anchors.",
+    "facts": {},
+    "call": {
+        "rgb": [
+            128,
+            0,
+            64
+        ],
+        "alpha": 1,
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": false,
+        "layer_intensity": 1
+    },
+    "expected": {
+        "result": "rgba(128.00, 0.00, 64.00, 1.0000)",
+        "legs": []
+    }
+}

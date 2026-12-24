@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_color_stop_translucent_sc_085",
+    "port": "color_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1645-1657 (Q2466 -- colorStop). Rust port src/zen/spaces/paint_pipeline.rs color_stop (:216). Cell: spaces_color_stop_translucent_sc_085 -- 0.5125*0.85 -- the full shortest round-trip 0.43562499999999993. Witness: translucent_branch.",
+    "facts": {},
+    "call": {
+        "rgb": [
+            128,
+            128,
+            128
+        ],
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": true,
+        "layer_intensity": 0.5,
+        "alpha_scale": 0.85,
+        "underlay": [
+            19,
+            19,
+            19
+        ]
+    },
+    "expected": {
+        "result": "rgba(112, 112, 112, 0.43562499999999993)",
+        "legs": []
+    }
+}

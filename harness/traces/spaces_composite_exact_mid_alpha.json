@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_composite_exact_mid_alpha",
+    "port": "composite_exact",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1558-1561 (Q2457 -- compositeExact). Rust port src/zen/spaces/color_compositing.rs composite_exact (:132). Cell: spaces_composite_exact_mid_alpha -- the UNROUNDED lerp at alpha 0.5 over the dark underlay. Witness: unit_anchors.",
+    "facts": {},
+    "call": {
+        "rgb": [
+            128,
+            128,
+            128
+        ],
+        "alpha": 0.5,
+        "underlay": [
+            19,
+            19,
+            19
+        ]
+    },
+    "expected": {
+        "result": [
+            73.5,
+            73.5,
+            73.5
+        ],
+        "legs": []
+    }
+}

@@ -1,0 +1,28 @@
+{
+    "scenario": "spaces_composite_exact_fractional",
+    "port": "composite_exact",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1558-1561 (Q2457 -- compositeExact). Rust port src/zen/spaces/color_compositing.rs composite_exact (:132). Cell: spaces_composite_exact_fractional -- the fractional 67.6 -- the exact value the rounded sibling would print as 68. Witness: fractional_domain.",
+    "facts": {},
+    "call": {
+        "rgb": [
+            100,
+            100,
+            100
+        ],
+        "alpha": 0.6,
+        "underlay": [
+            19,
+            19,
+            19
+        ]
+    },
+    "expected": {
+        "result": [
+            67.6,
+            67.6,
+            67.6
+        ],
+        "legs": []
+    }
+}

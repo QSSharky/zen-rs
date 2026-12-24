@@ -1,0 +1,31 @@
+{
+    "scenario": "spaces_paint_toolbar_li_one",
+    "port": "paint",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1635-1637 (Q2464 -- paint). Rust port src/zen/spaces/paint_pipeline.rs paint (:186). Cell: spaces_paint_toolbar_li_one -- toolbar-translucent li=1 -- the alpha 0.88 EXACT gives the clean 114.92. Witness: endpoints_of_intensity.",
+    "facts": {},
+    "call": {
+        "rgb": [
+            128,
+            128,
+            128
+        ],
+        "for_toolbar": true,
+        "allow_transparency_on_sidebar": true,
+        "can_be_transparent": false,
+        "layer_intensity": 1,
+        "underlay": [
+            19,
+            19,
+            19
+        ]
+    },
+    "expected": {
+        "result": [
+            114.92,
+            114.92,
+            114.92
+        ],
+        "legs": []
+    }
+}

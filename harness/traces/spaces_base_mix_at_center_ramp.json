@@ -1,0 +1,15 @@
+{
+    "scenario": "spaces_base_mix_at_center_ramp",
+    "port": "base_mix_at",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1659-1676 (Q2467 -- baseMixAt). Rust port src/zen/spaces/overlay_math.rs base_mix_at (:139). Cell: spaces_base_mix_at_center_ramp -- the probe vector -- the ramp through the 0.625-tan geometry. Witness: unit_probe_values.",
+    "facts": {},
+    "call": {
+        "u": 0.5,
+        "v": 0.1875
+    },
+    "expected": {
+        "result": 0.4794007490636704,
+        "legs": []
+    }
+}

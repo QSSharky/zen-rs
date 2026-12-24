@@ -1,0 +1,40 @@
+{
+    "scenario": "spaces_solve_overlay_stop_li_zero",
+    "port": "solve_overlay_stop",
+    "source": "hand-fixture",
+    "js_origin": "src/zen/spaces/ZenGradientGenerator.mjs:1710-1731 (Q2469 -- solveOverlayStop). Rust port src/zen/spaces/overlay_math.rs solve_overlay_stop (:266). Cell: spaces_solve_overlay_stop_li_zero -- the li=0 seam -- paint_alpha = 0.2 opaque. Witness: layer_intensity_zero_seam.",
+    "facts": {},
+    "call": {
+        "base": [
+            10,
+            20,
+            30
+        ],
+        "overlay": [
+            200,
+            100,
+            50
+        ],
+        "t": 0.5,
+        "for_toolbar": false,
+        "allow_transparency_on_sidebar": false,
+        "can_be_transparent": false,
+        "layer_intensity": 0,
+        "underlay": [
+            0,
+            0,
+            0
+        ]
+    },
+    "expected": {
+        "result": {
+            "color": [
+                59.70484560925022,
+                26.209103790703814,
+                10.57355865332174
+            ],
+            "alpha": 0.45
+        },
+        "legs": []
+    }
+}
